@@ -29,14 +29,20 @@ import { routeClassificatie, resources, sampleVoor } from './resources.ts';
 const LANG = 120_000;
 
 let ep: EigenaarProbe;
-beforeEach(async () => {
-  ep = await openEigenaarProbe();
-}, LANG);
-afterEach(async () => {
-  await ep.sluit();
-});
+// De probe-transactie bouwt public.security_probes met een foreign key naar better_auth."user" en houdt daarvoor een lock op die
+// tabel tot hij terugdraait. Een test die echte accounts maakt (Better Auth, eigen verbinding) draait daarom buiten dit hooks-paar,
+// anders wacht de insert van de gebruiker tot de statement-timeout. Zolang er geen owner-resource was, bereikte geen test dat pad.
+function metEigenaarProbe(): void {
+  beforeEach(async () => {
+    ep = await openEigenaarProbe();
+  }, LANG);
+  afterEach(async () => {
+    await ep.sluit();
+  });
+}
 
 describe('security/AC-8: eigenaarschap op de database', { timeout: LANG }, () => {
+  metEigenaarProbe();
   test('security/AC-8: de catalogus bevat de probe-tabel als owner-tabel (de controle is niet leeg)', async () => {
     expect(await eigenaarTabellen(ep.spelers)).toContain('public.security_probes');
   });
@@ -51,6 +57,8 @@ describe('security/AC-8: eigenaarschap op de database', { timeout: LANG }, () =>
 });
 
 describe('security/AC-9: eigenaarschap via de API', { timeout: LANG }, () => {
+  metEigenaarProbe();
+
   test('security/AC-9: de probe-routes dekken alle vijf de acties van de resource', () => {
     const acties = Object.values(ep.opzet().classificatie).flatMap((klasse) =>
       klasse.scope === 'eigenaar' ? [klasse.actie] : [],
@@ -84,7 +92,9 @@ describe('security/AC-9: eigenaarschap via de API', { timeout: LANG }, () => {
     expect(bAntwoord.tekst).not.toContain(aId);
     expect(bAntwoord.tekst).not.toContain('beveiligingstest-cursor');
   });
+});
 
+describe('security/AC-9: eigenaarschap via de API met echte accounts', { timeout: LANG }, () => {
   test('security/AC-9: elke eigenaar-route van het echte register krijgt de A-tegen-B-tests met echte accounts en cookies', async () => {
     const eigenaarRoutes = Object.entries(routeClassificatie).filter(([, klasse]) => klasse.scope === 'eigenaar');
     if (eigenaarRoutes.length === 0) {
@@ -106,6 +116,8 @@ describe('security/AC-9: eigenaarschap via de API', { timeout: LANG }, () => {
           resources: { [naam]: regel },
           routes,
           gebruikers: { A: (await t.A(rol)).userId, B: (await t.B(rol)).userId },
+          // De signed URL van een resource met `afronden` (bestanden) is een URL op de app zelf.
+          fetch: (request: Request) => Promise.resolve(t.app.fetch(request)),
         };
         expect(await eigenaarApiProblemen(opzet)).toStrictEqual([]);
         expect(await spoofApiProblemen(opzet)).toStrictEqual([]);
@@ -117,6 +129,8 @@ describe('security/AC-9: eigenaarschap via de API', { timeout: LANG }, () => {
 });
 
 describe('security/AC-10: owner_id, id en created_at zijn niet te kiezen', { timeout: LANG }, () => {
+  metEigenaarProbe();
+
   test('security/AC-10: direct op de database faalt een insert of update met owner_id van B, de eigen owner_id, id of created_at met 42501', async () => {
     expect(await spoofDbProblemen(ep.spelers, resources)).toStrictEqual([]);
   });
@@ -132,6 +146,8 @@ describe('security/AC-10: owner_id, id en created_at zijn niet te kiezen', { tim
 });
 
 describe('security/AC-11: fail-closed classificatie', { timeout: LANG }, () => {
+  metEigenaarProbe();
+
   const labels = routes.map(routeLabel);
 
   test('security/AC-11: elke route van het register staat in routeClassificatie en elke owner-tabel in resources', async () => {

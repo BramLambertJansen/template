@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as UitnodigingRouteImport } from './routes/uitnodiging'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
+import { Route as AppBestandenRouteImport } from './routes/_app/bestanden'
 import { Route as AppDesignSystemRouteImport } from './routes/_app/design-system'
 import { Route as AppEmailBevestigenRouteImport } from './routes/_app/email-bevestigen'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
@@ -43,6 +44,11 @@ const AppAccountRoute = AppAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBestandenRoute = AppBestandenRouteImport.update({
+  id: '/bestanden',
+  path: '/bestanden',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDesignSystemRoute = AppDesignSystemRouteImport.update({
   id: '/design-system',
   path: '/design-system',
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/uitnodiging': typeof UitnodigingRoute
   '/account': typeof AppAccountRoute
+  '/bestanden': typeof AppBestandenRoute
   '/design-system': typeof AppDesignSystemRoute
   '/email-bevestigen': typeof AppEmailBevestigenRoute
   '/admin/accounts': typeof AppAdminAccountsRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/uitnodiging': typeof UitnodigingRoute
   '/account': typeof AppAccountRoute
+  '/bestanden': typeof AppBestandenRoute
   '/design-system': typeof AppDesignSystemRoute
   '/email-bevestigen': typeof AppEmailBevestigenRoute
   '/': typeof AppIndexRoute
@@ -90,6 +98,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/uitnodiging': typeof UitnodigingRoute
   '/_app/account': typeof AppAccountRoute
+  '/_app/bestanden': typeof AppBestandenRoute
   '/_app/design-system': typeof AppDesignSystemRoute
   '/_app/email-bevestigen': typeof AppEmailBevestigenRoute
   '/_app/': typeof AppIndexRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/uitnodiging'
     | '/account'
+    | '/bestanden'
     | '/design-system'
     | '/email-bevestigen'
     | '/admin/accounts'
@@ -112,6 +122,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/uitnodiging'
     | '/account'
+    | '/bestanden'
     | '/design-system'
     | '/email-bevestigen'
     | '/'
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/uitnodiging'
     | '/_app/account'
+    | '/_app/bestanden'
     | '/_app/design-system'
     | '/_app/email-bevestigen'
     | '/_app/'
@@ -173,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAccountRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/bestanden': {
+      id: '/_app/bestanden'
+      path: '/bestanden'
+      fullPath: '/bestanden'
+      preLoaderRoute: typeof AppBestandenRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/design-system': {
       id: '/_app/design-system'
       path: '/design-system'
@@ -206,6 +225,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
+  AppBestandenRoute: typeof AppBestandenRoute
   AppDesignSystemRoute: typeof AppDesignSystemRoute
   AppEmailBevestigenRoute: typeof AppEmailBevestigenRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -215,6 +235,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
+  AppBestandenRoute: AppBestandenRoute,
   AppDesignSystemRoute: AppDesignSystemRoute,
   AppEmailBevestigenRoute: AppEmailBevestigenRoute,
   AppIndexRoute: AppIndexRoute,

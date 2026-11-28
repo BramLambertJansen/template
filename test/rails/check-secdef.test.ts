@@ -198,6 +198,7 @@ test('de migraties in db/migrations zijn groen, en zonder `owner to app_definer`
     'db/migrations/20261114120000_roles_register.sql:230: app.set_account_deactivated',
     'db/migrations/20261126130000_purge_expired.sql:8: app.retention_targets',
     'db/migrations/20261126130000_purge_expired.sql:23: app.purge_expired',
+    'db/migrations/20261127120000_files.sql:73: app.enqueue_file_deletion',
   ]);
 });
 

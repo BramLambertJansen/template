@@ -20,6 +20,7 @@ import {
   type InvitationLifecycle,
 } from '#core/api/auth/index.ts';
 import { AppError } from '#core/api/errors.ts';
+import { createFileService, type FileService } from '#core/api/storage/index.ts';
 
 // Wat handlers via ctx.services krijgen (ADR 0040): uitnodigen via Better Auth (ADR 0043). De fouten van core worden hier
 // foutcodes uit het register; de handler vangt niets af.
@@ -54,6 +55,9 @@ export interface AppServices {
     // Alle sessies van een account, na het blokkeren (ADR 0043); opruimen als auth_service, de garantie zit in getSession.
     readonly revokeAll: (userId: string) => Promise<void>;
   };
+  // Bestandsopslag (spec bestandsopslag): de service uit createFileService; die vertaalt elke fout van de adapter al naar
+  // STORAGE_UNAVAILABLE, dus hier geen tweede vertaling. buildApp zet de service van config.files erin.
+  readonly files: FileService;
 }
 
 function translate(error: unknown): unknown {
@@ -73,8 +77,11 @@ function translated<T>(work: Promise<T>): Promise<T> {
   });
 }
 
-export function createServices(auth: Auth): AppServices {
+// Zonder files een service zonder adapter (STORAGE_UNAVAILABLE); runServer roept createServices(auth) aan en buildApp vervangt
+// de service door die van config.files.
+export function createServices(auth: Auth, files: FileService = createFileService(undefined)): AppServices {
   return {
+    files,
     invitations: {
       invite: (input, beforeMail, lifecycle) =>
         inviteUser(auth, input, { beforeMail, ...lifecycle }).catch((error: unknown) => {

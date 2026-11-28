@@ -6,6 +6,7 @@ import type { TestDb, TestUser } from '../../src/core/api/db/testing.ts';
 import type { Tx } from '../../src/core/api/db/types.ts';
 import { AppError } from '../../src/core/api/errors.ts';
 import { createApp, type App, type AppConfig } from '../../src/core/api/http/create-app.ts';
+import { createFileService } from '../../src/core/api/storage/index.ts';
 import { containsPattern, decodeListCursor } from '../../src/core/api/route/list-query.ts';
 import { decodeCursor, encodeCursor, pageSchema } from '../../src/core/shared/cursor.ts';
 import {
@@ -260,6 +261,8 @@ const unusedServices: AppServices = {
   invitations: { invite: notUsed, reinvite: notUsed, revoke: notUsed, sendResetLink: notUsed },
   profile: { rename: notUsed, confirmEmail: notUsed },
   sessions: { list: notUsed, revoke: notUsed, revokeOthers: notUsed, revokeAll: notUsed },
+  // Spec bestandsopslag: ctx.services.files; als spread van een literal, zodat dit compileert voor en na AppServices.files.
+  ...{ files: createFileService(undefined) },
 };
 
 function verzoek(aanroep: Aanroep): Request {

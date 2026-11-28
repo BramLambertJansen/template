@@ -1,3 +1,4 @@
+import type { FILE_LIMITS } from '#shared/limits.ts';
 import type { Role } from '#shared/roles.ts';
 
 // Nederlandse schermteksten, inclusief toegankelijke namen en validatie. Specs en featurebeschrijvingen leggen het
@@ -11,6 +12,13 @@ export function roleLabel(rol: string): string {
   const labels: Readonly<Record<string, string>> = roleLabels;
   return labels[rol] ?? rol;
 }
+
+// Naam per toegestaan bestandstype (spec bestandsopslag): een volledige afbeelding van FILE_LIMITS.allowedTypes, dus een nieuw
+// type zonder naam is een typefout. {typen} in de hulptekst volgt de volgorde van allowedTypes.
+export const fileTypeLabels = { 'application/pdf': 'PDF' } as const satisfies Record<
+  (typeof FILE_LIMITS.allowedTypes)[number],
+  string
+>;
 
 export const copy = {
   login: {
@@ -64,7 +72,7 @@ export const copy = {
     // Spec accountbeheer-uitbreiding: dezelfde pagina via een resetlink (`/uitnodiging?soort=reset`).
     resetTitle: 'Nieuw wachtwoord instellen',
   },
-  nav: { home: 'Home', dashboard: 'Dashboard' },
+  nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' },
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
   home: { title: 'Home' },
   dashboard: { title: 'Dashboard', accounts: 'Accounts', designSystem: 'Design system' },
@@ -168,6 +176,36 @@ export const copy = {
     emptyFiltered: 'Geen accounts gevonden. Pas je zoekopdracht of filters aan.',
     loading: 'Bezig met laden…',
     shown: (count: number, more: boolean) => `${String(count)} accounts getoond.${more ? ' Er zijn er meer.' : ''}`,
+  },
+  // Spec bestandsopslag, "Hergebruik en UX": alle teksten letterlijk.
+  files: {
+    title: 'Bestanden',
+    upload: 'Bestand uploaden',
+    name: 'Naam',
+    size: 'Grootte',
+    uploadedAt: 'Geüpload op',
+    // Kop van de kolom met de rijknoppen; alleen voor schermlezers.
+    actions: 'Acties',
+    empty: 'Je hebt nog geen bestanden.',
+    download: 'Downloaden',
+    delete: 'Verwijderen',
+    more: 'Meer laden',
+    loadingMore: 'Meer bestanden laden…',
+    uploaded: 'Bestand geüpload.',
+    deleted: 'Bestand verwijderd.',
+    deleteDialog: {
+      title: 'Bestand verwijderen?',
+      description: (naam: string) => `"${naam}" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.`,
+    },
+    uploadDialog: {
+      title: 'Bestand uploaden',
+      field: 'Bestand',
+      help: (typen: string, grootte: string) => `Toegestaan: ${typen}. Maximaal ${grootte}.`,
+      // Geen tekst in de spec: het formulier zonder gekozen bestand.
+      required: 'Kies een bestand.',
+      submit: 'Uploaden',
+      cancel: 'Annuleren',
+    },
   },
   inviteDialog: {
     title: 'Account uitnodigen',

@@ -6,6 +6,7 @@ import { createLoginPolicy } from '../../src/api/login-policy.ts';
 import { invitationMail } from '../../src/api/mail/invitation.ts';
 import { authGateway, createAuth } from '../../src/core/api/auth/index.ts';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
+import type { FilesConfig } from '../../src/core/api/http/create-app.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 
 // Testopzet voor de auth-integratietests (runner, ADR 0044): echte database als auth_service, echte SMTP naar Mailpit.
@@ -22,6 +23,9 @@ export interface TestAppOptions {
   // ms met 55P03 (lock_timeout) in plaats van na de statement_timeout van 5 s uit db/init/01-roles.sql. Voor de route
   // is dat dezelfde klasse fout: een niet-vertaalde pg-fout wordt INTERNAL_ERROR met rollback, net als 57014.
   readonly lockTimeoutMs?: number;
+  // Bestandsopslag (spec bestandsopslag, deel B): de service, de grenzen en de dev-route van een adapter (test/support/files.ts).
+  // Zonder waarde krijgt de app geen files-config: alle vijf de /api/files-routes geven dan STORAGE_UNAVAILABLE (files/AC-21).
+  readonly files?: FilesConfig;
 }
 
 // Zet lock_timeout als sessieparameter in de verbindings-URL (pg geeft `options` door in het startpakket).
@@ -47,12 +51,23 @@ export function createTestApp(options: TestAppOptions = {}) {
     ...{ sendMail },
     loginRequiresMfa: createLoginPolicy(withUser),
   });
-  const services = createServices(auth);
+  // ctx.services.files is de FileService van de adapter (spec bestandsopslag); als spread van een literal, zodat dit ook
+  // compileert zolang AppServices de sleutel nog niet kent. Zonder adapter laat de app zelf een service zonder adapter zien.
+  const services = {
+    ...createServices(auth),
+    ...(options.files === undefined ? {} : { files: options.files.service }),
+  };
   return {
     auth,
     pool,
     withUser,
-    app: buildApp({ appOrigin: APP_ORIGIN, auth: authGateway(auth), withUser, services }),
+    app: buildApp({
+      appOrigin: APP_ORIGIN,
+      auth: authGateway(auth),
+      withUser,
+      services,
+      ...(options.files === undefined ? {} : { files: options.files }),
+    }),
   };
 }
 

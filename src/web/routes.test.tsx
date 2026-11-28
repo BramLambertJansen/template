@@ -66,11 +66,12 @@ describe('routes van de app', () => {
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Home');
     const nav = screen.getAllByRole('navigation', { name: 'Hoofdmenu' })[0];
+    // Spec bestandsopslag (files/AC-7): sinds deel B ziet elke ingelogde gebruiker ook "Bestanden", achteraan in src/web/lib/nav.ts.
     expect(
       within(nav ?? document.body)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toStrictEqual(['Home']);
+    ).toStrictEqual(['Home', 'Bestanden']);
     expect(screen.getByRole('button', { name: 'Profielmenu' }).textContent).toBe('AV');
   });
 
@@ -90,7 +91,44 @@ describe('routes van de app', () => {
       within(nav ?? document.body)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toStrictEqual(['Home', 'Dashboard']);
+    ).toStrictEqual(['Home', 'Dashboard', 'Bestanden']);
+  });
+
+  test('files/AC-7: het menu-item "Bestanden" wijst naar /bestanden, voor user en admin, en de pagina heeft de titel "Bestanden"', async () => {
+    for (const me of [user, admin]) {
+      show('/bestanden', me);
+
+      expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Bestanden');
+      const nav = screen.getAllByRole('navigation', { name: 'Hoofdmenu' })[0];
+      const link = within(nav ?? document.body).getByRole('link', { name: 'Bestanden' });
+      expect(link.getAttribute('href')).toBe('/bestanden');
+      cleanup();
+    }
+  });
+
+  test('files/AC-7: zonder bestanden toont /bestanden de lege staat "Je hebt nog geen bestanden." en de knop "Bestand uploaden"', async () => {
+    show('/bestanden', user);
+
+    expect(await screen.findByText('Je hebt nog geen bestanden.')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Bestand uploaden' })).toBeDefined();
+  });
+
+  test('files/AC-18: anoniem op /bestanden: naar /login met redirect, zonder menu', async () => {
+    const router = show('/bestanden', null);
+
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Inloggen');
+    expect(router.state.location.pathname).toBe('/login');
+    expect(router.state.location.search).toEqual({ redirect: '/bestanden' });
+    expect(screen.queryByRole('link', { name: 'Bestanden' })).toBeNull();
+  });
+
+  test('files/AC-18: een admin zonder MFA-sessie (MFA_REQUIRED) op /bestanden gaat naar inloggen, zoals bij /admin', async () => {
+    const router = show('/bestanden', 'mfa-required');
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/login');
+    });
+    expect(screen.queryByRole('link', { name: 'Bestanden' })).toBeNull();
   });
 
   test('al ingelogd op /login: door naar de start van de rol', async () => {
