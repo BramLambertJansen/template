@@ -93,14 +93,15 @@ overload; `execute` alleen aan `app_authenticated`; klasse `client`. Volgorde:
    van een `send_after` op een rij die al verstuurd wordt. Een rij die nu geclaimd is (`locked_until > now()`) telt niet als wachtend, zie
    het randgeval "opnieuw uitnodigen tijdens verzenden". `attempts < 5`: een rij die al `MAIL_MAX_ATTEMPTS` pogingen had, telt niet als
    wachtend (`app.claim_mail` zet hem op `failed`, zie daar); de 5 is gelijk aan `MAIL_MAX_ATTEMPTS` (gelijkheidstest, zoals bij
-   `MAX_PURGE_BATCH`, AC-45);
+   `MAX_PURGE_BATCH`, AC-45); een wijziging van `MAIL_MAX_ATTEMPTS` vraagt dus een nieuwe migratie die deze functie vervangt;
 6. insert met `recipient` null (onbekende `p_user_id` → 23503 → `NOT_FOUND`).
 
 **Functies van klasse `job`** (security definer van `app_definer`, `set search_path = ''`, `execute` alleen aan `app_jobs`; parameters uit
 `limits.ts`):
 - `app.claim_mail(p_limit integer, p_lease_seconds integer, p_max_attempts integer) returns table (id bigint, kind text, user_id text, recipient text, attempts integer)`
   (specwijziging na de spec-review, zie het besluitblok): eerst, in dezelfde transactie, zet hij elke rij met `sent_at`/`failed_at` null,
-  `attempts >= p_max_attempts` en een verlopen lease (`locked_until <= now()`) op `failed_at = now()`, `last_error = 'INTERNAL_ERROR'` (de
+  `attempts >= p_max_attempts` en geen geldige lease (`locked_until is null or locked_until <= now()`; ook een rij in backoff, zodat
+  een lagere `MAIL_MAX_ATTEMPTS` geen rij laat hangen) op `failed_at = now()`, `last_error = 'INTERNAL_ERROR'` (de
   laatste poging had geen uitkomst), `recipient = null`, `locked_until = null` (`for update skip locked`). Daarna claimt hij rijen met
   `sent_at`/`failed_at` null, `attempts < p_max_attempts`, `send_after <= now()`, `locked_until` null of verstreken; `order by send_after, id`,
   `for update skip locked`, `limit p_limit`; zet `locked_until = now() + lease`, `attempts = attempts + 1`. Ongeldige parameters
@@ -314,7 +315,8 @@ n.v.t. — geen nieuwe externe dienst; alleen de bestaande SMTP-verbinding (`cre
   tweede `app.mark_mail_sent` geeft `false`. Toets: `db/tests/mail_outbox.sql` (nieuw)
 - **outbox/AC-45** — Pogingen begrensd: een rij met `attempts` 5 en een verlopen lease wordt door `app.claim_mail(10, 300, 5)` niet geclaimd
   (de functie geeft geen rij terug) en staat daarna op `failed_at` met `last_error = 'INTERNAL_ERROR'`, `recipient` null en `locked_until`
-  null, zodat `app.accounts.invitation` `failed` toont; dezelfde rij met `attempts` 4 wordt wél geclaimd (`attempts` 5). Een
+  null, zodat `app.accounts.invitation` `failed` toont; een rij met `attempts` 5 en `locked_until` null (in backoff) gaat ook op
+  `failed`; dezelfde rij met `attempts` 4 wordt wél geclaimd (`attempts` 5). Een
   `app.enqueue_mail` voor een rij met `attempts` 5 en verlopen lease voegt een nieuwe rij toe (de oude telt niet als wachtend).
   `p_max_attempts` 0 → 22023. De constante in stap 5 van `app.enqueue_mail` is gelijk aan `MAIL_MAX_ATTEMPTS` (gelijkheidstest).
   Toets: `db/tests/mail_outbox.sql` (nieuw), `test/jobs/mail-claim.int.test.ts` (nieuw)
@@ -348,7 +350,9 @@ n.v.t. — geen nieuwe externe dienst; alleen de bestaande SMTP-verbinding (`cre
 - **outbox/AC-26** — `user` en admin zonder MFA op invite en reinvite: `FORBIDDEN` resp. `MFA_REQUIRED`, geen rij. Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
 - **outbox/AC-27** — E2E: uitnodigen → mail komt binnen enkele seconden (interval 5 s) → wachtwoord instellen werkt (bestaande flow in
   `e2e/accounts.spec.ts`). Toets: `e2e/accounts.spec.ts` (nieuw)
-- **outbox/AC-28** — `docs/operations/mail-outbox.md` beschrijft vinden, herstellen en at-least-once. Toets: `test/docs/mail-outbox-runbook.test.ts` (nieuw)
+- **outbox/AC-28** — `docs/operations/mail-outbox.md` beschrijft vinden, herstellen en at-least-once, en het verschil tussen de twee
+  eindcodes: `SMTP_ERROR` (server weigerde of onbereikbaar) en `INTERNAL_ERROR` (geen uitkomst, de mail kan wel zijn aangekomen; eerst de
+  mailbox laten nakijken, dan opnieuw uitnodigen). Toets: `test/docs/mail-outbox-runbook.test.ts` (nieuw)
 - **outbox/AC-37** — Race met verlopen lease (twee runners, nep-mailer met instelbare vertraging en uitkomst; de lease verloopt in de test door een korte `p_lease_seconds` of door `locked_until` in het verleden te zetten): runner A
   claimt, zijn verzending duurt langer dan de lease; runner B claimt dezelfde rij en verstuurt met succes; daarna faalt A met `SMTP_ERROR`.
   De rij blijft `sent` (B), zonder `last_error` en zonder backoff; A logt `lease_lost`. Omgekeerd (B faalt, A slaagt laat) blijft de
