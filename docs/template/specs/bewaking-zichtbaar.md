@@ -67,7 +67,7 @@ n.v.t. — geen UI. De melding is één regel die begint met `⚠ bewaking niet 
   `HEAD` met symbolische ref of commit-ID heeft. Een lege `.git`-map zoals in de Codex-sandbox, een ongeldig verwijsbestand
   of een verwijzing zonder bruikbare `HEAD` slaat de detectie over. Ze kiest dan de eerstvolgende geldige bovenliggende repo,
   of geeft zonder zo'n repo `null` voor de opslagmap. Een echte checkout en een gekoppelde worktree gebruiken nog steeds
-  hun Git common dir. Een expliciete `METING_DIR` blijft voorrang krijgen. Toets: `test/scripts/bewaking-git-root.test.ts` (nieuw)
+  hun Git common dir. Een expliciete `METING_DIR` blijft voorrang krijgen. Toets: `test/scripts/bewaking-git-root.test.ts`
 
 ## Randgevallen
 

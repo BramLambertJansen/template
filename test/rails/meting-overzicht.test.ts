@@ -273,6 +273,7 @@ test('gh krijgt run list --branch=<branch> --json databaseId,createdAt --limit 2
 test('zonder METING_DIR leest het overzicht <cwd>/.git/agent-meting', () => {
   const repo = mkdtempSync(path.join(tmpdir(), 'meting-repo-'));
   mkdirSync(path.join(repo, '.git', 'agent-meting'), { recursive: true });
+  writeFileSync(path.join(repo, '.git', 'HEAD'), 'ref: refs/heads/main\n');
   writeFileSync(
     path.join(repo, '.git', 'agent-meting', 'a.jsonl'),
     `${JSON.stringify(s('m', 'PermissionRequest', { k: 'k1' }))}\n`,
