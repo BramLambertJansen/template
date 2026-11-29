@@ -57,8 +57,6 @@ alter table app.retention force row level security;
 create function app.enqueue_mail(p_kind text, p_user_id text) returns void
   language plpgsql volatile security definer set search_path = ''
   as $$
-  declare
-    v_id bigint;
   begin
     if app.current_user_id() is null then
       raise exception 'FORBIDDEN' using errcode = '42501';
@@ -71,12 +69,12 @@ create function app.enqueue_mail(p_kind text, p_user_id text) returns void
     end if;
     perform pg_catalog.pg_advisory_xact_lock(1835100524, pg_catalog.hashtext(p_user_id));
     -- Dubbel (OV-6): één atomaire opdracht. Een geclaimde rij (geldige lease) en een rij op de grens van de pogingen tellen
-    -- niet als wachtend; attempts blijft staan (claim-identiteit, OV-12).
+    -- niet als wachtend; attempts blijft staan (claim-identiteit, OV-12). Geen `into`: er kunnen twee wachtende rijen zijn
+    -- (geclaimde rij plus herinvite, daarna verloopt de lease); found volstaat.
     update app.mail_outbox m
       set send_after = pg_catalog.now()
       where m.user_id = p_user_id and m.kind = p_kind and m.sent_at is null and m.failed_at is null
-        and (m.locked_until is null or m.locked_until <= pg_catalog.now()) and m.attempts < 5
-      returning m.id into v_id;
+        and (m.locked_until is null or m.locked_until <= pg_catalog.now()) and m.attempts < 5;
     if found then
       return;
     end if;

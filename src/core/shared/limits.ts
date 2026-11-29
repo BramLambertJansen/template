@@ -88,10 +88,10 @@ export const ROLE_NAME_MAX_LENGTH = 32;
 // batchgrens is ook de grens in app.purge_expired (gelijkheidstest in test/jobs/purge.int.test.ts).
 export const JOBS_INTERVAL_SECONDS = 60;
 export const MAX_PURGE_BATCH = 1000;
+export const MAX_PURGE_BATCHES_PER_ROUND = 100;
 // Mail-outbox (spec mail-outbox, OV-3): pogingen per rij; gelijk aan de grens 'attempts < 5' in app.enqueue_mail
 // (gelijkheidstest in test/jobs/mail-claim.int.test.ts). Een wijziging vraagt een migratie die die functie vervangt.
 export const MAIL_MAX_ATTEMPTS = 5;
-export const MAX_PURGE_BATCHES_PER_ROUND = 100;
 // Better Auth 1.7.7 (spec achtergrondtaken, OV-A4): het standaardvenster van de rate limit, expliciet gezet in
 // src/core/api/auth/options.ts, en de opruimtermijn van better_auth."rateLimit" = het langste vaste venster van Better Auth
 // (60 s voor /forget-password* en /email-otp/*). Gelijk aan de rij in app.retention (test/datapad/retention-limits.int.test.ts).

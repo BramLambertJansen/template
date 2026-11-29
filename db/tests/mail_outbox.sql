@@ -8,7 +8,7 @@
 -- Binnen één transactie staat now() vast: een verlopen lease zetten we na door locked_until in het verleden te zetten.
 begin;
 set search_path = tap, public;
-select plan(115);
+select plan(117);
 
 -- Voert SQL uit als een rol en geeft '00000' (gelukt) of 'sqlstate|melding' terug; de fout draait alleen dit statement terug.
 create function pg_temp.try_as(p_role text, p_sql text) returns text language plpgsql as $$
@@ -457,6 +457,14 @@ select is(
   (select count(*)::integer from app.mail_outbox where user_id = 'mo-d' and kind = 'core.invitation'),
   2,
   'app.enqueue_mail: een geclaimde rij telt niet als wachtend: er komt een tweede rij (outbox/AC-7)'
+);
+call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second' where id = (select min(id) from app.mail_outbox where user_id = 'mo-d' and kind = 'core.invitation')$$);
+select is(pg_temp.enq('mo-d'), '00000', 'app.enqueue_mail: een enqueue met twee wachtende rijen (eerste lease verlopen) slaagt zonder too_many_rows (outbox/AC-7)');
+select results_eq(
+  $$select count(*)::integer, bool_and(send_after = pg_catalog.now())
+    from app.mail_outbox where user_id = 'mo-d' and kind = 'core.invitation'$$,
+  $$values (2, true)$$,
+  'app.enqueue_mail: met twee wachtende rijen komt er geen rij bij en krijgen beide send_after now (outbox/AC-7)'
 );
 call pg_temp.seed('mo-e');
 call pg_temp.prep($$update app.mail_outbox set locked_until = pg_catalog.now() - interval '1 second', attempts = 1 where user_id = 'mo-e'$$);

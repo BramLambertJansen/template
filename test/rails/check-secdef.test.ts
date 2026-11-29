@@ -200,9 +200,9 @@ test('de migraties in db/migrations zijn groen, en zonder `owner to app_definer`
     'db/migrations/20261126130000_purge_expired.sql:23: app.purge_expired',
     'db/migrations/20261127120000_files.sql:73: app.enqueue_file_deletion',
     'db/migrations/20261129120000_mail_outbox.sql:57: app.enqueue_mail',
-    'db/migrations/20261129120000_mail_outbox.sql:95: app.claim_mail',
-    'db/migrations/20261129120000_mail_outbox.sql:138: app.mark_mail_sent',
-    'db/migrations/20261129120000_mail_outbox.sql:156: app.mark_mail_failed',
+    'db/migrations/20261129120000_mail_outbox.sql:93: app.claim_mail',
+    'db/migrations/20261129120000_mail_outbox.sql:136: app.mark_mail_sent',
+    'db/migrations/20261129120000_mail_outbox.sql:154: app.mark_mail_failed',
   ]);
 });
 
@@ -334,6 +334,6 @@ test('app.accounts in de echte migraties is groen, en zonder `owner to app_defin
     'db/migrations/20261009214212_accounts_view.sql:12: app.accounts',
     'db/migrations/20261012200000_account_blocking.sql:90: app.accounts',
     'db/migrations/20261021120000_account_lifecycle.sql:148: app.accounts',
-    'db/migrations/20261129120000_mail_outbox.sql:191: app.accounts',
+    'db/migrations/20261129120000_mail_outbox.sql:189: app.accounts',
   ]);
 });

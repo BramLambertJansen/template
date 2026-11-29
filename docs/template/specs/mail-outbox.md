@@ -87,14 +87,16 @@ overload; `execute` alleen aan `app_authenticated`; klasse `client`. Volgorde:
    voor dezelfde gebruiker lopen na elkaar, ook als er nog geen rij is;
 5. **dubbel** (besluit OV-6, 2026-11-29), in één atomaire opdracht:
    `update app.mail_outbox set send_after = now() where user_id = p_user_id and kind = p_kind and sent_at is null and failed_at is null
-   and (locked_until is null or locked_until <= now()) and attempts < 5 returning id`. Geeft die een rij, dan is de functie klaar (een rij
-   in backoff gaat bij de volgende ronde; `attempts` blijft); geen rij betekent stap 6. Atomair, omdat Postgres in read committed de WHERE
+   and (locked_until is null or locked_until <= now()) and attempts < 5`, zonder `returning … into` (er kunnen twee wachtende rijen zijn:
+   een geclaimde rij die na een herinvite in backoff ging, naast de nieuwe rij; `into` gaf dan P0003, buildreview deel A). Raakt die een of
+   meer rijen (`found`), dan is de functie klaar (een rij in backoff gaat bij de volgende ronde; `attempts` blijft); geen rij betekent stap 6. Atomair, omdat Postgres in read committed de WHERE
    na het wachten op een rijlock opnieuw evalueert: een rij die intussen geclaimd werd, valt dan af en er komt een nieuwe rij, in plaats
    van een `send_after` op een rij die al verstuurd wordt. Een rij die nu geclaimd is (`locked_until > now()`) telt niet als wachtend, zie
    het randgeval "opnieuw uitnodigen tijdens verzenden". `attempts < 5`: een rij die al `MAIL_MAX_ATTEMPTS` pogingen had, telt niet als
    wachtend (`app.claim_mail` zet hem op `failed`, zie daar); de 5 is gelijk aan `MAIL_MAX_ATTEMPTS` (gelijkheidstest, zoals bij
    `MAX_PURGE_BATCH`, AC-45); een wijziging van `MAIL_MAX_ATTEMPTS` vraagt dus een nieuwe migratie die deze functie vervangt;
-6. insert met `recipient` null (onbekende `p_user_id` → 23503 → `NOT_FOUND`).
+6. insert met `recipient` null (onbekende `p_user_id` → 23503 → `NOT_FOUND`; een null `p_user_id` geeft 23502, geen geplande aanroeper
+   geeft null mee).
 
 **Functies van klasse `job`** (security definer van `app_definer`, `set search_path = ''`, `execute` alleen aan `app_jobs`; parameters uit
 `limits.ts`):
@@ -105,7 +107,7 @@ overload; `execute` alleen aan `app_authenticated`; klasse `client`. Volgorde:
   laatste poging had geen uitkomst), `recipient = null`, `locked_until = null` (`for update skip locked`). Daarna claimt hij rijen met
   `sent_at`/`failed_at` null, `attempts < p_max_attempts`, `send_after <= now()`, `locked_until` null of verstreken; `order by send_after, id`,
   `for update skip locked`, `limit p_limit`; zet `locked_until = now() + lease`, `attempts = attempts + 1`. Ongeldige parameters
-  (`p_limit` < 1, `p_lease_seconds` < 1, `p_max_attempts` < 1) → 22023. Zo gaan er per rij hooguit `p_max_attempts` verzendingen uit, ook als
+  (`p_limit` < 1, `p_lease_seconds` < 1, `p_max_attempts` < 1, of null) → 22023. Zo gaan er per rij hooguit `p_max_attempts` verzendingen uit, ook als
   elke poging zijn lease verliest.
 - **Claim-identiteit** (besluit OV-12, 2026-11-29): een claim is `(id, attempts)` zoals `app.claim_mail` die teruggeeft; `attempts`
   stijgt bij elke claim en verandert nergens anders (ook niet in `app.enqueue_mail`, stap 5). Beide markeer-functies krijgen die waarde mee
@@ -118,9 +120,9 @@ overload; `execute` alleen aan `app_authenticated`; klasse `client`. Volgorde:
   `locked_until = null` en `true`; anders niets en `false` (dus ook idempotent).
 - `app.mark_mail_failed(p_id bigint, p_attempt integer, p_error text, p_max_attempts integer, p_backoff_seconds integer) returns boolean`: met
   geldige claim `last_error = p_error`; `attempts >= p_max_attempts` of `p_error in ('ALREADY_ACTIVE', 'NOT_FOUND')` → `failed_at = now()`,
-  `recipient = null`; anders `send_after = now() + p_backoff_seconds`, `locked_until = null`; `true`. Zonder geldige claim niets en `false`
-  (ook `last_error` blijft). Volgorde: eerst de parameters, dan pas de claim. Ongeldige parameters (`p_max_attempts` < 1,
-  `p_backoff_seconds` < 0) → 22023, en `p_error` buiten de lijst van `last_error` → 23514, ook zonder geldige claim (de functie controleert
+  `recipient = null`, `locked_until = null`; anders `send_after = now() + p_backoff_seconds`, `locked_until = null`; `true`. Zonder geldige
+  claim niets en `false` (ook `last_error` blijft). Volgorde: eerst de parameters, dan pas de claim. Ongeldige parameters (`p_max_attempts` < 1,
+  `p_backoff_seconds` < 0, of null) → 22023, en `p_error` buiten de lijst van `last_error` (ook null) → 23514, ook zonder geldige claim (de functie controleert
   `p_error` zelf tegen dezelfde lijst als de CHECK, zodat een fout in de servercode niet stil `false` geeft).
 
 **`app.accounts`** (`create or replace view`, zelfde opties `security_barrier`, eigenaar `app_definer` en actorfilter
@@ -161,7 +163,7 @@ aan `src/api/db/schema.ts`.
   verwijdert dan **direct, vóór de commit van de route** de oude reset-tokens (de `deleteMany` uit `replaceResetToken`, `:82`–`:88`), zonder
   `requestPasswordReset` en zonder `afterCommit`. Reden: na de commit kan de worker de nieuwe rij al geclaimd en een nieuw token gemaakt
   hebben; een token-delete via `afterCommit` zou dat nieuwe token wissen (verstuurd met dode link). Nieuw `sendCoreMail(auth, { kind, userId })`
-  (nieuw bestand `src/core/api/auth/core-mail.ts` (nieuw), naast het bestaande `mailing.ts` voor de e-mailwijziging) voor de worker: account opzoeken
+  (`src/core/api/auth/core-mail.ts` (nieuw), naast het bestaande `mailing.ts` voor de e-mailwijziging) voor de worker: account opzoeken
   (weg → `NOT_FOUND`; actief bij `core.invitation` → `ALREADY_ACTIVE`, OV-7; in beide gevallen geen mail), oude reset-tokens weg,
   `auth.api.requestPasswordReset` binnen `runWithMailOutcome`, `MailSendError` → `SMTP_ERROR`.
 - **`src/api/routes/accounts.ts`**: `inviteRoute` (`:125`) roept in de callback ook `select app.enqueue_mail('core.invitation', id)` aan
@@ -170,7 +172,7 @@ aan `src/api/db/schema.ts`.
   vorm. `revokeInvitationRoute` blijft ongewijzigd; `resetLinkRoute` verandert pas in deel D.
 - **Mail-taak** `core.mail` in `coreJobs` (`src/core/api/jobs/core-jobs.ts:13`), sleutel `CORE_JOB_KEYS.mail = 3`
   (`src/core/api/jobs/lock.ts:10`, naast `purgeAuth: 1` en `purge: 2`), `intervalSeconds: MAIL_JOBS_INTERVAL_SECONDS` (veld van
-  `JobDefinition`, `runner.ts:18`; code in nieuw `src/core/api/jobs/mail-job.ts` (nieuw)), per ronde hooguit `MAIL_CLAIM_BATCH` keer de lus
+  `JobDefinition`, `runner.ts:18`; code in `src/core/api/jobs/mail-job.ts` (nieuw)), per ronde hooguit `MAIL_CLAIM_BATCH` keer de lus
   claimen–versturen–markeren, **één rij per claim** (specwijziging na de spec-review): (1) claimen met
   `app.claim_mail(1, MAIL_LEASE_SECONDS, MAIL_MAX_ATTEMPTS)` via de `withJob` uit `JobDeps` (try-variant: een andere instantie die net
   claimt, laat deze ronde overslaan; geen rij, dan stopt de ronde); (2) die rij met `sendCoreMail` buiten elke transactie; (3) markeren met `withJob(…, { wait: true })`
