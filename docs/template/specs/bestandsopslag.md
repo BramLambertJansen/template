@@ -227,6 +227,8 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
   voor een fout in de lijst, toasts via `useToast().success/error`.
 - **Geen nieuw component**: er is geen bestandskiezer in de kit. Een variant van `Input` voor `type="file"` (alleen styling van de knop in het
   veld, zelfde focusring en `aria-invalid`), met een catalogusrij op `/design-system` (OV-11). Geen drag-and-drop.
+  `FormField` eist een tekstwaarde; het bestandsveld is daarom `Field` met `Input type="file"` via `useController` in de feature
+  (`src/web/features/files/upload-dialog.tsx`), met dezelfde aria-koppeling als `FormField` (bouw deel B).
 - **Opmaak**: datum via `format.date`; grootte via een nieuwe `format.bytes` in `src/core/web/lib/format.ts`: veelvouden van 1024, eenheden
   `B`, `KB`, `MB`, `GB`, Nederlandse getalnotatie met hooguit één decimaal en zonder `,0` (`format.bytes(10_485_760)` = "10 MB",
   `format.bytes(1_572_864)` = "1,5 MB", `format.bytes(900)` = "900 B").
@@ -253,7 +255,9 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
   | Veldlabel | "Bestand" |
   | Hulptekst | "Toegestaan: {typen}. Maximaal {grootte}." — met de standaard: "Toegestaan: PDF. Maximaal 10 MB." |
   | Dialoogknoppen | "Uploaden" / "Annuleren" |
-  | Kolomkoppen | "Naam" / "Grootte" / "Geüpload op" |
+  | Kolomkoppen | "Naam" / "Grootte" / "Geüpload op" / "Acties" |
+  | Formulier zonder bestand | "Kies een bestand." |
+  | Volgende pagina (knop / bezig) | "Meer laden" / "Meer bestanden laden…" |
   | Lege staat | "Je hebt nog geen bestanden." |
   | Rijknoppen | "Downloaden" / "Verwijderen" |
   | Bevestigingstitel | "Bestand verwijderen?" |
