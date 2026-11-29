@@ -47,6 +47,8 @@ Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding
   Drie verschillen met het oude "Klaar als" van ST-11: de template voegt tabellen, routes en een scherm toe die zonder adapter inert zijn
   (`STORAGE_UNAVAILABLE`); provider-ADR en dependencygoedkeuring horen bij de app; opruimen dekt objecten met een rij, geen afstemming van objecten zonder rij.
   **Klaar als:** de AC's van de spec hebben een test.
+  **Stand:** deel A (#1028) en deel B zijn gebouwd: poort, lokale adapter, `prepare`, `public.files`, de vijf routes en `/bestanden`
+  (bewijs per AC in `test/api/files.int.test.ts`, `db/tests/files.sql`, `e2e/files.spec.ts`). Open: deel C (opruimen via de runner).
   aanleiding: `docs/template/specs/afbeeldingen.md` (verzoek van de eigenaar, 2026-11-23; ST-19 vraagt bestandsopslag deel A en B)
 - [ ] **ST-14 (P1) — documentatie en bouwresten opruimen** (opdracht stap 5). Doel: een repo waarmee mensen en agents apps bouwen zonder het
   bouwproces van het framework te reconstrueren; helder Nederlands over de huidige werking; bouwen met agents blijft het uitgangspunt.

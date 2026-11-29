@@ -63,7 +63,7 @@
 \set ON_ERROR_ROLLBACK off
 begin;
 set search_path = tap, public;
-select plan(110);
+select plan(121);
 
 -- =====================================================================================================================
 -- 0. Registratie- en bewijstabellen
@@ -524,8 +524,9 @@ select is(
 );
 select is(
   array(select x from pg_temp.d_kandidaten() x order by x),
-  array['app.audit_log|app_definer', 'app.one_time_use|app_definer', 'app.rate_limits|app_definer', 'app.roles|app_definer'],
-  'database-checks/AC-6: D ontdekt precies app.audit_log, app.one_time_use, app.rate_limits en app.roles (FORCE RLS, DELETE, permissieve DELETE/ALL-policy)'
+  array['app.audit_log|app_definer', 'app.file_deletions|app_definer', 'app.one_time_use|app_definer', 'app.rate_limits|app_definer',
+        'app.roles|app_definer', 'public.files|app_definer'],
+  'database-checks/AC-6: D ontdekt precies app.audit_log, app.file_deletions, app.one_time_use, app.rate_limits, app.roles en public.files (FORCE RLS, DELETE, permissieve DELETE/ALL-policy)'
 );
 select is(
   array(select x from pg_temp.d_structuur() x order by x), '{}'::text[],
@@ -887,6 +888,39 @@ insert into pg_temp.d_probe_rij values
   ('app.roles', 'oud', '{"name": "sbf_oud"}', 'verwijderd', 'testrol zonder dragers'),
   ('app.roles', 'basis', '{"name": "admin"}', 'beschermd', 'basisrol: policy roles_definer_delete sluit user en admin uit');
 
+-- Bestandsopslag (spec bestandsopslag, deel B): public.files heeft een definer-delete alleen voor verlopen pending-rijen (policy
+-- files_definer_delete_expired); een lopende upload en een ready-rij zijn beschermd. De proefrijen worden als eigenaar ingevoegd
+-- met FORCE tijdelijk uit (app_definer heeft op public.files geen insertpolicy); daarna staat FORCE weer aan. De delete als
+-- app_definer vuurt de trigger files_enqueue_deletion, die in app.file_deletions een sleutel files/<id> zet; die extra rij valt
+-- buiten de geregistreerde proefrijen (andere sleutel). app.file_deletions is een wachtrij met bewust volledige toegang.
+insert into better_auth."user" (id, name, email, "emailVerified")
+  values ('sbf-bestanden', 'Schrijfbaarheid', 'sbf-bestanden@test.local', true);
+alter table public.files no force row level security;
+with oud as (
+  insert into public.files (owner_id, filename, content_type, size_bytes, status, upload_expires_at)
+  values ('sbf-bestanden', 'sbf-oud.pdf', 'application/pdf', 1, 'pending', now() - interval '1 day') returning id
+), lopend as (
+  insert into public.files (owner_id, filename, content_type, size_bytes, status, upload_expires_at)
+  values ('sbf-bestanden', 'sbf-lopend.pdf', 'application/pdf', 1, 'pending', now() + interval '1 day') returning id
+), klaar as (
+  insert into public.files (owner_id, filename, content_type, size_bytes, status, completed_at)
+  values ('sbf-bestanden', 'sbf-klaar.pdf', 'application/pdf', 1, 'ready', now()) returning id
+)
+insert into pg_temp.d_probe_rij
+  select 'public.files', 'oud', jsonb_build_object('id', id), 'verwijderd', 'onvoltooide upload na de termijn (policy files_definer_delete_expired)' from oud
+  union all
+  select 'public.files', 'lopend', jsonb_build_object('id', id), 'beschermd', 'upload binnen de termijn: de policy sluit hem uit, niet de WHERE' from lopend
+  union all
+  select 'public.files', 'klaar', jsonb_build_object('id', id), 'beschermd', 'ready-rij (upload_expires_at null) blijft zolang het account bestaat' from klaar;
+alter table public.files force row level security;
+insert into pg_temp.d_probe values ('public.files', array['id']);
+
+insert into app.file_deletions (storage_key) values ('files/sbf-een'), ('files/sbf-twee');
+insert into pg_temp.d_probe values ('app.file_deletions', array['storage_key']);
+insert into pg_temp.d_probe_rij values
+  ('app.file_deletions', 'een', '{"storage_key": "files/sbf-een"}', 'verwijderd', 'bewust volledige verwijdertoegang (wachtrijvorm)'),
+  ('app.file_deletions', 'twee', '{"storage_key": "files/sbf-twee"}', 'verwijderd', 'bewust volledige verwijdertoegang (wachtrijvorm)');
+
 -- Synthetische D-tabellen (rijen vóór RLS, als eigenaar). Domeinbeleid oud/nieuw: alleen v = 'oud' mag weg.
 select pg_temp.maak_d('d_vis_false', false, 'select, delete',
   array[$$for delete to app_definer using (v = 'oud')$$, 'for select to app_definer using (false)']);
@@ -952,6 +986,8 @@ alter table app.audit_log no force row level security;
 alter table app.rate_limits no force row level security;
 alter table app.one_time_use no force row level security;
 alter table app.roles no force row level security;
+alter table public.files no force row level security;
+alter table app.file_deletions no force row level security;
 alter table sbf_fx.d_vis_false no force row level security;
 alter table sbf_fx.d_restr_false no force row level security;
 alter table sbf_fx.d_all_true no force row level security;
@@ -974,6 +1010,12 @@ select is(
 select is(
   (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'app.one_time_use'), 2,
   'database-checks/AC-7: vóór de delete staan beide claim-proefrijen (verlopen en geldig) in de tabel');
+select is(
+  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'public.files'), 3,
+  'database-checks/AC-7: vóór de delete staan alle drie de bestandsproefrijen (verlopen, lopend en ready) in de tabel');
+select is(
+  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'app.file_deletions'), 2,
+  'database-checks/AC-7: vóór de delete staan beide wachtrijproefrijen van app.file_deletions in de tabel');
 -- AC-6/AC-7: onder FORCE ziet zelfs de eigenaar de rijen niet; dat maakt de NO FORCE-observatie onafhankelijk.
 select is((select count(*)::integer from sbf_fx.d_vis_false), 0,
   'database-checks/AC-7: onder FORCE ziet de eigenaar app_migrator in d_vis_false geen rijen (SELECT using (false))');
@@ -984,7 +1026,7 @@ select is((select count(*)::integer from sbf_fx.d_all_restr), 0,
 do $$
 declare t text;
 begin
-  foreach t in array array['app.audit_log', 'app.rate_limits', 'app.one_time_use', 'app.roles', 'sbf_fx.d_vis_false', 'sbf_fx.d_restr_false',
+  foreach t in array array['app.audit_log', 'app.rate_limits', 'app.one_time_use', 'app.roles', 'public.files', 'app.file_deletions', 'sbf_fx.d_vis_false', 'sbf_fx.d_restr_false',
                            'sbf_fx.d_all_true', 'sbf_fx.d_all_restr', 'sbf_fx.d_geen_pos'] loop
     perform pg_temp.d_voer_uit(t);
   end loop;
@@ -998,6 +1040,8 @@ alter table app.audit_log no force row level security;
 alter table app.rate_limits no force row level security;
 alter table app.one_time_use no force row level security;
 alter table app.roles no force row level security;
+alter table public.files no force row level security;
+alter table app.file_deletions no force row level security;
 alter table sbf_fx.d_vis_false no force row level security;
 alter table sbf_fx.d_restr_false no force row level security;
 alter table sbf_fx.d_all_true no force row level security;
@@ -1041,6 +1085,21 @@ select is(pg_temp.d_uitkomst('app.one_time_use', 'oud'), 'verwijderd',
 select is(pg_temp.d_uitkomst('app.one_time_use', 'nieuw'), 'ongewijzigd',
   'database-checks/AC-7: de geldige claim staat ongewijzigd in de tabel (restrictieve policy, niet de WHERE)');
 
+select is((select rijen from pg_temp.d_uitvoering where tabel = 'public.files'), 1,
+  'database-checks/AC-7: de ene echte DELETE als app_definer raakt in public.files precies één rij (alleen de verlopen upload)');
+select is(pg_temp.d_uitkomst('public.files', 'oud'), 'verwijderd',
+  'database-checks/AC-7: de verlopen pending-upload is als eigenaar waargenomen verwijderd');
+select is(pg_temp.d_uitkomst('public.files', 'lopend'), 'ongewijzigd',
+  'database-checks/AC-7: de upload binnen de termijn staat ongewijzigd in de tabel (policy files_definer_delete_expired, niet de WHERE)');
+select is(pg_temp.d_uitkomst('public.files', 'klaar'), 'ongewijzigd',
+  'database-checks/AC-7: de ready-rij staat ongewijzigd in de tabel (upload_expires_at null valt buiten de policy, niet de WHERE)');
+select is((select rijen from pg_temp.d_uitvoering where tabel = 'app.file_deletions'), 2,
+  'database-checks/AC-7: de ene echte DELETE als app_definer raakt in app.file_deletions beide geregistreerde wachtrijrijen');
+select is(pg_temp.d_uitkomst('app.file_deletions', 'een'), 'verwijderd',
+  'database-checks/AC-7: de eerste wachtrijrij is als eigenaar waargenomen verwijderd');
+select is(pg_temp.d_uitkomst('app.file_deletions', 'twee'), 'verwijderd',
+  'database-checks/AC-7: de tweede wachtrijrij is als eigenaar waargenomen verwijderd (geen beschermde rij geëist)');
+
 -- AC-6: SELECT-recht op de gelezen filterkolommen.
 select is(
   (select bool_and(pg_temp.eff_recht('app.audit_log'::regclass, 'app_definer', 'SELECT', k)) from unnest(array['id', 'at']) k), true,
@@ -1049,6 +1108,10 @@ select is(pg_temp.eff_recht('app.rate_limits'::regclass, 'app_definer', 'SELECT'
   'database-checks/AC-6: app_definer heeft effectief SELECT op de gelezen filterkolom key van app.rate_limits');
 select is(pg_temp.eff_recht('app.one_time_use'::regclass, 'app_definer', 'SELECT', 'key'), true,
   'database-checks/AC-6: app_definer heeft effectief SELECT op de gelezen filterkolom key van app.one_time_use');
+select is(pg_temp.eff_recht('public.files'::regclass, 'app_definer', 'SELECT', 'id'), true,
+  'database-checks/AC-6: app_definer heeft effectief SELECT op de gelezen filterkolom id van public.files');
+select is(pg_temp.eff_recht('app.file_deletions'::regclass, 'app_definer', 'SELECT', 'storage_key'), true,
+  'database-checks/AC-6: app_definer heeft effectief SELECT op de gelezen filterkolom storage_key van app.file_deletions');
 select is(
   array[pg_temp.eff_recht('sbf_fx.d_kolrecht'::regclass, 'app_definer', 'SELECT', 'id'),
         pg_temp.eff_recht('sbf_fx.d_kolrecht'::regclass, 'app_definer', 'SELECT', 'v')],
@@ -1149,10 +1212,10 @@ select is(array(select x from pg_temp.d_structuur() x order by x), '{}'::text[],
 select is(
   array(select x from pg_temp.d_kandidaten() x order by x),
   array(select tabel || '|app_definer' from pg_temp.d_probe order by tabel),
-  'database-checks/AC-7: iedere ontdekte D-tabel (audit_log, one_time_use, rate_limits en roles) heeft een geregistreerde probe');
+  'database-checks/AC-7: iedere ontdekte D-tabel (audit_log, file_deletions, one_time_use, rate_limits, roles en files) heeft een geregistreerde probe');
 select is(
   array(select tabel from pg_temp.d_uitvoering where rijen >= 1 order by tabel),
-  array['app.audit_log', 'app.one_time_use', 'app.rate_limits', 'app.roles'],
+  array['app.audit_log', 'app.file_deletions', 'app.one_time_use', 'app.rate_limits', 'app.roles', 'public.files'],
   'database-checks/AC-7: iedere ontdekte D-tabel is werkelijk uitgevoerd met een positieve rowcount');
 select is(array(select x from pg_temp.d_gedrag() x order by x), '{}'::text[],
   'database-checks/AC-8: na opruimen is de echte D-gedragsgate groen (registratie, rechten, rowcount en per-rij-uitkomst)');

@@ -44,12 +44,12 @@ create table app.purge_probe (id integer, t timestamptz);
 -- ===== jobs/AC-30: app.retention_targets =====
 select is(
   pg_temp.query_as('app_jobs', $q$select string_agg(t::text, ',') from app.retention_targets() t$q$),
-  'app.audit_log,app.one_time_use,app.rate_limits',
+  'app.audit_log,app.one_time_use,app.rate_limits,public.files',
   'app.retention_targets: als app_jobs precies de tabellen met purger app en een termijn, op naam gesorteerd (jobs/AC-30)'
 );
 select is(
   (select count(*)::integer from app.retention r
-   where r.purger = 'app' and r.keep is not null and r.table_name <> all (array['app.audit_log', 'app.one_time_use', 'app.rate_limits']::regclass[])),
+   where r.purger = 'app' and r.keep is not null and r.table_name <> all (array['app.audit_log', 'app.one_time_use', 'app.rate_limits', 'public.files']::regclass[])),
   0,
   'app.retention_targets: geen andere tabel met purger app en een termijn in de catalogus (jobs/AC-30)'
 );

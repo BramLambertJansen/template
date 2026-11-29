@@ -116,6 +116,29 @@ partner noemt en een spec met de paragraaf "Koppeling". De bouwstenen:
 - Partnerstap in de route (`definePartnerRoute`, `rateLimit: 'duur'`): [partnerstap](template/specs/partnerstap.md).
 - Vaste vorm per koppeling met contracttest (`describeContract`) en check: [koppelingsvorm](template/specs/koppelingsvorm.md).
 
+## Bestanden
+
+Het voorbeeld is `/bestanden` (spec [bestandsopslag](template/specs/bestandsopslag.md), ADR 0060): uploaden, lijst, downloaden en
+verwijderen van eigen documenten. Het wijkt op drie punten af van `new:resource`: de sleutel `storage_key` volgt uit `id`
+(nooit invoer), een rij heeft een status (`pending` tot `complete`), en er is geen `PATCH` maar wel `complete` en `download`.
+
+- Migratie en wachtrij: `db/migrations/20261127120000_files.sql` (kolomgrants, policies `files_*`, trigger
+  `files_enqueue_deletion` naar `app.file_deletions`); pgTAP in `db/tests/files.sql`.
+- Routes: `src/api/routes/files.ts`. Elke handler roept eerst `ctx.services.files.ensureAvailable()` aan (zonder adapter
+  `STORAGE_UNAVAILABLE`); type en grootte toetst de handler tegen `FILE_LIMITS` (`src/shared/limits.ts`), niet het contract.
+  `complete` gebruikt `prepare` voor `stat` buiten de transactie en vraagt de uitkomst pas na de eigen-rijcontrole op
+  (`ctx.prepared()`). Starten telt onder een advisory lock per eigenaar (`FILE_LOCK_NAMESPACE`).
+- Wiring: `buildApp({ files })` zet `ctx.services.files` (`src/api/app.ts`); `createServices(auth)` zonder service geeft een
+  service zonder adapter (`src/api/services.ts`).
+- Scherm: `src/web/features/files/` (upload in één mutatie: starten, `uploadFile` naar de signed URL, `complete`; het
+  formulierschema `upload-schema.ts` staat in de feature, want een `File` is geen JSON). Het bestandsveld is `Input` met
+  `type="file"` in een `Field` (FormField eist een tekstwaarde).
+
+**Een bestand aan een eigen resource koppelen** (OV-12): geef de tabel van die resource een kolom
+`file_id uuid references public.files (id)` (met `on delete set null` of `cascade`, naar wat de spec zegt) en controleer in
+de route dat het bestand van dezelfde eigenaar is en `ready` (een `select` op `public.files` onder RLS geeft voor een vreemd
+of pending bestand geen rij: `NOT_FOUND`). Een generatoroptie hiervoor komt pas als een tweede app dit patroon nodig heeft (ST-06).
+
 ## Een rol toevoegen of weghalen
 
 Een app voegt rollen toe zonder `src/core` te wijzigen (spec [rollenregister](template/specs/rollenregister.md)). `user` en

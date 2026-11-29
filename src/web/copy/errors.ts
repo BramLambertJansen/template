@@ -22,4 +22,9 @@ export const errorTexts = {
   WRONG_PASSWORD: wrongCurrentPasswordText,
   SESSION_NOT_FRESH: 'Log opnieuw in om dit te wijzigen.',
   EMAIL_LINK_INVALID: 'Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan.',
+  // Spec bestandsopslag, letterlijk.
+  FILE_TYPE_NOT_ALLOWED: 'Dit bestandstype is niet toegestaan.',
+  FILE_TOO_LARGE: 'Dit bestand is te groot.',
+  FILE_UPLOAD_INCOMPLETE: 'De upload is niet afgerond. Probeer het opnieuw.',
+  FILE_LIMIT_REACHED: 'Je hebt het maximum aantal bestanden bereikt.',
 } as const satisfies Record<ErrorCode, string>;

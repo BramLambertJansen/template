@@ -20,6 +20,11 @@ export const errors = defineErrorCodes([
   'WRONG_PASSWORD',
   'SESSION_NOT_FRESH',
   'EMAIL_LINK_INVALID',
+  // Spec bestandsopslag (deel B; ADR 0040 punt 10 en 13): getoetst in de handler tegen FILE_LIMITS en met stat bij complete.
+  'FILE_TYPE_NOT_ALLOWED',
+  'FILE_TOO_LARGE',
+  'FILE_UPLOAD_INCOMPLETE',
+  'FILE_LIMIT_REACHED',
 ]);
 
 export type ErrorCode = ErrorCodeOf<typeof errors>;

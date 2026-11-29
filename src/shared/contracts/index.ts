@@ -10,6 +10,13 @@ import {
   unblockContract,
 } from './accounts.ts';
 import {
+  completeFileContract,
+  deleteFileContract,
+  downloadFileContract,
+  filesListContract,
+  startFileContract,
+} from './files.ts';
+import {
   confirmEmailContract,
   meContract,
   renameContract,
@@ -35,5 +42,10 @@ export const contracts = [
   unblockContract,
   deactivateContract,
   activateContract,
+  startFileContract,
+  completeFileContract,
+  filesListContract,
+  downloadFileContract,
+  deleteFileContract,
 ] as const;
 export type Contracts = typeof contracts;

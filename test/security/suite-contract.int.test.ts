@@ -25,7 +25,7 @@ import {
 } from './controles.ts';
 import { pgCode, rijenVan } from './hulp.ts';
 import { EIGENAAR_ROUTES, labelsVan, openEigenaarProbe, type EigenaarProbe } from './probe-eigenaar.ts';
-import { resources, type ResourceRegel } from './resources.ts';
+import { resources, resourcesBuitenProbe, type ResourceRegel } from './resources.ts';
 
 // De suite volgt het contract van de resource (spec suite-volgt-contract, AC-5 t/m AC-8 en AC-10): de lijstcontrole leest het
 // contract van de lijstroute, de updatecontrole op de database kijkt eerst of er UPDATE-recht is, en een probe in generatorvorm
@@ -73,7 +73,7 @@ function basisRegel(): ResourceRegel {
 }
 
 function metSample(sample: ResourceRegel['sample']): Resources {
-  return { security_probes: { ...basisRegel(), sample } };
+  return { ...resourcesBuitenProbe, security_probes: { ...basisRegel(), sample } };
 }
 
 // De sample zonder update en zonder updateRij.
@@ -614,7 +614,8 @@ async function metGeneratorProbe<T>(werk: (gp: GeneratorProbe) => Promise<T>): P
 }
 
 function heeftLimit(opzet: GeneratorOpzet): boolean {
-  const lijst = Object.values(opzet.resources)[0]?.lijst;
+  // De probe-opzet bevat ook de regels van de echte resources (resourcesBuitenProbe); het lijstcontract is dat van de eigen probe.
+  const lijst = opzet.resources['security_probes_gen']?.lijst;
   const route = opzet.routes.find((kandidaat) => `${kandidaat.contract.method} ${kandidaat.contract.path}` === lijst);
   const veld: unknown = Object.entries(route?.contract.input.shape ?? {}).find(([naam]) => naam === 'limit')?.[1];
   return veld instanceof z.ZodType && z.safeParse(veld, 1).success;

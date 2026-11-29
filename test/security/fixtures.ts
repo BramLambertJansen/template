@@ -8,6 +8,7 @@ import type { AppServices } from '../../src/api/services.ts';
 import { inviteUser } from '../../src/core/api/auth/index.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { createApp, type App } from '../../src/core/api/http/create-app.ts';
+import { createFileService } from '../../src/core/api/storage/index.ts';
 import type { Roles } from '../../src/core/shared/roles.ts';
 import { roles, type Role } from '../../src/shared/roles.ts';
 import { rateLimitCategory, type Method } from '../../src/core/shared/contract.ts';
@@ -18,6 +19,7 @@ import { RATE_LIMITS } from '../../src/shared/limits.ts';
 import { permissions } from '../../src/shared/permissions.ts';
 import { APP_ORIGIN, Browser, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
 import { createAccountTestApp, PASSWORD } from '../api/account-harness.ts';
+import { createLocalFiles, type LocalFiles } from '../support/files.ts';
 
 // Fixtures van de generieke securitysuite (spec security-suite): actors, de permissie-oracle, voorbeeldinput uit het
 // zod-schema en de probe-resource met haar probe-app. Alleen testcode; alles draait tegen de echte stack (`pnpm test:db`).
@@ -39,6 +41,8 @@ export const PERMISSIE_ORACLE = {
   'accounts:invite': ['admin'],
   'accounts:manage': ['admin'],
   'design-system:read': ['admin'],
+  'files:read': ['user', 'admin'],
+  'files:write': ['user', 'admin'],
 } as const satisfies Record<string, readonly Role[]>;
 
 // Een soort uit actorSoorten(bron): 'geenSessie', 'zonderRol', een rolnaam, of '<rol>Mfa'/'<rol>ZonderMfa' voor een rol uit
@@ -391,8 +395,13 @@ function bodyVan(route: AppRoute, verzoek: Verzoek): string | undefined {
 }
 
 // De bron bepaalt welke soorten en rollen er zijn; de API zelf (createAccountTestApp) gebruikt altijd het echte register.
-export function createSecurityFixtures(bron: Bron = STANDAARD_BRON) {
-  const h = createAccountTestApp();
+// De suite draait met de lokale bestandsadapter aangesloten (spec bestandsopslag, "Raakt ook"): anders geven de bestandsroutes
+// STORAGE_UNAVAILABLE en bewijst AC-5 (de handler van elke GET van een beheerrol wordt bereikt) niets.
+export function createSecurityFixtures(
+  bron: Bron = STANDAARD_BRON,
+  bestanden: LocalFiles = createLocalFiles(APP_ORIGIN),
+) {
+  const h = createAccountTestApp({ files: bestanden.config });
   const pools = new Map<ActorSoort, Actor[]>();
   const alleIds = new Set<string>();
 
@@ -516,6 +525,12 @@ export function createSecurityFixtures(bron: Bron = STANDAARD_BRON) {
 
   return {
     ...h,
+    // De opslag van de bestandsadapter: dir, klok en schakelaars (test/support/files.ts).
+    files: bestanden,
+    close: async () => {
+      await h.close();
+      await bestanden.cleanup();
+    },
     actor,
     stuurAls,
     stuurMetBrowser,
@@ -619,6 +634,8 @@ const unusedServices: AppServices = {
   invitations: { invite: notUsed, reinvite: notUsed, revoke: notUsed, sendResetLink: notUsed },
   profile: { rename: notUsed, confirmEmail: notUsed },
   sessions: { list: notUsed, revoke: notUsed, revokeOthers: notUsed, revokeAll: notUsed },
+  // Spec bestandsopslag: ctx.services.files; als spread van een literal, zodat dit compileert voor en na AppServices.files.
+  ...{ files: createFileService(undefined) },
 };
 
 export interface Probe {

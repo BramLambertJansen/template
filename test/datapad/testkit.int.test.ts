@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { beginTestDb, createPool, type TestDb } from '../../src/core/api/db/testing.ts';
 import { AppError } from '../../src/core/api/errors.ts';
+import { createFileService } from '../../src/core/api/storage/index.ts';
 import { buildApp } from '../../src/api/app.ts';
 import type { AppServices } from '../../src/api/services.ts';
 import { APP_ORIGIN, required } from '../auth/harness.ts';
@@ -88,6 +89,8 @@ const unusedServices: AppServices = {
   invitations: { invite: notUsed, reinvite: notUsed, revoke: notUsed, sendResetLink: notUsed },
   profile: { rename: notUsed, confirmEmail: notUsed },
   sessions: { list: notUsed, revoke: notUsed, revokeOthers: notUsed, revokeAll: notUsed },
+  // Spec bestandsopslag: ctx.services.files; als spread van een literal, zodat dit compileert voor en na AppServices.files.
+  ...{ files: createFileService(undefined) },
 };
 
 describe('testkit met createApp: de hele pipeline tegen de echte database, zonder Better Auth-sessie', () => {

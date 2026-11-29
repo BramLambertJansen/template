@@ -159,6 +159,9 @@ const BEVROREN_BRON: Bron = {
     'accounts:invite': ['admin'],
     'accounts:manage': ['admin'],
     'design-system:read': ['admin'],
+    // Nieuwe permissies uit spec bestandsopslag deel B (de bevroren kopie volgt de live template-bron).
+    'files:read': ['user', 'admin'],
+    'files:write': ['user', 'admin'],
   },
   mfaRollen: ['admin'],
 };
@@ -318,8 +321,9 @@ describe('suitecontract/AC-14: verwachteUitkomst volgt can() met de bron', () =>
 });
 
 describe('suitecontract/AC-14: verwachteUitkomst met de bevroren template-bron gelijk aan een tabel met de hand', () => {
-  // `user` mag alleen deze drie permissies; verder is elke permissie voor admin (met MFA) en weigert ze `user`.
-  const USER_MAG = ['app.use', 'me:read', 'me:update'];
+  // `user` mag alleen deze permissies (de bestandspermissies uit spec bestandsopslag deel B horen erbij); verder is elke
+  // permissie voor admin (met MFA) en weigert ze `user`.
+  const USER_MAG = ['app.use', 'me:read', 'me:update', 'files:read', 'files:write'];
 
   function handTabel(soort: string, permissie: string): Uitkomst {
     if (soort === 'geenSessie') return ONGEAUTHENTICEERD;

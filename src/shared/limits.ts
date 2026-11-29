@@ -19,12 +19,16 @@ export const RATE_LIMITS: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };
 
 // Bestandsopslag (spec bestandsopslag, "Grenzen"): de waarden van de app, nooit boven de harde grenzen uit core (createApp
 // weigert dan bij opstart, AC-6). allowedTypes is één voorbeeld dat een app aanpast (OV-16).
-export const FILE_LIMITS: FileLimits = {
+// Lengte van content_type: gelijk aan de CHECK op public.files (test/datapad/files-limits.int.test.ts toetst 255 en 256).
+export const MAX_FILE_CONTENT_TYPE_LENGTH = 255;
+
+// `as const`: fileTypeLabels in src/web/copy/ui.ts is een volledige afbeelding van allowedTypes (TypeScript eist een naam per type).
+export const FILE_LIMITS = {
   maxBytes: 10_485_760,
-  allowedTypes: ['application/pdf'],
+  allowedTypes: ['application/pdf'] as const,
   uploadUrlTtlSeconds: 300,
   downloadUrlTtlSeconds: 60,
   pendingTtlSeconds: 86_400,
   maxPerUser: 100,
   pageSize: DEFAULT_PAGE_SIZE,
-};
+} as const satisfies FileLimits;

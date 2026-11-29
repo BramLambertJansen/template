@@ -8,6 +8,7 @@ import {
   Field,
   Form,
   FormField,
+  Input,
   PasswordInput,
   Section,
   useZodForm,
@@ -54,6 +55,16 @@ function InputUtilitiesForm() {
       </Field>
       <Field id="disabled-date" label="Uitgeschakelde datum">
         <DateInput id="disabled-date" defaultValue="2026-10-20" disabled />
+      </Field>
+      <Field
+        id="example-file"
+        label="Voorbeeldbestand"
+        description="Input met type file: alleen de knop in het veld is anders."
+      >
+        <Input id="example-file" type="file" aria-describedby="example-file-hulp" />
+      </Field>
+      <Field id="example-file-invalid" label="Bestand met fout" error="Dit bestandstype is niet toegestaan.">
+        <Input id="example-file-invalid" type="file" aria-invalid aria-describedby="example-file-invalid-fout" />
       </Field>
       <Field id="bounded-date" label="Datum binnen oktober" description="Van 1 tot en met 31 oktober 2026.">
         <DateInput

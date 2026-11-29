@@ -37,7 +37,9 @@ insert into catalogus values
   ('app.assert_roles_registered()', 'intern', 'controle in de migratie voor de foreign key op user_roles.role'),
   ('app.roles_keep_one_beheer()', 'intern', 'triggerfunctie van app.roles'),
   ('app.register_role(text, boolean)', 'intern', 'alleen app_migrator, in een migratie'),
-  ('app.unregister_role(text)', 'intern', 'alleen app_migrator, in een migratie');
+  ('app.unregister_role(text)', 'intern', 'alleen app_migrator, in een migratie'),
+  -- Bestandsopslag (spec bestandsopslag, deel B): de trigger op public.files zet de sleutel in de wachtrij.
+  ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files');
 
 -- Functies van extensies tellen niet mee (pgTAP staat in schema tap).
 create temp view functies as

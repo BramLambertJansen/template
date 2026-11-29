@@ -27,6 +27,13 @@ import {
   revokeSessionRoute,
   sessionsListRoute,
 } from './routes/me.ts';
+import {
+  completeFileRoute,
+  deleteFileRoute,
+  downloadFileRoute,
+  filesListRoute,
+  startFileRoute,
+} from './routes/files.ts';
 import type { AppServices } from './services.ts';
 
 // Compositie-root van de app (ADR 0040): routes, rollenregister, foutcodes en wat server.ts aanlevert (auth, withUser, services, devLogin).
@@ -46,6 +53,11 @@ export const routes = [
   unblockRoute,
   deactivateRoute,
   activateRoute,
+  startFileRoute,
+  completeFileRoute,
+  filesListRoute,
+  downloadFileRoute,
+  deleteFileRoute,
 ] as const;
 
 export interface BuildAppConfig {
@@ -65,13 +77,15 @@ export interface BuildAppConfig {
   // haar config uitpakt in plaats van doorgeeft (`...config`), geeft `build` zelf door aan createApp.
   readonly build?: string;
   // Bestandsopslag (spec bestandsopslag): runServer geeft service, grenzen en (alleen local en test) de dev-route mee;
-  // tests zonder bestanden laten hem weg. ctx.services.files volgt in deel B.
+  // tests zonder bestanden laten hem weg. Met files is ctx.services.files de service daaruit; zonder blijft die van services
+  // (createServices: zonder adapter, dus STORAGE_UNAVAILABLE).
   readonly files?: FilesConfig;
 }
 
 export function buildApp(config: BuildAppConfig) {
   return createApp<AppServices>({
     ...config,
+    services: config.files === undefined ? config.services : { ...config.services, files: config.files.service },
     routes,
     roles,
     errors,

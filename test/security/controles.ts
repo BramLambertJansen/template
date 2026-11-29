@@ -398,6 +398,8 @@ export interface EigenaarOpzet {
   // het contract van de lijstroute uit (spec suite-volgt-contract, ontwerp 3).
   readonly routes: readonly ContractRoute[];
   readonly gebruikers: { readonly A: string; readonly B: string };
+  // De app voor een URL die create teruggeeft (alleen nodig voor een resource met `afronden`, zoals bestanden: de signed URL).
+  readonly fetch?: (request: Request) => Promise<Response>;
 }
 
 // De zender voor het echte register: echte Better Auth-sessies en cookies van A en B uit de fixtures.
@@ -458,6 +460,19 @@ async function maakRij(ctx: Context, wie: Wie, invoer: Readonly<Record<string, u
   }
   if (ctx.ids[wie].includes(gelezen.data.id)) throw new Error(`${ctx.naam}: create gaf tweemaal hetzelfde id`);
   ctx.ids[wie].push(gelezen.data.id);
+  await rondAf(ctx, { wie, id: gelezen.data.id, antwoord: antwoord.json });
+}
+
+// Een resource met `afronden` (bestanden) is pas na die stappen zichtbaar in lijst en download; ze lopen als dezelfde gebruiker.
+async function rondAf(
+  ctx: Context,
+  { wie, id, antwoord }: { readonly wie: Wie; readonly id: string; readonly antwoord: unknown },
+): Promise<void> {
+  const { afronden } = ctx.regel;
+  if (afronden === undefined) return;
+  const { fetch } = ctx.o;
+  if (fetch === undefined) throw new Error(`${ctx.naam}: afronden vraagt EigenaarOpzet.fetch (de app van de fixtures)`);
+  await afronden({ id, antwoord, fetch, zend: (aanroep) => ctx.o.zend(wie, { ...aanroep }) });
 }
 
 // Een probleem dat de controle van deze resource stopt maar geen afgebroken controle is: de tekst is het hele probleem.

@@ -16,6 +16,9 @@ export const permissions = definePermissions(roles, {
   'accounts:manage': { roles: ['admin'] },
   // Spec design-system (OV-1): de catalogus, ook in productie; de guard verbergt hem, hij beschermt geen geheim.
   'design-system:read': { roles: ['admin'] },
+  // Spec bestandsopslag (deel B): de eigen bestanden; een admin ziet geen bestanden van een ander (OV-10).
+  'files:read': { roles: ['user', 'admin'] },
+  'files:write': { roles: ['user', 'admin'] },
 });
 
 export type Permission = (typeof permissions.names)[number];

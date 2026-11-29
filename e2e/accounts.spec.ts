@@ -77,7 +77,7 @@ test('accounts/AC-2 en accounts/AC-10: een user logt in, ziet Home en logt uit; 
 
   await expect(heading(page)).toHaveText('Home');
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link')).toHaveText(['Home']);
+  await expect(page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link')).toHaveText(['Home', 'Bestanden']);
   await expect(page.getByRole('button', { name: 'Profielmenu' })).toHaveText('GG');
   await axeAtBothWidths(page);
 

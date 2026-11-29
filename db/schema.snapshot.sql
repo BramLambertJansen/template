@@ -260,6 +260,24 @@ CREATE FUNCTION app.current_user_id() RETURNS text
 ALTER FUNCTION app.current_user_id() OWNER TO app_migrator;
 
 --
+-- Name: enqueue_file_deletion(); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.enqueue_file_deletion() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  begin
+    insert into app.file_deletions (storage_key) values (old.storage_key)
+      on conflict (storage_key) do nothing;
+    return null;
+  end
+  $$;
+
+
+ALTER FUNCTION app.enqueue_file_deletion() OWNER TO app_definer;
+
+--
 -- Name: has_counted_beheer(); Type: FUNCTION; Schema: app; Owner: app_definer
 --
 
@@ -807,6 +825,22 @@ ALTER TABLE app.audit_log ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
 
 
 --
+-- Name: file_deletions; Type: TABLE; Schema: app; Owner: app_migrator
+--
+
+CREATE TABLE app.file_deletions (
+    storage_key text NOT NULL,
+    queued_at timestamp with time zone DEFAULT now() NOT NULL,
+    claimed_until timestamp with time zone,
+    attempts integer DEFAULT 0 NOT NULL
+);
+
+ALTER TABLE ONLY app.file_deletions FORCE ROW LEVEL SECURITY;
+
+
+ALTER TABLE app.file_deletions OWNER TO app_migrator;
+
+--
 -- Name: integration_switches; Type: TABLE; Schema: app; Owner: app_migrator
 --
 
@@ -958,6 +992,34 @@ CREATE TABLE better_auth.verification (
 ALTER TABLE better_auth.verification OWNER TO app_migrator;
 
 --
+-- Name: files; Type: TABLE; Schema: public; Owner: app_migrator
+--
+
+CREATE TABLE public.files (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    owner_id text DEFAULT app.current_user_id() NOT NULL,
+    storage_key text GENERATED ALWAYS AS (('files/'::text || (id)::text)) STORED,
+    filename text NOT NULL,
+    content_type text NOT NULL,
+    size_bytes bigint NOT NULL,
+    status text DEFAULT 'pending'::text NOT NULL,
+    upload_expires_at timestamp with time zone,
+    completed_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT files_content_type_length CHECK (((char_length(content_type) >= 1) AND (char_length(content_type) <= 255))),
+    CONSTRAINT files_filename_length CHECK (((char_length(filename) >= 1) AND (char_length(filename) <= 255))),
+    CONSTRAINT files_filename_no_control CHECK ((filename !~ '[\u0001-\u001f\u007f-\u009f]'::text)),
+    CONSTRAINT files_size_bytes_range CHECK (((size_bytes > 0) AND (size_bytes <= 26214400))),
+    CONSTRAINT files_status_known CHECK ((status = ANY (ARRAY['pending'::text, 'ready'::text]))),
+    CONSTRAINT files_status_times CHECK ((((status = 'pending'::text) AND (upload_expires_at IS NOT NULL) AND (completed_at IS NULL)) OR ((status = 'ready'::text) AND (upload_expires_at IS NULL) AND (completed_at IS NOT NULL))))
+);
+
+ALTER TABLE ONLY public.files FORCE ROW LEVEL SECURITY;
+
+
+ALTER TABLE public.files OWNER TO app_migrator;
+
+--
 -- Name: schema_migrations; Type: TABLE; Schema: public; Owner: app_migrator
 --
 
@@ -974,6 +1036,14 @@ ALTER TABLE public.schema_migrations OWNER TO app_migrator;
 
 ALTER TABLE ONLY app.audit_log
     ADD CONSTRAINT audit_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: file_deletions file_deletions_pkey; Type: CONSTRAINT; Schema: app; Owner: app_migrator
+--
+
+ALTER TABLE ONLY app.file_deletions
+    ADD CONSTRAINT file_deletions_pkey PRIMARY KEY (storage_key);
 
 
 --
@@ -1089,6 +1159,22 @@ ALTER TABLE ONLY better_auth.verification
 
 
 --
+-- Name: files files_pkey; Type: CONSTRAINT; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE ONLY public.files
+    ADD CONSTRAINT files_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: files files_storage_key_key; Type: CONSTRAINT; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE ONLY public.files
+    ADD CONSTRAINT files_storage_key_key UNIQUE (storage_key);
+
+
+--
 -- Name: schema_migrations schema_migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: app_migrator
 --
 
@@ -1154,6 +1240,13 @@ CREATE INDEX verification_identifier_idx ON better_auth.verification USING btree
 
 
 --
+-- Name: files_owner_created_idx; Type: INDEX; Schema: public; Owner: app_migrator
+--
+
+CREATE INDEX files_owner_created_idx ON public.files USING btree (owner_id, created_at DESC, id DESC);
+
+
+--
 -- Name: audit_log audit_log_delete_expired_only; Type: TRIGGER; Schema: app; Owner: app_migrator
 --
 
@@ -1179,6 +1272,13 @@ CREATE TRIGGER audit_log_no_update BEFORE UPDATE ON app.audit_log FOR EACH STATE
 --
 
 CREATE TRIGGER roles_keep_one_beheer AFTER DELETE OR UPDATE ON app.roles FOR EACH ROW EXECUTE FUNCTION app.roles_keep_one_beheer();
+
+
+--
+-- Name: files files_enqueue_deletion; Type: TRIGGER; Schema: public; Owner: app_migrator
+--
+
+CREATE TRIGGER files_enqueue_deletion AFTER DELETE ON public.files FOR EACH ROW EXECUTE FUNCTION app.enqueue_file_deletion();
 
 
 --
@@ -1210,6 +1310,14 @@ ALTER TABLE ONLY better_auth.session
 
 ALTER TABLE ONLY better_auth."twoFactor"
     ADD CONSTRAINT "twoFactor_userId_fkey" FOREIGN KEY ("userId") REFERENCES better_auth."user"(id) ON DELETE CASCADE;
+
+
+--
+-- Name: files files_owner_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE ONLY public.files
+    ADD CONSTRAINT files_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES better_auth."user"(id) ON DELETE CASCADE;
 
 
 --
@@ -1260,6 +1368,19 @@ CREATE POLICY audit_log_definer_select ON app.audit_log FOR SELECT TO app_define
 --
 
 CREATE POLICY audit_log_select_admin ON app.audit_log FOR SELECT TO app_authenticated USING (( SELECT app.is_mfa_admin() AS is_mfa_admin));
+
+
+--
+-- Name: file_deletions; Type: ROW SECURITY; Schema: app; Owner: app_migrator
+--
+
+ALTER TABLE app.file_deletions ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: file_deletions file_deletions_definer_all; Type: POLICY; Schema: app; Owner: app_migrator
+--
+
+CREATE POLICY file_deletions_definer_all ON app.file_deletions TO app_definer USING (true) WITH CHECK (true);
 
 
 --
@@ -1381,6 +1502,54 @@ CREATE POLICY roles_definer_update ON app.roles FOR UPDATE TO app_definer USING 
 --
 
 CREATE POLICY roles_select_authenticated ON app.roles FOR SELECT TO app_authenticated USING ((( SELECT app.current_user_id() AS current_user_id) IS NOT NULL));
+
+
+--
+-- Name: files; Type: ROW SECURITY; Schema: public; Owner: app_migrator
+--
+
+ALTER TABLE public.files ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: files files_definer_delete_expired; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY files_definer_delete_expired ON public.files FOR DELETE TO app_definer USING ((upload_expires_at < ( SELECT app.retention_cutoff('public.files'::regclass) AS retention_cutoff)));
+
+
+--
+-- Name: files files_definer_select; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY files_definer_select ON public.files FOR SELECT TO app_definer USING ((upload_expires_at < ( SELECT app.retention_cutoff('public.files'::regclass) AS retention_cutoff)));
+
+
+--
+-- Name: files files_delete_own; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY files_delete_own ON public.files FOR DELETE TO app_authenticated USING ((owner_id = ( SELECT app.current_user_id() AS current_user_id)));
+
+
+--
+-- Name: files files_insert_own; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY files_insert_own ON public.files FOR INSERT TO app_authenticated WITH CHECK ((owner_id = ( SELECT app.current_user_id() AS current_user_id)));
+
+
+--
+-- Name: files files_select_own; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY files_select_own ON public.files FOR SELECT TO app_authenticated USING ((owner_id = ( SELECT app.current_user_id() AS current_user_id)));
+
+
+--
+-- Name: files files_update_own; Type: POLICY; Schema: public; Owner: app_migrator
+--
+
+CREATE POLICY files_update_own ON public.files FOR UPDATE TO app_authenticated USING ((owner_id = ( SELECT app.current_user_id() AS current_user_id))) WITH CHECK ((owner_id = ( SELECT app.current_user_id() AS current_user_id)));
 
 
 --
@@ -1506,6 +1675,13 @@ GRANT ALL ON FUNCTION app.consume_rate_limit(p_bucket text, p_window_seconds int
 REVOKE ALL ON FUNCTION app.current_user_id() FROM PUBLIC;
 GRANT ALL ON FUNCTION app.current_user_id() TO app_authenticated;
 GRANT ALL ON FUNCTION app.current_user_id() TO app_definer;
+
+
+--
+-- Name: FUNCTION enqueue_file_deletion(); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.enqueue_file_deletion() FROM PUBLIC;
 
 
 --
@@ -1774,6 +1950,13 @@ GRANT INSERT(details) ON TABLE app.audit_log TO app_definer;
 
 
 --
+-- Name: TABLE file_deletions; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE app.file_deletions TO app_definer;
+
+
+--
 -- Name: TABLE integration_switches; Type: ACL; Schema: app; Owner: app_migrator
 --
 
@@ -1835,6 +2018,56 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE better_auth."twoFactor" TO auth_servi
 --
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE better_auth.verification TO auth_service;
+
+
+--
+-- Name: TABLE files; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT SELECT,DELETE ON TABLE public.files TO app_authenticated;
+GRANT SELECT,DELETE ON TABLE public.files TO app_definer;
+
+
+--
+-- Name: COLUMN files.filename; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT INSERT(filename) ON TABLE public.files TO app_authenticated;
+
+
+--
+-- Name: COLUMN files.content_type; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT INSERT(content_type) ON TABLE public.files TO app_authenticated;
+
+
+--
+-- Name: COLUMN files.size_bytes; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT INSERT(size_bytes) ON TABLE public.files TO app_authenticated;
+
+
+--
+-- Name: COLUMN files.status; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT UPDATE(status) ON TABLE public.files TO app_authenticated;
+
+
+--
+-- Name: COLUMN files.upload_expires_at; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT INSERT(upload_expires_at),UPDATE(upload_expires_at) ON TABLE public.files TO app_authenticated;
+
+
+--
+-- Name: COLUMN files.completed_at; Type: ACL; Schema: public; Owner: app_migrator
+--
+
+GRANT UPDATE(completed_at) ON TABLE public.files TO app_authenticated;
 
 
 --
