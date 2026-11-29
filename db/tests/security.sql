@@ -22,7 +22,9 @@ $$;
 create temp table owner_uitzonderingen (tabel text, reden text);
 insert into owner_uitzonderingen values
   ('public.user_roles',
-   'koppelt een gebruiker aan zijn rol (user_id is de primaire sleutel), geen eigen gegevens van de gebruiker: een gebruiker leest alleen zijn eigen rol, een admin met MFA alle rollen, schrijven alleen via app.assign_role (security definer); gedrag in db/tests/user_roles.sql');
+   'koppelt een gebruiker aan zijn rol (user_id is de primaire sleutel), geen eigen gegevens van de gebruiker: een gebruiker leest alleen zijn eigen rol, een admin met MFA alle rollen, schrijven alleen via app.assign_role (security definer); gedrag in db/tests/user_roles.sql'),
+  ('app.mail_outbox',
+   'wachtrij van de worker; gebruikers zien hun rijen niet, alleen app_definer (ADR 0050 punt 4)');
 
 create function pg_temp.c1_eigenaar() returns setof text language sql stable as $$
   with kol as (

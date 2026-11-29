@@ -92,7 +92,10 @@ end $$;
 create procedure pg_temp.seed_claimed(p_user text, p_recipient text default null) language plpgsql as $$
 begin
   call pg_temp.seed(p_user, p_recipient);
-  perform pg_temp.claim(1, 300, 5);
+  -- Direct de geseede rij claimen (lease 300 s, attempts + 1): claim_mail(1, ...) pakt de eerste wachtende rij op
+  -- (send_after, id) en dat kan een andere rij uit een eerdere case zijn, waardoor de geseede rij onbeslagen bleef.
+  update app.mail_outbox set locked_until = pg_catalog.now() + interval '300 seconds', attempts = attempts + 1
+    where id = pg_temp.id_of(p_user);
 end $$;
 
 -- De SQL van app.mark_mail_sent en app.mark_mail_failed voor de nieuwste rij van een gebruiker.

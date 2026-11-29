@@ -78,6 +78,8 @@ insert into better_auth.account (id, "accountId", "providerId", "userId", passwo
 do $$
 declare v_id text;
 begin
+  perform set_config('app.user_id', '', true);
+  perform set_config('app.session_strength', 'none', true);
   for v_id in select 'iv-' || n from unnest(array['queued', 'sent', 'failed', 'multi', 'tie', 'none', 'active', 'blocked', 'deact', 'reset', 'exh']) n loop
     perform app.assign_role(v_id, 'user');
   end loop;

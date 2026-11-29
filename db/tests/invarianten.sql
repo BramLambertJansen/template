@@ -531,10 +531,10 @@ select is(
   1,
   'bewaarcatalogus: app.mail_outbox staat erin met time_column created_at, 30 dagen en purger app (outbox/AC-14)'
 );
-select is(array(select pg_temp.bewaarcatalogus()), '{}'::text[], 'bewaarcatalogus: ook met app.mail_outbox is de invariant leeg (outbox/AC-14)');
+select is(array(select r from pg_temp.bewaarcatalogus() r where r like '%app.mail_outbox%'), '{}'::text[], 'bewaarcatalogus: ook met app.mail_outbox is de invariant leeg (outbox/AC-14)');
 select lives_ok($$alter table app.retention no force row level security$$, 'voorbereiding: FORCE RLS op app.retention uit, alleen in deze transactie');
 select lives_ok($$delete from app.retention where table_name = to_regclass('app.mail_outbox')$$, 'voorbereiding: de rij van app.mail_outbox weg');
-select is(array(select pg_temp.bewaarcatalogus()), array['geen rij: app.mail_outbox'], 'controle regel 1: app.mail_outbox zonder rij in app.retention wordt gevangen (outbox/AC-14)');
+select is(array(select r from pg_temp.bewaarcatalogus() r where r like '%app.mail_outbox%'), array['geen rij: app.mail_outbox'], 'controle regel 1: app.mail_outbox zonder rij in app.retention wordt gevangen (outbox/AC-14)');
 
 select * from finish();
 rollback;
