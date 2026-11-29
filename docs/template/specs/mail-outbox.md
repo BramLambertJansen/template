@@ -149,7 +149,7 @@ aan `src/api/db/schema.ts`.
   het ontvangersadres of de envelop. Daarom vangt de callback zelf elke fout af en **gooit niet**: binnen een `AsyncLocalStorage`-context
   legt hij alleen vast dat er een fout was (geen `message`, geen `cause`, geen fout-object) en lost op, zodat Better Auth niets logt; buiten
   een context (de resetlink door een admin tot deel D gebouwd is, of een app die `requestPasswordReset` direct aanroept) gooit hij een nieuwe `MailSendError` zonder `cause` en zonder tekst van de SMTP-server, zodat Better Auth hooguit die vaste
-  melding logt. De oorspronkelijke fout verlaat de callback nooit. Plaats: een nieuwe helper `src/core/api/auth/mail-outcome.ts` (de
+  melding logt. De oorspronkelijke fout verlaat de callback nooit. Plaats: een nieuwe helper `src/core/api/auth/mail-outcome.ts` (nieuw) (de
   `AsyncLocalStorage`-context, `runWithMailOutcome(work)` voor `sendCoreMail` en `captureMailError(send)` die de fout afvangt en vastlegt);
   `createSendResetPassword` in `reset-password.ts` zet zijn body in `captureMailError(…)`. Geen `logger`-optie in
   `src/core/api/auth/options.ts` (alternatief, niet gekozen: een eigen `logger.log` die alle meldingen van Better Auth saneert, grijpt breder
@@ -161,7 +161,7 @@ aan `src/api/db/schema.ts`.
   verwijdert dan **direct, vóór de commit van de route** de oude reset-tokens (de `deleteMany` uit `replaceResetToken`, `:82`–`:88`), zonder
   `requestPasswordReset` en zonder `afterCommit`. Reden: na de commit kan de worker de nieuwe rij al geclaimd en een nieuw token gemaakt
   hebben; een token-delete via `afterCommit` zou dat nieuwe token wissen (verstuurd met dode link). Nieuw `sendCoreMail(auth, { kind, userId })`
-  (nieuw bestand `src/core/api/auth/core-mail.ts`, naast het bestaande `mailing.ts` voor de e-mailwijziging) voor de worker: account opzoeken
+  (nieuw bestand `src/core/api/auth/core-mail.ts` (nieuw), naast het bestaande `mailing.ts` voor de e-mailwijziging) voor de worker: account opzoeken
   (weg → `NOT_FOUND`; actief bij `core.invitation` → `ALREADY_ACTIVE`, OV-7; in beide gevallen geen mail), oude reset-tokens weg,
   `auth.api.requestPasswordReset` binnen `runWithMailOutcome`, `MailSendError` → `SMTP_ERROR`.
 - **`src/api/routes/accounts.ts`**: `inviteRoute` (`:125`) roept in de callback ook `select app.enqueue_mail('core.invitation', id)` aan
@@ -170,7 +170,7 @@ aan `src/api/db/schema.ts`.
   vorm. `revokeInvitationRoute` blijft ongewijzigd; `resetLinkRoute` verandert pas in deel D.
 - **Mail-taak** `core.mail` in `coreJobs` (`src/core/api/jobs/core-jobs.ts:13`), sleutel `CORE_JOB_KEYS.mail = 3`
   (`src/core/api/jobs/lock.ts:10`, naast `purgeAuth: 1` en `purge: 2`), `intervalSeconds: MAIL_JOBS_INTERVAL_SECONDS` (veld van
-  `JobDefinition`, `runner.ts:18`; code in nieuw `src/core/api/jobs/mail-job.ts`), per ronde hooguit `MAIL_CLAIM_BATCH` keer de lus
+  `JobDefinition`, `runner.ts:18`; code in nieuw `src/core/api/jobs/mail-job.ts` (nieuw)), per ronde hooguit `MAIL_CLAIM_BATCH` keer de lus
   claimen–versturen–markeren, **één rij per claim** (specwijziging na de spec-review): (1) claimen met
   `app.claim_mail(1, MAIL_LEASE_SECONDS, MAIL_MAX_ATTEMPTS)` via de `withJob` uit `JobDeps` (try-variant: een andere instantie die net
   claimt, laat deze ronde overslaan; geen rij, dan stopt de ronde); (2) die rij met `sendCoreMail` buiten elke transactie; (3) markeren met `withJob(…, { wait: true })`
@@ -211,7 +211,7 @@ Geen migratie, tenzij de eigenaar bij OV-15 een nieuwe foutcode kiest (zie daar)
   `core.account.reset_link` (`:171`–`:179`), roept de service aan zonder `afterCommit` en daarna `select app.enqueue_mail('core.password_reset', id)`
   (al in de allowlist, OV-5; de admin met MFA die `accounts:manage` heeft, slaagt in stap 3). Rate limit `duur` en foutcodes blijven.
   `src/api/services.ts` (`sendResetLink` `:88`, type `AppServices.invitations.sendResetLink`) volgt de nieuwe vorm.
-- **`sendCoreMail`** (`src/core/api/auth/core-mail.ts`, deel B) voor `core.password_reset`: verstuurt alleen bij een actief account, gelijk aan
+- **`sendCoreMail`** (`src/core/api/auth/core-mail.ts` (nieuw), deel B) voor `core.password_reset`: verstuurt alleen bij een actief account, gelijk aan
   `status = 'active'` in `app.accounts`: de gebruiker bestaat, heeft een credential-account en `blocked_at` en `deactivated_at` zijn null
   (gelezen als `auth_service`, zoals `hasCredential` in `reset-password.ts`). Anders geen mail en geen token, en een definitieve fout:
   account weg → `NOT_FOUND`; bestaat maar niet actief (uitgenodigd, geblokkeerd of gedeactiveerd) → de code uit OV-15. Zo kan een
@@ -280,46 +280,46 @@ n.v.t. — geen nieuwe externe dienst; alleen de bestaande SMTP-verbinding (`cre
 ### Deel A — database
 
 - **outbox/AC-1** — `app.mail_outbox` heeft RLS aan en geforceerd, de kolommen, CHECKs en indexen uit deel A en precies de grants en vier policies;
-  `app_authenticated`, `api_user`, `auth_service` en `app_jobs` hebben geen recht. Toets: `db/tests/mail_outbox.sql` (nieuw)
+  `app_authenticated`, `api_user`, `auth_service` en `app_jobs` hebben geen recht. Toets: `db/tests/mail_outbox.sql`
 - **outbox/AC-2** — `mail_outbox_definer_select: …`, `mail_outbox_definer_insert: …`, `mail_outbox_definer_update: …` — als `app_definer` slagen
-  ze; als `app_authenticated` faalt elk met 42501. Toets: `db/tests/mail_outbox.sql` (nieuw)
+  ze; als `app_authenticated` faalt elk met 42501. Toets: `db/tests/mail_outbox.sql`
 - **outbox/AC-3** — `mail_outbox_definer_delete: …` — als `app_jobs` verwijdert `app.purge_expired('app.mail_outbox', 1000)` een rij van 31 dagen
-  en laat een rij van 29 dagen staan; `app.retention_targets()` bevat `app.mail_outbox`. Toets: `db/tests/mail_outbox.sql` (nieuw), `db/tests/purge_expired.sql` (nieuw)
-- **outbox/AC-4** — `app.enqueue_mail('core.invitation', id)` door een admin met MFA zet één rij met `recipient` null, `attempts` 0 en `send_after` ≈ now. Toets: `db/tests/mail_outbox.sql` (nieuw), `test/jobs/mail-enqueue.int.test.ts` (nieuw)
+  en laat een rij van 29 dagen staan; `app.retention_targets()` bevat `app.mail_outbox`. Toets: `db/tests/mail_outbox.sql`, `db/tests/purge_expired.sql`
+- **outbox/AC-4** — `app.enqueue_mail('core.invitation', id)` door een admin met MFA zet één rij met `recipient` null, `attempts` 0 en `send_after` ≈ now. Toets: `db/tests/mail_outbox.sql`, `test/jobs/mail-enqueue.int.test.ts`
 - **outbox/AC-5** — `app.enqueue_mail` weigert: lege actor (42501), `user` en admin zonder MFA bij een core-soort (42501), soort `app.onbekend`
-  (22023), onbekende gebruiker (23503). Toets: `db/tests/mail_outbox.sql` (nieuw), `test/jobs/mail-enqueue.int.test.ts` (nieuw)
-- **outbox/AC-6** — Een enqueue in een transactie die daarna terugdraait (bijv. door een fout na de auditregel) laat geen rij achter. Toets: `db/tests/mail_outbox.sql` (nieuw), `test/jobs/mail-enqueue.int.test.ts` (nieuw)
+  (22023), onbekende gebruiker (23503). Toets: `db/tests/mail_outbox.sql`, `test/jobs/mail-enqueue.int.test.ts`
+- **outbox/AC-6** — Een enqueue in een transactie die daarna terugdraait (bijv. door een fout na de auditregel) laat geen rij achter. Toets: `db/tests/mail_outbox.sql`, `test/jobs/mail-enqueue.int.test.ts`
 - **outbox/AC-7** — Dubbel: een tweede `app.enqueue_mail` voor dezelfde gebruiker en soort terwijl de eerste rij wacht, voegt geen rij toe;
   staat die rij in backoff (`send_after` 60 min vooruit, `locked_until` null), dan is `send_after` daarna ≈ now en `attempts` ongewijzigd; is de
   eerste rij geclaimd (`locked_until > now()`), dan komt er een tweede rij; is de lease verstreken, dan niet. Twee gelijktijdige enqueues
-  (twee verbindingen) geven één rij. Toets: `db/tests/mail_outbox.sql` (nieuw), `test/jobs/mail-enqueue.int.test.ts` (nieuw)
+  (twee verbindingen) geven één rij. Toets: `db/tests/mail_outbox.sql`, `test/jobs/mail-enqueue.int.test.ts`
 - **outbox/AC-8** — `app.claim_mail` met twee gelijktijdige verbindingen claimt een rij nooit twee keer (racetest); `attempts` stijgt met 1;
-  een geclaimde rij wordt pas na `locked_until` opnieuw geclaimd; een rij met `send_after` in de toekomst niet. Toets: `db/tests/mail_outbox.sql` (nieuw), `test/jobs/mail-claim.int.test.ts` (nieuw)
-- **outbox/AC-9** — `app.mark_mail_sent` zet `sent_at` en maakt `recipient` leeg; twee keer aanroepen verandert niets meer. Toets: `db/tests/mail_outbox.sql` (nieuw), `test/jobs/mail-claim.int.test.ts` (nieuw)
+  een geclaimde rij wordt pas na `locked_until` opnieuw geclaimd; een rij met `send_after` in de toekomst niet. Toets: `db/tests/mail_outbox.sql`, `test/jobs/mail-claim.int.test.ts`
+- **outbox/AC-9** — `app.mark_mail_sent` zet `sent_at` en maakt `recipient` leeg; twee keer aanroepen verandert niets meer. Toets: `db/tests/mail_outbox.sql`, `test/jobs/mail-claim.int.test.ts`
 - **outbox/AC-10** — `app.mark_mail_failed` met `SMTP_ERROR` onder `p_max_attempts` zet `send_after` vooruit met `p_backoff_seconds`; op
   `p_max_attempts`, of met `ALREADY_ACTIVE`/`NOT_FOUND`, zet hij `failed_at` en maakt `recipient` leeg; `p_error` buiten de lijst faalt
   (23514), getoetst met een geldige claim én met een verlopen claim (de parametercontrole gaat vóór de claimcontrole); `p_max_attempts` 0 en
-  `p_backoff_seconds` −1 falen (22023), ook zonder geldige claim. Toets: `db/tests/mail_outbox.sql` (nieuw), `test/jobs/mail-claim.int.test.ts` (nieuw)
-- **outbox/AC-11** — Claim/markeer-functies: klasse `job`, alleen uitvoerbaar voor `app_jobs`; `app.enqueue_mail` klasse `client`. Toets: `db/tests/functies.sql` (nieuw)
-- **outbox/AC-12** — Verwijderen van `better_auth."user"` neemt de outbox-rijen van die gebruiker mee (cascade). Toets: `db/tests/mail_outbox.sql` (nieuw)
+  `p_backoff_seconds` −1 falen (22023), ook zonder geldige claim. Toets: `db/tests/mail_outbox.sql`, `test/jobs/mail-claim.int.test.ts`
+- **outbox/AC-11** — Claim/markeer-functies: klasse `job`, alleen uitvoerbaar voor `app_jobs`; `app.enqueue_mail` klasse `client`. Toets: `db/tests/functies.sql`
+- **outbox/AC-12** — Verwijderen van `better_auth."user"` neemt de outbox-rijen van die gebruiker mee (cascade). Toets: `db/tests/mail_outbox.sql`
 - **outbox/AC-13** — `app.accounts.invitation` is `queued`, `sent` of `failed` volgens de nieuwste `core.invitation`-rij, null voor een actief
-  account en zonder rij; de view toont niets aan een `user` of admin zonder MFA (bestaande asserts blijven groen). Toets: `db/tests/accounts.sql` (nieuw)
+  account en zonder rij; de view toont niets aan een `user` of admin zonder MFA (bestaande asserts blijven groen). Toets: `db/tests/accounts.sql`
 - **outbox/AC-14** — `pnpm check:secdef`, `pnpm check:snapshot` groen; `check-policies` vindt elke policy op naam; de invariant
-  bewaarcatalogus en jobs/AC-3 kennen de nieuwe rij. Toets: `db/tests/invarianten.sql` (nieuw), `db/tests/purge_expired.sql` (nieuw)
+  bewaarcatalogus en jobs/AC-3 kennen de nieuwe rij. Toets: `db/tests/invarianten.sql`, `db/tests/purge_expired.sql`
 - **outbox/AC-35** — Vervangen claim: rij geclaimd met `attempts` 1, lease kunstmatig verlopen, opnieuw geclaimd (`attempts` 2). Dan geven
   `app.mark_mail_sent(id, 1)` en `app.mark_mail_failed(id, 1, 'SMTP_ERROR', …)` `false` en blijft de rij exact gelijk (`sent_at`, `failed_at`,
   `last_error`, `send_after`, `locked_until`, `recipient`); `app.mark_mail_sent(id, 2)` geeft `true` en zet `sent_at`. Ook met
-  `p_max_attempts` 1 zet de oude poging geen `failed_at`. Toets: `db/tests/mail_outbox.sql` (nieuw)
+  `p_max_attempts` 1 zet de oude poging geen `failed_at`. Toets: `db/tests/mail_outbox.sql`
 - **outbox/AC-36** — Verlopen claim zonder nieuwe claim: na het verlopen van `locked_until` geven beide markeer-functies met de oude `attempts`
   `false` en wijzigen niets; de volgende `app.claim_mail` claimt de rij opnieuw. Met een geldige claim geven ze `true` (AC-9, AC-10); een
-  tweede `app.mark_mail_sent` geeft `false`. Toets: `db/tests/mail_outbox.sql` (nieuw)
+  tweede `app.mark_mail_sent` geeft `false`. Toets: `db/tests/mail_outbox.sql`
 - **outbox/AC-45** — Pogingen begrensd: een rij met `attempts` 5 en een verlopen lease wordt door `app.claim_mail(10, 300, 5)` niet geclaimd
   (de functie geeft geen rij terug) en staat daarna op `failed_at` met `last_error = 'INTERNAL_ERROR'`, `recipient` null en `locked_until`
   null, zodat `app.accounts.invitation` `failed` toont; een rij met `attempts` 5 en `locked_until` null (in backoff) gaat ook op
   `failed`; dezelfde rij met `attempts` 4 wordt wél geclaimd (`attempts` 5). Een
   `app.enqueue_mail` voor een rij met `attempts` 5 en verlopen lease voegt een nieuwe rij toe (de oude telt niet als wachtend).
   `p_max_attempts` 0 → 22023. De constante in stap 5 van `app.enqueue_mail` is gelijk aan `MAIL_MAX_ATTEMPTS` (gelijkheidstest).
-  Toets: `db/tests/mail_outbox.sql` (nieuw), `test/jobs/mail-claim.int.test.ts` (nieuw)
+  Toets: `db/tests/mail_outbox.sql`, `test/jobs/mail-claim.int.test.ts`
 
 ### Deel B — worker en uitnodigen
 
@@ -360,7 +360,7 @@ n.v.t. — geen nieuwe externe dienst; alleen de bestaande SMTP-verbinding (`cre
 - **outbox/AC-38** — Een SMTP-afwijzing waarvan de tekst het ontvangersadres bevat (nep-mailer die gooit met `550 <adres>: rejected`) leidt
   tot `last_error = 'SMTP_ERROR'` (AC-16), en noch de log van Better Auth (`console` en `logger`, opgevangen in de test) noch die van de worker
   bevat het adres, de link, het token of de tekst van de SMTP-server; Better Auth logt geen "Failed to run background task" voor deze
-  aanroep. Unit naast de helper (`src/core/api/auth/mail-outcome.test.ts`): binnen een context lost `captureMailError` op en is de fout
+  aanroep. Unit naast de helper (`src/core/api/auth/mail-outcome.test.ts` (nieuw)): binnen een context lost `captureMailError` op en is de fout
   vastgelegd zonder tekst; buiten een context gooit hij een `MailSendError` zonder `cause` en zonder de SMTP-tekst. Toets: `test/api/mail-outbox.int.test.ts` (nieuw), `src/core/api/auth/mail-outcome.test.ts` (nieuw)
 - **outbox/AC-46** — Trage SMTP die wel accepteert (nep-mailer waarvan elke verzending langer duurt dan een korte lease, zodat elke markering
   `false` geeft): voor één rij gaan er over alle rondes samen hooguit `MAIL_MAX_ATTEMPTS` verzendingen uit; daarna staat de rij op
@@ -608,21 +608,21 @@ SMTP-fout in de log van Better Auth, AC-38, AC-25 aangescherpt) zijn aanpassinge
 | tabel, grants, policies op naam, cascade, retention en purge | pgTAP + `check-policies` | `db/tests/mail_outbox.sql` | AC-1 t/m AC-3, AC-12 |
 | `app.enqueue_mail`: allowlist, actor, MFA, rollback, dubbel (ook gelijktijdig) | pgTAP + integratie (twee verbindingen) | idem, `test/jobs/mail-enqueue.int.test.ts` | AC-4 t/m AC-7 |
 | claim-race, lease, backoff, failed, idempotent markeren | pgTAP + integratie (twee verbindingen) | idem, `test/jobs/mail-claim.int.test.ts` | AC-8 t/m AC-10, AC-45 |
-| begrensde pogingen bij trage SMTP; één rij per claim, backoff-index | integratie (nep-mailer met vertraging, korte lease) + unit | `test/jobs/mail-lease-race.int.test.ts`, `src/core/api/jobs/mail-job.test.ts` | AC-46, AC-47 |
+| begrensde pogingen bij trage SMTP; één rij per claim, backoff-index | integratie (nep-mailer met vertraging, korte lease) + unit | `test/jobs/mail-lease-race.int.test.ts` (nieuw), `src/core/api/jobs/mail-job.test.ts` (nieuw) | AC-46, AC-47 |
 | markeren met vervangen of verlopen claim: `false`, rij ongewijzigd | pgTAP (lease verlopen door `locked_until` in het verleden te zetten, in een teruggedraaide transactie) | `db/tests/mail_outbox.sql` | AC-35, AC-36 |
 | functiecatalogus | pgTAP | `db/tests/functies.sql` | AC-11 |
 | view-kolom en filter | pgTAP | `db/tests/accounts.sql` | AC-13 |
 | secdef, snapshot, catalogus | `pnpm check:secdef`, `pnpm check:snapshot`, `pnpm test:db` | `db/tests/invarianten.sql`, `db/tests/purge_expired.sql` | AC-14 |
-| invite/reinvite via outbox, Mailpit, link geldig/ongeldig | integratie (echte stack) | `test/api/mail-outbox.int.test.ts` | AC-15, AC-19, AC-21, AC-23, AC-26 |
+| invite/reinvite via outbox, Mailpit, link geldig/ongeldig | integratie (echte stack) | `test/api/mail-outbox.int.test.ts` (nieuw) | AC-15, AC-19, AC-21, AC-23, AC-26 |
 | SMTP-uitval (onbereikbare SMTP-URL), 5 pogingen, herstel | integratie | idem | AC-16, AC-17 |
 | crash na claim, twee runners, herinvite tijdens verzenden | integratie | idem | AC-18, AC-20, AC-22, AC-34 |
 | actief/verwijderd account, geen PII in rij of log | integratie | idem | AC-24, AC-25 |
-| race met verlopen lease (trage runner A, runner B slaagt of faalt) | integratie (twee runners, nep-mailer met vertraging, verlopen lease) | `test/jobs/mail-lease-race.int.test.ts` | AC-37 |
-| SMTP-afwijzing met adres: geen tekst in de log van Better Auth of worker; callback binnen en buiten context | integratie + unit | `test/api/mail-outbox.int.test.ts`, `src/core/api/auth/mail-outcome.test.ts` | AC-38 |
+| race met verlopen lease (trage runner A, runner B slaagt of faalt) | integratie (twee runners, nep-mailer met vertraging, verlopen lease) | `test/jobs/mail-lease-race.int.test.ts` (nieuw) | AC-37 |
+| SMTP-afwijzing met adres: geen tekst in de log van Better Auth of worker; callback binnen en buiten context | integratie + unit | `test/api/mail-outbox.int.test.ts` (nieuw), `src/core/api/auth/mail-outcome.test.ts` (nieuw) | AC-38 |
 | e2e uitnodigen tot wachtwoord | e2e | `e2e/accounts.spec.ts` | AC-27 |
-| runbook: koppen vinden, herstellen, at-least-once | unit (leest het bestand) + review | `test/docs/mail-outbox-runbook.test.ts` | AC-28 |
-| contract, scherm met drie toestanden, melding, axe | integratie + e2e | `test/api/accounts.int.test.ts`, `e2e/mail-outbox.spec.ts` | AC-29 t/m AC-33 |
-| resetlink via de outbox: rij, tokens vóór de commit, weigeringen, niet-actief account, TTL vanaf verzenden, dubbel, SMTP-uitval | integratie (echte stack, Mailpit, onbereikbare SMTP-URL) | `test/api/mail-outbox-reset.int.test.ts` | AC-39 t/m AC-43 |
+| runbook: koppen vinden, herstellen, at-least-once | unit (leest het bestand) + review | `test/docs/mail-outbox-runbook.test.ts` (nieuw) | AC-28 |
+| contract, scherm met drie toestanden, melding, axe | integratie + e2e | `test/api/accounts.int.test.ts`, `e2e/mail-outbox.spec.ts` (nieuw) | AC-29 t/m AC-33 |
+| resetlink via de outbox: rij, tokens vóór de commit, weigeringen, niet-actief account, TTL vanaf verzenden, dubbel, SMTP-uitval | integratie (echte stack, Mailpit, onbereikbare SMTP-URL) | `test/api/mail-outbox-reset.int.test.ts` (nieuw) | AC-39 t/m AC-43 |
 | meldingstekst en e2e resetlink tot nieuw wachtwoord | unit + e2e | `src/web/features/accounts/account-reset-link.test.tsx`, `e2e/account-reset-link.spec.ts` | AC-44 |
 
 Gates per deel: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm ratchet`, `pnpm test:unit`, `pnpm check:migrations` en
