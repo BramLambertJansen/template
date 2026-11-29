@@ -287,6 +287,18 @@ describe('files/AC-10, files/AC-11 en files/AC-12: complete', { timeout: LANG },
     expect(await rowOf(user, id)).toStrictEqual(voor);
   });
 
+  test('files/AC-12: complete met het eigen id in hoofdletters (z.uuid() accepteert dat) geeft 200 en hetzelfde bestand ready, met het id in kleine letters', async () => {
+    const user = await newUser();
+    const { id, upload } = await start(user);
+    expect((await putTo(upload, pdfBytes())).status).toBe(201);
+
+    const response = await call(user, `POST /api/files/${id.toUpperCase()}/complete`);
+
+    expect(response.status, await response.clone().text()).toBe(200);
+    expect(fileItem.parse(await response.json())).toMatchObject({ id: id.toLowerCase() });
+    expect(await rowOf(user, id)).toMatchObject({ status: 'ready', upload_expires_at: null });
+  });
+
   test('files/AC-12: twee keer tegelijk complete op een ready-bestand geeft twee keer 200 met hetzelfde bestand', async () => {
     const user = await newUser();
     const { id, file } = await readyFile(user);

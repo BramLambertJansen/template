@@ -102,7 +102,8 @@ export const startFileRoute = defineRoute(startFileContract, async ({ input, act
 
 // Expliciet getypt, zodat defineRoute het resultaat van prepare afleidt vóór de handler: de sleutel volgt uit het gevalideerde uuid.
 function statUpload({ input, services }: PrepareContext<{ readonly id: string }, AppServices>) {
-  return services.files.stat(`files/${input.id}`);
+  // z.uuid() laat hoofdletters toe; de sleutel is altijd files/<uuid in kleine letters> (zoals storage_key en isFileKey).
+  return services.files.stat(`files/${input.id.toLowerCase()}`);
 }
 
 // prepare doet stat buiten de transactie; de handler kijkt eerst naar de eigen rij (NOT_FOUND gaat voor een stat-fout) en
