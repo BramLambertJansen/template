@@ -3,7 +3,7 @@
 -- de query hem vangt. Alles in één transactie die terugdraait.
 begin;
 set search_path = tap, public;
-select plan(59);
+select plan(76);
 
 -- Elke tabel in public en app: RLS aan én geforceerd (uitzondering: public.schema_migrations van dbmate).
 create function pg_temp.zonder_rls() returns setof text language sql stable as $$
@@ -169,6 +169,42 @@ create function pg_temp.audit_log_afwijkingen() returns setof text language sql 
     and not exists (
       select 1 from pg_catalog.pg_trigger g where g.tgrelid = t.oid and g.tgname = v.naam and g.tgenabled = 'O'
     )
+  order by 1
+$$;
+
+-- app.mail_outbox (spec mail-outbox, deel A, outbox/AC-1 en outbox/AC-14): precies de vier policies to app_definer, tabelrechten alleen
+-- select en delete voor app_definer, kolomrechten alleen insert (kind, user_id, recipient) en update van de zeven kolommen van de
+-- worker. De tabel zelf valt al onder de algemene invarianten hierboven (RLS geforceerd, geen TRUNCATE/REFERENCES/TRIGGER) en onder de bewaarcatalogus.
+create function pg_temp.mail_outbox_afwijkingen() returns setof text language sql stable as $$
+  with t as (select to_regclass('app.mail_outbox') as oid)
+  select 'app.mail_outbox ontbreekt' from t where t.oid is null
+  union all
+  select 'extra policy: ' || p.polname from pg_catalog.pg_policy p join t on p.polrelid = t.oid
+  where p.polname not in ('mail_outbox_definer_select', 'mail_outbox_definer_insert', 'mail_outbox_definer_update', 'mail_outbox_definer_delete')
+  union all
+  select 'ontbrekende policy: ' || v.naam from t
+  cross join (values ('mail_outbox_definer_select'), ('mail_outbox_definer_insert'), ('mail_outbox_definer_update'), ('mail_outbox_definer_delete')) v (naam)
+  where t.oid is not null
+    and not exists (select 1 from pg_catalog.pg_policy p where p.polrelid = t.oid and p.polname = v.naam)
+  union all
+  select format('extra grant: %s %s', coalesce(g.rolname, 'PUBLIC'), a.privilege_type)
+  from t join pg_catalog.pg_class c on c.oid = t.oid
+  cross join lateral pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) a
+  left join pg_catalog.pg_roles g on g.oid = a.grantee
+  where a.grantee <> c.relowner
+    and (coalesce(g.rolname, 'PUBLIC')::text, a.privilege_type::text) not in (('app_definer', 'SELECT'), ('app_definer', 'DELETE'))
+  union all
+  select format('extra kolomgrant: %s %s op %s', coalesce(g.rolname, 'PUBLIC'), a.privilege_type, att.attname)
+  from t join pg_catalog.pg_attribute att on att.attrelid = t.oid
+  cross join lateral pg_catalog.aclexplode(att.attacl) a
+  left join pg_catalog.pg_roles g on g.oid = a.grantee
+  where att.attacl is not null
+    and not coalesce(
+      g.rolname = 'app_definer'
+      and ((a.privilege_type = 'INSERT' and att.attname in ('kind', 'user_id', 'recipient'))
+        or (a.privilege_type = 'UPDATE'
+            and att.attname in ('attempts', 'locked_until', 'send_after', 'sent_at', 'failed_at', 'last_error', 'recipient'))),
+      false)
   order by 1
 $$;
 
@@ -465,6 +501,40 @@ grant usage on schema better_auth to app_jobs;
 select is(array(select pg_temp.app_jobs_rechten()), array['usage op schema better_auth'], 'controle: usage op better_auth voor app_jobs wordt gevangen (jobs/AC-12)');
 revoke usage on schema better_auth from app_jobs;
 select is(array(select pg_temp.app_jobs_rechten()), '{}'::text[], 'controle: na het intrekken is de app_jobs-invariant weer leeg');
+
+-- Controle app.mail_outbox (outbox/AC-1, outbox/AC-14): een extra policy, een extra tabelgrant en een extra kolomgrant worden gevangen.
+select is(array(select pg_temp.mail_outbox_afwijkingen()), '{}'::text[], 'app.mail_outbox: exact vier policies en alleen de toegestane tabel- en kolomgrants (outbox/AC-1, outbox/AC-14)');
+select is(
+  array(select r from pg_temp.app_jobs_rechten() r where r like '%app.mail_outbox%'),
+  '{}'::text[],
+  'app_jobs: geen enkel recht op app.mail_outbox, alleen execute op de functies van klasse job (outbox/AC-1)'
+);
+select lives_ok($$create policy mail_outbox_probe on app.mail_outbox for select to app_authenticated using (true)$$, 'voorbereiding: een extra policy op app.mail_outbox');
+select is(array(select pg_temp.mail_outbox_afwijkingen()), array['extra policy: mail_outbox_probe'], 'controle: een extra policy op app.mail_outbox wordt gevangen (outbox/AC-14)');
+select lives_ok($$drop policy mail_outbox_probe on app.mail_outbox$$, 'voorbereiding: de extra policy weer weg');
+select lives_ok($$grant select on app.mail_outbox to app_jobs$$, 'voorbereiding: een extra grant op app.mail_outbox');
+select is(array(select pg_temp.mail_outbox_afwijkingen()), array['extra grant: app_jobs SELECT'], 'controle: grant select on app.mail_outbox to app_jobs wordt gevangen door de outbox-invariant (outbox/AC-14)');
+select is(
+  array(select r from pg_temp.app_jobs_rechten() r where r like '%app.mail_outbox%'),
+  array['SELECT op app.mail_outbox', 'kolomrecht SELECT op app.mail_outbox'],
+  'controle: grant select on app.mail_outbox to app_jobs wordt gevangen door de app_jobs-invariant (outbox/AC-14)'
+);
+select lives_ok($$revoke select on app.mail_outbox from app_jobs$$, 'voorbereiding: de extra grant weer weg');
+select lives_ok($$grant update (kind) on app.mail_outbox to app_definer$$, 'voorbereiding: een extra kolomgrant op app.mail_outbox');
+select is(array(select pg_temp.mail_outbox_afwijkingen()), array['extra kolomgrant: app_definer UPDATE op kind'], 'controle: een extra kolomgrant (update op kind) voor app_definer wordt gevangen (outbox/AC-14)');
+select lives_ok($$revoke update (kind) on app.mail_outbox from app_definer$$, 'voorbereiding: de extra kolomgrant weer weg');
+
+-- Controle bewaarcatalogus (outbox/AC-14): app.mail_outbox heeft een rij met purger app en 30 dagen; zonder die rij vangt de invariant het.
+select is(
+  (select count(*)::integer from app.retention r
+   where r.table_name = to_regclass('app.mail_outbox') and r.purger = 'app' and r.keep = interval '30 days' and r.time_column = 'created_at'),
+  1,
+  'bewaarcatalogus: app.mail_outbox staat erin met time_column created_at, 30 dagen en purger app (outbox/AC-14)'
+);
+select is(array(select r from pg_temp.bewaarcatalogus() r where r like '%app.mail_outbox%'), '{}'::text[], 'bewaarcatalogus: ook met app.mail_outbox is de invariant leeg (outbox/AC-14)');
+select lives_ok($$alter table app.retention no force row level security$$, 'voorbereiding: FORCE RLS op app.retention uit, alleen in deze transactie');
+select lives_ok($$delete from app.retention where table_name = to_regclass('app.mail_outbox')$$, 'voorbereiding: de rij van app.mail_outbox weg');
+select is(array(select r from pg_temp.bewaarcatalogus() r where r like '%app.mail_outbox%'), array['geen rij: app.mail_outbox'], 'controle regel 1: app.mail_outbox zonder rij in app.retention wordt gevangen (outbox/AC-14)');
 
 select * from finish();
 rollback;

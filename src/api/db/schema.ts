@@ -28,6 +28,7 @@ export const appAccounts = appSchema
     lastLoginAt: timestamp('last_login_at', { withTimezone: true, mode: 'string' }),
     deactivatedAt: timestamp('deactivated_at', { withTimezone: true, mode: 'string' }),
     blockedAt: timestamp('blocked_at', { withTimezone: true, mode: 'string' }),
+    invitation: text('invitation'),
   })
   .existing();
 
@@ -64,6 +65,26 @@ export const appIntegrationSwitches = appSchema.table('integration_switches', {
   name: text('name').primaryKey(),
   enabled: boolean('enabled').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
+    .notNull()
+    .default(sql`now()`),
+});
+
+export const appMailOutbox = appSchema.table('mail_outbox', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  kind: text('kind').notNull(),
+  userId: text('user_id').$type<UserId>().notNull(),
+  recipient: text('recipient'),
+  sendAfter: timestamp('send_after', { withTimezone: true, mode: 'string' })
+    .notNull()
+    .default(sql`now()`),
+  attempts: integer('attempts')
+    .notNull()
+    .default(sql`0`),
+  lockedUntil: timestamp('locked_until', { withTimezone: true, mode: 'string' }),
+  sentAt: timestamp('sent_at', { withTimezone: true, mode: 'string' }),
+  failedAt: timestamp('failed_at', { withTimezone: true, mode: 'string' }),
+  lastError: text('last_error'),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
     .notNull()
     .default(sql`now()`),
 });
