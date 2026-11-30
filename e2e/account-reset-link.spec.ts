@@ -36,7 +36,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('accounts/AC-16: resetlink sturen, nieuw wachtwoord instellen via de mail en inloggen met het nieuwe wachtwoord', async ({
+test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", nieuw wachtwoord instellen via de mail en inloggen met het nieuwe wachtwoord', async ({
   browser,
   page,
 }) => {
@@ -64,10 +64,11 @@ test('accounts/AC-16: resetlink sturen, nieuw wachtwoord instellen via de mail e
   await axeAtBothWidths(page);
   await dialog.getByRole('button', { name: 'Link sturen' }).click();
 
-  await expect(page.getByRole('status')).toHaveText(`Resetlink verstuurd naar ${user.email}.`);
+  await expect(page.getByRole('status')).toHaveText(`Resetlink voor ${user.email} staat klaar om te versturen.`);
   await expect(dialog).toBeHidden();
   await expect(row.getByRole('button', { name: 'Acties voor Rita Reset' })).toBeFocused();
 
+  // De mail komt van de worker van de outbox (interval 5 s): invitationLink wacht in Mailpit tot hij er is.
   const link = await invitationLink(user.email);
   expect(link).toContain('soort=reset');
   const target = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();

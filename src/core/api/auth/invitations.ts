@@ -82,26 +82,15 @@ export async function deleteResetTokens(auth: Auth, userId: string): Promise<voi
   });
 }
 
-// Oude tokens weg en een nieuwe via de reset-flow (synchroon pad van de resetlink tot deel D van spec mail-outbox).
-async function replaceResetToken(auth: Auth, user: { readonly id: string; readonly email: string }): Promise<void> {
-  await deleteResetTokens(auth, user.id);
-  await auth.api.requestPasswordReset({ body: { email: user.email } });
-}
-
-// Resetlink voor een actief account (spec accountbeheer-uitbreiding, accounts/AC-16): de route toetst eerst de status in
-// app.accounts. Nog synchroon (tot deel D van spec mail-outbox): tokens weg, aanmaken en mail na commit van de route;
-// sendResetPassword (reset-password.ts) kiest de resetmail met de korte TTL omdat het account een credential heeft.
-export async function sendResetLink(
-  auth: Auth,
-  userId: string,
-  lifecycle?: Pick<InvitationLifecycle, 'afterCommit'>,
-): Promise<void> {
+// Resetlink voor een actief account (spec accountbeheer-uitbreiding, accounts/AC-16; spec mail-outbox, deel D): de route toetst
+// eerst de status in app.accounts. Hier alleen het bestaan en de oude reset-tokens weg, direct vóór de commit van de route: een
+// delete na de commit kon het token wissen dat de worker net maakte. De route zet daarna de rij in de mail-outbox; de worker
+// maakt de link en verstuurt de resetmail (sendCoreMail in core-mail.ts).
+export async function sendResetLink(auth: Auth, userId: string): Promise<void> {
   const context = await auth.$context;
   const user = await context.internalAdapter.findUserById(userId);
   if (user === null) throw new AccountNotFoundError();
-  const send = () => replaceResetToken(auth, user);
-  if (lifecycle === undefined) await send();
-  else lifecycle.afterCommit(send);
+  await deleteResetTokens(auth, userId);
 }
 
 // Uitnodiging intrekken (spec accountbeheer-uitbreiding, accounts/AC-15): de transactie staat in revoke-invitation.ts. Een
