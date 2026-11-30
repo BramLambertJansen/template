@@ -133,10 +133,10 @@ function readStyles(element: unknown, props: readonly string[]): Record<string, 
   return Object.fromEntries(props.map((prop) => [prop, String(Reflect.apply(value, computed, [prop]))]));
 }
 
-// Wacht tot elke lopende CSS-overgang klaar is. Bij prefers-reduced-motion zet src/core/web/styles/index.css transition-duration op
-// 0.01ms voor elk element; met de standaard transition-property `all` start dan bij elke stijlwissel (een stijlvariant via
-// addStyleTag, licht/donker) een overgang op bijvoorbeeld border-radius en min-height. Die loopt pas af bij een volgend
-// frame; tot dan geeft getComputedStyle de oude waarde terwijl het lettertype (discreet, dus zonder overgang) al nieuw is.
+// Wacht tot elke lopende CSS-overgang klaar is. Een overgang loopt pas af bij een volgend frame; tot dan geeft
+// getComputedStyle de oude waarde. Bij prefers-reduced-motion start er geen (src/core/web/styles/index.css zet
+// transition-duration op 0s); dit vangt een overgang op die een stijlwissel (een stijlvariant via addStyleTag,
+// licht/donker) toch start, bijvoorbeeld zonder die voorkeur.
 async function transitionsDone(page: Page) {
   await page.evaluate(
     'Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined))).then(() => undefined)',

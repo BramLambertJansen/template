@@ -143,13 +143,16 @@
     background-color: oklch(0 0 0 / 0.5);
   }
 
+  /* Overgangen 0s: geen overgang start meer. 0.01ms zou er op élk element een aanzetten (transition-property is standaard
+     `all`), zodat elke stijlwissel tot het volgende frame de oude waarde toont (leerpunt PR #1054). Animaties houden 0.01ms:
+     Radix Presence wacht op animationend voordat het een menu weghaalt. */
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
     ::after,
     ::backdrop {
       animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+      transition-duration: 0s !important;
     }
   }
 }
