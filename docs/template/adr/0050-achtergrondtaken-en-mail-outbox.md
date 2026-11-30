@@ -2,6 +2,9 @@
 
 Status: geaccepteerd
 
+Herzien: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 2 tot 4, punt 4: de admin met
+MFA ziet ook een overzicht van de outbox-rijen (zonder adres, link of token) en van de taakrondes
+
 Vervangt 0020 en 0036. Drempel: A4. Consolidatie met de
 correcties uit 0036 punt 1–3 verwerkt (eigenaarbesluit 2026-10-21, 0038 Gevolgen). De correcties uit
 0036 op readiness en de audit log staan in [0049](0049-readiness-en-productie-image.md) en [0051](0051-audit-log-en-avg.md).
