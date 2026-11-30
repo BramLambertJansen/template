@@ -141,6 +141,9 @@ export const resources = {
   classificatie met reden is een reviewpunt.
 - De suite is rood als: een route in het register niet geclassificeerd is; een `eigenaar`-route naar een niet-gedeclareerde resource wijst; een
   owner-tabel (C1) geen `resources`-regel heeft.
+- Heeft de lijst `q`, zet dan het doorzochte veld als eerste niet-lege tekstwaarde in `sample.create` en `sample.createTweede`.
+  Gebruik in die waarde van de eerste rij geen `%` of `_` en in die van de tweede rij beide tekens. De twee rijen die de
+  suite voor paginering maakt, zijn ook de controle voor letterlijk zoeken (`test/security/controles.ts:521`).
 - `pnpm new:resource` schrijft dit bestand niet (zie "Beslissing"), maar drukt de regels voor beide structuren af naast de andere
   testwijzigingen die hij al afdrukt (`permissions.test.ts`, menutest).
 
@@ -174,6 +177,11 @@ Bestanden: `test/security/*.int.test.ts` (draaien in `pnpm test:db`, dus in `gat
 - **security/AC-13** — Gegeven de probe-resource uit de generatorsjabloon, wanneer ze door de volledige suite gaat, dan is ze groen; met een bewust gebroken variant (policy weg, kolomrecht op `owner_id`, `using (true)`, route zonder strict input) is de suite rood op de bijbehorende AC.
 - **security/AC-14** — De suite in `test/security/` draait tegen de echte lokale stack (Postgres, Better Auth, Mailpit), zonder gemockte API of database, zonder `skip` of `todo`; de enige afwijking is de sessie van de probe-app via de test-gateway van `asUser` (zie "Datawijzigingen"). Procesdeel vervallen door ADR 0103. Was: "Gegeven `pnpm gate:slow`, wanneer de suite draait, dan …, en valt ze binnen de bestaande runner (ADR 0044)." Toets: `test/rails/security-suite-echt.test.ts`
 - **security/AC-15** — Vervallen door ADR 0103 (procesbewijs is geen acceptatiecriterium). Was: Gegeven de PR, wanneer ze klaar is, dan staan de relevante docs erin bijgewerkt met `bestand:regel` (framework §4 Tests en §8, `docs/gouden-pad.md`, `docs/dod.md` Beveiliging, één regel in `AGENTS.md`, `CHANGELOG.md`).
+- **security/AC-16** — Gegeven een eigenaar-resource met `q` in het lijstcontract, dan vraagt de suite als A de lijst afzonderlijk
+  op met `q=%` en `q=_`. Over alle pagina's geeft elk verzoek alleen het id van A's tweede rij, precies één keer. Elke andere
+  uitkomst is een suiteprobleem met de resourcenaam en de betreffende zoekterm. Als de twee samples niet aan de fixtureafspraak
+  voldoen of het lijstcontract een van de twee termen weigert, geeft de suite een probleem met de resourcenaam en de reden.
+  Een lijst zonder `q` krijgt deze twee zoekverzoeken niet. Toets: `test/security/search-literals.int.test.ts` (nieuw).
 
 ## Randgevallen
 
@@ -195,6 +203,10 @@ Bestanden: `test/security/*.int.test.ts` (draaien in `pnpm test:db`, dus in `gat
 - `docs/framework.md` §4 (Tests), §6 (autorisatie, MFA, grants) en §8 (stap 3: de tester declareert in `resources.ts`) — beschermd, eigenaarakkoord.
 - `docs/gouden-pad.md` (stap voor de tester), `docs/dod.md` sectie Beveiliging en data, `AGENTS.md` regel onder **Tests** (één regel; geen budgetoverschrijding, framework §9).
 - `scripts/kit/new-resource.mjs` en zijn sjablonen: alleen het afdrukken van de declaratieregels (optie a, zie "Beslissing").
+- Zoek-escape (AC-16): `test/security/controles.ts`, de sampleafspraak in `test/security/resources.ts` en een nieuwe
+  integratietest. De bestaande AC-9-tests draaien dezelfde controle voor het echte register (inclusief `/files`) en de
+  gewone probe. De accountsroute is een admin-lijst en heeft haar eigen databasetest in
+  `test/api/accounts-search-escape.int.test.ts` (lijstpagina/AC-18). Zie het gelijknamige item in `docs/roadmap.md`.
 - `docs/roadmap.md`: geen nieuw item; de suite hoort bij ST-09 (besluit eigenaar, zie "Open vragen").
 - ADR 0047 (punt 1: "geen tests"): blijft staan, want de eigenaar koos optie (a).
 
