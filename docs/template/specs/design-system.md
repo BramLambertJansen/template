@@ -119,7 +119,7 @@ schermvoorbeelden gebruiken `preview` om geen extra landmarks of documenttitels 
   (`MFA_REQUIRED`), zoals bij `/admin`.
 - **design-system/AC-5** — Gegeven een admin met MFA op `/design-system`, wanneer de pagina op 375 en 1280 px, licht en donker, wordt gescand,
   dan geeft `scanAxe` geen fouten, is er geen CSP-schending en geen horizontaal scrollen, en heeft de pagina precies één `main`, één
-  navigatie "Hoofdmenu" en één profielknop (naam begint met "Profielmenu").
+  navigatie "Hoofdmenu" en één profielknop (naam begint met "Profielmenu"). Toets: `e2e/design-system.spec.ts`
 - **design-system/AC-6** — Gegeven de productiebundel, dan staat "Dialoog openen" in een andere chunk dan de entry-chunk, en bevat de bundel
   "Lokaal inloggen als" en "Rol wisselen (alleen lokaal)" niet (accounts/AC-8 blijft).
 - **design-system/AC-7** — Gegeven de productiebundel, dan blijft `test/ui/bundle-budget.test.ts` ongewijzigd groen (260 / 115 / 15 kB gzip).
