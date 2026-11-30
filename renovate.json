@@ -18,6 +18,16 @@
     "groupName": null,
     "labels": ["dependencies", "security"]
   },
+  "customManagers": [
+    {
+      "description": "De pnpm-versie die de Dockerfile installeert (npm install --global pnpm@x); geen standaardmanager ziet die regel. test/scripts/dockerfile.test.ts eist dat hij gelijk is aan packageManager in package.json",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "matchStrings": ["pnpm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Niet-majors gegroepeerd, één PR per groep per week (framework §6). Vangnet voor wat in geen groep hieronder valt",
@@ -45,6 +55,13 @@
       "groupName": "dev-tools"
     },
     {
+      "description": "Groep dev-tools: de pnpm-versie in de Dockerfile (customManagers) komt mee met packageManager in package.json, want test/scripts/dockerfile.test.ts eist dat ze gelijk zijn",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["pnpm"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "groupName": "dev-tools"
+    },
+    {
       "description": "Groep ci-images: GitHub Actions en de images in de Dockerfile en compose.yaml",
       "matchManagers": ["github-actions", "dockerfile", "docker-compose"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
@@ -68,6 +85,12 @@
       "prBodyNotes": [
         "> [!IMPORTANT]\n> Major van de toolchain (Node, pnpm, TypeScript): CI test hem nu al; samenvoegen pas met de ingevulde majorchecklist uit het PR-sjabloon, zonder ADR (R-PROV-04, ADR 0111). Postgres: pas als alle beoogde providers hem bieden, en na een ADR. Een bewust overgeslagen versie: sluit de PR met de reden."
       ]
+    },
+    {
+      "description": "Een major van pnpm: packageManager in package.json en de Dockerfile samen in één PR (eigen groep, niet verborgen)",
+      "matchPackageNames": ["pnpm"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "pnpm"
     },
     {
       "description": "engines in package.json is een bewust bereik (>=26.11 <27, scripts/kit/toolchain.mjs): niet pinnen, alleen verbreden als een nieuwe versie erbuiten valt; de exacte Node-pin staat in mise.toml",

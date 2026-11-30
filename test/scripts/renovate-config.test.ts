@@ -58,6 +58,26 @@ test('de Node uit mise.toml en het Node-image komen in dezelfde groep', () => {
   expect(latereBrede).toStrictEqual([]);
 });
 
+// De Dockerfile installeert pnpm met een vaste versie; test/scripts/dockerfile.test.ts eist dat die gelijk is aan packageManager.
+// Zonder custom manager ziet Renovate die regel niet en wordt elke pnpm-update rood (PR #1043).
+test('een custom manager vindt de pnpm-versie in de Dockerfile en zet hem in de groep dev-tools', () => {
+  const managers =
+    typeof raw === 'object' && raw !== null && 'customManagers' in raw && Array.isArray(raw.customManagers)
+      ? raw.customManagers.filter((m): m is Record<string, unknown> => typeof m === 'object' && m !== null)
+      : [];
+  const pnpm = managers.find((m) => m.depNameTemplate === 'pnpm');
+  expect(pnpm?.datasourceTemplate).toBe('npm');
+  const [patroon] = lijst(pnpm?.matchStrings);
+  const dockerfile = readFileSync(path.join(import.meta.dirname, '../../Dockerfile'), 'utf8');
+  const packageJson = readFileSync(path.join(import.meta.dirname, '../../package.json'), 'utf8');
+  const packageManager = /"packageManager":\s*"pnpm@([^"]+)"/.exec(packageJson)?.[1];
+  expect(new RegExp(patroon ?? '$^').exec(dockerfile)?.groups?.currentValue).toBe(packageManager);
+  const groep = regels().find(
+    (r) => lijst(r.matchPackageNames).includes('pnpm') && lijst(r.matchUpdateTypes).includes('minor'),
+  );
+  expect(groep?.groupName).toBe('dev-tools');
+});
+
 test('geen major van de toolchain wordt verborgen met allowedVersions', () => {
   for (const pakket of ['node', 'pnpm', 'typescript']) {
     const verbergend = regels().filter(
