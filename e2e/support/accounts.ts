@@ -89,10 +89,11 @@ export function base32Decode(input: string): Buffer {
   return Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)));
 }
 
-// De link uit de laatste mail aan dit adres (Mailpit in de runner).
+// De link uit de laatste mail aan dit adres (Mailpit in de runner). De mail komt van de worker van de mail-outbox (spec
+// mail-outbox, outbox/AC-27; interval 5 s), dus tot ~15 s wachten in plaats van 3 s.
 export async function invitationLink(email: string): Promise<string> {
   const base = required('MAILPIT_URL');
-  for (let attempt = 0; attempt < 30; attempt += 1) {
+  for (let attempt = 0; attempt < 150; attempt += 1) {
     const search = await fetch(`${base}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
     const found: unknown = await search.json();
     const id = idOfFirst(found);

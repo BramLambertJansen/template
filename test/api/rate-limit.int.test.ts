@@ -5,13 +5,22 @@ import { z } from 'zod';
 import { routes } from '../../src/api/app.ts';
 import { defineRoute } from '../../src/api/kit.ts';
 import { createServices, type AppServices } from '../../src/api/services.ts';
-import { authGateway, inviteUser, type AuthGateway } from '../../src/core/api/auth/index.ts';
+import { authGateway, type AuthGateway } from '../../src/core/api/auth/index.ts';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import { createApp } from '../../src/core/api/http/create-app.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 import { defineContract } from '../../src/shared/contracts/kit.ts';
 import { errors } from '../../src/shared/errors.ts';
-import { APP_ORIGIN, Browser, createTestApp, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
+import {
+  APP_ORIGIN,
+  Browser,
+  createTestApp,
+  inviteAndSend,
+  latestMailTo,
+  required,
+  tokenFrom,
+  uniqueEmail,
+} from '../auth/harness.ts';
 
 // Rate limit van app-routes (spec rate-limit, AC-1 t/m AC-5) door de hele pipeline: echte sessies uit Better Auth, de echte
 // withUser (eigen transactie voor de telling, daarna die van de route) en de echte database. De grens is verlaagd via de
@@ -67,7 +76,7 @@ afterAll(async () => {
 
 async function signedIn(role: 'user' | 'admin'): Promise<{ browser: Browser; userId: UserId }> {
   const email = uniqueEmail(`rate-limit-${role}`);
-  const { userId } = await inviteUser(auth, { name: 'Teller', email });
+  const { userId } = await inviteAndSend(auth, { name: 'Teller', email });
   await migrator.query('select app.assign_role($1, $2)', [userId, role]);
   const token = tokenFrom((await latestMailTo(email)).text);
   const browser = new Browser(app);

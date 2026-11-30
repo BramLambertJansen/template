@@ -4,7 +4,7 @@ import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { createLoginPolicy } from '../../src/api/login-policy.ts';
 import { invitationMail } from '../../src/api/mail/invitation.ts';
-import { authGateway, createAuth } from '../../src/core/api/auth/index.ts';
+import { authGateway, createAuth, inviteUser, sendCoreMail, type Auth } from '../../src/core/api/auth/index.ts';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import type { FilesConfig } from '../../src/core/api/http/create-app.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
@@ -196,4 +196,17 @@ let counter = 0;
 export function uniqueEmail(prefix: string): string {
   counter += 1;
   return `${prefix}-${String(Date.now())}-${String(counter)}@template.test`;
+}
+
+// Sinds spec mail-outbox (deel B) maakt inviteUser/reinviteUser geen link en verstuurt geen mail meer: dat doet de worker met
+// sendCoreMail. Een test die rechtstreeks uitnodigt (geen route, geen app-transactie, dus geen outbox-rij) roept daarna dit aan.
+export async function deliverInvitation(auth: Auth, userId: string): Promise<void> {
+  await sendCoreMail(auth, { kind: 'core.invitation', userId });
+}
+
+// inviteUser en daarna de mail zoals de worker hem verstuurt: de vervanger van de oude "uitnodigen verstuurt direct".
+export async function inviteAndSend(auth: Auth, input: { name: string; email: string }): Promise<{ userId: string }> {
+  const invited = await inviteUser(auth, input);
+  await deliverInvitation(auth, invited.userId);
+  return invited;
 }

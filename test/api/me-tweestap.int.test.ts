@@ -1,7 +1,15 @@
 import pg from 'pg';
 import { afterAll, describe, expect, test } from 'vitest';
-import { inviteUser } from '../../src/core/api/auth/index.ts';
-import { Browser, createTestApp, latestMailTo, required, freshTotp, tokenFrom, uniqueEmail } from '../auth/harness.ts';
+import {
+  Browser,
+  createTestApp,
+  inviteAndSend,
+  latestMailTo,
+  required,
+  freshTotp,
+  tokenFrom,
+  uniqueEmail,
+} from '../auth/harness.ts';
 
 // Spec accountbeheer-uitbreiding, accounts/AC-27: GET /api/me geeft `tweestap` (twoFactorEnabled van de sessiegebruiker),
 // ook voor een user zonder beheerrol. Tegen de echte database, via `pnpm test:db`.
@@ -14,7 +22,7 @@ afterAll(async () => {
 
 async function signedIn(role: 'user' | 'admin'): Promise<Browser> {
   const email = uniqueEmail(role);
-  const { userId } = await inviteUser(auth, { name: 'Iemand', email });
+  const { userId } = await inviteAndSend(auth, { name: 'Iemand', email });
   await migrator.query('select app.assign_role($1, $2)', [userId, role]);
   const token = tokenFrom((await latestMailTo(email)).text);
   const browser = new Browser(app);

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { authGateway, inviteUser, type AuthGateway } from '../../src/core/api/auth/index.ts';
+import { authGateway, type AuthGateway } from '../../src/core/api/auth/index.ts';
 import { createAuditFn } from '../../src/core/api/db/audit.ts';
 import type { Tx, WithUser } from '../../src/core/api/db/types.ts';
 import { AppError } from '../../src/core/api/errors.ts';
@@ -22,7 +22,7 @@ import { createContracts } from '../../src/core/shared/contract.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 import { RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS, type RateLimits } from '../../src/core/shared/limits.ts';
 import { createAccountTestApp, PASSWORD } from '../api/account-harness.ts';
-import { APP_ORIGIN, Browser, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
+import { APP_ORIGIN, Browser, inviteAndSend, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
 
 // Spec partnerstap (AC-1 t/m AC-4, AC-6 t/m AC-12, AC-14): een route met partnerstap (definePartnerRoute) door de echte
 // createApp, echte sessies (Better Auth via de productie-authGateway, een cookie per browser, MFA via TOTP), de echte
@@ -61,7 +61,7 @@ const created: UserId[] = [];
 // Zonder rol: zoals setup.account, maar zonder app.assign_role.
 async function withoutRole(): Promise<{ userId: string; browser: Browser }> {
   const email = uniqueEmail('partnerstap-geen-rol');
-  const { userId } = await inviteUser(setup.auth, { name: 'Partnerstap Zonder Rol', email });
+  const { userId } = await inviteAndSend(setup.auth, { name: 'Partnerstap Zonder Rol', email });
   const token = tokenFrom((await latestMailTo(email)).text);
   await new Browser(setup.app).post('/api/auth/reset-password', { token, newPassword: PASSWORD });
   return { userId, browser: await setup.signIn(email) };

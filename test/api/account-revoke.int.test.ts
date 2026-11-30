@@ -2,6 +2,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { accountsListContract, inviteContract } from '../../src/shared/contracts/accounts.ts';
 import { Browser, latestMailTo, tokenFrom, uniqueEmail } from '../auth/harness.ts';
+import { deliverQueued } from '../jobs/mail-worker-harness.ts';
 import { createAccountTestApp, json, mailCountNow, NEW_PASSWORD } from './account-harness.ts';
 
 // Uitnodiging intrekken (spec accountbeheer-uitbreiding, namespace accounts): accounts/AC-15 en het intrekdeel van
@@ -23,11 +24,13 @@ async function mfaAdmin(name = 'Beheerder') {
   return admin;
 }
 
-// Een uitnodiging via de route (rol en mail zoals in productie), met het token uit de mail.
+// Een uitnodiging via de route (rol en outbox-rij zoals in productie); de mail gaat na een ronde van de worker (spec
+// mail-outbox, deel B), met het token uit de mail.
 async function invited(admin: Browser, email = uniqueEmail('intrekken')) {
   const response = await t.call(admin, INVITE, { naam: 'Nog Niet Actief', email, rol: 'user' });
   expect(response.status).toBe(200);
   const { id } = inviteContract.output.parse(await json(response));
+  await deliverQueued(t.auth, id);
   const token = tokenFrom((await latestMailTo(email)).text);
   return { id, email, token };
 }
@@ -150,7 +153,9 @@ describe('intrekken (accounts/AC-15)', () => {
     const mailsBefore = await mailCountNow(target.email);
     const again = await t.call(admin.browser, INVITE, { naam: 'Opnieuw', email: target.email, rol: 'user' });
     expect(again.status).toBe(200);
-    expect(inviteContract.output.parse(await json(again)).id).not.toBe(target.id);
+    const againId = inviteContract.output.parse(await json(again)).id;
+    expect(againId).not.toBe(target.id);
+    await deliverQueued(t.auth, againId);
     await expect.poll(() => mailCountNow(target.email)).toBe(mailsBefore + 1);
     expect((await listed(admin.browser, target.email))?.status).toBe('uitgenodigd');
   });

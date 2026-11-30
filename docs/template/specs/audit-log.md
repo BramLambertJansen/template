@@ -238,8 +238,8 @@ Foutvertaling (bestaand, `src/core/api/errors.ts:67`): 42501 → `FORBIDDEN`; 22
 |---|---|---|
 | Uitnodigen: `auth_service` maakt het account (eigen verbinding, al gecommit), daarna faalt de commit van de route | account bestaat zonder rol en zonder auditregel; zichtbaar in de request-log met status 500 (ADR 0051 punt 9, geaccepteerd) | `INTERNAL_ERROR` |
 | Uitnodigen: `beforeMail` faalt (rol of auditregel) | `inviteUser` verwijdert het account weer; rol en regel draaien terug | die van de fout |
-| Uitnodigen: mail versturen faalt na `beforeMail` | bestaand gedrag: route faalt, rol en regel draaien terug, account blijft (zelfde gat als hierboven, tot de outbox, ADR 0020 stap 9) | `INTERNAL_ERROR` |
-| Opnieuw uitnodigen: service slaagt (eigen verbinding), commit van de route faalt | token vernieuwd en mail weg zonder regel; gat tot de outbox (ADR 0051 punt 9) | `INTERNAL_ERROR` |
+| Uitnodigen: mail versturen faalt na `beforeMail` | vervallen met de mail-outbox (spec `mail-outbox`, deel B): de route verstuurt geen mail meer; een SMTP-fout zet de outbox-rij in backoff, rol en regel blijven staan | — (200) |
+| Opnieuw uitnodigen: service slaagt (eigen verbinding), commit van de route faalt | vervallen met de mail-outbox (deel B): de oude tokens zijn weg vóór de commit, er gaat geen mail en er komt geen rij of regel; de admin nodigt opnieuw uit | `INTERNAL_ERROR` |
 | Blokkeren van een al geblokkeerd account | geen wijziging, geen regel (ADR 0043 punt 15) | — (200) |
 | Rol toekennen gelijk aan de huidige (bijv. `admin:create` op een bestaande admin) | zie OV-B3 | — |
 | Account later verwijderd (ADR 0051, buiten scope) | regels blijven met het oude ID; geen foreign key | — |

@@ -326,50 +326,50 @@ n.v.t. — geen nieuwe externe dienst; alleen de bestaande SMTP-verbinding (`cre
 ### Deel B — worker en uitnodigen
 
 - **outbox/AC-15** — `POST /api/accounts/invite` geeft 200 zonder dat er een mail weg is; daarna staat er één `core.invitation`-rij en de
-  auditregel uit dezelfde commit; na één ronde van `core.mail` staat er één uitnodiging in Mailpit en is de link geldig. Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  auditregel uit dezelfde commit; na één ronde van `core.mail` staat er één uitnodiging in Mailpit en is de link geldig. Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-16** — Met SMTP onbereikbaar slaagt uitnodigen (200); na een ronde heeft de rij `last_error = 'SMTP_ERROR'`, `sent_at` null en
-  `send_after` 60 s later (de SMTP-fout komt dus door Better Auth heen); na herstel van SMTP wordt hij verstuurd (ST-03: SMTP-uitval). Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  `send_after` 60 s later (de SMTP-fout komt dus door Better Auth heen); na herstel van SMTP wordt hij verstuurd (ST-03: SMTP-uitval). Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-17** — Na 5 mislukte pogingen staat `failed_at`, is `recipient` leeg en toont `app.accounts` `failed`; "Opnieuw uitnodigen" zet
-  een nieuwe rij die wel verstuurd wordt (herstelbaar). Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  een nieuwe rij die wel verstuurd wordt (herstelbaar). Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-18** — Crash na claimen (worker stopt tussen claim en markeren): na het verlopen van de lease claimt een volgende ronde de rij
-  opnieuw en verstuurt hem; de mail kan dan twee keer zijn gegaan, nooit nul keer (at-least-once). Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
-- **outbox/AC-19** — Bij een dubbele verzending werkt alleen de link uit de nieuwste mail; de oudere geeft `INVITATION_INVALID`. Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  opnieuw en verstuurt hem; de mail kan dan twee keer zijn gegaan, nooit nul keer (at-least-once). Toets: `test/api/mail-outbox.int.test.ts`
+- **outbox/AC-19** — Bij een dubbele verzending werkt alleen de link uit de nieuwste mail; de oudere geeft `INVITATION_INVALID`. Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-20** — Twee runners tegelijk (twee `startJobs` op dezelfde database): elke rij wordt één keer geclaimd per lease, en elke
-  geclaimde rij wordt gemarkeerd (ook als de andere runner op dat moment claimt: wachtende variant). Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  geclaimde rij wordt gemarkeerd (ook als de andere runner op dat moment claimt: wachtende variant). Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-21** — `POST /api/accounts/:id/reinvite` maakt de vorige link direct ongeldig en zet een rij (of hergebruikt een wachtende,
-  AC-7); `NOT_FOUND` en `ALREADY_ACTIVE` laten geen rij en geen auditregel achter. Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  AC-7); `NOT_FOUND` en `ALREADY_ACTIVE` laten geen rij en geen auditregel achter. Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-22** — Opnieuw uitnodigen tijdens verzenden: de worker heeft rij R geclaimd en de link gemaakt; een reinvite verwijdert die link
   en zet een nieuwe rij R2 (R is geclaimd); R wordt `sent`, R2 wordt daarna verstuurd, de lijst toont eerst `wachtrij` en daarna `verstuurd`,
-  en de link uit de mail van R2 werkt. Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  en de link uit de mail van R2 werkt. Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-34** — Opnieuw uitnodigen tijdens backoff (eerste poging faalde met `SMTP_ERROR`, SMTP weer bereikbaar): er komt geen tweede
-  rij, de bestaande rij wordt bij de eerstvolgende ronde verstuurd (niet pas na de backoff), en de link uit die mail werkt. Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  rij, de bestaande rij wordt bij de eerstvolgende ronde verstuurd (niet pas na de backoff), en de link uit die mail werkt. Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-23** — Faalt de transactie van de route na het aanmaken van het account (bijv. de auditregel), dan is er geen rij, geen mail en
-  geen account (bestaand: `inviteUser` verwijdert het). Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  geen account (bestaand: `inviteUser` verwijdert het). Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-24** — Een rij voor een account dat intussen actief is of niet meer bestaat: geen mail, `failed_at` met `ALREADY_ACTIVE` resp.
-  `NOT_FOUND`, geen nieuwe poging. Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  `NOT_FOUND`, geen nieuwe poging. Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-25** — Geen enkele rij of logregel van de worker of van Better Auth bevat een e-mailadres, link of token (controle op tabel en
-  log na AC-15 t/m AC-17; de SMTP-tekst zelf: AC-38). Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
-- **outbox/AC-26** — `user` en admin zonder MFA op invite en reinvite: `FORBIDDEN` resp. `MFA_REQUIRED`, geen rij. Toets: `test/api/mail-outbox.int.test.ts` (nieuw)
+  log na AC-15 t/m AC-17; de SMTP-tekst zelf: AC-38). Toets: `test/api/mail-outbox.int.test.ts`
+- **outbox/AC-26** — `user` en admin zonder MFA op invite en reinvite: `FORBIDDEN` resp. `MFA_REQUIRED`, geen rij. Toets: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-27** — E2E: uitnodigen → mail komt binnen enkele seconden (interval 5 s) → wachtwoord instellen werkt (bestaande flow in
-  `e2e/accounts.spec.ts`). Toets: `e2e/accounts.spec.ts` (nieuw)
+  `e2e/accounts.spec.ts`). Toets: `e2e/accounts.spec.ts`
 - **outbox/AC-28** — `docs/operations/mail-outbox.md` beschrijft vinden, herstellen en at-least-once, en het verschil tussen de twee
   eindcodes: `SMTP_ERROR` (server weigerde of onbereikbaar) en `INTERNAL_ERROR` (geen uitkomst, de mail kan wel zijn aangekomen; eerst de
-  mailbox laten nakijken, dan opnieuw uitnodigen). Toets: `test/docs/mail-outbox-runbook.test.ts` (nieuw)
+  mailbox laten nakijken, dan opnieuw uitnodigen). Toets: `test/docs/mail-outbox-runbook.test.ts`
 - **outbox/AC-37** — Race met verlopen lease (twee runners, nep-mailer met instelbare vertraging en uitkomst; de lease verloopt in de test door een korte `p_lease_seconds` of door `locked_until` in het verleden te zetten): runner A
   claimt, zijn verzending duurt langer dan de lease; runner B claimt dezelfde rij en verstuurt met succes; daarna faalt A met `SMTP_ERROR`.
   De rij blijft `sent` (B), zonder `last_error` en zonder backoff; A logt `lease_lost`. Omgekeerd (B faalt, A slaagt laat) blijft de
-  uitkomst van B staan (backoff op basis van `attempts` 2), en de rij wordt daarna opnieuw verstuurd. Toets: `test/jobs/mail-lease-race.int.test.ts` (nieuw)
+  uitkomst van B staan (backoff op basis van `attempts` 2), en de rij wordt daarna opnieuw verstuurd. Toets: `test/jobs/mail-lease-race.int.test.ts`
 - **outbox/AC-38** — Een SMTP-afwijzing waarvan de tekst het ontvangersadres bevat (nep-mailer die gooit met `550 <adres>: rejected`) leidt
   tot `last_error = 'SMTP_ERROR'` (AC-16), en noch de log van Better Auth (`console` en `logger`, opgevangen in de test) noch die van de worker
   bevat het adres, de link, het token of de tekst van de SMTP-server; Better Auth logt geen "Failed to run background task" voor deze
-  aanroep. Unit naast de helper (`src/core/api/auth/mail-outcome.test.ts` (nieuw)): binnen een context lost `captureMailError` op en is de fout
-  vastgelegd zonder tekst; buiten een context gooit hij een `MailSendError` zonder `cause` en zonder de SMTP-tekst. Toets: `test/api/mail-outbox.int.test.ts` (nieuw), `src/core/api/auth/mail-outcome.test.ts` (nieuw)
+  aanroep. Unit naast de helper (`src/core/api/auth/mail-outcome.test.ts`): binnen een context lost `captureMailError` op en is de fout
+  vastgelegd zonder tekst; buiten een context gooit hij een `MailSendError` zonder `cause` en zonder de SMTP-tekst. Toets: `test/api/mail-outbox.int.test.ts`, `src/core/api/auth/mail-outcome.test.ts`
 - **outbox/AC-46** — Trage SMTP die wel accepteert (nep-mailer waarvan elke verzending langer duurt dan een korte lease, zodat elke markering
   `false` geeft): voor één rij gaan er over alle rondes samen hooguit `MAIL_MAX_ATTEMPTS` verzendingen uit; daarna staat de rij op
-  `failed_at` en volgt er geen verzending meer, ook niet na nog drie rondes. Toets: `test/jobs/mail-lease-race.int.test.ts` (nieuw)
+  `failed_at` en volgt er geen verzending meer, ook niet na nog drie rondes. Toets: `test/jobs/mail-lease-race.int.test.ts`
 - **outbox/AC-47** — Eén rij per claim: een ronde met 3 wachtende rijen en een nep-mailer roept `app.claim_mail` aan met `p_limit` 1 en
   `p_max_attempts` `MAIL_MAX_ATTEMPTS`, claimt pas na het markeren van de vorige rij de volgende, en stopt na `MAIL_CLAIM_BATCH` claims of bij
-  de eerste claim zonder rij; de backoff na poging 5 of hoger is `MAIL_BACKOFF_SECONDS[3]` (nooit `undefined`). Toets: `src/core/api/jobs/mail-job.test.ts` (nieuw)
+  de eerste claim zonder rij; de backoff na poging 5 of hoger is `MAIL_BACKOFF_SECONDS[3]` (nooit `undefined`). Toets: `src/core/api/jobs/mail-job.test.ts`
 
 ### Deel C — status voor de admin
 
@@ -379,7 +379,7 @@ n.v.t. — geen nieuwe externe dienst; alleen de bestaande SMTP-verbinding (`cre
   "Opnieuw uitnodigen" in het actiemenu van de rij (zoals bij elk uitgenodigd account). Toets: `e2e/mail-outbox.spec.ts` (nieuw)
 - **outbox/AC-31** — Na uitnodigen en opnieuw uitnodigen toont de `Notice` "Uitnodiging voor {email} staat klaar om te versturen."; de tekst
   "Uitnodiging verstuurd naar" komt niet meer voor. Toets: `e2e/mail-outbox.spec.ts` (nieuw)
-- **outbox/AC-32** — Een `user` ziet de lijst niet (bestaand); de nieuwe kolom lekt niets via de view. Toets: `db/tests/accounts.sql` (nieuw), `test/api/accounts.int.test.ts` (nieuw)
+- **outbox/AC-32** — Een `user` ziet de lijst niet (bestaand); de nieuwe kolom lekt niets via de view. Toets: `db/tests/accounts.sql`, `test/api/accounts.int.test.ts` (nieuw)
 - **outbox/AC-33** — Axe zonder fouten op de accountlijst met de drie toestanden (e2e met CSP aan). Toets: `e2e/mail-outbox.spec.ts` (nieuw)
 
 ### Deel D — resetlink via de outbox
