@@ -1,8 +1,7 @@
 import pg from 'pg';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { inviteUser } from '../../src/core/api/auth/index.ts';
-import { Browser, createTestApp, latestMailTo, required, tokenFrom, uniqueEmail } from './harness.ts';
+import { Browser, createTestApp, inviteAndSend, latestMailTo, required, tokenFrom, uniqueEmail } from './harness.ts';
 
 // R-AUTH-02 (framework §6, ADR 0041): de sessiecookie heeft de prefix __Host-, HttpOnly, Secure, SameSite=Lax, Path=/ en
 // geen Domain, en cookieCache staat uit. Draait via `pnpm test:db` tegen de echte database (als auth_service) en Mailpit.
@@ -16,7 +15,7 @@ afterAll(async () => {
 
 async function activatedAccount(): Promise<string> {
   const email = uniqueEmail('cookie');
-  await inviteUser(auth, { name: 'Cookie', email });
+  await inviteAndSend(auth, { name: 'Cookie', email });
   const token = tokenFrom((await latestMailTo(email)).text);
   const reset = await new Browser(app).post('/api/auth/reset-password', { token, newPassword: PASSWORD });
   expect(reset.status).toBe(200);

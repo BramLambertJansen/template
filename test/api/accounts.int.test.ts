@@ -3,9 +3,18 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { accountsListContract, inviteContract } from '../../src/shared/contracts/accounts.ts';
-import { inviteUser } from '../../src/core/api/auth/index.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
-import { APP_ORIGIN, Browser, createTestApp, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
+import {
+  APP_ORIGIN,
+  Browser,
+  createTestApp,
+  deliverInvitation,
+  inviteAndSend,
+  latestMailTo,
+  required,
+  tokenFrom,
+  uniqueEmail,
+} from '../auth/harness.ts';
 
 // Accountbeheer (spec accountbeheer, AC-5/6/7): lijst, uitnodigen en opnieuw uitnodigen tegen de echte database en
 // Better Auth. De admin bestaat alleen in de testtransactie (testkit), zodat andere tests geen extra admin zien.
@@ -121,6 +130,8 @@ describe('POST /api/accounts/invite (spec accounts/AC-5)', () => {
     const { id } = invited(await json(response));
     const listed = page(await json(await call(admin, '/accounts'))).items.find((item) => item.id === id);
     expect(listed).toMatchObject({ naam: 'Nieuwe Collega', rol: 'admin', status: 'uitgenodigd' });
+    // De rij staat in de testtransactie (niet gecommit): de mail die de worker zou sturen, gaat via sendCoreMail.
+    await deliverInvitation(auth, id);
     const mail = await latestMailTo(email);
     expect(mail.text).toContain('Hallo Nieuwe Collega,');
     expect(tokenFrom(mail.text)).not.toBe('');
@@ -153,10 +164,12 @@ describe('POST /api/accounts/:id/reinvite (spec accounts/AC-6)', () => {
     const admin = await db.asUser('admin');
     const email = uniqueEmail('opnieuw');
     const { id } = invited(await json(await call(admin, '/accounts/invite', { naam: 'Opnieuw', email, rol: 'user' })));
+    await deliverInvitation(auth, id);
     const oldToken = tokenFrom((await latestMailTo(email)).text);
 
     const response = await call(admin, `/accounts/${id}/reinvite`, {});
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
+    await deliverInvitation(auth, id);
     await expect.poll(async () => tokenFrom((await latestMailTo(email)).text)).not.toBe(oldToken);
 
     const browser = new Browser(realApp);
@@ -167,7 +180,7 @@ describe('POST /api/accounts/:id/reinvite (spec accounts/AC-6)', () => {
   test('onbekend account: 404 NOT_FOUND; actief account: 409 ALREADY_ACTIVE', async () => {
     const admin = await db.asUser('admin');
     const email = uniqueEmail('actief');
-    const { userId } = await inviteUser(auth, { name: 'Actief', email });
+    const { userId } = await inviteAndSend(auth, { name: 'Actief', email });
     await new Browser(realApp).post('/api/auth/reset-password', {
       token: tokenFrom((await latestMailTo(email)).text),
       newPassword: 'ab-'.repeat(6),

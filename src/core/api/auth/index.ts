@@ -17,6 +17,8 @@ export {
   sendResetLink,
   type InvitationLifecycle,
 } from './invitations.ts';
+export { sendCoreMail, type CoreMail } from './core-mail.ts';
+export { MailSendError } from './mail-outcome.ts';
 export type { Invitation } from './options.ts';
 export type { PurgeReport } from './purge.ts';
 export {

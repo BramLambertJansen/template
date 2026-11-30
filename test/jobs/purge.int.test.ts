@@ -14,6 +14,14 @@ import { required } from './harness.ts';
 // (`pnpm test:db`); alles wat deze tests committen ruimen ze zelf op.
 const jobsPool = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'jobs-purge-test', max: 3 });
 const withJob = createWithJob(jobsPool);
+// Alleen de purge-taken: core.mail (spec mail-outbox, deel B) zou withJob tellen en de tel van de busy-batch verschuiven.
+function purgeJobs() {
+  return coreJobs({
+    purgeExpired: () => Promise.resolve({}),
+    purgeAppTables,
+    sendCoreMail: () => Promise.resolve(),
+  }).filter((job) => job.name !== 'core.mail');
+}
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 2 });
 const holder = new pg.Pool({ connectionString: required('JOBS_DATABASE_URL'), max: 1 });
 
@@ -157,7 +165,7 @@ describe('core.purge via app.retention_targets (jobs/AC-39)', () => {
     const logged: unknown[] = [];
 
     await runJobsOnce({
-      core: coreJobs({ purgeExpired: () => Promise.resolve({}), purgeAppTables }),
+      core: purgeJobs(),
       app: [],
       withJob,
       log: (line) => logged.push(line),
@@ -216,7 +224,7 @@ describe('core.purge met een bezette lock (jobs/AC-43)', () => {
 
     // Aanroep 1 leest de tabellen (app.audit_log eerst), aanroep 2 is de eerste batch van app.audit_log: lock bezet.
     await runJobsOnce({
-      core: coreJobs({ purgeExpired: () => Promise.resolve({}), purgeAppTables }),
+      core: purgeJobs(),
       app: [],
       withJob: wrapped,
       log: (line) => logged.push(line),
@@ -228,7 +236,7 @@ describe('core.purge met een bezette lock (jobs/AC-43)', () => {
     expect(await countRows(`app.one_time_use where key = 'pj:expired'`)).toBe(0);
 
     await runJobsOnce({
-      core: coreJobs({ purgeExpired: () => Promise.resolve({}), purgeAppTables }),
+      core: purgeJobs(),
       app: [],
       withJob,
       log: (line) => logged.push(line),

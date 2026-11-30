@@ -22,7 +22,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('AC-6: na 10 keer "Opnieuw uitnodigen" geeft de 11e de melding, en er staan precies 10 mails in Mailpit', async ({
+test('AC-6: na 10 keer "Opnieuw uitnodigen" geeft de 11e de melding, en er staan hooguit 10 mails in Mailpit (outbox)', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
@@ -50,10 +50,15 @@ test('AC-6: na 10 keer "Opnieuw uitnodigen" geeft de 11e de melding, en er staan
 
   expect(statuses).toStrictEqual([...Array.from({ length: DUUR }, () => 200), 429]);
   await expect(page.getByRole('alert')).toHaveText(TOO_MANY);
-  await expect.poll(() => mailCount(invited.email)).toBe(DUUR);
-  // Geen late mail na de geweigerde poging.
+  // Gewijzigd door spec mail-outbox (deel B): een herinvite zet een rij in de outbox en voegt er geen toe zolang er een
+  // wachtende staat (outbox/AC-7); het aantal mails hangt dus van de timing van de worker af: minstens een, hooguit 10.
+  await expect.poll(() => mailCount(invited.email), { timeout: 15_000 }).toBeGreaterThan(0);
+  // Eén workerronde (5 s) laten verlopen: daarna staat de rij verstuurd en komt er geen late mail na de geweigerde poging.
+  await page.waitForTimeout(7000);
+  const settled = await mailCount(invited.email);
+  expect(settled).toBeLessThanOrEqual(DUUR);
   await page.waitForTimeout(500);
-  expect(await mailCount(invited.email)).toBe(DUUR);
+  expect(await mailCount(invited.email)).toBe(settled);
 
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });

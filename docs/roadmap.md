@@ -134,9 +134,11 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   (geen exactly-once-claim).
   **Stand:** runner, rol `app_jobs` en opruimen zijn gebouwd (spec [achtergrondtaken](template/specs/achtergrondtaken.md), deel A–D;
   bewijs per AC in `test/jobs/*.int.test.ts`, `db/tests/app_jobs.sql`, `db/tests/purge_expired.sql`, `src/core/api/jobs/*.test.ts`);
-  de eisen R-JOB-04 (was R-JOB-01), R-JOB-02 en de opstartcontrole (R-DEPLOY-01) staan nu in het regelboek. Open: de mail-outbox (spec
-  [mail-outbox](template/specs/mail-outbox.md)) met lease, retries en het herstelrunbook voor mail.
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): `app.mail_outbox`: RLS geforceerd, geen link of token in payload, foutcode zonder adressen; erin alleen via `app.enqueue_mail` (security definer, definer per mailsoort); at-least-once met lease, link pas bij verzenden (was R-JOB-03).
+  de eisen R-JOB-04 (was R-JOB-01), R-JOB-02 en de opstartcontrole (R-DEPLOY-01) staan nu in het regelboek. Mail-outbox (spec
+  [mail-outbox](template/specs/mail-outbox.md)): deel A (tabel, `app.enqueue_mail`, claim/markeer-functies, kolom `invitation`) en
+  deel B (taak `core.mail` met lease en begrensde pogingen, uitnodigen via de outbox, herstelrunbook `docs/operations/mail-outbox.md`)
+  zijn gebouwd; de eisen staan als R-JOB-05 (was R-JOB-03) in het regelboek. Open: deel C (status in de accountlijst) en deel D
+  (resetlink via de outbox).
   aanleiding: `docs/template/adr/0050-achtergrondtaken-en-mail-outbox.md`
 - [ ] **ST-05 (P0) — AVG: privacymechanisme, export en verwijderen** ([ADR 0051](template/adr/0051-audit-log-en-avg.md)). Mechanisme in core, inhoud per app.
   **Werk:** bewaarcatalogus, FK-invarianten, eigen export, admin-verwijdering en app-registratie van exporters en erasers, in de volgorde van

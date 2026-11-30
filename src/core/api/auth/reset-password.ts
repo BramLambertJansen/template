@@ -2,6 +2,7 @@ import type { createAuthMiddleware } from 'better-auth/api';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { RESET_LINK_TTL_SECONDS } from '../../shared/limits.ts';
+import { captureMailError } from './mail-outcome.ts';
 import type { Mailing } from './mailing.ts';
 
 // Resetlink van een beheerder (spec accountbeheer-uitbreiding, accounts/AC-16; ADR 0043). Uitnodigen en resetten delen de
@@ -34,24 +35,28 @@ async function hasCredential(database: Pool, userId: string): Promise<boolean> {
 
 // Better Auth maakt de tokenrij met INVITATION_TTL_SECONDS en wacht op sendResetPassword vóór het antwoord: hier gaat de rij
 // terug naar hooguit RESET_LINK_TTL_SECONDS, vóór de mail. Geen rij of geen mailer: een fout en geen mail (fail-closed), en
-// nooit een terugval op de uitnodiging.
+// nooit een terugval op de uitnodiging. Elke fout (ook de fail-closed-fouten) gaat via captureMailError (mail-outcome.ts, spec
+// mail-outbox OV-13): Better Auth ziet nooit de oorspronkelijke fout, sendCoreMail leest de uitkomst uit de context.
 export function createSendResetPassword(deps: ResetMailDeps) {
+  return ({ user, token }: { readonly user: ResetUser; readonly token: string }): Promise<void> =>
+    captureMailError(() => sendResetOrInvitation(deps, user, token));
+}
+
+async function sendResetOrInvitation(deps: ResetMailDeps, user: ResetUser, token: string): Promise<void> {
   const { database, mailing, linkFor, sendInvitation } = deps;
-  return async ({ user, token }: { readonly user: ResetUser; readonly token: string }): Promise<void> => {
-    if (!(await hasCredential(database, user.id))) {
-      await sendInvitation({ email: user.email, name: user.name, url: linkFor(token, 'uitnodiging') });
-      return;
-    }
-    const shortened = await database.query(
-      `update better_auth.verification
-         set "expiresAt" = least("expiresAt", now() + make_interval(secs => $2))
-         where identifier = $1`,
-      [`reset-password:${token}`, RESET_LINK_TTL_SECONDS],
-    );
-    if (shortened.rowCount !== 1) throw new Error('resetlink: tokenrij niet gevonden, geen mail');
-    if (mailing === null) throw new Error('resetlink: geen mailer (sendMail) geconfigureerd, geen mail');
-    await mailing.resetPassword(user, linkFor(token, 'reset'));
-  };
+  if (!(await hasCredential(database, user.id))) {
+    await sendInvitation({ email: user.email, name: user.name, url: linkFor(token, 'uitnodiging') });
+    return;
+  }
+  const shortened = await database.query(
+    `update better_auth.verification
+       set "expiresAt" = least("expiresAt", now() + make_interval(secs => $2))
+       where identifier = $1`,
+    [`reset-password:${token}`, RESET_LINK_TTL_SECONDS],
+  );
+  if (shortened.rowCount !== 1) throw new Error('resetlink: tokenrij niet gevonden, geen mail');
+  if (mailing === null) throw new Error('resetlink: geen mailer (sendMail) geconfigureerd, geen mail');
+  await mailing.resetPassword(user, linkFor(token, 'reset'));
 }
 
 const resetBody = z.object({ token: z.string().min(1) });

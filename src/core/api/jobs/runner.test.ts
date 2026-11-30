@@ -60,8 +60,9 @@ afterEach(() => {
 });
 
 describe('register en nummerbereik', () => {
-  test('jobs/AC-24: CORE_JOB_KEYS heeft purgeAuth 1 en purge 2', () => {
-    expect(CORE_JOB_KEYS).toStrictEqual({ purgeAuth: 1, purge: 2 });
+  // Gewijzigd door spec mail-outbox (deel B): mail 3 is erbij gekomen (naast purgeAuth 1 en purge 2).
+  test('jobs/AC-24: CORE_JOB_KEYS heeft purgeAuth 1, purge 2 en mail 3', () => {
+    expect(CORE_JOB_KEYS).toStrictEqual({ purgeAuth: 1, purge: 2, mail: 3 });
   });
 
   test('jobs/AC-24: een geldig register (core 1 t/m 99, app vanaf 100) gooit niet', () => {

@@ -31,76 +31,43 @@ function fixture(options: { user?: boolean; credential?: boolean } = {}) {
   return { auth, deleteMany, send, calls };
 }
 
-describe('reinviteUser met lifecycle', () => {
-  test('verwijderen en versturen gebeuren pas na commit, in die volgorde', async () => {
+// Gewijzigd door spec mail-outbox (deel B, outbox/AC-21): reinviteUser wist de oude reset-tokens direct, vóór de commit van de
+// route, en maakt zelf geen token of mail: de worker doet dat met sendCoreMail. Geen afterCommit en geen lifecycle meer.
+describe('reinviteUser', () => {
+  test('outbox/AC-21: wist de oude tokens direct, zonder requestPasswordReset', async () => {
     const { auth, deleteMany, send, calls } = fixture();
+    await reinviteUser(auth, 'u1');
+    expect(deleteMany).toHaveBeenCalledTimes(1);
+    expect(send).not.toHaveBeenCalled();
+    expect(calls).toStrictEqual(['deleteMany']);
+    expect(deleteMany).toHaveBeenCalledWith({
+      model: 'verification',
+      where: [
+        { field: 'value', value: 'u1' },
+        { field: 'identifier', operator: 'starts_with', value: 'reset-password:' },
+      ],
+    });
+  });
+
+  test('outbox/AC-21: de tokens zijn weg voordat de route-transactie commit (geen afterCommit nodig)', async () => {
+    const { auth, deleteMany, send } = fixture();
     const effects = createRouteEffects();
     await effects.run(async () => {
-      await reinviteUser(auth, 'u1', effects);
-      expect(deleteMany).not.toHaveBeenCalled();
-      expect(send).not.toHaveBeenCalled();
+      await reinviteUser(auth, 'u1');
+      expect(deleteMany).toHaveBeenCalledTimes(1);
     });
-    expect(calls).toStrictEqual(['deleteMany', 'requestPasswordReset']);
-    expect(send).toHaveBeenCalledWith({ body: { email: 'u1@example.test' } });
-  });
-
-  test('verwijderen en versturen zijn samen één geregistreerd effect', async () => {
-    const { auth, calls } = fixture();
-    const registered: (() => Promise<unknown>)[] = [];
-    const afterCommit = vi.fn((effect: () => Promise<unknown>) => void registered.push(effect));
-    await reinviteUser(auth, 'u1', { afterCommit });
-    expect(afterCommit).toHaveBeenCalledTimes(1);
-    expect(calls).toStrictEqual([]);
-    await registered[0]?.();
-    expect(calls).toStrictEqual(['deleteMany', 'requestPasswordReset']);
-  });
-
-  test('bij rollback is er niets verwijderd of verstuurd', async () => {
-    const { auth, deleteMany, send } = fixture();
-    const effects = createRouteEffects();
-    await expect(
-      effects.run(async () => {
-        await reinviteUser(auth, 'u1', effects);
-        throw new Error('commit failed');
-      }),
-    ).rejects.toThrow('commit failed');
-    expect(deleteMany).not.toHaveBeenCalled();
-    expect(send).not.toHaveBeenCalled();
-  });
-
-  test('faalt het verwijderen in het effect na commit: niet versturen en run gooit', async () => {
-    const { auth, deleteMany, send } = fixture();
-    deleteMany.mockRejectedValueOnce(new Error('delete failed'));
-    const effects = createRouteEffects();
-    await expect(effects.run(() => reinviteUser(auth, 'u1', effects))).rejects.toThrow('delete failed');
     expect(deleteMany).toHaveBeenCalledTimes(1);
     expect(send).not.toHaveBeenCalled();
   });
 
-  test('onbekende gebruiker: AccountNotFoundError en geen effect geregistreerd', async () => {
-    const { auth } = fixture({ user: false });
-    const afterCommit = vi.fn();
-    await expect(reinviteUser(auth, 'u1', { afterCommit })).rejects.toBeInstanceOf(AccountNotFoundError);
-    expect(afterCommit).not.toHaveBeenCalled();
+  test('outbox/AC-21: faalt het verwijderen, dan gooit reinviteUser en is er niets verstuurd', async () => {
+    const { auth, deleteMany, send } = fixture();
+    deleteMany.mockRejectedValueOnce(new Error('delete failed'));
+    await expect(reinviteUser(auth, 'u1')).rejects.toThrow('delete failed');
+    expect(send).not.toHaveBeenCalled();
   });
 
-  test('actief account: AccountAlreadyActiveError en geen effect geregistreerd', async () => {
-    const { auth, deleteMany } = fixture({ credential: true });
-    const afterCommit = vi.fn();
-    await expect(reinviteUser(auth, 'u1', { afterCommit })).rejects.toBeInstanceOf(AccountAlreadyActiveError);
-    expect(afterCommit).not.toHaveBeenCalled();
-    expect(deleteMany).not.toHaveBeenCalled();
-  });
-});
-
-describe('reinviteUser zonder lifecycle', () => {
-  test('blijft synchroon: oude tokens weg en mail verstuurd bij terugkeer', async () => {
-    const { auth, calls } = fixture();
-    await reinviteUser(auth, 'u1');
-    expect(calls).toStrictEqual(['deleteMany', 'requestPasswordReset']);
-  });
-
-  test('onbekende gebruiker en actief account gooien zonder iets te verwijderen', async () => {
+  test('outbox/AC-21: onbekende gebruiker en actief account gooien zonder iets te verwijderen', async () => {
     const missing = fixture({ user: false });
     await expect(reinviteUser(missing.auth, 'u1')).rejects.toBeInstanceOf(AccountNotFoundError);
     const active = fixture({ credential: true });
