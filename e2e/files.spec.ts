@@ -123,13 +123,18 @@ test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskie
   page,
 }) => {
   await openFiles(page);
+  // Vóór de eerste toets: Playwright zet het onderscheppen van de bestandskiezer pas aan met een los, niet afgewacht
+  // bericht zodra er een filechooser-luisteraar is. Komt de Enter eerder aan, dan opent Chromium een echte kiezer die
+  // headless meteen annuleert (cancel-event) en blijft het event uit. Zo ligt er een paar rondes tussen.
+  const chooserOpened = page.waitForEvent('filechooser');
   await uploadButton(page).focus();
   await page.keyboard.press('Enter');
 
   const field = dialog(page).getByLabel('Bestand');
   await expect(field).toBeFocused();
   // Enter op het bestandsveld opent de bestandskiezer van de browser; een toetsenbordgebruiker kiest daar het bestand.
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
+  await page.keyboard.press('Enter');
+  const chooser = await chooserOpened;
   await chooser.setFiles(pdf('toetsenbord.pdf', 3072));
 
   const submit = dialog(page).getByRole('button', { name: 'Uploaden', exact: true });
