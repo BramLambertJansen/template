@@ -107,6 +107,9 @@ niet (#462); `node scripts/kit/feiten.mjs` meldt dat dan op stderr met `⚠ bewa
 de sessie claimt dan geen rolhek of sandbox (R-WERK-23), draait destructieve of overgenomen commando's alleen
 in de kooi (R-TOOL-03) en noemt het in de PR-tekst.
 
+De meetopslag herkent een checkout of worktree aan een leesbare Git-`HEAD`. Een lege `.git`-map die een sandbox als
+plaatshouder aanmaakt, wordt overgeslagen. Zonder echte bovenliggende checkout of `METING_DIR` verschijnt er `geen opslagmap`.
+
 ## Eerst controleren in een sessie
 
 Een sessie controleert dit eerst en stopt bij een fout, voordat ze iets verkent:
