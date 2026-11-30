@@ -83,7 +83,7 @@ en er is altijd een weg naar binnen (lokaal seed-accounts en een dev-rol-switche
 | Uitnodiging | titel "Wachtwoord instellen"; velden "Wachtwoord", "Wachtwoord herhalen"; hulptekst "Minstens 12 tekens."; knop "Wachtwoord instellen"; fout "Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe aan."; mismatch "De wachtwoorden zijn niet gelijk." |
 | Na instellen | op `/login`: "Je wachtwoord is ingesteld. Log in om verder te gaan." |
 | Sidebar | "Home", "Dashboard" |
-| Topbar | themaschakelaar (toggle, toegankelijke naam "Donker thema"; keuze blijft bewaard in de browser; besluit eigenaar 2026-10-10); profielknop met initialen (toegankelijke naam "Profielmenu"); menu-item "Uitloggen" |
+| Topbar | themaschakelaar (toggle, toegankelijke naam "Donker thema"; keuze blijft bewaard in de browser; besluit eigenaar 2026-10-10); profielknop met initialen (toegankelijke naam "Profielmenu" plus de initialen, bijv. "Profielmenu AV": de zichtbare tekst staat in de naam, WCAG 2.5.3; besluit eigenaar 2026-11-30); menu-item "Uitloggen" |
 | Home | titel "Home" (verder leeg) |
 | Dashboard | titel "Dashboard"; link "Accounts"; link "Design system" naar `/design-system`, alleen zichtbaar voor wie `design-system:read` heeft (admin); geen sidebar-item (sinds #51; eerder alleen lokaal, besluit eigenaar 2026-10-10) |
 | Accounts | titel "Accounts"; kolommen "Naam", "E-mailadres", "Rol", "Status"; rollen "Gebruiker", "Beheerder"; status "Actief", "Uitgenodigd"; actie "Opnieuw uitnodigen" (sinds spec accountbeheer-uitbreiding een item in het menu "Acties voor {naam}"); knop "Account uitnodigen"; leeg "Nog geen accounts."; meer "Meer laden" |
