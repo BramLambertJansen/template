@@ -2,6 +2,9 @@
 
 Status: geaccepteerd
 
+Herzien: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 1 en 2, punt 7: wel een
+`/admin/audit`-scherm in de template, met een eigen spec (roadmap ST-22)
+
 Vervangt 0021 en 0022. Drempel: A4. Consolidatie met de correcties op 0021 en 0022 uit
 0036 punt 4–5 (eigenaarbesluit 2026-10-21, 0038 Gevolgen).
 
