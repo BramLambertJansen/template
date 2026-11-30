@@ -428,9 +428,9 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   wildcard zijn. Na #656, #657 en #661 zou dit een roadmap-item of leerpunt worden; dat gebeurde niet. AC-17 en AC-18 van de spec
   dekken het gat tot dan. **Klaar als:** een test in `test/security/` faalt met een zoekterm `%` of `_` die als wildcard werkt.
   aanleiding: `docs/template/specs/lijstpagina.md` (OV-6, leerpunt #662)
-- [ ] **Pools sluiten bij een mislukte start.** Mislukt het starten van de server, dan blijven de databasepools open; de spec besloot
-  het gedrag gelijk te houden en het sluiten in een eigen PR te doen. **Klaar als:** een test laat zien dat `runServer` bij een
-  mislukte start de pools sluit.
+- [x] **Pools sluiten bij een mislukte start.** Faalt de jobsdatabasecontrole of het openen van de luisterpoort, dan probeert
+  de server de databasepools en de auth-pool te sluiten en geeft hij de opstartfout door.
+  bewijs: `src/core/api/server/compose-start-failure.test.ts`
   aanleiding: `docs/template/specs/create-server.md` (OV-2, besluit eigenaar 2026-11-15: "een eigen PR")
 - [ ] **Kleine restpunten uit reviews.** Elk klein en zonder eigen spec, als beperkte fix: `REVIEW_COMMENT_API`
   (`rails/hooks/lib/rolhek.mjs`) vangt geen endpoint met dot-segmenten zoals `pulls/./comments/1` (#822); `t.close()` in de

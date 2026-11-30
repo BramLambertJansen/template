@@ -137,9 +137,11 @@ test.each([
     const failure = server.start().catch(onRejected);
     await vi.advanceTimersByTimeAsync(0);
     const rejectionsBeforeClose = onRejected.mock.calls.length;
+    const attemptsBeforeClose = [parts.closeDatabase.mock.calls.length, closePool.mock.calls.length];
     pendingClose.resolve(undefined);
     await failure;
 
+    expect(attemptsBeforeClose).toStrictEqual([1, 1]);
     expect(rejectionsBeforeClose).toBe(0);
     expect(onRejected.mock.calls[0]?.[0]).toBe(bindError);
     expect(parts.closeDatabase).toHaveBeenCalledOnce();
