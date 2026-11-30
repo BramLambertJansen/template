@@ -26,7 +26,11 @@ const NINE = [
 ];
 
 const topNav = (page: Page) => page.getByRole('navigation', { name: 'Hoofdnavigatie' });
-const sideNav = (page: Page) => page.locator('aside').getByRole('navigation', { name: 'Hoofdmenu' });
+// De kolom van de schil, niet elke <aside>: lokaal staat ook het paneel van de dev-rolwisselaar op de pagina, en dat
+// wordt later ingeladen (src/web/dev/role-switcher.tsx); hoeveel <aside>'s er bij het meten zijn, is dus timing.
+// Structureel: ShellFrame zet de kolom direct voor de wrapper met <main> (src/core/web/ui/shell-frame.tsx).
+const shellAside = (page: Page) => page.locator('xpath=//aside[following-sibling::div[.//main]]');
+const sideNav = (page: Page) => shellAside(page).getByRole('navigation', { name: 'Hoofdmenu' });
 const menuButton = (page: Page) => page.locator('header').getByRole('button', { name: 'Menu openen' });
 const more = (page: Page) => topNav(page).getByRole('button', { name: 'Meer' });
 
@@ -152,7 +156,7 @@ test.describe('schillen op 1280 px', () => {
   }) => {
     await signInAsAdmin(page);
     await open(page, '/design-system?schil=sidebar&items=3');
-    expect((await page.locator('aside').boundingBox())?.width).toBeCloseTo(256, 0);
+    expect((await shellAside(page).boundingBox())?.width).toBeCloseTo(256, 0);
     expect(await height(page.locator('header'))).toBeGreaterThanOrEqual(56);
     expect(await cssValue(page.getByRole('main'), 'max-width')).toBe('none');
     await open(page, '/design-system?schil=topbalk&items=3');
@@ -163,7 +167,7 @@ test.describe('schillen op 1280 px', () => {
   test('schillen/AC-6: met de schiltokens volgen sidebar, balk en main de berekende maten', async ({ page }) => {
     await signInAsAdmin(page);
     await open(page, '/design-system?schil=sidebar&items=3', 'schiltokens');
-    expect((await page.locator('aside').boundingBox())?.width).toBeCloseTo(320, 0);
+    expect((await shellAside(page).boundingBox())?.width).toBeCloseTo(320, 0);
     expect(await height(page.locator('header'))).toBeGreaterThanOrEqual(80);
     expect(await cssValue(page.getByRole('main'), 'max-width')).toBe('640px');
     expect((await page.getByRole('main').boundingBox())?.width).toBeLessThanOrEqual(640);
@@ -181,7 +185,7 @@ test.describe('schillen op 1280 px', () => {
     await more(page).click();
     await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(NINE.slice(5));
     await page.keyboard.press('Escape');
-    await expect(page.locator('aside')).toHaveCount(0);
+    await expect(shellAside(page)).toHaveCount(0);
     await expect(page.getByRole('main')).toHaveCount(1);
     await expect(page.getByRole('link', { name: 'Naar de inhoud' })).toHaveCount(1);
     await scanAxe(page);
