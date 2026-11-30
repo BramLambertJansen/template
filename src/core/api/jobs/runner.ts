@@ -1,5 +1,6 @@
 import type { WithJob } from '../db/types.ts';
 import { JOBS_INTERVAL_SECONDS } from '../../shared/limits.ts';
+import { readErrorClass, writeBestEffort } from '../http/safe-error-log.ts';
 import { MAX_CORE_JOB_KEY, MAX_JOB_KEY, MIN_APP_JOB_KEY } from './lock.ts';
 
 export type JobLog = (line: Readonly<Record<string, unknown>>) => void;
@@ -37,8 +38,19 @@ export interface JobsRunner {
 
 // Eén JSON-regel op stdout, net als de request-log (src/core/api/obs/request-log.ts).
 const writeJobLine: JobLog = (line) => {
-  console.log(JSON.stringify(line));
+  writeBestEffort(console.log.bind(console), JSON.stringify(line));
 };
+
+function createJobDeps(config: JobsConfig, signal: AbortSignal): JobDeps {
+  const write = config.log ?? writeJobLine;
+  return {
+    withJob: config.withJob,
+    signal,
+    log: (line) => {
+      writeBestEffort(write, line);
+    },
+  };
+}
 
 interface KeyRange {
   readonly min: number;
@@ -78,14 +90,18 @@ const SQLSTATE = /^[0-9A-Z]{5}$/;
 const MAX_CAUSE_DEPTH = 3;
 
 export function errorClass(error: unknown): string {
-  if (!(error instanceof Error)) return typeof error;
-  let current: unknown = error;
-  for (let depth = 0; depth <= MAX_CAUSE_DEPTH && current instanceof Error; depth += 1) {
-    const code: unknown = Reflect.get(current, 'code');
-    if (typeof code === 'string' && SQLSTATE.test(code)) return `${current.constructor.name || 'Error'}:${code}`;
-    current = current.cause;
+  try {
+    if (!(error instanceof Error)) return typeof error;
+    let current: unknown = error;
+    for (let depth = 0; depth <= MAX_CAUSE_DEPTH && current instanceof Error; depth += 1) {
+      const code: unknown = Reflect.get(current, 'code');
+      if (typeof code === 'string' && SQLSTATE.test(code)) return `${readErrorClass(current)}:${code}`;
+      current = current.cause;
+    }
+    return readErrorClass(error);
+  } catch {
+    return 'Error';
   }
-  return error.constructor.name || 'Error';
 }
 
 // Eén ronde van één taak; gooit nooit. Een fout wordt gelogd en stopt het proces niet (spec achtergrondtaken, AC-26).
@@ -135,7 +151,7 @@ async function loop(job: JobDefinition, deps: JobDeps): Promise<void> {
 export function startJobs(config: JobsConfig): JobsRunner {
   validateJobs(config);
   const controller = new AbortController();
-  const deps: JobDeps = { withJob: config.withJob, signal: controller.signal, log: config.log ?? writeJobLine };
+  const deps = createJobDeps(config, controller.signal);
   const loops = [...config.core, ...config.app].map((job) => loop(job, deps));
   return {
     stop: async () => {
@@ -149,10 +165,6 @@ export function startJobs(config: JobsConfig): JobsRunner {
 // (ADR 0050 punt 7; de template levert geen adapter).
 export async function runJobsOnce(config: JobsConfig): Promise<void> {
   validateJobs(config);
-  const deps: JobDeps = {
-    withJob: config.withJob,
-    signal: new AbortController().signal,
-    log: config.log ?? writeJobLine,
-  };
+  const deps = createJobDeps(config, new AbortController().signal);
   await Promise.all([...config.core, ...config.app].map((job) => runRound(job, deps)));
 }

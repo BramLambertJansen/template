@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import pg from 'pg';
 import { UserId } from '../../shared/ids.ts';
+import { logUnexpectedError } from '../http/safe-error-log.ts';
 import { createMailing } from './mailing.ts';
 import { createPurgeExpired } from './purge.ts';
 import { createClaimOnce } from './one-time-use.ts';
@@ -30,7 +31,7 @@ export function createAuth(config: CreateAuthConfig) {
   });
   // Zoals in src/core/api/db/pool.ts: een weggevallen idle verbinding mag het proces niet stoppen.
   pool.on('error', (error) => {
-    console.warn(`auth-database: idle verbinding verbroken (${error.message})`);
+    logUnexpectedError({ label: 'auth-database: idle verbinding verbroken' }, error, console.warn.bind(console));
   });
   // closePool: alleen bij het stoppen van het proces (composeServer, src/core/api/server/compose.ts), na de laatste request.
   // mailing: de mails van een e-mailwijziging, ook voor de service die na stap 2 het oude adres meldt (null zonder sendMail).
