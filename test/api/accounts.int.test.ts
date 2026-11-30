@@ -240,15 +240,13 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
       [userId],
     );
 
-  test('uitgenodigd: wachtrij, verstuurd of mislukt volgens de outbox; actief, geblokkeerd en zonder rij: null', async () => {
+  test('uitgenodigd: wachtrij, verstuurd of mislukt volgens de outbox; actief en geblokkeerd: null (zonder rij: db/tests/accounts.sql, outbox/AC-13)', async () => {
     const admin = await mfaAdmin();
     const queued = await inviteAs(admin, 'wachtrij');
     const sent = await inviteAs(admin, 'verstuurd');
     const failed = await inviteAs(admin, 'mislukt');
-    const noRow = await inviteAs(admin, 'zonderrij');
     await t.migrator.query('update app.mail_outbox set sent_at = now(), recipient = null where user_id = $1', [sent]);
     await markFailed(failed);
-    await t.migrator.query('delete from app.mail_outbox where user_id = $1', [noRow]);
     const active = await t.account('user', 'Ac29 actief');
     await t.migrator.query('update better_auth."user" set email = $2 where id = $1', [
       active.userId,
@@ -267,7 +265,6 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
     expect(byId.get(queued)).toMatchObject({ status: 'uitgenodigd', uitnodiging: 'wachtrij' });
     expect(byId.get(sent)).toMatchObject({ status: 'uitgenodigd', uitnodiging: 'verstuurd' });
     expect(byId.get(failed)).toMatchObject({ status: 'uitgenodigd', uitnodiging: 'mislukt' });
-    expect(byId.get(noRow)).toMatchObject({ status: 'uitgenodigd', uitnodiging: null });
     expect(byId.get(active.userId)).toMatchObject({ status: 'actief', uitnodiging: null });
     expect(byId.get(blocked)).toMatchObject({ status: 'geblokkeerd', uitnodiging: null });
   });
