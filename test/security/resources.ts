@@ -42,7 +42,8 @@ export interface ResourceRegel {
     // Geldige velden voor de create-route (en, tenzij `rij` er is, de kolommen van een directe insert). Heeft de lijst `q`, dan
     // is de eerste niet-lege tekstwaarde de zoekterm en moet A daarmee deze rij vinden: zet het doorzochte veld vooraan (#813).
     readonly create: Readonly<Record<string, unknown>>;
-    // Een tweede, andere geldige rij: B en A krijgen er twee, zodat paginering via cursor echt meer dan één pagina geeft.
+    // Een tweede, andere geldige rij voor paginering met A en B. Heeft de lijst q, zet het doorzochte veld vooraan in beide
+    // samples: de eerste tekstwaarde van create bevat geen % of _, die van createTweede bevat beide tekens (security/AC-16).
     readonly createTweede: Readonly<Record<string, unknown>>;
     // Een geldige, van create en createTweede verschillende (unieke) create-input voor de spoof-controle (AC-10): die voegt er een
     // onbekend veld aan toe en eist 400 VALIDATION. Verplicht zodra er een create-route is; ontbreekt hij, dan is de suite rood.
@@ -118,7 +119,7 @@ export const resources: Readonly<Record<string, ResourceRegel>> = {
     tabel: 'public.files',
     sample: {
       create: bestand('beveiligingstest-a.pdf'),
-      createTweede: bestand('beveiligingstest-b.pdf'),
+      createTweede: bestand('beveiligingstest-b%_.pdf'),
       spoof: bestand('beveiligingstest-spoof.pdf'),
       // complete heeft geen body: de API-input is leeg (het id staat in het pad).
       update: {},
@@ -140,7 +141,7 @@ export const resources: Readonly<Record<string, ResourceRegel>> = {
     tabel: 'public.security_probes',
     sample: {
       create: { label: 'beveiligingstest-a' },
-      createTweede: { label: 'beveiligingstest-b' },
+      createTweede: { label: 'beveiligingstest-b%_' },
       spoof: { label: 'beveiligingstest-spoof' },
       update: { label: 'beveiligingstest-gewijzigd' },
     },
@@ -172,7 +173,7 @@ export const generatorProbeResources: Readonly<Record<string, ResourceRegel>> = 
     tabel: 'public.security_probes_gen',
     sample: {
       create: { label: 'beveiligingstest-gen-a' },
-      createTweede: { label: 'beveiligingstest-gen-b' },
+      createTweede: { label: 'beveiligingstest-gen-b%_' },
       spoof: { label: 'beveiligingstest-gen-spoof' },
     },
     lijst: 'GET /probes-gen',

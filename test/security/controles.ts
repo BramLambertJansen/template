@@ -585,6 +585,45 @@ async function zoektermProblemen(ctx: Context, q: string): Promise<string[]> {
   ];
 }
 
+// AC-16: de rijen voor paginering vormen ook het positieve en negatieve voorbeeld voor elke letterlijke zoekterm.
+async function zoekEscapeProblemen(ctx: Context): Promise<string[]> {
+  const { lijstQ } = ctx;
+  if (lijstQ === undefined) return [];
+  const tekens = ['%', '_'] as const;
+  const eerste = eersteTekst(ctx.regel.sample.create);
+  const tweede = eersteTekst(ctx.regel.sample.createTweede);
+  if (
+    eerste === undefined ||
+    tweede === undefined ||
+    tekens.some((teken) => eerste.includes(teken) || !tweede.includes(teken))
+  ) {
+    return [
+      `${ctx.naam}: gebruik in de eerste tekstwaarde van sample.create geen % of _ en in die van sample.createTweede beide tekens (test/security/resources.ts)`,
+    ];
+  }
+
+  const verwacht = [ctx.ids.A[1]];
+  const problemen: string[] = [];
+  for (const q of tekens) {
+    const omschrijving = `${ctx.naam}: zoekterm '${q}'`;
+    if (!z.safeParse(lijstQ, q).success) {
+      problemen.push(`${omschrijving} wordt geweigerd door het lijstcontract '${ctx.regel.lijst}'`);
+      continue;
+    }
+    problemen.push(
+      ...(await bewaakt(omschrijving, async () => {
+        const ids = idsUit(await lijstItems(ctx, 'A', { q }));
+        return isDeepStrictEqual(ids, verwacht)
+          ? []
+          : [
+              `${omschrijving} gaf ${String(ids.length)} rij(en); verwacht alleen de rij uit sample.createTweede, één keer`,
+            ];
+      })),
+    );
+  }
+  return problemen;
+}
+
 // De lijst van B bevat niets van A: gewoon, met q gelijk aan een waarde van A, en over meerdere pagina's.
 async function lijstProblemen(ctx: Context): Promise<string[]> {
   const { q, problemen } = zoekVariant(ctx);
@@ -648,16 +687,20 @@ async function rijenVanA(ctx: Context): Promise<unknown[]> {
 
 async function resourceProblemen(o: EigenaarOpzet, naam: string): Promise<string[]> {
   const ctx = await bereid(o, naam);
-  const voor = await rijenVanA(ctx);
-  const problemen: string[] = [];
-  if (voor.length !== ctx.ids.A.length) {
-    problemen.push(
-      `${naam}: A ziet ${String(voor.length)} rijen in de lijst maar maakte er ${String(ctx.ids.A.length)}`,
-    );
-  }
-  problemen.push(...(await idProblemen(ctx)), ...(await lijstProblemen(ctx)));
-  if (!isDeepStrictEqual(voor, await rijenVanA(ctx))) problemen.push(`${naam}: de rijen van A zijn veranderd door B`);
-  return problemen;
+  const zoekproblemen = await zoekEscapeProblemen(ctx);
+  const eigenaarschap = await bewaakt(naam, async () => {
+    const voor = await rijenVanA(ctx);
+    const problemen: string[] = [];
+    if (voor.length !== ctx.ids.A.length) {
+      problemen.push(
+        `${naam}: A ziet ${String(voor.length)} rijen in de lijst maar maakte er ${String(ctx.ids.A.length)}`,
+      );
+    }
+    problemen.push(...(await idProblemen(ctx)), ...(await lijstProblemen(ctx)));
+    if (!isDeepStrictEqual(voor, await rijenVanA(ctx))) problemen.push(`${naam}: de rijen van A zijn veranderd door B`);
+    return problemen;
+  });
+  return [...zoekproblemen, ...eigenaarschap];
 }
 
 const resourcesVan = (classificatie: Classificatie): string[] => [

@@ -181,7 +181,7 @@ Bestanden: `test/security/*.int.test.ts` (draaien in `pnpm test:db`, dus in `gat
   op met `q=%` en `q=_`. Over alle pagina's geeft elk verzoek alleen het id van A's tweede rij, precies één keer. Elke andere
   uitkomst is een suiteprobleem met de resourcenaam en de betreffende zoekterm. Als de twee samples niet aan de fixtureafspraak
   voldoen of het lijstcontract een van de twee termen weigert, geeft de suite een probleem met de resourcenaam en de reden.
-  Een lijst zonder `q` krijgt deze twee zoekverzoeken niet. Toets: `test/security/search-literals.int.test.ts` (nieuw).
+  Een lijst zonder `q` krijgt deze twee zoekverzoeken niet. Toets: `test/security/search-literals.int.test.ts`.
 
 ## Randgevallen
 
