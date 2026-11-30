@@ -66,6 +66,30 @@ test('de status geblokkeerd is een geldige status in de lijst, het filter en het
     laatstIngelogd: null,
     gedeactiveerd: false,
     geblokkeerd: true,
+    uitnodiging: null,
   };
   expect(accountItem.safeParse(item).success).toBe(true);
+});
+
+// Spec mail-outbox, outbox/AC-29 (reden van de wijziging hierboven: het item krijgt het verplichte veld `uitnodiging`).
+describe('accountItem.uitnodiging (outbox/AC-29)', () => {
+  const base = {
+    id: 'a',
+    naam: 'A',
+    email: 'a@x.test',
+    rol: 'user',
+    status: 'uitgenodigd',
+    aangemaakt: '2026-10-12T10:00:00Z',
+    laatstIngelogd: null,
+    gedeactiveerd: false,
+    geblokkeerd: false,
+  };
+
+  test.each(['wachtrij', 'verstuurd', 'mislukt', null])('%s is een geldige waarde', (uitnodiging) => {
+    expect(accountItem.safeParse({ ...base, uitnodiging }).success).toBe(true);
+  });
+
+  test('het item blijft strict: een extra veld wordt geweigerd', () => {
+    expect(accountItem.safeParse({ ...base, uitnodiging: null, extra: 1 }).success).toBe(false);
+  });
 });

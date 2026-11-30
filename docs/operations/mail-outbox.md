@@ -10,8 +10,9 @@ mailserver; de log van de taak ook niet.
 ## Een mislukte uitnodiging vinden
 
 De accountlijst toont bij een uitgenodigd account "Uitgenodigd · mail mislukt" als de laatste uitnodiging definitief mislukt is,
-en "Uitgenodigd · mail in de wachtrij" zolang hij nog in de rij staat (spec mail-outbox, deel C; tot dat deel gebouwd is, staat
-de status alleen in de kolom `invitation` van `app.accounts`: `queued`, `sent` of `failed`).
+en "Uitgenodigd · mail in de wachtrij" zolang hij nog in de rij staat (spec mail-outbox, deel C). De lijst leest de kolom
+`invitation` van `app.accounts` (`queued`, `sent`, `failed`) en toont die als `uitnodiging` (`wachtrij`, `verstuurd`, `mislukt`);
+bij `verstuurd` of geen rij staat alleen "Uitgenodigd". De lijst ververst niet vanzelf.
 
 In de database (als eigenaar van de migraties) staat de oorzaak in `last_error` van de nieuwste `core.invitation`-rij van de
 gebruiker: `select attempts, send_after, sent_at, failed_at, last_error from app.mail_outbox where user_id = '<id>' order by

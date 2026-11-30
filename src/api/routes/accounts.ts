@@ -35,6 +35,7 @@ const accountRow = z.object({
   laatstIngelogd: z.string().nullable(),
   gedeactiveerd: z.boolean(),
   geblokkeerd: z.boolean(),
+  invitation: z.enum(['queued', 'sent', 'failed']).nullable(),
 });
 
 type Sort = (typeof ACCOUNT_SORTS)[number];
@@ -57,6 +58,8 @@ const STATUS_LABEL = {
   blocked: 'geblokkeerd',
   deactivated: 'gedeactiveerd',
 } as const;
+
+const INVITATION_LABEL = { queued: 'wachtrij', sent: 'verstuurd', failed: 'mislukt' } as const;
 
 const naamKey = sql<string>`lower(${appAccounts.name})`;
 const aangemaaktKey = sql<string>`to_json(${appAccounts.createdAt}) #>> '{}'`;
@@ -93,6 +96,7 @@ export const accountsListRoute = defineRoute(accountsListContract, async ({ inpu
       laatstIngelogd: sql<string | null>`to_json(${appAccounts.lastLoginAt}) #>> '{}'`,
       gedeactiveerd: sql<boolean>`${appAccounts.deactivatedAt} is not null`,
       geblokkeerd: sql<boolean>`${appAccounts.blockedAt} is not null`,
+      invitation: appAccounts.invitation,
     })
     .from(appAccounts)
     .where(conditions.length === 0 ? undefined : and(...conditions))
@@ -112,6 +116,7 @@ export const accountsListRoute = defineRoute(accountsListContract, async ({ inpu
       laatstIngelogd: row.laatstIngelogd,
       gedeactiveerd: row.gedeactiveerd,
       geblokkeerd: row.geblokkeerd,
+      uitnodiging: row.invitation === null ? null : INVITATION_LABEL[row.invitation],
     })),
     nextCursor:
       rows.length > ACCOUNTS_PAGE_SIZE && last !== undefined

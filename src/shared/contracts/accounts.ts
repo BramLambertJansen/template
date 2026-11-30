@@ -35,6 +35,8 @@ export const accountItem = z
     laatstIngelogd: z.iso.datetime({ offset: true }).nullable(),
     gedeactiveerd: z.boolean(),
     geblokkeerd: z.boolean(),
+    // Status van de nieuwste uitnodigingsmail (spec mail-outbox, deel C); null voor een account dat niet uitgenodigd is.
+    uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable(),
   })
   .strict();
 

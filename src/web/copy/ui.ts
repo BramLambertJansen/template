@@ -116,6 +116,9 @@ export const copy = {
       geblokkeerd: 'Geblokkeerd',
       gedeactiveerd: 'Gedeactiveerd',
     },
+    // Spec mail-outbox, deel C: status van de uitnodigingsmail naast 'Uitgenodigd'.
+    invitationQueued: 'Uitgenodigd · mail in de wachtrij',
+    invitationFailed: 'Uitgenodigd · mail mislukt',
     reinvite: 'Opnieuw uitnodigen',
     // Spec accountbeheer-uitbreiding: menu per rij en de blokkeerdialoog.
     rowActions: (naam: string) => `Acties voor ${naam}`,
@@ -214,7 +217,7 @@ export const copy = {
     role: 'Rol',
     submit: 'Uitnodiging versturen',
     cancel: 'Annuleren',
-    sent: (email: string) => `Uitnodiging verstuurd naar ${email}.`,
+    sent: (email: string) => `Uitnodiging voor ${email} staat klaar om te versturen.`,
     exists: 'Er bestaat al een account met dit e-mailadres.',
   },
   // Spec eigen-account: /account, letterlijk uit de tabel "Alle zichtbare tekst".
