@@ -346,7 +346,7 @@ Elk AC-id staat in de testnaam.
 |---|---|---|
 | App zet `--density-control: 2rem` in `theme.css` | `--control-h` blijft 2,75 rem (`max()`); het aanraakdoel blijft 44 px | n.v.t. |
 | App zet `--density-space: 0.2rem` | alle afstanden en spacingmaten schalen mee; contrast en aanraakdoel veranderen niet | n.v.t. |
-| App zet `--motion-normal: 600ms` | normaal langzamer. Bij `prefers-reduced-motion` blijft de duur 0,01 ms (globale `!important`-regel) | n.v.t. |
+| App zet `--motion-normal: 600ms` | normaal langzamer. Bij `prefers-reduced-motion` start geen overgang (0 s, dus ≤ 0,01 ms) en duurt een animatie 0,01 ms (globale `!important`-regel) | n.v.t. |
 | App kiest een eigen `--success`/`--warning` met te weinig contrast | `test/ui/contrast.test.ts` faalt (hij leest `theme.css`) | n.v.t. |
 | woff2 kleiner dan 4 KB | Vite zou het als `data:` inlinen en de CSP blokkeert dat. In de praktijk is een woff2 groter; de docs noemen de grens. `vite.config.ts` verandert niet | n.v.t. |
 | Lettertype laadt niet (netwerk) | `font-display: swap` en de systeemstack als terugval | n.v.t. |
