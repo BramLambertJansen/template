@@ -54,6 +54,10 @@ Ook de codeblokken in `docs/**` en `.claude/skills/**` komen door het rolhek: `t
   `--jq .merged_at` of `select(.event == "merged")`. Lees de gebeurtenissen daarom zonder filter op die naam; probeer de deny
   niet te ontwijken.
 - Een log van een job kan tientallen kilobytes zijn; lees het opgeslagen bestand met de Read-tool en zoek op `##[error]`.
+- Bij een rode e2e-test in `pnpm ui:check` bewaart Playwright per rode test een `trace.zip` en een screenshot in
+  `.runner-output/test-results/` (`playwright.config.ts`, alleen in de runner); CI uploadt die map als `runner-output-<n>`.
+  Een agent opent de zip niet: de eigenaar downloadt het artefact op de pagina van de run en opent de trace met
+  `pnpm exec playwright show-trace <pad>/trace.zip`. Zo verklaart één rode run een instabiele test.
 - `gh pr …` en `gh issue …` werken in de cloud niet (GraphQL); `gh run view` werkt binnen de sandbox niet (leerpunt #679). De
   kaart gebruikt daarom `gh api`, dat lokaal en in de cloud buiten de sandbox draait (`sandbox.excludedCommands`).
 - Een subagent schrijft niet naar GitHub. Andere subagents lezen met `SUBAGENT_GH` en `gh api` (GET); de reviewer heeft een
