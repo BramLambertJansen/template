@@ -108,6 +108,25 @@ export async function invitationLink(email: string): Promise<string> {
   throw new Error(`geen uitnodiging aan ${email}`);
 }
 
+// De uitnodigingsstatus van een account vastzetten, zoals de worker hem zou achterlaten (spec mail-outbox, outbox/AC-30): de
+// worker draait elke 5 s, dus "wachtrij" kan alleen met een send_after in de toekomst blijven staan. Werkt de nieuwste
+// core.invitation-rij van het adres bij; de rij moet er zijn (de uitnodiging via de UI of de API is gedaan).
+export async function setInvitationState(email: string, state: 'wachtrij' | 'verstuurd' | 'mislukt'): Promise<void> {
+  const set = {
+    wachtrij:
+      "sent_at = null, failed_at = null, last_error = null, locked_until = null, send_after = now() + interval '1 hour'",
+    verstuurd: 'sent_at = now(), failed_at = null, last_error = null, locked_until = null, recipient = null',
+    mislukt: "failed_at = now(), sent_at = null, last_error = 'SMTP_ERROR', locked_until = null, recipient = null",
+  }[state];
+  const { rowCount } = await migrator.query(
+    `update app.mail_outbox set ${set}
+     where id = (select m.id from app.mail_outbox m join better_auth."user" u on u.id = m.user_id
+                 where lower(u.email) = lower($1) and m.kind = 'core.invitation' order by m.created_at desc, m.id desc limit 1)`,
+    [email],
+  );
+  if (rowCount !== 1) throw new Error(`geen uitnodigingsrij voor ${email}`);
+}
+
 function idOfFirst(found: unknown): string | null {
   if (typeof found !== 'object' || found === null || !('messages' in found) || !Array.isArray(found.messages))
     return null;

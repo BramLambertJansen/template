@@ -28,6 +28,7 @@ function account(id: string, naam: string) {
     laatstIngelogd: null,
     gedeactiveerd: false,
     geblokkeerd: false,
+    uitnodiging: null,
   };
 }
 

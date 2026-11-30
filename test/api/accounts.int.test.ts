@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { buildApp } from '../../src/api/app.ts';
@@ -15,6 +17,8 @@ import {
   tokenFrom,
   uniqueEmail,
 } from '../auth/harness.ts';
+import { actorOf } from '../jobs/mail-harness.ts';
+import { createAccountTestApp } from './account-harness.ts';
 
 // Accountbeheer (spec accountbeheer, AC-5/6/7): lijst, uitnodigen en opnieuw uitnodigen tegen de echte database en
 // Better Auth. De admin bestaat alleen in de testtransactie (testkit), zodat andere tests geen extra admin zien.
@@ -190,5 +194,106 @@ describe('POST /api/accounts/:id/reinvite (spec accounts/AC-6)', () => {
     const active = await call(admin, `/accounts/${userId}/reinvite`, {});
     expect([unknown.status, await json(unknown)]).toMatchObject([404, { code: 'NOT_FOUND' }]);
     expect([active.status, await json(active)]).toMatchObject([409, { code: 'ALREADY_ACTIVE' }]);
+  });
+});
+
+// Spec mail-outbox, deel C (outbox/AC-29 en outbox/AC-32): de uitnodigingsstatus in de accountlijst, tegen de echte stack met echte
+// sessies en gecommitte rijen (de testtransactie hierboven kan de outbox niet bijwerken). De route zet een rij in de outbox (stand
+// "wachtrij"); `verstuurd` en `mislukt` zet de test zoals de worker dat doet (sent_at, failed_at met een code uit de vaste lijst).
+describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
+  const t = createAccountTestApp();
+  afterAll(async () => {
+    await t.close();
+  });
+
+  const tag = randomUUID().slice(0, 8);
+  const emailOf = (name: string) => `ac29-${tag}-${name}@example.test`;
+  const search = `ac29-${tag}`;
+
+  async function mfaAdmin() {
+    const admin = await t.account('admin', 'Beheerder');
+    await t.enableTotp(admin.browser);
+    return admin;
+  }
+  type Admin = Awaited<ReturnType<typeof mfaAdmin>>;
+
+  async function inviteAs(admin: Admin, name: string): Promise<string> {
+    const response = await t.call(admin.browser, 'POST /api/accounts/invite', {
+      naam: `Ac29 ${name}`,
+      email: emailOf(name),
+      rol: 'user',
+    });
+    expect(response.status).toBe(200);
+    return invited(await json(response)).id;
+  }
+
+  async function listed(admin: Admin) {
+    const response = await t.call(admin.browser, `GET /api/accounts?q=${encodeURIComponent(search)}`);
+    expect(response.status).toBe(200);
+    // Strict contract: een veld te veel of te weinig laat deze parse falen.
+    return page(await json(response)).items;
+  }
+
+  const markFailed = (userId: string) =>
+    t.migrator.query(
+      "update app.mail_outbox set failed_at = now(), last_error = 'SMTP_ERROR', recipient = null where user_id = $1",
+      [userId],
+    );
+
+  test('uitgenodigd: wachtrij, verstuurd of mislukt volgens de outbox; actief en geblokkeerd: null (zonder rij: db/tests/accounts.sql, outbox/AC-13)', async () => {
+    const admin = await mfaAdmin();
+    const queued = await inviteAs(admin, 'wachtrij');
+    const sent = await inviteAs(admin, 'verstuurd');
+    const failed = await inviteAs(admin, 'mislukt');
+    await t.migrator.query('update app.mail_outbox set sent_at = now(), recipient = null where user_id = $1', [sent]);
+    await markFailed(failed);
+    const active = await t.account('user', 'Ac29 actief');
+    await t.migrator.query('update better_auth."user" set email = $2 where id = $1', [
+      active.userId,
+      emailOf('actief'),
+    ]);
+    // Blokkeren kan alleen bij een actief account (ACCOUNT_INVITED bij een uitgenodigd account).
+    const blockedAccount = await t.account('user', 'Ac29 geblokkeerd');
+    const blocked = blockedAccount.userId;
+    await t.migrator.query('update better_auth."user" set email = $2 where id = $1', [blocked, emailOf('geblokkeerd')]);
+    await t.withUser(actorOf(admin.userId, 'mfa'), (tx) =>
+      tx.execute(sql`select app.set_account_blocked(${blocked}, true)`),
+    );
+
+    const items = await listed(admin);
+    const byId = new Map(items.map((item) => [item.id, item]));
+    expect(byId.get(queued)).toMatchObject({ status: 'uitgenodigd', uitnodiging: 'wachtrij' });
+    expect(byId.get(sent)).toMatchObject({ status: 'uitgenodigd', uitnodiging: 'verstuurd' });
+    expect(byId.get(failed)).toMatchObject({ status: 'uitgenodigd', uitnodiging: 'mislukt' });
+    expect(byId.get(active.userId)).toMatchObject({ status: 'actief', uitnodiging: null });
+    expect(byId.get(blocked)).toMatchObject({ status: 'geblokkeerd', uitnodiging: null });
+  });
+
+  test('de nieuwste rij beslist: na opnieuw uitnodigen van een mislukte uitnodiging staat de lijst weer op wachtrij', async () => {
+    const admin = await mfaAdmin();
+    const id = await inviteAs(admin, 'opnieuw');
+    await markFailed(id);
+    expect((await listed(admin)).find((item) => item.id === id)?.uitnodiging).toBe('mislukt');
+
+    const response = await t.call(admin.browser, `POST /api/accounts/${id}/reinvite`, {});
+    expect(response.status).toBe(200);
+    expect((await listed(admin)).find((item) => item.id === id)?.uitnodiging).toBe('wachtrij');
+  });
+
+  test('outbox/AC-32: een user en een admin zonder MFA krijgen de lijst niet, en de weigering noemt de uitnodiging niet', async () => {
+    const admin = await mfaAdmin();
+    const id = await inviteAs(admin, 'lek');
+    const user = await t.account('user', 'Ac29 user');
+    const noMfa = await t.account('admin', 'Ac29 zonder MFA');
+    const path = `GET /api/accounts?q=${encodeURIComponent(search)}`;
+
+    const forUser = await t.call(user.browser, path);
+    const forNoMfa = await t.call(noMfa.browser, path);
+    const bodies = [await json(forUser), await json(forNoMfa)];
+    expect([forUser.status, bodies[0]]).toMatchObject([403, { code: 'FORBIDDEN' }]);
+    expect([forNoMfa.status, bodies[1]]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
+    expect(JSON.stringify(bodies)).not.toContain('uitnodiging');
+    // De beheerder ziet de status wel (de weigering komt dus niet van een lege lijst).
+    expect((await listed(admin)).find((item) => item.id === id)?.uitnodiging).toBe('wachtrij');
   });
 });

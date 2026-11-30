@@ -25,6 +25,7 @@ const ACTIVE: Account = {
   laatstIngelogd: null,
   gedeactiveerd: false,
   geblokkeerd: false,
+  uitnodiging: null,
 };
 
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');

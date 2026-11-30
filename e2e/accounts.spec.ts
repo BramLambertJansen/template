@@ -168,7 +168,9 @@ test('AC-5 en AC-6 en outbox/AC-27: uitnodigen, mail via de worker binnen enkele
   await dialog.getByLabel('Rol').selectOption({ label: 'Gebruiker' });
   await dialog.getByRole('button', { name: 'Uitnodiging versturen' }).click();
 
-  await expect(page.getByRole('status')).toHaveText('Uitnodiging verstuurd naar nieuw@template.test.');
+  await expect(page.getByRole('status')).toHaveText(
+    'Uitnodiging voor nieuw@template.test staat klaar om te versturen.',
+  );
   // De route zette alleen een rij in de outbox; de mail komt van core.mail (interval MAIL_JOBS_INTERVAL_SECONDS = 5 s).
   const queuedAt = Date.now();
   const row = page.getByRole('row').filter({ hasText: 'nieuw@template.test' });
