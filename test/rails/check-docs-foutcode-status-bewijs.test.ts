@@ -1,0 +1,32 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, expect, test } from 'vitest';
+import { docsViolations } from '../../scripts/kit/check-docs.mjs';
+
+// Bewijs voor leerpunt #1037 via de bestaande ingang `docsViolations` (check-docs regel 22), op een tijdelijke git-repo:
+// een app-foutcode op HTTP 422 in een spec is rood, want `statusFor` geeft elke app-code 409. Het gedrag per geval staat in
+// test/rails/check-docs-foutcode-status.test.ts.
+const dirs: string[] = [];
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+test('een app-foutcode op HTTP 422 in een spec geeft docs:<spec>:foutcode-status:<CODE>', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'check-docs-foutcode-status-'));
+  dirs.push(root);
+  mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
+  writeFileSync(path.join(root, 'package.json'), JSON.stringify({ scripts: {} }));
+  writeFileSync(
+    path.join(root, 'docs/specs/uploads.md'),
+    '---\nstatus: voorstel\n---\n\n# Uploads\n\n| Code | Plek | HTTP |\n|---|---|---|\n| `FILE_TOO_LARGE` | app | 422 |\n',
+  );
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  execFileSync('git', ['add', '-A'], { cwd: root });
+
+  const keys = (await docsViolations(root)).map((v) => v.key);
+
+  expect(keys).toContain('docs:docs/specs/uploads.md:foutcode-status:FILE_TOO_LARGE');
+});
