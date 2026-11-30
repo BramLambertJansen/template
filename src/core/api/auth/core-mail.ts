@@ -29,6 +29,11 @@ export async function sendCoreMail(auth: Auth, mail: CoreMail): Promise<void> {
   // Alleen de nieuwste link werkt (ook bij een tweede verzending van dezelfde rij, at-least-once).
   await deleteResetTokens(auth, user.id);
   // sendResetPassword (reset-password.ts) vangt een SMTP-fout af en legt hem in deze context vast (OV-1 a, OV-13).
-  const outcome = await runWithMailOutcome(() => auth.api.requestPasswordReset({ body: { email: user.email } }));
+  const outcome = await runWithMailOutcome(
+    () => auth.api.requestPasswordReset({ body: { email: user.email } }),
+    'invitation',
+  );
   if (outcome.failed) throw new MailSendError();
+  // Intussen een wachtwoord ingesteld: de callback koos de resetmail en verstuurde niets.
+  if (outcome.skipped) throw new AccountAlreadyActiveError();
 }

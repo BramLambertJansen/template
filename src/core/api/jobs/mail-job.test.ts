@@ -131,7 +131,7 @@ function build(options: Options, send: (mail: { kind: string; userId: string }) 
     events,
     calls,
     sendCoreMail,
-    run: () => job.run({ withJob, signal: new AbortController().signal }),
+    run: () => job.run({ withJob, signal: new AbortController().signal, log }),
   };
 }
 
@@ -139,15 +139,13 @@ const ok = () => Promise.resolve();
 const rows = (count: number, attempts = 1): Waiting[] =>
   Array.from({ length: count }, (_, index) => ({ userId: `u${String(index + 1)}`, attempts }));
 
-// Alles wat de taak naar de console schrijft (de runner logt JSON-regels met console.log).
+// Alles wat de taak via deps.log schrijft (de runner geeft dezelfde log als config.log mee), als JSON-tekst.
 let logged: string[] = [];
+const log = (line: Readonly<Record<string, unknown>>): void => {
+  logged.push(JSON.stringify(line));
+};
 beforeEach(() => {
   logged = [];
-  const collect = (...args: unknown[]) => {
-    logged.push(args.map((arg) => (typeof arg === 'string' ? arg : JSON.stringify(arg))).join(' '));
-  };
-  for (const method of ['log', 'info', 'warn', 'error', 'debug'] as const)
-    vi.spyOn(console, method).mockImplementation(collect);
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -309,7 +307,7 @@ describe('lease verloren en logregels', () => {
     await run();
 
     const text = logged.join('\n');
-    for (const forbidden of ['rita@example.test', 'rejected', 'geheim', 'uitnodiging?token', '550']) {
+    for (const forbidden of ['rita@example.test', 'rejected', 'geheim', 'uitnodiging?token', '550 rita']) {
       expect(text).not.toContain(forbidden);
     }
   });

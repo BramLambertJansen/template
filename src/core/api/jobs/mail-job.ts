@@ -10,7 +10,7 @@ import {
 import { assert } from '../../shared/assert.ts';
 import { AccountAlreadyActiveError, AccountNotFoundError } from '../auth/invitations.ts';
 import { MailSendError } from '../auth/mail-outcome.ts';
-import type { JobRef, Tx, WithJob } from '../db/types.ts';
+import type { JobRef, Tx } from '../db/types.ts';
 import { CORE_JOB_KEYS } from './lock.ts';
 import type { JobDefinition, JobDeps } from './runner.ts';
 
@@ -77,27 +77,26 @@ async function mark(tx: Tx, row: ClaimedRow, code: MailErrorCode | null): Promis
   return markResult.parse(result.rows[0]).ok;
 }
 
-// Eén JSON-regel zoals de runner (src/core/api/jobs/runner.ts): alleen taak, uitkomst en foutcode, nooit adres, link of fout.
-function logOutcome(outcome: 'lease_lost' | 'mail_failed', code?: MailErrorCode): void {
-  console.log(
-    JSON.stringify({
-      time: new Date().toISOString(),
-      job: MAIL_JOB.name,
-      outcome,
-      ...(code === undefined ? {} : { error: code }),
-    }),
-  );
+// Eén regel via de log van de runner: alleen taak, uitkomst en foutcode, nooit adres, link of fout.
+function outcomeLine(outcome: 'lease_lost' | 'mail_failed', code?: MailErrorCode): Readonly<Record<string, unknown>> {
+  return {
+    time: new Date().toISOString(),
+    job: MAIL_JOB.name,
+    outcome,
+    ...(code === undefined ? {} : { error: code }),
+  };
 }
 
 // Eén claim–verzend–markeer-stap; false als er niets (meer) te claimen viel of de claim is overgeslagen.
-async function handleOne(withJob: WithJob, send: SendCoreMail): Promise<boolean> {
+async function handleOne(deps: JobDeps, send: SendCoreMail): Promise<boolean> {
+  const { withJob, log } = deps;
   const claimed = await withJob(MAIL_JOB, claimOne);
   if (!claimed.ran || claimed.value === null) return false;
   const row = claimed.value;
   const code = await deliver(send, row);
-  if (code !== null) logOutcome('mail_failed', code);
+  if (code !== null) log(outcomeLine('mail_failed', code));
   const marked = await withJob(MAIL_JOB, (tx) => mark(tx, row, code), { wait: true });
-  if (marked.ran && !marked.value) logOutcome('lease_lost');
+  if (marked.ran && !marked.value) log(outcomeLine('lease_lost'));
   return true;
 }
 
@@ -106,9 +105,9 @@ export function mailJob(send: SendCoreMail): JobDefinition {
     name: MAIL_JOB.name,
     key: MAIL_JOB.key,
     intervalSeconds: MAIL_JOBS_INTERVAL_SECONDS,
-    run: async ({ withJob, signal }: JobDeps) => {
-      for (let claims = 0; claims < MAIL_CLAIM_BATCH && !signal.aborted; claims += 1) {
-        if (!(await handleOne(withJob, send))) return;
+    run: async (deps: JobDeps) => {
+      for (let claims = 0; claims < MAIL_CLAIM_BATCH && !deps.signal.aborted; claims += 1) {
+        if (!(await handleOne(deps, send))) return;
       }
     },
   };

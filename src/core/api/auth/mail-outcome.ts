@@ -12,8 +12,13 @@ export class MailSendError extends Error {
   }
 }
 
+// De mail die de aanroeper verwacht: de uitnodiging (account zonder credential) of de resetmail (met credential).
+export type ExpectedMail = 'invitation' | 'reset';
+
 interface MailOutcomeState {
+  readonly expected: ExpectedMail;
   failed: boolean;
+  skipped: boolean;
 }
 
 const outcomes = new AsyncLocalStorage<MailOutcomeState>();
@@ -21,13 +26,26 @@ const outcomes = new AsyncLocalStorage<MailOutcomeState>();
 export interface MailOutcome<T> {
   readonly value: T;
   readonly failed: boolean;
+  // De callback koos een andere mail dan verwacht (het account veranderde tussen controle en verzenden) en verstuurde niets.
+  readonly skipped: boolean;
 }
 
 // Draait work in een eigen context; failed is true als één verzending in work faalde. Een fout van work zelf gaat ongewijzigd door.
-export async function runWithMailOutcome<T>(work: () => T | Promise<T>): Promise<MailOutcome<T>> {
-  const state: MailOutcomeState = { failed: false };
+export async function runWithMailOutcome<T>(
+  work: () => T | Promise<T>,
+  expected: ExpectedMail,
+): Promise<MailOutcome<T>> {
+  const state: MailOutcomeState = { expected, failed: false, skipped: false };
   const value = await outcomes.run(state, work);
-  return { value, failed: state.failed };
+  return { value, failed: state.failed, skipped: state.skipped };
+}
+
+// Binnen een context: past de gekozen mail niet bij de verwachte, dan false en skipped. Buiten een context altijd true.
+export function mailMatchesExpectation(chosen: ExpectedMail): boolean {
+  const state = outcomes.getStore();
+  if (state === undefined || state.expected === chosen) return true;
+  state.skipped = true;
+  return false;
 }
 
 export async function captureMailError(send: () => Promise<void>): Promise<void> {

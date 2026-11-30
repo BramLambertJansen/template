@@ -2,7 +2,7 @@ import type { createAuthMiddleware } from 'better-auth/api';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { RESET_LINK_TTL_SECONDS } from '../../shared/limits.ts';
-import { captureMailError } from './mail-outcome.ts';
+import { captureMailError, mailMatchesExpectation } from './mail-outcome.ts';
 import type { Mailing } from './mailing.ts';
 
 // Resetlink van een beheerder (spec accountbeheer-uitbreiding, accounts/AC-16; ADR 0043). Uitnodigen en resetten delen de
@@ -44,7 +44,10 @@ export function createSendResetPassword(deps: ResetMailDeps) {
 
 async function sendResetOrInvitation(deps: ResetMailDeps, user: ResetUser, token: string): Promise<void> {
   const { database, mailing, linkFor, sendInvitation } = deps;
-  if (!(await hasCredential(database, user.id))) {
+  const credential = await hasCredential(database, user.id);
+  // Binnen sendCoreMail: veranderde het account tussen controle en verzenden, dan geen mail van de andere soort.
+  if (!mailMatchesExpectation(credential ? 'reset' : 'invitation')) return;
+  if (!credential) {
     await sendInvitation({ email: user.email, name: user.name, url: linkFor(token, 'uitnodiging') });
     return;
   }

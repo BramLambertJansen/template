@@ -13,7 +13,7 @@ import {
 } from '../../src/core/api/auth/index.ts';
 import { createPool, createWithJob } from '../../src/core/api/db/testing.ts';
 import type { WithJob } from '../../src/core/api/db/types.ts';
-import { startJobs } from '../../src/core/api/jobs/index.ts';
+import { startJobs, type JobLog } from '../../src/core/api/jobs/index.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
 import { MAIL_BACKOFF_SECONDS, MAIL_MAX_ATTEMPTS } from '../../src/core/shared/limits.ts';
 import { APP_ORIGIN, Browser, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
@@ -68,10 +68,19 @@ afterAll(async () => {
   ]);
 });
 
-// Alles wat in deze test naar de console gaat (de log van de worker en die van Better Auth).
+// De log van de worker: de runner geeft config.log als deps.log aan core.mail (spec mail-outbox, deel B).
+let jobLogged: string[] = [];
+const log: JobLog = (line) => {
+  jobLogged.push(JSON.stringify(line));
+};
+// Wat naar de console gaat: de log van Better Auth.
 let logged: string[] = [];
-beforeEach(() => {
+// Rijen van eerdere tests blijven staan en kunnen voorgaan in de claim: elke test begint met een lege wachtrij (outbox/AC-16,
+// AC-34, AC-25 en AC-38 draaien één ronde en rekenen erop dat die hun eigen rij raakt).
+beforeEach(async () => {
+  await quiesceOutbox();
   logged = [];
+  jobLogged = [];
   const collect = (...args: unknown[]) => {
     logged.push(args.map((arg) => (typeof arg === 'string' ? arg : JSON.stringify(arg))).join(' '));
   };
@@ -99,8 +108,8 @@ async function invite(admin: Admin, email: string): Promise<{ id: string; respon
 }
 
 // Eén ronde van de worker met een verzending via deze Better Auth (het echte pad: sendCoreMail), en eigen withJob.
-const round = (auth: Auth) => runMailRound(auth, { withJob });
-const deliver = (source: MailSource, userId: string) => deliverQueued(source, userId, { withJob });
+const round = (auth: Auth) => runMailRound(auth, { withJob, log });
+const deliver = (source: MailSource, userId: string) => deliverQueued(source, userId, { withJob, log });
 
 async function singleRow(userId: string) {
   const rows = await outboxRows(t.migrator, userId);
@@ -240,7 +249,7 @@ describe('SMTP-uitval en herstel (outbox/AC-16, outbox/AC-17)', () => {
 async function deliverTwice(userId: string, email: string): Promise<void> {
   const markFails: WithJob = (job, work, options) =>
     options?.wait === true ? Promise.reject(new Error('database even weg')) : withJob(job, work, options);
-  await runMailRound(t.auth, { withJob: markFails });
+  await runMailRound(t.auth, { withJob: markFails, log });
   expect(await mailCountNow(email)).toBe(1);
   const crashed = await singleRow(userId);
   expect(crashed.sent_at).toBeNull();
@@ -292,7 +301,7 @@ describe('twee runners tegelijk (outbox/AC-20)', () => {
     );
     const poolB = createPool(required('JOBS_DATABASE_URL'), { applicationName: 'mail-outbox-runner-b', max: 4 });
     const send = (mail: { kind: string; userId: string }) => sendCoreMail(t.auth, mail);
-    const config = (job: WithJob) => ({ core: mailOnlyJobs(send), app: [], withJob: job, log: () => undefined });
+    const config = (job: WithJob) => ({ core: mailOnlyJobs(send), app: [], withJob: job, log });
     const runnerA = startJobs(config(withJob));
     const runnerB = startJobs(config(createWithJob(poolB)));
     try {
@@ -386,7 +395,7 @@ describe('opnieuw uitnodigen (outbox/AC-21, outbox/AC-22, outbox/AC-34)', () => 
       }
     };
 
-    const roundOfR = runMailRound(slowFirst, { withJob });
+    const roundOfR = runMailRound(slowFirst, { withJob, log });
     await linkMade.opened;
     const firstToken = tokenFrom((await latestMailTo(email)).text);
     expect(await invitationStatus(admin, id)).toBe('queued');
@@ -489,11 +498,11 @@ describe('rij voor een account dat intussen actief of weg is (outbox/AC-24)', ()
       await sendCoreMail(t.auth, mail);
     };
 
-    await runMailRound(deleteThenSend, { withJob });
+    await runMailRound(deleteThenSend, { withJob, log });
 
     expect(await outboxRows(t.migrator, id)).toHaveLength(0);
     expect(await mailCountNow(email)).toBe(0);
-    expect(logged.join('\n')).toContain('lease_lost');
+    expect(jobLogged.join('\n')).toContain('lease_lost');
   });
 });
 
@@ -512,7 +521,7 @@ describe('geen persoonsgegevens in rij of log (outbox/AC-25, outbox/AC-38)', () 
     const stored = JSON.stringify(
       (await t.migrator.query('select to_jsonb(m) as row from app.mail_outbox m where user_id = $1', [id])).rows,
     );
-    const text = `${stored}\n${logged.join('\n')}`;
+    const text = `${stored}\n${logged.join('\n')}\n${jobLogged.join('\n')}`;
     for (const secret of [email, token, '/uitnodiging', 'ECONNREFUSED', '127.0.0.1']) {
       expect(text).not.toContain(secret);
     }
@@ -528,8 +537,15 @@ describe('geen persoonsgegevens in rij of log (outbox/AC-25, outbox/AC-38)', () 
 
     const row = await singleRow(id);
     expect(row).toMatchObject({ last_error: 'SMTP_ERROR', sent_at: null, failed_at: null, attempts: 1 });
-    const output = logged.join('\n');
-    for (const secret of [email, 'rejected', 'relay denied', '550', '/uitnodiging', 'Failed to run background task']) {
+    const output = `${logged.join('\n')}\n${jobLogged.join('\n')}`;
+    for (const secret of [
+      email,
+      'rejected',
+      'relay denied',
+      '550 <',
+      '/uitnodiging',
+      'Failed to run background task',
+    ]) {
       expect(output).not.toContain(secret);
     }
     expect(

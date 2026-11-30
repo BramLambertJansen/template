@@ -5,12 +5,15 @@ import { captureMailError, MailSendError, runWithMailOutcome } from './mail-outc
 // De helper rond sendResetPassword (spec mail-outbox, deel B, OV-13, outbox/AC-38): Better Auth logt elke fout die de callback
 // gooit, en een SMTP-afwijzing draagt vaak het adres of de envelop. Binnen een context vangt captureMailError de fout af en
 // legt alleen vast dát er een fout was; buiten een context gooit hij een nieuwe MailSendError zonder cause en zonder tekst.
-// Gekozen vorm (de spec laat hem open): `runWithMailOutcome(work)` geeft `{ value, failed }`; `captureMailError(send)` geeft
+// Gekozen vorm (de spec laat hem open): `runWithMailOutcome(work, expected)` geeft `{ value, failed, skipped }`; `captureMailError(send)` geeft
 // void; `MailSendError` komt uit dit bestand.
 // Een gegooide waarde die geen Error is (een string): wat een adapter soms rejecte.
 function nonError(): Promise<void> {
   return Promise.reject(unsafeCast<Error>('550 rita@example.test', 'test: bewust een string in plaats van een Error'));
 }
+
+// De verwachte soort (OV-13 uitgebreid, review deel B): 'invitation' of 'reset'; deze tests raken hem niet.
+const inContext = <T>(work: () => T | Promise<T>) => runWithMailOutcome(work, 'invitation');
 
 const SMTP_TEXT = '550 rita@example.test: rejected, relay denied for https://app.example.test/uitnodiging?token=geheim';
 
@@ -33,13 +36,13 @@ async function rejectionOf(promise: Promise<unknown>): Promise<unknown> {
 
 describe('captureMailError binnen een context', () => {
   test('outbox/AC-38: lost op (gooit niet) en legt vast dat er een fout was', async () => {
-    const outcome = await runWithMailOutcome(() => captureMailError(smtpFailure));
+    const outcome = await inContext(() => captureMailError(smtpFailure));
 
     expect(outcome.failed).toBe(true);
   });
 
   test('outbox/AC-38: de vastgelegde uitkomst bevat geen tekst, adres, link of fout-object van de SMTP-server', async () => {
-    const outcome = await runWithMailOutcome(() => captureMailError(smtpFailure));
+    const outcome = await inContext(() => captureMailError(smtpFailure));
 
     const shown = JSON.stringify(outcome);
     for (const secret of ['rita@example.test', 'rejected', 'geheim', 'relay denied', 'RCPT TO']) {
@@ -48,20 +51,27 @@ describe('captureMailError binnen een context', () => {
     expect(Object.values(outcome).some((value) => value instanceof Error)).toBe(false);
   });
 
+  test('outbox/AC-38: een context zonder overgeslagen verzending meldt skipped false, ook na een fout', async () => {
+    const fine = await inContext(() => captureMailError(() => Promise.resolve()));
+    const failed = await inContext(() => captureMailError(smtpFailure));
+
+    expect([fine.skipped, failed.skipped]).toStrictEqual([false, false]);
+  });
+
   test('outbox/AC-38: een verzending zonder fout laat failed op false', async () => {
-    const outcome = await runWithMailOutcome(() => captureMailError(() => Promise.resolve()));
+    const outcome = await inContext(() => captureMailError(() => Promise.resolve()));
 
     expect(outcome.failed).toBe(false);
   });
 
   test('outbox/AC-38: ook een gegooide waarde die geen Error is, wordt afgevangen', async () => {
-    const outcome = await runWithMailOutcome(() => captureMailError(nonError));
+    const outcome = await inContext(() => captureMailError(nonError));
 
     expect(outcome.failed).toBe(true);
   });
 
   test('outbox/AC-38: de waarde van het werk blijft beschikbaar naast de uitkomst', async () => {
-    const outcome = await runWithMailOutcome(async () => {
+    const outcome = await inContext(async () => {
       await captureMailError(() => Promise.resolve());
       return 'klaar';
     });
@@ -70,7 +80,7 @@ describe('captureMailError binnen een context', () => {
   });
 
   test('outbox/AC-38: één fout in het werk is genoeg, ook als een latere verzending slaagt', async () => {
-    const outcome = await runWithMailOutcome(async () => {
+    const outcome = await inContext(async () => {
       await captureMailError(smtpFailure);
       await captureMailError(() => Promise.resolve());
     });
@@ -80,11 +90,11 @@ describe('captureMailError binnen een context', () => {
 
   test('outbox/AC-38: twee gelijktijdige contexten delen hun uitkomst niet', async () => {
     const [failing, fine] = await Promise.all([
-      runWithMailOutcome(async () => {
+      inContext(async () => {
         await new Promise((resolve) => setTimeout(resolve, 10));
         await captureMailError(smtpFailure);
       }),
-      runWithMailOutcome(async () => {
+      inContext(async () => {
         await captureMailError(() => new Promise<void>((resolve) => setTimeout(resolve, 30)));
       }),
     ]);
@@ -94,7 +104,7 @@ describe('captureMailError binnen een context', () => {
 
   test('outbox/AC-38: een fout in het werk zelf (geen mailfout) gaat ongewijzigd door runWithMailOutcome heen', async () => {
     const error = await rejectionOf(
-      runWithMailOutcome(() => {
+      inContext(() => {
         throw new Error('werk faalde');
       }),
     );

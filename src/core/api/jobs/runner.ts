@@ -2,11 +2,15 @@ import type { WithJob } from '../db/types.ts';
 import { JOBS_INTERVAL_SECONDS } from '../../shared/limits.ts';
 import { MAX_CORE_JOB_KEY, MAX_JOB_KEY, MIN_APP_JOB_KEY } from './lock.ts';
 
-// Wat een taak per ronde krijgt: withJob voor elke batch, en een signaal dat stop() afbreekt. Een taak met meer batches start
-// na de abort geen nieuwe batch (drainBatches doet dat al); de lopende batch maakt zijn transactie af.
+export type JobLog = (line: Readonly<Record<string, unknown>>) => void;
+
+// Wat een taak per ronde krijgt: withJob voor elke batch, een signaal dat stop() afbreekt en de log van de runner (één regel
+// per uitkomst, zonder gegevens). Een taak met meer batches start na de abort geen nieuwe batch (drainBatches doet dat al); de
+// lopende batch maakt zijn transactie af.
 export interface JobDeps {
   readonly withJob: WithJob;
   readonly signal: AbortSignal;
+  readonly log: JobLog;
 }
 
 export interface JobDefinition {
@@ -18,8 +22,6 @@ export interface JobDefinition {
   readonly intervalSeconds?: number;
   readonly run: (deps: JobDeps) => Promise<void>;
 }
-
-export type JobLog = (line: Readonly<Record<string, unknown>>) => void;
 
 export interface JobsConfig {
   readonly core: readonly JobDefinition[];
@@ -87,12 +89,12 @@ export function errorClass(error: unknown): string {
 }
 
 // Eén ronde van één taak; gooit nooit. Een fout wordt gelogd en stopt het proces niet (spec achtergrondtaken, AC-26).
-async function runRound(job: JobDefinition, deps: JobDeps, log: JobLog): Promise<void> {
+async function runRound(job: JobDefinition, deps: JobDeps): Promise<void> {
   const started = performance.now();
   try {
     await job.run(deps);
   } catch (error) {
-    log({
+    deps.log({
       time: new Date().toISOString(),
       job: job.name,
       outcome: 'error',
@@ -121,10 +123,10 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
 
 // Per taak een eigen lus: eerst direct een ronde, dan het interval ná het einde van die ronde. Zo draait een taak in dit proces
 // nooit twee keer tegelijk (AC-25); over instanties heen bewaakt de advisory lock dat.
-async function loop(job: JobDefinition, deps: JobDeps, log: JobLog): Promise<void> {
+async function loop(job: JobDefinition, deps: JobDeps): Promise<void> {
   const intervalMs = (job.intervalSeconds ?? JOBS_INTERVAL_SECONDS) * 1000;
   while (!deps.signal.aborted) {
-    await runRound(job, deps, log);
+    await runRound(job, deps);
     await pause(intervalMs, deps.signal);
   }
 }
@@ -133,9 +135,8 @@ async function loop(job: JobDefinition, deps: JobDeps, log: JobLog): Promise<voi
 export function startJobs(config: JobsConfig): JobsRunner {
   validateJobs(config);
   const controller = new AbortController();
-  const deps: JobDeps = { withJob: config.withJob, signal: controller.signal };
-  const log = config.log ?? writeJobLine;
-  const loops = [...config.core, ...config.app].map((job) => loop(job, deps, log));
+  const deps: JobDeps = { withJob: config.withJob, signal: controller.signal, log: config.log ?? writeJobLine };
+  const loops = [...config.core, ...config.app].map((job) => loop(job, deps));
   return {
     stop: async () => {
       controller.abort();
@@ -148,7 +149,10 @@ export function startJobs(config: JobsConfig): JobsRunner {
 // (ADR 0050 punt 7; de template levert geen adapter).
 export async function runJobsOnce(config: JobsConfig): Promise<void> {
   validateJobs(config);
-  const deps: JobDeps = { withJob: config.withJob, signal: new AbortController().signal };
-  const log = config.log ?? writeJobLine;
-  await Promise.all([...config.core, ...config.app].map((job) => runRound(job, deps, log)));
+  const deps: JobDeps = {
+    withJob: config.withJob,
+    signal: new AbortController().signal,
+    log: config.log ?? writeJobLine,
+  };
+  await Promise.all([...config.core, ...config.app].map((job) => runRound(job, deps)));
 }

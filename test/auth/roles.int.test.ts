@@ -94,6 +94,13 @@ describe('seed weigert buiten lokaal', () => {
   });
 });
 
+async function roleOf(id: string | undefined): Promise<string | undefined> {
+  return withUser({ userId: UserId.parse(id), sessionStrength: 'password' }, async (tx) => {
+    const own = await tx.execute<{ role: string }>(sql`select role from public.user_roles`);
+    return own.rows[0]?.role;
+  });
+}
+
 describe('admin:create', () => {
   test('een nieuw adres wordt admin en krijgt een uitnodiging', async () => {
     const email = uniqueEmail('beheer');
@@ -111,10 +118,23 @@ describe('admin:create', () => {
     const mail = await latestMailTo(email);
     expect(mail.text).toContain('Hallo Nood Beheerder,');
     const { rows } = await auth.query<{ id: string }>('select id from "user" where email = $1', [email]);
-    const role = await withUser({ userId: UserId.parse(rows[0]?.id), sessionStrength: 'password' }, async (tx) => {
-      const own = await tx.execute<{ role: string }>(sql`select role from public.user_roles`);
-      return own.rows[0]?.role;
-    });
-    expect(role).toBe('admin');
+    expect(await roleOf(rows[0]?.id)).toBe('admin');
+  });
+
+  // Review deel B (bevinding F): het script verstuurt de uitnodiging direct met sendCoreMail; een SMTP-fout is exitcode 1 met een
+  // aanwijzing, en het account blijft bestaan met de rol admin.
+  test('een onbereikbare SMTP_URL: exitcode 1, de melding noemt --reset-password, en het account bestaat met rol admin', async () => {
+    const email = uniqueEmail('beheer-smtp');
+    const result = spawnSync(
+      process.execPath,
+      ['scripts/admin-create.mjs', '--email', email, '--name', 'Nood Zonder Mail'],
+      { env: { ...process.env, SMTP_URL: 'smtp://127.0.0.1:1' }, encoding: 'utf8' },
+    );
+
+    expect(result.status, result.stdout).toBe(1);
+    expect(result.stderr).toContain('--reset-password');
+    const { rows } = await auth.query<{ id: string }>('select id from "user" where email = $1', [email]);
+    expect(rows).toHaveLength(1);
+    expect(await roleOf(rows[0]?.id)).toBe('admin');
   });
 });

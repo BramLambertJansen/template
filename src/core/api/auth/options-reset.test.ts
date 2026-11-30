@@ -141,7 +141,7 @@ describe('sendResetPassword binnen een mail-outcome-context (spec mail-outbox, O
     const { send, sendInvitation } = fixture({ credential: false });
     sendInvitation.mockRejectedValueOnce(new Error('550 rita@example.test: rejected'));
 
-    const outcome = await runWithMailOutcome(() => send('abc'));
+    const outcome = await runWithMailOutcome(() => send('abc'), 'invitation');
 
     expect(outcome.failed).toBe(true);
     expect(JSON.stringify(outcome)).not.toContain('rita@example.test');
@@ -152,7 +152,7 @@ describe('sendResetPassword binnen een mail-outcome-context (spec mail-outbox, O
     const { send, sendMail } = fixture();
     sendMail.mockRejectedValueOnce(new Error('550 rita@example.test: rejected'));
 
-    const outcome = await runWithMailOutcome(() => send('abc'));
+    const outcome = await runWithMailOutcome(() => send('abc'), 'reset');
 
     expect(outcome.failed).toBe(true);
   });
@@ -161,8 +161,8 @@ describe('sendResetPassword binnen een mail-outcome-context (spec mail-outbox, O
     const noRow = fixture({ updated: false });
     const noMailer = fixture({ mail: false });
 
-    const first = await runWithMailOutcome(() => noRow.send('abc'));
-    const second = await runWithMailOutcome(() => noMailer.send('abc'));
+    const first = await runWithMailOutcome(() => noRow.send('abc'), 'reset');
+    const second = await runWithMailOutcome(() => noMailer.send('abc'), 'reset');
 
     expect([first.failed, second.failed]).toStrictEqual([true, true]);
     expect(noRow.sendMail).not.toHaveBeenCalled();
@@ -172,9 +172,43 @@ describe('sendResetPassword binnen een mail-outcome-context (spec mail-outbox, O
   test('outbox/AC-38: een geslaagde verzending laat de context zonder fout', async () => {
     const { send, sendMail } = fixture();
 
-    const outcome = await runWithMailOutcome(() => send('abc'));
+    const outcome = await runWithMailOutcome(() => send('abc'), 'reset');
 
     expect(outcome.failed).toBe(false);
     expect(sendMail).toHaveBeenCalledOnce();
+  });
+
+  // Review deel B (bevinding 3): tussen de controle in sendCoreMail en de callback kan de gebruiker een wachtwoord instellen; de
+  // callback kiest dan de credential-tak. Met een verwachte soort die niet past, verstuurt hij niets en zet hij skipped (geen fout).
+  test('outbox/AC-24: context invitation, account mét credential: geen verzending, skipped, niet failed', async () => {
+    const { send, sendMail, sendInvitation } = fixture({ credential: true });
+
+    const outcome = await runWithMailOutcome(() => send('abc'), 'invitation');
+
+    expect(outcome).toMatchObject({ skipped: true, failed: false });
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(sendInvitation).not.toHaveBeenCalled();
+  });
+
+  test('outbox/AC-24: context reset, account zonder credential: geen verzending, skipped, niet failed', async () => {
+    const { send, sendMail, sendInvitation } = fixture({ credential: false });
+
+    const outcome = await runWithMailOutcome(() => send('abc'), 'reset');
+
+    expect(outcome).toMatchObject({ skipped: true, failed: false });
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(sendInvitation).not.toHaveBeenCalled();
+  });
+
+  test('outbox/AC-24: een passende verwachting verstuurt wel en laat skipped op false', async () => {
+    const invitation = fixture({ credential: false });
+    const reset = fixture({ credential: true });
+
+    const first = await runWithMailOutcome(() => invitation.send('abc'), 'invitation');
+    const second = await runWithMailOutcome(() => reset.send('abc'), 'reset');
+
+    expect([first.skipped, second.skipped]).toStrictEqual([false, false]);
+    expect(invitation.sendInvitation).toHaveBeenCalledOnce();
+    expect(reset.sendMail).toHaveBeenCalledOnce();
   });
 });

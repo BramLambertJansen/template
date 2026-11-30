@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createPool, createWithJob } from '../../src/core/api/db/testing.ts';
+import type { JobLog } from '../../src/core/api/jobs/index.ts';
 import { MailSendError } from '../../src/core/api/auth/mail-outcome.ts';
 import { MAIL_BACKOFF_SECONDS, MAIL_MAX_ATTEMPTS } from '../../src/core/shared/limits.ts';
 import { migratorPool } from '../auth/role-register-harness.ts';
@@ -44,14 +45,13 @@ afterAll(async () => {
   await Promise.all([migrator.end(), poolA.end(), poolB.end(), closeMailWorkerHarness()]);
 });
 
+// De log van de taak: de runner geeft config.log als deps.log aan core.mail (spec mail-outbox, deel B).
 let logged: string[] = [];
+const log: JobLog = (line) => {
+  logged.push(JSON.stringify(line));
+};
 beforeEach(() => {
   logged = [];
-  const collect = (...args: unknown[]) => {
-    logged.push(args.map((arg) => (typeof arg === 'string' ? arg : JSON.stringify(arg))).join(' '));
-  };
-  for (const method of ['log', 'info', 'warn', 'error', 'debug'] as const)
-    vi.spyOn(console, method).mockImplementation(collect);
 });
 
 // Een nep-mailer per runner: tel de verzendingen van de testgebruiker en laat een gedrag per verzending kiezen.
@@ -89,11 +89,11 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
     });
     const b = fakeMailer(userId, () => Promise.resolve());
 
-    const roundA = runMailRound(a.send, { withJob: withJobA });
+    const roundA = runMailRound(a.send, { withJob: withJobA, log });
     await aStarted.opened;
     expect(only(await outboxRows(migrator, userId))?.attempts).toBe(1);
     await setLease(migrator, id, -1);
-    await runMailRound(b.send, { withJob: withJobB });
+    await runMailRound(b.send, { withJob: withJobB, log });
 
     const afterB = only(await outboxRows(migrator, userId));
     expect(afterB?.sent_at).not.toBeNull();
@@ -123,10 +123,10 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
     });
     const b = fakeMailer(userId, (nth) => (nth === 1 ? Promise.reject(new MailSendError()) : Promise.resolve()));
 
-    const roundA = runMailRound(a.send, { withJob: withJobA });
+    const roundA = runMailRound(a.send, { withJob: withJobA, log });
     await aStarted.opened;
     await setLease(migrator, id, -1);
-    await runMailRound(b.send, { withJob: withJobB });
+    await runMailRound(b.send, { withJob: withJobB, log });
 
     const afterB = only(await outboxRows(migrator, userId));
     expect(afterB).toMatchObject({ attempts: 2, last_error: 'SMTP_ERROR', sent_at: null, failed_at: null });
@@ -144,7 +144,7 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
 
     // De backoff is voorbij: een volgende ronde verstuurt de rij opnieuw.
     await setSendAfter(migrator, id, -1);
-    await runMailRound(b.send, { withJob: withJobB });
+    await runMailRound(b.send, { withJob: withJobB, log });
     const resent = only(await outboxRows(migrator, userId));
     expect(resent?.sent_at).not.toBeNull();
     expect(resent?.attempts).toBe(3);
@@ -155,7 +155,10 @@ describe('twee runners en een verlopen lease (outbox/AC-37)', () => {
     const a = fakeMailer(userId, () => sleep(150));
     const b = fakeMailer(userId, () => sleep(150));
 
-    await Promise.all([runMailRound(a.send, { withJob: withJobA }), runMailRound(b.send, { withJob: withJobB })]);
+    await Promise.all([
+      runMailRound(a.send, { withJob: withJobA, log }),
+      runMailRound(b.send, { withJob: withJobB, log }),
+    ]);
 
     expect(a.sent() + b.sent()).toBe(1);
     expect(only(await outboxRows(migrator, userId))?.sent_at).not.toBeNull();
@@ -176,7 +179,7 @@ describe('trage SMTP die wel accepteert (outbox/AC-46)', () => {
     const mailer = slowAccepting(userId, id);
 
     for (let round = 0; round < MAIL_MAX_ATTEMPTS + 3; round += 1) {
-      await runMailRound(mailer.send, { withJob: withJobA });
+      await runMailRound(mailer.send, { withJob: withJobA, log });
     }
 
     expect(mailer.sent()).toBeLessThanOrEqual(MAIL_MAX_ATTEMPTS);
@@ -195,13 +198,13 @@ describe('trage SMTP die wel accepteert (outbox/AC-46)', () => {
     const { userId, id } = await newRow();
     const mailer = slowAccepting(userId, id);
     for (let round = 0; round < MAIL_MAX_ATTEMPTS + 1; round += 1) {
-      await runMailRound(mailer.send, { withJob: withJobA });
+      await runMailRound(mailer.send, { withJob: withJobA, log });
     }
     expect(only(await outboxRows(migrator, userId))?.failed_at).not.toBeNull();
     const sentBefore = mailer.sent();
 
     for (let round = 0; round < 3; round += 1) {
-      await runMailRound(mailer.send, { withJob: withJobB });
+      await runMailRound(mailer.send, { withJob: withJobB, log });
     }
 
     expect(mailer.sent()).toBe(sentBefore);
@@ -212,7 +215,7 @@ describe('trage SMTP die wel accepteert (outbox/AC-46)', () => {
     const { userId, id } = await newRow();
     const mailer = slowAccepting(userId, id);
 
-    await runMailRound(mailer.send, { withJob: withJobA });
+    await runMailRound(mailer.send, { withJob: withJobA, log });
 
     expect(logged.join('\n')).toContain('lease_lost');
     const row = only(await outboxRows(migrator, userId));

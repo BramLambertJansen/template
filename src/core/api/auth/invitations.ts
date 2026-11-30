@@ -89,8 +89,8 @@ async function replaceResetToken(auth: Auth, user: { readonly id: string; readon
 }
 
 // Resetlink voor een actief account (spec accountbeheer-uitbreiding, accounts/AC-16): de route toetst eerst de status in
-// app.accounts. Zoals reinviteUser: tokens weg, aanmaken en mail na commit; sendResetPassword (reset-password.ts) kiest de
-// resetmail met de korte TTL omdat het account een credential heeft.
+// app.accounts. Nog synchroon (tot deel D van spec mail-outbox): tokens weg, aanmaken en mail na commit van de route;
+// sendResetPassword (reset-password.ts) kiest de resetmail met de korte TTL omdat het account een credential heeft.
 export async function sendResetLink(
   auth: Auth,
   userId: string,

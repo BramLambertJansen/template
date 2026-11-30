@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { invitationMail } from '../src/api/mail/invitation.ts';
 import { APP_NAME } from '../src/shared/app.ts';
-import { createAuth, inviteUser } from '../src/core/api/auth/index.ts';
+import { createAuth, inviteUser, MailSendError, sendCoreMail } from '../src/core/api/auth/index.ts';
 import { createSmtpMailer } from '../src/core/api/mail/smtp.ts';
 
 const { values } = parseArgs({
@@ -44,6 +44,22 @@ const auth = createAuth({
   appName: APP_NAME,
 });
 const context = await auth.$context;
+
+// Direct versturen, niet via de mail-outbox: dit noodpad draait ook zonder lopende API (en dus zonder worker), en de
+// beheerder moet meteen zien of de mail weg is (spec mail-outbox, deel B).
+/** @param {string} userId */
+async function sendFirstInvitation(userId) {
+  try {
+    await sendCoreMail(auth, { kind: 'core.invitation', userId });
+    console.info(`✓ ${email}: nieuw admin-account; uitnodiging verstuurd (wachtwoord instellen, daarna TOTP).`);
+  } catch (error) {
+    if (!(error instanceof MailSendError)) throw error;
+    console.error(
+      `✗ ${email}: admin-account aangemaakt, maar de uitnodiging kon niet worden verstuurd (SMTP). Controleer SMTP_URL en draai daarna: pnpm admin:create --email ${email} --reset-password`,
+    );
+    process.exitCode = 1;
+  }
+}
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 
 try {
@@ -51,7 +67,7 @@ try {
   if (existing === null) {
     const { userId } = await inviteUser(auth, { email, name: values.name ?? email });
     await migrator.query("select app.assign_role($1, 'admin')", [userId]);
-    console.info(`✓ ${email}: nieuw admin-account; uitnodiging verstuurd (wachtwoord instellen, daarna TOTP).`);
+    await sendFirstInvitation(userId);
   } else {
     const userId = existing.user.id;
     await migrator.query("select app.assign_role($1, 'admin')", [userId]);

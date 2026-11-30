@@ -26,8 +26,9 @@ kwijt was (een nieuwere poging bepaalt dan de uitkomst).
 - `SMTP_ERROR`: de mailserver weigerde de mail of was onbereikbaar. Er is niets aangekomen. Na 5 pogingen staat de rij op
   mislukt; herstel de mailserver en nodig daarna opnieuw uit.
 - `INTERNAL_ERROR`: de laatste poging had geen uitkomst (de lease verliep of de taak stopte tussen verzenden en markeren), dus de
-  mail kan wel zijn aangekomen. Laat eerst de mailbox van de gebruiker nakijken of de uitnodiging toch ontvangen is; pas als hij
-  er niet is, opnieuw uitnodigen.
+  mail kan wel zijn aangekomen; of de worker liep tegen een onverwachte fout aan (bijvoorbeeld de database), en dan ging er geen
+  mail. Welke van de twee het was, is aan de rij niet te zien. Laat daarom eerst de mailbox van de gebruiker nakijken of de
+  uitnodiging toch ontvangen is; pas als hij er niet is, opnieuw uitnodigen.
 - `ALREADY_ACTIVE`: het account heeft intussen een wachtwoord (een eerdere link is gebruikt). Er ging geen mail; niets te doen.
 - `NOT_FOUND`: het account bestaat niet meer. Er ging geen mail; niets te doen.
 
@@ -43,6 +44,13 @@ Is de mailserver onbereikbaar, dan slaagt uitnodigen gewoon (de route schrijft a
 na 1, 5, 15 en 60 minuten (`MAIL_BACKOFF_SECONDS`), in totaal 5 pogingen (`MAIL_MAX_ATTEMPTS`); daarna staat de rij op mislukt
 met `SMTP_ERROR`. Is SMTP binnen die pogingen hersteld, dan gaat de mail vanzelf bij de volgende poging; daarna is opnieuw
 uitnodigen nodig.
+
+## Stoppen met een hangende SMTP-verbinding
+
+De SMTP-verbinding heeft geen timeouts (besluit OV-12, `src/core/api/mail/smtp.ts`). Hangt een verzending, dan wacht `stop()`
+van de runner op die ronde en worden de pools pas daarna gesloten. Het sluiten krijgt hooguit `SHUTDOWN_TIMEOUT_MS`
+(`src/core/api/http/serve.ts`); stopt het proces daarna niet, dan stopt de host het hard. Dat is veilig: de geclaimde rij is niet gemarkeerd, de lease verloopt en een volgende ronde (op deze of een
+andere instantie) verstuurt de mail opnieuw (at-least-once, hieronder).
 
 ## At-least-once: een mail kan twee keer gaan
 

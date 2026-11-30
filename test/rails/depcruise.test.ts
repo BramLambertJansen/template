@@ -30,6 +30,7 @@ const cases: [file: string, rules: string[]][] = [
   // Spec mail-outbox (deel B): een job (src/core/api/jobs) bouwt queries met drizzle-orm, maar importeert geen driver.
   ['src/core/api/jobs/querybouwer.ts', []],
   ['src/core/api/jobs/driver.ts', ['api-alleen-querybouwer']],
+  ['src/core/api/jobs/pg-direct.ts', ['api-alleen-querybouwer']],
   ['src/api/a.ts', ['geen-cycles']],
   ['src/web/onbekend.ts', ['niet-oplosbaar']],
   ['src/core/api/db/pool.ts', []],
