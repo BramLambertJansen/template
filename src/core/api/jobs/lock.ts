@@ -7,7 +7,7 @@
 export const JOB_LOCK_NAMESPACE = 0x6a_6f_62_73;
 
 // Taaknummers: 1–99 voor core, vanaf 100 voor de app (spec achtergrondtaken, OV-C2).
-export const CORE_JOB_KEYS = { purgeAuth: 1, purge: 2 } as const;
+export const CORE_JOB_KEYS = { purgeAuth: 1, purge: 2, mail: 3 } as const;
 export const MAX_CORE_JOB_KEY = 99;
 export const MIN_APP_JOB_KEY = 100;
 // De tweede sleutel van pg_try_advisory_xact_lock(int4, int4).

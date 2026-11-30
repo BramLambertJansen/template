@@ -1,6 +1,13 @@
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { authGateway, type Auth, type AuthGateway, type CreateAuthConfig, type Invitation } from '../auth/index.ts';
+import {
+  authGateway,
+  sendCoreMail,
+  type Auth,
+  type AuthGateway,
+  type CreateAuthConfig,
+  type Invitation,
+} from '../auth/index.ts';
 import type { WithJob, WithUser } from '../db/types.ts';
 import { createDevLogin, devAuthSteps, type DevLoginConfig } from '../dev/login-as.ts';
 import type { Env } from '../env.ts';
@@ -182,7 +189,12 @@ export function composeServer<Services, Name extends string>(
 
   // Het register van taken faalt bij opstart, vóór de server (spec achtergrondtaken, AC-24).
   const jobDefinitions = {
-    core: coreJobs({ purgeExpired: auth.purgeExpired, purgeAppTables: parts.purgeAppTables }),
+    core: coreJobs({
+      purgeExpired: auth.purgeExpired,
+      purgeAppTables: parts.purgeAppTables,
+      // De worker van de mail-outbox verstuurt met dezelfde auth (spec mail-outbox, deel B).
+      sendCoreMail: (mail) => sendCoreMail(auth, mail),
+    }),
     app: config.jobs ?? [],
   };
   validateJobs(jobDefinitions);

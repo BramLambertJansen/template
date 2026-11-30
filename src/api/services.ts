@@ -29,9 +29,10 @@ export interface AppServices {
     readonly invite: (
       input: { readonly name: string; readonly email: string },
       beforeMail: (userId: string) => Promise<void>,
-      lifecycle?: InvitationLifecycle,
+      lifecycle?: Pick<InvitationLifecycle, 'afterRollback'>,
     ) => Promise<{ userId: string }>;
-    readonly reinvite: (userId: string, lifecycle?: Pick<InvitationLifecycle, 'afterCommit'>) => Promise<void>;
+    // Wist de oude links direct (vóór de commit); de route zet daarna de rij in de mail-outbox (spec mail-outbox, deel B).
+    readonly reinvite: (userId: string) => Promise<void>;
     // Intrekken als auth_service in een eigen transactie (spec accountbeheer-uitbreiding); de route toetst eerst app.accounts.
     readonly revoke: (userId: string) => Promise<void>;
     // Resetlink voor een actief account (spec accountbeheer-uitbreiding); de route toetst eerst de status in app.accounts.
@@ -87,8 +88,8 @@ export function createServices(auth: Auth, files: FileService = createFileServic
         inviteUser(auth, input, { beforeMail, ...lifecycle }).catch((error: unknown) => {
           throw translate(error);
         }),
-      reinvite: (userId, lifecycle) =>
-        reinviteUser(auth, userId, lifecycle).catch((error: unknown) => {
+      reinvite: (userId) =>
+        reinviteUser(auth, userId).catch((error: unknown) => {
           throw translate(error);
         }),
       revoke: (userId) => translated(revokeInvitation(auth, userId)),

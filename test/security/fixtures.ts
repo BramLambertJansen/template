@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { routes } from '../../src/api/app.ts';
 import { defineRoute } from '../../src/api/kit.ts';
 import type { AppServices } from '../../src/api/services.ts';
-import { inviteUser } from '../../src/core/api/auth/index.ts';
 import { beginTestDb, createPool, type TestDb, type TestUser } from '../../src/core/api/db/testing.ts';
 import { createApp, type App } from '../../src/core/api/http/create-app.ts';
 import { createFileService } from '../../src/core/api/storage/index.ts';
@@ -17,7 +16,7 @@ import { defineContract } from '../../src/shared/contracts/kit.ts';
 import { errors } from '../../src/shared/errors.ts';
 import { RATE_LIMITS } from '../../src/shared/limits.ts';
 import { permissions } from '../../src/shared/permissions.ts';
-import { APP_ORIGIN, Browser, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
+import { APP_ORIGIN, Browser, inviteAndSend, latestMailTo, required, tokenFrom, uniqueEmail } from '../auth/harness.ts';
 import { createAccountTestApp, PASSWORD } from '../api/account-harness.ts';
 import { createLocalFiles, type LocalFiles } from '../support/files.ts';
 
@@ -412,7 +411,7 @@ export function createSecurityFixtures(
 
   async function zonderRolAccount() {
     const email = uniqueEmail('beveiliging-zonder-rol');
-    const { userId } = await inviteUser(h.auth, { name: 'Zonder Rol', email });
+    const { userId } = await inviteAndSend(h.auth, { name: 'Zonder Rol', email });
     const token = tokenFrom((await latestMailTo(email)).text);
     await new Browser(h.app).post('/api/auth/reset-password', { token, newPassword: PASSWORD });
     return { email, userId, browser: await h.signIn(email) };

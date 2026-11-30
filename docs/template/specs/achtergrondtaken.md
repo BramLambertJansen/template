@@ -153,8 +153,9 @@ hierboven), C bouwt op B en D op C, en elk deel houdt zijn eigen acceptatiecrite
 - **`src/core/api/jobs/`** (geen import van `pg`, `.dependency-cruiser.mjs` blijft gelden):
   - `JOB_LOCK_NAMESPACE` (één vaste `int4`, `lock.ts`; ook gelezen door `with-job.ts` en `purge.ts` in auth) en taaknummers 1–99 voor core,
     vanaf 100 voor de app (OV-C2): `CORE_JOB_KEYS` met `purgeAuth = 1` en `purge = 2`.
-  - `JobDefinition` = `{ name, key, intervalSeconds?, run(deps) }`; `deps` = `{ withJob, signal }` (`signal`: een `AbortSignal` dat
-    `stop()` afbreekt; een taak start na de abort geen nieuwe batch). `validateJobs({ core, app })` gooit bij een dubbel nummer, een
+  - `JobDefinition` = `{ name, key, intervalSeconds?, run(deps) }`; `deps` = `{ withJob, signal, log }` (`signal`: een `AbortSignal` dat
+    `stop()` afbreekt; een taak start na de abort geen nieuwe batch; `log`: de `JobLog` van de runner, sinds spec `mail-outbox`
+    deel B, zodat een taak via dezelfde logger logt als de runner). `validateJobs({ core, app })` gooit bij een dubbel nummer, een
     core-taak buiten 1–99, een app-taak onder 100 of boven 2³¹−1 (`int4` van de lock), of een niet-geheel nummer.
   - `startJobs({ core, app, withJob, log? })` → `{ stop }`: per taak een eigen lus; de eerste ronde direct (OV-C1), daarna
     `intervalSeconds` (standaard `JOBS_INTERVAL_SECONDS = 60`, `src/core/shared/limits.ts`) na het einde van de vorige ronde, dus per

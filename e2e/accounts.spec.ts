@@ -11,6 +11,8 @@ import {
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
 // Accountbeheer tegen de echte stack (spec accountbeheer, AC-1 t/m AC-8 en AC-10): CSP aan, axe op 375 en 1280 px.
+// Een uitnodiging gaat via de mail-outbox (spec mail-outbox, outbox/AC-27): de worker draait elke 5 s, plus de verzending zelf.
+const MAIL_WITHIN_MS = 12_000;
 
 // Bij horizontaal scrollen: de buitenste elementen die rechts buiten beeld steken, met hun breedte en die van de ouder.
 const overflowReport = `(() => {
@@ -145,7 +147,7 @@ test('AC-4: een admin zonder TOTP moet eerst instellen; tot dan MFA_REQUIRED', a
   expect(csp).toStrictEqual([]);
 });
 
-test('AC-5 en AC-6: uitnodigen, mail, wachtwoord instellen, inloggen; status wordt Actief', async ({
+test('AC-5 en AC-6 en outbox/AC-27: uitnodigen, mail via de worker binnen enkele seconden, wachtwoord instellen, inloggen; status wordt Actief', async ({
   browser,
   page,
 }) => {
@@ -167,6 +169,8 @@ test('AC-5 en AC-6: uitnodigen, mail, wachtwoord instellen, inloggen; status wor
   await dialog.getByRole('button', { name: 'Uitnodiging versturen' }).click();
 
   await expect(page.getByRole('status')).toHaveText('Uitnodiging verstuurd naar nieuw@template.test.');
+  // De route zette alleen een rij in de outbox; de mail komt van core.mail (interval MAIL_JOBS_INTERVAL_SECONDS = 5 s).
+  const queuedAt = Date.now();
   const row = page.getByRole('row').filter({ hasText: 'nieuw@template.test' });
   await expect(row).toContainText('Gebruiker');
   await expect(row).toContainText('Uitgenodigd');
@@ -174,7 +178,9 @@ test('AC-5 en AC-6: uitnodigen, mail, wachtwoord instellen, inloggen; status wor
   // De genodigde, in een eigen browsercontext (geen sessie van de admin).
   const invitee = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
   const inviteeCsp = collectCspViolations(invitee);
-  await invitee.goto(await invitationLink('nieuw@template.test'));
+  const link = await invitationLink('nieuw@template.test');
+  expect(Date.now() - queuedAt, 'outbox/AC-27: de mail komt binnen enkele seconden').toBeLessThan(MAIL_WITHIN_MS);
+  await invitee.goto(link);
   await expect(invitee.getByRole('heading', { level: 1 })).toHaveText('Wachtwoord instellen');
   await axeAtBothWidths(invitee);
   await invitee.getByLabel('Wachtwoord', { exact: true }).fill(PASSWORD);

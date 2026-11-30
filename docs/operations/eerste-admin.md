@@ -40,6 +40,9 @@ zelfde mail). Een account dat nog nooit een wachtwoord had (uitgenodigd), krijgt
 - Bij een nieuw account meldt de uitvoer `nieuw admin-account; uitnodiging verstuurd`.
 - Bij `--reset-mfa` volgt `2FA gewist en sessies ingetrokken`; bij `--reset-password` volgt
   `link om een nieuw wachtwoord in te stellen verstuurd`.
+- De uitnodiging en de link gaan direct uit, niet via de mail-outbox: dit commando draait ook als de API (en dus de worker)
+  niet draait. Kan de mail niet weg (SMTP), dan eindigt het met exitcode 1 en de melding `✗ <adres>: … kon niet worden
+  verstuurd (SMTP)`; de rol is dan al toegekend. Herstel `SMTP_URL` en draai het commando opnieuw met `--reset-password`.
 - Na inloggen met TOTP opent `/admin`. Zonder TOTP vraagt de app eerst "Tweestapsverificatie instellen".
 
 De uitvoer en volgorde staan in [admin-create.mjs](../../scripts/admin-create.mjs).

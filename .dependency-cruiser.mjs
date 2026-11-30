@@ -56,17 +56,17 @@ const config = {
     {
       name: 'database-alleen-in-core-db',
       comment:
-        'Alleen src/core/api/db (en src/core/api/auth voor Better Auth) gebruikt een databasedriver of -SDK; src/api alleen de querybouwer.',
+        'Alleen src/core/api/db (en src/core/api/auth voor Better Auth) gebruikt een databasedriver of -SDK; src/api en src/core/api/jobs alleen de querybouwer.',
       severity: 'error',
-      from: { path: '^src/', pathNot: ['^src/core/api/(db|auth)/', '^src/api/'] },
+      from: { path: '^src/', pathNot: ['^src/core/api/(db|auth)/', '^src/api/', '^src/core/api/jobs/'] },
       to: { path: DATABASE },
     },
     {
       name: 'api-alleen-querybouwer',
       comment:
-        "src/api gebruikt van Drizzle alleen de querybouwer ('drizzle-orm', 'drizzle-orm/pg-core') met de tx uit withUser; geen driver of verbinding.",
+        "src/api en src/core/api/jobs gebruiken van Drizzle alleen de querybouwer ('drizzle-orm', 'drizzle-orm/pg-core') met de tx uit withUser of withJob; geen driver of verbinding. Een job bouwt zijn eigen query's naast zijn code, zoals een route (spec mail-outbox, deel B).",
       severity: 'error',
-      from: { path: '^src/api/' },
+      from: { path: '^src/(api|core/api/jobs)/' },
       to: { path: DATABASE, pathNot: QUERY_BUILDER },
     },
     {
