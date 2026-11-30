@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// renovate.json volgt het toolchainbeleid (R-PROV-04, ADR 0111): niet-majors in drie groepen, geen major in een groep,
+// renovate.json volgt het toolchainbeleid (R-PROV-04, ADR 0111): niet-majors in drie groepen, geen major in een gedeelde
+// groep (een pnpm-major heeft een eigen groep voor zijn twee bronnen),
 // lefthook 2.2.2 overgeslagen (trustPolicy) en geen verborgen major van de toolchain.
 const raw: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../renovate.json'), 'utf8'));
 
@@ -11,6 +12,8 @@ interface Regel {
   matchUpdateTypes?: unknown;
   matchPackageNames?: unknown;
   allowedVersions?: unknown;
+  matchManagers?: unknown;
+  matchDepTypes?: unknown;
 }
 
 function regels(): Regel[] {
@@ -72,9 +75,18 @@ test('een custom manager vindt de pnpm-versie in de Dockerfile en zet hem in de 
   const packageJson = readFileSync(path.join(import.meta.dirname, '../../package.json'), 'utf8');
   const packageManager = /"packageManager":\s*"pnpm@([^"]+)"/.exec(packageJson)?.[1];
   expect(new RegExp(patroon ?? '$^').exec(dockerfile)?.groups?.currentValue).toBe(packageManager);
-  const groep = regels().find(
-    (r) => lijst(r.matchPackageNames).includes('pnpm') && lijst(r.matchUpdateTypes).includes('minor'),
-  );
+  expect(lijst(pnpm?.managerFilePatterns)).toContain('/(^|/)Dockerfile$/');
+  // De laatste regel met een groep die op de custom manager en een minor van pnpm matcht, wint (latere regels overschrijven).
+  const groep = regels()
+    .filter(
+      (r) =>
+        typeof r.groupName === 'string' &&
+        lijst(r.matchUpdateTypes).includes('minor') &&
+        (r.matchManagers === undefined || lijst(r.matchManagers).includes('custom.regex')) &&
+        (r.matchPackageNames === undefined || lijst(r.matchPackageNames).includes('pnpm')) &&
+        r.matchDepTypes === undefined,
+    )
+    .at(-1);
   expect(groep?.groupName).toBe('dev-tools');
 });
 
