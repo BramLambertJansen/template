@@ -63,7 +63,7 @@
 \set ON_ERROR_ROLLBACK off
 begin;
 set search_path = tap, public;
-select plan(121);
+select plan(126);
 
 -- =====================================================================================================================
 -- 0. Registratie- en bewijstabellen
@@ -524,9 +524,9 @@ select is(
 );
 select is(
   array(select x from pg_temp.d_kandidaten() x order by x),
-  array['app.audit_log|app_definer', 'app.file_deletions|app_definer', 'app.one_time_use|app_definer', 'app.rate_limits|app_definer',
-        'app.roles|app_definer', 'public.files|app_definer'],
-  'database-checks/AC-6: D ontdekt precies app.audit_log, app.file_deletions, app.one_time_use, app.rate_limits, app.roles en public.files (FORCE RLS, DELETE, permissieve DELETE/ALL-policy)'
+  array['app.audit_log|app_definer', 'app.file_deletions|app_definer', 'app.mail_outbox|app_definer', 'app.one_time_use|app_definer',
+        'app.rate_limits|app_definer', 'app.roles|app_definer', 'public.files|app_definer'],
+  'database-checks/AC-6: D ontdekt precies app.audit_log, app.file_deletions, app.mail_outbox, app.one_time_use, app.rate_limits, app.roles en public.files (FORCE RLS, DELETE, permissieve DELETE/ALL-policy)'
 );
 select is(
   array(select x from pg_temp.d_structuur() x order by x), '{}'::text[],
@@ -921,6 +921,22 @@ insert into pg_temp.d_probe_rij values
   ('app.file_deletions', 'een', '{"storage_key": "files/sbf-een"}', 'verwijderd', 'bewust volledige verwijdertoegang (wachtrijvorm)'),
   ('app.file_deletions', 'twee', '{"storage_key": "files/sbf-twee"}', 'verwijderd', 'bewust volledige verwijdertoegang (wachtrijvorm)');
 
+-- Mailwachtrij (spec mail-outbox, deel A): app.mail_outbox heeft een definer-delete die de bewaartermijn van 30 dagen volgt (policy
+-- mail_outbox_definer_delete, app.retention_cutoff): een rij van 31 dagen oud gaat weg, een rij van vandaag blijft. De proefrijen
+-- staan op id en created_at (de gelezen filterkolommen) en zijn als eigenaar ingevoegd.
+with oud as (
+  insert into app.mail_outbox (kind, user_id, created_at)
+  values ('core.invitation', 'sbf-bestanden', now() - interval '31 days') returning id, created_at
+), nieuw as (
+  insert into app.mail_outbox (kind, user_id, created_at)
+  values ('core.invitation', 'sbf-bestanden', now()) returning id, created_at
+)
+insert into pg_temp.d_probe_rij
+  select 'app.mail_outbox', 'oud', jsonb_build_object('id', id, 'created_at', created_at), 'verwijderd', 'ouder dan de bewaartermijn van 30 dagen' from oud
+  union all
+  select 'app.mail_outbox', 'nieuw', jsonb_build_object('id', id, 'created_at', created_at), 'beschermd', 'binnen de bewaartermijn: policy mail_outbox_definer_delete' from nieuw;
+insert into pg_temp.d_probe values ('app.mail_outbox', array['id', 'created_at']);
+
 -- Synthetische D-tabellen (rijen vóór RLS, als eigenaar). Domeinbeleid oud/nieuw: alleen v = 'oud' mag weg.
 select pg_temp.maak_d('d_vis_false', false, 'select, delete',
   array[$$for delete to app_definer using (v = 'oud')$$, 'for select to app_definer using (false)']);
@@ -988,6 +1004,7 @@ alter table app.one_time_use no force row level security;
 alter table app.roles no force row level security;
 alter table public.files no force row level security;
 alter table app.file_deletions no force row level security;
+alter table app.mail_outbox no force row level security;
 alter table sbf_fx.d_vis_false no force row level security;
 alter table sbf_fx.d_restr_false no force row level security;
 alter table sbf_fx.d_all_true no force row level security;
@@ -1016,6 +1033,9 @@ select is(
 select is(
   (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'app.file_deletions'), 2,
   'database-checks/AC-7: vóór de delete staan beide wachtrijproefrijen van app.file_deletions in de tabel');
+select is(
+  (select jsonb_array_length(rijen) from pg_temp.d_observatie where moment = 'voor' and tabel = 'app.mail_outbox'), 2,
+  'database-checks/AC-7: vóór de delete staan beide outbox-proefrijen (31 dagen en vandaag) van app.mail_outbox in de tabel');
 -- AC-6/AC-7: onder FORCE ziet zelfs de eigenaar de rijen niet; dat maakt de NO FORCE-observatie onafhankelijk.
 select is((select count(*)::integer from sbf_fx.d_vis_false), 0,
   'database-checks/AC-7: onder FORCE ziet de eigenaar app_migrator in d_vis_false geen rijen (SELECT using (false))');
@@ -1026,7 +1046,7 @@ select is((select count(*)::integer from sbf_fx.d_all_restr), 0,
 do $$
 declare t text;
 begin
-  foreach t in array array['app.audit_log', 'app.rate_limits', 'app.one_time_use', 'app.roles', 'public.files', 'app.file_deletions', 'sbf_fx.d_vis_false', 'sbf_fx.d_restr_false',
+  foreach t in array array['app.audit_log', 'app.rate_limits', 'app.one_time_use', 'app.roles', 'public.files', 'app.file_deletions', 'app.mail_outbox', 'sbf_fx.d_vis_false', 'sbf_fx.d_restr_false',
                            'sbf_fx.d_all_true', 'sbf_fx.d_all_restr', 'sbf_fx.d_geen_pos'] loop
     perform pg_temp.d_voer_uit(t);
   end loop;
@@ -1042,6 +1062,7 @@ alter table app.one_time_use no force row level security;
 alter table app.roles no force row level security;
 alter table public.files no force row level security;
 alter table app.file_deletions no force row level security;
+alter table app.mail_outbox no force row level security;
 alter table sbf_fx.d_vis_false no force row level security;
 alter table sbf_fx.d_restr_false no force row level security;
 alter table sbf_fx.d_all_true no force row level security;
@@ -1099,6 +1120,12 @@ select is(pg_temp.d_uitkomst('app.file_deletions', 'een'), 'verwijderd',
   'database-checks/AC-7: de eerste wachtrijrij is als eigenaar waargenomen verwijderd');
 select is(pg_temp.d_uitkomst('app.file_deletions', 'twee'), 'verwijderd',
   'database-checks/AC-7: de tweede wachtrijrij is als eigenaar waargenomen verwijderd (geen beschermde rij geëist)');
+select is((select rijen from pg_temp.d_uitvoering where tabel = 'app.mail_outbox'), 1,
+  'database-checks/AC-7: de ene echte DELETE als app_definer raakt in app.mail_outbox precies één rij (alleen de rij ouder dan 30 dagen)');
+select is(pg_temp.d_uitkomst('app.mail_outbox', 'oud'), 'verwijderd',
+  'database-checks/AC-7: de outbox-rij van 31 dagen is als eigenaar waargenomen verwijderd (de delete-policy volgt de bewaartermijn)');
+select is(pg_temp.d_uitkomst('app.mail_outbox', 'nieuw'), 'ongewijzigd',
+  'database-checks/AC-7: de outbox-rij van vandaag staat ongewijzigd in de tabel (policy mail_outbox_definer_delete, niet de WHERE)');
 
 -- AC-6: SELECT-recht op de gelezen filterkolommen.
 select is(
@@ -1112,6 +1139,9 @@ select is(pg_temp.eff_recht('public.files'::regclass, 'app_definer', 'SELECT', '
   'database-checks/AC-6: app_definer heeft effectief SELECT op de gelezen filterkolom id van public.files');
 select is(pg_temp.eff_recht('app.file_deletions'::regclass, 'app_definer', 'SELECT', 'storage_key'), true,
   'database-checks/AC-6: app_definer heeft effectief SELECT op de gelezen filterkolom storage_key van app.file_deletions');
+select is(
+  (select bool_and(pg_temp.eff_recht('app.mail_outbox'::regclass, 'app_definer', 'SELECT', k)) from unnest(array['id', 'created_at']) k), true,
+  'database-checks/AC-6: app_definer heeft effectief SELECT op de gelezen filterkolommen id en created_at van app.mail_outbox');
 select is(
   array[pg_temp.eff_recht('sbf_fx.d_kolrecht'::regclass, 'app_definer', 'SELECT', 'id'),
         pg_temp.eff_recht('sbf_fx.d_kolrecht'::regclass, 'app_definer', 'SELECT', 'v')],
@@ -1212,10 +1242,10 @@ select is(array(select x from pg_temp.d_structuur() x order by x), '{}'::text[],
 select is(
   array(select x from pg_temp.d_kandidaten() x order by x),
   array(select tabel || '|app_definer' from pg_temp.d_probe order by tabel),
-  'database-checks/AC-7: iedere ontdekte D-tabel (audit_log, file_deletions, one_time_use, rate_limits, roles en files) heeft een geregistreerde probe');
+  'database-checks/AC-7: iedere ontdekte D-tabel (audit_log, file_deletions, mail_outbox, one_time_use, rate_limits, roles en files) heeft een geregistreerde probe');
 select is(
   array(select tabel from pg_temp.d_uitvoering where rijen >= 1 order by tabel),
-  array['app.audit_log', 'app.file_deletions', 'app.one_time_use', 'app.rate_limits', 'app.roles', 'public.files'],
+  array['app.audit_log', 'app.file_deletions', 'app.mail_outbox', 'app.one_time_use', 'app.rate_limits', 'app.roles', 'public.files'],
   'database-checks/AC-7: iedere ontdekte D-tabel is werkelijk uitgevoerd met een positieve rowcount');
 select is(array(select x from pg_temp.d_gedrag() x order by x), '{}'::text[],
   'database-checks/AC-8: na opruimen is de echte D-gedragsgate groen (registratie, rechten, rowcount en per-rij-uitkomst)');

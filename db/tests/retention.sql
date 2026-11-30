@@ -5,7 +5,7 @@
 -- pgTAP zelf wordt nooit als app_definer of app_authenticated aangeroepen.
 begin;
 set search_path = tap, public;
-select plan(18);
+select plan(20);
 
 -- Voert SQL uit als een rol en geeft '00000' (gelukt) of 'sqlstate|melding' terug; de fout draait alleen dit statement terug.
 create function pg_temp.try_as(p_role text, p_sql text) returns text language plpgsql as $$
@@ -186,6 +186,20 @@ select is(
   pg_temp.try_as('app_migrator', $s$insert into app.retention values ('app.retention_probe', 't', interval '0', 'app', 'reden')$s$),
   '00000',
   'app.retention: keep van precies 0 is toegestaan (grens van de CHECK, AC-1)'
+);
+
+-- Mail-outbox (spec mail-outbox, deel A, outbox/AC-3 en outbox/AC-14): de rij van app.mail_outbox in de bewaarcatalogus. De assert
+-- "precies de rijen" hierboven blijft ongewijzigd: hij vergelijkt alleen de tien core-rijen die hij noemt.
+select is(
+  pg_temp.query_as('app_definer', $q$select format('%s|%s|%s|%s|%s', r.table_name, r.time_column, r.keep, r.purger, r.reason)
+    from app.retention r where r.table_name = to_regclass('app.mail_outbox')$q$),
+  'app.mail_outbox|created_at|30 days|app|mail-outbox (ADR 0051 punt 14)',
+  'app.retention: app.mail_outbox bewaart 30 dagen op created_at met purger app en de reden uit de spec (outbox/AC-3)'
+);
+select is(
+  pg_temp.query_as('app_definer', $q$select (app.retention_cutoff('app.mail_outbox') = pg_catalog.now() - interval '30 days')::text$q$),
+  'true',
+  'app.retention_cutoff: voor app.mail_outbox is het now() - 30 days (outbox/AC-3)'
 );
 
 select * from finish();
