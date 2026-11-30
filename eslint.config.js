@@ -25,6 +25,7 @@ const ruleNames = [
   'axe-import',
   'axe-uitzondering',
   'axe-scan',
+  'bestandskiezer',
   'klassen',
   'afwezigheid',
   'negatieve-tabel',
@@ -507,6 +508,17 @@ const railConfigs = [
       `Property[key.name=${AXE_UITZONDERING}]`,
       "Property[key.name='axeSource']",
     ],
+  ),
+  // Bestandskiezer (leerpunt uit PR #1054): Playwright zet het onderscheppen pas aan met een niet afgewacht bericht zodra er
+  // een filechooser-luisteraar is; een actie die de kiezer eerder opent, laat het event uitblijven. Alleen armFileChooser
+  // wacht dat bericht af.
+  restrict(
+    'bestandskiezer',
+    TESTS,
+    ['e2e/support/file-chooser.ts'],
+    'Wacht op de bestandskiezer met armFileChooser(page) uit e2e/support/file-chooser.ts, vóór de actie: een kale ' +
+      "waitForEvent('filechooser') of on('filechooser') racet met het aanzetten van het onderscheppen (PR #1054).",
+    ["Literal[value='filechooser']", "TemplateElement[value.raw='filechooser']"],
   ),
   // In scanAxe zelf ook geen berekende property-toegang (omzeiling van de namen hierboven) en geen re-export van axe.
   restrict(
