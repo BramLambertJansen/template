@@ -174,7 +174,7 @@ krijgen `null` (een `bigint`-volgnummer, geen eigen brand; de vorm bewaakt `bigi
 - **Functie van klasse `client`** `app.retry_mail(p_id bigint) returns void` (security definer, `execute` aan `app_authenticated`):
   1. geen `app.is_mfa_admin()` → 42501;
   2. de rij lezen; geen rij → `NOT_FOUND`; dan `pg_advisory_xact_lock(1835100524, hashtext(user_id))`, dezelfde lock als
-     `app.enqueue_mail` (`db/migrations/20261129120000_mail_outbox.sql:70`), en `select … for update` op de rij;
+     `app.enqueue_mail` (`db/migrations/20261129120000_mail_outbox.sql:70`), en `select … for update` op de rij; is de rij intussen weg (retentie of cascade), dan ook `NOT_FOUND`;
   3. niet herstartbaar → `NOT_RETRYABLE` (onder de lock ziet een gelijktijdige tweede poging, of een gelijktijdige herinvite, de
      nieuwe rij);
   4. accountstatus uit `app.accounts` (dezelfde volgorde als `status`, `db/schema.snapshot.sql:950`): `core.invitation` eist `invited`
@@ -302,8 +302,9 @@ Startcode naast accountbeheer (ADR 0115 punt 7): contracten in `src/shared/contr
   Toets: `test/api/beheer-audit.int.test.ts` (nieuw)
 - **beheer/AC-7** — Filter `actie` en zoeken `q` op naam beperken de regels; een onbekende actie of extra queryveld geeft `VALIDATION`.
   Toets: `test/api/beheer-audit.int.test.ts` (nieuw)
-- **beheer/AC-47** — `CORE_AUDIT_ACTIONS` is gelijk aan de verzameling `core.%`-acties die de definer-functies in de database schrijven
-  (gelezen uit `pg_proc`), zodat het filter `actie` geen bestaande core-actie weigert. Toets: `test/api/beheer-audit.int.test.ts` (nieuw)
+- **beheer/AC-47** — `CORE_AUDIT_ACTIONS` is gelijk aan de verzameling auditacties die de definer-functies in de database schrijven: de
+  literals in `pg_proc.prosrc` van schema `app` met precies drie segmenten (`core.<onderwerp>.<actie>`, patroon
+  `'core\.[a-z_]+\.[a-z_]+'`); de mailsoorten `core.invitation` en `core.password_reset` hebben er twee en vallen erbuiten, zodat het filter `actie` geen bestaande core-actie weigert. Toets: `test/api/beheer-audit.int.test.ts` (nieuw)
 - **beheer/AC-8** — `audit-log:read` is alleen voor `admin` (test per verboden rol). Toets: `src/shared/permissions.test.ts`
 - **beheer/AC-9** — `/admin/audit` toont de tabel met de kolommen en teksten uit "Hergebruik en UX", zonder axe-fouten op 375 en
   1280 px; een `user` komt niet op het scherm. Toets: `e2e/beheer-audit.spec.ts` (nieuw)
@@ -365,8 +366,9 @@ Startcode naast accountbeheer (ADR 0115 punt 7): contracten in `src/shared/contr
   een rij met een app-soort; telkens zonder nieuwe rij of auditregel. Toets: `db/tests/mail_outbox.sql`
 - **beheer/AC-37** — `app.retry_mail` geeft de statuscodes uit deel C stap 4 voor beide soorten (uitnodiging aan een actief, geblokkeerd
   of gedeactiveerd account; resetlink aan een uitgenodigd, geblokkeerd of gedeactiveerd account), zonder nieuwe rij. Toets: `db/tests/mail_outbox.sql`
-- **beheer/AC-38** — Twee gelijktijdige `app.retry_mail` op dezelfde rij, en een `app.retry_mail` gelijktijdig met een herinvite voor hetzelfde
-  account: telkens één nieuwe rij, de andere herstart geeft `NOT_RETRYABLE`. Toets: `test/api/beheer-mail.int.test.ts` (nieuw)
+- **beheer/AC-38** — Twee gelijktijdige `app.retry_mail` op dezelfde rij: één slaagt, de ander geeft `NOT_RETRYABLE`. Een `app.retry_mail`
+  gelijktijdig met een herinvite voor hetzelfde account: herinvite eerst → de herstart geeft `NOT_RETRYABLE`; herstart eerst → beide
+  slagen (de herinvite verzet via de dedup alleen `send_after`). In alle gevallen is er daarna precies één open rij. Toets: `test/api/beheer-mail.int.test.ts` (nieuw)
 - **beheer/AC-39** — Na een retry verstuurt de worker één mail met een nieuwe link; de oude link werkt niet. Toets: `test/api/beheer-mail.int.test.ts` (nieuw)
 - **beheer/AC-40** — `GET /api/mail-outbox` geeft `FORBIDDEN` voor `user` en `MFA_REQUIRED` voor een admin zonder MFA; een admin met
   MFA krijgt de rijen nieuwste eerst met cursor, filter `toestand` en zoeken op accountnaam. Toets: `test/api/beheer-mail.int.test.ts` (nieuw)
