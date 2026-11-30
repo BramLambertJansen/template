@@ -267,6 +267,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
 - [ ] **ST-22 (P1) — beheeroverzichten: audit log, mail-outbox en achtergrondtaken** ([ADR 0115](template/adr/0115-beheeroverzichten-in-de-template.md)).
   Drie overzichten met een grid in het beheerdeel, alleen voor een admin met MFA; een vastgelopen mail of taak kan de admin opnieuw
   starten; applicatielogs blijven bij de host.
+  **Spec:** [beheeroverzichten](template/specs/beheeroverzichten.md) (`goedgekeurd`, deel A–C, namespace `beheer`).
   **Werk:** één spec met een deel per overzicht: (A) audit log uit `app.audit_log`; (B) taakrondes: nieuwe tabel, schrijven door
   `app_jobs`, rij in de bewaarcatalogus; (C) mail-outbox: soort, account, toestand, pogingen, foutcode, nooit adres, link of token.
   Per deel permissie, contract, route, view of functie met policy `to app_definer`, scherm met tabel en filterbalk. In B en C
