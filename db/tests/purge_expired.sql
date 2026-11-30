@@ -7,7 +7,7 @@
 -- has_function_privilege dezelfde grens (execute ontbreekt, dus 42501).
 begin;
 set search_path = tap, public;
-select plan(32);
+select plan(36);
 
 create function pg_temp.try_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
@@ -44,12 +44,12 @@ create table app.purge_probe (id integer, t timestamptz);
 -- ===== jobs/AC-30: app.retention_targets =====
 select is(
   pg_temp.query_as('app_jobs', $q$select string_agg(t::text, ',') from app.retention_targets() t$q$),
-  'app.audit_log,app.one_time_use,app.rate_limits,public.files',
-  'app.retention_targets: als app_jobs precies de tabellen met purger app en een termijn, op naam gesorteerd (jobs/AC-30)'
+  'app.audit_log,app.mail_outbox,app.one_time_use,app.rate_limits,public.files',
+  'app.retention_targets: als app_jobs precies de tabellen met purger app en een termijn, op naam gesorteerd (jobs/AC-30, outbox/AC-14)'
 );
 select is(
   (select count(*)::integer from app.retention r
-   where r.purger = 'app' and r.keep is not null and r.table_name <> all (array['app.audit_log', 'app.one_time_use', 'app.rate_limits', 'public.files']::regclass[])),
+   where r.purger = 'app' and r.keep is not null and r.table_name <> all (array['app.audit_log', 'app.mail_outbox', 'app.one_time_use', 'app.rate_limits', 'public.files']::regclass[])),
   0,
   'app.retention_targets: geen andere tabel met purger app en een termijn in de catalogus (jobs/AC-30)'
 );
@@ -216,6 +216,25 @@ select is(
   (select count(*)::integer from pg_catalog.pg_proc p where p.oid = to_regprocedure('app.purge_expired(regclass, integer)') and p.prosrc ~ 'retention_cutoff'),
   1,
   'app.purge_expired: de grens is app.retention_cutoff, niet een eigen berekening (jobs/AC-31)'
+);
+
+-- ===== outbox/AC-3: app.mail_outbox wordt na 30 dagen opgeruimd (spec mail-outbox, deel A) =====
+select lives_ok($$insert into better_auth."user" (id, name, email, "emailVerified") values ('pe-mail', 'Pe Mail', 'pe-mail@example.test', true)$$, 'voorbereiding: een account voor de outbox-rijen');
+select lives_ok(
+  $$insert into app.mail_outbox (kind, user_id, created_at) values
+      ('core.invitation', 'pe-mail', pg_catalog.now() - interval '31 days'),
+      ('core.password_reset', 'pe-mail', pg_catalog.now() - interval '29 days')$$,
+  'voorbereiding: een outbox-rij van 31 en een van 29 dagen oud'
+);
+select is(
+  pg_temp.query_as('app_jobs', $q$select app.purge_expired('app.mail_outbox', 1000)::text$q$),
+  '1',
+  'app.purge_expired: app.mail_outbox verwijdert de rij van 31 dagen en geeft 1 (outbox/AC-3, outbox/AC-14)'
+);
+select is(
+  (select string_agg(kind, ',' order by kind) from app.mail_outbox where user_id = 'pe-mail'),
+  'core.password_reset',
+  'app.purge_expired: de outbox-rij van 29 dagen blijft staan (outbox/AC-3)'
 );
 
 select * from finish();
