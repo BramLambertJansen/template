@@ -245,19 +245,22 @@ describe('accountlijst: uitnodiging (outbox/AC-29, outbox/AC-32)', () => {
     const queued = await inviteAs(admin, 'wachtrij');
     const sent = await inviteAs(admin, 'verstuurd');
     const failed = await inviteAs(admin, 'mislukt');
-    const blocked = await inviteAs(admin, 'geblokkeerd');
     const noRow = await inviteAs(admin, 'zonderrij');
     await t.migrator.query('update app.mail_outbox set sent_at = now(), recipient = null where user_id = $1', [sent]);
     await markFailed(failed);
     await t.migrator.query('delete from app.mail_outbox where user_id = $1', [noRow]);
-    await t.withUser(actorOf(admin.userId, 'mfa'), (tx) =>
-      tx.execute(sql`select app.set_account_blocked(${blocked}, true)`),
-    );
     const active = await t.account('user', 'Ac29 actief');
     await t.migrator.query('update better_auth."user" set email = $2 where id = $1', [
       active.userId,
       emailOf('actief'),
     ]);
+    // Blokkeren kan alleen bij een actief account (ACCOUNT_INVITED bij een uitgenodigd account).
+    const blockedAccount = await t.account('user', 'Ac29 geblokkeerd');
+    const blocked = blockedAccount.userId;
+    await t.migrator.query('update better_auth."user" set email = $2 where id = $1', [blocked, emailOf('geblokkeerd')]);
+    await t.withUser(actorOf(admin.userId, 'mfa'), (tx) =>
+      tx.execute(sql`select app.set_account_blocked(${blocked}, true)`),
+    );
 
     const items = await listed(admin);
     const byId = new Map(items.map((item) => [item.id, item]));
