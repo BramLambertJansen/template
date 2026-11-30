@@ -509,9 +509,9 @@ const railConfigs = [
       "Property[key.name='axeSource']",
     ],
   ),
-  // Bestandskiezer (leerpunt uit PR #1054): Playwright zet het onderscheppen pas aan met een niet afgewacht bericht zodra er
-  // een filechooser-luisteraar is; een actie die de kiezer eerder opent, laat het event uitblijven. Alleen armFileChooser
-  // wacht dat bericht af.
+  // Bestandskiezer (leerpunt uit PR #1054): dat het onderscheppen van de bestandskiezer actief is vóór de actie, is na een
+  // kale waitForEvent niet gegarandeerd; een actie die de kiezer eerder opent, laat het event uitblijven. Alleen
+  // armFileChooser wacht met een rondgang tot het onderscheppen actief is.
   restrict(
     'bestandskiezer',
     TESTS,
