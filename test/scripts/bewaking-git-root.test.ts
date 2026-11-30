@@ -80,6 +80,19 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
     expect(opslagmap(cwd, {})).toBe(path.join(root, '.git', 'agent-meting'));
   });
 
+  test.each(['refs/heads/foo..bar', 'refs/heads//main', 'refs/heads/release/.private', 'refs/heads/archive.lock/main'])(
+    'slaat een checkout met ongeldige HEAD-ref %s over',
+    (ref) => {
+      const root = temporaryDirectory();
+      const nested = path.join(root, 'nested');
+      writeFixture(path.join(root, '.git', 'HEAD'), symbolicHead);
+      writeFixture(path.join(nested, '.git', 'HEAD'), `ref: ${ref}\n`);
+
+      expect(repoRoot(nested)).toBe(root);
+      expect(opslagmap(nested, {})).toBe(path.join(root, '.git', 'agent-meting'));
+    },
+  );
+
   test('een gewone checkout gebruikt zijn .git-map vanaf een onderliggende map', () => {
     const root = temporaryDirectory();
     const cwd = path.join(root, 'src');
@@ -88,6 +101,16 @@ describe('Git-detectie (bewaking-zichtbaar/AC-6)', () => {
 
     expect(repoRoot(cwd)).toBe(root);
     expect(opslagmap(cwd, {})).toBe(path.join(root, '.git', 'agent-meting'));
+  });
+
+  test('herkent een checkout met een geldige HEAD-ref met meerdere componenten', () => {
+    const root = temporaryDirectory();
+    const name = 'release/2026.11';
+    writeFixture(path.join(root, '.git', 'HEAD'), `ref: refs/heads/${name}\n`);
+
+    expect(repoRoot(root)).toBe(root);
+    expect(branch(root)).toBe(name);
+    expect(opslagmap(root, {})).toBe(path.join(root, '.git', 'agent-meting'));
   });
 
   test('herkent een checkout en behoudt vaste spaties in de branchnaam', () => {

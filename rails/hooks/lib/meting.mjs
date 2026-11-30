@@ -27,9 +27,21 @@ function text(value) {
   return typeof value === 'string' ? value : undefined;
 }
 
-// Git behandelt witruimte in refnamen als ASCII; bijvoorbeeld een vaste spatie mag in een branchnaam.
-const SYMBOLIC_HEAD = /^ref:[ \t]*refs\/([^ \t\r\n]*[^/ \t\r\n])$/;
+const SYMBOLIC_HEAD = /^ref:[ \t]*refs\/([^\r\n]+)$/;
 const DETACHED_HEAD = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
+const INVALID_REF_SYNTAX = /[~^:?*[\\]|\.\.|@\{|\.$/;
+
+/** Controleer Git-refnamen zonder een Git-proces. Vaste spaties zijn geldig. @param {string} head */
+function symbolicRef(head) {
+  const ref = SYMBOLIC_HEAD.exec(head)?.[1];
+  if (ref === undefined || INVALID_REF_SYNTAX.test(ref)) return undefined;
+  if (ref.split('/').some((part) => part === '' || part.startsWith('.') || part.endsWith('.lock'))) return undefined;
+  for (const char of ref) {
+    const code = char.charCodeAt(0);
+    if (code <= 0x20 || code === 0x7f) return undefined;
+  }
+  return ref;
+}
 
 /** De Git-map zelf of het doel van een worktree-verwijzing. Lees direct (codeql-bewaking/AC-4). @param {string} root */
 function gitDir(root) {
@@ -52,7 +64,7 @@ function readRepo(root) {
     const dir = gitDir(root);
     if (dir === null) return null;
     const head = readFileSync(path.join(dir, 'HEAD'), 'utf8').replace(/[ \t\r\n]+$/, '');
-    return SYMBOLIC_HEAD.test(head) || DETACHED_HEAD.test(head) ? { root, dir, head } : null;
+    return symbolicRef(head) !== undefined || DETACHED_HEAD.test(head) ? { root, dir, head } : null;
   } catch {
     return null;
   }
@@ -81,7 +93,7 @@ function commonDir(dir) {
 /** @param {string | undefined} head */
 function branchFromHead(head) {
   if (head === undefined) return 'onbekend';
-  const ref = SYMBOLIC_HEAD.exec(head)?.[1];
+  const ref = symbolicRef(head);
   if (ref?.startsWith('heads/')) return ref.slice('heads/'.length);
   return DETACHED_HEAD.test(head) ? 'detached' : 'onbekend';
 }

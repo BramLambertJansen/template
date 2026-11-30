@@ -112,6 +112,9 @@ stderr, `--json` geldig, exitcode 0 (AC-4); en zonder `CLAUDECODE` geen melding.
 docstest op `docs/ENVIRONMENT.md` en `CHANGELOG.md` in hetzelfde testbestand (AC-5). Elke negatieve test faalt op de
 huidige code (R-PRINC-04).
 
+`test/scripts/bewaking-git-root.test.ts` toetst AC-6 met tijdelijke Git-markers. Een onbruikbare `HEAD` laat de
+detectie doorzoeken naar de bovenliggende checkout. Geldige symbolische refs en detached worktrees leveren hun opslagmap op.
+
 ## Open vragen
 
 Geen.
