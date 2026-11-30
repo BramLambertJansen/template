@@ -16,3 +16,5 @@ soort: gewijzigd
   roep daarna `sendCoreMail(auth, { kind: 'core.invitation', userId })` aan. Een eigen service rond `invitations.invite` of
   `invitations.reinvite` volgt de nieuwe vorm in `src/api/services.ts` (geen `afterCommit` meer) en een eigen uitnodigroute
   roept in dezelfde transactie `select app.enqueue_mail('core.invitation', id)` aan, zoals `src/api/routes/accounts.ts`.
+- `JobDeps` heeft een verplicht veld `log` (de `JobLog` van de runner). Een app-taak gebruikt `deps.log` in plaats van
+  `console`; code of tests die `JobDeps` zelf bouwen, geven `log` mee.

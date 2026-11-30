@@ -4,6 +4,7 @@ import pg from 'pg';
 import { afterAll, describe, expect, test } from 'vitest';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import { latestMailTo, required, uniqueEmail } from './harness.ts';
+import { mailsTo } from '../api/account-harness.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 
 // Laatste-admin-regel (spec accounts/AC-9): twee admins met MFA degraderen elkaar tegelijk; precies één slaagt.
@@ -133,8 +134,44 @@ describe('admin:create', () => {
 
     expect(result.status, result.stdout).toBe(1);
     expect(result.stderr).toContain('--reset-password');
+    expect(result.stderr + result.stdout).not.toContain('ECONNREFUSED');
+    expect(result.stderr + result.stdout).not.toContain('127.0.0.1');
     const { rows } = await auth.query<{ id: string }>('select id from "user" where email = $1', [email]);
     expect(rows).toHaveLength(1);
     expect(await roleOf(rows[0]?.id)).toBe('admin');
+  });
+
+  // Tweede review deel B: --reset-password voor een uitgenodigd account verstuurt via requestPasswordReset; Better Auth slikt een
+  // SMTP-fout. Het script moet die fout zien (exitcode 1, geen "verstuurd") en mag geen SMTP-tekst tonen.
+  const SMTP_DOWN = 'smtp://127.0.0.1:1';
+  const adminCreate = (args: string[], smtpUrl?: string) =>
+    spawnSync(process.execPath, ['scripts/admin-create.mjs', ...args], {
+      env: smtpUrl === undefined ? process.env : { ...process.env, SMTP_URL: smtpUrl },
+      encoding: 'utf8',
+    });
+
+  test('--reset-password voor een uitgenodigd account met een onbereikbare SMTP_URL: exitcode 1, geen "verstuurd", geen SMTP-tekst', async () => {
+    const email = uniqueEmail('beheer-reset-down');
+    adminCreate(['--email', email, '--name', 'Nood Reset'], SMTP_DOWN);
+
+    const result = adminCreate(['--email', email, '--reset-password'], SMTP_DOWN);
+
+    expect(result.status, result.stdout).toBe(1);
+    expect(result.stdout).not.toContain('verstuurd');
+    expect(result.stderr).not.toBe('');
+    expect(result.stderr + result.stdout).not.toContain('ECONNREFUSED');
+    expect(result.stderr + result.stdout).not.toContain('127.0.0.1');
+    expect((await mailsTo(email)).length).toBe(0);
+  });
+
+  test('--reset-password voor een uitgenodigd account met een werkende SMTP: exitcode 0 en een uitnodigingsmail in Mailpit', async () => {
+    const email = uniqueEmail('beheer-reset-up');
+    adminCreate(['--email', email, '--name', 'Nood Reset'], SMTP_DOWN);
+
+    const result = adminCreate(['--email', email, '--reset-password']);
+
+    expect(result.status, result.stderr).toBe(0);
+    const mail = await latestMailTo(email);
+    expect(mail.text).toContain('Hallo Nood Reset,');
   });
 });

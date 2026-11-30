@@ -7,6 +7,7 @@ import pg from 'pg';
 import { invitationMail } from '../src/api/mail/invitation.ts';
 import { APP_NAME } from '../src/shared/app.ts';
 import { createAuth, inviteUser, MailSendError, sendCoreMail } from '../src/core/api/auth/index.ts';
+import { runWithMailOutcome } from '../src/core/api/auth/mail-outcome.ts';
 import { createSmtpMailer } from '../src/core/api/mail/smtp.ts';
 
 const { values } = parseArgs({
@@ -30,6 +31,8 @@ if (email === undefined || email === '') {
   console.error('Gebruik: pnpm admin:create --email <adres> [--name "<naam>"] [--reset-mfa] [--reset-password]');
   process.exit(2);
 }
+// Na de controle hierboven een string, ook in de functies hieronder (daar valt de vernauwing van email weg).
+const address = email;
 
 const origin = required('APP_ORIGIN');
 const sendMail = createSmtpMailer(required('SMTP_URL'), `no-reply@${new URL(origin).hostname}`);
@@ -60,6 +63,23 @@ async function sendFirstInvitation(userId) {
     process.exitCode = 1;
   }
 }
+
+// --reset-password: met wachtwoord de resetmail, zonder (uitgenodigd) opnieuw de uitnodiging. Binnen een mail-outcome-context,
+// zodat een SMTP-fout hier zichtbaar is; Better Auth vangt die fout anders zelf af en logt hem alleen.
+/** @param {string} userId */
+async function sendResetOrInvitation(userId) {
+  const credential = await context.internalAdapter.findCredentialAccount(userId);
+  const expected = credential === null ? 'invitation' : 'reset';
+  const outcome = await runWithMailOutcome(() => auth.api.requestPasswordReset({ body: { email: address } }), expected);
+  if (outcome.failed || outcome.skipped) {
+    console.error(
+      `✗ ${email}: de link kon niet worden verstuurd (SMTP). Controleer SMTP_URL en draai daarna opnieuw: pnpm admin:create --email ${email} --reset-password`,
+    );
+    process.exitCode = 1;
+    return;
+  }
+  console.info('✓ link om een nieuw wachtwoord in te stellen verstuurd; na instellen vervallen alle sessies.');
+}
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 
 try {
@@ -78,10 +98,7 @@ try {
       await context.internalAdapter.deleteUserSessions(userId);
       console.info('✓ 2FA gewist en sessies ingetrokken; bij de volgende login stelt de admin TOTP opnieuw in.');
     }
-    if (values['reset-password']) {
-      await auth.api.requestPasswordReset({ body: { email } });
-      console.info('✓ link om een nieuw wachtwoord in te stellen verstuurd; na instellen vervallen alle sessies.');
-    }
+    if (values['reset-password']) await sendResetOrInvitation(userId);
   }
 } finally {
   await migrator.end();
