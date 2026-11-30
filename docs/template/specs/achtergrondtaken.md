@@ -195,16 +195,16 @@ hierboven), C bouwt op B en D op C, en elk deel houdt zijn eigen acceptatiecrite
   `{ ran: false }` (een andere instantie heeft de lock), dan stopt `core.purge` voor die tabel en gaat door met de volgende; geen fout, de
   rest volgt in de volgende ronde. Elke tabel heeft daarvoor dezelfde taaksleutel van `core.purge` (één batch tegelijk over alle instanties).
 - **`src/core/shared/limits.ts`**: `MAX_PURGE_BATCH = 1000`, `MAX_PURGE_BATCHES_PER_ROUND = 100` (OV-D1), en voor Better Auth (OV-A4):
-  - `AUTH_RATE_LIMIT_WINDOW_SECONDS = 10`: het standaardvenster, expliciet gezet in `src/core/api/auth/options.ts` (`rateLimit`, nu `:182`)
+  - `AUTH_RATE_LIMIT_WINDOW_SECONDS = 10`: het standaardvenster, expliciet gezet in `src/core/api/auth/options.ts` (`rateLimit`, nu `:184`)
     (`rateLimit: { enabled: true, storage: 'database', window: AUTH_RATE_LIMIT_WINDOW_SECONDS }`); gelijk aan de huidige standaard
     (`better-auth/dist/context/create-context.mjs:173`), dus geen gedragswijziging;
   - `AUTH_RATE_LIMIT_KEEP_SECONDS = 60`: de opruimtermijn = het langste venster dat Better Auth 1.7.27 gebruikt (in 1.7.7 gelijk). Naast het standaardvenster
     heeft Better Auth vaste regels: 10 s voor `/sign-in*`, `/sign-up*`, `/change-password*`, `/change-email*` en **60 s** voor
     `/request-password-reset`, `/send-verification-email`, `/forget-password*` en twee `/email-otp/…`-paden
     (`better-auth/dist/api/rate-limiter/index.mjs:305`–`:318`); de two-factor-plugin gebruikt 10 s. `/request-password-reset` en
-    `/send-verification-email` staan in `DISABLED_PATHS` (`src/core/api/auth/options.ts:48`, `:64`) en krijgen een 404 vóór de rate limit
-    (`better-auth/dist/api/index.mjs:166`), maar `/forget-password*` en `/email-otp/*` niet, en de rate limit draait vóór de routering
-    (`:172`): een anonieme request op die paden maakt een rij met venster 60 s. Better Auth ruimt zelf op met hetzelfde langste venster
+    `/send-verification-email` staan in `DISABLED_PATHS` (`src/core/api/auth/options.ts:59`, `:74`) en krijgen een 404 vóór de rate limit
+    (`better-auth/dist/api/index.mjs:171`), maar `/forget-password*` en `/email-otp/*` niet, en de rate limit draait vóór de routering
+    (`:175`): een anonieme request op die paden maakt een rij met venster 60 s. Better Auth ruimt zelf op met hetzelfde langste venster
     (`rate-limiter/index.mjs:82`, `:187`–`:195`).
   Gelijkheidstests tegen de grens in `app.purge_expired` en de rijen in `app.retention`.
 - **Toetsbaarheid van de 60 s** (de regels zijn niet geëxporteerd): (1) een unit-test eist dat de geïnstalleerde `better-auth` exact `1.7.27` is
