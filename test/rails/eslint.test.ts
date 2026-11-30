@@ -290,6 +290,43 @@ const fixtures: Fixture[] = [
     code: "declare const b: { disableRules(r: string[]): void }; b.disableRules.call(b, ['x']);",
     rule: 'rails/axe-uitzondering',
   },
+  // bestandskiezer (leerpunt uit PR #1054): waitForEvent('filechooser') alleen via armFileChooser.
+  {
+    name: 'Promise.all met waitForEvent filechooser',
+    file: 'e2e/x.spec.ts',
+    code: "declare const p: { waitForEvent(e: string): Promise<unknown>; click(): Promise<void> }; await Promise.all([p.waitForEvent('filechooser'), p.click()]);",
+    rule: 'rails/bestandskiezer',
+  },
+  {
+    name: 'losse waitForEvent filechooser',
+    file: 'e2e/x.spec.ts',
+    code: "declare const p: { waitForEvent(e: string): Promise<unknown> }; const k = p.waitForEvent('filechooser'); await k;",
+    rule: 'rails/bestandskiezer',
+  },
+  {
+    name: 'on filechooser',
+    file: 'e2e/x.spec.ts',
+    code: "declare const p: { on(e: string, f: () => void): void }; p.on('filechooser', () => undefined);",
+    rule: 'rails/bestandskiezer',
+  },
+  {
+    name: 'omzeiling via constante en templateliteral',
+    file: 'e2e/x.spec.ts',
+    code: 'declare const p: { waitForEvent(e: string): Promise<unknown> }; const e = `filechooser`; await p.waitForEvent(e);',
+    rule: 'rails/bestandskiezer',
+  },
+  {
+    name: 'filechooser in armFileChooser',
+    file: 'e2e/support/file-chooser.ts',
+    code: "declare const p: { waitForEvent(e: string): Promise<unknown> }; export const o = p.waitForEvent('filechooser');",
+    rule: null,
+  },
+  {
+    name: 'ander event mag',
+    file: 'e2e/x.spec.ts',
+    code: "declare const p: { waitForEvent(e: string): Promise<unknown> }; await p.waitForEvent('download');",
+    rule: null,
+  },
   {
     name: 'eigen axeSource',
     file: 'e2e/support/axe.ts',
