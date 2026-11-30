@@ -58,6 +58,9 @@
 //      `AC-tekst klopt` in het commentaar. In `docsKrimp`, dus strikt en nooit in de baseline.
 //  21. Bestaat `leerpunt` in .claude/gates.json, dan is `leerpunt.accounts` een niet-lege lijst van precies
 //      `{ id: <positief geheel getal>, login: <tekst> }` (spec leerlus-bewijs AC-22, sleutel `docs:gates:leerpunt-accounts`).
+//  22. In een spec (niet `vervallen`) geeft een tabel met de kolommen `Code` en `HTTP` per foutcode de status van `statusFor`
+//      (src/core/api/errors.ts; app-code 409), behalve een nieuwe core-code in een templatespec (leerpunt #1037, sleutel
+//      `docs:<spec>:foutcode-status:<CODE>`, scripts/kit/foutcode-status.mjs).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -99,6 +102,7 @@ import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
 import { eigenaarIds } from './leerpunt.mjs';
 import { zonderPromptViolations } from './zonder-prompt.mjs';
 import { receptRolhekViolations } from './recept-rolhek.mjs';
+import { foutcodeStatusViolations } from './foutcode-status.mjs';
 
 export { normViolations } from './normen.mjs';
 // Verhuisd naar de pure AC-dekking (ADR 0104); hier opnieuw geëxporteerd voor ac-toets en andere importeurs.
@@ -158,6 +162,7 @@ export async function docsViolations(root = '.') {
     ...grensViolations((file) => (files.includes(file) ? read(file) : null)),
     ...zonderPromptViolations(files, read),
     ...receptRolhekViolations(files, read),
+    ...foutcodeStatusViolations(files, read),
   ]);
 }
 
