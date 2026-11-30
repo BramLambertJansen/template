@@ -62,7 +62,7 @@ describe('/account (spec eigen-account)', () => {
     const { router } = show('/', { naam: 'Anna de Vries' });
 
     // Radix opent het menu op toetsenbord of pointer, niet op een losse click.
-    fireEvent.keyDown(await screen.findByRole('button', { name: 'Profielmenu' }), { key: 'Enter' });
+    fireEvent.keyDown(await screen.findByRole('button', { name: 'Profielmenu AV' }), { key: 'Enter' });
     const items = await screen.findAllByRole('menuitem');
     expect(items.map((item) => item.textContent)).toStrictEqual(['Mijn account', 'Uitloggen']);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Mijn account' }));
@@ -91,7 +91,7 @@ describe('/account (spec eigen-account)', () => {
     expect((await screen.findByRole('status')).textContent).toBe('Je naam is opgeslagen.');
     expect(calls).toContainEqual({ method: 'PATCH', url: '/api/me', body: { naam: 'Nieuwe Naam' } });
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Profielmenu' }).textContent).toBe('NN');
+      expect(screen.getByRole('button', { name: 'Profielmenu NN' }).textContent).toBe('NN');
     });
   });
 

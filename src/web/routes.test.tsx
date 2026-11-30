@@ -58,7 +58,7 @@ describe('routes van de app', () => {
     expect(router.state.location.pathname).toBe('/login');
     expect(router.state.location.search).toEqual({ redirect: '/' });
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Profielmenu' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Profielmenu/ })).toBeNull();
   });
 
   test('user op /: Home, sidebar met alleen Home, profielmenu rechts (AC-2)', async () => {
@@ -72,7 +72,7 @@ describe('routes van de app', () => {
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toStrictEqual(['Home', 'Bestanden']);
-    expect(screen.getByRole('button', { name: 'Profielmenu' }).textContent).toBe('AV');
+    expect(screen.getByRole('button', { name: 'Profielmenu AV' }).textContent).toBe('AV');
   });
 
   test('user op /admin: "Je hebt geen toegang tot deze pagina." (AC-7)', async () => {
@@ -184,7 +184,7 @@ describe('/design-system (spec design-system)', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Design system' }, { timeout: 5000 })).toBeTruthy();
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Profielmenu' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Profielmenu/ })).toHaveLength(1);
   });
 
   test('design-system/AC-8: admin op het dashboard: link "Design system" naar /design-system, geen sidebar-item', async () => {

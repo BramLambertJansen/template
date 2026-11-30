@@ -12,6 +12,8 @@ export const uiTexts = {
   more: 'Meer',
   openMenu: 'Menu openen',
   profileMenu: 'Profielmenu',
+  // WCAG 2.5.3 (label in naam): de zichtbare initialen staan in de toegankelijke naam van de profielknop.
+  profileMenuLabel: (initials: string) => `Profielmenu ${initials}`,
   close: 'Sluiten',
   busy: 'Bezig…',
   cancel: 'Annuleren',
