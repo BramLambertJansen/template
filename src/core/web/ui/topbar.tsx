@@ -16,8 +16,10 @@ interface TopbarProps {
   readonly actions?: ReactNode;
 }
 
-// Profielmenu rechts (spec accountbeheer: knop met initialen, toegankelijke naam "Profielmenu").
+// Profielmenu rechts (spec accountbeheer: knop met initialen, toegankelijke naam "Profielmenu" plus de initialen, zodat de
+// zichtbare tekst in de naam staat; WCAG 2.5.3, axe label-content-name-mismatch).
 export function Topbar({ userName, menuItems, start, actions }: TopbarProps) {
+  const letters = initials(userName);
   return (
     <header className="flex min-h-shell-topbar items-center gap-2 border-shell-b bg-background px-3 print:hidden">
       {start}
@@ -26,12 +28,12 @@ export function Topbar({ userName, menuItems, start, actions }: TopbarProps) {
         <DropdownMenu
           items={menuItems}
           trigger={
-            <Button variant="ghost" size="icon" aria-label={uiTexts.profileMenu} className="rounded-full">
+            <Button variant="ghost" size="icon" aria-label={uiTexts.profileMenuLabel(letters)} className="rounded-full">
               <span
                 aria-hidden="true"
                 className="flex size-9 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground"
               >
-                {initials(userName)}
+                {letters}
               </span>
             </Button>
           }
