@@ -3,9 +3,9 @@
 Status: geaccepteerd
 
 Wijzigt [0051](0051-audit-log-en-avg.md) punt 7 (wel een scherm in de template) en [0050](0050-achtergrondtaken-en-mail-outbox.md)
-punt 4 (de admin ziet meer dan de status van de laatste uitnodiging). Drempel: A3 (een admin leest outbox-rijen) en A4.
+punt 4 (de admin ziet meer dan de status van de laatste uitnodiging). Drempel: A3 (een admin leest outbox-rijen en start mails en taken opnieuw) en A4.
 Besluit van de eigenaar, 2026-11-30: drie overzichten met een grid in het beheerdeel; applicatielogs niet; het auditscherm
-los van ST-17; één roadmap-item onder Volgende (ST-22).
+los van ST-17; één roadmap-item onder Volgende (ST-22); een vastgelopen mail of taak kan de admin opnieuw starten.
 
 ## Context
 
@@ -17,10 +17,9 @@ uitnodigingsstatus in `app.accounts`.
 
 ## Besluit
 
-1. **Drie overzichten, alleen lezen.** De template krijgt onder het beheerdeel een overzicht van de audit log, van de
-   mail-outbox en van de rondes van achtergrondtaken. Elk is een grid met de bestaande kitcomponenten (tabel, filterbalk),
-   nieuwste eerst, met cursorpaginering. Geen acties (opnieuw versturen, taak starten) en geen export; die vragen een eigen
-   spec.
+1. **Drie overzichten.** De template krijgt onder het beheerdeel een overzicht van de audit log, van de mail-outbox en van
+   de rondes van achtergrondtaken. Elk is een grid met de bestaande kitcomponenten (tabel, filterbalk), nieuwste eerst, met
+   cursorpaginering. De audit log is alleen lezen; geen export.
 2. **Alleen een admin met MFA.** Elk overzicht heeft een eigen permissie; lezen gaat via `withUser()` en een view of functie
    met een select-policy `to app_definer` en de controle `app.is_mfa_admin()`, zoals `app.accounts` (0050 punt 4). Geen
    policy voor `app_authenticated` op de brontabellen.
@@ -32,9 +31,18 @@ uitnodigingsstatus in `app.accounts`.
 4. **Taakrondes worden vastgelegd.** Een nieuwe tabel voor taakrondes, geschreven door `app_jobs` via een functie van klasse
    `job` (0050 punt 5), met RLS, grants, pgTAP en een rij in de bewaarcatalogus (0051 punt 14). Termijn en kolommen legt
    de spec vast. Het vastleggen mag een ronde niet laten falen of vertragen buiten de eigen transactie van de taak.
-5. **Applicatielogs blijven buiten de app.** Logregels van API en runner gaan naar stdout en de host; de template slaat ze
+5. **Opnieuw starten van wat vastzit.** Een admin met MFA kan een mail of taak die vastzit opnieuw aftrappen, met een eigen
+   permissie per soort, een auditregel in dezelfde transactie en een rate limit. Wat "vastzit" is (bijv. mislukt, of een
+   ronde zonder einde na een vaste tijd) legt de spec vast.
+   - Mail: een nieuwe rij via `app.enqueue_mail` voor dezelfde soort en gebruiker; de oude rij blijft als geschiedenis. De
+     regels van 0050 punt 4 gelden: dubbelcontrole, link pas bij verzenden, geen mail aan een account dat niet meer
+     actief is.
+   - Taak: een verzoek dat de runner bij zijn volgende ronde oppakt, onder dezelfde lock als de geplande ronde (0050), zodat
+     een taak nooit twee keer tegelijk loopt. De API voert de taak niet zelf uit.
+   - Een gelukte rij of ronde wordt niet opnieuw gestart.
+6. **Applicatielogs blijven buiten de app.** Logregels van API en runner gaan naar stdout en de host; de template slaat ze
    niet op en toont ze niet (besluit van de eigenaar).
-6. **Plaats en volgorde.** Routes en schermen staan als startcode naast accountbeheer (`src/api/routes`, `src/web/features`)
+7. **Plaats en volgorde.** Routes en schermen staan als startcode naast accountbeheer (`src/api/routes`, `src/web/features`)
    tot ST-17 ze in de core-module opneemt; ST-17 neemt dan ook deze overzichten mee. Eerst de audit log (de data bestaat),
    dan de taakrondes, dan de mail-outbox na deel B van spec mail-outbox. Eén spec met een deel per overzicht.
 
@@ -43,6 +51,10 @@ uitnodigingsstatus in `app.accounts`.
 - **Wachten op ST-17 (0051 punt 7):** het auditscherm hangt dan aan een besluit-PR over zones die nog niet gepland is.
 - **Applicatielogs ook opslaan:** vraagt opslag, termijn en een PII-filter voor vrije tekst; de host doet dit al.
 - **De outbox zichtbaar via `app.accounts` houden:** toont alleen de laatste uitnodiging, niet resetmails of eerdere pogingen.
+- **Alleen lezen, opnieuw starten via een script:** de eigenaar wil het vanuit het beheerdeel; een script vraagt
+  databasetoegang die een admin niet heeft.
+- **De oude mailrij terugzetten in plaats van een nieuwe rij:** wist de geschiedenis van pogingen en botst met de
+  claim-identiteit uit spec mail-outbox.
 - **Taakrondes afleiden uit stdout:** de app kan de host-logs niet lezen zonder provider-koppeling (R-PRINC-05).
 
 ## Gevolgen

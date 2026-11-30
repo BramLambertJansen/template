@@ -2,8 +2,9 @@
 
 Status: geaccepteerd
 
-Herzien: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 2 tot 4, punt 4: de admin met
-MFA ziet ook een overzicht van de outbox-rijen (zonder adres, link of token) en van de taakrondes
+Herzien: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 2 tot 5, punt 4: de admin met
+MFA ziet ook een overzicht van de outbox-rijen (zonder adres, link of token) en van de taakrondes, en kan een vastgelopen
+mail of taak opnieuw starten (0115 punt 5)
 
 Vervangt 0020 en 0036. Drempel: A4. Consolidatie met de
 correcties uit 0036 punt 1–3 verwerkt (eigenaarbesluit 2026-10-21, 0038 Gevolgen). De correcties uit

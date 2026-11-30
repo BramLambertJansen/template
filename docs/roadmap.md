@@ -265,15 +265,19 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   **Klaar als:** de AC's van de drie specs hebben een test; een app krijgt een eigen uitstraling zonder `src/core` te wijzigen.
   aanleiding: `docs/template/specs/app-thema.md` (verzoek van de eigenaar, 2026-11-23; appstyling voor een eerste echte app)
 - [ ] **ST-22 (P1) — beheeroverzichten: audit log, mail-outbox en achtergrondtaken** ([ADR 0115](template/adr/0115-beheeroverzichten-in-de-template.md)).
-  Drie overzichten met een grid in het beheerdeel, alleen lezen, alleen voor een admin met MFA; applicatielogs blijven bij de host.
+  Drie overzichten met een grid in het beheerdeel, alleen voor een admin met MFA; een vastgelopen mail of taak kan de admin opnieuw
+  starten; applicatielogs blijven bij de host.
   **Werk:** één spec met een deel per overzicht: (A) audit log uit `app.audit_log`; (B) taakrondes: nieuwe tabel, schrijven door
   `app_jobs`, rij in de bewaarcatalogus; (C) mail-outbox: soort, account, toestand, pogingen, foutcode, nooit adres, link of token.
-  Per deel permissie, contract, route, view of functie met policy `to app_definer`, scherm met tabel en filterbalk. Risicowerk
+  Per deel permissie, contract, route, view of functie met policy `to app_definer`, scherm met tabel en filterbalk. In B en C
+  een actie "opnieuw starten" met eigen permissie, auditregel en rate limit (mail: nieuwe rij via `app.enqueue_mail`; taak:
+  verzoek dat de runner oppakt onder dezelfde lock). Risicowerk
   (rollen en RLS): aparte tester.
   **Afhankelijkheden:** spec met eigenaargoedkeuring; deel C na deel B van spec mail-outbox (ST-03); namen van verwijderde accounts
   zoals ADR 0051 punt 7 (tot ST-05 "verwijderd account").
   **Klaar als:** per overzicht een test per verboden rol (`user`, admin zonder MFA); pgTAP per policy; geen adres, link, token of
-  SMTP-tekst in contract of scherm; e2e met axe op elk overzicht; een app-auditactie en een app-mailsoort verschijnen zonder core-wijziging.
+  SMTP-tekst in contract of scherm; opnieuw starten geeft geen dubbele mail of gelijktijdige taakronde en weigert een gelukte rij
+  (racetest); e2e met axe op elk overzicht; een app-auditactie en een app-mailsoort verschijnen zonder core-wijziging.
   aanleiding: `docs/template/adr/0115-beheeroverzichten-in-de-template.md` (verzoek van de eigenaar, 2026-11-30)
 - [ ] **Omhulsels met opties en xargs-optiewaarden in het rolhek.** `splitCommand` (`rails/hooks/lib/shell.mjs`) stopt bij de eerste optie van een
   omhulsel en kent `setsid`, `timeout` en `stdbuf` niet, zodat `env -i gh …`, `nice -n 1 gh …` en `timeout 9 gh …` voor de hoofdsessie de regels voor
