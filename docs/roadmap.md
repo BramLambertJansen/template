@@ -140,7 +140,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   zijn gebouwd; de eisen staan als R-JOB-05 (was R-JOB-03) in het regelboek. Ook deel C (status in de accountlijst) en deel D
   (resetlink via de outbox; bewijs `test/api/mail-outbox-reset.int.test.ts`) zijn gebouwd.
   aanleiding: `docs/template/adr/0050-achtergrondtaken-en-mail-outbox.md`
-- [ ] **ST-05 (P0) — AVG: privacymechanisme, export en verwijderen** ([ADR 0051](template/adr/0051-audit-log-en-avg.md)). Mechanisme in core, inhoud per app.
+- [ ] **ST-05 (P0) — AVG: privacymechanisme, export en verwijderen** ([ADR 0051](template/adr/0051-audit-log-en-avg.md); spec [privacy](template/specs/privacy.md), delen A–C). Mechanisme in core, inhoud per app.
   **Werk:** bewaarcatalogus, FK-invarianten, eigen export, admin-verwijdering en app-registratie van exporters en erasers, in de volgorde van
   ADR 0020. Accountverwijdering en audit blijven in één transactie (geen tweede verbinding op dezelfde laatste-admin-lock). Exporters filteren
   expliciet op eigenaar, ook als RLS gedeelde data toelaat. Valideer bewaartermijnen en retention-kolommen; catalogusregistratie ook in de

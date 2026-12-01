@@ -3,7 +3,7 @@
 -- de query hem vangt. Alles in één transactie die terugdraait.
 begin;
 set search_path = tap, public;
-select plan(76);
+select plan(83);
 
 -- Elke tabel in public en app: RLS aan én geforceerd (uitzondering: public.schema_migrations van dbmate).
 create function pg_temp.zonder_rls() returns setof text language sql stable as $$
@@ -367,6 +367,49 @@ select lives_ok($$update app.retention set keep = interval '11 months' where tab
 select is(array(select pg_temp.bewaarcatalogus()), array['app.audit_log: keep korter dan 1 jaar'], 'controle regel 5: app.audit_log met keep 11 maanden wordt gevangen (AC-4)');
 select lives_ok($$update app.retention set keep = interval '1 year' where table_name = 'app.audit_log'::regclass$$, 'voorbereiding: de audit log weer 1 jaar');
 select lives_ok($$alter table app.retention force row level security$$, 'voorbereiding: FORCE RLS op app.retention weer aan');
+
+-- Verwijzingen naar een account (spec privacy, deel A, ADR 0051 punt 12, R-DB-14): elke foreign key naar
+-- better_auth."user" is on delete cascade, of on delete set null op kolommen die allemaal null mogen zijn. Anders blokkeert de
+-- verwijzing het verwijderen van een account (restrict, no action), of zet ze een standaardwaarde (set default) die naar een
+-- ander account kan wijzen.
+create function pg_temp.verwijzing_naar_account() returns setof text language sql stable as $$
+  select format('%s: %I.%I.%I', case
+      when k.confdeltype = 'n' then 'on delete set null op een not null-kolom'
+      else 'on delete ' || case k.confdeltype when 'a' then 'no action' when 'r' then 'restrict' when 'd' then 'set default' end
+    end, n.nspname, c.relname, k.conname)
+  from pg_catalog.pg_constraint k
+  join pg_catalog.pg_class c on c.oid = k.conrelid
+  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where k.contype = 'f' and k.confrelid = 'better_auth."user"'::regclass
+    and not (
+      k.confdeltype = 'c'
+      or (k.confdeltype = 'n' and not exists (
+        select 1 from pg_catalog.pg_attribute a
+        where a.attrelid = k.conrelid and a.attnum = any (k.conkey) and a.attnotnull
+      ))
+    )
+  order by 1
+$$;
+
+-- privacy/AC-1: de invariant is leeg, en vangt restrict, no action, set default en set null op een not null-kolom.
+select is(array(select pg_temp.verwijzing_naar_account()), '{}'::text[], 'verwijzing naar een account: elke foreign key naar better_auth.user is cascade of set null op een nullable kolom (privacy/AC-1)');
+create table app.verwijzing_probe (user_id text constraint verwijzing_probe_fk references better_auth."user" (id) on delete restrict);
+select is(array(select pg_temp.verwijzing_naar_account()), array['on delete restrict: app.verwijzing_probe.verwijzing_probe_fk'], 'controle: on delete restrict wordt gevangen (privacy/AC-1)');
+alter table app.verwijzing_probe drop constraint verwijzing_probe_fk,
+  add constraint verwijzing_probe_fk foreign key (user_id) references better_auth."user" (id);
+select is(array(select pg_temp.verwijzing_naar_account()), array['on delete no action: app.verwijzing_probe.verwijzing_probe_fk'], 'controle: on delete no action wordt gevangen (privacy/AC-1)');
+alter table app.verwijzing_probe drop constraint verwijzing_probe_fk,
+  add constraint verwijzing_probe_fk foreign key (user_id) references better_auth."user" (id) on delete set default;
+select is(array(select pg_temp.verwijzing_naar_account()), array['on delete set default: app.verwijzing_probe.verwijzing_probe_fk'], 'controle: on delete set default wordt gevangen (privacy/AC-1)');
+alter table app.verwijzing_probe drop constraint verwijzing_probe_fk,
+  add constraint verwijzing_probe_fk foreign key (user_id) references better_auth."user" (id) on delete set null;
+select is(array(select pg_temp.verwijzing_naar_account()), '{}'::text[], 'controle: on delete set null op een nullable kolom is in orde (privacy/AC-1)');
+alter table app.verwijzing_probe alter column user_id set not null;
+select is(array(select pg_temp.verwijzing_naar_account()), array['on delete set null op een not null-kolom: app.verwijzing_probe.verwijzing_probe_fk'], 'controle: on delete set null op een not null-kolom wordt gevangen (privacy/AC-1)');
+alter table app.verwijzing_probe drop constraint verwijzing_probe_fk,
+  add constraint verwijzing_probe_fk foreign key (user_id) references better_auth."user" (id) on delete cascade;
+select is(array(select pg_temp.verwijzing_naar_account()), '{}'::text[], 'controle: on delete cascade is in orde (privacy/AC-1)');
+drop table app.verwijzing_probe;
 
 -- Controle: elke invariant vangt een opzettelijke fout.
 create table app.invariant_probe (id integer primary key);
