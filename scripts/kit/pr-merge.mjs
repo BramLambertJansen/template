@@ -115,9 +115,12 @@ export function mainRedenen(ruw, vereist) {
     .filter((check) => check !== undefined);
   if (laatste.length === 0) return ['geen verplichte check op de kop van main'];
   const fout = laatste.filter((check) => check.status !== 'completed' || check.conclusion !== 'success');
-  return fout.length === 0
-    ? []
-    : [`main is niet groen: ${fout.map((c) => `${c.name} ${c.conclusion ?? c.status}`).join(', ')}`];
+  if (fout.length === 0) return [];
+  const lijst = fout.map((c) => `${c.name} ${c.conclusion ?? c.status}`).join(', ');
+  // Alleen lopende checks: geen rode main (opleveren, ADR 0069 punt 5), maar wachten en opnieuw proberen.
+  return fout.every((check) => check.status !== 'completed')
+    ? [`main is niet groen: CI op main loopt nog (${lijst}); geen rode main: wacht tot hij klaar is en probeer opnieuw`]
+    : [`main is niet groen: ${lijst}`];
 }
 
 const NIET_TE_LEZEN = 'de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen';

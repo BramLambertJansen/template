@@ -22,6 +22,15 @@ const KAN_NIET = 'GitHub staat sluiten niet toe';
 const MISLUKT = 'sluiten mislukt';
 const ONLEESBAAR_PR = 'de PR of de gesprekken zijn niet te lezen';
 const TE_VEEL = 'meer dan 1000 gesprekken: de eigenaar sluit ze';
+// De cloudproxy weigert GitHub GraphQL (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"); dit script leest en sluit
+// gesprekken alleen via GraphQL. Zonder deze stop kwam de algemene reden ONLEESBAAR_PR, die naar een verkeerde oorzaak wijst.
+export const CLOUD_NIET =
+  'pr:resolve werkt niet in een cloudsessie (GitHub GraphQL is daar geblokkeerd): de eigenaar sluit het gesprek op GitHub';
+
+/** De stop vóór elke GitHub-aanroep in een cloudsessie, of `null`. @param {Record<string, string | undefined>} env */
+export function cloudStop(env) {
+  return env['CLAUDE_CODE_REMOTE'] === 'true' ? CLOUD_NIET : null;
+}
 
 // Vaste tekst, nooit uit invoer opgebouwd: de invoer gaat als variabelen mee.
 const LEES_QUERY = `query($owner: String!, $name: String!, $number: Int!, $after: String) {
@@ -322,6 +331,12 @@ function graphql(query, variabelen) {
 function main() {
   const root = process.cwd();
   const nummer = nummerUit(process.argv.slice(2), 'pr:resolve');
+  const cloud = cloudStop(process.env);
+  if (cloud !== null) {
+    console.error(`${KOP}\n- ${cloud}`);
+    process.exitCode = 1;
+    return;
+  }
   const base = gitText(root, ['rev-parse', 'refs/remotes/origin/main'])?.trim();
   const authority = base === undefined ? null : readAuthority({ root, base });
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
