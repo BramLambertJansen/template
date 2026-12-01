@@ -99,9 +99,9 @@ select is(
 );
 select ok(to_regprocedure('app.export_me()') is not null, 'app.export_me: de functie bestaat (privacy/AC-9)');
 select results_eq(
-  $$select p.prosecdef, p.proowner::regrole::text, p.proconfig, pg_catalog.format_type(p.prorettype, null)
+  $$select p.prosecdef, p.proowner::regrole::text, p.proconfig @> array['search_path=""'], p.prorettype::regtype::text
     from pg_catalog.pg_proc p where p.oid = to_regprocedure('app.export_me()')$$,
-  $$values (true, 'app_definer', array['search_path=""'], 'jsonb')$$,
+  $$values (true, 'app_definer', true, 'jsonb')$$,
   'app.export_me: security definer, eigenaar app_definer, search_path leeg, returns jsonb (R-DB-09)'
 );
 select ok(

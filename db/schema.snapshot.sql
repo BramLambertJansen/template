@@ -360,6 +360,79 @@ CREATE FUNCTION app.enqueue_mail(p_kind text, p_user_id text) RETURNS void
 ALTER FUNCTION app.enqueue_mail(p_kind text, p_user_id text) OWNER TO app_definer;
 
 --
+-- Name: export_me(); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.export_me() RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  declare
+    v_user text := app.current_user_id();
+    v_account jsonb;
+  begin
+    if v_user is null then
+      raise exception 'UNAUTHENTICATED';
+    end if;
+    select pg_catalog.jsonb_build_object(
+             'id', u.id,
+             'naam', u.name,
+             'email', u.email,
+             'aangemaakt', u."createdAt",
+             'laatsteLogin', u.last_login_at,
+             'rol', (select r.role from public.user_roles r where r.user_id = u.id order by r.role limit 1))
+      into v_account
+      from better_auth."user" u
+      where u.id = v_user;
+    if v_account is null then
+      raise exception 'UNAUTHENTICATED';
+    end if;
+    return pg_catalog.jsonb_build_object(
+      'account', v_account,
+      'sessies', coalesce((
+        select pg_catalog.jsonb_agg(
+                 pg_catalog.jsonb_build_object('aangemaakt', s."createdAt", 'userAgent', s."userAgent")
+                 order by s."createdAt")
+          from better_auth.session s
+          where s."userId" = v_user), '[]'::jsonb),
+      'mails', coalesce((
+        select pg_catalog.jsonb_agg(
+                 pg_catalog.jsonb_build_object(
+                   'soort', m.kind,
+                   'status', case
+                               when m.failed_at is not null then 'failed'
+                               when m.sent_at is not null then 'sent'
+                               else 'queued'
+                             end,
+                   'aangemaakt', m.created_at)
+                 order by m.created_at, m.id)
+          from app.mail_outbox m
+          where m.user_id = v_user), '[]'::jsonb),
+      'audit', coalesce((
+        select pg_catalog.jsonb_agg(
+                 pg_catalog.jsonb_build_object(
+                   'tijd', a.at,
+                   'actie', a.action,
+                   'doeltype', a.target_type,
+                   'doelId', a.target_id,
+                   'actor', case
+                              when a.actor_id = v_user then 'zelf'
+                              when a.actor_id is null then 'systeem'
+                              else 'ander'
+                            end,
+                   'details', case when a.actor_id = v_user then a.details else '{}'::jsonb end)
+                 order by a.at, a.id)
+          from app.audit_log a
+          where a.actor_id = v_user
+             or (a.target_type = 'account' and a.target_id = v_user)), '[]'::jsonb)
+    );
+  end;
+  $$;
+
+
+ALTER FUNCTION app.export_me() OWNER TO app_definer;
+
+--
 -- Name: has_counted_beheer(); Type: FUNCTION; Schema: app; Owner: app_definer
 --
 
@@ -1958,6 +2031,14 @@ GRANT ALL ON FUNCTION app.enqueue_mail(p_kind text, p_user_id text) TO app_authe
 
 
 --
+-- Name: FUNCTION export_me(); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.export_me() FROM PUBLIC;
+GRANT ALL ON FUNCTION app.export_me() TO app_authenticated;
+
+
+--
 -- Name: FUNCTION has_counted_beheer(); Type: ACL; Schema: app; Owner: app_definer
 --
 
@@ -2363,6 +2444,27 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE better_auth."rateLimit" TO auth_servi
 --
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE better_auth.session TO auth_service;
+
+
+--
+-- Name: COLUMN session."createdAt"; Type: ACL; Schema: better_auth; Owner: app_migrator
+--
+
+GRANT SELECT("createdAt") ON TABLE better_auth.session TO app_definer;
+
+
+--
+-- Name: COLUMN session."userAgent"; Type: ACL; Schema: better_auth; Owner: app_migrator
+--
+
+GRANT SELECT("userAgent") ON TABLE better_auth.session TO app_definer;
+
+
+--
+-- Name: COLUMN session."userId"; Type: ACL; Schema: better_auth; Owner: app_migrator
+--
+
+GRANT SELECT("userId") ON TABLE better_auth.session TO app_definer;
 
 
 --
