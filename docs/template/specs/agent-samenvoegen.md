@@ -196,7 +196,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   Docs: de termen gate-pad en eigenaarpad in `docs/framework.md` (§8 met stap 7 en R-WERK-04, -08, -12, R-ROL-01, -08,
   R-DOC-09, §10 met R-REPO-01, -03, R-CI-07, §13), `AGENTS.md`, `.claude/rules/core.md` (spiegel van R-REPO-03), de
   skills, `docs/gouden-pad.md`, `docs/operations/agent-doorloop.md` en `docs/operations/recepten.md`; R-REPO-01, stap 7,
-  R-WERK-08 en AGENTS.md noemen daarbij de voorwaarde "geen statusregel van een spec". R-WERK-08 krijgt de zin dat ook terug
+  R-WERK-08, R-DOC-09 en AGENTS.md noemen daarbij de voorwaarde "geen statusregel van een spec". R-WERK-08 krijgt de zin dat ook terug
   naar `voorstel` in een app via de eigenaar gaat. Vervolg, niet in deze PR, omdat beide `besluit-pr` zijn en een eigen
   besluit-PR vragen: de woorden "beschermd pad" in de meldingen van het rolhek (`rails/hooks/**`) en de `merge`-zin in het
   `$comment` van `.claude/gates.json` (die noemt de specstatus nog niet). ADR 0093 wijzigt niet: besluit B1 staat in OV-5
