@@ -596,12 +596,8 @@ describe('privacy/AC-19: de verwijderaarfunctie van de fixture en ctx.privacy', 
     const victim = await t.account('user', 'Fixture Slachtoffer Drie');
     await t.migrator.query(`insert into ${FIXTURE_TABLE} (subject) values ($1)`, [victim.userId]);
 
-    const error = await call(await adminActor('mfa'), victim.userId).then(
-      () => null,
-      (caught: unknown) => caught,
-    );
+    await expect(call(await adminActor('mfa'), victim.userId)).rejects.toMatchObject({ code: 'ACCOUNT_EXISTS' });
 
-    expect(error).not.toBeNull();
     expect(await rowsOf(victim.userId)).toMatchObject({ user: 1, fixture: 1 });
   });
 
