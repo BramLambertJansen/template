@@ -15,6 +15,18 @@ dat veld is de ratchet rood, zodat een AC zonder test al bij de spec opvalt en n
 Geen gebruikersrollen: een check in `pnpm ratchet` (lokaal, pre-push via `gate:fast`, CI). Wie een spec schrijft (architect
 in een app, hoofdsessie in de template) ziet de melding met spec, AC-id en de vorm die ontbreekt.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen database.
+
+## Routes en foutcodes
+
+n.v.t. — geen route of permissie.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/leesbudget.mjs` — `basisVan`, `toen` en `zonderBasis`: vergelijken met `git merge-base origin/main HEAD`,
@@ -24,6 +36,8 @@ in een app, hoofdsessie in de template) ziet de melding met spec, AC-id en de vo
 - `scripts/kit/check-docs.mjs` — `SPEC_BESTAND` (welke bestanden), de grens van een item zoals in `NIEUWE_AC`, `TESTBESTAND`
   (wat een testpad is) en `VERVALLEN_AC` met `vervallenAcs` (wanneer een AC vervallen is); exporteren en hergebruiken,
   geen derde parser.
+- `scripts/kit/ac-dekking.mjs` — `dekkingTegenBasis`: de gebouwde AC's in de werkmap en op de merge-base, de bomen en de
+  hernoemingen (AC-7, AC-8); `dekt` uit `rails/hooks/lib/ac-dekking.mjs` voor "het bestand noemt het id".
 
 ## Hergebruik en UX
 
@@ -63,6 +77,18 @@ normaliseren: elke reeks witruimte (ook regeleinden en inspringing) wordt één 
   een strikte overtreding `docs:ac-toets:geen-basis`. Toets: `test/rails/ac-toets.test.ts`
 - **ac-toets/AC-6** — De check staat in `strikt` van `scripts/kit/ratchet.mjs`: een overtreding is altijd rood en
   `pnpm ratchet:update` neemt haar niet op in `.kit/baseline.json`. Toets: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-7** — Gegeven een eigen AC dat in de werkmap gebouwd is (een testbestand noemt `<ns>/AC-n`, de AC-dekking
+  van ADR 0104) en dat tegenover de merge-base nieuw of gewijzigd is zoals AC-2 en AC-3 het bepalen, of daar nog niet
+  gebouwd was, dan toetst de check elk `Toets:`-pad van dat item dat de vorm van AC-1 heeft en niet direct (na witruimte
+  met hooguit één regeleinde) door `(vervallen)` of `(voorbeeld)` gevolgd wordt: staat er `(nieuw)` achter, dan rood met
+  sleutel `docs:ac-toets:<bestand>:<AC-n>:nieuw:<pad>`; bestaat het pad niet in de werkmap (getrackt), dan rood met
+  `docs:ac-toets:<bestand>:<AC-n>:bestaat-niet:<pad>`; noemt dat bestand `<naam>/AC-n` of `<namespace>/AC-n` niet als heel
+  woord (`dekt`), dan rood met `docs:ac-toets:<bestand>:<AC-n>:noemt-niet:<pad>`. Elke melding noemt bestand, AC en pad.
+  Toets: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-8** — Geen melding van AC-7 voor een AC dat in de werkmap niet gebouwd is (`(nieuw)` mag dan blijven staan),
+  voor een AC dat op de merge-base al gebouwd was en waarvan het item gelijk genormaliseerd is (bestaande specs: geen
+  massawijziging), voor een vervallen AC (AC-4) en voor een spec met `status: vervallen`. Een AC-item zonder `Toets:`
+  valt onder AC-1, niet onder AC-7. Toets: `test/rails/ac-toets.test.ts`
 
 ## Randgevallen
 
@@ -78,11 +104,16 @@ normaliseren: elke reeks witruimte (ook regeleinden en inspringing) wordt één 
 | Zelfde AC-id twee keer in een spec | elk item apart getoetst; de regel in de sleutel onderscheidt ze | n.v.t. |
 | Spec getrackt maar niet gecommit | de werkmap telt als nieuwe stand | n.v.t. |
 | Spec niet getrackt | telt pas na `git add` | n.v.t. |
+| Bouw-PR laat `(nieuw)` achter het pad staan | rood (AC-7) | n.v.t. |
+| Ander testbestand noemt het id, het `Toets:`-pad niet | rood (AC-7): het pad wijst naar de echte test | n.v.t. |
+| Spec in een besluit-PR, bouw in een volgende PR (app) | de bouw-PR maakt het AC gebouwd, dus AC-7 toetst het daar | n.v.t. |
+| Gebouwd AC, ongewijzigd, testbestand later hernoemd | geen melding van AC-7; regel 14 van `check-docs` (dood pad, baseline) | n.v.t. |
 
 ## Raakt ook
 
 `scripts/kit/ac-toets.mjs`, `scripts/kit/ratchet.mjs` (strikt, meldingen en kopcommentaar),
-`scripts/kit/check-docs.mjs` (exports voor hergebruik), `scripts/kit/gates.mjs` (beschrijving van `pnpm ratchet`),
+`scripts/kit/check-docs.mjs` (exports voor hergebruik), `scripts/kit/ac-dekking.mjs` (AC-7, AC-8),
+`scripts/kit/gates.mjs` (beschrijving van `pnpm ratchet`),
 `test/rails/ac-toets.test.ts`, `test/scripts/ratchet-modules-los.test.ts` (de nieuwe module, leerpunt #752),
 `docs/specs/_template.md`, `docs/specs/_mini.md` en `scripts/kit/templates/spec.md.tmpl` (de zin over wat de checks
 toetsen), skill `spec` stap 2 en 6, een changelogfragment. `check:migrations`, `check:secdef`, `test:db`/policies,
@@ -90,8 +121,8 @@ toetsen), skill `spec` stap 2 en 6, een changelogfragment. `check:migrations`, `
 
 ## Buiten scope
 
-Bestaande specs aanvullen met `Toets:` (besluit eigenaar 2026-11-19); toetsen dat het genoemde testbestand het AC-id noemt
-(regel 6 van `check-docs` toetst het id in alle testbestanden, regel 14 het pad vanaf `gebouwd`).
+Bestaande specs aanvullen met `Toets:` (besluit eigenaar 2026-11-19); een `Toets:`-pad van een AC dat op de merge-base al
+gebouwd was en ongewijzigd is (regel 14 van `check-docs` meldt een dood pad daar in de baseline).
 
 ## Testplan
 
@@ -104,3 +135,5 @@ Per AC minstens één fout geval dat rood moet zijn (R-PRINC-04).
 - **OV-1 ✅ besloten** — Alleen nieuwe of gewijzigde AC's, geen bestaande specs (eigenaar 2026-11-19).
 - **OV-2 ✅ besloten** — Hernoemen herkennen met `git diff -M` (eigenaar 2026-11-19).
 - **OV-3 ✅ besloten** — Merktekens `(vervallen)`, `(nieuw)`, `(voorbeeld)` tellen niet als wijziging (eigenaar 2026-11-19).
+- **OV-4 ✅ besloten** — De belofte in het spec-sjabloon wordt waargemaakt: een gebouwd AC heeft een bestaand `Toets:`-pad
+  zonder `(nieuw)` dat het id noemt, in het strikte kanaal (opdracht WP13, bevinding `toets-claim-not-enforced`, 2026-12-01).
