@@ -137,10 +137,22 @@ Dat is goedkoper dan elke drift apart te herstellen, en voorkomt dat dezelfde dr
 - **B5** Mag `build` in `gate:fast` komen? Pre-push wordt daar trager van.
 - **B6** Wordt DataTable met `loadMore` het standaardlijstpatroon, en komt er een TextLink-component?
 
+Besluiten van de eigenaar op 1 december 2026 (in de sessie; de merge van de werkpakket-PR's is het besluit):
+
+- **B1** Ja: de specstatus in een app blijft een eigenaarbesluit, met een check in `pr:merge` (WP2).
+- **B2** "n.v.t. — reden" bij een kop die niet van toepassing is (WP13).
+- **B3** Ja, volg ADR 0090: geen aparte tester buiten risicowerk (WP16).
+- **B4** Alleen de agent `reviewer` telt als review (WP9a).
+- **B5** Nee: `build` blijft alleen in CI; het register en `feiten.mjs gates` noemen expliciet wat alleen in CI draait (WP12).
+- **B6** Nog open.
+- Dynamische SQL die uit stukken wordt samengevoegd (#1077): nu niet, roadmap-item.
+- Volgorde: WP1, WP3, WP4+5, WP6 eerst (#1069, #1071, #1077, #1072); daarna WP2, WP7, WP11+12 en WP9a+WP16.
+
 ## Bijlage: alle bevindingen na tegenlezing
 
 Ernst na tegenlezing; "deels" betekent dat de tegenlezer een deel bevestigde. Per bevinding staan maximaal twee plaatsen
-genoemd; de volledige onderbouwing (bewijs, gevolg, fix) staat in de workflowuitvoer van deze sessie.
+genoemd; de volledige onderbouwing (bewijs, gevolg, tegenlezing, fix) staat in
+`docs/reviews/2026-12-01-solidificeren-bevindingen.md`.
 
 | Ernst | Dimensie | Soort | Id | Bevinding | Plaats |
 |---|---|---|---|---|---|
