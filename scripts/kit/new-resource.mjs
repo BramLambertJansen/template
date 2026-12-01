@@ -150,12 +150,25 @@ export function migratieVersie(root, nu) {
 }
 
 /**
- * Voeg `invoeging` in vóór de laatste `anker` vóór `tot` (of in het hele bestand).
+ * Voeg `invoeging` in vóór de laatste `anker` vóór `tot` (of in het hele bestand). Met `vanaf` vóór de eerste `anker` na
+ * die declaratie: zo landt een invoeging in die ene lijst, ook als er later in het bestand nog een lijst staat (spec
+ * resource-generator, AC-2 en AC-3).
  * @param {{ tekst: string, pad: string }} bestand
- * @param {{ anker: string, tot?: string }} plek
+ * @param {{ anker: string, tot?: string, vanaf?: string }} plek
  * @param {string} invoeging
  */
 function voegIn(bestand, plek, invoeging) {
+  if (plek.vanaf !== undefined) {
+    const begin = bestand.tekst.indexOf(plek.vanaf);
+    if (begin < 0)
+      throw new NewResourceError(`${bestand.pad}: '${plek.vanaf}' niet gevonden; voeg de resource daar zelf toe`);
+    const eind = bestand.tekst.indexOf(plek.anker, begin);
+    if (eind < 0)
+      throw new NewResourceError(
+        `${bestand.pad}: '${plek.anker.trim()}' na '${plek.vanaf}' niet gevonden; voeg de resource daar zelf toe`,
+      );
+    return bestand.tekst.slice(0, eind) + invoeging + bestand.tekst.slice(eind);
+  }
   const grens = plek.tot === undefined ? bestand.tekst.length : bestand.tekst.indexOf(plek.tot);
   const index = grens < 0 ? -1 : bestand.tekst.lastIndexOf(plek.anker, grens);
   if (index < 0)
@@ -240,8 +253,8 @@ function copyUi(root, n) {
   const pad = 'src/web/copy/ui.ts';
   return voegIn(
     bestand(lees(root, pad), pad),
-    { anker: '\n} as const;' },
-    `\n  // ${n.naam} (pnpm new:resource): vervang door de teksten uit de spec, letterlijk.\n  ${n.naamCamel}: {\n    title: '${n.naam}',\n    empty: 'Nog niets.',\n    created: 'Aangemaakt',\n    more: 'Meer laden',\n    loading: 'Bezig met laden…',\n    shown: (count: number, more: boolean) => \`\${String(count)} ${n.naam} getoond.\${more ? ' Er zijn er meer.' : ''}\`,\n    search: 'Zoeken',\n    sort: 'Sorteren',\n    sorts: { nieuwste: 'Nieuwste eerst', oudste: 'Oudste eerst' },\n    emptyFiltered: 'Niets gevonden. Pas je zoekopdracht aan.',\n  },`,
+    { vanaf: 'export const copy = {', anker: '\n} as const;' },
+    `\n  // ${n.naam} (pnpm new:resource): vervang door de teksten uit de spec, letterlijk.\n  ${n.naamCamel}: {\n    title: '${n.naam}',\n    empty: 'Nog niets.',\n    created: 'Aangemaakt',\n    more: 'Meer laden',\n    loadingMore: 'Meer laden…',\n    loading: 'Bezig met laden…',\n    refreshing: 'Lijst bijwerken…',\n    stale: 'De lijst is mogelijk niet bijgewerkt.',\n    shown: (count: number, more: boolean) => \`\${String(count)} ${n.naam} getoond.\${more ? ' Er zijn er meer.' : ''}\`,\n    search: 'Zoeken',\n    sort: 'Sorteren',\n    sorts: { nieuwste: 'Nieuwste eerst', oudste: 'Oudste eerst' },\n    emptyFiltered: 'Niets gevonden. Pas je zoekopdracht aan.',\n  },`,
   );
 }
 
@@ -273,7 +286,7 @@ function nav(root, n) {
     : breidLijstUit(bestand(tekst, pad), icoon, 'List');
   return voegIn(
     bestand(metIcoon, pad),
-    { anker: '\n];' },
+    { vanaf: 'export const navItems', anker: '\n];' },
     `\n  { label: copy.${n.naamCamel}.title, href: '/${n.naam}', permission: '${n.naam}:read', icon: List },`,
   );
 }

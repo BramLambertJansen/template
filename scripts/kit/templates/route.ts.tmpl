@@ -22,5 +22,8 @@ function notImplemented(): never {
 
 export const __naamCamel__ListRoute = defineRoute(__naamCamel__ListContract, notImplemented);
 export const __naamCamel__CreateRoute = defineRoute(__naamCamel__CreateContract, notImplemented);
+// Verwijderen van de eigen rij (vorm: `src/api/routes/files.ts`), en wijzigen naar analogie: één delete of update onder RLS
+// met `.returning()`; 0 rijen betekent dat de rij niet bestaat of van een ander is, dus `NOT_FOUND`, geen select vooraf en
+// geen FORBIDDEN.
 export const __naamCamel__UpdateRoute = defineRoute(__naamCamel__UpdateContract, notImplemented);
 export const __naamCamel__DeleteRoute = defineRoute(__naamCamel__DeleteContract, notImplemented);

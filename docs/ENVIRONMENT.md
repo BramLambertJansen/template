@@ -175,7 +175,7 @@ en hij geldt lokaal en in de cloud. In de cloud is ook `.claude/agents/**` allee
 `EROFS`; leerpunten #789 en #895). Een wijziging daar gaat alleen via de Edit-tool in de hoofdsessie, met een prompt die de
 eigenaar accepteert; het rolhek weigert een developer-subagent op die paden. Een taak die die paden raakt, vraagt dus een
 sessie waarin de eigenaar aanwezig is, of de eigenaar voert de wijziging zelf uit. De sandbox ruimer zetten is een
-eigenaarsbesluit (beschermd pad, `docs/framework.md` §10).
+eigenaarsbesluit (eigenaarpad, `docs/framework.md` R-REPO-03).
 
 De sandbox leest `sandbox.excludedCommands` uit de `.claude/settings.json` en `.claude/settings.local.json` van de map waarin
 de sessie startte (`CLAUDE_PROJECT_DIR`), niet uit de worktree waarin je werkt, tenzij de sessie daar startte. Het rolhek eist de commit- en pushvorm uit de settings van
@@ -230,7 +230,7 @@ cat .claude/hooks/.cache/main
 
 Verschillen de twee SHA's, dan loopt het anker achter: start of hervat de sessie met netwerk, zodat de sessiestart het ververst
 (zonder netwerk blijft het oude anker staan, zonder melding). Zijn ze gelijk, kijk dan of de branch zelf een van die paden
-wijzigt (een beschermd pad: de eigenaar voegt samen), of er lokale of genegeerde bestanden of een symlink onder die paden
+wijzigt (een eigenaarpad: de eigenaar voegt samen), of er lokale of genegeerde bestanden of een symlink onder die paden
 staan, of er een `gh`, `git` of `node` in `node_modules/.bin` staat, of `merge` in `.claude/gates.json` in het anker (dus op
 `main`) nog `niet-kritiek` is, en of het commando vanuit de repo-root draait.
 
@@ -367,7 +367,7 @@ vastgesteld. Of `gh api` lokaal een prompt geeft, is niet gemeten.
   binnen de sandbox en bereikt de signeerdienst niet. Controleer dat `git commit *` in `sandbox.excludedCommands` staat
   en dat de sessie op een branch met die regel startte.
 - **Sandbox uitzetten** is bewust geen standaard: `.claude/settings.json` blijft `sandbox` aan houden. Wie dat toch wil, doet dat per
-  omgeving buiten de repo en met eigenaarakkoord (beschermd pad, `docs/framework.md` §10).
+  omgeving buiten de repo en met eigenaarakkoord (eigenaarpad, `docs/framework.md` R-REPO-03).
 
 ### `✗ toolchain ontbreekt` in de cloud
 
