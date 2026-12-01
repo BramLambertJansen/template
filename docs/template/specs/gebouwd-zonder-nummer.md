@@ -177,8 +177,8 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
   `status: gebouwd # #<n>` geeft geen `spec:bewijs`, en hoofdsessie en architect mogen die regel schrijven.
 - **gebouwd-zonder-nummer/AC-14** — De sectie
   `## Modus spec-review` in `.claude/agents/reviewer.md` geldt bij elke spec in de PR (niet alleen bij migratie, route of
-  permissie) en vraagt een oordeel over "kritiek"; de eerste niet-lege regel van `.github/pull_request_template.md` is
-  `## Spec`. Bewijs nu: `test/rails/spec-en-bouw.test.ts:49`.
+  permissie) en vraagt een oordeel over "kritiek"; de eerste twee koppen van `.github/pull_request_template.md` zijn
+  `## In gewone taal` (lekenuitleg: wat, waarom, winst) en `## Spec`. Bewijs nu: `test/rails/spec-en-bouw.test.ts:49`.
 - **gebouwd-zonder-nummer/AC-15** — Vervallen door ADR 0104 punt 6 (er valt niets meer te vergeten). Was: de melding
   `vergeten-gebouwd` als een PR een test toevoegt voor een spec die nog `goedgekeurd` is of een AC met merkteken.
 - **gebouwd-zonder-nummer/AC-16** — Gegeven een boom met specs en testbestanden, wanneer `acDekking` draait, dan is per spec:
