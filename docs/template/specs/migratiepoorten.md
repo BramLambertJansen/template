@@ -145,7 +145,7 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
 | Situatie | Gedrag | Foutcode |
 |---|---|---|
 | `-- migrate:down` ontbreekt | geen down-sectie; groen | — |
-| `-- migrate:down` in een string of in een functiebody | de scanner herkent alleen de regel buiten strings en `$$`-blokken | — |
+| Een regel `-- migrate:down` in een string of functiebody | telt als markering, zoals in dbmate (regel 4); de rest van de body staat dan na de markering en faalt | — |
 | `no force` op `app.retention` in een migratie die geen tabel maakt | toegestaan zolang de vorm exact is; de reviewer toetst het doel (R-DB-17) | — |
 | Tijdelijk schema van een sessie (`pg_temp_3`) tijdens pgTAP | buiten de allowlist-controle | — |
 | Policy met dezelfde naam in `better_auth` | buiten AC-3 (alleen `public` en `app`) | — |
