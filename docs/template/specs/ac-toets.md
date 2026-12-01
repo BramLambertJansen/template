@@ -18,7 +18,7 @@ in een app, hoofdsessie in de template) ziet de melding met spec, AC-id en de vo
 ## Kopieer de vorm van
 
 - `scripts/kit/leesbudget.mjs` — `basisVan`, `toen` en `zonderBasis`: vergelijken met `git merge-base origin/main HEAD`,
-  de werkmap als nieuwe stand, zonder basis lokaal een melding en in CI rood.
+  de werkmap als nieuwe stand; zonder basis lokaal en in CI rood (spec gate-basis).
 - `scripts/kit/ratchet.mjs` — registratie in `strikt`: nooit in `.kit/baseline.json`, ook niet met `--update`.
 - `scripts/kit/onderdrukkingen.mjs` — hernoemen herkennen met `git diff -M` tussen merge-base en werkmap.
 - `scripts/kit/check-docs.mjs` — `SPEC_BESTAND` (welke bestanden), de grens van een item zoals in `NIEUWE_AC`, `TESTBESTAND`

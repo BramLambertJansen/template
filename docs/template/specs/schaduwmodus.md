@@ -115,7 +115,7 @@ Nieuw onder §1:
 
 ## Kopieer de vorm van
 
-- `scripts/kit/ac-toets.mjs` — merge-base lezen, lokaal melden zonder basis en rood in CI; de exports voor de ratchet en de
+- `scripts/kit/ac-toets.mjs` — merge-base lezen, zonder basis rood (spec gate-basis); de exports voor de ratchet en de
   verwijzing naar `pnpm ratchet` als je hem los draait.
 - `scripts/kit/conflictmarkers.mjs` — een module in `strikt`, `{ key, message }`, geen uitzonderingslijst.
 - `scripts/kit/template-release.mjs` — `isTemplate` en `onderhoudVan`; weigeren voordat er geschreven wordt.
