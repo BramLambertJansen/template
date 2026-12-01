@@ -129,8 +129,8 @@ git fetch origin main && git switch --no-track -c <naam> origin/main
 Dit is de enige vorm met `&&` die het rolhek eist; elders geldt één commando per aanroep (CLAUDE.md). **In de cloud**
 (`CLAUDE_CODE_REMOTE=true`) werk je standaard op de branch die het platform opgaf (`claude/<naam>`, `docs/ENVIRONMENT.md`)
 en zet je die na een merge vooruit met de receptrij "Nieuw werk na een merge op dezelfde branch". Een eigen branch per
-onderwerp alleen met toestemming van de eigenaar, want het platform laat een cloudsessie zonder expliciete toestemming
-alleen naar de opgegeven branch pushen; die branch begint met de vorm hierboven. Elke wissel naar een andere branch volgt
+onderwerp alleen met toestemming van de eigenaar (afspraak; de opgegeven branch is die waarvan de PR komt); die branch
+begint met de vorm hierboven. Elke wissel naar een andere branch volgt
 "Branchwissels in een sandbox": de sandbox kan `.claude/skills/` niet schrijven. Opruimen in de cloud: skill
 `opleveren`, Opruimen.
 

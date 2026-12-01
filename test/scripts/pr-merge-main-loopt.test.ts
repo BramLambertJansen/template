@@ -49,6 +49,18 @@ describe('pr:merge: main loopt nog of is rood', () => {
     expect(redenen).toStrictEqual(['main is niet groen: gate:fast in_progress']);
   });
 
+  test('herstart van een andere check na rood is groen, een check loopt nog: blijft rode main', () => {
+    const redenen = mainRedenen(
+      [
+        check('gate:fast', { id: 1, conclusion: 'failure' }),
+        check('check-core', { id: 2, status: 'in_progress', conclusion: null }),
+        check('gate:fast', { id: 3 }),
+      ],
+      VEREIST,
+    );
+    expect(redenen).toStrictEqual(['main is niet groen: check-core in_progress']);
+  });
+
   test('afgerond zonder succes (geannuleerd): rode main', () => {
     const redenen = mainRedenen([check('gate:fast', { conclusion: 'cancelled' })], VEREIST);
     expect(redenen).toStrictEqual(['main is niet groen: gate:fast cancelled']);
