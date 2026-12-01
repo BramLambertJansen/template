@@ -2,7 +2,7 @@
 // niet bestaat, en de gespiegelde lijsten mogen niet uit elkaar lopen.
 //  1. Elk pad en elk `pnpm <script>` tussen backticks in AGENTS.md, CLAUDE.md en .claude/**/*.md bestaat
 //     (een kale naam of relatief pad telt als een bestand in git erop eindigt; `/route` is een URL, geen pad); in
-//     docs/framework.md, docs/dod.md, docs/gouden-pad.md en docs/operations/*.md alleen het script (spec vereiste-checks).
+//     docs/framework.md, docs/dod.md, docs/gouden-pad.md en docs/operations/**/*.md alleen het script (spec vereiste-checks).
 //  2. Relatieve links in docs/**/*.md en README.md wijzen naar een bestaand bestand.
 //  3. ADR- en spec-statussen komen uit de vaste woordenlijst; een goedgekeurde spec (ook een oude `status: gebouwd`, die als
 //     `goedgekeurd` telt, ADR 0104) heeft "Hergebruik en UX".
