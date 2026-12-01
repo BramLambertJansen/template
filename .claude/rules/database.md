@@ -50,6 +50,9 @@ geforceerd, geen TRUNCATE/REFERENCES/TRIGGER, `better_auth` dicht, niets voor PU
 als `app_migrator` en wordt alleen in `test/` gemaakt).
 `pnpm db:generate` met `db/schema.snapshot.sql` en `src/api/db/schema.ts` (eigen generator in `scripts/db/`, geen drizzle-kit).
 `pnpm check:secdef` (statisch op de migraties, in `gate:fast`; de functiecatalogus is de runtime-kant in `gate:slow`).
+`pnpm check:migrations` toetst ook de vorm: geen SQL na `-- migrate:down`, geen `disable row level security` en `no force`
+alleen in de vorm van R-DB-17. `db/tests/migratiepoorten.sql`: alleen de schema's `public`, `app`, `better_auth` en `tap`, elke
+FK naar `better_auth."user"` met `on delete cascade` of `set null`, unieke policynamen (spec migratiepoorten).
 `pnpm check:snapshot` (snapshot-vergelijking, in `gate:slow`) en `check-policies` (elke policy een pgTAP-assert op naam, in `pnpm test:db`).
 
 ## Besloten, nog niet gebouwd

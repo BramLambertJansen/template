@@ -109,7 +109,7 @@ Afgedwongen door: TypeScript, lint (`no-restricted-syntax`, rail `klassen`), `pn
 
 ## 6. Data-toegang en security
 
-Afgedwongen door: `check-secdef`, `check-policies`, pgTAP-invarianten en functiecatalogus (`db/tests/`), ESLint, env-schema-tests, CSRF-tests, CodeQL, osv-scanner, Betterleaks. Ankers: OWASP Top 10:2025, API Top 10, ASVS 5.0 niveau 1.
+Afgedwongen door: `check-secdef`, `check-migrations` (vorm: geen down, RLS niet uit), `check-policies`, pgTAP-invarianten en functiecatalogus (`db/tests/`, ook schema-allowlist, FK-actie naar het account en unieke policynamen in `migratiepoorten.sql`), ESLint, env-schema-tests, CSRF-tests, CodeQL, osv-scanner, Betterleaks. Ankers: OWASP Top 10:2025, API Top 10, ASVS 5.0 niveau 1.
 
 - **R-DB-01** Rollen: `app_migrator` (eigenaar, geen superuser), `app_authenticated` (NOLOGIN), `api_user` (NOINHERIT, alleen `SET LOCAL ROLE app_authenticated`), `auth_service`, `app_definer` (NOLOGIN, eigenaar security definer), `app_jobs` (LOGIN, NOINHERIT, achtergrondtaken: geen tabelrechten, alleen `execute` op functies van klasse `job`, niets op `better_auth`); rollen nooit in migraties maar in `db/init/` en het runbook `docs/operations/rollen.md` (0042, 0050)
 - **R-DB-02** `statement_timeout`, `idle_in_transaction_session_timeout` op `api_user`, `auth_service` en `app_jobs`; `lock_timeout` op `app_migrator` (fw)

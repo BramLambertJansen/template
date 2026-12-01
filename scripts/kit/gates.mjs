@@ -41,13 +41,13 @@ export const gates = [
   {
     script: 'check:migrations',
     bewaakt:
-      'geen gecommitte migratie gewijzigd of verwijderd t.o.v. origin/main, namen en versies uniek (framework §10)',
+      'geen gecommitte migratie gewijzigd of verwijderd t.o.v. origin/main, namen en versies uniek (framework §10); geen SQL na migrate:down, RLS nergens uit of ongeforceerd buiten de vorm van R-DB-17 (spec migratiepoorten)',
     snel: true,
   },
   {
     script: 'check:secdef',
     bewaakt:
-      "security definer in db/migrations: search_path '', namen met schema, eigenaar app_definer (AGENTS.md, framework §6)",
+      "security definer in db/migrations: search_path '' (hele lijst, niet achteraf via alter), namen met schema (ook na komma en using), eigenaar app_definer; alleen de up-sectie (AGENTS.md, framework §6, spec migratiepoorten)",
     snel: true,
   },
   {
