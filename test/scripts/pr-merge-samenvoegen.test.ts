@@ -161,7 +161,7 @@ function goed(repo: string, gates: unknown): Wereld {
     },
     [sleutel('pulls/7/files')]: bestanden('src/web/x.tsx'),
     [sleutel(`commits/${HEAD}/check-runs`)]: { check_runs: VEREIST.map((naam) => check(naam, HEAD)) },
-    [sleutel(`commits/${MAIN}/check-runs`)]: { check_runs: [check('gate:fast', MAIN)] },
+    [sleutel(`commits/${MAIN}/check-runs?filter=all`)]: { check_runs: [check('gate:fast', MAIN)] },
   };
 }
 
@@ -401,7 +401,7 @@ describe('agent-samenvoegen/AC-4 samenvoegen', () => {
     const headRood = zet(REPO, `commits/${HEAD}/check-runs`, {
       check_runs: [check('gate:fast', HEAD, { conclusion: 'failure' }), check('check-core', HEAD)],
     });
-    const mainRood = zet(REPO, `commits/${MAIN}/check-runs`, {
+    const mainRood = zet(REPO, `commits/${MAIN}/check-runs?filter=all`, {
       check_runs: [check('gate:fast', MAIN, { conclusion: 'failure' })],
     });
     const redenen = template(zetBestanden(REPO, bestanden('package.json')), gesloten, headRood, mainRood);
