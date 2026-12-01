@@ -93,6 +93,18 @@ export function useDeactivate() {
   });
 }
 
+// Account verwijderen (spec privacy, deel C): zoals intrekken ook na een fout de werkelijke lijst (het account kan intussen al
+// weg zijn), zonder op de refetch te wachten; de focus volgt in AccountsPage zodra de lijst bijgewerkt is.
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.call('DELETE /accounts/:id', { id }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all });
+    },
+  });
+}
+
 export function useActivate() {
   const queryClient = useQueryClient();
   return useMutation({
