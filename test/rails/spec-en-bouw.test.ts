@@ -61,6 +61,8 @@ describe('gebouwd-zonder-nummer/AC-14: reviewer en PR-sjabloon', () => {
 
   test('gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opent met "## In gewone taal", dan "## Spec"', () => {
     const sjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
+    const eerste = sjabloon.split('\n').find((regel) => regel.trim() !== '');
+    expect(eerste).toBe('## In gewone taal');
     const koppen = sjabloon.split('\n').filter((regel) => regel.startsWith('## '));
     expect(koppen.slice(0, 2)).toStrictEqual(['## In gewone taal', '## Spec']);
   });
