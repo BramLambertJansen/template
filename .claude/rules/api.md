@@ -56,5 +56,6 @@ Gebouwd: achtergrondtaken (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; een 
 `runServer`-aanroep) en de mail-outbox (R-JOB-05): uitnodigen, opnieuw uitnodigen en de resetlink van een admin zetten in de transactie van de route
 alleen een rij met `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/api/routes/accounts.ts`); de taak `core.mail`
 verstuurt met `sendCoreMail` (`src/core/api/auth/core-mail.ts`); de route verstuurt zelf geen mail (runbook
-`docs/operations/mail-outbox.md`). Nog niet: de privacyroutes (`GET /api/me/export`, `createApp({ privacy })`; ST-05). De
-eisen staan bij dat roadmap-item (R-DOC-10).
+`docs/operations/mail-outbox.md`). Gebouwd (ST-05 deel B, R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) met
+`app.export_me()` en de exporters uit `createApp({ privacy })` (template: exporter `bestanden`). Nog niet: het
+verwijderen (`DELETE /api/accounts/:id`, ST-05 deel C); de eisen staan bij dat roadmap-item (R-DOC-10).

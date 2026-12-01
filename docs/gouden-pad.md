@@ -140,6 +140,19 @@ verwijderen van eigen documenten. Het wijkt op drie punten af van `new:resource`
 de route dat het bestand van dezelfde eigenaar is en `ready` (een `select` op `public.files` onder RLS geeft voor een vreemd
 of pending bestand geen rij: `NOT_FOUND`). Een generatoroptie hiervoor komt pas als een tweede app dit patroon nodig heeft (ST-06).
 
+## Eigen data in de export
+
+`GET /api/me/export` (spec [privacy](template/specs/privacy.md), deel B; R-PRIV-04) geeft `kern` uit `app.export_me()` en onder
+`app` de uitvoer van elke geregistreerde exporter. Een app met een eigen tabel met persoonsgegevens voegt een exporter toe:
+
+- Definieer hem met `defineExporter({ name, output, run })` (`src/core/api/privacy/index.ts`); voorbeeld: `filesExporter` in
+  `src/api/privacy.ts`. `run(tx, userId)` krijgt de `tx` van het request en het ID van `ctx.actor`; filter expliciet op
+  `userId` (`where owner_id = userId`), niet alleen via RLS. De uitvoer moet door `output` komen, anders `INTERNAL_ERROR`.
+- Registreer hem in de lijst `privacy.exporters` in `src/api/privacy.ts`; `buildApp` geeft die aan `createApp({ privacy })`
+  (`src/api/app.ts`). De naam is uniek en `[a-z][a-z0-9-]*`, anders weigert `createApp` bij opstart. Een verwijderaar volgt
+  met deel C.
+- Toets met een integratietest met twee gebruikers dat de export van A geen rij van B bevat (`test/api/me-export.int.test.ts`).
+
 ## Een rol toevoegen of weghalen
 
 Een app voegt rollen toe zonder `src/core` te wijzigen (spec [rollenregister](template/specs/rollenregister.md)). `user` en

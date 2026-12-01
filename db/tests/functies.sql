@@ -44,7 +44,9 @@ insert into catalogus values
   ('app.register_role(text, boolean)', 'intern', 'alleen app_migrator, in een migratie'),
   ('app.unregister_role(text)', 'intern', 'alleen app_migrator, in een migratie'),
   -- Bestandsopslag (spec bestandsopslag, deel B): de trigger op public.files zet de sleutel in de wachtrij.
-  ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files');
+  ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files'),
+  -- Privacy (spec privacy, deel B): export van de eigen gegevens; zonder actor UNAUTHENTICATED (privacy/AC-9).
+  ('app.export_me()', 'client', null);
 
 -- Functies van extensies tellen niet mee (pgTAP staat in schema tap).
 create temp view functies as

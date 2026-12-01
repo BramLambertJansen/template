@@ -3,6 +3,7 @@ import {
   Button,
   Checkbox,
   DataTable,
+  DownloadJsonButton,
   ExportCsvButton,
   Gallery,
   Input,
@@ -248,10 +249,31 @@ function GalleryExamples() {
   );
 }
 
+// Alleen voorbeelddata (R-WEB-08): de knop laadt een vaste waarde en downloadt die als JSON.
+function DownloadJsonExample() {
+  return (
+    <Section
+      id="example-download-json-button"
+      title="DownloadJsonButton"
+      description="Gegevens pas bij een klik ophalen en als JSON-bestand downloaden."
+      framed
+    >
+      <DownloadJsonButton
+        load={() => Promise.resolve({ voorbeeld: rows.map((row) => row.name) })}
+        filename="voorbeeldgegevens.json"
+        label="Voorbeeld downloaden"
+        busyLabel="Voorbeeld wordt opgehaald…"
+        doneLabel="Voorbeeld gedownload."
+      />
+    </Section>
+  );
+}
+
 export function DataDisplayExamples() {
   return (
     <>
       <DataTableExample />
+      <DownloadJsonExample />
       <TabsExamples />
       <GalleryExamples />
     </>

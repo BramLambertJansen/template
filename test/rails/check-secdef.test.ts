@@ -203,6 +203,8 @@ test('de migraties in db/migrations zijn groen, en zonder `owner to app_definer`
     'db/migrations/20261129120000_mail_outbox.sql:93: app.claim_mail',
     'db/migrations/20261129120000_mail_outbox.sql:136: app.mark_mail_sent',
     'db/migrations/20261129120000_mail_outbox.sql:154: app.mark_mail_failed',
+    // GEWIJZIGD (spec privacy, deel B): nieuwe definer-functie app.export_me.
+    'db/migrations/20261201120000_export_me.sql:10: app.export_me',
   ]);
 });
 

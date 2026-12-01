@@ -33,6 +33,7 @@ import { assertPartnerRoute, authorize, runPartnerRoute } from './partner-route.
 import { runPreparedRoute } from './prepare-route.ts';
 import type { FileService } from '../storage/service.ts';
 import type { Integrations } from '../integrations/index.ts';
+import { assertPrivacyConfig, createPrivacy, type PrivacyConfig } from '../privacy/index.ts';
 
 // Dev-login (spec accountbeheer, framework §3: limitatieve uitzondering, ADR 0043): logt echt in als het seed-account van de
 // rol en geeft de set-cookie-regels terug. Alleen meegeven bij APP_ENV=local; zonder bestaat /api/dev/login-as niet (404).
@@ -77,6 +78,9 @@ interface BaseConfig<Services> {
   // ontbreekt de sleutel in het antwoord. composeServer geeft hem mee als BUILD_SHA gezet is.
   readonly build?: string;
   readonly files?: FilesConfig;
+  // Exporters en verwijderaars van de app (spec privacy); handlers krijgen ze alleen via ctx.privacy. Ongeldige namen
+  // weigert createApp bij opstart (AC-7).
+  readonly privacy?: PrivacyConfig;
 }
 
 // Wat handlers via ctx.services krijgen (bijv. uitnodigen via Better Auth): verplicht zodra de app een Services-type kiest
@@ -175,6 +179,7 @@ function routeHandler<Services>(
               headers: c.req.raw.headers,
               afterCommit: effects.afterCommit,
               afterRollback: effects.afterRollback,
+              privacy: createPrivacy(config.privacy, { tx, userId: routeActor.userId }),
             });
             // Een output die niet bij het contract past, is een bug: INTERNAL_ERROR, nooit de data.
             return contract.output.parse(result);
@@ -220,6 +225,7 @@ function checkConfig<Services>(config: BaseConfig<Services>): void {
       throw new Error('createApp: alleen routes uit defineRoute of definePartnerRoute (ADR 0040)');
     assertPartnerRoute(route, config.integrations);
   }
+  assertPrivacyConfig(config.privacy);
   const { files } = config;
   if (files === undefined) return;
   const keys = invalidFileLimits(files.limits, { hasStorage: files.service.available });
