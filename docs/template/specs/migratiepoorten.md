@@ -179,6 +179,8 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
   `migratieVormRegels` nog niet bestaat. AC-12 toetst de letterlijke meldingen die de tester in de tests van AC-4 en AC-5
   vastlegt.
 - Developer: `pnpm exec vitest run test/rails`, `pnpm check:migrations`, `pnpm check:secdef`, `pnpm ratchet`.
+- `test/datapad/policies.int.test.ts` draait check-policies op de echte pgTAP-bronnen en moet ongewijzigd groen blijven
+  (geen bestaande policy-assert mag na regel 10 wegvallen).
 - `pnpm test:db` (pgTAP en check-policies) draait in de runner; in een cloudsessie start de kooi niet, dan geldt de
   CI-uitslag op de head-SHA (`pnpm pr:verify <nr>`).
 
