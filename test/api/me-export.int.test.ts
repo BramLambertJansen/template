@@ -83,11 +83,14 @@ async function seeded(label: string): Promise<Seeded> {
     [account.userId, mailAddress],
   );
   const filename = `export-${label.toLowerCase()}.pdf`;
-  // Als de gebruiker zelf: public.files staat onder FORCE RLS, ook voor de eigenaar (zoals in files.int.test.ts).
-  await t.withUser({ userId: UserId.parse(account.userId), sessionStrength: 'password' }, (tx) =>
-    tx.execute(sql`insert into public.files (filename, content_type, size_bytes, status, completed_at)
-      values (${filename}, 'application/pdf', 2048, 'ready', now())`),
-  );
+  // Als de gebruiker zelf, met dezelfde kolommen als files.int.test.ts: public.files staat onder FORCE RLS en
+  // app_authenticated mag alleen deze kolommen invoegen; daarna zet een update het bestand op ready.
+  await t.withUser({ userId: UserId.parse(account.userId), sessionStrength: 'password' }, async (tx) => {
+    await tx.execute(sql`insert into public.files (filename, content_type, size_bytes, upload_expires_at)
+      values (${filename}, 'application/pdf', 2048, now() + interval '1 day')`);
+    await tx.execute(sql`update public.files set status = 'ready', upload_expires_at = null, completed_at = now()
+      where filename = ${filename}`);
+  });
   await auditAsDefiner([
     {
       actor: null,
