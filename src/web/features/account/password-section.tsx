@@ -25,13 +25,23 @@ export function PasswordSection() {
           {changed ? <Notice>{texts.changed}</Notice> : null}
           <Form form={form} onSubmit={submit} submitLabel={texts.submit}>
             <FormField form={form} name="huidig" label={texts.current}>
-              {(field) => <PasswordInput {...field} autoComplete="current-password" />}
+              {(field) => (
+                <PasswordInput
+                  {...field}
+                  autoComplete="current-password"
+                  visibilityLabel={copy.login.visibilityLabel}
+                />
+              )}
             </FormField>
             <FormField form={form} name="nieuw" label={texts.new} description={texts.help}>
-              {(field) => <PasswordInput {...field} autoComplete="new-password" />}
+              {(field) => (
+                <PasswordInput {...field} autoComplete="new-password" visibilityLabel={copy.login.visibilityLabel} />
+              )}
             </FormField>
             <FormField form={form} name="herhaal" label={texts.repeat}>
-              {(field) => <PasswordInput {...field} autoComplete="new-password" />}
+              {(field) => (
+                <PasswordInput {...field} autoComplete="new-password" visibilityLabel={copy.login.visibilityLabel} />
+              )}
             </FormField>
           </Form>
         </CardContent>

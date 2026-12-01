@@ -40,10 +40,19 @@ export function InvitationPage({
           label={copy.invitation.passwordLabel}
           description={copy.invitation.help}
         >
-          {(field) => <PasswordInput {...field} autoComplete="new-password" autoFocus />}
+          {(field) => (
+            <PasswordInput
+              {...field}
+              autoComplete="new-password"
+              autoFocus
+              visibilityLabel={copy.login.visibilityLabel}
+            />
+          )}
         </FormField>
         <FormField form={form} name="herhaal" label={copy.invitation.repeat}>
-          {(field) => <PasswordInput {...field} autoComplete="new-password" />}
+          {(field) => (
+            <PasswordInput {...field} autoComplete="new-password" visibilityLabel={copy.login.visibilityLabel} />
+          )}
         </FormField>
       </Form>
     </CenteredCard>

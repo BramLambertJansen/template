@@ -40,7 +40,7 @@ async function guardsAllow(href: string): Promise<boolean> {
   for (const match of matches) {
     const beforeLoad = unsafeCast<GuardFn | undefined>(
       router.routesById[match.routeId].options.beforeLoad,
-      'elke beforeLoad in deze app is guard(...); de test geeft alleen context en location mee',
+      'de test geeft alleen context en location mee; een beforeLoad die meer leest, faalt hier luid',
     );
     if (beforeLoad === undefined) continue;
     try {
