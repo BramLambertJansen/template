@@ -140,7 +140,7 @@ verwijderen van eigen documenten. Het wijkt op drie punten af van `new:resource`
 de route dat het bestand van dezelfde eigenaar is en `ready` (een `select` op `public.files` onder RLS geeft voor een vreemd
 of pending bestand geen rij: `NOT_FOUND`). Een generatoroptie hiervoor komt pas als een tweede app dit patroon nodig heeft (ST-06).
 
-## Eigen data in de export
+## Eigen data in de export en bij verwijderen
 
 `GET /api/me/export` (spec [privacy](template/specs/privacy.md), deel B; R-PRIV-04) geeft `kern` uit `app.export_me()` en onder
 `app` de uitvoer van elke geregistreerde exporter. Een app met een eigen tabel met persoonsgegevens voegt een exporter toe:
@@ -149,9 +149,19 @@ of pending bestand geen rij: `NOT_FOUND`). Een generatoroptie hiervoor komt pas 
   `src/api/privacy.ts`. `run(tx, userId)` krijgt de `tx` van het request en het ID van `ctx.actor`; filter expliciet op
   `userId` (`where owner_id = userId`), niet alleen via RLS. De uitvoer moet door `output` komen, anders `INTERNAL_ERROR`.
 - Registreer hem in de lijst `privacy.exporters` in `src/api/privacy.ts`; `buildApp` geeft die aan `createApp({ privacy })`
-  (`src/api/app.ts`). De naam is uniek en `[a-z][a-z0-9-]*`, anders weigert `createApp` bij opstart. Een verwijderaar volgt
-  met deel C.
+  (`src/api/app.ts`). De naam is uniek en `[a-z][a-z0-9-]*`, anders weigert `createApp` bij opstart.
 - Toets met een integratietest met twee gebruikers dat de export van A geen rij van B bevat (`test/api/me-export.int.test.ts`).
+
+`DELETE /api/accounts/:id` (deel C; R-PRIV-02) draait `app.delete_account` en daarna elke geregistreerde verwijderaar, in
+dezelfde tx (`ctx.privacy.deleteAccount`, `src/core/api/privacy/index.ts`). Data met een foreign key naar `better_auth."user"`
+verdwijnt al via de cascade (R-DB-14); een verwijderaar is alleen voor data zonder foreign key:
+
+- Definieer hem met `defineEraser({ name, run })` en registreer hem in `privacy.erasers` in `src/api/privacy.ts` (zelfde
+  naamregels). `run(tx, userId)` krijgt het ID van het verwijderde account.
+- `run` roept een eigen functie aan (`security definer`, eigenaar `app_definer`, R-DB-09) die zelf `app.is_mfa_admin()` eist en
+  weigert zolang `better_auth."user"` met dat ID nog bestaat; zo is `ctx.privacy.deleteAccount` de enige weg ernaartoe.
+- Gooit een verwijderaar, dan rolt alles terug (ook het account en de auditregel) en antwoordt de route `INTERNAL_ERROR`.
+  Voorbeeld met fixture: `test/api/account-delete.int.test.ts` (privacy/AC-16, AC-19).
 
 ## Een rol toevoegen of weghalen
 

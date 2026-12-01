@@ -57,5 +57,6 @@ Gebouwd: achtergrondtaken (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; een 
 alleen een rij met `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/api/routes/accounts.ts`); de taak `core.mail`
 verstuurt met `sendCoreMail` (`src/core/api/auth/core-mail.ts`); de route verstuurt zelf geen mail (runbook
 `docs/operations/mail-outbox.md`). Gebouwd (ST-05 deel B, R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) met
-`app.export_me()` en de exporters uit `createApp({ privacy })` (template: exporter `bestanden`). Nog niet: het
-verwijderen (`DELETE /api/accounts/:id`, ST-05 deel C); de eisen staan bij dat roadmap-item (R-DOC-10).
+`app.export_me()` en de exporters uit `createApp({ privacy })` (template: exporter `bestanden`). Gebouwd (ST-05 deel C, R-PRIV-02):
+`DELETE /api/accounts/:id` (`src/api/routes/accounts.ts`) via `ctx.privacy.deleteAccount(id)`: `app.delete_account` en daarna de
+verwijderaars uit `createApp({ privacy })`, in dezelfde tx.
