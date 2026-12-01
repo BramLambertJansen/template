@@ -32,7 +32,7 @@ Als de diff `src/web/features/`, `src/web/routes/`, `src/web/ui/`, `src/web/styl
 5. Aanraakdoelen ≥ 44 px.
 6. Focus: zichtbare ring, logische volgorde.
 7. Tekst: uit `src/web/copy/ui.ts`, woordenlijst, niet afgekapt op 375 px; catalogusvoorbeelden uitgezonderd.
-8. Referentie: elk token en component klopt met een bestaande `docs/ontwerp/<bron>.md`; een afwijking staat onder "Bewust buiten".
+8. Referentie: elk token en component klopt met `docs/ontwerp/<bron>.md` als die er is; een afwijking staat onder "Bewust buiten".
 
 Blokkerend bij gebroken regel of spec (44 px, focus, staat, contrast) of afwijking zonder reden; anders klein.
 

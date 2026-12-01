@@ -6,7 +6,7 @@ Herzien: 2026-10-30 (#385): in punt 6 vervalt "broncodemandaat"
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
 Herzien: 2026-11-12 (#703): punt 2, in de volledige route schrijft de developer buiten risicowerk de tests eerst; architect in de template op verzoek (ADR 0090 punt 1 en 3)
 Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-12-01: punt 3, een aparte tester alleen bij risicowerk; anders schrijft de developer de falende regressietest
+Herzien: 2026-12-01: punt 3 en Aanleiding, een aparte tester alleen bij risicowerk; anders schrijft de developer de falende regressietest
 (besluit B3 van de eigenaar in de review van 2026-12-01, ADR 0090 punt 3)
 
 Wijzigt [0057](0057-risicogestuurde-werkstraat.md) punt 1 en 4 en de mini-specplicht uit
@@ -17,7 +17,7 @@ Drempel: A3 (review zonder verplichte technische rolscheiding bij beperkte fixes
 
 De eigenaar wil geen groei van ADR's en specs door kleine fixes. Op 26 oktober 2026 beperkte hij de lichte route tot
 bugs en heel kleine UI- of functionaliteitsaanpassingen aan bestaand gedrag. Nieuwe features, pagina's en interacties
-moeten de volledige straat krijgen. In de lichte route komt een aparte tester alleen bij gedragswijzigingen terug.
+moeten de volledige straat krijgen. In de lichte route komt een falende test vooraf alleen bij gedragswijzigingen terug.
 
 ## Besluit
 

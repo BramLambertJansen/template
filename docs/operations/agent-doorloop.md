@@ -287,8 +287,8 @@ reviewer; die leest het pakket met Read in plaats van losse `git log`/`git diff`
 `--spec <pad>`. Het pakket staat in `.reviewpakket/` (genegeerd); gegenereerde bestanden staan alleen in Stat; een
 niet-gecommitte wijziging staat er niet in en geeft een waarschuwing (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` punt 1d).
 Een commit na de goedkeuring die geen fix is, zoals het bijhalen van `main` of een roadmapvinkje, krijgt ook een
-fixdiff-review (`--sinds <goedgekeurde sha>`) vóór `pnpm pr:merge`; raakt het bijhalen de gereviewde bestanden, dan volgt
-`docs/operations/review-checklists.md`, "Werkwijze" (R-WERK-11).
+fixdiff-review (`--sinds <goedgekeurde sha>`) vóór `pnpm pr:merge`, met de uitzonderingen uit
+`docs/operations/review-checklists.md`, "Werkwijze": daar volgt een volledige review van het geraakte deel (R-WERK-11).
 
 Raakt de diff `db/`, `test/security/` of `e2e/`, dan geeft de hoofdsessie de reviewer de runneruitvoer of het CI-bewijs
 op de head mee (`pnpm test:db` voor `db/` en `test/security/`, `pnpm ui:check` voor `e2e/`; CI-bewijs via `pnpm pr:verify`).
