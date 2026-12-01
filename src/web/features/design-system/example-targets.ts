@@ -161,7 +161,7 @@ const groups: readonly ExampleTarget[] = [
     text: 'Kopieer de referentie van de fictieve serverfout.',
   },
   {
-    names: ['AsyncView'],
+    names: ['AsyncView', 'RefreshStatus', 'NextPageError'],
     id: 'example-async',
     vak: 'meldingen',
     text: 'Kies laden, fout, leeg of resultaat; na een fout werkt Opnieuw proberen.',
@@ -187,7 +187,7 @@ const groups: readonly ExampleTarget[] = [
     text: 'Interactief formulier; disabled en invalid volgen eronder.',
   },
   {
-    names: ['ConfirmDialog'],
+    names: ['ConfirmDialog', 'ConfirmError'],
     id: 'example-confirm',
     vak: 'acties',
     text: 'Open de bevestiging en bevestig om busy te bekijken.',

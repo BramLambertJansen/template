@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { ApiError } from '#core/web/lib/api-client.ts';
 import type { accountItem } from '#shared/contracts/accounts.ts';
 import { copy } from '#web/copy/ui.ts';
-import { ConfirmDialog, Notice, useErrorText } from '#web/ui/index.ts';
+import { ConfirmDialog } from '#web/ui/index.ts';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 import { useSendResetLink } from './queries.ts';
 
@@ -21,26 +21,23 @@ export function ResetLinkDialog({
   onSent: (text: string) => void;
 }) {
   const send = useSendResetLink();
-  const errorText = useErrorText();
-  const error = send.error;
-  const message =
-    error instanceof ApiError && error.code === 'ACCOUNT_DEACTIVATED'
-      ? copy.accounts.resetLinkDialog.deactivated
-      : errorText(error);
   return (
     <ConfirmDialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) {
-          send.reset();
-          onClose();
-        }
+        if (!next) onClose();
       }}
       title={copy.accounts.resetLinkDialog.title}
       description={copy.accounts.resetLinkDialog.description(account.naam)}
       confirmLabel={copy.accounts.resetLinkDialog.confirm}
       destructive={false}
       busy={send.isPending}
+      error={send.error}
+      errorMessage={(error) =>
+        error instanceof ApiError && error.code === 'ACCOUNT_DEACTIVATED'
+          ? copy.accounts.resetLinkDialog.deactivated
+          : undefined
+      }
       onConfirm={() => {
         send.mutateAsync(account.id).then(
           () => {
@@ -49,9 +46,7 @@ export function ResetLinkDialog({
           () => undefined,
         );
       }}
-    >
-      {send.isError ? <Notice tone="error">{message}</Notice> : null}
-    </ConfirmDialog>
+    />
   );
 }
 

@@ -62,6 +62,8 @@ interface Options {
   // Antwoord op POST /api/auth/change-email en /api/me/email/bevestigen; standaard gelukt.
   readonly changeEmail?: { status: number; body: unknown };
   readonly confirm?: { status: number; body: unknown };
+  // Antwoord op DELETE /api/me/sessions/:id; standaard gelukt.
+  readonly revoke?: { status: number; body: unknown };
 }
 
 function reply(status: number, body: unknown): Promise<Response> {
@@ -90,6 +92,7 @@ function show({
       return reply(200, null);
     }
     if (method === 'DELETE' && url.startsWith('/api/me/sessions/')) {
+      if (options.revoke !== undefined) return reply(options.revoke.status, options.revoke.body);
       sessions = sessions.filter((session) => session.id !== url.slice('/api/me/sessions/'.length));
       return reply(200, null);
     }
@@ -183,6 +186,19 @@ describe('/account: sectie Sessies', () => {
       expect(screen.queryByText('Safari op iOS')).toBeNull();
     });
     expect(screen.getByText('Dit apparaat')).toBeTruthy();
+  });
+
+  test('web-kit-correctheid/AC-7: een mislukte beëindiging staat in de dialoog, die open blijft', async () => {
+    show({ revoke: { status: 500, body: { code: 'INTERNAL_ERROR', requestId: 'req-sessie' } } });
+    fireEvent.click(within(await sessionsTable()).getByRole('button', { name: /Beëindigen/ }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Sessie beëindigen?' });
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Beëindigen' }));
+
+    expect(await within(dialog).findByText('req-sessie')).toBeTruthy();
+    expect(within(dialog).getByText(errorTexts.INTERNAL_ERROR).getAttribute('role')).toBe('alert');
+    // Niet ook (of alleen) op de pagina achter de modal, die onder showModal() inert is.
+    expect(screen.getAllByText(errorTexts.INTERNAL_ERROR)).toHaveLength(1);
   });
 
   test('AC-7: "Alle andere sessies beëindigen": dialoog, POST revoke-others, alleen "Dit apparaat" blijft', async () => {

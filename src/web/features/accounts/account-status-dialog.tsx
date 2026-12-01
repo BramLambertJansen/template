@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { accountItem } from '#shared/contracts/accounts.ts';
 import { copy } from '#web/copy/ui.ts';
-import { ConfirmDialog, Notice, useErrorText } from '#web/ui/index.ts';
+import { ConfirmDialog } from '#web/ui/index.ts';
 import { useBlock, useDeactivate } from './queries.ts';
 
 export function AccountStatusDialog({
@@ -18,16 +18,11 @@ export function AccountStatusDialog({
   const block = useBlock();
   const deactivate = useDeactivate();
   const mutation = action === 'block' ? block : deactivate;
-  const errorText = useErrorText();
   return (
     <ConfirmDialog
       open={action !== null}
       onOpenChange={(open) => {
-        if (!open) {
-          block.reset();
-          deactivate.reset();
-          onClose();
-        }
+        if (!open) onClose();
       }}
       title={
         action === 'block'
@@ -41,6 +36,7 @@ export function AccountStatusDialog({
       }
       confirmLabel={action === 'block' ? copy.accounts.block : copy.accounts.deactivate}
       busy={mutation.isPending}
+      error={mutation.error}
       onConfirm={() => {
         if (action === null) return;
         const text = action === 'block' ? copy.accounts.blocked(account.naam) : copy.accounts.deactivated(account.naam);
@@ -51,8 +47,6 @@ export function AccountStatusDialog({
           () => undefined,
         );
       }}
-    >
-      {mutation.isError ? <Notice tone="error">{errorText(mutation.error)}</Notice> : null}
-    </ConfirmDialog>
+    />
   );
 }

@@ -1,13 +1,18 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { Dialog } from './dialog.tsx';
+import { ErrorReference } from './error-reference.tsx';
+import { useErrorText } from './error-texts.tsx';
+import { Notice } from './notice.tsx';
 
 // Bevestiging vóór een actie die je niet zomaar terugdraait (roadmap 3f): blokkeren, verwijderen, sessies beëindigen.
 // De focus staat bij openen op "Annuleren", zodat Enter of een dubbele klik niets kapotmaakt. onConfirm vuurt hooguit één
 // keer per openen, tot `busy` weer false wordt (na een fout: opnieuw proberen). Tijdens `busy` sluiten Esc, de sluitknop
 // en Annuleren niets en toont de bevestigknop "Bezig…" (aria-disabled, zodat de focus erop blijft staan). Sluiten doet de
-// ouder na succes (bijv. in onSuccess van de mutatie); een fout toont de ouder als children (bijv. <Notice>).
+// ouder na succes (bijv. in onSuccess van de mutatie). Een fout geeft de ouder door als `error` (mutation.error): de dialoog
+// toont hem zelf, in de dialoog, als Notice met de tekst bij de foutcode en de foutreferentie. Na sluiten is die fout weg:
+// bij opnieuw openen staat hij er niet meer, ook als de ouder de mutatie niet reset; pas een nieuwe fout verschijnt weer.
 
 interface ConfirmDialogProps {
   readonly open: boolean;
@@ -20,6 +25,10 @@ interface ConfirmDialogProps {
   // Rood voor verwijderen en blokkeren; standaard aan, want daar is deze dialoog voor.
   readonly destructive?: boolean;
   readonly busy?: boolean;
+  // De fout van de laatste poging (bijv. mutation.error); null of undefined: geen fout.
+  readonly error?: unknown;
+  // Eigen tekst voor een verwachte fout (bijv. een specifieke foutcode); anders de tekst bij de foutcode.
+  readonly errorMessage?: (error: unknown) => string | undefined;
   readonly children?: ReactNode;
 }
 
@@ -53,6 +62,33 @@ function useConfirmOnce(open: boolean, busy: boolean) {
   };
 }
 
+// De fout die er stond toen de dialoog sloot, telt niet meer; een nieuwe poging geeft een nieuw foutobject.
+function useVisibleError(open: boolean, error: unknown): unknown {
+  const [dismissed, setDismissed] = useState<unknown>(null);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (!open) setDismissed(error);
+  }
+  return error === null || error === undefined || error === dismissed ? null : error;
+}
+
+function ConfirmError({
+  error,
+  errorMessage,
+}: {
+  readonly error: unknown;
+  readonly errorMessage: ((error: unknown) => string | undefined) | undefined;
+}) {
+  const errorText = useErrorText();
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-2">
+      <Notice tone="error">{errorMessage?.(error) ?? errorText(error)}</Notice>
+      <ErrorReference error={error} />
+    </div>
+  );
+}
+
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -62,9 +98,12 @@ export function ConfirmDialog({
   onConfirm,
   destructive = true,
   busy = false,
+  error,
+  errorMessage,
   children,
 }: ConfirmDialogProps) {
   const confirmOnce = useConfirmOnce(open, busy);
+  const visibleError = useVisibleError(open, error);
   return (
     <Dialog
       open={open}
@@ -99,6 +138,7 @@ export function ConfirmDialog({
         </>
       }
     >
+      {visibleError === null ? null : <ConfirmError error={visibleError} errorMessage={errorMessage} />}
       {children}
     </Dialog>
   );
