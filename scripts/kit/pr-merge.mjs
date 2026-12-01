@@ -117,8 +117,13 @@ export function mainRedenen(ruw, vereist) {
   const fout = laatste.filter((check) => check.status !== 'completed' || check.conclusion !== 'success');
   if (fout.length === 0) return [];
   const lijst = fout.map((c) => `${c.name} ${c.conclusion ?? c.status}`).join(', ');
-  // Alleen lopende checks: geen rode main (opleveren, ADR 0069 punt 5), maar wachten en opnieuw proberen.
-  return fout.every((check) => check.status !== 'completed')
+  // Alleen lopende checks zonder eerdere rode run op deze SHA: geen rode main (opleveren, ADR 0069 punt 5), maar wachten en
+  // opnieuw proberen. Een herstart na rood blijft rood: main was al rood.
+  const eerderRood = checks.some(
+    (check) =>
+      check.status === 'completed' && check.conclusion !== 'success' && fout.some((f) => f.name === check.name),
+  );
+  return !eerderRood && fout.every((check) => check.status !== 'completed')
     ? [`main is niet groen: CI op main loopt nog (${lijst}); geen rode main: wacht tot hij klaar is en probeer opnieuw`]
     : [`main is niet groen: ${lijst}`];
 }

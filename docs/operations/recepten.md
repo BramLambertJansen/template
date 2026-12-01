@@ -34,7 +34,7 @@ Ook de codeblokken in `docs/**` en `.claude/skills/**` komen door het rolhek: `t
 | Open PR's | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | idem |
 | Issues zoeken | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | idem |
 | Leerpunten zoeken | `gh issue list --repo <repo> --label leerpunt --state open --search <trefwoord>` | `gh api "search/issues?q=repo:<repo>+is:issue+is:open+label:leerpunt+<trefwoord>" --jq '.items[] \| {number, title}'` |
-| Issue bekijken (doelcheck vóór een leerpuntactie) | `gh issue view <nr> --repo <repo> --json labels,state,url` | `gh api "repos/<repo>/issues/<nr>" --jq '{labels: [.labels[].name], state, url: .html_url, pr: (.pull_request != null)}'` |
+| Issue bekijken (doelcheck vóór een leerpuntactie; beide cloudrijen gemeten in de template, waar `<repo>` de gekoppelde repo is; in een app naar een andere `template.repository` niet gemeten) | `gh issue view <nr> --repo <repo> --json labels,state,url` | `gh api "repos/<repo>/issues/<nr>" --jq '{labels: [.labels[].name], state, url: .html_url, pr: (.pull_request != null)}'` |
 | Leerpunt indienen | `gh issue create --repo <template.repository> --label leerpunt --title <titel> --body-file <bestand>` | MCP `mcp__github__issue_write` (aanmaken, label `leerpunt`, naar `template.repository`) |
 | Staat de remote branch er nog | `git ls-remote --heads origin <branch>` | idem |
 | Remote branch verwijderen | `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` | n.v.t. (de GitHub-proxy weigert de DELETE met 403; `delete_branch_on_merge` ruimt hem bij de merge op, een achtergebleven branch meld je aan de eigenaar) |

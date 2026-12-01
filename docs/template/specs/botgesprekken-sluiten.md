@@ -65,7 +65,9 @@ Uitvoer letterlijk (`<nr>`, `<pad>`, `<url>` ingevuld; `<url>` is die van de eer
 `<url>` of `headRefOid` wordt `?`). Op stderr, zoals de redenen van het mergescript:
 
 - Fout gebruik: `Gebruik: pnpm pr:resolve <nummer>`, exit 1. Geen anker te lezen: `Geen leesbare vertrouwde basis`, exit 1,
-  zonder GitHub-aanroep (zoals `main()` van het mergescript).
+  zonder GitHub-aanroep (zoals `main()` van het mergescript). In een cloudsessie (`CLAUDE_CODE_REMOTE=true`), direct na het
+  gebruik en vóór het anker: `Geen gesprek gesloten (ADR 0098):` en `- pr:resolve werkt niet in een cloudsessie (GitHub
+  GraphQL is daar geblokkeerd): de eigenaar sluit het gesprek op GitHub`, exit 1, zonder git- of GitHub-aanroep (AC-13).
 - Stop, exit 1, geen mutatie: `Geen gesprek gesloten (ADR 0098):` en per reden `- <reden>`, in drie trappen:
   1. Elk alleen, de eerste die faalt: `geen geldige lokale HEAD`; `de kop van main is niet leesbaar`; `de modus op main is
      niet "niet-kritiek": de eigenaar sluit de gesprekken`.
@@ -194,6 +196,11 @@ Op stdout, na de toetsen:
   een beschermd pad. (b) Na de merge, in een sessie waarvan het anker de merge bevat: `pnpm run pr:resolve <nr>` geeft de
   deny van AC-8. (c) Op de eerste PR zonder beschermd pad met een verwerkt en beantwoord botgesprek: `pnpm pr:resolve <nr>`
   draait zonder prompt en sluit het gesprek, en `pnpm pr:merge <nr>` voegt samen zonder klik van de eigenaar.
+- **botgesprekken-sluiten/AC-13** — Cloud: de cloudproxy weigert GitHub GraphQL (`docs/ENVIRONMENT.md`), en het script leest
+  en sluit alleen via GraphQL. Met `CLAUDE_CODE_REMOTE=true` stopt `pnpm pr:resolve <nr>` daarom na een geldig nummer en vóór
+  het anker, met de cloudregel uit "Hergebruik en UX" op stderr en exit 1, ook als `git` en `gh` niet te vinden zijn; zonder
+  die waarde (of met een andere) gaat het script door zoals hierboven. Toets:
+  `test/scripts/gesprekken-sluiten-cloud.test.ts`.
 
 ## Randgevallen
 
