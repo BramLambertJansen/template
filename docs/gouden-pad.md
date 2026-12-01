@@ -95,11 +95,19 @@ transactie af; wijzigingen en audit worden teruggedraaid. Een wijziging bewaren 
 
 Een aanroep via `ctx.services` vanuit de handler gebeurt ook binnen die transactie. Vereist de flow een externe
 netwerkaanroep tussen twee databasestappen zonder een open transactie of vastgehouden verbinding, leg dan eerst een
-expliciet kitmechanisme vast in de spec en controleer of de kit het al ondersteunt. Het `prepare`-ontwerp uit
-[ADR 0060](template/adr/0060-bestandsopslag-als-poort.md) is geen beschikbare handler-API zolang de route kit het niet implementeert.
+expliciet kitmechanisme vast in de spec. De kit heeft er één: `defineRoute(contract, handler, { prepare })`
+(`src/core/api/http/prepare-route.ts`, voorbeeld `complete` in `src/api/routes/files.ts`). `prepare` draait zonder open
+transactie en zonder verbinding, ná de rate limit en de inputvalidatie maar vóór rol, permissie en MFA; het krijgt alleen
+`input`, `actor` en `services` en mag daarom alleen lezen, zonder bijwerking. Een fout uit `prepare` komt pas bij
+`ctx.prepared()` in de handler naar boven, dus na de rol-, permissie- en eigen-rijcontrole.
+
+Een `GET`-route draait in een read-only transactie: geen schrijfwerk en geen `ctx.audit` (Postgres weigert de insert, dat
+wordt een 500). Een actie die audit of schrijfwerk vraagt, is geen `GET`.
 
 `ctx.afterCommit` en `ctx.afterRollback` plannen externe gevolgen of compensatie na de transactie; ze splitsen de handler
-niet in twee transacties (`src/core/api/http/route-effects.ts`). Een fout na commit draait gecommitteerde data niet terug.
+niet in twee transacties (`src/core/api/http/route-effects.ts`). Een fout na commit draait gecommitteerde data niet terug,
+en de client krijgt dan toch een 500: maak een `afterCommit`-effect daarom klein en idempotent, of zet het werk in een
+wachtrij die een achtergrondtaak oppakt (zoals de mail-outbox).
 Een partner aanroepen kan daarom niet vanuit de handler of `afterCommit`: de uitgaande client (`src/core/api/outbound`) weigert
 een aanroep in de `withUser` van een route of via `guardWithUser`, en in `afterCommit` (R-CODE-12, spec [uitgaande-client](template/specs/uitgaande-client.md)).
 
