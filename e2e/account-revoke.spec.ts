@@ -39,7 +39,7 @@ async function inviteViaUi(page: Page, naam: string, email: string): Promise<voi
   await dialog.getByLabel('E-mailadres').fill(email);
   await dialog.getByLabel('Rol').selectOption({ label: 'Gebruiker' });
   await dialog.getByRole('button', { name: 'Uitnodiging versturen' }).click();
-  await expect(page.getByRole('status')).toHaveText(`Uitnodiging verstuurd naar ${email}.`);
+  await expect(page.getByRole('status')).toHaveText(`Uitnodiging voor ${email} staat klaar om te versturen.`);
 }
 
 test.beforeEach(async ({ context }) => {

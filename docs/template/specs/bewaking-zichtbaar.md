@@ -62,6 +62,12 @@ n.v.t. — geen UI. De melding is één regel die begint met `⚠ bewaking niet 
   hij `⚠ bewaking niet te controleren: <fout>` op stderr.
 - **bewaking-zichtbaar/AC-5** — `docs/ENVIRONMENT.md` noemt bij de cloudalinea over #462 en in de tabel "Eerst controleren in een
   sessie" dat `feiten.mjs` deze melding geeft en wat de sessie dan doet; `CHANGELOG.md` noemt de check.
+- **bewaking-zichtbaar/AC-6** — De gedeelde Git-detectie (`rails/hooks/lib/meting.mjs:31`) zoekt vanaf de werkmap omhoog.
+  Een `.git` telt als de Git-map zelf, of als geldige `gitdir:`-verwijzing naar een Git-map, wanneer die map een leesbare
+  `HEAD` met symbolische ref of commit-ID heeft. Een lege `.git`-map zoals in de Codex-sandbox, een ongeldig verwijsbestand
+  of een verwijzing zonder bruikbare `HEAD` slaat de detectie over. Ze kiest dan de eerstvolgende geldige bovenliggende repo,
+  of geeft zonder zo'n repo `null` voor de opslagmap. Een echte checkout en een gekoppelde worktree gebruiken nog steeds
+  hun Git common dir. Een expliciete `METING_DIR` blijft voorrang krijgen. Toets: `test/scripts/bewaking-git-root.test.ts`
 
 ## Randgevallen
 
@@ -82,9 +88,13 @@ n.v.t. — geen UI. De melding is één regel die begint met `⚠ bewaking niet 
 
 ## Raakt ook
 
-Nieuw: `scripts/kit/bewaking.mjs`, `test/scripts/bewaking.test.ts`. Gewijzigd: `scripts/kit/feiten.mjs` (aanroep),
+Voor AC-1 t/m AC-5: nieuw `scripts/kit/bewaking.mjs`, `test/scripts/bewaking.test.ts`. Gewijzigd: `scripts/kit/feiten.mjs` (aanroep),
 `docs/ENVIRONMENT.md`, `CHANGELOG.md`. Alleen gelezen: `rails/hooks/lib/meting.mjs` (`opslagmap`, `bestand`). Geen
 `altijdVragen`-pad en geen hook verandert; `scripts/**` en `test/**` zijn wel gate-paden (eigenaarmerge, geen agent-merge).
+
+Voor AC-6 verandert alleen de repoherkenning in de gedeelde meethulp `rails/hooks/lib/meting.mjs`. Dit raakt een kritiek pad
+(R-WERK-05). De bestaande overzichtstest in `test/rails/meting-overzicht.test.ts` gebruikt een `.git`-fixture zonder `HEAD`.
+Die fixture krijgt een geldige `HEAD`, zodat de bestaande asserties nog steeds het lezen uit een repo toetsen.
 
 ## Buiten scope
 
@@ -101,6 +111,9 @@ stderr, `--json` geldig, exitcode 0 (AC-4); en zonder `CLAUDECODE` geen melding.
 `CLAUDE_CODE_SESSION_ID` en `METING_DIR` expliciet, zodat de uitslag niet van de sessie afhangt die de tests draait. Een
 docstest op `docs/ENVIRONMENT.md` en `CHANGELOG.md` in hetzelfde testbestand (AC-5). Elke negatieve test faalt op de
 huidige code (R-PRINC-04).
+
+`test/scripts/bewaking-git-root.test.ts` toetst AC-6 met tijdelijke Git-markers. Een onbruikbare `HEAD` laat de
+detectie doorzoeken naar de bovenliggende checkout. Geldige symbolische refs en detached worktrees leveren hun opslagmap op.
 
 ## Open vragen
 

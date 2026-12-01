@@ -1,7 +1,7 @@
 import type { Auth } from './auth.ts';
 
 // Uitnodigen via de reset-flow van Better Auth (ADR 0043): de gebruiker bestaat meteen, zonder credential-account
-// (status "uitgenodigd"), en krijgt een eenmalige link om zijn wachtwoord in te stellen.
+// (status "uitgenodigd"), en krijgt via de mail-outbox (spec mail-outbox) een eenmalige link om zijn wachtwoord in te stellen.
 
 export class AccountAlreadyActiveError extends Error {
   constructor() {
@@ -26,12 +26,14 @@ export interface InvitationLifecycle {
   readonly afterRollback: (effect: () => Promise<unknown>) => void;
 }
 
-interface InvitationSetup extends Partial<InvitationLifecycle> {
+interface InvitationSetup extends Partial<Pick<InvitationLifecycle, 'afterRollback'>> {
   readonly beforeMail: (userId: string) => Promise<void>;
 }
 
-// Routes registreren mail na commit en compensatie na rollback (geen delete die op hun eigen FK-lock wacht).
-// Rechtstreekse aanroepen zonder app-transactie blijven synchroon, met cleanup bij iedere fout vóór succes.
+// Maakt het account (status "uitgenodigd") en roept beforeMail aan: de route zet daar rol, auditregel en de rij in de
+// mail-outbox (spec mail-outbox, deel B). Geen link en geen mail meer: die maakt de worker met sendCoreMail (core-mail.ts).
+// Een route registreert de compensatie na rollback (geen delete die op zijn eigen FK-lock wacht); zonder app-transactie
+// ruimt een fout in beforeMail het account direct op.
 export async function inviteUser(
   auth: Auth,
   input: { name: string; email: string },
@@ -50,9 +52,6 @@ export async function inviteUser(
   steps.afterRollback?.(cleanup);
   try {
     await steps.beforeMail(user.id);
-    const send = () => auth.api.requestPasswordReset({ body: { email: user.email } });
-    if (steps.afterCommit === undefined) await send();
-    else steps.afterCommit(send);
   } catch (error) {
     if (steps.afterRollback === undefined) await cleanup();
     throw error;
@@ -60,49 +59,38 @@ export async function inviteUser(
   return { userId: user.id };
 }
 
-// Met lifecycle.afterCommit gaan tokenverwijdering en mail pas na commit van de route-transactie (een trage mailserver
-// houdt dan geen transactie vast); de controles blijven synchroon en gooien vóór er iets geregistreerd wordt.
-export async function reinviteUser(
-  auth: Auth,
-  userId: string,
-  lifecycle?: Pick<InvitationLifecycle, 'afterCommit'>,
-): Promise<void> {
+// Opnieuw uitnodigen (spec mail-outbox, deel B, outbox/AC-21): na de controles gaan de oude reset-tokens direct weg, vóór de
+// commit van de route. Na de commit kan de worker de nieuwe rij al geclaimd en een token gemaakt hebben; een delete na de
+// commit zou dat nieuwe token wissen. De route zet daarna de rij in de outbox; de worker maakt de link en verstuurt.
+export async function reinviteUser(auth: Auth, userId: string): Promise<void> {
   const context = await auth.$context;
   const user = await context.internalAdapter.findUserById(userId);
   if (user === null) throw new AccountNotFoundError();
   if ((await context.internalAdapter.findCredentialAccount(userId)) !== null) throw new AccountAlreadyActiveError();
-  const resend = () => replaceResetToken(auth, user);
-  if (lifecycle === undefined) await resend();
-  else lifecycle.afterCommit(resend);
+  await deleteResetTokens(auth, userId);
 }
 
-// Alleen de nieuwste link werkt: oude reset-tokens van deze gebruiker gaan eerst weg, dan een nieuwe via de reset-flow.
-async function replaceResetToken(auth: Auth, user: { readonly id: string; readonly email: string }): Promise<void> {
+// Alleen de nieuwste link werkt: de reset-tokens (uitnodiging of resetlink) van deze gebruiker gaan weg.
+export async function deleteResetTokens(auth: Auth, userId: string): Promise<void> {
   const context = await auth.$context;
   await context.adapter.deleteMany({
     model: 'verification',
     where: [
-      { field: 'value', value: user.id },
+      { field: 'value', value: userId },
       { field: 'identifier', operator: 'starts_with', value: 'reset-password:' },
     ],
   });
-  await auth.api.requestPasswordReset({ body: { email: user.email } });
 }
 
-// Resetlink voor een actief account (spec accountbeheer-uitbreiding, accounts/AC-16): de route toetst eerst de status in
-// app.accounts. Zoals reinviteUser: tokens weg, aanmaken en mail na commit; sendResetPassword (reset-password.ts) kiest de
-// resetmail met de korte TTL omdat het account een credential heeft.
-export async function sendResetLink(
-  auth: Auth,
-  userId: string,
-  lifecycle?: Pick<InvitationLifecycle, 'afterCommit'>,
-): Promise<void> {
+// Resetlink voor een actief account (spec accountbeheer-uitbreiding, accounts/AC-16; spec mail-outbox, deel D): de route toetst
+// eerst de status in app.accounts. Hier alleen het bestaan en de oude reset-tokens weg, direct vóór de commit van de route: een
+// delete na de commit kon het token wissen dat de worker net maakte. De route zet daarna de rij in de mail-outbox; de worker
+// maakt de link en verstuurt de resetmail (sendCoreMail in core-mail.ts).
+export async function sendResetLink(auth: Auth, userId: string): Promise<void> {
   const context = await auth.$context;
   const user = await context.internalAdapter.findUserById(userId);
   if (user === null) throw new AccountNotFoundError();
-  const send = () => replaceResetToken(auth, user);
-  if (lifecycle === undefined) await send();
-  else lifecycle.afterCommit(send);
+  await deleteResetTokens(auth, userId);
 }
 
 // Uitnodiging intrekken (spec accountbeheer-uitbreiding, accounts/AC-15): de transactie staat in revoke-invitation.ts. Een

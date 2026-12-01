@@ -35,6 +35,7 @@ const accountRow = z.object({
   laatstIngelogd: z.string().nullable(),
   gedeactiveerd: z.boolean(),
   geblokkeerd: z.boolean(),
+  invitation: z.enum(['queued', 'sent', 'failed']).nullable(),
 });
 
 type Sort = (typeof ACCOUNT_SORTS)[number];
@@ -57,6 +58,8 @@ const STATUS_LABEL = {
   blocked: 'geblokkeerd',
   deactivated: 'gedeactiveerd',
 } as const;
+
+const INVITATION_LABEL = { queued: 'wachtrij', sent: 'verstuurd', failed: 'mislukt' } as const;
 
 const naamKey = sql<string>`lower(${appAccounts.name})`;
 const aangemaaktKey = sql<string>`to_json(${appAccounts.createdAt}) #>> '{}'`;
@@ -93,6 +96,7 @@ export const accountsListRoute = defineRoute(accountsListContract, async ({ inpu
       laatstIngelogd: sql<string | null>`to_json(${appAccounts.lastLoginAt}) #>> '{}'`,
       gedeactiveerd: sql<boolean>`${appAccounts.deactivatedAt} is not null`,
       geblokkeerd: sql<boolean>`${appAccounts.blockedAt} is not null`,
+      invitation: appAccounts.invitation,
     })
     .from(appAccounts)
     .where(conditions.length === 0 ? undefined : and(...conditions))
@@ -112,6 +116,7 @@ export const accountsListRoute = defineRoute(accountsListContract, async ({ inpu
       laatstIngelogd: row.laatstIngelogd,
       gedeactiveerd: row.gedeactiveerd,
       geblokkeerd: row.geblokkeerd,
+      uitnodiging: row.invitation === null ? null : INVITATION_LABEL[row.invitation],
     })),
     nextCursor:
       rows.length > ACCOUNTS_PAGE_SIZE && last !== undefined
@@ -120,24 +125,28 @@ export const accountsListRoute = defineRoute(accountsListContract, async ({ inpu
   };
 });
 
-// De rol en de auditregel gaan in de transactie van de admin (app.assign_role en app.audit_account_action eisen een admin met
-// MFA); mail pas na commit, een half auth-account opruimen pas na rollback (spec audit-log, OV-C2).
-export const inviteRoute = defineRoute(inviteContract, async ({ input, tx, services, afterCommit, afterRollback }) => {
+// De rol, de auditregel en de rij in de mail-outbox gaan in de transactie van de admin (app.assign_role,
+// app.audit_account_action en app.enqueue_mail eisen een admin met MFA); de worker verstuurt de mail (spec mail-outbox, deel B).
+// Een half auth-account opruimen pas na rollback (spec audit-log, OV-C2).
+export const inviteRoute = defineRoute(inviteContract, async ({ input, tx, services, afterRollback }) => {
   const { userId } = await services.invitations.invite(
     { name: input.naam, email: input.email },
     async (id) => {
       await tx.execute(sql`select app.assign_role(${id}, ${input.rol})`);
       await tx.execute(sql`select app.audit_account_action('core.account.invite', ${id})`);
+      await tx.execute(sql`select app.enqueue_mail('core.invitation', ${id})`);
     },
-    { afterCommit, afterRollback },
+    { afterRollback },
   );
   return { id: userId };
 });
 
-// De regel staat vóór de service: NOT_FOUND of ALREADY_ACTIVE rolt de transactie terug, dus ook de regel.
-export const reinviteRoute = defineRoute(reinviteContract, async ({ input, tx, services, afterCommit }) => {
+// De regel staat vóór de service: NOT_FOUND of ALREADY_ACTIVE rolt de transactie terug, dus ook de regel. De service wist de
+// oude links al vóór de commit (spec mail-outbox, deel B); daarna de rij in de outbox (of een wachtende rij die nu gaat).
+export const reinviteRoute = defineRoute(reinviteContract, async ({ input, tx, services }) => {
   await tx.execute(sql`select app.audit_account_action('core.account.reinvite', ${input.id})`);
-  await services.invitations.reinvite(input.id, { afterCommit });
+  await services.invitations.reinvite(input.id);
+  await tx.execute(sql`select app.enqueue_mail('core.invitation', ${input.id})`);
   return null;
 });
 
@@ -160,14 +169,15 @@ export const revokeInvitationRoute = defineRoute(revokeInvitationContract, async
 
 // Resetlink sturen (spec accountbeheer-uitbreiding, RLS-vangnet): de service draait als auth_service buiten RLS, dus eerst de rij
 // uit app.accounts in de transactie van de admin met MFA. Alleen 'active' gaat door; de auditregel staat vóór de service, zoals
-// bij reinviteRoute. Tokens weg, aanmaken en mail pas na commit (afterCommit).
+// bij reinviteRoute. De service wist de oude tokens direct; de rij in de mail-outbox (core.password_reset) volgt in dezelfde
+// transactie, de worker maakt de link en verstuurt (spec mail-outbox, deel D).
 const RESET_REFUSAL = {
   invited: 'ACCOUNT_INVITED',
   blocked: 'ACCOUNT_BLOCKED',
   deactivated: 'ACCOUNT_DEACTIVATED',
 } as const;
 
-export const resetLinkRoute = defineRoute(resetLinkContract, async ({ input, tx, services, afterCommit }) => {
+export const resetLinkRoute = defineRoute(resetLinkContract, async ({ input, tx, services }) => {
   const [row] = await tx
     .select({ status: appAccounts.status })
     .from(appAccounts)
@@ -177,7 +187,8 @@ export const resetLinkRoute = defineRoute(resetLinkContract, async ({ input, tx,
   const status = accountRow.shape.status.parse(row.status);
   if (status !== 'active') throw new AppError(RESET_REFUSAL[status]);
   await tx.execute(sql`select app.audit_account_action('core.account.reset_link', ${input.id})`);
-  await services.invitations.sendResetLink(input.id, { afterCommit });
+  await services.invitations.sendResetLink(input.id);
+  await tx.execute(sql`select app.enqueue_mail('core.password_reset', ${input.id})`);
   return null;
 });
 

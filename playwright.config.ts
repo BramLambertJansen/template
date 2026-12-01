@@ -22,7 +22,15 @@ export default defineConfig({
   // De helft van de cores, hooguit 4: elke worker draait een eigen Chromium naast de API en Vite.
   workers: weinigGeheugen() ? 1 : Math.min(4, Math.max(1, Math.floor(availableParallelism() / 2))),
   // Overgangen ingekort (styles/index.css): axe meet anders kleuren halverwege transition-colors (flaky contrast).
-  use: { baseURL, reducedMotion: 'reduce' },
+  // In de runner bij een rode test een trace (DOM, netwerk, console per stap) en een screenshot in outputDir; CI uploadt die
+  // als runner-output-<n>. Zo is een instabiele test na één keer rood te verklaren, zonder hem lokaal te herhalen. Zonder
+  // screencast in de trace: dat is het duurste deel van de opname, die bij elke test meeloopt. Geen retries: die verbergen
+  // instabiliteit.
+  use: {
+    baseURL,
+    reducedMotion: 'reduce',
+    ...(inRunner ? { trace: { mode: 'retain-on-failure', screenshots: false }, screenshot: 'only-on-failure' } : {}),
+  },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
   ...(outputDir === undefined ? {} : { outputDir: `${outputDir}/test-results` }),
   ...(shard === undefined ? {} : { shard: { current: Number(shard), total: 2 } }),

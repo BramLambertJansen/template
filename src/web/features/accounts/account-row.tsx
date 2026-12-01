@@ -12,7 +12,10 @@ export function accountStatusText(account: Account): string {
     ...(account.geblokkeerd ? [copy.accounts.statuses.geblokkeerd] : []),
     ...(account.gedeactiveerd ? [copy.accounts.statuses.gedeactiveerd] : []),
   ];
-  return labels.length === 0 ? copy.accounts.statuses[account.status] : labels.join(', ');
+  if (labels.length > 0) return labels.join(', ');
+  if (account.status === 'uitgenodigd' && account.uitnodiging === 'wachtrij') return copy.accounts.invitationQueued;
+  if (account.status === 'uitgenodigd' && account.uitnodiging === 'mislukt') return copy.accounts.invitationFailed;
+  return copy.accounts.statuses[account.status];
 }
 
 export function AccountRow({

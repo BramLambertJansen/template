@@ -4,7 +4,7 @@ import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
 // Spec semantische-tokens/AC-16: de open sheet-dialoog (hoofdmenu op een smal scherm) gebruikt --motion-normal (0,2 s);
-// met prefers-reduced-motion kort de globale regel elke overgang in tot 0,01 ms. De sheet bestaat alleen onder md, dus
+// met prefers-reduced-motion zet de globale regel elke overgang op 0 s (de AC eist ≤ 0,01 ms). De sheet bestaat alleen onder md, dus
 // alleen op 375 px.
 async function openSheet(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));

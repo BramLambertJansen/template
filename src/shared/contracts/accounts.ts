@@ -35,6 +35,8 @@ export const accountItem = z
     laatstIngelogd: z.iso.datetime({ offset: true }).nullable(),
     gedeactiveerd: z.boolean(),
     geblokkeerd: z.boolean(),
+    // Status van de nieuwste uitnodigingsmail (spec mail-outbox, deel C); null voor een account dat niet uitgenodigd is.
+    uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable(),
   })
   .strict();
 
@@ -124,7 +126,7 @@ export const revokeInvitationContract = defineContract({
   rateLimit: 'duur',
 });
 
-// Resetlink sturen (spec accountbeheer-uitbreiding, accounts/AC-16): alleen een actief account; de mail gaat na commit.
+// Resetlink sturen (spec accountbeheer-uitbreiding, accounts/AC-16): alleen een actief account; de mail gaat via de mail-outbox (spec mail-outbox, deel D).
 export const resetLinkContract = defineContract({
   method: 'POST',
   path: '/accounts/:id/reset-link',

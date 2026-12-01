@@ -1,9 +1,17 @@
 import { afterAll, describe, expect, test } from 'vitest';
-import { inviteUser } from '../../src/core/api/auth/index.ts';
 import { SESSION_IDLE_SECONDS, SESSION_REFRESH_SECONDS } from '../../src/core/shared/limits.ts';
 import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
 import { createAccountTestApp, NEW_PASSWORD, PASSWORD } from '../api/account-harness.ts';
-import { Browser, freshTotp, latestMailTo, nextTotpStep, tokenFrom, totp, uniqueEmail } from './harness.ts';
+import {
+  Browser,
+  freshTotp,
+  inviteAndSend,
+  latestMailTo,
+  nextTotpStep,
+  tokenFrom,
+  totp,
+  uniqueEmail,
+} from './harness.ts';
 
 const setup = createAccountTestApp();
 const HISTORICAL = new Date('2000-01-01T00:00:00.000Z');
@@ -28,7 +36,7 @@ async function resetLogin(userId: string): Promise<void> {
 describe('account-lifecycle: laatste geslaagde login', () => {
   test('account-lifecycle/AC-1 account-lifecycle/AC-3: uitnodiging heeft geen historie en de beheerder ziet null via het contract', async () => {
     const email = uniqueEmail('login-onbekend');
-    const invitation = await inviteUser(setup.auth, { name: 'Zonder Login', email });
+    const invitation = await inviteAndSend(setup.auth, { name: 'Zonder Login', email });
     await setup.migrator.query("select app.assign_role($1, 'user')", [invitation.userId]);
     const admin = await setup.account('admin', 'Loginhistorie Beheerder');
     await setup.enableTotp(admin.browser);

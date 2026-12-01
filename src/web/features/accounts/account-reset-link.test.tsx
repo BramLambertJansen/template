@@ -10,7 +10,8 @@ import { AccountRow } from './account-row.tsx';
 import { accountKeys } from './queries.ts';
 import { RevokeInvitationHost } from './revoke-invitation-dialog.tsx';
 
-// Resetlink sturen in de accountlijst (spec accountbeheer-uitbreiding, accounts/AC-16 en het webdeel van accounts/AC-19): de
+// Resetlink sturen in de accountlijst (spec accountbeheer-uitbreiding, accounts/AC-16 en het webdeel van accounts/AC-19; de
+// meldingstekst volgt spec mail-outbox, outbox/AC-44): de
 // volgorde van de menu-items, de eigen rij, de ConfirmDialog met zijn eigen ACCOUNT_DEACTIVATED-tekst. Het scherm loopt via
 // AccountRow met de echte api-client; fetch is nagebootst.
 type Account = z.output<typeof accountItem>;
@@ -25,6 +26,7 @@ const ACTIVE: Account = {
   laatstIngelogd: null,
   gedeactiveerd: false,
   geblokkeerd: false,
+  uitnodiging: null,
 };
 
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
@@ -131,7 +133,7 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
     expect(calls).toStrictEqual([]);
   });
 
-  test('accounts/AC-16: bevestigen stuurt POST /api/accounts/:id/reset-link, sluit de dialoog en meldt "Resetlink verstuurd naar {email}."', async () => {
+  test('accounts/AC-16 en outbox/AC-44: bevestigen stuurt POST /api/accounts/:id/reset-link, sluit de dialoog en meldt "Resetlink voor {email} staat klaar om te versturen."', async () => {
     const calls = stubApi(200, null);
     const { onMessage } = show();
     const dialog = await openResetDialog();
@@ -143,7 +145,10 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
       expect(calls).toStrictEqual([{ url: '/api/accounts/account-1/reset-link', method: 'POST' }]);
     });
     await waitFor(() => {
-      expect(onMessage).toHaveBeenLastCalledWith({ tone: 'info', text: 'Resetlink verstuurd naar anna@example.test.' });
+      expect(onMessage).toHaveBeenLastCalledWith({
+        tone: 'info',
+        text: 'Resetlink voor anna@example.test staat klaar om te versturen.',
+      });
     });
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });

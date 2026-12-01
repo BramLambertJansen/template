@@ -5,6 +5,7 @@ import { format } from '../src/core/web/lib/format.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
+import { armFileChooser } from './support/file-chooser.ts';
 
 // Bestandsopslag, deel B (spec bestandsopslag, AC-7, AC-17, AC-22 en de UI-meldingen van AC-8 en AC-9): /bestanden tegen de echte
 // stack met CSP aan en de lokale adapter achter /api/dev/files/<token>; axe op 375 en 1280 px. Elke test een eigen gebruiker.
@@ -129,7 +130,9 @@ test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskie
   const field = dialog(page).getByLabel('Bestand');
   await expect(field).toBeFocused();
   // Enter op het bestandsveld opent de bestandskiezer van de browser; een toetsenbordgebruiker kiest daar het bestand.
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
+  const fileChooser = await armFileChooser(page);
+  await page.keyboard.press('Enter');
+  const chooser = await fileChooser.opened;
   await chooser.setFiles(pdf('toetsenbord.pdf', 3072));
 
   const submit = dialog(page).getByRole('button', { name: 'Uploaden', exact: true });

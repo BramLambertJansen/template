@@ -14,6 +14,7 @@ Letterlijk uit `docs/framework.md`; bij verschil wint het regelboek.
 - **R-DB-01** Rollen: `app_migrator` (eigenaar, geen superuser), `app_authenticated` (NOLOGIN), `api_user` (NOINHERIT, alleen `SET LOCAL ROLE app_authenticated`), `auth_service`, `app_definer` (NOLOGIN, eigenaar security definer), `app_jobs` (LOGIN, NOINHERIT, achtergrondtaken: geen tabelrechten, alleen `execute` op functies van klasse `job`, niets op `better_auth`); rollen nooit in migraties maar in `db/init/` en het runbook `docs/operations/rollen.md` (0042, 0050)
 - **R-DB-05** Elke tabel in `public` of `app` (behalve `public.schema_migrations`), nooit in `better_auth` of `tap`: RLS aan en `FORCE`, expliciete grants met alleen nodige rechten in dezelfde migratie (nooit TRUNCATE, REFERENCES, TRIGGER; PUBLIC niets), policies met `(select app.current_user_id())`, per policy pgTAP-test op naam (0042)
 - **R-DB-17** Bewaarcatalogus `app.retention`: elke tabel in `public` en `app` heeft rij; `app.retention_cutoff()` enige bron voor termijnen in policies en triggers; uitzondering op R-DB-05: migratie die tabel aanmaakt zet `app.retention` `no force`, voegt alleen die rij in, dan `force` (0051)
+- **R-JOB-05** `app.mail_outbox`: RLS geforceerd, alleen `app_definer` via policies; geen adres-, link- of tokentekst in een rij (core-mail: `{kind, user_id}`, `recipient` alleen voor een app-mail tot verzenden), `last_error` alleen een code uit de vaste lijst, nooit tekst van de mailserver; erin alleen via `app.enqueue_mail` of een eigen security definer per mailsoort, in de transactie van de aanvrager; verzenden door de taak `core.mail` at-least-once met lease, begrensde pogingen en definitieve foutstatus, de link pas bij verzenden (`sendCoreMail`, `src/core/api/auth`); de log van taak en Better Auth bevat geen adres, link of SMTP-tekst (0050)
 - **R-TEST-05** CSRF-wijziging heeft matrix uit ADR 0041 als tests; hooks hebben tabeltests; pgTAP begint (na `begin;` en psql-metaregels) met `set search_path = tap, public`, `select plan(n)` vóór de eerste `set local role`, geen `no_plan()` (strikt in `pnpm ratchet`); screenshot-baselines alleen in gepinde Playwright-image (0041, 0045)
 - **R-CODE-10** Bestanden kebab-case, componenten PascalCase, tabellen en kolommen snake_case; UI Nederlands, code, commits, branches Engels; uitzondering alleen voor de harness: bestanden onder `scripts/`, `rails/`, `.claude/` en `.github/`, de tests van de harness, `pnpm`-scriptnamen, lintregelnamen `rails/*` en sleutels in `.claude/*.json` mogen Nederlands zijn; productcode (`src/`, `db/`, `deploy/`, `e2e/`) blijft Engels; documentatie (`docs/`, proza) valt niet onder deze regel (fw)
 - **R-CODE-07** Bedragen in gehele centen (`Cents`); tijd `timestamptz`/ISO-string; formatteren alleen via `lib/format.ts`; grenzen alleen uit `limits.ts` (CHECK met zelfde waarde krijgt gelijkheidstest) (0040)
@@ -52,6 +53,7 @@ als `app_migrator` en wordt alleen in `test/` gemaakt).
 
 ## Besloten, nog niet gebouwd
 
-Nog niet: `app.mail_outbox` (ST-03, spec mail-outbox) en `app.delete_account` (ST-05). De eisen staan bij die roadmap-items
-(R-DOC-10). Gebouwd in ST-03: rol `app_jobs` (runbook `docs/operations/rollen.md`), `withJob()` en `checkJobsDatabase()`,
-`app.retention_targets()` en `app.purge_expired` (klasse `job`).
+Nog niet: `app.delete_account` (ST-05). De eisen staan bij dat roadmap-item (R-DOC-10). Gebouwd in ST-03: rol `app_jobs`
+(runbook `docs/operations/rollen.md`), `withJob()` en `checkJobsDatabase()`, `app.retention_targets()` en `app.purge_expired`
+(klasse `job`), en de mail-outbox `app.mail_outbox` met `app.enqueue_mail` (klasse `client`) en `app.claim_mail`,
+`app.mark_mail_sent`, `app.mark_mail_failed` (klasse `job`; R-JOB-05, runbook `docs/operations/mail-outbox.md`).

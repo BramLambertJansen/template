@@ -1,6 +1,5 @@
 import { afterAll, describe, expect, test } from 'vitest';
-import { Browser, latestMailTo, uniqueEmail } from '../auth/harness.ts';
-import { inviteUser } from '../../src/core/api/auth/index.ts';
+import { Browser, inviteAndSend, latestMailTo, uniqueEmail } from '../auth/harness.ts';
 import { MAX_NAME_LENGTH } from '../../src/shared/limits.ts';
 import { createAccountTestApp, json, NEW_PASSWORD, PASSWORD } from './account-harness.ts';
 
@@ -201,7 +200,7 @@ describe('dichte paden (eigen-account/AC-13)', () => {
 
   test('anoniem: send-verification-email voor een uitgenodigd account geeft 404 en geen mail', async () => {
     const email = uniqueEmail('uitgenodigd');
-    await inviteUser(t.auth, { name: 'Uitgenodigd', email });
+    await inviteAndSend(t.auth, { name: 'Uitgenodigd', email });
     const invitation = await latestMailTo(email);
 
     const response = await new Browser(t.app).post('/api/auth/send-verification-email', { email });

@@ -27,18 +27,23 @@ function text(value) {
   return typeof value === 'string' ? value : undefined;
 }
 
-/** De dichtstbijzijnde map met `.git` vanaf `cwd`; null buiten een repo. @param {string} cwd */
-export function repoRoot(cwd) {
-  for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
-    if (existsSync(path.join(dir, '.git'))) return dir;
-    if (path.dirname(dir) === dir) return null;
+const SYMBOLIC_HEAD = /^ref:[ \t]*refs\/([^\r\n]+)$/;
+const DETACHED_HEAD = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
+const INVALID_REF_SYNTAX = /[~^:?*[\\]|\.\.|@\{|\.$/;
+
+/** Controleer Git-refnamen zonder een Git-proces. Vaste spaties zijn geldig. @param {string} head */
+function symbolicRef(head) {
+  const ref = SYMBOLIC_HEAD.exec(head)?.[1];
+  if (ref === undefined || INVALID_REF_SYNTAX.test(ref)) return undefined;
+  if (ref.split('/').some((part) => part === '' || part.startsWith('.') || part.endsWith('.lock'))) return undefined;
+  for (const char of ref) {
+    const code = char.charCodeAt(0);
+    if (code <= 0x20 || code === 0x7f) return undefined;
   }
+  return ref;
 }
 
-/**
- * De git-dir van `root`; een worktree (`.git` als bestand) volgt `gitdir:`. Leest direct, zonder stat vooraf: `EISDIR`
- * betekent een gewone checkout (de map zelf), elke andere fout gaat door. @param {string} root
- */
+/** De Git-map zelf of het doel van een worktree-verwijzing. Lees direct (codeql-bewaking/AC-4). @param {string} root */
 function gitDir(root) {
   const dir = path.join(root, '.git');
   /** @type {string} */
@@ -49,8 +54,34 @@ function gitDir(root) {
     if (error instanceof Error && 'code' in error && error.code === 'EISDIR') return dir;
     throw error;
   }
-  const verwijzing = /^gitdir:\s*(.+)$/m.exec(inhoud)?.[1]?.trim() ?? '';
-  return path.resolve(root, verwijzing);
+  const verwijzing = /^gitdir: ([^\r\n]+)$/.exec(inhoud.replace(/[ \t\r\n]+$/, ''))?.[1];
+  return verwijzing === undefined ? null : path.resolve(root, verwijzing);
+}
+
+/** Een leeg sandbox-mountpoint met de naam `.git` is geen checkout. @param {string} root */
+function readRepo(root) {
+  try {
+    const dir = gitDir(root);
+    if (dir === null) return null;
+    const head = readFileSync(path.join(dir, 'HEAD'), 'utf8').replace(/[ \t\r\n]+$/, '');
+    return symbolicRef(head) !== undefined || DETACHED_HEAD.test(head) ? { root, dir, head } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** @param {string} cwd */
+function findRepo(cwd) {
+  for (let root = path.resolve(cwd); ; root = path.dirname(root)) {
+    const repo = readRepo(root);
+    if (repo !== null) return repo;
+    if (path.dirname(root) === root) return null;
+  }
+}
+
+/** De dichtstbijzijnde checkout vanaf `cwd`; null buiten een repo. @param {string} cwd */
+export function repoRoot(cwd) {
+  return findRepo(cwd)?.root ?? null;
 }
 
 /** De gedeelde git-dir: `<gitdir>/commondir` als die bestaat (een worktree), anders de git-dir zelf. @param {string} dir */
@@ -59,17 +90,17 @@ function commonDir(dir) {
   return existsSync(bestand) ? path.resolve(dir, readFileSync(bestand, 'utf8').trim()) : dir;
 }
 
+/** @param {string | undefined} head */
+function branchFromHead(head) {
+  if (head === undefined) return 'onbekend';
+  const ref = symbolicRef(head);
+  if (ref?.startsWith('heads/')) return ref.slice('heads/'.length);
+  return DETACHED_HEAD.test(head) ? 'detached' : 'onbekend';
+}
+
 /** Branch uit `HEAD` in de git-dir, zonder git-proces. @param {string | null} root */
 export function branch(root) {
-  if (root === null) return 'onbekend';
-  try {
-    const head = readFileSync(path.join(gitDir(root), 'HEAD'), 'utf8').trim();
-    const ref = /^ref: refs\/heads\/(.+)$/.exec(head)?.[1];
-    if (ref !== undefined) return ref;
-    return /^[0-9a-f]{40,64}$/.test(head) ? 'detached' : 'onbekend';
-  } catch {
-    return 'onbekend';
-  }
+  return branchFromHead(root === null ? undefined : readRepo(root)?.head);
 }
 
 /** Bash: hoogstens twee veilige woorden (het tweede alleen na een programma uit SUBCOMMANDO); `X=..` kan een geheim zijn. @param {string} command */
@@ -130,7 +161,7 @@ function basisVelden(p, e, nu) {
     t: nu.toISOString(),
     e,
     s: sessieId(p['session_id']),
-    b: branch(repoRoot(payloadCwd(p))),
+    b: branchFromHead(findRepo(payloadCwd(p))?.head),
     a: text(p['agent_type']) ?? 'hoofdsessie',
   };
 }
@@ -183,8 +214,8 @@ export function regel(payload, nu) {
 export function opslagmap(cwd, env) {
   const eigen = env['METING_DIR'];
   if (eigen !== undefined && eigen !== '') return eigen;
-  const root = repoRoot(cwd);
-  return root === null ? null : path.join(commonDir(gitDir(root)), 'agent-meting');
+  const repo = findRepo(cwd);
+  return repo === null ? null : path.join(commonDir(repo.dir), 'agent-meting');
 }
 
 /**

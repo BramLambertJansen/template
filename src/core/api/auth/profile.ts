@@ -1,6 +1,7 @@
 import { APIError } from 'better-auth/api';
 import { z } from 'zod';
 import { EMAIL_CHANGE_TTL_SECONDS } from '../../shared/limits.ts';
+import { logUnexpectedError } from '../http/safe-error-log.ts';
 import type { Auth } from './auth.ts';
 import { emailLinkKey, signedPart } from './one-time-use.ts';
 import { describeDevice } from './user-agent.ts';
@@ -149,9 +150,15 @@ export async function confirmEmail(auth: Auth, input: ConfirmEmailInput): Promis
   if (step === 'nieuw') {
     await revokeOtherSessions(auth, input);
     // Een mislukte melding maakt de wijziging niet ongedaan: het adres is al gewijzigd.
-    await auth.mailing?.changed({ name: input.name, email: oldEmail }, newEmail).catch((error: unknown) => {
-      console.warn(`e-mailwijziging: melding aan het oude adres mislukt (${String(error)})`);
-    });
+    try {
+      await auth.mailing?.changed({ name: input.name, email: oldEmail }, newEmail);
+    } catch (error) {
+      logUnexpectedError(
+        { label: 'e-mailwijziging: melding aan het oude adres mislukt' },
+        error,
+        console.warn.bind(console),
+      );
+    }
   }
   return step;
 }

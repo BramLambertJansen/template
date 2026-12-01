@@ -134,11 +134,13 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   (geen exactly-once-claim).
   **Stand:** runner, rol `app_jobs` en opruimen zijn gebouwd (spec [achtergrondtaken](template/specs/achtergrondtaken.md), deel A–D;
   bewijs per AC in `test/jobs/*.int.test.ts`, `db/tests/app_jobs.sql`, `db/tests/purge_expired.sql`, `src/core/api/jobs/*.test.ts`);
-  de eisen R-JOB-04 (was R-JOB-01), R-JOB-02 en de opstartcontrole (R-DEPLOY-01) staan nu in het regelboek. Open: de mail-outbox (spec
-  [mail-outbox](template/specs/mail-outbox.md)) met lease, retries en het herstelrunbook voor mail.
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): `app.mail_outbox`: RLS geforceerd, geen link of token in payload, foutcode zonder adressen; erin alleen via `app.enqueue_mail` (security definer, definer per mailsoort); at-least-once met lease, link pas bij verzenden (was R-JOB-03).
+  de eisen R-JOB-04 (was R-JOB-01), R-JOB-02 en de opstartcontrole (R-DEPLOY-01) staan nu in het regelboek. Mail-outbox (spec
+  [mail-outbox](template/specs/mail-outbox.md)): deel A (tabel, `app.enqueue_mail`, claim/markeer-functies, kolom `invitation`) en
+  deel B (taak `core.mail` met lease en begrensde pogingen, uitnodigen via de outbox, herstelrunbook `docs/operations/mail-outbox.md`)
+  zijn gebouwd; de eisen staan als R-JOB-05 (was R-JOB-03) in het regelboek. Ook deel C (status in de accountlijst) en deel D
+  (resetlink via de outbox; bewijs `test/api/mail-outbox-reset.int.test.ts`) zijn gebouwd.
   aanleiding: `docs/template/adr/0050-achtergrondtaken-en-mail-outbox.md`
-- [ ] **ST-05 (P0) — AVG: privacymechanisme, export en verwijderen** ([ADR 0051](template/adr/0051-audit-log-en-avg.md)). Mechanisme in core, inhoud per app.
+- [ ] **ST-05 (P0) — AVG: privacymechanisme, export en verwijderen** ([ADR 0051](template/adr/0051-audit-log-en-avg.md); spec [privacy](template/specs/privacy.md), delen A–C). Mechanisme in core, inhoud per app.
   **Werk:** bewaarcatalogus, FK-invarianten, eigen export, admin-verwijdering en app-registratie van exporters en erasers, in de volgorde van
   ADR 0020. Accountverwijdering en audit blijven in één transactie (geen tweede verbinding op dezelfde laatste-admin-lock). Exporters filteren
   expliciet op eigenaar, ook als RLS gedeelde data toelaat. Valideer bewaartermijnen en retention-kolommen; catalogusregistratie ook in de
@@ -176,8 +178,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   **Werk:** één module in core met lagen api, shared en web, door de template onderhouden; de app registreert routes, services, permissies en schermen in
   haar compositie-roots en kiest pad en navigatie. Core krijgt een eigen gegenereerd schema uit de core-migraties en importeert niets uit
   `src/api/db/schema.ts`. Eerst de accountlijst (contract, permissie, query via `tx`, RLS, API-client, scherm), dan de overige flows.
-  Vervolgpunt (uit ST-04): een eventueel `/admin/audit` krijgt pas in deze module een eigen spec, na een wijziging van ADR 0051 punt 7
-  (nu geen scherm in de template); namen en "verwijderd account" hangen af van ST-05.
+  De beheeroverzichten van ST-22 (ook het auditscherm, ADR 0115) gaan als startcode mee in deze module.
   **Afhankelijkheden:** ST-16; besluit-PR met ADR (A1: contract tussen zones) dat R-LAAG-01, R-DB-12 met ADR 0042 en R-WEB-05 herziet, daarna spec en bouw.
   **Klaar als:** HTTP-paden, contracten, foutcodes en teksten ongewijzigd; bestaande contract- en integratietests groen; core importeert geen app-code;
   de browserbundel bevat geen API-code; een template-update in de proef-app conflicteert niet in accountbestanden.
@@ -265,6 +266,22 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   **Afhankelijkheden:** app-thema A vóór schillen A; stijlladder na beide.
   **Klaar als:** de AC's van de drie specs hebben een test; een app krijgt een eigen uitstraling zonder `src/core` te wijzigen.
   aanleiding: `docs/template/specs/app-thema.md` (verzoek van de eigenaar, 2026-11-23; appstyling voor een eerste echte app)
+- [ ] **ST-22 (P1) — beheeroverzichten: audit log, mail-outbox en achtergrondtaken** ([ADR 0115](template/adr/0115-beheeroverzichten-in-de-template.md)).
+  Drie overzichten met een grid in het beheerdeel, alleen voor een admin met MFA; een vastgelopen mail of taak kan de admin opnieuw
+  starten; applicatielogs blijven bij de host.
+  **Spec:** [beheeroverzichten](template/specs/beheeroverzichten.md) (`goedgekeurd`, deel A–C, namespace `beheer`).
+  **Werk:** één spec met een deel per overzicht: (A) audit log uit `app.audit_log`; (B) taakrondes: nieuwe tabel, schrijven door
+  `app_jobs`, rij in de bewaarcatalogus; (C) mail-outbox: soort, account, toestand, pogingen, foutcode, nooit adres, link of token.
+  Per deel permissie, contract, route, view of functie met policy `to app_definer`, scherm met tabel en filterbalk. In B en C
+  een actie "opnieuw starten" met eigen permissie, auditregel en rate limit (mail: nieuwe rij via `app.enqueue_mail`; taak:
+  verzoek dat de runner oppakt onder dezelfde lock). Risicowerk
+  (rollen en RLS): aparte tester.
+  **Afhankelijkheden:** spec met eigenaargoedkeuring; deel C na deel B van spec mail-outbox (ST-03); namen van verwijderde accounts
+  zoals ADR 0051 punt 7 (tot ST-05 "verwijderd account").
+  **Klaar als:** per overzicht een test per verboden rol (`user`, admin zonder MFA); pgTAP per policy; geen adres, link, token of
+  SMTP-tekst in contract of scherm; opnieuw starten geeft geen dubbele mail of gelijktijdige taakronde en weigert een gelukte rij
+  (racetest); e2e met axe op elk overzicht; een app-auditactie en een app-mailsoort verschijnen zonder core-wijziging.
+  aanleiding: `docs/template/adr/0115-beheeroverzichten-in-de-template.md` (verzoek van de eigenaar, 2026-11-30)
 - [ ] **Omhulsels met opties en xargs-optiewaarden in het rolhek.** `splitCommand` (`rails/hooks/lib/shell.mjs`) stopt bij de eerste optie van een
   omhulsel en kent `setsid`, `timeout` en `stdbuf` niet, zodat `env -i gh …`, `nice -n 1 gh …` en `timeout 9 gh …` voor de hoofdsessie de regels voor
   het label, `@file`/`--input` en `gh alias` ontlopen; `xargsCall` (`rails/hooks/lib/rolhek.mjs`) leest bij een long option of een cluster met waarde
@@ -411,9 +428,9 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   wildcard zijn. Na #656, #657 en #661 zou dit een roadmap-item of leerpunt worden; dat gebeurde niet. AC-17 en AC-18 van de spec
   dekken het gat tot dan. **Klaar als:** een test in `test/security/` faalt met een zoekterm `%` of `_` die als wildcard werkt.
   aanleiding: `docs/template/specs/lijstpagina.md` (OV-6, leerpunt #662)
-- [ ] **Pools sluiten bij een mislukte start.** Mislukt het starten van de server, dan blijven de databasepools open; de spec besloot
-  het gedrag gelijk te houden en het sluiten in een eigen PR te doen. **Klaar als:** een test laat zien dat `runServer` bij een
-  mislukte start de pools sluit.
+- [x] **Pools sluiten bij een mislukte start.** Faalt de jobsdatabasecontrole of het openen van de luisterpoort, dan probeert
+  de server de databasepools en de auth-pool te sluiten en geeft hij de opstartfout door.
+  bewijs: `src/core/api/server/compose-start-failure.test.ts`
   aanleiding: `docs/template/specs/create-server.md` (OV-2, besluit eigenaar 2026-11-15: "een eigen PR")
 - [ ] **Kleine restpunten uit reviews.** Elk klein en zonder eigen spec, als beperkte fix: `REVIEW_COMMENT_API`
   (`rails/hooks/lib/rolhek.mjs`) vangt geen endpoint met dot-segmenten zoals `pulls/./comments/1` (#822); `t.close()` in de

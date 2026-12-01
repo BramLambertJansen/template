@@ -8,9 +8,11 @@ dus met meer instanties draait een batch van een taak er hooguit één tegelijk.
 
 ## Wat de log laat zien
 
-Een geslaagde ronde logt niets. Een mislukte ronde geeft één JSON-regel op stdout:
+Bij een geslaagde ronde logt de runner zelf niets. Taken kunnen eigen gebeurtenissen loggen. Bij een mislukte ronde
+probeert de runner één JSON-regel op stdout te schrijven:
 `{"time":"…","job":"core.purge","outcome":"error","durationMs":12,"errorClass":"DatabaseError:57014"}`. `errorClass` is de
-klasse van de fout en bij een databasefout de SQLSTATE; nooit de melding, SQL of een adres.
+klasse van de fout en bij een databasefout de SQLSTATE. Foutmeldingen, SQL en adressen ontbreken. De runner vangt
+logfouten van de runner en de taken af en wacht niet op de logschrijver (`src/core/api/jobs/runner.ts:44`).
 
 | `errorClass` | Betekenis | Herstel |
 |---|---|---|
@@ -28,7 +30,9 @@ klasse van de fout en bij een databasefout de SQLSTATE; nooit de melding, SQL of
   `SHUTDOWN_TIMEOUT_MS`; daarna breekt het proces af (rollback, zie hierboven).
 - **De server start niet: opstartcontrole faalt.** De server verbindt vóór het starten één keer als `app_jobs` (ADR 0049
   punt 3). Controleer of de rol bestaat, `connect` heeft en of `JOBS_DATABASE_URL` de gegevens van `app_jobs` heeft (niet van
-  een andere rol). Readiness (`GET /api/ready`) hangt hier niet van af.
+  een andere rol). Readiness (`GET /api/ready`) hangt hier niet van af. Faalt deze controle of het openen van de luisterpoort,
+  dan probeert de server zowel de reguliere databasepools als de auth-pool te sluiten. Een fout bij het sluiten verschijnt
+  apart in de log. Het proces geeft de eerdere opstartfout door.
 - **Eén tabel faalt in `core.purge`.** De andere tabellen worden in dezelfde ronde nog opgeruimd; daarna logt de runner de
   eerste fout. Herstel volgens de tabel hierboven.
 - **Opruimen loopt achter** (meer dan `MAX_PURGE_BATCHES_PER_ROUND` × `MAX_PURGE_BATCH` verlopen rijen per tabel). Elke ronde

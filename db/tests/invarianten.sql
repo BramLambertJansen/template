@@ -3,7 +3,7 @@
 -- de query hem vangt. Alles in één transactie die terugdraait.
 begin;
 set search_path = tap, public;
-select plan(59);
+select plan(83);
 
 -- Elke tabel in public en app: RLS aan én geforceerd (uitzondering: public.schema_migrations van dbmate).
 create function pg_temp.zonder_rls() returns setof text language sql stable as $$
@@ -172,6 +172,42 @@ create function pg_temp.audit_log_afwijkingen() returns setof text language sql 
   order by 1
 $$;
 
+-- app.mail_outbox (spec mail-outbox, deel A, outbox/AC-1 en outbox/AC-14): precies de vier policies to app_definer, tabelrechten alleen
+-- select en delete voor app_definer, kolomrechten alleen insert (kind, user_id, recipient) en update van de zeven kolommen van de
+-- worker. De tabel zelf valt al onder de algemene invarianten hierboven (RLS geforceerd, geen TRUNCATE/REFERENCES/TRIGGER) en onder de bewaarcatalogus.
+create function pg_temp.mail_outbox_afwijkingen() returns setof text language sql stable as $$
+  with t as (select to_regclass('app.mail_outbox') as oid)
+  select 'app.mail_outbox ontbreekt' from t where t.oid is null
+  union all
+  select 'extra policy: ' || p.polname from pg_catalog.pg_policy p join t on p.polrelid = t.oid
+  where p.polname not in ('mail_outbox_definer_select', 'mail_outbox_definer_insert', 'mail_outbox_definer_update', 'mail_outbox_definer_delete')
+  union all
+  select 'ontbrekende policy: ' || v.naam from t
+  cross join (values ('mail_outbox_definer_select'), ('mail_outbox_definer_insert'), ('mail_outbox_definer_update'), ('mail_outbox_definer_delete')) v (naam)
+  where t.oid is not null
+    and not exists (select 1 from pg_catalog.pg_policy p where p.polrelid = t.oid and p.polname = v.naam)
+  union all
+  select format('extra grant: %s %s', coalesce(g.rolname, 'PUBLIC'), a.privilege_type)
+  from t join pg_catalog.pg_class c on c.oid = t.oid
+  cross join lateral pg_catalog.aclexplode(coalesce(c.relacl, pg_catalog.acldefault('r', c.relowner))) a
+  left join pg_catalog.pg_roles g on g.oid = a.grantee
+  where a.grantee <> c.relowner
+    and (coalesce(g.rolname, 'PUBLIC')::text, a.privilege_type::text) not in (('app_definer', 'SELECT'), ('app_definer', 'DELETE'))
+  union all
+  select format('extra kolomgrant: %s %s op %s', coalesce(g.rolname, 'PUBLIC'), a.privilege_type, att.attname)
+  from t join pg_catalog.pg_attribute att on att.attrelid = t.oid
+  cross join lateral pg_catalog.aclexplode(att.attacl) a
+  left join pg_catalog.pg_roles g on g.oid = a.grantee
+  where att.attacl is not null
+    and not coalesce(
+      g.rolname = 'app_definer'
+      and ((a.privilege_type = 'INSERT' and att.attname in ('kind', 'user_id', 'recipient'))
+        or (a.privilege_type = 'UPDATE'
+            and att.attname in ('attempts', 'locked_until', 'send_after', 'sent_at', 'failed_at', 'last_error', 'recipient'))),
+      false)
+  order by 1
+$$;
+
 -- app_jobs (spec achtergrondtaken, deel B, jobs/AC-12): geen tabel- of kolomrecht en geen reeksrecht in public, app en
 -- better_auth, geen usage op better_auth, geen create op public of app. plpgsql, zodat het ontbreken van de rol een regel is
 -- en geen afgebroken script. (De rolattributen staan in db/tests/app_jobs.sql.)
@@ -332,6 +368,49 @@ select is(array(select pg_temp.bewaarcatalogus()), array['app.audit_log: keep ko
 select lives_ok($$update app.retention set keep = interval '1 year' where table_name = 'app.audit_log'::regclass$$, 'voorbereiding: de audit log weer 1 jaar');
 select lives_ok($$alter table app.retention force row level security$$, 'voorbereiding: FORCE RLS op app.retention weer aan');
 
+-- Verwijzingen naar een account (spec privacy, deel A, ADR 0051 punt 12, R-DB-14): elke foreign key naar
+-- better_auth."user" is on delete cascade, of on delete set null op kolommen die allemaal null mogen zijn. Anders blokkeert de
+-- verwijzing het verwijderen van een account (restrict, no action), of zet ze een standaardwaarde (set default) die naar een
+-- ander account kan wijzen.
+create function pg_temp.verwijzing_naar_account() returns setof text language sql stable as $$
+  select format('%s: %I.%I.%I', case
+      when k.confdeltype = 'n' then 'on delete set null op een not null-kolom'
+      else 'on delete ' || case k.confdeltype when 'a' then 'no action' when 'r' then 'restrict' when 'd' then 'set default' end
+    end, n.nspname, c.relname, k.conname)
+  from pg_catalog.pg_constraint k
+  join pg_catalog.pg_class c on c.oid = k.conrelid
+  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where k.contype = 'f' and k.confrelid = 'better_auth."user"'::regclass
+    and not (
+      k.confdeltype = 'c'
+      or (k.confdeltype = 'n' and not exists (
+        select 1 from pg_catalog.pg_attribute a
+        where a.attrelid = k.conrelid and a.attnum = any (k.conkey) and a.attnotnull
+      ))
+    )
+  order by 1
+$$;
+
+-- privacy/AC-1: de invariant is leeg, en vangt restrict, no action, set default en set null op een not null-kolom.
+select is(array(select pg_temp.verwijzing_naar_account()), '{}'::text[], 'verwijzing naar een account: elke foreign key naar better_auth.user is cascade of set null op een nullable kolom (privacy/AC-1)');
+create table app.verwijzing_probe (user_id text constraint verwijzing_probe_fk references better_auth."user" (id) on delete restrict);
+select is(array(select pg_temp.verwijzing_naar_account()), array['on delete restrict: app.verwijzing_probe.verwijzing_probe_fk'], 'controle: on delete restrict wordt gevangen (privacy/AC-1)');
+alter table app.verwijzing_probe drop constraint verwijzing_probe_fk,
+  add constraint verwijzing_probe_fk foreign key (user_id) references better_auth."user" (id);
+select is(array(select pg_temp.verwijzing_naar_account()), array['on delete no action: app.verwijzing_probe.verwijzing_probe_fk'], 'controle: on delete no action wordt gevangen (privacy/AC-1)');
+alter table app.verwijzing_probe drop constraint verwijzing_probe_fk,
+  add constraint verwijzing_probe_fk foreign key (user_id) references better_auth."user" (id) on delete set default;
+select is(array(select pg_temp.verwijzing_naar_account()), array['on delete set default: app.verwijzing_probe.verwijzing_probe_fk'], 'controle: on delete set default wordt gevangen (privacy/AC-1)');
+alter table app.verwijzing_probe drop constraint verwijzing_probe_fk,
+  add constraint verwijzing_probe_fk foreign key (user_id) references better_auth."user" (id) on delete set null;
+select is(array(select pg_temp.verwijzing_naar_account()), '{}'::text[], 'controle: on delete set null op een nullable kolom is in orde (privacy/AC-1)');
+alter table app.verwijzing_probe alter column user_id set not null;
+select is(array(select pg_temp.verwijzing_naar_account()), array['on delete set null op een not null-kolom: app.verwijzing_probe.verwijzing_probe_fk'], 'controle: on delete set null op een not null-kolom wordt gevangen (privacy/AC-1)');
+alter table app.verwijzing_probe drop constraint verwijzing_probe_fk,
+  add constraint verwijzing_probe_fk foreign key (user_id) references better_auth."user" (id) on delete cascade;
+select is(array(select pg_temp.verwijzing_naar_account()), '{}'::text[], 'controle: on delete cascade is in orde (privacy/AC-1)');
+drop table app.verwijzing_probe;
+
 -- Controle: elke invariant vangt een opzettelijke fout.
 create table app.invariant_probe (id integer primary key);
 alter table app.invariant_probe enable row level security;
@@ -465,6 +544,40 @@ grant usage on schema better_auth to app_jobs;
 select is(array(select pg_temp.app_jobs_rechten()), array['usage op schema better_auth'], 'controle: usage op better_auth voor app_jobs wordt gevangen (jobs/AC-12)');
 revoke usage on schema better_auth from app_jobs;
 select is(array(select pg_temp.app_jobs_rechten()), '{}'::text[], 'controle: na het intrekken is de app_jobs-invariant weer leeg');
+
+-- Controle app.mail_outbox (outbox/AC-1, outbox/AC-14): een extra policy, een extra tabelgrant en een extra kolomgrant worden gevangen.
+select is(array(select pg_temp.mail_outbox_afwijkingen()), '{}'::text[], 'app.mail_outbox: exact vier policies en alleen de toegestane tabel- en kolomgrants (outbox/AC-1, outbox/AC-14)');
+select is(
+  array(select r from pg_temp.app_jobs_rechten() r where r like '%app.mail_outbox%'),
+  '{}'::text[],
+  'app_jobs: geen enkel recht op app.mail_outbox, alleen execute op de functies van klasse job (outbox/AC-1)'
+);
+select lives_ok($$create policy mail_outbox_probe on app.mail_outbox for select to app_authenticated using (true)$$, 'voorbereiding: een extra policy op app.mail_outbox');
+select is(array(select pg_temp.mail_outbox_afwijkingen()), array['extra policy: mail_outbox_probe'], 'controle: een extra policy op app.mail_outbox wordt gevangen (outbox/AC-14)');
+select lives_ok($$drop policy mail_outbox_probe on app.mail_outbox$$, 'voorbereiding: de extra policy weer weg');
+select lives_ok($$grant select on app.mail_outbox to app_jobs$$, 'voorbereiding: een extra grant op app.mail_outbox');
+select is(array(select pg_temp.mail_outbox_afwijkingen()), array['extra grant: app_jobs SELECT'], 'controle: grant select on app.mail_outbox to app_jobs wordt gevangen door de outbox-invariant (outbox/AC-14)');
+select is(
+  array(select r from pg_temp.app_jobs_rechten() r where r like '%app.mail_outbox%'),
+  array['SELECT op app.mail_outbox', 'kolomrecht SELECT op app.mail_outbox'],
+  'controle: grant select on app.mail_outbox to app_jobs wordt gevangen door de app_jobs-invariant (outbox/AC-14)'
+);
+select lives_ok($$revoke select on app.mail_outbox from app_jobs$$, 'voorbereiding: de extra grant weer weg');
+select lives_ok($$grant update (kind) on app.mail_outbox to app_definer$$, 'voorbereiding: een extra kolomgrant op app.mail_outbox');
+select is(array(select pg_temp.mail_outbox_afwijkingen()), array['extra kolomgrant: app_definer UPDATE op kind'], 'controle: een extra kolomgrant (update op kind) voor app_definer wordt gevangen (outbox/AC-14)');
+select lives_ok($$revoke update (kind) on app.mail_outbox from app_definer$$, 'voorbereiding: de extra kolomgrant weer weg');
+
+-- Controle bewaarcatalogus (outbox/AC-14): app.mail_outbox heeft een rij met purger app en 30 dagen; zonder die rij vangt de invariant het.
+select is(
+  (select count(*)::integer from app.retention r
+   where r.table_name = to_regclass('app.mail_outbox') and r.purger = 'app' and r.keep = interval '30 days' and r.time_column = 'created_at'),
+  1,
+  'bewaarcatalogus: app.mail_outbox staat erin met time_column created_at, 30 dagen en purger app (outbox/AC-14)'
+);
+select is(array(select r from pg_temp.bewaarcatalogus() r where r like '%app.mail_outbox%'), '{}'::text[], 'bewaarcatalogus: ook met app.mail_outbox is de invariant leeg (outbox/AC-14)');
+select lives_ok($$alter table app.retention no force row level security$$, 'voorbereiding: FORCE RLS op app.retention uit, alleen in deze transactie');
+select lives_ok($$delete from app.retention where table_name = to_regclass('app.mail_outbox')$$, 'voorbereiding: de rij van app.mail_outbox weg');
+select is(array(select r from pg_temp.bewaarcatalogus() r where r like '%app.mail_outbox%'), array['geen rij: app.mail_outbox'], 'controle regel 1: app.mail_outbox zonder rij in app.retention wordt gevangen (outbox/AC-14)');
 
 select * from finish();
 rollback;

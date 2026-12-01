@@ -14,6 +14,8 @@ import {
   APP_ORIGIN,
   Browser,
   createTestApp,
+  deliverInvitation,
+  inviteAndSend,
   latestMailTo,
   required,
   tokenFrom,
@@ -36,7 +38,7 @@ afterAll(async () => {
 
 async function invitedAndActivated(name: string): Promise<{ email: string; userId: string }> {
   const email = uniqueEmail(name);
-  const { userId } = await inviteUser(auth, { name, email });
+  const { userId } = await inviteAndSend(auth, { name, email });
   const token = tokenFrom((await latestMailTo(email)).text);
   const response = await new Browser(app).post('/api/auth/reset-password', { token, newPassword: PASSWORD });
   expect(response.status).toBe(200);
@@ -86,7 +88,7 @@ describe('publiek dicht (ADR 0043)', () => {
 describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
   test('uitnodiging: mail met link, wachtwoord instellen, e-mail geverifieerd, inloggen met password-sessie', async () => {
     const email = uniqueEmail('nieuw');
-    await inviteUser(auth, { name: 'Nieuwe Gebruiker', email });
+    await inviteAndSend(auth, { name: 'Nieuwe Gebruiker', email });
     const mail = await latestMailTo(email);
 
     expect(mail.subject).toBe(`Uitnodiging voor ${APP_NAME}`);
@@ -111,7 +113,7 @@ describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
 
   test('de link werkt maar één keer', async () => {
     const email = uniqueEmail('eenmalig');
-    await inviteUser(auth, { name: 'Eenmalig', email });
+    await inviteAndSend(auth, { name: 'Eenmalig', email });
     const token = tokenFrom((await latestMailTo(email)).text);
     const browser = new Browser(app);
 
@@ -121,7 +123,7 @@ describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
 
   test('wachtwoord korter dan 12 tekens wordt geweigerd', async () => {
     const email = uniqueEmail('kort');
-    await inviteUser(auth, { name: 'Kort', email });
+    await inviteAndSend(auth, { name: 'Kort', email });
     const token = tokenFrom((await latestMailTo(email)).text);
 
     expect((await new Browser(app).post('/api/auth/reset-password', { token, newPassword: ELEVEN })).status).toBe(400);
@@ -129,9 +131,10 @@ describe('uitnodigen (spec accounts/AC-5, AC-6)', () => {
 
   test('opnieuw uitnodigen: alleen de nieuwste link werkt', async () => {
     const email = uniqueEmail('opnieuw');
-    const { userId } = await inviteUser(auth, { name: 'Opnieuw', email });
+    const { userId } = await inviteAndSend(auth, { name: 'Opnieuw', email });
     const oldToken = tokenFrom((await latestMailTo(email)).text);
     await reinviteUser(auth, userId);
+    await deliverInvitation(auth, userId);
     let newToken = oldToken;
     for (let attempt = 0; attempt < 20 && newToken === oldToken; attempt += 1)
       newToken = tokenFrom((await latestMailTo(email)).text);

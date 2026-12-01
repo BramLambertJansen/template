@@ -33,6 +33,7 @@ function account(id: string, naam: string, status: Account['status'] = 'uitgenod
     laatstIngelogd: null,
     gedeactiveerd: false,
     geblokkeerd: false,
+    uitnodiging: null,
   };
 }
 

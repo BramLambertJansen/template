@@ -1,11 +1,19 @@
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { authGateway, type Auth, type AuthGateway, type CreateAuthConfig, type Invitation } from '../auth/index.ts';
+import {
+  authGateway,
+  sendCoreMail,
+  type Auth,
+  type AuthGateway,
+  type CreateAuthConfig,
+  type Invitation,
+} from '../auth/index.ts';
 import type { WithJob, WithUser } from '../db/types.ts';
 import { createDevLogin, devAuthSteps, type DevLoginConfig } from '../dev/login-as.ts';
 import type { Env } from '../env.ts';
 import type { App, DevLogin, FilesConfig } from '../http/create-app.ts';
 import { createReadiness, type Readiness } from '../http/readiness.ts';
+import { logUnexpectedError } from '../http/safe-error-log.ts';
 import type { RunningServer, ServeOptions } from '../http/serve.ts';
 import { createWebApp } from '../http/web.ts';
 import {
@@ -130,21 +138,38 @@ interface StartDeps {
   readonly auth: Auth;
 }
 
+async function closeAfterFailedStart(close: () => Promise<void>, label: string): Promise<void> {
+  try {
+    await close();
+  } catch (error) {
+    logUnexpectedError({ label }, error);
+  }
+}
+
 function createStart({ parts, env, auth }: StartDeps, webApp: App, jobs: JobsConfig): () => Promise<RunningServer> {
   return async () => {
-    await parts.checkJobsDatabase().catch((error: unknown) => {
-      throw jobsStartupError(error);
-    });
     const runner: { jobs?: JobsRunner } = {};
-    const server = await parts.startServer(webApp, {
-      host: env.apiHost,
-      port: env.apiPort,
-      shutdownTimeoutMs: env.shutdownTimeoutMs,
-      onStopped: async () => {
-        await runner.jobs?.stop();
-        await Promise.all([parts.closeDatabase(), auth.closePool()]);
-      },
-    });
+    let server: RunningServer;
+    try {
+      await parts.checkJobsDatabase().catch((error: unknown) => {
+        throw jobsStartupError(error);
+      });
+      server = await parts.startServer(webApp, {
+        host: env.apiHost,
+        port: env.apiPort,
+        shutdownTimeoutMs: env.shutdownTimeoutMs,
+        onStopped: async () => {
+          await runner.jobs?.stop();
+          await Promise.all([parts.closeDatabase(), auth.closePool()]);
+        },
+      });
+    } catch (error) {
+      await Promise.all([
+        closeAfterFailedStart(() => parts.closeDatabase(), 'opstart: sluiten databasepools mislukt'),
+        closeAfterFailedStart(() => auth.closePool(), 'opstart: sluiten auth-pool mislukt'),
+      ]);
+      throw error;
+    }
     runner.jobs = startJobs(jobs);
     return server;
   };
@@ -182,7 +207,12 @@ export function composeServer<Services, Name extends string>(
 
   // Het register van taken faalt bij opstart, vóór de server (spec achtergrondtaken, AC-24).
   const jobDefinitions = {
-    core: coreJobs({ purgeExpired: auth.purgeExpired, purgeAppTables: parts.purgeAppTables }),
+    core: coreJobs({
+      purgeExpired: auth.purgeExpired,
+      purgeAppTables: parts.purgeAppTables,
+      // De worker van de mail-outbox verstuurt met dezelfde auth (spec mail-outbox, deel B).
+      sendCoreMail: (mail) => sendCoreMail(auth, mail),
+    }),
     app: config.jobs ?? [],
   };
   validateJobs(jobDefinitions);

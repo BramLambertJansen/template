@@ -89,7 +89,17 @@ export const ROLE_NAME_MAX_LENGTH = 32;
 export const JOBS_INTERVAL_SECONDS = 60;
 export const MAX_PURGE_BATCH = 1000;
 export const MAX_PURGE_BATCHES_PER_ROUND = 100;
-// Better Auth 1.7.7 (spec achtergrondtaken, OV-A4): het standaardvenster van de rate limit, expliciet gezet in
+// Mail-outbox (spec mail-outbox, OV-3): pogingen per rij; gelijk aan de grens 'attempts < 5' in app.enqueue_mail
+// (gelijkheidstest in test/jobs/mail-claim.int.test.ts). Een wijziging vraagt een migratie die die functie vervangt.
+export const MAIL_MAX_ATTEMPTS = 5;
+// Wachttijd na een mislukte poging 1 t/m 4 (spec mail-outbox, OV-3); de worker kiest MAIL_BACKOFF_SECONDS[min(attempts, 4) - 1].
+export const MAIL_BACKOFF_SECONDS: readonly number[] = [60, 300, 900, 3600];
+// Lease per geclaimde rij (5 min) en hooguit zoveel claims per ronde, elk met één rij (spec mail-outbox, deel B).
+export const MAIL_LEASE_SECONDS = 300;
+export const MAIL_CLAIM_BATCH = 10;
+// Interval van de taak core.mail (OV-10): een uitnodiging gaat binnen enkele seconden.
+export const MAIL_JOBS_INTERVAL_SECONDS = 5;
+// Better Auth 1.7.27 (spec achtergrondtaken, OV-A4): het standaardvenster van de rate limit, expliciet gezet in
 // src/core/api/auth/options.ts, en de opruimtermijn van better_auth."rateLimit" = het langste vaste venster van Better Auth
 // (60 s voor /forget-password* en /email-otp/*). Gelijk aan de rij in app.retention (test/datapad/retention-limits.int.test.ts).
 export const AUTH_RATE_LIMIT_WINDOW_SECONDS = 10;

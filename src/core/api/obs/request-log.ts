@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
 import { routePath } from 'hono/route';
+import { writeBestEffort } from '../http/safe-error-log.ts';
 
 // Eén regel per request (framework §6). Alleen deze velden: geen body, geen query, geen headers, geen PII.
 export interface RequestLogEntry {
@@ -19,7 +20,7 @@ export type RequestLog = (entry: RequestLogEntry) => void;
 
 // Standaardschrijver voor de Node-ingang: JSON op stdout, die elke containerhost oppikt.
 export const writeJsonLine: RequestLog = (entry) => {
-  console.log(JSON.stringify(entry));
+  writeBestEffort(console.log.bind(console), JSON.stringify(entry));
 };
 
 // Wat routeHandler tijdens de request aanvult; de middleware leest het na afloop.
@@ -54,7 +55,7 @@ export function requestLog(log: RequestLog): MiddlewareHandler {
     const facts: RequestFacts = { userId: null, dbMs: null };
     c.set('requestFacts', facts);
     await next();
-    log({
+    writeBestEffort(log, {
       time: new Date().toISOString(),
       requestId: c.get('requestId'),
       method: c.req.method,

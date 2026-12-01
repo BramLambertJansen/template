@@ -179,6 +179,51 @@ CREATE FUNCTION app.audit_log_guard_delete() RETURNS trigger
 ALTER FUNCTION app.audit_log_guard_delete() OWNER TO app_definer;
 
 --
+-- Name: claim_mail(integer, integer, integer); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.claim_mail(p_limit integer, p_lease_seconds integer, p_max_attempts integer) RETURNS TABLE(id bigint, kind text, user_id text, recipient text, attempts integer)
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  #variable_conflict use_column
+  begin
+    if p_limit is null or p_limit < 1 or p_lease_seconds is null or p_lease_seconds < 1
+       or p_max_attempts is null or p_max_attempts < 1 then
+      raise exception 'ongeldige parameter' using errcode = '22023';
+    end if;
+    with exhausted as (
+      select x.id from app.mail_outbox x
+      where x.sent_at is null and x.failed_at is null and x.attempts >= p_max_attempts
+        and (x.locked_until is null or x.locked_until <= pg_catalog.now())
+      for update skip locked
+    )
+    update app.mail_outbox m
+      set failed_at = pg_catalog.now(), last_error = 'INTERNAL_ERROR', recipient = null, locked_until = null
+      from exhausted e
+      where m.id = e.id;
+    return query
+      with picked as (
+        select x.id from app.mail_outbox x
+        where x.sent_at is null and x.failed_at is null and x.attempts < p_max_attempts
+          and x.send_after <= pg_catalog.now()
+          and (x.locked_until is null or x.locked_until <= pg_catalog.now())
+        order by x.send_after, x.id
+        limit p_limit
+        for update skip locked
+      )
+      update app.mail_outbox m
+        set locked_until = pg_catalog.now() + pg_catalog.make_interval(secs => p_lease_seconds), attempts = m.attempts + 1
+        from picked p
+        where m.id = p.id
+        returning m.id, m.kind, m.user_id, m.recipient, m.attempts;
+  end
+  $$;
+
+
+ALTER FUNCTION app.claim_mail(p_limit integer, p_lease_seconds integer, p_max_attempts integer) OWNER TO app_definer;
+
+--
 -- Name: claim_one_time_use(text, integer); Type: FUNCTION; Schema: app; Owner: app_definer
 --
 
@@ -278,6 +323,43 @@ CREATE FUNCTION app.enqueue_file_deletion() RETURNS trigger
 ALTER FUNCTION app.enqueue_file_deletion() OWNER TO app_definer;
 
 --
+-- Name: enqueue_mail(text, text); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.enqueue_mail(p_kind text, p_user_id text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  begin
+    if app.current_user_id() is null then
+      raise exception 'FORBIDDEN' using errcode = '42501';
+    end if;
+    if p_kind is null or p_kind not in ('core.invitation', 'core.password_reset') then
+      raise exception 'onbekende mailsoort' using errcode = '22023';
+    end if;
+    if p_kind like 'core.%' and not app.is_mfa_admin() then
+      raise exception 'FORBIDDEN' using errcode = '42501';
+    end if;
+    perform pg_catalog.pg_advisory_xact_lock(1835100524, pg_catalog.hashtext(p_user_id));
+    -- Dubbel (OV-6): één atomaire opdracht. Een geclaimde rij (geldige lease) en een rij op de grens van de pogingen tellen
+    -- niet als wachtend; attempts blijft staan (claim-identiteit, OV-12). Geen `into`: er kunnen twee wachtende rijen zijn
+    -- (geclaimde rij plus herinvite, daarna verloopt de lease); found volstaat.
+    update app.mail_outbox m
+      set send_after = pg_catalog.now()
+      where m.user_id = p_user_id and m.kind = p_kind and m.sent_at is null and m.failed_at is null
+        and (m.locked_until is null or m.locked_until <= pg_catalog.now()) and m.attempts < 5;
+    if found then
+      return;
+    end if;
+    -- Een onbekende p_user_id faalt hier op de foreign key (23503).
+    insert into app.mail_outbox (kind, user_id) values (p_kind, p_user_id);
+  end
+  $$;
+
+
+ALTER FUNCTION app.enqueue_mail(p_kind text, p_user_id text) OWNER TO app_definer;
+
+--
 -- Name: has_counted_beheer(); Type: FUNCTION; Schema: app; Owner: app_definer
 --
 
@@ -346,6 +428,60 @@ CREATE FUNCTION app.is_mfa_admin() RETURNS boolean
 
 
 ALTER FUNCTION app.is_mfa_admin() OWNER TO app_definer;
+
+--
+-- Name: mark_mail_failed(bigint, integer, text, integer, integer); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.mark_mail_failed(p_id bigint, p_attempt integer, p_error text, p_max_attempts integer, p_backoff_seconds integer) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  begin
+    if p_max_attempts is null or p_max_attempts < 1 or p_backoff_seconds is null or p_backoff_seconds < 0 then
+      raise exception 'ongeldige parameter' using errcode = '22023';
+    end if;
+    if p_error is null or p_error not in ('SMTP_ERROR', 'ALREADY_ACTIVE', 'NOT_FOUND', 'INTERNAL_ERROR') then
+      raise exception 'onbekende foutcode' using errcode = '23514';
+    end if;
+    update app.mail_outbox m
+      set last_error = p_error,
+          failed_at = case when m.attempts >= p_max_attempts or p_error in ('ALREADY_ACTIVE', 'NOT_FOUND')
+                           then pg_catalog.now() end,
+          recipient = case when m.attempts >= p_max_attempts or p_error in ('ALREADY_ACTIVE', 'NOT_FOUND')
+                           then null else m.recipient end,
+          send_after = case when m.attempts >= p_max_attempts or p_error in ('ALREADY_ACTIVE', 'NOT_FOUND')
+                            then m.send_after
+                            else pg_catalog.now() + pg_catalog.make_interval(secs => p_backoff_seconds) end,
+          locked_until = null
+      where m.id = p_id and m.attempts = p_attempt and m.locked_until > pg_catalog.now()
+        and m.sent_at is null and m.failed_at is null;
+    return found;
+  end
+  $$;
+
+
+ALTER FUNCTION app.mark_mail_failed(p_id bigint, p_attempt integer, p_error text, p_max_attempts integer, p_backoff_seconds integer) OWNER TO app_definer;
+
+--
+-- Name: mark_mail_sent(bigint, integer); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.mark_mail_sent(p_id bigint, p_attempt integer) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  begin
+    update app.mail_outbox m
+      set sent_at = pg_catalog.now(), recipient = null, locked_until = null
+      where m.id = p_id and m.attempts = p_attempt and m.locked_until > pg_catalog.now()
+        and m.sent_at is null and m.failed_at is null;
+    return found;
+  end
+  $$;
+
+
+ALTER FUNCTION app.mark_mail_sent(p_id bigint, p_attempt integer) OWNER TO app_definer;
 
 --
 -- Name: purge_expired(regclass, integer); Type: FUNCTION; Schema: app; Owner: app_definer
@@ -698,6 +834,34 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
+-- Name: mail_outbox; Type: TABLE; Schema: app; Owner: app_migrator
+--
+
+CREATE TABLE app.mail_outbox (
+    id bigint NOT NULL,
+    kind text NOT NULL,
+    user_id text NOT NULL,
+    recipient text,
+    send_after timestamp with time zone DEFAULT now() NOT NULL,
+    attempts integer DEFAULT 0 NOT NULL,
+    locked_until timestamp with time zone,
+    sent_at timestamp with time zone,
+    failed_at timestamp with time zone,
+    last_error text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT mail_outbox_attempts_check CHECK ((attempts >= 0)),
+    CONSTRAINT mail_outbox_check CHECK (((sent_at IS NULL) OR (failed_at IS NULL))),
+    CONSTRAINT mail_outbox_check1 CHECK ((((sent_at IS NULL) AND (failed_at IS NULL)) OR (recipient IS NULL))),
+    CONSTRAINT mail_outbox_kind_check CHECK ((kind ~ '^[a-z]+(\.[a-z_]+)+$'::text)),
+    CONSTRAINT mail_outbox_last_error_check CHECK ((last_error = ANY (ARRAY['SMTP_ERROR'::text, 'ALREADY_ACTIVE'::text, 'NOT_FOUND'::text, 'INTERNAL_ERROR'::text])))
+);
+
+ALTER TABLE ONLY app.mail_outbox FORCE ROW LEVEL SECURITY;
+
+
+ALTER TABLE app.mail_outbox OWNER TO app_migrator;
+
+--
 -- Name: account; Type: TABLE; Schema: better_auth; Owner: app_migrator
 --
 
@@ -766,20 +930,35 @@ CREATE VIEW app.accounts WITH (security_barrier='true') AS
     u.name,
     u.email,
     r.role,
-        CASE
-            WHEN (u.blocked_at IS NOT NULL) THEN 'blocked'::text
-            WHEN (u.deactivated_at IS NOT NULL) THEN 'deactivated'::text
-            WHEN (EXISTS ( SELECT 1
-               FROM better_auth.account a
-              WHERE ((a."userId" = u.id) AND (a."providerId" = 'credential'::text)))) THEN 'active'::text
-            ELSE 'invited'::text
-        END AS status,
+    s.status,
     u."createdAt" AS created_at,
     u.last_login_at,
     u.deactivated_at,
-    u.blocked_at
-   FROM (better_auth."user" u
+    u.blocked_at,
+        CASE
+            WHEN (s.status = 'invited'::text) THEN ( SELECT
+                    CASE
+                        WHEN (m.failed_at IS NOT NULL) THEN 'failed'::text
+                        WHEN (m.sent_at IS NOT NULL) THEN 'sent'::text
+                        ELSE 'queued'::text
+                    END AS "case"
+               FROM app.mail_outbox m
+              WHERE ((m.user_id = u.id) AND (m.kind = 'core.invitation'::text))
+              ORDER BY m.created_at DESC, m.id DESC
+             LIMIT 1)
+            ELSE NULL::text
+        END AS invitation
+   FROM ((better_auth."user" u
      JOIN public.user_roles r ON ((r.user_id = u.id)))
+     CROSS JOIN LATERAL ( SELECT
+                CASE
+                    WHEN (u.blocked_at IS NOT NULL) THEN 'blocked'::text
+                    WHEN (u.deactivated_at IS NOT NULL) THEN 'deactivated'::text
+                    WHEN (EXISTS ( SELECT 1
+                       FROM better_auth.account a
+                      WHERE ((a."userId" = u.id) AND (a."providerId" = 'credential'::text)))) THEN 'active'::text
+                    ELSE 'invited'::text
+                END AS status) s)
   WHERE ( SELECT app.is_mfa_admin() AS is_mfa_admin);
 
 
@@ -855,6 +1034,20 @@ ALTER TABLE ONLY app.integration_switches FORCE ROW LEVEL SECURITY;
 
 
 ALTER TABLE app.integration_switches OWNER TO app_migrator;
+
+--
+-- Name: mail_outbox_id_seq; Type: SEQUENCE; Schema: app; Owner: app_migrator
+--
+
+ALTER TABLE app.mail_outbox ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME app.mail_outbox_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
 
 --
 -- Name: one_time_use; Type: TABLE; Schema: app; Owner: app_migrator
@@ -1055,6 +1248,14 @@ ALTER TABLE ONLY app.integration_switches
 
 
 --
+-- Name: mail_outbox mail_outbox_pkey; Type: CONSTRAINT; Schema: app; Owner: app_migrator
+--
+
+ALTER TABLE ONLY app.mail_outbox
+    ADD CONSTRAINT mail_outbox_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: one_time_use one_time_use_pkey; Type: CONSTRAINT; Schema: app; Owner: app_migrator
 --
 
@@ -1205,6 +1406,20 @@ CREATE INDEX audit_log_target_idx ON app.audit_log USING btree (target_type, tar
 
 
 --
+-- Name: mail_outbox_claim_idx; Type: INDEX; Schema: app; Owner: app_migrator
+--
+
+CREATE INDEX mail_outbox_claim_idx ON app.mail_outbox USING btree (send_after, id) WHERE ((sent_at IS NULL) AND (failed_at IS NULL));
+
+
+--
+-- Name: mail_outbox_user_kind_idx; Type: INDEX; Schema: app; Owner: app_migrator
+--
+
+CREATE INDEX mail_outbox_user_kind_idx ON app.mail_outbox USING btree (user_id, kind, created_at);
+
+
+--
 -- Name: account_userId_idx; Type: INDEX; Schema: better_auth; Owner: app_migrator
 --
 
@@ -1286,6 +1501,14 @@ CREATE TRIGGER files_enqueue_deletion AFTER DELETE ON public.files FOR EACH ROW 
 --
 
 CREATE TRIGGER user_roles_keep_one_admin AFTER DELETE OR UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION app.user_roles_keep_one_admin();
+
+
+--
+-- Name: mail_outbox mail_outbox_user_id_fkey; Type: FK CONSTRAINT; Schema: app; Owner: app_migrator
+--
+
+ALTER TABLE ONLY app.mail_outbox
+    ADD CONSTRAINT mail_outbox_user_id_fkey FOREIGN KEY (user_id) REFERENCES better_auth."user"(id) ON DELETE CASCADE;
 
 
 --
@@ -1408,6 +1631,40 @@ CREATE POLICY integration_switches_definer_select ON app.integration_switches FO
 --
 
 CREATE POLICY integration_switches_definer_update ON app.integration_switches FOR UPDATE TO app_definer USING (true) WITH CHECK (true);
+
+
+--
+-- Name: mail_outbox; Type: ROW SECURITY; Schema: app; Owner: app_migrator
+--
+
+ALTER TABLE app.mail_outbox ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: mail_outbox mail_outbox_definer_delete; Type: POLICY; Schema: app; Owner: app_migrator
+--
+
+CREATE POLICY mail_outbox_definer_delete ON app.mail_outbox FOR DELETE TO app_definer USING ((created_at < ( SELECT app.retention_cutoff('app.mail_outbox'::regclass) AS retention_cutoff)));
+
+
+--
+-- Name: mail_outbox mail_outbox_definer_insert; Type: POLICY; Schema: app; Owner: app_migrator
+--
+
+CREATE POLICY mail_outbox_definer_insert ON app.mail_outbox FOR INSERT TO app_definer WITH CHECK (true);
+
+
+--
+-- Name: mail_outbox mail_outbox_definer_select; Type: POLICY; Schema: app; Owner: app_migrator
+--
+
+CREATE POLICY mail_outbox_definer_select ON app.mail_outbox FOR SELECT TO app_definer USING (true);
+
+
+--
+-- Name: mail_outbox mail_outbox_definer_update; Type: POLICY; Schema: app; Owner: app_migrator
+--
+
+CREATE POLICY mail_outbox_definer_update ON app.mail_outbox FOR UPDATE TO app_definer USING (true) WITH CHECK (true);
 
 
 --
@@ -1653,6 +1910,14 @@ REVOKE ALL ON FUNCTION app.audit_log_guard_delete() FROM PUBLIC;
 
 
 --
+-- Name: FUNCTION claim_mail(p_limit integer, p_lease_seconds integer, p_max_attempts integer); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.claim_mail(p_limit integer, p_lease_seconds integer, p_max_attempts integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION app.claim_mail(p_limit integer, p_lease_seconds integer, p_max_attempts integer) TO app_jobs;
+
+
+--
 -- Name: FUNCTION claim_one_time_use(p_key text, p_ttl_seconds integer); Type: ACL; Schema: app; Owner: app_definer
 --
 
@@ -1685,6 +1950,14 @@ REVOKE ALL ON FUNCTION app.enqueue_file_deletion() FROM PUBLIC;
 
 
 --
+-- Name: FUNCTION enqueue_mail(p_kind text, p_user_id text); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.enqueue_mail(p_kind text, p_user_id text) FROM PUBLIC;
+GRANT ALL ON FUNCTION app.enqueue_mail(p_kind text, p_user_id text) TO app_authenticated;
+
+
+--
 -- Name: FUNCTION has_counted_beheer(); Type: ACL; Schema: app; Owner: app_definer
 --
 
@@ -1705,6 +1978,22 @@ GRANT ALL ON FUNCTION app.integration_enabled(p_name text) TO app_authenticated;
 
 REVOKE ALL ON FUNCTION app.is_mfa_admin() FROM PUBLIC;
 GRANT ALL ON FUNCTION app.is_mfa_admin() TO app_authenticated;
+
+
+--
+-- Name: FUNCTION mark_mail_failed(p_id bigint, p_attempt integer, p_error text, p_max_attempts integer, p_backoff_seconds integer); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.mark_mail_failed(p_id bigint, p_attempt integer, p_error text, p_max_attempts integer, p_backoff_seconds integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION app.mark_mail_failed(p_id bigint, p_attempt integer, p_error text, p_max_attempts integer, p_backoff_seconds integer) TO app_jobs;
+
+
+--
+-- Name: FUNCTION mark_mail_sent(p_id bigint, p_attempt integer); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.mark_mail_sent(p_id bigint, p_attempt integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION app.mark_mail_sent(p_id bigint, p_attempt integer) TO app_jobs;
 
 
 --
@@ -1798,6 +2087,76 @@ REVOKE ALL ON FUNCTION app.unregister_role(p_name text) FROM PUBLIC;
 --
 
 REVOKE ALL ON FUNCTION app.user_roles_keep_one_admin() FROM PUBLIC;
+
+
+--
+-- Name: TABLE mail_outbox; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT SELECT,DELETE ON TABLE app.mail_outbox TO app_definer;
+
+
+--
+-- Name: COLUMN mail_outbox.kind; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT INSERT(kind) ON TABLE app.mail_outbox TO app_definer;
+
+
+--
+-- Name: COLUMN mail_outbox.user_id; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT INSERT(user_id) ON TABLE app.mail_outbox TO app_definer;
+
+
+--
+-- Name: COLUMN mail_outbox.recipient; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT INSERT(recipient),UPDATE(recipient) ON TABLE app.mail_outbox TO app_definer;
+
+
+--
+-- Name: COLUMN mail_outbox.send_after; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT UPDATE(send_after) ON TABLE app.mail_outbox TO app_definer;
+
+
+--
+-- Name: COLUMN mail_outbox.attempts; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT UPDATE(attempts) ON TABLE app.mail_outbox TO app_definer;
+
+
+--
+-- Name: COLUMN mail_outbox.locked_until; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT UPDATE(locked_until) ON TABLE app.mail_outbox TO app_definer;
+
+
+--
+-- Name: COLUMN mail_outbox.sent_at; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT UPDATE(sent_at) ON TABLE app.mail_outbox TO app_definer;
+
+
+--
+-- Name: COLUMN mail_outbox.failed_at; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT UPDATE(failed_at) ON TABLE app.mail_outbox TO app_definer;
+
+
+--
+-- Name: COLUMN mail_outbox.last_error; Type: ACL; Schema: app; Owner: app_migrator
+--
+
+GRANT UPDATE(last_error) ON TABLE app.mail_outbox TO app_definer;
 
 
 --
