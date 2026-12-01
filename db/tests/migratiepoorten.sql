@@ -19,7 +19,7 @@ create function pg_temp.schema_afwijkingen() returns setof text language sql sta
   where n.nspname not in ('pg_catalog', 'information_schema', 'pg_toast', 'public', 'app', 'better_auth', 'tap')
     and n.nspname !~ '^pg_temp_'
     and n.nspname !~ '^pg_toast_temp_'
-  order by 1 collate "C"
+  order by n.nspname::text collate "C"
 $$;
 
 select is(
@@ -56,7 +56,7 @@ create function pg_temp.fk_user_afwijkingen() returns setof text language sql st
     and k.confrelid = 'better_auth."user"'::regclass
     and n.nspname in ('public', 'app')
     and k.confdeltype not in ('c', 'n')
-  order by 1 collate "C"
+  order by n.nspname::text collate "C", c.relname::text collate "C", k.conname::text collate "C"
 $$;
 
 select is(
@@ -114,7 +114,7 @@ create function pg_temp.policy_dubbel() returns setof text language sql stable a
   where n.nspname in ('public', 'app')
   group by p.polname
   having count(*) > 1
-  order by 1 collate "C"
+  order by p.polname::text collate "C"
 $$;
 
 select is(
