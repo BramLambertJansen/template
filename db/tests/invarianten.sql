@@ -448,6 +448,11 @@ select is(
      select 1 from pg_catalog.pg_attribute att join pg_catalog.pg_class c on c.oid = att.attrelid
      where a.object = 'better_auth.' || c.relname || '.' || att.attname
        and pg_catalog.has_column_privilege(a.rol, c.oid, att.attnum, a.recht)
+   ) and not exists (
+     -- Een recht op tabelniveau (DELETE op user en verification, spec privacy deel C) staat als better_auth.<tabel>.
+     select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'better_auth' and a.object = 'better_auth.' || c.relname
+       and pg_catalog.has_table_privilege(a.rol, c.oid, a.recht)
    ) and a.object <> 'schema better_auth'),
   0,
   'de allowlist beschrijft precies wat app_definer nu mag lezen (geen verouderde regels)'

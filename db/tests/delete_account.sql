@@ -6,7 +6,7 @@
 -- wisselen per aanroep van rol (zoals de testkit); pgTAP zelf draait nooit als app_definer of app_authenticated.
 begin;
 set search_path = tap, public;
-select plan(22);
+select plan(21);
 
 -- Voert app.delete_account uit als app_authenticated met de ingestelde actor en sessiesterkte (p_user = '' is geen actor):
 -- 'ok' of 'sqlstate|melding'. De actor staat als set_config met is_local = true, zoals withUser() hem zet.
