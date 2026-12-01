@@ -10,7 +10,7 @@ paths:
 Letterlijk uit `docs/framework.md`; bij verschil wint het regelboek.
 
 - **R-ARCH-01** App breidt uit door registreren, nooit core wijzigen; past iets niet: stel uitbreidingsplek in template voor; core-fout oplossen in template (0040)
-- **R-WERK-09** Route alleen via `defineRoute({ method, path, input, output, permission, handler })` of `definePartnerRoute`, één bestand per resource, contract in `src/shared/contracts/<resource>.ts`, pure logica zonder I/O in `src/api/domain`; nieuwe foutcode tekst in `src/web/copy/errors.ts` (AGENTS, rules)
+- **R-WERK-09** Route alleen via `defineRoute(contract, handler[, { prepare }])` of `definePartnerRoute`, één bestand per resource, contract met `defineContract` (`method`, `path`, `input`, `output`, `permission`) in `src/shared/contracts/<resource>.ts`, pure logica zonder I/O in `src/api/domain`; nieuwe foutcode tekst in `src/web/copy/errors.ts` (AGENTS, rules)
 - **R-CODE-03** Parse op elke grens met zod via `defineRoute()` of `definePartnerRoute()` (`.strict()`); env-schema alleen in `src/core/api/env.ts` (fw)
 - **R-DB-03** `withUser(actor, tx => …)` enige ingang: één transactie per request (GET read only), controleert `current_user = session_user`, zet rol, `app.user_id`, `app.session_strength`, `app.request_id` (server-`requestId`) met `set_config(…, true)` (0042, 0051)
 - **R-DB-04** Alleen `withUser()` vertaalt databasefouten (23505 `ALREADY_EXISTS`, 23503 `NOT_FOUND`, 42501 `FORBIDDEN`); route vangt ze niet af, gebruikt `ctx.actor`, geen query buiten `tx`, geen tweede verbinding (0042)

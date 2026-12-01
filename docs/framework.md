@@ -75,7 +75,7 @@ Afgedwongen door: ESLint (`--max-warnings 0`), dependency-cruiser, `tsc`, gate-r
 - **R-CODE-01** Checks op code via AST, op database via catalogus, nooit regex over bronbestanden; lintmeldingen noemen de juiste helper; wat guard of hooks laden, importeert alleen Node-builtins en eigen bestanden (een hook alleen uit `rails/hooks`), dus geen parser maar een lexer zoals `rails/hooks/lib/testteller.mjs` (`test/rails/guard-imports.test.ts`) (0045)
 - **R-CODE-02** Functie ≤ 60 regels (`.ts`) of 120 (`.tsx`), max 3 parameters, diepte 3, cyclomatische complexiteit 15 (ESLint `complexity`) (AGENTS, 0068)
 - **R-CODE-03** Parse op elke grens met zod via `defineRoute()` of `definePartnerRoute()` (`.strict()`); env-schema alleen in `src/core/api/env.ts` (fw)
-- **R-WERK-09** Route alleen via `defineRoute({ method, path, input, output, permission, handler })` of `definePartnerRoute`, één bestand per resource, contract in `src/shared/contracts/<resource>.ts`, pure logica zonder I/O in `src/api/domain`; nieuwe foutcode tekst in `src/web/copy/errors.ts` (AGENTS, rules)
+- **R-WERK-09** Route alleen via `defineRoute(contract, handler[, { prepare }])` of `definePartnerRoute`, één bestand per resource, contract met `defineContract` (`method`, `path`, `input`, `output`, `permission`) in `src/shared/contracts/<resource>.ts`, pure logica zonder I/O in `src/api/domain`; nieuwe foutcode tekst in `src/web/copy/errors.ts` (AGENTS, rules)
 - **R-CODE-04** Geen `x as T` of `<T>x` (`as const` en `import { a as b }` mogen), `any`, `@ts-ignore`, `eslint-disable`; uitweg `unsafeCast(value, reden)`; `assert()` actief in productie, de ErrorBoundary van R-WEB-01 vangt hem (AGENTS, dod)
 - **R-CODE-05** Branded IDs via zod `.brand()`; kolom `id` of `*_id` krijgt brand via FK of `db/ids.json` (of `null` met reden); types per resource apart geëxporteerd (fw)
 - **R-CODE-06** TypeScript streng (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`); `strictTypeChecked` plus `switch-exhaustiveness-check` (fw)
@@ -109,7 +109,7 @@ Afgedwongen door: TypeScript, lint (`no-restricted-syntax`, rail `klassen`), `pn
 
 ## 6. Data-toegang en security
 
-Afgedwongen door: `check-secdef`, `check-policies`, pgTAP-invarianten en functiecatalogus (`db/tests/`), ESLint, env-schema-tests, CSRF-tests, CodeQL, osv-scanner, Betterleaks. Ankers: OWASP Top 10:2025, API Top 10, ASVS 5.0 niveau 1.
+Afgedwongen door: `check-secdef`, `check-migrations` (vorm: geen down, RLS niet uit), `check-policies`, pgTAP-invarianten en functiecatalogus (`db/tests/`, ook schema-allowlist, FK-actie naar het account en unieke policynamen in `migratiepoorten.sql`), ESLint, env-schema-tests, CSRF-tests, CodeQL, osv-scanner, Betterleaks. Ankers: OWASP Top 10:2025, API Top 10, ASVS 5.0 niveau 1.
 
 - **R-DB-01** Rollen: `app_migrator` (eigenaar, geen superuser), `app_authenticated` (NOLOGIN), `api_user` (NOINHERIT, alleen `SET LOCAL ROLE app_authenticated`), `auth_service`, `app_definer` (NOLOGIN, eigenaar security definer), `app_jobs` (LOGIN, NOINHERIT, achtergrondtaken: geen tabelrechten, alleen `execute` op functies van klasse `job`, niets op `better_auth`); rollen nooit in migraties maar in `db/init/` en het runbook `docs/operations/rollen.md` (0042, 0050)
 - **R-DB-02** `statement_timeout`, `idle_in_transaction_session_timeout` op `api_user`, `auth_service` en `app_jobs`; `lock_timeout` op `app_migrator` (fw)

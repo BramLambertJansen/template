@@ -448,6 +448,12 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   beschermd: eigenaarakkoord); `docs/operations/agent-doorloop.md` belooft een leerpunt over de schrijfbare `.git` in een worktree en
   meldt dat een merge in een worktree nog niet gemeten is. **Klaar als:** elk punt is gedaan of met reden geschrapt.
   aanleiding: #822, #825, #862, #785 en #742 (reviewopmerkingen "later" of "niet in deze PR")
+- [ ] **Migraties zonder dynamische SQL in een `do`-blok.** `check:migrations` vangt RLS uitzetten ook in `execute '…'` en
+  `format(…)`, maar niet een zin die uit stukken wordt samengevoegd (`'disable row ' || 'level security'`, `chr()`, escapes).
+  Dicht het fail-closed: elke `execute` in een `do`-blok van een migratie geweigerd, met een eigen spec (uitbreiding van spec
+  `migratiepoorten`, "Bekende grenzen"). Tot dan bewaakt de runtime-invariant de eindtoestand (RLS aan en geforceerd).
+  **Klaar als:** een migratie met `do $$ begin execute …; end $$;` faalt in `check:migrations` met bestand, regel en toegestane vorm.
+  aanleiding: `docs/reviews/2026-12-01-solidificeren.md` (WP5), reviewbevinding B1 in #1077 en besluit eigenaar 2026-12-01 ("nu niet, roadmap-item")
 
 ## Geparkeerd
 

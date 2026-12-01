@@ -46,8 +46,9 @@ draait hem; `--dry-run` toont het plan zonder te schrijven, en bestaat een doel 
      (`--- test/security/fixtures.ts`); zonder die regels is security/AC-4 rood (spec `suite-volgt-contract`).
 3. Een nieuwe resource volgt altijd de volledige straat uit framework §8: de aparte tester schrijft eerst de tests
    (pgTAP per policy, integratie, e2e), zet de declaratie in
-   `test/security/resources.ts` en vult de samples in (tot dan is `pnpm test:db` rood), de developer voegt de velden toe in
-   een nieuwe migratie met kolomgrants en bouwt de handlers. De stappen hieronder gelden dan per bestand.
+   `test/security/resources.ts` en vult de samples in (tot dan is `pnpm test:db` rood), de developer voegt de velden met
+   kolomgrants toe aan de gegenereerde, nog niet gecommitte migratie (een PR bevat hoogstens één nieuwe migratie,
+   `docs/operations/agent-doorloop.md`) en bouwt de handlers. De stappen hieronder gelden dan per bestand.
 
 `pnpm check:new-resource` bewijst in een tijdelijke kopie dat de uitvoer `pnpm gate:fast` haalt, in de template na `app:init`
 (eigen job in CI, niet in elke `gate:fast`; ADR 0073). De generator voegt geen dependency toe: de route-tree komt van de al geïnstalleerde `@tanstack/router-plugin`
@@ -96,11 +97,20 @@ transactie af; wijzigingen en audit worden teruggedraaid. Een wijziging bewaren 
 
 Een aanroep via `ctx.services` vanuit de handler gebeurt ook binnen die transactie. Vereist de flow een externe
 netwerkaanroep tussen twee databasestappen zonder een open transactie of vastgehouden verbinding, leg dan eerst een
-expliciet kitmechanisme vast in de spec en controleer of de kit het al ondersteunt. Het `prepare`-ontwerp uit
-[ADR 0060](template/adr/0060-bestandsopslag-als-poort.md) is geen beschikbare handler-API zolang de route kit het niet implementeert.
+expliciet kitmechanisme vast in de spec. De kit heeft er één: `defineRoute(contract, handler, { prepare })`
+(`src/core/api/http/prepare-route.ts`, voorbeeld `complete` in `src/api/routes/files.ts`). `prepare` draait zonder open
+transactie en zonder verbinding, ná de rate limit en de inputvalidatie maar vóór rol, permissie en MFA; het krijgt alleen
+`input`, `actor` en `services` en mag daarom alleen lezen, zonder bijwerking. Een fout uit `prepare` komt pas bij
+`ctx.prepared()` in de handler naar boven: na de rol- en permissiecontrole van de kit, en na de eigen-rijcontrole als de
+handler `ctx.prepared()` pas daarna aanroept (zoals `complete`).
+
+Een `GET`-route draait in een read-only transactie: geen schrijfwerk en geen `ctx.audit` (Postgres weigert de insert, dat
+wordt een 500). Een actie die audit of schrijfwerk vraagt, is geen `GET`.
 
 `ctx.afterCommit` en `ctx.afterRollback` plannen externe gevolgen of compensatie na de transactie; ze splitsen de handler
-niet in twee transacties (`src/core/api/http/route-effects.ts`). Een fout na commit draait gecommitteerde data niet terug.
+niet in twee transacties (`src/core/api/http/route-effects.ts`). Een fout na commit draait gecommitteerde data niet terug,
+en de client krijgt dan toch een fout (meestal 500, bij een `AppError` diens code): maak een `afterCommit`-effect daarom klein en idempotent, of zet het werk in een
+wachtrij die een achtergrondtaak oppakt (zoals de mail-outbox).
 Een partner aanroepen kan daarom niet vanuit de handler of `afterCommit`: de uitgaande client (`src/core/api/outbound`) weigert
 een aanroep in de `withUser` van een route of via `guardWithUser`, en in `afterCommit` (R-CODE-12, spec [uitgaande-client](template/specs/uitgaande-client.md)).
 
@@ -228,11 +238,12 @@ layoutcomponent zit, ziet hij niet en meldt hij als fout; geef de route het layo
 3. **Schema genereren**: `pnpm db:generate` (snapshot en `src/api/db/schema.ts`); nieuwe id-kolom → `db/ids.json`.
 4. **Permissie** en **foutcode**: `src/shared/permissions.ts`, `src/shared/errors.ts`, tekst in `src/web/copy/errors.ts`.
 5. **Contract** (zod, `.strict()`): `src/shared/contracts/accounts.ts`, opgenomen in `src/shared/contracts/index.ts`.
-6. **Route** met `defineRoute` en `tx`: `src/api/routes/accounts.ts`, opgenomen in `src/api/app.ts`. Iets buiten de database
+6. **Integratietests** vóór de handler (verboden rol, beheerrol zonder MFA, ongeldige input, ACs): `test/api/accounts.int.test.ts`
+   met de testkit (`beginTestDb`, `asUser`). Bij een nieuwe of verruimde permissie schrijft de aparte tester ze, anders de
+   developer eerst zelf (R-WERK-04).
+7. **Route** met `defineRoute` en `tx`: `src/api/routes/accounts.ts`, opgenomen in `src/api/app.ts`. Iets buiten de database
    via `ctx.services`: `src/api/services.ts`. Een lijstroute decodeert de cursor met `decodeListCursor` en maakt `q` geschikt voor `ilike`
    met `containsPattern`, beide uit `#core/api/route/list-query.ts`; een eigen kopie weigert de lintregel `lijstquery`.
-7. **Integratietests** (verboden rol, beheerrol zonder MFA, ongeldige input, ACs): `test/api/accounts.int.test.ts` met de testkit
-   (`beginTestDb`, `asUser`).
 8. **Queries** (key-factory met de search in de key, hooks, `placeholderData`, mutaties die invalideren): `src/web/features/accounts/queries.ts`.
 9. **Scherm** met kitcomponenten uit `src/web/ui` en teksten uit `src/web/copy/ui.ts`: `src/web/features/accounts/accounts-page.tsx`,
    `invite-dialog.tsx`. Een lijst met zoeken en sorteren in de search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;

@@ -266,7 +266,7 @@ tussen aanhalingstekens, zie de receptenkaart). In de cloud niet: de GitHub-prox
 path is not permitted through this proxy. (HTTP 403)` en in auto mode weigert Claude Code het commando al eerder (gemeten op
 26 november 2026, spec `cloud-netwerkvorm` F13, F14 en OV-13). Daar ruimt de repo-instelling `delete_branch_on_merge` de branch
 bij de merge op (in de template aan); `git ls-remote --heads origin <branch>` toont of hij er nog staat, en een achtergebleven
-branch meld je aan de eigenaar (`.claude/skills/opleveren/SKILL.md:88`). `main` verwijderen
+branch meld je aan de eigenaar (`.claude/skills/opleveren/SKILL.md:103`). `main` verwijderen
 of verzetten via `gh api` is voor elke rol verboden, ook met procent-escapes of via `…/branches/main/rename` (`rails/hooks/lib/rolhek.mjs:2823`).
 `push_files`, `create_or_update_file` en `delete_file`, onder elke MCP-servernaam (`mcp__github__push_files`), slaan lefthook over: de hoofdsessie krijgt een vraag, een subagent een weigering
 (`rails/hooks/lib/rolhek.mjs:124`). Een cloudsessie (`CLAUDE_CODE_REMOTE=true`) toont de route bij de start in één regel
