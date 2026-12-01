@@ -40,7 +40,7 @@ Ook de codeblokken in `docs/**` en `.claude/skills/**` komen door het rolhek: `t
 | `main` bijhalen als `main` een pad wijzigt dat de sandbox niet kan schrijven (`.claude/skills`, `.claude/agents`, `.claude/hooks`, settings) | `git fetch origin main`, dan `node scripts/kit/bijhalen.mjs main`, de genoemde paden bijwerken met Edit, dan `git diff --quiet -- <paden>` en dan `git commit -F <bestand>`; tot dan geen `git add -u`, `-A`, `.` of `commit -a` | idem |
 | Branch vooruitzetten als de stap zo'n sandboxpad wijzigt | `git fetch origin <branch>`, dan `node scripts/kit/bijhalen.mjs volg origin/<branch>` en de genoemde paden bijwerken met Edit | idem |
 | Bijgehaalde merge afbreken | `node scripts/kit/bijhalen.mjs terug` | idem |
-| Nieuw werk na een merge op dezelfde branch | n.v.t. (lokaal begint nieuw werk op een nieuwe branch, zie `docs/operations/agent-doorloop.md`) | `git fetch origin main`, dan `git merge --ff-only origin/main`; weigert dat (squash-merge), dan de rij "`main` bijhalen"; raakt de stap een beschermd pad, dan `node scripts/kit/bijhalen.mjs volg origin/main` |
+| Nieuw werk na een merge op dezelfde branch | n.v.t. (lokaal begint nieuw werk op een nieuwe branch, zie `docs/operations/agent-doorloop.md`) | `git fetch origin main`, dan `git merge --ff-only origin/main`; weigert dat (squash-merge), dan de rij "`main` bijhalen"; raakt de stap een sandboxpad, dan `node scripts/kit/bijhalen.mjs volg origin/main` |
 | CI-bewijs als de werkmap niet naar de PR-head kan | n.v.t. (lokaal kan de werkmap altijd mee) | `pnpm pr:verify <nr> --zonder-werkmap` |
 
 ## Waarom deze vormen

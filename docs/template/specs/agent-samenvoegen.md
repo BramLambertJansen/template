@@ -8,19 +8,19 @@ namespace: agent-samenvoegen
 ## Doel
 
 Werk komt zonder handwerk van de eigenaar op `main`: de agent werkt onder het account van de eigenaar, het mergescript voegt
-een PR zonder beschermd pad samen bij groene checks, en een PR met een beschermd pad voegt de eigenaar samen met één klik
+een PR zonder eigenaarpad samen bij groene checks, en een PR met een eigenaarpad voegt de eigenaar samen met één klik
 (ADR 0093). Naast de padtabel kijkt het script naar één stuk inhoud: een gewijzigde statusregel van een spec is altijd
 een eigenaarbesluit (AC-12, besluit B1).
 
 ## Rollen en wie wat ziet
 
-- **Eigenaar:** voegt een PR met een beschermd pad samen op GitHub (browser of telefoon). Geeft in de vraagprompt akkoord voor
+- **Eigenaar:** voegt een PR met een eigenaarpad samen op GitHub (browser of telefoon). Geeft in de vraagprompt akkoord voor
   het rulesetscript; draait zelf geen terminalcommando's voor dit onderwerp.
 - **Hoofdsessie:** opent de PR onder het account van de eigenaar, wacht op de CI (`pnpm pr:verify <nr> --watch`) en draait dan
   `pnpm pr:merge <nr>`. Draait `scripts/github-ruleset.sh` alleen na akkoord van de eigenaar in de vraagprompt.
 - **Subagents:** geen push, PR of samenvoeging (ongewijzigd, R-ROL-12).
 - **GitHub:** de ruleset op `main` eist een PR en groene verplichte checks, voor iedereen, zonder bypass. Tussen een vrij en een
-  beschermd pad maakt GitHub geen onderscheid meer; dat doet het mergescript (vangnet, geen grens).
+  eigenaarpad maakt GitHub geen onderscheid meer; dat doet het mergescript (vangnet, geen grens).
 
 ## Kopieer de vorm van
 
@@ -198,7 +198,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   Docs: de termen gate-pad en eigenaarpad in `docs/framework.md` (§8 met stap 7 en R-WERK-04, -08, -12, R-ROL-01, -08,
   R-DOC-09, §10 met R-REPO-01, -03, R-CI-07, §13), `AGENTS.md`, `.claude/rules/core.md` (spiegel van R-REPO-03), de
   skills, `docs/gouden-pad.md`, `docs/operations/agent-doorloop.md` en `docs/operations/recepten.md`; R-REPO-01, stap 7,
-  R-WERK-08, R-DOC-09 en AGENTS.md noemen daarbij de voorwaarde "geen statusregel van een spec". R-WERK-08 krijgt de zin dat ook terug
+  R-WERK-08, R-WERK-12, R-DOC-09 en AGENTS.md noemen daarbij de voorwaarde "geen statusregel van een spec". R-WERK-08 krijgt de zin dat ook terug
   naar `voorstel` in een app via de eigenaar gaat. Vervolg, niet in deze PR, omdat beide `besluit-pr` zijn en een eigen
   besluit-PR vragen: de woorden "beschermd pad" in de meldingen van het rolhek (`rails/hooks/**`) en de `merge`-zin in het
   `$comment` van `.claude/gates.json` (die noemt de specstatus nog niet). ADR 0093 wijzigt niet: besluit B1 staat in OV-5
