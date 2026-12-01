@@ -447,7 +447,9 @@ select is(
    where not exists (
      select 1 from pg_catalog.pg_attribute att join pg_catalog.pg_class c on c.oid = att.attrelid
      where a.object = 'better_auth.' || c.relname || '.' || att.attname
-       and pg_catalog.has_column_privilege(a.rol, c.oid, att.attnum, a.recht)
+       -- has_column_privilege kent alleen kolomrechten; een case zodat een tabelrecht als DELETE er nooit in komt.
+       and case when a.recht in ('SELECT', 'INSERT', 'UPDATE', 'REFERENCES')
+             then pg_catalog.has_column_privilege(a.rol, c.oid, att.attnum, a.recht) else false end
    ) and not exists (
      -- Een recht op tabelniveau (DELETE op user en verification, spec privacy deel C) staat als better_auth.<tabel>.
      select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
