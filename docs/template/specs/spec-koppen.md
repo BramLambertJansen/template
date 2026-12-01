@@ -53,11 +53,11 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
   mist, wanneer `pnpm ratchet` draait, dan is de uitslag rood met sleutel `docs:<spec>:kop-ontbreekt:<kop>` en een melding
   die spec en kop noemt en zegt dat een kop die niet van toepassing is blijft staan met "n.v.t. — reden"; een mini-spec
   wordt getoetst tegen de mini-koppen, en een kop die alleen in het volledige sjabloon staat, mag in een mini-spec ontbreken.
-  Toets: `test/rails/spec-koppen.test.ts` (nieuw)
+  Toets: `test/rails/spec-koppen.test.ts`
 - **spec-koppen/AC-2** — Gegeven zo'n spec met een kop van haar sjabloon waaronder tot de volgende `## `-kop alleen
   witruimte of HTML-commentaar staat, of alleen "n.v.t." zonder reden (ook "n.v.t" of "N.v.t." met alleen leestekens of
   streepjes erachter), dan is de uitslag rood met sleutel `docs:<spec>:kop-leeg:<kop>`. Tekst onder een `### `-subkop telt
-  als inhoud; "n.v.t. — geen database." telt als inhoud. Toets: `test/rails/spec-koppen.test.ts` (nieuw)
+  als inhoud; "n.v.t. — geen database." telt als inhoud. Toets: `test/rails/spec-koppen.test.ts`
 - **spec-koppen/AC-3** — AC-1 en AC-2 gelden ook voor een spec die op de merge-base bestaat en gewijzigd is: ze heeft een
   eigen AC-item dat daar niet gelijk genormaliseerd voorkomt (zoals ac-toets/AC-2 het bepaalt), of haar verzameling
   `## `-regels verschilt van die op de merge-base; herkent git het bestand als hernoemd (`git diff -M`), dan wordt
@@ -65,13 +65,13 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
   zin buiten de AC-items), die alleen hernoemd is, voor een spec met
   `status: vervallen` en voor bestanden buiten `SPEC_BESTAND` (zoals `_template.md`, `_mini.md` en `archief/`). Zonder
   merge-base toetst de regel niets; de melding daarvan geeft de bestaande `zonderBasis`.
-  Toets: `test/rails/spec-koppen.test.ts` (nieuw)
+  Toets: `test/rails/spec-koppen.test.ts`
 - **spec-koppen/AC-4** — De regel draait in `docsKrimp` van `scripts/kit/check-docs.mjs`: een overtreding is altijd rood en
-  `pnpm ratchet:update` neemt haar niet op in `.kit/baseline.json`. Toets: `test/rails/spec-koppen.test.ts` (nieuw)
+  `pnpm ratchet:update` neemt haar niet op in `.kit/baseline.json`. Toets: `test/rails/spec-koppen.test.ts`
 - **spec-koppen/AC-5** — De lijsten `KOPPEN_VOL` en `KOPPEN_MINI` die `scripts/kit/check-docs.mjs` exporteert, zijn precies
   de `## `-koppen van `docs/specs/_template.md` en `scripts/kit/templates/spec.md.tmpl` (vol) en van `docs/specs/_mini.md`
   (mini), als verzameling (de volgorde mag verschillen); geen van die drie sjablonen bevat het woord "weglaten" of een
-  zin met "laat" gevolgd door "weg", en elk noemt "n.v.t. — reden". Toets: `test/rails/spec-koppen.test.ts` (nieuw)
+  zin met "laat" gevolgd door "weg", en elk noemt "n.v.t. — reden". Toets: `test/rails/spec-koppen.test.ts`
 
 ## Randgevallen
 

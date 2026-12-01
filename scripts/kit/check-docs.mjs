@@ -61,6 +61,11 @@
 //  22. In een spec (niet `vervallen`) geeft een tabel met de kolommen `Code` en `HTTP` per foutcode de status van `statusFor`
 //      (src/core/api/errors.ts; app-code 409), behalve een nieuwe core-code in een templatespec (leerpunt #1037, sleutel
 //      `docs:<spec>:foutcode-status:<CODE>`, scripts/kit/foutcode-status.mjs).
+//  23. Een spec die tegenover de merge-base met origin/main nieuw is, of een nieuw of gewijzigd eigen AC-item of een andere
+//      verzameling `## `-regels heeft, heeft elke kop van haar sjabloon (`KOPPEN_VOL`, of `KOPPEN_MINI` bij `sjabloon: mini`)
+//      met inhoud; niet van toepassing: "n.v.t. — reden" (besluit eigenaar B2, spec spec-koppen, sleutels
+//      `docs:<spec>:kop-ontbreekt:<kop>` en `docs:<spec>:kop-leeg:<kop>`, scripts/kit/spec-koppen.mjs). In `docsKrimp`, dus
+//      strikt en nooit in de baseline.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';

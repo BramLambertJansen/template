@@ -24,11 +24,15 @@ Feiten nu:
 
 Stappen:
 1. Een resource met een eigenaar per rij: `pnpm new:resource <naam>` maakt het skelet `docs/specs/<naam>.md` (alleen de
-   hoofdsessie; als architect kopieer je het zelf, zie `docs/gouden-pad.md`). Anders: kopieer `docs/specs/_template.md` naar
+   hoofdsessie; als architect kopieer je het zelf, zie `docs/gouden-pad.md`). Functionele UI in de template (R-WERK-18,
+   `scope: functionele-ui`) of kort app-werk zonder migratie op bestaande rijen, rollen/RLS-model of `security definer`:
+   kopieer de mini-spec `docs/specs/_mini.md`. Anders: kopieer `docs/specs/_template.md`. Het doel is
    `docs/specs/<naam>.md` (template: `docs/template/specs/<naam>.md`), met `status: goedgekeurd` (`voorstel` alleen voor een bewust geparkeerd voorstel).
-2. Vul de verplichte koppen in (Doel, Rollen en wie wat ziet, Acceptatiecriteria, Hergebruik en UX, Open vragen) en elke
-   andere kop die van toepassing is; een kop die niet van toepassing is laat je weg. Teksten letterlijk; acceptatiecriteria toetsbaar: elk criterium eindigt met `Toets:` en het testbestand dat
-   `<namespace>/AC-n` noemt, met `(nieuw)` erachter zolang het niet bestaat; de bouw-PR haalt `(nieuw)` weg. Is het bewijs
+2. Elke kop van het sjabloon blijft staan en heeft inhoud; een kop die niet van toepassing is krijgt "n.v.t. — reden",
+   nooit weglaten (een ontbrekende of lege kop in een nieuwe of gewijzigde spec maakt `pnpm ratchet` rood, spec
+   spec-koppen). Teksten letterlijk; acceptatiecriteria toetsbaar: elk criterium eindigt met `Toets:` en het testbestand dat
+   `<namespace>/AC-n` noemt, met `(nieuw)` erachter zolang het niet bestaat; de bouw-PR haalt `(nieuw)` weg, en een gebouwd
+   AC met `(nieuw)`, een niet-bestaand pad of een pad dat het id niet noemt, maakt `pnpm ratchet` rood (ac-toets/AC-7). Is het bewijs
    alleen een CI-uitslag of een stap in de PR, dan is het geen criterium: zet het in het Testplan (mini-spec: de
    PR-beschrijving). Een AC zonder zo'n test is niet gebouwd en een gebouwd AC dat zijn test verliest, maakt `pnpm ratchet` rood (ADR 0104); een nieuwe of gewijzigde AC zonder geldige `Toets:`
    maakt `pnpm ratchet` meteen rood (spec ac-toets).

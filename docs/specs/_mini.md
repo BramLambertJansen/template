@@ -14,7 +14,9 @@ Korte spec voor app-werk (ADR 0046 punt 13), of een functionele UI-wijziging in 
 zonder voorafgaand broncodemandaat. De eigenaar beoordeelt het gedrag en de gewijzigde tests en merget de complete PR.
 Auth, API/contracten, overige core, queries, dependencies, agentinstructies en bewaking vallen buiten deze UI-scope;
 een app mag core niet wijzigen. Een migratie op bestaande rijen, rollen/RLS-model of `security definer` vraagt het
-volledige sjabloon (`_template.md`). Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+volledige sjabloon (`_template.md`). Elke kop hieronder blijft staan en heeft inhoud; is een kop niet van toepassing, schrijf
+dan "n.v.t. — reden". Een nieuwe of gewijzigde spec met een ontbrekende of lege kop maakt `pnpm ratchet` rood (spec
+spec-koppen). Ontbreekt een antwoord, dan vraagt de agent het.
 
 ## Doel
 
@@ -40,8 +42,10 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
 ## Acceptatiecriteria
 
 Randgevallen zijn ook criteria. Elk criterium eindigt met `Toets:` en het testbestand dat `<namespace>/AC-n` noemt, met
-`(nieuw)` erachter zolang het niet bestaat; de bouw-PR haalt `(nieuw)` weg, dan toetst `check-docs` dat het pad bestaat en dat een test de naam noemt. Een nieuwe of gewijzigde AC zonder geldige `Toets:` maakt `pnpm ratchet` meteen rood (spec ac-toets). Is
-het bewijs alleen een CI-uitslag of een stap in de PR, dan is het geen criterium maar hoort het in de PR-beschrijving.
+`(nieuw)` erachter zolang het niet bestaat. Een nieuwe of gewijzigde AC zonder geldige `Toets:` maakt `pnpm ratchet` meteen
+rood. Noemt een test het id, dan is de AC gebouwd; in de PR die haar bouwt of wijzigt, moet het `Toets:`-pad dan bestaan,
+zonder `(nieuw)`, en het id noemen, anders is `pnpm ratchet` rood (spec ac-toets, AC-7). Is het bewijs alleen een
+CI-uitslag of een stap in de PR, dan is het geen criterium maar hoort het in de PR-beschrijving.
 
 - **<namespace>/AC-1** — Gegeven … wanneer … dan … Toets: `test/<pad>.test.ts` (nieuw)
 
@@ -56,7 +60,7 @@ Verplicht niet-leeg vanaf `goedgekeurd`; zonder UI: "n.v.t. — reden".
 
 ## Datawijzigingen (met grants)
 
-Alleen bij een nieuwe tabel: naam, kolommen, RLS-regel en grants zoals `pnpm new:resource` ze genereert. Anders weglaten.
+Bij een nieuwe tabel: naam, kolommen, RLS-regel en grants zoals `pnpm new:resource` ze genereert. Anders: "n.v.t. — reden".
 
 ## Open vragen
 

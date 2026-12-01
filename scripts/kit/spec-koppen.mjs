@@ -2,6 +2,9 @@
 // haar sjabloon, met inhoud; een kop die niet van toepassing is, blijft staan met "n.v.t. — reden". Draait in `docsKrimp`
 // van check-docs (strikt, nooit in .kit/baseline.json).
 
+import { eigenaarStatus, specNamen } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { acItems } from './ac-toets.mjs';
+
 /** @typedef {{ key: string, message: string }} Violation */
 
 /** De `## `-koppen van `docs/specs/_template.md` en `scripts/kit/templates/spec.md.tmpl` (spec-koppen/AC-5). */
@@ -33,6 +36,54 @@ export const KOPPEN_MINI = Object.freeze([
   'Open vragen',
 ]);
 
+const MINI_MARKER = /^sjabloon:[ \t]*mini[ \t]*$/m;
+// Een kop zonder reden: alleen "n.v.t." (ook "n.v.t" of "N.v.t."), eventueel met leestekens of streepjes erachter (AC-2).
+const ALLEEN_NVT = /^n\.v\.t\.?[\s.,:;!—–-]*$/i;
+const KOPREGEL = /^## .*$/gm;
+
+/** @param {string} kop */
+const escape = (kop) => kop.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** De frontmatter (tussen de eerste twee `---`-regels), of ''. @param {string} text */
+function frontmatter(text) {
+  return text.split(/^---[ \t]*$/m)[1] ?? '';
+}
+
+/**
+ * De tekst onder `## <kop>` (ge-escapet, verankerd: `## Doel en scope` is niet Doel) tot de volgende `## `-kop, of
+ * undefined als de kop ontbreekt. @param {string} text @param {string} kop
+ */
+function inhoudOnder(text, kop) {
+  const start = new RegExp(`^## ${escape(kop)}[ \\t]*$`, 'm').exec(text);
+  if (start === null) return undefined;
+  const rest = text.slice(start.index + start[0].length);
+  const einde = /^## /m.exec(rest);
+  return einde === null ? rest : rest.slice(0, einde.index);
+}
+
+/** Leeg: alleen witruimte of HTML-commentaar, of "n.v.t." zonder reden (AC-2). @param {string} inhoud */
+function isLeeg(inhoud) {
+  const schoon = inhoud.replace(/<!--[\s\S]*?-->/g, '').trim();
+  return schoon === '' || ALLEEN_NVT.test(schoon);
+}
+
+/** De verzameling `## `-regels (zonder witruimte aan het eind). @param {string} text */
+function kopset(text) {
+  return new Set([...text.matchAll(KOPREGEL)].map(([regel]) => regel.trimEnd()));
+}
+
+/**
+ * Nieuw of gewijzigd (AC-3): geen tekst op de merge-base, een eigen AC-item dat daar niet gelijk genormaliseerd voorkomt,
+ * of een andere verzameling `## `-regels. @param {{ file: string, text: string, oud: string | null }} spec
+ */
+function gewijzigd({ file, text, oud }) {
+  if (oud === null) return true;
+  const oudeItems = new Set(acItems(oud, specNamen(file, oud).eigen).map((item) => item.tekst));
+  if (acItems(text, specNamen(file, text).eigen).some((item) => !oudeItems.has(item.tekst))) return true;
+  const [nu, toen] = [kopset(text), kopset(oud)];
+  return nu.size !== toen.size || [...nu].some((regel) => !toen.has(regel));
+}
+
 /**
  * Overtredingen van één spec in de werkmap tegenover haar tekst op de merge-base (`oud`, null als ze daar niet bestond):
  * een ontbrekende kop (`docs:<spec>:kop-ontbreekt:<kop>`) of een lege kop (`docs:<spec>:kop-leeg:<kop>`), alleen als de spec
@@ -41,6 +92,27 @@ export const KOPPEN_MINI = Object.freeze([
  * @returns {Violation[]}
  */
 export function specKoppenViolations(spec) {
-  void spec;
-  return [];
+  const text = spec.text.replaceAll('\r\n', '\n');
+  const oud = spec.oud?.replaceAll('\r\n', '\n') ?? null;
+  const { file } = spec;
+  if (eigenaarStatus(text) === 'vervallen' || !gewijzigd({ file, text, oud })) return [];
+  const koppen = MINI_MARKER.test(frontmatter(text)) ? KOPPEN_MINI : KOPPEN_VOL;
+  return koppen.flatMap((kop) => {
+    const inhoud = inhoudOnder(text, kop);
+    if (inhoud === undefined)
+      return [
+        {
+          key: `docs:${file}:kop-ontbreekt:${kop}`,
+          message: `${file}: de kop "## ${kop}" ontbreekt; een kop die niet van toepassing is, blijft staan met "n.v.t. — reden" (spec spec-koppen)`,
+        },
+      ];
+    return isLeeg(inhoud)
+      ? [
+          {
+            key: `docs:${file}:kop-leeg:${kop}`,
+            message: `${file}: de kop "## ${kop}" is leeg of zegt alleen "n.v.t."; schrijf inhoud of "n.v.t. — reden" (spec spec-koppen)`,
+          },
+        ]
+      : [];
+  });
 }
