@@ -53,8 +53,9 @@ export function createWebApp(api: App, webDir: string, options: WebAppOptions = 
   // Eerst /api: de middleware hieronder (SPA-headers, cache) mag API-responses nooit raken (web.test.ts bewaakt dat).
   app.all('/api', async (c) => api.fetch(c.req.raw));
   app.all('/api/*', async (c) => api.fetch(c.req.raw));
-  // Elke response buiten /api krijgt de headers, ook de 404 van een geweigerd pad; Cache-Control alleen bij een ok-response.
+  // Ook een geweigerd of ontbrekend bestand krijgt de SPA-headers. Alleen een geslaagd antwoord mag worden opgeslagen.
   app.use('*', async (c, next) => {
+    c.header('Cache-Control', 'no-store');
     const setHeaders = () => {
       for (const [name, value] of Object.entries(headers)) c.header(name, value);
     };

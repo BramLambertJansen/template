@@ -259,6 +259,8 @@ export function createApp<Services>(config: BaseConfig<Services> & { readonly se
     .use(async (c, next) => {
       c.header('X-Request-Id', c.get('requestId'));
       await next();
+      // Ook auth geeft een eigen Response terug. Zet het API-cachebeleid op het uiteindelijke antwoord.
+      c.header('Cache-Control', 'no-store');
     });
   if (config.log !== undefined) app.use(requestLog(config.log));
   app.use(secureHeaders());
