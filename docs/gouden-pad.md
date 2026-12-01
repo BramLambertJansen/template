@@ -32,7 +32,8 @@ draait hem; `--dry-run` toont het plan zonder te schrijven, en bestaat een doel 
    - gewijzigd: `src/shared/contracts/index.ts`, `src/shared/ids.ts` (aangemaakt als hij ontbreekt) en `db/ids.json` (brand `<Naam>Id`), `src/shared/limits.ts`
      (paginagrootte), `src/web/copy/ui.ts` (teksten, te vervangen door die uit de spec), `src/web/lib/nav.ts` (menu-item),
      `src/shared/permissions.ts` (`<naam>:read` en `<naam>:write`) en `src/api/app.ts` (de routes); die twee zijn geen
-     gate meer (ADR 0046 punt 32), de reviewer toetst de nieuwe permissie en routes (R-WERK-09);
+     gate-pad meer (ADR 0046 punt 32), wel een eigenaarpad in de template (de eigenaar merget; in een app de hoofdsessie,
+     `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), de reviewer toetst de nieuwe permissie en routes (R-WERK-09);
      `docs/operations/privacyregister.md` (een regel voor de tabel, gelijk aan zijn rij in `app.retention`; spec privacy, AC-2);
    - bestaande tests, als afgedrukte wijziging die de hoofdsessie met Edit zet: `src/shared/permissions.test.ts` en
      `src/web/routes.test.tsx` (menu per rol). Noem de twee testwijzigingen met reden in de PR;

@@ -30,7 +30,7 @@ Ook de codeblokken in `docs/**` en `.claude/skills/**` komen door het rolhek: `t
 | PR-reacties | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | idem |
 | Antwoord op een reviewopmerking | `gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>` | idem |
 | Beantwoorde botgesprekken sluiten | `pnpm pr:resolve <nr>` | n.v.t. (het script leest en sluit via GraphQL, dat de proxy weigert; het stopt met die melding en de eigenaar sluit het gesprek op GitHub) |
-| Mergen (geen beschermd pad) | `pnpm pr:merge <nr>` | idem |
+| Mergen (geen eigenaarpad, geen statusregel van een spec) | `pnpm pr:merge <nr>` | idem |
 | Open PR's | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | idem |
 | Issues zoeken | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | idem |
 | Leerpunten zoeken (alleen in de template, waar `{owner}/{repo}` gelijk is aan `template.repository`; in een app-cloudsessie wijst `{owner}/{repo}` naar de app: geen cloudvorm, meld dat de afstemming niet kon en laat haar aan de eigenaar) | `gh issue list --repo <repo> --label leerpunt --state open --search <zoekwoord>` | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+label:leerpunt+<zoekwoord>" --jq '.items[] \| {number, title}'` |
@@ -39,10 +39,10 @@ Ook de codeblokken in `docs/**` en `.claude/skills/**` komen door het rolhek: `t
 | Staat de remote branch er nog | `git ls-remote --heads origin <branch>` | idem |
 | Remote branch verwijderen | `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` | n.v.t. (de GitHub-proxy weigert de DELETE met 403; `delete_branch_on_merge` ruimt hem bij de merge op, een achtergebleven branch meld je aan de eigenaar) |
 | `main` bijhalen in de PR-branch | `git fetch origin main`, dan `git merge --no-commit origin/main` en dan `git commit -F <bestand>` | idem |
-| `main` bijhalen als `main` een beschermd pad wijzigt | `git fetch origin main`, dan `node scripts/kit/bijhalen.mjs main`, de genoemde beschermde paden bijwerken met Edit, dan `git diff --quiet -- <paden>` en dan `git commit -F <bestand>`; tot dan geen `git add -u`, `-A`, `.` of `commit -a` | idem |
-| Branch vooruitzetten als de stap een beschermd pad wijzigt | `git fetch origin <branch>`, dan `node scripts/kit/bijhalen.mjs volg origin/<branch>` en de genoemde beschermde paden bijwerken met Edit | idem |
+| `main` bijhalen als `main` een pad wijzigt dat de sandbox niet kan schrijven (`.claude/skills`, `.claude/agents`, `.claude/hooks`, settings) | `git fetch origin main`, dan `node scripts/kit/bijhalen.mjs main`, de genoemde paden bijwerken met Edit, dan `git diff --quiet -- <paden>` en dan `git commit -F <bestand>`; tot dan geen `git add -u`, `-A`, `.` of `commit -a` | idem |
+| Branch vooruitzetten als de stap zo'n sandboxpad wijzigt | `git fetch origin <branch>`, dan `node scripts/kit/bijhalen.mjs volg origin/<branch>` en de genoemde paden bijwerken met Edit | idem |
 | Bijgehaalde merge afbreken | `node scripts/kit/bijhalen.mjs terug` | idem |
-| Nieuw werk na een merge op dezelfde branch | n.v.t. (lokaal begint nieuw werk op een nieuwe branch, zie `docs/operations/agent-doorloop.md`) | `git fetch origin main`, dan `git merge --ff-only origin/main`; weigert dat (squash-merge), dan de rij "`main` bijhalen"; raakt de stap een beschermd pad, dan `node scripts/kit/bijhalen.mjs volg origin/main` |
+| Nieuw werk na een merge op dezelfde branch | n.v.t. (lokaal begint nieuw werk op een nieuwe branch, zie `docs/operations/agent-doorloop.md`) | `git fetch origin main`, dan `git merge --ff-only origin/main`; weigert dat (squash-merge), dan de rij "`main` bijhalen"; raakt de stap een sandboxpad, dan `node scripts/kit/bijhalen.mjs volg origin/main` |
 | CI-bewijs als de werkmap niet naar de PR-head kan | n.v.t. (lokaal kan de werkmap altijd mee) | `pnpm pr:verify <nr> --zonder-werkmap` |
 
 ## Waarom deze vormen
