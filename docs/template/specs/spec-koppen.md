@@ -31,8 +31,9 @@ n.v.t. — geen externe dienst.
 ## Kopieer de vorm van
 
 - `scripts/kit/check-docs.mjs` — `dekkingKrimp`: per spec in de werkmap de tekst op de merge-base (met hernoemingen) uit
-  `dekkingTegenBasis`, strikt via `docsKrimp`; `sjabloonViolations` en `MINI_KOPPEN` voor de mini-marker; `sectie` voor de
-  tekst onder een kop.
+  `dekkingTegenBasis`, strikt via `docsKrimp`; `sjabloonViolations` voor de mini-marker. Niet `sectie`: die escapet de
+  kop niet en matcht met `\b`; een kop wordt hier ge-escapet en verankerd vergeleken (`^## <kop>\s*$`).
+- `scripts/kit/ac-toets.mjs` — `acItems` en `normaliseer`: wanneer een AC-item nieuw of gewijzigd is (AC-3).
 
 ## Hergebruik en UX
 
@@ -44,7 +45,8 @@ Het volledige sjabloon heeft de koppen Doel, Rollen en wie wat ziet, Datawijzigi
 Koppeling, Kopieer de vorm van, Hergebruik en UX, Acceptatiecriteria, Randgevallen, Raakt ook, Buiten scope, Testplan en
 Open vragen. Het mini-sjabloon (`sjabloon: mini` in de frontmatter) heeft Doel, Rollen en wie wat ziet, Routes en
 foutcodes, Kopieer de vorm van, Acceptatiecriteria, Hergebruik en UX, Datawijzigingen (met grants) en Open vragen. Een kop
-telt als hij als regel `## <kop>` voorkomt, eventueel met witruimte erachter; de volgorde telt niet. Een spec is een bestand
+telt als hij als regel `## <kop>` voorkomt, eventueel met witruimte erachter (`## Doel en scope` is niet de kop Doel); de
+volgorde telt niet. Een spec is een bestand
 volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
 
 - **spec-koppen/AC-1** — Gegeven een spec die op de merge-base met origin/main niet bestaat en een kop van haar sjabloon
@@ -56,9 +58,11 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
   witruimte of HTML-commentaar staat, of alleen "n.v.t." zonder reden (ook "n.v.t" of "N.v.t." met alleen leestekens of
   streepjes erachter), dan is de uitslag rood met sleutel `docs:<spec>:kop-leeg:<kop>`. Tekst onder een `### `-subkop telt
   als inhoud; "n.v.t. — geen database." telt als inhoud. Toets: `test/rails/spec-koppen.test.ts` (nieuw)
-- **spec-koppen/AC-3** — AC-1 en AC-2 gelden ook voor een spec die op de merge-base bestaat en waarvan de tekst in de
-  werkmap verschilt; herkent git het bestand als hernoemd (`git diff -M`), dan wordt vergeleken met het oude pad. Geen
-  melding voor een spec waarvan de tekst gelijk is aan die op de merge-base (ook na alleen hernoemen), voor een spec met
+- **spec-koppen/AC-3** — AC-1 en AC-2 gelden ook voor een spec die op de merge-base bestaat en gewijzigd is: ze heeft een
+  eigen AC-item dat daar niet gelijk genormaliseerd voorkomt (zoals ac-toets/AC-2 het bepaalt), of haar verzameling
+  `## `-regels verschilt van die op de merge-base; herkent git het bestand als hernoemd (`git diff -M`), dan wordt
+  vergeleken met het oude pad. Geen melding voor een spec die alleen elders in de tekst verandert (een link, een pad, een
+  zin buiten de AC-items), die alleen hernoemd is, voor een spec met
   `status: vervallen` en voor bestanden buiten `SPEC_BESTAND` (zoals `_template.md`, `_mini.md` en `archief/`). Zonder
   merge-base toetst de regel niets; de melding daarvan geeft de bestaande `zonderBasis`.
   Toets: `test/rails/spec-koppen.test.ts` (nieuw)
@@ -66,8 +70,8 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
   `pnpm ratchet:update` neemt haar niet op in `.kit/baseline.json`. Toets: `test/rails/spec-koppen.test.ts` (nieuw)
 - **spec-koppen/AC-5** — De lijsten `KOPPEN_VOL` en `KOPPEN_MINI` die `scripts/kit/check-docs.mjs` exporteert, zijn precies
   de `## `-koppen van `docs/specs/_template.md` en `scripts/kit/templates/spec.md.tmpl` (vol) en van `docs/specs/_mini.md`
-  (mini); geen van die drie sjablonen bevat het woord "weglaten" of de woorden "laat … weg" voor een kop, en elk noemt
-  "n.v.t. — reden". Toets: `test/rails/spec-koppen.test.ts` (nieuw)
+  (mini), als verzameling (de volgorde mag verschillen); geen van die drie sjablonen bevat het woord "weglaten" of een
+  zin met "laat" gevolgd door "weg", en elk noemt "n.v.t. — reden". Toets: `test/rails/spec-koppen.test.ts` (nieuw)
 
 ## Randgevallen
 
@@ -75,6 +79,8 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
 |---|---|---|
 | Bestaande spec, ongewijzigd, mist koppen | geen melding (AC-3; geen massawijziging) | n.v.t. |
 | Bestaande spec, één AC gewijzigd, mist koppen | rood (AC-3): de auteur vult de koppen aan | n.v.t. |
+| Bestaande spec, alleen een link of pad aangepast | geen melding (AC-3) | n.v.t. |
+| Bestaande spec krijgt een kop erbij | kopset gewijzigd: rood als er dan nog een kop ontbreekt (AC-3) | n.v.t. |
 | Spec alleen hernoemd | geen melding (AC-3) | n.v.t. |
 | Kop met andere hoofdletters of extra tekst (`## Doel en scope`) | telt niet als die kop (AC-1) | n.v.t. |
 | Extra kop die niet in het sjabloon staat | mag | n.v.t. |
@@ -87,7 +93,9 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
 `scripts/kit/check-docs.mjs` (regel 23 in het kopcommentaar, `docsKrimp`, de exports), `docs/specs/_template.md`,
 `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`, skill `spec` stap 1 en 2, R-WERK-07 en R-WERK-18 in
 `docs/framework.md`, `scripts/kit/gates.mjs` (beschrijving van `pnpm ratchet`), `test/rails/new-resource-spec-vorm.test.ts`
-als die het skelet toetst, een changelogfragment. `check:migrations`, `check:secdef`, `test:db`/policies,
+als die het skelet toetst, een changelogfragment. De teksten die de regel noemen landen in dezelfde PR als de bouw.
+`MINI_KOPPEN` (regel 3, vijf koppen, alle mini-specs) blijft ongewijzigd naast `KOPPEN_MINI` (alleen nieuw of gewijzigd),
+zodat bestaande mini-specs niet rood worden. `check:migrations`, `check:secdef`, `test:db`/policies,
 `test/security/resources.ts` en permissietests: n.v.t. (geen database, route of permissie).
 
 ## Buiten scope
@@ -106,3 +114,6 @@ zoals `test/rails/ac-toets.test.ts`, en `docsKrimp` als ingang; AC-5 leest de dr
 - **OV-1 ✅ besloten** — Een kop die niet van toepassing is, blijft staan met "n.v.t. — reden" (eigenaar B2, 2026-12-01).
 - **OV-2 ✅ besloten** — De regel geldt voor nieuwe en gewijzigde specs, bestaande specs blijven zoals ze zijn (opdracht
   WP13, 2026-12-01).
+- **OV-3 ✅ besloten** — "Gewijzigd" is een nieuw of gewijzigd AC-item of een gewijzigde kopset, niet elke tekstwijziging,
+  zodat een linkfix of padhernoeming over veel specs geen koppen afdwingt (eigenaar liet de keuze aan de hoofdsessie,
+  stabiliteit voorop, 2026-12-01).

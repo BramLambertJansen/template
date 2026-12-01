@@ -77,8 +77,8 @@ normaliseren: elke reeks witruimte (ook regeleinden en inspringing) wordt één 
   een strikte overtreding `docs:ac-toets:geen-basis`. Toets: `test/rails/ac-toets.test.ts`
 - **ac-toets/AC-6** — De check staat in `strikt` van `scripts/kit/ratchet.mjs`: een overtreding is altijd rood en
   `pnpm ratchet:update` neemt haar niet op in `.kit/baseline.json`. Toets: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-7** — Gegeven een eigen AC dat in de werkmap gebouwd is (een testbestand noemt `<ns>/AC-n`, de AC-dekking
-  van ADR 0104) en dat tegenover de merge-base nieuw of gewijzigd is zoals AC-2 en AC-3 het bepalen, of daar nog niet
+- **ac-toets/AC-7** — Gegeven een eigen AC dat in de werkmap gebouwd is (het staat in `gebouwd` van de AC-dekking van
+  ADR 0104: een testbestand noemt `<ns>/AC-n`, ook bij status `voorstel`) en dat tegenover de merge-base nieuw of gewijzigd is zoals AC-2 en AC-3 het bepalen, of daar nog niet
   gebouwd was, dan toetst de check elk `Toets:`-pad van dat item dat de vorm van AC-1 heeft en niet direct (na witruimte
   met hooguit één regeleinde) door `(vervallen)` of `(voorbeeld)` gevolgd wordt: staat er `(nieuw)` achter, dan rood met
   sleutel `docs:ac-toets:<bestand>:<AC-n>:nieuw:<pad>`; bestaat het pad niet in de werkmap (getrackt), dan rood met
@@ -107,6 +107,8 @@ normaliseren: elke reeks witruimte (ook regeleinden en inspringing) wordt één 
 | Bouw-PR laat `(nieuw)` achter het pad staan | rood (AC-7) | n.v.t. |
 | Ander testbestand noemt het id, het `Toets:`-pad niet | rood (AC-7): het pad wijst naar de echte test | n.v.t. |
 | Spec in een besluit-PR, bouw in een volgende PR (app) | de bouw-PR maakt het AC gebouwd, dus AC-7 toetst het daar | n.v.t. |
+| Gebouwd AC met twee `Toets:`-paden (unit en e2e) | elk pad moet bestaan en het id noemen (AC-7), bewust strenger dan AC-1 | n.v.t. |
+| Nieuw gebouwd AC met een niet-bestaand pad zonder merkteken | AC-7 `bestaat-niet` (strikt) én regel 14 `dood-pad` (baseline) | n.v.t. |
 | Gebouwd AC, ongewijzigd, testbestand later hernoemd | geen melding van AC-7; regel 14 van `check-docs` (dood pad, baseline) | n.v.t. |
 
 ## Raakt ook
