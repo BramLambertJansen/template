@@ -153,10 +153,22 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
 ## Raakt ook
 
 - `scripts/kit/gates.mjs`: de beschrijving van `check:migrations` en `check:secdef` noemt de nieuwe regels (feiten `gates`).
-- `docs/framework.md` en de spiegel `.claude/rules/database.md`: R-DB-05, R-DB-07, R-DB-08 en R-DB-14 noemen hun controle;
-  de tekst van de normen zelf verandert niet (geen krimp).
+- `docs/framework.md` §6 noemt de controles in de regel "Afgedwongen door"; `.claude/rules/database.md` noemt ze onder
+  "Gebouwd". De tekst van R-DB-05, R-DB-07, R-DB-08 en R-DB-14 zelf verandert niet (geen krimp, spiegel blijft letterlijk).
 - `.claude/skills/migratie/SKILL.md` noemt de nieuwe meldingen niet; de scripts zeggen zelf wat mag.
 - Bestaande tests en fixtures blijven ongewijzigd; nieuwe gevallen komen in nieuwe bestanden.
+
+## Bekende grenzen
+
+De statische checks lezen tekst, geen SQL-boom. Ze worden strenger dan op `main`, maar vangen niet alles:
+
+- Regel 5 zoekt de verboden zinnen in de statementtekst met strings (ook `execute '…'`, `format(…)` en een geneste
+  dollar-quote) en is daarmee fail-closed voor tekst; een zin die uit stukken wordt samengevoegd (`'disable row ' || 'level
+  security'`) ziet hij niet. Elke `execute` in een `do`-blok van een migratie weigeren zou dat dichten; dat is een besluit
+  van de eigenaar en hoort niet in deze spec. De runtime-invariant (RLS aan en geforceerd in de eindtoestand) blijft gelden.
+- Regel 9 ziet een volgende naam in een kommalijst na een gewone tabelnaam; na een functieaanroep, een subquery of
+  `join … on` stopt de lijst, en na `using` telt alleen de eerste naam. Omdat elke security definer-functie op
+  `search_path ''` draait, faalt een ongekwalificeerde naam daar alsnog bij uitvoeren.
 
 ## Buiten scope
 

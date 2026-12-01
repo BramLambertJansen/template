@@ -3,23 +3,11 @@
 // pg_policies van de gemigreerde test-database (test/datapad/policies.int.test.ts, in pnpm test:db).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { statements } from './check-secdef.mjs';
+import { statements, zonderBodies } from './check-secdef.mjs';
 
 // Spec migratiepoorten, regel 10: alleen een stringliteral in een echte assert telt. Een statement dat een van deze functies
 // aanroept, telt niet (een vaste uitsluitingslijst; elke andere aanroep telt wel).
 const GEEN_ASSERT = /\b(?:pass|skip|todo|diag)\s*\(/i;
-const BODY = /[^]*/g;
-
-/**
- * Zonder dollar-bodies (ook geneste): een string in een `$$`-body of `do`-blok telt niet.
- * @param {string} tekst
- * @returns {string}
- */
-function zonderBodies(tekst) {
-  const kaal = tekst.replace(BODY, ' ');
-  return kaal === tekst ? kaal : zonderBodies(kaal);
-}
-
 /**
  * De statements van een pgTAP-bron die als assert tellen: zonder commentaar, zonder bodies, en niet pass/skip/todo/diag.
  * @param {string} bron

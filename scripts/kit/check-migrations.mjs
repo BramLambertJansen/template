@@ -67,9 +67,22 @@ function vlak(tekst) {
   return tekst
     .replace(/'(?:[^']|'')*'/g, "''")
     .replace(/"((?:[^"]|"")+)"/g, '$1')
-    .replace(/[]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+    .toLowerCase();
+}
+
+/**
+ * De zoektekst voor de verboden zinnen: zonder commentaar maar mét strings en bodies, zodat dynamische SQL
+ * (`execute '…'`, `format(…)`, een geneste dollar-quote) en tekst in een string ook tellen (fail-closed, review B1). Alleen
+ * zichtbare ASCII blijft staan; de bodymarkeringen worden spaties.
+ * @param {string} tekst
+ */
+function zoektekst(tekst) {
+  return tekst
+    .replace(/[^ -~]/g, ' ')
+    .replace(/"((?:[^"]|"")+)"/g, '$1')
+    .replace(/\s+/g, ' ')
     .toLowerCase();
 }
 
@@ -96,8 +109,8 @@ function rlsFouten(sql) {
   const up = statements(upDeel(sql));
   const vlakke = up.map(({ tekst }) => vlak(tekst));
   const zonderTransactie = /^--\s*migrate:up\b[^\n]*\btransaction:false\b/m.test(sql);
-  return up.flatMap(({ regel }, i) => {
-    const tekst = vlakke[i] ?? '';
+  return up.flatMap(({ regel, tekst: ruw }, i) => {
+    const tekst = zoektekst(ruw);
     if (/\bdisable row level security\b/.test(tekst)) return [{ regel, melding: RLS_UIT }];
     if (!/\bno force row level security\b/.test(tekst)) return [];
     if (!retentionUitzondering(vlakke, i)) return [{ regel, melding: NO_FORCE }];

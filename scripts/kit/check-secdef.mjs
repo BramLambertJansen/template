@@ -150,7 +150,7 @@ function normaal(naam) {
  * @param {string} tekst
  * @returns {string}
  */
-function zonderBodies(tekst) {
+export function zonderBodies(tekst) {
   const kaal = tekst.replace(BODY, ' ');
   return kaal === tekst ? kaal : zonderBodies(kaal);
 }
@@ -361,7 +361,8 @@ function verwerk(statement, functies) {
   if (/\bsecurity\s+definer\b/i.test(tekst))
     return { naam, fouten: ['wordt security definer via alter; zet het in create function, met de search_path'] };
   // Spec migratiepoorten, regel 8: de search_path van een security definer-functie staat alleen in de definitie.
-  if (functie.secdef && /\b(?:set\s+search_path\b|reset\s+(?:search_path|all)\b)/i.test(tekst))
+  // Ook met de naam tussen aanhalingstekens (`set "search_path" = …`, review K2).
+  if (functie.secdef && /\b(?:set\s+"?search_path\b|reset\s+(?:"?search_path\b|all\b))/i.test(tekst))
     return {
       naam,
       fouten: [
