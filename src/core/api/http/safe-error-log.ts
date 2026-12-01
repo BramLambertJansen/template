@@ -25,7 +25,7 @@ function readCode(error: unknown): string | undefined {
   }
 }
 
-function readErrorClass(error: unknown): string {
+export function readErrorClass(error: unknown): string {
   try {
     if (!(error instanceof Error)) return 'NonError';
     const name: unknown = error.constructor.name;
@@ -46,9 +46,19 @@ function buildEntry(context: ErrorLogContext, error: unknown): Record<string, st
   return entry;
 }
 
+// Een callback met retourtype void kan in JavaScript toch een promise teruggeven. Wacht er niet op.
+export function writeBestEffort<Args extends unknown[]>(write: (...args: Args) => unknown, ...args: Args): void {
+  try {
+    const result = write(...args);
+    if (result !== undefined) void Promise.resolve(result).catch(() => undefined);
+  } catch {
+    // Een log mag het werk dat hij beschrijft niet laten falen.
+  }
+}
+
 export function logUnexpectedError(context: ErrorLogContext, error: unknown, write: LogWriter = console.error): void {
   try {
-    write('unexpected error', buildEntry(context, error));
+    writeBestEffort(write, 'unexpected error', buildEntry(context, error));
   } catch {
     // Logging mag nooit een nieuwe fout veroorzaken.
   }

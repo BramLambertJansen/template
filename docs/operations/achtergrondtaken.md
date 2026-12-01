@@ -8,9 +8,11 @@ dus met meer instanties draait een batch van een taak er hooguit één tegelijk.
 
 ## Wat de log laat zien
 
-Een geslaagde ronde logt niets. Een mislukte ronde geeft één JSON-regel op stdout:
+Bij een geslaagde ronde logt de runner zelf niets. Taken kunnen eigen gebeurtenissen loggen. Bij een mislukte ronde
+probeert de runner één JSON-regel op stdout te schrijven:
 `{"time":"…","job":"core.purge","outcome":"error","durationMs":12,"errorClass":"DatabaseError:57014"}`. `errorClass` is de
-klasse van de fout en bij een databasefout de SQLSTATE; nooit de melding, SQL of een adres.
+klasse van de fout en bij een databasefout de SQLSTATE. Foutmeldingen, SQL en adressen ontbreken. De runner vangt
+logfouten van de runner en de taken af en wacht niet op de logschrijver (`src/core/api/jobs/runner.ts:44`).
 
 | `errorClass` | Betekenis | Herstel |
 |---|---|---|
