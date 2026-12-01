@@ -61,6 +61,8 @@
 //  22. In een spec (niet `vervallen`) geeft een tabel met de kolommen `Code` en `HTTP` per foutcode de status van `statusFor`
 //      (src/core/api/errors.ts; app-code 409), behalve een nieuwe core-code in een templatespec (leerpunt #1037, sleutel
 //      `docs:<spec>:foutcode-status:<CODE>`, scripts/kit/foutcode-status.mjs).
+//  23. In de template noemt R-ARCH-10 per laag onder `src/` precies de mappen (en bij api en shared de `.ts`-modules) op het
+//      eerste niveau (bevinding arch10-map-outdated, sleutel `docs:mapindeling:<laag>:<naam>`, scripts/kit/mapindeling.mjs).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -103,6 +105,7 @@ import { eigenaarIds } from './leerpunt.mjs';
 import { zonderPromptViolations } from './zonder-prompt.mjs';
 import { receptRolhekViolations } from './recept-rolhek.mjs';
 import { foutcodeStatusViolations } from './foutcode-status.mjs';
+import { mapindelingViolations } from './mapindeling.mjs';
 
 export { normViolations } from './normen.mjs';
 // Verhuisd naar de pure AC-dekking (ADR 0104); hier opnieuw geëxporteerd voor ac-toets en andere importeurs.
@@ -163,6 +166,7 @@ export async function docsViolations(root = '.') {
     ...zonderPromptViolations(files, read),
     ...receptRolhekViolations(files, read),
     ...foutcodeStatusViolations(files, read),
+    ...mapindelingViolations(files, read, inTemplate(files, read)),
   ]);
 }
 
@@ -551,6 +555,17 @@ function hoeNormViolations(files, read) {
     );
 }
 
+/**
+ * De template zelf: `onderhoud.repository` staat in `.claude/gates.json` (een app heeft dat veld niet).
+ * @param {readonly string[]} files @param {(file: string) => string} read
+ */
+function inTemplate(files, read) {
+  return (
+    files.includes('.claude/gates.json') &&
+    veld(veld(JSON.parse(read('.claude/gates.json')), 'onderhoud'), 'repository') !== undefined
+  );
+}
+
 const APP_MD = 'docs/app.md';
 const APP_MD_STUB =
   'wijkt af van de stub; de template wijzigt dit bestand niet (een app herschrijft het, spec app-agentregels)';
@@ -578,10 +593,7 @@ function appMdViolations(files, read) {
   const fout = (melding) => ({ key: `docs:app-md:${melding}`, message: `${APP_MD}: ${melding}` });
   if (!files.includes(APP_MD))
     return files.includes('CLAUDE.md') && importeertAppMd(read('CLAUDE.md')) ? [fout(APP_MD_ONTBREEKT)] : [];
-  const inTemplate =
-    files.includes('.claude/gates.json') &&
-    veld(veld(JSON.parse(read('.claude/gates.json')), 'onderhoud'), 'repository') !== undefined;
-  return inTemplate && read(APP_MD) !== APP_STUB ? [fout(APP_MD_STUB)] : [];
+  return inTemplate(files, read) && read(APP_MD) !== APP_STUB ? [fout(APP_MD_STUB)] : [];
 }
 
 /**
