@@ -99,14 +99,15 @@ expliciet kitmechanisme vast in de spec. De kit heeft er één: `defineRoute(con
 (`src/core/api/http/prepare-route.ts`, voorbeeld `complete` in `src/api/routes/files.ts`). `prepare` draait zonder open
 transactie en zonder verbinding, ná de rate limit en de inputvalidatie maar vóór rol, permissie en MFA; het krijgt alleen
 `input`, `actor` en `services` en mag daarom alleen lezen, zonder bijwerking. Een fout uit `prepare` komt pas bij
-`ctx.prepared()` in de handler naar boven, dus na de rol-, permissie- en eigen-rijcontrole.
+`ctx.prepared()` in de handler naar boven: na de rol- en permissiecontrole van de kit, en na de eigen-rijcontrole als de
+handler `ctx.prepared()` pas daarna aanroept (zoals `complete`).
 
 Een `GET`-route draait in een read-only transactie: geen schrijfwerk en geen `ctx.audit` (Postgres weigert de insert, dat
 wordt een 500). Een actie die audit of schrijfwerk vraagt, is geen `GET`.
 
 `ctx.afterCommit` en `ctx.afterRollback` plannen externe gevolgen of compensatie na de transactie; ze splitsen de handler
 niet in twee transacties (`src/core/api/http/route-effects.ts`). Een fout na commit draait gecommitteerde data niet terug,
-en de client krijgt dan toch een 500: maak een `afterCommit`-effect daarom klein en idempotent, of zet het werk in een
+en de client krijgt dan toch een fout (meestal 500, bij een `AppError` diens code): maak een `afterCommit`-effect daarom klein en idempotent, of zet het werk in een
 wachtrij die een achtergrondtaak oppakt (zoals de mail-outbox).
 Een partner aanroepen kan daarom niet vanuit de handler of `afterCommit`: de uitgaande client (`src/core/api/outbound`) weigert
 een aanroep in de `withUser` van een route of via `guardWithUser`, en in `afterCommit` (R-CODE-12, spec [uitgaande-client](template/specs/uitgaande-client.md)).
