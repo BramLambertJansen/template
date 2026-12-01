@@ -121,10 +121,10 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   **Klaar als:** echte-stack e2e per flow; verboden rol en admin zonder MFA geweigerd; laatste-admin-racetest; herstelcode eenmalig, ook bij
   parallel gebruik; ingetrokken of verlopen links werken niet. Elk deel krijgt afzonderlijk bewijs.
   aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
-- [ ] **ST-03 (P0) — achtergrondtaken: runner, opruimen en mail-outbox** (stuk 7; [ADR 0050](template/adr/0050-achtergrondtaken-en-mail-outbox.md): runner in het API-proces,
-  eigen rol `app_jobs`, outbox zonder token; besluiten van ADR 0020 door de eigenaar bevestigd). Opruimen van verlopen sessies, uitnodigingen en
+- [x] **ST-03 (P0) — achtergrondtaken: runner, opruimen en mail-outbox** (stuk 7; [ADR 0050](template/adr/0050-achtergrondtaken-en-mail-outbox.md): runner in het API-proces,
+  eigen rol `app_jobs`, outbox zonder token; besluiten door de eigenaar bevestigd). Opruimen van verlopen sessies, uitnodigingen en
   rate-limit-rijen, en mail via een outbox, elk met een integratietest.
-  **Werk:** volg de sectie Bouwvolgorde van ADR 0020 letterlijk (audit, bewaarcatalogus, jobrol, runner, outbox). Verbindingen blijven in de
+  **Werk:** volg de bouwvolgorde van de spec [achtergrondtaken](template/specs/achtergrondtaken.md) letterlijk (audit, bewaarcatalogus, jobrol, runner, outbox). Verbindingen blijven in de
   bestaande db/auth-laag en worden aan de runner geïnjecteerd. Batches, locks, leases, begrensde retries, definitieve foutstatus en herstel na een
   procescrash. Geen uitnodigingstoken in de outbox; verzendstatus zichtbaar voor de admin; herstelrunbook. Een naar nul schalende host krijgt later
   een eigen adapter; kies nu geen queue-provider.
@@ -139,10 +139,17 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   deel B (taak `core.mail` met lease en begrensde pogingen, uitnodigen via de outbox, herstelrunbook `docs/operations/mail-outbox.md`)
   zijn gebouwd; de eisen staan als R-JOB-05 (was R-JOB-03) in het regelboek. Ook deel C (status in de accountlijst) en deel D
   (resetlink via de outbox; bewijs `test/api/mail-outbox-reset.int.test.ts`) zijn gebouwd.
+  **Bewijs "Klaar als":** twee runners claimen niet dezelfde rij: `test/jobs/mail-claim.int.test.ts`, `test/jobs/mail-lease-race.int.test.ts`,
+  `test/jobs/with-job.int.test.ts`; crash, lease-verval en SMTP-uitval: `test/api/mail-outbox.int.test.ts`, `test/jobs/mail-lease-race.int.test.ts`,
+  `db/tests/mail_outbox.sql`; definitief mislukte mail herstelbaar (opnieuw uitnodigen of resetlink sturen): `test/api/mail-outbox.int.test.ts`
+  (outbox/AC-17), `test/jobs/mail-claim.int.test.ts`; alleen verlopen rijen verdwijnen: `db/tests/purge_expired.sql`,
+  `test/jobs/purge-auth.int.test.ts`, `test/jobs/purge.int.test.ts`; stoppen wacht op de lopende batch: `test/jobs/shutdown.int.test.ts` en
+  `src/core/api/server/compose-jobs.test.ts` (de volgorde jobs vóór pools alleen met mocks, geen integratietest met echte pools);
+  at-least-once: `docs/operations/mail-outbox.md`, getoetst door `test/docs/mail-outbox-runbook.test.ts`.
   aanleiding: `docs/template/adr/0050-achtergrondtaken-en-mail-outbox.md`
 - [ ] **ST-05 (P0) — AVG: privacymechanisme, export en verwijderen** ([ADR 0051](template/adr/0051-audit-log-en-avg.md); spec [privacy](template/specs/privacy.md), delen A–C). Mechanisme in core, inhoud per app.
   **Werk:** bewaarcatalogus, FK-invarianten, eigen export, admin-verwijdering en app-registratie van exporters en erasers, in de volgorde van
-  ADR 0020. Accountverwijdering en audit blijven in één transactie (geen tweede verbinding op dezelfde laatste-admin-lock). Exporters filteren
+  de spec [achtergrondtaken](template/specs/achtergrondtaken.md). Accountverwijdering en audit blijven in één transactie (geen tweede verbinding op dezelfde laatste-admin-lock). Exporters filteren
   expliciet op eigenaar, ook als RLS gedeelde data toelaat. Valideer bewaartermijnen en retention-kolommen; catalogusregistratie ook in de
   generator; lever het privacyregister-sjabloon (juridische inhoud en back-uptermijnen blijven per app).
   **Afhankelijkheden:** audit, bewaarcatalogus en outbox (ADR 0050); goedgekeurde export- en verwijderspecs.

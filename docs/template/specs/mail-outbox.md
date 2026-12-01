@@ -30,7 +30,7 @@ laatste uitnodiging in de rij staat, verstuurd is of mislukt.
 | **C — status voor de admin** | veld `uitnodiging` in het lijstcontract, tekst in de accountlijst, nieuwe meldingstekst | B | AC-29 t/m AC-33 |
 | **D — resetlink door een admin via de outbox** | `resetLinkRoute` enqueuet `core.password_reset`, `sendResetLink` wist de tokens vóór de commit, de worker verstuurt alleen bij een actief account; nieuwe meldingstekst; accounts/AC-16 aangepast | C | AC-39 t/m AC-44 |
 
-Deel D volgt uit besluit OV-14 (2026-11-29); de foutcode (OV-15) en de meldingstekst (OV-16) beslist de eigenaar bij de merge van deel D.
+Deel D volgt uit besluit OV-14 (2026-11-29); de foutcode (OV-15) en de meldingstekst (OV-16) zijn op 2026-12-01 beslist: `NOT_FOUND` en "Resetlink voor {email} staat klaar om te versturen."
 
 ## Rollen en wie wat ziet
 
@@ -204,7 +204,7 @@ aan `src/api/db/schema.ts`.
 
 ### Deel D — resetlink via de outbox (besluit OV-14, 2026-11-29)
 
-Geen migratie, tenzij de eigenaar bij OV-15 een nieuwe foutcode kiest (zie daar).
+Geen migratie (OV-15 (a): geen nieuwe foutcode).
 
 - **`src/core/api/auth/invitations.ts`**: `sendResetLink(auth, userId)` (`:95`) controleert bestaan (`:101`–`:102`) en wist dan **direct,
   vóór de commit van de route** de oude reset-tokens (dezelfde `deleteMany` als `reinviteUser`), zonder `requestPasswordReset` en zonder
@@ -273,7 +273,7 @@ n.v.t. — geen nieuwe externe dienst; alleen de bestaande SMTP-verbinding (`cre
 | uitgenodigd, `wachtrij` | Uitgenodigd · mail in de wachtrij |
 | uitgenodigd, `mislukt` | Uitgenodigd · mail mislukt |
 | melding (`Notice`) na uitnodigen en opnieuw uitnodigen; vervangt "Uitnodiging verstuurd naar {email}." | Uitnodiging voor {email} staat klaar om te versturen. |
-| melding (`Notice`) na "Link sturen" (deel D); vervangt "Resetlink verstuurd naar {email}." | de tekst uit OV-16 (aanbeveling: "Resetlink voor {email} staat klaar om te versturen.") |
+| melding (`Notice`) na "Link sturen" (deel D); vervangt "Resetlink verstuurd naar {email}." | "Resetlink voor {email} staat klaar om te versturen." (OV-16) |
 
 - **Focusvolgorde en toetsenbord:** ongewijzigd; geen nieuw bedienbaar element.
 
@@ -462,9 +462,8 @@ Beschermde paden (eigenaarakkoord apart, per deel; deze spec geeft dat akkoord n
   wacht op hem. `docs/framework.md` §6 (outbox, at-least-once, geen token; de eisen uit ST-03 "Eisen uit het regelboek" terug naar het
   regelboek, R-DOC-10); `.claude/rules/api.md` (uitnodigen via de outbox).
 - **Deel C:** `e2e/` (nieuwe of gewijzigde spec).
-- **Deel D:** `src/core/api/auth/invitations.ts` (`sendResetLink`) en `core-mail.ts` (tak `core.password_reset`); kiest de eigenaar bij OV-15
-  een nieuwe code, dan ook een migratie (CHECK op `last_error` en de lijst in `app.mark_mail_failed`, expand: alleen een waarde erbij) met
-  `db/tests/mail_outbox.sql`, `pnpm check:migrations`, `pnpm check:secdef` en `pnpm test:db`. Bestaande tests met gewijzigd gedrag (met reden
+- **Deel D:** `src/core/api/auth/invitations.ts` (`sendResetLink`) en `core-mail.ts` (tak `core.password_reset`); OV-15 (a) koos geen
+  nieuwe code, dus geen migratie. Bestaande tests met gewijzigd gedrag (met reden
   in de PR): `test/api/account-reset-link.int.test.ts` en `e2e/account-reset-link.spec.ts` (de resetmail komt pas na een ronde van de
   worker: `runJobsOnce()` of wachten), `src/web/features/accounts/account-reset-link.test.tsx:134`–`:146` (meldingstekst, OV-16). Geen nieuwe
   route, permissie of resource, dus geen wijziging in `test/security/resources.ts`; de permissietest per verboden rol voor de route blijft
@@ -515,7 +514,11 @@ foutcode (geen aparte eindstatus).
 
 **2026-11-29 (in de sessie, later):** OV-14 is beslist:
 - **OV-14:** optie (b): de resetlink door een admin gaat via de outbox, als apart deel D na C (`core.password_reset`); deel A–C wachten er
-  niet op. De foutcode (OV-15) en de meldingstekst (OV-16) beslist de eigenaar bij de merge van deel D.
+  niet op. De foutcode (OV-15) en de meldingstekst (OV-16) beslist de eigenaar bij de merge van deel D (beslist 2026-12-01, zie onder).
+
+**2026-12-01 (eigenaar, in de sessie van deel D):** OV-15 en OV-16 zijn beslist, beide volgens de aanbeveling:
+- **OV-15:** (a): een `core.password_reset`-rij voor een account dat niet meer actief is, krijgt `last_error = 'NOT_FOUND'`; geen migratie.
+- **OV-16:** de `Notice` na "Link sturen" luidt "Resetlink voor {email} staat klaar om te versturen." (`copy.accounts.resetLinkSent`).
 
 **Wijziging van de hoofdsessie na de spec-review (2026-11-29), geen eigenaarbesluit; ter beoordeling door de eigenaar bij de merge:**
 - **Begrensde pogingen** (blokkerende reviewbevinding: een batch onder één lease met trage SMTP gaf eindeloos dubbele mails en nooit
@@ -528,9 +531,9 @@ foutcode (geen aparte eindstatus).
 Geen van deze besluiten geeft akkoord op de beschermde paden uit "Raakt ook"; dat volgt apart, per deel. De status `goedgekeurd` staat in het
 voorstel; de merge door de eigenaar is het besluit (ADR 0046). De alternatieven hieronder blijven staan als herkomst van de keuze.
 
-### Open (deel D)
+### Beslist (deel D)
 
-Beide vragen horen bij deel D; de eigenaar beslist ze bij de merge van deel D. Tot dan geldt de aanbeveling niet als besluit.
+Beide vragen hoorden bij deel D en zijn op 2026-12-01 door de eigenaar beslist: OV-15 (a) en OV-16 volgens de aanbeveling (zie boven).
 
 - **OV-15 — Foutcode voor "account niet meer actief" (deel D).** Een `core.password_reset`-rij voor een account dat bestaat maar niet meer
   actief is (uitgenodigd, geblokkeerd of gedeactiveerd) wordt definitief niet verstuurd (AC-41). Welke waarde krijgt `last_error`?
@@ -628,4 +631,4 @@ SMTP-fout in de log van Better Auth, AC-38, AC-25 aangescherpt) zijn aanpassinge
 | meldingstekst en e2e resetlink tot nieuw wachtwoord | unit + e2e | `src/web/features/accounts/account-reset-link.test.tsx`, `e2e/account-reset-link.spec.ts` | AC-44 |
 
 Gates per deel: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm ratchet`, `pnpm test:unit`, `pnpm check:migrations` en
-`pnpm check:secdef` (A), `pnpm test:db` en `pnpm check:snapshot` (alle delen), `pnpm ui:check` (B, C, D); bij een migratie in D (OV-15) ook `pnpm check:migrations` en `pnpm check:secdef`.
+`pnpm check:secdef` (A), `pnpm test:db` en `pnpm check:snapshot` (alle delen), `pnpm ui:check` (B, C, D); deel D heeft geen migratie (OV-15 (a)).
