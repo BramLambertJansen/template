@@ -134,7 +134,7 @@ select results_eq(
   'app.export_me: het resultaat heeft precies de sleutels account, sessies, mails en audit (privacy/AC-3)'
 );
 select is(
-  (select e -> 'account' - 'aangemaakt' - 'laatsteLogin' from export_a),
+  (select (e -> 'account') - 'aangemaakt' - 'laatsteLogin' from export_a),
   '{"id": "exp-a", "naam": "Anna Export", "email": "exp-a@test.local", "rol": "user"}'::jsonb,
   'app.export_me: account bevat id, naam, e-mail en rol van de actor (privacy/AC-3)'
 );
@@ -171,8 +171,9 @@ select ok(
   'app.export_me: geen sessietoken, wachtwoordhash, TOTP-geheim, herstelcode of mailadres uit de outbox (privacy/AC-3)'
 );
 select ok(
-  (select e::text from export_a) !~ '(exp-b-ID-123|exp-c|UA-B-geheim|UA-C-geheim|Bert|Cor Derde)',
-  'app.export_me: geen ID, naam of rij van B of C in de export van A (privacy/AC-4)'
+  -- Het ID van C mag er wel in: A deblokkeerde C zelf, en een eigen actie houdt zijn doelId (privacy/AC-5, regel 84).
+  (select e::text from export_a) !~ '(exp-b-ID-123|UA-B-geheim|UA-C-geheim|Bert|Cor Derde)',
+  'app.export_me: geen ID van B en geen naam of rij van B of C in de export van A (privacy/AC-4)'
 );
 
 -- ===== privacy/AC-5: het masker op auditregels =====
