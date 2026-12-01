@@ -74,13 +74,15 @@ function kopset(text) {
 
 /**
  * Nieuw of gewijzigd (AC-3): geen tekst op de merge-base, een eigen AC-item dat daar niet gelijk genormaliseerd voorkomt,
- * of een andere verzameling `## `-regels; de oude tekst krijgt de namen van haar oude pad, zoals ac-toets/AC-3.
+ * of een andere verzameling `## `-regels; bij een hernoeming tellen de namen van het oude en het nieuwe pad.
  * @param {{ file: string, text: string, oud: string | null, oudFile: string }} spec
  */
 function gewijzigd({ file, text, oud, oudFile }) {
   if (oud === null) return true;
-  const oudeItems = new Set(acItems(oud, specNamen(oudFile, oud).eigen).map((item) => item.tekst));
-  if (acItems(text, specNamen(file, text).eigen).some((item) => !oudeItems.has(item.tekst))) return true;
+  // Bij een hernoeming tellen de namen van het oude én het nieuwe pad als eigen, in beide teksten.
+  const eigen = new Set([...specNamen(oudFile, oud).eigen, ...specNamen(file, text).eigen]);
+  const oudeItems = new Set(acItems(oud, eigen).map((item) => item.tekst));
+  if (acItems(text, eigen).some((item) => !oudeItems.has(item.tekst))) return true;
   const [nu, toen] = [kopset(text), kopset(oud)];
   return nu.size !== toen.size || [...nu].some((regel) => !toen.has(regel));
 }

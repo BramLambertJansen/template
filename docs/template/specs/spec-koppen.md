@@ -90,7 +90,7 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
 | Het skelet van `pnpm new:resource` | heeft elke kop met inhoud, zodat een vers skelet niet rood is | n.v.t. |
 | Spec niet getrackt | telt pas na `git add`, zoals bij `check-docs` | n.v.t. |
 | `## `-regel in een fenced codeblok | telt als kop (zoals `sectie` in check-docs); vermijd zo'n regel in een spec | n.v.t. |
-| Hernoemde spec zonder `namespace:` | de oude tekst krijgt de namen van haar oude pad (AC-3), zoals ac-toets | n.v.t. |
+| Hernoemde spec zonder `namespace:` | de namen van het oude en het nieuwe pad tellen als eigen, in beide teksten (AC-3) | n.v.t. |
 
 ## Raakt ook
 
