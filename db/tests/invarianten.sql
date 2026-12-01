@@ -50,7 +50,12 @@ insert into better_auth_allowlist values
   -- Export van de eigen sessies (spec privacy, deel B, app.export_me; ADR 0051 Gevolgen).
   ('app_definer', 'SELECT', 'better_auth.session.userId'),
   ('app_definer', 'SELECT', 'better_auth.session.createdAt'),
-  ('app_definer', 'SELECT', 'better_auth.session.userAgent');
+  ('app_definer', 'SELECT', 'better_auth.session.userAgent'),
+  -- Account verwijderen (spec privacy, deel C, app.delete_account; ADR 0051 Gevolgen): precies delete op user en verification en
+  -- select op verification.value (nooit op identifier).
+  ('app_definer', 'DELETE', 'better_auth.user'),
+  ('app_definer', 'DELETE', 'better_auth.verification'),
+  ('app_definer', 'SELECT', 'better_auth.verification.value');
 
 create function pg_temp.better_auth_open() returns setof text language sql stable as $$
   with grants as (
