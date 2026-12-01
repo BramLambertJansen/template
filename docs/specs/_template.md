@@ -27,6 +27,8 @@ de agent het.
 Bij routes: beschrijf per padparameter de vorm, het contractschema, de foutcode en validatie vóór een externe aanroep.
 Leg de foutvolgorde en eventuele voor-stappen vast, met gecombineerde foutgevallen als acceptatiecriteria;
 zie "Padparameters en foutvolgorde" in `docs/gouden-pad.md`. Zonder routes: "n.v.t. — reden".
+Een nieuwe foutcode staat in een tabel `| Code | Plek | HTTP |`; een app-code krijgt altijd 409 van `statusFor`
+(`src/core/api/errors.ts`), en `pnpm ratchet` toetst de kolom HTTP daartegen.
 
 ## Koppeling
 
