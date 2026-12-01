@@ -53,8 +53,8 @@ met `createFileService` uit `src/core/api/storage`; alleen die gooit `STORAGE_UN
 ## Besloten, nog niet gebouwd
 
 Gebouwd: achtergrondtaken (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; een app registreert taken met `jobs` in de
-`runServer`-aanroep) en de mail-outbox (R-JOB-05): uitnodigen en opnieuw uitnodigen zetten in de transactie van de route
-alleen een rij met `select app.enqueue_mail('core.invitation', id)` (`src/api/routes/accounts.ts`); de taak `core.mail`
+`runServer`-aanroep) en de mail-outbox (R-JOB-05): uitnodigen, opnieuw uitnodigen en de resetlink van een admin zetten in de transactie van de route
+alleen een rij met `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/api/routes/accounts.ts`); de taak `core.mail`
 verstuurt met `sendCoreMail` (`src/core/api/auth/core-mail.ts`); de route verstuurt zelf geen mail (runbook
 `docs/operations/mail-outbox.md`). Nog niet: de privacyroutes (`GET /api/me/export`, `createApp({ privacy })`; ST-05). De
 eisen staan bij dat roadmap-item (R-DOC-10).

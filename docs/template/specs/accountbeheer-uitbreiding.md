@@ -87,7 +87,7 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
   (zoals intrekken; Better Auth-rijen vallen onder `src/core/api/auth`, R-LAAG-05; geen migratie) (eigenaar, 26 november 2026), zodat een inlogpoging die met het oude wachtwoord begon (snapshot van ADR 0052) vervalt. Een reset wijzigt alleen het
   wachtwoord: TOTP en herstelcodes blijven, inloggen vraagt daarna nog steeds de tweede stap.
   Volgorde in de route zoals `reinviteRoute`: status uit `app.accounts`, auditregel `core.account.reset_link` in de route-transactie, dan
-  `services.invitations.sendResetLink(id, { afterCommit })`: tokens weg, aanmaken en mail na commit. `:id` via `accountIdInput`.
+  `services.invitations.sendResetLink(id)`: tokens weg vóór de commit; daarna `app.enqueue_mail('core.password_reset', id)` en de worker maakt de link en verstuurt (mail-outbox, deel D). `:id` via `accountIdInput`.
 - **RLS-vangnet:** intrekken en resetlink draaien als `auth_service`, buiten RLS. De route leest eerst in zijn transactie de rij uit `app.accounts`
   (alleen voor een admin met MFA): geen rij → `NOT_FOUND`. Intrekken: `invited` → de service (die met `for update` opnieuw op credential
   toetst); `active`, `blocked`, `deactivated` → `ALREADY_ACTIVE`. Resetlink: `invited` → `ACCOUNT_INVITED`, `blocked` → `ACCOUNT_BLOCKED`,
@@ -132,7 +132,7 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
 | Blokkeren (ConfirmDialog) | titel "{naam} blokkeren?"; tekst "{naam} wordt direct overal uitgelogd en kan niet meer inloggen tot je het account deblokkeert."; knoppen "Blokkeren", "Annuleren"; gelukt "{naam} is geblokkeerd." |
 | Deblokkeren (direct, geen dialoog) | gelukt "{naam} is gedeblokkeerd." |
 | Uitnodiging intrekken (ConfirmDialog) | titel "Uitnodiging intrekken?"; tekst "De link aan {email} werkt niet meer en het account verdwijnt uit de lijst."; knoppen "Intrekken", "Annuleren"; gelukt "De uitnodiging aan {email} is ingetrokken."; fout `ALREADY_ACTIVE` in de dialoog "Dit account is inmiddels actief; de uitnodiging is al gebruikt." (eigen tekst, `copy.accounts.revokeDialog`; de algemene tekst blijft voor opnieuw uitnodigen) |
-| Resetlink (ConfirmDialog, niet rood) | titel "Resetlink sturen?"; tekst "{naam} krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan."; knoppen "Link sturen", "Annuleren"; gelukt "Resetlink verstuurd naar {email}."; fout `ACCOUNT_DEACTIVATED` in de dialoog "Dit account is gedeactiveerd. Activeer het eerst." (eigen tekst, de algemene blijft de inlogfout) |
+| Resetlink (ConfirmDialog, niet rood) | titel "Resetlink sturen?"; tekst "{naam} krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan."; knoppen "Link sturen", "Annuleren"; gelukt "Resetlink voor {email} staat klaar om te versturen." (mail-outbox/OV-16); fout `ACCOUNT_DEACTIVATED` in de dialoog "Dit account is gedeactiveerd. Activeer het eerst." (eigen tekst, de algemene blijft de inlogfout) |
 | Resetmail | onderwerp "Nieuw wachtwoord instellen voor {appnaam}"; tekst "Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen. De link is 1 uur geldig."; knop "Wachtwoord instellen" |
 | `/uitnodiging?soort=reset` | titel "Nieuw wachtwoord instellen"; velden en knop zoals `/uitnodiging`; na gelukt naar `/login?gewijzigd=true`, en `/login` toont dan in de bestaande `Notice` "Je wachtwoord is gewijzigd. Log in om verder te gaan." |
 | Herstelcodes tonen (na inschrijven of opnieuw maken) | kop "Herstelcodes"; uitleg "Bewaar deze codes op een veilige plek. Elke code werkt één keer, als je je authenticator-app niet bij de hand hebt. Je ziet ze maar één keer."; knop "Ik heb ze bewaard" |
@@ -154,8 +154,8 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
 - **accounts/AC-15** — Gegeven een uitnodiging, wanneer de admin "Intrekken" bevestigt, dan verdwijnt het account uit de lijst, geeft de link
   `INVITATION_INVALID` en kan hetzelfde adres opnieuw uitgenodigd worden. Toets: `test/api/account-revoke.int.test.ts` (nieuw),
   `e2e/account-revoke.spec.ts` (nieuw), `src/web/features/accounts/account-revoke.test.tsx` (nieuw)
-- **accounts/AC-16** — Gegeven een actieve `user`, wanneer de admin een resetlink stuurt, dan staat de resetmail in Mailpit (een eerdere link werkt
-  niet meer); na het instellen van een nieuw wachtwoord zijn de oude sessies weg en werkt alleen het nieuwe wachtwoord; de tokenrij verloopt
+- **accounts/AC-16** — Gegeven een actieve `user`, wanneer de admin een resetlink stuurt, dan staat er een `core.password_reset`-rij in `app.mail_outbox` en na een
+  ronde van de worker de resetmail in Mailpit (een eerdere link werkt niet meer; mail-outbox/AC-39); na het instellen van een nieuw wachtwoord zijn de oude sessies weg en werkt alleen het nieuwe wachtwoord; de tokenrij verloopt
   uiterlijk na `RESET_LINK_TTL_SECONDS`, ook direct nadat de mail binnen is; een inlogpoging die vóór de reset met het oude wachtwoord begon,
   geeft na de reset geen sessie. Toets: `test/api/account-reset-link.int.test.ts` (nieuw), `e2e/account-reset-link.spec.ts` (nieuw),
   `src/web/features/accounts/account-reset-link.test.tsx` (nieuw)
@@ -203,7 +203,7 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
 | Geblokkeerd of gedeactiveerd account met een open uitnodigings- of resetlink (ook als het tussen de statuscheck en de mail gebeurde) | wachtwoord instellen lukt, inloggen niet | `ACCOUNT_BLOCKED` / `ACCOUNT_DEACTIVATED` |
 | Resetlink ouder dan `RESET_LINK_TTL_SECONDS` of al gebruikt | melding op `/uitnodiging?soort=reset` | `RESET_LINK_INVALID` |
 | Twee resetlinks tegelijk aangevraagd | geen enkele tokenrij verloopt later dan nu + `RESET_LINK_TTL_SECONDS`; er komen één of twee mails, en bij twee kunnen beide links werken (zoals bij opnieuw uitnodigen); aanvaard | — |
-| Resetmail kan niet uit (geen `sendMail`, of de tokenrij is al weg) | geen mail (fail-closed); Better Auth vangt de fout en logt hem alleen, dus de route geeft 200 en de UI meldt "verstuurd"; aanvaard, de beheerder ziet het in het log | — |
+| Resetmail kan niet uit (geen `sendMail`, of de tokenrij is al weg) | geen mail (fail-closed); de worker legt de fout vast (SMTP-fouten: `SMTP_ERROR` met nieuwe pogingen, mail-outbox/AC-43); de route geeft 200 en de UI meldt "staat klaar om te versturen" (mail-outbox/OV-16); herstel is opnieuw een resetlink sturen | — |
 | Herstelcode met spaties of kleine letters | spaties weg; hoofdlettergevoelig zoals de plugin | `INVALID_BACKUP_CODE` |
 | Alle herstelcodes op en telefoon kwijt | `pnpm admin:create` (runbook) | — |
 | Te veel pogingen met herstelcodes | plugin: 5 per uitdaging; Better Auth: 3 per 10 s per IP op `/two-factor/*` | `RATE_LIMITED` |

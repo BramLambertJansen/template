@@ -160,7 +160,7 @@ export const copy = {
       confirm: 'Link sturen',
       deactivated: 'Dit account is gedeactiveerd. Activeer het eerst.',
     },
-    resetLinkSent: (email: string) => `Resetlink verstuurd naar ${email}.`,
+    resetLinkSent: (email: string) => `Resetlink voor ${email} staat klaar om te versturen.`,
     invite: 'Account uitnodigen',
     empty: 'Nog geen accounts.',
     more: 'Meer laden',
