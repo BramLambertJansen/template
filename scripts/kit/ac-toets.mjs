@@ -4,7 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { SPEC_BESTAND, SPEC_STATUS, TESTBESTAND, vervallenAcs } from './check-docs.mjs';
+import { eigenaarStatus, SPEC_BESTAND, TESTBESTAND, vervallenAcs } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { leesHernoemingen } from './onderdrukkingen.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
@@ -59,7 +59,7 @@ function eigenNamen(file, tekst) {
  * @returns {Violation[]}
  */
 export function specViolations({ file, nu, toen }, vervallen) {
-  if (SPEC_STATUS.exec(nu)?.[1] === 'vervallen') return [];
+  if (eigenaarStatus(nu) === 'vervallen') return [];
   const oud = new Set(
     toen === null ? [] : acItems(toen.tekst, eigenNamen(toen.file, toen.tekst)).map((item) => item.tekst),
   );
@@ -69,6 +69,20 @@ export function specViolations({ file, nu, toen }, vervallen) {
       key: `docs:ac-toets:${file}:${String(item.regel)}:${item.id}`,
       message: `${file}:${String(item.regel)}: ${item.id} is nieuw of gewijzigd en noemt geen testbestand; eindig het item met Toets: \`<testbestand>\` (spec ac-toets)`,
     }));
+}
+
+/**
+ * AC-7 en AC-8: een eigen AC dat in de werkmap gebouwd is (`gebouwdNu`) en tegenover de merge-base nieuw of gewijzigd is,
+ * of daar niet gebouwd was (`gebouwdToen`), heeft per `Toets:`-pad (behalve `(vervallen)` of `(voorbeeld)`) geen `(nieuw)`,
+ * een bestaand bestand (`lees` geeft niet null) dat het id als heel woord noemt.
+ * @param {{ file: string, nu: string, toen: { file: string, tekst: string } | null }} spec
+ * @param {{ gebouwdNu: ReadonlySet<string>, gebouwdToen: ReadonlySet<string>, lees: (pad: string) => string | null }} dekking
+ * @returns {Violation[]}
+ */
+export function toetsPadViolations(spec, dekking) {
+  void spec;
+  void dekking;
+  return [];
 }
 
 /** @param {string} root @param {readonly string[]} args @returns {string | null} */

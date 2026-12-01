@@ -103,8 +103,10 @@ import { eigenaarIds } from './leerpunt.mjs';
 import { zonderPromptViolations } from './zonder-prompt.mjs';
 import { receptRolhekViolations } from './recept-rolhek.mjs';
 import { foutcodeStatusViolations } from './foutcode-status.mjs';
+import { specKoppenViolations } from './spec-koppen.mjs';
 
 export { normViolations } from './normen.mjs';
+export { KOPPEN_MINI, KOPPEN_VOL, specKoppenViolations } from './spec-koppen.mjs';
 // Verhuisd naar de pure AC-dekking (ADR 0104); hier opnieuw geëxporteerd voor ac-toets en andere importeurs.
 export {
   AC_ID,
@@ -215,7 +217,11 @@ function dekkingKrimp(root) {
   });
   return [
     ...acVerlies({ basis, nu: stand.nu, hernoemd: stand.hernoemd }, bomen.nu),
-    ...specs.flatMap((spec) => [...statusGebouwdViolations(spec), ...merktekenViolations(spec)]),
+    ...specs.flatMap((spec) => [
+      ...statusGebouwdViolations(spec),
+      ...merktekenViolations(spec),
+      ...specKoppenViolations(spec),
+    ]),
     ...acTekstViolations({ basis: oudBoom, nu: bomen.nu, hernoemd: stand.hernoemd }),
   ];
 }
