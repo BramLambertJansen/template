@@ -116,8 +116,9 @@ een ongeldig ID geeft voor elke rol `VALIDATION`, een geldig ID van een `user` `
 `defineEraser({ name, run })`; `run` krijgt `(tx, userId)`. `createApp({ privacy: { exporters, erasers } })` neemt ze aan;
 `routeHandler` in `create-app.ts` (waar ook `services` en `audit` in de context komen, `create-app.ts:169`) geeft de handler
 `ctx.privacy`, in het gewone pad, niet in het prepare- en partnerpad (geen van beide routes gebruikt ze). Het type staat in
-`RouteContext`. Namen zijn uniek en `[a-z][a-z0-9-]*`; anders weigert `createApp` bij opstart, net als zonder `privacy` terwijl een
-route het vraagt (zoals bij `files`). Een exporter-uitvoer die niet door zijn `output`-schema komt, wordt `INTERNAL_ERROR`. Een
+`RouteContext`. Namen zijn uniek en `[a-z][a-z0-9-]*`; anders weigert `createApp` bij opstart. Zonder `privacy` geeft
+`ctx.privacy` bij gebruik `INTERNAL_ERROR` (een contract kan niet aangeven dat het privacy vraagt; `buildApp` geeft altijd de
+lijst van de app mee). Een exporter-uitvoer die niet door zijn `output`-schema komt, wordt `INTERNAL_ERROR`. Een
 exporter filtert expliciet op `userId`, niet alleen via RLS (ADR 0051 punt 10); een verwijderaar is alleen voor data zonder
 foreign key naar `better_auth."user"` (punt 11) en roept daarvoor een functie van `app_definer` aan die zelf `app.is_mfa_admin()`
 eist en weigert zolang `better_auth."user"` met dat ID nog bestaat (in dezelfde transactie).
@@ -134,7 +135,7 @@ export interface PrivacyContext {
 }
 ```
 
-De template registreert één exporter in `src/api/app.ts`: `bestanden` (uit `public.files`: `naam`, `type`, `grootte`, `status`,
+De template registreert één exporter in `src/api/privacy.ts` (lijst `privacy.exporters`, via `buildApp` in `src/api/app.ts`): `bestanden` (uit `public.files`: `naam`, `type`, `grootte`, `status`,
 `aangemaakt`, met `where owner_id = userId`). Geen verwijderaar: elke template-tabel heeft een foreign key met cascade.
 
 ## Kopieer de vorm van
