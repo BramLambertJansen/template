@@ -431,9 +431,9 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   (geen meting): de sandboxinstellingen van een cloudsessie op 2026-11-22 tonen `/home/user/template/*secret*` als leesweigering, dus
   verankerd aan de root. **Klaar als:** de probes uit `docs/operations/sandbox-bewijs.md` zijn gedraaid en de uitslag staat daar.
   aanleiding: `docs/operations/sandbox-bewijs.md` (`Read(/*secret*)`, open sinds 2026-10-23)
-- [ ] **Securitysuite toetst de zoek-escape.** Per resource met `q` toetst de suite dat `%` en `_` letterlijk gezocht worden en geen
-  wildcard zijn. Na #656, #657 en #661 zou dit een roadmap-item of leerpunt worden; dat gebeurde niet. AC-17 en AC-18 van de spec
-  dekken het gat tot dan. **Klaar als:** een test in `test/security/` faalt met een zoekterm `%` of `_` die als wildcard werkt.
+- [x] **Securitysuite toetst de zoek-escape.** Voor elke eigenaarslijst met `q` toetst de suite dat `%` en `_` elk precies de
+  rij met het letterlijke teken opleveren. De adminlijst heeft een eigen zoektest (lijstpagina/AC-18).
+  bewijs: `test/security/search-literals.int.test.ts` (security/AC-16)
   aanleiding: `docs/template/specs/lijstpagina.md` (OV-6, leerpunt #662)
 - [x] **Pools sluiten bij een mislukte start.** Faalt de jobsdatabasecontrole of het openen van de luisterpoort, dan probeert
   de server de databasepools en de auth-pool te sluiten en geeft hij de opstartfout door.
