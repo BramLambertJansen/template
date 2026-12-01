@@ -57,8 +57,11 @@ met `select` op `session("userId", "createdAt", "userAgent")`. De vorm van het r
 
 `audit` bevat de regels met de gebruiker als actor of als doel (`target_type = 'account'`); `actor` is `zelf` (actor = gebruiker),
 `ander` (een andere actor; het ID ontbreekt) of `systeem` (actor null). Staat de gebruiker als actor in een regel met een ander
-account als doel, dan staat `doelId` er wel in: die actie deed hij zelf. `mails` komt uit `app.mail_outbox` zonder `recipient`
-(dat is het eigen adres, al in `account`) en zonder foutmelding. Geen token, wachtwoordhash, TOTP-geheim of herstelcode.
+account als doel, dan staat `doelId` er wel in: die actie deed hij zelf. Bij `actor: "ander"` en `"systeem"` is `details` `{}`,
+omdat app-acties ID's in `details` mogen zetten (ADR 0051 punt 1; OV-8). `mails` komt uit `app.mail_outbox` zonder `recipient` (een
+app-mail kan tot het verzenden een ander adres hebben, R-JOB-05; het eigen adres staat in `account`) en zonder foutmelding. Geen
+token, wachtwoordhash, TOTP-geheim of herstelcode. `userAgent` is de bewaarde ruwe waarde: de export is inzage in wat bewaard wordt,
+geen sessielijst in de zin van R-AUTH-02 (OV-7).
 
 **Deel C — `app.delete_account(p_user_id text) returns void`** (`security definer`, `set search_path = ''`, eigenaar `app_definer`).
 Volgorde, alles in de transactie van de aanroeper (ADR 0051 punt 11, R-PRIV-02):
@@ -68,15 +71,20 @@ Volgorde, alles in de transactie van de aanroeper (ADR 0051 punt 11, R-PRIV-02):
    `db/schema.snapshot.sql:711`);
 3. bestaat het account niet: `NOT_FOUND`; is het de actor zelf: `OWN_ACCOUNT`;
 4. auditregel `core.account.delete`, doeltype `account`, doel het ID, `details` `{}`;
-5. `delete from better_auth.verification` waar `value` gelijk is aan het ID, of `value` een JSON-object is met `userId` gelijk aan
-   het ID (vormen die de template aanmaakt: `reset-password:*` met waarde = ID, `src/core/api/auth/invitations.ts:79`; `2fa-*` met
-   waarde = ID en `lifecycle:*` met JSON `userId`, `src/core/api/auth/account-lifecycle.ts:84` en `:89`);
+5. `delete from better_auth.verification` waar `value = p_user_id` (vormen `reset-password:*`, `src/core/api/auth/invitations.ts:79`
+   en `:80`, en `2fa-*`, `src/core/api/auth/account-lifecycle.ts:84`), of waar
+   `identifier like 'lifecycle:%' and pg_catalog.pg_input_is_valid(value, 'jsonb') and (value::jsonb ->> 'userId') = p_user_id`
+   (`src/core/api/auth/account-lifecycle.ts:88` en `:89`), met de JSON-tak in een `case` zodat een niet-JSON-waarde nooit wordt
+   omgezet (Postgres kiest zelf de volgorde van `where`-condities);
 6. `delete from better_auth."user" where id = p_user_id` (cascades: sessies, accounts, twoFactor, `public.user_roles`,
-   `public.files` met zijn trigger naar `app.file_deletions`, `app.mail_outbox`);
-7. `if not app.has_counted_beheer() then raise exception 'LAST_ADMIN'`.
+   `public.files` met zijn trigger naar `app.file_deletions`, `app.mail_outbox`). De cascade naar `public.user_roles` start de trigger
+   `user_roles_keep_one_admin` (`db/schema.snapshot.sql:1503`), die bij de laatste admin al hier `LAST_ADMIN` geeft;
+7. `if not app.has_counted_beheer() then raise exception 'LAST_ADMIN'`: vangnet voor een beheerrol buiten `admin`; geen tweede
+   controle bouwen en niet op deze stap toetsen.
 
 Grants: `revoke all … from public`, `grant execute … to app_authenticated`. Allowlist van `app_definer` groeit met `delete` op
-`better_auth."user"` en `better_auth.verification` en `select` op `verification("value")` (ADR 0051 Gevolgen; beschermd, akkoord van
+`better_auth."user"` en `better_auth.verification` en `select` op `verification("identifier", "value")` (ADR 0051 Gevolgen noemt
+`value`; `identifier` is nodig voor de `lifecycle:`-tak van stap 5; beschermd, akkoord van
 de eigenaar in de bouw-PR). Een regel in `db/tests/functies.sql` voor beide nieuwe functies.
 
 ## Routes en foutcodes
@@ -86,7 +94,7 @@ de eigenaar in de bouw-PR). Een regel in `db/tests/functies.sql` voor beide nieu
 | GET | `/api/me/export` | `app.use` | `UNAUTHENTICATED`, `RATE_LIMITED` |
 | DELETE | `/api/accounts/:id` | `accounts:manage` | `UNAUTHENTICATED`, `CSRF_REJECTED`, `FORBIDDEN`, `MFA_REQUIRED`, `RATE_LIMITED`, `VALIDATION`, `NOT_FOUND`, `OWN_ACCOUNT`, `LAST_ADMIN` |
 
-Geen nieuwe foutcode en geen nieuwe permissie: `OWN_ACCOUNT` en `LAST_ADMIN` bestaan (`src/shared/errors.ts:11`), ADR 0051 noemt
+Geen nieuwe foutcode en geen nieuwe permissie: `OWN_ACCOUNT` (`src/shared/errors.ts:11`) en `LAST_ADMIN` (`:9`) bestaan, ADR 0051 noemt
 `CANNOT_DELETE_SELF`, deze spec gebruikt de bestaande code (OV-1).
 
 - **Export**: contract in `src/shared/contracts/me.ts` (`exportContract`, input `z.object({}).strict()`, `rateLimit: 'duur'`). Output
@@ -94,26 +102,43 @@ Geen nieuwe foutcode en geen nieuwe permissie: `OWN_ACCOUNT` en `LAST_ADMIN` bes
   `src/api/routes/me.ts`: `app.export_me()` en daarna elke geregistreerde exporter, in dezelfde `tx`.
 - **Verwijderen**: contract in `src/shared/contracts/accounts.ts` (`deleteAccountContract`, input `accountIdInput`, de bestaande vorm
   `z.string().min(1).max(MAX_ID_LENGTH)`, `src/shared/contracts/accounts.ts:83`; output `z.null()`). Handler in
-  `src/api/routes/accounts.ts`: `select app.delete_account(id)` en daarna elke geregistreerde verwijderaar, in dezelfde `tx`.
+  `src/api/routes/accounts.ts`: `ctx.privacy.deleteAccount(id)`, dat `select app.delete_account(id)` en daarna elke geregistreerde
+  verwijderaar draait, in dezelfde `tx`.
   Geen externe aanroep; objecten in de opslag verdwijnen via `app.file_deletions` en de taak van bestandsopslag deel C.
 
-Foutvolgorde (gouden pad, "Padparameters en foutvolgorde"): sessie (`UNAUTHENTICATED`) → CSRF → permissie (`FORBIDDEN`) → MFA
-(`MFA_REQUIRED`) → rate limit → input (`VALIDATION`) → database (`NOT_FOUND`, `OWN_ACCOUNT`, `LAST_ADMIN`). Een ongeldig ID van een
-`user` geeft `FORBIDDEN`, niet `VALIDATION`.
+Foutvolgorde: die van de kit (`src/core/api/http/create-app.ts:165`, `docs/gouden-pad.md:66`): CSRF (`CSRF_REJECTED`) → sessie
+(`UNAUTHENTICATED`) → rate limit (`RATE_LIMITED`) → input (`VALIDATION`) → permissie (`FORBIDDEN`) → MFA (`MFA_REQUIRED`) →
+database (`NOT_FOUND`, `OWN_ACCOUNT`, `LAST_ADMIN`). `:id` wordt gevalideerd in `withUser`, na de rate limit, vóór de rolcontrole:
+een ongeldig ID geeft voor elke rol `VALIDATION`, een geldig ID van een `user` `FORBIDDEN`.
 
 **Registratie (core).** Nieuw: `src/core/api/privacy/index.ts` met `defineExporter({ name, output, run })` en
-`defineEraser({ name, run })`; `run` krijgt `(tx, userId)`. `createApp({ privacy: { exporters, erasers } })` neemt ze aan en de
-route kit geeft ze aan de handler als `ctx.privacy.exportFor(userId)` en `ctx.privacy.eraseFor(userId)`. Namen zijn uniek en
-`[a-z][a-z0-9-]*`; anders weigert `createApp` bij opstart. Een exporter-uitvoer die niet door zijn `output`-schema komt, wordt
-`INTERNAL_ERROR`. Een exporter filtert expliciet op `userId`, niet alleen via RLS (ADR 0051 punt 10); een verwijderaar is alleen
-voor data zonder foreign key naar `better_auth."user"` (punt 11) en roept daarvoor een functie van `app_definer` aan.
+`defineEraser({ name, run })`; `run` krijgt `(tx, userId)`. `createApp({ privacy: { exporters, erasers } })` neemt ze aan;
+`routeHandler` in `create-app.ts` (waar ook `services` en `audit` in de context komen, `create-app.ts:169`) geeft de handler
+`ctx.privacy`, in het gewone pad, niet in het prepare- en partnerpad (geen van beide routes gebruikt ze). Het type staat in
+`RouteContext`. Namen zijn uniek en `[a-z][a-z0-9-]*`; anders weigert `createApp` bij opstart, net als zonder `privacy` terwijl een
+route het vraagt (zoals bij `files`). Een exporter-uitvoer die niet door zijn `output`-schema komt, wordt `INTERNAL_ERROR`. Een
+exporter filtert expliciet op `userId`, niet alleen via RLS (ADR 0051 punt 10); een verwijderaar is alleen voor data zonder
+foreign key naar `better_auth."user"` (punt 11) en roept daarvoor een functie van `app_definer` aan die zelf `app.is_mfa_admin()`
+eist en weigert zolang `better_auth."user"` met dat ID nog bestaat (in dezelfde transactie).
+
+Stubs met de definitieve signaturen (de developer zet ze na de spec-review neer, vóór de tests):
+
+```ts
+export interface Exporter<T> { readonly name: string; readonly output: z.ZodType<T>; readonly run: (tx: Tx, userId: string) => Promise<T> }
+export interface Eraser { readonly name: string; readonly run: (tx: Tx, userId: string) => Promise<void> }
+export interface PrivacyConfig { readonly exporters: readonly Exporter<unknown>[]; readonly erasers: readonly Eraser[] }
+export interface PrivacyContext {
+  readonly exportForActor: () => Promise<Record<string, unknown>>; // gebonden aan ctx.actor.userId, geen argument
+  readonly deleteAccount: (userId: string) => Promise<void>; // app.delete_account, daarna de verwijderaars; de enige weg naar een verwijderaar
+}
+```
 
 De template registreert één exporter in `src/api/app.ts`: `bestanden` (uit `public.files`: `naam`, `type`, `grootte`, `status`,
 `aangemaakt`, met `where owner_id = userId`). Geen verwijderaar: elke template-tabel heeft een foreign key met cascade.
 
 ## Kopieer de vorm van
 
-- `src/api/routes/accounts.ts` — route met `tx`, databasefunctie die P0001-codes geeft (deactivate, regel 206)
+- `src/api/routes/accounts.ts` — route met `tx`, databasefunctie die P0001-codes geeft (deactivate, regel 207)
 - `src/shared/contracts/accounts.ts` — `accountIdInput` en de contractvorm van `deactivateContract`
 - `db/migrations/20261021120000_account_lifecycle.sql` — security definer-functie die in `better_auth` schrijft, met lock en audit
 - `src/web/features/accounts/revoke-invitation-dialog.tsx` — bevestigen van een actie waarna de rij verdwijnt, met focus erna
@@ -148,21 +173,22 @@ De template registreert één exporter in `src/api/app.ts`: `bestanden` (uit `pu
 
 **Deel A**
 
-- **privacy/AC-1** — Gegeven een tabel met een foreign key naar `better_auth."user"` met `on delete restrict` of `no action`, dan meldt
-  de invariant die verwijzing; met `set null` op een `not null`-kolom ook; met `cascade` of `set null` op een nullable kolom niet.
-  Toets: `db/tests/invarianten.sql` (nieuw)
-- **privacy/AC-2** — Het sjabloon `docs/operations/privacyregister.md` bestaat, noemt per tabel uit `app.retention` de termijn en de
-  reden, en elke tabel in `app.retention` staat erin. Toets: `test/rails/privacyregister.test.ts` (nieuw)
+- **privacy/AC-1** — Gegeven een tabel met een foreign key naar `better_auth."user"`, dan meldt de invariant elke verwijzing behalve
+  `on delete cascade` en `on delete set null` op een nullable kolom: `restrict`, `no action`, `set default` en `set null` op een
+  `not null`-kolom worden gemeld. Toets: `db/tests/invarianten.sql`
+- **privacy/AC-2** — Het sjabloon `docs/operations/privacyregister.md` bestaat en noemt elke tabel waarvoor een migratie in
+  `db/migrations/` een rij in `app.retention` invoegt, met termijn en reden. Toets: `test/rails/privacyregister.test.ts` (nieuw)
 
 **Deel B**
 
 - **privacy/AC-3** — Gegeven een ingelogde `user`, wanneer hij `GET /api/me/export` vraagt, dan bevat `kern.account` zijn naam,
-  e-mail, aanmaakdatum en rol, `kern.sessies` zijn actieve sessies met tijd en user-agent, en geen veld met een sessietoken,
+  e-mail, aanmaakdatum en rol, `kern.sessies` al zijn bewaarde sessierijen (ook een verlopen) met tijd en user-agent, en geen veld met een sessietoken,
   wachtwoordhash, TOTP-geheim of herstelcode. Toets: `test/api/me-export.int.test.ts` (nieuw)
 - **privacy/AC-4** — Gegeven twee gebruikers A en B met elk sessies, mails, bestanden en auditregels, dan bevat de export van A geen
   rij van B, ook niet in `app.bestanden`. Toets: `test/api/me-export.int.test.ts` (nieuw)
 - **privacy/AC-5** — Gegeven een auditregel waarin admin B account A blokkeerde, dan staat die regel in de export van A met
-  `actor: "ander"` en zonder het ID van B; een regel die A zelf schreef staat er met `actor: "zelf"`. Toets: `db/tests/export_me.sql` (nieuw)
+  `actor: "ander"`, zonder het ID van B en met `details` `{}`, ook als de regel in `details` een ID had; een regel die A zelf schreef
+  staat er met `actor: "zelf"` en zijn `details`. Toets: `db/tests/export_me.sql` (nieuw)
 - **privacy/AC-6** — Gegeven twee geregistreerde exporters, dan krijgt elke `run` de `tx` van het request en het ID van `ctx.actor`
   (nooit een waarde uit de invoer), en staat elke uitvoer onder zijn naam in `app`; gooit een exporter, dan antwoordt de route
   `INTERNAL_ERROR`. Toets: `src/core/api/privacy/privacy.test.ts` (nieuw)
@@ -178,24 +204,30 @@ De template registreert één exporter in `src/api/app.ts`: `bestanden` (uit `pu
 
 **Deel C**
 
-- **privacy/AC-11** — Gegeven een admin met MFA en een actief account met sessies, verificatielinks, TOTP, rol, bestanden en mails,
+- **privacy/AC-11** — Gegeven een admin met MFA en een actief account met sessies, verificatierijen van elke vorm uit stap 5
+  (`reset-password:*`, `2fa-*`, `lifecycle:*`) plus een rij met een niet-JSON-waarde van een ander account, TOTP, rol, bestanden en mails,
   wanneer hij `DELETE /api/accounts/:id` doet, dan bestaat geen rij van dat account meer in `better_auth` (ook niet in
   `verification`), `public.user_roles`, `public.files` en `app.mail_outbox`, staan de opslagsleutels van zijn bestanden in
-  `app.file_deletions`, en staat er één auditregel `core.account.delete` met het oude ID als doel. Toets:
+  `app.file_deletions`, blijft de verificatierij van het andere account staan, en staat er één auditregel `core.account.delete` met
+  het oude ID als doel. Toets:
   `test/api/account-delete.int.test.ts` (nieuw)
 - **privacy/AC-12** — Gegeven een verwijderd account met een nog open sessie, wanneer die sessie een request doet, dan antwoordt de API
   `UNAUTHENTICATED`. Toets: `test/api/account-delete.int.test.ts` (nieuw)
-- **privacy/AC-13** — Gegeven een `user`, dan geeft `DELETE /api/accounts/:id` `FORBIDDEN`, ook met een ongeldig ID; gegeven een admin
-  zonder MFA `MFA_REQUIRED`; in beide gevallen bestaat het account nog. Toets: `test/api/account-delete.int.test.ts` (nieuw)
+- **privacy/AC-13** — Gegeven een `user` met een geldig ID, dan geeft `DELETE /api/accounts/:id` `FORBIDDEN`; gegeven een admin zonder
+  MFA `MFA_REQUIRED`; gegeven een ID langer dan `MAX_ID_LENGTH` geeft het voor elke rol `VALIDATION` (kitvolgorde); in elk geval
+  bestaat het account nog. Toets: `test/api/account-delete.int.test.ts` (nieuw)
 - **privacy/AC-14** — Gegeven een admin met MFA, dan geeft het eigen ID `OWN_ACCOUNT`, een onbekend ID `NOT_FOUND` en de laatste
   telbare beheerder `LAST_ADMIN`; in elk geval blijft alles staan en ontstaat geen auditregel. Toets:
   `test/api/account-delete.int.test.ts` (nieuw)
 - **privacy/AC-15** — Gegeven twee admins met MFA die elkaar tegelijk verwijderen terwijl zij de enige twee telbare beheerders zijn,
-  dan slaagt hooguit één en krijgt de ander `LAST_ADMIN` of `UNAUTHENTICATED`; er blijft altijd een telbare beheerder. Toets:
+  dan slaagt hooguit één en krijgt de ander `LAST_ADMIN`, `UNAUTHENTICATED` of `FORBIDDEN`; er blijft altijd een telbare beheerder. Toets:
   `test/api/account-delete.int.test.ts` (nieuw)
 - **privacy/AC-16** — Gegeven een geregistreerde verwijderaar die een rij zonder foreign key opruimt, dan is die rij weg na het
   verwijderen; gooit de verwijderaar een fout, dan bestaat het account nog, met al zijn rijen, en is er geen auditregel. Toets:
   `test/api/account-delete.int.test.ts` (nieuw)
+- **privacy/AC-19** — Gegeven een verwijderaarfunctie van de testfixture, dan weigert die zonder `app.is_mfa_admin()` en zolang het
+  account nog bestaat, en is `ctx.privacy.deleteAccount` de enige weg van een route naar de verwijderaars (`PrivacyContext` heeft geen
+  aparte `eraseFor`). Toets: `test/api/account-delete.int.test.ts` (nieuw)
 - **privacy/AC-17** — `app.delete_account` als een rol zonder `app.is_mfa_admin()` geeft `42501`; `public` en `app_jobs` hebben geen
   `execute` erop; de allowlist van `app_definer` op `better_auth` is precies uitgebreid met de rechten uit "Datawijzigingen". Toets:
   `db/tests/delete_account.sql` (nieuw)
@@ -214,6 +246,7 @@ De template registreert één exporter in `src/api/app.ts`: `bestanden` (uit `pu
 | Export van een admin met veel auditregels | volledig, geen paginering; binnen de termijn van 1 jaar | — |
 | Auditregels van een verwijderd account | blijven met het oude ID tot hun termijn (ADR 0051 punt 13) | — |
 | Rate-limit-rijen met het ID als bucket | blijven tot hun termijn uit `app.retention`; geen persoonsgegeven buiten het ID | — |
+| `2fa-attempts-*`-rijen in `verification` | blijven tot ze verlopen; ze bevatten geen ID van de gebruiker | — |
 | Opslagadapter ontbreekt | sleutels staan in `app.file_deletions`; opruimen wacht op bestandsopslag deel C | — |
 
 ## Raakt ook
@@ -260,3 +293,9 @@ De template registreert één exporter in `src/api/app.ts`: `bestanden` (uit `pu
   meeste gegevens al via `/api/me` en `/api/me/sessions`, en de categorie `duur` begrenst het aantal exports.
 - **OV-5** — Mails in de export (`app.mail_outbox`: soort, status, aangemaakt). Aanbeveling: ja; het zijn gegevens over de gebruiker
   die core bewaart, en zonder ontbreekt een tabel met zijn ID.
+- **OV-6** — Welke sessies: alleen actieve (vraagt `select` op `session("expiresAt")` en de sessieversie, buiten ADR 0051 Gevolgen,
+  dus een ADR-wijziging) of elke bewaarde sessierij. Aanbeveling: elke rij; dat blijft binnen de ADR, en inzage gaat over wat bewaard wordt.
+- **OV-7** — User-agent in de export: ruw, of herleid met `describeDevice` zoals `/api/me/sessions` (R-AUTH-02,
+  `src/core/api/auth/profile.ts:54`). Aanbeveling: ruw; art. 15 gaat over de bewaarde waarde, en de export is geen sessielijst.
+- **OV-8** — `details` van een auditregel van een ander: weglaten (`{}`) of ongewijzigd met een beperking in de spec. Aanbeveling:
+  weglaten; app-acties mogen ID's van anderen in `details` zetten, en de belofte "geen ID van een ander" moet hard zijn.
