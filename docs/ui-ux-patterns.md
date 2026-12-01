@@ -38,7 +38,8 @@ en met werkende voorbeelden op `/design-system`. Geen nieuwe API-route, permissi
 
 Alle labels worden doorgegeven door de aanroeper. Voorbeeldteksten staan bij de voorbeelden; voorbeelden bevatten uitsluitend
 lokale data. Nieuwe componenten worden via de bestaande app-barrel geëxporteerd en krijgen bereikbare catalogusdoelen.
-Multiselect, stappenformulieren en bestanden horen bij een latere concrete app-behoefte.
+Multiselect hoort bij een latere concrete app-behoefte. Stappenformulieren: `Wizard` ([stappenformulier](ui-stappenformulier.md));
+bestanden: de pagina `/bestanden` (`src/web/features/files/files-page.tsx`, [spec](template/specs/bestandsopslag.md)).
 
 ## Validatie
 

@@ -3,7 +3,7 @@ import { newPasswordInput } from '#shared/schemas/auth.ts';
 import { errorTexts } from '#web/copy/errors.ts';
 import { copy } from '#web/copy/ui.ts';
 import { auth } from '#web/lib/auth.ts';
-import { CenteredCard, Form, FormField, Input, Notice, useZodForm } from '#web/ui/index.ts';
+import { CenteredCard, Form, FormField, Notice, PasswordInput, useZodForm } from '#web/ui/index.ts';
 
 // Uitnodiging accepteren (spec accounts/AC-6): wachtwoord instellen met het token uit de mail, daarna naar /login met de
 // bevestiging. Verlopen, gebruikt of onbekend token: één melding (INVITATION_INVALID). Via een resetlink (soort 'reset', spec
@@ -40,10 +40,10 @@ export function InvitationPage({
           label={copy.invitation.passwordLabel}
           description={copy.invitation.help}
         >
-          {(field) => <Input {...field} type="password" autoComplete="new-password" autoFocus />}
+          {(field) => <PasswordInput {...field} autoComplete="new-password" autoFocus />}
         </FormField>
         <FormField form={form} name="herhaal" label={copy.invitation.repeat}>
-          {(field) => <Input {...field} type="password" autoComplete="new-password" />}
+          {(field) => <PasswordInput {...field} autoComplete="new-password" />}
         </FormField>
       </Form>
     </CenteredCard>

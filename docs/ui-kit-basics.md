@@ -6,7 +6,8 @@ De uitbreiding volgt [de goedgekeurde spec](template/specs/ui-kit-basics.md). Im
 ## Invoervelden
 
 - `Textarea` gebruikt dezelfde inputtokens als Input. Geef domeinlimieten vanuit het schema/de app door.
-- `Checkbox` heeft een klikbaar `label` en native booleansemantiek. Arrayselectie en indeterminate vallen buiten deze kit.
+- `Checkbox` heeft een klikbaar `label` en native booleansemantiek. Arrayselectie en een `indeterminate`-prop vallen buiten deze API;
+  DataTable zet de DOM-eigenschap zelf voor 'alles selecteren' (`src/core/web/ui/data-table.tsx:71`).
 - `RadioGroup` krijgt `label`, `value`, `options` en `onValueChange`. Native radios verzorgen selectie en toetsenbediening.
   `description` en `error` worden aan elke optie gekoppeld. De ref wijst naar de eerste niet-uitgeschakelde optie.
 - Gebruik binnen `Form` de bestaande `useZodForm`. `FormField` bindt stringvelden, inclusief Textarea;
@@ -14,7 +15,7 @@ De uitbreiding volgt [de goedgekeurde spec](template/specs/ui-kit-basics.md). Im
   Geef passende defaultwaarden door. Een ontbrekende of ongeschikte default veroorzaakt een assertion, geen stille lege waarde.
 - Reset en schema-/serverfouten blijven via RHF lopen. `Form.fieldForCode` koppelt de serverfout en focust het veld of groepsanker.
 
-Bronnen: `src/core/web/ui/form.tsx:94`, `src/core/web/ui/form-checkbox-field.tsx:15`,
+Bronnen: `src/core/web/ui/form.tsx:126`, `src/core/web/ui/form-checkbox-field.tsx:15`,
 `src/core/web/ui/form-radio-group-field.tsx:15`, `src/web/features/design-system/ui-basics-examples.tsx`.
 Additieve acceptatietests: `src/core/web/ui/form-controls.test.tsx`. Bestaande tests blijven ongewijzigd.
 
@@ -34,6 +35,10 @@ blijft `emptyText` gelden. Loading/error/retry blijven in AsyncView.
 capturehandlers weigeren click en Enter/Space voordat de actie of native submit/navigatie kan plaatsvinden.
 Ook `asChild` behoudt zijn element tijdens de labelwissel. Geef een geschikt aangeleverd busy-label door,
 ook wanneer de gewone knop uitsluitend een pictogram heeft. Native `disabled` blijft beschikbaar.
+
+Wanneer welke: `busy` voor een knop die zelf een asynchrone actie start en daarna focus houdt (opnieuw versturen, meer laden, bevestigen);
+`disabled` als een voorwaarde voor de actie ontbreekt. De verzendknop van `Form` blijft `disabled` tijdens verzenden
+(R-WEB-04, vastgelegd in `src/core/web/ui/form.test.tsx:66`).
 
 Ook `Button asChild disabled` weigert activering en meldt `aria-disabled`, zonder het linkelement of label te vervangen.
 Click, Enter/Space en de middelste muisknop worden bij `disabled` en `busy` vóór parent- en kindhandlers geblokkeerd.
