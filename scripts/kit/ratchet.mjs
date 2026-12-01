@@ -8,11 +8,12 @@
 // zijn testbestand achter `Toets:`) en de schaduwmodus (ADR 0106, scripts/kit/schaduw.mjs): `schaduw-register` (het schema
 // van .kit/schaduw.json) en `schaduw-termijn` (einddatum tegen de commitdatum van HEAD, uitvoerders). Een controle in
 // schaduw heeft een uitvoerder in de map `schaduw` hieronder; die draait één keer per run en meldt zijn treffers in
-// `meldingen` als `schaduw: <naam>: <treffer>`. De groene regel noemt ook de strikte modules.
+// `meldingen` als `schaduw: <naam>: <treffer>`. De groene regel noemt ook de strikte modules. Zonder vergelijkingsbasis
+// (geen origin/main) is elke strikte check die met main vergelijkt rood, lokaal en in CI (scripts/kit/basis.mjs, spec gate-basis).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { format, resolveConfig } from 'prettier';
 import { ongetracktMelding } from './ac-dekking.mjs';
-import { acToetsMeldingen, acToetsUitGit } from './ac-toets.mjs';
+import { acToetsUitGit } from './ac-toets.mjs';
 import { docsKrimp, docsMeldingen, docsViolations } from './check-docs.mjs';
 import { pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
@@ -49,10 +50,9 @@ export const strikt = {
   // pgTAP-bestanden in de vorm van R-TEST-05 (spec proza-checks).
   'pgtap-vorm': () => Promise.resolve(pgTapVormViolations(process.cwd())),
   // Een nieuwe of gewijzigde AC noemt zijn testbestand (spec ac-toets).
-  'ac-toets': () => Promise.resolve(acToetsUitGit(process.cwd(), process.env['GITHUB_ACTIONS'] === 'true')),
+  'ac-toets': () => Promise.resolve(acToetsUitGit(process.cwd())),
   // Het schaduwregister heeft de vorm uit de spec en wordt niet verlengd (spec schaduwmodus).
-  'schaduw-register': () =>
-    Promise.resolve(registerViolations(process.cwd(), { ci: process.env['GITHUB_ACTIONS'] === 'true' })),
+  'schaduw-register': () => Promise.resolve(registerViolations(process.cwd())),
   // Geen controle in schaduw na haar einddatum of zonder volledige uitvoerder (spec schaduwmodus).
   'schaduw-termijn': () => termijnViolations(process.cwd(), schaduw),
 };
@@ -61,7 +61,6 @@ export const strikt = {
 export const meldingen = {
   'check-docs': () => docsMeldingen(process.cwd()),
   'eslint-onderdrukkingen': () => Promise.resolve(onderdrukkingMeldingenUitGit(process.cwd())),
-  'ac-toets': () => Promise.resolve(acToetsMeldingen(process.cwd())),
   ongetrackt: () => Promise.resolve([ongetracktMelding(process.cwd())].filter((m) => m !== null)),
   'schaduw-termijn': () => termijnMeldingen(process.cwd()),
   schaduw: () => trefferMeldingen(process.cwd(), schaduw),

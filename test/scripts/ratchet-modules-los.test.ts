@@ -32,7 +32,9 @@ describe('importeren door de ratchet', () => {
     ['conflictmarkers', ['markerRegels', 'conflictMarkerViolations']],
     ['depcruise', ['dependencyViolations']],
     ['onderdrukkingen', ['onderdrukkingViolations', 'onderdrukkingMeldingen', 'onderdrukkingenUitGit']],
-    ['ac-toets', ['acItems', 'geldigeToets', 'acToetsUitGit', 'acToetsMeldingen']],
+    // GEWIJZIGD (gate-basis/AC-5): `acToetsMeldingen` vervalt (geen "let op"-regels zonder basis); nieuw: de module basis.mjs.
+    ['ac-toets', ['acItems', 'geldigeToets', 'acToetsUitGit']],
+    ['basis', ['vergelijkingsbasis']],
     ['schaduw', ['registerViolations', 'termijnViolations', 'termijnMeldingen', 'trefferMeldingen']],
   ])('%s importeren blijft stil met exit 0 en behoudt zijn exports', (naam, exports) => {
     const script = `const m = await import('./scripts/kit/${naam}.mjs'); console.log(JSON.stringify(${JSON.stringify(exports)}.filter((e) => typeof m[e] !== 'function')));`;

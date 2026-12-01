@@ -35,6 +35,10 @@ function repo(files: Record<string, string>): string {
     writeFileSync(path.join(root, file), content);
   }
   execFileSync('git', ['init', '-q'], { cwd: root });
+  // GEWIJZIGD (compacte-kennisbasis-rails/AC-9): zonder origin/main is de ratchet nu rood (spec gate-basis). De basis is een
+  // lege commit, zodat alles in de fixture nieuw is, zoals eerder zonder basis. AC-tekst klopt.
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'leeg'], { cwd: root });
+  execFileSync('git', ['update-ref', 'refs/remotes/origin/main', 'HEAD'], { cwd: root });
   execFileSync('git', ['add', '-A'], { cwd: root });
   return root;
 }

@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { vergelijkingsbasis } from './basis.mjs';
 import { SPEC_BESTAND, SPEC_STATUS, TESTBESTAND, vervallenAcs } from './check-docs.mjs';
 import { leesHernoemingen } from './onderdrukkingen.mjs';
 
@@ -18,7 +19,6 @@ const MERKTEKEN = /\s*\((?:vervallen|nieuw|voorbeeld)\)/g;
 // Niet direct na een backtick: `` `Toets:` `` als code in de tekst is geen veld en mag het echte veld niet opslokken.
 const TOETS = /(?<!`)Toets:\s+`([^`\n]*)`/g;
 const MET_EXTENSIE = /[^/]+\.[a-z0-9]+$/i;
-const GEEN_BASIS = 'geen merge-base met origin/main; ac-toets toetst niets';
 
 /** Witruimte wordt één spatie en de merktekens vallen weg (ac-toets/AC-2). @param {string} tekst */
 export function normaliseer(tekst) {
@@ -77,12 +77,6 @@ function git(root, args) {
   return r.status === 0 ? r.stdout : null;
 }
 
-/** @param {string} root */
-function basisVan(root) {
-  const basis = git(root, ['merge-base', 'refs/remotes/origin/main', 'HEAD'])?.trim();
-  return basis === undefined || basis === '' ? null : basis;
-}
-
 /** @param {string} root @param {string} file */
 function lees(root, file) {
   return existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), 'utf8') : null;
@@ -90,13 +84,13 @@ function lees(root, file) {
 
 /**
  * Strikt kanaal van `pnpm ratchet` (ac-toets/AC-1 t/m AC-5): getrackte specs in de werkmap tegenover de merge-base, met
- * hernoemingen volgens `git diff -M`; zonder basis in CI rood (`GITHUB_ACTIONS`), lokaal niets (de melding staat apart).
- * @param {string} root @param {boolean} inCi @returns {Violation[]}
+ * hernoemingen volgens `git diff -M`; zonder basis rood, lokaal en in CI (ac-toets/AC-5, spec gate-basis).
+ * @param {string} root @returns {Violation[]}
  */
-export function acToetsUitGit(root, inCi) {
-  const basis = basisVan(root);
-  if (basis === null)
-    return inCi ? [{ key: 'docs:ac-toets:geen-basis', message: `${GEEN_BASIS} (ac-toets/AC-5)` }] : [];
+export function acToetsUitGit(root) {
+  const { basis, fout } = vergelijkingsbasis(root);
+  if (fout !== null) return [{ key: 'docs:ac-toets:geen-basis', message: `ac-toets: ${fout} (ac-toets/AC-5)` }];
+  if (basis === null) return [];
   const getrackt = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((file) => file !== '');
   const status = git(root, ['diff', '-M', '--name-status', '-z', basis]);
   const hernoemd = leesHernoemingen(status ?? '');
@@ -116,11 +110,6 @@ export function acToetsUitGit(root, inCi) {
       const vervallen = vervallenAcs({ file, text: nu, eigen: eigenNamen(file, nu) }, getrackt, read);
       return specViolations({ file, nu, toen }, vervallen);
     });
-}
-
-/** De "let op"-regel zonder merge-base (ac-toets/AC-5). @param {string} root @returns {string[]} */
-export function acToetsMeldingen(root) {
-  return basisVan(root) === null ? [`let op: ${GEEN_BASIS}`] : [];
 }
 
 // Los gedraaid zou dit bestand niets melden en met 0 eindigen; alleen de ratchet roept de check aan (leerpunt #752).

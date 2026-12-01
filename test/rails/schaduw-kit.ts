@@ -4,7 +4,7 @@
 //
 // De API die de tests vastleggen (scripts/kit/schaduw.mjs):
 //   ALTIJD_HARD                                   geëxporteerde constante
-//   registerViolations(cwd, { ci })               Violation[] (of Promise): strikt kanaal `schaduw-register`
+//   registerViolations(cwd)                       Violation[] (of Promise): strikt kanaal `schaduw-register`
 //   termijnViolations(cwd, uitvoerders)           Promise<Violation[]>: strikt kanaal `schaduw-termijn`
 //   termijnMeldingen(cwd, uitvoerders)            Promise<string[]>: regels `<naam> loopt af op …`
 //   trefferMeldingen(cwd, uitvoerders)            Promise<string[]>: regels `<naam>: <treffer>`
@@ -29,7 +29,8 @@ export interface Violation {
 export type Uitvoerders = Record<string, () => Promise<unknown>>;
 export interface SchaduwModule {
   ALTIJD_HARD: unknown;
-  registerViolations: (cwd: string, opties: { ci: boolean }) => Violation[] | Promise<Violation[]>;
+  // GEWIJZIGD (gate-basis/AC-5): registerViolations krijgt geen { ci } meer; zonder basis is de sleutel geen-basis.
+  registerViolations: (cwd: string) => Violation[] | Promise<Violation[]>;
   termijnViolations: (cwd: string, uitvoerders: Uitvoerders) => Promise<Violation[]>;
   termijnMeldingen: (cwd: string, uitvoerders: Uitvoerders) => Promise<string[]>;
   trefferMeldingen: (cwd: string, uitvoerders: Uitvoerders) => Promise<string[]>;

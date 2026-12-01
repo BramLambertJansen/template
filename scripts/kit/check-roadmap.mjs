@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { acDekking } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { globMatch } from '../../rails/hooks/lib/rolhek.mjs';
 import { boomOpBasis, boomWerkmap, hernoemingen } from './ac-dekking.mjs';
+import { vergelijkingsbasis } from './basis.mjs';
 import { doelPad, looksLikePath, packageScripts, pathExists } from './check-docs.mjs';
 import { gates } from './gates.mjs';
 import { herijkingMeldingen } from './roadmap-herijking.mjs';
@@ -353,17 +354,17 @@ function leesScripts(tekst) {
  * @returns {Violation[]}
  */
 export function roadmapVanRepo(root = '.', base = BASE) {
-  let afsplitsing;
-  try {
-    afsplitsing = git(root, ['merge-base', base, 'HEAD']).trim();
-  } catch {
+  // De gedeelde basis (spec gate-basis): op main de eerste ouder van HEAD, zodat een commit op main achteraf getoetst wordt.
+  const { basis: afsplitsing, fout } = vergelijkingsbasis(root, base);
+  if (fout !== null)
     return [
       {
         key: 'roadmap:basis',
         message: `${base.replace(/^refs\/remotes\//, '')} is niet te lezen; roadmap-vinkjes niet gecontroleerd (git fetch origin main of fetch-depth: 0)`,
       },
     ];
-  }
+  // Een eerste commit zonder ouder: niets te vergelijken.
+  if (afsplitsing === null) return [];
   /** @param {string} pad */
   const leesHead = (pad) => (existsSync(path.join(root, pad)) ? readFileSync(path.join(root, pad), 'utf8') : null);
   /** @param {string} pad */

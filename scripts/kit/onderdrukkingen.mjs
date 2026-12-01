@@ -9,6 +9,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { vergelijkingsbasis } from './basis.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {Map<string, Map<string, number>>} Onderdrukkingen bestand → lintregel → aantal */
@@ -180,16 +181,16 @@ const lees = (root, file) => (existsSync(path.join(root, file)) ? readFileSync(p
  * @param {string} root
  */
 function uitGit(root) {
-  const basis = git(root, ['merge-base', 'refs/remotes/origin/main', 'HEAD'])?.trim() ?? '';
+  const { basis, fout } = vergelijkingsbasis(root);
   const nu = lees(root, BESTAND);
   const configNu = lees(root, CONFIG) ?? '';
-  if (basis === '')
-    return { basis: undefined, nu, gewijzigd: [], hernoemd: new Map(), config: { basis: '', nu: configNu } };
+  if (basis === null)
+    return { basis: undefined, fout, nu, gewijzigd: [], hernoemd: new Map(), config: { basis: '', nu: configNu } };
   const gewijzigd = (git(root, ['diff', '--name-only', '-z', basis]) ?? '').split('\0').filter((f) => f !== '');
   const hernoemd = leesHernoemingen(git(root, ['diff', '-M', '--name-status', '-z', basis]) ?? '');
   // Geen config op de basis: dan telt niets als ingevoerd (AC-2), anders zou elke regel een melding worden.
   const config = { basis: git(root, ['show', `${basis}:${CONFIG}`]) ?? configNu, nu: configNu };
-  return { basis: git(root, ['show', `${basis}:${BESTAND}`]), nu, gewijzigd, hernoemd, config };
+  return { basis: git(root, ['show', `${basis}:${BESTAND}`]), fout, nu, gewijzigd, hernoemd, config };
 }
 
 /**
@@ -199,24 +200,18 @@ function uitGit(root) {
  */
 export function onderdrukkingenUitGit(root, inCi) {
   const stand = uitGit(root);
-  const ci = [
-    ...(stand.basis === undefined
-      ? [fout('geen-basis', `geen merge-base met origin/main; de ratchet op ${BESTAND} toetst niets`)]
-      : []),
-    ...(basisOngeldig(stand.basis)
-      ? [fout('ongeldige-basis', `${BESTAND} op de merge-base is ongeldig; de ratchet toetst niets`)]
-      : []),
-  ];
-  return [...(inCi ? ci : []), ...onderdrukkingViolations(stand)];
+  // Zonder basis lokaal en in CI rood (spec gate-basis); een ongeldig bestand op de basis alleen in CI (AC-3).
+  const geenBasis = stand.fout === null ? [] : [fout('geen-basis', `de ratchet op ${BESTAND}: ${stand.fout}`)];
+  const ongeldig = basisOngeldig(stand.basis)
+    ? [fout('ongeldige-basis', `${BESTAND} op de merge-base is ongeldig; de ratchet toetst niets`)]
+    : [];
+  return [...geenBasis, ...(inCi ? ongeldig : []), ...onderdrukkingViolations(stand)];
 }
 
 /** Meldingen voor `pnpm ratchet` (AC-2, AC-3, AC-4). @param {string} root @returns {string[]} */
 export function onderdrukkingMeldingenUitGit(root) {
   const stand = uitGit(root);
-  if (stand.basis === undefined)
-    return [
-      `let op: geen merge-base met origin/main; de ratchet op ${BESTAND} toetst niets (onderdrukkingen-ratchet/AC-3)`,
-    ];
+  if (stand.basis === undefined) return [];
   return [
     ...(basisOngeldig(stand.basis)
       ? [`let op: ${BESTAND} op de merge-base is ongeldig; de ratchet toetst niets (onderdrukkingen-ratchet/AC-3)`]

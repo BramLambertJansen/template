@@ -586,7 +586,9 @@ was en in de werkmap geen test meer heeft (strikt kanaal, nooit in de baseline).
 "roadmap stuk <n>"), dan eist `check:roadmap` in de PR die haar volledig bouwt een wijziging van `docs/roadmap.md`; het vinkje
 verwijst naar een testpad of checknaam. Bij een spec met een gebouwd AC weigert `check-docs` een repopad dat niet bestaat
 zonder `(vervallen)`, `(nieuw)` of `(voorbeeld)` erachter (het merkteken mag op de volgende regel staan), behalve binnen het
-lijstitem van een nog niet gebouwd AC. Zonder merge-base (ondiepe kloon) toetsen alleen de boomregels, met één "let op".
+lijstitem van een nog niet gebouwd AC. Zonder basis (geen `origin/main`, geen merge-base of een ondiepe kloon op main) is
+`pnpm ratchet` lokaal en in CI rood met `geen basis: …`; haal hem op met `git fetch origin main` (spec gate-basis). Op main
+zelf, met een schone werkmap, vergelijken de gates de laatste commit met zijn eerste ouder (`scripts/kit/basis.mjs`).
 
 **Bestaande regels `gebouwd`** (ook `gebouwd # #<n>`) lezen alle checks als `goedgekeurd`; ongewijzigd laten mag, naar
 `goedgekeurd` zetten mag (hoofdsessie of architect). De oude vorm met SHA (`gebouwd # #<n>; gevalideerd: <sha>`) weigert
