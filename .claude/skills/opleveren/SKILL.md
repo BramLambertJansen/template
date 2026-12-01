@@ -111,8 +111,9 @@ tijdelijk). Stap 1, 2, 6, 7 en 8 gelden wel.
    een padregel, spec of ADR (`docs/specs/`, `docs/adr/`) in de app, geen issue. Niets: zeg "geen leerpunt".
    Vóór het indienen eerst afstemmen (ADR 0101 punt 6): zoek de open leerpunten die het werk raakt, met trefwoorden uit
    de geraakte paden en regels: `gh issue list --repo <repo> --label leerpunt --state open --search <trefwoord>`, niet de hele
-   lijst. In de cloud werkt `gh issue` niet (GraphQL): gebruik daar de receptrijen "Leerpunten zoeken" en "Issue bekijken"
-   (`gh api`, ook voor de doelcheck hieronder). Dezelfde zoektocht hoort al vóór het openen van de PR (CI-lus stap 1). Per geraakt leerpunt één uitkomst: `opgelost`
+   lijst. In de cloud werkt `gh issue` niet (GraphQL): in de template gebruik je daar de receptrijen "Leerpunten zoeken" en
+   "Issue bekijken" (`gh api`, ook voor de doelcheck hieronder); in een app-cloudsessie wijst `{owner}/{repo}` naar de app,
+   dus meld je dat de afstemming niet kon, laat je haar aan de eigenaar en schrijf je niets naar een leerpunt. Dezelfde zoektocht hoort al vóór het openen van de PR (CI-lus stap 1). Per geraakt leerpunt één uitkomst: `opgelost`
    (al afgehandeld in de PR met `Closes #<nr>` en `## Leerpunt`; GitHub sloot het bij de merge; zonder bewijs alleen een
    comment; alleen in de template, in een app is een workaround `deels`), `deels` (comment `deels: <wat gedaan is>; open: <wat nog moet>` met de PR, zo nodig de body
    ingekort tot het resterende) of `zelfde les opnieuw` (comment met de nieuwe reproductie, geen nieuw issue). Slotregel per
