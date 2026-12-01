@@ -6,8 +6,8 @@ import { ErrorTextsProvider } from './error-texts.tsx';
 import { NotFound } from './route-error.tsx';
 import { ShellFrame } from './shell-frame.tsx';
 
-// Spec web-kit-correctheid: binnen een ShellFrame rendert het frame de enige main; RouteError (route-error.test.tsx en
-// routes.test.tsx), NotFound en CenteredCard renderen daar een div. Zonder frame (inloggen, uitnodiging) blijft het een main.
+// Spec web-kit-correctheid: binnen een ShellFrame rendert het frame de enige main; RouteError, NotFound en CenteredCard
+// renderen daar een div. Zonder frame (inloggen, uitnodiging) blijft het een main.
 afterEach(cleanup);
 
 function inFrame(children: ReactNode) {

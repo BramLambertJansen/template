@@ -62,15 +62,27 @@ function useConfirmOnce(open: boolean, busy: boolean) {
   };
 }
 
-// De fout die er stond toen de dialoog sloot, telt niet meer; een nieuwe poging geeft een nieuw foutobject.
+// Elke fout die zichtbaar was terwijl de dialoog open stond, telt na sluiten niet meer, ook als de foutbron intussen
+// wisselt (AccountStatusDialog: blokkeren of deactiveren) en de ouder de mutatie niet reset. Een nieuwe poging geeft een
+// nieuw foutobject (TanStack zet error op null bij mutate). Hooguit MAX_DISMISSED onthouden: alleen de laatste fout per
+// mutatie kan terugkomen, en een dialoog heeft er een paar.
+const MAX_DISMISSED = 10;
+
 function useVisibleError(open: boolean, error: unknown): unknown {
-  const [dismissed, setDismissed] = useState<unknown>(null);
+  const [dismissed, setDismissed] = useState<readonly unknown[]>([]);
+  const [shown, setShown] = useState<readonly unknown[]>([]);
   const [wasOpen, setWasOpen] = useState(open);
+  const present = error !== null && error !== undefined;
+  const visible = present && open && !dismissed.includes(error);
+  if (visible && !shown.includes(error)) setShown([...shown, error]);
   if (wasOpen !== open) {
     setWasOpen(open);
-    if (!open) setDismissed(error);
+    if (!open) {
+      setDismissed([...dismissed, ...shown, ...(present ? [error] : [])].slice(-MAX_DISMISSED));
+      setShown([]);
+    }
   }
-  return error === null || error === undefined || error === dismissed ? null : error;
+  return present && !dismissed.includes(error) ? error : null;
 }
 
 function ConfirmError({

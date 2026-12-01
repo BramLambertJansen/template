@@ -67,12 +67,13 @@ N.v.t. — bestaande componenten en schermen, geen nieuwe API, permissie of fout
   `errorMessage?: (error) => string | undefined` (eigen tekst voor een verwachte code, zoals `ALREADY_ACTIVE`). De dialoog
   toont de fout boven de children: Notice `tone="error"` met `useErrorText` en daaronder `ErrorReference`. Sluit de
   dialoog, dan telt de fout die er stond niet meer; een volgende poging geeft een nieuw foutobject en dat verschijnt wel.
-  De ouder hoeft de mutatie niet te resetten. `children` blijft beschikbaar voor andere inhoud. Aanroepers gemigreerd:
+  Dat geldt voor elke fout die zichtbaar was terwijl hij open stond, ook als de foutbron wisselt (AccountStatusDialog:
+  blokkeren of deactiveren); de ouder hoeft de mutatie niet te resetten. `children` blijft beschikbaar voor andere inhoud. Aanroepers gemigreerd:
   `files-page.tsx`, `sessions-section.tsx` (de fout stond achter de modal), `account-status-dialog.tsx`,
   `reset-link-dialog.tsx`, `revoke-invitation-dialog.tsx`.
 - **AsyncView.** Bij `isFetchNextPageError` van een oneindige query met data: children blijven staan, eronder een alert
   met `uiTexts.loadMoreFailed`, de fouttekst, `ErrorReference` en "Opnieuw proberen" (`fetchNextPage`, busy tijdens het
-  ophalen). Een mislukte achtergrondverversing blijft zoals de spec `ui-ux-patterns` het vastlegt: zonder `refresh`
+  ophalen). De eigen "Meer laden" van de lijst blijft staan; beide halen dezelfde volgende pagina op. Een mislukte achtergrondverversing blijft zoals de spec `ui-ux-patterns` het vastlegt: zonder `refresh`
   vervangt de foutweergave de data (bestaande test `async-view-refresh.test.tsx`), met `refresh` blijft hij staan.
 - **Teksten.** Nieuw in `src/core/web/copy/ui.ts`: `noResults` ("Geen resultaten."), `clearFilters` ("Filters wissen"),
   `loadMoreFailed` ("Meer laden is niet gelukt."). `close` bestond al. Gebruikt in `data-table.tsx`, `dialog.tsx`,

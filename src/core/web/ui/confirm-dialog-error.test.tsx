@@ -77,3 +77,17 @@ test('web-kit-correctheid/AC-5: errorMessage geeft een eigen tekst voor een verw
   rerender(dialog({ open: true, error: new ApiError('INTERNAL_ERROR', 500), errorMessage }));
   expect(screen.getByRole('alert').textContent).toBe('Er ging iets mis.');
 });
+
+test('web-kit-correctheid/AC-4: ook als de foutbron bij sluiten wisselt (blokkeren of deactiveren), blijft de oude fout weg', () => {
+  // AccountStatusDialog: open voor "blokkeren" met fout E1; bij sluiten wordt action null en is de bron "deactiveren"
+  // (geen fout); opnieuw "blokkeren" geeft weer E1, want niemand reset de mutatie.
+  const blocked = new ApiError('CONFLICT', 409);
+  const { rerender } = render(dialog({ open: true, error: blocked }));
+  expect(screen.getByRole('alert').textContent).toBe('Dat kan nu niet.');
+
+  rerender(dialog({ open: false, error: null }));
+  rerender(dialog({ open: true, error: null }));
+  rerender(dialog({ open: false, error: null }));
+  rerender(dialog({ open: true, error: blocked }));
+  expect(within(screen.getByRole('alertdialog')).queryByRole('alert')).toBeNull();
+});

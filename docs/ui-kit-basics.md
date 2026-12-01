@@ -26,7 +26,8 @@ in licht en donker (`test/ui/contrast.test.ts`). Core kent geen accountstatussen
 
 `EmptyState` heeft `title`, optionele `description` en `action`. De app beslist over toegang tot de actie.
 Gebruik `AsyncView.emptyContent` voor deze samengestelde weergave, naast `isEmpty`; zonder custom inhoud
-blijft `emptyText` gelden. Loading/error/retry blijven in AsyncView.
+blijft `emptyText` gelden. Loading/error/retry blijven in AsyncView. Een fout bij een bevestiging (ConfirmDialog `error`)
+en een mislukte volgende pagina: [ui-kit-correctheid.md](ui-kit-correctheid.md).
 
 ## Busy acties
 

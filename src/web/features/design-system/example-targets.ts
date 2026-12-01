@@ -155,13 +155,19 @@ const groups: readonly ExampleTarget[] = [
     text: 'De foutpreview gebruikt de globale fouttekstenprovider.',
   },
   {
+    names: ['NextPageError'],
+    id: 'example-next-page',
+    vak: 'patronen',
+    text: 'Kies Meer laden: de eerste keer faalt het, de rijen blijven staan en Opnieuw proberen haalt de rest.',
+  },
+  {
     names: ['ErrorReference'],
     id: 'example-error-reference',
     vak: 'meldingen',
     text: 'Kopieer de referentie van de fictieve serverfout.',
   },
   {
-    names: ['AsyncView', 'RefreshStatus', 'NextPageError'],
+    names: ['AsyncView', 'RefreshStatus'],
     id: 'example-async',
     vak: 'meldingen',
     text: 'Kies laden, fout, leeg of resultaat; na een fout werkt Opnieuw proberen.',
