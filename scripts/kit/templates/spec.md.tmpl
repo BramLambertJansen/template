@@ -73,7 +73,7 @@ n.v.t. — geen externe dienst.
 Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je overneemt; `check-docs` controleert het pad.
 
 - `src/api/routes/accounts.ts` — de vorm van een route met `defineRoute`, permissie en foutcodes
-- `src/api/routes/files.ts` — eigen rij wijzigen of verwijderen onder RLS: `.returning()`, 0 rijen is `NOT_FOUND`
+- `src/api/routes/files.ts` — eigen rij verwijderen onder RLS, en wijzigen naar analogie: `.returning()`, 0 rijen is `NOT_FOUND`
 - `src/web/features/files/files-page.tsx` — de lijst met `DataTable` en `loadMore` binnen `AsyncView`
 
 ## Hergebruik en UX
