@@ -400,3 +400,30 @@ describe('ac-toets: AC-8 wanneer AC-7 zwijgt', { timeout: 60_000 }, () => {
     expect(paden(repo({}, buiten))).toEqual([]);
   });
 });
+
+describe('ac-toets: AC-7 bij een hernoemde spec', { timeout: 60_000 }, () => {
+  const OUD = 'docs/template/specs/oud.md';
+  const vulling = Array.from(
+    { length: 8 },
+    (_, i) => `- **x/AC-${String(i + 2)}** — Regel ${String(i)} met genoeg tekst.`,
+  );
+  const inhoud = (eerste: string) => spec([eerste, ...vulling].join('\n'));
+
+  test('ac-toets/AC-7: een hernoemde spec met een AC dat op de basis al gebouwd was en ongewijzigd is, geeft geen melding', () => {
+    const dir = repo({ [OUD]: inhoud(item('1', `Toets: \`${T_X}\``)), [T_X]: noemt('x/AC-1') });
+    git(dir, 'mv', OUD, SPEC);
+    expect(paden(dir)).toEqual([]);
+    // Ook met een merkteken erbij (gelijk genormaliseerd) blijft het stil.
+    schrijf(dir, { [SPEC]: inhoud(item('1', `Toets: \`${T_X}\` (nieuw)`)) });
+    git(dir, 'add', '-A');
+    expect(paden(dir)).toEqual([]);
+  });
+
+  test('ac-toets/AC-7: een hernoemde spec waarvan het AC nu pas gebouwd wordt en (nieuw) achter het pad heeft is rood :nieuw:', () => {
+    const dir = repo({ [OUD]: inhoud(item('1', `Toets: \`${T_X}\``)) });
+    git(dir, 'mv', OUD, SPEC);
+    schrijf(dir, { [SPEC]: inhoud(item('1', `Toets: \`${T_X}\` (nieuw)`)), [T_X]: noemt('x/AC-1') });
+    git(dir, 'add', '-A');
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
+  });
+});

@@ -327,6 +327,37 @@ describe('spec-koppen: AC-3 nieuw of gewijzigd', { timeout: 60_000 }, () => {
     expect((await sleutels(gewijzigd)).sort()).toEqual([ontbreekt('Koppeling'), ontbreekt('Testplan')].sort());
   });
 
+  test('spec-koppen/AC-3: een hernoemde spec zonder namespace (ids op de oude naam) met een gewijzigd AC-item is rood bij een ontbrekende kop, zonder AC-wijziging niet', async () => {
+    const oudPad = 'docs/template/specs/oud.md';
+    const zonderNs = (doet: string) =>
+      tekst({
+        koppen: ZONDER,
+        ac: `- **oud/AC-1** — ${doet}. Toets: \`test/x.test.ts\``,
+        inhoud: { Doel: 'Zie de uitleg.' },
+      }).replace('namespace: x\n', '');
+    const [oud, anders] = [zonderNs('Doet iets'), zonderNs('Doet iets anders')];
+    const verwacht = [ontbreekt('Koppeling'), ontbreekt('Testplan')].map((sleutel) => sleutel).sort();
+    const pureSleutels = (text: string) =>
+      specKoppenViolations({ file: SPEC, text, oud, oudFile: oudPad })
+        .map((violation) => violation.key)
+        .sort();
+    expect(pureSleutels(anders)).toEqual(verwacht);
+    expect(pureSleutels(oud)).toEqual([]);
+    const vulling = Array.from(
+      { length: 12 },
+      (_, i) => `Regel ${String(i)} met genoeg tekst om als hernoeming te tellen.`,
+    );
+    const [basis, basisAnders] = [oud, anders].map((t) => t.replace('Zie de uitleg.', vulling.join('\n\n')));
+    const stil = repo({ [oudPad]: basis ?? '' });
+    git(stil, 'mv', oudPad, SPEC);
+    expect(await sleutels(stil)).toEqual([]);
+    const gewijzigd = repo({ [oudPad]: basis ?? '' });
+    git(gewijzigd, 'mv', oudPad, SPEC);
+    schrijf(gewijzigd, { [SPEC]: basisAnders ?? '' });
+    git(gewijzigd, 'add', '-A');
+    expect((await sleutels(gewijzigd)).sort()).toEqual(verwacht);
+  });
+
   test('spec-koppen/AC-3: een spec met status vervallen geeft nooit een melding, ook niet als nieuw', async () => {
     const dir = repo({}, { [SPEC]: tekst({ koppen: ['Doel'], status: 'vervallen' }) });
     expect(await sleutels(dir)).toEqual([]);
@@ -414,6 +445,21 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
         allows: ['laat `goedgekeurd` toe. Weg is kort', 'laat de kop staan'],
       });
       expect(inhoud, pad).toContain('n.v.t. — reden');
+    }
+  });
+
+  test('spec-koppen/AC-5: de agentinstructie en de spec-skill noemen "n.v.t. — reden", zeggen "weglaten" alleen als "nooit weglaten" en kennen geen "laat ... weg"', () => {
+    for (const pad of ['.claude/agents/architect.md', '.claude/skills/spec/SKILL.md']) {
+      const inhoud = lees(pad);
+      expect(inhoud, pad).toContain('n.v.t. — reden');
+      expectAbsent(inhoud, /(?<!nooit )weglaten/i, {
+        recognizes: ['weglaten', 'Je mag weglaten', 'altijd weglaten'],
+        allows: ['nooit weglaten', 'Nooit weglaten'],
+      });
+      expectAbsent(inhoud, LAAT_WEG, {
+        recognizes: ['laat je weg', 'Laat de kop weg', 'laat het weg'],
+        allows: ['laat `goedgekeurd` toe. Weg is kort', 'laat de kop staan'],
+      });
     }
   });
 
