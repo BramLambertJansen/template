@@ -52,7 +52,7 @@ met `select` op `session("userId", "createdAt", "userAgent")`. De vorm van het r
   "account": { "id": "…", "naam": "…", "email": "…", "aangemaakt": "…", "laatsteLogin": "…|null", "rol": "user|admin|…|null" },
   "sessies": [{ "aangemaakt": "…", "userAgent": "…|null" }],
   "mails": [{ "soort": "…", "status": "…", "aangemaakt": "…" }],
-  "audit": [{ "tijd": "…", "actie": "…", "doeltype": "…", "doelId": "…|null", "actor": "zelf|ander|systeem", "details": {} }]
+  "audit": [{ "tijd": "…", "actie": "…", "doeltype": "…|null", "doelId": "…|null", "actor": "zelf|ander|systeem", "details": {} }]
 }
 ```
 
@@ -184,24 +184,24 @@ De template registreert één exporter in `src/api/app.ts`: `bestanden` (uit `pu
 
 - **privacy/AC-3** — Gegeven een ingelogde `user`, wanneer hij `GET /api/me/export` vraagt, dan bevat `kern.account` zijn naam,
   e-mail, aanmaakdatum en rol, `kern.sessies` al zijn bewaarde sessierijen (ook een verlopen) met tijd en user-agent, en geen veld met een sessietoken,
-  wachtwoordhash, TOTP-geheim of herstelcode. Een admin zonder MFA krijgt `MFA_REQUIRED`. Toets: `test/api/me-export.int.test.ts` (nieuw)
+  wachtwoordhash, TOTP-geheim of herstelcode. Een admin zonder MFA krijgt `MFA_REQUIRED`. Toets: `test/api/me-export.int.test.ts`
 - **privacy/AC-4** — Gegeven twee gebruikers A en B met elk sessies, mails, bestanden en auditregels, dan bevat de export van A geen
-  rij van B, ook niet in `app.bestanden`. Toets: `test/api/me-export.int.test.ts` (nieuw)
+  rij van B, ook niet in `app.bestanden`. Toets: `test/api/me-export.int.test.ts`
 - **privacy/AC-5** — Gegeven een auditregel waarin admin B account A blokkeerde, dan staat die regel in de export van A met
   `actor: "ander"`, zonder het ID van B en met `details` `{}`, ook als de regel in `details` een ID had; een regel die A zelf schreef
-  staat er met `actor: "zelf"` en zijn `details`. Toets: `db/tests/export_me.sql` (nieuw)
+  staat er met `actor: "zelf"` en zijn `details`. Toets: `db/tests/export_me.sql`
 - **privacy/AC-6** — Gegeven twee geregistreerde exporters, dan krijgt elke `run` de `tx` van het request en het ID van `ctx.actor`
   (nooit een waarde uit de invoer), en staat elke uitvoer onder zijn naam in `app`; gooit een exporter, dan antwoordt de route
-  `INTERNAL_ERROR`. Toets: `src/core/api/privacy/privacy.test.ts` (nieuw)
+  `INTERNAL_ERROR`. Toets: `src/core/api/privacy/privacy.test.ts`
 - **privacy/AC-7** — Gegeven twee exporters met dezelfde naam, of een naam buiten `[a-z][a-z0-9-]*`, dan weigert `createApp` bij
-  opstart. Toets: `src/core/api/privacy/privacy.test.ts` (nieuw)
+  opstart. Toets: `src/core/api/privacy/privacy.test.ts`
 - **privacy/AC-8** — Gegeven een exporter waarvan de uitvoer niet door zijn `output`-schema komt, dan antwoordt de route
-  `INTERNAL_ERROR` zonder de uitvoer in het antwoord of de log. Toets: `test/api/me-export.int.test.ts` (nieuw)
+  `INTERNAL_ERROR` zonder de uitvoer in het antwoord of de log. Toets: `test/api/me-export.int.test.ts`
 - **privacy/AC-9** — `app.export_me()` zonder actor geeft een fout; `public` en `app_jobs` hebben geen `execute` erop. Toets:
-  `db/tests/export_me.sql` (nieuw)
+  `db/tests/export_me.sql`
 - **privacy/AC-10** — Gegeven een ingelogde gebruiker op `/account`, wanneer hij `Gegevens downloaden` kiest, dan downloadt de browser
   `mijn-gegevens-<datum>.json` met de export, verschijnt `Je gegevens zijn gedownload.` en vindt axe geen schending. Toets:
-  `e2e/me-export.spec.ts` (nieuw)
+  `e2e/me-export.spec.ts`
 
 **Deel C**
 
@@ -256,7 +256,7 @@ De template registreert één exporter in `src/api/app.ts`: `bestanden` (uit `pu
   `db/tests/invarianten.sql` (allowlist `better_auth` en de nieuwe FK-regel) en `db/tests/functies.sql`.
 - Permissietest per verboden rol voor `DELETE /api/accounts/:id` (AC-13); `test/security/resources.ts` krijgt geen nieuwe resource
   (geen nieuwe tabel).
-- Regelboek: de bouw-PR van deel B zet de inzage-eis terug als R-PRIV-01, die van deel C de grants van `app_definer` terug in
+- Regelboek: de bouw-PR van deel B zet de inzage-eis terug als R-PRIV-04 (R-PRIV-01 is geschrapt en wordt niet hergebruikt), die van deel C de grants van `app_definer` terug in
   R-DB-14 (R-DOC-10; nu in de roadmap onder ST-05). R-PRIV-02 bestaat al en klopt met deel C.
 - Core: `src/core/api/privacy/`, `createApp` en de route kit (`ctx.privacy`); kitcomponent `DownloadJsonButton` met catalogus.
 - Docs: gebruiksdoc in `docs/gouden-pad.md` (exporter en verwijderaar registreren), runbook-regel in

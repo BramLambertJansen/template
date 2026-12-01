@@ -4,8 +4,8 @@ import type { UserId } from '../../shared/ids.ts';
 import type { Tx } from '../db/types.ts';
 
 // Privacymechanisme (spec privacy, deel B en C, ADR 0051 punt 10 en 11): de app registreert exporters en verwijderaars in
-// createApp({ privacy }); een route komt er alleen via ctx.privacy bij. STUB: de signaturen zijn definitief, het gedrag nog
-// niet (spec-skill stap 6); de tests van de tester falen tot de bouw.
+// createApp({ privacy }); een route komt er alleen via ctx.privacy bij. Deel B (export) is gebouwd; deleteAccount is nog
+// een stub tot deel C.
 
 // Een exporter filtert expliciet op userId, niet alleen via RLS; zijn uitvoer moet door `output` komen (anders INTERNAL_ERROR).
 export interface Exporter<T> {
@@ -49,17 +49,54 @@ export const privacyUnavailable: PrivacyContext = {
   deleteAccount: () => Promise.reject(new Error('ctx.privacy is hier niet beschikbaar')),
 };
 
-// Opstartcontrole voor createApp (AC-7): namen uniek en [a-z][a-z0-9-]*. STUB: controleert nog niets.
-export function assertPrivacyConfig(config: PrivacyConfig | undefined): void {
-  if (config === undefined) return;
+const NAME = /^[a-z][a-z0-9-]*$/;
+
+// Namen zijn uniek en [a-z][a-z0-9-]*; anders een Error met de naam erin.
+function assertNames(kind: string, names: readonly string[]): void {
+  const seen = new Set<string>();
+  for (const name of names) {
+    if (!NAME.test(name))
+      throw new Error(`createApp: ${kind}-naam "${name}" past niet bij [a-z][a-z0-9-]* (spec privacy)`);
+    if (seen.has(name)) throw new Error(`createApp: ${kind}-naam "${name}" komt twee keer voor (spec privacy)`);
+    seen.add(name);
+  }
 }
 
-// ctx.privacy van één request in het gewone routepad: de tx van het request en het ID van ctx.actor. STUB: gooit bij aanroep.
+// Opstartcontrole voor createApp (AC-7): namen van exporters en verwijderaars uniek en [a-z][a-z0-9-]*.
+export function assertPrivacyConfig(config: PrivacyConfig | undefined): void {
+  if (config === undefined) return;
+  assertNames(
+    'exporter',
+    config.exporters.map((exporter) => exporter.name),
+  );
+  assertNames(
+    'verwijderaar',
+    config.erasers.map((eraser) => eraser.name),
+  );
+}
+
+// Draait elke exporter na elkaar in de tx van het request (één verbinding). Een uitvoer buiten het schema wordt een fout
+// zonder de waarde of de zod-melding: onError maakt er INTERNAL_ERROR van (AC-8).
+async function runExporters(
+  exporters: readonly Exporter<unknown>[],
+  scope: { readonly tx: Tx; readonly userId: UserId },
+): Promise<Record<string, unknown>> {
+  const result: Record<string, unknown> = {};
+  for (const exporter of exporters) {
+    const parsed = exporter.output.safeParse(await exporter.run(scope.tx, scope.userId));
+    if (!parsed.success) throw new Error(`privacy: uitvoer van exporter ${exporter.name} past niet bij zijn schema`);
+    result[exporter.name] = parsed.data;
+  }
+  return result;
+}
+
+// ctx.privacy van één request in het gewone routepad: de tx van het request en het ID van ctx.actor.
+// deleteAccount volgt met deel C; tot dan gooit hij bij aanroep.
 export function createPrivacy(
   config: PrivacyConfig | undefined,
   scope: { readonly tx: Tx; readonly userId: UserId },
 ): PrivacyContext {
   if (config === undefined) return privacyUnavailable;
   assert(scope.userId !== '', 'createPrivacy needs the actor id');
-  return { exportForActor: notImplemented, deleteAccount: notImplemented };
+  return { exportForActor: () => runExporters(config.exporters, scope), deleteAccount: notImplemented };
 }

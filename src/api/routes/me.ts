@@ -1,7 +1,8 @@
-import { AppError } from '#core/api/errors.ts';
+import { sql } from 'drizzle-orm';
 import {
   confirmEmailContract,
   exportContract,
+  exportKern,
   meContract,
   renameContract,
   revokeOtherSessionsContract,
@@ -53,7 +54,11 @@ export const confirmEmailRoute = defineRoute(confirmEmailContract, async ({ acto
   return { stap: await services.profile.confirmEmail(actor, input.token, headers) };
 });
 
-// Spec privacy, deel B: app.export_me() en daarna elke exporter (ctx.privacy.exportForActor), in dezelfde tx. STUB.
-export const exportRoute = defineRoute(exportContract, () => {
-  throw new AppError('NOT_IMPLEMENTED');
+// Spec privacy, deel B: app.export_me() (de actor uit withUser, geen argument) en daarna elke exporter
+// (ctx.privacy.exportForActor), in dezelfde tx. De vorm van kern toetst het contract.
+export const exportRoute = defineRoute(exportContract, async ({ tx, privacy }) => {
+  const result = await tx.execute<{ kern: unknown }>(sql`select app.export_me() as kern`);
+  const kern = exportKern.parse(result.rows[0]?.kern);
+  const app = await privacy.exportForActor();
+  return { formaat: 1 as const, gemaakt: new Date().toISOString(), kern, app };
 });

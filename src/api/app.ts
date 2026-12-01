@@ -9,6 +9,7 @@ import { errors } from '#shared/errors.ts';
 import { RATE_LIMITS } from '#shared/limits.ts';
 import { roles } from '#shared/roles.ts';
 import { integrations } from './integrations/index.ts';
+import { privacy } from './privacy.ts';
 import {
   accountsListRoute,
   activateRoute,
@@ -83,8 +84,8 @@ export interface BuildAppConfig {
   // tests zonder bestanden laten hem weg. Met files is ctx.services.files de service daaruit; zonder blijft die van services
   // (createServices: zonder adapter, dus STORAGE_UNAVAILABLE).
   readonly files?: FilesConfig;
-  // Exporters en verwijderaars (spec privacy); gaat via `...config` naar createApp. STUB: de bouw voegt de exporter
-  // `bestanden` van de template toe.
+  // Exporters en verwijderaars (spec privacy). Zonder: die van de template (`src/api/privacy.ts`, exporter `bestanden`);
+  // tests geven een eigen lijst mee.
   readonly privacy?: PrivacyConfig;
 }
 
@@ -97,5 +98,6 @@ export function buildApp(config: BuildAppConfig) {
     errors,
     integrations,
     rateLimits: config.rateLimits ?? RATE_LIMITS,
+    privacy: config.privacy ?? privacy,
   });
 }

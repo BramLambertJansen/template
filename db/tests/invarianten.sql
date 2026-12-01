@@ -46,7 +46,11 @@ insert into better_auth_allowlist values
   ('app_definer', 'SELECT', 'better_auth.user.deactivated_at'),
   ('app_definer', 'SELECT', 'better_auth.user.session_version'),
   ('app_definer', 'UPDATE', 'better_auth.user.deactivated_at'),
-  ('app_definer', 'UPDATE', 'better_auth.user.session_version');
+  ('app_definer', 'UPDATE', 'better_auth.user.session_version'),
+  -- Export van de eigen sessies (spec privacy, deel B, app.export_me; ADR 0051 Gevolgen).
+  ('app_definer', 'SELECT', 'better_auth.session.userId'),
+  ('app_definer', 'SELECT', 'better_auth.session.createdAt'),
+  ('app_definer', 'SELECT', 'better_auth.session.userAgent');
 
 create function pg_temp.better_auth_open() returns setof text language sql stable as $$
   with grants as (

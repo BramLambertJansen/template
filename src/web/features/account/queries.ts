@@ -75,3 +75,9 @@ export function useConfirmEmail() {
     },
   });
 }
+
+// Export van de eigen gegevens (spec privacy, deel B): pas bij een klik, eenmalig en buiten de querycache (de export is groot
+// en hoort niet in het geheugen te blijven).
+export function loadExport() {
+  return api.call('GET /me/export', {});
+}

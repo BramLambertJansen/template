@@ -106,7 +106,7 @@ export const exportKern = z
         .object({
           tijd: z.string(),
           actie: z.string(),
-          doeltype: z.string(),
+          doeltype: z.string().nullable(),
           doelId: z.string().nullable(),
           actor: z.enum(['zelf', 'ander', 'systeem']),
           details: z.record(z.string(), z.unknown()),

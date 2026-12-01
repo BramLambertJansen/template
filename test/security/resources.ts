@@ -71,6 +71,7 @@ export const routeClassificatie: Readonly<Record<string, RouteKlasse>> = {
   'DELETE /me/sessions/:id': { scope: 'eigen-account' },
   'POST /me/sessions/revoke-others': { scope: 'eigen-account' },
   'POST /me/email/bevestigen': { scope: 'eigen-account' },
+  'GET /me/export': { scope: 'eigen-account' },
   'GET /accounts': { scope: 'admin' },
   'POST /accounts/invite': { scope: 'admin' },
   'POST /accounts/:id/reinvite': { scope: 'admin' },
