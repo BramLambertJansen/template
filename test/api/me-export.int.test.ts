@@ -1,9 +1,11 @@
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
+import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { buildApp } from '../../src/api/app.ts';
 import { createServices } from '../../src/api/services.ts';
 import { authGateway } from '../../src/core/api/auth/index.ts';
 import { defineExporter } from '../../src/core/api/privacy/index.ts';
+import { UserId } from '../../src/core/shared/ids.ts';
 import { exportContract } from '../../src/shared/contracts/me.ts';
 import { APP_ORIGIN, Browser } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
@@ -81,10 +83,10 @@ async function seeded(label: string): Promise<Seeded> {
     [account.userId, mailAddress],
   );
   const filename = `export-${label.toLowerCase()}.pdf`;
-  await t.migrator.query(
-    `insert into public.files (owner_id, filename, content_type, size_bytes, status, completed_at)
-     values ($1, $2, 'application/pdf', 2048, 'ready', now())`,
-    [account.userId, filename],
+  // Als de gebruiker zelf: public.files staat onder FORCE RLS, ook voor de eigenaar (zoals in files.int.test.ts).
+  await t.withUser({ userId: UserId.parse(account.userId), sessionStrength: 'password' }, (tx) =>
+    tx.execute(sql`insert into public.files (filename, content_type, size_bytes, status, completed_at)
+      values (${filename}, 'application/pdf', 2048, 'ready', now())`),
   );
   await auditAsDefiner([
     {
@@ -218,7 +220,8 @@ describe('privacy/AC-3: de export van een gewone gebruiker', () => {
     const { body } = await exportOf(user.browser);
 
     expect(body.kern.mails).toStrictEqual([]);
-    expect(body.kern.audit).toStrictEqual([]);
+    // Alleen de rolkoppeling bij het aanmaken van het account (core.role.assign, zonder actor).
+    expect(body.kern.audit.map((regel) => [regel.actie, regel.actor])).toStrictEqual([['core.role.assign', 'systeem']]);
     expect(body.kern.sessies.length).toBeGreaterThanOrEqual(1);
     expect(body.app['bestanden']).toStrictEqual([]);
   });
