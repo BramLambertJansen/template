@@ -4,13 +4,14 @@
 // modus `merge` uit `.claude/gates.json` op main, de PR zelf, de padtoets, de verplichte checks op de head en een groene main.
 // Padtoets (spec agent-samenvoegen): de bestanden van de PR tegen de padtabel op de kop van main, samengevoegd met
 // `.claude/gates.app.json` als dat er is; raakt er één een beschermd pad, of is de lijst of de padtabel niet te lezen, dan
-// voegt de eigenaar samen. GitHub maakt dat onderscheid niet meer (geen review van een code-eigenaar in de ruleset): dit
+// voegt de eigenaar samen; dat geldt ook voor een PR die de statusregel van een spec raakt (AC-12). GitHub maakt dat onderscheid niet meer (geen review van een code-eigenaar in de ruleset): dit
 // script is daar een vangnet, geen grens, en controleert de ruleset niet. De beschrijving leest het niet: dat
 // de eigenaar merget bij `geen test:`, `meting:`, `baseline:` of `geen baseline:` in de sectie Leerpunt, is een afspraak (ADR 0078 punt 1 en 2, herzien in #696).
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
-import { globMatch, onderhoudVan, padNiveau, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
+import { samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
+import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
 import { parseCheckRun } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
 
@@ -121,37 +122,15 @@ export function mainRedenen(ruw, vereist) {
 }
 
 const NIET_TE_LEZEN = 'de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen';
-// De zones van `check-core`: in een app altijd beschermd (ADR 0093 punt 4).
-const CORE_ZONES = ['src/core/', 'docs/template/'];
 const MAX_GENOEMD = 5;
 
-/** De globs uit `migraties`; ontbrekend is leeg, een andere vorm gooit. @param {unknown} tabel @returns {string[]} */
-function migraties(tabel) {
-  const lijst = veld(tabel, 'migraties');
-  if (lijst === undefined) return [];
-  if (!Array.isArray(lijst) || !lijst.every((glob) => typeof glob === 'string'))
-    throw new Error('.claude/gates.json: migraties is geen lijst');
-  return lijst;
-}
+// `beschermdPad` (het eigenaarpad, framework R-REPO-03) staat in merge-door.mjs, gedeeld met `feiten.mjs pad` (AC-13).
+export { beschermdPad };
 
-/**
- * Is een pad beschermd, zodat de eigenaar samenvoegt (ADR 0093 punt 4, spec agent-samenvoegen AC-1 en AC-2)? In de template
- * (`onderhoud.repository` is deze repository): elk pad waarvan het besluit niet `agent` is. In een app: besluit `besluit-pr`,
- * schrijven `voorReview` of hoger, een migratie, of een zone van `check-core`. `tabel` is de ruwe gates-inhoud, al
- * samengevoegd met het app-bestand; gooit bij een padtabel die niet te lezen is (oude vorm, `paden` geen object).
- * @param {string} bestand @param {unknown} tabel @param {string} repo @returns {boolean}
- */
-export function beschermdPad(bestand, tabel, repo) {
-  const niveau = padNiveau(bestand, tabel);
-  const onderhoud = onderhoudVan(veld(tabel, 'onderhoud'));
-  if (onderhoud?.repository.toLowerCase() === repo.toLowerCase()) return niveau.besluit !== 'agent';
-  return (
-    niveau.besluit === 'besluit-pr' ||
-    niveau.schrijven === 'voorReview' ||
-    niveau.schrijven === 'altijdVragen' ||
-    migraties(tabel).some((glob) => globMatch(glob, bestand)) ||
-    CORE_ZONES.some((zone) => bestand.startsWith(zone))
-  );
+/** Hoogstens vijf paden, met `, en <n> meer`. @param {string[]} paden */
+function genoemd(paden) {
+  const meer = paden.length - MAX_GENOEMD;
+  return paden.slice(0, MAX_GENOEMD).join(', ') + (meer > 0 ? `, en ${String(meer)} meer` : '');
 }
 
 /**
@@ -189,12 +168,17 @@ function padenVanBestand(item) {
 export function padRedenen(api, { repo, nummer, mainSha, gates }) {
   try {
     const tabel = samengevoegd(gates, appBestand(api, { repo, sha: mainSha }));
-    const paden = alle(api, `repos/${repo}/pulls/${String(nummer)}/files`).flatMap(padenVanBestand);
+    const bestanden = alle(api, `repos/${repo}/pulls/${String(nummer)}/files`);
+    const paden = bestanden.flatMap(padenVanBestand);
     const geraakt = [...new Set(paden)].filter((bestand) => beschermdPad(bestand, tabel, repo));
-    if (geraakt.length === 0) return [];
-    const meer = geraakt.length - MAX_GENOEMD;
-    const genoemd = geraakt.slice(0, MAX_GENOEMD).join(', ') + (meer > 0 ? `, en ${String(meer)} meer` : '');
-    return [`raakt een beschermd pad (${genoemd}): de eigenaar voegt samen`];
+    // AC-12 (besluit B1): de statusregel van een spec is altijd een eigenaarbesluit, ook in een app.
+    const specs = [...new Set(bestanden.filter(specStatusGeraakt).map((item) => padenVanBestand(item)[0] ?? ''))];
+    return [
+      ...(geraakt.length === 0 ? [] : [`raakt een beschermd pad (${genoemd(geraakt)}): de eigenaar voegt samen`]),
+      ...(specs.length === 0
+        ? []
+        : [`wijzigt de statusregel van een spec (${genoemd(specs)}): de eigenaar voegt samen`]),
+    ];
   } catch {
     return [NIET_TE_LEZEN];
   }

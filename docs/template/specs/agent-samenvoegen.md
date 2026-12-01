@@ -124,7 +124,8 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   en in een app, naast de padtoets van AC-3 en uit dezelfde bestandenlijst (één keer gelezen); in de template is een spec
   al een eigenaarpad, dus daar komt alleen een tweede reden bij. Een onleesbare lijst geeft alleen de reden van AC-3.
   `specStatusGeraakt` staat in `scripts/kit/merge-door.mjs`, dat alleen ingebouwde modules van Node en
-  `rails/hooks/lib/padtabel.mjs` importeert (zodat `feiten.mjs pad` ook zonder toolchain werkt).
+  `rails/hooks/lib/padtabel.mjs` importeert (zodat `feiten.mjs pad` ook zonder toolchain werkt). Toets:
+  `test/scripts/merge-specstatus.test.ts`
 - **agent-samenvoegen/AC-13** — Wie merget, per pad: `node scripts/kit/feiten.mjs pad <pad>` zet achter de bestaande regel
   `, merge eigenaar` of `, merge hoofdsessie`, volgens dezelfde functie als het mergescript (`beschermdPad`, verhuisd naar
   `scripts/kit/merge-door.mjs`; het mergescript exporteert hem verder). Alles komt uit de padtabel in de werkmap
@@ -134,7 +135,8 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   template: `src/web/x.tsx` (voorbeeld) `merge hoofdsessie`, `src/shared/permissions.ts` `merge eigenaar`; app:
   `docs/specs/x.md` (voorbeeld) `merge hoofdsessie (statusregel van een spec: eigenaar)`, `src/api/app.ts` en
   `payments/x.ts` (voorbeeld) `merge hoofdsessie`, `src/core/x.ts` (voorbeeld) en `db/migrations/1_x.sql` (voorbeeld)
-  `merge eigenaar`. Het niveau leest geen GitHub; het mergescript op `main` blijft leidend.
+  `merge eigenaar`. Het niveau leest geen GitHub; het mergescript op `main` blijft leidend. Toets:
+  `test/scripts/feiten-pad-merge.test.ts`
 
 ## Randgevallen
 
