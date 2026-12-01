@@ -39,7 +39,10 @@ insert into catalogus values
   ('app.register_role(text, boolean)', 'intern', 'alleen app_migrator, in een migratie'),
   ('app.unregister_role(text)', 'intern', 'alleen app_migrator, in een migratie'),
   -- Bestandsopslag (spec bestandsopslag, deel B): de trigger op public.files zet de sleutel in de wachtrij.
-  ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files');
+  ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files'),
+  -- Bestandsopslag (spec bestandsopslag, deel C): de taak files.delete-blobs claimt en rondt sleutels af als app_jobs.
+  ('app.claim_file_deletions(integer, integer)', 'job', 'alleen app_jobs: claimt sleutels uit app.file_deletions voor de taak files.delete-blobs'),
+  ('app.finish_file_deletion(text)', 'job', 'alleen app_jobs: verwijdert de rij na een geslaagde delete van het object');
 
 -- Functies van extensies tellen niet mee (pgTAP staat in schema tap).
 create temp view functies as
@@ -119,8 +122,8 @@ select is(
 select is(array(select pg_temp.verkeerde_grants()), '{}'::text[], 'grants passen bij de klasse (client, intern, auth of job)');
 select is(
   array(select functie from catalogus where klasse = 'job' order by 1),
-  array['app.purge_expired(regclass, integer)', 'app.retention_targets()'],
-  'app.retention_targets() en app.purge_expired(regclass, integer) staan als job in de catalogus (jobs/AC-42)'
+  array['app.claim_file_deletions(integer, integer)', 'app.finish_file_deletion(text)', 'app.purge_expired(regclass, integer)', 'app.retention_targets()'],
+  'app.retention_targets(), app.purge_expired(regclass, integer) en de twee functies van files.delete-blobs staan als job in de catalogus (jobs/AC-42, files/AC-24)'
 );
 select is(
   array(select pg_temp.auth_service_buiten_better_auth()),

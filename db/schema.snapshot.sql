@@ -179,6 +179,40 @@ CREATE FUNCTION app.audit_log_guard_delete() RETURNS trigger
 ALTER FUNCTION app.audit_log_guard_delete() OWNER TO app_definer;
 
 --
+-- Name: claim_file_deletions(integer, integer); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.claim_file_deletions(p_limit integer, p_min_age_seconds integer) RETURNS SETOF text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  begin
+    if p_limit is null or p_limit < 1 or p_limit > 100 then
+      raise exception 'limit buiten 1 … 100' using errcode = '22023';
+    end if;
+    if p_min_age_seconds is null or p_min_age_seconds < 0 or p_min_age_seconds > 900 then
+      raise exception 'minimale leeftijd buiten 0 … 900 seconden' using errcode = '22023';
+    end if;
+    return query
+      update app.file_deletions d
+        set claimed_until = pg_catalog.now() + interval '600 seconds',
+            attempts = d.attempts + 1
+      where d.storage_key in (
+        select c.storage_key from app.file_deletions c
+        where (c.claimed_until is null or c.claimed_until <= pg_catalog.now())
+          and c.queued_at <= pg_catalog.now() - p_min_age_seconds * interval '1 second'
+        order by c.queued_at, c.storage_key
+        limit p_limit
+        for update skip locked
+      )
+      returning d.storage_key;
+  end
+  $$;
+
+
+ALTER FUNCTION app.claim_file_deletions(p_limit integer, p_min_age_seconds integer) OWNER TO app_definer;
+
+--
 -- Name: claim_one_time_use(text, integer); Type: FUNCTION; Schema: app; Owner: app_definer
 --
 
@@ -276,6 +310,20 @@ CREATE FUNCTION app.enqueue_file_deletion() RETURNS trigger
 
 
 ALTER FUNCTION app.enqueue_file_deletion() OWNER TO app_definer;
+
+--
+-- Name: finish_file_deletion(text); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.finish_file_deletion(p_key text) RETURNS void
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+    delete from app.file_deletions where storage_key = p_key
+  $$;
+
+
+ALTER FUNCTION app.finish_file_deletion(p_key text) OWNER TO app_definer;
 
 --
 -- Name: has_counted_beheer(); Type: FUNCTION; Schema: app; Owner: app_definer
@@ -1653,6 +1701,14 @@ REVOKE ALL ON FUNCTION app.audit_log_guard_delete() FROM PUBLIC;
 
 
 --
+-- Name: FUNCTION claim_file_deletions(p_limit integer, p_min_age_seconds integer); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.claim_file_deletions(p_limit integer, p_min_age_seconds integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION app.claim_file_deletions(p_limit integer, p_min_age_seconds integer) TO app_jobs;
+
+
+--
 -- Name: FUNCTION claim_one_time_use(p_key text, p_ttl_seconds integer); Type: ACL; Schema: app; Owner: app_definer
 --
 
@@ -1682,6 +1738,14 @@ GRANT ALL ON FUNCTION app.current_user_id() TO app_definer;
 --
 
 REVOKE ALL ON FUNCTION app.enqueue_file_deletion() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION finish_file_deletion(p_key text); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.finish_file_deletion(p_key text) FROM PUBLIC;
+GRANT ALL ON FUNCTION app.finish_file_deletion(p_key text) TO app_jobs;
 
 
 --

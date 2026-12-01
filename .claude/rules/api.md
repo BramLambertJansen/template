@@ -53,5 +53,5 @@ met `createFileService` uit `src/core/api/storage`; alleen die gooit `STORAGE_UN
 ## Besloten, nog niet gebouwd
 
 Gebouwd: achtergrondtaken (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; een app registreert taken met `jobs` in de
-`runServer`-aanroep). Nog niet: de mail-outbox (ST-03) en de privacyroutes (`GET /api/me/export`,
+`runServer`-aanroep, als lijst of als functie die `{ files }` krijgt). Nog niet: de mail-outbox (ST-03) en de privacyroutes (`GET /api/me/export`,
 `createApp({ privacy })`; ST-05). De eisen staan bij die roadmap-items (R-DOC-10).
