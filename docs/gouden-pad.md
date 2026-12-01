@@ -22,7 +22,7 @@ Voor een resource met een eigenaar per rij (ADR 0047). Naam: meervoud, kebab-cas
 draait hem; `--dry-run` toont het plan zonder te schrijven, en bestaat een doel al, dan schrijft hij niets.
 
 1. **Zonder spec:** `pnpm new:resource <naam>` maakt `docs/specs/<naam>.md` (status `voorstel`) met de afgeleide routes,
-   permissies en policies; rollen, velden, zichtbaarheid voor een admin, verwijderde accounts en teksten staan als open vraag, bewust vooraan, onder een `OV-1 ⚠ open`-regel die `goedgekeurd` blokkeert tot de eigenaar ze beantwoordt; de sectie "Kopieer de vorm van" verwijst naar `src/api/routes/accounts.ts`.
+   permissies en policies; rollen, velden, zichtbaarheid voor een admin, verwijderde accounts en teksten staan als open vraag, bewust vooraan, onder een `OV-1 ⚠ open`-regel die `goedgekeurd` blokkeert tot de eigenaar ze beantwoordt; de sectie "Kopieer de vorm van" verwijst naar `src/api/routes/accounts.ts`, voor wijzigen en verwijderen van de eigen rij naar `src/api/routes/files.ts` (`.returning()`, 0 rijen is `NOT_FOUND`) en voor de lijst naar `src/web/features/files/files-page.tsx`.
 2. **Spec `goedgekeurd`:** `pnpm new:resource <naam> --rollen user,admin` maakt werkstraat-stap 2 (contract, handlers die 501
    geven), zonder tests:
    - nieuw: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (tabelpatroon uit
@@ -60,6 +60,7 @@ in het contract, de foutcode en het validatiemoment vast. Een body-schema alleen
 De vorm volgt het domein: een UUID voor een UUID-resource, geen UUID-aanname voor bijvoorbeeld een Better Auth-ID.
 Een typebrand bewijst geen vormvalidatie: `brandedId` in `src/core/shared/ids.ts` controleert alleen lengte. Noem dus
 het schema dat de vereiste vorm werkelijk controleert; alleen de naam van een branded ID is niet voldoende.
+`new:resource` doet dat al: het contract valideert `:id` met `z.uuid().pipe(<Naam>Id)` (`scripts/kit/templates/contract.ts.tmpl`).
 Beschrijf vóór een externe aanroep hoe de gebruikte padparameters worden gevalideerd; ongeldige invoer mag die
 aanroep niet bereiken. Toets ook scheidingstekens en gecodeerde invoer, zoals `..%2F..%2Fx`, tegen de gekozen vorm;
 een UUID-parameter hoort zulke waarden af te wijzen.
@@ -248,6 +249,10 @@ layoutcomponent zit, ziet hij niet en meldt hij als fout; geef de route het layo
    spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` maakt die uit de sjablonen, met de sorteringen nieuwste en oudste. Elke sortering
    noemt in `cursorKeys` de maximale lengte van haar sleuteldelen; `defineListSearch` weigert bij het laden een te lange sleutel en de route
    maakt de cursor met `search.encodeCursor` (`src/shared/contracts/accounts.ts`).
+   Een lijst met "Meer laden" is altijd `DataTable` met `loadMore`, binnen `AsyncView` met `refresh`, zodat een mislukte volgende
+   pagina de geladen rijen laat staan (vorm: `src/web/features/files/files-page.tsx`, sjabloon `scripts/kit/templates/page.tsx.tmpl`;
+   spec [resource-generator](template/specs/resource-generator.md)). De rijen gaan door `uniqueById`, want `DataTable` weigert dubbele ids. Een losse
+   `Table` alleen voor een vaste tabel zonder paginering of laadknop. De accountpagina bouwt haar tabel nog met de hand en is daarvoor geen voorbeeld.
 10. **Route** met guard: `src/web/routes/_app/admin/accounts.tsx`; menu-item per rol in `src/web/lib/nav.ts`.
 11. **E2E** per AC met axe op 375 en 1280 px: `e2e/accounts.spec.ts`.
 

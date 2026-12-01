@@ -16,6 +16,9 @@ import { defineRoute } from '../kit.ts';
 // `decodeListCursor` en maak `q` geschikt voor ilike met `containsPattern`, beide uit '#core/api/route/list-query.ts' (een
 // eigen kopie weigert de rail lijstquery). Maak de cursor met `__naamCamel__Search.encodeCursor(sort, [aangemaakt, id])`,
 // niet met de losse `encodeCursor`: die volgt `cursorKeys` uit het contract.
+// Wijzigen en verwijderen van de eigen rij (vorm: `src/api/routes/files.ts`): één update of delete onder RLS met
+// `.returning()`; 0 rijen betekent dat de rij niet bestaat of van een ander is, dus `NOT_FOUND`, geen select vooraf en
+// geen FORBIDDEN.
 function notImplemented(): never {
   throw new AppError('NOT_IMPLEMENTED');
 }

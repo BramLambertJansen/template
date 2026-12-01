@@ -76,31 +76,31 @@ ongewijzigd. Het item en de output van POST houden `<Naam>Id`: die komen uit de 
 
 - **resource-generator/AC-1** — Gegeven `pnpm new:resource notities`, wanneer de gegenereerde `notitiesUpdateInput` en de input van
   `notitiesDeleteContract` `{ id: 'abc' }` of `{ id: '..%2F..%2Fx' }` parsen, dan faalt de parse. Een geldige UUID
-  (`'3f2c1a9e-8b7d-4c6e-9f1a-2b3c4d5e6f70'`) slaagt bij beide. Toets: `test/rails/new-resource-id.test.ts` (nieuw)
+  (`'3f2c1a9e-8b7d-4c6e-9f1a-2b3c4d5e6f70'`) slaagt bij beide. Toets: `test/rails/new-resource-id.test.ts`
 - **resource-generator/AC-2** — Gegeven een `src/web/lib/nav.ts` met na `navItems` een tweede geëxporteerde lijst (`export const
   portalItems = [ … ];`, zoals het gouden pad bij een tweede schil voorschrijft), wanneer de generator het plan maakt, dan staat het
-  menu-item van de resource in `navItems`, en is `portalItems` letterlijk ongewijzigd. Toets: `test/rails/new-resource-anker.test.ts` (nieuw)
+  menu-item van de resource in `navItems`, en is `portalItems` letterlijk ongewijzigd. Toets: `test/rails/new-resource-anker.test.ts`
 - **resource-generator/AC-3** — Gegeven een `src/web/copy/ui.ts` met na het object `copy` nog een object op topniveau dat eindigt
   op `\n} as const;`, wanneer de generator het plan maakt, dan staat het tekstblok van de resource in `copy`, en is het andere object
-  letterlijk ongewijzigd. Toets: `test/rails/new-resource-anker.test.ts` (nieuw)
+  letterlijk ongewijzigd. Toets: `test/rails/new-resource-anker.test.ts`
 - **resource-generator/AC-4** — Gegeven een `nav.ts` zonder `export const navItems` of een `ui.ts` zonder `export const copy = {`,
   wanneer de generator het plan maakt, dan gooit hij `NewResourceError` met het pad en de gezochte declaratie in de melding, en
-  schrijft hij niets. Toets: `test/rails/new-resource-anker.test.ts` (nieuw)
+  schrijft hij niets. Toets: `test/rails/new-resource-anker.test.ts`
 - **resource-generator/AC-5** — Gegeven `pnpm new:resource notities`, dan rendert de pagina de lijst met `DataTable` en
   `loadMore`: `hasMore` uit `hasNextPage`, `loading` uit `isFetchingNextPage`, en `onLoadMore` roept `fetchNextPage` aan. `rows`
   komt uit `uniqueById(data.pages.flatMap(…))`, `busy` is `query.isPlaceholderData`, en de regel met `aria-live` en `loading` of
   `shown` blijft. De pagina
   importeert geen `Table`, `TableRow` of `Button`. `AsyncView` krijgt de optie `refresh` met de teksten `refreshing` en `stale`, en het
-  copy-blok heeft `loadingMore`, `refreshing` en `stale`. Toets: `test/rails/new-resource-lijstvorm.test.ts` (nieuw)
+  copy-blok heeft `loadingMore`, `refreshing` en `stale`. Toets: `test/rails/new-resource-lijstvorm.test.ts`
 - **resource-generator/AC-6** — Gegeven `AsyncView` met `refresh` en een `useInfiniteQuery` waarvan de eerste pagina geladen is,
   wanneer `fetchNextPage` faalt met HTTP 500, dan staan de rijen van de eerste pagina er nog en toont een `role="alert"` de melding
   `stale` met "Opnieuw proberen". Dit is een beschermtest van bestaand gedrag, waar het sjabloon nu op leunt.
-  Toets: `src/core/web/ui/async-view-meer-laden.test.tsx` (nieuw)
+  Toets: `src/core/web/ui/async-view-meer-laden.test.tsx`
 - **resource-generator/AC-7** — Gegeven `pnpm new:resource notities` zonder spec, dan noemt het specskelet onder "Kopieer de vorm
   van" `src/api/routes/files.ts` met `.returning()` en `NOT_FOUND`, en onder "Hergebruik en UX" `DataTable`. Onder "Routes en
   foutcodes" zegt het dat het contract de UUID-vorm controleert, en niet langer dat alleen de lengte gecontroleerd wordt. Met een
   goedgekeurde spec noemt de gegenereerde route `src/api/routes/files.ts` boven de update- en delete-route.
-  Toets: `test/rails/new-resource-lijstvorm.test.ts` (nieuw)
+  Toets: `test/rails/new-resource-lijstvorm.test.ts`
 
 ## Randgevallen
 
