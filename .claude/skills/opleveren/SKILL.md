@@ -38,7 +38,7 @@ Feiten nu:
    en hun log met `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, lokaal en in de cloud (recepten:
    `node scripts/kit/feiten.mjs recepten`; `gh run view <run-id> --log-failed` werkt alleen buiten de sandbox). Dan de
    oorzaak fixen, committen, pushen en opnieuw wachten. Geen vast aantal rondes.
-4. Na fixes bekijkt de reviewer alleen het verschil: `git diff <reviewer-sha>..HEAD`, per blokkerende bevinding opgelost of niet (uitzonderingen: `docs/operations/review-checklists.md`, "Werkwijze"). Kleine bevindingen gaan niet in de lus: één lijst `## Kleine bevindingen` in de PR-beschrijving. Is na de fixdiff nog iets niet opgelost, dan krijgt een verse developer alleen de open bevindingen, de spec, de AC's en de branch, niet het eerdere gesprek; zijn fix krijgt weer een fixdiff-review. Staat dan nog iets open, stop dan en leg de eigenaar één gebundeld besluit voor (ADR 0105).
+4. Elke review krijgt het pad van `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` mee (R-WERK-11). Na fixes bekijkt de reviewer alleen het verschil: `git diff <reviewer-sha>..HEAD` (pakket met `--sinds`), per blokkerende bevinding opgelost of niet (uitzonderingen: `docs/operations/review-checklists.md`, "Werkwijze"). Dat geldt ook na het bijhalen van `main` en na een commit met alleen een roadmapvinkje (stap 1 en 7): eerst een fixdiff-review, dan `pr:merge`. Kleine bevindingen gaan niet in de lus: één lijst `## Kleine bevindingen` in de PR-beschrijving. Is na de fixdiff nog iets niet opgelost, dan krijgt een verse developer alleen de open bevindingen, de spec, de AC's en de branch, niet het eerdere gesprek; zijn fix krijgt weer een fixdiff-review. Staat dan nog iets open, stop dan en leg de eigenaar één gebundeld besluit voor (ADR 0105).
 5. Stop en vraag de eigenaar bij: (a) een fix die een regel, check, hook of test zou afzwakken; (b) dezelfde fout drie keer achter elkaar (voer dan eerst de leerpuntstap uit Opruimen stap 8 uit);
    (c) een oorzaak buiten de code (runner, GitHub-storing); (d) een gate-pad of beschermd pad dat moet wijzigen.
 6. De lus leeft alleen binnen de sessie: geen timer, token of credentialwerk.
@@ -57,7 +57,9 @@ Een PR die een beschermd pad raakt (padtabel; `node scripts/kit/feiten.mjs pad <
 GitHub: open de PR onder zijn account, meld hem en wacht. Ander werk (ADR 0069, ADR 0093) merget de hoofdsessie, alleen zo:
 
 1. De PR raakt geen beschermd pad en de verplichte checks zijn groen op de head (het script toetst beide).
-2. Een verse reviewer keurde precies de head goed, na elke push opnieuw (afspraak; het script toetst dit niet meer).
+2. Een verse reviewer keurde precies de head goed, na elke push opnieuw (afspraak; het script toetst dit niet meer), ook na
+   het bijhalen van `main` of een roadmapvinkje (CI-lus stap 4). Keurde hij goed "onder voorbehoud van runnerchecks", dan
+   merget de eigenaar, niet `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
 3. Threads zijn opgelost; een externe review is geen voorwaarde. Een verwerkte botbevinding beantwoord je in het gesprek
    (`gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>`); na de push met de fix sluit
    `pnpm pr:resolve <nr>` elk beantwoord en verouderd botgesprek (ADR 0098). Elk ander open gesprek sluit de eigenaar.

@@ -6,6 +6,8 @@ Herzien: 2026-10-30 (#385): in punt 6 vervalt "broncodemandaat"
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
 Herzien: 2026-11-12 (#703): punt 2, in de volledige route schrijft de developer buiten risicowerk de tests eerst; architect in de template op verzoek (ADR 0090 punt 1 en 3)
 Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Herzien: 2026-12-01: punt 3, een aparte tester alleen bij risicowerk; anders schrijft de developer de falende regressietest
+(besluit B3 van de eigenaar in de review van 2026-12-01, ADR 0090 punt 3)
 
 Wijzigt [0057](0057-risicogestuurde-werkstraat.md) punt 1 en 4 en de mini-specplicht uit
 [0056](0056-functionele-ui-in-een-pr.md) voor uitsluitend de lichte route hieronder.
@@ -28,10 +30,11 @@ moeten de volledige straat krijgen. In de lichte route komt een aparte tester al
    contract waar van toepassing, tests vóór implementatie (tester: 0090 punt 3), bouwer, onafhankelijke review, volledige
    CI en eigenaarmerge. Dat geldt ook als de code kort of omkeerbaar is. Een passende bestaande feature-spec kan worden
    hergebruikt; de bestaande besluitroute voor wijzigingen van bindende specs blijft gelden.
-3. **Tester wanneer gedrag verandert.** Licht werk dat functioneel gedrag verandert of herstelt krijgt een aparte
-   tester vóór de bouwer. Die schrijft een inhoudelijke regressie tegen de bedoelde uitkomst, eerst rood op een
-   assertie. Zuivere tekst-, opmaak- of documentcorrecties zonder functioneel of toegankelijkheidsgedrag krijgen geen
-   vaste tester. Toepasselijke bestaande controles blijven; in de volledige straat geldt 0090 punt 3.
+3. **Eerst een falende test wanneer gedrag verandert.** Licht werk dat functioneel gedrag verandert of herstelt krijgt
+   eerst een test: van een aparte tester vóór de bouwer bij risicowerk, anders van de developer zelf (0090 punt 3). Die
+   test is een inhoudelijke regressie tegen de bedoelde uitkomst, eerst rood op een
+   assertie. Zuivere tekst-, opmaak- of documentcorrecties zonder functioneel of toegankelijkheidsgedrag hoeven
+   geen falende test vooraf. Toepasselijke bestaande controles blijven; in de volledige straat geldt 0090 punt 3.
 4. **Geen document per kleine fix.** Licht werk krijgt geen nieuwe ADR, spec of mini-spec en geen apart
    goedkeuringsrecord. Verwacht gedrag, begrensde scope en bewijs staan kort in de opdracht/PR; bestaande
    feature-specs blijven bindend. Werk relevante bestaande gebruiksdocs mee bij. Dit geldt ook voor beperkte fixes
@@ -50,7 +53,7 @@ moeten de volledige straat krijgen. In de lichte route komt een aparte tester al
 
 ## Gevolgen
 
-Een bug in een bestaand formulier kan via tester, bouwer en reviewagent worden afgehandeld zonder nieuwe spec.
+Een bug in een bestaand formulier kan via bouwer (eerst een falende test) en reviewagent worden afgehandeld zonder nieuwe spec.
 Een nieuwe knop met een nieuwe actie, een nieuwe pagina of een uitbreiding van het rechtenmodel gaat volledig.
 De routekeuze is een inhoudelijk oordeel van hoofdsessie en reviewer; alleen het woord "bug" of een kleine diff
 bewijst geen laag risico. Vergelijk rolwissels en doorlooptijd via de bestaande meting, zonder tokenwinst te verzinnen.

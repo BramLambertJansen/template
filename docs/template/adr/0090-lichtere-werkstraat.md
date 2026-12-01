@@ -2,6 +2,9 @@
 
 Status: geaccepteerd
 
+Herzien: 2026-12-01: punt 3, ook een lichte gedragsfix krijgt buiten risicowerk geen aparte tester; de developer schrijft eerst
+de falende test (besluit B3 van de eigenaar in de review van 2026-12-01, R-WERK-03)
+
 Wijzigt [0046](0046-werkstraat-en-beslisroute.md) (architect, model per spec, besluit-PR),
 [0057](0057-risicogestuurde-werkstraat.md) en [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (rollen in de
 volledige route) en [0062](0062-spec-en-bouw-in-een-pr.md) (kritiek werk eerst in een besluit-PR). Besluiten van de eigenaar,
@@ -20,12 +23,13 @@ veld en de agentbestanden leggen het model vast.
    komt op verzoek van de eigenaar of de hoofdsessie; bij risicowerk stelt de hoofdsessie hem voor aan de eigenaar.
 2. **Spec-review blijft overal:** een verse reviewer toetst elke spec vóór het bouwen. Dat is de onafhankelijke toets op het
    ontwerp.
-3. **Tester bij risicowerk en bij een lichte gedragsfix**, in template en app. Risicowerk is: auth en autorisatie (ook een nieuwe of
+3. **Tester alleen bij risicowerk**, in template en app, in de volledige en de lichte route. Risicowerk is: auth en autorisatie (ook een nieuwe of
    verruimde permissie, A3), RLS en gegevensisolatie, geld, gelijktijdigheid, migratie op bestaande rijen, provider of dependency
    (A2), een vertrouwensgrens of externe koppeling, security, moeilijk herstel, een pad van R-WERK-05 met code; bij twijfel
    risicowerk. Elders schrijft
-   de developer de tests eerst, in nieuwe testbestanden, en toetst de reviewer ze per acceptatiecriterium. Een lichte fix
-   die gedrag wijzigt houdt de tester (R-WERK-03): daar verandert meestal een bestaande test, en die wijzigt de developer niet.
+   de developer de tests eerst, in nieuwe testbestanden, en toetst de reviewer ze per acceptatiecriterium. Dat geldt ook voor
+   een lichte fix die gedrag wijzigt of herstelt (R-WERK-03): de developer schrijft eerst een falende regressietest in een nieuw
+   testbestand. Moet daarvoor een bestaande test anders, dan doet de hoofdsessie dat volgens R-TEST-02.
 4. **Besluit-PR.** In de template vervalt hij: spec, code en tests staan in één PR, de spec in een eerdere commit; het besluit
    is de goedkeuring van de eigenaar op die PR. In een app blijft de besluit-PR voor kritiek werk een werkafspraak. Een
    geaccepteerd ADR herschrijven of verwijderen mag in de template in elke PR (was: alleen in een besluit-PR).
