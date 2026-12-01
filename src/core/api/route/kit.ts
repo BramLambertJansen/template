@@ -12,7 +12,7 @@ import { partnerDef, type PartnerDef, type PartnerHandlerContext, type PartnerSt
 export const ROUTE: unique symbol = Symbol('defineRoute');
 
 export type { AuditFn };
-export type { PrepareContext, RouteActor, RouteContext } from './context.ts';
+export type { HandlerContext, PrepareContext, RouteActor, RouteContext } from './context.ts';
 export type { PartnerStep } from './partner.ts';
 
 export interface RouteDef<C extends Contract = Contract, Services = unknown> {
