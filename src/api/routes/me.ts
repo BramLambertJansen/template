@@ -1,5 +1,7 @@
+import { AppError } from '#core/api/errors.ts';
 import {
   confirmEmailContract,
+  exportContract,
   meContract,
   renameContract,
   revokeOtherSessionsContract,
@@ -49,4 +51,9 @@ export const revokeOtherSessionsRoute = defineRoute(revokeOtherSessionsContract,
 
 export const confirmEmailRoute = defineRoute(confirmEmailContract, async ({ actor, input, services, headers }) => {
   return { stap: await services.profile.confirmEmail(actor, input.token, headers) };
+});
+
+// Spec privacy, deel B: app.export_me() en daarna elke exporter (ctx.privacy.exportForActor), in dezelfde tx. STUB.
+export const exportRoute = defineRoute(exportContract, () => {
+  throw new AppError('NOT_IMPLEMENTED');
 });

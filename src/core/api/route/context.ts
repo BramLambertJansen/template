@@ -2,6 +2,7 @@ import type { SessionStrength } from '../../shared/can.ts';
 import type { AuditActions, AuditFn } from '../../shared/audit.ts';
 import type { UserId } from '../../shared/ids.ts';
 import type { Tx } from '../db/types.ts';
+import type { PrivacyContext } from '../privacy/index.ts';
 
 // Wat een handler en de partnerstap van de kit krijgen. Een eigen bestand zodat kit.ts (RouteDef) en partner.ts
 // (PartnerStep) het allebei gebruiken zonder elkaar in een kring te importeren; kit.ts exporteert het opnieuw.
@@ -39,4 +40,6 @@ export interface RouteContext<Input, Services = unknown, Audit extends AuditActi
   // Externe gevolgen pas na commit; compensatie pas na rollback en vrijgeven van de verbinding.
   readonly afterCommit: (effect: () => Promise<unknown>) => void;
   readonly afterRollback: (effect: () => Promise<unknown>) => void;
+  // Export en verwijderen (spec privacy): gebonden aan deze tx en ctx.actor; alleen in het gewone routepad bruikbaar.
+  readonly privacy: PrivacyContext;
 }
