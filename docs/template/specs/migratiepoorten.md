@@ -21,7 +21,8 @@ eigenaarmerge. Alle controles zijn meteen hard (R-PRINC-13: bij twijfel hard; ge
 - Tester: falende fixtures en tests in `test/rails/` (nieuwe fixturebestanden; bestaande fixtures blijven ongewijzigd,
   R-ROL-03) en een nieuw pgTAP-bestand `db/tests/migratiepoorten.sql` met probes.
 - Developer: de scripts `scripts/kit/check-secdef.mjs`, `scripts/kit/check-migrations.mjs`,
-  `scripts/kit/check-policies.mjs` en het sjabloon `scripts/kit/templates/migratie.sql.tmpl`; docs en regelteksten.
+  `scripts/kit/check-policies.mjs`; docs en regelteksten. Het sjabloon `scripts/kit/templates/migratie.sql.tmpl` blijft
+  ongewijzigd.
 - Geen rol, grant of productierecht verandert. Bestaande migraties en bestaande tests blijven ongewijzigd (R-DB-07, R-TEST-02).
 
 ## Datawijzigingen (met grants)
@@ -35,7 +36,10 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
 1. **Schema-allowlist.** Elk schema in `pg_namespace` behalve `pg_catalog`, `information_schema`, `pg_toast` en tijdelijke
    schema's (`pg_temp_*`, `pg_toast_temp_*`) is `public`, `app`, `better_auth` of `tap`. Een migratie met
    `create schema billing` laat de invariant falen: anders ontsnapt elke tabel en functie in dat schema aan de invarianten,
-   die op `public` en `app` filteren.
+   die op `public` en `app` filteren. De lijst staat vast in de template; een app die een eigen schema nodig heeft (bijv. voor
+   een extensie) vraagt een app-ADR en een templatewijziging, geen app-lijst (R-ARCH-01, R-ARCH-07). Probes in andere
+   pgTAP-bestanden (`security.sql`, `schrijfbaarheid.sql`) maken schema's in hun eigen teruggedraaide transactie en zijn
+   daarom niet zichtbaar.
 2. **FK-actie naar het account.** Elke foreign key vanuit `public` of `app` naar `better_auth."user"` heeft `confdeltype` `c`
    (cascade) of `n` (set null), zoals R-DB-14 eist. `references better_auth."user" (id)` zonder `on delete` faalt.
 3. **Unieke policynamen.** Een policynaam komt in `public` en `app` samen hoogstens één keer voor, zodat één assert op naam
@@ -43,8 +47,11 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
 
 ### B — Statisch, `pnpm check:migrations` (in `gate:fast`)
 
-4. **Geen down.** Na `-- migrate:down` staat in een migratie alleen commentaar en witruimte (R-DB-07 "geen down"). Geldt voor
-   elk bestand in `db/migrations/`.
+4. **Geen down.** Na de down-markering staat in een migratie alleen commentaar en witruimte (R-DB-07 "geen down"). Geldt
+   voor elk bestand in `db/migrations/`. De markering herkent de check zoals dbmate: elke regel die past op
+   `^--\s*migrate:down`, ook binnen een string of body (dbmate splitst daar ook). Statements na de markering zijn een fout.
+   Een migratie met `-- migrate:up transaction:false` en `no force row level security` faalt: de uitzondering van R-DB-17
+   leunt op de migratietransactie.
 5. **Geen RLS uit.** `disable row level security` faalt altijd. `no force row level security` faalt, behalve op
    `app.retention` in exact de vorm van de uitzondering in R-DB-17: `alter table app.retention no force row level security;`,
    daarna alleen `insert into app.retention …`-statements, daarna `alter table app.retention force row level security;`, in
@@ -53,26 +60,27 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
 
 ### C — Statisch, `pnpm check:secdef` (in `gate:fast`)
 
-6. **Alleen de up-sectie telt.** De parser leest per migratie alleen de tekst vóór `-- migrate:down`. Een
+6. **Alleen de up-sectie telt.** De parser leest per migratie alleen de tekst vóór de down-markering (zelfde herkenning
+   als regel 4). Een
    `drop function` of `drop view` daarna verbergt geen ontbrekende eigenaar meer.
 7. **Search_path volledig gelezen.** De waarde na `set search_path =`/`to` wordt tot het einde van de lijst gelezen; alleen
    precies `''` mag. `set search_path = '', public` faalt.
-8. **Geen search_path achteraf.** `alter function|procedure|routine <bekende security definer-functie> … set search_path`,
-   `reset search_path` of `reset all` faalt.
+8. **Geen search_path achteraf.** `alter function|procedure|routine <bekende security definer-functie> … set search_path …`
+   (ook `= ''`: de waarde hoort in de definitie), `alter … <die functie> … reset search_path` en `alter … <die functie> … reset
+   all` falen. Een losse `reset search_path;` op het hoogste niveau blijft toegestaan: R-DB-13 eist die na de
+   `better_auth`-tabellen (`db/migrations/20261009190858_better_auth.sql`, `20261012200000_account_blocking.sql`).
 9. **Ook na komma en using.** In een security definer-functie wordt elke tabel in een kommalijst na `from` en de tabel na
    `using` (in `delete … using` en `merge … using`) op een schema getoetst, zoals nu de eerste naam na `from`.
 
 ### D — Statisch, `check-policies` (in `pnpm test:db`)
 
-10. **Alleen echte asserts tellen.** Een policynaam telt alleen in de beschrijving (`'<naam>: …'`) van een pgTAP-assert in
-    code. Commentaar telt niet, ook niet tussen aanhalingstekens. `pass`, `skip`, `todo` en `diag` tellen niet. De bestaande
-    scanner in hetzelfde bestand (`pgTapStatements`) haalt commentaar weg.
-
-### E — Sjabloon
-
-11. `scripts/kit/templates/migratie.sql.tmpl` schrijft de bewaarregel met kolomlijst:
-    `insert into app.retention (table_name, time_column, keep, purger, reason) values (…)`. De gegenereerde migratie haalt
-    elke regel hierboven (`pnpm check:new-resource`, in CI).
+10. **Alleen echte asserts tellen.** Een policynaam telt alleen als stringliteral `'<naam>: …'` in code, per statement
+    gelezen (een beschrijving op een vervolgregel telt mee). Weg vóór het zoeken: regelcommentaar (`--` tot het regeleinde,
+    ook ná code op dezelfde regel) en blokcommentaar (`/* … */`). Een stringliteral telt niet als het statement de functie
+    `pass`, `skip`, `todo` of `diag` aanroept (een vaste uitsluitingslijst; elke andere aanroep, ook met een `pg_temp`-helper
+    als argument zoals in `db/tests/files.sql`, telt). Een string binnen een `$$`-body of een `do`-blok telt niet.
+    `pgTapStatements` levert nu hele regels zonder commentaar weg te halen; de developer voegt het weghalen toe en houdt de
+    bestaande export en `test/rails/check-policies.test.ts` groen.
 
 ## Kopieer de vorm van
 
@@ -80,7 +88,7 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
   overtreding en een goede.
 - `db/tests/security.sql` — C1 met een catalogusfunctie in `pg_temp`, een lege uitkomst als bewijs en per regel een probe die
   gevangen wordt, binnen `begin; … rollback;`.
-- `scripts/kit/check-policies.mjs` — `pgTapStatements`/`scanRegel` voor het weghalen van commentaar.
+- `scripts/kit/check-policies.mjs` — `pgTapStatements`/`scanRegel` als basis voor het lezen per statement.
 
 ## Hergebruik en UX
 
@@ -101,7 +109,9 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
 - **migratiepoorten/AC-3** — Gegeven de gemigreerde database, dan is elke policynaam in `public` en `app` uniek; een tweede
   probe-tabel met een policy met dezelfde naam als een bestaande wordt gevangen. Toets: `db/tests/migratiepoorten.sql` (nieuw)
 - **migratiepoorten/AC-4** — Een migratie met `drop function`, `create table` of een ander statement na `-- migrate:down` faalt
-  in check-migrations met bestand, regel en R-DB-07; een down-sectie met alleen commentaar en witruimte is groen. Toets:
+  in check-migrations met bestand, regel en R-DB-07, ook met de markering `--migrate:down` zonder spatie; een down-sectie met
+  alleen commentaar en witruimte is groen; `-- migrate:up transaction:false` samen met `no force row level security` faalt.
+  Toets:
   `test/rails/check-migrations-vorm.test.ts` (nieuw)
 - **migratiepoorten/AC-5** — `alter table public.x disable row level security` faalt; `alter table public.x no force row level
   security` faalt, ook gevolgd door `force`; `no force` op `app.retention` gevolgd door iets anders dan inserts in
@@ -113,17 +123,18 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
 - **migratiepoorten/AC-7** — `set search_path = '', public` in een security definer-functie faalt; `set search_path = ''`
   is groen. Toets: `test/rails/check-secdef-poorten.test.ts` (nieuw)
 - **migratiepoorten/AC-8** — Na een goede security definer-functie faalt `alter function <die functie> set search_path =
-  public`, `… reset search_path` en `… reset all`; `alter function … owner to app_definer` blijft groen. Toets:
+  public`, `… set search_path = ''`, `… reset search_path` en `… reset all`; `alter function … owner to app_definer` en een
+  losse `reset search_path;` op het hoogste niveau blijven groen. Toets:
   `test/rails/check-secdef-poorten.test.ts` (nieuw)
 - **migratiepoorten/AC-9** — In een security definer-functie falen `from public.a, foo`, `delete from public.a using foo` en
   `merge into public.a using foo on …` op de ongekwalificeerde `foo`; met `public.foo` zijn ze groen. Toets:
   `test/rails/check-secdef-poorten.test.ts` (nieuw)
 - **migratiepoorten/AC-10** — Voor check-policies telt de naam niet in `-- 'p_select_own: later'`, niet in `/* 'p: x' */`,
-  niet in `pass('p: x')`, `skip('p: x', 1)`, `todo('p: x', 1)` of `diag('p: x')`; in `ok(true, 'p: x')`,
-  `is(…, 'p: x')` en `results_eq(…, 'p: x')` wel. Toets: `test/rails/check-policies-poorten.test.ts` (nieuw)
-- **migratiepoorten/AC-11** — De migratie die `pnpm new:resource` schrijft, gebruikt de kolomlijst
-  `(table_name, time_column, keep, purger, reason)` in de bewaarregel en haalt check-migrations en check-secdef. Toets:
-  `test/rails/new-resource-poorten.test.ts` (nieuw)
+  niet ná code op dezelfde regel (`select ok(true, 'a: x'); -- 'p: y'`), niet in `pass('p: x')`, `skip('p: x', 1)`,
+  `todo('p: x', 1)` of `diag('p: x')`, niet binnen een `$$`-body; in `ok(true, 'p: x')`, `is(…, 'p: x')`,
+  `results_eq(…, 'p: x')` en een beschrijving op een vervolgregel wel. Toets: `test/rails/check-policies-poorten.test.ts` (nieuw)
+- **migratiepoorten/AC-11** — De migratie die `pnpm new:resource` schrijft (ongewijzigd sjabloon), haalt de nieuwe regels van
+  check-migrations en check-secdef. Toets: `test/rails/check-migrations-vorm.test.ts` (nieuw)
 - **migratiepoorten/AC-12** — Elke foutmelding van een nieuwe regel noemt bestand en regel, de norm (R-id) en de toegestane
   vorm. Toets: `test/rails/check-migrations-vorm.test.ts` (nieuw)
 - **migratiepoorten/AC-13** — Alle bestaande migraties in `db/migrations/` zijn groen onder de nieuwe regels van
@@ -150,13 +161,23 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
 ## Buiten scope
 
 - `scripts/db-migrate.sh` beperken tot `up`/`status`/`wait` (laag risico; `pnpm db:migrate` geeft `up` al expliciet mee).
+- Een kolomlijst in de bewaarregel van `migratie.sql.tmpl`: die zou de bestaande tests `test/rails/new-resource.test.ts:165`
+  en `test/rails/privacyregister.test.ts:11` (parser op `insert into app.retention values`) breken of stil verzwakken. Dat
+  vraagt een eigen voorstel met akkoord van de eigenaar op die testwijzigingen.
 - Bestaande migraties omzetten naar een kolomlijst in de bewaarregel (R-DB-07).
 - De gedeelde git-basis en het beleid zonder `origin/main` (WP11 uit de review).
 
 ## Testplan
 
-- Tester vóór de developer: elke nieuwe test faalt op `main` op een assertie (fixtures en probes), behalve AC-13, die op
-  `main` al groen is en daarna groen moet blijven.
+- Testoppervlak, vast zodat tester en developer hetzelfde kiezen: check-migrations exporteert een pure functie
+  `migratieVormRegels(bestanden)` met `bestanden: { naam, sql }[]` die foutregels teruggeeft, met nieuwe fixtures in een
+  nieuwe map `migrations-vorm` onder `test/rails/fixtures`; check-secdef blijft `secdefRegels([{ naam, sql }])` gebruiken,
+  met nieuwe fixtures in een nieuwe map `secdef-poorten` daarnaast; check-policies blijft `policiesZonderTest(policies,
+  sources)` gebruiken.
+- Tester vóór de developer: elke nieuwe test faalt op `main` op een assertie (fixtures en probes), behalve AC-11 en AC-13:
+  die bewaken dat de generatoruitvoer en de echte migraties groen blijven, en falen op `main` alleen doordat
+  `migratieVormRegels` nog niet bestaat. AC-12 toetst de letterlijke meldingen die de tester in de tests van AC-4 en AC-5
+  vastlegt.
 - Developer: `pnpm exec vitest run test/rails`, `pnpm check:migrations`, `pnpm check:secdef`, `pnpm ratchet`.
 - `pnpm test:db` (pgTAP en check-policies) draait in de runner; in een cloudsessie start de kooi niet, dan geldt de
   CI-uitslag op de head-SHA (`pnpm pr:verify <nr>`).
@@ -167,5 +188,5 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
   ongewijzigd en de nieuwe regels zijn als groep te vinden.
 - **OV-2 ✅ besloten** — De statische FORCE- en down-regels horen bij `check:migrations` (vorm van een migratie), niet bij
   `check:secdef` (security definer en views).
-- **OV-3** — Unieke policynamen (AC-3) of matchen op `<tabel>.<naam>`? Aanbeveling: uniek, omdat het geen bestaande test
+- **OV-3 ✅ besloten** — Unieke policynamen (AC-3) in plaats van matchen op `<tabel>.<naam>`, omdat het geen bestaande test
   hoeft te veranderen en een naam dan eenduidig is; er zijn nu geen dubbele namen.
