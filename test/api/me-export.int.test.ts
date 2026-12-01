@@ -257,15 +257,13 @@ describe('privacy/AC-4: twee gebruikers, geen rij van de ander', () => {
     const exportA = await exportOf(a.browser);
     const exportB = await exportOf(b.browser);
 
-    for (const verboden of [
-      b.userId,
-      b.email,
-      b.naam,
-      b.filename,
-      b.mailAddress,
-      ...b.userAgents,
-      'geheim-systeem-Eekhoorn',
-    ]) {
+    // Het ID van B staat er alleen in als doelId van de eigen actie van A (A deblokkeerde B; privacy/AC-5), nergens anders.
+    const metIdVanB = exportA.body.kern.audit.filter((regel) => JSON.stringify(regel).includes(b.userId));
+    expect(metIdVanB).toStrictEqual([
+      expect.objectContaining({ actie: 'core.account.unblock', actor: 'zelf', doelId: b.userId }),
+    ]);
+    expect(JSON.stringify({ ...exportA.body, kern: { ...exportA.body.kern, audit: [] } })).not.toContain(b.userId);
+    for (const verboden of [b.email, b.naam, b.filename, b.mailAddress, ...b.userAgents, 'geheim-systeem-Eekhoorn']) {
       expect(exportA.text).not.toContain(verboden);
     }
     for (const verboden of [a.email, a.naam, a.filename, a.mailAddress, ...a.userAgents, 'geheim-systeem-Dolfijn']) {

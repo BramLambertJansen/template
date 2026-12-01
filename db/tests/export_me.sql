@@ -224,7 +224,8 @@ select results_eq(
   'app.export_me: de sessies in de export van B zijn alleen die van B (privacy/AC-4)'
 );
 select ok(
-  (select e::text from export_b) !~ '(exp-a|UA-A|Anna|SESSION-TOKEN|HASH-SECRET)',
+  -- Het ID van A mag er wel in: B blokkeerde A zelf, en die eigen actie houdt zijn doelId (privacy/AC-5, de assert hieronder).
+  (select e::text from export_b) !~ '(UA-A|Anna|SESSION-TOKEN|HASH-SECRET)',
   'app.export_me: geen rij van A in de export van B (privacy/AC-4)'
 );
 select is(
