@@ -160,7 +160,7 @@ export const copy = {
       confirm: 'Link sturen',
       deactivated: 'Dit account is gedeactiveerd. Activeer het eerst.',
     },
-    resetLinkSent: (email: string) => `Resetlink verstuurd naar ${email}.`,
+    resetLinkSent: (email: string) => `Resetlink voor ${email} staat klaar om te versturen.`,
     invite: 'Account uitnodigen',
     empty: 'Nog geen accounts.',
     more: 'Meer laden',
@@ -276,6 +276,15 @@ export const copy = {
       requested: (email: string) =>
         `We hebben een bevestigingslink gestuurd naar ${email}. Daarna volgt een link naar het nieuwe adres.`,
       same: 'Dit is al je e-mailadres.',
+    },
+    // Spec privacy, deel B (privacy/AC-10): de export van de eigen gegevens.
+    export: {
+      title: 'Mijn gegevens',
+      description: 'Download alles wat deze app over jou bewaart, als JSON-bestand.',
+      download: 'Gegevens downloaden',
+      busy: 'Gegevens worden opgehaald…',
+      done: 'Je gegevens zijn gedownload.',
+      filename: (date: string) => `mijn-gegevens-${date}.json`,
     },
     confirmEmail: {
       title: 'E-mailadres bevestigen',

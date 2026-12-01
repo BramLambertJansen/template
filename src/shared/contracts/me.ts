@@ -84,3 +84,53 @@ export const confirmEmailContract = defineContract({
   // Kan mail versturen (stap 1 stuurt mail 2).
   rateLimit: 'duur',
 });
+
+// Spec privacy, deel B: alles wat de app over de eigen gebruiker bewaart. `kern` heeft de vorm van app.export_me(); `app` de
+// uitvoer van elke geregistreerde exporter onder zijn naam (createApp({ privacy })). Tijden ISO 8601 met tijdzone.
+export const exportKern = z
+  .object({
+    account: z
+      .object({
+        id: z.string(),
+        naam: z.string(),
+        email: z.string(),
+        aangemaakt: z.string(),
+        laatsteLogin: z.string().nullable(),
+        rol: z.string().nullable(),
+      })
+      .strict(),
+    sessies: z.array(z.object({ aangemaakt: z.string(), userAgent: z.string().nullable() }).strict()),
+    mails: z.array(z.object({ soort: z.string(), status: z.string(), aangemaakt: z.string() }).strict()),
+    audit: z.array(
+      z
+        .object({
+          tijd: z.string(),
+          actie: z.string(),
+          doeltype: z.string().nullable(),
+          doelId: z.string().nullable(),
+          actor: z.enum(['zelf', 'ander', 'systeem']),
+          details: z.record(z.string(), z.unknown()),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+export const exportOutput = z
+  .object({
+    formaat: z.literal(1),
+    gemaakt: z.string(),
+    kern: exportKern,
+    app: z.record(z.string(), z.unknown()),
+  })
+  .strict();
+
+export const exportContract = defineContract({
+  method: 'GET',
+  path: '/me/export',
+  input: z.object({}).strict(),
+  output: exportOutput,
+  permission: 'app.use',
+  // Leest alle eigen data en draait elke exporter.
+  rateLimit: 'duur',
+});

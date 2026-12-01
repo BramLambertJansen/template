@@ -63,3 +63,11 @@ mail gebruiken, of opnieuw uitnodigen. Per rij gaan er hooguit 5 verzendingen ui
 ## Opruimen
 
 Rijen ouder dan 30 dagen ruimt `core.purge` op (`app.retention`); de status in de lijst valt dan terug op "Uitgenodigd".
+
+## Resetlinks
+
+"Link sturen" bij een actief account gaat ook via de outbox (`core.password_reset`, spec mail-outbox, deel D;
+`src/api/routes/accounts.ts`, `src/core/api/auth/core-mail.ts`). Een resetlink die niet aankomt staat niet in de accountlijst
+(de kolom `invitation` leest alleen `core.invitation`); zoek de rij met `kind = 'core.password_reset'` in `app.mail_outbox`.
+`NOT_FOUND` betekent hier ook dat het account intussen niet meer actief is (geblokkeerd, gedeactiveerd of weer uitgenodigd).
+Herstel: opnieuw een resetlink sturen (actiemenu, "Link sturen"); dat maakt de vorige link ongeldig.

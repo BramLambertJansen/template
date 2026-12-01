@@ -18,6 +18,7 @@ import {
 } from './files.ts';
 import {
   confirmEmailContract,
+  exportContract,
   meContract,
   renameContract,
   revokeOtherSessionsContract,
@@ -33,6 +34,7 @@ export const contracts = [
   revokeSessionContract,
   revokeOtherSessionsContract,
   confirmEmailContract,
+  exportContract,
   accountsListContract,
   inviteContract,
   reinviteContract,

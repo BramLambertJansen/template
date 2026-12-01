@@ -35,6 +35,7 @@ Hoe (geen norm):
 
 - Migratie in dbmate-formaat (`-- migrate:up`); expand/contract: de vorige codeversie blijft werken. Grants en schema's: R-DB-05. De policynaam staat letterlijk in de pgTAP-test (`app_authenticated` heeft geen TEMP). Geld in `bigint`/`integer` centen.
 - Security definer: `alter function … owner to app_definer` (`pnpm check:secdef`, R-DB-09). Een view zonder `security_invoker` eist van `check:secdef` een `where` met de actorfilter.
+- pgTAP-valkuilen (#1075): toets `proconfig` met `p.proconfig @> array['search_path=""']`, niet als `text[]` in `results_eq` (geen collatie); `-` bindt sterker dan `->`, dus `(e -> 'x') - 'y'`; `app.assign_role` in een seed schrijft zelf een auditregel `core.role.assign`.
 - Voorbeeld van R-DB-13: `app.accounts` is een view van `app_definer` op `better_auth."user"`; `app.set_account_blocked` schrijft `blocked_at`. dbmate schrijft `schema_migrations` in dezelfde transactie.
 - `pnpm db:generate` draait in de runner op een verse test-database; commit snapshot en `src/api/db/schema.ts` met de migratie. ID's in `db/ids.json` met `brandedId()` uit `src/core/shared/ids.ts`. Een onbekend kolomtype (of `timestamp` zonder tijdzone) laat de generator falen.
 - `app.request_id()` leest `app.request_id`, gezet door `withUser()` (R-DB-03). `app.audit_log`: verwijderen na de termijn via `app.retention_cutoff` (R-DB-17); schrijven via `app.audit`/`app.audit_account_action` en door `app.assign_role` en `app.set_account_blocked`.
@@ -49,6 +50,9 @@ geforceerd, geen TRUNCATE/REFERENCES/TRIGGER, `better_auth` dicht, niets voor PU
 als `app_migrator` en wordt alleen in `test/` gemaakt).
 `pnpm db:generate` met `db/schema.snapshot.sql` en `src/api/db/schema.ts` (eigen generator in `scripts/db/`, geen drizzle-kit).
 `pnpm check:secdef` (statisch op de migraties, in `gate:fast`; de functiecatalogus is de runtime-kant in `gate:slow`).
+`pnpm check:migrations` toetst ook de vorm: geen SQL na `-- migrate:down`, geen `disable row level security` en `no force`
+alleen in de vorm van R-DB-17. `db/tests/migratiepoorten.sql`: alleen de schema's `public`, `app`, `better_auth` en `tap`, elke
+FK naar `better_auth."user"` met `on delete cascade` of `set null`, unieke policynamen (spec migratiepoorten).
 `pnpm check:snapshot` (snapshot-vergelijking, in `gate:slow`) en `check-policies` (elke policy een pgTAP-assert op naam, in `pnpm test:db`).
 
 ## Besloten, nog niet gebouwd

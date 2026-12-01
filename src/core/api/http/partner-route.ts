@@ -7,6 +7,7 @@ import { AppError } from '../errors.ts';
 import { readSwitch, type Integrations } from '../integrations/index.ts';
 import { timeDatabase } from '../obs/request-log.ts';
 import { guardWithUser } from '../outbound/index.ts';
+import { privacyUnavailable } from '../privacy/index.ts';
 import type { RouteActor, RouteDef } from '../route/kit.ts';
 import { createRouteEffects } from './route-effects.ts';
 
@@ -102,6 +103,7 @@ function handlerStep<Services>(
             headers: c.req.raw.headers,
             afterCommit: effects.afterCommit,
             afterRollback: effects.afterRollback,
+            privacy: privacyUnavailable,
             partner: before.partner,
           });
           // Een output die niet bij het contract past, is een bug: INTERNAL_ERROR, nooit de data.

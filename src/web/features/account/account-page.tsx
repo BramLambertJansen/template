@@ -2,6 +2,7 @@ import { copy } from '#web/copy/ui.ts';
 import { AsyncView, PageHeader } from '#web/ui/index.ts';
 import { useMe } from '../session/queries.ts';
 import { EmailSection } from './email-section.tsx';
+import { ExportSection } from './export-section.tsx';
 import { NameSection } from './name-section.tsx';
 import { PasswordSection } from './password-section.tsx';
 import { BackupCodesSection } from './backup-codes-section.tsx';
@@ -29,6 +30,7 @@ export function AccountPage() {
               {data.tweestap ? <BackupCodesSection /> : null}
               <SessionsSection sessions={sessions} />
               <EmailSection email={data.email} />
+              <ExportSection />
             </div>
           )
         }

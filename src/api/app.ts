@@ -3,11 +3,13 @@ import type { WithUser } from '#core/api/db/types.ts';
 import { createApp, type DevLogin, type FilesConfig } from '#core/api/http/create-app.ts';
 import type { Readiness } from '#core/api/http/readiness.ts';
 import type { RequestLog } from '#core/api/obs/request-log.ts';
+import type { PrivacyConfig } from '#core/api/privacy/index.ts';
 import type { RateLimits } from '#core/shared/limits.ts';
 import { errors } from '#shared/errors.ts';
 import { RATE_LIMITS } from '#shared/limits.ts';
 import { roles } from '#shared/roles.ts';
 import { integrations } from './integrations/index.ts';
+import { privacy } from './privacy.ts';
 import {
   accountsListRoute,
   activateRoute,
@@ -21,6 +23,7 @@ import {
 } from './routes/accounts.ts';
 import {
   confirmEmailRoute,
+  exportRoute,
   meRoute,
   renameRoute,
   revokeOtherSessionsRoute,
@@ -44,6 +47,7 @@ export const routes = [
   revokeSessionRoute,
   revokeOtherSessionsRoute,
   confirmEmailRoute,
+  exportRoute,
   accountsListRoute,
   inviteRoute,
   reinviteRoute,
@@ -80,6 +84,9 @@ export interface BuildAppConfig {
   // tests zonder bestanden laten hem weg. Met files is ctx.services.files de service daaruit; zonder blijft die van services
   // (createServices: zonder adapter, dus STORAGE_UNAVAILABLE).
   readonly files?: FilesConfig;
+  // Exporters en verwijderaars (spec privacy). Zonder: die van de template (`src/api/privacy.ts`, exporter `bestanden`);
+  // tests geven een eigen lijst mee.
+  readonly privacy?: PrivacyConfig;
 }
 
 export function buildApp(config: BuildAppConfig) {
@@ -91,5 +98,6 @@ export function buildApp(config: BuildAppConfig) {
     errors,
     integrations,
     rateLimits: config.rateLimits ?? RATE_LIMITS,
+    privacy: config.privacy ?? privacy,
   });
 }
