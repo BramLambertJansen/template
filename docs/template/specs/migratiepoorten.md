@@ -102,43 +102,43 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
 
 - **migratiepoorten/AC-1** — Gegeven de gemigreerde database, dan geeft de schema-invariant een lege lijst; na
   `create schema invariant_probe_schema` binnen de testtransactie noemt ze precies dat schema. Toets:
-  `db/tests/migratiepoorten.sql` (nieuw)
+  `db/tests/migratiepoorten.sql`
 - **migratiepoorten/AC-2** — Gegeven de gemigreerde database, dan heeft elke FK uit `public`/`app` naar `better_auth."user"`
   `on delete cascade` of `set null`; een probe-tabel met `references better_auth."user" (id)` zonder `on delete` wordt
-  gevangen, met `on delete set null` niet. Toets: `db/tests/migratiepoorten.sql` (nieuw)
+  gevangen, met `on delete set null` niet. Toets: `db/tests/migratiepoorten.sql`
 - **migratiepoorten/AC-3** — Gegeven de gemigreerde database, dan is elke policynaam in `public` en `app` uniek; een tweede
-  probe-tabel met een policy met dezelfde naam als een bestaande wordt gevangen. Toets: `db/tests/migratiepoorten.sql` (nieuw)
+  probe-tabel met een policy met dezelfde naam als een bestaande wordt gevangen. Toets: `db/tests/migratiepoorten.sql`
 - **migratiepoorten/AC-4** — Een migratie met `drop function`, `create table` of een ander statement na `-- migrate:down` faalt
   in check-migrations met bestand, regel en R-DB-07, ook met de markering `--migrate:down` zonder spatie; een down-sectie met
   alleen commentaar en witruimte is groen; `-- migrate:up transaction:false` samen met `no force row level security` faalt.
   Toets:
-  `test/rails/check-migrations-vorm.test.ts` (nieuw)
+  `test/rails/check-migrations-vorm.test.ts`
 - **migratiepoorten/AC-5** — `alter table public.x disable row level security` faalt; `alter table public.x no force row level
   security` faalt, ook gevolgd door `force`; `no force` op `app.retention` gevolgd door iets anders dan inserts in
   `app.retention`, of zonder afsluitende `force`, faalt; de exacte R-DB-17-vorm (ook in hoofdletters en met commentaar) is
-  groen. Toets: `test/rails/check-migrations-vorm.test.ts` (nieuw)
+  groen. Toets: `test/rails/check-migrations-vorm.test.ts`
 - **migratiepoorten/AC-6** — Een security definer-functie zonder `owner to app_definer` met `drop function` in de
   down-sectie faalt in check-secdef op de ontbrekende eigenaar (de down-sectie telt niet mee). Toets:
-  `test/rails/check-secdef-poorten.test.ts` (nieuw)
+  `test/rails/check-secdef-poorten.test.ts`
 - **migratiepoorten/AC-7** — `set search_path = '', public` in een security definer-functie faalt; `set search_path = ''`
-  is groen. Toets: `test/rails/check-secdef-poorten.test.ts` (nieuw)
+  is groen. Toets: `test/rails/check-secdef-poorten.test.ts`
 - **migratiepoorten/AC-8** — Na een goede security definer-functie faalt `alter function <die functie> set search_path =
   public`, `… set search_path = ''`, `… reset search_path` en `… reset all`; `alter function … owner to app_definer` en een
   losse `reset search_path;` op het hoogste niveau blijven groen. Toets:
-  `test/rails/check-secdef-poorten.test.ts` (nieuw)
+  `test/rails/check-secdef-poorten.test.ts`
 - **migratiepoorten/AC-9** — In een security definer-functie falen `from public.a, foo`, `delete from public.a using foo` en
   `merge into public.a using foo on …` op de ongekwalificeerde `foo`; met `public.foo` zijn ze groen. Toets:
-  `test/rails/check-secdef-poorten.test.ts` (nieuw)
+  `test/rails/check-secdef-poorten.test.ts`
 - **migratiepoorten/AC-10** — Voor check-policies telt de naam niet in `-- 'p_select_own: later'`, niet in `/* 'p: x' */`,
   niet ná code op dezelfde regel (`select ok(true, 'a: x'); -- 'p: y'`), niet in `pass('p: x')`, `skip('p: x', 1)`,
   `todo('p: x', 1)` of `diag('p: x')`, niet binnen een `$$`-body; in `ok(true, 'p: x')`, `is(…, 'p: x')`,
-  `results_eq(…, 'p: x')` en een beschrijving op een vervolgregel wel. Toets: `test/rails/check-policies-poorten.test.ts` (nieuw)
+  `results_eq(…, 'p: x')` en een beschrijving op een vervolgregel wel. Toets: `test/rails/check-policies-poorten.test.ts`
 - **migratiepoorten/AC-11** — De migratie die `pnpm new:resource` schrijft (ongewijzigd sjabloon), haalt de nieuwe regels van
-  check-migrations en check-secdef. Toets: `test/rails/check-migrations-vorm.test.ts` (nieuw)
+  check-migrations en check-secdef. Toets: `test/rails/check-migrations-vorm.test.ts`
 - **migratiepoorten/AC-12** — Elke foutmelding van een nieuwe regel noemt bestand en regel, de norm (R-id) en de toegestane
-  vorm. Toets: `test/rails/check-migrations-vorm.test.ts` (nieuw)
+  vorm. Toets: `test/rails/check-migrations-vorm.test.ts`
 - **migratiepoorten/AC-13** — Alle bestaande migraties in `db/migrations/` zijn groen onder de nieuwe regels van
-  check-migrations en check-secdef. Toets: `test/rails/check-migrations-vorm.test.ts` (nieuw)
+  check-migrations en check-secdef. Toets: `test/rails/check-migrations-vorm.test.ts`
 
 ## Randgevallen
 
