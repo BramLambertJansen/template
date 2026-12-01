@@ -163,6 +163,29 @@ of pending bestand geen rij: `NOT_FOUND`). Een generatoroptie hiervoor komt pas 
   met deel C.
 - Toets met een integratietest met twee gebruikers dat de export van A geen rij van B bevat (`test/api/me-export.int.test.ts`).
 
+## Een achtergrondtaak toevoegen
+
+Een periodieke taak van de app (bijvoorbeeld herinneringen versturen) draait in de runner van core, zonder `src/core` te
+wijzigen (spec [achtergrondtaken](template/specs/achtergrondtaken.md), "Uitbreidingsplek"; ADR 0050; runbook
+`docs/operations/achtergrondtaken.md`).
+
+1. **Definitie**: een `JobDefinition` (`src/core/api/jobs/runner.ts`) met `name` (`app.<naam>`, geen gegevens), `key` vanaf
+   100 (1–99 is core: `core.purge_auth` 1, `core.purge` 2, `core.mail` 3) en optioneel `intervalSeconds`. Een nummer buiten
+   het bereik of dubbel laat de server bij opstart weigeren (`validateJobs`).
+2. **Registreren**: geef de lijst als `jobs` mee aan `runServer` in `src/api/server.ts`.
+3. **Data**: `run({ withJob, signal, log })` krijgt per batch een `tx` als `app_jobs`. Die rol heeft geen rechten op
+   tabellen, alleen `execute` op functies van klasse `job` (R-DB-01, R-DB-11). Lees of schrijf dus via een
+   `security definer`-functie in een nieuwe migratie (R-DB-09), met `grant execute … to app_jobs` en een regel met klasse
+   `job` in `db/tests/functies.sql`, plus een pgTAP-test. Een `select` rechtstreeks op een app-tabel geeft `42501`
+   (runbook, `errorClass`).
+4. **Gedrag**: één batch per `withJob`-aanroep, idempotent (een afgebroken batch rolt terug en komt de volgende ronde
+   terug); stop met nieuwe batches als `signal.aborted` is (`drainBatches` uit `src/core/api/jobs` doet dat); log alleen via
+   `log`, zonder gegevens, nooit met `console`. Geef `signal` door aan elke aanroep van een externe dienst, zodat stoppen
+   niet op een trage verbinding wacht. Mail gaat niet inline maar via de outbox (R-JOB-05; `app.enqueue_mail` kent alleen
+   de core-soorten, een app-mailsoort krijgt een eigen security definer).
+5. **Tests**: een unit-test van `run` met een nep-`withJob`, en een integratietest (`*.int.test.ts`) van de functie als
+   `app_jobs`.
+
 ## Een rol toevoegen of weghalen
 
 Een app voegt rollen toe zonder `src/core` te wijzigen (spec [rollenregister](template/specs/rollenregister.md)). `user` en
