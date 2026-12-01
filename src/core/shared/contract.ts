@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { Permissions } from './can.ts';
 import type { RateLimitCategory } from './limits.ts';
 
@@ -31,7 +31,52 @@ function isStrict(schema: z.ZodObject): boolean {
   return schema.def.catchall?._zod.def.type === 'never';
 }
 
-// Input is altijd .strict() (AGENTS.md: onbekende velden zijn een fout); het pad begint met / en bevat geen /api.
+// Spec route-valkuilen, punt 3: de client zet bij GET en DELETE elk veld met String(v) in de querystring en de server leest
+// alleen strings. Een blad (geen optional, default, prefault, pipe of union): null als het kan, anders zijn soort.
+function leafSoort(schema: z.core.$ZodType): string | null {
+  if (schema instanceof z.core.$ZodString) return null;
+  if (schema instanceof z.core.$ZodEnum)
+    return Object.values(schema._zod.def.entries).every((v) => typeof v === 'string') ? null : 'enum';
+  if (schema instanceof z.core.$ZodLiteral)
+    return schema._zod.def.values.every((v) => typeof v === 'string') ? null : 'literal';
+  if (schema instanceof z.core.$ZodNumber && schema._zod.def.coerce) return null;
+  if (schema instanceof z.core.$ZodBoolean && schema._zod.def.coerce) return 'coerce.boolean';
+  return schema._zod.def.type;
+}
+
+// De soort van het eerste knooppunt dat niet als querystring kan, of null: pakt optional, default en prefault uit, volgt
+// de opties van een union in volgorde en de invoerkant van een pipe.
+function querySoort(schema: z.core.$ZodType): string | null {
+  if (
+    schema instanceof z.core.$ZodOptional ||
+    schema instanceof z.core.$ZodDefault ||
+    schema instanceof z.core.$ZodPrefault
+  )
+    return querySoort(schema._zod.def.innerType);
+  if (schema instanceof z.core.$ZodPipe) return querySoort(schema._zod.def.in);
+  if (!(schema instanceof z.core.$ZodUnion)) return leafSoort(schema);
+  for (const option of schema._zod.def.options) {
+    const soort = querySoort(option);
+    if (soort !== null) return soort;
+  }
+  return null;
+}
+
+function assertQueryInput(contract: Pick<Contract, 'method' | 'path' | 'input'>): void {
+  if (contract.method !== 'GET' && contract.method !== 'DELETE') return;
+  for (const veld of Object.keys(contract.input.shape)) {
+    const schema: unknown = contract.input.shape[veld];
+    if (!(schema instanceof z.core.$ZodType)) continue;
+    const soort = querySoort(schema);
+    if (soort === null) continue;
+    throw new Error(
+      `${contract.method} ${contract.path}: queryveld '${veld}' kan niet als querystring (${soort}); gebruik z.string(), z.enum(), z.coerce.number() of z.stringbool()`,
+    );
+  }
+}
+
+// Input is altijd .strict() (AGENTS.md: onbekende velden zijn een fout); het pad begint met / en bevat geen /api; GET- en
+// DELETE-velden kunnen als querystring (spec route-valkuilen, punt 3).
 export function createContracts<Permission extends string>(permissions: Permissions<Permission>) {
   return {
     defineContract: <const M extends Method, const P extends `/${string}`, I extends z.ZodObject, O extends z.ZodType>(
@@ -43,6 +88,7 @@ export function createContracts<Permission extends string>(permissions: Permissi
       if (!permissions.names.includes(contract.permission)) {
         throw new Error(`${contract.method} ${contract.path}: onbekende permissie '${contract.permission}'`);
       }
+      assertQueryInput(contract);
       return Object.freeze({ ...contract });
     },
   };

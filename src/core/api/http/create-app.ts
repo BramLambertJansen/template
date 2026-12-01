@@ -212,7 +212,44 @@ function devLoginHandler(devLogin: DevLogin, roles: Roles | undefined) {
   };
 }
 
-// Opstartcontroles: rate limits, alleen routes uit de kit, partnerroutes en de bestandsgrenzen (AC-6: de melding noemt de sleutel).
+// Spec route-valkuilen, punt 2: corepaden (health, ready, auth, dev) staan vóór de app-routes, en een parameter of * als
+// eerste segment vangt ze ook. Altijd, ook zonder ready, devLogin of files, zodat een route niet van de omgeving afhangt.
+const RESERVED_FIRST_SEGMENTS: readonly string[] = ['health', 'ready', 'auth', 'dev', '*'];
+
+function assertNotReserved(label: string, path: string): void {
+  const first = path.split('/')[1] ?? '';
+  if (RESERVED_FIRST_SEGMENTS.includes(first) || first.startsWith(':')) {
+    throw new Error(
+      `createApp: route ${label} botst met een corepad; het eerste segment mag geen health, ready, auth, dev, parameter of * zijn`,
+    );
+  }
+}
+
+// Spec route-valkuilen, punt 1: elke padparameter (ook met patroon) wordt ':'; een optionele parameter aan het eind telt
+// als twee paden, met en zonder dat segment (Hono vangt met /x/:id? ook /x).
+function routeKeys(method: string, path: string): string[] {
+  const segments = path.split('/').map((segment) => (segment.startsWith(':') ? ':' : segment));
+  const keys = [`${method} ${segments.join('/')}`];
+  if (/^:[^/]*\?$/.test(path.split('/').at(-1) ?? '')) keys.push(`${method} ${segments.slice(0, -1).join('/') || '/'}`);
+  return keys;
+}
+
+function assertRoutePaths(routes: readonly { readonly contract: Pick<Contract, 'method' | 'path'> }[]): void {
+  const seen = new Map<string, string>();
+  for (const { contract } of routes) {
+    const label = `${contract.method} ${contract.path}`;
+    assertNotReserved(label, contract.path);
+    for (const key of routeKeys(contract.method, contract.path)) {
+      const first = seen.get(key);
+      if (first !== undefined)
+        throw new Error(`createApp: dubbele route ${label} (zelfde methode en pad als ${first})`);
+      seen.set(key, label);
+    }
+  }
+}
+
+// Opstartcontroles: rate limits, alleen routes uit de kit, partnerroutes, dubbele en gereserveerde paden (spec
+// route-valkuilen) en de bestandsgrenzen (AC-6: de melding noemt de sleutel).
 function checkConfig<Services>(config: BaseConfig<Services>): void {
   const invalid = invalidRateLimits(config.rateLimits ?? RATE_LIMIT_MAX);
   if (invalid.length > 0) {
@@ -225,6 +262,7 @@ function checkConfig<Services>(config: BaseConfig<Services>): void {
       throw new Error('createApp: alleen routes uit defineRoute of definePartnerRoute (ADR 0040)');
     assertPartnerRoute(route, config.integrations);
   }
+  assertRoutePaths(config.routes ?? []);
   assertPrivacyConfig(config.privacy);
   const { files } = config;
   if (files === undefined) return;

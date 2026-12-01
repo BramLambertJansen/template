@@ -104,8 +104,8 @@ transactie en zonder verbinding, ná de rate limit en de inputvalidatie maar vó
 `ctx.prepared()` in de handler naar boven: na de rol- en permissiecontrole van de kit, en na de eigen-rijcontrole als de
 handler `ctx.prepared()` pas daarna aanroept (zoals `complete`).
 
-Een `GET`-route draait in een read-only transactie: geen schrijfwerk en geen `ctx.audit` (Postgres weigert de insert, dat
-wordt een 500). Een actie die audit of schrijfwerk vraagt, is geen `GET`.
+Een `GET`-route draait read-only: geen `ctx.audit` (de handlercontext heeft het niet, `HandlerContext` in
+`src/core/api/route/context.ts`) en niet schrijven (Postgres weigert, dat wordt een 500); een geaudite lezing is een `POST`.
 
 `ctx.afterCommit` en `ctx.afterRollback` plannen externe gevolgen of compensatie na de transactie; ze splitsen de handler
 niet in twee transacties (`src/core/api/http/route-effects.ts`). Een fout na commit draait gecommitteerde data niet terug,
@@ -238,6 +238,9 @@ layoutcomponent zit, ziet hij niet en meldt hij als fout; geef de route het layo
 3. **Schema genereren**: `pnpm db:generate` (snapshot en `src/api/db/schema.ts`); nieuwe id-kolom → `db/ids.json`.
 4. **Permissie** en **foutcode**: `src/shared/permissions.ts`, `src/shared/errors.ts`, tekst in `src/web/copy/errors.ts`.
 5. **Contract** (zod, `.strict()`): `src/shared/contracts/accounts.ts`, opgenomen in `src/shared/contracts/index.ts`.
+   GET- en DELETE-velden alleen `z.string()`, `z.enum()`, string-`z.literal()`, `z.coerce.number()` of `z.stringbool()`
+   (ook achter optional/default, in een union of als invoer van een pipe), en het eerste padsegment is nooit `health`,
+   `ready`, `auth`, `dev`, een parameter of `*`; anders gooit `defineContract` of `createApp` (spec `route-valkuilen`).
 6. **Integratietests** vóór de handler (verboden rol, beheerrol zonder MFA, ongeldige input, ACs): `test/api/accounts.int.test.ts`
    met de testkit (`beginTestDb`, `asUser`). Bij een nieuwe of verruimde permissie schrijft de aparte tester ze, anders de
    developer eerst zelf (R-WERK-04).

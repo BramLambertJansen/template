@@ -52,3 +52,15 @@ export type HandlerContext<M extends Method, Input, Services = unknown, Audit ex
 ] extends ['GET']
   ? Omit<RouteContext<Input, Services, Audit>, 'audit'>
   : RouteContext<Input, Services, Audit>;
+
+// Spec route-valkuilen, punt 4: bij een GET-contract krijgt de handler van de app een context zonder audit, ook bij het
+// uitvoeren (type en waarde gelijk). Andere methoden krijgen de context ongewijzigd.
+export function handlerContext<Input, Services>(
+  method: Method,
+  ctx: HandlerContext<'GET', Input, Services>,
+): HandlerContext<'GET', Input, Services> {
+  if (method !== 'GET') return ctx;
+  // Elke sleutel behalve audit; een nieuwe sleutel in RouteContext moet hier bij (het returntype eist hem).
+  const { input, actor, tx, services, headers, afterCommit, afterRollback, privacy } = ctx;
+  return { input, actor, tx, services, headers, afterCommit, afterRollback, privacy };
+}
