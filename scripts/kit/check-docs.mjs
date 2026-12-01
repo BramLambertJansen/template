@@ -1,7 +1,8 @@
 // check-docs (framework §10, ADR 0045), via de ratchet (scripts/kit/ratchet.mjs): proza mag niet wijzen naar iets dat
 // niet bestaat, en de gespiegelde lijsten mogen niet uit elkaar lopen.
 //  1. Elk pad en elk `pnpm <script>` tussen backticks in AGENTS.md, CLAUDE.md en .claude/**/*.md bestaat
-//     (een kale naam of relatief pad telt als een bestand in git erop eindigt; `/route` is een URL, geen pad).
+//     (een kale naam of relatief pad telt als een bestand in git erop eindigt; `/route` is een URL, geen pad); in
+//     docs/framework.md, docs/dod.md, docs/gouden-pad.md en docs/operations/*.md alleen het script (spec vereiste-checks).
 //  2. Relatieve links in docs/**/*.md en README.md wijzen naar een bestaand bestand.
 //  3. ADR- en spec-statussen komen uit de vaste woordenlijst; een goedgekeurde spec (ook een oude `status: gebouwd`, die als
 //     `goedgekeurd` telt, ADR 0104) heeft "Hergebruik en UX".
@@ -121,6 +122,8 @@ export {
 
 export const SPEC_STATUS = /^status:\s*(voorstel|goedgekeurd|gebouwd|vervallen)\b/m;
 // Pakketbeheer-commando's van pnpm zelf, geen scripts uit package.json.
+// Bindende docs waarin alleen `pnpm <script>` getoetst wordt, naast elk .md-bestand in docs/operations/ (spec vereiste-checks).
+const SCRIPT_DOCS = ['docs/framework.md', 'docs/dod.md', 'docs/gouden-pad.md'];
 const PNPM_COMMANDS = new Set(['add', 'install', 'i', 'update', 'up', 'remove', 'rm', 'exec', 'dlx', 'run', 'why']);
 
 /** @param {string} root */
@@ -591,14 +594,21 @@ function appMdViolations(files, read) {
  */
 function identifierViolations(files, read) {
   const scripts = Object.keys(packageScripts(read('package.json')));
-  const sources = [
+  const instructies = [
     'AGENTS.md',
     'CLAUDE.md',
     ...files.filter((file) => file.startsWith('.claude/') && file.endsWith('.md')),
   ];
-  return sources
-    .filter((file) => files.includes(file))
-    .flatMap((file) =>
+  // Alleen de scriptnaam, niet de padregel, ook in de bindende docs (spec vereiste-checks/AC-4).
+  const alleenScripts = files.filter(
+    (file) => SCRIPT_DOCS.includes(file) || (file.startsWith('docs/operations/') && file.endsWith('.md')),
+  );
+  return [
+    ...instructies.map((file) => ({ file, paden: true })),
+    ...alleenScripts.map((file) => ({ file, paden: false })),
+  ]
+    .filter(({ file }) => files.includes(file))
+    .flatMap(({ file, paden }) =>
       [...read(file).matchAll(/`([^`\n]+)`/g)].flatMap(([, id = '']) => {
         const script = /^pnpm ([\w:-]+)/.exec(id)?.[1];
         if (script !== undefined && !PNPM_COMMANDS.has(script) && !scripts.includes(script))
@@ -608,7 +618,7 @@ function identifierViolations(files, read) {
               message: `${file}: \`pnpm ${script}\` bestaat niet in package.json`,
             },
           ];
-        if (!looksLikePath(id) || pathExists(id, files)) return [];
+        if (!paden || !looksLikePath(id) || pathExists(id, files)) return [];
         return [{ key: `docs:${file}:pad:${id}`, message: `${file}: \`${id}\` bestaat niet in de repo` }];
       }),
     );

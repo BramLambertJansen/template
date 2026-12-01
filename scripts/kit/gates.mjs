@@ -1,9 +1,11 @@
 // Gate-register (framework §4, ADR 0045): de enige gate-tabel. Per script wat het bewaakt en of het snel is
 // (zonder database of Docker, dus in gate:fast). scripts/kit/gate-fast.mjs draait de snelle gates (gate:fast);
-// test/rails/gates.test.ts eist dat dat precies de snelle gates in deze volgorde zijn en dat elk script bestaat;
-// check-docs neemt dat over (roadmap stuk 4).
+// test/rails/gates.test.ts eist dat dat precies de snelle gates in deze volgorde zijn en dat elk script bestaat.
+// Daarnaast de vereiste checks (spec vereiste-checks): per naam uit `requiredChecks` in .claude/decisions.json het lokale
+// commando en wat alleen in CI draait; test/rails/vereiste-checks.test.ts houdt beide lijsten gelijk.
 
 /** @typedef {{ script: string, bewaakt: string, snel: boolean }} Gate */
+/** @typedef {{ check: string, lokaal: string | null, alleenCi: string | null }} VereisteCheck */
 
 /** @type {readonly Gate[]} */
 export const gates = [
@@ -17,7 +19,7 @@ export const gates = [
   {
     script: 'ratchet',
     bewaakt:
-      'lagen en zones (dependency-cruiser) en docs (check-docs: paden, links, statussen, spiegeling, claims "zonder prompt" tegen .claude/settings.json, voorgeschreven commando\'s in agentinstructies en docs/operations/recepten.md tegen het rolhek) tegen .kit/baseline.json; strikt: geen onderdrukking in eslint-suppressions.json stijgt tegenover de merge-base, geen conflictmarker in een getrackt tekstbestand, geen gewijzigd changelogfragment dat al op de merge-base staat, elk pgTAP-bestand in db/tests in de vorm van R-TEST-05, elke nieuwe of gewijzigde AC noemt zijn testbestand achter Toets: (ac-toets) en .kit/schaduw.json heeft de vorm uit ADR 0106 zonder verlopen einddatum of skippende uitvoerder (schaduw-register, schaduw-termijn); meldingen (nooit rood): onder meer "loopt af" en treffers van controles in schaduw (schaduw-termijn, schaduw)',
+      'lagen en zones (dependency-cruiser) en docs (check-docs: paden, links, statussen, spiegeling, claims "zonder prompt" tegen .claude/settings.json, voorgeschreven commando\'s in agentinstructies en docs/operations/recepten.md tegen het rolhek, pnpm-scripts in agentinstructies, framework, dod, gouden pad en docs/operations/ tegen package.json) tegen .kit/baseline.json; strikt: geen onderdrukking in eslint-suppressions.json stijgt tegenover de merge-base, geen conflictmarker in een getrackt tekstbestand, geen gewijzigd changelogfragment dat al op de merge-base staat, elk pgTAP-bestand in db/tests in de vorm van R-TEST-05, elke nieuwe of gewijzigde AC noemt zijn testbestand achter Toets: (ac-toets) en .kit/schaduw.json heeft de vorm uit ADR 0106 zonder verlopen einddatum of skippende uitvoerder (schaduw-register, schaduw-termijn); meldingen (nooit rood): onder meer "loopt af" en treffers van controles in schaduw (schaduw-termijn, schaduw)',
     snel: true,
   },
   {
@@ -70,3 +72,37 @@ export const gates = [
     snel: false,
   },
 ];
+
+const KOOI = 'de kooi-proef (node scripts/kit/kooi.mjs --proef met bubblewrap)';
+const HELE_CHECK = 'de hele check (een CI-job zonder lokaal commando)';
+
+/**
+ * De vereiste checks (spec vereiste-checks, besluit B5: `pnpm build` blijft alleen in CI). `lokaal` draait een agent zelf;
+ * wat in `alleenCi` staat en elke check zonder `lokaal` bewijst hij met `pnpm pr:verify <nr>` op de head-SHA (R-CI-08).
+ * @type {readonly VereisteCheck[]}
+ */
+export const vereisteChecks = [
+  {
+    check: 'gate:fast',
+    lokaal: 'pnpm gate:fast',
+    alleenCi: `pnpm build (tsc -b en vite build) in het deel checks en ${KOOI}`,
+  },
+  { check: 'gate:slow', lokaal: 'pnpm gate:slow (in de runner, R-TOOL-02)', alleenCi: null },
+  { check: 'secrets', lokaal: null, alleenCi: HELE_CHECK },
+  { check: 'image', lokaal: null, alleenCi: HELE_CHECK },
+  { check: 'check:new-resource', lokaal: 'pnpm check:new-resource', alleenCi: KOOI },
+  { check: 'check-core', lokaal: null, alleenCi: HELE_CHECK },
+  { check: 'codeql (javascript-typescript)', lokaal: null, alleenCi: HELE_CHECK },
+  { check: 'codeql (actions)', lokaal: null, alleenCi: HELE_CHECK },
+  { check: 'osv-scanner', lokaal: null, alleenCi: HELE_CHECK },
+  { check: 'leerpunt-bewijs', lokaal: null, alleenCi: HELE_CHECK },
+];
+
+export const BEWIJS = 'pnpm pr:verify <nr> op de head-SHA (R-CI-08)';
+
+/** De tekstregel van een vereiste check in `feiten.mjs gates` (spec vereiste-checks, Hergebruik en UX). @param {VereisteCheck} rij */
+export function vereisteRegel({ check, lokaal, alleenCi }) {
+  if (lokaal === null) return `vereist ${check} · alleen CI · bewijs: ${BEWIJS}`;
+  if (alleenCi === null) return `vereist ${check} · lokaal: ${lokaal}`;
+  return `vereist ${check} · lokaal: ${lokaal} · alleen in CI: ${alleenCi}; bewijs: ${BEWIJS}`;
+}

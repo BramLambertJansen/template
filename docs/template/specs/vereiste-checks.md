@@ -44,7 +44,7 @@ een naam uit `requiredChecks` in `.claude/decisions.json` (zelfde volgorde), `lo
 | `check:new-resource` | `pnpm check:new-resource` | de kooi-proef |
 | `secrets`, `image`, `check-core`, `codeql (javascript-typescript)`, `codeql (actions)`, `osv-scanner`, `leerpunt-bewijs` | null | de hele check |
 
-`feiten.mjs gates` blijft één array. De gaterijen houden hun vorm (`{ script, soort, bewaakt }`, `soort` `snel` of `traag`);
+`feiten.mjs gates` blijft één array (met `--json` de waarde onder `gates`). De gaterijen houden hun vorm (`{ script, soort, bewaakt }`, `soort` `snel` of `traag`);
 daarna volgt per vereiste check een rij `{ soort: 'vereist', check, lokaal, alleenCi, bewijs }`, met `bewijs` altijd
 `pnpm pr:verify <nr> op de head-SHA (R-CI-08)`: de CI-uitslag op de head-SHA is het bouwbewijs voor elke vereiste check. De
 tekst komt uit een eigen weergave volgens Hergebruik en UX (de sectie gebruikt geen `plain` meer); de gaterijen blijven
@@ -76,7 +76,8 @@ CLAUDE.md, `.claude/**`). R-CI-01 noemt runner `ubuntu-26.04`, wat alle workflow
 - **vereiste-checks/AC-4** — Gegeven een tijdelijke repo met `pnpm bestaat-niet` tussen backticks in `docs/framework.md`,
   `docs/dod.md`, `docs/gouden-pad.md` of `docs/operations/recepten.md`, wanneer `docsViolations` draait, dan per bestand een
   overtreding `docs:<bestand>:script:bestaat-niet`; met een script dat bestaat, of een pnpm-commando zoals `pnpm install`,
-  niets; een niet-bestaand pad tussen backticks in die bestanden geeft geen `:pad:`-overtreding. Toets:
+  niets; een niet-bestaand pad tussen backticks in die bestanden geeft geen `:pad:`-overtreding uit deze regel (de eigen
+  padregel van `docs/framework.md`, regel 9 van `check-docs`, blijft). Toets:
   `test/rails/check-docs-scripts.test.ts`
 - **vereiste-checks/AC-5** — Gegeven `docs/framework.md`, dan noemt R-CI-01 de runner `ubuntu-26.04`, en elke `runs-on:` in
   `.github/workflows/*.yml` is precies die runner. Toets: `test/scripts/github-ruleset.test.ts`
