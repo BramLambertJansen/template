@@ -19,7 +19,11 @@ heeft de gegenereerde lijst één patroon dat een mislukte "Meer laden" overleef
 ## Rollen en wie wat ziet
 
 Geen nieuwe rol of permissie. De generator maakt nog steeds `<naam>:read` en `<naam>:write` voor de rollen uit `--rollen`
-(`scripts/kit/new-resource.mjs:291-305`). Alleen de hoofdsessie draait de generator (`docs/gouden-pad.md:22-23`).
+(`permissieEnApp` in `scripts/kit/new-resource.mjs`). Alleen de hoofdsessie draait de generator (`docs/gouden-pad.md:20-21`).
+
+Risicowerk (R-WERK-04, spec-review): de diff legt de validatie van padparameters vóór de database vast in elke gegenereerde resource.
+De aparte tester schrijft daarom eerst de tests. Kritiek werk is het niet: de eigenaar merget, want `docs/template/**` en `src/core/**`
+zijn beschermd.
 
 ## Routes en foutcodes
 
@@ -41,7 +45,9 @@ ongewijzigd. Het item en de output van POST houden `<Naam>Id`: die komen uit de 
 
 - `src/web/features/files/files-page.tsx` — `DataTable` met `loadMore` binnen `AsyncView` (het lijstpatroon dat het sjabloon overneemt)
 - `src/api/routes/files.ts` — eigen rij verwijderen onder RLS met `.returning()`, 0 rijen is `NOT_FOUND` (de pointer die de sjablonen krijgen)
-- `src/shared/contracts/files.ts` — `id: z.uuid()` voor een UUID-padparameter
+- `src/shared/contracts/files.ts` — `id: z.uuid()` voor een UUID-padparameter. Het sjabloon voegt daar bewust `.pipe(<Naam>Id)` aan
+  toe, zodat het type de brand houdt. Let op: `src/web/features/files/files-page.tsx` geeft de rijen zonder `uniqueById` door. Het sjabloon houdt
+  `uniqueById`, omdat `DataTable` bij dubbele ids een fout gooit (`src/core/web/ui/data-table.tsx:114`).
 
 ## Hergebruik en UX
 
@@ -52,9 +58,12 @@ ongewijzigd. Het item en de output van POST houden `<Naam>Id`: die komen uit de 
   - leeg: `empty` of `emptyFiltered`;
   - fout bij de eerste pagina: de foutweergave van AsyncView;
   - bezig met meer laden: de knop van DataTable toont `loadingMore` en heeft `aria-busy`;
-  - verouderd: een serverfout (5xx) bij "Meer laden" of bij een herhaalde ophaling laat de geladen rijen staan, met de
+  - verouderd: een serverfout (5xx) of een netwerkfout (geen `ApiError`) bij "Meer laden" of bij een herhaalde ophaling laat de
+    geladen rijen staan, met de
     melding `stale` en "Opnieuw proberen" (AsyncView `refresh`, `src/core/web/ui/async-view.tsx:36-66`);
-  - tijdens een ophaling staat `refreshing` in een `role="status"`.
+  - tijdens een ophaling staat `refreshing` in een `role="status"` (van AsyncView). Bij een zoekwijziging staat daarnaast `loading`
+    in de bestaande `aria-live`-regel van de pagina; de knop zelf wisselt alleen van label (`loadingMore`). Twee aankondigingen bij een
+    zoekwijziging nemen we bewust voor lief: het bundelen ervan hoort bij AsyncView (WP14), niet bij het sjabloon.
 - Alle zichtbare tekst letterlijk, in het copy-blok dat de generator maakt (de app vervangt ze door die uit de spec):
   - `loadingMore`: "Meer laden…"
   - `refreshing`: "Lijst bijwerken…"
@@ -78,7 +87,9 @@ ongewijzigd. Het item en de output van POST houden `<Naam>Id`: die komen uit de 
   wanneer de generator het plan maakt, dan gooit hij `NewResourceError` met het pad en de gezochte declaratie in de melding, en
   schrijft hij niets. Toets: `test/rails/new-resource-anker.test.ts` (nieuw)
 - **resource-generator/AC-5** — Gegeven `pnpm new:resource notities`, dan rendert de pagina de lijst met `DataTable` en
-  `loadMore`: `hasMore` uit `hasNextPage`, `loading` uit `isFetchingNextPage`, en `onLoadMore` roept `fetchNextPage` aan. De pagina
+  `loadMore`: `hasMore` uit `hasNextPage`, `loading` uit `isFetchingNextPage`, en `onLoadMore` roept `fetchNextPage` aan. `rows`
+  komt uit `uniqueById(data.pages.flatMap(…))`, `busy` is `query.isPlaceholderData`, en de regel met `aria-live` en `loading` of
+  `shown` blijft. De pagina
   importeert geen `Table`, `TableRow` of `Button`. `AsyncView` krijgt de optie `refresh` met de teksten `refreshing` en `stale`, en het
   copy-blok heeft `loadingMore`, `refreshing` en `stale`. Toets: `test/rails/new-resource-lijstvorm.test.ts` (nieuw)
 - **resource-generator/AC-6** — Gegeven `AsyncView` met `refresh` en een `useInfiniteQuery` waarvan de eerste pagina geladen is,
@@ -117,7 +128,8 @@ ongewijzigd. Het item en de output van POST houden `<Naam>Id`: die komen uit de 
 - AsyncView zelf (`isFetchNextPageError`, retry met `fetchNextPage` naast de knop, 4xx bij de volgende pagina): WP14, core.
 - `src/web/features/accounts/accounts-page.tsx` naar DataTable ombouwen: het blijft een werkend voorbeeld met selectie. Het gouden pad
   wijst voor een nieuwe lijst naar DataTable.
-- TextLink (de tweede helft van B6): WP15.
+- TextLink (de tweede helft van B6), en `busy` of native `disabled` op de knop "Meer laden" van DataTable
+  (`src/core/web/ui/data-table.tsx:167`, bevinding `busy-pattern-inconsistent`): WP15.
 
 ## Testplan
 
