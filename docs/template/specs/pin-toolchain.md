@@ -73,8 +73,9 @@ toolchain, één regel van `gate:fast` of `feiten.mjs` in plaats van falende tes
      pas dan `tar -xzf … -C <staging> --no-same-owner`. Na het uitpakken loopt een tweede controle (`lstat`) over de
      staging-map met dezelfde regels.
    - e. Staging is een verse map `.toolchain/.tmp-<pid>-<tijd>` (zelfde bestandssysteem). Daarin: `node/` (Node),
-     `pnpm/` (pnpm) en `bin/` met `node` (relatieve symlink naar `../node/bin/node`) en `pnpm` (sh-wrapper die met absolute
-     paden `exec` doet naar de gehaalde `node` en `pnpm/bin/pnpm.cjs`).
+     `pnpm/` (pnpm) en `bin/` met `node` (relatieve symlink naar `../node/bin/node`) en `pnpm` (sh-wrapper die zijn eigen
+     map uit `$0` afleidt en `exec "$d/node" "$d/../pnpm/bin/pnpm.cjs" "$@"` doet; geen absoluut pad naar de staging-map,
+     zodat hij na de hernoeming blijft werken).
    - f. `bin/node --version` moet `v<pin>` geven en `bin/pnpm --version` `<pin>`; dan schrijft het `pin.json` (`node`,
      `pnpm`, `platform`, `arch`, sha256 en integriteit) als laatste bestand in de staging-map, en hernoemt het de hele
      staging-map atomisch naar de doelmap.
@@ -165,7 +166,8 @@ Geen UI. Hergebruik: de pinlezers en `passend` uit `scripts/kit/toolchain.mjs`, 
 - **pin-toolchain/AC-2** — Gegeven een afwijkende Node-pin en een downloadstub die een in de test gebouwd archief en een
   bijpassende `SHASUMS256.txt` levert, en een versiedocument plus tgz met kloppende `dist.integrity`, wanneer het commando
   draait, dan staat er precies één map `.toolchain/pin-<nodepin>-<pnpmpin>-linux-<arch>/` met `bin/node`, `bin/pnpm` en
-  `pin.json`, geen `.tmp-`-map, vroeg het precies de URL's uit Ontwerp punt 1a en 1b op, en is de stdout de
+  `pin.json`, geven `bin/node --version` en `bin/pnpm --version` vanuit die doelmap `v<nodepin>` en `<pnpmpin>` (de
+  wrapper bevat geen pad naar een `.tmp-`-map), geen `.tmp-`-map, vroeg het precies de URL's uit Ontwerp punt 1a en 1b op, en is de stdout de
   `✓ toolchain van de pin`-regel. Toets: `test/scripts/pin-toolchain.test.ts` (nieuw)
 - **pin-toolchain/AC-3** — Een archief waarvan de SHA256 afwijkt, een `SHASUMS256.txt` zonder regel voor de naam, een tgz
   met een andere sha512 dan `dist.integrity`, een `dist.tarball` op een andere host, of een versiedocument met
@@ -243,7 +245,7 @@ Geen UI. Hergebruik: de pinlezers en `passend` uit `scripts/kit/toolchain.mjs`, 
 | `lefthook.yml` gewijzigd, nog geen `lefthook install` | lefthook synct het hooktemplate zelf bij de volgende hook (L2) |
 | Node-patchbump op de branch, nog niets gehaald | pre-commit werkt zoals nu; pre-push: één regel van `gate:fast` (AC-12); `feiten.mjs` noemt beide routes (AC-18) |
 | pnpm-bump op de branch, nog niets gehaald | pnpm meldt zelf `ERR_PNPM_PRIVATE_INSTALL_CREATE` in elke pnpm-job (besluit OV-2); `docs/ENVIRONMENT.md` heeft die melding als kop (AC-17) |
-| Na het halen; de sessie-Node past later ook | de hooks blijven `.toolchain/` gebruiken zolang die bij de pin hoort (besluit OV-1); een run van het commando ruimt hem op (AC-15) |
+| Na het halen; de sessie-Node past later ook | de hooks blijven `.toolchain/` gebruiken zolang die bij de pin hoort (besluit OV-1); hij blijft staan tot een pin-wijziging, waarna een run van het commando hem opruimt (AC-15) |
 | Pin wijzigt opnieuw | `pad` geeft niets plus de `!`-regel; hooks vallen terug op PATH (AC-8) |
 | Node op PATH nieuwer binnen dezelfde major | `passend`: geen melding, niets gehaald (AC-1) |
 | `pnpm install` wist `node_modules` | `.toolchain/` staat buiten `node_modules` en blijft |
