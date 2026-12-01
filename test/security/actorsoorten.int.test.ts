@@ -56,6 +56,7 @@ const bron: Bron = {
   mfaRollen: ['admin', BEHEER],
 };
 let t: Fixtures;
+let sluitFixtures: Fixtures['close'] | undefined;
 
 beforeAll(async () => {
   await cleanupTestRoles(migrator, TESTROLLEN);
@@ -65,13 +66,14 @@ beforeAll(async () => {
   expect(gelezen.success, 'test/security/fixtures.ts exporteert createSecurityFixtures').toBe(true);
   if (!gelezen.success) throw new Error('test/security/fixtures.ts exporteert createSecurityFixtures niet');
   t = gelezen.data.createSecurityFixtures(bron);
+  sluitFixtures = t.close;
 }, LANG);
 
 afterAll(async () => {
   try {
     await cleanupTestRoles(migrator, TESTROLLEN);
   } finally {
-    await Promise.all([t.close(), migrator.end()]);
+    await Promise.all([sluitFixtures?.(), migrator.end()]);
   }
 }, LANG);
 

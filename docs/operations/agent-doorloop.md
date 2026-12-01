@@ -126,6 +126,14 @@ Elk nieuw ticket, elke feature en elke fix begint op een eigen branch vanaf een 
 git fetch origin main && git switch --no-track -c <naam> origin/main
 ```
 
+Dit is de enige vorm met `&&` die het rolhek eist; elders geldt één commando per aanroep (CLAUDE.md). **In de cloud**
+(`CLAUDE_CODE_REMOTE=true`) werk je standaard op de branch die het platform opgaf (`claude/<naam>`, `docs/ENVIRONMENT.md`)
+en zet je die na een merge vooruit met de receptrij "Nieuw werk na een merge op dezelfde branch". Een eigen branch per
+onderwerp alleen met toestemming van de eigenaar (afspraak; de opgegeven branch is die waarvan de PR komt); die branch
+begint met de vorm hierboven. Elke wissel naar een andere branch volgt
+"Branchwissels in een sandbox": de sandbox kan `.claude/skills/` niet schrijven. Opruimen in de cloud: skill
+`opleveren`, Opruimen.
+
 **Agentsessie in Claude Code: hoofdcheckout of worktree (#553).** Git werkt weer in de hoofdcheckout: `./.git/commondir`
 staat niet meer in `denyWrite` (ADR 0083 punt 1; `.claude/settings.json`, `sandbox.filesystem.denyWrite`). De startvorm
 hierboven is in elke werkmap gelijk. `--no-track` is nodig: Claude Code koppelt `.git/config` in de hoofdcheckout

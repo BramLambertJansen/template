@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { templateUrl } from './check-core.mjs';
+import { downRegel, statements, upDeel } from './check-secdef.mjs';
 
 export const DIR = 'db/migrations';
 export const BASE = 'refs/remotes/origin/main';
@@ -44,6 +45,121 @@ export function migratieRegels(wijzigingen, bestanden) {
     (versie) => `versie ${versie} komt meer dan één keer voor`,
   );
   return [...gewijzigd, ...naamFouten, ...dubbel];
+}
+
+// De vorm van een migratie (spec migratiepoorten, deel B): letterlijke meldingen, in de vorm
+// `db/migrations/<bestand>:<regel>: <wat>; toegestaan: <vorm> (<R-id>)`.
+const DOWN_SQL =
+  'na -- migrate:down staat SQL; toegestaan: alleen commentaar en witruimte, een migratie heeft geen down (R-DB-07)';
+const RLS_UIT =
+  'disable row level security is niet toegestaan; toegestaan: RLS blijft aan en geforceerd, zet het niet uit (R-DB-05)';
+const NO_FORCE =
+  'no force row level security is niet toegestaan; toegestaan: alleen op app.retention als `alter table app.retention no force row level security;`, daarna alleen `insert into app.retention …;`, daarna `alter table app.retention force row level security;`, in dezelfde migratie en in die volgorde (R-DB-17)';
+const ZONDER_TRANSACTIE =
+  'no force row level security in een migratie met `transaction:false`; toegestaan: de uitzondering van R-DB-17 alleen binnen de migratietransactie, laat `transaction:false` weg (R-DB-17)';
+const RETENTION = String.raw`(?:only\s+)?app\.retention`;
+
+/**
+ * Een statement zonder strings, met namen zonder aanhalingstekens, in kleine letters en met enkele spaties.
+ * @param {string} tekst
+ */
+function vlak(tekst) {
+  return tekst
+    .replace(/'(?:[^']|'')*'/g, "''")
+    .replace(/"((?:[^"]|"")+)"/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * De zoektekst voor de verboden zinnen: zonder commentaar maar mét strings en bodies, zodat dynamische SQL
+ * (`execute '…'`, `format(…)`, een geneste dollar-quote) en tekst in een string ook tellen (fail-closed, review B1). Alleen
+ * zichtbare ASCII blijft staan; de bodymarkeringen worden spaties.
+ * @param {string} tekst
+ */
+function zoektekst(tekst) {
+  return tekst
+    .replace(/[^ -~]/g, ' ')
+    .replace(/"((?:[^"]|"")+)"/g, '$1')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+/**
+ * Is `no force` op index `i` de uitzondering van R-DB-17: op app.retention, gevolgd door alleen inserts in app.retention en
+ * dan `force` op app.retention?
+ * @param {readonly string[]} vlakke
+ * @param {number} i
+ */
+function retentionUitzondering(vlakke, i) {
+  if (!new RegExp(String.raw`^alter table ${RETENTION} no force row level security$`).test(vlakke[i] ?? ''))
+    return false;
+  let j = i + 1;
+  while (new RegExp(String.raw`^insert into ${RETENTION}[\s(]`).test(vlakke[j] ?? '')) j += 1;
+  return new RegExp(String.raw`^alter table ${RETENTION} force row level security$`).test(vlakke[j] ?? '');
+}
+
+/**
+ * De regels voor de up-sectie: geen `disable` en geen `no force` buiten de uitzondering van R-DB-17.
+ * @param {string} sql
+ * @returns {{ regel: number, melding: string }[]}
+ */
+function rlsFouten(sql) {
+  const up = statements(upDeel(sql));
+  const vlakke = up.map(({ tekst }) => vlak(tekst));
+  const zonderTransactie = /^--\s*migrate:up\b[^\n]*\btransaction:false\b/m.test(sql);
+  return up.flatMap(({ regel, tekst: ruw }, i) => {
+    const tekst = zoektekst(ruw);
+    if (/\bdisable row level security\b/.test(tekst)) return [{ regel, melding: RLS_UIT }];
+    if (!/\bno force row level security\b/.test(tekst)) return [];
+    if (!retentionUitzondering(vlakke, i)) return [{ regel, melding: NO_FORCE }];
+    return zonderTransactie ? [{ regel, melding: ZONDER_TRANSACTIE }] : [];
+  });
+}
+
+/**
+ * Het eerste statement na de down-markering, of geen.
+ * @param {string} sql
+ * @returns {{ regel: number, melding: string }[]}
+ */
+function downFouten(sql) {
+  const index = downRegel(sql);
+  if (index === -1) return [];
+  const eerste = statements(
+    sql
+      .split('\n')
+      .slice(index + 1)
+      .join('\n'),
+  )[0];
+  return eerste === undefined ? [] : [{ regel: index + 1 + eerste.regel, melding: DOWN_SQL }];
+}
+
+/**
+ * De vorm van elke migratie (spec migratiepoorten, regel 4 en 5): geen SQL na de down-markering, geen RLS uit, geen
+ * `no force` buiten de uitzondering van R-DB-17, en die uitzondering alleen binnen de migratietransactie.
+ * @param {readonly { naam: string, sql: string }[]} bestanden
+ * @returns {string[]}
+ */
+export function migratieVormRegels(bestanden) {
+  return bestanden.flatMap(({ naam, sql }) =>
+    [...downFouten(sql), ...rlsFouten(sql)]
+      .toSorted((a, b) => a.regel - b.regel)
+      .map(({ regel, melding }) => `${DIR}/${naam}:${String(regel)}: ${melding}`),
+  );
+}
+
+/**
+ * @param {string} root
+ * @returns {string[]} de vormfouten van alle migraties in de werkmap
+ */
+function vormFouten(root) {
+  const dir = path.join(root, DIR);
+  const bestanden = readdirSync(dir)
+    .filter((naam) => naam.endsWith('.sql'))
+    .toSorted()
+    .map((naam) => ({ naam, sql: readFileSync(path.join(dir, naam), 'utf8') }));
+  return migratieVormRegels(bestanden);
 }
 
 /**
@@ -249,12 +365,13 @@ function main() {
       }
     }
   }
+  fouten = [...fouten, ...vormFouten('.')];
   if (fouten.length > 0) {
     console.error(`✗ check:migrations\n${fouten.map((fout) => `  - ${fout}`).join('\n')}`);
     process.exit(1);
   }
   console.info(
-    `✓ check:migrations: geen gewijzigde of verwijderde migraties ten opzichte van origin/main, versies uniek, nieuwe migraties later dan de bestaande`,
+    `✓ check:migrations: geen gewijzigde of verwijderde migraties ten opzichte van origin/main, versies uniek, nieuwe migraties later dan de bestaande, geen SQL na migrate:down, RLS nergens uit of ongeforceerd buiten de vorm van R-DB-17`,
   );
 }
 

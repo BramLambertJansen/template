@@ -116,9 +116,15 @@ export function mainRedenen(ruw, vereist) {
     .filter((check) => check !== undefined);
   if (laatste.length === 0) return ['geen verplichte check op de kop van main'];
   const fout = laatste.filter((check) => check.status !== 'completed' || check.conclusion !== 'success');
-  return fout.length === 0
-    ? []
-    : [`main is niet groen: ${fout.map((c) => `${c.name} ${c.conclusion ?? c.status}`).join(', ')}`];
+  if (fout.length === 0) return [];
+  const lijst = fout.map((c) => `${c.name} ${c.conclusion ?? c.status}`).join(', ');
+  // Alleen lopende checks, en geen enkele verplichte check eindigde ooit rood op deze SHA: geen rode main (opleveren, ADR 0069
+  // punt 5), maar wachten en opnieuw proberen. Een herstart na rood blijft rood, ook als de herstarte check al groen is en een
+  // andere nog loopt: main was al rood. `checks` is al beperkt tot de verplichte namen op deze SHA.
+  const eerderRood = checks.some((check) => check.status === 'completed' && check.conclusion !== 'success');
+  return !eerderRood && fout.every((check) => check.status !== 'completed')
+    ? [`main is niet groen: CI op main loopt nog (${lijst}); geen rode main: wacht tot hij klaar is en probeer opnieuw`]
+    : [`main is niet groen: ${lijst}`];
 }
 
 const NIET_TE_LEZEN = 'de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen';
@@ -203,7 +209,9 @@ export function beoordeelMerge(api, { repo, nummer, head }) {
     ...prRedenen(pull, { repo, head }),
     ...padRedenen(api, { repo, nummer, mainSha, gates }),
     ...checkRedenen(alle(api, `repos/${repo}/commits/${head}/check-runs`, 'check_runs'), { names: vereist, sha: head }),
-    ...mainRedenen(alle(api, `repos/${repo}/commits/${mainSha}/check-runs`, 'check_runs'), {
+    // filter=all: ook eerdere pogingen van een herstarte check, zodat een rode eerste poging zichtbaar blijft (GitHub geeft
+    // zonder filter alleen de laatste poging per naam; mainRedenen kiest zelf de laatste en kijkt naar eerdere rode).
+    ...mainRedenen(alle(api, `repos/${repo}/commits/${mainSha}/check-runs?filter=all`, 'check_runs'), {
       names: vereist,
       sha: mainSha,
     }),

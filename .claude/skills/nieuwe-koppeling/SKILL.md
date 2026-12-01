@@ -11,7 +11,8 @@ Elke koppeling volgt hetzelfde patroon. Je kiest geen eigen vorm: je deelt in, e
 ## 1. Voorwaarden
 
 Indelen (stap 3 en 4) en het app-ADR en de spec schrijven (stap 5 en 6) mag meteen. Bouwen (stap 7) pas met een app-ADR
-(in `docs/adr/`) dat de partner noemt en een spec met `status: goedgekeurd`. De template noemt geen bestaande dienst
+(in `docs/adr/`) dat de partner noemt, een spec met `status: goedgekeurd` en een spec-review zonder open blokkerende
+bevindingen (R-WERK-07). De template noemt geen bestaande dienst
 (ADR 0077 punt 8): voorbeelden alleen met `<naam>`, `<host>` en `<partner>`.
 
 ## 2. Feiten nu
@@ -93,6 +94,8 @@ stop, niet omzeilen.
 ## 9. Bewijs
 
 1. Tests eerst door de tester: de contracttest en per verboden rol `FORBIDDEN` met 0 aanroepen op de nep-partner.
-2. `pnpm gate:fast` en `pnpm test:db`.
+2. Tijdens het bouwen de unit-tests van de koppeling (`pnpm exec vitest run <pad>`) en de integratie- en contracttests via
+   `pnpm test:db`; de volledige
+   `pnpm gate:fast` draait de pre-push-hook en CI (`pnpm pr:verify`).
 3. De handmatige run uit spec koppelingsvorm (minstens één contractgeval met `live: true`, `live()` met `appEnv: 'test'`);
    commando en uitkomst (zonder geheimen) in de PR.
