@@ -169,14 +169,15 @@ export const revokeInvitationRoute = defineRoute(revokeInvitationContract, async
 
 // Resetlink sturen (spec accountbeheer-uitbreiding, RLS-vangnet): de service draait als auth_service buiten RLS, dus eerst de rij
 // uit app.accounts in de transactie van de admin met MFA. Alleen 'active' gaat door; de auditregel staat vóór de service, zoals
-// bij reinviteRoute. Tokens weg, aanmaken en mail pas na commit (afterCommit).
+// bij reinviteRoute. De service wist de oude tokens direct; de rij in de mail-outbox (core.password_reset) volgt in dezelfde
+// transactie, de worker maakt de link en verstuurt (spec mail-outbox, deel D).
 const RESET_REFUSAL = {
   invited: 'ACCOUNT_INVITED',
   blocked: 'ACCOUNT_BLOCKED',
   deactivated: 'ACCOUNT_DEACTIVATED',
 } as const;
 
-export const resetLinkRoute = defineRoute(resetLinkContract, async ({ input, tx, services, afterCommit }) => {
+export const resetLinkRoute = defineRoute(resetLinkContract, async ({ input, tx, services }) => {
   const [row] = await tx
     .select({ status: appAccounts.status })
     .from(appAccounts)
@@ -186,7 +187,8 @@ export const resetLinkRoute = defineRoute(resetLinkContract, async ({ input, tx,
   const status = accountRow.shape.status.parse(row.status);
   if (status !== 'active') throw new AppError(RESET_REFUSAL[status]);
   await tx.execute(sql`select app.audit_account_action('core.account.reset_link', ${input.id})`);
-  await services.invitations.sendResetLink(input.id, { afterCommit });
+  await services.invitations.sendResetLink(input.id);
+  await tx.execute(sql`select app.enqueue_mail('core.password_reset', ${input.id})`);
   return null;
 });
 

@@ -7,6 +7,11 @@ verifyDepsBeforeRun: error
 
 # Nieuwe versies pas na 7 dagen (in minuten).
 minimumReleaseAge: 10080
+# Uitzonderingen per exacte versie, met reden (akkoord eigenaar, R-SEC-06):
+# - cross-spawn@7.1.2 (via eslint): beveiligingsfix voor GHSA-ghv9-86vm-4v8m (kritiek, opgelost vanaf 7.1.0), gepubliceerd
+#   2026-11-29; 7.1.2 is de laatste patch op de 7.1-tak. Weg zodra de versie ouder is dan 7 dagen (vanaf 2026-12-06).
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
 # Weiger een versie die met minder vertrouwen gepubliceerd is dan de vorige.
 trustPolicy: no-downgrade
 # Uitzonderingen per exacte versie, met reden (akkoord eigenaar):

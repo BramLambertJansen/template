@@ -126,7 +126,7 @@ export const revokeInvitationContract = defineContract({
   rateLimit: 'duur',
 });
 
-// Resetlink sturen (spec accountbeheer-uitbreiding, accounts/AC-16): alleen een actief account; de mail gaat na commit.
+// Resetlink sturen (spec accountbeheer-uitbreiding, accounts/AC-16): alleen een actief account; de mail gaat via de mail-outbox (spec mail-outbox, deel D).
 export const resetLinkContract = defineContract({
   method: 'POST',
   path: '/accounts/:id/reset-link',
