@@ -22,5 +22,6 @@ losse route, `docs/gouden-pad.md`, stap 4 t/m 7, in deze volgorde (tests vóór 
 2. Contract met zod en `.strict()` in `src/shared/contracts/<resource>.ts`, opgenomen in `src/shared/contracts/index.ts`.
 3. Integratietests in `test/api/<resource>.int.test.ts`: per verboden rol `FORBIDDEN`, een admin zonder MFA `MFA_REQUIRED`, ongeldige input `VALIDATION`, en elk acceptatiecriterium. Een nieuwe of verruimde permissie is risicowerk: dan schrijft de aparte tester deze tests vóór de handler; anders schrijft de developer ze eerst zelf, in nieuwe testbestanden (R-WERK-04, R-WERK-10).
 4. Handler met `defineRoute(contract, handler)` in `src/api/routes/<resource>.ts` (voorbeeld: `src/api/routes/accounts.ts`), opgenomen in `src/api/app.ts`. Gebruik `ctx.actor` en `tx`; vang geen Postgres-fouten af.
-5. Bewijs tijdens het bouwen: de tests van deze resource (`pnpm exec vitest run <pad>`), `pnpm test:db` en `pnpm typecheck`.
+5. Bewijs tijdens het bouwen: unit- en DOM-tests met `pnpm exec vitest run <pad>`, de integratietests (`*.int.test.ts`,
+   met database) via `pnpm test:db`, en `pnpm typecheck`.
    De volledige `pnpm gate:fast` draait de pre-push-hook en CI (`pnpm pr:verify`); start hem niet apart voor een overdracht.

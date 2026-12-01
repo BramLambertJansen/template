@@ -94,7 +94,8 @@ stop, niet omzeilen.
 ## 9. Bewijs
 
 1. Tests eerst door de tester: de contracttest en per verboden rol `FORBIDDEN` met 0 aanroepen op de nep-partner.
-2. Tijdens het bouwen de tests van de koppeling (`pnpm exec vitest run <pad>`) en `pnpm test:db`; de volledige
+2. Tijdens het bouwen de unit-tests van de koppeling (`pnpm exec vitest run <pad>`) en de integratie- en contracttests via
+   `pnpm test:db`; de volledige
    `pnpm gate:fast` draait de pre-push-hook en CI (`pnpm pr:verify`).
 3. De handmatige run uit spec koppelingsvorm (minstens één contractgeval met `live: true`, `live()` met `appEnv: 'test'`);
    commando en uitkomst (zonder geheimen) in de PR.
