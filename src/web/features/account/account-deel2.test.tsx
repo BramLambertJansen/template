@@ -199,6 +199,11 @@ describe('/account: sectie Sessies', () => {
     expect(within(dialog).getByText(errorTexts.INTERNAL_ERROR).getAttribute('role')).toBe('alert');
     // Niet ook (of alleen) op de pagina achter de modal, die onder showModal() inert is.
     expect(screen.getAllByText(errorTexts.INTERNAL_ERROR)).toHaveLength(1);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Annuleren' }));
+    fireEvent.click(within(await sessionsTable()).getByRole('button', { name: /Beëindigen/ }));
+    const again = await screen.findByRole('alertdialog', { name: 'Sessie beëindigen?' });
+    expect(within(again).queryByText(errorTexts.INTERNAL_ERROR)).toBeNull();
   });
 
   test('AC-7: "Alle andere sessies beëindigen": dialoog, POST revoke-others, alleen "Dit apparaat" blijft', async () => {

@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { ApiError } from '#core/web/lib/api-client.ts';
 
 // Handmatig afronden maakt refetchtoestanden bereikbaar zonder timers of netwerkmocks.
 export function useRefreshExampleQuery() {
@@ -52,7 +53,7 @@ export function useNextPageExampleQuery() {
     queryFn: ({ pageParam }) => {
       if (pageParam === 1 && !failed.current) {
         failed.current = true;
-        return Promise.reject(new Error('Voorbeeldfout'));
+        return Promise.reject(new ApiError('INTERNAL_ERROR', 500, 'voorbeeld-ref-2'));
       }
       return Promise.resolve(NEXT_PAGE_EXAMPLE[pageParam === 1 ? 1 : 0]);
     },

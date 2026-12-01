@@ -79,6 +79,11 @@ N.v.t. — bestaande componenten en schermen, geen nieuwe API, permissie of fout
   `loadMoreFailed` ("Meer laden is niet gelukt."). `close` bestond al. Gebruikt in `data-table.tsx`, `dialog.tsx`,
   `gallery.tsx` (twee plekken) en `list-toolbar.tsx`.
 
+## Raakt ook
+
+- Spec foutreferentie, "Buiten scope": "`ConfirmDialog`: geen referentie" vervalt; de dialoog toont hem nu bij een
+  serverfout. `docs/ui-error-reference.md` noemt ConfirmDialog en de mislukte volgende pagina.
+
 ## Buiten scope
 
 - De axe-landmarkregels (`landmark-main-is-top-level`, `landmark-no-duplicate-main`) in `e2e/support/axe.ts`: beschermd

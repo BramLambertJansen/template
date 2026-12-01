@@ -191,7 +191,7 @@ Bestanden die de bouw raakt (allemaal in de template; in de template wijzigt cor
 - Inloggen en accountacties via `src/core/web/lib/auth.ts` (Better Auth): hun fouten hebben geen requestId in de body; geen
   referentie daar.
 - De `X-Request-Id`-header uitlezen als terugval: niet in deze spec.
-- Toasts en `ConfirmDialog`: geen referentie.
+- Toasts: geen referentie. `ConfirmDialog` toont hem sinds de spec web-kit-correctheid wel (prop `error`).
 - De referentie meesturen in de clientfoutlog (R-SEC-08): geen wijziging.
 - Een supportpagina, mailto-link of formulier om de referentie te versturen.
 - Wijzigingen aan bestaande tests, regels, checks of dependencies.

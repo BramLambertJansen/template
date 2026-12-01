@@ -196,7 +196,7 @@ const groups: readonly ExampleTarget[] = [
     names: ['ConfirmDialog', 'ConfirmError'],
     id: 'example-confirm',
     vak: 'acties',
-    text: 'Open de bevestiging en bevestig om busy te bekijken.',
+    text: 'Open de bevestiging en bevestig om busy te bekijken; de mislukte variant toont de fout in de dialoog.',
   },
   {
     names: ['EmptyState'],

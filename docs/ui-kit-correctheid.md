@@ -21,7 +21,9 @@ Geef de fout van de mutatie door aan ConfirmDialog; de dialoog toont hem zelf, m
   }}
   busy={remove.isPending}
   error={remove.error}
-  onConfirm={() => remove.mutate(file.id, { onSuccess: onDeleted })}
+  onConfirm={() => {
+    if (file !== null) remove.mutate(file.id, { onSuccess: onDeleted });
+  }}
   …
 />
 ```
