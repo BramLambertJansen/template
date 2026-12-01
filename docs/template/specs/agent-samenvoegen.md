@@ -9,7 +9,8 @@ namespace: agent-samenvoegen
 
 Werk komt zonder handwerk van de eigenaar op `main`: de agent werkt onder het account van de eigenaar, het mergescript voegt
 een PR zonder beschermd pad samen bij groene checks, en een PR met een beschermd pad voegt de eigenaar samen met één klik
-(ADR 0093).
+(ADR 0093). Naast de padtabel kijkt het script naar één stuk inhoud: een gewijzigde statusregel van een spec is altijd
+een eigenaarbesluit (AC-12, besluit B1).
 
 ## Rollen en wie wat ziet
 
@@ -106,6 +107,34 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   `docs/framework.md` en `docs/dod.md`, zonder `test/rails/fixtures`, geeft alleen de docs-test zelf en in
   `test/scripts/pr-merge-omvang-steekproef.test.ts` de regels die de botnaam of de marker nabouwen. Bewijs nu:
   `test/docs/geen-externe-review-docs.test.ts:76` en `:104`.
+- **agent-samenvoegen/AC-12** — Specstatus blijft een eigenaarbesluit (besluit B1, 2026-12-01): een pad is een specpad als
+  het onder `docs/specs/` of `docs/template/specs/` valt en op `.md` eindigt. Een bestand uit `pulls/<nr>/files` raakt de
+  statusregel van een spec (`specStatusGeraakt(item)` is `true`) als:
+  (a) `filename` of `previous_filename` een specpad is en zijn `patch` een toegevoegde of verwijderde regel heeft die direct
+  na de `+` of `-` begint met `status:` (de kopregels `+++` en `---` tellen niet; ook een wijziging van alleen het
+  commentaar `# #<PR>` op die regel telt);
+  (b) `filename` of `previous_filename` een specpad is, `patch` geen tekst is (ontbreekt of `null`: te groot of binair) en
+  `changes` niet het getal 0 is (ontbreekt of een ander type telt als geraakt);
+  (c) `previous_filename` bestaat en precies één van `filename` en `previous_filename` een specpad is (een spec komt de map
+  in of gaat eruit, ook bij `changes` 0 en `status` `renamed` of `copied`).
+  Een hernoemde spec binnen de specmappen zonder wijziging (`changes` 0, geen `patch`) raakt hem niet. Elke status telt
+  even zwaar, ook terug naar `voorstel` en `gebouwd` naar `goedgekeurd` (R-WERK-08). Raakt er één de statusregel, dan is de
+  reden `wijzigt de statusregel van een spec (<hoogstens vijf paden>[, en <n> meer]): de eigenaar voegt samen`, met per
+  bestand `filename`, ontdubbeld in de volgorde van de lijst, en volgt geen schrijfactie. De toets geldt in de template
+  en in een app, naast de padtoets van AC-3 en uit dezelfde bestandenlijst (één keer gelezen); in de template is een spec
+  al een eigenaarpad, dus daar komt alleen een tweede reden bij. Een onleesbare lijst geeft alleen de reden van AC-3.
+  `specStatusGeraakt` staat in `scripts/kit/merge-door.mjs`, dat alleen ingebouwde modules van Node en
+  `rails/hooks/lib/padtabel.mjs` importeert (zodat `feiten.mjs pad` ook zonder toolchain werkt).
+- **agent-samenvoegen/AC-13** — Wie merget, per pad: `node scripts/kit/feiten.mjs pad <pad>` zet achter de bestaande regel
+  `, merge eigenaar` of `, merge hoofdsessie`, volgens dezelfde functie als het mergescript (`beschermdPad`, verhuisd naar
+  `scripts/kit/merge-door.mjs`; het mergescript exporteert hem verder). Alles komt uit de padtabel in de werkmap
+  (samengevoegd met het app-bestand): met `onderhoud` de template (de repository uit `onderhoud`), zonder een app. Is
+  `merge` daar niet `niet-kritiek` (ook ontbrekend), dan is het altijd `, merge eigenaar (modus)`. Voor een specpad dat de
+  hoofdsessie anders zou mergen, volgt ` (statusregel van een spec: eigenaar)`. Voorbeelden met modus `niet-kritiek`,
+  template: `src/web/x.tsx` (voorbeeld) `merge hoofdsessie`, `src/shared/permissions.ts` `merge eigenaar`; app:
+  `docs/specs/x.md` (voorbeeld) `merge hoofdsessie (statusregel van een spec: eigenaar)`, `src/api/app.ts` en
+  `payments/x.ts` (voorbeeld) `merge hoofdsessie`, `src/core/x.ts` (voorbeeld) en `db/migrations/1_x.sql` (voorbeeld)
+  `merge eigenaar`. Het niveau leest geen GitHub; het mergescript op `main` blijft leidend.
 
 ## Randgevallen
 
@@ -118,6 +147,18 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
 | Padtabel op `main` zonder `paden` (oude vorm) | onleesbaar: de eigenaar voegt samen (AC-3) | n.v.t. |
 | Privé-repo zonder ruleset, checks groen | samenvoegen (AC-4): het script toetst de checks zelf | n.v.t. |
 | PR met beschermd pad en een mislukte check | beide redenen in de uitvoer, geen schrijfactie | n.v.t. |
+| App-PR met een nieuwe spec (`status: voorstel` of `goedgekeurd`) en code | statusregel geraakt: de eigenaar voegt samen (AC-12) | n.v.t. |
+| App-PR die alleen de tekst van een spec wijzigt, niet de statusregel | geen reden uit AC-12; de padtoets beslist | n.v.t. |
+| Spec verwijderd | zijn statusregel staat als verwijderde regel in de patch: geraakt (AC-12) | n.v.t. |
+| Spec met een zeer grote diff (geen `patch`) | geraakt (AC-12) | n.v.t. |
+| `docs/specs/_template.md` of `_mini.md` met een gewijzigde statusregel | telt als spec: de eigenaar voegt samen (AC-12) | n.v.t. |
+| Regel `status:` in de tekst van een spec, buiten de kop | telt als statusregel: de eigenaar voegt samen (bij twijfel weigeren) | n.v.t. |
+| Werkmap met `onderhoud` die niet de template is | `feiten.mjs pad` rekent als template; dat is strenger zolang `db/migrations/**` en de core-zones geen besluit `agent` hebben (check-docs eist niet-`agent` bij schrijven ≥ `gate`); `pnpm pr:merge` toetst de repository zelf (AC-13) | n.v.t. |
+| Vrij bestand met `status: goedgekeurd` in één PR, `git mv` naar `docs/specs/` in de volgende | geraakt via (c): de eigenaar voegt samen (AC-12) | n.v.t. |
+| Spec verplaatst van `docs/specs/` naar een andere map | geraakt via (c) (AC-12) | n.v.t. |
+| Spec hernoemd binnen `docs/specs/`, geen wijziging | niet geraakt (AC-12) | n.v.t. |
+| App-PR die alleen `status: gebouwd` naar `goedgekeurd` zet, een spec terug naar `voorstel` zet of alleen `# #<PR>` wijzigt | geraakt: de eigenaar voegt samen (AC-12) | n.v.t. |
+| Modus `eigenaar` of geen `merge` in de werkmap | `feiten.mjs pad`: altijd `merge eigenaar (modus)` (AC-13) | n.v.t. |
 
 ## Raakt ook
 
@@ -146,6 +187,20 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   naar deze spec.
 - `.claude/gates.json`: alleen het `$comment` (wat `merge` en `CODEOWNERS` betekenen). De padtabel zelf wijzigt niet.
 - Niet: `rails/hooks/lib/rolhek.mjs`. De regels blijven; `pnpm pr:merge <nr>` van de hoofdsessie laat het rolhek al door.
+- AC-12 en AC-13 (WP2 van de review van 2026-12-01): `scripts/kit/merge-door.mjs` (nieuw), `scripts/kit/pr-merge.mjs`,
+  `scripts/kit/feiten.mjs`. Bestaande tests die wijzigen omdat AC-13 de uitvoer van `feiten.mjs pad` verlengt (R-TEST-02):
+  de verwachtingen met `toBe` in `test/scripts/app-padtabel-feiten.test.ts` krijgen `, merge …` aan het eind; verder niets.
+  De verwachtingen gaan uit van de fixture `nieuw()` uit `test/rails/padtabel-kit` (met `onderhoud` en modus
+  `niet-kritiek` of zonder, zoals de fixture is): de tester legt de werkelijke uitkomst per geval vast in de nieuwe tests,
+  de hoofdsessie neemt die over in de oude.
+  Docs: de termen gate-pad en eigenaarpad in `docs/framework.md` (§8 met stap 7 en R-WERK-04, -08, -12, R-ROL-01, -08,
+  R-DOC-09, §10 met R-REPO-01, -03, R-CI-07, §13), `AGENTS.md`, `.claude/rules/core.md` (spiegel van R-REPO-03), de
+  skills, `docs/gouden-pad.md`, `docs/operations/agent-doorloop.md` en `docs/operations/recepten.md`; R-REPO-01, stap 7,
+  R-WERK-08 en AGENTS.md noemen daarbij de voorwaarde "geen statusregel van een spec". R-WERK-08 krijgt de zin dat ook terug
+  naar `voorstel` in een app via de eigenaar gaat. Vervolg, niet in deze PR, omdat beide `besluit-pr` zijn en een eigen
+  besluit-PR vragen: de woorden "beschermd pad" in de meldingen van het rolhek (`rails/hooks/**`) en de `merge`-zin in het
+  `$comment` van `.claude/gates.json` (die noemt de specstatus nog niet). ADR 0093 wijzigt niet: besluit B1 staat in OV-5
+  en in deze spec.
 - Na de merge, door de hoofdsessie met akkoord in de vraagprompt: `scripts/github-ruleset.sh BramLambertJansen/template`
   (haalt de bypass van de proef en de review van een code-eigenaar uit de ruleset).
 
@@ -166,6 +221,11 @@ met een nep-API per endpoint: per reden geen schrijfactie, en bij succes een leg
 rulesettests op de payload en de opties. AC-6 als test dat de bestanden weg zijn en de statussen kloppen. AC-7 is bewijs na de
 merge, geen test.
 
+AC-12 en AC-13, tests eerst door de tester (een `besluit-pr`-pad met code is risicowerk) in nieuwe testbestanden: AC-12 als
+unit-tests op `specStatusGeraakt` en via `beoordeelMerge` met een nep-API (één `files`-aanroep, beide redenen naast elkaar,
+de reden van AC-3 bij een onleesbare lijst); AC-13 door `feiten.mjs pad` te draaien in een fixture-map met en zonder
+`onderhoud`.
+
 ## Open vragen
 
 - **OV-1 ✅ besloten** — Identiteit: het account van de eigenaar, geen App of machineaccount (eigenaar, 2026-11-18).
@@ -176,3 +236,5 @@ merge, geen test.
   in een app vrij.
 - **OV-4 ✅ besloten** — Geen auto-merge: het script voegt samen bij groen op de getoetste head-SHA (eigenaar, 2026-11-18, na
   de spec-review).
+- **OV-5 ✅ besloten** — De specstatus blijft in een app een eigenaarbesluit, met een check in `pr:merge` (eigenaar,
+  2026-12-01, besluit B1 van de review solidificeren; AC-12).
