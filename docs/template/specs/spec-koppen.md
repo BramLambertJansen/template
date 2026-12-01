@@ -71,7 +71,9 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
 - **spec-koppen/AC-5** — De lijsten `KOPPEN_VOL` en `KOPPEN_MINI` die `scripts/kit/check-docs.mjs` exporteert, zijn precies
   de `## `-koppen van `docs/specs/_template.md` en `scripts/kit/templates/spec.md.tmpl` (vol) en van `docs/specs/_mini.md`
   (mini), als verzameling (de volgorde mag verschillen); geen van die drie sjablonen bevat het woord "weglaten" of een
-  zin met "laat" gevolgd door "weg", en elk noemt "n.v.t. — reden". Toets: `test/rails/spec-koppen.test.ts`
+  zin met "laat" gevolgd door "weg", en elk noemt "n.v.t. — reden". Ook `.claude/agents/architect.md` en
+  `.claude/skills/spec/SKILL.md`, die de regel herhalen, noemen "n.v.t. — reden" en bevatten "weglaten" alleen als
+  "nooit weglaten" en geen zin met "laat" gevolgd door "weg". Toets: `test/rails/spec-koppen.test.ts`
 
 ## Randgevallen
 
@@ -87,6 +89,8 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
 | Kop alleen met een tabelkop of plaatshouder (`<één zin>`) | telt als inhoud; de spec-review vangt een vergeten plaatshouder | n.v.t. |
 | Het skelet van `pnpm new:resource` | heeft elke kop met inhoud, zodat een vers skelet niet rood is | n.v.t. |
 | Spec niet getrackt | telt pas na `git add`, zoals bij `check-docs` | n.v.t. |
+| `## `-regel in een fenced codeblok | telt als kop (zoals `sectie` in check-docs); vermijd zo'n regel in een spec | n.v.t. |
+| Hernoemde spec zonder `namespace:` | de oude tekst krijgt de namen van haar oude pad (AC-3), zoals ac-toets | n.v.t. |
 
 ## Raakt ook
 

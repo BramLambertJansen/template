@@ -218,7 +218,7 @@ function dekkingKrimp(root) {
   const oudBoom = bomen.basis;
   const specs = [...stand.nu.keys()].map((file) => {
     const oudPad = stand.hernoemd[file] ?? file;
-    return { file, text: bomen.nu.lees(file) ?? '', oud: oudBoom.lees(oudPad) };
+    return { file, text: bomen.nu.lees(file) ?? '', oud: oudBoom.lees(oudPad), oudFile: oudPad };
   });
   return [
     ...acVerlies({ basis, nu: stand.nu, hernoemd: stand.hernoemd }, bomen.nu),

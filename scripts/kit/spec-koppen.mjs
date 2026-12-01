@@ -74,11 +74,12 @@ function kopset(text) {
 
 /**
  * Nieuw of gewijzigd (AC-3): geen tekst op de merge-base, een eigen AC-item dat daar niet gelijk genormaliseerd voorkomt,
- * of een andere verzameling `## `-regels. @param {{ file: string, text: string, oud: string | null }} spec
+ * of een andere verzameling `## `-regels; de oude tekst krijgt de namen van haar oude pad, zoals ac-toets/AC-3.
+ * @param {{ file: string, text: string, oud: string | null, oudFile: string }} spec
  */
-function gewijzigd({ file, text, oud }) {
+function gewijzigd({ file, text, oud, oudFile }) {
   if (oud === null) return true;
-  const oudeItems = new Set(acItems(oud, specNamen(file, oud).eigen).map((item) => item.tekst));
+  const oudeItems = new Set(acItems(oud, specNamen(oudFile, oud).eigen).map((item) => item.tekst));
   if (acItems(text, specNamen(file, text).eigen).some((item) => !oudeItems.has(item.tekst))) return true;
   const [nu, toen] = [kopset(text), kopset(oud)];
   return nu.size !== toen.size || [...nu].some((regel) => !toen.has(regel));
@@ -87,15 +88,16 @@ function gewijzigd({ file, text, oud }) {
 /**
  * Overtredingen van één spec in de werkmap tegenover haar tekst op de merge-base (`oud`, null als ze daar niet bestond):
  * een ontbrekende kop (`docs:<spec>:kop-ontbreekt:<kop>`) of een lege kop (`docs:<spec>:kop-leeg:<kop>`), alleen als de spec
- * nieuw of gewijzigd is (spec-koppen/AC-1 t/m AC-3).
- * @param {{ file: string, text: string, oud: string | null }} spec
+ * nieuw of gewijzigd is (spec-koppen/AC-1 t/m AC-3). `oudFile` is het pad op de merge-base bij een hernoeming (standaard `file`).
+ * @param {{ file: string, text: string, oud: string | null, oudFile?: string }} spec
  * @returns {Violation[]}
  */
 export function specKoppenViolations(spec) {
   const text = spec.text.replaceAll('\r\n', '\n');
   const oud = spec.oud?.replaceAll('\r\n', '\n') ?? null;
   const { file } = spec;
-  if (eigenaarStatus(text) === 'vervallen' || !gewijzigd({ file, text, oud })) return [];
+  const oudFile = spec.oudFile ?? file;
+  if (eigenaarStatus(text) === 'vervallen' || !gewijzigd({ file, text, oud, oudFile })) return [];
   const koppen = MINI_MARKER.test(frontmatter(text)) ? KOPPEN_MINI : KOPPEN_VOL;
   return koppen.flatMap((kop) => {
     const inhoud = inhoudOnder(text, kop);
