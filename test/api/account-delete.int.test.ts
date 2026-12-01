@@ -521,7 +521,11 @@ function appWith(erasers: PrivacyConfig['erasers']) {
 
 // DELETE tegen een eigen app, met de cookies van een bestaande browser (zoals callWith in account-harness.ts).
 function deleteVia(app: ReturnType<typeof appWith>, browser: Browser, id: string): Promise<Response> {
-  const headers = new Headers({ 'sec-fetch-site': 'same-origin', origin: APP_ORIGIN });
+  const headers = new Headers({
+    'content-type': 'application/json',
+    'sec-fetch-site': 'same-origin',
+    origin: APP_ORIGIN,
+  });
   headers.set(required('CLIENT_IP_HEADER'), browser.ip);
   headers.set('cookie', [...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; '));
   return Promise.resolve(app.fetch(new Request(`${APP_ORIGIN}/api/accounts/${id}`, { method: 'DELETE', headers })));
