@@ -45,8 +45,9 @@ draait hem; `--dry-run` toont het plan zonder te schrijven, en bestaat een doel 
      (`--- test/security/fixtures.ts`); zonder die regels is security/AC-4 rood (spec `suite-volgt-contract`).
 3. Een nieuwe resource volgt altijd de volledige straat uit framework §8: de aparte tester schrijft eerst de tests
    (pgTAP per policy, integratie, e2e), zet de declaratie in
-   `test/security/resources.ts` en vult de samples in (tot dan is `pnpm test:db` rood), de developer voegt de velden toe in
-   een nieuwe migratie met kolomgrants en bouwt de handlers. De stappen hieronder gelden dan per bestand.
+   `test/security/resources.ts` en vult de samples in (tot dan is `pnpm test:db` rood), de developer voegt de velden met
+   kolomgrants toe aan de gegenereerde, nog niet gecommitte migratie (een PR bevat hoogstens één nieuwe migratie,
+   `docs/operations/agent-doorloop.md`) en bouwt de handlers. De stappen hieronder gelden dan per bestand.
 
 `pnpm check:new-resource` bewijst in een tijdelijke kopie dat de uitvoer `pnpm gate:fast` haalt, in de template na `app:init`
 (eigen job in CI, niet in elke `gate:fast`; ADR 0073). De generator voegt geen dependency toe: de route-tree komt van de al geïnstalleerde `@tanstack/router-plugin`
@@ -214,7 +215,9 @@ layoutcomponent zit, ziet hij niet en meldt hij als fout; geef de route het layo
 3. **Schema genereren**: `pnpm db:generate` (snapshot en `src/api/db/schema.ts`); nieuwe id-kolom → `db/ids.json`.
 4. **Permissie** en **foutcode**: `src/shared/permissions.ts`, `src/shared/errors.ts`, tekst in `src/web/copy/errors.ts`.
 5. **Contract** (zod, `.strict()`): `src/shared/contracts/accounts.ts`, opgenomen in `src/shared/contracts/index.ts`.
-6. **Route** met `defineRoute` en `tx`: `src/api/routes/accounts.ts`, opgenomen in `src/api/app.ts`. Iets buiten de database
+6. **Integratietests vóór de handler** (R-WERK-04; bij een nieuwe of verruimde permissie schrijft de aparte tester ze, anders
+   de developer eerst zelf), zie stap 7.
+   **Route** met `defineRoute` en `tx`: `src/api/routes/accounts.ts`, opgenomen in `src/api/app.ts`. Iets buiten de database
    via `ctx.services`: `src/api/services.ts`. Een lijstroute decodeert de cursor met `decodeListCursor` en maakt `q` geschikt voor `ilike`
    met `containsPattern`, beide uit `#core/api/route/list-query.ts`; een eigen kopie weigert de lintregel `lijstquery`.
 7. **Integratietests** (verboden rol, beheerrol zonder MFA, ongeldige input, ACs): `test/api/accounts.int.test.ts` met de testkit
