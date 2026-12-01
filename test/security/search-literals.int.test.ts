@@ -57,6 +57,34 @@ test(
   LANG,
 );
 
+test(
+  'security/AC-16: weigering van % wordt gemeld en _ en de gewone zoekterm worden aangevraagd',
+  async () => {
+    const [create, lijst, ...overigeRoutes] = EIGENAAR_ROUTES;
+    const { contract } = lijst;
+    const q = contract.input.shape.q.unwrap().refine((term) => term !== '%');
+    const input = contract.input.extend({ q: q.optional() });
+    const lijstZonderProcentzoekterm = defineRoute(defineContract({ ...contract, input }), lijst.handler);
+    const probe = await openEigenaarProbe();
+    try {
+      const opzet = probe.opzet([create, lijstZonderProcentzoekterm, ...overigeRoutes]);
+      const gewoneZoekterm = opzet.resources['security_probes']?.sample.create['label'];
+      if (typeof gewoneZoekterm !== 'string') throw new Error('Probe-zoekterm ontbreekt');
+      const { problemen, zoektermen } = await zoekUitkomst(opzet, contract.path);
+
+      expect(problemen).toStrictEqual([
+        `security_probes: zoekterm '%' wordt geweigerd door het lijstcontract '${contract.method} ${contract.path}'`,
+      ]);
+      expect(zoektermen).not.toContain('%');
+      expect(zoektermen).toContain('_');
+      expect(zoektermen).toContain(gewoneZoekterm);
+    } finally {
+      await probe.sluit();
+    }
+  },
+  LANG,
+);
+
 test.each([
   { omschrijving: 'zonder % en _', label: 'beveiligingstest-andere-rij' },
   { omschrijving: 'met alleen witruimte', label: '   ' },

@@ -450,12 +450,12 @@ async function stuur(
   return ctx.o.zend(wie, { ...splitsLabel(label), params, invoer: doel.invoer ?? {} });
 }
 
-async function maakRij(ctx: Context, wie: Wie, invoer: Readonly<Record<string, unknown>>): Promise<void> {
-  const antwoord = await stuur(ctx, wie, { actie: 'create', invoer });
+async function maakRij(ctx: Context, wie: Wie, sample: 'create' | 'createTweede'): Promise<void> {
+  const antwoord = await stuur(ctx, wie, { actie: 'create', invoer: ctx.regel.sample[sample] });
   const gelezen = idSchema.safeParse(antwoord.json);
   if (antwoord.status !== 200 || !gelezen.success) {
     throw new Error(
-      `${ctx.naam}: ${wie} kon geen rij maken (${String(antwoord.status)} ${antwoord.tekst.slice(0, 160)})`,
+      `${ctx.naam}: ${wie} kon geen rij maken met sample.${sample} (${String(antwoord.status)} ${antwoord.tekst.slice(0, 160)})`,
     );
   }
   if (ctx.ids[wie].includes(gelezen.data.id)) throw new Error(`${ctx.naam}: create gaf tweemaal hetzelfde id`);
@@ -518,8 +518,8 @@ async function bereid(o: EigenaarOpzet, naam: string): Promise<Context> {
   if (lijstLabel !== regel.lijst) throw new Error(`${naam}: lijst '${regel.lijst}' is niet de list-route`);
   const ctx: Context = { o, naam, regel, kaart, lijstQ: lijstQVan(o, naam, lijstLabel), ids: { A: [], B: [] } };
   for (const wie of ['A', 'B'] as const) {
-    await maakRij(ctx, wie, regel.sample.create);
-    await maakRij(ctx, wie, regel.sample.createTweede);
+    await maakRij(ctx, wie, 'create');
+    await maakRij(ctx, wie, 'createTweede');
   }
   return ctx;
 }
