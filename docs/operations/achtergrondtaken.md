@@ -5,7 +5,7 @@ Runbook bij ADR 0050 en de spec [achtergrondtaken](../template/specs/achtergrond
 dus met meer instanties draait een batch van een taak er hooguit één tegelijk. Core-taken (`CORE_JOB_KEYS`,
 `src/core/api/jobs/lock.ts`): `core.purge_auth` (nummer 1, `purgeExpired()` als `auth_service`) en `core.purge` (nummer 2,
 `app.purge_expired` als `app_jobs`), elke minuut (`JOBS_INTERVAL_SECONDS`), de eerste ronde direct na de start; en
-`core.mail` (nummer 3, de mail-outbox als `app_jobs`, elke 5 s; runbook [mail-outbox](mail-outbox.md)). Taken van de app
+`core.mail` (nummer 3, de mail-outbox als `app_jobs`, elke 5 s (`MAIL_JOBS_INTERVAL_SECONDS`); runbook [mail-outbox](mail-outbox.md)). Taken van de app
 hebben een nummer vanaf 100 en heten bij voorkeur `app.<naam>`; hoe je er een toevoegt staat in het gouden pad,
 "Een achtergrondtaak toevoegen" (`docs/gouden-pad.md`).
 

@@ -179,10 +179,12 @@ wijzigen (spec [achtergrondtaken](template/specs/achtergrondtaken.md), "Uitbreid
    `job` in `db/tests/functies.sql`, plus een pgTAP-test. Een `select` rechtstreeks op een app-tabel geeft `42501`
    (runbook, `errorClass`).
 4. **Gedrag**: één batch per `withJob`-aanroep, idempotent (een afgebroken batch rolt terug en komt de volgende ronde
-   terug); stop met nieuwe batches als `signal.aborted` is (`drainBatches` uit `src/core/api/jobs` doet dat); log alleen via
-   `log`, zonder gegevens, nooit met `console`. Geef `signal` door aan elke aanroep van een externe dienst, zodat stoppen
-   niet op een trage verbinding wacht. Mail gaat niet inline maar via de outbox (R-JOB-05; `app.enqueue_mail` kent alleen
-   de core-soorten, een app-mailsoort krijgt een eigen security definer).
+   terug); stop met nieuwe batches als `signal.aborted` is (`drainBatches(batch, { signal, batchSize })` uit
+   `src/core/api/jobs` doet dat, maar alleen met `signal`); log alleen via `log`, zonder gegevens, nooit met `console`.
+   Geef `signal` door aan elke aanroep van een externe dienst, zodat stoppen niet op een trage verbinding wacht.
+   **Mail vanuit een app-taak bestaat nog niet**: de taak `core.mail` verstuurt alleen de core-soorten (`sendCoreMail`,
+   `src/core/api/auth/core-mail.ts`; een andere soort mislukt definitief met `INTERNAL_ERROR`). Moet een app-taak mailen,
+   vraag dan eerst een besluit van de eigenaar.
 5. **Tests**: een unit-test van `run` met een nep-`withJob`, en een integratietest (`*.int.test.ts`) van de functie als
    `app_jobs`.
 
