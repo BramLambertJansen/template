@@ -246,9 +246,9 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
   met `--json` heeft elke spec `{ spec, status, stand, gebouwd, levend }`. De toets roept de pure functie `specs(lezer, map)`
   aan met een lezer in het geheugen (met `boom`), niet de CLI. Toets: `test/rails/ac-dekking.test.ts` (nieuw)
 - **gebouwd-zonder-nummer/AC-26** — Gegeven een werkmap zonder merge-base met `origin/main` (ook een ondiepe kloon), wanneer
-  `pnpm ratchet` en `check:roadmap` draaien, dan geven AC-18, AC-19, AC-21 en AC-24 geen overtreding, bevat
-  `docsMeldingen` precies één melding die met `let op: geen merge-base met origin/main; de krimpcontrole` begint, met de
-  tekst uit Hergebruik en UX, houdt `check:roadmap` zijn bestaande melding
+  `pnpm ratchet` en `check:roadmap` draaien, dan geven AC-18, AC-19, AC-21 en AC-24 geen eigen overtreding, geeft
+  `docsKrimp` lokaal en in CI de strikte overtreding `docs:normen:geen-basis` met de tekst uit spec gate-basis en
+  bevat `docsMeldingen` geen melding zonder basis meer, houdt `check:roadmap` zijn bestaande melding
   `roadmap:basis`, en geven AC-16, AC-22, AC-23 en AC-25 dezelfde uitslag als met merge-base.
   Toets: `test/rails/ac-dekking-basis.test.ts` (nieuw)
 - **gebouwd-zonder-nummer/AC-27** — Gegeven de repo na de bouw, wanneer een test de boom leest, dan bestaan
