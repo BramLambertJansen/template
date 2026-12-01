@@ -241,7 +241,7 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
       [`repos/${REPO}/pulls/7/files`]: [{ filename: 'src/web/x.tsx', status: 'modified' }],
       [`repos/${REPO}/compare/${MAIN}...${HEAD}`]: { behind_by: 0 },
       [`repos/${REPO}/commits/${HEAD}/check-runs`]: { check_runs: VEREIST.map((naam) => check(naam, HEAD)) },
-      [`repos/${REPO}/commits/${MAIN}/check-runs`]: { check_runs: [check('gate:fast', MAIN)] },
+      [`repos/${REPO}/commits/${MAIN}/check-runs?filter=all`]: { check_runs: [check('gate:fast', MAIN)] },
       [`repos/${REPO}/issues/7/comments`]: [
         { user: { login: 'BramLambertJansen' }, body: `Review ${HEAD}: geen blokkerende bevindingen` },
       ],
@@ -300,7 +300,7 @@ describe('templateregime/AC-7 pnpm pr:merge zonder inhoudstoets', () => {
   });
 
   test('templateregime/AC-7: pr:merge weigert nog steeds als main niet groen is', () => {
-    const rood = zet(`commits/${MAIN}/check-runs`, {
+    const rood = zet(`commits/${MAIN}/check-runs?filter=all`, {
       check_runs: [check('gate:fast', MAIN, { conclusion: 'failure' })],
     });
     expect(redenen(rood)).toMatch(/main is niet groen/);

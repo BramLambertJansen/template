@@ -225,7 +225,9 @@ export function beoordeelMerge(api, { repo, nummer, head }) {
     ...prRedenen(pull, { repo, head }),
     ...padRedenen(api, { repo, nummer, mainSha, gates }),
     ...checkRedenen(alle(api, `repos/${repo}/commits/${head}/check-runs`, 'check_runs'), { names: vereist, sha: head }),
-    ...mainRedenen(alle(api, `repos/${repo}/commits/${mainSha}/check-runs`, 'check_runs'), {
+    // filter=all: ook eerdere pogingen van een herstarte check, zodat een rode eerste poging zichtbaar blijft (GitHub geeft
+    // zonder filter alleen de laatste poging per naam; mainRedenen kiest zelf de laatste en kijkt naar eerdere rode).
+    ...mainRedenen(alle(api, `repos/${repo}/commits/${mainSha}/check-runs?filter=all`, 'check_runs'), {
       names: vereist,
       sha: mainSha,
     }),

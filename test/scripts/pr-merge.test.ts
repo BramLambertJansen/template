@@ -45,7 +45,7 @@ function goed(): Wereld {
     },
     [`repos/${REPO}/pulls/7/files`]: [{ filename: 'src/web/x.tsx', status: 'modified' }],
     [`repos/${REPO}/commits/${HEAD}/check-runs`]: { check_runs: VEREIST.map((n) => check(n, HEAD)) },
-    [`repos/${REPO}/commits/${MAIN}/check-runs`]: { check_runs: [check('gate:fast', MAIN)] },
+    [`repos/${REPO}/commits/${MAIN}/check-runs?filter=all`]: { check_runs: [check('gate:fast', MAIN)] },
     // GEWIJZIGD (agent-samenvoegen AC-4, ADR 0093): de endpoints van de grenscontrole (templateregime AC-14) zijn weg.
   };
 }
@@ -123,19 +123,21 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
     ],
     [
       'main rood',
-      zet(`commits/${MAIN}/check-runs`, { check_runs: [check('gate:fast', MAIN, { conclusion: 'failure' })] }),
+      zet(`commits/${MAIN}/check-runs?filter=all`, {
+        check_runs: [check('gate:fast', MAIN, { conclusion: 'failure' })],
+      }),
       /main is niet groen/,
     ],
     [
       'main loopt nog',
-      zet(`commits/${MAIN}/check-runs`, {
+      zet(`commits/${MAIN}/check-runs?filter=all`, {
         check_runs: [check('gate:fast', MAIN, { status: 'in_progress', conclusion: null })],
       }),
       /main is niet groen/,
     ],
     [
       'main zonder checks',
-      zet(`commits/${MAIN}/check-runs`, { check_runs: [] }),
+      zet(`commits/${MAIN}/check-runs?filter=all`, { check_runs: [] }),
       /geen verplichte check op de kop van main/,
     ],
   ])('%s', (_naam, aanpassing, reden) => {
