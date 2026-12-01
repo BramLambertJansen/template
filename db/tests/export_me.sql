@@ -178,9 +178,10 @@ select ok(
 
 -- ===== privacy/AC-5: het masker op auditregels =====
 select is(
+  -- Vijf: de vier regels hierboven plus core.role.assign uit app.assign_role('exp-a', 'user') in de seed (zonder actor).
   (select jsonb_array_length(e -> 'audit') from export_a),
-  4,
-  'app.export_me: audit bevat de vier regels met A als actor of als doelaccount, niet de regel van C over B (privacy/AC-5)'
+  5,
+  'app.export_me: audit bevat de vijf regels met A als actor of als doelaccount, niet de regel van C over B (privacy/AC-5)'
 );
 select is(
   pg_temp.audit_item((select e from export_a), 'core.account.block', 'account'),
