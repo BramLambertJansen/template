@@ -262,8 +262,10 @@ Afgedwongen door: `scripts/doctor.sh`, `test/rails/excluded-commands.test.ts`, `
 
 ## 11a. Repo-structuur
 
+Afgedwongen door: check-docs voor de lagen onder `src/` uit R-ARCH-10, in de template (`test/rails/check-docs-mapindeling.test.ts`).
+
 - **R-ARCH-09** `pnpm new:resource <naam>` genereert contract, 501-routes, permissies, migratie, `queries.ts`, scherm, route volgens gouden pad; schrijft niets als doel bestaat (0047)
-- **R-ARCH-10** Mapindeling: `src/core/` template (`api/` route, db, auth, http, obs, dev, mail, env; `web/` ui, styles, lib, copy; `shared/` can, errors, limits, ids, assert, unsafeCast, Cents, cursor); `src/web/` routes, features, ui, styles, lib, copy, dev; `src/api/` app, kit, server, routes, domain, mail, db (gegenereerd); `src/shared/` contracts, schemas, app, permissions, roles, errors, limits, ids (vanaf de eerste resource), audit; `deploy/<host>/` adapter per app; `db/` docker, init, migrations, tests, snapshot, ids; `e2e/` Playwright; `test/` tests buiten de broncode; `rails/hooks/` hookbron (`.claude/hooks/` zijn stubs); `scripts/` met `scripts/kit/` (gate-register, feiten, ratchet, checks); `.kit/` ratchet-baseline; `designs/` optioneel; `docs/`; `.claude/`; `.github/` (0040, 0045)
+- **R-ARCH-10** Mapindeling, per laag de mappen en modules op het eerste niveau: `src/core/` template met `src/core/api/` route, db, auth, http, obs, dev, mail, env, errors, server, jobs, outbound, integrations, storage, privacy; `src/core/web/` ui, styles, lib, copy; `src/core/shared/` can, errors, limits, ids, assert, unsafe-cast (`unsafeCast`), money (`Cents`), cursor, contract, list-search, request-id, roles, audit, template-version; `src/web/` routes, features, ui, styles, lib, copy, dev, public; `src/api/` app, kit, server, services, env, login-policy, privacy, routes, domain, integrations, jobs, mail, dev, db (gegenereerd); `src/shared/` contracts, schemas, app, permissions, roles, errors, limits, ids (vanaf de eerste resource), audit; `deploy/<host>/` adapter per app; `db/` docker, init, migrations, tests, snapshot, ids; `e2e/` Playwright; `test/` tests buiten de broncode; `rails/hooks/` hookbron (`.claude/hooks/` zijn stubs); `scripts/` met `scripts/kit/` (gate-register, feiten, ratchet, checks); `.kit/` ratchet-baseline; `designs/` optioneel; `docs/`; `.claude/`; `.github/` (0040, 0045)
 
 ## 12. Fasering
 
