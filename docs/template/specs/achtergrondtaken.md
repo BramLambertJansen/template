@@ -20,7 +20,7 @@ in plaats van `select` op `app.retention`, `delete` binnen de termijn geeft 0 ri
 2026-10-21 in de geaccepteerde ADR's [0050](../adr/0050-achtergrondtaken-en-mail-outbox.md) punt 1–3 en 5,
 [0051](../adr/0051-audit-log-en-avg.md) punt 5 en 14, en het eigenaarbesluit over readiness (OV-C4, 2026-11-11) in
 [0049](../adr/0049-readiness-en-productie-image.md) punt 3. Een aparte wijzigings-ADR vóór deel C is daarom niet meer nodig
-(herziening 2026-11-26, zie "Open vragen voor de eigenaar").
+(herziening 2026-11-26, zie "Open vragen").
 
 ## Doel
 
@@ -36,7 +36,7 @@ hierboven), C bouwt op B en D op C, en elk deel houdt zijn eigen acceptatiecrite
 |---|---|---|---|---|
 | **A — bewaarcatalogus** | 5 | migratie `app.retention`, `app.retention_cutoff(regclass)`, een rij per bestaande tabel, delete-policy en rij-trigger op `app.audit_log`, restrictieve delete-policy op `app.rate_limits`, invariant, generator-template | — (audit log is gebouwd) | AC-1 t/m AC-10 |
 | **B — rol `app_jobs`** | 6 | `db/init/01-roles.sql`, migratie met `usage`, verplichte env `JOBS_DATABASE_URL` met demo-wachtwoord, klasse `job` in de functiecatalogus, invarianten, runbook voor alle rollen, framework §6 | A | AC-11 t/m AC-18 |
-| **C — runner** | 7 | `src/core/api/jobs/` (register, `startJobs`, `runJobsOnce`), `withJob()` (try- en wachtende variant) en `checkJobsDatabase()` in `src/core/api/db`, opstartcontrole en stopvolgorde in `runServer`/`composeServer` (`src/core/api/server.ts`, `src/core/api/server/compose.ts`), exportlijsten | B | AC-19 t/m AC-29, AC-44 |
+| **C — runner** | 7 | `src/core/api/jobs/` (register, `startJobs`, `runJobsOnce`), `withJob()` (try- en wachtende variant) en `checkJobsDatabase()` in `src/core/api/db`, opstartcontrole en stopvolgorde in `runServer`/`composeServer` (`src/core/api/server.ts`, `src/core/api/server/compose.ts`), exportlijsten | B | AC-19 t/m AC-29, AC-44; één stopdeadline (review 2026-12-01): AC-46 t/m AC-48 |
 | **D — opruimen** | 8 | migratie `app.purge_expired` en `app.retention_targets` (klasse `job`), `purgeExpired()` in `src/core/api/auth`, `AUTH_RATE_LIMIT_WINDOW_SECONDS` en `AUTH_RATE_LIMIT_KEEP_SECONDS`, de twee core-taken | A, C | AC-30 t/m AC-43 |
 
 ## Rollen en wie wat ziet
@@ -169,8 +169,21 @@ hierboven), C bouwt op B en D op C, en elk deel houdt zijn eigen acceptatiecrite
   - `coreJobs({ purgeExpired })` levert de twee core-taken van deel D.
 - **Koppeling** (`runServer` in `src/core/api/server.ts` geeft de onderdelen mee, `composeServer` in `src/core/api/server/compose.ts` koppelt):
   `ServerConfig` krijgt een optioneel veld `jobs` (de taken van de app). `start()`: `checkJobsDatabase()` → `startServer` → `startJobs`.
-- **Stoppen**: `onStopped` roept eerst `jobs.stop()` aan (geen nieuwe ronde of batch; wacht op de lopende batch), daarna `closeDatabase()` en
-  `auth.closePool()`. Alles binnen `SHUTDOWN_TIMEOUT_MS` (`closeWithin`, `src/core/api/http/serve.ts`).
+- **Stoppen** (één deadline; bevinding `shutdown-timeout-applied-twice`, review 2026-12-01): bij het signaal begint één deadline van
+  `SHUTDOWN_TIMEOUT_MS` voor het hele stoppen (`startServer`, `src/core/api/http/serve.ts`). Tegelijk start de drain (geen nieuwe
+  verbindingen, lopende requests maken af) en `onStopping`: `jobs.stop()` (geen nieuwe ronde of batch; wacht op de lopende batch).
+  `onStopped` sluit `closeDatabase()` en `auth.closePool()` en start zodra de drain afgerond is én `onStopping` afgerond is (gelukt of
+  mislukt), of uiterlijk op de deadline: een `onStopping` die hangt (een SMTP-verzending, een onbereikbare database) houdt het stoppen
+  niet langer op dan de deadline. `onStopped` wordt altijd precies één keer aangeroepen, ook als er geen tijd over is, en krijgt de
+  resttijd tot de deadline (`closeWithin(max(0, rest))`). Op de deadline worden lopende verbindingen verbroken; daarmee is de drain
+  afgerond. Het sluiten telt als geslaagd als `onStopped` binnen de resttijd afgerond is; bij resttijd 0 is dat alleen een
+  `onStopped` die meteen (zonder I/O) afrondt, dus met echte pools eindigt een request dat tot de deadline hangt in de deadlinefout.
+  Die fout is `bronnen niet gesloten binnen <n> ms`, met `<n>` = `shutdownTimeoutMs` (de hele deadline, niet de resttijd); een
+  hangende batch rolt terug als het proces eindigt. Foutvoorrang: faalt `onStopping`, dan geeft `stop()` die fout (na `onStopped`);
+  anders, is de deadline verstreken, de deadlinefout; anders de fout van `onStopped`. `stop()` is idempotent: een tweede signaal start geen tweede
+  deadline en roept `onStopping` en `onStopped` niet opnieuw aan. `onStopping` is optioneel in `ServeOptions`; zonder blijft de
+  volgorde drain → `onStopped`. `composeServer` leest `runner.jobs` pas bij het stoppen (de runner start na `startServer`), en
+  `onStopped` stopt de jobs niet zelf.
 - **Uitbreidingsplek**: een app registreert eigen taken met `jobs` in de `runServer`-aanroep van `src/api/server.ts`, zonder core te
   wijzigen (core-test, R-ARCH-02).
 
@@ -218,6 +231,14 @@ hierboven), C bouwt op B en D op C, en elk deel houdt zijn eigen acceptatiecrite
 
 n.v.t. — geen routes, permissies of foutcodes. Databasefouten van een taak gaan niet naar een client: ze worden gelogd. 22023 en 42501
 uit de functies zijn fouten in de servercode.
+
+## Koppeling
+
+n.v.t. — geen externe dienst; de taken draaien in het eigen proces tegen de eigen database.
+
+## Kopieer de vorm van
+
+n.v.t. — deel A t/m D zijn gebouwd; de vorm staat in de bestanden die "Raakt ook" en het testplan noemen.
 
 ## Hergebruik en UX
 
@@ -310,6 +331,20 @@ uit de functies zijn fouten in de servercode.
   `api_user`. Toets: `test/jobs/startup-check.int.test.ts`, `src/core/api/server/compose-jobs.test.ts`
 - **jobs/AC-45** — Vervallen door ADR 0049 (punt 3, eigenaarbesluit 2026-11-11: readiness hangt niet aan de jobs-verbinding). Was:
   `pingAll` en een tweede readiness-ping als `app_jobs`.
+- **jobs/AC-46** — Eén deadline (`shutdownTimeoutMs` T, in de test minstens 200 ms): houdt een request tot na de deadline vast en
+  hangt het sluiten van de bronnen, dan faalt `stop()` met `bronnen niet gesloten binnen T ms` binnen T + 100 ms na `stop()`, niet
+  na 2T. Laat het request op T/2 los en hangt het sluiten, dan faalt `stop()` ook binnen T + 100 ms, niet na 1,5T. Een request dat
+  tot na de deadline loopt terwijl het sluiten slaagt: `onStopped` wordt één keer aangeroepen en `stop()` slaagt.
+  Toets: `src/core/api/http/serve-deadline.test.ts`
+- **jobs/AC-47** — `onStopping` start bij `stop()`, terwijl een request nog loopt; `onStopped` start pas als de drain en `onStopping`
+  allebei afgerond zijn (een `onStopping` die vroeg faalt, laat `onStopped` toch op de drain wachten). Faalt `onStopping`, dan draait
+  `onStopped` toch en geeft `stop()` de fout van `onStopping`. Een `onStopping` die nooit eindigt: `stop()` is binnen T + 100 ms
+  afgelopen met de deadlinefout en `onStopped` is één keer aangeroepen. Een tweede `stop()` roept `onStopping` en `onStopped` niet
+  opnieuw aan en verschuift de deadline niet. Zonder `onStopping` start `onStopped` na de drain, zoals voorheen.
+  Toets: `src/core/api/http/serve-deadline.test.ts`
+- **jobs/AC-48** — `composeServer` geeft `jobs.stop()` als `onStopping` en het sluiten van `closeDatabase()` en `auth.closePool()` als
+  `onStopped` mee aan `startServer`; `onStopped` roept `jobs.stop()` niet aan, en de pools sluiten pas nadat `jobs.stop()` afgerond
+  is. Toets: `src/core/api/server/compose-jobs.test.ts`
 
 ### Deel D — opruimen
 
@@ -362,7 +397,7 @@ uit de functies zijn fouten in de servercode.
 | Alleen `app_jobs` kan niet verbinden bij opstart (verkeerde `JOBS_DATABASE_URL`, wachtwoord niet geroteerd) | opstartcontrole faalt, de server start niet, het proces stopt (AC-44, ADR 0049 punt 3) | — |
 | Alleen `app_jobs` kan later niet verbinden (storing, verbindingslimiet van de rol) | taak faalt, gelogd per ronde; readiness blijft 200 (ADR 0049 punt 3); volgende ronde opnieuw | — |
 | `JOBS_DATABASE_URL` met de gegevens van een andere rol | opstartcontrole faalt op `session_user`, het proces stopt; `withJob` weigert ook op de rolcontrole (AC-19, AC-44) | — |
-| SIGTERM tijdens een batch | runner maakt de batch af, start niets nieuws, daarna pools dicht; na `SHUTDOWN_TIMEOUT_MS` afgebroken (rollback) | — |
+| SIGTERM tijdens een batch | runner maakt de batch af en start niets nieuws, tegelijk met het afmaken van lopende requests; daarna pools dicht; alles samen hooguit `SHUTDOWN_TIMEOUT_MS`, daarna afgebroken (rollback) (AC-46, AC-47) | — |
 | Migratie voegt een tabel toe zonder rij in `app.retention` | `pnpm test:db` faalt op de invariant | — |
 | App verkort de termijn van de audit log onder 1 jaar | invariant regel 5 faalt; vraagt review van de eigenaar | — |
 | Rij in `app.retention` voor een tabel die later verdwijnt | invariant regel 2 faalt tot de rij weg is | — |
@@ -399,6 +434,14 @@ Beschermde paden (framework §10; eigenaarakkoord nodig, label `gate-wijziging` 
 - **Deel D:** `src/core/api/auth/` (nieuw `purge.ts`, `auth.ts`, `options.ts`), `src/core/shared/limits.ts` (`MAX_PURGE_BATCH`,
   `MAX_PURGE_BATCHES_PER_ROUND`, `AUTH_RATE_LIMIT_WINDOW_SECONDS`, `AUTH_RATE_LIMIT_KEEP_SECONDS`), `db/tests/functies.sql` (`app.purge_expired(regclass, integer)` en
   `app.retention_targets()`, beide `job`), nieuw `db/tests/purge_expired.sql`.
+- **Eén stopdeadline (AC-46 t/m AC-48, review 2026-12-01):** `src/core/api/http/serve.ts` (`onStopping` in `ServeOptions`, één
+  deadline, commentaar bij `shutdownTimeoutMs` en `onStopped`), `src/core/api/server/compose.ts` (`onStopping`, commentaar bij de
+  start), `src/core/api/env.ts` (commentaar bij `SHUTDOWN_TIMEOUT_MS`: voor het hele stoppen), nieuw
+  `src/core/api/http/serve-deadline.test.ts`, de twee herschreven tests in `src/core/api/server/compose-jobs.test.ts` (testplan), het
+  commentaar met de opties van `startServer` in `src/core/api/server/compose.test.ts`. Niet beschermd, wel
+  mee: `docs/operations/achtergrondtaken.md` (SIGTERM: tegelijk met de drain, één deadline), `docs/operations/mail-outbox.md` (het
+  sluiten valt binnen dezelfde deadline; een hangende verzending rolt terug), en een changelogfragment (`ServeOptions` krijgt een
+  optioneel veld; gedrag: hooguit één keer `SHUTDOWN_TIMEOUT_MS` in plaats van twee).
 
 Niet beschermd, wel mee: `db/schema.snapshot.sql` en `src/api/db/schema.ts` (gegenereerd, `pnpm db:generate`), `db/ids.json` als
 een nieuwe kolom het vraagt, `CHANGELOG.md`, `docs/roadmap.md` ST-03/ST-05 (stand per deel; vinkje alleen met akkoord),
@@ -413,7 +456,7 @@ een nieuwe kolom het vraagt, `CHANGELOG.md`, `docs/roadmap.md` ST-03/ST-05 (stan
 - Indexen op `better_auth` voor het opruimen (OV-D2): pas na meting.
 - Een scherm of metriek voor taken (ST-10).
 
-## Open vragen voor de eigenaar
+## Open vragen
 
 **Eigenaarbesluit 2026-11-11 over OV-C4:** readiness hangt niet aan de jobs-verbinding; gekozen zijn (b) en (c) zoals OV-C4
 ze hieronder beschrijft: één verbinding als `app_jobs` vóór `startServer` (faalt die, dan stopt het proces) en een logregel per mislukte
@@ -510,6 +553,8 @@ Bewijsmatrix (tester schrijft rood vóór de developer; bij een migratie één `
 | register, nummerbereik, geen overlap, fout gelogd, `runJobsOnce` | unit (nep-`withJob`, nep-timers) | `src/core/api/jobs/runner.test.ts` | AC-24 t/m AC-26, AC-28 |
 | fixture-app met eigen taak; opstartcontrole vóór `startServer` | unit | `src/core/api/server/compose-jobs.test.ts` | AC-29, AC-44 |
 | stopvolgorde met lopende batch | integratie | `test/jobs/shutdown.int.test.ts` | AC-27 |
+| één stopdeadline: hangend request, hangend sluiten, hangende of falende `onStopping`, tweede `stop()` (echte poort, T ≥ 200 ms) | unit | `src/core/api/http/serve-deadline.test.ts` | AC-46, AC-47 |
+| `jobs.stop()` in `onStopping`, pools in `onStopped`, volgorde; de bestaande tests "jobs/AC-44: onStopped wacht eerst op de lopende taak (jobs.stop) en sluit dan pas de pools" en "jobs/AC-44: na onStopped start er geen nieuwe ronde meer" worden herschreven naar `onStopping` (gedrag wijzigt door AC-48, R-TEST-02) | unit | `src/core/api/server/compose-jobs.test.ts` | AC-48 |
 | `checkJobsDatabase()`: slaagt als `app_jobs`, faalt bij geweigerde login en bij een andere rol | integratie | `test/jobs/startup-check.int.test.ts` | AC-44 |
 | `app.retention_targets`, `app.purge_expired`: termijn, batch, weigeringen, rechten | pgTAP | `db/tests/purge_expired.sql` | AC-30 t/m AC-33 |
 | `MAX_PURGE_BATCH` gelijk aan de grens; taak `core.purge` via `app.retention_targets()`, overslaan bij `{ ran: false }` | integratie | `test/jobs/purge.int.test.ts` | AC-39, AC-40, AC-43 |

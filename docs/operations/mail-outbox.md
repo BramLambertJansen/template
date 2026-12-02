@@ -49,8 +49,9 @@ uitnodigen nodig.
 ## Stoppen met een hangende SMTP-verbinding
 
 De SMTP-verbinding heeft geen timeouts (besluit OV-12, `src/core/api/mail/smtp.ts`). Hangt een verzending, dan wacht `stop()`
-van de runner op die ronde en worden de pools pas daarna gesloten. Het sluiten krijgt hooguit `SHUTDOWN_TIMEOUT_MS`
-(`src/core/api/http/serve.ts`); stopt het proces daarna niet, dan stopt de host het hard. Dat is veilig: de geclaimde rij is niet gemarkeerd, de lease verloopt en een volgende ronde (op deze of een
+van de runner op die ronde (tegelijk met de drain van lopende requests) en worden de pools pas daarna gesloten. Wachten en
+sluiten vallen samen binnen één deadline van `SHUTDOWN_TIMEOUT_MS` (`src/core/api/http/serve.ts`): op de deadline sluiten de
+pools toch en de hangende verzending rolt terug als het proces eindigt; stopt het proces daarna niet, dan stopt de host het hard. Dat is veilig: de geclaimde rij is niet gemarkeerd, de lease verloopt en een volgende ronde (op deze of een
 andere instantie) verstuurt de mail opnieuw (at-least-once, hieronder).
 
 ## At-least-once: een mail kan twee keer gaan

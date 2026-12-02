@@ -28,7 +28,8 @@ import { composeServer, type ServerAppDeps } from './compose.ts';
 // - composeServer is synchroon en bouwt alles (ook buildApp) bij de aanroep; het resultaat is { app, start };
 // - ServerAppDeps<Services> wordt geëxporteerd uit ./compose.ts;
 // - start() roept parts.startServer(app, options) aan met de signatuur van startServer uit http/serve.ts: app is een
-//   object met fetch, options = { host, port, shutdownTimeoutMs, onStopped }; start() heeft verder geen vaste returnwaarde;
+//   object met fetch, options = { host, port, shutdownTimeoutMs, onStopping, onStopped }; start() heeft verder geen vaste
+//   returnwaarde;
 // - parts.createMailer(smtpUrl, from) heeft de signatuur van createSmtpMailer; parts.createAuth(config) die van createAuth;
 // - { app } uit het resultaat wordt alleen zonder WEB_DIR gebruikt; met WEB_DIR toetst AC-7 de app die start() doorgeeft.
 

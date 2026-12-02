@@ -238,7 +238,8 @@ describe('jobs/AC-44: opstartcontrole en stopvolgorde', () => {
     await h.parts.startServer.mock.calls[0]?.[1].onStopped();
   });
 
-  test('jobs/AC-44: onStopped wacht eerst op de lopende taak (jobs.stop) en sluit dan pas de pools', async () => {
+  // Gewijzigd door spec achtergrondtaken (één stopdeadline, AC-48; R-TEST-02): jobs.stop() zit in onStopping, onStopped sluit alleen de pools.
+  test('jobs/AC-48: onStopping wacht op de lopende taak (jobs.stop); onStopped sluit alleen de pools, pas na jobs.stop()', async () => {
     let finish: () => void = () => undefined;
     const running = new Promise<void>((resolve) => {
       finish = resolve;
@@ -254,26 +255,67 @@ describe('jobs/AC-44: opstartcontrole en stopvolgorde', () => {
     await settle();
     const options = slow.parts.startServer.mock.calls[0]?.[1];
     if (options === undefined) throw new Error('startServer niet aangeroepen');
+    const { onStopping } = options;
+    if (onStopping === undefined) throw new Error('composeServer geeft geen onStopping mee aan startServer');
 
-    const stopped = options.onStopped();
+    let stoppingDone = false;
+    const stopping = onStopping().then(() => {
+      stoppingDone = true;
+    });
     await vi.advanceTimersByTimeAsync(1000);
+    expect(stoppingDone).toBe(false);
     expect(slow.events).not.toContain('closeDatabase');
     expect(slow.events).not.toContain('closePool');
 
     finish();
-    await stopped;
+    await stopping;
+    expect(slow.events.at(-1)).toBe('job-klaar');
+    expect(slow.events).not.toContain('closeDatabase');
+    expect(slow.events).not.toContain('closePool');
 
-    const after = slow.events.slice(slow.events.indexOf('job-klaar'));
-    expect(after[0]).toBe('job-klaar');
-    expect(after.slice(1).sort()).toStrictEqual(['closeDatabase', 'closePool']);
+    await options.onStopped();
+    const after = slow.events.slice(slow.events.indexOf('job-klaar') + 1);
+    expect(after.sort()).toStrictEqual(['closeDatabase', 'closePool']);
   });
 
-  test('jobs/AC-44: na onStopped start er geen nieuwe ronde meer', async () => {
+  test('jobs/AC-48: onStopped roept jobs.stop() niet aan: de lopende taak wordt niet afgewacht en de pools sluiten', async () => {
+    let finish: () => void = () => undefined;
+    const running = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const h = harness([
+      appJob(async () => {
+        h.events.push('job-start');
+        await running;
+        h.events.push('job-klaar');
+      }),
+    ]);
+    await h.server.start();
+    await settle();
+    const options = h.parts.startServer.mock.calls[0]?.[1];
+    if (options === undefined) throw new Error('startServer niet aangeroepen');
+
+    const closed = options.onStopped();
+    await settle();
+
+    expect(h.events).toContain('closeDatabase');
+    expect(h.events).toContain('closePool');
+    expect(h.events).not.toContain('job-klaar');
+    finish();
+    await closed;
+  });
+
+  test('jobs/AC-48: na onStopping en onStopped start er geen nieuwe ronde meer', async () => {
     const run = vi.fn<JobDefinition['run']>(() => Promise.resolve());
     const h = harness([appJob(run)]);
     await h.server.start();
     await settle();
-    await h.parts.startServer.mock.calls[0]?.[1].onStopped();
+    const options = h.parts.startServer.mock.calls[0]?.[1];
+    const onStopping = options?.onStopping;
+    if (options === undefined || onStopping === undefined)
+      throw new Error('composeServer geeft geen onStopping mee aan startServer');
+    await onStopping();
+    await options.onStopped();
 
     await vi.advanceTimersByTimeAsync(300_000);
 

@@ -34,8 +34,10 @@ logfouten van de runner en de taken af en wacht niet op de logschrijver (`src/co
 
 - **Proces stopt of crasht midden in een batch.** De transactie rolt terug en de lock vervalt met de verbinding. De volgende
   ronde (op deze of een andere instantie) doet de batch opnieuw; opruimen is idempotent. Niets te doen.
-- **SIGTERM tijdens een batch.** De runner start geen nieuwe batch, wacht op de lopende en sluit daarna de pools, binnen
-  `SHUTDOWN_TIMEOUT_MS`; daarna breekt het proces af (rollback, zie hierboven).
+- **SIGTERM tijdens een batch.** De runner stopt tegelijk met de drain van lopende requests: hij start geen nieuwe ronde of
+  batch en wacht op de lopende. Daarna sluiten de pools. Alles samen valt binnen één `SHUTDOWN_TIMEOUT_MS`
+  (`src/core/api/http/serve.ts`, `stopOnce`); hangt de batch tot de deadline, dan sluiten de pools toch, faalt het stoppen
+  met `bronnen niet gesloten binnen <n> ms` en rolt de batch terug als het proces eindigt (zie hierboven).
 - **De server start niet: opstartcontrole faalt.** De server verbindt vóór het starten één keer als `app_jobs` (ADR 0049
   punt 3). Controleer of de rol bestaat, `connect` heeft en of `JOBS_DATABASE_URL` de gegevens van `app_jobs` heeft (niet van
   een andere rol). Readiness (`GET /api/ready`) hangt hier niet van af. Faalt deze controle of het openen van de luisterpoort,
