@@ -1,6 +1,7 @@
 import { useRouter, useRouterState } from '@tanstack/react-router';
 import type { ComponentProps, MouseEvent } from 'react';
 import { cn } from './cn.ts';
+import { followInternalLink } from './internal-link.ts';
 
 interface CurrentLocation {
   readonly pathname: string;
@@ -31,13 +32,7 @@ export function NavLink({ href, className, onClick, ...props }: ComponentProps<'
   const active = useIsActiveHref()(href);
 
   const follow = (event: MouseEvent<HTMLAnchorElement>) => {
-    onClick?.(event);
-    const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
-    const target = event.currentTarget.target;
-    const native = (target !== '' && target.toLowerCase() !== '_self') || event.currentTarget.hasAttribute('download');
-    if (event.defaultPrevented || modified || native) return;
-    event.preventDefault();
-    void router.navigate({ href });
+    followInternalLink(event, onClick, () => void router.navigate({ href }));
   };
 
   return (

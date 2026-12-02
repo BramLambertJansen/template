@@ -77,6 +77,9 @@ const TEXT_PAIRS: readonly [string, string][] = [
   ['--accent-foreground', '--accent'],
   ['--destructive', '--background'],
   ['--destructive', '--card'],
+  // text-link/AC-4: de linkkleur van TextLink.
+  ['--primary', '--background'],
+  ['--primary', '--card'],
   ['--sidebar-foreground', '--sidebar'],
   ['--sidebar-accent-foreground', '--sidebar-accent'],
 ];

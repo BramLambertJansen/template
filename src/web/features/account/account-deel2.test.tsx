@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
+import { textLinkClasses } from '#core/web/ui/text-link.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
@@ -326,6 +327,16 @@ describe('/email-bevestigen', () => {
 
     expect(await screen.findByText('Je e-mailadres is gewijzigd.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Naar Mijn account' }).getAttribute('href')).toBe('/account');
+  });
+
+  test('text-link/AC-7: "Naar Mijn account" is een TextLink: onderstreept, href /account', async () => {
+    show({ path: '/email-bevestigen?token=abc', confirm: { status: 200, body: { stap: 'nieuw' } } });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Bevestigen' }));
+
+    const link = await screen.findByRole('link', { name: 'Naar Mijn account' });
+    expect(link.getAttribute('href')).toBe('/account');
+    expect(link.className.split(' ')).toEqual(expect.arrayContaining(textLinkClasses.split(' ')));
   });
 
   test('AC-11: EMAIL_LINK_INVALID: de spectekst als melding en de knop blijft bruikbaar', async () => {

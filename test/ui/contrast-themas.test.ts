@@ -37,6 +37,9 @@ function textPairs(tokens: Record<string, string>): Pair[] {
     ['--muted-foreground', '--card'],
     ['--destructive', '--background'],
     ['--destructive', '--card'],
+    // text-link/AC-4: de linkkleur van TextLink.
+    ['--primary', '--background'],
+    ['--primary', '--card'],
   ];
   return [...named, ...components, ...extra];
 }
