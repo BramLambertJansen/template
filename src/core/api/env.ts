@@ -293,15 +293,22 @@ export function secret(ctx: EnvContext, options: SecretOptions = {}): z.ZodType<
 
 const appEnvSchema = z.object({ APP_ENV: baseSchema.shape.APP_ENV });
 
+// De omgeving voor een app-schema: een lege waarde telt als niet gezet, net als unsetIfEmpty in het coreschema
+// (`KEY=` in een .env-bestand); een verplichte variabele faalt dan als ontbrekend.
+function appEnvInput(): Record<string, string | undefined> {
+  return Object.fromEntries(Object.entries(process.env).map(([key, value]) => [key, value === '' ? undefined : value]));
+}
+
 // Uitbreidingsplek voor de app (ADR 0040): src/api/env.ts geeft een eigen schema mee, of een functie die een EnvContext krijgt.
+// Een lege waarde telt als niet gezet (appEnvInput).
 // Gewone Error zonder cause en zonder reportInput: een melding bevat nooit een waarde (spec geheimen-in-env).
 export function readEnv<T>(schema: z.ZodType<T> | ((ctx: EnvContext) => z.ZodType<T>)): T {
   if (typeof schema === 'function') {
-    const context = appEnvSchema.safeParse(process.env);
+    const context = appEnvSchema.safeParse(appEnvInput());
     if (!context.success) throw new Error(`Ongeldige omgeving (app-env):\n${describe(context.error)}`);
     return readEnv(schema(new EnvContext(context.data.APP_ENV)));
   }
-  const result = schema.safeParse(process.env);
+  const result = schema.safeParse(appEnvInput());
   if (!result.success) throw new Error(`Ongeldige omgeving (app-env):\n${describe(result.error)}`);
   return result.data;
 }
