@@ -46,7 +46,8 @@ n.v.t. — geen migratie, tabel of grant; de koppeling verandert alleen code.
 
 ## Routes en foutcodes
 
-n.v.t. — geen nieuwe route, permissie of foutcode; de bestaande routes gedragen zich gelijk.
+n.v.t. — geen nieuwe route, permissie of foutcode; de bestaande routes gedragen zich gelijk, behalve in een app met een eigen
+`createServices` die `deps` negeert (zie Ontwerp).
 
 ## Koppeling
 
@@ -87,7 +88,7 @@ De core-test (`src/core/api/server/compose.test.ts`) gebruikt nagebootste `parts
 
 ## Randgevallen
 
-n.v.t. — geen nieuw randgeval buiten het Ontwerp; daar staat het enige (een eigen `createServices` die `deps` negeert).
+n.v.t. — geen randgeval buiten het Ontwerp en de AC's (onder meer een eigen `createServices` die `deps` negeert).
 
 ## Raakt ook
 
