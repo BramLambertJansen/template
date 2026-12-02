@@ -82,6 +82,7 @@ export const routeClassificatie: Readonly<Record<string, RouteKlasse>> = {
   'POST /accounts/:id/unblock': { scope: 'admin' },
   'POST /accounts/:id/deactivate': { scope: 'admin' },
   'POST /accounts/:id/activate': { scope: 'admin' },
+  'DELETE /accounts/:id': { scope: 'admin' },
   // Bestandsopslag (spec bestandsopslag, deel B): eigen bestanden per gebruiker; een vreemd id geeft NOT_FOUND.
   'POST /files': { scope: 'eigenaar', resource: 'files', actie: 'create' },
   'GET /files': { scope: 'eigenaar', resource: 'files', actie: 'list' },

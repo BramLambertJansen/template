@@ -7,6 +7,7 @@ import { useActivate, useReinvite, useUnblock } from './queries.ts';
 import { AccountStatusDialog } from './account-status-dialog.tsx';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 import { useResetLinkDialog } from './reset-link-dialog.tsx';
+import { useDeleteHost } from './delete-account-dialog.tsx';
 import { useRevokeHost } from './revoke-invitation-dialog.tsx';
 
 type Account = z.output<typeof accountItem>;
@@ -21,15 +22,21 @@ export interface AccountHandlers {
   readonly askRevoke: () => void;
   // Optioneel: een aanroeper zonder resetlink (bijv. een test van de andere maatregelen) laat hem weg; het item blijft staan.
   readonly askResetLink?: (() => void) | undefined;
+  // Optioneel: zonder DeleteAccountHost boven de rij (bijv. een test van de andere maatregelen) ontbreekt "Verwijderen".
+  readonly askDelete?: (() => void) | undefined;
 }
 
 // Spec accountbeheer-uitbreiding: actief "Resetlink sturen", "Blokkeren", "Deactiveren" (in die volgorde); uitgenodigd "Opnieuw
 // uitnodigen" en "Uitnodiging intrekken"; de eigen rij geen uitschakelacties en geen resetlink (eigen wachtwoord via /account).
+// Spec privacy, deel C (privacy/AC-18): "Verwijderen" als laatste item bij elk account behalve het eigen.
 export function itemsFor(account: Account, isOwn: boolean, handlers: AccountHandlers): readonly MenuItem[] {
+  const remove: readonly MenuItem[] =
+    handlers.askDelete === undefined ? [] : [{ label: copy.accounts.delete, onSelect: handlers.askDelete }];
   if (account.status === 'uitgenodigd') {
     return [
       { label: copy.accounts.reinvite, onSelect: handlers.reinvite },
       { label: copy.accounts.revoke, onSelect: handlers.askRevoke },
+      ...(isOwn ? [] : remove),
     ];
   }
   if (isOwn) return [];
@@ -43,6 +50,7 @@ export function itemsFor(account: Account, isOwn: boolean, handlers: AccountHand
     account.gedeactiveerd
       ? { label: copy.accounts.activate, onSelect: handlers.activate }
       : { label: copy.accounts.deactivate, onSelect: handlers.askDeactivate },
+    ...remove,
   ];
 }
 
@@ -81,6 +89,8 @@ export function AccountActions({
   const trigger = useRef<HTMLButtonElement>(null);
   // De intrekdialoog staat bij de host (AccountsPage), los van de rijen (spec accountbeheer-uitbreiding, focusvolgorde).
   const revokeHost = useRevokeHost();
+  // De verwijderdialoog staat ook bij een host (spec privacy, deel C); zonder host geen item "Verwijderen".
+  const deleteHost = useDeleteHost();
   const errorText = useErrorText();
   const pending = unblock.isPending || activate.isPending || reinvite.isPending;
   const succeed = (text: string) => {
@@ -125,6 +135,13 @@ export function AccountActions({
       onMessage(null);
       revokeHost(account, trigger);
     },
+    askDelete:
+      deleteHost === null
+        ? undefined
+        : () => {
+            onMessage(null);
+            deleteHost(account, trigger);
+          },
   });
   if (items.length === 0) return null;
   // Ook na een gelukte blokkering of deactivering: de dialoog sluit dan via zijn close-event, dat hier uitkomt.
@@ -142,7 +159,7 @@ export function AccountActions({
         }
         items={items.map((item) => ({ ...item, disabled: busy || pending }))}
       />
-      {/* De intrekdialoog leeft in RevokeInvitationHost, niet in de rij (spec accountbeheer-uitbreiding). */}
+      {/* De intrek- en verwijderdialoog leven in hun host, niet in de rij (spec accountbeheer-uitbreiding, privacy). */}
       <AccountStatusDialog account={account} action={confirming} onClose={close} onChanged={succeed} />
       {resetLink.dialog}
     </>

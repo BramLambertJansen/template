@@ -41,6 +41,11 @@ export const __naamCamel__ListContract = defineContract({
   permission: '__naam__:read',
 });
 
+// Padparameter `:id` (spec resource-generator, AC-1): de kolom is een uuid. `z.uuid()` toetst de vorm, zodat `abc` of
+// `..%2F..%2Fx` VALIDATION geeft vóór de handler en nooit als 500 uit Postgres terugkomt; de pipe naar __Naam__Id houdt de
+// brand in het type. `brandedId` alleen toetst geen vorm, alleen lengte.
+export const __naamCamel__IdParam = z.uuid().pipe(__Naam__Id);
+
 export const __naamCamel__CreateInput = z.object({}).strict();
 
 export const __naamCamel__CreateContract = defineContract({
@@ -51,7 +56,7 @@ export const __naamCamel__CreateContract = defineContract({
   permission: '__naam__:write',
 });
 
-export const __naamCamel__UpdateInput = z.object({ id: __Naam__Id }).strict();
+export const __naamCamel__UpdateInput = z.object({ id: __naamCamel__IdParam }).strict();
 
 export const __naamCamel__UpdateContract = defineContract({
   method: 'PATCH',
@@ -64,7 +69,7 @@ export const __naamCamel__UpdateContract = defineContract({
 export const __naamCamel__DeleteContract = defineContract({
   method: 'DELETE',
   path: '/__naam__/:id',
-  input: z.object({ id: __Naam__Id }).strict(),
+  input: z.object({ id: __naamCamel__IdParam }).strict(),
   output: z.null(),
   permission: '__naam__:write',
 });

@@ -51,8 +51,8 @@ uit "Open vragen". Index op `owner_id`. RLS aan en geforceerd.
 | PATCH | /api/__naam__/:id | __naam__:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 | DELETE | /api/__naam__/:id | __naam__:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 
-Padparameter `:id`: de tabel gebruikt een UUID. Leg vast hoe het gedeelde contract die vorm controleert en vóór de
-handler `VALIDATION` geeft. Het gegenereerde `__Naam__Id` gebruikt `brandedId` en controleert alleen lengte, geen UUID-vorm.
+Padparameter `:id`: de tabel gebruikt een UUID. Het gegenereerde contract controleert de UUID-vorm met
+`__naamCamel__IdParam` (`z.uuid().pipe(__Naam__Id)`): een ongeldige id, ook `..%2F..%2Fx`, geeft `VALIDATION` vóór de handler.
 Beschrijf bij externe aanroepen ook validatie vóór die aanroep en de foutvolgorde van eventuele voor-stappen.
 Neem gecombineerde foutgevallen als acceptatiecriteria op volgens "Padparameters en foutvolgorde" in `docs/gouden-pad.md`.
 
@@ -73,11 +73,14 @@ n.v.t. — geen externe dienst.
 Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je overneemt; `check-docs` controleert het pad.
 
 - `src/api/routes/accounts.ts` — de vorm van een route met `defineRoute`, permissie en foutcodes
+- `src/api/routes/files.ts` — eigen rij verwijderen onder RLS, en wijzigen naar analogie: `.returning()`, 0 rijen is `NOT_FOUND`
+- `src/web/features/files/files-page.tsx` — de lijst met `DataTable` en `loadMore` binnen `AsyncView`
 
 ## Hergebruik en UX
 
-- Bestaande componenten: `PageHeader`, `AsyncView`, `Table`, `ListToolbar` en `useListSearch` voor zoeken en sorteren in de
-  search params (`node scripts/kit/feiten.mjs componenten`).
+- Bestaande componenten: `PageHeader`, `AsyncView` (met `refresh`, zodat een mislukte "Meer laden" de lijst laat staan),
+  `DataTable` met `loadMore`, `ListToolbar` en `useListSearch` voor zoeken en sorteren in de search params
+  (`node scripts/kit/feiten.mjs componenten`).
 - Staten per scherm: laden, leeg, fout, bezig, gelukt, verouderd
 - Alle zichtbare tekst letterlijk: zie "Open vragen".
 - Focusvolgorde en toetsenbord:

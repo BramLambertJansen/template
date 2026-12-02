@@ -1,11 +1,11 @@
+import { sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { assert } from '../../shared/assert.ts';
 import type { UserId } from '../../shared/ids.ts';
 import type { Tx } from '../db/types.ts';
 
 // Privacymechanisme (spec privacy, deel B en C, ADR 0051 punt 10 en 11): de app registreert exporters en verwijderaars in
-// createApp({ privacy }); een route komt er alleen via ctx.privacy bij. Deel B (export) is gebouwd; deleteAccount is nog
-// een stub tot deel C.
+// createApp({ privacy }); een route komt er alleen via ctx.privacy bij.
 
 // Een exporter filtert expliciet op userId, niet alleen via RLS; zijn uitvoer moet door `output` komen (anders INTERNAL_ERROR).
 export interface Exporter<T> {
@@ -39,8 +39,6 @@ export function defineExporter<T>(exporter: Exporter<T>): Exporter<T> {
 export function defineEraser(eraser: Eraser): Eraser {
   return eraser;
 }
-
-const notImplemented = (): Promise<never> => Promise.reject(new Error('not implemented'));
 
 // ctx.privacy in het prepare- en partnerpad, en zonder privacy in createApp: daar is het mechanisme niet beschikbaar
 // (spec privacy, "Registratie (core)").
@@ -90,13 +88,22 @@ async function runExporters(
   return result;
 }
 
+// app.delete_account (rechten, lock, weigeringen, audit, cascade) en daarna elke verwijderaar na elkaar, allemaal in de tx van
+// het request: gooit er één, dan rolt alles terug en maakt onError er INTERNAL_ERROR van (AC-16).
+async function runDelete(erasers: readonly Eraser[], tx: Tx, userId: string): Promise<void> {
+  await tx.execute(sql`select app.delete_account(${userId})`);
+  for (const eraser of erasers) await eraser.run(tx, userId);
+}
+
 // ctx.privacy van één request in het gewone routepad: de tx van het request en het ID van ctx.actor.
-// deleteAccount volgt met deel C; tot dan gooit hij bij aanroep.
 export function createPrivacy(
   config: PrivacyConfig | undefined,
   scope: { readonly tx: Tx; readonly userId: UserId },
 ): PrivacyContext {
   if (config === undefined) return privacyUnavailable;
   assert(scope.userId !== '', 'createPrivacy needs the actor id');
-  return { exportForActor: () => runExporters(config.exporters, scope), deleteAccount: notImplemented };
+  return {
+    exportForActor: () => runExporters(config.exporters, scope),
+    deleteAccount: (userId) => runDelete(config.erasers, scope.tx, userId),
+  };
 }

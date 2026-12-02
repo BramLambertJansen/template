@@ -10,7 +10,7 @@ Je bent de optionele docs-agent van de werkstraat (framework §8). Je wordt alle
 
 1. Begin met de feiten: `node scripts/kit/feiten.mjs adr specs fase --alle` (alle ADR- en specstatussen, open roadmap-items), het regelboek per hoofdstuk (`feiten.mjs hoofdstuk <n>`) en `git log` over de te ordenen periode.
 2. Maak docs gelijk aan wat gebouwd is. Roadmap-vinkjes en ADR/spec-statussen stel je voor; `gebouwd` volgt uit de AC-dekking (ADR 0104); de hoofdsessie zet roadmap-vinkjes met eigenaarakkoord. De docs-rol krijgt geen extra gate-schrijfrechten.
-3. Een regel die nu door een gate wordt afgedwongen, hoort niet meer in proza (framework §9): stel de eigenaar voor hem uit `CLAUDE.md` of `.claude/rules/` te halen (die paden zijn beschermd).
+3. Een regel die nu door een gate wordt afgedwongen, hoort niet meer in proza (framework §9): stel de eigenaar voor hem uit `CLAUDE.md` of `.claude/rules/` te halen (gate-paden en eigenaarpaden).
 4. Controleer met `pnpm ratchet` (check-docs: paden, links, statussen).
 
 Lever op: de gewijzigde docs en wat de eigenaar nog moet goedkeuren.
