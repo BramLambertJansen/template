@@ -131,7 +131,8 @@ function composeFiles(files: ServerFilesConfig, env: Env): FilesConfig {
 
 // Met WEB_DIR (de containerimage) serveert dezelfde server de SPA op dezelfde origin (ADR 0049); lokaal doet Vite dat.
 // Vóór de server: de opstartcontrole als app_jobs (ADR 0049 punt 3); faalt die, dan start de server niet. Na de server: de
-// runner. Bij het stoppen eerst de runner (de lopende batch maakt zijn transactie af), dan de pools.
+// runner. Bij het stoppen loopt de runner (onStopping: de lopende batch maakt zijn transactie af) tegelijk met de drain, daarna
+// sluiten de pools (onStopped); alles binnen één SHUTDOWN_TIMEOUT_MS (spec achtergrondtaken, deel C "Stoppen").
 interface StartDeps {
   readonly parts: ServerParts;
   readonly env: Env;
@@ -158,8 +159,11 @@ function createStart({ parts, env, auth }: StartDeps, webApp: App, jobs: JobsCon
         host: env.apiHost,
         port: env.apiPort,
         shutdownTimeoutMs: env.shutdownTimeoutMs,
-        onStopped: async () => {
+        // runner.jobs pas bij het stoppen lezen: de runner start na startServer.
+        onStopping: async () => {
           await runner.jobs?.stop();
+        },
+        onStopped: async () => {
           await Promise.all([parts.closeDatabase(), auth.closePool()]);
         },
       });

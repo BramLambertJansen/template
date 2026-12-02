@@ -10,9 +10,13 @@ interface Fetchable {
 export interface ServeOptions {
   readonly host: string;
   readonly port: number;
-  // Hoe lang lopende requests na SIGTERM mogen doorlopen; daarna worden hun verbindingen verbroken.
+  // Eén deadline voor het hele stoppen (spec achtergrondtaken, deel C "Stoppen"): drain, onStopping en onStopped samen. Op de
+  // deadline worden lopende verbindingen verbroken.
   readonly shutdownTimeoutMs: number;
-  // Na de laatste request: databasepools en andere bronnen sluiten; composeServer (src/core/api/server/compose.ts) geeft ze mee.
+  // Start bij stop(), tegelijk met de drain (bijv. de runner van achtergrondtaken laten afronden); optioneel.
+  readonly onStopping?: () => Promise<void>;
+  // Na de drain en onStopping (gelukt of mislukt), uiterlijk op de deadline; altijd precies één keer, met de resttijd tot de
+  // deadline: databasepools en andere bronnen sluiten; composeServer (src/core/api/server/compose.ts) geeft ze mee.
   readonly onStopped: () => Promise<void>;
   // Standaard SIGTERM (containerhost) en SIGINT (Ctrl+C); tests geven een lege lijst.
   readonly signals?: readonly NodeJS.Signals[];
@@ -37,43 +41,109 @@ function listen(server: Server, options: ServeOptions): Promise<number> {
   });
 }
 
-// Geen nieuwe verbindingen, lopende requests afmaken (hooguit timeoutMs).
-function drain(server: Server, timeoutMs: number): Promise<void> {
+// Geen nieuwe verbindingen, lopende requests afmaken; de deadline verbreekt wat dan nog loopt.
+function drain(server: Server): Promise<void> {
   return new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      console.warn(`API: lopende requests na ${String(timeoutMs)} ms afgebroken`);
-      server.closeAllConnections();
-    }, timeoutMs);
     server.close(() => {
-      clearTimeout(timer);
       resolve();
     });
     server.closeIdleConnections();
   });
 }
 
-// Een onbereikbare database mag het stoppen niet ophouden: het sluiten van de bronnen krijgt dezelfde timeout.
-async function closeWithin(close: () => Promise<void>, timeoutMs: number): Promise<void> {
+function deadlineError(shutdownTimeoutMs: number): Error {
+  return new Error(`bronnen niet gesloten binnen ${String(shutdownTimeoutMs)} ms`);
+}
+
+// Een onbereikbare database mag het stoppen niet ophouden: het sluiten krijgt de resttijd tot de deadline; de fout noemt de
+// hele deadline.
+async function closeWithin(close: () => Promise<void>, restMs: number, shutdownTimeoutMs: number): Promise<void> {
   let timer: NodeJS.Timeout | undefined;
   const timedOut = new Promise<'timeout'>((resolve) => {
     timer = setTimeout(() => {
       resolve('timeout');
-    }, timeoutMs);
+    }, restMs);
   });
   try {
     const outcome = await Promise.race([close().then(() => 'closed' as const), timedOut]);
-    if (outcome === 'timeout') throw new Error(`bronnen niet gesloten binnen ${String(timeoutMs)} ms`);
+    if (outcome === 'timeout') throw deadlineError(shutdownTimeoutMs);
   } finally {
     clearTimeout(timer);
   }
 }
 
+type Outcome = { readonly ok: true } | { readonly ok: false; readonly error: unknown };
+
+// Vangt ook een synchrone fout; wijst nooit af, zodat een vroege fout geen onverwerkte afwijzing wordt.
+async function settle(run: () => Promise<void>): Promise<Outcome> {
+  try {
+    await run();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error };
+  }
+}
+
+interface Deadline {
+  readonly reached: Promise<'deadline'>;
+  readonly restMs: () => number;
+  readonly cancel: () => void;
+}
+
+function startDeadline(timeoutMs: number, onReached: () => void): Deadline {
+  const end = performance.now() + timeoutMs;
+  let timer: NodeJS.Timeout | undefined;
+  const reached = new Promise<'deadline'>((resolve) => {
+    timer = setTimeout(() => {
+      onReached();
+      resolve('deadline');
+    }, timeoutMs);
+  });
+  return {
+    reached,
+    restMs: () => Math.max(0, end - performance.now()),
+    cancel: () => {
+      clearTimeout(timer);
+    },
+  };
+}
+
+// Eén deadline (spec achtergrondtaken, deel C "Stoppen"): drain en onStopping tegelijk; onStopped zodra beide afgerond zijn of
+// uiterlijk op de deadline. Foutvoorrang: onStopping, dan de deadline (onStopping of het sluiten niet op tijd), dan onStopped.
+async function stopOnce(server: Server, options: ServeOptions): Promise<void> {
+  const timeoutMs = options.shutdownTimeoutMs;
+  let drained = false;
+  const deadline = startDeadline(timeoutMs, () => {
+    if (drained) return;
+    console.warn(`API: lopende requests na ${String(timeoutMs)} ms afgebroken`);
+    server.closeAllConnections();
+  });
+  const draining = drain(server).then(() => {
+    drained = true;
+  });
+  const { onStopping } = options;
+  let stopping: Outcome | undefined;
+  const stoppingDone =
+    onStopping === undefined
+      ? undefined
+      : settle(onStopping).then((outcome) => {
+          stopping = outcome;
+        });
+  try {
+    await Promise.race([Promise.all([draining, stoppingDone]), deadline.reached]);
+  } finally {
+    deadline.cancel();
+  }
+  const closing = await settle(async () => closeWithin(options.onStopped, deadline.restMs(), timeoutMs));
+  if (stopping?.ok === false) throw stopping.error;
+  if (onStopping !== undefined && stopping === undefined) throw deadlineError(timeoutMs);
+  if (!closing.ok) throw closing.error;
+}
+
 function shutdown(server: Server, options: ServeOptions): () => Promise<void> {
   let stopping: Promise<void> | undefined;
   return () => {
-    stopping ??= drain(server, options.shutdownTimeoutMs).then(async () =>
-      closeWithin(options.onStopped, options.shutdownTimeoutMs),
-    );
+    stopping ??= stopOnce(server, options);
     return stopping;
   };
 }

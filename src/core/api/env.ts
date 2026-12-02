@@ -6,7 +6,8 @@ import { z } from 'zod';
 const DEFAULT_API_PORT = 8787;
 // Lokaal alleen bereikbaar vanaf de eigen machine; een containerimage zet API_HOST=0.0.0.0 expliciet.
 const DEFAULT_API_HOST = '127.0.0.1';
-// Ruim binnen de gebruikelijke 30 s die een containerhost na SIGTERM geeft.
+// Eén deadline voor het hele stoppen (drain, runner en pools samen, src/core/api/http/serve.ts); ruim binnen de gebruikelijke
+// 30 s die een containerhost na SIGTERM geeft.
 const DEFAULT_SHUTDOWN_TIMEOUT_MS = 10_000;
 const MAX_SHUTDOWN_TIMEOUT_MS = 120_000;
 const MIN_SECRET_BYTES = 32;
