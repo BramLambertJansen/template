@@ -347,7 +347,8 @@ vastgesteld. Of `gh api` lokaal een prompt geeft, is niet gemeten.
 - **`! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`**: de Bash-tool krijgt de
   gepinde Node via `CLAUDE_ENV_FILE` of `~/.bashrc`, maar hooks en git-hooks niet. De pre-push start gate:fast al via
   `mise exec --` (`lefthook.yml`, job `gate-fast`); een commando uit de Bash-tool dat `✗ toolchain ontbreekt` meldt, draai
-  je als `mise exec -- <commando>`. Een Claude Code-hook kan de agent niet anders aanroepen.
+  je als `mise exec -- <commando>`. Een Claude Code-hook (`.claude/settings.json`) blijft op de oude Node; dat herstel je
+  niet vanuit de sessie, maar met het veld "Setup script" of een nieuwe sessie.
 - **`! bubblewrap en socat niet geïnstalleerd (apt-get exit <code>); de kooi kan niet starten`**: de sessie werkt, maar
   tests die de kooi nodig hebben slaan lokaal over (`⚠`). Draai het script opnieuw als de pakketbron weer bereikbaar is.
 - **Startmelding over de sandbox**: verwacht in een cloudsessie. De melding zegt dat de sessie zonder Bash-sandbox

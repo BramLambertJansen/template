@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -119,6 +119,9 @@ describe('leerpunt #1079/#1047: check-snapshot.sh drukt de gegenereerde bestande
   });
 
   test('de joblog (met tijdstempels en BOM) levert via snapshotBlokken precies de bestanden van db:generate op', async () => {
+    // Eerst een assertie: op de basis bestaat het knipscript niet, en dat moet een assertie zijn, geen laadfout
+    // (job leerpunt-bewijs, leerpunt #892).
+    expect(existsSync(path.join(root, 'scripts/kit/snapshot-van-ci.mjs'))).toBe(true);
     const { snapshotBlokken } = await import('../../scripts/kit/snapshot-van-ci.mjs');
     const snapshot = dump('blauw');
     const dir = fixture({ snapshot, ts: TS_GEN });
@@ -161,6 +164,7 @@ describe('leerpunt #1079/#1047: db-generate.sh', () => {
     const result = run(dir, ['scripts/db-generate.sh', '--van-pr', '42'], false);
 
     expect(result.status).toBe(0);
+    expect(existsSync(path.join(dir, 'logs/knipscript'))).toBe(true);
     expect(JSON.parse(readFileSync(path.join(dir, 'logs/knipscript'), 'utf8'))).toStrictEqual(['42']);
     expect(() => readFileSync(path.join(dir, 'logs/runner-aanroepen'), 'utf8')).toThrow();
   });

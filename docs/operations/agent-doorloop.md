@@ -380,6 +380,10 @@ weigert het rolhek. `pnpm db:generate` meldt dan deze route (`scripts/db-generat
    via `gh api`, haalt de tijdstempels weg en toetst de sha256. Daarna schrijft het alleen die twee paden.
 4. Commit en push ze. De groene `check:snapshot` in de volgende ronde is het bewijs.
 
+CI bouwt bij een PR de merge van je branch met `main`, dus de afgedrukte bestanden horen bij die merge. Heeft `main` sinds
+je aftakking een migratie gekregen, haal `main` dan eerst bij (`docs/operations/recepten.md`) en push vóór stap 2; anders
+staan de tabellen van `main` in je snapshot.
+
 Het script weigert, en schrijft dan niets, als de job groen of nog bezig is. Het weigert ook als de log geen blokken heeft:
 dan faalde de check om een andere reden, zoals de tweede bouw op volgorde van binnenkomst. Lees dan de joblog.
 

@@ -72,6 +72,7 @@ test('lefthook: pre-push meldt de achterstand op main naast gate-fast', () => {
 
   expect(prePush).toContain('node scripts/kit/main-achterstand.mjs');
   expect(prePush).toContain('name: gate-fast');
+  // GEWIJZIGD (leerpunt #1087, eigenaarbesluit): de pre-push start gate:fast via mise exec.
   expect(prePush).toContain('run: mise exec -- pnpm gate:fast');
 });
 
