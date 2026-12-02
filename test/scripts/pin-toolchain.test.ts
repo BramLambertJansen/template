@@ -738,10 +738,10 @@ describe('pin-toolchain/AC-16 buiten het zicht van gereedschap', () => {
       });
     }
     expect(lees('scripts/cloud-setup.sh')).not.toContain('.toolchain');
-    for (const naam of readdirSync(path.join(REPO, 'rails/hooks'), { recursive: true }).map(String)) {
-      const volledig = path.join(REPO, 'rails/hooks', naam);
-      if (!lstatSync(volledig).isFile()) continue;
-      expect(readFileSync(volledig, 'utf8')).not.toContain('.toolchain');
+    // Het soort komt uit de directory-entry zelf, zonder aparte stat vóór het lezen.
+    for (const entry of readdirSync(path.join(REPO, 'rails/hooks'), { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      expect(readFileSync(path.join(entry.parentPath, entry.name), 'utf8')).not.toContain('.toolchain');
     }
   });
 });

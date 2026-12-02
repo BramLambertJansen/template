@@ -4,14 +4,24 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { tmp as maakTmp } from './helpers/pin-toolchain.ts';
+
+// Bewijstest van leerpunt #1087 (job leerpunt-bewijs draait hem ook op de basis): geen import van een nieuwe helper, die
+// bestaat daar nog niet (spec leerlus-bewijs, leerpunt #892).
+function maakTmp(lijst: string[], prefix: string): string {
+  const dir = realpathSync(mkdtempSync(path.join(tmpdir(), prefix)));
+  lijst.push(dir);
+  return dir;
+}
 
 // Spec pin-toolchain, AC-12: `gate:fast` controleert als eerste stap, puur en zonder proces, process.version tegen de Node-pin
 // in mise.toml. De test draait een kopie van scripts/kit/*.mjs in een tijdelijke root met een pnpm-stub op PATH die elke start
