@@ -55,7 +55,7 @@ Een bestand onder `.claude/` (bijvoorbeeld een regelbestand zonder `paths`) laad
 
   ## Rollen
 
-  Zie `src/shared/permissions.ts`.
+  Register: `src/shared/roles.ts`; rechten per rol: `src/shared/permissions.ts`.
 
   ## Begrippen
 
