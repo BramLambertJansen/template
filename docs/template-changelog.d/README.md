@@ -45,6 +45,10 @@ soort: toegevoegd
 - De enige toegestane kop is `### Bij een update`, hoogstens één keer en met minstens één lijstitem eronder. Laat de kop weg
   als een app niets hoeft te doen. Een notitie staat in de release los van het item erboven: schrijf haar zo dat ze zonder dat
   item te begrijpen is. Met een notitie wordt de volgende release een minor, anders een patch.
+- Moet een notitie vóór de templatemerge gebeuren (in een eigen PR op `main` van de app), dan bevat ze letterlijk het
+  merkteken `eerst in een eigen PR` (bijvoorbeeld "Voeg eerst in een eigen PR … toe"). `pnpm template:status` zet zo'n notitie
+  bovenaan onder "Vóór de merge (eigen PR):" en de rest onder "Na de merge:" (`scripts/kit/template-status.mjs`, `VOORAF`,
+  leerpunt #808). Zonder merkteken voert een app de notitie pas na de merge uit.
 
 `check-docs` toetst de vorm (`docs:changelog-fragment:<bestand>`, via `pnpm ratchet`). In de template waarschuwt
 `pnpm check:docs-drift` als een PR iets buiten `docs/` en `test/` wijzigt zonder fragment; dat blokkeert niet, de reviewer

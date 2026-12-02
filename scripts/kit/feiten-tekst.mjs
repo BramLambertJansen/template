@@ -69,22 +69,39 @@ export function specsOverzicht(list, alle, map = 'docs/specs/') {
   };
 }
 
+/** De regel onder `specs` als een getoonde spec een roadmap-id noemt (roadmap/AC-18, leerpunt #1076). */
+export const SPECS_ROADMAP =
+  'wordt een spec met een roadmap-id (ST-nn, roadmap stuk n) in je PR volledig gebouwd, dan moet docs/roadmap.md mee (beschermd: neem het op in het akkoordverzoek)';
+
+/**
+ * Eén rij in de tekstvorm: naam en statuskolom, plus het roadmap-id bij een spec die nog bouw vraagt (roadmap/AC-18).
+ * @param {unknown} rij @returns {unknown}
+ */
+function specsRij(rij) {
+  if (typeof rij !== 'object' || rij === null || !('spec' in rij) || !('status' in rij)) return rij;
+  const { spec, status } = rij;
+  const roadmap = 'roadmap' in rij && typeof status === 'string' && isOpen(status) ? rij.roadmap : undefined;
+  return roadmap === undefined ? { spec, status } : { spec, status, roadmap };
+}
+
 /**
  * De tekstvorm van de sectie `specs`: per spec alleen naam en statuskolom; `stand`, `gebouwd` en `levend` staan alleen in
- * `--json` (gebouwd-zonder-nummer/AC-25), zodat de tekst niet met de AC-dekking groeit.
+ * `--json` (gebouwd-zonder-nummer/AC-25), zodat de tekst niet met de AC-dekking groeit. Een spec die nog bouw vraagt en een
+ * roadmap-id noemt, toont dat id; dan volgt één regel `roadmap:` (roadmap/AC-18), zodat docs/roadmap.md vooraf in het
+ * akkoordverzoek komt en niet pas bij check:roadmap in de pre-push.
  * @param {unknown} sectie de uitvoer van `lezerSecties(…).specs()`
  * @returns {unknown}
  */
 export function specsTekst(sectie) {
-  /** @param {unknown} rij */
-  const kort = (rij) =>
-    typeof rij === 'object' && rij !== null && 'spec' in rij && 'status' in rij
-      ? { spec: rij.spec, status: rij.status }
-      : rij;
   if (typeof sectie !== 'object' || sectie === null) return sectie;
-  return Object.fromEntries(
-    Object.entries(sectie).map(([sleutel, waarde]) => [sleutel, Array.isArray(waarde) ? waarde.map(kort) : waarde]),
+  const uit = Object.fromEntries(
+    Object.entries(sectie).map(([sleutel, waarde]) => [sleutel, Array.isArray(waarde) ? waarde.map(specsRij) : waarde]),
   );
+  const metId = Object.values(uit).some(
+    (waarde) =>
+      Array.isArray(waarde) && waarde.some((rij) => typeof rij === 'object' && rij !== null && 'roadmap' in rij),
+  );
+  return metId ? { ...uit, roadmap: SPECS_ROADMAP } : uit;
 }
 
 /**

@@ -206,6 +206,10 @@ volgt geen melding (hernoemen of bewerken van een gebouwde spec is geen overgang
   ST-item loopt door tot en met zijn `**Klaar als:**`-regel(s); en `pnpm check:roadmap` is groen op `main` (geen diff met het afsplitspunt).
 - **roadmap/AC-17** — Gegeven een nieuw afgevinkt item waarvan het enige "bewijs" een anker van een genummerde kop is (`(#4-rails-afronden)`),
   dan meldt de check `roadmap:bewijs:<regel>`.
+- **roadmap/AC-18** (leerpunt #1076) — Gegeven een niet of deels gebouwde spec die een roadmap-id noemt (herkend met `VERWIJZING`
+  uit `scripts/kit/check-roadmap.mjs`, geen tweede regex), wanneer `node scripts/kit/feiten.mjs specs` draait, dan staat het id achter
+  die spec en volgt één regel `roadmap:` dat `docs/roadmap.md` (beschermd) mee moet in het akkoordverzoek als de PR de spec volledig
+  bouwt; een gebouwde spec of een spec zonder id geeft geen id en, zonder open id, geen regel. Toets: `test/rails/feiten-specs-roadmap.test.ts`
 
 ## Randgevallen
 

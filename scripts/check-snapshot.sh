@@ -14,11 +14,32 @@ ONSTABIEL='^\\(un)?restrict |^-- Dumped (from database|by pg_dump) version '
 grep -v -E "$ONSTABIEL" .runner-output/gen/schema.snapshot.sql > .runner-output/gen/schema.snapshot.stabiel.sql
 grep -v -E "$ONSTABIEL" db/schema.snapshot.sql > .runner-output/gen/schema.snapshot.repo.sql
 
+# Leerpunten #1079 en #1047: alleen in CI en alleen bij een verschil elk gegenereerd bestand volledig in de joblog, precies zoals
+# `pnpm db:generate` het schrijft (zonder \restrict, met de versieregels), tussen markers met sha256. Een cloudsessie zonder
+# docker haalt ze op met `pnpm db:generate --van-pr <nr>` (scripts/kit/snapshot-van-ci.mjs). stop-commands zorgt dat een regel
+# uit een bestand die op `::` begint geen workflowopdracht wordt.
+print_generated() {
+  local token pad bron
+  grep -v -E '^\\(un)?restrict ' .runner-output/gen/schema.snapshot.sql > .runner-output/gen/schema.snapshot.db-generate.sql
+  token="snapshot-$(sha256sum < .runner-output/gen/schema.snapshot.db-generate.sql | cut -c1-16)"
+  echo "::stop-commands::$token"
+  for pad in db/schema.snapshot.sql src/api/db/schema.ts; do
+    bron=.runner-output/gen/schema.ts
+    [[ "$pad" == db/schema.snapshot.sql ]] && bron=.runner-output/gen/schema.snapshot.db-generate.sql
+    echo ">>> snapshot-van-ci begin $pad sha256=$(sha256sum < "$bron" | cut -d' ' -f1)"
+    cat "$bron"
+    [[ -s "$bron" && "$(tail -c1 "$bron")" != "" ]] && echo
+    echo "<<< snapshot-van-ci eind $pad"
+  done
+  echo "::$token::"
+}
+
 fail=0
 diff -u .runner-output/gen/schema.snapshot.repo.sql .runner-output/gen/schema.snapshot.stabiel.sql || fail=1
 diff -u src/api/db/schema.ts .runner-output/gen/schema.ts || fail=1
 if [[ "$fail" -ne 0 ]]; then
-  echo "✗ check:snapshot: gegenereerde bestanden wijken af van de migraties → draai pnpm db:generate en commit het resultaat." >&2
+  [[ "${GITHUB_ACTIONS:-}" == "true" ]] && print_generated
+  echo "✗ check:snapshot: gegenereerde bestanden wijken af van de migraties → draai pnpm db:generate en commit het resultaat (zonder docker, in een cloudsessie: pnpm db:generate --van-pr <nr>)." >&2
   exit 1
 fi
 

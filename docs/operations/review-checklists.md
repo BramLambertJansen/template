@@ -22,6 +22,7 @@ De reviewer bepaalt de klasse(n) van de diff en loopt alleen die lijsten af. Elk
 - `testChangeRisk` (#424, #410, `rails/hooks/lib/testvoorwaarde.mjs`): skip-modifiers en meer voorwaardelijke tests tellen als skip. Zelf als skip zien: `test.extend`-alias, lus, netto gelijk aantal, `${…}`/JSX, voorwaardelijk aangeroepen helper, `describe.each(ok ? rows : [])`.
 - Tests ruimen hun tmp-mappen op (#396); geen absolute milliseconden, wel een verhouding of ruime marge.
 - Een test op code leest de AST (`test/rails/kooi-voorwaarde.test.ts`), geen regex over de bron (R-CODE-01, #835).
+- Tests over dezelfde data spreken elkaar niet tegen: een verbod in de ene test breekt geen verwachting van een andere (#1081).
 
 ## Tekstchecks
 

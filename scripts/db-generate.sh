@@ -5,6 +5,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Cloudroute zonder docker (leerpunten #1079 en #1047): de bestanden uit de joblog van de rode check:snapshot van de PR.
+if [[ "${1:-}" == "--van-pr" ]]; then
+  shift
+  exec node scripts/kit/snapshot-van-ci.mjs "$@"
+fi
+if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
+  echo "✗ db:generate: docker is hier niet bereikbaar (de runner heeft het nodig). In een cloudsessie: commit en push de" \
+    "migratie, wacht op de rode gate:slow (check:snapshot) en draai dan pnpm db:generate --van-pr <nr>" \
+    "(docs/operations/agent-doorloop.md, \"Migratie in de cloud\")." >&2
+  exit 1
+fi
+
 rm -rf .runner-output/gen
 scripts/runner.sh gen "$@"
 # pg_dump ≥ 17.6 zet een willekeurige \restrict-sleutel in de dump; zonder die regels is de snapshot stabiel.
