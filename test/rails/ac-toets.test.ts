@@ -9,7 +9,7 @@ import { acItems, acToetsUitGit, geldigeToets } from '../../scripts/kit/ac-toets
 // - acItems(tekst, eigen): { id, regel, tekst }[] — de AC-items van de eigen namespace, tekst genormaliseerd.
 // - geldigeToets(tekst): boolean — minstens één `Toets:` met een testpad tussen backticks.
 // - acToetsUitGit(root): Violation[] — strikt kanaal; sleutel `docs:ac-toets:<bestand>:<regel>:<AC-n>`.
-// GEWIJZIGD (gate-basis/AC-5): `inCi` en `acToetsMeldingen` vervallen; zonder basis is de uitslag altijd rood (lokaal en in CI).
+// GEWIJZIGD (gate-basis/AC-5): `inCi` en `acToetsMeldingen` vervallen; zonder basis is de uitslag altijd rood (lokaal en in CI); de WP13-aanroepen `acToetsUitGit(dir, false)` zijn `acToetsUitGit(dir)`, de AC-7-verwachtingen (met een basis) zijn ongewijzigd.
 const root = path.resolve(import.meta.dirname, '../..');
 const dirs: string[] = [];
 afterEach(() => {
@@ -223,7 +223,7 @@ function zonderPaden(dir: string): string[] {
 }
 
 function paden(dir: string): string[] {
-  return acToetsUitGit(dir, false)
+  return acToetsUitGit(dir)
     .map((violation) => violation.key)
     .filter((key) => ACTOETS.test(key));
 }
@@ -237,7 +237,7 @@ describe('ac-toets: de toetspaden van een gebouwd AC', { timeout: 60_000 }, () =
   test('ac-toets/AC-7: (nieuw) achter het pad van een gebouwd AC is rood met sleutel :nieuw:<pad>, met bestand, AC en pad in de melding', () => {
     const dir = gebouwd(`Toets: \`${T_X}\` (nieuw)`);
     expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
-    const melding = acToetsUitGit(dir, false).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
+    const melding = acToetsUitGit(dir).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
     for (const woord of [SPEC, 'AC-1', T_X]) expect(melding).toContain(woord);
     expect(zonderPaden(dir)).toEqual([]);
   });
@@ -249,7 +249,7 @@ describe('ac-toets: de toetspaden van een gebouwd AC', { timeout: 60_000 }, () =
   test('ac-toets/AC-7: een pad dat niet bestaat is rood met sleutel :bestaat-niet:<pad>, ook zonder (nieuw)', () => {
     const dir = gebouwd(`Toets: \`${T_WEG}\``);
     expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:bestaat-niet:${T_WEG}`]);
-    const melding = acToetsUitGit(dir, false).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
+    const melding = acToetsUitGit(dir).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
     for (const woord of [SPEC, 'AC-1', T_WEG]) expect(melding).toContain(woord);
   });
 
