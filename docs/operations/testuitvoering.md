@@ -18,6 +18,15 @@ hetzelfde in een eigen kopie. `UI_DEEL=1/2` of `2/2` geeft `ui:check` de helft v
 `shard`). Zonder deelkeuze draait alles, zoals lokaal en in de pre-push-hook. `test/rails/ci-in-delen.test.ts` bewijst dat de
 delen samen precies het geheel dekken, zonder overlap. Een rood deel speel je lokaal na met dezelfde `--deel` of `UI_DEEL`.
 
+## test:db: alle rode diensten in één ronde
+
+`pnpm test:db` draait in de runner eerst pgTAP (`test-pgtap`) en daarna de integratietests (`runner`). Is een dienst rood,
+dan toont `scripts/runner.sh` zijn logs en draait de volgende toch; aan het eind volgt status 1 met `✗ rood: <diensten>`
+(`scripts/runner.sh:277`, leerpunt #1080). Dat kan omdat pgTAP elke test terugdraait. `gen`, `gen-volgorde` en `ui` blijven
+bij de eerste rode dienst stoppen. Binnen de diensten stopt niets vroeg: `pg_prove --failures` draait alle bestanden
+(`compose.yaml:198`) en het project `int` heeft geen `bail`. Alleen een SQL-fout binnen één pgTAP-bestand breekt de rest van
+dat bestand af; zet een query die kan crashen in `lives_ok()` of `throws_ok()`.
+
 ## Tijdelijke mappen per run
 
 Elke Vitest-run krijgt één eigen hoofdmap `vitest-run-*` onder de tmpdir van de aanroeper (`vitest.config.ts:20`,

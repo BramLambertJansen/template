@@ -24,9 +24,11 @@ function passend(node, verwacht) {
 
 const BOOTSTRAP = '`scripts/bootstrap.sh`';
 // Spec cloud-toolchain-zelfherstel/AC-11: in de cloud is een afwijkende versie vrijwel altijd een omgevingscache van vóór een
-// pin-bump; één herstelroute in plaats van een route per segment.
+// pin-bump; één herstelroute in plaats van een route per segment. Leerpunt #1087: brengt de branch zelf de hogere pin, dan
+// helpt een nieuwe sessie niet (de startup-hook installeert geen pin die afwijkt van main); `mise exec --` kiest de pin
+// van de branch, zoals de pre-push in lefthook.yml.
 const CLOUD_OORZAAK =
-  '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script", zie docs/ENVIRONMENT.md';
+  '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md';
 const WORKTREE_INSTALL = '`node scripts/kit/worktree-install.mjs`';
 
 /**

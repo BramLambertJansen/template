@@ -25,6 +25,13 @@ const TEMPLATE_REF = 'refs/remotes/template/main';
 const TAG = 'template-v';
 /** Verwijsregel (spec toolchain-bewaking AC-11): de actuele stand staat in het issue van de workflow `toolchain`. */
 const TOOLCHAIN = 'Toolchain: pnpm check:toolchain (wekelijks in de workflow toolchain)';
+/**
+ * Het merkteken van een notitie die vóór de merge in een eigen PR op main moet (docs/template-changelog.d/README.md,
+ * leerpunt #808); hoofdletters en een omgebroken regel tellen mee.
+ */
+const VOORAF = /eerst\s+in\s+een\s+eigen\s+PR/i;
+const VOORAF_KOP = 'Vóór de merge (eigen PR):';
+const NA_KOP = 'Na de merge:';
 const REF_ONLEESBAAR = `${TEMPLATE_REF} is niet te lezen; haal de template op met git fetch --no-tags template main`;
 
 /** @typedef {import('./template-release.mjs').Release} Release */
@@ -94,20 +101,31 @@ function waarschuwingen(root, versie, releases) {
 }
 
 /**
+ * De notitieblokken per release, oplopend; een release zonder notities krijgt "geen notities".
+ * @param {readonly Release[]} releases
+ * @returns {string[]}
+ */
+function notitieBlokken(releases) {
+  return releases.flatMap(({ versie, notities }) =>
+    notities.length === 0
+      ? [`Bij een update naar ${versie}: geen notities.`]
+      : [`Bij een update naar ${versie}:`, ...notities.map((notitie) => `- ${notitie}`)],
+  );
+}
+
+/**
  * @param {readonly Release[]} open de openstaande releases, oplopend
  * @returns {string[]}
  */
 function openstaand(open) {
   if (open.length === 0) return ['Bijgewerkt: geen openstaande releases.'];
-  return [
-    `Openstaande releases: ${open.map((release) => release.versie).join(', ')}`,
-    '',
-    ...open.flatMap(({ versie, notities }) =>
-      notities.length === 0
-        ? [`Bij een update naar ${versie}: geen notities.`]
-        : [`Bij een update naar ${versie}:`, ...notities.map((notitie) => `- ${notitie}`)],
-    ),
-  ];
+  const kop = [`Openstaande releases: ${open.map((release) => release.versie).join(', ')}`, ''];
+  const vooraf = open
+    .map((release) => ({ ...release, notities: release.notities.filter((notitie) => VOORAF.test(notitie)) }))
+    .filter((release) => release.notities.length > 0);
+  if (vooraf.length === 0) return [...kop, ...notitieBlokken(open)];
+  const na = open.map((release) => ({ ...release, notities: release.notities.filter((n) => !VOORAF.test(n)) }));
+  return [...kop, VOORAF_KOP, ...notitieBlokken(vooraf), '', NA_KOP, ...notitieBlokken(na)];
 }
 
 /**

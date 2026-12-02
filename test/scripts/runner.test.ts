@@ -19,9 +19,15 @@ while [[ "$1" == -* ]]; do shift; done
 shift
 exec "$@"
 `;
-const DOCKER = 'echo "docker $*" >> "$STUB_DIR/log"';
+// docker-stub: logt zijn argumenten en faalt een `run` van een dienst die in $STUB_DIR/rood staat (één naam per regel).
+const DOCKER = `
+echo "docker $*" >> "$STUB_DIR/log"
+for arg; do last="$arg"; done
+if [[ "$*" == *" run --rm --build "* ]] && grep -qxF -- "$last" "$STUB_DIR/rood"; then exit 1; fi
+exit 0
+`;
 
-function run(suite: string, hangs: number) {
+function run(suite: string, hangs: number, red: string[] = []) {
   const dir = mkdtempSync(path.join(tmpdir(), 'runner-'));
   dirs.push(dir);
   mkdirSync(path.join(dir, 'scripts'));
@@ -36,6 +42,7 @@ function run(suite: string, hangs: number) {
   chmodSync(path.join(dir, 'docker'), 0o755);
   writeFileSync(path.join(dir, 'hangs'), String(hangs));
   writeFileSync(path.join(dir, 'log'), '');
+  writeFileSync(path.join(dir, 'rood'), red.map((service) => `${service}\n`).join(''));
   // --sta-wijzigingen-toe: de test gaat over de pull, niet over de HEAD-controle (en een werkmap kan vuil zijn).
   const result = spawnSync('bash', [script, suite, '--sta-wijzigingen-toe'], {
     encoding: 'utf8',
@@ -82,5 +89,34 @@ describe('scripts/runner.sh: images binnenhalen', () => {
 
     expect([status, pulls.length, runs.length]).toStrictEqual([1, 3, 0]);
     expect(stderr).toContain('images binnenhalen faalde na 3 pogingen');
+  });
+});
+
+// Leerpunt #1080: bij db draait elke dienst, ook na een rode, zodat één CI-ronde alle pgTAP- en integratiefouten toont.
+// gen blijft fail-fast: gen-schema hangt af van gen-snapshot.
+describe('scripts/runner.sh: rode diensten', () => {
+  test('db: rode test-pgtap draait de integratietests toch en eindigt rood', () => {
+    const { status, stderr, runs } = run('db', 0, ['test-pgtap']);
+
+    expect(status).toBe(1);
+    expect(runs).toHaveLength(2);
+    expect(runs[0]).toMatch(/ run --rm --build test-pgtap$/);
+    expect(runs[1]).toMatch(/ run --rm --build runner$/);
+    expect(stderr).toContain('✗ rood: test-pgtap');
+  });
+
+  test('db: beide rood, het overzicht noemt beide', () => {
+    const { status, stderr, runs } = run('db', 0, ['test-pgtap', 'runner']);
+
+    expect([status, runs.length]).toStrictEqual([1, 2]);
+    expect(stderr).toContain('✗ rood: test-pgtap runner');
+  });
+
+  test('gen: rode gen-snapshot stopt meteen, gen-schema draait niet', () => {
+    const { status, runs } = run('gen', 0, ['gen-snapshot']);
+
+    expect(status).toBe(1);
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatch(/ run --rm --build gen-snapshot$/);
   });
 });
