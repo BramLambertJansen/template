@@ -141,8 +141,9 @@ verwijderen van eigen documenten. Het wijkt op drie punten af van `new:resource`
   `STORAGE_UNAVAILABLE`); type en grootte toetst de handler tegen `FILE_LIMITS` (`src/shared/limits.ts`), niet het contract.
   `complete` gebruikt `prepare` voor `stat` buiten de transactie en vraagt de uitkomst pas na de eigen-rijcontrole op
   (`ctx.prepared()`). Starten telt onder een advisory lock per eigenaar (`FILE_LOCK_NAMESPACE`).
-- Wiring: `buildApp({ files })` zet `ctx.services.files` (`src/api/app.ts`); `createServices(auth)` zonder service geeft een
-  service zonder adapter (`src/api/services.ts`).
+- Wiring: `runServer` stelt de service samen en geeft hem aan `createServices(auth, { files })`, die hem in
+  `ctx.services.files` zet (`src/core/api/server/compose.ts`, `src/api/services.ts`); zonder `files` een service zonder
+  adapter. `buildApp({ files })` geeft alleen de grenzen en de dev-route (`src/api/app.ts`).
 - Scherm: `src/web/features/files/` (upload in één mutatie: starten, `uploadFile` naar de signed URL, `complete`; het
   formulierschema `upload-schema.ts` staat in de feature, want een `File` is geen JSON). Het bestandsveld is `Input` met
   `type="file"` in een `Field` (FormField eist een tekstwaarde).

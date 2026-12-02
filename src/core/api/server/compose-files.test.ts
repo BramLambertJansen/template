@@ -139,3 +139,70 @@ describe('files/AC-2: de dev-route bestaat alleen bij APP_ENV=local of test', ()
     },
   );
 });
+
+// create-server/AC-12: met config.files geeft composeServer dezelfde bestandsservice aan createServices en aan buildApp.
+function composeSpies(withFiles: boolean) {
+  const auth = unsafeCast<Auth>(
+    {
+      api: { signInEmail: vi.fn(), getSession: vi.fn() },
+      handler: vi.fn<(request: Request) => Promise<Response>>(() =>
+        Promise.resolve(new Response(null, { status: 204 })),
+      ),
+      closePool: vi.fn(() => Promise.resolve()),
+      purgeExpired: () => Promise.resolve({ session: 0, verification: 0, rateLimit: 0 }),
+    },
+    'test: alleen de onderdelen die de koppeling aanroept, geen echte Better Auth en geen pool',
+  );
+  const fakeTx = unsafeCast<Tx>({}, 'test: de nagebootste withUser gebruikt de transactie niet');
+  const parts = {
+    withUser: vi.fn<WithUser>(async (_actor, work) => work(fakeTx, { role: null })),
+    pingDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+    closeDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+    withJob: vi.fn<WithJob>(() => Promise.resolve({ ran: false })),
+    purgeAppTables: vi.fn<(withJob: WithJob, signal?: AbortSignal) => Promise<unknown>>(() => Promise.resolve()),
+    checkJobsDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
+    createAuth: vi.fn<(config: CreateAuthConfig) => Auth>(() => auth),
+    createMailer: vi.fn<(smtpUrl: string, from: string) => SendMail>(() => vi.fn<SendMail>(() => Promise.resolve())),
+    startServer: vi.fn<(app: Fetchable, options: ServeOptions) => Promise<RunningServer>>(() =>
+      Promise.resolve({ port: 0, stop: () => Promise.resolve() }),
+    ),
+  };
+  const createServices = vi.fn<(auth: Auth, extra?: object) => object>(() => ({}));
+  const buildApp = vi.fn((deps: ServerAppDeps<object>): App => createApp<object>({ ...deps, roles }));
+  const config = {
+    appName: 'Testapp',
+    devLogin: { roles, seedAccounts },
+    invitationMail: (): Mail => ({ to: 'x@files.test', subject: 'x', text: 'x' }),
+    loginRequiresMfa: () => () => Promise.resolve(true),
+    createServices,
+    buildApp,
+    ...(withFiles ? { files: { limits: LIMITS, localDir: dir } } : {}),
+  };
+  composeServer(config, ENV, parts);
+  return { auth, createServices, buildApp };
+}
+
+describe('create-server/AC-12: composeServer geeft de bestandsservice door aan createServices', () => {
+  test('create-server/AC-12: met config.files één createServices-aanroep met dezelfde auth en { files }, dezelfde service als files.service van buildApp', () => {
+    const { auth, createServices, buildApp } = composeSpies(true);
+
+    expect(createServices).toHaveBeenCalledTimes(1);
+    const [authArg, extra] = createServices.mock.calls[0] ?? [];
+    expect(authArg).toBe(auth);
+    const service = buildApp.mock.calls[0]?.[0].files?.service;
+    expect(service).toBeDefined();
+    expect(extra).toBeDefined();
+    expect(Object.keys(extra ?? {})).toStrictEqual(['files']);
+    expect(extra).toHaveProperty('files', service);
+  });
+
+  test('create-server/AC-12: zonder config.files ontbreekt de sleutel files in het tweede argument', () => {
+    const { auth, createServices } = composeSpies(false);
+
+    expect(createServices).toHaveBeenCalledTimes(1);
+    const [authArg, extra] = createServices.mock.calls[0] ?? [];
+    expect(authArg).toBe(auth);
+    expect(extra).toBeDefined();
+    expect(extra === undefined || 'files' in extra).toBe(false);
+  });
+});
