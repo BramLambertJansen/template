@@ -11,7 +11,8 @@ De template levert geen productieadapter; een app kiest een provider in een eige
   met een echte bucket voor tests en `globalThis.fetch` als `fetch` in de setup. Zonder faalt `pnpm check:storage-adapters`
   (`scripts/kit/check-storage-adapters.mjs`).
 - Aansluiten in `src/api/server.ts`: `files: { limits: FILE_LIMITS, storage: <adapter> }`. `runServer` geeft de service aan
-  `buildApp` en de `uploadOrigin` aan `connect-src` van de SPA (`src/core/api/server/compose.ts`).
+  `createServices(auth, { files })` (`ctx.services.files`), de grenzen en de dev-route aan `buildApp`, en de `uploadOrigin` aan
+  `connect-src` van de SPA (`src/core/api/server/compose.ts`).
 - `createUploadUrl` en `createDownloadUrl` zijn synchroon: lokaal ondertekenen (presigned URL), geen netwerkaanroep. Een provider
   die voor een URL een aanroep nodig heeft, past niet op de poort.
 

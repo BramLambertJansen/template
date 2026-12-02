@@ -83,7 +83,8 @@ export interface ServerConfig<Services, Name extends string> {
   readonly invitationMail: (invitation: Invitation) => Mail;
   // De login-policy van de app; krijgt de bewaakte withUser.
   readonly loginRequiresMfa: (withUser: WithUser) => (userId: string) => Promise<boolean>;
-  readonly createServices: (auth: Auth) => Services;
+  // deps.files: de bestandsservice uit config.files (spec create-server, AC-12); zonder config.files ontbreekt de sleutel.
+  readonly createServices: (auth: Auth, deps: { readonly files?: FileService }) => Services;
   readonly buildApp: (deps: ServerAppDeps<Services>) => App;
   // Achtergrondtaken van de app (spec achtergrondtaken, ADR 0050): nummers vanaf 100; ze draaien naast de core-taken. Als
   // functie krijgt hij de FileService van composeFiles (dezelfde als buildApp), of geen zonder files (spec bestandsopslag, deel C).
@@ -223,7 +224,7 @@ export function composeServer<Services, Name extends string>(
     loginRequiresMfa: config.loginRequiresMfa(withUser),
   });
 
-  // Eén FileService voor buildApp en de taken van de app.
+  // Eén FileService voor createServices (ctx.services.files), buildApp (grenzen en dev-route) en de taken van de app.
   const files = config.files === undefined ? undefined : composeFiles(config.files, env);
   // Het register van taken faalt bij opstart, vóór de server (spec achtergrondtaken, AC-24).
   const jobDefinitions = {
@@ -237,11 +238,13 @@ export function composeServer<Services, Name extends string>(
   };
   validateJobs(jobDefinitions);
 
+  // Dezelfde bestandsservice in ctx.services.files (spec create-server, AC-12).
+  const services = config.createServices(auth, files === undefined ? {} : { files: files.service });
   const app = config.buildApp({
     appOrigin: env.appOrigin,
     auth: authGateway(auth),
     withUser,
-    services: config.createServices(auth),
+    services,
     log: writeJsonLine,
     ready: createReadiness(parts.pingDatabase, { timeoutMs: READY_TIMEOUT_MS, cacheMs: READY_CACHE_MS }),
     // Dev-login alleen lokaal (ADR 0043); in elke andere omgeving bestaat de route niet.

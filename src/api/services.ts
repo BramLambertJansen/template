@@ -58,7 +58,7 @@ export interface AppServices {
     readonly revokeAll: (userId: string) => Promise<void>;
   };
   // Bestandsopslag (spec bestandsopslag): de service uit createFileService; die vertaalt elke fout van de adapter al naar
-  // STORAGE_UNAVAILABLE, dus hier geen tweede vertaling. buildApp zet de service van config.files erin.
+  // STORAGE_UNAVAILABLE, dus hier geen tweede vertaling. runServer geeft hem mee via createServices(auth, { files }).
   readonly files: FileService;
 }
 
@@ -79,11 +79,11 @@ function translated<T>(work: Promise<T>): Promise<T> {
   });
 }
 
-// Zonder files een service zonder adapter (STORAGE_UNAVAILABLE); runServer roept createServices(auth) aan en buildApp vervangt
-// de service door die van config.files.
-export function createServices(auth: Auth, files: FileService = createFileService(undefined)): AppServices {
+// deps.files: de service die runServer uit config.files samenstelt (spec create-server, AC-13); zonder een service zonder
+// adapter (STORAGE_UNAVAILABLE).
+export function createServices(auth: Auth, deps: { readonly files?: FileService } = {}): AppServices {
   return {
-    files,
+    files: deps.files ?? createFileService(undefined),
     invitations: {
       invite: (input, beforeMail, lifecycle) =>
         inviteUser(auth, input, { beforeMail, ...lifecycle }).catch((error: unknown) => {

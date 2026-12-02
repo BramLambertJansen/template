@@ -51,8 +51,8 @@ export function createTestApp(options: TestAppOptions = {}) {
     ...{ sendMail },
     loginRequiresMfa: createLoginPolicy(withUser),
   });
-  // ctx.services.files is de FileService van de adapter (spec bestandsopslag); als spread van een literal, zodat dit ook
-  // compileert zolang AppServices de sleutel nog niet kent. Zonder adapter laat de app zelf een service zonder adapter zien.
+  // ctx.services.files is de FileService van de adapter (spec bestandsopslag), zoals runServer hem via createServices
+  // meegeeft (spec create-server, AC-13). Zonder adapter laat de app zelf een service zonder adapter zien.
   const services = {
     ...createServices(auth),
     ...(options.files === undefined ? {} : { files: options.files.service }),
