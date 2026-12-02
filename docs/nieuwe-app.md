@@ -527,15 +527,13 @@ Controle: `git log --oneline` toont één commit; `ls` toont `AGENTS.md`, `compo
 ~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs koppel
 ```
 
-`-s ours` houdt de inhoud van de app en registreert de template als voorouder. Daarna haalt de merge van een `template-v<x.y.z>`-tag alleen nieuwe template-commits binnen (zie "Een template-update binnenhalen").
-Controle: noteer de gekoppelde volledige `template/main` SHA en beide tree-ID's in het voortgangsbestand. `git log --oneline --graph -5` toont een merge met twee ouders; `git diff HEAD~1 --stat` is leeg. **Bij een treeverschil:** niet mergen, niet de inhoud weggooien en niet heimelijk de templateversie als verwerkt markeren. Leg de mismatch vast en vraag een gerichte herstelbeslissing (bijvoorbeeld gecontroleerd opnieuw genereren als de nieuwe repo nog geen eigen werk bevat).
 `koppel` weigert bij een vuile werkmap, bij meer dan één eigen commit en bij een remote `template` met een andere URL dan
 `template.repository` uit `.claude/gates.json`. Het zet de remote `template` met push-URL `DISABLED` (nooit per ongeluk
 naar de template pushen), haalt `template/main` op en eist dat de tree van `HEAD` exact die van `template/main` is: is de
 template sinds "Use this template" gewijzigd, dan zou `-s ours` dat verschil stilzwijgend verbergen. Pas daarna maakt het de
 merge-commit `chore: link to template (<korte sha>)`. Een tweede run meldt `· al gekoppeld aan template/main (overgeslagen)`.
 
-`-s ours` houdt de inhoud van de app en registreert de template als voorouder. Daarna haalt `git merge template/main` alleen nieuwe template-commits binnen.
+`-s ours` houdt de inhoud van de app en registreert de template als voorouder. Daarna haalt de merge van een `template-v<x.y.z>`-tag alleen nieuwe template-commits binnen (zie "Een template-update binnenhalen").
 Controle: lees `.template/nieuwe-app-koppel.json`: `uitslag` is `ok` en `head` is de nieuwe merge-commit. Noteer
 `gegevens.templateSha` (de volledige `template/main` SHA) en beide tree-ID's in het voortgangsbestand.
 `git log --oneline --graph -5` toont een merge met twee ouders; `git diff HEAD~1 --stat` is leeg. **Bij
