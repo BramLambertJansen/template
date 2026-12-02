@@ -20,7 +20,8 @@ commit-msg:
 pre-push:
   jobs:
     - name: gate-fast
-      run: pnpm gate:fast
+      # Leerpunt #1087: via mise, zodat een pin-bump op de branch ook in de cloud de gepinde Node en pnpm krijgt.
+      run: mise exec -- pnpm gate:fast
     # Alleen een waarschuwing; `|| true` zodat ook een ontbrekend script de push nooit tegenhoudt.
     - name: main-achterstand
       run: node scripts/kit/main-achterstand.mjs || true
