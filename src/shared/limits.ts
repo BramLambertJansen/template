@@ -32,3 +32,10 @@ export const FILE_LIMITS = {
   maxPerUser: 100,
   pageSize: DEFAULT_PAGE_SIZE,
 } as const satisfies FileLimits;
+
+// Opruimen van bestanden (spec bestandsopslag, deel C): de taak files.delete-blobs claimt per batch hooguit FILE_DELETION_BATCH
+// sleutels en houdt ze FILE_DELETION_CLAIM_SECONDS vast; een sleutel waarvan de delete faalt, komt na die lease terug (files/AC-25).
+// Dezelfde waarden staan vast in app.claim_file_deletions (db/migrations/20261202120000_file_deletion_jobs.sql; gelijkheidstest in
+// test/jobs/files-delete-blobs-limits.int.test.ts). De lease is ruim langer dan één batch deletes duurt.
+export const FILE_DELETION_BATCH = 100;
+export const FILE_DELETION_CLAIM_SECONDS = 600;

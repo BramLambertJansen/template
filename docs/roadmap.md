@@ -40,15 +40,16 @@ Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding
   aanleiding: #327 (padparameters, voor-stappen en gecombineerde foutgevallen expliciet in specs en spec-review)
   aanleiding: #320 (meetdefinities voor permissievragen, modi en voorlopige weigeringstellingen)
   aanleiding: #534 ("opgepakt" in het eindrapport is gesloten met sluitbewijs of als achterhaald, ADR 0078 punt 6)
-- [ ] **ST-11 storage (P1) — bestandsopslag als poort** (spec `bestandsopslag`, goedgekeurd; [ADR 0060](template/adr/0060-bestandsopslag-als-poort.md)).
+- [x] **ST-11 storage (P1) — bestandsopslag als poort** (spec `bestandsopslag`, goedgekeurd; [ADR 0060](template/adr/0060-bestandsopslag-als-poort.md)).
   **Werk:** de drie delen van de spec, elk een eigen PR: A (poort, route kit met `prepare`, lokale adapter, `check:storage-adapters`),
   B (migratie `public.files`, routes, `/bestanden`), C (opruimen via de runner). Risicowerk met een aparte tester.
   **Afhankelijkheden:** B na A; C na B en na deel C en D van de spec achtergrondtaken (ST-03). Productie pas na deel C (R-OPSL-04).
   Drie verschillen met het oude "Klaar als" van ST-11: de template voegt tabellen, routes en een scherm toe die zonder adapter inert zijn
   (`STORAGE_UNAVAILABLE`); provider-ADR en dependencygoedkeuring horen bij de app; opruimen dekt objecten met een rij, geen afstemming van objecten zonder rij.
   **Klaar als:** de AC's van de spec hebben een test.
-  **Stand:** deel A (#1028) en deel B zijn gebouwd: poort, lokale adapter, `prepare`, `public.files`, de vijf routes en `/bestanden`
-  (bewijs per AC in `test/api/files.int.test.ts`, `db/tests/files.sql`, `e2e/files.spec.ts`). Open: deel C (opruimen via de runner).
+  **Stand:** gebouwd in drie PR's: deel A (#1028), deel B (#1036) en deel C (opruimen via de runner, taak `files.delete-blobs`).
+  Bewijs per AC in `test/api/files.int.test.ts`, `db/tests/files.sql`, `e2e/files.spec.ts`, `test/jobs/files-delete-blobs.int.test.ts`,
+  `db/tests/file_deletions.sql` en `src/core/api/server/compose-jobs.test.ts`.
   aanleiding: `docs/template/specs/afbeeldingen.md` (verzoek van de eigenaar, 2026-11-23; ST-19 vraagt bestandsopslag deel A en B)
 - [ ] **ST-14 (P1) — documentatie en bouwresten opruimen** (opdracht stap 5). Doel: een repo waarmee mensen en agents apps bouwen zonder het
   bouwproces van het framework te reconstrueren; helder Nederlands over de huidige werking; bouwen met agents blijft het uitgangspunt.

@@ -14,11 +14,11 @@ Bouwen in drie delen, elk een eigen PR in deze volgorde:
 |---|---|---|---|
 | **A — poort, route kit en lokale adapter** | `FileStorage` en `defineFileStorage` in core, `createFileService` (enige bron van `STORAGE_UNAVAILABLE`), contracttestsuite en de check die een adapter eraan koppelt, voor-stap in de route kit, lokale adapter met dev-route, harde grenzen, CSP-parameter, `format.bytes`, uploadfunctie in de API-client, `src/api/env.ts` | spec `goedgekeurd` | AC-1 t/m AC-6, AC-30, AC-31 (sleutelcontrole) |
 | **B — metadata, routes en scherm** | migratie `public.files`, `app.file_deletions` en de trigger, permissies, app-foutcodes, contract, routes, `/bestanden`, `Input`-variant | A | AC-7 t/m AC-23, AC-31 (contract) |
-| **C — opruimen** | eigen migratie met de functies van klasse `job`, taak `files.delete-blobs`, verlopen uploads via `app.purge_expired` | B, en de spec [achtergrondtaken](achtergrondtaken.md) `goedgekeurd` en deel C en D daarvan gebouwd (ST-03) | AC-24 t/m AC-29 |
+| **C — opruimen** | eigen migratie met de functies van klasse `job`, taak `files.delete-blobs`, verlopen uploads via `app.purge_expired`, `ServerConfig.jobs` als functie | B, en de spec [achtergrondtaken](achtergrondtaken.md) `goedgekeurd` en deel C en D daarvan gebouwd (ST-03) | AC-24 t/m AC-29, AC-32 |
 
-Deel C hangt af van een spec die nog `voorstel` is. Wijzigt die spec de namen of de vorm van `withJob`, `runJobsOnce`, klasse `job` of
-`app.purge_expired`, dan volgt deel C via een specwijziging (besluitroute), niet stilzwijgend in de bouw-PR. Tot deel C gebouwd is, gebruikt
-een app bestanden niet in productie (ADR 0060 Gevolgen).
+Deel C bouwt op `withJob`, `runJobsOnce`, klasse `job` en `app.purge_expired` uit de spec achtergrondtaken. Wijzigt die spec hun namen of vorm,
+dan volgt deze spec via een specwijziging (besluitroute). Alle drie de delen zijn gebouwd; een app gebruikt bestanden in productie pas met
+een eigen adapter (ADR 0060 Gevolgen).
 
 Deel B gebruikt `pnpm new:resource` niet: tabel (gegenereerde sleutel, status), routes (geen `PATCH`, wel `complete` en `download`) en het
 pad `/bestanden` wijken af van wat de generator maakt. Deel B volgt het gouden pad met de hand; de declaratie in `test/security/resources.ts`
@@ -73,9 +73,18 @@ elke app hergebruikt in plaats van opnieuw bedenkt.
   `app`, reden "taak `files.delete-blobs` verwijdert de rij na een geslaagde delete".
 
 **Deel C**, eigen migratie (eigen PR, na de spec achtergrondtaken): functies van klasse `job`, eigenaar `app_definer`, `set search_path = ''`,
-`execute` alleen aan `app_jobs`: `app.claim_file_deletions(p_limit integer)` geeft sleutels waarvan `claimed_until` leeg of verstreken is,
-zet `claimed_until` en verhoogt `attempts` (`for update skip locked`; `p_limit` begrensd door een vaste bovengrens in de functie), en
-`app.finish_file_deletion(p_key text)` verwijdert de rij. Regels in `db/tests/functies.sql`.
+`execute` alleen aan `app_jobs`: `app.claim_file_deletions(p_limit integer, p_min_age_seconds integer)` geeft sleutels waarvan
+`claimed_until` leeg of verstreken is én `queued_at` minstens `p_min_age_seconds` geleden ligt, zet `claimed_until` en verhoogt `attempts`
+(`for update skip locked`; `p_limit` begrensd door een vaste bovengrens in de functie, `p_min_age_seconds` tussen 0 en
+`MAX_FILE_URL_TTL_SECONDS`), en `app.finish_file_deletion(p_key text)` verwijdert de rij. Regels in `db/tests/functies.sql`.
+De taak geeft `FILE_LIMITS.uploadUrlTtlSeconds` mee als `p_min_age_seconds`: een upload-URL die nog geldig was toen de rij verdween
+(een `pending`-rij verwijderd of verlopen), is dan verlopen vóór de taak het object verwijdert, zodat een late upload geen object zonder rij
+achterlaat (eigenaarbesluit 2026-11-29, na de review van deel B).
+
+**Registratie van de taak** (deel C; eigenaarbesluit 2026-11-29): `ServerConfig.jobs` in core mag ook een functie zijn die
+`{ files }` krijgt (de `FileService` die `composeFiles` maakt, of geen bij een app zonder `files`) en de lijst taken teruggeeft; een lijst
+blijft werken. De app registreert `files.delete-blobs` (taaknummer vanaf 100) alleen als `files.available` (AC-29). Core noemt de taak
+niet; de SQL en de taak staan in de app.
 
 ## Routes en foutcodes
 
@@ -347,7 +356,13 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
   en staat de sleutel in `app.file_deletions`; een `ready`-rij blijft.
 - **files/AC-28** — Gegeven een account met bestanden, wanneer `better_auth."user"` van dat account verdwijnt (cascade, ook via
   `app.delete_account` zodra ST-05 dat levert), dan staan al zijn sleutels in `app.file_deletions` en na één run van de taak bestaan de objecten niet meer.
-- **files/AC-29** — Gegeven geen adapter, dan registreert de API de taak `files.delete-blobs` niet; met een adapter wel.
+- **files/AC-29** — Gegeven geen adapter, dan registreert de API de taak `files.delete-blobs` niet; met een adapter wel. `ServerConfig.jobs`
+  als functie krijgt de `FileService` van `composeFiles`; als lijst werkt hij als voorheen (core-test, R-ARCH-02).
+  Toets: `src/core/api/server/compose-jobs.test.ts`, `test/jobs/files-delete-blobs.int.test.ts`.
+- **files/AC-32** — Gegeven een rij in `app.file_deletions` met `queued_at` korter dan `uploadUrlTtlSeconds` geleden, wanneer
+  `files.delete-blobs` draait, dan claimt hij hem niet en roept hij `delete` niet aan; na die termijn wel. `app.claim_file_deletions`
+  weigert een `p_min_age_seconds` buiten 0 t/m `MAX_FILE_URL_TTL_SECONDS`.
+  Toets: `test/jobs/files-delete-blobs.int.test.ts`, `db/tests/file_deletions.sql`.
 
 ## Randgevallen
 
@@ -381,6 +396,7 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
   `src/core/api/http/create-app.ts` (voor-stap `prepare`, opstartcontroles, dev-route), `src/core/api/http/security-headers.ts` met
   `src/core/api/http/web.ts`, `src/core/shared/limits.ts`, `src/core/shared/errors.ts` en `src/core/web/copy/errors.ts` (alleen
   `STORAGE_UNAVAILABLE`), `src/core/web/lib/format.ts` (`format.bytes`), `src/core/web/lib/api-client.ts`, `src/core/web/ui/input.tsx` en de catalogus.
+  Deel C (eigenaarakkoord 2026-11-29): `src/core/api/server/compose.ts` (`ServerConfig.jobs` als functie met `{ files }`) met zijn core-test.
 - **Overige beschermde paden**: `vite.config.ts`, `src/api/server.ts`, `src/api/env.ts` (nieuw, `FILES_LOCAL_DIR`), `scripts/` en
   `package.json` (`check:storage-adapters`, opgenomen in `gate:fast` en het gate-register), `docs/framework.md`, `docs/roadmap.md`, en de
   testbestanden hierboven.
@@ -422,7 +438,8 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
   de advisory-lock-namespace van bestanden verschilt van die van de jobs.
 - **Securitysuite**: `files` in `test/security/resources.ts` (zie "Raakt ook").
 - **E2E** (`e2e/files.spec.ts`, axe op 375 en 1280 px): AC-7, AC-17, AC-22, plus de foutmeldingen van AC-8 en AC-9 in de UI.
-- **Deel C**: integratie met `runJobsOnce` (AC-24 t/m AC-29), met een adapter die een fout kan geven.
+- **Deel C**: integratie met `runJobsOnce` (AC-24 t/m AC-26, AC-28, AC-29, AC-32), met een adapter die een fout kan geven; AC-27 en de
+  grenzen van de claimfuncties in pgTAP (`db/tests/file_deletions.sql`).
 
 ## Open vragen
 

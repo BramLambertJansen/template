@@ -8,7 +8,9 @@ import { createApp, type App } from '../http/create-app.ts';
 import type { RunningServer, ServeOptions } from '../http/serve.ts';
 import { coreJobs, runJobsOnce, startJobs, type JobDefinition } from '../jobs/index.ts';
 import type { Mail, SendMail } from '../mail/smtp.ts';
-import { composeServer, type ServerConfig } from './compose.ts';
+import type { FileLimits } from '../../shared/limits.ts';
+import { defineFileStorage, type FileService } from '../storage/index.ts';
+import { composeServer, type ServerConfig, type ServerFilesConfig } from './compose.ts';
 
 // Spec achtergrondtaken (namespace jobs): een fixture-app registreert een eigen taak zonder src/core te wijzigen
 // (jobs/AC-29) en de opstartcontrole loopt vóór startServer, met de stopvolgorde jobs eerst (jobs/AC-44).
@@ -36,7 +38,14 @@ const ENV: Env = {
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
 
-function harness(appJobs?: readonly JobDefinition[]) {
+// Wat een test van de harness extra vraagt: bestanden in de config, en een kijkje in wat buildApp ontvangt (files/AC-29).
+interface HarnessExtra {
+  readonly files?: ServerFilesConfig;
+  readonly appEnv?: Env['appEnv'];
+  readonly onBuildApp?: (deps: { readonly files?: { readonly service: FileService } }) => void;
+}
+
+function harness(appJobs?: ServerConfig<Services, RoleOf<typeof roles>>['jobs'], extra: HarnessExtra = {}) {
   const events: string[] = [];
   const closePool = vi.fn(() => {
     events.push('closePool');
@@ -84,10 +93,14 @@ function harness(appJobs?: readonly JobDefinition[]) {
     invitationMail: (invitation: Invitation): Mail => ({ to: invitation.email, subject: 's', text: invitation.url }),
     loginRequiresMfa: () => () => Promise.resolve(false),
     createServices: (): Services => ({ tag: 'services-van-de-test' }),
-    buildApp: (deps): App => createApp<Services>({ ...deps, roles }),
+    buildApp: (deps): App => {
+      extra.onBuildApp?.(deps);
+      return createApp<Services>({ ...deps, roles });
+    },
     ...(appJobs === undefined ? {} : { jobs: appJobs }),
+    ...(extra.files === undefined ? {} : { files: extra.files }),
   } satisfies ServerConfig<Services, RoleOf<typeof roles>>;
-  const server = composeServer(config, ENV, parts);
+  const server = composeServer(config, extra.appEnv === undefined ? ENV : { ...ENV, appEnv: extra.appEnv }, parts);
   return { server, parts, auth, purgeExpired, closePool, events };
 }
 
@@ -265,5 +278,113 @@ describe('jobs/AC-44: opstartcontrole en stopvolgorde', () => {
     await vi.advanceTimersByTimeAsync(300_000);
 
     expect(run).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Spec bestandsopslag (namespace files), deel C: ServerConfig.jobs als functie krijgt de FileService van composeFiles (eigenaarbesluit
+// 2026-11-29); een lijst blijft werken (R-ARCH-02: core noemt de taak files.delete-blobs niet, de app doet dat).
+const FILE_LIMITS_FIXTURE: FileLimits = {
+  maxBytes: 1024,
+  allowedTypes: ['application/pdf'],
+  uploadUrlTtlSeconds: 60,
+  downloadUrlTtlSeconds: 60,
+  pendingTtlSeconds: 3600,
+  maxPerUser: 10,
+  pageSize: 10,
+};
+
+function fixtureStorage() {
+  return defineFileStorage({
+    createUploadUrl: () => ({ url: 'https://upload.example.test/x', method: 'PUT', headers: {} }),
+    createDownloadUrl: () => ({ url: 'https://download.example.test/x' }),
+    stat: () => Promise.resolve(null),
+    delete: () => Promise.resolve(),
+    uploadOrigin: 'https://upload.example.test',
+  });
+}
+
+// Wat de functie krijgt: de FileService van composeFiles, of geen zonder files in de ServerConfig.
+type JobsDeps = { readonly files?: FileService };
+
+// Valt een composeServer die de functievorm nog niet kent als assertie om (en niet als uitzondering uit de harness).
+function build(...args: Parameters<typeof harness>): ReturnType<typeof harness> {
+  try {
+    return harness(...args);
+  } catch (error) {
+    return expect.fail(
+      `composeServer weigert deze ServerConfig.jobs: ${error instanceof Error ? error.message : 'onbekend'}`,
+    );
+  }
+}
+
+describe('files/AC-29: ServerConfig.jobs als functie', () => {
+  test('files/AC-29: met een adapter krijgt de functie dezelfde FileService als buildApp ontvangt, en zijn taken draaien', async () => {
+    const run = vi.fn<JobDefinition['run']>(() => Promise.resolve());
+    let received: FileService | undefined;
+    let inApp: FileService | undefined;
+    const h = build(
+      (deps: JobsDeps) => {
+        received = deps.files;
+        return [appJob(run)];
+      },
+      {
+        files: { limits: FILE_LIMITS_FIXTURE, storage: fixtureStorage() },
+        onBuildApp: (deps) => {
+          inApp = deps.files?.service;
+        },
+      },
+    );
+
+    await h.server.start();
+    await settle();
+
+    expect(received).toBeDefined();
+    expect(received?.available).toBe(true);
+    expect(received).toBe(inApp);
+    expect(run).toHaveBeenCalledTimes(1);
+    await h.parts.startServer.mock.calls[0]?.[1].onStopped();
+  });
+
+  test('files/AC-29: zonder adapter buiten local en test krijgt de functie een service die niet beschikbaar is (geen undefined)', () => {
+    let received: FileService | undefined;
+
+    build(
+      (deps: JobsDeps) => {
+        received = deps.files;
+        return [];
+      },
+      { files: { limits: FILE_LIMITS_FIXTURE }, appEnv: 'production' },
+    );
+
+    expect(received).toBeDefined();
+    expect(received?.available).toBe(false);
+  });
+
+  test('files/AC-29: zonder files in de ServerConfig krijgt de functie geen FileService', () => {
+    const seen: (FileService | undefined)[] = [];
+
+    build((deps: JobsDeps) => {
+      seen.push(deps.files);
+      return [];
+    });
+
+    expect(seen).toStrictEqual([undefined]);
+  });
+
+  test('files/AC-29: de functie wordt bij het opbouwen aangeroepen: een dubbel taaknummer faalt bij opstart, vóór de server', () => {
+    expect(() =>
+      harness(() => [appJob(() => Promise.resolve()), { ...appJob(() => Promise.resolve()), name: 'app.tweede' }]),
+    ).toThrow(/nummer 100 is al in gebruik/);
+  });
+
+  test('files/AC-29: een lijst blijft werken naast files in de config (zoals voorheen)', async () => {
+    const run = vi.fn<JobDefinition['run']>(() => Promise.resolve());
+    const h = build([appJob(run)], { files: { limits: FILE_LIMITS_FIXTURE, storage: fixtureStorage() } });
+
+    await h.server.start();
+    await settle();
+
+    expect(run).toHaveBeenCalledTimes(1);
+    await h.parts.startServer.mock.calls[0]?.[1].onStopped();
   });
 });

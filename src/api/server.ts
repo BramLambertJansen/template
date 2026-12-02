@@ -4,6 +4,7 @@ import { FILE_LIMITS } from '#shared/limits.ts';
 import { roles } from '#shared/roles.ts';
 import { buildApp } from './app.ts';
 import { appEnv } from './env.ts';
+import { appJobs } from './jobs/index.ts';
 import { SEED_ACCOUNTS } from './dev/seed-accounts.ts';
 import { createLoginPolicy } from './login-policy.ts';
 import { invitationMail } from './mail/invitation.ts';
@@ -21,5 +22,7 @@ await runServer({
   loginRequiresMfa: createLoginPolicy,
   createServices,
   buildApp,
+  // Achtergrondtaken van de app (src/api/jobs): files.delete-blobs alleen met een beschikbare opslag (spec bestandsopslag, deel C).
+  jobs: ({ files }) => appJobs({ files }),
   files: { limits: FILE_LIMITS, ...(FILES_LOCAL_DIR === undefined ? {} : { localDir: FILES_LOCAL_DIR }) },
 });
