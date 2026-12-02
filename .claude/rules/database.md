@@ -62,4 +62,4 @@ R-PRIV-02, R-DB-14). ST-03: rol `app_jobs`
 
 ## Besloten, nog niet gebouwd
 
-Niets open voor de database; nieuw werk begint bij een roadmap-item, met de eisen daar (R-DOC-10).
+ST-22 beheeroverzichten (spec `beheeroverzichten`, goedgekeurd); de eisen staan bij dat roadmap-item (R-DOC-10).

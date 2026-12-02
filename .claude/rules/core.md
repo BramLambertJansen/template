@@ -35,5 +35,5 @@ ST-05 deel B: het privacymechanisme `src/core/api/privacy` (`defineExporter`, `c
 
 ## Besloten, nog niet gebouwd
 
-Niets open voor core; nieuw werk begint bij een roadmap-item, met de eisen daar (R-DOC-10).
+ST-22 beheeroverzichten (spec `beheeroverzichten`, goedgekeurd); de eisen staan bij dat roadmap-item (R-DOC-10).
 Bouw een core-onderdeel alleen in het stuk van de roadmap waar het hoort.

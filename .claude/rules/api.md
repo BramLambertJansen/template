@@ -60,5 +60,5 @@ verwijderaars uit `createApp({ privacy })`, in dezelfde tx.
 
 ## Besloten, nog niet gebouwd
 
-Niets open voor de API; nieuw werk begint bij een roadmap-item, met de eisen daar (R-DOC-10).
+ST-22 beheeroverzichten (spec `beheeroverzichten`, goedgekeurd); de eisen staan bij dat roadmap-item (R-DOC-10).
 Bouw er niet op vooruit; staat iets niet in `node scripts/kit/feiten.mjs`, vraag het.
