@@ -68,6 +68,8 @@
 //      met inhoud; niet van toepassing: "n.v.t. — reden" (besluit eigenaar B2, spec spec-koppen, sleutels
 //      `docs:<spec>:kop-ontbreekt:<kop>` en `docs:<spec>:kop-leeg:<kop>`, scripts/kit/spec-koppen.mjs). In `docsKrimp`, dus
 //      strikt en nooit in de baseline.
+//  24. In de template noemt R-ARCH-10 per laag onder `src/` precies de mappen (en bij api en shared de `.ts`-modules) op het
+//      eerste niveau (bevinding arch10-map-outdated, sleutel `docs:mapindeling:<laag>:<naam>`, scripts/kit/mapindeling.mjs).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -110,6 +112,7 @@ import { eigenaarIds } from './leerpunt.mjs';
 import { zonderPromptViolations } from './zonder-prompt.mjs';
 import { receptRolhekViolations } from './recept-rolhek.mjs';
 import { foutcodeStatusViolations } from './foutcode-status.mjs';
+import { mapindelingViolations } from './mapindeling.mjs';
 import { specKoppenViolations } from './spec-koppen.mjs';
 
 export { normViolations } from './normen.mjs';
@@ -193,6 +196,7 @@ export async function docsViolations(root = '.') {
     ...zonderPromptViolations(files, read),
     ...receptRolhekViolations(files, read),
     ...foutcodeStatusViolations(files, read),
+    ...mapindelingViolations(files, read, inTemplate(files, read)),
   ]);
 }
 
@@ -586,6 +590,17 @@ function hoeNormViolations(files, read) {
     );
 }
 
+/**
+ * De template zelf: `onderhoud.repository` staat in `.claude/gates.json` (een app heeft dat veld niet).
+ * @param {readonly string[]} files @param {(file: string) => string} read
+ */
+function inTemplate(files, read) {
+  return (
+    files.includes('.claude/gates.json') &&
+    veld(veld(JSON.parse(read('.claude/gates.json')), 'onderhoud'), 'repository') !== undefined
+  );
+}
+
 const APP_MD = 'docs/app.md';
 const APP_MD_STUB =
   'wijkt af van de stub; de template wijzigt dit bestand niet (een app herschrijft het, spec app-agentregels)';
@@ -613,10 +628,7 @@ function appMdViolations(files, read) {
   const fout = (melding) => ({ key: `docs:app-md:${melding}`, message: `${APP_MD}: ${melding}` });
   if (!files.includes(APP_MD))
     return files.includes('CLAUDE.md') && importeertAppMd(read('CLAUDE.md')) ? [fout(APP_MD_ONTBREEKT)] : [];
-  const inTemplate =
-    files.includes('.claude/gates.json') &&
-    veld(veld(JSON.parse(read('.claude/gates.json')), 'onderhoud'), 'repository') !== undefined;
-  return inTemplate && read(APP_MD) !== APP_STUB ? [fout(APP_MD_STUB)] : [];
+  return inTemplate(files, read) && read(APP_MD) !== APP_STUB ? [fout(APP_MD_STUB)] : [];
 }
 
 /**
