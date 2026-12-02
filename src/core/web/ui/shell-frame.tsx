@@ -26,6 +26,12 @@ export function ShellSessionProvider({ children }: { readonly children: ReactNod
   return <ShellSessionContext.Provider value={shown}>{children}</ShellSessionContext.Provider>;
 }
 
+// True binnen een ShellFrame. Het frame rendert precies één main; een scherm dat zelf een main zou renderen (RouteError,
+// NotFound, CenteredCard) rendert binnen een frame een div.
+export function useInsideFrame(): boolean {
+  return useContext(InsideFrameContext);
+}
+
 // Markeert dat er een scherm is getoond. enabled=false (CenteredCard preview), binnen een frame of zonder provider: niets.
 export function useMarkScreenShown(enabled = true): void {
   const session = useContext(ShellSessionContext);

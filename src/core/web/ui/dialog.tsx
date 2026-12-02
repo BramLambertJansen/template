@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 
@@ -72,7 +73,7 @@ export function Dialog({
   onOpenChange,
   title,
   description,
-  closeLabel = 'Sluiten',
+  closeLabel = uiTexts.close,
   variant = 'modal',
   children,
   footer,

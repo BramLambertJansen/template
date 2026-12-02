@@ -14,6 +14,11 @@ export const uiTexts = {
   // WCAG 2.5.3 (label in naam): de zichtbare initialen staan in de toegankelijke naam van de profielknop.
   profileMenuLabel: (initials: string) => `Profielmenu ${initials}`,
   close: 'Sluiten',
+  // Lege DataTable en Gallery zonder eigen emptyContent; ListToolbar: alle filters en de zoekterm leegmaken.
+  noResults: 'Geen resultaten.',
+  clearFilters: 'Filters wissen',
+  // AsyncView: het laden van de volgende pagina van een oneindige lijst faalde; de geladen rijen blijven staan.
+  loadMoreFailed: 'Meer laden is niet gelukt.',
   busy: 'Bezig…',
   cancel: 'Annuleren',
   darkTheme: 'Donker thema',

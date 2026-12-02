@@ -26,6 +26,8 @@ bij filteren. `rowActions` met `actionsLabel` blijft een aparte kolom; geef eige
 `busy` blokkeert sorteren, selecteren en meer laden en zet aria-busy. Het tabelvoorbeeld gebruikt lokale data.
 
 `loadMore` ontvangt hasMore/loading/onLoadMore/label/loadingLabel; de ouder beheert cursor/data en laadstatus.
+Een lijst met "Meer laden" is altijd `DataTable` met `loadMore` binnen `AsyncView` met `refresh`, met rijen via `uniqueById`
+(`docs/gouden-pad.md`, stap 9; spec `resource-generator`).
 Geen paginanummers of totaal worden verzonnen. Zet loading zodra laden start om herhaalde acties te blokkeren.
 De bestaande benoemde Table-regio scrolt intern op mobiel en blijft met het toetsenbord bereikbaar.
 

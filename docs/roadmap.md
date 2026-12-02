@@ -147,7 +147,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   `src/core/api/server/compose-jobs.test.ts` (de volgorde jobs vóór pools alleen met mocks, geen integratietest met echte pools);
   at-least-once: `docs/operations/mail-outbox.md`, getoetst door `test/docs/mail-outbox-runbook.test.ts`.
   aanleiding: `docs/template/adr/0050-achtergrondtaken-en-mail-outbox.md`
-- [ ] **ST-05 (P0) — AVG: privacymechanisme, export en verwijderen** ([ADR 0051](template/adr/0051-audit-log-en-avg.md); spec [privacy](template/specs/privacy.md), delen A–C). Mechanisme in core, inhoud per app.
+- [x] **ST-05 (P0) — AVG: privacymechanisme, export en verwijderen** ([ADR 0051](template/adr/0051-audit-log-en-avg.md); spec [privacy](template/specs/privacy.md), delen A–C). Mechanisme in core, inhoud per app.
   **Werk:** bewaarcatalogus, FK-invarianten, eigen export, admin-verwijdering en app-registratie van exporters en erasers, in de volgorde van
   de spec [achtergrondtaken](template/specs/achtergrondtaken.md). Accountverwijdering en audit blijven in één transactie (geen tweede verbinding op dezelfde laatste-admin-lock). Exporters filteren
   expliciet op eigenaar, ook als RLS gedeelde data toelaat. Valideer bewaartermijnen en retention-kolommen; catalogusregistratie ook in de
@@ -156,7 +156,12 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   **Klaar als:** gedeelde data van anderen ontbreekt in de export; accountverwijdering ruimt ook tokens en outbox op; laatste-admin en
   eigen-admin-verwijdering geweigerd; terugrollen herstelt actie en audit samen; negatieve pgTAP-fixtures voor cascades, nullable SET NULL en
   catalogusregistratie; een app-exporter en -eraser werkt zonder core-aanpassing. Retention is techniek, geen claim van AVG-conformiteit.
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek; de inzage staat sinds deel B als R-PRIV-04 in het regelboek, was R-PRIV-01): Verwijderen via `app.delete_account(id)`; de app registreert verwijderaars (was in R-PRIV-02). `app_definer` krijgt voor `app.delete_account` ook delete op `"user"`, `verification`, select `verification."value"` (was in R-DB-14).
+  **Eisen uit het regelboek** staan in het regelboek (R-PRIV-02, R-PRIV-04, R-DB-14).
+  **Stand:** spec [privacy](template/specs/privacy.md) delen A–C gebouwd (#1066, #1075, #1084). Bewijs: FK-invariant en negatieve
+  fixtures `db/tests/invarianten.sql`; registersjabloon `test/rails/privacyregister.test.ts`; export `test/api/me-export.int.test.ts`,
+  `db/tests/export_me.sql`, `src/core/api/privacy/privacy.test.ts`, `e2e/me-export.spec.ts`; verwijderen (tokens, outbox, laatste en
+  eigen admin, terugrollen met audit, app-eraser) `test/api/account-delete.int.test.ts`, `db/tests/delete_account.sql`,
+  `e2e/account-delete.spec.ts`.
   aanleiding: `docs/template/adr/0051-audit-log-en-avg.md`
 - [ ] **ST-15 (P1) — externe koppelingen via één vast patroon** ([ADR 0077](template/adr/0077-externe-koppelingen-via-poorten.md)). Elke koppeling
   met een externe dienst volgt hetzelfde patroon: indelen op zes kenmerken (machtiging, richting, ritme, gevoeligheid, kosten en quota, bron van
