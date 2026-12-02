@@ -16,6 +16,18 @@ in CI).
 Geen gebruikersrollen. Agents en de eigenaar lezen `node scripts/kit/feiten.mjs gates` en `docs/dod.md`; `pnpm ratchet`
 (lokaal, pre-push, CI) toetst de scriptnamen in de docs.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen database; alleen `scripts/kit/` en docs.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-routes.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/gates.mjs` — het gate-register als data met een test (`test/rails/gates.test.ts`).
