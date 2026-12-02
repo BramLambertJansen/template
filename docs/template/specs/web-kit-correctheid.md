@@ -75,8 +75,7 @@ N.v.t. — bestaande componenten en schermen, geen nieuwe API, permissie of fout
   `reset-link-dialog.tsx`, `revoke-invitation-dialog.tsx`.
 - **AsyncView.** Bij `isFetchNextPageError` van een oneindige query met data: children blijven staan, eronder een alert
   met `uiTexts.loadMoreFailed`, de fouttekst, `ErrorReference` en "Opnieuw proberen" (`fetchNextPage`, busy tijdens het
-  ophalen). Met `refresh` toont de verouderd-melding de fout (zoals `src/core/web/ui/async-view-meer-laden.test.tsx` op
-  `main` vastlegt) en roept haar "Opnieuw proberen" dan `fetchNextPage` aan in plaats van `refetch`. De eigen "Meer laden" van de lijst blijft staan; beide halen dezelfde volgende pagina op. Een mislukte achtergrondverversing blijft zoals de spec `ui-ux-patterns` het vastlegt: zonder `refresh`
+  ophalen). Met `refresh` toont de verouderd-melding de fout (zoals resource-generator/AC-6 vastlegt) en roept haar "Opnieuw proberen" dan `fetchNextPage` aan in plaats van `refetch`. De eigen "Meer laden" van de lijst blijft staan; beide halen dezelfde volgende pagina op. Een mislukte achtergrondverversing blijft zoals de spec `ui-ux-patterns` het vastlegt: zonder `refresh`
   vervangt de foutweergave de data (bestaande test `async-view-refresh.test.tsx`), met `refresh` blijft hij staan.
 - **Teksten.** Nieuw in `src/core/web/copy/ui.ts`: `noResults` ("Geen resultaten."), `clearFilters` ("Filters wissen"),
   `loadMoreFailed` ("Meer laden is niet gelukt."). `close` bestond al. Gebruikt in `data-table.tsx`, `dialog.tsx`,
