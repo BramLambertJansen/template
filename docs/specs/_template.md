@@ -5,11 +5,11 @@ namespace: <resource>
 
 # <Feature>
 
-Verplicht: Doel, Rollen en wie wat ziet, Acceptatiecriteria, Hergebruik en UX, Open vragen. Ook verplicht zodra het werk het
-raakt: Datawijzigingen (met grants) bij een migratie, Routes en foutcodes bij een route of permissie, Koppeling bij een externe
-dienst, Raakt ook bij risicowerk (R-WERK-04). Laat een andere kop weg als hij niet van toepassing is (geen "n.v.t."-regels);
-de spec-review toetst of er niets ontbreekt. Ontbreekt een antwoord, dan vraagt
-de agent het.
+Elke kop hieronder blijft staan en heeft inhoud. Is een kop niet van toepassing, schrijf dan "n.v.t. — reden", bijvoorbeeld
+"n.v.t. — geen database." Een nieuwe of gewijzigde spec met een ontbrekende of lege kop maakt `pnpm ratchet` rood (spec
+spec-koppen). Inhoudelijk verplicht zodra het werk het raakt: Datawijzigingen (met grants) bij een migratie, Routes en
+foutcodes bij een route of permissie, Koppeling bij een externe dienst, Raakt ook bij risicowerk (R-WERK-04); de
+spec-review toetst of er niets ontbreekt. Ontbreekt een antwoord, dan vraagt de agent het.
 
 ## Doel
 
@@ -55,8 +55,10 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
 ## Acceptatiecriteria
 
 Elk criterium eindigt met `Toets:` en het testbestand dat `<namespace>/AC-n` noemt, met `(nieuw)` erachter zolang het niet
-bestaat; de bouw-PR haalt `(nieuw)` weg, dan toetst `check-docs` dat het pad bestaat en dat een test de naam noemt. Een nieuwe of gewijzigde AC zonder geldige `Toets:` maakt `pnpm ratchet` meteen rood (spec ac-toets). Is het bewijs alleen een CI-uitslag of
-een stap in de PR, dan is het geen criterium maar een regel in het Testplan.
+bestaat. Een nieuwe of gewijzigde AC zonder geldige `Toets:` maakt `pnpm ratchet` meteen rood. Noemt een test het id, dan
+is de AC gebouwd; in de PR die haar bouwt of wijzigt, moet het `Toets:`-pad dan bestaan, zonder `(nieuw)`, en het id
+noemen, anders is `pnpm ratchet` rood (spec ac-toets, AC-7). Is het bewijs alleen een CI-uitslag of een stap in de PR, dan is het geen
+criterium maar een regel in het Testplan.
 
 - **<namespace>/AC-1** — Gegeven … wanneer … dan … Toets: `test/<pad>.test.ts` (nieuw)
 
