@@ -1,4 +1,4 @@
-import { Section, TextLink } from '#web/ui/index.ts';
+import { Section, Stack, TextLink } from '#web/ui/index.ts';
 
 // Spec text-link/AC-5: TextLink in de catalogus, vak Acties.
 export function TextLinkSection() {
@@ -9,10 +9,10 @@ export function TextLinkSection() {
       description="Een link naar een andere pagina binnen de app. Voor een actie gebruik je Button."
       framed
     >
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <TextLink href="/account">Naar Mijn account</TextLink>
         <TextLink href="/admin/accounts">Terug naar accounts</TextLink>
-      </div>
+      </Stack>
     </Section>
   );
 }

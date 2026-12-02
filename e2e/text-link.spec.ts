@@ -16,7 +16,11 @@ for (const width of [375, 1280]) {
     const section = page.locator('#example-text-link');
     const link = section.getByRole('link', { name: 'Naar Mijn account', exact: true });
     await expect(link).toBeVisible();
-    const [box, column] = await Promise.all([link.boundingBox(), link.locator('..').boundingBox()]);
+    // De directe ouder is de flexkolom (Stack) van het voorbeeld in text-link-example.tsx; daarin zou een link zonder
+    // self-start over de volle breedte uitrekken. Krijgt het voorbeeld een extra wrapper, pas dan deze locator aan.
+    const kolom = link.locator('..');
+    await expect(kolom).toHaveClass(/flex-col/);
+    const [box, column] = await Promise.all([link.boundingBox(), kolom.boundingBox()]);
     if (box === null || column === null) throw new Error('Link en vak moeten zichtbaar zijn.');
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.width).toBeLessThan(column.width);
