@@ -121,10 +121,9 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
 - Merge-base gevonden, maar de boom daar onleesbaar (`git ls-tree` of `git cat-file --batch` faalt), sleutel
   `docs:ac:basis-onleesbaar`, strikt (AC-29):
   `ac-dekking: de boom op de merge-base <sha> is niet te lezen (git ls-tree of git cat-file faalt); de AC-dekking tegenover main toetst niets, haal origin/main opnieuw op (ADR 0104)`.
-- Zonder merge-base: geen nieuwe melding. De bestaande melding van `zonderBasis` in `scripts/kit/leesbudget.mjs` (de enige
-  "let op" zonder basis in `docsMeldingen`, nooit rood) noemt de AC-dekking erbij en wordt:
-  `let op: geen merge-base met origin/main; de krimpcontrole (krimp-op-normen) en de AC-dekking tegenover main (ADR 0104) toetsen niets`.
-  De CI-overtreding `docs:normen:geen-basis` gebruikt dezelfde tekst, met `(ADR 0067)` erachter zoals nu.
+- Zonder merge-base: geen nieuwe melding. `zonderBasis` in `scripts/kit/leesbudget.mjs` geeft lokaal en in CI de strikte
+  overtreding `docs:normen:geen-basis` met de tekst uit spec gate-basis (herzien door gate-basis, eerder een "let op"
+  lokaal).
 - Rolhek, elke rol:
   `<pad>: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)`.
 - De twee bestaande rolhekweigeringen verliezen hun staart `; status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)`:
@@ -246,9 +245,9 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
   met `--json` heeft elke spec `{ spec, status, stand, gebouwd, levend }`. De toets roept de pure functie `specs(lezer, map)`
   aan met een lezer in het geheugen (met `boom`), niet de CLI. Toets: `test/rails/ac-dekking.test.ts` (nieuw)
 - **gebouwd-zonder-nummer/AC-26** — Gegeven een werkmap zonder merge-base met `origin/main` (ook een ondiepe kloon), wanneer
-  `pnpm ratchet` en `check:roadmap` draaien, dan geven AC-18, AC-19, AC-21 en AC-24 geen overtreding, bevat
-  `docsMeldingen` precies één melding die met `let op: geen merge-base met origin/main; de krimpcontrole` begint, met de
-  tekst uit Hergebruik en UX, houdt `check:roadmap` zijn bestaande melding
+  `pnpm ratchet` en `check:roadmap` draaien, dan geven AC-18, AC-19, AC-21 en AC-24 geen eigen overtreding, geeft
+  `docsKrimp` lokaal en in CI de strikte overtreding `docs:normen:geen-basis` met de tekst uit spec gate-basis en
+  bevat `docsMeldingen` geen melding zonder basis meer, houdt `check:roadmap` zijn bestaande melding
   `roadmap:basis`, en geven AC-16, AC-22, AC-23 en AC-25 dezelfde uitslag als met merge-base.
   Toets: `test/rails/ac-dekking-basis.test.ts` (nieuw)
 - **gebouwd-zonder-nummer/AC-27** — Gegeven de repo na de bouw, wanneer een test de boom leest, dan bestaan
@@ -286,7 +285,7 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
 | Oude vorm `gebouwd # #<n>; gevalideerd: <sha>` | `check-docs` weigert hem zoals nu (`docs:<specpad>:gevalideerd`) | n.v.t. |
 | Deels gebouwde spec noemt een pad dat nog komt, buiten een AC-item | dood-padmelding; zet `(nieuw)` erachter (aanvaard risico, ADR 0104) | n.v.t. |
 | Spec op `voorstel` heeft al tests met haar AC-ids | stand `niet`; `goedgekeurd` maken is een eigenaarstatus, daarna volgt de stand (AC-16) | n.v.t. |
-| Geen merge-base (sandbox, CI met `fetch-depth: 1`) | alleen de boomregels toetsen; één "let op" (AC-26). In CI is `docs:normen:geen-basis` al rood, dus een PR in CI heeft altijd een basis | n.v.t. |
+| Geen merge-base (sandbox, CI met `fetch-depth: 1`) | alleen de boomregels toetsen; `docs:normen:geen-basis` is lokaal en in CI rood (AC-26, spec gate-basis) | n.v.t. |
 | Merge-base bestaat, boom daar onleesbaar (ontbrekend object, git-fout) | rood: `docs:ac:basis-onleesbaar` (AC-29); geen stil groen met een lege basis | n.v.t. |
 | Kruisverwijzing `andere-spec/AC-n` in een test | telt voor die andere spec als gebouwd als die het AC definieert (AC-16); geen eigen AC van deze spec | n.v.t. |
 

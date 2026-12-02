@@ -2,8 +2,8 @@
 // het punt waar de branch van origin/main afsplitste mag een migratie alleen bijkomen; wijzigen, verwijderen of hernoemen
 // faalt. Elke naam is `<14 cijfers>_<naam>.sql` en elk versienummer komt één keer voor (dbmate-tijdstempels).
 // Volgorde: een toegevoegde migratie is strikt later dan de nieuwste versie op het afsplitspunt, anders draait ze in productie
-// na een nieuwere en op een verse database ervoor. Staat HEAD op origin/main, dan is "bestaand" de eerste ouder van HEAD
-// (controle achteraf op elke commit op main; zonder ouder geen vergelijking). Uitzondering, alleen in een app (geen
+// na een nieuwere en op een verse database ervoor. Staat HEAD op origin/main met een schone werkmap, dan is "bestaand" de
+// eerste ouder van HEAD (controle achteraf op elke commit op main; zonder ouder geen vergelijking; scripts/kit/basis.mjs). Uitzondering, alleen in een app (geen
 // `onderhoud.repository` in `.claude/gates.json`): een oudere migratie die met dezelfde naam en inhoud in de template staat
 // (lokaal refs/remotes/template/main; ontbreekt die, dan haalt de CLI-ingang de template op van `template.repository` in
 // `origin/main:.claude/gates.json`, spec template-repo). Is origin/main of een benodigde template niet te lezen, dan faalt
@@ -11,6 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { vergelijkingsbasis } from './basis.mjs';
 import { templateUrl } from './check-core.mjs';
 import { downRegel, statements, upDeel } from './check-secdef.mjs';
 
@@ -290,18 +291,19 @@ function volgorde(root, { bestaand, opMain, templateRef }) {
  * Waarmee de werkmap vergeleken wordt. Ook gebruikt door migratie-volgorde.mjs.
  * @param {string} root
  * @param {string} base
- * @returns {{ afsplitsing: string, bestaand: string | undefined, opMain: boolean } | undefined} undefined: `base` is niet
- *   te lezen. `bestaand`: de commit met de bestaande migraties; undefined op main bij een eerste commit zonder ouder.
+ * @returns {{ afsplitsing: string, bestaand: string | undefined, opMain: boolean } | undefined} undefined: geen basis
+ *   (`base` niet te lezen, geen merge-base of een ondiepe kloon). `bestaand`: de commit met de bestaande migraties en het
+ *   punt waartegen gewijzigd en verwijderd getoetst wordt; undefined op main bij een eerste commit zonder ouder.
  */
 export function vergelijkingspunt(root, base) {
-  const afsplitsing = gitOf(root, ['merge-base', base, 'HEAD']);
-  if (afsplitsing === undefined) return undefined;
-  // Op main zelf (HEAD zit al in de base): wat de laatste commit toevoegde, moet later zijn dan wat zijn eerste ouder al had.
-  // Niet alleen HEAD gelijk aan de base: bij een herhaalde run van een oudere main-push staat de opgehaalde base al verder,
-  // en dan zou de afsplitsing HEAD zelf zijn en niets als toegevoegd tellen (leerpunt #809).
-  const opMain = afsplitsing === gitOf(root, ['rev-parse', 'HEAD']);
-  const bestaand = opMain ? gitOf(root, ['rev-parse', '--verify', '--quiet', 'HEAD^1^{commit}']) : afsplitsing;
-  return { afsplitsing, bestaand, opMain };
+  // De gedeelde basis (spec gate-basis): de merge-base, of op main met een schone werkmap de eerste ouder van HEAD, ook bij
+  // een herhaalde run van een oudere main-push (leerpunt #809). Zo toetst een commit op main achteraf ook gewijzigde
+  // migraties tegen zijn ouder.
+  const { basis, opMain, fout } = vergelijkingsbasis(root, base);
+  if (fout !== null) return undefined;
+  if (basis !== null) return { afsplitsing: basis, bestaand: basis, opMain };
+  const head = gitOf(root, ['rev-parse', 'HEAD']);
+  return head === undefined ? undefined : { afsplitsing: head, bestaand: undefined, opMain };
 }
 
 /** @param {string} base */

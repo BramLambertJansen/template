@@ -8,6 +8,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { vergelijkingsbasis } from './basis.mjs';
 import { isTemplate } from './template-release.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
@@ -26,8 +27,7 @@ const WAARSCHUW_DAGEN = 3;
 const SOORTEN = new Set(['hook', 'check', 'lintregel']);
 const VELDEN = ['naam', 'soort', 'spec', 'rids', 'start', 'eind', 'drempel', 'aangepast'];
 const DREMPELS = ['hard', 'aanpassen', 'verwijderen'];
-const GEEN_BASIS =
-  'geen merge-base met origin/main; schaduw-register vergelijkt aangepast, start, eind en drempel niet';
+const REGISTER_CHECK = 'schaduw-register';
 
 /**
  * Wat nooit in schaduw mag (ADR 0106 punt 2): elk id met een van de voorvoegsels, plus de losse ids. Bij twijfel hoort een
@@ -114,12 +114,6 @@ const VORM = {
 function git(root, args) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   return r.status === 0 ? r.stdout : null;
-}
-
-/** @param {string} root */
-function basisVan(root) {
-  const basis = git(root, ['merge-base', 'refs/remotes/origin/main', 'HEAD'])?.trim();
-  return basis === undefined || basis === '' ? null : basis;
 }
 
 /** @param {string} tekst @returns {unknown[] | null} */
@@ -271,10 +265,11 @@ function basisRegels(root, basis) {
   return perNaam;
 }
 
-/** @param {string} root @param {Map<string, Regel>} geldig @param {boolean} ci @returns {Violation[]} */
-function basisFouten(root, geldig, ci) {
-  const basis = basisVan(root);
-  if (basis === null) return ci ? [{ key: 'merge-base', message: `${GEEN_BASIS} (spec schaduwmodus)` }] : [];
+/** @param {string} root @param {Map<string, Regel>} geldig @returns {Violation[]} */
+function basisFouten(root, geldig) {
+  const { basis, fout: geenBasis } = vergelijkingsbasis(root);
+  if (geenBasis !== null) return [{ key: 'geen-basis', message: `${REGISTER_CHECK}: ${geenBasis} (spec gate-basis)` }];
+  if (basis === null) return [];
   const toen = basisRegels(root, basis);
   return [...geldig].flatMap(([naam, regel]) => {
     const oud = toen.get(naam);
@@ -285,17 +280,17 @@ function basisFouten(root, geldig, ci) {
 
 /**
  * Strikt kanaal `schaduw-register`: het schema van `.kit/schaduw.json` en de vergelijking met de merge-base. Zonder basis
- * lokaal niets en in CI rood, zoals ac-toets.
- * @param {string} root @param {{ ci: boolean }} opties @returns {Violation[]}
+ * rood, lokaal en in CI (spec gate-basis).
+ * @param {string} root @returns {Violation[]}
  */
-export function registerViolations(root, { ci }) {
+export function registerViolations(root) {
   if (!inTemplate(root)) return [];
   const { fout: leesfout, regels } = leesRegister(root);
   if (leesfout === 'ontbreekt')
     return [{ key: `${REGISTER}:ontbreekt`, message: `${REGISTER} ontbreekt; een leeg register is []` }];
   if (leesfout !== null) return [{ key: `${REGISTER}:geen-lijst`, message: `${REGISTER} is geen JSON-lijst` }];
   const { fouten, geldig } = schemaFouten(root, regels);
-  return [...fouten, ...basisFouten(root, geldig, ci)];
+  return [...fouten, ...basisFouten(root, geldig)];
 }
 
 // --- termijn en uitvoerders --------------------------------------------------------------------------------------------

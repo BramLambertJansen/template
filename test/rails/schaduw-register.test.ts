@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { DREMPEL, controle, laad, maakRepo, ruimOp, tekst, zonder } from './schaduw-kit';
 
 // Spec schaduwmodus (docs/template/specs/schaduwmodus.md), AC-1 t/m AC-4 en AC-15: het kanaal `schaduw-register`. Tests vóór
 // de bouw; de API staat in schaduw-kit.ts. Tijdelijke git-repo's met een origin/main-ref als merge-base.
-afterEach(ruimOp);
+afterEach(() => {
+  vi.unstubAllEnvs();
+  ruimOp();
+});
 
 const vorm = (veld: string) => `veld ${veld} ontbreekt of heeft niet de vorm uit de spec schaduwmodus`;
 const TE_LANG = 'meer dan 14 dagen na de start';
@@ -15,7 +18,7 @@ const VERLENGD =
 
 async function register(opzet: Parameters<typeof maakRepo>[0]) {
   const { registerViolations } = await laad();
-  return registerViolations(maakRepo(opzet), { ci: false });
+  return registerViolations(maakRepo(opzet));
 }
 
 describe('schaduw-register: het schema', { timeout: 60_000 }, () => {
@@ -54,12 +57,12 @@ describe('schaduw-register: het schema', { timeout: 60_000 }, () => {
 
   test('schaduwmodus/AC-1: een ontbrekend of geen-lijst register is rood, een ongeldige gates.json laat de check gooien', async () => {
     const { registerViolations } = await laad();
-    const ontbreekt = registerViolations(maakRepo({ register: null }), { ci: false });
+    const ontbreekt = registerViolations(maakRepo({ register: null }));
     expect(tekst(await ontbreekt)).toContain('.kit/schaduw.json ontbreekt; een leeg register is []');
-    const geenLijst = registerViolations(maakRepo({ register: '{}' }), { ci: false });
+    const geenLijst = registerViolations(maakRepo({ register: '{}' }));
     expect(tekst(await geenLijst)).toContain('.kit/schaduw.json is geen JSON-lijst');
     const kapot = maakRepo({ gates: '{ geen json' });
-    await expect((async () => registerViolations(kapot, { ci: false }))()).rejects.toThrow();
+    await expect((async () => registerViolations(kapot))()).rejects.toThrow();
   });
 });
 
@@ -148,14 +151,20 @@ describe('schaduw-register: aangepast en verlengen', { timeout: 60_000 }, () => 
     expect(korter).toEqual([]);
   });
 
-  test('schaduwmodus/AC-4: zonder merge-base lokaal geen overtreding en in CI wel', async () => {
-    const { registerViolations } = await laad();
-    const dir = maakRepo({ register: [controle()], zonderOrigin: true });
-    expect(await registerViolations(dir, { ci: false })).toEqual([]);
-    const ci = await registerViolations(dir, { ci: true });
-    expect(ci).toHaveLength(1);
-    expect(tekst(ci)).toContain('merge-base');
-  });
+  // GEWIJZIGD (gate-basis/AC-5): `registerViolations` heeft geen `{ ci }` meer; zonder basis is de sleutel `geen-basis`
+  // (was `merge-base`) en de uitslag rood, lokaal en in CI, met `schaduw-register: geen basis: …`.
+  test.each(['', 'true'])(
+    'schaduwmodus/AC-4: zonder basis is er één strikte overtreding geen-basis (GITHUB_ACTIONS=%s)',
+    async (ci) => {
+      vi.stubEnv('GITHUB_ACTIONS', ci);
+      const { registerViolations } = await laad();
+      const dir = maakRepo({ register: [controle()], zonderOrigin: true });
+      const violations = await registerViolations(dir);
+      expect(violations.map((violation) => violation.key)).toEqual(['geen-basis']);
+      expect(violations[0]?.message.startsWith('schaduw-register: geen basis: ')).toBe(true);
+      expect(violations[0]?.message).toContain('git fetch origin main');
+    },
+  );
 
   test('schaduwmodus/AC-15: aangepast 0 naar 1 met dezelfde drempel is rood, met een andere drempel niet', async () => {
     const basis = controle({ eind: '2026-11-10', aangepast: 0 });

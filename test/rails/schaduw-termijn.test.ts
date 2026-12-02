@@ -196,7 +196,7 @@ describe('schaduw-termijn: in een app', { timeout: 60_000 }, () => {
         return Promise.resolve({ treffers: ['x'] });
       },
     };
-    expect(await registerViolations(dir, { ci: true })).toEqual([]);
+    expect(await registerViolations(dir)).toEqual([]);
     expect(await termijnViolations(dir, uitvoerders)).toEqual([]);
     expect(await termijnMeldingen(dir, uitvoerders)).toEqual([]);
     expect(await trefferMeldingen(dir, uitvoerders)).toEqual([]);
@@ -247,6 +247,6 @@ describe('schaduw-termijn: een dubbele naam in het register (B-10)', { timeout: 
     ]);
     expect(await trefferMeldingen(dir, uitvoerders)).toEqual(['a: x']);
     expect(await termijnViolations(dir, uitvoerders)).toEqual([]);
-    expect(tekst(await registerViolations(dir, { ci: false }))).toContain('a: staat twee keer in het register');
+    expect(tekst(await registerViolations(dir))).toContain('a: staat twee keer in het register');
   });
 });

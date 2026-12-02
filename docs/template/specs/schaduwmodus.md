@@ -51,7 +51,7 @@ onleesbaar bestand laat de check gooien, net als `onderhoudVan` en `isTemplate`.
 - `<naam>: <R-id> moet altijd meteen hard zijn (ADR 0106 punt 2); deze controle kan niet in schaduw`
 
 Vier regels vergelijken met de registerregel van dezelfde naam op `git merge-base origin/main HEAD` (ontbreekt de basis, dan
-lokaal geen melding en in CI rood, zoals bij `ac-toets`; staat de naam niet op de basis, dan vervallen ze):
+lokaal en in CI rood, zoals bij `ac-toets`, spec gate-basis; staat de naam niet op de basis, dan vervallen ze):
 - op de basis `aangepast: 1` en `start`, `eind` of `drempel` verschilt, of `aangepast` is lager dan op de basis:
   `<naam>: al een keer aangepast; het besluit is nu hard of verwijderd (ADR 0106 punt 6)`
 - `aangepast` van 0 naar 1 met dezelfde `drempel` (diepe vergelijking):
@@ -115,7 +115,7 @@ Nieuw onder §1:
 
 ## Kopieer de vorm van
 
-- `scripts/kit/ac-toets.mjs` — merge-base lezen, lokaal melden zonder basis en rood in CI; de exports voor de ratchet en de
+- `scripts/kit/ac-toets.mjs` — merge-base lezen, zonder basis rood (spec gate-basis); de exports voor de ratchet en de
   verwijzing naar `pnpm ratchet` als je hem los draait.
 - `scripts/kit/conflictmarkers.mjs` — een module in `strikt`, `{ key, message }`, geen uitzonderingslijst.
 - `scripts/kit/template-release.mjs` — `isTemplate` en `onderhoudVan`; weigeren voordat er geschreven wordt.

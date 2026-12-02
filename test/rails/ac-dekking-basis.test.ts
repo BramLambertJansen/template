@@ -345,9 +345,6 @@ describe('AC-21: een nieuw merkteken (nog niet gebouwd) is rood (strikt kanaal)'
 
 // --- AC-26 -----------------------------------------------------------------------------------------------------------------
 
-const GEEN_BASIS =
-  'geen merge-base met origin/main; de krimpcontrole (krimp-op-normen) en de AC-dekking tegenover main (ADR 0104) toetsen niets';
-
 describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels', () => {
   const ROOD_HEAD = {
     [SPEC]: spec('gebouwd', [ac(1), acMerk(2), '', 'Zie `scripts/kit/weg.mjs`.']),
@@ -367,22 +364,32 @@ describe('AC-26: zonder merge-base met origin/main toetsen alleen de boomregels'
     expect(sleutelsVan(roadmapVanRepo(r.dir))).toStrictEqual(['roadmap:basis']);
   });
 
-  test('gebouwd-zonder-nummer/AC-26: docsMeldingen bevat precies één melding die met "let op: geen merge-base met origin/main; de krimpcontrole" begint, met de tekst uit de spec', async () => {
+  // GEWIJZIGD (gate-basis/AC-5): zonder basis geen "let op"-melding meer; docs:normen:geen-basis is rood, lokaal en in CI.
+  test('gebouwd-zonder-nummer/AC-26: docsMeldingen bevat geen "let op: geen merge-base"-melding meer', async () => {
     const r = await repo({ basis: ROOD_HEAD, zonderBasis: true });
-    const regels = (await docsMeldingen(r.dir)).filter((regel) =>
-      regel.startsWith('let op: geen merge-base met origin/main; de krimpcontrole'),
-    );
-    expect(regels).toStrictEqual([`let op: ${GEEN_BASIS}`]);
+    const regels = (await docsMeldingen(r.dir)).filter((regel) => regel.includes('geen merge-base'));
+    expect(regels).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-26: in CI is docs:normen:geen-basis rood met dezelfde tekst en (ADR 0067) erachter', async () => {
-    vi.stubEnv('GITHUB_ACTIONS', 'true');
-    const r = await repo({ basis: ROOD_HEAD, zonderBasis: true });
-    const melding = (await docsKrimp(r.dir)).find((violation) => violation.key === 'docs:normen:geen-basis');
-    expect(melding, 'docs:normen:geen-basis').toBeDefined();
-    expect(melding?.message).toContain(GEEN_BASIS);
-    expect(melding?.message.endsWith('(ADR 0067)')).toBe(true);
-  });
+  // GEWIJZIGD (gate-basis/AC-5): rood lokaal én in CI, met `<wat>: geen basis: …` uit gate-basis (Hergebruik en UX).
+  test.each(['false', 'true'])(
+    'gebouwd-zonder-nummer/AC-26: docs:normen:geen-basis is rood met GITHUB_ACTIONS=%s en begint met <wat>: geen basis:',
+    async (ci) => {
+      vi.stubEnv('GITHUB_ACTIONS', ci);
+      const r = await repo({ basis: ROOD_HEAD, zonderBasis: true });
+      const meldingen = (await docsKrimp(r.dir)).filter((violation) => violation.key === 'docs:normen:geen-basis');
+      expect(
+        meldingen.map(({ key }) => key),
+        'docs:normen:geen-basis',
+      ).toStrictEqual(['docs:normen:geen-basis']);
+      expect(
+        meldingen[0]?.message.startsWith(
+          'de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de AC-tekst tegenover main: geen basis: ',
+        ),
+      ).toBe(true);
+      expect(meldingen[0]?.message).toContain('git fetch origin main');
+    },
+  );
 
   test('gebouwd-zonder-nummer/AC-26: AC-16, AC-22 en AC-23 geven dezelfde uitslag als met merge-base (dood pad en :vorm op de boom)', async () => {
     const vorm = spec('goedgekeurd', [ac(1), ac(2), '', 'Zie `scripts/kit/weg.mjs`.']).replace(
@@ -429,8 +436,10 @@ describe('AC-29: een merge-base met een onleesbare boom is rood, geen stil groen
     [TEST]: testTekst('xn/AC-1'),
   };
 
+  // GEWIJZIGD (gate-basis/AC-3): met een schone werkmap op origin/main is de basis nu HEAD^1 (hier: geen ouder, niets te
+  // vergelijken); een getrackte wijziging houdt HEAD, met de onleesbare boom, als basis. AC-tekst klopt.
   async function onleesbaar(rev: string) {
-    const r = await repo({ basis: BASIS });
+    const r = await repo({ basis: BASIS, head: { 'docs/notitie.md': '# Notitie\n' } });
     // Controle: voor het wegnemen van het object is de stand groen.
     await groen(r, isBasisSleutel);
     const sha = gitUit(r.dir, 'rev-parse', 'refs/remotes/origin/main');

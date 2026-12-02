@@ -340,3 +340,32 @@ test('template-update/AC-8: een eerste commit zonder ouder is groen', () => {
 
   expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual([]);
 });
+
+// Een verse branch ---------------------------------------------------------------------------------------------------------
+
+// GEWIJZIGD (gate-basis/AC-7, template-update/AC-8): "op main" volgt de tabel van gate-basis: een schone werkmap met HEAD op de
+// base vergelijkt met de eerste ouder, een getrackte wijziging (werkmap of index) vergelijkt met HEAD. Zonder die rij zou een
+// verse branch met lokaal werk met de vorige merge vergeleken worden, en een fixture met één commit met niets.
+// Getrackte wijziging: geen "op main" (spec gate-basis, Ontwerp), dus het herstel is hernoemen, niet een nieuwe migratie.
+test('template-update/AC-8: een verse branch zonder eigen commit met een gestagede oudere migratie is rood met naam en hernoemen', () => {
+  const root = werkRepo(false);
+  schrijf(root, TUSSEN, inhoud(TUSSEN));
+  git(root, 'add', '-A');
+
+  expect(eenRegelMet(fouten(root, 'main', TEMPLATE_REF), TUSSEN)).toMatch(/nieuw tijdstempel/i);
+});
+
+test('template-update/AC-8: een verse branch zonder eigen commit met een gewijzigde bestaande migratie is rood met gewijzigd', () => {
+  const root = werkRepo(true);
+  schrijf(root, BASIS, 'create table a (id int);\n');
+
+  expect(fouten(root, 'main', TEMPLATE_REF).map((regel) => regel.split(';')[0])).toStrictEqual([
+    `db/migrations/${BASIS}: gewijzigd`,
+  ]);
+});
+
+test('template-update/AC-8: een verse branch zonder wijziging en zonder eigen commit is groen (de laatste main-commit tegen zijn ouder)', () => {
+  const root = werkRepo(true);
+
+  expect(fouten(root, 'main', TEMPLATE_REF)).toStrictEqual([]);
+});
