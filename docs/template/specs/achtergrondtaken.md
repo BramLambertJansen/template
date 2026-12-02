@@ -20,7 +20,7 @@ in plaats van `select` op `app.retention`, `delete` binnen de termijn geeft 0 ri
 2026-10-21 in de geaccepteerde ADR's [0050](../adr/0050-achtergrondtaken-en-mail-outbox.md) punt 1–3 en 5,
 [0051](../adr/0051-audit-log-en-avg.md) punt 5 en 14, en het eigenaarbesluit over readiness (OV-C4, 2026-11-11) in
 [0049](../adr/0049-readiness-en-productie-image.md) punt 3. Een aparte wijzigings-ADR vóór deel C is daarom niet meer nodig
-(herziening 2026-11-26, zie "Open vragen voor de eigenaar").
+(herziening 2026-11-26, zie "Open vragen").
 
 ## Doel
 
@@ -238,7 +238,7 @@ n.v.t. — geen externe dienst; de taken draaien in het eigen proces tegen de ei
 
 ## Kopieer de vorm van
 
-n.v.t. — de spec is gebouwd; de vorm staat in de bestanden die "Raakt ook" en het testplan per deel noemen.
+n.v.t. — deel A t/m D zijn gebouwd; de vorm staat in de bestanden die "Raakt ook" en het testplan noemen.
 
 ## Hergebruik en UX
 
