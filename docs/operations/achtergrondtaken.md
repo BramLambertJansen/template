@@ -6,6 +6,13 @@ dus met meer instanties draait een batch van een taak er hooguit één tegelijk.
 `purgeExpired()` als `auth_service`) en `core.purge` (nummer 2, `app.purge_expired` als `app_jobs`), elke minuut
 (`JOBS_INTERVAL_SECONDS`), de eerste ronde direct na de start.
 
+Taken van de app (nummers vanaf 100) geeft `src/api/server.ts` als `jobs` aan `runServer`: een lijst, of een functie die
+`{ files }` krijgt (de `FileService` van `composeFiles`, dezelfde als `buildApp`; `src/core/api/server/compose.ts`,
+`ServerConfig.jobs`). De template registreert `files.delete-blobs` (nummer 100, `src/api/jobs/files.ts`) alleen als
+`files.available`: hij claimt per batch hooguit `FILE_DELETION_BATCH` sleutels uit `app.file_deletions` die minstens
+`FILE_LIMITS.uploadUrlTtlSeconds` in de wachtrij staan (`app.claim_file_deletions`), verwijdert de objecten buiten de transactie
+en rondt elke geslaagde delete af met `app.finish_file_deletion` (`db/migrations/20261202120000_file_deletion_jobs.sql`).
+
 ## Wat de log laat zien
 
 Bij een geslaagde ronde logt de runner zelf niets. Taken kunnen eigen gebeurtenissen loggen. Bij een mislukte ronde
@@ -20,6 +27,7 @@ logfouten van de runner en de taken af en wacht niet op de logschrijver (`src/co
 | `DatabaseError:57014` | een batch liep langer dan `statement_timeout` (5 s) | rolt terug; de volgende ronde probeert opnieuw. Blijft het: tabel meten, index overwegen (spec OV-D2) |
 | `DatabaseError:42501` | rechten ontbreken (bijv. `execute` op een `job`-functie) | migraties gedraaid? `pnpm test:db` lokaal: functiecatalogus en invarianten |
 | `DatabaseError:22023` | `app.purge_expired` weigert de tabel (geen of verkeerde rij in `app.retention`) | rij in de bewaarcatalogus herstellen met een migratie |
+| `AppError` bij `files.delete-blobs` | een delete bij de opslag faalde (`STORAGE_UNAVAILABLE`) | de rij blijft; na de lease (`FILE_DELETION_CLAIM_SECONDS`, 10 min) volgt een nieuwe poging. `attempts` in `app.file_deletions` telt de pogingen; blijft hij stijgen: bereikbaarheid en rechten van de bucket controleren |
 | `DatabaseError:42883` | een functie bestaat niet (migraties niet gedraaid) | migreren |
 
 ## Herstel per situatie

@@ -2,17 +2,18 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, test } from 'vitest';
-import { acItems, acToetsMeldingen, acToetsUitGit, geldigeToets } from '../../scripts/kit/ac-toets.mjs';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { acItems, acToetsUitGit, geldigeToets } from '../../scripts/kit/ac-toets.mjs';
 
 // Spec ac-toets (docs/template/specs/ac-toets.md), tests vóór de bouw. Verwachte exports van scripts/kit/ac-toets.mjs:
 // - acItems(tekst, eigen): { id, regel, tekst }[] — de AC-items van de eigen namespace, tekst genormaliseerd.
 // - geldigeToets(tekst): boolean — minstens één `Toets:` met een testpad tussen backticks.
-// - acToetsUitGit(root, inCi): Violation[] — strikt kanaal; sleutel `docs:ac-toets:<bestand>:<regel>:<AC-n>`.
-// - acToetsMeldingen(root): string[] — de "let op"-regel zonder merge-base.
+// - acToetsUitGit(root): Violation[] — strikt kanaal; sleutel `docs:ac-toets:<bestand>:<regel>:<AC-n>`.
+// GEWIJZIGD (gate-basis/AC-5): `inCi` en `acToetsMeldingen` vervallen; zonder basis is de uitslag altijd rood (lokaal en in CI); de WP13-aanroepen `acToetsUitGit(dir, false)` zijn `acToetsUitGit(dir)`, de AC-7-verwachtingen (met een basis) zijn ongewijzigd.
 const root = path.resolve(import.meta.dirname, '../..');
 const dirs: string[] = [];
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
@@ -55,8 +56,8 @@ function repo(basis: Record<string, string>, head: Record<string, string> = {}):
   return dir;
 }
 
-function sleutels(dir: string, inCi = false): string[] {
-  return acToetsUitGit(dir, inCi).map((violation) => violation.key);
+function sleutels(dir: string): string[] {
+  return acToetsUitGit(dir).map((violation) => violation.key);
 }
 
 const GELDIG = 'Toets: `test/rails/x.test.ts`';
@@ -112,8 +113,8 @@ describe('ac-toets: tegen de merge-base', { timeout: 60_000 }, () => {
     const basis = { [SPEC]: spec('- **x/AC-1** — Oud.') };
     const zonder = repo(basis, { [SPEC]: spec('- **x/AC-1** — Oud.\n- **x/AC-2** — Nieuw, Toets: `pnpm test:unit`.') });
     expect(sleutels(zonder)).toEqual([`docs:ac-toets:${SPEC}:11:AC-2`]);
-    expect(acToetsUitGit(zonder, false)[0]?.message).toContain(`${SPEC}:11: AC-2`);
-    expect(acToetsUitGit(zonder, false)[0]?.message).toContain('Toets:');
+    expect(acToetsUitGit(zonder)[0]?.message).toContain(`${SPEC}:11: AC-2`);
+    expect(acToetsUitGit(zonder)[0]?.message).toContain('Toets:');
     const met = repo(basis, { [SPEC]: spec(`- **x/AC-1** — Oud.\n- **x/AC-2** — Nieuw. ${GELDIG} (nieuw)`) });
     expect(sleutels(met)).toEqual([]);
   });
@@ -159,17 +160,24 @@ describe('ac-toets: tegen de merge-base', { timeout: 60_000 }, () => {
     expect(sleutels(dir)).toEqual([`docs:ac-toets:${SPEC}:10:AC-1`]);
   });
 
-  test('ac-toets/AC-5: zonder merge-base lokaal een melding, in CI een overtreding', () => {
+  // GEWIJZIGD (gate-basis/AC-5): zonder basis is ac-toets rood, lokaal en in CI, met de sleutel docs:ac-toets:geen-basis en
+  // de tekst uit gate-basis (Hergebruik en UX) achter `ac-toets: `; er is geen "let op"-melding en geen inCi-argument meer.
+  test('ac-toets/AC-5: zonder basis is ac-toets rood, lokaal en in CI, en met een leesbare basis niet', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'ac-toets-'));
     dirs.push(dir);
     schrijf(dir, { [SPEC]: spec('- **x/AC-1** — Nieuw.') });
     git(dir, 'init', '-q');
     git(dir, 'add', '-A');
     git(dir, 'commit', '-qm', 'zonder origin');
-    expect(sleutels(dir, false)).toEqual([]);
-    expect(acToetsMeldingen(dir)).toEqual(['let op: geen merge-base met origin/main; ac-toets toetst niets']);
-    expect(sleutels(dir, true)).toEqual(['docs:ac-toets:geen-basis']);
-    expect(acToetsMeldingen(repo({}))).toEqual([]);
+    for (const ci of ['', 'true']) {
+      vi.stubEnv('GITHUB_ACTIONS', ci);
+      expect(sleutels(dir)).toEqual(['docs:ac-toets:geen-basis']);
+      expect(acToetsUitGit(dir)[0]?.message).toMatch(
+        /^ac-toets: geen basis: origin\/main ontbreekt of heeft geen merge-base met HEAD; haal hem op met git fetch origin main \(in CI: fetch-depth: 0\)/,
+      );
+    }
+    vi.unstubAllEnvs();
+    expect(sleutels(repo({}))).toEqual([]);
   });
 });
 
@@ -215,7 +223,7 @@ function zonderPaden(dir: string): string[] {
 }
 
 function paden(dir: string): string[] {
-  return acToetsUitGit(dir, false)
+  return acToetsUitGit(dir)
     .map((violation) => violation.key)
     .filter((key) => ACTOETS.test(key));
 }
@@ -229,7 +237,7 @@ describe('ac-toets: de toetspaden van een gebouwd AC', { timeout: 60_000 }, () =
   test('ac-toets/AC-7: (nieuw) achter het pad van een gebouwd AC is rood met sleutel :nieuw:<pad>, met bestand, AC en pad in de melding', () => {
     const dir = gebouwd(`Toets: \`${T_X}\` (nieuw)`);
     expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
-    const melding = acToetsUitGit(dir, false).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
+    const melding = acToetsUitGit(dir).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
     for (const woord of [SPEC, 'AC-1', T_X]) expect(melding).toContain(woord);
     expect(zonderPaden(dir)).toEqual([]);
   });
@@ -241,7 +249,7 @@ describe('ac-toets: de toetspaden van een gebouwd AC', { timeout: 60_000 }, () =
   test('ac-toets/AC-7: een pad dat niet bestaat is rood met sleutel :bestaat-niet:<pad>, ook zonder (nieuw)', () => {
     const dir = gebouwd(`Toets: \`${T_WEG}\``);
     expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:bestaat-niet:${T_WEG}`]);
-    const melding = acToetsUitGit(dir, false).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
+    const melding = acToetsUitGit(dir).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
     for (const woord of [SPEC, 'AC-1', T_WEG]) expect(melding).toContain(woord);
   });
 

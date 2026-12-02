@@ -286,12 +286,17 @@ reviewer; die leest het pakket met Read in plaats van losse `git log`/`git diff`
 `--sinds <laatst gereviewde sha>`, dan bevat het alleen de fixcommits. Verder `--basis <ref>` (standaard `origin/main`) en
 `--spec <pad>`. Het pakket staat in `.reviewpakket/` (genegeerd); gegenereerde bestanden staan alleen in Stat; een
 niet-gecommitte wijziging staat er niet in en geeft een waarschuwing (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` punt 1d).
+Een commit na de goedkeuring die geen fix is, zoals het bijhalen van `main` of een roadmapvinkje, krijgt ook een
+fixdiff-review (`--sinds <goedgekeurde sha>`) vóór `pnpm pr:merge`, met de uitzonderingen uit
+`docs/operations/review-checklists.md`, "Werkwijze": daar volgt een volledige review van het geraakte deel (R-WERK-11).
 
 Raakt de diff `db/`, `test/security/` of `e2e/`, dan geeft de hoofdsessie de reviewer de runneruitvoer of het CI-bewijs
 op de head mee (`pnpm test:db` voor `db/` en `test/security/`, `pnpm ui:check` voor `e2e/`; CI-bewijs via `pnpm pr:verify`).
 De reviewer zet per check `Runnerbewijs: <check> groen op <sha van HEAD>` in zijn rapport, of anders "goedgekeurd onder
 voorbehoud van runnerchecks" met de checks in een codeblok: het terminalblok voor de eigenaar. De SubagentStop-hook
 (alleen Claude Code, `rails/hooks/lib/werkstraat.mjs`) toetst de vorm en de sha, niet de uitslag (#683, spec ci-bewijs).
+Een goedkeuring onder voorbehoud is geen goedkeuring van precies de head: dan merget de eigenaar, na het terminalblok,
+nooit de hoofdsessie met `pnpm pr:merge` (spec ci-bewijs).
 
 De gerichte feedback volgt ADR 0057. De vertrouwde
 hooklader gebruikt main; een branch activeert geen nieuwe rechten. De live ruleset en strikte build-proof uit dat
@@ -617,7 +622,9 @@ verwijst naar een testpad of checknaam. `feiten.mjs specs` toont dat id al bij d
 `roadmap:` om `docs/roadmap.md` in het akkoordverzoek op te nemen (`scripts/kit/feiten-tekst.mjs`, roadmap/AC-18).
 Bij een spec met een gebouwd AC weigert `check-docs` een repopad dat niet bestaat
 zonder `(vervallen)`, `(nieuw)` of `(voorbeeld)` erachter (het merkteken mag op de volgende regel staan), behalve binnen het
-lijstitem van een nog niet gebouwd AC. Zonder merge-base (ondiepe kloon) toetsen alleen de boomregels, met één "let op".
+lijstitem van een nog niet gebouwd AC. Zonder basis (geen `origin/main`, geen merge-base of een ondiepe kloon op main) is
+`pnpm ratchet` lokaal en in CI rood met `geen basis: …`; haal hem op met `git fetch origin main` (spec gate-basis). Op main
+zelf, met een schone werkmap, vergelijken de gates de laatste commit met zijn eerste ouder (`scripts/kit/basis.mjs`).
 
 **Bestaande regels `gebouwd`** (ook `gebouwd # #<n>`) lezen alle checks als `goedgekeurd`; ongewijzigd laten mag, naar
 `goedgekeurd` zetten mag (hoofdsessie of architect). De oude vorm met SHA (`gebouwd # #<n>; gevalideerd: <sha>`) weigert

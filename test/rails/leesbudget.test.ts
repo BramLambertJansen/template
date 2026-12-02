@@ -77,6 +77,13 @@ function repo(bestanden: Record<string, string>): string {
   return dir;
 }
 
+/** Commit wat in de repo staat en zet origin/main daarop, zodat de ratchet een basis heeft (spec gate-basis). */
+function metOrigin(dir: string): string {
+  git(dir, 'commit', '-qm', 'basis');
+  git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  return dir;
+}
+
 /** Een tekst van precies `bytes` bytes (ASCII) in `regels` regels, elk afgesloten met een regeleinde. */
 function tekst(bytes: number, regels = 1): string {
   const per = Math.floor(bytes / regels);
@@ -123,7 +130,8 @@ async function docsMeldingen(dir: string): Promise<string[]> {
   return (Array.isArray(uit) ? uit : []).map(String);
 }
 
-// Een tijdelijke repo zonder origin/main is lokaal: in CI zou de krimpcontrole daar rood zijn (krimp-op-normen/AC-5).
+// Een tijdelijke repo zonder origin/main is lokaal en in CI rood (spec gate-basis); een test die de hele ratchet groen
+// verwacht, zet daarom eerst een origin/main met `metOrigin`.
 function node(cwd: string, [script = '', ...args]: string[], env: Record<string, string> = { GITHUB_ACTIONS: '' }) {
   const r = spawnSync(process.execPath, [path.join(root, script), ...args], {
     cwd,
@@ -192,8 +200,9 @@ describe('leesbudget/AC-1: alleen AGENTS.md en CLAUDE.md hebben een harde grens'
     expect(keys.filter((k) => /^docs:(adr:\d{4}|docs\/.+\.md):budget:/.test(k))).toStrictEqual([]);
   });
 
+  // GEWIJZIGD (gate-basis/AC-5): zonder origin/main is de ratchet nu rood; de fixture krijgt een basis. AC-tekst klopt.
   test('leesbudget/AC-1 ratchet: een bestaande overschrijding van AGENTS.md in de baseline is groen, groei rood', () => {
-    const dir = repo({ 'AGENTS.md': tekst(9 * KB + 100, 100) });
+    const dir = metOrigin(repo({ 'AGENTS.md': tekst(9 * KB + 100, 100) }));
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
     expect(readFileSync(path.join(dir, '.kit/baseline.json'), 'utf8')).toContain('docs:AGENTS.md:budget:9316');
     expect(node(dir, ['scripts/kit/ratchet.mjs']).status).toBe(0);
@@ -237,8 +246,9 @@ describe('leesbudget/AC-2: melding vanaf 85 % van een harde grens', { timeout: 6
     expect(meldingen.filter((m) => m.includes(bestand))).toStrictEqual([]);
   });
 
+  // GEWIJZIGD (gate-basis/AC-5): zonder origin/main is de ratchet nu rood; de fixture krijgt een basis. AC-tekst klopt.
   test('leesbudget/AC-2 pnpm ratchet drukt de melding af en blijft op exit 0', () => {
-    const dir = repo({ 'AGENTS.md': tekst(8300, 10) });
+    const dir = metOrigin(repo({ 'AGENTS.md': tekst(8300, 10) }));
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
     const r = node(dir, ['scripts/kit/ratchet.mjs']);
     expect(r.status).toBe(0);
@@ -587,12 +597,15 @@ describe(
       expect(node(dir, ['scripts/kit/ratchet.mjs']).status).toBe(1);
     });
 
-    test('leesbudget/AC-6 zonder origin/main: lokaal een melding, geen overtreding', () => {
+    // GEWIJZIGD (gate-basis/AC-5): zonder origin/main is de krimpcontrole rood, lokaal en in CI; geen "let op"-melding meer.
+    test('leesbudget/AC-6 zonder origin/main: rood met docs:normen:geen-basis, geen let-op-melding', () => {
       const dir = repo({ 'docs/framework.md': BOEK(10_000) });
       git(dir, 'commit', '-qm', 'basis');
       const r = node(dir, ['scripts/kit/ratchet.mjs'], LOKAAL);
-      expect(r.status).toBe(0);
-      expect(r.stdout).toContain('geen merge-base met origin/main');
+      expect(r.status).toBe(1);
+      expect(r.uit).toContain('docs:normen:geen-basis');
+      expect(r.uit).toContain('geen basis: ');
+      expect(r.uit).not.toContain('let op: geen merge-base');
     });
   },
 );

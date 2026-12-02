@@ -8,6 +8,7 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { vergelijkingsbasis } from './basis.mjs';
 import { LIJST, REGELBOEK, bindend, normMeldingen, normViolations } from './normen.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
@@ -83,10 +84,13 @@ function grootteIn(root, ref) {
   return grootte;
 }
 
-/** De merge-base met `origin/main`, of null (ook voor de AC-dekking, scripts/kit/ac-dekking.mjs). @param {string} root */
+/**
+ * De vergelijkingsbasis (spec gate-basis): de merge-base met `origin/main`, op main de eerste ouder van HEAD, of null (ook
+ * voor de AC-dekking, scripts/kit/ac-dekking.mjs, en check-docs).
+ * @param {string} root
+ */
 export function basisVan(root) {
-  const basis = git(root, ['merge-base', 'refs/remotes/origin/main', 'HEAD'])?.trim();
-  return basis === undefined || basis === '' ? null : basis;
+  return vergelijkingsbasis(root).basis;
 }
 
 /** @param {string} root @param {string} file */
@@ -98,18 +102,16 @@ function nu(root, file) {
 const toen = (root, basis, file) => git(root, ['show', `${basis}:${file}`]);
 
 /**
- * Zonder basis (geen `origin/main` of een ondiepe checkout) toetsen de krimpcontrole en de AC-dekking tegenover main
- * niets: in CI is dat rood, lokaal een melding (krimp-op-normen/AC-5, gebouwd-zonder-nummer/AC-26).
- * @param {string} root @param {boolean} inCi
- * @returns {{ meldingen: string[], violations: Violation[] }}
+ * Zonder basis (geen `origin/main`, geen merge-base of een ondiepe kloon) toetsen de krimpcontrole, het fragment- en
+ * changelogbehoud, de AC-dekking en de AC-tekst tegenover main niets: lokaal en in CI rood (spec gate-basis/AC-5,
+ * krimp-op-normen/AC-5, gebouwd-zonder-nummer/AC-26).
+ * @param {string} root @returns {Violation[]}
  */
-export function zonderBasis(root, inCi) {
-  if (basisVan(root) !== null) return { meldingen: [], violations: [] };
-  const tekst =
-    'geen merge-base met origin/main; de krimpcontrole (krimp-op-normen) en de AC-dekking tegenover main (ADR 0104) toetsen niets';
-  return inCi
-    ? { meldingen: [], violations: [{ key: 'docs:normen:geen-basis', message: `${tekst} (ADR 0067)` }] }
-    : { meldingen: [`let op: ${tekst}`], violations: [] };
+export function zonderBasis(root) {
+  const { fout } = vergelijkingsbasis(root);
+  if (fout === null) return [];
+  const wat = 'de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de AC-tekst tegenover main';
+  return [{ key: 'docs:normen:geen-basis', message: `${wat}: ${fout} (ADR 0067)` }];
 }
 
 /**

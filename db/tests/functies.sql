@@ -48,7 +48,10 @@ insert into catalogus values
   -- Privacy (spec privacy, deel B): export van de eigen gegevens; zonder actor UNAUTHENTICATED (privacy/AC-9).
   ('app.export_me()', 'client', null),
   -- Privacy (spec privacy, deel C): account volledig verwijderen; alleen een admin met MFA, anders 42501 (privacy/AC-17).
-  ('app.delete_account(text)', 'client', null);
+  ('app.delete_account(text)', 'client', null),
+  -- Bestandsopslag (spec bestandsopslag, deel C): de taak files.delete-blobs claimt en rondt sleutels af als app_jobs.
+  ('app.claim_file_deletions(integer, integer)', 'job', 'alleen app_jobs: claimt sleutels uit app.file_deletions voor de taak files.delete-blobs'),
+  ('app.finish_file_deletion(text)', 'job', 'alleen app_jobs: verwijdert de rij na een geslaagde delete van het object');
 
 -- Functies van extensies tellen niet mee (pgTAP staat in schema tap).
 create temp view functies as
@@ -129,13 +132,15 @@ select is(array(select pg_temp.verkeerde_grants()), '{}'::text[], 'grants passen
 select is(
   array(select functie from catalogus where klasse = 'job' order by 1),
   array[
+    'app.claim_file_deletions(integer, integer)',
     'app.claim_mail(integer, integer, integer)',
+    'app.finish_file_deletion(text)',
     'app.mark_mail_failed(bigint, integer, text, integer, integer)',
     'app.mark_mail_sent(bigint, integer)',
     'app.purge_expired(regclass, integer)',
     'app.retention_targets()'
   ],
-  'app.retention_targets(), app.purge_expired(regclass, integer) en de mail-functies app.claim_mail, app.mark_mail_sent en app.mark_mail_failed staan als job in de catalogus (jobs/AC-42, outbox/AC-11)'
+  'app.retention_targets(), app.purge_expired(regclass, integer), de mail-functies app.claim_mail, app.mark_mail_sent en app.mark_mail_failed en de twee functies van files.delete-blobs staan als job in de catalogus (jobs/AC-42, outbox/AC-11, files/AC-24)'
 );
 select results_eq(
   $$select f.sig, r.rolname, coalesce(pg_catalog.has_function_privilege(r.rolname, to_regprocedure(f.sig), 'execute'), false)

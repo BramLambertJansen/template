@@ -35,6 +35,18 @@ Twee PR's (zie OV-2). **PR 1: de regel voor eigen migraties en de procedure.**
 - **Hoe.** `node scripts/kit/migratie-volgorde.mjs` drukt, zodra er een toegevoegde migratie is die ouder is dan een bestaande (dezelfde selectie als de volgorderegel in `check:migrations`, op main tegen de vorige commit), per toegevoegde migratie één regel `<bestandsnaam> <nieuwe bestandsnaam>` af; anders niets. Alle toegevoegde migraties, want productie heeft de bestaande al en past daarna alle nieuwe toe op versievolgorde: een latere toegevoegde migratie die van een oudere toegevoegde afhangt, moet er dus achter blijven. De nieuwe naam heeft een versie die later is dan elke versie in `db/migrations`, in de onderlinge versievolgorde. `scripts/runner.sh gen-volgorde` doet hetzelfde als `gen`, maar bouwt alleen de SQL-dump (geen `schema.ts`; leerpunt #812) en hernoemt eerst die bestanden in de tijdelijke invoermap (nooit in de werkmap). `scripts/check-snapshot.sh` draait eerst `gen` zoals nu en, alleen als het hulpscript regels geeft, daarna `gen-volgorde`, en vergelijkt de twee schemadumps (zonder de onstabiele regels). `pg_dump --schema-only` bevat geen rijen van `schema_migrations`, dus de andere versienummers zelf geven geen verschil.
 - Tot PR 2 is een oudere templatemigratie zonder bewijs uitgezonderd; dat staat in de wijzigingenlijst.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — de spec raakt de volgorde van migraties, geen schema of grants; `check:migrations` en `check:snapshot` lezen alleen.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-routes.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/check-migrations.mjs` met `test/rails/check-migrations.test.ts` (pure functie `migratieRegels` plus fixture-repo's).
@@ -54,11 +66,15 @@ PR 1. Documentatie, getoetst door de reviewer en niet door een test (een test le
 - **template-update/AC-3**: In een app: een toegevoegde, oudere migratie die met dezelfde inhoud in de template-ref staat: groen. Met een andere inhoud: rood. Template-ref niet te lezen: rood, met de reden en het commando. Zonder oudere toegevoegde migratie wordt de template-ref niet gelezen (de check slaagt ook als de ref niet bestaat).
 - **template-update/AC-4**: In de template (met `onderhoud.repository` in `.claude/gates.json`) bestaat de uitzondering niet: elke toegevoegde migratie moet later zijn, ook als de template-ref bestaat.
 - **template-update/AC-5**: De bestaande regels van `check:migrations` blijven: gewijzigde of verwijderde migratie, naamvorm, dubbele versie, onleesbare `origin/main`.
-- **template-update/AC-8**: Op main zelf (`HEAD` zit al in `origin/main`: gelijk eraan, een herhaalde run van een oudere push, of een branch zonder eigen commits die achterloopt; dezelfde uitkomst als bij `HEAD` gelijk aan `origin/main` op die commit): voegde de laatste merge een migratie toe die ouder is dan een migratie van de eerste ouder, dan is `check:migrations` rood met de naam en de aanwijzing dat het herstel een nieuwe migratie is; voegde hij een latere toe, of niets, dan groen. Een eerste commit zonder ouder: groen. De vergelijking geldt voor elke commit op main, ook een gewone (geen merge). De uitzondering van AC-3 geldt hier ook: in een app is een oudere migratie die met dezelfde inhoud in de template-ref staat groen, anders zou main na elke template-update met een oudere templatemigratie rood blijven. Toets: `test/rails/check-migrations-volgorde.test.ts`, `test/rails/migratie-volgorde-main-rerun.test.ts`
+- **template-update/AC-8**: Op main zelf (`HEAD` zit al in `origin/main`: gelijk eraan, een herhaalde run van een oudere push, of een branch zonder eigen commits die achterloopt; dezelfde uitkomst als bij `HEAD` gelijk aan `origin/main` op die commit), met werkmap en index voor getrackte bestanden gelijk aan HEAD (met getrackte wijzigingen is de basis HEAD, spec gate-basis): voegde de laatste merge een migratie toe die ouder is dan een migratie van de eerste ouder, dan is `check:migrations` rood met de naam en de aanwijzing dat het herstel een nieuwe migratie is; voegde hij een latere toe, of niets, dan groen. Een eerste commit zonder ouder: groen. De vergelijking geldt voor elke commit op main, ook een gewone (geen merge). De uitzondering van AC-3 geldt hier ook: in een app is een oudere migratie die met dezelfde inhoud in de template-ref staat groen, anders zou main na elke template-update met een oudere templatemigratie rood blijven. Toets: `test/rails/check-migrations-volgorde.test.ts`, `test/rails/migratie-volgorde-main-rerun.test.ts`
 
 PR 2:
 
 - **template-update/AC-7**: `check:snapshot` met een toegevoegde, oudere migratie die niets raakt wat een nieuwere raakt: groen. Met een oudere migratie waarvan het resultaat van de volgorde afhangt (twee migraties die dezelfde kolomstandaard zetten): rood, met de namen van de toegevoegde migraties. Faalt de bouw op volgorde van binnenkomst (fixture: een oudere migratie die een kolom verplicht maakt nadat een nieuwere rijen heeft ingevoegd): rood, met de naam van de migratie. Zonder toegevoegde oudere migratie draait de tweede bouw niet. Getoetst op twee niveaus: het hulpscript met fixture-repo's (welke migraties, welke nieuwe namen, ook in een app met een templatemigratie en op main), en `check-snapshot.sh` met een nagebootste `scripts/runner.sh` die per doel een vaste dump schrijft (gelijk, verschillend, falend). De echte dubbele bouw met dbmate draait alleen in de runner: in CI zodra een PR zo'n migratie heeft, of bij de eigenaar.
+
+## Randgevallen
+
+n.v.t. — de randgevallen staan per AC in de acceptatiecriteria (afsplitspunt zonder migraties, onleesbare template-ref, main zelf, eerste commit) en onder Buiten scope.
 
 ## Raakt ook
 
@@ -73,6 +89,10 @@ PR 2:
 - Data-effecten: de vergelijking in PR 2 is `pg_dump` van het schema; rijen die een migratie invoegt of bijwerkt, vallen erbuiten.
 - De tweede bouw geeft de volgorde van binnenkomst als main na elke merge is uitgerold. Rolt een app meerdere merges tegelijk uit, dan draait productie ze op versievolgorde en valt dat samen met de verse bouw; beide gevallen zijn dus gedekt.
 - App-configuratie naast templateconfiguratie; een migratie-runbook voor productie (deel C); `dbmate --strict` in de uitrol (maakt een update net zo vast als weigeren).
+
+## Testplan
+
+Per AC het testbestand achter `Toets:` of in deze lijst: PR 1 `test/rails/check-migrations-volgorde.test.ts`, `test/rails/migratie-volgorde.test.ts` en `test/rails/migratie-volgorde-main-rerun.test.ts`; PR 2 `test/scripts/check-snapshot-volgorde.test.ts` en `test/scripts/runner-gen-volgorde.test.ts`. De documentatie van PR 1 toetst de reviewer.
 
 ## Open vragen
 
