@@ -199,7 +199,10 @@ git merge --ff-only origin/main
 
 De broncode van de hooks staat daarom in `rails/hooks/`, buiten die grens (ADR 0045 punt 3). In `.claude/hooks/` staan alleen
 stubs die de versie van `main` op de remote draaien, uitgepakt in `.claude/hooks/.cache/`: binnen de grens, zodat Bash die code
-niet kan vervangen. Wie `rails/hooks/` op een branch wijzigt, verandert de lopende sessie niet. Het anker (de SHA van `main` op de
+niet kan vervangen. Wie `rails/hooks/` op een branch wijzigt, verandert de lopende sessie niet. Hetzelfde geldt voor
+`.claude/gates.json` en `.claude/gates.app.json`: een hook leest ze uit het anker, nooit van de branch (`configuratie` in
+`rails/hooks/lib/rolhek-context.mjs:42`, ADR 0045); de werkmaproot bepaalt alleen de relatieve paden en waar
+lint en `gate:fast` draaien. Het anker (de SHA van `main` op de
 remote) legt de start van een sessie vast en vraagt netwerk; weigert het rolhek alles met "geen geldig anker", probeer de actie opnieuw (de meethook legt het anker dan meestal vast) of start één sessie
 met netwerk.
 
