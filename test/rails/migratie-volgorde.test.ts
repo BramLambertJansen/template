@@ -321,3 +321,20 @@ test('template-update/AC-7: de CLI drukt niets af als er geen oudere toegevoegde
   expect(uitkomst.status).toBe(0);
   expect(uitkomst.stdout).toBe('');
 });
+
+// Een verse branch --------------------------------------------------------------------------------------------------------
+
+// GEWIJZIGD (gate-basis/AC-7, template-update/AC-7): "op main" volgt de tabel van gate-basis. Een verse branch zonder eigen
+// commit maar met een getrackte (hier gestagede) wijziging vergelijkt met HEAD (`opMain` false), dus stelt een hernoeming
+// voor in plaats van "op main niet te hernoemen". AC-tekst klopt: AC-7 beschrijft de hernoeming zelf.
+test('template-update/AC-7: een ongecommitte oudere migratie op een verse branch (HEAD op origin/main) wordt voorgesteld voor hernoeming', async () => {
+  const root = werkRepo(false);
+  git(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  schrijf(root, TUSSEN, inhoud(TUSSEN));
+  git(root, 'add', '-A');
+
+  const lijst = await hernoemingen(root, 'main');
+
+  expect(lijst).toHaveLength(1);
+  hernoemingVan(lijst, TUSSEN, hoogsteVersie(root));
+});

@@ -1,5 +1,6 @@
 // check-docs (framework §10, ADR 0045), via de ratchet (scripts/kit/ratchet.mjs): proza mag niet wijzen naar iets dat
-// niet bestaat, en de gespiegelde lijsten mogen niet uit elkaar lopen.
+// niet bestaat, en de gespiegelde lijsten mogen niet uit elkaar lopen. De bestanden komen uit `git ls-files -z` (ook
+// niet-ASCII); een pad in de index dat niet op schijf staat, is strikt rood (`docs:index-zonder-bestand`, spec gate-basis).
 //  1. Elk pad en elk `pnpm <script>` tussen backticks in AGENTS.md, CLAUDE.md en .claude/**/*.md bestaat
 //     (een kale naam of relatief pad telt als een bestand in git erop eindigt; `/route` is een URL, geen pad).
 //  2. Relatieve links in docs/**/*.md en README.md wijzen naar een bestaand bestand.
@@ -130,9 +131,28 @@ export const SPEC_STATUS = /^status:\s*(voorstel|goedgekeurd|gebouwd|vervallen)\
 // Pakketbeheer-commando's van pnpm zelf, geen scripts uit package.json.
 const PNPM_COMMANDS = new Set(['add', 'install', 'i', 'update', 'up', 'remove', 'rm', 'exec', 'dlx', 'run', 'why']);
 
-/** @param {string} root */
+/** Alle paden in de index, ook niet-ASCII (`-z`: geen quotePath). @param {string} root */
+function indexPaden(root) {
+  return execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+}
+
+/** De getrackte bestanden die op schijf staan; een pad dat alleen in de index staat, meldt `indexZonderBestand`. @param {string} root */
 function trackedFiles(root) {
-  return execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  return indexPaden(root).filter((file) => existsSync(path.join(root, file)));
+}
+
+/**
+ * Een pad in de index dat niet op schijf staat (verwijderd met `rm`, niet `git rm`): strikt en leesbaar in plaats van een
+ * exceptie bij het lezen (gate-basis/AC-9).
+ * @param {string} root @returns {Violation[]}
+ */
+function indexZonderBestand(root) {
+  return indexPaden(root)
+    .filter((file) => !existsSync(path.join(root, file)))
+    .map((file) => ({
+      key: `docs:index-zonder-bestand:${file}`,
+      message: `${file} staat in de index maar niet op schijf; git rm ${file} (verwijderen) of git restore ${file} (terugzetten)`,
+    }));
 }
 
 /**
@@ -181,7 +201,7 @@ export async function docsViolations(root = '.') {
 export async function docsMeldingen(root = '.') {
   const files = trackedFiles(root);
   const grens = grensMeldingen((file) => (files.includes(file) ? readFileSync(path.join(root, file), 'utf8') : null));
-  return Promise.resolve([...grens, ...zonderBasis(root, false).meldingen, ...normenMeldingenUitGit(root)]);
+  return Promise.resolve([...grens, ...normenMeldingenUitGit(root)]);
 }
 
 /**
@@ -189,13 +209,14 @@ export async function docsMeldingen(root = '.') {
  * changelogfragmenten die al op die basis staan (regel 17, leerpunt #877) en van de uitgebrachte changelogsecties
  * (regel 19, leerpunt #837), de AC-dekking (regel 6, ADR 0104) en de AC-tekst na een testwijziging (regel 20, leerpunt
  * #940); nooit in de baseline.
- * Zonder basis is ze in CI rood (AC-5).
+ * Zonder basis is ze rood, lokaal en in CI (krimp-op-normen/AC-5, spec gate-basis).
  * @param {string} root
  * @returns {Promise<Violation[]>}
  */
 export async function docsKrimp(root = '.') {
   return Promise.resolve([
-    ...zonderBasis(root, process.env['GITHUB_ACTIONS'] === 'true').violations,
+    ...indexZonderBestand(root),
+    ...zonderBasis(root),
     ...normenUitGit(root),
     ...fragmentBehoud(root),
     ...changelogBehoud(root),
@@ -205,7 +226,7 @@ export async function docsKrimp(root = '.') {
 
 /**
  * Regel 6 tegenover de merge-base met origin/main (ADR 0104): AC-verlies (AC-18), een nieuwe `status: gebouwd` (AC-19) en
- * een nieuw merkteken (AC-21). Zonder merge-base toetst dit niets; de melding daarvan geeft `zonderBasis` (AC-26). Een
+ * een nieuw merkteken (AC-21). Zonder basis toetst dit niets; de strikte overtreding daarvan geeft `zonderBasis` (AC-26, spec gate-basis). Een
  * onleesbare boom op de merge-base geeft alleen `docs:ac:basis-onleesbaar` (AC-29).
  * @param {string} root
  * @returns {Violation[]}

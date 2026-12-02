@@ -30,7 +30,7 @@ n.v.t. — geen externe dienst.
 ## Kopieer de vorm van
 
 - `scripts/kit/leesbudget.mjs` — `basisVan`, `toen` en `zonderBasis`: vergelijken met `git merge-base origin/main HEAD`,
-  de werkmap als nieuwe stand, zonder basis lokaal een melding en in CI rood.
+  de werkmap als nieuwe stand; zonder basis lokaal en in CI rood (spec gate-basis).
 - `scripts/kit/ratchet.mjs` — registratie in `strikt`: nooit in `.kit/baseline.json`, ook niet met `--update`.
 - `scripts/kit/onderdrukkingen.mjs` — hernoemen herkennen met `git diff -M` tussen merge-base en werkmap.
 - `scripts/kit/check-docs.mjs` — `SPEC_BESTAND` (welke bestanden), de grens van een item zoals in `NIEUWE_AC`, `TESTBESTAND`
@@ -72,9 +72,10 @@ normaliseren: elke reeks witruimte (ook regeleinden en inspringing) wordt één 
   met een geaccepteerd ADR in de ADR-map naast de specmap), voor een spec met `status: vervallen` en voor bestanden buiten
   `SPEC_BESTAND`; een AC met `Vervallen door ADR 9999` (onbekend) zonder geldige `Toets:` is wel rood.
   Toets: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-5** — Zonder merge-base (geen `origin/main` of een ondiepe checkout) toetst de check niets: lokaal één regel
-  `let op: geen merge-base met origin/main; ac-toets toetst niets` in de meldingen van de ratchet, in CI (`GITHUB_ACTIONS`)
-  een strikte overtreding `docs:ac-toets:geen-basis`. Toets: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-5** — Zonder basis (geen `origin/main` of een ondiepe checkout; de basis komt uit `vergelijkingsbasis`,
+  spec gate-basis) toetst de check niets en is hij lokaal en in CI rood met de strikte overtreding
+  `docs:ac-toets:geen-basis` en de tekst uit gate-basis; de ratchet heeft daarvoor geen "let op"-regel meer.
+  Toets: `test/rails/ac-toets.test.ts`
 - **ac-toets/AC-6** — De check staat in `strikt` van `scripts/kit/ratchet.mjs`: een overtreding is altijd rood en
   `pnpm ratchet:update` neemt haar niet op in `.kit/baseline.json`. Toets: `test/rails/ac-toets.test.ts`
 - **ac-toets/AC-7** — Gegeven een eigen AC dat in de werkmap gebouwd is (het staat in `gebouwd` van de AC-dekking van
