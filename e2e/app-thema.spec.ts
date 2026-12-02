@@ -133,8 +133,19 @@ function readStyles(element: unknown, props: readonly string[]): Record<string, 
   return Object.fromEntries(props.map((prop) => [prop, String(Reflect.apply(value, computed, [prop]))]));
 }
 
+// Wacht tot elke lopende CSS-overgang klaar is. Een overgang loopt pas af bij een volgend frame; tot dan geeft
+// getComputedStyle de oude waarde. Bij prefers-reduced-motion start er geen (src/core/web/styles/index.css zet
+// transition-duration op 0s); dit vangt een overgang op die een stijlwissel (een stijlvariant via addStyleTag,
+// licht/donker) toch start, bijvoorbeeld zonder die voorkeur.
+async function transitionsDone(page: Page) {
+  await page.evaluate(
+    'Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined))).then(() => undefined)',
+  );
+}
+
 async function styles(locator: Locator, extra: readonly string[] = []): Promise<Styles> {
   await expect(locator).toBeVisible();
+  await transitionsDone(locator.page());
   return locator.evaluate(readStyles, [...PROPS, ...extra]);
 }
 

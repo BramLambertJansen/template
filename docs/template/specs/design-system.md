@@ -22,7 +22,7 @@ ADR 0015 (`voorgesteld`).
 - Het admin-dashboard toont lokaal de link "Design system" via `src/web/dev/dashboard-links.tsx` (PR #39; spec accountbeheer, rij Dashboard).
 - `check:catalogus` (`scripts/kit/catalogus.mjs`) leest de catalogus uit het vaste pad `src/web/dev/design-system-page.tsx`.
 - De catalogus toont een volledige demo-`AppShell` (eigen `<main>`, `<aside>`, `<header>`, navigatie "Hoofdmenu", knoppen "Menu openen" en
-  "Profielmenu"). Dat gaat nu goed omdat de pagina zelf niet in een AppShell staat.
+  "Profielmenu …"). Dat gaat nu goed omdat de pagina zelf niet in een AppShell staat.
 - Framework §3 (uitzondering op de `can()`-guard), §6 ("`/design-system` en `/design` bestaan alleen in dev-builds") en §7 ("alleen in dev")
   leggen de dev-only-regel vast; roadmap stuk 3c ook.
 - Bundelbudget: `test/ui/bundle-budget.test.ts` (JS totaal 260 kB, grootste chunk 115 kB, CSS 15 kB gzip; bij invoering 209,8 / 91,7 / 5,1 kB).
@@ -78,7 +78,7 @@ n.v.t. — geen migratie, tabel, policy of grant; de pagina toont geen data en r
   Een nieuwe zichtbare tekst die de developer nodig blijkt te hebben, staat hier niet en vraagt eerst akkoord van de eigenaar.
 - **Focusvolgorde en toetsenbord:** zoals elke pagina binnen de AppShell: menuknop (smal), topbalk, inhoud. Binnen de inhoud de
   secties van boven naar beneden; dialoog en menu: Esc sluit en de focus gaat terug naar de knop (bestaande e2e-afspraken).
-  Er is precies één `main`, één navigatie "Hoofdmenu" en één knop "Profielmenu" op de pagina.
+  Er is precies één `main`, één navigatie "Hoofdmenu" en één profielknop (naam begint met "Profielmenu", spec accountbeheer) op de pagina.
 
 ## Besluiten
 
@@ -119,7 +119,7 @@ schermvoorbeelden gebruiken `preview` om geen extra landmarks of documenttitels 
   (`MFA_REQUIRED`), zoals bij `/admin`.
 - **design-system/AC-5** — Gegeven een admin met MFA op `/design-system`, wanneer de pagina op 375 en 1280 px, licht en donker, wordt gescand,
   dan geeft `scanAxe` geen fouten, is er geen CSP-schending en geen horizontaal scrollen, en heeft de pagina precies één `main`, één
-  navigatie "Hoofdmenu" en één knop "Profielmenu".
+  navigatie "Hoofdmenu" en één profielknop (naam begint met "Profielmenu"). Toets: `e2e/design-system.spec.ts`
 - **design-system/AC-6** — Gegeven de productiebundel, dan staat "Dialoog openen" in een andere chunk dan de entry-chunk, en bevat de bundel
   "Lokaal inloggen als" en "Rol wisselen (alleen lokaal)" niet (accounts/AC-8 blijft).
 - **design-system/AC-7** — Gegeven de productiebundel, dan blijft `test/ui/bundle-budget.test.ts` ongewijzigd groen (260 / 115 / 15 kB gzip).

@@ -3,6 +3,21 @@
 // pg_policies van de gemigreerde test-database (test/datapad/policies.int.test.ts, in pnpm test:db).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { statements, zonderBodies } from './check-secdef.mjs';
+
+// Spec migratiepoorten, regel 10: alleen een stringliteral in een echte assert telt. Een statement dat een van deze functies
+// aanroept, telt niet (een vaste uitsluitingslijst; elke andere aanroep telt wel).
+const GEEN_ASSERT = /\b(?:pass|skip|todo|diag)\s*\(/i;
+/**
+ * De statements van een pgTAP-bron die als assert tellen: zonder commentaar, zonder bodies, en niet pass/skip/todo/diag.
+ * @param {string} bron
+ * @returns {string[]}
+ */
+function assertTekst(bron) {
+  return statements(bron)
+    .map(({ tekst }) => zonderBodies(tekst))
+    .filter((tekst) => !GEEN_ASSERT.test(tekst.replace(/'(?:[^']|'')*'/g, "''")));
+}
 
 /**
  * Policies zonder assert die hun naam noemt.
@@ -11,7 +26,8 @@ import path from 'node:path';
  * @returns {string[]}
  */
 export function policiesZonderTest(policies, testSources) {
-  return policies.filter((name) => !testSources.some((source) => source.includes(`'${name}: `)));
+  const asserts = testSources.flatMap(assertTekst);
+  return policies.filter((name) => !asserts.some((tekst) => tekst.includes(`'${name}: `)));
 }
 
 /**

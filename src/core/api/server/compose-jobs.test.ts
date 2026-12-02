@@ -123,7 +123,7 @@ describe('jobs/AC-29: een fixture-app registreert een eigen taak', () => {
     const withJob: WithJob = () => Promise.resolve({ ran: false });
 
     const jobs = startJobs({
-      core: coreJobs({ purgeExpired, purgeAppTables: () => Promise.resolve() }),
+      core: coreJobs({ purgeExpired, purgeAppTables: () => Promise.resolve(), sendCoreMail: () => Promise.resolve() }),
       app: [appJob(run)],
       withJob,
     });
@@ -143,7 +143,7 @@ describe('jobs/AC-29: een fixture-app registreert een eigen taak', () => {
     const withJob: WithJob = () => Promise.resolve({ ran: false });
 
     await runJobsOnce({
-      core: coreJobs({ purgeExpired, purgeAppTables: () => Promise.resolve() }),
+      core: coreJobs({ purgeExpired, purgeAppTables: () => Promise.resolve(), sendCoreMail: () => Promise.resolve() }),
       app: [appJob(run)],
       withJob,
     });
@@ -152,12 +152,18 @@ describe('jobs/AC-29: een fixture-app registreert een eigen taak', () => {
     expect(purgeExpired).toHaveBeenCalledTimes(1);
   });
 
-  test('jobs/AC-29: coreJobs geeft core.purge_auth (1) en core.purge (2)', () => {
-    const jobs = coreJobs({ purgeExpired: () => Promise.resolve(), purgeAppTables: () => Promise.resolve() });
+  // Gewijzigd door spec mail-outbox (deel B): core.mail (3) is erbij gekomen.
+  test('jobs/AC-29: coreJobs geeft core.purge_auth (1), core.purge (2) en core.mail (3)', () => {
+    const jobs = coreJobs({
+      purgeExpired: () => Promise.resolve(),
+      purgeAppTables: () => Promise.resolve(),
+      sendCoreMail: () => Promise.resolve(),
+    });
 
     expect(jobs.map(({ name, key }) => ({ name, key }))).toStrictEqual([
       { name: 'core.purge_auth', key: 1 },
       { name: 'core.purge', key: 2 },
+      { name: 'core.mail', key: 3 },
     ]);
   });
 

@@ -18,6 +18,7 @@ const ACTIVE: Account = {
   laatstIngelogd: null,
   gedeactiveerd: false,
   geblokkeerd: false,
+  uitnodiging: null,
 };
 
 afterEach(cleanup);

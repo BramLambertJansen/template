@@ -25,6 +25,7 @@ const ruleNames = [
   'axe-import',
   'axe-uitzondering',
   'axe-scan',
+  'bestandskiezer',
   'klassen',
   'afwezigheid',
   'negatieve-tabel',
@@ -507,6 +508,17 @@ const railConfigs = [
       `Property[key.name=${AXE_UITZONDERING}]`,
       "Property[key.name='axeSource']",
     ],
+  ),
+  // Bestandskiezer (leerpunt uit PR #1054): dat het onderscheppen van de bestandskiezer actief is vóór de actie, is na een
+  // kale waitForEvent niet gegarandeerd; een actie die de kiezer eerder opent, laat het event uitblijven. Alleen
+  // armFileChooser wacht met een rondgang tot het onderscheppen actief is.
+  restrict(
+    'bestandskiezer',
+    TESTS,
+    ['e2e/support/file-chooser.ts'],
+    'Wacht op de bestandskiezer met armFileChooser(page) uit e2e/support/file-chooser.ts, vóór de actie: een kale ' +
+      "waitForEvent('filechooser') of on('filechooser') racet met het aanzetten van het onderscheppen (PR #1054).",
+    ["Literal[value='filechooser']", "TemplateElement[value.raw='filechooser']"],
   ),
   // In scanAxe zelf ook geen berekende property-toegang (omzeiling van de namen hierboven) en geen re-export van axe.
   restrict(

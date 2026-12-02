@@ -25,6 +25,8 @@ Feiten nu:
    de PR er een op, dan krijgt de beschrijving `Closes #<nr>` en de sectie `## Leerpunt` met bewijs, zodat GitHub het bij de
    merge sluit. Alleen in de template zelf: in een app wijst `#<nr>` naar een issue van de app, dus daar nooit een
    sluitwoord; een app-PR lost een templateleerpunt niet op, de uitkomst is `deels` of een comment (stap 8).
+   De PR-beschrijving opent met `## In gewone taal`: drie tot zes zinnen zonder jargon over wat er gedaan is, waarom en
+   wat het oplevert; ook de oplevermelding aan de eigenaar begint daarmee.
    De bestaande pre-push-hook draait de volledige `pnpm gate:fast`; start die niet nogmaals alleen voor de overdracht.
    Gerichte feedback is geen volledige groene gate. Iedere PR behoudt alle CI-checks; geen oude uitslag hergebruiken.
 2. Wacht met `pnpm pr:verify <nr> --watch` (geen kale `gh pr checks --watch`: die toetst SHA, branch en herkomst van de check niet).
@@ -59,13 +61,23 @@ GitHub: open de PR onder zijn account, meld hem en wacht. Ander werk (ADR 0069, 
 3. Threads zijn opgelost; een externe review is geen voorwaarde. Een verwerkte botbevinding beantwoord je in het gesprek
    (`gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>`); na de push met de fix sluit
    `pnpm pr:resolve <nr>` elk beantwoord en verouderd botgesprek (ADR 0098). Elk ander open gesprek sluit de eigenaar.
-4. `pnpm pr:merge <nr>` toetst alles via GitHub en noemt wat ontbreekt. Nooit `gh pr merge`, `gh api …/merge` of een andere route.
+   In de cloud (`CLAUDE_CODE_REMOTE=true`) werkt `pr:resolve` niet, want GitHub GraphQL is daar geblokkeerd; het script stopt
+   met die melding. Daar sluit de eigenaar ook de beantwoorde botgesprekken.
+4. `pnpm pr:merge <nr>` toetst modus, paden en verplichte checks via GitHub en noemt wat ontbreekt; een open gesprek weigert
+   GitHub zelf bij de merge (ruleset). Nooit `gh pr merge`, `gh api …/merge` of een andere route. Meldt het script "CI op main
+   loopt nog", dan is `main` niet rood: wacht tot de run klaar is en probeer opnieuw.
 5. Meld PR en SHA aan de eigenaar en volg de CI op `main`; rood: revert-PR. Na revert, rode `main` of
    kritieke merge geen `pr:merge` meer (ADR 0069 punt 5).
 
 ## Opruimen
 
 Alleen nadat de PR is gemerged, ook als de eigenaar zelf mergde.
+
+In de cloud (`CLAUDE_CODE_REMOTE=true`) gelden stap 3 tot en met 5 niet: geen `switch --detach` en geen `branch -D`. Een
+cloudsessie werkt op de branch die het platform opgaf (`docs/ENVIRONMENT.md`) en zet die na de merge vooruit volgens de
+receptrij "Nieuw werk na een merge op dezelfde branch". Gaf de eigenaar toestemming voor een eigen branch per onderwerp, dan
+begint de volgende branch zoals lokaal vanaf een vers opgehaalde main; de gemergede branch laat je staan (de container is
+tijdelijk). Stap 1, 2, 6, 7 en 8 gelden wel.
 
 1. Trigger: `gh pr view <nr> --json state,mergedAt,mergeCommit,headRefName,headRefOid` met `state` gelijk aan `MERGED`
    (het veld `merged` bestaat niet in `gh`). In de cloud (`gh pr` gaat daar via GraphQL): een gebeurtenis `merged` uit
@@ -92,7 +104,7 @@ Alleen nadat de PR is gemerged, ook als de eigenaar zelf mergde.
    GitHub-proxy weigert die met 403 en auto mode weigert hem al eerder (spec cloud-netwerkvorm, F13, F14 en OV-13). Daar
    ruimt de repo-instelling `delete_branch_on_merge` de branch bij de merge op; staat hij er toch nog, meld dat in de
    eindmelding, dan verwijdert de eigenaar hem op GitHub.
-7. Eindmelding: wat is opgeruimd (lokale branch, remote branch, worktree), welke remote branch is blijven staan, en de SHA van HEAD na stap 3.
+7. Eindmelding: wat is opgeruimd (lokale branch, remote branch, worktree), welke remote branch is blijven staan, en de SHA van HEAD na stap 3 (in de cloud: na het vooruitzetten).
    Vaste slotregel, ook als het antwoord "niets" is: "Wat moet er in het spec-sjabloon, het gouden pad of een check veranderen
    zodat de volgende feature dit niet opnieuw betaalt?"
 8. Leerpunt (ADR 0059): Loop de signaalmomenten van deze sessie af: slotvraag, derde CI-ronde, eigenaarcorrectie (pnpm meting),
@@ -101,7 +113,9 @@ Alleen nadat de PR is gemerged, ook als de eigenaar zelf mergde.
    een padregel, spec of ADR (`docs/specs/`, `docs/adr/`) in de app, geen issue. Niets: zeg "geen leerpunt".
    Vóór het indienen eerst afstemmen (ADR 0101 punt 6): zoek de open leerpunten die het werk raakt, met trefwoorden uit
    de geraakte paden en regels: `gh issue list --repo <repo> --label leerpunt --state open --search <trefwoord>`, niet de hele
-   lijst. Dezelfde zoektocht hoort al vóór het openen van de PR (CI-lus stap 1). Per geraakt leerpunt één uitkomst: `opgelost`
+   lijst. In de cloud werkt `gh issue` niet (GraphQL): in de template gebruik je daar de receptrijen "Leerpunten zoeken" en
+   "Issue bekijken" (`gh api`, ook voor de doelcheck hieronder); in een app-cloudsessie wijst `{owner}/{repo}` naar de app,
+   dus meld je dat de afstemming niet kon, laat je haar aan de eigenaar en schrijf je niets naar een leerpunt. Dezelfde zoektocht hoort al vóór het openen van de PR (CI-lus stap 1). Per geraakt leerpunt één uitkomst: `opgelost`
    (al afgehandeld in de PR met `Closes #<nr>` en `## Leerpunt`; GitHub sloot het bij de merge; zonder bewijs alleen een
    comment; alleen in de template, in een app is een workaround `deels`), `deels` (comment `deels: <wat gedaan is>; open: <wat nog moet>` met de PR, zo nodig de body
    ingekort tot het resterende) of `zelfde les opnieuw` (comment met de nieuwe reproductie, geen nieuw issue). Slotregel per

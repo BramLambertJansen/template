@@ -6,6 +6,7 @@ import type { RateLimit, WithUser } from '../db/types.ts';
 import { AppError } from '../errors.ts';
 import { timeDatabase } from '../obs/request-log.ts';
 import { guardWithUser } from '../outbound/index.ts';
+import { privacyUnavailable } from '../privacy/index.ts';
 import type { RouteDef } from '../route/kit.ts';
 import { authorize } from './partner-route.ts';
 import { createRouteEffects } from './route-effects.ts';
@@ -90,6 +91,7 @@ function handlerStep<Services>(c: Context, route: Route<Services>, step: Handler
             headers: c.req.raw.headers,
             afterCommit: effects.afterCommit,
             afterRollback: effects.afterRollback,
+            privacy: privacyUnavailable,
           });
           // Een output die niet bij het contract past, is een bug: INTERNAL_ERROR, nooit de data.
           return contract.output.parse(result);

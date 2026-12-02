@@ -245,6 +245,24 @@ function copyUi(root, n) {
   );
 }
 
+/**
+ * Het privacyregister (spec privacy, privacy/AC-2): een regel voor de nieuwe tabel, gelijk aan zijn rij in app.retention uit
+ * migratie.sql.tmpl, vóór de plaatshouder `<app-tabel>`. Zonder register (een testkopie met alleen de bronbestanden) niets.
+ * @param {string} root @param {Namen} n
+ * @returns {Record<string, { inhoud: string, nieuw: boolean }>}
+ */
+function privacyregister(root, n) {
+  const pad = 'docs/operations/privacyregister.md';
+  const tekst = leesAls(root, pad);
+  if (tekst === null) return {};
+  const inhoud = voegIn(
+    bestand(tekst, pad),
+    { anker: '| `<app-tabel>` |' },
+    `| \`public.${n.tabel}\` | — | met het account | app | ${n.naam} (pnpm new:resource; vul de reden uit de spec in) |\n`,
+  );
+  return { [pad]: { inhoud, nieuw: false } };
+}
+
 /** @param {string} root @param {Namen} n */
 function nav(root, n) {
   const pad = 'src/web/lib/nav.ts';
@@ -360,7 +378,7 @@ function declaratieInhoud(root, n, rollen) {
     `\n    rol: '${rol}',`,
     '\n    sample: {',
     '\n      create: {\n        // INVULLEN: geldige velden voor de create-route; het doorzochte veld (q) als eerste tekstwaarde\n      },',
-    '\n      createTweede: {\n        // INVULLEN: een tweede, unieke geldige create-input voor paginering\n      },',
+    '\n      createTweede: {\n        // INVULLEN: een tweede, unieke geldige create-input voor paginering\n        // Met q: zet het zoekveld vooraan, zonder % en _ in create en met beide tekens in createTweede.\n      },',
     '\n      spoof: {\n        // INVULLEN: een andere, unieke geldige create-input\n      },',
     '\n      // update: alleen nodig bij een update-route of een update-grant op de tabel; anders mag hij weg.',
     '\n      update: {\n        // INVULLEN: geldige velden voor de update-route\n      },',
@@ -460,6 +478,7 @@ export function bestandsplan(n, versie) {
       'src/web/lib/nav.ts',
       'src/shared/permissions.ts',
       'src/api/app.ts',
+      'docs/operations/privacyregister.md',
     ],
     gates: ['src/shared/permissions.test.ts', 'src/web/routes.test.tsx'],
     declaratie: [RESOURCES, FIXTURES],
@@ -491,6 +510,7 @@ function bouwBestanden(root, n, nu) {
     [`src/web/routes/_app/${n.naam}.tsx`]: nieuw(vul('web-route.tsx.tmpl', n)),
     'src/web/copy/ui.ts': gewijzigd(copyUi(root, n)),
     'src/web/lib/nav.ts': gewijzigd(nav(root, n)),
+    ...privacyregister(root, n),
   };
 }
 

@@ -113,7 +113,8 @@ async function sessionsTable() {
 }
 
 describe('/account: sectie Sessies', () => {
-  test('de vier secties staan in de volgorde van de spec', async () => {
+  // GEWIJZIGD (spec privacy, deel B): de kaart Mijn gegevens komt onderaan /account.
+  test('de vijf secties staan in de volgorde van de spec', async () => {
     show();
 
     await screen.findByRole('heading', { level: 1, name: 'Mijn account' });
@@ -124,6 +125,7 @@ describe('/account: sectie Sessies', () => {
       'Wachtwoord',
       'Sessies',
       'E-mailadres',
+      'Mijn gegevens',
     ]);
   });
 

@@ -1,3 +1,8 @@
+## In gewone taal
+
+<!-- Drie tot zes zinnen voor iemand zonder technische kennis, zonder jargon, R-id's of bestandsnamen: wat hebben we gedaan,
+waarom was dat nodig, en wat levert het op (de winst voor gebruiker, eigenaar of werkstraat). -->
+
 ## Spec
 
 <!-- Welke spec(s) krijgen in deze PR een status of nieuwe inhoud, wat wordt er besloten (drie regels), en de uitslag van de spec-review. Geen spec: "n.v.t." met reden; kritiek werk in een app (ADR 0062): de besluit-PR. -->

@@ -30,6 +30,8 @@ de dependency-cruiser-regel core → app; `check-core`. Bestandsopslag (spec bes
 
 ## Besloten, nog niet gebouwd
 
-Nog niet: de mail-outbox (ST-03; de runner `src/core/api/jobs` is gebouwd), het privacymechanisme (ST-05); de eisen
-staan bij die roadmap-items (R-DOC-10).
+Gebouwd in ST-03: de runner `src/core/api/jobs` en de mail-outbox (taak `core.mail`, `sendCoreMail`; R-JOB-05). Een job
+gebruikt van Drizzle alleen de querybouwer met de tx uit `withJob`, zoals een route met `withUser`.
+Gebouwd (ST-05 deel B): het privacymechanisme `src/core/api/privacy` (`defineExporter`, `createApp({ privacy })`,
+`ctx.privacy.exportForActor()`). Nog niet: `deleteAccount` en de verwijderaars (deel C); de eisen staan bij dat roadmap-item (R-DOC-10).
 Bouw een core-onderdeel alleen in het stuk van de roadmap waar het hoort.

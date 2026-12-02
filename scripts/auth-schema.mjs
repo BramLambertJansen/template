@@ -18,7 +18,7 @@ const options = createAuthOptions(
 const { compileMigrations, toBeCreated, toBeAdded } = await getMigrations(options);
 if (toBeAdded.length > 0) throw new Error('onverwacht: kolommen toevoegen aan een leeg schema');
 console.info(`-- migrate:up
--- Tabellen van Better Auth ${'1.7.7'} (ADR 0041, 0043), gegenereerd met scripts/auth-schema.mjs. Draait als app_migrator.
+-- Tabellen van Better Auth ${'1.7.27'} (ADR 0041, 0043), gegenereerd met scripts/auth-schema.mjs. Draait als app_migrator.
 -- Grants: default privileges uit de baseline geven auth_service DML op schema better_auth.
 set local search_path = better_auth;
 

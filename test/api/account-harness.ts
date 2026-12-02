@@ -1,6 +1,5 @@
 import pg from 'pg';
 import { z } from 'zod';
-import { inviteUser } from '../../src/core/api/auth/index.ts';
 import {
   APP_ORIGIN,
   Browser,
@@ -10,6 +9,7 @@ import {
   required,
   tokenFrom,
   freshTotp,
+  inviteAndSend,
   uniqueEmail,
 } from '../auth/harness.ts';
 
@@ -66,7 +66,7 @@ export function createAccountTestApp(options: TestAppOptions = {}) {
   // rol die niet in app.roles staat met 23503 (spec suite-volgt-contract, ontwerp 7).
   async function account(role: string, name = 'Iemand') {
     const email = uniqueEmail(`eigen-${role}`);
-    const { userId } = await inviteUser(setup.auth, { name, email });
+    const { userId } = await inviteAndSend(setup.auth, { name, email });
     await migrator.query('select app.assign_role($1, $2)', [userId, role]);
     const token = tokenFrom((await latestMailTo(email)).text);
     await new Browser(setup.app).post('/api/auth/reset-password', { token, newPassword: PASSWORD });

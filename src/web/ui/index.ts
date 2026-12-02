@@ -22,6 +22,7 @@ export { DateInput, type DateInputProps } from '#core/web/ui/date-input.tsx';
 export { Breadcrumbs, type BreadcrumbsProps, type BreadcrumbItem } from '#core/web/ui/breadcrumbs.tsx';
 export { CopyButton, type CopyButtonProps } from '#core/web/ui/copy-button.tsx';
 export { toCsv, type CsvColumn } from '#core/web/ui/csv.ts';
+export { DownloadJsonButton, type DownloadJsonButtonProps } from '#core/web/ui/download-json-button.tsx';
 export { ExportCsvButton, type ExportCsvButtonProps } from '#core/web/ui/export-csv-button.tsx';
 export { RelativeTime, type RelativeTimeProps } from '#core/web/ui/relative-time.tsx';
 export { Textarea } from '#core/web/ui/textarea.tsx';

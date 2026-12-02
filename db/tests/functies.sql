@@ -3,7 +3,7 @@
 -- controleert de actor of heeft een vastgelegde reden waarom niet. Alles in één transactie die terugdraait.
 begin;
 set search_path = tap, public;
-select plan(14);
+select plan(15);
 
 -- Nieuwe functie: voeg hier een regel toe, in dezelfde PR als de migratie.
 create temp table catalogus (functie text primary key, klasse text not null check (klasse in ('client', 'intern', 'auth', 'job')), reden text);
@@ -27,6 +27,11 @@ insert into catalogus values
   -- Opruimen van app-tabellen door app_jobs (spec achtergrondtaken, deel D, jobs/AC-30, jobs/AC-33).
   ('app.retention_targets()', 'job', 'alleen app_jobs: de tabellen die core.purge opruimt'),
   ('app.purge_expired(regclass, integer)', 'job', 'alleen app_jobs: verwijdert verlopen rijen in batches'),
+  -- Mail-outbox (spec mail-outbox, deel A, outbox/AC-11): enqueue door een admin met MFA in de eigen transactie; de worker claimt en markeert als app_jobs.
+  ('app.enqueue_mail(text, text)', 'client', null),
+  ('app.claim_mail(integer, integer, integer)', 'job', 'alleen app_jobs: claimt wachtende mails met een lease'),
+  ('app.mark_mail_sent(bigint, integer)', 'job', 'alleen app_jobs: markeert een eigen claim als verzonden'),
+  ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'job', 'alleen app_jobs: markeert een eigen claim als mislukt of in backoff'),
   -- Eenmalig gebruik (ADR 0075, spec inloggat-dichten).
   ('app.claim_one_time_use(text, integer)', 'auth', 'claim van een TOTP-code of e-maillink door Better Auth'),
   -- Register en schakelaar per koppeling (spec koppelingsregister, AC-8).
@@ -40,6 +45,8 @@ insert into catalogus values
   ('app.unregister_role(text)', 'intern', 'alleen app_migrator, in een migratie'),
   -- Bestandsopslag (spec bestandsopslag, deel B): de trigger op public.files zet de sleutel in de wachtrij.
   ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files'),
+  -- Privacy (spec privacy, deel B): export van de eigen gegevens; zonder actor UNAUTHENTICATED (privacy/AC-9).
+  ('app.export_me()', 'client', null),
   -- Bestandsopslag (spec bestandsopslag, deel C): de taak files.delete-blobs claimt en rondt sleutels af als app_jobs.
   ('app.claim_file_deletions(integer, integer)', 'job', 'alleen app_jobs: claimt sleutels uit app.file_deletions voor de taak files.delete-blobs'),
   ('app.finish_file_deletion(text)', 'job', 'alleen app_jobs: verwijdert de rij na een geslaagde delete van het object');
@@ -122,8 +129,38 @@ select is(
 select is(array(select pg_temp.verkeerde_grants()), '{}'::text[], 'grants passen bij de klasse (client, intern, auth of job)');
 select is(
   array(select functie from catalogus where klasse = 'job' order by 1),
-  array['app.claim_file_deletions(integer, integer)', 'app.finish_file_deletion(text)', 'app.purge_expired(regclass, integer)', 'app.retention_targets()'],
-  'app.retention_targets(), app.purge_expired(regclass, integer) en de twee functies van files.delete-blobs staan als job in de catalogus (jobs/AC-42, files/AC-24)'
+  array[
+    'app.claim_file_deletions(integer, integer)',
+    'app.claim_mail(integer, integer, integer)',
+    'app.finish_file_deletion(text)',
+    'app.mark_mail_failed(bigint, integer, text, integer, integer)',
+    'app.mark_mail_sent(bigint, integer)',
+    'app.purge_expired(regclass, integer)',
+    'app.retention_targets()'
+  ],
+  'app.retention_targets(), app.purge_expired(regclass, integer), de mail-functies app.claim_mail, app.mark_mail_sent en app.mark_mail_failed en de twee functies van files.delete-blobs staan als job in de catalogus (jobs/AC-42, outbox/AC-11, files/AC-24)'
+);
+select results_eq(
+  $$select f.sig, r.rolname, coalesce(pg_catalog.has_function_privilege(r.rolname, to_regprocedure(f.sig), 'execute'), false)
+    from (values ('app.enqueue_mail(text, text)'), ('app.claim_mail(integer, integer, integer)'), ('app.mark_mail_sent(bigint, integer)'),
+                 ('app.mark_mail_failed(bigint, integer, text, integer, integer)')) f (sig)
+    cross join (values ('app_authenticated'), ('api_user'), ('auth_service'), ('app_jobs'), ('public')) r (rolname)
+    order by f.sig collate "C", r.rolname collate "C"$$,
+  $$values ('app.claim_mail(integer, integer, integer)', 'api_user', false), ('app.claim_mail(integer, integer, integer)', 'app_authenticated', false),
+           ('app.claim_mail(integer, integer, integer)', 'app_jobs', true), ('app.claim_mail(integer, integer, integer)', 'auth_service', false),
+           ('app.claim_mail(integer, integer, integer)', 'public', false),
+           ('app.enqueue_mail(text, text)', 'api_user', false), ('app.enqueue_mail(text, text)', 'app_authenticated', true),
+           ('app.enqueue_mail(text, text)', 'app_jobs', false), ('app.enqueue_mail(text, text)', 'auth_service', false),
+           ('app.enqueue_mail(text, text)', 'public', false),
+           ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'api_user', false),
+           ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'app_authenticated', false),
+           ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'app_jobs', true),
+           ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'auth_service', false),
+           ('app.mark_mail_failed(bigint, integer, text, integer, integer)', 'public', false),
+           ('app.mark_mail_sent(bigint, integer)', 'api_user', false), ('app.mark_mail_sent(bigint, integer)', 'app_authenticated', false),
+           ('app.mark_mail_sent(bigint, integer)', 'app_jobs', true), ('app.mark_mail_sent(bigint, integer)', 'auth_service', false),
+           ('app.mark_mail_sent(bigint, integer)', 'public', false)$$,
+  'app.enqueue_mail is uitvoerbaar voor app_authenticated alleen (client); app.claim_mail, app.mark_mail_sent en app.mark_mail_failed voor app_jobs alleen (job) (outbox/AC-11)'
 );
 select is(
   array(select pg_temp.auth_service_buiten_better_auth()),

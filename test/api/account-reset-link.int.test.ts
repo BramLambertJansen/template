@@ -3,6 +3,7 @@ import { z } from 'zod';
 import * as limits from '../../src/core/shared/limits.ts';
 import { inviteContract } from '../../src/shared/contracts/accounts.ts';
 import { APP_ORIGIN, Browser, freshTotp, uniqueEmail } from '../auth/harness.ts';
+import { closeMailWorkerHarness, deliverQueued } from '../jobs/mail-worker-harness.ts';
 import {
   countMails,
   createAccountTestApp,
@@ -18,8 +19,13 @@ import {
 // auditregel core.account.reset_link, tegen de echte database, Better Auth en Mailpit (`pnpm test:db`).
 const t = createAccountTestApp();
 afterAll(async () => {
-  await t.close();
+  await Promise.all([closeMailWorkerHarness(), t.close()]);
 });
+
+// De resetmail gaat niet meer synchroon na de commit uit: de route zet een core.password_reset-rij in de outbox
+// (app.enqueue_mail) en de worker maakt de link en verstuurt de mail (spec mail-outbox, deel D). Wie een mail verwacht,
+// draait eerst een ronde van core.mail (zelfde patroon als test/api/mail-outbox-reset.int.test.ts).
+const deliver = (userId: string) => deliverQueued(t.auth, userId);
 
 const RESET = (id: string) => `POST /api/accounts/${id}/reset-link`;
 const INVITE = 'POST /api/accounts/invite';
@@ -213,6 +219,7 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     const response = await requestReset(admin.browser, user.userId);
 
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
+    await deliver(user.userId);
     const [mail] = await resetMails(user.email);
     expect(mail?.text).toContain(
       'Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen.',
@@ -226,9 +233,11 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     const admin = await mfaAdmin();
     const user = await t.account('user', 'Rita Reset');
     expect((await requestReset(admin.browser, user.userId)).status).toBe(200);
+    await deliver(user.userId);
     const first = resetTokenFrom((await resetMails(user.email))[0]?.text ?? '');
 
     expect((await requestReset(admin.browser, user.userId)).status).toBe(200);
+    await deliver(user.userId);
     const [latest] = await resetMails(user.email, 2);
     const second = resetTokenFrom(latest?.text ?? '');
 
@@ -243,6 +252,7 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     const admin = await mfaAdmin();
     const user = await t.account('user', 'Rita Reset');
     expect((await requestReset(admin.browser, user.userId)).status).toBe(200);
+    await deliver(user.userId);
 
     const token = resetTokenFrom((await resetMails(user.email))[0]?.text ?? '');
 
@@ -260,8 +270,9 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     ]);
 
     expect([one.status, two.status]).toStrictEqual([200, 200]);
-    // Na de commit lopen beide aanvragen door elkaar: de tweede kan de tokenrij van de eerste wissen, waarna die eerste fail-closed
-    // geen mail stuurt. Het aantal mails is dus één of twee; de TTL-eis geldt voor elke rij die overblijft.
+    // Twee aanvragen lopen door elkaar; de outbox houdt er één rij van over (outbox/AC-42). Het aantal mails is dus één of twee;
+    // de TTL-eis geldt voor elke tokenrij die overblijft.
+    await deliver(user.userId);
     await resetMails(user.email, 1);
     const { rows } = await t.authDb.query(
       `select 1 from verification where identifier like 'reset-password:%' and value = $1
@@ -277,6 +288,7 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     const second = await t.signIn(user.email);
     expect((await user.browser.get('/api/me')).status).toBe(200);
     expect((await requestReset(admin.browser, user.userId)).status).toBe(200);
+    await deliver(user.userId);
     // Het huidige wachtwoord blijft werken tot de reset.
     expect((await t.signIn(user.email)).cookies.size).toBeGreaterThan(0);
 
@@ -300,6 +312,7 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     const attempt = await pending.post('/api/auth/sign-in/email', { email: user.email, password: PASSWORD });
     expect(await json(attempt)).toMatchObject({ twoFactorRedirect: true });
     expect((await requestReset(admin.browser, user.userId)).status).toBe(200);
+    await deliver(user.userId);
     const token = resetTokenFrom((await resetMails(user.email))[0]?.text ?? '');
     expect((await applyReset(token)).status).toBe(200);
 
@@ -314,6 +327,7 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     const user = await t.account('user', 'Tessa Totp');
     const totpURI = await t.enableTotp(user.browser);
     expect((await requestReset(admin.browser, user.userId)).status).toBe(200);
+    await deliver(user.userId);
     const token = resetTokenFrom((await resetMails(user.email))[0]?.text ?? '');
     expect((await applyReset(token)).status).toBe(200);
 
@@ -333,6 +347,7 @@ describe('resetlink sturen (accounts/AC-16)', () => {
     const response = await requestReset(admin.browser, admin.userId);
 
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
+    await deliver(admin.userId);
     expect(await resetMails(admin.email)).toHaveLength(1);
   });
 

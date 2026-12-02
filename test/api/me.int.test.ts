@@ -1,9 +1,17 @@
 import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, describe, expect, test } from 'vitest';
-import { inviteUser } from '../../src/core/api/auth/index.ts';
 import { AppError } from '../../src/core/api/errors.ts';
-import { Browser, createTestApp, latestMailTo, required, freshTotp, tokenFrom, uniqueEmail } from '../auth/harness.ts';
+import {
+  Browser,
+  createTestApp,
+  inviteAndSend,
+  latestMailTo,
+  required,
+  freshTotp,
+  tokenFrom,
+  uniqueEmail,
+} from '../auth/harness.ts';
 import { UserId } from '../../src/core/shared/ids.ts';
 
 // GET /api/me door de hele pipeline (spec accountbeheer; framework §6): sessie uit Better Auth, rol uit user_roles,
@@ -21,7 +29,7 @@ async function signedIn(
   name = 'Iemand',
 ): Promise<{ browser: Browser; userId: UserId; email: string }> {
   const email = uniqueEmail(role ?? 'zonder-rol');
-  const { userId } = await inviteUser(auth, { name, email });
+  const { userId } = await inviteAndSend(auth, { name, email });
   if (role !== null) await migrator.query('select app.assign_role($1, $2)', [userId, role]);
   const token = tokenFrom((await latestMailTo(email)).text);
   const browser = new Browser(app);

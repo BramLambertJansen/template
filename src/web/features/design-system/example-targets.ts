@@ -52,6 +52,12 @@ const groups: readonly ExampleTarget[] = [
     text: 'Zoek, filter, sorteer, selecteer en laad lokale rijen; exporteer de getoonde rijen als CSV.',
   },
   {
+    names: ['DownloadJsonButton'],
+    id: 'example-download-json-button',
+    vak: 'gegevens',
+    text: 'Haal gegevens pas bij een klik op en download ze als JSON-bestand.',
+  },
+  {
     names: ['Tabs'],
     id: 'example-tabs',
     vak: 'gegevens',

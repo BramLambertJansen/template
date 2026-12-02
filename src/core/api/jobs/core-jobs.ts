@@ -1,5 +1,6 @@
 import type { WithJob } from '../db/types.ts';
 import { CORE_JOB_KEYS } from './lock.ts';
+import { mailJob, type SendCoreMail } from './mail-job.ts';
 import type { JobDefinition } from './runner.ts';
 
 export interface CoreJobDeps {
@@ -7,9 +8,12 @@ export interface CoreJobDeps {
   readonly purgeExpired: (signal?: AbortSignal) => Promise<unknown>;
   // purgeAppTables uit src/core/api/db (app.retention_targets en app.purge_expired via de withJob van de taak).
   readonly purgeAppTables: (withJob: WithJob, signal?: AbortSignal) => Promise<unknown>;
+  // sendCoreMail uit src/core/api/auth (core-mail.ts) met de auth van de server (spec mail-outbox, deel B).
+  readonly sendCoreMail: SendCoreMail;
 }
 
-// De taken van de template (spec achtergrondtaken, deel D): opruimen van better_auth en van de app-tabellen met een termijn.
+// De taken van de template (spec achtergrondtaken, deel D; spec mail-outbox, deel B): opruimen van better_auth en van de
+// app-tabellen met een termijn, en de mail-outbox versturen.
 export function coreJobs(deps: CoreJobDeps): JobDefinition[] {
   return [
     {
@@ -26,5 +30,6 @@ export function coreJobs(deps: CoreJobDeps): JobDefinition[] {
         await deps.purgeAppTables(withJob, signal);
       },
     },
+    mailJob(deps.sendCoreMail),
   ];
 }

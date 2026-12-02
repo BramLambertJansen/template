@@ -45,10 +45,10 @@ jobs:
             echo "::notice title=leerpunt-bewijs::het script staat nog niet op de basis: niets te toetsen"
             echo "aanwezig=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: jdx/mise-action@7a4e45a543138629540c9a1616d08632b893e492 # v5.0.1
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         if: steps.kit.outputs.aanwezig == 'true'
         with:
-          version: 2026.9.18
+          version: 2026.11.12
           install_args: node pnpm
           working_directory: kit
       - name: voorbereiden

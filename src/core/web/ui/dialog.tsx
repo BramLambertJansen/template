@@ -26,7 +26,7 @@ interface DialogProps {
   readonly role?: 'dialog' | 'alertdialog';
 }
 
-// Openen en sluiten via CSS-overgangen; bij prefers-reduced-motion zijn ze ingekort (styles/index.css).
+// Openen en sluiten via CSS-overgangen; bij prefers-reduced-motion staan ze uit (0 s, styles/index.css).
 const variantClasses = {
   modal: 'm-auto w-dialog-modal max-w-dialog rounded-dialog border bg-popover text-popover-foreground',
   sheet:

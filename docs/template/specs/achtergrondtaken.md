@@ -153,8 +153,9 @@ hierboven), C bouwt op B en D op C, en elk deel houdt zijn eigen acceptatiecrite
 - **`src/core/api/jobs/`** (geen import van `pg`, `.dependency-cruiser.mjs` blijft gelden):
   - `JOB_LOCK_NAMESPACE` (één vaste `int4`, `lock.ts`; ook gelezen door `with-job.ts` en `purge.ts` in auth) en taaknummers 1–99 voor core,
     vanaf 100 voor de app (OV-C2): `CORE_JOB_KEYS` met `purgeAuth = 1` en `purge = 2`.
-  - `JobDefinition` = `{ name, key, intervalSeconds?, run(deps) }`; `deps` = `{ withJob, signal }` (`signal`: een `AbortSignal` dat
-    `stop()` afbreekt; een taak start na de abort geen nieuwe batch). `validateJobs({ core, app })` gooit bij een dubbel nummer, een
+  - `JobDefinition` = `{ name, key, intervalSeconds?, run(deps) }`; `deps` = `{ withJob, signal, log }` (`signal`: een `AbortSignal` dat
+    `stop()` afbreekt; een taak start na de abort geen nieuwe batch; `log`: de `JobLog` van de runner, sinds spec `mail-outbox`
+    deel B, zodat een taak via dezelfde logger logt als de runner). `validateJobs({ core, app })` gooit bij een dubbel nummer, een
     core-taak buiten 1–99, een app-taak onder 100 of boven 2³¹−1 (`int4` van de lock), of een niet-geheel nummer.
   - `startJobs({ core, app, withJob, log? })` → `{ stop }`: per taak een eigen lus; de eerste ronde direct (OV-C1), daarna
     `intervalSeconds` (standaard `JOBS_INTERVAL_SECONDS = 60`, `src/core/shared/limits.ts`) na het einde van de vorige ronde, dus per
@@ -195,19 +196,19 @@ hierboven), C bouwt op B en D op C, en elk deel houdt zijn eigen acceptatiecrite
   `{ ran: false }` (een andere instantie heeft de lock), dan stopt `core.purge` voor die tabel en gaat door met de volgende; geen fout, de
   rest volgt in de volgende ronde. Elke tabel heeft daarvoor dezelfde taaksleutel van `core.purge` (één batch tegelijk over alle instanties).
 - **`src/core/shared/limits.ts`**: `MAX_PURGE_BATCH = 1000`, `MAX_PURGE_BATCHES_PER_ROUND = 100` (OV-D1), en voor Better Auth (OV-A4):
-  - `AUTH_RATE_LIMIT_WINDOW_SECONDS = 10`: het standaardvenster, expliciet gezet in `src/core/api/auth/options.ts` (`rateLimit`, nu `:182`)
+  - `AUTH_RATE_LIMIT_WINDOW_SECONDS = 10`: het standaardvenster, expliciet gezet in `src/core/api/auth/options.ts` (`rateLimit`, nu `:184`)
     (`rateLimit: { enabled: true, storage: 'database', window: AUTH_RATE_LIMIT_WINDOW_SECONDS }`); gelijk aan de huidige standaard
     (`better-auth/dist/context/create-context.mjs:173`), dus geen gedragswijziging;
-  - `AUTH_RATE_LIMIT_KEEP_SECONDS = 60`: de opruimtermijn = het langste venster dat Better Auth 1.7.7 gebruikt. Naast het standaardvenster
+  - `AUTH_RATE_LIMIT_KEEP_SECONDS = 60`: de opruimtermijn = het langste venster dat Better Auth 1.7.27 gebruikt (in 1.7.7 gelijk). Naast het standaardvenster
     heeft Better Auth vaste regels: 10 s voor `/sign-in*`, `/sign-up*`, `/change-password*`, `/change-email*` en **60 s** voor
     `/request-password-reset`, `/send-verification-email`, `/forget-password*` en twee `/email-otp/…`-paden
     (`better-auth/dist/api/rate-limiter/index.mjs:305`–`:318`); de two-factor-plugin gebruikt 10 s. `/request-password-reset` en
-    `/send-verification-email` staan in `DISABLED_PATHS` (`src/core/api/auth/options.ts:48`, `:64`) en krijgen een 404 vóór de rate limit
-    (`better-auth/dist/api/index.mjs:166`), maar `/forget-password*` en `/email-otp/*` niet, en de rate limit draait vóór de routering
-    (`:172`): een anonieme request op die paden maakt een rij met venster 60 s. Better Auth ruimt zelf op met hetzelfde langste venster
+    `/send-verification-email` staan in `DISABLED_PATHS` (`src/core/api/auth/options.ts:59`, `:74`) en krijgen een 404 vóór de rate limit
+    (`better-auth/dist/api/index.mjs:171`), maar `/forget-password*` en `/email-otp/*` niet, en de rate limit draait vóór de routering
+    (`:175`): een anonieme request op die paden maakt een rij met venster 60 s. Better Auth ruimt zelf op met hetzelfde langste venster
     (`rate-limiter/index.mjs:82`, `:187`–`:195`).
   Gelijkheidstests tegen de grens in `app.purge_expired` en de rijen in `app.retention`.
-- **Toetsbaarheid van de 60 s** (de regels zijn niet geëxporteerd): (1) een unit-test eist dat de geïnstalleerde `better-auth` exact `1.7.7` is
+- **Toetsbaarheid van de 60 s** (de regels zijn niet geëxporteerd): (1) een unit-test eist dat de geïnstalleerde `better-auth` exact `1.7.27` is
   (`package.json`), met in de test de verwijzing naar `rate-limiter/index.mjs:305`–`:318`; bij een update faalt hij en moet de termijn
   opnieuw worden vastgesteld; (2) een integratietest: vier anonieme requests op `/api/auth/forget-password/x` binnen 60 s geven bij de vierde
   `429`, ook als tussen de derde en de vierde `purgeExpired()` draait (opruimen verkort geen lopend venster). Blijkt bij het bouwen een regel
@@ -327,7 +328,7 @@ uit de functies zijn fouten in de servercode.
 - **jobs/AC-35** — `purgeExpired()` verwijdert `"rateLimit"`-rijen met `lastRequest` van 61 s geleden en laat een rij van 59 s geleden staan;
   de rij in `app.retention` voor `"rateLimit"` heeft `keep` gelijk aan `AUTH_RATE_LIMIT_KEEP_SECONDS` (60). Toets: `test/jobs/purge-auth.int.test.ts`
 - **jobs/AC-36** — Better Auth gebruikt `AUTH_RATE_LIMIT_WINDOW_SECONDS` als `rateLimit.window`; de geïnstalleerde `better-auth` is exact
-  `1.7.7` (de versie waarvoor 60 s het langste venster is); en vier anonieme requests op `/api/auth/forget-password/x` binnen 60 s geven bij
+  `1.7.27` (de versie waarvoor 60 s het langste venster is; de vensters zijn gelijk aan die van 1.7.7); en vier anonieme requests op `/api/auth/forget-password/x` binnen 60 s geven bij
   de vierde `429`, ook met een `purgeExpired()` tussen de derde en de vierde. Toets: `src/core/api/auth/purge.test.ts`, `test/jobs/purge-auth.int.test.ts`
 - **jobs/AC-37** — `purgeExpired()` werkt in batches van 1000: met 1001 verlopen sessies zijn er na één aanroep geen verlopen sessies meer
   en telt het rapport 1001 (twee batches; het batchgedrag zelf toetst de unit); met `MAX_PURGE_BATCHES_PER_ROUND` × 1000 + 1 verlopen rijen stopt één ronde na 100 batches (unit met nep-batches).
@@ -514,7 +515,7 @@ Bewijsmatrix (tester schrijft rood vóór de developer; bij een migratie één `
 | `MAX_PURGE_BATCH` gelijk aan de grens; taak `core.purge` via `app.retention_targets()`, overslaan bij `{ ran: false }` | integratie | `test/jobs/purge.int.test.ts` | AC-39, AC-40, AC-43 |
 | `purgeExpired()`: sessies (beide regels), verificaties, rateLimit, 1001 rijen in twee batches, race, 60-s-regel na opruimen | integratie | `test/jobs/purge-auth.int.test.ts` | AC-34 t/m AC-38 |
 | ronde stopt na `MAX_PURGE_BATCHES_PER_ROUND` batches | unit (nep-batches) | `src/core/api/jobs/drain.test.ts` | AC-37 (unitdeel) |
-| `rateLimit.window`, versiepin `better-auth` 1.7.7 | unit | `src/core/api/auth/purge.test.ts` | AC-36 |
+| `rateLimit.window`, versiepin `better-auth` 1.7.27 | unit | `src/core/api/auth/purge.test.ts` | AC-36 |
 | `keep` van `"rateLimit"` gelijk aan `AUTH_RATE_LIMIT_KEEP_SECONDS` | integratie | `test/datapad/retention-limits.int.test.ts` | AC-41 |
 | secdef, snapshot, policies | `pnpm check:secdef`, `pnpm check:snapshot`, `pnpm test:db` | — | AC-42 |
 

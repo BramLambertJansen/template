@@ -106,8 +106,8 @@ tikfout; een override van een token zonder groep, zoals `--radius`: `overig`). Z
   Een `<dialog>` staat in de top layer en heeft geen z-index nodig; de skiplink gebruikt `focus:z-toast`.
 - Beweging: `duration-fast` (150 ms, ook de standaard van `transition-*`), `duration-normal` (200 ms), `ease-standard` en
   `ease-out` (`--motion-*`, `src/core/web/styles/semantic.css:58-61`); `ease-in` en `ease-in-out` bestaan niet. Bij
-  `prefers-reduced-motion` kort de globale regel in `src/core/web/styles/index.css` elke overgang in tot 0,01 ms, ook
-  als een app langere duren zet. Kale getallen (`z-50`, `duration-200`) horen niet in de kit
+  `prefers-reduced-motion` zet de globale regel in `src/core/web/styles/index.css` elke overgang op 0 s (er start dan
+  geen) en elke animatie op 0,01 ms, ook als een app langere duren zet. Kale getallen (`z-50`, `duration-200`) horen niet in de kit
   (`test/ui/semantische-tokens-3b.test.ts`, AC-15).
 
 ### Componenttokens

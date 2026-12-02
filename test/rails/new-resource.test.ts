@@ -32,6 +32,8 @@ const NODIG = [
   'src/web/copy/ui.ts',
   'src/web/lib/nav.ts',
   'src/web/routes.test.tsx',
+  // Spec privacy (privacy/AC-2): new:resource zet een regel in het privacyregister.
+  'docs/operations/privacyregister.md',
 ];
 
 function kopie(spec: string | null): string {
@@ -168,6 +170,18 @@ describe('plan', () => {
     // Na het aanmaken van de tabel en vóór de down-sectie.
     expect(sql.search(rij)).toBeGreaterThan(sql.indexOf('create table public.invoices'));
     expect(sql.search(rij)).toBeLessThan(sql.indexOf('-- migrate:down'));
+  });
+
+  // Spec privacy (privacy/AC-2): het privacyregister krijgt een regel voor de nieuwe tabel, vóór de plaatshouder, zodat
+  // test/rails/privacyregister.test.ts in een app met een gegenereerde resource groen blijft (check:new-resource).
+  test('het privacyregister krijgt een regel voor de nieuwe tabel (privacy/AC-2)', async () => {
+    const root = kopie(goedgekeurd);
+    const p = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+    const register = p.bestanden.find(({ pad }) => pad === 'docs/operations/privacyregister.md')?.inhoud ?? '';
+
+    expect(register).toContain('| `public.invoices` |');
+    expect(register.indexOf('| `public.invoices` |')).toBeLessThan(register.indexOf('| `<app-tabel>` |'));
+    expect(register.indexOf('| `public.invoices` |')).toBeGreaterThan(register.indexOf('| `app.mail_outbox` |'));
   });
 
   // De catalogus staat onder FORCE RLS: de migratie zet dat uit voor de insert en weer aan erna (jobs/AC-10).

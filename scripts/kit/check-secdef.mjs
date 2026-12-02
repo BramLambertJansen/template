@@ -115,6 +115,28 @@ export function statements(sql) {
     .filter(({ tekst }) => tekst.trim() !== '');
 }
 
+// De down-markering zoals dbmate haar herkent: elke regel die zo begint, ook in een string of body (spec migratiepoorten).
+const DOWN_MARKERING = /^--\s*migrate:down/;
+
+/**
+ * Het nummer (0-gebaseerd) van de regel met de down-markering, of -1.
+ * @param {string} sql
+ */
+export function downRegel(sql) {
+  return sql.split('\n').findIndex((regel) => DOWN_MARKERING.test(regel));
+}
+
+/**
+ * Alleen de up-sectie: alles vanaf de down-markering wordt witruimte, met dezelfde regels (spec migratiepoorten, regel 6).
+ * @param {string} sql
+ */
+export function upDeel(sql) {
+  const index = downRegel(sql);
+  if (index === -1) return sql;
+  const regels = sql.split('\n');
+  return [...regels.slice(0, index), ...regels.slice(index).map(() => '')].join('\n');
+}
+
 /** @param {string} naam */
 function normaal(naam) {
   return naam
@@ -128,7 +150,7 @@ function normaal(naam) {
  * @param {string} tekst
  * @returns {string}
  */
-function zonderBodies(tekst) {
+export function zonderBodies(tekst) {
   const kaal = tekst.replace(BODY, ' ');
   return kaal === tekst ? kaal : zonderBodies(kaal);
 }
@@ -148,9 +170,10 @@ function kop(tekst) {
  * @returns {string[]}
  */
 function searchPathFouten(kopTekst) {
-  const waarden = [
-    ...kopTekst.matchAll(/\bset\s+search_path\s*(?:=|\bto\b)\s*('(?:[^']|'')*'|[^\s',]+(?:\s*,\s*[^\s',]+)*)/gi),
-  ].map(([, waarde = '']) => waarde);
+  // De hele lijst, ook na een '' (spec migratiepoorten, regel 7): `'', public` is niet leeg.
+  const waarde = String.raw`(?:'(?:[^']|'')*'|[^\s',]+)`;
+  const lijst = new RegExp(String.raw`\bset\s+search_path\s*(?:=|\bto\b)\s*(${waarde}(?:\s*,\s*${waarde})*)`, 'gi');
+  const waarden = [...kopTekst.matchAll(lijst)].map(([, gevonden = '']) => gevonden);
   if (/\bset\s+search_path\s+from\s+current\b/i.test(kopTekst)) waarden.push('from current');
   if (waarden.length === 0) return ["is security definer zonder `set search_path = ''`"];
   return waarden
@@ -168,6 +191,28 @@ function code(tekst, vanaf) {
   const quoteBody = /\bas\s+'((?:[^']|'')*)'/i.exec(zonderBodies(rest))?.[1];
   const body = quoteBody === undefined ? '' : schoon(quoteBody.replace(/''/g, "'"), false);
   return `${rest} ${body}`.replace(TEKST, "''").replace(/[\uE001\uE002]/g, ' ');
+}
+
+/**
+ * Tabellen die de eerste-naam-regel niet ziet (spec migratiepoorten, regel 9): elke volgende naam in een kommalijst na
+ * `from`, en de bron na `using` in `delete from … using` en `merge into … using`. Een naam gevolgd door `(` is een
+ * functieaanroep; die toetst de aanroepregel.
+ * @param {string} body
+ * @returns {string[]}
+ */
+function extraTabellen(body) {
+  const alias = String.raw`(?:\s+(?:as\s+)?(?!(?:using|where|on|join|set|returning)\b)${ID})?`;
+  const bron = String.raw`(?:only\s+)?${NAAM}${alias}`;
+  const lijsten = [...body.matchAll(new RegExp(String.raw`\bfrom\s+${bron}((?:\s*,\s*${bron})+)`, 'gi'))];
+  const inLijst = lijsten.flatMap(([, rest = '']) =>
+    [...rest.matchAll(new RegExp(String.raw`,\s*(?:only\s+)?(${NAAM})(?!\s*\()`, 'gi'))].map(([, naam = '']) => naam),
+  );
+  const using = new RegExp(
+    String.raw`\b(?:delete\s+from|merge\s+into)\s+${bron}\s+using\s+(?:only\s+)?(${NAAM})(?!\s*\()`,
+    'gi',
+  );
+  const naUsing = [...body.matchAll(using)].map(([, naam = '']) => naam);
+  return [...inLijst, ...naUsing].filter((naam) => naam.toLowerCase() !== 'lateral');
 }
 
 /**
@@ -192,9 +237,10 @@ function ongekwalificeerd(body) {
     String.raw`(\w+\s+)?\b(?:from|join|insert\s+into|merge\s+into|update|truncate(?:\s+table)?|lock(?:\s+table)?)\s+(?:only\s+)?(${NAAM}|\()`,
     'gi',
   );
-  const tabellen = [...zonderSyntax.matchAll(tabel)]
+  const eersten = [...zonderSyntax.matchAll(tabel)]
     .filter(([, voor = '', naam = '']) => !/^(?:distinct|do|for|key|search_path)\s+$/i.test(voor) && naam !== '(')
-    .map(([, , naam = '']) => naam)
+    .map(([, , naam = '']) => naam);
+  const tabellen = [...eersten, ...extraTabellen(zonderSyntax)]
     .filter((naam) => !naam.includes('.') && !eigen.has(normaal(naam)) && !SYNTAX.has(naam.toLowerCase()))
     .map((naam) => `noemt ${naam} zonder schema; schrijf <schema>.${naam} (bijv. public.user_roles)`);
   const aanroepen = [
@@ -314,6 +360,15 @@ function verwerk(statement, functies) {
   if (eigenaar !== undefined) functie.eigenaar = normaal(eigenaar);
   if (/\bsecurity\s+definer\b/i.test(tekst))
     return { naam, fouten: ['wordt security definer via alter; zet het in create function, met de search_path'] };
+  // Spec migratiepoorten, regel 8: de search_path van een security definer-functie staat alleen in de definitie.
+  // Ook met de naam tussen aanhalingstekens (`set "search_path" = …`, review K2).
+  if (functie.secdef && /\b(?:set\s+"?search_path\b|reset\s+(?:"?search_path\b|all\b))/i.test(tekst))
+    return {
+      naam,
+      fouten: [
+        "wijzigt search_path via alter; de waarde hoort in create function (`set search_path = ''`), niet in alter (R-DB-09)",
+      ],
+    };
   return { naam, fouten: [] };
 }
 
@@ -478,7 +533,7 @@ export function viewRegels(migraties) {
     const pad = `${DIR}/${bestand}`;
     /** @type {Map<string, string>} */
     const geraakt = new Map();
-    const fouten = statements(sql).flatMap((statement) => {
+    const fouten = statements(upDeel(sql)).flatMap((statement) => {
       const waar = `${pad}:${statement.regel}`;
       const { naam, fouten: eigen } = verwerkView(statement.tekst, views);
       if (naam !== null && !geraakt.has(naam)) geraakt.set(naam, waar);
@@ -505,7 +560,7 @@ export function secdefRegels(migraties) {
     const pad = `${DIR}/${bestand}`;
     /** @type {Map<string, string>} */
     const geraakt = new Map();
-    const fouten = statements(sql).flatMap((statement) => {
+    const fouten = statements(upDeel(sql)).flatMap((statement) => {
       const waar = `${pad}:${statement.regel}`;
       const { naam, fouten: eigen } = verwerk(statement, functies);
       if (naam !== null && !geraakt.has(naam)) geraakt.set(naam, waar);
