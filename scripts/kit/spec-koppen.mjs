@@ -61,9 +61,28 @@ function inhoudOnder(text, kop) {
   return einde === null ? rest : rest.slice(0, einde.index);
 }
 
+/**
+ * De tekst zonder afgesloten HTML-commentaar (`<!-- … -->`); een niet-afgesloten `<!--` blijft staan. Met indexOf in plaats
+ * van een regex-replace, zodat geen opnieuw samengestelde `<!--` overblijft (CodeQL js/incomplete-multi-character-sanitization).
+ * @param {string} tekst
+ */
+function zonderCommentaar(tekst) {
+  let uit = '';
+  let vanaf = 0;
+  let begin = tekst.indexOf('<!--');
+  while (begin !== -1) {
+    const einde = tekst.indexOf('-->', begin + 4);
+    if (einde === -1) break;
+    uit += tekst.slice(vanaf, begin);
+    vanaf = einde + 3;
+    begin = tekst.indexOf('<!--', vanaf);
+  }
+  return uit + tekst.slice(vanaf);
+}
+
 /** Leeg: alleen witruimte of HTML-commentaar, of "n.v.t." zonder reden (AC-2). @param {string} inhoud */
 function isLeeg(inhoud) {
-  const schoon = inhoud.replace(/<!--[\s\S]*?-->/g, '').trim();
+  const schoon = zonderCommentaar(inhoud).trim();
   return schoon === '' || ALLEEN_NVT.test(schoon);
 }
 

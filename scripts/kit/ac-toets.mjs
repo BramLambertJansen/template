@@ -27,7 +27,7 @@ const MERKTEKEN = /\s*\((?:vervallen|nieuw|voorbeeld)\)/g;
 const TOETS = /(?<!`)Toets:\s+`([^`\n]*)`/g;
 const MET_EXTENSIE = /[^/]+\.[a-z0-9]+$/i;
 // Een `Toets:`-pad met het merkteken erachter: na witruimte met hooguit één regeleinde, zoals regel 14 (ac-toets/AC-7).
-const TOETS_MET_MERKTEKEN = /(?<!`)Toets:\s+`([^`\n]*)`(?:[ \t]*\n?[ \t]*\((nieuw|vervallen|voorbeeld)\))?/g;
+const TOETS_MET_MERKTEKEN = /(?<!`)Toets:\s+`([^`\n]*)`(?:(?:[ \t]*\n)?[ \t]*\((nieuw|vervallen|voorbeeld)\))?/g;
 const GEEN_BASIS = 'geen merge-base met origin/main; ac-toets toetst niets';
 
 /** Witruimte wordt één spatie en de merktekens vallen weg (ac-toets/AC-2). @param {string} tekst */
