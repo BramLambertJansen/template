@@ -48,15 +48,17 @@ in `src/shared/contracts/<resource>.ts`, dan de handler in `src/api/routes/<reso
 (`src/api/services.ts`), dat core-fouten vertaalt naar foutcodes. Voorbeeld van alles samen: `src/api/routes/accounts.ts`. Request-logging: `createApp({ log })` met `src/core/api/obs/request-log.ts`; een route logt niet zelf.
 Twee fasen (spec bestandsopslag): `defineRoute(contract, handler, { prepare })` draait `prepare` zonder transactie tussen twee
 `withUser()`-aanroepen; de handler krijgt `ctx.prepared()` (`src/core/api/http/prepare-route.ts`). Bestanden: `createApp({ files })`
-met `createFileService` uit `src/core/api/storage`; alleen die gooit `STORAGE_UNAVAILABLE`; de dev-route `/api/dev/files/:token` alleen bij `APP_ENV=local`/`test`. Bouw er niet op vooruit; staat iets niet in `node scripts/kit/feiten.mjs`, vraag het.
-
-## Besloten, nog niet gebouwd
-
-Gebouwd: achtergrondtaken (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; een app registreert taken met `jobs` in de
+met `createFileService` uit `src/core/api/storage`; alleen die gooit `STORAGE_UNAVAILABLE`; de dev-route `/api/dev/files/:token` alleen bij `APP_ENV=local`/`test`.
+Achtergrondtaken (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; een app registreert taken met `jobs` in de
 `runServer`-aanroep, als lijst of als functie die `{ files }` krijgt) en de mail-outbox (R-JOB-05): uitnodigen, opnieuw uitnodigen en de resetlink van een admin zetten in de transactie van de route
 alleen een rij met `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/api/routes/accounts.ts`); de taak `core.mail`
 verstuurt met `sendCoreMail` (`src/core/api/auth/core-mail.ts`); de route verstuurt zelf geen mail (runbook
-`docs/operations/mail-outbox.md`). Gebouwd (ST-05 deel B, R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) met
-`app.export_me()` en de exporters uit `createApp({ privacy })` (template: exporter `bestanden`). Gebouwd (ST-05 deel C, R-PRIV-02):
+`docs/operations/mail-outbox.md`). Privacy (ST-05 deel B, R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) met
+`app.export_me()` en de exporters uit `createApp({ privacy })` (template: exporter `bestanden`). Verwijderen (ST-05 deel C, R-PRIV-02):
 `DELETE /api/accounts/:id` (`src/api/routes/accounts.ts`) via `ctx.privacy.deleteAccount(id)`: `app.delete_account` en daarna de
 verwijderaars uit `createApp({ privacy })`, in dezelfde tx.
+
+## Besloten, nog niet gebouwd
+
+ST-22 beheeroverzichten (spec `beheeroverzichten`, goedgekeurd); de eisen staan bij dat roadmap-item (R-DOC-10).
+Bouw er niet op vooruit; staat iets niet in `node scripts/kit/feiten.mjs`, vraag het.

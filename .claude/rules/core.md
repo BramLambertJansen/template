@@ -27,12 +27,13 @@ Hoe (geen norm):
 MFA-eis voor elke beheerrol), `limits.ts`, `assert.ts`, `unsafe-cast.ts`, `ids.ts` (`brandedId`), `money.ts` (`Cents`), `cursor.ts`; de API-client (met `uploadFile`);
 de dependency-cruiser-regel core → app; `check-core`. Bestandsopslag (spec bestandsopslag, deel A): de poort in `src/core/api/storage/`
 (`defineFileStorage`, `createFileService`, de lokale adapter, `fileStorageContract` in `testing.ts`), grenzen `FileLimits` in `limits.ts`.
+ST-03: de runner `src/core/api/jobs` en de mail-outbox (taak `core.mail`, `sendCoreMail`; R-JOB-05). Een job
+gebruikt van Drizzle alleen de querybouwer met de tx uit `withJob`, zoals een route met `withUser`.
+ST-05 deel B: het privacymechanisme `src/core/api/privacy` (`defineExporter`, `createApp({ privacy })`,
+`ctx.privacy.exportForActor()`). ST-05 deel C: `ctx.privacy.deleteAccount(id)` en de verwijderaars (`defineEraser`,
+`src/core/api/privacy/index.ts`; R-PRIV-02).
 
 ## Besloten, nog niet gebouwd
 
-Gebouwd in ST-03: de runner `src/core/api/jobs` en de mail-outbox (taak `core.mail`, `sendCoreMail`; R-JOB-05). Een job
-gebruikt van Drizzle alleen de querybouwer met de tx uit `withJob`, zoals een route met `withUser`.
-Gebouwd (ST-05 deel B): het privacymechanisme `src/core/api/privacy` (`defineExporter`, `createApp({ privacy })`,
-`ctx.privacy.exportForActor()`). Gebouwd (deel C): `ctx.privacy.deleteAccount(id)` en de verwijderaars (`defineEraser`,
-`src/core/api/privacy/index.ts`; R-PRIV-02).
+ST-22 beheeroverzichten (spec `beheeroverzichten`, goedgekeurd); de eisen staan bij dat roadmap-item (R-DOC-10).
 Bouw een core-onderdeel alleen in het stuk van de roadmap waar het hoort.
