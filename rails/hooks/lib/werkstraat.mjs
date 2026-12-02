@@ -4,6 +4,7 @@
 // Nooit database. Netwerk alleen voor de fetch van session-start (harde timeout, nooit om credentials vragen); de rest is
 // lint, typecheck, gerelateerde unit-tests en git. De volledige gate:fast blijft in pre-push en CI.
 import { claudeVersieMelding } from './claude-versie.mjs';
+import { globMatch } from './padtabel.mjs';
 
 /**
  * @typedef {{ code: number, output: string }} RunResult
@@ -11,7 +12,10 @@ import { claudeVersieMelding } from './claude-versie.mjs';
  * @typedef {{ run: (command: string, args: readonly string[], options?: RunOptions) => RunResult, changed: () => string[],
  *   read: (rel: string) => string | null, onthoud?: (sleutel: string) => boolean,
  *   env?: Readonly<Record<string, string | undefined>>,
- *   netwerkvormen?: { anker: readonly string[], lokaal: readonly string[] | undefined } | undefined }} Deps
+ *   netwerkvormen?: { anker: readonly string[], lokaal: readonly string[] | undefined } | undefined,
+ *   testpaden?: readonly string[] | undefined, root?: string | undefined }} Deps
+ * `testpaden`: de testpaden uit het anker (spec rolhek-weigerroute); `undefined` als het anker onleesbaar is: dan blokkeert de
+ * tester-stop op elke rode tsc of eslint (dicht). `root`: de werkmaproot, om absolute tsc-paden relatief te maken.
  * `netwerkvormen`: `sandbox.excludedCommands` uit het anker en uit de settings in `CLAUDE_PROJECT_DIR` (`lokaal`, `undefined`
  * zonder die map); session-start meldt de patronen die lokaal ontbreken (spec rolhek-leerpunten/AC-7).
  * `onthoud`: true als de sleutel nieuw is (en legt hem vast), false als hij er al was; zonder `onthoud` telt alles als nieuw.
@@ -177,7 +181,8 @@ export function docsDrift(files) {
 
 /**
  * SubagentStop per rol: developer → gerichte Stop-feedback, zonder volledige eindgate; tester → lint en
- * typecheck groen, nieuwe tests falen alleen op asserties; reviewer → rapport met de kop "## Bevindingen", en bij een diff
+ * typecheck groen in bestanden onder `testpaden` (fouten elders een niet-blokkerende melding, spec rolhek-weigerroute),
+ * nieuwe tests falen alleen op asserties; reviewer → rapport met de kop "## Bevindingen", en bij een diff
  * in `db/`, `test/security/` of `e2e/` runnerbewijs op de sha van HEAD of een voorbehoud (spec ci-bewijs).
  * @param {unknown} payload
  * @param {Deps} deps
@@ -195,20 +200,107 @@ export function subagentStop(payload, deps) {
 function testerStop(deps) {
   const changed = deps.changed();
   const tests = changed.filter((file) => /\.test\.tsx?$/.test(file) && !file.endsWith('.int.test.ts'));
-  const code = changed.filter((file) => LINTABLE.test(file));
-  const typecheck = deps.run('pnpm', ['exec', 'tsc', '-b']);
-  const lint = code.length === 0 ? { code: 0, output: '' } : deps.run('pnpm', ['exec', 'eslint', '--max-warnings', '0', '--no-warn-ignored', ...code]);
-  if (typecheck.code !== 0 || lint.code !== 0)
-    return block(`Tester: lint en typecheck moeten groen zijn.\n${lastLines(`${typecheck.output}\n${lint.output}`)}`);
-  if (tests.length === 0) return {};
+  const { eigen, buiten } = testerControles(changed, deps);
+  const melding = buiten.length === 0 ? null : `${BUITEN_ROL}: ${buiten.join(', ')}`;
+  if (eigen.length > 0) return antwoord(`${EIGEN_ROOD}\n${lastLines(eigen.join('\n'))}`, melding);
+  if (tests.length === 0) return antwoord(null, melding);
   const run = deps.run('pnpm', ['exec', 'vitest', 'run', '--reporter=json', `--outputFile.json=${TESTER_REPORT}`, ...tests]);
   const wrong = nonAssertionFailures(vitestReport(run.output, deps));
-  if (wrong.length === 0) return {};
+  if (wrong.length === 0) return antwoord(null, melding);
   // leerpunt #817: zonder leesbaar rapport zegt alleen de procesuitvoer waarom (time-out, crash, volle schijf).
   // De twee delen delen de 40 regels, zoals feedback() dat doet.
   const half = Math.floor(MAX_LINES / 2);
   const proces = wrong.every((regel) => GEEN_RAPPORT.has(regel)) ? `\n${lastLines(run.output, half)}` : '';
-  return block(`Tester: een nieuwe test faalt niet op een assertie (compileert hij, bestaat de import?):\n${lastLines(wrong.join('\n'), half)}${proces}`);
+  return antwoord(`Tester: een nieuwe test faalt niet op een assertie (compileert hij, bestaat de import?):\n${lastLines(wrong.join('\n'), half)}${proces}`, melding);
+}
+
+// Spec rolhek-weigerroute (Ontwerp punt 4): de tester blokkeert alleen op fouten in bestanden die hij mag schrijven.
+const EIGEN_ROOD = 'Tester: lint en typecheck moeten groen zijn in je eigen testbestanden.';
+const BUITEN_ROL = 'Tester: buiten je rol (niet blokkerend; meld dit aan de hoofdsessie)';
+const TSC_PAD = /^(.+?)(?:\(\d+,\d+\): |:\d+:\d+ - )error TS/;
+
+/**
+ * Een blok met reden, een melding (systemMessage, niet blokkerend), beide of geen van twee.
+ * @param {string | null} reason
+ * @param {string | null} melding
+ * @returns {HookResult}
+ */
+function antwoord(reason, melding) {
+  if (reason === null && melding === null) return {};
+  const blok = reason === null ? {} : { decision: 'block', reason };
+  return { stdout: JSON.stringify(melding === null ? blok : { ...blok, systemMessage: melding }) };
+}
+
+/**
+ * Valt een pad onder `testpaden`? Zonder leesbare testpaden (anker onleesbaar) telt alles als eigen: dicht, het oude gedrag.
+ * @param {string} rel
+ * @param {readonly string[] | undefined} testpaden
+ */
+function eigenPad(rel, testpaden) {
+  return testpaden === undefined || testpaden.some((glob) => globMatch(glob, rel));
+}
+
+/**
+ * tsc één keer en eslint apart op de eigen en de overige gewijzigde lintbare bestanden: `eigen` zijn de blokkerende regels,
+ * `buiten` de bestanden met fouten buiten de rol.
+ * @param {readonly string[]} changed
+ * @param {Deps} deps
+ * @returns {{ eigen: string[], buiten: string[] }}
+ */
+function testerControles(changed, deps) {
+  const code = changed.filter((file) => LINTABLE.test(file));
+  // Eén keer lezen: in de hook is `testpaden` een getter die het anker leest.
+  const testpaden = deps.testpaden;
+  const tsc = tscDiagnostiek(deps.run('pnpm', ['exec', 'tsc', '-b']), testpaden, deps.root);
+  const eigenCode = code.filter((file) => eigenPad(file, testpaden));
+  const overig = code.filter((file) => !eigenPad(file, testpaden));
+  const eigenLint = eslint(eigenCode, deps);
+  const overigLint = eslint(overig, deps);
+  const lintBuiten = overigLint === null ? [] : overig.filter((file) => overigLint.includes(file));
+  const buiten = [...tsc.buiten, ...(overigLint === null ? [] : lintBuiten.length > 0 ? lintBuiten : overig)];
+  return { eigen: [...tsc.eigen, ...(eigenLint === null ? [] : [eigenLint])], buiten: [...new Set(buiten)] };
+}
+
+/**
+ * ESLint op een lijst bestanden: de uitvoer als hij rood is, anders (of zonder bestanden) null.
+ * @param {readonly string[]} files
+ * @param {Deps} deps
+ */
+function eslint(files, deps) {
+  if (files.length === 0) return null;
+  const result = deps.run('pnpm', ['exec', 'eslint', '--max-warnings', '0', '--no-warn-ignored', ...files]);
+  return result.code === 0 ? null : result.output;
+}
+
+/**
+ * De diagnostiek van een rode tsc: een regel met een pad onder `testpaden` (absoluut eerst relatief tegen de root) is eigen,
+ * een regel zonder herkenbaar pad ook, net als een rode tsc zonder één `error TS`-regel (dicht).
+ * @param {RunResult} result
+ * @param {readonly string[] | undefined} testpaden
+ * @param {string | undefined} root
+ * @returns {{ eigen: string[], buiten: string[] }}
+ */
+function tscDiagnostiek(result, testpaden, root) {
+  if (result.code === 0) return { eigen: [], buiten: [] };
+  const regels = result.output.split('\n').filter((regel) => regel.includes('error TS'));
+  if (regels.length === 0) return { eigen: [lastLines(result.output)], buiten: [] };
+  /** @type {string[]} */
+  const eigen = [];
+  /** @type {string[]} */
+  const buiten = [];
+  for (const regel of regels) {
+    const pad = TSC_PAD.exec(regel.trim())?.[1];
+    const rel = pad === undefined ? undefined : relatief(pad, root);
+    // Een pad dat absoluut blijft (buiten de root, symlink, geen root) is niet herkenbaar: dicht, dus eigen.
+    if (rel === undefined || rel.startsWith('/') || eigenPad(rel, testpaden)) eigen.push(regel);
+    else buiten.push(rel);
+  }
+  return { eigen, buiten };
+}
+
+/** @param {string} pad @param {string | undefined} root */
+function relatief(pad, root) {
+  return root !== undefined && pad.startsWith(`${root}/`) ? pad.slice(root.length + 1) : pad;
 }
 
 /** De meldingen van nonAssertionFailures als er geen leesbaar vitest-rapport is. */

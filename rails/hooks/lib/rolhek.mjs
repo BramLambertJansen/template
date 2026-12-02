@@ -319,14 +319,38 @@ function decideKitScript({ command, role }, { ctx, script }, decision) {
   const tekst = command.trim().replace(/ +/g, ' ');
   const exact = script.exact.test(tekst);
   if (!exact && !startKitScript(command, script)) return;
-  if (role !== 'hoofdsessie') decision.deny.push(script.subagent);
-  else if (!exact) decision.deny.push(script.vorm);
+  const route = alsBestandsnaam(command, script) ? `. ${KIT_ROUTE}` : '';
+  if (role !== 'hoofdsessie') decision.deny.push(`${script.subagent}${route}`);
+  else if (!exact) decision.deny.push(`${script.vorm}${route}`);
   else if (decision.deny.length + decision.ask.length > 0) return;
   else if (ctx.cwd === ctx.root && (script.vertrouwd === 'kit' ? kitIsTrusted(ctx) : mergeIsTrusted(ctx))) decision.allow = true;
   else {
     const achter = ctx.cwd === ctx.root && ankerLooptAchter(ctx, script.vertrouwd);
     decision.deny.push(achter ? `${script.basis}. ${ANKER_ACHTER}` : script.basis);
   }
+}
+
+// Spec rolhek-weigerroute (Ontwerp punt 3): alleen de tekst groeit, de regel van rolhek-lezen/AC-17 blijft.
+const KIT_ROUTE = 'Noemt het commando de bestandsnaam als pad (een test, lint of formattering), dan telt dat als starten (spec ' +
+  'rolhek-lezen/AC-17). Route: test of lint de map (pnpm exec vitest run test/scripts, pnpm exec eslint scripts/kit), of ' +
+  'lees met de Read-, Grep- of Glob-tool (spec rolhek-weigerroute/AC-3)';
+const TEST_LINT_PROGRAMMAS = new Set(['vitest', 'eslint', 'prettier', 'tsc']);
+
+/**
+ * Noemt het commando het script alleen als bestandsnaam (ook via een glob) en niet als scriptwoord, met een test-, lint- of
+ * formatteertool als programma (kaal of na `pnpm exec`)? Dan krijgt de weigering de maproute (spec rolhek-weigerroute/AC-3).
+ * @param {string} command @param {KitScript} script
+ */
+function alsBestandsnaam(command, script) {
+  if (script.script.test(command.replace(/[\\'"]/g, ''))) return false;
+  const bestanden = script.doelen.filter((doel) => !script.script.test(doel));
+  const raakt = (/** @type {string} */ woord) => script.bestand.test(woord) || globRaakt(woord, bestanden);
+  const segmenten = parseCommands(command);
+  const noemt = segmenten.some(({ words, redirects, inputs = [] }) => [...words, ...redirects, ...inputs].some(raakt));
+  return noemt && segmenten.some(({ words }) => {
+    const [eerste = '', tweede = '', derde = ''] = words;
+    return TEST_LINT_PROGRAMMAS.has(eerste === 'pnpm' && tweede === 'exec' ? derde : eerste);
+  });
 }
 
 // Leerpunt #888: alleen een uitleg bij de weigering, geen uitzondering.
@@ -798,6 +822,10 @@ function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(comma
   }
 }
 
+// Spec rolhek-weigerroute (Ontwerp punt 1): de route bij de weigering van een kale glob; de regel blijft (rolhek-vooraf AC-2).
+const GLOB_ROUTE = "Route: zet een patroon dat tekst is tussen enkele aanhalingstekens ('dir/*'), beperk het met een extensie " +
+  "(dir/*.ts), of gebruik de Glob- of Grep-tool; zonder die tools: git ls-files '<glob>'";
+
 /**
  * De vangnetten vooraf, per segment (spec rolhek-vooraf AC-2): een commandowoord dat niet letterlijk is, een woord dat
  * naar gh kan wijzen, een variabel woord naast een gh-subcommando of bij een programma buiten `EXPANSION_SAFE`, en `env -S`.
@@ -827,7 +855,7 @@ function vangnetten({ parsed, argv, variabel }, role, decision) {
     if (role === 'hoofdsessie') decision.ask.push(melding);
     else decision.deny.push(`subagent: ${melding}`);
   }
-  if (ghGlob !== undefined) decision.deny.push(`\`${ghGlob}\` kan naar gh wijzen (glob, brace-expansie of POSIX-klasse); verboden, voor elke rol`);
+  if (ghGlob !== undefined) decision.deny.push(`\`${ghGlob}\` kan naar gh wijzen (glob, brace-expansie of POSIX-klasse); verboden, voor elke rol. ${GLOB_ROUTE}`);
   if (hidden !== null)
     decision.deny.push(`een commandowoord dat niet letterlijk is (\`${hidden}\`) is verboden, voor elke rol`);
   if (envSplitsString(parsed.words))
@@ -1491,7 +1519,9 @@ function reviewerRefusal(argv, { parsed, cwd, root, feiten }) {
   if (segmentVormFout(parsed)) return VORM_MELDING;
   const metC = argv[0] === 'git' && argv[1] === '-C';
   if (metC && (!werkmapRoot(alsWoorden(argv, parsed)[2], { cwd, feiten }) || (argv[3] ?? '-').startsWith('-'))) return WERKMAP_MELDING;
-  const kern = metC ? ['git', ...argv.slice(3)] : argv;
+  // Spec rolhek-weigerroute/AC-2: het absolute pad naar feiten.mjs in een werkmap telt als de relatieve vorm.
+  const kern = feitenKern(metC ? ['git', ...argv.slice(3)] : argv, { parsed, feiten });
+  if (kern === null) return FEITEN_MELDING;
   return leeslijstRefusal(kern, { parsed, werkmapInRepo: metC || werkmapInRepo(cwd, root), feiten });
 }
 
@@ -1515,6 +1545,27 @@ function leeslijstRefusal(kern, { parsed, werkmapInRepo, feiten }) {
   const lijst = opties.length > 0 ? opties.join(', ') : 'geen opties; paden na --';
   const zoek = read.values.includes('--search') ? `; --search ${ZOEKREGEL}` : '';
   return `reviewer: \`${head}\` alleen met: ${lijst}; waarden alleen [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)${zoek}`;
+}
+
+const FEITEN = 'scripts/kit/feiten.mjs';
+const FEITEN_MELDING =
+  'reviewer: feiten.mjs alleen als node scripts/kit/feiten.mjs … vanuit de werkmaproot, of met het absolute pad naar een ' +
+  'werkmap uit git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)';
+
+/**
+ * `node <root>/scripts/kit/feiten.mjs …` telt als de relatieve vorm als het pad letterlijk is (geen expansie, `$`, backtick,
+ * `~` of glob) en precies gelijk aan `<root>/scripts/kit/feiten.mjs` voor een root uit `ctx.werkmappen()`, zonder normalisatie
+ * (spec rolhek-weigerroute/AC-2). Een ander pad dat op `scripts/kit/feiten.mjs` eindigt: null (de eigen weigering).
+ * @param {readonly string[]} kern @param {{ parsed: Command, feiten: LeesFeiten }} bron
+ * @returns {readonly string[] | null}
+ */
+function feitenKern(kern, { parsed, feiten }) {
+  const pad = kern[1] ?? '';
+  if (kern[0] !== 'node' || pad === FEITEN || !pad.endsWith(FEITEN)) return kern;
+  const woord = alsWoorden(kern, parsed)[1];
+  if (woord === undefined || woord.expands || /[$`~*?[{]/.test(woord.word)) return null;
+  const bekend = feiten.werkmappen().some((root) => woord.word === `${root}/${FEITEN}`);
+  return bekend ? ['node', FEITEN, ...kern.slice(2)] : null;
 }
 
 // rolhek-lezen/AC-21: de endpoints van `gh api` voor de reviewer, met `{owner}` en `{repo}` letterlijk (gh vult de

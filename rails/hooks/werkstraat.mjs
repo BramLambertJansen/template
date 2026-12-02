@@ -1,8 +1,8 @@
 // Entry voor de werkstraat-hooks (framework §8): `node rails/hooks/werkstraat.mjs <post-edit|stop|subagent-stop|session-start|toolchain-herstel>`.
 // De beslissingen staan in lib/werkstraat.mjs (getest in test/hooks/werkstraat.test.ts); hier alleen stdin, commando's en uitvoer.
 // Root: de git-root van `cwd` uit de payload (een worktree), terugval CLAUDE_PROJECT_DIR en dan process.cwd() (lib/root.mjs).
-// Een fout in de hook: bij stop en subagent-stop blokkeert hij met de fout (Claude Code stopt zelf na 8 keer), bij de
-// andere meldt hij hem alleen; die blokkeren nooit iets. `toolchain-herstel` (ADR 0112) zet elke fout als regel op stdout,
+// Een fout in de hook: bij stop en subagent-stop blokkeert hij met de fout, bij post-edit meldt hij hem met exit 2 (zichtbaar
+// voor Claude, de bewerking blijft), bij session-start alleen op stderr; die blokkeren nooit iets. `toolchain-herstel` (ADR 0112) zet elke fout als regel op stdout,
 // zodat hij in de context van de start komt, en eindigt met exit 0 (spec cloud-toolchain-zelfherstel/AC-13).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -34,7 +34,25 @@ function makeDeps(root) {
     get netwerkvormen() {
       return netwerkvormen(root);
     },
+    // Spec rolhek-weigerroute (Ontwerp punt 4): alleen de tester-stop leest dit, dus pas bij gebruik.
+    root,
+    get testpaden() {
+      return testpaden(root);
+    },
   };
+}
+
+/**
+ * De testpaden uit het anker, zoals het rolhek ze leest. Lukt dat niet, dan `undefined`: de tester-stop blokkeert dan op elke
+ * rode tsc of eslint (dicht, het oude gedrag).
+ * @param {string} root
+ */
+function testpaden(root) {
+  try {
+    return rolhekContext(root, root).config.testpaden;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
