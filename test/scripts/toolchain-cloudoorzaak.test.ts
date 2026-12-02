@@ -10,8 +10,10 @@ import { toolchainProbleem, toolchainProbleemIn } from '../../scripts/kit/toolch
 // `scripts/kit/feiten.mjs` geeft `cloud: true` alleen mee als `CLAUDE_CODE_REMOTE=true`.
 const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
+// Spec pin-toolchain/AC-18 herziet de tekst van AC-11: de cloudoorzaak noemt beide routes (main: nieuwe sessie of veld "Setup
+// script"; branch met pin-bump: pin-toolchain.mjs en daarna exec -- feiten.mjs). `; <reden>` blijft de scheiding tussen redenen.
 const CLOUD_STAART =
-  '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script", zie docs/ENVIRONMENT.md';
+  '→ in de cloud: op main een omgevingscache van vóór een pin-bump (start een nieuwe sessie, de startup-hook herstelt het, of de eigenaar wijzigt het veld "Setup script"); op een branch met een pin-bump: node scripts/kit/pin-toolchain.mjs, daarna node scripts/kit/pin-toolchain.mjs exec -- node scripts/kit/feiten.mjs; zie docs/ENVIRONMENT.md';
 const NODE_REDEN = 'Node v22.22.0, verwacht 26.11.1 of nieuwer binnen dezelfde major (mise.toml)';
 const MODULES_REDEN = 'node_modules ontbreekt of is onvolledig';
 const OUD = (...redenen: string[]) =>
