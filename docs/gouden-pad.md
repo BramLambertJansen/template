@@ -22,7 +22,7 @@ Voor een resource met een eigenaar per rij (ADR 0047). Naam: meervoud, kebab-cas
 draait hem; `--dry-run` toont het plan zonder te schrijven, en bestaat een doel al, dan schrijft hij niets.
 
 1. **Zonder spec:** `pnpm new:resource <naam>` maakt `docs/specs/<naam>.md` (status `voorstel`) met de afgeleide routes,
-   permissies en policies; rollen, velden, zichtbaarheid voor een admin, verwijderde accounts en teksten staan als open vraag, bewust vooraan, onder een `OV-1 ⚠ open`-regel die `goedgekeurd` blokkeert tot de eigenaar ze beantwoordt; de sectie "Kopieer de vorm van" verwijst naar `src/api/routes/accounts.ts`.
+   permissies en policies; rollen, velden, zichtbaarheid voor een admin, verwijderde accounts en teksten staan als open vraag, bewust vooraan, onder een `OV-1 ⚠ open`-regel die `goedgekeurd` blokkeert tot de eigenaar ze beantwoordt; de sectie "Kopieer de vorm van" verwijst naar `src/api/routes/accounts.ts`, voor verwijderen van de eigen rij (en wijzigen naar analogie) naar `src/api/routes/files.ts` (`.returning()`, 0 rijen is `NOT_FOUND`) en voor de lijst naar `src/web/features/files/files-page.tsx`.
 2. **Spec `goedgekeurd`:** `pnpm new:resource <naam> --rollen user,admin` maakt werkstraat-stap 2 (contract, handlers die 501
    geven), zonder tests:
    - nieuw: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (tabelpatroon uit
@@ -32,7 +32,8 @@ draait hem; `--dry-run` toont het plan zonder te schrijven, en bestaat een doel 
    - gewijzigd: `src/shared/contracts/index.ts`, `src/shared/ids.ts` (aangemaakt als hij ontbreekt) en `db/ids.json` (brand `<Naam>Id`), `src/shared/limits.ts`
      (paginagrootte), `src/web/copy/ui.ts` (teksten, te vervangen door die uit de spec), `src/web/lib/nav.ts` (menu-item),
      `src/shared/permissions.ts` (`<naam>:read` en `<naam>:write`) en `src/api/app.ts` (de routes); die twee zijn geen
-     gate meer (ADR 0046 punt 32), de reviewer toetst de nieuwe permissie en routes (R-WERK-09);
+     gate-pad meer (ADR 0046 punt 32), wel een eigenaarpad in de template (de eigenaar merget; in een app de hoofdsessie,
+     `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), de reviewer toetst de nieuwe permissie en routes (R-WERK-09);
      `docs/operations/privacyregister.md` (een regel voor de tabel, gelijk aan zijn rij in `app.retention`; spec privacy, AC-2);
    - bestaande tests, als afgedrukte wijziging die de hoofdsessie met Edit zet: `src/shared/permissions.test.ts` en
      `src/web/routes.test.tsx` (menu per rol). Noem de twee testwijzigingen met reden in de PR;
@@ -61,6 +62,7 @@ in het contract, de foutcode en het validatiemoment vast. Een body-schema alleen
 De vorm volgt het domein: een UUID voor een UUID-resource, geen UUID-aanname voor bijvoorbeeld een Better Auth-ID.
 Een typebrand bewijst geen vormvalidatie: `brandedId` in `src/core/shared/ids.ts` controleert alleen lengte. Noem dus
 het schema dat de vereiste vorm werkelijk controleert; alleen de naam van een branded ID is niet voldoende.
+`new:resource` doet dat al: het contract valideert `:id` met `z.uuid().pipe(<Naam>Id)` (`scripts/kit/templates/contract.ts.tmpl`).
 Beschrijf vóór een externe aanroep hoe de gebruikte padparameters worden gevalideerd; ongeldige invoer mag die
 aanroep niet bereiken. Toets ook scheidingstekens en gecodeerde invoer, zoals `..%2F..%2Fx`, tegen de gekozen vorm;
 een UUID-parameter hoort zulke waarden af te wijzen.
@@ -104,8 +106,8 @@ transactie en zonder verbinding, ná de rate limit en de inputvalidatie maar vó
 `ctx.prepared()` in de handler naar boven: na de rol- en permissiecontrole van de kit, en na de eigen-rijcontrole als de
 handler `ctx.prepared()` pas daarna aanroept (zoals `complete`).
 
-Een `GET`-route draait in een read-only transactie: geen schrijfwerk en geen `ctx.audit` (Postgres weigert de insert, dat
-wordt een 500). Een actie die audit of schrijfwerk vraagt, is geen `GET`.
+Een `GET`-route draait read-only: geen `ctx.audit` (de handlercontext heeft het niet, `HandlerContext` in
+`src/core/api/route/context.ts`) en niet schrijven (Postgres weigert, dat wordt een 500); een geaudite lezing is een `POST`.
 
 `ctx.afterCommit` en `ctx.afterRollback` plannen externe gevolgen of compensatie na de transactie; ze splitsen de handler
 niet in twee transacties (`src/core/api/http/route-effects.ts`). Een fout na commit draait gecommitteerde data niet terug,
@@ -150,7 +152,7 @@ verwijderen van eigen documenten. Het wijkt op drie punten af van `new:resource`
 de route dat het bestand van dezelfde eigenaar is en `ready` (een `select` op `public.files` onder RLS geeft voor een vreemd
 of pending bestand geen rij: `NOT_FOUND`). Een generatoroptie hiervoor komt pas als een tweede app dit patroon nodig heeft (ST-06).
 
-## Eigen data in de export
+## Eigen data in de export en bij verwijderen
 
 `GET /api/me/export` (spec [privacy](template/specs/privacy.md), deel B; R-PRIV-04) geeft `kern` uit `app.export_me()` en onder
 `app` de uitvoer van elke geregistreerde exporter. Een app met een eigen tabel met persoonsgegevens voegt een exporter toe:
@@ -159,9 +161,19 @@ of pending bestand geen rij: `NOT_FOUND`). Een generatoroptie hiervoor komt pas 
   `src/api/privacy.ts`. `run(tx, userId)` krijgt de `tx` van het request en het ID van `ctx.actor`; filter expliciet op
   `userId` (`where owner_id = userId`), niet alleen via RLS. De uitvoer moet door `output` komen, anders `INTERNAL_ERROR`.
 - Registreer hem in de lijst `privacy.exporters` in `src/api/privacy.ts`; `buildApp` geeft die aan `createApp({ privacy })`
-  (`src/api/app.ts`). De naam is uniek en `[a-z][a-z0-9-]*`, anders weigert `createApp` bij opstart. Een verwijderaar volgt
-  met deel C.
+  (`src/api/app.ts`). De naam is uniek en `[a-z][a-z0-9-]*`, anders weigert `createApp` bij opstart.
 - Toets met een integratietest met twee gebruikers dat de export van A geen rij van B bevat (`test/api/me-export.int.test.ts`).
+
+`DELETE /api/accounts/:id` (deel C; R-PRIV-02) draait `app.delete_account` en daarna elke geregistreerde verwijderaar, in
+dezelfde tx (`ctx.privacy.deleteAccount`, `src/core/api/privacy/index.ts`). Data met een foreign key naar `better_auth."user"`
+verdwijnt al via de cascade (R-DB-14); een verwijderaar is alleen voor data zonder foreign key:
+
+- Definieer hem met `defineEraser({ name, run })` en registreer hem in `privacy.erasers` in `src/api/privacy.ts` (zelfde
+  naamregels). `run(tx, userId)` krijgt het ID van het verwijderde account.
+- `run` roept een eigen functie aan (`security definer`, eigenaar `app_definer`, R-DB-09) die zelf `app.is_mfa_admin()` eist en
+  weigert zolang `better_auth."user"` met dat ID nog bestaat; zo is `ctx.privacy.deleteAccount` de enige weg ernaartoe.
+- Gooit een verwijderaar, dan rolt alles terug (ook het account en de auditregel) en antwoordt de route `INTERNAL_ERROR`.
+  Voorbeeld met fixture: `test/api/account-delete.int.test.ts` (privacy/AC-16, AC-19).
 
 ## Een rol toevoegen of weghalen
 
@@ -238,6 +250,9 @@ layoutcomponent zit, ziet hij niet en meldt hij als fout; geef de route het layo
 3. **Schema genereren**: `pnpm db:generate` (snapshot en `src/api/db/schema.ts`); nieuwe id-kolom → `db/ids.json`.
 4. **Permissie** en **foutcode**: `src/shared/permissions.ts`, `src/shared/errors.ts`, tekst in `src/web/copy/errors.ts`.
 5. **Contract** (zod, `.strict()`): `src/shared/contracts/accounts.ts`, opgenomen in `src/shared/contracts/index.ts`.
+   GET- en DELETE-velden alleen `z.string()`, `z.enum()`, string-`z.literal()`, `z.coerce.number()` of `z.stringbool()`
+   (ook achter optional/default, in een union of als invoer van een pipe), en het eerste padsegment is nooit `health`,
+   `ready`, `auth`, `dev`, een parameter of `*`; anders gooit `defineContract` of `createApp` (spec `route-valkuilen`).
 6. **Integratietests** vóór de handler (verboden rol, beheerrol zonder MFA, ongeldige input, ACs): `test/api/accounts.int.test.ts`
    met de testkit (`beginTestDb`, `asUser`). Bij een nieuwe of verruimde permissie schrijft de aparte tester ze, anders de
    developer eerst zelf (R-WERK-04).
@@ -250,7 +265,12 @@ layoutcomponent zit, ziet hij niet en meldt hij als fout; geef de route het layo
    spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` maakt die uit de sjablonen, met de sorteringen nieuwste en oudste. Elke sortering
    noemt in `cursorKeys` de maximale lengte van haar sleuteldelen; `defineListSearch` weigert bij het laden een te lange sleutel en de route
    maakt de cursor met `search.encodeCursor` (`src/shared/contracts/accounts.ts`).
-10. **Route** met guard: `src/web/routes/_app/admin/accounts.tsx`; menu-item per rol in `src/web/lib/nav.ts`.
+   Een lijst met "Meer laden" is altijd `DataTable` met `loadMore`, binnen `AsyncView` met `refresh`, zodat een mislukte volgende
+   pagina de geladen rijen laat staan (vorm: `src/web/features/files/files-page.tsx`, sjabloon `scripts/kit/templates/page.tsx.tmpl`;
+   spec [resource-generator](template/specs/resource-generator.md)). De rijen gaan door `uniqueById`, want `DataTable` weigert dubbele ids. Een losse
+   `Table` alleen voor een vaste tabel zonder paginering of laadknop. De accountpagina bouwt haar tabel nog met de hand en is daarvoor geen voorbeeld.
+10. **Route** met guard: `src/web/routes/_app/admin/accounts.tsx`; menu-item per rol in `src/web/lib/nav.ts`;
+    `src/web/lib/nav-guard.test.tsx` eist per rol dat een zichtbaar item naar een route leidt die de guard doorlaat.
 11. **E2E** per AC met axe op 375 en 1280 px: `e2e/accounts.spec.ts`.
 
 Bewijs per PR: `pnpm gate:fast`, `pnpm test:db` en `pnpm ui:check`. De agent voert de veilige runner uit of verzamelt de werkelijke CI-uitslag op de juiste SHA; zie [agentdoorloop](operations/agent-doorloop.md).

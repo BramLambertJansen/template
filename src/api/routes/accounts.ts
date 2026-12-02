@@ -8,6 +8,7 @@ import {
   activateContract,
   blockContract,
   deactivateContract,
+  deleteAccountContract,
   inviteContract,
   reinviteContract,
   resetLinkContract,
@@ -212,5 +213,12 @@ export const deactivateRoute = defineRoute(deactivateContract, async ({ input, t
 
 export const activateRoute = defineRoute(activateContract, async ({ input, tx }) => {
   await tx.execute(sql`select app.set_account_deactivated(${input.id}, false)`);
+  return null;
+});
+
+// Spec privacy, deel C: ctx.privacy.deleteAccount(input.id) (app.delete_account en daarna elke verwijderaar, in dezelfde tx;
+// NOT_FOUND, OWN_ACCOUNT en LAST_ADMIN komen uit de database). De sessies verdwijnen met de cascade.
+export const deleteAccountRoute = defineRoute(deleteAccountContract, async ({ input, privacy }) => {
+  await privacy.deleteAccount(input.id);
   return null;
 });

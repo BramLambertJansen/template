@@ -19,7 +19,7 @@ duurde 486 s met time-outs. Dit is een lokale waarneming, geen vaste looptijd. D
 `pnpm lint` geeft ESLint een heap van 4096 MB (`package.json:29`): op 19 november 2026 piekte het op 2379 MB en brak het
 op de standaardlimiet van 2144 MB af. Op een host met 8 GiB kan ESLint dus groter worden dan vroeger; de planning bij
 weinig geheugen blijft nodig. De ESLint-aanroepen op losse bestanden hebben die heap niet: de pre-commit-hook
-(`lefthook.yml:11`) en de PostToolUse-, Stop- en tester-hook (`rails/hooks/lib/werkstraat.mjs:111`, `:141`, `:198`). Hun
+(`lefthook.yml:11`) en de PostToolUse-, Stop- en tester-hook (`postEdit`, `stop` en `subagentStop` in `rails/hooks/lib/werkstraat.mjs`). Hun
 geheugengebruik bij veel bestanden is niet gemeten.
 
 Dezelfde geheugengrens begrenst Playwright: één worker onder de grens, anders de helft van de CPU's (minstens één,
@@ -220,7 +220,7 @@ uit met `KIT_MELDING=uit`) en toont de statusregel branch, achterstand, gewijzig
 
 ## Besluit en taakscope voorbereiden
 
-`docs/roadmap-archief.md` bevat historisch bouwbewijs en is net als de actieve roadmap een beschermd gate-pad.
+`docs/roadmap-archief.md` bevat historisch bouwbewijs en is net als de actieve roadmap een gate-pad.
 CODEOWNERS is gegenereerd uit de besluitkolom van de padtabel in
 `.claude/gates.json` (`node scripts/kit/codeowners.mjs --schrijf`): elk pad met een ander besluit dan `agent` heeft de eigenaar.
 Het is een leesbare lijst, geen grens: de ruleset eist geen review van een code-eigenaar meer (ADR 0093 punt 2 en 7).
@@ -270,7 +270,7 @@ node node_modules/typescript/bin/tsc -b
 De buildmodus volgt de projectreferenties en controleert zo ook `rails/`. Bij een typefout geeft de compiler een diagnose
 en een exitcode ongelijk aan nul. Herstel pnpm voor de volledige pre-pushcontrole.
 
-Pre-push blijft ongewijzigd en start de volledige `pnpm gate:fast`. In de Claude Code-sandbox kan de kooi niet starten:
+Pre-push start de volledige `pnpm gate:fast` via `mise exec --` (`lefthook.yml`, leerpunt #1087), zodat een pin-bump op de branch ook in de cloud de gepinde Node krijgt. In de Claude Code-sandbox kan de kooi niet starten:
 de tests die haar nodig hebben slaan daar over, de pre-push-hook is groen en toont één regel `⚠ overgeslagen: …`
 (ADR 0088, `docs/operations/testuitvoering.md`; vóór die wijziging weigerde de hook er elke push van een agent, leerpunt #607).
 Lokaal groen met die regel is geen bewijs voor de kooi- en rolhektests; dat is alleen CI, waar overslaan rood is
@@ -312,7 +312,7 @@ nu gerichte controles uitvoert; de controle op de git-root uit de payload blijft
 
 Een besluit kost één PR: de merge is het besluit. Architect of hoofdsessie zet de statusregel in het voorstel; commitvolgorde,
 inhoud na de status en committer doen er niet toe (ADR 0046 punt 7). De twee routes hieronder zijn afspraak, getoetst door de
-reviewer; geen check toetst ze nog (ADR 0089 punt 5 en 8). De hoofdsessie opent de PR onder het account van de eigenaar; er is geen GitHub App en geen token (ADR 0093 punt 1). Het besluit is de samenvoeging door de eigenaar. Een PR met een beschermd pad voegt de eigenaar samen met de knop op GitHub: `pnpm pr:merge` weigert met `raakt een beschermd pad (…): de eigenaar voegt samen`. Een PR zonder beschermd pad merget de hoofdsessie zelf via `pnpm pr:merge` zodra de verplichte checks groen zijn (ADR 0069, ADR 0093 punt 3, skill `opleveren`). Een botbevinding die ze verwerkt, beantwoordt ze in het gesprek met `gh api -X POST repos/<repo>/pulls/<nr>/comments/<id>/replies -F body=@<bestand>`; na de push met de fix eerst `pnpm pr:resolve <nr>`, dan `pnpm pr:merge <nr>`. Het sluitscript sluit alleen een botgesprek met een antwoord na de laatste botopmerking dat GitHub als verouderd meldt; elk ander gesprek sluit de eigenaar (ADR 0098). Beschermd is in de template elk pad waarvan het besluit in de padtabel niet `agent` is; in een app een pad met `besluit-pr` of schrijven `voorReview` of hoger, een migratie, `src/core/**` en `docs/template/**` (`beschermdPad` in het mergescript; ADR 0093 punt 4). Dat is een vangnet, geen grens: GitHub houdt een samenvoeging onder het account van de eigenaar niet tegen.
+reviewer; geen check toetst ze nog (ADR 0089 punt 5 en 8). De hoofdsessie opent de PR onder het account van de eigenaar; er is geen GitHub App en geen token (ADR 0093 punt 1). Op een eigenaarpad en bij een specstatus is het besluit de samenvoeging door de eigenaar (framework R-REPO-03: een gate-pad gaat over schrijven, een eigenaarpad over mergen). Een PR met een eigenaarpad voegt de eigenaar samen met de knop op GitHub: `pnpm pr:merge` weigert met `raakt een beschermd pad (…): de eigenaar voegt samen` (de scripttekst noemt het nog zo). Een PR die de statusregel van een spec raakt (`docs/specs/**`, `docs/template/specs/**`; ook in een app) weigert het script met `wijzigt de statusregel van een spec (…): de eigenaar voegt samen`. Een PR zonder eigenaarpad en zonder statusregel merget de hoofdsessie zelf via `pnpm pr:merge` zodra de verplichte checks groen zijn (ADR 0069, ADR 0093 punt 3, skill `opleveren`). Een botbevinding die ze verwerkt, beantwoordt ze in het gesprek met `gh api -X POST repos/<repo>/pulls/<nr>/comments/<id>/replies -F body=@<bestand>`; na de push met de fix eerst `pnpm pr:resolve <nr>`, dan `pnpm pr:merge <nr>`. Het sluitscript sluit alleen een botgesprek met een antwoord na de laatste botopmerking dat GitHub als verouderd meldt; elk ander gesprek sluit de eigenaar (ADR 0098). Een eigenaarpad is in de template elk pad waarvan het besluit in de padtabel niet `agent` is; in een app een pad met `besluit-pr` of schrijven `voorReview` of hoger, een migratie, `src/core/**` en `docs/template/**` (`beschermdPad` in `scripts/kit/merge-door.mjs`; ADR 0093 punt 4); per pad toont `node scripts/kit/feiten.mjs pad <pad>` het als `merge eigenaar` of `merge hoofdsessie`. Dat is een vangnet, geen grens: GitHub houdt een samenvoeging onder het account van de eigenaar niet tegen.
 
 **Functionele UI in de template (ADR 0056/0058):** een lichte fix volgt framework §8, zonder mini-spec.
 Voor overige functionele UI gebruik je de mini-spec met aanvullend `scope: functionele-ui` in de frontmatter.
@@ -320,7 +320,7 @@ Beschrijf het gevraagde gedrag en de acceptatiecriteria en bouw in dezelfde PR; 
 nodig. De scope omvat bestaande componenten in `src/core/web/ui`, vaste teksten in
 `src/core/web/copy`, aansluitende app-UI, UI-tests en gebruiksdocs. Gewijzigde bestaande UI-tests krijgen per bestand een
 reden en vervangend bewijs in de PR. Auth, API/contracten, queries, andere core, dependencies, agentinstructies, gedeelde
-fixtures en testsetup blijven erbuiten; een gemengde PR volgt de strengste route. Een beschermd pad
+fixtures en testsetup blijven erbuiten; een gemengde PR volgt de strengste route. Een eigenaarpad
 (padtabel) voegt de eigenaar samen. Een app-repository krijgt deze core-uitzondering niet.
 Ook de nieuwe UI-mini-spec is gebouwd zodra de tests in dezelfde PR haar AC-id's noemen (ADR 0104); dat ze `goedgekeurd`
 is, toetst de reviewer.
@@ -340,7 +340,7 @@ is, toetst de reviewer.
   verwijzing naar `better_auth."user" (id)` blijft toegestaan. Een retentionregistratie heeft precies de volgorde
   NO FORCE → één rij voor de nieuwe tabel → FORCE; losse of herhaalde toggles worden geweigerd. De mini-spec heeft de kop
   "Datawijzigingen (met grants)". Een geneste `CLAUDE.md` of `AGENTS.md` valt eruit. Een onbekend pad buiten `gates` en buiten `src/`, `docs/` en `db/` (zoals `.vscode/` of `.mcp.json`) valt eruit. De padtoets van het mergescript
-  blijft gelden voor elk beschermd pad in de PR. Het bereik volgt ADR 0062.
+  blijft gelden voor elk eigenaarpad in de PR. Het bereik volgt ADR 0062.
 - **Besluit-PR:** een of meer ADR's en specs die een eigenaarstatus krijgen (ook `vervangen door NNNN` of `vervallen`, of nieuwe inhoud van een goedgekeurde spec), zonder `.claude/decisions.json`, code of andere bestanden: alleen documenten in `docs/adr/` en `docs/specs/` die zelf een besluit krijgen, ook geen index of ander document. Bouwen volgt in een volgende PR. In een app is dit de route voor kritiek werk (ADR 0062 punt 2); in de template alleen voor wie een besluit los wil voorleggen (ADR 0090 punt 4).
 - Past de PR in geen van beide, dan is dat een bevinding van de reviewer; een besluitrecord bestaat niet meer (ADR 0063).
 
@@ -370,6 +370,27 @@ Code vraagt de eigenaar één keer per PR (gemeten, F10 van de spec); keurt die 
 lefthook over en geven een vraag aan de eigenaar; push met `git push origin HEAD`. De volledige route en de foutmeldingen
 staan in [ENVIRONMENT](../ENVIRONMENT.md#cloud-commit-push-pr-en-bewijs); de commando's per handeling en runtime in de
 [receptenkaart](recepten.md) (`node scripts/kit/feiten.mjs recepten`).
+
+### Migratie in de cloud
+
+Zonder docker kan een cloudsessie `db/schema.snapshot.sql` en `src/api/db/schema.ts` niet genereren, en met de hand bewerken
+weigert het rolhek. `pnpm db:generate` meldt dan deze route (`scripts/db-generate.sh:8-18`, leerpunten #1079 en #1047):
+
+1. Commit de migratie (met haar pgTAP-tests) en push met `git push origin HEAD`.
+2. Wacht met `pnpm pr:verify <nr> --watch` tot `gate:slow (check:snapshot)` rood is. Bij een verschil drukt
+   `scripts/check-snapshot.sh` in CI beide bestanden volledig af tussen `>>> snapshot-van-ci begin <pad> sha256=…` en
+   `<<< snapshot-van-ci eind <pad>`.
+3. Draai `pnpm db:generate --van-pr <nr>` als los commando (buiten de sandbox, zoals `pr:verify`). Het script
+   (`scripts/kit/snapshot-van-ci.mjs`) eist dat de PR-head je `HEAD` is en `db/migrations` schoon is. Het leest de joblog
+   via `gh api`, haalt de tijdstempels weg en toetst de sha256. Daarna schrijft het alleen die twee paden.
+4. Commit en push ze. De groene `check:snapshot` in de volgende ronde is het bewijs.
+
+CI bouwt bij een PR de merge van je branch met `main`, dus de afgedrukte bestanden horen bij die merge. Heeft `main` sinds
+je aftakking een migratie gekregen, haal `main` dan eerst bij (`docs/operations/recepten.md`) en push vóór stap 2; anders
+staan de tabellen van `main` in je snapshot.
+
+Het script weigert, en schrijft dan niets, als de job groen of nog bezig is. Het weigert ook als de log geen blokken heeft:
+dan faalde de check om een andere reden, zoals de tweede bouw op volgorde van binnenkomst. Lees dan de joblog.
 
 De expliciete sandbox-auto-allow en gerichte commandotoestemmingen vervangen geen inhoudelijke toestemming,
 broncodebeperkingen, checks of eigenaarmerge. Een lokale of beheerde Claude-instelling kan strenger zijn dan de
@@ -597,7 +618,9 @@ een label telt niet (R-CI-07).
 `pnpm ratchet` weigert een nieuwe gebouwd-regel, een nieuw merkteken en een AC dat op de merge-base met `origin/main` gebouwd
 was en in de werkmap geen test meer heeft (strikt kanaal, nooit in de baseline). Noemt de spec een roadmap-id (`ST-<n>` of
 "roadmap stuk <n>"), dan eist `check:roadmap` in de PR die haar volledig bouwt een wijziging van `docs/roadmap.md`; het vinkje
-verwijst naar een testpad of checknaam. Bij een spec met een gebouwd AC weigert `check-docs` een repopad dat niet bestaat
+verwijst naar een testpad of checknaam. `feiten.mjs specs` toont dat id al bij de start achter een open spec, met één regel
+`roadmap:` om `docs/roadmap.md` in het akkoordverzoek op te nemen (`scripts/kit/feiten-tekst.mjs`, roadmap/AC-18).
+Bij een spec met een gebouwd AC weigert `check-docs` een repopad dat niet bestaat
 zonder `(vervallen)`, `(nieuw)` of `(voorbeeld)` erachter (het merkteken mag op de volgende regel staan), behalve binnen het
 lijstitem van een nog niet gebouwd AC. Zonder merge-base (ondiepe kloon) toetsen alleen de boomregels, met één "let op".
 
@@ -644,7 +667,7 @@ toewijzing, `export` of `declare -x`. `scripts/runner.sh` vergelijkt niet met di
 ## Gate-PR in de overgang
 
 De diff-guard, de uitslag `overgang` en de job `document-status` bestaan niet meer (ADR 0089 punt 5). Een PR met een
-beschermd pad voegt de eigenaar samen op GitHub, zonder goedkeuring en zonder bypass: de ruleset eist alleen de verplichte
+eigenaarpad voegt de eigenaar samen op GitHub, zonder goedkeuring en zonder bypass: de ruleset eist alleen de verplichte
 checks (R-REPO-02, ADR 0093).
 
 ## Correctie aan een geaccepteerd ADR

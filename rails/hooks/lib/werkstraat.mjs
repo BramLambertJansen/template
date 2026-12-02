@@ -26,7 +26,8 @@ export const REVIEW_HEADING = '## Bevindingen';
 const MIGRATIE = /^db\/migrations\/[^/]+\.sql$/;
 const MIGRATIE_HINT =
   'migratie gewijzigd: draai `pnpm db:generate`, zodat db/schema.snapshot.sql en src/api/db/schema.ts meegaan ' +
-  '(check:snapshot in gate:slow controleert dat). Nieuwe tabel: RLS aan en geforceerd, grants en een pgTAP-test per policy (AGENTS.md).';
+  '(check:snapshot in gate:slow controleert dat). Zonder docker (cloud): push, wacht op de rode check:snapshot en draai ' +
+  '`pnpm db:generate --van-pr <nr>` (docs/operations/agent-doorloop.md, "Migratie in de cloud"). Nieuwe tabel: RLS aan en geforceerd, grants en een pgTAP-test per policy (AGENTS.md).';
 // Dezelfde regel als driftWaarschuwing in scripts/kit/check-docs-drift.mjs; de hooks draaien van main en laden alleen rails/hooks.
 const DRIFT_GEGENEREERD = new Set(['src/web/routeTree.gen.ts', 'src/api/db/schema.ts']);
 const DRIFT_TEST = /\.(test|spec)\.[cm]?[jt]sx?$/;

@@ -126,6 +126,16 @@ export const revokeInvitationContract = defineContract({
   rateLimit: 'duur',
 });
 
+// Account verwijderen (spec privacy, deel C): app.delete_account en daarna elke verwijderaar, in de tx van een admin met MFA.
+// Geen rateLimit: de standaardcategorie 'schrijven' (geen mail, geen duur rekenwerk), zoals blokkeren en deactiveren.
+export const deleteAccountContract = defineContract({
+  method: 'DELETE',
+  path: '/accounts/:id',
+  input: accountIdInput,
+  output: z.null(),
+  permission: 'accounts:manage',
+});
+
 // Resetlink sturen (spec accountbeheer-uitbreiding, accounts/AC-16): alleen een actief account; de mail gaat via de mail-outbox (spec mail-outbox, deel D).
 export const resetLinkContract = defineContract({
   method: 'POST',

@@ -10,8 +10,9 @@ import { toolchainProbleem, toolchainProbleemIn } from '../../scripts/kit/toolch
 // `scripts/kit/feiten.mjs` geeft `cloud: true` alleen mee als `CLAUDE_CODE_REMOTE=true`.
 const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
+// Leerpunt #1087: de staart noemt ook de route voor een pin-bump op de branch zelf (`mise exec --`).
 const CLOUD_STAART =
-  '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script", zie docs/ENVIRONMENT.md';
+  '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md';
 const NODE_REDEN = 'Node v22.22.0, verwacht 26.11.1 of nieuwer binnen dezelfde major (mise.toml)';
 const MODULES_REDEN = 'node_modules ontbreekt of is onvolledig';
 const OUD = (...redenen: string[]) =>
@@ -82,6 +83,25 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleem', () => {
   test('cloud-toolchain-zelfherstel/AC-11 cloud: true en alleen node_modules ontbreekt: gelijk aan de tekst zonder cloud', () => {
     expect(toolchainProbleem(feiten('v26.11.1', false, true))).toBe(toolchainProbleem(feiten('v26.11.1', false)));
     expect(toolchainProbleem(feiten('v26.11.1', false, true))).toBe(OUD(MODULES_REDEN));
+  });
+});
+
+describe('leerpunt #1087: cloudmelding noemt de route voor een pin-bump op de branch', () => {
+  test.each([
+    { naam: 'Node', regel: () => toolchainProbleem(feiten('v26.11.0', true, true)) },
+    {
+      naam: 'pnpm',
+      regel: () => toolchainProbleemIn(projectmap('11.28.1', true), { cloud: true, pnpmTimeoutMs: 20_000 }),
+    },
+  ])('leerpunt #1087 een te oude $naam in de cloud noemt mise exec naast de nieuwe sessie', ({ regel }) => {
+    const tekst = regel() ?? '';
+
+    expect(tekst).toContain('pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>`');
+    expect(tekst).toContain('start een nieuwe sessie');
+  });
+
+  test('leerpunt #1087 buiten de cloud geen mise-exec-route', () => {
+    expect(toolchainProbleem(feiten('v26.11.0', true))).not.toContain('mise exec');
   });
 });
 

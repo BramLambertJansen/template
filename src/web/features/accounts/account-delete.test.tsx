@@ -1,0 +1,173 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import type { z } from 'zod';
+import { createQueryClient } from '#core/web/lib/query.ts';
+import type { accountItem } from '#shared/contracts/accounts.ts';
+import { errorTexts } from '#web/copy/errors.ts';
+import { ErrorTextsProvider, Table, TableBody } from '#web/ui/index.ts';
+import { AccountRow } from './account-row.tsx';
+import { DeleteAccountHost } from './delete-account-dialog.tsx';
+import { accountKeys } from './queries.ts';
+import { RevokeInvitationHost } from './revoke-invitation-dialog.tsx';
+import { itemsFor } from './row-actions.tsx';
+
+// Account verwijderen in de accountlijst (spec privacy, deel C, privacy/AC-18; de e2e staat in e2e/account-delete.spec.ts):
+// "Verwijderen" als laatste item behalve bij het eigen account, de ConfirmDialog met zijn eigen foutregel, en de host die na
+// een geslaagde verwijdering de tekst voor de statusregel geeft. Fetch is nagebootst.
+type Account = z.output<typeof accountItem>;
+
+const ACTIVE: Account = {
+  id: 'actief-1',
+  naam: 'Anna',
+  email: 'anna@example.test',
+  rol: 'user',
+  status: 'actief',
+  aangemaakt: '2026-10-21T08:00:00Z',
+  laatstIngelogd: null,
+  gedeactiveerd: false,
+  geblokkeerd: false,
+  uitnodiging: null,
+};
+
+const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+});
+afterAll(() => {
+  if (original === undefined) Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+  else Object.defineProperty(HTMLDialogElement.prototype, 'showModal', original);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+interface Call {
+  readonly url: string;
+  readonly method: string;
+}
+
+function stubApi(status: number, body: unknown): Call[] {
+  const calls: Call[] = [];
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+    calls.push({ url, method: init?.method ?? 'GET' });
+    return Promise.resolve(new Response(JSON.stringify(body), { status }));
+  });
+  return calls;
+}
+
+function show(account: Account = ACTIVE, myId = 'admin-1') {
+  const client = createQueryClient();
+  const key = [...accountKeys.all, 'list', {}];
+  client.setQueryData(key, { items: [account], nextCursor: null });
+  const onDeleted = vi.fn();
+  render(
+    <ErrorTextsProvider texts={errorTexts}>
+      <QueryClientProvider client={client}>
+        <RevokeInvitationHost onRevoked={vi.fn()}>
+          <DeleteAccountHost onDeleted={onDeleted}>
+            <Table label="Accounts">
+              <TableBody>
+                <AccountRow account={account} myId={myId} busy={false} onMessage={vi.fn()} />
+              </TableBody>
+            </Table>
+          </DeleteAccountHost>
+        </RevokeInvitationHost>
+      </QueryClientProvider>
+    </ErrorTextsProvider>,
+  );
+  return { client, key, onDeleted };
+}
+
+async function openMenu(): Promise<void> {
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Acties voor Anna' }), { key: 'Enter' });
+  await screen.findByRole('menu');
+}
+
+async function openDeleteDialog(): Promise<HTMLElement> {
+  await openMenu();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Verwijderen' }));
+  return screen.getByRole('alertdialog', { name: 'Account van Anna verwijderen?' });
+}
+
+const handlers = (askDelete?: () => void) => ({
+  askBlock: vi.fn(),
+  unblock: vi.fn(),
+  askDeactivate: vi.fn(),
+  activate: vi.fn(),
+  reinvite: vi.fn(),
+  askRevoke: vi.fn(),
+  askDelete,
+});
+
+describe('privacy/AC-18: "Verwijderen" in het menu', () => {
+  test('privacy/AC-18: laatste item bij een actief, geblokkeerd en uitgenodigd ander account; niet bij het eigen account', () => {
+    const labels = (account: Account, isOwn: boolean) =>
+      itemsFor(account, isOwn, handlers(vi.fn())).map((item) => item.label);
+
+    expect(labels(ACTIVE, false).at(-1)).toBe('Verwijderen');
+    expect(labels({ ...ACTIVE, status: 'geblokkeerd', geblokkeerd: true }, false).at(-1)).toBe('Verwijderen');
+    expect(labels({ ...ACTIVE, status: 'uitgenodigd' }, false)).toStrictEqual([
+      'Opnieuw uitnodigen',
+      'Uitnodiging intrekken',
+      'Verwijderen',
+    ]);
+    expect(labels(ACTIVE, true)).toStrictEqual([]);
+  });
+
+  test('privacy/AC-18: in de rij met een DeleteAccountHost staat "Verwijderen" als laatste menu-item', async () => {
+    show();
+    await openMenu();
+
+    expect(
+      screen
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent)
+        .at(-1),
+    ).toBe('Verwijderen');
+  });
+});
+
+describe('privacy/AC-18: de bevestigingsdialoog', () => {
+  test('privacy/AC-18: letterlijke teksten, focus op "Annuleren", niets verstuurd tot bevestigen', async () => {
+    const calls = stubApi(200, null);
+    show();
+    const dialog = await openDeleteDialog();
+
+    expect(dialog.textContent).toContain(
+      'Alle gegevens van dit account worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt. Auditregels blijven tot hun bewaartermijn verloopt.',
+    );
+    expect(within(dialog).queryByRole('button', { name: 'Definitief verwijderen' })).not.toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annuleren' }));
+    expect(calls).toStrictEqual([]);
+  });
+
+  test('privacy/AC-18: bevestigen stuurt DELETE /api/accounts/:id, sluit de dialoog en geeft de tekst voor de statusregel', async () => {
+    const calls = stubApi(200, null);
+    const { onDeleted } = show();
+    const dialog = await openDeleteDialog();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Definitief verwijderen' }));
+
+    await waitFor(() => {
+      expect(onDeleted).toHaveBeenLastCalledWith(ACTIVE, 'Anna is verwijderd.');
+    });
+    expect(calls[0]).toStrictEqual({ url: '/api/accounts/actief-1', method: 'DELETE' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  test('privacy/AC-18: een fout (LAST_ADMIN) staat als Notice in de dialoog, die open blijft', async () => {
+    stubApi(409, { code: 'LAST_ADMIN', requestId: 'r1' });
+    const { onDeleted } = show();
+    const dialog = await openDeleteDialog();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Definitief verwijderen' }));
+
+    await waitFor(() => {
+      expect(within(dialog).getByRole('alert').textContent).toBe(errorTexts.LAST_ADMIN);
+    });
+    expect(screen.queryByRole('alertdialog')).not.toBeNull();
+    expect(onDeleted).not.toHaveBeenCalled();
+  });
+});

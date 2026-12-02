@@ -19,7 +19,7 @@ Feiten nu:
 1. Push de featurebranch en open de PR. Nooit naar `main`, nooit force-push; conflicten via `git merge --no-commit origin/main`
    en dan `git commit -F <bestand>` (de kale merge kan in de cloud niet ondertekenen). Toont
    `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` iets, dan
-   `node scripts/kit/bijhalen.mjs main`, de genoemde beschermde paden bijwerken met Edit (eigenaarakkoord), `git diff --quiet -- <paden>`
+   `node scripts/kit/bijhalen.mjs main`, de genoemde paden die de sandbox niet kan schrijven bijwerken met Edit (eigenaarakkoord), `git diff --quiet -- <paden>`
    en pas dan `git commit -F <bestand>`; geen `add -u`/`-A`/`.`/`commit -a` daarvoor (spec bijhalen, leerpunt #789; `docs/operations/recepten.md`).
    Vóór het openen van de PR (ADR 0101 punt 6): zoek de open leerpunten die het werk raakt (zie stap 8 van Opruimen); lost
    de PR er een op, dan krijgt de beschrijving `Closes #<nr>` en de sectie `## Leerpunt` met bewijs, zodat GitHub het bij de
@@ -40,7 +40,7 @@ Feiten nu:
    oorzaak fixen, committen, pushen en opnieuw wachten. Geen vast aantal rondes.
 4. Elke review krijgt het pad van `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` mee (R-WERK-11). Na fixes bekijkt de reviewer alleen het verschil: `git diff <reviewer-sha>..HEAD` (pakket met `--sinds`), per blokkerende bevinding opgelost of niet (uitzonderingen: `docs/operations/review-checklists.md`, "Werkwijze"). Dat geldt ook na het bijhalen van `main` en na een commit met alleen een roadmapvinkje (stap 1 en 7): eerst die review, met dezelfde uitzonderingen, dan `pr:merge`. Kleine bevindingen gaan niet in de lus: één lijst `## Kleine bevindingen` in de PR-beschrijving. Is na de fixdiff nog iets niet opgelost, dan krijgt een verse developer alleen de open bevindingen, de spec, de AC's en de branch, niet het eerdere gesprek; zijn fix krijgt weer een fixdiff-review. Staat dan nog iets open, stop dan en leg de eigenaar één gebundeld besluit voor (ADR 0105).
 5. Stop en vraag de eigenaar bij: (a) een fix die een regel, check, hook of test zou afzwakken; (b) dezelfde fout drie keer achter elkaar (voer dan eerst de leerpuntstap uit Opruimen stap 8 uit);
-   (c) een oorzaak buiten de code (runner, GitHub-storing); (d) een gate-pad of beschermd pad dat moet wijzigen.
+   (c) een oorzaak buiten de code (runner, GitHub-storing); (d) een gate-pad dat moet wijzigen (framework R-REPO-03).
 6. De lus leeft alleen binnen de sessie: geen timer, token of credentialwerk.
 7. Bevat de PR de implementatie van een spec: `gebouwd` volgt uit de AC-dekking (de tests noemen de AC-id's), niemand
    schrijft een statusregel (ADR 0104). Bouwt de PR de spec volledig en noemt die een roadmap-item, zet dan het
@@ -53,8 +53,9 @@ Feiten nu:
 
 ## Mergen
 
-Een PR die een beschermd pad raakt (padtabel; `node scripts/kit/feiten.mjs pad <pad>`) merget de eigenaar met de knop op
-GitHub: open de PR onder zijn account, meld hem en wacht. Ander werk (ADR 0069, ADR 0093) merget de hoofdsessie, alleen zo:
+Een PR die een eigenaarpad raakt (`node scripts/kit/feiten.mjs pad <pad>` toont `merge eigenaar`) of de statusregel van een
+spec wijzigt, merget de eigenaar met de knop op GitHub: open de PR onder zijn account, meld hem en wacht. Ander werk
+(ADR 0069, ADR 0093) merget de hoofdsessie, alleen zo:
 
 1. De PR raakt geen eigenaarpad en geen statusregel van een spec, en de verplichte checks zijn groen op de head (het script
    toetst alle drie).
@@ -110,7 +111,7 @@ tijdelijk). Stap 1, 2, 6, 7 en 8 gelden wel.
    zodat de volgende feature dit niet opnieuw betaalt?"
 8. Leerpunt (ADR 0059): Loop de signaalmomenten van deze sessie af: slotvraag, derde CI-ronde, eigenaarcorrectie (pnpm meting),
    blokkerende reviewbevinding (Leerpunt: ja), tweede mislukte correctiepoging. Per les: Leerpunt? Generiek: dien het in volgens
-   het sjabloon leerpunt (gh issue create naar template.repository met --label leerpunt) en toon de tekst. Alleen voor deze app:
+   het sjabloon leerpunt (gh issue create naar template.repository met --label leerpunt) en meld alleen het issuenummer (#<nr>), niet de tekst. Alleen voor deze app:
    een padregel, spec of ADR (`docs/specs/`, `docs/adr/`) in de app, geen issue. Niets: zeg "geen leerpunt".
    Vóór het indienen eerst afstemmen (ADR 0101 punt 6): zoek de open leerpunten die het werk raakt, met trefwoorden uit
    de geraakte paden en regels: `gh issue list --repo <repo> --label leerpunt --state open --search <trefwoord>`, niet de hele
@@ -173,3 +174,4 @@ tijdelijk). Stap 1, 2, 6, 7 en 8 gelden wel.
    `### Scenario #<nr>`, of `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>`; de eigenaar merget.
    Bij `trede Schrappen of vereenvoudigen`: `bewijs meting: <voor> → <na> (<bron>)` met getallen, het issue heeft die plek,
    de bestaande tests blijven groen en de eigenaar merget.
+   Sluit de sessie af met de vaste zin "Werkstraat schoon; begin een nieuwe sessie voor nieuw werk." (eigenaarbesluit 26-11-2026, leerpunt #560)

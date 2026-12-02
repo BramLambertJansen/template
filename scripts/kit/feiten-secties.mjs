@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dekkingVanSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { boomWerkmap } from './ac-dekking.mjs';
+import { VERWIJZING } from './check-roadmap.mjs';
 import { gates } from './gates.mjs';
 import {
   adrOverzicht,
@@ -169,7 +170,8 @@ function statusKolom({ stand, eigenaar, gebouwd, levend }, ruw) {
 
 /**
  * De specs van één map met hun afgeleide stand (ADR 0104): `{ spec, status, stand, gebouwd, levend }`, `gebouwd` en `levend`
- * als aantallen. De boom komt uit `lezer.boom` (lui); een lezer zonder boom geeft elke spec lege `gebouwd`.
+ * als aantallen; noemt de spec een roadmap-id, dan ook `roadmap` (de eerste treffer van `VERWIJZING` uit check-roadmap.mjs,
+ * roadmap/AC-18). De boom komt uit `lezer.boom` (lui); een lezer zonder boom geeft elke spec lege `gebouwd`.
  * @param {Lezer} lezer @param {string} [map]
  */
 export function specs(lezer, map = 'docs/specs') {
@@ -180,12 +182,14 @@ export function specs(lezer, map = 'docs/specs') {
     const text = lezer.lees(pad) ?? '';
     const ruw = /^status:\s*(\S+)/m.exec(text)?.[1] ?? 'onbekend';
     const dekking = dekkingVanSpec({ file: pad, text }, boom);
+    const roadmap = VERWIJZING.exec(text)?.[0];
     return {
       spec: file,
       status: statusKolom(dekking, ruw),
       stand: dekking.stand,
       gebouwd: dekking.gebouwd.length,
       levend: dekking.levend.length,
+      ...(roadmap === undefined ? {} : { roadmap }),
     };
   });
 }

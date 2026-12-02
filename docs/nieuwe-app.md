@@ -1027,9 +1027,14 @@ Vul in de stappen voor `<x.y.z>` de nieuwste release in; tussenliggende releases
    niet in `git ls-remote --tags origin` staat, komt van de template. Verwijder hem lokaal met `git tag -d <tag>` voordat de
    app zelf tagt of `git push --tags` gebruikt.
 
-2. Lees welke releases openstaan en wat hun notities "Bij een update" zijn. Verwacht: je weet per release wat je na de merge
-   moet doen. Staat de app op `0.2.0` of hoger (`TEMPLATE_VERSION` in `src/core/shared/template-version.ts`), dan met
-   `pnpm template:status` (leest alleen lokale refs, haalt niets op):
+2. Lees welke releases openstaan en wat hun notities "Bij een update" zijn. Verwacht: je weet per release wat je vóór en wat
+   je na de merge moet doen. Een notitie met "eerst in een eigen PR" (het merkteken uit
+   `docs/template-changelog.d/README.md`) voer je uit vóór stap 3: als aparte PR op `main` van de app, gemerged; pas daarna
+   begin je aan stap 3. Voorbeeld: een app van vóór `0.2.0` zonder de sleutel `template` voegt zo eerst
+   `template.repository` toe aan `.claude/gates.json`. Alle andere notities volgen in stap 5. Staat de app op `0.2.0` of
+   hoger (`TEMPLATE_VERSION` in `src/core/shared/template-version.ts`), dan met `pnpm template:status` (leest alleen lokale
+   refs, haalt niets op); dat zet de gemerkte notities bovenaan onder "Vóór de merge (eigen PR):" en de rest onder "Na de
+   merge:" (`scripts/kit/template-status.mjs`, `openstaand`):
 
    ```bash
    cd ~/code/<slug> && pnpm template:status
@@ -1037,7 +1042,9 @@ Vul in de stappen voor `<x.y.z>` de nieuwste release in; tussenliggende releases
 
    Staat de app lager dan `0.2.0`, dan heeft ze dat commando nog niet (het komt binnen met de merge van `template-v0.2.0` of
    later). Lees dan in de wijzigingenlijst van de nieuwste tag elke release boven de versie van de app; een app op `0.1.0`
-   die `template/main` al eerder mergede, slaat een notitie over die ze toen al uitvoerde.
+   die `template/main` al eerder mergede, slaat een notitie over die ze toen al uitvoerde. Zoek daarbij zelf op het
+   merkteken "eerst in een eigen PR": dezelfde volgorde geldt, ook voor een instructie onder `## [Unreleased]` van een
+   eerdere merge van `template/main` die nog niet is uitgevoerd.
 
    ```bash
    cd ~/code/<slug>
@@ -1061,8 +1068,9 @@ Vul in de stappen voor `<x.y.z>` de nieuwste release in; tussenliggende releases
    de merge: `check-core` weigert elke commit met één ouder die een van beide zones wijzigt
    (`scripts/kit/check-core.mjs:128`). Verwacht: `git status`
    meldt geen conflicten meer en `git log --oneline --graph -3` toont de merge met twee ouders.
-5. Voer de notities "Bij een update" uit stap 2 uit, van elke openstaande release en op oplopende versie, in eigen commits op
-   deze branch. Verwacht: elke notitie is uitgevoerd of aantoonbaar niet van toepassing.
+5. Voer de overige notities "Bij een update" uit stap 2 uit (niet die met "eerst in een eigen PR"; die staan al op `main`),
+   van elke openstaande release en op oplopende versie, in eigen commits op deze branch. Verwacht: elke notitie is uitgevoerd
+   of aantoonbaar niet van toepassing.
 6. Installeer de dependencies, pas de migraties toe op de lokale database (niet productie), genereer het schema opnieuw en
    commit het. Verwacht: `pnpm install` eindigt zonder fout, `pnpm db:migrate` past de nieuwe migraties toe, en na
    `pnpm db:generate` toont `git status --short` hooguit `db/schema.snapshot.sql` en `src/api/db/schema.ts`.

@@ -1,0 +1,66 @@
+import { isRedirect } from '@tanstack/react-router';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { unsafeCast } from '#core/shared/unsafe-cast.ts';
+import { ForbiddenError } from '#core/web/lib/guard.ts';
+import { createQueryClient } from '#core/web/lib/query.ts';
+import { can } from '#shared/permissions.ts';
+import { roles } from '#shared/roles.ts';
+import { visibleNavItems } from '#web/ui/index.ts';
+import { navItems } from './nav.ts';
+import { createAppRouter } from './router.ts';
+import { actorFromMe } from './session.ts';
+
+// Review 2026-12-01 (nav-permission-not-tied-to-guard): het menu-item en de guard van de route staan los van elkaar. Per rol
+// uit het register: een item is zichtbaar precies als de guards van alle routes op het pad (ook de layout) de rol doorlaten.
+// Toetst de structuur over navItems en de routeboom, niet de inhoud; een app met eigen items en rollen blijft gedekt.
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function signedInAs(rol: string): void {
+  const me = { id: 'u1', naam: 'Anna', email: 'anna@example.test', rol };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(new Response(JSON.stringify(me), { status: 200 }))),
+  );
+}
+
+type GuardFn = (args: {
+  readonly context: { readonly queryClient: ReturnType<typeof createQueryClient> };
+  readonly location: { readonly href: string };
+}) => Promise<void>;
+
+async function guardsAllow(href: string): Promise<boolean> {
+  const queryClient = createQueryClient();
+  const router = createAppRouter(queryClient);
+  const matches = router.matchRoutes(href);
+  const leaf = matches.at(-1);
+  expect(leaf?.pathname.replace(/\/$/, '') || '/', `geen route voor menu-item ${href}`).toBe(href);
+  for (const match of matches) {
+    const beforeLoad = unsafeCast<GuardFn | undefined>(
+      router.routesById[match.routeId].options.beforeLoad,
+      'de test geeft alleen context en location mee; een beforeLoad die meer leest, faalt hier luid',
+    );
+    if (beforeLoad === undefined) continue;
+    try {
+      await beforeLoad({ context: { queryClient }, location: { href } });
+    } catch (error) {
+      if (error instanceof ForbiddenError || isRedirect(error)) return false;
+      throw error;
+    }
+  }
+  return true;
+}
+
+describe('menu-item en route-guard', () => {
+  test.each(roles.names)('rol %s: zichtbaar menu-item = route die de guard doorlaat', async (rol) => {
+    const visible = visibleNavItems(navItems, actorFromMe({ rol }), can).map((item) => item.href);
+    const allowed: string[] = [];
+    for (const item of navItems) {
+      signedInAs(rol);
+      if (await guardsAllow(item.href)) allowed.push(item.href);
+    }
+    expect(allowed).toStrictEqual(visible);
+  });
+});

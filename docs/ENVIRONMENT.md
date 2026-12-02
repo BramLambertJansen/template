@@ -73,7 +73,8 @@ Waarom zo:
 - **Geen stille afwijking.** Klopt een checksum niet of ontbreekt hij, dan stopt het script vóór er iets geïnstalleerd is.
   De slotcontrole met `scripts/kit/toolchain.mjs` faalt bij elke andere Node- of pnpm-versie.
 - **Voor mise onzichtbaar.** `mise link` registreert de map (`~/.local/share/mise-terugval/<tool>-<versie>`) als die
-  versie, zodat `mise exec`, de shims en de pre-commit-hook (`mise exec -- betterleaks`) werken alsof mise hem installeerde.
+  versie, zodat `mise exec`, de shims, de pre-commit-hook (`mise exec -- betterleaks`) en de pre-push (`mise exec -- pnpm gate:fast`)
+  werken alsof mise hem installeerde.
   `MISE_EXEC_AUTO_INSTALL=false` geldt alleen tijdens het script.
   De kooi koppelt die map alleen-lezen terug, net als `~/.local/share/mise` (`scripts/kit/kooi.mjs:60`): anders
   wijzen de links in de strenge kooi naar een lege thuismap en falen de kooitests bij de pre-push in de cloud.
@@ -175,7 +176,7 @@ en hij geldt lokaal en in de cloud. In de cloud is ook `.claude/agents/**` allee
 `EROFS`; leerpunten #789 en #895). Een wijziging daar gaat alleen via de Edit-tool in de hoofdsessie, met een prompt die de
 eigenaar accepteert; het rolhek weigert een developer-subagent op die paden. Een taak die die paden raakt, vraagt dus een
 sessie waarin de eigenaar aanwezig is, of de eigenaar voert de wijziging zelf uit. De sandbox ruimer zetten is een
-eigenaarsbesluit (beschermd pad, `docs/framework.md` §10).
+eigenaarsbesluit (eigenaarpad, `docs/framework.md` R-REPO-03).
 
 De sandbox leest `sandbox.excludedCommands` uit de `.claude/settings.json` en `.claude/settings.local.json` van de map waarin
 de sessie startte (`CLAUDE_PROJECT_DIR`), niet uit de worktree waarin je werkt, tenzij de sessie daar startte. Het rolhek eist de commit- en pushvorm uit de settings van
@@ -227,7 +228,7 @@ cat .claude/hooks/.cache/main
 
 Verschillen de twee SHA's, dan loopt het anker achter: start of hervat de sessie met netwerk, zodat de sessiestart het ververst
 (zonder netwerk blijft het oude anker staan, zonder melding). Zijn ze gelijk, kijk dan of de branch zelf een van die paden
-wijzigt (een beschermd pad: de eigenaar voegt samen), of er lokale of genegeerde bestanden of een symlink onder die paden
+wijzigt (een eigenaarpad: de eigenaar voegt samen), of er lokale of genegeerde bestanden of een symlink onder die paden
 staan, of er een `gh`, `git` of `node` in `node_modules/.bin` staat, of `merge` in `.claude/gates.json` in het anker (dus op
 `main`) nog `niet-kritiek` is, en of het commando vanuit de repo-root draait.
 
@@ -344,8 +345,10 @@ vastgesteld. Of `gh api` lokaal een prompt geeft, is niet gemeten.
   `~/.local/bin` staat niet vóór de systeem-node, `CLAUDE_ENV_FILE` is niet gezet of niet te schrijven en `~/.bashrc` ook
   niet. Controleer `echo "$PATH"` en `ls -l ~/.local/bin/node`; `mise exec -- <commando>` werkt in de tussentijd wel.
 - **`! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`**: de Bash-tool krijgt de
-  gepinde Node via `CLAUDE_ENV_FILE` of `~/.bashrc`, maar hooks en git-hooks niet. Een hook die `✗ toolchain ontbreekt`
-  meldt, slaagt dan via `mise exec --`.
+  gepinde Node via `CLAUDE_ENV_FILE` of `~/.bashrc`, maar hooks en git-hooks niet. De pre-push start gate:fast al via
+  `mise exec --` (`lefthook.yml`, job `gate-fast`); een commando uit de Bash-tool dat `✗ toolchain ontbreekt` meldt, draai
+  je als `mise exec -- <commando>`. Een Claude Code-hook (`.claude/settings.json`) blijft op de oude Node; dat herstel je
+  niet vanuit de sessie, maar met het veld "Setup script" of een nieuwe sessie.
 - **`! bubblewrap en socat niet geïnstalleerd (apt-get exit <code>); de kooi kan niet starten`**: de sessie werkt, maar
   tests die de kooi nodig hebben slaan lokaal over (`⚠`). Draai het script opnieuw als de pakketbron weer bereikbaar is.
 - **Startmelding over de sandbox**: verwacht in een cloudsessie. De melding zegt dat de sessie zonder Bash-sandbox
@@ -364,7 +367,7 @@ vastgesteld. Of `gh api` lokaal een prompt geeft, is niet gemeten.
   binnen de sandbox en bereikt de signeerdienst niet. Controleer dat `git commit *` in `sandbox.excludedCommands` staat
   en dat de sessie op een branch met die regel startte.
 - **Sandbox uitzetten** is bewust geen standaard: `.claude/settings.json` blijft `sandbox` aan houden. Wie dat toch wil, doet dat per
-  omgeving buiten de repo en met eigenaarakkoord (beschermd pad, `docs/framework.md` §10).
+  omgeving buiten de repo en met eigenaarakkoord (eigenaarpad, `docs/framework.md` R-REPO-03).
 
 ### `✗ toolchain ontbreekt` in de cloud
 
@@ -386,6 +389,16 @@ in de context van de start, of niets als alles klopt:
 - **`! toolchain-herstel niet gestart (ADR 0045)`**: de lader vond geen anker (geen netwerk naar de remote).
 - **`✗ toolchain-herstel faalde: …`**: een fout in de hook zelf; meld het als leerpunt.
 
-Herstel: start een nieuwe sessie op een branch gelijk aan `main`; de hook herstelt dan bij de start. Blijvend: de eigenaar
-wijzigt het veld "Setup script" van de omgeving (bijvoorbeeld een regel commentaar erbij), zodat de cache vervalt en het
-script opnieuw draait. Vanuit de Bash-tool lukt herstel niet (`~/.local` is daar alleen-lezen, zie hierboven).
+Herstel hangt af van waar de hogere pin staat:
+
+- **De pin staat al op `main`** (de cache is ouder): start een nieuwe sessie op een branch gelijk aan `main`; de hook
+  herstelt dan bij de start. Blijvend: de eigenaar wijzigt het veld "Setup script" van de omgeving (bijvoorbeeld een regel
+  commentaar erbij), zodat de cache vervalt en het script opnieuw draait.
+- **De branch brengt zelf de hogere pin** (pin-bump, bijvoorbeeld Renovate): een nieuwe sessie helpt niet, want de hook
+  installeert geen invoer die van `main` afwijkt. Draai checks als `mise exec -- <commando>` (bijvoorbeeld
+  `mise exec -- pnpm gate:fast`); mise kiest Node en pnpm uit `mise.toml` en `package.json` van de branch. Push gewoon
+  met `git push origin HEAD`: de pre-push start gate:fast zelf via `mise exec --` (`lefthook.yml`, job `gate-fast`,
+  leerpunt #1087) en draait buiten de sandbox, zodat mise een ontbrekende patch kan installeren. Dat laatste is nog niet
+  gemeten bij een echte bump; faalt die installatie, meld het als leerpunt.
+
+Vanuit de Bash-tool lukt herstel van de PATH-Node niet (`~/.local` is daar alleen-lezen, zie hierboven).

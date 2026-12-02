@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { CanActor, Decision, Permissions } from '../../shared/can.ts';
 import type { AuditActions, AuditFn } from '../../shared/audit.ts';
 import type { Contract, Method } from '../../shared/contract.ts';
-import type { PrepareContext, RouteContext } from './context.ts';
+import { handlerContext, type HandlerContext, type PrepareContext, type RouteContext } from './context.ts';
 import { AppError } from '../errors.ts';
 import { partnerDef, type PartnerDef, type PartnerHandlerContext, type PartnerStep } from './partner.ts';
 
@@ -12,7 +12,7 @@ import { partnerDef, type PartnerDef, type PartnerHandlerContext, type PartnerSt
 export const ROUTE: unique symbol = Symbol('defineRoute');
 
 export type { AuditFn };
-export type { PrepareContext, RouteActor, RouteContext } from './context.ts';
+export type { HandlerContext, PrepareContext, RouteActor, RouteContext } from './context.ts';
 export type { PartnerStep } from './partner.ts';
 
 export interface RouteDef<C extends Contract = Contract, Services = unknown> {
@@ -21,8 +21,9 @@ export interface RouteDef<C extends Contract = Contract, Services = unknown> {
   readonly check: (actor: CanActor) => Decision;
   // De auditacties van de app waarmee de route gemaakt is; createApp bouwt er ctx.audit mee.
   readonly audit: AuditActions;
+  // Bij een GET-contract zonder audit (spec route-valkuilen, punt 4); met een brede Contract (createApp) de volle RouteContext.
   readonly handler: (
-    ctx: RouteContext<z.output<C['input']>, Services>,
+    ctx: HandlerContext<C['method'], z.output<C['input']>, Services>,
   ) => z.input<C['output']> | Promise<z.input<C['output']>>;
   // Alleen bij defineRoute met prepare (spec bestandsopslag, "Route kit in twee fasen"): draait buiten elke transactie en
   // geeft de handler terug met ctx.prepared erin gebonden; een fout uit prepare wordt bewaard, nooit gegooid. createApp
@@ -62,10 +63,17 @@ export interface BoundPrepare<Ctx, Output> {
 
 type Settled<Result> = { readonly ok: true; readonly value: Result } | { readonly ok: false; readonly error: unknown };
 
+// De kant van de implementatie: een handler die audit niet nodig heeft (HandlerContext<'GET'>). De overloads van
+// defineRoute en definePartnerRoute geven de app de context per methode; handlerContext zorgt dat de waarde daarbij past.
+type AnyHandler<Input, Services, Audit extends AuditActions, Extra, Output> = (
+  ctx: HandlerContext<'GET', Input, Services, Audit> & Extra,
+) => Output | Promise<Output>;
+
 // Voert prepare uit en bewaart de uitkomst; geeft de handler terug met ctx.prepared gebonden aan die uitkomst.
 function bindPrepare<Input, Services, Audit extends AuditActions, Result, Output>(
+  method: Method,
   options: RouteOptions<Input, Services, Result>,
-  handler: (ctx: RouteContext<Input, Services, Audit> & Prepared<Result>) => Output | Promise<Output>,
+  handler: AnyHandler<Input, Services, Audit, Prepared<Result>, Output>,
 ) {
   return async (ctx: PrepareContext<Input, Services>) => {
     const settled: Settled<Result> = await Promise.resolve()
@@ -82,7 +90,7 @@ function bindPrepare<Input, Services, Audit extends AuditActions, Result, Output
         return settled.value;
       });
     return {
-      handler: (routeCtx: RouteContext<Input, Services, Audit>) => handler({ ...routeCtx, prepared }),
+      handler: (routeCtx: RouteContext<Input, Services>) => handler({ ...handlerContext(method, routeCtx), prepared }),
       unclaimedError: () =>
         settled.ok || claimed || settled.error instanceof AppError ? null : { error: settled.error },
     };
@@ -101,10 +109,11 @@ interface KitConfig<Permission extends string, Audit extends AuditActions> {
 function createDefineRoute<Permission extends string, Services, Audit extends AuditActions>(
   config: KitConfig<Permission, Audit>,
 ) {
-  // Zonder options gedraagt de route zich als voorheen (één withUser); met prepare loopt ze in twee fasen.
+  // Zonder options gedraagt de route zich als voorheen (één withUser); met prepare loopt ze in twee fasen. De handler krijgt
+  // HandlerContext: bij GET zonder audit (spec route-valkuilen, punt 4).
   function defineRoute<const M extends Method, const P extends string, I extends z.ZodObject, O extends z.ZodType>(
     contract: Contract<M, P, I, O, Permission>,
-    handler: (ctx: RouteContext<z.output<I>, Services, Audit>) => z.input<O> | Promise<z.input<O>>,
+    handler: (ctx: HandlerContext<M, z.output<I>, Services, Audit>) => z.input<O> | Promise<z.input<O>>,
   ): RouteDef<Contract<M, P, I, O, Permission>, Services>;
   function defineRoute<
     const M extends Method,
@@ -114,7 +123,9 @@ function createDefineRoute<Permission extends string, Services, Audit extends Au
     Result,
   >(
     contract: Contract<M, P, I, O, Permission>,
-    handler: (ctx: RouteContext<z.output<I>, Services, Audit> & Prepared<Result>) => z.input<O> | Promise<z.input<O>>,
+    handler: (
+      ctx: HandlerContext<M, z.output<I>, Services, Audit> & Prepared<Result>,
+    ) => z.input<O> | Promise<z.input<O>>,
     options: RouteOptions<z.output<I>, Services, Result>,
   ): RouteDef<Contract<M, P, I, O, Permission>, Services>;
   function defineRoute<
@@ -124,15 +135,13 @@ function createDefineRoute<Permission extends string, Services, Audit extends Au
     O extends z.ZodType,
     Result,
   >(
-    // Een unie van de twee overloads: de lengte onderscheidt ze zonder cast.
+    // Een unie van de twee overloads: de lengte onderscheidt ze zonder cast. De handler heeft hier de smalste context
+    // (AnyHandler); handlerContext geeft hem bij elke methode wat de overload beloofde.
     ...args:
+      | [Contract<M, P, I, O, Permission>, AnyHandler<z.output<I>, Services, Audit, unknown, z.input<O>>]
       | [
           Contract<M, P, I, O, Permission>,
-          (ctx: RouteContext<z.output<I>, Services, Audit>) => z.input<O> | Promise<z.input<O>>,
-        ]
-      | [
-          Contract<M, P, I, O, Permission>,
-          (ctx: RouteContext<z.output<I>, Services, Audit> & Prepared<Result>) => z.input<O> | Promise<z.input<O>>,
+          AnyHandler<z.output<I>, Services, Audit, Prepared<Result>, z.input<O>>,
           RouteOptions<z.output<I>, Services, Result>,
         ]
   ): RouteDef<Contract<M, P, I, O, Permission>, Services> {
@@ -143,10 +152,57 @@ function createDefineRoute<Permission extends string, Services, Audit extends Au
       check: (actor: CanActor) => config.permissions.check(actor, contract.permission),
       audit: config.audit,
     };
-    if (args.length === 2) return { ...base, handler: args[1] };
-    return { ...base, handler: prepareOnly, prepare: bindPrepare(args[2], args[1]) };
+    if (args.length === 2) {
+      const handler = args[1];
+      return { ...base, handler: (ctx) => handler(handlerContext(contract.method, ctx)) };
+    }
+    return { ...base, handler: prepareOnly, prepare: bindPrepare(contract.method, args[2], args[1]) };
   }
   return defineRoute;
+}
+
+// Spec partnerstap: Loaded volgt uit load (zonder load undefined), Result uit call; de handler krijgt ctx.partner en
+// PartnerHandlerContext: bij GET zonder audit (spec route-valkuilen, punt 4).
+function createDefinePartnerRoute<Permission extends string, Services, Audit extends AuditActions>(
+  config: KitConfig<Permission, Audit>,
+) {
+  function definePartnerRoute<
+    const M extends Method,
+    const P extends string,
+    I extends z.ZodObject,
+    O extends z.ZodType,
+    Result,
+    Loaded = undefined,
+  >(
+    contract: Contract<M, P, I, O, Permission>,
+    partner: PartnerStep<z.output<I>, Services, Loaded, Result>,
+    handler: (ctx: PartnerHandlerContext<M, z.output<I>, Services, Result, Audit>) => z.input<O> | Promise<z.input<O>>,
+  ): RouteDef<Contract<M, P, I, O, Permission>, Services>;
+  // De implementatie neemt de smalste context (zie defineRoute); partnerDef geeft hem bij elke methode wat de overload beloofde.
+  function definePartnerRoute<
+    const M extends Method,
+    const P extends string,
+    I extends z.ZodObject,
+    O extends z.ZodType,
+    Result,
+    Loaded = undefined,
+  >(
+    contract: Contract<M, P, I, O, Permission>,
+    partner: PartnerStep<z.output<I>, Services, Loaded, Result>,
+    handler: (
+      ctx: PartnerHandlerContext<'GET', z.output<I>, Services, Result, Audit>,
+    ) => z.input<O> | Promise<z.input<O>>,
+  ): RouteDef<Contract<M, P, I, O, Permission>, Services> {
+    return {
+      [ROUTE]: true,
+      contract,
+      check: (actor) => config.permissions.check(actor, contract.permission),
+      audit: config.audit,
+      handler: partnerOnly,
+      partner: partnerDef(contract.method, partner, handler),
+    };
+  }
+  return definePartnerRoute;
 }
 
 export function createRouteKit<
@@ -156,25 +212,6 @@ export function createRouteKit<
 >(config: KitConfig<Permission, Audit>) {
   return {
     defineRoute: createDefineRoute<Permission, Services, Audit>(config),
-    // Spec partnerstap: Loaded volgt uit load (zonder load undefined), Result uit call; de handler krijgt ctx.partner.
-    definePartnerRoute: <
-      const M extends Method,
-      const P extends string,
-      I extends z.ZodObject,
-      O extends z.ZodType,
-      Result,
-      Loaded = undefined,
-    >(
-      contract: Contract<M, P, I, O, Permission>,
-      partner: PartnerStep<z.output<I>, Services, Loaded, Result>,
-      handler: (ctx: PartnerHandlerContext<z.output<I>, Services, Result, Audit>) => z.input<O> | Promise<z.input<O>>,
-    ): RouteDef<Contract<M, P, I, O, Permission>, Services> => ({
-      [ROUTE]: true,
-      contract,
-      check: (actor) => config.permissions.check(actor, contract.permission),
-      audit: config.audit,
-      handler: partnerOnly,
-      partner: partnerDef(partner, handler),
-    }),
+    definePartnerRoute: createDefinePartnerRoute<Permission, Services, Audit>(config),
   };
 }

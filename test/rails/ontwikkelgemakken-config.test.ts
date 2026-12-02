@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 // Ontwikkelgemakken 2, 5, 6 en 7: de bedrading in de echte configuratie (.claude/settings.json, lefthook.yml en de stubs).
 
@@ -72,5 +72,66 @@ test('lefthook: pre-push meldt de achterstand op main naast gate-fast', () => {
 
   expect(prePush).toContain('node scripts/kit/main-achterstand.mjs');
   expect(prePush).toContain('name: gate-fast');
-  expect(prePush).toContain('run: pnpm gate:fast');
+  // GEWIJZIGD (leerpunt #1087, eigenaarbesluit): de pre-push start gate:fast via mise exec.
+  expect(prePush).toContain('run: mise exec -- pnpm gate:fast');
+});
+
+/** Elke job in lefthook.yml als hook, naam en run-regel. */
+function lefthookJobs(): { hook: string; naam: string; run: string }[] {
+  const jobs: { hook: string; naam: string; run: string }[] = [];
+  let hook = '';
+  let naam = '';
+  for (const regel of readFileSync('lefthook.yml', 'utf8').split('\n')) {
+    const top = /^([\w-]+):\s*$/.exec(regel);
+    if (top?.[1] !== undefined) hook = top[1];
+    const job = /^\s+- name:\s*(\S+)/.exec(regel);
+    if (job?.[1] !== undefined) naam = job[1];
+    const run = /^\s+run:\s*(.+)$/.exec(regel);
+    if (run?.[1] !== undefined) jobs.push({ hook, naam, run: run[1] });
+  }
+  return jobs;
+}
+
+// Leerpunt #1087: een job die de toolchain-voorcontrole raakt (gate:fast start feiten.mjs in de tests), draait op de Node
+// en pnpm uit mise.toml en package.json van de branch, niet op die van PATH; anders kan een pin-bump in de cloud niet door
+// de pre-push. Uitzonderingen raken de voorcontrole niet: een kit-script dat alleen node:-modules laadt, of een tool via
+// `pnpm exec` zonder kit-script.
+const ZONDER_MISE: Record<string, string> = {
+  'pre-commit/format': 'pnpm exec prettier: geen kit-script, geen voorcontrole',
+  'pre-commit/lint': 'pnpm exec eslint: geen kit-script, geen voorcontrole',
+  'commit-msg/conventional-commit': 'scripts/kit/commit-msg.mjs laadt alleen node:-modules',
+  'pre-push/main-achterstand': 'scripts/kit/main-achterstand.mjs laadt alleen node:-modules',
+};
+
+describe('leerpunt #1087: lefthook-jobs met pnpm of node lopen via mise exec', () => {
+  const jobs = lefthookJobs().filter(({ run }) => /^(mise exec -- )?(pnpm|node) /.test(run));
+
+  test('de lijst vindt de jobs (vangnet voor de parser)', () => {
+    expect(jobs.map(({ hook, naam }) => `${hook}/${naam}`)).toContain('pre-push/gate-fast');
+  });
+
+  test('elke job zonder mise exec staat met reden in de uitzonderingen', () => {
+    const zonder = jobs
+      .filter(({ run }) => !run.startsWith('mise exec -- '))
+      .map(({ hook, naam }) => `${hook}/${naam}`);
+
+    expect(zonder.filter((sleutel) => ZONDER_MISE[sleutel] === undefined)).toStrictEqual([]);
+  });
+
+  test.each(['commit-msg', 'main-achterstand'])(
+    'uitzondering scripts/kit/%s.mjs laadt alleen node:-modules',
+    (naam) => {
+      const imports = [...readFileSync(`scripts/kit/${naam}.mjs`, 'utf8').matchAll(/^import .* from '([^']+)';/gm)];
+
+      expect(imports.map((m) => m[1]).filter((bron) => !bron?.startsWith('node:'))).toStrictEqual([]);
+    },
+  );
+
+  test('pnpm-uitzonderingen starten alleen een tool via pnpm exec, geen script', () => {
+    const pnpm = jobs.filter(
+      ({ hook, naam, run }) => ZONDER_MISE[`${hook}/${naam}`] !== undefined && run.startsWith('pnpm '),
+    );
+
+    expect(pnpm.filter(({ run }) => !/^pnpm exec (prettier|eslint) /.test(run))).toStrictEqual([]);
+  });
 });

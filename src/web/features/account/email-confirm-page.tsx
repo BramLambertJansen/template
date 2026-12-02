@@ -1,8 +1,7 @@
-import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { errorTexts } from '#web/copy/errors.ts';
 import { copy } from '#web/copy/ui.ts';
-import { Button, CenteredCard, Notice, useErrorText } from '#web/ui/index.ts';
+import { Button, CenteredCard, Notice, TextLink, useErrorText } from '#web/ui/index.ts';
 import { useConfirmEmail } from './queries.ts';
 
 type Outcome =
@@ -42,7 +41,7 @@ export function EmailConfirmPage({ token }: { readonly token: string | undefined
         {finished === 'nieuw' ? (
           <>
             <Notice>{texts.newDone}</Notice>
-            <Link to="/account">{texts.toAccount}</Link>
+            <TextLink href="/account">{texts.toAccount}</TextLink>
           </>
         ) : null}
         {finished === null ? (

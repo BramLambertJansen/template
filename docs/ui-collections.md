@@ -55,4 +55,5 @@ Beide patronen laten lege inhoud aan de ouder; gebruik zo nodig EmptyState/Async
 | AC-10 alleen lokale data | bestaande design-system.spec.ts controleert API-aanroepen; demo's gebruiken lokale state |
 
 Nieuwe componenttests staan naast de corecomponenten; de echte-stack-browsertest staat onder e2e/. Bestaande tests en
-limieten blijven intact. DataTable, Gallery en Carousel zijn vervolgbouw en worden hiermee niet als gebouwd geregistreerd.
+limieten blijven intact. DataTable en Gallery zijn later gebouwd: zie [gegevensweergave](ui-data-display.md);
+Carousel is daar weer geschrapt (ADR 0114).

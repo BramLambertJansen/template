@@ -199,3 +199,231 @@ describe('ac-toets: in de ratchet', { timeout: 60_000 }, () => {
     expect(r.stderr).toContain('pnpm ratchet');
   });
 });
+
+// AC-7 en AC-8: de `Toets:`-paden van een gebouwd AC (een testbestand noemt `x/AC-n`) die nieuw, gewijzigd of net gebouwd is.
+// Sleutels: `docs:ac-toets:<bestand>:<AC-n>:nieuw|bestaat-niet|noemt-niet:<pad>`.
+const T_X = 'test/rails/x.test.ts';
+const T_Y = 'test/rails/y.test.ts';
+const T_WEG = 'test/rails/weg.test.ts';
+const noemt = (...ids: string[]) => ids.map((id) => `test('${id}: doet iets', () => {});`).join('\n') + '\n';
+const item = (ac: string, toets: string) => `- **x/AC-${ac}** — Doet iets. ${toets}`;
+const ACTOETS = /:(?:nieuw|bestaat-niet|noemt-niet):/;
+
+/** De AC-1-sleutels: alles behalve de toetspad-sleutels van AC-7. */
+function zonderPaden(dir: string): string[] {
+  return sleutels(dir).filter((key) => !ACTOETS.test(key));
+}
+
+function paden(dir: string): string[] {
+  return acToetsUitGit(dir, false)
+    .map((violation) => violation.key)
+    .filter((key) => ACTOETS.test(key));
+}
+
+describe('ac-toets: de toetspaden van een gebouwd AC', { timeout: 60_000 }, () => {
+  /** Een nieuw item `AC-1` met `toets` in een repo waar `testbestanden` in de werkmap staan en x/AC-1 gebouwd is. */
+  function gebouwd(toets: string, testbestanden: Record<string, string> = {}, status = 'voorstel'): string {
+    return repo({}, { [SPEC]: spec(item('1', toets), status), [T_X]: noemt('x/AC-1'), ...testbestanden });
+  }
+
+  test('ac-toets/AC-7: (nieuw) achter het pad van een gebouwd AC is rood met sleutel :nieuw:<pad>, met bestand, AC en pad in de melding', () => {
+    const dir = gebouwd(`Toets: \`${T_X}\` (nieuw)`);
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
+    const melding = acToetsUitGit(dir, false).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
+    for (const woord of [SPEC, 'AC-1', T_X]) expect(melding).toContain(woord);
+    expect(zonderPaden(dir)).toEqual([]);
+  });
+
+  test('ac-toets/AC-7: een merkteken op een nieuwe regel (hooguit één regeleinde) telt ook als (nieuw)', () => {
+    expect(paden(gebouwd(`Toets: \`${T_X}\`\n  (nieuw)`))).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
+  });
+
+  test('ac-toets/AC-7: een pad dat niet bestaat is rood met sleutel :bestaat-niet:<pad>, ook zonder (nieuw)', () => {
+    const dir = gebouwd(`Toets: \`${T_WEG}\``);
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:bestaat-niet:${T_WEG}`]);
+    const melding = acToetsUitGit(dir, false).find((violation) => ACTOETS.test(violation.key))?.message ?? '';
+    for (const woord of [SPEC, 'AC-1', T_WEG]) expect(melding).toContain(woord);
+  });
+
+  test('ac-toets/AC-7: een niet-getrackt bestand telt als niet bestaand', () => {
+    const dir = gebouwd(`Toets: \`${T_Y}\``);
+    schrijf(dir, { [T_Y]: noemt('x/AC-1') });
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:bestaat-niet:${T_Y}`]);
+  });
+
+  test('ac-toets/AC-7: een bestaand pad dat het id niet noemt terwijl een ander testbestand het wel noemt is rood met :noemt-niet:<pad>', () => {
+    const dir = gebouwd(`Toets: \`${T_Y}\``, { [T_Y]: noemt('x/AC-2') });
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:noemt-niet:${T_Y}`]);
+  });
+
+  test('ac-toets/AC-7: het id telt als heel woord, dus x/AC-10 of een ander voorvoegsel is geen x/AC-1', () => {
+    for (const inhoud of [noemt('x/AC-10'), noemt('mijn/x/AC-1'), noemt('y/AC-1')]) {
+      expect(paden(gebouwd(`Toets: \`${T_Y}\``, { [T_Y]: inhoud }))).toEqual([
+        `docs:ac-toets:${SPEC}:AC-1:noemt-niet:${T_Y}`,
+      ]);
+    }
+  });
+
+  test('ac-toets/AC-7: een pad dat het id als <namespace>/AC-n of <bestandsnaam>/AC-n noemt is groen', () => {
+    const inhoud = `docs/template/specs/naam.md\n${noemt('xn/AC-1')}`;
+    const basis = (ac: string) =>
+      `---\nstatus: voorstel\nnamespace: xn\n---\n\n# X\n\n## Acceptatiecriteria\n\n${ac}\n`;
+    const nieuw = 'docs/template/specs/naam.md';
+    const dir = repo({}, { [nieuw]: basis(`- **xn/AC-1** — Doet iets. Toets: \`${T_Y}\``), [T_Y]: inhoud });
+    expect(paden(dir)).toEqual([]);
+    const viaNaam = repo(
+      {},
+      { [nieuw]: basis(`- **naam/AC-1** — Doet iets. Toets: \`${T_Y}\``), [T_Y]: noemt('naam/AC-1') },
+    );
+    expect(paden(viaNaam)).toEqual([]);
+    const fout = repo(
+      {},
+      {
+        [nieuw]: basis(`- **xn/AC-1** — Doet iets. Toets: \`${T_Y}\``),
+        [T_Y]: noemt('naam/AC-2'),
+        [T_X]: noemt('xn/AC-1'),
+      },
+    );
+    expect(paden(fout)).toEqual([`docs:ac-toets:${nieuw}:AC-1:noemt-niet:${T_Y}`]);
+  });
+
+  test('ac-toets/AC-7: een goed pad met id, zonder (nieuw), is groen', () => {
+    expect(paden(gebouwd(`Toets: \`${T_X}\``))).toEqual([]);
+  });
+
+  test('ac-toets/AC-7: een pad direct gevolgd door (vervallen) of (voorbeeld) wordt overgeslagen, ook over een regeleinde', () => {
+    const toets = [
+      `Toets: \`${T_X}\``,
+      `Toets: \`${T_WEG}\` (vervallen)`,
+      `Toets: \`${T_WEG}\`\n  (voorbeeld)`,
+      `Toets: \`${T_Y}\` (vervallen)`,
+    ].join(' en ');
+    expect(paden(gebouwd(toets, { [T_Y]: noemt('x/AC-2') }))).toEqual([]);
+    // Zonder merkteken blijft hetzelfde pad rood.
+    expect(paden(gebouwd(`Toets: \`${T_X}\` en Toets: \`${T_WEG}\``))).toEqual([
+      `docs:ac-toets:${SPEC}:AC-1:bestaat-niet:${T_WEG}`,
+    ]);
+  });
+
+  test('ac-toets/AC-7: bij twee paden waarvan één fout is alleen het foute pad rood', () => {
+    const dir = gebouwd(`Toets: \`${T_X}\` en Toets: \`${T_WEG}\``);
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:bestaat-niet:${T_WEG}`]);
+    const omgekeerd = gebouwd(`Toets: \`${T_Y}\` en Toets: \`${T_X}\``, { [T_Y]: noemt('x/AC-2') });
+    expect(paden(omgekeerd)).toEqual([`docs:ac-toets:${SPEC}:AC-1:noemt-niet:${T_Y}`]);
+  });
+
+  test("ac-toets/AC-7: plaatshouders, commando's en kale mappen zijn geen toetspad voor AC-7", () => {
+    const toets = `Toets: \`<testbestand>\` en Toets: \`pnpm test:unit\` en Toets: \`test/\` en Toets: \`${T_X}\``;
+    expect(paden(gebouwd(toets))).toEqual([]);
+  });
+
+  test('ac-toets/AC-7: een gewijzigd item van een al gebouwd AC wordt getoetst, een ongewijzigd item niet', () => {
+    const basis = { [SPEC]: spec(item('1', `Toets: \`${T_WEG}\``)), [T_X]: noemt('x/AC-1') };
+    const gewijzigd = repo(basis, { [SPEC]: spec(`${item('1', `Toets: \`${T_WEG}\``)} Nu anders.`) });
+    expect(paden(gewijzigd)).toEqual([`docs:ac-toets:${SPEC}:AC-1:bestaat-niet:${T_WEG}`]);
+  });
+
+  test('ac-toets/AC-7: een AC dat op de basis nog niet gebouwd was en nu wel, wordt getoetst ook als de spec zelf niet verandert', () => {
+    const tekst = spec(item('1', `Toets: \`${T_X}\` (nieuw)`));
+    const dir = repo({ [SPEC]: tekst }, { [T_X]: noemt('x/AC-1') });
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
+    const metWijziging = repo({ [SPEC]: tekst }, { [T_X]: noemt('x/AC-1'), [SPEC]: `${tekst}\nExtra zin.\n` });
+    expect(paden(metWijziging)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
+  });
+
+  test('ac-toets/AC-7: status voorstel of goedgekeurd met een gebouwd AC wordt getoetst', () => {
+    for (const status of ['voorstel', 'goedgekeurd']) {
+      expect(paden(gebouwd(`Toets: \`${T_X}\` (nieuw)`, {}, status)), status).toEqual([
+        `docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`,
+      ]);
+    }
+  });
+
+  test('ac-toets/AC-7: elk AC-item apart: AC-1 goed en AC-2 fout geeft alleen AC-2 rood', () => {
+    const acs = `${item('1', `Toets: \`${T_X}\``)}\n${item('2', `Toets: \`${T_WEG}\``)}`;
+    const dir = repo({}, { [SPEC]: spec(acs), [T_X]: noemt('x/AC-1', 'x/AC-2') });
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-2:bestaat-niet:${T_WEG}`]);
+  });
+});
+
+describe('ac-toets: AC-8 wanneer AC-7 zwijgt', { timeout: 60_000 }, () => {
+  test('ac-toets/AC-8: een AC dat niet gebouwd is mag (nieuw) en een niet-bestaand pad houden', () => {
+    const dir = repo({}, { [SPEC]: spec(item('1', `Toets: \`${T_WEG}\` (nieuw)`)) });
+    expect(paden(dir)).toEqual([]);
+    expect(zonderPaden(dir)).toEqual([]);
+  });
+
+  test('ac-toets/AC-8: een AC dat op de basis al gebouwd was en gelijk genormaliseerd is, geeft geen melding', () => {
+    const basis = { [SPEC]: spec(item('1', `Toets: \`${T_WEG}\``)), [T_X]: noemt('x/AC-1') };
+    const metMerkteken = spec(item('1', `Toets: \`${T_WEG}\` (nieuw)`));
+    expect(paden(repo(basis, { [SPEC]: metMerkteken }))).toEqual([]);
+    const andereRegel = `${spec(item('1', `Toets: \`${T_WEG}\``))}\nExtra zin.\n`;
+    expect(paden(repo(basis, { [SPEC]: andereRegel }))).toEqual([]);
+    // Een ander AC in dezelfde spec dat wel nieuw en gebouwd is, wordt wel getoetst; AC-1 blijft stil.
+    const tweede = spec(`${item('1', `Toets: \`${T_WEG}\``)}\n${item('2', `Toets: \`${T_WEG}\``)}`);
+    const dir = repo(basis, { [SPEC]: tweede, [T_Y]: noemt('x/AC-2') });
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-2:bestaat-niet:${T_WEG}`]);
+  });
+
+  test('ac-toets/AC-8: een AC dat op de basis niet gebouwd was en nu wel (zelfde tekst) wordt getoetst', () => {
+    const tekst = spec(item('1', `Toets: \`${T_WEG}\``));
+    const dir = repo({ [SPEC]: tekst, [T_X]: noemt('x/AC-2') }, { [T_Y]: noemt('x/AC-1') });
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:bestaat-niet:${T_WEG}`]);
+  });
+
+  test('ac-toets/AC-8: een vervallen AC (ADR) geeft geen melding van AC-7', () => {
+    const vervallen = `- **x/AC-1** — Vervallen door ADR 0100 (proces). Was: iets. Toets: \`${T_WEG}\` (nieuw)`;
+    const dir = repo({}, { [SPEC]: spec(vervallen), [T_X]: noemt('x/AC-1') });
+    expect(paden(dir)).toEqual([]);
+    expect(zonderPaden(dir)).toEqual([]);
+  });
+
+  test('ac-toets/AC-8: een spec met status vervallen geeft geen melding van AC-7', () => {
+    const dir = repo(
+      {},
+      { [SPEC]: spec(item('1', `Toets: \`${T_WEG}\` (nieuw)`), 'vervallen'), [T_X]: noemt('x/AC-1') },
+    );
+    expect(paden(dir)).toEqual([]);
+  });
+
+  test('ac-toets/AC-8: een item zonder Toets valt onder AC-1 en niet onder AC-7', () => {
+    const dir = repo({}, { [SPEC]: spec('- **x/AC-1** — Doet iets zonder veld.'), [T_X]: noemt('x/AC-1') });
+    expect(paden(dir)).toEqual([]);
+    expect(zonderPaden(dir)).toEqual([`docs:ac-toets:${SPEC}:10:AC-1`]);
+  });
+
+  test('ac-toets/AC-8: bestanden buiten SPEC_BESTAND worden niet getoetst door AC-7', () => {
+    const buiten = {
+      'docs/template/specs/archief/x.md': spec(item('1', `Toets: \`${T_WEG}\` (nieuw)`)),
+      [T_X]: noemt('x/AC-1'),
+    };
+    expect(paden(repo({}, buiten))).toEqual([]);
+  });
+});
+
+describe('ac-toets: AC-7 bij een hernoemde spec', { timeout: 60_000 }, () => {
+  const OUD = 'docs/template/specs/oud.md';
+  const vulling = Array.from(
+    { length: 8 },
+    (_, i) => `- **x/AC-${String(i + 2)}** — Regel ${String(i)} met genoeg tekst.`,
+  );
+  const inhoud = (eerste: string) => spec([eerste, ...vulling].join('\n'));
+
+  test('ac-toets/AC-7: een hernoemde spec met een AC dat op de basis al gebouwd was en ongewijzigd is, geeft geen melding', () => {
+    const dir = repo({ [OUD]: inhoud(item('1', `Toets: \`${T_X}\``)), [T_X]: noemt('x/AC-1') });
+    git(dir, 'mv', OUD, SPEC);
+    expect(paden(dir)).toEqual([]);
+    // Ook met een merkteken erbij (gelijk genormaliseerd) blijft het stil.
+    schrijf(dir, { [SPEC]: inhoud(item('1', `Toets: \`${T_X}\` (nieuw)`)) });
+    git(dir, 'add', '-A');
+    expect(paden(dir)).toEqual([]);
+  });
+
+  test('ac-toets/AC-7: een hernoemde spec waarvan het AC nu pas gebouwd wordt en (nieuw) achter het pad heeft is rood :nieuw:', () => {
+    const dir = repo({ [OUD]: inhoud(item('1', `Toets: \`${T_X}\``)) });
+    git(dir, 'mv', OUD, SPEC);
+    schrijf(dir, { [SPEC]: inhoud(item('1', `Toets: \`${T_X}\` (nieuw)`)), [T_X]: noemt('x/AC-1') });
+    git(dir, 'add', '-A');
+    expect(paden(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
+  });
+});

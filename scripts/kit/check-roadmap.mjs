@@ -31,7 +31,8 @@ const SPEC_PAD = /^docs\/(?:template\/)?specs\/[^_/][^/]*\.md$/;
 const ITEM = /^(\s*)- \[([ xX])\] (.*)$/;
 // `#`, cijfers, niet direct na een woordteken en niet gevolgd door een woordteken of `-` (dus geen kopanker als `(#4-rails)`).
 const PR = /(?<!\w)#\d+(?![\w-])/;
-const VERWIJZING = /\broadmap stuk \d+[a-z]*|\bST-\d+/i;
+// Ook `feiten.mjs specs` gebruikt deze herkenning (roadmap/AC-18): het roadmap-id bij een niet of deels gebouwde spec.
+export const VERWIJZING = /\broadmap stuk \d+[a-z]*|\bST-\d+/i;
 
 /**
  * Items van een roadmap: een regel `- [ ] ` of `- [x] ` plus de regels die verder zijn ingesprongen (tot een lege regel, een kop, een

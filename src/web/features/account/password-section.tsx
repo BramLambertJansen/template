@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { changePasswordInput } from '#shared/schemas/auth.ts';
 import { copy } from '#web/copy/ui.ts';
-import { Card, CardContent, Form, FormField, Input, Notice, Section, useZodForm } from '#web/ui/index.ts';
+import { Card, CardContent, Form, FormField, Notice, PasswordInput, Section, useZodForm } from '#web/ui/index.ts';
 import { useChangePassword } from './queries.ts';
 
 const empty = { huidig: '', nieuw: '', herhaal: '' };
@@ -25,13 +25,23 @@ export function PasswordSection() {
           {changed ? <Notice>{texts.changed}</Notice> : null}
           <Form form={form} onSubmit={submit} submitLabel={texts.submit}>
             <FormField form={form} name="huidig" label={texts.current}>
-              {(field) => <Input {...field} type="password" autoComplete="current-password" />}
+              {(field) => (
+                <PasswordInput
+                  {...field}
+                  autoComplete="current-password"
+                  visibilityLabel={copy.login.visibilityLabel}
+                />
+              )}
             </FormField>
             <FormField form={form} name="nieuw" label={texts.new} description={texts.help}>
-              {(field) => <Input {...field} type="password" autoComplete="new-password" />}
+              {(field) => (
+                <PasswordInput {...field} autoComplete="new-password" visibilityLabel={copy.login.visibilityLabel} />
+              )}
             </FormField>
             <FormField form={form} name="herhaal" label={texts.repeat}>
-              {(field) => <Input {...field} type="password" autoComplete="new-password" />}
+              {(field) => (
+                <PasswordInput {...field} autoComplete="new-password" visibilityLabel={copy.login.visibilityLabel} />
+              )}
             </FormField>
           </Form>
         </CardContent>

@@ -1,8 +1,9 @@
 import type { AuditActions } from '../../shared/audit.ts';
+import type { Method } from '../../shared/contract.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import type { Tx } from '../db/types.ts';
 import type { SwitchReading } from '../integrations/index.ts';
-import type { RouteActor, RouteContext } from './context.ts';
+import { handlerContext, type HandlerContext, type RouteActor } from './context.ts';
 
 // De partnerstap (spec partnerstap, ADR 0077 punt 3 en 7): een route leest een partner op verzoek tussen twee
 // withUser-transacties. createApp voert de stappen uit in src/core/api/http/partner-route.ts.
@@ -33,25 +34,29 @@ export interface PartnerStep<Input, Services, Loaded, Result> {
   readonly call: (ctx: PartnerCallContext<Input, Services, Loaded>) => Promise<Result>;
 }
 
-// De handler van een partnerroute: RouteContext plus de uitkomst van call.
-export type PartnerHandlerContext<Input, Services, Result, Audit extends AuditActions = AuditActions> = RouteContext<
+// De handler van een partnerroute: HandlerContext (bij GET zonder audit, spec route-valkuilen) plus de uitkomst van call.
+export type PartnerHandlerContext<
+  M extends Method,
   Input,
   Services,
-  Audit
-> & { readonly partner: Result };
+  Result,
+  Audit extends AuditActions = AuditActions,
+> = HandlerContext<M, Input, Services, Audit> & { readonly partner: Result };
 
 // RouteDef.partner: de stap zonder typen voor Loaded en Result, zodat createApp één routetype houdt.
 export interface PartnerDef<Input, Output, Services> {
   readonly integration: string;
   readonly load: (ctx: PartnerLoadContext<Input>) => Promise<unknown>;
   readonly call: (ctx: PartnerCallContext<Input, Services, unknown>) => Promise<unknown>;
-  readonly handler: (ctx: PartnerHandlerContext<Input, Services, unknown>) => Output | Promise<Output>;
+  readonly handler: (ctx: PartnerHandlerContext<Method, Input, Services, unknown>) => Output | Promise<Output>;
 }
 
-// Wikkelt call en de handler; alleen hier komen loaded en partner terug in hun type (KAN-7).
+// Wikkelt call en de handler; alleen hier komen loaded en partner terug in hun type (KAN-7). Bij een GET-contract haalt
+// handlerContext audit uit de context vóór de aanroep (spec route-valkuilen, punt 4).
 export function partnerDef<Input, Output, Services, Loaded, Result, Audit extends AuditActions>(
+  method: Method,
   step: PartnerStep<Input, Services, Loaded, Result>,
-  handler: (ctx: PartnerHandlerContext<Input, Services, Result, Audit>) => Output | Promise<Output>,
+  handler: (ctx: PartnerHandlerContext<'GET', Input, Services, Result, Audit>) => Output | Promise<Output>,
 ): PartnerDef<Input, Output, Services> {
   const { load } = step;
   return {
@@ -67,7 +72,7 @@ export function partnerDef<Input, Output, Services, Loaded, Result, Audit extend
       }),
     handler: (ctx) =>
       handler({
-        ...ctx,
+        ...handlerContext(method, ctx),
         partner: unsafeCast<Result>(
           ctx.partner,
           'komt uit call van dezelfde definePartnerRoute; RouteDef bewaart hem zonder type',

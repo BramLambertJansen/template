@@ -3,7 +3,13 @@
 export { AppShell } from '#core/web/ui/app-shell.tsx';
 export { SidebarShell } from '#core/web/ui/sidebar-shell.tsx';
 export { TopbarShell, TOPBAR_INLINE_ITEMS } from '#core/web/ui/topbar-shell.tsx';
-export { ShellFrame, ShellSessionProvider, useMarkScreenShown, type ShellProps } from '#core/web/ui/shell-frame.tsx';
+export {
+  ShellFrame,
+  ShellSessionProvider,
+  useInsideFrame,
+  useMarkScreenShown,
+  type ShellProps,
+} from '#core/web/ui/shell-frame.tsx';
 export { AsyncView } from '#core/web/ui/async-view.tsx';
 export { Button, buttonBase, buttonVariantMap, buttonVariants, type ButtonProps } from '#core/web/ui/button.tsx';
 export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '#core/web/ui/card.tsx';
@@ -34,6 +40,7 @@ export { StatusBadge, type StatusBadgeProps } from '#core/web/ui/status-badge.ts
 export { EmptyState } from '#core/web/ui/empty-state.tsx';
 export { ListToolbar } from '#core/web/ui/list-toolbar.tsx';
 export { NavLink } from '#core/web/ui/nav-link.tsx';
+export { TextLink } from '#core/web/ui/text-link.tsx';
 export { Notice } from '#core/web/ui/notice.tsx';
 export { OfflineNotice } from '#core/web/ui/offline-notice.tsx';
 export { ToastProvider, useToast } from '#core/web/ui/toast.tsx';

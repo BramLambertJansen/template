@@ -41,8 +41,9 @@ describe('skill opleveren', () => {
 const flat = (text: string): string => text.replace(/`/g, '').replace(/\s+/g, ' ');
 const SLOTREGEL =
   'Wat moet er in het spec-sjabloon, het gouden pad of een check veranderen zodat de volgende feature dit niet opnieuw betaalt?';
+// GEWIJZIGD (leerlus AC-3, eigenaarbesluit 26-11-2026, leerpunt #560): alleen het issuenummer melden, niet de tekst.
 const SLOTSTAP =
-  'Loop de signaalmomenten van deze sessie af: slotvraag, derde CI-ronde, eigenaarcorrectie (pnpm meting), blokkerende reviewbevinding (Leerpunt: ja), tweede mislukte correctiepoging. Per les: Leerpunt? Generiek: dien het in volgens het sjabloon leerpunt (gh issue create naar template.repository met --label leerpunt) en toon de tekst. Alleen voor deze app: een padregel, spec of ADR (docs/specs/, docs/adr/) in de app, geen issue. Niets: zeg "geen leerpunt".';
+  'Loop de signaalmomenten van deze sessie af: slotvraag, derde CI-ronde, eigenaarcorrectie (pnpm meting), blokkerende reviewbevinding (Leerpunt: ja), tweede mislukte correctiepoging. Per les: Leerpunt? Generiek: dien het in volgens het sjabloon leerpunt (gh issue create naar template.repository met --label leerpunt) en meld alleen het issuenummer (#<nr>), niet de tekst. Alleen voor deze app: een padregel, spec of ADR (docs/specs/, docs/adr/) in de app, geen issue. Niets: zeg "geen leerpunt".';
 const ADR_0059 = 'template/adr/0059-leerlus-van-app-naar-template.md';
 const PROTOCOL = 'docs/operations/st-09-praktijkproef.md';
 const protocol = existsSync(PROTOCOL) ? readFileSync(PROTOCOL, 'utf8') : '';

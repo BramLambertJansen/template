@@ -75,7 +75,8 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt de bestaande vo
   - `eerder` (regel, optioneel), label `Eerder`, uitleg: `Bij een terugkerende fout: eerder: #nnn. Anders leeg.`
 - Via de CLI gebruikt de agent dezelfde opbouw als GitHub een ingevuld formulier weergeeft: per veld `### <label>` met de
   waarde eronder, in de volgorde hierboven. Titel: `Leerpunt: <soort>: <één zin>`.
-- Slotstap in `opleveren` (na de bestaande slotregel), letterlijk: `Loop de signaalmomenten van deze sessie af: slotvraag, derde CI-ronde, eigenaarcorrectie (pnpm meting), blokkerende reviewbevinding (Leerpunt: ja), tweede mislukte correctiepoging. Per les: Leerpunt? Generiek: dien het in volgens het sjabloon leerpunt (gh issue create naar template.repository met --label leerpunt) en toon de tekst. Alleen voor deze app: een padregel, spec of ADR (`docs/specs/`, `docs/adr/`) in de app, geen issue. Niets: zeg "geen leerpunt".`
+- Slotstap in `opleveren` (na de bestaande slotregel), letterlijk: `Loop de signaalmomenten van deze sessie af: slotvraag, derde CI-ronde, eigenaarcorrectie (pnpm meting), blokkerende reviewbevinding (Leerpunt: ja), tweede mislukte correctiepoging. Per les: Leerpunt? Generiek: dien het in volgens het sjabloon leerpunt (gh issue create naar template.repository met --label leerpunt) en meld alleen het issuenummer (#<nr>), niet de tekst. Alleen voor deze app: een padregel, spec of ADR (`docs/specs/`, `docs/adr/`) in de app, geen issue. Niets: zeg "geen leerpunt".`
+- Laatste regel van `opleveren` (einde van stap 8), letterlijk: `Werkstraat schoon; begin een nieuwe sessie voor nieuw werk.` (eigenaarbesluit 26-11-2026, leerpunt #560).
 - Reviewer, per blokkerende bevinding de regel: `Leerpunt: ja (<soort>)` of `Leerpunt: nee`.
 - Focusvolgorde en toetsenbord: n.v.t. — geen eigen UI.
 
@@ -92,7 +93,10 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt de bestaande vo
   UX", met `gh issue create`, `--label leerpunt`, `template.repository` (sinds spec `agent-recepten`, zoals het rolhek) en de uitzondering voor een app-specifieke les
   (padregel, spec of ADR in `docs/specs/` of `docs/adr/`, geen issue). De koppen voor de CLI-tekst in de skill zijn gelijk aan de labels van het
   sjabloon, in dezelfde volgorde; de test vergelijkt beide bestanden. Ook de stopgrond (b) verwijst naar deze stap.
-  Toets: `test/rails/opleveren-skill.test.ts`
+  De slotstap meldt een ingediend leerpunt alleen met zijn issuenummer, niet met de tekst, en `opleveren` eindigt met de vaste
+  sessieregel uit "Hergebruik en UX" (eigenaarbesluit 26-11-2026, leerpunt #560); een slotstap die de tekst van het leerpunt
+  laat zien of een ontbrekende sessieregel laat de test falen.
+  Toets: `test/rails/opleveren-skill.test.ts`, `test/rails/opleveren-leerpunt-melding.test.ts`
 - **leerlus/AC-4** — `.claude/agents/reviewer.md` vraagt per blokkerende bevinding de regel `Leerpunt: ja (<soort>)` of
   `Leerpunt: nee`, met dezelfde soortenlijst als het sjabloon (de test vergelijkt).
 - **leerlus/AC-5** — Rolhek, hoofdsessie: `gh issue create` met `--repo`/`-R` gelijk aan `template.repository`

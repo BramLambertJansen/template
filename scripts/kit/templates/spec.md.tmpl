@@ -6,7 +6,8 @@ namespace: __naam__
 # __naam__
 
 Skelet van `pnpm new:resource __naam__` (fase 1, ADR 0047). Routes, permissies en de tabel zijn afgeleid uit de naam; de
-vragen onder "Open vragen" (bewust vooraan, anders dan in `_template.md`) beantwoordt de eigenaar. Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan
+vragen onder "Open vragen" (bewust vooraan, anders dan in `_template.md`) beantwoordt de eigenaar. Elke kop blijft staan en
+heeft inhoud; is een kop niet van toepassing, schrijf dan "n.v.t. — reden" (spec spec-koppen). Ontbreekt een antwoord, dan
 vraagt de agent het. Na `goedgekeurd` maakt `pnpm new:resource __naam__ --rollen <rollen>` het contract, de 501-handlers,
 de migratie, de queries, het scherm, de route en het menu-item; de tests schrijft de tester.
 
@@ -51,8 +52,8 @@ uit "Open vragen". Index op `owner_id`. RLS aan en geforceerd.
 | PATCH | /api/__naam__/:id | __naam__:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 | DELETE | /api/__naam__/:id | __naam__:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 
-Padparameter `:id`: de tabel gebruikt een UUID. Leg vast hoe het gedeelde contract die vorm controleert en vóór de
-handler `VALIDATION` geeft. Het gegenereerde `__Naam__Id` gebruikt `brandedId` en controleert alleen lengte, geen UUID-vorm.
+Padparameter `:id`: de tabel gebruikt een UUID. Het gegenereerde contract controleert de UUID-vorm met
+`__naamCamel__IdParam` (`z.uuid().pipe(__Naam__Id)`): een ongeldige id, ook `..%2F..%2Fx`, geeft `VALIDATION` vóór de handler.
 Beschrijf bij externe aanroepen ook validatie vóór die aanroep en de foutvolgorde van eventuele voor-stappen.
 Neem gecombineerde foutgevallen als acceptatiecriteria op volgens "Padparameters en foutvolgorde" in `docs/gouden-pad.md`.
 
@@ -73,11 +74,14 @@ n.v.t. — geen externe dienst.
 Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je overneemt; `check-docs` controleert het pad.
 
 - `src/api/routes/accounts.ts` — de vorm van een route met `defineRoute`, permissie en foutcodes
+- `src/api/routes/files.ts` — eigen rij verwijderen onder RLS, en wijzigen naar analogie: `.returning()`, 0 rijen is `NOT_FOUND`
+- `src/web/features/files/files-page.tsx` — de lijst met `DataTable` en `loadMore` binnen `AsyncView`
 
 ## Hergebruik en UX
 
-- Bestaande componenten: `PageHeader`, `AsyncView`, `Table`, `ListToolbar` en `useListSearch` voor zoeken en sorteren in de
-  search params (`node scripts/kit/feiten.mjs componenten`).
+- Bestaande componenten: `PageHeader`, `AsyncView` (met `refresh`, zodat een mislukte "Meer laden" de lijst laat staan),
+  `DataTable` met `loadMore`, `ListToolbar` en `useListSearch` voor zoeken en sorteren in de search params
+  (`node scripts/kit/feiten.mjs componenten`).
 - Staten per scherm: laden, leeg, fout, bezig, gelukt, verouderd
 - Alle zichtbare tekst letterlijk: zie "Open vragen".
 - Focusvolgorde en toetsenbord:
@@ -85,8 +89,10 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
 ## Acceptatiecriteria
 
 Elk criterium eindigt met `Toets:` en het testbestand dat `__naam__/AC-n` noemt, met `(nieuw)` erachter zolang het niet
-bestaat; de bouw-PR haalt `(nieuw)` weg, dan toetst `check-docs` dat het pad bestaat en dat een test de naam noemt. Een nieuwe of gewijzigde AC zonder geldige `Toets:` maakt `pnpm ratchet` meteen rood (spec ac-toets). Is het bewijs alleen een CI-uitslag of
-een stap in de PR, dan is het geen criterium maar een regel in het Testplan.
+bestaat. Een nieuwe of gewijzigde AC zonder geldige `Toets:` maakt `pnpm ratchet` meteen rood. Noemt een test het id, dan
+is de AC gebouwd; in de PR die haar bouwt of wijzigt, moet het `Toets:`-pad dan bestaan, zonder `(nieuw)`, en het id
+noemen, anders is `pnpm ratchet` rood (spec ac-toets, AC-7). Is het bewijs alleen een CI-uitslag of een stap in de PR, dan
+is het geen criterium maar een regel in het Testplan.
 
 - **__naam__/AC-1** — Gegeven … wanneer … dan … Toets: `test/api/__naam__.int.test.ts` (nieuw)
 
@@ -102,6 +108,8 @@ een stap in de PR, dan is het geen criterium maar een regel in het Testplan.
 - Menu-item per rol in `src/web/lib/nav.ts` en de menutest in `src/web/routes.test.tsx`.
 
 ## Buiten scope
+
+<wat deze resource bewust niet doet; anders n.v.t. — reden>
 
 ## Testplan
 

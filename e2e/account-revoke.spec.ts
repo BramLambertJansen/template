@@ -62,7 +62,8 @@ test('accounts/AC-15: intrekken met bevestiging; rij weg, focus op de tabel, de 
   await expect(row).toContainText('Uitgenodigd');
 
   await row.getByRole('button', { name: 'Acties voor Ivo Intrekken' }).click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Opnieuw uitnodigen', 'Uitnodiging intrekken']);
+  // Spec privacy, deel C: `Verwijderen` staat als laatste actie bij elk account behalve het eigen, ook bij uitgenodigd.
+  await expect(page.getByRole('menuitem')).toHaveText(['Opnieuw uitnodigen', 'Uitnodiging intrekken', 'Verwijderen']);
   await expect(row.getByRole('button', { name: 'Opnieuw uitnodigen' })).toHaveCount(0);
   await axeAtBothWidths(page);
   await page.getByRole('menuitem', { name: 'Uitnodiging intrekken', exact: true }).click();

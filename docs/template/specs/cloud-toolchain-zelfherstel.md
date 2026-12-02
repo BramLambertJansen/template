@@ -80,7 +80,7 @@ Zichtbare tekst, letterlijk (één regel, `<…>` ingevuld):
 - Alles klopt, of geen cloud, of geen `startup`: geen uitvoer.
 - `feiten.mjs` in de cloud bij een afwijkende Node- of pnpm-versie (één herstelroute; vervangt de herstelteksten per
   segment en de toevoeging ", in de cloud `bash scripts/cloud-setup.sh`"):
-  `✗ toolchain ontbreekt: <reden>; <reden> → in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script", zie docs/ENVIRONMENT.md`.
+  `✗ toolchain ontbreekt: <reden>; <reden> → in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md` (leerpunt #1087).
 
 ## Ontwerp
 
@@ -233,8 +233,8 @@ Zichtbare tekst, letterlijk (één regel, `<…>` ingevuld):
   `toolchain-herstel` exit 0 en de melding op stdout, zoals `session-start`. Toets: `test/hooks/laden-parallel.test.ts` (nieuw)
 - **cloud-toolchain-zelfherstel/AC-11** — `toolchainProbleem` zonder de parameter `cloud` geeft voor elke invoer dezelfde
   tekst als vóór deze spec. Met `cloud: true` en een afwijkende Node- of pnpm-versie eindigt de melding met
-  `→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script", zie docs/ENVIRONMENT.md`,
-  staat er geen andere herstelroute in (geen `scripts/bootstrap.sh`, geen `bash scripts/cloud-setup.sh`), en ontbreekt
+  `→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md`
+  (leerpunt #1087), staat er geen andere herstelroute in (geen `scripts/bootstrap.sh`, geen `bash scripts/cloud-setup.sh`), en ontbreekt
   alleen `node_modules`, dan is de tekst gelijk aan die zonder `cloud`. `feiten.mjs` geeft `cloud` alleen mee als
   `CLAUDE_CODE_REMOTE=true`. Toets: `test/scripts/toolchain-cloudoorzaak.test.ts` (nieuw)
 - **cloud-toolchain-zelfherstel/AC-12** — `docs/ENVIRONMENT.md` zegt onder "Opzetten" dat de cache niet vervalt bij een

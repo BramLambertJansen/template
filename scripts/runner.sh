@@ -42,6 +42,7 @@ HOST_FILES=(scripts package.json pnpm-workspace.yaml .npmrc .pnpmfile.cjs mise.t
 suite="${1:-}"
 case "$suite" in
   # pgTAP eerst: die tests draaien in een teruggedraaide transactie en verwachten de verse database na de migraties.
+  # Ook na een rode pgTAP draait runner (de integratietests); de suite faalt daarna met een overzicht (zie de lus onderaan).
   db) services=(test-pgtap runner) ;;
   ui) services=(ui-runner) ;;
   # Uitvoer naar .runner-output/gen; scripts/db-generate.sh zet die op zijn plek.
@@ -270,11 +271,20 @@ cleanup() {
 trap cleanup EXIT
 compose down --volumes --remove-orphans >/dev/null 2>&1 || true
 pull_images
+# db draait door na een rode dienst (leerpunt #1080): pgTAP rolt elke test terug, dus de integratietests krijgen dezelfde
+# verse database en één CI-ronde toont alle fouten. gen, gen-volgorde en ui blijven fail-fast (gen-schema volgt op
+# gen-snapshot).
+red=()
 for service in "${services[@]}"; do
   if ! compose run --rm --build "$service"; then
     # Eerst laten zien waarom (migraties, pooler, Mailpit), dan pas opruimen via de trap.
     printf '\n✗ %s faalde. Logs van de testdiensten:\n' "$service" >&2
     compose logs --no-color --tail=60 test-db test-migrate test-pooler test-mailpit >&2 || true
-    exit 1
+    [[ "$suite" == "db" ]] || exit 1
+    red+=("$service")
   fi
 done
+if ((${#red[@]} > 0)); then
+  printf '\n✗ rood: %s\n' "${red[*]}" >&2
+  exit 1
+fi
