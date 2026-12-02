@@ -21,6 +21,10 @@ n.v.t. — geen database.
 
 n.v.t. — geen routes.
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/leesbudget.mjs` — vergelijken met `git merge-base origin/main HEAD` en het gedrag zonder basis (`zonderBasis`)

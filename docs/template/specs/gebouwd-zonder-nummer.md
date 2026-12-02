@@ -26,6 +26,18 @@ door ADR 0104 vervalt, staat hieronder in de vervallen-vorm. AC-16 en verder zij
 - **Eigenaar:** de merge is het besluit, zoals nu. Een app zet haar oude `gebouwd`-regels om wanneer ze wil.
 - **CI:** `check:docs` (via `pnpm ratchet`) en `check:roadmap` in `gate:fast` toetsen de PR die de stand verandert.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen database; alleen scripts onder `scripts/kit/` en tests.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-routes.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/check-docs.mjs` — `acViolations` (regel 6: id-herkenning, `dekt`, `vervallenAcs`), `doodPadViolations`
@@ -249,7 +261,7 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
   `docsKrimp` lokaal en in CI de strikte overtreding `docs:normen:geen-basis` met de tekst uit spec gate-basis en
   bevat `docsMeldingen` geen melding zonder basis meer, houdt `check:roadmap` zijn bestaande melding
   `roadmap:basis`, en geven AC-16, AC-22, AC-23 en AC-25 dezelfde uitslag als met merge-base.
-  Toets: `test/rails/ac-dekking-basis.test.ts` (nieuw)
+  Toets: `test/rails/ac-dekking-basis.test.ts`
 - **gebouwd-zonder-nummer/AC-27** — Gegeven de repo na de bouw, wanneer een test de boom leest, dan bestaan
   `scripts/kit/vergeten-gebouwd.mjs` (vervallen) en `test/rails/vergeten-gebouwd.test.ts` (vervallen) niet, noemt het
   kopcommentaar van `scripts/kit/check-docs.mjs` geen regel 18 en geen `vergeten-gebouwd`, heeft geen bestand in

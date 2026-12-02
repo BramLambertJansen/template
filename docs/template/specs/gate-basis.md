@@ -17,6 +17,18 @@ Geen gebruikersrollen: scripts in `pnpm ratchet`, `pnpm check:roadmap` en `pnpm 
 `gate:fast`, CI). Wie een gate draait, ziet bij een ontbrekende basis per check één rode regel met de oorzaak en het
 commando dat haar oplost.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen database; alleen scripts onder `scripts/kit/` en tests.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-routes.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/check-migrations.mjs` — `vergelijkingspunt`: merge-base, en op main de eerste ouder van HEAD (leerpunt
