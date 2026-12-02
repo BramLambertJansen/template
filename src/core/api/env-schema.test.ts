@@ -139,6 +139,24 @@ describe('readEnv (uitbreidingsplek voor de app, ADR 0040)', () => {
 
     expect(() => readEnv(z.object({ APP_FEATURE_LIMIT: z.coerce.number().int() }))).toThrow('APP_FEATURE_LIMIT');
   });
+
+  // Bevinding readenv-empty-string-inconsistent: zelfde regel als het coreschema (`KEY=` in een .env-bestand telt als niet gezet).
+  test('een lege waarde telt als niet gezet, zoals in het coreschema', () => {
+    vi.stubEnv('FILES_LOCAL_DIR', '');
+
+    expect(readEnv(z.object({ FILES_LOCAL_DIR: z.string().min(1).optional() }))).toStrictEqual({
+      FILES_LOCAL_DIR: undefined,
+    });
+  });
+
+  test('een lege verplichte app-variabele faalt als ontbrekend, ook in de schemafunctie', () => {
+    vi.stubEnv('APP_ENV', 'local');
+    vi.stubEnv('APP_FEATURE_LIMIT', '');
+
+    expect(() => readEnv(() => z.object({ APP_FEATURE_LIMIT: z.coerce.number().int() }))).toThrow(
+      /APP_FEATURE_LIMIT: .*(?:expected number|NaN)/,
+    );
+  });
 });
 
 describe('WEB_DIR (productie-image, ADR 0049)', () => {
