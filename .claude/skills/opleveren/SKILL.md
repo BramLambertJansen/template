@@ -56,7 +56,8 @@ Feiten nu:
 Een PR die een beschermd pad raakt (padtabel; `node scripts/kit/feiten.mjs pad <pad>`) merget de eigenaar met de knop op
 GitHub: open de PR onder zijn account, meld hem en wacht. Ander werk (ADR 0069, ADR 0093) merget de hoofdsessie, alleen zo:
 
-1. De PR raakt geen beschermd pad en de verplichte checks zijn groen op de head (het script toetst beide).
+1. De PR raakt geen eigenaarpad en geen statusregel van een spec, en de verplichte checks zijn groen op de head (het script
+   toetst alle drie).
 2. Een verse reviewer keurde precies de head goed, na elke push opnieuw (afspraak; het script toetst dit niet meer), ook na
    het bijhalen van `main` of een roadmapvinkje (CI-lus stap 4). Keurde hij goed "onder voorbehoud van runnerchecks", dan
    merget de eigenaar, niet `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
