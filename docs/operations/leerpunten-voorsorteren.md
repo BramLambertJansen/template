@@ -25,7 +25,7 @@ geen branches, commits of PR's. De eigenaar beslist; jij sorteert alleen voor.
    - **Schrappen of vereenvoudigen**: elk issue met die plek, alleen in deze bak (nooit "Klein"); gesorteerd op de gemeten
      winst uit `Meting:`, met per issue of `Overname:` het gedekte risico echt opvangt.
    - **Klein**: beperkte fix binnen bestaand gedrag, niet kritiek; een agent kan het oppakken en zelf mergen als de PR geen
-     beschermd pad raakt (padtabel, ADR 0093) en de checks groen zijn, met een test die op de basis faalt.
+     eigenaarpad en geen statusregel van een spec raakt (framework R-REPO-01, ADR 0093) en de checks groen zijn, met een test die op de basis faalt.
    - **Besluit nodig**: de eigenaar moet eerst kiezen; noem de keuze in één zin.
    - **Kritiek**: raakt auth, rolhek, hooks, bewaking, gates, ruleset of overige core; eigenaarmerge nodig, in een app eerst een besluit-PR.
 5. Noem herhalingen: issues met `eerder: #nnn`, en issues die over hetzelfde mechanisme gaan zonder die verwijzing. Zet

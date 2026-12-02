@@ -28,7 +28,7 @@ describe('app-padtabel/AC-10 feiten.mjs pad met het app-bestand', () => {
 
     expect(uit.status).toBe(0);
     expect(uit.stdout).toBe(
-      'payments/x.ts: schrijven voorReview (payments/** (app)), besluit besluit-pr (payments/** (app))\n',
+      'payments/x.ts: schrijven voorReview (payments/** (app)), besluit besluit-pr (payments/** (app)), merge eigenaar\n',
     );
   });
 
@@ -36,7 +36,9 @@ describe('app-padtabel/AC-10 feiten.mjs pad met het app-bestand', () => {
     const uit = feitenPad('payments/x.ts', {});
 
     expect(uit.status).toBe(0);
-    expect(uit.stdout).toBe('payments/x.ts: schrijven vrij (standaard), besluit eigenaar (standaard)\n');
+    expect(uit.stdout).toBe(
+      'payments/x.ts: schrijven vrij (standaard), besluit eigenaar (standaard), merge hoofdsessie\n',
+    );
   });
 
   test('app-padtabel/AC-10: een templaterij blijft zonder (app); zonder app-bestand en met een app-bestand', () => {
@@ -54,7 +56,7 @@ describe('app-padtabel/AC-10 feiten.mjs pad met het app-bestand', () => {
 
     expect(uit.status).toBe(0);
     expect(uit.stdout).toBe(
-      'src/core/api/x.ts: schrijven gate (src/core/**), besluit besluit-pr (src/core/api/** (app))\n',
+      'src/core/api/x.ts: schrijven gate (src/core/**), besluit besluit-pr (src/core/api/** (app)), merge eigenaar\n',
     );
   });
 

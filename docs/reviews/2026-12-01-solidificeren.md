@@ -144,7 +144,8 @@ Besluiten van de eigenaar op 1 december 2026 (in de sessie; de merge van de werk
 - **B3** Ja, volg ADR 0090: geen aparte tester buiten risicowerk (WP16).
 - **B4** Alleen de agent `reviewer` telt als review (WP9a).
 - **B5** Nee: `build` blijft alleen in CI; het register en `feiten.mjs gates` noemen expliciet wat alleen in CI draait (WP12).
-- **B6** Nog open.
+- **B6** De eigenaar legde de keuze bij de hoofdsessie, met stabiliteit voorop. DataTable met `loadMore` wordt het
+  standaardlijstpatroon (WP7, spec [resource-generator](../template/specs/resource-generator.md)). TextLink blijft open voor WP15.
 - Dynamische SQL die uit stukken wordt samengevoegd (#1077): nu niet, roadmap-item.
 - Volgorde: WP1, WP3, WP4+5, WP6 eerst (#1069, #1071, #1077, #1072); daarna WP2, WP7, WP11+12 en WP9a+WP16.
 
