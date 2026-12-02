@@ -7,6 +7,8 @@ Herzien: 2026-11-12 (#696): door ADR 0089 punt 2 en 5, punt 1, de ruleset eist p
 Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Herzien: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 3 en 7, punt 4: de uitzondering
 "een statusregel met geldig bewijs" vervalt; Gevolgen: het `gebouwd`-bewijs van `pnpm docs:status` bestaat niet meer
+Herzien: 2026-12-01: punt 5, alleen de agent `reviewer` telt als review, een ad-hoc subagent niet (besluit B4 van de eigenaar
+in de review van 2026-12-01, R-ROL-05)
 
 Vult [0045](0045-railwerk.md), [0057](0057-risicogestuurde-werkstraat.md) en [0062](0062-spec-en-bouw-in-een-pr.md) aan; die blijven gelden.
 
@@ -47,9 +49,9 @@ en een tekst die handhaving claimt die niet bestaat, laat een agent zelf control
    zoals nu, aan architect en hoofdsessie (R-WERK-08). Een nieuwe test toevoegen blijft vrij. Voor de hoofdsessie, de architect en de tester verandert niets;
    R-ROL-01 zegt dat nu ook voor de hoofdsessie (een bestaande test alleen volgens R-TEST-02, met reden in de PR).
    `new-resource` noemt in beide meldingen R-WERK-08.
-5. **Een verse reviewer-subagent telt als onafhankelijke review**, bij licht en bij volledig werk: schone context, geen eigen
-   werk in die context, en het rolhek laat hem alleen lezen (R-ROL-04). Dat geldt ook voor een ad-hoc subagent die aan die
-   eisen voldoet (`CLAUDE.md`). Bij kritiek werk (0062 punt 2) reviewt de eigenaar daarnaast inhoudelijk vóór de merge.
+5. **Een verse agent `reviewer` telt als onafhankelijke review**, bij licht en bij volledig werk: schone context, geen eigen
+   werk in die context, en het rolhek laat hem alleen lezen (R-ROL-04). Een ad-hoc subagent telt niet: hij is onderzoek,
+   want hij slaat de SubagentStop-gate van de reviewer over (rapport en runnerbewijs). Bij kritiek werk (0062 punt 2) reviewt de eigenaar daarnaast inhoudelijk vóór de merge.
    Zelfreview telt nooit, een rolnaam is geen reviewbewijs, en niemand claimt afgedwongen onafhankelijkheid: het rolhek is
    een vangnet (R-ROL-10).
 

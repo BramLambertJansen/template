@@ -207,6 +207,8 @@ test('de migraties in db/migrations zijn groen, en zonder `owner to app_definer`
     'db/migrations/20261201120000_export_me.sql:10: app.export_me',
     // GEWIJZIGD (spec privacy, deel C): nieuwe definer-functie app.delete_account.
     'db/migrations/20261201130000_delete_account.sql:12: app.delete_account',
+    'db/migrations/20261202120000_file_deletion_jobs.sql:13: app.claim_file_deletions',
+    'db/migrations/20261202120000_file_deletion_jobs.sql:43: app.finish_file_deletion',
   ]);
 });
 

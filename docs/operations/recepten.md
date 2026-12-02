@@ -5,7 +5,8 @@ De commando's die werken, per runtime: lokaal (Claude Code op een eigen machine)
 Spec: [agent-recepten](../template/specs/agent-recepten.md). `pnpm ratchet` toetst elk commando hier tegen het rolhek en
 `permissions.deny` (`docs:recept-rolhek`).
 
-Elk commando is één Bash-aanroep: geen pipe, `&&` of redirect erachter. Plaatshouders staan tussen `<` en `>`. `idem` betekent:
+Elk commando is één Bash-aanroep: geen pipe, `&&` of redirect erachter, behalve de startvorm van de rij "Nieuwe branch": die
+eist het rolhek met `&&` in één aanroep. Plaatshouders staan tussen `<` en `>`. `idem` betekent:
 gelijk aan Lokaal.
 
 Ook de codeblokken in `docs/**` en `.claude/skills/**` komen door het rolhek: `test/rails/docs-codeblok-rolhek.test.ts`
@@ -16,6 +17,7 @@ Ook de codeblokken in `docs/**` en `.claude/skills/**` komen door het rolhek: `t
 | Taak | Lokaal | Cloud |
 |---|---|---|
 | Feiten over de repo | `node scripts/kit/feiten.mjs <sectie>` | idem |
+| Nieuwe branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | idem |
 | Commit | `git commit -F <bestand>` | idem |
 | Push | `git push origin HEAD` | idem |
 | PR openen | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head de werkbranch, base `main`) |

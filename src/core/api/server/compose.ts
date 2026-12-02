@@ -32,7 +32,7 @@ import { guardWithUser } from '../outbound/index.ts';
 import type { FileLimits } from '../../shared/limits.ts';
 import { createLocalFileStorage } from '../storage/local.ts';
 import type { FileStorage } from '../storage/port.ts';
-import { createFileService } from '../storage/service.ts';
+import { createFileService, type FileService } from '../storage/service.ts';
 
 // De koppeling tussen de core-onderdelen van de server (spec create-server, ADR 0040): omgeving, mail, auth, readiness,
 // dev-login, de SPA, starten en stoppen. De app geeft alleen mee wat van haar is (ServerConfig); de onderdelen met een
@@ -70,6 +70,11 @@ export interface ServerFilesConfig {
   readonly localDir?: string;
 }
 
+// Wat de functievorm van ServerConfig.jobs krijgt.
+export interface ServerJobsDeps {
+  readonly files?: FileService;
+}
+
 // Wat van de app is (R-LAAG-02: als argument, core importeert niets uit de app).
 export interface ServerConfig<Services, Name extends string> {
   readonly appName: string;
@@ -80,8 +85,9 @@ export interface ServerConfig<Services, Name extends string> {
   readonly loginRequiresMfa: (withUser: WithUser) => (userId: string) => Promise<boolean>;
   readonly createServices: (auth: Auth) => Services;
   readonly buildApp: (deps: ServerAppDeps<Services>) => App;
-  // Achtergrondtaken van de app (spec achtergrondtaken, ADR 0050): nummers vanaf 100; ze draaien naast de core-taken.
-  readonly jobs?: readonly JobDefinition[];
+  // Achtergrondtaken van de app (spec achtergrondtaken, ADR 0050): nummers vanaf 100; ze draaien naast de core-taken. Als
+  // functie krijgt hij de FileService van composeFiles (dezelfde als buildApp), of geen zonder files (spec bestandsopslag, deel C).
+  readonly jobs?: readonly JobDefinition[] | ((deps: ServerJobsDeps) => readonly JobDefinition[]);
   readonly files?: ServerFilesConfig;
 }
 
@@ -127,6 +133,14 @@ function composeFiles(files: ServerFilesConfig, env: Env): FilesConfig {
     appOrigin: env.appOrigin,
   });
   return { service: createFileService(local), limits, devRoute: local.devRoute };
+}
+
+function appJobDefinitions(
+  jobs: ServerConfig<unknown, string>['jobs'],
+  files: FilesConfig | undefined,
+): readonly JobDefinition[] {
+  if (typeof jobs !== 'function') return jobs ?? [];
+  return jobs(files === undefined ? {} : { files: files.service });
 }
 
 // Met WEB_DIR (de containerimage) serveert dezelfde server de SPA op dezelfde origin (ADR 0049); lokaal doet Vite dat.
@@ -205,6 +219,8 @@ export function composeServer<Services, Name extends string>(
     loginRequiresMfa: config.loginRequiresMfa(withUser),
   });
 
+  // Eén FileService voor buildApp en de taken van de app.
+  const files = config.files === undefined ? undefined : composeFiles(config.files, env);
   // Het register van taken faalt bij opstart, vóór de server (spec achtergrondtaken, AC-24).
   const jobDefinitions = {
     core: coreJobs({
@@ -213,11 +229,10 @@ export function composeServer<Services, Name extends string>(
       // De worker van de mail-outbox verstuurt met dezelfde auth (spec mail-outbox, deel B).
       sendCoreMail: (mail) => sendCoreMail(auth, mail),
     }),
-    app: config.jobs ?? [],
+    app: appJobDefinitions(config.jobs, files),
   };
   validateJobs(jobDefinitions);
 
-  const files = config.files === undefined ? undefined : composeFiles(config.files, env);
   const app = config.buildApp({
     appOrigin: env.appOrigin,
     auth: authGateway(auth),
