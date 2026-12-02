@@ -61,13 +61,14 @@ describe('review-checklists', () => {
     expect(Buffer.byteLength(reviewer, 'utf8')).toBeLessThanOrEqual(3900);
   });
 
-  test('review-checklists AC-4: Werkwijze eist één volledige review, git diff <vorige-sha>..HEAD en herbeoordeling bij nieuw bestand, beschermd pad of rail', () => {
+  // GEWIJZIGD: "beschermd pad" is sinds WP2 geen term meer (framework R-REPO-03); de Werkwijze noemt nu een gate-pad.
+  test('review-checklists AC-4: Werkwijze eist één volledige review, git diff <vorige-sha>..HEAD en herbeoordeling bij nieuw bestand, gate-pad of rail', () => {
     expect(existsSync(DOC), `${DOC} ontbreekt`).toBe(true);
     const werkwijze = secties(doc).find((s) => s.kop === 'Werkwijze')?.body ?? '';
     expect(werkwijze).toContain('één volledige review');
     expect(werkwijze).toContain('git diff <vorige-sha>..HEAD');
     expect(werkwijze).toMatch(/nieuw bestand/i);
-    expect(werkwijze).toMatch(/beschermd pad/i);
+    expect(werkwijze).toMatch(/gate-pad/i);
     expect(werkwijze).toMatch(/rail/i);
     expect(werkwijze).toMatch(/opnieuw een volledige review/i);
   });
