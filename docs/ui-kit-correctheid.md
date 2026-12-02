@@ -38,7 +38,8 @@ Geef de fout van de mutatie door aan ConfirmDialog; de dialoog toont hem zelf, m
 
 AsyncView houdt bij een oneindige query (`useInfiniteQuery`) de geladen rijen vast als alleen de volgende pagina faalt.
 Onder de inhoud verschijnt "Meer laden is niet gelukt." met de fouttekst, de foutreferentie en "Opnieuw proberen", dat
-alleen die pagina ophaalt (`src/core/web/ui/async-view.tsx`). De feature hoeft niets te doen. Een mislukte
+alleen die pagina ophaalt (`src/core/web/ui/async-view.tsx`). Met `refresh` staat de fout in de verouderd-melding van
+`refresh`, en ook die "Opnieuw proberen" haalt alleen de volgende pagina op. De feature hoeft niets te doen. Een mislukte
 achtergrondverversing volgt nog steeds `refresh` (`docs/ui-ux-patterns.md`).
 
 ## Standaardteksten

@@ -17,7 +17,9 @@ interface AsyncViewProps<Data> {
 }
 
 // Een oneindige lijst waarvan alleen de volgende pagina faalde: de geladen pagina's staan nog in data (TanStack v5), dus
-// blijft de lijst staan met eronder een melding die alleen die pagina opnieuw ophaalt (fetchNextPage, niet refetch).
+// blijft de lijst staan met eronder een melding die alleen die pagina opnieuw ophaalt (fetchNextPage, niet refetch). Met
+// refresh toont de verouderd-melding de fout (resource-generator/AC-6); haar "Opnieuw proberen" haalt dan ook alleen die
+// pagina op.
 function nextPageFailed<Data>(query: AsyncViewProps<Data>['query']): query is UseInfiniteQueryResult<Data> {
   return 'isFetchNextPageError' in query && query.isFetchNextPageError && query.data !== undefined;
 }
@@ -42,10 +44,12 @@ function RefreshStatus<Data>({
   query,
   refresh,
   failed,
+  nextPage,
 }: {
   readonly query: AsyncViewProps<Data>['query'];
   readonly refresh: NonNullable<AsyncViewProps<Data>['refresh']>;
   readonly failed: boolean;
+  readonly nextPage: boolean;
 }) {
   const errorText = useErrorText();
   return (
@@ -59,7 +63,11 @@ function RefreshStatus<Data>({
             {refresh.staleLabel} {errorText(query.error)}
           </p>
           <ErrorReference error={query.error} />
-          <Button variant="outline" busy={query.isFetching} onClick={() => void query.refetch()}>
+          <Button
+            variant="outline"
+            busy={query.isFetching}
+            onClick={() => void (nextPage && 'fetchNextPage' in query ? query.fetchNextPage() : query.refetch())}
+          >
             {uiTexts.retry}
           </Button>
         </div>
@@ -108,12 +116,12 @@ export function AsyncView<Data>({
   return (
     <>
       {refresh === undefined ? null : (
-        <RefreshStatus query={query} refresh={refresh} failed={query.isError && !nextPage} />
+        <RefreshStatus query={query} refresh={refresh} failed={query.isError} nextPage={nextPage} />
       )}
       {isEmpty?.(query.data) === true
         ? (emptyContent ?? <p className="text-sm text-muted-foreground">{emptyText}</p>)
         : children(query.data)}
-      {nextPage ? <NextPageError query={query} /> : null}
+      {nextPage && refresh === undefined ? <NextPageError query={query} /> : null}
     </>
   );
 }

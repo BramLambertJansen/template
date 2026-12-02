@@ -46,7 +46,9 @@ N.v.t. — bestaande componenten en schermen, geen nieuwe API, permissie of fout
   die tekst; geeft hij `undefined`, dan de tekst bij de foutcode. Toets: `src/core/web/ui/confirm-dialog-error.test.tsx`
 - **web-kit-correctheid/AC-6** — Gegeven een oneindige query waarvan een volgende pagina faalt, dan blijven de geladen
   rijen staan met eronder een alert "Meer laden is niet gelukt." plus de fouttekst, de foutreferentie en "Opnieuw
-  proberen", dat alleen die pagina ophaalt (`fetchNextPage`); faalt de eerste pagina, dan blijft de gewone foutweergave.
+  proberen", dat alleen die pagina ophaalt (`fetchNextPage`); met `refresh` staat de fout in de bestaande verouderd-melding
+  (resource-generator/AC-6), en ook haar "Opnieuw proberen" haalt alleen die pagina op; faalt de eerste pagina, dan blijft
+  de gewone foutweergave.
   Toets: `src/core/web/ui/async-view-next-page.test.tsx`
 - **web-kit-correctheid/AC-7** — Gegeven `/bestanden` en `/account` (Sessies), wanneer verwijderen of beëindigen faalt,
   dan staat de fout in de open dialoog (niet op de inerte pagina erachter); na Annuleren en openen voor een ander bestand
@@ -73,7 +75,8 @@ N.v.t. — bestaande componenten en schermen, geen nieuwe API, permissie of fout
   `reset-link-dialog.tsx`, `revoke-invitation-dialog.tsx`.
 - **AsyncView.** Bij `isFetchNextPageError` van een oneindige query met data: children blijven staan, eronder een alert
   met `uiTexts.loadMoreFailed`, de fouttekst, `ErrorReference` en "Opnieuw proberen" (`fetchNextPage`, busy tijdens het
-  ophalen). De eigen "Meer laden" van de lijst blijft staan; beide halen dezelfde volgende pagina op. Een mislukte achtergrondverversing blijft zoals de spec `ui-ux-patterns` het vastlegt: zonder `refresh`
+  ophalen). Met `refresh` toont de verouderd-melding de fout (zoals `src/core/web/ui/async-view-meer-laden.test.tsx` op
+  `main` vastlegt) en roept haar "Opnieuw proberen" dan `fetchNextPage` aan in plaats van `refetch`. De eigen "Meer laden" van de lijst blijft staan; beide halen dezelfde volgende pagina op. Een mislukte achtergrondverversing blijft zoals de spec `ui-ux-patterns` het vastlegt: zonder `refresh`
   vervangt de foutweergave de data (bestaande test `async-view-refresh.test.tsx`), met `refresh` blijft hij staan.
 - **Teksten.** Nieuw in `src/core/web/copy/ui.ts`: `noResults` ("Geen resultaten."), `clearFilters` ("Filters wissen"),
   `loadMoreFailed` ("Meer laden is niet gelukt."). `close` bestond al. Gebruikt in `data-table.tsx`, `dialog.tsx`,

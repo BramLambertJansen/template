@@ -96,7 +96,7 @@ function ConfirmDialogExample() {
           setOpen(true);
         }}
       >
-        Account blokkeren (mislukt)
+        Bevestiging laten mislukken
       </Button>
       {done ? <p role="status">Geblokkeerd (voorbeeld)</p> : null}
       <ConfirmDialog

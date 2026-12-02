@@ -20,7 +20,9 @@ const PAGES: readonly Page[] = [
   { items: ['Cor'], next: null },
 ];
 
-function List({ load }: { load: (page: number) => Promise<Page> }) {
+const REFRESH = { refreshingLabel: 'Lijst bijwerken…', staleLabel: 'De lijst is mogelijk niet bijgewerkt.' };
+
+function List({ load, withRefresh }: { load: (page: number) => Promise<Page>; withRefresh: boolean }) {
   const query = useInfiniteQuery({
     queryKey: ['lijst'],
     queryFn: ({ pageParam }) => load(pageParam),
@@ -29,7 +31,7 @@ function List({ load }: { load: (page: number) => Promise<Page> }) {
     retry: false,
   });
   return (
-    <AsyncView query={query}>
+    <AsyncView query={query} {...(withRefresh ? { refresh: REFRESH } : {})}>
       {(data) => (
         <>
           <ul>
@@ -46,11 +48,11 @@ function List({ load }: { load: (page: number) => Promise<Page> }) {
   );
 }
 
-function show(load: (page: number) => Promise<Page>) {
+function show(load: (page: number) => Promise<Page>, withRefresh = false) {
   render(
     <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'Er ging iets mis.' }}>
       <QueryClientProvider client={new QueryClient()}>
-        <List load={load} />
+        <List load={load} withRefresh={withRefresh} />
       </QueryClientProvider>
     </ErrorTextsProvider>,
   );
@@ -94,4 +96,27 @@ test('web-kit-correctheid/AC-6: faalt de eerste pagina, dan blijft de gewone fou
 
   expect((await screen.findByRole('alert')).textContent).toContain('Er ging iets mis.');
   expect(screen.queryByRole('list')).toBeNull();
+});
+
+test('web-kit-correctheid/AC-6: met refresh toont de verouderd-melding de fout; opnieuw proberen haalt alleen de volgende pagina', async () => {
+  const calls: number[] = [];
+  let failNext = true;
+  show((page) => {
+    calls.push(page);
+    if (page === 1 && failNext) {
+      failNext = false;
+      return Promise.reject(new ApiError('INTERNAL_ERROR', 500));
+    }
+    return Promise.resolve(PAGES[page] ?? { items: [], next: null });
+  }, true);
+  expect(await names()).toStrictEqual(['Anna', 'Bert']);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Meer laden' }));
+
+  expect((await screen.findByRole('alert')).textContent).toContain(REFRESH.staleLabel);
+  expect(screen.getAllByRole('button', { name: 'Opnieuw proberen' })).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
+
+  await screen.findByText('Cor');
+  expect(calls).toStrictEqual([0, 1, 1]);
 });
