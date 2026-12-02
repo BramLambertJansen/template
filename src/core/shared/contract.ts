@@ -33,7 +33,7 @@ function isStrict(schema: z.ZodObject): boolean {
 
 // Spec route-valkuilen, punt 3: de client zet bij GET en DELETE elk veld met String(v) in de querystring en de server leest
 // alleen strings. Een blad (geen optional, default, prefault, pipe of union): null als het kan, anders zijn soort.
-function leafSoort(schema: z.core.$ZodType): string | null {
+function leafKind(schema: z.core.$ZodType): string | null {
   if (schema instanceof z.core.$ZodString) return null;
   if (schema instanceof z.core.$ZodEnum)
     return Object.values(schema._zod.def.entries).every((v) => typeof v === 'string') ? null : 'enum';
@@ -46,31 +46,31 @@ function leafSoort(schema: z.core.$ZodType): string | null {
 
 // De soort van het eerste knooppunt dat niet als querystring kan, of null: pakt optional, default en prefault uit, volgt
 // de opties van een union in volgorde en de invoerkant van een pipe.
-function querySoort(schema: z.core.$ZodType): string | null {
+function queryKind(schema: z.core.$ZodType): string | null {
   if (
     schema instanceof z.core.$ZodOptional ||
     schema instanceof z.core.$ZodDefault ||
     schema instanceof z.core.$ZodPrefault
   )
-    return querySoort(schema._zod.def.innerType);
-  if (schema instanceof z.core.$ZodPipe) return querySoort(schema._zod.def.in);
-  if (!(schema instanceof z.core.$ZodUnion)) return leafSoort(schema);
+    return queryKind(schema._zod.def.innerType);
+  if (schema instanceof z.core.$ZodPipe) return queryKind(schema._zod.def.in);
+  if (!(schema instanceof z.core.$ZodUnion)) return leafKind(schema);
   for (const option of schema._zod.def.options) {
-    const soort = querySoort(option);
-    if (soort !== null) return soort;
+    const kind = queryKind(option);
+    if (kind !== null) return kind;
   }
   return null;
 }
 
 function assertQueryInput(contract: Pick<Contract, 'method' | 'path' | 'input'>): void {
   if (contract.method !== 'GET' && contract.method !== 'DELETE') return;
-  for (const veld of Object.keys(contract.input.shape)) {
-    const schema: unknown = contract.input.shape[veld];
+  for (const field of Object.keys(contract.input.shape)) {
+    const schema: unknown = contract.input.shape[field];
     if (!(schema instanceof z.core.$ZodType)) continue;
-    const soort = querySoort(schema);
-    if (soort === null) continue;
+    const kind = queryKind(schema);
+    if (kind === null) continue;
     throw new Error(
-      `${contract.method} ${contract.path}: queryveld '${veld}' kan niet als querystring (${soort}); gebruik z.string(), z.enum(), z.coerce.number() of z.stringbool()`,
+      `${contract.method} ${contract.path}: queryveld '${field}' kan niet als querystring (${kind}); gebruik z.string(), z.enum(), z.coerce.number() of z.stringbool()`,
     );
   }
 }
