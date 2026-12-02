@@ -1,0 +1,277 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+
+// Register van de vereiste checks (docs/template/specs/vereiste-checks.md): wat lokaal draait en wat alleen in CI.
+// De module wordt getypeerd geladen: `vereisteChecks` bestaat nog niet, dan faalt een assertie en geen import of typecheck.
+interface VereisteCheck {
+  check: string;
+  lokaal: string | null;
+  alleenCi: string | null;
+}
+interface Gate {
+  script: string;
+  bewaakt: string;
+  snel: boolean;
+}
+interface GatesModule {
+  gates: readonly Gate[];
+  vereisteChecks?: readonly VereisteCheck[];
+}
+const register = unsafeCast<GatesModule>(
+  await import('../../scripts/kit/gates.mjs'),
+  'dynamische import; de vorm staat in GatesModule',
+);
+const vereist: readonly VereisteCheck[] = register.vereisteChecks ?? [];
+
+const ROOT = path.join(import.meta.dirname, '../..');
+const lees = (bestand: string): string => readFileSync(path.join(ROOT, bestand), 'utf8');
+const BEWIJS = 'pnpm pr:verify <nr> op de head-SHA (R-CI-08)';
+
+function requiredChecks(): string[] {
+  const json: unknown = JSON.parse(lees('.claude/decisions.json'));
+  if (typeof json !== 'object' || json === null || !('requiredChecks' in json) || !Array.isArray(json.requiredChecks))
+    throw new Error('decisions.json zonder requiredChecks');
+  return json.requiredChecks.filter((naam): naam is string => typeof naam === 'string');
+}
+
+function packageScripts(): string[] {
+  const json: unknown = JSON.parse(lees('package.json'));
+  if (typeof json !== 'object' || json === null || !('scripts' in json) || typeof json.scripts !== 'object')
+    throw new Error('package.json zonder scripts');
+  return Object.keys(json.scripts ?? {});
+}
+
+/** Wat er afwijkt tussen de checks van het register en `requiredChecks`: leeg = gelijk, in dezelfde volgorde. */
+function afwijking(registerChecks: readonly string[], verplicht: readonly string[]): string[] {
+  const afwijkend: string[] = [];
+  for (const naam of verplicht) if (!registerChecks.includes(naam)) afwijkend.push(`ontbreekt: ${naam}`);
+  for (const naam of registerChecks) if (!verplicht.includes(naam)) afwijkend.push(`te veel: ${naam}`);
+  if (afwijkend.length === 0 && registerChecks.join('|') !== verplicht.join('|')) afwijkend.push('volgorde');
+  return afwijkend;
+}
+
+/** Het tekstblok van één job in ci.yml (van `  <naam>:` tot de volgende job op inspringing 2). */
+function jobBlok(ci: string, naam: string): string {
+  const begin = ci.search(new RegExp(`^ {2}${naam}:\\s*$`, 'm'));
+  if (begin === -1) return '';
+  const rest = ci.slice(begin + 1);
+  const volgende = rest.search(/^ {2}[\w-]+:\s*$/m);
+  return volgende === -1 ? rest : rest.slice(0, volgende);
+}
+
+describe('vereiste-checks/AC-1: het register volgt requiredChecks', () => {
+  test('vereiste-checks/AC-1 gates.mjs exporteert vereisteChecks met precies de checks uit requiredChecks, in volgorde', () => {
+    expect(register.vereisteChecks).toBeDefined();
+    expect(
+      afwijking(
+        vereist.map((rij) => rij.check),
+        requiredChecks(),
+      ),
+    ).toStrictEqual([]);
+  });
+
+  test('vereiste-checks/AC-1 de vergelijking vangt een ontbrekende, een extra en een verwisselde check', () => {
+    const verplicht = ['gate:fast', 'gate:slow', 'secrets'];
+    expect(afwijking(['gate:fast', 'gate:slow'], verplicht)).toStrictEqual(['ontbreekt: secrets']);
+    expect(afwijking([...verplicht, 'nieuw'], verplicht)).toStrictEqual(['te veel: nieuw']);
+    expect(afwijking(['gate:slow', 'gate:fast', 'secrets'], verplicht)).toStrictEqual(['volgorde']);
+    expect(afwijking(verplicht, verplicht)).toStrictEqual([]);
+  });
+
+  test('vereiste-checks/AC-1 elke rij heeft precies de velden check, lokaal en alleenCi', () => {
+    expect(vereist.length).toBeGreaterThan(0);
+    for (const rij of vereist) expect(Object.keys(rij).toSorted()).toStrictEqual(['alleenCi', 'check', 'lokaal']);
+  });
+
+  test('vereiste-checks/AC-1 elk lokaal commando begint met pnpm <script> en dat script staat in package.json', () => {
+    const scripts = packageScripts();
+    const lokaal = vereist.flatMap((rij) => (rij.lokaal === null ? [] : [rij.lokaal]));
+    expect(lokaal.length).toBeGreaterThan(0);
+    for (const commando of lokaal) {
+      const script = /^pnpm ([\w:-]+)/.exec(commando)?.[1];
+      expect(script, commando).toBeDefined();
+      expect(scripts, commando).toContain(script);
+    }
+  });
+
+  test('vereiste-checks/AC-1 de indeling: lokaal of alleen in CI per check zoals de spec ze noemt', () => {
+    const rij = (check: string) => vereist.find((kandidaat) => kandidaat.check === check);
+    expect(rij('gate:fast')?.lokaal).toBe('pnpm gate:fast');
+    expect(rij('gate:slow')?.lokaal).toMatch(/^pnpm gate:slow/);
+    expect(rij('gate:slow')?.alleenCi).toBeNull();
+    expect(rij('check:new-resource')?.lokaal).toBe('pnpm check:new-resource');
+    for (const check of [
+      'secrets',
+      'image',
+      'check-core',
+      'codeql (javascript-typescript)',
+      'codeql (actions)',
+      'osv-scanner',
+      'leerpunt-bewijs',
+    ]) {
+      expect(rij(check)?.lokaal, check).toBeNull();
+      expect(rij(check)?.alleenCi, check).not.toBeNull();
+    }
+  });
+
+  test('vereiste-checks/AC-1 gate:fast noemt pnpm build en kooi.mjs --proef als alleen CI, check:new-resource de kooi-proef', () => {
+    const fast = vereist.find((rij) => rij.check === 'gate:fast')?.alleenCi ?? '';
+    const resource = vereist.find((rij) => rij.check === 'check:new-resource')?.alleenCi ?? '';
+    expect(fast).toContain('pnpm build');
+    expect(fast).toContain('kooi.mjs --proef');
+    expect(resource).toContain('kooi.mjs --proef');
+  });
+
+  test('vereiste-checks/AC-1 ci.yml draait pnpm build in het deel checks en de kooi-proef in beide jobs', () => {
+    const ci = lees('.github/workflows/ci.yml');
+    const fast = jobBlok(ci, 'gate-fast-part');
+    const resource = jobBlok(ci, 'new-resource-part');
+    expect(fast).toMatch(/- if: matrix\.deel == 'checks'\n\s+run: pnpm build\n/);
+    expect(fast).toContain('node scripts/kit/kooi.mjs --proef');
+    expect(resource).toContain('node scripts/kit/kooi.mjs --proef');
+    expect(resource).not.toContain('pnpm build');
+  });
+
+  test('vereiste-checks/AC-1 jobBlok vindt geen stap die in een andere job staat', () => {
+    expect(jobBlok('jobs:\n  a:\n    x: 1\n  b:\n    run: pnpm build\n', 'a')).not.toContain('pnpm build');
+    expect(jobBlok('jobs:\n  a:\n    x: 1\n', 'bestaat-niet')).toBe('');
+  });
+});
+
+describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
+  function feiten(...args: string[]): string {
+    const result = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'gates', ...args], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
+    expect(result.status, result.stderr).toBe(0);
+    return result.stdout;
+  }
+
+  function regel(check: string, rij: VereisteCheck | undefined): string {
+    if (rij === undefined) return `onbekend: ${check}`;
+    if (rij.lokaal === null) return `- vereist ${check} · alleen CI · bewijs: ${BEWIJS}`;
+    if (rij.alleenCi === null) return `- vereist ${check} · lokaal: ${rij.lokaal}`;
+    return `- vereist ${check} · lokaal: ${rij.lokaal} · alleen in CI: ${rij.alleenCi}; bewijs: ${BEWIJS}`;
+  }
+
+  test('vereiste-checks/AC-2 na de gates staat per vereiste check precies één regel, in de vorm uit de spec', () => {
+    const regels = feiten().split('\n');
+    const vereisteRegels = regels.filter((r) => r.startsWith('- vereist '));
+    expect(vereisteRegels).toStrictEqual(
+      requiredChecks().map((check) =>
+        regel(
+          check,
+          vereist.find((r) => r.check === check),
+        ),
+      ),
+    );
+    const eersteVereist = regels.findIndex((r) => r.startsWith('- vereist '));
+    const laatsteGate = regels.findLastIndex((r) => r.startsWith('- pnpm '));
+    expect(eersteVereist).toBeGreaterThan(laatsteGate);
+  });
+
+  test('vereiste-checks/AC-2 een regel met lokaal commando zegt niet alleen CI, een regel zonder wel, met pr:verify', () => {
+    const vereisteRegels = feiten()
+      .split('\n')
+      .filter((r) => r.startsWith('- vereist '));
+    const gateSlow = vereisteRegels.find((r) => r.startsWith('- vereist gate:slow · '));
+    const secrets = vereisteRegels.find((r) => r.startsWith('- vereist secrets · '));
+    expect(gateSlow).toContain('lokaal: pnpm gate:slow');
+    expect(gateSlow).not.toContain('alleen CI');
+    expect(gateSlow).not.toContain('pnpm pr:verify');
+    expect(secrets).toBe(`- vereist secrets · alleen CI · bewijs: ${BEWIJS}`);
+  });
+
+  test('vereiste-checks/AC-2 de regel van gate:fast noemt pnpm build en eindigt op het bewijs via pr:verify', () => {
+    const fast = feiten()
+      .split('\n')
+      .find((r) => r.startsWith('- vereist gate:fast · '));
+    expect(fast).toContain('lokaal: pnpm gate:fast');
+    expect(fast).toContain('pnpm build');
+    expect(fast?.endsWith(`· alleen in CI: ${fast.split('· alleen in CI: ')[1] ?? ''}`)).toBe(true);
+    expect(fast).toMatch(/; bewijs: pnpm pr:verify <nr> op de head-SHA \(R-CI-08\)$/);
+  });
+
+  test('vereiste-checks/AC-2 de gaterijen in de tekst blijven gelijk aan nu', () => {
+    const gaterijen = feiten()
+      .split('\n')
+      .filter((r) => r.startsWith('- pnpm '));
+    expect(gaterijen).toStrictEqual(
+      register.gates.map((gate) => `- pnpm ${gate.script} · ${gate.snel ? 'snel' : 'traag'} · ${gate.bewaakt}`),
+    );
+  });
+
+  test('vereiste-checks/AC-2 --json is één array: de gaterijen ongewijzigd, daarna per vereiste check een rij met precies vijf velden', () => {
+    const json: unknown = JSON.parse(feiten('--json'));
+    const rijen: unknown = typeof json === 'object' && json !== null && 'gates' in json ? json.gates : undefined;
+    expect(Array.isArray(rijen)).toBe(true);
+    const lijst = Array.isArray(rijen)
+      ? unsafeCast<Record<string, unknown>[]>(rijen, 'zojuist als array getoetst')
+      : [];
+    const gaterijen = lijst.filter((rij) => rij['soort'] !== 'vereist');
+    expect(gaterijen).toStrictEqual(
+      register.gates.map((gate) => ({
+        script: `pnpm ${gate.script}`,
+        soort: gate.snel ? 'snel' : 'traag',
+        bewaakt: gate.bewaakt,
+      })),
+    );
+    expect(lijst.slice(0, gaterijen.length)).toStrictEqual(gaterijen);
+    const vereisteRijen = lijst.slice(gaterijen.length);
+    expect(vereisteRijen).toStrictEqual(
+      requiredChecks().map((check) => {
+        const rij = vereist.find((kandidaat) => kandidaat.check === check);
+        return { soort: 'vereist', check, lokaal: rij?.lokaal, alleenCi: rij?.alleenCi, bewijs: BEWIJS };
+      }),
+    );
+    for (const rij of vereisteRijen)
+      expect(Object.keys(rij).toSorted()).toStrictEqual(['alleenCi', 'bewijs', 'check', 'lokaal', 'soort']);
+  });
+
+  test('vereiste-checks/AC-2 de regelvorm van de test zelf: een ontbrekende registerrij is nooit gelijk aan een geldige regel', () => {
+    expect(regel('secrets', undefined)).not.toBe(`- vereist secrets · alleen CI · bewijs: ${BEWIJS}`);
+  });
+});
+
+describe('vereiste-checks/AC-3: docs/dod.md eerste punt onder Altijd', () => {
+  function eerstePunt(dod: string): string {
+    const na = dod.split(/^## Altijd\s*$/m)[1] ?? '';
+    return na.split('\n').find((r) => r.startsWith('- [ ] ')) ?? '';
+  }
+
+  /** Wat het punt tekortkomt tegenover de spec; leeg = in orde. */
+  function tekort(punt: string): string[] {
+    const eis: [string, boolean][] = [
+      [
+        'lokaal draaien van vereiste checks met een lokaal commando',
+        /lokaal/.test(punt) && /vereiste checks?/.test(punt),
+      ],
+      ['verwijzing naar feiten.mjs gates', punt.includes('node scripts/kit/feiten.mjs gates')],
+      ['bewijs met pr:verify op de head-SHA', /pnpm pr:verify <nr>[^.]*head-SHA/.test(punt)],
+      ['de oude zin is weg', !punt.includes('Voer elke vereiste check uit die al bestaat')],
+      ['geslaagde uitslag', punt.includes('geslaagde uitslag')],
+      ['akkoord van de eigenaar', punt.includes('akkoord')],
+      ['uitzondering open roadmap-item', punt.includes('nog niet bestaat') && punt.includes('(`[ ]`)')],
+      ['regel over docs/roadmap.md', punt.includes('`docs/roadmap.md` is een beschermd pad')],
+    ];
+    return eis.filter(([, ok]) => !ok).map(([naam]) => naam);
+  }
+
+  test('vereiste-checks/AC-3 het eerste punt onder Altijd voldoet aan de spec en behoudt de rest', () => {
+    const punt = eerstePunt(lees('docs/dod.md'));
+    expect(punt).toContain('requiredChecks');
+    expect(tekort(punt)).toStrictEqual([]);
+  });
+
+  test('vereiste-checks/AC-3 de toets vangt het oude punt en een punt zonder verwijzing naar feiten.mjs gates', () => {
+    const oud =
+      '- [ ] Vereiste checks zijn precies `requiredChecks`. Voer elke vereiste check uit die al bestaat, noteer de geslaagde uitslag; akkoord van de eigenaar; nog niet bestaat (`[ ]`); `docs/roadmap.md` is een beschermd pad.';
+    expect(tekort(oud)).toContain('de oude zin is weg');
+    expect(tekort(oud)).toContain('verwijzing naar feiten.mjs gates');
+    expect(tekort(oud)).toContain('bewijs met pr:verify op de head-SHA');
+  });
+});

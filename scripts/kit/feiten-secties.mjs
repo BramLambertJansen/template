@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dekkingVanSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { boomWerkmap } from './ac-dekking.mjs';
 import { VERWIJZING } from './check-roadmap.mjs';
-import { gates } from './gates.mjs';
+import { BEWIJS, gates, vereisteChecks, vereisteRegel } from './gates.mjs';
 import {
   adrOverzicht,
   componentenTekst,
@@ -309,9 +309,22 @@ export function plain(load) {
 
 /** De secties uit code; ze lezen altijd de werkmap. @type {Record<string, () => Promise<Result> | Result>} */
 export const codeSecties = {
-  gates: plain(() =>
-    gates.map(({ script, bewaakt, snel }) => ({ script: `pnpm ${script}`, soort: snel ? 'snel' : 'traag', bewaakt })),
-  ),
+  // Eerst de gates, dan per vereiste check één rij (spec vereiste-checks); de tekst van een vereiste check heeft een eigen vorm.
+  gates: () => {
+    const rijen = gates.map(({ script, bewaakt, snel }) => ({
+      script: `pnpm ${script}`,
+      soort: snel ? 'snel' : 'traag',
+      bewaakt,
+    }));
+    const vereist = vereisteChecks.map(({ check, lokaal, alleenCi }) => ({
+      soort: 'vereist',
+      check,
+      lokaal,
+      alleenCi,
+      bewijs: BEWIJS,
+    }));
+    return { json: [...rijen, ...vereist], inhoud: [...rijen, ...vereisteChecks.map(vereisteRegel)] };
+  },
   migraties: plain(migrations),
   routes: plain(routes),
   permissies: plain(permissies),

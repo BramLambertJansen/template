@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence.ts';
 import { draaiRulesetScript as run, requiredChecks, ruimGhStubOp } from './helpers/gh-stub.ts';
 
 // scripts/github-ruleset.sh (docs/nieuwe-app.md, fase 6.2): de ruleset `main` voor een app-repo, met `gh` als stub.
@@ -240,5 +241,46 @@ describe('scripts/github-ruleset.sh', () => {
 
       expect([status, stderr.includes('Gebruik:'), aanroepen]).toStrictEqual([2, true, []]);
     }
+  });
+});
+
+describe('vereiste-checks/AC-5: de runner staat in R-CI-01 en in elke workflow', () => {
+  const RUNNER = 'ubuntu-26.04';
+
+  function runners(bron: string): string[] {
+    return [...bron.matchAll(/^\s*runs-on:\s*(\S+)\s*$/gm)].map(([, naam = '']) => naam);
+  }
+
+  function regelRCI01(): string {
+    const framework = readFileSync(path.join(ROOT, 'docs/framework.md'), 'utf8');
+    return framework.split('\n').find((regel) => regel.startsWith('- **R-CI-01**')) ?? '';
+  }
+
+  test('vereiste-checks/AC-5 R-CI-01 noemt de runner ubuntu-26.04 en geen andere Ubuntu-versie', () => {
+    const regel = regelRCI01();
+    expect(regel).toContain(`runner \`${RUNNER}\``);
+    expectAbsent(regel, /ubuntu-(?!26\.04)\d/, {
+      recognizes: ['ubuntu-24.04', 'ubuntu-22.04'],
+      allows: ['ubuntu-26.04'],
+    });
+  });
+
+  test('vereiste-checks/AC-5 elke runs-on in .github/workflows/*.yml is precies ubuntu-26.04', () => {
+    const bestanden = readdirSync(WORKFLOWS).filter((bestand) => bestand.endsWith('.yml'));
+    expect(bestanden.length).toBeGreaterThan(0);
+    for (const bestand of bestanden) {
+      const gevonden = runners(readFileSync(path.join(WORKFLOWS, bestand), 'utf8'));
+      expect(gevonden.length, bestand).toBeGreaterThan(0);
+      expect(new Set(gevonden), bestand).toStrictEqual(new Set([RUNNER]));
+    }
+  });
+
+  test('vereiste-checks/AC-5 de toets vangt een andere of een ontbrekende runner', () => {
+    expect(runners('jobs:\n  a:\n    runs-on: ubuntu-24.04\n  b:\n    runs-on: ubuntu-latest\n')).toStrictEqual([
+      'ubuntu-24.04',
+      'ubuntu-latest',
+    ]);
+    expect(runners('jobs:\n  a:\n    runs-on: ${{ matrix.os }}\n')).not.toContain(RUNNER);
+    expect(runners('name: x\n')).toStrictEqual([]);
   });
 });
