@@ -51,7 +51,8 @@ test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", n
   await expect(row).toContainText('Actief');
 
   await row.getByRole('button', { name: 'Acties voor Rita Reset' }).click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Resetlink sturen', 'Blokkeren', 'Deactiveren']);
+  // Spec privacy, deel C: `Verwijderen` staat als laatste actie bij elk account behalve het eigen.
+  await expect(page.getByRole('menuitem')).toHaveText(['Resetlink sturen', 'Blokkeren', 'Deactiveren', 'Verwijderen']);
   await axeAtBothWidths(page);
   await page.getByRole('menuitem', { name: 'Resetlink sturen', exact: true }).click();
 

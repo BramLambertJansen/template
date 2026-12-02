@@ -24,6 +24,7 @@ import { useAccounts } from './queries.ts';
 import type { AccountMessage } from './row-actions.tsx';
 import { AccountRow } from './account-row.tsx';
 import { RevokeInvitationHost } from './revoke-invitation-dialog.tsx';
+import { DeleteAccountHost } from './delete-account-dialog.tsx';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 
 type Account = z.output<typeof accountItem>;
@@ -121,6 +122,22 @@ function useFocusAfterRevoke(accounts: ReturnType<typeof useAccounts>) {
   };
 }
 
+// Focus na verwijderen (spec privacy, deel C): op de statusregel met de melding. Pas in een effect na de commit die de dialoog
+// weghaalt en de melding toont (de bevestiging komt uit een promise), en dan in het volgende frame (focusAfterDialog).
+function useFocusAfterDelete() {
+  const status = useRef<HTMLParagraphElement>(null);
+  const [deletions, setDeletions] = useState(0);
+  useEffect(() => {
+    if (deletions > 0) focusAfterDialog(status);
+  }, [deletions]);
+  return {
+    status,
+    deleted: () => {
+      setDeletions((count) => count + 1);
+    },
+  };
+}
+
 // Accountlijst (spec accountbeheer): laden, leeg en fout via AsyncView; "Meer laden" met de cursor; uitnodigen in een dialoog.
 export function AccountsPage() {
   const list = useListSearch();
@@ -131,6 +148,7 @@ export function AccountsPage() {
   const [inviting, setInviting] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const focus = useFocusAfterRevoke(accounts);
+  const deleteFocus = useFocusAfterDelete();
 
   return (
     <RevokeInvitationHost
@@ -139,96 +157,107 @@ export function AccountsPage() {
         focus.revoked(account.id);
       }}
     >
-      <div className="flex flex-col gap-6">
-        <PageHeader
-          title={copy.accounts.title}
-          actions={
-            <Button
-              ref={focus.invite}
-              onClick={() => {
-                setMessage(null);
-                setInviting(true);
-              }}
-            >
-              {copy.accounts.invite}
-            </Button>
-          }
-        />
-        {message === null ? null : <Notice tone={message.tone}>{message.text}</Notice>}
-        <ListToolbar
-          searchLabel={copy.accounts.search}
-          searchHint={copy.accounts.searchHint}
-          query={route.q ?? ''}
-          onQueryChange={list.setQuery}
-          filters={[
-            {
-              id: 'rol',
-              label: copy.accounts.role,
-              value: route.rol ?? '',
-              options: roleOptions,
-              onChange: (value) => {
-                list.setFilter('rol', value);
+      <DeleteAccountHost
+        onDeleted={(_account, text) => {
+          setMessage({ tone: 'info', text });
+          deleteFocus.deleted();
+        }}
+      >
+        <div className="flex flex-col gap-6">
+          <PageHeader
+            title={copy.accounts.title}
+            actions={
+              <Button
+                ref={focus.invite}
+                onClick={() => {
+                  setMessage(null);
+                  setInviting(true);
+                }}
+              >
+                {copy.accounts.invite}
+              </Button>
+            }
+          />
+          {message === null ? null : (
+            <Notice tone={message.tone} focusRef={deleteFocus.status}>
+              {message.text}
+            </Notice>
+          )}
+          <ListToolbar
+            searchLabel={copy.accounts.search}
+            searchHint={copy.accounts.searchHint}
+            query={route.q ?? ''}
+            onQueryChange={list.setQuery}
+            filters={[
+              {
+                id: 'rol',
+                label: copy.accounts.role,
+                value: route.rol ?? '',
+                options: roleOptions,
+                onChange: (value) => {
+                  list.setFilter('rol', value);
+                },
               },
-            },
-            {
-              id: 'status',
-              label: copy.accounts.status,
-              value: route.status ?? '',
-              options: statusOptions,
-              onChange: (value) => {
-                list.setFilter('status', value);
+              {
+                id: 'status',
+                label: copy.accounts.status,
+                value: route.status ?? '',
+                options: statusOptions,
+                onChange: (value) => {
+                  list.setFilter('status', value);
+                },
               },
-            },
-          ]}
-          sortLabel={copy.accounts.sort}
-          sort={route.sort ?? accountsSearch.defaultSort}
-          sortOptions={sortOptions}
-          onSortChange={list.setSort}
-          onClear={list.clear}
-        />
-        <AsyncView
-          query={accounts}
-          isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
-          emptyText={filtered ? copy.accounts.emptyFiltered : copy.accounts.empty}
-        >
-          {(data) => {
-            const rows = uniqueById(data.pages.flatMap((page) => page.items));
-            return (
-              <div className="flex min-w-0 flex-col gap-4">
-                <Text size="sm" tone="muted" aria-live="polite">
-                  {accounts.isPlaceholderData
-                    ? copy.accounts.loading
-                    : copy.accounts.shown(rows.length, accounts.hasNextPage)}
-                </Text>
-                <AccountsTable
-                  items={rows}
-                  busy={accounts.isPlaceholderData}
-                  onMessage={setMessage}
-                  regionRef={focus.region}
-                />
-                {accounts.hasNextPage ? (
-                  <div>
-                    <Button
-                      variant="outline"
-                      disabled={accounts.isFetchingNextPage}
-                      onClick={() => void accounts.fetchNextPage()}
-                    >
-                      {copy.accounts.more}
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            );
-          }}
-        </AsyncView>
-        <InviteDialog
-          open={inviting}
-          onOpenChange={setInviting}
-          onInvited={(email) => {
-            setMessage({ tone: 'info', text: copy.inviteDialog.sent(email) });
-          }}
-        />
-      </div>
+            ]}
+            sortLabel={copy.accounts.sort}
+            sort={route.sort ?? accountsSearch.defaultSort}
+            sortOptions={sortOptions}
+            onSortChange={list.setSort}
+            onClear={list.clear}
+          />
+          <AsyncView
+            query={accounts}
+            isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
+            emptyText={filtered ? copy.accounts.emptyFiltered : copy.accounts.empty}
+          >
+            {(data) => {
+              const rows = uniqueById(data.pages.flatMap((page) => page.items));
+              return (
+                <div className="flex min-w-0 flex-col gap-4">
+                  <Text size="sm" tone="muted" aria-live="polite">
+                    {accounts.isPlaceholderData
+                      ? copy.accounts.loading
+                      : copy.accounts.shown(rows.length, accounts.hasNextPage)}
+                  </Text>
+                  <AccountsTable
+                    items={rows}
+                    busy={accounts.isPlaceholderData}
+                    onMessage={setMessage}
+                    regionRef={focus.region}
+                  />
+                  {accounts.hasNextPage ? (
+                    <div>
+                      <Button
+                        variant="outline"
+                        disabled={accounts.isFetchingNextPage}
+                        onClick={() => void accounts.fetchNextPage()}
+                      >
+                        {copy.accounts.more}
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            }}
+          </AsyncView>
+          <InviteDialog
+            open={inviting}
+            onOpenChange={setInviting}
+            onInvited={(email) => {
+              setMessage({ tone: 'info', text: copy.inviteDialog.sent(email) });
+            }}
+          />
+        </div>
+      </DeleteAccountHost>
     </RevokeInvitationHost>
   );
 }

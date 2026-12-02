@@ -50,7 +50,12 @@ insert into better_auth_allowlist values
   -- Export van de eigen sessies (spec privacy, deel B, app.export_me; ADR 0051 Gevolgen).
   ('app_definer', 'SELECT', 'better_auth.session.userId'),
   ('app_definer', 'SELECT', 'better_auth.session.createdAt'),
-  ('app_definer', 'SELECT', 'better_auth.session.userAgent');
+  ('app_definer', 'SELECT', 'better_auth.session.userAgent'),
+  -- Account verwijderen (spec privacy, deel C, app.delete_account; ADR 0051 Gevolgen): precies delete op user en verification en
+  -- select op verification.value (nooit op identifier).
+  ('app_definer', 'DELETE', 'better_auth.user'),
+  ('app_definer', 'DELETE', 'better_auth.verification'),
+  ('app_definer', 'SELECT', 'better_auth.verification.value');
 
 create function pg_temp.better_auth_open() returns setof text language sql stable as $$
   with grants as (
@@ -442,7 +447,14 @@ select is(
    where not exists (
      select 1 from pg_catalog.pg_attribute att join pg_catalog.pg_class c on c.oid = att.attrelid
      where a.object = 'better_auth.' || c.relname || '.' || att.attname
-       and pg_catalog.has_column_privilege(a.rol, c.oid, att.attnum, a.recht)
+       -- has_column_privilege kent alleen kolomrechten; een case zodat een tabelrecht als DELETE er nooit in komt.
+       and case when a.recht in ('SELECT', 'INSERT', 'UPDATE', 'REFERENCES')
+             then pg_catalog.has_column_privilege(a.rol, c.oid, att.attnum, a.recht) else false end
+   ) and not exists (
+     -- Een recht op tabelniveau (DELETE op user en verification, spec privacy deel C) staat als better_auth.<tabel>.
+     select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'better_auth' and a.object = 'better_auth.' || c.relname
+       and pg_catalog.has_table_privilege(a.rol, c.oid, a.recht)
    ) and a.object <> 'schema better_auth'),
   0,
   'de allowlist beschrijft precies wat app_definer nu mag lezen (geen verouderde regels)'
