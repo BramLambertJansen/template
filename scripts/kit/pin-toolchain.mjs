@@ -132,13 +132,15 @@ export function pad({ root, platform, arch }) {
   const leeg = { exit: 0, stdout: '', stderr: '' };
   if (mapStaat(root) !== 'map') return leeg;
   const pins = leesPins(root);
-  if (!VERSIE.test(pins.node) || !VERSIE.test(pins.pnpm)) return leeg;
+  const geldigePins = VERSIE.test(pins.node) && VERSIE.test(pins.pnpm);
   const doel = path.join(root, MAP, doelNaam(pins, { platform, arch }));
-  if (isGeldig(doel, pins, { platform, arch })) return ok(`${path.join(doel, 'bin')}\n`);
+  if (geldigePins && isGeldig(doel, pins, { platform, arch })) return ok(`${path.join(doel, 'bin')}\n`);
+  // Een ongeldige pin komt hier alleen als tekst in de melding, op één regel; nooit in een pad dat de hook gebruikt.
+  const toon = (/** @type {string} */ pin) => JSON.stringify(pin).slice(1, -1);
   return {
     exit: 0,
     stdout: '',
-    stderr: `! .toolchain/ hoort niet bij de pin (Node ${pins.node}, pnpm ${pins.pnpm}); de git-hooks gebruiken PATH. Opnieuw: node scripts/kit/pin-toolchain.mjs\n`,
+    stderr: `! .toolchain/ hoort niet bij de pin (Node ${toon(pins.node)}, pnpm ${toon(pins.pnpm)}); de git-hooks gebruiken PATH. Opnieuw: node scripts/kit/pin-toolchain.mjs\n`,
   };
 }
 
@@ -283,7 +285,10 @@ function onveiligeEntry(regel) {
   if (delen === null) return regel;
   const [, soort = '', rest = ''] = delen;
   if (!['-', 'd', 'l'].includes(soort)) return rest;
-  const [naam = '', doel] = soort === 'l' ? rest.split(' -> ') : [rest];
+  const delenLink = soort === 'l' ? rest.split(' -> ') : [rest];
+  // Een naam of doel met ' -> ' maakt de regel dubbelzinnig: dan weigeren in plaats van raden.
+  if (delenLink.length > (soort === 'l' ? 2 : 1)) return rest;
+  const [naam = '', doel] = delenLink;
   if (onveiligPad(naam.replace(/\/$/, ''))) return naam;
   if (doel !== undefined && linkNaarBuiten(naam, doel)) return `${naam} -> ${doel}`;
   return null;
@@ -386,7 +391,9 @@ function bouwBin(staging, pins) {
 }
 
 /**
- * Atomisch neerzetten; een geldige doelmap van een gelijktijdige run is ook succes (spec, Ontwerp 1g).
+ * Atomisch neerzetten; een geldige doelmap van een gelijktijdige run is ook succes (spec, Ontwerp 1g). Een onvolledige
+ * doelmap voor dezelfde pin (bijvoorbeeld na een afgebroken verwijdering) wordt vervangen, zodat "Opnieuw" uit de !-regel
+ * van `pad` werkt.
  * @param {string} staging
  * @param {string} doel
  * @param {{ pins: Pins, plek: Doelplek }} verwacht
@@ -395,8 +402,13 @@ function zetNeer(staging, doel, { pins, plek }) {
   try {
     renameSync(staging, doel);
   } catch (fout) {
-    if (!isGeldig(doel, pins, plek)) throw fout;
-    rmSync(staging, { recursive: true, force: true });
+    if (isGeldig(doel, pins, plek)) {
+      rmSync(staging, { recursive: true, force: true });
+      return;
+    }
+    if (!existsSync(doel)) throw fout;
+    rmSync(doel, { recursive: true, force: true });
+    renameSync(staging, doel);
   }
 }
 

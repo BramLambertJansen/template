@@ -270,7 +270,9 @@ node node_modules/typescript/bin/tsc -b
 De buildmodus volgt de projectreferenties en controleert zo ook `rails/`. Bij een typefout geeft de compiler een diagnose
 en een exitcode ongelijk aan nul. Herstel pnpm voor de volledige pre-pushcontrole.
 
-Pre-push blijft ongewijzigd en start de volledige `pnpm gate:fast`. In de Claude Code-sandbox kan de kooi niet starten:
+Pre-push blijft ongewijzigd en start de volledige `pnpm gate:fast`; die controleert eerst of de Node op PATH bij de pin in
+`mise.toml` past. Op een branch die de Node- of pnpm-pin verhoogt, haalt `node scripts/kit/pin-toolchain.mjs` de toolchain
+van die pin voor de git-hooks (`docs/ENVIRONMENT.md`, Problemen; spec pin-toolchain). In de Claude Code-sandbox kan de kooi niet starten:
 de tests die haar nodig hebben slaan daar over, de pre-push-hook is groen en toont één regel `⚠ overgeslagen: …`
 (ADR 0088, `docs/operations/testuitvoering.md`; vóór die wijziging weigerde de hook er elke push van een agent, leerpunt #607).
 Lokaal groen met die regel is geen bewijs voor de kooi- en rolhektests; dat is alleen CI, waar overslaan rood is

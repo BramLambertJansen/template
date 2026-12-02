@@ -1,5 +1,5 @@
 ---
-status: voorstel
+status: goedgekeurd
 namespace: pin-toolchain
 ---
 
@@ -267,8 +267,9 @@ Geen UI. Hergebruik: de pinlezers en `passend` uit `scripts/kit/toolchain.mjs`, 
 - Bestandswandelingen die niet via `git ls-files` lopen (`pnpm ratchet`, depcruise, `check:catalogus`): de bouwer
   controleert dat ze `.toolchain/` niet lezen.
 - `docs/ENVIRONMENT.md` (Problemen, twee koppen), `docs/operations/agent-doorloop.md` als die de pushroute beschrijft,
-  `CHANGELOG.md` en `docs/template-changelog.md` (een app krijgt het met een template-update), `docs/roadmap.md` met #1087
-  als aanleiding.
+  een fragment in `docs/template-changelog.d/` voor `docs/template-changelog.md` (een app krijgt het met een
+  template-update; `CHANGELOG.md` is van de app). Geen roadmap-item: leerpunt #1087 is de aanleiding, en een item zet
+  alleen de eigenaar (R-PRINC-08).
 - Leerpunt #1087 sluiten met verwijzing naar het bewijs op `main`.
 - `pnpm ratchet`, `pnpm test:unit`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`.
 
