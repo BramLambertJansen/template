@@ -232,6 +232,14 @@ hierboven), C bouwt op B en D op C, en elk deel houdt zijn eigen acceptatiecrite
 n.v.t. — geen routes, permissies of foutcodes. Databasefouten van een taak gaan niet naar een client: ze worden gelogd. 22023 en 42501
 uit de functies zijn fouten in de servercode.
 
+## Koppeling
+
+n.v.t. — geen externe dienst; de taken draaien in het eigen proces tegen de eigen database.
+
+## Kopieer de vorm van
+
+n.v.t. — de spec is gebouwd; de vorm staat in de bestanden die "Raakt ook" en het testplan per deel noemen.
+
 ## Hergebruik en UX
 
 - **Bestaande componenten:** n.v.t. — geen scherm; de feiten (`node scripts/kit/feiten.mjs`) noemen geen component voor achtergrondtaken.
@@ -448,7 +456,7 @@ een nieuwe kolom het vraagt, `CHANGELOG.md`, `docs/roadmap.md` ST-03/ST-05 (stan
 - Indexen op `better_auth` voor het opruimen (OV-D2): pas na meting.
 - Een scherm of metriek voor taken (ST-10).
 
-## Open vragen voor de eigenaar
+## Open vragen
 
 **Eigenaarbesluit 2026-11-11 over OV-C4:** readiness hangt niet aan de jobs-verbinding; gekozen zijn (b) en (c) zoals OV-C4
 ze hieronder beschrijft: één verbinding als `app_jobs` vóór `startServer` (faalt die, dan stopt het proces) en een logregel per mislukte
