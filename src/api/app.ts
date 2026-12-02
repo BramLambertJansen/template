@@ -83,8 +83,8 @@ export interface BuildAppConfig {
   // haar config uitpakt in plaats van doorgeeft (`...config`), geeft `build` zelf door aan createApp.
   readonly build?: string;
   // Bestandsopslag (spec bestandsopslag): runServer geeft service, grenzen en (alleen local en test) de dev-route mee;
-  // tests zonder bestanden laten hem weg. Met files is ctx.services.files de service daaruit; zonder blijft die van services
-  // (createServices: zonder adapter, dus STORAGE_UNAVAILABLE).
+  // tests zonder bestanden laten hem weg. Hier alleen grenzen en dev-route: ctx.services.files komt uit services, en runServer
+  // zet dezelfde service daarin via createServices(auth, { files }) (spec create-server, AC-13).
   readonly files?: FilesConfig;
   // Exporters en verwijderaars (spec privacy). Zonder: die van de template (`src/api/privacy.ts`, exporter `bestanden`);
   // tests geven een eigen lijst mee.
@@ -94,7 +94,6 @@ export interface BuildAppConfig {
 export function buildApp(config: BuildAppConfig) {
   return createApp<AppServices>({
     ...config,
-    services: config.files === undefined ? config.services : { ...config.services, files: config.files.service },
     routes,
     roles,
     errors,

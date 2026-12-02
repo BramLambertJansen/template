@@ -32,7 +32,7 @@ import { guardWithUser } from '../outbound/index.ts';
 import type { FileLimits } from '../../shared/limits.ts';
 import { createLocalFileStorage } from '../storage/local.ts';
 import type { FileStorage } from '../storage/port.ts';
-import { createFileService } from '../storage/service.ts';
+import { createFileService, type FileService } from '../storage/service.ts';
 
 // De koppeling tussen de core-onderdelen van de server (spec create-server, ADR 0040): omgeving, mail, auth, readiness,
 // dev-login, de SPA, starten en stoppen. De app geeft alleen mee wat van haar is (ServerConfig); de onderdelen met een
@@ -78,7 +78,8 @@ export interface ServerConfig<Services, Name extends string> {
   readonly invitationMail: (invitation: Invitation) => Mail;
   // De login-policy van de app; krijgt de bewaakte withUser.
   readonly loginRequiresMfa: (withUser: WithUser) => (userId: string) => Promise<boolean>;
-  readonly createServices: (auth: Auth) => Services;
+  // deps.files: de bestandsservice uit config.files (spec create-server, AC-12); zonder config.files ontbreekt de sleutel.
+  readonly createServices: (auth: Auth, deps: { readonly files?: FileService }) => Services;
   readonly buildApp: (deps: ServerAppDeps<Services>) => App;
   // Achtergrondtaken van de app (spec achtergrondtaken, ADR 0050): nummers vanaf 100; ze draaien naast de core-taken.
   readonly jobs?: readonly JobDefinition[];
@@ -217,12 +218,14 @@ export function composeServer<Services, Name extends string>(
   };
   validateJobs(jobDefinitions);
 
+  // Eén bestandsservice voor createServices (ctx.services.files) en buildApp (grenzen en dev-route).
   const files = config.files === undefined ? undefined : composeFiles(config.files, env);
+  const services = config.createServices(auth, files === undefined ? {} : { files: files.service });
   const app = config.buildApp({
     appOrigin: env.appOrigin,
     auth: authGateway(auth),
     withUser,
-    services: config.createServices(auth),
+    services,
     log: writeJsonLine,
     ready: createReadiness(parts.pingDatabase, { timeoutMs: READY_TIMEOUT_MS, cacheMs: READY_CACHE_MS }),
     // Dev-login alleen lokaal (ADR 0043); in elke andere omgeving bestaat de route niet.

@@ -21,14 +21,23 @@ Geen wijziging: geen route, permissie of scherm verandert. Het gedrag van de dra
   - `devLogin: { roles, seedAccounts }` als één veld van het type `DevLoginConfig<Name>`, zodat TypeScript blijft afdwingen dat elke rol een seed-account heeft;
   - `invitationMail(invitation)` (de mailtekst van de app);
   - `loginRequiresMfa(withUser)` (de login-policy van de app);
-  - `createServices(auth)`;
+  - `createServices(auth, deps)` (`deps.files` sinds de uitbreiding van 2026-12-01, zie "De bestandsservice via `createServices`");
   - `buildApp(deps)`, met `deps: ServerAppDeps<Services>` = wat `buildApp` nu van `server.ts` krijgt: `appOrigin`, `auth` (gateway), `withUser`, `services`, `log`, `ready` en, alleen lokaal, `devLogin` (anders afwezig, niet `undefined`).
 - **Toetsbaar door injectie.** `src/core/api/db/index.ts` roept bij het importeren `env()` aan en maakt een pool; een module die dat importeert is zonder volledige omgeving niet te testen. Daarom twee modules:
   - `src/core/api/server/compose.ts`: `composeServer(config, env, parts)` bouwt alles en geeft `{ app, start }` terug zonder te luisteren. `parts = { withUser, pingDatabase, closeDatabase, createAuth, createMailer, startServer }`. Deze module importeert `#core/api/db` niet.
   - `src/core/api/server.ts`: `runServer(config)` leest `env()`, vult `parts` met de echte onderdelen en roept `start()` aan. `src/api/server.ts` wordt: `await runServer({ … })`.
 - **Eén auth-instantie.** `createServices`, de gateway, `devAuthSteps` (dev-login) en het sluiten van de pool gebruiken dezelfde `auth`.
+- **De bestandsservice via `createServices`** (bevinding `files-service-splice-in-buildapp`, review 2026-12-01; spec bestandsopslag).
+  `ServerConfig.createServices` wordt `(auth, deps: { readonly files?: FileService }) => Services`: `composeServer` stelt de opslag samen
+  (`composeFiles`) vóór `createServices` en geeft `files.service` mee, of `files` afwezig zonder `config.files`. De app zet hem in
+  `services.files` met `createServices(auth, deps: { readonly files?: FileService } = {})` (`src/api/services.ts`; zonder `deps`, zoals in
+  de bestaande integratietests, blijft het gedrag gelijk); `buildApp` (`src/api/app.ts`) vervangt `services.files` niet meer. Zo staat de koppeling
+  tussen de samengestelde opslag en `ctx.services.files` in core (R-LAAG-02) en niet in de app. Een app met een eigen `createServices`
+  die `deps` negeert, houdt `createFileService(undefined)` (`STORAGE_UNAVAILABLE`), net als nu zonder de vervanging in `buildApp`;
+  het changelogfragment noemt dat.
 - **Vaste waarden blijven gelijk en in core:** readiness met een probe van 2 s en een cache van 1 s, het afzenderadres `no-reply@<host van APP_ORIGIN>`, `writeJsonLine` als request-log.
-- **Ongewijzigd:** `src/api/app.ts`, `kit.ts`, `services.ts`, `login-policy.ts` en de routes. `env()` blijft de enige lezer van `process.env` (R-LAAG-08).
+- **Ongewijzigd:** `kit.ts`, `login-policy.ts` en de routes; `src/api/app.ts` en `services.ts` bleven ongewijzigd tot de uitbreiding van
+  2026-12-01 (de bestandsservice via `createServices`). `env()` blijft de enige lezer van `process.env` (R-LAAG-08).
 - **R-LAAG-06.** De regel zegt nu dat `pingDatabase()` en `closeDatabase()` alleen vanuit `src/api/server.ts` gebruikt worden; geen check dwingt dat af (dependency-cruiser werkt per module, niet per exportnaam). De plek wordt `src/core/api/server.ts`, en een lintregel dwingt het voortaan af (AC-11).
 
 ## Kopieer de vorm van
@@ -56,6 +65,14 @@ De core-test (`src/core/api/server/compose.test.ts`) gebruikt nagebootste `parts
 - **create-server/AC-10** — Vervallen door ADR 0100 (procesbewijs is geen acceptatiecriterium). Was: Alle bestaande tests blijven ongewijzigd groen. Dat de echte onderdelen in `runServer` goed zijn aangesloten, bewijzen `pnpm ui:check` (e2e tegen de echte server, met inloggen, uitnodigen en de dev-login) en de job `image`; dat kan geen unit-test.
 - **create-server/AC-11**: Een ESLint-regel (`no-restricted-imports` op de namen `pingDatabase` en `closeDatabase`) weigert een import van die twee buiten `src/core/api/server.ts` en `src/core/api/db/**`; een fixture-test laat zien dat een import elders faalt en dat de toegestane plekken slagen.
 
+- **create-server/AC-12**: Met `config.files` roept `composeServer` `createServices` precies één keer aan met dezelfde `auth` en
+  `{ files }`, waarin `files` dezelfde instantie is als het `files.service` in het argument van `buildApp`; zonder `config.files`
+  ontbreekt de sleutel `files` in het tweede argument. Toets: `src/core/api/server/compose-files.test.ts`
+- **create-server/AC-13**: In de app: `createServices(auth, { files })` geeft `services.files` = die service; `createServices(auth)`
+  geeft een service zonder adapter (`ensureAvailable()` gooit `STORAGE_UNAVAILABLE`). `buildApp` met een stub-service A in
+  `services.files` en een andere service B in `files.service`: een bestandsroute (`GET /api/files`) gebruikt A, niet B.
+  Toets: `src/api/services-files.test.ts` (unit, nep-`withUser`)
+
 ## Raakt ook
 
 - Risicowerk: de koppeling bepaalt of de dev-login bestaat (alleen lokaal) en welke geheimen en adressen auth krijgt. Aparte tester.
@@ -63,6 +80,9 @@ De core-test (`src/core/api/server/compose.test.ts`) gebruikt nagebootste `parts
 - Nieuw: `src/core/api/server.ts`, `src/core/api/server/compose.ts`, `src/core/api/server/compose.test.ts`, de test van AC-1. Gewijzigd: `src/api/server.ts`.
 - Commentaar dat `src/api/server.ts` als plek van de koppeling noemt en onwaar wordt: `src/core/api/auth/auth.ts`, `src/core/api/db/index.ts`, `src/core/api/dev/login-as.ts`, `src/core/api/http/serve.ts`, `src/core/api/env.ts`.
 - Docs: `docs/framework.md` R-LAAG-06 en R-LAAG-02 met hun spiegels in `.claude/rules/`, `AGENTS.md` (noemt `src/api/server.ts` als ingang), ADR 0040 (regel erbij: de app-zone bevat configuratie en registraties, geen koppeling tussen core-onderdelen; de merge van deze PR is dat besluit), `CHANGELOG.md` (release-notitie: een app vervangt haar `server.ts`).
+- AC-12 en AC-13 (review 2026-12-01): `src/core/api/server/compose.ts`, `src/api/services.ts`, `src/api/app.ts`, de commentaren daar
+  en in `docs/gouden-pad.md` ("Bestanden", Wiring), en een changelogfragment met een notitie voor een app met een eigen
+  `createServices` of `buildApp`. Spec bestandsopslag verandert niet van gedrag: `ctx.services.files` blijft de samengestelde service.
 - `Dockerfile`, `package.json` (`pnpm start`) en `scripts/dev.mjs` blijven `src/api/server.ts` starten. Tests die het pad als beschermd pad noemen veranderen niet: het bestand blijft bestaan, en de keuze voor de dev-login verhuist naar `src/core/**`, dat net zo beschermd is.
 
 ## Buiten scope
