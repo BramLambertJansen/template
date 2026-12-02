@@ -544,6 +544,8 @@ export default defineConfig(
     '.claude/worktrees/',
     // Lokale kopie van de hooks van main (anker, R-ROL-09); de bron rails/hooks/ wordt wel gelint.
     '.claude/hooks/.cache/',
+    // Toolchain van de branch-pin (scripts/kit/pin-toolchain.mjs, spec pin-toolchain): gehaalde Node en pnpm, geen eigen code.
+    '.toolchain/',
     'test/rails/fixtures/',
     // Gegenereerd door @tanstack/router-plugin (vite.config.ts); niet bewerken.
     'src/web/routeTree.gen.ts',

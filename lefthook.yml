@@ -1,5 +1,8 @@
 # Git-hooks (framework §4, Feedbacklus). scripts/bootstrap.sh installeert ze (`pnpm exec lefthook install`).
 # Overslaan (--no-verify, LEFTHOOK=0) is verboden; CI draait dezelfde checks.
+# rc: lefthook laadt dit bestand in elke hook vóór de jobs; alleen met een geldige .toolchain/ (spec pin-toolchain) zet het
+# de toolchain van de branch-pin vóór op PATH, anders verandert er niets.
+rc: scripts/kit/hook-toolchain.sh
 pre-commit:
   piped: true
   jobs:

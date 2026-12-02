@@ -81,6 +81,7 @@ Zichtbare tekst, letterlijk (één regel, `<…>` ingevuld):
 - `feiten.mjs` in de cloud bij een afwijkende Node- of pnpm-versie (één herstelroute; vervangt de herstelteksten per
   segment en de toevoeging ", in de cloud `bash scripts/cloud-setup.sh`"):
   `✗ toolchain ontbreekt: <reden>; <reden> → in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script", zie docs/ENVIRONMENT.md`.
+  Herzien: 2026-12-02: vervangen door de tekst met beide routes uit spec [pin-toolchain](pin-toolchain.md), Hergebruik en UX.
 
 ## Ontwerp
 
@@ -237,6 +238,8 @@ Zichtbare tekst, letterlijk (één regel, `<…>` ingevuld):
   staat er geen andere herstelroute in (geen `scripts/bootstrap.sh`, geen `bash scripts/cloud-setup.sh`), en ontbreekt
   alleen `node_modules`, dan is de tekst gelijk aan die zonder `cloud`. `feiten.mjs` geeft `cloud` alleen mee als
   `CLAUDE_CODE_REMOTE=true`. Toets: `test/scripts/toolchain-cloudoorzaak.test.ts` (nieuw)
+  Herzien: 2026-12-02: de cloudtekst noemt nu beide routes, op `main` en op een branch met een pin-bump; de letterlijke tekst
+  staat in spec [pin-toolchain](pin-toolchain.md) (Hergebruik en UX, AC-18). De rest van dit AC blijft.
 - **cloud-toolchain-zelfherstel/AC-12** — `docs/ENVIRONMENT.md` zegt onder "Opzetten" dat de cache niet vervalt bij een
   pin-bump en dat de startup-hook dan herstelt als de invoer gelijk is aan `main`, en "Problemen" heeft een kop voor
   `✗ toolchain ontbreekt` in de cloud met de oorzaak (cache van vóór een pin-bump), de regels van de hook en het herstel

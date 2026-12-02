@@ -10,7 +10,7 @@ import path from 'node:path';
  * @param {string} node
  * @param {string} verwacht
  */
-function passend(node, verwacht) {
+export function passend(node, verwacht) {
   const delen = (/** @type {string} */ versie) => versie.replace(/^v/, '').split('.').map(Number);
   const [major = 0, ...rest] = delen(node);
   const [wantMajor = 0, ...wantRest] = delen(verwacht);
@@ -23,10 +23,10 @@ function passend(node, verwacht) {
 }
 
 const BOOTSTRAP = '`scripts/bootstrap.sh`';
-// Spec cloud-toolchain-zelfherstel/AC-11: in de cloud is een afwijkende versie vrijwel altijd een omgevingscache van vóór een
-// pin-bump; één herstelroute in plaats van een route per segment.
+// Spec cloud-toolchain-zelfherstel/AC-11, herzien door spec pin-toolchain/AC-18: in de cloud is een afwijkende versie op main
+// een omgevingscache van vóór een pin-bump, op een branch met een pin-bump de pin van die branch; één regel met beide routes.
 const CLOUD_OORZAAK =
-  '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script", zie docs/ENVIRONMENT.md';
+  '→ in de cloud: op main een omgevingscache van vóór een pin-bump (start een nieuwe sessie, de startup-hook herstelt het, of de eigenaar wijzigt het veld "Setup script"); op een branch met een pin-bump: node scripts/kit/pin-toolchain.mjs, daarna node scripts/kit/pin-toolchain.mjs exec -- node scripts/kit/feiten.mjs; zie docs/ENVIRONMENT.md';
 const WORKTREE_INSTALL = '`node scripts/kit/worktree-install.mjs`';
 
 /**
@@ -56,7 +56,7 @@ function setupProbleem(problemen, { worktree, cloud: inCloud }) {
  * @returns {Probleem[]}
  */
 function nodeProblemen({ node, miseToml, nodeModules }) {
-  const verwacht = /^node\s*=\s*"([^"]+)"/m.exec(miseToml)?.[1];
+  const verwacht = nodePin(miseToml);
   /** @type {Probleem[]} */
   const problemen = [];
   if (verwacht !== undefined && !passend(node, verwacht))
@@ -78,17 +78,34 @@ export function toolchainProbleem({ node, miseToml, nodeModules, worktree = fals
   return problemen.length === 0 ? null : setupProbleem(problemen, { worktree, cloud });
 }
 
-/** @param {string} root */
-function pnpmPin(root) {
+/**
+ * De Node-pin uit de tekst van mise.toml (`node = "<pin>"`), ongecontroleerd; undefined zonder regel.
+ * @param {string} miseToml
+ */
+export function nodePin(miseToml) {
+  return /^node\s*=\s*"([^"]+)"/m.exec(miseToml)?.[1];
+}
+
+/**
+ * De waarde na `pnpm@` in `packageManager` van package.json, ongecontroleerd; null zonder leesbare pnpm-waarde.
+ * @param {string} root
+ */
+export function pnpmPinRuw(root) {
   try {
     /** @type {unknown} */
     const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
     if (typeof pkg !== 'object' || pkg === null || !('packageManager' in pkg) || typeof pkg.packageManager !== 'string')
       return null;
-    return /^pnpm@((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/.exec(pkg.packageManager)?.[1] ?? null;
+    return pkg.packageManager.startsWith('pnpm@') ? pkg.packageManager.slice('pnpm@'.length) : null;
   } catch {
     return null;
   }
+}
+
+/** @param {string} root */
+export function pnpmPin(root) {
+  const ruw = pnpmPinRuw(root);
+  return ruw !== null && /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(ruw) ? ruw : null;
 }
 
 /**

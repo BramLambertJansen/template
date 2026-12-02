@@ -1,4 +1,6 @@
 node_modules/
+# Toolchain van de branch-pin (scripts/kit/pin-toolchain.mjs, spec pin-toolchain).
+/.toolchain/
 dist/
 coverage/
 playwright-report/

@@ -9,10 +9,26 @@
 // test:unit) en `test-1`/`test-2` (elk de helft van test:unit via `vitest --shard`). Zonder `--deel` draait alles.
 import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { stripVTControlCharacters } from 'node:util';
 import { gates } from './gates.mjs';
 import { weinigGeheugen } from './geheugen.mjs';
+import { nodePin, passend } from './toolchain.mjs';
+
+/**
+ * Voorcontrole (spec pin-toolchain/AC-12): de Node van dit proces tegen de pin in mise.toml, puur en zonder proces. Eén regel
+ * in plaats van tientallen rode tests op een branch die de pin verhoogt; null als hij past of er geen pin is.
+ * @param {string} node
+ * @param {string} miseToml
+ * @returns {string | null}
+ */
+export function nodeVoorcontrole(node, miseToml) {
+  const pin = nodePin(miseToml);
+  if (pin === undefined || passend(node, pin)) return null;
+  return `✗ Node ${node} op PATH past niet bij de pin ${pin} (mise.toml): node scripts/kit/pin-toolchain.mjs haalt de toolchain van deze branch, zie docs/ENVIRONMENT.md, Problemen`;
+}
 
 /** @typedef {{ script: string, code: number, output: string, seconds: number }} Uitslag */
 /** @typedef {{ scripts: readonly string[], args: Readonly<Record<string, readonly string[]>> }} Deel */
@@ -187,7 +203,14 @@ export function deelUitArgs(argv) {
 }
 
 if (import.meta.main) {
-  // Eerst de deelkeuze: een onbekend deel stopt zonder andere uitvoer (ci-in-delen AC-4), ook bij weinig geheugen.
+  // Eerst de toolchain (spec pin-toolchain/AC-12): past de Node niet bij de pin, dan start geen enkele gate.
+  const mise = path.join(import.meta.dirname, '../../mise.toml');
+  const toolchain = nodeVoorcontrole(process.version, existsSync(mise) ? readFileSync(mise, 'utf8') : '');
+  if (toolchain !== null) {
+    console.error(toolchain);
+    process.exit(1);
+  }
+  // Dan de deelkeuze: een onbekend deel stopt zonder andere uitvoer (ci-in-delen AC-4), ook bij weinig geheugen.
   const keuze = deelUitArgs(process.argv.slice(2));
   if (keuze !== null && keuze.deel === null) {
     console.error(`✗ gate:fast: onbekend deel ${keuze.naam}; kies ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' of ')}`);

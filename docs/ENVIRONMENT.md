@@ -316,7 +316,8 @@ vastgesteld. Of `gh api` lokaal een prompt geeft, is niet gemeten.
   `scripts/cloud-setup.sh`.
 - **Toolchain installeren vanuit de sessie lukt niet**: in de gemeten sessie met actieve sandbox was `~/.local`
   alleen-lezen (spec `cloud-zelfinstallatie`, M2); `bash scripts/cloud-setup.sh` vanuit de Bash-tool kan de toolchain daar
-  dan niet neerzetten. Stel het veld van de omgeving in (Opzetten) en start een nieuwe sessie.
+  dan niet neerzetten. Stel het veld van de omgeving in (Opzetten) en start een nieuwe sessie. Verhoogt de branch zelf de
+  pin van Node of pnpm, dan helpt een nieuwe sessie niet: zie de koppen over een pin-bump onderaan.
 - **`✗ mise ophalen van github.com mislukt`** (of een download van de terugval): geen netwerk. Controleer dat netwerktoegang
   op Trusted staat. Meldt curl `Failed to connect to localhost port 3128`, dan antwoordt de proxy uit `HTTPS_PROXY` niet.
 - **`✗ pnpm install mislukt (exit <n>): waarschijnlijk geen netwerk`**: de uitvoer van pnpm noemt `ERR_PNPM_FETCH_`,
@@ -388,4 +389,36 @@ in de context van de start, of niets als alles klopt:
 
 Herstel: start een nieuwe sessie op een branch gelijk aan `main`; de hook herstelt dan bij de start. Blijvend: de eigenaar
 wijzigt het veld "Setup script" van de omgeving (bijvoorbeeld een regel commentaar erbij), zodat de cache vervalt en het
-script opnieuw draait. Vanuit de Bash-tool lukt herstel niet (`~/.local` is daar alleen-lezen, zie hierboven).
+script opnieuw draait. Vanuit de Bash-tool lukt herstel niet (`~/.local` is daar alleen-lezen, zie hierboven). Op een
+branch die de pin zelf verhoogt, geldt de route van de volgende kop: `feiten.mjs` noemt in de cloud beide routes.
+
+### `✗ Node <versie> op PATH past niet bij de pin <pin> (mise.toml)`, bij `git push` op een branch met een pin-bump
+
+`gate:fast` (de pre-push-hook) controleert eerst de Node op PATH tegen `mise.toml` (`scripts/kit/gate-fast.mjs`, spec
+[pin-toolchain](template/specs/pin-toolchain.md)). Op een branch die de Node-pin verhoogt, heeft een cloudsessie nog de
+Node van `main`: de omgeving installeert de pins van `main`, en een nieuwe sessie lost het niet op, want de startup-hook
+herstelt niet op een branch waarvan de installatie-invoer afwijkt van `main` (ADR 0112). `--no-verify` blijft verboden.
+Cloudroute voor een pin-bump:
+
+1. `node scripts/kit/pin-toolchain.mjs`, in de cloud met `nodejs.org` en `registry.npmjs.org` als toegestane hosts. Het
+   haalt Node (SHA256 uit `SHASUMS256.txt` van dezelfde release) en pnpm (sha512 uit `dist.integrity`) van de pin naar
+   `.toolchain/` in de werkmap (genegeerd door git). Het rc-bestand van lefthook (`scripts/kit/hook-toolchain.sh`) zet die
+   toolchain vóór op PATH van elke git-hook zolang hij bij de pin hoort; zonder `.toolchain/` verandert er niets.
+2. Noemt de uitvoer `! node_modules is niet geïnstalleerd met pnpm <pin>` (bij een pnpm-bump):
+   `node scripts/kit/pin-toolchain.mjs exec -- node scripts/kit/pnpm-installeer.mjs --modus werkmap`. Dat haalt de
+   hele boom opnieuw via `registry.npmjs.org`, want de store staat in de werkmap.
+3. `git push origin HEAD` zoals altijd. Andere commando's met de nieuwe toolchain:
+   `node scripts/kit/pin-toolchain.mjs exec -- <commando>`, bijvoorbeeld `exec -- node scripts/kit/feiten.mjs`.
+
+Past de Node van PATH later weer bij de pin (na de merge op `main`), dan blijft `.toolchain/` tot de volgende pin-wijziging;
+een run van het commando ruimt hem dan op. `pad` meldt `! .toolchain/ hoort niet bij de pin …` als de map bij een oudere
+pin hoort; de hooks gebruiken dan gewoon PATH.
+
+### `ERR_PNPM_PRIVATE_INSTALL_CREATE` in een pnpm-job van een git-hook, op een branch met een pin-bump
+
+De branch verhoogt `packageManager`; de pnpm op PATH (van `main`) wil naar die versie wisselen en die onder `~/.local`
+installeren, dat in de Bash-sandbox alleen-lezen is. Een nieuwe sessie lost het niet op (de startup-hook herstelt niet op
+een branch met een afwijkende pin, ADR 0112). Volg de cloudroute van de vorige kop: `node scripts/kit/pin-toolchain.mjs`
+met `nodejs.org` en `registry.npmjs.org` als toegestane hosts, daarna
+`node scripts/kit/pin-toolchain.mjs exec -- node scripts/kit/pnpm-installeer.mjs --modus werkmap` (de hele boom opnieuw
+via `registry.npmjs.org`), daarna commit en push zoals altijd.

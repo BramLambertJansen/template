@@ -18,6 +18,8 @@ const skipReporter = './test/setup/skip-reporter.ts';
 export default defineConfig({
   plugins: [catalogusIndex(import.meta.dirname)],
   ...(runnerCache === undefined ? {} : { cacheDir: runnerCache }),
+  // De toolchain van de branch-pin (spec pin-toolchain) valt buiten elke include; de watcher volgt zijn duizenden bestanden niet.
+  server: { watch: { ignored: ['**/.toolchain/**'] } },
   test: {
     // Begrens de gezamenlijke unit-/DOM-belasting, ook op hosts met veel CPU's; bij weinig geheugen of hoge CPU-last hooguit
     // twee (#866), bij beide samen één (#1000).
