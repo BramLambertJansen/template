@@ -58,9 +58,7 @@ GitHub: open de PR onder zijn account, meld hem en wacht. Ander werk (ADR 0069, 
 
 1. De PR raakt geen eigenaarpad en geen statusregel van een spec, en de verplichte checks zijn groen op de head (het script
    toetst alle drie).
-2. Een verse reviewer keurde precies de head goed, na elke push opnieuw (afspraak; het script toetst dit niet meer), ook na
-   het bijhalen van `main` of een roadmapvinkje (CI-lus stap 4). Keurde hij goed "onder voorbehoud van runnerchecks", dan
-   merget de eigenaar, niet `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
+2. Een verse reviewer keurde precies de head goed, na elke push opnieuw (afspraak; het script toetst dit niet meer).
 3. Threads zijn opgelost; een externe review is geen voorwaarde. Een verwerkte botbevinding beantwoord je in het gesprek
    (`gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>`); na de push met de fix sluit
    `pnpm pr:resolve <nr>` elk beantwoord en verouderd botgesprek (ADR 0098). Elk ander open gesprek sluit de eigenaar.
