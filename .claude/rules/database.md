@@ -54,11 +54,12 @@ als `app_migrator` en wordt alleen in `test/` gemaakt).
 alleen in de vorm van R-DB-17. `db/tests/migratiepoorten.sql`: alleen de schema's `public`, `app`, `better_auth` en `tap`, elke
 FK naar `better_auth."user"` met `on delete cascade` of `set null`, unieke policynamen (spec migratiepoorten).
 `pnpm check:snapshot` (snapshot-vergelijking, in `gate:slow`) en `check-policies` (elke policy een pgTAP-assert op naam, in `pnpm test:db`).
-
-## Besloten, nog niet gebouwd
-
-Gebouwd (ST-05 deel C): `app.delete_account` (klasse `client`, `db/migrations/20261201130000_delete_account.sql`;
-R-PRIV-02, R-DB-14). Gebouwd in ST-03: rol `app_jobs`
+ST-05 deel C: `app.delete_account` (klasse `client`, `db/migrations/20261201130000_delete_account.sql`;
+R-PRIV-02, R-DB-14). ST-03: rol `app_jobs`
 (runbook `docs/operations/rollen.md`), `withJob()` en `checkJobsDatabase()`, `app.retention_targets()` en `app.purge_expired`
 (klasse `job`), en de mail-outbox `app.mail_outbox` met `app.enqueue_mail` (klasse `client`) en `app.claim_mail`,
 `app.mark_mail_sent`, `app.mark_mail_failed` (klasse `job`; R-JOB-05, runbook `docs/operations/mail-outbox.md`).
+
+## Besloten, nog niet gebouwd
+
+Niets open voor de database; nieuw werk begint bij een roadmap-item, met de eisen daar (R-DOC-10).
