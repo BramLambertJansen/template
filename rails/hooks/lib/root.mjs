@@ -13,8 +13,8 @@ export function payloadCwd(payload) {
 
 /**
  * De root van de worktree waarin de sessie werkt, niet CLAUDE_PROJECT_DIR: in een worktree onder .claude/worktrees/ zou elk
- * pad anders onder de gate `.claude/**` vallen, de gates.json van de branch zelf niet gelden, en draaiden lint en gate:fast
- * op de hoofdmap in plaats van op de gewijzigde code. Alleen buiten git valt hij terug op CLAUDE_PROJECT_DIR en daarna op
+ * pad anders onder de gate `.claude/**` vallen, en draaiden lint en gate:fast op de hoofdmap in plaats van op de gewijzigde
+ * code. De configuratie (gates.json) komt in een hook niet uit deze root maar uit het anker (`rolhekContext`, ADR 0045). Alleen buiten git valt hij terug op CLAUDE_PROJECT_DIR en daarna op
  * `fallback`; zonder beide gooit hij de fout van git door (het rolhek faalt dan dicht).
  * @param {string} cwd
  * @param {string} [fallback]
