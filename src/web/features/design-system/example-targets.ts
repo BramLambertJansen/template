@@ -155,13 +155,19 @@ const groups: readonly ExampleTarget[] = [
     text: 'De foutpreview gebruikt de globale fouttekstenprovider.',
   },
   {
+    names: ['NextPageError'],
+    id: 'example-next-page',
+    vak: 'patronen',
+    text: 'Kies Meer laden: de eerste keer faalt het, de rijen blijven staan en Opnieuw proberen haalt de rest.',
+  },
+  {
     names: ['ErrorReference'],
     id: 'example-error-reference',
     vak: 'meldingen',
     text: 'Kopieer de referentie van de fictieve serverfout.',
   },
   {
-    names: ['AsyncView'],
+    names: ['AsyncView', 'RefreshStatus'],
     id: 'example-async',
     vak: 'meldingen',
     text: 'Kies laden, fout, leeg of resultaat; na een fout werkt Opnieuw proberen.',
@@ -187,10 +193,10 @@ const groups: readonly ExampleTarget[] = [
     text: 'Interactief formulier; disabled en invalid volgen eronder.',
   },
   {
-    names: ['ConfirmDialog'],
+    names: ['ConfirmDialog', 'ConfirmError'],
     id: 'example-confirm',
     vak: 'acties',
-    text: 'Open de bevestiging en bevestig om busy te bekijken.',
+    text: 'Open de bevestiging en bevestig om busy te bekijken; de mislukte variant toont de fout in de dialoog.',
   },
   {
     names: ['EmptyState'],

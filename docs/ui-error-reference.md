@@ -8,7 +8,9 @@ permissie of migratie.
 ## Waar hij verschijnt
 
 - `RouteError`: na de foutzin, vóór **Opnieuw proberen**; nooit bij "geen toegang".
-- `AsyncView`: binnen de bestaande `role="alert"`-container, ook in de verouderd-melding van `refresh`.
+- `AsyncView`: binnen de bestaande `role="alert"`-container, ook in de verouderd-melding van `refresh` en in de melding
+  bij een mislukte volgende pagina (spec web-kit-correctheid).
+- `ConfirmDialog`: onder de foutmelding in de dialoog, als de ouder `error` doorgeeft (spec web-kit-correctheid).
 - `Form`: direct na de formuliermelding; niet bij een fout die via `fieldForCode` naar een veld gaat.
 - Eigen foutweergave in een app: `<ErrorReference error={error} />` uit `src/web/ui/index.ts`. Het component rendert niets
   als er geen referentie is, dus geen lege regel.

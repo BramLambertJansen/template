@@ -187,6 +187,22 @@ describe('/design-system (spec design-system)', () => {
     expect(screen.getAllByRole('button', { name: /^Profielmenu/ })).toHaveLength(1);
   });
 
+  test('web-kit-correctheid/AC-1: user op /design-system: de foutmelding binnen de schil, precies één main', async () => {
+    show('/design-system', user);
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Je hebt geen toegang tot deze pagina.');
+    expect(screen.getAllByRole('button', { name: /^Profielmenu/ })).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
+  test('web-kit-correctheid/AC-1: user op /email-bevestigen: de kaart binnen de schil, precies één main', async () => {
+    show('/email-bevestigen?token=abc', user);
+
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.getAllByRole('button', { name: /^Profielmenu/ })).toHaveLength(1);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
   test('design-system/AC-8: admin op het dashboard: link "Design system" naar /design-system, geen sidebar-item', async () => {
     show('/admin', admin);
 
