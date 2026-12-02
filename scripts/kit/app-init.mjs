@@ -128,7 +128,7 @@ export function appAgentregels(naam) {
     '## Provider en host',
     'Nog geen app-ADR.',
     '## Rollen',
-    'Zie `src/shared/permissions.ts`.',
+    'Register: `src/shared/roles.ts`; rechten per rol: `src/shared/permissions.ts`.',
     '## Begrippen',
     'Nog geen.',
     "## Eigen commando's en valkuilen",
@@ -256,7 +256,10 @@ function main() {
       console.info(`${values['dry-run'] ? '(dry-run) ' : ''}✓ ${pad}`);
     }
     if (!values['dry-run'])
-      console.info('\nControleer met git diff en commit: git commit -am "chore: rename to ' + slug + '"');
+      // Zoals het draaiboek (docs/nieuwe-app.md, 5.2): `-a` mist een nieuw bestand, zoals docs/app.md in een kopie zonder docs/.
+      console.info(
+        '\nControleer met git diff en commit: git add -A en daarna git commit -m "chore: rename to ' + slug + '"',
+      );
   } catch (error) {
     if (!(error instanceof AppInitError)) throw error;
     console.error(`✗ app:init: ${error.message}`);
