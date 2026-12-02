@@ -18,14 +18,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  useErrorText,
   Inline,
   Text,
 } from '#web/ui/index.ts';
 import { useRevokeOtherSessions, useRevokeSession } from './queries.ts';
 
 type Session = z.output<typeof sessionItem>;
-type Message = { readonly tone: 'info' | 'error'; readonly text: string } | null;
+type Message = { readonly tone: 'info'; readonly text: string } | null;
 
 function SessionRow({ session, onRevoke }: { session: Session; onRevoke: (session: Session) => void }) {
   const texts = copy.account.sessions;
@@ -85,29 +84,28 @@ function SessionsTable({ items, onRevoke }: { items: readonly Session[]; onRevok
   );
 }
 
+// Een mislukte poging toont de ConfirmDialog zelf (prop error); de dialoog blijft open voor opnieuw proberen.
+const ignoreShownInDialog = () => undefined;
+
 // Spec eigen-account, AC-6 en AC-7: eigen sessies zonder tokens; beëindigen altijd na bevestiging; de eigen sessie heeft geen knop.
 export function SessionsSection({ sessions }: { readonly sessions: UseQueryResult<{ readonly items: Session[] }> }) {
   const revoke = useRevokeSession();
   const revokeOthers = useRevokeOtherSessions();
-  const errorText = useErrorText();
   const [target, setTarget] = useState<Session | null>(null);
   const [othersOpen, setOthersOpen] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const texts = copy.account.sessions;
-  const fail = (error: unknown) => {
-    setMessage({ tone: 'error', text: errorText(error) });
-  };
   const confirmRevoke = (session: Session) => {
     revoke.mutateAsync(session.id).then(() => {
       setTarget(null);
       setMessage({ tone: 'info', text: texts.revokeDialog.done });
-    }, fail);
+    }, ignoreShownInDialog);
   };
   const confirmOthers = () => {
     revokeOthers.mutateAsync().then(() => {
       setOthersOpen(false);
       setMessage({ tone: 'info', text: texts.revokeOthersDialog.done });
-    }, fail);
+    }, ignoreShownInDialog);
   };
   return (
     <Section title={texts.title} landmark={false}>
@@ -149,6 +147,7 @@ export function SessionsSection({ sessions }: { readonly sessions: UseQueryResul
         description={texts.revokeDialog.description(target?.apparaat ?? texts.unknownDevice)}
         confirmLabel={texts.revokeDialog.confirm}
         busy={revoke.isPending}
+        error={revoke.error}
         onConfirm={() => {
           if (target !== null) confirmRevoke(target);
         }}
@@ -160,6 +159,7 @@ export function SessionsSection({ sessions }: { readonly sessions: UseQueryResul
         description={texts.revokeOthersDialog.description}
         confirmLabel={texts.revokeOthersDialog.confirm}
         busy={revokeOthers.isPending}
+        error={revokeOthers.error}
         onConfirm={confirmOthers}
       />
     </Section>

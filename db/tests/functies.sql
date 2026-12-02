@@ -47,6 +47,8 @@ insert into catalogus values
   ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files'),
   -- Privacy (spec privacy, deel B): export van de eigen gegevens; zonder actor UNAUTHENTICATED (privacy/AC-9).
   ('app.export_me()', 'client', null),
+  -- Privacy (spec privacy, deel C): account volledig verwijderen; alleen een admin met MFA, anders 42501 (privacy/AC-17).
+  ('app.delete_account(text)', 'client', null),
   -- Bestandsopslag (spec bestandsopslag, deel C): de taak files.delete-blobs claimt en rondt sleutels af als app_jobs.
   ('app.claim_file_deletions(integer, integer)', 'job', 'alleen app_jobs: claimt sleutels uit app.file_deletions voor de taak files.delete-blobs'),
   ('app.finish_file_deletion(text)', 'job', 'alleen app_jobs: verwijdert de rij na een geslaagde delete van het object');

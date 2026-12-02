@@ -23,7 +23,9 @@ en met werkende voorbeelden op `/design-system`. Geen nieuwe API-route, permissi
 - `AsyncView` krijgt optioneel `refresh`: labels voor verversen en verouderde inhoud. Eerste laden/fout/leeg blijven
   dezelfde takken. Achtergrondverversing behoudt dezelfde gemounte inhoud en toont een status. Na een netwerk-/serverfout
   blijven gegevens met een waarschuwing en retry staan; ApiError met een 4xx-status verbergt de gegevens. Zonder optie
-  blijft de bestaande foutafhandeling gelden. Skeletons vragen een concrete layout en vallen buiten deze eerste bouw.
+  blijft de bestaande foutafhandeling gelden. Uitzondering: faalt alleen de volgende pagina van een oneindige lijst, dan
+  blijven de gegevens altijd staan, ook bij een 4xx en zonder `refresh` ([één main, fouten in een bevestiging en een
+  mislukte volgende pagina](ui-kit-correctheid.md), spec web-kit-correctheid). Skeletons vragen een concrete layout en vallen buiten deze eerste bouw.
 - `EditableSection` is een controlled detail-/bewerksectie: bestaande DescriptionList als samenvatting, bestaande Form
   als editor. Openen focust de sectiekop; sluiten herstelt focus naar Bewerken als de editorfocus verloren is of op de
   eigen kop staat, ook als een bevestigingsdialoog in dezelfde render sluit (dan na het sluiten). Een bewuste

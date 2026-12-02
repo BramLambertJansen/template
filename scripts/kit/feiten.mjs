@@ -2,7 +2,8 @@
 // Gebruik: node scripts/kit/feiten.mjs [gates|adr|specs|migraties|routes|permissies|foutcodes|koppelingen|componenten|tokens|fase|recepten] [--alle] [--json]
 //          node scripts/kit/feiten.mjs hoofdstuk <n>: de tekst vóór de eerste `## `-kop van docs/framework.md plus
 //          hoofdstuk <n> (bij 8 ook 8a, 8b…; zoals `pnpm leespad` telt); onbekend: foutmelding en exit 1 (ADR 0065).
-//          node scripts/kit/feiten.mjs pad <pad>: schrijfniveau en besluit uit de padtabel, met de globs die ze leveren (ADR 0079).
+//          node scripts/kit/feiten.mjs pad <pad>: schrijfniveau en besluit uit de padtabel, met de globs die ze leveren (ADR 0079),
+//          en wie merget (`merge eigenaar` of `merge hoofdsessie`, spec agent-samenvoegen/AC-13).
 // Zonder sectie alles; elke rol vraagt in stap 1 van zijn agentbestand alleen wat hij nodig heeft (.claude/agents/*.md).
 // `specs`, `adr` en `fase` tonen standaard een begrensde lijst met een telregel; `--alle` toont alles (meting-stuurt/AC-5).
 // De secties staan in feiten-secties.mjs, weergave en filters in feiten-tekst.mjs; dit bestand is alleen de CLI.
@@ -58,6 +59,7 @@ async function padRegel(rel) {
   let niveau;
   /** @type {string[]} */
   let uitApp = [];
+  let merge = '';
   try {
     /** @type {unknown} */
     const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
@@ -65,7 +67,11 @@ async function padRegel(rel) {
     /** @type {unknown} */
     const app = existsSync(APP_BESTAND) ? leesApp(APP_BESTAND) : null;
     uitApp = app === null ? [] : appGlobs(app, gates);
-    niveau = padNiveau(rel, samengevoegd(gates, app));
+    const tabel = samengevoegd(gates, app);
+    niveau = padNiveau(rel, tabel);
+    // Spec agent-samenvoegen/AC-13: wie merget, met dezelfde functie als het mergescript.
+    const { mergeDoor } = await import('./merge-door.mjs');
+    merge = mergeDoor(rel, tabel);
   } catch (fout) {
     const tekst = fout instanceof Error ? fout.message : String(fout);
     console.error(tekst.startsWith(APP_BESTAND) ? tekst : `.claude/gates.json: ${tekst}`);
@@ -73,7 +79,7 @@ async function padRegel(rel) {
   }
   /** @param {string[]} globs */
   const bronnen = (globs) => globs.map((glob) => (uitApp.includes(glob) ? `${glob} (app)` : glob)).join(', ');
-  const regel = `${rel}: schrijven ${niveau.schrijven} (${bronnen(niveau.bronnen.schrijven)}), besluit ${niveau.besluit} (${bronnen(niveau.bronnen.besluit)})\n`;
+  const regel = `${rel}: schrijven ${niveau.schrijven} (${bronnen(niveau.bronnen.schrijven)}), besluit ${niveau.besluit} (${bronnen(niveau.bronnen.besluit)}), merge ${merge}\n`;
   await new Promise((klaar) => process.stdout.write(regel, klaar));
   process.exit(0);
 }

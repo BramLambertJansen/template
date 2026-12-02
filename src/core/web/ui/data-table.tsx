@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { assert } from '#core/shared/assert.ts';
+import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { Checkbox } from './checkbox.tsx';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from './table.tsx';
@@ -126,7 +127,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         <TableBody>
           {props.rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={colspan}>{props.emptyContent ?? 'Geen resultaten.'}</TableCell>
+              <TableCell colSpan={colspan}>{props.emptyContent ?? uiTexts.noResults}</TableCell>
             </TableRow>
           ) : (
             props.rows.map((row) => {

@@ -339,6 +339,50 @@ CREATE FUNCTION app.current_user_id() RETURNS text
 ALTER FUNCTION app.current_user_id() OWNER TO app_migrator;
 
 --
+-- Name: delete_account(text); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.delete_account(p_user_id text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  begin
+    if not app.is_mfa_admin() then
+      raise exception 'FORBIDDEN' using errcode = '42501';
+    end if;
+    perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('public.user_roles:last_admin'));
+    if not exists (select 1 from better_auth."user" u where u.id = p_user_id) then
+      raise exception 'NOT_FOUND';
+    end if;
+    if p_user_id = app.current_user_id() then
+      raise exception 'OWN_ACCOUNT';
+    end if;
+    insert into app.audit_log (actor_id, action, target_type, target_id, request_id, details)
+      values (app.current_user_id(), 'core.account.delete', 'account', p_user_id, app.request_id(), '{}'::jsonb);
+    -- Vormen reset-password:* en 2fa-* (value = ID) en lifecycle:* (JSON-object met userId). Alleen op value; de JSON-tak in een
+    -- case, zodat een niet-JSON-waarde nooit wordt omgezet.
+    delete from better_auth.verification v
+      where v.value = p_user_id
+         or case
+              when pg_catalog.pg_input_is_valid(v.value, 'jsonb')
+                   and pg_catalog.jsonb_typeof(v.value::jsonb) = 'object'
+                then (v.value::jsonb ->> 'userId') = p_user_id
+              else false
+            end;
+    -- Cascades: sessies, accounts, twoFactor, public.user_roles (trigger user_roles_keep_one_admin: LAST_ADMIN), public.files
+    -- (trigger naar app.file_deletions) en app.mail_outbox.
+    delete from better_auth."user" u where u.id = p_user_id;
+    -- Vangnet voor een beheerrol buiten admin.
+    if not app.has_counted_beheer() then
+      raise exception 'LAST_ADMIN' using detail = 'De laatste beheerder kan niet weg.';
+    end if;
+  end
+  $$;
+
+
+ALTER FUNCTION app.delete_account(p_user_id text) OWNER TO app_definer;
+
+--
 -- Name: enqueue_file_deletion(); Type: FUNCTION; Schema: app; Owner: app_definer
 --
 
@@ -2072,6 +2116,14 @@ GRANT ALL ON FUNCTION app.current_user_id() TO app_definer;
 
 
 --
+-- Name: FUNCTION delete_account(p_user_id text); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.delete_account(p_user_id text) FROM PUBLIC;
+GRANT ALL ON FUNCTION app.delete_account(p_user_id text) TO app_authenticated;
+
+
+--
 -- Name: FUNCTION enqueue_file_deletion(); Type: ACL; Schema: app; Owner: app_definer
 --
 
@@ -2330,6 +2382,7 @@ GRANT SELECT("userId") ON TABLE better_auth.account TO app_definer;
 --
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE better_auth."user" TO auth_service;
+GRANT DELETE ON TABLE better_auth."user" TO app_definer;
 
 
 --
@@ -2543,6 +2596,14 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE better_auth."twoFactor" TO auth_servi
 --
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE better_auth.verification TO auth_service;
+GRANT DELETE ON TABLE better_auth.verification TO app_definer;
+
+
+--
+-- Name: COLUMN verification.value; Type: ACL; Schema: better_auth; Owner: app_migrator
+--
+
+GRANT SELECT(value) ON TABLE better_auth.verification TO app_definer;
 
 
 --

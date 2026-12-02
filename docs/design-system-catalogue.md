@@ -39,6 +39,9 @@ gedemonstreerd.
 
 ## Voorbeeldtoestanden
 
+- **ConfirmDialog:** "Bevestiging laten mislukken" toont na bevestigen de fout met referentie in de dialoog; na Annuleren
+  en opnieuw openen is hij weg.
+- **Mislukte volgende pagina:** Meer laden faalt de eerste keer; de rijen blijven staan en Opnieuw proberen haalt de rest.
 - **AsyncView:** kies resultaat, laden, fout of leeg. Laden blijft staan; Opnieuw proberen herstelt de lokale fout.
   Iedere nieuwe keuze voor fout begint weer met een fout. Leeg toont de standaardtekst; het andere EmptyState-voorbeeld
   demonstreert de eigen lege inhoud met beschrijving en actie.

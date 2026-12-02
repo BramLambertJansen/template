@@ -4,7 +4,7 @@ import { assert } from '#core/shared/assert.ts';
 import { ApiError } from '#core/web/lib/api-client.ts';
 import type { accountItem } from '#shared/contracts/accounts.ts';
 import { copy } from '#web/copy/ui.ts';
-import { ConfirmDialog, Notice, useErrorText } from '#web/ui/index.ts';
+import { ConfirmDialog } from '#web/ui/index.ts';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 import { useRevokeInvitation } from './queries.ts';
 
@@ -24,25 +24,22 @@ export function RevokeInvitationDialog({
   onRevoked: (text: string) => void;
 }) {
   const revoke = useRevokeInvitation();
-  const errorText = useErrorText();
-  const error = revoke.error;
-  const message =
-    error instanceof ApiError && error.code === 'ALREADY_ACTIVE'
-      ? copy.accounts.revokeDialog.alreadyActive
-      : errorText(error);
   return (
     <ConfirmDialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) {
-          revoke.reset();
-          onClose();
-        }
+        if (!next) onClose();
       }}
       title={copy.accounts.revokeDialog.title}
       description={copy.accounts.revokeDialog.description(account.email)}
       confirmLabel={copy.accounts.revokeDialog.confirm}
       busy={revoke.isPending}
+      error={revoke.error}
+      errorMessage={(error) =>
+        error instanceof ApiError && error.code === 'ALREADY_ACTIVE'
+          ? copy.accounts.revokeDialog.alreadyActive
+          : undefined
+      }
       onConfirm={() => {
         revoke.mutateAsync(account.id).then(
           () => {
@@ -51,9 +48,7 @@ export function RevokeInvitationDialog({
           () => undefined,
         );
       }}
-    >
-      {revoke.isError ? <Notice tone="error">{message}</Notice> : null}
-    </ConfirmDialog>
+    />
   );
 }
 

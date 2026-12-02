@@ -161,6 +161,15 @@ export const copy = {
       deactivated: 'Dit account is gedeactiveerd. Activeer het eerst.',
     },
     resetLinkSent: (email: string) => `Resetlink voor ${email} staat klaar om te versturen.`,
+    // Spec privacy, deel C: account verwijderen (laatste rijactie, destructief); annuleren is de standaardtekst van ConfirmDialog.
+    delete: 'Verwijderen',
+    deleteDialog: {
+      title: (naam: string) => `Account van ${naam} verwijderen?`,
+      description:
+        'Alle gegevens van dit account worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt. Auditregels blijven tot hun bewaartermijn verloopt.',
+      confirm: 'Definitief verwijderen',
+    },
+    deleted: (naam: string) => `${naam} is verwijderd.`,
     invite: 'Account uitnodigen',
     empty: 'Nog geen accounts.',
     more: 'Meer laden',

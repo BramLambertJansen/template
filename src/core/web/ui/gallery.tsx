@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { assert } from '#core/shared/assert.ts';
+import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { Dialog } from './dialog.tsx';
 
@@ -66,7 +67,7 @@ export function Gallery({ label, items, preview, unavailableText, emptyContent }
   return (
     <div ref={root} role="group" tabIndex={-1} aria-label={label} className="min-w-0">
       {items.length === 0 ? (
-        (emptyContent ?? <p>Geen resultaten.</p>)
+        (emptyContent ?? <p>{uiTexts.noResults}</p>)
       ) : (
         <ul aria-label={label} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
@@ -104,7 +105,7 @@ export function Gallery({ label, items, preview, unavailableText, emptyContent }
         <Dialog
           open={active !== undefined}
           title={active?.caption?.trim() || (active === undefined ? label : (preview?.previewLabel(active) ?? label))}
-          closeLabel={preview?.closeLabel ?? 'Sluiten'}
+          closeLabel={preview?.closeLabel ?? uiTexts.close}
           onOpenChange={(open) => {
             if (!open) {
               setSelected(null);

@@ -16,6 +16,73 @@ interface AsyncViewProps<Data> {
   readonly children: (data: Data) => ReactNode;
 }
 
+// Een oneindige lijst waarvan alleen de volgende pagina faalde: de geladen pagina's staan nog in data (TanStack v5), dus
+// blijft de lijst staan met eronder een melding die alleen die pagina opnieuw ophaalt (fetchNextPage, niet refetch). Met
+// refresh toont de verouderd-melding de fout (resource-generator/AC-6); haar "Opnieuw proberen" haalt dan ook alleen die
+// pagina op.
+function nextPageFailed<Data>(query: AsyncViewProps<Data>['query']): query is UseInfiniteQueryResult<Data> {
+  return 'isFetchNextPageError' in query && query.isFetchNextPageError && query.data !== undefined;
+}
+
+function NextPageError<Data>({ query }: { readonly query: UseInfiniteQueryResult<Data> }) {
+  const errorText = useErrorText();
+  return (
+    <div role="alert" className="flex flex-col items-start gap-2">
+      <p className="text-sm text-destructive">
+        {uiTexts.loadMoreFailed} {errorText(query.error)}
+      </p>
+      <ErrorReference error={query.error} />
+      <Button variant="outline" busy={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+        {uiTexts.retry}
+      </Button>
+    </div>
+  );
+}
+
+// Verversen met opt-in (prop refresh): status tijdens het ophalen en een verouderd-melding bij een fout, boven de data.
+function RefreshStatus<Data>({
+  query,
+  refresh,
+  failed,
+  nextPage,
+}: {
+  readonly query: AsyncViewProps<Data>['query'];
+  readonly refresh: NonNullable<AsyncViewProps<Data>['refresh']>;
+  readonly failed: boolean;
+  readonly nextPage: boolean;
+}) {
+  const errorText = useErrorText();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <p role="status" className="text-sm text-muted-foreground">
+        {query.isFetching ? refresh.refreshingLabel : ''}
+      </p>
+      {failed ? (
+        <div role="alert" className="flex flex-col items-start gap-2">
+          <p>
+            {refresh.staleLabel} {errorText(query.error)}
+          </p>
+          <ErrorReference error={query.error} />
+          <Button
+            variant="outline"
+            busy={query.isFetching}
+            onClick={() => void (nextPage && 'fetchNextPage' in query ? query.fetchNextPage() : query.refetch())}
+          >
+            {uiTexts.retry}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// Met refresh blijft de data bij een serverfout staan; een 4xx vervangt hem altijd door de foutweergave.
+function retainsData<Data>(query: AsyncViewProps<Data>['query'], refresh: AsyncViewProps<Data>['refresh']): boolean {
+  return (
+    refresh !== undefined && query.data !== undefined && !(query.error instanceof ApiError && query.error.status < 500)
+  );
+}
+
 // Laden, fout, leeg en data op één plek (framework §5): features lezen nooit zelf isLoading of isError.
 export function AsyncView<Data>({
   query,
@@ -33,9 +100,8 @@ export function AsyncView<Data>({
       </p>
     );
   }
-  const retain =
-    refresh !== undefined && query.data !== undefined && !(query.error instanceof ApiError && query.error.status < 500);
-  if (query.isError && !retain) {
+  const nextPage = nextPageFailed(query);
+  if (query.isError && !retainsData(query, refresh) && !nextPage) {
     return (
       <div role="alert" className="flex flex-col items-start gap-3">
         <p className="text-sm text-destructive">{errorText(query.error)}</p>
@@ -50,26 +116,12 @@ export function AsyncView<Data>({
   return (
     <>
       {refresh === undefined ? null : (
-        <div className="flex flex-col items-start gap-2">
-          <p role="status" className="text-sm text-muted-foreground">
-            {query.isFetching ? refresh.refreshingLabel : ''}
-          </p>
-          {query.isError ? (
-            <div role="alert" className="flex flex-col items-start gap-2">
-              <p>
-                {refresh.staleLabel} {errorText(query.error)}
-              </p>
-              <ErrorReference error={query.error} />
-              <Button variant="outline" busy={query.isFetching} onClick={() => void query.refetch()}>
-                {uiTexts.retry}
-              </Button>
-            </div>
-          ) : null}
-        </div>
+        <RefreshStatus query={query} refresh={refresh} failed={query.isError} nextPage={nextPage} />
       )}
       {isEmpty?.(query.data) === true
         ? (emptyContent ?? <p className="text-sm text-muted-foreground">{emptyText}</p>)
         : children(query.data)}
+      {nextPage && refresh === undefined ? <NextPageError query={query} /> : null}
     </>
   );
 }

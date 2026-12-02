@@ -23,7 +23,7 @@ Letterlijk uit `docs/framework.md`; bij verschil wint het regelboek.
 - **R-DB-08** Datamigratie over alle rijen: via gereviewde security definer-functie, nooit RLS uitzetten; tabel krijgt policy `to app_definer` met alleen nodige rechten en pgTAP-test (fw)
 - **R-DB-11** Elke functie in `public` en `app` staat in functiecatalogus (`db/tests/functies.sql`) als `client`, `intern`, `job` of `auth` (alleen `auth_service`); client-functie controleert actor (0045, 0050, 0075)
 - **R-DB-13** `better_auth`-tabellen uit `node scripts/auth-schema.mjs` in migratie met `set local search_path = better_auth;` en `reset search_path;`, nooit `auth migrate`; rijen zijn van Better Auth: nooit direct uit `src/core/api/db` of app-code, alleen via `app_definer`-functie of -view (R-DB-14) of testkit-`asUser` (terugdraaiend) (0041, 0043)
-- **R-DB-14** `app_definer` leest uit `better_auth` alleen kolom-allowlist in `db/tests/invarianten.sql` (extra kolom: ADR), schrijft alleen `blocked_at`, `deactivated_at`, `session_version`; FK naar `better_auth."user"`: `on delete cascade` of `set null` (0043, 0051, 0052)
+- **R-DB-14** `app_definer` leest uit `better_auth` alleen kolom-allowlist in `db/tests/invarianten.sql` (extra kolom: ADR), schrijft alleen `blocked_at`, `deactivated_at`, `session_version` en verwijdert alleen via `app.delete_account` (delete op `"user"` en `verification`, select `verification."value"`, 0051); FK naar `better_auth."user"`: `on delete cascade` of `set null` (0043, 0051, 0052)
 - **R-PROV-02** Geen provider-functies of -schema's (`auth.uid()`, Data API, `storage.*`, `realtime.*`); provider-data-API voor browser uit, smoketest bewijst dat; voor opslag alleen signed URL's van de API, Storage-policies, publieke buckets en listing blijven uit en de smoketest van de app (app-ADR) bewijst dat een browsersessie zonder signed URL niets leest of schrijft (0039, 0060)
 - **R-CODE-08** Geen `SET ROLE` of `set_config(…, false)`; `set_config`/`current_setting` alleen in `src/core/api/db` en schema `app` (0042)
 - **R-CODE-05** Branded IDs via zod `.brand()`; kolom `id` of `*_id` krijgt brand via FK of `db/ids.json` (of `null` met reden); types per resource apart geëxporteerd (fw)
@@ -57,7 +57,8 @@ FK naar `better_auth."user"` met `on delete cascade` of `set null`, unieke polic
 
 ## Besloten, nog niet gebouwd
 
-Nog niet: `app.delete_account` (ST-05). De eisen staan bij dat roadmap-item (R-DOC-10). Gebouwd in ST-03: rol `app_jobs`
+Gebouwd (ST-05 deel C): `app.delete_account` (klasse `client`, `db/migrations/20261201130000_delete_account.sql`;
+R-PRIV-02, R-DB-14). Gebouwd in ST-03: rol `app_jobs`
 (runbook `docs/operations/rollen.md`), `withJob()` en `checkJobsDatabase()`, `app.retention_targets()` en `app.purge_expired`
 (klasse `job`), en de mail-outbox `app.mail_outbox` met `app.enqueue_mail` (klasse `client`) en `app.claim_mail`,
 `app.mark_mail_sent`, `app.mark_mail_failed` (klasse `job`; R-JOB-05, runbook `docs/operations/mail-outbox.md`).

@@ -10,7 +10,6 @@ import {
   DataTable,
   EmptyState,
   Inline,
-  Notice,
   PageHeader,
   useErrorText,
   useToast,
@@ -70,7 +69,6 @@ function DeleteDialog({
 }) {
   const remove = useDeleteFile();
   const toast = useToast();
-  const errorText = useErrorText();
   return (
     <ConfirmDialog
       open={file !== null}
@@ -81,6 +79,7 @@ function DeleteDialog({
       description={copy.files.deleteDialog.description(file?.filename ?? '')}
       confirmLabel={copy.files.delete}
       busy={remove.isPending}
+      error={remove.error}
       onConfirm={() => {
         if (file === null) return;
         remove.mutate(file.id, {
@@ -90,9 +89,7 @@ function DeleteDialog({
           },
         });
       }}
-    >
-      {remove.isError ? <Notice tone="error">{errorText(remove.error)}</Notice> : null}
-    </ConfirmDialog>
+    />
   );
 }
 
