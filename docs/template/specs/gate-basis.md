@@ -90,8 +90,7 @@ niet op schijf, valt uit de lijst voor alle regels en geeft de strikte overtredi
   geschiedenis met HEAD, dan is `basis` null en noemt `fout` `git fetch origin main`; de uitkomst is gelijk met en zonder
   `GITHUB_ACTIONS=true`. Toets: `test/rails/gate-basis.test.ts`
 - **gate-basis/AC-5** — Gegeven een werkmap zonder `origin/main` en zonder `GITHUB_ACTIONS`, wanneer `pnpm ratchet` draait,
-  dan is de uitslag rood met strikte overtredingen `docs:normen:geen-basis` (`<wat>`: de krimpcontrole, het fragment- en
-  changelogbehoud en de AC-dekking tegenover main), `docs:ac-toets:geen-basis` (`<wat>`: ac-toets),
+  dan is de uitslag rood met strikte overtredingen `docs:normen:geen-basis`, `docs:ac-toets:geen-basis` (`<wat>`: ac-toets),
   `onderdrukkingen:geen-basis` (`<wat>`: de ratchet op eslint-suppressions.json) en `geen-basis` in
   `schaduw-register` (was `merge-base`; `<wat>`: schaduw-register), elk beginnend met `<wat>: ` en de tekst uit Hergebruik
   en UX; `<wat>` van `docs:normen:geen-basis` is: de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de

@@ -194,8 +194,8 @@ function uitGit(root) {
 }
 
 /**
- * Strikt kanaal van `pnpm ratchet` (AC-1 t/m AC-3); zonder of met ongeldige basis in CI rood (`GITHUB_ACTIONS`, zoals
- * `zonderBasis` in leesbudget.mjs).
+ * Strikt kanaal van `pnpm ratchet` (AC-1 t/m AC-3); zonder basis rood, lokaal en in CI (spec gate-basis); met een
+ * ongeldige basis alleen in CI rood (`GITHUB_ACTIONS`).
  * @param {string} root @param {boolean} inCi @returns {Violation[]}
  */
 export function onderdrukkingenUitGit(root, inCi) {

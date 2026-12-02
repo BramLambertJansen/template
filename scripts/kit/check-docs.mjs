@@ -219,7 +219,7 @@ export async function docsKrimp(root = '.') {
 
 /**
  * Regel 6 tegenover de merge-base met origin/main (ADR 0104): AC-verlies (AC-18), een nieuwe `status: gebouwd` (AC-19) en
- * een nieuw merkteken (AC-21). Zonder merge-base toetst dit niets; de melding daarvan geeft `zonderBasis` (AC-26). Een
+ * een nieuw merkteken (AC-21). Zonder basis toetst dit niets; de strikte overtreding daarvan geeft `zonderBasis` (AC-26, spec gate-basis). Een
  * onleesbare boom op de merge-base geeft alleen `docs:ac:basis-onleesbaar` (AC-29).
  * @param {string} root
  * @returns {Violation[]}
