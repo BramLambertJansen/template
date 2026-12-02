@@ -93,6 +93,8 @@ export function contentDisposition(filename: string): string {
 interface Store {
   readonly dir: string;
   readonly objectDir: (key: string) => string;
+  // De klok in milliseconden (LocalFileStorageOptions.now).
+  readonly now: () => number;
 }
 
 // Alleen "bestaat niet" (ENOENT) geeft de terugvalwaarde; elke andere fout (EACCES, EIO, …) gaat door, zodat
@@ -157,6 +159,9 @@ async function put(store: Store, token: PutClaims, request: Request): Promise<Re
     const written = await writeBody(request.body, path.join(temp, DATA), token.s);
     // Een kortere body dan ondertekend past niet bij het token: niets opslaan.
     if (written !== token.s) throw new AppError('FORBIDDEN');
+    // Verliep het token terwijl de body binnenkwam, dan niets opslaan (files/AC-33): de controle staat vlak vóór het
+    // hernoemen, zodat er geen object na het einde van het token verschijnt; de finally ruimt de tijdelijke map op.
+    if (store.now() > token.e) throw new AppError('FORBIDDEN');
     await writeFile(path.join(temp, TYPE), token.t, { flag: 'wx', mode: FILE_MODE });
     await commit(temp, target);
     return new Response(null, { status: 201 });
@@ -203,12 +208,12 @@ async function get(store: Store, token: GetClaims): Promise<Response> {
   });
 }
 
-function devRoute(store: Store, signer: Signer, now: () => number) {
+function devRoute(store: Store, signer: Signer) {
   return async (request: Request): Promise<Response> => {
     const { pathname } = new URL(request.url);
     const token = pathname.startsWith(DEV_PATH) ? signer.verify(pathname.slice(DEV_PATH.length)) : null;
     // Ongeldig, verlopen, andere methode of sleutel buiten files/<uuid>: FORBIDDEN, vóór elke bestandsbewerking.
-    if (token === null || token.m !== request.method || now() > token.e || !isFileKey(token.k)) {
+    if (token === null || token.m !== request.method || store.now() > token.e || !isFileKey(token.k)) {
       throw new AppError('FORBIDDEN');
     }
     return token.m === 'PUT' ? put(store, token, request) : get(store, token);
@@ -229,6 +234,7 @@ export function createLocalFileStorage(options: LocalFileStorageOptions): LocalF
       if (!full.startsWith(root + path.sep)) throw new Error('lokale opslag: pad buiten de opslagmap');
       return full;
     },
+    now,
   };
   const url = (claims: Claims) => `${options.appOrigin}${DEV_PATH}${signer.sign(claims)}`;
   return defineFileStorage({
@@ -253,6 +259,6 @@ export function createLocalFileStorage(options: LocalFileStorageOptions): LocalF
       await rm(store.objectDir(key), { recursive: true, force: true });
     },
     uploadOrigin: null,
-    devRoute: devRoute(store, signer, now),
+    devRoute: devRoute(store, signer),
   });
 }
