@@ -6,6 +6,13 @@ import { Button } from './button.tsx';
 import { ErrorReference } from './error-reference.tsx';
 import { PageTitle } from './page-title.tsx';
 import { useErrorText } from './error-texts.tsx';
+import { useInsideFrame } from './shell-frame.tsx';
+
+// Binnen een schil (een kindroute van _app) rendert het frame al de enige main; als preview staat er een omringende pagina.
+function useContainer(preview: boolean): 'div' | 'main' {
+  const inside = useInsideFrame();
+  return preview || inside ? 'div' : 'main';
+}
 
 // ErrorBoundary van elke route (framework §5, via defaultErrorComponent van de router). Toont alleen een tekst bij de
 // foutcode, nooit de fout zelf. Geen rechten: de vaste tekst uit de spec, zonder "opnieuw proberen".
@@ -15,7 +22,7 @@ export function RouteError({ error, reset, preview = false }: ErrorComponentProp
   const forbidden = error instanceof ForbiddenError;
   // Zonder h1 (vaste spectekst), maar wel een eigen paginatitel: anders blijft die van het vorige scherm staan.
   useDocumentTitle(forbidden && !preview ? uiTexts.forbiddenTitle : null);
-  const Container = preview ? 'div' : 'main';
+  const Container = useContainer(preview);
   if (forbidden) {
     return (
       <Container className="p-6">
@@ -47,7 +54,7 @@ export function RouteError({ error, reset, preview = false }: ErrorComponentProp
 }
 
 export function NotFound({ preview = false }: { readonly preview?: boolean; readonly isNotFound?: boolean }) {
-  const Container = preview ? 'div' : 'main';
+  const Container = useContainer(preview);
   return (
     <Container className="p-6">
       <PageTitle title={uiTexts.notFoundTitle} preview={preview} className="text-2xl font-semibold" />

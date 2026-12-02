@@ -1,5 +1,6 @@
 import { type ReactElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { MAX_SEARCH_LENGTH } from '#core/shared/limits.ts';
+import { uiTexts } from '../copy/ui.ts';
 import { Button } from './button.tsx';
 import { Field } from './field.tsx';
 import { Input } from './input.tsx';
@@ -31,7 +32,6 @@ export interface ListToolbarProps {
 }
 
 const DEBOUNCE_MS = 300;
-const CLEAR_LABEL = 'Filters wissen';
 
 // Het veld toont direct wat de gebruiker typt; de URL volgt na DEBOUNCE_MS stilte. Een nieuwe `query`-prop (wissen, Terug)
 // annuleert achterhaalde invoer. De bevestiging van onze eigen invoer laat verder typen en afsluitende spaties staan.
@@ -156,7 +156,7 @@ export function ListToolbar(props: ListToolbarProps): ReactElement {
         </Field>
         {active ? (
           <Button variant="secondary" onClick={clear}>
-            {CLEAR_LABEL}
+            {uiTexts.clearFilters}
           </Button>
         ) : null}
       </div>

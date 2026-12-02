@@ -1,6 +1,7 @@
 import { Bell } from 'lucide-react';
 import { useState } from 'react';
 import { z } from 'zod';
+import { ApiError } from '#core/web/lib/api-client.ts';
 import {
   Button,
   Card,
@@ -68,20 +69,34 @@ function FormExample() {
 // Voorbeeld met een actie die even duurt (zoals een mutatie): tijdens "Bezig…" sluit de dialoog niet, daarna een status.
 const EXAMPLE_ACTION_MS = 1500;
 
+// "Mislukt" toont de fout in de dialoog (prop error, met foutreferentie); na Annuleren en opnieuw openen is hij weg.
 function ConfirmDialogExample() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [failing, setFailing] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Button
         variant="destructive"
         onClick={() => {
           setDone(false);
+          setFailing(false);
           setOpen(true);
         }}
       >
         Account blokkeren
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() => {
+          setDone(false);
+          setFailing(true);
+          setOpen(true);
+        }}
+      >
+        Bevestiging laten mislukken
       </Button>
       {done ? <p role="status">Geblokkeerd (voorbeeld)</p> : null}
       <ConfirmDialog
@@ -91,10 +106,16 @@ function ConfirmDialogExample() {
         description="Een voorbeeld: de focus staat op Annuleren, de actie is rood."
         confirmLabel="Blokkeren"
         busy={busy}
+        error={error}
         onConfirm={() => {
           setBusy(true);
+          setError(null);
           setTimeout(() => {
             setBusy(false);
+            if (failing) {
+              setError(new ApiError('INTERNAL_ERROR', 500, 'voorbeeld-ref-1'));
+              return;
+            }
             setOpen(false);
             setDone(true);
           }, EXAMPLE_ACTION_MS);
