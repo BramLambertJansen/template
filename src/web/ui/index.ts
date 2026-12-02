@@ -40,6 +40,7 @@ export { StatusBadge, type StatusBadgeProps } from '#core/web/ui/status-badge.ts
 export { EmptyState } from '#core/web/ui/empty-state.tsx';
 export { ListToolbar } from '#core/web/ui/list-toolbar.tsx';
 export { NavLink } from '#core/web/ui/nav-link.tsx';
+export { TextLink } from '#core/web/ui/text-link.tsx';
 export { Notice } from '#core/web/ui/notice.tsx';
 export { OfflineNotice } from '#core/web/ui/offline-notice.tsx';
 export { ToastProvider, useToast } from '#core/web/ui/toast.tsx';

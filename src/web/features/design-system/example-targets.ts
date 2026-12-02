@@ -119,6 +119,12 @@ const groups: readonly ExampleTarget[] = [
   },
   { names: ['Button'], id: 'example-button', vak: 'acties', text: 'Knopvarianten; busy staat eronder.' },
   {
+    names: ['TextLink'],
+    id: 'example-text-link',
+    vak: 'acties',
+    text: 'Volg een link naar een andere pagina; de focusring verschijnt met Tab.',
+  },
+  {
     names: ['Dialog'],
     id: 'example-dialog',
     vak: 'acties',

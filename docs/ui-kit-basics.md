@@ -48,6 +48,12 @@ bijvoorbeeld bij succes of fout; de kit doet geen automatische retry, timer of t
 Voorbeelden: `src/web/features/design-system/ui-basics-examples.tsx`. De voorbeeldquery in `queries.ts`
 levert uitsluitend lokale fictieve data; er zijn geen nieuwe API-aanroepen of rechten.
 
+## Links
+
+`TextLink` is een zelfstandige link naar een pagina binnen de app ("Naar Mijn account"): onderstreept, met focusring en
+44 px aanraakdoel, via de router (`src/core/web/ui/text-link.tsx`, [spec](template/specs/text-link.md)). Is de link een
+hoofdactie, gebruik dan `Button asChild`; `NavLink` hoort alleen in de navigatie. Geen kale router-`Link` in een feature.
+
 ## Acceptatiebewijs
 
 | Criteria | Testpad |
