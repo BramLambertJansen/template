@@ -46,7 +46,9 @@ insert into catalogus values
   -- Bestandsopslag (spec bestandsopslag, deel B): de trigger op public.files zet de sleutel in de wachtrij.
   ('app.enqueue_file_deletion()', 'intern', 'triggerfunctie van public.files'),
   -- Privacy (spec privacy, deel B): export van de eigen gegevens; zonder actor UNAUTHENTICATED (privacy/AC-9).
-  ('app.export_me()', 'client', null);
+  ('app.export_me()', 'client', null),
+  -- Privacy (spec privacy, deel C): account volledig verwijderen; alleen een admin met MFA, anders 42501 (privacy/AC-17).
+  ('app.delete_account(text)', 'client', null);
 
 -- Functies van extensies tellen niet mee (pgTAP staat in schema tap).
 create temp view functies as
