@@ -266,7 +266,8 @@ layoutcomponent zit, ziet hij niet en meldt hij als fout; geef de route het layo
    pagina de geladen rijen laat staan (vorm: `src/web/features/files/files-page.tsx`, sjabloon `scripts/kit/templates/page.tsx.tmpl`;
    spec [resource-generator](template/specs/resource-generator.md)). De rijen gaan door `uniqueById`, want `DataTable` weigert dubbele ids. Een losse
    `Table` alleen voor een vaste tabel zonder paginering of laadknop. De accountpagina bouwt haar tabel nog met de hand en is daarvoor geen voorbeeld.
-10. **Route** met guard: `src/web/routes/_app/admin/accounts.tsx`; menu-item per rol in `src/web/lib/nav.ts`.
+10. **Route** met guard: `src/web/routes/_app/admin/accounts.tsx`; menu-item per rol in `src/web/lib/nav.ts`;
+    `src/web/lib/nav-guard.test.tsx` eist per rol dat een zichtbaar item naar een route leidt die de guard doorlaat.
 11. **E2E** per AC met axe op 375 en 1280 px: `e2e/accounts.spec.ts`.
 
 Bewijs per PR: `pnpm gate:fast`, `pnpm test:db` en `pnpm ui:check`. De agent voert de veilige runner uit of verzamelt de werkelijke CI-uitslag op de juiste SHA; zie [agentdoorloop](operations/agent-doorloop.md).
