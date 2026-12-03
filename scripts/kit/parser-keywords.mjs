@@ -109,9 +109,9 @@ export function isDutchLiteral(text) {
   return isDutch(text, []) || words(text).some(dutchWord);
 }
 
-// A text fragment of the parse tree (a string, or one text part of a template) with more space-separated parts than this is a message, not a keyword: the longest
-// keyword of the independent audit (a spec heading such as `Rollen en wie wat ziet`) has five. Regexes, also those of
-// `new RegExp(...)`, have no limit.
+// A text fragment of the parse tree (a string, or one text part of a template) with more space-separated parts than
+// this is a message, not a keyword: the longest keyword of the independent audit (a spec heading such as `Rollen en wie
+// wat ziet`) has five. Regexes, also those of `new RegExp(...)`, have no limit.
 const MAX_PARTS = 6;
 
 /**
