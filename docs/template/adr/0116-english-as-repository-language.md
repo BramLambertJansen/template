@@ -2,7 +2,9 @@
 
 Status: geaccepteerd
 
-Thresholds: risk class A3 (R-CODE-10 changes; until phase 9 the language rule has no check and the parsers accept two languages) and risk class A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
+Herzien: 2026-12-03: thresholds and consequences: until phase 9 the language rule is not strict to 0; `check:language` runs in shadow from phase 1 and its `hard` decision (ADR 0106) makes it a per-directory, only-down ratchet (owner, spec `english-conversion-tools`, OV-1)
+
+Thresholds: risk class A3 (R-CODE-10 changes; until phase 9 the language rule is not strict to 0 and the parsers accept two languages) and risk class A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
 (2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:
 [`docs/english-conversion.md`](../../english-conversion.md); glossary: [`docs/glossary.md`](../../glossary.md).
 
@@ -126,4 +128,4 @@ not the risk classes of R-WERK-06.
 - About 50 PRs; other work is frozen until phase 9, apart from emergency fixes. ST-09 and ST-14 are parked until then.
 - R-CODE-10 is rewritten in this PR; `AGENTS.md` gets the language rule within its budget.
 - The rename map, the alias table and the glossary become permanent bridges to the Dutch history.
-- Accepted risk: until `check:language` runs strict (phase 9), the language rule is enforced by review only.
+- Accepted risk: until `check:language` runs strict to 0 (phase 9), it only stops the Dutch count of a directory from rising; the rest is enforced by review.

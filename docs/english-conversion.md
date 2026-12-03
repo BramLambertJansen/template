@@ -94,8 +94,8 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 ### Phase 0 — decision
 
-- [ ] ADR 0116, this plan, `docs/glossary.md`, R-CODE-10 rewritten, the language rule in `AGENTS.md`, the roadmap
-      updated; merged by the owner.
+- [x] ADR 0116, this plan, `docs/glossary.md`, R-CODE-10 rewritten, the language rule in `AGENTS.md`, the roadmap
+      updated; merged by the owner (#1131).
 
 ### Phase 1 — tools
 
