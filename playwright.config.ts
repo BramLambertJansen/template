@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { readdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
+import path from 'node:path';
 import { weinigGeheugen } from './scripts/kit/geheugen.mjs';
 
 // E2E draait altijd tegen de echte lokale stack, nooit met een gemockte API. Lokaal start de eigenaar die met
@@ -13,6 +15,16 @@ const outputDir = process.env['RUNNER_OUTPUT_DIR'];
 const uiDeel = process.env['UI_DEEL'] ?? '';
 const shard = /^([123])\/3$/.exec(uiDeel)?.[1];
 if (uiDeel !== '' && shard === undefined) throw new Error(`UI_DEEL must be 1/3, 2/3 or 3/3, got ${uiDeel}`);
+// A part takes every third spec file in sorted order (file n goes to part n mod 3), not Playwright's `shard`: that one
+// gives part 1 the first third of the tests, and the slow files sort first. test/rails/ci-in-delen.test.ts (AC-7) proves
+// that the parts together are exactly the full list.
+const partFiles = (part: number) =>
+  readdirSync(path.join(import.meta.dirname, 'e2e'), { recursive: true, encoding: 'utf8' })
+    .map((file) => file.split(path.sep).join('/'))
+    .filter((file) => file.endsWith('.spec.ts') && !file.endsWith('.smoke.spec.ts'))
+    .toSorted()
+    .filter((_, index) => index % 3 === part - 1)
+    .map((file) => `**/e2e/${file}`);
 
 export default defineConfig({
   testDir: 'e2e',
@@ -36,7 +48,7 @@ export default defineConfig({
   // spreads over the ui:check parts (ADR 0076 point 4).
   ...(inRunner ? { reportSlowTests: { max: 0, threshold: 0 } } : {}),
   ...(outputDir === undefined ? {} : { outputDir: `${outputDir}/test-results` }),
-  ...(shard === undefined ? {} : { shard: { current: Number(shard), total: 3 } }),
+  ...(shard === undefined ? {} : { testMatch: partFiles(Number(shard)) }),
   ...(inRunner
     ? {
         webServer: [

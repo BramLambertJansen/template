@@ -37,7 +37,8 @@ wacht de PR nog steeds op de andere twee.
    van `check:new-resource`: elk deel maakt een eigen kopie, draait `app:init` (in de template) en de generator, en daarna
    zijn deel van de suite.
 4. **`ui:check` in three parts and `test:db` in two parts** (revised 2026-12-03; before: `ui:check` in two parts and
-   `test:db` in one), each part with its own fresh stack, through Playwright `--shard` and `vitest --shard`; pgTAP runs in
+   `test:db` in one), each part with its own fresh stack, through a fixed split of the e2e files (every third file, spec
+   Werking 4) and `vitest --shard`; pgTAP runs in
    exactly one `test:db` part, and the int files still run one after another within a part.
 5. **Lokaal verandert niets.** Zonder deelkeuze draaien `pnpm gate:fast`, `pnpm check:new-resource` en `pnpm ui:check` alles,
    zoals nu; ook de pre-push-hook.

@@ -15,18 +15,19 @@ In CI draaien `gate:fast`, `check:new-resource`, `ui:check` en `test:db` in dele
 `pnpm gate:fast --deel checks` draait alles behalve `test:unit`; `--deel test-1` en `test-2` draaien elk de helft van
 `test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --deel <naam>` doet
 hetzelfde in een eigen kopie. `UI_DEEL=1/3`, `2/3` of `3/3` geeft `ui:check` een derde van de e2e-suite
-(`playwright.config.ts:14`, `shard`). `DB_DEEL=1/2` of `2/2` geeft `test:db` de helft van de int-bestanden via
+(`playwright.config.ts:15`, `partFiles`). `DB_DEEL=1/2` of `2/2` geeft `test:db` de helft van de int-bestanden via
 `vitest --shard` (`compose.yaml:35`, `compose.yaml:215`); pgTAP draait alleen zonder `DB_DEEL` of met `1/2`, dus één keer
 over de delen (`scripts/runner.sh:47`), en een andere waarde of `DB_DEEL` bij een andere suite stopt vóór er iets draait
 (`scripts/runner.sh:60`). Zonder deelkeuze draait alles, zoals lokaal en in de pre-push-hook. `test/rails/ci-in-delen.test.ts`
 bewijst dat de delen samen precies het geheel dekken, zonder overlap. Een rood deel speel je lokaal na met dezelfde `--deel`,
 `UI_DEEL` of `DB_DEEL`.
 
-Playwright splits the e2e suite over the parts by test count, not by time. In the runner, the CI log of each `ui:check`
-part ends with the duration of each e2e file (`playwright.config.ts`, `reportSlowTests`); files in parallel mode are not
-listed. If one part takes clearly longer, look at which file costs the time. If the tests in that file are independent
-(own account, own client IP), `test.describe.configure({ mode: 'parallel' })` lets the workers of the part share it, as
-in `e2e/app-thema.spec.ts` and `e2e/design-system-coverage.spec.ts`.
+A `ui:check` part runs every third e2e file in sorted order (`playwright.config.ts`, `partFiles`), so slow files that
+sort next to each other do not land in one part. In the runner, the CI log of each part ends with the duration of each
+e2e file (`reportSlowTests`); files in parallel mode are not listed. If one part takes clearly longer, look at which
+file costs the time. If the tests in that file are independent (own account, own client IP),
+`test.describe.configure({ mode: 'parallel' })` lets the workers of the part share it, as in `e2e/app-thema.spec.ts`
+and `e2e/design-system-coverage.spec.ts`.
 
 ## test:db: alle rode diensten in één ronde
 

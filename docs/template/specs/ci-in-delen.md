@@ -83,8 +83,9 @@ n.v.t. — no external service.
    matrixjob `check-new-resource-part` met naam `check:new-resource (${{ matrix.deel }})` en een samenvattende job
    `check:new-resource`, zoals in stap 2.
 4. **ui:check and test:db** (revised 2026-12-03; before: `ui:check` in two parts, `test:db` in one). An environment
-   variable `UI_DEEL` (`1/3`, `2/3` or `3/3`) reaches the ui runner through `compose.yaml` and becomes Playwright's `shard`
-   option in `playwright.config.ts`; without it, everything runs. An environment variable `DB_DEEL` (`1/2` or `2/2`) reaches
+   variable `UI_DEEL` (`1/3`, `2/3` or `3/3`) reaches the ui runner through `compose.yaml`; `playwright.config.ts` then
+   runs every third spec file in sorted order (file n in part n mod 3), not Playwright's `shard`, which gave part 1 the
+   slow files that sort first (#1141); without it, everything runs. An environment variable `DB_DEEL` (`1/2` or `2/2`) reaches
    the int runner through `compose.yaml` and becomes `vitest --shard`; `scripts/runner.sh` runs pgTAP only without
    `DB_DEEL` or with `1/2`, so exactly once across the parts. Without `DB_DEEL` everything runs, as before. `runner.sh`
    checks a non-empty `DB_DEEL` before anything else and stops on any other value, or when it is set for a suite other than
