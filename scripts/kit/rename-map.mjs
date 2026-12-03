@@ -5,7 +5,7 @@
 // .claude/gates.json, or no gates.json) the channel returns nothing, because an app has no rename map of its own.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { isTemplate } from './template-release.mjs';
+import { inTemplate } from './template-release.mjs';
 
 export const RENAME_MAP = '.kit/rename-map.json';
 
@@ -35,14 +35,14 @@ export const STATES = Object.freeze(['planned', 'both', 'new-only']);
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
 
-/** @param {string} root */
-function inTemplate(root) {
-  return existsSync(path.join(root, '.claude/gates.json')) && isTemplate(root);
-}
-
 /** @param {string} reason @param {string} kind @param {string} old @returns {Violation} */
 function violation(reason, kind, old) {
   return { key: `rename-map:${reason}:${kind}:${old}`, message: `rename map: ${reason} (${kind} ${old})` };
+}
+
+/** A problem with the file itself, not with one entry. @param {string} reason @returns {Violation} */
+function fileViolation(reason) {
+  return { key: `rename-map:file:${reason}`, message: `rename map: ${RENAME_MAP} ${reason}` };
 }
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
@@ -92,7 +92,11 @@ function readEntry(item) {
   return scope === undefined ? { kind, old, new: next, state } : { kind, old, new: next, scope, state };
 }
 
-/** Same kind and scope: names only collide or chain within one namespace. @param {Entry} entry */
+/**
+ * Names collide or chain only within one namespace: the same kind and, for identifiers, the same scope. The same `old`
+ * in two kinds (a subcommand and a token, say) or in two scopes is two different names.
+ * @param {Entry} entry
+ */
 const namespace = (entry) => `${entry.kind}\u0000${entry.scope ?? ''}`;
 
 /** @param {Entry} entry @returns {Violation[]} */
@@ -141,7 +145,7 @@ function cycleViolations(entries) {
 export function renameMapViolations(root) {
   if (!inTemplate(root)) return [];
   const map = readRenameMap(root);
-  if ('error' in map) return [violation(map.error, 'file', RENAME_MAP)];
+  if ('error' in map) return [fileViolation(map.error)];
   /** @type {Violation[]} */
   const found = [];
   /** @type {Set<string>} */
@@ -157,15 +161,20 @@ export function renameMapViolations(root) {
 
 /**
  * The alias lines for docs/normen-vervallen.md (R-DOC-07): one `- R-<OLD>-<n> → R-<NEW>-<n>` line per id whose prefix
- * is a `rid-prefix` entry of the map, in input order. The prefixes come only from the map.
+ * is a `rid-prefix` entry of the map, in input order. The prefixes come only from the map. A missing or malformed map
+ * throws (the caller is a tool, not a gate); with two entries for one prefix the first wins (the strict channel reports
+ * the duplicate).
  * @param {readonly string[]} ids
  * @param {string} root
  * @returns {string[]}
  */
 export function aliasLines(ids, root) {
   const map = readRenameMap(root);
-  if ('error' in map) return [];
-  const prefixes = new Map(map.entries.filter((e) => e.kind === 'rid-prefix').map((e) => [e.old, e.new]));
+  if ('error' in map) throw new Error(`rename map: ${RENAME_MAP} ${map.error}`);
+  /** @type {Map<string, string>} */
+  const prefixes = new Map();
+  for (const entry of map.entries)
+    if (entry.kind === 'rid-prefix' && !prefixes.has(entry.old)) prefixes.set(entry.old, entry.new);
   return ids.flatMap((id) => {
     const match = /^R-([A-Z]+)-(\d+)$/.exec(id);
     const renamed = match === null ? undefined : prefixes.get(match[1] ?? '');

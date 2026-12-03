@@ -117,7 +117,8 @@ n.v.t. — no database, no migration. New repository files only:
   `{ "version": 1, "entries": [ { "kind", "old", "new", "scope"?, "state" } ] }`.
   `kind` is a closed set: `file`, `identifier`, `pnpm-script`, `cli-flag`, `subcommand`, `config-key`, `config-value`,
   `label`, `check`, `job`, `workflow`, `skill`, `agent`, `hook`, `rid-prefix`, `token`. `state` is `planned`, `both` or
-  `new-only` (C2). Phase 1 fills only the `rid-prefix` entries WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC,
+  `new-only` (C2). Names collide (`duplicate old`) or chain (`cycle`) only within one namespace: the same `kind` and,
+  for `identifier`, the same `scope`; the same `old` in two kinds or two scopes is two names. Phase 1 fills only the `rid-prefix` entries WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC,
   OPSL→STOR, FASE→PHASE, state `planned`; later phases add their own entries. The R-id alias table stays
   `docs/normen-vervallen.md`, generated from the `rid-prefix` entries.
 - `.kit/schaduw.json` (deel B): one row in the ADR 0106 shape: `naam: "check-language"`, `soort: "check"`,
@@ -165,7 +166,9 @@ n.v.t. — no external service; all tools read the local git repository only.
     invariance kind "<kind>"`; `<sha>: one invariance kind per commit`; `<sha> <file> <kind>: no check for this file
     type`; `<sha> <file> paths: not a pure mapped rename`; `one invariance kind per PR: <kind>, <kind>`.
   - glossary: `<file>:<line>: "<term>" is not the frozen translation of "<dutch>"; use "<english>"`.
-  - rename map: `rename map: <reason> (<kind> <old>)`.
+  - rename map: `rename map: <reason> (<kind> <old>)` for an entry; `rename map: .kit/rename-map.json <reason>` for the
+    file itself (`missing`, `not valid JSON`, `not version 1`, `entry is not an object`, `entry without kind, old, new or
+    state`, `entry with an empty name`, `scope is not a string`); `aliasLines` throws the file-level message.
   - blame-ignore: `.git-blame-ignore-revs:<line>: <reason>`.
   - parser scan: `<file>: Dutch parser literal "<literal>" is not in .kit/parser-keywords.json`, and `… listed but no
     longer in <file>`.

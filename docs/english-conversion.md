@@ -101,7 +101,8 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 - [ ] Invariance checks for A2, A4, A5, B1 and B2, each with red fixtures (T).
 - [ ] `check:language` in shadow mode (ADR 0106) with its own corpus (D3) and a baseline per directory (D1).
-- [ ] Machine-readable rename map (C1) and the R-id alias table.
+- [x] Machine-readable rename map (C1) and the generator of the R-id alias lines (`test/scripts/rename-map.test.ts`,
+      check `rename-map`); the lines themselves land in `docs/normen-vervallen.md` with the R-id rename.
 - [ ] `.git-blame-ignore-revs` for the mechanical commits.
 - [ ] Glossary check (B4).
 

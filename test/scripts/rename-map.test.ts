@@ -13,6 +13,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { strikt } from '../../scripts/kit/ratchet.mjs';
 import { GATES_APP, GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -190,6 +191,96 @@ describe('english-conversion-tools/AC-1: rename map strict channel', () => {
   });
 });
 
+describe('english-conversion-tools/AC-1: fail closed in the template', () => {
+  const good = { kind: 'check', old: 'alpha', new: 'beta', state: 'planned' };
+  const cases: { name: string; map: string | undefined; reason: string }[] = [
+    { name: 'a missing file', map: undefined, reason: 'missing' },
+    { name: 'invalid JSON', map: '{ "version": 1, "entries": [', reason: 'not valid JSON' },
+    { name: 'version 2', map: JSON.stringify({ version: 2, entries: [good] }), reason: 'not version 1' },
+    {
+      name: 'entries that are not an array',
+      map: JSON.stringify({ version: 1, entries: {} }),
+      reason: 'not version 1',
+    },
+    {
+      name: 'an entry that is not an object',
+      map: JSON.stringify({ version: 1, entries: ['alpha'] }),
+      reason: 'entry is not an object',
+    },
+    {
+      name: 'an entry without state',
+      map: JSON.stringify({ version: 1, entries: [{ kind: 'check', old: 'alpha', new: 'beta' }] }),
+      reason: 'entry without kind, old, new or state',
+    },
+    {
+      name: 'an entry with an empty new',
+      map: JSON.stringify({ version: 1, entries: [{ ...good, new: '' }] }),
+      reason: 'entry with an empty name',
+    },
+    {
+      name: 'an entry with a numeric scope',
+      map: JSON.stringify({ version: 1, entries: [{ ...good, kind: 'identifier', scope: 3 }] }),
+      reason: 'scope is not a string',
+    },
+  ];
+
+  test.each(cases)('english-conversion-tools/AC-1: $name gives one file-level violation', async ({ map, reason }) => {
+    const mod = await load();
+    const root = repo({ gates: GATES_TEMPLATE, ...(map === undefined ? {} : { map }) });
+    const violations = await mod.renameMapViolations(root);
+    expect(violations.map((v) => v.message)).toEqual([`rename map: ${MAP} ${reason}`]);
+  });
+});
+
+describe('english-conversion-tools/AC-1: namespace rule', () => {
+  test('english-conversion-tools/AC-1: the same old in two different kinds is green', async () => {
+    const violations = await run(
+      withEntries(
+        entry({ kind: 'check', old: 'alpha', new: 'beta' }),
+        entry({ kind: 'label', old: 'alpha', new: 'gamma' }),
+      ),
+    );
+    expect(violations).toEqual([]);
+  });
+
+  test('english-conversion-tools/AC-1: the same old for two identifier entries with different scopes is green', async () => {
+    const violations = await run(
+      withEntries(
+        entry({ kind: 'identifier', old: 'alpha', new: 'beta', scope: 'src/a.ts' }),
+        entry({ kind: 'identifier', old: 'alpha', new: 'gamma', scope: 'src/b.ts' }),
+      ),
+    );
+    expect(violations).toEqual([]);
+  });
+
+  test('english-conversion-tools/AC-1: the same old, kind and scope is red as duplicate old', async () => {
+    const violations = await run(
+      withEntries(
+        entry({ kind: 'identifier', old: 'alpha', new: 'beta', scope: 'src/a.ts' }),
+        entry({ kind: 'identifier', old: 'alpha', new: 'gamma', scope: 'src/a.ts' }),
+      ),
+    );
+    expect(violations.length).toBeGreaterThan(0);
+    for (const violation of violations) expect(violation.message).toMatch(/duplicate old/);
+  });
+
+  test('english-conversion-tools/AC-1: a chain that crosses kinds is green (no cycle)', async () => {
+    const violations = await run(
+      withEntries(
+        entry({ kind: 'check', old: 'alpha', new: 'beta' }),
+        entry({ kind: 'label', old: 'beta', new: 'alpha' }),
+      ),
+    );
+    expect(violations).toEqual([]);
+  });
+});
+
+describe('english-conversion-tools/AC-1: wiring', () => {
+  test('english-conversion-tools/AC-1: rename-map is a strict channel of the ratchet', () => {
+    expect(Object.keys(strikt)).toContain('rename-map');
+  });
+});
+
 describe('english-conversion-tools/AC-2: aliasLines', () => {
   const cases = unsafeCast<AliasCases>(fixtureText('alias-cases.json'), 'fixture file shape is fixed');
 
@@ -211,6 +302,27 @@ describe('english-conversion-tools/AC-2: aliasLines', () => {
   test('english-conversion-tools/AC-2: the committed map gives the same lines for the phase 1 prefixes', async () => {
     const mod = await load();
     expect(mod.aliasLines(cases.ids, ROOT)).toEqual(cases.expected);
+  });
+
+  test('english-conversion-tools/AC-2: a missing or malformed map throws an error naming the map', async () => {
+    const mod = await load();
+    for (const map of [undefined, '{ "version": ']) {
+      const root = repo({ gates: GATES_TEMPLATE, ...(map === undefined ? {} : { map }) });
+      expect(() => mod.aliasLines(['R-WERK-1'], root)).toThrow(/^rename map: \.kit\/rename-map\.json/);
+    }
+  });
+
+  test('english-conversion-tools/AC-2: two rid-prefix entries for the same old still give one line per id', async () => {
+    const mod = await load();
+    const map: MapFile = {
+      version: 1,
+      entries: [
+        { kind: 'rid-prefix', old: 'WERK', new: 'WORK', state: 'planned' },
+        { kind: 'rid-prefix', old: 'WERK', new: 'TASK', state: 'planned' },
+      ],
+    };
+    const lines = mod.aliasLines(['R-WERK-1', 'R-WERK-2'], repo({ gates: GATES_TEMPLATE, map }));
+    expect(lines).toEqual(['- R-WERK-1 → R-WORK-1', '- R-WERK-2 → R-WORK-2']);
   });
 
   test('english-conversion-tools/AC-2: an empty id list gives no lines', async () => {

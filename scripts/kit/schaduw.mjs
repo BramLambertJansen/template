@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
-import { isTemplate } from './template-release.mjs';
+import { inTemplate } from './template-release.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {Record<string, unknown>} Regel */
@@ -59,11 +59,6 @@ export const ALTIJD_HARD = Object.freeze({
     'R-PRINC-04',
   ]),
 });
-
-/** De template: gates.json met `onderhoud`; zonder gates.json geen template, onleesbaar of ongeldig gooit. @param {string} root */
-function inTemplate(root) {
-  return existsSync(path.join(root, '.claude/gates.json')) && isTemplate(root);
-}
 
 /** @param {string} rid */
 export function altijdHard(rid) {
