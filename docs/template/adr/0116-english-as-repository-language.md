@@ -1,0 +1,122 @@
+# 0116 — English is the language of the repository; the conversation follows the user
+
+Status: geaccepteerd
+
+Thresholds: A3 (R-CODE-10 changes) and A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
+(2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:
+[`docs/english-conversion.md`](../../english-conversion.md); glossary: [`docs/glossary.md`](../../glossary.md).
+
+## Context
+
+R-CODE-10 asks for Dutch UI and English code, commits and branches, with an exception for the harness (`scripts/`,
+`rails/`, `.claude/`, `.github/`, their tests, `pnpm` script names, `rails/*` lint rule names and keys in `.claude/*.json`)
+and none for docs. The result is a mixed repository: on `main` at `1a38f66` (2026-12-03) about 273k lines in 2,140
+tracked files, of which about 48k lines in about 1,830 files carry Dutch marker words and about 360 file names are Dutch
+(heuristic count with a word list; phase 1 replaces it with `check:language`).
+
+Issue #407 (closed; parked in the roadmap as "R-CODE-10 consequent") planned an earlier version: English technical names,
+Dutch UI, stable R-ids, no ADR translation as a side effect. The owner chose a wider goal. Three deliberate deviations
+from #407:
+
+1. The UI becomes English by default with a language per app; #407 kept the UI Dutch.
+2. R-id prefixes are renamed (with a permanent alias table); #407 kept R-ids stable.
+3. ADRs are translated, each with a revision line; #407 excluded ADR translation as a side effect.
+
+The other findings of #407 still hold: no measured gain in tokens or speed is claimed; #402 (a text check missed a
+language variant) and #393 (norm words) stay open on their own and shape the checks of this plan.
+
+## Decision
+
+1. **Goal.** Everything in git is English: code, identifiers, comments, tests, docs, the rulebook, agent instructions,
+   hooks, scripts, file names, CI, GitHub text (PRs, issues, lessons, review comments) and everything code prints. The
+   agent replies in the language the user writes in; there is no setting. The conversion runs to the end before other
+   work; only emergency fixes run in between. ST-09 (trial app) starts after it.
+2. **Transition.** Existing Dutch text keeps applying until its phase translates it. New files and every text unit that
+   a PR adds or rewrites (paragraph, list item, table row, rule, comment block) are English. A small edit inside an
+   existing Dutch unit may stay Dutch until that unit's phase. Keywords a parser reads stay Dutch until phase 2 makes the
+   parser read both languages (P1); the full list is risk map item 1 of the plan. Among them: spec and ADR statuses, `Status:`, `Toets:`, `(nieuw)`, `(voorbeeld)`,
+   `n.v.t. — reden`, `Herzien:`, `Wijzigt`, `Herziet`, `Vervangt`, roadmap headings, `fase <n>`, `aanleiding:`, `terug als:`
+   and the spec template headings.
+3. **UI.** English by default, language fixed per app at build time. The template ships English and Dutch, both complete
+   and tested; existing Dutch texts move to the Dutch language set. No language switcher for end users, no i18n library
+   (no new dependency), two language sets with a type check on equal keys. This is a feature with its own spec before any
+   UI text is translated; it covers `<html lang>`, date and number locale, validation messages (zod in `src/shared`),
+   `src/core/web/copy/{ui,errors}.ts`, `src/web/copy/`, mail texts and e2e fixtures. Until it is built, UI text stays Dutch.
+4. **R-ids.** Prefixes are renamed, numbers stay: WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC, OPSL→STOR,
+   FASE→PHASE. A permanent alias table maps old to new. During the transition `feiten.mjs`, `check-docs` and role gate
+   messages accept both; a strict check refuses old ids in new or changed lines. One mechanical PR after the rulebook
+   phase; proof: per id, the number of occurrences before equals after.
+5. **GitHub.** PRs, issues, lessons and review comments are English. The label `leerpunt` is renamed to `lesson` (renamed,
+   not recreated), together with the workflow and check `leerpunt-bewijs` → `lesson-evidence`: first both names in
+   `requiredChecks` and the ruleset, then the old one goes. Existing issues and PRs stay as they are.
+6. **What the owner sees and types is English:** skills `/ship` (was `opleveren`), `/migration`, `/new-route`,
+   `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design`; status line, notifications, script output.
+7. **History.** ADRs are translated, each with a revision line (R-CI-05). `docs/reviews/` and `docs/roadmap-archief.md`
+   are frozen in Dutch with an English summary at the top (a fixed exception of the language check). Only
+   `docs/template-changelog.md` is translated, with no exception from the strict check. No release during the conversion.
+8. **Database.** Column `app.roles.beheer`, parameter `p_beheer`, functions `has_counted_beheer` and
+   `roles_keep_one_beheer` and the eight Dutch `raise exception` texts change in a new migration (expand, then contract),
+   with pgTAP, an A2 ADR and a regenerated snapshot. Committed migrations never change.
+9. **Protected files** (`.claude/settings.json`, `.claude/hooks/`, `.claude/skills/`, `.claude/agents/`): the main session
+   edits with Edit, with owner approval per change; the owner merges.
+10. **Pace.** Phased, about 50 PRs, one area per PR (plan, "Phases").
+
+## Glossary
+
+Frozen terms (P4); the full list, with the proposed terms this PR adds, is in [`docs/glossary.md`](../../glossary.md).
+eigenaar=owner · hoofdsessie=main session · werkstraat=workflow · rolhek=role gate · kooi=cage · leerpunt=lesson ·
+besluit-PR=decision PR · eigenaarpad/gate-pad=owner path/gate path · licht/volledig=light/full · beperkte fix=limited fix ·
+risicowerk/kritiek werk=risk work/critical work · spec statuses voorstel/goedgekeurd/gebouwd/vervallen=
+proposed/approved/built/withdrawn · ADR statuses voorgesteld/geaccepteerd/vervangen door/vervallen=
+proposed/accepted/superseded by/withdrawn · `Toets:`/(nieuw)/(voorbeeld)=`Test:`/(new)/(example) ·
+`n.v.t. — reden`=`n/a — reason` · `Herzien:`=`Revised:` · roadmap Nu/Volgende/Geparkeerd/Besluiten=
+Now/Next/Parked/Decisions, `terug als:`=`back when:`, `aanleiding:`=`trigger:` · schil=shell ·
+feiten/recepten/meting/leespad=facts/recipes/metrics/reading-path · schaduw(modus)=shadow (mode) ·
+onderhoudsmodus=maintenance mode · moet/mag/nooit/alleen=must/may/never/only (never "should" for "moet").
+
+## Phases
+
+0 decision (this PR) · 1 tools (invariance checks, `check:language` in shadow, rename map, `.git-blame-ignore-revs`) ·
+2 expand (parsers and config keys read Dutch and English, G1/G2, aliases, double CI names) · 3 rulebook (framework,
+AGENTS, CLAUDE, dod, agents, rules, skills; G3) · R-id rename · 4 docs (ADRs with `Revised:`, specs, operations, UI docs,
+roadmap, changelog) · 5 comments · 6 strings and tests · 7 identifiers · 8 file names, skills, hooks, scripts, jobs, label ·
+UI language spec and UI texts · API contracts · DB migration · 9 contract (Dutch out of the parsers, aliases out,
+`check:language` strict). Phases 2 and 9 are strictly sequential; in between, areas may run in parallel.
+
+## Acceptance criteria
+
+Principles: P1 expand → migrate → contract, never a moment where a gate does not recognise a document; P2 content,
+identifiers and file names never in the same commit, renames with `git mv` at ≥ 90 % similarity; P3 invariance proven by
+machine; P4 one frozen glossary; P6 no history rewrite.
+
+- **A behaviour:** all gates green; test inventory per file equal (`it`/`test`/`describe` and `expect` counts, no new
+  skip or todo); changed assertions equally specific; comment-only commits have a byte-equal token stream without
+  comments; identifier renames have an equal AST after the rename map; role gate refusals stay refusals.
+- **G gates equally strict:** G1 red fixtures per parser in Dutch and English (after the contract, Dutch input is red, not
+  silently ignored); G2 double run during expand (parser on the corpus and on a machine-translated English copy: same
+  result); G3 back-translation by a separate agent, for rulebook files only. Shadow mode (ADR 0106) only for the new
+  `check:language`.
+- **B docs:** per file an equal multiset of code spans, paths, URLs, R-ids, ADR numbers, AC ids and numbers; equal
+  structure (headings, list items, table rows); links and anchors resolve; glossary check.
+- **C names:** one machine-readable rename map; external names atomic (first both, then the old one goes); end state has
+  no Dutch path, script, job or skill name.
+- **D language check** `check:language`: ratchet per directory, only down, end state 0 outside the closed list of
+  exceptions (`docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, fixtures that test Dutch on purpose, the
+  Dutch UI language set); a detector with its own test corpus; plus a reading round per directory.
+- **E** afterwards one trial session in Dutch and one in English.
+- The tools of phase 1 first get tests with deliberately wrong input that must be red.
+
+## Alternatives
+
+- **Keep #407 (Dutch UI, stable R-ids, untranslated ADRs):** leaves two languages in the rulebook and the history and a
+  Dutch-only UI for apps that need English.
+- **Translate in one big PR:** cannot be reviewed, and breaks the parsers that read Dutch keywords.
+- **Rename R-ids without aliases:** breaks every reference in history, issues and PRs.
+- **An i18n library for the UI:** a new dependency for two fixed language sets.
+
+## Consequences
+
+- About 50 PRs; other work is frozen until phase 9, apart from emergency fixes. ST-09 and ST-14 are parked until then.
+- R-CODE-10 is rewritten in this PR; `AGENTS.md` gets the language rule within its budget.
+- The rename map, the alias table and the glossary become permanent bridges to the Dutch history.
+- Accepted risk: until `check:language` runs strict (phase 9), the language rule is enforced by review only.
