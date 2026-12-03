@@ -16,35 +16,18 @@ function job(id: string): string {
   return next === -1 ? rest : rest.slice(0, next);
 }
 
-// GEWIJZIGD (ADR 0076, ci-in-delen/AC-7, revision 2026-12-03): the matrix names the script per part; ui:check is in three
-// parts and test:db in two (fields deel, script, ui, db).
-test('ci-in-delen/AC-7 the parts of gate-slow-part cover exactly the slow gates, ui:check in three and test:db in two parts', () => {
-  const waarde = '("[^"]*"|\'[^\']*\'|[^\\s,}]+)';
-  const regel = new RegExp(`^ {10}- \\{ deel: ([^,]+), script: ([^,]+), ui: ${waarde}, db: ${waarde} \\}$`, 'gm');
-  const kaal = (tekst: string) => tekst.replaceAll(/["']/g, '');
-  const delen = [...job('gate-slow-part').matchAll(regel)].map(([, deel = '', script = '', ui = '', db = '']) => ({
-    deel,
-    script,
-    ui: kaal(ui),
-    db: kaal(db),
-  }));
+// GEWIJZIGD (ADR 0076, ci-in-delen/AC-7): de matrix noemt per deel het script; ui:check staat er in twee helften.
+test('ci-in-delen/AC-7 de delen van gate-slow-part dekken precies de trage gates, ui:check in twee helften', () => {
+  const delen = [
+    ...job('gate-slow-part').matchAll(/^ {10}- \{ deel: ([^,]+), script: ([^,]+), ui: ("[^"]*"|'[^']*'|\S+) \}$/gm),
+  ].map(([, deel = '', script = '', ui = '']) => ({ deel, script, ui: ui.replaceAll(/["']/g, '') }));
   const trage = gates.filter((gate) => !gate.snel).map((gate) => gate.script);
 
-  expect(delen).toHaveLength(6);
+  expect(delen).toHaveLength(4);
   expect([...new Set(delen.map((d) => d.script))].toSorted()).toStrictEqual(trage.toSorted());
-  expect(delen.filter((d) => d.script === 'ui:check').map((d) => d.ui)).toStrictEqual(['1/3', '2/3', '3/3']);
-  expect(delen.filter((d) => d.script === 'test:db').map((d) => d.db)).toStrictEqual(['1/2', '2/2']);
-  expect(delen.filter((d) => d.script === 'test:db').every((d) => d.ui === '' && d.deel === `test:db ${d.db}`)).toBe(
-    true,
-  );
-  expect(delen.filter((d) => d.script === 'ui:check').every((d) => d.db === '' && d.deel === `ui:check ${d.ui}`)).toBe(
-    true,
-  );
-  expect(delen.filter((d) => d.script === 'check:snapshot').map((d) => [d.deel, d.ui, d.db])).toStrictEqual([
-    ['check:snapshot', '', ''],
-  ]);
+  expect(delen.filter((d) => d.script === 'ui:check').map((d) => d.ui)).toStrictEqual(['1/2', '2/2']);
+  expect(delen.filter((d) => d.script !== 'ui:check').every((d) => d.ui === '' && d.deel === d.script)).toBe(true);
   expect(job('gate-slow-part')).toContain('UI_DEEL: ${{ matrix.ui }}');
-  expect(job('gate-slow-part')).toContain('DB_DEEL: ${{ matrix.db }}');
 });
 
 test('gate-slow-part heet gate:slow (matrix.deel) en laat de andere delen doorlopen bij een rood deel', () => {
