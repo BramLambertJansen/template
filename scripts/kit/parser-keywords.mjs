@@ -6,10 +6,15 @@
 // literal that no longer occurs in its file. Only in the template. `node scripts/kit/parser-keywords.mjs --write`
 // regenerates the file: it keeps every listed literal that still occurs and adds every Dutch literal the scan finds.
 //
-// A parser literal is a regex (its source without a leading `^`), a string member of `new Set([...])`, or the string
-// argument of `.startsWith()`, `.endsWith()` or `.includes()`. It is Dutch when the deel B detector says so, or when one
-// of its words is a Dutch term of the glossary: a word of a code span in the Dutch column of docs/glossary.md that occurs
-// nowhere in the English column. Single words are too short for the detector, the frozen terms are not.
+// A parser literal is a regex (its source without a leading `^`), the pattern of `new RegExp(...)`, a string member of
+// an array or `new Set([...])`, the string argument of a matching call (`startsWith`, `includes`, `split`, `replace`,
+// `get`, ...), a string compared with `===`/`!==`/`==`/`!=`, a `case` label, or a string index (`config['naam']`).
+// Property names written as identifiers are code: the rename map of phase 2 renames them. A literal is Dutch when the
+// deel B detector says so, or when one of its words is a Dutch word: a Dutch term of the glossary (a word of a code
+// span in the Dutch column of docs/glossary.md that occurs nowhere in the English column) or a word of the frozen list
+// .kit/parser-dutch-words.json. Single words are too short for the detector, the two word lists are not. Both lists are
+// read from the kit itself, not from the scanned root; a missing or invalid list is red. The scan reads the working tree,
+// so an untracked file under a scanned directory counts too; in pre-push and CI everything is committed.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -18,16 +23,27 @@ import { lexSpans } from './lexer.mjs';
 import { inTemplate } from './template-release.mjs';
 
 export const CLASSES = Object.freeze(['document', 'github', 'report', 'config', 'cli']);
-const CALLS = new Set(['startsWith', 'endsWith', 'includes']);
+export const DUTCH_WORDS = '.kit/parser-dutch-words.json';
+const COMPARISONS = new Set([
+  ts.SyntaxKind.EqualsEqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsEqualsToken,
+  ts.SyntaxKind.EqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsToken,
+]);
 const KIT_ROOT = path.join(import.meta.dirname, '../..');
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ file: string, literal: string }} Literal */
 /** @typedef {{ literal: string, file: string, class: string }} Entry */
 
-/** The words of a literal, without regex escapes such as `\s`. @param {string} text */
+/** The words of a literal, without regex escapes such as `\s`, camelCase split (`werkmapNegeer`). @param {string} text */
 function words(text) {
-  return (text.replaceAll(/\\[a-zA-Z]/g, ' ').match(/\p{L}{2,}/gu) ?? []).map((word) => word.toLowerCase());
+  return (
+    text
+      .replaceAll(/\\[a-zA-Z]/g, ' ')
+      .replaceAll(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
+      .match(/\p{L}{2,}/gu) ?? []
+  ).map((word) => word.toLowerCase());
 }
 
 // Words in a Dutch code span of the glossary that are technical or English, not Dutch: file extensions, tool names and
@@ -45,11 +61,11 @@ const spanWords = (cell) =>
  * The Dutch glossary terms, from the glossary next to this kit (fixed, not of the scanned root): the words of the code
  * spans in the Dutch column that occur nowhere in the English column, of three letters or more unless the word is a
  * whole code span (`Nu`).
- * @returns {Set<string>}
+ * @returns {{ words: Set<string> } | { error: string }}
  */
 function glossaryTerms() {
   const file = path.join(KIT_ROOT, 'docs/glossary.md');
-  if (!existsSync(file)) return new Set();
+  if (!existsSync(file)) return { error: 'docs/glossary.md missing' };
   /** @type {Set<string>} */
   const dutch = new Set();
   /** @type {Set<string>} */
@@ -60,38 +76,120 @@ function glossaryTerms() {
     for (const word of spanWords(left)) dutch.add(word);
     for (const word of words(right)) english.add(word);
   }
-  return new Set([...dutch].filter((word) => !english.has(word) && !NOT_DUTCH.has(word)));
+  return { words: new Set([...dutch].filter((word) => !english.has(word) && !NOT_DUTCH.has(word))) };
 }
 
-const TERMS = glossaryTerms();
+/** The frozen Dutch parser words of the kit. @returns {{ words: Set<string> } | { error: string }} */
+function frozenWords() {
+  const file = path.join(KIT_ROOT, DUTCH_WORDS);
+  if (!existsSync(file)) return { error: `${DUTCH_WORDS} missing` };
+  /** @type {unknown} */
+  let data;
+  try {
+    data = JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return { error: `${DUTCH_WORDS} not valid JSON` };
+  }
+  const list = typeof data === 'object' && data !== null ? Reflect.get(data, 'words') : undefined;
+  if (Reflect.get(Object(data), 'version') !== 1 || !Array.isArray(list) || !list.every((w) => typeof w === 'string'))
+    return { error: `${DUTCH_WORDS} not version 1 with a list of words` };
+  return { words: new Set(list.map((word) => String(word).toLowerCase())) };
+}
+
+const SOURCES = [glossaryTerms(), frozenWords()];
+/** Why the Dutch words cannot be read, if they cannot. */
+const WORD_ERRORS = SOURCES.flatMap((source) => ('error' in source ? [source.error] : []));
+const DUTCH = new Set(SOURCES.flatMap((source) => ('words' in source ? [...source.words] : [])));
+
+/** @param {string} word */
+const dutchWord = (word) => DUTCH.has(word);
 
 /** @param {string} text */
 export function isDutchLiteral(text) {
-  return isDutch(text, []) || words(text).some((word) => TERMS.has(word));
+  return isDutch(text, []) || words(text).some(dutchWord);
 }
 
-/** The string members of `new Set([...])` and the string argument of a parsing call. @param {ts.Node} node */
-function nodeLiterals(node) {
-  if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Set') {
-    const list = node.arguments?.[0];
-    return list !== undefined && ts.isArrayLiteralExpression(list)
-      ? list.elements.filter(ts.isStringLiteral).map((element) => element.text)
-      : [];
-  }
-  if (
-    ts.isCallExpression(node) &&
-    ts.isPropertyAccessExpression(node.expression) &&
-    CALLS.has(node.expression.name.text)
-  ) {
-    const argument = node.arguments[0];
-    return argument !== undefined && ts.isStringLiteral(argument) ? [argument.text] : [];
-  }
-  return [];
+// A string of the parse tree with more space-separated parts than this is a message, not a keyword: the longest
+// keyword of the independent audit (a spec heading such as `Rollen en wie wat ziet`) has five. Regexes, also those of
+// `new RegExp(...)`, have no limit.
+const MAX_PARTS = 6;
+
+/**
+ * The text of a string or template literal as the shared lexer reads it, so the stale check finds it again: a string
+ * cooked, a template raw, one fragment per text part of a template (the parts around `${...}` are what the source holds).
+ * @param {ts.Node | undefined} node
+ * @returns {string[] | undefined}
+ */
+function fragments(node) {
+  if (node === undefined) return undefined;
+  if (ts.isStringLiteral(node)) return [node.text];
+  if (ts.isNoSubstitutionTemplateLiteral(node)) return [node.rawText ?? node.text];
+  if (ts.isTemplateExpression(node))
+    return [node.head, ...node.templateSpans.map((span) => span.literal)].map((part) => part.rawText ?? part.text);
+  return undefined;
 }
 
 /**
- * Every parser literal of a file, Dutch or not: regexes from the shared lexer (never in a comment), Set members and
- * call arguments from the parse tree.
+ * The literal fragments of string nodes; a string longer than MAX_PARTS parts is a message and skipped, unless it is
+ * a pattern.
+ * @param {readonly (ts.Node | undefined)[]} nodes
+ * @param {boolean} [pattern]
+ */
+const texts = (nodes, pattern = false) =>
+  nodes.flatMap((node) => {
+    const parts = fragments(node) ?? [];
+    const whole = parts.join(' ').trim();
+    return pattern || whole.split(/\s+/).length <= MAX_PARTS ? parts.filter((part) => part.trim() !== '') : [];
+  });
+
+// Calls that only write text out: their arguments are messages, not keywords. The Dutch names are the message helpers
+// of the kit (`fout(...)`, `v.fout(...)`, `geweigerd(...)`).
+const OUTPUT = new Set([
+  'log',
+  'info',
+  'warn',
+  'error',
+  'debug',
+  'write',
+  'push',
+  'fail',
+  'exit',
+  'naarSamenvatting',
+  'fout',
+  'geweigerd',
+  'meld',
+  'waarschuw',
+]);
+
+/** Whether a call only writes text out (`console.error(...)`, `process.stdout.write(...)`, `lines.push(...)`). @param {ts.Expression} callee */
+function outputCall(callee) {
+  const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : ts.isIdentifier(callee) ? callee.text : '';
+  return OUTPUT.has(name);
+}
+
+/** The strings an expression matches against: call arguments, `new RegExp`, comparisons and `in`. @param {ts.Node} node */
+function expressionLiterals(node) {
+  if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'RegExp')
+    return texts([node.arguments?.[0]], true);
+  if (ts.isCallExpression(node)) return outputCall(node.expression) ? [] : texts(node.arguments);
+  if (!ts.isBinaryExpression(node)) return [];
+  if (COMPARISONS.has(node.operatorToken.kind)) return texts([node.left, node.right]);
+  return node.operatorToken.kind === ts.SyntaxKind.InKeyword ? texts([node.left]) : [];
+}
+
+/** The parser literals a node holds directly (its children are visited on their own). @param {ts.Node} node */
+function nodeLiterals(node) {
+  if (ts.isArrayLiteralExpression(node)) return texts(node.elements);
+  if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && /^[A-Z][A-Z0-9_]*$/.test(node.name.text))
+    return texts([node.initializer]);
+  if (ts.isCaseClause(node)) return texts([node.expression]);
+  if (ts.isElementAccessExpression(node)) return texts([node.argumentExpression]);
+  return expressionLiterals(node);
+}
+
+/**
+ * Every parser literal of a file, Dutch or not: regexes from the shared lexer (never in a comment), the other forms
+ * from the parse tree, those that are no pattern up to MAX_PARTS parts.
  * @param {string} text
  * @param {string} file
  * @returns {string[]}
@@ -148,9 +246,25 @@ export function parserLiterals(root) {
 }
 
 /**
- * The entries of the keyword file, or the reason it cannot be read.
+ * One entry of the keyword file, or why it is invalid.
+ * @param {unknown} entry
+ * @returns {Entry | string}
+ */
+function readEntry(entry) {
+  if (typeof entry !== 'object' || entry === null) return 'not an object';
+  const literal = Reflect.get(entry, 'literal');
+  const owner = Reflect.get(entry, 'file');
+  const kind = Reflect.get(entry, 'class');
+  if (typeof literal !== 'string' || typeof owner !== 'string' || typeof kind !== 'string')
+    return 'entry without literal, file or class';
+  if (!CLASSES.includes(kind)) return `unknown class "${kind}"`;
+  return { literal, file: owner, class: kind };
+}
+
+/**
+ * The valid entries of the keyword file with the reasons of the invalid ones, or the reason the file cannot be read.
  * @param {string} root
- * @returns {{ entries: Entry[] } | { error: string }}
+ * @returns {{ entries: Entry[], invalid: string[] } | { error: string }}
  */
 function readEntries(root) {
   const file = path.join(root, PARSER_KEYWORDS);
@@ -164,19 +278,18 @@ function readEntries(root) {
   }
   if (typeof data !== 'object' || data === null || Reflect.get(data, 'version') !== 1)
     return { error: 'not version 1' };
-  const entries = Reflect.get(data, 'entries');
-  if (!Array.isArray(entries)) return { error: 'not version 1' };
-  return {
-    entries: entries.flatMap((/** @type {unknown} */ entry) => {
-      if (typeof entry !== 'object' || entry === null) return [];
-      const literal = Reflect.get(entry, 'literal');
-      const owner = Reflect.get(entry, 'file');
-      const kind = Reflect.get(entry, 'class');
-      return typeof literal === 'string' && typeof owner === 'string' && typeof kind === 'string'
-        ? [{ literal, file: owner, class: kind }]
-        : [];
-    }),
-  };
+  const list = Reflect.get(data, 'entries');
+  if (!Array.isArray(list)) return { error: 'not version 1' };
+  /** @type {Entry[]} */
+  const entries = [];
+  /** @type {string[]} */
+  const invalid = [];
+  list.forEach((/** @type {unknown} */ raw, index) => {
+    const entry = readEntry(raw);
+    if (typeof entry === 'string') invalid.push(`entry ${String(index)}: ${entry}`);
+    else entries.push(entry);
+  });
+  return { entries, invalid };
 }
 
 /**
@@ -201,15 +314,17 @@ function occurs(root, entry, cache) {
 }
 
 /**
- * Whether a found literal is listed for its file: each of its Dutch words is in a literal listed for that file, so a
- * known keyword inside a larger regex (`/^Toets:\s*(\S+)/`) is covered and a new one beside it (`Nu|Klaar als:`) is not.
+ * Whether a found literal is listed for its file: verbatim, or each of its Dutch words (glossary terms and the frozen
+ * list) is in a literal listed for that file, so a known keyword inside a larger regex (`/^Toets:\s*(\S+)/`) is covered
+ * and a new Dutch word beside it (`/^Toets:\s*(\S+) \(gedeeltelijk\)/`) is not. A literal that is Dutch only by the
+ * detector, with no Dutch word of the lists, must be listed verbatim.
  * @param {Literal} found
  * @param {readonly Entry[]} entries
  */
 function listed(found, entries) {
   const own = entries.filter((entry) => entry.file === found.file);
   if (own.some((entry) => entry.literal === found.literal)) return true;
-  const dutch = words(found.literal).filter((word) => TERMS.has(word) || isDutch(word, []));
+  const dutch = words(found.literal).filter(dutchWord);
   const covered = new Set(own.flatMap((entry) => words(entry.literal)));
   return dutch.length > 0 && dutch.every((word) => covered.has(word));
 }
@@ -221,9 +336,18 @@ function listed(found, entries) {
  */
 export function parserKeywordsViolations(root) {
   if (!inTemplate(root)) return [];
+  if (WORD_ERRORS.length > 0)
+    return WORD_ERRORS.map((error) => ({
+      key: `parser-keywords:words:${error}`,
+      message: `parser keywords: ${error}; without it single Dutch words go unseen`,
+    }));
   const read = readEntries(root);
   if ('error' in read)
     return [{ key: `parser-keywords:${read.error}`, message: `parser keywords: ${PARSER_KEYWORDS} ${read.error}` }];
+  const invalid = read.invalid.map((reason) => ({
+    key: `parser-keywords:invalid:${reason}`,
+    message: `parser keywords: ${PARSER_KEYWORDS} ${reason}`,
+  }));
   const missing = parserLiterals(root)
     .filter((found) => !listed(found, read.entries))
     .map(({ file, literal }) => ({
@@ -238,7 +362,7 @@ export function parserKeywordsViolations(root) {
       key: `parser-keywords:stale:${file}:${literal}`,
       message: `${file}: Dutch parser literal "${literal}" listed but no longer in ${file}`,
     }));
-  return [...missing, ...stale];
+  return [...invalid, ...missing, ...stale];
 }
 
 /** The files a listed literal may move to: the scanned files and `.claude/hooks/*.mjs`. @param {string} root */

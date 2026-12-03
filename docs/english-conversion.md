@@ -23,8 +23,8 @@ What must not break, and the phase that handles it.
 1. **Parsed vocabulary** (phase 2). The list the tools read is `.kit/parser-keywords.json`: one entry per literal with
    its file and class; `check:language` masks these keywords. The hand list below is its origin (frozen copy:
    `test/scripts/fixtures/english-conversion/parser-keywords-hand-list.json`); the strict check `parser-keywords`
-   scans the parsers and keeps the file complete, and a token found later is added there before its document is
-   translated. The file names in the hand list below are from before that scan; the file is authoritative.
+   scans the parsers in the forms of AC-18 of `docs/template/specs/english-conversion-tools.md` and keeps the file
+   complete for them, and a token found later is added there before its document is translated. The file names in the hand list below are from before that scan; the file is authoritative.
    - _Documents:_ `Status:` and the spec and ADR statuses (`rails/hooks/lib/document-state.mjs`,
      `rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/feiten-secties.mjs`, `scripts/kit/new-resource.mjs`,
      `scripts/kit/check-docs.mjs`); `Toets:` (`scripts/kit/ac-toets.mjs`); the markers `(nieuw)`, `(voorbeeld)` and
@@ -110,9 +110,11 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
       check `rename-map`); the lines themselves land in `docs/normen-vervallen.md` with the R-id rename.
 - [ ] `.git-blame-ignore-revs` for the mechanical commits.
 - [ ] Glossary check (B4).
-- [x] Parser keyword scan: every Dutch parser literal of `scripts/kit/*.mjs` and `rails/hooks/` is in
-      `.kit/parser-keywords.json` (`test/scripts/parser-keywords.test.ts`, check `parser-keywords`); regenerate with
-      `node scripts/kit/parser-keywords.mjs --write`.
+- [x] Parser keyword scan: every Dutch parser literal of `scripts/kit/*.mjs` and `rails/hooks/`, in the forms of
+      AC-18 of the spec, is in `.kit/parser-keywords.json`; the file covers the frozen independent audit of every parser
+      (`test/scripts/parser-keywords.test.ts`, check `parser-keywords`). Property names written as identifiers are not
+      scanned: the rename map renames them. Regenerate with `node scripts/kit/parser-keywords.mjs --write`; a new
+      Dutch keyword word goes in `.kit/parser-dutch-words.json`.
 
 ### Phase 2 — expand
 
