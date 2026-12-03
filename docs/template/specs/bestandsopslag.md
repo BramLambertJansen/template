@@ -221,6 +221,11 @@ nieuwe check `pnpm check:storage-adapters` (in `gate:fast`) vindt elk `defineFil
 testbestand is dat `fileStorageContract` op die adapter draait. De check heeft fixtures die falen: een adapter zonder suite, een suite op
 een andere adapter, een re-export onder een andere naam.
 
+## Koppeling
+
+n.v.t. — de template roept geen externe dienst aan: de lokale adapter schrijft naar schijf. Een productieadapter bouwt een app zelf, met
+de provider in een app-ADR (`docs/operations/opslag-adapter.md`).
+
 ## Kopieer de vorm van
 
 Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je overneemt; `check-docs` controleert het pad.
