@@ -1,0 +1,585 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "literal": "Status:",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Status:",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Status:",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Status:",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Status:",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gebouwd",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gebouwd",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gebouwd",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gebouwd",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gebouwd",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorgesteld",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorgesteld",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorgesteld",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorgesteld",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorgesteld",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geaccepteerd",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geaccepteerd",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geaccepteerd",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geaccepteerd",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geaccepteerd",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervangen door",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervangen door",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervangen door",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervangen door",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervangen door",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Toets:",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(nieuw)",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(nieuw)",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(voorbeeld)",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(voorbeeld)",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(vervallen)",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(vervallen)",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Vervallen door ADR",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Vervallen door ADR",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Was:",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Was:",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "n.v.t.",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Nu",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Volgende",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Geparkeerd",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Besluiten",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "terug als:",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "aanleiding:",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fase",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stuk",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Herzien:",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "# App-template",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Fundering",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Nieuwe app starten",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Een tweede schil",
+      "file": "scripts/kit/check-schillen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Leerpunt",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "## Leerpunt",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "## Leerpunt",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "trede",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "trede",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "trede",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "geen test:",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "geen test:",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "geen test:",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "meting:",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "meting:",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "meting:",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "baseline:",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "baseline:",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "baseline:",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "geen baseline:",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "geen baseline:",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "geen baseline:",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "zonder <a>/3, met <b>/3",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "zonder <a>/3, met <b>/3",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "zonder <a>/3, met <b>/3",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "### Scenario",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "### Scenario",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "### Scenario",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Prompt:",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Prompt:",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Prompt:",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Beginstand:",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Beginstand:",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Beginstand:",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Criterium:",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Criterium:",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Criterium:",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Onderbouwing",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Onderbouwing",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Onderbouwing",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "achterhaald:",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "achterhaald:",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "achterhaald:",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "## Bevindingen",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "## Bevindingen",
+      "file": ".claude/hooks/werkstraat.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "Runnerbewijs:",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "Runnerbewijs:",
+      "file": ".claude/hooks/werkstraat.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "groen op",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "groen op",
+      "file": ".claude/hooks/werkstraat.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "goedgekeurd onder voorbehoud van runnerchecks",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "goedgekeurd onder voorbehoud van runnerchecks",
+      "file": ".claude/hooks/werkstraat.mjs",
+      "class": "report"
+    }
+  ]
+}

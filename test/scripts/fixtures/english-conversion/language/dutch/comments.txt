@@ -1,0 +1,18 @@
+Zoek de gebruiker niet zelf op; de context levert hem al.
+Deze functie wordt alleen door de ratchet aangeroepen.
+Eerst de basis bepalen, daarna pas de bestanden vergelijken.
+Geen paniek als het bestand ontbreekt: dan is er niets te controleren.
+Tijdelijke oplossing totdat de migratie is uitgerold.
+Hier laten we de fout bewust doorlopen zodat de aanroeper hem kan afhandelen.
+De uitkomst is een lijst met treffers, nooit een uitzondering.
+Controleer of de map bestaat voordat we erin schrijven.
+Alleen het eerste argument telt als de naam van de test.
+Dit pad is nodig omdat de container geen schrijfrechten heeft op de hoofdmap.
+Wordt hergebruikt door de reviewer en de tester.
+We slaan lege regels over, want die bevatten geen tekst.
+Let op de volgorde, anders klopt de telling niet meer.
+Deze waarde komt uit het register en mag hier niet worden aangepast.
+Niet meer gebruiken; vervangen door de nieuwe controle.
+Het resultaat wordt één keer per proces onthouden.
+Lees het bestand niet opnieuw als het al in het geheugen staat.
+Dit is de vaste vorm van de melding, zoals die in de spec staat.

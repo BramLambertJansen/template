@@ -45,6 +45,7 @@
     "check:toolchain": "node scripts/kit/check-toolchain.mjs",
     "check:secdef": "node scripts/kit/check-secdef.mjs",
     "check:roadmap": "node scripts/kit/check-roadmap.mjs",
+    "check:language": "node scripts/kit/check-language-cli.mjs",
     "check:new-resource": "node scripts/kit/check-new-resource.mjs",
     "test:unit": "vitest run --project unit --project web",
     "test:db": "scripts/runner.sh db",

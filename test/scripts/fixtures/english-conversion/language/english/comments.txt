@@ -1,0 +1,18 @@
+Do not look the user up yourself; the context already supplies it.
+This function is only called by the ratchet.
+Determine the base first, then compare the files.
+No panic if the file is missing: then there is nothing to check.
+Temporary workaround until the migration has rolled out.
+Here we deliberately let the error propagate so the caller can handle it.
+The result is a list of hits, never an exception.
+Check that the directory exists before we write into it.
+Only the first argument counts as the name of the test.
+This path is needed because the container has no write permission on the root directory.
+Reused by the reviewer and the tester.
+We skip empty lines because they contain no text.
+Mind the order, otherwise the count is no longer correct.
+This value comes from the register and must not be changed here.
+Do not use any more; replaced by the new check.
+The result is remembered once per process.
+Do not read the file again if it is already in memory.
+This is the fixed form of the message, as it appears in the spec.

@@ -15,6 +15,7 @@ import { format, resolveConfig } from 'prettier';
 import { ongetracktMelding } from './ac-dekking.mjs';
 import { acToetsUitGit } from './ac-toets.mjs';
 import { docsKrimp, docsMeldingen, docsViolations } from './check-docs.mjs';
+import { checkLanguage } from './check-language.mjs';
 import { pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
@@ -32,7 +33,10 @@ const BASELINE = '.kit/baseline.json';
  * leeg is; een uitvoerder geeft precies `{ treffers: string[] }`, al het andere is een skip en strikt rood.
  * @type {Record<string, () => Promise<{ treffers: string[] }>>}
  */
-export const schaduw = {};
+export const schaduw = {
+  // Dutch text units per directory may not rise against the merge-base (spec english-conversion-tools, deel B).
+  'check-language': () => checkLanguage(process.cwd()),
+};
 
 /** @type {Record<string, () => Promise<Violation[]>>} */
 export const checks = {

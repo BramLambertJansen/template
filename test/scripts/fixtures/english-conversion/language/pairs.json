@@ -1,0 +1,62 @@
+[
+  {
+    "variant": "compound",
+    "dutch": "Het taakmandaat van de hoofdsessie is beperkt tot de huidige opdracht.",
+    "english": "The task mandate of the main session is limited to the current assignment."
+  },
+  {
+    "variant": "compound",
+    "dutch": "De werkmapnaam en de padtabelregel staan in het gatesbestand van de eigenaar.",
+    "english": "The worktree name and the path table rule are in the gates file of the owner."
+  },
+  {
+    "variant": "conjugation",
+    "dutch": "De tester verwijdert het bestand en de controle controleert daarna of het weg is.",
+    "english": "The tester removes the file and the check then verifies that it is gone."
+  },
+  {
+    "variant": "conjugation",
+    "dutch": "Wij hebben de testen gedraaid en de resultaten zijn gelezen door de reviewer.",
+    "english": "We ran the tests and the results were read by the reviewer."
+  },
+  {
+    "variant": "conjugation",
+    "dutch": "Bestanden worden gelezen, geteld en vergeleken met de basis.",
+    "english": "Files are read, counted and compared with the base."
+  },
+  {
+    "variant": "capitals",
+    "dutch": "DE EIGENAAR MOET DEZE WIJZIGING EERST GOEDKEUREN",
+    "english": "THE OWNER MUST APPROVE THIS CHANGE FIRST"
+  },
+  {
+    "variant": "capitals",
+    "dutch": "Eigenaar Beslist Over Elke Wijziging In Het Regelboek",
+    "english": "Owner Decides On Every Change In The Rulebook"
+  },
+  {
+    "variant": "diacritics",
+    "dutch": "Dit zijn de ideeën die we hebben voor de volgende stap in het project.",
+    "english": "These are the ideas we have for the next step in the project."
+  },
+  {
+    "variant": "without-diacritics",
+    "dutch": "Dit zijn de ideeen die we hebben voor de volgende stap in het project.",
+    "english": "These are the ideas we have for the next step in the project."
+  },
+  {
+    "variant": "diacritics",
+    "dutch": "De coördinator neemt de beslissing en de reële uitkomst wordt vastgelegd.",
+    "english": "The coordinator makes the decision and the real outcome is recorded."
+  },
+  {
+    "variant": "without-diacritics",
+    "dutch": "De coordinator neemt de beslissing en de reele uitkomst wordt vastgelegd.",
+    "english": "The coordinator makes the decision and the real outcome is recorded."
+  },
+  {
+    "variant": "plain",
+    "dutch": "De gebruiker kan zijn wachtwoord opnieuw instellen via de pagina met instellingen.",
+    "english": "The user can reset their password through the settings page."
+  }
+]

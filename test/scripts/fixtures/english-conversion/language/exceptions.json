@@ -1,0 +1,10 @@
+[
+  { "path": "docs/reviews/", "presentOnBase": false, "ext": "md" },
+  { "path": "docs/roadmap-archief.md", "presentOnBase": false, "ext": "md" },
+  { "path": "docs/glossary.md", "presentOnBase": false, "ext": "md" },
+  { "path": "test/scripts/fixtures/english-conversion/", "presentOnBase": false, "ext": "json" },
+  { "path": ".kit/rename-map.json", "presentOnBase": false, "ext": "json" },
+  { "path": ".kit/parser-keywords.json", "presentOnBase": false, "ext": "json" },
+  { "path": "db/migrations/", "presentOnBase": true, "ext": "sql" },
+  { "path": "docs/template-changelog.d/", "presentOnBase": true, "ext": "md" }
+]
