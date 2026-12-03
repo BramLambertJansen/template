@@ -12,7 +12,7 @@ Decided by the owner (2026-12-02).
 |---|---|
 | eigenaar | owner |
 | hoofdsessie | main session |
-| werkstraat | workflow |
+| werkstraat | workflow (a GitHub Actions file stays "CI workflow") |
 | rolhek | role gate |
 | kooi (`kooi.mjs`) | cage (`cage.mjs`) |
 | leerpunt | lesson |

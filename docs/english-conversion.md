@@ -20,11 +20,13 @@ ticked; the phase line then names the PR that closed it.
 
 What must not break, and the phase that handles it.
 
-1. **Parsed vocabulary** (phase 2): spec and ADR statuses (`rails/hooks/lib/document-state.mjs`,
+1. **Parsed vocabulary** (phase 2): `Status:` and the spec and ADR statuses (`rails/hooks/lib/document-state.mjs`,
    `rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/feiten-secties.mjs`, `scripts/kit/new-resource.mjs`,
-   `scripts/kit/check-docs.mjs`), `Toets:` (`scripts/kit/ac-toets.mjs`), `n.v.t. — reden` (`scripts/kit/spec-koppen.mjs`),
+   `scripts/kit/check-docs.mjs`), `Toets:` (`scripts/kit/ac-toets.mjs`), the markers `(nieuw)`, `(voorbeeld)` and `(vervallen)` after a path
+   (`scripts/kit/check-docs.mjs`, `scripts/kit/ac-toets.mjs`), `n.v.t. — reden` (`scripts/kit/spec-koppen.mjs`),
    roadmap headings, `terug als:`, `aanleiding:` and the word `meting` in a trigger (`scripts/kit/check-roadmap.mjs`), `fase <n>, stuk <n>` in a roadmap item (`scripts/kit/feiten-tekst.mjs`), `Herzien:`, the spec template
-   (`scripts/kit/templates/spec.md.tmpl`).
+   (`scripts/kit/templates/spec.md.tmpl`). Read by the reviewer, not by a script, and under the same rule: `Wijzigt`,
+   `Herziet` and `Vervangt` in an ADR header (R-CI-05).
 2. **Role gate** (`rails/hooks/lib/rolhek.mjs`, mirror in `.claude/hooks/`): messages are asserted in `test/hooks`.
 3. **Immutable:** committed migrations, merged changelog fragments, git history.
 4. **External names:** `requiredChecks` and the ruleset (`scripts/github-ruleset.sh`), `pnpm` scripts (`meting`,
@@ -143,8 +145,8 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 - [ ] Dutch out of the parsers (G1: Dutch input is red), aliases out of the tools, `check:language` strict (D2).
 - [ ] Trial sessions in Dutch and English (E).
 
-## Open before phase 1
+## Before phase 1
 
-- The fragment `docs/template-changelog.d/fix-files-upload-margin.md` (#1130) is merged after release 0.3.0 and must not
-  change. The owner decides: keep it until the first release after the conversion, or release 0.3.1 before phase 1
-  (no release is possible during the conversion: a filled `.kit/schaduw.json` refuses it).
+- Release 0.3.1 with the fragment `docs/template-changelog.d/fix-files-upload-margin.md` (#1130), merged after 0.3.0
+  (owner decision, 2026-12-03). It must happen before phase 1: during the conversion a filled `.kit/schaduw.json`
+  refuses a release.

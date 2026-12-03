@@ -17,9 +17,9 @@ zijn optioneel. Een bestaand script of ADR bewijst niet dat de capability comple
 
 ## Nu
 
-Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding (P1).
+Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding (P1); tot de omzetting naar Engels klaar is, gaat die vóór (ADR 0116).
 
-- [ ] **R-CODE-10 consequent: English conversion** (fase 1; [ADR 0116](template/adr/0116-english-as-repository-language.md); was #407).
+- [ ] **R-CODE-10 consequent: English conversion** (fase 1; conversion phases 0–9 in the plan; [ADR 0116](template/adr/0116-english-as-repository-language.md); was #407).
   Everything in git becomes English; the agent replies in the language the user writes in. Phases, acceptance criteria and
   evidence per phase: [the conversion plan](english-conversion.md); terms: [the glossary](glossary.md). Other work is frozen
   until phase 9, apart from emergency fixes; ST-09 and ST-14 are parked until then.

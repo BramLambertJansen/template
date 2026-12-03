@@ -2,7 +2,7 @@
 
 Status: geaccepteerd
 
-Thresholds: A3 (R-CODE-10 changes) and A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
+Thresholds: A3 (R-CODE-10 changes; until phase 9 the language rule has no check and the parsers accept two languages) and A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
 (2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:
 [`docs/english-conversion.md`](../../english-conversion.md); glossary: [`docs/glossary.md`](../../glossary.md).
 
@@ -35,7 +35,7 @@ language variant) and #393 (norm words) stay open on their own and shape the che
    a PR adds or rewrites (paragraph, list item, table row, rule, comment block) are English. A small edit inside an
    existing Dutch unit may stay Dutch until that unit's phase. Keywords a parser reads stay Dutch until phase 2 makes the
    parser read both languages (P1); the full list is risk map item 1 of the plan. Among them: spec and ADR statuses, `Status:`, `Toets:`, `(nieuw)`, `(voorbeeld)`,
-   `n.v.t. — reden`, `Herzien:`, `Wijzigt`, `Herziet`, `Vervangt`, roadmap headings, `fase <n>`, `aanleiding:`, `terug als:`
+   `n.v.t. — reden`, `Herzien:`, `Wijzigt`, `Herziet`, `Vervangt` (read by the reviewer), roadmap headings, `fase <n>`, `aanleiding:`, `terug als:`
    and the spec template headings.
 3. **UI.** English by default, language fixed per app at build time. The template ships English and Dutch, both complete
    and tested; existing Dutch texts move to the Dutch language set. No language switcher for end users, no i18n library
@@ -60,6 +60,9 @@ language variant) and #393 (norm words) stay open on their own and shape the che
 9. **Protected files** (`.claude/settings.json`, `.claude/hooks/`, `.claude/skills/`, `.claude/agents/`): the main session
    edits with Edit, with owner approval per change; the owner merges.
 10. **Pace.** Phased, about 50 PRs, one area per PR (plan, "Phases").
+11. **Apps.** No app exists yet, so no transition release or migration script for apps. An app created after phase 9
+    is born English; `app:init` and its generators change with phase 8.
+12. **Release 0.3.1** goes out before phase 1 (owner decision, 2026-12-03); no release during the conversion.
 
 ## Glossary
 
