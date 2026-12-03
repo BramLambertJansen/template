@@ -95,7 +95,7 @@ Path facts (`node scripts/kit/feiten.mjs pad <pad>`, as found by the scout on `1
 |---|---|---|
 | `scripts/kit/*.mjs` (new), `scripts/kit/ratchet.mjs` | `voorReview` | `eigenaar` |
 | `package.json` | `altijdVragen` | `besluit-pr` |
-| `.kit/schaduw.json`, `.kit/rename-map.json`, `.kit/parser-keywords.json` | `voorReview` | `eigenaar` |
+| `.kit/schaduw.json`, `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json` | `voorReview` | `eigenaar` |
 | `test/scripts/**` | `gate` | `eigenaar` |
 | `.git-blame-ignore-revs` | `vrij` | `eigenaar` |
 | `docs/glossary.md` | `vrij` | `agent` |
@@ -130,6 +130,9 @@ n.v.t. — no database, no migration. New repository files only:
   reads, one entry per literal with its file and a source class (`document`, `github`, `report`, `config`, `cli`).
   Deel B fills it from the hand list in risk map item 1 of `docs/english-conversion.md`; deel F's scan regenerates it
   and adds the literals the scan finds (AC-18).
+- `.kit/language-words.json` (deel B, owner, 2026-12-03): the detector's word lists, `{ version: 1, dutch: string[],
+  english: string[] }` (function words only in that language). The detector source holds no Dutch word, so extending a
+  list is never a `check:language` hit; the file is on the closed exception list.
 - `.git-blame-ignore-revs` (deel D): empty apart from a header comment.
 
 ## Routes en foutcodes
@@ -194,43 +197,43 @@ Deel B — `check:language` (D1, D3) and the parser keyword list
 
 - **english-conversion-tools/AC-3** — Given the corpus `test/scripts/fixtures/english-conversion/language/`, when the
   detector classifies each text unit, then every unit in `dutch/` is Dutch, every unit in `english/` is not, and each
-  line in `mixed/` is found once with its own line number. Toets: `test/scripts/language-detector.test.ts` (nieuw)
+  line in `mixed/` is found once with its own line number. Toets: `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-4** — Given a concept in both language variants from the pair fixture
   `test/scripts/fixtures/english-conversion/language/pairs.json` (lesson #402: a compound, a conjugation, capitals,
   Dutch with and without diacritics), when the detector runs, then the Dutch variant is found and the English variant
-  passes, for every pair. Toets: `test/scripts/language-detector.test.ts` (nieuw)
+  passes, for every pair. Toets: `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-5** — Given an English sentence with Dutch only inside a code span, a path, an
   identifier, an R-id, a URL or a parsed keyword at its anchored position (such as `Toets:` at the start of an AC), when
   the detector runs, then the unit is not Dutch; and given a Dutch sentence placed around the same keyword, it is Dutch.
-  Toets: `test/scripts/language-detector.test.ts` (nieuw)
+  Toets: `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-19** — Given a `.kit/parser-keywords.json` fixture, when the detector masks parsed
   keywords, then it reads them from that file and holds no keyword list of its own: a keyword added to the fixture is
   masked and a keyword removed from it is no longer masked; and the `.kit/parser-keywords.json` that deel B commits equals the frozen fixture copy of the hand list in risk map
   item 1 (`test/scripts/fixtures/english-conversion/parser-keywords-hand-list.json`); later parts may add and remove
   entries. Toets:
-  `test/scripts/language-detector.test.ts` (nieuw)
+  `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-20** — Given the frozen hand-labelled sample of 200 real units from `src/`, `scripts/`,
   `docs/` and `.github/` (`test/scripts/fixtures/english-conversion/language/labelled-sample.json`), when the detector
   classifies every unit, then precision is at least 0.98 and recall at least 0.95, and the test prints both values.
-  Toets: `test/scripts/language-detector.test.ts` (nieuw)
+  Toets: `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-6** — Given a Markdown paragraph, a comment block, a string literal, a test name and a
   file name segment, each Dutch, when the unit extractor runs, then each one is reported with its kind (`prose`,
-  `comment`, `string`, `testName`, `path`). Toets: `test/scripts/check-language.test.ts` (nieuw)
+  `comment`, `string`, `testName`, `path`). Toets: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-7** — Given, for each entry of the closed exception list, a Dutch file inside the entry
   and the same file just outside it, when `perDirectory` counts, then only the file outside is counted; a Dutch string
   inline in a `test/scripts/*.test.ts` is counted; and the list equals the frozen array named in "Randgevallen", entry by
-  entry, with no entry read from configuration. Toets: `test/scripts/check-language.test.ts` (nieuw)
+  entry, with no entry read from configuration. Toets: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-8** — Given a merge-base and a head that adds one Dutch line in `src/web`, when the
   shadow runner `check-language` runs, then it returns `{ treffers: ['src/web: +1 (Dutch units in changed files)'] }`; a
   renamed file carries its count, a drop gives no hit, and without a merge-base it returns a hit, never
-  `{ overgeslagen }` and never an exception. Toets: `test/scripts/check-language.test.ts` (nieuw)
+  `{ overgeslagen }` and never an exception. Toets: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-24** — Given a range in which 3 of the tracked files change, when the shadow runner
   `check-language` runs with an injected blob reader, then it reads exactly the changed paths of
   `git diff -M --name-status <base>...HEAD` (on both sides, the old name at the base for a rename) and no other file;
-  `check-language-cli.mjs` still counts every tracked file. Toets: `test/scripts/check-language.test.ts` (nieuw)
+  `check-language-cli.mjs` still counts every tracked file. Toets: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-25** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) and a head that adds Dutch lines, when the shadow runner `check-language` runs, then it
-  returns no hit and throws no error. Toets: `test/scripts/check-language.test.ts` (nieuw)
+  returns no hit and throws no error. Toets: `test/scripts/check-language.test.ts`
 
 Deel C — invariance CLI (A2, A4, A5, B1, B2)
 
@@ -315,7 +318,7 @@ Deel F — parser keyword scan
 
 | Situatie | Gedrag | Foutcode |
 |---|---|---|
-| Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n.v.t. |
+| Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n.v.t. |
 | Directory granularity of D1 (owner, 2026-12-03) | A directory is the first two path segments (`src/web`, `scripts/kit`, `docs/template`); a file at the root counts under `.` | n.v.t. |
 | Invariance trailer (owner, 2026-12-03) | `Invariance: comments\|rename\|docs\|test-names\|paths\|none: <reason>`, one kind per commit (P2); a missing trailer is red only with `--require-trailer` | n.v.t. |
 | Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the first argument of `describe`/`it`/`test` treated as a comment; `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind. | n.v.t. |
@@ -324,7 +327,7 @@ Deel F — parser keyword scan
 | Numbers in B1 | Only digit sequences count; spelled-out numbers count on neither side. A separator followed by exactly three digits within a digit group (`1.000`, `1,000`) is a thousands separator and is removed; any other `,` or `.` between digits is a decimal point (`0,98` equals `0.98`). Spacing around `%` and units is ignored. | n.v.t. |
 | Link anchors in B1 | The `#…` fragment of a link is excluded from the URL bucket, because translated headings change it; checking anchors is B3 (phase 9) | n.v.t. |
 | Repository is an app | Every new channel and the shadow runner return nothing (`inTemplate` guard as in `scripts/kit/schaduw.mjs:64`): template SHAs are not in an app's history, and an app need not have `docs/glossary.md` or `.kit/rename-map.json` (AC-23, AC-25 to AC-28) | n.v.t. |
-| Cost of the shadow runner in `pnpm ratchet` | Reclassifies only the files changed in `git diff -M <base>...HEAD`; an unchanged file adds the same count on both sides. The full per-directory count runs only in `pnpm check:language` (AC-24) | n.v.t. |
+| Cost of the shadow runner in `pnpm ratchet` | Reclassifies only the files changed in `git diff -M <base>...HEAD`; an unchanged file adds the same count on both sides. The full per-directory count runs only in `pnpm check:language` (AC-24). A rename carries its count to the directory of its new name, so a rename across directories is no hit in the runner, while the CLI shows the new directory as risen and the old one as dropped (AC-8); a rename out of an exception entry counts its old side as 0, as the full count does | n.v.t. |
 | No merge-base (shallow clone) | Shadow runner and strict channels report a hit, never a skip (`schaduw.mjs` turns a skip red) | n.v.t. |
 | Cleanup in one file hides new Dutch in another of the same directory | Accepted by D1; the shadow threshold notes it | n.v.t. |
 | Dutch identifiers until phase 7 | Masked; file name segments are counted as kind `path` (C3) | n.v.t. |

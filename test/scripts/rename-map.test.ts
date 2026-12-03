@@ -264,6 +264,42 @@ describe('english-conversion-tools/AC-1: namespace rule', () => {
     for (const violation of violations) expect(violation.message).toMatch(/duplicate old/);
   });
 
+  // A scope separates names only for `identifier`; for every other kind the namespace is the kind alone.
+  test('english-conversion-tools/AC-1: two token entries with the same old and different scopes are still duplicate old', async () => {
+    const violations = await run(
+      withEntries(
+        entry({ kind: 'token', old: 'alpha', new: 'beta', scope: 'src/a.ts' }),
+        entry({ kind: 'token', old: 'alpha', new: 'gamma', scope: 'src/b.ts' }),
+      ),
+    );
+    expect(violations.length).toBeGreaterThan(0);
+    for (const violation of violations) {
+      expect(violation.message).toMatch(/duplicate old/);
+      expect(violation.message).toContain('(token alpha)');
+    }
+  });
+
+  test('english-conversion-tools/AC-1: a cycle across two scopes of a non-identifier kind is still a cycle', async () => {
+    const violations = await run(
+      withEntries(
+        entry({ kind: 'token', old: 'alpha', new: 'beta', scope: 'src/a.ts' }),
+        entry({ kind: 'token', old: 'beta', new: 'alpha', scope: 'src/b.ts' }),
+      ),
+    );
+    expect(violations.length).toBeGreaterThan(0);
+    for (const violation of violations) expect(violation.message).toMatch(/cycle/);
+  });
+
+  test('english-conversion-tools/AC-1: two identifier entries with the same old in different scopes stay green', async () => {
+    const violations = await run(
+      withEntries(
+        entry({ kind: 'identifier', old: 'alpha', new: 'beta', scope: 'src/a.ts' }),
+        entry({ kind: 'identifier', old: 'alpha', new: 'beta', scope: 'src/b.ts' }),
+      ),
+    );
+    expect(violations).toEqual([]);
+  });
+
   test('english-conversion-tools/AC-1: a chain that crosses kinds is green (no cycle)', async () => {
     const violations = await run(
       withEntries(

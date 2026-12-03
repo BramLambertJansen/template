@@ -113,6 +113,18 @@ Nieuw onder §1:
   valt; bij twijfel: hard. Een controle in schaduw telt niet als controle (R-PRINC-10).
   Alleen in de template; `template:release` weigert een gevuld register (0106)
 
+## Datawijzigingen (met grants)
+
+n.v.t. — reden: no migration; the register is a file in `.kit/`.
+
+## Routes en foutcodes
+
+n.v.t. — reden: no API route; only scripts in `scripts/kit/`.
+
+## Koppeling
+
+n.v.t. — reden: no external service.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/ac-toets.mjs` — merge-base lezen, zonder basis rood (spec gate-basis); de exports voor de ratchet en de
@@ -141,7 +153,7 @@ geen nieuwe bibliotheken.
 - **schaduwmodus/AC-10** — Gegeven een template met een registerregel, wanneer `brengUit` draait, dan gooit hij de weigering uit deze spec en blijven CHANGELOG, TEMPLATE_VERSION en de fragmenten ongewijzigd; met `[]` loopt de release door. Toets: `test/scripts/template-release.test.ts`
 - **schaduwmodus/AC-11** — Gegeven een geldige controle en een Bash-invoer met argumenten, wanneer `schaduwRegel` draait, dan bevat de regel `e: "Schaduw"`, `c` en alleen het commandoprefix als `k`; een ongeldige controle of een payload met `hook_event_name: "Schaduw"` geeft `null`. Toets: `test/hooks/meting.test.ts`
 - **schaduwmodus/AC-12** — Gegeven een opslag met twee `Schaduw`-regels voor `a` en een register met `a` en `b`, wanneer `pnpm meting --schaduw` draait, dan toont hij `a` met 2 treffers en `b` met 0, en geeft `pnpm meting` zonder vlag dezelfde tellingen als zonder die regels. Toets: `test/rails/meting-schaduw.test.ts` (nieuw)
-- **schaduwmodus/AC-13** — Gegeven de repo na de bouw, wanneer je `strikt` uit de ratchet importeert, dan bevat het `schaduw-register` en `schaduw-termijn`, en is `.kit/schaduw.json` `[]`; een groene `pnpm ratchet` eindigt met een regel die na `strikt:` ook `schaduw-termijn` noemt. Toets: `test/rails/schaduw-termijn.test.ts` (nieuw)
+- **schaduwmodus/AC-13** — Gewijzigd door spec english-conversion-tools (deel B zet de eerste controle in schaduw): gegeven de repo na de bouw, wanneer je `strikt` uit de ratchet importeert, dan bevat het `schaduw-register` en `schaduw-termijn`, en heeft elke regel met `soort` `check` in `.kit/schaduw.json` een uitvoerder in de map `schaduw` van de ratchet en elke uitvoerder een regel. Was: "en is `.kit/schaduw.json` `[]`". Een groene `pnpm ratchet` eindigt met een regel die na `strikt:` ook `schaduw-termijn` noemt. Toets: `test/rails/schaduw-termijn.test.ts`
 - **schaduwmodus/AC-14** — Gegeven `scripts/kit/schaduw.mjs` los gedraaid, wanneer het eindigt, dan is de exitcode 1 en noemt stderr `pnpm ratchet` en `schaduw`. Toets: `test/scripts/ratchet-modules-los.test.ts`
 - **schaduwmodus/AC-16** — Gegeven op de merge-base en op HEAD `aangepast: 0`, wanneer HEAD een andere `drempel` heeft, dan geeft `schaduw-register` precies één overtreding met "drempel anders dan op de merge-base zonder dat aangepast is opgehoogd", ook als `eind` daarbij later ligt; met dezelfde `drempel` en hetzelfde `eind` niets. Toets: `test/rails/schaduw-register.test.ts`
 - **schaduwmodus/AC-17** — Gegeven een tijdelijke repo met de bestanden `docs/template/specs/x.md`, `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` en de map `docs/template/specs/sub`, wanneer `schaduw-register` draait met `spec` `docs/template/specs/../adr/0106-schaduwmodus-met-tijdgrens.md`, `docs/template/specs/./x.md`, `docs/template/specs//x.md` of `docs/template/specs/sub`, dan meldt hij telkens `spec <pad> bestaat niet`; met `docs/template/specs/x.md` niet. Toets: `test/rails/schaduw-register.test.ts`
@@ -180,6 +192,10 @@ Eerst de tests, en elke test faalt op de code van vóór de bouw (R-PRINC-04). G
 `GIT_COMMITTER_DATE` en een eigen `.claude/gates.json` met en zonder `onderhoud`, zoals `test/rails/ac-toets.test.ts`. Na de
 bouw draai je `pnpm ratchet`, dat `schaduw-termijn` in `strikt` toont; het bewijs gaat in de PR (ADR 0106, "Klaar als").
 AC-14 breidt `test/scripts/ratchet-modules-los.test.ts` uit met `schaduw` (geen verzwakking; reden in de PR, R-TEST-02).
+
+## Open vragen
+
+n.v.t. — reden: every question is decided; see Besluiten.
 
 ## Besluiten (eigenaar, 2026-11-22)
 

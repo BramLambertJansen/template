@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "naam": "check-language",
+    "soort": "check",
+    "spec": "docs/template/specs/english-conversion-tools.md",
+    "rids": ["R-CODE-10"],
+    "start": "2026-12-03",
+    "eind": "2026-12-17",
+    "drempel": {
+      "hard": "at most 1 false increase in 10 runs and at least 1 true one",
+      "aanpassen": "false hits come from identifiers or test names",
+      "verwijderen": "no true hit"
+    },
+    "aangepast": 0
+  }
+]

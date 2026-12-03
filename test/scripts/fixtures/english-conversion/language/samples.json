@@ -1,0 +1,10 @@
+{
+  "ts": "// Deze functie controleert of de gebruiker de rechten heeft om de actie uit te voeren\nexport const sample = 1;\n",
+  "tsInline": "export const sample = 'Dit bericht wordt getoond wanneer de verbinding met de server wegvalt';\n",
+  "md": "# Sample\n\nDit document beschrijft hoe de eigenaar wijzigingen goedkeurt en waarom dat zo gebeurt.\n",
+  "json": "{ \"description\": \"Dit bestand bevat een beschrijving van de werkwijze van de eigenaar\" }\n",
+  "sql": "select app.check_role();\nraise exception 'Deze rol mag deze actie niet uitvoeren, probeer het later opnieuw';\n",
+  "keywordNote": "Dit bestand bevat een beschrijving van de werkwijze",
+  "proseLine": "De eigenaar keurt elke wijziging goed voordat de samenvoeging plaatsvindt.",
+  "english": "// This function checks whether the user has the rights to run the action\nexport const sample = 1;\n"
+}

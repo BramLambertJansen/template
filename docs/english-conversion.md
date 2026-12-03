@@ -20,8 +20,10 @@ ticked; the phase line then names the PR that closed it.
 
 What must not break, and the phase that handles it.
 
-1. **Parsed vocabulary** (phase 2). Phase 1 replaces this hand list with a scan of the string literals of every
-   parser; until then it is the list, and a token found later is added here before its document is translated.
+1. **Parsed vocabulary** (phase 2). The list the tools read is `.kit/parser-keywords.json`: one entry per literal with
+   its file and class; `check:language` masks these keywords. The hand list below is its origin (frozen copy:
+   `test/scripts/fixtures/english-conversion/parser-keywords-hand-list.json`); deel F of the tools spec scans the
+   parsers and keeps the file complete, and a token found later is added there before its document is translated.
    - _Documents:_ `Status:` and the spec and ADR statuses (`rails/hooks/lib/document-state.mjs`,
      `rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/feiten-secties.mjs`, `scripts/kit/new-resource.mjs`,
      `scripts/kit/check-docs.mjs`); `Toets:` (`scripts/kit/ac-toets.mjs`); the markers `(nieuw)`, `(voorbeeld)` and
@@ -100,7 +102,8 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 ### Phase 1 — tools
 
 - [ ] Invariance checks for A2, A4, A5, B1 and B2, each with red fixtures (T).
-- [ ] `check:language` in shadow mode (ADR 0106) with its own corpus (D3) and a baseline per directory (D1).
+- [x] `check:language` in shadow mode (ADR 0106) with its own corpus (D3) and a baseline per directory (D1)
+      (`test/scripts/check-language.test.ts`, `test/scripts/language-detector.test.ts`, shadow runner `check-language`).
 - [x] Machine-readable rename map (C1) and the generator of the R-id alias lines (`test/scripts/rename-map.test.ts`,
       check `rename-map`); the lines themselves land in `docs/normen-vervallen.md` with the R-id rename.
 - [ ] `.git-blame-ignore-revs` for the mechanical commits.

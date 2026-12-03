@@ -1,0 +1,31 @@
+{
+  "notDutch": [
+    { "masked": "code span", "unit": "Run the `eigenaar goedkeuring controleren` helper before you push." },
+    { "masked": "path", "unit": "The file scripts/kit/schaduw-register.mjs holds the register of all checks." },
+    { "masked": "identifier", "unit": "Call getGebruikerOpNaam from the handler and check the result." },
+    { "masked": "identifier", "unit": "The column app.roles.beheer and the parameter p_beheer keep their names." },
+    { "masked": "R-id", "unit": "The rules R-WERK-07 and R-PRINC-04 both apply to this change." },
+    { "masked": "URL", "unit": "Details are at https://example.com/gebruikers/overzicht-van-eigenaren in the portal." },
+    { "masked": "keyword", "unit": "Toets: `test/scripts/language-detector.test.ts`" },
+    { "masked": "keyword", "unit": "- Toets: test/scripts/language-detector.test.ts proves this criterion." },
+    { "masked": "keyword", "unit": "Herzien: 2026-12-03 by the owner after the review." }
+  ],
+  "dutchAround": [
+    { "around": "keyword", "unit": "Toets: de uitvoer moet gelijk blijven aan de verwachte uitkomst van de eigenaar." },
+    { "around": "keyword", "unit": "Herzien: de eigenaar heeft deze regel aangepast nadat het besluit was genomen." },
+    {
+      "around": "code span",
+      "unit": "Gebruik de `check-language` controle zodat de tellingen per map zichtbaar worden."
+    },
+    { "around": "R-id", "unit": "Zie R-WERK-07 voor de regel over wie er mag samenvoegen." },
+    { "around": "URL", "unit": "Lees https://example.com/docs voordat je de wijziging doorvoert en laat het weten." },
+    {
+      "around": "identifier",
+      "unit": "De functie getGebruikerOpNaam zoekt de gebruiker op en geeft hem terug aan de aanroeper."
+    },
+    {
+      "around": "path",
+      "unit": "Het bestand scripts/kit/schaduw.mjs bevat de uitvoerders van alle controles in schaduw."
+    }
+  ]
+}

@@ -106,6 +106,10 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
       expect(verdict(command, REVIEWER), command).toBe('allow');
   });
 
+  test('english-conversion-tools/AC-8: the reviewer may run pnpm check:language as a read form', () => {
+    expect(verdict('pnpm check:language', REVIEWER)).toBe('allow');
+  });
+
   // Elk geval heeft een basis uit de tabel hierboven die zonder de afwijking slaagt.
   test.each([
     // --web, -R/--repo en gh api blijven dicht

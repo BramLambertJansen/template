@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,6 +9,8 @@ import {
   RATCHET,
   ROOT,
   controle,
+  echteRegisterRijen,
+  echteRegisterSpecs,
   laad,
   maakRepo,
   ratchet,
@@ -71,7 +73,14 @@ describe('schaduw-termijn: na de einddatum', { timeout: 60_000 }, () => {
 
 describe('schaduw-termijn: de waarschuwing drie dagen voor eind', { timeout: 60_000 }, () => {
   test('schaduwmodus/AC-6: bij commitdatum 2026-11-28 staat "loopt af op 2026-12-01 (nog 3 dagen)" in de meldingen, exit 0', () => {
-    const r = ratchet(maakRepo({ register: [REGEL], datum: '2026-11-28T12:00:00Z' }));
+    // GEWIJZIGD (english-conversion-tools/AC-8): the fixture carries the repo's real register rows (real runner check-language).
+    const r = ratchet(
+      maakRepo({
+        register: [REGEL, ...echteRegisterRijen()],
+        extraBestanden: echteRegisterSpecs(),
+        datum: '2026-11-28T12:00:00Z',
+      }),
+    );
     expect(r.stdout).toContain(
       `schaduw-termijn: proef loopt af op ${EIND} (nog 3 dagen); leg vóór die datum het besluit voor`,
     );
@@ -166,8 +175,10 @@ describe('schaduw-termijn: uitvoerders', { timeout: 60_000 }, () => {
     const script = path.join(mkdtempSync(path.join(tmpdir(), 'schaduw-wrap-')), 'wrap.mjs');
     writeFileSync(
       script,
+      // GEWIJZIGD (english-conversion-tools/AC-8): clear the real runners, so the test still covers exactly one runner.
       `const m = await import(${JSON.stringify(pathToFileURL(RATCHET).href)});
 let aantal = 0;
+for (const echt of Object.keys(m.schaduw)) delete m.schaduw[echt];
 m.schaduw.a = () => { aantal += 1; return Promise.resolve({ treffers: ['x'] }); };
 const regels = [];
 for (const naam of ['schaduw-termijn', 'schaduw'])
@@ -211,7 +222,7 @@ describe('schaduw-termijn: in een app', { timeout: 60_000 }, () => {
 });
 
 describe('schaduw-termijn: de repo na de bouw', { timeout: 60_000 }, () => {
-  test('schaduwmodus/AC-13: strikt bevat schaduw-register en schaduw-termijn en .kit/schaduw.json is []', async () => {
+  test('schaduwmodus/AC-13: strikt bevat schaduw-register en schaduw-termijn en elke check in .kit/schaduw.json heeft een uitvoerder', async () => {
     const ratchetModule: unknown = await import(pathToFileURL(RATCHET).href);
     const strikt: unknown =
       typeof ratchetModule === 'object' && ratchetModule !== null ? Reflect.get(ratchetModule, 'strikt') : undefined;
@@ -220,11 +231,19 @@ describe('schaduw-termijn: de repo na de bouw', { timeout: 60_000 }, () => {
     );
     const register = path.join(ROOT, '.kit/schaduw.json');
     expect(existsSync(register), '.kit/schaduw.json ontbreekt').toBe(true);
-    expect(JSON.parse(readFileSync(register, 'utf8'))).toEqual([]);
+    // GEWIJZIGD (english-conversion-tools/AC-8): the register is no longer empty by design; every row of soort check has a
+    // runner in the ratchet's `schaduw` map and every runner has a row.
+    const rijen = echteRegisterRijen();
+    const uitvoerders: unknown =
+      typeof ratchetModule === 'object' && ratchetModule !== null ? Reflect.get(ratchetModule, 'schaduw') : undefined;
+    const runners = typeof uitvoerders === 'object' && uitvoerders !== null ? Object.keys(uitvoerders) : [];
+    const checks = rijen.filter((rij) => rij['soort'] === 'check').map((rij) => rij['naam']);
+    expect(new Set(checks)).toEqual(new Set(runners));
   });
 
   test('schaduwmodus/AC-13: een groene ratchet eindigt met een regel die na strikt: ook schaduw-termijn noemt', () => {
-    const r = ratchet(maakRepo({ register: [] }));
+    // GEWIJZIGD (english-conversion-tools/AC-8): the fixture carries the repo's real register rows (real runner check-language).
+    const r = ratchet(maakRepo({ register: echteRegisterRijen(), extraBestanden: echteRegisterSpecs() }));
     expect(r.status, r.stderr).toBe(0);
     const laatste = r.stdout.trim().split('\n').at(-1) ?? '';
     expect(laatste).toMatch(/^✓ ratchet: geen nieuwe of opgeloste overtredingen \(.+\); strikt: .+$/);

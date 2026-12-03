@@ -82,6 +82,23 @@ export function controle(extra: Regel = {}): Regel {
   };
 }
 
+// GEWIJZIGD (english-conversion-tools/AC-8): the repo register now holds real rows (the first real shadow runner), so
+// fixtures that run the real ratchet must carry them next to their own rows, or `schaduw:<naam>` is red.
+/** The rows of the repo's own .kit/schaduw.json. */
+export function echteRegisterRijen(): Regel[] {
+  const rijen: unknown = JSON.parse(readFileSync(path.join(ROOT, '.kit/schaduw.json'), 'utf8'));
+  return Array.isArray(rijen) ? rijen.filter((rij): rij is Regel => typeof rij === 'object' && rij !== null) : [];
+}
+
+/** Minimal stub specs at the paths the real register rows point to, for `extraBestanden` (the register checks that the spec exists). */
+export function echteRegisterSpecs(): Record<string, string> {
+  return Object.fromEntries(
+    echteRegisterRijen().flatMap((rij) =>
+      typeof rij['spec'] === 'string' ? [[rij['spec'], '---\nstatus: voorstel\nnamespace: echt\n---\n\n# Echt\n']] : [],
+    ),
+  );
+}
+
 /** De regel zonder één veld. */
 export function zonder(regel: Regel, veld: string): Regel {
   return Object.fromEntries(Object.entries(regel).filter(([naam]) => naam !== veld));
