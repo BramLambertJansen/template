@@ -1,0 +1,92 @@
+# Glossary
+
+Dutch → English terms for the conversion of [ADR 0116](template/adr/0116-english-as-repository-language.md). The list is
+permanent: it is the bridge to the Dutch history (issues, PRs, commits, `docs/reviews/`, `docs/roadmap-archief.md`). It
+only grows; a term never gets a second translation (P4). This file is a fixed exception of the language check.
+
+## Frozen terms
+
+Decided by the owner (2026-12-02).
+
+| Dutch | English |
+|---|---|
+| eigenaar | owner |
+| hoofdsessie | main session |
+| werkstraat | workflow (a GitHub Actions file stays "CI workflow") |
+| rolhek | role gate |
+| kooi (`kooi.mjs`) | cage (`cage.mjs`) |
+| leerpunt | lesson |
+| besluit-PR | decision PR |
+| eigenaarpad | owner path |
+| gate-pad | gate path |
+| licht / volledig (route) | light / full |
+| beperkte fix | limited fix |
+| risicowerk | risk work |
+| kritiek werk | critical work |
+| spec status `voorstel` / `goedgekeurd` / `gebouwd` / `vervallen` | `proposed` / `approved` / `built` / `withdrawn` |
+| ADR status `voorgesteld` / `geaccepteerd` / `vervangen door` / `vervallen` | `proposed` / `accepted` / `superseded by` / `withdrawn` |
+| `Toets:` / `(nieuw)` / `(voorbeeld)` | `Test:` / `(new)` / `(example)` |
+| `n.v.t. — reden` | `n/a — reason` |
+| `Herzien:` | `Revised:` |
+| roadmap `Nu` / `Volgende` / `Geparkeerd` / `Besluiten` | `Now` / `Next` / `Parked` / `Decisions` |
+| `terug als:` | `back when:` |
+| `aanleiding:` | `trigger:` |
+| schil | shell |
+| feiten / recepten / meting / leespad | facts / recipes / metrics / reading-path |
+| schaduw, schaduwmodus | shadow, shadow mode |
+| onderhoudsmodus | maintenance mode |
+| moet / mag / nooit / alleen | must / may / never / only (never "should" for "moet") |
+| skill `opleveren` | `/ship` |
+| skills `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuw-component`, `nieuwe-koppeling`, `ontwerp-overnemen` | `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design` |
+| label `leerpunt`, check `leerpunt-bewijs` | label `lesson`, check `lesson-evidence` |
+| R-id prefixes WERK, PRINC, LAAG, ROL, UIT, OPSL, FASE | WORK, PRIN, LAYER, ROLE, EXC, STOR, PHASE (numbers stay) |
+
+## Proposed terms
+
+Proposed in the phase 0 PR; the owner confirms them with the merge. A term that is still open when its phase starts goes
+to the owner first.
+
+| Dutch | English |
+|---|---|
+| regelboek | rulebook |
+| marker `(vervallen)` after a path | `(withdrawn)` |
+| `Vervallen door ADR <n> … Was: …` | `Withdrawn by ADR <n> … Was: …` |
+| ADR header `Wijzigt` / `Herziet` / `Vervangt` | `Changes` / `Revises` / `Supersedes` |
+| `fase <n>, stuk <n>` (roadmap) | `phase <n>, part <n>` |
+| `meting` (in a trigger) | `metrics` |
+| PR section `## Leerpunt`, `trede`, `bewijs` | `## Lesson`, `step`, `evidence` |
+| `geen test:` / `meting:` / `baseline:` / `geen baseline:` | `no test:` / `metrics:` / `baseline:` / `no baseline:` |
+| `Prompt:` / `Beginstand:` / `Criterium:` | `Prompt:` / `Start state:` / `Criterion:` |
+| `Onderbouwing`, `achterhaald:` | `Rationale`, `outdated:` |
+| reviewer report `## Bevindingen`, `Runnerbewijs: … groen op …` | `## Findings`, `Runner evidence: … green on …` |
+| labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
+| issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
+| gouden pad | golden path |
+| padregel | path rule |
+| werkmap | worktree |
+| bewaking | safeguards |
+| onderdrukking | suppression |
+| spiegeling | mirror |
+| koppeling | integration |
+| leerlus | learning loop |
+| herijking | recalibration |
+| stuk (roadmap) | part |
+| `Klaar als:` / `Gedaan:` / `Stand:` (roadmap) | `Done when:` / `Done:` / `State:` |
+| akkoord (van de eigenaar) | approval |
+| mini-spec | mini spec |
+| AC-dekking | AC coverage |
+| gate-register | gate registry |
+| padtabel | path table |
+| beslisroute | decision route |
+| uitzondering (limitatief) | exception (closed list) |
+| `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |
+| `pnpm` scripts `meting`, `leespad`, `check:catalogus`, `check:schillen` | `metrics`, `reading-path`, `check:catalogue`, `check:shells` |
+| flags `--zonder-codeql`, `--datum`, `--alle` | `--without-codeql`, `--date`, `--all` |
+| `feiten.mjs pad` / `hoofdstuk` | `facts.mjs path` / `chapter` |
+| `werkstraat.mjs toolchain-herstel` | `workflow.mjs toolchain-repair` |
+| `bijhalen main` / `volg` / `terug` | `sync main` / `follow` / `back` |
+| metric names `eigenaarberichten`, `beurten`, `prompts` | `ownerMessages`, `turns`, `permissionRequests` |
+| `me` contract fields `naam`, `rol`, `tweestap`, `apparaat`, `aangemaakt`, `laatstActief`, `huidig` | `name`, `role`, `twoFactor`, `device`, `createdAt`, `lastActiveAt`, `current` |
+| sort values `nieuwste`, `oudste`, `naam-az`, `naam-za` | `newest`, `oldest`, `name-asc`, `name-desc` |
+| column `app.roles.beheer`, parameter `p_beheer` | `app.roles.counts_as_admin`, `p_counts_as_admin` |
+| functions `has_counted_beheer`, `roles_keep_one_beheer` | `has_counted_admin`, `roles_keep_one_admin` |

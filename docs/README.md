@@ -26,6 +26,7 @@ Deze template is bedoeld om webapps met code-agents te bouwen. De documentatie h
 | Controles uitvoeren en CI-resultaten verzamelen | [Agentdoorloop met bewijs](operations/agent-doorloop.md#ontwikkelen-en-runnerchecks) |
 | Weten hoe de tests parallel draaien | [Testuitvoering](operations/testuitvoering.md) |
 | Weten wat nog ontbreekt | [Roadmap](roadmap.md) |
+| Follow the conversion of the repository to English, or look up a Dutch term | [English conversion](english-conversion.md), [glossary](glossary.md) |
 | Weten wat een template-update verandert | [Wijzigingen van de template](template-changelog.md) |
 | Weten welke templateversie een server draait | `GET /api/health` geeft `version` en, met `BUILD_SHA` in de image, `build` (`src/core/shared/template-version.ts`) |
 | Een beheerder aanmaken of herstellen | [Beheerdersrunbook](operations/eerste-admin.md) |

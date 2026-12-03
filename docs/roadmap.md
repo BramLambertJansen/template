@@ -17,29 +17,13 @@ zijn optioneel. Een bestaand script of ADR bewijst niet dat de capability comple
 
 ## Nu
 
-Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding (P1).
+Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding (P1); tot de omzetting naar Engels klaar is, gaat die vóór (ADR 0116).
 
-- [ ] **ST-09 (P1) — proef-app met template-update** (fase 1, stuk 6). Doel: bewijzen dat de template als basis voor een app werkt, vóór verdere uitbreiding.
-  **Uitvoeringsopdracht:** begin met [de agentstartinstructie](../START-NIEUWE-APP.md) en vervolg met het generieke [ST-09-protocol](operations/st-09-praktijkproef.md). Appkeuze, scope, appdata en resultaten horen in de aparte app-repo, niet in deze template.
-  **Werk:** kies met de eigenaar één kleine echte app met een owner-scoped resource en een adminactie. Start via `docs/nieuwe-app.md`, bouw een
-  complete verticale flow en registreer elke handmatige stap, onduidelijke instructie, ontbrekende component en core-aanpassing; houd het
-  app-domein buiten deze template. Neem daarna één echte template-update over (de merge van een `template-v<x.y.z>`-tag) via een PR (ADR 0040, ADR 0094).
-  Wat terugkomt wordt een regel of script in de template; elk leerpunt gaat als `leerpunt`-issue naar de template ([leerlus](template/specs/leerlus.md), ADR 0059).
-  **Gedaan:** de release is de eenheid van een update (tag `template-v<x.y.z>`, versieschema semver `0.x` besloten), met de adviserende
-  `pnpm template:status` en changelogfragmenten (spec `template-release`, ADR 0094; eerste release `0.2.0`).
-  **Afhankelijkheden:** bestaande runtime, auth en generator; de eigenaar levert de lokale stack en de appkeuze.
-  **Klaar als:** een nieuwe gebruiker en admin doorlopen de flow tegen de echte stack; verboden toegang is getest; de update behoudt app-code
-  en instellingen, met conflicten alleen in vooraf als verwacht vastgelegde bestanden; rapport met exacte checks, handwerk en verbeter-PR's
-  terug naar de template. Een demo in deze repo alleen telt niet.
-  Voorbereid: de securitysuite die met de proef-app mee gaat lopen (spec `security-suite`, `gebouwd`; bewijs `test/rails/security-suite-echt.test.ts`).
-  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (P1, besluit 1)
-  aanleiding: #321 (reproduceerbare nulmeting van leerpunten in het ST-09-protocol)
-  aanleiding: #319 (playbooklijst van verplichte checks gelijk aan de rulesetpayload)
-  aanleiding: #338 (controle vóór branchwissels die beschermde sandboxpaden kunnen raken)
-  aanleiding: #329 (diagnose van pnpm-startproblemen en blokkerende werkmapbestanden; dependencycontrole vóór run/exec)
-  aanleiding: #327 (padparameters, voor-stappen en gecombineerde foutgevallen expliciet in specs en spec-review)
-  aanleiding: #320 (meetdefinities voor permissievragen, modi en voorlopige weigeringstellingen)
-  aanleiding: #534 ("opgepakt" in het eindrapport is gesloten met sluitbewijs of als achterhaald, ADR 0078 punt 6)
+- [ ] **R-CODE-10 consequent: English conversion** (fase 1; conversion phases 0–9 in the plan; [ADR 0116](template/adr/0116-english-as-repository-language.md); was #407).
+  Everything in git becomes English; the agent replies in the language the user writes in. Phases, acceptance criteria and
+  evidence per phase: [the conversion plan](english-conversion.md); terms: [the glossary](glossary.md). Other work is frozen
+  until phase 9, apart from emergency fixes; ST-09 and ST-14 are parked until then.
+  aanleiding: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
 - [x] **ST-11 storage (P1) — bestandsopslag als poort** (spec `bestandsopslag`, goedgekeurd; [ADR 0060](template/adr/0060-bestandsopslag-als-poort.md)).
   **Werk:** de drie delen van de spec, elk een eigen PR: A (poort, route kit met `prepare`, lokale adapter, `check:storage-adapters`),
   B (migratie `public.files`, routes, `/bestanden`), C (opruimen via de runner). Risicowerk met een aparte tester.
@@ -51,52 +35,6 @@ Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding
   Bewijs per AC in `test/api/files.int.test.ts`, `db/tests/files.sql`, `e2e/files.spec.ts`, `test/jobs/files-delete-blobs.int.test.ts`,
   `db/tests/file_deletions.sql` en `src/core/api/server/compose-jobs.test.ts`.
   aanleiding: `docs/template/specs/afbeeldingen.md` (verzoek van de eigenaar, 2026-11-23; ST-19 vraagt bestandsopslag deel A en B)
-- [ ] **ST-14 (P1) — documentatie en bouwresten opruimen** (opdracht stap 5). Doel: een repo waarmee mensen en agents apps bouwen zonder het
-  bouwproces van het framework te reconstrueren; helder Nederlands over de huidige werking; bouwen met agents blijft het uitgangspunt.
-  **Gedaan:** README, changelog, leeswijzer en de eerste inventaris (docs en roadmap, `docs/reviews/2026-10-15-principes-inventaris.md`).
-  **Open:** categorie C van die inventaris (D-3 t/m D-16: framework regel 4, §10 Meten, AGENTS.md-status, DoD, `.claude/rules/web.md`,
-  agent-doorloop, CHANGELOG, README), plus codecommentaar, gebruikers- en mailteksten, scripts, agentinstructies en GitHub-templates.
-  Elke wijziging op een beschermd pad vraagt een eigen eigenaarakkoord. GitHub: vul een korte beschrijving en topics in en controleer de
-  template-instelling; voorstel: "Template om webapps met code-agents te bouwen. React, Hono en Postgres, met agentinstructies,
-  UI-componenten en ontwikkelcontroles." (de controle vond geen beschrijving of topics en een uitgeschakelde template-instelling).
-  **Behoud:** verwijder niets dat agents helpt (instructies, skills, hooks, voorbeelden, specs, ontwerpcontext, valkuilen, herstelstappen,
-  overdracht, bewijs); bij twijfel blijft het staan. Een bouwverslag verdwijnt pas als geen mens of agent hem nodig heeft; verplaats unieke
-  informatie eerst naar een vindbare plek en controleer de verwijzingen. Git of een oude PR vervangt geen agentinformatie. Verwijder geen
-  tests, fixtures, migraties, gates, veiligheidsregels of goedkeuringshistorie en herschrijf geen Git-geschiedenis; ADR's verlopen
-  (`vervallen`, `vervangen door NNNN`) maar verdwijnen niet; een spec mag alleen weg met apart eigenaarakkoord.
-  **Redactie:** weg met gesprekstaal, zelfbeoordelingen, opgeblazen formuleringen, lege herhaling en verouderde statusclaims; behoud herhaling
-  die afzonderlijk geladen agentcontext nodig heeft. Besliste open vragen worden besluiten (datum, herkomst, alternatieven); open werk is
-  een roadmaptaak, keuzes zijn ADR's, appwijzigingen staan in de changelog. Menselijke leesroute: README, leeswijzer, gebruik of ontwikkeling.
-  **Klaar als:** elk bestand in de inventaris heeft een onderbouwde bestemming; verwijzingen zijn aangepast en een zoekronde vindt geen
-  verwijzing naar verwijderde bestanden; docs kloppen met code en commando's; `pnpm ratchet` en toepasselijke gates groen; `app:init` werkt;
-  de agentprocedure voor een nieuwe app en een feature is nog bereikbaar vanuit de startpunten. De eigenaar leest de instappagina's en een
-  steekproef; een woordfilter bewijst geen goede redactie. Ook: overbodige bouwresten zijn verwijderd; de inventaris toont waar alle bruikbare
-  agentinformatie behouden is; een menselijke lezer kan de app starten en de bouwafspraken vinden zonder reviewlogs te lezen.
-  **Vangrails:** leg per verwijdervoorstel vast waarom geen instructie, ontwerpcontext of leerpunt verloren gaat; bewijs voor een open taak blijft
-  bereikbaar totdat die taak is afgerond; raakt opruimen tests, fixtures, migraties, gates, veiligheidsregels of goedkeuringshistorie, leg de
-  wijziging dan apart aan de eigenaar voor. **Afhankelijkheden:** eigenaarreview van de opruiminventaris; geldende besluiten en bewijscriteria;
-  `app:init` dat README en changelog gebruikt.
-  **Opruimronde 2026-11-09 (gedaan):** vervallen agent-merge-specs naar `archief/` (#640); README-sectie Cloud ingekort, login-wachtwoorddoc
-  in `docs/ui-input-utilities.md` opgenomen en een dode verwijzing in `money.ts` weg (#641); `eigen-account-deel2.test.ts` in
-  `eigen-account.test.ts` samengevoegd met gelijke testnamen (#643). Onderzocht en bewust gelaten: het kopje "Besloten, nog niet gebouwd"
-  (R-DOC-02 schrijft het voor), de git-testkits (geen kopieën van één helper), de "GEWIJZIGD"-markeringen (sporen van testwijzigingen met reden).
-  **Open uit die ronde, voor netheid en vóór de eerste productierelease (eigenaar, 2026-11-09; ook als netheidspunt zonder meetbare winst):** (1) CHANGELOG netjes indelen: nu één `[Unreleased]` van ca. 88 KB; hou
-  alles wat een app bij een update moet doen of waar een conflict kan ontstaan, snij eerst een gedateerde release of bouw de
-  changelogfragmenten (ontwerp en eigenaarkeuzes 2026-10-23) en lees daarna per sectie na (gedaan in de bouw-PR van spec
-  `template-release`: `[Unreleased]` geknipt als release `0.2.0` en de fragmenten gebouwd; het nalezen per sectie blijft open); (2) `docs/operations/agent-doorloop.md` (~60 KB) herindelen:
-  negen testbestanden, de skills `opleveren` en `spec` en `meting.mjs` pinnen tekst of kopjes, dus alleen met eigenaarakkoord per test
-  (R-TEST-02); idem `docs/nieuwe-app.md` (980 regels) en `START-NIEUWE-APP.md`, met bewijs dat de start van een nieuwe app blijft werken; (3) `docs/reviews/` (12 bestanden) een
-  bestemming per ST-14-inventaris; (4) dubbele blokken in `.github/workflows` (mise-versie op 11 plekken, bubblewrap op 2, het SHA-controleblok in `guard.yml` drie keer;
-  de mise-blokken verschillen in `install_args`, `if` en `working_directory`, dus de composite action krijgt parameters) via een composite action,
-  met verplichte checknamen ongewijzigd; elke wijziging in `.github/workflows` gaat apart aan de eigenaar (gate-pad) en `guard.yml` alleen via
-  besluit-PR; (5) lange regels in `docs/framework.md` en `docs/dod.md` inkorten binnen de grens van de R-DOC-07-krimpcheck; (6) leerpunten uit de ronde, zie #642; (7) verouderde verwijzingen, elk met eigenaarakkoord: (a) testcommentaar dat naar
-  `docs/specs/taakmandaat-vervolg.md` wijst (nu taakmandaat-vervolg (verwijderd met het archief); R-TEST-02): `test/hooks/follow-up-kit.ts:7`,
-  `test/rails/check-roadmap-bewijsvorm.test.ts:6`, `test/rails/check-roadmap.test.ts:443` en
-  `test/scripts/runner-host-files.test.ts:7` (de vastgelegde fixture `test/rails/fixtures/padtabel/decisions-30cc352.json` blijft ongewijzigd);
-  (b) zes overbodige `.gitkeep`-bestanden in mappen met andere getrackte bestanden, alle in beschermde paden (`.claude/agents`, `.claude/hooks`,
-  `.claude/skills`, `.github/workflows`, `scripts`, `src/core/web/ui`); de plaatshouders in `.github/settings`, `deploy`, `designs` en
-  `src/api/domain` blijven.
-  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (categorie C, besluit 1)
 
 ## Volgende
 
@@ -572,11 +510,75 @@ Bewust nog niet, tot de genoemde aanleiding er is (P1). Niets verdwijnt: elk ite
   (`docs/template/specs/agent-samenvoegen.md`); dit item gaat alleen nog over agent-merge van kritiek werk. Zie `.claude/skills/opleveren/SKILL.md`
   en `docs/operations/agent-doorloop.md`.
   terug als: er ≥ 10 feature-PR's zijn zonder gevolgfout, de AC→test-check en het risico-overzicht actief zijn en ST-01 is besloten
-- [ ] **R-CODE-10 consequent: Engelse technische namen, Nederlandse UI** (was #407). Nederlandse identifiers, scriptnamen, configsleutels
-  (`.claude/gates.json`), API-velden en documentstatussen naar Engels, in afgebakende PR's met een inventaris eerst; contracten en
-  documentformaten apart, met een upgradeaanpak voor bestaande apps. Geen bewezen winst in tokens of snelheid; de aanpak en
-  acceptatiecriteria staan in #407.
-  terug als: gemengde taal in technische namen aantoonbaar een fout veroorzaakt of een check verbergt (zoals #402), of bij de release-reset (#384)
+- [ ] **ST-09 (P1) — proef-app met template-update** (fase 1, stuk 6). Doel: bewijzen dat de template als basis voor een app werkt, vóór verdere uitbreiding.
+  **Uitvoeringsopdracht:** begin met [de agentstartinstructie](../START-NIEUWE-APP.md) en vervolg met het generieke [ST-09-protocol](operations/st-09-praktijkproef.md). Appkeuze, scope, appdata en resultaten horen in de aparte app-repo, niet in deze template.
+  **Werk:** kies met de eigenaar één kleine echte app met een owner-scoped resource en een adminactie. Start via `docs/nieuwe-app.md`, bouw een
+  complete verticale flow en registreer elke handmatige stap, onduidelijke instructie, ontbrekende component en core-aanpassing; houd het
+  app-domein buiten deze template. Neem daarna één echte template-update over (de merge van een `template-v<x.y.z>`-tag) via een PR (ADR 0040, ADR 0094).
+  Wat terugkomt wordt een regel of script in de template; elk leerpunt gaat als `leerpunt`-issue naar de template ([leerlus](template/specs/leerlus.md), ADR 0059).
+  **Gedaan:** de release is de eenheid van een update (tag `template-v<x.y.z>`, versieschema semver `0.x` besloten), met de adviserende
+  `pnpm template:status` en changelogfragmenten (spec `template-release`, ADR 0094; eerste release `0.2.0`).
+  **Afhankelijkheden:** bestaande runtime, auth en generator; de eigenaar levert de lokale stack en de appkeuze.
+  **Klaar als:** een nieuwe gebruiker en admin doorlopen de flow tegen de echte stack; verboden toegang is getest; de update behoudt app-code
+  en instellingen, met conflicten alleen in vooraf als verwacht vastgelegde bestanden; rapport met exacte checks, handwerk en verbeter-PR's
+  terug naar de template. Een demo in deze repo alleen telt niet.
+  Voorbereid: de securitysuite die met de proef-app mee gaat lopen (spec `security-suite`, `gebouwd`; bewijs `test/rails/security-suite-echt.test.ts`).
+  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (P1, besluit 1)
+  aanleiding: #321 (reproduceerbare nulmeting van leerpunten in het ST-09-protocol)
+  aanleiding: #319 (playbooklijst van verplichte checks gelijk aan de rulesetpayload)
+  aanleiding: #338 (controle vóór branchwissels die beschermde sandboxpaden kunnen raken)
+  aanleiding: #329 (diagnose van pnpm-startproblemen en blokkerende werkmapbestanden; dependencycontrole vóór run/exec)
+  aanleiding: #327 (padparameters, voor-stappen en gecombineerde foutgevallen expliciet in specs en spec-review)
+  aanleiding: #320 (meetdefinities voor permissievragen, modi en voorlopige weigeringstellingen)
+  aanleiding: #534 ("opgepakt" in het eindrapport is gesloten met sluitbewijs of als achterhaald, ADR 0078 punt 6)
+  terug als: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+- [ ] **ST-14 (P1) — documentatie en bouwresten opruimen** (opdracht stap 5). Doel: een repo waarmee mensen en agents apps bouwen zonder het
+  bouwproces van het framework te reconstrueren; helder Nederlands over de huidige werking; bouwen met agents blijft het uitgangspunt.
+  **Gedaan:** README, changelog, leeswijzer en de eerste inventaris (docs en roadmap, `docs/reviews/2026-10-15-principes-inventaris.md`).
+  **Open:** categorie C van die inventaris (D-3 t/m D-16: framework regel 4, §10 Meten, AGENTS.md-status, DoD, `.claude/rules/web.md`,
+  agent-doorloop, CHANGELOG, README), plus codecommentaar, gebruikers- en mailteksten, scripts, agentinstructies en GitHub-templates.
+  Elke wijziging op een beschermd pad vraagt een eigen eigenaarakkoord. GitHub: vul een korte beschrijving en topics in en controleer de
+  template-instelling; voorstel: "Template om webapps met code-agents te bouwen. React, Hono en Postgres, met agentinstructies,
+  UI-componenten en ontwikkelcontroles." (de controle vond geen beschrijving of topics en een uitgeschakelde template-instelling).
+  **Behoud:** verwijder niets dat agents helpt (instructies, skills, hooks, voorbeelden, specs, ontwerpcontext, valkuilen, herstelstappen,
+  overdracht, bewijs); bij twijfel blijft het staan. Een bouwverslag verdwijnt pas als geen mens of agent hem nodig heeft; verplaats unieke
+  informatie eerst naar een vindbare plek en controleer de verwijzingen. Git of een oude PR vervangt geen agentinformatie. Verwijder geen
+  tests, fixtures, migraties, gates, veiligheidsregels of goedkeuringshistorie en herschrijf geen Git-geschiedenis; ADR's verlopen
+  (`vervallen`, `vervangen door NNNN`) maar verdwijnen niet; een spec mag alleen weg met apart eigenaarakkoord.
+  **Redactie:** weg met gesprekstaal, zelfbeoordelingen, opgeblazen formuleringen, lege herhaling en verouderde statusclaims; behoud herhaling
+  die afzonderlijk geladen agentcontext nodig heeft. Besliste open vragen worden besluiten (datum, herkomst, alternatieven); open werk is
+  een roadmaptaak, keuzes zijn ADR's, appwijzigingen staan in de changelog. Menselijke leesroute: README, leeswijzer, gebruik of ontwikkeling.
+  **Klaar als:** elk bestand in de inventaris heeft een onderbouwde bestemming; verwijzingen zijn aangepast en een zoekronde vindt geen
+  verwijzing naar verwijderde bestanden; docs kloppen met code en commando's; `pnpm ratchet` en toepasselijke gates groen; `app:init` werkt;
+  de agentprocedure voor een nieuwe app en een feature is nog bereikbaar vanuit de startpunten. De eigenaar leest de instappagina's en een
+  steekproef; een woordfilter bewijst geen goede redactie. Ook: overbodige bouwresten zijn verwijderd; de inventaris toont waar alle bruikbare
+  agentinformatie behouden is; een menselijke lezer kan de app starten en de bouwafspraken vinden zonder reviewlogs te lezen.
+  **Vangrails:** leg per verwijdervoorstel vast waarom geen instructie, ontwerpcontext of leerpunt verloren gaat; bewijs voor een open taak blijft
+  bereikbaar totdat die taak is afgerond; raakt opruimen tests, fixtures, migraties, gates, veiligheidsregels of goedkeuringshistorie, leg de
+  wijziging dan apart aan de eigenaar voor. **Afhankelijkheden:** eigenaarreview van de opruiminventaris; geldende besluiten en bewijscriteria;
+  `app:init` dat README en changelog gebruikt.
+  **Opruimronde 2026-11-09 (gedaan):** vervallen agent-merge-specs naar `archief/` (#640); README-sectie Cloud ingekort, login-wachtwoorddoc
+  in `docs/ui-input-utilities.md` opgenomen en een dode verwijzing in `money.ts` weg (#641); `eigen-account-deel2.test.ts` in
+  `eigen-account.test.ts` samengevoegd met gelijke testnamen (#643). Onderzocht en bewust gelaten: het kopje "Besloten, nog niet gebouwd"
+  (R-DOC-02 schrijft het voor), de git-testkits (geen kopieën van één helper), de "GEWIJZIGD"-markeringen (sporen van testwijzigingen met reden).
+  **Open uit die ronde, voor netheid en vóór de eerste productierelease (eigenaar, 2026-11-09; ook als netheidspunt zonder meetbare winst):** (1) CHANGELOG netjes indelen: nu één `[Unreleased]` van ca. 88 KB; hou
+  alles wat een app bij een update moet doen of waar een conflict kan ontstaan, snij eerst een gedateerde release of bouw de
+  changelogfragmenten (ontwerp en eigenaarkeuzes 2026-10-23) en lees daarna per sectie na (gedaan in de bouw-PR van spec
+  `template-release`: `[Unreleased]` geknipt als release `0.2.0` en de fragmenten gebouwd; het nalezen per sectie blijft open); (2) `docs/operations/agent-doorloop.md` (~60 KB) herindelen:
+  negen testbestanden, de skills `opleveren` en `spec` en `meting.mjs` pinnen tekst of kopjes, dus alleen met eigenaarakkoord per test
+  (R-TEST-02); idem `docs/nieuwe-app.md` (980 regels) en `START-NIEUWE-APP.md`, met bewijs dat de start van een nieuwe app blijft werken; (3) `docs/reviews/` (12 bestanden) een
+  bestemming per ST-14-inventaris; (4) dubbele blokken in `.github/workflows` (mise-versie op 11 plekken, bubblewrap op 2, het SHA-controleblok in `guard.yml` drie keer;
+  de mise-blokken verschillen in `install_args`, `if` en `working_directory`, dus de composite action krijgt parameters) via een composite action,
+  met verplichte checknamen ongewijzigd; elke wijziging in `.github/workflows` gaat apart aan de eigenaar (gate-pad) en `guard.yml` alleen via
+  besluit-PR; (5) lange regels in `docs/framework.md` en `docs/dod.md` inkorten binnen de grens van de R-DOC-07-krimpcheck; (6) leerpunten uit de ronde, zie #642; (7) verouderde verwijzingen, elk met eigenaarakkoord: (a) testcommentaar dat naar
+  `docs/specs/taakmandaat-vervolg.md` wijst (nu taakmandaat-vervolg (verwijderd met het archief); R-TEST-02): `test/hooks/follow-up-kit.ts:7`,
+  `test/rails/check-roadmap-bewijsvorm.test.ts:6`, `test/rails/check-roadmap.test.ts:443` en
+  `test/scripts/runner-host-files.test.ts:7` (de vastgelegde fixture `test/rails/fixtures/padtabel/decisions-30cc352.json` blijft ongewijzigd);
+  (b) zes overbodige `.gitkeep`-bestanden in mappen met andere getrackte bestanden, alle in beschermde paden (`.claude/agents`, `.claude/hooks`,
+  `.claude/skills`, `.github/workflows`, `scripts`, `src/core/web/ui`); de plaatshouders in `.github/settings`, `deploy`, `designs` en
+  `src/api/domain` blijven.
+  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (categorie C, besluit 1)
+  terug als: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
 
 ## Besluiten
 
