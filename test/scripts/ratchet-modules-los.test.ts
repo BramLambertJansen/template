@@ -16,6 +16,8 @@ describe.each([
   'check-language',
   'blame-ignore-revs',
   'glossary',
+  // GEWIJZIGD (english-conversion-tools/AC-18): the spec adds the strict channel module parser-keywords to the list.
+  'parser-keywords',
 ])('%s los gedraaid', (naam) => {
   test('geeft geen groen maar verwijst naar pnpm ratchet', () => {
     const result = spawnSync(process.execPath, [`scripts/kit/${naam}.mjs`], { cwd: root, encoding: 'utf8' });
@@ -54,6 +56,8 @@ describe('importeren door de ratchet', () => {
     // GEWIJZIGD (english-conversion-tools/AC-16, AC-17, AC-27): the spec adds the glossary module to the list.
     // GEWIJZIGD (english-conversion-tools/AC-17): glossary.mjs also exports parseAdded (the diff parser, unit-tested).
     ['glossary', ['glossaryViolations', 'glossaryRows', 'parseAdded']],
+    // GEWIJZIGD (english-conversion-tools/AC-18): the spec adds the strict channel module parser-keywords to the list.
+    ['parser-keywords', ['parserKeywordsViolations', 'parserLiterals', 'isDutchLiteral', 'regeneratedEntries']],
     ['schaduw', ['registerViolations', 'termijnViolations', 'termijnMeldingen', 'trefferMeldingen']],
   ])('%s importeren blijft stil met exit 0 en behoudt zijn exports', (naam, exports) => {
     const script = `const m = await import('./scripts/kit/${naam}.mjs'); console.log(JSON.stringify(${JSON.stringify(exports)}.filter((e) => typeof m[e] !== 'function')));`;

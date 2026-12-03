@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "entries": [
+    { "literal": "Toets:", "file": "scripts/kit/parser.mjs", "class": "document" },
+    { "literal": "voorstel", "file": "scripts/kit/parser.mjs", "class": "document" },
+    { "literal": "goedgekeurd", "file": "scripts/kit/parser.mjs", "class": "document" },
+    { "literal": "Herzien", "file": "scripts/kit/parser.mjs", "class": "document" }
+  ]
+}

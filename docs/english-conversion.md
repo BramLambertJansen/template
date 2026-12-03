@@ -22,8 +22,9 @@ What must not break, and the phase that handles it.
 
 1. **Parsed vocabulary** (phase 2). The list the tools read is `.kit/parser-keywords.json`: one entry per literal with
    its file and class; `check:language` masks these keywords. The hand list below is its origin (frozen copy:
-   `test/scripts/fixtures/english-conversion/parser-keywords-hand-list.json`); deel F of the tools spec scans the
-   parsers and keeps the file complete, and a token found later is added there before its document is translated.
+   `test/scripts/fixtures/english-conversion/parser-keywords-hand-list.json`); the strict check `parser-keywords`
+   scans the parsers in the forms of AC-18 of `docs/template/specs/english-conversion-tools.md` and keeps the file
+   complete for them, and a token found later is added there before its document is translated. The file names in the hand list below are from before that scan; the file is authoritative.
    - _Documents:_ `Status:` and the spec and ADR statuses (`rails/hooks/lib/document-state.mjs`,
      `rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/feiten-secties.mjs`, `scripts/kit/new-resource.mjs`,
      `scripts/kit/check-docs.mjs`); `Toets:` (`scripts/kit/ac-toets.mjs`); the markers `(nieuw)`, `(voorbeeld)` and
@@ -110,6 +111,13 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 - [x] `.git-blame-ignore-revs` for the mechanical commits (`test/scripts/blame-ignore-revs.test.ts`, check
       `blame-ignore-revs`); locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 - [x] Glossary check (B4) (`test/scripts/glossary.test.ts`, check `glossary`).
+- [x] Parser keyword scan: every parser literal of `scripts/kit/*.mjs` and `rails/hooks/` in the forms of AC-18 of
+      the spec whose words the detector or the word lists call Dutch is covered by `.kit/parser-keywords.json`; the
+      file covers the frozen independent audit of every parser, and every audit word is in the word lists or a named
+      exception (`test/scripts/parser-keywords-forms.test.ts`, check `parser-keywords`). Coverage is per word, so a
+      keyword whose words a listed message of the same file holds needs a hand entry. Property names written as identifiers are not
+      scanned: the rename map renames them. Regenerate with `node scripts/kit/parser-keywords.mjs --write`; a new
+      Dutch keyword word goes in `.kit/parser-dutch-words.json`.
 
 ### Phase 2 — expand
 

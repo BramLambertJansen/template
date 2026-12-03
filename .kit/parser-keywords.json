@@ -18,12 +18,7 @@
     },
     {
       "literal": "Status:",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Status:",
-      "file": "scripts/kit/check-docs.mjs",
+      "file": "scripts/kit/zonder-prompt.mjs",
       "class": "document"
     },
     {
@@ -38,17 +33,17 @@
     },
     {
       "literal": "voorstel",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "scripts/kit/check-new-resource.mjs",
       "class": "document"
     },
     {
       "literal": "voorstel",
       "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorstel",
-      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
@@ -63,17 +58,17 @@
     },
     {
       "literal": "goedgekeurd",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "goedgekeurd",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
     },
     {
       "literal": "goedgekeurd",
       "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "scripts/kit/new-resource.mjs",
       "class": "document"
     },
     {
@@ -89,11 +84,6 @@
     {
       "literal": "gebouwd",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gebouwd",
-      "file": "scripts/kit/new-resource.mjs",
       "class": "document"
     },
     {
@@ -118,7 +108,7 @@
     },
     {
       "literal": "vervallen",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "scripts/kit/ac-toets.mjs",
       "class": "document"
     },
     {
@@ -143,7 +133,7 @@
     },
     {
       "literal": "voorgesteld",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "scripts/kit/zonder-prompt.mjs",
       "class": "document"
     },
     {
@@ -168,7 +158,7 @@
     },
     {
       "literal": "geaccepteerd",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "scripts/kit/zonder-prompt.mjs",
       "class": "document"
     },
     {
@@ -193,12 +183,12 @@
     },
     {
       "literal": "vervangen door",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
       "literal": "vervangen door",
-      "file": "scripts/kit/check-docs.mjs",
+      "file": "scripts/kit/feiten-tekst.mjs",
       "class": "document"
     },
     {
@@ -222,18 +212,8 @@
       "class": "document"
     },
     {
-      "literal": "(voorbeeld)",
-      "file": "scripts/kit/ac-toets.mjs",
-      "class": "document"
-    },
-    {
       "literal": "(vervallen)",
       "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "(vervallen)",
-      "file": "scripts/kit/ac-toets.mjs",
       "class": "document"
     },
     {
@@ -243,16 +223,6 @@
     },
     {
       "literal": "Vervallen door ADR",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Was:",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Was:",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
@@ -337,28 +307,8 @@
       "class": "github"
     },
     {
-      "literal": "## Leerpunt",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "## Leerpunt",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "trede",
       "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "trede",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "trede",
-      "file": "scripts/kit/pr-merge.mjs",
       "class": "github"
     },
     {
@@ -373,7 +323,7 @@
     },
     {
       "literal": "bewijs",
-      "file": "scripts/kit/pr-merge.mjs",
+      "file": "rails/hooks/lib/werkstraat.mjs",
       "class": "github"
     },
     {
@@ -382,28 +332,8 @@
       "class": "github"
     },
     {
-      "literal": "geen test:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen test:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "meting:",
       "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "meting:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "meting:",
-      "file": "scripts/kit/pr-merge.mjs",
       "class": "github"
     },
     {
@@ -412,43 +342,8 @@
       "class": "github"
     },
     {
-      "literal": "baseline:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "baseline:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "geen baseline:",
       "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen baseline:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen baseline:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "zonder <a>/3, met <b>/3",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "zonder <a>/3, met <b>/3",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "zonder <a>/3, met <b>/3",
-      "file": "scripts/kit/pr-merge.mjs",
       "class": "github"
     },
     {
@@ -457,88 +352,13 @@
       "class": "github"
     },
     {
-      "literal": "### Scenario",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "### Scenario",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Prompt:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Prompt:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Prompt:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Beginstand:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Beginstand:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Beginstand:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Criterium:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Criterium:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Criterium:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "Onderbouwing",
       "file": "scripts/kit/leerpunt.mjs",
       "class": "github"
     },
     {
-      "literal": "Onderbouwing",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Onderbouwing",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "achterhaald:",
       "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "achterhaald:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "achterhaald:",
-      "file": "scripts/kit/pr-merge.mjs",
       "class": "github"
     },
     {
@@ -547,18 +367,8 @@
       "class": "report"
     },
     {
-      "literal": "## Bevindingen",
-      "file": ".claude/hooks/werkstraat.mjs",
-      "class": "report"
-    },
-    {
       "literal": "Runnerbewijs:",
       "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "report"
-    },
-    {
-      "literal": "Runnerbewijs:",
-      "file": ".claude/hooks/werkstraat.mjs",
       "class": "report"
     },
     {
@@ -567,19 +377,2804 @@
       "class": "report"
     },
     {
-      "literal": "groen op",
-      "file": ".claude/hooks/werkstraat.mjs",
-      "class": "report"
-    },
-    {
       "literal": "goedgekeurd onder voorbehoud van runnerchecks",
       "file": "rails/hooks/lib/werkstraat.mjs",
       "class": "report"
     },
     {
-      "literal": "goedgekeurd onder voorbehoud van runnerchecks",
-      "file": ".claude/hooks/werkstraat.mjs",
-      "class": "report"
+      "literal": "- \\*\\*([a-z0-9][\\w.-]*\\/AC-\\d+)\\*\\*( \\(nog niet gebouwd\\))?",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--sta-wijzigingen-toe",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "Status uit main:",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "node scripts\\/kit\\/feiten\\.mjs$",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--(?:d|mo|cop|l|al|rem|v|con|no-con|me|no-me|po|sh|se|u|e)",
+      "file": "rails/hooks/lib/verse-main.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "geen uitvoer van vitest",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "✗ (.+) niet bereikbaar",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "(?<!`)Toets:\\s+`([^`\\n]*)`(?:(?:[ \\t]*\\n)?[ \\t]*\\((nieuw|vervallen|voorbeeld)\\))?",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\s*\\((?:vervallen|nieuw|voorbeeld)\\)",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\"goedkeurders\"\\s*:\\s*\\[[^\\]]*\\]",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\"onderhoud\"\\s*:",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Hergebruik en UX\\n+(?!##)\\S",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(?:#{1,6}\\s+)?(?:\\*\\*)?Hoe \\(geen norm\\)(?:\\*\\*)?:?(?:\\*\\*)?(.*)$",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "`([^`\\n]+)`( \\(nog niet gebouwd\\))?",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\broadmap stuk \\d+[a-z]*|\\bST-\\d+",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\bstand 20\\d\\d-\\d\\d-\\d\\d",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\buit fase \\d\\b(?:,? stuk \\d+[a-z]?\\b)?",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--alle",
+      "file": "scripts/kit/feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "(?:heid|heden|lijk|lijke|lijkheid|tje|tjes|baar|bare|ische?|ering|eringen)$",
+      "file": "scripts/kit/language-detector.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\s*duplicaat van #(\\d+)\\b",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(Prompt|Beginstand|Criterium):\\s*(.*)$",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "(zonder|met)\\s+([1-3]):\\s*(ja|nee)\\s*[—–-]\\s*\\S.*$",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "(zonder|met)\\s+\\d",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "zonder\\s+([0-3])\\/3,\\s*met\\s+([0-3])\\/3\\s*\\(\\s*(\\S[^()]*?)\\s*\\)$",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "!`node scripts/kit/feiten",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "!`node scripts\\/kit\\/feiten\\.mjs([^`]*)`",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(?:\\d+\\. Begin met de feiten|- Begin met taakrelevante feiten)",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--alle",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "`node scripts\\/kit\\/feiten\\.mjs([^`]*)`",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs\\/nieuwe-app\\.md$",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "door",
+      "file": "scripts/kit/parser-keywords.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "GitHub is niet leesbaar",
+      "file": "scripts/kit/pr-log.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--zonder-werkmap",
+      "file": "scripts/kit/pr-verify.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "(?<![\\p{L}\\p{N}_-])(?:nooit|weigert|weigeren|verboden|dicht)(?![\\p{L}\\p{N}_-])",
+      "file": "scripts/kit/recept-rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\|\\s*Taak\\s*\\|\\s*Lokaal\\s*\\|\\s*Cloud\\s*\\|\\s*$",
+      "file": "scripts/kit/recepten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\bleespad\\b[^\\n]*?\\d+(?:[.,]\\d+)?\\s*KB\\b",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eerst\\s+in\\s+een\\s+eigen\\s+PR",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(?<![\\p{L}\\p{N}_-])zonder\\s+prompt(?![\\p{L}\\p{N}_-])",
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RAILS_ANKER",
+      "file": "rails/hooks/lib/check-env.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "  → werk Claude Code bij",
+      "file": "rails/hooks/lib/claude-versie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " is te oud: ",
+      "file": "rails/hooks/lib/claude-versie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/adr/archief/",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/specs/archief/",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs\\/(?:template\\/adr|adr(?:\\/archief)?)\\/\\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\\.md$",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs\\/(?:template\\/specs|specs(?:\\/archief)?)\\/[a-z0-9]+(?:-[a-z0-9]+)*\\.md$",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "status: gebouwd # #(\\d+)(?:; gevalideerd: ([0-9a-f]{40}))?\\r?$",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vrij",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scope: functionele-ui",
+      "file": "rails/hooks/lib/functional-ui.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "sjabloon: mini",
+      "file": "rails/hooks/lib/functional-ui.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "$regels = $xml.GetElementsByTagName('text')",
+      "file": "rails/hooks/lib/melding.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Claude wacht op je",
+      "file": "rails/hooks/lib/melding.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "KIT_MELDING",
+      "file": "rails/hooks/lib/melding.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w",
+      "file": "rails/hooks/lib/melding.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "[void]$regels.Item(0).AppendChild($xml.CreateTextNode($env:KIT_MELDING_TITEL))",
+      "file": "rails/hooks/lib/melding.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "[void]$regels.Item(1).AppendChild($xml.CreateTextNode($env:KIT_MELDING_TEKST))",
+      "file": "rails/hooks/lib/melding.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "rails/hooks/lib/melding.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_DIR",
+      "file": "rails/hooks/lib/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Schaduw",
+      "file": "rails/hooks/lib/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "agent-meting",
+      "file": "rails/hooks/lib/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RAILS_ANKER",
+      "file": "rails/hooks/lib/objecten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".claude/gates.json: paden naast de oude lijsten",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit-pr",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "kritiek",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "paden",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rij zonder kolom",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijven",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toegestaan",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vrij",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zonder-origin",
+      "file": "rails/hooks/lib/rolhek-context.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\nrolhek: ",
+      "file": "rails/hooks/lib/rolhek-uitvoer.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " meldingen meer onder ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--alle",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--basis",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--pr-tabel",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--schaduw",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--sessie",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "besluit",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs\\/(?:adr|specs)\\/archief\\/",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gegenereerd",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "herzien",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "op",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijfrecht",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorgesteld",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vrij",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zelfladend",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zonder-origin",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "… en ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet-kritiek",
+      "file": "rails/hooks/lib/runner-authority.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "elk",
+      "file": "rails/hooks/lib/shell.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "op",
+      "file": "rails/hooks/lib/shell.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gebouwd",
+      "file": "rails/hooks/lib/task-authority.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorgesteld",
+      "file": "rails/hooks/lib/task-authority.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "rails/hooks/lib/task-authority.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "rails/hooks/lib/testteller.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RAILS_ANKER",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "anders",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "klopt",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "regel",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toolchain-herstel-",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toolchain-herstel.log",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkstraat",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zie docs/ENVIRONMENT.md, Problemen",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "op",
+      "file": "rails/hooks/lib/verse-main.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "Gewijzigde bestanden: ",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Nog niet groen (framework §8, Stop-hook):\\n",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "rood",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "wijzigingen gevraagd",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/zelfladend.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./lib/melding.mjs",
+      "file": "rails/hooks/melding.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./lib/meting.mjs",
+      "file": "rails/hooks/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toolchain-herstel",
+      "file": "rails/hooks/werkstraat.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkstraat",
+      "file": "rails/hooks/werkstraat.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "AC-tekst klopt",
+      "file": "scripts/kit/ac-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "GEWIJZIGD",
+      "file": "scripts/kit/ac-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/adr/0039-lokale-gate-hergebruik.md",
+      "file": "scripts/kit/adr-numbers.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/adr/0039-stack-provider-neutraal-en-toolchain.md",
+      "file": "scripts/kit/adr-numbers.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/adr/archief/",
+      "file": "scripts/kit/adr-numbers.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs\\/(?:(template\\/adr)|adr(?:\\/archief)?)\\/(\\d{4})-[^/]+\\.md$",
+      "file": "scripts/kit/adr-numbers.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs\\/(?:template\\/adr|adr(?:\\/archief)?)\\/(?!README\\.md$|_)[^/]+\\.md$",
+      "file": "scripts/kit/adr-numbers.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Eigen commando's en valkuilen",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Provider en host",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Rollen",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Wat de app is",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Nog geen app-ADR.",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Nog geen.",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Nog geen.\n",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Register: `src/shared/roles.ts`; rechten per rol: `src/shared/permissions.ts`.",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " staat op ",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "; alles is teruggezet",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "; niet teruggezet:",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "bijhalen",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "bijhalen: volg ",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijven faalt (",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "terug",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "volg",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "✓ niets bij te halen",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "✗ bijhalen geweigerd: ",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "✗ bijhalen: ",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/check-core.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/check-core.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " met besluit agent",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".claude/gates.json: paden.",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Acceptatiecriteria",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Doel",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Kopieer de vorm van",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Open vragen",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Rollen en wie wat ziet",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Routes en foutcodes",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\\\b(?:nooit|never|alleen|uitsluitend|only|altijd|always|moet(?:en)?|must|should|shall|verboden|forbidden|mag",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "alles",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen vraagt besluit besluit-pr",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit-pr",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/adr/archief",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/adr/archief/",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/gouden-pad.md",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/specs/archief/",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "een glob begint niet met !",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet-kritiek",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet|mogen",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet|verplicht(?:e|en)?|mandatory)\\\\b",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "ontbreekt; CLAUDE.md importeert het",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "paden",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijfrecht",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijven",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijven ",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "sjabloon:[ \\t]*(.*?)\\s*$",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "status: gebouwd # #(\\d+); gevalideerd: (\\S+)",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmapNegeer",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "bestand",
+      "file": "scripts/kit/check-koppelingsvorm.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/check-migrations.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--bewaar",
+      "file": "scripts/kit/check-new-resource.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--rollen",
+      "file": "scripts/kit/check-new-resource.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "status: goedgekeurd",
+      "file": "scripts/kit/check-new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "scripts/kit/check-policies.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "^docs/(?:template/adr|adr(?:/archief)?)/",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/roadmap-archief.md",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gebouwd",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".claude/skills/nieuw-scherm/SKILL.md",
+      "file": "scripts/kit/check-schillen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/gouden-pad.md",
+      "file": "scripts/kit/check-schillen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "src/web/features/layout/twee-schillen.test.tsx",
+      "file": "scripts/kit/check-schillen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zie docs/gouden-pad.md, sectie \"Een tweede schil\"",
+      "file": "scripts/kit/check-schillen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Toolchain: achterstand of volgende major",
+      "file": "scripts/kit/check-toolchain.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "# bewerk dit bestand niet.",
+      "file": "scripts/kit/codeowners.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--schrijf",
+      "file": "scripts/kit/codeowners.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "goedkeurders",
+      "file": "scripts/kit/codeowners.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "node scripts/kit/codeowners.mjs --schrijf",
+      "file": "scripts/kit/codeowners.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ": CI rood (",
+      "file": "scripts/kit/dependency-achterstand.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Renovate meldt een fout: ",
+      "file": "scripts/kit/dependency-achterstand.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Proef-app",
+      "file": "scripts/kit/draai-proef.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "chore: rename to proef-app",
+      "file": "scripts/kit/draai-proef.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/draai-proef.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "proef-app",
+      "file": "scripts/kit/draai-proef.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "proef-eigenaar",
+      "file": "scripts/kit/draai-proef.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./catalogus.mjs",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "componenten",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "deels",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/adr/archief",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fase",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "foutcodes",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "koppelingen",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "permissies",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "recepten",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Nu",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Volgende",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\bdoorlopend\\b",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "componenten",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "deels ",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geaccepteerd",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "laag ",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "lijst",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./feiten-secties.mjs",
+      "file": "scripts/kit/feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "./feiten-tekst.mjs",
+      "file": "scripts/kit/feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "./leespad.mjs",
+      "file": "scripts/kit/feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "./recepten.mjs",
+      "file": "scripts/kit/feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "hoofdstuk",
+      "file": "scripts/kit/feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "pad",
+      "file": "scripts/kit/feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "foutcode",
+      "file": "scripts/kit/foutcode-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/foutcode-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " meer",
+      "file": "scripts/kit/gate-fast.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--deel",
+      "file": "scripts/kit/gate-fast.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "naam",
+      "file": "scripts/kit/gate-fast.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "… en ",
+      "file": "scripts/kit/gate-fast.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "GATE_WEINIG_GEHEUGEN",
+      "file": "scripts/kit/geheugen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--proef",
+      "file": "scripts/kit/kooi.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--streng",
+      "file": "scripts/kit/kooi.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--werkmap",
+      "file": "scripts/kit/kooi.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "/usr/.kooi-proef",
+      "file": "scripts/kit/kooi.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "binnen",
+      "file": "scripts/kit/kooi.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goed",
+      "file": "scripts/kit/kooi.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "kooi-proef-",
+      "file": "scripts/kit/kooi.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "mise-terugval",
+      "file": "scripts/kit/kooi.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".leerpunt-tsconfig.json",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": ".leerpunt-vitest.json",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "basis",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "draai",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "pad",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "soort",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "voorbereiden",
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "\\s*opgelost:(.*)$",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt-onvolledig",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt-zonder-bewijs",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zonder-bewijs",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Dit leerpunt volgt het sjabloon niet:",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Gouden pad of generator",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Overname",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Padregel",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Schrappen of vereenvoudigen",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Terugval",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Voorstel voor de plek",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "groen",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "onbekende waarde bij ",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "./feiten-tekst.mjs",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdstuk",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "volgende:",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ", nieuw boven de streefwaarde ",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--basis",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "./feiten-secties.mjs",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./leespad-feiten.mjs",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "basis: ",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/gouden-pad.md",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit-pr",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet-kritiek",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/schaduw.json",
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Schaduw",
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eind",
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "    permissievragen per modus",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--pr-tabel",
+      "file": "scripts/kit/meting.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--schaduw",
+      "file": "scripts/kit/meting.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--sessie",
+      "file": "scripts/kit/meting.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "CI-rood",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Leespad (bytes)",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_GH",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_GH_TIMEOUT_MS",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Schaduw",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Subagents per rol",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Weigeringen per rol",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "| Kerncijfer | Waarde |",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "  gewijzigd src/web/routeTree.gen.ts",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\n    rol: '",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\n    tabel: 'public.",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "__NAAM__",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "__Naam__",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "__naamCamel__",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "__naam__",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "__tabel__",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "de route-generator gebruikt de plugin-context niet",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "door:",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migratie.sql.tmpl",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " (docs/nieuwe-app.md, 6.2)",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " is een template-repo",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "GEEN_RULESET",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Gebruik: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|repo-instellingen|db-bewijs> [opties] [--dry-run]",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "HEAD is de enige commit",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "NIEUWE_APP_BEZETTE_POORTEN",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "NIEUWE_APP_INOTIFY_WATCHES",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "NIEUWE_APP_OS_RELEASE",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "NIEUWE_APP_PID1_COMM",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "NIEUWE_APP_WERKMAP",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "REGELS",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RULESETS_NIET_BESCHIKBAAR",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RULESET_NIET_ACTIEF",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "START-NIEUWE-APP.md",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "al gekoppeld aan template/main",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "beschrijving",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "controleer",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "db-bewijs",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "de eigenaar draait scripts/github-ruleset.sh ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "de vijf standaardpoorten zijn vrij",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fout",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geen --slug opgegeven",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geen WSL: PID 1 niet gecontroleerd",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geen ruleset main op ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gegevens",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gekoppeld aan template/main (",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gh ingelogd met scope workflow",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hervatting: controleer SETUP-PROGRESS.md",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "koppel",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "main-vorm",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "nieuwe-app-",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "nieuwe-app-poorten.json",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "pad",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "poorten",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "regels van ruleset main wijken af: ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "remote template bestaat met push-URL DISABLED",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "repo-instellingen",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "repo-instellingen niet te lezen: ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "ruleset main heeft een bypass: ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "ruleset main niet te lezen: ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uitslag",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmap",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmap schoon",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zichtbaarheid",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zichtbaarheid public: het plan telt niet",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/normen-vervallen.md",
+      "file": "scripts/kit/normen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geschrapt:",
+      "file": "scripts/kit/normen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geschrapt:\\s*(.*)$",
+      "file": "scripts/kit/normen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geen geldige JSON",
+      "file": "scripts/kit/onderdrukkingen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geen object",
+      "file": "scripts/kit/onderdrukkingen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "ontwerp",
+      "file": "scripts/kit/ontwerp-meten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fout",
+      "file": "scripts/kit/parser-keywords.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " niet aan te maken (",
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " waarschijnlijk geen netwerk → docs/ENVIRONMENT.md, Problemen.",
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--modus",
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "fout",
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gebruik: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]",
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmap",
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " regels weggelaten)",
+      "file": "scripts/kit/pr-log.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geen geldige lokale HEAD",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "main is niet groen: ",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet-kritiek",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verplichte checks niet groen: ",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Geen gesprek gesloten (ADR 0098):",
+      "file": "scripts/kit/pr-resolve.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "GitHub staat sluiten niet toe",
+      "file": "scripts/kit/pr-resolve.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet te lezen",
+      "file": "scripts/kit/pr-resolve.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet-kritiek",
+      "file": "scripts/kit/pr-resolve.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "reden",
+      "file": "scripts/kit/pr-resolve.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmapNegeer",
+      "file": "scripts/kit/pr-verify.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "basis",
+      "file": "scripts/kit/proef-kopie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/operations/recepten.md",
+      "file": "scripts/kit/recepten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "idem",
+      "file": "scripts/kit/recepten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--basis",
+      "file": "scripts/kit/reviewpakket.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--sinds",
+      "file": "scripts/kit/reviewpakket.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "Weggelaten (gegenereerd, staat in Stat): ",
+      "file": "scripts/kit/reviewpakket.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "basis",
+      "file": "scripts/kit/reviewpakket.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geen spec in de diff",
+      "file": "scripts/kit/reviewpakket.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gegenereerd",
+      "file": "scripts/kit/reviewpakket.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "sinds",
+      "file": "scripts/kit/reviewpakket.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Herijking fase ",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Nu",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Volgende",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "^### Fase ",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/roadmap-archief.md",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "REGELS",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RULESET_NIET_ACTIEF",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "bevindingen",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/schaduw.json",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "R-LAAG-08",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "R-ROL-",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "R-WERK-09",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "aangepast",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "aanpassen",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "al aangepast",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "drempel",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "drempel zonder aanpassing",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eind",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "lintregel",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schaduw-register",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "soort",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verwijderen",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zelfde drempel",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "<<< snapshot-van-ci eind ",
+      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ">>> snapshot-van-ci begin (\\S+) sha256=([0-9a-f]{64})$",
+      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Acceptatiecriteria",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Buiten scope",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Datawijzigingen (met grants)",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Doel",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Hergebruik en UX",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Kopieer de vorm van",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Koppeling",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Open vragen",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Raakt ook",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Randgevallen",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Rollen en wie wat ziet",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Routes en foutcodes",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Testplan",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "sjabloon:[ \\t]*mini[ \\t]*$",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "### Bij een update",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "### Documentatie",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "### Gewijzigd",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "### Opgelost",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "### Toegevoegd",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "### Verwijderd",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "---\\nsoort:[ \\t]*([^\\n]*)\\n---(?:\\n|$)",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--datum",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": ".kit/schaduw.json",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "documentatie",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gewijzigd",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "opgelost",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toegevoegd",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verwijderd",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Bij een update naar ",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Bijgewerkt: geen openstaande releases.",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Na de merge:",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Nieuwste release: ",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Templateversie van deze app: ",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "weigeren",
+      "file": "scripts/kit/worktree-install.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(?<![\\p{L}\\p{N}_-])(?:rolhek|hooks?)(?![\\p{L}\\p{N}_-])",
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "⚠ open",
+      "file": "scripts/kit/check-new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\btrend\\b",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hard",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "config"
+    },
+    {
+      "literal": "n\\.v\\.t\\.",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\ben\\b|\\bof\\b",
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "INSTELLINGEN_ONLEESBAAR",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "✗ Claude Code-versie onleesbaar: ",
+      "file": "rails/hooks/lib/claude-versie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "INSTELLINGEN_ONLEESBAAR",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "MERGE_METHODEN",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RULESET_ONLEESBAAR",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "SHA_PINNING_ONBEKEND",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "WORKFLOW_RECHTEN",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "sha_pinning_required onbekend",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "workflow-rechten wijken af: ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "MERGE_METHODEN",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "WORKFLOW_RECHTEN",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "groen",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Hergebruik en UX",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./feiten-secties.mjs",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "RULESET_ONLEESBAAR",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "deels",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "herzien",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "rails/hooks/lib/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "soort",
+      "file": "rails/hooks/lib/testteller.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "soort",
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "class": "github"
+    },
+    {
+      "literal": " en ",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " meer",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " meer",
+      "file": "scripts/kit/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vrij",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/roadmap-archief.md",
+      "file": "scripts/kit/check-language.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gewijzigd",
+      "file": "scripts/kit/check-migrations.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verwijderd",
+      "file": "scripts/kit/check-migrations.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./feiten-tekst.mjs",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "deels ",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "opgelost",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fout",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rood",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "zonder-bewijs",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "CI-rood",
+      "file": "scripts/kit/meting-trend.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/meting-trend.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gewijzigd",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "klopt",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " meer",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geen geldige lokale HEAD",
+      "file": "scripts/kit/pr-resolve.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schaduw-register",
+      "file": "scripts/kit/ratchet.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./recepten.mjs",
+      "file": "scripts/kit/recept-rolhek.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "./feiten-tekst.mjs",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "GEEN_RULESET",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RULESETS_NIET_BESCHIKBAAR",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "SHA_PINNING_ONBEKEND",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/toolchain.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmap",
+      "file": "scripts/kit/worktree-install.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " dicht bij storing",
+      "file": "rails/hooks/lib/claude-versie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "het rolhek valt pas vanaf ",
+      "file": "rails/hooks/lib/claude-versie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ", -e <patroon> (mag vaker), ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gh issue binnen ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "reviewer: \\`git grep\\` alleen met: ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "subagent: alleen lezende gh-opdrachten (\\`gh ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stack uit: ",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": " bestand(en); er is niets veranderd:",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "; er is niets veranderd",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ": bereikbaar voorbeeld voor .",
+      "file": "scripts/kit/catalogus.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " ongezien vervangen",
+      "file": "scripts/kit/check-core.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Bijgewerkt door de workflow toolchain op ",
+      "file": "scripts/kit/check-toolchain.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Toolchain bij, volgende major klaar: ",
+      "file": "scripts/kit/check-toolchain.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ", boven de streefwaarde gegroeid (was ",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "koppeling aan template/main (",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "; doel per lintregel in docs/roadmap.md",
+      "file": "scripts/kit/onderdrukkingen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/onderdrukkingen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " gemerged op ",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "raakt een beschermd pad (",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " (nog ",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " loopt af op ",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " fragmenten, waarvan ",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " met \"Bij een update\".",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/leesbudget.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/meting-trend.mjs",
+      "class": "document"
     }
   ]
 }

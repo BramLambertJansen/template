@@ -172,6 +172,8 @@ export function maakRepo(opzet: Opzet = {}): string {
     'docs/glossary.md': '# Glossary\n\n| Dutch | English |\n| --- | --- |\n| regel | rule |\n',
     // GEWIJZIGD (english-conversion-tools/AC-15): a template repo carries `.git-blame-ignore-revs`, or the strict channel is red.
     '.git-blame-ignore-revs': '# Commits that `git blame` skips (header comment only; no SHAs in the fixture).\n',
+    // GEWIJZIGD (english-conversion-tools/AC-18): a template repo carries the parser keyword file, or the strict channel is red.
+    '.kit/parser-keywords.json': '{"version":1,"entries":[]}\n',
     '.claude/gates.json': gates,
     '.github/CODEOWNERS': readFileSync(path.join(ROOT, '.github/CODEOWNERS'), 'utf8'),
     [SPEC]: '---\nstatus: voorstel\nnamespace: x\n---\n\n# X\n',

@@ -1,0 +1,2 @@
+const STATUSSEN = new Set(['voorstel', 'goedgekeurd', 'approved']);
+export const geldig = (status) => STATUSSEN.has(status);

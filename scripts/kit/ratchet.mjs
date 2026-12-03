@@ -22,6 +22,7 @@ import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
 import { glossaryViolations } from './glossary.mjs';
 import { onderdrukkingMeldingenUitGit, onderdrukkingenUitGit } from './onderdrukkingen.mjs';
+import { parserKeywordsViolations } from './parser-keywords.mjs';
 import { renameMapViolations } from './rename-map.mjs';
 import { naarSamenvatting } from './samenvatting.mjs';
 import { registerViolations, termijnMeldingen, termijnViolations, trefferMeldingen } from './schaduw.mjs';
@@ -69,6 +70,8 @@ export const strikt = {
   // One translation per Dutch term, a row per rename-map token, no avoid term in an added line (spec
   // english-conversion-tools, deel E).
   glossary: () => Promise.resolve(glossaryViolations(process.cwd())),
+  // Every Dutch parser literal of the kit and the hooks is in .kit/parser-keywords.json (spec english-conversion-tools, deel F).
+  'parser-keywords': () => Promise.resolve(parserKeywordsViolations(process.cwd())),
 };
 
 /** Meldingen zonder overtreding (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */
