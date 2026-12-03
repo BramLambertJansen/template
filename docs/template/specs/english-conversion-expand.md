@@ -290,7 +290,8 @@ Deel F — config keys and values
   `check-migrations`, `check-roadmap`, `draai-proef`, `leerpunt-check`, `mapindeling`, `merge-door`, `pr-merge`,
   `pr-verify`, `reviewpakket`, `schaduw`, `template-status`, `codeowners` and `app-init`. An English-only `selfLoading`,
   `maintenance` or `generated` still protects, and an English-only `maintenance` keeps every template-only channel
-  active. The tester greps for further readers of the keys and adds them; a reader found later is added here. Toets:
+  active. The tester greps for further readers of the keys; the PR body lists the result, and a missing reader becomes
+  a new AC by the main session with an owner decision. Toets:
   `test/rails/expand-config.test.ts` (nieuw)
 - **english-conversion-expand/AC-17** — Given a config file or a path-table row with both the Dutch and the English name
   of one key, when it is loaded, then it is an error naming both keys, for `.claude/gates.json` and `.kit/schaduw.json`.
@@ -324,7 +325,8 @@ Deel H — GitHub text
   bodies with the English issue-form labels and kind options, the labels `lesson`, `lesson-incomplete` and
   `lesson-without-evidence` beside the Dutch ones, and the English toolchain issue title, when `leerpunt-check.mjs`,
   `leerpunt.mjs` (owner comment `outdated:` and the `lesson` label), `pr-merge.mjs` and `check-toolchain.mjs` read
-  them, then each gives the same result as the Dutch form; the scripts keep writing the Dutch label and title. Toets: `test/scripts/expand-github.test.ts` (nieuw)
+  them, then each gives the same result as the Dutch form; the scripts keep writing the Dutch label and title.
+  Toets: `test/scripts/expand-github.test.ts` (nieuw)
 - **english-conversion-expand/AC-23** — Given frozen fixtures of merged PR bodies with `## Leerpunt` and owner comments
   read from GitHub, when they are copied with `g2Copy` and read again, then the results equal those of the frozen
   originals. Toets: `test/scripts/expand-github.test.ts` (nieuw)

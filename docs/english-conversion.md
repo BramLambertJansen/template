@@ -78,8 +78,9 @@ dropped; the numbers stay).
   no new skip or todo. A3 changed assertions equally specific. A4 comment-only commits: the token stream without comments
   is byte-equal. A5 identifier renames: equal AST after applying the rename map. A6 role gate refusals stay refusals.
 - **G gates equally strict.** G1 red fixtures per parser in Dutch and English; after the contract, Dutch input is red, not
-  silently ignored. G2 double run during expand: the parser on the corpus and on a machine-translated English copy gives
-  the same result. G3 back-translation by a separate agent, for rulebook files only. Shadow mode (ADR 0106) only for the
+  silently ignored. G2 double run during expand: the parser on the corpus and on an English copy gives the same result;
+  the copy substitutes only the parsed words from the shared word table (`scripts/kit/g2-copy.mjs`), it is not a machine
+  translation of prose. G3 back-translation by a separate agent, for rulebook files only. Shadow mode (ADR 0106) only for the
   new `check:language`.
 - **B docs.** B1 per file an equal multiset of code spans, paths, URLs, R-ids, ADR numbers, AC ids and numbers. B2 equal
   structure: headings, list items, table rows. B3 links and anchors resolve. B4 glossary check.
@@ -100,7 +101,7 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 - [x] ADR 0116, this plan, `docs/glossary.md`, R-CODE-10 rewritten, the language rule in `AGENTS.md`, the roadmap
       updated; merged by the owner (#1131).
 
-### Phase 1 — tools
+### Phase 1 — tools (closed by #1146)
 
 - [x] Invariance checks for A2, A4, A5, B1 and B2, each with red fixtures (T): `pnpm check:invariance <base>..<head>`
       (`test/scripts/invariance-cli.test.ts` and the other `test/scripts/invariance-*.test.ts`).
@@ -121,11 +122,13 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 ### Phase 2 — expand
 
+Spec: `docs/template/specs/english-conversion-expand.md` (deel A to K, one PR each).
+
 - [ ] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2).
 - [ ] Config keys (risk map item 5) and CLI flags (item 6) accept both names.
-- [ ] `feiten.mjs`, `check-docs` and the role gate messages accept old and new R-ids; a strict check refuses old ids (except in `docs/normen-vervallen.md` and the rename map) in
-      new or changed lines.
-- [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset.
+- [ ] `check-docs` rule 10, `ALTIJD_HARD` in `scripts/kit/schaduw.mjs`, invariance B1 and the tests that read the
+      rulebook accept old and new R-ids; a strict check refuses old ids (except in `docs/normen-vervallen.md` and the
+      rename map) in new or changed lines.
 
 ### Phase 3 — rulebook
 
@@ -160,6 +163,8 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 - [ ] File names, skills (`/ship`, `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`,
       `/adopt-design`), hooks, scripts, jobs (C2, C3).
+- [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset, before the old name
+      goes (moved here from phase 2: nothing is renamed before phase 8).
 - [ ] Label `leerpunt` → `lesson` (renamed) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; CI workflow and
       check `leerpunt-bewijs` → `lesson-evidence`; the code accepts both names before GitHub changes (C2).
 
