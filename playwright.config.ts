@@ -32,6 +32,9 @@ export default defineConfig({
     ...(inRunner ? { trace: { mode: 'retain-on-failure', screenshots: false }, screenshot: 'only-on-failure' } : {}),
   },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  // In the runner, list the duration of every test file (max 0 = all, threshold 0 ms), so the CI log shows how the time
+  // spreads over the ui:check parts (ADR 0076 point 4).
+  ...(inRunner ? { reportSlowTests: { max: 0, threshold: 0 } } : {}),
   ...(outputDir === undefined ? {} : { outputDir: `${outputDir}/test-results` }),
   ...(shard === undefined ? {} : { shard: { current: Number(shard), total: 3 } }),
   ...(inRunner
