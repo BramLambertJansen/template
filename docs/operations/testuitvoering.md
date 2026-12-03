@@ -27,6 +27,10 @@ bij de eerste rode dienst stoppen. Binnen de diensten stopt niets vroeg: `pg_pro
 (`compose.yaml:198`) en het project `int` heeft geen `bail`. Alleen een SQL-fout binnen één pgTAP-bestand breekt de rest van
 dat bestand af; zet een query die kan crashen in `lives_ok()` of `throws_ok()`.
 
+Integration tests hash passwords with the cheap `testPasswordHashing` (`src/core/api/auth/testing.ts`, passed in
+`test/auth/harness.ts`; spec `test-password-hashing`); the real Better Auth cost is covered by AC-1 in
+`test/auth/password-hashing.int.test.ts`.
+
 ## Tijdelijke mappen per run
 
 Elke Vitest-run krijgt één eigen hoofdmap `vitest-run-*` onder de tmpdir van de aanroeper (`vitest.config.ts:20`,

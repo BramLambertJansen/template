@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAuth, sendCoreMail, AccountNotFoundError, type Auth } from '../../src/core/api/auth/index.ts';
+import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
 import { createPool, createWithJob } from '../../src/core/api/db/testing.ts';
 import type { JobLog } from '../../src/core/api/jobs/index.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
@@ -32,6 +33,7 @@ function smtpDown(): Auth {
     clientIpHeader: required('CLIENT_IP_HEADER'),
     sendInvitation: () => Promise.resolve(),
     sendMail: unreachable,
+    passwordHashing: testPasswordHashing,
   });
   extraAuths.push(auth);
   return auth;

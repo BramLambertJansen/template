@@ -5,6 +5,7 @@ import { createServices } from '../../src/api/services.ts';
 import { createLoginPolicy } from '../../src/api/login-policy.ts';
 import { invitationMail } from '../../src/api/mail/invitation.ts';
 import { authGateway, createAuth, inviteUser, sendCoreMail, type Auth } from '../../src/core/api/auth/index.ts';
+import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import type { FilesConfig } from '../../src/core/api/http/create-app.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
@@ -50,6 +51,8 @@ export function createTestApp(options: TestAppOptions = {}) {
     // dit ook compileert voordat de developer de optie toevoegt; daarna is het gewoon de optie.
     ...{ sendMail },
     loginRequiresMfa: createLoginPolicy(withUser),
+    // Spec test-password-hashing: cheap scrypt in the int tests; the real cost is covered by test/auth/password-hashing.int.test.ts.
+    passwordHashing: testPasswordHashing,
   });
   // ctx.services.files is de FileService van de adapter (spec bestandsopslag), zoals runServer hem via createServices
   // meegeeft (spec create-server, AC-13). Zonder adapter laat de app zelf een service zonder adapter zien.

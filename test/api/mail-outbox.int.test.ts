@@ -11,6 +11,7 @@ import {
   type Auth,
   type Invitation,
 } from '../../src/core/api/auth/index.ts';
+import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
 import { createPool, createWithJob } from '../../src/core/api/db/testing.ts';
 import type { WithJob } from '../../src/core/api/db/types.ts';
 import { startJobs, type JobLog } from '../../src/core/api/jobs/index.ts';
@@ -47,6 +48,7 @@ function authWith(sendInvitation: (invitation: Invitation) => Promise<void>): Au
     databaseUrl: required('AUTH_DATABASE_URL'),
     clientIpHeader: required('CLIENT_IP_HEADER'),
     sendInvitation,
+    passwordHashing: testPasswordHashing,
   });
   extraAuths.push(auth);
   return auth;

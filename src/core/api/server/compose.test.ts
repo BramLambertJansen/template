@@ -264,6 +264,16 @@ describe('create-server/AC-4: wat createAuth krijgt', () => {
     expect(typeof sendInvitation).toBe('function');
   });
 
+  test('test-password-hashing/AC-6: the config composeServer gives parts.createAuth has no passwordHashing key', () => {
+    const h = harness();
+
+    const [authConfig] = only(h.parts.createAuth.mock.calls);
+
+    expect(Object.keys(authConfig)).not.toContain('passwordHashing');
+    expect(authConfig).not.toHaveProperty('passwordHashing');
+    expect(Object.hasOwn(authConfig, 'passwordHashing')).toBe(false);
+  });
+
   test('create-server/AC-4: loginRequiresMfa van de app krijgt de bewaakte withUser', async () => {
     const h = harness();
 
