@@ -2,13 +2,10 @@
 // substitution of the parsed words of the shared word table (rails/hooks/lib/bilingual.mjs), not a machine translation
 // of prose. A reader that compares a base with a head runs on a Dutch corpus and on its copy, and must give the same
 // result (Randgevallen "Double run").
-import { conceptOf, longestFirst } from '../../rails/hooks/lib/bilingual.mjs';
+import { conceptOf, escape, longestFirst } from '../../rails/hooks/lib/bilingual.mjs';
 
 /** An opening or closing fence: up to three spaces, then three or more backticks or tildes (CommonMark). */
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-
-/** @param {string} word */
-const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Dutch → English for the concepts; the first concept that lists a Dutch word wins. An unknown concept throws.

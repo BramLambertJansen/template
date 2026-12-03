@@ -19,8 +19,8 @@ export const GLOSSARY = 'docs/glossary.md';
 /** @param {string} key @param {string} message @returns {Violation} */
 const violation = (key, message) => ({ key: `glossary:${key}`, message });
 
-/** @param {string} text */
-const bare = (text) => text.replaceAll('`', '').trim();
+/** A cell without backticks and outer spaces. @param {string} text */
+export const bare = (text) => text.replaceAll('`', '').trim();
 
 /** @param {string} line */
 function cells(line) {
@@ -75,8 +75,8 @@ function translationViolations(rows) {
   return found;
 }
 
-/** @param {string} term */
-const wholeWord = (term) =>
+/** A case-insensitive regex for `term` as a whole word (no letter, digit or `_` beside it). @param {string} term */
+export const wholeWord = (term) =>
   new RegExp(`(?<![\\p{L}\\p{N}_])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'iu');
 
 /** Every `token` entry of the rename map has a row. @param {string} root @param {readonly Row[]} rows */

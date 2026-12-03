@@ -47,8 +47,8 @@ export function canonical(name, word) {
   return conceptOf(name).pairs.find(([dutch, english]) => word === dutch || word === english)?.[0];
 }
 
-/** @param {string} word */
-const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** `word` with every regex metacharacter escaped. @param {string} word */
+export const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * The words longest first, ties in code-point order, so a longer word wins over a shorter one it starts with.

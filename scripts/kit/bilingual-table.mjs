@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
-import { GLOSSARY, glossaryRows } from './glossary.mjs';
+import { bare, GLOSSARY, glossaryRows, wholeWord } from './glossary.mjs';
 import { readRenameMap } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
 
@@ -19,13 +19,6 @@ export const TIED_KINDS = Object.freeze(['config-key', 'config-value', 'cli-flag
 
 /** @param {string} key @param {string} message @returns {Violation} */
 const violation = (key, message) => ({ key: `bilingual-table:${key}`, message: `bilingual table: ${message}` });
-
-/** @param {string} text */
-const bare = (text) => text.replaceAll('`', '').trim();
-
-/** @param {string} term */
-const wholeWord = (term) =>
-  new RegExp(`(?<![\\p{L}\\p{N}_])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'iu');
 
 /**
  * A pair has a glossary row whose Dutch cell holds the Dutch word and whose English cell the English word.
