@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "entries": [
+    { "kind": "token", "old": "eigenaar", "new": "owner", "state": "planned" },
+    { "kind": "token", "old": "schaduw", "new": "shadow", "state": "planned" },
+    { "kind": "token", "old": "kooi", "new": "cage", "state": "planned" }
+  ]
+}

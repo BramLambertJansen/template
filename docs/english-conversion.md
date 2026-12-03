@@ -108,8 +108,9 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
       (`test/scripts/check-language.test.ts`, `test/scripts/language-detector.test.ts`, shadow runner `check-language`).
 - [x] Machine-readable rename map (C1) and the generator of the R-id alias lines (`test/scripts/rename-map.test.ts`,
       check `rename-map`); the lines themselves land in `docs/normen-vervallen.md` with the R-id rename.
-- [ ] `.git-blame-ignore-revs` for the mechanical commits.
-- [ ] Glossary check (B4).
+- [x] `.git-blame-ignore-revs` for the mechanical commits (`test/scripts/blame-ignore-revs.test.ts`, check
+      `blame-ignore-revs`); locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+- [x] Glossary check (B4) (`test/scripts/glossary.test.ts`, check `glossary`).
 - [x] Parser keyword scan: every parser literal of `scripts/kit/*.mjs` and `rails/hooks/` in the forms of AC-18 of
       the spec whose words the detector or the word lists call Dutch is covered by `.kit/parser-keywords.json`; the
       file covers the frozen independent audit of every parser, and every audit word is in the word lists or a named

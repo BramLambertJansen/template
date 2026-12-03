@@ -14,11 +14,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { format, resolveConfig } from 'prettier';
 import { ongetracktMelding } from './ac-dekking.mjs';
 import { acToetsUitGit } from './ac-toets.mjs';
+import { blameIgnoreViolations } from './blame-ignore-revs.mjs';
 import { docsKrimp, docsMeldingen, docsViolations } from './check-docs.mjs';
 import { checkLanguage } from './check-language.mjs';
 import { pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
+import { glossaryViolations } from './glossary.mjs';
 import { onderdrukkingMeldingenUitGit, onderdrukkingenUitGit } from './onderdrukkingen.mjs';
 import { parserKeywordsViolations } from './parser-keywords.mjs';
 import { renameMapViolations } from './rename-map.mjs';
@@ -63,6 +65,11 @@ export const strikt = {
   'schaduw-termijn': () => termijnViolations(process.cwd(), schaduw),
   // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
   'rename-map': () => Promise.resolve(renameMapViolations(process.cwd())),
+  // Each SHA in .git-blame-ignore-revs is full, single, commented and on main (spec english-conversion-tools, deel D).
+  'blame-ignore-revs': () => Promise.resolve(blameIgnoreViolations(process.cwd())),
+  // One translation per Dutch term, a row per rename-map token, no avoid term in an added line (spec
+  // english-conversion-tools, deel E).
+  glossary: () => Promise.resolve(glossaryViolations(process.cwd())),
   // Every Dutch parser literal of the kit and the hooks is in .kit/parser-keywords.json (spec english-conversion-tools, deel F).
   'parser-keywords': () => Promise.resolve(parserKeywordsViolations(process.cwd())),
 };

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "entries": [
+    { "kind": "check", "old": "werkplaats", "new": "workshop", "state": "planned" },
+    { "kind": "label", "old": "gereedschap", "new": "tooling", "state": "planned" }
+  ]
+}

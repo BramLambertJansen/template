@@ -11,24 +11,20 @@ de lintfixtures werken in het geheugen en de bundeltest schrijft geen bundel naa
 
 ## In CI: de suite in delen
 
-In CI draaien `gate:fast`, `check:new-resource`, `ui:check` en `test:db` in delen naast elkaar (ADR 0076, spec `ci-in-delen`).
+In CI draaien `gate:fast`, `check:new-resource` en `ui:check` in delen naast elkaar (ADR 0076, spec `ci-in-delen`).
 `pnpm gate:fast --deel checks` draait alles behalve `test:unit`; `--deel test-1` en `test-2` draaien elk de helft van
 `test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --deel <naam>` doet
-hetzelfde in een eigen kopie. `UI_DEEL=1/3`, `2/3` of `3/3` geeft `ui:check` een derde van de e2e-suite
-(`playwright.config.ts:14`, `shard`). `DB_DEEL=1/2` of `2/2` geeft `test:db` de helft van de int-bestanden via
-`vitest --shard` (`compose.yaml:35`, `compose.yaml:215`); pgTAP draait alleen zonder `DB_DEEL` of met `1/2`, dus één keer
-over de delen (`scripts/runner.sh:47`), en een andere waarde of `DB_DEEL` bij een andere suite stopt vóór er iets draait
-(`scripts/runner.sh:60`). Zonder deelkeuze draait alles, zoals lokaal en in de pre-push-hook. `test/rails/ci-in-delen.test.ts`
-bewijst dat de delen samen precies het geheel dekken, zonder overlap. Een rood deel speel je lokaal na met dezelfde `--deel`,
-`UI_DEEL` of `DB_DEEL`.
+hetzelfde in een eigen kopie. `UI_DEEL=1/2` of `2/2` geeft `ui:check` de helft van de e2e-suite (`playwright.config.ts`,
+`shard`). Zonder deelkeuze draait alles, zoals lokaal en in de pre-push-hook. `test/rails/ci-in-delen.test.ts` bewijst dat de
+delen samen precies het geheel dekken, zonder overlap. Een rood deel speel je lokaal na met dezelfde `--deel` of `UI_DEEL`.
 
 ## test:db: alle rode diensten in één ronde
 
 `pnpm test:db` draait in de runner eerst pgTAP (`test-pgtap`) en daarna de integratietests (`runner`). Is een dienst rood,
 dan toont `scripts/runner.sh` zijn logs en draait de volgende toch; aan het eind volgt status 1 met `✗ rood: <diensten>`
-(`scripts/runner.sh:302`, leerpunt #1080). Dat kan omdat pgTAP elke test terugdraait. `gen`, `gen-volgorde` en `ui` blijven
+(`scripts/runner.sh:277`, leerpunt #1080). Dat kan omdat pgTAP elke test terugdraait. `gen`, `gen-volgorde` en `ui` blijven
 bij de eerste rode dienst stoppen. Binnen de diensten stopt niets vroeg: `pg_prove --failures` draait alle bestanden
-(`compose.yaml:199`) en het project `int` heeft geen `bail`. Alleen een SQL-fout binnen één pgTAP-bestand breekt de rest van
+(`compose.yaml:198`) en het project `int` heeft geen `bail`. Alleen een SQL-fout binnen één pgTAP-bestand breekt de rest van
 dat bestand af; zet een query die kan crashen in `lives_ok()` of `throws_ok()`.
 
 Integration tests hash passwords with the cheap `testPasswordHashing` (`src/core/api/auth/testing.ts`, passed in

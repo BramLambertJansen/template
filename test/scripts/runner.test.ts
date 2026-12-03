@@ -27,8 +27,7 @@ if [[ "$*" == *" run --rm --build "* ]] && grep -qxF -- "$last" "$STUB_DIR/rood"
 exit 0
 `;
 
-// dbDeel: DB_DEEL reaches the script through the environment, never as an extra argument (ci-in-delen/AC-9).
-function run(suite: string, hangs: number, { red = [], dbDeel }: { red?: string[]; dbDeel?: string } = {}) {
+function run(suite: string, hangs: number, red: string[] = []) {
   const dir = mkdtempSync(path.join(tmpdir(), 'runner-'));
   dirs.push(dir);
   mkdirSync(path.join(dir, 'scripts'));
@@ -48,13 +47,7 @@ function run(suite: string, hangs: number, { red = [], dbDeel }: { red?: string[
   const result = spawnSync('bash', [script, suite, '--sta-wijzigingen-toe'], {
     encoding: 'utf8',
     cwd: dir,
-    env: {
-      HOME: dir,
-      TMPDIR: tmpdir(),
-      PATH: `${dir}:/usr/bin:/bin`,
-      STUB_DIR: dir,
-      ...(dbDeel === undefined ? {} : { DB_DEEL: dbDeel }),
-    },
+    env: { HOME: dir, TMPDIR: tmpdir(), PATH: `${dir}:/usr/bin:/bin`, STUB_DIR: dir },
   });
   const calls = readFileSync(path.join(dir, 'log'), 'utf8').split('\n').filter(Boolean);
   const pulls = calls.filter((call) => call.startsWith('timeout '));
@@ -103,7 +96,7 @@ describe('scripts/runner.sh: images binnenhalen', () => {
 // gen blijft fail-fast: gen-schema hangt af van gen-snapshot.
 describe('scripts/runner.sh: rode diensten', () => {
   test('db: rode test-pgtap draait de integratietests toch en eindigt rood', () => {
-    const { status, stderr, runs } = run('db', 0, { red: ['test-pgtap'] });
+    const { status, stderr, runs } = run('db', 0, ['test-pgtap']);
 
     expect(status).toBe(1);
     expect(runs).toHaveLength(2);
@@ -113,80 +106,17 @@ describe('scripts/runner.sh: rode diensten', () => {
   });
 
   test('db: beide rood, het overzicht noemt beide', () => {
-    const { status, stderr, runs } = run('db', 0, { red: ['test-pgtap', 'runner'] });
+    const { status, stderr, runs } = run('db', 0, ['test-pgtap', 'runner']);
 
     expect([status, runs.length]).toStrictEqual([1, 2]);
     expect(stderr).toContain('✗ rood: test-pgtap runner');
   });
 
   test('gen: rode gen-snapshot stopt meteen, gen-schema draait niet', () => {
-    const { status, runs } = run('gen', 0, { red: ['gen-snapshot'] });
+    const { status, runs } = run('gen', 0, ['gen-snapshot']);
 
     expect(status).toBe(1);
     expect(runs).toHaveLength(1);
     expect(runs[0]).toMatch(/ run --rm --build gen-snapshot$/);
-  });
-});
-
-// The db values of the gate-slow-part matrix in ci.yml (the parts of test:db).
-function matrixDbDelen(): string[] {
-  const ci = readFileSync(path.join(import.meta.dirname, '../../.github/workflows/ci.yml'), 'utf8');
-  return [...ci.matchAll(/^ {10}- \{[^}]*\bdb: "?(\d\/\d)"?[ ,}]/gm)].map(([, waarde = '']) => waarde);
-}
-
-describe('scripts/runner.sh: ci-in-delen/AC-9 DB_DEEL', () => {
-  test('ci-in-delen/AC-9 db with DB_DEEL=1/2: pgTAP first, then the int runner', () => {
-    const { status, pulls, runs } = run('db', 0, { dbDeel: '1/2' });
-
-    expect(status).toBe(0);
-    expect(pulls[0]).toMatch(/ pull --ignore-buildable --include-deps test-pgtap runner$/);
-    expect(runs).toHaveLength(2);
-    expect(runs[0]).toMatch(/ run --rm --build test-pgtap$/);
-    expect(runs[1]).toMatch(/ run --rm --build runner$/);
-  });
-
-  test('ci-in-delen/AC-9 db with DB_DEEL=2/2: pulls and runs only the int runner', () => {
-    const { status, pulls, runs } = run('db', 0, { dbDeel: '2/2' });
-
-    expect(status).toBe(0);
-    expect(pulls).toHaveLength(1);
-    expect(pulls[0]).toMatch(/ pull --ignore-buildable --include-deps runner$/);
-    expect(runs).toHaveLength(1);
-    expect(runs[0]).toMatch(/ run --rm --build runner$/);
-  });
-
-  test('ci-in-delen/AC-9 db with an empty DB_DEEL: pgTAP and the int runner, as before', () => {
-    const { status, pulls, runs } = run('db', 0, { dbDeel: '' });
-
-    expect(status).toBe(0);
-    expect(pulls[0]).toMatch(/ pull --ignore-buildable --include-deps test-pgtap runner$/);
-    expect(runs.map((r) => r.split(' ').at(-1))).toStrictEqual(['test-pgtap', 'runner']);
-  });
-
-  test('ci-in-delen/AC-9 db with an invalid DB_DEEL: exit code != 0, the message, nothing pulled or run', () => {
-    const { status, stderr, pulls, runs } = run('db', 0, { dbDeel: '3/2' });
-
-    expect(status).not.toBe(0);
-    expect(stderr).toContain('✗ test:db: DB_DEEL must be 1/2 or 2/2, got 3/2');
-    expect(pulls).toStrictEqual([]);
-    expect(runs).toStrictEqual([]);
-  });
-
-  test('ci-in-delen/AC-9 DB_DEEL for another suite: exit code != 0, the message, nothing pulled or run', () => {
-    const { status, stderr, pulls, runs } = run('ui', 0, { dbDeel: '1/2' });
-
-    expect(status).not.toBe(0);
-    expect(stderr).toContain('✗ runner: DB_DEEL only applies to test:db');
-    expect(pulls).toStrictEqual([]);
-    expect(runs).toStrictEqual([]);
-  });
-
-  test('ci-in-delen/AC-9 across the db values of the CI matrix, pgTAP runs exactly once and the int runner once per part', () => {
-    const waarden = matrixDbDelen();
-    const alleRuns = waarden.flatMap((waarde) => run('db', 0, { dbDeel: waarde }).runs.map((r) => r.split(' ').at(-1)));
-
-    expect(waarden).toStrictEqual(['1/2', '2/2']);
-    expect(alleRuns.filter((dienst) => dienst === 'test-pgtap')).toHaveLength(1);
-    expect(alleRuns.filter((dienst) => dienst === 'runner')).toHaveLength(2);
   });
 });
