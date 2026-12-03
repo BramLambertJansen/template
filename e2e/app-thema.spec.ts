@@ -284,6 +284,10 @@ function ringWidth(boxShadow: string): number {
   return (spreads[0] ?? 0) - (spreads[1] ?? 0);
 }
 
+// Each test signs in with its own account and client IP, so the tests are independent: parallel mode lets Playwright
+// spread them over workers and ui:check parts instead of running this slowest file as one block (ADR 0076 point 4).
+test.describe.configure({ mode: 'parallel' });
+
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });

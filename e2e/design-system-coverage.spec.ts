@@ -26,6 +26,10 @@ async function openCatalogue(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
 }
 
+// Each test signs in with its own account and client IP, so the tests are independent: parallel mode lets Playwright
+// spread them over workers and ui:check parts instead of running this slow file as one block (ADR 0076 point 4).
+test.describe.configure({ mode: 'parallel' });
+
 for (const width of [375, 1280]) {
   test.describe(`catalogusdekking op ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });

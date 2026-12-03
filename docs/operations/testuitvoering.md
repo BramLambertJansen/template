@@ -22,6 +22,12 @@ over de delen (`scripts/runner.sh:47`), en een andere waarde of `DB_DEEL` bij ee
 bewijst dat de delen samen precies het geheel dekken, zonder overlap. Een rood deel speel je lokaal na met dezelfde `--deel`,
 `UI_DEEL` of `DB_DEEL`.
 
+Playwright verdeelt hele bestanden over de delen, op aantal tests, niet op tijd. In de runner noemt het CI-log aan het eind
+van elk `ui:check`-deel de duur van elk e2e-bestand (`playwright.config.ts`, `reportSlowTests`). Zie je één deel duidelijk
+langer bezig, kijk dan welk bestand de tijd kost. Zijn de tests in dat bestand onafhankelijk (eigen account, eigen
+client-IP), dan verdeelt `test.describe.configure({ mode: 'parallel' })` ze per test over workers en delen, zoals in
+`e2e/app-thema.spec.ts` en `e2e/design-system-coverage.spec.ts`.
+
 ## test:db: alle rode diensten in één ronde
 
 `pnpm test:db` draait in de runner eerst pgTAP (`test-pgtap`) en daarna de integratietests (`runner`). Is een dienst rood,
