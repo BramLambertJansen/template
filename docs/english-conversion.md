@@ -1,0 +1,178 @@
+# English conversion
+
+Plan for [ADR 0116](template/adr/0116-english-as-repository-language.md): everything in git becomes English; the agent
+replies in the language the user writes in. Terms: [glossary](glossary.md). Roadmap item: "R-CODE-10 consequent" under
+`## Nu`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
+ticked; the phase line then names the PR that closed it.
+
+## Rules for every conversion PR
+
+- One area per PR. The developer translates one area; invariance checks and gates run; the reviewer reads the Dutch base
+  and the English head side by side; the `check:language` baseline goes down in the same PR.
+- Content, identifiers and file names never in the same commit (P2). Renames with `git mv` at ≥ 90 % similarity.
+- Never translate a document before its parser reads both languages (P1).
+- Never: history rewrite, a change to a committed migration or a merged changelog fragment, a weakened or skipped test,
+  a check in the baseline to let a translation pass, a new dependency without approval, machine translation without review.
+- Protected files (`.claude/settings.json`, `.claude/hooks/`, `.claude/skills/`, `.claude/agents/`): the main session
+  edits with Edit, with owner approval per change.
+
+## Risk map
+
+What must not break, and the phase that handles it.
+
+1. **Parsed vocabulary** (phase 2). Phase 1 replaces this hand list with a scan of the string literals of every
+   parser; until then it is the list, and a token found later is added here before its document is translated.
+   - _Documents:_ `Status:` and the spec and ADR statuses (`rails/hooks/lib/document-state.mjs`,
+     `rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/feiten-secties.mjs`, `scripts/kit/new-resource.mjs`,
+     `scripts/kit/check-docs.mjs`); `Toets:` (`scripts/kit/ac-toets.mjs`); the markers `(nieuw)`, `(voorbeeld)` and
+     `(vervallen)` after a path (`scripts/kit/check-docs.mjs`, `scripts/kit/ac-toets.mjs`); the AC withdrawal form
+     `Vervallen door ADR <n> … Was: …` (`rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/check-docs.mjs`);
+     `n.v.t. — reden` (`scripts/kit/spec-koppen.mjs`); roadmap headings, `terug als:`, `aanleiding:` and the word
+     `meting` in a trigger (`scripts/kit/check-roadmap.mjs`); `fase <n>, stuk <n>` in a roadmap item
+     (`scripts/kit/feiten-tekst.mjs`); `Herzien:`; the spec template (`scripts/kit/templates/spec.md.tmpl`); the
+     README lines `# App-template`, `Fundering…` and `## Nieuwe app starten` (`scripts/kit/app-init.mjs`); the heading
+     `## Een tweede schil` in `docs/gouden-pad.md` (`scripts/kit/check-schillen.mjs`).
+   - _GitHub text:_ the PR section `## Leerpunt` with `- #<nr>: trede …; bewijs …`, `geen test:`, `meting:`,
+     `baseline:`, `geen baseline:`, `zonder <a>/3, met <b>/3`, `### Scenario #<nr>` with `Prompt:`, `Beginstand:`,
+     `Criterium:` and the run lines; the place values, `Onderbouwing` and the owner comment `achterhaald:`
+     (`scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs`, `scripts/kit/pr-merge.mjs`); the issue-form
+     headings and options of `.github/ISSUE_TEMPLATE/leerpunt.yml` (`scripts/kit/leerpunt.mjs`,
+     `scripts/kit/leerpunt-check.mjs`). `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/leerpunt.yml` are
+     not translated, and a `## Leerpunt` section in a PR body stays Dutch, until phase 2 makes these parsers bilingual.
+   - _Agent reports:_ `## Bevindingen`, `Runnerbewijs: … groen op …` and `goedgekeurd onder voorbehoud van
+     runnerchecks` (`rails/hooks/lib/werkstraat.mjs`, mirror in `.claude/hooks/`), and the other report headings that
+     hook checks at stop.
+   - _Read by the reviewer, not by a script, under the same rule:_ `Wijzigt`, `Herziet` and `Vervangt` in an ADR header
+     (R-CI-05) and the reviewer line `Leerpunt: ja (<soort>)`.
+2. **Role gate** (`rails/hooks/lib/rolhek.mjs`, mirror in `.claude/hooks/`): messages are asserted in `test/hooks`.
+3. **Immutable:** committed migrations, merged changelog fragments, git history.
+4. **External names:** `requiredChecks` and the ruleset (`scripts/github-ruleset.sh`), `pnpm` scripts (`meting`,
+   `leespad`, `check:catalogus`, `check:schillen`), hook paths in `.claude/settings.json` (the role gate has
+   `onFailure: block`: rename it in one atomic PR with no other open branches), skill and agent names; the labels
+   `leerpunt`, `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` and the code that matches them (`.github/workflows/leerpunt.yml`,
+   `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-check.mjs`, `rails/hooks/lib/rolhek.mjs`); issue titles a job matches
+   (`TITEL` in `scripts/kit/check-toolchain.mjs`).
+5. **Config keys:** `.claude/gates.json` (`paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`,
+   `goedkeurders`, `werkmapNegeer`, `leerpunt`, …), `.kit/schaduw.json`, `.kit/baseline.json`, `eslint-suppressions.json`, CODEOWNERS.
+6. **CLI flags and subcommands:** `--zonder-codeql`, `--datum`, `--trend`, `--alle`, `feiten.mjs pad|hoofdstuk`,
+   `werkstraat.mjs toolchain-herstel`, `bijhalen main|volg|terug`.
+7. **API contracts:** `src/shared/contracts/me.ts` (`naam`, `rol`, `tweestap`, `apparaat`, `aangemaakt`, `laatstActief`,
+   `huidig`) and the sort values `nieuwste|oudste|naam-az|naam-za` (`src/shared/contracts/accounts.ts`,
+   `src/api/routes/accounts.ts`): API and web change together (`.strict()`), one PR per contract with regression tests.
+8. **Anchors and section references** (`#anchor`, `"Section name"`), metric scripts (`eigenaarberichten`, `beurten`,
+   `prompts` → `permissionRequests`), the `app:init` generators (a new app must be born English), line-length rules
+   (R-CODE-02) and the rulebook budget.
+9. Lessons #402 (a text check missed a language variant) and #393 (norm words).
+
+## Acceptance criteria
+
+The ids below are referenced from the phase checklists. They are not the risk classes A1–A4 of R-WERK-06, which this
+plan always writes as "risk class A2". Principles: P1 expand → migrate → contract; P2 content, identifiers and file names
+never in the same commit; P3 invariance proven by machine; P4 one frozen glossary; P6 no history rewrite (P5 was
+dropped; the numbers stay).
+
+- **A behaviour.** A1 all gates green. A2 test inventory per file equal: counts of `it`, `test`, `describe` and `expect`,
+  no new skip or todo. A3 changed assertions equally specific. A4 comment-only commits: the token stream without comments
+  is byte-equal. A5 identifier renames: equal AST after applying the rename map. A6 role gate refusals stay refusals.
+- **G gates equally strict.** G1 red fixtures per parser in Dutch and English; after the contract, Dutch input is red, not
+  silently ignored. G2 double run during expand: the parser on the corpus and on a machine-translated English copy gives
+  the same result. G3 back-translation by a separate agent, for rulebook files only. Shadow mode (ADR 0106) only for the
+  new `check:language`.
+- **B docs.** B1 per file an equal multiset of code spans, paths, URLs, R-ids, ADR numbers, AC ids and numbers. B2 equal
+  structure: headings, list items, table rows. B3 links and anchors resolve. B4 glossary check.
+- **C names.** C1 one machine-readable rename map. C2 external names atomic: first both, then the old one goes. C3 end
+  state: no Dutch path, script, job, label or skill name.
+- **D language check** `check:language`. D1 ratchet per directory, only down. D2 end state 0 outside the closed list of
+  exceptions: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, fixtures that test Dutch on purpose, the
+  Dutch UI language set, and what must never change: committed migrations and merged changelog fragments. D3 the detector has its own test corpus. D4 a reading round per directory.
+- **E** one trial session in Dutch and one in English after phase 9.
+- **T** every tool from phase 1 first gets tests with deliberately wrong input that must be red.
+
+## Phases
+
+Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel, one area per PR.
+
+### Phase 0 — decision
+
+- [ ] ADR 0116, this plan, `docs/glossary.md`, R-CODE-10 rewritten, the language rule in `AGENTS.md`, the roadmap
+      updated; merged by the owner.
+
+### Phase 1 — tools
+
+- [ ] Invariance checks for A2, A4, A5, B1 and B2, each with red fixtures (T).
+- [ ] `check:language` in shadow mode (ADR 0106) with its own corpus (D3) and a baseline per directory (D1).
+- [ ] Machine-readable rename map (C1) and the R-id alias table.
+- [ ] `.git-blame-ignore-revs` for the mechanical commits.
+- [ ] Glossary check (B4).
+
+### Phase 2 — expand
+
+- [ ] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2).
+- [ ] Config keys (risk map item 5) and CLI flags (item 6) accept both names.
+- [ ] `feiten.mjs`, `check-docs` and the role gate messages accept old and new R-ids; a strict check refuses old ids (except in `docs/normen-vervallen.md` and the rename map) in
+      new or changed lines.
+- [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset.
+
+### Phase 3 — rulebook
+
+- [ ] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
+      each with B1–B3 and G3; the budgets of R-DOC-01 hold.
+
+### R-id rename
+
+- [ ] One mechanical PR: WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC, OPSL→STOR, FASE→PHASE; per id the
+      occurrence count before equals after, outside `docs/normen-vervallen.md`, which gets one line `old → new` per
+      renamed id (R-DOC-07) and serves as the permanent alias table.
+
+### Phase 4 — docs
+
+- [ ] ADRs, each with a `Revised:` line (R-CI-05).
+- [ ] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`.
+- [ ] `docs/reviews/` and `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top.
+
+### Phase 5 — comments
+
+- [ ] Comments per area (A4).
+
+### Phase 6 — strings and tests
+
+- [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
+
+### Phase 7 — identifiers
+
+- [ ] Identifiers per area (A5).
+
+### Phase 8 — names
+
+- [ ] File names, skills (`/ship`, `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`,
+      `/adopt-design`), hooks, scripts, jobs (C2, C3).
+- [ ] Label `leerpunt` → `lesson` (renamed) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; CI workflow and
+      check `leerpunt-bewijs` → `lesson-evidence`; the code accepts both names before GitHub changes (C2).
+
+### UI language
+
+- [ ] Spec for the UI language sets (English default, language per app at build, no switcher, no i18n library, equal keys
+      by type check), reviewed before building.
+- [ ] Built: number of keys Dutch = English; e2e in English plus a smoke test in Dutch; the text selectors in tests move.
+
+### API contracts
+
+- [ ] `src/shared/contracts/me.ts` (one PR, regression tests).
+- [ ] Sort values in `src/shared/contracts/accounts.ts` and `src/api/routes/accounts.ts` (one PR, regression tests).
+
+### Database
+
+- [ ] ADR for risk class A2, then a new migration (expand, then contract) for `app.roles.beheer`, `p_beheer`, `has_counted_beheer`,
+      `roles_keep_one_beheer` and every Dutch `raise exception` message and detail in the live functions (18 distinct messages in 22 statements and 1 distinct detail in 5 in
+      `db/schema.snapshot.sql` at `1a38f66`); pgTAP; regenerated snapshot.
+
+### Phase 9 — contract
+
+- [ ] Dutch out of the parsers (G1: Dutch input is red), aliases out of the tools, `check:language` strict (D2).
+- [ ] Trial sessions in Dutch and English (E).
+
+## Before phase 1
+
+- Release 0.3.1 with the fragment `docs/template-changelog.d/fix-files-upload-margin.md` (#1130), merged after 0.3.0
+  (owner decision, 2026-12-03). It must happen before phase 1: during the conversion a filled `.kit/schaduw.json`
+  refuses a release.
