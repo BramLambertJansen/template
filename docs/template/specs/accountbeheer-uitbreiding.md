@@ -62,7 +62,8 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
   7 dagen. Een login tussen (1) en (2) is zo ook dood. `databaseHooks.session.create.before` weigert nieuwe sessies (inloggen, TOTP, herstelcode,
   uitnodiging, dev-login) met `new APIError('FORBIDDEN', { code: 'ACCOUNT_BLOCKED' })`; een gewone `Error` in een database-hook wordt een 500.
 - **Uitnodiging intrekken** via `ctx.services.invitations.revoke`, in één transactie op de pool van `auth_service` (`src/core/api/auth`, dezelfde
-  uitzondering als Better Auth zelf): `select … for update` op de user-rij, open `reset-password:*`-tokens weg, credential aanwezig →
+  uitzondering als Better Auth zelf): eerst open `reset-password:*`-tokens weg, dan `select … for update` op de user-rij (dezelfde
+  slotvolgorde als accepteren; omgekeerd gaf een deadlock via een tweede poolverbinding die Postgres niet ziet), credential aanwezig →
   `ALREADY_ACTIVE`, anders de user verwijderen (cascade op `user_roles`). Gelijktijdig accepteren: credential eerst → `ALREADY_ACTIVE`;
   intrekken eerst → `INVITATION_INVALID` (token weg, `USER_NOT_FOUND`, of de nieuwe `databaseHooks.account.create.before`, alleen bij
   `providerId = 'credential'`, leest de user met `select 1 from better_auth."user" where id = $1 for key share` op de pool van `auth_service`:
@@ -247,7 +248,8 @@ aantal resterende herstelcodes tonen (`/view-backup-codes` is alleen server-side
   `createAccount` → `INVITATION_INVALID`, geen 500). Uitgewerkt: (a) credential eerst → `ALREADY_ACTIVE`; (b) intrekken eerst →
   `INVITATION_INVALID` (token weg); (c) `USER_NOT_FOUND`: verification-rij laten staan, user verwijderen, dan reset-password; (d) hook: een
   testverbinding houdt `select … for update` op de user-rij en doet `delete`; reset-password start en wacht in de hook; commit; verwacht 400
-  `INVALID_TOKEN`, geen 500; AC-20 t/m AC-23; `session.create.before` bij inloggen, TOTP, herstelcode en dev-login;
+  `INVALID_TOKEN`, geen 500; (e) slotvolgorde: een testverbinding houdt de `reset-password:*`-rij vast zoals accepteren; het intrekken
+  wacht daarop zonder de user-rij al te vergrendelen (`for key share nowait` lukt), daarna 200; AC-20 t/m AC-23; `session.create.before` bij inloggen, TOTP, herstelcode en dev-login;
   resetlink: oude token ongeldig, nieuwe verloopt na de TTL; `/view-backup-codes` 404; `verify-backup-code` geeft `mfa`; AC-25 (twee
   gelijktijdige verzoeken) en AC-26 (loginregels van ADR 0052).
 - **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-11 t/m AC-18, mails uit Mailpit; axe op 375 en 1280 px voor accounts (met open menu en elke
