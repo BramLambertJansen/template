@@ -242,10 +242,11 @@ export function renameCompare(oldText, newText, { file, entries }) {
   return before.flatMap((token, index) => {
     const next = after[index];
     if (next === undefined) return [];
-    // A mapped shorthand is red whatever happens to it: it must first become `old: new`, which changes the tokens.
+    // A mapped shorthand is red whatever happens to it: expanding it to `old: old` first (under `none`) leaves the
+    // rename commit only the value side to change, which A5 can check.
     if (token.shorthand && map.has(token.text))
       return [
-        `rename: line ${String(next.line)}: shorthand ${JSON.stringify(token.text)} is a property and a reference; write ${JSON.stringify(`${token.text}: ${map.get(token.text) ?? ''}`)} in a commit of its own`,
+        `rename: line ${String(next.line)}: shorthand ${JSON.stringify(token.text)} is a property and a reference; expand it to ${JSON.stringify(`${token.text}: ${token.text}`)} in a commit of its own first`,
       ];
     const mapped = token.identifier && !token.property ? map.get(token.text) : undefined;
     if (mapped !== undefined && next.text !== mapped)
