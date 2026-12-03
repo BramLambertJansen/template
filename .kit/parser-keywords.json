@@ -2730,6 +2730,321 @@
       "literal": "INSTELLINGEN_ONLEESBAAR",
       "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
+    },
+    {
+      "literal": "✗ Claude Code-versie onleesbaar: ",
+      "file": "rails/hooks/lib/claude-versie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "INSTELLINGEN_ONLEESBAAR",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "MERGE_METHODEN",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RULESET_ONLEESBAAR",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "SHA_PINNING_ONBEKEND",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "WORKFLOW_RECHTEN",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "sha_pinning_required onbekend",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "workflow-rechten wijken af: ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "MERGE_METHODEN",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "WORKFLOW_RECHTEN",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "groen",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Hergebruik en UX",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./feiten-secties.mjs",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "RULESET_ONLEESBAAR",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "deels",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "herzien",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "rails/hooks/lib/meting.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "soort",
+      "file": "rails/hooks/lib/testteller.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "soort",
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "class": "github"
+    },
+    {
+      "literal": " en ",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " meer",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " meer",
+      "file": "scripts/kit/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vrij",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/roadmap-archief.md",
+      "file": "scripts/kit/check-language.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gewijzigd",
+      "file": "scripts/kit/check-migrations.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verwijderd",
+      "file": "scripts/kit/check-migrations.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./feiten-tekst.mjs",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "deels ",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/feiten-secties.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "opgelost",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fout",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rood",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "zonder-bewijs",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/meting-schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "CI-rood",
+      "file": "scripts/kit/meting-trend.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/meting-trend.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gewijzigd",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "klopt",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " meer",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geen geldige lokale HEAD",
+      "file": "scripts/kit/pr-resolve.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schaduw-register",
+      "file": "scripts/kit/ratchet.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./recepten.mjs",
+      "file": "scripts/kit/recept-rolhek.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "./feiten-tekst.mjs",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "GEEN_RULESET",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "RULESETS_NIET_BESCHIKBAAR",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "SHA_PINNING_ONBEKEND",
+      "file": "scripts/kit/ruleset-controle.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onbekend",
+      "file": "scripts/kit/toolchain.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmap",
+      "file": "scripts/kit/worktree-install.mjs",
+      "class": "document"
     }
   ]
 }

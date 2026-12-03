@@ -327,10 +327,12 @@ Deel F — parser keyword scan
   `/^Toets:/` regex, `new RegExp('…')`, a member of an array or `Set`, a string argument of a call that does not only
   write output, `=== 'gebouwd'`, a `case` label, `'onderhoud' in x`, `x['naam']`, or an UPPER_CASE string constant), when the
   `parser-keywords` strict channel runs, then each literal is red until it is in `.kit/parser-keywords.json`, a new Dutch
-  word (a word of the lists) beside a listed one is red, a listed literal that no longer occurs is red too, and an invalid
-  entry, an unknown class or a missing word list is red; and the committed file covers every keyword of the frozen
-  independent audit (`test/scripts/fixtures/english-conversion/parser-keywords-recall.json`), where every audit word is a
-  word of the lists or on a named exception list of words that are also English. Toets:
+  word (a word of the lists) beside a listed one is red, a listed literal that no longer occurs is red too, a listed
+  literal that another scanned file holds as a whole string, template or regex in any position (`{ code: 'X' }`) is red
+  until it is listed for that file too, and an invalid entry, an unknown class or a missing word list is red; and the
+  committed file covers every keyword of the frozen independent audit
+  (`test/scripts/fixtures/english-conversion/parser-keywords-recall.json`), where every audit word is a word of the
+  lists or on a named exception list of words that are also English or common in code. Toets:
   `test/scripts/parser-keywords.test.ts`
 - **english-conversion-tools/AC-28** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) with a Dutch parser literal missing from `.kit/parser-keywords.json`, when the
@@ -344,6 +346,7 @@ Deel F — parser keyword scan
 | Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n.v.t. |
 | Parser literal and Dutch in deel F (owner, 2026-12-03) | Scanned forms as in AC-18; a string of more than six space-separated parts is a message and skipped (regexes and `new RegExp` excepted); arguments of `console.*`, `write`, `push`, `fail`, `exit` and the message helpers `fout`, `geweigerd`, `meld`, `waarschuw` are messages. A template counts per text part around `${…}`. Property names written as identifiers are code, renamed by the rename map in phase 2. A literal is Dutch when the deel B detector says so or one of its words (camelCase split) is a glossary term or in `.kit/parser-dutch-words.json` | n.v.t. |
 | Words rule of deel F (owner, 2026-12-03) | A found literal is listed when it is listed verbatim for its file, or when every Dutch word in it (glossary term or frozen word) is a word of a literal listed for that file; so `/^Toets:\s*(\S+)/` is covered by `Toets:` and a new Dutch word beside it is red. A literal that is Dutch only by the detector must be listed verbatim | n.v.t. |
+| Shared literal in deel F (owner, 2026-12-03, after review) | The words rule lets a listed message cover a keyword's words, so a code made in one parser and read in another (`INSTELLINGEN_ONLEESBAAR`) could be listed on one side only. A listed literal that another scanned file holds as a whole string, template or regex, in any position, must be listed verbatim for that file too; `--write` adds it with the class of the listed entry | n.v.t. |
 | Directory granularity of D1 (owner, 2026-12-03) | A directory is the first two path segments (`src/web`, `scripts/kit`, `docs/template`); a file at the root counts under `.` | n.v.t. |
 | Invariance trailer (owner, 2026-12-03) | `Invariance: comments\|rename\|docs\|test-names\|paths\|none: <reason>`, one kind per commit (P2); a missing trailer is red only with `--require-trailer` | n.v.t. |
 | Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the text of the first argument of `describe`/`suite`/`it`/`test` treated as a comment (the `${…}` expressions of a template literal stay tokens, each within its own boundaries; a tagged `test.each` table stays tokens); `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind; a test file renamed to a name outside `*.test.*`/`*.spec.*` is red as `A2: renamed out of test discovery (<old>)`. | n.v.t. |
@@ -378,12 +381,14 @@ Deel F — parser keyword scan
 - `.kit/schaduw.json`: one row (deel B). While in shadow the rulebook does not name the check (R-PRINC-10).
 - `.kit/parser-keywords.json`: created by deel B from risk map item 1; deel F regenerates it with
   `node scripts/kit/parser-keywords.mjs --write`. That adds the Dutch literals the scan finds (the file grows from 116
-  to 546 entries, six of them listed by hand: `⚠ open`, `\btrend\b`, `hard`, `n\.v\.t\.`, `\ben\b|\bof\b`, whose words
-  are also English, and `repo-instellingen`, whose words a listed message of the same file already covers) and moves a hand-list entry listed under the wrong file to the file whose parser literal
-  holds it. It drops the five hand-list literals that no parser holds as written (`Was:`, `Prompt:`, `Beginstand:`,
+  to 609 entries, six of them listed by hand: `⚠ open`, `\btrend\b`, `hard`, `n\.v\.t\.`, `\ben\b|\bof\b`, whose words
+  are also English, and `repo-instellingen`, whose words a listed message of the same file already covers; 63 come from
+  the four words added for the shared result codes and from the shared-literal rule, such as `INSTELLINGEN_ONLEESBAAR` in both `ruleset-controle.mjs` and `nieuwe-app.mjs`) and
+  moves a hand-list entry listed under the wrong file to the file whose parser literal holds it. It drops the five hand-list literals that no parser holds as written (`Was:`, `Prompt:`, `Beginstand:`,
   `Criterium:`, `zonder <a>/3, met <b>/3`: comments, or labels built from parts). What counts as a parser literal and
   as Dutch: Randgevallen.
-- `.kit/parser-dutch-words.json` (deel F): new, 191 words from the audit.
+- `.kit/parser-dutch-words.json` (deel F): new, 195 words: 191 from the audit plus `onleesbaar`, `methoden`, `rechten` and `onbekend`
+  from the shared result codes of `ruleset-controle.mjs` (owner, 2026-12-03).
 - `docs/english-conversion.md`: tick the phase 1 boxes with evidence; deel B replaces risk map item 1 by a pointer to
   `.kit/parser-keywords.json`.
 - `docs/glossary.md` (deel E, owner, 2026-12-03): an optional third column "Avoid" with rejected translations; B4 is red

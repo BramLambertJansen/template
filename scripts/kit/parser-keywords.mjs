@@ -236,13 +236,55 @@ const byFileThenLiteral = (a, b) =>
  * @returns {Literal[]}
  */
 export function parserLiterals(root) {
-  return scannedFiles(root)
-    .flatMap((file) =>
-      [...new Set(fileLiterals(readFileSync(path.join(root, file), 'utf8'), file))]
-        .filter(isDutchLiteral)
-        .map((literal) => ({ file, literal })),
-    )
+  return [...scannedLiterals(root)]
+    .flatMap(([file, literals]) => [...literals].filter(isDutchLiteral).map((literal) => ({ file, literal })))
     .sort(byFileThenLiteral);
+}
+
+/** Every scanned literal per scanned file, Dutch or not. @param {string} root @returns {Map<string, Set<string>>} */
+function scannedLiterals(root) {
+  return new Map(
+    scannedFiles(root).map((file) => [file, new Set(fileLiterals(readFileSync(path.join(root, file), 'utf8'), file))]),
+  );
+}
+
+/**
+ * Every whole string, template or regex text per scanned file, in any position (also an object property value).
+ * @param {string} root
+ * @returns {Map<string, Set<string>>}
+ */
+function spanTexts(root) {
+  return new Map(
+    scannedFiles(root).map((file) => [
+      file,
+      new Set(
+        lexSpans(readFileSync(path.join(root, file), 'utf8'), { file })
+          .filter((span) => span.kind !== 'comment')
+          .map((span) => span.text),
+      ),
+    ]),
+  );
+}
+
+/**
+ * A listed literal that another scanned file holds as a whole string, template or regex in any position, but that is
+ * not listed verbatim for that file: a code shared by a producing and a consuming parser (`{ code: 'X' }` in one,
+ * `['X', …]` in the other) must be listed on both sides, whatever its words.
+ * @param {string} root
+ * @param {readonly Entry[]} entries
+ * @returns {Entry[]}
+ */
+function sharedUnlisted(root, entries) {
+  const own = new Set(entries.map((entry) => `${entry.file}\n${entry.literal}`));
+  /** @type {Map<string, Entry>} */
+  const found = new Map();
+  for (const [file, literals] of spanTexts(root))
+    for (const entry of entries) {
+      const key = `${file}\n${entry.literal}`;
+      if (entry.file !== file && literals.has(entry.literal) && !own.has(key) && !found.has(key))
+        found.set(key, { ...entry, file });
+    }
+  return [...found.values()].sort(byFileThenLiteral);
 }
 
 /**
@@ -362,7 +404,11 @@ export function parserKeywordsViolations(root) {
       key: `parser-keywords:stale:${file}:${literal}`,
       message: `${file}: Dutch parser literal "${literal}" listed but no longer in ${file}`,
     }));
-  return [...invalid, ...missing, ...stale];
+  const shared = sharedUnlisted(root, read.entries).map(({ file, literal }) => ({
+    key: `parser-keywords:shared:${file}:${literal}`,
+    message: `${file}: parser literal "${literal}" is listed for another file but not for ${file} in ${PARSER_KEYWORDS}`,
+  }));
+  return [...invalid, ...missing, ...stale, ...shared];
 }
 
 /** The files a listed literal may move to: the scanned files and `.claude/hooks/*.mjs`. @param {string} root */
@@ -421,7 +467,8 @@ export function regeneratedEntries(root) {
   const added = parserLiterals(root)
     .filter((found) => !listed(found, kept))
     .map((found) => ({ literal: found.literal, file: found.file, class: newClass(found, kept) }));
-  return [...kept, ...added];
+  const listedNow = [...kept, ...added];
+  return [...listedNow, ...sharedUnlisted(root, listedNow)];
 }
 
 if (import.meta.main) {
