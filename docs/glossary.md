@@ -4,6 +4,10 @@ Dutch → English terms for the conversion of [ADR 0116](template/adr/0116-engli
 permanent: it is the bridge to the Dutch history (issues, PRs, commits, `docs/reviews/`, `docs/roadmap-archief.md`). It
 only grows; a term never gets a second translation (P4). This file is a fixed exception of the language check.
 
+A table may add a third column `Avoid` with rejected translations, comma-separated. The strict channel `glossary` in
+`pnpm ratchet` (`scripts/kit/glossary.mjs`) is red when a Dutch term has two translations, when a `token` entry of
+`.kit/rename-map.json` has no row here, and when a line added against `main` uses an avoid term outside a code span.
+
 ## Frozen terms
 
 Decided by the owner (2026-12-02).

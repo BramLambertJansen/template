@@ -108,7 +108,7 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 - [x] Machine-readable rename map (C1) and the generator of the R-id alias lines (`test/scripts/rename-map.test.ts`,
       check `rename-map`); the lines themselves land in `docs/normen-vervallen.md` with the R-id rename.
 - [ ] `.git-blame-ignore-revs` for the mechanical commits.
-- [ ] Glossary check (B4).
+- [x] Glossary check (B4) (`test/scripts/glossary.test.ts`, check `glossary`).
 
 ### Phase 2 — expand
 

@@ -19,6 +19,7 @@ import { checkLanguage } from './check-language.mjs';
 import { pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
+import { glossaryViolations } from './glossary.mjs';
 import { onderdrukkingMeldingenUitGit, onderdrukkingenUitGit } from './onderdrukkingen.mjs';
 import { renameMapViolations } from './rename-map.mjs';
 import { naarSamenvatting } from './samenvatting.mjs';
@@ -62,6 +63,9 @@ export const strikt = {
   'schaduw-termijn': () => termijnViolations(process.cwd(), schaduw),
   // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
   'rename-map': () => Promise.resolve(renameMapViolations(process.cwd())),
+  // One translation per Dutch term, a row per rename-map token, no avoid term in an added line (spec
+  // english-conversion-tools, deel E).
+  glossary: () => Promise.resolve(glossaryViolations(process.cwd())),
 };
 
 /** Meldingen zonder overtreding (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */
