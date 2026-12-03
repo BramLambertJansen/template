@@ -66,4 +66,27 @@ describe('english-conversion-tools/AC-11: A5 shorthand properties and destructur
   test('english-conversion-tools/AC-11: an unchanged `{ aantal: a }` pattern is green (the property name is untouched)', async () => {
     expect(await compare('const { aantal: a } = o;', 'const { aantal: a } = o;')).toEqual([]);
   });
+
+  test('english-conversion-tools/AC-11: a shorthand left unchanged while its binding is renamed is red', async () => {
+    const differences = await compare(
+      'const aantal = 1; const o = { aantal };',
+      'const count = 1; const o = { aantal };',
+    );
+    expect(differences.length, 'the shorthand now refers to a name that is gone').toBeGreaterThan(0);
+    expect(differences.join('\n')).toContain('shorthand');
+  });
+
+  test('english-conversion-tools/AC-11: a destructuring shorthand left unchanged while its use is renamed is red', async () => {
+    const differences = await compare('const { aantal } = o; use(aantal);', 'const { aantal } = o; use(count);');
+    expect(differences.length, 'the destructured name is unchanged but its use was renamed').toBeGreaterThan(0);
+  });
+
+  test('english-conversion-tools/AC-11: a rest element renamed together with its use is green (a rest has no property key)', async () => {
+    expect(await compare('const { ...aantal } = o; use(aantal);', 'const { ...count } = o; use(count);')).toEqual([]);
+  });
+
+  test('english-conversion-tools/AC-11: a rest element left unchanged while its use is renamed is red', async () => {
+    const differences = await compare('const { ...aantal } = o; use(aantal);', 'const { ...aantal } = o; use(count);');
+    expect(differences.length, 'the rest binding is unchanged but its use was renamed').toBeGreaterThan(0);
+  });
 });

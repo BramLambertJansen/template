@@ -8,7 +8,7 @@
 import ts from 'typescript';
 
 /** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
-/** @typedef {{ text: string, line: number, identifier: boolean, property: boolean }} Token */
+/** @typedef {{ text: string, line: number, identifier: boolean, property: boolean, shorthand: boolean }} Token */
 
 /** Directive comments: their removal or change is never a translation. */
 const DIRECTIVE =
@@ -23,22 +23,28 @@ function scriptKind(file) {
 }
 
 /**
- * A name that is a property, not only a binding or reference. A shorthand (`{ aantal }`, `const { aantal } = o`) is
- * also a property key, so renaming it changes an object's shape or the property read: it counts as a property.
+ * A shorthand (`{ aantal }`, `const { aantal } = o`, not a rest `...aantal`) is a property key and a binding or
+ * reference at once: renaming it changes the object's shape, leaving it breaks the renamed binding.
  * @param {ts.Identifier} node
  */
+function isShorthand(node) {
+  const parent = node.parent;
+  if (ts.isShorthandPropertyAssignment(parent)) return parent.name === node;
+  return (
+    ts.isBindingElement(parent) &&
+    parent.name === node &&
+    parent.propertyName === undefined &&
+    parent.dotDotDotToken === undefined &&
+    ts.isObjectBindingPattern(parent.parent)
+  );
+}
+
+/** A name that is a property, not only a binding or reference. @param {ts.Identifier} node */
 function isProperty(node) {
   const parent = node.parent;
   if (ts.isQualifiedName(parent)) return parent.right === node;
-  if (ts.isShorthandPropertyAssignment(parent)) return parent.name === node;
-  if (ts.isBindingElement(parent))
-    return parent.propertyName === node || (parent.propertyName === undefined && isObjectBinding(parent));
+  if (ts.isBindingElement(parent)) return parent.propertyName === node;
   return PROPERTY_PARENTS.has(parent.kind) && 'name' in parent && parent.name === node;
-}
-
-/** A binding element of an object pattern (not of an array pattern). @param {ts.BindingElement} element */
-function isObjectBinding(element) {
-  return ts.isObjectBindingPattern(element.parent);
 }
 
 /**
@@ -128,7 +134,8 @@ function lex(text, { file, testNames = false }) {
     }
   };
   /** A boundary marker of a template expression in a test name. @param {string} text @param {number} pos */
-  const marker = (text, pos) => tokens.push({ text, line: lineOf(pos), identifier: false, property: false });
+  const marker = (text, pos) =>
+    tokens.push({ text, line: lineOf(pos), identifier: false, property: false, shorthand: false });
   /** @param {ts.Node} node */
   const visit = (node) => {
     if (testNames && isTestName(node)) {
@@ -157,6 +164,7 @@ function lex(text, { file, testNames = false }) {
       line: lineOf(node.getStart(source)),
       identifier,
       property: identifier && isProperty(node),
+      shorthand: identifier && isShorthand(node),
     });
   };
   visit(source);
@@ -234,6 +242,11 @@ export function renameCompare(oldText, newText, { file, entries }) {
   return before.flatMap((token, index) => {
     const next = after[index];
     if (next === undefined) return [];
+    // A mapped shorthand is red whatever happens to it: it must first become `old: new`, which changes the tokens.
+    if (token.shorthand && map.has(token.text))
+      return [
+        `rename: line ${String(next.line)}: shorthand ${JSON.stringify(token.text)} is a property and a reference; write ${JSON.stringify(`${token.text}: ${map.get(token.text) ?? ''}`)} in a commit of its own`,
+      ];
     const mapped = token.identifier && !token.property ? map.get(token.text) : undefined;
     if (mapped !== undefined && next.text !== mapped)
       return [
