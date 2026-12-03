@@ -10,6 +10,8 @@ import ts from 'typescript';
 import { vergelijkingsbasis } from './basis.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { lexSpans } from './lexer.mjs';
+import { HEK, sluitHek } from './markdown.mjs';
+import { zichtbareRegels } from './normen.mjs';
 import { inTemplate } from './template-release.mjs';
 
 /** @typedef {{ kind: 'prose' | 'comment' | 'string' | 'testName' | 'path', text: string, line: number }} Unit */
@@ -37,7 +39,6 @@ export const EXCEPTIONS = Object.freeze(
 const CODE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const TEST_CALLS = new Set(['describe', 'it', 'test']);
 const TEST_MODIFIERS = new Set(['skip', 'only', 'each']);
-const FENCE = /^\s*(?:```|~~~)/;
 
 /** @param {string} root @param {readonly string[]} args */
 function git(root, args) {
@@ -57,26 +58,51 @@ function pathUnit(file) {
   return { kind: 'path', text: base.replace(/[-_.]/g, ' '), line: 0 };
 }
 
-/** One `prose` unit per paragraph outside fenced code. @param {string} text @returns {Unit[]} */
+/**
+ * The text with every fenced code line (fence lines included) blanked, so line numbers stay. Fences follow CommonMark
+ * through `HEK` and `sluitHek`: at most 3 spaces of indent, closed only by the same character at least as long. A fence
+ * line indented 4 or more spaces is indented code and is blanked too, so `zichtbareRegels` never takes it for a fence.
+ * @param {string} text
+ */
+function withoutFences(text) {
+  let open = '';
+  return text
+    .split('\n')
+    .map((line) => {
+      if (open !== '') {
+        if (sluitHek(line, open)) open = '';
+        return '';
+      }
+      const fence = HEK.exec(line)?.[1];
+      if (fence !== undefined) {
+        open = fence;
+        return '';
+      }
+      return /^\s*(?:`{3,}|~{3,})/.test(line) ? '' : line;
+    })
+    .join('\n');
+}
+
+/** One `prose` unit per paragraph outside fenced code and HTML comments. @param {string} text @returns {Unit[]} */
 function markdownUnits(text) {
   /** @type {Unit[]} */
   const units = [];
-  /** @type {{ line: number, lines: string[] } | null} */
+  /** @type {{ line: number, last: number, lines: string[] } | null} */
   let paragraph = null;
-  let fenced = false;
-  const flush = () => {
-    if (paragraph !== null) units.push({ kind: 'prose', text: paragraph.lines.join(' '), line: paragraph.line });
-    paragraph = null;
-  };
-  text.split('\n').forEach((line, index) => {
-    if (FENCE.test(line)) {
-      flush();
-      fenced = !fenced;
-    } else if (fenced || line.trim() === '') flush();
-    else if (paragraph === null) paragraph = { line: index + 1, lines: [line] };
-    else paragraph.lines.push(line);
-  });
-  flush();
+  for (const { regel, nr } of zichtbareRegels(withoutFences(text)).regels) {
+    const blank = regel.trim() === '';
+    if (paragraph !== null && (blank || nr !== paragraph.last + 1)) {
+      units.push({ kind: 'prose', text: paragraph.lines.join(' '), line: paragraph.line });
+      paragraph = null;
+    }
+    if (blank) continue;
+    if (paragraph === null) paragraph = { line: nr, last: nr, lines: [regel] };
+    else {
+      paragraph.lines.push(regel);
+      paragraph.last = nr;
+    }
+  }
+  if (paragraph !== null) units.push({ kind: 'prose', text: paragraph.lines.join(' '), line: paragraph.line });
   return units;
 }
 
@@ -213,15 +239,40 @@ export function perDirectory(root, options = {}) {
   return counts;
 }
 
-/** @param {string} root @param {string} base @returns {{ status: string, from: string, to: string }[]} */
+/**
+ * The changed paths of `<base>...HEAD`, NUL-separated so a non-ASCII name is not quoted; null when git fails.
+ * @param {string} root @param {string} base
+ * @returns {{ status: string, from: string, to: string }[] | null}
+ */
 function changedPaths(root, base) {
-  return git(root, ['diff', '-M', '--name-status', `${base}...HEAD`])
-    .out.split('\n')
-    .filter(Boolean)
-    .map((line) => {
-      const [status = '', from = '', to = from] = line.split('\t');
-      return { status: status.charAt(0), from, to };
-    });
+  const diff = git(root, ['diff', '-M', '-z', '--name-status', `${base}...HEAD`]);
+  if (!diff.ok) return null;
+  const fields = diff.out.split('\u0000');
+  /** @type {{ status: string, from: string, to: string }[]} */
+  const changes = [];
+  for (let i = 0; i < fields.length - 1;) {
+    const status = (fields[i] ?? '').charAt(0);
+    const from = fields[i + 1] ?? '';
+    const pair = status === 'R' || status === 'C';
+    changes.push({ status, from, to: pair ? (fields[i + 2] ?? '') : from });
+    i += pair ? 3 : 2;
+  }
+  return changes;
+}
+
+/**
+ * The change in Dutch units of one changed path: 0 when its new path is excepted. The old side counts 0 when its old
+ * path is excepted, as in the full count (`perDirectory`); a path under a `presentOnBase` entry is excepted when it
+ * exists on the base (every status but added and copied).
+ * @param {{ status: string, from: string, to: string }} change
+ * @param {{ basis: string, keywords: readonly string[], readBlob: ReadBlob }} context
+ */
+function changeDelta({ status, from, to }, { basis, keywords, readBlob }) {
+  const hasBase = status !== 'A' && status !== 'C';
+  if (excepted(to, () => hasBase && from === to)) return 0;
+  const head = status === 'D' ? 0 : countFile({ ref: 'HEAD', file: to, keywords, readBlob });
+  const old = hasBase && !excepted(from, () => true) ? countFile({ ref: basis, file: from, keywords, readBlob }) : 0;
+  return head - old;
 }
 
 /**
@@ -234,19 +285,13 @@ export function checkLanguage(root, options = {}) {
   if (!inTemplate(root)) return Promise.resolve({ treffers: [] });
   const { basis } = vergelijkingsbasis(root);
   if (basis === null) return Promise.resolve({ treffers: ['check-language: no merge-base'] });
-  const readBlob = options.readBlob ?? gitReader(root);
-  const keywords = readParserKeywords(root);
+  const changes = changedPaths(root, basis);
+  if (changes === null) return Promise.resolve({ treffers: ['check-language: git diff failed'] });
+  const context = { basis, keywords: readParserKeywords(root), readBlob: options.readBlob ?? gitReader(root) };
   /** @type {Map<string, number>} */
   const delta = new Map();
-  for (const { status, from, to } of changedPaths(root, basis)) {
-    const hasBase = status !== 'A' && status !== 'C';
-    const hasHead = status !== 'D';
-    // A file under a presentOnBase entry is excepted when its (new) path exists on the base: modified or deleted.
-    if (excepted(to, () => status === 'M' || status === 'D')) continue;
-    const head = hasHead ? countFile({ ref: 'HEAD', file: to, keywords, readBlob }) : 0;
-    const old = hasBase ? countFile({ ref: basis, file: from, keywords, readBlob }) : 0;
-    delta.set(directoryOf(to), (delta.get(directoryOf(to)) ?? 0) + head - old);
-  }
+  for (const change of changes)
+    delta.set(directoryOf(change.to), (delta.get(directoryOf(change.to)) ?? 0) + changeDelta(change, context));
   const treffers = [...delta]
     .filter(([, n]) => n > 0)
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))

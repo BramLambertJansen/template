@@ -5,5 +5,6 @@
   "json": "{ \"description\": \"Dit bestand bevat een beschrijving van de werkwijze van de eigenaar\" }\n",
   "sql": "select app.check_role();\nraise exception 'Deze rol mag deze actie niet uitvoeren, probeer het later opnieuw';\n",
   "keywordNote": "Dit bestand bevat een beschrijving van de werkwijze",
+  "proseLine": "De eigenaar keurt elke wijziging goed voordat de samenvoeging plaatsvindt.",
   "english": "// This function checks whether the user has the rights to run the action\nexport const sample = 1;\n"
 }

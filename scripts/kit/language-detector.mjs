@@ -6,6 +6,7 @@
 // languages count fully, spelling patterns of unknown words count partly.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { CODESPAN } from './markdown.mjs';
 
 export const PARSER_KEYWORDS = '.kit/parser-keywords.json';
 
@@ -97,7 +98,7 @@ function stripKeyword(text, keywords) {
 /** Masks everything that is not prose. @param {string} text */
 function mask(text) {
   return text
-    .replace(/(`+)[\s\S]*?\1/g, ' ')
+    .replace(CODESPAN, ' ')
     .replace(/https?:\/\/\S+/g, ' ')
     .replace(/\bR-[A-Z]+-\d+\b/g, ' ')
     .replace(/\b[a-z0-9-]+\/AC-\d+\b/g, ' ')

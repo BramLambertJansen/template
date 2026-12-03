@@ -1,7 +1,7 @@
 // Tests for deel B of docs/template/specs/english-conversion-tools.md: the language detector (AC-3, AC-4, AC-5, AC-19,
 // AC-20). The API is pinned in the header of check-language-kit.ts. Dutch test data lives only in the fixtures under
 // test/scripts/fixtures/english-conversion/ (spec "Rules for every part").
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
@@ -16,6 +16,7 @@ import {
   languageJson,
   loadDetector,
   readJson,
+  tempDir,
   type KeywordEntry,
   type KeywordFile,
 } from './check-language-kit.ts';
@@ -148,6 +149,22 @@ describe('english-conversion-tools/AC-19: parsed keywords come from .kit/parser-
     const detector = await loadDetector();
     const root = keywordRoot([entry(cases.keywordA), entry(cases.keywordB)]);
     expect(detector.readParserKeywords(root).toSorted()).toEqual([cases.keywordA, cases.keywordB].toSorted());
+  });
+
+  test.each([
+    ['a missing file', undefined],
+    ['text that is not JSON', '{ not json'],
+    ['a JSON array', '[]'],
+    ['an object without entries', '{ "version": 1 }'],
+    ['entries that is not an array', '{ "version": 1, "entries": "x" }'],
+  ])('english-conversion-tools/AC-19: readParserKeywords returns [] for %s', async (_name, content) => {
+    const detector = await loadDetector();
+    const root = tempDir('keywords-bad-');
+    if (content !== undefined) {
+      mkdirSync(path.join(root, path.dirname(KEYWORDS_FILE)), { recursive: true });
+      writeFileSync(path.join(root, KEYWORDS_FILE), content);
+    }
+    expect(detector.readParserKeywords(root)).toEqual([]);
   });
 
   test('english-conversion-tools/AC-19: a keyword added to the fixture is masked and one removed is no longer masked', async () => {

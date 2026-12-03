@@ -35,6 +35,7 @@ interface Samples {
   sql: string;
   english: string;
   keywordNote: string;
+  proseLine: string;
 }
 interface ExceptionCase extends ExceptionEntry {
   ext: 'md' | 'json' | 'sql';
@@ -100,6 +101,30 @@ describe('english-conversion-tools/AC-6: span lexer and unit extractor', () => {
       expect(units.filter((unit) => unit.text.includes(item.needle))).toHaveLength(1);
     },
   );
+
+  // CommonMark fences as in scripts/kit/markdown.mjs (HEK, sluitHek, zichtbareRegels).
+  const proseHits = async (source: string) => {
+    const mod = await loadCheckLanguage();
+    return mod.extractUnits('docs/example.md', source).filter((unit) => unit.text.includes(samples.proseLine));
+  };
+
+  test('english-conversion-tools/AC-6: a four-backtick fence holding a three-backtick line keeps everything inside as code', async () => {
+    expect(await proseHits(`# Title\n\n\`\`\`\`\n\`\`\`\n${samples.proseLine}\n\`\`\`\`\n`)).toEqual([]);
+  });
+
+  test('english-conversion-tools/AC-6: a tilde line inside a backtick fence does not close it', async () => {
+    expect(await proseHits(`# Title\n\n\`\`\`\n~~~\n${samples.proseLine}\n\`\`\`\n`)).toEqual([]);
+  });
+
+  test('english-conversion-tools/AC-6: a line indented four spaces that starts with a fence is not a fence', async () => {
+    const hits = await proseHits(`# Title\n\n    \`\`\`\n\n${samples.proseLine}\n`);
+    expect(hits.map((unit) => ({ kind: unit.kind, line: unit.line }))).toEqual([{ kind: 'prose', line: 5 }]);
+  });
+
+  test('english-conversion-tools/AC-6: an HTML comment yields no prose unit, on one line or over several', async () => {
+    expect(await proseHits(`# Title\n\n<!-- ${samples.proseLine} -->\n`)).toEqual([]);
+    expect(await proseHits(`# Title\n\n<!--\n${samples.proseLine}\n-->\n`)).toEqual([]);
+  });
 });
 
 describe('english-conversion-tools/AC-7: closed exception list and per-directory count', () => {
@@ -237,6 +262,30 @@ describe('english-conversion-tools/AC-8: shadow runner check-language', () => {
       head: { write: { 'src/web/note.ts': samples.english, 'scripts/kit/new.ts': samples.ts } },
     });
     expect(await mod.checkLanguage(mixed)).toEqual({ treffers: [hit('scripts/kit', 1)] });
+  });
+
+  test('english-conversion-tools/AC-8: a rename from an exception entry into a counted directory is a hit of the full count', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({
+      base: { 'docs/reviews/x.md': samples.md },
+      head: { rename: [['docs/reviews/x.md', 'docs/operations/x.md']] },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hit('docs/operations', 1)] });
+  });
+
+  test('english-conversion-tools/AC-8: a rename from a counted directory into an exception entry gives no hit', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({
+      base: { 'docs/operations/x.md': samples.md },
+      head: { rename: [['docs/operations/x.md', 'docs/reviews/x.md']] },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [] });
+  });
+
+  test('english-conversion-tools/AC-8: a changed file with a non-ASCII name is counted', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({ base: {}, head: { write: { 'src/web/café.ts': samples.ts } } });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hit('src/web', 1)] });
   });
 
   test('english-conversion-tools/AC-8: without a merge-base it returns a hit, never a skip and never an exception', async () => {
