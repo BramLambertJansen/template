@@ -136,25 +136,33 @@ export function totp(otpauthUri: string, at = Date.now()): string {
 // Een code werkt één keer (spec inloggat-dichten AC-1): een test die inlogt of bevestigt, neemt een verse code. Per geheim
 // geeft deze hulp elke tijdstap hooguit één keer (eerst de huidige, dan de volgende, die de server ook nog accepteert) en
 // gooit daarna: wachten verstopt traagheid. Nodig je drie codes van één account, wacht dan expliciet met nextTotpStep().
+// A third code comes from the previous step, which the server also accepts (window ±1 step, src/core/api/auth/totp-claim.ts),
+// but only while the current step has at least PREVIOUS_STEP_MARGIN_MS left: otherwise the server could move on before the
+// request arrives and the previous step would fall outside its window. ensureTotpMargin() makes that room.
 const usedSteps = new Map<string, Set<number>>();
+const TOTP_STEP_MS = 30_000;
+const PREVIOUS_STEP_MARGIN_MS = 2_000;
 export function freshTotp(otpauthUri: string, at = Date.now()): string {
-  const step = Math.floor(at / 30_000);
+  const step = Math.floor(at / TOTP_STEP_MS);
   const used = usedSteps.get(otpauthUri) ?? new Set<number>();
   usedSteps.set(otpauthUri, used);
-  for (const candidate of [step, step + 1]) {
+  const previousFits = TOTP_STEP_MS - (at % TOTP_STEP_MS) >= PREVIOUS_STEP_MARGIN_MS;
+  for (const candidate of previousFits ? [step, step + 1, step - 1] : [step, step + 1]) {
     if (used.has(candidate)) continue;
     used.add(candidate);
-    return totp(otpauthUri, candidate * 30_000);
+    return totp(otpauthUri, candidate * TOTP_STEP_MS);
   }
   throw new Error(
-    'freshTotp: huidige en volgende tijdstap al gebruikt voor dit geheim; wacht met nextTotpStep() of gebruik een eigen account',
+    'freshTotp: current, next and previous step already used for this secret (or too close to a step boundary); call ensureTotpMargin() first or use a separate account',
   );
 }
 
-// Wacht tot de volgende tijdstap van 30 s begint (hooguit 30 s); voor een test die bewust een derde code van één account nodig heeft.
-export async function nextTotpStep(): Promise<void> {
-  const wait = 30_000 - (Date.now() % 30_000) + 50;
-  await new Promise((resolve) => setTimeout(resolve, wait));
+// For a test that deliberately needs a third code from one account: if the current step ends within 5 s, wait until the next
+// step starts (at most 5 s instead of up to 30 s). The 5 s leave room for the requests before freshTotp() is called.
+export async function ensureTotpMargin(): Promise<void> {
+  const left = TOTP_STEP_MS - (Date.now() % TOTP_STEP_MS);
+  if (left >= 5_000) return;
+  await new Promise((resolve) => setTimeout(resolve, left + 50));
 }
 
 function base32Decode(input: string): Buffer {

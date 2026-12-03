@@ -5,8 +5,9 @@ import { outboxRows } from '../jobs/mail-harness.ts';
 import { deliverQueued } from '../jobs/mail-worker-harness.ts';
 
 // De fouten worden met echte database-locks opgewekt; app, Better Auth en Mailpit zijn de echte teststack.
-// Elke test hier houdt een lock vast: lock_timeout van 1 s geeft 55P03 in plaats van 5 s wachten op statement_timeout.
-const t = createAccountTestApp({ lockTimeoutMs: 1000 });
+// Every test here holds a lock: a 250 ms lock_timeout gives 55P03 instead of waiting 5 s for statement_timeout (int runs
+// serially, so no other request waits on a lock).
+const t = createAccountTestApp({ lockTimeoutMs: 250 });
 afterAll(() => t.close());
 
 async function admin() {

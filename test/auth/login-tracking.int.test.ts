@@ -4,10 +4,10 @@ import { accountsListContract } from '../../src/shared/contracts/accounts.ts';
 import { createAccountTestApp, NEW_PASSWORD, PASSWORD } from '../api/account-harness.ts';
 import {
   Browser,
+  ensureTotpMargin,
   freshTotp,
   inviteAndSend,
   latestMailTo,
-  nextTotpStep,
   tokenFrom,
   totp,
   uniqueEmail,
@@ -141,9 +141,9 @@ describe('account-lifecycle: laatste geslaagde login', () => {
     expect(await (await browser.get('/api/auth/get-session')).json()).toBeNull();
     expect(await lastLogin(target.userId)).toEqual(HISTORICAL);
 
-    // Drie codes van één account (inschrijving, oude challenge, nieuwe login): een code werkt één keer (spec
-    // inloggat-dichten AC-1), dus de derde wacht expliciet op de volgende tijdstap.
-    await nextTotpStep();
+    // Three codes from one account (enrolment, old challenge, new login): a code works once (spec inloggat-dichten AC-1), so
+    // the third one comes from the previous step; ensureTotpMargin() keeps that step inside the server's window.
+    await ensureTotpMargin();
     const fresh = new Browser(setup.app);
     const password = await fresh.post('/api/auth/sign-in/email', { email: target.email, password: PASSWORD });
     expect(await password.json()).toMatchObject({ twoFactorRedirect: true });
