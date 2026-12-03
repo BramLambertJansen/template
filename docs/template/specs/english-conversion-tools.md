@@ -46,7 +46,7 @@ Parts in short:
   AC-24, AC-25). Hard form after the shadow (owner, 2026-12-03): a merge-base comparison per directory like
   `scripts/kit/onderdrukkingen.mjs`, without a baseline file; `.kit/baseline.json` compares sets of keys
   (`scripts/kit/ratchet.mjs:73`), so counts would need encoded keys.
-- Deel C: the range CLI `check:invariance` with A2, A4, A5, B1, B2 (AC-9 to AC-14, AC-21, AC-22, AC-29, AC-30).
+- Deel C: the range CLI `check:invariance` with A2, A4, A5, B1, B2 (AC-9 to AC-14, AC-21, AC-22, AC-29 to AC-32).
 - Deel D: `.git-blame-ignore-revs` and its strict channel (AC-15, AC-26).
 - Deel E: the glossary strict channel (AC-16, AC-17, AC-27).
 - Deel F: the strict channel `parser-keywords`, which scans the parsers and checks that `.kit/parser-keywords.json`
@@ -106,8 +106,9 @@ Whoever writes a new path runs `feiten.mjs pad` for it first; a different result
 ## Rollen en wie wat ziet
 
 n.v.t. — developer tooling; no app role, no data visible to users. Agents and the owner run the commands locally; the
-reviewer gets read-only `pnpm check:language` and `pnpm check:invariance` (the role gate must allow them as reading
-forms, test in deel B and C).
+reviewer gets read-only `pnpm check:language` and `pnpm check:invariance <base>..<head>` with `--require-trailer` and
+`--one-kind` (the role gate must allow them as reading forms, test in deel B and C; `rails/hooks/lib/rolhek.mjs`,
+`REVIEWER_READS`).
 
 ## Datawijzigingen (met grants)
 
@@ -167,7 +168,9 @@ n.v.t. — no external service; all tools read the local git repository only.
     `check-language: no merge-base`.
   - `check:invariance`: `<sha> <file> <check>: <difference>`; `<sha>: missing Invariance trailer`; `<sha>: unknown
     invariance kind "<kind>"`; `<sha>: one invariance kind per commit`; `<sha> <file> <kind>: no check for this file
-    type`; `<sha> <file> paths: not a pure mapped rename`; `one invariance kind per PR: <kind>, <kind>`.
+    type`; `<sha> <file> paths: not a pure mapped rename`; `one invariance kind per PR: <kind>, <kind>`;
+    `<sha>: merge commit changes files beyond its parents`; `check:invariance: unknown option <option>`;
+    `check:invariance: cannot read the parent of <sha>`; `<sha> <file> A2: renamed out of test discovery (<old>)`.
   - glossary: `<file>:<line>: "<term>" is not the frozen translation of "<dutch>"; use "<english>"`.
   - rename map: `rename map: <reason> (<kind> <old>)` for an entry; `rename map: .kit/rename-map.json <reason>` for the
     file itself (`missing`, `not valid JSON`, `not version 1`, `entry is not an object`, `entry without kind, old, new or
@@ -239,45 +242,54 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
 
 - **english-conversion-tools/AC-9** — Given a test file pair where an `it` is removed, an `it` becomes `it.skip`, a
   `test.todo` is added, a `describe` is flattened or an `expect` is removed, when A2 runs, then each is red, and `expect`
-  inside a comment or string is not counted. Toets: `test/scripts/invariance-test-inventory.test.ts` (nieuw)
+  inside a comment or string is not counted. Toets: `test/scripts/invariance-test-inventory.test.ts`
 - **english-conversion-tools/AC-10** — Given a commit that translates a comment and also changes a token, a string
   literal, JSX text, a regex containing `//`, or removes a directive comment (`@ts-expect-error`, `eslint-disable`,
   `prettier-ignore`), when A4 runs, then each is red, and a pure comment translation is green. Toets:
-  `test/scripts/invariance-tokens.test.ts` (nieuw)
+  `test/scripts/invariance-tokens.test.ts`
 - **english-conversion-tools/AC-11** — Given a rename map, when A5 compares two TypeScript files, then a mapped rename is
   green, and an unmapped identifier change, a mapped identifier left unchanged in scope, a property rename under an
   `identifier`-only entry, and a mapped rename combined with any other token change (for example a changed number
-  literal) are red. Toets: `test/scripts/invariance-rename.test.ts` (nieuw)
+  literal) are red. Toets: `test/scripts/invariance-rename.test.ts`
 - **english-conversion-tools/AC-12** — Given a translated Markdown file, when B1 runs, then a changed number
   (`90 %` becomes `80 %`), a dropped R-id, a translated code span, an altered URL, a renumbered AC id or ADR number, or a
   changed path is red with the bucket and its multiset difference; and a faithful translation with reordered words,
   `0,98` becoming `0.98`, `1.000` becoming `1,000`, a spelled-out number and a changed link anchor (`#…`) are green.
-  Toets: `test/scripts/invariance-docs.test.ts` (nieuw)
+  Toets: `test/scripts/invariance-docs.test.ts`
 - **english-conversion-tools/AC-13** — Given a translated Markdown file, when B2 runs, then two merged list items, a
   changed heading level, a dropped table row or a ticked checkbox is red. Toets: `test/scripts/invariance-docs.test.ts`
-  (nieuw)
 - **english-conversion-tools/AC-14** — Given a temporary repo with commits carrying `Invariance: comments`, an unknown
   kind, or no trailer, when `node scripts/kit/invariance.mjs <base>..<head> --require-trailer` runs, then it exits 0, 2
   and 1 respectively, and A2 runs on every commit that touches a test file whatever the trailer says. Toets:
-  `test/scripts/invariance-cli.test.ts` (nieuw)
+  `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-21** — Given a temporary repo, when the CLI runs on one commit at a time, then an
   `Invariance: comments` commit that also changes a token exits 1 naming A4; an `Invariance: docs` commit that drops an
   R-id exits 1 naming B1; an `Invariance: rename` commit that also changes a number literal exits 1 naming A5; and a
   trailer naming two kinds (`Invariance: comments, rename: …`) exits 2 with `one invariance kind per commit`. Toets:
-  `test/scripts/invariance-cli.test.ts` (nieuw)
+  `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-22** — Given an `Invariance: comments` commit that changes a `.yml`, `.sh` or `.sql`
   file, and an `Invariance: docs` commit that changes a `.ts` file, when the CLI runs, then each exits 1 with
-  `<sha> <file> <kind>: no check for this file type`, never 0. Toets: `test/scripts/invariance-cli.test.ts` (nieuw)
+  `<sha> <file> <kind>: no check for this file type`, never 0. Toets: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-29** — Given a temporary repo with a rename map, when the CLI runs on one commit at a
   time, then an `Invariance: paths` commit with a rename below 100 % similarity, or with a rename that is not a `file`
   entry of the map, exits 1 with `<sha> <file> paths: not a pure mapped rename`; an `Invariance: paths` commit that is a
   pure rename of a mapped `.yml` file exits 0; an `Invariance: test-names` commit that changes a token outside the first
   argument of `describe`/`it`/`test` exits 1 naming A4; and an `Invariance: test-names` commit that only translates test
-  names exits 0. Toets: `test/scripts/invariance-cli.test.ts` (nieuw)
+  names exits 0. Toets: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-30** — Given a temporary repo with a commit range, when the CLI runs with `--one-kind`,
   then a range whose trailers name two different kinds exits 1 with `one invariance kind per PR: <kind>, <kind>`, a range
   with one kind (plus commits with `Invariance: none`) exits 0, and without `--one-kind` the same mixed range exits 0
-  (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts` (nieuw)
+  (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts`
+- **english-conversion-tools/AC-31** — Given a temporary repo whose branch brings in its base with a merge commit, when
+  the CLI runs on `<base>..<head>`, then it follows only the first-parent line, so no commit of the base is checked; a
+  merge commit needs no trailer, also with `--require-trailer`; a merge that only combines its parents exits 0, also when
+  both sides changed one file in different hunks; and a merge with a hunk that matches no parent (a conflict
+  resolution: its `git diff-tree --cc` patch is not empty) exits 1 with
+  `<sha>: merge commit changes files beyond its parents` (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts`
+- **english-conversion-tools/AC-32** — Given a temporary repo, when the CLI runs, then a test file with a non-ASCII path
+  that loses an `it` under `Invariance: none` exits 1 naming A2; an unknown option (`--require-trailers`), a second
+  positional word, or a commit in the range whose parent cannot be read exits 2. Toets:
+  `test/scripts/invariance-cli.test.ts`
 
 Deel D — `.git-blame-ignore-revs`
 
@@ -321,7 +333,8 @@ Deel F — parser keyword scan
 | Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n.v.t. |
 | Directory granularity of D1 (owner, 2026-12-03) | A directory is the first two path segments (`src/web`, `scripts/kit`, `docs/template`); a file at the root counts under `.` | n.v.t. |
 | Invariance trailer (owner, 2026-12-03) | `Invariance: comments\|rename\|docs\|test-names\|paths\|none: <reason>`, one kind per commit (P2); a missing trailer is red only with `--require-trailer` | n.v.t. |
-| Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the first argument of `describe`/`it`/`test` treated as a comment; `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind. | n.v.t. |
+| Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the text of the first argument of `describe`/`suite`/`it`/`test` treated as a comment (the `${…}` expressions of a template literal stay tokens, each within its own boundaries; a tagged `test.each` table stays tokens); `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind; a test file renamed to a name outside `*.test.*`/`*.spec.*` is red as `A2: renamed out of test discovery (<old>)`. | n.v.t. |
+| What A4 and A5 compare (Codex review of #1139) | A4: every leaf token; JSX text as React renders it (a text without a line break is kept whole, whitespace included; across line breaks indentation and empty lines drop out), so re-indenting is green and a dropped space is red; every directive comment is tied to the token after it, so moving one to other code is red. A5: a shorthand (`{ aantal }`, `const { aantal } = o`) is a property key and a binding or reference at once, so a mapped shorthand is red whether it is renamed or left: it is first expanded to `aantal: aantal` in a commit of its own (`Invariance: none`), so the `rename` commit only changes the value side. A rest element (`...aantal`) is a binding only. | n.v.t. |
 | File types per check | A4 and A5: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`. A2: `*.test.*` and `*.spec.*` with those extensions. B1 and B2: `.md`. Fail closed applies only to the kinds with a content check (`comments`, `rename`, `docs`, `test-names`): a file with another extension under one of them is red (AC-22). `paths` and `none` accept every extension. | n.v.t. |
 | pgTAP and non-JS comments (owner, 2026-12-03) | pgTAP tests in `db/tests/` (phase 6) and comments in `.sh`, `.yml`, `.yaml` and `.sql` (phase 5) are out of phase 1 and fail closed under a kind with a content check until then; a later AC in this spec adds a `#`/`--` line-comment mode to the lexer and a pgTAP `plan(n)` and assertion count to A2 before phase 5 starts | n.v.t. |
 | Numbers in B1 | Only digit sequences count; spelled-out numbers count on neither side. A separator followed by exactly three digits within a digit group (`1.000`, `1,000`) is a thousands separator and is removed; any other `,` or `.` between digits is a decimal point (`0,98` equals `0.98`). Spacing around `%` and units is ignored. | n.v.t. |

@@ -1,0 +1,244 @@
+{
+  "map": [
+    { "kind": "identifier", "old": "aantal", "new": "count", "scope": "src/a.ts", "state": "planned" },
+    { "kind": "file", "old": "scripts/oud.yml", "new": "scripts/new.yml", "state": "planned" }
+  ],
+  "scenarios": {
+    "commentPure": {
+      "path": "src/a.ts",
+      "old": ["// Maximum aantal pogingen.", "export const MAX = 3;"],
+      "new": ["// Maximum number of attempts.", "export const MAX = 3;"]
+    },
+    "commentToken": {
+      "path": "src/a.ts",
+      "old": ["// Maximum aantal pogingen.", "export const MAX = 3;"],
+      "new": ["// Maximum number of attempts.", "export const MAX = 4;"]
+    },
+    "docsPure": {
+      "path": "docs/x.md",
+      "old": ["# Regels", "", "Zie R-WERK-07 en R-CODE-10 voor de regel.", "", "- Eerste punt", "- Tweede punt"],
+      "new": ["# Rules", "", "See R-WERK-07 and R-CODE-10 for the rule.", "", "- First point", "- Second point"]
+    },
+    "docsDropRid": {
+      "path": "docs/x.md",
+      "old": ["# Regels", "", "Zie R-WERK-07 en R-CODE-10 voor de regel.", "", "- Eerste punt", "- Tweede punt"],
+      "new": ["# Rules", "", "See R-CODE-10 for the rule.", "", "- First point", "- Second point"]
+    },
+    "renamePure": {
+      "path": "src/a.ts",
+      "old": ["const aantal = 1;", "export default aantal;"],
+      "new": ["const count = 1;", "export default count;"]
+    },
+    "renameNumber": {
+      "path": "src/a.ts",
+      "old": ["const aantal = 1;", "export default aantal;"],
+      "new": ["const count = 2;", "export default count;"]
+    },
+    "testBase": {
+      "path": "test/a.test.ts",
+      "old": [
+        "// Controleert de optelling.",
+        "describe('de optelling', () => {",
+        "  it('telt twee getallen op', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "  it('telt nul op', () => {",
+        "    expect(0 + 0).toBe(0);",
+        "  });",
+        "});"
+      ],
+      "new": [
+        "// Controleert de optelling.",
+        "describe('de optelling', () => {",
+        "  it('telt twee getallen op', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "  it('telt nul op', () => {",
+        "    expect(0 + 0).toBe(0);",
+        "  });",
+        "});"
+      ]
+    },
+    "testCommentPure": {
+      "path": "test/a.test.ts",
+      "old": [
+        "// Controleert de optelling.",
+        "describe('de optelling', () => {",
+        "  it('telt twee getallen op', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "  it('telt nul op', () => {",
+        "    expect(0 + 0).toBe(0);",
+        "  });",
+        "});"
+      ],
+      "new": [
+        "// Checks the addition.",
+        "describe('de optelling', () => {",
+        "  it('telt twee getallen op', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "  it('telt nul op', () => {",
+        "    expect(0 + 0).toBe(0);",
+        "  });",
+        "});"
+      ]
+    },
+    "testRemoved": {
+      "path": "test/a.test.ts",
+      "old": [
+        "// Controleert de optelling.",
+        "describe('de optelling', () => {",
+        "  it('telt twee getallen op', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "  it('telt nul op', () => {",
+        "    expect(0 + 0).toBe(0);",
+        "  });",
+        "});"
+      ],
+      "new": [
+        "// Checks the addition.",
+        "describe('de optelling', () => {",
+        "  it('telt twee getallen op', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "});"
+      ]
+    },
+    "testNamesPure": {
+      "path": "test/a.test.ts",
+      "old": [
+        "// Controleert de optelling.",
+        "describe('de optelling', () => {",
+        "  it('telt twee getallen op', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "  it('telt nul op', () => {",
+        "    expect(0 + 0).toBe(0);",
+        "  });",
+        "});"
+      ],
+      "new": [
+        "// Controleert de optelling.",
+        "describe('the addition', () => {",
+        "  it('adds two numbers', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "  it('adds zero', () => {",
+        "    expect(0 + 0).toBe(0);",
+        "  });",
+        "});"
+      ]
+    },
+    "testNamesToken": {
+      "path": "test/a.test.ts",
+      "old": [
+        "// Controleert de optelling.",
+        "describe('de optelling', () => {",
+        "  it('telt twee getallen op', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "  it('telt nul op', () => {",
+        "    expect(0 + 0).toBe(0);",
+        "  });",
+        "});"
+      ],
+      "new": [
+        "// Controleert de optelling.",
+        "describe('the addition', () => {",
+        "  it('adds two numbers', () => {",
+        "    expect(1 + 1).toBe(3);",
+        "  });",
+        "  it('adds zero', () => {",
+        "    expect(0 + 0).toBe(0);",
+        "  });",
+        "});"
+      ]
+    },
+    "ymlComment": {
+      "path": "ci/job.yml",
+      "old": ["# Draait de toets.", "name: toets", "on: push"],
+      "new": ["# Runs the check.", "name: toets", "on: push"]
+    },
+    "shComment": {
+      "path": "scripts/run.sh",
+      "old": ["# Draait de toets.", "echo klaar"],
+      "new": ["# Runs the check.", "echo klaar"]
+    },
+    "sqlComment": {
+      "path": "db/q.sql",
+      "old": ["-- Telt de rijen.", "select count(*) from rijen;"],
+      "new": ["-- Counts the rows.", "select count(*) from rijen;"]
+    },
+    "mdUnderComments": {
+      "path": "docs/x.md",
+      "old": ["# Regels", "", "Tekst."],
+      "new": ["# Rules", "", "Text."]
+    },
+    "tsUnderDocs": {
+      "path": "src/a.ts",
+      "old": ["// Maximum aantal pogingen.", "export const MAX = 3;"],
+      "new": ["// Maximum number of attempts.", "export const MAX = 3;"]
+    },
+    "plain": {
+      "path": "src/plain.ts",
+      "old": ["export const PLAIN = 1;"],
+      "new": ["export const PLAIN = 2;"]
+    },
+    "pathsPure": {
+      "path": "scripts/oud.yml",
+      "old": [
+        "# Draait de toets.",
+        "name: toets",
+        "on: push",
+        "jobs:",
+        "  toets:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - run: pnpm test",
+        "      - run: pnpm lint",
+        "      - run: pnpm typecheck"
+      ],
+      "new": [
+        "# Draait de toets.",
+        "name: toets",
+        "on: push",
+        "jobs:",
+        "  toets:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - run: pnpm test",
+        "      - run: pnpm lint",
+        "      - run: pnpm typecheck"
+      ]
+    },
+    "pathsChanged": {
+      "path": "scripts/oud.yml",
+      "old": [
+        "# Draait de toets.",
+        "name: toets",
+        "on: push",
+        "jobs:",
+        "  toets:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - run: pnpm test",
+        "      - run: pnpm lint",
+        "      - run: pnpm typecheck"
+      ],
+      "new": [
+        "# Draait de toets.",
+        "name: toets",
+        "on: push",
+        "jobs:",
+        "  toets:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - run: pnpm test",
+        "      - run: pnpm lint",
+        "      - run: pnpm build"
+      ]
+    }
+  }
+}

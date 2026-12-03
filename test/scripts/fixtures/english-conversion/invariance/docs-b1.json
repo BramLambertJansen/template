@@ -1,0 +1,103 @@
+{
+  "red": [
+    {
+      "name": "a changed number",
+      "old": ["# Dekking", "", "De drempel is 90 % van de rijen."],
+      "new": ["# Coverage", "", "The threshold is 80 % of the rows."],
+      "line": "numbers: -90 +80"
+    },
+    {
+      "name": "a dropped R-id",
+      "old": ["# Regels", "", "Zie R-WERK-07 en R-CODE-10 voor de regel."],
+      "new": ["# Rules", "", "See R-CODE-10 for the rule."],
+      "line": "r-ids: -R-WERK-07"
+    },
+    {
+      "name": "a translated code span",
+      "old": ["# Gebruik", "", "Roep `aantal` aan met de rijen."],
+      "new": ["# Usage", "", "Call `count` with the rows."],
+      "line": "code spans: -aantal +count"
+    },
+    {
+      "name": "an altered URL",
+      "old": ["# Bron", "", "Zie [de handleiding](https://example.com/handleiding) voor details."],
+      "new": ["# Source", "", "See [the guide](https://example.com/guide) for details."],
+      "line": "urls: -https://example.com/handleiding +https://example.com/guide"
+    },
+    {
+      "name": "a renumbered AC id",
+      "old": ["# Dekking", "", "Dit dekt english-conversion-tools/AC-9 af."],
+      "new": ["# Coverage", "", "This covers english-conversion-tools/AC-10."],
+      "line": "ids: -english-conversion-tools/AC-9 +english-conversion-tools/AC-10"
+    },
+    {
+      "name": "a changed ADR number",
+      "old": ["# Besluit", "", "Zie ADR 0116 voor het besluit."],
+      "new": ["# Decision", "", "See ADR 0117 for the decision."],
+      "line": "ids: -ADR 0116 +ADR 0117"
+    },
+    {
+      "name": "a changed path",
+      "old": ["# Plan", "", "Zie docs/plan.md voor het plan."],
+      "new": ["# Plan", "", "See docs/plan-new.md for the plan."],
+      "line": "paths: -docs/plan.md +docs/plan-new.md"
+    },
+    {
+      "name": "an R-id that occurs twice in the old text and once in the new text",
+      "old": ["# Regels", "", "Zie R-WERK-07, R-WERK-07 en R-CODE-10."],
+      "new": ["# Rules", "", "See R-WERK-07 and R-CODE-10."],
+      "line": "r-ids: -R-WERK-07"
+    },
+    {
+      "name": "a digit that exists only on one side",
+      "old": ["# Stappen", "", "Er zijn 3 stappen."],
+      "new": ["# Steps", "", "There are three steps."],
+      "line": "numbers: -3"
+    }
+  ],
+  "green": [
+    {
+      "name": "a faithful translation with reordered words",
+      "old": ["# Tabel", "", "Het aantal van 90 rijen wordt getoond in de tabel."],
+      "new": ["# Table", "", "In the table the count of 90 rows is shown."]
+    },
+    {
+      "name": "0,98 becomes 0.98",
+      "old": ["# Precisie", "", "De precisie is minimaal 0,98."],
+      "new": ["# Precision", "", "Precision is at least 0.98."]
+    },
+    {
+      "name": "1.000 becomes 1,000",
+      "old": ["# Rijen", "", "Er zijn 1.000 rijen."],
+      "new": ["# Rows", "", "There are 1,000 rows."]
+    },
+    {
+      "name": "spacing around a percent sign is ignored",
+      "old": ["# Dekking", "", "Minimaal 90 % dekking."],
+      "new": ["# Coverage", "", "At least 90% coverage."]
+    },
+    {
+      "name": "a spelled-out number on both sides",
+      "old": ["# Stappen", "", "Er zijn drie stappen."],
+      "new": ["# Steps", "", "There are three steps."]
+    },
+    {
+      "name": "a changed link anchor",
+      "old": ["# Bron", "", "Zie [de aanpak](https://example.com/docs#aanpak)."],
+      "new": ["# Source", "", "See [the approach](https://example.com/docs#approach)."]
+    },
+    {
+      "name": "a rich paragraph translated with every bucket intact",
+      "old": [
+        "# Besluit",
+        "",
+        "Volgens ADR 0116 en R-CODE-10 staat de regel in `scripts/kit/ratchet.mjs`; dekt english-conversion-tools/AC-9 af en zie https://example.com/uitleg of docs/plan.md. Gebruik `aantal` bij 90 % van de rijen."
+      ],
+      "new": [
+        "# Decision",
+        "",
+        "According to ADR 0116 and R-CODE-10 the rule lives in `scripts/kit/ratchet.mjs`; it covers english-conversion-tools/AC-9, see https://example.com/uitleg or docs/plan.md. Use `aantal` for 90 % of the rows."
+      ]
+    }
+  ]
+}

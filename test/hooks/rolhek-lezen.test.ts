@@ -110,6 +110,24 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     expect(verdict('pnpm check:language', REVIEWER)).toBe('allow');
   });
 
+  test('english-conversion-tools/AC-14: the reviewer may run pnpm check:invariance with a range and its flags as a read form', () => {
+    for (const command of [
+      'pnpm check:invariance origin/main..HEAD',
+      'pnpm check:invariance origin/main..HEAD --require-trailer',
+      'pnpm check:invariance origin/main..HEAD --one-kind',
+    ])
+      expect(verdict(command, REVIEWER), command).toBe('allow');
+  });
+
+  test('english-conversion-tools/AC-14: the reviewer may not run pnpm check:invariance with a second range, --output or --', () => {
+    for (const command of [
+      'pnpm check:invariance a..b c..d',
+      'pnpm check:invariance origin/main..HEAD --output x',
+      'pnpm check:invariance origin/main..HEAD -- x',
+    ])
+      expect(verdict(command, REVIEWER), command).toBe('deny');
+  });
+
   // Elk geval heeft een basis uit de tabel hierboven die zonder de afwijking slaagt.
   test.each([
     // --web, -R/--repo en gh api blijven dicht
