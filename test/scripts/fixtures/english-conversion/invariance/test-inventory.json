@@ -1,0 +1,123 @@
+{
+  "red": [
+    {
+      "name": "an it is removed",
+      "metric": "tests",
+      "old": [
+        "describe('suite', () => {",
+        "  it('first', () => {",
+        "    expect(1).toBe(1);",
+        "  });",
+        "  it('second', () => {",
+        "    expect(2).toBe(2);",
+        "  });",
+        "});"
+      ],
+      "new": ["describe('suite', () => {", "  it('first', () => {", "    expect(1).toBe(1);", "  });", "});"]
+    },
+    {
+      "name": "an it becomes it.skip",
+      "metric": "skips",
+      "old": ["describe('suite', () => {", "  it('first', () => {", "    expect(1).toBe(1);", "  });", "});"],
+      "new": ["describe('suite', () => {", "  it.skip('first', () => {", "    expect(1).toBe(1);", "  });", "});"]
+    },
+    {
+      "name": "a test.todo is added",
+      "metric": "skips",
+      "old": ["test('first', () => {", "  expect(1).toBe(1);", "});"],
+      "new": ["test('first', () => {", "  expect(1).toBe(1);", "});", "test.todo('later');"]
+    },
+    {
+      "name": "a nested describe is flattened",
+      "metric": "describes",
+      "old": [
+        "describe('outer', () => {",
+        "  describe('inner', () => {",
+        "    it('first', () => {",
+        "      expect(1).toBe(1);",
+        "    });",
+        "  });",
+        "});"
+      ],
+      "new": ["describe('outer', () => {", "  it('first', () => {", "    expect(1).toBe(1);", "  });", "});"]
+    },
+    {
+      "name": "an expect is removed",
+      "metric": "expects",
+      "old": ["it('first', () => {", "  expect(1).toBe(1);", "  expect(2).toBe(2);", "});"],
+      "new": ["it('first', () => {", "  expect(1).toBe(1);", "});"]
+    },
+    {
+      "name": "a real expect is replaced by an expect in a comment",
+      "metric": "expects",
+      "old": ["it('first', () => {", "  expect(1).toBe(1);", "});"],
+      "new": ["it('first', () => {", "  // expect(1).toBe(1);", "});"]
+    },
+    {
+      "name": "a real expect is replaced by an expect in a string",
+      "metric": "expects",
+      "old": ["it('first', () => {", "  expect(1).toBe(1);", "});"],
+      "new": ["it('first', () => {", "  const note = 'expect(1).toBe(1)';", "});"]
+    }
+  ],
+  "green": [
+    {
+      "name": "identical files",
+      "old": ["describe('suite', () => {", "  it('first', () => {", "    expect(1).toBe(1);", "  });", "});"],
+      "new": ["describe('suite', () => {", "  it('first', () => {", "    expect(1).toBe(1);", "  });", "});"]
+    },
+    {
+      "name": "Dutch test names and comments translated, structure untouched",
+      "old": [
+        "// Controleert de optelling.",
+        "describe('de optelling', () => {",
+        "  it('telt twee getallen op', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "});"
+      ],
+      "new": [
+        "// Checks the addition.",
+        "describe('the addition', () => {",
+        "  it('adds two numbers', () => {",
+        "    expect(1 + 1).toBe(2);",
+        "  });",
+        "});"
+      ]
+    },
+    {
+      "name": "expect inside comments and strings is not counted",
+      "old": [
+        "// Dit test expect(1).toBe(1) niet echt.",
+        "/* expect(2).toBe(2) */",
+        "it('first', () => {",
+        "  const note = 'expect(3).toBe(3)';",
+        "  const tpl = `expect(4).toBe(4)`;",
+        "  expect(1).toBe(1);",
+        "});"
+      ],
+      "new": ["it('first', () => {", "  expect(1).toBe(1);", "});"]
+    }
+  ],
+  "countSamples": [
+    ["it('a', () => {});", "it('b', () => {});"],
+    [
+      "describe('s', () => {",
+      "  it.each([1, 2])('case %i', (n) => {",
+      "    expect(n).toBeGreaterThan(0);",
+      "  });",
+      "});"
+    ],
+    ["test.each([[1], [2]])('case', (n) => {", "  expect(n).toBe(n);", "});"],
+    ["it.skip('a', () => {});", "xit('b', () => {});", "test.todo('c');"],
+    [
+      "// it('commented', () => {});",
+      "/* test('commented', () => {}); */",
+      "const s = \"it('in a string', () => {})\";",
+      "const t = `test('in a template', () => {})`;",
+      "it('real', () => {});"
+    ],
+    ["test.concurrent('a', async () => {});", "test.skipIf(process.env.CI)('b', () => {});"],
+    ["describe('s', () => {", "  it('uses ctx', (ctx) => {", "    ctx.skip();", "  });", "});"]
+  ]
+}

@@ -106,8 +106,9 @@ Whoever writes a new path runs `feiten.mjs pad` for it first; a different result
 ## Rollen en wie wat ziet
 
 n.v.t. — developer tooling; no app role, no data visible to users. Agents and the owner run the commands locally; the
-reviewer gets read-only `pnpm check:language` and `pnpm check:invariance` (the role gate must allow them as reading
-forms, test in deel B and C).
+reviewer gets read-only `pnpm check:language` and `pnpm check:invariance <base>..<head>` with `--require-trailer` and
+`--one-kind` (the role gate must allow them as reading forms, test in deel B and C; `rails/hooks/lib/rolhek.mjs`,
+`REVIEWER_READS`).
 
 ## Datawijzigingen (met grants)
 
@@ -239,45 +240,44 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
 
 - **english-conversion-tools/AC-9** — Given a test file pair where an `it` is removed, an `it` becomes `it.skip`, a
   `test.todo` is added, a `describe` is flattened or an `expect` is removed, when A2 runs, then each is red, and `expect`
-  inside a comment or string is not counted. Toets: `test/scripts/invariance-test-inventory.test.ts` (nieuw)
+  inside a comment or string is not counted. Toets: `test/scripts/invariance-test-inventory.test.ts`
 - **english-conversion-tools/AC-10** — Given a commit that translates a comment and also changes a token, a string
   literal, JSX text, a regex containing `//`, or removes a directive comment (`@ts-expect-error`, `eslint-disable`,
   `prettier-ignore`), when A4 runs, then each is red, and a pure comment translation is green. Toets:
-  `test/scripts/invariance-tokens.test.ts` (nieuw)
+  `test/scripts/invariance-tokens.test.ts`
 - **english-conversion-tools/AC-11** — Given a rename map, when A5 compares two TypeScript files, then a mapped rename is
   green, and an unmapped identifier change, a mapped identifier left unchanged in scope, a property rename under an
   `identifier`-only entry, and a mapped rename combined with any other token change (for example a changed number
-  literal) are red. Toets: `test/scripts/invariance-rename.test.ts` (nieuw)
+  literal) are red. Toets: `test/scripts/invariance-rename.test.ts`
 - **english-conversion-tools/AC-12** — Given a translated Markdown file, when B1 runs, then a changed number
   (`90 %` becomes `80 %`), a dropped R-id, a translated code span, an altered URL, a renumbered AC id or ADR number, or a
   changed path is red with the bucket and its multiset difference; and a faithful translation with reordered words,
   `0,98` becoming `0.98`, `1.000` becoming `1,000`, a spelled-out number and a changed link anchor (`#…`) are green.
-  Toets: `test/scripts/invariance-docs.test.ts` (nieuw)
+  Toets: `test/scripts/invariance-docs.test.ts`
 - **english-conversion-tools/AC-13** — Given a translated Markdown file, when B2 runs, then two merged list items, a
   changed heading level, a dropped table row or a ticked checkbox is red. Toets: `test/scripts/invariance-docs.test.ts`
-  (nieuw)
 - **english-conversion-tools/AC-14** — Given a temporary repo with commits carrying `Invariance: comments`, an unknown
   kind, or no trailer, when `node scripts/kit/invariance.mjs <base>..<head> --require-trailer` runs, then it exits 0, 2
   and 1 respectively, and A2 runs on every commit that touches a test file whatever the trailer says. Toets:
-  `test/scripts/invariance-cli.test.ts` (nieuw)
+  `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-21** — Given a temporary repo, when the CLI runs on one commit at a time, then an
   `Invariance: comments` commit that also changes a token exits 1 naming A4; an `Invariance: docs` commit that drops an
   R-id exits 1 naming B1; an `Invariance: rename` commit that also changes a number literal exits 1 naming A5; and a
   trailer naming two kinds (`Invariance: comments, rename: …`) exits 2 with `one invariance kind per commit`. Toets:
-  `test/scripts/invariance-cli.test.ts` (nieuw)
+  `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-22** — Given an `Invariance: comments` commit that changes a `.yml`, `.sh` or `.sql`
   file, and an `Invariance: docs` commit that changes a `.ts` file, when the CLI runs, then each exits 1 with
-  `<sha> <file> <kind>: no check for this file type`, never 0. Toets: `test/scripts/invariance-cli.test.ts` (nieuw)
+  `<sha> <file> <kind>: no check for this file type`, never 0. Toets: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-29** — Given a temporary repo with a rename map, when the CLI runs on one commit at a
   time, then an `Invariance: paths` commit with a rename below 100 % similarity, or with a rename that is not a `file`
   entry of the map, exits 1 with `<sha> <file> paths: not a pure mapped rename`; an `Invariance: paths` commit that is a
   pure rename of a mapped `.yml` file exits 0; an `Invariance: test-names` commit that changes a token outside the first
   argument of `describe`/`it`/`test` exits 1 naming A4; and an `Invariance: test-names` commit that only translates test
-  names exits 0. Toets: `test/scripts/invariance-cli.test.ts` (nieuw)
+  names exits 0. Toets: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-30** — Given a temporary repo with a commit range, when the CLI runs with `--one-kind`,
   then a range whose trailers name two different kinds exits 1 with `one invariance kind per PR: <kind>, <kind>`, a range
   with one kind (plus commits with `Invariance: none`) exits 0, and without `--one-kind` the same mixed range exits 0
-  (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts` (nieuw)
+  (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts`
 
 Deel D — `.git-blame-ignore-revs`
 

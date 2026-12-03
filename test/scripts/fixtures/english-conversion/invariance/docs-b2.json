@@ -1,0 +1,80 @@
+{
+  "red": [
+    {
+      "name": "two list items are merged",
+      "old": ["# Lijst", "", "- Eerste punt", "- Tweede punt", "- Derde punt"],
+      "new": ["# List", "", "- First point", "- Second and third point"]
+    },
+    {
+      "name": "a heading level changes",
+      "old": ["# Titel", "", "## Doel", "", "Tekst."],
+      "new": ["# Title", "", "### Goal", "", "Text."]
+    },
+    {
+      "name": "a table row is dropped",
+      "old": ["| Naam | Waarde |", "|---|---|", "| een | 1 |", "| twee | 2 |"],
+      "new": ["| Name | Value |", "|---|---|", "| one | 1 |"]
+    },
+    {
+      "name": "a checkbox is ticked",
+      "old": ["# Taken", "", "- [ ] Eerste taak", "- [ ] Tweede taak"],
+      "new": ["# Tasks", "", "- [x] First task", "- [ ] Second task"]
+    },
+    {
+      "name": "a heading is dropped",
+      "old": ["# Titel", "", "## Doel", "", "Tekst.", "", "## Gebruik", "", "Meer tekst."],
+      "new": ["# Title", "", "## Goal", "", "Text.", "", "More text."]
+    }
+  ],
+  "green": [
+    {
+      "name": "a faithful translation with the same structure",
+      "old": [
+        "# Titel",
+        "",
+        "## Doel",
+        "",
+        "Een alinea.",
+        "",
+        "- Eerste punt",
+        "  - Sub punt",
+        "- Tweede punt",
+        "",
+        "- [x] Klaar",
+        "- [ ] Open",
+        "",
+        "| Naam | Waarde |",
+        "|---|---|",
+        "| een | 1 |",
+        "| twee | 2 |",
+        "",
+        "```",
+        "voorbeeld",
+        "```"
+      ],
+      "new": [
+        "# Title",
+        "",
+        "## Goal",
+        "",
+        "A paragraph.",
+        "",
+        "- First point",
+        "  - Sub point",
+        "- Second point",
+        "",
+        "- [x] Done",
+        "- [ ] Open",
+        "",
+        "| Name | Value |",
+        "|---|---|",
+        "| one | 1 |",
+        "| two | 2 |",
+        "",
+        "```",
+        "example",
+        "```"
+      ]
+    }
+  ]
+}

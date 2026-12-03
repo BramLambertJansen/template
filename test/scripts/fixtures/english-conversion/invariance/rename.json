@@ -1,0 +1,83 @@
+{
+  "entries": [
+    { "kind": "identifier", "old": "aantal", "new": "count", "scope": "src/a.ts", "state": "planned" },
+    { "kind": "identifier", "old": "tel", "new": "total", "scope": "src/a.ts", "state": "planned" },
+    { "kind": "file", "old": "src/oud.ts", "new": "src/old.ts", "state": "planned" }
+  ],
+  "green": [
+    {
+      "name": "a mapped rename of a binding and all its references",
+      "file": "src/a.ts",
+      "old": ["const aantal = 1;", "export function toon() {", "  return aantal + 1;", "}"],
+      "new": ["const count = 1;", "export function toon() {", "  return count + 1;", "}"]
+    },
+    {
+      "name": "two mapped renames in one file",
+      "file": "src/a.ts",
+      "old": ["const aantal = 1;", "export function tel() {", "  return aantal;", "}", "tel();"],
+      "new": ["const count = 1;", "export function total() {", "  return count;", "}", "total();"]
+    },
+    {
+      "name": "a mapped binding rename while a property of the same name keeps its name",
+      "file": "src/a.ts",
+      "old": ["const aantal = 1;", "const o = { aantal: aantal };", "console.log(o.aantal);"],
+      "new": ["const count = 1;", "const o = { aantal: count };", "console.log(o.aantal);"]
+    },
+    {
+      "name": "identical files",
+      "file": "src/a.ts",
+      "old": ["const x = 1;", "export default x;"],
+      "new": ["const x = 1;", "export default x;"]
+    }
+  ],
+  "red": [
+    {
+      "name": "an unmapped identifier change",
+      "file": "src/a.ts",
+      "old": ["const rijen = [1];", "export default rijen;"],
+      "new": ["const rows = [1];", "export default rows;"]
+    },
+    {
+      "name": "a mapped identifier renamed to a different name than the map says",
+      "file": "src/a.ts",
+      "old": ["const aantal = 1;", "export default aantal;"],
+      "new": ["const amount = 1;", "export default amount;"]
+    },
+    {
+      "name": "a mapped identifier left unchanged in one place of its scope",
+      "file": "src/a.ts",
+      "old": ["const aantal = 1;", "export function toon() {", "  return aantal + 1;", "}"],
+      "new": ["const count = 1;", "export function toon() {", "  return aantal + 1;", "}"]
+    },
+    {
+      "name": "a property rename under an identifier-only entry",
+      "file": "src/a.ts",
+      "old": ["const aantal = 1;", "const o = { aantal: aantal };", "console.log(o.aantal);"],
+      "new": ["const count = 1;", "const o = { count: count };", "console.log(o.count);"]
+    },
+    {
+      "name": "a mapped rename combined with a changed number literal",
+      "file": "src/a.ts",
+      "old": ["const aantal = 1;", "export default aantal;"],
+      "new": ["const count = 2;", "export default count;"]
+    },
+    {
+      "name": "a mapped rename combined with a changed string literal",
+      "file": "src/a.ts",
+      "old": ["const aantal = 'een';", "export default aantal;"],
+      "new": ["const count = 'one';", "export default count;"]
+    },
+    {
+      "name": "a mapped rename combined with an unmapped identifier change",
+      "file": "src/a.ts",
+      "old": ["const aantal = rijen.length;", "export default aantal;"],
+      "new": ["const count = rows.length;", "export default count;"]
+    },
+    {
+      "name": "a mapped rename in a file other than the scope of the entry",
+      "file": "src/b.ts",
+      "old": ["const aantal = 1;", "export default aantal;"],
+      "new": ["const count = 1;", "export default count;"]
+    }
+  ]
+}

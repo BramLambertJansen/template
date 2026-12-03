@@ -1436,6 +1436,8 @@ const REVIEWER_READS = {
   'gh run list': { flags: [], values: ['--branch', '--workflow', '--limit', '--json', '--jq'], positional: 0 },
   'pnpm leespad': { flags: ['--json'], values: ['--ref', '--basis'], positional: 0 },
   'pnpm meting': { flags: ['--json', '--pr-tabel', '--trend', '--schaduw', '--help'], values: ['--branch', '--sessie'], positional: 0 },
+  // Spec english-conversion-tools, deel C: the range CLI reads git only; its range is one positional word.
+  'pnpm check:invariance': { flags: ['--require-trailer', '--one-kind'], values: [], positional: 1 },
 };
 
 /**

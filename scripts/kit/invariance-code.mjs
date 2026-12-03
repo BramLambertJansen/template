@@ -1,0 +1,59 @@
+// A2 of the invariance CLI (spec english-conversion-tools, deel C): the inventory of a test file. Cases and skips come
+// from the testteller of the role gate (rails/hooks/lib/testteller.mjs), so A2 and the role gate never disagree on what
+// a test is; describes and expects come from the TypeScript parser, so a call inside a comment, string, template or
+// regex never counts.
+import ts from 'typescript';
+import { telTests } from '../../rails/hooks/lib/testteller.mjs';
+
+/** @typedef {{ tests: number, skips: number, describes: number, expects: number }} Counts */
+
+/** @param {string} file */
+const scriptKind = (file) => (/\.[jt]sx$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+
+/** The leftmost name of a call chain: `describe.each(t)(…)` → `describe`. @param {ts.Expression} callee */
+function root(callee) {
+  let node = callee;
+  while (ts.isPropertyAccessExpression(node) || ts.isCallExpression(node) || ts.isElementAccessExpression(node))
+    node = ts.isCallExpression(node) ? node.expression : node.expression;
+  return ts.isIdentifier(node) ? node.text : '';
+}
+
+/**
+ * Counts of one test file.
+ * @param {string} text
+ * @param {{ file: string }} options
+ * @returns {Counts}
+ */
+export function testInventoryCounts(text, { file }) {
+  const { cases, skips } = telTests(text, file);
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, scriptKind(file));
+  let describes = 0;
+  let expects = 0;
+  /** @param {ts.Node} node */
+  const visit = (node) => {
+    // Only the outermost call of a chain counts: `describe.each(t)(…)` is one describe.
+    if (ts.isCallExpression(node) && !(ts.isCallExpression(node.parent) && node.parent.expression === node)) {
+      const name = root(node.expression);
+      if (name === 'describe' || name === 'suite') describes += 1;
+      if (name === 'expect' && ts.isIdentifier(node.expression)) expects += 1;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return { tests: cases, skips, describes, expects };
+}
+
+/**
+ * A2: `<metric>: <old> -> <new>` for each count that changed.
+ * @param {string} oldText
+ * @param {string} newText
+ * @param {{ file: string }} options
+ * @returns {string[]}
+ */
+export function testInventory(oldText, newText, options) {
+  const before = testInventoryCounts(oldText, options);
+  const after = testInventoryCounts(newText, options);
+  return /** @type {(keyof Counts)[]} */ (['tests', 'skips', 'describes', 'expects']).flatMap((metric) =>
+    before[metric] === after[metric] ? [] : [`${metric}: ${String(before[metric])} -> ${String(after[metric])}`],
+  );
+}

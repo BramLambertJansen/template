@@ -101,7 +101,8 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 ### Phase 1 — tools
 
-- [ ] Invariance checks for A2, A4, A5, B1 and B2, each with red fixtures (T).
+- [x] Invariance checks for A2, A4, A5, B1 and B2, each with red fixtures (T): `pnpm check:invariance <base>..<head>`
+      (`test/scripts/invariance-cli.test.ts` and the other `test/scripts/invariance-*.test.ts`).
 - [x] `check:language` in shadow mode (ADR 0106) with its own corpus (D3) and a baseline per directory (D1)
       (`test/scripts/check-language.test.ts`, `test/scripts/language-detector.test.ts`, shadow runner `check-language`).
 - [x] Machine-readable rename map (C1) and the generator of the R-id alias lines (`test/scripts/rename-map.test.ts`,
