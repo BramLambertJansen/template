@@ -3045,6 +3045,136 @@
       "literal": "werkmap",
       "file": "scripts/kit/worktree-install.mjs",
       "class": "document"
+    },
+    {
+      "literal": " dicht bij storing",
+      "file": "rails/hooks/lib/claude-versie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "het rolhek valt pas vanaf ",
+      "file": "rails/hooks/lib/claude-versie.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ", -e <patroon> (mag vaker), ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gh issue binnen ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "reviewer: \\`git grep\\` alleen met: ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "subagent: alleen lezende gh-opdrachten (\\`gh ",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stack uit: ",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": " bestand(en); er is niets veranderd:",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "; er is niets veranderd",
+      "file": "scripts/kit/bijhalen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ": bereikbaar voorbeeld voor .",
+      "file": "scripts/kit/catalogus.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " ongezien vervangen",
+      "file": "scripts/kit/check-core.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Bijgewerkt door de workflow toolchain op ",
+      "file": "scripts/kit/check-toolchain.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Toolchain bij, volgende major klaar: ",
+      "file": "scripts/kit/check-toolchain.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ", boven de streefwaarde gegroeid (was ",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "koppeling aan template/main (",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "; doel per lintregel in docs/roadmap.md",
+      "file": "scripts/kit/onderdrukkingen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/onderdrukkingen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " gemerged op ",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "raakt een beschermd pad (",
+      "file": "scripts/kit/pr-merge.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " (nog ",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " loopt af op ",
+      "file": "scripts/kit/schaduw.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " fragmenten, waarvan ",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " met \"Bij een update\".",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/leesbudget.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/meting-trend.mjs",
+      "class": "document"
     }
   ]
 }

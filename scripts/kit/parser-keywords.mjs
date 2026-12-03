@@ -130,16 +130,15 @@ function fragments(node) {
 }
 
 /**
- * The literal fragments of string nodes; a string longer than MAX_PARTS parts is a message and skipped, unless it is
- * a pattern.
+ * The literal fragments of string nodes; a fragment longer than MAX_PARTS parts is a message and skipped, unless it is
+ * a pattern. A template counts per text part around `${...}`, so a short keyword beside a long one is still scanned.
  * @param {readonly (ts.Node | undefined)[]} nodes
  * @param {boolean} [pattern]
  */
 const texts = (nodes, pattern = false) =>
   nodes.flatMap((node) => {
     const parts = fragments(node) ?? [];
-    const whole = parts.join(' ').trim();
-    return pattern || whole.split(/\s+/).length <= MAX_PARTS ? parts.filter((part) => part.trim() !== '') : [];
+    return parts.filter((part) => part.trim() !== '' && (pattern || part.trim().split(/\s+/).length <= MAX_PARTS));
   });
 
 // Calls that only write text out: their arguments are messages, not keywords. The Dutch names are the message helpers

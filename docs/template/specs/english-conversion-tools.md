@@ -382,9 +382,10 @@ Deel F — parser keyword scan
 - `.kit/schaduw.json`: one row (deel B). While in shadow the rulebook does not name the check (R-PRINC-10).
 - `.kit/parser-keywords.json`: created by deel B from risk map item 1; deel F regenerates it with
   `node scripts/kit/parser-keywords.mjs --write`. That adds the Dutch literals the scan finds (the file grows from 116
-  to 609 entries, six of them listed by hand: `⚠ open`, `\btrend\b`, `hard`, `n\.v\.t\.`, `\ben\b|\bof\b`, whose words
+  to 635 entries, six of them listed by hand: `⚠ open`, `\btrend\b`, `hard`, `n\.v\.t\.`, `\ben\b|\bof\b`, whose words
   are also English, and `repo-instellingen`, whose words a listed message of the same file already covers; 63 come from
-  the four words added for the shared result codes and from the shared-literal rule, such as `INSTELLINGEN_ONLEESBAAR` in both `ruleset-controle.mjs` and `nieuwe-app.mjs`) and
+  the four words added for the shared result codes and from the shared-literal rule, such as `INSTELLINGEN_ONLEESBAAR` in both `ruleset-controle.mjs` and `nieuwe-app.mjs`; 26 come from
+  counting the six-part limit per text part of a template, such as `stack uit: ` and `let op: `) and
   moves a hand-list entry listed under the wrong file to the file whose parser literal holds it. It drops the five hand-list literals that no parser holds as written (`Was:`, `Prompt:`, `Beginstand:`,
   `Criterium:`, `zonder <a>/3, met <b>/3`: comments, or labels built from parts). What counts as a parser literal and
   as Dutch: Randgevallen.
