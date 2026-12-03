@@ -316,6 +316,58 @@ describe('intrekken tegen accepteren (races a t/m d, spec Testplan)', () => {
     expect(await userExists(target.id)).toBe(false);
   });
 
+  test('(e) lock order: a revoke waiting on the reset-token row does not hold the user row lock yet (same order as accept)', async () => {
+    const admin = await mfaAdmin();
+    const target = await invited(admin.browser);
+    // Accept deletes the verification row first and only then takes `for key share` on the user row on a second
+    // connection. If revoke locked the user row first (for update), the two would wait on each other without Postgres
+    // seeing a deadlock (accept waits in JS), until statement_timeout.
+    const holder = await t.authDb.connect();
+    let pending: Promise<Response> | undefined;
+    try {
+      await holder.query('begin');
+      await holder.query(
+        `select 1 from verification where value = $1 and identifier like 'reset-password:%' for update`,
+        [target.id],
+      );
+      const { rows: pidRows } = await holder.query<{ pid: number }>('select pg_backend_pid() as pid');
+      const holderPid = pidRows[0]?.pid;
+
+      pending = t.call(admin.browser, REVOKE(target.id), {});
+      // Wait (bounded) until some backend is blocked by the holder: the revoke on the verification row.
+      await expect
+        .poll(
+          async () => {
+            const { rows } = await t.migrator.query(
+              'select 1 from pg_locks l where not l.granted and $1 = any(pg_blocking_pids(l.pid))',
+              [holderPid],
+            );
+            return rows.length > 0;
+          },
+          { timeout: 3000, interval: 50 },
+        )
+        .toBe(true);
+
+      // What accept does while its transaction is open: the user row must still be lockable.
+      const probe = await t.migrator
+        .query('select 1 from better_auth."user" where id = $1 for key share nowait', [target.id])
+        .then(() => 'locked-ok')
+        .catch((error: unknown) => (error instanceof Error && 'code' in error ? String(error.code) : 'error'));
+      expect(probe).toBe('locked-ok');
+
+      await holder.query('rollback');
+      const response = await pending;
+
+      expect([response.status, await json(response)]).toStrictEqual([200, null]);
+    } finally {
+      await holder.query('rollback').catch(() => undefined);
+      holder.release();
+      await pending?.catch(() => undefined);
+    }
+    expect(await userExists(target.id)).toBe(false);
+    expect(await tokenRows(target.token)).toBe(0);
+  });
+
   test('accepteren en intrekken tegelijk: óf accepteren 200 met intrekken 409, óf accepteren 400 met intrekken 200; accepteren 500 in het restvenster (23503), intrekken 200; dan is de user weg en is er geen half account', async () => {
     const admin = await mfaAdmin();
     const target = await invited(admin.browser);

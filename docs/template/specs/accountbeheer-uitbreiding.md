@@ -62,7 +62,8 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
   7 dagen. Een login tussen (1) en (2) is zo ook dood. `databaseHooks.session.create.before` weigert nieuwe sessies (inloggen, TOTP, herstelcode,
   uitnodiging, dev-login) met `new APIError('FORBIDDEN', { code: 'ACCOUNT_BLOCKED' })`; een gewone `Error` in een database-hook wordt een 500.
 - **Uitnodiging intrekken** via `ctx.services.invitations.revoke`, in één transactie op de pool van `auth_service` (`src/core/api/auth`, dezelfde
-  uitzondering als Better Auth zelf): `select … for update` op de user-rij, open `reset-password:*`-tokens weg, credential aanwezig →
+  uitzondering als Better Auth zelf): eerst open `reset-password:*`-tokens weg, dan `select … for update` op de user-rij (dezelfde
+  slotvolgorde als accepteren; omgekeerd gaf een deadlock via een tweede poolverbinding die Postgres niet ziet), credential aanwezig →
   `ALREADY_ACTIVE`, anders de user verwijderen (cascade op `user_roles`). Gelijktijdig accepteren: credential eerst → `ALREADY_ACTIVE`;
   intrekken eerst → `INVITATION_INVALID` (token weg, `USER_NOT_FOUND`, of de nieuwe `databaseHooks.account.create.before`, alleen bij
   `providerId = 'credential'`, leest de user met `select 1 from better_auth."user" where id = $1 for key share` op de pool van `auth_service`:
