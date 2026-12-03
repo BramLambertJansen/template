@@ -29,14 +29,33 @@ export const WORDS = Object.freeze({
 });
 
 /**
+ * The concept of that name; an unknown name throws.
+ * @param {string} name @returns {Concept}
+ */
+export function conceptOf(name) {
+  const found = Object.entries(WORDS).find(([key]) => key === name);
+  if (found === undefined) throw new Error(`bilingual: unknown concept "${name}"`);
+  return found[1];
+}
+
+/**
  * The Dutch word for a Dutch or English word of the concept, compared exactly (case included); `undefined` for any other
  * word. An unknown concept throws: it is a programming error, not input.
  * @param {string} name @param {string} word @returns {string | undefined}
  */
 export function canonical(name, word) {
-  void name;
-  void word;
-  return undefined;
+  return conceptOf(name).pairs.find(([dutch, english]) => word === dutch || word === english)?.[0];
+}
+
+/** @param {string} word */
+const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The words longest first, ties in code-point order, so a longer word wins over a shorter one it starts with.
+ * @param {Iterable<string>} words @returns {string[]}
+ */
+export function longestFirst(words) {
+  return [...new Set(words)].sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0));
 }
 
 /**
@@ -45,6 +64,5 @@ export function canonical(name, word) {
  * @param {string} name @returns {string}
  */
 export function alternation(name) {
-  void name;
-  return '(?!)';
+  return `(?:${longestFirst(conceptOf(name).pairs.flat()).map(escape).join('|')})`;
 }

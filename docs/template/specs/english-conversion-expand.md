@@ -193,17 +193,17 @@ Deel A — shared word table, glossary tie, G2 copy
   `canonical(concept, word)` runs on each Dutch and each English word of a concept, then it returns the Dutch word; on a
   word of another concept, a case variant that the concept does not list, or an empty string it returns `undefined`; and
   `alternation(concept)` matches exactly those words as a whole and none of `approvedx`, `pro posed` or `voorstel2`.
-  Toets: `test/scripts/bilingual.test.ts` (nieuw)
+  Toets: `test/scripts/bilingual.test.ts`
 - **english-conversion-expand/AC-2** — Given a table with a pair whose words have no glossary row (Dutch cell and
   English cell each holding the word as a whole word), a word twice in one concept, a pair with the same Dutch and
   English, a pair of a concept with `kind` that has no rename-map entry of that kind in state `both`, or a `both` entry
   of a tied kind that is in no concept, when the strict channel `bilingual-table` runs, then each case is red with its
   own message, the committed table is green, and outside the template the channel returns nothing. Toets:
-  `test/scripts/bilingual.test.ts` (nieuw)
+  `test/scripts/bilingual.test.ts`
 - **english-conversion-expand/AC-3** — Given a Markdown text and a list of concepts, when `g2Copy(text, concepts)` runs,
   then every whole-word Dutch word of those concepts outside fenced code is replaced by its English word, longest first,
   a word inside a longer word (`voorstellen`) is left, the result of a second run equals the first, and an unknown
-  concept throws. Toets: `test/scripts/g2-copy.test.ts` (nieuw)
+  concept throws. Toets: `test/scripts/g2-copy.test.ts`
 
 Deel B — security pairs
 

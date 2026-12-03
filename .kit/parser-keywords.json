@@ -1259,7 +1259,7 @@
     {
       "literal": "leerpunt",
       "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
+      "class": "config"
     },
     {
       "literal": "niet-kritiek",
@@ -1324,7 +1324,7 @@
     {
       "literal": "werkmapNegeer",
       "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
+      "class": "config"
     },
     {
       "literal": "bestand",
@@ -2324,7 +2324,7 @@
     {
       "literal": "werkmapNegeer",
       "file": "scripts/kit/pr-verify.mjs",
-      "class": "cli"
+      "class": "config"
     },
     {
       "literal": "basis",
@@ -2619,7 +2619,7 @@
     {
       "literal": "---\\nsoort:[ \\t]*([^\\n]*)\\n---(?:\\n|$)",
       "file": "scripts/kit/template-release.mjs",
-      "class": "cli"
+      "class": "document"
     },
     {
       "literal": "--datum",
