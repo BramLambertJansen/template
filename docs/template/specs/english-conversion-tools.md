@@ -46,11 +46,12 @@ Parts in short:
   AC-24, AC-25). Hard form after the shadow (owner, 2026-12-03): a merge-base comparison per directory like
   `scripts/kit/onderdrukkingen.mjs`, without a baseline file; `.kit/baseline.json` compares sets of keys
   (`scripts/kit/ratchet.mjs:73`), so counts would need encoded keys.
-- Deel C: the range CLI `check:invariance` with A2, A4, A5, B1, B2 (AC-9 to AC-14, AC-21, AC-22, AC-29).
+- Deel C: the range CLI `check:invariance` with A2, A4, A5, B1, B2 (AC-9 to AC-14, AC-21, AC-22, AC-29, AC-30).
 - Deel D: `.git-blame-ignore-revs` and its strict channel (AC-15, AC-26).
 - Deel E: the glossary strict channel (AC-16, AC-17, AC-27).
 - Deel F: the strict channel `parser-keywords`, which scans the parsers and checks that `.kit/parser-keywords.json`
-  matches them (AC-18, AC-28). It does not change how the detector reads the file.
+  matches them (AC-18, AC-28). It does not change how the detector reads the file. Deel F may merge before the shadow
+  decision; the PR of that decision lists the keywords deel F added during the shadow (owner, 2026-12-03).
 
 Route and classification (R-WERK-02; the main session names it in each PR, the reviewer checks it):
 
@@ -63,6 +64,7 @@ Route and classification (R-WERK-02; the main session names it in each PR, the r
 
 Rules for every part:
 
+- A test file names only the AC ids of its own part, so an AC never counts as built before its part (`scripts/kit/ac-toets.mjs`).
 - Who writes what (R-WERK-10, R-ROL-01, R-ROL-02): the tester writes `test/scripts/**`, including every fixture under
   `test/scripts/fixtures/english-conversion/`. The main session writes the modules (`scripts/kit/*.mjs`), the `.kit/`
   files, `package.json`, `.git-blame-ignore-revs` and the docs, because those paths have write `voorReview` or
@@ -161,7 +163,7 @@ n.v.t. — no external service; all tools read the local git repository only.
     `check-language: no merge-base`.
   - `check:invariance`: `<sha> <file> <check>: <difference>`; `<sha>: missing Invariance trailer`; `<sha>: unknown
     invariance kind "<kind>"`; `<sha>: one invariance kind per commit`; `<sha> <file> <kind>: no check for this file
-    type`; `<sha> <file> paths: not a pure mapped rename`.
+    type`; `<sha> <file> paths: not a pure mapped rename`; `one invariance kind per PR: <kind>, <kind>`.
   - glossary: `<file>:<line>: "<term>" is not the frozen translation of "<dutch>"; use "<english>"`.
   - rename map: `rename map: <reason> (<kind> <old>)`.
   - blame-ignore: `.git-blame-ignore-revs:<line>: <reason>`.
@@ -200,8 +202,9 @@ Deel B — `check:language` (D1, D3) and the parser keyword list
   Toets: `test/scripts/language-detector.test.ts` (nieuw)
 - **english-conversion-tools/AC-19** — Given a `.kit/parser-keywords.json` fixture, when the detector masks parsed
   keywords, then it reads them from that file and holds no keyword list of its own: a keyword added to the fixture is
-  masked and a keyword removed from it is no longer masked; and the committed `.kit/parser-keywords.json` contains every
-  literal of the hand list in risk map item 1 of `docs/english-conversion.md` as it stood when deel B was built. Toets:
+  masked and a keyword removed from it is no longer masked; and the `.kit/parser-keywords.json` that deel B commits equals the frozen fixture copy of the hand list in risk map
+  item 1 (`test/scripts/fixtures/english-conversion/parser-keywords-hand-list.json`); later parts may add and remove
+  entries. Toets:
   `test/scripts/language-detector.test.ts` (nieuw)
 - **english-conversion-tools/AC-20** — Given the frozen hand-labelled sample of 200 real units from `src/`, `scripts/`,
   `docs/` and `.github/` (`test/scripts/fixtures/english-conversion/language/labelled-sample.json`), when the detector
@@ -265,6 +268,10 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
   pure rename of a mapped `.yml` file exits 0; an `Invariance: test-names` commit that changes a token outside the first
   argument of `describe`/`it`/`test` exits 1 naming A4; and an `Invariance: test-names` commit that only translates test
   names exits 0. Toets: `test/scripts/invariance-cli.test.ts` (nieuw)
+- **english-conversion-tools/AC-30** — Given a temporary repo with a commit range, when the CLI runs with `--one-kind`,
+  then a range whose trailers name two different kinds exits 1 with `one invariance kind per PR: <kind>, <kind>`, a range
+  with one kind (plus commits with `Invariance: none`) exits 0, and without `--one-kind` the same mixed range exits 0
+  (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts` (nieuw)
 
 Deel D — `.git-blame-ignore-revs`
 
@@ -322,7 +329,7 @@ Deel F — parser keyword scan
 | Blame-ignore scope (owner, 2026-12-03) | List R-id and identifier rename commits and A4 comment-only commits; not pure file renames, which `git blame -M` follows | n.v.t. |
 | Alias line `- R-WERK-07 → R-WORK-07` while `R-WORK-07` is not yet defined | Refused by `doelProbleem` (`scripts/kit/normen.mjs:161`), so the lines land in the R-id rename PR, generated by AC-2 | n.v.t. |
 | A rename of `R-ROL-*` would leave `ALTIJD_HARD` (`scripts/kit/schaduw.mjs:36`) blind | Out of phase 1; phase 2 makes it alias-aware before the rename PR | n.v.t. |
-| `.kit/schaduw.json` not empty | `template:release` refuses; release 0.3.1 goes out before deel B merges (ADR 0116 decision 12) | n.v.t. |
+| `.kit/schaduw.json` not empty | `template:release` refuses; release 0.4.0 (#1132) goes out before deel B merges (ADR 0116 decision 12) | n.v.t. |
 | Shadow end date passes without a decision PR | Every PR is red (ADR 0106); the decision PR is scheduled before `eind` | n.v.t. |
 
 ## Raakt ook

@@ -173,6 +173,6 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 ## Before phase 1
 
-- Release 0.3.1 with the fragment `docs/template-changelog.d/fix-files-upload-margin.md` (#1130), merged after 0.3.0
+- Release 0.4.0 (#1132; a minor, because the fragment has update steps, ADR 0094 point 3) with the fragment `docs/template-changelog.d/fix-files-upload-margin.md` (#1130), merged after 0.3.0
   (owner decision, 2026-12-03). It must happen before phase 1: during the conversion a filled `.kit/schaduw.json`
   refuses a release.

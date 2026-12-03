@@ -3,6 +3,7 @@
 Status: geaccepteerd
 
 Herzien: 2026-12-03: thresholds and consequences: until phase 9 the language rule is not strict to 0; `check:language` runs in shadow from phase 1 and its `hard` decision (ADR 0106) makes it a per-directory, only-down ratchet (owner, spec `english-conversion-tools`, OV-1)
+Herzien: 2026-12-03: decision 12: the release is 0.4.0, not 0.3.1, because the fragment has update steps (ADR 0094 point 3; #1132)
 
 Thresholds: risk class A3 (R-CODE-10 changes; until phase 9 the language rule is not strict to 0 and the parsers accept two languages) and risk class A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
 (2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:
@@ -67,7 +68,7 @@ language variant) and #393 (norm words) stay open on their own and shape the che
 10. **Pace.** Phased, about 50 PRs, one area per PR (plan, "Phases").
 11. **Apps.** No app exists yet, so no transition release or migration script for apps. An app created after phase 9
     is born English; `app:init` and its generators change with phase 8.
-12. **Release 0.3.1** goes out before phase 1 (owner decision, 2026-12-03); no release during the conversion.
+12. **Release 0.4.0** goes out before phase 1 (owner decision, 2026-12-03); no release during the conversion.
 
 ## Glossary
 
