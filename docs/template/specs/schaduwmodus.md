@@ -115,15 +115,15 @@ Nieuw onder §1:
 
 ## Datawijzigingen (met grants)
 
-n.v.t. — reden: geen migratie; het register is een bestand in `.kit/`.
+n.v.t. — reden: no migration; the register is a file in `.kit/`.
 
 ## Routes en foutcodes
 
-n.v.t. — reden: geen API-route; alleen scripts in `scripts/kit/`.
+n.v.t. — reden: no API route; only scripts in `scripts/kit/`.
 
 ## Koppeling
 
-n.v.t. — reden: geen externe dienst.
+n.v.t. — reden: no external service.
 
 ## Kopieer de vorm van
 
@@ -195,7 +195,7 @@ AC-14 breidt `test/scripts/ratchet-modules-los.test.ts` uit met `schaduw` (geen 
 
 ## Open vragen
 
-n.v.t. — reden: de vragen zijn beslist; zie Besluiten.
+n.v.t. — reden: every question is decided; see Besluiten.
 
 ## Besluiten (eigenaar, 2026-11-22)
 
