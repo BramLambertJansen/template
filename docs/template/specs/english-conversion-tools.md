@@ -282,8 +282,9 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
   (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-31** — Given a temporary repo whose branch brings in its base with a merge commit, when
   the CLI runs on `<base>..<head>`, then it follows only the first-parent line, so no commit of the base is checked; a
-  merge commit needs no trailer, also with `--require-trailer`; a merge that only combines its parents exits 0; and a
-  merge whose result differs from every parent in a file (a conflict resolution) exits 1 with
+  merge commit needs no trailer, also with `--require-trailer`; a merge that only combines its parents exits 0, also when
+  both sides changed one file in different hunks; and a merge with a hunk that matches no parent (a conflict
+  resolution: its `git diff-tree --cc` patch is not empty) exits 1 with
   `<sha>: merge commit changes files beyond its parents` (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-32** — Given a temporary repo, when the CLI runs, then a test file with a non-ASCII path
   that loses an `it` under `Invariance: none` exits 1 naming A2; an unknown option (`--require-trailers`), a second
@@ -332,8 +333,7 @@ Deel F — parser keyword scan
 | Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n.v.t. |
 | Directory granularity of D1 (owner, 2026-12-03) | A directory is the first two path segments (`src/web`, `scripts/kit`, `docs/template`); a file at the root counts under `.` | n.v.t. |
 | Invariance trailer (owner, 2026-12-03) | `Invariance: comments\|rename\|docs\|test-names\|paths\|none: <reason>`, one kind per commit (P2); a missing trailer is red only with `--require-trailer` | n.v.t. |
-| Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the text of the first argument of `describe`/`suite`/`it`/`test` treated as a comment (the
-`${…}` expressions of a template literal stay tokens); `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind. | n.v.t. |
+| Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the text of the first argument of `describe`/`suite`/`it`/`test` treated as a comment (the `${…}` expressions of a template literal stay tokens); `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind. | n.v.t. |
 | File types per check | A4 and A5: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`. A2: `*.test.*` and `*.spec.*` with those extensions. B1 and B2: `.md`. Fail closed applies only to the kinds with a content check (`comments`, `rename`, `docs`, `test-names`): a file with another extension under one of them is red (AC-22). `paths` and `none` accept every extension. | n.v.t. |
 | pgTAP and non-JS comments (owner, 2026-12-03) | pgTAP tests in `db/tests/` (phase 6) and comments in `.sh`, `.yml`, `.yaml` and `.sql` (phase 5) are out of phase 1 and fail closed under a kind with a content check until then; a later AC in this spec adds a `#`/`--` line-comment mode to the lexer and a pgTAP `plan(n)` and assertion count to A2 before phase 5 starts | n.v.t. |
 | Numbers in B1 | Only digit sequences count; spelled-out numbers count on neither side. A separator followed by exactly three digits within a digit group (`1.000`, `1,000`) is a thousands separator and is removed; any other `,` or `.` between digits is a decimal point (`0,98` equals `0.98`). Spacing around `%` and units is ignored. | n.v.t. |

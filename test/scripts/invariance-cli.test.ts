@@ -275,7 +275,7 @@ describe('english-conversion-tools/AC-31: merge commits and the first-parent lin
    * that removes an `it` from the test file and adds a .yml file, then `feature` merges `upstream` (no conflict). With
    * `evil`, the merge result also writes a file that neither parent holds. Returns the range from the fork point.
    */
-  function merged(evil: boolean): { dir: string; range: string; mergeSha: string } {
+  function merged(evil: boolean, message = 'merge upstream'): { dir: string; range: string; mergeSha: string } {
     const comment = scenario('commentPure');
     const tests = scenario('testRemoved');
     const dir = makeRepo({ [comment.path]: text(comment.old), [tests.path]: text(tests.old) }, f.map);
@@ -292,10 +292,33 @@ describe('english-conversion-tools/AC-31: merge commits and the first-parent lin
     git(dir, undefined, 'merge', '-q', '--no-commit', '--no-ff', 'upstream');
     if (evil) writeFileSync(path.join(dir, 'src/evil.ts'), 'export const evil = 1;\n');
     git(dir, undefined, 'add', '-A');
-    git(dir, undefined, 'commit', '-q', '-m', 'merge upstream');
+    git(dir, undefined, 'commit', '-q', '-m', message);
     const head = rev(dir);
     return { dir, range: `${base}..${head}`, mergeSha: head.slice(0, 7) };
   }
+
+  test('english-conversion-tools/AC-31: a clean merge of a file both sides changed in different hunks exits 0', () => {
+    const file = 'docs/x.md';
+    const lines = Array.from({ length: 20 }, (_, i) => `line ${String(i + 1)}`);
+    const edit = (index: number, value: string) => text(lines.map((l, i) => (i === index ? value : l)));
+    const dir = makeRepo({ [file]: text(lines) }, f.map);
+    const base = rev(dir);
+    git(dir, undefined, 'switch', '-q', '-c', 'upstream');
+    commit(dir, { write: { [file]: edit(18, 'upstream bottom edit') } }, 'Invariance: none: upstream change');
+    git(dir, undefined, 'switch', '-q', '--detach', base);
+    git(dir, undefined, 'switch', '-q', '-c', 'feature');
+    commit(dir, { write: { [file]: edit(1, 'feature top edit') } }, 'Invariance: none: feature change');
+    git(dir, undefined, 'merge', '-q', '--no-edit', '--no-ff', 'upstream');
+    const run = runCli(dir, `${base}..${rev(dir)}`, '--require-trailer');
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).not.toContain('merge commit changes files beyond its parents');
+  });
+
+  test('english-conversion-tools/AC-31: a merge commit carrying a trailer is still checked only as a merge', () => {
+    const { dir, range } = merged(false, 'merge upstream\n\nInvariance: comments');
+    const run = runCli(dir, range, '--require-trailer');
+    expect(run.status, run.output).toBe(0);
+  });
 
   test('english-conversion-tools/AC-31: a clean merge of the base is not checked, also with --require-trailer', () => {
     const { dir, range } = merged(false);

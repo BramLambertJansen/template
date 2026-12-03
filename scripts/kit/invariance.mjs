@@ -66,14 +66,15 @@ function changes(sha) {
 }
 
 /**
- * A merge commit is checked only for what it adds itself: the files whose result differs from every parent
- * (`git diff-tree --cc`), which is a conflict resolution that belongs in its own commit with a trailer (AC-31).
+ * A merge commit is checked only for what it adds itself: a hunk that matches no parent, which is a conflict
+ * resolution that belongs in its own commit with a trailer (AC-31). The `--cc` patch drops every hunk taken from one
+ * parent, so a clean merge of a file both sides changed prints nothing; `--name-only` would list that file anyway.
  * @param {string} sha
- * @returns {boolean}
+ * @returns {boolean | null} null when git cannot read the merge
  */
 function mergeChangesFiles(sha) {
-  const diff = git(['diff-tree', '--cc', '-r', '--no-commit-id', '--name-only', '-z', sha]);
-  return !diff.ok || diff.out.split('\u0000').some(Boolean);
+  const diff = git(['diff-tree', '--cc', '-r', '--no-commit-id', '-p', sha]);
+  return diff.ok ? diff.out.trim() !== '' : null;
 }
 
 /**
@@ -145,6 +146,7 @@ function commitReport(sha, { requireTrailer, entries }) {
   const short = sha.slice(0, 7);
   if (parentCount(sha) > 1) {
     const evil = mergeChangesFiles(sha);
+    if (evil === null) return { lines: [`check:invariance: cannot read the merge ${short}`], usage: true, kind: null };
     return { lines: evil ? [`${short}: merge commit changes files beyond its parents`] : [], usage: false, kind: null };
   }
   const kind = trailerKind(git(['log', '-1', '--format=%B', sha]).out);
