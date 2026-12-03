@@ -143,13 +143,13 @@ describe('english-conversion-tools/AC-18: what is not a parser literal', () => {
     expect(await found(source)).toEqual(['Toets: een twee drie vier vijf zes zeven']);
   });
 
-  // Codex finding on #1146: the six-part limit counts per text part around `${…}`, not over the joined template.
+  // Review finding on #1146: the six-part limit counts per text part around `${…}`, not over the joined template.
   test('english-conversion-tools/AC-18: a template counts per text part, so two short parts are both found', async () => {
     const source = 'export const g = (x, id) => x.startsWith(`Toets: voorstel ${id} Rollen en wie wat ziet`);\n';
     await expectRedUntilListed(source, ['Toets: voorstel ', ' Rollen en wie wat ziet']);
   });
 
-  test('english-conversion-tools/AC-18: a template part of more than six parts is a message, its short part is not', async () => {
+  test('english-conversion-tools/AC-18: a template part of more than six parts is a message; its short part is still scanned', async () => {
     const source =
       'export const g = (x, n) => x.includes(`loopt af op ${n} en dit is een lange melding over het voorstel`);\n';
     expect(await found(source)).toEqual(['loopt af op ']);
