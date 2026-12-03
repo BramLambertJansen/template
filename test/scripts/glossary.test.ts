@@ -27,6 +27,9 @@
 //                                     matches as a whole word. One violation per term per line.
 //     no comparison base              at least one violation, each message starting `glossary: `, never a skip; this
 //                                     applies when the glossary has at least one Avoid term.
+//   Violation keys: avoid violations are one per term per row per line (the key ends with the Dutch cell, so two rows
+//   with the same Avoid term on one line give two violations). A failing `git diff` gives the key `glossary:git-diff`.
+//   The module also exports `parseAdded(diff)`.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
