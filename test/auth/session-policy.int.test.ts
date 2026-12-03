@@ -2,8 +2,9 @@ import { afterAll, expect, test } from 'vitest';
 import { SESSION_ABSOLUTE_SECONDS } from '../../src/core/shared/limits.ts';
 import { createAccountTestApp, NEW_PASSWORD, PASSWORD } from '../api/account-harness.ts';
 
-// Twee tests houden een lock vast: lock_timeout van 1 s geeft 55P03 in plaats van 5 s wachten op statement_timeout.
-const t = createAccountTestApp({ lockTimeoutMs: 1000 });
+// Two tests hold a lock: a 250 ms lock_timeout gives 55P03 instead of waiting 5 s for statement_timeout (int runs serially,
+// so no other request waits on a lock).
+const t = createAccountTestApp({ lockTimeoutMs: 250 });
 afterAll(() => t.close());
 
 // Laat de sessie bewust staan: dit is de toestand na een mislukte revokeAll na de block-commit.
