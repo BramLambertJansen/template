@@ -97,7 +97,7 @@ function readEntry(item) {
  * in two kinds (a subcommand and a token, say) or in two scopes is two different names.
  * @param {Entry} entry
  */
-const namespace = (entry) => `${entry.kind}\u0000${entry.scope ?? ''}`;
+const namespace = (entry) => (entry.kind === 'identifier' ? `${entry.kind}\u0000${entry.scope ?? ''}` : entry.kind);
 
 /** @param {Entry} entry @returns {Violation[]} */
 function entryViolations(entry) {
