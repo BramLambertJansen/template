@@ -143,14 +143,14 @@ describe('account-lifecycle: laatste geslaagde login', () => {
 
     // Three codes from one account (enrolment, old challenge, new login): a code works once (spec inloggat-dichten AC-1), so
     // the third one comes from the previous step; ensureTotpMargin() keeps that step inside the server's window.
-    await ensureTotpMargin();
+    await ensureTotpMargin(uri);
     const fresh = new Browser(setup.app);
     const password = await fresh.post('/api/auth/sign-in/email', { email: target.email, password: PASSWORD });
     expect(await password.json()).toMatchObject({ twoFactorRedirect: true });
     expect((await fresh.post('/api/auth/two-factor/verify-totp', { code: freshTotp(uri) })).status).toBe(200);
     expect((await fresh.get('/api/me')).status).toBe(200);
     expect((await lastLogin(target.userId))?.getTime()).toBeGreaterThan(HISTORICAL.getTime());
-  }, 45_000);
+  }, 20_000);
 
   test.each([
     ['deactivate', 'activate'],
