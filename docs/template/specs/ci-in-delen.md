@@ -56,7 +56,7 @@ n.v.t. — no external service.
 ## Hergebruik en UX
 
 - Hergebruikt: `snelleGates()` uit `scripts/kit/gate-fast.mjs` (op het register in `scripts/kit/gates.mjs`), `draaiProef()` en `genereer()` van `check:new-resource`,
-  `vitest --shard` en Playwright `--shard`.
+  `vitest --shard` and, for `ui:check`, a fixed every-third-file split in `playwright.config.ts` (`partFiles`).
 - Alle zichtbare tekst letterlijk:
   - onbekend deel: `✗ gate:fast: onbekend deel <naam>; kies checks, test-1 of test-2`
   - eindregel per deel van gate:fast: `✓ gate:fast (<deel>) groen` of `✗ gate:fast (<deel>) rood: <scripts>`
@@ -142,7 +142,7 @@ n.v.t. — no external service.
 ## Raakt ook
 
 - Code: `scripts/kit/gate-fast.mjs` (`--deel`), `scripts/kit/check-new-resource.mjs` en de suitestap in `draaiProef()`
-  (`--deel`), `compose.yaml` (`UI_DEEL` naar de ui-runner), `playwright.config.ts` (`shard`), `.github/workflows/ci.yml`,
+  (`--deel`), `compose.yaml` (`UI_DEEL` naar de ui-runner), `playwright.config.ts` (`partFiles`), `.github/workflows/ci.yml`,
   `.claude/settings.json` (`pnpm gate:fast --deel *` naast `pnpm gate:fast`).
 - Tests: nieuw voor AC-1 t/m AC-8; `test/rails/gate-slow-ci.test.ts` en `test/scripts/github-ruleset.test.ts` krijgen de
   nieuwe matrix en de bredere uitzondering; `test/scripts/een-proefkopie.test.ts` (de run-stap verhuist naar de

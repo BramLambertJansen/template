@@ -2,6 +2,7 @@
 
 Status: geaccepteerd
 Herzien: 2026-11-18 (#818): gewijzigd door [0096](0096-pnpm-store-in-de-ci-cache.md) punt 1 tot en met 3, in punt 1 vervalt "geen cache": de pnpm-store mag uit een cache, uitslagen en builds nooit
+Herzien: 2026-12-03 (#1141): point 4 splits the e2e files by a fixed rule (every third file in sorted order) instead of Playwright's `shard`, which put the slow files that sort first into one part; spec Werking 4
 Herzien: 2026-12-03: point 4 becomes `ui:check` in three parts and `test:db` in two parts (pgTAP in one part), point 6 and Gevolgen follow; owner's request, measurement and details in the [spec](../specs/ci-in-delen.md), Werking 4
 
 Wijzigt [0073](0073-een-proefkopie-per-pr.md) punt 1 (één kopie per deel van de check in plaats van één kopie per check;

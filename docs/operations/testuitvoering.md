@@ -15,7 +15,7 @@ In CI draaien `gate:fast`, `check:new-resource`, `ui:check` en `test:db` in dele
 `pnpm gate:fast --deel checks` draait alles behalve `test:unit`; `--deel test-1` en `test-2` draaien elk de helft van
 `test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --deel <naam>` doet
 hetzelfde in een eigen kopie. `UI_DEEL=1/3`, `2/3` of `3/3` geeft `ui:check` een derde van de e2e-suite
-(`playwright.config.ts:15`, `partFiles`). `DB_DEEL=1/2` of `2/2` geeft `test:db` de helft van de int-bestanden via
+(`playwright.config.ts:21`, `partFiles`). `DB_DEEL=1/2` of `2/2` geeft `test:db` de helft van de int-bestanden via
 `vitest --shard` (`compose.yaml:35`, `compose.yaml:215`); pgTAP draait alleen zonder `DB_DEEL` of met `1/2`, dus één keer
 over de delen (`scripts/runner.sh:47`), en een andere waarde of `DB_DEEL` bij een andere suite stopt vóór er iets draait
 (`scripts/runner.sh:60`). Zonder deelkeuze draait alles, zoals lokaal en in de pre-push-hook. `test/rails/ci-in-delen.test.ts`
