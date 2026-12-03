@@ -125,6 +125,11 @@ describe('english-conversion-tools/AC-6: span lexer and unit extractor', () => {
     expect(await proseHits(`# Title\n\n<!-- ${samples.proseLine} -->\n`)).toEqual([]);
     expect(await proseHits(`# Title\n\n<!--\n${samples.proseLine}\n-->\n`)).toEqual([]);
   });
+
+  test('english-conversion-tools/AC-6: a fence line inside a multi-line HTML comment is no fence, prose after the comment stays a unit', async () => {
+    const hits = await proseHits(`# Title\n\n<!--\n\`\`\`\n-->\n\n${samples.proseLine}\n`);
+    expect(hits.map((unit) => unit.line)).toEqual([7]);
+  });
 });
 
 describe('english-conversion-tools/AC-7: closed exception list and per-directory count', () => {

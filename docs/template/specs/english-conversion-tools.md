@@ -95,7 +95,7 @@ Path facts (`node scripts/kit/feiten.mjs pad <pad>`, as found by the scout on `1
 |---|---|---|
 | `scripts/kit/*.mjs` (new), `scripts/kit/ratchet.mjs` | `voorReview` | `eigenaar` |
 | `package.json` | `altijdVragen` | `besluit-pr` |
-| `.kit/schaduw.json`, `.kit/rename-map.json`, `.kit/parser-keywords.json` | `voorReview` | `eigenaar` |
+| `.kit/schaduw.json`, `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json` | `voorReview` | `eigenaar` |
 | `test/scripts/**` | `gate` | `eigenaar` |
 | `.git-blame-ignore-revs` | `vrij` | `eigenaar` |
 | `docs/glossary.md` | `vrij` | `agent` |
@@ -130,6 +130,9 @@ n.v.t. — no database, no migration. New repository files only:
   reads, one entry per literal with its file and a source class (`document`, `github`, `report`, `config`, `cli`).
   Deel B fills it from the hand list in risk map item 1 of `docs/english-conversion.md`; deel F's scan regenerates it
   and adds the literals the scan finds (AC-18).
+- `.kit/language-words.json` (deel B, owner, 2026-12-03): the detector's word lists, `{ version: 1, dutch: string[],
+  english: string[] }` (function words only in that language). The detector source holds no Dutch word, so extending a
+  list is never a `check:language` hit; the file is on the closed exception list.
 - `.git-blame-ignore-revs` (deel D): empty apart from a header comment.
 
 ## Routes en foutcodes
@@ -315,7 +318,7 @@ Deel F — parser keyword scan
 
 | Situatie | Gedrag | Foutcode |
 |---|---|---|
-| Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n.v.t. |
+| Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n.v.t. |
 | Directory granularity of D1 (owner, 2026-12-03) | A directory is the first two path segments (`src/web`, `scripts/kit`, `docs/template`); a file at the root counts under `.` | n.v.t. |
 | Invariance trailer (owner, 2026-12-03) | `Invariance: comments\|rename\|docs\|test-names\|paths\|none: <reason>`, one kind per commit (P2); a missing trailer is red only with `--require-trailer` | n.v.t. |
 | Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the first argument of `describe`/`it`/`test` treated as a comment; `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind. | n.v.t. |

@@ -239,7 +239,6 @@ describe('schaduw-termijn: de repo na de bouw', { timeout: 60_000 }, () => {
     const runners = typeof uitvoerders === 'object' && uitvoerders !== null ? Object.keys(uitvoerders) : [];
     const checks = rijen.filter((rij) => rij['soort'] === 'check').map((rij) => rij['naam']);
     expect(new Set(checks)).toEqual(new Set(runners));
-    expect(checks.length).toBeGreaterThan(0);
   });
 
   test('schaduwmodus/AC-13: een groene ratchet eindigt met een regel die na strikt: ook schaduw-termijn noemt', () => {

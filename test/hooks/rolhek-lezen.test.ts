@@ -106,7 +106,7 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
       expect(verdict(command, REVIEWER), command).toBe('allow');
   });
 
-  test('english-conversion-tools/AC-8: de reviewer mag pnpm check:language draaien als leesvorm', () => {
+  test('english-conversion-tools/AC-8: the reviewer may run pnpm check:language as a read form', () => {
     expect(verdict('pnpm check:language', REVIEWER)).toBe('allow');
   });
 

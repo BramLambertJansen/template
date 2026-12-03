@@ -10,38 +10,29 @@ import { CODESPAN } from './markdown.mjs';
 
 export const PARSER_KEYWORDS = '.kit/parser-keywords.json';
 
-/** Dutch words that are not English words (or are very rare in English text here). */
-const DUTCH = new Set(
-  (
-    'de het een en van niet wordt worden werd werden zijn voor met op aan als dat die dit deze bij naar uit ook maar nog ' +
-    'wel geen moet moeten mag mogen kan kunnen kunt heeft hebben hebt er om te tot door wat wie waar hoe zo dan al je jij ' +
-    'wij ze zij hij ik uw ons onze hun zich zelf waarom wanneer omdat zodat terwijl tenzij nadat voordat sinds alleen ' +
-    'elke ieder iedere alle meer minder eerst daarna nu hier daar toch weer nooit altijd soms ja nee zonder tussen onder ' +
-    'boven tegen binnen buiten na vanaf welke welk zoals waarbij waarin waarop waarmee waarvan hierbij hierin hiervoor ' +
-    'daarbij daarin daarom daarvoor daarmee dus bijvoorbeeld gaat gaan ga komt komen kom staat staan blijft blijven laat ' +
-    'laten geeft geven zie zien gebruik gebruikt gebruiken maak maakt maken krijgt krijgen houdt zou zouden wil willen ' +
-    'mee toe terug iets niets niemand iemand alles elk andere ander anders eigen nieuwe nieuw oude oud goed fout klaar ' +
-    'leeg vast los zelfde dezelfde hetzelfde zelfs wordt zelf welke heel erg veel weinig twee drie vier vijf zes eerste ' +
-    'tweede laatste volgende vorige keer regel regels bestand bestanden mappen lijst tekst melding meldingen fout ' +
-    'fouten wijziging wijzigingen eigenaar controle controleert telt tellen staat zet zetten schrijft schrijven lees ' +
-    'leest lezen draait draaien hoort horen betekent ofwel noch evenals pas juist echter verder daarnaast namelijk ' +
-    'misschien waarschijnlijk zeker meestal vaak nergens overal ergens stap stappen gevallen geval rood groen'
-  ).split(' '),
-);
+export const LANGUAGE_WORDS = '.kit/language-words.json';
 
-/** English words that are not Dutch words. */
-const ENGLISH = new Set(
-  (
-    'the a an and to are was were be been being it its this that these those with for from by on at as not no only ' +
-    'if then when which who what where how why but or so can cannot must should will would shall has have do does did ' +
-    'done there their they them we you your our into than also each every any some more most after before until because ' +
-    'while without between under here now again never always first same other others used uses use run runs file files ' +
-    'returns return check checks keeps keep gets get set sets reads read writes write add adds added remove removes ' +
-    'removed needs need make makes made takes take gives give found find names name lines line counts count changes ' +
-    'change changed fails fail passes pass allows allow stays stay none just still already else both either such about ' +
-    'through which whose whom one two three four five yet per own new old next last being does whether'
-  ).split(' '),
-);
+/**
+ * The function-word lists from .kit/language-words.json, next to this kit (on the closed exception list of
+ * `check:language`, so the detector source holds no Dutch). Read once; a missing or malformed file throws, never an
+ * empty list that would silently judge nothing as Dutch.
+ * @returns {{ dutch: Set<string>, english: Set<string> }}
+ */
+function loadWords() {
+  const file = path.join(import.meta.dirname, '../..', LANGUAGE_WORDS);
+  /** @type {unknown} */
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  const list = (/** @type {string} */ key) => {
+    const value = typeof data === 'object' && data !== null ? Reflect.get(data, key) : undefined;
+    if (!Array.isArray(value) || value.length === 0 || !value.every((word) => typeof word === 'string'))
+      throw new Error(`${LANGUAGE_WORDS}: "${key}" is not a non-empty list of words`);
+    return new Set(value.map(String));
+  };
+  return { dutch: list('dutch'), english: list('english') };
+}
+
+/** Function words found only in Dutch, and only in English. */
+const { dutch: DUTCH, english: ENGLISH } = loadWords();
 
 const DUTCH_SPELLING = [
   /ij/,

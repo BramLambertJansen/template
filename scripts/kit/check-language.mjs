@@ -31,6 +31,7 @@ export const EXCEPTIONS = Object.freeze(
     { path: 'test/scripts/fixtures/english-conversion/', presentOnBase: false },
     { path: '.kit/rename-map.json', presentOnBase: false },
     { path: '.kit/parser-keywords.json', presentOnBase: false },
+    { path: '.kit/language-words.json', presentOnBase: false },
     { path: 'db/migrations/', presentOnBase: true },
     { path: 'docs/template-changelog.d/', presentOnBase: true },
   ].map((entry) => Object.freeze(entry)),
@@ -66,12 +67,19 @@ function pathUnit(file) {
  */
 function withoutFences(text) {
   let open = '';
+  let comment = false;
   return text
     .split('\n')
     .map((line) => {
       if (open !== '') {
         if (sluitHek(line, open)) open = '';
         return '';
+      }
+      // Inside an HTML comment a fence line is no fence; zichtbareRegels hides the comment itself.
+      if (comment || line.includes('<!--')) {
+        const close = line.lastIndexOf('-->');
+        comment = line.lastIndexOf('<!--') > close || (comment && close === -1);
+        return line;
       }
       const fence = HEK.exec(line)?.[1];
       if (fence !== undefined) {

@@ -14,6 +14,7 @@ import {
   corpusLines,
   keywordRoot,
   languageJson,
+  loadCheckLanguage,
   loadDetector,
   readJson,
   tempDir,
@@ -213,6 +214,27 @@ describe('english-conversion-tools/AC-19: parsed keywords come from .kit/parser-
       expect(
         handList.entries.some((item) => item.literal === literal),
         `${literal} is missing from the hand list`,
+      ).toBe(true);
+  });
+
+  test('english-conversion-tools/AC-19: the detector source holds no unit judged Dutch and .kit/language-words.json holds the lists', async () => {
+    const detector = await loadDetector();
+    const checker = await loadCheckLanguage();
+    const file = 'scripts/kit/language-detector.mjs';
+    const keywords = detector.readParserKeywords(ROOT);
+    const dutch = checker
+      .extractUnits(file, readFileSync(path.join(ROOT, file), 'utf8'))
+      .filter((unit) => detector.isDutch(unit.text, keywords));
+    expect(dutch.map((unit) => `${String(unit.line)}: ${unit.text}`)).toEqual([]);
+    const words = unsafeCast<Record<string, unknown>>(
+      readJson(path.join(ROOT, '.kit/language-words.json')),
+      'file shape',
+    );
+    expect(words['version']).toBe(1);
+    for (const list of ['dutch', 'english'])
+      expect(
+        Array.isArray(words[list]) && words[list].length > 0 && words[list].every((word) => typeof word === 'string'),
+        `${list} must be a non-empty string array`,
       ).toBe(true);
   });
 
