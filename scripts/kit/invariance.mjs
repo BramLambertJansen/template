@@ -119,6 +119,9 @@ function fileLines({ sha, short, kind, entries }, change) {
   const lines = [];
   if (TEST.test(change.to) && !change.status.startsWith('A'))
     lines.push(...testInventory(before, after, { file: change.to }).map((d) => `${short} ${change.to} A2: ${d}`));
+  // A test file renamed to a name the test runner no longer finds loses all its tests, whatever its content.
+  else if (change.status.startsWith('R') && TEST.test(change.from))
+    lines.push(`${short} ${change.to} A2: renamed out of test discovery (${change.from})`);
   if (kind === null || kind === 'none') return lines;
   if (kind === 'paths') {
     if (!pureMappedRename(change, entries)) lines.push(`${short} ${change.to} paths: not a pure mapped rename`);

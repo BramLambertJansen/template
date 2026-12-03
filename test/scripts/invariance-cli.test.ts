@@ -107,6 +107,30 @@ describe('english-conversion-tools/AC-14: trailers and exit codes', () => {
     expect(run.output).toContain('tests: 2 -> 1');
   });
 
+  /** A base with `test/a.test.ts`; the commit renames it (content unchanged) to `to`. */
+  function renamedTest(to: string, trailer: string): Run {
+    const dir = makeRepo({ 'test/a.test.ts': "test('x', () => {});\n" }, f.map);
+    const sha = commit(dir, { move: [['test/a.test.ts', to]] }, trailer);
+    return { ...runCli(dir, rangeFromBase(dir)), sha };
+  }
+
+  test('english-conversion-tools/AC-14: renaming a test file to a non-test name under `comments` exits 1 naming A2', () => {
+    const run = renamedTest('test/a.ts', 'Invariance: comments: translate comments');
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(line(run.sha, 'test/a.ts', 'A2'));
+  });
+
+  test('english-conversion-tools/AC-14: renaming a test file to a non-test name under `none` exits 1 naming A2', () => {
+    const run = renamedTest('test/a.ts', 'Invariance: none: reason');
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(line(run.sha, 'test/a.ts', 'A2'));
+  });
+
+  test('english-conversion-tools/AC-14: renaming a test file to another test name under `none` exits 0', () => {
+    const run = renamedTest('test/b.test.ts', 'Invariance: none: reason');
+    expect(run.status, run.output).toBe(0);
+  });
+
   test('english-conversion-tools/AC-14: A2 runs on a test file without a trailer and without --require-trailer', () => {
     const run = single('testRemoved', undefined);
     expect(run.status, run.output).toBe(1);

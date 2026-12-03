@@ -1,6 +1,7 @@
 // A4 and A5 of the invariance CLI (spec english-conversion-tools, deel C). Both compare the leaf tokens of the
 // TypeScript parse tree, so comments are left out and `//` inside a string, regex or template stays a token.
-//   A4 tokenCompare   every token equal; every directive comment kept; other comment text is free
+//   A4 tokenCompare   every token equal (JSX text as rendered); every directive comment kept before the same token;
+//                     other comment text is free
 //   A5 renameCompare  every token equal except identifiers renamed exactly as the `identifier` entries of the rename
 //                     map with `scope` equal to the file say, and every mapped identifier renamed (property names
 //                     never: an identifier-only entry renames bindings and references)
@@ -21,12 +22,40 @@ function scriptKind(file) {
   return /\.[mc]?js$/.test(file) ? ts.ScriptKind.JS : ts.ScriptKind.TS;
 }
 
-/** A name that is a property, not a binding or reference. @param {ts.Identifier} node */
+/**
+ * A name that is a property, not only a binding or reference. A shorthand (`{ aantal }`, `const { aantal } = o`) is
+ * also a property key, so renaming it changes an object's shape or the property read: it counts as a property.
+ * @param {ts.Identifier} node
+ */
 function isProperty(node) {
   const parent = node.parent;
   if (ts.isQualifiedName(parent)) return parent.right === node;
-  if (ts.isBindingElement(parent)) return parent.propertyName === node;
+  if (ts.isShorthandPropertyAssignment(parent)) return parent.name === node;
+  if (ts.isBindingElement(parent))
+    return parent.propertyName === node || (parent.propertyName === undefined && isObjectBinding(parent));
   return PROPERTY_PARENTS.has(parent.kind) && 'name' in parent && parent.name === node;
+}
+
+/** A binding element of an object pattern (not of an array pattern). @param {ts.BindingElement} element */
+function isObjectBinding(element) {
+  return ts.isObjectBindingPattern(element.parent);
+}
+
+/**
+ * JSX text as React renders it: a text without a line break is kept whole, whitespace included; across line breaks
+ * each line loses its indentation and line-end whitespace, empty lines drop out and the rest joins with one space.
+ * @param {string} raw
+ */
+function jsxText(raw) {
+  if (!raw.includes('\n')) return raw;
+  const lines = raw.split(/\r\n|\n|\r/);
+  return lines
+    .map((line, index) => {
+      const start = index === 0 ? line : line.replace(/^[ \t]+/, '');
+      return index === lines.length - 1 ? start : start.replace(/[ \t]+$/, '');
+    })
+    .filter((line) => line !== '')
+    .join(' ');
 }
 
 /** Parents whose `name` is a property name. */
@@ -43,10 +72,11 @@ const PROPERTY_PARENTS = new Set([
   ts.SyntaxKind.JsxAttribute,
 ]);
 
-/** The leftmost name of a callee: `it.skip.each(t)` → `it`. @param {ts.Expression} callee */
+/** The leftmost name of a callee: `it.skip.each(t)` and `test.each\`…\`` → `it`, `test`. @param {ts.Expression} callee */
 function calleeRoot(callee) {
   let node = callee;
-  while (ts.isPropertyAccessExpression(node) || ts.isCallExpression(node)) node = node.expression;
+  while (ts.isPropertyAccessExpression(node) || ts.isCallExpression(node) || ts.isTaggedTemplateExpression(node))
+    node = ts.isTaggedTemplateExpression(node) ? node.tag : node.expression;
   return ts.isIdentifier(node) ? node.text : '';
 }
 
@@ -76,7 +106,11 @@ function lex(text, { file, testNames = false }) {
   const directives = [];
   /** @type {Set<number>} */
   const seen = new Set();
-  /** @param {number} pos */
+  /**
+   * The directive comments before position `pos`, each tied to the index of the token that follows it, so moving a
+   * directive to other code is a change, not a translation.
+   * @param {number} pos
+   */
   const comments = (pos) => {
     for (const range of [
       ...(ts.getTrailingCommentRanges(text, pos) ?? []),
@@ -90,15 +124,22 @@ function lex(text, { file, testNames = false }) {
       if (match === null) continue;
       // An eslint directive keeps its rule list; the reason after `--` and the text after a ts directive may change.
       const rules = match[1]?.startsWith('eslint') === true ? ((match[2] ?? '').split('--')[0]?.trim() ?? '') : '';
-      directives.push(`${match[1] ?? ''}${rules === '' ? '' : ` ${rules}`}`);
+      directives.push(`${match[1] ?? ''}${rules === '' ? '' : ` ${rules}`} before token ${String(tokens.length)}`);
     }
   };
+  /** A boundary marker of a template expression in a test name. @param {string} text @param {number} pos */
+  const marker = (text, pos) => tokens.push({ text, line: lineOf(pos), identifier: false, property: false });
   /** @param {ts.Node} node */
   const visit = (node) => {
     if (testNames && isTestName(node)) {
       comments(node.pos);
-      // Only the text of a test name may change; the `${…}` expressions of a template stay tokens.
-      if (ts.isTemplateExpression(node)) for (const span of node.templateSpans) visit(span.expression);
+      // Only the text of a test name may change; each `${…}` expression stays tokens within its own boundaries.
+      if (ts.isTemplateExpression(node))
+        for (const span of node.templateSpans) {
+          marker('${', span.expression.getStart(source));
+          visit(span.expression);
+          marker('}', span.expression.end);
+        }
       return;
     }
     const children = node.getChildren(source);
@@ -108,7 +149,7 @@ function lex(text, { file, testNames = false }) {
     }
     if (!ts.isJsxText(node)) comments(node.pos);
     if (node.kind === ts.SyntaxKind.EndOfFileToken) return;
-    const value = ts.isJsxText(node) ? node.text.trim() : node.getText(source);
+    const value = ts.isJsxText(node) ? jsxText(node.text) : node.getText(source);
     if (value === '') return;
     const identifier = ts.isIdentifier(node);
     tokens.push({
