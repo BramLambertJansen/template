@@ -2,7 +2,7 @@
 
 Status: geaccepteerd
 
-Thresholds: A3 (R-CODE-10 changes; until phase 9 the language rule has no check and the parsers accept two languages) and A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
+Thresholds: risk class A3 (R-CODE-10 changes; until phase 9 the language rule has no check and the parsers accept two languages) and risk class A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
 (2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:
 [`docs/english-conversion.md`](../../english-conversion.md); glossary: [`docs/glossary.md`](../../glossary.md).
 
@@ -34,9 +34,9 @@ language variant) and #393 (norm words) stay open on their own and shape the che
 2. **Transition.** Existing Dutch text keeps applying until its phase translates it. New files and every text unit that
    a PR adds or rewrites (paragraph, list item, table row, rule, comment block) are English. A small edit inside an
    existing Dutch unit may stay Dutch until that unit's phase. Keywords a parser reads stay Dutch until phase 2 makes the
-   parser read both languages (P1); the full list is risk map item 1 of the plan. Among them: spec and ADR statuses, `Status:`, `Toets:`, `(nieuw)`, `(voorbeeld)`,
-   `n.v.t. — reden`, `Herzien:`, `Wijzigt`, `Herziet`, `Vervangt` (read by the reviewer), roadmap headings, `fase <n>`, `aanleiding:`, `terug als:`
-   and the spec template headings.
+   parser read both languages (P1); the list is risk map item 1 of the plan, which phase 1 replaces with a scan of the parsers. Among them: spec and ADR statuses, `Status:`, `Toets:`, `(nieuw)`, `(voorbeeld)`,
+   `n.v.t. — reden`, `Herzien:`, `Wijzigt`, `Herziet`, `Vervangt` (read by the reviewer), roadmap headings, `fase <n>`, `aanleiding:`, `terug als:`,
+   the spec template headings, and in GitHub text the PR section `## Leerpunt` and the lesson issue form.
 3. **UI.** English by default, language fixed per app at build time. The template ships English and Dutch, both complete
    and tested; existing Dutch texts move to the Dutch language set. No language switcher for end users, no i18n library
    (no new dependency), two language sets with a type check on equal keys. This is a feature with its own spec before any
@@ -45,9 +45,11 @@ language variant) and #393 (norm words) stay open on their own and shape the che
 4. **R-ids.** Prefixes are renamed, numbers stay: WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC, OPSL→STOR,
    FASE→PHASE. A permanent alias table maps old to new. During the transition `feiten.mjs`, `check-docs` and role gate
    messages accept both; a strict check refuses old ids in new or changed lines. One mechanical PR after the rulebook
-   phase; proof: per id, the number of occurrences before equals after.
+   phase; proof: per id, the number of occurrences before equals after. `docs/normen-vervallen.md` gets one line
+   `old → new` per renamed id (R-DOC-07); it is the alias table.
 5. **GitHub.** PRs, issues, lessons and review comments are English. The label `leerpunt` is renamed to `lesson` (renamed,
-   not recreated), together with the workflow and check `leerpunt-bewijs` → `lesson-evidence`: first both names in
+   not recreated), with the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs`, and together with the CI workflow and check
+   `leerpunt-bewijs` → `lesson-evidence`: first both names in
    `requiredChecks` and the ruleset, then the old one goes. Existing issues and PRs stay as they are.
 6. **What the owner sees and types is English:** skills `/ship` (was `opleveren`), `/migration`, `/new-route`,
    `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design`; status line, notifications, script output.
@@ -55,8 +57,8 @@ language variant) and #393 (norm words) stay open on their own and shape the che
    are frozen in Dutch with an English summary at the top (a fixed exception of the language check). Only
    `docs/template-changelog.md` is translated, with no exception from the strict check. No release during the conversion.
 8. **Database.** Column `app.roles.beheer`, parameter `p_beheer`, functions `has_counted_beheer` and
-   `roles_keep_one_beheer` and the eight Dutch `raise exception` texts change in a new migration (expand, then contract),
-   with pgTAP, an A2 ADR and a regenerated snapshot. Committed migrations never change.
+   `roles_keep_one_beheer` and every Dutch `raise exception` message and detail in the live functions (18 messages and 1 detail at `1a38f66`;
+   an earlier count said 8) change in a new migration (expand, then contract), with pgTAP, an ADR for risk class A2 and a regenerated snapshot. Committed migrations never change.
 9. **Protected files** (`.claude/settings.json`, `.claude/hooks/`, `.claude/skills/`, `.claude/agents/`): the main session
    edits with Edit, with owner approval per change; the owner merges.
 10. **Pace.** Phased, about 50 PRs, one area per PR (plan, "Phases").
@@ -90,7 +92,8 @@ UI language spec and UI texts · API contracts · DB migration · 9 contract (Du
 
 Principles: P1 expand → migrate → contract, never a moment where a gate does not recognise a document; P2 content,
 identifiers and file names never in the same commit, renames with `git mv` at ≥ 90 % similarity; P3 invariance proven by
-machine; P4 one frozen glossary; P6 no history rewrite.
+machine; P4 one frozen glossary; P6 no history rewrite (P5 was dropped; the numbers stay). The ids A, G, B, C, D below are
+not the risk classes of R-WERK-06.
 
 - **A behaviour:** all gates green; test inventory per file equal (`it`/`test`/`describe` and `expect` counts, no new
   skip or todo); changed assertions equally specific; comment-only commits have a byte-equal token stream without
@@ -105,7 +108,7 @@ machine; P4 one frozen glossary; P6 no history rewrite.
   no Dutch path, script, job or skill name.
 - **D language check** `check:language`: ratchet per directory, only down, end state 0 outside the closed list of
   exceptions (`docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, fixtures that test Dutch on purpose, the
-  Dutch UI language set); a detector with its own test corpus; plus a reading round per directory.
+  Dutch UI language set, committed migrations and merged changelog fragments); a detector with its own test corpus; plus a reading round per directory.
 - **E** afterwards one trial session in Dutch and one in English.
 - The tools of phase 1 first get tests with deliberately wrong input that must be red.
 

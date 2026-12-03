@@ -49,6 +49,18 @@ to the owner first.
 | Dutch | English |
 |---|---|
 | regelboek | rulebook |
+| marker `(vervallen)` after a path | `(withdrawn)` |
+| `Vervallen door ADR <n> … Was: …` | `Withdrawn by ADR <n> … Was: …` |
+| ADR header `Wijzigt` / `Herziet` / `Vervangt` | `Changes` / `Revises` / `Supersedes` |
+| `fase <n>, stuk <n>` (roadmap) | `phase <n>, part <n>` |
+| `meting` (in a trigger) | `metric` |
+| PR section `## Leerpunt`, `trede`, `bewijs` | `## Lesson`, `step`, `evidence` |
+| `geen test:` / `meting:` / `baseline:` / `geen baseline:` | `no test:` / `metric:` / `baseline:` / `no baseline:` |
+| `Prompt:` / `Beginstand:` / `Criterium:` | `Prompt:` / `Start state:` / `Criterion:` |
+| `Onderbouwing`, `achterhaald:` | `Rationale`, `outdated:` |
+| reviewer report `## Bevindingen`, `Runnerbewijs: … groen op …` | `## Findings`, `Runner evidence: … green on …` |
+| labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
+| issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
 | gouden pad | golden path |
 | padregel | path rule |
 | werkmap | worktree |
