@@ -14,6 +14,7 @@ describe.each([
   'schaduw',
   'rename-map',
   'check-language',
+  'blame-ignore-revs',
   'glossary',
 ])('%s los gedraaid', (naam) => {
   test('geeft geen groen maar verwijst naar pnpm ratchet', () => {
@@ -48,6 +49,8 @@ describe('importeren door de ratchet', () => {
     ['rename-map', ['renameMapViolations', 'aliasLines']],
     // GEWIJZIGD (english-conversion-tools/AC-8, AC-24): the spec adds the shadow runner module to the list.
     ['check-language', ['checkLanguage', 'extractUnits', 'perDirectory']],
+    // GEWIJZIGD (english-conversion-tools/AC-15, AC-26): the spec adds the blame-ignore module to the list.
+    ['blame-ignore-revs', ['blameIgnoreViolations']],
     // GEWIJZIGD (english-conversion-tools/AC-16, AC-17, AC-27): the spec adds the glossary module to the list.
     // GEWIJZIGD (english-conversion-tools/AC-17): glossary.mjs also exports parseAdded (the diff parser, unit-tested).
     ['glossary', ['glossaryViolations', 'glossaryRows', 'parseAdded']],

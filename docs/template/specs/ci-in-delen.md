@@ -15,6 +15,18 @@ delen naast elkaar draaien, met dezelfde gates, dezelfde tests en dezelfde verpl
 dependency. Geen check verdwijnt of wordt overgeslagen; R-CI-08 blijft gelijk. Het raakt de vorm van verplichte checks,
 daarom een besluit-PR.
 
+**Revision 2026-12-03.** The owner asked to bring the slowest CI job to about 240 s or less with exactly the same tests.
+Measured in run 47091146314 (after the cheaper test hashing): `ui:check 1/2` 289 s, `ui:check 2/2` 281 s, `test:db` 221 s,
+every other job within 3:40; about 70–75 s of each part is fixed overhead (install, image build, stack). Run 47098107588
+showed the file-contiguous e2e halves can differ by 100 s (342 s against 242 s). Hence three e2e parts and two `test:db`
+parts (Werking 4), at about 2 × 70 s extra runner time per run.
+
+**Revision withdrawn 2026-12-03 (owner decision).** Built and measured in #1140 and #1141: the PR wait did not get
+noticeably shorter (whole run 294 s before, 259–370 s after), the two extra parts cost about 140 s of runner time per run,
+and every e2e part ran into the CPU of the runner (API, Vite, Postgres and two browsers on four cores): with an even file
+split each part still took 236–263 s and a heavy axe test exceeded its timeout. So `ui:check` is back in two parts and
+`test:db` in one (Werking 4); AC-9 lapses. Real gains come from faster tests, not from more parts.
+
 ## Rollen en wie wat ziet
 
 | Rol | Doet | Mag niet |
@@ -33,6 +45,13 @@ n.v.t.: geen API-route, permissie of foutcode.
 
 | Methode | Pad | Permissie | Foutcodes |
 |---|---|---|---|
+
+## Koppeling
+
+n.v.t. — no external service.
+
+| Methode | Padsjabloon | Time-out | Herhaalbaar | Schema | Foutcode |
+|---|---|---|---|---|---|
 
 ## Kopieer de vorm van
 
@@ -66,10 +85,10 @@ n.v.t.: geen API-route, permissie of foutcode.
    dan de generator, dan het gekozen deel van de suite (zelfde namen als stap 1). Zonder `--deel` alles, zoals nu. In CI een
    matrixjob `check-new-resource-part` met naam `check:new-resource (${{ matrix.deel }})` en een samenvattende job
    `check:new-resource`, zoals in stap 2.
-4. **ui:check.** Een omgevingsvariabele `UI_DEEL` (`1/2` of `2/2`) gaat via `compose.yaml` naar de ui-runner en wordt in
-   `playwright.config.ts` de optie `shard`; zonder variabele alles. In CI
-   worden de delen van `gate-slow-part` `test:db`, `ui:check 1/2`, `ui:check 2/2` en `check:snapshot`, elk met een eigen
-   stack. De job `gate:slow` blijft de verplichte check.
+4. **ui:check** (the revision of 2026-12-03 is withdrawn, see above). An environment variable `UI_DEEL` (`1/2` or `2/2`)
+   reaches the ui runner through `compose.yaml` and becomes Playwright's `shard` option in `playwright.config.ts`; without
+   it, everything runs. In CI the parts of `gate-slow-part` are `test:db`, `ui:check 1/2`, `ui:check 2/2` and
+   `check:snapshot`, each with its own stack. The job `gate:slow` stays the required check.
 5. **Niet:** geen cache van een eerdere uitslag, geen `paths`-filter, geen `if:` op jobniveau van een deel, geen overslaan op grond van de
    diff; `requiredChecks`, de ruleset en `pr:verify` veranderen niet.
 
@@ -89,13 +108,20 @@ n.v.t.: geen API-route, permissie of foutcode.
 - **ci-in-delen/AC-6** — Gegeven de matrix van `check-new-resource-part`, dan zijn de delen precies `checks`, `test-1` en
   `test-2`, en `draaiProef()` gebruikt dezelfde deeldefinitie als `gate-fast.mjs`; een fixture waarin een gate alleen in
   deel `checks` rood is, maakt alleen dat deel rood (de rode samenvatting bewijst het negatieve bewijs in de PR).
-- **ci-in-delen/AC-7** — Gegeven de matrix van `gate-slow-part`, dan dekken de delen precies de trage gates uit het register,
-  met `ui:check` in twee helften; en `playwright test --list` met `shard` 1/2 en 2/2 geeft samen precies de lijst zonder
-  shard, zonder overlap.
+- **ci-in-delen/AC-7** — Given the matrix of `gate-slow-part`, the parts cover exactly the slow gates from the register,
+  with `ui:check` in two halves; `playwright test --list` with `UI_DEEL` 1/2 and 2/2 gives together exactly the list
+  without a part, without overlap; any other non-empty `UI_DEEL` fails instead of running everything or nothing. Toets:
+  `test/rails/ci-in-delen.test.ts`, `test/rails/gate-slow-ci.test.ts`
 - **ci-in-delen/AC-8** — `requiredChecks` in `.claude/decisions.json` is ongewijzigd; een job uit `.github/workflows/` die niet
   in `requiredChecks` staat, is een deel van een verplichte check met een samenvattende job, of staat in de bewust niet verplichte lijst
   (`NIET_VERPLICHT` in `test/scripts/github-ruleset.test.ts`: nu `diff-guard` en `agent-merge`)
   (vervangt de uitzondering "de matrixdelen van `gate:slow`" in `samenhang-checks-rollen/AC-1`).
+- **ci-in-delen/AC-9** — Vervallen door ADR 0076 (revision of point 4 withdrawn on 2026-12-03: `test:db` runs in one
+  part again). Was: Given the int project, when Vitest splits its files with each `DB_DEEL` value from the matrix, the
+  union is exactly the list without a part, without overlap, and no part is empty; and `scripts/runner.sh` runs pgTAP and
+  the int runner with `DB_DEEL=1/2`, only the int runner with `2/2`, both without `DB_DEEL`, and nothing (exit code ≠ 0,
+  with the message from Hergebruik en UX) with any other value or with `DB_DEEL` set for another suite. Toets:
+  `test/rails/ci-in-delen.test.ts`, `test/scripts/runner.test.ts`
 
 ## Randgevallen
 
@@ -119,12 +145,18 @@ n.v.t.: geen API-route, permissie of foutcode.
 - Herzien-markering (R-CI-05): ADR 0073 punt 1 (in deze besluit-PR); spec `samenhang-checks-rollen` AC-1 (in de bouw-PR,
   want een gebouwde spec wijzigt alleen samen met code, ADR 0062).
 - Docs: `docs/operations/agent-doorloop.md` (CI-uitslag per deel lezen), `docs/operations/testuitvoering.md`, `CHANGELOG.md`.
+- Revision 2026-12-03 and its withdrawal the same day: `.github/workflows/ci.yml`, `playwright.config.ts`,
+  `compose.yaml`, `scripts/runner.sh`, the tests `test/rails/ci-in-delen.test.ts`, `test/rails/gate-slow-ci.test.ts` and
+  `test/scripts/runner.test.ts` are back as before the revision; ADR 0076 point 4, point 6 and Gevolgen;
+  `docs/operations/testuitvoering.md`; changelog fragments.
 
 ## Buiten scope
 
 - De traagste harness-tests sneller maken (eigen PR's, R-TEST-02).
 - Een grotere runner.
-- Delen van `test:db` of `image`.
+- Delen van `test:db` of `image`. (Tried in the revision of 2026-12-03 and withdrawn; see the note at the top.)
+- More e2e parts, Playwright `fullyParallel` or a custom file split: measured in #1140 and #1141, none shortened the PR
+  wait, because each part is bound by the CPU of the runner.
 
 ## Testplan
 
@@ -134,6 +166,8 @@ n.v.t.: geen API-route, permissie of foutcode.
 - Meting in de bouw-PR: de duur van elke job op de PR-run tegenover run 41727046859 (#486), en de som van de tests per
   deel tegenover het totaal (7817 in de kopie op #486).
 - Negatief bewijs in de PR: een tijdelijke commit met een falende test in één helft, met de rode samenvatting als link.
+- Withdrawal of the 2026-12-03 revision: AC-7 is proven again by the two-part tests in `test/rails/ci-in-delen.test.ts`
+  and `test/rails/gate-slow-ci.test.ts`; `gate:slow` in CI shows the four parts green (`pnpm pr:verify`).
 
 ## Open vragen
 
