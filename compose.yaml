@@ -30,8 +30,9 @@ x-runner: &runner
     RUNNER: "1"
     RUNNER_CACHE_DIR: /tmp/cache
     RUNNER_OUTPUT_DIR: /output
-    # Deel van de e2e-suite in CI (ADR 0076 punt 4); leeg draait alles.
+    # Part of the e2e suite (UI_DEEL) and of the int suite (DB_DEEL) in CI (ADR 0076 point 4); empty runs everything.
     UI_DEEL: ${UI_DEEL:-}
+    DB_DEEL: ${DB_DEEL:-}
     RUNNER_PRIVATE_CANARY: /repo/${RUNNER_PRIVATE_CANARY_NAME:-missing-canary}
     APP_ENV: ${APP_ENV}
     APP_ORIGIN: ${APP_ORIGIN}
@@ -211,7 +212,13 @@ services:
   runner:
     <<: *runner
     image: node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
-    command: ["node", "node_modules/vitest/vitest.mjs", "run", "--project", "int", "--configLoader", "native"]
+    # --shard only with a non-empty DB_DEEL (scripts/runner.sh checks the value first); $$ escapes compose interpolation.
+    command:
+      [
+        "sh",
+        "-c",
+        "exec node node_modules/vitest/vitest.mjs run --project int --configLoader native $${DB_DEEL:+--shard=$$DB_DEEL}",
+      ]
 
   # pnpm db:generate (scripts/db-generate.sh): snapshot met pg_dump uit het gepinde image, schema.ts uit de catalogus.
   gen-snapshot:

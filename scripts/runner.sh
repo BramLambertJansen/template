@@ -43,7 +43,8 @@ suite="${1:-}"
 case "$suite" in
   # pgTAP eerst: die tests draaien in een teruggedraaide transactie en verwachten de verse database na de migraties.
   # Ook na een rode pgTAP draait runner (de integratietests); de suite faalt daarna met een overzicht (zie de lus onderaan).
-  db) services=(test-pgtap runner) ;;
+  # DB_DEEL (ADR 0076 point 4): part 2/2 runs only the int runner, so pgTAP runs exactly once across the CI parts.
+  db) if [[ "${DB_DEEL:-}" == "2/2" ]]; then services=(runner); else services=(test-pgtap runner); fi ;;
   ui) services=(ui-runner) ;;
   # Uitvoer naar .runner-output/gen; scripts/db-generate.sh zet die op zijn plek.
   # gen-volgorde (scripts/check-snapshot.sh): dezelfde SQL-bouw, met de toegevoegde migraties in de tijdelijke invoermap
@@ -53,6 +54,19 @@ case "$suite" in
   gen-volgorde) services=(gen-snapshot) ;;
   *) echo "Gebruik: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]" >&2; exit 2 ;;
 esac
+
+# A non-empty DB_DEEL is checked before anything is pulled or run (spec ci-in-delen, Werking 4); compose.yaml passes it
+# to the int runner as vitest --shard.
+if [[ -n "${DB_DEEL:-}" ]]; then
+  if [[ "$suite" != "db" ]]; then
+    printf '✗ runner: DB_DEEL only applies to test:db\n' >&2
+    exit 2
+  fi
+  if [[ "$DB_DEEL" != "1/2" && "$DB_DEEL" != "2/2" ]]; then
+    printf '✗ test:db: DB_DEEL must be 1/2 or 2/2, got %s\n' "$DB_DEEL" >&2
+    exit 2
+  fi
+fi
 
 unsafe_host_path() {
   printf '✗ Hostpad is een symlink of geen veilig pad: %s\n' "$1" >&2

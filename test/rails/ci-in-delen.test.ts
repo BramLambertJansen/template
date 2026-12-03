@@ -189,30 +189,98 @@ function e2eLijst(uiDeel: string): string[] {
   return r.stdout.split('\n').filter((regel) => regel.includes(' › '));
 }
 
-describe('ci-in-delen/AC-7: de twee helften van ui:check', () => {
-  test('ci-in-delen/AC-7 samen precies de lijst zonder deel, zonder overlap', () => {
-    const [alle, een, twee] = [e2eLijst(''), e2eLijst('1/2'), e2eLijst('2/2')];
+// The values of one field (ui or db) of the gate-slow-part matrix, empty ones left out, in matrix order.
+function matrixWaarden(veld: 'ui' | 'db'): string[] {
+  return [...job('gate-slow-part').matchAll(/^ {10}- \{ (.*) \}$/gm)].flatMap(([, inhoud = '']) => {
+    const velden = new Map(
+      inhoud.split(', ').map((paar) => [paar.slice(0, paar.indexOf(': ')), paar.slice(paar.indexOf(': ') + 2)]),
+    );
+    const waarde = (velden.get(veld) ?? '').replaceAll(/["']/g, '');
+    return waarde === '' ? [] : [waarde];
+  });
+}
 
+describe('ci-in-delen/AC-7: the three parts of ui:check', () => {
+  test('ci-in-delen/AC-7 the matrix has ui:check parts 1/3, 2/3 and 3/3', () => {
+    expect(matrixWaarden('ui')).toStrictEqual(['1/3', '2/3', '3/3']);
+  });
+
+  test('ci-in-delen/AC-7 together exactly the list without a part, without overlap', () => {
+    const waarden = matrixWaarden('ui');
+    const alle = e2eLijst('');
+    const delen = waarden.map((w) => e2eLijst(w));
+
+    expect(waarden).toHaveLength(3);
     expect(alle.length).toBeGreaterThan(10);
-    expect(een.length).toBeGreaterThan(0);
-    expect(twee.length).toBeGreaterThan(0);
-    expect(een.filter((t) => twee.includes(t))).toStrictEqual([]);
-    expect([...een, ...twee].toSorted()).toStrictEqual([...alle].toSorted());
-  }, 60_000);
+    for (const lijst of delen) expect(lijst.length).toBeGreaterThan(0);
+    expect(delen.flat()).toHaveLength(new Set(delen.flat()).size);
+    expect(delen.flat().toSorted()).toStrictEqual([...alle].toSorted());
+  }, 90_000);
 
-  test('ci-in-delen/AC-7 een ongeldig UI_DEEL faalt in plaats van stil alles of niets te draaien', () => {
+  test('ci-in-delen/AC-7 an invalid UI_DEEL fails instead of silently running everything or nothing', () => {
     const cli = path.join(ROOT, 'node_modules/@playwright/test/cli.js');
     const r = spawnSync(process.execPath, [cli, 'test', '--list'], {
       cwd: ROOT,
       encoding: 'utf8',
-      env: { ...process.env, ...LIJST_ENV, UI_DEEL: '3/2', RUNNER: '' },
+      env: { ...process.env, ...LIJST_ENV, UI_DEEL: '1/2', RUNNER: '' },
     });
     expect(r.status).not.toBe(0);
-    expect(r.stdout + r.stderr).toContain('UI_DEEL moet 1/2 of 2/2 zijn');
+    expect(r.stdout + r.stderr).toContain('UI_DEEL must be 1/3, 2/3 or 3/3, got 1/2');
   });
 
-  test('ci-in-delen/AC-7 compose geeft UI_DEEL door aan de runner', () => {
-    expect(readFileSync(path.join(ROOT, 'compose.yaml'), 'utf8')).toContain('UI_DEEL: ${UI_DEEL:-}');
+  test('ci-in-delen/AC-7 compose passes UI_DEEL and DB_DEEL to the runners', () => {
+    const compose = readFileSync(path.join(ROOT, 'compose.yaml'), 'utf8');
+    expect(compose).toContain('UI_DEEL: ${UI_DEEL:-}');
+    expect(compose).toContain('DB_DEEL: ${DB_DEEL:-}');
+  });
+});
+
+// The int project split by Vitest's own sequencer, per DB_DEEL value from the matrix (like VITEST_DELEN for AC-2).
+function vitestIntDelen(waarden: string[]): string {
+  return `
+import { createVitest } from 'vitest/node';
+const uit = {};
+for (const shard of ['alle', ...${JSON.stringify(waarden)}]) {
+  const v = await createVitest('test', { project: ['int'], watch: false, run: true, ...(shard === 'alle' ? {} : { shard }) });
+  const specs = await v.globTestSpecifications();
+  const lijst = shard === 'alle' ? specs : await new v.config.sequence.sequencer(v).shard(specs);
+  uit[shard] = lijst.map((s) => s.project.name + ' ' + s.moduleId);
+  await v.close();
+}
+process.stdout.write(JSON.stringify(uit));
+`;
+}
+
+describe('ci-in-delen/AC-9: the int project in two parts', () => {
+  test('ci-in-delen/AC-9 the matrix has test:db parts 1/2 and 2/2', () => {
+    expect(matrixWaarden('db')).toStrictEqual(['1/2', '2/2']);
+  });
+
+  test('ci-in-delen/AC-9 together exactly all int files, without overlap, no part empty', () => {
+    const waarden = matrixWaarden('db');
+    expect(waarden).toHaveLength(2);
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', vitestIntDelen(waarden)], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
+    expect(r.status, r.stderr).toBe(0);
+    const uit = new Map<string, string[]>(
+      Object.entries(z.record(z.string(), z.array(z.string())).parse(JSON.parse(r.stdout))),
+    );
+    const alle = uit.get('alle') ?? [];
+    const delen = waarden.map((w) => uit.get(w) ?? []);
+
+    expect(alle.length).toBeGreaterThan(10);
+    for (const lijst of delen) expect(lijst.length).toBeGreaterThan(0);
+    expect(delen.flat()).toHaveLength(new Set(delen.flat()).size);
+    expect(delen.flat().toSorted()).toStrictEqual([...alle].toSorted());
+  }, 60_000);
+
+  test('ci-in-delen/AC-9 compose appends --shard=$DB_DEEL to the int runner when set', () => {
+    const compose = readFileSync(path.join(ROOT, 'compose.yaml'), 'utf8');
+    expect(compose).toContain('DB_DEEL: ${DB_DEEL:-}');
+    // $$ is the compose escape: the shell, not compose, expands DB_DEEL.
+    expect(compose).toMatch(/--shard=["']?\$\$\{?DB_DEEL/);
   });
 });
 

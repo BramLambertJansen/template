@@ -2,6 +2,7 @@
 
 Status: geaccepteerd
 Herzien: 2026-11-18 (#818): gewijzigd door [0096](0096-pnpm-store-in-de-ci-cache.md) punt 1 tot en met 3, in punt 1 vervalt "geen cache": de pnpm-store mag uit een cache, uitslagen en builds nooit
+Herzien: 2026-12-03: point 4 becomes `ui:check` in three parts and `test:db` in two parts (pgTAP in one part), point 6 and Gevolgen follow; owner's request, measurement and details in the [spec](../specs/ci-in-delen.md), Werking 4
 
 Wijzigt [0073](0073-een-proefkopie-per-pr.md) punt 1 (één kopie per deel van de check in plaats van één kopie per check;
 de suite draait nog steeds één keer). Drempel: A4 (vorm van verplichte checks in `.github/workflows/ci.yml`). Uitwerking:
@@ -35,11 +36,14 @@ wacht de PR nog steeds op de andere twee.
    deel `test-1` en `test-2` draaien elk de helft van `test:unit` (`vitest --shard`). Dezelfde verdeling geldt in de kopie
    van `check:new-resource`: elk deel maakt een eigen kopie, draait `app:init` (in de template) en de generator, en daarna
    zijn deel van de suite.
-4. **`ui:check` in twee delen**, elk met een eigen verse stack, via Playwright `--shard`.
+4. **`ui:check` in three parts and `test:db` in two parts** (revised 2026-12-03; before: `ui:check` in two parts and
+   `test:db` in one), each part with its own fresh stack, through Playwright `--shard` and `vitest --shard`; pgTAP runs in
+   exactly one `test:db` part, and the int files still run one after another within a part.
 5. **Lokaal verandert niets.** Zonder deelkeuze draaien `pnpm gate:fast`, `pnpm check:new-resource` en `pnpm ui:check` alles,
    zoals nu; ook de pre-push-hook.
 6. **Bewijs dat niets wegvalt.** Een test eist dat de delen samen precies de snelle gates uit het register dekken en dat de
-   twee testhelften samen precies alle testbestanden bevatten, zonder overlap.
+   twee testhelften samen precies alle testbestanden bevatten, zonder overlap. The same holds for the e2e and int parts of
+   point 4 (spec AC-7 and AC-9; revised 2026-12-03).
 7. **Terugval.** Wordt een deel flaky, of dekken de delen samen minder dan het geheel, dan gaat die check terug naar één
    job. De eigenaar beslist.
 
@@ -60,5 +64,8 @@ wacht de PR nog steeds op de andere twee.
 - Meer runnerminuten: elk extra deel installeert opnieuw (ongeveer 30 s) en elke extra kopie draait `app:init` en de
   generator opnieuw. Geschat 4 tot 6 minuten runnertijd per PR meer.
 - Een rode uitslag staat in het deel waar hij optrad; de samenvatting noemt welk deel rood is.
+- Revision 2026-12-03: after cheaper test hashing `test:db` took 221 s and the two `ui:check` parts 281–342 s, so
+  `ui:check` was the longest job. Three e2e parts and two `test:db` parts aim at ≤ ~240 s per job; the two extra parts cost
+  about 2 × 70–75 s of fixed overhead (install, image build, stack) in runner time per run.
 - `samenhang-checks-rollen/AC-1` noemt nu alleen de delen van `gate:slow` als uitzondering; die uitzondering geldt voortaan
   voor de delen van elke verplichte check met een samenvattende job.
