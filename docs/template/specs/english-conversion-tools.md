@@ -307,15 +307,14 @@ Deel E — glossary check (B4)
 
 - **english-conversion-tools/AC-16** — Given a glossary with one Dutch term mapped to two English terms, when the
   `glossary` strict channel runs, then it is red; and given a `token` entry in the rename map without a glossary row, it
-  is red. Toets: `test/scripts/glossary.test.ts` (nieuw)
+  is red. Toets: `test/scripts/glossary.test.ts`
 - **english-conversion-tools/AC-17** — Given an added line against the merge-base that uses a rejected translation from
   the glossary's optional third column "Avoid" outside a code span, when the channel runs, then it is red with the
   frozen term; the same word in an unchanged line, in `docs/glossary.md` or in a code span is not reported. Toets:
-  `test/scripts/glossary.test.ts` (nieuw)
+  `test/scripts/glossary.test.ts`
 - **english-conversion-tools/AC-27** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) with a rejected glossary term in an added line, or without `docs/glossary.md`, when the
   `glossary` strict channel runs, then it returns no hit and throws no error. Toets: `test/scripts/glossary.test.ts`
-  (nieuw)
 
 Deel F — parser keyword scan
 

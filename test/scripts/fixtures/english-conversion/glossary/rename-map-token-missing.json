@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "entries": [
+    { "kind": "token", "old": "eigenaar", "new": "owner", "state": "planned" },
+    { "kind": "token", "old": "werkplaats", "new": "workshop", "state": "planned" }
+  ]
+}
