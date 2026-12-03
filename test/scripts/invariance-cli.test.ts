@@ -1,9 +1,13 @@
 // Tests for the range CLI `node scripts/kit/invariance.mjs <base>..<head> [--require-trailer] [--one-kind]` of
-// docs/template/specs/english-conversion-tools.md, deel C: AC-14, AC-21, AC-22, AC-29, AC-30. Each test builds a
+// docs/template/specs/english-conversion-tools.md, deel C: AC-14, AC-21, AC-22, AC-29, AC-30, AC-31, AC-32. Each test builds a
 // temporary git repo and spawns the CLI in it. The API and the exact output lines are pinned in
 // test/scripts/invariance-kit.ts (header). A missing CLI fails on the assertion in `runCli`.
+import { spawnSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { git } from '../rails/schaduw-kit.ts';
 import {
   cleanUp,
   commit,
@@ -262,5 +266,95 @@ describe('english-conversion-tools/AC-30: --one-kind', () => {
     const run = mixed('docs');
     expect(run.status, run.output).toBe(0);
     expect(run.output).not.toContain('one invariance kind per PR');
+  });
+});
+
+describe('english-conversion-tools/AC-31: merge commits and the first-parent line', () => {
+  /**
+   * A base with a source file and a test file. Branch `feature` gets a `comments` commit, branch `upstream` gets a commit
+   * that removes an `it` from the test file and adds a .yml file, then `feature` merges `upstream` (no conflict). With
+   * `evil`, the merge result also writes a file that neither parent holds. Returns the range from the fork point.
+   */
+  function merged(evil: boolean): { dir: string; range: string; mergeSha: string } {
+    const comment = scenario('commentPure');
+    const tests = scenario('testRemoved');
+    const dir = makeRepo({ [comment.path]: text(comment.old), [tests.path]: text(tests.old) }, f.map);
+    const base = rev(dir);
+    git(dir, undefined, 'switch', '-q', '-c', 'upstream');
+    commit(
+      dir,
+      { write: { [tests.path]: text(tests.new), 'scripts/upstream.yml': 'a: 1\n' } },
+      'Invariance: none: upstream change',
+    );
+    git(dir, undefined, 'switch', '-q', '--detach', base);
+    git(dir, undefined, 'switch', '-q', '-c', 'feature');
+    commit(dir, { write: { [comment.path]: text(comment.new) } }, 'Invariance: comments: translate comments');
+    git(dir, undefined, 'merge', '-q', '--no-commit', '--no-ff', 'upstream');
+    if (evil) writeFileSync(path.join(dir, 'src/evil.ts'), 'export const evil = 1;\n');
+    git(dir, undefined, 'add', '-A');
+    git(dir, undefined, 'commit', '-q', '-m', 'merge upstream');
+    const head = rev(dir);
+    return { dir, range: `${base}..${head}`, mergeSha: head.slice(0, 7) };
+  }
+
+  test('english-conversion-tools/AC-31: a clean merge of the base is not checked, also with --require-trailer', () => {
+    const { dir, range } = merged(false);
+    const run = runCli(dir, range, '--require-trailer');
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).not.toContain('A2');
+    expect(run.output).not.toContain('no check for this file type');
+    expect(run.output).not.toContain('missing Invariance trailer');
+  });
+
+  test('english-conversion-tools/AC-31: a merge whose result changes a file beyond its parents exits 1', () => {
+    const { dir, range, mergeSha } = merged(true);
+    const run = runCli(dir, range, '--require-trailer');
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${mergeSha}: merge commit changes files beyond its parents`);
+  });
+});
+
+describe('english-conversion-tools/AC-32: non-ASCII paths and usage errors', () => {
+  test('english-conversion-tools/AC-32: a test file at a non-ASCII path that loses an `it` exits 1 naming A2', () => {
+    const s = scenario('testRemoved');
+    const file = 'test/één.test.ts';
+    const dir = makeRepo({ [file]: text(s.old) }, f.map);
+    const sha = commit(dir, { write: { [file]: text(s.new) } }, 'Invariance: none: reason');
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(line(sha, file, 'A2'));
+  });
+
+  test('english-conversion-tools/AC-32: an unknown option exits 2 with `check:invariance: unknown option <option>`', () => {
+    const s = scenario('commentPure');
+    const dir = makeRepo({ [s.path]: text(s.old) }, f.map);
+    commit(dir, { write: { [s.path]: text(s.new) } }, 'Invariance: comments: translate comments');
+    const run = runCli(dir, rangeFromBase(dir), '--require-trailers');
+    expect(run.status, run.output).toBe(2);
+    expect(run.output).toContain('check:invariance: unknown option --require-trailers');
+  });
+
+  test('english-conversion-tools/AC-32: a second positional word exits 2', () => {
+    const s = scenario('commentPure');
+    const dir = makeRepo({ [s.path]: text(s.old) }, f.map);
+    commit(dir, { write: { [s.path]: text(s.new) } }, 'Invariance: comments: translate comments');
+    const run = runCli(dir, rangeFromBase(dir), 'extra');
+    expect(run.status, run.output).toBe(2);
+  });
+
+  // The base is an unrelated root, so the range holds the root commit of the other line, whose parent does not exist.
+  test('english-conversion-tools/AC-32: a commit in the range whose parent cannot be read exits 2', () => {
+    const s = scenario('commentPure');
+    const dir = makeRepo({ [s.path]: text(s.old) }, f.map);
+    const root = rev(dir);
+    commit(dir, { write: { [s.path]: text(s.new) } }, 'Invariance: comments: translate comments');
+    const head = rev(dir);
+    git(dir, undefined, 'switch', '-q', '--orphan', 'other');
+    git(dir, undefined, 'commit', '-q', '--allow-empty', '-m', 'unrelated root');
+    const unrelated = rev(dir);
+    const run = runCli(dir, `${unrelated}..${head}`);
+    expect(run.status, run.output).toBe(2);
+    expect(run.output).toContain(`check:invariance: cannot read the parent of ${root.slice(0, 7)}`);
+    expect(spawnSync('git', ['rev-parse', `${root}^`], { cwd: dir }).status).not.toBe(0);
   });
 });

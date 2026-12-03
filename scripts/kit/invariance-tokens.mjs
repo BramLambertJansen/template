@@ -97,6 +97,8 @@ function lex(text, { file, testNames = false }) {
   const visit = (node) => {
     if (testNames && isTestName(node)) {
       comments(node.pos);
+      // Only the text of a test name may change; the `${…}` expressions of a template stay tokens.
+      if (ts.isTemplateExpression(node)) for (const span of node.templateSpans) visit(span.expression);
       return;
     }
     const children = node.getChildren(source);

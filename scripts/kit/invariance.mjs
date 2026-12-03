@@ -43,15 +43,37 @@ export function trailerKind(message) {
   return KINDS.includes(kind) ? kind : { error: `unknown invariance kind "${kind}"` };
 }
 
-/** @param {string} sha @returns {Change[]} */
+/**
+ * The changed files of a commit against its parent, read with `-z` so a non-ASCII path stays unquoted; null when the
+ * parent cannot be read (a root commit or a shallow boundary).
+ * @param {string} sha
+ * @returns {Change[] | null}
+ */
 function changes(sha) {
-  return git(['diff', '-M', '--name-status', `${sha}^`, sha])
-    .out.split('\n')
-    .filter(Boolean)
-    .map((line) => {
-      const [status = '', from = '', to = from] = line.split('\t');
-      return { status, from, to };
-    });
+  const diff = git(['diff', '-M', '-z', '--name-status', `${sha}^`, sha]);
+  if (!diff.ok) return null;
+  const fields = diff.out.split('\u0000');
+  /** @type {Change[]} */
+  const list = [];
+  for (let i = 0; i < fields.length - 1;) {
+    const status = fields[i] ?? '';
+    const from = fields[i + 1] ?? '';
+    const pair = status.startsWith('R') || status.startsWith('C');
+    list.push({ status, from, to: pair ? (fields[i + 2] ?? '') : from });
+    i += pair ? 3 : 2;
+  }
+  return list;
+}
+
+/**
+ * A merge commit is checked only for what it adds itself: the files whose result differs from every parent
+ * (`git diff-tree --cc`), which is a conflict resolution that belongs in its own commit with a trailer (AC-31).
+ * @param {string} sha
+ * @returns {boolean}
+ */
+function mergeChangesFiles(sha) {
+  const diff = git(['diff-tree', '--cc', '-r', '--no-commit-id', '--name-only', '-z', sha]);
+  return !diff.ok || diff.out.split('\u0000').some(Boolean);
 }
 
 /**
@@ -108,6 +130,32 @@ function fileLines({ sha, short, kind, entries }, change) {
   return lines;
 }
 
+/** The number of parents of a commit. @param {string} sha */
+function parentCount(sha) {
+  return git(['rev-list', '--parents', '-n', '1', sha]).out.trim().split(/\s+/).length - 1;
+}
+
+/**
+ * The output of one commit: its lines, whether it is a usage error, and its kind (null without a trailer or for a merge).
+ * @param {string} sha
+ * @param {{ requireTrailer: boolean, entries: readonly Entry[] }} options
+ * @returns {{ lines: string[], usage: boolean, kind: string | null }}
+ */
+function commitReport(sha, { requireTrailer, entries }) {
+  const short = sha.slice(0, 7);
+  if (parentCount(sha) > 1) {
+    const evil = mergeChangesFiles(sha);
+    return { lines: evil ? [`${short}: merge commit changes files beyond its parents`] : [], usage: false, kind: null };
+  }
+  const kind = trailerKind(git(['log', '-1', '--format=%B', sha]).out);
+  if (kind !== null && typeof kind === 'object') return { lines: [`${short}: ${kind.error}`], usage: true, kind: null };
+  const changed = changes(sha);
+  if (changed === null) return { lines: [`check:invariance: cannot read the parent of ${short}`], usage: true, kind };
+  const lines = kind === null && requireTrailer ? [`${short}: missing Invariance trailer`] : [];
+  for (const change of changed) lines.push(...fileLines({ sha, short, kind, entries }, change));
+  return { lines, usage: false, kind };
+}
+
 /**
  * Checks a range; returns the output lines and whether a usage error occurred.
  * @param {string} range
@@ -115,7 +163,8 @@ function fileLines({ sha, short, kind, entries }, change) {
  * @returns {Report}
  */
 export function checkRange(range, { requireTrailer, oneKind, entries }) {
-  const list = git(['rev-list', '--reverse', range]);
+  // First-parent only: the commits a merge brings in from the base are not this branch's work (AC-31).
+  const list = git(['rev-list', '--first-parent', '--reverse', range]);
   if (!list.ok) return { lines: [`check:invariance: cannot read range ${range}`], usage: true };
   /** @type {string[]} */
   const lines = [];
@@ -123,25 +172,27 @@ export function checkRange(range, { requireTrailer, oneKind, entries }) {
   const kinds = [];
   let usage = false;
   for (const sha of list.out.split('\n').filter(Boolean)) {
-    const short = sha.slice(0, 7);
-    const kind = trailerKind(git(['log', '-1', '--format=%B', sha]).out);
-    if (kind !== null && typeof kind === 'object') {
-      lines.push(`${short}: ${kind.error}`);
-      usage = true;
-      continue;
-    }
-    if (kind === null && requireTrailer) lines.push(`${short}: missing Invariance trailer`);
-    if (kind !== null && kind !== 'none' && !kinds.includes(kind)) kinds.push(kind);
-    for (const change of changes(sha)) lines.push(...fileLines({ sha, short, kind, entries }, change));
+    const report = commitReport(sha, { requireTrailer, entries });
+    lines.push(...report.lines);
+    usage ||= report.usage;
+    if (report.kind !== null && report.kind !== 'none' && !kinds.includes(report.kind)) kinds.push(report.kind);
   }
   if (oneKind && kinds.length > 1) lines.push(`one invariance kind per PR: ${kinds.join(', ')}`);
   return { lines, usage };
 }
 
+const OPTIONS = Object.freeze(['--require-trailer', '--one-kind']);
+
 if (import.meta.main) {
   const args = process.argv.slice(2);
-  const range = args.find((arg) => !arg.startsWith('--'));
-  if (range === undefined || !range.includes('..')) {
+  const unknown = args.find((arg) => arg.startsWith('-') && !OPTIONS.includes(arg));
+  const positional = args.filter((arg) => !arg.startsWith('-'));
+  const range = positional[0];
+  if (unknown !== undefined) {
+    // A typo such as `--require-trailers` must not drop the requirement silently (AC-32).
+    console.error(`check:invariance: unknown option ${unknown}`);
+    process.exitCode = 2;
+  } else if (range === undefined || positional.length > 1 || !range.includes('..')) {
     console.error('usage: node scripts/kit/invariance.mjs <base>..<head> [--require-trailer] [--one-kind]');
     process.exitCode = 2;
   } else {

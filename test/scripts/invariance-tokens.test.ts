@@ -34,3 +34,21 @@ describe('english-conversion-tools/AC-10: A4 token compare', () => {
     expect(directiveLines.some((line) => line.startsWith('directive: '))).toBe(true);
   });
 });
+
+describe('english-conversion-tools/AC-29: A4 under test-names', () => {
+  const names = (old: string, next: string, file = 'test/a.test.ts') =>
+    loadChecks().then((checks) => checks.tokenCompare(`${old}\n`, `${next}\n`, { file, testNames: true }));
+
+  test('english-conversion-tools/AC-29: a changed `${...}` expression in a template test name is red', async () => {
+    const differences = await names('it(`x ${a}`, () => {});', 'it(`y ${b}`, () => {});');
+    expect(differences.length, 'a changed expression in the name is a token change').toBeGreaterThan(0);
+  });
+
+  test('english-conversion-tools/AC-29: a translated template test name with the same `${...}` expression is green', async () => {
+    expect(await names('it(`x ${a}`, () => {});', 'it(`y ${a}`, () => {});')).toEqual([]);
+  });
+
+  test('english-conversion-tools/AC-29: a translated `suite` name is green', async () => {
+    expect(await names("suite('naam', () => {});", "suite('name', () => {});")).toEqual([]);
+  });
+});
