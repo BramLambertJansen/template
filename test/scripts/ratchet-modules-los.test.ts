@@ -14,6 +14,7 @@ describe.each([
   'schaduw',
   'rename-map',
   'check-language',
+  'blame-ignore-revs',
 ])('%s los gedraaid', (naam) => {
   test('geeft geen groen maar verwijst naar pnpm ratchet', () => {
     const result = spawnSync(process.execPath, [`scripts/kit/${naam}.mjs`], { cwd: root, encoding: 'utf8' });
@@ -47,6 +48,8 @@ describe('importeren door de ratchet', () => {
     ['rename-map', ['renameMapViolations', 'aliasLines']],
     // GEWIJZIGD (english-conversion-tools/AC-8, AC-24): the spec adds the shadow runner module to the list.
     ['check-language', ['checkLanguage', 'extractUnits', 'perDirectory']],
+    // GEWIJZIGD (english-conversion-tools/AC-15, AC-26): the spec adds the blame-ignore module to the list.
+    ['blame-ignore-revs', ['blameIgnoreViolations']],
     ['schaduw', ['registerViolations', 'termijnViolations', 'termijnMeldingen', 'trefferMeldingen']],
   ])('%s importeren blijft stil met exit 0 en behoudt zijn exports', (naam, exports) => {
     const script = `const m = await import('./scripts/kit/${naam}.mjs'); console.log(JSON.stringify(${JSON.stringify(exports)}.filter((e) => typeof m[e] !== 'function')));`;

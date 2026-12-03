@@ -1,0 +1,6 @@
+# #1201 comments
+@HEAD@
+# #1202 comments
+0123456789abcdef0123456789abcdef01234567
+# #1203 comments
+@A@

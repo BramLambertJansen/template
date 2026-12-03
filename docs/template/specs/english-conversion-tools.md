@@ -296,10 +296,10 @@ Deel D — `.git-blame-ignore-revs`
 - **english-conversion-tools/AC-15** — Given a blame-ignore file with a short SHA, a duplicate SHA, a SHA without a
   preceding `# #<PR> <kind>` comment, or a SHA that is not reachable from the comparison base, when the
   `blame-ignore-revs` strict channel runs, then each is red, and the committed file is green. Toets:
-  `test/scripts/blame-ignore-revs.test.ts` (nieuw)
+  `test/scripts/blame-ignore-revs.test.ts`
 - **english-conversion-tools/AC-26** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) with an unreachable SHA in `.git-blame-ignore-revs`, when the `blame-ignore-revs` strict
-  channel runs, then it returns no hit and throws no error. Toets: `test/scripts/blame-ignore-revs.test.ts` (nieuw)
+  channel runs, then it returns no hit and throws no error. Toets: `test/scripts/blame-ignore-revs.test.ts`
 
 Deel E — glossary check (B4)
 
