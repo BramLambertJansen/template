@@ -1,0 +1,179 @@
+// Rename map of the English conversion (spec english-conversion-tools, deel A; ADR 0116; plan docs/english-conversion.md,
+// criterion C1). `.kit/rename-map.json` lists every planned Dutch → English name, one entry per rename. The strict
+// channel `rename-map` in `pnpm ratchet` checks its shape; `aliasLines` derives the R-id alias lines for
+// docs/normen-vervallen.md from the `rid-prefix` entries. Only in the template: in an app (no `onderhoud` in
+// .claude/gates.json, or no gates.json) the channel returns nothing, because an app has no rename map of its own.
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { isTemplate } from './template-release.mjs';
+
+export const RENAME_MAP = '.kit/rename-map.json';
+
+/** The closed set of entry kinds (spec english-conversion-tools, Datawijzigingen). */
+export const KINDS = Object.freeze([
+  'file',
+  'identifier',
+  'pnpm-script',
+  'cli-flag',
+  'subcommand',
+  'config-key',
+  'config-value',
+  'label',
+  'check',
+  'job',
+  'workflow',
+  'skill',
+  'agent',
+  'hook',
+  'rid-prefix',
+  'token',
+]);
+
+/** `planned`: only the old name exists; `both`: old and new are accepted (C2); `new-only`: the old name is gone. */
+export const STATES = Object.freeze(['planned', 'both', 'new-only']);
+
+/** @typedef {{ key: string, message: string }} Violation */
+/** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
+
+/** @param {string} root */
+function inTemplate(root) {
+  return existsSync(path.join(root, '.claude/gates.json')) && isTemplate(root);
+}
+
+/** @param {string} reason @param {string} kind @param {string} old @returns {Violation} */
+function violation(reason, kind, old) {
+  return { key: `rename-map:${reason}:${kind}:${old}`, message: `rename map: ${reason} (${kind} ${old})` };
+}
+
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
+function isObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Reads the map; a missing or malformed file gives `{ error }`, never a throw.
+ * @param {string} root
+ * @returns {{ entries: Entry[] } | { error: string }}
+ */
+export function readRenameMap(root) {
+  const file = path.join(root, RENAME_MAP);
+  if (!existsSync(file)) return { error: 'missing' };
+  /** @type {unknown} */
+  let data;
+  try {
+    data = JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return { error: 'not valid JSON' };
+  }
+  if (!isObject(data) || data['version'] !== 1 || !Array.isArray(data['entries'])) return { error: 'not version 1' };
+  /** @type {Entry[]} */
+  const entries = [];
+  for (const item of data['entries']) {
+    const entry = readEntry(item);
+    if (typeof entry === 'string') return { error: entry };
+    entries.push(entry);
+  }
+  return { entries };
+}
+
+/**
+ * One entry of the map, or the reason it is malformed.
+ * @param {unknown} item
+ * @returns {Entry | string}
+ */
+function readEntry(item) {
+  if (!isObject(item)) return 'entry is not an object';
+  const { kind, old, state, scope } = item;
+  const next = item['new'];
+  if (typeof kind !== 'string' || typeof old !== 'string' || typeof next !== 'string' || typeof state !== 'string')
+    return 'entry without kind, old, new or state';
+  if (old === '' || next === '') return 'entry with an empty name';
+  if (scope !== undefined && typeof scope !== 'string') return 'scope is not a string';
+  return scope === undefined ? { kind, old, new: next, state } : { kind, old, new: next, scope, state };
+}
+
+/** Same kind and scope: names only collide or chain within one namespace. @param {Entry} entry */
+const namespace = (entry) => `${entry.kind}\u0000${entry.scope ?? ''}`;
+
+/** @param {Entry} entry @returns {Violation[]} */
+function entryViolations(entry) {
+  if (!KINDS.includes(entry.kind)) return [violation('unknown kind', entry.kind, entry.old)];
+  /** @type {Violation[]} */
+  const found = [];
+  if (!STATES.includes(entry.state)) found.push(violation('unknown state', entry.kind, entry.old));
+  if (entry.old === entry.new) found.push(violation('old equals new', entry.kind, entry.old));
+  if (entry.kind === 'identifier' && (entry.scope ?? '') === '')
+    found.push(violation('identifier without scope', entry.kind, entry.old));
+  return found;
+}
+
+/** Follows old → new within one namespace; a chain that returns to its start is a cycle. @param {Entry[]} entries */
+function cycleViolations(entries) {
+  /** @type {Map<string, string>} */
+  const next = new Map();
+  for (const entry of entries)
+    if (entry.old !== entry.new) next.set(`${namespace(entry)}\u0000${entry.old}`, entry.new);
+  /** @type {Violation[]} */
+  const found = [];
+  for (const entry of entries) {
+    if (entry.old === entry.new) continue;
+    const prefix = `${namespace(entry)}\u0000`;
+    let current = entry.new;
+    for (let step = 0; step < entries.length; step += 1) {
+      if (current === entry.old) {
+        found.push(violation('cycle', entry.kind, entry.old));
+        break;
+      }
+      const following = next.get(prefix + current);
+      if (following === undefined) break;
+      current = following;
+    }
+  }
+  return found;
+}
+
+/**
+ * Strict channel `rename-map`: every entry has a known kind and state, `old` differs from `new`, an identifier has a
+ * scope, no `old` appears twice in one namespace, and no chain of renames is a cycle. Outside the template: `[]`.
+ * @param {string} root
+ * @returns {Violation[]}
+ */
+export function renameMapViolations(root) {
+  if (!inTemplate(root)) return [];
+  const map = readRenameMap(root);
+  if ('error' in map) return [violation(map.error, 'file', RENAME_MAP)];
+  /** @type {Violation[]} */
+  const found = [];
+  /** @type {Set<string>} */
+  const seen = new Set();
+  for (const entry of map.entries) {
+    found.push(...entryViolations(entry));
+    const key = `${namespace(entry)}\u0000${entry.old}`;
+    if (seen.has(key)) found.push(violation('duplicate old', entry.kind, entry.old));
+    seen.add(key);
+  }
+  return [...found, ...cycleViolations(map.entries)];
+}
+
+/**
+ * The alias lines for docs/normen-vervallen.md (R-DOC-07): one `- R-<OLD>-<n> → R-<NEW>-<n>` line per id whose prefix
+ * is a `rid-prefix` entry of the map, in input order. The prefixes come only from the map.
+ * @param {readonly string[]} ids
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function aliasLines(ids, root) {
+  const map = readRenameMap(root);
+  if ('error' in map) return [];
+  const prefixes = new Map(map.entries.filter((e) => e.kind === 'rid-prefix').map((e) => [e.old, e.new]));
+  return ids.flatMap((id) => {
+    const match = /^R-([A-Z]+)-(\d+)$/.exec(id);
+    const renamed = match === null ? undefined : prefixes.get(match[1] ?? '');
+    return match === null || renamed === undefined ? [] : [`- ${id} → R-${renamed}-${match[2] ?? ''}`];
+  });
+}
+
+if (import.meta.main) {
+  console.error('✗ rename-map runs only through the ratchet (strict channel): use `pnpm ratchet`.');
+  process.exitCode = 1;
+}

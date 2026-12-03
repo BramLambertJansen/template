@@ -179,13 +179,13 @@ Deel A — rename map (C1) and R-id aliases
 - **english-conversion-tools/AC-1** — Given a rename map with an unknown kind, an unknown state, a duplicate `old`, an
   entry with `old` equal to `new`, a cycle, or an `identifier` entry without `scope`, when the `rename-map` strict channel
   runs, then each case is red with its own message, and the committed map is green. Toets:
-  `test/scripts/rename-map.test.ts` (nieuw)
+  `test/scripts/rename-map.test.ts`
 - **english-conversion-tools/AC-2** — Given the `rid-prefix` entries, when `aliasLines(ids)` runs on a list of defined
   R-ids, then it returns exactly one `- R-<OLD>-<n> → R-<NEW>-<n>` line per id with a renamed prefix and none for an id
-  whose prefix is not in the map (for example `R-CODE-10`). Toets: `test/scripts/rename-map.test.ts` (nieuw)
+  whose prefix is not in the map (for example `R-CODE-10`). Toets: `test/scripts/rename-map.test.ts`
 - **english-conversion-tools/AC-23** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) and has no `.kit/rename-map.json`, when the `rename-map` strict channel runs, then it
-  returns no hit and throws no error. Toets: `test/scripts/rename-map.test.ts` (nieuw)
+  returns no hit and throws no error. Toets: `test/scripts/rename-map.test.ts`
 
 Deel B — `check:language` (D1, D3) and the parser keyword list
 

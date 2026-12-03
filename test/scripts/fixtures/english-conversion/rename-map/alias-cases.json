@@ -1,0 +1,30 @@
+{
+  "ids": [
+    "R-WERK-07",
+    "R-PRINC-01",
+    "R-LAAG-03",
+    "R-ROL-02",
+    "R-UIT-04",
+    "R-OPSL-01",
+    "R-FASE-02",
+    "R-CODE-10",
+    "R-DB-05"
+  ],
+  "expected": [
+    "- R-WERK-07 → R-WORK-07",
+    "- R-PRINC-01 → R-PRIN-01",
+    "- R-LAAG-03 → R-LAYER-03",
+    "- R-ROL-02 → R-ROLE-02",
+    "- R-UIT-04 → R-EXC-04",
+    "- R-OPSL-01 → R-STOR-01",
+    "- R-FASE-02 → R-PHASE-02"
+  ],
+  "subsetMap": {
+    "version": 1,
+    "entries": [
+      { "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "planned" },
+      { "kind": "file", "old": "PRINC", "new": "PRIN", "state": "planned" }
+    ]
+  },
+  "subsetExpected": ["- R-WERK-07 → R-WORK-07"]
+}

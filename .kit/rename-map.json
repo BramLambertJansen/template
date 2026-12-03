@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "entries": [
+    { "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "planned" },
+    { "kind": "rid-prefix", "old": "PRINC", "new": "PRIN", "state": "planned" },
+    { "kind": "rid-prefix", "old": "LAAG", "new": "LAYER", "state": "planned" },
+    { "kind": "rid-prefix", "old": "ROL", "new": "ROLE", "state": "planned" },
+    { "kind": "rid-prefix", "old": "UIT", "new": "EXC", "state": "planned" },
+    { "kind": "rid-prefix", "old": "OPSL", "new": "STOR", "state": "planned" },
+    { "kind": "rid-prefix", "old": "FASE", "new": "PHASE", "state": "planned" }
+  ]
+}

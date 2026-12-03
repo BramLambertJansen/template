@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "entries": [
+    { "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "planned" },
+    { "kind": "rid-prefix", "old": "PRINC", "new": "PRIN", "state": "planned" },
+    { "kind": "rid-prefix", "old": "LAAG", "new": "LAYER", "state": "planned" },
+    { "kind": "rid-prefix", "old": "ROL", "new": "ROLE", "state": "planned" },
+    { "kind": "rid-prefix", "old": "UIT", "new": "EXC", "state": "planned" },
+    { "kind": "rid-prefix", "old": "OPSL", "new": "STOR", "state": "planned" },
+    { "kind": "rid-prefix", "old": "FASE", "new": "PHASE", "state": "planned" },
+    { "kind": "file", "old": "scripts/kit/schaduw.mjs", "new": "scripts/kit/shadow.mjs", "state": "both" },
+    {
+      "kind": "identifier",
+      "old": "trefferMeldingen",
+      "new": "hitMessages",
+      "scope": "scripts/kit/schaduw.mjs",
+      "state": "new-only"
+    },
+    { "kind": "pnpm-script", "old": "ratchet:update", "new": "ratchet:refresh", "state": "planned" },
+    { "kind": "cli-flag", "old": "--schrijf", "new": "--write", "state": "planned" },
+    { "kind": "subcommand", "old": "pad", "new": "path", "state": "planned" },
+    { "kind": "config-key", "old": "onderhoud", "new": "maintenance", "state": "planned" },
+    { "kind": "config-value", "old": "eigenaar", "new": "owner", "state": "planned" },
+    { "kind": "label", "old": "besluit-pr", "new": "decision-pr", "state": "planned" },
+    { "kind": "check", "old": "schaduw-termijn", "new": "shadow-deadline", "state": "planned" },
+    { "kind": "job", "old": "toets", "new": "verify", "state": "planned" },
+    { "kind": "workflow", "old": "opleveren.yml", "new": "deliver.yml", "state": "planned" },
+    { "kind": "skill", "old": "migratie", "new": "migration", "state": "planned" },
+    { "kind": "agent", "old": "tester-nl", "new": "tester", "state": "planned" },
+    { "kind": "hook", "old": "rolhek", "new": "role-gate", "state": "planned" },
+    { "kind": "token", "old": "voorReview", "new": "beforeReview", "state": "planned" }
+  ]
+}
