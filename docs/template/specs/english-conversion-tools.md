@@ -133,7 +133,9 @@ n.v.t. — no database, no migration. New repository files only:
   and adds the literals the scan finds (AC-18).
 - `.kit/parser-dutch-words.json` (deel F, owner, 2026-12-03): `{ version: 1, words: string[] }`, the frozen Dutch words
   that make a single-word parser literal Dutch (`deels`, `gebouwd`, `GEWIJZIGD`), seeded from an independent audit of
-  every parser. Words that are also English or common in code (`open`, `trend`, `en`, `of`, `in`) are left out; such a
+  every parser. Every audit word is in this list or the glossary, or on the named exception list in
+  `test/scripts/parser-keywords-forms.test.ts`: words that are also English or common in code (`open`, `trend`, `en`,
+  `of`, `in`), left out here; such a
   keyword is listed by hand in `.kit/parser-keywords.json`, where the stale check still guards it.
 - `.kit/language-words.json` (deel B, owner, 2026-12-03): the detector's word lists, `{ version: 1, dutch: string[],
   english: string[] }` (function words only in that language). The detector source holds no Dutch word, so extending a
@@ -323,11 +325,12 @@ Deel F — parser keyword scan
 
 - **english-conversion-tools/AC-18** — Given a parser file with a new Dutch parser literal in any scanned form (a
   `/^Toets:/` regex, `new RegExp('…')`, a member of an array or `Set`, a string argument of a call that does not only
-  write output, `=== 'gebouwd'`, a `case` label, `'onderhoud' in x`, `x['naam']`, or a string constant), when the
+  write output, `=== 'gebouwd'`, a `case` label, `'onderhoud' in x`, `x['naam']`, or an UPPER_CASE string constant), when the
   `parser-keywords` strict channel runs, then each literal is red until it is in `.kit/parser-keywords.json`, a new Dutch
-  word beside a listed one is red, a listed literal that no longer occurs is red too, and an invalid entry, an unknown
-  class or a missing word list is red; and the committed file covers every keyword of the frozen independent audit
-  (`test/scripts/fixtures/english-conversion/parser-keywords-recall.json`). Toets:
+  word (a word of the lists) beside a listed one is red, a listed literal that no longer occurs is red too, and an invalid
+  entry, an unknown class or a missing word list is red; and the committed file covers every keyword of the frozen
+  independent audit (`test/scripts/fixtures/english-conversion/parser-keywords-recall.json`), where every audit word is a
+  word of the lists or on a named exception list of words that are also English. Toets:
   `test/scripts/parser-keywords.test.ts`
 - **english-conversion-tools/AC-28** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) with a Dutch parser literal missing from `.kit/parser-keywords.json`, when the
@@ -375,12 +378,12 @@ Deel F — parser keyword scan
 - `.kit/schaduw.json`: one row (deel B). While in shadow the rulebook does not name the check (R-PRINC-10).
 - `.kit/parser-keywords.json`: created by deel B from risk map item 1; deel F regenerates it with
   `node scripts/kit/parser-keywords.mjs --write`. That adds the Dutch literals the scan finds (the file grows from 116
-  to 544 entries, five of them listed by hand because their words are also English: `⚠ open`, `\btrend\b`, `hard`,
-  `n\.v\.t\.`, `\ben\b|\bof\b`) and moves a hand-list entry listed under the wrong file to the file whose parser literal
+  to 546 entries, six of them listed by hand: `⚠ open`, `\btrend\b`, `hard`, `n\.v\.t\.`, `\ben\b|\bof\b`, whose words
+  are also English, and `repo-instellingen`, whose words a listed message of the same file already covers) and moves a hand-list entry listed under the wrong file to the file whose parser literal
   holds it. It drops the five hand-list literals that no parser holds as written (`Was:`, `Prompt:`, `Beginstand:`,
   `Criterium:`, `zonder <a>/3, met <b>/3`: comments, or labels built from parts). What counts as a parser literal and
   as Dutch: Randgevallen.
-- `.kit/parser-dutch-words.json` (deel F): new, 190 words from the audit.
+- `.kit/parser-dutch-words.json` (deel F): new, 191 words from the audit.
 - `docs/english-conversion.md`: tick the phase 1 boxes with evidence; deel B replaces risk map item 1 by a pointer to
   `.kit/parser-keywords.json`.
 - `docs/glossary.md` (deel E, owner, 2026-12-03): an optional third column "Avoid" with rejected translations; B4 is red

@@ -101,8 +101,8 @@ const SOURCES = [glossaryTerms(), frozenWords()];
 const WORD_ERRORS = SOURCES.flatMap((source) => ('error' in source ? [source.error] : []));
 const DUTCH = new Set(SOURCES.flatMap((source) => ('words' in source ? [...source.words] : [])));
 
-/** @param {string} word */
-const dutchWord = (word) => DUTCH.has(word);
+/** Whether a lowercase word is a Dutch word of the two lists (glossary terms or the frozen list). @param {string} word */
+export const dutchWord = (word) => DUTCH.has(word);
 
 /** @param {string} text */
 export function isDutchLiteral(text) {
@@ -316,8 +316,8 @@ function occurs(root, entry, cache) {
 /**
  * Whether a found literal is listed for its file: verbatim, or each of its Dutch words (glossary terms and the frozen
  * list) is in a literal listed for that file, so a known keyword inside a larger regex (`/^Toets:\s*(\S+)/`) is covered
- * and a new Dutch word beside it (`/^Toets:\s*(\S+) \(gedeeltelijk\)/`) is not. A literal that is Dutch only by the
- * detector, with no Dutch word of the lists, must be listed verbatim.
+ * and a new Dutch word (a word of the lists) beside it (`/^Toets:\s*(\S+) \(deels\)/`) is not. A word of neither list
+ * does not count. A literal that is Dutch only by the detector, with no Dutch word of the lists, must be listed verbatim.
  * @param {Literal} found
  * @param {readonly Entry[]} entries
  */

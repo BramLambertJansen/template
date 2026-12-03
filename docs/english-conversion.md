@@ -110,9 +110,11 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
       check `rename-map`); the lines themselves land in `docs/normen-vervallen.md` with the R-id rename.
 - [ ] `.git-blame-ignore-revs` for the mechanical commits.
 - [ ] Glossary check (B4).
-- [x] Parser keyword scan: every Dutch parser literal of `scripts/kit/*.mjs` and `rails/hooks/`, in the forms of
-      AC-18 of the spec, is in `.kit/parser-keywords.json`; the file covers the frozen independent audit of every parser
-      (`test/scripts/parser-keywords.test.ts`, check `parser-keywords`). Property names written as identifiers are not
+- [x] Parser keyword scan: every parser literal of `scripts/kit/*.mjs` and `rails/hooks/` in the forms of AC-18 of
+      the spec whose words the detector or the word lists call Dutch is covered by `.kit/parser-keywords.json`; the
+      file covers the frozen independent audit of every parser, and every audit word is in the word lists or a named
+      exception (`test/scripts/parser-keywords-forms.test.ts`, check `parser-keywords`). Coverage is per word, so a
+      keyword whose words a listed message of the same file holds needs a hand entry. Property names written as identifiers are not
       scanned: the rename map renames them. Regenerate with `node scripts/kit/parser-keywords.mjs --write`; a new
       Dutch keyword word goes in `.kit/parser-dutch-words.json`.
 

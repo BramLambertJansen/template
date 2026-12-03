@@ -2162,6 +2162,11 @@
       "class": "document"
     },
     {
+      "literal": "repo-instellingen",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "cli"
+    },
+    {
       "literal": "repo-instellingen niet te lezen: ",
       "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
@@ -2719,6 +2724,11 @@
     {
       "literal": "\\ben\\b|\\bof\\b",
       "file": "scripts/kit/zonder-prompt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "INSTELLINGEN_ONLEESBAAR",
+      "file": "scripts/kit/ruleset-controle.mjs",
       "class": "document"
     }
   ]

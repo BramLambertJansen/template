@@ -103,6 +103,8 @@ describe('english-conversion-tools/AC-18: the new forms', () => {
     ],
     ['=== with a Dutch string', "export const g = (s) => s === 'gebouwd';\n", ['gebouwd']],
     ['!== with a Dutch string', "export const g = (s) => s !== 'vervallen';\n", ['vervallen']],
+    ['== with a Dutch string', "export const g = (s) => s == 'goedgekeurd';\n", ['goedgekeurd']],
+    ['!= with a Dutch string', "export const g = (s) => s != 'geparkeerd';\n", ['geparkeerd']],
     [
       'a case label',
       "export const g = (s) => { switch (s) { case 'vervallen': return 1; default: return 0; } };\n",
@@ -225,6 +227,24 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
       for (const keyword of keywords) if (!covered.has(keyword)) missing.push(`${file}: ${keyword}`);
     }
     expect(missing).toEqual([]);
+  });
+
+  // Audit words that are also English or too common in code to be a Dutch word of the lists. A keyword that holds only
+  // such words is Dutch for the scan only through the detector, so it is listed by hand in the keyword file.
+  const ALSO_ENGLISH = ['begin', 'de', 'door', 'en', 'hard', 'in', 'of', 'op', 'open', 'toe', 'trend'];
+
+  test('english-conversion-tools/AC-18: every audit word is a Dutch word of the lists or a named exception', async () => {
+    const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');
+    expect(typeof mod['dutchWord'], 'parser-keywords.mjs does not export dutchWord').toBe('function');
+    const dutchWord = unsafeCast<(word: string) => boolean>(mod['dutchWord'], 'type checked above');
+    const audit = unsafeCast<{ files: Record<string, string[]> }>(
+      JSON.parse(readFileSync(RECALL, 'utf8')),
+      'frozen audit fixture',
+    );
+    const all = new Set(Object.values(audit.files).flat());
+    expect([...all].filter((word) => !dutchWord(word) && !ALSO_ENGLISH.includes(word))).toEqual([]);
+    // Every exception is a real audit word that the lists do not hold, so the exception list cannot go stale.
+    expect(ALSO_ENGLISH.filter((word) => !all.has(word) || dutchWord(word))).toEqual([]);
   });
 });
 
