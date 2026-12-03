@@ -103,6 +103,8 @@ describe('password hashing in the integration tests (test-password-hashing)', ()
     const change = await browser.post('/api/auth/change-password', {
       currentPassword: PASSWORD,
       newPassword: NEW_PASSWORD,
+      // Required by the auth hook (framework §6): a password change always revokes the other sessions.
+      revokeOtherSessions: true,
     });
     expect(change.status).toBe(200);
     expect((await signIn(t, email, NEW_PASSWORD)).status).toBe(200);
