@@ -13,7 +13,8 @@ Taken van de app (nummers vanaf 100) geeft `src/api/server.ts` als `jobs` aan `r
 `{ files }` krijgt (de `FileService` van `composeFiles`, dezelfde als `buildApp`; `src/core/api/server/compose.ts`,
 `ServerConfig.jobs`). De template registreert `files.delete-blobs` (nummer 100, `src/api/jobs/files.ts`) alleen als
 `files.available`: hij claimt per batch hooguit `FILE_DELETION_BATCH` sleutels uit `app.file_deletions` die minstens
-`FILE_LIMITS.uploadUrlTtlSeconds` in de wachtrij staan (`app.claim_file_deletions`), verwijdert de objecten buiten de transactie
+`FILE_LIMITS.uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS` in de wachtrij staan (`app.claim_file_deletions`; de som uit
+`deletionMinAgeSeconds`, bij opstart hooguit `MAX_FILE_URL_TTL_SECONDS`, files/AC-32), verwijdert de objecten buiten de transactie
 en rondt elke geslaagde delete af met `app.finish_file_deletion` (`db/migrations/20261202120000_file_deletion_jobs.sql`).
 
 ## Wat de log laat zien

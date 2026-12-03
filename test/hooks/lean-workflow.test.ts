@@ -143,6 +143,11 @@ function prePush(status: number) {
   const pnpm = path.join(dir, 'pnpm');
   writeFileSync(pnpm, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$CALLS_PATH"\nexit "$GATE_STATUS"\n');
   chmodSync(pnpm, 0o755);
+  // De hook draait `mise exec -- pnpm …`; een echte mise zet zijn eigen pnpm vóór deze stub in PATH. De nep-mise voert alleen
+  // het commando na `--` uit, zodat de stub hierboven telt.
+  const mise = path.join(dir, 'mise');
+  writeFileSync(mise, '#!/bin/sh\nwhile [ "$#" -gt 0 ] && [ "$1" != "--" ]; do shift; done\nshift\nexec "$@"\n');
+  chmodSync(mise, 0o755);
   const result = spawnSync(path.resolve('node_modules/.bin/lefthook'), ['run', 'pre-push', '--no-tty'], {
     cwd: dir,
     encoding: 'utf8',

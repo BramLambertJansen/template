@@ -102,6 +102,13 @@ Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding
 
 Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigenaarbesluit nodig heeft, zegt het item.
 
+- [ ] **Bestandsopslag: time-out op `delete`** (spec `bestandsopslag`; core). `createFileService` begrenst alleen `stat` met een time-out
+  (`src/core/api/storage/service.ts`). Een hangende `delete` houdt de taak `files.delete-blobs` op die instantie vast, tot een andere instantie
+  de sleutel na `FILE_DELETION_CLAIM_SECONDS` overneemt. **Werk:** een time-out op `delete` in de service, met een grens in `limits.ts`
+  en een specregel. Raakt core, dus eigenaarakkoord vooraf. **Klaar als:** een hangende `delete` geeft binnen de grens `STORAGE_UNAVAILABLE`
+  en de ronde gaat door (test).
+  aanleiding: review van #1110 (bestandsopslag deel C), eigenaarbesluit 2026-12-02
+
 - [x] **Focus naar de h1 na een routewissel naar een lazy route** (`/design-system`). De huidige `AppShell` (`routeKey` uit
   `resolvedLocation`, wachten op een zichtbare h1 met een MutationObserver, terugzetten als de focus verloren gaat) zet de focus op de h1;
   de e2e controleert het nu (bewijs `e2e/shell.spec.ts`, stuk 3f). De oorzaak van de eerdere `body`-focus is niet gevonden;

@@ -534,6 +534,61 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
   });
 });
 
+// --- AC-33: een token dat verloopt terwijl de body binnenkomt -----------------------------------------------------------------
+
+describe('files/AC-33: een token dat verloopt terwijl de body binnenkomt', () => {
+  // Een body die één volledige chunk levert (precies de ondertekende grootte) en daarna, vlak vóór het einde van de stream, de
+  // klok voorbij het einde van het token zet: bij de start van de PUT was het token nog geldig.
+  function expiringBody(r: Rig): ReadableStream<Uint8Array> {
+    let step = 0;
+    return new ReadableStream<Uint8Array>({
+      pull(controller) {
+        step += 1;
+        if (step === 1) {
+          controller.enqueue(bytes(SIZE));
+          return;
+        }
+        r.advance((UPLOAD_TTL + 1) * 1000);
+        controller.close();
+      },
+    });
+  }
+
+  test('files/AC-33: verloopt het token tijdens de body, dan 403 FORBIDDEN, geen object en een lege tijdelijke map', async () => {
+    const r = rig();
+    const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
+    const headers = new Headers({ 'content-type': PDF });
+
+    const response = await r.app.fetch(
+      new Request(signed.url, { method: signed.method, headers, body: expiringBody(r), duplex: 'half' }),
+    );
+
+    await expectError(response, 403, 'FORBIDDEN');
+    expect(await r.storage.stat(KEY_X)).toBeNull();
+    expect(readdirSync(path.join(r.dir, '.tmp'))).toStrictEqual([]);
+    expect(filesIn(r.dir)).toStrictEqual([]);
+  });
+
+  test('files/AC-33: blijft het token geldig tot het einde van de body, dan slaagt dezelfde PUT (controle op de test zelf)', async () => {
+    const r = rig();
+    const signed = r.storage.createUploadUrl(upload(KEY_X, SIZE));
+    const headers = new Headers({ 'content-type': PDF });
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(bytes(SIZE));
+        controller.close();
+      },
+    });
+
+    const response = await r.app.fetch(
+      new Request(signed.url, { method: signed.method, headers, body, duplex: 'half' }),
+    );
+
+    expect(response.status).toBe(201);
+    expect(await r.storage.stat(KEY_X)).toStrictEqual({ sizeBytes: SIZE, contentType: PDF });
+  });
+});
+
 // --- stat: leesfouten zijn geen "ontbreekt" ---------------------------------------------------------------------------------
 
 describe('files/AC-1: stat op de lokale adapter', () => {

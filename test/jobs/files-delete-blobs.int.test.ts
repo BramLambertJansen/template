@@ -9,7 +9,7 @@ import { MIN_APP_JOB_KEY } from '../../src/core/api/jobs/lock.ts';
 import { runJobsOnce } from '../../src/core/api/jobs/index.ts';
 import { createFileService, defineFileStorage, type FileService } from '../../src/core/api/storage/index.ts';
 import { MAX_FILE_URL_TTL_SECONDS } from '../../src/core/shared/limits.ts';
-import { FILE_LIMITS } from '../../src/shared/limits.ts';
+import { FILE_DELETION_MARGIN_SECONDS, FILE_LIMITS } from '../../src/shared/limits.ts';
 import { createLocalFiles, type LocalFiles } from '../support/files.ts';
 import { gate, required, sleep } from './harness.ts';
 
@@ -26,8 +26,10 @@ const withJob = createWithJob(jobsPool);
 const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 2 });
 const files: LocalFiles = createLocalFiles('http://localhost:5173');
 const TASK = 'files.delete-blobs';
-// Een queued_at ver genoeg terug: ruim boven uploadUrlTtlSeconds.
-const OLD = FILE_LIMITS.uploadUrlTtlSeconds + 3600;
+// De wachttijd van files.delete-blobs: de URL-termijn plus de marge (files/AC-32).
+const WAIT = FILE_LIMITS.uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS;
+// Een queued_at ver genoeg terug: ruim boven WAIT.
+const OLD = WAIT + 3600;
 
 // De echte adapter van de lokale opslag met een telling van delete per sleutel en een korte pauze, zodat twee runners elkaar
 // werkelijk tegenkomen. Zonder pauze is een race niet te onderscheiden van twee ronden na elkaar.
@@ -210,28 +212,34 @@ describe('files.delete-blobs: twee runners tegelijk (files/AC-26)', () => {
 });
 
 describe('files.delete-blobs: de wachttijd van een upload-URL (files/AC-32)', () => {
-  test('files/AC-32: een rij die korter dan uploadUrlTtlSeconds in de wachtrij staat wordt niet geclaimd en delete niet aangeroepen; daarna wel', async () => {
+  test('files/AC-32: een rij die korter dan uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS in de wachtrij staat wordt niet geclaimd en delete niet aangeroepen; daarna wel', async () => {
     const key = await enqueue(0);
+    const ageTo = (seconds: number) =>
+      migrator.query(
+        `update app.file_deletions set queued_at = pg_catalog.now() - $2 * interval '1 second' where storage_key = $1`,
+        [key, seconds],
+      );
 
     await runTask();
     expect(metered.deleted).not.toContain(key);
     expect(await exists(key)).toBe(true);
     expect(await rowOf(key)).toStrictEqual({ attempts: 0, claimed: false });
 
-    // Net binnen de termijn.
-    await migrator.query(
-      `update app.file_deletions set queued_at = pg_catalog.now() - $2 * interval '1 second' where storage_key = $1`,
-      [key, FILE_LIMITS.uploadUrlTtlSeconds - 10],
-    );
+    // Oud genoeg zonder marge (uploadUrlTtlSeconds + 5): zonder de marge zou hij nu opgepakt worden, met de marge niet.
+    await ageTo(FILE_LIMITS.uploadUrlTtlSeconds + 5);
+    await runTask();
+    expect(metered.deleted).not.toContain(key);
+    expect(await exists(key)).toBe(true);
+    expect(await rowOf(key)).toStrictEqual({ attempts: 0, claimed: false });
+
+    // Net binnen de termijn plus marge.
+    await ageTo(WAIT - 10);
     await runTask();
     expect(metered.deleted).not.toContain(key);
     expect(await rowOf(key)).toStrictEqual({ attempts: 0, claimed: false });
 
     // Net erna.
-    await migrator.query(
-      `update app.file_deletions set queued_at = pg_catalog.now() - $2 * interval '1 second' where storage_key = $1`,
-      [key, FILE_LIMITS.uploadUrlTtlSeconds + 5],
-    );
+    await ageTo(WAIT + 5);
     await runTask();
     expect(metered.deleted).toContain(key);
     expect(await exists(key)).toBe(false);

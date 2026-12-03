@@ -36,6 +36,13 @@ export const FILE_LIMITS = {
 // Opruimen van bestanden (spec bestandsopslag, deel C): de taak files.delete-blobs claimt per batch hooguit FILE_DELETION_BATCH
 // sleutels en houdt ze FILE_DELETION_CLAIM_SECONDS vast; een sleutel waarvan de delete faalt, komt na die lease terug (files/AC-25).
 // Dezelfde waarden staan vast in app.claim_file_deletions (db/migrations/20261202120000_file_deletion_jobs.sql; gelijkheidstest in
-// test/jobs/files-delete-blobs-limits.int.test.ts). De lease is ruim langer dan één batch deletes duurt.
+// test/jobs/files-delete-blobs-limits.int.test.ts). De lease is ruim langer dan één batch deletes duurt. Een sleutel wordt pas
+// geclaimd als hij minstens uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS in de wachtrij staat (files/AC-32).
 export const FILE_DELETION_BATCH = 100;
 export const FILE_DELETION_CLAIM_SECONDS = 600;
+
+// Marge bovenop uploadUrlTtlSeconds voordat files.delete-blobs een sleutel oppakt (spec bestandsopslag, deel C, files/AC-32).
+// Een provider controleert een upload-URL meestal alleen bij de start van de PUT: een upload die vlak vóór het verlopen begon,
+// kan daarna nog lopen; de marge dekt dat en klokverschil tussen app, database en opslag. De som mag niet boven
+// MAX_FILE_URL_TTL_SECONDS uit core (appJobs weigert dan bij opstart), dus uploadUrlTtlSeconds is met deze marge hooguit 600.
+export const FILE_DELETION_MARGIN_SECONDS = 300;

@@ -14,7 +14,7 @@ Bouwen in drie delen, elk een eigen PR in deze volgorde:
 |---|---|---|---|
 | **A — poort, route kit en lokale adapter** | `FileStorage` en `defineFileStorage` in core, `createFileService` (enige bron van `STORAGE_UNAVAILABLE`), contracttestsuite en de check die een adapter eraan koppelt, voor-stap in de route kit, lokale adapter met dev-route, harde grenzen, CSP-parameter, `format.bytes`, uploadfunctie in de API-client, `src/api/env.ts` | spec `goedgekeurd` | AC-1 t/m AC-6, AC-30, AC-31 (sleutelcontrole) |
 | **B — metadata, routes en scherm** | migratie `public.files`, `app.file_deletions` en de trigger, permissies, app-foutcodes, contract, routes, `/bestanden`, `Input`-variant | A | AC-7 t/m AC-23, AC-31 (contract) |
-| **C — opruimen** | eigen migratie met de functies van klasse `job`, taak `files.delete-blobs`, verlopen uploads via `app.purge_expired`, `ServerConfig.jobs` als functie | B, en de spec [achtergrondtaken](achtergrondtaken.md) `goedgekeurd` en deel C en D daarvan gebouwd (ST-03) | AC-24 t/m AC-29, AC-32 |
+| **C — opruimen** | eigen migratie met de functies van klasse `job`, taak `files.delete-blobs`, verlopen uploads via `app.purge_expired`, `ServerConfig.jobs` als functie | B, en de spec [achtergrondtaken](achtergrondtaken.md) `goedgekeurd` en deel C en D daarvan gebouwd (ST-03) | AC-24 t/m AC-29, AC-32, AC-33 |
 
 Deel C bouwt op `withJob`, `runJobsOnce`, klasse `job` en `app.purge_expired` uit de spec achtergrondtaken. Wijzigt die spec hun namen of vorm,
 dan volgt deze spec via een specwijziging (besluitroute). Alle drie de delen zijn gebouwd; een app gebruikt bestanden in productie pas met
@@ -77,9 +77,14 @@ elke app hergebruikt in plaats van opnieuw bedenkt.
 `claimed_until` leeg of verstreken is én `queued_at` minstens `p_min_age_seconds` geleden ligt, zet `claimed_until` en verhoogt `attempts`
 (`for update skip locked`; `p_limit` begrensd door een vaste bovengrens in de functie, `p_min_age_seconds` tussen 0 en
 `MAX_FILE_URL_TTL_SECONDS`), en `app.finish_file_deletion(p_key text)` verwijdert de rij. Regels in `db/tests/functies.sql`.
-De taak geeft `FILE_LIMITS.uploadUrlTtlSeconds` mee als `p_min_age_seconds`: een upload-URL die nog geldig was toen de rij verdween
-(een `pending`-rij verwijderd of verlopen), is dan verlopen vóór de taak het object verwijdert, zodat een late upload geen object zonder rij
-achterlaat (eigenaarbesluit 2026-11-29, na de review van deel B).
+De taak geeft `FILE_LIMITS.uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS` mee als `p_min_age_seconds`: een upload-URL die nog geldig
+was toen de rij verdween (een `pending`-rij verwijderd of verlopen), is dan verlopen vóór de taak het object verwijdert, zodat een late
+upload geen object zonder rij achterlaat (eigenaarbesluit 2026-11-29, na de review van deel B). De marge (`src/shared/limits.ts`, 300 s)
+dekt een upload die vóór het verlopen begon en nog loopt, en klokverschil tussen app, database en opslag (eigenaarbesluit 2026-12-02, na
+de Codex-review van deel C). De som komt uit een pure functie `deletionMinAgeSeconds(uploadUrlTtlSeconds, marginSeconds)` in
+`src/api/jobs/files.ts`, die gooit boven `MAX_FILE_URL_TTL_SECONDS`. `appJobs` roept hem altijd aan, ook zonder adapter, zodat een te
+grote som een opstartfout is (AC-32). Wat een
+upload na de marge nog neerzet, blijft buiten deze spec: objecten zonder rij worden niet opgespoord.
 
 **Registratie van de taak** (deel C; eigenaarbesluit 2026-11-29): `ServerConfig.jobs` in core mag ook een functie zijn die
 `{ files }` krijgt (de `FileService` die `composeFiles` maakt, of geen bij een app zonder `files`) en de lijst taken teruggeeft; een lijst
@@ -183,7 +188,10 @@ ze gelijk zijn (zoals bij de audit log). App-waarden in `src/shared/limits.ts` a
 | `pageSize` | het bestaande `DEFAULT_PAGE_SIZE` uit core |
 
 `createApp` weigert bij opstart een waarde boven een harde grens (ook een URL-termijn boven `MAX_FILE_URL_TTL_SECONDS`), een lege
-`allowedTypes` bij een geconfigureerde adapter, en `pendingTtlSeconds ≤ uploadUrlTtlSeconds`.
+`allowedTypes` bij een geconfigureerde adapter, en `pendingTtlSeconds ≤ uploadUrlTtlSeconds`. Daarnaast staat in `src/shared/limits.ts`
+`FILE_DELETION_MARGIN_SECONDS` (`300`): de marge bovenop `uploadUrlTtlSeconds` voordat `files.delete-blobs` een sleutel oppakt (deel C).
+`appJobs` weigert bij opstart `uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS > MAX_FILE_URL_TTL_SECONDS` (AC-32); met de
+standaardmarge mag `uploadUrlTtlSeconds` dus hooguit 600 zijn.
 
 **Lokale adapter en dev-route** (deel A, ADR 0060 punt 6):
 - URL's: absoluut op `APP_ORIGIN` (`<APP_ORIGIN>/api/dev/files/<token>`); Vite stuurt `/api` door naar de API. Zo blijft `connect-src`
@@ -194,7 +202,9 @@ ze gelijk zijn (zoals bij de audit log). App-waarden in `src/shared/limits.ts` a
 - Levensduur: `uploadUrlTtlSeconds` voor PUT, `downloadUrlTtlSeconds` voor GET, nooit boven `MAX_FILE_URL_TTL_SECONDS`.
 - PUT: ongeldig, verlopen of ander type of andere sleutel dan het token → `FORBIDDEN`; leest de body als stream en breekt af zodra hij de
   grootte uit het token overschrijdt (`PAYLOAD_TOO_LARGE`); schrijft naar een tijdelijk bestand en hernoemt pas bij de exacte grootte;
-  bestaat het object al → `ALREADY_EXISTS` (write-once, ook na `complete`).
+  is het token verlopen terwijl de body binnenkwam, dan `FORBIDDEN` en geen object (de controle staat vlak vóór het hernoemen, AC-33);
+  bestaat het object al → `ALREADY_EXISTS` (write-once, ook na `complete`). Een provider-adapter controleert het token meestal alleen bij
+  de start van de PUT; daarvoor is de marge bij het opruimen (deel C).
 - GET: ongeldig of verlopen token → `FORBIDDEN`, geen object → `NOT_FOUND`; anders `Content-Disposition: attachment` met de naam uit het
   token, `Content-Type: application/octet-stream`, `X-Content-Type-Options: nosniff` en `Content-Security-Policy: sandbox`.
 - Opslagmap: env `FILES_LOCAL_DIR` in het nieuwe `src/api/env.ts` (via `readEnv` uit core), optioneel, standaard
@@ -210,6 +220,11 @@ preview) gebruikt altijd de lokale adapter en geeft dus niets extra mee.
 nieuwe check `pnpm check:storage-adapters` (in `gate:fast`) vindt elk `defineFileStorage(`-gebruik buiten testbestanden en faalt als er geen
 testbestand is dat `fileStorageContract` op die adapter draait. De check heeft fixtures die falen: een adapter zonder suite, een suite op
 een andere adapter, een re-export onder een andere naam.
+
+## Koppeling
+
+n.v.t. — de template roept geen externe dienst aan: de lokale adapter schrijft naar schijf. Een productieadapter bouwt een app zelf, met
+de provider in een app-ADR (`docs/operations/opslag-adapter.md`).
 
 ## Kopieer de vorm van
 
@@ -359,16 +374,23 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
 - **files/AC-29** — Gegeven geen adapter, dan registreert de API de taak `files.delete-blobs` niet; met een adapter wel. `ServerConfig.jobs`
   als functie krijgt de `FileService` van `composeFiles`; als lijst werkt hij als voorheen (core-test, R-ARCH-02).
   Toets: `src/core/api/server/compose-jobs.test.ts`, `test/jobs/files-delete-blobs.int.test.ts`.
-- **files/AC-32** — Gegeven een rij in `app.file_deletions` met `queued_at` korter dan `uploadUrlTtlSeconds` geleden, wanneer
-  `files.delete-blobs` draait, dan claimt hij hem niet en roept hij `delete` niet aan; na die termijn wel. `app.claim_file_deletions`
-  weigert een `p_min_age_seconds` buiten 0 t/m `MAX_FILE_URL_TTL_SECONDS`.
-  Toets: `test/jobs/files-delete-blobs.int.test.ts`, `db/tests/file_deletions.sql`.
+- **files/AC-32** — Gegeven een rij in `app.file_deletions` met `queued_at` korter dan `uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS`
+  geleden, wanneer `files.delete-blobs` draait, dan claimt hij hem niet en roept hij `delete` niet aan; na die termijn wel. `app.claim_file_deletions`
+  weigert een `p_min_age_seconds` buiten 0 t/m `MAX_FILE_URL_TTL_SECONDS`. Is `uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS`
+  groter dan `MAX_FILE_URL_TTL_SECONDS`, dan gooit `deletionMinAgeSeconds` en daarmee `appJobs` bij het registreren, met of zonder
+  adapter (opstartfout, niet pas in de eerste ronde); gelijk aan de grens mag.
+  Toets: `test/jobs/files-delete-blobs.int.test.ts`, `db/tests/file_deletions.sql`, `src/api/jobs/files.test.ts`,
+  `src/api/jobs/index.test.ts`.
+- **files/AC-33** — Gegeven een PUT naar de lokale adapter met een token dat geldig is bij de start, wanneer het token verloopt voordat de
+  body binnen is, dan 403 `FORBIDDEN`, bestaat er geen object onder de sleutel en blijft er niets achter in de tijdelijke map.
+  Toets: `src/core/api/storage/local.test.ts`.
 
 ## Randgevallen
 
 | Situatie | Gedrag | Foutcode |
 |---|---|---|
 | Upload-URL verlopen vóór de upload | adapter weigert; `complete` vindt geen object | `FILE_UPLOAD_INCOMPLETE` |
+| Upload-URL verloopt terwijl de body binnenkomt | lokale adapter weigert vóór het hernoemen (AC-33); bij een provider dekt de marge van deel C het | adapter `FORBIDDEN`; `complete` → `FILE_UPLOAD_INCOMPLETE` |
 | Upload binnen de URL-termijn, `complete` nooit aangeroepen | rij verloopt na `pendingTtlSeconds` (> URL-termijn), object via de wachtrij weg | — |
 | Afwijkende upload | rij blijft `pending`; gebruiker start een nieuwe upload; de oude verloopt | `FILE_UPLOAD_INCOMPLETE` |
 | Twee keer `complete` tegelijk | één zet `ready`, de ander raakt 0 rijen, leest opnieuw en geeft ook 200 | — |

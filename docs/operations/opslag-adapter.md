@@ -25,9 +25,10 @@ De template levert geen productieadapter; een app kiest een provider in een eige
 - **Download-headers**: de ondertekende GET zet `Content-Disposition: attachment` met `filename*` (RFC 6266),
   `Content-Type: application/octet-stream` en waar het kan `X-Content-Type-Options: nosniff` (response-header-overrides).
 - **Levenscyclus**: geen eigen verloopregel die objecten met een rij weghaalt; opruimen loopt via de wachtrij
-  `app.file_deletions`: de taak `files.delete-blobs` roept `delete` aan zodra een sleutel minstens `uploadUrlTtlSeconds` in de
-  wachtrij staat (`src/api/jobs/files.ts`, runbook `docs/operations/achtergrondtaken.md`). `delete` is idempotent: een
-  ontbrekend object is geen fout. Een regel voor onvoltooide multipart-uploads mag wel.
+  `app.file_deletions`: de taak `files.delete-blobs` roept `delete` aan zodra een sleutel minstens `uploadUrlTtlSeconds` plus
+  `FILE_DELETION_MARGIN_SECONDS` in de wachtrij staat (`src/api/jobs/files.ts`, runbook `docs/operations/achtergrondtaken.md`).
+  Een provider controleert de upload-URL meestal alleen bij de start van de PUT; een upload die vlak vóór het verlopen begon,
+  dekt die marge. `delete` is idempotent: een ontbrekend object is geen fout. Een regel voor onvoltooide multipart-uploads mag wel.
 - **Regio**: dezelfde regio als API en database (R-ARCH-06); vastleggen in de app-ADR.
 - **Toegang**: bucket privé, geen listing, geen publieke objecten, geen Storage-policies voor de browser (R-PROV-02). De
   smoketest bewijst dat een browsersessie zonder signed URL niets leest of schrijft.
