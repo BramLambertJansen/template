@@ -3175,6 +3175,36 @@
       "literal": "let op: ",
       "file": "scripts/kit/meting-trend.mjs",
       "class": "document"
+    },
+    {
+      "literal": "geaccepteerd",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervangen door",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorgesteld",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
     }
   ]
 }
