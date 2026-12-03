@@ -34,6 +34,7 @@ interface Samples {
   json: string;
   sql: string;
   english: string;
+  keywordNote: string;
 }
 interface ExceptionCase extends ExceptionEntry {
   ext: 'md' | 'json' | 'sql';
@@ -124,7 +125,7 @@ describe('english-conversion-tools/AC-7: closed exception list and per-directory
       // The parser keyword file must stay readable by the detector when it is the file under test.
       const insideText =
         entry.path === '.kit/parser-keywords.json'
-          ? JSON.stringify({ version: 1, entries: [], note: 'Dit bestand bevat een beschrijving van de werkwijze' })
+          ? JSON.stringify({ version: 1, entries: [], note: samples.keywordNote })
           : sample;
       const added = isDir ? `${entry.path}new-sample.${entry.ext}` : undefined;
       const repo = makeRepo({
