@@ -22,11 +22,11 @@ over de delen (`scripts/runner.sh:47`), en een andere waarde of `DB_DEEL` bij ee
 bewijst dat de delen samen precies het geheel dekken, zonder overlap. Een rood deel speel je lokaal na met dezelfde `--deel`,
 `UI_DEEL` of `DB_DEEL`.
 
-Playwright verdeelt hele bestanden over de delen, op aantal tests, niet op tijd. In de runner noemt het CI-log aan het eind
-van elk `ui:check`-deel de duur van elk e2e-bestand (`playwright.config.ts`, `reportSlowTests`). Zie je één deel duidelijk
-langer bezig, kijk dan welk bestand de tijd kost. Zijn de tests in dat bestand onafhankelijk (eigen account, eigen
-client-IP), dan verdeelt `test.describe.configure({ mode: 'parallel' })` ze per test over workers en delen, zoals in
-`e2e/app-thema.spec.ts` en `e2e/design-system-coverage.spec.ts`.
+Playwright splits the e2e suite over the parts by test count, not by time. In the runner, the CI log of each `ui:check`
+part ends with the duration of each e2e file (`playwright.config.ts`, `reportSlowTests`); files in parallel mode are not
+listed. If one part takes clearly longer, look at which file costs the time. If the tests in that file are independent
+(own account, own client IP), `test.describe.configure({ mode: 'parallel' })` lets the workers of the part share it, as
+in `e2e/app-thema.spec.ts` and `e2e/design-system-coverage.spec.ts`.
 
 ## test:db: alle rode diensten in één ronde
 
