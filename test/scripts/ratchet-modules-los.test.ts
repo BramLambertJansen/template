@@ -49,7 +49,8 @@ describe('importeren door de ratchet', () => {
     // GEWIJZIGD (english-conversion-tools/AC-8, AC-24): the spec adds the shadow runner module to the list.
     ['check-language', ['checkLanguage', 'extractUnits', 'perDirectory']],
     // GEWIJZIGD (english-conversion-tools/AC-16, AC-17, AC-27): the spec adds the glossary module to the list.
-    ['glossary', ['glossaryViolations', 'glossaryRows']],
+    // GEWIJZIGD (english-conversion-tools/AC-17): glossary.mjs also exports parseAdded (the diff parser, unit-tested).
+    ['glossary', ['glossaryViolations', 'glossaryRows', 'parseAdded']],
     ['schaduw', ['registerViolations', 'termijnViolations', 'termijnMeldingen', 'trefferMeldingen']],
   ])('%s importeren blijft stil met exit 0 en behoudt zijn exports', (naam, exports) => {
     const script = `const m = await import('./scripts/kit/${naam}.mjs'); console.log(JSON.stringify(${JSON.stringify(exports)}.filter((e) => typeof m[e] !== 'function')));`;

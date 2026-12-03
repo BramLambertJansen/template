@@ -89,28 +89,51 @@ function tokenViolations(root, rows) {
     .map((entry) => violation(`token:${entry.old}`, `${RENAME_MAP}: token "${entry.old}" has no row in ${GLOSSARY}`));
 }
 
+/** @typedef {{ file: string, line: number, text: string }} Added */
+
 /**
- * The lines added between the base and the working tree, with their new line numbers.
- * @param {string} root
- * @param {string} basis
- * @returns {{ file: string, line: number, text: string }[]}
+ * The added lines of a `--unified=0` diff. A `+++ ` line is a file header only outside a hunk: inside one it is an added
+ * line that starts with `++`. Each hunk header says how many lines it adds.
+ * @param {string} diff
+ * @returns {Added[]}
  */
-function addedLines(root, basis) {
-  const r = spawnSync('git', ['diff', '-M', '--unified=0', '--no-color', '--no-ext-diff', basis, '--'], {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  /** @type {{ file: string, line: number, text: string }[]} */
+export function parseAdded(diff) {
+  /** @type {Added[]} */
   const lines = [];
   let file = '';
   let next = 0;
-  for (const raw of (r.stdout ?? '').split('\n')) {
-    if (raw.startsWith('+++ ')) file = raw === '+++ /dev/null' ? '' : raw.slice(6);
-    else if (raw.startsWith('@@')) next = Number(/\+(\d+)/.exec(raw)?.[1] ?? '0');
-    else if (raw.startsWith('+') && file !== '') lines.push({ file, line: next++, text: raw.slice(1) });
+  let remaining = 0;
+  for (const raw of diff.replaceAll('\r\n', '\n').split('\n')) {
+    if (remaining > 0 && raw.startsWith('+')) {
+      if (file !== '') lines.push({ file, line: next, text: raw.slice(1) });
+      next += 1;
+      remaining -= 1;
+    } else if (raw.startsWith('@@')) {
+      const hunk = /\+(\d+)(?:,(\d+))?/.exec(raw);
+      next = Number(hunk?.[1] ?? '0');
+      remaining = Number(hunk?.[2] ?? '1');
+    } else if (remaining === 0 && raw.startsWith('+++ '))
+      file = raw === '+++ /dev/null' ? '' : raw.slice(6).replace(/\t$/, '');
   }
   return lines;
+}
+
+/**
+ * The lines added between the base and the working tree, or why git could not give them. A failed or cut-off diff is
+ * red, never an empty diff.
+ * @param {string} root
+ * @param {string} basis
+ * @returns {{ lines: Added[] } | { error: string }}
+ */
+function addedLines(root, basis) {
+  const r = spawnSync(
+    'git',
+    ['-c', 'core.quotePath=false', 'diff', '-M', '--unified=0', '--no-color', '--no-ext-diff', basis, '--'],
+    { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
+  );
+  if (r.error !== undefined) return { error: r.error.message };
+  if (r.status !== 0) return { error: (r.stderr || `exit ${String(r.status)}`).trim().split('\n')[0] ?? '' };
+  return { lines: parseAdded(r.stdout) };
 }
 
 /** Avoid terms in added lines outside code spans. @param {string} root @param {readonly Row[]} rows */
@@ -119,7 +142,9 @@ function avoidViolations(root, rows) {
   if (avoiding.length === 0) return [];
   const { basis } = vergelijkingsbasis(root);
   if (basis === null) return [violation('no-base', 'glossary: no comparison base (git fetch origin main)')];
-  return addedLines(root, basis)
+  const added = addedLines(root, basis);
+  if ('error' in added) return [violation('git-diff', `glossary: git diff failed (${added.error})`)];
+  return added.lines
     .filter(({ file }) => file !== GLOSSARY)
     .flatMap(({ file, line, text }) => {
       const prose = text.replace(CODESPAN, ' ');
@@ -127,7 +152,7 @@ function avoidViolations(root, rows) {
         .filter(({ pattern }) => pattern.test(prose))
         .map(({ row, term }) =>
           violation(
-            `avoid:${file}:${String(line)}:${term}`,
+            `avoid:${file}:${String(line)}:${term}:${bare(row.dutch)}`,
             `${file}:${String(line)}: "${term}" is not the frozen translation of "${row.dutch}"; use "${row.english}"`,
           ),
         );

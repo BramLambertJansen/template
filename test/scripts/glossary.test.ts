@@ -49,6 +49,7 @@ interface Violation {
 }
 interface GlossaryModule {
   glossaryViolations: (root: string) => Violation[] | Promise<Violation[]>;
+  parseAdded: (diff: string) => { file: string; line: number; text: string }[];
 }
 
 async function load(): Promise<GlossaryModule> {
@@ -173,6 +174,32 @@ describe('english-conversion-tools/AC-16: glossary consistency', () => {
   test('english-conversion-tools/AC-16: glossary is a strict channel of the ratchet', () => {
     expect(Object.keys(strikt)).toContain('glossary');
   });
+
+  describe.each([
+    ['a missing rename map', undefined],
+    ['a rename map that is not valid JSON', '{ "version": 1, "entries": [ '],
+  ])('with %s next to a P4 conflict and an avoid hit', (_naam, map) => {
+    test('english-conversion-tools/AC-16: no token violation, no throw, P4 and avoid still reported', async () => {
+      const dir = repo({
+        base: {
+          [GLOSSARY]: fixture('avoid-and-conflict.md'),
+          ...(map === undefined ? {} : { '.kit/rename-map.json': map }),
+        },
+        head: { 'docs/new.md': 'The proprietor signs.\n' },
+      });
+      if (map === undefined) rmSync(path.join(dir, '.kit/rename-map.json'));
+      const violations = await Promise.resolve().then(() => run(dir));
+      expect(violations.filter((v) => v.key.startsWith('glossary:token') || v.message.includes('rename-map'))).toEqual(
+        [],
+      );
+      expect(messages(violations)).toEqual(
+        [
+          `${GLOSSARY}:6: "eigenaar" has two translations: "owner" and "holder"`,
+          avoidMessage('docs/new.md', 1, 'proprietor'),
+        ].toSorted(),
+      );
+    });
+  });
 });
 
 describe('english-conversion-tools/AC-17: avoid terms in added lines', () => {
@@ -256,12 +283,118 @@ describe('english-conversion-tools/AC-17: avoid terms in added lines', () => {
     expect(await run(dir)).toEqual([]);
   });
 
+  test('english-conversion-tools/AC-17: a failing git diff is red with glossary:git-diff, not an empty diff', async () => {
+    const dir = repo({
+      base: { [GLOSSARY]: fixture('avoid.md'), 'docs/notes.md': NOTES },
+      head: { 'docs/notes.md': `${NOTES}The proprietor signs the file.\n` },
+    });
+    const probe = spawnSync('git', ['rev-parse', 'origin/main:docs/notes.md'], { cwd: dir, encoding: 'utf8' });
+    const blob = probe.stdout.trim();
+    expect(blob).toMatch(/^[0-9a-f]{40,64}$/);
+    const loose = path.join(dir, '.git/objects', blob.slice(0, 2), blob.slice(2));
+    expect(existsSync(loose), 'base blob is a loose object').toBe(true);
+    rmSync(loose, { force: true });
+    const violations = await run(dir);
+    expect(violations.map((v) => v.key)).toEqual(['glossary:git-diff']);
+    expect(violations[0]?.message).toMatch(/^glossary: git diff failed \(.+\)$/);
+  });
+
+  test('english-conversion-tools/AC-17: a non-ASCII path is reported unquoted', async () => {
+    const dir = repo({
+      base: { [GLOSSARY]: fixture('avoid.md') },
+      head: { 'docs/café.md': 'The proprietor signs.\n' },
+    });
+    expect((await run(dir)).map((v) => v.message)).toEqual([avoidMessage('docs/café.md', 1, 'proprietor')]);
+  });
+
+  test('english-conversion-tools/AC-17: two rows with the same Avoid term give two violations with distinct keys', async () => {
+    const dir = repo({
+      base: { [GLOSSARY]: fixture('avoid-shared.md') },
+      head: { 'docs/new.md': 'The proprietor signs.\n' },
+    });
+    const violations = await run(dir);
+    expect(violations).toHaveLength(2);
+    expect(new Set(violations.map((v) => v.key)).size).toBe(2);
+    expect(violations.map((v) => v.key).toSorted()).toEqual([
+      'glossary:avoid:docs/new.md:1:proprietor:bezitter',
+      'glossary:avoid:docs/new.md:1:proprietor:eigenaar',
+    ]);
+    expect(messages(violations)).toEqual([
+      'docs/new.md:1: "proprietor" is not the frozen translation of "bezitter"; use "holder"',
+      'docs/new.md:1: "proprietor" is not the frozen translation of "eigenaar"; use "owner"',
+    ]);
+  });
+
   test('english-conversion-tools/AC-17: without a comparison base the channel is red, not skipped', async () => {
     const dir = repo({ base: { [GLOSSARY]: fixture('avoid.md') }, zonderOrigin: true });
     const violations = await run(dir);
     expect(violations.length).toBeGreaterThan(0);
     for (const violation of violations) expect(violation.message).toMatch(/^glossary: /);
     expect(violations.some((violation) => violation.message.includes('no comparison base'))).toBe(true);
+  });
+});
+
+describe('english-conversion-tools/AC-17: parseAdded', () => {
+  const HEAD = 'diff --git a/a.md b/a.md\n--- a/a.md\n+++ b/a.md\n';
+  const parse = async (diff: string) => (await loadParse())(diff);
+  async function loadParse(): Promise<GlossaryModule['parseAdded']> {
+    const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(MODULE).href), 'dynamic import');
+    expect(typeof mod['parseAdded'], 'glossary.mjs does not export parseAdded').toBe('function');
+    return unsafeCast<GlossaryModule>(mod, 'shape checked above').parseAdded;
+  }
+
+  test('english-conversion-tools/AC-17: an added line whose content starts with "++ " is an added line, not a header', async () => {
+    const diff = `${HEAD}@@ -1,0 +2,2 @@\n+first\n+++ foo\n`;
+    expect(await parse(diff)).toEqual([
+      { file: 'a.md', line: 2, text: 'first' },
+      { file: 'a.md', line: 3, text: '++ foo' },
+    ]);
+  });
+
+  test('english-conversion-tools/AC-17: an added "++ /dev/null" content line does not switch off the rest of the file', async () => {
+    const diff = `${HEAD}@@ -1,0 +1,3 @@\n+++ /dev/null\n+after\n+later\n`;
+    expect(await parse(diff)).toEqual([
+      { file: 'a.md', line: 1, text: '++ /dev/null' },
+      { file: 'a.md', line: 2, text: 'after' },
+      { file: 'a.md', line: 3, text: 'later' },
+    ]);
+  });
+
+  test('english-conversion-tools/AC-17: a trailing tab after the path is stripped', async () => {
+    const diff =
+      'diff --git a/docs/x y.md b/docs/x y.md\n--- a/docs/x y.md\t\n+++ b/docs/x y.md\t\n@@ -0,0 +1 @@\n+hi\n';
+    expect(await parse(diff)).toEqual([{ file: 'docs/x y.md', line: 1, text: 'hi' }]);
+  });
+
+  test('english-conversion-tools/AC-17: a hunk without a count adds one line', async () => {
+    const diff = `${HEAD}@@ -4 +5 @@\n-old\n+new\n`;
+    expect(await parse(diff)).toEqual([{ file: 'a.md', line: 5, text: 'new' }]);
+  });
+
+  test('english-conversion-tools/AC-17: several hunks and files are numbered from their own header', async () => {
+    const diff =
+      `${HEAD}@@ -1,0 +2,2 @@\n+a\n+b\n@@ -9 +12,1 @@\n-x\n+c\n` +
+      'diff --git a/b.md b/b.md\n--- /dev/null\n+++ b/b.md\n@@ -0,0 +1,2 @@\n+d\n+e\n';
+    expect(await parse(diff)).toEqual([
+      { file: 'a.md', line: 2, text: 'a' },
+      { file: 'a.md', line: 3, text: 'b' },
+      { file: 'a.md', line: 12, text: 'c' },
+      { file: 'b.md', line: 1, text: 'd' },
+      { file: 'b.md', line: 2, text: 'e' },
+    ]);
+  });
+
+  test('english-conversion-tools/AC-17: a deleted file (header +++ /dev/null) adds no lines', async () => {
+    const diff = 'diff --git a/a.md b/a.md\n--- a/a.md\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-x\n-y\n';
+    expect(await parse(diff)).toEqual([]);
+  });
+
+  test('english-conversion-tools/AC-17: CRLF line endings are tolerated', async () => {
+    const diff = `${HEAD}@@ -1,0 +1,2 @@\n+one\n+++ two\n`.replaceAll('\n', '\r\n');
+    expect(await parse(diff)).toEqual([
+      { file: 'a.md', line: 1, text: 'one' },
+      { file: 'a.md', line: 2, text: '++ two' },
+    ]);
   });
 });
 
