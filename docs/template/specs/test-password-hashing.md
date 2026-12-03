@@ -1,5 +1,5 @@
 ---
-status: voorstel
+status: goedgekeurd
 namespace: test-password-hashing
 ---
 
@@ -64,7 +64,7 @@ n.v.t. — no external service.
 ### Werking (bindend)
 
 1. **Type in a production module, value only in testing.** `src/core/api/auth/password-hashing.ts` (not a test module:
-   `auth.ts` and `options.ts` import its type, and dependency-cruiser counts type-only imports, `tsPreCompilationDeps:
+   `options.ts` imports its type, and dependency-cruiser counts type-only imports, `tsPreCompilationDeps:
    true`) exports only the type `TestPasswordHashing`: `{ hash, verify }` in Better Auth's shape plus a brand from a
    `declare const brand: unique symbol` that is not exported. The module has no runtime value and no factory.
    `src/core/api/auth/testing.ts` builds the single value `testPasswordHashing` with one `unsafeCast(…, reason)`
@@ -94,23 +94,23 @@ n.v.t. — no external service.
   invited account sets its password through reset-password, signs in with the right password, then with a wrong one, then
   changes its password and signs in with the new one, then the stored hash has no `test-scrypt$` prefix and Better Auth's
   default `verifyPassword` accepts it, the right password gives 200, the wrong one the usual sign-in error, and after the
-  change only the new password works. Toets: `test/auth/password-hashing.int.test.ts` (nieuw)
+  change only the new password works. Toets: `test/auth/password-hashing.int.test.ts`
 - **test-password-hashing/AC-2** — Given `createAuth` with `testPasswordHashing`, when an account sets a password and signs
   in, then the stored hash starts with `test-scrypt$`, sign-in with the right password gives 200 and with a wrong password
-  the usual sign-in error. Toets: `test/auth/password-hashing.int.test.ts` (nieuw)
+  the usual sign-in error. Toets: `test/auth/password-hashing.int.test.ts`
 - **test-password-hashing/AC-3** — Given an account whose hash was stored with the default hashing, when a `createAuth` with
   `testPasswordHashing` signs it in, then the right password gives 200 and a wrong one the usual sign-in error. Toets:
-  `test/auth/password-hashing.int.test.ts` (nieuw)
+  `test/auth/password-hashing.int.test.ts`
 - **test-password-hashing/AC-4** — Given `testPasswordHashing.verify`, then a `test-scrypt$` hash with a changed salt or key,
   a key of another length, or missing or non-hex parts, is rejected without an exception. (A hash without the prefix is not
-  in scope here: Werking 3 hands it to Better Auth's default, which behaves as today.) Toets: `src/core/api/auth/testing.test.ts` (nieuw)
+  in scope here: Werking 3 hands it to Better Auth's default, which behaves as today.) Toets: `src/core/api/auth/testing.test.ts`
 - **test-password-hashing/AC-5** — Given `.dependency-cruiser.mjs`, then a file under `src/` that is not a test importing
   `src/core/api/auth/testing.ts` violates `testing-alleen-in-tests`. Toets: `test/rails/depcruise.test.ts`
 - **test-password-hashing/AC-6** — Given `composeServer` with stubbed parts, then the config it passes to
   `parts.createAuth` has no `passwordHashing` key. Toets: `src/core/api/server/compose.test.ts`
 - **test-password-hashing/AC-7** — Given the code files under `src/` (except `src/core/api/auth/testing.ts` and test files
   `*.test.ts(x)`), `scripts/` and `deploy/`, then none mentions `testPasswordHashing` or imports `auth/testing.ts`; a
-  fixture line that does is reported. Toets: `test/rails/test-password-hashing.test.ts` (nieuw)
+  fixture line that does is reported. Toets: `test/rails/test-password-hashing.test.ts`
 
 ## Randgevallen
 
@@ -123,7 +123,7 @@ n.v.t. — no external service.
 
 ## Raakt ook
 
-- Code: `src/core/api/auth/auth.ts` and `options.ts` (option), new `src/core/api/auth/testing.ts`, `.dependency-cruiser.mjs`
+- Code: `src/core/api/auth/options.ts` (option; `auth.ts` gets it through `AuthConfig`), new `src/core/api/auth/testing.ts`, `.dependency-cruiser.mjs`
   (`TESTING`), `test/auth/harness.ts`, `test/api/mail-outbox.int.test.ts`, `test/api/mail-outbox-reset.int.test.ts`.
 - Code also: new `src/core/api/auth/password-hashing.ts` (type only).
 - Tests: new `test/auth/password-hashing.int.test.ts`, `src/core/api/auth/testing.test.ts`,
@@ -131,7 +131,7 @@ n.v.t. — no external service.
   `src/core/api/server/compose.test.ts` (captured config) get a case naming their AC id (existing tests extended because
   this spec adds a rule).
 - Docs: `docs/operations/testuitvoering.md` (one line: int tests use the cheap test hashing; real cost in AC-1),
-  `CHANGELOG.md`.
+  a fragment in `docs/template-changelog.d/`.
 - Security review (skill `security-review`) on the build PR: it touches auth.
 
 ## Buiten scope
