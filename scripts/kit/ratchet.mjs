@@ -20,6 +20,7 @@ import { pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
 import { onderdrukkingMeldingenUitGit, onderdrukkingenUitGit } from './onderdrukkingen.mjs';
+import { parserKeywordsViolations } from './parser-keywords.mjs';
 import { renameMapViolations } from './rename-map.mjs';
 import { naarSamenvatting } from './samenvatting.mjs';
 import { registerViolations, termijnMeldingen, termijnViolations, trefferMeldingen } from './schaduw.mjs';
@@ -62,6 +63,8 @@ export const strikt = {
   'schaduw-termijn': () => termijnViolations(process.cwd(), schaduw),
   // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
   'rename-map': () => Promise.resolve(renameMapViolations(process.cwd())),
+  // Every Dutch parser literal of the kit and the hooks is in .kit/parser-keywords.json (spec english-conversion-tools, deel F).
+  'parser-keywords': () => Promise.resolve(parserKeywordsViolations(process.cwd())),
 };
 
 /** Meldingen zonder overtreding (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */

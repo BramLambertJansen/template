@@ -168,6 +168,8 @@ export function maakRepo(opzet: Opzet = {}): string {
     '.kit/baseline.json': '{}\n',
     // GEWIJZIGD (english-conversion-tools/AC-1): a template repo carries the rename map, or the strict channel is red.
     '.kit/rename-map.json': readFileSync(path.join(ROOT, '.kit/rename-map.json'), 'utf8'),
+    // GEWIJZIGD (english-conversion-tools/AC-18): a template repo carries the parser keyword file, or the strict channel is red.
+    '.kit/parser-keywords.json': '{"version":1,"entries":[]}\n',
     '.claude/gates.json': gates,
     '.github/CODEOWNERS': readFileSync(path.join(ROOT, '.github/CODEOWNERS'), 'utf8'),
     [SPEC]: '---\nstatus: voorstel\nnamespace: x\n---\n\n# X\n',

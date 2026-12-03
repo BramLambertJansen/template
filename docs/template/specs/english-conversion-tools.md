@@ -320,11 +320,11 @@ Deel F — parser keyword scan
 - **english-conversion-tools/AC-18** — Given a parser file with a new `/^Toets:/` regex, a Dutch member of a constant
   `Set`, or `startsWith('Herzien')`, when the `parser-keywords` strict channel runs, then each literal is red until it is
   in `.kit/parser-keywords.json`, and a listed literal that no longer occurs is red too. Toets:
-  `test/scripts/parser-keywords.test.ts` (nieuw)
+  `test/scripts/parser-keywords.test.ts`
 - **english-conversion-tools/AC-28** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) with a Dutch parser literal missing from `.kit/parser-keywords.json`, when the
   `parser-keywords` strict channel runs, then it returns no hit and throws no error. Toets:
-  `test/scripts/parser-keywords.test.ts` (nieuw)
+  `test/scripts/parser-keywords.test.ts`
 
 ## Randgevallen
 
@@ -363,8 +363,12 @@ Deel F — parser keyword scan
   `check:invariance` → `node scripts/kit/invariance.mjs` (deel C). `check-docs` compares `pnpm <script>` mentions with
   `package.json`, so docs name them only in the same PR.
 - `.kit/schaduw.json`: one row (deel B). While in shadow the rulebook does not name the check (R-PRINC-10).
-- `.kit/parser-keywords.json`: created by deel B from risk map item 1; deel F adds the about 20 tokens the scout found
-  missing when its scan regenerates the file.
+- `.kit/parser-keywords.json`: created by deel B from risk map item 1; deel F regenerates it with
+  `node scripts/kit/parser-keywords.mjs --write`. That adds the Dutch literals the scan finds (38) and moves a hand-list
+  entry listed under the wrong file to the file whose parser literal holds it. It drops the five hand-list literals that
+  no parser holds as written (`Was:`, `Prompt:`, `Beginstand:`, `Criterium:`, `zonder <a>/3, met <b>/3`: comments, or
+  labels built from parts). A literal counts as Dutch when the deel B detector says so, or when one of its words is a
+  Dutch code-span term of `docs/glossary.md` that the English column does not use.
 - `docs/english-conversion.md`: tick the phase 1 boxes with evidence; deel B replaces risk map item 1 by a pointer to
   `.kit/parser-keywords.json`.
 - `docs/glossary.md` (deel E, owner, 2026-12-03): an optional third column "Avoid" with rejected translations; B4 is red

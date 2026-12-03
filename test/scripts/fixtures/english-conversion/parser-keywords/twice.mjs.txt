@@ -1,0 +1,2 @@
+export const TOETS = /^Toets:/;
+export const heeftToets = (regel) => regel.startsWith('Toets:');

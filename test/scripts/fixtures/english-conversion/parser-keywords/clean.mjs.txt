@@ -1,0 +1,10 @@
+// De controle leest de status van een document; deze opmerking is Nederlands en geen parserwoord.
+// Een oude vorm was regel.startsWith('Vervallen') en /^Toets:/ en new Set(['voorstel']).
+export const SUMMARY = /^Summary:/;
+const STATUSES = new Set(['proposed', 'approved']);
+export const geldig = (status) => STATUSES.has(status);
+export const isRevised = (line) => line.startsWith('Revised');
+export function meld(naam) {
+  console.error(`Het bestand ${naam} is niet gevonden; controleer de naam en probeer het opnieuw.`);
+  return 'Er ging iets mis bij het lezen van het bestand';
+}

@@ -1,0 +1,4 @@
+export const TOETS = /^Toets:/;
+const STATUSSEN = new Set(['voorstel', 'goedgekeurd', 'approved']);
+export const geldig = (status) => STATUSSEN.has(status);
+export const isHerzien = (regel) => regel.startsWith('Herzien');

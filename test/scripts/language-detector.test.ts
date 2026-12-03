@@ -238,14 +238,17 @@ describe('english-conversion-tools/AC-19: parsed keywords come from .kit/parser-
       ).toBe(true);
   });
 
-  test('english-conversion-tools/AC-19: the committed .kit/parser-keywords.json equals the frozen hand list', () => {
+  // GEWIJZIGD (english-conversion-tools/AC-19): deel F regenerates the file from the parsers (owner decision 2026-12-03); nothing of the hand list may disappear except the five literals no parser holds as written. AC-tekst klopt: the AC already allows later parts to add and remove entries.
+  test('english-conversion-tools/AC-19: the committed .kit/parser-keywords.json covers the frozen hand list', () => {
     const committed = path.join(ROOT, KEYWORDS_FILE);
     expect(existsSync(committed), `${KEYWORDS_FILE} is not committed yet`).toBe(true);
     const actual = unsafeCast<KeywordFile>(readJson(committed), 'committed file');
-    const sorted = (entries: KeywordEntry[]): string[] =>
-      entries.map((item) => `${item.literal}|${item.file}|${item.class}`).toSorted();
+    const dropped = ['Was:', 'Prompt:', 'Beginstand:', 'Criterium:', 'zonder <a>/3, met <b>/3'];
+    const actualLiterals = new Set(actual.entries.map((item) => item.literal));
+    const handLiterals = [...new Set(handList.entries.map((item) => item.literal))];
     expect(actual.version).toBe(1);
-    expect(sorted(actual.entries)).toEqual(sorted(handList.entries));
+    expect(handLiterals.filter((literal) => !actualLiterals.has(literal) && !dropped.includes(literal))).toEqual([]);
+    expect(dropped.filter((literal) => actualLiterals.has(literal))).toEqual([]);
   });
 });
 

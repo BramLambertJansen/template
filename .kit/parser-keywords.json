@@ -18,12 +18,7 @@
     },
     {
       "literal": "Status:",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Status:",
-      "file": "scripts/kit/check-docs.mjs",
+      "file": "scripts/kit/zonder-prompt.mjs",
       "class": "document"
     },
     {
@@ -38,17 +33,17 @@
     },
     {
       "literal": "voorstel",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorstel",
+      "file": "scripts/kit/check-new-resource.mjs",
       "class": "document"
     },
     {
       "literal": "voorstel",
       "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorstel",
-      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
@@ -63,17 +58,17 @@
     },
     {
       "literal": "goedgekeurd",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "goedgekeurd",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
     },
     {
       "literal": "goedgekeurd",
       "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedgekeurd",
+      "file": "scripts/kit/new-resource.mjs",
       "class": "document"
     },
     {
@@ -89,11 +84,6 @@
     {
       "literal": "gebouwd",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gebouwd",
-      "file": "scripts/kit/new-resource.mjs",
       "class": "document"
     },
     {
@@ -118,7 +108,7 @@
     },
     {
       "literal": "vervallen",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "scripts/kit/ac-toets.mjs",
       "class": "document"
     },
     {
@@ -143,7 +133,7 @@
     },
     {
       "literal": "voorgesteld",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "scripts/kit/zonder-prompt.mjs",
       "class": "document"
     },
     {
@@ -168,7 +158,7 @@
     },
     {
       "literal": "geaccepteerd",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "scripts/kit/zonder-prompt.mjs",
       "class": "document"
     },
     {
@@ -193,12 +183,12 @@
     },
     {
       "literal": "vervangen door",
-      "file": "scripts/kit/new-resource.mjs",
+      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
       "literal": "vervangen door",
-      "file": "scripts/kit/check-docs.mjs",
+      "file": "scripts/kit/feiten-tekst.mjs",
       "class": "document"
     },
     {
@@ -222,18 +212,8 @@
       "class": "document"
     },
     {
-      "literal": "(voorbeeld)",
-      "file": "scripts/kit/ac-toets.mjs",
-      "class": "document"
-    },
-    {
       "literal": "(vervallen)",
       "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "(vervallen)",
-      "file": "scripts/kit/ac-toets.mjs",
       "class": "document"
     },
     {
@@ -243,16 +223,6 @@
     },
     {
       "literal": "Vervallen door ADR",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Was:",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Was:",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
@@ -337,28 +307,8 @@
       "class": "github"
     },
     {
-      "literal": "## Leerpunt",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "## Leerpunt",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "trede",
       "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "trede",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "trede",
-      "file": "scripts/kit/pr-merge.mjs",
       "class": "github"
     },
     {
@@ -373,7 +323,7 @@
     },
     {
       "literal": "bewijs",
-      "file": "scripts/kit/pr-merge.mjs",
+      "file": "rails/hooks/lib/werkstraat.mjs",
       "class": "github"
     },
     {
@@ -382,28 +332,8 @@
       "class": "github"
     },
     {
-      "literal": "geen test:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen test:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "meting:",
       "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "meting:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "meting:",
-      "file": "scripts/kit/pr-merge.mjs",
       "class": "github"
     },
     {
@@ -412,43 +342,8 @@
       "class": "github"
     },
     {
-      "literal": "baseline:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "baseline:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "geen baseline:",
       "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen baseline:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "geen baseline:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "zonder <a>/3, met <b>/3",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "zonder <a>/3, met <b>/3",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "zonder <a>/3, met <b>/3",
-      "file": "scripts/kit/pr-merge.mjs",
       "class": "github"
     },
     {
@@ -457,88 +352,13 @@
       "class": "github"
     },
     {
-      "literal": "### Scenario",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "### Scenario",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Prompt:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Prompt:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Prompt:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Beginstand:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Beginstand:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Beginstand:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Criterium:",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Criterium:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Criterium:",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "Onderbouwing",
       "file": "scripts/kit/leerpunt.mjs",
       "class": "github"
     },
     {
-      "literal": "Onderbouwing",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "Onderbouwing",
-      "file": "scripts/kit/pr-merge.mjs",
-      "class": "github"
-    },
-    {
       "literal": "achterhaald:",
       "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "achterhaald:",
-      "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "achterhaald:",
-      "file": "scripts/kit/pr-merge.mjs",
       "class": "github"
     },
     {
@@ -547,18 +367,8 @@
       "class": "report"
     },
     {
-      "literal": "## Bevindingen",
-      "file": ".claude/hooks/werkstraat.mjs",
-      "class": "report"
-    },
-    {
       "literal": "Runnerbewijs:",
       "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "report"
-    },
-    {
-      "literal": "Runnerbewijs:",
-      "file": ".claude/hooks/werkstraat.mjs",
       "class": "report"
     },
     {
@@ -567,19 +377,204 @@
       "class": "report"
     },
     {
-      "literal": "groen op",
-      "file": ".claude/hooks/werkstraat.mjs",
-      "class": "report"
-    },
-    {
       "literal": "goedgekeurd onder voorbehoud van runnerchecks",
       "file": "rails/hooks/lib/werkstraat.mjs",
       "class": "report"
     },
     {
-      "literal": "goedgekeurd onder voorbehoud van runnerchecks",
-      "file": ".claude/hooks/werkstraat.mjs",
-      "class": "report"
+      "literal": "- \\*\\*([a-z0-9][\\w.-]*\\/AC-\\d+)\\*\\*( \\(nog niet gebouwd\\))?",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--sta-wijzigingen-toe",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "Status uit main:",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "node scripts\\/kit\\/feiten\\.mjs$",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--(?:d|mo|cop|l|al|rem|v|con|no-con|me|no-me|po|sh|se|u|e)",
+      "file": "rails/hooks/lib/verse-main.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "geen uitvoer van vitest",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "✗ (.+) niet bereikbaar",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "(?<!`)Toets:\\s+`([^`\\n]*)`(?:(?:[ \\t]*\\n)?[ \\t]*\\((nieuw|vervallen|voorbeeld)\\))?",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\s*\\((?:vervallen|nieuw|voorbeeld)\\)",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\"goedkeurders\"\\s*:\\s*\\[[^\\]]*\\]",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\"onderhoud\"\\s*:",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Hergebruik en UX\\n+(?!##)\\S",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(?:#{1,6}\\s+)?(?:\\*\\*)?Hoe \\(geen norm\\)(?:\\*\\*)?:?(?:\\*\\*)?(.*)$",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "`([^`\\n]+)`( \\(nog niet gebouwd\\))?",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\broadmap stuk \\d+[a-z]*|\\bST-\\d+",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\bstand 20\\d\\d-\\d\\d-\\d\\d",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\buit fase \\d\\b(?:,? stuk \\d+[a-z]?\\b)?",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--alle",
+      "file": "scripts/kit/feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "(?:heid|heden|lijk|lijke|lijkheid|tje|tjes|baar|bare|ische?|ering|eringen)$",
+      "file": "scripts/kit/language-detector.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\s*duplicaat van #(\\d+)\\b",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(Prompt|Beginstand|Criterium):\\s*(.*)$",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "(zonder|met)\\s+([1-3]):\\s*(ja|nee)\\s*[—–-]\\s*\\S.*$",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "(zonder|met)\\s+\\d",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "zonder\\s+([0-3])\\/3,\\s*met\\s+([0-3])\\/3\\s*\\(\\s*(\\S[^()]*?)\\s*\\)$",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "!`node scripts/kit/feiten",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "!`node scripts\\/kit\\/feiten\\.mjs([^`]*)`",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(?:\\d+\\. Begin met de feiten|- Begin met taakrelevante feiten)",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--alle",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "`node scripts\\/kit\\/feiten\\.mjs([^`]*)`",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs\\/nieuwe-app\\.md$",
+      "file": "scripts/kit/leespad.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "door",
+      "file": "scripts/kit/parser-keywords.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "GitHub is niet leesbaar",
+      "file": "scripts/kit/pr-log.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--zonder-werkmap",
+      "file": "scripts/kit/pr-verify.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "(?<![\\p{L}\\p{N}_-])(?:nooit|weigert|weigeren|verboden|dicht)(?![\\p{L}\\p{N}_-])",
+      "file": "scripts/kit/recept-rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\|\\s*Taak\\s*\\|\\s*Lokaal\\s*\\|\\s*Cloud\\s*\\|\\s*$",
+      "file": "scripts/kit/recepten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\bleespad\\b[^\\n]*?\\d+(?:[.,]\\d+)?\\s*KB\\b",
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eerst\\s+in\\s+een\\s+eigen\\s+PR",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(?<![\\p{L}\\p{N}_-])zonder\\s+prompt(?![\\p{L}\\p{N}_-])",
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "class": "document"
     }
   ]
 }
