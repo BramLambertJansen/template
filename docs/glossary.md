@@ -5,8 +5,9 @@ permanent: it is the bridge to the Dutch history (issues, PRs, commits, `docs/re
 only grows; a term never gets a second translation (P4). This file is a fixed exception of the language check.
 
 A table may add a third column `Avoid` with rejected translations, comma-separated. The strict channel `glossary` in
-`pnpm ratchet` (`scripts/kit/glossary.mjs`) is red when a Dutch term has two translations, when a `token` entry of
-`.kit/rename-map.json` has no row here, and when a line added against `main` uses an avoid term outside a code span.
+`pnpm ratchet` (`scripts/kit/glossary.mjs`) is red when the same Dutch entry (the whole first cell, ignoring case
+and backticks) has two translations, when a `token` entry of `.kit/rename-map.json` has no row here, and when a line
+added against `main` uses an avoid term outside a code span.
 
 ## Frozen terms
 
