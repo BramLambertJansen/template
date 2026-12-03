@@ -48,7 +48,7 @@ export function glossaryRows(text) {
     }
     const [dutch = '', english = '', avoid = ''] = cells(line);
     if (dutch === 'Dutch') inTable = true;
-    else if (inTable && !/^-+$/.test(dutch))
+    else if (inTable && !/^:?-+:?$/.test(dutch))
       rows.push({ line: index + 1, dutch, english, avoid: avoid.split(',').map(bare).filter(Boolean) });
   });
   return rows;
@@ -128,7 +128,20 @@ export function parseAdded(diff) {
 function addedLines(root, basis) {
   const r = spawnSync(
     'git',
-    ['-c', 'core.quotePath=false', 'diff', '-M', '--unified=0', '--no-color', '--no-ext-diff', basis, '--'],
+    // --inter-hunk-context=0: a configured diff.interHunkContext would put context lines in a hunk, which parseAdded
+    // does not count.
+    [
+      '-c',
+      'core.quotePath=false',
+      'diff',
+      '-M',
+      '--unified=0',
+      '--inter-hunk-context=0',
+      '--no-color',
+      '--no-ext-diff',
+      basis,
+      '--',
+    ],
     { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
   );
   if (r.error !== undefined) return { error: r.error.message };

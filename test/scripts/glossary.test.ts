@@ -53,6 +53,7 @@ interface Violation {
 interface GlossaryModule {
   glossaryViolations: (root: string) => Violation[] | Promise<Violation[]>;
   parseAdded: (diff: string) => { file: string; line: number; text: string }[];
+  glossaryRows: (text: string) => { line: number; dutch: string; english: string; avoid: string[] }[];
 }
 
 async function load(): Promise<GlossaryModule> {
@@ -205,6 +206,24 @@ describe('english-conversion-tools/AC-16: glossary consistency', () => {
   });
 });
 
+describe('english-conversion-tools/AC-16: aligned separator rows', () => {
+  test('english-conversion-tools/AC-16: an aligned separator row (:---, ---:, :---:) is no glossary row', async () => {
+    const mod = await load();
+    const table = (separator: string): string =>
+      `| Dutch | English | Avoid |\n${separator}\n| eigenaar | owner | proprietor |\n`;
+    for (const separator of ['|:---|---:|:---:|', '| :--- | ---: | :---: |', '|---|---|---|']) {
+      expect(mod.glossaryRows(table(separator)).map((row) => row.dutch)).toEqual(['eigenaar']);
+    }
+  });
+
+  test('english-conversion-tools/AC-16: two tables whose separators differ only in alignment are not a two-translations violation', async () => {
+    const text =
+      '# Glossary\n\n| Dutch | English |\n|:---|---:|\n| eigenaar | owner |\n\n' +
+      '## More\n\n| Dutch | English |\n|---|:---:|\n| hoofdsessie | main session |\n';
+    expect(await run(repo({ base: { [GLOSSARY]: text } }))).toEqual([]);
+  });
+});
+
 describe('english-conversion-tools/AC-17: avoid terms in added lines', () => {
   const NOTES = 'The landlord approved the plan.\nSecond line.\n';
 
@@ -326,6 +345,16 @@ describe('english-conversion-tools/AC-17: avoid terms in added lines', () => {
       'docs/new.md:1: "proprietor" is not the frozen translation of "bezitter"; use "holder"',
       'docs/new.md:1: "proprietor" is not the frozen translation of "eigenaar"; use "owner"',
     ]);
+  });
+
+  test('english-conversion-tools/AC-17: a configured diff.interHunkContext does not hide an avoid term in the next file', async () => {
+    const lines = (a: string, c: string): string => `${a}\nkeep\n${c}\nend one\nend two\n`;
+    const dir = repo({
+      base: { [GLOSSARY]: fixture('avoid.md'), 'docs/a-notes.md': lines('alpha', 'gamma') },
+      head: { 'docs/a-notes.md': lines('alpha edited', 'gamma edited'), 'docs/b-new.md': 'The proprietor signs.\n' },
+    });
+    git(dir, undefined, 'config', 'diff.interHunkContext', '1');
+    expect((await run(dir)).map((v) => v.message)).toEqual([avoidMessage('docs/b-new.md', 1, 'proprietor')]);
   });
 
   test('english-conversion-tools/AC-17: without a comparison base the channel is red, not skipped', async () => {
