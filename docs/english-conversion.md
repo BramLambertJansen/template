@@ -94,14 +94,15 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 ### Phase 0 — decision
 
-- [ ] ADR 0116, this plan, `docs/glossary.md`, R-CODE-10 rewritten, the language rule in `AGENTS.md`, the roadmap
-      updated; merged by the owner.
+- [x] ADR 0116, this plan, `docs/glossary.md`, R-CODE-10 rewritten, the language rule in `AGENTS.md`, the roadmap
+      updated; merged by the owner (#1131).
 
 ### Phase 1 — tools
 
 - [ ] Invariance checks for A2, A4, A5, B1 and B2, each with red fixtures (T).
 - [ ] `check:language` in shadow mode (ADR 0106) with its own corpus (D3) and a baseline per directory (D1).
-- [ ] Machine-readable rename map (C1) and the R-id alias table.
+- [x] Machine-readable rename map (C1) and the generator of the R-id alias lines (`test/scripts/rename-map.test.ts`,
+      check `rename-map`); the lines themselves land in `docs/normen-vervallen.md` with the R-id rename.
 - [ ] `.git-blame-ignore-revs` for the mechanical commits.
 - [ ] Glossary check (B4).
 
@@ -173,6 +174,6 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 ## Before phase 1
 
-- Release 0.3.1 with the fragment `docs/template-changelog.d/fix-files-upload-margin.md` (#1130), merged after 0.3.0
+- Release 0.4.0 (#1132; a minor, because the fragment has update steps, ADR 0094 point 3) with the fragment `docs/template-changelog.d/fix-files-upload-margin.md` (#1130), merged after 0.3.0
   (owner decision, 2026-12-03). It must happen before phase 1: during the conversion a filled `.kit/schaduw.json`
   refuses a release.

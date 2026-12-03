@@ -145,6 +145,15 @@ export function isTemplate(root) {
 }
 
 /**
+ * De template: gates.json met `onderhoud`; zonder gates.json geen template (een app of een kale map), onleesbaar of ongeldig
+ * gooit (`isTemplate`). Voor kanalen die alleen in de template iets melden.
+ * @param {string} root
+ */
+export function inTemplate(root) {
+  return existsSync(path.join(root, GATES)) && isTemplate(root);
+}
+
+/**
  * De versie in de regel `export const TEMPLATE_VERSION = '…'`.
  * @param {string} tekst de tekst van src/core/shared/template-version.ts
  * @returns {string}
