@@ -44,7 +44,8 @@ language variant) and #393 (norm words) stay open on their own and shape the che
    `src/core/web/copy/{ui,errors}.ts`, `src/web/copy/`, mail texts and e2e fixtures. Until it is built, UI text stays Dutch.
 4. **R-ids.** Prefixes are renamed, numbers stay: WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC, OPSL→STOR,
    FASE→PHASE. A permanent alias table maps old to new. During the transition `feiten.mjs`, `check-docs` and role gate
-   messages accept both; a strict check refuses old ids in new or changed lines. One mechanical PR after the rulebook
+   messages accept both; a strict check refuses old ids in new or changed lines, except in
+   `docs/normen-vervallen.md` and the rename map. One mechanical PR after the rulebook
    phase; proof: per id, the number of occurrences before equals after. `docs/normen-vervallen.md` gets one line
    `old → new` per renamed id (R-DOC-07); it is the alias table.
 5. **GitHub.** PRs, issues, lessons and review comments are English. The label `leerpunt` is renamed to `lesson` (renamed,
@@ -57,7 +58,7 @@ language variant) and #393 (norm words) stay open on their own and shape the che
    are frozen in Dutch with an English summary at the top (a fixed exception of the language check). Only
    `docs/template-changelog.md` is translated, with no exception from the strict check. No release during the conversion.
 8. **Database.** Column `app.roles.beheer`, parameter `p_beheer`, functions `has_counted_beheer` and
-   `roles_keep_one_beheer` and every Dutch `raise exception` message and detail in the live functions (18 messages and 1 detail at `1a38f66`;
+   `roles_keep_one_beheer` and every Dutch `raise exception` message and detail in the live functions (18 distinct messages in 22 statements and 1 distinct detail in 5 at `1a38f66`;
    an earlier count said 8) change in a new migration (expand, then contract), with pgTAP, an ADR for risk class A2 and a regenerated snapshot. Committed migrations never change.
 9. **Protected files** (`.claude/settings.json`, `.claude/hooks/`, `.claude/skills/`, `.claude/agents/`): the main session
    edits with Edit, with owner approval per change; the owner merges.

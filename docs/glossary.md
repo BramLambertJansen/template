@@ -53,9 +53,9 @@ to the owner first.
 | `Vervallen door ADR <n> … Was: …` | `Withdrawn by ADR <n> … Was: …` |
 | ADR header `Wijzigt` / `Herziet` / `Vervangt` | `Changes` / `Revises` / `Supersedes` |
 | `fase <n>, stuk <n>` (roadmap) | `phase <n>, part <n>` |
-| `meting` (in a trigger) | `metric` |
+| `meting` (in a trigger) | `metrics` |
 | PR section `## Leerpunt`, `trede`, `bewijs` | `## Lesson`, `step`, `evidence` |
-| `geen test:` / `meting:` / `baseline:` / `geen baseline:` | `no test:` / `metric:` / `baseline:` / `no baseline:` |
+| `geen test:` / `meting:` / `baseline:` / `geen baseline:` | `no test:` / `metrics:` / `baseline:` / `no baseline:` |
 | `Prompt:` / `Beginstand:` / `Criterium:` | `Prompt:` / `Start state:` / `Criterion:` |
 | `Onderbouwing`, `achterhaald:` | `Rationale`, `outdated:` |
 | reviewer report `## Bevindingen`, `Runnerbewijs: … groen op …` | `## Findings`, `Runner evidence: … green on …` |
@@ -79,7 +79,7 @@ to the owner first.
 | padtabel | path table |
 | beslisroute | decision route |
 | uitzondering (limitatief) | exception (closed list) |
-| `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore` |
+| `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |
 | `pnpm` scripts `meting`, `leespad`, `check:catalogus`, `check:schillen` | `metrics`, `reading-path`, `check:catalogue`, `check:shells` |
 | flags `--zonder-codeql`, `--datum`, `--alle` | `--without-codeql`, `--date`, `--all` |
 | `feiten.mjs pad` / `hoofdstuk` | `facts.mjs path` / `chapter` |

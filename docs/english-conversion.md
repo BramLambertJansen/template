@@ -109,7 +109,7 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 - [ ] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2).
 - [ ] Config keys (risk map item 5) and CLI flags (item 6) accept both names.
-- [ ] `feiten.mjs`, `check-docs` and the role gate messages accept old and new R-ids; a strict check refuses old ids in
+- [ ] `feiten.mjs`, `check-docs` and the role gate messages accept old and new R-ids; a strict check refuses old ids (except in `docs/normen-vervallen.md` and the rename map) in
       new or changed lines.
 - [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset.
 
@@ -163,7 +163,7 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 ### Database
 
 - [ ] ADR for risk class A2, then a new migration (expand, then contract) for `app.roles.beheer`, `p_beheer`, `has_counted_beheer`,
-      `roles_keep_one_beheer` and every Dutch `raise exception` message and detail in the live functions (18 messages and 1 detail in
+      `roles_keep_one_beheer` and every Dutch `raise exception` message and detail in the live functions (18 distinct messages in 22 statements and 1 distinct detail in 5 in
       `db/schema.snapshot.sql` at `1a38f66`); pgTAP; regenerated snapshot.
 
 ### Phase 9 — contract
