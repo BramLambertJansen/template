@@ -12,6 +12,7 @@ import { inTemplate } from './template-release.mjs';
 export const BLAME_IGNORE = '.git-blame-ignore-revs';
 
 const FULL_SHA = /^[0-9a-f]{40}$/;
+const SHORT_SHA = /^[0-9a-f]{1,39}$/;
 const COMMENT = /^# #\d+ \S+/;
 
 /** @typedef {{ key: string, message: string }} Violation */
@@ -41,30 +42,31 @@ function shaLines(text) {
 
 /**
  * Strict channel `blame-ignore-revs`: no short or duplicate SHA, each SHA under a `# #<PR> <kind>` comment and
- * reachable from the comparison base. Without a base every SHA is red. Outside the template: `[]`.
+ * reachable from the comparison base. Without a base every SHA is red; a missing file is red. Outside the template: `[]`.
  * @param {string} root
  * @returns {Violation[]}
  */
 export function blameIgnoreViolations(root) {
   if (!inTemplate(root)) return [];
   const file = path.join(root, BLAME_IGNORE);
-  if (!existsSync(file)) return [];
+  // The spec keeps the file in the template, and a `blame.ignoreRevsFile` setting fails without it.
+  if (!existsSync(file)) return [{ key: 'blame-ignore-revs:missing', message: `${BLAME_IGNORE}: missing` }];
   const entries = shaLines(readFileSync(file, 'utf8'));
   if (entries.length === 0) return [];
-  const { basis, fout } = vergelijkingsbasis(root);
+  const { basis } = vergelijkingsbasis(root);
   /** @type {Violation[]} */
   const found = [];
   /** @type {Set<string>} */
   const seen = new Set();
   for (const { line, sha, commented } of entries) {
     if (!FULL_SHA.test(sha)) {
-      found.push(violation(line, 'short SHA'));
+      found.push(violation(line, SHORT_SHA.test(sha) ? 'short SHA' : 'not a full lowercase SHA'));
       continue;
     }
     if (seen.has(sha)) found.push(violation(line, 'duplicate SHA'));
     seen.add(sha);
     if (!commented) found.push(violation(line, 'missing "# #<PR> <kind>" comment'));
-    if (basis === null) found.push(violation(line, `no comparison base: ${fout ?? 'none'}`));
+    if (basis === null) found.push(violation(line, 'no comparison base (git fetch origin main)'));
     else if (!reachable(root, sha, basis)) found.push(violation(line, 'SHA not reachable from the comparison base'));
   }
   return found;

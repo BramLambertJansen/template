@@ -180,6 +180,46 @@ describe('english-conversion-tools/AC-15: blame-ignore-revs strict channel', () 
     const violations = await run(dir);
     expect(violations.length).toBeGreaterThan(0);
     for (const violation of violations) expect(violation.message).toMatch(/^\.git-blame-ignore-revs:/);
+    expect(violations.map((v) => v.message).join('\n')).toContain('no comparison base');
+  });
+
+  test('english-conversion-tools/AC-15: in the template a repo without .git-blame-ignore-revs is red', async () => {
+    const { dir } = repo();
+    expect(existsSync(path.join(dir, FILE))).toBe(false);
+    expect((await run(dir)).map((v) => v.message)).toEqual([`${FILE}: missing`]);
+  });
+
+  test('english-conversion-tools/AC-15: an uppercase SHA, a SHA with an inline comment and a non-hex line are not a full lowercase SHA', async () => {
+    const { dir, shas } = repo();
+    const nonHex = 'g'.repeat(40);
+    writeFileSync(
+      path.join(dir, FILE),
+      [
+        '# #1 rename',
+        shas.a.toUpperCase(),
+        '# #2 rename',
+        `${shas.b} # inline comment`,
+        '# #3 rename',
+        nonHex,
+        '',
+      ].join('\n'),
+    );
+    const violations = await run(dir);
+    const reason = 'not a full lowercase SHA';
+    expect(violations.map((v) => v.message)).toEqual([at(2, reason), at(4, reason), at(6, reason)]);
+    for (const violation of violations) expect(violation.message).not.toContain('short SHA');
+  });
+
+  test('english-conversion-tools/AC-15: a 7-hex line stays a short SHA', async () => {
+    const { dir, shas } = repo();
+    writeFileSync(path.join(dir, FILE), `# #1 rename\n${shas.a.slice(0, 7)}\n`);
+    expect((await run(dir)).map((v) => v.message)).toEqual([at(2, 'short SHA')]);
+  });
+
+  test('english-conversion-tools/AC-15: CRLF line endings and an indented comment above a reachable SHA are green', async () => {
+    const { dir, shas } = repo();
+    writeFileSync(path.join(dir, FILE), `# header\r\n\r\n  # #12 rename\r\n${shas.a}\r\n`);
+    expect(await run(dir)).toEqual([]);
   });
 
   test('english-conversion-tools/AC-15: blame-ignore-revs is a strict channel of the ratchet', () => {
@@ -199,6 +239,12 @@ describe('english-conversion-tools/AC-26: not the template', () => {
       const { dir } = repo({ gates: GATES_APP, fixture: name });
       await expect(Promise.resolve().then(() => run(dir))).resolves.toEqual([]);
     }
+  });
+
+  test('english-conversion-tools/AC-26: an app without the file gives no hit', async () => {
+    const { dir } = repo({ gates: GATES_APP });
+    expect(existsSync(path.join(dir, FILE))).toBe(false);
+    await expect(Promise.resolve().then(() => run(dir))).resolves.toEqual([]);
   });
 
   test('english-conversion-tools/AC-26: an app without a comparison base gives no hit', async () => {

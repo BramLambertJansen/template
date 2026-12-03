@@ -134,7 +134,9 @@ n.v.t. — no database, no migration. New repository files only:
 - `.kit/language-words.json` (deel B, owner, 2026-12-03): the detector's word lists, `{ version: 1, dutch: string[],
   english: string[] }` (function words only in that language). The detector source holds no Dutch word, so extending a
   list is never a `check:language` hit; the file is on the closed exception list.
-- `.git-blame-ignore-revs` (deel D): empty apart from a header comment.
+- `.git-blame-ignore-revs` (deel D): empty apart from a header comment. In the template a missing file is red
+  (`.git-blame-ignore-revs: missing`), because a `blame.ignoreRevsFile` setting fails without it; a line that is not
+  hex is red as `not a full lowercase SHA`.
 
 ## Routes en foutcodes
 
