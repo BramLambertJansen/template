@@ -7,6 +7,7 @@ import { createAccountLifecycle, type AccountLifecycle } from './account-lifecyc
 import { createMailing, type Mailing } from './mailing.ts';
 import { createClaimOnce } from './one-time-use.ts';
 import { createResetSessionBump, createSendResetPassword } from './reset-password.ts';
+import type { TestPasswordHashing } from './password-hashing.ts';
 import { createInviteeGuard } from './revoke-invitation.ts';
 import {
   AUTH_RATE_LIMIT_WINDOW_SECONDS,
@@ -38,6 +39,9 @@ export interface AuthConfig {
   // Naam in die mails; zonder de hostnaam van de origin (core kent de naam van de app niet).
   readonly appName?: string | undefined;
   readonly loginRequiresMfa?: ((userId: string) => Promise<boolean>) | undefined;
+  // Spec test-password-hashing: only tests pass this (the test module of this folder); without it Better Auth's default
+  // scrypt applies.
+  readonly passwordHashing?: TestPasswordHashing | undefined;
 }
 
 const NO_TRUSTED_IP_HEADER = 'x-template-geen-ip-header';
@@ -130,7 +134,10 @@ interface ChangeConfirmation {
 // Uitnodigen en de resetlink gebruiken de reset-flow (ADR 0043): de mail gaat naar het scherm in de SPA, niet naar de
 // GET-redirect. Met credential de resetmail (1 uur), anders de uitnodiging (reset-password.ts).
 function emailAndPasswordOptions(config: AuthConfig, database: Pool, mailing: Mailing | null) {
+  const hashing = config.passwordHashing;
   return {
+    // Without passwordHashing there is no `password` key, so Better Auth's default applies (spec test-password-hashing).
+    ...(hashing === undefined ? {} : { password: { hash: hashing.hash, verify: hashing.verify } }),
     enabled: true,
     minPasswordLength: MIN_PASSWORD_LENGTH,
     maxPasswordLength: MAX_PASSWORD_LENGTH,

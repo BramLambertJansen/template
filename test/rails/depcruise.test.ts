@@ -39,6 +39,9 @@ const cases: [file: string, rules: string[]][] = [
   ['src/api/audit-toegestaan.ts', []],
   ['src/api/testing-in-code.ts', ['testing-alleen-in-tests']],
   ['src/api/testing.int.test.ts', []],
+  // Spec test-password-hashing (AC-5): auth/testing.ts falls under the same rule; a test file may import it.
+  ['src/api/auth-testing-in-code.ts', ['testing-alleen-in-tests']],
+  ['src/api/auth-testing.int.test.ts', []],
   // Spec koppelingsregister: createOutboundClient (outbound/create.ts) alleen binnen src/core/api; de app gaat via het register.
   ['src/api/uitgaande-client.ts', ['uitgaande-client-alleen-in-core']],
   // Ook de bouwstenen achter create.ts en de registerclient: elk pad een eigen fixture, met precies deze ene regel.
