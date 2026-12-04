@@ -106,8 +106,9 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   (`node scripts/kit/pr-merge.mjs`, `pnpm run pr:merge`, een omhulsel, een glob, een extra argument) en elke subagent:
   `deny`. Lezen van het script met `cat`, `head`, `tail`, `grep`, `wc`, `ls`, `diff`, `stat` of git `log`, `show`, `diff`,
   `blame`, `ls-files`, `grep` blijft vrij. `.claude/settings.json` houdt `deny` voor `Bash(gh pr merge*)`,
-  `Bash(gh api */merge*)`, `Bash(gh api */auto*merge*)` en `Bash(gh api *mergePullRequest*)` (agent-recepten/AC-9), `ask` voor `Bash(pnpm pr:merge *)`, `pnpm pr:merge *` in `sandbox.excludedCommands`, en geen
-  `allow`-regel met `pr:merge`. Bewijs nu: `test/hooks/rolhek-pr-merge.test.ts:45` en `:180`.
+  onder meer `Bash(gh api */merge*)`, `Bash(gh api */auto*merge*)` en `Bash(gh api *mergePullRequest*)` (agent-recepten/AC-9),
+  `ask` voor `Bash(pnpm pr:merge *)`, `pnpm pr:merge *` in `sandbox.excludedCommands`, en geen `allow`-regel met
+  `pr:merge`. Toets: `test/hooks/rolhek-pr-merge.test.ts`
 - **agent-samenvoegen/AC-10** — Een externe
   reviewdienst is geen voorwaarde: `beoordeelMerge` leest geen reacties, check-suites, reviews, inline-commentaar of
   branch-PR's, en een 👀 of een samenvatting (ook met open punten) van een reviewbot geeft geen reden. `slotRegels(nummer,
