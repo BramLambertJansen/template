@@ -231,8 +231,10 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
       JSON.parse(readFileSync(path.join(ROOT, KEYWORDS), 'utf8')),
       'committed kit file',
     );
-    expect(Object.keys(audit.files)).toHaveLength(59);
-    expect(Object.values(audit.files).flat()).toHaveLength(360);
+    // GEWIJZIGD (english-conversion-tools/AC-18): the functional-ui.mjs row left the audit with the dead isFunctionalUiSpec
+    // (english-conversion-expand D11), one file and two keywords fewer. AC-tekst klopt.
+    expect(Object.keys(audit.files)).toHaveLength(58);
+    expect(Object.values(audit.files).flat()).toHaveLength(358);
     const missing: string[] = [];
     for (const [file, keywords] of Object.entries(audit.files)) {
       const covered = new Set(kit.entries.filter((e) => e.file === file).flatMap((e) => words(e.literal)));

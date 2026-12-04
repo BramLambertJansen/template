@@ -27,7 +27,6 @@
       "voorgesteld",
       "voorstel"
     ],
-    "rails/hooks/lib/functional-ui.mjs": ["functionele", "sjabloon"],
     "rails/hooks/lib/melding.mjs": ["melding", "uit"],
     "rails/hooks/lib/meting.mjs": ["meting", "schaduw"],
     "rails/hooks/lib/objecten.mjs": ["anker"],

@@ -43,6 +43,18 @@ De enige waarde in configuratie, `onderhoud.repository`, haalt `app:init` in een
 - **Blijft letterlijk:** de allow-regel `Bash(gh issue create --repo <repo> --label leerpunt *)` in `.claude/settings.json` (settings lezen geen configuratie); `test/rails/leerpunt-settings.test.ts` bindt hem aan `template.repository`. De opstartcommando's in `docs/nieuwe-app.md` en `START-NIEUWE-APP.md` draaien vóór er een repo is en blijven letterlijk.
 - **Geen netwerk erbij, geen node_modules erbij:** alle lezers gebruiken alleen `node:`-imports en `JSON.parse`.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen database en geen migratie; het ontwerp hierboven noemt de gewijzigde configuratie.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route; alleen hooks, scripts en CI.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `rails/hooks/lib/rolhek.mjs` `onderhoudVan` en `scripts/kit/check-docs.mjs` `onderhoudViolations` voor `templateVan` en zijn check.
@@ -65,7 +77,7 @@ Geen schermen. Meldingen letterlijk:
 - **template-repo/AC-3** — Rolhek, hoofdsessie, `gh issue create --repo <x> --label leerpunt …`: met `template.repository` = x en zonder `onderhoud` (een app) geen ask; met een andere repo ask; zonder `template` ask met de reden uit Hergebruik en UX.
 - **template-repo/AC-4** — Rolhek, core-UI-melding: gelijk aan de bestaande uitkomst als origin gelijk is aan `template.repository`; een andere origin of een ontbrekende sleutel geeft de melding niet.
 - **template-repo/AC-5** — Vervallen door ADR 0095 (`approvedBefore` verdween met `docs:status`). Was: `approvedBefore` met UI-akkoord: alleen akkoord als `authority.repository` gelijk is aan `template.repository` uit `authority.trusted('.claude/gates.json')`; staat de sleutel alleen in de werkmap (niet in de vertrouwde bron), dan geen akkoord.
-- **template-repo/AC-6** — `functionalUiReason`, `invalidUiPath` en `isUiSource` bestaan niet meer in `rails/hooks/lib/functional-ui.mjs`; de overige exports (`isFunctionalUiSpec`, `isCoreUiSource`, `isUiTest`, `testChangeRisk`) zijn ongewijzigd.
+- **template-repo/AC-6** — `functionalUiReason`, `invalidUiPath` en `isUiSource` bestaan niet meer in `rails/hooks/lib/functional-ui.mjs`; de overige exports (`isCoreUiSource`, `isUiTest`, `testChangeRisk`) zijn ongewijzigd; `isFunctionalUiSpec` verviel als dode code (english-conversion-expand, D11). Toets: `test/rails/template-repo.test.ts`
 - **template-repo/AC-7** — `templateUrl(gatesJson)` geeft `https://github.com/<template.repository>.git` en gooit zonder geldige sleutel; check-core haalt de template op van die URL en is zonder geldige sleutel rood met melding en annotatie. In de template (onderhoud gelijk aan `REPO`) blijft hij uit, ook zonder geldige `template`-sleutel.
 - **template-repo/AC-8** — check-migrations, app, oudere toegevoegde migratie, geen lokale template-ref: de URL komt uit `origin/main:.claude/gates.json`, ook als de werkmap een andere `template.repository` heeft; zonder sleutel op `origin/main` rood met de melding. De uitzondering voor de template blijft op `onderhoud` (een app met `template` maar zonder `onderhoud` is geen template).
 - **template-repo/AC-9** — `app:init`: de `template`-regel blijft, de onderhoud-regel met dezelfde repo gaat weg, de README-regel noemt `template.repository`; met een andere repo in `template` (een fork) volgt alles die repo; zonder `template` stopt het met de melding.

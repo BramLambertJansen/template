@@ -1,18 +1,6 @@
-// ADR 0056: één begrensde UI-uitzondering. Een marker beschrijft de bedoeling; de paden en eigenaarreview bepalen de scope.
+// ADR 0056: één begrensde UI-uitzondering. De paden en eigenaarreview bepalen de scope.
 import { canonicalPath } from './task-authority.mjs';
 import { telTests } from './testteller.mjs';
-
-/** Alleen een echt frontmatterveld, nooit een vermelding in de body. @param {string} text @param {string} value */
-function frontmatterHas(text, value) {
-  const lines = text.replaceAll('\r\n', '\n').split('\n');
-  const end = lines.indexOf('---', 1);
-  return lines[0] === '---' && end > 0 && lines.slice(1, end).includes(value);
-}
-
-/** @param {string} text */
-export function isFunctionalUiSpec(text) {
-  return frontmatterHas(text, 'sjabloon: mini') && frontmatterHas(text, 'scope: functionele-ui');
-}
 
 /** @param {string} file */
 export function isCoreUiSource(file) {
