@@ -5,6 +5,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { roadmapMeldingen } from '../../scripts/kit/check-roadmap.mjs';
+import { isDatedState } from '../../scripts/kit/roadmap-words.mjs';
 import { faseOverzicht, faseVan } from '../../scripts/kit/feiten-tekst.mjs';
 import { feitenBytes, werkmapCode } from '../../scripts/kit/leespad-feiten.mjs';
 import { herijkingMeldingen, openPerFase } from '../../scripts/kit/roadmap-herijking.mjs';
@@ -324,5 +325,65 @@ describe('english-conversion-expand/AC-39: both names of a roadmap heading', () 
     const [nu, now] = first;
     const [next, volgende] = second;
     expect(results(`${BASE}\n## ${now}\n\n## ${volgende}\n`)).toStrictEqual([both(nu, now), both(next, volgende)]);
+  });
+});
+
+describe('english-conversion-expand/AC-15: an unchanged item without aanleiding in the double run', () => {
+  // An existing open item under ## Volgende without `aanleiding:`, plus the same item with only its keywords translated.
+  const withItem = (text: string, line: string): string => text.replace('\n## Geparkeerd', `${line}\n\n## Geparkeerd`);
+  const OLD = '- [ ] **D-1 — oud punt** (fase 2, stuk 3)';
+  const RUNS = ['nl/nl', 'en/en', 'nl/en'] as const;
+  const runKeys = (run: (typeof RUNS)[number], baseLine: string, headLine: string): string[] => {
+    const [dutchBase, dutchHead] = [withItem(BASE, baseLine), withItem(BASE, headLine)];
+    if (run === 'nl/nl') return keys(dutchBase, dutchHead);
+    if (run === 'en/en') return keys(g2Copy(dutchBase, DEEL_E), g2Copy(dutchHead, DEEL_E));
+    return keys(dutchBase, g2Copy(dutchHead, DEEL_E));
+  };
+
+  test.each(RUNS)(
+    'english-conversion-expand/AC-15: an existing item with only its keywords translated is not new (%s)',
+    (run) => {
+      expect(runKeys(run, OLD, OLD)).toStrictEqual([]);
+    },
+  );
+
+  test.each(RUNS)('english-conversion-expand/AC-15: an existing doorlopend item is not new (%s)', (run) => {
+    const line = '- [ ] **D-2 — lopend punt** (doorlopend)';
+    expect(runKeys(run, line, line)).toStrictEqual([]);
+  });
+
+  test('english-conversion-expand/AC-15: an item with only one keyword translated is not new', () => {
+    const mixed = '- [ ] **D-1 — oud punt** (phase 2, stuk 3)';
+    expect(keys(withItem(BASE, OLD), withItem(BASE, mixed))).toStrictEqual([]);
+  });
+
+  test.each(RUNS)('english-conversion-expand/AC-15: an item whose title text changed is still new (%s)', (run) => {
+    const changed = '- [ ] **D-1 — ander punt** (fase 2, stuk 3)';
+    const result = runKeys(run, OLD, changed);
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatch(/^roadmap:aanleiding:\d+$/u);
+  });
+});
+
+describe('english-conversion-expand/AC-14: dated state after a checkbox item start', () => {
+  const DATED = [
+    '- [ ] as of 2026-10-01',
+    '- [x] as of 2026-10-01',
+    '* [ ] State: as of 2026-10-01',
+    '1. [ ] as of 2026-10-01',
+  ];
+
+  test.each(DATED)('english-conversion-expand/AC-14: isDatedState accepts "%s"', (line) => {
+    expect(isDatedState(line.replace(/as of/u, 'stand'))).toBe(true);
+    expect(isDatedState(line)).toBe(true);
+  });
+
+  test('english-conversion-expand/AC-14: as of in a sentence after a checkbox is no dated state', () => {
+    expect(isDatedState('- [ ] valid as of 2026-10-01 in a sentence')).toBe(false);
+  });
+
+  test.each(DATED)('english-conversion-expand/AC-14: check-roadmap flags "%s" as dated state', (line) => {
+    const head = BASE.replace('\n## Geparkeerd', `\n${line}\n\n## Geparkeerd`);
+    expect(keys(BASE, head).filter((key) => key.startsWith('roadmap:stand:'))).toHaveLength(1);
   });
 });
