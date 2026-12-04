@@ -211,21 +211,20 @@ Deel B — security pairs
   or `approved`, when a developer or tester writes it, then the role gate refuses all four combinations as it refuses
   the Dutch one today; deel B replaces the regex in `approvesSpec` (`rails/hooks/lib/rolhek.mjs`) by the status that
   `documentInfo` reads. A change that only swaps `goedgekeurd` for `approved` with an equal digest is no approval.
-  Toets: `test/hooks/expand-security.test.ts` (nieuw)
+  Toets: `test/hooks/expand-security.test.ts`
 - **english-conversion-expand/AC-5** — Given a spec or ADR whose status line holds an English status of the table,
   when `documentInfo` in `rails/hooks/lib/document-state.mjs` reads it, then its status is the canonical Dutch status,
   so a status swap with an equal digest is `vrij` and not `besluit`, and a decision record (`readRegistry` in
   `rails/hooks/lib/task-authority.mjs`) with status `built` is refused as one with `gebouwd` is. Toets:
-  `test/hooks/expand-security.test.ts` (nieuw)
+  `test/hooks/expand-security.test.ts`
 - **english-conversion-expand/AC-6** — Given a new spec status line `status: built` or `status: built # #12`, when
   `check-docs` runs, when any role writes it through the role gate, and when `canRecordStatus` checks it, then each
   refuses it as it refuses a new `status: gebouwd` (gebouwd-zonder-nummer/AC-19 and AC-20); `documentInfo` gives no
   valid status for it, and `eigenaarStatus` reads it as no owner status. Toets: `test/hooks/expand-security.test.ts`
-  (nieuw)
 - **english-conversion-expand/AC-7** — Given a shadow row in `.kit/schaduw.json` whose `rids` holds `R-ROLE-08`,
   `R-WORK-09`, `R-LAYER-08` or `R-PRIN-04`, when the schaduw register is checked, then it is refused like
   `R-ROL-08`, `R-WERK-09`, `R-LAAG-08` and `R-PRINC-04`, because `altijdHard` maps each prefix through the `rid-prefix`
-  entries of `.kit/rename-map.json` whatever their state. Toets: `test/hooks/expand-security.test.ts` (nieuw)
+  entries of `.kit/rename-map.json` whatever their state. Toets: `test/hooks/expand-security.test.ts`
 
 Deel C — statuses everywhere else
 

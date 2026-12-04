@@ -1,5 +1,6 @@
 // Een status is afgeleid. Alleen de inhoud buiten die ene regel krijgt een digest (ADR 0046).
 import { createHash } from 'node:crypto';
+import { alternation, canonical } from './bilingual.mjs';
 
 const SPEC_STATES = new Set(['voorstel', 'goedgekeurd', 'gebouwd', 'vervallen']);
 const ADR_STATES = new Set(['voorgesteld', 'geaccepteerd', 'vervallen']);
@@ -50,16 +51,26 @@ export function validStatus(kind, status) {
     kind === 'adr' && (ADR_STATES.has(status) || /^vervangen door \d{4}$/.test(status));
 }
 
+const SPEC_STATUS = new RegExp(`^status: (${alternation('specStatus')}|gebouwd)(?:\\s+#.*)?$`);
+const ADR_STATUS = new RegExp(`^Status: (${alternation('adrStatus')})(?: (\\d{4}))?(?:\\s+(?:#|—|\\().*)?$`);
+
 /**
  * Een oude `status: gebouwd` (met elk commentaar) is de eigenaarstatus `goedgekeurd`; gebouwd volgt uit de AC-dekking
- * (ADR 0104, gebouwd-zonder-nummer/AC-17; `eigenaarStatus` in ./ac-dekking.mjs leest hetzelfde).
+ * (ADR 0104, gebouwd-zonder-nummer/AC-17; `eigenaarStatus` in ./ac-dekking.mjs leest hetzelfde). An English status maps
+ * to its Dutch word before any comparison (spec english-conversion-expand/AC-5, decision D2); `built` is no status (D7).
  * @param {string} kind @param {string} line
  */
 function statusValue(kind, line) {
-  const value = (kind === 'spec'
-    ? /^status: (voorstel|goedgekeurd|gebouwd|vervallen)(?:\s+#.*)?$/
-    : /^Status: (voorgesteld|geaccepteerd|vervallen|vervangen door \d{4})(?:\s+(?:#|—|\().*)?$/).exec(line)?.[1];
-  return value === 'gebouwd' ? 'goedgekeurd' : (value ?? null);
+  if (kind === 'spec') {
+    const value = SPEC_STATUS.exec(line)?.[1];
+    return value === undefined ? null : value === 'gebouwd' ? 'goedgekeurd' : (canonical('specStatus', value) ?? null);
+  }
+  const match = ADR_STATUS.exec(line);
+  const word = canonical('adrStatus', match?.[1] ?? '');
+  if (word === undefined) return null;
+  const number = match?.[2];
+  if (word === 'vervangen door') return number === undefined ? null : `${word} ${number}`;
+  return number === undefined ? word : null;
 }
 
 /** @param {string[]} lines @param {number} statusIndex */

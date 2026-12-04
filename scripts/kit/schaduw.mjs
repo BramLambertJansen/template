@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
+import { readRenameMap } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
@@ -60,9 +61,28 @@ export const ALTIJD_HARD = Object.freeze({
   ]),
 });
 
-/** @param {string} rid */
-export function altijdHard(rid) {
-  return ALTIJD_HARD.ids.includes(rid) || ALTIJD_HARD.voorvoegsels.some((voorvoegsel) => rid.startsWith(voorvoegsel));
+/**
+ * The id is never allowed in shadow. `aliases` maps an English R-id prefix to its Dutch one (`ROLE` → `ROL`), so
+ * `R-ROLE-08` is as hard as `R-ROL-08` (spec english-conversion-expand/AC-7).
+ * @param {string} rid @param {ReadonlyMap<string, string>} [aliases]
+ */
+export function altijdHard(rid, aliases = new Map()) {
+  const hard = (/** @type {string} */ id) =>
+    ALTIJD_HARD.ids.includes(id) || ALTIJD_HARD.voorvoegsels.some((voorvoegsel) => id.startsWith(voorvoegsel));
+  const match = /^R-([A-Z]+)-(.*)$/.exec(rid);
+  const dutch = match === null ? undefined : aliases.get(match[1] ?? '');
+  return hard(rid) || (dutch !== undefined && hard(`R-${dutch}-${match?.[2] ?? ''}`));
+}
+
+/**
+ * English → Dutch R-id prefix of every `rid-prefix` entry of the rename map, whatever its state (AC-7). An unreadable
+ * map gives no aliases; the strict channel `rename-map` is then red on its own.
+ * @param {string} root @returns {Map<string, string>}
+ */
+function prefixAliases(root) {
+  const map = readRenameMap(root);
+  if ('error' in map) return new Map();
+  return new Map(map.entries.filter((entry) => entry.kind === 'rid-prefix').map((entry) => [entry.new, entry.old]));
 }
 
 /** @param {unknown} value @returns {value is Regel} */
@@ -177,8 +197,9 @@ function inhoudFouten(root, regel, naam) {
       ? [fout(naam, 'spec', `spec ${spec} bestaat niet`)]
       : [];
   const rids = Array.isArray(regel['rids']) ? regel['rids'] : [];
+  const aliases = prefixAliases(root);
   const hard = rids
-    .filter((rid) => typeof rid === 'string' && altijdHard(rid))
+    .filter((rid) => typeof rid === 'string' && altijdHard(rid, aliases))
     .map((rid) =>
       fout(
         naam,
