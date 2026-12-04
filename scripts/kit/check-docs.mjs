@@ -76,6 +76,7 @@ import path from 'node:path';
 import {
   afgeleid,
   APP_BESTAND,
+  nederlandseGates,
   OUDE_VORM_ZONDER_PADEN,
   padenVan,
   rijFouten,
@@ -604,7 +605,7 @@ function hoeNormViolations(files, read) {
 function inTemplate(files, read) {
   return (
     files.includes('.claude/gates.json') &&
-    veld(veld(JSON.parse(read('.claude/gates.json')), 'onderhoud'), 'repository') !== undefined
+    veld(veld(gatesVan(read('.claude/gates.json')), 'onderhoud'), 'repository') !== undefined
   );
 }
 
@@ -1018,7 +1019,7 @@ function sjabloonViolations(file, text) {
  */
 function mirrorViolations(files, read, app) {
   if (!files.includes('.claude/gates.json')) return [];
-  const { ruw, appGlobs } = samen(JSON.parse(read('.claude/gates.json')), app);
+  const { ruw, appGlobs } = samen(gatesVan(read('.claude/gates.json')), app);
   const eigenaars = codeownersViolations(ruw, files.includes(CODEOWNERS) ? read(CODEOWNERS) : null, appGlobs);
   if (!files.includes(CODEOWNERS) || !files.includes('.claude/settings.json')) return eigenaars;
   const lijsten = lijstenVan(ruw);
@@ -1035,6 +1036,21 @@ function mirrorViolations(files, read, app) {
 const PADEN = '.claude/gates.json: paden.';
 
 /**
+ * De geparste gates.json in de Nederlandse vorm (spec english-conversion-expand, deel F): Engelse sleutels en waarden tellen
+ * als de Nederlandse. Staan beide namen van één sleutel erin, dan de ruwe vorm; die fout meldt `padenViolations` (D8).
+ * @param {string} tekst @returns {unknown}
+ */
+function gatesVan(tekst) {
+  /** @type {unknown} */
+  const ruw = JSON.parse(tekst);
+  try {
+    return nederlandseGates(ruw);
+  } catch {
+    return ruw;
+  }
+}
+
+/**
  * De geparste gates.json samengevoegd met het app-bestand (spec app-padtabel) en de globs uit het app-bestand. Is het
  * app-bestand ongeldig, dan alleen gates.json: die fout meldt `appViolations`.
  * @param {unknown} gates @param {string | null} appTekst @returns {{ ruw: unknown, appGlobs: string[] }}
@@ -1043,7 +1059,7 @@ function samen(gates, appTekst) {
   if (appTekst === null) return { ruw: gates, appGlobs: [] };
   try {
     /** @type {unknown} */
-    const app = JSON.parse(appTekst);
+    const app = nederlandseGates(JSON.parse(appTekst), APP_BESTAND);
     const ruw = samengevoegd(gates, app);
     return { ruw, appGlobs: Object.keys(object(veld(app, 'paden'))) };
   } catch {
@@ -1072,7 +1088,7 @@ function appViolations(gatesTekst, appTekst) {
   /** @param {string} melding @returns {Violation} */
   const fout = (melding) => ({ key: `docs:gates-app:${melding}`, message: `${APP_MELDING}${melding}` });
   /** @type {unknown} */
-  const gates = JSON.parse(gatesTekst);
+  const gates = gatesVan(gatesTekst);
   const inTemplate = veld(veld(gates, 'onderhoud'), 'repository') !== undefined ? [fout(APP_TEMPLATE)] : [];
   /** @type {unknown} */
   let app;
@@ -1080,6 +1096,12 @@ function appViolations(gatesTekst, appTekst) {
     app = JSON.parse(appTekst);
   } catch (error) {
     return [...inTemplate, fout(`geen geldige JSON (${error instanceof Error ? error.message : String(error)})`)];
+  }
+  try {
+    app = nederlandseGates(app, APP_BESTAND);
+  } catch (error) {
+    const melding = error instanceof Error ? error.message : String(error);
+    return [...inTemplate, { key: `docs:gates-app:${melding}`, message: melding }];
   }
   const vorm = isObject(app) ? Object.keys(app).filter((sleutel) => sleutel !== '$comment' && sleutel !== 'paden') : [];
   const paden = veld(app, 'paden');
@@ -1197,7 +1219,8 @@ export function padenSleutels(tekst) {
       const { eind, sleutel } = leesString(tekst, index);
       const boven = stapel.at(-1);
       if (boven !== undefined && sleutel !== null) boven.sleutel = sleutel;
-      if (sleutel !== null && stapel.length === 2 && stapel[0]?.sleutel === 'paden') sleutels.push(sleutel);
+      const tabel = stapel[0]?.sleutel;
+      if (sleutel !== null && stapel.length === 2 && (tabel === 'paden' || tabel === 'paths')) sleutels.push(sleutel);
       index = eind;
     }
   }
@@ -1305,7 +1328,7 @@ function templateViolations(value, onderhoud) {
  * @param {string} tekst @returns {Violation[]}
  */
 function leerpuntAccountsViolations(tekst) {
-  const ruw = JSON.parse(tekst);
+  const ruw = gatesVan(tekst);
   if (veld(ruw, 'leerpunt') === undefined) return [];
   if (eigenaarIds(veld(veld(ruw, 'leerpunt'), 'accounts')) !== null) return [];
   return [
@@ -1378,8 +1401,7 @@ function codeownersViolations(ruw, tekst, appGlobs) {
  * @returns {Violation[]}
  */
 export function mergeModusViolations(text) {
-  /** @type {unknown} */
-  const ruw = JSON.parse(text);
+  const ruw = gatesVan(text);
   const modus = typeof ruw === 'object' && ruw !== null && 'merge' in ruw ? ruw.merge : undefined;
   return modus === undefined || modus === 'eigenaar' || modus === 'niet-kritiek'
     ? []
@@ -1398,8 +1420,7 @@ export function mergeModusViolations(text) {
  * @returns {Violation[]}
  */
 function werkmapNegeerViolations(files, text) {
-  /** @type {unknown} */
-  const config = JSON.parse(text);
+  const config = gatesVan(text);
   const lijst =
     typeof config === 'object' && config !== null
       ? Object.entries(config).find(([n]) => n === 'werkmapNegeer')?.[1]
@@ -1454,7 +1475,7 @@ const SCHRIJFRECHT_ALLES = new Set(['developer', 'hoofdsessie']);
  * @returns {Violation[]}
  */
 function schrijfrechtViolations(text, app) {
-  const raw = samen(JSON.parse(text), app).ruw;
+  const raw = samen(gatesVan(text), app).ruw;
   const entry = (/** @type {string} */ key) =>
     typeof raw === 'object' && raw !== null ? Object.entries(raw).find(([name]) => name === key)?.[1] : undefined;
   const strings = (/** @type {unknown} */ value) => (Array.isArray(value) ? value.map(String) : []);

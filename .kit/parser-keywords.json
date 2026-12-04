@@ -437,16 +437,6 @@
       "class": "github"
     },
     {
-      "literal": "\"goedkeurders\"\\s*:\\s*\\[[^\\]]*\\]",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\"onderhoud\"\\s*:",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--alle",
       "file": "scripts/kit/feiten.mjs",
       "class": "cli"
@@ -3364,6 +3354,391 @@
     {
       "literal": "stand",
       "file": "rails/hooks/lib/ac-dekking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "aangepast",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "aanpassen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "altijdVragen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "besluit-pr",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "drempel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eigenaar",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eind",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gegenereerd",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedkeurders",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "lintregel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "mcpLezen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet-kritiek",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "paden",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijfrecht",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijven",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "soort",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verwijderen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorReview",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vrij",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmapNegeer",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zelfladend",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ": schrijfrecht",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "aangepast",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "aanpassen",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "drempel",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eind",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gegenereerd",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "goedkeurders",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdsessie",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "lintregel",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "mcpLezen",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "migraties",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "naam",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "niet-kritiek",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "schrijfrecht",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/agent-merge.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/check-document-status.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/check-roadmap.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/diff-guard.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/document-status.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/functional-ui-status.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/gates.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/github-evidence.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/lane.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/pr-merge.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/pr-verify.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/roadmap-item.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/status-git.mjs",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "soort",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "testpaden",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verwijderen",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmapNegeer",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zelfladend",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "mcpLezen",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/**",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\"(goedkeurders|approvers)\"\\s*:\\s*\\[[^\\]]*\\]",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "onderhoud",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/new-resource.mjs",
+      "file": "scripts/kit/check-new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/app-init.mjs",
+      "file": "scripts/kit/draai-proef.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/language-words.json",
+      "file": "scripts/kit/language-detector.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/parser-keywords.json",
+      "file": "scripts/kit/language-detector.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/parser-dutch-words.json",
+      "file": "scripts/kit/parser-keywords.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit",
+      "file": "scripts/kit/parser-keywords.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/baseline.json",
+      "file": "scripts/kit/ratchet.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/rename-map.json",
+      "file": "scripts/kit/rename-map.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "`node scripts/kit/worktree-install.mjs`",
+      "file": "scripts/kit/toolchain.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/language-words.json",
+      "file": "scripts/kit/check-language.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/parser-keywords.json",
+      "file": "scripts/kit/check-language.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/rename-map.json",
+      "file": "scripts/kit/check-language.mjs",
       "class": "document"
     }
   ]

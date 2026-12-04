@@ -94,6 +94,51 @@ export const WORDS = Object.freeze({
   ], { form: 'roadmapRef' }),
   noPhase: concept([['doorlopend', 'ongoing']], { form: 'word' }),
   datedState: concept([['stand', 'as of']], { form: 'word' }),
+  // Deel F: the keys and values of .claude/gates.json, .claude/gates.app.json and .kit/schaduw.json. Read as JSON, never
+  // substituted in prose, so they have a rename-map kind and no form.
+  gatesKey: concept([
+    ['paden', 'paths'],
+    ['onderhoud', 'maintenance'],
+    ['goedkeurders', 'approvers'],
+    ['werkmapNegeer', 'worktreeIgnore'],
+    ['leerpunt', 'lesson'],
+    ['testpaden', 'testPaths'],
+    ['gegenereerd', 'generated'],
+    ['migraties', 'migrations'],
+    ['mcpLezen', 'mcpReadOnly'],
+    ['schrijfrecht', 'writeAccess'],
+    ['zelfladend', 'selfLoading'],
+  ], { kind: 'config-key' }),
+  pathRowKey: concept([
+    ['schrijven', 'write'],
+    ['besluit', 'decision'],
+  ], { kind: 'config-key' }),
+  writeValue: concept([
+    ['vrij', 'free'],
+    ['voorReview', 'beforeReview'],
+    ['altijdVragen', 'alwaysAsk'],
+  ], { kind: 'config-value' }),
+  decisionValue: concept([
+    ['eigenaar', 'owner'],
+    ['besluit-pr', 'decision-pr'],
+  ], { kind: 'config-value' }),
+  mergeValue: concept([
+    ['eigenaar', 'owner'],
+    ['niet-kritiek', 'non-critical'],
+  ], { kind: 'config-value' }),
+  actorValue: concept([['hoofdsessie', 'main-session']], { kind: 'config-value' }),
+  shadowKey: concept([
+    ['naam', 'name'],
+    ['soort', 'kind'],
+    ['eind', 'end'],
+    ['drempel', 'threshold'],
+    ['aangepast', 'adjusted'],
+  ], { kind: 'config-key' }),
+  shadowThresholdKey: concept([
+    ['aanpassen', 'adjust'],
+    ['verwijderen', 'remove'],
+  ], { kind: 'config-key' }),
+  shadowKind: concept([['lintregel', 'lint-rule']], { kind: 'config-value' }),
 });
 
 /**

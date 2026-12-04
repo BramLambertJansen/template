@@ -5,6 +5,7 @@
 // (bouw-PR 2 van ADR 0073 haalde `check:app-init` weg). Geen pnpm, geen netwerk, geen Docker.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { bijSignaal, git, kopie, ruimOp, script, start } from './proef-kopie.mjs';
 
 /**
@@ -25,9 +26,9 @@ import { bijSignaal, git, kopie, ruimOp, script, start } from './proef-kopie.mjs
 /** Het enige prefix van de kopie (spec een-proefkopie AC-8). */
 const PREFIX = 'new-resource-';
 
-/** Een app heeft geen `onderhoud` in .claude/gates.json (ADR 0045). */
+/** Een app heeft geen `onderhoud` (of `maintenance`) in .claude/gates.json (ADR 0045). */
 function isTemplate(/** @type {string} */ bron) {
-  const gates = JSON.parse(readFileSync(path.join(bron, '.claude/gates.json'), 'utf8'));
+  const gates = nederlandseGates(JSON.parse(readFileSync(path.join(bron, '.claude/gates.json'), 'utf8')));
   return typeof gates === 'object' && gates !== null && 'onderhoud' in gates;
 }
 

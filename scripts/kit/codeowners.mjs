@@ -12,6 +12,7 @@ import {
   APP_BESTAND,
   OUDE_VORM_ZONDER_PADEN,
   appGlobs as globsUitApp,
+  nederlandseGates,
   padenVan,
   rijNiveau,
   samengevoegd,
@@ -58,13 +59,16 @@ function patroon(glob, bestand) {
 }
 
 /**
- * De eerste handle uit `goedkeurders`, zonder `@`; null als die ontbreekt.
+ * De eerste handle uit `goedkeurders` (of `approvers`), zonder `@`; null als die ontbreekt.
  * @param {unknown} gates de geparste gates.json
  * @returns {string | null}
  */
 export function eersteGoedkeurder(gates) {
+  const nederlands = nederlandseGates(gates);
   const lijst =
-    typeof gates === 'object' && gates !== null ? Object.entries(gates).find(([k]) => k === 'goedkeurders')?.[1] : null;
+    typeof nederlands === 'object' && nederlands !== null
+      ? Object.entries(nederlands).find(([k]) => k === 'goedkeurders')?.[1]
+      : null;
   const eerste = Array.isArray(lijst) ? lijst.find(() => true) : undefined;
   return typeof eerste === 'string' && eerste.replace(/^@/, '') !== '' ? eerste.replace(/^@/, '') : null;
 }

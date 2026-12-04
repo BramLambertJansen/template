@@ -106,3 +106,9 @@ confirms them with the merge. A term that is still open when its phase starts go
 | norm words `mag niet` / `uitsluitend` | `may not` / `exclusively` |
 | column `app.roles.beheer`, parameter `p_beheer` | `app.roles.counts_as_admin`, `p_counts_as_admin` |
 | functions `has_counted_beheer`, `roles_keep_one_beheer` | `has_counted_admin`, `roles_keep_one_admin` |
+| `.claude/gates.json` keys `testpaden`, `gegenereerd`, `migraties`, `mcpLezen`, `schrijfrecht`, `zelfladend` | `testPaths`, `generated`, `migrations`, `mcpReadOnly`, `writeAccess`, `selfLoading` |
+| path table values `vrij`, `eigenaar`, `besluit-pr` | `free`, `owner`, `decision-pr` |
+| merge value `niet-kritiek` | `non-critical` |
+| `hoofdsessie` as a config or record value | `main-session` |
+| `.kit/schaduw.json` keys `naam`, `soort`, `eind`, `drempel`, `aangepast`, `aanpassen`, `verwijderen` | `name`, `kind`, `end`, `threshold`, `adjusted`, `adjust`, `remove` |
+| shadow kind value `lintregel` | `lint-rule` |

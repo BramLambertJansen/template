@@ -1,7 +1,7 @@
 // Wie merget (spec agent-samenvoegen AC-1, AC-2, AC-12 en AC-13, ADR 0093 punt 4): de padtoets per pad (eigenaarpad, framework
 // R-REPO-03) en de toets op de statusregel van een spec (besluit B1). Gedeeld door `pnpm pr:merge` en `feiten.mjs pad`; daarom
 // alleen ingebouwde modules en de padtabel, zodat `feiten.mjs pad` ook zonder toolchain werkt.
-import { globMatch, onderhoudVan, padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+import { globMatch, nederlandseGates, onderhoudVan, padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
 
 /** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
 function veld(waarde, sleutel) {
@@ -27,10 +27,12 @@ function migraties(tabel) {
  * Is een pad een eigenaarpad, zodat de eigenaar samenvoegt (ADR 0093 punt 4, spec agent-samenvoegen AC-1 en AC-2)? In de
  * template (`onderhoud.repository` is deze repository): elk pad waarvan het besluit niet `agent` is. In een app: besluit
  * `besluit-pr`, schrijven `voorReview` of hoger, een migratie, of een zone van `check-core`. `tabel` is de ruwe gates-inhoud, al
- * samengevoegd met het app-bestand; gooit bij een padtabel die niet te lezen is (oude vorm, `paden` geen object).
- * @param {string} bestand @param {unknown} tabel @param {string} repo @returns {boolean}
+ * samengevoegd met het app-bestand; gooit bij een padtabel die niet te lezen is (oude vorm, `paden` geen object). Engelse
+ * sleutels en waarden tellen als de Nederlandse (spec english-conversion-expand, deel F).
+ * @param {string} bestand @param {unknown} ruw @param {string} repo @returns {boolean}
  */
-export function beschermdPad(bestand, tabel, repo) {
+export function beschermdPad(bestand, ruw, repo) {
+  const tabel = nederlandseGates(ruw);
   const niveau = padNiveau(bestand, tabel);
   const onderhoud = onderhoudVan(veld(tabel, 'onderhoud'));
   if (onderhoud?.repository.toLowerCase() === repo.toLowerCase()) return niveau.besluit !== 'agent';
@@ -72,9 +74,10 @@ export function specStatusGeraakt(item) {
 /**
  * Wie merget een PR die dit pad raakt (AC-13): `eigenaar (modus)` buiten modus `niet-kritiek`, `eigenaar` op een eigenaarpad,
  * anders `hoofdsessie`, bij een specpad met ` (statusregel van een spec: eigenaar)`. De repository: die uit `onderhoud` in de
- * template, anders geen (app). @param {string} pad @param {unknown} tabel @returns {string}
+ * template, anders geen (app). @param {string} pad @param {unknown} ruw @returns {string}
  */
-export function mergeDoor(pad, tabel) {
+export function mergeDoor(pad, ruw) {
+  const tabel = nederlandseGates(ruw);
   if (veld(tabel, 'merge') !== 'niet-kritiek') return 'eigenaar (modus)';
   const repo = onderhoudVan(veld(tabel, 'onderhoud'))?.repository ?? '';
   if (beschermdPad(pad, tabel, repo)) return 'eigenaar';

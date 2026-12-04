@@ -8,6 +8,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { nederlandseSchaduwRegel } from '../../rails/hooks/lib/padtabel.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
 import { readRenameMap } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
@@ -142,7 +143,10 @@ function lijstUit(tekst) {
   }
 }
 
-/** Het register in de werkmap: de lijst, of `ontbreekt` / `geen-lijst`. @param {string} root */
+/** Een regel in de Nederlandse vorm (spec english-conversion-expand, deel F); de melding bij beide namen laat het schema vallen. @param {unknown} regel */
+const nederlands = (regel) => nederlandseSchaduwRegel(regel).regel;
+
+/** Het register in de werkmap: de lijst, of `ontbreekt` / `geen-lijst`. Engelse sleutels blijven hier staan. @param {string} root */
 function leesRegister(root) {
   const bestand = path.join(root, REGISTER);
   if (!existsSync(bestand)) return { fout: 'ontbreekt', regels: [] };
@@ -224,9 +228,15 @@ function schemaFouten(root, regels) {
   const geldig = new Map();
   const gezien = new Set();
   regels.forEach((ruw, index) => {
-    const naam = naamVan(ruw, index);
-    const regel = isRegel(ruw) ? ruw : {};
-    const eigen = [...veldFouten(regel, naam), ...inhoudFouten(root, regel, naam)];
+    const { regel: omgezet, dubbel } = nederlandseSchaduwRegel(ruw);
+    const naam = naamVan(omgezet, index);
+    const regel = isRegel(omgezet) ? omgezet : {};
+    // D8: beide namen van één sleutel; het schema leest dan de Nederlandse.
+    const tweeNamen = dubbel.map((melding) => ({
+      key: `${naam}:${melding}`,
+      message: `${REGISTER}: row "${naam}": ${melding}`,
+    }));
+    const eigen = [...tweeNamen, ...veldFouten(regel, naam), ...inhoudFouten(root, regel, naam)];
     if (gezien.has(naam)) eigen.push(fout(naam, 'dubbel', 'staat twee keer in het register'));
     gezien.add(naam);
     fouten.push(...eigen);
@@ -272,7 +282,7 @@ const BASIS_MELDING = new Map([
 
 /** De registerregels op de basis per naam (de eerste bij een dubbele naam). @param {string} root @param {string} basis */
 function basisRegels(root, basis) {
-  const regels = lijstUit(git(root, ['show', `${basis}:${REGISTER}`]) ?? '') ?? [];
+  const regels = (lijstUit(git(root, ['show', `${basis}:${REGISTER}`]) ?? '') ?? []).map(nederlands);
   /** @type {Map<string, Regel>} */
   const perNaam = new Map();
   for (const regel of regels)
@@ -346,7 +356,7 @@ function draai(uitvoerders, naam) {
 function regelsMetNaam(root) {
   /** @type {Map<string, Regel>} */
   const perNaam = new Map();
-  for (const regel of leesRegister(root).regels) {
+  for (const regel of leesRegister(root).regels.map(nederlands)) {
     const naam = isRegel(regel) ? regel['naam'] : undefined;
     if (isRegel(regel) && typeof naam === 'string' && NAAM.test(naam) && !perNaam.has(naam)) perNaam.set(naam, regel);
   }

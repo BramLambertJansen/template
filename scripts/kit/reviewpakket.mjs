@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 
 const MAP = '.reviewpakket';
 // Altijd gegenereerd (OV-5); daarbij komt de lijst `gegenereerd` uit `.claude/gates.json` van de repo, als die er is.
@@ -73,7 +74,7 @@ function gegenereerdeLijst(root) {
   const gates = path.join(root, '.claude/gates.json');
   if (!existsSync(gates)) return VAST_GEGENEREERD;
   /** @type {unknown} */
-  const json = JSON.parse(readFileSync(gates, 'utf8'));
+  const json = nederlandseGates(JSON.parse(readFileSync(gates, 'utf8')));
   const lijst = typeof json === 'object' && json !== null && 'gegenereerd' in json ? json.gegenereerd : [];
   const extra = Array.isArray(lijst) ? lijst.filter((x) => typeof x === 'string') : [];
   return [...new Set([...VAST_GEGENEREERD, ...extra])];

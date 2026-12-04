@@ -4,6 +4,7 @@
 // Alleen in de template-repo (`onderhoud.repository` in .claude/gates.json). Alleen `node:`- en relatieve imports.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import {
   COMMENT_ZONDER_BEWIJS,
   commentOnvolledig,
@@ -199,13 +200,13 @@ async function allePrsGemerged(verwijzingen, branch, haalPr) {
 
 /** @param {string} tekst @returns {string | null} */
 export function onderhoudRepo(tekst) {
-  const repo = veld(veld(JSON.parse(tekst), 'onderhoud'), 'repository');
+  const repo = veld(veld(nederlandseGates(JSON.parse(tekst)), 'onderhoud'), 'repository');
   return typeof repo === 'string' ? repo : null;
 }
 
 /** `leerpunt.accounts` uit de tekst van .claude/gates.json, ongevalideerd (AC-22; de pure functies toetsen hem). @param {string} tekst */
 function leerpuntAccounts(tekst) {
-  return veld(veld(JSON.parse(tekst), 'leerpunt'), 'accounts');
+  return veld(veld(nederlandseGates(JSON.parse(tekst)), 'leerpunt'), 'accounts');
 }
 
 /** @param {string} naam */

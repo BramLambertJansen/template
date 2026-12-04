@@ -22,10 +22,15 @@ const MAX_SLUG = 50;
 // Een GitHub-login of een team (org/team).
 const LOGIN = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\/[A-Za-z0-9][A-Za-z0-9_.-]*)?$/;
 const GATES = '.claude/gates.json';
-const GOEDKEURDERS = /"goedkeurders"\s*:\s*\[[^\]]*\]/;
+// De sleutels onder hun Nederlandse of Engelse naam (spec english-conversion-expand, deel F).
+const GOEDKEURDERS = /"(goedkeurders|approvers)"\s*:\s*\[[^\]]*\]/;
+const ONDERHOUD = /** @type {const} */ (['onderhoud', 'maintenance']);
 
-/** De onderhoud-regel van de template; `pnpm app:init` haalt hem weg (ADR 0045 punt 8). @param {string} repository */
-const onderhoudRegel = (repository) => `  "onderhoud": { "repository": "${repository}" },\n`;
+/**
+ * De onderhoud-regel van de template; `pnpm app:init` haalt hem weg (ADR 0045 punt 8).
+ * @param {string} naam `onderhoud` of `maintenance` @param {string} repository
+ */
+const onderhoudRegel = (naam, repository) => `  "${naam}": { "repository": "${repository}" },\n`;
 
 /**
  * De gates.json van de verse kopie en `template.repository` daaruit (spec template-repo AC-9); zonder bestand of zonder
@@ -145,7 +150,7 @@ export function appAgentregels(naam) {
  */
 function eigenaarWijzigingen(gates, owner) {
   if (!GOEDKEURDERS.test(gates)) throw new AppInitError(`${GATES}: goedkeurders niet gevonden`);
-  const inhoud = gates.replace(GOEDKEURDERS, () => `"goedkeurders": [${JSON.stringify(owner)}]`);
+  const inhoud = gates.replace(GOEDKEURDERS, (_regel, naam) => `"${String(naam)}": [${JSON.stringify(owner)}]`);
   try {
     return [
       { pad: GATES, inhoud },
@@ -166,8 +171,10 @@ function eigenaarWijzigingen(gates, owner) {
  */
 function gatesWijzigingen({ gates, template }, owner) {
   // De onderhoudsmodus hoort bij de template-repo, niet bij een app (ADR 0045 punt 8).
-  const regel = onderhoudRegel(template);
-  const metOnderhoud = /"onderhoud"\s*:/.test(gates);
+  const namen = ONDERHOUD.filter((naam) => new RegExp(`"${naam}"\\s*:`).test(gates));
+  if (namen.length > 1) throw new AppInitError(`${GATES}: key "onderhoud" and "maintenance" both present`);
+  const regel = onderhoudRegel(namen[0] ?? 'onderhoud', template);
+  const metOnderhoud = namen.length === 1;
   if (metOnderhoud && !gates.includes(regel)) throw new AppInitError(`${GATES}: de onderhoud-regel is niet gevonden`);
   const zonder = metOnderhoud ? gates.replace(regel, '') : gates;
   if (owner !== undefined) return eigenaarWijzigingen(zonder, owner);
