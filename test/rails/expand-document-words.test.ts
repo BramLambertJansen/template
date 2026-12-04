@@ -10,6 +10,7 @@ import { acTekstViolations } from '../../scripts/kit/ac-tekst.mjs';
 import {
   acItems,
   geldigeToets,
+  nederlandseWoorden,
   normaliseer,
   specViolations as acToetsViolations,
   toetsPadViolations,
@@ -1231,5 +1232,91 @@ describe('english-conversion-expand/AC-34: documentInfo returns null and the gat
     const text = `${fixture('spec-full-nl.md')}\n<!-- a\n--> b <!-- c\n## ${goalEn}\n`;
     expect(violationKeys(text)).toContain(`docs:${file}:kop-dubbel:${goalNl}`);
     expect(documentInfo(file, text)).toBeNull();
+  });
+});
+
+// --- AC-12 (D9): an English marker after the OPENING backtick of an inline literal is prose ------------------------------
+
+describe('english-conversion-expand/AC-12: a marker counts only after the closing backtick of a literal', () => {
+  const item = (body: string): string => `---\nstatus: approved\nnamespace: demo\n---\n\n- **demo/AC-1** — ${body}\n`;
+  const reported = (base: string, head: string): string[] =>
+    acToetsViolations({ file: SPEC_FILE, nu: item(head), toen: { file: SPEC_FILE, tekst: item(base) } }, new Set()).map(
+      (violation) => violation.key,
+    );
+
+  test('english-conversion-expand/AC-12: normaliseer keeps an inline literal (new) apart from (example)', () => {
+    expect(normaliseer(`Display \`${NEW_EN}\` for a new user`)).not.toBe(
+      normaliseer(`Display \`${EXAMPLE_EN}\` for a new user`),
+    );
+  });
+
+  test.each([NEW_EN, EXAMPLE_EN, WITHDRAWN_EN])(
+    'english-conversion-expand/AC-12: nederlandseWoorden keeps the inline literal %s byte for byte',
+    (marker) => {
+      const text = `Display \`${marker}\` for a new user`;
+      expect(nederlandseWoorden(text)).toBe(text);
+    },
+  );
+
+  test('english-conversion-expand/AC-12: nederlandseWoorden keeps (new) in a literal after an earlier literal on the line', () => {
+    const text = `Show \`a\` and \`${NEW_EN}\` here`;
+    expect(nederlandseWoorden(text)).toBe(text);
+  });
+
+  test('english-conversion-expand/AC-12: (new) after the closing backtick of a path still normalises as (nieuw)', () => {
+    expect(normaliseer(`Test: \`test/x.test.ts\` ${NEW_EN}`)).toBe(normaliseer(`Toets: \`test/x.test.ts\` ${NEW_NL}`));
+  });
+
+  test('english-conversion-expand/AC-12: changing an inline literal from (new) to (example) is a changed AC item', () => {
+    expect(reported('Display `(new)`', 'Display `(example)`')).toStrictEqual([`docs:ac-toets:${SPEC_FILE}:6:AC-1`]);
+    expect(reported('Display `(new)`', 'Display `(new)`'), 'control: unchanged').toStrictEqual([]);
+  });
+});
+
+// --- AC-34 (D9): a heading counts for both names when ## <name> ends at a non-word character -----------------------------
+
+describe('english-conversion-expand/AC-34: both names with a suffix after the heading', () => {
+  const file = 'docs/template/specs/both.md';
+  const base = fixture('spec-full-nl.md');
+  const keys = (text: string): string[] =>
+    specKoppenViolations({ file, text, oud: null })
+      .map((violation) => canonicalKey(violation.key))
+      .filter((key) => key.includes('kop-dubbel'));
+  const key = (dutch: string): string => `docs:${file}:kop-dubbel:${dutch}`;
+  /** The Dutch spec with an extra line right before the given Dutch heading. */
+  const before = (dutch: string, line: string): string =>
+    base.replace(`## ${dutch}\n`, `${line}\n\nText.\n\n## ${dutch}\n`);
+
+  test('english-conversion-expand/AC-34: an English heading with a closed HTML comment after it still counts', () => {
+    const text = before('Open vragen', '## Open questions <!-- summary -->');
+    expect(keys(text)).toContain(key('Open vragen'));
+    expect(documentInfo(file, text)).toBeNull();
+  });
+
+  test('english-conversion-expand/AC-34: a Dutch heading with a parenthesis suffix counts against the English one', () => {
+    const text = `${base.replace('## Doel\n', '## Doel (concept)\n')}\n## Goal\n\nText.\n`;
+    expect(keys(text)).toContain(key('Doel'));
+    expect(documentInfo(file, text)).toBeNull();
+  });
+
+  test('english-conversion-expand/AC-34: a name ending in a parenthesis still counts as before', () => {
+    const text = `${base}\n## Data changes (with grants)\n\nText.\n`;
+    expect(keys(text)).toContain(key('Datawijzigingen (met grants)'));
+    expect(documentInfo(file, text)).toBeNull();
+  });
+
+  test.each([
+    ['## Goalkeeper', 'Goal'],
+    ['## Open questionsX', 'Open questions'],
+    ['## Goal_2', 'Goal'],
+  ])('english-conversion-expand/AC-34: %s is no heading of %s, so no kop-dubbel', (line) => {
+    const text = `${base}\n${line}\n\nText.\n`;
+    expect(keys(text)).toStrictEqual([]);
+  });
+
+  test('english-conversion-expand/AC-34: a suffixed English heading inside a fence does not count', () => {
+    const text = `${base}\n\`\`\`\n## Open questions <!-- summary -->\n\`\`\`\n`;
+    expect(keys(text)).toStrictEqual([]);
+    expect(documentInfo(file, text)).not.toBeNull();
   });
 });
