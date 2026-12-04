@@ -1,0 +1,170 @@
+{
+  "headCases": [
+    { "name": "clean-head", "replace": [], "expect": [], "g2": true },
+    {
+      "name": "too-many-open-under-now",
+      "replace": [
+        [
+          "  **Stand:** gebouwd in #20.\n",
+          "  **Stand:** gebouwd in #20.\n- [ ] **A-4 — vierde punt** (fase 2, stuk 5)\n  aanleiding: #14\n- [ ] **A-5 — vijfde punt** (fase 2, stuk 6)\n  aanleiding: #15\n"
+        ]
+      ],
+      "expect": ["roadmap:nu-open"],
+      "g2": true
+    },
+    {
+      "name": "new-open-item-without-trigger",
+      "replace": [["  aanleiding: #13\n", "  aanleiding: #13\n- [ ] **B-3 — nieuw punt zonder reden** (fase 3)\n"]],
+      "expect": ["roadmap:aanleiding:19"],
+      "g2": true
+    },
+    {
+      "name": "new-open-item-with-trigger-line",
+      "replace": [
+        ["  aanleiding: #13\n", "  aanleiding: #13\n- [ ] **B-3 — nieuw punt met reden** (fase 3)\n  aanleiding: #14\n"]
+      ],
+      "expect": [],
+      "g2": true
+    },
+    {
+      "name": "new-open-item-with-metric",
+      "replace": [
+        [
+          "  aanleiding: #13\n",
+          [
+            "  aanleiding: #13\n- [ ] **B-3 — nieuw punt** (fase 3)\n  aanleiding: meting van de buildtijd\n",
+            "  aanleiding: #13\n- [ ] **B-3 — nieuw punt** (fase 3)\n  aanleiding: meting van de buildtijd\n"
+          ]
+        ]
+      ],
+      "expect": [],
+      "g2": true
+    },
+    {
+      "name": "new-open-item-with-metric-singular",
+      "replace": [
+        [
+          "  aanleiding: #13\n",
+          [
+            "  aanleiding: #13\n- [ ] **B-3 — nieuw punt** (fase 3)\n  aanleiding: meting van de buildtijd\n",
+            "  aanleiding: #13\n- [ ] **B-3 — nieuw punt** (fase 3)\n  aanleiding: metric of the build time\n"
+          ]
+        ]
+      ],
+      "expect": [],
+      "g2": false
+    },
+    {
+      "name": "checked-item-without-proof",
+      "replace": [
+        ["  **Stand:** gebouwd in #20.\n", "  **Stand:** gebouwd in #20.\n- [x] **D-1 — klaar zonder bewijs**\n"]
+      ],
+      "expect": ["roadmap:bewijs:12"],
+      "g2": true
+    },
+    {
+      "name": "checked-item-with-pr",
+      "replace": [["  **Stand:** gebouwd in #20.\n", "  **Stand:** gebouwd in #20.\n- [x] **D-1 — klaar** (#30)\n"]],
+      "expect": [],
+      "g2": true
+    },
+    {
+      "name": "parked-item-without-back-when",
+      "replace": [["  terug als: er een tweede app komt\n", ""]],
+      "expect": ["roadmap:geparkeerd:22"],
+      "g2": true
+    },
+    {
+      "name": "parked-item-with-empty-back-when",
+      "replace": [["  terug als: er een tweede app komt\n", "  terug als:\n"]],
+      "expect": ["roadmap:geparkeerd:22"],
+      "g2": true
+    },
+    {
+      "name": "phase-closed",
+      "replace": [
+        ["- [ ] **A-1", "- [x] **A-1"],
+        ["Omschrijving van het eerste punt.", "Omschrijving van het eerste punt (#31)."],
+        ["- [ ] **A-2 (P1) — tweede punt** (fase 2, stuk 4)", "- [x] **A-2 (P1) — tweede punt** (fase 2, stuk 4) (#32)"]
+      ],
+      "expect": ["roadmap:herijking:2"],
+      "g2": true
+    },
+    {
+      "name": "now-heading-removed",
+      "replace": [["## Nu\n", "## Anders\n"]],
+      "expect": ["roadmap:structuur", "roadmap:herijking:2"],
+      "g2": false
+    },
+    {
+      "name": "parked-heading-missing",
+      "replace": [["## Geparkeerd", "## Elders"]],
+      "expect": ["roadmap:kop:Geparkeerd"],
+      "g2": false
+    },
+    {
+      "name": "decisions-heading-missing",
+      "replace": [["## Besluiten", "## Overig"]],
+      "expect": ["roadmap:kop:Besluiten"],
+      "g2": false
+    },
+    {
+      "name": "dated-state-prose",
+      "replace": [
+        [
+          "  **Stand:** gebouwd in #20.\n",
+          [
+            "  **Stand:** gebouwd in #20.\n\nStand 2026-10-01: alles loopt.\n",
+            "  **Stand:** gebouwd in #20.\n\nState: as of 2026-10-01: all well.\n"
+          ]
+        ]
+      ],
+      "expect": ["roadmap:stand:13"],
+      "g2": false
+    },
+    {
+      "name": "undated-state-prose",
+      "replace": [
+        [
+          "  **Stand:** gebouwd in #20.\n",
+          [
+            "  **Stand:** gebouwd in #20.\n\nStand van zaken: alles loopt.\n",
+            "  **Stand:** gebouwd in #20.\n\nState: all well.\n"
+          ]
+        ]
+      ],
+      "expect": [],
+      "g2": false
+    },
+    {
+      "name": "bare-as-of-date-is-no-state",
+      "replace": [
+        [
+          "  **Stand:** gebouwd in #20.\n",
+          [
+            "  **Stand:** gebouwd in #20.\n\nStandaard 2026-10-01 is geen status.\n",
+            "  **Stand:** gebouwd in #20.\n\nValid as of 2026-10-01 is no status.\n"
+          ]
+        ]
+      ],
+      "expect": [],
+      "g2": false
+    }
+  ],
+  "faseVan": [
+    { "text": "**X** (fase 2, stuk 3)", "expect": { "nummer": 2, "label": "fase 2 (stuk 3)" } },
+    { "text": "**X** (phase 2, part 3)", "expect": { "nummer": 2, "label": "fase 2 (stuk 3)" } },
+    { "text": "**X** (phase 2, part 3b)", "expect": { "nummer": 2, "label": "fase 2 (stuk 3b)" } },
+    { "text": "**X** (phase 2)", "expect": { "nummer": 2, "label": "fase 2" } },
+    { "text": "**X** (stuk 3)", "expect": { "nummer": 1, "label": "fase 1 (stuk 3)" } },
+    { "text": "**X** (part 3)", "expect": null },
+    { "text": "**X** (part 3, phase 2)", "expect": { "nummer": 2, "label": "fase 2" } }
+  ],
+  "midSentenceTrigger": {
+    "replace": [["  aanleiding: #13\n", "  aanleiding: #13\n- [ ] **B-3 — nieuw punt**, @@TRIGGER@@ #14 (fase 3)\n"]],
+    "dutch": "aanleiding:",
+    "english": "trigger:",
+    "expect": ["roadmap:aanleiding:19"]
+  },
+  "archive": "### Fase 2\n\nHerijking fase 2: 2026-12-04, leespad 10 KB, trend gelijk\n"
+}

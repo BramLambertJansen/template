@@ -16,13 +16,23 @@ import { vergelijkingsbasis } from './basis.mjs';
 import { doelPad, looksLikePath, packageScripts, pathExists } from './check-docs.mjs';
 import { gates } from './gates.mjs';
 import { herijkingMeldingen } from './roadmap-herijking.mjs';
+import {
+  bothHeadings,
+  canonicalRoadmapLine,
+  fieldValue,
+  isDatedState,
+  isSectionHeading,
+  METRIC,
+  ROADMAP_ID,
+  roadmapSection,
+} from './roadmap-words.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ lees: (pad: string) => string | null, bestanden: readonly string[] }} Bron */
 /** @typedef {Bron & { hernoemd: Readonly<Record<string, string>> }} Head */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Dekking} Dekking */
 /** @typedef {{ basis: ReadonlyMap<string, Dekking>, head: ReadonlyMap<string, Dekking> }} Dekkingen */
-/** @typedef {{ regel: number, aangevinkt: boolean, vervallen: boolean, tekst: string }} Item */
+/** @typedef {{ regel: number, aangevinkt: boolean, vervallen: boolean, tekst: string, delen: string[] }} Item */
 /** @typedef {{ scripts: Readonly<Record<string, unknown>>, testpaden: readonly string[], bestanden: readonly string[], register: ReadonlySet<string> }} Kader */
 
 const BASE = 'refs/remotes/origin/main';
@@ -33,7 +43,7 @@ const ITEM = /^(\s*)- \[([ xX])\] (.*)$/;
 // `#`, cijfers, niet direct na een woordteken en niet gevolgd door een woordteken of `-` (dus geen kopanker als `(#4-rails)`).
 const PR = /(?<!\w)#\d+(?![\w-])/;
 // Ook `feiten.mjs specs` gebruikt deze herkenning (roadmap/AC-18): het roadmap-id bij een niet of deels gebouwde spec.
-export const VERWIJZING = /\broadmap stuk \d+[a-z]*|\bST-\d+/i;
+export const VERWIJZING = ROADMAP_ID;
 
 /**
  * Items van een roadmap: een regel `- [ ] ` of `- [x] ` plus de regels die verder zijn ingesprongen (tot een lege regel, een kop, een
@@ -56,7 +66,13 @@ export function leesItems(tekst) {
       delen.push(volgende);
     }
     const samen = delen.join(' ').replace(/\s+/g, ' ').trim();
-    items.push({ regel: index + 1, aangevinkt: treffer[2] !== ' ', vervallen: samen.startsWith('~~'), tekst: samen });
+    items.push({
+      regel: index + 1,
+      aangevinkt: treffer[2] !== ' ',
+      vervallen: samen.startsWith('~~'),
+      tekst: samen,
+      delen,
+    });
   });
   return items;
 }
@@ -175,12 +191,13 @@ function specMeldingen({ basis, head, dekking }) {
     });
 }
 
+// The headings, fields and words below are read in Dutch and English (spec english-conversion-expand, deel E,
+// scripts/kit/roadmap-words.mjs); sections and keys keep their Dutch names.
 const VEREISTE_KOPPEN = ['Nu', 'Volgende', 'Geparkeerd', 'Besluiten'];
 const MAX_NU_OPEN = 3;
 const KOP = /^## (.+?)\s*$/;
-const NU = /^## Nu\s*$/m;
-const STAND = /\bstand 20\d\d-\d\d-\d\d/i;
-const TERUG_ALS = /terug als:\s*\S/i;
+/** @param {string} tekst */
+const heeftNu = (tekst) => tekst.split('\n').some((regel) => isSectionHeading(regel, 'Nu'));
 
 /**
  * De `## `-kop waaronder elke regel valt (index 0 is regel 1); lege tekst vóór de eerste kop.
@@ -191,7 +208,7 @@ function sectiePerRegel(regels) {
   let huidig = '';
   return regels.map((regel) => {
     const kop = KOP.exec(regel);
-    if (kop !== null) huidig = kop[1] ?? '';
+    if (kop !== null) huidig = roadmapSection(kop[1] ?? '');
     return huidig;
   });
 }
@@ -207,13 +224,13 @@ function eersteRegel(regel) {
 
 /**
  * Een aanleiding verwijst naar een PR/issue (`#12`), een bestaand pad tussen backticks of een meting.
- * @param {string} tekst samengevoegde itemtekst
+ * @param {readonly string[]} regels de regels van het item
  * @param {readonly string[]} bestanden
  */
-function heeftAanleiding(tekst, bestanden) {
-  const deel = /aanleiding:(.*)$/i.exec(tekst)?.[1];
+function heeftAanleiding(regels, bestanden) {
+  const deel = fieldValue('aanleiding:', regels);
   if (deel === undefined) return false;
-  return PR.test(deel) || /\bmeting\b/i.test(deel) || backtickTokens(deel).some((token) => bestaat(token, bestanden));
+  return PR.test(deel) || METRIC.test(deel) || backtickTokens(deel).some((token) => bestaat(token, bestanden));
 }
 
 /**
@@ -242,7 +259,7 @@ function sectieMeldingen({ items, secties }) {
       message: `${ROADMAP}: ${open.length} open items onder ## Nu, maximaal ${MAX_NU_OPEN}; rond eerst iets af of verplaats het naar ## Volgende`,
     });
   for (const item of items)
-    if (secties[item.regel - 1] === 'Geparkeerd' && !TERUG_ALS.test(item.tekst))
+    if (secties[item.regel - 1] === 'Geparkeerd' && !/\S/.test(fieldValue('terug als:', item.delen) ?? ''))
       meldingen.push(regelMelding(item.regel, 'geparkeerd', 'geparkeerd item zonder `terug als:` met een voorwaarde'));
   return meldingen;
 }
@@ -255,11 +272,16 @@ function sectieMeldingen({ items, secties }) {
  * @returns {Violation[]}
  */
 function aanleidingMeldingen({ items, regels, secties }, basisTekst, bestanden) {
-  const eerder = new Set((basisTekst ?? '').split('\n').map(eersteRegel));
+  // An item is the same when its first line only differs by a translated keyword (D2): both sides compare in Dutch.
+  const gelijk = (/** @type {string} */ regel) => {
+    const eerste = eersteRegel(regel);
+    return eerste === null ? null : canonicalRoadmapLine(eerste);
+  };
+  const eerder = new Set((basisTekst ?? '').split('\n').map(gelijk));
   return items
     .filter((item) => !item.aangevinkt && ['Nu', 'Volgende'].includes(secties[item.regel - 1] ?? ''))
-    .filter((item) => !eerder.has(eersteRegel(regels[item.regel - 1] ?? '')))
-    .filter((item) => !heeftAanleiding(item.tekst, bestanden))
+    .filter((item) => !eerder.has(gelijk(regels[item.regel - 1] ?? '')))
+    .filter((item) => !heeftAanleiding(item.delen, bestanden))
     .map((item) =>
       regelMelding(
         item.regel,
@@ -277,21 +299,22 @@ function aanleidingMeldingen({ items, regels, secties }, basisTekst, bestanden) 
 function structuurMeldingen({ basis, head }) {
   const tekst = head.lees(ROADMAP) ?? '';
   const basisTekst = basis.lees(ROADMAP);
-  if (!NU.test(tekst))
-    return NU.test(basisTekst ?? '')
+  if (!heeftNu(tekst))
+    return heeftNu(basisTekst ?? '')
       ? [{ key: 'roadmap:structuur', message: `${ROADMAP}: structuur verwijderd; de kop ## Nu ontbreekt (ADR 0046)` }]
       : [];
   const regels = tekst.split('\n');
   const roadmap = { items: leesItems(tekst), regels, secties: sectiePerRegel(regels) };
-  const koppen = new Set(regels.map((regel) => KOP.exec(regel)?.[1]));
+  const koppen = new Set(regels.map((regel) => roadmapSection(KOP.exec(regel)?.[1] ?? '')));
   return [
     ...VEREISTE_KOPPEN.filter((naam) => !koppen.has(naam)).map((naam) => ({
       key: `roadmap:kop:${naam}`,
       message: `${ROADMAP}: vereiste kop ## ${naam} ontbreekt (ADR 0046)`,
     })),
+    ...bothHeadings(ROADMAP, regels),
     ...sectieMeldingen(roadmap),
     ...regels.flatMap((regel, index) =>
-      STAND.test(regel)
+      isDatedState(regel)
         ? [regelMelding(index + 1, 'stand', 'gedateerd statusproza (Stand <datum>); status hoort in de PR')]
         : [],
     ),

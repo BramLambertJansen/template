@@ -1,7 +1,7 @@
 // Strict channel `bilingual-table` of the English conversion, phase 2 (spec english-conversion-expand, deel A; ADR 0116).
 // Every pair of the shared word table rails/hooks/lib/bilingual.mjs has a row in docs/glossary.md (P4); within a
 // concept no word appears twice, no pair has the same Dutch and English, a `form` is known and a `status` concept names
-// its document kind (deel C); a concept with a `kind` has a `both` entry
+// its document kind (deel C), a variant names the English word of a pair (deel E); a concept with a `kind` has a `both` entry
 // of that kind in .kit/rename-map.json per pair, and every `both` entry of a tied kind is in a concept (C1). Only in the
 // template: elsewhere the channel returns nothing.
 import { existsSync, readFileSync } from 'node:fs';
@@ -111,6 +111,20 @@ function formViolations(words) {
 }
 
 /**
+ * A variant names the English word of a pair of its own concept (deel E, AC-41); it needs no glossary row.
+ * @param {Words} words @returns {Violation[]}
+ */
+function variantViolations(words) {
+  return Object.entries(words).flatMap(([name, { pairs, variants = [] }]) =>
+    variants
+      .filter(([, english]) => !pairs.some(([, word]) => word === english))
+      .map(([variant, english]) =>
+        violation(`variant:${name}:${variant}`, `${name} variant "${variant}" has no pair with English "${english}"`),
+      ),
+  );
+}
+
+/**
  * Each pair of a concept with a `kind` has a `both` entry of that kind (old Dutch, new English); each `both` entry of a
  * tied kind is a pair of a concept with that kind.
  * @param {string} root @param {Words} words @returns {Violation[]}
@@ -156,6 +170,7 @@ export function bilingualTableViolations(root, words = WORDS) {
     ...glossaryViolations(root, words),
     ...shapeViolations(words),
     ...formViolations(words),
+    ...variantViolations(words),
     ...renameMapViolations(root, words),
   ];
 }

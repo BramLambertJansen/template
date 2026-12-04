@@ -151,6 +151,26 @@ function afterPathForm(line, previous, map) {
 }
 
 /**
+ * Only inside a roadmap reference: `fase <n>`, `fase <n>, stuk <n>` and `uit fase <n>` (with an optional `, stuk <n>`),
+ * and `roadmap stuk <n>`; a bare `stuk <n>` stays Dutch, as it has no English form (deel E, AC-15).
+ * @param {string} line @param {Dictionary} map
+ */
+function roadmapRefForm(line, map) {
+  /** @param {string} word */
+  const to = (word) => english(map, word);
+  const source = `(uit fase|fase)( \\d+)(?:(,? )stuk( \\d+[a-z]?))?`;
+  const one = new RegExp(`^${source}$`);
+  /** @param {string} ref */
+  const copied = (ref) => {
+    const [, fase = '', n = '', comma = '', part] = one.exec(ref) ?? [];
+    return `${to(fase)}${n}${part === undefined ? '' : `${comma}${to('stuk')}${part}`}`;
+  };
+  return line
+    .replace(new RegExp(`${NOT_WORD_BEFORE}${source}${NOT_WORD_AFTER}`, 'gu'), copied)
+    .replace(/\broadmap stuk( \d+[a-z]*)/g, (_all, n) => `roadmap ${to('stuk')}${String(n)}`);
+}
+
+/**
  * `text` with every Dutch word of the given concepts replaced by its English word in the position of the concept's form,
  * outside fenced code, longest first; a word inside a longer word is left. Idempotent. An unknown concept throws.
  * @param {string} text @param {readonly (string | Concept)[]} concepts @returns {string}
@@ -177,6 +197,7 @@ export function g2Copy(text, concepts) {
         else if (form === 'field') out = fieldForm(out, map);
         else if (form === 'beforePath') out = beforePathForm(out, open(index + 1), map);
         else if (form === 'afterPath') out = afterPathForm(out, open(index - 1), map);
+        else if (form === 'roadmapRef') out = roadmapRefForm(out, map);
         else out = wordForm(out, map);
       }
       return out;
