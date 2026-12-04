@@ -3,7 +3,7 @@
 // gebouwd als elk levend eigen AC dat is, anders deels (OV-9: zonder levend AC `niet`). Puur: geen fs, geen git en niets uit
 // scripts/kit, zodat het rolhek dit laadt zonder git-laag (de git-laag staat in scripts/kit/ac-dekking.mjs).
 import path from 'node:path';
-import { canonical, conceptOf, escape, longestFirst } from './bilingual.mjs';
+import { canonical, escape, longestFirst, readWords } from './bilingual.mjs';
 import { acIds } from './document-state.mjs';
 
 /** @typedef {{ bestanden: readonly string[], lees: (pad: string) => string | null }} Boom */
@@ -19,7 +19,7 @@ export const TESTBESTAND = /(?:^|\/)[^/]+\.(?:test|spec)\.[^/]+$|^(?:db\/tests|e
 export const SPEC_BESTAND = /^docs\/(?:template\/)?specs\/[^_/][^/]*\.md$/;
 // The ADR status line in Dutch or English (spec english-conversion-expand/AC-8); group 1 is the raw status, with the
 // mandatory number after `vervangen door` or `superseded by`. `adrStatus` gives the canonical Dutch form (decision D2).
-const ADR_WOORDEN = longestFirst(conceptOf('adrStatus').pairs.flat()).map((woord) =>
+const ADR_WOORDEN = readWords('adrStatus').map((woord) =>
   canonical('adrStatus', woord) === 'vervangen door' ? `${escape(woord)} \\d{4}` : escape(woord),
 );
 export const ADR_STATUS = new RegExp(`^Status:\\s*(${ADR_WOORDEN.join('|')})\\b`, 'm');
@@ -29,7 +29,7 @@ export const AC_ID = /(?<![\w/-])(?:([\w.-]+)\/)?(AC-\d+)(?![\w-])/g;
 // The spec status line in Dutch or English plus the legacy `gebouwd`; group 1 is the raw word (AC-8). `eigenaarStatus`
 // gives the canonical Dutch status.
 export const SPEC_STATUS = new RegExp(
-  `^status:\\s*(${[...longestFirst(conceptOf('specStatus').pairs.flat()), 'gebouwd'].map(escape).join('|')})\\b`,
+  `^status:\\s*(${longestFirst([...readWords('specStatus'), 'gebouwd']).map(escape).join('|')})\\b`,
   'm',
 );
 // `built` is no owner status but is refused as `gebouwd` is (spec english-conversion-expand/AC-6, decision D7).

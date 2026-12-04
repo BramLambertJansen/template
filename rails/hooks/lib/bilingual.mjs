@@ -7,7 +7,8 @@
 /** @typedef {readonly [dutch: string, english: string]} Pair */
 /**
  * `form` fixes where a word is parsed and so where `g2Copy` substitutes it (decision D15); without it the form is `word`.
- * @typedef {{ readonly pairs: readonly Pair[], readonly kind?: string, readonly form?: string }} Concept
+ * `document` names the document kind of a `status` concept, so its words are read only in that kind's status line.
+ * @typedef {{ readonly pairs: readonly Pair[], readonly kind?: string, readonly form?: string, readonly document?: string }} Concept
  */
 
 /**
@@ -18,7 +19,10 @@
  */
 export const FORMS = Object.freeze(['word', 'status', 'heading', 'field', 'beforePath', 'afterPath']);
 
-/** @param {readonly Pair[]} pairs @param {{ kind?: string, form?: string }} [extra] @returns {Concept} */
+/** The document kinds of a `status` concept: `spec` (front matter) and `adr` (`# NNNN — ` title). */
+export const DOCUMENTS = Object.freeze(['spec', 'adr']);
+
+/** @param {readonly Pair[]} pairs @param {{ kind?: string, form?: string, document?: string }} [extra] @returns {Concept} */
 const concept = (pairs, extra = {}) => Object.freeze({ pairs: Object.freeze(pairs), ...extra });
 
 /**
@@ -30,13 +34,13 @@ export const WORDS = Object.freeze({
     ['voorstel', 'proposed'],
     ['goedgekeurd', 'approved'],
     ['vervallen', 'withdrawn'],
-  ], { form: 'status' }),
+  ], { form: 'status', document: 'spec' }),
   adrStatus: concept([
     ['voorgesteld', 'proposed'],
     ['geaccepteerd', 'accepted'],
     ['vervangen door', 'superseded by'],
     ['vervallen', 'withdrawn'],
-  ], { form: 'status' }),
+  ], { form: 'status', document: 'adr' }),
 });
 
 /**
@@ -70,10 +74,19 @@ export function longestFirst(words) {
 }
 
 /**
+ * Every Dutch and English word a reader of the concept accepts, longest first. A reader that builds its own pattern
+ * takes its words here, so a word added to the concept reaches every reader. An unknown concept throws.
+ * @param {string} name @returns {string[]}
+ */
+export function readWords(name) {
+  return longestFirst(conceptOf(name).pairs.flat());
+}
+
+/**
  * A non-capturing regex group source that matches every Dutch and English word of the concept, each escaped, longest
  * first, without anchors (the caller anchors it). An unknown concept throws.
  * @param {string} name @returns {string}
  */
 export function alternation(name) {
-  return `(?:${longestFirst(conceptOf(name).pairs.flat()).map(escape).join('|')})`;
+  return `(?:${readWords(name).map(escape).join('|')})`;
 }

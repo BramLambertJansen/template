@@ -15,23 +15,33 @@ const NOT_WORD_BEFORE = '(?<![\\p{L}\\p{N}_])';
 const NOT_WORD_AFTER = '(?![\\p{L}\\p{N}_])';
 
 /**
- * Dutch → English per form; the first concept that lists a Dutch word wins. A concept is a name of the table or a concept
- * object (a test passes its own); an unknown name throws.
+ * The dictionary key of a concept: its form, and for a `status` concept also its document kind (`status:spec`,
+ * `status:adr`), so a spec word is never substituted in an ADR status line or the reverse. A `status` concept without a
+ * document applies to both kinds.
+ * @param {Concept} concept @returns {string[]}
+ */
+function keys({ form = 'word', document }) {
+  if (form !== 'status') return [form];
+  return document === undefined ? ['status:spec', 'status:adr'] : [`status:${document}`];
+}
+
+/**
+ * Dutch → English per key (see `keys`); within a key the first concept that lists a Dutch word wins. A concept is a name
+ * of the table or a concept object (a test passes its own); an unknown name throws.
  * @param {readonly (string | Concept)[]} concepts @returns {Map<string, Dictionary>}
  */
 function dictionaries(concepts) {
   /** @type {Map<string, Dictionary>} */
   const forms = new Map();
-  const seen = new Set();
-  for (const ref of concepts) {
-    const { pairs, form = 'word' } = typeof ref === 'string' ? conceptOf(ref) : ref;
-    const map = forms.get(form) ?? new Map();
-    forms.set(form, map);
-    for (const [dutch, english] of pairs) {
-      if (seen.has(dutch)) continue;
-      seen.add(dutch);
-      map.set(dutch, english);
-    }
+  const entries = concepts
+    .map((ref) => (typeof ref === 'string' ? conceptOf(ref) : ref))
+    .flatMap((concept) =>
+      keys(concept).flatMap((key) => concept.pairs.map((pair) => /** @type {const} */ ([key, pair]))),
+    );
+  for (const [key, [dutch, english]] of entries) {
+    const map = forms.get(key) ?? new Map();
+    forms.set(key, map);
+    if (!map.has(dutch)) map.set(dutch, english);
   }
   return forms;
 }
@@ -63,17 +73,21 @@ function fencedLines(lines) {
 }
 
 /**
- * The index of the status line that `documentInfo` (rails/hooks/lib/document-state.mjs) reads: `status:` in the front
- * matter of a spec, or `Status:` in the first six lines of an ADR that opens with `# NNNN — `; -1 if none.
- * @param {readonly string[]} lines
+ * The status line with its document kind: the first `status:` line in the front matter of a spec, or the first `Status:`
+ * line in the first six lines of an ADR that opens with `# NNNN — `. Wherever `documentInfo`
+ * (rails/hooks/lib/document-state.mjs) reads a status, it is this line; the first line is also the one `SPEC_STATUS` and
+ * `ADR_STATUS` in rails/hooks/lib/ac-dekking.mjs read. Undefined if none.
+ * @param {readonly string[]} lines @returns {{ index: number, document: string } | undefined}
  */
 function statusLine(lines) {
   if (lines[0] === '---') {
     const end = lines.indexOf('---', 1);
-    return end === -1 ? -1 : lines.slice(0, end).findIndex((line) => line.startsWith('status:'));
+    const index = end === -1 ? -1 : lines.slice(0, end).findIndex((line) => line.startsWith('status:'));
+    return index === -1 ? undefined : { index, document: 'spec' };
   }
-  if (!/^# \d{4} — /.test(lines[0] ?? '')) return -1;
-  return lines.slice(0, 6).findIndex((line) => line.startsWith('Status:'));
+  if (!/^# \d{4} — /.test(lines[0] ?? '')) return undefined;
+  const index = lines.slice(0, 6).findIndex((line) => line.startsWith('Status:'));
+  return index === -1 ? undefined : { index, document: 'adr' };
 }
 
 /** @param {Dictionary} map @param {string} word */
@@ -144,7 +158,9 @@ function afterPathForm(line, previous, map) {
 export function g2Copy(text, concepts) {
   const forms = dictionaries(concepts);
   if ([...forms.values()].every((map) => map.size === 0)) return text;
-  const lines = text.split('\n');
+  // CRLF text as `documentInfo` reads it (it normalises CRLF), written back with its own line endings.
+  const eol = text.includes('\r\n') && !/(?<!\r)\n/.test(text) ? '\r\n' : '\n';
+  const lines = text.split(eol);
   const fenced = fencedLines(lines);
   const status = statusLine(lines);
   /** @param {number} index */
@@ -155,7 +171,8 @@ export function g2Copy(text, concepts) {
       let out = line;
       for (const [form, map] of forms) {
         if (map.size === 0) continue;
-        if (form === 'status') out = index === status ? statusForm(out, map) : out;
+        if (form.startsWith('status:'))
+          out = form === `status:${status?.document}` && index === status?.index ? statusForm(out, map) : out;
         else if (form === 'heading') out = headingForm(out, map);
         else if (form === 'field') out = fieldForm(out, map);
         else if (form === 'beforePath') out = beforePathForm(out, open(index + 1), map);
@@ -164,5 +181,5 @@ export function g2Copy(text, concepts) {
       }
       return out;
     })
-    .join('\n');
+    .join(eol);
 }

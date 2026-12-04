@@ -1,11 +1,12 @@
 // Strict channel `bilingual-table` of the English conversion, phase 2 (spec english-conversion-expand, deel A; ADR 0116).
 // Every pair of the shared word table rails/hooks/lib/bilingual.mjs has a row in docs/glossary.md (P4); within a
-// concept no word appears twice, no pair has the same Dutch and English and a `form` is known (deel C); a concept with a `kind` has a `both` entry
+// concept no word appears twice, no pair has the same Dutch and English, a `form` is known and a `status` concept names
+// its document kind (deel C); a concept with a `kind` has a `both` entry
 // of that kind in .kit/rename-map.json per pair, and every `both` entry of a tied kind is in a concept (C1). Only in the
 // template: elsewhere the channel returns nothing.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { FORMS, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
+import { DOCUMENTS, FORMS, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
 import { bare, GLOSSARY, glossaryRows, wholeWord } from './glossary.mjs';
 import { readRenameMap } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
@@ -92,11 +93,21 @@ function shapeViolations(words) {
   });
 }
 
-/** A concept's `form` is one of FORMS (deel C, D15). @param {Words} words @returns {Violation[]} */
+/**
+ * A concept's `form` is one of FORMS (deel C, D15); a `status` concept names a document kind of DOCUMENTS, and only a
+ * `status` concept names one (a copy substitutes a status word only in the status line of its own kind).
+ * @param {Words} words @returns {Violation[]}
+ */
 function formViolations(words) {
-  return Object.entries(words)
-    .filter(([, { form }]) => form !== undefined && !FORMS.includes(form))
-    .map(([name, { form }]) => violation(`form:${name}`, `${name} has unknown form "${String(form)}"`));
+  return Object.entries(words).flatMap(([name, { form, document }]) => {
+    if (form !== undefined && !FORMS.includes(form))
+      return [violation(`form:${name}`, `${name} has unknown form "${String(form)}"`)];
+    if (form === 'status' && (document === undefined || !DOCUMENTS.includes(document)))
+      return [violation(`document:${name}`, `${name} has form "status" but unknown document "${String(document)}"`)];
+    if (form !== 'status' && document !== undefined)
+      return [violation(`document:${name}`, `${name} has document "${document}" but form is not "status"`)];
+    return [];
+  });
 }
 
 /**
