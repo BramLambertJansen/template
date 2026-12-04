@@ -102,7 +102,7 @@ function headingLines(text) {
 }
 
 /**
- * The AC-34 errors of a spec: the front-matter key or a `## ` spec heading in both languages at once. No first match
+ * The AC-34 errors of a spec: the front-matter key or a `## ` spec heading (with or without a suffix) in both languages at once. No first match
  * wins; each such pair is one message, `<file>: key "sjabloon" and "template" both present` or `<file>: heading "## Doel"
  * and "## Goal" both present`, with the key `docs:<file>:sjabloon-dubbel` or `docs:<file>:kop-dubbel:<Dutch heading>`.
  * @param {string} file @param {string} text @returns {{ key: string, message: string }[]}
@@ -116,9 +116,16 @@ export function bothNames(file, text) {
     has(keyNl) && has(keyEn)
       ? [{ key: `docs:${file}:sjabloon-dubbel`, message: `${file}: key "${keyNl}" and "${keyEn}" both present` }]
       : [];
-  const lines = new Set(headingLines(text));
+  const lines = headingLines(text);
+  // A heading counts with anything after it that does not continue the word, as check-docs `sectie` reads it
+  // (`## Open questions <!-- x -->`, `## Doel (concept)`), so a suffix cannot hide the second name.
+  /** @param {string} name */
+  const heading = (name) => {
+    const pattern = new RegExp(`^## ${escape(name)}(?![\\p{L}\\p{N}_])`, 'u');
+    return lines.some((line) => pattern.test(line));
+  };
   const headings = conceptOf('specHeading')
-    .pairs.filter(([nl, en]) => lines.has(`## ${nl}`) && lines.has(`## ${en}`))
+    .pairs.filter(([nl, en]) => heading(nl) && heading(en))
     .map(([nl, en]) => ({
       key: `docs:${file}:kop-dubbel:${nl}`,
       message: `${file}: heading "## ${nl}" and "## ${en}" both present`,

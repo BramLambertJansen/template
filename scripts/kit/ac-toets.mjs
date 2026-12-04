@@ -29,10 +29,11 @@ const AC_ITEM = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\*[^\n]*(?:\n(?![-#]|[ \t]*
 // merkteken van regel 14 en blijft staan.
 const MERKTEKENS = conceptOf('pathMarker').pairs.filter(([nl]) => nl !== '(nog niet gebouwd)');
 const MERKTEKEN = new RegExp(`\\s*(?:${MERKTEKENS.map(([nl]) => escape(nl)).join('|')})`, 'g');
-// The English markers are common words (decision D9): they read as a marker only directly after a backtick, with
-// spaces or one line break between, as `TOETS_MET_MERKTEKEN` reads them; `(new)` elsewhere in AC prose stays prose.
+// The English markers are common words (decision D9): they read as a marker only directly after the closing backtick
+// of a literal, with spaces or one line break between, as `TOETS_MET_MERKTEKEN` reads them. Every literal is consumed
+// whole, so backticks pair from the left and `(new)` inside a literal such as `` `(new)` `` or in prose stays as it is.
 const ENGELS_MERKTEKEN = new RegExp(
-  `(?<=\`)([ \\t]*(?:\\n[ \\t]*)?)(${MERKTEKENS.map(([, en]) => escape(en)).join('|')})`,
+  `(\`[^\`\\n]*\`)(?:([ \\t]*(?:\\n[ \\t]*)?)(${MERKTEKENS.map(([, en]) => escape(en)).join('|')}))?`,
   'g',
 );
 // Niet direct na een backtick: `` `Toets:` `` als code in de tekst is geen veld en mag het echte veld niet opslokken. The
@@ -49,6 +50,13 @@ const TOETS_MET_MERKTEKEN = new RegExp(
 );
 // The English forms that stay in the normalised text, written as their Dutch form (decision D2).
 const LABEL_VOOR_PAD = new RegExp(`${LABEL}(?=\\s+\`)`, 'gu');
+const EEN_ENGELS_MERKTEKEN = new RegExp(`^${ENGELS_MERKTEKEN.source}$`);
+
+/** A literal with its English marker after it written as the Dutch marker; a bare literal unchanged. @param {string} heel */
+function alsNederlandsMerkteken(heel) {
+  const [, literal = '', wit = '', merk] = EEN_ENGELS_MERKTEKEN.exec(heel) ?? [];
+  return merk === undefined ? heel : `${literal}${wit}${canonical('pathMarker', merk) ?? merk}`;
+}
 const NOG_NIET_GEBOUWD = new RegExp(eitherName('pathMarker', '(nog niet gebouwd)'), 'g');
 const INTREKKING = new RegExp(alternation('acWithdrawal'), 'g');
 
@@ -60,7 +68,7 @@ const INTREKKING = new RegExp(alternation('acWithdrawal'), 'g');
 export function nederlandseWoorden(tekst) {
   return tekst
     .replace(LABEL_VOOR_PAD, (label) => canonical('testField', label) ?? label)
-    .replace(ENGELS_MERKTEKEN, (_, wit, merk) => `${wit}${canonical('pathMarker', merk) ?? merk}`)
+    .replace(ENGELS_MERKTEKEN, alsNederlandsMerkteken)
     .replace(NOG_NIET_GEBOUWD, (merk) => canonical('pathMarker', merk) ?? merk)
     .replace(INTREKKING, (woord) => canonical('acWithdrawal', woord) ?? woord);
 }

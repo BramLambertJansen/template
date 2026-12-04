@@ -464,8 +464,9 @@ Deel D — spec and ADR document words
   changed and no heading as missing, because `kopset` and `acItems` compare the canonical Dutch heading, field and
   marker forms: `normaliseer` maps `Test:` to `Toets:` before a backticked path, `(not yet built)` to `(nog niet
   gebouwd)` and `Withdrawn by ADR` to `Vervallen door ADR`, and drops `(new)`, `(example)` and `(withdrawn)` as
-  `MERKTEKEN` drops their Dutch forms, but only directly after a backtick (spaces or one line break between),
-  because they are common words (D9): `a (new) member` in AC prose stays prose; `(not yet built)` is not dropped, as `(nog niet gebouwd)` is not, but its two
+  `MERKTEKEN` drops their Dutch forms, but only directly after the closing backtick of a literal (spaces or one line
+  break between; literals pair from the left), because they are common words (D9): `a (new) member` in AC prose and
+  an inline literal `` `(new)` `` stay as they are; `(not yet built)` is not dropped, as `(nog niet gebouwd)` is not, but its two
   forms read as one, so no AC reads as changed; AC prose that names a heading in quotes
   (`Randgevallen "Double run"`) is left unchanged by the copy. Toets: `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-13** — Given a `.claude/rules/*.md` file with a section headed `How (not a norm)`
@@ -497,7 +498,9 @@ Deel D — spec and ADR document words
   reports `<file>: key "sjabloon" and "template" both present` (key `docs:<file>:sjabloon-dubbel`) or `<file>: heading
   "## Doel" and "## Goal" both present` (key `docs:<file>:kop-dubbel:<Dutch heading>`), one per such pair, and no first
   match wins; `documentInfo` returns `null` for it, as for any other invalid document, so `beslisOvergang` refuses the
-  change and the role gate fails closed (`rails/hooks/lib/document-words.mjs`, `bothNames`). A `## ` line inside fenced
+  change and the role gate fails closed (`rails/hooks/lib/document-words.mjs`, `bothNames`). A heading counts with a
+  suffix that does not continue the word, as `check-docs` reads its section (`## Open questions <!-- x -->`,
+  `## Doel (concept)`; not `## Goalkeeper`). A `## ` line inside fenced
   code or a closed HTML comment is no heading and counts for neither name. Toets: `test/rails/expand-document-words.test.ts`
 
 Deel E — roadmap and facts
