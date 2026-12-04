@@ -38,13 +38,13 @@ What must not break, and the phase that handles it.
    - _GitHub text:_ the PR section `## Leerpunt` with `- #<nr>: trede …; bewijs …`, `geen test:`, `meting:`,
      `baseline:`, `geen baseline:`, `zonder <a>/3, met <b>/3`, `### Scenario #<nr>` with `Prompt:`, `Beginstand:`,
      `Criterium:` and the run lines; the place values, `Onderbouwing` and the owner comment `achterhaald:`
-     (`scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs`, `scripts/kit/pr-merge.mjs`); the issue-form
+     (`scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs`); the issue-form
      headings and options of `.github/ISSUE_TEMPLATE/leerpunt.yml` (`scripts/kit/leerpunt.mjs`,
      `scripts/kit/leerpunt-check.mjs`). `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/leerpunt.yml` are
      not translated, and a `## Leerpunt` section in a PR body stays Dutch, until phase 2 makes these parsers bilingual.
    - _Agent reports:_ `## Bevindingen`, `Runnerbewijs: … groen op …` and `goedgekeurd onder voorbehoud van
-     runnerchecks` (`rails/hooks/lib/werkstraat.mjs`, mirror in `.claude/hooks/`), and the other report headings that
-     hook checks at stop.
+     runnerchecks` (`rails/hooks/lib/werkstraat.mjs`, mirror in `.claude/hooks/`), the only report forms that hook
+     parses at stop.
    - _Read by the reviewer, not by a script, under the same rule:_ `Wijzigt`, `Herziet` and `Vervangt` in an ADR header
      (R-CI-05) and the reviewer line `Leerpunt: ja (<soort>)`.
 2. **Role gate** (`rails/hooks/lib/rolhek.mjs`, mirror in `.claude/hooks/`): messages are asserted in `test/hooks`.
@@ -122,13 +122,28 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 ### Phase 2 — expand
 
-Spec: `docs/template/specs/english-conversion-expand.md` (deel A to K, one PR each).
+Spec: `docs/template/specs/english-conversion-expand.md` (deel A to K, one PR each, except deel G: two PRs, the role
+gate first).
 
 - [ ] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2).
 - [ ] Config keys (risk map item 5) and CLI flags (item 6) accept both names.
 - [ ] `check-docs` rule 10, `ALTIJD_HARD` in `scripts/kit/schaduw.mjs`, invariance B1 and the tests that read the
       rulebook accept old and new R-ids; a strict check refuses old ids (except in `docs/normen-vervallen.md` and the
       rename map) in new or changed lines.
+
+Each PR ticks its own line with the test file that proves it; the deel C PR also ticks deel A and B.
+
+- [ ] Deel A: shared word table, its strict channel and the G2 copy.
+- [ ] Deel B: security pairs (status readers of the role gate, `ALTIJD_HARD` aliases).
+- [ ] Deel C: spec and ADR statuses in every other reader.
+- [ ] Deel D: spec and ADR document words.
+- [ ] Deel E: roadmap and facts.
+- [ ] Deel F: config keys and values.
+- [ ] Deel G: CLI flags and subcommands (PR 1 role gate, PR 2 scripts).
+- [ ] Deel H: GitHub text (labels stay Dutch).
+- [ ] Deel I: hook reports, environment names and agent-read words.
+- [ ] Deel J: generators and the rest of the kit.
+- [ ] Deel K: R-ids.
 
 ### Phase 3 — rulebook
 
@@ -143,8 +158,11 @@ Spec: `docs/template/specs/english-conversion-expand.md` (deel A to K, one PR ea
 
 ### Phase 4 — docs
 
-- [ ] ADRs, each with a `Revised:` line (R-CI-05).
-- [ ] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`.
+- [ ] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
+      become `Revised:`.
+- [ ] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`; not the spec templates
+      (`docs/specs/_template.md`, `docs/specs/_mini.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes
+      `phase 1, part <n>`.
 - [ ] `docs/reviews/` and `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top.
 
 ### Phase 5 — comments
@@ -154,6 +172,8 @@ Spec: `docs/template/specs/english-conversion-expand.md` (deel A to K, one PR ea
 ### Phase 6 — strings and tests
 
 - [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
+- [ ] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
+      together with the three tests that pin their headings, in one PR with owner approval.
 
 ### Phase 7 — identifiers
 
@@ -189,6 +209,7 @@ Spec: `docs/template/specs/english-conversion-expand.md` (deel A to K, one PR ea
 
 - [ ] Dutch out of the parsers (G1: Dutch input is red), aliases out of the tools, `check:language` strict (D2).
 - [ ] Trial sessions in Dutch and English (E).
+- [ ] The release ships an update step that runs `g2Copy` on an app's `docs/specs` and `docs/adr`.
 
 ## Before phase 1
 
