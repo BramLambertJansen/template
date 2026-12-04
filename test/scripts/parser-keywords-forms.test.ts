@@ -238,7 +238,7 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     const missing: string[] = [];
     // GEWIJZIGD (english-conversion-tools/AC-18): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when
-    // the entries of bilingual.mjs hold them.
+    // the entries of bilingual.mjs hold them; AC-tekst klopt.
     const TABLE = 'rails/hooks/lib/bilingual.mjs';
     // A reader also counts when it imports (one hop) a relative module that imports the table: feiten-secties.mjs takes its
     // statuses from adrStatus in rails/hooks/lib/ac-dekking.mjs.
