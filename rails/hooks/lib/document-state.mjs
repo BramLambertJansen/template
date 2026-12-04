@@ -1,6 +1,7 @@
 // Een status is afgeleid. Alleen de inhoud buiten die ene regel krijgt een digest (ADR 0046).
 import { createHash } from 'node:crypto';
 import { alternation, canonical } from './bilingual.mjs';
+import { bothNames, eitherName } from './document-words.mjs';
 
 const SPEC_STATES = new Set(['voorstel', 'goedgekeurd', 'gebouwd', 'vervallen']);
 const ADR_STATES = new Set(['voorgesteld', 'geaccepteerd', 'vervallen']);
@@ -31,7 +32,11 @@ export function archiefBron(file) {
 
 /** De markering van een AC die nog gebouwd moet worden in een gebouwde spec (ADR 0080 punt 4). */
 export const MARKERING = ' (nog niet gebouwd)';
-const AC_REGEL = /^- \*\*([a-z0-9][\w.-]*\/AC-\d+)\*\*( \(nog niet gebouwd\))?/gm;
+// The marker is read in Dutch and English (spec english-conversion-expand/AC-33); tools write the Dutch MARKERING.
+const AC_REGEL = new RegExp(
+  `^- \\*\\*([a-z0-9][\\w.-]*\\/AC-\\d+)\\*\\*( ${eitherName('pathMarker', MARKERING.trim())})?`,
+  'gm',
+);
 
 /**
  * De AC-id's die een spec definieert (`- **<ns>/AC-n**`), met of zonder markering (ADR 0080).
@@ -83,6 +88,16 @@ function validFrontmatter(lines, statusIndex) {
   return new Set(names).size === names.length;
 }
 
+/**
+ * De vorm rond de statusregel: een spec met geldige front matter en zonder sleutel of kop in beide talen (spec
+ * english-conversion-expand/AC-34), een ADR met de statusregel vlak onder de titel.
+ * @param {{ kind: 'spec' | 'adr', file: string, normalized: string, lines: string[], index: number }} doc
+ */
+function validShape({ kind, file, normalized, lines, index }) {
+  if (kind === 'spec') return validFrontmatter(lines, index) && bothNames(file, normalized).length === 0;
+  return /^# \d{4} — /.test(lines[0] ?? '') && index <= 5 && lines.slice(1, index).every((line) => line === '');
+}
+
 /** @param {string} file @param {string} text */
 export function documentInfo(file, text) {
   const kind = documentKind(file);
@@ -93,15 +108,14 @@ export function documentInfo(file, text) {
   const positions = lines.flatMap((line, index) => line.startsWith(label) ? [index] : []);
   const index = positions[0];
   if (positions.length !== 1 || index === undefined) return null;
-  if (kind === 'spec' && !validFrontmatter(lines, index)) return null;
-  if (kind === 'adr' && (!/^# \d{4} — /.test(lines[0] ?? '') || index > 5 || lines.slice(1, index).some((line) => line !== ''))) return null;
+  if (!validShape({ kind, file, normalized, lines, index })) return null;
   const status = statusValue(kind, lines[index] ?? '');
   if (status === null) return null;
   lines.splice(index, 1);
   // De markering telt niet mee: alleen weghalen is geen inhoudswijziging (ADR 0080 punt 4).
   const tekst = lines.join('\n');
   const canonical = kind !== 'spec' ? tekst : tekst.replaceAll(AC_REGEL, (regel, _id, markering) =>
-    markering === undefined ? regel : regel.slice(0, -MARKERING.length));
+    markering === undefined ? regel : regel.slice(0, -markering.length));
   const digest = createHash('sha256').update(canonical).digest('hex');
   return { kind, status, digest, canonical };
 }
@@ -121,7 +135,9 @@ const VOORSTEL = new Set(['voorstel', 'voorgesteld']);
 export const A4_MELDING =
   'een geaccepteerd ADR herschrijven of een ADR met een eigenaarstatus verwijderen mag alleen door architect of hoofdsessie (in de template in elke PR, in een app alleen in een besluit-PR), en een herschreven ADR krijgt een herzieningsregel (`Herzien: JJJJ-MM-DD: wat`); een vervallen of vervangen ADR wijzigt in een app niet (in de template verdwijnt het, R-CI-06) en een ADR gaat nooit terug naar voorgesteld; anders schrijf je een nieuw ADR dat het vervangt (`vervangen door NNNN`) (A4, ADR 0046 punt 2, R-CI-05)';
 
-const HERZIEN = /^Herzien: (\d{4}-\d{2}-\d{2})(?: \(#[1-9]\d*\))?: \S.*$/;
+// The label is read in Dutch and English and compared as its Dutch word; the rest of the line is compared byte for byte
+// (spec english-conversion-expand/AC-11).
+const HERZIEN = new RegExp(`^(${alternation('revisionLabel')}) (\\d{4}-\\d{2}-\\d{2})(?: \\(#[1-9]\\d*\\))?: \\S.*$`);
 
 /**
  * Geldige herzieningsregels (`Herzien: JJJJ-MM-DD: wat`, bestaande datum; een PR-nummer `(#NNN)` na de datum mag nog,
@@ -129,7 +145,14 @@ const HERZIEN = /^Herzien: (\d{4}-\d{2}-\d{2})(?: \(#[1-9]\d*\))?: \S.*$/;
  */
 function herzieningen(text) {
   const regels = text.replaceAll('\r\n', '\n').split('\n');
-  return new Set(regels.filter((line) => bestaandeDatum(`(${HERZIEN.exec(line)?.[1] ?? ''})`)));
+  return new Set(
+    regels.flatMap((line) => {
+      const match = HERZIEN.exec(line);
+      const label = match?.[1] ?? '';
+      if (match === null || !bestaandeDatum(`(${match[2] ?? ''})`)) return [];
+      return [`${canonical('revisionLabel', label) ?? label}${line.slice(label.length)}`];
+    }),
+  );
 }
 
 /**

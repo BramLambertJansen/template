@@ -451,27 +451,28 @@ Deel D — spec and ADR document words
   `specHeading` by name, each in its own current order. A regex built from a heading escapes it (`Datawijzigingen (met grants)`). Bare `n/a`, `N/A`
   and `n/a.` are refused as bare `n.v.t.` is (`N/A` through the existing case-insensitivity of `isLeeg`, not a table
   entry), and `Test:` without a backticked path is no field, as `Toets:` is not. Toets:
-  `test/rails/expand-document-words.test.ts` (nieuw)
+  `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-11** — Given an ADR with `Revised:` lines and an AC withdrawn as `Withdrawn by ADR
   <n> … Was: …`, when `document-state` and `ac-dekking` read them, then they count as `Herzien:` and `Vervallen door
   ADR`. `nieuweHerzieningsregel` compares a revision line as canonical label, date, PR number and byte-equal remainder:
   an old `Herzien:` line relabelled to `Revised:` with an equal remainder is no new revision line, so a change that
   relabels only gives `herzien` with a new `Revised:` line and `a4` without one; an old line whose remainder is
   translated is a changed line (`a4`). This holds in the three runs of Randgevallen "Double run". Toets:
-  `test/rails/expand-document-words.test.ts` (nieuw)
+  `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-12** — Given a spec copied with `g2Copy` for the deel D concepts, when `ac-toets` and
   `spec-koppen` compare base and head in the three runs of Randgevallen "Double run", then no AC is reported as new or
   changed and no heading as missing, because `kopset` and `acItems` compare the canonical Dutch heading, field and
-  marker forms: `normaliseer` maps `Test:` to `Toets:` before a backticked path and drops `(new)`, `(example)` and
-  `(withdrawn)` as `MERKTEKEN` drops their Dutch forms; `(not yet built)` is not dropped, as `(nog niet gebouwd)` is
-  not, and the copy turns it into `(not yet built)` in base and head alike, so no AC reads as changed; AC prose that names a heading in quotes
-  (`Randgevallen "Double run"`) is left unchanged by the copy. Toets: `test/rails/expand-document-words.test.ts` (nieuw)
+  marker forms: `normaliseer` maps `Test:` to `Toets:` before a backticked path, `(not yet built)` to `(nog niet
+  gebouwd)` and `Withdrawn by ADR` to `Vervallen door ADR`, and drops `(new)`, `(example)` and `(withdrawn)` as
+  `MERKTEKEN` drops their Dutch forms; `(not yet built)` is not dropped, as `(nog niet gebouwd)` is not, but its two
+  forms read as one, so no AC reads as changed; AC prose that names a heading in quotes
+  (`Randgevallen "Double run"`) is left unchanged by the copy. Toets: `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-13** — Given a `.claude/rules/*.md` file with a section headed `How (not a norm)`
   (bare, as a Markdown heading or bold, with or without a colon, from `normHeading`) that holds a norm word, including
   `may not` and `exclusively`, which `NORMWOORD` gains beside `mag niet` and `uitsluitend`, when `check-docs` rule 12
   runs, then it reports the norm word as it does under `Hoe (geen norm)`; the violation key keeps the raw word;
   `required` and other descriptive words stay outside the list (`scripts/kit/check-docs.mjs`, the note above
-  `NORMWOORD`). Toets: `test/rails/expand-document-words.test.ts` (nieuw)
+  `NORMWOORD`). Toets: `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-31** — Given a test file with a new comment line `CHANGED (… <ns>/AC-n …)` and one
   with `AC text holds`, when `ac-tekst` (rule 20) compares it with the merge-base, then it gives the same result as for
   `GEWIJZIGD` and `AC-tekst klopt`. The marker is `CHANGED (` not preceded by a word character, with at least one AC id
@@ -479,7 +480,7 @@ Deel D — spec and ADR document words
   keeps its current reading), and `SUBJECT_CHANGED` or `CHANGED` without an AC
   id is no marker. `kop` is compared with its label canonicalised, so an old `GEWIJZIGD` line relabelled to `CHANGED`
   with an equal remainder is no new marker. This holds in the three runs of Randgevallen "Double run". Toets:
-  `test/rails/expand-document-words.test.ts` (nieuw)
+  `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-33** — Given the marker `(not yet built)` after a path, when `check-docs` rule 9 reads
   a path in the rulebook, then it accepts it as `(nog niet gebouwd)`; and when a spec gains a new AC line with
   `(not yet built)`, then the `check-docs` refusal of gebouwd-zonder-nummer/AC-21 (`merktekenViolations`, which reads
@@ -487,11 +488,13 @@ Deel D — spec and ADR document words
   `rails/hooks/lib/document-state.mjs` matches both markers, so `acIds` reports either in `gemarkeerd`; there is no
   second AC-line parser. The role-gate digest (`documentInfo`, `canonical`) drops the matched marker, Dutch or English,
   so adding or removing either is no content change. `MARKERING`, the form that tools write, stays Dutch until phase 6,
-  and reading the Dutch marker is permanent (D4). Toets: `test/rails/expand-document-words.test.ts` (nieuw)
+  and reading the Dutch marker is permanent (D4). Toets: `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-34** — Given a spec with both `sjabloon:` and `template:` in its front matter, or both
-  `## Doel` and `## Goal`, when `spec-koppen`, `check-docs` and `documentInfo` read it, then each is an error with
-  `<file>: key "sjabloon" and "template" both present` or `<file>: heading "## Doel" and "## Goal" both present`, and
-  no first match wins. Toets: `test/rails/expand-document-words.test.ts` (nieuw)
+  `## Doel` and `## Goal`, when `spec-koppen` and `check-docs` read it, then each reports
+  `<file>: key "sjabloon" and "template" both present` (key `docs:<file>:sjabloon-dubbel`) or `<file>: heading "## Doel"
+  and "## Goal" both present` (key `docs:<file>:kop-dubbel:<Dutch heading>`), one per such pair, and no first match
+  wins; `documentInfo` returns `null` for it, as for any other invalid document, so the role gate fails closed
+  (`rails/hooks/lib/document-words.mjs`, `bothNames`). Toets: `test/rails/expand-document-words.test.ts`
 
 Deel E — roadmap and facts
 

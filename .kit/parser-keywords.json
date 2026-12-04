@@ -243,7 +243,7 @@
     },
     {
       "literal": "Vervallen door ADR",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -407,11 +407,6 @@
       "class": "report"
     },
     {
-      "literal": "- \\*\\*([a-z0-9][\\w.-]*\\/AC-\\d+)\\*\\*( \\(nog niet gebouwd\\))?",
-      "file": "rails/hooks/lib/document-state.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--sta-wijzigingen-toe",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "cli"
@@ -442,16 +437,6 @@
       "class": "github"
     },
     {
-      "literal": "(?<!`)Toets:\\s+`([^`\\n]*)`(?:(?:[ \\t]*\\n)?[ \\t]*\\((nieuw|vervallen|voorbeeld)\\))?",
-      "file": "scripts/kit/ac-toets.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\\s*\\((?:vervallen|nieuw|voorbeeld)\\)",
-      "file": "scripts/kit/ac-toets.mjs",
-      "class": "document"
-    },
-    {
       "literal": "\"goedkeurders\"\\s*:\\s*\\[[^\\]]*\\]",
       "file": "scripts/kit/app-init.mjs",
       "class": "document"
@@ -459,21 +444,6 @@
     {
       "literal": "\"onderhoud\"\\s*:",
       "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "## Hergebruik en UX\\n+(?!##)\\S",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "(?:#{1,6}\\s+)?(?:\\*\\*)?Hoe \\(geen norm\\)(?:\\*\\*)?:?(?:\\*\\*)?(.*)$",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "`([^`\\n]+)`( \\(nog niet gebouwd\\))?",
-      "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
     {
@@ -1197,11 +1167,6 @@
       "class": "document"
     },
     {
-      "literal": "\\\\b(?:nooit|never|alleen|uitsluitend|only|altijd|always|moet(?:en)?|must|should|shall|verboden|forbidden|mag",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
       "literal": "alles",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
@@ -1277,11 +1242,6 @@
       "class": "document"
     },
     {
-      "literal": "niet|verplicht(?:e|en)?|mandatory)\\\\b",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
       "literal": "onderhoud",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
@@ -1308,11 +1268,6 @@
     },
     {
       "literal": "schrijven ",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "sjabloon:[ \\t]*(.*?)\\s*$",
       "file": "scripts/kit/check-docs.mjs",
       "class": "document"
     },
@@ -2567,11 +2522,6 @@
       "class": "document"
     },
     {
-      "literal": "sjabloon:[ \\t]*mini[ \\t]*$",
-      "file": "scripts/kit/spec-koppen.mjs",
-      "class": "document"
-    },
-    {
       "literal": "### Bij een update",
       "file": "scripts/kit/template-release.mjs",
       "class": "document"
@@ -2700,11 +2650,6 @@
       "literal": "hard",
       "file": "scripts/kit/schaduw.mjs",
       "class": "config"
-    },
-    {
-      "literal": "n\\.v\\.t\\.",
-      "file": "scripts/kit/spec-koppen.mjs",
-      "class": "document"
     },
     {
       "literal": "\\ben\\b|\\bof\\b",
@@ -3168,6 +3113,176 @@
     },
     {
       "literal": "voorstel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(nieuw)",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(nog niet gebouwd)",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(voorbeeld)",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "AC-tekst klopt",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Acceptatiecriteria",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Buiten scope",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Datawijzigingen (met grants)",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Doel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "GEWIJZIGD",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Hergebruik en UX",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Herzien:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Hoe (geen norm)",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "How (not a norm)",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Kopieer de vorm van",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Koppeling",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Open vragen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Raakt ook",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Randgevallen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Rollen en wie wat ziet",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Routes en foutcodes",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Testplan",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Toets:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "sjabloon",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " (nog niet gebouwd)",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "sjabloon",
+      "file": "rails/hooks/lib/document-words.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(nog niet gebouwd)",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorbeeld",
+      "file": "scripts/kit/ac-toets.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(nog niet gebouwd)",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\\\b(?:nooit|never|alleen|uitsluitend|exclusively|only|altijd|always|moet(?:en)?|must|should|shall|verboden|forbidden|mag",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "normHeading",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "not|verplicht(?:e|en)?|mandatory)\\\\b",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "sjabloon",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(vervallen)",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "n.v.t.",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     }

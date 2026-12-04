@@ -139,7 +139,7 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
       `test/hooks/expand-security.test.ts`).
 - [x] Deel C: spec and ADR statuses in every other reader (`test/rails/expand-statuses.test.ts`,
       `test/scripts/bilingual-form.test.ts`).
-- [ ] Deel D: spec and ADR document words.
+- [x] Deel D: spec and ADR document words (`test/rails/expand-document-words.test.ts`).
 - [ ] Deel E: roadmap and facts.
 - [ ] Deel F: config keys and values.
 - [ ] Deel G: CLI flags and subcommands (PR 1 role gate, PR 2 scripts).

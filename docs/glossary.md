@@ -93,9 +93,11 @@ confirms them with the merge. A term that is still open when its phase starts go
 | metric names `eigenaarberichten`, `beurten`, `prompts` | `ownerMessages`, `turns`, `permissionRequests` |
 | `me` contract fields `naam`, `rol`, `tweestap`, `apparaat`, `aangemaakt`, `laatstActief`, `huidig` | `name`, `role`, `twoFactor`, `device`, `createdAt`, `lastActiveAt`, `current` |
 | sort values `nieuwste`, `oudste`, `naam-az`, `naam-za` | `newest`, `oldest`, `name-asc`, `name-desc` |
-| spec headings `Doel` / `Rollen en wie wat ziet` / `Datawijzigingen (met grants)` / `Routes en foutcodes` / `Kopieer de vorm van` / `Hergebruik en UX` / `Acceptatiecriteria` / `Randgevallen` / `Raakt ook` / `Buiten scope` / `Testplan` / `Open vragen` | `Goal` / `Roles and who sees what` / `Data changes (with grants)` / `Routes and error codes` / `Copy the shape of` / `Reuse and UX` / `Acceptance criteria` / `Edge cases` / `Also affects` / `Out of scope` / `Test plan` / `Open questions` |
+| spec headings `Doel` / `Rollen en wie wat ziet` / `Datawijzigingen (met grants)` / `Routes en foutcodes` / `Koppeling` / `Kopieer de vorm van` / `Hergebruik en UX` / `Acceptatiecriteria` / `Randgevallen` / `Raakt ook` / `Buiten scope` / `Testplan` / `Open vragen` | `Goal` / `Roles and who sees what` / `Data changes (with grants)` / `Routes and error codes` / `Integration` / `Copy the shape of` / `Reuse and UX` / `Acceptance criteria` / `Edge cases` / `Also affects` / `Out of scope` / `Test plan` / `Open questions` |
 | spec front-matter key `sjabloon` | `template` |
 | marker `(nog niet gebouwd)` | `(not yet built)` |
+| marker `(vervallen)` | `(withdrawn)` |
+| verplicht | mandatory |
 | `Hoe (geen norm)` | `How (not a norm)` |
 | test comment `GEWIJZIGD` / `AC-tekst klopt` | `CHANGED` / `AC text holds` |
 | norm words `mag niet` / `uitsluitend` | `may not` / `exclusively` |

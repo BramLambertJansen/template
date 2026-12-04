@@ -12,6 +12,7 @@ import {
   TESTBESTAND,
   vervallenAcs,
 } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { alternation, canonical, conceptOf, escape } from '../../rails/hooks/lib/bilingual.mjs';
 import { dekkingTegenBasis } from './ac-dekking.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
 import { leesHernoemingen } from './onderdrukkingen.mjs';
@@ -22,17 +23,41 @@ import { leesHernoemingen } from './onderdrukkingen.mjs';
 // Een AC-item: `- **<ns>/AC-n**` in kolom 0 plus de vervolgregels tot een regel die met `-` of `#` begint of leeg is,
 // dezelfde grens als `NIEUWE_AC` in check-docs.mjs.
 const AC_ITEM = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\*[^\n]*(?:\n(?![-#]|[ \t]*$)[^\n]*)*/gm;
-// De merktekens van regel 14 tellen niet als wijziging (besluit eigenaar 2026-11-19).
-const MERKTEKEN = /\s*\((?:vervallen|nieuw|voorbeeld)\)/g;
-// Niet direct na een backtick: `` `Toets:` `` als code in de tekst is geen veld en mag het echte veld niet opslokken.
-const TOETS = /(?<!`)Toets:\s+`([^`\n]*)`/g;
+// The words come from rails/hooks/lib/bilingual.mjs in Dutch and English (spec english-conversion-expand/AC-10, AC-12).
+// De merktekens van regel 14 tellen niet als wijziging (besluit eigenaar 2026-11-19); `(nog niet gebouwd)` is geen
+// merkteken van regel 14 en blijft staan.
+const MERKTEKENS = conceptOf('pathMarker').pairs.filter(([nl]) => nl !== '(nog niet gebouwd)');
+const MERKTEKEN = new RegExp(`\\s*(?:${MERKTEKENS.flat().map(escape).join('|')})`, 'g');
+// Niet direct na een backtick: `` `Toets:` `` als code in de tekst is geen veld en mag het echte veld niet opslokken. The
+// English `Test:` is a common word, so it also needs no letter before it (decision D9).
+const LABEL = `(?:${conceptOf('testField')
+  .pairs.map(([nl, en]) => `(?<!\`)${escape(nl)}|(?<![\`\\p{L}\\p{N}_])${escape(en)}`)
+  .join('|')})`;
+const TOETS = new RegExp(`${LABEL}\\s+\`([^\`\\n]*)\``, 'gu');
 const MET_EXTENSIE = /[^/]+\.[a-z0-9]+$/i;
 // Een `Toets:`-pad met het merkteken erachter: na witruimte met hooguit één regeleinde, zoals regel 14 (ac-toets/AC-7).
-const TOETS_MET_MERKTEKEN = /(?<!`)Toets:\s+`([^`\n]*)`(?:(?:[ \t]*\n)?[ \t]*\((nieuw|vervallen|voorbeeld)\))?/g;
+const TOETS_MET_MERKTEKEN = new RegExp(
+  `${LABEL}\\s+\`([^\`\\n]*)\`(?:(?:[ \\t]*\\n)?[ \\t]*(${MERKTEKENS.flat().map(escape).join('|')}))?`,
+  'gu',
+);
+// The English forms that stay in the normalised text, written as their Dutch form (decision D2).
+const LABEL_VOOR_PAD = new RegExp(`${LABEL}(?=\\s+\`)`, 'gu');
+const BLIJVEND = new RegExp(alternation('pathMarker'), 'g');
+const INTREKKING = new RegExp(alternation('acWithdrawal'), 'g');
 
-/** Witruimte wordt één spatie en de merktekens vallen weg (ac-toets/AC-2). @param {string} tekst */
+/**
+ * Witruimte wordt één spatie, de merktekens vallen weg (ac-toets/AC-2), en `Test:` voor een pad, `(not yet built)` en
+ * `Withdrawn by ADR` worden hun Nederlandse vorm, zodat een Engelse kopie niet als gewijzigd telt (AC-12).
+ * @param {string} tekst
+ */
 export function normaliseer(tekst) {
-  return tekst.replace(MERKTEKEN, '').replace(/\s+/g, ' ').trim();
+  return tekst
+    .replace(MERKTEKEN, '')
+    .replace(LABEL_VOOR_PAD, (label) => canonical('testField', label) ?? label)
+    .replace(BLIJVEND, (merk) => canonical('pathMarker', merk) ?? merk)
+    .replace(INTREKKING, (woord) => canonical('acWithdrawal', woord) ?? woord)
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /** Minstens één `Toets:` met een testpad tussen backticks, met extensie en zonder plaatshouder (ac-toets/AC-1). @param {string} tekst */
@@ -102,7 +127,8 @@ export function toetsPadViolations({ file, nu, toen }, { gebouwdNu, gebouwdToen,
   return ruweItems(nu, eigen)
     .filter(({ id, tekst }) => gebouwdNu.has(id) && (!gebouwdToen.has(id) || !oud.has(normaliseer(tekst))))
     .flatMap(({ id, tekst }) =>
-      [...tekst.matchAll(TOETS_MET_MERKTEKEN)].flatMap(([, pad = '', merk]) => {
+      [...tekst.matchAll(TOETS_MET_MERKTEKEN)].flatMap(([, pad = '', ruw]) => {
+        const merk = ruw === undefined ? undefined : canonical('pathMarker', ruw)?.slice(1, -1);
         if (merk === 'vervallen' || merk === 'voorbeeld' || !geldigPad(pad)) return [];
         const inhoud = merk === 'nieuw' ? null : leesPad(pad);
         const fout =

@@ -3,12 +3,23 @@
 // van check-docs (strikt, nooit in .kit/baseline.json).
 
 import { eigenaarStatus, specNamen } from '../../rails/hooks/lib/ac-dekking.mjs';
+import {
+  BARE_NOT_APPLICABLE,
+  bothNames,
+  canonicalHeadingLine,
+  headingPattern,
+  selectDutch,
+  templateValue,
+} from '../../rails/hooks/lib/document-words.mjs';
 import { acItems } from './ac-toets.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 
+// Both lists are selected by name from the concept `specHeading` of rails/hooks/lib/bilingual.mjs and stay the Dutch
+// words in their own order; a heading is read in Dutch or English (spec english-conversion-expand/AC-10).
+
 /** De `## `-koppen van `docs/specs/_template.md` en `scripts/kit/templates/spec.md.tmpl` (spec-koppen/AC-5). */
-export const KOPPEN_VOL = Object.freeze([
+export const KOPPEN_VOL = selectDutch('specHeading', [
   'Doel',
   'Rollen en wie wat ziet',
   'Datawijzigingen (met grants)',
@@ -25,7 +36,7 @@ export const KOPPEN_VOL = Object.freeze([
 ]);
 
 /** De `## `-koppen van `docs/specs/_mini.md` (spec-koppen/AC-5). */
-export const KOPPEN_MINI = Object.freeze([
+export const KOPPEN_MINI = selectDutch('specHeading', [
   'Doel',
   'Rollen en wie wat ziet',
   'Routes en foutcodes',
@@ -36,25 +47,14 @@ export const KOPPEN_MINI = Object.freeze([
   'Open vragen',
 ]);
 
-const MINI_MARKER = /^sjabloon:[ \t]*mini[ \t]*$/m;
-// Een kop zonder reden: alleen "n.v.t." (ook "n.v.t" of "N.v.t."), eventueel met leestekens of streepjes erachter (AC-2).
-const ALLEEN_NVT = /^n\.v\.t\.?[\s.,:;!—–-]*$/i;
 const KOPREGEL = /^## .*$/gm;
 
-/** @param {string} kop */
-const escape = (kop) => kop.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** De frontmatter (tussen de eerste twee `---`-regels), of ''. @param {string} text */
-function frontmatter(text) {
-  return text.split(/^---[ \t]*$/m)[1] ?? '';
-}
-
 /**
- * De tekst onder `## <kop>` (ge-escapet, verankerd: `## Doel en scope` is niet Doel) tot de volgende `## `-kop, of
- * undefined als de kop ontbreekt. @param {string} text @param {string} kop
+ * De tekst onder `## <kop>` in het Nederlands of Engels (ge-escapet, verankerd: `## Doel en scope` is niet Doel) tot de
+ * volgende `## `-kop, of undefined als de kop ontbreekt. @param {string} text @param {string} kop
  */
 function inhoudOnder(text, kop) {
-  const start = new RegExp(`^## ${escape(kop)}[ \\t]*$`, 'm').exec(text);
+  const start = headingPattern(kop).exec(text);
   if (start === null) return undefined;
   const rest = text.slice(start.index + start[0].length);
   const einde = /^## /m.exec(rest);
@@ -83,12 +83,12 @@ function zonderCommentaar(tekst) {
 /** Leeg: alleen witruimte of HTML-commentaar, of "n.v.t." zonder reden (AC-2). @param {string} inhoud */
 function isLeeg(inhoud) {
   const schoon = zonderCommentaar(inhoud).trim();
-  return schoon === '' || ALLEEN_NVT.test(schoon);
+  return schoon === '' || BARE_NOT_APPLICABLE.test(schoon);
 }
 
-/** De verzameling `## `-regels (zonder witruimte aan het eind). @param {string} text */
+/** De verzameling `## `-regels (zonder witruimte aan het eind), een speckop als Nederlandse kop (D2, AC-12). @param {string} text */
 function kopset(text) {
-  return new Set([...text.matchAll(KOPREGEL)].map(([regel]) => regel.trimEnd()));
+  return new Set([...text.matchAll(KOPREGEL)].map(([regel]) => canonicalHeadingLine(regel.trimEnd())));
 }
 
 /**
@@ -119,23 +119,26 @@ export function specKoppenViolations(spec) {
   const { file } = spec;
   const oudFile = spec.oudFile ?? file;
   if (eigenaarStatus(text) === 'vervallen' || !gewijzigd({ file, text, oud, oudFile })) return [];
-  const koppen = MINI_MARKER.test(frontmatter(text)) ? KOPPEN_MINI : KOPPEN_VOL;
-  return koppen.flatMap((kop) => {
-    const inhoud = inhoudOnder(text, kop);
-    if (inhoud === undefined)
-      return [
-        {
-          key: `docs:${file}:kop-ontbreekt:${kop}`,
-          message: `${file}: de kop "## ${kop}" ontbreekt; een kop die niet van toepassing is, blijft staan met "n.v.t. — reden" (spec spec-koppen)`,
-        },
-      ];
-    return isLeeg(inhoud)
-      ? [
+  const koppen = templateValue(text) === 'mini' ? KOPPEN_MINI : KOPPEN_VOL;
+  return [
+    ...bothNames(file, text),
+    ...koppen.flatMap((kop) => {
+      const inhoud = inhoudOnder(text, kop);
+      if (inhoud === undefined)
+        return [
           {
-            key: `docs:${file}:kop-leeg:${kop}`,
-            message: `${file}: de kop "## ${kop}" is leeg of zegt alleen "n.v.t."; schrijf inhoud of "n.v.t. — reden" (spec spec-koppen)`,
+            key: `docs:${file}:kop-ontbreekt:${kop}`,
+            message: `${file}: de kop "## ${kop}" ontbreekt; een kop die niet van toepassing is, blijft staan met "n.v.t. — reden" (spec spec-koppen)`,
           },
-        ]
-      : [];
-  });
+        ];
+      return isLeeg(inhoud)
+        ? [
+            {
+              key: `docs:${file}:kop-leeg:${kop}`,
+              message: `${file}: de kop "## ${kop}" is leeg of zegt alleen "n.v.t."; schrijf inhoud of "n.v.t. — reden" (spec spec-koppen)`,
+            },
+          ]
+        : [];
+    }),
+  ];
 }
