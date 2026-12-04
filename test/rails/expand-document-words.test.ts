@@ -1211,4 +1211,25 @@ describe('english-conversion-expand/AC-34: documentInfo returns null and the gat
       `docs:${file}:kop-dubbel:${goalNl}`,
     );
   });
+
+  const violationKeys = (text: string): string[] =>
+    specKoppenViolations({ file, text, oud: null }).map((violation) => canonicalKey(violation.key));
+
+  test('english-conversion-expand/AC-34: a comment that nothing closes hides nothing, so the later English heading counts', () => {
+    const text = `${fixture('spec-full-nl.md')}\n<!-- concept\n\n## ${goalEn}\n\nText.\n`;
+    expect(violationKeys(text)).toContain(`docs:${file}:kop-dubbel:${goalNl}`);
+    expect(documentInfo(file, text)).toBeNull();
+  });
+
+  test('english-conversion-expand/AC-34: a second comment opened on the closing line of the first hides the heading inside it', () => {
+    const text = `${fixture('spec-full-nl.md')}\n<!-- a\n--> b <!-- c\n## ${goalEn}\n-->\n`;
+    expect(violationKeys(text).filter((key) => key.includes('kop-dubbel'))).toStrictEqual([]);
+    expect(documentInfo(file, text)).not.toBeNull();
+  });
+
+  test('english-conversion-expand/AC-34: a second comment opened on the closing line and never closed hides nothing', () => {
+    const text = `${fixture('spec-full-nl.md')}\n<!-- a\n--> b <!-- c\n## ${goalEn}\n`;
+    expect(violationKeys(text)).toContain(`docs:${file}:kop-dubbel:${goalNl}`);
+    expect(documentInfo(file, text)).toBeNull();
+  });
 });
