@@ -660,6 +660,21 @@ describe('english-conversion-expand/AC-12: the double run of ac-toets and spec-k
     expect(acItems(english(fixture('corpus-base.md')), eigen).map((item) => item.tekst)).toStrictEqual(dutch);
   });
 
+  test('english-conversion-expand/AC-12: normaliseer maps Withdrawn by ADR 0012 to Vervallen door ADR 0012 in an AC item', () => {
+    const eigen = new Set(['corp']);
+    const item = (marker: string): string => `- **corp/AC-1** — ${marker} 0012 — the old rule. Was: something.`;
+    const dutch = acItems(item('Vervallen door ADR'), eigen).map((one) => one.tekst);
+    expect(dutch).toHaveLength(1);
+    expect(acItems(item('Withdrawn by ADR'), eigen).map((one) => one.tekst)).toStrictEqual(dutch);
+    expect(normaliseer('Withdrawn by ADR 0012')).toBe(normaliseer('Vervallen door ADR 0012'));
+  });
+
+  test('english-conversion-expand/AC-12: normaliseer does not map a lower-case withdrawn by ADR', () => {
+    const lower = 'withdrawn by ADR 0012';
+    expect(normaliseer(lower)).toBe(lower);
+    expect(normaliseer(lower)).not.toBe(normaliseer('Vervallen door ADR 0012'));
+  });
+
   test.each(RUNS)(
     'english-conversion-expand/AC-12: an unchanged spec reports nothing, %s and %s',
     (baseLang, headLang) => {
