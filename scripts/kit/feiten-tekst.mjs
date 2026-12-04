@@ -156,7 +156,7 @@ function sectionLines(lines, heading) {
 
 /**
  * De fase van een roadmap-item uit zijn eerste regel (ook voor check:roadmap, meting-stuurt/AC-7). "uit fase N" noemt een
- * herkomst, geen fase; `doorlopend` heeft geen fase en wint van een nummer; een kale `stuk X` is fase 1.
+ * herkomst, geen fase; een item zonder fase (NO_PHASE) wint van een nummer; een kale `stuk X` is fase 1.
  * @param {string} first
  * @returns {{ nummer: number, label: string } | null}
  */
