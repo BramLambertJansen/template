@@ -29,7 +29,7 @@ const AC_ITEM = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\*[^\n]*(?:\n(?![-#]|[ \t]*
 // merkteken van regel 14 en blijft staan.
 const MERKTEKENS = conceptOf('pathMarker').pairs.filter(([nl]) => nl !== '(nog niet gebouwd)');
 const MERKTEKEN = new RegExp(`\\s*(?:${MERKTEKENS.map(([nl]) => escape(nl)).join('|')})`, 'g');
-// The English markers are common words (decision D9): they read as a marker only directly after a closing backtick, with
+// The English markers are common words (decision D9): they read as a marker only directly after a backtick, with
 // spaces or one line break between, as `TOETS_MET_MERKTEKEN` reads them; `(new)` elsewhere in AC prose stays prose.
 const ENGELS_MERKTEKEN = new RegExp(
   `(?<=\`)([ \\t]*(?:\\n[ \\t]*)?)(${MERKTEKENS.map(([, en]) => escape(en)).join('|')})`,

@@ -464,7 +464,7 @@ Deel D — spec and ADR document words
   changed and no heading as missing, because `kopset` and `acItems` compare the canonical Dutch heading, field and
   marker forms: `normaliseer` maps `Test:` to `Toets:` before a backticked path, `(not yet built)` to `(nog niet
   gebouwd)` and `Withdrawn by ADR` to `Vervallen door ADR`, and drops `(new)`, `(example)` and `(withdrawn)` as
-  `MERKTEKEN` drops their Dutch forms, but only directly after a closing backtick (spaces or one line break between),
+  `MERKTEKEN` drops their Dutch forms, but only directly after a backtick (spaces or one line break between),
   because they are common words (D9): `a (new) member` in AC prose stays prose; `(not yet built)` is not dropped, as `(nog niet gebouwd)` is not, but its two
   forms read as one, so no AC reads as changed; AC prose that names a heading in quotes
   (`Randgevallen "Double run"`) is left unchanged by the copy. Toets: `test/rails/expand-document-words.test.ts`

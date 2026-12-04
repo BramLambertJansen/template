@@ -61,29 +61,41 @@ export const BARE_NOT_APPLICABLE = new RegExp(
   'i',
 );
 
+/** A `<!--` on the line that no later `-->` on the same line closes. @param {string} line */
+function opensComment(line) {
+  const start = line.lastIndexOf('<!--');
+  return start !== -1 && !line.slice(start + 4).includes('-->');
+}
+
+/** The index of the first line from `from` on that holds `-->`, or -1. @param {string[]} lines @param {number} from */
+function commentEnd(lines, from) {
+  for (let index = from; index < lines.length; index += 1) if ((lines[index] ?? '').includes('-->')) return index;
+  return -1;
+}
+
 /**
  * The lines of the text outside fenced code and closed HTML comments, trailing whitespace dropped: a `## ` line in an
  * example is no heading (the `heading` form of decision D15). A fence opens with three or more backticks or tildes and
- * closes with at least as many of the same character. @param {string} text @returns {string[]}
+ * closes with at least as many of the same character. A `<!--` that nothing closes hides nothing, as in spec-koppen
+ * (`zonderCommentaar`): the lines after it still count. @param {string} text @returns {string[]}
  */
 function headingLines(text) {
+  const all = text.split('\n').map((line) => line.trimEnd());
   /** @type {string[]} */
   const lines = [];
   let fence = '';
-  let comment = false;
-  for (const raw of text.split('\n')) {
-    const line = raw.trimEnd();
+  for (let index = 0; index < all.length; index += 1) {
+    const line = all[index] ?? '';
     const opener = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
     if (fence !== '') {
       if (opener !== undefined && opener[0] === fence[0] && opener.length >= fence.length && line.trim() === opener) fence = '';
-    } else if (comment) {
-      comment = !line.includes('-->');
     } else if (opener !== undefined) {
       fence = opener;
-    } else if (line.includes('<!--') && !line.slice(line.indexOf('<!--')).includes('-->')) {
-      comment = true;
     } else {
       lines.push(line);
+      const end = opensComment(line) ? commentEnd(all, index + 1) : -1;
+      // The closing line ends the comment; a new `<!--` after its `-->` opens the next one (checked on the next pass).
+      if (end !== -1) index = opensComment(all[end] ?? '') ? end - 1 : end;
     }
   }
   return lines;
