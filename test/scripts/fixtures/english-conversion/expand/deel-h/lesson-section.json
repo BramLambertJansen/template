@@ -1,0 +1,196 @@
+{
+  "diff": ["src/a.test.ts", "test/x.int.test.ts", ".claude/skills/demo/SKILL.md", ".claude/rules/demo.md"],
+  "issueBodyPlace": "### Voorstel voor de plek\n\nSchrappen of vereenvoudigen",
+  "rows": [
+    {
+      "name": "test path evidence",
+      "nl": "- #12: trede Type; bewijs src/a.test.ts",
+      "en": "- #12: step Type; evidence src/a.test.ts",
+      "mixed": "- #12: step Type; bewijs src/a.test.ts",
+      "expected": {
+        "nummer": 12,
+        "trede": "Type",
+        "pad": "src/a.test.ts",
+        "reden": null,
+        "meting": null,
+        "baseline": null,
+        "geenBaseline": null
+      }
+    },
+    {
+      "name": "no test with a reason",
+      "nl": "- #13: trede Check; bewijs geen test: test/x.int.test.ts",
+      "en": "- #13: step Check; evidence no test: test/x.int.test.ts",
+      "mixed": "- #13: trede Check; evidence geen test: test/x.int.test.ts",
+      "expected": {
+        "nummer": 13,
+        "trede": "Check",
+        "pad": null,
+        "reden": "test/x.int.test.ts",
+        "meting": null,
+        "baseline": null,
+        "geenBaseline": null
+      }
+    },
+    {
+      "name": "metrics",
+      "nl": "- #14: trede Schrappen of vereenvoudigen; bewijs meting: 12 → 4 (pnpm run report)",
+      "en": "- #14: step Schrappen of vereenvoudigen; evidence metrics: 12 → 4 (pnpm run report)",
+      "mixed": "- #14: trede Schrappen of vereenvoudigen; bewijs metrics: 12 → 4 (pnpm run report)",
+      "expected": {
+        "nummer": 14,
+        "trede": "Schrappen of vereenvoudigen",
+        "pad": null,
+        "reden": null,
+        "meting": "12 → 4 (pnpm run report)",
+        "baseline": null,
+        "geenBaseline": null
+      }
+    },
+    {
+      "name": "baseline with counts",
+      "nl": "- #15: trede Skill; bewijs baseline: zonder 1/3, met 3/3 (model-x)",
+      "en": "- #15: step Skill; evidence baseline: without 1/3, with 3/3 (model-x)",
+      "mixed": "- #15: step Skill; bewijs baseline: zonder 1/3, with 3/3 (model-x)",
+      "expected": {
+        "nummer": 15,
+        "trede": "Skill",
+        "pad": null,
+        "reden": null,
+        "meting": null,
+        "baseline": "zonder 1/3, met 3/3 (model-x)",
+        "geenBaseline": null
+      }
+    },
+    {
+      "name": "no baseline with a reason",
+      "nl": "- #16: trede Padregel; bewijs geen baseline: one-off",
+      "en": "- #16: step Padregel; evidence no baseline: one-off",
+      "mixed": "- #16: trede Padregel; evidence geen baseline: one-off",
+      "expected": {
+        "nummer": 16,
+        "trede": "Padregel",
+        "pad": null,
+        "reden": null,
+        "meting": null,
+        "baseline": null,
+        "geenBaseline": "one-off"
+      }
+    }
+  ],
+  "headings": { "nl": "## Leerpunt", "en": "## Lesson", "notExact": "## Lessons" },
+  "scenario": {
+    "nummer": 15,
+    "baselineRow": "- #15: step Skill; evidence baseline: without 1/3, with 3/3 (model-x)",
+    "nl": [
+      "### Scenario #15",
+      "Prompt: make the change",
+      "Beginstand: clean tree",
+      "Criterium: file exists",
+      "zonder 1: ja — first",
+      "zonder 2: nee — second",
+      "zonder 3: nee — third",
+      "met 1: ja — first",
+      "met 2: ja — second",
+      "met 3: ja — third"
+    ],
+    "en": [
+      "### Scenario #15",
+      "Prompt: make the change",
+      "Start state: clean tree",
+      "Criterion: file exists",
+      "without 1: ja — first",
+      "without 2: nee — second",
+      "without 3: nee — third",
+      "with 1: ja — first",
+      "with 2: ja — second",
+      "with 3: ja — third"
+    ],
+    "mixedLabelsAndRuns": [
+      "### Scenario #15",
+      "Prompt: make the change",
+      "Start state: clean tree",
+      "Criterium: file exists",
+      "zonder 1: ja — first",
+      "zonder 2: nee — second",
+      "without 3: nee — third",
+      "with 1: ja — first",
+      "met 2: ja — second",
+      "with 3: ja — third"
+    ],
+    "duplicateRunNl": [
+      "### Scenario #15",
+      "Prompt: make the change",
+      "Beginstand: clean tree",
+      "Criterium: file exists",
+      "zonder 1: ja — first",
+      "zonder 1: ja — again",
+      "zonder 2: nee — second",
+      "zonder 3: nee — third",
+      "met 1: ja — first",
+      "met 2: ja — second",
+      "met 3: ja — third"
+    ],
+    "duplicateRunAcrossLanguages": [
+      "### Scenario #15",
+      "Prompt: make the change",
+      "Start state: clean tree",
+      "Criterion: file exists",
+      "zonder 1: ja — first",
+      "without 1: ja — again",
+      "zonder 2: nee — second",
+      "zonder 3: nee — third",
+      "met 1: ja — first",
+      "met 2: ja — second",
+      "met 3: ja — third"
+    ],
+    "emptyStartStateNl": [
+      "### Scenario #15",
+      "Prompt: make the change",
+      "Beginstand:",
+      "Criterium: file exists",
+      "zonder 1: ja — first",
+      "zonder 2: nee — second",
+      "zonder 3: nee — third",
+      "met 1: ja — first",
+      "met 2: ja — second",
+      "met 3: ja — third"
+    ],
+    "emptyStartStateEn": [
+      "### Scenario #15",
+      "Prompt: make the change",
+      "Start state:",
+      "Criterion: file exists",
+      "without 1: ja — first",
+      "without 2: nee — second",
+      "without 3: nee — third",
+      "with 1: ja — first",
+      "with 2: ja — second",
+      "with 3: ja — third"
+    ],
+    "countMismatchNl": [
+      "### Scenario #15",
+      "Prompt: make the change",
+      "Beginstand: clean tree",
+      "Criterium: file exists",
+      "zonder 1: ja — first",
+      "zonder 2: ja — second",
+      "zonder 3: nee — third",
+      "met 1: ja — first",
+      "met 2: ja — second",
+      "met 3: ja — third"
+    ],
+    "countMismatchEn": [
+      "### Scenario #15",
+      "Prompt: make the change",
+      "Start state: clean tree",
+      "Criterion: file exists",
+      "without 1: ja — first",
+      "without 2: ja — second",
+      "without 3: nee — third",
+      "with 1: ja — first",
+      "with 2: ja — second",
+      "with 3: ja — third"
+    ]
+  }
+}
