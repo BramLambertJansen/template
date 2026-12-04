@@ -1,0 +1,14 @@
+{
+  "specs": [
+    ["alpha", "goedgekeurd"],
+    ["beta", "voorstel"],
+    ["gamma", "vervallen"],
+    ["x", "voorstel"]
+  ],
+  "adrs": [
+    ["0001", "geaccepteerd"],
+    ["0002", "voorgesteld"],
+    ["0003", "vervallen"],
+    ["0004", "vervangen door 0001"]
+  ]
+}
