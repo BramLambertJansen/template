@@ -1,0 +1,20 @@
+{
+  "unlistedConcept": {
+    "input": "voorgesteld en geaccepteerd",
+    "adrStatus": "proposed en accepted"
+  },
+  "severalConcepts": {
+    "input": "voorstel, voorgesteld, vervallen",
+    "expected": "proposed, proposed, withdrawn"
+  },
+  "caseVariant": "Voorstel GOEDGEKEURD Vervallen",
+  "multiWord": [
+    ["vervangen door ADR 0012", "superseded by ADR 0012"],
+    ["Status: vervangen door 0012\n", "Status: superseded by 0012\n"]
+  ],
+  "insideLongerWord": {
+    "untouched": "voorstellen voorstel2 xvoorstel voorstel_a goedgekeurdx",
+    "mixed": ["de voorstellen en een voorstel", "de voorstellen en een proposed"]
+  },
+  "single": "voorstel"
+}

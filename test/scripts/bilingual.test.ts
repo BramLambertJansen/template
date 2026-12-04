@@ -9,12 +9,13 @@
 //   A pair is tied to a glossary row when its Dutch word and its English word each occur as a whole word in the Dutch and
 //   the English cell of one row; a concept with a `kind` has a rename-map entry per pair (old = Dutch, new = English,
 //   state both).
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { alternation, canonical, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
 import { bilingualTableViolations } from '../../scripts/kit/bilingual-table.mjs';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { GATES_APP, GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -28,17 +29,26 @@ interface MapEntry {
   state: string;
 }
 
-const SPEC_PAIRS: [string, string][] = [
-  ['voorstel', 'proposed'],
-  ['goedgekeurd', 'approved'],
-  ['vervallen', 'withdrawn'],
-];
-const ADR_PAIRS: [string, string][] = [
-  ['voorgesteld', 'proposed'],
-  ['geaccepteerd', 'accepted'],
-  ['vervangen door', 'superseded by'],
-  ['vervallen', 'withdrawn'],
-];
+// Dutch test data lives in fixtures, never inline (spec english-conversion-expand, test data rule).
+const FIXTURES = path.join(import.meta.dirname, 'fixtures/english-conversion/expand');
+const json = (name: string): unknown => JSON.parse(readFileSync(path.join(FIXTURES, name), 'utf8'));
+
+type Pair = [string, string];
+type Row = [string, string];
+type Entry = [string, string, string];
+interface Pairs {
+  specStatus: Pair[];
+  adrStatus: Pair[];
+  sharedEnglish: { word: string; specStatus: string; adrStatus: string };
+  otherConceptWords: { specStatus: string[]; adrStatus: string[] };
+  caseVariants: { specStatus: string[]; adrStatus: string[] };
+  multiWord: [string, string];
+  partialWords: string[];
+  otherConceptSentences: { specStatus: string[]; adrStatus: string[] };
+}
+const PAIRS = unsafeCast<Pairs>(json('pairs.json'), 'parsed JSON fixture');
+const SPEC_PAIRS = PAIRS.specStatus;
+const ADR_PAIRS = PAIRS.adrStatus;
 
 const wholeWord = (name: string): RegExp =>
   new RegExp(`(?<![\\p{L}\\p{N}_])${alternation(name)}(?![\\p{L}\\p{N}_])`, 'u');
@@ -55,23 +65,19 @@ describe('english-conversion-expand/AC-1: canonical and alternation', () => {
   });
 
   test('english-conversion-expand/AC-1: a word shared by two concepts maps per concept', () => {
-    expect(canonical('specStatus', 'proposed')).toBe('voorstel');
-    expect(canonical('adrStatus', 'proposed')).toBe('voorgesteld');
+    const { word, specStatus, adrStatus } = PAIRS.sharedEnglish;
+    expect(canonical('specStatus', word)).toBe(specStatus);
+    expect(canonical('adrStatus', word)).toBe(adrStatus);
   });
 
   test('english-conversion-expand/AC-1: the words of another concept give undefined', () => {
-    expect(canonical('specStatus', 'voorgesteld')).toBeUndefined();
-    expect(canonical('specStatus', 'accepted')).toBeUndefined();
-    expect(canonical('specStatus', 'geaccepteerd')).toBeUndefined();
-    expect(canonical('adrStatus', 'voorstel')).toBeUndefined();
-    expect(canonical('adrStatus', 'approved')).toBeUndefined();
-    expect(canonical('adrStatus', 'goedgekeurd')).toBeUndefined();
+    for (const word of PAIRS.otherConceptWords.specStatus) expect(canonical('specStatus', word), word).toBeUndefined();
+    for (const word of PAIRS.otherConceptWords.adrStatus) expect(canonical('adrStatus', word), word).toBeUndefined();
   });
 
   test('english-conversion-expand/AC-1: an unlisted case variant gives undefined', () => {
-    expect(canonical('specStatus', 'Voorstel')).toBeUndefined();
-    expect(canonical('specStatus', 'APPROVED')).toBeUndefined();
-    expect(canonical('adrStatus', 'Superseded by')).toBeUndefined();
+    for (const word of PAIRS.caseVariants.specStatus) expect(canonical('specStatus', word), word).toBeUndefined();
+    for (const word of PAIRS.caseVariants.adrStatus) expect(canonical('adrStatus', word), word).toBeUndefined();
   });
 
   test('english-conversion-expand/AC-1: an empty string gives undefined', () => {
@@ -110,32 +116,34 @@ describe('english-conversion-expand/AC-1: canonical and alternation', () => {
   );
 
   test('english-conversion-expand/AC-1: alternation adds no case variant', () => {
-    expect(wholeWord('specStatus').exec('Voorstel')).toBeNull();
-    expect(wholeWord('specStatus').exec('APPROVED')).toBeNull();
-    expect(wholeWord('adrStatus').exec('Superseded by')).toBeNull();
-    expect(new RegExp(alternation('specStatus'), 'u').test('Voorstel')).toBe(false);
+    for (const word of PAIRS.caseVariants.specStatus) expect(wholeWord('specStatus').exec(word), word).toBeNull();
+    for (const word of PAIRS.caseVariants.adrStatus) expect(wholeWord('adrStatus').exec(word), word).toBeNull();
+    const [variant] = PAIRS.caseVariants.specStatus;
+    expect(new RegExp(alternation('specStatus'), 'u').test(variant ?? '')).toBe(false);
   });
 
   test('english-conversion-expand/AC-1: alternation matches a multi-word word as a whole', () => {
-    expect(wholeWord('adrStatus').exec('vervangen door ADR 0012')?.[0]).toBe('vervangen door');
-    expect(wholeWord('adrStatus').exec('superseded by 0012')?.[0]).toBe('superseded by');
+    const [dutch, english] = PAIRS.multiWord;
+    expect(wholeWord('adrStatus').exec(dutch)?.[0]).toBe(ADR_PAIRS[2]?.[0]);
+    expect(wholeWord('adrStatus').exec(english)?.[0]).toBe(ADR_PAIRS[2]?.[1]);
   });
 
-  test.each(['approvedx', 'pro posed', 'voorstel2'])(
+  test.each(PAIRS.partialWords)(
     'english-conversion-expand/AC-1: alternation(specStatus) does not match %s as a whole word',
-    (text) => {
-      expect(wholeWord('specStatus').exec(text)).toBeNull();
+    (word) => {
+      expect(wholeWord('specStatus').exec(word)).toBeNull();
     },
   );
 
   test('english-conversion-expand/AC-1: alternation does not match the words of another concept', () => {
-    expect(wholeWord('specStatus').exec('geaccepteerd')).toBeNull();
-    expect(wholeWord('specStatus').exec('superseded by')).toBeNull();
-    expect(wholeWord('adrStatus').exec('goedgekeurd')).toBeNull();
+    for (const word of PAIRS.otherConceptSentences.specStatus)
+      expect(wholeWord('specStatus').exec(word), word).toBeNull();
+    for (const word of PAIRS.otherConceptSentences.adrStatus)
+      expect(wholeWord('adrStatus').exec(word), word).toBeNull();
   });
 
   test('english-conversion-expand/AC-1: an unknown concept throws for both functions', () => {
-    expect(() => canonical('nope', 'voorstel')).toThrow();
+    expect(() => canonical('nope', SPEC_PAIRS[0]?.[0] ?? '')).toThrow();
     expect(() => alternation('nope')).toThrow();
   });
 });
@@ -145,39 +153,60 @@ afterEach(() => {
   for (const dir of tmp.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-interface Opzet {
+interface Setup {
   glossary: string;
   entries: MapEntry[];
   gates?: string;
 }
 
-function repo(opzet: Opzet): string {
+function repo(setup: Setup): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'bilingual-'));
   tmp.push(dir);
   mkdirSync(path.join(dir, '.claude'), { recursive: true });
   mkdirSync(path.join(dir, '.kit'), { recursive: true });
   mkdirSync(path.join(dir, 'docs'), { recursive: true });
-  writeFileSync(path.join(dir, '.claude/gates.json'), opzet.gates ?? GATES_TEMPLATE);
-  writeFileSync(path.join(dir, 'docs/glossary.md'), opzet.glossary);
-  writeFileSync(path.join(dir, '.kit/rename-map.json'), JSON.stringify({ version: 1, entries: opzet.entries }));
+  writeFileSync(path.join(dir, '.claude/gates.json'), setup.gates ?? GATES_TEMPLATE);
+  writeFileSync(path.join(dir, 'docs/glossary.md'), setup.glossary);
+  writeFileSync(path.join(dir, '.kit/rename-map.json'), JSON.stringify({ version: 1, entries: setup.entries }));
   return dir;
 }
 
-function glossary(...rows: [string, string][]): string {
-  const head = ['# Glossary', '', '| Dutch | English |', '|---|---|', '| eigenaar | owner |'];
-  return [...head, ...rows.map(([dutch, english]) => `| ${dutch} | ${english} |`), ''].join('\n');
+const GLOSSARY_HEAD = readFileSync(path.join(FIXTURES, 'glossary-head.md'), 'utf8');
+const glossary = (...rows: Row[]): string =>
+  GLOSSARY_HEAD + rows.map(([dutch, english]) => `| ${dutch} | ${english} |\n`).join('');
+
+const entry = ([kind, old, next]: Entry, state = 'both'): MapEntry => ({ kind, old, new: next, state });
+
+interface Cases {
+  tied: { words: Words; wordsWithoutKind: Words; rows: Row[]; plainRows: Row[]; entries: Entry[] };
+  unrelatedRows: Row[];
+  longerWordRows: Row[];
+  redRows: [string, Row[]][];
+  wrongEntries: [string, Entry, string][];
+  strayEntry: Entry;
+  notRedEntries: [string, Entry, string][];
+  messages: { noRow: string; noEntry: string; wordTwice: string; stray: string; eachDefect: string[] };
+  wordTwice: Defect;
+  englishTwice: Defect;
+  englishIsDutch: Defect;
+  same: Defect;
+  eachDefect: Defect & { entries: Entry[] };
 }
+interface Defect {
+  words: Words;
+  rows: Row[];
+  entries?: Entry[];
+}
+const CASES = unsafeCast<Cases>(json('table-cases.json'), 'parsed JSON fixture');
 
-const entry = (kind: string, old: string, next: string): MapEntry => ({ kind, old, new: next, state: 'both' });
-const inState = (mapEntry: MapEntry, state: string): MapEntry => ({ ...mapEntry, state });
-
-const tied: Words = { cfg: { pairs: [['voorstel', 'proposed']], kind: 'config-value' } };
-const tiedGlossary = glossary(['spec status `voorstel`', 'spec status `proposed`']);
-const tiedEntries = [entry('config-value', 'voorstel', 'proposed')];
-const NO_ENTRY =
-  'bilingual table: cfg pair "voorstel" / "proposed" has no rename map entry of kind config-value in state both';
+const tied = CASES.tied.words;
+const tiedGlossary = glossary(...CASES.tied.rows);
+const tiedEntries = CASES.tied.entries.map((e) => entry(e));
+const { noRow: NO_ROW, noEntry: NO_ENTRY } = CASES.messages;
 
 const messages = (root: string, words: Words): string[] => bilingualTableViolations(root, words).map((v) => v.message);
+const defectRepo = (defect: Defect): string =>
+  repo({ glossary: glossary(...defect.rows), entries: (defect.entries ?? []).map((e) => entry(e)) });
 
 describe('english-conversion-expand/AC-2: strict channel bilingual-table', () => {
   test('english-conversion-expand/AC-2: a table with every tie in place is green', () => {
@@ -186,81 +215,47 @@ describe('english-conversion-expand/AC-2: strict channel bilingual-table', () =>
   });
 
   test('english-conversion-expand/AC-2: a pair without a glossary row is red', () => {
-    const root = repo({ glossary: glossary(['unrelated', 'other']), entries: tiedEntries });
-    expect(messages(root, tied)).toEqual([
-      'bilingual table: cfg pair "voorstel" / "proposed" has no row in docs/glossary.md',
-    ]);
+    const root = repo({ glossary: glossary(...CASES.unrelatedRows), entries: tiedEntries });
+    expect(messages(root, tied)).toEqual([NO_ROW]);
   });
 
   test('english-conversion-expand/AC-2: a pair whose words are only part of longer glossary words is red', () => {
-    const root = repo({ glossary: glossary(['voorstellen', 'proposals']), entries: tiedEntries });
-    expect(messages(root, tied)).toContain(
-      'bilingual table: cfg pair "voorstel" / "proposed" has no row in docs/glossary.md',
-    );
+    const root = repo({ glossary: glossary(...CASES.longerWordRows), entries: tiedEntries });
+    expect(messages(root, tied)).toContain(NO_ROW);
   });
 
-  test.each([
-    ['English word only a part of a longer English word', glossary(['voorstel', 'unproposed'])],
-    ['English word followed by letters', glossary(['voorstel', 'proposedly'])],
-    ['Dutch word in the English cell and English word in the Dutch cell', glossary(['proposed', 'voorstel'])],
-    ['both words in the Dutch cell', glossary(['voorstel proposed', 'other'])],
-    ['both words in the English cell', glossary(['other', 'voorstel proposed'])],
-    ['the two words in two different rows', glossary(['voorstel', 'other'], ['unrelated', 'proposed'])],
-  ])('english-conversion-expand/AC-2: %s is red', (_name, text) => {
-    const root = repo({ glossary: text, entries: tiedEntries });
-    expect(messages(root, tied)).toContain(
-      'bilingual table: cfg pair "voorstel" / "proposed" has no row in docs/glossary.md',
-    );
+  test.each(CASES.redRows)('english-conversion-expand/AC-2: %s is red', (_name, rows) => {
+    const root = repo({ glossary: glossary(...rows), entries: tiedEntries });
+    expect(messages(root, tied)).toContain(NO_ROW);
   });
 
   test('english-conversion-expand/AC-2: plain Dutch and English cells tie a pair', () => {
-    const root = repo({ glossary: glossary(['voorstel', 'proposed']), entries: tiedEntries });
+    const root = repo({ glossary: glossary(...CASES.tied.plainRows), entries: tiedEntries });
     expect(bilingualTableViolations(root, tied)).toEqual([]);
   });
 
   test('english-conversion-expand/AC-2: a word twice in one concept is red', () => {
-    const words: Words = {
-      cfg: {
-        pairs: [
-          ['voorstel', 'proposed'],
-          ['voorstel', 'offered'],
-        ],
-      },
-    };
-    const root = repo({ glossary: glossary(['`voorstel`', '`proposed`'], ['`voorstel`', '`offered`']), entries: [] });
-    expect(messages(root, words)).toContain('bilingual table: cfg has "voorstel" twice');
+    const { wordTwice } = CASES;
+    expect(messages(defectRepo(wordTwice), wordTwice.words)).toContain(CASES.messages.wordTwice);
   });
 
   test('english-conversion-expand/AC-2: the same English word in two pairs of one concept is red', () => {
-    const words: Words = {
-      cfg: {
-        pairs: [
-          ['alfa', 'x'],
-          ['beta', 'x'],
-        ],
-      },
-    };
-    const root = repo({ glossary: glossary(['alfa', 'x'], ['beta', 'x']), entries: [] });
-    expect(messages(root, words)).toContain('bilingual table: cfg has "x" twice');
+    const { englishTwice } = CASES;
+    expect(messages(defectRepo(englishTwice), englishTwice.words)).toContain('bilingual table: cfg has "x" twice');
   });
 
   test('english-conversion-expand/AC-2: an English word that equals a Dutch word of the concept is red', () => {
-    const words: Words = {
-      cfg: {
-        pairs: [
-          ['alfa', 'beta'],
-          ['beta', 'gamma'],
-        ],
-      },
-    };
-    const root = repo({ glossary: glossary(['alfa', 'beta'], ['beta', 'gamma']), entries: [] });
-    expect(messages(root, words)).toContain('bilingual table: cfg has "beta" twice');
+    const { englishIsDutch } = CASES;
+    expect(messages(defectRepo(englishIsDutch), englishIsDutch.words)).toContain(
+      'bilingual table: cfg has "beta" twice',
+    );
   });
 
   test('english-conversion-expand/AC-2: a pair with the same Dutch and English is red', () => {
-    const words: Words = { cfg: { pairs: [['status', 'status']] } };
-    const root = repo({ glossary: glossary(['status', 'status']), entries: [] });
-    expect(messages(root, words)).toContain('bilingual table: cfg pair "status" has the same Dutch and English');
+    const { same } = CASES;
+    expect(messages(defectRepo(same), same.words)).toContain(
+      'bilingual table: cfg pair "status" has the same Dutch and English',
+    );
   });
 
   test('english-conversion-expand/AC-2: a pair of a concept with a kind and no rename map entry is red', () => {
@@ -268,66 +263,34 @@ describe('english-conversion-expand/AC-2: strict channel bilingual-table', () =>
     expect(messages(root, tied)).toEqual([NO_ENTRY]);
   });
 
-  test.each([
-    ['planned state', inState(entry('config-value', 'voorstel', 'proposed'), 'planned')],
-    ['new-only state', inState(entry('config-value', 'voorstel', 'proposed'), 'new-only')],
-    ['another kind', entry('label', 'voorstel', 'proposed')],
-    ['a wrong English word', entry('config-value', 'voorstel', 'offered')],
-    ['Dutch and English swapped', entry('config-value', 'proposed', 'voorstel')],
-  ])('english-conversion-expand/AC-2: a rename map entry with %s does not tie the pair', (_name, wrong) => {
-    const root = repo({ glossary: tiedGlossary, entries: [wrong] });
-    expect(messages(root, tied)).toContain(NO_ENTRY);
-  });
+  test.each(CASES.wrongEntries)(
+    'english-conversion-expand/AC-2: a rename map entry with %s does not tie the pair',
+    (_name, wrong, state) => {
+      const root = repo({ glossary: tiedGlossary, entries: [entry(wrong, state)] });
+      expect(messages(root, tied)).toContain(NO_ENTRY);
+    },
+  );
 
   test('english-conversion-expand/AC-2: a concept without a kind needs no rename map entry', () => {
     const root = repo({ glossary: tiedGlossary, entries: [] });
-    const words: Words = { cfg: { pairs: [['voorstel', 'proposed']] } };
-    expect(bilingualTableViolations(root, words)).toEqual([]);
+    expect(bilingualTableViolations(root, CASES.tied.wordsWithoutKind)).toEqual([]);
   });
 
   test('english-conversion-expand/AC-2: a both entry of a tied kind that is in no concept is red', () => {
-    const root = repo({ glossary: tiedGlossary, entries: [...tiedEntries, entry('label', 'oud', 'new')] });
-    expect(messages(root, tied)).toEqual([
-      'bilingual table: rename map entry label oud in state both is in no concept',
-    ]);
+    const root = repo({ glossary: tiedGlossary, entries: [...tiedEntries, entry(CASES.strayEntry)] });
+    expect(messages(root, tied)).toEqual([CASES.messages.stray]);
   });
 
-  test.each([
-    ['a planned entry of a tied kind', inState(entry('label', 'oud', 'new'), 'planned')],
-    ['a both entry of a kind that is not tied', entry('file', 'oud', 'new')],
-    ['a both entry of kind rid-prefix', entry('rid-prefix', 'OUD', 'NEW')],
-  ])('english-conversion-expand/AC-2: %s is not red', (_name, other) => {
-    const root = repo({ glossary: tiedGlossary, entries: [...tiedEntries, other] });
+  test.each(CASES.notRedEntries)('english-conversion-expand/AC-2: %s is not red', (_name, other, state) => {
+    const root = repo({ glossary: tiedGlossary, entries: [...tiedEntries, entry(other, state)] });
     expect(bilingualTableViolations(root, tied)).toEqual([]);
   });
 
   test('english-conversion-expand/AC-2: each defect has its own message and key', () => {
-    const words: Words = {
-      noRow: { pairs: [['aap', 'monkey']] },
-      twice: {
-        pairs: [
-          ['noot', 'nut'],
-          ['noot', 'note'],
-        ],
-      },
-      same: { pairs: [['mies', 'mies']] },
-      noEntry: { pairs: [['wim', 'wim2']], kind: 'cli-flag' },
-    };
-    const root = repo({
-      glossary: glossary(['noot', 'nut'], ['noot', 'note'], ['mies', 'mies'], ['wim', 'wim2']),
-      entries: [entry('subcommand', 'zus', 'sister')],
-    });
-    const found = bilingualTableViolations(root, words);
+    const { eachDefect } = CASES;
+    const found = bilingualTableViolations(defectRepo(eachDefect), eachDefect.words);
     const texts = found.map((v) => v.message);
-    expect(texts).toEqual(
-      expect.arrayContaining([
-        'bilingual table: noRow pair "aap" / "monkey" has no row in docs/glossary.md',
-        'bilingual table: twice has "noot" twice',
-        'bilingual table: same pair "mies" has the same Dutch and English',
-        'bilingual table: noEntry pair "wim" / "wim2" has no rename map entry of kind cli-flag in state both',
-        'bilingual table: rename map entry subcommand zus in state both is in no concept',
-      ]),
-    );
+    expect(texts).toEqual(expect.arrayContaining(CASES.messages.eachDefect));
     const keys = found.map((v) => v.key);
     expect(keys.every((key) => key !== '')).toBe(true);
     expect(new Set(keys).size).toBe(keys.length);
@@ -339,7 +302,7 @@ describe('english-conversion-expand/AC-2: strict channel bilingual-table', () =>
   });
 
   test('english-conversion-expand/AC-2: outside the template the channel returns nothing', () => {
-    const root = repo({ glossary: glossary(['unrelated', 'other']), entries: [], gates: GATES_APP });
+    const root = repo({ glossary: glossary(...CASES.unrelatedRows), entries: [], gates: GATES_APP });
     expect(bilingualTableViolations(root, tied)).toEqual([]);
   });
 

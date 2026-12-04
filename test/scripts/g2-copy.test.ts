@@ -1,90 +1,111 @@
 // Tests for deel A of docs/template/specs/english-conversion-expand.md: the G2 copy (AC-3).
 //   g2Copy(text, concepts)   text with every whole-word Dutch word of the concepts outside fenced code replaced by its
 //                            English word, longest first; idempotent; an unknown concept throws.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { longestFirst } from '../../rails/hooks/lib/bilingual.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
-const FENCE = '```';
+// Dutch test data lives in fixtures, never inline (spec english-conversion-expand, test data rule).
+const FIXTURES = path.join(import.meta.dirname, 'fixtures/english-conversion/expand');
+const text = (name: string): string => readFileSync(path.join(FIXTURES, 'g2-copy', name), 'utf8');
+const json = (name: string): unknown => JSON.parse(readFileSync(path.join(FIXTURES, name), 'utf8'));
+
+interface Cases {
+  unlistedConcept: { input: string; adrStatus: string };
+  severalConcepts: { input: string; expected: string };
+  caseVariant: string;
+  multiWord: [string, string][];
+  insideLongerWord: { untouched: string; mixed: [string, string] };
+  single: string;
+}
+interface LongestFirst {
+  input: string[];
+  expected: string[];
+  prefix: string;
+  longer: string;
+}
+const cases = unsafeCast<Cases>(json('g2-copy/cases.json'), 'parsed JSON fixture');
 
 describe('english-conversion-expand/AC-3: g2Copy', () => {
   test('english-conversion-expand/AC-3: every whole-word Dutch word of the concept is replaced', () => {
-    const text = 'status: voorstel\n\nHet voorstel wordt goedgekeurd of vervallen.\nNa goedgekeurd volgt vervallen.\n';
-    expect(g2Copy(text, ['specStatus'])).toBe(
-      'status: proposed\n\nHet proposed wordt approved of withdrawn.\nNa approved volgt withdrawn.\n',
-    );
+    expect(g2Copy(text('whole-word.md'), ['specStatus'])).toBe(text('whole-word.expected.md'));
   });
 
   test('english-conversion-expand/AC-3: the words of concepts that are not listed are left alone', () => {
-    expect(g2Copy('voorgesteld en geaccepteerd', ['specStatus'])).toBe('voorgesteld en geaccepteerd');
-    expect(g2Copy('voorgesteld en geaccepteerd', ['adrStatus'])).toBe('proposed en accepted');
+    const { input, adrStatus } = cases.unlistedConcept;
+    expect(g2Copy(input, ['specStatus'])).toBe(input);
+    expect(g2Copy(input, ['adrStatus'])).toBe(adrStatus);
   });
 
   test('english-conversion-expand/AC-3: several concepts are all applied', () => {
-    expect(g2Copy('voorstel, voorgesteld, vervallen', ['specStatus', 'adrStatus'])).toBe(
-      'proposed, proposed, withdrawn',
-    );
+    const { input, expected } = cases.severalConcepts;
+    expect(g2Copy(input, ['specStatus', 'adrStatus'])).toBe(expected);
   });
 
   test('english-conversion-expand/AC-3: fenced code is left untouched', () => {
-    const text = `voorstel\n${FENCE}ts\nconst s = 'voorstel'; // goedgekeurd\n${FENCE}\ngoedgekeurd\n`;
-    expect(g2Copy(text, ['specStatus'])).toBe(
-      `proposed\n${FENCE}ts\nconst s = 'voorstel'; // goedgekeurd\n${FENCE}\napproved\n`,
-    );
+    expect(g2Copy(text('fenced.md'), ['specStatus'])).toBe(text('fenced.expected.md'));
   });
 
   test.each([
-    ['a tilde fence', '~~~'],
-    ['a longer backtick fence', '````'],
-    ['an indented fence', '  ```'],
-  ])('english-conversion-expand/AC-3: %s is left untouched', (_name, fence) => {
-    const close = fence.trim();
-    const text = `voorstel\n${fence}\nvoorstel\n${close}\nvoorstel\n`;
-    expect(g2Copy(text, ['specStatus'])).toBe(`proposed\n${fence}\nvoorstel\n${close}\nproposed\n`);
+    ['a tilde fence', 'fence-tilde'],
+    ['a longer backtick fence', 'fence-long'],
+    ['an indented fence', 'fence-indented'],
+  ])('english-conversion-expand/AC-3: %s is left untouched', (_name, base) => {
+    expect(g2Copy(text(`${base}.md`), ['specStatus'])).toBe(text(`${base}.expected.md`));
   });
 
   test('english-conversion-expand/AC-3: an unclosed fence leaves the rest of the text untouched', () => {
-    const text = `voorstel\n${FENCE}\nvoorstel\ngoedgekeurd\n`;
-    expect(g2Copy(text, ['specStatus'])).toBe(`proposed\n${FENCE}\nvoorstel\ngoedgekeurd\n`);
+    expect(g2Copy(text('unclosed.md'), ['specStatus'])).toBe(text('unclosed.expected.md'));
   });
 
   test('english-conversion-expand/AC-3: an unlisted case variant is left alone', () => {
-    const text = 'Voorstel GOEDGEKEURD Vervallen';
-    expect(g2Copy(text, ['specStatus'])).toBe(text);
+    expect(g2Copy(cases.caseVariant, ['specStatus'])).toBe(cases.caseVariant);
   });
 
   test('english-conversion-expand/AC-3: text between two fenced blocks is replaced again', () => {
-    const text = `${FENCE}\nvoorstel\n${FENCE}\nvoorstel\n${FENCE}\nvoorstel\n${FENCE}\n`;
-    expect(g2Copy(text, ['specStatus'])).toBe(`${FENCE}\nvoorstel\n${FENCE}\nproposed\n${FENCE}\nvoorstel\n${FENCE}\n`);
+    expect(g2Copy(text('between-fences.md'), ['specStatus'])).toBe(text('between-fences.expected.md'));
   });
 
-  // Longest first is pinned on alternation (bilingual.test.ts, AC-1), which g2Copy reuses; the committed table has no
-  // overlapping Dutch words, so g2Copy alone cannot show the order.
+  test('english-conversion-expand/AC-3: longestFirst sorts longest first, then by code point, without duplicates', () => {
+    const { input, expected, prefix, longer } = unsafeCast<LongestFirst>(
+      json('longest-first.json'),
+      'parsed JSON fixture',
+    );
+    expect(longestFirst(input)).toEqual(expected);
+    // A shorter word that is a prefix of a longer one comes after it, so an alternation tries the longer word first.
+    expect(expected.indexOf(longer)).toBeLessThan(expected.indexOf(prefix));
+  });
+
+  // g2Copy builds its pattern with longestFirst (pinned above); the committed table has no overlapping Dutch words,
+  // so g2Copy alone cannot show the order.
   test('english-conversion-expand/AC-3: a multi-word Dutch word is replaced as a whole', () => {
-    expect(g2Copy('vervangen door ADR 0012', ['adrStatus'])).toBe('superseded by ADR 0012');
-    expect(g2Copy('Status: vervangen door 0012\n', ['adrStatus'])).toBe('Status: superseded by 0012\n');
+    for (const [input, expected] of cases.multiWord) expect(g2Copy(input, ['adrStatus'])).toBe(expected);
   });
 
   test('english-conversion-expand/AC-3: a word inside a longer word is left', () => {
-    const text = 'voorstellen voorstel2 xvoorstel voorstel_a goedgekeurdx';
-    expect(g2Copy(text, ['specStatus'])).toBe(text);
-    expect(g2Copy('de voorstellen en een voorstel', ['specStatus'])).toBe('de voorstellen en een proposed');
+    const { untouched, mixed } = cases.insideLongerWord;
+    expect(g2Copy(untouched, ['specStatus'])).toBe(untouched);
+    expect(g2Copy(mixed[0], ['specStatus'])).toBe(mixed[1]);
   });
 
   test('english-conversion-expand/AC-3: the result of a second run equals the first', () => {
-    const text = `voorstel\n${FENCE}\nvoorstel\n${FENCE}\nvervangen door 0012, vervallen, voorstellen\n`;
+    const input = text('idempotent.md');
     const concepts = ['specStatus', 'adrStatus'];
-    const first = g2Copy(text, concepts);
-    expect(first).not.toBe(text);
+    const first = g2Copy(input, concepts);
+    expect(first).not.toBe(input);
     expect(g2Copy(first, concepts)).toBe(first);
   });
 
   test('english-conversion-expand/AC-3: an empty text and an empty concept list change nothing', () => {
     expect(g2Copy('', ['specStatus'])).toBe('');
-    expect(g2Copy('voorstel', [])).toBe('voorstel');
+    expect(g2Copy(cases.single, [])).toBe(cases.single);
   });
 
   test('english-conversion-expand/AC-3: an unknown concept throws', () => {
-    expect(() => g2Copy('voorstel', ['nope'])).toThrow();
-    expect(() => g2Copy('voorstel', ['specStatus', 'nope'])).toThrow();
+    expect(() => g2Copy(cases.single, ['nope'])).toThrow();
+    expect(() => g2Copy(cases.single, ['specStatus', 'nope'])).toThrow();
   });
 });
