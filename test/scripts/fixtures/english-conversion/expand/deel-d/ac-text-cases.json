@@ -1,0 +1,144 @@
+{
+  "runs": [
+    {
+      "name": "a new marker for an AC whose text is equal to the base",
+      "base": [],
+      "head": ["// GEWIJZIGD (xn/AC-1): ook bijwerken."],
+      "expected": ["docs:ac-tekst:x:AC-1"]
+    },
+    {
+      "name": "the exemption on the marker line",
+      "base": [],
+      "head": ["// GEWIJZIGD (xn/AC-1): alleen de testnaam; AC-tekst klopt."],
+      "expected": []
+    },
+    {
+      "name": "the exemption on a continuation line",
+      "base": [],
+      "head": ["// GEWIJZIGD (xn/AC-1): alleen de testnaam", "// AC-tekst klopt."],
+      "expected": []
+    },
+    {
+      "name": "a marker without an AC id",
+      "base": [],
+      "head": ["// GEWIJZIGD (spec x, PR-3): AC-1 kreeg een testnaam."],
+      "expected": []
+    },
+    {
+      "name": "a marker line that is already on the base",
+      "base": ["// GEWIJZIGD (xn/AC-1): ook bijwerken."],
+      "head": ["// GEWIJZIGD (xn/AC-1): ook bijwerken."],
+      "expected": []
+    },
+    {
+      "name": "a second marker ends the block, so the exemption below it is for the other AC",
+      "base": [],
+      "head": ["// GEWIJZIGD (xn/AC-1): ook bijwerken", "// GEWIJZIGD (xn/AC-2): iets anders.", "// AC-tekst klopt."],
+      "expected": ["docs:ac-tekst:x:AC-1"]
+    }
+  ],
+  "english": [
+    {
+      "name": "a new English marker",
+      "base": [],
+      "head": ["// CHANGED (xn/AC-1): also update."],
+      "expected": ["docs:ac-tekst:x:AC-1"]
+    },
+    {
+      "name": "the English exemption on the marker line",
+      "base": [],
+      "head": ["// CHANGED (xn/AC-1): only the test name; AC text holds."],
+      "expected": []
+    },
+    {
+      "name": "the English exemption on a continuation line",
+      "base": [],
+      "head": ["// CHANGED (xn/AC-1): only the test name", "// AC text holds."],
+      "expected": []
+    },
+    {
+      "name": "the Dutch exemption under an English marker",
+      "base": [],
+      "head": ["// CHANGED (xn/AC-1): only the test name", "// AC-tekst klopt."],
+      "expected": []
+    },
+    {
+      "name": "the English exemption under a Dutch marker",
+      "base": [],
+      "head": ["// GEWIJZIGD (xn/AC-1): alleen de testnaam", "// AC text holds."],
+      "expected": []
+    },
+    {
+      "name": "the word CHANGED on a continuation line does not end the block",
+      "base": [],
+      "head": ["// CHANGED (xn/AC-1): also update", "// the CHANGED flag is meant here", "// AC text holds."],
+      "expected": []
+    },
+    {
+      "name": "a marker line with an AC id ends the block of the English marker above it",
+      "base": [],
+      "head": ["// CHANGED (xn/AC-1): also update", "// CHANGED (xn/AC-2): something else", "// AC text holds."],
+      "expected": ["docs:ac-tekst:x:AC-1"]
+    },
+    {
+      "name": "an English marker line ends the block of a Dutch marker above it",
+      "base": [],
+      "head": ["// GEWIJZIGD (xn/AC-1): ook bijwerken", "// CHANGED (xn/AC-2): something else", "// AC text holds."],
+      "expected": ["docs:ac-tekst:x:AC-1"]
+    },
+    {
+      "name": "a Dutch line without an AC id still ends a Dutch block",
+      "base": [],
+      "head": ["// GEWIJZIGD (xn/AC-1): ook bijwerken", "// GEWIJZIGD verder", "// AC-tekst klopt."],
+      "expected": ["docs:ac-tekst:x:AC-1"]
+    },
+    {
+      "name": "an old Dutch marker relabelled with an equal remainder is no new marker",
+      "base": ["// GEWIJZIGD (xn/AC-1): ook bijwerken."],
+      "head": ["// CHANGED (xn/AC-1): ook bijwerken."],
+      "expected": []
+    },
+    {
+      "name": "an old English marker relabelled to Dutch with an equal remainder is no new marker",
+      "base": ["// CHANGED (xn/AC-1): also update."],
+      "head": ["// GEWIJZIGD (xn/AC-1): also update."],
+      "expected": []
+    },
+    {
+      "name": "an old marker relabelled with a translated remainder is a new marker",
+      "base": ["// GEWIJZIGD (xn/AC-1): ook bijwerken."],
+      "head": ["// CHANGED (xn/AC-1): also update."],
+      "expected": ["docs:ac-tekst:x:AC-1"]
+    },
+    {
+      "name": "SUBJECT_CHANGED is no marker",
+      "base": [],
+      "head": ["// SUBJECT_CHANGED (xn/AC-1): also update."],
+      "expected": []
+    },
+    {
+      "name": "UNCHANGED is no marker",
+      "base": [],
+      "head": ["// UNCHANGED (xn/AC-1): also update."],
+      "expected": []
+    },
+    {
+      "name": "CHANGED without an AC id inside the parentheses is no marker",
+      "base": [],
+      "head": ["// CHANGED (spec x, PR-3): AC-1 got a test name."],
+      "expected": []
+    },
+    {
+      "name": "CHANGED without parentheses is no marker",
+      "base": [],
+      "head": ["// CHANGED xn/AC-1: also update."],
+      "expected": []
+    },
+    {
+      "name": "CHANGED after a space and inside a longer comment is a marker",
+      "base": [],
+      "head": ["// note: CHANGED (xn/AC-1): also update."],
+      "expected": ["docs:ac-tekst:x:AC-1"]
+    }
+  ]
+}

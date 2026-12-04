@@ -5,26 +5,53 @@
 // veranderde), dan zegt het commentaar dat met `AC-tekst klopt`. Puur: geen fs en geen git; de bomen komen uit
 // scripts/kit/ac-dekking.mjs.
 import { dekkingVanSpec, SPEC_BESTAND, specNamen, TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { escape } from '../../rails/hooks/lib/bilingual.mjs';
+import { namesOf } from '../../rails/hooks/lib/document-words.mjs';
+import { nederlandseWoorden } from './ac-toets.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {{ key: string, message: string }} Violation */
 
-export const VRIJSTELLING = 'AC-tekst klopt';
+// The words come from rails/hooks/lib/bilingual.mjs (spec english-conversion-expand/AC-31).
+export const [VRIJSTELLING, EXEMPTION] = namesOf('acTextHolds', 'AC-tekst klopt');
+const [MARKER, MARKER_EN] = namesOf('testChangeMarker', 'GEWIJZIGD');
 const ID = /(?<![\w/.-])([\w.-]+)\/(AC-\d+)(?![\w-])/g;
+const ONE_ID = new RegExp(ID.source);
+// The English word is common, so it is a marker only as a whole word followed by parentheses with an AC id (decision D9).
+const ENGLISH_MARKER = new RegExp(`(?<![\\p{L}\\p{N}_])${escape(MARKER_EN)}(?= \\(([^)\\n]*)\\))`, 'u');
 // Een vervolgregel van hetzelfde commentaar: `//`, `*`, `#` of `--` (pgTAP) na inspringing, zonder nieuwe GEWIJZIGD-markering.
 const VERVOLG = /^\s*(?:\/\/|\*|#|--)/;
 
-/** De regels met `GEWIJZIGD`, elk met de vervolgregels van hetzelfde commentaar. @param {string} tekst */
+/** The English marker of a line, or null. @param {string} regel */
+function englishMarker(regel) {
+  const match = ENGLISH_MARKER.exec(regel);
+  return match !== null && ONE_ID.test(match[1] ?? '') ? match : null;
+}
+
+/** A line with the Dutch marker anywhere, or the English one as above. @param {string} regel */
+function isMarker(regel) {
+  return regel.includes(MARKER) || englishMarker(regel) !== null;
+}
+
+/** The trimmed marker line with the English marker written as `GEWIJZIGD`, the rest byte for byte (decision D2). @param {string} regel */
+function canonicalKop(regel) {
+  const match = regel.includes(MARKER) ? null : englishMarker(regel);
+  const kop =
+    match === null ? regel : `${regel.slice(0, match.index)}${MARKER}${regel.slice(match.index + MARKER_EN.length)}`;
+  return kop.trim();
+}
+
+/** De regels met `GEWIJZIGD` of `CHANGED`, elk met de vervolgregels van hetzelfde commentaar. @param {string} tekst */
 function markeringen(tekst) {
   const regels = tekst.replaceAll('\r\n', '\n').split('\n');
   return regels.flatMap((regel, index) => {
-    if (!regel.includes('GEWIJZIGD')) return [];
+    if (!isMarker(regel)) return [];
     const blok = [regel];
     for (const volgende of regels.slice(index + 1)) {
-      if (!VERVOLG.test(volgende) || volgende.includes('GEWIJZIGD')) break;
+      if (!VERVOLG.test(volgende) || isMarker(volgende)) break;
       blok.push(volgende);
     }
-    return [{ kop: regel.trim(), blok: blok.join('\n') }];
+    return [{ kop: canonicalKop(regel), blok: blok.join('\n') }];
   });
 }
 
@@ -76,7 +103,7 @@ export function acTekstViolations({ basis, nu, hernoemd }) {
   const geraakt = new Map();
   for (const test of nu.bestanden.filter((pad) => TESTBESTAND.test(pad))) {
     for (const { kop, blok } of markeringen(nu.lees(test) ?? '')) {
-      if (oud.has(kop) || blok.includes(VRIJSTELLING)) continue;
+      if (oud.has(kop) || blok.includes(VRIJSTELLING) || blok.includes(EXEMPTION)) continue;
       for (const [, voor = '', ac = ''] of kop.matchAll(ID)) geraakt.set(`${voor}/${ac}`, { test, voor, ac });
     }
   }
@@ -90,7 +117,8 @@ export function acTekstViolations({ basis, nu, hernoemd }) {
       spec.namen.map((naam) => acItem(tekst, `${naam}/${ac}`)).find((gevonden) => gevonden !== null) ?? null;
     const item = zoek(nu.lees(spec.file) ?? '');
     const vorig = zoek(oudeTekst);
-    if (item === null || vorig === null || item !== vorig) return [];
+    // Equal with every English word in its Dutch form, so a relabel alone is no text change (decision D2, AC-31).
+    if (item === null || vorig === null || nederlandseWoorden(item) !== nederlandseWoorden(vorig)) return [];
     // Alleen een AC dat op main al gebouwd was: bij de bouw noemt een GEWIJZIGD-regel het AC als reden, en klopt de tekst al.
     if (!dekkingVanSpec({ file: oudPad, text: oudeTekst }, basis).gebouwd.includes(ac)) return [];
     return [

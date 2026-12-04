@@ -3,7 +3,7 @@
 // gebouwd als elk levend eigen AC dat is, anders deels (OV-9: zonder levend AC `niet`). Puur: geen fs, geen git en niets uit
 // scripts/kit, zodat het rolhek dit laadt zonder git-laag (de git-laag staat in scripts/kit/ac-dekking.mjs).
 import path from 'node:path';
-import { canonical, escape, longestFirst, readWords } from './bilingual.mjs';
+import { alternation, canonical, escape, longestFirst, readWords } from './bilingual.mjs';
 import { acIds } from './document-state.mjs';
 
 /** @typedef {{ bestanden: readonly string[], lees: (pad: string) => string | null }} Boom */
@@ -55,7 +55,11 @@ export function dekt(tekst, spec, ac) {
 }
 
 // Een vervallen AC (ADR 0095 punt 6): `- **<ns>/AC-n** — Vervallen door ADR <nummer> … Was: …`, direct na het streepje.
-const VERVALLEN_AC = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\* — Vervallen door ADR (\d{4})\b/gm;
+// `Withdrawn by ADR` reads as `Vervallen door ADR` (spec english-conversion-expand/AC-11).
+const VERVALLEN_AC = new RegExp(
+  `^- \\*\\*([a-z0-9][\\w.-]*)\\/(AC-\\d+)\\*\\* — ${alternation('acWithdrawal')} (\\d{4})\\b`,
+  'gm',
+);
 
 /**
  * De eigen AC-id's (`AC-n`) die vervallen zijn door een ADR dat in de ADR-map naast de specmap staat

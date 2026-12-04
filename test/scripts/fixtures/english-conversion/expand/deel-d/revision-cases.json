@@ -1,0 +1,121 @@
+{
+  "dutchStatus": "geaccepteerd",
+  "runs": [
+    {
+      "name": "a new revision line",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01: eerste wijziging"] },
+      "head": {
+        "body": "Tekst, aangepast.",
+        "revisions": ["Herzien: 2026-11-01: eerste wijziging", "Herzien: 2026-12-04 (#1160): tweede wijziging"]
+      },
+      "expected": "herzien"
+    },
+    {
+      "name": "the first revision line",
+      "base": { "body": "Tekst.", "revisions": [] },
+      "head": { "body": "Tekst, aangepast.", "revisions": ["Herzien: 2026-12-04: eerste wijziging"] },
+      "expected": "herzien"
+    },
+    {
+      "name": "changed content without a new line",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01: eerste wijziging"] },
+      "head": { "body": "Tekst, aangepast.", "revisions": ["Herzien: 2026-11-01: eerste wijziging"] },
+      "expected": "a4"
+    },
+    {
+      "name": "an old line with a changed remainder plus a new line",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01: eerste wijziging"] },
+      "head": {
+        "body": "Tekst.",
+        "revisions": ["Herzien: 2026-11-01: andere wijziging", "Herzien: 2026-12-04: tweede wijziging"]
+      },
+      "expected": "a4"
+    },
+    {
+      "name": "a new line with a date that does not exist",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01: eerste wijziging"] },
+      "head": {
+        "body": "Tekst.",
+        "revisions": ["Herzien: 2026-11-01: eerste wijziging", "Herzien: 2026-13-45: foute datum"]
+      },
+      "expected": "a4"
+    },
+    {
+      "name": "an old line dropped for a new one",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01: eerste wijziging"] },
+      "head": { "body": "Tekst.", "revisions": ["Herzien: 2026-12-04: tweede wijziging"] },
+      "expected": "a4"
+    }
+  ],
+  "labelled": [
+    {
+      "name": "an old line relabelled with an equal remainder and no new line",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01 (#12): eerste wijziging"] },
+      "head": { "body": "Tekst.", "revisions": ["Revised: 2026-11-01 (#12): eerste wijziging"] },
+      "expected": "a4"
+    },
+    {
+      "name": "an old line relabelled with an equal remainder and a new Revised line",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01 (#12): eerste wijziging"] },
+      "head": {
+        "body": "Tekst.",
+        "revisions": [
+          "Revised: 2026-11-01 (#12): eerste wijziging",
+          "Revised: 2026-12-04 (#1160): relabelled the old line"
+        ]
+      },
+      "expected": "herzien"
+    },
+    {
+      "name": "an old line relabelled with an equal remainder and a new Herzien line",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01 (#12): eerste wijziging"] },
+      "head": {
+        "body": "Tekst.",
+        "revisions": ["Revised: 2026-11-01 (#12): eerste wijziging", "Herzien: 2026-12-04: nog een wijziging"]
+      },
+      "expected": "herzien"
+    },
+    {
+      "name": "an old Herzien line kept and a new Revised line added",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01: eerste wijziging"] },
+      "head": {
+        "body": "Tekst, aangepast.",
+        "revisions": ["Herzien: 2026-11-01: eerste wijziging", "Revised: 2026-12-04: second change"]
+      },
+      "expected": "herzien"
+    },
+    {
+      "name": "an old line relabelled with a translated remainder and a new Revised line",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01: eerste wijziging"] },
+      "head": {
+        "body": "Tekst.",
+        "revisions": ["Revised: 2026-11-01: first change", "Revised: 2026-12-04: second change"]
+      },
+      "expected": "a4"
+    },
+    {
+      "name": "an old line relabelled without its PR number and a new Revised line",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01 (#12): eerste wijziging"] },
+      "head": {
+        "body": "Tekst.",
+        "revisions": ["Revised: 2026-11-01: eerste wijziging", "Revised: 2026-12-04: second change"]
+      },
+      "expected": "a4"
+    },
+    {
+      "name": "a new Revised line with a date that does not exist",
+      "base": { "body": "Tekst.", "revisions": ["Herzien: 2026-11-01: eerste wijziging"] },
+      "head": {
+        "body": "Tekst.",
+        "revisions": ["Herzien: 2026-11-01: eerste wijziging", "Revised: 2026-13-45: wrong date"]
+      },
+      "expected": "a4"
+    },
+    {
+      "name": "the first revision line written as Revised",
+      "base": { "body": "Tekst.", "revisions": [] },
+      "head": { "body": "Tekst, aangepast.", "revisions": ["Revised: 2026-12-04: first change"] },
+      "expected": "herzien"
+    }
+  ]
+}

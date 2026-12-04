@@ -1,0 +1,10 @@
+{
+  "leads": {
+    "dutch": "Vervallen door ADR 0012 — Gegeven iets, dan iets. Was: iets anders.",
+    "english": "Withdrawn by ADR 0012 — Given something, then something. Was: something else.",
+    "misplaced": "Gegeven iets, dan iets. Vervallen door ADR 0012. Was: iets anders.",
+    "misplacedEnglish": "Given something, then something. Withdrawn by ADR 0012. Was: something else.",
+    "withoutNumber": "Withdrawn by ADR — Given something, then something. Was: something else.",
+    "otherNumber": "Withdrawn by ADR 0013 — Given something, then something. Was: something else."
+  }
+}

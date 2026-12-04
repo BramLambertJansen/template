@@ -41,6 +41,36 @@ export const WORDS = Object.freeze({
     ['vervangen door', 'superseded by'],
     ['vervallen', 'withdrawn'],
   ], { form: 'status', document: 'adr' }),
+  // Deel D: the words of spec and ADR documents (spec english-conversion-expand, D16).
+  specHeading: concept([
+    ['Doel', 'Goal'],
+    ['Rollen en wie wat ziet', 'Roles and who sees what'],
+    ['Datawijzigingen (met grants)', 'Data changes (with grants)'],
+    ['Routes en foutcodes', 'Routes and error codes'],
+    ['Koppeling', 'Integration'],
+    ['Kopieer de vorm van', 'Copy the shape of'],
+    ['Hergebruik en UX', 'Reuse and UX'],
+    ['Acceptatiecriteria', 'Acceptance criteria'],
+    ['Randgevallen', 'Edge cases'],
+    ['Raakt ook', 'Also affects'],
+    ['Buiten scope', 'Out of scope'],
+    ['Testplan', 'Test plan'],
+    ['Open vragen', 'Open questions'],
+  ], { form: 'heading' }),
+  specFrontKey: concept([['sjabloon', 'template']], { form: 'field' }),
+  testField: concept([['Toets:', 'Test:']], { form: 'beforePath' }),
+  pathMarker: concept([
+    ['(nieuw)', '(new)'],
+    ['(voorbeeld)', '(example)'],
+    ['(vervallen)', '(withdrawn)'],
+    ['(nog niet gebouwd)', '(not yet built)'],
+  ], { form: 'afterPath' }),
+  notApplicable: concept([['n.v.t.', 'n/a']], { form: 'word' }),
+  revisionLabel: concept([['Herzien:', 'Revised:']], { form: 'field' }),
+  acWithdrawal: concept([['Vervallen door ADR', 'Withdrawn by ADR']], { form: 'word' }),
+  normHeading: concept([['Hoe (geen norm)', 'How (not a norm)']], { form: 'heading' }),
+  testChangeMarker: concept([['GEWIJZIGD', 'CHANGED']], { form: 'word' }),
+  acTextHolds: concept([['AC-tekst klopt', 'AC text holds']], { form: 'word' }),
 });
 
 /**

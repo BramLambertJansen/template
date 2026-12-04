@@ -85,6 +85,8 @@ import {
 } from '../../rails/hooks/lib/padtabel.mjs';
 import { onderhoudVan, templateVan } from '../../rails/hooks/lib/rolhek.mjs';
 import { acIds } from '../../rails/hooks/lib/document-state.mjs';
+import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
+import { bothNames, eitherName, selectDutch } from '../../rails/hooks/lib/document-words.mjs';
 import {
   acDekking,
   ADR_STATUS,
@@ -478,13 +480,16 @@ function regelboekPadBestaat(root, id, files) {
   return status === 0 && path.basename(bron) === '.gitignore' && files.includes(bron) && !patroon.startsWith('!');
 }
 
+// Een backtick-pad met `(nog niet gebouwd)` of `(not yet built)` direct erachter (spec english-conversion-expand/AC-33).
+const REGELBOEK_PAD = new RegExp(`\`([^\`\\n]+)\`( ${eitherName('pathMarker', '(nog niet gebouwd)')})?`, 'g');
+
 /**
  * Regel 9: elk backtick-pad in het regelboek bestaat, of staat direct gevolgd door `(nog niet gebouwd)`; die markering bij
  * een bestaand pad is ook een fout.
  * @param {string} root @param {string} text @param {readonly string[]} files @returns {Violation[]}
  */
 function regelboekPadViolations(root, text, files) {
-  return [...text.matchAll(/`([^`\n]+)`( \(nog niet gebouwd\))?/g)].flatMap((match) => {
+  return [...text.matchAll(REGELBOEK_PAD)].flatMap((match) => {
     const [, id = '', markering] = match;
     if (!regelboekPad(id)) return [];
     const bestaat = regelboekPadBestaat(root, id, files);
@@ -543,11 +548,12 @@ function rIdViolations(files, read) {
 // Een woordgroep mag over één regelafbreking lopen, niet over een witregel.
 const WIT = '(?:[ \\t]+|[ \\t]*\\n[ \\t]*)';
 const NORMWOORD = new RegExp(
-  `\\b(?:nooit|never|alleen|uitsluitend|only|altijd|always|moet(?:en)?|must|should|shall|verboden|forbidden|mag${WIT}niet|mogen${WIT}niet|verplicht(?:e|en)?|mandatory)\\b`,
+  `\\b(?:nooit|never|alleen|uitsluitend|exclusively|only|altijd|always|moet(?:en)?|must|should|shall|verboden|forbidden|mag${WIT}niet|mogen${WIT}niet|may${WIT}not|verplicht(?:e|en)?|mandatory)\\b`,
   'gi',
 );
-// De kop kaal, als Markdown-kop of vet, met of zonder dubbele punt; tekst erachter hoort bij de sectie.
-const HOE_KOP = /^(?:#{1,6}\s+)?(?:\*\*)?Hoe \(geen norm\)(?:\*\*)?:?(?:\*\*)?(.*)$/;
+// De kop kaal, als Markdown-kop of vet, met of zonder dubbele punt; tekst erachter hoort bij de sectie. Nederlands of
+// Engels uit rails/hooks/lib/bilingual.mjs (spec english-conversion-expand/AC-13).
+const HOE_KOP = new RegExp(`^(?:#{1,6}\\s+)?(?:\\*\\*)?${alternation('normHeading')}(?:\\*\\*)?:?(?:\\*\\*)?(.*)$`);
 
 /**
  * De secties onder "Hoe (geen norm)" tot de volgende Markdown-kop. Regels in een codeblok worden leeg (een
@@ -845,9 +851,12 @@ function statusViolations(files, read, dekking) {
  * @returns {Violation[]}
  */
 function specViolations({ file, text }, files, dekking) {
+  // Een sleutel of kop in beide talen tegelijk is altijd een fout (spec english-conversion-expand/AC-34).
+  const dubbel = bothNames(file, text.replaceAll('\r\n', '\n'));
   const status = eigenaarStatus(text);
   if (status === undefined)
     return [
+      ...dubbel,
       {
         key: `docs:${file}:status`,
         message: `${file}: status niet uit voorstel | goedgekeurd | gebouwd | vervallen`,
@@ -857,6 +866,7 @@ function specViolations({ file, text }, files, dekking) {
   // Regel 7 (`:vorm`) bij voorstel en bij goedgekeurd zolang de spec niet volledig gebouwd is (AC-23).
   const vormGeldt = status === 'voorstel' || (status === 'goedgekeurd' && stand !== 'gebouwd');
   return [
+    ...dubbel,
     ...specVormViolations(file, text, status),
     ...(stand === 'niet' ? [] : doodPadViolations({ file, text, vormGeldt }, files, dekking?.gebouwd ?? [])),
     ...disciplineViolations({ file, text, status, vormGeldt }, files),
@@ -869,7 +879,7 @@ function specViolations({ file, text }, files, dekking) {
  * @returns {Violation[]}
  */
 function specVormViolations(file, text, status) {
-  const reuse = /^## Hergebruik en UX\n+(?!##)\S/m.test(text);
+  const reuse = new RegExp(`^## ${eitherName('specHeading', 'Hergebruik en UX')}\\n+(?!##)\\S`, 'm').test(text);
   if (status === 'goedgekeurd' && !reuse)
     return [
       {
@@ -881,9 +891,12 @@ function specVormViolations(file, text, status) {
 }
 
 // Fenced codeblokken worden niet apart behandeld: een `## ` in een codeblok sluit de sectie ook af.
-/** De tekst onder `## <kop>…` tot de volgende `## `-kop, of undefined. @param {string} text @param {string} kop */
+/**
+ * De tekst onder `## <kop>…` (de Nederlandse of Engelse speckop) tot de volgende `## `-kop, of undefined.
+ * @param {string} text @param {string} kop
+ */
 function sectie(text, kop) {
-  const start = new RegExp(`^## ${kop}\\b[^\\n]*$`, 'm').exec(text);
+  const start = new RegExp(`^## ${eitherName('specHeading', kop)}\\b[^\\n]*$`, 'm').exec(text);
   if (start === null) return undefined;
   const rest = text.slice(start.index + start[0].length);
   const einde = /^## /m.exec(rest);
@@ -927,7 +940,11 @@ const REPOPAD = /^(?:src|scripts|rails|test|e2e|db|deploy|\.claude|\.github)\/[\
 // een niet-ingesprongen `-` of `#`, of een lege regel.
 const AC_ITEM = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\*[^\n]*(?:\n(?![-#]|[ \t]*$)[^\n]*)*/gm;
 // Een pad tussen backticks met het merkteken erachter: spaties of tabs, of één regeleinde met inspringing (`WIT`), geen lege regel.
-const PAD_MET_MERKTEKEN = new RegExp(`\`([^\`\\n]+)\`(${WIT}\\((?:vervallen|nieuw|voorbeeld)\\))?`, 'g');
+// De merktekens in het Nederlands of Engels, zonder `(nog niet gebouwd)` (spec english-conversion-expand/AC-10).
+const PAD_MET_MERKTEKEN = new RegExp(
+  `\`([^\`\\n]+)\`(${WIT}(?:${['(vervallen)', '(nieuw)', '(voorbeeld)'].map((merk) => eitherName('pathMarker', merk)).join('|')}))?`,
+  'g',
+);
 
 /**
  * De tekst die regel 14 toetst: zonder het lijstitem van een eigen AC dat niet gebouwd is (AC-22), en zonder "Kopieer de
@@ -965,19 +982,29 @@ function doodPadViolations({ file, text, vormGeldt }, files, gebouwd) {
   }));
 }
 
-const MINI_KOPPEN = ['Doel', 'Rollen en wie wat ziet', 'Routes en foutcodes', 'Acceptatiecriteria', 'Hergebruik en UX'];
+const MINI_KOPPEN = selectDutch('specHeading', [
+  'Doel',
+  'Rollen en wie wat ziet',
+  'Routes en foutcodes',
+  'Acceptatiecriteria',
+  'Hergebruik en UX',
+]);
+const SJABLOON = new RegExp(`^${eitherName('specFrontKey', 'sjabloon')}:[ \\t]*(.*?)\\s*$`, 'm');
 
 /**
- * ADR 0046 punt 13: `sjabloon: mini` is de marker van de mini-spec (`docs/specs/_mini.md`); die heeft vaste koppen.
+ * ADR 0046 punt 13: `sjabloon: mini` (of `template: mini`) is de marker van de mini-spec (`docs/specs/_mini.md`); die heeft
+ * vaste koppen, elk in het Nederlands of Engels (spec english-conversion-expand/AC-10).
  * @param {string} file @param {string} text
  * @returns {Violation[]}
  */
 function sjabloonViolations(file, text) {
-  const waarde = /^sjabloon:[ \t]*(.*?)\s*$/m.exec(text.split(/^---\s*$/m)[1] ?? '')?.[1];
+  const waarde = SJABLOON.exec(text.split(/^---\s*$/m)[1] ?? '')?.[1];
   if (waarde === undefined) return [];
   const key = `docs:${file}:sjabloon`;
   if (waarde !== 'mini') return [{ key, message: `${file}: sjabloon is "${waarde}"; alleen "mini" bestaat` }];
-  const ontbreekt = MINI_KOPPEN.filter((kop) => !new RegExp(`^## ${kop}\\s*$`, 'm').test(text));
+  const ontbreekt = MINI_KOPPEN.filter(
+    (kop) => !new RegExp(`^## ${eitherName('specHeading', kop)}\\s*$`, 'm').test(text),
+  );
   return ontbreekt.length === 0
     ? []
     : [{ key, message: `${file}: mini-spec mist de koppen ${ontbreekt.map((kop) => `"${kop}"`).join(', ')}` }];

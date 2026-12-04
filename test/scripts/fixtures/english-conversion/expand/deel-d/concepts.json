@@ -1,0 +1,37 @@
+{
+  "specHeading": {
+    "form": "heading",
+    "pairs": [
+      ["Doel", "Goal"],
+      ["Rollen en wie wat ziet", "Roles and who sees what"],
+      ["Datawijzigingen (met grants)", "Data changes (with grants)"],
+      ["Routes en foutcodes", "Routes and error codes"],
+      ["Koppeling", "Integration"],
+      ["Kopieer de vorm van", "Copy the shape of"],
+      ["Hergebruik en UX", "Reuse and UX"],
+      ["Acceptatiecriteria", "Acceptance criteria"],
+      ["Randgevallen", "Edge cases"],
+      ["Raakt ook", "Also affects"],
+      ["Buiten scope", "Out of scope"],
+      ["Testplan", "Test plan"],
+      ["Open vragen", "Open questions"]
+    ]
+  },
+  "specFrontKey": { "form": "field", "pairs": [["sjabloon", "template"]] },
+  "testField": { "form": "beforePath", "pairs": [["Toets:", "Test:"]] },
+  "pathMarker": {
+    "form": "afterPath",
+    "pairs": [
+      ["(nieuw)", "(new)"],
+      ["(voorbeeld)", "(example)"],
+      ["(vervallen)", "(withdrawn)"],
+      ["(nog niet gebouwd)", "(not yet built)"]
+    ]
+  },
+  "notApplicable": { "form": "word", "pairs": [["n.v.t.", "n/a"]] },
+  "revisionLabel": { "form": "field", "pairs": [["Herzien:", "Revised:"]] },
+  "acWithdrawal": { "form": "word", "pairs": [["Vervallen door ADR", "Withdrawn by ADR"]] },
+  "normHeading": { "form": "heading", "pairs": [["Hoe (geen norm)", "How (not a norm)"]] },
+  "testChangeMarker": { "form": "word", "pairs": [["GEWIJZIGD", "CHANGED"]] },
+  "acTextHolds": { "form": "word", "pairs": [["AC-tekst klopt", "AC text holds"]] }
+}
