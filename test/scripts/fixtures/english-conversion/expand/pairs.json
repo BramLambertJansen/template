@@ -1,0 +1,33 @@
+{
+  "specStatus": [
+    ["voorstel", "proposed"],
+    ["goedgekeurd", "approved"],
+    ["vervallen", "withdrawn"]
+  ],
+  "adrStatus": [
+    ["voorgesteld", "proposed"],
+    ["geaccepteerd", "accepted"],
+    ["vervangen door", "superseded by"],
+    ["vervallen", "withdrawn"]
+  ],
+  "sharedEnglish": {
+    "word": "proposed",
+    "specStatus": "voorstel",
+    "adrStatus": "voorgesteld"
+  },
+  "otherConceptWords": {
+    "specStatus": ["voorgesteld", "accepted", "geaccepteerd"],
+    "adrStatus": ["voorstel", "approved", "goedgekeurd"]
+  },
+  "caseVariants": {
+    "specStatus": ["Voorstel", "APPROVED"],
+    "adrStatus": ["Superseded by"]
+  },
+  "multiWord": ["vervangen door ADR 0012", "superseded by 0012"],
+  "partialWords": ["approvedx", "pro posed", "voorstel2"],
+  "otherConceptSentences": {
+    "specStatus": ["geaccepteerd", "superseded by"],
+    "adrStatus": ["goedgekeurd"]
+  },
+  "caseText": { "specStatus": "Voorstel", "specStatusUpper": "APPROVED", "adrStatus": "Superseded by" }
+}

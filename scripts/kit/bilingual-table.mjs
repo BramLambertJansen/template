@@ -1,0 +1,110 @@
+// Strict channel `bilingual-table` of the English conversion, phase 2 (spec english-conversion-expand, deel A; ADR 0116).
+// Every pair of the shared word table rails/hooks/lib/bilingual.mjs has a row in docs/glossary.md (P4); within a
+// concept no word appears twice and no pair has the same Dutch and English; a concept with a `kind` has a `both` entry
+// of that kind in .kit/rename-map.json per pair, and every `both` entry of a tied kind is in a concept (C1). Only in the
+// template: elsewhere the channel returns nothing.
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
+import { bare, GLOSSARY, glossaryRows, wholeWord } from './glossary.mjs';
+import { readRenameMap } from './rename-map.mjs';
+import { inTemplate } from './template-release.mjs';
+
+/** The rename-map kinds a concept may name (spec english-conversion-expand, Datawijzigingen). */
+export const TIED_KINDS = Object.freeze(['config-key', 'config-value', 'cli-flag', 'subcommand', 'label']);
+
+/** @typedef {{ key: string, message: string }} Violation */
+/** @typedef {import('../../rails/hooks/lib/bilingual.mjs').Concept} Concept */
+/** @typedef {Readonly<Record<string, Concept>>} Words */
+
+/** @param {string} key @param {string} message @returns {Violation} */
+const violation = (key, message) => ({ key: `bilingual-table:${key}`, message: `bilingual table: ${message}` });
+
+/**
+ * A pair has a glossary row whose Dutch cell holds the Dutch word and whose English cell the English word.
+ * @param {string} root @param {Words} words @returns {Violation[]}
+ */
+function glossaryViolations(root, words) {
+  const file = path.join(root, GLOSSARY);
+  const rows = existsSync(file) ? glossaryRows(readFileSync(file, 'utf8')) : [];
+  /** @param {string} dutch @param {string} english */
+  const tied = (dutch, english) =>
+    rows.some((row) => wholeWord(dutch).test(bare(row.dutch)) && wholeWord(english).test(bare(row.english)));
+  return Object.entries(words).flatMap(([name, { pairs }]) =>
+    pairs
+      .filter(([dutch, english]) => !tied(dutch, english))
+      .map(([dutch, english]) =>
+        violation(`glossary:${name}:${dutch}`, `${name} pair "${dutch}" / "${english}" has no row in ${GLOSSARY}`),
+      ),
+  );
+}
+
+/**
+ * A word twice in one concept, Dutch and English sides together; a pair with the same Dutch and English counts once
+ * and is reported as such.
+ * @param {Words} words @returns {Violation[]}
+ */
+function shapeViolations(words) {
+  return Object.entries(words).flatMap(([name, { pairs }]) => {
+    /** @type {Map<string, number>} */
+    const count = new Map();
+    for (const word of pairs.flatMap((pair) => [...new Set(pair)])) count.set(word, (count.get(word) ?? 0) + 1);
+    const twice = [...count]
+      .filter(([, times]) => times > 1)
+      .map(([word]) => violation(`twice:${name}:${word}`, `${name} has "${word}" twice`));
+    const same = pairs
+      .filter(([dutch, english]) => dutch === english)
+      .map(([word]) => violation(`same:${name}:${word}`, `${name} pair "${word}" has the same Dutch and English`));
+    return [...twice, ...same];
+  });
+}
+
+/**
+ * Each pair of a concept with a `kind` has a `both` entry of that kind (old Dutch, new English); each `both` entry of a
+ * tied kind is a pair of a concept with that kind.
+ * @param {string} root @param {Words} words @returns {Violation[]}
+ */
+function renameMapViolations(root, words) {
+  const map = readRenameMap(root);
+  const both = 'error' in map ? [] : map.entries.filter((e) => e.state === 'both' && TIED_KINDS.includes(e.kind));
+  /** @param {string | undefined} kind @param {string} dutch @param {string} english */
+  const entry = (kind, dutch, english) => both.some((e) => e.kind === kind && e.old === dutch && e.new === english);
+  const missing = Object.entries(words).flatMap(([name, { pairs, kind }]) =>
+    kind === undefined
+      ? []
+      : pairs
+          .filter(([dutch, english]) => !entry(kind, dutch, english))
+          .map(([dutch, english]) =>
+            violation(
+              `rename-map:${name}:${dutch}`,
+              `${name} pair "${dutch}" / "${english}" has no rename map entry of kind ${kind} in state both`,
+            ),
+          ),
+  );
+  const concepts = Object.values(words);
+  const orphans = both
+    .filter(
+      (e) =>
+        !concepts.some(({ pairs, kind }) => kind === e.kind && pairs.some(([d, en]) => d === e.old && en === e.new)),
+    )
+    .map((e) =>
+      violation(`orphan:${e.kind}:${e.old}`, `rename map entry ${e.kind} ${e.old} in state both is in no concept`),
+    );
+  return [...missing, ...orphans];
+}
+
+/**
+ * The violations of the table against the glossary and the rename map under `root`. `words` defaults to the committed
+ * table, so a test can pass a wrong one.
+ * @param {string} root @param {Words} [words]
+ * @returns {Violation[]}
+ */
+export function bilingualTableViolations(root, words = WORDS) {
+  if (!inTemplate(root)) return [];
+  return [...glossaryViolations(root, words), ...shapeViolations(words), ...renameMapViolations(root, words)];
+}
+
+if (import.meta.main) {
+  console.error('✗ bilingual-table: run through pnpm ratchet (strict channel).');
+  process.exitCode = 1;
+}

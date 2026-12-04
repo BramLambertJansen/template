@@ -169,7 +169,10 @@ export function maakRepo(opzet: Opzet = {}): string {
     // GEWIJZIGD (english-conversion-tools/AC-1): a template repo carries the rename map, or the strict channel is red.
     '.kit/rename-map.json': readFileSync(path.join(ROOT, '.kit/rename-map.json'), 'utf8'),
     // GEWIJZIGD (english-conversion-tools/AC-16): a template repo carries a minimal glossary, or the strict `glossary` channel is red.
-    'docs/glossary.md': '# Glossary\n\n| Dutch | English |\n| --- | --- |\n| regel | rule |\n',
+    // GEWIJZIGD (english-conversion-expand/AC-2): the strict bilingual-table channel needs the glossary rows of the word table, so the fixture carries the real glossary.
+    'docs/glossary.md': readFileSync(path.join(ROOT, 'docs/glossary.md'), 'utf8'),
+    // The real glossary links to this ADR; check-docs reports a link that points to nothing.
+    'docs/template/adr/0116-english-as-repository-language.md': '# 0116 — Stub\n\nStatus: geaccepteerd\n',
     // GEWIJZIGD (english-conversion-tools/AC-15): a template repo carries `.git-blame-ignore-revs`, or the strict channel is red.
     '.git-blame-ignore-revs': '# Commits that `git blame` skips (header comment only; no SHAs in the fixture).\n',
     // GEWIJZIGD (english-conversion-tools/AC-18): a template repo carries the parser keyword file, or the strict channel is red.

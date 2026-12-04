@@ -1,0 +1,6 @@
+{
+  "input": ["voor", "zus", "voorstel", "aap", "voorstellen", "aap", "voor", "zus"],
+  "expected": ["voorstellen", "voorstel", "voor", "aap", "zus"],
+  "prefix": "voorstel",
+  "longer": "voorstellen"
+}

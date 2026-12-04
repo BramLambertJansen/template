@@ -48,8 +48,8 @@ Decided by the owner (2026-12-02).
 
 ## Proposed terms
 
-Proposed in the phase 0 PR; the owner confirms them with the merge. A term that is still open when its phase starts goes
-to the owner first.
+Proposed in the phase 0 PR and in the PR of each part of `docs/template/specs/english-conversion-expand.md`; the owner
+confirms them with the merge. A term that is still open when its phase starts goes to the owner first.
 
 | Dutch | English |
 |---|---|
@@ -93,5 +93,11 @@ to the owner first.
 | metric names `eigenaarberichten`, `beurten`, `prompts` | `ownerMessages`, `turns`, `permissionRequests` |
 | `me` contract fields `naam`, `rol`, `tweestap`, `apparaat`, `aangemaakt`, `laatstActief`, `huidig` | `name`, `role`, `twoFactor`, `device`, `createdAt`, `lastActiveAt`, `current` |
 | sort values `nieuwste`, `oudste`, `naam-az`, `naam-za` | `newest`, `oldest`, `name-asc`, `name-desc` |
+| spec headings `Doel` / `Rollen en wie wat ziet` / `Datawijzigingen (met grants)` / `Routes en foutcodes` / `Kopieer de vorm van` / `Hergebruik en UX` / `Acceptatiecriteria` / `Randgevallen` / `Raakt ook` / `Buiten scope` / `Testplan` / `Open vragen` | `Goal` / `Roles and who sees what` / `Data changes (with grants)` / `Routes and error codes` / `Copy the shape of` / `Reuse and UX` / `Acceptance criteria` / `Edge cases` / `Also affects` / `Out of scope` / `Test plan` / `Open questions` |
+| spec front-matter key `sjabloon` | `template` |
+| marker `(nog niet gebouwd)` | `(not yet built)` |
+| `Hoe (geen norm)` | `How (not a norm)` |
+| test comment `GEWIJZIGD` / `AC-tekst klopt` | `CHANGED` / `AC text holds` |
+| norm words `mag niet` / `uitsluitend` | `may not` / `exclusively` |
 | column `app.roles.beheer`, parameter `p_beheer` | `app.roles.counts_as_admin`, `p_counts_as_admin` |
 | functions `has_counted_beheer`, `roles_keep_one_beheer` | `has_counted_admin`, `roles_keep_one_admin` |

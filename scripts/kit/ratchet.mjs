@@ -20,6 +20,7 @@ import { checkLanguage } from './check-language.mjs';
 import { pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
+import { bilingualTableViolations } from './bilingual-table.mjs';
 import { glossaryViolations } from './glossary.mjs';
 import { onderdrukkingMeldingenUitGit, onderdrukkingenUitGit } from './onderdrukkingen.mjs';
 import { parserKeywordsViolations } from './parser-keywords.mjs';
@@ -72,6 +73,9 @@ export const strikt = {
   glossary: () => Promise.resolve(glossaryViolations(process.cwd())),
   // Every Dutch parser literal of the kit and the hooks is in .kit/parser-keywords.json (spec english-conversion-tools, deel F).
   'parser-keywords': () => Promise.resolve(parserKeywordsViolations(process.cwd())),
+  // Every pair of the shared word table has a glossary row and, for a tied kind, a `both` rename-map entry (spec
+  // english-conversion-expand, deel A).
+  'bilingual-table': () => Promise.resolve(bilingualTableViolations(process.cwd())),
 };
 
 /** Meldingen zonder overtreding (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */

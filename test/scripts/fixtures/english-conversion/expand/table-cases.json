@@ -1,0 +1,137 @@
+{
+  "tied": {
+    "words": {
+      "cfg": {
+        "pairs": [["voorstel", "proposed"]],
+        "kind": "config-value"
+      }
+    },
+    "wordsWithoutKind": {
+      "cfg": {
+        "pairs": [["voorstel", "proposed"]]
+      }
+    },
+    "rows": [["spec status `voorstel`", "spec status `proposed`"]],
+    "plainRows": [["voorstel", "proposed"]],
+    "entries": [["config-value", "voorstel", "proposed"]]
+  },
+  "unrelatedRows": [["unrelated", "other"]],
+  "longerWordRows": [["voorstellen", "proposals"]],
+  "redRows": [
+    ["English word only a part of a longer English word", [["voorstel", "unproposed"]]],
+    ["English word followed by letters", [["voorstel", "proposedly"]]],
+    ["Dutch word in the English cell and English word in the Dutch cell", [["proposed", "voorstel"]]],
+    ["both words in the Dutch cell", [["voorstel proposed", "other"]]],
+    ["both words in the English cell", [["other", "voorstel proposed"]]],
+    [
+      "the two words in two different rows",
+      [
+        ["voorstel", "other"],
+        ["unrelated", "proposed"]
+      ]
+    ]
+  ],
+  "wrongEntries": [
+    ["planned state", ["config-value", "voorstel", "proposed"], "planned"],
+    ["new-only state", ["config-value", "voorstel", "proposed"], "new-only"],
+    ["another kind", ["label", "voorstel", "proposed"], "both"],
+    ["a wrong English word", ["config-value", "voorstel", "offered"], "both"],
+    ["Dutch and English swapped", ["config-value", "proposed", "voorstel"], "both"]
+  ],
+  "strayEntry": ["label", "oud", "new"],
+  "notRedEntries": [
+    ["a planned entry of a tied kind", ["label", "oud", "new"], "planned"],
+    ["a both entry of a kind that is not tied", ["file", "oud", "new"], "both"],
+    ["a both entry of kind rid-prefix", ["rid-prefix", "OUD", "NEW"], "both"]
+  ],
+  "wordTwice": {
+    "words": {
+      "cfg": {
+        "pairs": [
+          ["voorstel", "proposed"],
+          ["voorstel", "offered"]
+        ]
+      }
+    },
+    "rows": [
+      ["`voorstel`", "`proposed`"],
+      ["`voorstel`", "`offered`"]
+    ]
+  },
+  "englishTwice": {
+    "words": {
+      "cfg": {
+        "pairs": [
+          ["alfa", "x"],
+          ["beta", "x"]
+        ]
+      }
+    },
+    "rows": [
+      ["alfa", "x"],
+      ["beta", "x"]
+    ]
+  },
+  "englishIsDutch": {
+    "words": {
+      "cfg": {
+        "pairs": [
+          ["alfa", "beta"],
+          ["beta", "gamma"]
+        ]
+      }
+    },
+    "rows": [
+      ["alfa", "beta"],
+      ["beta", "gamma"]
+    ]
+  },
+  "same": {
+    "words": {
+      "cfg": {
+        "pairs": [["status", "status"]]
+      }
+    },
+    "rows": [["status", "status"]]
+  },
+  "eachDefect": {
+    "words": {
+      "noRow": {
+        "pairs": [["aap", "monkey"]]
+      },
+      "twice": {
+        "pairs": [
+          ["noot", "nut"],
+          ["noot", "note"]
+        ]
+      },
+      "same": {
+        "pairs": [["mies", "mies"]]
+      },
+      "noEntry": {
+        "pairs": [["wim", "wim2"]],
+        "kind": "cli-flag"
+      }
+    },
+    "rows": [
+      ["noot", "nut"],
+      ["noot", "note"],
+      ["mies", "mies"],
+      ["wim", "wim2"]
+    ],
+    "entries": [["subcommand", "zus", "sister"]]
+  },
+  "messages": {
+    "noRow": "bilingual table: cfg pair \"voorstel\" / \"proposed\" has no row in docs/glossary.md",
+    "noEntry": "bilingual table: cfg pair \"voorstel\" / \"proposed\" has no rename map entry of kind config-value in state both",
+    "wordTwice": "bilingual table: cfg has \"voorstel\" twice",
+    "stray": "bilingual table: rename map entry label oud in state both is in no concept",
+    "eachDefect": [
+      "bilingual table: noRow pair \"aap\" / \"monkey\" has no row in docs/glossary.md",
+      "bilingual table: twice has \"noot\" twice",
+      "bilingual table: same pair \"mies\" has the same Dutch and English",
+      "bilingual table: noEntry pair \"wim\" / \"wim2\" has no rename map entry of kind cli-flag in state both",
+      "bilingual table: rename map entry subcommand zus in state both is in no concept"
+    ]
+  }
+}
