@@ -1,0 +1,183 @@
+// Tests for deel C of docs/template/specs/english-conversion-expand.md: the concept forms of g2Copy, the unknown-form
+// check of the strict channel `bilingual-table` and its positional glossary tie (AC-32).
+//
+// API assumed here (the final signatures the spec implies; see the tester report):
+//   g2Copy(text, concepts)   `concepts` is a list of concept names (as today) or concept objects
+//                            `{ pairs, form?, variants? }`; a name takes its concept, and so its `form`, from WORDS.
+//                            `specStatus` and `adrStatus` carry `form: 'status'` in deel C. Form `roadmapRef` is deel E.
+//   bilingualTableViolations(root, words)  unchanged; a concept with a `form` outside the known forms is red with
+//                            `bilingual table: <concept> has unknown form "<form>"`; the glossary tie is positional when
+//                            the Dutch and English cell split (on ` / ` and `, ` outside code spans) into equal counts.
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, test } from 'vitest';
+import { bilingualTableViolations } from '../../scripts/kit/bilingual-table.mjs';
+import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
+
+// Dutch test data lives in fixtures, never inline (spec english-conversion-expand, test data rule).
+const FIXTURES = path.join(import.meta.dirname, 'fixtures/english-conversion/expand');
+const read = (...parts: string[]): string => readFileSync(path.join(FIXTURES, ...parts), 'utf8');
+
+type Pair = [string, string];
+type Row = [string, string];
+interface ConceptObject {
+  pairs: Pair[];
+  form?: string;
+}
+type ConceptRef = string | ConceptObject;
+interface CopyCase {
+  concepts: ConceptRef[];
+  input: string[];
+  expected: string[];
+}
+interface TableCase {
+  words: Record<string, ConceptObject>;
+  rows: Row[];
+  message?: string;
+}
+interface Tie {
+  flags: { words: Record<string, ConceptObject>; rows: Row[]; crossed: Pair[] };
+  slash: { rows: Row[]; aligned: Pair[]; crossed: Pair[] };
+  unequal: { rows: Row[]; tied: Pair[] };
+}
+interface Cases {
+  statusSpec: CopyCase;
+  statusSpecProposed: CopyCase;
+  statusAdr: CopyCase;
+  word: CopyCase;
+  wordExplicit: CopyCase;
+  heading: CopyCase;
+  field: CopyCase;
+  beforePath: CopyCase;
+  afterPath: CopyCase;
+  unknownForm: TableCase & { message: string };
+  knownForms: TableCase;
+  tie: Tie;
+}
+const CASES = unsafeCast<Cases>(
+  JSON.parse(read('deel-c/form-cases.json')),
+  'fixture form-cases.json has the shape of Cases',
+);
+
+/** g2Copy over concept names or concept objects; the JSDoc of g2Copy still types the list as names (deel C widens it). */
+function copy(lines: readonly string[], concepts: readonly ConceptRef[]): string[] {
+  const list = unsafeCast<string[]>(concepts, 'g2Copy takes concept objects from deel C on');
+  return g2Copy(lines.join('\n'), list).split('\n');
+}
+
+function expectCopy(name: string, { concepts, input, expected }: CopyCase): void {
+  expect(copy(input, concepts), name).toStrictEqual(expected);
+  // A second run changes nothing (idempotence holds for every form).
+  expect(copy(expected, concepts), `${name}: second run`).toStrictEqual(expected);
+}
+
+describe('english-conversion-expand/AC-32: g2Copy forms', () => {
+  test('english-conversion-expand/AC-32: a status word is substituted only in the status line of a spec', () => {
+    expectCopy('spec status line', CASES.statusSpec);
+    expectCopy('proposed spec status', CASES.statusSpecProposed);
+  });
+
+  test('english-conversion-expand/AC-32: a status word is substituted only in the status line of an ADR', () => {
+    expectCopy('ADR status line', CASES.statusAdr);
+  });
+
+  test('english-conversion-expand/AC-32: a namespace, a path and prose keep the status word', () => {
+    const output = copy(CASES.statusSpec.input, CASES.statusSpec.concepts).join('\n');
+    expect(output).toContain('namespace: vervallen-documenten-weg');
+    expect(output).toContain('`docs/normen-vervallen.md`');
+    expect(output).toContain('dit document is vervallen en het voorstel is goedgekeurd');
+    expect(output).toContain('status: withdrawn # reden');
+  });
+
+  test('english-conversion-expand/AC-32: a concept without form behaves as the whole-word copy', () => {
+    expectCopy('no form', CASES.word);
+    expectCopy('form word', CASES.wordExplicit);
+    expect(copy(CASES.word.input, CASES.word.concepts)).toStrictEqual(
+      copy(CASES.word.input, CASES.wordExplicit.concepts),
+    );
+  });
+
+  test('english-conversion-expand/AC-32: a heading word is substituted only as the whole text of a heading line', () => {
+    expectCopy('heading', CASES.heading);
+  });
+
+  test('english-conversion-expand/AC-32: a field word is substituted only at the start of a line, list item or key', () => {
+    expectCopy('field', CASES.field);
+  });
+
+  test('english-conversion-expand/AC-32: a beforePath word is substituted only before a backticked path', () => {
+    expectCopy('beforePath', CASES.beforePath);
+  });
+
+  test('english-conversion-expand/AC-32: an afterPath word is substituted only after a backticked path', () => {
+    expectCopy('afterPath', CASES.afterPath);
+  });
+});
+
+// --- the strict channel -------------------------------------------------------------------------------------------------
+
+const tmp: string[] = [];
+afterEach(() => {
+  for (const dir of tmp.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+const GLOSSARY_HEAD = read('glossary-head.md');
+
+function repo(rows: readonly Row[]): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'bilingual-form-'));
+  tmp.push(dir);
+  for (const map of ['.claude', '.kit', 'docs']) mkdirSync(path.join(dir, map), { recursive: true });
+  writeFileSync(path.join(dir, '.claude/gates.json'), GATES_TEMPLATE);
+  writeFileSync(
+    path.join(dir, 'docs/glossary.md'),
+    GLOSSARY_HEAD + rows.map(([dutch, english]) => `| ${dutch} | ${english} |\n`).join(''),
+  );
+  writeFileSync(path.join(dir, '.kit/rename-map.json'), JSON.stringify({ version: 1, entries: [] }));
+  return dir;
+}
+
+const messages = (rows: readonly Row[], words: Record<string, ConceptObject>): string[] =>
+  bilingualTableViolations(
+    repo(rows),
+    unsafeCast<Parameters<typeof bilingualTableViolations>[1]>(words, 'test table'),
+  ).map((violation) => violation.message);
+
+const noRow = (pair: Pair): string =>
+  `bilingual table: cfg pair "${pair[0]}" / "${pair[1]}" has no row in docs/glossary.md`;
+const wordsOf = (...pairs: Pair[]): Record<string, ConceptObject> => ({ cfg: { pairs } });
+
+describe('english-conversion-expand/AC-32: strict channel bilingual-table', () => {
+  test('english-conversion-expand/AC-32: an unknown form is red with its own message', () => {
+    const { words, rows, message } = CASES.unknownForm;
+    expect(messages(rows, words)).toStrictEqual([message]);
+  });
+
+  test('english-conversion-expand/AC-32: every known form is green', () => {
+    const { words, rows } = CASES.knownForms;
+    expect(messages(rows, words)).toStrictEqual([]);
+  });
+
+  test('english-conversion-expand/AC-32: a glossary row of equal item counts ties a pair only at the same index', () => {
+    const { words, rows, crossed } = CASES.tie.flags;
+    expect(messages(rows, words), 'aligned pairs of the row').toStrictEqual([]);
+    for (const pair of crossed) expect(messages(rows, wordsOf(pair)), pair.join(' / ')).toStrictEqual([noRow(pair)]);
+  });
+
+  test('english-conversion-expand/AC-32: the cells split on a slash as well as on a comma', () => {
+    const { rows, aligned, crossed } = CASES.tie.slash;
+    expect(messages(rows, wordsOf(...aligned)), 'aligned pairs').toStrictEqual([]);
+    for (const pair of crossed) expect(messages(rows, wordsOf(pair)), pair.join(' / ')).toStrictEqual([noRow(pair)]);
+  });
+
+  test('english-conversion-expand/AC-32: a row whose cells split unequally ties as before, a code span is not split', () => {
+    const { rows, tied } = CASES.tie.unequal;
+    for (const pair of tied) expect(messages(rows, wordsOf(pair)), pair.join(' / ')).toStrictEqual([]);
+  });
+
+  test('english-conversion-expand/AC-32: the committed table stays green with the positional tie', () => {
+    expect(bilingualTableViolations(path.resolve(import.meta.dirname, '../..'))).toStrictEqual([]);
+  });
+});

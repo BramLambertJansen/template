@@ -10,6 +10,7 @@ import { adrs, specs } from '../../scripts/kit/feiten-secties.mjs';
 import { adrOverzicht, specsOverzicht } from '../../scripts/kit/feiten-tekst.mjs';
 import { foutcodeStatusViolations } from '../../scripts/kit/foutcode-status.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
+import * as checkNewResource from '../../scripts/kit/check-new-resource.mjs';
 import { fase } from '../../scripts/kit/new-resource.mjs';
 import { specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
 import { zonderPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
@@ -192,6 +193,38 @@ function lezer(files: Record<string, string>) {
   };
 }
 
+type Lang = 'dutch' | 'english';
+const word = (lang: Lang, [english, dutch]: [string, string]): string => (lang === 'dutch' ? dutch : english);
+const numbered = (index: number): string => String(index + 1).padStart(4, '0');
+
+/** The ADRs `feiten-secties` lists for the ADR cases plus twelve accepted ones, so the filter of `feiten-tekst` has work. */
+function adrList(lang: Lang) {
+  const accepted: [string, string] = ['accepted', 'geaccepteerd'];
+  const statuses = [...CASES.adrStatus, ...Array.from({ length: 12 }, () => accepted)];
+  const files = Object.fromEntries(
+    statuses.map((pair, index) => [`${ADR_DIR}/${numbered(index)}-demo.md`, adrText(word(lang, pair))]),
+  );
+  return adrs(lezer(files), ADR_DIR);
+}
+
+/** The specs `feiten-secties` lists for the spec cases. */
+function specList(lang: Lang) {
+  const files = Object.fromEntries(
+    CASES.specStatus.map((pair, index) => [
+      `docs/template/specs/spec-${numbered(index)}.md`,
+      specText(word(lang, pair)),
+    ]),
+  );
+  return specs(lezer(files), 'docs/template/specs');
+}
+
+interface SpecView {
+  lijst: { spec: string; status: string }[];
+  overig: string;
+}
+const specView = (list: ReturnType<typeof specList>, alle: boolean): SpecView =>
+  unsafeCast<SpecView>(specsOverzicht(list, alle), 'a specs overview is a list when alle, else { lijst, overig }');
+
 describe('english-conversion-expand/AC-8: feiten', () => {
   test('english-conversion-expand/AC-8: feiten-secties lists an English ADR status as its Dutch word', () => {
     for (const [english, dutch] of CASES.adrStatus) {
@@ -216,29 +249,30 @@ describe('english-conversion-expand/AC-8: feiten', () => {
     }
   });
 
-  test('english-conversion-expand/AC-8: feiten-tekst filters ADRs with English statuses as with Dutch ones', () => {
-    const nummers = (list: readonly { nummer: string }[]) => list.map((adr) => adr.nummer);
-    const pair = (status: string, nummer: string) => ({ nummer, titel: 'demo', status });
-    const dutch = CASES.adrStatus.map(([, status], index) => pair(status, String(index + 1).padStart(4, '0')));
-    const english = CASES.adrStatus.map(([status], index) => pair(status, String(index + 1).padStart(4, '0')));
-    const [nl, en] = [adrOverzicht(dutch, false), adrOverzicht(english, false)];
-    expect(nummers(en.lijst)).toStrictEqual(nummers(nl.lijst));
-    expect(en.overig).toBe(nl.overig);
-    expect(en.volgende).toBe(nl.volgende);
+  test('english-conversion-expand/AC-8: feiten-secties shows the raw word of an unknown English spec status', () => {
+    const status = (raw: string) =>
+      specs(lezer({ [SPEC]: specText(raw) }), 'docs/template/specs').map((spec) => spec.status);
+    expect(status('accept')).toStrictEqual(['accept']);
+    expect(status(CASES.unknownDutchSpec)).toStrictEqual([CASES.unknownDutchSpec]);
   });
 
-  test('english-conversion-expand/AC-8: feiten-tekst filters specs with English statuses as with Dutch ones', () => {
-    const names = (list: readonly { spec: string }[]) => list.map((spec) => spec.spec);
-    const pair = (status: string, spec: string) => ({ spec, status });
-    const dutch = CASES.specStatus.map(([, status], index) => pair(status, `spec-${String(index)}.md`));
-    const english = CASES.specStatus.map(([status], index) => pair(status, `spec-${String(index)}.md`));
-    const [nl, en] = [specsOverzicht(dutch, false), specsOverzicht(english, false)];
-    expect(names(unsafeCast<{ spec: string }[]>(en.lijst, 'a filtered list'))).toStrictEqual(
-      names(unsafeCast<{ spec: string }[]>(nl.lijst, 'a filtered list')),
-    );
-    expect(unsafeCast<{ overig: string }>(en, 'the filtered overview').overig).toBe(
-      unsafeCast<{ overig: string }>(nl, 'the filtered overview').overig,
-    );
+  test('english-conversion-expand/AC-8: feiten-tekst filters the ADR list of English statuses as the Dutch one', () => {
+    const [nl, en] = [adrOverzicht(adrList('dutch'), false), adrOverzicht(adrList('english'), false)];
+    expect(nl.lijst.length, 'the Dutch overview lists ADRs').toBeGreaterThan(0);
+    expect(nl.overig, 'the Dutch overview counts the older accepted ones').toContain('3 oudere geaccepteerd');
+    expect(en).toStrictEqual(nl);
+    expect(adrOverzicht(adrList('english'), true)).toStrictEqual(adrOverzicht(adrList('dutch'), true));
+    expect(en.lijst.map((adr) => adr.status)).not.toContain('accepted');
+  });
+
+  test('english-conversion-expand/AC-8: feiten-tekst filters the spec list of English statuses as the Dutch one', () => {
+    const [nl, en] = [specView(specList('dutch'), false), specView(specList('english'), false)];
+    expect(nl.lijst.map((spec) => spec.status).sort(), 'the Dutch overview keeps the open specs').toStrictEqual([
+      'goedgekeurd',
+      'voorstel',
+    ]);
+    expect(en).toStrictEqual(nl);
+    expect(specList('english').map((spec) => spec.status)).toStrictEqual(specList('dutch').map((spec) => spec.status));
   });
 });
 
@@ -252,6 +286,16 @@ const message = (run: () => unknown): string => {
   }
   return 'no error';
 };
+
+const skeleton = (status: string): string => fixture('skeleton.md').replace('{{status}}', status);
+const statusLine = (text: string): string => /^status:.*$/m.exec(text)?.[0] ?? '(no status line)';
+
+/** `approveSkeleton(text)` of check-new-resource.mjs, a pure function extracted from `genereer` (deel C). */
+function approveSkeleton(text: string): string {
+  const found = Object.entries(checkNewResource).find(([name]) => name === 'approveSkeleton')?.[1];
+  expect(typeof found, 'check-new-resource.mjs exports approveSkeleton(text)').toBe('function');
+  return unsafeCast<(text: string) => string>(found, 'approveSkeleton is a function, asserted above')(text);
+}
 
 describe('english-conversion-expand/AC-8: new-resource, foutcode-status and zonder-prompt', () => {
   test('english-conversion-expand/AC-8: new-resource builds from an approved spec and refuses a proposed one as before', () => {
@@ -267,6 +311,17 @@ describe('english-conversion-expand/AC-8: new-resource, foutcode-status and zond
     expect(message(() => fase(specText(CASES.unknownDutchSpec), 'demo'))).toContain(
       `status '${CASES.unknownDutchSpec}'`,
     );
+  });
+
+  test('english-conversion-expand/AC-8: check-new-resource approves a skeleton on voorstel and on proposed alike', () => {
+    const dutch = approveSkeleton(skeleton('voorstel'));
+    expect(statusLine(dutch)).toBe('status: goedgekeurd');
+    expect(approveSkeleton(skeleton('proposed'))).toBe(dutch);
+  });
+
+  test('english-conversion-expand/AC-8: check-new-resource leaves an unknown status on the skeleton as it is', () => {
+    for (const unknown of ['accept', CASES.unknownDutchSpec])
+      expect(statusLine(approveSkeleton(skeleton(unknown)))).toBe(`status: ${unknown}`);
   });
 
   test('english-conversion-expand/AC-8: foutcode-status skips a withdrawn spec and checks an approved one', () => {
@@ -298,10 +353,22 @@ describe('english-conversion-expand/AC-8: new-resource, foutcode-status and zond
 
 // --- the double run (AC-9) -----------------------------------------------------------------------------------------------
 
-type Lang = 'dutch' | 'english';
 const copy = (text: string, lang: Lang): string => (lang === 'dutch' ? text : g2Copy(text, STATUS_CONCEPTS));
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const TREES = ['docs/template/specs', 'docs/template/adr'];
 
-/** The corpus fixture as repository files, in Dutch or as the g2Copy of the status concepts. */
+/** The real spec and ADR trees, in Dutch or as the g2Copy of the status concepts (form `status`: only status lines change). */
+function realTree(lang: Lang): Record<string, string> {
+  return Object.fromEntries(
+    TREES.flatMap((map) =>
+      readdirSync(path.join(ROOT, map))
+        .filter((name) => name.endsWith('.md'))
+        .map((name) => [`${map}/${name}`, copy(readFileSync(path.join(ROOT, map, name), 'utf8'), lang)] as const),
+    ),
+  );
+}
+
+/** The small corpus fixture as repository files: one spec or ADR per status. */
 function corpusFiles(lang: Lang): Record<string, string> {
   const files: Record<string, string> = { 'test/alpha.test.ts': fixture('corpus-test.txt') };
   for (const [name, status] of CORPUS.specs)
@@ -317,21 +384,36 @@ function corpusFiles(lang: Lang): Record<string, string> {
   return files;
 }
 
-/** A violation key with English status words mapped back to Dutch, because keys may embed them. */
-function canonicalKey(key: string): string {
-  const pairs = STATUS_CONCEPTS.flatMap((name) => WORDS[name]?.pairs ?? []);
-  return pairs.reduce((text, [dutch, english]) => text.replaceAll(english, dutch), key);
-}
+const NEUTRAL = new Map(
+  STATUS_CONCEPTS.flatMap((name) => WORDS[name]?.pairs ?? []).flatMap(([dutch, english]) => [
+    [dutch, english],
+    [english, english],
+  ]),
+);
+const NEUTRAL_WORDS = new RegExp(
+  `(?<![\\p{L}\\p{N}_])(?:${[...NEUTRAL.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((word) => word.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')})(?![\\p{L}\\p{N}_])`,
+  'gu',
+);
 
-async function checkDocsKeys(base: Lang, head: Lang): Promise<string[]> {
-  const dir = maakRepo({ extraBestanden: corpusFiles(base) });
-  for (const [file, text] of Object.entries(corpusFiles(head))) {
+/**
+ * A violation key with every status word written as its English word: a key may embed one (a Dutch word or its copy), and
+ * `proposed` is the English of both `voorstel` and `voorgesteld`, so Dutch is no unique target.
+ */
+const canonicalKey = (key: string): string => key.replace(NEUTRAL_WORDS, (found) => NEUTRAL.get(found) ?? found);
+
+/** The check-docs keys of a temporary repository whose origin/main is the base tree and whose HEAD is the head tree. */
+async function checkDocsKeys(base: Record<string, string>, head: Record<string, string>): Promise<string[]> {
+  const dir = maakRepo({ extraBestanden: base });
+  for (const [file, text] of Object.entries(head)) {
     mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     writeFileSync(path.join(dir, file), text);
   }
   git(dir, undefined, 'add', '-A');
-  git(dir, '2026-11-05T12:00:00Z', 'commit', '-q', '--allow-empty', '-m', 'head corpus');
-  return [...new Set((await docsViolations(dir)).map((violation) => canonicalKey(violation.key)))].sort();
+  git(dir, '2026-11-05T12:00:00Z', 'commit', '-q', '--allow-empty', '-m', 'head tree');
+  return (await docsViolations(dir)).map((violation) => canonicalKey(violation.key)).sort();
 }
 
 function featuresOf(files: Record<string, string>) {
@@ -342,20 +424,43 @@ function featuresOf(files: Record<string, string>) {
 describe('english-conversion-expand/AC-9: double run', () => {
   afterAll(ruimOp);
 
-  test('english-conversion-expand/AC-9: check-docs gives equal canonical keys for Dutch/Dutch, English/English and Dutch base with English head', async () => {
-    const dutch = await checkDocsKeys('dutch', 'dutch');
+  test('english-conversion-expand/AC-9: the status copy of the real trees changes status lines only', () => {
+    const [dutch, english] = [realTree('dutch'), realTree('english')];
+    let changed = 0;
+    for (const [file, text] of Object.entries(dutch)) {
+      const [before, after] = [text.split('\n'), (english[file] ?? '').split('\n')];
+      expect(after.length, file).toBe(before.length);
+      before.forEach((line, index) => {
+        if (line === after[index]) return;
+        changed += 1;
+        expect(line, `${file}:${String(index + 1)} is a status line`).toMatch(/^[Ss]tatus: /);
+      });
+    }
+    expect(changed, 'the copy changes at least one status line').toBeGreaterThan(0);
+  });
+
+  test('english-conversion-expand/AC-9: check-docs gives equal canonical keys on the small corpus', async () => {
+    const dutch = await checkDocsKeys(corpusFiles('dutch'), corpusFiles('dutch'));
     expect(dutch, 'the Dutch corpus reports the withdrawn spec in the template').toContain(
-      'docs:docs/template/specs/gamma.md:vervallen-in-template',
+      canonicalKey('docs:docs/template/specs/gamma.md:vervallen-in-template'),
     );
     expect(
       dutch.filter((key) => key.endsWith(':status')),
       'the Dutch corpus has valid statuses',
     ).toStrictEqual([]);
-    expect(await checkDocsKeys('english', 'english')).toStrictEqual(dutch);
-    expect(await checkDocsKeys('dutch', 'english')).toStrictEqual(dutch);
+    expect(await checkDocsKeys(corpusFiles('english'), corpusFiles('english'))).toStrictEqual(dutch);
+    expect(await checkDocsKeys(corpusFiles('dutch'), corpusFiles('english'))).toStrictEqual(dutch);
   }, 180_000);
 
-  test('english-conversion-expand/AC-9: feiten specs and adr give equal results on the English copy of the corpus', () => {
+  test('english-conversion-expand/AC-9: check-docs gives equal canonical keys on the real trees in the three runs', async () => {
+    const [dutch, english] = [realTree('dutch'), realTree('english')];
+    const dutchRun = await checkDocsKeys(dutch, dutch);
+    expect(dutchRun.length, 'the Dutch real trees are not vacuously green').toBeGreaterThan(0);
+    expect(await checkDocsKeys(english, english), 'English base and head').toStrictEqual(dutchRun);
+    expect(await checkDocsKeys(dutch, english), 'Dutch base and English head').toStrictEqual(dutchRun);
+  }, 600_000);
+
+  test('english-conversion-expand/AC-9: feiten specs and adr give equal results on the small corpus', () => {
     const dutch = featuresOf(corpusFiles('dutch'));
     expect(dutch.specs.map((spec) => spec.status).sort()).toStrictEqual([
       'goedgekeurd',
@@ -366,18 +471,10 @@ describe('english-conversion-expand/AC-9: double run', () => {
     expect(featuresOf(corpusFiles('english'))).toStrictEqual(dutch);
   });
 
-  test('english-conversion-expand/AC-9: feiten specs and adr give equal results on the English copy of the real docs/template tree', () => {
-    const root = path.resolve(import.meta.dirname, '../..');
-    const tree = (lang: Lang): Record<string, string> =>
-      Object.fromEntries(
-        ['docs/template/specs', 'docs/template/adr'].flatMap((map) =>
-          readdirSync(path.join(root, map))
-            .filter((name) => name.endsWith('.md'))
-            .map((name) => [`${map}/${name}`, copy(readFileSync(path.join(root, map, name), 'utf8'), lang)] as const),
-        ),
-      );
-    const dutch = featuresOf(tree('dutch'));
+  test('english-conversion-expand/AC-9: feiten specs and adr give equal results on the real trees', () => {
+    const dutch = featuresOf(realTree('dutch'));
     expect(dutch.specs.length).toBeGreaterThan(0);
-    expect(featuresOf(tree('english'))).toStrictEqual(dutch);
+    expect(dutch.adrs.length).toBeGreaterThan(0);
+    expect(featuresOf(realTree('english'))).toStrictEqual(dutch);
   });
 });
