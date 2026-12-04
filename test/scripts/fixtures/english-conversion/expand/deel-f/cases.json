@@ -1,5 +1,7 @@
 {
   "configPatch": {
+    "onderhoud": { "repository": "BramLambertJansen/template" },
+    "goedkeurders": ["bramlambertjansen"],
     "mcpLezen": ["mcp__demo__read"]
   },
   "existing": ["test/rails/bestaand.test.ts"],
