@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { gitText, safeRepositoryPath, trustedBase } from './authority-context.mjs';
+import { nederlandseGates } from './padtabel.mjs';
 
 export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', 'mise.toml',
   'compose.yaml', 'compose.*.yaml', 'compose.override.yaml', 'db/test.env', 'db/docker',
@@ -56,11 +57,11 @@ export function unchangedFrom(root, anker, files) {
     tracked.split('\0').filter(Boolean).every((file) => safeRepositoryPath(root, file));
 }
 
-/** @param {string} text */
+/** De modus `niet-kritiek` (of `non-critical`, deel F); beide namen van één sleutel of ongeldige JSON: nee. @param {string} text */
 function mergeMode(text) {
   try {
     /** @type {unknown} */
-    const value = JSON.parse(text);
+    const value = nederlandseGates(JSON.parse(text));
     return typeof value === 'object' && value !== null && 'merge' in value && value.merge === 'niet-kritiek';
   } catch {
     return false;

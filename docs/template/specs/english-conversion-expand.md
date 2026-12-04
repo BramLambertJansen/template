@@ -541,20 +541,20 @@ Deel F — config keys and values
   every template-only channel active. `vrij` is the default write level and never written in a row
   (`rails/hooks/lib/padtabel.mjs`, `isSchrijven`, `alsRij`): a row with `schrijven: vrij` or `write: free` gets the same
   unknown-value error. `alwaysAsk` and `beforeReview` are values only; the old list keys stay refused by `check-docs`.
-  Toets: `test/rails/expand-config.test.ts` (nieuw)
+  Toets: `test/rails/expand-config.test.ts`
 - **english-conversion-expand/AC-17** — Given `.claude/gates.json`, `.claude/gates.app.json`, `.kit/schaduw.json` or a
   path-table row with both the Dutch and the English name of one key, when it is loaded, then it is an error with the
   D8 message of Hergebruik en UX, the row form naming the glob or the shadow name. Toets:
-  `test/rails/expand-config.test.ts` (nieuw)
+  `test/rails/expand-config.test.ts`
 - **english-conversion-expand/AC-18** — Given `.kit/schaduw.json` with the English keys `name`, `kind`, `end`,
   `adjusted`, the object key `threshold` with its keys `adjust` and `remove`, and the kind value `lint-rule`, when the
   register is validated in the three runs of Randgevallen "Double run" (working tree against merge-base), then it
   gives the same result as the Dutch row; the inlined pairs of `padtabel.mjs` equal the table. Toets:
-  `test/rails/expand-config.test.ts` (nieuw)
+  `test/rails/expand-config.test.ts`
 - **english-conversion-expand/AC-40** — Given `.kit/schaduw.json` with English keys, when `scripts/kit/meting-schaduw.mjs`
   (keys `naam`, `eind`) and `weigerSchaduw` in `scripts/kit/template-release.mjs` read it, then `pnpm meting --schaduw`
   lists the same rows and a filled register refuses a release, as for the Dutch file. Toets:
-  `test/rails/expand-config.test.ts` (nieuw)
+  `test/rails/expand-config.test.ts`
 
 Deel G — CLI flags and subcommands
 

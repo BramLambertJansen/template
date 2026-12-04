@@ -11,6 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
 import { templateUrl } from './check-core.mjs';
 import { downRegel, statements, upDeel } from './check-secdef.mjs';
@@ -199,14 +200,14 @@ function wijzigingenSinds(root, commit) {
 }
 
 /**
- * De template zelf heeft `onderhoud.repository` in `.claude/gates.json` (`pnpm app:init` haalt die regel weg). Een
- * onleesbaar bestand telt als template: dan geldt de uitzondering niet.
+ * De template zelf heeft `onderhoud.repository` (of `maintenance.repository`) in `.claude/gates.json` (`pnpm app:init` haalt
+ * die regel weg). Een onleesbaar bestand, ook met beide namen van één sleutel, telt als template: dan geldt de uitzondering niet.
  * @param {string} root
  */
 function isTemplate(root) {
   try {
     /** @type {unknown} */
-    const ruw = JSON.parse(readFileSync(path.join(root, '.claude/gates.json'), 'utf8'));
+    const ruw = nederlandseGates(JSON.parse(readFileSync(path.join(root, '.claude/gates.json'), 'utf8')));
     const onderhoud = typeof ruw === 'object' && ruw !== null && 'onderhoud' in ruw ? ruw.onderhoud : undefined;
     return (
       typeof onderhoud === 'object' &&

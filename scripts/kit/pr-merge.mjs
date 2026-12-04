@@ -10,7 +10,7 @@
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
-import { samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
+import { nederlandseGates, samengevoegd } from '../../rails/hooks/lib/padtabel.mjs';
 import { beschermdPad, specStatusGeraakt } from './merge-door.mjs';
 import { parseCheckRun } from './github-evidence.mjs';
 import { checkProgress } from './pr-verify.mjs';
@@ -67,9 +67,16 @@ export function bestandOp(api, { repo, sha, bestand }) {
   }
 }
 
-/** `merge` uit .claude/gates.json; ontbrekend of onbekend telt als `eigenaar` (ADR 0069 punt 3). @param {unknown} ruw */
+/**
+ * `merge` uit .claude/gates.json, ook in het Engels (`non-critical`, deel F); ontbrekend, onbekend of een bestand met beide
+ * namen van één sleutel telt als `eigenaar` (ADR 0069 punt 3). @param {unknown} ruw
+ */
 export function leesModus(ruw) {
-  return veld(ruw, 'merge') === 'niet-kritiek' ? 'niet-kritiek' : 'eigenaar';
+  try {
+    return veld(nederlandseGates(ruw), 'merge') === 'niet-kritiek' ? 'niet-kritiek' : 'eigenaar';
+  } catch {
+    return 'eigenaar';
+  }
 }
 
 /** @param {unknown} decisions @returns {string[]} */

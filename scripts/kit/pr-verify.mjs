@@ -6,6 +6,7 @@ import { setTimeout } from 'node:timers/promises';
 import { unchangedHead } from './status-git.mjs';
 import { SANDBOX_LEEG, isNulApparaat } from '../../rails/hooks/lib/sandbox-plaatshouders.mjs';
 import { lstatSync } from 'node:fs';
+import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import path from 'node:path';
 
 /** @param {import('../../rails/hooks/lib/built-evidence.mjs').CheckRun[]} checks @param {{ names: string[], sha: string }} required */
@@ -107,7 +108,7 @@ export function onbekendeWerkmapBestanden(statusPorcelain, negeer) {
 export function werkmapNegeer(root, base) {
   try {
     /** @type {unknown} */
-    const gates = JSON.parse(gitText(root, ['show', `${base}:.claude/gates.json`]) ?? '');
+    const gates = nederlandseGates(JSON.parse(gitText(root, ['show', `${base}:.claude/gates.json`]) ?? ''));
     const lijst = typeof gates === 'object' && gates !== null && 'werkmapNegeer' in gates ? gates.werkmapNegeer : null;
     return Array.isArray(lijst) && lijst.every((pad) => typeof pad === 'string') ? lijst.map(String) : [];
   } catch {

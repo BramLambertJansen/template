@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { acDekking } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { globMatch } from '../../rails/hooks/lib/rolhek.mjs';
 import { boomOpBasis, boomWerkmap, hernoemingen } from './ac-dekking.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
@@ -384,7 +385,9 @@ export function roadmapVanRepo(root = '.', base = BASE) {
   };
   const basis = { lees: leesBasis, bestanden: bestanden(['ls-tree', '-r', '--name-only', '-z', afsplitsing]) };
   /** @type {unknown} */
-  const gatesJson = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
+  const gatesJson = nederlandseGates(
+    JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8')),
+  );
   const testpaden =
     typeof gatesJson === 'object' &&
     gatesJson !== null &&

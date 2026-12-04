@@ -11,7 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { templateUitGates } from '../../rails/hooks/lib/padtabel.mjs';
+import { nederlandseGates, templateUitGates } from '../../rails/hooks/lib/padtabel.mjs';
 
 /** @typedef {{ pad: string, naam: string }} Zone `naam` staat in de melding over een oudere versie. */
 /** @type {readonly Zone[]} */
@@ -97,13 +97,14 @@ function oudereCore(root, merge) {
 }
 
 /**
- * Staat de onderhoudsmodus voor deze repository in de (vertrouwde) gates.json, dan is dit de template zelf.
+ * Staat de onderhoudsmodus voor deze repository in de (vertrouwde) gates.json, onder `onderhoud` of `maintenance`, dan is dit
+ * de template zelf. Beide namen gooit (D8).
  * @param {string} gatesJson
  * @param {string} repository
  */
 export function isTemplateRepo(gatesJson, repository) {
   /** @type {unknown} */
-  const ruw = JSON.parse(gatesJson);
+  const ruw = nederlandseGates(JSON.parse(gatesJson));
   const onderhoud = typeof ruw === 'object' && ruw !== null && 'onderhoud' in ruw ? ruw.onderhoud : undefined;
   const repo =
     typeof onderhoud === 'object' && onderhoud !== null && 'repository' in onderhoud ? onderhoud.repository : undefined;

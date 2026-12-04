@@ -83,6 +83,8 @@ interface DocsCase {
   patch: Json;
   expect: string | null;
   wholeOnly?: boolean;
+  /** The repository needs .claude/settings.json, or check-docs returns before the template-maintenance check. */
+  withSettings?: boolean;
 }
 interface Cases {
   configPatch: Json;
@@ -633,18 +635,28 @@ describe('english-conversion-expand/AC-16: the script readers give the Dutch res
 // --- AC-16: check-docs ---------------------------------------------------------------------------------------------------
 
 describe('english-conversion-expand/AC-16: check-docs reads the English file as the Dutch one', () => {
-  const keys = async (gates: Json) =>
-    (await docsViolations(maakRepo({ gates: text(gates), register: [] }))).map((violation) => violation.key).sort();
+  const keys = async (gates: Json, withSettings = false) =>
+    (
+      await docsViolations(
+        maakRepo({
+          gates: text(gates),
+          register: [],
+          extraBestanden: withSettings ? { '.claude/settings.json': '{}\n' } : {},
+        }),
+      )
+    )
+      .map((violation) => violation.key)
+      .sort();
 
   test.each(CASES.docs)('english-conversion-expand/AC-16: $name gives the same keys', async (testCase) => {
     const gates = { ...DUTCH, ...testCase.patch };
-    const dutch = await keys(gates);
+    const dutch = await keys(gates, testCase.withSettings === true);
     if (testCase.expect !== null)
       expect(
         dutch.some((key) => key.startsWith(testCase.expect ?? '')),
         `the Dutch control reports ${testCase.expect}`,
       ).toBe(true);
-    expect(await keys(english(gates))).toStrictEqual(dutch);
+    expect(await keys(english(gates), testCase.withSettings === true)).toStrictEqual(dutch);
   });
 
   // Each case changes one key; with only that key in English the reader must still see the change.

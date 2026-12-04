@@ -4,6 +4,7 @@
 // deze regels over. Getest in test/rails/meting-schaduw.test.ts.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { nederlandseSchaduwRegel } from '../../rails/hooks/lib/padtabel.mjs';
 
 /** @typedef {{ naam: string, treffers: number, sleutels: number, sessies: number, eind: string | null, inRegister: boolean }} Rij */
 /** @typedef {{ c: string, k: string, s: string }} Treffer */
@@ -38,7 +39,10 @@ function treffers(dir, branch) {
     );
 }
 
-/** Naam en einddatum per registerregel; een ontbrekend of ongeldig register is leeg (de vorm toetst de ratchet). @param {string} root */
+/**
+ * Naam en einddatum per registerregel, ook onder `name` en `end` (spec english-conversion-expand, deel F); een ontbrekend of
+ * ongeldig register is leeg (de vorm toetst de ratchet). @param {string} root
+ */
 function register(root) {
   const bestand = path.join(root, '.kit/schaduw.json');
   /** @type {unknown} */
@@ -50,7 +54,8 @@ function register(root) {
   }
   /** @type {Map<string, string | null>} */
   const uit = new Map();
-  for (const regel of Array.isArray(regels) ? regels : []) {
+  for (const ruw of Array.isArray(regels) ? regels : []) {
+    const { regel } = nederlandseSchaduwRegel(ruw);
     const naam = typeof regel === 'object' && regel !== null ? Reflect.get(regel, 'naam') : undefined;
     const eind = typeof regel === 'object' && regel !== null ? Reflect.get(regel, 'eind') : undefined;
     if (typeof naam === 'string' && !uit.has(naam)) uit.set(naam, typeof eind === 'string' ? eind : null);

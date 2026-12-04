@@ -10,7 +10,7 @@
 // wordt aangeroepen.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
+import { nederlandseGates, nederlandseSchaduwRegel, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
 
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENT_MAP = 'docs/template-changelog.d';
@@ -122,8 +122,9 @@ export function vergelijkVersies(a, b) {
 }
 
 /**
- * De template zelf heeft `onderhoud.repository` in `.claude/gates.json`; een app niet. Gooit als het bestand niet te lezen
- * of geen JSON is, of als `onderhoud` een ongeldige vorm heeft (de melding van `onderhoudVan`).
+ * De template zelf heeft `onderhoud.repository` (of `maintenance.repository`) in `.claude/gates.json`; een app niet. Gooit als
+ * het bestand niet te lezen of geen JSON is, als een sleutel er onder beide namen staat (D8), of als `onderhoud` een ongeldige
+ * vorm heeft (de melding van `onderhoudVan`).
  * @param {string} root
  * @returns {boolean}
  */
@@ -137,9 +138,10 @@ export function isTemplate(root) {
       cause: error,
     });
   }
+  const nederlands = nederlandseGates(ruw);
   const onderhoud =
-    typeof ruw === 'object' && ruw !== null
-      ? Object.entries(ruw).find(([naam]) => naam === 'onderhoud')?.[1]
+    typeof nederlands === 'object' && nederlands !== null
+      ? Object.entries(nederlands).find(([naam]) => naam === 'onderhoud')?.[1]
       : undefined;
   return onderhoudVan(onderhoud) !== undefined;
 }
@@ -355,7 +357,8 @@ function weigerSchaduw(root) {
   if (!Array.isArray(regels)) throw new Error(geenLijst);
   if (regels.length === 0) return;
   const namen = regels.map((regel, index) => {
-    const naam = typeof regel === 'object' && regel !== null ? Reflect.get(regel, 'naam') : undefined;
+    const { regel: nederlands } = nederlandseSchaduwRegel(regel);
+    const naam = typeof nederlands === 'object' && nederlands !== null ? Reflect.get(nederlands, 'naam') : undefined;
     return typeof naam === 'string' ? naam : `#${String(index)}`;
   });
   throw new Error(

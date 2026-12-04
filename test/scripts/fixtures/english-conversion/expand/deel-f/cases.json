@@ -186,7 +186,7 @@
     {
       "key": "testpaden",
       "name": "an English-only test-path list still protects an existing test",
-      "agent": "tester",
+      "agent": "developer",
       "tool": "Write",
       "file": "test/rails/bestaand.test.ts",
       "expect": "deny"
@@ -264,6 +264,7 @@
         }
       },
       "expect": "docs:gates:template-onderhoud",
+      "withSettings": true,
       "wholeOnly": true
     },
     {

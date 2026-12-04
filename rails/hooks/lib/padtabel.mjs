@@ -102,11 +102,175 @@ const isBesluit = (waarde) => BESLUIT.some((niveau) => niveau === waarde);
 /** @param {unknown} waarde */
 const weergave = (waarde) => (typeof waarde === 'string' ? waarde : JSON.stringify(waarde));
 
+// Engelse namen (spec english-conversion-expand, deel F; ADR 0116). De paren staan hier ingevoegd omdat dit bestand geen
+// imports heeft (app:init en check-core laden het in een kopie); ze zijn gelijk aan de concepten gatesKey, pathRowKey,
+// writeValue, decisionValue, mergeValue, actorValue, shadowKey, shadowThresholdKey en shadowKind van rails/hooks/lib/bilingual.mjs,
+// wat test/rails/expand-config.test.ts toetst. Een lezer zet een Engels woord om naar het Nederlandse vóór hij iets
+// vergelijkt (D2); beide namen van één sleutel is een fout die beide noemt (D8). `vrij`/`free` is geen rijwaarde en wordt
+// niet omgezet, zodat `free` net als `vrij` een onbekende waarde blijft.
+
+/** @typedef {readonly (readonly [string, string])[]} Paren */
+/** @type {Paren} */
+export const SLEUTEL_PAREN = [
+  ['paden', 'paths'],
+  ['onderhoud', 'maintenance'],
+  ['goedkeurders', 'approvers'],
+  ['werkmapNegeer', 'worktreeIgnore'],
+  ['leerpunt', 'lesson'],
+  ['testpaden', 'testPaths'],
+  ['gegenereerd', 'generated'],
+  ['migraties', 'migrations'],
+  ['mcpLezen', 'mcpReadOnly'],
+  ['schrijfrecht', 'writeAccess'],
+  ['zelfladend', 'selfLoading'],
+];
+/** @type {Paren} */
+const RIJ_SLEUTEL_PAREN = [
+  ['schrijven', 'write'],
+  ['besluit', 'decision'],
+];
+/** @type {Paren} */
+const SCHRIJVEN_PAREN = [
+  ['voorReview', 'beforeReview'],
+  ['altijdVragen', 'alwaysAsk'],
+];
+/** @type {Paren} */
+const BESLUIT_PAREN = [
+  ['eigenaar', 'owner'],
+  ['besluit-pr', 'decision-pr'],
+];
+/** @type {Paren} */
+const MERGE_PAREN = [
+  ['eigenaar', 'owner'],
+  ['niet-kritiek', 'non-critical'],
+];
+/** @type {Paren} */
+const ACTEUR_PAREN = [['hoofdsessie', 'main-session']];
+/** @type {Paren} */
+const SCHADUW_SLEUTEL_PAREN = [
+  ['naam', 'name'],
+  ['soort', 'kind'],
+  ['eind', 'end'],
+  ['drempel', 'threshold'],
+  ['aangepast', 'adjusted'],
+];
+/** @type {Paren} */
+const DREMPEL_PAREN = [
+  ['aanpassen', 'adjust'],
+  ['verwijderen', 'remove'],
+];
+/** @type {Paren} */
+const SCHADUW_SOORT_PAREN = [['lintregel', 'lint-rule']];
+
+/** De melding van D8 (zonder plaats). @param {string} nederlands @param {string} engels */
+export const beideNamen = (nederlands, engels) => `key "${nederlands}" and "${engels}" both present`;
+
+/** Het Nederlandse woord van een Engelse waarde uit `paren`; elke andere waarde blijft. @param {Paren} paren @param {unknown} waarde */
+const waardeVan = (paren, waarde) => paren.find(([, engels]) => engels === waarde)?.[0] ?? waarde;
+
 /**
- * Waarom een rij niet leesbaar is (de tekst na `paden.<glob>: `); `rij zonder kolom` bij `{}`, dat wel leesbaar is.
+ * `object` met elke Engelse sleutel uit `paren` onder zijn Nederlandse naam, op dezelfde plek. Staan beide namen er, dan krijgt
+ * `dubbel` de melding en blijft de Nederlandse waarde. Geen object: ongewijzigd.
+ * @param {unknown} object @param {Paren} paren @param {(melding: string) => void} dubbel @returns {unknown}
+ */
+function hernoemd(object, paren, dubbel) {
+  if (!isObject(object)) return object;
+  /** @type {Record<string, unknown>} */
+  const uit = {};
+  for (const [sleutel, waarde] of Object.entries(object)) {
+    const paar = paren.find(([, engels]) => engels === sleutel);
+    if (paar === undefined) {
+      if (!Object.keys(uit).includes(sleutel)) zet(uit, sleutel, waarde);
+      continue;
+    }
+    if (heeft(object, paar[0])) dubbel(beideNamen(paar[0], paar[1]));
+    else zet(uit, paar[0], waarde);
+  }
+  return uit;
+}
+
+/** @param {string} waar @returns {(melding: string) => never} */
+const gooi = (waar) => (melding) => {
+  throw new Error(`${waar}: ${melding}`);
+};
+
+/**
+ * Een rij van de padtabel in de Nederlandse vorm: kolommen `schrijven`/`besluit` en hun waarden. Beide namen van een kolom
+ * gaat naar `dubbel`.
+ * @param {unknown} rij @param {(melding: string) => void} dubbel @returns {unknown}
+ */
+function nederlandseRij(rij, dubbel) {
+  const uit = hernoemd(rij, RIJ_SLEUTEL_PAREN, dubbel);
+  if (!isObject(uit)) return uit;
+  if (heeft(uit, 'schrijven')) zet(uit, 'schrijven', waardeVan(SCHRIJVEN_PAREN, veld(uit, 'schrijven')));
+  if (heeft(uit, 'besluit')) zet(uit, 'besluit', waardeVan(BESLUIT_PAREN, veld(uit, 'besluit')));
+  return uit;
+}
+
+/**
+ * `paden` met elke rij in de Nederlandse vorm; beide namen in een rij gooit met bestand en glob.
+ * @param {unknown} paden @param {string} bestand @returns {unknown}
+ */
+function nederlandsePaden(paden, bestand) {
+  if (!isObject(paden)) return paden;
+  /** @type {Record<string, unknown>} */
+  const uit = {};
+  for (const [glob, rij] of Object.entries(paden)) zet(uit, glob, nederlandseRij(rij, gooi(`${bestand}: row "${glob}"`)));
+  return uit;
+}
+
+/**
+ * De geparste `.claude/gates.json` (of met `bestand` het app-bestand) in de Nederlandse vorm (D2): de sleutels, de rijen van
+ * `paden`, de waarde van `merge` en de rol `main-session` in `schrijfrecht`. Gooit bij beide namen van één sleutel, ook in een rij (D8). Idempotent; geen object:
+ * ongewijzigd.
+ * @param {unknown} ruw @param {string} [bestand] @returns {unknown}
+ */
+export function nederlandseGates(ruw, bestand = '.claude/gates.json') {
+  const uit = hernoemd(ruw, SLEUTEL_PAREN, gooi(bestand));
+  if (!isObject(uit)) return uit;
+  if (heeft(uit, 'paden')) zet(uit, 'paden', nederlandsePaden(veld(uit, 'paden'), bestand));
+  if (heeft(uit, 'merge')) zet(uit, 'merge', waardeVan(MERGE_PAREN, veld(uit, 'merge')));
+  if (heeft(uit, 'schrijfrecht'))
+    zet(uit, 'schrijfrecht', hernoemd(veld(uit, 'schrijfrecht'), ACTEUR_PAREN, gooi(`${bestand}: schrijfrecht`)));
+  return uit;
+}
+
+/**
+ * Een rij van `.kit/schaduw.json` in de Nederlandse vorm: de sleutels, die van `drempel` en de waarde van `soort`. `dubbel`
+ * is de lijst meldingen bij beide namen van één sleutel (zonder plaats; de lezer noemt de rij).
+ * @param {unknown} regel @returns {{ regel: unknown, dubbel: string[] }}
+ */
+export function nederlandseSchaduwRegel(regel) {
+  /** @type {string[]} */
+  const dubbel = [];
+  /** @param {string} melding */
+  const meld = (melding) => {
+    dubbel.push(melding);
+  };
+  const uit = hernoemd(regel, SCHADUW_SLEUTEL_PAREN, meld);
+  if (!isObject(uit)) return { regel: uit, dubbel };
+  if (heeft(uit, 'drempel')) zet(uit, 'drempel', hernoemd(veld(uit, 'drempel'), DREMPEL_PAREN, meld));
+  if (heeft(uit, 'soort')) zet(uit, 'soort', waardeVan(SCHADUW_SOORT_PAREN, veld(uit, 'soort')));
+  return { regel: uit, dubbel };
+}
+
+/**
+ * Waarom een rij niet leesbaar is (de tekst na `paden.<glob>: `); `rij zonder kolom` bij `{}`, dat wel leesbaar is. Leest de
+ * Engelse kolommen en waarden; beide namen van één kolom is een fout die beide noemt (D8).
  * @param {unknown} rij @returns {string[]}
  */
 export function rijFouten(rij) {
+  if (!isObject(rij)) return [`onbekende waarde ${weergave(rij)}`];
+  /** @type {string[]} */
+  const dubbel = [];
+  const nederlands = nederlandseRij(rij, (melding) => {
+    dubbel.push(melding);
+  });
+  return [...dubbel, ...rijFoutenNederlands(nederlands)];
+}
+
+/** `rijFouten` op een rij in de Nederlandse vorm. @param {unknown} rij @returns {string[]} */
+function rijFoutenNederlands(rij) {
   if (!isObject(rij)) return [`onbekende waarde ${weergave(rij)}`];
   const fouten = Object.entries(rij).flatMap(([sleutel, waarde]) => {
     if (sleutel === 'schrijven') return isSchrijven(waarde) ? [] : [`onbekende waarde ${weergave(waarde)}`];
@@ -123,8 +287,9 @@ export function rijFouten(rij) {
 export function rijNiveau(rij) {
   const leesbaar = isObject(rij) && rijFouten(rij).every((fout) => fout === 'rij zonder kolom');
   if (!leesbaar) return { ...STRENGST, eigen: { schrijven: true, besluit: true } };
-  const schrijven = veld(rij, 'schrijven');
-  const besluit = veld(rij, 'besluit');
+  const nederlands = nederlandseRij(rij, () => undefined);
+  const schrijven = veld(nederlands, 'schrijven');
+  const besluit = veld(nederlands, 'besluit');
   return {
     schrijven: isSchrijven(schrijven) ? schrijven : STANDAARD.schrijven,
     besluit: isBesluit(besluit) ? besluit : STANDAARD.besluit,
@@ -137,11 +302,12 @@ export function rijNiveau(rij) {
  * @param {unknown} ruw @returns {Record<string, unknown> | null}
  */
 export function padenVan(ruw) {
-  if (!heeft(ruw, 'paden')) return null;
-  const paden = veld(ruw, 'paden');
+  const nederlands = nederlandseGates(ruw);
+  if (!heeft(nederlands, 'paden')) return null;
+  const paden = veld(nederlands, 'paden');
   if (!isObject(paden)) throw new Error('.claude/gates.json: paden is geen object');
-  const blok = veld(ruw, 'agentMerge');
-  if (OUDE_LIJSTEN.some((sleutel) => heeft(ruw, sleutel)) || heeft(blok, 'toegestaan') || heeft(blok, 'kritiek'))
+  const blok = veld(nederlands, 'agentMerge');
+  if (OUDE_LIJSTEN.some((sleutel) => heeft(nederlands, sleutel)) || heeft(blok, 'toegestaan') || heeft(blok, 'kritiek'))
     throw new Error(PADEN_NAAST_OUD);
   return paden;
 }
@@ -177,7 +343,7 @@ export function padNiveau(pad, ruw) {
  */
 function appPaden(app) {
   if (!isObject(app)) throw new Error(`${APP_BESTAND}: geen object`);
-  const paden = veld(app, 'paden');
+  const paden = veld(nederlandseGates(app, APP_BESTAND), 'paden');
   if (!isObject(paden)) throw new Error(`${APP_BESTAND}: paden is geen object`);
   return paden;
 }
@@ -232,7 +398,8 @@ export function samengevoegd(ruw, app) {
       besluit: BESLUIT[Math.max(rang(BESLUIT, template.besluit), rang(BESLUIT, toegevoegd.besluit))] ?? 'besluit-pr',
     }));
   }
-  return { ...(isObject(ruw) ? ruw : {}), paden: samen };
+  const nederlands = nederlandseGates(ruw);
+  return { ...(isObject(nederlands) ? nederlands : {}), paden: samen };
 }
 
 /**
