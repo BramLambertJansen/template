@@ -7,6 +7,7 @@ import path from 'node:path';
 import { gitSubcommand, globTekstRegex, heredocsBeide, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
 import { gebouwdRegel } from './ac-dekking.mjs';
+import { canonical } from './bilingual.mjs';
 import { A4_MELDING, archiefBron, beslisOvergang, documentInfo, documentKind, isArchief, isHerschrijving } from './document-state.mjs';
 import { canRecordStatus } from './task-authority.mjs';
 import { automaticRunner } from './runner-authority.mjs';
@@ -644,8 +645,19 @@ function recordedStatus({ rel, change, role }, ctx, decision) {
  */
 function approvesSpec(rel, change, ctx) {
   if (!inSpecMap(rel) || change.after === null) return false;
-  const approved = /^status:\s*goedgekeurd\b/m;
-  return approved.test(change.after) && !approved.test(ctx.read(rel) ?? '');
+  return approvedIn(rel, change.after) && !approvedIn(rel, ctx.read(rel) ?? '');
+}
+
+/**
+ * The status `documentInfo` reads, so `approved` is `goedgekeurd` and a swap of the two is no approval (spec
+ * english-conversion-expand/AC-4). A text it cannot read still counts as approved when a status line carries either word,
+ * so a malformed spec fails closed as the old regex did.
+ * @param {string} rel @param {string} text
+ */
+function approvedIn(rel, text) {
+  const info = documentInfo(rel, text);
+  if (info !== null) return info.status === 'goedgekeurd';
+  return [...text.matchAll(/^status:\s*(\p{L}+)/gmu)].some((match) => canonical('specStatus', match[1] ?? '') === 'goedgekeurd');
 }
 
 

@@ -1,0 +1,60 @@
+{
+  "approvals": [
+    ["voorstel", "goedgekeurd"],
+    ["voorstel", "approved"],
+    ["proposed", "goedgekeurd"],
+    ["proposed", "approved"]
+  ],
+  "swaps": [
+    ["goedgekeurd", "approved"],
+    ["approved", "goedgekeurd"]
+  ],
+  "specStatus": [
+    ["voorstel", "voorstel"],
+    ["proposed", "voorstel"],
+    ["goedgekeurd", "goedgekeurd"],
+    ["approved", "goedgekeurd"],
+    ["vervallen", "vervallen"],
+    ["withdrawn", "vervallen"],
+    ["approved # #12", "goedgekeurd"],
+    ["gebouwd # #12", "goedgekeurd"]
+  ],
+  "adrStatus": [
+    ["voorgesteld", "voorgesteld"],
+    ["proposed", "voorgesteld"],
+    ["geaccepteerd", "geaccepteerd"],
+    ["accepted", "geaccepteerd"],
+    ["vervallen", "vervallen"],
+    ["withdrawn", "vervallen"],
+    ["vervangen door 0012", "vervangen door 0012"],
+    ["superseded by 0012", "vervangen door 0012"]
+  ],
+  "specInvalid": ["Approved", "approvedx", "accepted", "superseded by 0012", "built"],
+  "adrInvalid": ["superseded by 12", "superseded by", "accepted 0012", "approved", "built", "Accepted"],
+  "adrSwap": ["geaccepteerd", "accepted"],
+  "built": ["built", "built # #12"],
+  "builtNegative": ["builtin"],
+  "gebouwd": ["gebouwd", "gebouwd # #12"],
+  "shadowEnglish": ["R-ROLE-08", "R-ROLE-01", "R-WORK-09", "R-LAYER-08", "R-PRIN-04"],
+  "shadowDutch": ["R-ROL-08", "R-WERK-09", "R-LAAG-08", "R-PRINC-04"],
+  "shadowAllowed": ["R-ROLEX-01", "R-WORKX-01", "R-WEB-01"],
+  "specSwaps": [
+    ["goedgekeurd", "approved"],
+    ["approved", "goedgekeurd"],
+    ["vervallen", "withdrawn"],
+    ["withdrawn", "vervallen"],
+    ["voorstel", "proposed"],
+    ["proposed", "voorstel"]
+  ],
+  "adrSwaps": [
+    ["geaccepteerd", "accepted"],
+    ["accepted", "geaccepteerd"],
+    ["vervallen", "withdrawn"],
+    ["withdrawn", "vervallen"],
+    ["vervangen door 0012", "superseded by 0012"],
+    ["superseded by 0012", "vervangen door 0012"],
+    ["voorgesteld", "proposed"]
+  ],
+  "registryValid": ["goedgekeurd"],
+  "extraBody": " More."
+}

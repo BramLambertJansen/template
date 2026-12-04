@@ -21,7 +21,8 @@ export const ADR_STATUS = /^Status:\s*(voorgesteld|geaccepteerd|vervangen door \
 export const AC_ID = /(?<![\w/-])(?:([\w.-]+)\/)?(AC-\d+)(?![\w-])/g;
 
 const STATUS = /^status:\s*(voorstel|goedgekeurd|gebouwd|vervallen)\b/m;
-const GEBOUWD_REGEL = /^status:[ \t]*gebouwd\b[^\n]*$/m;
+// `built` is no owner status but is refused as `gebouwd` is (spec english-conversion-expand/AC-6, decision D7).
+const GEBOUWD_REGEL = /^status:[ \t]*(?:gebouwd|built)\b[^\n]*$/m;
 // Een id met voorvoegsel als heel woord in een testbestand, zoals `heelWoord` het toetst: de index van één testtekst.
 const GENOEMD = /(?<![\w/.-])([\w.-]+\/AC-\d+)(?![\w-])/g;
 
