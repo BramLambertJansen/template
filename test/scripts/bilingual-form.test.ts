@@ -26,6 +26,7 @@ type Row = [string, string];
 interface ConceptObject {
   pairs: Pair[];
   form?: string;
+  document?: string;
 }
 type ConceptRef = string | ConceptObject;
 interface CopyCase {
@@ -55,6 +56,11 @@ interface Cases {
   afterPath: CopyCase;
   unknownForm: TableCase & { message: string };
   knownForms: TableCase;
+  statusOtherKind: Record<'adrKeepsSpecWord' | 'specKeepsAdrWord' | 'specWithdrawn' | 'adrWithdrawn', CopyCase>;
+  crlf: CopyCase;
+  statusNoDocument: TableCase & { message: string };
+  statusUnknownDocument: TableCase & { message: string };
+  documentWithoutStatus: TableCase & { message: string };
   tie: Tie;
 }
 const CASES = unsafeCast<Cases>(
@@ -62,12 +68,11 @@ const CASES = unsafeCast<Cases>(
   'fixture form-cases.json has the shape of Cases',
 );
 
-/** g2Copy over concept names or concept objects; the JSDoc of g2Copy still types the list as names (deel C widens it). */
+/** g2Copy over concept names or concept objects. */
 function copy(lines: readonly string[], concepts: readonly ConceptRef[]): string[] {
-  const list = unsafeCast<string[]>(concepts, 'g2Copy takes concept objects from deel C on');
   const text = lines.join('\n');
-  expect(() => g2Copy(text, list), 'g2Copy accepts concept objects').not.toThrow();
-  return g2Copy(text, list).split('\n');
+  expect(() => g2Copy(text, [...concepts]), 'g2Copy accepts concept objects').not.toThrow();
+  return g2Copy(text, [...concepts]).split('\n');
 }
 
 function expectCopy(name: string, { concepts, input, expected }: CopyCase): void {
@@ -84,6 +89,21 @@ describe('english-conversion-expand/AC-32: g2Copy forms', () => {
 
   test('english-conversion-expand/AC-32: a status word is substituted only in the status line of an ADR', () => {
     expectCopy('ADR status line', CASES.statusAdr);
+  });
+
+  test('english-conversion-expand/AC-32: a status word is substituted only in the status line of its own document kind', () => {
+    const { adrKeepsSpecWord, specKeepsAdrWord, specWithdrawn, adrWithdrawn } = CASES.statusOtherKind;
+    expectCopy('an ADR keeps a spec status word', adrKeepsSpecWord);
+    expectCopy('a spec keeps an ADR status word', specKeepsAdrWord);
+    expectCopy('a spec status vervallen', specWithdrawn);
+    expectCopy('an ADR status vervallen', adrWithdrawn);
+  });
+
+  test('english-conversion-expand/AC-32: a CRLF text keeps its line endings', () => {
+    const { concepts, input, expected } = CASES.crlf;
+    const output = g2Copy(input.join('\r\n'), [...concepts]);
+    expect(output).toBe(expected.join('\r\n'));
+    expect(output).toContain('status: proposed\r\n');
   });
 
   test('english-conversion-expand/AC-32: a namespace, a path and prose keep the status word', () => {
@@ -156,6 +176,14 @@ describe('english-conversion-expand/AC-32: strict channel bilingual-table', () =
     const { words, rows, message } = CASES.unknownForm;
     expect(messages(rows, words)).toStrictEqual([message]);
   });
+
+  test.each(['statusNoDocument', 'statusUnknownDocument', 'documentWithoutStatus'] as const)(
+    'english-conversion-expand/AC-32: %s is red with its own message',
+    (name) => {
+      const { words, rows, message } = CASES[name];
+      expect(messages(rows, words)).toStrictEqual([message]);
+    },
+  );
 
   test('english-conversion-expand/AC-32: every known form is green', () => {
     const { words, rows } = CASES.knownForms;

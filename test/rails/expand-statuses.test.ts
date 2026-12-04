@@ -10,7 +10,7 @@ import { adrs, specs } from '../../scripts/kit/feiten-secties.mjs';
 import { adrOverzicht, specsOverzicht } from '../../scripts/kit/feiten-tekst.mjs';
 import { foutcodeStatusViolations } from '../../scripts/kit/foutcode-status.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
-import * as checkNewResource from '../../scripts/kit/check-new-resource.mjs';
+import { approveSkeleton } from '../../scripts/kit/check-new-resource.mjs';
 import { fase } from '../../scripts/kit/new-resource.mjs';
 import { specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
 import { zonderPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
@@ -19,7 +19,7 @@ import { git, maakRepo, ruimOp } from './schaduw-kit';
 // Spec english-conversion-expand, deel C (statuses everywhere else): AC-8 every reader of a spec or ADR status accepts the
 // English word and gives the Dutch result; AC-9 the double run of check-docs and feiten specs on a g2Copy corpus. The Dutch
 // and English test data lives in the fixture files of test/scripts/fixtures/english-conversion/expand/deel-c/; this file
-// holds none. The reader `check-new-resource` has no function of its own for its status rewrite (see the report).
+// holds none.
 const FIXTURES = path.resolve(import.meta.dirname, '../scripts/fixtures/english-conversion/expand/deel-c');
 const fixture = (name: string): string => readFileSync(path.join(FIXTURES, name), 'utf8');
 
@@ -289,13 +289,6 @@ const message = (run: () => unknown): string => {
 
 const skeleton = (status: string): string => fixture('skeleton.md').replace('{{status}}', status);
 const statusLine = (text: string): string => /^status:.*$/m.exec(text)?.[0] ?? '(no status line)';
-
-/** `approveSkeleton(text)` of check-new-resource.mjs, a pure function extracted from `genereer` (deel C). */
-function approveSkeleton(text: string): string {
-  const found = Object.entries(checkNewResource).find(([name]) => name === 'approveSkeleton')?.[1];
-  expect(typeof found, 'check-new-resource.mjs exports approveSkeleton(text)').toBe('function');
-  return unsafeCast<(text: string) => string>(found, 'approveSkeleton is a function, asserted above')(text);
-}
 
 describe('english-conversion-expand/AC-8: new-resource, foutcode-status and zonder-prompt', () => {
   test('english-conversion-expand/AC-8: new-resource builds from an approved spec and refuses a proposed one as before', () => {

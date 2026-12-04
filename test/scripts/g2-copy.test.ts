@@ -13,13 +13,10 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 const g2Copy = (text: string, names: readonly string[]): string =>
   g2CopyWithForms(
     text,
-    unsafeCast<string[]>(
-      names.map((name) => {
-        const concept = Object.entries(WORDS).find(([key]) => key === name)?.[1];
-        return concept === undefined ? name : { pairs: concept.pairs };
-      }),
-      'g2Copy takes concept objects from deel C on',
-    ),
+    names.map((name) => {
+      const concept = Object.entries(WORDS).find(([key]) => key === name)?.[1];
+      return concept === undefined ? name : { pairs: concept.pairs };
+    }),
   );
 
 // Dutch test data lives in fixtures, never inline (spec english-conversion-expand, test data rule).

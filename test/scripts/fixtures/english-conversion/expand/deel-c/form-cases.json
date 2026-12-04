@@ -55,7 +55,11 @@
     ]
   },
   "word": {
-    "concepts": [{ "pairs": [["beheerder", "manager"]] }],
+    "concepts": [
+      {
+        "pairs": [["beheerder", "manager"]]
+      }
+    ],
     "input": [
       "De beheerder keurt.",
       "## beheerder",
@@ -68,12 +72,22 @@
     "expected": ["De manager keurt.", "## manager", "`docs/manager.md` en beheerders", "", "```", "beheerder", "```"]
   },
   "wordExplicit": {
-    "concepts": [{ "pairs": [["beheerder", "manager"]], "form": "word" }],
+    "concepts": [
+      {
+        "pairs": [["beheerder", "manager"]],
+        "form": "word"
+      }
+    ],
     "input": ["De beheerder keurt.", "## beheerder", "`docs/beheerder.md` en beheerders"],
     "expected": ["De manager keurt.", "## manager", "`docs/manager.md` en beheerders"]
   },
   "heading": {
-    "concepts": [{ "pairs": [["Doel", "Goal"]], "form": "heading" }],
+    "concepts": [
+      {
+        "pairs": [["Doel", "Goal"]],
+        "form": "heading"
+      }
+    ],
     "input": [
       "# Doel",
       "### Doel:",
@@ -143,7 +157,12 @@
     ]
   },
   "beforePath": {
-    "concepts": [{ "pairs": [["Toets:", "Test:"]], "form": "beforePath" }],
+    "concepts": [
+      {
+        "pairs": [["Toets:", "Test:"]],
+        "form": "beforePath"
+      }
+    ],
     "input": [
       "Toets: `test/a.test.ts`",
       "Toets:",
@@ -164,7 +183,12 @@
     ]
   },
   "afterPath": {
-    "concepts": [{ "pairs": [["(nieuw)", "(new)"]], "form": "afterPath" }],
+    "concepts": [
+      {
+        "pairs": [["(nieuw)", "(new)"]],
+        "form": "afterPath"
+      }
+    ],
     "input": [
       "`test/a.test.ts` (nieuw)",
       "`test/b.test.ts`",
@@ -189,19 +213,45 @@
     ]
   },
   "unknownForm": {
-    "words": { "cfg": { "pairs": [["alfa", "alpha"]], "form": "bogus" } },
+    "words": {
+      "cfg": {
+        "pairs": [["alfa", "alpha"]],
+        "form": "bogus"
+      }
+    },
     "rows": [["alfa", "alpha"]],
     "message": "bilingual table: cfg has unknown form \"bogus\""
   },
   "knownForms": {
     "words": {
-      "wordC": { "pairs": [["een", "one"]] },
-      "wordExplicitC": { "pairs": [["twee", "two"]], "form": "word" },
-      "statusC": { "pairs": [["drie", "three"]], "form": "status" },
-      "headingC": { "pairs": [["vier", "four"]], "form": "heading" },
-      "fieldC": { "pairs": [["vijf", "five"]], "form": "field" },
-      "beforePathC": { "pairs": [["zes", "six"]], "form": "beforePath" },
-      "afterPathC": { "pairs": [["zeven", "seven"]], "form": "afterPath" }
+      "wordC": {
+        "pairs": [["een", "one"]]
+      },
+      "wordExplicitC": {
+        "pairs": [["twee", "two"]],
+        "form": "word"
+      },
+      "statusC": {
+        "pairs": [["drie", "three"]],
+        "form": "status",
+        "document": "spec"
+      },
+      "headingC": {
+        "pairs": [["vier", "four"]],
+        "form": "heading"
+      },
+      "fieldC": {
+        "pairs": [["vijf", "five"]],
+        "form": "field"
+      },
+      "beforePathC": {
+        "pairs": [["zes", "six"]],
+        "form": "beforePath"
+      },
+      "afterPathC": {
+        "pairs": [["zeven", "seven"]],
+        "form": "afterPath"
+      }
     },
     "rows": [
       ["een", "one"],
@@ -251,5 +301,63 @@
         ["--m", "--q"]
       ]
     }
+  },
+  "statusOtherKind": {
+    "adrKeepsSpecWord": {
+      "concepts": ["specStatus", "adrStatus"],
+      "input": ["# 0012 — X", "", "Status: voorstel"],
+      "expected": ["# 0012 — X", "", "Status: voorstel"]
+    },
+    "specKeepsAdrWord": {
+      "concepts": ["specStatus", "adrStatus"],
+      "input": ["---", "status: voorgesteld", "namespace: x", "---"],
+      "expected": ["---", "status: voorgesteld", "namespace: x", "---"]
+    },
+    "specWithdrawn": {
+      "concepts": ["specStatus", "adrStatus"],
+      "input": ["---", "status: vervallen", "namespace: x", "---"],
+      "expected": ["---", "status: withdrawn", "namespace: x", "---"]
+    },
+    "adrWithdrawn": {
+      "concepts": ["specStatus", "adrStatus"],
+      "input": ["# 0012 — X", "", "Status: vervallen"],
+      "expected": ["# 0012 — X", "", "Status: withdrawn"]
+    }
+  },
+  "crlf": {
+    "concepts": ["specStatus"],
+    "input": ["---", "status: voorstel", "namespace: x", "---", ""],
+    "expected": ["---", "status: proposed", "namespace: x", "---", ""]
+  },
+  "statusNoDocument": {
+    "words": {
+      "cfg": {
+        "pairs": [["alfa", "alpha"]],
+        "form": "status"
+      }
+    },
+    "rows": [["alfa", "alpha"]],
+    "message": "bilingual table: cfg has form \"status\" but unknown document \"undefined\""
+  },
+  "statusUnknownDocument": {
+    "words": {
+      "cfg": {
+        "pairs": [["alfa", "alpha"]],
+        "form": "status",
+        "document": "bogus"
+      }
+    },
+    "rows": [["alfa", "alpha"]],
+    "message": "bilingual table: cfg has form \"status\" but unknown document \"bogus\""
+  },
+  "documentWithoutStatus": {
+    "words": {
+      "cfg": {
+        "pairs": [["alfa", "alpha"]],
+        "document": "spec"
+      }
+    },
+    "rows": [["alfa", "alpha"]],
+    "message": "bilingual table: cfg has document \"spec\" but form is not \"status\""
   }
 }
