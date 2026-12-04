@@ -464,7 +464,8 @@ Deel D — spec and ADR document words
   changed and no heading as missing, because `kopset` and `acItems` compare the canonical Dutch heading, field and
   marker forms: `normaliseer` maps `Test:` to `Toets:` before a backticked path, `(not yet built)` to `(nog niet
   gebouwd)` and `Withdrawn by ADR` to `Vervallen door ADR`, and drops `(new)`, `(example)` and `(withdrawn)` as
-  `MERKTEKEN` drops their Dutch forms; `(not yet built)` is not dropped, as `(nog niet gebouwd)` is not, but its two
+  `MERKTEKEN` drops their Dutch forms, but only directly after a closing backtick (spaces or one line break between),
+  because they are common words (D9): `a (new) member` in AC prose stays prose; `(not yet built)` is not dropped, as `(nog niet gebouwd)` is not, but its two
   forms read as one, so no AC reads as changed; AC prose that names a heading in quotes
   (`Randgevallen "Double run"`) is left unchanged by the copy. Toets: `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-13** — Given a `.claude/rules/*.md` file with a section headed `How (not a norm)`
@@ -479,7 +480,9 @@ Deel D — spec and ADR document words
   inside the parentheses; only such a line ends a continuation block as an English marker (the Dutch `GEWIJZIGD`
   keeps its current reading), and `SUBJECT_CHANGED` or `CHANGED` without an AC
   id is no marker. `kop` is compared with its label canonicalised, so an old `GEWIJZIGD` line relabelled to `CHANGED`
-  with an equal remainder is no new marker. This holds in the three runs of Randgevallen "Double run". Toets:
+  with an equal remainder is no new marker, and the AC item is compared with its English words in Dutch form
+  (`nederlandseWoorden` in `scripts/kit/ac-toets.mjs`), so an item whose labels were only translated still counts as
+  unchanged. This holds in the three runs of Randgevallen "Double run". Toets:
   `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-33** — Given the marker `(not yet built)` after a path, when `check-docs` rule 9 reads
   a path in the rulebook, then it accepts it as `(nog niet gebouwd)`; and when a spec gains a new AC line with
@@ -490,11 +493,12 @@ Deel D — spec and ADR document words
   so adding or removing either is no content change. `MARKERING`, the form that tools write, stays Dutch until phase 6,
   and reading the Dutch marker is permanent (D4). Toets: `test/rails/expand-document-words.test.ts`
 - **english-conversion-expand/AC-34** — Given a spec with both `sjabloon:` and `template:` in its front matter, or both
-  `## Doel` and `## Goal`, when `spec-koppen` and `check-docs` read it, then each reports
-  `<file>: key "sjabloon" and "template" both present` (key `docs:<file>:sjabloon-dubbel`) or `<file>: heading "## Doel"
-  and "## Goal" both present` (key `docs:<file>:kop-dubbel:<Dutch heading>`), one per such pair, and no first match
-  wins; `documentInfo` returns `null` for it, as for any other invalid document, so the role gate fails closed
-  (`rails/hooks/lib/document-words.mjs`, `bothNames`). Toets: `test/rails/expand-document-words.test.ts`
+  `## Doel` and `## Goal`, when `check-docs` reads it, and `spec-koppen` reads it as a new or changed spec, then each
+  reports `<file>: key "sjabloon" and "template" both present` (key `docs:<file>:sjabloon-dubbel`) or `<file>: heading
+  "## Doel" and "## Goal" both present` (key `docs:<file>:kop-dubbel:<Dutch heading>`), one per such pair, and no first
+  match wins; `documentInfo` returns `null` for it, as for any other invalid document, so `beslisOvergang` refuses the
+  change and the role gate fails closed (`rails/hooks/lib/document-words.mjs`, `bothNames`). A `## ` line inside fenced
+  code or a closed HTML comment is no heading and counts for neither name. Toets: `test/rails/expand-document-words.test.ts`
 
 Deel E — roadmap and facts
 

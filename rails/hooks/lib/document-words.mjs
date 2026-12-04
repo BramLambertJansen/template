@@ -62,6 +62,34 @@ export const BARE_NOT_APPLICABLE = new RegExp(
 );
 
 /**
+ * The lines of the text outside fenced code and closed HTML comments, trailing whitespace dropped: a `## ` line in an
+ * example is no heading (the `heading` form of decision D15). A fence opens with three or more backticks or tildes and
+ * closes with at least as many of the same character. @param {string} text @returns {string[]}
+ */
+function headingLines(text) {
+  /** @type {string[]} */
+  const lines = [];
+  let fence = '';
+  let comment = false;
+  for (const raw of text.split('\n')) {
+    const line = raw.trimEnd();
+    const opener = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence !== '') {
+      if (opener !== undefined && opener[0] === fence[0] && opener.length >= fence.length && line.trim() === opener) fence = '';
+    } else if (comment) {
+      comment = !line.includes('-->');
+    } else if (opener !== undefined) {
+      fence = opener;
+    } else if (line.includes('<!--') && !line.slice(line.indexOf('<!--')).includes('-->')) {
+      comment = true;
+    } else {
+      lines.push(line);
+    }
+  }
+  return lines;
+}
+
+/**
  * The AC-34 errors of a spec: the front-matter key or a `## ` spec heading in both languages at once. No first match
  * wins; each such pair is one message, `<file>: key "sjabloon" and "template" both present` or `<file>: heading "## Doel"
  * and "## Goal" both present`, with the key `docs:<file>:sjabloon-dubbel` or `docs:<file>:kop-dubbel:<Dutch heading>`.
@@ -76,7 +104,7 @@ export function bothNames(file, text) {
     has(keyNl) && has(keyEn)
       ? [{ key: `docs:${file}:sjabloon-dubbel`, message: `${file}: key "${keyNl}" and "${keyEn}" both present` }]
       : [];
-  const lines = new Set(text.split('\n').map((line) => line.trimEnd()));
+  const lines = new Set(headingLines(text));
   const headings = conceptOf('specHeading')
     .pairs.filter(([nl, en]) => lines.has(`## ${nl}`) && lines.has(`## ${en}`))
     .map(([nl, en]) => ({

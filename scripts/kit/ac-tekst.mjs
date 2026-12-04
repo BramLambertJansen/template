@@ -7,6 +7,7 @@
 import { dekkingVanSpec, SPEC_BESTAND, specNamen, TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { escape } from '../../rails/hooks/lib/bilingual.mjs';
 import { namesOf } from '../../rails/hooks/lib/document-words.mjs';
+import { nederlandseWoorden } from './ac-toets.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {{ key: string, message: string }} Violation */
@@ -116,7 +117,8 @@ export function acTekstViolations({ basis, nu, hernoemd }) {
       spec.namen.map((naam) => acItem(tekst, `${naam}/${ac}`)).find((gevonden) => gevonden !== null) ?? null;
     const item = zoek(nu.lees(spec.file) ?? '');
     const vorig = zoek(oudeTekst);
-    if (item === null || vorig === null || item !== vorig) return [];
+    // Equal with every English word in its Dutch form, so a relabel alone is no text change (decision D2, AC-31).
+    if (item === null || vorig === null || nederlandseWoorden(item) !== nederlandseWoorden(vorig)) return [];
     // Alleen een AC dat op main al gebouwd was: bij de bouw noemt een GEWIJZIGD-regel het AC als reden, en klopt de tekst al.
     if (!dekkingVanSpec({ file: oudPad, text: oudeTekst }, basis).gebouwd.includes(ac)) return [];
     return [

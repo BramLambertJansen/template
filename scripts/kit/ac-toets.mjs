@@ -13,6 +13,7 @@ import {
   vervallenAcs,
 } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { alternation, canonical, conceptOf, escape } from '../../rails/hooks/lib/bilingual.mjs';
+import { eitherName } from '../../rails/hooks/lib/document-words.mjs';
 import { dekkingTegenBasis } from './ac-dekking.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
 import { leesHernoemingen } from './onderdrukkingen.mjs';
@@ -27,7 +28,13 @@ const AC_ITEM = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\*[^\n]*(?:\n(?![-#]|[ \t]*
 // De merktekens van regel 14 tellen niet als wijziging (besluit eigenaar 2026-11-19); `(nog niet gebouwd)` is geen
 // merkteken van regel 14 en blijft staan.
 const MERKTEKENS = conceptOf('pathMarker').pairs.filter(([nl]) => nl !== '(nog niet gebouwd)');
-const MERKTEKEN = new RegExp(`\\s*(?:${MERKTEKENS.flat().map(escape).join('|')})`, 'g');
+const MERKTEKEN = new RegExp(`\\s*(?:${MERKTEKENS.map(([nl]) => escape(nl)).join('|')})`, 'g');
+// The English markers are common words (decision D9): they read as a marker only directly after a closing backtick, with
+// spaces or one line break between, as `TOETS_MET_MERKTEKEN` reads them; `(new)` elsewhere in AC prose stays prose.
+const ENGELS_MERKTEKEN = new RegExp(
+  `(?<=\`)([ \\t]*(?:\\n[ \\t]*)?)(${MERKTEKENS.map(([, en]) => escape(en)).join('|')})`,
+  'g',
+);
 // Niet direct na een backtick: `` `Toets:` `` als code in de tekst is geen veld en mag het echte veld niet opslokken. The
 // English `Test:` is a common word, so it also needs no letter before it (decision D9).
 const LABEL = `(?:${conceptOf('testField')
@@ -42,22 +49,29 @@ const TOETS_MET_MERKTEKEN = new RegExp(
 );
 // The English forms that stay in the normalised text, written as their Dutch form (decision D2).
 const LABEL_VOOR_PAD = new RegExp(`${LABEL}(?=\\s+\`)`, 'gu');
-const BLIJVEND = new RegExp(alternation('pathMarker'), 'g');
+const NOG_NIET_GEBOUWD = new RegExp(eitherName('pathMarker', '(nog niet gebouwd)'), 'g');
 const INTREKKING = new RegExp(alternation('acWithdrawal'), 'g');
 
 /**
- * Witruimte wordt één spatie, de merktekens vallen weg (ac-toets/AC-2), en `Test:` voor een pad, `(not yet built)` en
- * `Withdrawn by ADR` worden hun Nederlandse vorm, zodat een Engelse kopie niet als gewijzigd telt (AC-12).
+ * De tekst met elk Engels woord van een AC-item in zijn Nederlandse vorm (decision D2), verder byte voor byte: `Test:` voor
+ * een pad, `(new)`, `(example)` en `(withdrawn)` direct na een pad, `(not yet built)` en `Withdrawn by ADR` (AC-12, AC-31).
+ * @param {string} tekst
+ */
+export function nederlandseWoorden(tekst) {
+  return tekst
+    .replace(LABEL_VOOR_PAD, (label) => canonical('testField', label) ?? label)
+    .replace(ENGELS_MERKTEKEN, (_, wit, merk) => `${wit}${canonical('pathMarker', merk) ?? merk}`)
+    .replace(NOG_NIET_GEBOUWD, (merk) => canonical('pathMarker', merk) ?? merk)
+    .replace(INTREKKING, (woord) => canonical('acWithdrawal', woord) ?? woord);
+}
+
+/**
+ * Witruimte wordt één spatie en de merktekens vallen weg (ac-toets/AC-2), na `nederlandseWoorden`, zodat een Engelse
+ * kopie niet als gewijzigd telt (AC-12).
  * @param {string} tekst
  */
 export function normaliseer(tekst) {
-  return tekst
-    .replace(MERKTEKEN, '')
-    .replace(LABEL_VOOR_PAD, (label) => canonical('testField', label) ?? label)
-    .replace(BLIJVEND, (merk) => canonical('pathMarker', merk) ?? merk)
-    .replace(INTREKKING, (woord) => canonical('acWithdrawal', woord) ?? woord)
-    .replace(/\s+/g, ' ')
-    .trim();
+  return nederlandseWoorden(tekst).replace(MERKTEKEN, '').replace(/\s+/g, ' ').trim();
 }
 
 /** Minstens één `Toets:` met een testpad tussen backticks, met extensie en zonder plaatshouder (ac-toets/AC-1). @param {string} tekst */
