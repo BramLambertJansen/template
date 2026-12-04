@@ -133,9 +133,12 @@ gate first).
 
 Each PR ticks its own line with the test file that proves it; the deel C PR also ticks deel A and B.
 
-- [ ] Deel A: shared word table, its strict channel and the G2 copy.
-- [ ] Deel B: security pairs (status readers of the role gate, `ALTIJD_HARD` aliases).
-- [ ] Deel C: spec and ADR statuses in every other reader.
+- [x] Deel A: shared word table, its strict channel and the G2 copy (#1150; `test/scripts/bilingual.test.ts`,
+      `test/scripts/g2-copy.test.ts`).
+- [x] Deel B: security pairs (status readers of the role gate, `ALTIJD_HARD` aliases) (#1152;
+      `test/hooks/expand-security.test.ts`).
+- [x] Deel C: spec and ADR statuses in every other reader (`test/rails/expand-statuses.test.ts`,
+      `test/scripts/bilingual-form.test.ts`).
 - [ ] Deel D: spec and ADR document words.
 - [ ] Deel E: roadmap and facts.
 - [ ] Deel F: config keys and values.

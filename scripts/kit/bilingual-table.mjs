@@ -1,11 +1,12 @@
 // Strict channel `bilingual-table` of the English conversion, phase 2 (spec english-conversion-expand, deel A; ADR 0116).
 // Every pair of the shared word table rails/hooks/lib/bilingual.mjs has a row in docs/glossary.md (P4); within a
-// concept no word appears twice and no pair has the same Dutch and English; a concept with a `kind` has a `both` entry
+// concept no word appears twice, no pair has the same Dutch and English, a `form` is known and a `status` concept names
+// its document kind (deel C); a concept with a `kind` has a `both` entry
 // of that kind in .kit/rename-map.json per pair, and every `both` entry of a tied kind is in a concept (C1). Only in the
 // template: elsewhere the channel returns nothing.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
+import { DOCUMENTS, FORMS, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
 import { bare, GLOSSARY, glossaryRows, wholeWord } from './glossary.mjs';
 import { readRenameMap } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
@@ -21,6 +22,40 @@ export const TIED_KINDS = Object.freeze(['config-key', 'config-value', 'cli-flag
 const violation = (key, message) => ({ key: `bilingual-table:${key}`, message: `bilingual table: ${message}` });
 
 /**
+ * The items of a glossary cell: split on ` / ` and `, ` outside code spans, each without backticks (AC-32).
+ * @param {string} cell @returns {string[]}
+ */
+export function cellItems(cell) {
+  /** @type {string[]} */
+  const items = [];
+  let current = '';
+  let inCode = false;
+  for (let index = 0; index < cell.length; index += 1) {
+    const char = cell[index] ?? '';
+    if (char === '`') inCode = !inCode;
+    const separator = cell.startsWith(' / ', index) ? 3 : cell.startsWith(', ', index) ? 2 : 0;
+    if (!inCode && separator > 0) {
+      items.push(current);
+      current = '';
+      index += separator - 1;
+    } else current += char;
+  }
+  return [...items, current].map(bare);
+}
+
+/**
+ * A glossary row ties a pair: when both cells split into the same number of items, the Dutch word must be in item i of
+ * the Dutch cell and the English word in item i of the English cell; otherwise each word anywhere in its cell (AC-32).
+ * @param {{ dutch: string, english: string }} row @param {string} dutch @param {string} english
+ */
+function ties(row, dutch, english) {
+  const [left, right] = [cellItems(row.dutch), cellItems(row.english)];
+  if (left.length > 1 && left.length === right.length)
+    return left.some((item, i) => wholeWord(dutch).test(item) && wholeWord(english).test(right[i] ?? ''));
+  return wholeWord(dutch).test(bare(row.dutch)) && wholeWord(english).test(bare(row.english));
+}
+
+/**
  * A pair has a glossary row whose Dutch cell holds the Dutch word and whose English cell the English word.
  * @param {string} root @param {Words} words @returns {Violation[]}
  */
@@ -28,8 +63,7 @@ function glossaryViolations(root, words) {
   const file = path.join(root, GLOSSARY);
   const rows = existsSync(file) ? glossaryRows(readFileSync(file, 'utf8')) : [];
   /** @param {string} dutch @param {string} english */
-  const tied = (dutch, english) =>
-    rows.some((row) => wholeWord(dutch).test(bare(row.dutch)) && wholeWord(english).test(bare(row.english)));
+  const tied = (dutch, english) => rows.some((row) => ties(row, dutch, english));
   return Object.entries(words).flatMap(([name, { pairs }]) =>
     pairs
       .filter(([dutch, english]) => !tied(dutch, english))
@@ -56,6 +90,23 @@ function shapeViolations(words) {
       .filter(([dutch, english]) => dutch === english)
       .map(([word]) => violation(`same:${name}:${word}`, `${name} pair "${word}" has the same Dutch and English`));
     return [...twice, ...same];
+  });
+}
+
+/**
+ * A concept's `form` is one of FORMS (deel C, D15); a `status` concept names a document kind of DOCUMENTS, and only a
+ * `status` concept names one (a copy substitutes a status word only in the status line of its own kind).
+ * @param {Words} words @returns {Violation[]}
+ */
+function formViolations(words) {
+  return Object.entries(words).flatMap(([name, { form, document }]) => {
+    if (form !== undefined && !FORMS.includes(form))
+      return [violation(`form:${name}`, `${name} has unknown form "${String(form)}"`)];
+    if (form === 'status' && (document === undefined || !DOCUMENTS.includes(document)))
+      return [violation(`document:${name}`, `${name} has form "status" but unknown document "${String(document)}"`)];
+    if (form !== 'status' && document !== undefined)
+      return [violation(`document:${name}`, `${name} has document "${document}" but form is not "status"`)];
+    return [];
   });
 }
 
@@ -101,7 +152,12 @@ function renameMapViolations(root, words) {
  */
 export function bilingualTableViolations(root, words = WORDS) {
   if (!inTemplate(root)) return [];
-  return [...glossaryViolations(root, words), ...shapeViolations(words), ...renameMapViolations(root, words)];
+  return [
+    ...glossaryViolations(root, words),
+    ...shapeViolations(words),
+    ...formViolations(words),
+    ...renameMapViolations(root, words),
+  ];
 }
 
 if (import.meta.main) {

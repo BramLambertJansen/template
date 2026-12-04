@@ -3,6 +3,7 @@
 // gebouwd als elk levend eigen AC dat is, anders deels (OV-9: zonder levend AC `niet`). Puur: geen fs, geen git en niets uit
 // scripts/kit, zodat het rolhek dit laadt zonder git-laag (de git-laag staat in scripts/kit/ac-dekking.mjs).
 import path from 'node:path';
+import { canonical, escape, longestFirst, readWords } from './bilingual.mjs';
 import { acIds } from './document-state.mjs';
 
 /** @typedef {{ bestanden: readonly string[], lees: (pad: string) => string | null }} Boom */
@@ -16,11 +17,21 @@ import { acIds } from './document-state.mjs';
 export const TESTBESTAND = /(?:^|\/)[^/]+\.(?:test|spec)\.[^/]+$|^(?:db\/tests|e2e|test)\//;
 // Specs in docs/specs/ en docs/template/specs/ (framework §10); `_template.md` en dergelijke tellen niet.
 export const SPEC_BESTAND = /^docs\/(?:template\/)?specs\/[^_/][^/]*\.md$/;
-export const ADR_STATUS = /^Status:\s*(voorgesteld|geaccepteerd|vervangen door \d{4}|vervallen)\b/m;
+// The ADR status line in Dutch or English (spec english-conversion-expand/AC-8); group 1 is the raw status, with the
+// mandatory number after `vervangen door` or `superseded by`. `adrStatus` gives the canonical Dutch form (decision D2).
+const ADR_WOORDEN = readWords('adrStatus').map((woord) =>
+  canonical('adrStatus', woord) === 'vervangen door' ? `${escape(woord)} \\d{4}` : escape(woord),
+);
+export const ADR_STATUS = new RegExp(`^Status:\\s*(${ADR_WOORDEN.join('|')})\\b`, 'm');
 // Een AC-id als heel woord, met een optioneel voorvoegsel `<naam>/` (groep 1); groep 2 is het id.
 export const AC_ID = /(?<![\w/-])(?:([\w.-]+)\/)?(AC-\d+)(?![\w-])/g;
 
-const STATUS = /^status:\s*(voorstel|goedgekeurd|gebouwd|vervallen)\b/m;
+// The spec status line in Dutch or English plus the legacy `gebouwd`; group 1 is the raw word (AC-8). `eigenaarStatus`
+// gives the canonical Dutch status.
+export const SPEC_STATUS = new RegExp(
+  `^status:\\s*(${longestFirst([...readWords('specStatus'), 'gebouwd']).map(escape).join('|')})\\b`,
+  'm',
+);
 // `built` is no owner status but is refused as `gebouwd` is (spec english-conversion-expand/AC-6, decision D7).
 const GEBOUWD_REGEL = /^status:[ \t]*(?:gebouwd|built)\b[^\n]*$/m;
 // Een id met voorvoegsel als heel woord in een testbestand, zoals `heelWoord` het toetst: de index van één testtekst.
@@ -61,7 +72,7 @@ export function vervallenAcs({ file, text, eigen }, files, read) {
         adr.startsWith(`${map}${nummer}-`) &&
         !adr.slice(map.length).includes('/') &&
         adr.endsWith('.md') &&
-        ADR_STATUS.exec(read(adr) ?? '')?.[1] === 'geaccepteerd',
+        adrStatus(read(adr) ?? '') === 'geaccepteerd',
     );
   return new Set(
     [...text.replaceAll('\r\n', '\n').matchAll(VERVALLEN_AC)]
@@ -75,9 +86,24 @@ export function vervallenAcs({ file, text, eigen }, files, read) {
  * @param {string} text @returns {Eigenaarstatus | undefined}
  */
 export function eigenaarStatus(text) {
-  const status = STATUS.exec(text)?.[1];
+  const ruw = SPEC_STATUS.exec(text)?.[1];
+  const status = ruw === 'gebouwd' ? ruw : canonical('specStatus', ruw ?? '');
   if (status === 'gebouwd' || status === 'goedgekeurd') return 'goedgekeurd';
   return status === 'voorstel' || status === 'vervallen' ? status : undefined;
+}
+
+/**
+ * The canonical Dutch status of an ADR (`geaccepteerd`, `vervangen door 0012`, …) from its Dutch or English status line,
+ * or undefined (spec english-conversion-expand/AC-8, decision D2).
+ * @param {string} text @returns {string | undefined}
+ */
+export function adrStatus(text) {
+  const ruw = ADR_STATUS.exec(text)?.[1];
+  if (ruw === undefined) return undefined;
+  const nummer = / (\d{4})$/.exec(ruw)?.[1];
+  const woord = canonical('adrStatus', nummer === undefined ? ruw : ruw.slice(0, -5));
+  if (woord === undefined) return undefined;
+  return nummer === undefined ? woord : `${woord} ${nummer}`;
 }
 
 /** De letterlijke statusregel als die met `status: gebouwd` begint, anders null. @param {string} text */

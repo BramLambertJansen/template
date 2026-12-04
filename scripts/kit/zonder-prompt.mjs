@@ -1,6 +1,7 @@
 // Spec zonder-prompt (leerpunt #873): een document dat een commando buiten de sandbox "zonder prompt" noemt, klopt met
 // `permissions.allow`, `ask` en `deny` in .claude/settings.json. Aangeroepen vanuit `docsViolations` (check-docs.mjs).
 
+import { adrStatus } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
@@ -17,7 +18,8 @@ const BEREIK = [
   /^\.claude\/(?:rules|agents)\/.+\.md$/,
 ];
 const ADR = /^docs\/(?:template\/)?adr\//;
-const ADR_GELDIG = /^Status:\s*(?:voorgesteld|geaccepteerd)\b/m;
+// An ADR that is proposed or accepted, in Dutch or English (spec english-conversion-expand/AC-8).
+const ADR_GELDIG = new Set(['voorgesteld', 'geaccepteerd']);
 const CLAIM = /(?<![\p{L}\p{N}_-])zonder\s+prompt(?![\p{L}\p{N}_-])/giu;
 const HOOKZIN = /(?<![\p{L}\p{N}_-])(?:rolhek|hooks?)(?![\p{L}\p{N}_-])/iu;
 const ZINSGRENS = /;|[.!?](?=\s)|\n[ \t]*\n/g;
@@ -178,7 +180,7 @@ export function zonderPromptViolations(files, read) {
     .filter((file) => BEREIK.some((re) => re.test(file)))
     .flatMap((file) => {
       const ruw = read(file);
-      return ADR.test(file) && !ADR_GELDIG.test(ruw) ? [] : bestandViolations(file, ruw, regels);
+      return ADR.test(file) && !ADR_GELDIG.has(adrStatus(ruw) ?? '') ? [] : bestandViolations(file, ruw, regels);
     })
     .filter((v) => !gezien.has(v.key) && Boolean(gezien.add(v.key)));
 }
