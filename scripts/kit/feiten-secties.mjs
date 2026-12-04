@@ -3,7 +3,7 @@
 // (gates, migraties, routes, permissies, foutcodes, koppelingen, componenten, tokens) lezen altijd de werkmap; TypeScript en
 // de catalogus laden pas bij hun eigen sectie (test/scripts/feiten-lazy.test.ts).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dekkingVanSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { adrStatus, dekkingVanSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { boomWerkmap } from './ac-dekking.mjs';
 import { VERWIJZING } from './check-roadmap.mjs';
 import { BEWIJS, gates, vereisteChecks, vereisteRegel } from './gates.mjs';
@@ -150,8 +150,8 @@ export async function gereserveerdeAdrNummers() {
 export function adrs(lezer, map = 'docs/adr') {
   return markdownFiles(lezer, map).map((file) => {
     const text = lezer.lees(`${map}/${file}`) ?? '';
-    const status =
-      /^Status:\s*(voorgesteld|geaccepteerd|vervangen door \d{4}|vervallen)\b/m.exec(text)?.[1] ?? 'onbekend';
+    // The canonical Dutch status, also for an English status line (spec english-conversion-expand/AC-8, D2).
+    const status = adrStatus(text) ?? 'onbekend';
     return { nummer: file.slice(0, 4), titel: /^# \d{4} — (.+)$/m.exec(text)?.[1] ?? file, status };
   });
 }

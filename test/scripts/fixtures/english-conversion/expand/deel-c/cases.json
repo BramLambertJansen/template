@@ -1,0 +1,17 @@
+{
+  "specStatus": [
+    ["proposed", "voorstel"],
+    ["approved", "goedgekeurd"],
+    ["withdrawn", "vervallen"]
+  ],
+  "adrStatus": [
+    ["proposed", "voorgesteld"],
+    ["accepted", "geaccepteerd"],
+    ["withdrawn", "vervallen"],
+    ["superseded by 0012", "vervangen door 0012"]
+  ],
+  "unknownSpec": ["accept", "approvedx", "Approved"],
+  "unknownAdr": ["accept", "accepted0012", "Accepted"],
+  "unknownDutchSpec": "goedkeurd",
+  "unknownDutchAdr": "geaccepteerdx"
+}

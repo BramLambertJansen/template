@@ -88,6 +88,7 @@ import { acIds } from '../../rails/hooks/lib/document-state.mjs';
 import {
   acDekking,
   ADR_STATUS,
+  adrStatus,
   eigenaarStatus,
   gebouwdRegel,
   SPEC_BESTAND,
@@ -124,6 +125,7 @@ export {
   dekt,
   heelWoord,
   SPEC_BESTAND,
+  SPEC_STATUS,
   TESTBESTAND,
   vervallenAcs,
 } from '../../rails/hooks/lib/ac-dekking.mjs';
@@ -131,7 +133,6 @@ export {
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Dekking} Dekking */
 
-export const SPEC_STATUS = /^status:\s*(voorstel|goedgekeurd|gebouwd|vervallen)\b/m;
 // Pakketbeheer-commando's van pnpm zelf, geen scripts uit package.json.
 // Bindende docs waarin alleen `pnpm <script>` getoetst wordt, naast elk .md-bestand in docs/operations/ (spec vereiste-checks).
 const SCRIPT_DOCS = ['docs/framework.md', 'docs/dod.md', 'docs/gouden-pad.md'];
@@ -804,10 +805,10 @@ function vervallenInTemplateViolations(files, read) {
   const adrs = files.filter((file) => file.startsWith(TEMPLATE_ADR_MAP) && adrNumber(file) !== undefined);
   const specs = files.filter((file) => file.startsWith(TEMPLATE_SPEC_MAP) && SPEC_BESTAND.test(file));
   const vervallenAdr = adrs.filter((file) => {
-    const status = ADR_STATUS.exec(read(file))?.[1];
+    const status = adrStatus(read(file));
     return status === 'vervallen' || status?.startsWith('vervangen door ') === true;
   });
-  const vervallenSpec = specs.filter((file) => SPEC_STATUS.exec(read(file))?.[1] === 'vervallen');
+  const vervallenSpec = specs.filter((file) => eigenaarStatus(read(file)) === 'vervallen');
   return [...vervallenAdr, ...vervallenSpec].map((file) => ({
     key: `docs:${file}:vervallen-in-template`,
     message: `${file}: een vervallen of vervangen document staat niet in docs/template/ (R-CI-06); verhuis levende AC's naar een levende spec en verwijder het, git is de historie`,

@@ -1,0 +1,363 @@
+{
+  "statusSpec": {
+    "concepts": ["specStatus", "adrStatus"],
+    "input": [
+      "---",
+      "status: vervallen # reden",
+      "namespace: vervallen-documenten-weg",
+      "---",
+      "",
+      "# Vervallen titel",
+      "",
+      "Zie `docs/normen-vervallen.md`: dit document is vervallen en het voorstel is goedgekeurd.",
+      "",
+      "```",
+      "status: vervallen",
+      "```"
+    ],
+    "expected": [
+      "---",
+      "status: withdrawn # reden",
+      "namespace: vervallen-documenten-weg",
+      "---",
+      "",
+      "# Vervallen titel",
+      "",
+      "Zie `docs/normen-vervallen.md`: dit document is vervallen en het voorstel is goedgekeurd.",
+      "",
+      "```",
+      "status: vervallen",
+      "```"
+    ]
+  },
+  "statusSpecProposed": {
+    "concepts": ["specStatus"],
+    "input": ["---", "status: voorstel", "namespace: x", "---", "", "Een voorstel dat vervallen is."],
+    "expected": ["---", "status: proposed", "namespace: x", "---", "", "Een voorstel dat vervallen is."]
+  },
+  "statusAdr": {
+    "concepts": ["specStatus", "adrStatus"],
+    "input": [
+      "# 0012 — Demo",
+      "",
+      "Status: vervangen door 0013",
+      "",
+      "Dit ADR is vervangen door een nieuw ADR en niet vervallen.",
+      "namespace: vervangen-door-weg"
+    ],
+    "expected": [
+      "# 0012 — Demo",
+      "",
+      "Status: superseded by 0013",
+      "",
+      "Dit ADR is vervangen door een nieuw ADR en niet vervallen.",
+      "namespace: vervangen-door-weg"
+    ]
+  },
+  "word": {
+    "concepts": [
+      {
+        "pairs": [["beheerder", "manager"]]
+      }
+    ],
+    "input": [
+      "De beheerder keurt.",
+      "## beheerder",
+      "`docs/beheerder.md` en beheerders",
+      "",
+      "```",
+      "beheerder",
+      "```"
+    ],
+    "expected": ["De manager keurt.", "## manager", "`docs/manager.md` en beheerders", "", "```", "beheerder", "```"]
+  },
+  "wordExplicit": {
+    "concepts": [
+      {
+        "pairs": [["beheerder", "manager"]],
+        "form": "word"
+      }
+    ],
+    "input": ["De beheerder keurt.", "## beheerder", "`docs/beheerder.md` en beheerders"],
+    "expected": ["De manager keurt.", "## manager", "`docs/manager.md` en beheerders"]
+  },
+  "heading": {
+    "concepts": [
+      {
+        "pairs": [["Doel", "Goal"]],
+        "form": "heading"
+      }
+    ],
+    "input": [
+      "# Doel",
+      "### Doel:",
+      "**Doel**",
+      "Doel",
+      "Doel:",
+      "",
+      "Het Doel van de functie is Doel.",
+      "Doel van de functie",
+      "- Doel",
+      "### Doel en meer",
+      "`docs/Doel.md`",
+      "#Doel"
+    ],
+    "expected": [
+      "# Goal",
+      "### Goal:",
+      "**Goal**",
+      "Goal",
+      "Goal:",
+      "",
+      "Het Doel van de functie is Doel.",
+      "Doel van de functie",
+      "- Doel",
+      "### Doel en meer",
+      "`docs/Doel.md`",
+      "#Doel"
+    ]
+  },
+  "field": {
+    "concepts": [
+      {
+        "pairs": [
+          ["sjabloon", "template"],
+          ["Herzien:", "Revised:"]
+        ],
+        "form": "field"
+      }
+    ],
+    "input": [
+      "---",
+      "sjabloon: mini",
+      "---",
+      "",
+      "Herzien: 2026-01-01: tekst",
+      "- Herzien: 2026-01-02: tekst",
+      "* sjabloon uit",
+      "1. **Herzien:** tekst",
+      "12. sjabloon",
+      "Zie Herzien: later en het sjabloon midden in de regel.",
+      "`sjabloon: mini`",
+      "  - sjabloonwijziging"
+    ],
+    "expected": [
+      "---",
+      "template: mini",
+      "---",
+      "",
+      "Revised: 2026-01-01: tekst",
+      "- Revised: 2026-01-02: tekst",
+      "* template uit",
+      "1. **Revised:** tekst",
+      "12. template",
+      "Zie Herzien: later en het sjabloon midden in de regel.",
+      "`sjabloon: mini`",
+      "  - sjabloonwijziging"
+    ]
+  },
+  "beforePath": {
+    "concepts": [
+      {
+        "pairs": [["Toets:", "Test:"]],
+        "form": "beforePath"
+      }
+    ],
+    "input": [
+      "Toets: `test/a.test.ts`",
+      "Toets:",
+      "`test/b.test.ts`",
+      "Toets: zonder pad",
+      "Toets: tekst `test/c.test.ts`",
+      "`test/d.test.ts` Toets:",
+      "Zie Toets: in de tekst."
+    ],
+    "expected": [
+      "Test: `test/a.test.ts`",
+      "Test:",
+      "`test/b.test.ts`",
+      "Toets: zonder pad",
+      "Toets: tekst `test/c.test.ts`",
+      "`test/d.test.ts` Toets:",
+      "Zie Toets: in de tekst."
+    ]
+  },
+  "afterPath": {
+    "concepts": [
+      {
+        "pairs": [["(nieuw)", "(new)"]],
+        "form": "afterPath"
+      }
+    ],
+    "input": [
+      "`test/a.test.ts` (nieuw)",
+      "`test/b.test.ts`",
+      "(nieuw)",
+      "(nieuw) `test/c.test.ts`",
+      "Zonder pad (nieuw) in de tekst.",
+      "`test/d.test.ts` tekst (nieuw)",
+      "`test/e.test.ts`",
+      "",
+      "(nieuw)"
+    ],
+    "expected": [
+      "`test/a.test.ts` (new)",
+      "`test/b.test.ts`",
+      "(new)",
+      "(nieuw) `test/c.test.ts`",
+      "Zonder pad (nieuw) in de tekst.",
+      "`test/d.test.ts` tekst (nieuw)",
+      "`test/e.test.ts`",
+      "",
+      "(nieuw)"
+    ]
+  },
+  "unknownForm": {
+    "words": {
+      "cfg": {
+        "pairs": [["alfa", "alpha"]],
+        "form": "bogus"
+      }
+    },
+    "rows": [["alfa", "alpha"]],
+    "message": "bilingual table: cfg has unknown form \"bogus\""
+  },
+  "knownForms": {
+    "words": {
+      "wordC": {
+        "pairs": [["een", "one"]]
+      },
+      "wordExplicitC": {
+        "pairs": [["twee", "two"]],
+        "form": "word"
+      },
+      "statusC": {
+        "pairs": [["drie", "three"]],
+        "form": "status",
+        "document": "spec"
+      },
+      "headingC": {
+        "pairs": [["vier", "four"]],
+        "form": "heading"
+      },
+      "fieldC": {
+        "pairs": [["vijf", "five"]],
+        "form": "field"
+      },
+      "beforePathC": {
+        "pairs": [["zes", "six"]],
+        "form": "beforePath"
+      },
+      "afterPathC": {
+        "pairs": [["zeven", "seven"]],
+        "form": "afterPath"
+      }
+    },
+    "rows": [
+      ["een", "one"],
+      ["twee", "two"],
+      ["drie", "three"],
+      ["vier", "four"],
+      ["vijf", "five"],
+      ["zes", "six"],
+      ["zeven", "seven"]
+    ]
+  },
+  "tie": {
+    "flags": {
+      "words": {
+        "cfg": {
+          "pairs": [
+            ["--zonder-codeql", "--without-codeql"],
+            ["--datum", "--date"],
+            ["--alle", "--all"]
+          ]
+        }
+      },
+      "rows": [["`--zonder-codeql`, `--datum`, `--alle`", "`--without-codeql`, `--date`, `--all`"]],
+      "crossed": [
+        ["--datum", "--all"],
+        ["--alle", "--date"],
+        ["--zonder-codeql", "--all"]
+      ]
+    },
+    "slash": {
+      "rows": [["`--basis` / `--sinds`", "`--base` / `--since`"]],
+      "aligned": [
+        ["--basis", "--base"],
+        ["--sinds", "--since"]
+      ],
+      "crossed": [["--basis", "--since"]]
+    },
+    "unequal": {
+      "rows": [
+        ["`--x`, `--y`", "`--p`"],
+        ["`--m, --n`", "`--q`, `--r`"]
+      ],
+      "tied": [
+        ["--y", "--p"],
+        ["--x", "--p"],
+        ["--n", "--r"],
+        ["--m", "--q"]
+      ]
+    }
+  },
+  "statusOtherKind": {
+    "adrKeepsSpecWord": {
+      "concepts": ["specStatus", "adrStatus"],
+      "input": ["# 0012 — X", "", "Status: voorstel"],
+      "expected": ["# 0012 — X", "", "Status: voorstel"]
+    },
+    "specKeepsAdrWord": {
+      "concepts": ["specStatus", "adrStatus"],
+      "input": ["---", "status: voorgesteld", "namespace: x", "---"],
+      "expected": ["---", "status: voorgesteld", "namespace: x", "---"]
+    },
+    "specWithdrawn": {
+      "concepts": ["specStatus", "adrStatus"],
+      "input": ["---", "status: vervallen", "namespace: x", "---"],
+      "expected": ["---", "status: withdrawn", "namespace: x", "---"]
+    },
+    "adrWithdrawn": {
+      "concepts": ["specStatus", "adrStatus"],
+      "input": ["# 0012 — X", "", "Status: vervallen"],
+      "expected": ["# 0012 — X", "", "Status: withdrawn"]
+    }
+  },
+  "crlf": {
+    "concepts": ["specStatus"],
+    "input": ["---", "status: voorstel", "namespace: x", "---", ""],
+    "expected": ["---", "status: proposed", "namespace: x", "---", ""]
+  },
+  "statusNoDocument": {
+    "words": {
+      "cfg": {
+        "pairs": [["alfa", "alpha"]],
+        "form": "status"
+      }
+    },
+    "rows": [["alfa", "alpha"]],
+    "message": "bilingual table: cfg has form \"status\" but unknown document \"undefined\""
+  },
+  "statusUnknownDocument": {
+    "words": {
+      "cfg": {
+        "pairs": [["alfa", "alpha"]],
+        "form": "status",
+        "document": "bogus"
+      }
+    },
+    "rows": [["alfa", "alpha"]],
+    "message": "bilingual table: cfg has form \"status\" but unknown document \"bogus\""
+  },
+  "documentWithoutStatus": {
+    "words": {
+      "cfg": {
+        "pairs": [["alfa", "alpha"]],
+        "document": "spec"
+      }
+    },
+    "rows": [["alfa", "alpha"]],
+    "message": "bilingual table: cfg has document \"spec\" but form is not \"status\""
+  }
+}

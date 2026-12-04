@@ -13,12 +13,7 @@
     },
     {
       "literal": "Status:",
-      "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Status:",
-      "file": "scripts/kit/zonder-prompt.mjs",
+      "file": "scripts/kit/g2-copy.mjs",
       "class": "document"
     },
     {
@@ -103,7 +98,7 @@
     },
     {
       "literal": "vervallen",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -117,18 +112,43 @@
       "class": "document"
     },
     {
+      "literal": "vervallen",
+      "file": "scripts/kit/feiten-tekst.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/foutcode-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/normen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/spec-koppen.mjs",
+      "class": "document"
+    },
+    {
       "literal": "voorgesteld",
       "file": "rails/hooks/lib/document-state.mjs",
       "class": "document"
     },
     {
       "literal": "voorgesteld",
-      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "voorgesteld",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorgesteld",
+      "file": "rails/hooks/lib/task-authority.mjs",
       "class": "document"
     },
     {
@@ -153,7 +173,12 @@
     },
     {
       "literal": "geaccepteerd",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geaccepteerd",
+      "file": "scripts/kit/feiten-tekst.mjs",
       "class": "document"
     },
     {
@@ -178,7 +203,7 @@
     },
     {
       "literal": "vervangen door",
-      "file": "scripts/kit/feiten-secties.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -842,11 +867,6 @@
       "class": "document"
     },
     {
-      "literal": "voorgesteld",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
       "literal": "voorstel",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
@@ -888,11 +908,6 @@
     },
     {
       "literal": "gebouwd",
-      "file": "rails/hooks/lib/task-authority.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorgesteld",
       "file": "rails/hooks/lib/task-authority.mjs",
       "class": "document"
     },
@@ -1522,11 +1537,6 @@
       "class": "document"
     },
     {
-      "literal": "geaccepteerd",
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "class": "document"
-    },
-    {
       "literal": "goedgekeurd",
       "file": "scripts/kit/feiten-tekst.mjs",
       "class": "document"
@@ -1538,11 +1548,6 @@
     },
     {
       "literal": "lijst",
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "vervallen",
       "file": "scripts/kit/feiten-tekst.mjs",
       "class": "document"
     },
@@ -1583,11 +1588,6 @@
     },
     {
       "literal": "foutcode",
-      "file": "scripts/kit/foutcode-status.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "vervallen",
       "file": "scripts/kit/foutcode-status.mjs",
       "class": "document"
     },
@@ -2572,11 +2572,6 @@
       "class": "document"
     },
     {
-      "literal": "vervallen",
-      "file": "scripts/kit/spec-koppen.mjs",
-      "class": "document"
-    },
-    {
       "literal": "### Bij een update",
       "file": "scripts/kit/template-release.mjs",
       "class": "document"
@@ -3167,27 +3162,7 @@
       "class": "document"
     },
     {
-      "literal": "geaccepteerd",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
       "literal": "goedgekeurd",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "vervallen",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "vervangen door",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "voorgesteld",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },

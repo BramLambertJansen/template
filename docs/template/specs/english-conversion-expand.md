@@ -75,6 +75,12 @@ and most future-proof for the framework and the template; the merge of this corr
     `test/rails/samenhang-checks-rollen.test.ts`, `test/scripts/bewaking.test.ts`,
     `test/hooks/rolhek-template-specs.test.ts`, `test/hooks/rolhek-merge-woord.test.ts` and
     `test/rails/eslint-route.test.ts`; a further test found later goes to the owner;
+  - deel C: `test/scripts/g2-copy.test.ts` runs its AC-3 cases on formless copies of `specStatus` and `adrStatus`,
+    because deel C gives both `form: 'status'` (D15); AC-3 holds for a concept without form (AC-32);
+  - deel C: the recall test of `test/scripts/parser-keywords-forms.test.ts` counts a keyword of the frozen audit as
+    covered when the file imports `rails/hooks/lib/bilingual.mjs`, directly or through one module that imports it, and
+    an entry of that table holds it and the file no longer holds it as a literal, because a reader
+    takes its words from the table ("Rules for every part"); the frozen audit and its counts stay as they are;
   - no other part changes an existing test. The spec templates and their three pinning tests move together in phase 6
     (deel D, Randgevallen "Spec templates").
 - D18 names invented by testers are adopted: `scripts/kit/old-rids.mjs` exporting `oldRidsViolations(root)` (deel K),
@@ -204,9 +210,13 @@ n.v.t. — no database and no migration. Repository files:
   Each later part adds the concepts it reads, with their glossary rows, in its own PR. "Tied kinds" are the rename-map
   kinds a concept may name: `config-key`, `config-value`, `cli-flag`, `subcommand`, `label` and, from deel G, PR 2,
   `cli-value` (D25); `rid-prefix` is not a tied kind.
-- Deel C extends the concept shape to `{ pairs, kind?, form?, variants? }` (D15). `form` is one of:
+- Deel C extends the concept shape to `{ pairs, kind?, form?, document?, variants? }` (D15). `form` is one of:
   - `word` (the default): a whole word anywhere outside fenced code, as `g2Copy` does today;
-  - `status`: only the value of the status line that `documentInfo` in `rails/hooks/lib/document-state.mjs` reads;
+  - `status`: only the value of the status line that `documentInfo` in `rails/hooks/lib/document-state.mjs` reads (the
+    first `status:` line in the front matter, or the first `Status:` line in the first six lines after a `# NNNN — `
+    title), and only in the document kind the concept names in `document` (`spec` or `adr`), so a
+    copy never turns an ADR status that is a spec word, or the reverse, into a valid one (review of deel C); a
+    `status` concept without a known `document` is red in `bilingual-table`;
   - `heading`: only the whole text of a line that is an ATX heading (`#` to `######` and a space), a bold line
     (`**…**`) or a bare line, each with an optional trailing colon;
   - `field`: only at the start of a line, of a list item (after `- `, `* ` or `<n>. ` and an optional `**`), or as a
@@ -216,7 +226,7 @@ n.v.t. — no database and no migration. Repository files:
   - `roadmapRef`: only inside `fase <n>`, `fase <n>, stuk <n>`, `uit fase <n>` and `roadmap stuk <n>` (deel E).
   `variants` is a list of `[variant, english]`: `canonical` maps the variant to the Dutch word of the pair whose English
   is `english`, `alternation` includes it, `g2Copy` never writes it, and it needs no glossary row or rename-map entry.
-  `specStatus` and `adrStatus` get `form: 'status'` in deel C.
+  `specStatus` and `adrStatus` get `form: 'status'` in deel C, with `document: 'spec'` and `document: 'adr'`.
 - `.kit/rename-map.json`: each part adds the entries of a tied kind that it makes readable, with state `both`, except
   `label` (D20). No entry is renamed in phase 2.
 - `.kit/parser-keywords.json` (deel A): class corrections the inventory found: `werkmapNegeer` is `config`, `soort:` in
@@ -341,7 +351,9 @@ name. They replace the hand-written stand-ins of the tester. The tests never cal
     docs/glossary.md`; `bilingual table: <concept> has "<word>" twice`; `bilingual table: <concept> pair "<word>" has
     the same Dutch and English`; `bilingual table: <concept> pair "<dutch>" / "<english>" has no rename map entry of kind
     <kind> in state both`; `bilingual table: rename map entry <kind> <old> in state both is in no concept`.
-  - deel C: `bilingual table: <concept> has unknown form "<form>"`; deel E:
+  - deel C: `bilingual table: <concept> has unknown form "<form>"`; `bilingual table: <concept> has form "status" but
+    unknown document "<document>"`; `bilingual table: <concept> has document "<document>" but form is not "status"`;
+    deel E:
     `bilingual table: <concept> variant "<variant>" has no pair with English "<english>"`.
   - deel D and E (D23): `<file>: key "sjabloon" and "template" both present`; `<file>: heading "<dutch>" and
     "<english>" both present`, where each heading is written with its own `#` prefix.
@@ -409,12 +421,12 @@ Deel C — statuses everywhere else, concept forms
   `status: goedgekeurd`), `foutcode-status` and `zonder-prompt` read them, then each gives the same result as for the
   Dutch statuses, with list rows showing the canonical Dutch status (D2); an unknown English status (`accept`) is
   refused as an unknown Dutch one is, with the raw word in the existing message. Toets:
-  `test/rails/expand-statuses.test.ts` (nieuw)
+  `test/rails/expand-statuses.test.ts`
 - **english-conversion-expand/AC-9** — Given a copy of `docs/template/specs` and `docs/template/adr` made with
   `g2Copy` for `specStatus` and `adrStatus` (form `status`, so only status lines change), when `check-docs` and
   `feiten.mjs specs` and `adr` run on the Dutch base and English head, on the English base and head, and on the Dutch
   base and head, then their results are equal after canonicalising the violation keys; the `check-docs` runs use a
-  temporary repository whose `origin/main` is the base commit. Toets: `test/rails/expand-statuses.test.ts` (nieuw)
+  temporary repository whose `origin/main` is the base commit. Toets: `test/rails/expand-statuses.test.ts`
 - **english-conversion-expand/AC-32** — Given concepts with each `form` of Datawijzigingen, when `g2Copy` runs, then it
   substitutes a word only in the position of its form: a `status` word only in the status line (not in
   `namespace: vervallen-documenten-weg`, a path such as `docs/normen-vervallen.md` or prose), a `heading` word only as
@@ -424,7 +436,7 @@ Deel C — statuses everywhere else, concept forms
   (on ` / ` and `, ` outside code spans) into the same number of items ties a pair only when its Dutch word is in item
   i of the Dutch cell and its English word in item i of the English cell, so `--datum` / `--all` in the row of
   `--zonder-codeql`, `--datum`, `--alle` is red; a row whose cells split unequally ties as before. Toets:
-  `test/scripts/bilingual-form.test.ts` (nieuw)
+  `test/scripts/bilingual-form.test.ts`
 
 Deel D — spec and ADR document words
 
