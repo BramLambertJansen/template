@@ -77,6 +77,10 @@ and most future-proof for the framework and the template; the merge of this corr
     `test/rails/eslint-route.test.ts`; a further test found later goes to the owner;
   - deel C: `test/scripts/g2-copy.test.ts` runs its AC-3 cases on formless copies of `specStatus` and `adrStatus`,
     because deel C gives both `form: 'status'` (D15); AC-3 holds for a concept without form (AC-32);
+  - deel C: the recall test of `test/scripts/parser-keywords-forms.test.ts` counts a keyword of the frozen audit as
+    covered when the file imports `rails/hooks/lib/bilingual.mjs`, directly or through one module that imports it, and
+    an entry of that table holds it, because a reader
+    takes its words from the table ("Rules for every part"); the frozen audit and its counts stay as they are;
   - no other part changes an existing test. The spec templates and their three pinning tests move together in phase 6
     (deel D, Randgevallen "Spec templates").
 - D18 names invented by testers are adopted: `scripts/kit/old-rids.mjs` exporting `oldRidsViolations(root)` (deel K),
