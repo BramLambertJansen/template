@@ -1,0 +1,33 @@
+{
+  "dutchHead": "Hoe (geen norm):",
+  "englishHeads": [
+    "How (not a norm)",
+    "How (not a norm):",
+    "## How (not a norm)",
+    "### How (not a norm)",
+    "**How (not a norm)**",
+    "**How (not a norm):**"
+  ],
+  "normWords": [
+    ["may-not", "- A handler may not look up the user itself."],
+    ["may-not", "- Handlers MAY NOT look up the user."],
+    ["may-not", "- A handler may\n  not look up the user."],
+    ["exclusively", "- Use it exclusively via `src/api/app.ts`."],
+    ["exclusively", "- Exclusively via `src/api/app.ts`."],
+    ["nooit", "- Roep `x` nooit aan."],
+    ["never", "- Never call `x`."],
+    ["mag-niet", "- Een handler mag niet zelf zoeken."],
+    ["uitsluitend", "- Uitsluitend via `x`."],
+    ["only", "- Only via `src/api/app.ts`."],
+    ["must", "- Handlers must be thin."],
+    ["mandatory", "- A race test is mandatory."]
+  ],
+  "descriptive": [
+    "- A required check runs on every pull request.",
+    "- The gate requires a reviewer.",
+    "- Required checks are listed in the ruleset.",
+    "- The mayor may notice the change."
+  ],
+  "fencedBody": "```\nexclusively\n```",
+  "afterSection": "## Elders\n\n- Exclusively via `x`; may not change.\n"
+}

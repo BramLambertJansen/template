@@ -1,0 +1,23 @@
+{
+  "contains": [
+    "## Goal",
+    "## Data changes (with grants)",
+    "## Acceptance criteria",
+    "n/a — geen rollen.",
+    "`src/web/lijst.tsx` (not yet built)",
+    "Test: `test/corp.test.ts`",
+    "Test: `test/corp.test.ts` (new)",
+    "Test: `test/corp.test.ts`\n  (example)",
+    "`src/web/oud.tsx` (withdrawn)"
+  ],
+  "absent": [
+    "## Doel",
+    "## Acceptatiecriteria",
+    "Toets:",
+    "(nieuw)",
+    "(voorbeeld)",
+    "(vervallen)",
+    "(nog niet gebouwd)"
+  ],
+  "quoted": "Randgevallen \"Double run\""
+}
