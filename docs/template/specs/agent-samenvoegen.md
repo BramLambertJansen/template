@@ -108,7 +108,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   `blame`, `ls-files`, `grep` blijft vrij. `.claude/settings.json` houdt `deny` voor `Bash(gh pr merge*)`,
   onder meer `Bash(gh api */merge*)`, `Bash(gh api */auto*merge*)` en `Bash(gh api *mergePullRequest*)` (agent-recepten/AC-9),
   `ask` voor `Bash(pnpm pr:merge *)`, `pnpm pr:merge *` in `sandbox.excludedCommands`, en geen `allow`-regel met
-  `pr:merge`. Toets: `test/hooks/rolhek-pr-merge.test.ts`
+  `pr:merge`. Toets: `test/hooks/rolhek-pr-merge.test.ts`.
 - **agent-samenvoegen/AC-10** — Een externe
   reviewdienst is geen voorwaarde: `beoordeelMerge` leest geen reacties, check-suites, reviews, inline-commentaar of
   branch-PR's, en een 👀 of een samenvatting (ook met open punten) van een reviewbot geeft geen reden. `slotRegels(nummer,

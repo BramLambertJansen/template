@@ -226,7 +226,7 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
 | Rolgebonden weigering (een subagent mag niet pushen) | Niet getoetst: de check toetst als hoofdsessie | — |
 | Dezelfde melding twee keer in één bestand | Eén melding per sleutel | — |
 | Rolhek-deny én een deny-patroon (bv. `gh pr merge 1`) | Alleen de melding van het rolhek | — |
-| `gh api` met `/merge` in een branchnaam, titel of body (bv. `-f head=fix/merge-x`) | Valt onder `*/merge*`: geweigerd; kies een andere naam (AC-9; het rolhek weigert dit niet) | — |
+| `gh api` met `/merge` in een branchnaam, titel of body (bv. `-f head=fix/merge-x`) | Valt onder `*/merge*`: geweigerd; kies een andere naam (AC-9; bij `-f head=fix/merge-x` weigert het rolhek niet, wel bij `merge` gevolgd door een spatie, `/`, `,`, `}` of het einde, WS-04) | — |
 | `pulls/<nr>/ccr/auto_merge` | Geen REST-endpoint van GitHub maar de route van de cloudproxy; `*/auto*merge*` dekt hem en elk vergelijkbaar pad (AC-9) | — |
 | GraphQL `createCheckRun`, `addPullRequestReview`, `submitPullRequestReview` of `-F query=@bestand` | Geen deny-regel, ook niet vóór AC-9; het rolhek is de grens | — |
 
