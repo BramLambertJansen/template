@@ -1,0 +1,59 @@
+{
+  "row": {
+    "naam": "proef",
+    "soort": "hook",
+    "spec": "docs/template/specs/x.md",
+    "rids": ["R-WEB-01"],
+    "start": "2026-11-01",
+    "eind": "2026-11-10",
+    "drempel": { "hard": "no hits", "aanpassen": "fewer than 5 hits", "verwijderen": "more than 20 hits" },
+    "aangepast": 0
+  },
+  "cases": [
+    { "name": "a row that did not change", "base": {}, "head": {}, "violation": false },
+    { "name": "a row that is new on the head", "base": null, "head": {}, "violation": false },
+    {
+      "name": "a lint-rule row that did not change",
+      "base": { "soort": "lintregel" },
+      "head": { "soort": "lintregel" },
+      "violation": false
+    },
+    {
+      "name": "a threshold change with the adjusted counter raised",
+      "base": {},
+      "head": {
+        "drempel": { "hard": "no hits", "aanpassen": "fewer than 9 hits", "verwijderen": "more than 20 hits" },
+        "aangepast": 1
+      },
+      "violation": false
+    },
+    {
+      "name": "an end date later than on the merge-base without an adjustment",
+      "base": {},
+      "head": { "eind": "2026-11-12" },
+      "violation": true
+    },
+    {
+      "name": "a threshold change without raising the adjusted counter",
+      "base": {},
+      "head": {
+        "drempel": { "hard": "no hits", "aanpassen": "fewer than 9 hits", "verwijderen": "more than 20 hits" }
+      },
+      "violation": true
+    },
+    {
+      "name": "an adjusted counter without another threshold",
+      "base": {},
+      "head": { "aangepast": 1 },
+      "violation": true
+    },
+    {
+      "name": "a second adjustment of a row that was adjusted already",
+      "base": { "aangepast": 1 },
+      "head": { "aangepast": 1, "eind": "2026-11-12" },
+      "violation": true
+    },
+    { "name": "an unknown kind", "base": {}, "head": { "soort": "magie" }, "violation": true },
+    { "name": "a window of more than fourteen days", "base": null, "head": { "eind": "2026-11-20" }, "violation": true }
+  ]
+}

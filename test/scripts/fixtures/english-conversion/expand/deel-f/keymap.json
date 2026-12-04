@@ -1,0 +1,47 @@
+{
+  "keys": {
+    "paden": "paths",
+    "onderhoud": "maintenance",
+    "goedkeurders": "approvers",
+    "werkmapNegeer": "worktreeIgnore",
+    "leerpunt": "lesson",
+    "testpaden": "testPaths",
+    "gegenereerd": "generated",
+    "migraties": "migrations",
+    "mcpLezen": "mcpReadOnly",
+    "schrijfrecht": "writeAccess",
+    "zelfladend": "selfLoading"
+  },
+  "rowKeys": {
+    "schrijven": "write",
+    "besluit": "decision"
+  },
+  "rowValues": {
+    "vrij": "free",
+    "voorReview": "beforeReview",
+    "altijdVragen": "alwaysAsk",
+    "eigenaar": "owner",
+    "besluit-pr": "decision-pr"
+  },
+  "mergeValues": {
+    "eigenaar": "owner",
+    "niet-kritiek": "non-critical"
+  },
+  "actorValues": {
+    "hoofdsessie": "main-session"
+  },
+  "shadowKeys": {
+    "naam": "name",
+    "soort": "kind",
+    "eind": "end",
+    "drempel": "threshold",
+    "aangepast": "adjusted"
+  },
+  "shadowThresholdKeys": {
+    "aanpassen": "adjust",
+    "verwijderen": "remove"
+  },
+  "shadowValues": {
+    "lintregel": "lint-rule"
+  }
+}

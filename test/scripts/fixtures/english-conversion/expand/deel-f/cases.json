@@ -1,0 +1,324 @@
+{
+  "configPatch": {
+    "mcpLezen": ["mcp__demo__read"]
+  },
+  "existing": ["test/rails/bestaand.test.ts"],
+  "committed": ["db/migrations/20260101000000_basis.sql"],
+  "decisions": [
+    {
+      "name": "a developer writes a generated file",
+      "agent": "developer",
+      "tool": "Write",
+      "file": "db/schema.snapshot.sql"
+    },
+    {
+      "name": "the main session writes a generated file",
+      "tool": "Write",
+      "file": "src/web/routeTree.gen.ts"
+    },
+    {
+      "name": "a developer writes a committed migration",
+      "agent": "developer",
+      "tool": "Write",
+      "file": "db/migrations/20260101000000_basis.sql"
+    },
+    {
+      "name": "a tester writes an existing test",
+      "agent": "tester",
+      "tool": "Write",
+      "file": "test/rails/bestaand.test.ts"
+    },
+    {
+      "name": "a tester writes a new test",
+      "agent": "tester",
+      "tool": "Write",
+      "file": "test/rails/nieuw.test.ts"
+    },
+    {
+      "name": "a tester writes source code",
+      "agent": "tester",
+      "tool": "Write",
+      "file": "src/web/pagina.ts"
+    },
+    {
+      "name": "an architect writes source code",
+      "agent": "architect",
+      "tool": "Write",
+      "file": "src/web/pagina.ts"
+    },
+    {
+      "name": "an architect writes a spec",
+      "agent": "architect",
+      "tool": "Write",
+      "file": "docs/template/specs/nieuw.md"
+    },
+    {
+      "name": "a developer writes a gate path",
+      "agent": "developer",
+      "tool": "Write",
+      "file": "docs/roadmap.md"
+    },
+    {
+      "name": "a developer writes a before-review path",
+      "agent": "developer",
+      "tool": "Write",
+      "file": "scripts/kit/nieuw.mjs"
+    },
+    {
+      "name": "a developer writes an always-ask path",
+      "agent": "developer",
+      "tool": "Write",
+      "file": "package.json"
+    },
+    {
+      "name": "the main session writes an always-ask path",
+      "tool": "Write",
+      "file": "package.json"
+    },
+    {
+      "name": "the main session writes a before-review path",
+      "tool": "Write",
+      "file": "scripts/kit/nieuw.mjs"
+    },
+    {
+      "name": "a developer writes a free path",
+      "agent": "developer",
+      "tool": "Write",
+      "file": "src/web/pagina.ts"
+    },
+    {
+      "name": "a read-only MCP tool of the allow list",
+      "tool": "mcp__demo__read"
+    },
+    {
+      "name": "a read-only MCP tool of the allow list for a subagent",
+      "agent": "developer",
+      "tool": "mcp__demo__read"
+    },
+    {
+      "name": "an MCP tool outside the allow list",
+      "agent": "developer",
+      "tool": "mcp__demo__write"
+    },
+    {
+      "name": "a developer copies into the git directory",
+      "agent": "developer",
+      "tool": "Bash",
+      "command": "cp x .git/hooks/pre-commit"
+    },
+    {
+      "name": "a developer restores a hook file",
+      "agent": "developer",
+      "tool": "Bash",
+      "command": "git checkout main -- .claude/hooks/effect.mjs"
+    },
+    {
+      "name": "a developer restores the whole tree",
+      "agent": "developer",
+      "tool": "Bash",
+      "command": "git restore ."
+    },
+    {
+      "name": "a developer restores the lefthook file",
+      "agent": "developer",
+      "tool": "Bash",
+      "command": "git restore --source=main lefthook.yml"
+    },
+    {
+      "name": "the main session copies into the hooks",
+      "tool": "Bash",
+      "command": "cp /tmp/x .claude/hooks/effect.mjs"
+    },
+    {
+      "name": "a developer lists files",
+      "agent": "developer",
+      "tool": "Bash",
+      "command": "ls src"
+    }
+  ],
+  "protected": [
+    {
+      "key": "zelfladend",
+      "name": "an English-only self-loading list still refuses a git-directory write for a developer",
+      "agent": "developer",
+      "tool": "Bash",
+      "command": "cp x .git/hooks/pre-commit",
+      "expect": "deny"
+    },
+    {
+      "key": "zelfladend",
+      "name": "an English-only self-loading list still refuses a hook-file restore for a developer",
+      "agent": "developer",
+      "tool": "Bash",
+      "command": "git checkout main -- .claude/hooks/effect.mjs",
+      "expect": "deny"
+    },
+    {
+      "key": "zelfladend",
+      "name": "an English-only self-loading list still asks the main session",
+      "tool": "Bash",
+      "command": "cp /tmp/x .claude/hooks/effect.mjs",
+      "expect": "ask"
+    },
+    {
+      "key": "gegenereerd",
+      "name": "an English-only generated list still refuses a generated file",
+      "agent": "developer",
+      "tool": "Write",
+      "file": "db/schema.snapshot.sql",
+      "expect": "deny"
+    },
+    {
+      "key": "gegenereerd",
+      "name": "an English-only generated list still refuses a generated file for the main session",
+      "tool": "Write",
+      "file": "src/web/routeTree.gen.ts",
+      "expect": "deny"
+    },
+    {
+      "key": "migraties",
+      "name": "an English-only migrations list still refuses a committed migration",
+      "agent": "developer",
+      "tool": "Write",
+      "file": "db/migrations/20260101000000_basis.sql",
+      "expect": "deny"
+    },
+    {
+      "key": "testpaden",
+      "name": "an English-only test-path list still protects an existing test",
+      "agent": "tester",
+      "tool": "Write",
+      "file": "test/rails/bestaand.test.ts",
+      "expect": "deny"
+    },
+    {
+      "key": "schrijfrecht",
+      "name": "an English-only write-access list still refuses a tester outside its paths",
+      "agent": "tester",
+      "tool": "Write",
+      "file": "src/web/pagina.ts",
+      "expect": "deny"
+    },
+    {
+      "key": "mcpLezen",
+      "name": "an English-only MCP list still refuses a tool outside it",
+      "agent": "developer",
+      "tool": "mcp__demo__write",
+      "expect": "deny"
+    },
+    {
+      "key": "paden",
+      "name": "an English-only path table still refuses an always-ask path for a developer",
+      "agent": "developer",
+      "tool": "Write",
+      "file": "package.json",
+      "expect": "deny"
+    }
+  ],
+  "protectPaths": [
+    "AGENTS.md",
+    "docs/framework.md",
+    "docs/roadmap.md",
+    "docs/template/specs/nieuw.md",
+    "docs/adr/0001-x.md",
+    "src/core/api/auth/x.ts",
+    "src/core/api/db/x.ts",
+    "rails/hooks/lib/nieuw.mjs",
+    "scripts/kit/nieuw.mjs",
+    ".claude/gates.json",
+    ".claude/settings.json",
+    ".github/workflows/ci.yml",
+    "package.json",
+    "pnpm-lock.yaml",
+    "test/rails/nieuw.test.ts",
+    "src/web/pagina.ts",
+    "docs/operations/x.md"
+  ],
+  "docs": [
+    {
+      "name": "the real gates file",
+      "patch": {},
+      "expect": null
+    },
+    {
+      "name": "a worktree-ignore path outside .claude",
+      "patch": {
+        "werkmapNegeer": ["../buiten"]
+      },
+      "expect": "docs:werkmapNegeer:"
+    },
+    {
+      "name": "an empty lesson account list",
+      "patch": {
+        "leerpunt": {
+          "accounts": []
+        }
+      },
+      "expect": "docs:gates:leerpunt-accounts"
+    },
+    {
+      "name": "a maintenance repository that differs from the template repository",
+      "patch": {
+        "onderhoud": {
+          "repository": "acme/anders"
+        }
+      },
+      "expect": "docs:gates:template-onderhoud",
+      "wholeOnly": true
+    },
+    {
+      "name": "an empty approver list",
+      "patch": {
+        "goedkeurders": []
+      },
+      "expect": "docs:spiegel:codeowners",
+      "wholeOnly": true
+    },
+    {
+      "name": "a write-access glob that overlaps a gate",
+      "patch": {
+        "schrijfrecht": {
+          "architect": ["src/core/**"],
+          "tester": [],
+          "reviewer": [],
+          "docs": [],
+          "developer": ["**"]
+        }
+      },
+      "expect": "docs:schrijfrecht:architect:"
+    },
+    {
+      "name": "a valid maintenance repository",
+      "patch": {
+        "onderhoud": {
+          "repository": "BramLambertJansen/template"
+        }
+      },
+      "expect": null,
+      "wholeOnly": true
+    },
+    {
+      "name": "a valid approver list",
+      "patch": {
+        "goedkeurders": ["bramlambertjansen"]
+      },
+      "expect": null
+    }
+  ],
+  "merge": [
+    "AGENTS.md",
+    "docs/framework.md",
+    "docs/template/specs/nieuw.md",
+    "src/web/pagina.ts",
+    "db/migrations/20260101000000_basis.sql",
+    "src/core/api/auth/x.ts",
+    "rails/hooks/lib/nieuw.mjs",
+    "scripts/kit/nieuw.mjs",
+    "docs/operations/x.md",
+    "CHANGELOG.md"
+  ],
+  "appRepository": "acme/sjabloon",
+  "templateRepository": "BramLambertJansen/template",
+  "approver": "bramlambertjansen",
+  "worktreeIgnore": [".claude/launch.json", ".claude/routines/"]
+}
