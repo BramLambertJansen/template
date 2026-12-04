@@ -586,7 +586,7 @@ Deel G — CLI flags and subcommands
   --base` is not rewritten, the lists and the refusal message stay Dutch and byte-equal, and the English allowed set is
   exactly the Dutch one (A6). `scripts/kit/recept-rolhek.mjs` runs documented commands through the same `decide` and
   is covered by it. The issue-label allow-list (`LEERPUNT` in `rolhek.mjs`) stays Dutch-only (D20). This is deel G,
-  PR 1, on `main` before any script accepts an English flag (D14). Toets: `test/hooks/expand-cli-gate.test.ts` (nieuw)
+  PR 1, on `main` before any script accepts an English flag (D14). Toets: `test/hooks/expand-cli-gate.test.ts`
 - **english-conversion-expand/AC-35** — Given a subcommand or flag in English, when a script writes a result file,
   a JSON key or a state value, then it uses the canonical Dutch word: `nieuwe-app.mjs ports` then `db-proof` finds
   `.template/nieuwe-app-poorten.json`, `feiten.mjs migrations` prints the key `migraties`, `bijhalen.mjs follow` stores

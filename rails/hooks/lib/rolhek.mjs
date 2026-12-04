@@ -7,7 +7,7 @@ import path from 'node:path';
 import { gitSubcommand, globTekstRegex, heredocsBeide, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
 import { gebouwdRegel } from './ac-dekking.mjs';
-import { canonical } from './bilingual.mjs';
+import { canonical, conceptOf } from './bilingual.mjs';
 import { A4_MELDING, archiefBron, beslisOvergang, documentInfo, documentKind, isArchief, isHerschrijving } from './document-state.mjs';
 import { canRecordStatus } from './task-authority.mjs';
 import { automaticRunner } from './runner-authority.mjs';
@@ -130,7 +130,7 @@ export function decide(payload, ctx) {
     decideBash({ command, role, feiten: leesFeiten(command, context) }, context, decision);
     // Vóór de automatische runner-allow en decidePrMerge: een deny van de netwerkvorm wint (spec cloud-netwerkvorm, punt 2).
     decideNetwerkvorm(command, ctx, decision);
-    if (command.includes('--sta-wijzigingen-toe')) decision.deny.push('De agent omzeilt de hostcontrole van de runner nooit; gebruik voor gewijzigd railwerk de CI-runner');
+    if (RUNNER_VLAGGEN.some((vlag) => command.includes(vlag))) decision.deny.push('De agent omzeilt de hostcontrole van de runner nooit; gebruik voor gewijzigd railwerk de CI-runner');
     if (ctx.cwd === ctx.root && automaticRunner(command) && decision.ask.length + decision.deny.length === 0 && runnerIsTrusted(ctx))
       decision.allow = true;
     decidePrMerge({ command, role }, ctx, decision);
@@ -1555,12 +1555,41 @@ function leeslijstRefusal(kern, { parsed, werkmapInRepo, feiten }) {
   const generic = REVIEWER_ROUTE.replace('<commando>', () => kern.slice(0, 3).join(' '));
   const read = REVIEWER_READS[head] ?? REVIEWER_COMMANDS.find(({ pattern }) => pattern.test(head))?.read;
   if (read === undefined) return generic;
-  if (readArgsAllowed(kern.slice(head.split(' ').length), read, parsed.expanded ?? [])) return null;
+  const args = kern.slice(head.split(' ').length).map((arg) => leesVlag(head, arg));
+  if (readArgsAllowed(args, read, parsed.expanded ?? [])) return null;
   const opties = [...read.flags, ...read.values.map((value) => `${value} <waarde>`)];
   const lijst = opties.length > 0 ? opties.join(', ') : 'geen opties; paden na --';
   const zoek = read.values.includes('--search') ? `; --search ${ZOEKREGEL}` : '';
   return `reviewer: \`${head}\` alleen met: ${lijst}; waarden alleen [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)${zoek}`;
 }
+
+/**
+ * Spec english-conversion-expand, deel G (AC-20, D14): the flag concepts of the scripts whose read list the gate holds.
+ * Only these heads canonicalise, so another program's own flag (`gh pr list --base`, `git log --since`) stays its own.
+ * Subcommands of feiten.mjs are free positional words, so they need no mapping here.
+ * @type {Readonly<Record<string, readonly string[]>>}
+ */
+const LEES_CONCEPTEN = {
+  'node scripts/kit/feiten.mjs': ['factsFlags'],
+  'pnpm leespad': ['readingPathFlags'],
+  'pnpm meting': ['metricsFlags'],
+};
+
+/**
+ * The Dutch form of an English flag of the script `head` (D2): the read list, its message and so the allowed set stay
+ * Dutch, so the English form allows exactly what the Dutch form allows (A6). Any other word is returned unchanged.
+ * @param {string} head @param {string} arg
+ */
+function leesVlag(head, arg) {
+  for (const name of LEES_CONCEPTEN[head] ?? []) {
+    const dutch = canonical(name, arg);
+    if (dutch !== undefined) return dutch;
+  }
+  return arg;
+}
+
+// D14: the runner's host check is refused in both forms, anywhere in the command, as the Dutch flag always was.
+const RUNNER_VLAGGEN = conceptOf('runnerFlags').pairs.flat();
 
 const FEITEN = 'scripts/kit/feiten.mjs';
 const FEITEN_MELDING =

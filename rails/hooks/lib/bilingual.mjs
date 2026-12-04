@@ -139,6 +139,31 @@ export const WORDS = Object.freeze({
     ['verwijderen', 'remove'],
   ], { kind: 'config-key' }),
   shadowKind: concept([['lintregel', 'lint-rule']], { kind: 'config-value' }),
+  // Deel G: the flags and subcommands of the CLIs, one concept per kind per CLI, named after its phase-8 English name.
+  // The role gate reads them in PR 1 (AC-20); the scripts themselves follow in PR 2 (AC-19).
+  runnerFlags: concept([['--sta-wijzigingen-toe', '--allow-changes']], { kind: 'cli-flag' }),
+  factsFlags: concept([['--alle', '--all']], { kind: 'cli-flag' }),
+  factsSubcommands: concept([
+    ['pad', 'path'],
+    ['hoofdstuk', 'chapter'],
+    ['migraties', 'migrations'],
+    ['permissies', 'permissions'],
+    ['foutcodes', 'error-codes'],
+    ['koppelingen', 'integrations'],
+    ['componenten', 'components'],
+    ['fase', 'phase'],
+    ['recepten', 'recipes'],
+  ], { kind: 'subcommand' }),
+  metricsFlags: concept([
+    ['--sessie', '--session'],
+    ['--schaduw', '--shadow'],
+    ['--pr-tabel', '--pr-table'],
+  ], { kind: 'cli-flag' }),
+  readingPathFlags: concept([['--basis', '--base']], { kind: 'cli-flag' }),
+  reviewPacketFlags: concept([
+    ['--basis', '--base'],
+    ['--sinds', '--since'],
+  ], { kind: 'cli-flag' }),
 });
 
 /**
