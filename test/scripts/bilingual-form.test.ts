@@ -65,7 +65,9 @@ const CASES = unsafeCast<Cases>(
 /** g2Copy over concept names or concept objects; the JSDoc of g2Copy still types the list as names (deel C widens it). */
 function copy(lines: readonly string[], concepts: readonly ConceptRef[]): string[] {
   const list = unsafeCast<string[]>(concepts, 'g2Copy takes concept objects from deel C on');
-  return g2Copy(lines.join('\n'), list).split('\n');
+  const text = lines.join('\n');
+  expect(() => g2Copy(text, list), 'g2Copy accepts concept objects').not.toThrow();
+  return g2Copy(text, list).split('\n');
 }
 
 function expectCopy(name: string, { concepts, input, expected }: CopyCase): void {
