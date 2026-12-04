@@ -5,6 +5,7 @@
 // gate:fast. gate:slow hoort er bewust niet bij: check-policies faalt tot de tester de pgTAP-tests schrijft.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { conceptOf, escape } from '../../rails/hooks/lib/bilingual.mjs';
 import { DELEN, deelUitArgs, snelleGates } from './gate-fast.mjs';
 import { pasToe, plan, schrijf } from './new-resource.mjs';
 import { draaiProef } from './draai-proef.mjs';
@@ -19,16 +20,32 @@ async function draai(cwd, commando, args) {
   if ((await start(cwd, commando, args)) !== 0) throw new Error(`${commando} ${args.join(' ')} faalde`);
 }
 
+// The proposed status in Dutch or English (spec english-conversion-expand/AC-8); the written status stays Dutch (D2).
+const VOORSTEL = new RegExp(
+  `^status: (?:${conceptOf('specStatus')
+    .pairs.filter(([dutch]) => dutch === 'voorstel')
+    .flat()
+    .map(escape)
+    .join('|')})\\b`,
+  'm',
+);
+
+/**
+ * The spec skeleton as the owner approves it: a status line `voorstel` or `proposed` becomes `status: goedgekeurd`, and
+ * OV-1 goes to decided (otherwise check-docs refuses the approved spec).
+ * @param {string} text @returns {string}
+ */
+export function approveSkeleton(text) {
+  return text.replace(VOORSTEL, 'status: goedgekeurd').replace('**OV-1 ⚠ open**', '**OV-1 ✅ besloten**');
+}
+
 /** @param {string} root */
 export async function genereer(root) {
   // Fase 1 via de commandoregel: het spec-skelet. De architect zet hem op goedgekeurd, de eigenaarmerge is het besluit; hier doet de check dat.
   await draai(root, 'node', ['scripts/kit/new-resource.mjs', NAAM]);
   const spec = path.join(root, 'docs/specs', `${NAAM}.md`);
   // Ook OV-1 gaat op besloten, zoals de eigenaar na zijn antwoorden doet (anders weigert check-docs de goedgekeurde spec).
-  const goedgekeurd = readFileSync(spec, 'utf8')
-    .replace(/^status: voorstel\b/m, 'status: goedgekeurd')
-    .replace('**OV-1 ⚠ open**', '**OV-1 ✅ besloten**');
-  writeFileSync(spec, goedgekeurd);
+  writeFileSync(spec, approveSkeleton(readFileSync(spec, 'utf8')));
   await draai(root, 'node', ['scripts/kit/new-resource.mjs', NAAM, '--rollen', ROLLEN.join(','), '--dry-run']);
   // Fase 2 met het plan zelf, zodat de check de afgedrukte gate-wijzigingen kan zetten.
   const p = await plan(root, NAAM, { rollen: ROLLEN });

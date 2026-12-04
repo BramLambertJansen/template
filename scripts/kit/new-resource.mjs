@@ -15,6 +15,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { unpluginRouterGeneratorFactory } from '@tanstack/router-plugin';
 import * as prettier from 'prettier';
+import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { roles } from '../../src/shared/roles.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
@@ -62,13 +63,15 @@ export function controleerNaam(naam) {
 export function fase(spec, naam) {
   if (spec === null) return 'skelet';
   const status = /^status:\s*(\S+)/m.exec(spec)?.[1];
-  if (status === 'goedgekeurd') return 'bouw';
-  if (status === 'voorstel')
+  // An English status reads as its Dutch word (spec english-conversion-expand/AC-8); an unknown one keeps its raw word.
+  const woord = canonical('specStatus', status ?? '');
+  if (woord === 'goedgekeurd') return 'bouw';
+  if (woord === 'voorstel')
     throw new NewResourceError(
       `docs/specs/${naam}.md staat op voorstel: bouwen pas als hij op goedgekeurd staat (de architect zet de status, de merge door de eigenaar is het besluit (R-WERK-08))`,
     );
   throw new NewResourceError(
-    `docs/specs/${naam}.md heeft status '${status ?? '(geen)'}'; de generator bouwt alleen bij goedgekeurd`,
+    `docs/specs/${naam}.md heeft status '${woord ?? status ?? '(geen)'}'; de generator bouwt alleen bij goedgekeurd`,
   );
 }
 

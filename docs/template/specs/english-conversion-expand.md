@@ -75,6 +75,8 @@ and most future-proof for the framework and the template; the merge of this corr
     `test/rails/samenhang-checks-rollen.test.ts`, `test/scripts/bewaking.test.ts`,
     `test/hooks/rolhek-template-specs.test.ts`, `test/hooks/rolhek-merge-woord.test.ts` and
     `test/rails/eslint-route.test.ts`; a further test found later goes to the owner;
+  - deel C: `test/scripts/g2-copy.test.ts` runs its AC-3 cases on formless copies of `specStatus` and `adrStatus`,
+    because deel C gives both `form: 'status'` (D15); AC-3 holds for a concept without form (AC-32);
   - no other part changes an existing test. The spec templates and their three pinning tests move together in phase 6
     (deel D, Randgevallen "Spec templates").
 - D18 names invented by testers are adopted: `scripts/kit/old-rids.mjs` exporting `oldRidsViolations(root)` (deel K),
@@ -409,12 +411,12 @@ Deel C — statuses everywhere else, concept forms
   `status: goedgekeurd`), `foutcode-status` and `zonder-prompt` read them, then each gives the same result as for the
   Dutch statuses, with list rows showing the canonical Dutch status (D2); an unknown English status (`accept`) is
   refused as an unknown Dutch one is, with the raw word in the existing message. Toets:
-  `test/rails/expand-statuses.test.ts` (nieuw)
+  `test/rails/expand-statuses.test.ts`
 - **english-conversion-expand/AC-9** — Given a copy of `docs/template/specs` and `docs/template/adr` made with
   `g2Copy` for `specStatus` and `adrStatus` (form `status`, so only status lines change), when `check-docs` and
   `feiten.mjs specs` and `adr` run on the Dutch base and English head, on the English base and head, and on the Dutch
   base and head, then their results are equal after canonicalising the violation keys; the `check-docs` runs use a
-  temporary repository whose `origin/main` is the base commit. Toets: `test/rails/expand-statuses.test.ts` (nieuw)
+  temporary repository whose `origin/main` is the base commit. Toets: `test/rails/expand-statuses.test.ts`
 - **english-conversion-expand/AC-32** — Given concepts with each `form` of Datawijzigingen, when `g2Copy` runs, then it
   substitutes a word only in the position of its form: a `status` word only in the status line (not in
   `namespace: vervallen-documenten-weg`, a path such as `docs/normen-vervallen.md` or prose), a `heading` word only as
@@ -424,7 +426,7 @@ Deel C — statuses everywhere else, concept forms
   (on ` / ` and `, ` outside code spans) into the same number of items ties a pair only when its Dutch word is in item
   i of the Dutch cell and its English word in item i of the English cell, so `--datum` / `--all` in the row of
   `--zonder-codeql`, `--datum`, `--alle` is red; a row whose cells split unequally ties as before. Toets:
-  `test/scripts/bilingual-form.test.ts` (nieuw)
+  `test/scripts/bilingual-form.test.ts`
 
 Deel D — spec and ADR document words
 

@@ -5,10 +5,21 @@
 // channel `bilingual-table` (scripts/kit/bilingual-table.mjs) checks both.
 
 /** @typedef {readonly [dutch: string, english: string]} Pair */
-/** @typedef {{ readonly pairs: readonly Pair[], readonly kind?: string }} Concept */
+/**
+ * `form` fixes where a word is parsed and so where `g2Copy` substitutes it (decision D15); without it the form is `word`.
+ * @typedef {{ readonly pairs: readonly Pair[], readonly kind?: string, readonly form?: string }} Concept
+ */
 
-/** @param {readonly Pair[]} pairs @param {string} [kind] @returns {Concept} */
-const concept = (pairs, kind) => Object.freeze(kind === undefined ? { pairs: Object.freeze(pairs) } : { pairs: Object.freeze(pairs), kind });
+/**
+ * The forms a concept may have (spec english-conversion-expand, Datawijzigingen): `word` (the default) a whole word
+ * anywhere outside fenced code; `status` the value of a document status line; `heading` the whole text of a heading
+ * line; `field` the start of a line or list item, or a front-matter key; `beforePath` before a backticked path;
+ * `afterPath` after one.
+ */
+export const FORMS = Object.freeze(['word', 'status', 'heading', 'field', 'beforePath', 'afterPath']);
+
+/** @param {readonly Pair[]} pairs @param {{ kind?: string, form?: string }} [extra] @returns {Concept} */
+const concept = (pairs, extra = {}) => Object.freeze({ pairs: Object.freeze(pairs), ...extra });
 
 /**
  * The concepts. `gebouwd`/`built` is not a pair: `built` is never an owner status (decision D7).
@@ -19,13 +30,13 @@ export const WORDS = Object.freeze({
     ['voorstel', 'proposed'],
     ['goedgekeurd', 'approved'],
     ['vervallen', 'withdrawn'],
-  ]),
+  ], { form: 'status' }),
   adrStatus: concept([
     ['voorgesteld', 'proposed'],
     ['geaccepteerd', 'accepted'],
     ['vervangen door', 'superseded by'],
     ['vervallen', 'withdrawn'],
-  ]),
+  ], { form: 'status' }),
 });
 
 /**
