@@ -627,16 +627,6 @@
       "class": "document"
     },
     {
-      "literal": "scope: functionele-ui",
-      "file": "rails/hooks/lib/functional-ui.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "sjabloon: mini",
-      "file": "rails/hooks/lib/functional-ui.mjs",
-      "class": "document"
-    },
-    {
       "literal": "$regels = $xml.GetElementsByTagName('text')",
       "file": "rails/hooks/lib/melding.mjs",
       "class": "document"

@@ -213,23 +213,19 @@ describe('template-repo/AC-6: functional-ui.mjs verliest de dode functionalUiRea
       expect(Reflect.get(functionalUi, naam)).toBeUndefined();
       expectAbsent(BRON, new RegExp(`\\b${naam}\\b`), {
         recognizes: [`function ${naam}(change) {`, `export function ${naam}({ changes }) {`, `${naam}(pad)`],
-        allows: ['isCoreUiSource', 'isUiTest', 'isFunctionalUiSpec', 'testChangeRisk'],
+        // GEWIJZIGD (template-repo/AC-6): isFunctionalUiSpec was removed as dead code (english-conversion-expand D11).
+        allows: ['isCoreUiSource', 'isUiTest', 'testChangeRisk'],
       });
     },
   );
 
   test('template-repo/AC-6: de overige exports zijn ongewijzigd', () => {
-    expect(Object.keys(functionalUi).toSorted()).toStrictEqual([
-      'isCoreUiSource',
-      'isFunctionalUiSpec',
-      'isUiTest',
-      'testChangeRisk',
-    ]);
+    // GEWIJZIGD (template-repo/AC-6): isFunctionalUiSpec was removed as dead code (english-conversion-expand D11).
+    expect(Object.keys(functionalUi).toSorted()).toStrictEqual(['isCoreUiSource', 'isUiTest', 'testChangeRisk']);
   });
 
   test('template-repo/AC-6: de overige exports gedragen zich ongewijzigd', () => {
-    expect(functionalUi.isFunctionalUiSpec('---\nsjabloon: mini\nscope: functionele-ui\n---\n\n# Titel\n')).toBe(true);
-    expect(functionalUi.isFunctionalUiSpec('---\nsjabloon: mini\n---\n\nscope: functionele-ui\n')).toBe(false);
+    // GEWIJZIGD (template-repo/AC-6): the two isFunctionalUiSpec cases went with the dead function (english-conversion-expand D11).
     expect(functionalUi.isCoreUiSource('src/core/web/ui/toast.tsx')).toBe(true);
     expect(functionalUi.isCoreUiSource('src/core/web/ui/toast.test.tsx')).toBe(false);
     expect(functionalUi.isCoreUiSource('src/web/features/toast.tsx')).toBe(false);
