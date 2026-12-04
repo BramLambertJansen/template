@@ -7,8 +7,11 @@ import { alternation, canonical, conceptOf, escape } from '../../rails/hooks/lib
 
 const NOT_WORD_BEFORE = '(?<![\\p{L}\\p{N}_])';
 const NOT_WORD_AFTER = '(?![\\p{L}\\p{N}_])';
-/** The start of a line or of a list item, with an optional `**` (the `field` form of decision D15). */
-const FIELD_START = '^[ \\t]*(?:(?:[-*]|\\d+\\.)[ \\t]+)?(?:\\*\\*)?';
+/**
+ * The start of a line or of a list item, a checkbox (`[ ]`, `[x]`) included, with an optional `**` (the `field` form of
+ * decision D15).
+ */
+const FIELD_START = '^[ \\t]*(?:(?:[-*]|\\d+\\.)[ \\t]+(?:\\[[ xX]\\][ \\t]+)?)?(?:\\*\\*)?';
 const DATE = '20\\d\\d-\\d\\d-\\d\\d';
 
 /** The Dutch and the English word of the pair whose Dutch word is `dutch`. @param {string} concept @param {string} dutch */
@@ -76,6 +79,40 @@ export const PHASE_REFS = [0, 1].map((language) => {
     part: language === 0 ? new RegExp(`\\b${part ?? ''} (\\d+[a-z]?)\\b`) : null,
   };
 });
+
+/**
+ * A roadmap text with every English keyword of deel E written as its Dutch word (D2), so two lines that differ only by a
+ * translated keyword compare equal: the phase references (`from phase <n>`, `phase <n>, part <n>`), `ongoing`,
+ * `as of <date>`, `metrics`/`metric` and the field labels. Dutch text stays as it is.
+ * @param {string} text @returns {string}
+ */
+export function canonicalRoadmapLine(text) {
+  const [, partEn] = namesOf('roadmapRef', 'stuk');
+  /** @param {string} dutch the Dutch head (`uit fase`, `fase`) of an English phase reference */
+  const phaseRef = (dutch) => (/** @type {string} */ match) =>
+    match.replace(/^\D+(?=\d)/, `${dutch} `).replace(new RegExp(`(,? )${escape(partEn)} `), '$1stuk ');
+  const english = PHASE_REFS[1];
+  let out = english === undefined ? text : text.replace(english.from, phaseRef('uit fase'));
+  if (english !== undefined) out = out.replace(new RegExp(english.phase.source, 'g'), phaseRef('fase'));
+  for (const [word, dutch] of englishWords(['noPhase', 'triggerMetric', 'roadmapField']))
+    out = out.replace(new RegExp(`${NOT_WORD_BEFORE}${escape(word)}${NOT_WORD_AFTER}`, 'giu'), dutch);
+  return out.replace(new RegExp(`${NOT_WORD_BEFORE}${escape(STAND_EN)} (${DATE})`, 'giu'), `${STAND_NL} $1`);
+}
+
+/**
+ * Per concept each English word and variant with its Dutch word, longest English word first.
+ * @param {readonly string[]} names @returns {[string, string][]}
+ */
+function englishWords(names) {
+  /** @type {[string, string][]} */
+  const words = [];
+  for (const name of names) {
+    const { pairs, variants = [] } = conceptOf(name);
+    for (const [nl, en] of pairs) words.push([en, nl]);
+    for (const [variant, en] of variants) words.push([variant, canonical(name, en) ?? en]);
+  }
+  return words.sort(([a], [b]) => b.length - a.length);
+}
 
 /** A roadmap id in a spec: `roadmap stuk <n>`, `roadmap part <n>` or `ST-<n>`. */
 export const ROADMAP_ID = new RegExp(

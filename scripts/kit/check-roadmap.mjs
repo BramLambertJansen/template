@@ -18,6 +18,7 @@ import { gates } from './gates.mjs';
 import { herijkingMeldingen } from './roadmap-herijking.mjs';
 import {
   bothHeadings,
+  canonicalRoadmapLine,
   fieldValue,
   isDatedState,
   isSectionHeading,
@@ -271,10 +272,15 @@ function sectieMeldingen({ items, secties }) {
  * @returns {Violation[]}
  */
 function aanleidingMeldingen({ items, regels, secties }, basisTekst, bestanden) {
-  const eerder = new Set((basisTekst ?? '').split('\n').map(eersteRegel));
+  // An item is the same when its first line only differs by a translated keyword (D2): both sides compare in Dutch.
+  const gelijk = (/** @type {string} */ regel) => {
+    const eerste = eersteRegel(regel);
+    return eerste === null ? null : canonicalRoadmapLine(eerste);
+  };
+  const eerder = new Set((basisTekst ?? '').split('\n').map(gelijk));
   return items
     .filter((item) => !item.aangevinkt && ['Nu', 'Volgende'].includes(secties[item.regel - 1] ?? ''))
-    .filter((item) => !eerder.has(eersteRegel(regels[item.regel - 1] ?? '')))
+    .filter((item) => !eerder.has(gelijk(regels[item.regel - 1] ?? '')))
     .filter((item) => !heeftAanleiding(item.delen, bestanden))
     .map((item) =>
       regelMelding(
