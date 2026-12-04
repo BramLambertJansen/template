@@ -1,0 +1,14 @@
+{
+  "note": "The feiten part of the leespad scenarios for the Dutch corpus; the English copy and every base/head mix give the same.",
+  "scenarios": {
+    "nieuwe-feature": { "secties": ["specs", "fase"], "alle": true },
+    "lichte-fix": { "secties": ["specs", "fase"], "alle": true },
+    "review": { "secties": ["specs"], "alle": false }
+  },
+  "files": {
+    "AGENTS.md": "AGENTS.md",
+    "architect.md": ".claude/agents/architect.md",
+    "developer.md": ".claude/agents/developer.md",
+    "reviewer.md": ".claude/agents/reviewer.md"
+  }
+}

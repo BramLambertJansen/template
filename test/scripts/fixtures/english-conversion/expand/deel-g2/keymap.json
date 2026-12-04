@@ -1,0 +1,139 @@
+{
+  "note": "The pairs of deel G, PR 2 (spec english-conversion-expand, D16), one concept per kind per CLI, named after the phase-8 English script name. The main session builds rails/hooks/lib/bilingual.mjs, .kit/rename-map.json (state both) and docs/glossary.md to exactly this keymap. `reader` is the script that parses the words; null: no reader of AC-19 reads the pair.",
+  "concepts": {
+    "factsFlags": { "kind": "cli-flag", "reader": "scripts/kit/feiten.mjs", "pairs": [["--alle", "--all"]] },
+    "factsSubcommands": {
+      "kind": "subcommand",
+      "reader": "scripts/kit/feiten.mjs",
+      "pairs": [
+        ["pad", "path"],
+        ["hoofdstuk", "chapter"],
+        ["migraties", "migrations"],
+        ["permissies", "permissions"],
+        ["foutcodes", "error-codes"],
+        ["koppelingen", "integrations"],
+        ["componenten", "components"],
+        ["fase", "phase"],
+        ["recepten", "recipes"]
+      ]
+    },
+    "metricsFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/kit/meting.mjs",
+      "pairs": [
+        ["--sessie", "--session"],
+        ["--schaduw", "--shadow"],
+        ["--pr-tabel", "--pr-table"]
+      ]
+    },
+    "codeownersFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/kit/codeowners.mjs",
+      "pairs": [["--schrijf", "--write"]]
+    },
+    "gateFastFlags": { "kind": "cli-flag", "reader": "scripts/kit/gate-fast.mjs", "pairs": [["--deel", "--shard"]] },
+    "checkNewResourceFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/kit/check-new-resource.mjs",
+      "pairs": [
+        ["--deel", "--shard"],
+        ["--bewaar", "--keep"]
+      ]
+    },
+    "newResourceFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/kit/new-resource.mjs",
+      "pairs": [["--rollen", "--roles"]]
+    },
+    "readingPathFlags": { "kind": "cli-flag", "reader": "scripts/kit/leespad.mjs", "pairs": [["--basis", "--base"]] },
+    "reviewPacketFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/kit/reviewpakket.mjs",
+      "pairs": [
+        ["--basis", "--base"],
+        ["--sinds", "--since"]
+      ]
+    },
+    "prVerifyFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/kit/pr-verify.mjs",
+      "pairs": [["--zonder-werkmap", "--without-worktree"]]
+    },
+    "newAppSubcommands": {
+      "kind": "subcommand",
+      "reader": "scripts/kit/nieuwe-app.mjs",
+      "pairs": [
+        ["koppel", "connect"],
+        ["poorten", "ports"],
+        ["db-bewijs", "db-proof"],
+        ["repo-instellingen", "repo-settings"]
+      ]
+    },
+    "newAppFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/kit/nieuwe-app.mjs",
+      "pairs": [
+        ["--zichtbaarheid", "--visibility"],
+        ["--beschrijving", "--description"],
+        ["--controleer", "--check"]
+      ]
+    },
+    "designMeasureFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/kit/ontwerp-meten.mjs",
+      "pairs": [
+        ["--naam", "--name"],
+        ["--uit", "--out"]
+      ]
+    },
+    "syncSubcommands": {
+      "kind": "subcommand",
+      "reader": "scripts/kit/bijhalen.mjs",
+      "pairs": [
+        ["volg", "follow"],
+        ["terug", "back"]
+      ]
+    },
+    "lessonEvidenceSubcommands": {
+      "kind": "subcommand",
+      "reader": "scripts/kit/leerpunt-bewijs.mjs",
+      "pairs": [
+        ["voorbereiden", "prepare"],
+        ["basis", "base"],
+        ["draai", "run"]
+      ]
+    },
+    "pnpmInstallFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/kit/pnpm-installeer.mjs",
+      "pairs": [["--modus", "--mode"]]
+    },
+    "pnpmInstallValues": {
+      "kind": "cli-value",
+      "reader": "scripts/kit/pnpm-installeer.mjs",
+      "pairs": [["werkmap", "worktree"]]
+    },
+    "runnerFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/runner.sh",
+      "pairs": [["--sta-wijzigingen-toe", "--allow-changes"]]
+    },
+    "runnerValues": { "kind": "cli-value", "reader": "scripts/runner.sh", "pairs": [["gen-volgorde", "gen-order"]] },
+    "dbGenerateFlags": { "kind": "cli-flag", "reader": "scripts/db-generate.sh", "pairs": [["--van-pr", "--from-pr"]] },
+    "githubRulesetFlags": {
+      "kind": "cli-flag",
+      "reader": "scripts/github-ruleset.sh",
+      "pairs": [["--zonder-codeql", "--without-codeql"]]
+    },
+    "templateReleaseFlags": { "kind": "cli-flag", "reader": null, "pairs": [["--datum", "--date"]] },
+    "sandboxCageFlags": {
+      "kind": "cli-flag",
+      "reader": null,
+      "pairs": [
+        ["--werkmap", "--worktree"],
+        ["--streng", "--strict"],
+        ["--proef", "--trial"]
+      ]
+    }
+  }
+}

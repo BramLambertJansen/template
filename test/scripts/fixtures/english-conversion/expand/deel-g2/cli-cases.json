@@ -1,0 +1,23 @@
+{
+  "note": "Values the tests hand to the readers; the flag and subcommand words themselves come from keymap.json.",
+  "feiten": {
+    "chapter": "8",
+    "path": "src/shared/permissions.ts",
+    "unknownSection": "bogus",
+    "dutchSections": ["gates", "adr"]
+  },
+  "prVerify": { "number": "12", "watch": "--watch", "unknownFlag": "--bogus" },
+  "sync": { "ref": "origin/main", "keep": "main" },
+  "pnpmInstall": { "other": "setup", "invalid": "bogus", "cloud": "--cloud" },
+  "designMeasure": { "source": "demo.html", "name": "demo", "out": "out-dir" },
+  "newResource": { "name": "time-entries", "roles": "user,admin", "otherRoles": "user" },
+  "newApp": { "repo": "acme/app", "visibility": "internal", "tooLongDescription": 1000, "unknownSubcommand": "bogus" },
+  "meting": { "sessions": ["a", "b"], "branch": "feat/een", "unknownFlag": "--bogus" },
+  "leespad": { "ref": "HEAD", "unknownFlag": "--bogus" },
+  "reviewPacket": { "unknownFlag": "--bogus" },
+  "lessonEvidence": { "unknownStep": "bogus", "emptyPlan": { "runs": [], "splitsing": "HEAD" } },
+  "runner": { "unknownSuite": "bogus", "migrations": ["20261008000000_early.sql", "20261009000000_baseline.sql"] },
+  "ruleset": { "repo": "acme/app", "unknownFlag": "--bogus" },
+  "dbGenerate": { "pr": "12" },
+  "appInit": { "slug": "demo-app", "name": "Demo", "owner": "demo-owner" }
+}
