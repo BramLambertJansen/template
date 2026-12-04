@@ -4,9 +4,23 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { longestFirst } from '../../rails/hooks/lib/bilingual.mjs';
-import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
+import { longestFirst, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
+import { g2Copy as g2CopyWithForms } from '../../scripts/kit/g2-copy.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+
+// GEWIJZIGD (english-conversion-expand/AC-32): specStatus and adrStatus carry form 'status' from deel C on (D15), so the
+// AC-3 cases run on formless copies of them; AC-3 describes a concept without form. An unknown name passes through and throws.
+const g2Copy = (text: string, names: readonly string[]): string =>
+  g2CopyWithForms(
+    text,
+    unsafeCast<string[]>(
+      names.map((name) => {
+        const concept = Object.entries(WORDS).find(([key]) => key === name)?.[1];
+        return concept === undefined ? name : { pairs: concept.pairs };
+      }),
+      'g2Copy takes concept objects from deel C on',
+    ),
+  );
 
 // Dutch test data lives in fixtures, never inline (spec english-conversion-expand, test data rule).
 const FIXTURES = path.join(import.meta.dirname, 'fixtures/english-conversion/expand');
