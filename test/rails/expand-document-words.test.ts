@@ -18,6 +18,7 @@ import { docsKrimp, docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { KOPPEN_MINI, KOPPEN_VOL, specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
 import { git, maakRepo, ruimOp } from './schaduw-kit';
+import { expectNegativeTable } from '../support/negative-table';
 
 // Spec english-conversion-expand, deel D (spec and ADR document words): AC-10 every reader of spec headings, the template key,
 // n/a, Test: and the path markers; AC-11 Revised: and Withdrawn by ADR; AC-12 the double run of ac-toets and spec-koppen; AC-13
@@ -1018,4 +1019,196 @@ describe('english-conversion-expand/AC-34: documentInfo refuses both names', () 
       if (outcome.message !== undefined) expect(outcome.message).toBe(bothHeading(file, [dutch, englishHeading]));
     },
   );
+});
+
+// --- AC-10 (D9): Test: needs no letter, digit or underscore before it -----------------------------------------------------
+
+describe('english-conversion-expand/AC-10: Test: directly after a word character is no field', () => {
+  const glued = ['UnitTest:', 'a_Test:', '9Test:'];
+  const itemWith = (label: string): string =>
+    `---\nstatus: approved\nnamespace: demo\n---\n\n- **demo/AC-1** — Given something.\n  ${label} ${TEST_PATH}\n`;
+
+  test('english-conversion-expand/AC-10: geldigeToets refuses UnitTest:, a_Test: and 9Test: before a backticked test path', () => {
+    expectNegativeTable({
+      base: `Given something. ${TOETS_EN} ${TEST_PATH}`,
+      check: geldigeToets,
+      cases: glued.map((label) => ({
+        name: `${label} glued to a word character`,
+        change: (base: string) => base.replace(TOETS_EN, label),
+      })),
+    });
+  });
+
+  test.each(glued)('english-conversion-expand/AC-10: acToets reports an AC whose only %s is no Toets path', (label) => {
+    const keys = acToetsViolations({ file: SPEC_FILE, nu: itemWith(label), toen: null }, new Set()).map(
+      (violation) => violation.key,
+    );
+    expect(keys).toStrictEqual([`docs:ac-toets:${SPEC_FILE}:6:AC-1`]);
+  });
+
+  test.each(glued)(
+    'english-conversion-expand/AC-10: toetsPad treats %s as no Toets path, as it does a loose Test:',
+    (label) => {
+      const keys = (text: string) =>
+        toetsPadViolations(
+          { file: SPEC_FILE, nu: text, toen: null },
+          { gebouwdNu: new Set(['AC-1']), gebouwdToen: new Set(), lees: () => null },
+        ).map((violation) => violation.key);
+      expect(keys(itemWith(label))).toStrictEqual([]);
+      expect(keys(itemWith(TOETS_EN)), 'control: a loose Test: with a missing file is reported').toStrictEqual([
+        `docs:ac-toets:${SPEC_FILE}:AC-1:bestaat-niet:test/demo.test.ts`,
+      ]);
+    },
+  );
+
+  test.each(glued)('english-conversion-expand/AC-10: normaliseer leaves %s unchanged', (label) => {
+    const text = `Given something. ${label} ${TEST_PATH}`;
+    expect(normaliseer(text)).toBe(text);
+    expect(normaliseer(text)).not.toContain('Toets:');
+  });
+
+  test('english-conversion-expand/AC-10: the Dutch Toets: keeps its reading after a word character', () => {
+    expect(geldigeToets(`Given something. UnitToets: ${TEST_PATH}`)).toBe(true);
+    expect(geldigeToets(`Given something. a_Toets: ${TEST_PATH}`)).toBe(true);
+    expect(geldigeToets(`The field \`${TOETS_NL}\` ${TEST_PATH}`)).toBe(false);
+  });
+});
+
+// --- AC-12 (D9): the English markers are dropped only directly after a closing backtick -----------------------------------
+
+describe('english-conversion-expand/AC-12: (new), (example) and (withdrawn) are markers only after a closing backtick', () => {
+  const markers = [NEW_EN, EXAMPLE_EN, WITHDRAWN_EN];
+  const spec = (body: string): string =>
+    `---\nstatus: approved\nnamespace: demo\n---\n\n- **demo/AC-1** — ${body}\n  ${TOETS_NL} ${TEST_PATH}\n`;
+
+  test.each(markers)('english-conversion-expand/AC-12: %s inside AC prose stays in the normalised text', (marker) => {
+    const prose = normaliseer(`Given a ${marker} member. ${TOETS_NL} ${TEST_PATH}`);
+    expect(prose).toContain(marker);
+    expect(prose).not.toBe(normaliseer(`Given a member. ${TOETS_NL} ${TEST_PATH}`));
+  });
+
+  test.each(markers)('english-conversion-expand/AC-12: removing %s from AC prose is a changed AC item', (marker) => {
+    // Both items name no test file, so an item is reported exactly when its normalised text differs from the base.
+    const item = (body: string): string => spec(body).replace(`${TOETS_NL} ${TEST_PATH}`, `${TOETS_NL} it works`);
+    const reported = (dutch: string) =>
+      acToetsViolations(
+        {
+          file: SPEC_FILE,
+          nu: item('Given a member.'),
+          toen: { file: SPEC_FILE, tekst: item(`Given a ${dutch} member.`) },
+        },
+        new Set(),
+      ).map((violation) => violation.key);
+    expect(reported(marker)).toStrictEqual([`docs:ac-toets:${SPEC_FILE}:6:AC-1`]);
+  });
+
+  test.each([NEW_NL, EXAMPLE_NL, WITHDRAWN_NL])(
+    'english-conversion-expand/AC-12: removing the Dutch %s from AC prose is no changed item',
+    (marker) => {
+      const item = (body: string): string => spec(body).replace(`${TOETS_NL} ${TEST_PATH}`, `${TOETS_NL} it works`);
+      expect(
+        acToetsViolations(
+          {
+            file: SPEC_FILE,
+            nu: item('Given a member.'),
+            toen: { file: SPEC_FILE, tekst: item(`Given a ${marker} member.`) },
+          },
+          new Set(),
+        ),
+      ).toStrictEqual([]);
+    },
+  );
+
+  test.each(markers)('english-conversion-expand/AC-12: %s directly after a backticked path is dropped', (marker) => {
+    const bare = normaliseer(`Given something. ${TOETS_NL} ${TEST_PATH}`);
+    expect(normaliseer(`Given something. ${TOETS_NL} ${TEST_PATH} ${marker}`), 'a space').toBe(bare);
+    expect(normaliseer(`Given something. ${TOETS_NL} ${TEST_PATH}${marker}`), 'no space').toBe(bare);
+    expect(normaliseer(`Given something. ${TOETS_NL} ${TEST_PATH}\n  ${marker}`), 'one line break').toBe(bare);
+  });
+
+  test('english-conversion-expand/AC-12: the Dutch (nieuw) in prose is still dropped wherever it stands', () => {
+    expect(normaliseer(`Given a ${NEW_NL} member.`)).toBe(normaliseer('Given a member.'));
+    expect(normaliseer(`Given a ${EXAMPLE_NL} member.`)).toBe(normaliseer('Given a member.'));
+    expect(normaliseer(`Given a ${WITHDRAWN_NL} member.`)).toBe(normaliseer('Given a member.'));
+  });
+});
+
+// --- AC-31: a relabelled Toets: with a new CHANGED line is still reported ------------------------------------------------
+
+describe('english-conversion-expand/AC-31: relabelling the Toets: of an item does not hide a new CHANGED line', () => {
+  const spec = (label: string): string =>
+    `---\nstatus: goedgekeurd\nnamespace: xn\n---\n\n# X\n\n## Acceptatiecriteria\n\n- **xn/AC-1** — Given something.\n  ${label} \`${AC_TEST}\`\n- **xn/AC-2** — Something else.\n`;
+  const keys = (headLabel: string, headLines: string[]): string[] =>
+    acTekstViolations({
+      basis: treeOf({ [AC_SPEC]: spec(TOETS_NL), [AC_TEST]: testText([]) }),
+      nu: treeOf({ [AC_SPEC]: spec(headLabel), [AC_TEST]: testText(headLines) }),
+      hernoemd: {},
+    }).map((violation) => violation.key);
+  const [, changed] = pair('testChangeMarker', 0);
+  const [, holds] = pair('acTextHolds', 0);
+
+  test('english-conversion-expand/AC-31: Toets: relabelled to Test: with a new CHANGED line is reported as without the relabel', () => {
+    const lines = [`// ${changed} (xn/AC-1): also update.`];
+    expect(keys(TOETS_NL, lines), 'without the relabel').toStrictEqual(['docs:ac-tekst:x:AC-1']);
+    expect(keys(TOETS_EN, lines), 'with the relabel').toStrictEqual(['docs:ac-tekst:x:AC-1']);
+  });
+
+  test('english-conversion-expand/AC-31: the relabel with a new CHANGED line and AC text holds is not reported', () => {
+    expect(keys(TOETS_EN, [`// ${changed} (xn/AC-1): only the name; ${holds}.`])).toStrictEqual([]);
+  });
+});
+
+// --- AC-34: both names at once, strict ------------------------------------------------------------------------------------
+
+describe('english-conversion-expand/AC-34: documentInfo returns null and the gate fails closed', () => {
+  const file = 'docs/template/specs/both.md';
+  const approved = (text: string): string => text.replace('status: voorstel', 'status: goedgekeurd');
+  const [goalNl, goalEn] = heading('Goal');
+
+  test('english-conversion-expand/AC-34: both template keys give null, not a throw', () => {
+    expect(documentInfo(file, bothKeys('mini'))).toBeNull();
+  });
+
+  test.each([heading('Goal'), heading('Edge cases'), heading('Reuse and UX')])(
+    'english-conversion-expand/AC-34: both headings %s and %s give null, not a throw',
+    (dutch, englishHeading) => {
+      expect(documentInfo(file, bothHeadings([dutch, englishHeading]))).toBeNull();
+    },
+  );
+
+  test('english-conversion-expand/AC-34: beslisOvergang refuses an approved spec whose head gains both Doel and Goal', () => {
+    const base = approved(fixture('spec-full-nl.md'));
+    const head = approved(bothHeadings([goalNl, goalEn]));
+    expect(documentInfo(file, base)?.status).toBe('goedgekeurd');
+    expect(beslisOvergang(file, base, head).uitslag).toBe('geweigerd');
+    expect(beslisOvergang(file, base, base).uitslag, 'control: no change is free').toBe('vrij');
+  });
+
+  const hidden: [string, string][] = [
+    ['both in a backtick fence', `\`\`\`\n## ${goalNl}\n## ${goalEn}\n\`\`\``],
+    ['both in a tilde fence', `~~~\n## ${goalNl}\n## ${goalEn}\n~~~`],
+    ['the English one in a backtick fence', `\`\`\`md\n## ${goalEn}\n\`\`\``],
+    ['the English one in a tilde fence', `~~~\n## ${goalEn}\n~~~`],
+    ['the English one in a multi-line closed comment', `<!--\n## ${goalEn}\n-->`],
+    ['both in a multi-line closed comment', `<!--\n## ${goalNl}\n## ${goalEn}\n-->`],
+  ];
+  test.each(hidden)(
+    'english-conversion-expand/AC-34: %s is no heading, so no kop-dubbel and a valid document',
+    (_name, block) => {
+      const text = `${fixture('spec-full-nl.md')}\n${block}\n`;
+      const both = specKoppenViolations({ file, text, oud: null }).filter((violation) =>
+        violation.key.includes('kop-dubbel'),
+      );
+      expect(both).toStrictEqual([]);
+      expect(documentInfo(file, text)).not.toBeNull();
+    },
+  );
+
+  test('english-conversion-expand/AC-34: a real English heading beside the Dutch one is still refused after a fenced example', () => {
+    const text = `${fixture('spec-full-nl.md')}\n\`\`\`\n## ${goalEn}\n\`\`\`\n\n## ${goalEn}\n\nText.\n`;
+    expect(documentInfo(file, text)).toBeNull();
+    expect(specKoppenViolations({ file, text, oud: null }).map((violation) => canonicalKey(violation.key))).toContain(
+      `docs:${file}:kop-dubbel:${goalNl}`,
+    );
+  });
 });
