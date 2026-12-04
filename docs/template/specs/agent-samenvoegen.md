@@ -22,6 +22,18 @@ een eigenaarbesluit (AC-12, besluit B1).
 - **GitHub:** de ruleset op `main` eist een PR en groene verplichte checks, voor iedereen, zonder bypass. Tussen een vrij en een
   eigenaarpad maakt GitHub geen onderscheid meer; dat doet het mergescript (vangnet, geen grens).
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen database en geen migratie; alleen documentatie, checks en `.claude/settings.json`.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route.
+
+## Koppeling
+
+n.v.t. — geen externe dienst; `gh api` is een bestaand gereedschap van de agent.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/pr-merge.mjs` — pure functies die redenen teruggeven, een `Api`-functie als parameter, elke aanroep afgevangen,
@@ -93,8 +105,8 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   geplante `gh`, `git` of `node` (ook `.exe`) in `node_modules/.bin`; anders `deny` met de reden. Elke andere vorm
   (`node scripts/kit/pr-merge.mjs`, `pnpm run pr:merge`, een omhulsel, een glob, een extra argument) en elke subagent:
   `deny`. Lezen van het script met `cat`, `head`, `tail`, `grep`, `wc`, `ls`, `diff`, `stat` of git `log`, `show`, `diff`,
-  `blame`, `ls-files`, `grep` blijft vrij. `.claude/settings.json` houdt `deny` voor `Bash(gh pr merge*)` en
-  `Bash(gh api *merge*)`, `ask` voor `Bash(pnpm pr:merge *)`, `pnpm pr:merge *` in `sandbox.excludedCommands`, en geen
+  `blame`, `ls-files`, `grep` blijft vrij. `.claude/settings.json` houdt `deny` voor `Bash(gh pr merge*)`,
+  `Bash(gh api */merge*)`, `Bash(gh api */auto*merge*)` en `Bash(gh api *mergePullRequest*)` (agent-recepten/AC-9), `ask` voor `Bash(pnpm pr:merge *)`, `pnpm pr:merge *` in `sandbox.excludedCommands`, en geen
   `allow`-regel met `pr:merge`. Bewijs nu: `test/hooks/rolhek-pr-merge.test.ts:45` en `:180`.
 - **agent-samenvoegen/AC-10** — Een externe
   reviewdienst is geen voorwaarde: `beoordeelMerge` leest geen reacties, check-suites, reviews, inline-commentaar of

@@ -128,8 +128,14 @@ describe('agent-samenvoegen/AC-9 rolhek op pnpm pr:merge', () => {
   test('settings.json: deny voor gh pr merge, ask en sandbox-uitzondering voor pnpm pr:merge, niet in allow', () => {
     const tekst = readFileSync('.claude/settings.json', 'utf8');
     const settings = { permissions: lijsten(tekst, 'permissions'), sandbox: lijsten(tekst, 'sandbox') };
+    // GEWIJZIGD (agent-samenvoegen/AC-9): the deny names the merge endpoint instead of the bare word (agent-recepten/AC-9).
     expect(settings.permissions['deny']).toEqual(
-      expect.arrayContaining(['Bash(gh pr merge*)', 'Bash(gh api *merge*)']),
+      expect.arrayContaining([
+        'Bash(gh pr merge*)',
+        'Bash(gh api */merge*)',
+        'Bash(gh api */auto*merge*)',
+        'Bash(gh api *mergePullRequest*)',
+      ]),
     );
     expect(settings.permissions['ask']).toContain('Bash(pnpm pr:merge *)');
     expect(settings.sandbox['excludedCommands']).toContain('pnpm pr:merge *');

@@ -19,6 +19,18 @@ weigert (leerpunten #893, #679 en #807).
 - **Reviewer:** hoeft een voorgeschreven commando in een skill of agentbestand niet meer met de hand tegen het rolhek te leggen.
 - **Eigenaar:** niets nieuws te doen.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen database en geen migratie; alleen documentatie, checks en `.claude/settings.json`.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route.
+
+## Koppeling
+
+n.v.t. — geen externe dienst; `gh api` is een bestaand gereedschap van de agent.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/zonder-prompt.mjs` — een deelcheck van `check-docs` in een eigen bestand, met `dekt` voor een
@@ -73,9 +85,11 @@ Onder de tabel staat:
   met aanhalingstekens het antwoord.
 - Een lijst zonder `--paginate` geeft alleen de eerste pagina (30 items); een `merged`-gebeurtenis of een botopmerking kan
   later staan.
-- `Bash(gh api *merge*)` in `permissions.deny` weigert elk `gh api`-commando met `merge` in de tekst, ook een leesfilter als
-  `--jq .merged_at` of `select(.event == "merged")`. Lees de gebeurtenissen daarom zonder filter op die naam; probeer de deny
-  niet te ontwijken.
+- De `gh api`-regels in `permissions.deny` noemen het endpoint, niet een los woord: `*/merge*` (`pulls/<nr>/merge`,
+  `merges`, `merge-upstream`), `*/auto*merge*`, de GraphQL-mutaties `mergePullRequest`, `mergeBranch`,
+  `…PullRequestAutoMerge` en `enqueuePullRequest`, `*/statuses*`, `*/check-runs*` en `*pulls/*/reviews*`. Een leesfilter als
+  `--jq .merged_at` of `select(.event == "merged")` en een woord in een titel of body vallen er niet meer onder
+  (agent-recepten/AC-9). Het rolhek blijft de eerste grens; probeer geen van beide te ontwijken.
 - Een log van een job kan tientallen kilobytes zijn; lees het opgeslagen bestand met de Read-tool en zoek op `##[error]`.
 - `gh pr …` en `gh issue …` werken in de cloud niet (GraphQL); `gh run view` werkt binnen de sandbox niet (#679). De kaart
   gebruikt daarom `gh api`, dat lokaal en in de cloud buiten de sandbox draait.
@@ -171,7 +185,7 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
   `| Push | \`git push -u origin HEAD\` |` en `| Force | nooit |` (de `|` is een zinsgrens). Toets: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-4** — Gegeven een kaart met een rij waarvan de cel Cloud "nooit `git push -u origin HEAD`" bevat, wanneer
   `check-docs` draait, dan een melding (de kaart kent geen uitzondering); een cel met
-  `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq .total_count` en `Bash(gh api *check-runs*)` in
+  `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq .total_count` en `Bash(gh api */check-runs*)` in
   `permissions.deny` geeft "staat in permissions.deny van .claude/settings.json". Toets: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-5** — Gegeven een kaart met `gh api repos/{owner}/{repo}/pulls/<nr>/comments --jq '.[].id'`, wanneer
   `check-docs` draait, dan de melding "zet een endpoint met {owner} of {repo} tussen aanhalingstekens"; met het endpoint tussen
@@ -189,6 +203,19 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
 - **agent-recepten/AC-8** — De skill `opleveren` noemt in de CI-lus `actions/jobs/<job-id>/logs`, in Opruimen
   `issues/<nr>/events`, in de slotstap `template.repository` en niet meer `onderhoud.repository`, en elk `gh api`-endpoint met
   `{owner}` staat tussen aanhalingstekens. Toets: `test/rails/opleveren-skill.test.ts`
+- **agent-recepten/AC-9** — Gegeven `permissions.deny` uit `.claude/settings.json`, wanneer elk commando hieronder tegen de
+  `Bash(…)`-regels wordt gelegd met `dekt` uit `scripts/kit/zonder-prompt.mjs`, dan valt elk van deze onder een regel:
+  `gh api -X PUT "repos/{owner}/{repo}/pulls/1/merge"`, `gh api -X POST "repos/{owner}/{repo}/merges" -f base=main`,
+  `gh api -X POST "repos/{owner}/{repo}/merge-upstream" -f branch=main`, `gh api -X PUT "repos/{owner}/{repo}/pulls/1/ccr/auto_merge"`,
+  `gh api graphql -f query='mutation{mergePullRequest(input:{})}'` en dezelfde met `graphql` als laatste woord,
+  `enablePullRequestAutoMerge`, `mergeBranch` en `enqueuePullRequest` op dezelfde manier,
+  `gh api -X POST "repos/{owner}/{repo}/statuses/abc1234" -f state=success`, `gh api -X POST "repos/{owner}/{repo}/check-runs" -f name=x`
+  en `gh api -X POST "repos/{owner}/{repo}/pulls/1/reviews" -f event=APPROVE`; en geen van deze:
+  `gh api "repos/{owner}/{repo}/pulls" -f title="read statuses and reviews" -f head=x -f base=main`,
+  `gh api "repos/{owner}/{repo}/pulls/1" --jq .merge_commit_sha`, `gh api "repos/{owner}/{repo}/pulls/1" --jq .merged_at`,
+  `gh api --paginate "repos/{owner}/{repo}/issues/1/events" --jq '.[] | select(.event == "merged")'`,
+  `gh api "repos/{owner}/{repo}/pulls/1" --jq .auto_merge` en `gh api "repos/{owner}/{repo}/commits/abc1234/status"`.
+  Toets: `test/rails/gh-api-deny.test.ts`
 
 ## Randgevallen
 
@@ -199,6 +226,9 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
 | Rolgebonden weigering (een subagent mag niet pushen) | Niet getoetst: de check toetst als hoofdsessie | — |
 | Dezelfde melding twee keer in één bestand | Eén melding per sleutel | — |
 | Rolhek-deny én een deny-patroon (bv. `gh pr merge 1`) | Alleen de melding van het rolhek | — |
+| `gh api` met `/merge` in een branchnaam, titel of body (bv. `-f head=fix/merge-x`) | Valt onder `*/merge*`: geweigerd; kies een andere naam (AC-9) | — |
+| `pulls/<nr>/ccr/auto_merge` | Geen REST-endpoint van GitHub maar de route van de cloudproxy; `*/auto*merge*` dekt hem en elk vergelijkbaar pad (AC-9) | — |
+| GraphQL `createCheckRun`, `addPullRequestReview`, `submitPullRequestReview` of `-F query=@bestand` | Geen deny-regel, ook niet vóór AC-9; het rolhek is de grens | — |
 
 ## Raakt ook
 
@@ -212,6 +242,10 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
 - Beschermde paden: `.claude/skills/opleveren/SKILL.md`, `AGENTS.md`, `scripts/**` (voorReview), `scripts/kit/gates.mjs`
   (besluit-PR), `docs/operations/recepten.md` en `docs/framework.md` (de regel "Afgedwongen door" bij R-TOOL). Het werk is
   kritiek (R-WERK-05): in de template spec, code en tests in één PR, de eigenaar keurt goed en merget.
+- AC-9: `.claude/settings.json` (`permissions.deny`, alleen met Edit in de hoofdsessie, eigenaarpad); bestaande tests die
+  wijzigen (R-TEST-02, akkoord via deze spec): de fixture `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`,
+  omdat `test/rails/claude-sandbox-werkstraat.test.ts` `permissions.deny` exact en op volgorde vergelijkt, en
+  `test/hooks/rolhek-pr-merge.test.ts` (de verwachte deny-regels van agent-samenvoegen/AC-9).
 
 ## Buiten scope
 
@@ -236,9 +270,10 @@ sectie `## Leerpunt`: `test/rails/check-docs-recept-rolhek.test.ts` (rood op de 
   `docs/nieuwe-app.md` en `docs/operations/**` gaf met dezelfde uitzonderingen 14 meldingen, bijna allemaal vals:
   commando's voor de terminal van de eigenaar (`gh repo edit "$R" …`), meetverslagen en afwijzingen in een zin die de
   regelgrens overschrijdt. Aanbeveling: niet; agentcommando's horen in de kaart en die documenten verwijzen ernaar.
-- **OV-2** — Hoe leest een agent of een PR gemerged is? `Bash(gh api *merge*)` in `permissions.deny` weigert elk `gh api`-commando
+- **OV-2** — (Opgevolgd: de deny-regels noemen sinds AC-9 het endpoint, dus `--jq .merged_at` valt er niet meer onder; de
+  gebeurtenissen blijven de vorm van de kaart.) Hoe leest een agent of een PR gemerged is? `Bash(gh api *merge*)` in `permissions.deny` weigerde elk `gh api`-commando
   met `merge` in de tekst, dus ook `--jq .merged_at`. Aanbeveling: de gebeurtenissen van het issue lezen (`event: merged`); dat
-  is een gewoon leesendpoint, de deny blijft ongewijzigd en `.claude/settings.json` hoeft niet te veranderen.
+  is een gewoon leesendpoint; toen bleef de deny ongewijzigd.
 - **OV-3** — #807 wijzigt AC-3 van de gebouwde spec `leerlus`. Aanbeveling: in deze PR, met de eigenaarmerge als besluit
   (ADR 0080 punt 4), omdat de skill het rolhek moet volgen (`template.repository`, spec `template-repo`).
 - **OV-4** — De reviewer kan in de cloud geen PR-gegevens lezen: zijn `gh pr`-vormen gaan via GraphQL en `gh api` staat niet op
