@@ -55,9 +55,11 @@ Ook de codeblokken in `docs/**` en `.claude/skills/**` komen door het rolhek: `t
   met aanhalingstekens het antwoord.
 - Een lijst zonder `--paginate` geeft alleen de eerste pagina (30 items); een `merged`-gebeurtenis of een botopmerking kan
   later staan.
-- `Bash(gh api *merge*)` in `permissions.deny` weigert elk `gh api`-commando met `merge` in de tekst, ook een leesfilter als
-  `--jq .merged_at` of `select(.event == "merged")`. Lees de gebeurtenissen daarom zonder filter op die naam; probeer de deny
-  niet te ontwijken.
+- De `gh api`-regels in `permissions.deny` noemen het endpoint, niet een los woord: `*/merge*` (`pulls/<nr>/merge`,
+  `merges`, `merge-upstream`), `*/auto*merge*`, de GraphQL-mutaties `mergePullRequest`, `mergeBranch`,
+  `…PullRequestAutoMerge` en `enqueuePullRequest`, `*/statuses*`, `*/check-runs*` en `*pulls/*/reviews*`. Een leesfilter als
+  `--jq .merged_at` of `select(.event == "merged")` en een woord in een titel of body vallen er niet meer onder
+  (agent-recepten/AC-9). Het rolhek blijft de eerste grens; probeer geen van beide te ontwijken.
 - Een log van een job kan tientallen kilobytes zijn; lees het opgeslagen bestand met de Read-tool en zoek op `##[error]`.
 - Bij een rode e2e-test in `pnpm ui:check` bewaart Playwright per rode test een `trace.zip` en een screenshot in
   `.runner-output/test-results/` (`playwright.config.ts`, alleen in de runner); CI uploadt die map als `runner-output-<n>`.
