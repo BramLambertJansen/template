@@ -510,21 +510,23 @@ Deel E — roadmap and facts
   list item, `phase <n>`, `phase <n>, part <n>`, `from phase <n>`, `ongoing` and `as of <YYYY-MM-DD>`, when
   `check-roadmap`, `feiten-tekst` and `roadmap-herijking` run, then each gives the same result as for the Dutch
   roadmap, also when Dutch and English items are mixed; `metric` in a trigger is read as `metrics`; `as of <date>` is
-  read anywhere in an item as Dutch `stand <date>` is; `trigger:` in the middle of a sentence, a bare `part <n>` and any
-  other order than `phase <n>, part <n>` are no keywords, while a bare Dutch `stuk <n>` keeps its meaning (phase 1).
-  Toets: `test/scripts/expand-roadmap.test.ts` (nieuw)
+  dated state prose only at the start of a line or list item or right after a label such as `State:` (D9: `valid as
+  of <date>` in a sentence is prose), while Dutch `stand <date>` stays dated anywhere in a line; `trigger:` and `back when:`
+  in the middle of a sentence, a bare `part <n>` and any other order than `phase <n>, part <n>` are no keywords, while
+  a bare Dutch `stuk <n>` keeps its meaning (phase 1). The patterns live in `scripts/kit/roadmap-words.mjs`. Toets:
+  `test/scripts/expand-roadmap.test.ts`
 - **english-conversion-expand/AC-15** — Given `docs/roadmap.md` copied with `g2Copy` for the deel E concepts (a bare
   `stuk <n>` stays Dutch in the copy, form `roadmapRef`), when `check-roadmap` (R1, R4 and the `[x]` rule),
   `roadmap-herijking` (`openPerFase`) and `feiten-tekst` (`fase`) run in the three runs of Randgevallen "Double run",
-  then each gives the same verdict as Dutch against Dutch. Toets: `test/scripts/expand-roadmap.test.ts` (nieuw)
-- **english-conversion-expand/AC-39** — Given a roadmap with both `## Nu` and `## Now`, or one heading twice, when
-  `check-roadmap` runs, then it is an error with `docs/roadmap.md: heading "## Nu" and "## Now" both present` for the
-  pair and the existing duplicate message for the repeat, and no first match wins. Toets:
-  `test/scripts/expand-roadmap.test.ts` (nieuw)
+  then each gives the same verdict as Dutch against Dutch. Toets: `test/scripts/expand-roadmap.test.ts`
+- **english-conversion-expand/AC-39** — Given a roadmap with both `## Nu` and `## Now` (or another pair of
+  `roadmapHeading`), when `check-roadmap` runs, then it is an error with `docs/roadmap.md: heading "## Nu" and "## Now"
+  both present` (key `roadmap:kop-dubbel:<Dutch heading>`), one per pair, and no first match wins. One heading twice in
+  one language has no rule today and gets none here. Toets: `test/scripts/expand-roadmap.test.ts`
 - **english-conversion-expand/AC-41** — Given a concept with `variants`, when `canonical`, `alternation`, `g2Copy` and
   `bilingual-table` run, then `canonical` maps the variant to the Dutch word, `alternation` matches it, `g2Copy` never
   writes it, it needs no glossary row, and a variant whose English is no pair of the concept is red. Toets:
-  `test/scripts/bilingual-form.test.ts` (nieuw)
+  `test/scripts/bilingual-form.test.ts`
 
 Deel F — config keys and values
 
@@ -686,7 +688,7 @@ Deel K — R-ids
 |---|---|---|
 | Permanent Dutch readers (D4) | After phase 9 these keep reading Dutch, because their input is immutable history: `## Leerpunt` in merged PR bodies, owner comments `achterhaald:`, `duplicaat van`, `opgelost:`, old issue-form bodies, `geschrapt:` in `docs/normen-vervallen.md`, `### Bij een update` and `eerst in een eigen PR` in released changelog fragments, `### Fase` and `Herijking fase` in `docs/roadmap-archief.md`, old revision-line remainders and labels in accepted ADRs, the Dutch `(nog niet gebouwd)` marker in `AC_REGEL` of `rails/hooks/lib/document-state.mjs`, metrics records with `Schaduw` and `hoofdsessie`, and the legacy `status: gebouwd # #<n>`. Phase 9 makes Dutch input red everywhere else (G1 after the contract). In phase 2 every reader on this list reads Dutch already; the list is tested in phase 9, not here | n.v.t. |
 | Old revision lines | The text after `Herzien:` stays verbatim forever; a translation PR may only relabel it to `Revised:` and then adds its own new `Revised:` line (AC-11). Plan phase 4 says so | n.v.t. |
-| Common English words (D9) | `Test:` counts only with a backticked path after it; `CHANGED` only as `CHANGED (` with an AC id; `trigger:` only at the start of a line or list item; `part <n>` only after `phase <n>,`; `as of` only with a date. `N/A` is read through the existing case-insensitivity, not as a table entry. Accepted variant of one glossary term: `metric` beside `metrics` (`variants`, AC-41). Covered by AC-10 (`Test:`, `n/a`, `N/A`), AC-31 (`CHANGED`) and AC-14 (`trigger:`, `part <n>`, `as of`, `metric`) | n.v.t. |
+| Common English words (D9) | `Test:` counts only with a backticked path after it; `CHANGED` only as `CHANGED (` with an AC id; `trigger:` and `back when:` only at the start of a line or list item; `part <n>` only after `phase <n>,`; `as of` only with a date, at the start of a line or list item or right after a label. `N/A` is read through the existing case-insensitivity, not as a table entry. Accepted variant of one glossary term: `metric` beside `metrics` (`variants`, AC-41). Covered by AC-10 (`Test:`, `n/a`, `N/A`), AC-31 (`CHANGED`) and AC-14 (`trigger:`, `part <n>`, `as of`, `metric`) | n.v.t. |
 | Double run (G2) | Three runs per reader that compares base with head: Dutch base and Dutch head, English base and English head, Dutch base and English head. The English side is `g2Copy` of the Dutch corpus for the part's concepts, each in the position of its form. Results are compared after canonicalising violation keys, because keys embed Dutch words (`kop-ontbreekt:<kop>`, `roadmap:bewijs:<regel>`). Budget checks (`leesbudget`, R-CODE-02) are left out, because byte counts change by design. The readers that compare base with head and their ACs: `check-docs` and `feiten specs` (AC-9), `Herzien:` (AC-11), `ac-toets` and `spec-koppen` (AC-12), `ac-tekst` rule 20 (AC-31), `check-roadmap`, `roadmap-herijking` and `feiten-tekst` (AC-15), the schaduw register (AC-18), `leespad` with `leespad-feiten` (AC-37), GitHub text (AC-23), `normen` shrink (AC-26); the copy itself is AC-3 and AC-32 | n.v.t. |
 | Mixed-language document | A document may mix Dutch and English keywords during phases 3 to 8; each keyword is read on its own. One keyword is never split across languages. Covered by AC-10 (specs), AC-14 (roadmap), AC-21 and AC-22 (GitHub text) | n.v.t. |
 | Both names at once (D8, D23) | Error naming both; the stricter value never silently wins and no first match wins. Covered by AC-17 (config files), AC-34 (spec key and headings), AC-39 (roadmap headings), AC-35 (value flags), AC-22 (issue headings) and AC-25 (environment) | n.v.t. |

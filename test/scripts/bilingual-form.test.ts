@@ -12,9 +12,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
+import { alternation, canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { bilingualTableViolations } from '../../scripts/kit/bilingual-table.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { expectAbsent } from '../support/absence.ts';
 import { GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
 
 // Dutch test data lives in fixtures, never inline (spec english-conversion-expand, test data rule).
@@ -27,6 +29,7 @@ interface ConceptObject {
   pairs: Pair[];
   form?: string;
   document?: string;
+  variants?: Pair[];
 }
 type ConceptRef = string | ConceptObject;
 interface CopyCase {
@@ -208,6 +211,74 @@ describe('english-conversion-expand/AC-32: strict channel bilingual-table', () =
   });
 
   test('english-conversion-expand/AC-32: the committed table stays green with the positional tie', () => {
+    expect(bilingualTableViolations(path.resolve(import.meta.dirname, '../..'))).toStrictEqual([]);
+  });
+});
+
+// --- deel E: variants (AC-41) -------------------------------------------------------------------------------------------
+// Assumed: `triggerMetric` is in the table (`meting`/`metrics`, variant `metric`, deel E); a concept's `variants` is a list
+// of `[variant, english]` that `canonical` and `alternation` read, `g2Copy` never writes and `bilingual-table` checks
+// against the concept's pairs (red message: `bilingual table: <concept> variant "<variant>" has no pair with English
+// "<english>"`).
+interface VariantCases {
+  concept: string;
+  dutch: string;
+  english: string;
+  variant: string;
+  text: string[];
+  table: TableCase;
+  foreign: TableCase & { message: string };
+}
+const VARIANT = unsafeCast<VariantCases>(
+  JSON.parse(read('deel-e/variants.json')),
+  'fixture variants.json has the shape of VariantCases',
+);
+const NOT_WORD = { before: '(?<![\\p{L}\\p{N}_])', after: '(?![\\p{L}\\p{N}_])' };
+const whole = (source: string): RegExp => new RegExp(`${NOT_WORD.before}${source}${NOT_WORD.after}`, 'u');
+
+describe('english-conversion-expand/AC-41: variants', () => {
+  const { concept, dutch, english, variant } = VARIANT;
+
+  test('english-conversion-expand/AC-41: canonical maps the variant to the Dutch word of its pair', () => {
+    expect(canonical(concept, variant)).toBe(dutch);
+    expect(canonical(concept, english)).toBe(dutch);
+    expect(canonical(concept, dutch)).toBe(dutch);
+  });
+
+  test('english-conversion-expand/AC-41: alternation matches the variant as a whole word, and the pair words in full', () => {
+    const pattern = whole(alternation(concept));
+    expect(pattern.exec(`a ${variant} of`)?.[0]).toBe(variant);
+    expect(pattern.exec(`a ${english} of`)?.[0]).toBe(english);
+    expect(pattern.exec(`a ${dutch} of`)?.[0]).toBe(dutch);
+    expect(pattern.test(`a ${variant}al of`)).toBe(false);
+  });
+
+  test('english-conversion-expand/AC-41: g2Copy writes the pair word and never the variant', () => {
+    const copied = g2Copy(VARIANT.text.join('\n'), [concept]);
+    expect(copied).toContain(english);
+    expectAbsent(copied, whole(variant), { recognizes: [variant, `a ${variant} of`], allows: [english] });
+    expectAbsent(copied, whole(dutch), { recognizes: [dutch, `a ${dutch} of`], allows: [`${dutch}en`] });
+    // A word that only starts with the Dutch word is no word of the concept.
+    expect(copied).toContain(VARIANT.text[1]?.split(' ').at(-1));
+  });
+
+  test('english-conversion-expand/AC-41: g2Copy leaves a text that already holds the variant as it is', () => {
+    const text = `aanleiding: ${variant} of the build`;
+    expect(g2Copy(text, [concept])).toBe(text);
+  });
+
+  test('english-conversion-expand/AC-41: bilingual-table needs no glossary row for a variant', () => {
+    const { words, rows } = VARIANT.table;
+    expect(messages(rows, words)).toStrictEqual([]);
+  });
+
+  test('english-conversion-expand/AC-41: a variant whose English is no pair of the concept is red', () => {
+    const { words, rows, message } = VARIANT.foreign;
+    expect(messages(rows, words)).toStrictEqual([message]);
+  });
+
+  test('english-conversion-expand/AC-41: the committed table holds the concept and stays green', () => {
+    expect(() => canonical(concept, dutch)).not.toThrow();
     expect(bilingualTableViolations(path.resolve(import.meta.dirname, '../..'))).toStrictEqual([]);
   });
 });

@@ -1,0 +1,18 @@
+{
+  "headings": {
+    "Nu": "Now",
+    "Volgende": "Next",
+    "Geparkeerd": "Parked",
+    "Besluiten": "Decisions"
+  },
+  "items": {
+    "terug als:": "back when:",
+    "aanleiding:": "trigger:",
+    "fase": "phase",
+    "stuk": "part",
+    "Klaar als:": "Done when:",
+    "Gedaan:": "Done:",
+    "Stand:": "State:",
+    "meting": "metrics"
+  }
+}

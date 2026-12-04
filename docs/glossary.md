@@ -59,6 +59,9 @@ confirms them with the merge. A term that is still open when its phase starts go
 | ADR header `Wijzigt` / `Herziet` / `Vervangt` | `Changes` / `Revises` / `Supersedes` |
 | `fase <n>, stuk <n>` (roadmap) | `phase <n>, part <n>` |
 | `meting` (in a trigger) | `metrics` |
+| `uit fase <n>` (roadmap) | `from phase <n>` |
+| `doorlopend` (roadmap) | `ongoing` |
+| `stand <datum>` (roadmap) | `as of <date>` |
 | PR section `## Leerpunt`, `trede`, `bewijs` | `## Lesson`, `step`, `evidence` |
 | `geen test:` / `meting:` / `baseline:` / `geen baseline:` | `no test:` / `metrics:` / `baseline:` / `no baseline:` |
 | `Prompt:` / `Beginstand:` / `Criterium:` | `Prompt:` / `Start state:` / `Criterion:` |

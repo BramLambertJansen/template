@@ -1,6 +1,7 @@
 // Pure delen van scripts/kit/feiten.mjs: plafonds voor ADR's, specs en fase, volgende nummers, fase uit de roadmap en de
 // tekstweergave.
 // Geen bestandstoegang, zodat test/scripts/feiten.test.ts ze met invoer als tekst kan toetsen.
+import { isSectionHeading, NO_PHASE, PHASE_REFS } from './roadmap-words.mjs';
 
 const ROADMAP = 'docs/roadmap.md';
 
@@ -146,7 +147,7 @@ export function componentenTekst(list) {
  * @param {string} heading
  */
 function sectionLines(lines, heading) {
-  const start = lines.findIndex((line) => line.trim() === `## ${heading}`);
+  const start = lines.findIndex((line) => isSectionHeading(line.trim(), heading));
   if (start === -1) return [];
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((line) => line.startsWith('## '));
@@ -155,15 +156,18 @@ function sectionLines(lines, heading) {
 
 /**
  * De fase van een roadmap-item uit zijn eerste regel (ook voor check:roadmap, meting-stuurt/AC-7). "uit fase N" noemt een
- * herkomst, geen fase; `doorlopend` heeft geen fase en wint van een nummer; een kale `stuk X` is fase 1.
+ * herkomst, geen fase; een item zonder fase (NO_PHASE) wint van een nummer; een kale `stuk X` is fase 1.
  * @param {string} first
  * @returns {{ nummer: number, label: string } | null}
  */
 export function faseVan(first) {
-  if (/\bdoorlopend\b/.test(first)) return null;
-  const tekst = first.replace(/\buit fase \d\b(?:,? stuk \d+[a-z]?\b)?/g, ' ');
-  const fase = /\bfase (\d)\b(?:,? stuk (\d+[a-z]?))?/.exec(tekst);
-  if (fase !== null) {
+  if (NO_PHASE.test(first)) return null;
+  const tekst = PHASE_REFS.reduce((rest, { from }) => rest.replace(from, ' '), first);
+  // The first reference in the text wins, in either language (spec english-conversion-expand/AC-14); the label is Dutch.
+  const fase = PHASE_REFS.map(({ phase }) => phase.exec(tekst))
+    .filter((match) => match !== null)
+    .sort((a, b) => a.index - b.index)[0];
+  if (fase !== undefined) {
     const nummer = Number(fase[1]);
     return {
       nummer,
@@ -171,7 +175,7 @@ export function faseVan(first) {
     };
   }
   // De stukken staan onder "### Fase 1 — Fundament" in de roadmap.
-  const stuk = /\bstuk (\d+[a-z]?)\b/.exec(tekst);
+  const stuk = PHASE_REFS[0]?.part?.exec(tekst) ?? null;
   return stuk === null ? null : { nummer: 1, label: `fase 1 (stuk ${stuk[1] ?? ''})` };
 }
 

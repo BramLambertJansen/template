@@ -5,24 +5,28 @@
 // channel `bilingual-table` (scripts/kit/bilingual-table.mjs) checks both.
 
 /** @typedef {readonly [dutch: string, english: string]} Pair */
+/** @typedef {readonly [variant: string, english: string]} Variant */
 /**
  * `form` fixes where a word is parsed and so where `g2Copy` substitutes it (decision D15); without it the form is `word`.
  * `document` names the document kind of a `status` concept, so its words are read only in that kind's status line.
- * @typedef {{ readonly pairs: readonly Pair[], readonly kind?: string, readonly form?: string, readonly document?: string }} Concept
+ * `variants` are extra English spellings a reader accepts, each tied to the English word of a pair; `g2Copy` never
+ * writes one and it needs no glossary row (deel E, AC-41).
+ * @typedef {{ readonly pairs: readonly Pair[], readonly kind?: string, readonly form?: string, readonly document?: string, readonly variants?: readonly Variant[] }} Concept
  */
 
 /**
  * The forms a concept may have (spec english-conversion-expand, Datawijzigingen): `word` (the default) a whole word
  * anywhere outside fenced code; `status` the value of a document status line; `heading` the whole text of a heading
  * line; `field` the start of a line or list item, or a front-matter key; `beforePath` before a backticked path;
- * `afterPath` after one.
+ * `afterPath` after one; `roadmapRef` only inside `fase <n>`, `fase <n>, stuk <n>`, `uit fase <n>` and
+ * `roadmap stuk <n>` (deel E).
  */
-export const FORMS = Object.freeze(['word', 'status', 'heading', 'field', 'beforePath', 'afterPath']);
+export const FORMS = Object.freeze(['word', 'status', 'heading', 'field', 'beforePath', 'afterPath', 'roadmapRef']);
 
 /** The document kinds of a `status` concept: `spec` (front matter) and `adr` (`# NNNN — ` title). */
 export const DOCUMENTS = Object.freeze(['spec', 'adr']);
 
-/** @param {readonly Pair[]} pairs @param {{ kind?: string, form?: string, document?: string }} [extra] @returns {Concept} */
+/** @param {readonly Pair[]} pairs @param {{ kind?: string, form?: string, document?: string, variants?: readonly Variant[] }} [extra] @returns {Concept} */
 const concept = (pairs, extra = {}) => Object.freeze({ pairs: Object.freeze(pairs), ...extra });
 
 /**
@@ -71,6 +75,25 @@ export const WORDS = Object.freeze({
   normHeading: concept([['Hoe (geen norm)', 'How (not a norm)']], { form: 'heading' }),
   testChangeMarker: concept([['GEWIJZIGD', 'CHANGED']], { form: 'word' }),
   acTextHolds: concept([['AC-tekst klopt', 'AC text holds']], { form: 'word' }),
+  // Deel E: the words of the roadmap (spec english-conversion-expand, D16).
+  roadmapHeading: concept([
+    ['Nu', 'Now'],
+    ['Volgende', 'Next'],
+    ['Geparkeerd', 'Parked'],
+    ['Besluiten', 'Decisions'],
+  ], { form: 'heading' }),
+  roadmapField: concept([
+    ['terug als:', 'back when:'],
+    ['aanleiding:', 'trigger:'],
+  ], { form: 'field' }),
+  triggerMetric: concept([['meting', 'metrics']], { form: 'word', variants: [['metric', 'metrics']] }),
+  roadmapRef: concept([
+    ['uit fase', 'from phase'],
+    ['fase', 'phase'],
+    ['stuk', 'part'],
+  ], { form: 'roadmapRef' }),
+  noPhase: concept([['doorlopend', 'ongoing']], { form: 'word' }),
+  datedState: concept([['stand', 'as of']], { form: 'word' }),
   // Deel F: the keys and values of .claude/gates.json, .claude/gates.app.json and .kit/schaduw.json. Read as JSON, never
   // substituted in prose, so they have a rename-map kind and no form.
   gatesKey: concept([
@@ -134,7 +157,9 @@ export function conceptOf(name) {
  * @param {string} name @param {string} word @returns {string | undefined}
  */
 export function canonical(name, word) {
-  return conceptOf(name).pairs.find(([dutch, english]) => word === dutch || word === english)?.[0];
+  const { pairs, variants = [] } = conceptOf(name);
+  const english = variants.find(([variant]) => variant === word)?.[1] ?? word;
+  return pairs.find(([dutch, other]) => word === dutch || english === other)?.[0];
 }
 
 /** `word` with every regex metacharacter escaped. @param {string} word */
@@ -154,7 +179,8 @@ export function longestFirst(words) {
  * @param {string} name @returns {string[]}
  */
 export function readWords(name) {
-  return longestFirst(conceptOf(name).pairs.flat());
+  const { pairs, variants = [] } = conceptOf(name);
+  return longestFirst([...pairs.flat(), ...variants.map(([variant]) => variant)]);
 }
 
 /**

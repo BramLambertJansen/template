@@ -5,6 +5,7 @@
 // `leespad` met een getal in KB en `trend`; hij is nieuw tegenover de basis. Items zonder fase tellen niet.
 // Pure kern zonder git of fs; check-roadmap.mjs levert de teksten.
 import { faseVan } from './feiten-tekst.mjs';
+import { roadmapSection } from './roadmap-words.mjs';
 
 const ARCHIEF = 'docs/roadmap-archief.md';
 const OPEN = /^- \[ \] (.*)$/;
@@ -21,7 +22,8 @@ export function openPerFase(roadmap) {
   let sectie = '';
   for (const regel of (roadmap ?? '').split('\n')) {
     const kop = KOP2.exec(regel);
-    if (kop !== null) sectie = kop[1] ?? '';
+    // `## Now` and `## Next` count as `## Nu` and `## Volgende` (spec english-conversion-expand/AC-14).
+    if (kop !== null) sectie = roadmapSection(kop[1] ?? '');
     const item = OPEN.exec(regel);
     if (item === null || !['Nu', 'Volgende'].includes(sectie)) continue;
     const fase = faseVan(item[1] ?? '');
