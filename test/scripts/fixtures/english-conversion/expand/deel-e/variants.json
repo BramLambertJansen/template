@@ -1,0 +1,16 @@
+{
+  "concept": "triggerMetric",
+  "dutch": "meting",
+  "english": "metrics",
+  "variant": "metric",
+  "text": ["aanleiding: meting van de buildtijd", "een meting is geen metingen"],
+  "table": {
+    "words": { "triggerMetric": { "pairs": [["meting", "metrics"]], "variants": [["metric", "metrics"]] } },
+    "rows": [["meting", "metrics"]]
+  },
+  "foreign": {
+    "words": { "triggerMetric": { "pairs": [["meting", "metrics"]], "variants": [["metric", "gauge"]] } },
+    "rows": [["meting", "metrics"]],
+    "message": "bilingual table: triggerMetric variant \"metric\" has no pair with English \"gauge\""
+  }
+}
