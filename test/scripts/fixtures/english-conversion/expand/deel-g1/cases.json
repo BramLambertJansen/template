@@ -1,0 +1,117 @@
+{
+  "runnerRefused": [
+    "pnpm test:db --sta-wijzigingen-toe",
+    "pnpm ui:check --sta-wijzigingen-toe",
+    "scripts/runner.sh db --sta-wijzigingen-toe",
+    "scripts/runner.sh gen-volgorde --sta-wijzigingen-toe",
+    "echo ok && scripts/runner.sh ui --sta-wijzigingen-toe",
+    "scripts/runner.sh db --sta-wijzigingen-toe=1"
+  ],
+  "runnerFree": [
+    "echo --sta-wijzigingen-to",
+    "echo sta-wijzigingen-toe",
+    "echo --sta-wijzigingen",
+    "scripts/runner.sh db"
+  ],
+  "runnerFreeEnglish": ["echo --allow-change", "echo allow-changes", "echo --allow", "echo --allowchanges"],
+  "reads": [
+    { "concept": "factsFlags", "command": "node scripts/kit/feiten.mjs --alle", "reviewer": "allow" },
+    { "concept": "factsFlags", "command": "node scripts/kit/feiten.mjs adr --alle", "reviewer": "allow" },
+    { "concept": "factsFlags", "command": "node scripts/kit/feiten.mjs --alle --json", "reviewer": "allow" },
+    { "concept": "readPathFlags", "command": "pnpm leespad --basis origin/main", "reviewer": "allow" },
+    { "concept": "readPathFlags", "command": "pnpm leespad --json --basis origin/main", "reviewer": "allow" },
+    { "concept": "readPathFlags", "command": "pnpm leespad --ref HEAD --basis origin/main", "reviewer": "allow" },
+    { "concept": "metricsFlags", "command": "pnpm meting --pr-tabel", "reviewer": "allow" },
+    { "concept": "metricsFlags", "command": "pnpm meting --pr-tabel --branch feat/x", "reviewer": "allow" },
+    { "concept": "metricsFlags", "command": "pnpm meting --schaduw", "reviewer": "allow" },
+    { "concept": "metricsFlags", "command": "pnpm meting --schaduw --json --branch feat/x", "reviewer": "allow" },
+    { "concept": "metricsFlags", "command": "pnpm meting --sessie abc-123", "reviewer": "allow" },
+    {
+      "concept": "metricsFlags",
+      "command": "pnpm meting --json --branch claude/x --sessie s_01:x",
+      "reviewer": "allow"
+    },
+    { "concept": "metricsFlags", "command": "pnpm meting --sessie", "reviewer": "deny", "message": "metingList" },
+    { "concept": "metricsFlags", "command": "pnpm meting --sessie 'a;b'", "reviewer": "deny", "message": "metingList" },
+    { "concept": "metricsFlags", "command": "pnpm meting --sessie --schaduw", "reviewer": "allow" },
+    { "concept": "readPathFlags", "command": "pnpm leespad --basis", "reviewer": "deny", "message": "leespadList" },
+    {
+      "concept": "readPathFlags",
+      "command": "pnpm leespad --basis 'a b'",
+      "reviewer": "deny",
+      "message": "leespadList"
+    },
+    { "concept": "metricsFlags", "command": "pnpm meting --pr-tabel x", "reviewer": "deny", "message": "metingList" }
+  ],
+  "subcommands": [
+    "node scripts/kit/feiten.mjs pad src/core/web/ui",
+    "node scripts/kit/feiten.mjs hoofdstuk 3",
+    "node scripts/kit/feiten.mjs migraties",
+    "node scripts/kit/feiten.mjs permissies",
+    "node scripts/kit/feiten.mjs foutcodes",
+    "node scripts/kit/feiten.mjs koppelingen",
+    "node scripts/kit/feiten.mjs componenten",
+    "node scripts/kit/feiten.mjs fase",
+    "node scripts/kit/feiten.mjs recepten",
+    "node scripts/kit/feiten.mjs hoofdstuk 3 --alle"
+  ],
+  "crossFlags": [
+    { "concept": "readPathFlags", "command": "pnpm meting --basis origin/main", "message": "metingList" },
+    { "concept": "factsFlags", "command": "pnpm meting --alle", "message": "metingList" },
+    { "concept": "metricsFlags", "command": "pnpm meting --sinds x", "message": "metingList" },
+    { "concept": "metricsFlags", "command": "pnpm leespad --pr-tabel", "message": "leespadList" },
+    { "concept": "metricsFlags", "command": "pnpm leespad --schaduw", "message": "leespadList" },
+    { "concept": "metricsFlags", "command": "pnpm leespad --sessie x", "message": "leespadList" },
+    { "concept": "factsFlags", "command": "pnpm leespad --alle", "message": "leespadList" },
+    {
+      "concept": "readPathFlags",
+      "command": "node scripts/kit/feiten.mjs --basis origin/main",
+      "message": "factsList"
+    },
+    { "concept": "metricsFlags", "command": "node scripts/kit/feiten.mjs --schaduw", "message": "factsList" },
+    { "concept": "metricsFlags", "command": "node scripts/kit/feiten.mjs --sessie x", "message": "factsList" },
+    { "concept": "metricsFlags", "command": "node scripts/kit/feiten.mjs --pr-tabel", "message": "factsList" }
+  ],
+  "ownFlags": {
+    "allow": [
+      "gh pr list --base main",
+      "gh pr list --base main --json number",
+      "gh pr list --state all --head feat/x --base main",
+      "git log --since 2.days"
+    ],
+    "deny": [
+      { "command": "gh pr list --basis main", "message": "ghPrList" },
+      { "command": "gh pr list --alle", "message": "ghPrList" },
+      { "command": "gh pr list --all", "message": "ghPrList" },
+      { "command": "gh pr list --sessie x", "message": "ghPrList" },
+      { "command": "gh pr list --session x", "message": "ghPrList" },
+      { "command": "git log --sinds 2.days", "message": "gitLogStart" }
+    ]
+  },
+  "allowedSets": {
+    "pnpm meting": ["--pr-tabel", "--schaduw", "--sessie"],
+    "pnpm leespad": ["--basis"],
+    "node scripts/kit/feiten.mjs": ["--alle"],
+    "gh pr list": [],
+    "git log": []
+  },
+  "ownByCommand": {
+    "gh pr list": ["--base"],
+    "git log": ["--since"]
+  },
+  "reviewPackage": [
+    "node scripts/kit/reviewpakket.mjs --basis origin/main",
+    "node scripts/kit/reviewpakket.mjs --basis origin/main --spec docs/x.md"
+  ],
+  "recept": {
+    "file": "AGENTS.md",
+    "refusedPrefix": "weigert het rolhek: ",
+    "dutch": "pnpm test:db --sta-wijzigingen-toe",
+    "allowedOther": ["pnpm meting --schaduw", "pnpm leespad --basis origin/main", "node scripts/kit/feiten.mjs --alle"]
+  },
+  "labels": {
+    "dutch": "leerpunt",
+    "control": "bug",
+    "english": ["lesson", "lesson-incomplete", "lesson-without-evidence"]
+  }
+}

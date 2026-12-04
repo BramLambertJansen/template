@@ -1,0 +1,8 @@
+{
+  "hostCheck": "De agent omzeilt de hostcontrole van de runner nooit; gebruik voor gewijzigd railwerk de CI-runner",
+  "factsList": "reviewer: `node scripts/kit/feiten.mjs` alleen met: --alle, --json; waarden alleen [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)",
+  "leespadList": "reviewer: `pnpm leespad` alleen met: --json, --ref <waarde>, --basis <waarde>; waarden alleen [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)",
+  "metingList": "reviewer: `pnpm meting` alleen met: --json, --pr-tabel, --trend, --schaduw, --help, --branch <waarde>, --sessie <waarde>; waarden alleen [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)",
+  "ghPrList": "reviewer: `gh pr list` alleen met: --state <waarde>, --limit <waarde>, --json <waarde>, --jq <waarde>, --search <waarde>, --label <waarde>, --base <waarde>, --head <waarde>, --author <waarde>; waarden alleen [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8); --search zonder losse OR, AND of NOT en zonder repo:, org: of user: (spec rolhek-herstel/AC-1)",
+  "gitLogStart": "reviewer: `git log` alleen met: "
+}

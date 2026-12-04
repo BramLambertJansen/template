@@ -408,7 +408,7 @@
     },
     {
       "literal": "--sta-wijzigingen-toe",
-      "file": "rails/hooks/lib/rolhek.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "cli"
     },
     {
@@ -3739,6 +3739,86 @@
     {
       "literal": ".kit/rename-map.json",
       "file": "scripts/kit/check-language.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--alle",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--basis",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--pr-tabel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--schaduw",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--sessie",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--sinds",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "componenten",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "hoofdstuk",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "koppelingen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "pad",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "permissies",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "recepten",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "# Reviewpakket ",
+      "file": "scripts/kit/reviewpakket.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": ".reviewpakket",
+      "file": "scripts/kit/reviewpakket.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "foutcodes",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toe",
+      "file": "scripts/kit/parser-keywords.mjs",
       "class": "document"
     }
   ]

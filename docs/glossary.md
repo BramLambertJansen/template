@@ -112,3 +112,7 @@ confirms them with the merge. A term that is still open when its phase starts go
 | `hoofdsessie` as a config or record value | `main-session` |
 | `.kit/schaduw.json` keys `naam`, `soort`, `eind`, `drempel`, `aangepast`, `aanpassen`, `verwijderen` | `name`, `kind`, `end`, `threshold`, `adjusted`, `adjust`, `remove` |
 | shadow kind value `lintregel` | `lint-rule` |
+| `feiten.mjs` subcommands `migraties`, `permissies`, `foutcodes`, `koppelingen`, `componenten`, `fase`, `recepten` | `migrations`, `permissions`, `error-codes`, `integrations`, `components`, `phase`, `recipes` |
+| `meting` flags `--sessie`, `--schaduw`, `--pr-tabel` | `--session`, `--shadow`, `--pr-table` |
+| `leespad`/`reviewpakket` flags `--basis`, `--sinds` | `--base`, `--since` |
+| runner flag `--sta-wijzigingen-toe` | `--allow-changes` |

@@ -1,0 +1,23 @@
+{
+  "runnerFlags": [["--sta-wijzigingen-toe", "--allow-changes"]],
+  "factsFlags": [["--alle", "--all"]],
+  "factsSubcommands": [
+    ["pad", "path"],
+    ["hoofdstuk", "chapter"],
+    ["migraties", "migrations"],
+    ["permissies", "permissions"],
+    ["foutcodes", "error-codes"],
+    ["koppelingen", "integrations"],
+    ["componenten", "components"],
+    ["fase", "phase"],
+    ["recepten", "recipes"]
+  ],
+  "readPathFlags": [["--basis", "--base"]],
+  "reviewPackageFlags": [["--basis", "--base"]],
+  "metricsFlags": [
+    ["--pr-tabel", "--pr-table"],
+    ["--schaduw", "--shadow"],
+    ["--sessie", "--session"],
+    ["--sinds", "--since"]
+  ]
+}

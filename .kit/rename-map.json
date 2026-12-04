@@ -35,6 +35,22 @@
     { "kind": "config-key", "old": "aangepast", "new": "adjusted", "state": "both" },
     { "kind": "config-key", "old": "aanpassen", "new": "adjust", "state": "both" },
     { "kind": "config-key", "old": "verwijderen", "new": "remove", "state": "both" },
-    { "kind": "config-value", "old": "lintregel", "new": "lint-rule", "state": "both" }
+    { "kind": "config-value", "old": "lintregel", "new": "lint-rule", "state": "both" },
+    { "kind": "cli-flag", "old": "--sta-wijzigingen-toe", "new": "--allow-changes", "state": "both" },
+    { "kind": "cli-flag", "old": "--alle", "new": "--all", "state": "both" },
+    { "kind": "cli-flag", "old": "--sessie", "new": "--session", "state": "both" },
+    { "kind": "cli-flag", "old": "--schaduw", "new": "--shadow", "state": "both" },
+    { "kind": "cli-flag", "old": "--pr-tabel", "new": "--pr-table", "state": "both" },
+    { "kind": "cli-flag", "old": "--basis", "new": "--base", "state": "both" },
+    { "kind": "cli-flag", "old": "--sinds", "new": "--since", "state": "both" },
+    { "kind": "subcommand", "old": "pad", "new": "path", "state": "both" },
+    { "kind": "subcommand", "old": "hoofdstuk", "new": "chapter", "state": "both" },
+    { "kind": "subcommand", "old": "migraties", "new": "migrations", "state": "both" },
+    { "kind": "subcommand", "old": "permissies", "new": "permissions", "state": "both" },
+    { "kind": "subcommand", "old": "foutcodes", "new": "error-codes", "state": "both" },
+    { "kind": "subcommand", "old": "koppelingen", "new": "integrations", "state": "both" },
+    { "kind": "subcommand", "old": "componenten", "new": "components", "state": "both" },
+    { "kind": "subcommand", "old": "fase", "new": "phase", "state": "both" },
+    { "kind": "subcommand", "old": "recepten", "new": "recipes", "state": "both" }
   ]
 }
