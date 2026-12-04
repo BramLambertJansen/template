@@ -447,21 +447,6 @@
       "class": "document"
     },
     {
-      "literal": "\\broadmap stuk \\d+[a-z]*|\\bST-\\d+",
-      "file": "scripts/kit/check-roadmap.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\\bstand 20\\d\\d-\\d\\d-\\d\\d",
-      "file": "scripts/kit/check-roadmap.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\\buit fase \\d\\b(?:,? stuk \\d+[a-z]?\\b)?",
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--alle",
       "file": "scripts/kit/feiten.mjs",
       "class": "cli"
@@ -1473,11 +1458,6 @@
     },
     {
       "literal": "Volgende",
-      "file": "scripts/kit/feiten-tekst.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\\bdoorlopend\\b",
       "file": "scripts/kit/feiten-tekst.mjs",
       "class": "document"
     },
@@ -3284,6 +3264,106 @@
     {
       "literal": "n.v.t.",
       "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Besluiten",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Geparkeerd",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Nu",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Volgende",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "aanleiding:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "doorlopend",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fase",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stand",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stuk",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "terug als:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit fase",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stand",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\broadmap stuk( \\d+[a-z]*)",
+      "file": "scripts/kit/g2-copy.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stuk",
+      "file": "scripts/kit/g2-copy.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "fase",
+      "file": "scripts/kit/roadmap-words.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stand",
+      "file": "scripts/kit/roadmap-words.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stuk",
+      "file": "scripts/kit/roadmap-words.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit fase",
+      "file": "scripts/kit/roadmap-words.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "stand",
+      "file": "rails/hooks/lib/ac-dekking.mjs",
       "class": "document"
     }
   ]

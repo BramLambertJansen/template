@@ -510,21 +510,23 @@ Deel E — roadmap and facts
   list item, `phase <n>`, `phase <n>, part <n>`, `from phase <n>`, `ongoing` and `as of <YYYY-MM-DD>`, when
   `check-roadmap`, `feiten-tekst` and `roadmap-herijking` run, then each gives the same result as for the Dutch
   roadmap, also when Dutch and English items are mixed; `metric` in a trigger is read as `metrics`; `as of <date>` is
-  read anywhere in an item as Dutch `stand <date>` is; `trigger:` in the middle of a sentence, a bare `part <n>` and any
-  other order than `phase <n>, part <n>` are no keywords, while a bare Dutch `stuk <n>` keeps its meaning (phase 1).
-  Toets: `test/scripts/expand-roadmap.test.ts` (nieuw)
+  dated state prose, as Dutch `stand <date>` is anywhere in a line, but only at the start of a line or list item or
+  right after a label such as `State:` (D9: `valid as of <date>` in a sentence is prose); `trigger:` and `back when:`
+  in the middle of a sentence, a bare `part <n>` and any other order than `phase <n>, part <n>` are no keywords, while
+  a bare Dutch `stuk <n>` keeps its meaning (phase 1). The patterns live in `scripts/kit/roadmap-words.mjs`. Toets:
+  `test/scripts/expand-roadmap.test.ts`
 - **english-conversion-expand/AC-15** — Given `docs/roadmap.md` copied with `g2Copy` for the deel E concepts (a bare
   `stuk <n>` stays Dutch in the copy, form `roadmapRef`), when `check-roadmap` (R1, R4 and the `[x]` rule),
   `roadmap-herijking` (`openPerFase`) and `feiten-tekst` (`fase`) run in the three runs of Randgevallen "Double run",
-  then each gives the same verdict as Dutch against Dutch. Toets: `test/scripts/expand-roadmap.test.ts` (nieuw)
-- **english-conversion-expand/AC-39** — Given a roadmap with both `## Nu` and `## Now`, or one heading twice, when
-  `check-roadmap` runs, then it is an error with `docs/roadmap.md: heading "## Nu" and "## Now" both present` for the
-  pair and the existing duplicate message for the repeat, and no first match wins. Toets:
-  `test/scripts/expand-roadmap.test.ts` (nieuw)
+  then each gives the same verdict as Dutch against Dutch. Toets: `test/scripts/expand-roadmap.test.ts`
+- **english-conversion-expand/AC-39** — Given a roadmap with both `## Nu` and `## Now` (or another pair of
+  `roadmapHeading`), when `check-roadmap` runs, then it is an error with `docs/roadmap.md: heading "## Nu" and "## Now"
+  both present` (key `roadmap:kop-dubbel:<Dutch heading>`), one per pair, and no first match wins. One heading twice in
+  one language has no rule today and gets none here. Toets: `test/scripts/expand-roadmap.test.ts`
 - **english-conversion-expand/AC-41** — Given a concept with `variants`, when `canonical`, `alternation`, `g2Copy` and
   `bilingual-table` run, then `canonical` maps the variant to the Dutch word, `alternation` matches it, `g2Copy` never
   writes it, it needs no glossary row, and a variant whose English is no pair of the concept is red. Toets:
-  `test/scripts/bilingual-form.test.ts` (nieuw)
+  `test/scripts/bilingual-form.test.ts`
 
 Deel F — config keys and values
 
