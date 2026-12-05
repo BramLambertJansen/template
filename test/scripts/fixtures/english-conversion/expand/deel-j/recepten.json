@@ -1,0 +1,18 @@
+{
+  "card": "# Recepten\n\n| {{task}} | {{local}} | Cloud |\n|---|---|---|\n| Runs | `git status` | {{same}} |\n| Own | `git log` | `git log -1` |\n",
+  "dutch": { "task": "Taak", "local": "Lokaal", "same": "idem" },
+  "english": { "task": "Task", "local": "Local", "same": "same" },
+  "mixedHeaders": [
+    { "task": "Taak", "local": "Local", "same": "idem" },
+    { "task": "Task", "local": "Lokaal", "same": "idem" }
+  ],
+  "nearMissHeaders": [
+    { "task": "Tasks", "local": "Local", "same": "same" },
+    { "task": "Task", "local": "Locale", "same": "same" },
+    { "task": "Local", "local": "Task", "same": "same" },
+    { "task": "task", "local": "local", "same": "same" }
+  ],
+  "dutchUnknownHeader": { "task": "Taken", "local": "Lokaal", "same": "idem" },
+  "mixedSameRows": "# Recepten\n\n| Taak | Lokaal | Cloud |\n|---|---|---|\n| One | `git status` | idem |\n| Two | `git log` | same |\n",
+  "nearMissSame": ["Same", "same.", "idem."]
+}

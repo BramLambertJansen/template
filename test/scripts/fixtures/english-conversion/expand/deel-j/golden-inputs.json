@@ -1,0 +1,25 @@
+{
+  "release": { "versie": "1.2.0", "datum": "2026-01-02" },
+  "fragments": [
+    {
+      "naam": "a-nieuw.md",
+      "tekst": "---\nsoort: toegevoegd\n---\n\n- Een nieuwe route voor de lijst.\n- Een tweede item dat over\n  twee regels loopt.\n\n### Bij een update\n\n- Draai de migraties opnieuw.\n"
+    },
+    { "naam": "b-wijziging.md", "tekst": "---\nsoort: gewijzigd\n---\n\n- De limiet is nu 50.\n" },
+    {
+      "naam": "c-fix.md",
+      "tekst": "---\nsoort: opgelost\n---\n\n- De cursor sloeg een rij over.\n\n### Bij een update\n\n- Start de api opnieuw op.\n  Daarna werkt de cursor.\n"
+    },
+    { "naam": "d-weg.md", "tekst": "---\nsoort: verwijderd\n---\n\n- De oude vlag is weg.\n" },
+    { "naam": "e-docs.md", "tekst": "---\nsoort: documentatie\n---\n\n- Het gouden pad is bijgewerkt.\n" }
+  ],
+  "status": {
+    "version": "0.3.0",
+    "readme": "# Fragments\n",
+    "fragments": {
+      "een.md": "---\nsoort: toegevoegd\n---\n\n- Iets nieuws.\n\n### Bij een update\n\n- Draai het opnieuw.\n",
+      "twee.md": "---\nsoort: gewijzigd\n---\n\n- Iets anders.\n",
+      "drie.md": "---\nsoort: opgelost\n---\n\n- Een fix.\n\n### Bij een update\n\n- Nog een stap.\n"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "headings": { "dutch": "## Een tweede schil", "english": "## A second shell" },
+  "nearMissHeadings": ["## A Second Shell", "## A second shell:", "## Second shell", "### A second shell"],
+  "dutchNearMissHeading": "## Een tweede Schil",
+  "bothMessage": "docs/gouden-pad.md: heading \"## Een tweede schil\" and \"## A second shell\" both present",
+  "required": [
+    "ShellFrame",
+    "shellContract",
+    "src/shared/permissions.ts",
+    "src/web/lib/nav.ts",
+    "e2e/shell.spec.ts",
+    "src/web/features/layout/twee-schillen.test.tsx"
+  ],
+  "files": [
+    "src/shared/permissions.ts",
+    "src/web/lib/nav.ts",
+    "e2e/shell.spec.ts",
+    "src/web/features/layout/twee-schillen.test.tsx"
+  ],
+  "route": "- Een route: `src/web/routes/_<naam>.tsx`, met regel `docs/gouden-pad.md:3`.",
+  "missingPath": "`src/web/features/layout/bestaat-niet.tsx`",
+  "missingRef": "shellContract",
+  "goldenPath": "# Gouden pad\n\n{{heading}}\n\n{{lines}}\n\n## Volgende sectie\n\n`src/bestaat/niet.ts`\n",
+  "skill": "Een nieuwe layoutroute: volg `docs/gouden-pad.md`, sectie \"Een tweede schil\".\n"
+}

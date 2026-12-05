@@ -1,0 +1,15 @@
+{
+  "newResourceSkeleton": "5b34f8b88f636da7cef2559cbdf00dfecb206af7aa81e4c301255d83e9bf2a65",
+  "newResourceBuild": "2ec2eb2772296dc2848f36599fbb8b4934bb28e560474ea9d50064bb298d48a7",
+  "newResourceGates": "fcd271a97cce1368effce802f013a5ef2f16d1eb16283f9360e100d403db7449",
+  "newResourcePlan": "93687812cc2eb746f59003b62eaf528357b2eb0b78f568ff5619963cac8da026",
+  "appAgentRules": "75250cd3fb4fe77c88620f018997319f17c89dc4047db3aa38098c116b58fdf1",
+  "specTemplate": "9d94b44f69c4b56b04b4661988e3aea526840e913da53e07695e51250b03252f",
+  "specSkeletonTemplate": "071b46add90a7209249bb162423117f7d1f9d5ddf6037cc08088d7998fb4a21a",
+  "appInit": "dfd20370ac0519739e5f171b840324148664b131cef0466c90ee4348b8fe607d",
+  "nieuweAppEnv": "b33fc9ad027776f1c00bfad95d805caac98b00cb1c10acfe61dafe63e2bf0ee7",
+  "specMini": "872c5defab3e6dbcd057ad592712c6dc60fe70dc7400f617fcbc31efb3a66bde",
+  "releaseSection": "51ab7d3f99a789632bb7b02d36f5e316a2bec720930878d71546e1924ae56bda",
+  "statusTagPresent": "2c7d29c1820d81aabe777192e271c2728498640cffec9625f53cd65a61439c8d",
+  "statusTagMissing": "d98d78b8084cafa5e933ca19a73757d1d3cfc3d97d305948b3f6f1ccbe35e9cd"
+}

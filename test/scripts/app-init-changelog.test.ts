@@ -28,7 +28,13 @@ const FILES: Readonly<Record<string, string>> = {
   '.claude/gates.json': '{\n  "template": { "repository": "BramLambertJansen/template" }\n}\n',
 };
 // De modules die het script als CLI nodig heeft, zonder het versiebestand.
-const MODULES = ['scripts/kit/app-init.mjs', 'scripts/kit/codeowners.mjs', 'rails/hooks/lib/padtabel.mjs'];
+// GEWIJZIGD (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along in the copy.
+const MODULES = [
+  'scripts/kit/app-init.mjs',
+  'scripts/kit/codeowners.mjs',
+  'rails/hooks/lib/padtabel.mjs',
+  'rails/hooks/lib/bilingual.mjs',
+];
 const options = { slug: 'urenregistratie', name: 'Urenregistratie', sha: 'abc1234' };
 const dirs: string[] = [];
 

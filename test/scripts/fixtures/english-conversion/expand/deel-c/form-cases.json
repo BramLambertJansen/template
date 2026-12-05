@@ -251,6 +251,10 @@
       "afterPathC": {
         "pairs": [["zeven", "seven"]],
         "form": "afterPath"
+      },
+      "claimC": {
+        "pairs": [["acht", "eight"]],
+        "form": "claim"
       }
     },
     "rows": [
@@ -260,7 +264,8 @@
       ["vier", "four"],
       ["vijf", "five"],
       ["zes", "six"],
-      ["zeven", "seven"]
+      ["zeven", "seven"],
+      ["acht", "eight"]
     ]
   },
   "tie": {

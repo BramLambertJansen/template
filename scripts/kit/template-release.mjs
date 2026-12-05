@@ -10,13 +10,42 @@
 // wordt aangeroepen.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
+import { alternation, canonical, conceptOf, dutchFlags, readWords } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates, nederlandseSchaduwRegel, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
 
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENT_MAP = 'docs/template-changelog.d';
 export const VERSIE_BESTAND = 'src/core/shared/template-version.ts';
 export const UPDATE_KOP = '### Bij een update';
+// The readers accept the update heading, the front-matter key and the kind in Dutch or English from the shared word table
+// (spec english-conversion-expand, deel J); the release keeps writing the Dutch forms until phase 6 (AC-27).
+const UPDATE_KOPPEN = new Set(readWords('updateHeading').map((woord) => `### ${woord}`));
+/** Of de regel de kop `### Bij een update` is, in het Nederlands of het Engels. @param {string} regel */
+export const isUpdateKop = (regel) => UPDATE_KOPPEN.has(regel);
+/** De Nederlandse en de Engelse vorm van een paar, Nederlands eerst (D23). @param {string} naam @param {string} prefix */
+const beideVormen = (naam, prefix) =>
+  conceptOf(naam)
+    .pairs.flat()
+    .map((woord) => `${prefix}${woord}`);
+/**
+ * De D23-melding als de regels de update-kop in beide talen hebben, anders null.
+ * @param {readonly string[]} regels
+ */
+function beideUpdateKoppen(regels) {
+  const vormen = beideVormen('updateHeading', '### ').filter((kop) => regels.includes(kop));
+  return vormen.length > 1 ? `heading "${vormen.join('" and "')}" both present` : null;
+}
+/**
+ * De D23-melding als de front matter de sleutel `soort:` en `kind:` allebei heeft, anders null.
+ * @param {string} tekst
+ */
+function beideSleutels(tekst) {
+  if (!tekst.startsWith('---\n')) return null;
+  const einde = tekst.indexOf('\n---', 3);
+  const voorwerk = (einde === -1 ? '' : tekst.slice(4, einde)).split('\n');
+  const vormen = beideVormen('fragmentKey', '').filter((sleutel) => voorwerk.some((r) => r.startsWith(sleutel)));
+  return vormen.length > 1 ? `key "${vormen.join('" and "')}" both present` : null;
+}
 const GATES = '.claude/gates.json';
 const SCHADUW_REGISTER = '.kit/schaduw.json';
 const LEESMIJ = 'README.md';
@@ -24,7 +53,7 @@ const FRAGMENT_NAAM = /^[a-z0-9][a-z0-9-]*\.md$/;
 const RELEASEKOP = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const VERSIE_REGEL = /(export const TEMPLATE_VERSION = ')([^']*)(')/;
-const VOORWERK = /^---\nsoort:[ \t]*([^\n]*)\n---(?:\n|$)/;
+const VOORWERK = new RegExp(`^---\\n${alternation('fragmentKey')}[ \\t]*([^\\n]*)\\n---(?:\\n|$)`);
 /** De soorten van een fragment met hun subkop in een release, in de vaste volgorde. */
 const SOORTEN = new Map([
   ['toegevoegd', '### Toegevoegd'],
@@ -58,7 +87,7 @@ function lijstitems(regels) {
  * @param {readonly string[]} sectie
  */
 function notitiesVan(sectie) {
-  const begin = sectie.indexOf(UPDATE_KOP);
+  const begin = sectie.findIndex(isUpdateKop);
   if (begin === -1) return [];
   const rest = sectie.slice(begin + 1);
   const einde = rest.findIndex((regel) => regel.startsWith('#'));
@@ -81,7 +110,10 @@ export function releasesUit(changelog) {
     const [, versie, datum] = RELEASEKOP.exec(regel) ?? [];
     if (versie === undefined || datum === undefined)
       throw new Error(`releasekop zonder de vorm "## [x.y.z] - JJJJ-MM-DD": ${regel}`);
-    return { versie, datum, notities: notitiesVan(regels.slice(index + 1, releases[nummer + 1]?.index)) };
+    const sectie = regels.slice(index + 1, releases[nummer + 1]?.index);
+    const beide = beideUpdateKoppen(sectie);
+    if (beide !== null) throw new Error(`release ${versie}: ${beide}`);
+    return { versie, datum, notities: notitiesVan(sectie) };
   });
 }
 
@@ -184,14 +216,16 @@ export function fragmentNamen(root) {
 /**
  * Splitst de regels na de front matter in het deel vóór en het deel onder `### Bij een update`.
  * @param {string} tekst
- * @returns {{ soort: string, voor: string[], onder: string[] | null }}
+ * @returns {{ soort: string, voor: string[], onder: string[] | null, updateKop: string }}
  */
 function splits(tekst) {
   const voorwerk = VOORWERK.exec(tekst);
   const regels = (voorwerk === null ? tekst : tekst.slice(voorwerk[0].length)).split('\n');
-  const kop = regels.indexOf(UPDATE_KOP);
+  const kop = regels.findIndex(isUpdateKop);
+  const soort = voorwerk?.[1]?.trim() ?? '';
   return {
-    soort: voorwerk?.[1]?.trim() ?? '',
+    soort: canonical('fragmentKind', soort) ?? soort,
+    updateKop: regels[kop] ?? UPDATE_KOP,
     voor: kop === -1 ? regels : regels.slice(0, kop),
     onder: kop === -1 ? null : regels.slice(kop + 1),
   };
@@ -235,7 +269,9 @@ function losseRegel(regels) {
 export function fragmentFout(naam, tekst) {
   if (!FRAGMENT_NAAM.test(naam))
     return `de naam voldoet niet aan ${FRAGMENT_NAAM.source}: de branchnaam in kleine letters, elk ander teken een "-"`;
-  const { soort, voor, onder } = splits(tekst);
+  const beide = beideSleutels(tekst) ?? beideUpdateKoppen(tekst.split('\n'));
+  if (beide !== null) return beide;
+  const { soort, voor, onder, updateKop } = splits(tekst);
   if (!SOORTEN.has(soort))
     return `de front matter heeft geen geldige soort (${soort === '' ? 'ontbreekt' : `"${soort}"`}); kies uit ${[...SOORTEN.keys()].join(', ')}`;
   const kop = [...voor, ...(onder ?? [])].find((regel) => /^#{1,6}(\s|$)/.test(regel));
@@ -246,7 +282,7 @@ export function fragmentFout(naam, tekst) {
   if (onder === null) return null;
   const losOnder = losseRegel(onder);
   if (losOnder !== undefined || itemBlokken(onder).length === 0)
-    return `"${UPDATE_KOP}" zonder lijstitem ("- …") eronder`;
+    return `"${updateKop}" zonder lijstitem ("- …") eronder`;
   return null;
 }
 

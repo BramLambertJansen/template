@@ -148,7 +148,9 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
 - [x] Deel H: GitHub text (labels stay Dutch). The lesson scripts read the English PR-body section, issue form, owner
   comments and toolchain issue title (`test/scripts/expand-github.test.ts`).
 - [ ] Deel I: hook reports, environment names and agent-read words.
-- [ ] Deel J: generators and the rest of the kit.
+- [x] Deel J: generators and the rest of the kit. The kit reads the English recipe card, refusal and claim words,
+  changelog fragments, `dropped:`, the second-shell heading and README headings; generator output is unchanged
+  (`test/scripts/expand-kit.test.ts`).
 - [ ] Deel K: R-ids.
 
 ### Phase 3 — rulebook
