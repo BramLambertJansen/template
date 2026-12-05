@@ -17,6 +17,7 @@ import { eitherName } from '../../rails/hooks/lib/document-words.mjs';
 import { dekkingTegenBasis } from './ac-dekking.mjs';
 import { vergelijkingsbasis } from './basis.mjs';
 import { leesHernoemingen } from './onderdrukkingen.mjs';
+import { dutchRid, ridPrefixEntries } from './rename-map.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ id: string, regel: number, tekst: string }} AcItem */
@@ -60,13 +61,30 @@ function alsNederlandsMerkteken(heel) {
 const NOG_NIET_GEBOUWD = new RegExp(eitherName('pathMarker', '(nog niet gebouwd)'), 'g');
 const INTREKKING = new RegExp(alternation('acWithdrawal'), 'g');
 
+// The `rid-prefix` entries of the rename map of the repository these scripts run from, in every state (D26, AC-42).
+// A missing or malformed map maps nothing; in the template the strict channel `rename-map` reports it.
+const RID_PREFIXES = ridPrefixEntries(path.resolve(import.meta.dirname, '../..'));
+// A whole R-id, as `old-rids` reads it: no word character or hyphen on either side, an optional letter suffix.
+const HEEL_RID = /(?<![\w-])R-[A-Z]+-\d+[a-z]?(?![\w-])/g;
+
+/**
+ * The text with each whole R-id in the Dutch form of its prefix (an English prefix becomes the old one of its entry, the
+ * number stays), so a renamed id is no change (D26, AC-42); an id of an unmapped prefix stays as it is. `entries`
+ * defaults to the map of this repository.
+ * @param {string} tekst @param {readonly import('./rename-map.mjs').Entry[]} [entries]
+ */
+export function nederlandseRids(tekst, entries = RID_PREFIXES) {
+  return entries.length === 0 ? tekst : tekst.replace(HEEL_RID, (id) => dutchRid(id, entries));
+}
+
 /**
  * De tekst met elk Engels woord van een AC-item in zijn Nederlandse vorm (decision D2), verder byte voor byte: `Test:` voor
- * een pad, `(new)`, `(example)` en `(withdrawn)` direct na een pad, `(not yet built)` en `Withdrawn by ADR` (AC-12, AC-31).
+ * een pad, `(new)`, `(example)` en `(withdrawn)` direct na een pad, `(not yet built)` en `Withdrawn by ADR` (AC-12, AC-31),
+ * en elk R-id in de Nederlandse vorm van zijn voorvoegsel (AC-42).
  * @param {string} tekst
  */
 export function nederlandseWoorden(tekst) {
-  return tekst
+  return nederlandseRids(tekst)
     .replace(LABEL_VOOR_PAD, (label) => canonical('testField', label) ?? label)
     .replace(ENGELS_MERKTEKEN, alsNederlandsMerkteken)
     .replace(NOG_NIET_GEBOUWD, (merk) => canonical('pathMarker', merk) ?? merk)

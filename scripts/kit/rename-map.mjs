@@ -195,6 +195,17 @@ export function activeRidPrefixes(root) {
   return map.entries.filter((entry) => entry.kind === 'rid-prefix' && entry.state !== 'planned');
 }
 
+/**
+ * Every `rid-prefix` entry, in every state (spec english-conversion-expand, D26, AC-42). A missing or malformed map
+ * gives none; in the template the strict channel `rename-map` reports it.
+ * @param {string} root
+ * @returns {Entry[]}
+ */
+export function ridPrefixEntries(root) {
+  const map = readRenameMap(root);
+  return 'error' in map ? [] : map.entries.filter((entry) => entry.kind === 'rid-prefix');
+}
+
 const RID = /^R-([A-Z]+)-(.+)$/;
 
 /**

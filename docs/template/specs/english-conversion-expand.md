@@ -112,6 +112,11 @@ and most future-proof for the framework and the template; the merge of this corr
   are `config-key` entries and their values `config-value` entries (deel I). `RAILS_ANKER` is not one of them: it is
   an internal channel that `.claude/hooks/laden.mjs` always writes for the hooks, not a setting a person makes, so it
   moves in phase 8 together with `laden.mjs` (D10, Buiten scope).
+- D26 renamed R-ids in specs (after deel K; the dry run of the R-id rename is in PR #1165, and the owner merge of this
+  correction is the decision, ADR 0046): the checks that compare a spec with the merge-base read a whole R-id in the Dutch form of its `rid-prefix`
+  entry, in every state of the entry, as D2 does for words (AC-42). The R-id rename PR then rewrites ids in older specs
+  without making them new or changed specs, so it does not have to add headings or `Toets:` paths to specs it only
+  renames.
 
 | Part | Area | Plan items | Depends on |
 |---|---|---|---|
@@ -686,6 +691,20 @@ Deel K — R-ids
   the new prefix and a shadow row citing the other form, when the register is checked with the prefix in state
   `planned`, `both` or `new-only`, then the row is refused, because `altijdHard` canonicalises both the constant and
   the input through the `rid-prefix` entries in both directions. Toets: `test/scripts/expand-rids.test.ts`
+- **english-conversion-expand/AC-42** — Given a spec whose AC items or `## ` heading lines differ from the merge-base
+  only in R-ids renamed through a `rid-prefix` entry of `.kit/rename-map.json` (`R-WERK-07` on the base and
+  `R-WORK-07` in the working tree, or the reverse), with the entry in state `planned`, `both` or `new-only`, when
+  `ac-toets`, `spec-koppen` and `ac-tekst` (rule 20) compare base and head, then no AC reads as new or changed and the
+  spec does not read as changed (D26), because `nederlandseWoorden` in `scripts/kit/ac-toets.mjs` writes each whole
+  R-id (read as `old-rids` reads it, so `R-WERK-7a` whole) in the Dutch form of its prefix through
+  `nederlandseRids(text, entries)` and `dutchRid` in `scripts/kit/rename-map.mjs`, and `kopset` in
+  `scripts/kit/spec-koppen.mjs` does the same for heading lines. For `ac-tekst` this means that a new `GEWIJZIGD` or
+  `CHANGED` marker for an AC whose only change is a renamed id is reported, as for an unchanged AC. An id of an
+  unmapped prefix and `R-WERKX-1` stay as they are, and a changed number (`R-WERK-07` to `R-WORK-08`) is still a
+  change. The mapping takes one step: a chain of entries or two entries with one `new` (the map has neither) is not
+  followed, and the first entry wins. `entries` defaults to `ridPrefixEntries(root)` in `scripts/kit/rename-map.mjs`
+  for the repository the scripts run from: every `rid-prefix` entry whatever its state, none for a missing or
+  malformed map (in the template the `rename-map` channel reports it). Toets: `test/scripts/expand-rids.test.ts`
 
 ## Randgevallen
 
@@ -703,8 +722,9 @@ Deel K — R-ids
 | Agent-read words | `Wijzigt`/`Changes`, `Herziet`/`Revises`, `Vervangt`/`Supersedes` in an ADR header and the heading `Besloten, nog niet gebouwd`/`Decided, not yet built` in `.claude/rules/*.md` are read by the reviewer, not by a script; deel I adds one line naming these pairs to `docs/operations/review-checklists.md` and a pointer to it in `.claude/agents/reviewer.md`, both byte-neutral (D21). The reviewer line `Leerpunt: ja (<soort>)` stays Dutch until phase 3 translates `reviewer.md` and the skill `opleveren` that reads it, together. No script reads these words, so there is no test; the reviewer of deel I checks the two edits | n.v.t. |
 | Spec templates | `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` stay Dutch and byte-equal until phase 6 (AC-27), because `test/rails/spec-koppen.test.ts`, `test/rails/koppeling-agentlaag.test.ts` and `test/rails/new-resource-spec-vorm.test.ts` pin their Dutch headings. Phase 6 moves the three templates and those three tests in one PR with owner approval (R-TEST-02); phase 4 leaves them out | n.v.t. |
 | Norm words in translation | `verplicht` is a norm word whose natural English `required` is excluded on purpose; the glossary row `verplicht` → `mandatory` and the phase 3 back-translation (G3) check that each Dutch norm word stays a norm word of `NORMWOORD` in English. Phase 9 removes the Dutch norm words from `NORMWOORD` and `HOE_KOP` | n.v.t. |
-| Repository is an app (D24) | The `bilingual-table` and `old-rids` channels return nothing (`inTemplate`). The phase 9 release ships an update step that runs `g2Copy` for every document concept on the app's `docs/specs` and `docs/adr`, so no permanent Dutch reader serves app documents. Covered by AC-2 and AC-29 | n.v.t. |
-| Rename-map entry of a tied kind in state `planned` | The table holds only pairs whose entry is `both`, so a `planned` entry of a tied kind is read by no reader. `rid-prefix` is not a tied kind: AC-7 and AC-38 read every `rid-prefix` entry whatever its state, AC-28 to AC-30 depend on its state. Covered by AC-2 | n.v.t. |
+| Repository is an app (D24) | The `bilingual-table` and `old-rids` channels return nothing (`inTemplate`). The phase 9 release ships an update step that runs `g2Copy` for every document concept on the app's `docs/specs` and `docs/adr`, so no permanent Dutch reader serves app documents. Covered by AC-2 and AC-29. The spec checks of AC-42 map R-ids through the app's own `.kit/rename-map.json` when it has one and map nothing without it; an app spec that keeps old ids is then unchanged either way | n.v.t. |
+| Rename-map entry of a tied kind in state `planned` | The table holds only pairs whose entry is `both`, so a `planned` entry of a tied kind is read by no reader. `rid-prefix` is not a tied kind: AC-7, AC-38 and AC-42 read every `rid-prefix` entry whatever its state, AC-28 to AC-30 depend on its state. Covered by AC-2 | n.v.t. |
+| R-id rename and other comparisons with the base | AC-42 covers the spec checks only. The R-id rename leaves archived ADRs, the remainder after an old `Herzien:` label and changelog fragments already on the base untouched (they may not change, rule 17 and AC-11); an accepted ADR whose ids it renames goes through A4 with the owner merge. The first line of an open roadmap item under `## Nu` or `## Volgende` that holds an id is compared without mapping (`scripts/kit/check-roadmap.mjs`, R4); the dry run of 5 December 2026 showed no R4 hit, and an item that trips it gets its `aanleiding:` line in the rename PR | n.v.t. |
 | No merge-base (shallow clone) | Strict channels that compare with the base report a hit, never a skip, as in phase 1. Covered by AC-29 (`old-rids`); `bilingual-table` does not compare with the base | n.v.t. |
 
 ## Raakt ook
