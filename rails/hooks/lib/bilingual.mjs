@@ -96,6 +96,50 @@ export const WORDS = Object.freeze({
   ], { form: 'roadmapRef' }),
   noPhase: concept([['doorlopend', 'ongoing']], { form: 'word' }),
   datedState: concept([['stand', 'as of']], { form: 'word' }),
+  // Deel J: the words the rest of the kit reads (spec english-conversion-expand, Datawijzigingen). The generators keep
+  // writing the Dutch word until phase 6 (AC-27). The fragment kinds name the release subheadings, which stay Dutch.
+  fragmentKind: concept([
+    ['toegevoegd', 'added'],
+    ['gewijzigd', 'changed'],
+    ['opgelost', 'fixed'],
+    ['verwijderd', 'removed'],
+    ['documentatie', 'documentation'],
+  ]),
+  fragmentKey: concept([['soort:', 'kind:']], { form: 'field' }),
+  updateHeading: concept([['Bij een update', 'When updating']], { form: 'heading' }),
+  firstOwnPr: concept([['eerst in een eigen PR', 'first in its own PR']]),
+  dropped: concept([['geschrapt:', 'dropped:']], { form: 'field' }),
+  // The column words of the recipe card; `Cloud` is equal in both. `idem` is a whole Cloud cell.
+  recipeTable: concept([
+    ['Taak', 'Task'],
+    ['Lokaal', 'Local'],
+    ['idem', 'same'],
+  ]),
+  // A refusal word around a command in an agent instruction exempts it from docs:recept-rolhek.
+  refusalWord: concept([
+    ['nooit', 'never'],
+    ['weigert', 'refuses'],
+    ['weigeren', 'refuse'],
+    ['verboden', 'forbidden'],
+    ['dicht', 'closed'],
+  ]),
+  // The words of a "zonder prompt" claim; `g2Copy` applies them only to the claim lines zonder-prompt.mjs reads.
+  noPrompt: concept([
+    ['zonder prompt', 'without a prompt'],
+    ['rolhek', 'role gate'],
+    ['en', 'and'],
+    ['of', 'or'],
+  ]),
+  shellHeading: concept([['Een tweede schil', 'A second shell']], { form: 'heading' }),
+  // The README headings app-init reads; `Fundering` is the start of the first paragraph. `App-template` is a name.
+  readmeHeading: concept([
+    ['Wat de app is', 'What the app is'],
+    ['Rollen', 'Roles'],
+    ['Provider en host', 'Provider and host'],
+    ['Nieuwe app starten', 'Starting a new app'],
+    ['Fundering', 'Foundation'],
+    ["Eigen commando's en valkuilen", 'Own commands and pitfalls'],
+  ], { form: 'heading' }),
   // Deel F: the keys and values of .claude/gates.json, .claude/gates.app.json and .kit/schaduw.json. Read as JSON, never
   // substituted in prose, so they have a rename-map kind and no form.
   gatesKey: concept([
@@ -260,6 +304,17 @@ export function readWords(name) {
  */
 export function alternation(name) {
   return `(?:${readWords(name).map(escape).join('|')})`;
+}
+
+/**
+ * A non-capturing regex group source for the Dutch word `dutch` of the concept and its English word (and English
+ * variants), each escaped, longest first, without anchors. A word that is not the Dutch side of a pair throws.
+ * @param {string} name @param {string} dutch @returns {string}
+ */
+export function pairAlternation(name, dutch) {
+  const words = readWords(name).filter((word) => canonical(name, word) === dutch);
+  if (!words.includes(dutch)) throw new Error(`bilingual: no pair "${dutch}" in concept "${name}"`);
+  return `(?:${words.map(escape).join('|')})`;
 }
 
 /** The flag of an argument, without a `=value`. @param {string} arg */

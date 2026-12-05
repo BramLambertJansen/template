@@ -1,8 +1,13 @@
 // Spec agent-recepten: de receptenkaart docs/operations/recepten.md als feitensectie `recepten` en als bron voor de check
 // docs:recept-rolhek (recept-rolhek.mjs). Puur: de aanroeper leest het bestand.
 
+import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
+
 export const KAART = 'docs/operations/recepten.md';
-const KOP = /^\|\s*Taak\s*\|\s*Lokaal\s*\|\s*Cloud\s*\|\s*$/;
+// Each column takes only its own Dutch or English word from the shared word table (spec english-conversion-expand, deel J).
+const KOP = new RegExp(
+  `^\\|\\s*${pairAlternation('recipeTable', 'Taak')}\\s*\\|\\s*${pairAlternation('recipeTable', 'Lokaal')}\\s*\\|\\s*Cloud\\s*\\|\\s*$`,
+);
 const SCHEIDING = /^\|[\s:|-]+\|\s*$/;
 
 /** @typedef {{ taak: string, lokaal: string, cloud: string, regel: number }} Rij */
@@ -35,7 +40,7 @@ export function kaartRijen(tekst) {
     if (!regel.trimStart().startsWith('|')) break;
     if (SCHEIDING.test(regel)) continue;
     const [taak = '', lokaal = '', cloud = ''] = cellen(regel);
-    rijen.push({ taak, lokaal, cloud: cloud === 'idem' ? lokaal : cloud, regel: index + 1 });
+    rijen.push({ taak, lokaal, cloud: canonical('recipeTable', cloud) === 'idem' ? lokaal : cloud, regel: index + 1 });
   }
   return rijen;
 }

@@ -147,7 +147,9 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
   script reads its English flags and subcommands through the shared table (`test/scripts/expand-cli.test.ts`).
 - [ ] Deel H: GitHub text (labels stay Dutch).
 - [ ] Deel I: hook reports, environment names and agent-read words.
-- [ ] Deel J: generators and the rest of the kit.
+- [x] Deel J: generators and the rest of the kit. The kit reads the English recipe card, refusal and claim words,
+  changelog fragments, `dropped:`, the second-shell heading and README headings; generator output is unchanged
+  (`test/scripts/expand-kit.test.ts`).
 - [ ] Deel K: R-ids.
 
 ### Phase 3 — rulebook

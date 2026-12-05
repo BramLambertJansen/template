@@ -13,6 +13,7 @@ import { parseArgs } from 'node:util';
 // Node het pad in de fout.
 import { TEMPLATE_VERSION } from '../../src/core/shared/template-version.ts';
 import { CODEOWNERS, codeownersTekst } from './codeowners.mjs';
+import { canonical, readWords } from '../../rails/hooks/lib/bilingual.mjs';
 import { templateUitGates } from '../../rails/hooks/lib/padtabel.mjs';
 
 const TEMPLATE_NAME = 'app-template';
@@ -88,13 +89,33 @@ function replaceOnce({ file, source }, search, replacement) {
   return source.replace(search, () => replacement);
 }
 
+/** The first word of the line when it is `Fundering` or `Foundation` (spec english-conversion-expand, deel J). @param {string | undefined} line */
+const fundering = (line) =>
+  readWords('readmeHeading').some((word) => canonical('readmeHeading', word) === 'Fundering' && line?.startsWith(word));
+
+/** The canonical (Dutch) setup heading of the README; English `## Starting a new app` comes from the word table. */
+const SETUP_HEADING = '## Nieuwe app starten';
+
+/**
+ * The line of `## Nieuwe app starten` or `## Starting a new app`, or -1; both at once is an error (D23).
+ * @param {string[]} lines
+ */
+function setupSection(lines) {
+  const found = lines.flatMap((line, index) =>
+    line.startsWith('## ') && `## ${canonical('readmeHeading', line.slice(3)) ?? ''}` === SETUP_HEADING ? [index] : [],
+  );
+  const forms = new Set(found.map((index) => lines[index]));
+  if (forms.size > 1) throw new AppInitError(`README.md: heading "${[...forms].join('" and "')}" both present`);
+  return found[0] ?? -1;
+}
+
 /** @param {string} readme @param {{ name: string, template: string }} app */
 function renameReadme(readme, { name, template }) {
   const lines = readme.split('\n');
-  if (lines[0] !== `# ${TEMPLATE_TITLE}` || lines[1] !== '' || lines[2]?.startsWith('Fundering') !== true) {
+  if (lines[0] !== `# ${TEMPLATE_TITLE}` || lines[1] !== '' || !fundering(lines[2])) {
     throw new AppInitError('README.md: begint niet met "# App-template", een lege regel en de alinea "Fundering …"');
   }
-  const start = lines.indexOf('## Nieuwe app starten');
+  const start = setupSection(lines);
   const end = start === -1 ? -1 : lines.findIndex((line, index) => index > start && line.startsWith('## '));
   const kept = start === -1 ? lines : [...lines.slice(0, start), ...(end === -1 ? [] : lines.slice(end))];
   // Kop en eerste alinea (regel 3) vervangen; de rest blijft.

@@ -653,11 +653,11 @@ Deel J — generators and the rest of the kit
   form, then each gives the same result as for the Dutch form; a fragment with `kind:` and a Dutch value or `soort:`
   and an English value is read key and value on their own. The shrink check of `normen` (`geschrapt:` and `dropped:`)
   runs the three runs of Randgevallen "Double run" by calling `normViolations` with the byte counts held equal. Toets:
-  `test/scripts/expand-kit.test.ts` (nieuw)
+  `test/scripts/expand-kit.test.ts`
 - **english-conversion-expand/AC-27** — Given the generators `new-resource`, `app-init`, `nieuwe-app`,
   `template-release` (`releaseSectie`), `template-status` and the spec templates (`docs/specs/_template.md`,
   `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`), when they run, then their output is byte-equal to
-  before phase 2 (generator output switches in phase 6). Toets: `test/scripts/expand-kit.test.ts` (nieuw)
+  before phase 2 (generator output switches in phase 6). Toets: `test/scripts/expand-kit.test.ts`
 
 Deel K — R-ids
 
