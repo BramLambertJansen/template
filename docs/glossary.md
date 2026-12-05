@@ -61,6 +61,12 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | verplicht | mandatory |
 | norm words `mag niet` / `uitsluitend` | `may not` / `exclusively` |
 | `Hoe (geen norm)` | `How (not a norm)` |
+| path-rule heading `Besloten, nog niet gebouwd` | `Decided, not yet built` |
+| gate-register | gate registry |
+| onderdrukking | suppression |
+| spiegeling | mirror |
+| herijking | recalibration |
+| review findings `Leerpunt: ja` / `nee` | `Lesson: yes` / `no` |
 
 ## Proposed terms
 
@@ -83,18 +89,12 @@ confirms them with the merge. A term that is still open when its phase starts go
 | `Onderbouwing`, `achterhaald:` | `Rationale`, `outdated:` |
 | reviewer report `## Bevindingen`, `Runnerbewijs: … groen op …` | `## Findings`, `Runner evidence: … green on …` |
 | reviewer report `goedgekeurd onder voorbehoud van runnerchecks` | `approved subject to runner checks` |
-| review findings `Leerpunt: ja` / `nee` | `Lesson: yes` / `no` |
-| path-rule heading `Besloten, nog niet gebouwd` | `Decided, not yet built` |
 | environment `KIT_MELDING`, value `uit` | `KIT_NOTIFY`, value `off` |
 | metrics record event `Schaduw` | `Shadow` |
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
-| onderdrukking | suppression |
-| spiegeling | mirror |
-| herijking | recalibration |
 | stuk (roadmap) | part |
 | `Klaar als:` / `Gedaan:` / `Stand:` (roadmap) | `Done when:` / `Done:` / `State:` |
-| gate-register | gate registry |
 | `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |
 | `pnpm` scripts `meting`, `leespad`, `check:catalogus`, `check:schillen` | `metrics`, `reading-path`, `check:catalogue`, `check:shells` |
 | flags `--zonder-codeql`, `--datum`, `--alle` | `--without-codeql`, `--date`, `--all` |
