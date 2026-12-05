@@ -167,17 +167,30 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
       occurrence count before equals after, outside `docs/normen-vervallen.md`, which gets one line `old → new` per
       renamed id (R-DOC-07) and serves as the permanent alias table.
 
-Dry run (5 December 2026, main at a184244): in a clone, every whole old id was renamed in all tracked files outside
-the tests, the two `.kit` maps, `docs/normen-vervallen.md` and `docs/roadmap-archief.md`, and each `rid-prefix` entry was set to `both`. The unit
+Dry run (5 December 2026, main at a184244): in a clone, every whole old id was renamed in all tracked files except
+`test/**`, `e2e/**`, `*.test.*`, `*.spec.*`, `db/tests/**`, the two `.kit` maps, `docs/normen-vervallen.md`,
+`docs/roadmap-archief.md`, `changelog/**` and `CHANGELOG.md`, and each `rid-prefix` entry was set to `both`. The unit
 suite then ran from inside the clone (vitest takes paths from the working directory). Of 17,102 tests, three turned
-red, and the rename PR handles them as follows:
+red:
 
 - `test/scripts/expand-kit.test.ts` (AC-27, spec template hash): fixed before the rename; the test maps the one id in
-  the template back through `ruleId()`.
-- `test/scripts/parser-keywords.test.ts` (AC-18): regenerate `.kit/parser-keywords.json` with
-  `node scripts/kit/parser-keywords.mjs --write` after the rename, because two ids in `ALTIJD_HARD` are listed literals.
+  the template back through `ruleId()`, and passes in the renamed clone.
+- `test/scripts/parser-keywords.test.ts` (AC-18): two ids in `ALTIJD_HARD` are listed literals. After
+  `node scripts/kit/parser-keywords.mjs --write` in the renamed clone (two entries dropped), the test passes.
 - `test/scripts/rename-map.test.ts:116` (AC-1) pins state `planned`, as `docs/template/specs/english-conversion-tools.md`
-  prescribes. The rename PR changes the pin to `both` and that spec sentence together (R-TEST-02).
+  prescribes. Plan: the rename PR changes the pin to `both` and that spec sentence together (R-TEST-02).
+
+`pnpm ratchet` in the renamed clone is red on four things the rename PR must handle (not run: pgTAP, e2e, the slow
+gates):
+
+- 70 ids without a line `old → new` in `docs/normen-vervallen.md` (R-DOC-07, already in scope).
+- Released sections of `docs/template-changelog.md` changed (`changelog-behoud`): keep that file out of the rename, as
+  `old-rids` does.
+- 15 missing headings (`spec-koppen`) and 12 `ac-toets` hits in older specs that only the rename touches. These checks
+  see a renamed id as a changed line. Before the rename, make them compare lines with old ids mapped to new, or the
+  rename PR has to rewrite those specs.
+- Once a prefix is `both`, `old-rids` refuses an added test line that still writes the old id, also inside `ruleId()`;
+  new tests write the new form.
 
 The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-id rename leaves it. It stays correct:
 `altijdHard` reads alias pairs both ways (AC-38).

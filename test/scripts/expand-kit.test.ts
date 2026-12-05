@@ -319,7 +319,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
   });
 
   test('english-conversion-expand/AC-27: the spec template is unchanged', () => {
-    // GEWIJZIGD (english-conversion-expand/D17): the R-id rename may rename the one id in the template; everything else stays byte-equal
+    // GEWIJZIGD (english-conversion-expand/AC-27): the R-id rename may rename the one R-id in the template; everything else stays byte-equal
     const specTemplate = readFileSync(path.join(ROOT, 'docs/specs/_template.md'), 'utf8').replaceAll(
       ruleId('R-WERK-04'),
       'R-WERK-04',
