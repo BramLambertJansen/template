@@ -112,8 +112,8 @@ and most future-proof for the framework and the template; the merge of this corr
   are `config-key` entries and their values `config-value` entries (deel I). `RAILS_ANKER` is not one of them: it is
   an internal channel that `.claude/hooks/laden.mjs` always writes for the hooks, not a setting a person makes, so it
   moves in phase 8 together with `laden.mjs` (D10, Buiten scope).
-- D26 renamed R-ids in specs (after deel K; owner decision on the dry run in `docs/english-conversion.md`, "R-id
-  rename"): the checks that compare a spec with the merge-base read a whole R-id in the Dutch form of its `rid-prefix`
+- D26 renamed R-ids in specs (after deel K; the dry run of the R-id rename is in PR #1165, and the owner merge of this
+  correction is the decision, ADR 0046): the checks that compare a spec with the merge-base read a whole R-id in the Dutch form of its `rid-prefix`
   entry, in every state of the entry, as D2 does for words (AC-42). The R-id rename PR then rewrites ids in older specs
   without making them new or changed specs, so it does not have to add headings or `Toets:` paths to specs it only
   renames.
@@ -704,7 +704,7 @@ Deel K — R-ids
   change. The mapping takes one step: a chain of entries or two entries with one `new` (the map has neither) is not
   followed, and the first entry wins. `entries` defaults to `ridPrefixEntries(root)` in `scripts/kit/rename-map.mjs`
   for the repository the scripts run from: every `rid-prefix` entry whatever its state, none for a missing or
-  malformed map (the `rename-map` channel reports it). Toets: `test/scripts/expand-rids.test.ts`
+  malformed map (in the template the `rename-map` channel reports it). Toets: `test/scripts/expand-rids.test.ts`
 
 ## Randgevallen
 

@@ -197,7 +197,7 @@ export function activeRidPrefixes(root) {
 
 /**
  * Every `rid-prefix` entry, in every state (spec english-conversion-expand, D26, AC-42). A missing or malformed map
- * gives none; the strict channel `rename-map` reports it.
+ * gives none; in the template the strict channel `rename-map` reports it.
  * @param {string} root
  * @returns {Entry[]}
  */
