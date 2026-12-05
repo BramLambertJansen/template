@@ -242,18 +242,24 @@ Channel rules (deel A):
   where it resolves. An unresolved candidate counts against every target on its line. So in
   `.claude/agents/reviewer.md:22`, where `.claude/skills/spec/SKILL.md` comes before `"Padparameters en foutvolgorde"
   in `docs/gouden-pad.md``, the quote resolves at `docs/gouden-pad.md` and its key is that target and that name.
-- Verdict per pair of source file and target file, for links and quotes separately; two rules, either one makes it
-  red:
-  - key rule: a key that resolved at the base and whose candidate (same source, same name or fragment, the target still
-    on its line) occurs at the head without resolving there is red. This catches a renamed heading whose references
-    stay, also when the same PR adds another working reference of the pair;
-  - lost-key rule: a key of the pair that resolved at the base has no resolving candidate at the head, and the number
-    of unresolved candidates of the pair is higher at the head than at the base. This catches a reference whose own
-    text was translated while its target stayed, also when the same PR adds another working reference of the pair.
-  A deleted reference, an already broken one and a new quote that names no section stay green. Known limit: a PR that
-  deletes one resolving reference and, in the same pair, adds a new quote that names no section is red by the lost-key
-  rule; the fix is to make the new quote resolve or drop it. The message lists each unresolved candidate of that pair
-  at the head that has no equal unresolved candidate at the base.
+- Counts per pair of source file S and target file T, at the base and at the head: `R(k)`, the number of candidates
+  in S that resolve at T with key k; `U`, the number of unresolved candidates in S that count against T.
+- Verdict per pair, for links and quotes separately; two rules, either one makes it red:
+  - key rule: a key k with `R(k) ≥ 1` at the base, and at the head a candidate in S with the same name or fragment,
+    with T on its line (for a link: T as its target), that does not resolve at T. This catches a renamed heading whose
+    references stay, also when the same PR adds another working reference of the pair. Reported: each such candidate;
+  - lost-key rule: some key k has a lower `R(k)` at the head than at the base, and `U` is higher at the head than at
+    the base. This catches a reference whose own text was translated while its target stayed, also when the same PR
+    adds a working reference to another section of the pair, and also when the source quotes the same section twice
+    and only one quote is translated. Reported: the unresolved candidates of the pair at the head beyond those at the
+    base, matched by name or fragment as a multiset.
+  A deleted reference (every `R(k)` may drop while `U` stays), an already broken one (in `U` at both sides) and a new
+  quote that names no section while no key loses a candidate stay green.
+- Known limits: k-a (unchanged) a PR that deletes one resolving reference and, in the same pair, adds a quote that
+  names no section is red by the lost-key rule; the fix is to make the new quote resolve or drop it. k-b a PR that
+  translates a quote while its target stays and, in the same source, adds a working quote of that same section keeps
+  `R(k)` equal and is green; the section stays referenced from the source, and the reviewer's side-by-side reading of
+  D9 catches the dangling translated quote.
 - Deterministic: tracked files only (`git ls-files` at the base and in the working tree), no network, output sorted by
   file and line. The channel runs in the template and in apps.
 
@@ -280,7 +286,7 @@ Deel A — strict channel `doc-refs`
   reports nothing. In the shape of `.claude/agents/reviewer.md:22`, a line
   `` `docs/s.md:12` … "Padparameters en foutvolgorde" in `docs/gouden-pad.md` `` (first path with a suffix, no such
   section in `docs/s.md`) resolves at `docs/gouden-pad.md`; when the head translates the quote only, the line is
-  reported for `docs/gouden-pad.md`, and when the head renames the heading in `docs/gouden-pad.md` only, it is reported
+  reported once, for `docs/gouden-pad.md` and not for `docs/s.md` (that pair had no key), and when the head renames the heading in `docs/gouden-pad.md` only, it is reported
   too; a quoted name inside a code span is no candidate. Toets:
   `test/scripts/doc-refs.test.ts` (nieuw)
 - **english-conversion-rulebook/AC-4** — Given a base with a quote that already names no section ("Nieuwe resource"
@@ -289,9 +295,13 @@ Deel A — strict channel `doc-refs`
   and breaks another of the same pair, it reports the broken one; and given a base where `docs/a.md` holds a working
   link `AGENTS.md#werkafspraken` and a head that renames that heading, keeps the link and adds a second working link of
   the same pair (so the resolving count stays equal), it reports the old link (key rule); given a head that translates
-  one quote while its target stays Dutch and adds a second working quote of the same pair, it reports the translated
-  quote (lost-key rule); and given a head that deletes one resolving quote and adds a quote naming no section in the
-  same pair, it reports the new quote (the known limit). Toets: `test/scripts/doc-refs.test.ts` (nieuw)
+  one quote while its target stays Dutch and adds a working quote of another section of the same target, it reports
+  the translated quote (lost-key rule); given a source that quotes the same section of a target on two lines and a head
+  that translates one of the two quotes, it reports that line (lost-key rule, `R(k)` from 2 to 1), and deleting one
+  of the two instead reports nothing; given a head that deletes one resolving quote and adds a quote naming no section
+  in the same pair, it reports the new quote (known limit k-a); and given a head that translates a quote and adds a
+  working quote of the same section in the same source, it reports nothing (known limit k-b). Toets:
+  `test/scripts/doc-refs.test.ts` (nieuw)
 - **english-conversion-rulebook/AC-5** — Given a broken reference whose source is `docs/reviews/r.md`,
   `docs/roadmap-archief.md`, `docs/template-changelog.md`, a file under `docs/template-changelog.d/` or `CHANGELOG.md`,
   or a reference inside a code span or a fenced block, when the channel runs, then it reports nothing for it; the same
