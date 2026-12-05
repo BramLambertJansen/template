@@ -1,0 +1,16 @@
+{
+  "fragment": "---\n{{key}}: {{kind}}\n---\n\n- Een wijziging van het gedrag.\n\n{{update}}\n\n- Draai het opnieuw.\n",
+  "changelog": "# Changelog\n\n## [Unreleased]\n\n## [1.2.0] - 2026-01-02\n\n### Toegevoegd\n\n- Iets.\n\n{{update}}\n\n- Draai het opnieuw.\n- Nog een stap.\n\n## [1.1.0] - 2026-01-01\n\n### Gewijzigd\n\n- Iets anders.\n",
+  "kinds": [
+    ["toegevoegd", "added"],
+    ["gewijzigd", "changed"],
+    ["opgelost", "fixed"],
+    ["verwijderd", "removed"],
+    ["documentatie", "documentation"]
+  ],
+  "keyPair": ["soort", "kind"],
+  "updatePair": ["### Bij een update", "### When updating"],
+  "unknownKinds": ["fixes", "Fixed", "bugfix", "accept"],
+  "unknownUpdateHeadings": ["### when updating", "### When Updating", "### When updates"],
+  "fragmentName": "demo.md"
+}

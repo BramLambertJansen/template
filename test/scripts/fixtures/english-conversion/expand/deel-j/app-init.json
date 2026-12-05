@@ -1,0 +1,21 @@
+{
+  "files": {
+    "package.json": "{\n  \"name\": \"app-template\",\n  \"type\": \"module\"\n}\n",
+    "src/shared/app.ts": "export const APP_NAME = 'App-template';\n",
+    "src/web/index.html": "<!doctype html><html><head><title>App-template</title></head></html>\n",
+    ".claude/gates.json": "{\n  \"paden\": {\n    \"AGENTS.md\": { \"besluit\": \"eigenaar\" },\n    \"src/**\": { \"besluit\": \"agent\" }\n  },\n  \"template\": { \"repository\": \"Owner/template\" },\n  \"goedkeurders\": [\"someone\"]\n}\n"
+  },
+  "options": { "slug": "golden-app", "name": "Golden App", "sha": "abc1234", "owner": "owner-login" },
+  "readme": "# App-template\n\n{{foundation}} voor apps.\n\n{{start}}\n\nSetup.\n\n## Lokaal draaien\n\nStart.\n",
+  "readmeLastSection": "# App-template\n\n{{foundation}} voor apps.\n\n## Lokaal draaien\n\nStart.\n\n{{start}}\n\nSetup.\n",
+  "dutch": { "foundation": "Fundering", "start": "## Nieuwe app starten" },
+  "english": { "foundation": "Foundation", "start": "## Starting a new app" },
+  "mixed": [
+    { "foundation": "Fundering", "start": "## Starting a new app" },
+    { "foundation": "Foundation", "start": "## Nieuwe app starten" }
+  ],
+  "nearMissFoundation": ["Fondation", "foundation", "Fundament"],
+  "nearMissStart": ["## Starting a New App", "## Start a new app", "## starting a new app"],
+  "bothStarts": "## Nieuwe app starten\n\nOne.\n\n## Starting a new app\n\nTwo.",
+  "removedMarker": "Setup."
+}
