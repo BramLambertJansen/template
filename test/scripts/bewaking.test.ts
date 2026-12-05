@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { bewakingMelding, bewakingMeldingIn } from '../../scripts/kit/bewaking.mjs';
 import { afterEach, describe, expect, test } from 'vitest';
+import { ruleId } from '../support/rule-ids.ts';
 
 // Spec bewaking-zichtbaar (leerpunt #462). Elke test zet CLAUDECODE, CLAUDE_CODE_SESSION_ID en METING_DIR zelf, zodat de
 // uitslag niet afhangt van de sessie die de tests draait.
@@ -68,8 +69,9 @@ describe('bewakingMelding (bewaking-zichtbaar/AC-1)', () => {
     for (const deel of [
       // GEWIJZIGD (ADR 0091): de melding noemt de toets op effect niet meer.
       'Rolhek en werkstraat-hooks',
-      'R-WERK-23',
-      'kooi (R-TOOL-03)',
+      // GEWIJZIGD (english-conversion-expand/AC-30): the ids in the code message are resolved through ruleId
+      ruleId('R-WERK-23'),
+      `kooi (${ruleId('R-TOOL-03')})`,
       'docs/ENVIRONMENT.md',
     ])
       expect(regel).toContain(deel);

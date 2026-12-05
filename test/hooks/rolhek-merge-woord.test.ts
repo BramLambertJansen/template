@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { ruleId } from '../support/rule-ids.ts';
 
 // Spec rolhek-leerpunten/AC-5 (leerpunt #736), bewijsbestand: `gh pr create --head <branch met merge>` blijft voor de
 // hoofdsessie geweigerd (WS-04, R-ROL-11), nu met een aanwijzing. Er komt geen verruiming (OV-3): de groene rijen zijn regressie.
@@ -31,8 +32,8 @@ function verdict(command: string) {
 
 // De weigering van een `--head` met merge is het vangnet op de ruwe tekst (`rawForbidden`); de aanwijzing komt erachter.
 const WS04 = 'mergen of goedkeuren via gh of …/pulls/ is voor elke rol verboden (vangnet op de ruwe tekst, WS-04)';
-const AANWIJZING =
-  'het woord merge in een branchnaam telt hier mee (R-ROL-11): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)';
+// GEWIJZIGD (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
+const AANWIJZING = `het woord merge in een branchnaam telt hier mee (${ruleId('R-ROL-11')}): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)`;
 
 describe('rolhek-leerpunten/AC-5 nieuw gedrag: de weigering van --head met merge krijgt een aanwijzing', () => {
   const HEAD = 'gh pr create --head chore/iets-uit-merge --title "fix: x" --body-file f.md';

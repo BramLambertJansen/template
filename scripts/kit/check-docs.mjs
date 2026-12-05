@@ -117,6 +117,7 @@ import { zonderPromptViolations } from './zonder-prompt.mjs';
 import { receptRolhekViolations } from './recept-rolhek.mjs';
 import { foutcodeStatusViolations } from './foutcode-status.mjs';
 import { mapindelingViolations } from './mapindeling.mjs';
+import { activeRidPrefixes, dutchRid, otherRid } from './rename-map.mjs';
 import { specKoppenViolations } from './spec-koppen.mjs';
 
 export { normViolations } from './normen.mjs';
@@ -135,6 +136,7 @@ export {
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Dekking} Dekking */
+/** @typedef {import('./rename-map.mjs').Entry} RenameEntry */
 
 // Pakketbeheer-commando's van pnpm zelf, geen scripts uit package.json.
 // Bindende docs waarin alleen `pnpm <script>` getoetst wordt, naast elk .md-bestand in docs/operations/ (spec vereiste-checks).
@@ -192,7 +194,7 @@ export async function docsViolations(root = '.') {
     ...(files.includes('.claude/gates.json') ? leerpuntAccountsViolations(read('.claude/gates.json')) : []),
     ...paragraafViolations(files, read),
     ...(files.includes(REGELBOEK) ? regelboekPadViolations(root, read(REGELBOEK), files) : []),
-    ...rIdViolations(files, read),
+    ...rIdViolations(files, read, activeRidPrefixes(root) ?? []),
     ...hoeNormViolations(files, read),
     ...appMdViolations(files, read),
     ...fragmentViolations(files, read),
@@ -516,30 +518,41 @@ const R_ID = /\bR-[A-Z]+-\d+(?![\d-])/g;
 
 /**
  * Regel 10: een R-id in `.claude/rules/*` staat letterlijk in het regelboek, en het regelboek definieert elk R-id één keer
- * (een definitie begint de regel, eventueel na een opsommingsteken). De krimpcontrole (`normen.mjs`, krimp-op-normen/AC-1)
- * toetst dubbele definities in het vaste patroon ook, buiten de baseline.
- * @param {readonly string[]} files @param {(file: string) => string} read @returns {Violation[]}
+ * (een definitie begint de regel, eventueel na een opsommingsteken). Staat een voorvoegsel in `.kit/rename-map.json` op
+ * `both` of `new-only`, dan telt een id onder de andere naam van zijn voorvoegsel ook, en is een id dat onder beide
+ * namen gedefinieerd staat dubbel onder zijn Nederlandse id (spec english-conversion-expand/AC-28). De krimpcontrole
+ * (`normen.mjs`, krimp-op-normen/AC-1) toetst dubbele definities in het vaste patroon ook, buiten de baseline.
+ * @param {readonly string[]} files @param {(file: string) => string} read @param {readonly RenameEntry[]} prefixes
+ * @returns {Violation[]}
  */
-function rIdViolations(files, read) {
+function rIdViolations(files, read, prefixes) {
   const boek = files.includes(REGELBOEK) ? read(REGELBOEK) : '';
   const bekend = new Set([...boek.matchAll(R_ID)].map(([id]) => id));
+  const gevonden = (/** @type {string} */ id) => bekend.has(id) || bekend.has(otherRid(id, prefixes) ?? '');
   const padregels = files
     .filter((file) => file.startsWith('.claude/rules/'))
     .flatMap((file) =>
       [...new Set([...read(file).matchAll(R_ID)].map(([id]) => id))]
-        .filter((id) => !bekend.has(id))
+        .filter((id) => !gevonden(id))
         .map((id) => ({ key: `docs:${file}:r-id:${id}`, message: `${file}: ${id} staat niet in ${REGELBOEK}` })),
     );
-  const definities = [...boek.matchAll(/^\s*(?:[-*]\s+)?(?:\*\*)?(R-[A-Z]+-\d+[a-z]?)(?![\w-])/gm)].map(
-    ([, id = '']) => id,
-  );
-  const dubbel = [...new Set(definities.filter((id, index) => definities.indexOf(id) !== index))];
+  /** @type {Map<string, string[]>} */
+  const definities = new Map();
+  for (const [, id = ''] of boek.matchAll(/^\s*(?:[-*]\s+)?(?:\*\*)?(R-[A-Z]+-\d+[a-z]?)(?![\w-])/gm)) {
+    const nl = dutchRid(id, prefixes);
+    definities.set(nl, [...(definities.get(nl) ?? []), id]);
+  }
   return [
     ...padregels,
-    ...dubbel.map((id) => ({
-      key: `docs:${REGELBOEK}:r-id-dubbel:${id}`,
-      message: `${REGELBOEK}: ${id} staat er meer dan één keer`,
-    })),
+    ...[...definities]
+      .filter(([, vormen]) => vormen.length > 1)
+      .map(([id, vormen]) => {
+        const namen = [...new Set(vormen)];
+        return {
+          key: `docs:${REGELBOEK}:r-id-dubbel:${id}`,
+          message: `${REGELBOEK}: ${id} staat er meer dan één keer${namen.length > 1 ? ` (als ${namen.join(' en ')})` : ''}`,
+        };
+      }),
   ];
 }
 

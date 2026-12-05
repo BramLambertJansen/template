@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { type AbsenceExamples, expectAbsent } from '../support/absence.ts';
+import { ruleId } from '../support/rule-ids.ts';
 
 // Spec cloud-pr-route, AC-3 en AC-4: de docs zeggen wat er in de cloud gemeten is (F1, F5) en welke route een cloudsessie
 // neemt voor commit, push, PR en bewijs.
@@ -64,7 +65,8 @@ describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-
 
   test('cloud-pr-route/AC-4: R-SEC-09 en R-ROL-12 noemen een PR aanmaken in de cloud naast het leerpunt-issue', () => {
     for (const id of ['R-SEC-09', 'R-ROL-12']) {
-      const tekst = regel(id);
+      // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+      const tekst = regel(ruleId(id));
       expect(tekst).toMatch(/leerpunt/);
       expect(tekst).toMatch(/PR aanmaken in de cloud/);
     }

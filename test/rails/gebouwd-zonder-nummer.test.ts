@@ -17,6 +17,7 @@ import * as documentState from '../../rails/hooks/lib/document-state.mjs';
 import { beslisOvergang } from '../../rails/hooks/lib/document-state.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { expectAbsent } from '../support/absence.ts';
+import { ruleId } from '../support/rule-ids.ts';
 
 // docs/template/specs/gebouwd-zonder-nummer.md (ADR 0095): `status: gebouwd` zonder PR-nummer in de bouw-PR; `pnpm docs:status`
 // en de bewijstoets vervallen. Fixtures als inline tekst per AC; de rolhekgevallen (AC-7, AC-8) staan naast de bestaande in
@@ -472,11 +473,13 @@ describe('gebouwd-zonder-nummer/AC-28: de instructies schrijven status: gebouwd 
     const regels = lees('docs/framework.md')
       .split('\n')
       .filter((regel) => regel.includes('status: gebouwd'));
-    expect(regels.length, 'R-WERK-08 noemt de oude vorm').toBe(1);
-    expect(regels[0]).toMatch(/^- \*\*R-WERK-08\*\*/);
+    // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+    const id = ruleId('R-WERK-08');
+    expect(regels.length, `${id} noemt de oude vorm`).toBe(1);
+    expect(regels[0]).toMatch(new RegExp(`^- \\*\\*${id}\\*\\*`));
     const regel = regels[0] ?? '';
     const vanaf = regel.slice(regel.indexOf('status: gebouwd'));
-    expect(vanaf.slice(0, 160), 'R-WERK-08 zegt dat de oude vorm als goedgekeurd telt').toMatch(/goedgekeurd/);
+    expect(vanaf.slice(0, 160), `${id} zegt dat de oude vorm als goedgekeurd telt`).toMatch(/goedgekeurd/);
     // Het oude voorschrift is weg: niemand zet gebouwd nog in een bouw-PR.
     expect(regel).not.toContain('in een gewone commit van de bouw-PR');
   });

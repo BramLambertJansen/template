@@ -4345,6 +4345,31 @@
       "literal": "Schaduw",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
+    },
+    {
+      "literal": " en ",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/parser-keywords.json",
+      "file": "scripts/kit/old-rids.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/rename-map.json",
+      "file": "scripts/kit/old-rids.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/normen-vervallen.md",
+      "file": "scripts/kit/old-rids.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/roadmap-archief.md",
+      "file": "scripts/kit/old-rids.mjs",
+      "class": "document"
     }
   ]
 }

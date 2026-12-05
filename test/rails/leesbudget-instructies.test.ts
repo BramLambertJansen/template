@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { ruleId } from '../support/rule-ids.ts';
 
 // Spec leesbudget, instructie-criterium leesbudget/AC-8 (ADR 0064 punt 2, 4, 6 en 7; ADR 0065). Teksttests toetsen
 // structuur (koppen, R-id's, herkomst en de spiegel tussen rules en regelboek), nooit hele zinnen (ADR 0064 punt 6).
@@ -48,8 +49,10 @@ describe('leesbudget/AC-8: framework §9 en de instructies volgen ADR 0064 en 00
   });
 
   test('leesbudget/AC-8 R-WERK-07 staat in §8 en noemt geen grens van 10 KB meer', () => {
-    const r = rRegel('R-WERK-07');
-    expect(hoofdstuk('8')).toContain('- **R-WERK-07** ');
+    // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+    const id = ruleId('R-WERK-07');
+    const r = rRegel(id);
+    expect(hoofdstuk('8')).toContain(`- **${id}** `);
     expect(r).not.toMatch(/≤\s*10\s*KB/);
   });
 

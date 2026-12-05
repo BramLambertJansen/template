@@ -183,6 +183,44 @@ export function aliasLines(ids, root) {
   });
 }
 
+/**
+ * The `rid-prefix` entries in state `both` or `new-only`: the prefixes whose English name is in use (spec
+ * english-conversion-expand, deel K). A missing or malformed map gives none; the strict channel `rename-map` reports it.
+ * @param {string} root
+ * @returns {Entry[] | undefined} undefined when the map cannot be read
+ */
+export function activeRidPrefixes(root) {
+  const map = readRenameMap(root);
+  if ('error' in map) return undefined;
+  return map.entries.filter((entry) => entry.kind === 'rid-prefix' && entry.state !== 'planned');
+}
+
+const RID = /^R-([A-Z]+)-(.+)$/;
+
+/**
+ * The id under the other name of its prefix (`R-WERK-07` ↔ `R-WORK-07`), or undefined when no entry names its prefix.
+ * @param {string} id @param {readonly Entry[]} entries
+ * @returns {string | undefined}
+ */
+export function otherRid(id, entries) {
+  const match = RID.exec(id);
+  if (match === null) return undefined;
+  const [, prefix = '', rest = ''] = match;
+  const entry = entries.find((item) => item.old === prefix || item.new === prefix);
+  return entry === undefined ? undefined : `R-${entry.old === prefix ? entry.new : entry.old}-${rest}`;
+}
+
+/**
+ * The id with its prefix in the Dutch form of its entry; an id of an unmapped prefix comes back unchanged.
+ * @param {string} id @param {readonly Entry[]} entries
+ * @returns {string}
+ */
+export function dutchRid(id, entries) {
+  const match = RID.exec(id);
+  const entry = match === null ? undefined : entries.find((item) => item.new === match[1]);
+  return entry === undefined ? id : `R-${entry.old}-${match?.[2] ?? ''}`;
+}
+
 if (import.meta.main) {
   console.error('✗ rename-map runs only through the ratchet (strict channel): use `pnpm ratchet`.');
   process.exitCode = 1;

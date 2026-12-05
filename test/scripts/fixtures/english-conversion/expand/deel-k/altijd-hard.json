@@ -1,0 +1,15 @@
+{
+  "before": {
+    "voorvoegsels": ["R-AUTH-", "R-ROL-"],
+    "ids": ["R-WERK-09", "R-CODE-03", "R-PRINC-04"]
+  },
+  "after": {
+    "voorvoegsels": ["R-AUTH-", "R-ROLE-"],
+    "ids": ["R-WORK-09", "R-CODE-03", "R-PRIN-04"]
+  },
+  "pairs": { "single": ["WERK", "WORK"], "prefix": ["ROL", "ROLE"] },
+  "single": { "old": "R-WERK-09", "new": "R-WORK-09", "notHardOld": "R-WERK-01", "notHardNew": "R-WORK-01" },
+  "prefix": { "old": "R-ROL-08", "new": "R-ROLE-08" },
+  "unmapped": { "old": "R-PRINC-04", "new": "R-PRIN-04" },
+  "register": { "ids": ["R-WORK-09", "R-ROLE-08"], "message": "{{id}} moet altijd meteen hard zijn" }
+}

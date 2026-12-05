@@ -152,7 +152,8 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
 - [x] Deel J: generators and the rest of the kit. The kit reads the English recipe card, refusal and claim words,
   changelog fragments, `dropped:`, the second-shell heading and README headings; generator output is unchanged
   (`test/scripts/expand-kit.test.ts`).
-- [ ] Deel K: R-ids.
+- [x] Deel K: R-ids. `check-docs` rule 10, invariance B1 and A4 and `ALTIJD_HARD` read both prefixes, and the strict
+  channel `old-rids` refuses an added old id (`test/scripts/expand-rids.test.ts`).
 
 ### Phase 3 — rulebook
 

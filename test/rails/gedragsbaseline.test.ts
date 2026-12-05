@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
+import { ruleId } from '../support/rule-ids.ts';
 
 // Spec gedragsbaseline AC-7 (ADR 0107): de regelvormen, het scenarioblok en het recept staan in het PR-sjabloon, stap 8 van
 // `opleveren`, `docs/operations/gedragsbaseline.md` en R-WERK-13. Op structuur (R-TEST-02), geen hele zinnen.
@@ -80,7 +81,8 @@ describe('gedragsbaseline/AC-7 recept en regelboek', () => {
   });
 
   test('gedragsbaseline/AC-7: R-WERK-13 noemt baseline: en 0107', () => {
-    const regel = framework.split('\n').find((r) => r.startsWith('- **R-WERK-13**')) ?? '';
+    // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+    const regel = framework.split('\n').find((r) => r.startsWith(`- **${ruleId('R-WERK-13')}**`)) ?? '';
     expect(regel).not.toBe('');
     expect(regel).toContain('baseline:');
     expect(regel).toContain('0107');

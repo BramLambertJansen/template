@@ -3,6 +3,7 @@ import path from 'node:path';
 import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
+import { ruleId } from '../support/rule-ids.ts';
 
 // proza-checks (docs/template/specs/proza-checks.md), R-WEB-01: drie lintregels voor het routeraam van de web-zone. Per
 // fixture is de verzameling rail-meldingen precies één van `rails/route-guard`, `rails/router`, `rails/web-globaal` of leeg
@@ -392,30 +393,28 @@ test.each([...AC1, ...AC2, ...AC3, ...AC4, ...AC5, ...AC6, ...AC7, ...AC8, ...AC
 );
 
 // De meldingen letterlijk uit de spec, één fixture per regel.
+// GEWIJZIGD (english-conversion-expand/AC-30): the ids in the lint messages are resolved through ruleId
 test.each([
   {
     name: 'AC-1 rails/route-guard meldt de letterlijke tekst',
     file: ROUTE,
     code: route('{ component: X }'),
     rule: 'rails/route-guard',
-    message:
-      "Elke schermroute in src/web/routes zet in createFileRoute(…)({ … }) `beforeLoad: guard('<permissie>')`, met guard uit '#web/lib/session.ts' (R-WEB-01, R-UIT-03); uitzondering alleen login.tsx en uitnodiging.tsx.",
+    message: `Elke schermroute in src/web/routes zet in createFileRoute(…)({ … }) \`beforeLoad: guard('<permissie>')\`, met guard uit '#web/lib/session.ts' (${ruleId('R-WEB-01')}, ${ruleId('R-UIT-03')}); uitzondering alleen login.tsx en uitnodiging.tsx.`,
   },
   {
     name: 'AC-5 rails/router meldt de letterlijke tekst',
     file: 'src/web/lib/x.ts',
     code: 'export const r = createRouter({ routeTree });\n',
     rule: 'rails/router',
-    message:
-      'Routes alleen als bestandsroute in src/web/routes (geen createRoute, createLazyRoute of createLazyFileRoute); createRouter zet defaultErrorComponent en een route zet errorComponent niet uit (R-WEB-01).',
+    message: `Routes alleen als bestandsroute in src/web/routes (geen createRoute, createLazyRoute of createLazyFileRoute); createRouter zet defaultErrorComponent en een route zet errorComponent niet uit (${ruleId('R-WEB-01')}).`,
   },
   {
     name: 'AC-7 rails/web-globaal meldt de letterlijke tekst',
     file: 'src/web/features/a/x.tsx',
     code: 'export const v = navigator.userAgent;\n',
     rule: 'rails/web-globaal',
-    message:
-      'Geen matchMedia, userAgent, isMobile of store-library in de web-zone: breakpoints in CSS, UI-state in de URL, serverdata via queries.ts (R-WEB-01).',
+    message: `Geen matchMedia, userAgent, isMobile of store-library in de web-zone: breakpoints in CSS, UI-state in de URL, serverdata via queries.ts (${ruleId('R-WEB-01')}).`,
   },
 ])('proza-checks/$name', async ({ file, code, rule, message }) => {
   const gevonden = await meldingen(file, code);
