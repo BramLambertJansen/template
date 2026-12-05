@@ -10,6 +10,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { inKooi } from './kooi.mjs';
 import { bewijsPlan, graphqlData, leesVitest, lijst, metExit, runOordeel, typeUitslag, veld } from './leerpunt.mjs';
 
@@ -177,7 +178,9 @@ function maakBasis(planBestand, head, basis) {
 }
 
 async function main() {
-  const [stap = '', ...args] = process.argv.slice(2);
+  const [woord = '', ...args] = process.argv.slice(2);
+  // `prepare`, `base` en `run` lezen als `voorbereiden`, `basis` en `draai` (spec english-conversion-expand, AC-19).
+  const stap = canonical('lessonEvidenceSubcommands', woord) ?? woord;
   if (stap === 'voorbereiden') await voorbereiden(args[0] ?? '');
   else if (stap === 'plan') plan(args);
   else if (stap === 'basis') maakBasis(args[0] ?? '', args[1] ?? '', args[2] ?? '');

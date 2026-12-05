@@ -12,7 +12,7 @@ import { readRenameMap } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
 
 /** The rename-map kinds a concept may name (spec english-conversion-expand, Datawijzigingen). */
-export const TIED_KINDS = Object.freeze(['config-key', 'config-value', 'cli-flag', 'subcommand', 'label']);
+export const TIED_KINDS = Object.freeze(['config-key', 'config-value', 'cli-flag', 'subcommand', 'cli-value', 'label']);
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {import('../../rails/hooks/lib/bilingual.mjs').Concept} Concept */

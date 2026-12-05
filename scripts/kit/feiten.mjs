@@ -4,6 +4,7 @@
 //          hoofdstuk <n> (bij 8 ook 8a, 8b…; zoals `pnpm leespad` telt); onbekend: foutmelding en exit 1 (ADR 0065).
 //          node scripts/kit/feiten.mjs pad <pad>: schrijfniveau en besluit uit de padtabel, met de globs die ze leveren (ADR 0079),
 //          en wie merget (`merge eigenaar` of `merge hoofdsessie`, spec agent-samenvoegen/AC-13).
+// Engelse secties, `path`, `chapter` en `--all` lezen als de Nederlandse (english-conversion-expand/AC-19, D2).
 // Zonder sectie alles; elke rol vraagt in stap 1 van zijn agentbestand alleen wat hij nodig heeft (.claude/agents/*.md).
 // `specs`, `adr` en `fase` tonen standaard een begrensde lijst met een telregel; `--alle` toont alles (meting-stuurt/AC-5).
 // De secties staan in feiten-secties.mjs, weergave en filters in feiten-tekst.mjs; dit bestand is alleen de CLI.
@@ -22,6 +23,51 @@ if (process.env['CLAUDECODE'] === '1')
     console.error(`⚠ bewaking niet te controleren: ${fout instanceof Error ? fout.message : String(fout)}`);
   }
 
+/**
+ * De woordtabel (rails/hooks/lib/bilingual.mjs), dynamisch geladen zoals padtabel.mjs hieronder: een kopie van alleen
+ * scripts/kit/ zonder rails/ (de toolchaintests) moet de toolchainmelding nog halen. Ontbreekt de module, dan null en
+ * gelden alleen de Nederlandse woorden; elke andere fout gooit.
+ * @returns {Promise<typeof import('../../rails/hooks/lib/bilingual.mjs') | null>}
+ */
+async function woordtabel() {
+  try {
+    return await import('../../rails/hooks/lib/bilingual.mjs');
+  } catch (fout) {
+    if (fout instanceof Error && 'code' in fout && fout.code === 'ERR_MODULE_NOT_FOUND') return null;
+    throw fout;
+  }
+}
+
+/**
+ * De argumenten in hun Nederlandse vorm (D2, english-conversion-expand/AC-19 en AC-35): `--all` leest als `--alle`, een
+ * Engelse sectie of `path`/`chapter` als de Nederlandse, zodat sleutels en meldingen Nederlands blijven. Het argument na
+ * `pad` of `hoofdstuk` blijft zoals het is; een onbekend woord ook. `--alle` en `--all` samen: melding en exit 2.
+ * @param {readonly string[]} ruw @param {typeof import('../../rails/hooks/lib/bilingual.mjs') | null} tabel
+ * @returns {string[]}
+ */
+function nederlandseArgs(ruw, tabel) {
+  if (tabel === null) return [...ruw];
+  const { canonical, dutchFlags } = tabel;
+  /** @type {string[]} */
+  let vlaggen;
+  try {
+    vlaggen = dutchFlags('feiten.mjs', ruw, ['factsFlags']);
+  } catch (fout) {
+    console.error(fout instanceof Error ? fout.message : String(fout));
+    process.exit(2);
+  }
+  /** @param {string} woord */
+  const subcommando = (woord) => canonical('factsSubcommands', woord) ?? woord;
+  const [eerste = '', ...rest] = vlaggen;
+  if (['pad', 'hoofdstuk'].includes(subcommando(eerste))) return [subcommando(eerste), ...rest];
+  return vlaggen.map((woord) => {
+    const sectie = woord.startsWith('-') ? woord : subcommando(woord);
+    return ['pad', 'hoofdstuk'].includes(sectie) ? woord : sectie;
+  });
+}
+
+const args = nederlandseArgs(process.argv.slice(2), await woordtabel());
+
 /** Drukt een hoofdstuk van het regelboek af (leesbudget/AC-4) en stopt. @param {string | undefined} n */
 async function hoofdstuk(n) {
   const { hoofdstukTekst } = await import('./leespad.mjs');
@@ -37,7 +83,7 @@ async function hoofdstuk(n) {
   process.exit(0);
 }
 
-if (process.argv[2] === 'hoofdstuk') await hoofdstuk(process.argv[3]);
+if (args[0] === 'hoofdstuk') await hoofdstuk(args[1]);
 
 /** Het geparste app-bestand; ongeldige JSON gooit met de naam van het bestand. @param {string} pad @returns {unknown} */
 function leesApp(pad) {
@@ -84,7 +130,7 @@ async function padRegel(rel) {
   process.exit(0);
 }
 
-if (process.argv[2] === 'pad') await padRegel(process.argv[3]);
+if (args[0] === 'pad') await padRegel(args[1]);
 
 // `hoofdstuk` en `pad` hierboven laden geen dependencies en werken dus ook met een kapotte toolchain: het regelboek en de
 // padtabel blijven leesbaar terwijl de agent het herstel uitzoekt. Ook de Node-versiecontrole vervalt voor hen; ze
@@ -103,7 +149,6 @@ const { specsTekst, toText } = await import('./feiten-tekst.mjs');
 const { codeSecties, gereserveerdeAdrNummers, lezerSecties, plain, VOLGORDE, werkmap } =
   await import('./feiten-secties.mjs');
 
-const args = process.argv.slice(2);
 const alle = args.includes('--alle');
 const uitLezer = (/** @type {import('./feiten-secties.mjs').Gereserveerd} */ gereserveerd) =>
   lezerSecties(werkmap, { alle, gereserveerd });

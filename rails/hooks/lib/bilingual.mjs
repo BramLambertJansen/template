@@ -164,6 +164,49 @@ export const WORDS = Object.freeze({
     ['--basis', '--base'],
     ['--sinds', '--since'],
   ], { kind: 'cli-flag' }),
+  codeownersFlags: concept([['--schrijf', '--write']], { kind: 'cli-flag' }),
+  gateFastFlags: concept([['--deel', '--shard']], { kind: 'cli-flag' }),
+  checkNewResourceFlags: concept([
+    ['--deel', '--shard'],
+    ['--bewaar', '--keep'],
+  ], { kind: 'cli-flag' }),
+  newResourceFlags: concept([['--rollen', '--roles']], { kind: 'cli-flag' }),
+  prVerifyFlags: concept([['--zonder-werkmap', '--without-worktree']], { kind: 'cli-flag' }),
+  newAppSubcommands: concept([
+    ['koppel', 'connect'],
+    ['poorten', 'ports'],
+    ['db-bewijs', 'db-proof'],
+    ['repo-instellingen', 'repo-settings'],
+  ], { kind: 'subcommand' }),
+  newAppFlags: concept([
+    ['--zichtbaarheid', '--visibility'],
+    ['--beschrijving', '--description'],
+    ['--controleer', '--check'],
+  ], { kind: 'cli-flag' }),
+  designMeasureFlags: concept([
+    ['--naam', '--name'],
+    ['--uit', '--out'],
+  ], { kind: 'cli-flag' }),
+  syncSubcommands: concept([
+    ['volg', 'follow'],
+    ['terug', 'back'],
+  ], { kind: 'subcommand' }),
+  lessonEvidenceSubcommands: concept([
+    ['voorbereiden', 'prepare'],
+    ['basis', 'base'],
+    ['draai', 'run'],
+  ], { kind: 'subcommand' }),
+  pnpmInstallFlags: concept([['--modus', '--mode']], { kind: 'cli-flag' }),
+  pnpmInstallValues: concept([['werkmap', 'worktree']], { kind: 'cli-value' }),
+  runnerValues: concept([['gen-volgorde', 'gen-order']], { kind: 'cli-value' }),
+  dbGenerateFlags: concept([['--van-pr', '--from-pr']], { kind: 'cli-flag' }),
+  githubRulesetFlags: concept([['--zonder-codeql', '--without-codeql']], { kind: 'cli-flag' }),
+  templateReleaseFlags: concept([['--datum', '--date']], { kind: 'cli-flag' }),
+  sandboxCageFlags: concept([
+    ['--werkmap', '--worktree'],
+    ['--streng', '--strict'],
+    ['--proef', '--trial'],
+  ], { kind: 'cli-flag' }),
 });
 
 /**
@@ -215,4 +258,34 @@ export function readWords(name) {
  */
 export function alternation(name) {
   return `(?:${readWords(name).map(escape).join('|')})`;
+}
+
+/**
+ * The arguments of the CLI `script` with each English flag of the `cli-flag` concepts `names` in its Dutch form (D2),
+ * also in the `--flag=value` form, so the script's own Dutch parser reads both (spec english-conversion-expand, AC-19
+ * and AC-35). Words after a bare `--` are left as they are. A flag given under both its names throws
+ * `<script>: flag "<dutch>" and "<english>" both given` (D23), so neither form can hide the other; the same name twice is
+ * left to the script. An unknown concept throws.
+ * @param {string} script the file name in the message, e.g. `meting.mjs` @param {readonly string[]} argv
+ * @param {readonly string[]} names
+ * @returns {string[]}
+ */
+export function dutchFlags(script, argv, names) {
+  const pairs = names.flatMap((name) => conceptOf(name).pairs);
+  const end = argv.indexOf('--');
+  const head = end === -1 ? argv : argv.slice(0, end);
+  /** @param {string} arg */
+  const flagOf = (arg) => arg.split('=')[0] ?? arg;
+  for (const [dutch, english] of pairs) {
+    const given = head.map(flagOf);
+    if (given.includes(dutch) && given.includes(english))
+      throw new Error(`${script}: flag "${dutch}" and "${english}" both given`);
+  }
+  /** @param {string} arg */
+  const mapped = (arg) => {
+    const flag = flagOf(arg);
+    const dutch = pairs.find(([, english]) => english === flag)?.[0];
+    return dutch === undefined ? arg : `${dutch}${arg.slice(flag.length)}`;
+  };
+  return [...head.map(mapped), ...(end === -1 ? [] : argv.slice(end))];
 }

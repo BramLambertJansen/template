@@ -10,6 +10,7 @@
 // wordt aangeroepen.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates, nederlandseSchaduwRegel, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
 
 export const CHANGELOG = 'docs/template-changelog.md';
@@ -373,7 +374,7 @@ function weigerSchaduw(root) {
  * @returns {string} de regel voor de uitvoer
  */
 export function brengUit(root, argv) {
-  const { versie, datum } = argumenten(argv);
+  const { versie, datum } = argumenten(dutchFlags('template-release.mjs', argv, ['templateReleaseFlags']));
   if (!isTemplate(root)) throw new Error(`alleen in de template: ${GATES} heeft geen onderhoud (dit is een app)`);
   weigerSchaduw(root);
   const versieTekst = readFileSync(path.join(root, VERSIE_BESTAND), 'utf8');

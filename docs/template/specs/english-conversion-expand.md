@@ -564,20 +564,21 @@ Deel G — CLI flags and subcommands
   `both`, when the script parses its arguments, then the English and the Dutch form give the same result, and an
   unknown flag gets the same result as today (a usage error where the script has one; scripts that ignore unknown flags
   keep ignoring them). The readers are `scripts/kit/feiten.mjs` (sections, `pad`, `hoofdstuk`, `--alle`),
-  `scripts/kit/meting.mjs` (`--sessie`, `--sinds`, `--schaduw`, `--trend`), `scripts/kit/codeowners.mjs`,
+  `scripts/kit/meting.mjs` (`--sessie`, `--schaduw`, `--pr-tabel`), `scripts/kit/codeowners.mjs`,
   `scripts/kit/gate-fast.mjs`, `scripts/kit/check-new-resource.mjs`, `scripts/kit/leespad.mjs` (`--basis`),
   `scripts/kit/reviewpakket.mjs` (`--basis`), `scripts/kit/pr-verify.mjs` (`--zonder-werkmap`),
   `scripts/kit/new-resource.mjs` (`rollen`), `scripts/kit/nieuwe-app.mjs` (`koppel`, `poorten`, `db-bewijs`,
   `repo-instellingen`, `zichtbaarheid`, `beschrijving`, `controleer`), `scripts/kit/ontwerp-meten.mjs` (`naam`, `uit`),
   `scripts/kit/bijhalen.mjs` (`volg`, `terug`), `scripts/kit/leerpunt-bewijs.mjs` (`voorbereiden`, `basis`, `draai`),
-  `scripts/kit/pnpm-installeer.mjs` (`--modus`), `scripts/kit/app-init.mjs`, and the case arms of `scripts/runner.sh`
+  `scripts/kit/pnpm-installeer.mjs` (`--modus`), `scripts/kit/app-init.mjs`, `scripts/kit/template-release.mjs`
+  (`--datum`), `scripts/kit/kooi.mjs` (`--werkmap`, `--streng`, `--proef`), and the case arms of `scripts/runner.sh`
   (`--sta-wijzigingen-toe`, suite `gen-volgorde`), `scripts/db-generate.sh` (`--van-pr`) and
   `scripts/github-ruleset.sh` (`--zonder-codeql`, a CLI flag; the ruleset and check names stay D6). A test pins each
   `.sh` case arm equal to the table (D22). `pr-verify` refuses `--zonder-werkmap --without-worktree` as the duplicate
   it refuses today. The hook events of `rails/hooks/lib/werkstraat.mjs` (`toolchain-herstel`) are not in deel G: they
   move with `.claude/hooks/laden.mjs` in phase 8. Deel G, PR 2 corrects `.kit/parser-keywords.json`: `koppel`,
   `poorten`, `db-bewijs`, `volg`, `terug`, the feiten sections and the `leerpunt-bewijs` subcommands are class `cli`,
-  and the parseArgs option keys without a `--` literal are listed. Toets: `test/scripts/expand-cli.test.ts` (nieuw)
+  and the parseArgs option keys without a `--` literal are listed. Toets: `test/scripts/expand-cli.test.ts`
 - **english-conversion-expand/AC-20** — Given a command the role gate refuses or limits for a role (including
   `--sta-wijzigingen-toe` and the reviewer read lists of `--alle`, `--basis`, `--pr-tabel`, `--schaduw` and
   `--sessie`), when the same command is given with the English flag or subcommand, then the role gate gives the same
@@ -594,15 +595,15 @@ Deel G — CLI flags and subcommands
   `--rollen`/`--roles`) is a usage error with `<script>: flag "<dutch>" and "<english>" both given`. Where the Dutch
   reader accepts `--flag=value` (parseArgs in `new-resource.mjs`, `nieuwe-app.mjs`, `app-init.mjs`,
   `ontwerp-meten.mjs`), the English `=` form is accepted too: parseArgs readers declare both option names and merge
-  them. Toets: `test/scripts/expand-cli.test.ts` (nieuw)
+  them. Toets: `test/scripts/expand-cli.test.ts`
 - **english-conversion-expand/AC-36** — Given the rename-map kind `cli-value` with the entries `werkmap`/`worktree`
   (`--modus`) and `gen-volgorde`/`gen-order` (runner suite) in state `both`, when `pnpm-installeer.mjs` and
   `scripts/runner.sh` read them, then both values give the same result, `rename-map` accepts the kind and
-  `bilingual-table` ties it like the other tied kinds. Toets: `test/scripts/expand-cli.test.ts` (nieuw)
+  `bilingual-table` ties it like the other tied kinds. Toets: `test/scripts/expand-cli.test.ts`
 - **english-conversion-expand/AC-37** — Given the agent files and `AGENTS.md` copied with `g2Copy` for the `feiten`
   CLI concepts, when `scripts/kit/leespad-feiten.mjs` parses the `feiten.mjs` calls in them and `leespad` compares base
   and head in the three runs of Randgevallen "Double run", then it gives the same result as Dutch against Dutch.
-  Toets: `test/scripts/expand-cli.test.ts` (nieuw)
+  Toets: `test/scripts/expand-cli.test.ts`
 
 Deel H — GitHub text
 

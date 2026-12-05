@@ -16,6 +16,7 @@ export const KINDS = Object.freeze([
   'pnpm-script',
   'cli-flag',
   'subcommand',
+  'cli-value',
   'config-key',
   'config-value',
   'label',

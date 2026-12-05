@@ -116,3 +116,12 @@ confirms them with the merge. A term that is still open when its phase starts go
 | `meting` flags `--sessie`, `--schaduw`, `--pr-tabel` | `--session`, `--shadow`, `--pr-table` |
 | `leespad`/`reviewpakket` flags `--basis`, `--sinds` | `--base`, `--since` |
 | runner flag `--sta-wijzigingen-toe` | `--allow-changes` |
+| flags `--schrijf`, `--deel`, `--bewaar`, `--rollen`, `--zonder-werkmap` | `--write`, `--shard`, `--keep`, `--roles`, `--without-worktree` |
+| `nieuwe-app.mjs` subcommands `koppel`, `poorten`, `db-bewijs`, `repo-instellingen` | `connect`, `ports`, `db-proof`, `repo-settings` |
+| `nieuwe-app.mjs` flags `--zichtbaarheid`, `--beschrijving`, `--controleer` | `--visibility`, `--description`, `--check` |
+| `ontwerp-meten.mjs` flags `--naam`, `--uit` | `--name`, `--out` |
+| `leerpunt-bewijs.mjs` steps `voorbereiden`, `basis`, `draai` | `prepare`, `base`, `run` |
+| `pnpm-installeer.mjs` flag `--modus`, value `werkmap` | `--mode`, value `worktree` |
+| runner suite `gen-volgorde` | `gen-order` |
+| `db-generate.sh` flag `--van-pr` | `--from-pr` |
+| `kooi.mjs` flags `--werkmap`, `--streng`, `--proef` | `--worktree`, `--strict`, `--trial` |

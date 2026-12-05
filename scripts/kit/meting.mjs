@@ -12,6 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 import { schaduwOverzicht, schaduwTekst } from './meting-schaduw.mjs';
 import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
@@ -583,4 +584,16 @@ function main(argv) {
   process.stdout.write(args.json ? alsJson(data) : alsTekst(data, dir));
 }
 
-main(process.argv.slice(2));
+/** The arguments with the English flags in their Dutch form (AC-19); both names of one flag is a usage error (AC-35). */
+function dutchArgs() {
+  try {
+    return dutchFlags('meting.mjs', process.argv.slice(2), ['metricsFlags']);
+  } catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    process.exitCode = 1;
+    return null;
+  }
+}
+
+const argv = dutchArgs();
+if (argv !== null) main(argv);

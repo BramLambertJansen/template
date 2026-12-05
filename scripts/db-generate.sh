@@ -6,10 +6,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Cloudroute zonder docker (leerpunten #1079 en #1047): de bestanden uit de joblog van de rode check:snapshot van de PR.
-if [[ "${1:-}" == "--van-pr" ]]; then
-  shift
-  exec node scripts/kit/snapshot-van-ci.mjs "$@"
-fi
+# --from-pr is het Engelse synoniem (spec english-conversion-expand, D22; test/scripts/expand-cli.test.ts houdt het paar
+# gelijk aan bilingual.mjs).
+case "${1:-}" in
+  --van-pr|--from-pr)
+    shift
+    exec node scripts/kit/snapshot-van-ci.mjs "$@"
+    ;;
+esac
 if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
   echo "✗ db:generate: docker is hier niet bereikbaar (de runner heeft het nodig). In een cloudsessie: commit en push de" \
     "migratie, wacht op de rode gate:slow (check:snapshot) en draai dan pnpm db:generate --van-pr <nr>" \

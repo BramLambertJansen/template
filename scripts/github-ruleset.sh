@@ -27,6 +27,12 @@ repo="${1:-}"
 shift
 codeql=true
 for optie in "$@"; do
+  # --without-codeql is het Engelse synoniem en wordt eerst het Nederlandse (spec english-conversion-expand, D2 en D22);
+  # beide namen tellen als een herhaalde vlag, die dit script al accepteert (D23). test/scripts/expand-cli.test.ts houdt
+  # het paar gelijk aan bilingual.mjs.
+  case "$optie" in
+    --zonder-codeql|--without-codeql) optie=--zonder-codeql ;;
+  esac
   case "$optie" in
     --zonder-codeql) codeql=false ;;
     *) usage ;;

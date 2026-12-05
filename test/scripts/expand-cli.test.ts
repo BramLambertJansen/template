@@ -3,7 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rm
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
+import { conceptOf, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
 import { bijhalenArgumenten } from '../../scripts/kit/bijhalen.mjs';
 import { bilingualTableViolations, TIED_KINDS } from '../../scripts/kit/bilingual-table.mjs';
 import { deelUitArgs } from '../../scripts/kit/gate-fast.mjs';
@@ -763,10 +763,16 @@ describe('english-conversion-expand/AC-19: ontwerp-meten.mjs --naam and --uit', 
   test('english-conversion-expand/AC-35: a value flag under both names is a usage error naming both', () => {
     const result = ontwerpArgs([nameDutch, name, nameEnglish, name, source]);
     expect(result.ok).toBe(false);
-    expect(JSON.stringify(result)).toContain(bothGiven('ontwerp-meten.mjs', nameDutch, nameEnglish));
-    expect(JSON.stringify(ontwerpArgs([outDutch, out, outEnglish, out, nameEnglish, name, source]))).toContain(
-      bothGiven('ontwerp-meten.mjs', outDutch, outEnglish),
-    );
+    expect(result).toMatchObject({
+      ok: false,
+      code: 2,
+      melding: bothGiven('ontwerp-meten.mjs', nameDutch, nameEnglish),
+    });
+    expect(ontwerpArgs([outDutch, out, outEnglish, out, nameEnglish, name, source])).toMatchObject({
+      ok: false,
+      code: 2,
+      melding: bothGiven('ontwerp-meten.mjs', outDutch, outEnglish),
+    });
   });
 
   test('english-conversion-expand/AC-19: an unknown flag keeps the usage refusal', () => {
@@ -978,6 +984,31 @@ describe('english-conversion-expand/AC-19: the case arms of the shell scripts eq
     const arms = caseArms(readFileSync(script('scripts/github-ruleset.sh'), 'utf8'));
     expect(arms).toContainEqual([pair('githubRulesetFlags', 0)[0]]);
     expect(caseArms(readFileSync(script('scripts/runner.sh'), 'utf8'))).toContainEqual([pair('runnerValues', 0)[0]]);
+  });
+});
+
+describe('english-conversion-expand/AC-19: nieuwe-app.mjs inlines the table pairs (D22)', () => {
+  // nieuwe-app.mjs stays node:-imports only and exports neither constant, so the source is parsed.
+  const source = readFileSync(script('scripts/kit/nieuwe-app.mjs'), 'utf8');
+  const literal = (name: string): string[][] => {
+    const body = new RegExp(`const ${name} = (?:new Map\\()?\\[([\\s\\S]*?)\\n\\]`).exec(source)?.[1];
+    if (body === undefined) throw new Error(`nieuwe-app.mjs has no ${name} literal`);
+    return body.split('\n').flatMap((line) => {
+      const words = [...line.matchAll(/'([^']+)'/g)].map((found) => found[1] ?? '');
+      return words.length === 0 ? [] : [words];
+    });
+  };
+
+  test('english-conversion-expand/AC-19 and D22: ENGELSE_DEELCOMMANDOS equals newAppSubcommands', () => {
+    const inlined = literal('ENGELSE_DEELCOMMANDOS').map(([english, dutch]) => [dutch, english]);
+    expect(inlined.length).toBeGreaterThan(0);
+    expect(inlined).toStrictEqual(conceptOf('newAppSubcommands').pairs.map((words) => [...words]));
+  });
+
+  test('english-conversion-expand/AC-19 and D22: ENGELSE_VLAGGEN equals newAppFlags', () => {
+    const inlined = literal('ENGELSE_VLAGGEN').map(([dutch, english]) => [dutch, english]);
+    expect(inlined.length).toBeGreaterThan(0);
+    expect(inlined).toStrictEqual(conceptOf('newAppFlags').pairs.map((words) => [...words]));
   });
 });
 
@@ -1293,3 +1324,95 @@ describe(
     );
   },
 );
+
+// --- AC-19 and AC-35: template-release.mjs --datum -----------------------------------------------------------------------------
+
+describe('english-conversion-expand/AC-19: template-release.mjs --datum', () => {
+  const [dateDutch, dateEnglish] = pair('templateReleaseFlags', 0);
+  const VERSION = '1.2.3';
+  /** Arguments only: the cwd is an empty temporary directory, so a run that got past the arguments stops at "not a template" and writes nothing. */
+  const release = (args: string[]): Out =>
+    node(script('scripts/kit/template-release.mjs'), args, { cwd: tmp('expand-cli-release-'), timeout: 30_000 });
+
+  test('english-conversion-expand/AC-19: --datum and --date give the same result (a bad date is refused alike)', () => {
+    const control = release([VERSION, dateDutch, 'nonsense']);
+    expect(control.status).toBe(1);
+    expect(control.stderr).toContain('"nonsense"');
+    expect(release([VERSION, dateEnglish, 'nonsense'])).toStrictEqual(control);
+  });
+
+  test('english-conversion-expand/AC-19: --datum and --date with a valid date get past the argument check alike', () => {
+    const control = release([VERSION, dateDutch, '2026-01-02']);
+    expect(control.stderr).not.toContain('onbekend argument');
+    expect(control.stderr).not.toContain('heeft niet de vorm');
+    expect(release([VERSION, dateEnglish, '2026-01-02'])).toStrictEqual(control);
+  });
+
+  test('english-conversion-expand/AC-35: --datum and --date together is a usage error', () => {
+    const result = release([VERSION, dateDutch, '2026-01-02', dateEnglish, '2026-01-02']);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain(bothGiven('template-release.mjs', dateDutch, dateEnglish));
+  });
+
+  test('english-conversion-expand/AC-19: an unknown flag is refused as before in both forms', () => {
+    const result = release([VERSION, '--unknown-flag', '2026-01-02']);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('onbekend argument "--unknown-flag"');
+    expect(result.stderr).not.toContain('both given');
+  });
+});
+
+// --- AC-19 and AC-35: kooi.mjs --werkmap, --streng and --proef ------------------------------------------------------------------
+
+describe('english-conversion-expand/AC-19: kooi.mjs --werkmap, --streng and --proef (arguments only, no cage runs)', () => {
+  const [workDutch, workEnglish] = pair('sandboxCageFlags', 0);
+  const [strictDutch, strictEnglish] = pair('sandboxCageFlags', 1);
+  const [trialDutch, trialEnglish] = pair('sandboxCageFlags', 2);
+  // The repository root is no valid work directory: the call stops at the work-directory check, before any cage is built.
+  const cage = (args: string[]): Out => node(script('scripts/kit/kooi.mjs'), args, { timeout: 30_000 });
+
+  test('english-conversion-expand/AC-19: --werkmap and --worktree get past the usage check alike (refused at the work directory)', () => {
+    const control = cage([workDutch, ROOT, '--', 'true']);
+    expect(control.status).toBe(1);
+    expect(control.stderr).toContain('kooi: werkmap');
+    expect(cage([workEnglish, ROOT, '--', 'true'])).toStrictEqual(control);
+  });
+
+  test('english-conversion-expand/AC-19: --streng and --strict get past the usage check alike', () => {
+    const control = cage([strictDutch, workDutch, ROOT, '--', 'true']);
+    expect(control.status).toBe(1);
+    expect(control.stderr).toContain('kooi: werkmap');
+    expect(cage([strictEnglish, workEnglish, ROOT, '--', 'true'])).toStrictEqual(control);
+  });
+
+  test('english-conversion-expand/AC-35: --werkmap and --worktree together is a usage error', () => {
+    const result = cage([workDutch, ROOT, workEnglish, ROOT, '--', 'true']);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain(bothGiven('kooi.mjs', workDutch, workEnglish));
+  });
+
+  test('english-conversion-expand/AC-35: --streng and --strict together is a usage error', () => {
+    const result = cage([strictDutch, strictEnglish, workDutch, ROOT, '--', 'true']);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain(bothGiven('kooi.mjs', strictDutch, strictEnglish));
+  });
+
+  test('english-conversion-expand/AC-35: --proef and --trial together is a usage error (no proof is run)', () => {
+    const result = cage([trialEnglish, trialDutch]);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain(bothGiven('kooi.mjs', trialDutch, trialEnglish));
+  });
+
+  test('english-conversion-expand/AC-19: an unknown flag keeps the usage error (exit 2)', () => {
+    const result = cage(['--unknown-flag']);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('gebruik: node scripts/kit/kooi.mjs');
+  });
+
+  // `--proef` runs the bubblewrap self-test, so the English name is pinned in the source instead of run (as for --bewaar).
+  test('english-conversion-expand/AC-19: kooi.mjs reads --proef and --trial through the shared table', () => {
+    const source = readFileSync(script('scripts/kit/kooi.mjs'), 'utf8');
+    expect(source).toContain('dutchFlags');
+    expect(source).toContain('sandboxCageFlags');
+  });
+});

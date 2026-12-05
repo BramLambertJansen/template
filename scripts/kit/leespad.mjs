@@ -6,7 +6,8 @@
 // "Let op" komt alleen uit het verschil met de basis (ADR 0070 punt 1, meting-stuurt/AC-1): standaard
 // `git merge-base origin/main <ref|HEAD>`, gemeten met deze code op de bestanden van de basis. Een scenario meldt bij minstens
 // 1 KB groei; een soort als een eenheid nieuw boven de streefwaarde komt of erboven minstens 1 KB (5 regels) groeit.
-// Streefdoel en drempel staan erbij zonder "let op". Nooit een overtreding; exit 1 alleen bij een ongeldige --ref of --basis.
+// Streefdoel en drempel staan erbij zonder "let op". Nooit een overtreding; exit 1 alleen bij een ongeldige --ref of --basis
+// (Engels `--base`) of bij `--basis` en `--base` samen.
 // Met $GITHUB_STEP_SUMMARY schrijft het de uitvoer ook naar de samenvatting van de CI-job (meting-stuurt/AC-3).
 // `docs/app.md` telt mee in elk scenario met CLAUDE.md, dat het importeert (spec app-agentregels).
 // Getest in test/rails/meting-kerncijfers-leespad.test.ts, test/rails/leesbudget.test.ts, test/rails/meting-stuurt-leespad.test.ts
@@ -16,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { aantalRegels, grensMeldingen, KB } from './leesbudget.mjs';
 import { naarSamenvatting } from './samenvatting.mjs';
 
@@ -389,10 +391,12 @@ async function meet(cwd, ref, code) {
   return { lees: lees.lees, scenarios: await meetScenarios(lees, code), eenheden, metingen: metingenUit(eenheden) };
 }
 
-/** @param {readonly string[]} argv */
-async function main(argv) {
+/** @param {readonly string[]} ruw */
+async function main(ruw) {
   const cwd = process.cwd();
   try {
+    // `--base` leest als `--basis` (D2, english-conversion-expand/AC-19); beide tegelijk is een fout (AC-35).
+    const argv = dutchFlags('leespad.mjs', ruw, ['readingPathFlags']);
     const ref = optie(argv, '--ref');
     const { werkmapCode } = await import('./leespad-feiten.mjs');
     const code = werkmapCode();

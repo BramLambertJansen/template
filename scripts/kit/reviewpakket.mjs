@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 
 const MAP = '.reviewpakket';
@@ -38,8 +39,10 @@ function gitLukt(cwd, args) {
   }
 }
 
-/** @param {readonly string[]} argv @returns {Record<string, string>} */
-function leesOpties(argv) {
+/** @param {readonly string[]} ruw @returns {Record<string, string>} */
+function leesOpties(ruw) {
+  // English flags (--base, --since) read as their Dutch names (spec english-conversion-expand, AC-19 and AC-35).
+  const argv = dutchFlags('reviewpakket.mjs', ruw, ['reviewPacketFlags']);
   /** @type {Record<string, string>} */
   const opties = {};
   for (let i = 0; i < argv.length; i += 2) {

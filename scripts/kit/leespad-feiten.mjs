@@ -6,6 +6,7 @@
 // secties uit code en de regel `volgende` van `adr` altijd uit de werkmap, zodat ze in het verschil met de basis wegvallen.
 // Getest in test/rails/meting-stuurt-leespad.test.ts.
 import { Buffer } from 'node:buffer';
+import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 
 const INJECTIE = /!`node scripts\/kit\/feiten\.mjs([^`]*)`/g;
 const AANROEP = /`node scripts\/kit\/feiten\.mjs([^`]*)`/;
@@ -14,9 +15,16 @@ const BEGIN = /^(?:\d+\. Begin met de feiten|- Begin met taakrelevante feiten)/;
 /** @typedef {{ secties: string[], alle: boolean }} Aanroep */
 /** @typedef {import('./feiten-secties.mjs').Lezer} Lezer */
 
+/**
+ * Een woord van een aanroep in zijn Nederlandse vorm (D2, english-conversion-expand/AC-37): een Engelse sectie, subcommando
+ * of vlag telt als de Nederlandse, zodat de Engelse kopie hetzelfde resultaat geeft. Elk ander woord blijft zoals het is.
+ * @param {string} woord
+ */
+const nederlands = (woord) => canonical(woord.startsWith('-') ? 'factsFlags' : 'factsSubcommands', woord) ?? woord;
+
 /** Een herkende aanroep; `hoofdstuk <n>` en een kale aanroep tellen mee als herkend, zonder secties. @param {string} args @returns {Aanroep} */
 function aanroep(args) {
-  const woorden = args.trim().split(/\s+/).filter(Boolean);
+  const woorden = args.trim().split(/\s+/).filter(Boolean).map(nederlands);
   if (woorden[0] === 'hoofdstuk') return { secties: [], alle: false };
   return { secties: woorden.filter((woord) => !woord.startsWith('-')), alle: woorden.includes('--alle') };
 }

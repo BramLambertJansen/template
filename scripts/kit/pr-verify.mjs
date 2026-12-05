@@ -7,6 +7,7 @@ import { unchangedHead } from './status-git.mjs';
 import { SANDBOX_LEEG, isNulApparaat } from '../../rails/hooks/lib/sandbox-plaatshouders.mjs';
 import { lstatSync } from 'node:fs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import path from 'node:path';
 
 /** @param {import('../../rails/hooks/lib/built-evidence.mjs').CheckRun[]} checks @param {{ names: string[], sha: string }} required */
@@ -48,6 +49,19 @@ export function checkProgress(checks, required) {
 const VLAGGEN = ['--watch', '--zonder-werkmap'];
 
 /**
+ * De vlaggen met `--without-worktree` als `--zonder-werkmap` (spec english-conversion-expand, AC-19); beide namen samen
+ * telt als de dubbele vlag die de gebruiksfout al weigert: `null`.
+ * @param {string[]} flags @returns {string[] | null}
+ */
+function vlaggenNederlands(flags) {
+  try {
+    return dutchFlags('pr-verify.mjs', flags, ['prVerifyFlags']);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Het nummer eerst, daarna `--watch` en `--zonder-werkmap` elk hooguit één keer, in elke volgorde. `--zonder-werkmap`
  * alleen in een cloudsessie (spec cloud-werkmap-herstel AC-6).
  * @param {string[]} args
@@ -55,8 +69,10 @@ const VLAGGEN = ['--watch', '--zonder-werkmap'];
  * @returns {{ number: number, watch: boolean, zonderWerkmap: boolean }}
  */
 export function argumentsFor(args, cloud) {
-  const [number, ...flags] = args;
+  const [number, ...ruw] = args;
+  const flags = vlaggenNederlands(ruw);
   if (
+    flags === null ||
     !/^[1-9]\d*$/.test(number ?? '') ||
     args.length > 3 ||
     flags.some((flag) => !VLAGGEN.includes(flag)) ||

@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs as nodeParseArgs } from 'node:util';
+import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 
 export const GEBRUIK =
   'Gebruik: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
@@ -49,6 +50,19 @@ function normaliseerBron(bron) {
   return /\.html?$/i.test(bron) ? path.resolve(bron) : null;
 }
 
+/**
+ * `--name` en `--out` lezen als `--naam` en `--uit`, ook in de `=`-vorm (spec english-conversion-expand, AC-19); beide
+ * namen van één vlag is een gebruiksfout met de melding van de tabel (AC-35).
+ * @param {string[]} argv @returns {{ args: string[] } | Weigering}
+ */
+function nederlandseVlaggen(argv) {
+  try {
+    return { args: dutchFlags('ontwerp-meten.mjs', argv, ['designMeasureFlags']) };
+  } catch (fout) {
+    return weiger(fout instanceof Error ? fout.message : String(fout));
+  }
+}
+
 /** @param {string[]} argv */
 function leesArgv(argv) {
   try {
@@ -69,7 +83,9 @@ function leesArgv(argv) {
  * @returns {{ ok: true, opties: Opties } | Weigering}
  */
 export function parseArgs(argv) {
-  const gelezen = leesArgv(argv);
+  const vertaald = nederlandseVlaggen(argv);
+  if (!('args' in vertaald)) return vertaald;
+  const gelezen = leesArgv(vertaald.args);
   if (gelezen === null) return weiger(GEBRUIK);
   const { values, positionals } = gelezen;
   const [ruweBron] = positionals;

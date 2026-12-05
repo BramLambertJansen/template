@@ -211,9 +211,15 @@ export function inKooi(commando, { werkmap, env = {}, timeout = STANDAARD_TIMEOU
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 
-/** CLI: `--proef`, of `[--streng] --werkmap <map> -- <commando>`. @param {string[]} argv */
-function main(argv) {
+/**
+ * CLI: `--proef`, of `[--streng] --werkmap <map> -- <commando>`; de Engelse namen leest dutchFlags uit de gedeelde
+ * woordtabel (sandboxCageFlags, AC-19). De tabel laadt pas hier, zodat inKooi zonder rails/ importeerbaar blijft.
+ * @param {string[]} ruw
+ */
+async function main(ruw) {
   try {
+    const { dutchFlags } = await import('../../rails/hooks/lib/bilingual.mjs');
+    const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);
     if (argv[0] === '--proef') {
       eisKooi();
       console.log('✓ kooi: de proef schermt af');
@@ -237,5 +243,5 @@ function main(argv) {
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 }

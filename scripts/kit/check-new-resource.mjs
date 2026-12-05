@@ -5,7 +5,7 @@
 // gate:fast. gate:slow hoort er bewust niet bij: check-policies faalt tot de tester de pgTAP-tests schrijft.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { conceptOf, escape } from '../../rails/hooks/lib/bilingual.mjs';
+import { conceptOf, dutchFlags, escape } from '../../rails/hooks/lib/bilingual.mjs';
 import { DELEN, deelUitArgs, snelleGates } from './gate-fast.mjs';
 import { pasToe, plan, schrijf } from './new-resource.mjs';
 import { draaiProef } from './draai-proef.mjs';
@@ -56,9 +56,24 @@ export async function genereer(root) {
   }
 }
 
+/**
+ * The arguments with the English flags in their Dutch form (AC-19); both names of one flag stops with exit code 1 (AC-35).
+ * @param {readonly string[]} args
+ * @returns {string[]}
+ */
+function dutchArgs(args) {
+  try {
+    return dutchFlags('check-new-resource.mjs', args, ['checkNewResourceFlags']);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+}
+
 if (import.meta.main) {
   // `--deel` (ADR 0076): elk deel maakt een eigen kopie met init en generator, en draait zijn deel van de suite.
-  const keuze = deelUitArgs(process.argv.slice(2));
+  const argv = dutchArgs(process.argv.slice(2));
+  const keuze = deelUitArgs(argv, 'check-new-resource.mjs');
   if (keuze !== null && keuze.deel === null) {
     console.error(
       `✗ check:new-resource: onbekend deel ${keuze.naam}; kies ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' of ')}`,
@@ -66,7 +81,7 @@ if (import.meta.main) {
     process.exit(1);
   }
   process.exitCode = await draaiProef(process.cwd(), keuze?.deel?.scripts ?? snelleGates(), {
-    bewaar: process.argv.includes('--bewaar'),
+    bewaar: argv.includes('--bewaar'), // --bewaar or --keep: dutchArgs maps the English name (AC-19)
     genereer,
     naam: keuze === null ? 'check:new-resource' : `check:new-resource (${keuze.naam})`,
     onderwerp: NAAM,

@@ -40,6 +40,11 @@ HOST_FILES=(scripts package.json pnpm-workspace.yaml .npmrc .pnpmfile.cjs mise.t
   compose.override.yaml db/test.env db/docker vitest.config.ts playwright.config.ts vite.config.ts)
 
 suite="${1:-}"
+# Het Engelse woord wordt vóór elke vergelijking het Nederlandse, dus uitvoer en meldingen blijven gelijk (spec
+# english-conversion-expand, D2 en D22); test/scripts/expand-cli.test.ts houdt de paren gelijk aan bilingual.mjs.
+case "$suite" in
+  gen-volgorde|gen-order) suite=gen-volgorde ;;
+esac
 case "$suite" in
   # pgTAP eerst: die tests draaien in een teruggedraaide transactie en verwachten de verse database na de migraties.
   # Ook na een rode pgTAP draait runner (de integratietests); de suite faalt daarna met een overzicht (zie de lus onderaan).
@@ -152,7 +157,11 @@ check_host_files() {
   fi
 }
 
-if [[ "${2:-}" != "--sta-wijzigingen-toe" ]]; then check_host_files; fi
+allow_changes=false
+case "${2:-}" in
+  --sta-wijzigingen-toe|--allow-changes) allow_changes=true ;;
+esac
+if ! $allow_changes; then check_host_files; fi
 
 # Alleen benodigde bronpaden; nooit .git, persoonlijke instellingen of losse bestanden uit de werkmap.
 # Git selecteert getrackte en nieuwe niet-genegeerde bestanden. Een gewijzigde test blijft dus gewoon meedraaien.

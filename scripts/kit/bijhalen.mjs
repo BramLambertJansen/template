@@ -25,6 +25,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 
 /**
  * @typedef {{ stand: 'main' } | { stand: 'volg', ref: string } | { stand: 'terug' }} BijhalenStand
@@ -94,7 +95,9 @@ export function verdeelPaden(paden, schrijfbaar) {
  * @returns {BijhalenStand}
  */
 export function bijhalenArgumenten(args) {
-  const [stand, ref] = args;
+  const [woord, ref] = args;
+  // `follow` en `back` lezen als `volg` en `terug` (spec english-conversion-expand, AC-19 en AC-35).
+  const stand = woord === undefined ? undefined : (canonical('syncSubcommands', woord) ?? woord);
   if (args.length === 1 && stand === 'main') return { stand: 'main' };
   if (args.length === 1 && stand === 'terug') return { stand: 'terug' };
   if (args.length === 2 && stand === 'volg' && ref !== undefined && ref !== '' && !ref.startsWith('-'))
