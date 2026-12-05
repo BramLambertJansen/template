@@ -310,9 +310,29 @@ describe('english-conversion-expand/AC-25: KIT_MELDING and KIT_NOTIFY both set (
 
       const label = `KIT_MELDING=${melding} KIT_NOTIFY=${notify}`;
       expect(result.stderr.replace(/\n$/, ''), label).toBe(MESSAGE);
+      expect(result.status, `${label}: fail-open`).toBe(0);
       expect(result.stdout, label).toBe('');
       expect(existsSync(log), `${label}: nothing is sent`).toBe(false);
     }
+  });
+
+  test('english-conversion-expand/AC-25: an empty KIT_MELDING counts as unset: with KIT_NOTIFY=off no D23 error, nothing sent', async () => {
+    const dir = tmp('expand-melding-');
+    const log = path.join(dir, 'log');
+    const stub = path.join(dir, 'notify-send');
+    writeFileSync(stub, `#!/bin/sh\nprintf '%s\\n' "$@" > '${log}'\n`);
+    chmodSync(stub, 0o755);
+
+    const result = entry({
+      PATH: `${dir}${path.delimiter}${process.env['PATH'] ?? ''}`,
+      KIT_MELDING: '',
+      KIT_NOTIFY: 'off',
+    });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    expect(result.status, 'fail-open').toBe(0);
+    expect(result.stderr, 'no D23 error').toBe('');
+    expect(existsSync(log), 'nothing is sent').toBe(false);
   });
 });
 

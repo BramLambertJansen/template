@@ -19,7 +19,9 @@
     "Runner evidence: pnpm test:db passed on {sha}",
     "Runner evidence: pnpm test:db green at {sha}",
     "Runner proof: pnpm test:db green on {sha}",
-    "Evidence: pnpm test:db green on {sha}"
+    "Evidence: pnpm test:db green on {sha}",
+    "Runner evidence: pnpm test:db groen op {sha}",
+    "Runnerbewijs: pnpm test:db green on {sha}"
   ],
   "notReservation": ["approved with reservations", "approved subject to runner check", "approved pending runner checks"]
 }
