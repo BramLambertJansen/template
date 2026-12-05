@@ -15,7 +15,6 @@ import { leesArgumenten } from '../../scripts/kit/pnpm-installeer.mjs';
 import { argumentsFor } from '../../scripts/kit/pr-verify.mjs';
 import { KINDS, renameMapViolations } from '../../scripts/kit/rename-map.mjs';
 import { maakPakket } from '../../scripts/kit/reviewpakket.mjs';
-import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { cli as metingCli, fixture as metingFixture } from '../rails/meting-semantiek-kit.ts';
 import { GATES_TEMPLATE } from '../rails/schaduw-kit.ts';
@@ -1368,57 +1367,54 @@ describe('english-conversion-expand/AC-19 and AC-36: runner.sh suite and --sta-w
   });
 });
 
-// --- AC-19: the corrections of .kit/parser-keywords.json (template only) -------------------------------------------------------------------
+// --- AC-19: the corrections of .kit/parser-keywords.json (template and app copy) -------------------------------------------------------------------
 
-describe.runIf(inTemplate(ROOT))(
-  'english-conversion-expand/AC-19: parser-keywords.json lists the CLI words as class cli',
-  () => {
-    interface KeywordEntry {
-      literal: string;
-      file: string;
-      class: string;
-    }
-    const entries = unsafeCast<{ entries: KeywordEntry[] }>(
-      JSON.parse(readFileSync(script('.kit/parser-keywords.json'), 'utf8')),
-      'parser-keywords.json shape',
-    ).entries;
-    const classOf = (file: string, literal: string): string[] =>
-      entries.filter((entry) => entry.file === file && entry.literal === literal).map((entry) => entry.class);
+describe('english-conversion-expand/AC-19: parser-keywords.json lists the CLI words as class cli', () => {
+  interface KeywordEntry {
+    literal: string;
+    file: string;
+    class: string;
+  }
+  const entries = unsafeCast<{ entries: KeywordEntry[] }>(
+    JSON.parse(readFileSync(script('.kit/parser-keywords.json'), 'utf8')),
+    'parser-keywords.json shape',
+  ).entries;
+  const classOf = (file: string, literal: string): string[] =>
+    entries.filter((entry) => entry.file === file && entry.literal === literal).map((entry) => entry.class);
 
-    const expected: [string, string, number[]][] = [
-      ['newAppSubcommands', 'scripts/kit/nieuwe-app.mjs', [0, 1, 2, 3]],
-      ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', []],
-      ['syncSubcommands', 'scripts/kit/bijhalen.mjs', [0, 1]],
-      ['lessonEvidenceSubcommands', 'scripts/kit/leerpunt-bewijs.mjs', [0, 1, 2]],
-    ];
+  const expected: [string, string, number[]][] = [
+    ['newAppSubcommands', 'scripts/kit/nieuwe-app.mjs', [0, 1, 2, 3]],
+    ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', []],
+    ['syncSubcommands', 'scripts/kit/bijhalen.mjs', [0, 1]],
+    ['lessonEvidenceSubcommands', 'scripts/kit/leerpunt-bewijs.mjs', [0, 1, 2]],
+  ];
 
-    test.each(expected)(
-      'english-conversion-expand/AC-19: the words of %s in %s are class cli',
-      (concept, file, indexes) => {
-        for (const index of indexes) {
-          const [dutch] = pair(concept, index);
-          expect(classOf(file, dutch), `${file} ${dutch}`).toStrictEqual(['cli']);
-        }
-      },
-    );
-
-    test('english-conversion-expand/AC-19: the feiten sections and the parseArgs option keys without -- are class cli', () => {
-      for (const [dutch] of (KEYMAP['factsSubcommands']?.pairs ?? []).slice(2))
-        expect(classOf('scripts/kit/feiten-secties.mjs', dutch), `feiten-secties ${dutch}`).toStrictEqual(['cli']);
-      for (const [concept, file, index] of [
-        ['newResourceFlags', 'scripts/kit/new-resource.mjs', 0],
-        ['designMeasureFlags', 'scripts/kit/ontwerp-meten.mjs', 0],
-        ['designMeasureFlags', 'scripts/kit/ontwerp-meten.mjs', 1],
-        ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', 0],
-        ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', 1],
-        ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', 2],
-      ] as const) {
-        const bare = pair(concept, index)[0].replace(/^--/, '');
-        expect(classOf(file, bare), `${file} ${bare}`).toStrictEqual(['cli']);
+  test.each(expected)(
+    'english-conversion-expand/AC-19: the words of %s in %s are class cli',
+    (concept, file, indexes) => {
+      for (const index of indexes) {
+        const [dutch] = pair(concept, index);
+        expect(classOf(file, dutch), `${file} ${dutch}`).toStrictEqual(['cli']);
       }
-    });
-  },
-);
+    },
+  );
+
+  test('english-conversion-expand/AC-19: the feiten sections and the parseArgs option keys without -- are class cli', () => {
+    for (const [dutch] of (KEYMAP['factsSubcommands']?.pairs ?? []).slice(2))
+      expect(classOf('scripts/kit/feiten-secties.mjs', dutch), `feiten-secties ${dutch}`).toStrictEqual(['cli']);
+    for (const [concept, file, index] of [
+      ['newResourceFlags', 'scripts/kit/new-resource.mjs', 0],
+      ['designMeasureFlags', 'scripts/kit/ontwerp-meten.mjs', 0],
+      ['designMeasureFlags', 'scripts/kit/ontwerp-meten.mjs', 1],
+      ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', 0],
+      ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', 1],
+      ['newAppFlags', 'scripts/kit/nieuwe-app.mjs', 2],
+    ] as const) {
+      const bare = pair(concept, index)[0].replace(/^--/, '');
+      expect(classOf(file, bare), `${file} ${bare}`).toStrictEqual(['cli']);
+    }
+  });
+});
 
 // --- AC-37: leespad-feiten and leespad in the three runs of the double run -----------------------------------------------------------------
 
