@@ -22,6 +22,16 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import {
+  acItems,
+  nederlandseRids,
+  nederlandseWoorden,
+  normaliseer,
+  specViolations,
+} from '../../scripts/kit/ac-toets.mjs';
+import { acTekstViolations } from '../../scripts/kit/ac-tekst.mjs';
+import { dutchRid, readRenameMap, ridPrefixEntries } from '../../scripts/kit/rename-map.mjs';
+import { specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
+import {
   GATES_APP,
   GATES_TEMPLATE,
   SCHADUW_MODULE,
@@ -587,5 +597,172 @@ describe('english-conversion-expand/AC-38: altijdHard canonicalises the constant
         expect(tekst(await registerViolations(dir))).toContain(withId(HARD.register.message, rid));
       },
     );
+  });
+});
+
+// --- AC-42 (D26): a renamed R-id in a spec is no change against the merge-base --------------------------------------------
+
+describe('english-conversion-expand/AC-42: the spec checks read an R-id in the Dutch form of its prefix', () => {
+  // WERK -> WORK is a real `rid-prefix` entry of .kit/rename-map.json; the scripts read that map module-relative.
+  const OLD = 'R-WERK-07';
+  const NEW = 'R-WORK-07';
+  const item = (rid: string, extra = ''): string =>
+    `---\nstatus: goedgekeurd\nnamespace: xn\n---\n\n# X\n\n## Acceptatiecriteria\n\n- **xn/AC-1** \u2014 Given a rule (${rid}), then it holds.${extra}\n`;
+  const own = new Set<string | undefined>(['xn', 'x']);
+  const texts = (spec: string): string[] => acItems(spec, own).map((entry) => entry.tekst);
+
+  describe.each([
+    ['old on the base, new in the tree', OLD, NEW],
+    ['new on the base, old in the tree', NEW, OLD],
+  ])('%s', (_name, base, head) => {
+    test('english-conversion-expand/AC-42: acItems of both read equal', () => {
+      expect(texts(item(head))).toStrictEqual(texts(item(base)));
+      expect(texts(item(head))).toHaveLength(1);
+    });
+
+    test('english-conversion-expand/AC-42: normaliseer and nederlandseWoorden read both ids equal', () => {
+      expect(normaliseer(`Given ${head}.`)).toBe(normaliseer(`Given ${base}.`));
+      expect(nederlandseWoorden(`Given ${head}.`)).toBe(nederlandseWoorden(`Given ${base}.`));
+    });
+
+    test('english-conversion-expand/AC-42: ac-toets reports no item without Toets: that only had its R-id renamed', () => {
+      const spec = {
+        file: 'docs/template/specs/x.md',
+        nu: item(head),
+        toen: { file: 'docs/template/specs/x.md', tekst: item(base) },
+      };
+      expect(specViolations(spec, new Set<string>())).toStrictEqual([]);
+    });
+
+    test('english-conversion-expand/AC-42: spec-koppen reads a spec that only renamed an id in an AC item and a heading as unchanged', () => {
+      const spec = (rid: string): string => `${item(rid)}\n## Regels (${rid})\n`;
+      const violations = specKoppenViolations({ file: 'docs/template/specs/x.md', text: spec(head), oud: spec(base) });
+      expect(violations).toStrictEqual([]);
+    });
+
+    test('english-conversion-expand/AC-42: ac-tekst (rule 20) treats the renamed-only AC as unchanged', () => {
+      const specPath = 'docs/template/specs/x.md';
+      const testPath = 'test/x.test.ts';
+      const tree = (rid: string, changed: boolean) => {
+        const files: Record<string, string> = {
+          [specPath]: item(rid),
+          [testPath]: `${changed ? '// GEWIJZIGD (xn/AC-1): reworded.\n' : ''}test('xn/AC-1: holds', () => {});\n`,
+        };
+        return { bestanden: Object.keys(files), lees: (file: string) => files[file] ?? null };
+      };
+      const keys = acTekstViolations({ basis: tree(base, false), nu: tree(head, true), hernoemd: {} }).map(
+        (v) => v.key,
+      );
+      expect(keys).toStrictEqual(['docs:ac-tekst:x:AC-1']);
+    });
+  });
+
+  test('english-conversion-expand/AC-42: a whole R-id with a letter suffix is mapped, R-WERK-7a equals R-WORK-7a', () => {
+    expect(normaliseer('See R-WERK-7a.')).toBe(normaliseer('See R-WORK-7a.'));
+    expect(normaliseer('See R-WORK-7a, and R-WERK-7a.')).toBe(normaliseer('See R-WERK-7a, and R-WERK-7a.'));
+  });
+
+  test('english-conversion-expand/AC-42: an id of an unmapped prefix and R-WERKX-1 stay as they are', () => {
+    expect(normaliseer('See R-NOPE-07.')).not.toBe(normaliseer('See R-NOPEX-07.'));
+    expect(nederlandseWoorden('See R-NOPE-07.')).toBe('See R-NOPE-07.');
+    expect(nederlandseWoorden('See R-WERKX-1.')).toBe('See R-WERKX-1.');
+    expect(normaliseer('See R-WERKX-1.')).not.toBe(normaliseer('See R-WORKX-1.'));
+  });
+
+  test('english-conversion-expand/AC-42: a changed number is still a change, R-WERK-07 against R-WORK-08', () => {
+    expect(normaliseer('See R-WERK-07.')).not.toBe(normaliseer('See R-WORK-08.'));
+    expect(texts(item(OLD))).not.toStrictEqual(texts(item('R-WORK-08')));
+    const spec = {
+      file: 'docs/template/specs/x.md',
+      nu: item('R-WORK-08'),
+      toen: { file: 'docs/template/specs/x.md', tekst: item(OLD) },
+    };
+    expect(specViolations(spec, new Set<string>()).map((v) => v.key)).toStrictEqual([
+      'docs:ac-toets:docs/template/specs/x.md:10:AC-1',
+    ]);
+    const heading = (rid: string): string => `${item('R-WERK-01')}\n## Regels (${rid})\n`;
+    const koppen = specKoppenViolations({
+      file: 'docs/template/specs/x.md',
+      text: heading('R-WORK-08'),
+      oud: heading(OLD),
+    });
+    expect(koppen.length).toBeGreaterThan(0);
+  });
+
+  describe.each(['planned', 'both', 'new-only'])('with the rid-prefix entry in state %s', (state) => {
+    test('english-conversion-expand/AC-42: dutchRid maps the whole id whatever the state', () => {
+      const root = mkdtempSync(path.join(tmpdir(), 'ac42-'));
+      try {
+        mkdirSync(path.join(root, '.kit'), { recursive: true });
+        const entry = { kind: 'rid-prefix', old: 'WERK', new: 'WORK', state };
+        writeFileSync(path.join(root, '.kit/rename-map.json'), JSON.stringify({ version: 1, entries: [entry] }));
+        const map = readRenameMap(root);
+        const entries = 'error' in map ? [] : map.entries.filter((item) => item.kind === 'rid-prefix');
+        expect(entries).toHaveLength(1);
+        expect(dutchRid('R-WORK-07', entries)).toBe('R-WERK-07');
+        expect(dutchRid('R-WERK-07', entries)).toBe('R-WERK-07');
+        expect(dutchRid('R-WORKX-1', entries)).toBe('R-WORKX-1');
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+  });
+
+  const mapRoot = (content: string | undefined): string => {
+    const root = mkdtempSync(path.join(tmpdir(), 'ac42-seam-'));
+    dirs.push(root);
+    if (content !== undefined) {
+      mkdirSync(path.join(root, '.kit'), { recursive: true });
+      writeFileSync(path.join(root, '.kit/rename-map.json'), content);
+    }
+    return root;
+  };
+  const rid = (old: string, next: string, state = 'both'): RenameEntry => ({
+    kind: 'rid-prefix',
+    old,
+    new: next,
+    state: unsafeCast<RenameEntry['state']>(state, 'test state'),
+  });
+
+  test('english-conversion-expand/AC-42: ridPrefixEntries returns every rid-prefix entry whatever its state and no other kind', () => {
+    const planned = rid('AAA', 'BBB', 'planned');
+    const both = rid('CCC', 'DDD', 'both');
+    const newOnly = rid('EEE', 'FFF', 'new-only');
+    const other = { kind: 'token', old: 'GGG', new: 'HHH', state: 'both' };
+    const root = mapRoot(mapText(unsafeCast<RenameEntry[]>([planned, other, both, newOnly], 'mixed kinds')));
+    expect(ridPrefixEntries(root)).toStrictEqual([planned, both, newOnly]);
+  });
+
+  test.each([
+    ['a missing map', undefined],
+    ['malformed JSON', '{ not json'],
+    [
+      'a malformed entry',
+      JSON.stringify({ version: 1, entries: [rid('AAA', 'BBB'), { kind: 'rid-prefix', old: 'CCC' }] }),
+    ],
+  ])('english-conversion-expand/AC-42: ridPrefixEntries returns [] for %s', (_name, content) => {
+    expect(ridPrefixEntries(mapRoot(content))).toStrictEqual([]);
+  });
+
+  describe.each(['planned', 'both', 'new-only'])('nederlandseRids with the entry in state %s', (state) => {
+    test('english-conversion-expand/AC-42: nederlandseRids maps the new prefix to the old one', () => {
+      const entries = [rid('WERK', 'WORK', state)];
+      expect(nederlandseRids('See R-WORK-07 and R-WORK-7a.', entries)).toBe('See R-WERK-07 and R-WERK-7a.');
+      expect(nederlandseRids('See R-NOPE-07.', entries)).toBe('See R-NOPE-07.');
+    });
+  });
+
+  test('english-conversion-expand/AC-42: nederlandseRids leaves the text unchanged with no entries', () => {
+    expect(nederlandseRids('See R-WORK-07.', [])).toBe('See R-WORK-07.');
+  });
+
+  test('english-conversion-expand/AC-42: nederlandseRids maps one step only along a chain A->B, B->C', () => {
+    const chain = [rid('AAA', 'BBB'), rid('BBB', 'CCC')];
+    expect(nederlandseRids('R-CCC-1', chain)).toBe('R-BBB-1');
+    expect(nederlandseRids('R-BBB-1', chain)).toBe('R-AAA-1');
+  });
+
+  test('english-conversion-expand/AC-42: nederlandseRids lets the first of two entries sharing one new prefix win', () => {
+    expect(nederlandseRids('R-NEW-1', [rid('ONE', 'NEW'), rid('TWO', 'NEW')])).toBe('R-ONE-1');
   });
 });
