@@ -60,6 +60,8 @@ test('de initialisatietests blijven slagen in een hernoemde app', () => {
     'scripts/kit/app-init.mjs',
     'scripts/kit/codeowners.mjs',
     'rails/hooks/lib/padtabel.mjs',
+    // GEWIJZIGD (english-conversion-expand/AC-26): app-init imports bilingual.mjs, which reads the README headings in English too.
+    'rails/hooks/lib/bilingual.mjs',
     'src/core/shared/template-version.ts',
     'test/scripts/app-init.test.ts',
   ];

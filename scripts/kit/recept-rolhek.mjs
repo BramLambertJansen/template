@@ -2,6 +2,7 @@
 // rolhek (`decide`) en door `permissions.deny`, en een `gh api`-endpoint met {owner} of {repo} staat tussen aanhalingstekens.
 // Aangeroepen vanuit `docsViolations` (check-docs.mjs).
 
+import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
 import { KAART, kaartRijen } from './recepten.mjs';
@@ -24,7 +25,8 @@ const INSTRUCTIES = [
 ];
 const PROGRAMMA = /^(?:git|gh|pnpm|node) /;
 const AFGEKORT = /[*…]|\.\.\./;
-const AFWIJZING = /(?<![\p{L}\p{N}_-])(?:nooit|weigert|weigeren|verboden|dicht)(?![\p{L}\p{N}_-])/iu;
+// A refusal word in Dutch or English from the shared word table (spec english-conversion-expand, deel J).
+const AFWIJZING = new RegExp(`(?<![\\p{L}\\p{N}_-])${alternation('refusalWord')}(?![\\p{L}\\p{N}_-])`, 'iu');
 // Een zin eindigt bij `;`, een zinseinde, een witregel, een `|` zonder `\` ervoor, of een regeleinde vóór `|` of een lijstmarker.
 const ZINSGRENS = /;|[.!?](?=\s)|\n[ \t]*\n|(?<!\\)\||\n(?=[ \t]*(?:\||[-*][ \t]|\d+\.[ \t]))/g;
 const ENDPOINT = /\{(?:owner|repo)\}/g;

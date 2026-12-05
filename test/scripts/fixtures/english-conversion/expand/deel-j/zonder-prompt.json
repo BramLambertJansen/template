@@ -1,0 +1,105 @@
+{
+  "doc": "docs/framework.md",
+  "settings": {
+    "gh": { "excluded": ["gh api *"], "allow": [], "ask": [] },
+    "ghAllowed": { "excluded": ["gh api *"], "allow": ["Bash(gh api *)"], "ask": [] },
+    "list": {
+      "excluded": ["git commit *", "git push origin HEAD", "pnpm pr:verify *"],
+      "allow": ["Bash(git commit *)", "Bash(git push origin HEAD)", "Bash(pnpm pr:verify *)"],
+      "ask": ["Bash(pnpm pr:verify *)"]
+    },
+    "two": { "excluded": ["gh api *", "git commit *"], "allow": [], "ask": [] }
+  },
+  "claimPairs": [
+    ["Hier draait `gh api *` zonder prompt.\n", "Here runs `gh api *` without a prompt.\n"],
+    ["Hier draait `gh api *` zonder\nprompt.\n", "Here runs `gh api *` without a\nprompt.\n"],
+    ["Hier draait `gh api *` ZONDER PROMPT.\n", "Here runs `gh api *` WITHOUT A PROMPT.\n"]
+  ],
+  "listPairs": [
+    [
+      "Plus `git commit`, `git push origin HEAD` en `pnpm pr:verify *` zonder prompt.\n",
+      "Plus `git commit`, `git push origin HEAD` and `pnpm pr:verify *` without a prompt.\n"
+    ],
+    [
+      "Plus `git commit`, `git push origin HEAD` of `pnpm pr:verify *` zonder prompt.\n",
+      "Plus `git commit`, `git push origin HEAD` or `pnpm pr:verify *` without a prompt.\n"
+    ]
+  ],
+  "mixedClaims": ["`git commit` and `gh api *` zonder prompt.\n", "`git commit` en `gh api *` without a prompt.\n"],
+  "dutchMixedBaseline": "`git commit` en `gh api *` zonder prompt.\n",
+  "roleGate": [
+    [
+      "Het rolhek laat dit door: `gh api *` zonder prompt.\n",
+      "The role gate lets this through: `gh api *` without a prompt.\n"
+    ],
+    [
+      "Het rolhek laat dit door: `gh api *` zonder prompt.\n",
+      "The role gate lets this through: `gh api *` zonder prompt.\n"
+    ],
+    [
+      "Het rolhek laat dit door: `gh api *` zonder prompt.\n",
+      "Het rolhek laat dit door: `gh api *` without a prompt.\n"
+    ],
+    ["Via hooks: `gh api *` zonder prompt.\n", "Via hooks: `gh api *` without a prompt.\n"]
+  ],
+  "roleGateNearMiss": [
+    [
+      "Het rolhekken laat dit door: `gh api *` zonder prompt.\n",
+      "The role gates let this through: `gh api *` without a prompt.\n"
+    ],
+    [
+      "Het rolhekken laat dit door: `gh api *` zonder prompt.\n",
+      "The rolegate lets this through: `gh api *` without a prompt.\n"
+    ]
+  ],
+  "claimNearMiss": [
+    ["`gh api *` zonder prompttekens.\n", "`gh api *` without prompt.\n"],
+    ["`gh api *` zonder prompttekens.\n", "`gh api *` without a prompting step.\n"],
+    ["`gh api *` zonder vraag.\n", "`gh api *` without a prompts.\n"]
+  ],
+  "separatorNearMiss": [
+    ["`git commit` ofwel `gh api *` zonder prompt.\n", "`git commit` und `gh api *` without a prompt.\n"],
+    ["`git commit` ofwel `gh api *` zonder prompt.\n", "`git commit` plus `gh api *` without a prompt.\n"],
+    ["`git commit` En `gh api *` zonder prompt.\n", "`git commit` And `gh api *` without a prompt.\n"],
+    ["`git commit` Of `gh api *` zonder prompt.\n", "`git commit` Or `gh api *` without a prompt.\n"]
+  ],
+  "copy": {
+    "unchanged": [
+      "Rood en groen, of niet.\n",
+      "Het rolhek is dicht en de rest of niets.\n",
+      "Code `gh api * of x` en meer.\n",
+      "```\nrood en groen of rolhek zonder prompt\n```\n",
+      "Hier `a` and `b` without a prompt.\n",
+      "Het rolhek en `a` without a prompt.\n",
+      "Each of `a` and `b` runs without a prompt.\n"
+    ],
+    "pairs": [
+      ["Hier draait `gh api *` zonder prompt.\n", "Hier draait `gh api *` without a prompt.\n"],
+      ["Plus `a` en `b` zonder prompt.\n", "Plus `a` and `b` without a prompt.\n"],
+      ["Plus `a` of `b` zonder prompt.\n", "Plus `a` or `b` without a prompt.\n"],
+      [
+        "Het rolhek laat dit door: `gh api *` zonder prompt.\n",
+        "Het role gate laat dit door: `gh api *` without a prompt.\n"
+      ],
+      ["Hier `gh api * of x` en `b` zonder prompt.\n", "Hier `gh api * of x` and `b` without a prompt.\n"],
+      ["Hier draait `gh api *` zonder\nprompt.\n", "Hier draait `gh api *` without a\nprompt.\n"],
+      ["Hier draait `gh api *` zonder \t\nprompt.\n", "Hier draait `gh api *` without a \t\nprompt.\n"],
+      ["Rood en groen. Daarna `a` en `b` zonder prompt.\n", "Rood en groen. Daarna `a` and `b` without a prompt.\n"],
+      ["Rood en groen; `a` of `b` zonder prompt.\n", "Rood en groen; `a` or `b` without a prompt.\n"],
+      ["Rood en groen!\nDaarna `a` en `b` zonder prompt.\n", "Rood en groen!\nDaarna `a` and `b` without a prompt.\n"],
+      [
+        "Rood en groen\n\nDaarna `a` en `b` zonder prompt.\n\nBlauw en geel.\n",
+        "Rood en groen\n\nDaarna `a` and `b` without a prompt.\n\nBlauw en geel.\n"
+      ],
+      [
+        "Hier `a` en rolhek zonder prompt. Daarna een rolhek en een regel.\n",
+        "Hier `a` and role gate without a prompt. Daarna een rolhek en een regel.\n"
+      ],
+      [
+        "Rood en groen.\n\n```\nen of rolhek\n```\n\nPlus `a` en `b` zonder prompt.\n",
+        "Rood en groen.\n\n```\nen of rolhek\n```\n\nPlus `a` and `b` without a prompt.\n"
+      ]
+    ]
+  },
+  "inCode": ["Code `gh api * without a prompt` telt niet.\n", "```\n`gh api *` without a prompt\n```\n"]
+}

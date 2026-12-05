@@ -188,6 +188,8 @@ describe('english-conversion-expand/AC-32: strict channel bilingual-table', () =
     },
   );
 
+  // GEWIJZIGD (english-conversion-expand/AC-26): the fixture knownForms gets a concept with form `claim` (deel J, noPrompt),
+  // so this test also proves that bilingual-table knows the form; the assertion itself is unchanged.
   test('english-conversion-expand/AC-32: every known form is green', () => {
     const { words, rows } = CASES.knownForms;
     expect(messages(rows, words)).toStrictEqual([]);

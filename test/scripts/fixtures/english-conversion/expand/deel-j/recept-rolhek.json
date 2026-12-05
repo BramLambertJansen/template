@@ -1,0 +1,41 @@
+{
+  "command": "git push -u origin HEAD",
+  "skill": ".claude/skills/x/SKILL.md",
+  "pairs": [
+    ["Nooit `git push -u origin HEAD`.\n", "Never `git push -u origin HEAD`.\n"],
+    ["`git push -u origin HEAD` weigert het rolhek.\n", "`git push -u origin HEAD` refuses the role gate.\n"],
+    ["Wij weigeren `git push -u origin HEAD`.\n", "We refuse `git push -u origin HEAD`.\n"],
+    [
+      "Dit is verboden:\n`git push -u origin HEAD`, ook in een branch.\n",
+      "This is forbidden:\n`git push -u origin HEAD`, also in a branch.\n"
+    ],
+    ["Het hek is dicht voor `git push -u origin HEAD`.\n", "The gate is closed for `git push -u origin HEAD`.\n"],
+    ["NOOIT `git push -u origin HEAD`.\n", "NEVER `git push -u origin HEAD`.\n"]
+  ],
+  "nearMiss": [
+    "Push met `git push -u origin HEAD`; dat weigerde ooit.\n",
+    "Push with `git push -u origin HEAD`; it refused once.\n",
+    "Push with `git push -u origin HEAD`; it was refusing.\n",
+    "Nevertheless push with `git push -u origin HEAD`.\n",
+    "A closed-loop push is `git push -u origin HEAD`.\n",
+    "We forbid nothing: `git push -u origin HEAD`.\n"
+  ],
+  "listPairs": [
+    ["- Push met `git push -u origin HEAD`\n- Force nooit\n", "- Push with `git push -u origin HEAD`\n- Force never\n"],
+    [
+      "| Taak | Vorm |\n|---|---|\n| Push | `git push -u origin HEAD` |\n| Force | nooit |\n",
+      "| Task | Form |\n|---|---|\n| Push | `git push -u origin HEAD` |\n| Force | never |\n"
+    ]
+  ],
+  "codeBlock": [
+    "Nooit dit:\n\n```bash\ngit push -u origin HEAD\n```\n",
+    "Never this:\n\n```bash\ngit push -u origin HEAD\n```\n"
+  ],
+  "card": "# Recepten\n\n| {{task}} | {{local}} | Cloud |\n|---|---|---|\n| Iets | `git push -u origin HEAD` | {{cloud}} |\n",
+  "cardCells": {
+    "dutch": { "task": "Taak", "local": "Lokaal", "cloud": "idem" },
+    "english": { "task": "Task", "local": "Local", "cloud": "same" },
+    "dutchRefusal": { "task": "Taak", "local": "Lokaal", "cloud": "nooit `git push -u origin HEAD`" },
+    "englishRefusal": { "task": "Task", "local": "Local", "cloud": "never `git push -u origin HEAD`" }
+  }
+}

@@ -8,6 +8,8 @@
 //    de lijst daarop uitkomt.
 //  - Bytes (AC-3): een bindend document dat meer dan 20 % en minstens 1 KB krimpt, vraagt een nieuwe regel onder `## <pad>`.
 
+import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
+
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ oud: string, doel: string }} Regel */
 /** @typedef {{ intro: string[], secties: Map<string, Regel[]>, fouten: string[] }} Lijst */
@@ -22,6 +24,9 @@ export const DEFINITIE = /^- \*\*(R-[A-Z]+-\d+[a-z]?)\*\*(?=\s|$)/;
 const LIJKT_OP_DEFINITIE = /^\s*(?:[-*+]|\d+[.)])?\s*(?:\*\*|__)?\s*R-[A-Z]+-\d/;
 const R_ID = /^R-[A-Z]+-\d+[a-z]?$/;
 const PIJL = ' → ';
+// `geschrapt:` or its English word `dropped:` from the shared word table (spec english-conversion-expand, deel J).
+const SLEUTELWOORD = new RegExp(`^${alternation('dropped')}`);
+const GESCHRAPT = new RegExp(`${SLEUTELWOORD.source}\\s*(.*)$`);
 
 /**
  * De regels buiten codeblokken (```` ``` ````, `~~~`; een blok sluit met hetzelfde teken en minstens even lang) en buiten
@@ -142,7 +147,15 @@ function sectieRegel(regel, { sectie, nr, fouten }) {
     fouten.push(`regel ${String(nr)}: de oude norm vóór \`${PIJL}\` is leeg`);
     return;
   }
-  sectie.push({ oud, doel: inhoud.slice(pijl + PIJL.length).trim() });
+  sectie.push({ oud, doel: canoniekDoel(inhoud.slice(pijl + PIJL.length).trim()) });
+}
+
+/**
+ * The target with `dropped:` read as `geschrapt:` (D2), so a row keeps its identity when only the keyword changes language.
+ * @param {string} doel
+ */
+function canoniekDoel(doel) {
+  return doel.replace(SLEUTELWOORD, 'geschrapt:');
 }
 
 /**
@@ -161,9 +174,9 @@ export function doelProbleem(doel, { gedefinieerd, keten }) {
     if (volgend === undefined) return `${huidig} is niet gedefinieerd en staat niet op de lijst`;
     huidig = volgend;
   }
-  const reden = /^geschrapt:\s*(.*)$/.exec(huidig)?.[1] ?? '';
-  if (/^geschrapt:/.test(huidig))
-    return reden.split(/\s+/).filter((woord) => /\p{L}/u.test(woord)).length >= 3
+  const geschrapt = GESCHRAPT.exec(huidig);
+  if (geschrapt !== null)
+    return (geschrapt[1] ?? '').split(/\s+/).filter((woord) => /\p{L}/u.test(woord)).length >= 3
       ? null
       : 'de reden van schrappen heeft minder dan drie woorden';
   return `"${huidig}" is geen R-id en geen "geschrapt: <reden>"`;

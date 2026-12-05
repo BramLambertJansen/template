@@ -1,0 +1,12 @@
+{
+  "intro": "# Vervallen normen\n\nUitleg.\n\n## docs/framework.md\n\n",
+  "bookBase": "# Framework\n\n## 9. Docs\n\n- **R-DOC-01** Een norm.\n- **R-DOC-02** Nog een norm.\n- **R-DOC-03** Een derde norm.\n",
+  "bookHead": "# Framework\n\n## 9. Docs\n\n- **R-DOC-01** Een norm.\n",
+  "dropLine": "- R-DOC-02 → {{word}} dubbel met de lint\n",
+  "newLine": "- R-DOC-03 → {{word}} komt nergens meer voor\n",
+  "shortLine": "- R-DOC-02 → {{word}} te kort\n",
+  "words": ["geschrapt:", "dropped:"],
+  "unknownWords": ["droppedd:", "Dropped:", "dropt:", "drop:"],
+  "goodReason": "dubbel met de lint",
+  "shortReason": "te kort"
+}

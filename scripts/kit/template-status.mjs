@@ -9,13 +9,14 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { escape, readWords } from '../../rails/hooks/lib/bilingual.mjs';
 import {
   CHANGELOG,
   FRAGMENT_MAP,
   fragmentNamen,
   isTemplate,
   releasesUit,
-  UPDATE_KOP,
+  isUpdateKop,
   vergelijkVersies,
   VERSIE_BESTAND,
   versieUit,
@@ -27,9 +28,15 @@ const TAG = 'template-v';
 const TOOLCHAIN = 'Toolchain: pnpm check:toolchain (wekelijks in de workflow toolchain)';
 /**
  * Het merkteken van een notitie die vóór de merge in een eigen PR op main moet (docs/template-changelog.d/README.md,
- * leerpunt #808); hoofdletters en een omgebroken regel tellen mee.
+ * leerpunt #808); hoofdletters en een omgebroken regel tellen mee. Dutch or English from the shared word table (spec
+ * english-conversion-expand, deel J).
  */
-const VOORAF = /eerst\s+in\s+een\s+eigen\s+PR/i;
+const VOORAF = new RegExp(
+  readWords('firstOwnPr')
+    .map((woord) => woord.split(' ').map(escape).join('\\s+'))
+    .join('|'),
+  'i',
+);
 const VOORAF_KOP = 'Vóór de merge (eigen PR):';
 const NA_KOP = 'Na de merge:';
 const REF_ONLEESBAAR = `${TEMPLATE_REF} is niet te lezen; haal de template op met git fetch --no-tags template main`;
@@ -161,7 +168,7 @@ function templateStatus(root, versie) {
   const tag = `${TAG}${versie}`;
   const aanwezig = gitOf(root, ['rev-parse', '--verify', '--quiet', `refs/tags/${tag}^{commit}`]) !== undefined;
   const fragmenten = fragmentNamen(root).map((naam) => readFileSync(path.join(root, FRAGMENT_MAP, naam), 'utf8'));
-  const metNotitie = fragmenten.filter((tekst) => tekst.split('\n').includes(UPDATE_KOP)).length;
+  const metNotitie = fragmenten.filter((tekst) => tekst.split('\n').some(isUpdateKop)).length;
   return [
     `Templateversie: ${versie}`,
     aanwezig
