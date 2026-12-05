@@ -1,0 +1,16 @@
+{
+  "pairs": [
+    { "concept": "memoryEnv", "dutch": "GATE_WEINIG_GEHEUGEN", "english": "GATE_LOW_MEMORY" },
+    { "concept": "metricsEnv", "dutch": "METING_DIR", "english": "METRICS_DIR" },
+    { "concept": "metricsEnv", "dutch": "METING_GH", "english": "METRICS_GH" },
+    { "concept": "metricsEnv", "dutch": "METING_GH_TIMEOUT_MS", "english": "METRICS_GH_TIMEOUT_MS" }
+  ],
+  "bothValues": [
+    ["1", "1"],
+    ["0", "0"],
+    ["1", "0"],
+    ["0", "1"],
+    ["x", "y"]
+  ],
+  "ciRuns": ["2026-10-15T10:05:00Z", "2026-10-15T10:06:00Z", "2026-10-15T10:07:00Z"]
+}

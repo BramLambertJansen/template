@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { bestand, opslagmap, regel } from '../../rails/hooks/lib/meting.mjs';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // claude-sandbox-werkstraat/AC-9 (meetprotocoldeel): vergelijk ontvangen hookevents per sessie en checkoutbranch.
 // Dit toetst de meetengine met eventfixtures; runtimeversies, echte commits/pushes/PR's en CI vereisen native PR-bewijs.
@@ -56,7 +57,11 @@ function overzicht(cwd: string, args: string[]) {
     encoding: 'utf8',
     timeout: 2500,
     // Geen echte gh of netwerk: een ontbrekende CLI moet onbekende CI blijven opleveren.
-    env: { ...process.env, METING_DIR: '', METING_GH: path.join(cwd, 'gh-ontbreekt') },
+    env: envWith(process.env, {
+      METING_DIR: '',
+      METING_GH: path.join(cwd, 'gh-ontbreekt'),
+      METING_GH_TIMEOUT_MS: undefined,
+    }), // GEWIJZIGD (english-conversion-expand/AC-44)
   });
   expect(result.error).toBeUndefined();
   expect(result.status, result.stdout + result.stderr).toBe(0);

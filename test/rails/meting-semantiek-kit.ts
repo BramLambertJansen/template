@@ -3,6 +3,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect } from 'vitest';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 const root = process.cwd();
 const tijdelijk: string[] = [];
@@ -34,7 +35,7 @@ export type Fixture = ReturnType<typeof fixture>;
 export function cli(f: Fixture, args: string[], opslag = f.opslag) {
   return spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd: f.cwd,
-    env: { ...process.env, METING_DIR: opslag, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' },
+    env: envWith(process.env, { METING_DIR: opslag, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44)
     encoding: 'utf8',
     timeout: 2500,
   });
@@ -43,7 +44,7 @@ export function cli(f: Fixture, args: string[], opslag = f.opslag) {
 export function stuur(f: Fixture, event: Record<string, unknown>) {
   const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/meting.mjs')], {
     input: JSON.stringify({ session_id: 'sessie', cwd: f.cwd, ...event }),
-    env: { ...process.env, METING_DIR: f.opslag },
+    env: envWith(process.env, { METING_DIR: f.opslag, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44)
     encoding: 'utf8',
     timeout: 2500,
   });

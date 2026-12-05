@@ -3,6 +3,7 @@ import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Weigeringen en subagents per rol in `pnpm meting` (spec agents-leveren, PR-1), met METING_DIR op een tijdelijke map.
 const root = process.cwd();
@@ -36,7 +37,7 @@ function meting(dir: string, ...args: string[]) {
   const result = spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd: root,
     encoding: 'utf8',
-    env: { ...process.env, METING_DIR: dir, METING_GH: ghLeeg },
+    env: envWith(process.env, { METING_DIR: dir, METING_GH: ghLeeg, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44)
   });
   expect(result.status).toBe(0);
   return result.stdout;

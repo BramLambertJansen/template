@@ -3,6 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Labels in de tekstuitvoer van scripts/kit/meting.mjs (#320, #364) en de help over deny-regels (#365).
 const root = process.cwd();
@@ -20,7 +21,12 @@ function meting(env: Record<string, string>, ...args: string[]) {
   const result = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd: root,
     encoding: 'utf8',
-    env: { ...process.env, METING_GH: path.join(root, 'bestaat-niet-gh'), ...env },
+    env: envWith(process.env, {
+      METING_DIR: undefined,
+      METING_GH: path.join(root, 'bestaat-niet-gh'),
+      METING_GH_TIMEOUT_MS: undefined,
+      ...env,
+    }), // GEWIJZIGD (english-conversion-expand/AC-44)
   });
   return { status: result.status, stdout: result.stdout };
 }

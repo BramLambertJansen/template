@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
+import { envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 /** Ruim venster: op een trage host meldt de tweede zware gate zich ruim binnen deze tijd; serieel komt hij nooit. */
 const WINDOW_MS = 3000;
-const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'GATE_WEINIG_GEHEUGEN'));
+const env = envWithout(process.env, 'GATE_WEINIG_GEHEUGEN'); // GEWIJZIGD (english-conversion-expand/AC-44)
 
 function run(memoryGiB: number, red = '') {
   const dir = mkdtempSync(path.join(tmpdir(), 'gate-memory-'));

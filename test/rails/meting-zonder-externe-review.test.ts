@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import * as trendModule from '../../scripts/kit/meting-trend.mjs';
 import { expectAbsent } from '../support/absence.ts';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { branch, cli, fixture, veld, type Fixture } from './meting-semantiek-kit';
 
 // agent-samenvoegen/AC-11: de meting telt geen bevindingen van een externe reviewdienst meer, niet in `--pr-tabel`
@@ -153,7 +154,11 @@ describe('meting zonder externe review: pnpm meting --trend als proces', { timeo
     );
     const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), '--trend', ...extra], {
       cwd: root,
-      env: { ...process.env, METING_GH: gh, METING_DIR: tijdelijk('meting-zonder-dir-') },
+      env: envWith(process.env, {
+        METING_GH: gh,
+        METING_DIR: tijdelijk('meting-zonder-dir-'),
+        METING_GH_TIMEOUT_MS: undefined,
+      }), // GEWIJZIGD (english-conversion-expand/AC-44)
       encoding: 'utf8',
     });
     expect(r.status).toBe(0);

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { meldingOpdracht } from '../../rails/hooks/lib/melding.mjs';
+import { envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Ontwikkelgemak 2: een bureaubladmelding als Claude op je wacht (Notification-hook). Onder WSL via powershell.exe, met titel
 // en tekst alleen in de omgeving (nooit in de opdrachtregel: geen injectie); op Linux via notify-send; anders niets.
@@ -118,12 +119,7 @@ afterEach(() => {
 });
 
 function entry(input: string, env: Record<string, string>) {
-  const basis = Object.fromEntries(
-    Object.entries(process.env).filter(
-      (paar): paar is [string, string] =>
-        paar[1] !== undefined && !['WSL_DISTRO_NAME', 'WSL_INTEROP', 'KIT_MELDING'].includes(paar[0]),
-    ),
-  );
+  const basis = envWithout(process.env, 'WSL_DISTRO_NAME', 'WSL_INTEROP', 'KIT_MELDING'); // GEWIJZIGD (english-conversion-expand/AC-44)
   const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/melding.mjs')], {
     cwd: root,
     input,
