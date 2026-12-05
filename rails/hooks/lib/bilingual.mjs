@@ -204,6 +204,18 @@ export const WORDS = Object.freeze({
   shadowEvent: concept([['Schaduw', 'Shadow']], { kind: 'config-value' }),
   notifyEnv: concept([['KIT_MELDING', 'KIT_NOTIFY']], { kind: 'config-key' }),
   notifyOff: concept([['uit', 'off']], { kind: 'config-value' }),
+  // Deel L: the environment names a person sets for the local planning and the metrics store (D27, AC-44), and the facts
+  // line of the agent files and AGENTS.md that leespad-feiten reads (AC-45).
+  memoryEnv: concept([['GATE_WEINIG_GEHEUGEN', 'GATE_LOW_MEMORY']], { kind: 'config-key' }),
+  metricsEnv: concept([
+    ['METING_DIR', 'METRICS_DIR'],
+    ['METING_GH', 'METRICS_GH'],
+    ['METING_GH_TIMEOUT_MS', 'METRICS_GH_TIMEOUT_MS'],
+  ], { kind: 'config-key' }),
+  factsStart: concept([
+    ['Begin met de feiten', 'Start with the facts'],
+    ['Begin met taakrelevante feiten', 'Start with task-relevant facts'],
+  ], { form: 'field' }),
   // Deel G: the flags and subcommands of the CLIs, one concept per kind per CLI, named after its phase-8 English name.
   // The role gate reads them in PR 1 (AC-20); the scripts themselves follow in PR 2 (AC-19).
   runnerFlags: concept([['--sta-wijzigingen-toe', '--allow-changes']], { kind: 'cli-flag', booleans: ['--sta-wijzigingen-toe'] }),
@@ -401,6 +413,23 @@ export function pairAlternation(name, dutch) {
   const words = readWords(name).filter((word) => canonical(name, word) === dutch);
   if (!words.includes(dutch)) throw new Error(`bilingual: no pair "${dutch}" in concept "${name}"`);
   return `(?:${words.map(escape).join('|')})`;
+}
+
+/**
+ * The value of the environment variable `dutch` of the `config-key` concept `name`, read under its Dutch or its English
+ * name; an empty value counts as unset (spec english-conversion-expand, D27). Both names set and non-empty, with equal
+ * values too, is `{ error }` with the message `environment: "<Dutch>" and "<English>" both set` (D23). A word that is not
+ * the Dutch side of a pair throws.
+ * @param {string} name @param {string} dutch @param {Readonly<Record<string, string | undefined>>} env
+ * @returns {{ value: string | undefined } | { error: string }}
+ */
+export function envValue(name, dutch, env) {
+  const pair = conceptOf(name).pairs.find(([word]) => word === dutch);
+  if (pair === undefined) throw new Error(`bilingual: no pair "${dutch}" in concept "${name}"`);
+  const set = pair.filter((word) => (env[word] ?? '') !== '');
+  if (set.length > 1) return { error: `environment: "${pair[0]}" and "${pair[1]}" both set` };
+  const [word] = set;
+  return { value: word === undefined ? undefined : env[word] };
 }
 
 /** The flag of an argument, without a `=value`. @param {string} arg */

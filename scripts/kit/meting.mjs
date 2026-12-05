@@ -12,7 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { canonical, dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
+import { canonical, conceptOf, dutchFlags, envValue } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 import { schaduwOverzicht, schaduwTekst } from './meting-schaduw.mjs';
 import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
@@ -304,11 +304,32 @@ function runs({ gh, timeout }, branch, json = 'databaseId,createdAt') {
   }
 }
 
+/**
+ * The value under the Dutch or English name (AC-44); `main` has refused a clash already, so an error reads as unset.
+ * @param {string} dutch @param {Record<string, string | undefined>} env
+ */
+function omgeving(dutch, env) {
+  const read = envValue('metricsEnv', dutch, env);
+  return 'error' in read ? undefined : read.value;
+}
+
+/**
+ * The D23 errors of the metrics environment names (AC-44), one per pair set under both names.
+ * @param {Record<string, string | undefined>} env @returns {string[]}
+ */
+export function omgevingFouten(env) {
+  return conceptOf('metricsEnv').pairs.flatMap(([dutch]) => {
+    const read = envValue('metricsEnv', dutch, env);
+    return 'error' in read ? [read.error] : [];
+  });
+}
+
 /** @param {Record<string, string | undefined>} env */
 function ghOpties(env) {
-  const ms = Number(env['METING_GH_TIMEOUT_MS']);
+  const ms = Number(omgeving('METING_GH_TIMEOUT_MS', env));
+  const gh = omgeving('METING_GH', env);
   return {
-    gh: env['METING_GH'] === undefined || env['METING_GH'] === '' ? 'gh' : env['METING_GH'],
+    gh: gh === undefined ? 'gh' : gh,
     timeout: Number.isFinite(ms) && ms > 0 ? ms : 10_000,
   };
 }
@@ -556,6 +577,12 @@ function schaduw(dir, args) {
 function main(argv) {
   if (argv.includes('--help')) {
     process.stdout.write(HELP);
+    return;
+  }
+  const fouten = omgevingFouten(process.env);
+  if (fouten.length > 0) {
+    process.stderr.write(fouten.map((fout) => `${fout}\n`).join(''));
+    process.exitCode = 1;
     return;
   }
   const args = opties(argv);

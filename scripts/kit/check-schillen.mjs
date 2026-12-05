@@ -383,9 +383,15 @@ export function receptFouten(root = '.') {
     }
   }
   const skill = lees(SKILL);
-  for (const verwijzing of ['docs/gouden-pad.md', 'Een tweede schil']) {
-    if (!skill.includes(verwijzing)) fouten.push(`${SKILL}: verwijst niet naar "${verwijzing}"`);
-  }
+  if (!skill.includes('docs/gouden-pad.md')) fouten.push(`${SKILL}: verwijst niet naar "docs/gouden-pad.md"`);
+  // The section name in Dutch or English, as the heading itself (spec english-conversion-expand, AC-43); a pointer that
+  // names both passes, because it is no heading.
+  if (
+    !conceptOf('shellHeading')
+      .pairs.flat()
+      .some((naam) => skill.includes(naam))
+  )
+    fouten.push(`${SKILL}: verwijst niet naar "Een tweede schil"`);
   return fouten;
 }
 

@@ -3,8 +3,20 @@
 // twee, of één bij krap geheugen én hoge last. Alleen de planning verandert, nooit welke check draait. De meting gebeurt
 // één keer, bij de start; last die later ontstaat, schakelt niets meer om (leerpunt #1000).
 import os from 'node:os';
+import { envValue } from '../../rails/hooks/lib/bilingual.mjs';
 
 const GIB = 1024 ** 3;
+
+/**
+ * The host override from the environment, under `GATE_WEINIG_GEHEUGEN` or `GATE_LOW_MEMORY` (spec
+ * english-conversion-expand, AC-44); both names set throws the D23 error, so the command that plans stops.
+ * @returns {string | undefined}
+ */
+function hostOverride() {
+  const read = envValue('memoryEnv', 'GATE_WEINIG_GEHEUGEN', process.env);
+  if ('error' in read) throw new Error(read.error);
+  return read.value;
+}
 
 /** @typedef {{ override?: string, totaal?: number, beschikbaar?: number, platform?: string, last?: number, cpus?: number }} Meting */
 
@@ -37,7 +49,7 @@ export function hogeLast({ last = os.loadavg()[0] ?? 0, cpus = os.availableParal
  * @param {Meting} [meting]
  */
 export function weinigGeheugen(meting = {}) {
-  const { override = process.env['GATE_WEINIG_GEHEUGEN'] } = meting;
+  const { override = hostOverride() } = meting;
   if (override === '1') return true;
   if (override === '0') return false;
   return geheugenKrap(meting) || hogeLast(meting);
@@ -49,7 +61,7 @@ export function weinigGeheugen(meting = {}) {
  * @param {Meting} [meting]
  */
 export function krapEnBelast(meting = {}) {
-  const { override = process.env['GATE_WEINIG_GEHEUGEN'] } = meting;
+  const { override = hostOverride() } = meting;
   if (override === '0') return false;
   return geheugenKrap(meting) && hogeLast(meting);
 }

@@ -467,11 +467,6 @@
       "class": "document"
     },
     {
-      "literal": "(?:\\d+\\. Begin met de feiten|- Begin met taakrelevante feiten)",
-      "file": "scripts/kit/leespad-feiten.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--alle",
       "file": "scripts/kit/leespad-feiten.mjs",
       "class": "cli"
@@ -4369,6 +4364,76 @@
     {
       "literal": "docs/roadmap-archief.md",
       "file": "scripts/kit/old-rids.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Begin met de feiten",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Begin met taakrelevante feiten",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "GATE_WEINIG_GEHEUGEN",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_DIR",
+      "file": "scripts/kit/bewaking.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "begin\\s*;",
+      "file": "scripts/kit/check-policies.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "\\breturn\\b|\\bbegin\\s+atomic\\b",
+      "file": "scripts/kit/check-secdef.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Begin met de feiten",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Begin met taakrelevante feiten",
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "BEGIN",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "begin",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_DIR",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_GH",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "METING_GH_TIMEOUT_MS",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "begin",
+      "file": "scripts/kit/parser-keywords.mjs",
       "class": "document"
     }
   ]
