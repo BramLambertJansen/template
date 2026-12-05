@@ -15,6 +15,7 @@ import { kaartRijen, receptRijen, receptenSectie } from '../../scripts/kit/recep
 import { fragmentFout, leesFragment, releaseSectie, releasesUit } from '../../scripts/kit/template-release.mjs';
 import { templateStand } from '../../scripts/kit/template-status.mjs';
 import { zonderPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
+import { ruleId } from '../support/rule-ids.ts';
 import {
   CHANGELOG,
   FRAGMENTEN,
@@ -318,7 +319,12 @@ describe('generators: output is byte-equal to before phase 2', () => {
   });
 
   test('english-conversion-expand/AC-27: the spec template is unchanged', () => {
-    expect(sha256(readFileSync(path.join(ROOT, 'docs/specs/_template.md'), 'utf8'))).toBe(GOLDEN['specTemplate']);
+    // GEWIJZIGD (english-conversion-expand/D17): the R-id rename may rename the one id in the template; everything else stays byte-equal
+    const specTemplate = readFileSync(path.join(ROOT, 'docs/specs/_template.md'), 'utf8').replaceAll(
+      ruleId('R-WERK-04'),
+      'R-WERK-04',
+    );
+    expect(sha256(specTemplate)).toBe(GOLDEN['specTemplate']);
     expect(sha256(readFileSync(path.join(ROOT, 'scripts/kit/templates/spec.md.tmpl'), 'utf8'))).toBe(
       GOLDEN['specSkeletonTemplate'],
     );
