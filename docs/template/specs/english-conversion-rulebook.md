@@ -58,10 +58,15 @@ Design decisions:
   `docs/template/adr/0063-compacte-kennisbasis-en-lichtere-werkstraat.md:36`), `### Beveiliging en data (geldt in elke
   fase)` (`docs/dod.md:18`; deel D, by hand `docs/template/specs/security-suite.md:204`). "By hand" marks a reference
   in a form the channel of deel A does not read (no target path on the line, or a shortened heading name): the part
-  finds it with `git grep -n -F -e '<heading name>'` and the reviewer checks it. A reference fix in a spec or an
-  accepted ADR changes no decision, so it is a non-normative edit: R-CI-05 (`docs/framework.md:239`) asks for a
-  `Herzien:` line only when an accepted ADR is rewritten, and template ADRs may be edited in any PR; the fix adds no
-  `Herzien:` line and changes no status, and no check requires one for such an edit. Deel D's edit of
+  finds it with `git grep -n -F -e '<heading name>'` and the reviewer checks it. A reference fix changes no
+  decision and no status, but any content change of an accepted ADR counts as a rewrite: the role gate classes it as A4
+  (`beslisOvergang` in `rails/hooks/lib/document-state.mjs:198`) and allows it only to the main session or the
+  architect (`rails/hooks/lib/rolhek.mjs:524-529`, in the template in any PR), and its message asks for a revision line
+  (`A4_MELDING`, `document-state.mjs:136`; R-CI-05, `docs/framework.md:239`). No check enforces that line
+  (`rolhek.mjs:521-523`), but the rule holds: the main session makes the fix in an accepted ADR and adds `Herzien:
+  <date>: reference to the translated heading "<English name>" updated; no change in decision`. A reference fix in an
+  approved spec is made by the main session as well (R-WERK-08: only architect and main session change an approved
+  spec) and needs no revision line. Deel D's edit of
   `reviewer.md:14` is one protected Edit in another part's file; if deel E merges first, deel D edits the English line,
   otherwise deel E keeps D's line.
 - D8 invariance proof (B1, B2) per translation PR: one commit with the trailer `Invariance: docs` that holds only `.md`
@@ -112,7 +117,8 @@ Design decisions:
   (already an exception of the language check), named after the source path with `/` as `__` and `.json` added (for
   example `.claude__agents__reviewer.md.json`). For each verbatim file present it runs the language detector of
   `scripts/kit/check-language.mjs` (`extractUnits` :185, the detector of `checkLanguage` :292) on the source and allows
-  as Dutch only the units listed there. Deel A ships the test with no verbatim file and one fixture case of its own;
+  as Dutch only the units listed there. A missing `verbatim/` folder counts as empty (git tracks no empty folder, so
+  deel A adds none and no placeholder). Deel A ships the test with no verbatim file and one fixture case of its own;
   each translation part adds only the verbatim files of its own sources, so parts B to G never edit the same file.
   Phase 9 replaces the test with the strict language check.
 - D16 plan lines: the deel A PR adds the spec name and one line per part under phase 3 of `docs/english-conversion.md`,
@@ -226,22 +232,28 @@ Channel rules (deel A):
   with a target path to a `.md` file (backticked or bare, such as `` `docs/gouden-pad.md` `` or `CLAUDE.md`). A line
   suffix after the path (`:19`, `:63-83`, `#slug`) is dropped before resolving. A path resolves from the repository
   root, then from the source's directory, then as the unique tracked file with that base name; a path that resolves to
-  no file names no target. Pairing runs left to right: each quoted name pairs with the last target path before it on the
-  line, and a quoted name before any target path pairs with the first target path after it.
+  no file names no target. No pairing by position: a quoted name belongs to every target path on its line.
 - Section names of a file: the ATX heading texts (markup removed as for slugs, case kept, a leading `<n>. ` also
   stripped, so "Werkstraat" names `## 8. Werkstraat`), the first cell of every table row, and the bold label at the
-  start of a line or list item (`**Foutvolgorde**`, a trailing `:` dropped). A quote candidate resolves when its name
-  equals a section name of its target after whitespace is collapsed.
+  start of a line or list item (`**Foutvolgorde**`, a trailing `:` dropped). A quote candidate resolves at a target
+  when its name equals a section name of that target after whitespace is collapsed; it resolves when it resolves at
+  any target on its line, and is unresolved when it resolves at none. A link candidate has exactly one target.
+- Keys: a resolving candidate has the key target plus fragment (link) or, for a quote, target plus name for each target
+  where it resolves. An unresolved candidate counts against every target on its line. So in
+  `.claude/agents/reviewer.md:22`, where `.claude/skills/spec/SKILL.md` comes before `"Padparameters en foutvolgorde"
+  in `docs/gouden-pad.md``, the quote resolves at `docs/gouden-pad.md` and its key is that target and that name.
 - Verdict per pair of source file and target file, for links and quotes separately; two rules, either one makes it
   red:
-  - key rule: a candidate key (target plus fragment for a link, target plus quoted name for a quote) that resolved at
-    the base and occurs at the head without resolving is red. This catches a renamed heading whose references stay,
-    also when the same PR adds another working reference of the pair;
-  - count rule, for a changed quote or fragment text: red when the number of resolving candidates is lower at the head
-    than at the base and the number of unresolved candidates is higher. This catches a reference whose own text was
-    translated while its target stayed.
-  A deleted reference, an already broken one and a new quote that names no section stay green. The message lists each
-  unresolved candidate of that pair at the head that has no equal unresolved candidate at the base.
+  - key rule: a key that resolved at the base and whose candidate (same source, same name or fragment, the target still
+    on its line) occurs at the head without resolving there is red. This catches a renamed heading whose references
+    stay, also when the same PR adds another working reference of the pair;
+  - lost-key rule: a key of the pair that resolved at the base has no resolving candidate at the head, and the number
+    of unresolved candidates of the pair is higher at the head than at the base. This catches a reference whose own
+    text was translated while its target stayed, also when the same PR adds another working reference of the pair.
+  A deleted reference, an already broken one and a new quote that names no section stay green. Known limit: a PR that
+  deletes one resolving reference and, in the same pair, adds a new quote that names no section is red by the lost-key
+  rule; the fix is to make the new quote resolve or drop it. The message lists each unresolved candidate of that pair
+  at the head that has no equal unresolved candidate at the base.
 - Deterministic: tracked files only (`git ls-files` at the base and in the working tree), no network, output sorted by
   file and line. The channel runs in the template and in apps.
 
@@ -265,16 +277,21 @@ Deel A — strict channel `doc-refs`
   line names `"Leerpunten zoeken"` with a recipe file whose table row starts with that cell, when the head translates
   any one of these quoted names while its target stays Dutch, then exactly that line is reported with the
   `section "<name>" of <target>` message; when the head translates the target heading and every quote together, it
-  reports nothing. On the line `` `docs/a.md:12` "X" and `docs/b.md` "Y" `` the name X pairs with `docs/a.md` (suffix
-  dropped) and Y with `docs/b.md`; a quoted name inside a code span is no candidate. Toets:
+  reports nothing. In the shape of `.claude/agents/reviewer.md:22`, a line
+  `` `docs/s.md:12` … "Padparameters en foutvolgorde" in `docs/gouden-pad.md` `` (first path with a suffix, no such
+  section in `docs/s.md`) resolves at `docs/gouden-pad.md`; when the head translates the quote only, the line is
+  reported for `docs/gouden-pad.md`, and when the head renames the heading in `docs/gouden-pad.md` only, it is reported
+  too; a quoted name inside a code span is no candidate. Toets:
   `test/scripts/doc-refs.test.ts` (nieuw)
 - **english-conversion-rulebook/AC-4** — Given a base with a quote that already names no section ("Nieuwe resource"
   with `docs/gouden-pad.md`), a link with an unknown fragment, and a head that adds a quote naming no section next to a
   `.md` path, when the channel runs, then it reports nothing; given a head that both deletes one resolving reference
   and breaks another of the same pair, it reports the broken one; and given a base where `docs/a.md` holds a working
   link `AGENTS.md#werkafspraken` and a head that renames that heading, keeps the link and adds a second working link of
-  the same pair (so the resolving count stays equal), it reports the old link (key rule). Toets:
-  `test/scripts/doc-refs.test.ts` (nieuw)
+  the same pair (so the resolving count stays equal), it reports the old link (key rule); given a head that translates
+  one quote while its target stays Dutch and adds a second working quote of the same pair, it reports the translated
+  quote (lost-key rule); and given a head that deletes one resolving quote and adds a quote naming no section in the
+  same pair, it reports the new quote (the known limit). Toets: `test/scripts/doc-refs.test.ts` (nieuw)
 - **english-conversion-rulebook/AC-5** — Given a broken reference whose source is `docs/reviews/r.md`,
   `docs/roadmap-archief.md`, `docs/template-changelog.md`, a file under `docs/template-changelog.d/` or `CHANGELOG.md`,
   or a reference inside a code span or a fenced block, when the channel runs, then it reports nothing for it; the same
@@ -286,8 +303,8 @@ Deel A — strict channel `doc-refs`
 - **english-conversion-rulebook/AC-7** — Given `scripts/kit/ratchet.mjs`, when the modules are listed, then `doc-refs`
   is a strict channel and `test/scripts/ratchet-modules-los.test.ts` runs it on its own. Toets:
   `test/scripts/ratchet-modules-los.test.ts`
-- **english-conversion-rulebook/AC-20** — Given the table-driven `test/docs/rulebook-english.test.ts` with no file in
-  `verbatim/` yet, when it runs on its own fixture (an English source with one allowed Dutch unit in its verbatim file,
+- **english-conversion-rulebook/AC-20** — Given the table-driven `test/docs/rulebook-english.test.ts` and no
+  `verbatim/` folder yet, when it runs on its own fixture (an English source with one allowed Dutch unit in its verbatim file,
   under `deel-a/`), then it is green; when the fixture source gets one more Dutch sentence, or its verbatim file lists a
   unit the source no longer holds, it is red; a verbatim file whose source does not exist is red. Toets:
   `test/docs/rulebook-english.test.ts` (nieuw)
@@ -414,7 +431,8 @@ Deel G — skill `opleveren`
 - `pnpm ratchet`: the new strict channel `doc-refs` (deel A), registered in `scripts/kit/ratchet.mjs` and in
   `test/scripts/ratchet-modules-los.test.ts` (D14).
 - New in deel A (tester): `test/scripts/doc-refs.test.ts`, the table-driven `test/docs/rulebook-english.test.ts` with
-  its `deel-a/` fixture, and the empty folder `test/scripts/fixtures/english-conversion/rulebook/verbatim/` (D15).
+  its `deel-a/` fixture; the folder `test/scripts/fixtures/english-conversion/rulebook/verbatim/` arrives with the
+  first verbatim file of a later part (D15).
 - Existing tests changed by the main session (D14), per part:
   - deel A: `test/scripts/ratchet-modules-los.test.ts`.
   - deel B: `test/rails/leesbudget-instructies.test.ts` (:42), `test/rails/opleveren-skill.test.ts` (only the framework
