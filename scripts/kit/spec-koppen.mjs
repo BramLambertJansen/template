@@ -11,7 +11,7 @@ import {
   selectDutch,
   templateValue,
 } from '../../rails/hooks/lib/document-words.mjs';
-import { acItems } from './ac-toets.mjs';
+import { acItems, nederlandseRids } from './ac-toets.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 
@@ -86,9 +86,12 @@ function isLeeg(inhoud) {
   return schoon === '' || BARE_NOT_APPLICABLE.test(schoon);
 }
 
-/** De verzameling `## `-regels (zonder witruimte aan het eind), een speckop als Nederlandse kop (D2, AC-12). @param {string} text */
+/**
+ * De verzameling `## `-regels (zonder witruimte aan het eind), een speckop als Nederlandse kop (D2, AC-12) en elk R-id
+ * in de Nederlandse vorm van zijn voorvoegsel (D26, AC-42). @param {string} text
+ */
 function kopset(text) {
-  return new Set([...text.matchAll(KOPREGEL)].map(([regel]) => canonicalHeadingLine(regel.trimEnd())));
+  return new Set([...text.matchAll(KOPREGEL)].map(([regel]) => canonicalHeadingLine(nederlandseRids(regel.trimEnd()))));
 }
 
 /**
