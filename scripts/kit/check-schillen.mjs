@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
+import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 
 const RECEPT = 'zie docs/gouden-pad.md, sectie "Een tweede schil"';
 const UI_DIRS = ['src/core/web/ui/', 'src/web/ui/'];
@@ -339,10 +340,21 @@ function zonderRegel(/** @type {string} */ tekst) {
   return regel ? tekst.slice(0, dubbelepunt) : tekst;
 }
 
-/** De tekst van de sectie "## Een tweede schil" tot de volgende kop van niveau 2, of null. */
-function sectie(/** @type {string} */ tekst) {
+// The section heading in Dutch or English from the shared word table (spec english-conversion-expand, deel J).
+const SECTIEKOPPEN = conceptOf('shellHeading')
+  .pairs.flat()
+  .map((woord) => `## ${woord}`);
+
+/**
+ * De tekst van de sectie "## Een tweede schil" (of "## A second shell") tot de volgende kop van niveau 2, of null. Both
+ * headings at once is an error (D23).
+ * @param {string} tekst @returns {string | null | { beide: string[] }}
+ */
+function sectie(tekst) {
   const regels = tekst.split('\n');
-  const start = regels.findIndex((regel) => regel.trim() === '## Een tweede schil');
+  const gevonden = SECTIEKOPPEN.filter((kop) => regels.some((regel) => regel.trim() === kop));
+  if (gevonden.length > 1) return { beide: gevonden };
+  const start = regels.findIndex((regel) => SECTIEKOPPEN.includes(regel.trim()));
   if (start === -1) return null;
   const rest = regels.slice(start + 1);
   const eind = rest.findIndex((regel) => regel.startsWith('## '));
@@ -356,6 +368,8 @@ export function receptFouten(root = '.') {
   /** @type {string[]} */
   const fouten = [];
   if (tekst === null) fouten.push('docs/gouden-pad.md: sectie "## Een tweede schil" ontbreekt');
+  else if (typeof tekst !== 'string')
+    fouten.push(`docs/gouden-pad.md: heading "${SECTIEKOPPEN.join('" and "')}" both present`);
   else {
     for (const verwijzing of VERWIJZINGEN) {
       if (!tekst.includes(verwijzing))

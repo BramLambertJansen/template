@@ -1,0 +1,20 @@
+{
+  "notes": {
+    "dutch": "Voeg eerst in een eigen PR SLEUTEL-0.3.0 toe aan .claude/gates.json.",
+    "english": "Add first in its own PR SLEUTEL-0.3.0 to .claude/gates.json.",
+    "plain": "Voer NOTITIE-0.3.0 uit.",
+    "wrappedEnglish": "First in its own\n  PR: set SLEUTEL-0.4.0.",
+    "wrappedEnglishLine": "- First in its own PR: set SLEUTEL-0.4.0.",
+    "nearMiss": [
+      "Add first in an own PR SLEUTEL-0.3.0 to .claude/gates.json.",
+      "Add first in its own pull request SLEUTEL-0.3.0 to .claude/gates.json.",
+      "Voeg eerst in eigen PR SLEUTEL-0.3.0 toe aan .claude/gates.json."
+    ]
+  },
+  "headings": { "before": "Vóór de merge (eigen PR):", "after": "Na de merge:" },
+  "fragment": "---\nsoort: {{kind}}\n---\n\n- Wijziging.\n{{update}}",
+  "update": "\n{{heading}}\n\n- Doe iets.\n",
+  "updateHeadings": { "dutch": "### Bij een update", "english": "### When updating" },
+  "nearMissUpdateHeadings": ["### When Updating", "### While updating", "## When updating"],
+  "countLine": "Wachtend op een release: {{total}} fragmenten, waarvan {{withNote}} met \"Bij een update\"."
+}

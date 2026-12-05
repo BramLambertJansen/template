@@ -2,6 +2,7 @@
 // `permissions.allow`, `ask` en `deny` in .claude/settings.json. Aangeroepen vanuit `docsViolations` (check-docs.mjs).
 
 import { adrStatus } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { canonical, escape, readWords } from '../../rails/hooks/lib/bilingual.mjs';
 import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
@@ -20,11 +21,21 @@ const BEREIK = [
 const ADR = /^docs\/(?:template\/)?adr\//;
 // An ADR that is proposed or accepted, in Dutch or English (spec english-conversion-expand/AC-8).
 const ADR_GELDIG = new Set(['voorgesteld', 'geaccepteerd']);
-const CLAIM = /(?<![\p{L}\p{N}_-])zonder\s+prompt(?![\p{L}\p{N}_-])/giu;
-const HOOKZIN = /(?<![\p{L}\p{N}_-])(?:rolhek|hooks?)(?![\p{L}\p{N}_-])/iu;
+/**
+ * The Dutch word of `noPrompt` and its English word as a regex group source, any run of whitespace between the words
+ * (spec english-conversion-expand, deel J: the claim words come from the shared word table).
+ * @param {string} dutch
+ */
+const woorden = (dutch) =>
+  `(?:${readWords('noPrompt')
+    .filter((woord) => canonical('noPrompt', woord) === dutch)
+    .map((woord) => woord.split(' ').map(escape).join('\\s+'))
+    .join('|')})`;
+const CLAIM = new RegExp(`(?<![\\p{L}\\p{N}_-])${woorden('zonder prompt')}(?![\\p{L}\\p{N}_-])`, 'giu');
+const HOOKZIN = new RegExp(`(?<![\\p{L}\\p{N}_-])(?:${woorden('rolhek')}|hooks?)(?![\\p{L}\\p{N}_-])`, 'iu');
 const ZINSGRENS = /;|[.!?](?=\s)|\n[ \t]*\n/g;
 // Scheiding binnen een opsomming: komma, "en", "of" en witruimte, maar geen witregel (die eindigt de alinea).
-const SCHEIDING = /^(?:[ \t,]|\n(?![ \t]*\n)|\ben\b|\bof\b)*$/;
+const SCHEIDING = new RegExp(`^(?:[ \\t,]|\\n(?![ \\t]*\\n)|\\b${woorden('en')}\\b|\\b${woorden('of')}\\b)*$`);
 const COMMANDO = /^[a-z]\S*\s+\S/;
 
 /** @param {unknown} waarde @param {string} sleutel @returns {unknown} */

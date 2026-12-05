@@ -48,7 +48,7 @@ function words(text) {
 
 // Words in a Dutch code span of the glossary that are technical or English, not Dutch: file extensions, tool names and
 // English words that the glossary quotes as they are.
-const NOT_DUTCH = new Set(['az', 'za', 'claude', 'door', 'gates', 'json', 'mjs', 'pnpm', 'prompts', 'toe']);
+const NOT_DUTCH = new Set(['az', 'za', 'claude', 'door', 'gates', 'json', 'mjs', 'pnpm', 'prompts', 'toe', 'update']);
 
 /** The words of the code spans of a cell: three letters or more, or a whole span. @param {string} cell */
 const spanWords = (cell) =>

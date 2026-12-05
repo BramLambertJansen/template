@@ -387,6 +387,11 @@
       "class": "github"
     },
     {
+      "literal": "## Bevindingen",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "report"
+    },
+    {
       "literal": "Runnerbewijs:",
       "file": "rails/hooks/lib/werkstraat.mjs",
       "class": "report"
@@ -497,28 +502,8 @@
       "class": "cli"
     },
     {
-      "literal": "(?<![\\p{L}\\p{N}_-])(?:nooit|weigert|weigeren|verboden|dicht)(?![\\p{L}\\p{N}_-])",
-      "file": "scripts/kit/recept-rolhek.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\\|\\s*Taak\\s*\\|\\s*Lokaal\\s*\\|\\s*Cloud\\s*\\|\\s*$",
-      "file": "scripts/kit/recepten.mjs",
-      "class": "document"
-    },
-    {
       "literal": "\\bleespad\\b[^\\n]*?\\d+(?:[.,]\\d+)?\\s*KB\\b",
       "file": "scripts/kit/roadmap-herijking.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "eerst\\s+in\\s+een\\s+eigen\\s+PR",
-      "file": "scripts/kit/template-status.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "(?<![\\p{L}\\p{N}_-])zonder\\s+prompt(?![\\p{L}\\p{N}_-])",
-      "file": "scripts/kit/zonder-prompt.mjs",
       "class": "document"
     },
     {
@@ -2102,11 +2087,6 @@
       "class": "document"
     },
     {
-      "literal": "geschrapt:\\s*(.*)$",
-      "file": "scripts/kit/normen.mjs",
-      "class": "document"
-    },
-    {
       "literal": "geen geldige JSON",
       "file": "scripts/kit/onderdrukkingen.mjs",
       "class": "document"
@@ -2492,11 +2472,6 @@
       "class": "document"
     },
     {
-      "literal": "---\\nsoort:[ \\t]*([^\\n]*)\\n---(?:\\n|$)",
-      "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--datum",
       "file": "scripts/kit/template-release.mjs",
       "class": "cli"
@@ -2572,11 +2547,6 @@
       "class": "document"
     },
     {
-      "literal": "(?<![\\p{L}\\p{N}_-])(?:rolhek|hooks?)(?![\\p{L}\\p{N}_-])",
-      "file": "scripts/kit/zonder-prompt.mjs",
-      "class": "document"
-    },
-    {
       "literal": "⚠ open",
       "file": "scripts/kit/check-new-resource.mjs",
       "class": "document"
@@ -2590,11 +2560,6 @@
       "literal": "hard",
       "file": "scripts/kit/schaduw.mjs",
       "class": "config"
-    },
-    {
-      "literal": "\\ben\\b|\\bof\\b",
-      "file": "scripts/kit/zonder-prompt.mjs",
-      "class": "document"
     },
     {
       "literal": "INSTELLINGEN_ONLEESBAAR",
@@ -4157,6 +4122,201 @@
       "class": "document"
     },
     {
+      "literal": "Bij een update",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Een tweede schil",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Eigen commando's en valkuilen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Fundering",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Lokaal",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Nieuwe app starten",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Provider en host",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Taak",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "dicht",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "documentatie",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eerst in een eigen PR",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "en",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geschrapt:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "idem",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "nooit",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rolhek",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toegevoegd",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verboden",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verwijderd",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "weigeren",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "weigert",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "<commando>",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Lokaal",
+      "file": "scripts/kit/recepten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Taak",
+      "file": "scripts/kit/recepten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Vóór de merge (eigen PR):",
+      "file": "scripts/kit/template-status.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "en",
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rolhek",
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zonder prompt",
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "of",
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gewijzigd",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "opgelost",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zonder prompt",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "en",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "en",
+      "file": "scripts/kit/check-docs-drift.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Een tweede schil",
+      "file": "scripts/kit/check-schillen.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "en",
+      "file": "scripts/kit/template-release.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "of",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "of",
+      "file": "rails/hooks/lib/testteller.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "of",
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "class": "document"
+    },
+    {
       "literal": "Bevindingen",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "report"
@@ -4185,11 +4345,6 @@
       "literal": "Schaduw",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
-    },
-    {
-      "literal": "## Bevindingen",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "report"
     }
   ]
 }

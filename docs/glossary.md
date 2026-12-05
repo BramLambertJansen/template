@@ -108,6 +108,16 @@ confirms them with the merge. A term that is still open when its phase starts go
 | verplicht | mandatory |
 | `Hoe (geen norm)` | `How (not a norm)` |
 | test comment `GEWIJZIGD` / `AC-tekst klopt` | `CHANGED` / `AC text holds` |
+| changelog fragment key `soort:` | `kind:` |
+| fragment kinds `toegevoegd`, `gewijzigd`, `opgelost`, `verwijderd`, `documentatie` | `added`, `changed`, `fixed`, `removed`, `documentation` |
+| changelog heading `Bij een update` | `When updating` |
+| update note `eerst in een eigen PR` | `first in its own PR` |
+| normen list target `geschrapt:` | `dropped:` |
+| recipe card columns `Taak`, `Lokaal`, cell `idem` | `Task`, `Local`, cell `same` |
+| refusal words `weigert`, `weigeren`, `verboden`, `dicht` | `refuses`, `refuse`, `forbidden`, `closed` |
+| claim words `zonder prompt`, `rolhek`, separators en, of | `without a prompt`, `role gate`, separators and, or |
+| golden-path heading `Een tweede schil` | `A second shell` |
+| README headings `Wat de app is`, `Rollen`, `Provider en host`, `Nieuwe app starten`, `Fundering`, `Eigen commando's en valkuilen` | `What the app is`, `Roles`, `Provider and host`, `Starting a new app`, `Foundation`, `Own commands and pitfalls` |
 | norm words `mag niet` / `uitsluitend` | `may not` / `exclusively` |
 | column `app.roles.beheer`, parameter `p_beheer` | `app.roles.counts_as_admin`, `p_counts_as_admin` |
 | functions `has_counted_beheer`, `roles_keep_one_beheer` | `has_counted_admin`, `roles_keep_one_admin` |
