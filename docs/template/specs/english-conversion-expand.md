@@ -73,7 +73,7 @@ and most future-proof for the framework and the template; the merge of this corr
     `test/scripts/browser-worker-budget.test.ts`, `test/hooks/melding.test.ts`, `test/rails/meting-overzicht.test.ts`,
     `test/rails/leesbudget.test.ts`, `test/rails/expand-config.test.ts`, `test/hooks/expand-reports.test.ts`,
     `test/rails/meting-per-rol.test.ts`, `test/rails/meting-volume.test.ts` and every other test the tester's grep for
-    these five names finds;
+    these five names finds when it writes the tests; a further test found later goes to the owner;
   - deel K: `test/scripts/ratchet-modules-los.test.ts` gets the `old-rids` channel (AC-29), as deel A did for
     `bilingual-table`;
   - deel K: the tests that read a rulebook id or assert an R-id inside a code message read it through
@@ -351,7 +351,7 @@ n.v.t. — no database and no migration. Repository files:
     `App-template` is a name and gets no pair.
   - deel L: environment names (`config-key`) `GATE_WEINIG_GEHEUGEN`/`GATE_LOW_MEMORY`, `METING_DIR`/`METRICS_DIR`,
     `METING_GH`/`METRICS_GH`, `METING_GH_TIMEOUT_MS`/`METRICS_GH_TIMEOUT_MS` (glossary `meting` → `metrics`); no new
-    word for `check-schillen`, which reuses `shellHeading`; `factsStart` (`phrase`) `Begin met de feiten`/`Start with
+    word for `check-schillen`, which reuses `shellHeading`; `factsStart` (`field`) `Begin met de feiten`/`Start with
     the facts`, `Begin met taakrelevante feiten`/`Start with task-relevant facts`.
 - `test/scripts/fixtures/english-conversion/expand/deel-<letter>/` (each part): fixtures per part, Dutch and English.
 
@@ -807,8 +807,8 @@ Deel L — gaps of the phase 2 audit
   `scripts/kit/meting.mjs`, `scripts/kit/bewaking.mjs`, `rails/hooks/lib/meting.mjs`, `rails/hooks/lib/bilingual.mjs`,
   `.kit/rename-map.json`, `docs/glossary.md`, `docs/english-conversion.md` (the deel L line and the two shared bullets,
   D19), the tests of D17, and the English names next to the Dutch ones in `docs/operations/agent-doorloop.md` and
-  `docs/ENVIRONMENT.md` (R-WERK-15). The Dutch literals stay in the readers as the Dutch side of their pairs, in
-  comments and in messages, so their entries in `.kit/parser-keywords.json` stay valid; `node scripts/kit/parser-keywords.mjs --write` settles any entry the build moves.
+  `docs/ENVIRONMENT.md` (R-WERK-15). The Dutch side of each pair lives in `bilingual.mjs`; the Dutch literals that stay in
+  the readers are in comments and messages, so their entries in `.kit/parser-keywords.json` stay valid; `node scripts/kit/parser-keywords.mjs --write` settles any entry the build moves.
 - Not touched: `.claude/settings.json`, `.claude/gates.json`, `.claude/hooks/**`, `.claude/skills/**`, `.github/**`,
   `package.json`, `scripts/kit/gates.mjs`, `.claude/decisions.json`.
 - `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`, permission tests: n.v.t. — no database or
