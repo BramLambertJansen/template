@@ -1054,10 +1054,19 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags'
   const [checkDutch, checkEnglish] = pair('newAppFlags', 2);
   const free = { NIEUWE_APP_BEZETTE_POORTEN: '' };
 
-  /** What a result file says about the run, without the time and the head. */
-  const summary = (dir: string, command: string): unknown => {
-    const { commando, uitslag, dryRun, stappen } = leesResultaat(dir, command);
-    return { commando, uitslag, dryRun, stappen };
+  /** The fixture's own template commit, full and short: its SHA depends on the clock, so two fixtures can differ. */
+  const templateShas = (fx: { template: string }): string[] => [
+    git(fx.template, 'rev-parse', 'HEAD'),
+    git(fx.template, 'rev-parse', '--short', 'HEAD'),
+  ];
+  const maskShas = (text: string, shas: string[]): string =>
+    shas.reduce((rest, sha) => rest.split(sha).join('<template-sha>'), text);
+
+  /** What a result file says about the run, without the time and the head; the template SHA is masked. */
+  const summary = (fx: { repo: string; template: string }, command: string): unknown => {
+    const { commando, uitslag, dryRun, stappen } = leesResultaat(fx.repo, command);
+    const masked = maskShas(JSON.stringify({ commando, uitslag, dryRun, stappen }), templateShas(fx));
+    return JSON.parse(masked);
   };
 
   test('english-conversion-expand/AC-35: ports then db-proof find .template/nieuwe-app-poorten.json, and write the Dutch result files', () => {
@@ -1077,7 +1086,7 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags'
     expect(proof.status, proof.uit).toBe(0);
     expect(leesResultaat(fx.repo, proofDutch).commando).toBe(proofDutch);
     expect(new Set(psqlLog(fx).map((line) => line.poort))).toStrictEqual(new Set([String(pg)]));
-    expect(summary(fx.repo, proofDutch)).toStrictEqual(summary(control.repo, proofDutch));
+    expect(summary(fx, proofDutch)).toStrictEqual(summary(control, proofDutch));
   });
 
   test('english-conversion-expand/AC-19: connect gives the same result as koppel', () => {
@@ -1085,8 +1094,8 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags'
     const dutch = nieuweAppDraai(control, [connectDutch]);
     const english = nieuweAppDraai(fx, [connectEnglish]);
     expect(english.status, english.uit).toBe(dutch.status);
-    expect(english.stdout).toBe(dutch.stdout);
-    expect(summary(fx.repo, connectDutch)).toStrictEqual(summary(control.repo, connectDutch));
+    expect(maskShas(english.stdout, templateShas(fx))).toBe(maskShas(dutch.stdout, templateShas(control)));
+    expect(summary(fx, connectDutch)).toStrictEqual(summary(control, connectDutch));
   });
 
   test('english-conversion-expand/AC-19: repo-settings with --check and repo-instellingen with --controleer give the same result', () => {
@@ -1096,8 +1105,8 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags'
     const dutch = nieuweAppDraai(control, [settingsDutch, '--repo', CASES.newApp.repo, checkDutch]);
     const english = nieuweAppDraai(fx, [settingsEnglish, '--repo', CASES.newApp.repo, checkEnglish]);
     expect(english.status, english.uit).toBe(dutch.status);
-    expect(english.stdout).toBe(dutch.stdout);
-    expect(summary(fx.repo, settingsDutch)).toStrictEqual(summary(control.repo, settingsDutch));
+    expect(maskShas(english.stdout, templateShas(fx))).toBe(maskShas(dutch.stdout, templateShas(control)));
+    expect(summary(fx, settingsDutch)).toStrictEqual(summary(control, settingsDutch));
     expect(existsSync(path.join(fx.repo, '.template', `nieuwe-app-${settingsEnglish}.json`))).toBe(false);
   });
 
