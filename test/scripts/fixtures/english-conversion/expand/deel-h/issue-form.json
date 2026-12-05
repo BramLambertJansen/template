@@ -1,0 +1,34 @@
+{
+  "headings": [
+    ["Soort", "Kind"],
+    ["Bron", "Source"],
+    ["Kosten", "Cost"],
+    ["Generieke reproductie", "Generic reproduction"],
+    ["Voorstel voor de plek", "Proposed place"],
+    ["Onderbouwing", "Rationale"],
+    ["Template-SHA van de app", "Template SHA of the app"],
+    ["Eerder", "Earlier"]
+  ],
+  "kinds": [
+    ["Doorgeglipte fout", "Missed error"],
+    ["Herhaald handwerk", "Repeated manual work"],
+    ["Onduidelijke instructie", "Unclear instruction"]
+  ],
+  "values": {
+    "Soort": "Doorgeglipte fout",
+    "Bron": "PR 1",
+    "Kosten": "3 rounds",
+    "Generieke reproductie": "steps",
+    "Voorstel voor de plek": "Check",
+    "Onderbouwing": "",
+    "Template-SHA van de app": "0123456789abcdef0123456789abcdef01234567",
+    "Eerder": ""
+  },
+  "issueNumber": 4242,
+  "bothPresent": [
+    ["Soort", "Kind", "Missed error"],
+    ["Onderbouwing", "Rationale", "Because"]
+  ],
+  "unknownKind": "Not a kind",
+  "shrinkValues": { "Voorstel voor de plek": "Schrappen of vereenvoudigen", "Onderbouwing": "Meting: 3 → 1 (x)" }
+}

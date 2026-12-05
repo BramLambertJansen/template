@@ -145,7 +145,8 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
 - [x] Deel G: CLI flags and subcommands (PR 1 role gate, PR 2 scripts). PR 1: the role gate refuses
   `--allow-changes` and reads the reviewer lists in English (`test/hooks/expand-cli-gate.test.ts`). PR 2: every
   script reads its English flags and subcommands through the shared table (`test/scripts/expand-cli.test.ts`).
-- [ ] Deel H: GitHub text (labels stay Dutch).
+- [x] Deel H: GitHub text (labels stay Dutch). The lesson scripts read the English PR-body section, issue form, owner
+  comments and toolchain issue title (`test/scripts/expand-github.test.ts`).
 - [ ] Deel I: hook reports, environment names and agent-read words.
 - [ ] Deel J: generators and the rest of the kit.
 - [ ] Deel K: R-ids.

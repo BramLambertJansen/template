@@ -1,0 +1,28 @@
+{
+  "outdated": {
+    "nl": "achterhaald: reason-x",
+    "en": "outdated: reason-x",
+    "enCapital": "Outdated: reason-x",
+    "enEmpty": "outdated:",
+    "nlEmpty": "achterhaald:"
+  },
+  "duplicate": {
+    "nl": "duplicaat van #7",
+    "en": "duplicate of #7",
+    "enCapital": "Duplicate of #7",
+    "enSelf": "duplicate of #9",
+    "nlSelf": "duplicaat van #9"
+  },
+  "resolved": {
+    "nl": "opgelost: #834, abc1234, ADR 0100",
+    "en": "resolved: #834, abc1234, ADR 0100",
+    "enPrOnly": "resolved: #834",
+    "nlPrOnly": "opgelost: #834",
+    "enEmpty": "resolved:",
+    "enBadItem": "resolved: #834, nonsense"
+  },
+  "issueNumber": 9,
+  "ownerId": 282014853,
+  "otherId": 555,
+  "accounts": [{ "id": 282014853, "login": "owner-login" }]
+}

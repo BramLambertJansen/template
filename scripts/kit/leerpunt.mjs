@@ -1,6 +1,9 @@
 // Leerlus met bewijs (ADR 0078, spec leerlus-bewijs; ADR 0081, spec leerlus-herzien): pure functies voor de issue-check (AC-5, AC-6), de sectie
 // `## Leerpunt` in een PR-beschrijving (AC-1, AC-2, AC-4) en het oordeel over de bewijsruns (AC-3). Zonder dependencies:
 // de workflows draaien dit vanaf main zonder install, net als de guard (alleen `node:`- en relatieve imports).
+// English GitHub text (spec english-conversion-expand, deel H, AC-21/AC-22) is read through the shared word table and
+// mapped to its Dutch form before any comparison (D2): returned values and messages stay Dutch.
+import { alternation, canonical, conceptOf, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 
 /** @typedef {{ label: string, verplicht: boolean, opties: string[] }} Veld */
 /** @typedef {{ nummer: number, trede: string, pad: string | null, reden: string | null, meting: string | null, baseline: string | null, geenBaseline: string | null }} Regel */
@@ -23,6 +26,9 @@ export const GEEN_ANTWOORD = '_No response_';
 export const COMMENT_ONVOLLEDIG = 'Dit leerpunt volgt het sjabloon niet:';
 export const COMMENT_ZONDER_BEWIJS =
   'Gesloten zonder sluitbewijs (ADR 0078): geen gemergde PR met een sectie Leerpunt voor dit issue en geen comment "achterhaald: <reden>".';
+
+/** The Dutch word of a word of the concept, or the word itself (D2). @param {string} naam @param {string} woord */
+const nl = (naam, woord) => canonical(naam, woord) ?? woord;
 
 /** @param {string} waarde */
 function ontquote(waarde) {
@@ -67,6 +73,38 @@ export function bodyKoppen(body) {
   });
 }
 
+/** The issue-form headings whose value is a choice with English options (AC-22), and the concept of those options. */
+const KEUZEWOORDEN = new Map([
+  ['Soort', 'lessonKind'],
+  [KOP_PLEK, 'lessonPlace'],
+]);
+
+/**
+ * The `### ` headings of an issue body with English headings, kind options and place values in their Dutch form (D2);
+ * `bron` keeps the heading as written.
+ * @param {string} body @returns {{ kop: string, waarde: string, bron: string }[]}
+ */
+function canoniekeKoppen(body) {
+  return bodyKoppen(body).map(({ kop, waarde }) => {
+    const dutch = nl('issueFormHeading', kop);
+    const keuze = KEUZEWOORDEN.get(dutch);
+    return { kop: dutch, waarde: keuze === undefined ? waarde : nl(keuze, waarde), bron: kop };
+  });
+}
+
+/**
+ * One error per issue-form heading given in both its Dutch and its English form (D23). The spec message names the issue
+ * (`issue #<n>: …`); the check passes the number, and a caller without one (a unit test) gets `issue: …`.
+ * @param {{ bron: string }[]} koppen @param {number} [nummer] @returns {string[]}
+ */
+function dubbeleKoppen(koppen, nummer) {
+  const bronnen = new Set(koppen.map(({ bron }) => bron));
+  const issue = nummer === undefined ? 'issue' : `issue #${String(nummer)}`;
+  return conceptOf('issueFormHeading')
+    .pairs.filter(([dutch, english]) => bronnen.has(dutch) && bronnen.has(english))
+    .map(([dutch, english]) => `${issue}: heading "### ${dutch}" and "### ${english}" both present`);
+}
+
 /** @param {string} waarde */
 function leeg(waarde) {
   return waarde === '' || waarde === GEEN_ANTWOORD;
@@ -74,11 +112,13 @@ function leeg(waarde) {
 
 /**
  * De fouten van een leerpunt-issue tegen het sjabloon (AC-5): ontbrekende kop, lege verplichte waarde, onbekende waarde in
- * een keuzelijst, verkeerde volgorde. Leeg = het issue klopt.
- * @param {string} body @param {Veld[]} velden @returns {string[]}
+ * een keuzelijst, verkeerde volgorde. Leeg = het issue klopt. English headings and options count as their Dutch form; a
+ * heading in both forms is an error (spec english-conversion-expand, AC-22, D23).
+ * @param {string} body @param {Veld[]} velden @param {number} [nummer] the issue number for the D23 message
+ * @returns {string[]}
  */
-export function toetsBody(body, velden) {
-  const koppen = bodyKoppen(body);
+export function toetsBody(body, velden, nummer) {
+  const koppen = canoniekeKoppen(body);
   const namen = koppen.map(({ kop }) => kop);
   /** @type {string[]} */
   const fouten = [];
@@ -96,7 +136,7 @@ export function toetsBody(body, velden) {
     else if (veld.opties.length > 0 && !leeg(gevonden.waarde) && !veld.opties.includes(gevonden.waarde))
       fouten.push(`onbekende waarde bij ${veld.label}: ${gevonden.waarde}`);
   }
-  return [...fouten, ...onderbouwingFouten(koppen)];
+  return [...dubbeleKoppen(koppen, nummer), ...fouten, ...onderbouwingFouten(koppen)];
 }
 
 /** @param {{ kop: string, waarde: string }[]} koppen @param {string} naam */
@@ -106,8 +146,11 @@ function waardeVan(koppen, naam) {
 
 /** De plek uit een issuebody, of '' (spec leerlus-herzien AC-3). @param {string} body */
 export function plekVan(body) {
-  return waardeVan(bodyKoppen(body), KOP_PLEK);
+  return waardeVan(canoniekeKoppen(body), KOP_PLEK);
 }
+
+/** A rationale part at the start of a line, Dutch or English (`Metrics:`, `Takeover:`, `Fallback:`). */
+const DEEL = new RegExp(`^${alternation('rationalePart')}`);
 
 /**
  * Bij plek `Schrappen of vereenvoudigen` moet `Onderbouwing` per deel een regel `<deel>: <tekst>` hebben, ook na `- ` of
@@ -122,7 +165,8 @@ function onderbouwingFouten(koppen) {
       regel
         .replace(/^\s*(?:[-*]|\d+\.)\s+/, '')
         .replaceAll('**', '')
-        .trim(),
+        .trim()
+        .replace(DEEL, (deel) => nl('rationalePart', deel)),
     );
   const heeft = (/** @type {string} */ deel) =>
     regels.some((regel) => regel.startsWith(`${deel}:`) && regel.slice(deel.length + 1).trim() !== '');
@@ -150,7 +194,16 @@ function keuzeHints(fouten, velden) {
     );
 }
 
-const REGEL = /^\s*[-*]\s+#(\d+):\s*trede\s+(.+?);\s*bewijs\s+(.+?)\s*$/;
+const REGEL = new RegExp(
+  `^\\s*[-*]\\s+#(\\d+):\\s*${pairAlternation('lessonSection', 'trede')}\\s+(.+?);\\s*${pairAlternation('lessonSection', 'bewijs')}\\s+(.+?)\\s*$`,
+);
+/** `## Leerpunt` or `## Lesson`, exactly. */
+const KOP_LEERPUNT = new RegExp(`^##\\s+${pairAlternation('lessonSection', 'Leerpunt')}\\s*$`);
+/** The evidence forms with a value, Dutch or English: `geen test:`, `meting:`, `geen baseline:`. */
+const BEWIJSVORM = (/** @type {string} */ woord) => new RegExp(`^${pairAlternation('lessonEvidence', woord)}\\s*(.*)$`);
+const GEEN_TEST = BEWIJSVORM('geen test:');
+const MET_METING = BEWIJSVORM('meting:');
+const GEEN_BASELINE = BEWIJSVORM('geen baseline:');
 
 /**
  * De regels uit de sectie `## Leerpunt` van een PR-beschrijving (AC-1): `- #<nr>: trede <trede>; bewijs <pad>` of
@@ -159,7 +212,7 @@ const REGEL = /^\s*[-*]\s+#(\d+):\s*trede\s+(.+?);\s*bewijs\s+(.+?)\s*$/;
  */
 export function leesLeerpuntSectie(body) {
   const regels = body.replaceAll('\r\n', '\n').split('\n');
-  const start = regels.findIndex((regel) => /^##\s+Leerpunt\s*$/.test(regel));
+  const start = regels.findIndex((regel) => KOP_LEERPUNT.test(regel));
   if (start === -1) return [];
   /** @type {Regel[]} */
   const uit = [];
@@ -172,14 +225,14 @@ export function leesLeerpuntSectie(body) {
       const v = re.exec(bewijs);
       return v === null ? null : (v[1] ?? '').trim();
     };
-    const reden = vorm(/^geen test:\s*(.*)$/);
-    const meting = vorm(/^meting:\s*(.*)$/);
-    const baseline = vorm(/^baseline:\s*(.*)$/);
-    const geenBaseline = vorm(/^geen baseline:\s*(.*)$/);
+    const reden = vorm(GEEN_TEST);
+    const meting = vorm(MET_METING);
+    const baseline = nederlandseBaseline(vorm(/^baseline:\s*(.*)$/));
+    const geenBaseline = vorm(GEEN_BASELINE);
     const zonderPad = [reden, meting, baseline, geenBaseline].some((waarde) => waarde !== null);
     uit.push({
       nummer: Number(m[1]),
-      trede: (m[2] ?? '').trim(),
+      trede: nl('lessonPlace', (m[2] ?? '').trim()),
       pad: zonderPad ? null : bewijs,
       reden,
       meting,
@@ -236,6 +289,23 @@ function testFout(regel, diff, naam) {
 /** `zonder <a>/3, met <b>/3 (<model>)` (spec gedragsbaseline): de tellingen toetst `baselineFout` apart. */
 const BASELINE = /^zonder\s+([0-3])\/3,\s*met\s+([0-3])\/3\s*\(\s*(\S[^()]*?)\s*\)$/;
 
+/** `zonder`/`without` at the start and `met`/`with` after the comma of a baseline value. */
+const BASELINE_WOORDEN = new RegExp(
+  `^${pairAlternation('lessonEvidence', 'zonder')}(?=\\s)|(?<=,\\s*)${pairAlternation('lessonEvidence', 'met')}(?=\\s)`,
+  'g',
+);
+
+/**
+ * A baseline value with its words in Dutch (D2), each read on its own, so `without 1/3, met 3/3 (m)` reads as
+ * `zonder 1/3, met 3/3 (m)`; a value that does not then have the baseline form stays as written, for the message.
+ * @param {string | null} waarde @returns {string | null}
+ */
+function nederlandseBaseline(waarde) {
+  if (waarde === null) return null;
+  const dutch = waarde.replace(BASELINE_WOORDEN, (woord) => nl('lessonEvidence', woord));
+  return BASELINE.test(dutch) ? dutch : waarde;
+}
+
 /** @param {string} pad */
 function isTekstpad(pad) {
   return TEKSTBESTANDEN.includes(pad) || TEKSTPADEN.some((map) => pad.startsWith(map));
@@ -263,7 +333,14 @@ function baselineFout(regel, diff, naam) {
 }
 
 const SCENARIO_LABELS = ['Prompt', 'Beginstand', 'Criterium'];
-const RUNREGEL = /^(zonder|met)\s+([1-3]):\s*(ja|nee)\s*[—–-]\s*\S.*$/i;
+/** `Prompt:` is the same in both languages; `Start state:` and `Criterion:` read as `Beginstand:` and `Criterium:`. */
+const LABEL = new RegExp(`^(Prompt:|${alternation('lessonScenario')})\\s*(.*)$`);
+const RUNSOORT = `${pairAlternation('lessonEvidence', 'zonder')}|${pairAlternation('lessonEvidence', 'met')}`;
+const RUNANTWOORD = `${pairAlternation('lessonEvidence', 'ja')}|${pairAlternation('lessonEvidence', 'nee')}`;
+const RUNREGEL = new RegExp(`^(${RUNSOORT})\\s+([1-3]):\\s*(${RUNANTWOORD})\\s*[—–-]\\s*\\S.*$`, 'i');
+const RUNSTART = new RegExp(`^(?:${RUNSOORT})\\s+\\d`, 'i');
+/** The Dutch run word of a run-line word in any case (`Without` → `zonder`, `yes` → `ja`). @param {string | undefined} woord */
+const runWoord = (woord) => nl('lessonEvidence', (woord ?? '').toLowerCase());
 
 /** Een regel zonder opsommingsteken, nummer of `**` (zoals `onderbouwingFouten`). @param {string} regel */
 function kaal(regel) {
@@ -279,7 +356,7 @@ function kaal(regel) {
  */
 function scenarioBlok(body, nummer) {
   const regels = body.replaceAll('\r\n', '\n').split('\n');
-  const start = regels.findIndex((regel) => /^##\s+Leerpunt\s*$/.test(regel));
+  const start = regels.findIndex((regel) => KOP_LEERPUNT.test(regel));
   if (start === -1) return null;
   const sectie = regels.slice(start + 1);
   const eind = sectie.findIndex((regel) => /^#{1,2}\s/.test(regel));
@@ -300,11 +377,11 @@ function legeLabels(blok) {
   const waarden = new Map();
   let huidig = '';
   for (const regel of blok) {
-    const label = /^(Prompt|Beginstand|Criterium):\s*(.*)$/.exec(regel);
+    const label = LABEL.exec(regel);
     if (label !== null) {
-      huidig = label[1] ?? '';
+      huidig = nl('lessonScenario', label[1] ?? '').slice(0, -1);
       waarden.set(huidig, label[2] ?? '');
-    } else if (/^(zonder|met)\s+\d/i.test(regel)) huidig = '';
+    } else if (RUNSTART.test(regel)) huidig = '';
     else if (huidig !== '') waarden.set(huidig, `${waarden.get(huidig) ?? ''} ${regel}`);
   }
   return SCENARIO_LABELS.filter((label) => (waarden.get(label) ?? '').trim() === '');
@@ -315,13 +392,14 @@ function legeLabels(blok) {
  * @param {string[]} blok @returns {{ zonder: number, met: number } | null}
  */
 function runTellingen(blok) {
-  const kandidaten = blok.filter((regel) => /^(zonder|met)\s+\d/i.test(regel));
+  const kandidaten = blok.filter((regel) => RUNSTART.test(regel));
   const runs = kandidaten.map((regel) => RUNREGEL.exec(regel));
   if (kandidaten.length !== 6 || runs.some((m) => m === null)) return null;
-  const sleutels = new Set(runs.map((m) => `${(m?.[1] ?? '').toLowerCase()} ${m?.[2] ?? ''}`));
+  // One run in both languages (`zonder 1:` and `without 1:`) is one key twice: the Dutch duplicate error (AC-21).
+  const sleutels = new Set(runs.map((m) => `${runWoord(m?.[1])} ${m?.[2] ?? ''}`));
   if (sleutels.size !== 6) return null;
   const ja = (/** @type {string} */ soort) =>
-    runs.filter((m) => (m?.[1] ?? '').toLowerCase() === soort && (m?.[3] ?? '').toLowerCase() === 'ja').length;
+    runs.filter((m) => runWoord(m?.[1]) === soort && runWoord(m?.[3]) === 'ja').length;
   return { zonder: ja('zonder'), met: ja('met') };
 }
 
@@ -509,6 +587,9 @@ export function vanEigenaar(ids, comment) {
   return ids !== null && typeof comment.id === 'number' && ids.has(comment.id);
 }
 
+/** `achterhaald: <reden>` or `outdated: <reden>` (spec english-conversion-expand, AC-22), in any case. */
+const ACHTERHAALD = new RegExp(`^\\s*${pairAlternation('ownerComment', 'achterhaald:')}\\s*\\S`, 'i');
+
 /**
  * Het sluitoordeel (AC-6): gemergde PR die het issue sluit met een regel voor dit nummer in `## Leerpunt`, of een comment
  * `achterhaald: <reden>` van een eigenaaraccount uit `accounts` (AC-22).
@@ -522,7 +603,7 @@ export function sluitOordeel(nummer, { prs, comments, accounts }) {
   );
   if (metBewijs) return 'bewijs';
   const ids = eigenaarIds(accounts);
-  const achterhaald = comments.some((c) => /^\s*achterhaald:\s*\S/i.test(c.body) && vanEigenaar(ids, c));
+  const achterhaald = comments.some((c) => ACHTERHAALD.test(c.body) && vanEigenaar(ids, c));
   return achterhaald ? 'achterhaald' : 'zonder-bewijs';
 }
 

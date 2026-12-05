@@ -1,0 +1,10 @@
+{
+  "nl": "Toolchain: achterstand of volgende major",
+  "en": "Toolchain: backlog or next major",
+  "botLogin": "github-actions[bot]",
+  "otherLogin": "someone-else",
+  "repo": "owner/repo",
+  "day": "2026-12-04",
+  "messages": ["Node is behind"],
+  "issueNumber": 9
+}
