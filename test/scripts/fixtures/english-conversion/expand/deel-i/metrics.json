@@ -1,0 +1,7 @@
+{
+  "session": "s-1",
+  "branch": "feat-x",
+  "time": "2026-12-01T10:00:00.000Z",
+  "dutch": { "shadowEvent": "Schaduw", "mainRole": "hoofdsessie" },
+  "english": { "shadowEvent": "Shadow", "mainRole": "main-session" }
+}

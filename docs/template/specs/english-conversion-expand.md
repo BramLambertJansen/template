@@ -636,7 +636,7 @@ Deel I — hook reports and agent-read words
   `approved subject to runner checks`, when the stop hook of `rails/hooks/lib/werkstraat.mjs` reads it, then it gives
   the same result as for `## Bevindingen`, `Runnerbewijs: … groen op …` and `goedgekeurd onder voorbehoud van
   runnerchecks`; these three are the only report forms parsed at stop, each read as a whole-line form in one language
-  (`Runner evidence: … groen op …` is not read). Toets: `test/hooks/expand-reports.test.ts` (nieuw)
+  (`Runner evidence: … groen op …` is not read). Toets: `test/hooks/expand-reports.test.ts`
 - **english-conversion-expand/AC-25** — Given metrics records with `Schaduw` or `hoofdsessie` and the English
   `Shadow` or `main-session`, when `scripts/kit/meting.mjs` and `scripts/kit/meting-schaduw.mjs` read them and
   `schaduwRegel` in `rails/hooks/lib/meting.mjs` checks a payload, then they give the same result and output with the
@@ -645,7 +645,7 @@ Deel I — hook reports and agent-read words
   too, is the error `environment: "KIT_MELDING" and "KIT_NOTIFY" both set`, which `melding` writes to stderr while it
   sends nothing. `RAILS_ANKER` stays the only anchor name that `rails/hooks/lib/objecten.mjs`,
   `rails/hooks/lib/toolchain-herstel.mjs` and `rails/hooks/lib/check-env.mjs` read; a set `RAILS_ANCHOR` changes
-  nothing (D25). Toets: `test/hooks/expand-reports.test.ts` (nieuw)
+  nothing (D25). Toets: `test/hooks/expand-reports.test.ts`
 
 Deel J — generators and the rest of the kit
 
