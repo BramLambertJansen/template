@@ -219,10 +219,16 @@ export function inKooi(commando, { werkmap, env = {}, timeout = STANDAARD_TIMEOU
 async function main(ruw) {
   try {
     const { dutchFlags, refuseBothNames } = await import('../../rails/hooks/lib/bilingual.mjs');
-    // kooi refuses a repeated flag, so also a boolean flag under both names (D23), before the proof can start.
+    // kooi refuses a repeated flag (`--proef` stands alone, a second `--streng` is not `--werkmap`), so it also refuses
+    // a boolean flag under both names (D23), before the proof can start.
     refuseBothNames('kooi.mjs', ruw, ['sandboxCageFlags']);
     const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);
+    const gebruik = 'gebruik: node scripts/kit/kooi.mjs --proef | [--streng] --werkmap <map> -- <commando>';
     if (argv[0] === '--proef') {
+      if (argv.length !== 1) {
+        console.error(gebruik);
+        return 2;
+      }
       eisKooi();
       console.log('✓ kooi: de proef schermt af');
       return 0;
@@ -231,7 +237,7 @@ async function main(ruw) {
     const rest = streng ? argv.slice(1) : argv;
     const scheiding = rest.indexOf('--');
     if (rest[0] !== '--werkmap' || rest[1] === undefined || scheiding !== 2 || rest.length < 4) {
-      console.error('gebruik: node scripts/kit/kooi.mjs --proef | [--streng] --werkmap <map> -- <commando>');
+      console.error(gebruik);
       return 2;
     }
     const r = inKooi(rest.slice(3).join(' '), { werkmap: rest[1], streng });

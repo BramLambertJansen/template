@@ -49,16 +49,12 @@ export function checkProgress(checks, required) {
 const VLAGGEN = ['--watch', '--zonder-werkmap'];
 
 /**
- * De vlaggen met `--without-worktree` als `--zonder-werkmap` (spec english-conversion-expand, AC-19); beide namen samen
- * telt als de dubbele vlag die de gebruiksfout al weigert: `null`.
- * @param {string[]} flags @returns {string[] | null}
+ * The flags with `--without-worktree` as `--zonder-werkmap` (spec english-conversion-expand, AC-19). Both names together
+ * become the Dutch flag twice (D23), which the duplicate check of argumentsFor refuses as today.
+ * @param {string[]} flags @returns {string[]}
  */
 function vlaggenNederlands(flags) {
-  try {
-    return dutchFlags('pr-verify.mjs', flags, ['prVerifyFlags']);
-  } catch {
-    return null;
-  }
+  return dutchFlags('pr-verify.mjs', flags, ['prVerifyFlags']);
 }
 
 /**
@@ -72,7 +68,6 @@ export function argumentsFor(args, cloud) {
   const [number, ...ruw] = args;
   const flags = vlaggenNederlands(ruw);
   if (
-    flags === null ||
     !/^[1-9]\d*$/.test(number ?? '') ||
     args.length > 3 ||
     flags.some((flag) => !VLAGGEN.includes(flag)) ||

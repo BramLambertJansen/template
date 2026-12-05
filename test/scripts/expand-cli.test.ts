@@ -474,14 +474,16 @@ describe('english-conversion-expand/AC-19: codeowners.mjs --schrijf', () => {
     expect(existsSync(path.join(dirs[2] ?? '', file))).toBe(false);
   });
 
-  test('english-conversion-expand/AC-19: --schrijf and --write together behave as --schrijf alone (D23), without a stack trace', () => {
-    const [control, both, reversed] = [[writeDutch], [writeDutch, writeEnglish], [writeEnglish, writeDutch]].map(
-      (args) => {
-        const dir = copyRoot();
-        const out = codeowners(dir, args);
-        return { out, written: existsSync(path.join(dir, '.github/CODEOWNERS')) };
-      },
-    );
+  test('english-conversion-expand/AC-19: --schrijf and --write together behave as --schrijf given twice (D23), without a stack trace', () => {
+    const [control, both, reversed] = [
+      [writeDutch, writeDutch],
+      [writeDutch, writeEnglish],
+      [writeEnglish, writeDutch],
+    ].map((args) => {
+      const dir = copyRoot();
+      const out = codeowners(dir, args);
+      return { out, written: existsSync(path.join(dir, '.github/CODEOWNERS')) };
+    });
     expect(control?.out.status, control?.out.stderr).toBe(0);
     expect(control?.written).toBe(true);
     for (const result of [both, reversed]) {
@@ -1608,6 +1610,28 @@ describe('english-conversion-expand/AC-19: kooi.mjs --werkmap, --streng and --pr
     const result = cage(['--unknown-flag']);
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('gebruik: node scripts/kit/kooi.mjs');
+  });
+
+  // kooi refuses a repeated flag, so it refuses both names as well (D23); the Dutch repeat is the control. The two `--proef`
+  // tests below would start the proof on a reader that accepts the extra argument, so they assert the refusal and no proof.
+  test('english-conversion-expand/AC-19: --streng twice is refused with exit 2 (control for --streng and --strict, D23)', () => {
+    const result = cage([strictDutch, strictDutch, workDutch, ROOT, '--', 'true']);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('gebruik: node scripts/kit/kooi.mjs');
+  });
+
+  test('english-conversion-expand/AC-19: --proef twice is refused with the usage line and exit 2, no proof runs (control for --proef and --trial, D23)', () => {
+    const result = cage([trialDutch, trialDutch]);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('gebruik: node scripts/kit/kooi.mjs --proef | ');
+    expect(result.stdout).not.toContain('de proef schermt af');
+  });
+
+  test('english-conversion-expand/AC-19: --proef stands alone, anything after it is refused with exit 2 before the proof', () => {
+    const result = cage([trialDutch, '--unknown-flag']);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('gebruik: node scripts/kit/kooi.mjs --proef | ');
+    expect(result.stdout).not.toContain('de proef schermt af');
   });
 
   // `--proef` runs the bubblewrap self-test, so the English name is pinned in the source instead of run (as for --bewaar).
