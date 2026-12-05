@@ -567,11 +567,18 @@ describe('english-conversion-expand/AC-19: gate-fast.mjs and check-new-resource.
 describe('english-conversion-expand/AC-19: new-resource.mjs --rollen', () => {
   const [rolesDutch, rolesEnglish] = pair('newResourceFlags', 0);
   const name = CASES.newResource.name;
-  /** An empty directory: without a spec the generator is in its first phase and `--rollen` is refused, which changes nothing. */
-  const run = (args: string[]): Out =>
-    node(script('scripts/kit/new-resource.mjs'), [name, ...args, '--dry-run'], {
-      cwd: ROOT,
-    });
+  /**
+   * A bare directory, never the repo root (the generator works on its cwd, and the CI job check:new-resource has already
+   * generated this very resource there): it holds only the files the collision check reads, so without a spec the generator
+   * is in its first phase and `--rollen` is refused, which changes nothing.
+   */
+  const run = (args: string[]): Out => {
+    const dir = tmp('expand-cli-new-resource-');
+    write(dir, 'src/shared/permissions.ts', 'export const permissions = {};\n');
+    write(dir, 'src/web/copy/ui.ts', 'export const copy = {};\n');
+    mkdirSync(path.join(dir, 'db/migrations'), { recursive: true });
+    return node(script('scripts/kit/new-resource.mjs'), [name, ...args, '--dry-run'], { cwd: dir });
+  };
 
   test('english-conversion-expand/AC-19: --rollen and --roles give the same result', () => {
     const control = run([rolesDutch, CASES.newResource.roles]);
