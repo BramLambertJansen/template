@@ -86,16 +86,18 @@ function mergeChangesFiles(sha) {
  */
 function contentCheck(kind, change, { before, after, entries }) {
   const file = change.to;
+  // R-id prefixes in state both or new-only: an id under either name is the same id (english-conversion-expand/AC-30).
+  const prefixes = entries.filter((entry) => entry.kind === 'rid-prefix' && entry.state !== 'planned');
   if (kind === 'docs')
     return file.endsWith('.md')
       ? [
-          ['B1', bucketCompare(before, after)],
+          ['B1', bucketCompare(before, after, prefixes)],
           ['B2', structureCompare(before, after)],
         ]
       : null;
   if (!CODE.test(file)) return null;
   if (kind === 'rename') return [['A5', renameCompare(before, after, { file, entries })]];
-  return [['A4', tokenCompare(before, after, { file, testNames: kind === 'test-names' })]];
+  return [['A4', tokenCompare(before, after, { file, testNames: kind === 'test-names', prefixes })]];
 }
 
 /** @param {Change} change @param {readonly Entry[]} entries */

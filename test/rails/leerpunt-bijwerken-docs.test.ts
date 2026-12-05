@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
+import { ruleId } from '../support/rule-ids.ts';
 
 // Spec leerlus-bewijs AC-14 en AC-15, ADR 0101: tekstcontroles op de skill `opleveren` (stap 8), docs/framework.md,
 // AGENTS.md en docs/nieuwe-app.md. Alleen betekenisdragende fragmenten, geen hele zinnen.
@@ -119,7 +120,8 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md en nieuwe-app verwijzen naar
   test.each(['R-WERK-13', 'R-ROL-07', 'R-ROL-12', 'R-SEC-09'])(
     'leerlus-bewijs/AC-15: framework %s noemt bijwerken en sluiten als duplicaat met ADR 0101',
     (id) => {
-      const regel = regelMet(framework, `**${id}**`);
+      // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+      const regel = regelMet(framework, `**${ruleId(id)}**`);
       expect(regel.length).toBeGreaterThan(0);
       expect(regel).toContain('0101');
       expect(regel).toMatch(/duplicaat/i);
@@ -218,7 +220,8 @@ describe('leerlus-bewijs/AC-18 opleveren stap 8: opgelost op main, met verwijzin
   test.each(['R-ROL-12', 'R-SEC-09', 'R-WERK-13'])(
     'leerlus-bewijs/AC-18: framework %s noemt sluiten als opgelost met verwijzing en ADR 0109',
     (id) => {
-      const regel = regelMet(framework, `**${id}**`);
+      // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
+      const regel = regelMet(framework, `**${ruleId(id)}**`);
       expect(regel.length).toBeGreaterThan(0);
       expect(regel).toContain('0109');
       expect(regel).toMatch(/opgelost/i);

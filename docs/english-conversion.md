@@ -149,7 +149,8 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
   comments and toolchain issue title (`test/scripts/expand-github.test.ts`).
 - [ ] Deel I: hook reports, environment names and agent-read words.
 - [ ] Deel J: generators and the rest of the kit.
-- [ ] Deel K: R-ids.
+- [x] Deel K: R-ids. `check-docs` rule 10, invariance B1 and A4 and `ALTIJD_HARD` read both prefixes, and the strict
+  channel `old-rids` refuses an added old id (`test/scripts/expand-rids.test.ts`).
 
 ### Phase 3 — rulebook
 

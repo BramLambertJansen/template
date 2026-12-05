@@ -1,11 +1,13 @@
 // A4 and A5 of the invariance CLI (spec english-conversion-tools, deel C). Both compare the leaf tokens of the
 // TypeScript parse tree, so comments are left out and `//` inside a string, regex or template stays a token.
 //   A4 tokenCompare   every token equal (JSX text as rendered); every directive comment kept before the same token;
-//                     other comment text is free
+//                     other comment text is free; an R-id of a prefix in state `both` or `new-only` counts under its
+//                     Dutch name (spec english-conversion-expand/AC-30)
 //   A5 renameCompare  every token equal except identifiers renamed exactly as the `identifier` entries of the rename
 //                     map with `scope` equal to the file say, and every mapped identifier renamed (property names
 //                     never: an identifier-only entry renames bindings and references)
 import ts from 'typescript';
+import { dutchRid } from './rename-map.mjs';
 
 /** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
 /** @typedef {{ text: string, line: number, identifier: boolean, property: boolean, shorthand: boolean }} Token */
@@ -196,16 +198,27 @@ function directiveDifferences(before, after) {
   ];
 }
 
+/** A whole R-id inside a token (string, template, regex or JSX text; an identifier holds no hyphen). */
+const RID = /(?<![\w-])R-[A-Z]+-\d+[a-z]?(?![\w-])/g;
+
 /**
- * A4: `tokens: …` for a changed token stream, `directive: …` for a removed, changed or added directive comment.
+ * A4: `tokens: …` for a changed token stream, `directive: …` for a removed, changed or added directive comment. With
+ * `prefixes` (the `rid-prefix` entries in state `both` or `new-only`) an R-id is compared under its Dutch name, so
+ * the code part of the R-id rename PR passes.
  * @param {string} oldText
  * @param {string} newText
- * @param {{ file: string, testNames?: boolean }} options
+ * @param {{ file: string, testNames?: boolean, prefixes?: readonly Entry[] }} options
  * @returns {string[]}
  */
 export function tokenCompare(oldText, newText, options) {
-  const before = lex(oldText, options);
-  const after = lex(newText, options);
+  const prefixes = options.prefixes ?? [];
+  const canonical = (/** @type {Token[]} */ tokens) =>
+    prefixes.length === 0
+      ? tokens
+      : tokens.map((token) => ({ ...token, text: token.text.replace(RID, (id) => dutchRid(id, prefixes)) }));
+  const lexed = { before: lex(oldText, options), after: lex(newText, options) };
+  const before = { ...lexed.before, tokens: canonical(lexed.before.tokens) };
+  const after = { ...lexed.after, tokens: canonical(lexed.after.tokens) };
   /** @type {string[]} */
   const differences = [];
   if (before.tokens.length !== after.tokens.length)

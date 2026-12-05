@@ -22,6 +22,7 @@ import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
 import { bilingualTableViolations } from './bilingual-table.mjs';
 import { glossaryViolations } from './glossary.mjs';
+import { oldRidsViolations } from './old-rids.mjs';
 import { onderdrukkingMeldingenUitGit, onderdrukkingenUitGit } from './onderdrukkingen.mjs';
 import { parserKeywordsViolations } from './parser-keywords.mjs';
 import { renameMapViolations } from './rename-map.mjs';
@@ -76,6 +77,8 @@ export const strikt = {
   // Every pair of the shared word table has a glossary row and, for a tied kind, a `both` rename-map entry (spec
   // english-conversion-expand, deel A).
   'bilingual-table': () => Promise.resolve(bilingualTableViolations(process.cwd())),
+  // No added line cites an old R-id once its prefix is in state both or new-only (spec english-conversion-expand, deel K).
+  'old-rids': () => Promise.resolve(oldRidsViolations(process.cwd())),
 };
 
 /** Meldingen zonder overtreding (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */

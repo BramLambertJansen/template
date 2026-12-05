@@ -8,6 +8,7 @@
 //   B2 structureCompare headings, list items, table rows and checkboxes of a Markdown file
 import { testInventory, testInventoryCounts } from './invariance-code.mjs';
 import { renameCompare, tokenCompare } from './invariance-tokens.mjs';
+import { dutchRid } from './rename-map.mjs';
 
 export { renameCompare, testInventory, testInventoryCounts, tokenCompare };
 
@@ -63,14 +64,21 @@ function surplus(a, b) {
 }
 
 /**
- * B1: one difference per bucket whose multiset changed, `<bucket>: -<old item> +<new item>`.
+ * B1: one difference per bucket whose multiset changed, `<bucket>: -<old item> +<new item>`. An R-id whose prefix is
+ * one of `prefixes` (state `both` or `new-only`) counts under its Dutch name, so `R-WERK-07` → `R-WORK-07` is no
+ * change (spec english-conversion-expand/AC-30).
  * @param {string} oldText
  * @param {string} newText
+ * @param {readonly import('./rename-map.mjs').Entry[]} [prefixes]
  * @returns {string[]}
  */
-export function bucketCompare(oldText, newText) {
-  const before = buckets(oldText);
-  const after = buckets(newText);
+export function bucketCompare(oldText, newText, prefixes = []) {
+  const canonical = (/** @type {Map<string, string[]>} */ found) =>
+    new Map(
+      [...found].map(([name, items]) => [name, name === 'r-ids' ? items.map((id) => dutchRid(id, prefixes)) : items]),
+    );
+  const before = canonical(buckets(oldText));
+  const after = canonical(buckets(newText));
   return BUCKETS.flatMap(([name]) => {
     const removed = surplus(before.get(name) ?? [], after.get(name) ?? []);
     const added = surplus(after.get(name) ?? [], before.get(name) ?? []);

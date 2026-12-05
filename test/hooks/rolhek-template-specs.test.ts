@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { A4_MELDING, beslisOvergang } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { ruleId } from '../support/rule-ids.ts';
 
 // docs/template/specs/templateregime.md AC-10 en AC-11 (ADR 0089 punt 1): het rolhek behandelt `docs/template/specs/` en
 // `docs/template/adr/` exact als `docs/specs/` en `docs/adr/`. Per rol dezelfde beslissing voor beide paden (pariteit), plus de
@@ -195,8 +196,9 @@ const ADR_VERVALLEN_INHOUD: [string, string, string] = ['Het besluit.', 'Een and
 const BESLISROL = ['hoofdsessie', 'architect'] as const;
 const ALLEEN_BESLISROL = 'alleen architect en hoofdsessie';
 const agentVan = (rol: string): string | undefined => (rol === 'hoofdsessie' ? undefined : rol);
+// GEWIJZIGD (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
 const overgangMelding = (oud: string, nieuw: string): string =>
-  `<pad>: de overgang van ${oud} naar ${nieuw} met deze inhoud mag voor geen enkele rol (ADR 0046 punt 6, R-WERK-08)`;
+  `<pad>: de overgang van ${oud} naar ${nieuw} met deze inhoud mag voor geen enkele rol (ADR 0046 punt 6, ${ruleId('R-WERK-08')})`;
 
 /** Een Write die een bestaand bestand (`basis` op main en in de werkmap) door `inhoud` vervangt. */
 const herschrijf = (pad: string, [inhoud, basis]: [string, string], rol: string | undefined) =>

@@ -665,7 +665,7 @@ Deel K — R-ids
   or a rulebook that defines `R-WORK-07` and a document citing `R-WERK-07`, when `check-docs` rule 10 runs on a
   `.claude/rules/*.md` file with the `WERK` prefix in state `both` or `new-only`, then the citation resolves; an id
   defined under both names is a duplicate whose key and message name the canonical Dutch id and both forms; with the
-  prefix in state `planned` the English id is undefined. Toets: `test/scripts/expand-rids.test.ts` (nieuw)
+  prefix in state `planned` the English id is undefined. Toets: `test/scripts/expand-rids.test.ts`
 - **english-conversion-expand/AC-29** — Given a prefix in state `both` or `new-only`, when a line added against the
   merge-base cites the old id outside `docs/normen-vervallen.md`, `.kit/rename-map.json`, `.kit/parser-keywords.json`,
   `test/scripts/fixtures/english-conversion/**`, `docs/reviews/**`, `docs/roadmap-archief.md` and
@@ -674,17 +674,16 @@ Deel K — R-ids
   reported whole and `R-WERKX-1` is no hit. The checks run in this order: outside the template it returns nothing;
   with an unreadable rename map it returns nothing (the `rename-map` channel reports it); with every prefix in state
   `planned` it returns nothing; without a merge-base it reports `old-rids: no merge-base, cannot compare`, never a
-  skip. Toets: `test/scripts/expand-rids.test.ts` (nieuw)
+  skip. Toets: `test/scripts/expand-rids.test.ts`
 - **english-conversion-expand/AC-30** — Given invariance B1 on a commit that replaces `R-WERK-07` by `R-WORK-07` with
   the prefix in state `both`, when it compares the R-id multisets, then the multisets are equal after mapping; A4
   maps R-ids inside string and comment tokens through the same entries, so the code part of the rename PR passes; and
   `resolveRuleId` in `test/support/rule-ids.ts` resolves the ids that tests read through the map, so the R-id rename
   PR changes no test (the tests of D17 move to the helper in deel K). Toets: `test/scripts/expand-rids.test.ts`
-  (nieuw)
 - **english-conversion-expand/AC-38** — Given `ALTIJD_HARD` in `scripts/kit/schaduw.mjs` written with either the old or
   the new prefix and a shadow row citing the other form, when the register is checked with the prefix in state
   `planned`, `both` or `new-only`, then the row is refused, because `altijdHard` canonicalises both the constant and
-  the input through the `rid-prefix` entries in both directions. Toets: `test/scripts/expand-rids.test.ts` (nieuw)
+  the input through the `rid-prefix` entries in both directions. Toets: `test/scripts/expand-rids.test.ts`
 
 ## Randgevallen
 

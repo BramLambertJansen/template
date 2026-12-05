@@ -63,21 +63,27 @@ export const ALTIJD_HARD = Object.freeze({
 });
 
 /**
- * The id is never allowed in shadow. `aliases` maps an English R-id prefix to its Dutch one (`ROLE` → `ROL`), so
- * `R-ROLE-08` is as hard as `R-ROL-08` (spec english-conversion-expand/AC-7).
+ * The id is never allowed in shadow. `aliases` holds R-id prefix pairs in either direction (`ROLE` → `ROL` or
+ * `ROL` → `ROLE`), so `R-ROLE-08` is as hard as `R-ROL-08` and stays so once `lijst` is written with the new
+ * prefixes (spec english-conversion-expand/AC-7, AC-38).
  * @param {string} rid @param {ReadonlyMap<string, string>} [aliases]
+ * @param {{ voorvoegsels: readonly string[], ids: readonly string[] }} [lijst]
  */
-export function altijdHard(rid, aliases = new Map()) {
+export function altijdHard(rid, aliases = new Map(), lijst = ALTIJD_HARD) {
   const hard = (/** @type {string} */ id) =>
-    ALTIJD_HARD.ids.includes(id) || ALTIJD_HARD.voorvoegsels.some((voorvoegsel) => id.startsWith(voorvoegsel));
+    lijst.ids.includes(id) || lijst.voorvoegsels.some((voorvoegsel) => id.startsWith(voorvoegsel));
+  if (hard(rid)) return true;
   const match = /^R-([A-Z]+)-(.*)$/.exec(rid);
-  const dutch = match === null ? undefined : aliases.get(match[1] ?? '');
-  return hard(rid) || (dutch !== undefined && hard(`R-${dutch}-${match?.[2] ?? ''}`));
+  if (match === null) return false;
+  const [, prefix = '', rest = ''] = match;
+  const others = [...aliases].flatMap(([from, to]) => (from === prefix ? [to] : to === prefix ? [from] : []));
+  return others.some((other) => hard(`R-${other}-${rest}`));
 }
 
 /**
- * English → Dutch R-id prefix of every `rid-prefix` entry of the rename map, whatever its state (AC-7). An unreadable
- * map gives no aliases; the strict channel `rename-map` is then red on its own.
+ * English → Dutch R-id prefix of every `rid-prefix` entry of the rename map, whatever its state (AC-7, AC-38);
+ * `altijdHard` reads each pair in both directions. An unreadable map gives no aliases; the strict channel
+ * `rename-map` is then red on its own.
  * @param {string} root @returns {Map<string, string>}
  */
 function prefixAliases(root) {
