@@ -7,5 +7,9 @@
   "specTemplate": "9d94b44f69c4b56b04b4661988e3aea526840e913da53e07695e51250b03252f",
   "specSkeletonTemplate": "071b46add90a7209249bb162423117f7d1f9d5ddf6037cc08088d7998fb4a21a",
   "appInit": "dfd20370ac0519739e5f171b840324148664b131cef0466c90ee4348b8fe607d",
-  "nieuweAppEnv": "b33fc9ad027776f1c00bfad95d805caac98b00cb1c10acfe61dafe63e2bf0ee7"
+  "nieuweAppEnv": "b33fc9ad027776f1c00bfad95d805caac98b00cb1c10acfe61dafe63e2bf0ee7",
+  "specMini": "872c5defab3e6dbcd057ad592712c6dc60fe70dc7400f617fcbc31efb3a66bde",
+  "releaseSection": "51ab7d3f99a789632bb7b02d36f5e316a2bec720930878d71546e1924ae56bda",
+  "statusTagPresent": "2c7d29c1820d81aabe777192e271c2728498640cffec9625f53cd65a61439c8d",
+  "statusTagMissing": "d98d78b8084cafa5e933ca19a73757d1d3cfc3d97d305948b3f6f1ccbe35e9cd"
 }

@@ -17,5 +17,7 @@
   "nearMissFoundation": ["Fondation", "foundation", "Fundament"],
   "nearMissStart": ["## Starting a New App", "## Start a new app", "## starting a new app"],
   "bothStarts": "## Nieuwe app starten\n\nOne.\n\n## Starting a new app\n\nTwo.",
+  "bothStartsEnglishFirst": "## Starting a new app\n\nTwo.\n\n## Nieuwe app starten\n\nOne.",
+  "bothMessage": "README.md: heading \"## Nieuwe app starten\" and \"## Starting a new app\" both present",
   "removedMarker": "Setup."
 }

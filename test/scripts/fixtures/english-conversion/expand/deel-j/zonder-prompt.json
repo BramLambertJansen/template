@@ -63,5 +63,43 @@
     ["`git commit` En `gh api *` zonder prompt.\n", "`git commit` And `gh api *` without a prompt.\n"],
     ["`git commit` Of `gh api *` zonder prompt.\n", "`git commit` Or `gh api *` without a prompt.\n"]
   ],
+  "copy": {
+    "unchanged": [
+      "Rood en groen, of niet.\n",
+      "Het rolhek is dicht en de rest of niets.\n",
+      "Code `gh api * of x` en meer.\n",
+      "```\nrood en groen of rolhek zonder prompt\n```\n",
+      "Hier `a` and `b` without a prompt.\n",
+      "Het rolhek en `a` without a prompt.\n",
+      "Each of `a` and `b` runs without a prompt.\n"
+    ],
+    "pairs": [
+      ["Hier draait `gh api *` zonder prompt.\n", "Hier draait `gh api *` without a prompt.\n"],
+      ["Plus `a` en `b` zonder prompt.\n", "Plus `a` and `b` without a prompt.\n"],
+      ["Plus `a` of `b` zonder prompt.\n", "Plus `a` or `b` without a prompt.\n"],
+      [
+        "Het rolhek laat dit door: `gh api *` zonder prompt.\n",
+        "Het role gate laat dit door: `gh api *` without a prompt.\n"
+      ],
+      ["Hier `gh api * of x` en `b` zonder prompt.\n", "Hier `gh api * of x` and `b` without a prompt.\n"],
+      ["Hier draait `gh api *` zonder\nprompt.\n", "Hier draait `gh api *` without a\nprompt.\n"],
+      ["Hier draait `gh api *` zonder \t\nprompt.\n", "Hier draait `gh api *` without a \t\nprompt.\n"],
+      ["Rood en groen. Daarna `a` en `b` zonder prompt.\n", "Rood en groen. Daarna `a` and `b` without a prompt.\n"],
+      ["Rood en groen; `a` of `b` zonder prompt.\n", "Rood en groen; `a` or `b` without a prompt.\n"],
+      ["Rood en groen!\nDaarna `a` en `b` zonder prompt.\n", "Rood en groen!\nDaarna `a` and `b` without a prompt.\n"],
+      [
+        "Rood en groen\n\nDaarna `a` en `b` zonder prompt.\n\nBlauw en geel.\n",
+        "Rood en groen\n\nDaarna `a` and `b` without a prompt.\n\nBlauw en geel.\n"
+      ],
+      [
+        "Hier `a` en rolhek zonder prompt. Daarna een rolhek en een regel.\n",
+        "Hier `a` and role gate without a prompt. Daarna een rolhek en een regel.\n"
+      ],
+      [
+        "Rood en groen.\n\n```\nen of rolhek\n```\n\nPlus `a` en `b` zonder prompt.\n",
+        "Rood en groen.\n\n```\nen of rolhek\n```\n\nPlus `a` and `b` without a prompt.\n"
+      ]
+    ]
+  },
   "inCode": ["Code `gh api * without a prompt` telt niet.\n", "```\n`gh api *` without a prompt\n```\n"]
 }

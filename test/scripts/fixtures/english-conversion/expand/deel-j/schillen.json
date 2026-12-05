@@ -2,6 +2,7 @@
   "headings": { "dutch": "## Een tweede schil", "english": "## A second shell" },
   "nearMissHeadings": ["## A Second Shell", "## A second shell:", "## Second shell", "### A second shell"],
   "dutchNearMissHeading": "## Een tweede Schil",
+  "bothMessage": "docs/gouden-pad.md: heading \"## Een tweede schil\" and \"## A second shell\" both present",
   "required": [
     "ShellFrame",
     "shellContract",

@@ -9,6 +9,7 @@ import { receptFouten } from '../../scripts/kit/check-schillen.mjs';
 import { maakEnvLocal } from '../../scripts/kit/nieuwe-app.mjs';
 import { bestandsplan, namen, plan } from '../../scripts/kit/new-resource.mjs';
 import { doelProbleem, normViolations } from '../../scripts/kit/normen.mjs';
+import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
 import { kaartRijen, receptRijen, receptenSectie } from '../../scripts/kit/recepten.mjs';
 import { fragmentFout, leesFragment, releaseSectie, releasesUit } from '../../scripts/kit/template-release.mjs';
@@ -37,6 +38,7 @@ const json = (name: string): unknown => JSON.parse(read(name));
 const fill = (template: string, values: Record<string, string>): string =>
   Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{{${key}}}`, value), template);
 const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // --- AC-26: normen ('geschrapt:' / 'dropped:') ---------------------------------------------------------------------------
 
@@ -137,6 +139,12 @@ interface ReleaseFixture {
   unknownKinds: string[];
   unknownUpdateHeadings: string[];
   fragmentName: string;
+  bothUpdatesFragment: string;
+  bothUpdatesMessage: string;
+  bothKeysFragments: string[];
+  bothKeysMessage: string;
+  bothChangelog: string;
+  bothChangelogMessage: string;
 }
 const RELEASE = unsafeCast<ReleaseFixture>(
   json('release.json'),
@@ -205,12 +213,53 @@ describe('template-release: English fragment words', () => {
     const english = fragmentFout(RELEASE.fragmentName, bare(ENGLISH_KEY, englishKind, ENGLISH_UPDATE));
     expect(english).toContain('zonder lijstitem');
   });
+
+  test.each([
+    ['Dutch first', DUTCH_UPDATE, ENGLISH_UPDATE],
+    ['English first', ENGLISH_UPDATE, DUTCH_UPDATE],
+  ])(
+    'english-conversion-expand/AC-26: both update headings in one fragment give the exact D23 message (%s)',
+    (_order, first, second) => {
+      const both = fill(RELEASE.bothUpdatesFragment, { first, second });
+      expect(fragmentFout(RELEASE.fragmentName, both)).toBe(RELEASE.bothUpdatesMessage);
+    },
+  );
+
+  test.each<[string, number]>([
+    ['Dutch first', 0],
+    ['English first', 1],
+  ])(
+    'english-conversion-expand/AC-26: both front-matter keys in one fragment give the exact D23 message (%s)',
+    (_order, index) => {
+      expect(fragmentFout(RELEASE.fragmentName, RELEASE.bothKeysFragments[index] ?? '')).toBe(RELEASE.bothKeysMessage);
+    },
+  );
+
+  test.each([
+    ['Dutch first', DUTCH_UPDATE, ENGLISH_UPDATE],
+    ['English first', ENGLISH_UPDATE, DUTCH_UPDATE],
+  ])(
+    'english-conversion-expand/AC-26: a release section with both update headings throws the exact D23 message (%s)',
+    (_order, first, second) => {
+      const changelog = fill(RELEASE.bothChangelog, { first, second });
+      expect(() => releasesUit(changelog)).toThrow(new RegExp(`^${escapeRegExp(RELEASE.bothChangelogMessage)}$`));
+    },
+  );
 });
 
 // --- AC-27: the generators stay byte-equal -------------------------------------------------------------------------------
 
 // The hashes below were taken on main before phase 2 deel J; generator output switches in phase 6.
 const GOLDEN = unsafeCast<Record<string, string>>(json('golden.json'), 'fixture golden.json maps names to hashes');
+interface GoldenInputs {
+  release: { versie: string; datum: string };
+  fragments: { naam: string; tekst: string }[];
+  status: { version: string; readme: string; fragments: Record<string, string> };
+}
+const GOLDEN_INPUTS = unsafeCast<GoldenInputs>(
+  json('golden-inputs.json'),
+  'fixture golden-inputs.json has the shape of GoldenInputs',
+);
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const NEEDED = [
   '.prettierrc.json',
@@ -265,6 +314,42 @@ describe('generators: output is byte-equal to before phase 2', () => {
       GOLDEN['specSkeletonTemplate'],
     );
   });
+
+  test('english-conversion-expand/AC-27: the mini spec template is unchanged', () => {
+    expect(sha256(readFileSync(path.join(ROOT, 'docs/specs/_mini.md'), 'utf8'))).toBe(GOLDEN['specMini']);
+  });
+
+  // The golden values of the next tests come from the code of b56db7f, the commit before the deel A merge (#1150).
+  test('english-conversion-expand/AC-27: template-release writes the same release section', () => {
+    const fragments = GOLDEN_INPUTS.fragments.map(({ naam, tekst }) => {
+      expect(fragmentFout(naam, tekst), naam).toBeNull();
+      return { naam, fragment: leesFragment(tekst) };
+    });
+    const section = releaseSectie(GOLDEN_INPUTS.release, fragments);
+    expect(section).toContain('### Bij een update\n');
+    expect(sha256(section)).toBe(GOLDEN['releaseSection']);
+  });
+
+  test.each([
+    ['the tag is present', true, 'statusTagPresent'],
+    ['the tag is missing', false, 'statusTagMissing'],
+  ])(
+    'english-conversion-expand/AC-27: template-status writes the same lines in the template when %s',
+    (_when, tag, key) => {
+      const { version, readme, fragments } = GOLDEN_INPUTS.status;
+      const root = `${tijdelijkeMap('expand-kit-golden-status')}/template`;
+      mkdirSync(root);
+      bouwTemplate(root, { totEnMet: version });
+      if (!tag) git(root, 'tag', '-d', `template-v${version}`);
+      schrijf(root, {
+        [`${FRAGMENTEN}/README.md`]: readme,
+        ...Object.fromEntries(Object.entries(fragments).map(([name, text]) => [`${FRAGMENTEN}/${name}`, text])),
+      });
+      git(root, 'add', '-A');
+      git(root, 'commit', '-q', '-m', 'fragmenten');
+      expect(sha256(templateStand(root).join('\n'))).toBe(GOLDEN[key]);
+    },
+  );
 
   test('english-conversion-expand/AC-27: app-init writes the same files', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'expand-kit-app-'));
@@ -468,6 +553,7 @@ interface NoPromptFixture {
   claimNearMiss: [string, string][];
   separatorNearMiss: [string, string][];
   inCode: string[];
+  copy: { unchanged: string[]; pairs: [string, string][] };
 }
 const NO_PROMPT = unsafeCast<NoPromptFixture>(
   json('zonder-prompt.json'),
@@ -562,10 +648,57 @@ describe('zonder-prompt: the claim and its separators in English', () => {
   });
 });
 
+// The G2 copy of the noPrompt concept (form `claim`): the words are substituted only inside a claim sentence, outside code.
+const claimCopy = (text: string): string => g2Copy(text, ['noPrompt']);
+
+describe('zonder-prompt: g2Copy of the noPrompt concept (form claim)', () => {
+  test.each(NO_PROMPT.copy.unchanged)(
+    // A claim sentence is detected only by the Dutch phrase, so English prose with `of` / `en` is never rewritten.
+    'english-conversion-expand/AC-26: %j has no Dutch claim phrase and stays as it is',
+    (text) => {
+      expect(claimCopy(text)).toBe(text);
+    },
+  );
+
+  test.each(NO_PROMPT.copy.pairs)(
+    'english-conversion-expand/AC-26: the claim copy of %j substitutes only the claim sentence',
+    (dutch, expected) => {
+      expect(claimCopy(dutch)).toBe(expected);
+    },
+  );
+
+  test.each([...NO_PROMPT.copy.pairs, ...NO_PROMPT.copy.unchanged.map((text) => [text, text] as const)])(
+    'english-conversion-expand/AC-26: the claim copy is idempotent on the output of %j',
+    (_dutch, expected) => {
+      expect(claimCopy(expected)).toBe(expected);
+    },
+  );
+
+  test('english-conversion-expand/AC-26: the copy of a Dutch fixture equals the English element of a pure pair', () => {
+    // Both listPairs and the last roleGate pair ("Via hooks:") are pure translations. The claim pairs 0 and 1 translate
+    // their opening words too ("Hier draait" / "Here runs"), which g2Copy leaves alone, so they compare from the first
+    // code span on; the third (upper case) is never mapped by g2Copy.
+    const pure = [...NO_PROMPT.listPairs, ...NO_PROMPT.roleGate.slice(-1)];
+    expect(pure).toHaveLength(3);
+    for (const [dutch, english] of pure) expect(claimCopy(dutch), dutch).toBe(english);
+    const fromCode = (line: string): string => line.slice(line.indexOf('`'));
+    for (const [dutch, english] of NO_PROMPT.claimPairs.slice(0, 2))
+      expect(fromCode(claimCopy(dutch)), dutch).toBe(fromCode(english));
+  });
+
+  test('english-conversion-expand/AC-26: the copy keeps the violations of the Dutch line (same claim, same list)', () => {
+    for (const [dutch] of [...NO_PROMPT.claimPairs.slice(0, 2), ...NO_PROMPT.listPairs]) {
+      const settings = NO_PROMPT.listPairs.some(([line]) => line === dutch) ? SETTINGS.list : SETTINGS.gh;
+      expect(promptViolations(claimCopy(dutch), settings)).toStrictEqual(promptViolations(dutch, settings));
+    }
+  });
+});
+
 // --- AC-26: check-schillen (shellHeading) ----------------------------------------------------------------------------------
 
 interface ShellFixture {
   headings: { dutch: string; english: string };
+  bothMessage: string;
   nearMissHeadings: string[];
   dutchNearMissHeading: string;
   required: string[];
@@ -623,9 +756,17 @@ describe('check-schillen: the shell heading in English', () => {
     },
   );
 
+  // GEWIJZIGD (english-conversion-expand/AC-26): the assertion `length > 0` becomes the exact D23 message (Dutch heading
+  // first, whichever comes first in the file), so a wrong or reordered message is red; the added test below covers the
+  // English-first order.
   test('english-conversion-expand/AC-26: the Dutch and the English heading both present is an error, no heading wins', () => {
     const both = `${DUTCH_SHELL}\n\n{{lines}}\n\n${ENGLISH_SHELL}`;
-    expect(shellErrors({ heading: both }).length).toBeGreaterThan(0);
+    expect(shellErrors({ heading: both })).toStrictEqual([SHELL.bothMessage]);
+  });
+
+  test('english-conversion-expand/AC-26: the same message when the English heading comes first (D23)', () => {
+    const both = `${ENGLISH_SHELL}\n\n{{lines}}\n\n${DUTCH_SHELL}`;
+    expect(shellErrors({ heading: both })).toStrictEqual([SHELL.bothMessage]);
   });
 });
 
@@ -755,6 +896,8 @@ interface AppInitFixture {
   nearMissFoundation: string[];
   nearMissStart: string[];
   bothStarts: string;
+  bothStartsEnglishFirst: string;
+  bothMessage: string;
   removedMarker: string;
 }
 const APP_INIT = unsafeCast<AppInitFixture>(
@@ -811,5 +954,15 @@ describe('app-init: the README headings in English', () => {
   test('english-conversion-expand/AC-26: the Dutch and the English section both present is an error', () => {
     const readme = fill(APP_INIT.readme, { ...APP_INIT.dutch, start: APP_INIT.bothStarts });
     expect(() => initPlan(readme)).toThrow(AppInitError);
+  });
+
+  test.each([
+    ['Dutch first', APP_INIT.bothStarts],
+    ['English first', APP_INIT.bothStartsEnglishFirst],
+  ])('english-conversion-expand/AC-26: both sections present throw the exact D23 message (%s)', (_order, start) => {
+    const readme = fill(APP_INIT.readme, { ...APP_INIT.dutch, start });
+    expect(() => initPlan(readme)).toThrow(AppInitError);
+    // The message is compared as an exact string, not a substring.
+    expect(() => initPlan(readme)).toThrow(new RegExp(`^${escapeRegExp(APP_INIT.bothMessage)}$`));
   });
 });

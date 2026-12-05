@@ -12,5 +12,14 @@
   "updatePair": ["### Bij een update", "### When updating"],
   "unknownKinds": ["fixes", "Fixed", "bugfix", "accept"],
   "unknownUpdateHeadings": ["### when updating", "### When Updating", "### When updates"],
-  "fragmentName": "demo.md"
+  "fragmentName": "demo.md",
+  "bothUpdatesFragment": "---\nsoort: toegevoegd\n---\n\n- Een wijziging.\n\n{{first}}\n\n- Draai het opnieuw.\n\n{{second}}\n\n- Of dit.\n",
+  "bothUpdatesMessage": "heading \"### Bij een update\" and \"### When updating\" both present",
+  "bothKeysFragments": [
+    "---\nsoort: toegevoegd\nkind: added\n---\n- x\n",
+    "---\nkind: added\nsoort: toegevoegd\n---\n- x\n"
+  ],
+  "bothKeysMessage": "key \"soort:\" and \"kind:\" both present",
+  "bothChangelog": "# Changelog\n\n## [Unreleased]\n\n## [1.2.0] - 2026-01-02\n\n### Toegevoegd\n\n- Iets.\n\n{{first}}\n\n- Draai het opnieuw.\n\n{{second}}\n\n- Of dit.\n",
+  "bothChangelogMessage": "release 1.2.0: heading \"### Bij een update\" and \"### When updating\" both present"
 }
