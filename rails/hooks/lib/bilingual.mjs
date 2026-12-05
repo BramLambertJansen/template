@@ -265,7 +265,8 @@ export const WORDS = Object.freeze({
     ['Overname:', 'Takeover:'],
     ['Terugval:', 'Fallback:'],
   ], { form: 'field' }),
-  toolchainIssueTitle: concept([['Toolchain: achterstand of volgende major', 'Toolchain: backlog or next major']], { form: 'heading' }),
+  // An issue title, compared as a whole by check-toolchain; the default `word` form, as it is no heading line.
+  toolchainIssueTitle: concept([['Toolchain: achterstand of volgende major', 'Toolchain: backlog or next major']]),
 });
 
 /**
@@ -317,6 +318,17 @@ export function readWords(name) {
  */
 export function alternation(name) {
   return `(?:${readWords(name).map(escape).join('|')})`;
+}
+
+/**
+ * A non-capturing regex group source for the Dutch word `dutch` of the concept and its English word (and English
+ * variants), each escaped, longest first, without anchors. A word that is not the Dutch side of a pair throws.
+ * @param {string} name @param {string} dutch @returns {string}
+ */
+export function pairAlternation(name, dutch) {
+  const words = readWords(name).filter((word) => canonical(name, word) === dutch);
+  if (!words.includes(dutch)) throw new Error(`bilingual: no pair "${dutch}" in concept "${name}"`);
+  return `(?:${words.map(escape).join('|')})`;
 }
 
 /** The flag of an argument, without a `=value`. @param {string} arg */

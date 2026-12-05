@@ -4,7 +4,7 @@
 // Alleen in de template-repo (`onderhoud.repository` in .claude/gates.json). Alleen `node:`- en relatieve imports.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { canonical, escape, readWords } from '../../rails/hooks/lib/bilingual.mjs';
+import { pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import {
   COMMENT_ZONDER_BEWIJS,
@@ -83,18 +83,8 @@ export function stappen({ fouten, oordeel, heropend, velden = [] }) {
   return uit;
 }
 
-/**
- * A regex group source for the Dutch owner-comment word `dutch` and its English word from the word table (spec
- * english-conversion-expand AC-22, D2): the reader accepts both, the result stays the Dutch one.
- * @param {string} dutch
- */
-function ownerWord(dutch) {
-  const words = readWords('ownerComment').filter((word) => canonical('ownerComment', word) === dutch);
-  return `(?:${words.map(escape).join('|')})`;
-}
-
 // Spec leerlus-bewijs AC-13 (ADR 0101 punt 2): een comment die begint met `duplicaat van #<nr>` (or `duplicate of #<nr>`).
-const DUPLICAAT = new RegExp(String.raw`^\s*${ownerWord('duplicaat van')} #(\d+)\b`, 'i');
+const DUPLICAAT = new RegExp(String.raw`^\s*${pairAlternation('ownerComment', 'duplicaat van')} #(\d+)\b`, 'i');
 
 /**
  * Is de REST-body van `repos/<repo>/issues/<nr>` een leerpunt: een issue (geen `pull_request`) met het label `leerpunt`?
@@ -143,7 +133,7 @@ export async function beoordeelSluiting(nummer, bron, haalDoel) {
 
 // Spec leerlus-bewijs AC-20 (ADR 0109): `opgelost: <lijst>` met PR (`#834`), commit (7 tot 40 kleine hex) of `ADR 0100`.
 // The English `resolved:` reads the same list (spec english-conversion-expand AC-22).
-const OPGELOST = new RegExp(String.raw`^\s*${ownerWord('opgelost:')}(.*)$`, 'is');
+const OPGELOST = new RegExp(String.raw`^\s*${pairAlternation('ownerComment', 'opgelost:')}(.*)$`, 'is');
 const VERWIJZINGEN = /** @type {const} */ ([
   ['pr', /^#(\d+)$/],
   ['commit', /^([0-9a-f]{7,40})$/],

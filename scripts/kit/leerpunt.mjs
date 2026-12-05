@@ -3,7 +3,7 @@
 // de workflows draaien dit vanaf main zonder install, net als de guard (alleen `node:`- en relatieve imports).
 // English GitHub text (spec english-conversion-expand, deel H, AC-21/AC-22) is read through the shared word table and
 // mapped to its Dutch form before any comparison (D2): returned values and messages stay Dutch.
-import { alternation, canonical, conceptOf, escape, readWords } from '../../rails/hooks/lib/bilingual.mjs';
+import { alternation, canonical, conceptOf, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 
 /** @typedef {{ label: string, verplicht: boolean, opties: string[] }} Veld */
 /** @typedef {{ nummer: number, trede: string, pad: string | null, reden: string | null, meting: string | null, baseline: string | null, geenBaseline: string | null }} Regel */
@@ -26,16 +26,6 @@ export const GEEN_ANTWOORD = '_No response_';
 export const COMMENT_ONVOLLEDIG = 'Dit leerpunt volgt het sjabloon niet:';
 export const COMMENT_ZONDER_BEWIJS =
   'Gesloten zonder sluitbewijs (ADR 0078): geen gemergde PR met een sectie Leerpunt voor dit issue en geen comment "achterhaald: <reden>".';
-
-/**
- * A regex group source for one Dutch word of a concept and its English word; an unknown word throws.
- * @param {string} naam @param {string} nl @returns {string}
- */
-function beide(naam, nl) {
-  const paar = conceptOf(naam).pairs.find(([dutch]) => dutch === nl);
-  if (paar === undefined) throw new Error(`leerpunt: no pair "${nl}" in concept "${naam}"`);
-  return `(?:${paar.map(escape).join('|')})`;
-}
 
 /** The Dutch word of a word of the concept, or the word itself (D2). @param {string} naam @param {string} woord */
 const nl = (naam, woord) => canonical(naam, woord) ?? woord;
@@ -103,7 +93,8 @@ function canoniekeKoppen(body) {
 }
 
 /**
- * One error per issue-form heading given in both its Dutch and its English form (D23).
+ * One error per issue-form heading given in both its Dutch and its English form (D23). The spec message names the issue
+ * (`issue #<n>: …`); the check passes the number, and a caller without one (a unit test) gets `issue: …`.
  * @param {{ bron: string }[]} koppen @param {number} [nummer] @returns {string[]}
  */
 function dubbeleKoppen(koppen, nummer) {
@@ -204,12 +195,12 @@ function keuzeHints(fouten, velden) {
 }
 
 const REGEL = new RegExp(
-  `^\\s*[-*]\\s+#(\\d+):\\s*${beide('lessonSection', 'trede')}\\s+(.+?);\\s*${beide('lessonSection', 'bewijs')}\\s+(.+?)\\s*$`,
+  `^\\s*[-*]\\s+#(\\d+):\\s*${pairAlternation('lessonSection', 'trede')}\\s+(.+?);\\s*${pairAlternation('lessonSection', 'bewijs')}\\s+(.+?)\\s*$`,
 );
 /** `## Leerpunt` or `## Lesson`, exactly. */
-const KOP_LEERPUNT = new RegExp(`^##\\s+${beide('lessonSection', 'Leerpunt')}\\s*$`);
+const KOP_LEERPUNT = new RegExp(`^##\\s+${pairAlternation('lessonSection', 'Leerpunt')}\\s*$`);
 /** The evidence forms with a value, Dutch or English: `geen test:`, `meting:`, `geen baseline:`. */
-const BEWIJSVORM = (/** @type {string} */ woord) => new RegExp(`^${beide('lessonEvidence', woord)}\\s*(.*)$`);
+const BEWIJSVORM = (/** @type {string} */ woord) => new RegExp(`^${pairAlternation('lessonEvidence', woord)}\\s*(.*)$`);
 const GEEN_TEST = BEWIJSVORM('geen test:');
 const MET_METING = BEWIJSVORM('meting:');
 const GEEN_BASELINE = BEWIJSVORM('geen baseline:');
@@ -300,7 +291,7 @@ const BASELINE = /^zonder\s+([0-3])\/3,\s*met\s+([0-3])\/3\s*\(\s*(\S[^()]*?)\s*
 
 /** `zonder`/`without` at the start and `met`/`with` after the comma of a baseline value. */
 const BASELINE_WOORDEN = new RegExp(
-  `^${beide('lessonEvidence', 'zonder')}(?=\\s)|(?<=,\\s*)${beide('lessonEvidence', 'met')}(?=\\s)`,
+  `^${pairAlternation('lessonEvidence', 'zonder')}(?=\\s)|(?<=,\\s*)${pairAlternation('lessonEvidence', 'met')}(?=\\s)`,
   'g',
 );
 
@@ -344,8 +335,8 @@ function baselineFout(regel, diff, naam) {
 const SCENARIO_LABELS = ['Prompt', 'Beginstand', 'Criterium'];
 /** `Prompt:` is the same in both languages; `Start state:` and `Criterion:` read as `Beginstand:` and `Criterium:`. */
 const LABEL = new RegExp(`^(Prompt:|${alternation('lessonScenario')})\\s*(.*)$`);
-const RUNSOORT = `${beide('lessonEvidence', 'zonder')}|${beide('lessonEvidence', 'met')}`;
-const RUNANTWOORD = `${beide('lessonEvidence', 'ja')}|${beide('lessonEvidence', 'nee')}`;
+const RUNSOORT = `${pairAlternation('lessonEvidence', 'zonder')}|${pairAlternation('lessonEvidence', 'met')}`;
+const RUNANTWOORD = `${pairAlternation('lessonEvidence', 'ja')}|${pairAlternation('lessonEvidence', 'nee')}`;
 const RUNREGEL = new RegExp(`^(${RUNSOORT})\\s+([1-3]):\\s*(${RUNANTWOORD})\\s*[—–-]\\s*\\S.*$`, 'i');
 const RUNSTART = new RegExp(`^(?:${RUNSOORT})\\s+\\d`, 'i');
 /** The Dutch run word of a run-line word in any case (`Without` → `zonder`, `yes` → `ja`). @param {string | undefined} woord */
@@ -597,13 +588,7 @@ export function vanEigenaar(ids, comment) {
 }
 
 /** `achterhaald: <reden>` or `outdated: <reden>` (spec english-conversion-expand, AC-22), in any case. */
-const ACHTERHAALD = new RegExp(
-  `^\\s*(?:${readWords('ownerComment')
-    .filter((woord) => canonical('ownerComment', woord) === 'achterhaald:')
-    .map(escape)
-    .join('|')})\\s*\\S`,
-  'i',
-);
+const ACHTERHAALD = new RegExp(`^\\s*${pairAlternation('ownerComment', 'achterhaald:')}\\s*\\S`, 'i');
 
 /**
  * Het sluitoordeel (AC-6): gemergde PR die het issue sluit met een regel voor dit nummer in `## Leerpunt`, of een comment
