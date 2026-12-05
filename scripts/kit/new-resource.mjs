@@ -15,7 +15,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { unpluginRouterGeneratorFactory } from '@tanstack/router-plugin';
 import * as prettier from 'prettier';
-import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
+import { canonical, dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { roles } from '../../src/shared/roles.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
@@ -660,10 +660,24 @@ function verslag(p, proef) {
   ];
 }
 
+/**
+ * The arguments with `--roles` in its Dutch form `--rollen`, also as `--roles=<list>` (AC-19, AC-35); both names is a
+ * usage error.
+ * @param {readonly string[]} argv
+ * @returns {string[]}
+ */
+function dutchArgs(argv) {
+  try {
+    return dutchFlags('new-resource.mjs', argv, ['newResourceFlags']);
+  } catch (error) {
+    throw new NewResourceError(error instanceof Error ? error.message : String(error));
+  }
+}
+
 /** @param {readonly string[]} argv */
 async function main(argv) {
   const { values, positionals } = parseArgs({
-    args: [...argv],
+    args: dutchArgs(argv),
     allowPositionals: true,
     options: { rollen: { type: 'string' }, 'dry-run': { type: 'boolean', default: false } },
   });

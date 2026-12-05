@@ -1069,12 +1069,12 @@
     {
       "literal": "terug",
       "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "volg",
       "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "✓ niets bij te halen",
@@ -1399,7 +1399,7 @@
     {
       "literal": "componenten",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "deels",
@@ -1414,32 +1414,32 @@
     {
       "literal": "fase",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "foutcodes",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "koppelingen",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "migraties",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "permissies",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "recepten",
       "file": "scripts/kit/feiten-secties.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "Nu",
@@ -1594,12 +1594,12 @@
     {
       "literal": "basis",
       "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
+      "class": "cli"
     },
     {
       "literal": "draai",
       "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
+      "class": "cli"
     },
     {
       "literal": "pad",
@@ -1614,7 +1614,7 @@
     {
       "literal": "voorbereiden",
       "file": "scripts/kit/leerpunt-bewijs.mjs",
-      "class": "github"
+      "class": "cli"
     },
     {
       "literal": "\\s*opgelost:(.*)$",
@@ -1974,17 +1974,17 @@
     {
       "literal": "beschrijving",
       "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "controleer",
       "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "db-bewijs",
       "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "de eigenaar draait scripts/github-ruleset.sh ",
@@ -2039,7 +2039,7 @@
     {
       "literal": "koppel",
       "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "main-vorm",
@@ -2064,7 +2064,7 @@
     {
       "literal": "poorten",
       "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "regels van ruleset main wijken af: ",
@@ -2114,7 +2114,7 @@
     {
       "literal": "zichtbaarheid",
       "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
+      "class": "cli"
     },
     {
       "literal": "zichtbaarheid public: het plan telt niet",
@@ -3820,6 +3820,166 @@
       "literal": "toe",
       "file": "scripts/kit/parser-keywords.mjs",
       "class": "document"
+    },
+    {
+      "literal": "--beschrijving",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--bewaar",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--controleer",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--datum",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--deel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--modus",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--proef",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--schrijf",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--streng",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--zichtbaarheid",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--zonder-codeql",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--zonder-werkmap",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "db-bewijs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "draai",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "gen-volgorde",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "koppel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "poorten",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "repo-instellingen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "volg",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "voorbereiden",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--rollen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--werkmap",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "basis",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "terug",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkmap",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "ontwerp-meten.mjs",
+      "file": "scripts/kit/ontwerp-meten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "--beschrijving",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--controleer",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "--zichtbaarheid",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "rollen",
+      "file": "scripts/kit/new-resource.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "naam",
+      "file": "scripts/kit/ontwerp-meten.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/ontwerp-meten.mjs",
+      "class": "cli"
     }
   ]
 }

@@ -1,7 +1,8 @@
 // Strict channel `bilingual-table` of the English conversion, phase 2 (spec english-conversion-expand, deel A; ADR 0116).
 // Every pair of the shared word table rails/hooks/lib/bilingual.mjs has a row in docs/glossary.md (P4); within a
 // concept no word appears twice, no pair has the same Dutch and English, a `form` is known and a `status` concept names
-// its document kind (deel C), a variant names the English word of a pair (deel E); a concept with a `kind` has a `both` entry
+// its document kind (deel C), a variant names the English word of a pair (deel E), a boolean the Dutch flag of a
+// cli-flag pair (deel G); a concept with a `kind` has a `both` entry
 // of that kind in .kit/rename-map.json per pair, and every `both` entry of a tied kind is in a concept (C1). Only in the
 // template: elsewhere the channel returns nothing.
 import { existsSync, readFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ import { readRenameMap } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
 
 /** The rename-map kinds a concept may name (spec english-conversion-expand, Datawijzigingen). */
-export const TIED_KINDS = Object.freeze(['config-key', 'config-value', 'cli-flag', 'subcommand', 'label']);
+export const TIED_KINDS = Object.freeze(['config-key', 'config-value', 'cli-flag', 'subcommand', 'cli-value', 'label']);
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {import('../../rails/hooks/lib/bilingual.mjs').Concept} Concept */
@@ -125,6 +126,20 @@ function variantViolations(words) {
 }
 
 /**
+ * A boolean names the Dutch word of a pair of its own concept, and only a `cli-flag` concept names one (deel G, D23).
+ * @param {Words} words @returns {Violation[]}
+ */
+function booleanViolations(words) {
+  return Object.entries(words).flatMap(([name, { pairs, kind, booleans = [] }]) =>
+    booleans
+      .filter((flag) => kind !== 'cli-flag' || !pairs.some(([dutch]) => dutch === flag))
+      .map((flag) =>
+        violation(`boolean:${name}:${flag}`, `${name} boolean "${flag}" is not a Dutch flag of a cli-flag pair`),
+      ),
+  );
+}
+
+/**
  * Each pair of a concept with a `kind` has a `both` entry of that kind (old Dutch, new English); each `both` entry of a
  * tied kind is a pair of a concept with that kind.
  * @param {string} root @param {Words} words @returns {Violation[]}
@@ -171,6 +186,7 @@ export function bilingualTableViolations(root, words = WORDS) {
     ...shapeViolations(words),
     ...formViolations(words),
     ...variantViolations(words),
+    ...booleanViolations(words),
     ...renameMapViolations(root, words),
   ];
 }

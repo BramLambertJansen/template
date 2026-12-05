@@ -164,7 +164,9 @@ export function eigenaarVan(tekst, pad) {
   return eigenaars.length === 0 ? null : eigenaars.join(' ');
 }
 
-function main() {
+async function main() {
+  // Pas hier geladen: app-init.mjs importeert dit bestand, en kopieën van app-init dragen alleen padtabel.mjs mee.
+  const { dutchFlags } = await import('../../rails/hooks/lib/bilingual.mjs');
   const root = path.join(import.meta.dirname, '../..');
   /** @type {unknown} */
   const gates = JSON.parse(readFileSync(path.join(root, '.claude/gates.json'), 'utf8'));
@@ -174,7 +176,7 @@ function main() {
   /** @type {unknown} */
   const app = existsSync(appPad) ? JSON.parse(readFileSync(appPad, 'utf8')) : null;
   const tekst = codeownersTekst(samengevoegd(gates, app), eigenaar, app === null ? [] : globsUitApp(app, gates));
-  if (!process.argv.includes('--schrijf')) {
+  if (!dutchFlags('codeowners.mjs', process.argv.slice(2), ['codeownersFlags']).includes('--schrijf')) {
     process.stdout.write(tekst);
     return;
   }
@@ -182,4 +184,4 @@ function main() {
   console.log(`✓ ${CODEOWNERS} geschreven voor @${eigenaar}`);
 }
 
-if (import.meta.main) main();
+if (import.meta.main) await main();

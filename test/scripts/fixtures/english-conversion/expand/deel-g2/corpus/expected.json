@@ -1,0 +1,24 @@
+{
+  "note": "What feitenAanroepen reads from each corpus file in Dutch, and what scenarioFeiten makes of both files together. The English copy gives the same.",
+  "files": {
+    "AGENTS.md": {
+      "aanroepen": [{ "secties": ["gates", "specs", "fase"], "alle": false }],
+      "zonder": []
+    },
+    "architect.md": {
+      "aanroepen": [
+        { "secties": ["routes", "permissies", "foutcodes"], "alle": true },
+        { "secties": ["migraties", "fase"], "alle": false },
+        { "secties": ["recepten"], "alle": true }
+      ],
+      "zonder": []
+    }
+  },
+  "scenario": {
+    "secties": ["gates", "specs", "fase", "routes", "permissies", "foutcodes", "migraties", "recepten"],
+    "alle": true,
+    "zonder": []
+  },
+  "englishWords": ["--all", "chapter", "error-codes", "migrations", "permissions", "phase", "recipes", "components"],
+  "dutchWords": ["--alle", "hoofdstuk", "foutcodes", "migraties", "permissies", "fase", "recepten", "componenten"]
+}

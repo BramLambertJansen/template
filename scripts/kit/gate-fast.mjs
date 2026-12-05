@@ -11,6 +11,7 @@ import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { stripVTControlCharacters } from 'node:util';
+import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { gates } from './gates.mjs';
 import { weinigGeheugen } from './geheugen.mjs';
 
@@ -175,20 +176,36 @@ function begrensZwareBanen(run) {
 }
 
 /**
- * `--deel <naam>` uit de argumenten; null zonder deelkeuze.
+ * `--deel <naam>` (of `--shard <naam>`, AC-19) uit de argumenten; null zonder deelkeuze. Beide namen samen gooit een
+ * Error (AC-35); `script` is de bestandsnaam in die melding.
  * @param {readonly string[]} argv
+ * @param {string} [script]
  * @returns {{ naam: string, deel: Deel | null } | null}
  */
-export function deelUitArgs(argv) {
-  const plek = argv.indexOf('--deel');
+export function deelUitArgs(argv, script = 'gate-fast.mjs') {
+  const args = dutchFlags(script, argv, ['gateFastFlags']);
+  const plek = args.indexOf('--deel');
   if (plek === -1) return null;
-  const naam = argv[plek + 1] ?? '';
+  const naam = args[plek + 1] ?? '';
   return { naam, deel: deel(naam) };
+}
+
+/**
+ * `deelUitArgs` voor de CLI: beide namen van `--deel` stopt met exitcode 1 en de melding (AC-35).
+ * @param {readonly string[]} argv
+ */
+function deelKeuze(argv) {
+  try {
+    return deelUitArgs(argv);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
 }
 
 if (import.meta.main) {
   // Eerst de deelkeuze: een onbekend deel stopt zonder andere uitvoer (ci-in-delen AC-4), ook bij weinig geheugen.
-  const keuze = deelUitArgs(process.argv.slice(2));
+  const keuze = deelKeuze(process.argv.slice(2));
   if (keuze !== null && keuze.deel === null) {
     console.error(`✗ gate:fast: onbekend deel ${keuze.naam}; kies ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' of ')}`);
     process.exit(1);

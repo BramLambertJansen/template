@@ -308,13 +308,42 @@ export async function installeer({ modus, cloud = false }) {
   }
 }
 
+/** Node's message when the word table itself is missing, not an import of it. */
+const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
+
 /**
- * De opties uit de argumenten van de CLI, of null bij een ongeldige aanroep.
+ * De woordtabel (rails/hooks/lib/bilingual.mjs), dynamisch geladen zoals in feiten.mjs: worktree-install.mjs importeert
+ * deze module, en een kopie van alleen scripts/kit/ zonder rails/ (de worktree-install-tests) moet blijven werken.
+ * Ontbreekt de module, dan null en gelden alleen de Nederlandse woorden; elke andere fout gooit.
+ * @returns {Promise<typeof import('../../rails/hooks/lib/bilingual.mjs') | null>}
+ */
+async function woordtabel() {
+  try {
+    return await import('../../rails/hooks/lib/bilingual.mjs');
+  } catch (fout) {
+    // Only when the table itself is missing; a missing import of the table throws (review deel G PR 2).
+    if (
+      fout instanceof Error &&
+      'code' in fout &&
+      fout.code === 'ERR_MODULE_NOT_FOUND' &&
+      TABLE_MISSING.test(fout.message)
+    )
+      return null;
+    throw fout;
+  }
+}
+const TABEL = await woordtabel();
+
+/**
+ * De opties uit de argumenten van de CLI, of null bij een ongeldige aanroep. `--mode` en `worktree` lezen als `--modus`
+ * en `werkmap` (spec english-conversion-expand, AC-19 en AC-36); beide vlagnamen samen gooit een Error (AC-35).
  * @param {string[]} argv
  * @returns {InstallOpties | null}
  */
 export function leesArgumenten(argv) {
-  const [vlag, modus, ...rest] = argv;
+  const [vlag, woord, ...rest] =
+    TABEL === null ? argv : TABEL.dutchFlags('pnpm-installeer.mjs', argv, ['pnpmInstallFlags']);
+  const modus = woord === undefined ? undefined : (TABEL?.canonical('pnpmInstallValues', woord) ?? woord);
   if (vlag !== '--modus' || (modus !== 'werkmap' && modus !== 'setup')) return null;
   if (rest.length > 1 || (rest.length === 1 && rest[0] !== '--cloud')) return null;
   return { modus, cloud: rest[0] === '--cloud' };
@@ -326,7 +355,14 @@ export function leesArgumenten(argv) {
  * @returns {Promise<number>}
  */
 async function main(argv) {
-  const opties = leesArgumenten(argv);
+  /** @type {InstallOpties | null} */
+  let opties;
+  try {
+    opties = leesArgumenten(argv);
+  } catch (fout) {
+    console.error(fout instanceof Error ? fout.message : String(fout));
+    return 2;
+  }
   if (opties === null) {
     console.error(GEBRUIK);
     return 2;

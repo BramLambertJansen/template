@@ -1160,6 +1160,42 @@ const DEELCOMMANDOS = new Map([
   ],
 ]);
 
+// Engelse namen (spec english-conversion-expand, AC-19, AC-35): het Nederlandse woord blijft canoniek (D2), dus
+// resultaatbestand, `commando` en meldingen blijven Nederlands. Dit bestand werkt los in ~/setup en importeert de tabel
+// niet; de paren zijn een kopie van `newAppSubcommands` en `newAppFlags` in rails/hooks/lib/bilingual.mjs (D22).
+/** @type {ReadonlyMap<string, string>} Engels deelcommando → Nederlands */
+const ENGELSE_DEELCOMMANDOS = new Map([
+  ['connect', 'koppel'],
+  ['ports', 'poorten'],
+  ['db-proof', 'db-bewijs'],
+  ['repo-settings', 'repo-instellingen'],
+]);
+/** @type {ReadonlyArray<readonly [string, string, 'string' | 'boolean']>} [Nederlands, Engels, type] */
+const ENGELSE_VLAGGEN = [
+  ['--zichtbaarheid', '--visibility', 'string'],
+  ['--beschrijving', '--description', 'string'],
+  ['--controleer', '--check', 'boolean'],
+];
+
+/**
+ * De argumenten met elke Engelse vlag (ook `--vlag=waarde`) als Nederlandse, tot een kale `--`. Een waardevlag onder
+ * beide namen is een gebruiksfout (D23); een booleaanse vlag onder beide namen telt als twee keer gegeven, wat parseArgs
+ * toelaat. @param {string[]} args @returns {string[] | string} een tekst bij verkeerd gebruik
+ */
+function nederlandseVlaggen(args) {
+  const einde = args.indexOf('--');
+  const kop = einde === -1 ? args : args.slice(0, einde);
+  const vlaggen = kop.map((arg) => arg.split('=')[0] ?? arg);
+  for (const [nl, en, soort] of ENGELSE_VLAGGEN)
+    if (soort === 'string' && vlaggen.includes(nl) && vlaggen.includes(en))
+      return `nieuwe-app.mjs: flag "${nl}" and "${en}" both given`;
+  const vertaald = kop.map((arg, i) => {
+    const nl = ENGELSE_VLAGGEN.find(([, en]) => en === vlaggen[i])?.[0];
+    return nl === undefined ? arg : `${nl}${arg.slice(vlaggen[i]?.length ?? 0)}`;
+  });
+  return einde === -1 ? vertaald : [...vertaald, ...args.slice(einde)];
+}
+
 /** @param {string | null} reden @returns {2} */
 function gebruik(reden) {
   if (reden !== null) process.stderr.write(`✗ nieuwe-app: ${reden}\n`);
@@ -1169,10 +1205,12 @@ function gebruik(reden) {
 
 /**
  * De opties van een deelcommando; een tekst bij verkeerd gebruik.
- * @param {Deelcommando} deelcommando @param {string[]} args
+ * @param {Deelcommando} deelcommando @param {string[]} ruweArgs
  * @returns {Record<string, unknown> | string}
  */
-function leesOpties(deelcommando, args) {
+function leesOpties(deelcommando, ruweArgs) {
+  const args = nederlandseVlaggen(ruweArgs);
+  if (typeof args === 'string') return args;
   /** @type {Record<string, unknown>} */
   let waarden;
   try {
@@ -1207,7 +1245,8 @@ function repoOptiesFout(waarden) {
 
 /** @param {string[]} argv @returns {Promise<number>} de exitcode */
 async function main(argv) {
-  const [naam = '', ...rest] = argv;
+  const [gegeven = '', ...rest] = argv;
+  const naam = ENGELSE_DEELCOMMANDOS.get(gegeven) ?? gegeven;
   const deelcommando = DEELCOMMANDOS.get(naam);
   if (deelcommando === undefined) return gebruik(null);
   const cwd = process.cwd();
