@@ -223,7 +223,9 @@ n.v.t. — no database and no migration. Repository files:
     front-matter key;
   - `beforePath`: only when whitespace, one line break included, and a backticked path follow;
   - `afterPath`: only right after a backticked path and whitespace with at most one line break;
-  - `roadmapRef`: only inside `fase <n>`, `fase <n>, stuk <n>`, `uit fase <n>` and `roadmap stuk <n>` (deel E).
+  - `roadmapRef`: only inside `fase <n>`, `fase <n>, stuk <n>`, `uit fase <n>` and `roadmap stuk <n>` (deel E);
+  - `claim`: only in a sentence that holds the concept's first Dutch word (the claim phrase), with the sentence
+    boundaries of `scripts/kit/zonder-prompt.mjs`, outside code spans and fenced code (deel J).
   `variants` is a list of `[variant, english]`: `canonical` maps the variant to the Dutch word of the pair whose English
   is `english`, `alternation` includes it, `g2Copy` never writes it, and it needs no glossary row or rename-map entry.
   `specStatus` and `adrStatus` get `form: 'status'` in deel C, with `document: 'spec'` and `document: 'adr'`.
@@ -312,8 +314,8 @@ n.v.t. — no database and no migration. Repository files:
     `Bij een update`/`When updating`; `firstOwnPr` `eerst in een eigen PR`/`first in its own PR`; `dropped` (`field`)
     `geschrapt:`/`dropped:`; `recipeTable` `Taak`/`Task`, `Lokaal`/`Local`, `idem`/`same`; `refusalWord` `nooit`/`never`,
     `weigert`/`refuses`, `weigeren`/`refuse`, `verboden`/`forbidden`, `dicht`/`closed`; `noPrompt`
-    `zonder prompt`/`without a prompt`, `rolhek`/`role gate`, `en`/`and`, `of`/`or` (form `word`, but `g2Copy` applies
-    `noPrompt` only to the claim lines that `scripts/kit/zonder-prompt.mjs` reads, never to other prose); `shellHeading` (`heading`)
+    `zonder prompt`/`without a prompt`, `rolhek`/`role gate`, `en`/`and`, `of`/`or` (form `claim`: `g2Copy` applies
+    `noPrompt` only to the claim sentences that `scripts/kit/zonder-prompt.mjs` reads, never to other prose); `shellHeading` (`heading`)
     `Een tweede schil`/`A second shell`; `readmeHeading` (`heading`) `Wat de app is`/`What the app is`,
     `Rollen`/`Roles`, `Provider en host`/`Provider and host`, `Nieuwe app starten`/`Starting a new app`,
     `Fundering`/`Foundation`, `Eigen commando's en valkuilen`/`Own commands and pitfalls`. The product name

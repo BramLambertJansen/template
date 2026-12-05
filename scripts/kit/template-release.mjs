@@ -10,7 +10,7 @@
 // wordt aangeroepen.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { alternation, canonical, dutchFlags, readWords } from '../../rails/hooks/lib/bilingual.mjs';
+import { alternation, canonical, conceptOf, dutchFlags, readWords } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates, nederlandseSchaduwRegel, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
 
 export const CHANGELOG = 'docs/template-changelog.md';
@@ -22,6 +22,30 @@ export const UPDATE_KOP = '### Bij een update';
 const UPDATE_KOPPEN = new Set(readWords('updateHeading').map((woord) => `### ${woord}`));
 /** Of de regel de kop `### Bij een update` is, in het Nederlands of het Engels. @param {string} regel */
 export const isUpdateKop = (regel) => UPDATE_KOPPEN.has(regel);
+/** De Nederlandse en de Engelse vorm van een paar, Nederlands eerst (D23). @param {string} naam @param {string} prefix */
+const beideVormen = (naam, prefix) =>
+  conceptOf(naam)
+    .pairs.flat()
+    .map((woord) => `${prefix}${woord}`);
+/**
+ * De D23-melding als de regels de update-kop in beide talen hebben, anders null.
+ * @param {readonly string[]} regels
+ */
+function beideUpdateKoppen(regels) {
+  const vormen = beideVormen('updateHeading', '### ').filter((kop) => regels.includes(kop));
+  return vormen.length > 1 ? `heading "${vormen.join('" and "')}" both present` : null;
+}
+/**
+ * De D23-melding als de front matter de sleutel `soort:` en `kind:` allebei heeft, anders null.
+ * @param {string} tekst
+ */
+function beideSleutels(tekst) {
+  if (!tekst.startsWith('---\n')) return null;
+  const einde = tekst.indexOf('\n---', 3);
+  const voorwerk = (einde === -1 ? '' : tekst.slice(4, einde)).split('\n');
+  const vormen = beideVormen('fragmentKey', '').filter((sleutel) => voorwerk.some((r) => r.startsWith(sleutel)));
+  return vormen.length > 1 ? `key "${vormen.join('" and "')}" both present` : null;
+}
 const GATES = '.claude/gates.json';
 const SCHADUW_REGISTER = '.kit/schaduw.json';
 const LEESMIJ = 'README.md';
@@ -86,7 +110,10 @@ export function releasesUit(changelog) {
     const [, versie, datum] = RELEASEKOP.exec(regel) ?? [];
     if (versie === undefined || datum === undefined)
       throw new Error(`releasekop zonder de vorm "## [x.y.z] - JJJJ-MM-DD": ${regel}`);
-    return { versie, datum, notities: notitiesVan(regels.slice(index + 1, releases[nummer + 1]?.index)) };
+    const sectie = regels.slice(index + 1, releases[nummer + 1]?.index);
+    const beide = beideUpdateKoppen(sectie);
+    if (beide !== null) throw new Error(`release ${versie}: ${beide}`);
+    return { versie, datum, notities: notitiesVan(sectie) };
   });
 }
 
@@ -242,6 +269,8 @@ function losseRegel(regels) {
 export function fragmentFout(naam, tekst) {
   if (!FRAGMENT_NAAM.test(naam))
     return `de naam voldoet niet aan ${FRAGMENT_NAAM.source}: de branchnaam in kleine letters, elk ander teken een "-"`;
+  const beide = beideSleutels(tekst) ?? beideUpdateKoppen(tekst.split('\n'));
+  if (beide !== null) return beide;
   const { soort, voor, onder, updateKop } = splits(tekst);
   if (!SOORTEN.has(soort))
     return `de front matter heeft geen geldige soort (${soort === '' ? 'ontbreekt' : `"${soort}"`}); kies uit ${[...SOORTEN.keys()].join(', ')}`;

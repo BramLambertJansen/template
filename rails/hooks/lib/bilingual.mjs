@@ -21,9 +21,19 @@
  * anywhere outside fenced code; `status` the value of a document status line; `heading` the whole text of a heading
  * line; `field` the start of a line or list item, or a front-matter key; `beforePath` before a backticked path;
  * `afterPath` after one; `roadmapRef` only inside `fase <n>`, `fase <n>, stuk <n>`, `uit fase <n>` and
- * `roadmap stuk <n>` (deel E).
+ * `roadmap stuk <n>` (deel E); `claim` only in a sentence that holds the concept's first Dutch word (the claim phrase),
+ * outside code spans (deel J).
  */
-export const FORMS = Object.freeze(['word', 'status', 'heading', 'field', 'beforePath', 'afterPath', 'roadmapRef']);
+export const FORMS = Object.freeze([
+  'word',
+  'status',
+  'heading',
+  'field',
+  'beforePath',
+  'afterPath',
+  'roadmapRef',
+  'claim',
+]);
 
 /** The document kinds of a `status` concept: `spec` (front matter) and `adr` (`# NNNN — ` title). */
 export const DOCUMENTS = Object.freeze(['spec', 'adr']);
@@ -123,13 +133,17 @@ export const WORDS = Object.freeze({
     ['verboden', 'forbidden'],
     ['dicht', 'closed'],
   ]),
-  // The words of a "zonder prompt" claim; `g2Copy` applies them only to the claim lines zonder-prompt.mjs reads.
-  noPrompt: concept([
-    ['zonder prompt', 'without a prompt'],
-    ['rolhek', 'role gate'],
-    ['en', 'and'],
-    ['of', 'or'],
-  ]),
+  // The words of a "zonder prompt" claim (zonder-prompt.mjs); the first pair is the claim phrase, so `g2Copy` substitutes
+  // them only in a claim sentence, outside code spans (form `claim`).
+  noPrompt: concept(
+    [
+      ['zonder prompt', 'without a prompt'],
+      ['rolhek', 'role gate'],
+      ['en', 'and'],
+      ['of', 'or'],
+    ],
+    { form: 'claim' },
+  ),
   shellHeading: concept([['Een tweede schil', 'A second shell']], { form: 'heading' }),
   // The README headings app-init reads; `Fundering` is the start of the first paragraph. `App-template` is a name.
   readmeHeading: concept([

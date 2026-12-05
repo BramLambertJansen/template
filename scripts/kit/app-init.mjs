@@ -104,8 +104,13 @@ function setupSection(lines) {
   const found = lines.flatMap((line, index) =>
     line.startsWith('## ') && `## ${canonical('readmeHeading', line.slice(3)) ?? ''}` === SETUP_HEADING ? [index] : [],
   );
-  const forms = new Set(found.map((index) => lines[index]));
-  if (forms.size > 1) throw new AppInitError(`README.md: heading "${[...forms].join('" and "')}" both present`);
+  // Dutch first, then English, whatever the order in the README (D23 message format).
+  const forms = readWords('readmeHeading')
+    .filter((word) => canonical('readmeHeading', word) === SETUP_HEADING.slice(3))
+    .map((word) => `## ${word}`)
+    .filter((heading) => found.some((index) => lines[index] === heading))
+    .toSorted((a, b) => Number(a !== SETUP_HEADING) - Number(b !== SETUP_HEADING));
+  if (forms.length > 1) throw new AppInitError(`README.md: heading "${forms.join('" and "')}" both present`);
   return found[0] ?? -1;
 }
 

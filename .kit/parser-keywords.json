@@ -317,6 +317,11 @@
       "class": "document"
     },
     {
+      "literal": "## Nieuwe app starten",
+      "file": "scripts/kit/app-init.mjs",
+      "class": "document"
+    },
+    {
       "literal": "## Een tweede schil",
       "file": "scripts/kit/check-schillen.mjs",
       "class": "document"
@@ -3942,96 +3947,6 @@
       "class": "document"
     },
     {
-      "literal": "documentatie",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "eerst in een eigen PR",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "geschrapt:",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "opgelost",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "toegevoegd",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "verwijderd",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "mcp__.+__(?:push_files|create_or_update_file|delete_file)$",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "update-ref",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "update-index",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "update-ref",
-      "file": "scripts/kit/bijhalen.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "update",
-      "file": "scripts/kit/check-docs.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "update-ref",
-      "file": "scripts/kit/draai-proef.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Update",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "update-ref",
-      "file": "scripts/kit/proef-kopie.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "--update",
-      "file": "scripts/kit/ratchet.mjs",
-      "class": "cli"
-    },
-    {
-      "literal": "Vóór de merge (eigen PR):",
-      "file": "scripts/kit/template-status.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "gewijzigd",
-      "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "update",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Een tweede schil",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
@@ -4057,12 +3972,37 @@
       "class": "document"
     },
     {
+      "literal": "Provider en host",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
       "literal": "Taak",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
       "literal": "dicht",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "documentatie",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "eerst in een eigen PR",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "en",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "geschrapt:",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -4077,12 +4017,27 @@
       "class": "document"
     },
     {
+      "literal": "opgelost",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
       "literal": "rolhek",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
+      "literal": "toegevoegd",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
       "literal": "verboden",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "verwijderd",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -4102,26 +4057,6 @@
       "class": "document"
     },
     {
-      "literal": "Nieuwe app starten",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "## Nieuwe app starten",
-      "file": "scripts/kit/app-init.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "(?:ver|be|ont|her)[a-z]{3,}(?:en|t|d)$",
-      "file": "scripts/kit/language-detector.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "ge[a-z]{3,}(?:d|t|en)$",
-      "file": "scripts/kit/language-detector.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Lokaal",
       "file": "scripts/kit/recepten.mjs",
       "class": "document"
@@ -4129,6 +4064,11 @@
     {
       "literal": "Taak",
       "file": "scripts/kit/recepten.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Vóór de merge (eigen PR):",
+      "file": "scripts/kit/template-status.mjs",
       "class": "document"
     },
     {
@@ -4152,7 +4092,7 @@
       "class": "document"
     },
     {
-      "literal": "en",
+      "literal": "gewijzigd",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
@@ -4179,11 +4119,6 @@
     {
       "literal": "en",
       "file": "scripts/kit/template-release.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "Provider en host",
-      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
