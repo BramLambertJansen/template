@@ -75,6 +75,10 @@ and most future-proof for the framework and the template; the merge of this corr
     `test/rails/samenhang-checks-rollen.test.ts`, `test/scripts/bewaking.test.ts`,
     `test/hooks/rolhek-template-specs.test.ts`, `test/hooks/rolhek-merge-woord.test.ts` and
     `test/rails/eslint-route.test.ts`; a further test found later goes to the owner;
+  - after deel K (owner decision, option a in #1164; dry run in `docs/english-conversion.md`, "R-id rename"):
+    `test/scripts/expand-kit.test.ts` maps the one R-id of `docs/specs/_template.md` back through `ruleId()` before it
+    hashes the template (AC-27). The R-id rename renames that id too, because `old-rids` would otherwise refuse every
+    new spec copied from the template;
   - deel C: `test/scripts/g2-copy.test.ts` runs its AC-3 cases on formless copies of `specStatus` and `adrStatus`,
     because deel C gives both `form: 'status'` (D15); AC-3 holds for a concept without form (AC-32);
   - deel C: the recall test of `test/scripts/parser-keywords-forms.test.ts` counts a keyword of the frozen audit as
@@ -664,7 +668,8 @@ Deel J — generators and the rest of the kit
 - **english-conversion-expand/AC-27** — Given the generators `new-resource`, `app-init`, `nieuwe-app`,
   `template-release` (`releaseSectie`), `template-status` and the spec templates (`docs/specs/_template.md`,
   `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`), when they run, then their output is byte-equal to
-  before phase 2 (generator output switches in phase 6). Toets: `test/scripts/expand-kit.test.ts`
+  before phase 2 (generator output switches in phase 6), except that the R-id rename may rename the one R-id of
+  `docs/specs/_template.md` (D17). Toets: `test/scripts/expand-kit.test.ts`
 
 Deel K — R-ids
 
