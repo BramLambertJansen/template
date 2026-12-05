@@ -1,0 +1,27 @@
+{
+  "clean": [["## Bevindingen\nGeen blokkerende bevindingen.", "## Findings\nNo blocking findings."]],
+  "evidence": [
+    ["Runnerbewijs: pnpm test:db groen op {sha}", "Runner evidence: pnpm test:db green on {sha}"],
+    ["- Runnerbewijs: pnpm test:db groen op {sha}", "- Runner evidence: pnpm test:db green on {sha}"]
+  ],
+  "reservation": [["goedgekeurd onder voorbehoud van runnerchecks", "approved subject to runner checks"]],
+  "mixedEvidence": [
+    ["## Findings\nNo blocking findings.", "Runnerbewijs: pnpm test:db groen op {sha}"],
+    ["## Bevindingen\nGeen blokkerende bevindingen.", "Runner evidence: pnpm test:db green on {sha}"]
+  ],
+  "notAReport": [
+    "## Review\nNo blocking findings.",
+    "# Findings\nNo blocking findings.",
+    "Findings: none",
+    "## Bevinding\nGeen."
+  ],
+  "notEvidence": [
+    "Runner evidence: pnpm test:db passed on {sha}",
+    "Runner evidence: pnpm test:db green at {sha}",
+    "Runner proof: pnpm test:db green on {sha}",
+    "Evidence: pnpm test:db green on {sha}",
+    "Runner evidence: pnpm test:db groen op {sha}",
+    "Runnerbewijs: pnpm test:db green on {sha}"
+  ],
+  "notReservation": ["approved with reservations", "approved subject to runner check", "approved pending runner checks"]
+}

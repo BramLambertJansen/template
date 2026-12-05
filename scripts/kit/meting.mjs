@@ -12,7 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
+import { canonical, dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 import { schaduwOverzicht, schaduwTekst } from './meting-schaduw.mjs';
 import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
@@ -88,6 +88,9 @@ function tijd(value) {
   return Number.isNaN(ms) ? undefined : ms;
 }
 
+/** The actor of a record, `main-session` read as `hoofdsessie` (D2, AC-25). @param {string} a */
+const actor = (a) => canonical('actorValue', a) ?? a;
+
 /** @param {string} lijn @param {string} sessie */
 function parse(lijn, sessie) {
   try {
@@ -96,8 +99,9 @@ function parse(lijn, sessie) {
     if (typeof waarde !== 'object' || waarde === null || Array.isArray(waarde)) return null;
     const r = new Map(Object.entries(waarde));
     const e = r.get('e');
-    // Een treffer van een controle in schaduw is geen hook-event: alleen --schaduw telt hem (spec schaduwmodus).
-    if (typeof e !== 'string' || e === 'Schaduw') return null;
+    // A hit of a check in shadow mode (`Schaduw` or `Shadow`) is no hook event: only --schaduw counts it (spec schaduwmodus;
+    // english-conversion-expand/AC-25).
+    if (typeof e !== 'string' || canonical('shadowEvent', e) !== undefined) return null;
     const id = r.get('id');
     const m = r.get('m');
     const tc = r.get('tc');
@@ -106,7 +110,7 @@ function parse(lijn, sessie) {
       e,
       s: tekst(r.get('s'), sessie),
       b: tekst(r.get('b'), 'onbekend'),
-      a: tekst(r.get('a'), 'onbekend'),
+      a: actor(tekst(r.get('a'), 'onbekend')),
       k: tekst(r.get('k'), ''),
       tool: tekst(r.get('tool'), ''),
       m: typeof m === 'string' && /^[a-zA-Z]+$/.test(m) ? m : 'onbekend',

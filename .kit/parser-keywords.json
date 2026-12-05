@@ -403,7 +403,7 @@
     },
     {
       "literal": "goedgekeurd onder voorbehoud van runnerchecks",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "report"
     },
     {
@@ -588,7 +588,7 @@
     },
     {
       "literal": "uit",
-      "file": "rails/hooks/lib/melding.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {
@@ -4314,6 +4314,36 @@
     {
       "literal": "of",
       "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Bevindingen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "KIT_MELDING",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Runnerbewijs:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "groen op",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "report"
+    },
+    {
+      "literal": "**OV-1 ✅ besloten**",
+      "file": "scripts/kit/check-new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Schaduw",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
     },
     {

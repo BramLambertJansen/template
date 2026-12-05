@@ -3,6 +3,7 @@
 // commando-argumenten buiten het prefix, bestandsinhoud of geheimen. Getest in test/hooks/meting.test.ts.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { canonical } from './bilingual.mjs';
 import { payloadCwd } from './root.mjs';
 
 const TOOL_EVENTS = new Set(['PreToolUse', 'PermissionRequest', 'PermissionDenied', 'PostToolUse', 'PostToolUseFailure']);
@@ -169,7 +170,7 @@ function basisVelden(p, e, nu) {
 /**
  * Een treffer van een controle in schaduw (spec schaduwmodus, ADR 0106): `{t,e:"Schaduw",s,b,a,c,k}`, met `c` de naam van
  * de controle en `k` de sleutel van de toolcall uit dezelfde payload, nooit inhoud. Null bij een ongeldige controle of een
- * payload die zelf `Schaduw` heet (EVENTS blijft voor hookpayloads).
+ * payload die zelf `Schaduw` of `Shadow` heet (EVENTS blijft voor hookpayloads; english-conversion-expand/AC-25).
  * @param {unknown} payload
  * @param {unknown} controle
  * @param {Date} nu
@@ -177,7 +178,8 @@ function basisVelden(p, e, nu) {
 export function schaduwRegel(payload, controle, nu) {
   if (typeof controle !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(controle)) return null;
   const p = record(payload);
-  if (p['hook_event_name'] === 'Schaduw') return null;
+  const event = p['hook_event_name'];
+  if (typeof event === 'string' && canonical('shadowEvent', event) !== undefined) return null;
   const tool = text(p['tool_name']);
   const k = tool === undefined ? '' : sleutel(tool, record(p['tool_input']), payloadCwd(payload));
   return { ...basisVelden(p, 'Schaduw', nu), c: controle, k };

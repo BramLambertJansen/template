@@ -1,0 +1,25 @@
+{
+  "notify": [
+    {
+      "name": "KIT_MELDING",
+      "value": "uit"
+    },
+    {
+      "name": "KIT_NOTIFY",
+      "value": "off"
+    }
+  ],
+  "anchor": ["RAILS_ANKER", "RAILS_ANCHOR"],
+  "bothSet": [
+    ["uit", "uit"],
+    ["off", "off"],
+    ["on", "on"],
+    ["uit", "off"],
+    ["off", "uit"],
+    ["on", "off"],
+    ["off", "on"],
+    ["uit", "on"],
+    ["on", "uit"],
+    ["a", "b"]
+  ]
+}
