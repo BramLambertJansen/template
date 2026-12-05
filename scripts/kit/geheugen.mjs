@@ -44,7 +44,7 @@ export function hogeLast({ last = os.loadavg()[0] ?? 0, cpus = os.availableParal
 }
 
 /**
- * Beperkte planning? `GATE_WEINIG_GEHEUGEN=1|0` beslist voor de host; anders krap geheugen of hoge CPU-last. De naam is
+ * Beperkte planning? `GATE_WEINIG_GEHEUGEN=1|0` (of `GATE_LOW_MEMORY`) beslist voor de host; anders krap geheugen of hoge CPU-last. De naam is
  * ouder dan de lastcheck.
  * @param {Meting} [meting]
  */
@@ -56,7 +56,7 @@ export function weinigGeheugen(meting = {}) {
 }
 
 /**
- * Krap geheugen én hoge last: dan draait Vitest met één worker. `GATE_WEINIG_GEHEUGEN=0` zet het uit; `1` alleen maakt het
+ * Krap geheugen én hoge last: dan draait Vitest met één worker. `GATE_WEINIG_GEHEUGEN=0` (of `GATE_LOW_MEMORY=0`) zet het uit; `1` alleen maakt het
  * niet waar.
  * @param {Meting} [meting]
  */

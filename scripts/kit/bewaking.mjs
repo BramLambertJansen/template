@@ -20,7 +20,7 @@ export function bewakingMelding({ inClaudeCode, recenteMeting, buitenWerkmapSchr
   if (!inClaudeCode) return null;
   /** @type {string[]} */
   const delen = [];
-  if (fout !== undefined) delen.push(`de meethook schrijft niets: ${fout}`);
+  if (fout !== undefined) delen.push(`the metrics hook writes nothing: ${fout}`);
   else if (!recenteMeting)
     delen.push(
       `projecthooks uit .claude/settings.json draaien niet (geen recente meting in ${map ?? '(geen opslagmap)'})`,

@@ -2,9 +2,9 @@
 // `--trend` (ADR 0065 punt 4): de kwaliteitstrend over twintig gemergde PR's, zie scripts/kit/meting-trend.mjs.
 // `--schaduw` (ADR 0106): treffers per controle in schaduw, zie scripts/kit/meting-schaduw.mjs; meetregels `Schaduw` tellen
 // in geen enkele andere telling mee.
-// Leest `<opslagmap>/*.jsonl` (rails/hooks/lib/meting.mjs: METING_DIR of `<git common dir>/agent-meting`) en telt per
+// Leest `<opslagmap>/*.jsonl` (rails/hooks/lib/meting.mjs: METING_DIR/METRICS_DIR of `<git common dir>/agent-meting`) en telt per
 // sessie en per branch: prompts (permissievragen; zo heten ze ook in de tekstuitvoer) per pad of commandoprefix en per modus (`m`, ontbrekend → onbekend), weigeringen, beurten, eigenaarberichten na de
-// opdracht (een bovengrens), pushes (geslaagde `git push`) en CI-rondes via `gh run list` (METING_GH, METING_GH_TIMEOUT_MS):
+// opdracht (een bovengrens), pushes (geslaagde `git push`) en CI-rondes via `gh run list` (METING_GH/METRICS_GH, METING_GH_TIMEOUT_MS/METRICS_GH_TIMEOUT_MS):
 // runs met `createdAt` van de eerste `t` van de sessie op die branch tot de laatste `t` + 60 minuten; een fout, timeout of
 // ongeldige uitvoer geeft "onbekend". Kapotte regels slaat hij over. Sleutels zijn vrije tekst: alles in Maps en
 // prototypeloze objecten.
@@ -73,7 +73,7 @@ Teldefinities (alleen ontvangen en opgeslagen Claude Code-events):
   ci-rondes: gh run list per branch, binnen eerste eventtijd tot laatste eventtijd + 60 minuten.
   Een gh-fout, timeout of ontbrekend tijdvenster geeft onbekend, geen nul.
 
-Opslag: METING_DIR of <git common dir>/agent-meting/ (gedeeld door worktrees, buiten git-tracking).
+Opslag: METING_DIR (METRICS_DIR) of <git common dir>/agent-meting/ (gedeeld door worktrees, buiten git-tracking).
 Meer uitleg: docs/operations/agent-doorloop.md, "Metingen lezen".
 `;
 
@@ -448,7 +448,7 @@ function branchTekst(naam, b) {
 
 /** @param {ReturnType<typeof overzicht>} sessies @param {string | null} dir */
 export function alsTekst(sessies, dir) {
-  if (sessies.size === 0) return `Geen metingen in ${dir ?? '(geen git-repo en geen METING_DIR)'}.\n`;
+  if (sessies.size === 0) return `Geen metingen in ${dir ?? '(geen git-repo en geen METING_DIR of METRICS_DIR)'}.\n`;
   const regels = [];
   for (const [sessie, t] of sessies) {
     regels.push(`sessie ${sessie}`, `  permissievragen ${String(t.prompts)}${perSleutel(t.promptsPerSleutel)}`);

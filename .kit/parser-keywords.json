@@ -4387,16 +4387,6 @@
       "class": "document"
     },
     {
-      "literal": "begin\\s*;",
-      "file": "scripts/kit/check-policies.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\\breturn\\b|\\bbegin\\s+atomic\\b",
-      "file": "scripts/kit/check-secdef.mjs",
-      "class": "document"
-    },
-    {
       "literal": "Begin met de feiten",
       "file": "scripts/kit/leespad-feiten.mjs",
       "class": "document"
@@ -4404,16 +4394,6 @@
     {
       "literal": "Begin met taakrelevante feiten",
       "file": "scripts/kit/leespad-feiten.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "BEGIN",
-      "file": "scripts/kit/nieuwe-app.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "begin",
-      "file": "scripts/kit/nieuwe-app.mjs",
       "class": "document"
     },
     {
@@ -4429,11 +4409,6 @@
     {
       "literal": "METING_GH_TIMEOUT_MS",
       "file": "rails/hooks/lib/bilingual.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "begin",
-      "file": "scripts/kit/parser-keywords.mjs",
       "class": "document"
     }
   ]
