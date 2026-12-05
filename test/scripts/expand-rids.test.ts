@@ -7,7 +7,8 @@
 //     Violation = { key, message }, key non-empty and unique per violation. For each line added against the comparison
 //     base (vergelijkingsbasis) that cites an old R-id, as a whole id, of a prefix in state `both` or `new-only`, one
 //     violation whose message starts with `<file>:<line>: ` and names the id. Not read: docs/normen-vervallen.md,
-//     .kit/rename-map.json and anything under test/scripts/fixtures/. Without a base: at least one violation. Outside the
+//     .kit/rename-map.json, .kit/parser-keywords.json, docs/roadmap-archief.md, docs/template-changelog.md,
+//     docs/reviews/ and test/scripts/fixtures/english-conversion/ (the AC-29 list). Without a base: at least one violation. Outside the
 //     template: none.
 //   check-docs rule 10 keeps its key shapes: `docs:<file>:r-id:<id>` for an unresolved citation and
 //   `docs:docs/framework.md:r-id-dubbel:<id>` for a duplicate definition; the duplicate message names both ids.
@@ -112,6 +113,27 @@ describe('english-conversion-expand/AC-28: check-docs rule 10 resolves English R
     expect(duplicate?.message).toContain(CASES.newId);
   });
 
+  test.each<State>(['both', 'new-only'])(
+    'english-conversion-expand/AC-28: a citation of the old id of a rule defined under the English name resolves with the prefix in state %s',
+    async (state) => {
+      const found = await check(state, [CASES.newId], CASES.oldId);
+      expect(found.map((v) => v.key)).not.toContain(KEY(CASES.oldId));
+    },
+  );
+
+  test('english-conversion-expand/AC-28: with the prefix in state planned the old id of an English definition is undefined', async () => {
+    const found = await check('planned', [CASES.newId], CASES.oldId);
+    expect(found.map((v) => v.key)).toContain(KEY(CASES.oldId));
+  });
+
+  test('english-conversion-expand/AC-28: the duplicate has the key of the canonical Dutch id and names both forms', async () => {
+    const found = await check('both', [CASES.oldId, CASES.newId], CASES.oldId);
+    const duplicate = found.find((v) => v.key === `${DUPLICATE}${CASES.oldId}`);
+    expect(duplicate, found.map((v) => v.key).join('\n')).toBeDefined();
+    expect(duplicate?.message).toContain(CASES.oldId);
+    expect(duplicate?.message).toContain(CASES.newId);
+  });
+
   test('english-conversion-expand/AC-28: with the prefix in state planned the English id is undefined', async () => {
     const found = await check('planned', [CASES.oldId], CASES.newId);
     expect(found.map((v) => v.key)).toContain(KEY(CASES.newId));
@@ -193,6 +215,7 @@ describe('english-conversion-expand/AC-29: strict channel old-rids', () => {
       expect(found[0]?.key).not.toBe('');
       expect(found[0]?.message.startsWith(`${CASES.paths.notes}:2: `), found[0]?.message).toBe(true);
       expect(found[0]?.message).toContain(CASES.oldId);
+      expect(found[0]?.message).toBe(`${CASES.paths.notes}:2: old R-id ${CASES.oldId}, use ${CASES.newId}`);
     },
   );
 
@@ -229,6 +252,14 @@ describe('english-conversion-expand/AC-29: strict channel old-rids', () => {
     const found = await oldRids(repo({ head: citing(CASES.wholeIds.suffixed) }));
     expect(found).toHaveLength(1);
     expect(found[0]?.message).toContain(CASES.wholeIds.suffixed);
+    expect(found[0]?.message).toBe(
+      `${CASES.paths.notes}:2: old R-id ${CASES.wholeIds.suffixed}, use ${CASES.wholeIds.suffixed.replace(CASES.prefix.old, CASES.prefix.new)}`,
+    );
+  });
+
+  test('english-conversion-expand/AC-29: an unreadable rename map returns nothing', async () => {
+    const head = { ...citing(CASES.oldId), '.kit/rename-map.json': '{ not json' };
+    expect(await oldRids(repo({ head }))).toEqual([]);
   });
 
   test.each(CASES.excluded)('english-conversion-expand/AC-29: an added old id in %s is no hit', async (file) => {
@@ -286,6 +317,37 @@ describe('english-conversion-expand/AC-30: invariance B1 maps R-id prefixes', ()
     const result = run(CASES.otherOldId, CASES.otherOldId.replace(CASES.other.old, CASES.other.new), 'both');
     expect(result.status).toBe(1);
     expect(result.output).toContain('B1');
+  });
+
+  describe('A4 maps R-id prefixes in the string tokens of code', () => {
+    const CODE = 'src/ids.ts';
+    const code = (id: string): string => `export const rule = '${id}';\n`;
+    const a4 = (from: string, to: string, state: State) => {
+      const dir = makeRepo({ [CODE]: code(from) }, renameMap(state));
+      commit(dir, { write: { [CODE]: code(to) } }, 'Invariance: comments: rename the R-id prefix');
+      return runCli(dir, rangeFromBase(dir));
+    };
+
+    test.each<State>(['both', 'new-only'])(
+      'english-conversion-expand/AC-30: A4 accepts an R-id in a string literal renamed to the new prefix with the prefix in state %s',
+      (state) => {
+        const result = a4(CASES.oldId, CASES.newId, state);
+        expect(result.output).not.toContain('A4');
+        expect(result.status).toBe(0);
+      },
+    );
+
+    test('english-conversion-expand/AC-30: A4 is red on the same rename with the prefix in state planned', () => {
+      const result = a4(CASES.oldId, CASES.newId, 'planned');
+      expect(result.status).toBe(1);
+      expect(result.output).toContain('A4');
+    });
+
+    test('english-conversion-expand/AC-30: A4 is red when the number of the renamed id differs', () => {
+      const result = a4(CASES.oldId, CASES.newId.replace('07', '08'), 'both');
+      expect(result.status).toBe(1);
+      expect(result.output).toContain('A4');
+    });
   });
 
   describe('the helper that resolves the rulebook ids of tests', () => {

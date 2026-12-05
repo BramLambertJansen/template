@@ -212,13 +212,13 @@ const RID = /(?<![\w-])R-[A-Z]+-\d+[a-z]?(?![\w-])/g;
  */
 export function tokenCompare(oldText, newText, options) {
   const prefixes = options.prefixes ?? [];
-  const canonical = (/** @type {Token[]} */ tokens) =>
-    prefixes.length === 0
-      ? tokens
-      : tokens.map((token) => ({ ...token, text: token.text.replace(RID, (id) => dutchRid(id, prefixes)) }));
-  const lexed = { before: lex(oldText, options), after: lex(newText, options) };
-  const before = { ...lexed.before, tokens: canonical(lexed.before.tokens) };
-  const after = { ...lexed.after, tokens: canonical(lexed.after.tokens) };
+  // Compared under the Dutch name, reported with the text as written.
+  const same = (/** @type {string} */ a, /** @type {string} */ b) =>
+    a === b ||
+    (prefixes.length > 0 &&
+      a.replace(RID, (id) => dutchRid(id, prefixes)) === b.replace(RID, (id) => dutchRid(id, prefixes)));
+  const before = lex(oldText, options);
+  const after = lex(newText, options);
   /** @type {string[]} */
   const differences = [];
   if (before.tokens.length !== after.tokens.length)
@@ -226,7 +226,7 @@ export function tokenCompare(oldText, newText, options) {
   else
     before.tokens.forEach((token, index) => {
       const next = after.tokens[index];
-      if (next !== undefined && token.text !== next.text)
+      if (next !== undefined && !same(token.text, next.text))
         differences.push(
           `tokens: line ${String(next.line)}: ${JSON.stringify(token.text)} -> ${JSON.stringify(next.text)}`,
         );
