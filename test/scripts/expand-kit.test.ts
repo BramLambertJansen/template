@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test } from 'vitest';
@@ -261,10 +261,13 @@ const GOLDEN_INPUTS = unsafeCast<GoldenInputs>(
   'fixture golden-inputs.json has the shape of GoldenInputs',
 );
 const ROOT = path.resolve(import.meta.dirname, '../..');
+// The files plan() reads of the repo, frozen as they were on b56db7f's template (suffix `.fixture`, so no tool lints or
+// typechecks them). Not the live files: after `app:init` and `new:resource` (check:new-resource) those are the app's, and
+// a later template edit would move the golden too. Of db/migrations plan() reads only the names (the version after the
+// latest) and whether a table `golden_items` exists, so one stub with the latest name is enough.
 const NEEDED = [
   '.prettierrc.json',
   'db/ids.json',
-  'db/migrations',
   'src/shared/permissions.ts',
   'src/shared/permissions.test.ts',
   'src/shared/contracts/index.ts',
@@ -275,6 +278,7 @@ const NEEDED = [
   'src/web/routes.test.tsx',
   'docs/operations/privacyregister.md',
 ];
+const LATEST_MIGRATION = '20261202120000_file_deletion_jobs.sql';
 const dirs: string[] = [];
 afterAll(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -283,7 +287,12 @@ afterAll(() => {
 function resourceRoot(spec: string | null): string {
   const root = mkdtempSync(path.join(tmpdir(), 'expand-kit-'));
   dirs.push(root);
-  for (const file of NEEDED) cpSync(path.join(ROOT, file), path.join(root, file), { recursive: true });
+  for (const file of NEEDED) {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), read(`new-resource/${file}.fixture`));
+  }
+  mkdirSync(path.join(root, 'db/migrations'), { recursive: true });
+  writeFileSync(path.join(root, 'db/migrations', LATEST_MIGRATION), '-- stub: plan() reads only the name\n');
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
   if (spec !== null) writeFileSync(path.join(root, 'docs/specs/golden-items.md'), spec);
   return root;
