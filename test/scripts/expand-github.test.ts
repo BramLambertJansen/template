@@ -211,6 +211,8 @@ interface IssueForm {
   headings: [string, string][];
   kinds: [string, string][];
   values: Record<string, string>;
+  issueNumber: number;
+  bothPresent: [string, string, string][];
   unknownKind: string;
   shrinkValues: Record<string, string>;
 }
@@ -271,6 +273,27 @@ describe('english-conversion-expand/AC-22: the issue form', () => {
     const change = { 'Voorstel voor de plek': FORM.shrinkValues['Voorstel voor de plek'] ?? '' };
     expect(plekVan(issueBodyOf('nl', change))).toBe(change['Voorstel voor de plek']);
     expect(plekVan(issueBodyOf('en', change))).toBe(plekVan(issueBodyOf('nl', change)));
+  });
+
+  const bothPresent = (nl: string, en: string): string =>
+    `issue #${String(FORM.issueNumber)}: heading "### ${nl}" and "### ${en}" both present`;
+  const both = (errors: string[]) => errors.filter((error) => error.includes('both present'));
+
+  test('english-conversion-expand/AC-22: a heading in both its Dutch and English form is an error for the issue number (D23)', () => {
+    const extra = FORM.bothPresent.flatMap(([, en, value]) => ['', `### ${en}`, '', value]);
+    const errors = toetsBody([issueBodyOf('nl'), ...extra].join('\n'), FIELDS, FORM.issueNumber);
+    expect(both(errors)).toEqual(FORM.bothPresent.map(([nl, en]) => bothPresent(nl, en)));
+    expect(errors).toContain(bothPresent('Soort', 'Kind'));
+    expect(errors).toContain(bothPresent('Onderbouwing', 'Rationale'));
+  });
+
+  test('english-conversion-expand/AC-22: the same Dutch heading twice gives no both-present error', () => {
+    const body = [issueBodyOf('nl'), '### Soort', '', 'Doorgeglipte fout'].join('\n');
+    expect(both(toetsBody(body, FIELDS, FORM.issueNumber))).toEqual([]);
+  });
+
+  test('english-conversion-expand/AC-22: a body with only English headings gives no both-present error', () => {
+    expect(both(toetsBody(issueBodyOf('en'), FIELDS, FORM.issueNumber))).toEqual([]);
   });
 });
 
@@ -365,25 +388,26 @@ describe('english-conversion-expand/AC-22: the lesson labels', () => {
       'issues',
     );
 
-  test('english-conversion-expand/AC-22: the label "lesson" selects an issue for the checks like "leerpunt"', () => {
-    expect(teToetsen(gebeurtenis('lesson'))).toEqual(teToetsen(gebeurtenis('leerpunt')));
-    expect(teToetsen(gebeurtenis('lesson')).sluiten).toBe(true);
+  test('english-conversion-expand/AC-22: the label "lesson" stays Dutch-only (D20): it does not select an issue like "leerpunt"', () => {
+    expect(teToetsen(gebeurtenis('leerpunt')).sluiten).toBe(true);
+    expect(teToetsen(gebeurtenis('lesson'))).toEqual(teToetsen(gebeurtenis('bug')));
+    expect(teToetsen(gebeurtenis('lesson'))).not.toEqual(teToetsen(gebeurtenis('leerpunt')));
   });
 
-  test('english-conversion-expand/AC-22: a closing target with the label "lesson" is a lesson target', () => {
+  test('english-conversion-expand/AC-22: a closing target with the label "lesson" stays Dutch-only (D20)', () => {
     expect(isLeerpuntDoel({ number: 7, labels: [{ name: 'leerpunt' }] })).toBe(true);
-    expect(isLeerpuntDoel({ number: 7, labels: [{ name: 'lesson' }] })).toBe(true);
+    expect(isLeerpuntDoel({ number: 7, labels: [{ name: 'lesson' }] })).toBe(false);
     expect(isLeerpuntDoel({ number: 7, labels: [{ name: 'lessons' }] })).toBe(false);
   });
 
-  test('english-conversion-expand/AC-22: the evidence job plans the same for a closed issue labelled "lesson"', () => {
+  test('english-conversion-expand/AC-22: the evidence job treats a closed issue labelled "lesson" as no lesson, Dutch-only (D20)', () => {
     const [row] = parsed(sectionBody('nl', SECTION.rows.slice(0, 1)));
     const body = sectionBody('nl', SECTION.rows.slice(0, 1));
     const plan = (label: string) =>
-      bewijsPlan({ gesloten: [{ nummer: row?.nummer ?? 0, labels: [label] }], body, diff: DIFF });
-    const dutch = plan('leerpunt');
-    expect(dutch.leerpunten).toEqual([row?.nummer]);
-    expect(plan('lesson')).toEqual(dutch);
+      bewijsPlan({ gesloten: [{ nummer: row?.nummer ?? 0, labels: label ? [label] : [] }], body, diff: DIFF });
+    expect(plan('leerpunt').leerpunten).toEqual([row?.nummer]);
+    expect(plan('lesson')).toEqual(plan(''));
+    expect(plan('lesson')).not.toEqual(plan('leerpunt'));
   });
 
   test('english-conversion-expand/AC-22: the check keeps writing the Dutch labels, whatever labels the issue has', () => {

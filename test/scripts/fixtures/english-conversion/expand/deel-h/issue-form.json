@@ -24,6 +24,11 @@
     "Template-SHA van de app": "0123456789abcdef0123456789abcdef01234567",
     "Eerder": ""
   },
+  "issueNumber": 4242,
+  "bothPresent": [
+    ["Soort", "Kind", "Missed error"],
+    ["Onderbouwing", "Rationale", "Because"]
+  ],
   "unknownKind": "Not a kind",
   "shrinkValues": { "Voorstel voor de plek": "Schrappen of vereenvoudigen", "Onderbouwing": "Meting: 3 → 1 (x)" }
 }
