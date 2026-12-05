@@ -308,6 +308,9 @@ export async function installeer({ modus, cloud = false }) {
   }
 }
 
+/** Node's message when the word table itself is missing, not an import of it. */
+const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
+
 /**
  * De woordtabel (rails/hooks/lib/bilingual.mjs), dynamisch geladen zoals in feiten.mjs: worktree-install.mjs importeert
  * deze module, en een kopie van alleen scripts/kit/ zonder rails/ (de worktree-install-tests) moet blijven werken.
@@ -318,7 +321,14 @@ async function woordtabel() {
   try {
     return await import('../../rails/hooks/lib/bilingual.mjs');
   } catch (fout) {
-    if (fout instanceof Error && 'code' in fout && fout.code === 'ERR_MODULE_NOT_FOUND') return null;
+    // Only when the table itself is missing; a missing import of the table throws (review deel G PR 2).
+    if (
+      fout instanceof Error &&
+      'code' in fout &&
+      fout.code === 'ERR_MODULE_NOT_FOUND' &&
+      TABLE_MISSING.test(fout.message)
+    )
+      return null;
     throw fout;
   }
 }

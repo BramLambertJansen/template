@@ -31,7 +31,7 @@ const GIT_HARD = ['-c', 'core.fsmonitor=', '-c', 'diff.external='];
 export const INVOER = [
   'scripts/cloud-setup.sh',
   'scripts/kit/**',
-  // pnpm-installeer.mjs leest de Engelse vlagnamen uit de gedeelde woordtabel (spec english-conversion-expand, AC-19).
+  // pnpm-installeer.mjs reads the English flag names from the shared word table (spec english-conversion-expand, AC-19).
   'rails/hooks/lib/bilingual.mjs',
   'mise.toml',
   'mise.*.toml',

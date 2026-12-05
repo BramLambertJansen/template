@@ -227,6 +227,9 @@ n.v.t. — no database and no migration. Repository files:
   `variants` is a list of `[variant, english]`: `canonical` maps the variant to the Dutch word of the pair whose English
   is `english`, `alternation` includes it, `g2Copy` never writes it, and it needs no glossary row or rename-map entry.
   `specStatus` and `adrStatus` get `form: 'status'` in deel C, with `document: 'spec'` and `document: 'adr'`.
+  Deel G adds `booleans` to a `cli-flag` concept: its Dutch flags that take no value, so `dutchFlags` leaves them under
+  both names to the script (D23) and `refuseBothNames` serves a reader that refuses a repeated flag;
+  `bilingual-table` refuses a boolean that is not the Dutch flag of a pair of its own `cli-flag` concept.
 - `.kit/rename-map.json`: each part adds the entries of a tied kind that it makes readable, with state `both`, except
   `label` (D20). No entry is renamed in phase 2.
 - `.kit/parser-keywords.json` (deel A): class corrections the inventory found: `werkmapNegeer` is `config`, `soort:` in

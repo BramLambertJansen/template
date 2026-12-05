@@ -3,9 +3,10 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rm
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { conceptOf, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
+import { conceptOf, dutchFlags, refuseBothNames, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
 import { bijhalenArgumenten } from '../../scripts/kit/bijhalen.mjs';
 import { bilingualTableViolations, TIED_KINDS } from '../../scripts/kit/bilingual-table.mjs';
+import { keepsCopy } from '../../scripts/kit/check-new-resource.mjs';
 import { deelUitArgs } from '../../scripts/kit/gate-fast.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { feitenAanroepen, scenarioFeiten } from '../../scripts/kit/leespad-feiten.mjs';
@@ -301,6 +302,21 @@ describe(
       expect(feiten([phaseDutch, allEnglish, '--json'])).toStrictEqual(control);
     });
 
+    test('english-conversion-expand/AC-19: --alle and --all together count as the Dutch flag given twice (D23), which feiten accepts once', () => {
+      const [phaseDutch] = pair('factsSubcommands', 7);
+      const control = feiten([phaseDutch, allDutch, '--json']);
+      expect(control.status, control.stderr).toBe(0);
+      for (const flags of [
+        [allDutch, allEnglish],
+        [allEnglish, allDutch],
+      ]) {
+        const result = feiten([phaseDutch, ...flags, '--json']);
+        expect(result.stderr).not.toContain('both given');
+        expect(result).toStrictEqual(control);
+      }
+      expect(feiten([phaseDutch, allDutch, allDutch, '--json'])).toStrictEqual(control);
+    });
+
     test('english-conversion-expand/AC-19: an unknown section gets the Dutch usage error, and an English section next to it is not named', () => {
       const control = feiten([CASES.feiten.unknownSection]);
       expect(control.status).toBe(2);
@@ -386,6 +402,36 @@ describe('english-conversion-expand/AC-19: meting.mjs --sessie, --schaduw and --
     expect(metingCli(f, [tableEnglish, '--branch', CASES.meting.branch, '--json']).stdout).toBe(control.stdout);
   });
 
+  test('english-conversion-expand/AC-19: --schaduw and --shadow together behave as --schaduw given twice (D23)', () => {
+    const f = withSessions();
+    const control = metingCli(f, ['--json', shadowDutch, shadowDutch]);
+    expect(control.status, control.stderr).toBe(0);
+    for (const flags of [
+      [shadowDutch, shadowEnglish],
+      [shadowEnglish, shadowDutch],
+    ]) {
+      const result = metingCli(f, ['--json', ...flags]);
+      expect(result.stderr).not.toContain('both given');
+      expect(result.status).toBe(control.status);
+      expect(result.stdout).toBe(control.stdout);
+    }
+  });
+
+  test('english-conversion-expand/AC-19: --pr-tabel and --pr-table together behave as --pr-tabel given twice (D23)', () => {
+    const f = withSessions();
+    const control = metingCli(f, [tableDutch, tableDutch, '--branch', CASES.meting.branch, '--json']);
+    expect(control.status, control.stderr).toBe(0);
+    for (const flags of [
+      [tableDutch, tableEnglish],
+      [tableEnglish, tableDutch],
+    ]) {
+      const result = metingCli(f, [...flags, '--branch', CASES.meting.branch, '--json']);
+      expect(result.stderr).not.toContain('both given');
+      expect(result.status).toBe(control.status);
+      expect(result.stdout).toBe(control.stdout);
+    }
+  });
+
   test('english-conversion-expand/AC-19: an unknown flag is ignored as before', () => {
     const f = withSessions();
     const plain = metingCli(f, ['--json']);
@@ -426,6 +472,24 @@ describe('english-conversion-expand/AC-19: codeowners.mjs --schrijf', () => {
     expect(existsSync(path.join(dirs[1] ?? '', file))).toBe(true);
     expect(readFileSync(path.join(dirs[1] ?? '', file), 'utf8')).toBe(plain?.stdout);
     expect(existsSync(path.join(dirs[2] ?? '', file))).toBe(false);
+  });
+
+  test('english-conversion-expand/AC-19: --schrijf and --write together behave as --schrijf alone (D23), without a stack trace', () => {
+    const [control, both, reversed] = [[writeDutch], [writeDutch, writeEnglish], [writeEnglish, writeDutch]].map(
+      (args) => {
+        const dir = copyRoot();
+        const out = codeowners(dir, args);
+        return { out, written: existsSync(path.join(dir, '.github/CODEOWNERS')) };
+      },
+    );
+    expect(control?.out.status, control?.out.stderr).toBe(0);
+    expect(control?.written).toBe(true);
+    for (const result of [both, reversed]) {
+      expect(result?.out.stderr).not.toContain('both given');
+      expect(result?.out.stderr).toBe('');
+      expect(result?.out).toStrictEqual(control?.out);
+      expect(result?.written).toBe(true);
+    }
   });
 });
 
@@ -475,13 +539,24 @@ describe('english-conversion-expand/AC-19: gate-fast.mjs and check-new-resource.
     expect(result.stderr).toContain(bothGiven('check-new-resource.mjs', partDutch, partEnglish));
   });
 
-  // `--bewaar` is read from process.argv inside the `import.meta.main` block and a run would copy the repository, so the
-  // English name is pinned in the source: both names, once, in the one place that reads the flag (D22 spirit; no run).
-  test('english-conversion-expand/AC-19: check-new-resource reads --bewaar and --keep in the same place', () => {
-    const source = readFileSync(script('scripts/kit/check-new-resource.mjs'), 'utf8');
-    const line = source.split('\n').find((text) => text.includes('bewaar:')) ?? '';
-    expect(line).toContain(keepDutch);
-    expect(line).toContain(keepEnglish);
+  // The run itself copies the repository, so the flag is tested through `keepsCopy`, the function that reads it.
+  test('english-conversion-expand/AC-19: keepsCopy is true for --bewaar and --keep, false for neither', () => {
+    expect(keepsCopy([keepDutch])).toBe(true);
+    expect(keepsCopy([keepEnglish])).toBe(true);
+    expect(keepsCopy([partDutch, 'checks', keepEnglish])).toBe(true);
+    expect(keepsCopy([])).toBe(false);
+    expect(keepsCopy([partDutch, 'checks'])).toBe(false);
+  });
+
+  test('english-conversion-expand/AC-19: keepsCopy with --bewaar and --keep together is true, the boolean given twice (D23)', () => {
+    expect(keepsCopy([keepDutch, keepEnglish])).toBe(true);
+    expect(keepsCopy([keepEnglish, keepDutch])).toBe(true);
+  });
+
+  test('english-conversion-expand/AC-35: keepsCopy still refuses --deel and --shard together', () => {
+    expect(() => keepsCopy([partDutch, 'checks', partEnglish, 'test-1'])).toThrow(
+      bothGiven('check-new-resource.mjs', partDutch, partEnglish),
+    );
   });
 });
 
@@ -618,6 +693,132 @@ describe(
     });
   },
 );
+
+// --- AC-35 and D23: dutchFlags and refuseBothNames, booleans and value flags ---------------------------------------------------------
+
+describe('english-conversion-expand/AC-35: dutchFlags and refuseBothNames on value flags and booleans (D23)', () => {
+  const [sessionDutch, sessionEnglish] = pair('metricsFlags', 0);
+  const [shadowDutch, shadowEnglish] = pair('metricsFlags', 1);
+  const names = ['metricsFlags'];
+
+  test('english-conversion-expand/AC-35: dutchFlags throws for a value flag under both names, in either order', () => {
+    expect(() => dutchFlags('x.mjs', [sessionDutch, 'a', sessionEnglish, 'b'], names)).toThrow(
+      bothGiven('x.mjs', sessionDutch, sessionEnglish),
+    );
+    expect(() => dutchFlags('x.mjs', [sessionEnglish, 'b', sessionDutch, 'a'], names)).toThrow(
+      bothGiven('x.mjs', sessionDutch, sessionEnglish),
+    );
+    expect(() => dutchFlags('x.mjs', [`${sessionEnglish}=b`, sessionDutch, 'a'], names)).toThrow(
+      bothGiven('x.mjs', sessionDutch, sessionEnglish),
+    );
+  });
+
+  test('english-conversion-expand/AC-35: dutchFlags maps a boolean under both names to the Dutch name twice, without throwing', () => {
+    expect(dutchFlags('x.mjs', [shadowDutch, shadowEnglish], names)).toStrictEqual([shadowDutch, shadowDutch]);
+    expect(dutchFlags('x.mjs', [shadowEnglish, shadowDutch], names)).toStrictEqual([shadowDutch, shadowDutch]);
+    expect(dutchFlags('x.mjs', [shadowEnglish], names)).toStrictEqual([shadowDutch]);
+  });
+
+  test('english-conversion-expand/AC-35: refuseBothNames throws for a value pair and for a boolean pair', () => {
+    expect(() => {
+      refuseBothNames('x.mjs', [sessionDutch, 'a', sessionEnglish, 'b'], names);
+    }).toThrow(bothGiven('x.mjs', sessionDutch, sessionEnglish));
+    expect(() => {
+      refuseBothNames('x.mjs', [shadowDutch, shadowEnglish], names);
+    }).toThrow(bothGiven('x.mjs', shadowDutch, shadowEnglish));
+    expect(() => {
+      refuseBothNames('x.mjs', [shadowEnglish, shadowDutch], names);
+    }).toThrow(bothGiven('x.mjs', shadowDutch, shadowEnglish));
+  });
+
+  test('english-conversion-expand/AC-35: refuseBothNames lets one name, a repeated name and unrelated flags pass', () => {
+    expect(() => {
+      refuseBothNames('x.mjs', [shadowDutch, shadowDutch, sessionEnglish, 'a'], names);
+    }).not.toThrow();
+    expect(() => {
+      refuseBothNames('x.mjs', [shadowEnglish], names);
+    }).not.toThrow();
+  });
+
+  test('english-conversion-expand/AC-35: words after a bare -- are untouched by both functions', () => {
+    const argv = [shadowEnglish, '--', sessionDutch, 'a', sessionEnglish, 'b', shadowDutch, shadowEnglish];
+    expect(dutchFlags('x.mjs', argv, names)).toStrictEqual([shadowDutch, ...argv.slice(1)]);
+    expect(() => {
+      refuseBothNames('x.mjs', argv, names);
+    }).not.toThrow();
+  });
+
+  test('english-conversion-expand/AC-35: the booleans of the committed table are Dutch flags of a cli-flag concept', () => {
+    for (const [name, { booleans = [], kind, pairs }] of Object.entries(WORDS)) {
+      if (booleans.length === 0) continue;
+      expect(kind, name).toBe('cli-flag');
+      for (const flag of booleans)
+        expect(
+          pairs.map(([dutch]) => dutch),
+          `${name} ${flag}`,
+        ).toContain(flag);
+    }
+  });
+});
+
+describe('english-conversion-expand/AC-36: the bilingual table checks the booleans of a cli-flag concept', () => {
+  const [shadowDutch, shadowEnglish] = pair('metricsFlags', 1);
+  const [sessionDutch, sessionEnglish] = pair('metricsFlags', 0);
+  const [worktree] = [pair('pnpmInstallValues', 0)];
+  const flagEntries = [
+    entryOf('cli-flag', [sessionDutch, sessionEnglish]),
+    entryOf('cli-flag', [shadowDutch, shadowEnglish]),
+  ];
+  const rows: Pair[] = [
+    [sessionDutch, sessionEnglish],
+    [shadowDutch, shadowEnglish],
+  ];
+  const flags = { pairs: rows, kind: 'cli-flag' };
+  const booleanMessages = (concepts: Record<string, object>, root: string): string[] =>
+    bilingualTableViolations(root, unsafeCast<typeof WORDS>(concepts, 'custom words with booleans'))
+      .map(({ message }) => message)
+      .filter((message) => message.includes('boolean'));
+  const message = (concept: string, flag: string): string =>
+    `bilingual table: ${concept} boolean "${flag}" is not a Dutch flag of a cli-flag pair`;
+
+  test('english-conversion-expand/AC-36: the committed table has no boolean violation', () => {
+    expect(
+      bilingualTableViolations(ROOT)
+        .map(({ key }) => key)
+        .filter((key) => key.startsWith('bilingual-table:boolean:')),
+    ).toStrictEqual([]);
+  });
+
+  test('english-conversion-expand/AC-36: a boolean that is the Dutch flag of a pair is clean (control)', () => {
+    const root = templateRoot(rows, flagEntries);
+    expect(booleanMessages({ metricsFlags: { ...flags, booleans: [shadowDutch] } }, root)).toStrictEqual([]);
+  });
+
+  test('english-conversion-expand/AC-36: a boolean that is no word of the concept is refused, named with its concept', () => {
+    const root = templateRoot(rows, flagEntries);
+    expect(booleanMessages({ metricsFlags: { ...flags, booleans: [worktree[0]] } }, root)).toStrictEqual([
+      message('metricsFlags', worktree[0]),
+    ]);
+  });
+
+  test('english-conversion-expand/AC-36: an English word as a boolean is refused', () => {
+    const root = templateRoot(rows, flagEntries);
+    expect(booleanMessages({ metricsFlags: { ...flags, booleans: [shadowEnglish] } }, root)).toStrictEqual([
+      message('metricsFlags', shadowEnglish),
+    ]);
+  });
+
+  test('english-conversion-expand/AC-36: booleans on a concept that is not a cli-flag are refused, and the violation key names concept and flag', () => {
+    const root = templateRoot([worktree], [entryOf('cli-value', worktree)]);
+    const concepts = { pnpmInstallValues: { pairs: [worktree], kind: 'cli-value', booleans: [worktree[0]] } };
+    expect(booleanMessages(concepts, root)).toStrictEqual([message('pnpmInstallValues', worktree[0])]);
+    expect(
+      bilingualTableViolations(root, unsafeCast<typeof WORDS>(concepts, 'custom words with booleans')).map(
+        ({ key }) => key,
+      ),
+    ).toContain(`bilingual-table:boolean:pnpmInstallValues:${worktree[0]}`);
+  });
+});
 
 // --- AC-19: pr-verify.mjs -------------------------------------------------------------------------------------------------------------
 

@@ -11,7 +11,9 @@
  * `document` names the document kind of a `status` concept, so its words are read only in that kind's status line.
  * `variants` are extra English spellings a reader accepts, each tied to the English word of a pair; `g2Copy` never
  * writes one and it needs no glossary row (deel E, AC-41).
- * @typedef {{ readonly pairs: readonly Pair[], readonly kind?: string, readonly form?: string, readonly document?: string, readonly variants?: readonly Variant[] }} Concept
+ * `booleans` names the Dutch flags of a `cli-flag` concept that take no value: under both names they count as given
+ * twice (decision D23), so `dutchFlags` leaves them to the script.
+ * @typedef {{ readonly pairs: readonly Pair[], readonly kind?: string, readonly form?: string, readonly document?: string, readonly variants?: readonly Variant[], readonly booleans?: readonly string[] }} Concept
  */
 
 /**
@@ -26,7 +28,7 @@ export const FORMS = Object.freeze(['word', 'status', 'heading', 'field', 'befor
 /** The document kinds of a `status` concept: `spec` (front matter) and `adr` (`# NNNN — ` title). */
 export const DOCUMENTS = Object.freeze(['spec', 'adr']);
 
-/** @param {readonly Pair[]} pairs @param {{ kind?: string, form?: string, document?: string, variants?: readonly Variant[] }} [extra] @returns {Concept} */
+/** @param {readonly Pair[]} pairs @param {{ kind?: string, form?: string, document?: string, variants?: readonly Variant[], booleans?: readonly string[] }} [extra] @returns {Concept} */
 const concept = (pairs, extra = {}) => Object.freeze({ pairs: Object.freeze(pairs), ...extra });
 
 /**
@@ -141,8 +143,8 @@ export const WORDS = Object.freeze({
   shadowKind: concept([['lintregel', 'lint-rule']], { kind: 'config-value' }),
   // Deel G: the flags and subcommands of the CLIs, one concept per kind per CLI, named after its phase-8 English name.
   // The role gate reads them in PR 1 (AC-20); the scripts themselves follow in PR 2 (AC-19).
-  runnerFlags: concept([['--sta-wijzigingen-toe', '--allow-changes']], { kind: 'cli-flag' }),
-  factsFlags: concept([['--alle', '--all']], { kind: 'cli-flag' }),
+  runnerFlags: concept([['--sta-wijzigingen-toe', '--allow-changes']], { kind: 'cli-flag', booleans: ['--sta-wijzigingen-toe'] }),
+  factsFlags: concept([['--alle', '--all']], { kind: 'cli-flag', booleans: ['--alle'] }),
   factsSubcommands: concept([
     ['pad', 'path'],
     ['hoofdstuk', 'chapter'],
@@ -158,20 +160,20 @@ export const WORDS = Object.freeze({
     ['--sessie', '--session'],
     ['--schaduw', '--shadow'],
     ['--pr-tabel', '--pr-table'],
-  ], { kind: 'cli-flag' }),
+  ], { kind: 'cli-flag', booleans: ['--schaduw', '--pr-tabel'] }),
   readingPathFlags: concept([['--basis', '--base']], { kind: 'cli-flag' }),
   reviewPacketFlags: concept([
     ['--basis', '--base'],
     ['--sinds', '--since'],
   ], { kind: 'cli-flag' }),
-  codeownersFlags: concept([['--schrijf', '--write']], { kind: 'cli-flag' }),
+  codeownersFlags: concept([['--schrijf', '--write']], { kind: 'cli-flag', booleans: ['--schrijf'] }),
   gateFastFlags: concept([['--deel', '--shard']], { kind: 'cli-flag' }),
   checkNewResourceFlags: concept([
     ['--deel', '--shard'],
     ['--bewaar', '--keep'],
-  ], { kind: 'cli-flag' }),
+  ], { kind: 'cli-flag', booleans: ['--bewaar'] }),
   newResourceFlags: concept([['--rollen', '--roles']], { kind: 'cli-flag' }),
-  prVerifyFlags: concept([['--zonder-werkmap', '--without-worktree']], { kind: 'cli-flag' }),
+  prVerifyFlags: concept([['--zonder-werkmap', '--without-worktree']], { kind: 'cli-flag', booleans: ['--zonder-werkmap'] }),
   newAppSubcommands: concept([
     ['koppel', 'connect'],
     ['poorten', 'ports'],
@@ -182,7 +184,7 @@ export const WORDS = Object.freeze({
     ['--zichtbaarheid', '--visibility'],
     ['--beschrijving', '--description'],
     ['--controleer', '--check'],
-  ], { kind: 'cli-flag' }),
+  ], { kind: 'cli-flag', booleans: ['--controleer'] }),
   designMeasureFlags: concept([
     ['--naam', '--name'],
     ['--uit', '--out'],
@@ -199,14 +201,14 @@ export const WORDS = Object.freeze({
   pnpmInstallFlags: concept([['--modus', '--mode']], { kind: 'cli-flag' }),
   pnpmInstallValues: concept([['werkmap', 'worktree']], { kind: 'cli-value' }),
   runnerValues: concept([['gen-volgorde', 'gen-order']], { kind: 'cli-value' }),
-  dbGenerateFlags: concept([['--van-pr', '--from-pr']], { kind: 'cli-flag' }),
-  githubRulesetFlags: concept([['--zonder-codeql', '--without-codeql']], { kind: 'cli-flag' }),
+  dbGenerateFlags: concept([['--van-pr', '--from-pr']], { kind: 'cli-flag', booleans: ['--van-pr'] }),
+  githubRulesetFlags: concept([['--zonder-codeql', '--without-codeql']], { kind: 'cli-flag', booleans: ['--zonder-codeql'] }),
   templateReleaseFlags: concept([['--datum', '--date']], { kind: 'cli-flag' }),
   sandboxCageFlags: concept([
     ['--werkmap', '--worktree'],
     ['--streng', '--strict'],
     ['--proef', '--trial'],
-  ], { kind: 'cli-flag' }),
+  ], { kind: 'cli-flag', booleans: ['--streng', '--proef'] }),
 });
 
 /**
@@ -260,27 +262,54 @@ export function alternation(name) {
   return `(?:${readWords(name).map(escape).join('|')})`;
 }
 
+/** The flag of an argument, without a `=value`. @param {string} arg */
+const flagOf = (arg) => arg.split('=')[0] ?? arg;
+
+/**
+ * Throws `<script>: flag "<dutch>" and "<english>" both given` (D23) when a pair has both names before a bare `--`.
+ * @param {string} script @param {readonly string[]} argv @param {readonly Pair[]} pairs
+ */
+function refuseBoth(script, argv, pairs) {
+  const end = argv.indexOf('--');
+  const given = (end === -1 ? argv : argv.slice(0, end)).map(flagOf);
+  for (const [dutch, english] of pairs)
+    if (given.includes(dutch) && given.includes(english))
+      throw new Error(`${script}: flag "${dutch}" and "${english}" both given`);
+}
+
+/**
+ * For a script that refuses a repeated flag (D23): throws the both-given message for every pair of the concepts `names`,
+ * boolean flags included, before `dutchFlags` would turn them into the Dutch name twice. An unknown concept throws.
+ * @param {string} script @param {readonly string[]} argv @param {readonly string[]} names
+ */
+export function refuseBothNames(script, argv, names) {
+  refuseBoth(
+    script,
+    argv,
+    names.flatMap((name) => conceptOf(name).pairs),
+  );
+}
+
 /**
  * The arguments of the CLI `script` with each English flag of the `cli-flag` concepts `names` in its Dutch form (D2),
  * also in the `--flag=value` form, so the script's own Dutch parser reads both (spec english-conversion-expand, AC-19
- * and AC-35). Words after a bare `--` are left as they are. A flag given under both its names throws
- * `<script>: flag "<dutch>" and "<english>" both given` (D23), so neither form can hide the other; the same name twice is
- * left to the script. An unknown concept throws.
+ * and AC-35). Words after a bare `--` are left as they are. A value flag given under both its names throws
+ * `<script>: flag "<dutch>" and "<english>" both given` (D23), so neither value can hide the other; a boolean flag (the
+ * concept's `booleans`) under both names becomes the Dutch name twice, which the script accepts or refuses as it does a
+ * repeated flag (D23). An unknown concept throws.
  * @param {string} script the file name in the message, e.g. `meting.mjs` @param {readonly string[]} argv
  * @param {readonly string[]} names
  * @returns {string[]}
  */
 export function dutchFlags(script, argv, names) {
+  const valueFlags = names.flatMap((name) => {
+    const { pairs, booleans = [] } = conceptOf(name);
+    return pairs.filter(([dutch]) => !booleans.includes(dutch));
+  });
+  refuseBoth(script, argv, valueFlags);
   const pairs = names.flatMap((name) => conceptOf(name).pairs);
   const end = argv.indexOf('--');
   const head = end === -1 ? argv : argv.slice(0, end);
-  /** @param {string} arg */
-  const flagOf = (arg) => arg.split('=')[0] ?? arg;
-  for (const [dutch, english] of pairs) {
-    const given = head.map(flagOf);
-    if (given.includes(dutch) && given.includes(english))
-      throw new Error(`${script}: flag "${dutch}" and "${english}" both given`);
-  }
   /** @param {string} arg */
   const mapped = (arg) => {
     const flag = flagOf(arg);

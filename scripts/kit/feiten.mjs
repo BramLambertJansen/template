@@ -23,6 +23,9 @@ if (process.env['CLAUDECODE'] === '1')
     console.error(`⚠ bewaking niet te controleren: ${fout instanceof Error ? fout.message : String(fout)}`);
   }
 
+/** Node's message when the word table itself is missing, not an import of it. */
+const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
+
 /**
  * De woordtabel (rails/hooks/lib/bilingual.mjs), dynamisch geladen zoals padtabel.mjs hieronder: een kopie van alleen
  * scripts/kit/ zonder rails/ (de toolchaintests) moet de toolchainmelding nog halen. Ontbreekt de module, dan null en
@@ -33,7 +36,14 @@ async function woordtabel() {
   try {
     return await import('../../rails/hooks/lib/bilingual.mjs');
   } catch (fout) {
-    if (fout instanceof Error && 'code' in fout && fout.code === 'ERR_MODULE_NOT_FOUND') return null;
+    // Only when the table itself is missing; a missing import of the table throws (review deel G PR 2).
+    if (
+      fout instanceof Error &&
+      'code' in fout &&
+      fout.code === 'ERR_MODULE_NOT_FOUND' &&
+      TABLE_MISSING.test(fout.message)
+    )
+      return null;
     throw fout;
   }
 }
@@ -41,7 +51,8 @@ async function woordtabel() {
 /**
  * De argumenten in hun Nederlandse vorm (D2, english-conversion-expand/AC-19 en AC-35): `--all` leest als `--alle`, een
  * Engelse sectie of `path`/`chapter` als de Nederlandse, zodat sleutels en meldingen Nederlands blijven. Het argument na
- * `pad` of `hoofdstuk` blijft zoals het is; een onbekend woord ook. `--alle` en `--all` samen: melding en exit 2.
+ * `pad` of `hoofdstuk` blijft zoals het is; een onbekend woord ook. `--alle` en `--all` samen telt als twee keer
+ * `--alle` (D23); een waardevlag onder beide namen geeft de melding en exit 2.
  * @param {readonly string[]} ruw @param {typeof import('../../rails/hooks/lib/bilingual.mjs') | null} tabel
  * @returns {string[]}
  */

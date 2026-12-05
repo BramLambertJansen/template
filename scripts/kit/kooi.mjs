@@ -212,13 +212,15 @@ export function inKooi(commando, { werkmap, env = {}, timeout = STANDAARD_TIMEOU
 }
 
 /**
- * CLI: `--proef`, of `[--streng] --werkmap <map> -- <commando>`; de Engelse namen leest dutchFlags uit de gedeelde
- * woordtabel (sandboxCageFlags, AC-19). De tabel laadt pas hier, zodat inKooi zonder rails/ importeerbaar blijft.
+ * CLI: `--proef`, or `[--streng] --werkmap <map> -- <commando>`; dutchFlags reads the English names from the shared word
+ * table (sandboxCageFlags, AC-19). The table loads only here, so inKooi stays importable without rails/.
  * @param {string[]} ruw
  */
 async function main(ruw) {
   try {
-    const { dutchFlags } = await import('../../rails/hooks/lib/bilingual.mjs');
+    const { dutchFlags, refuseBothNames } = await import('../../rails/hooks/lib/bilingual.mjs');
+    // kooi refuses a repeated flag, so also a boolean flag under both names (D23), before the proof can start.
+    refuseBothNames('kooi.mjs', ruw, ['sandboxCageFlags']);
     const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);
     if (argv[0] === '--proef') {
       eisKooi();

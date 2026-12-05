@@ -70,6 +70,15 @@ function dutchArgs(args) {
   }
 }
 
+/**
+ * Whether the run keeps its copy: `--bewaar`, or `--keep` through the shared table (AC-19). Both names of a value flag
+ * throw (AC-35).
+ * @param {readonly string[]} args
+ */
+export function keepsCopy(args) {
+  return dutchFlags('check-new-resource.mjs', args, ['checkNewResourceFlags']).includes('--bewaar');
+}
+
 if (import.meta.main) {
   // `--deel` (ADR 0076): elk deel maakt een eigen kopie met init en generator, en draait zijn deel van de suite.
   const argv = dutchArgs(process.argv.slice(2));
@@ -81,7 +90,7 @@ if (import.meta.main) {
     process.exit(1);
   }
   process.exitCode = await draaiProef(process.cwd(), keuze?.deel?.scripts ?? snelleGates(), {
-    bewaar: argv.includes('--bewaar'), // --bewaar or --keep: dutchArgs maps the English name (AC-19)
+    bewaar: keepsCopy(argv),
     genereer,
     naam: keuze === null ? 'check:new-resource' : `check:new-resource (${keuze.naam})`,
     onderwerp: NAAM,
