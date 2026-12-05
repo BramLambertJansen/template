@@ -58,8 +58,15 @@ interface Scenario {
   countMismatchNl: string[];
   countMismatchEn: string[];
 }
+interface PlaceRow {
+  name: string;
+  nl: string;
+  en: string;
+  trede: string;
+}
 interface Section {
   diff: string[];
+  placeRows: PlaceRow[];
   issueBodyPlace: string;
   rows: Row[];
   headings: { nl: string; en: string; notExact: string };
@@ -142,6 +149,23 @@ describe('english-conversion-expand/AC-21: the lesson section of a PR body', () 
     expect(plan('en')).toEqual(dutch);
     expect(plan('mixed')).toEqual(dutch);
   });
+
+  test.each(SECTION.placeRows.map((row) => [row.name, row] as const))(
+    'english-conversion-expand/AC-21: the English place "%s" in the step cell reads as the Dutch place',
+    (_name, row) => {
+      const body = (line: string) => ['Summary', '', SECTION.headings.en, line].join('\n');
+      const [dutch] = parsed(body(row.nl));
+      const [english] = parsed(body(row.en));
+      expect(dutch?.trede).toBe(row.trede);
+      expect(english).toEqual(dutch);
+      if (dutch === undefined || english === undefined) return;
+      expect(regelFout(english, new Set(DIFF))).toEqual(regelFout(dutch, new Set(DIFF)));
+      const closed = [{ nummer: dutch.nummer, labels: ['leerpunt'], body: SECTION.issueBodyPlace }];
+      const plan = (line: string) => bewijsPlan({ gesloten: closed, body: body(line), diff: DIFF });
+      expect(plan(row.en)).toEqual(plan(row.nl));
+      expect(plan(row.nl).leerpunten).toHaveLength(1);
+    },
+  );
 
   test('english-conversion-expand/AC-21: a lesson row that the PR does not close is refused in English too', () => {
     const row = FIRST_ROW;

@@ -78,6 +78,26 @@
       }
     }
   ],
+  "placeRows": [
+    {
+      "name": "Remove or simplify",
+      "nl": "- #31: trede Schrappen of vereenvoudigen; bewijs meting: 12 → 4 (pnpm run report)",
+      "en": "- #31: step Remove or simplify; evidence metrics: 12 → 4 (pnpm run report)",
+      "trede": "Schrappen of vereenvoudigen"
+    },
+    {
+      "name": "Path rule",
+      "nl": "- #32: trede Padregel; bewijs geen baseline: one-off",
+      "en": "- #32: step Path rule; evidence no baseline: one-off",
+      "trede": "Padregel"
+    },
+    {
+      "name": "Golden path or generator",
+      "nl": "- #33: trede Gouden pad of generator; bewijs src/a.test.ts",
+      "en": "- #33: step Golden path or generator; evidence src/a.test.ts",
+      "trede": "Gouden pad of generator"
+    }
+  ],
   "headings": { "nl": "## Leerpunt", "en": "## Lesson", "notExact": "## Lessons" },
   "scenario": {
     "nummer": 15,
@@ -99,12 +119,12 @@
       "Prompt: make the change",
       "Start state: clean tree",
       "Criterion: file exists",
-      "without 1: ja — first",
-      "without 2: nee — second",
-      "without 3: nee — third",
-      "with 1: ja — first",
-      "with 2: ja — second",
-      "with 3: ja — third"
+      "without 1: Yes — first",
+      "without 2: no — second",
+      "without 3: no — third",
+      "with 1: yes — first",
+      "with 2: yes — second",
+      "with 3: yes — third"
     ],
     "mixedLabelsAndRuns": [
       "### Scenario #15",
@@ -113,10 +133,10 @@
       "Criterium: file exists",
       "zonder 1: ja — first",
       "zonder 2: nee — second",
-      "without 3: nee — third",
-      "with 1: ja — first",
+      "without 3: no — third",
+      "with 1: yes — first",
       "met 2: ja — second",
-      "with 3: ja — third"
+      "with 3: yes — third"
     ],
     "duplicateRunNl": [
       "### Scenario #15",
@@ -137,7 +157,7 @@
       "Start state: clean tree",
       "Criterion: file exists",
       "zonder 1: ja — first",
-      "without 1: ja — again",
+      "without 1: yes — again",
       "zonder 2: nee — second",
       "zonder 3: nee — third",
       "met 1: ja — first",
@@ -161,12 +181,12 @@
       "Prompt: make the change",
       "Start state:",
       "Criterion: file exists",
-      "without 1: ja — first",
-      "without 2: nee — second",
-      "without 3: nee — third",
-      "with 1: ja — first",
-      "with 2: ja — second",
-      "with 3: ja — third"
+      "without 1: yes — first",
+      "without 2: no — second",
+      "without 3: no — third",
+      "with 1: yes — first",
+      "with 2: yes — second",
+      "with 3: yes — third"
     ],
     "countMismatchNl": [
       "### Scenario #15",
@@ -185,12 +205,12 @@
       "Prompt: make the change",
       "Start state: clean tree",
       "Criterion: file exists",
-      "without 1: ja — first",
-      "without 2: ja — second",
-      "without 3: nee — third",
-      "with 1: ja — first",
-      "with 2: ja — second",
-      "with 3: ja — third"
+      "without 1: yes — first",
+      "without 2: yes — second",
+      "without 3: no — third",
+      "with 1: yes — first",
+      "with 2: yes — second",
+      "with 3: yes — third"
     ]
   }
 }
