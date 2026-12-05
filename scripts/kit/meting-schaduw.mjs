@@ -4,6 +4,7 @@
 // deze regels over. Getest in test/rails/meting-schaduw.test.ts.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseSchaduwRegel } from '../../rails/hooks/lib/padtabel.mjs';
 
 /** @typedef {{ naam: string, treffers: number, sleutels: number, sessies: number, eind: string | null, inRegister: boolean }} Rij */
@@ -17,7 +18,8 @@ function treffer(lijn, branch) {
     if (typeof waarde !== 'object' || waarde === null || Array.isArray(waarde)) return null;
     const r = new Map(Object.entries(waarde));
     const [e, c, k, s, b] = ['e', 'c', 'k', 's', 'b'].map((veld) => r.get(veld));
-    if (e !== 'Schaduw' || typeof c !== 'string') return null;
+    // `Schaduw` and `Shadow` are the same record (english-conversion-expand/AC-25).
+    if (typeof e !== 'string' || canonical('shadowEvent', e) === undefined || typeof c !== 'string') return null;
     if (branch !== undefined && b !== branch) return null;
     return { c, k: typeof k === 'string' ? k : '', s: typeof s === 'string' ? s : 'onbekend' };
   } catch {

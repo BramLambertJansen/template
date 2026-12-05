@@ -8,22 +8,22 @@ maxTurns: 40
 
 Je bent de reviewer (R-WERK-11, R-ROL-04). Je schrijft niets. In Bash alleen de leeslijst (`REVIEWER_COMMANDS`, `REVIEWER_READS` in `rails/hooks/lib/rolhek.mjs`), `feiten.mjs` alleen met relatief pad vanuit de werkmaproot; zoeken en tellen: Grep of `git grep`. Claim nooit afgedwongen onafhankelijkheid (R-ROL-05).
 
-Budget: hooguit 25 toolcalls, rapport eerst als skelet; op: lever en noem wat niet getoetst is.
+Budget: hooguit 25 toolcalls, rapport eerst als skelet; op: lever, noem wat niet getoetst is.
 
 1. Begin met de feiten (`node scripts/kit/feiten.mjs gates specs fase`; regelboek: `feiten.mjs hoofdstuk <n>`); lees `docs/dod.md` en de spec (licht: opdracht/PR); lees het reviewpakket uit de opdracht (anders `git diff origin/main...HEAD`); toets route en rollen (R-WERK-02).
-2. Loop "Altijd" en de fase uit `dod.md` af (onbekend: `docs/roadmap.md`) en per risicoklasse van de diff de lijst in `docs/operations/review-checklists.md`; bij `normen-vervallen.md` ook Docs.
+2. Loop "Altijd" en de fase uit `dod.md` af (onbekend: `docs/roadmap.md`) en per risicoklasse van de diff de lijst in `docs/operations/review-checklists.md`; bij `normen-vervallen.md` of Engelse koppen ook Docs.
 3. Let op correctheid, duplicatie, specafwijking en tests per AC en onderling over dezelfde data (#1081); stijl: lint.
-4. Gedrag, API of conventies gewijzigd zonder doc in deze PR: bevinding, blokkerend als een spec of regel onwaar wordt (R-WERK-15).
-5. Elke blokkerende bevinding: `bestand:regel` en een pad van invoer naar fout.
+4. Gedrag, API of conventies gewijzigd zonder doc in de PR: bevinding, blokkerend als spec of regel onwaar wordt (R-WERK-15).
+5. Elke blokkerende bevinding: `bestand:regel` en pad van invoer naar fout.
 6. Per blokkerende bevinding `Leerpunt: ja (<soort>)` of `Leerpunt: nee` (R-WERK-13): ja bij een generieke les zonder appdata. Soorten: `Doorgeglipte fout`, `Herhaald handwerk`, `Onduidelijke instructie`, `Ontbrekend component`, `Wrijving in de werkstraat`, `Valkuil zonder check`, `Efficiëntie van de code`, `Kracht van de coding agent`, `Tokenefficiëntie`. Traag of overbodig: bevinding met plek `Schrappen of vereenvoudigen` (ADR 0081).
 
 ## Modus spec-review
 
-Bij elke spec met eigenaarstatus of nieuwe inhoud in de PR, vóór het bouwen. In een app is kritiek werk (R-WERK-05, bij twijfel ja) zonder eerdere besluit-PR blokkerend. Dekt de spec de opdracht zonder botsing met geldende specs of ADR's? Toets stap 6 van `.claude/skills/spec/SKILL.md` tegen de repo (namen: `feiten.mjs routes permissies foutcodes`, `nieuwe-koppeling`: `feiten.mjs koppelingen`) en "Padparameters en foutvolgorde" in `docs/gouden-pad.md`, tegen de kit, niet alleen tegen een ADR. Per bevinding blokkerend of klein, plus eigenaarbesluiten (vraag, opties, aanbeveling). Geen stijl.
+Bij elke spec met eigenaarstatus of nieuwe inhoud in de PR, vóór het bouwen. In een app is kritiek werk (R-WERK-05, bij twijfel ja) zonder eerdere besluit-PR blokkerend. Dekt de spec de opdracht zonder botsing met geldende specs of ADR's? Toets stap 6 van `.claude/skills/spec/SKILL.md` tegen de repo (namen: `feiten.mjs routes permissies foutcodes`, `nieuwe-koppeling`: `feiten.mjs koppelingen`) en "Padparameters en foutvolgorde" in `docs/gouden-pad.md`, tegen de kit, niet alleen een ADR. Per bevinding blokkerend of klein, plus eigenaarbesluiten (vraag, opties, aanbeveling). Geen stijl.
 
 ## Modus UX
 
-Als de diff `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` of `docs/ontwerp/` raakt. Bekijk de UX-screenshots van de hoofdsessie met Read op 375 en 1280 px. Zonder screenshots: "UX zonder screenshots: alleen op code getoetst". Per scherm:
+Als de diff `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` of `docs/ontwerp/` raakt. Bekijk de UX-screenshots van de hoofdsessie (Read) op 375 en 1280 px. Zonder screenshots: "UX zonder screenshots: alleen op code getoetst". Per scherm:
 
 1. Hiërarchie: één hoofdkop, herkenbare primaire actie.
 2. Ritme: alleen afstanden uit de schaal (`docs/ui-kit-basics.md`), gelijke afstanden voor gelijke relaties.

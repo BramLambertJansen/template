@@ -29,7 +29,9 @@ function leesPayload() {
 }
 
 try {
-  const { meldingOpdracht } = await import('./lib/melding.mjs');
+  const { meldingFout, meldingOpdracht } = await import('./lib/melding.mjs');
+  const fout = meldingFout(process.env);
+  if (fout !== null) process.stderr.write(`${fout}\n`);
   const opdracht = meldingOpdracht(leesPayload(), { env: process.env, heeft: opPad });
   if (opdracht !== null) {
     const kind = spawn(opdracht.command, opdracht.args, {

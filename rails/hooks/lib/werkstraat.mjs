@@ -3,6 +3,7 @@
 // gaat via `deps.run`, zodat test/hooks/werkstraat.test.ts elke beslissing zonder echte pnpm of git bewijst.
 // Nooit database. Netwerk alleen voor de fetch van session-start (harde timeout, nooit om credentials vragen); de rest is
 // lint, typecheck, gerelateerde unit-tests en git. De volledige gate:fast blijft in pre-push en CI.
+import { conceptOf, escape } from './bilingual.mjs';
 import { claudeVersieMelding } from './claude-versie.mjs';
 import { globMatch } from './padtabel.mjs';
 
@@ -26,7 +27,6 @@ import { globMatch } from './padtabel.mjs';
 const MAX_LINES = 40;
 const LINTABLE = /\.(?:ts|tsx|mjs|js)$/;
 const FORMATTABLE = /\.(?:ts|tsx|mjs|js|json|md|css|ya?ml)$/;
-export const REVIEW_HEADING = '## Bevindingen';
 const MIGRATIE = /^db\/migrations\/[^/]+\.sql$/;
 const MIGRATIE_HINT =
   'migratie gewijzigd: draai `pnpm db:generate`, zodat db/schema.snapshot.sql en src/api/db/schema.ts meegaan ' +
@@ -357,9 +357,23 @@ function fileFailures(file) {
     });
 }
 
-// Spec ci-bewijs, Hergebruik en UX punt 1 (leerpunt #683): runnerpaden, bewijsregel en voorbehoud.
-const RUNNERBEWIJS = /^\s*(?:[-*]\s+)?Runnerbewijs: (pnpm (?:test:db|ui:check)) groen op ([0-9a-f]{7,40})\b/gm;
-const VOORBEHOUD = 'goedgekeurd onder voorbehoud van runnerchecks';
+// Spec ci-bewijs, Hergebruik en UX punt 1 (leerpunt #683): runner paths, evidence line and reservation. The report may be
+// Dutch or English, each line as a whole in one language (spec english-conversion-expand/AC-24): per language one heading,
+// one evidence line and one reservation from the concept `reviewReport` in bilingual.mjs; the messages name the Dutch form.
+const [KOP, BEWIJS, GROEN, VOORBEHOUDEN] = conceptOf('reviewReport').pairs;
+/** @param {0 | 1} taal */
+const taalvorm = (taal) => ({
+  kop: `## ${KOP?.[taal] ?? ''}`,
+  bewijs: new RegExp(
+    `^\\s*(?:[-*]\\s+)?${escape(BEWIJS?.[taal] ?? '')} (pnpm (?:test:db|ui:check)) ${escape(GROEN?.[taal] ?? '')} ([0-9a-f]{7,40})\\b`,
+    'gm',
+  ),
+  voorbehoud: VOORBEHOUDEN?.[taal] ?? '',
+});
+const RAPPORT = [taalvorm(0), taalvorm(1)];
+// The Dutch heading named in the block message; the concept's Dutch word gives the same heading (RAPPORT[0]).
+const REVIEW_HEADING = '## Bevindingen';
+const VOORBEHOUD = RAPPORT[0]?.voorbehoud ?? '';
 const FENCE = '```';
 
 /**
@@ -395,7 +409,7 @@ function bewezen(message, deps) {
   const head = deps.run('git', ['rev-parse', 'HEAD']);
   if (head.code !== 0) return new Set();
   const sha = head.output.trim();
-  return new Set([...message.matchAll(RUNNERBEWIJS)].filter((match) => sha.startsWith(match[2] ?? '-')).map((match) => match[1] ?? ''));
+  return new Set(RAPPORT.flatMap((vorm) => [...message.matchAll(vorm.bewijs)]).filter((match) => sha.startsWith(match[2] ?? '-')).map((match) => match[1] ?? ''));
 }
 
 /**
@@ -407,12 +421,12 @@ function bewezen(message, deps) {
  */
 function reviewerStop(payload, deps) {
   const message = get(payload, 'last_assistant_message');
-  if (typeof message !== 'string' || !message.includes(REVIEW_HEADING))
+  if (typeof message !== 'string' || !RAPPORT.some((vorm) => message.includes(vorm.kop)))
     return block(`Reviewer: sluit af met het rapport onder de kop "${REVIEW_HEADING}" (per bevinding bestand:regel en het pad van invoer naar fout, of "Geen blokkerende bevindingen").`);
   const checks = runnerChecks(deps.changed());
   if (checks.length === 0) return {};
   const blok = codeblokken(message);
-  if (message.includes(VOORBEHOUD) && checks.every((check) => blok.includes(check))) return {};
+  if (RAPPORT.some((vorm) => message.includes(vorm.voorbehoud)) && checks.every((check) => blok.includes(check))) return {};
   const bewijs = bewezen(message, deps);
   if (checks.every((check) => bewijs.has(check))) return {};
   return block(

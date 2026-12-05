@@ -387,11 +387,6 @@
       "class": "github"
     },
     {
-      "literal": "## Bevindingen",
-      "file": "rails/hooks/lib/werkstraat.mjs",
-      "class": "report"
-    },
-    {
       "literal": "Runnerbewijs:",
       "file": "rails/hooks/lib/werkstraat.mjs",
       "class": "report"
@@ -403,7 +398,7 @@
     },
     {
       "literal": "goedgekeurd onder voorbehoud van runnerchecks",
-      "file": "rails/hooks/lib/werkstraat.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
       "class": "report"
     },
     {
@@ -608,7 +603,82 @@
     },
     {
       "literal": "uit",
-      "file": "rails/hooks/lib/melding.mjs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "rails/hooks/lib/document-state.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "rails/hooks/lib/testteller.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/check-docs.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/check-roadmap.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/invariance-code.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/invariance-tokens.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/merge-door.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/pr-resolve.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/roadmap-words.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "uit",
+      "file": "scripts/kit/spec-koppen.mjs",
       "class": "document"
     },
     {
@@ -4160,6 +4230,41 @@
       "literal": "opgelost:",
       "file": "scripts/kit/leerpunt-check.mjs",
       "class": "document"
+    },
+    {
+      "literal": "Bevindingen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "KIT_MELDING",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Runnerbewijs:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "groen op",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "**OV-1 ✅ besloten**",
+      "file": "scripts/kit/check-new-resource.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Schaduw",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Bevindingen",
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "class": "github"
     }
   ]
 }

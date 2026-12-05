@@ -2,6 +2,8 @@
 // Puur: welke opdracht er draait, beslist deze module; rails/hooks/melding.mjs start hem. Titel en tekst komen uit de payload
 // en gaan nooit in de argumenten van een shell (onder WSL via de omgeving en WSLENV met `/w`: van WSL naar Win32), zodat een bericht niets kan uitvoeren.
 
+import { canonical, conceptOf } from './bilingual.mjs';
+
 const MAX = 200;
 const STANDAARD_TITEL = 'Claude Code';
 const STANDAARD_TEKST = 'Claude wacht op je';
@@ -35,14 +37,29 @@ function isWsl(env) {
   return Boolean(env['WSL_DISTRO_NAME']) || Boolean(env['WSL_INTEROP']);
 }
 
+// The environment name that switches the notification off, Dutch and English (english-conversion-expand/AC-25, D2).
+const NAMEN = conceptOf('notifyEnv').pairs.flat();
+
 /**
- * De opdracht voor de melding, of null (uitgezet met KIT_MELDING=uit, of geen manier om te melden).
+ * The D23 error when both names are set (non-empty), with any values, equal ones too; otherwise null.
+ * @param {Record<string, string | undefined>} env
+ * @returns {string | null}
+ */
+export function meldingFout(env) {
+  const gezet = NAMEN.filter((naam) => (env[naam] ?? '') !== '');
+  return gezet.length > 1 ? `environment: ${gezet.map((naam) => `"${naam}"`).join(' and ')} both set` : null;
+}
+
+/**
+ * De opdracht voor de melding, of null (uitgezet met KIT_MELDING=uit of KIT_NOTIFY=off, in elke combinatie; beide namen
+ * gezet is de fout van meldingFout; of geen manier om te melden).
  * @param {unknown} payload
  * @param {Omgeving} omgeving
  * @returns {Opdracht | null}
  */
 export function meldingOpdracht(payload, { env, heeft }) {
-  if (env['KIT_MELDING'] === 'uit') return null;
+  if (meldingFout(env) !== null) return null;
+  if (NAMEN.some((naam) => canonical('notifyOff', env[naam] ?? '') !== undefined)) return null;
   const titel = tekstVan(payload, 'title', STANDAARD_TITEL);
   const tekst = tekstVan(payload, 'message', STANDAARD_TEKST);
   if (isWsl(env)) {

@@ -1,12 +1,12 @@
 # Review-checklists per risicoklasse
 
-De reviewer bepaalt de klasse(n) van de diff en loopt alleen die lijsten af. Elke regel is een patroon dat eerder doorgleed; een nummer verwijst naar het leerpunt, zonder nummer naar de PR-review. Een nieuw patroon komt hier als regel, via een leerpunt.
+De reviewer loopt alleen de lijsten van de klassen van de diff af. Elke regel is een eerder doorgegleden patroon; een nummer is het leerpunt, zonder nummer de PR-review. Nieuwe patronen komen via een leerpunt.
 
 ## Werkwijze
 
-- Doe één volledige review met alle klassen van de diff; daarna alleen `git diff <vorige-sha>..HEAD` op de fixes (0105). De hoofdsessie geeft de vorige `## Bevindingen` mee; de delta toetst elke bevinding en loopt ook de lijsten van de klassen die de fixes openen.
-- Raakt een fix een nieuw bestand, een gate-pad of een rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), dan volgt opnieuw een volledige review van dat deel, evenals als de vorige sha geen voorouder van HEAD is (rebase, amend of force-push). Lees de aanroepers van een gewijzigde export.
-- Kritiek werk (R-WERK-05) in een app: spec eerst in een besluit-PR; een statusovergang naast een kritiek pad (padtabel: `besluit-pr`, `altijdVragen`) is daar een bevinding; geen check toetst dit meer (ADR 0089 punt 8).
+- Doe één volledige review met alle klassen van de diff; daarna alleen `git diff <vorige-sha>..HEAD` op de fixes (0105). De hoofdsessie geeft de vorige `## Bevindingen` mee; de delta toetst elke bevinding en de lijsten van klassen die de fixes openen.
+- Raakt een fix een nieuw bestand, een gate-pad of een rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), dan opnieuw een volledige review van dat deel, ook als de vorige sha geen voorouder van HEAD is (rebase, amend of force-push). Lees de aanroepers van een gewijzigde export.
+- Kritiek werk (R-WERK-05) in een app: spec eerst in een besluit-PR; een statusovergang naast een kritiek pad (padtabel: `besluit-pr`, `altijdVragen`) is daar een bevinding, zonder check (ADR 0089 punt 8).
 
 ## Rolhek en hooks
 
@@ -36,12 +36,12 @@ De reviewer bepaalt de klasse(n) van de diff en loopt alleen die lijsten af. Elk
 
 ## API en data
 
-- Waar een route een waarde teruggeeft die zij zelf als invoer accepteert (cursor), moet de uitvoer door het eigen invoerschema (#411).
+- Geeft een route een waarde terug die zij als invoer accepteert (cursor), dan moet de uitvoer door het eigen invoerschema (#411).
 - Voor RLS, secdef, CSRF en foutuitvoer: skill `security-review`.
 
 ## App-logica
 
-Uit de review van 19 oktober 2026 (`docs/reviews/2026-10-19-review-regressions.md`, R2, R3, R5 en R9): fouten in app-logica die doorgleden.
+Uit `docs/reviews/2026-10-19-review-regressions.md` (R2, R3, R5, R9): doorgegleden app-logica.
 
 - Transactiegrens: één `withUser`-transactie per request (R-DB-03); een bijwerking buiten de database (mail, tokenopslag, sessies intrekken) volgt na de commit via `ctx.afterCommit` (`docs/gouden-pad.md`) en een fout daarin laat een herstelbare toestand achter.
 - Uniekheid, geld of statusovergang: een racetest waarin precies één van twee gelijktijdige requests slaagt en de audit één regel schrijft (R-TEST-03).
@@ -53,3 +53,4 @@ Uit de review van 19 oktober 2026 (`docs/reviews/2026-10-19-review-regressions.m
 - Gedrag, API of conventies gewijzigd: doc in dezelfde PR (R-WERK-15).
 - Een omgezette test noemt reden en regel in de PR; verwijderen of skippen vraagt eigenaarakkoord.
 - Wijzigt of verdwijnt een definitie `- **R-…**`: is de norm niet uitgehold, staat een verplaatste norm inhoudelijk bij de nieuwe R-id, is de schrapreden aanvaardbaar (`docs/normen-vervallen.md`, ADR 0067)? Mist er een norm zonder R-id? Die vangt geen check.
+- Alleen agents lezen ADR-kop `Changes`/`Revises`/`Supersedes` en padregelkop `Decided, not yet built`: als hun Nederlandse paar.

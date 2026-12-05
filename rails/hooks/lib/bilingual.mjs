@@ -141,6 +141,11 @@ export const WORDS = Object.freeze({
     ['verwijderen', 'remove'],
   ], { kind: 'config-key' }),
   shadowKind: concept([['lintregel', 'lint-rule']], { kind: 'config-value' }),
+  // Deel I: the event value of a shadow record in the metrics store (`e`), the environment name that switches the
+  // desktop notification off and its off value. `RAILS_ANKER` is not here: it moves with the loader in phase 8 (D25).
+  shadowEvent: concept([['Schaduw', 'Shadow']], { kind: 'config-value' }),
+  notifyEnv: concept([['KIT_MELDING', 'KIT_NOTIFY']], { kind: 'config-key' }),
+  notifyOff: concept([['uit', 'off']], { kind: 'config-value' }),
   // Deel G: the flags and subcommands of the CLIs, one concept per kind per CLI, named after its phase-8 English name.
   // The role gate reads them in PR 1 (AC-20); the scripts themselves follow in PR 2 (AC-19).
   runnerFlags: concept([['--sta-wijzigingen-toe', '--allow-changes']], { kind: 'cli-flag', booleans: ['--sta-wijzigingen-toe'] }),
@@ -265,6 +270,15 @@ export const WORDS = Object.freeze({
     ['Overname:', 'Takeover:'],
     ['Terugval:', 'Fallback:'],
   ], { form: 'field' }),
+  // Deel I: the reviewer report that the stop hook of rails/hooks/lib/werkstraat.mjs reads (AC-24): the heading text,
+  // the two parts of a runner-evidence line and the reservation sentence. Each line is read in one language as a whole;
+  // no `kind`, as they are read in text, and no `form`: `g2Copy` never gets this concept.
+  reviewReport: concept([
+    ['Bevindingen', 'Findings'],
+    ['Runnerbewijs:', 'Runner evidence:'],
+    ['groen op', 'green on'],
+    ['goedgekeurd onder voorbehoud van runnerchecks', 'approved subject to runner checks'],
+  ]),
   // An issue title, compared as a whole by check-toolchain; the default `word` form, as it is no heading line.
   toolchainIssueTitle: concept([['Toolchain: achterstand of volgende major', 'Toolchain: backlog or next major']]),
 });
