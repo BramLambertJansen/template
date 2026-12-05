@@ -48,7 +48,15 @@ interface Cases {
   excluded: string[];
   paths: { rulebook: string; rule: string; notes: string };
   text: Record<
-    'rulebookLine' | 'rule' | 'notesBase' | 'notesHead' | 'notesBaseCited' | 'notesHeadUncited' | 'b1',
+    | 'rulebookLine'
+    | 'rule'
+    | 'b1Span'
+    | 'b1SpanText'
+    | 'notesBase'
+    | 'notesHead'
+    | 'notesBaseCited'
+    | 'notesHeadUncited'
+    | 'b1',
     string
   >;
 }
@@ -317,6 +325,45 @@ describe('english-conversion-expand/AC-30: invariance B1 maps R-id prefixes', ()
     const result = run(CASES.otherOldId, CASES.otherOldId.replace(CASES.other.old, CASES.other.new), 'both');
     expect(result.status).toBe(1);
     expect(result.output).toContain('B1');
+  });
+
+  describe('B1 maps an R-id inside a code span', () => {
+    interface Span {
+      from: string;
+      to: string;
+      template?: string;
+      words?: [string, string];
+    }
+    const span = ({ from, to, template = CASES.text.b1Span, words = ['', ''] }: Span, state: State) => {
+      const text = (id: string, word: string): string => withId(template, id).replaceAll('{{word}}', word);
+      const dir = makeRepo({ [CASES.paths.notes]: text(from, words[0]) }, renameMap(state));
+      commit(dir, { write: { [CASES.paths.notes]: text(to, words[1]) } }, trailer);
+      return runCli(dir, rangeFromBase(dir));
+    };
+
+    test.each<State>(['both', 'new-only'])(
+      'english-conversion-expand/AC-30: a backticked id renamed to the new prefix is green with the prefix in state %s',
+      (state) => {
+        const result = span({ from: CASES.oldId, to: CASES.newId }, state);
+        expect(result.output).not.toContain('B1');
+        expect(result.status).toBe(0);
+      },
+    );
+
+    test('english-conversion-expand/AC-30: a backticked id renamed with the prefix in state planned is red', () => {
+      const result = span({ from: CASES.oldId, to: CASES.newId }, 'planned');
+      expect(result.status).toBe(1);
+      expect(result.output).toContain('B1');
+    });
+
+    test('english-conversion-expand/AC-30: a code span whose other text changes too stays red in state both', () => {
+      const result = span(
+        { from: CASES.oldId, to: CASES.newId, template: CASES.text.b1SpanText, words: ['old', 'new'] },
+        'both',
+      );
+      expect(result.status).toBe(1);
+      expect(result.output).toContain('B1');
+    });
   });
 
   describe('A4 maps R-id prefixes in the string tokens of code', () => {

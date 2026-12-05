@@ -26,6 +26,8 @@
     "notesHead": "A plain first line.\nA second line cites {{id}} here.\n",
     "notesBaseCited": "A plain first line that cites {{id}} in the base.\n",
     "notesHeadUncited": "A plain first line that cites {{id}} in the base.\nA second plain line.\n",
+    "b1Span": "See `{{id}}` for the reason.\n",
+    "b1SpanText": "See `{{id}} {{word}}` for the reason.\n",
     "b1": "# Rule {{id}}\n\nThe rule {{id}} stays in force for 90 days.\n"
   }
 }
