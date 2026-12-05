@@ -447,29 +447,9 @@
       "class": "document"
     },
     {
-      "literal": "\\s*duplicaat van #(\\d+)\\b",
-      "file": "scripts/kit/leerpunt-check.mjs",
-      "class": "document"
-    },
-    {
       "literal": "leerpunt",
       "file": "scripts/kit/leerpunt-check.mjs",
       "class": "document"
-    },
-    {
-      "literal": "(Prompt|Beginstand|Criterium):\\s*(.*)$",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "(zonder|met)\\s+([1-3]):\\s*(ja|nee)\\s*[—–-]\\s*\\S.*$",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
-    },
-    {
-      "literal": "(zonder|met)\\s+\\d",
-      "file": "scripts/kit/leerpunt.mjs",
-      "class": "github"
     },
     {
       "literal": "zonder\\s+([0-3])\\/3,\\s*met\\s+([0-3])\\/3\\s*\\(\\s*(\\S[^()]*?)\\s*\\)$",
@@ -1615,11 +1595,6 @@
       "literal": "voorbereiden",
       "file": "scripts/kit/leerpunt-bewijs.mjs",
       "class": "cli"
-    },
-    {
-      "literal": "\\s*opgelost:(.*)$",
-      "file": "scripts/kit/leerpunt-check.mjs",
-      "class": "document"
     },
     {
       "literal": "leerpunt-onvolledig",
@@ -3980,6 +3955,211 @@
       "literal": "uit",
       "file": "scripts/kit/ontwerp-meten.mjs",
       "class": "cli"
+    },
+    {
+      "literal": "Beginstand:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Bron",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Criterium:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Doorgeglipte fout",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Eerder",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Efficiëntie van de code",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Generieke reproductie",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Gouden pad of generator",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Herhaald handwerk",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Kosten",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Kracht van de coding agent",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Onderbouwing",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Onduidelijke instructie",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Ontbrekend component",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Overname:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Padregel",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Schrappen of vereenvoudigen",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Terugval:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Tokenefficiëntie",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Toolchain: achterstand of volgende major",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Valkuil zonder check",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Voorstel voor de plek",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Wrijving in de werkstraat",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "achterhaald:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "duplicaat van",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "ja",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "nee",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "opgelost:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "trede",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "duplicaat van",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "Beginstand",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Criterium",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Soort",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "ja",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "nee",
+      "file": "scripts/kit/leerpunt.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "Soort",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "bewijs",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "geen baseline:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "geen test:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "meting:",
+      "file": "rails/hooks/lib/bilingual.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "opgelost:",
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "class": "document"
     }
   ]
 }
