@@ -4,6 +4,7 @@
 // Alleen in de template-repo (`onderhoud.repository` in .claude/gates.json). Alleen `node:`- en relatieve imports.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
 import {
   COMMENT_ZONDER_BEWIJS,
@@ -82,8 +83,8 @@ export function stappen({ fouten, oordeel, heropend, velden = [] }) {
   return uit;
 }
 
-// Spec leerlus-bewijs AC-13 (ADR 0101 punt 2): een comment die begint met `duplicaat van #<nr>`.
-const DUPLICAAT = /^\s*duplicaat van #(\d+)\b/i;
+// Spec leerlus-bewijs AC-13 (ADR 0101 punt 2): een comment die begint met `duplicaat van #<nr>` (or `duplicate of #<nr>`).
+const DUPLICAAT = new RegExp(String.raw`^\s*${pairAlternation('ownerComment', 'duplicaat van')} #(\d+)\b`, 'i');
 
 /**
  * Is de REST-body van `repos/<repo>/issues/<nr>` een leerpunt: een issue (geen `pull_request`) met het label `leerpunt`?
@@ -131,7 +132,8 @@ export async function beoordeelSluiting(nummer, bron, haalDoel) {
 }
 
 // Spec leerlus-bewijs AC-20 (ADR 0109): `opgelost: <lijst>` met PR (`#834`), commit (7 tot 40 kleine hex) of `ADR 0100`.
-const OPGELOST = /^\s*opgelost:(.*)$/is;
+// The English `resolved:` reads the same list (spec english-conversion-expand AC-22).
+const OPGELOST = new RegExp(String.raw`^\s*${pairAlternation('ownerComment', 'opgelost:')}(.*)$`, 'is');
 const VERWIJZINGEN = /** @type {const} */ ([
   ['pr', /^#(\d+)$/],
   ['commit', /^([0-9a-f]{7,40})$/],
@@ -331,7 +333,7 @@ async function main() {
   const g = leesGebeurtenis(JSON.parse(readFileSync(env('GITHUB_EVENT_PATH'), 'utf8')), env('GITHUB_EVENT_NAME'));
   const toets = teToetsen(g);
   const velden = leesSjabloon(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'));
-  const fouten = toets.sjabloon ? toetsBody(g.body, velden) : null;
+  const fouten = toets.sjabloon ? toetsBody(g.body, velden, g.nummer) : null;
   const oordeel = toets.sluiten ? await sluitOordeelVoor(repo, g, leerpuntAccounts(gates)) : null;
   for (const stap of stappen({ fouten, oordeel, heropend: toets.heropend, velden })) await voerUit(repo, g, stap);
 }

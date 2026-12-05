@@ -5,6 +5,7 @@
 // gelukt issue), 1 achterstand, 2 fout (nooit groen zonder gelezen data, AC-8).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { veld } from './leerpunt.mjs';
 
 const DAG = 86_400_000;
@@ -441,6 +442,12 @@ async function api(pad, { token, fetch }, opties = {}) {
   }
 }
 
+/**
+ * The fixed title, Dutch or its English word from the word table (spec english-conversion-expand AC-22, D2); new issues
+ * keep the Dutch `TITEL`. @param {unknown} title
+ */
+const isTitel = (title) => typeof title === 'string' && canonical('toolchainIssueTitle', title) === TITEL;
+
 /** Het oudste open issue van de workflow met de vaste titel, hooguit 10 pagina's van 100. @param {GitHub} github */
 async function openIssue(github) {
   const pad = `repos/${github.repo}/issues?state=open&creator=${encodeURIComponent(BOT)}`;
@@ -452,7 +459,7 @@ async function openIssue(github) {
     alle.push(...deel);
     if (deel.length < PER_PAGINA)
       return alle
-        .filter((issue) => veld(issue, 'pull_request') === undefined && veld(issue, 'title') === TITEL)
+        .filter((issue) => veld(issue, 'pull_request') === undefined && isTitel(veld(issue, 'title')))
         .filter((issue) => veld(veld(issue, 'user'), 'login') === BOT)
         .map((issue) => ({ nummer: Number(veld(issue, 'number')), body: String(veld(issue, 'body') ?? '') }))
         .toSorted((a, b) => a.nummer - b.nummer)[0];

@@ -135,3 +135,9 @@ confirms them with the merge. A term that is still open when its phase starts go
 | runner suite `gen-volgorde` | `gen-order` |
 | `db-generate.sh` flag `--van-pr` | `--from-pr` |
 | `kooi.mjs` flags `--werkmap`, `--streng`, `--proef` | `--worktree`, `--strict`, `--trial` |
+| scenario run lines `ja` / `nee` | `yes` / `no` |
+| owner comments `duplicaat van`, `opgelost:` | `duplicate of`, `resolved:` |
+| issue-form headings `Bron`, `Kosten`, `Generieke reproductie`, `Voorstel voor de plek`, `Template-SHA van de app`, `Eerder` | `Source`, `Cost`, `Generic reproduction`, `Proposed place`, `Template SHA of the app`, `Earlier` |
+| lesson kinds `Doorgeglipte fout`, `Herhaald handwerk`, `Onduidelijke instructie`, `Ontbrekend component`, `Wrijving in de werkstraat`, `Valkuil zonder check`, `Efficiëntie van de code`, `Kracht van de coding agent`, `Tokenefficiëntie` | `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency` |
+| lesson places `Schrappen of vereenvoudigen`, `Gouden pad of generator` | `Remove or simplify`, `Golden path or generator` |
+| rationale parts `Overname:`, `Terugval:` | `Takeover:`, `Fallback:` |

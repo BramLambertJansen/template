@@ -267,6 +267,64 @@ export const WORDS = Object.freeze({
     ['--streng', '--strict'],
     ['--proef', '--trial'],
   ], { kind: 'cli-flag', booleans: ['--streng', '--proef'] }),
+  // Deel H: the GitHub text that the lesson scripts read (PR bodies, issue forms, owner comments). Labels are not here:
+  // they stay Dutch-only until phase 8 (D20). No `kind`: these words are read in text, not renamed.
+  lessonSection: concept([
+    ['Leerpunt', 'Lesson'],
+    ['trede', 'step'],
+    ['bewijs', 'evidence'],
+  ]),
+  lessonEvidence: concept([
+    ['geen test:', 'no test:'],
+    ['meting:', 'metrics:'],
+    ['geen baseline:', 'no baseline:'],
+    ['zonder', 'without'],
+    ['met', 'with'],
+    ['ja', 'yes'],
+    ['nee', 'no'],
+  ]),
+  lessonScenario: concept([
+    ['Beginstand:', 'Start state:'],
+    ['Criterium:', 'Criterion:'],
+  ]),
+  ownerComment: concept([
+    ['achterhaald:', 'outdated:'],
+    ['duplicaat van', 'duplicate of'],
+    ['opgelost:', 'resolved:'],
+  ], { form: 'field' }),
+  issueFormHeading: concept([
+    ['Soort', 'Kind'],
+    ['Bron', 'Source'],
+    ['Kosten', 'Cost'],
+    ['Generieke reproductie', 'Generic reproduction'],
+    ['Voorstel voor de plek', 'Proposed place'],
+    ['Onderbouwing', 'Rationale'],
+    ['Template-SHA van de app', 'Template SHA of the app'],
+    ['Eerder', 'Earlier'],
+  ], { form: 'heading' }),
+  lessonKind: concept([
+    ['Doorgeglipte fout', 'Missed error'],
+    ['Herhaald handwerk', 'Repeated manual work'],
+    ['Onduidelijke instructie', 'Unclear instruction'],
+    ['Ontbrekend component', 'Missing component'],
+    ['Wrijving in de werkstraat', 'Friction in the workflow'],
+    ['Valkuil zonder check', 'Pitfall without a check'],
+    ['Efficiëntie van de code', 'Code efficiency'],
+    ['Kracht van de coding agent', 'Coding agent strength'],
+    ['Tokenefficiëntie', 'Token efficiency'],
+  ]),
+  lessonPlace: concept([
+    ['Schrappen of vereenvoudigen', 'Remove or simplify'],
+    ['Gouden pad of generator', 'Golden path or generator'],
+    ['Padregel', 'Path rule'],
+  ]),
+  rationalePart: concept([
+    ['Meting:', 'Metrics:'],
+    ['Overname:', 'Takeover:'],
+    ['Terugval:', 'Fallback:'],
+  ], { form: 'field' }),
+  // An issue title, compared as a whole by check-toolchain; the default `word` form, as it is no heading line.
+  toolchainIssueTitle: concept([['Toolchain: achterstand of volgende major', 'Toolchain: backlog or next major']]),
 });
 
 /**

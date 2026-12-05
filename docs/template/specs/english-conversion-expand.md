@@ -618,17 +618,17 @@ Deel H — GitHub text
   them, then each gives the same result as the Dutch body; keywords of different languages may stand in one line
   (`without 2/3, met 3/3`), each read on its own; a block that mixes languages counts each run once, and one run given
   in both languages (`zonder 1:` and `without 1:`) is the duplicate error of the Dutch form. Toets:
-  `test/scripts/expand-github.test.ts` (nieuw)
+  `test/scripts/expand-github.test.ts`
 - **english-conversion-expand/AC-22** — Given owner comments `outdated:`, `duplicate of #<n>` and `resolved:`, issue
   bodies with the English issue-form headings, kind options, place values and rationale parts (`Metrics:`,
   `Takeover:`, `Fallback:`), mixed with Dutch headings, and the English toolchain issue title, when
   `leerpunt-check.mjs` (missing, order, empty and option checks on the canonical headings), `leerpunt.mjs` and
   `check-toolchain.mjs` read them, then each gives the same result as the Dutch form; a heading in both forms is an
   error with `issue #<n>: heading "### <dutch>" and "### <english>" both present`; labels are read and written in Dutch
-  only (D20), and the scripts keep writing the Dutch title. Toets: `test/scripts/expand-github.test.ts` (nieuw)
+  only (D20), and the scripts keep writing the Dutch title. Toets: `test/scripts/expand-github.test.ts`
 - **english-conversion-expand/AC-23** — Given the frozen fixtures of Koppeling (merged PR bodies with `## Leerpunt` and
   owner comments read from GitHub), when they are copied with `g2Copy` for the deel H concepts and read again, then the
-  results equal those of the frozen originals. Toets: `test/scripts/expand-github.test.ts` (nieuw)
+  results equal those of the frozen originals. Toets: `test/scripts/expand-github.test.ts`
 
 Deel I — hook reports and agent-read words
 
