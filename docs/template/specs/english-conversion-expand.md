@@ -121,6 +121,14 @@ and most future-proof for the framework and the template; the merge of this corr
   entry, in every state of the entry, as D2 does for words (AC-42). The R-id rename PR then rewrites ids in older specs
   without making them new or changed specs, so it does not have to add headings or `Toets:` paths to specs it only
   renames.
+- D27 gaps of the phase 2 audit (5 December 2026, before the two shared phase 2 bullets were ticked): a reader that
+  reads one hand-list word in two places reads it bilingually in both, and every environment name a person sets (named
+  in a doc under `docs/`) is a `config-key` pair like `KIT_MELDING`/`KIT_NOTIFY` (D25). `check-schillen` reads
+  the pointer of `.claude/skills/nieuw-scherm/SKILL.md` to the second-shell section through `shellHeading`, as it
+  reads the heading itself (AC-43). `GATE_WEINIG_GEHEUGEN`, `METING_DIR`, `METING_GH` and `METING_GH_TIMEOUT_MS` get
+  English names (AC-44). The `NIEUWE_APP_*` variables of `scripts/kit/nieuwe-app.mjs` are test seams no person sets
+  (`scripts/kit/nieuwe-app.mjs:288`), so they are identifiers and move in phase 7 (Buiten scope). Deel L is the last
+  part, so its PR ticks the two shared bullets (D19).
 
 | Part | Area | Plan items | Depends on |
 |---|---|---|---|
@@ -135,6 +143,7 @@ and most future-proof for the framework and the template; the merge of this corr
 | deel I | hook reports, environment names and agent-read words | risk map 1, G1 | C, F, H |
 | deel J | generators and the rest of the kit | risk map 1, 8, G1 | C |
 | deel K | R-ids | phase 2 bullet 3, G1 | A, B |
+| deel L | gaps of the phase 2 audit: the skill pointer of `check-schillen`, environment names a person sets | risk map 1, 5, G1 | I, J |
 
 Merging is serial in the order A to K. After each merge the next open PR brings in `origin/main` with a merge commit,
 never a rebase (R-WERK-12), and gets a fixdiff review of the merge result (R-WERK-11). Deel F merges before any part
@@ -329,6 +338,9 @@ n.v.t. — no database and no migration. Repository files:
     `Rollen`/`Roles`, `Provider en host`/`Provider and host`, `Nieuwe app starten`/`Starting a new app`,
     `Fundering`/`Foundation`, `Eigen commando's en valkuilen`/`Own commands and pitfalls`. The product name
     `App-template` is a name and gets no pair.
+  - deel L: environment names (`config-key`) `GATE_WEINIG_GEHEUGEN`/`GATE_LOW_MEMORY`, `METING_DIR`/`METRICS_DIR`,
+    `METING_GH`/`METRICS_GH`, `METING_GH_TIMEOUT_MS`/`METRICS_GH_TIMEOUT_MS` (glossary `meting` → `metrics`); no new
+    word for `check-schillen`, which reuses `shellHeading`.
 - `test/scripts/fixtures/english-conversion/expand/deel-<letter>/` (each part): fixtures per part, Dutch and English.
 
 ## Routes en foutcodes
@@ -711,6 +723,23 @@ Deel K — R-ids
   for the repository the scripts run from: every `rid-prefix` entry whatever its state, none for a missing or
   malformed map (in the template the `rename-map` channel reports it). Toets: `test/scripts/expand-rids.test.ts`
 
+Deel L — gaps of the phase 2 audit
+
+- **english-conversion-expand/AC-43** — Given `.claude/skills/nieuw-scherm/SKILL.md` that points to
+  `docs/gouden-pad.md` and names the section `Een tweede schil` or `A second shell`, when `receptFouten` in
+  `scripts/kit/check-schillen.mjs` checks the recipe, then both forms pass, with the gouden-pad heading in either
+  language; a skill that names neither form is red with the message it gives today for the Dutch form (D27). Toets:
+  `test/scripts/expand-kit.test.ts`
+- **english-conversion-expand/AC-44** — Given `GATE_LOW_MEMORY`, `METRICS_DIR`, `METRICS_GH` or
+  `METRICS_GH_TIMEOUT_MS`, when `scripts/kit/geheugen.mjs`, `rails/hooks/lib/meting.mjs` and `scripts/kit/meting.mjs`
+  read the environment, then each gives the same result as for `GATE_WEINIG_GEHEUGEN`, `METING_DIR`, `METING_GH` and
+  `METING_GH_TIMEOUT_MS` with the same value; both names of one variable set, with equal values too, is the error
+  `environment: "<Dutch name>" and "<English name>" both set` (D23): `weinigGeheugen` and `krapEnBelast` in
+  `geheugen` throw it, so the command that plans with them stops with a non-zero exit; `scripts/kit/meting.mjs` checks
+  its three pairs before it reads and stops with it on stderr and exit code 1; `opslagmap` in
+  `rails/hooks/lib/meting.mjs` returns null, so the meethook stays fail-open and writes nothing, as without a storage map. The four pairs are `config-key` entries in state `both` in `.kit/rename-map.json` and
+  pairs of the shared table (D27). Toets: `test/scripts/expand-kit.test.ts`
+
 ## Randgevallen
 
 | Situatie | Gedrag | Foutcode |
@@ -752,6 +781,9 @@ Deel K — R-ids
   (deel I), both byte-neutral (D21).
 - `scripts/runner.sh`, `scripts/db-generate.sh` and `scripts/github-ruleset.sh`: a second case arm per Dutch flag
   they read (deel G, PR 2), pinned by a test (D22).
+- Deel L: `scripts/kit/check-schillen.mjs`, `scripts/kit/geheugen.mjs`, `scripts/kit/meting.mjs`,
+  `rails/hooks/lib/meting.mjs`, `rails/hooks/lib/bilingual.mjs`, `.kit/rename-map.json`, `docs/glossary.md`, and the
+  English names next to the Dutch ones in `docs/operations/agent-doorloop.md` and `docs/ENVIRONMENT.md` (R-WERK-15).
 - Not touched: `.claude/settings.json`, `.claude/gates.json`, `.claude/hooks/**`, `.claude/skills/**`, `.github/**`,
   `package.json`, `scripts/kit/gates.mjs`, `.claude/decisions.json`.
 - `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`, permission tests: n.v.t. — no database or
@@ -773,6 +805,8 @@ Deel K — R-ids
 - `foutcode-status` beyond statuses (it reads cell shapes, no Dutch word) and the marker of `snapshot-van-ci` (it holds
   only the script name, renamed in phase 8).
 - Removing Dutch from the parsers and making `check:language` strict (phase 9).
+- The test seams `NIEUWE_APP_WERKMAP`, `NIEUWE_APP_BEZETTE_POORTEN`, `NIEUWE_APP_INOTIFY_WATCHES`,
+  `NIEUWE_APP_OS_RELEASE` and `NIEUWE_APP_PID1_COMM` of `scripts/kit/nieuwe-app.mjs` (identifiers, phase 7, D27).
 
 ## Testplan
 
@@ -790,4 +824,4 @@ Deel K — R-ids
 ## Open vragen
 
 n.v.t. — the owner approved every recommendation of the phase 2 inventory on 2026-12-03 (D1–D12 under Doel), and this
-correction settles every gap the plans and testers of deel C to K found (D13–D25); the owner's merge is the decision.
+correction settles every gap the plans and testers of deel C to K and the phase 2 audit found (D13–D27); the owner's merge is the decision.
