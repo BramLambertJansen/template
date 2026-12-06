@@ -405,7 +405,7 @@ Deel O to W — the other docs
   (the resource start heading at line 19, the integration section, the role section with its `**Permissions**` step),
   the three reference headings of `docs/app-naslag.md` are English and each over 300 characters, every row of
   `docs/normen-vervallen.md` is byte-equal to the base and `leesLijst` reports no error, and each file has a verbatim
-  file. Test: `test/docs/english-docs-guides-u.test.ts` (new), `test/docs/rulebook-english.test.ts`,
+  file. Test: `test/docs/english-docs-guides-u.test.ts`, `test/docs/rulebook-english.test.ts`,
   `test/rails/koppeling-agentlaag.test.ts`, `test/rails/web-role-guide.test.ts`,
   `test/docs/nieuwe-app-script-docs.test.ts`
 - **english-conversion-docs/AC-23** — Given `docs/ENVIRONMENT.md` at the head, when the tests run, then the headings of
