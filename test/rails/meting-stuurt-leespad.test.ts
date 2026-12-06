@@ -345,8 +345,10 @@ describe('meting-stuurt/AC-6: het leespad groeit niet met de repo', { timeout: 6
       const adr = /^docs\/adr\/(\d{4})-extra-besluit\.md$/.exec(pad);
       if (adr !== null) return `# ${adr[1] ?? ''} — Extra besluit\n\nStatus: geaccepteerd\n`;
       const tekst = werkmap.lees(pad);
+      // CHANGED (english-conversion-docs/AC-19): the roadmap heading is English since deel R; the "growth is real" test
+      // below fails when this replace finds no heading.
       return pad === 'docs/roadmap.md' && tekst !== null
-        ? tekst.replace('## Volgende\n', `## Volgende\n\n${VOLGENDE}\n`)
+        ? tekst.replace('## Next\n', `## Next\n\n${VOLGENDE}\n`)
         : tekst;
     },
     lijst: (map: string) => [
