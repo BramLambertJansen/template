@@ -73,20 +73,12 @@ const PLAYBOOK_HEADINGS = [
   '## Phase 10 — Cut-off point: setup done, continue in a clean session',
 ];
 // Kept byte for byte: cited by a non-.md file (D14) or mirrored by docs/app-naslag.md (deel U), plus the fenced template.
-const PLAYBOOK_KEEP = [
-  '## Harde regels',
-  '## Standaardwaarden (niet vragen)',
-  '## Fase 3 — Ubuntu: gereedschap en Docker Engine',
-  '## Fase 8 — Migraties en databasebewijs',
-  '## Naslag: dagelijks werken',
-  '## Eigen agentinstructies van de app',
-  '## Een eigen beschermd pad',
-  '## Een template-update binnenhalen',
-  '## Fout → oorzaak',
-  '# Template-setup — voortgang',
-  '## Fasen',
-  '## Notities voor de overdracht',
-];
+// The Dutch headings live in the fixture, so this test file adds no Dutch unit (check:language).
+const FIXTURE = 'test/scripts/fixtures/english-conversion/docs/deel-w/fixture.json';
+const PLAYBOOK_KEEP = unsafeCast<{ playbookKeep: string[] }>(
+  JSON.parse(readFileSync(path.join(ROOT, FIXTURE), 'utf8')),
+  'deel-w fixture is a JSON object of this shape',
+).playbookKeep;
 const SOURCES = ['README.md', 'START-NIEUWE-APP.md', 'docs/nieuwe-app.md'];
 
 /** The text with every heading of the list renamed to a placeholder: the stand-in for the Dutch base. */
@@ -171,7 +163,7 @@ describe('english-conversion-docs/AC-24: README.md', () => {
   });
 });
 
-describe('english-conversion-docs/AC-24: START-NIEUWE-APP.md', () => {
+describe('english-conversion-docs/AC-24: the start guide', () => {
   test('english-conversion-docs/AC-24: START-NIEUWE-APP.md holds the English headings', () => {
     expect(missing(START_HEADINGS, read('START-NIEUWE-APP.md'))).toEqual([]);
   });

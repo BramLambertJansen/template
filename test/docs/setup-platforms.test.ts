@@ -8,7 +8,7 @@ const platformkop = /^## Supported operating systems$/m;
 
 test('het platformoverzicht staat vóór de installatiestappen en is vindbaar vanuit de template-README', () => {
   const [inleiding = '', eersteSessie] = startgids.split(/^## First agent session$/m);
-  expect(eersteSessie, 'De sectie First agent session ontbreekt').toBeDefined();
+  expect(eersteSessie, 'the section First agent session is missing').toBeDefined();
   expect(inleiding).toMatch(platformkop);
 
   const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
