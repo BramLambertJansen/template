@@ -33,22 +33,22 @@ function SessionRow({ session, onRevoke }: { session: Session; onRevoke: (sessio
       <TableCell>
         <Inline gap="sm">
           <Text as="span" weight="medium">
-            {session.apparaat}
+            {session.device}
           </Text>
-          {session.huidig ? (
+          {session.current ? (
             <Text as="span" tone="muted">
               {texts.current}
             </Text>
           ) : null}
         </Inline>
       </TableCell>
-      <TableCell>{format.dateTime(session.aangemaakt)}</TableCell>
-      <TableCell>{format.dateTime(session.laatstActief)}</TableCell>
+      <TableCell>{format.dateTime(session.createdAt)}</TableCell>
+      <TableCell>{format.dateTime(session.lastActiveAt)}</TableCell>
       <TableCell>
-        {session.huidig ? null : (
+        {session.current ? null : (
           <Button
             variant="outline"
-            aria-label={`${texts.revoke} ${session.apparaat}`}
+            aria-label={`${texts.revoke} ${session.device}`}
             onClick={() => {
               onRevoke(session);
             }}
@@ -144,7 +144,7 @@ export function SessionsSection({ sessions }: { readonly sessions: UseQueryResul
           if (!open) setTarget(null);
         }}
         title={texts.revokeDialog.title}
-        description={texts.revokeDialog.description(target?.apparaat ?? texts.unknownDevice)}
+        description={texts.revokeDialog.description(target?.device ?? texts.unknownDevice)}
         confirmLabel={texts.revokeDialog.confirm}
         busy={revoke.isPending}
         error={revoke.error}

@@ -100,7 +100,7 @@ test('een door de idle-termijn verlopen sessie staat niet meer bij actieve appar
   ]);
   const response = await t.call(current, 'GET /api/me/sessions');
   expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({ items: [{ huidig: true }] });
+  expect(await response.json()).toMatchObject({ items: [{ current: true }] });
   const stored = await t.sessionsOf(account.userId);
   expect(stored).toHaveLength(2);
 });

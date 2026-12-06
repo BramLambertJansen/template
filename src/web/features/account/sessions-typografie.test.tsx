@@ -9,17 +9,17 @@ afterEach(cleanup);
 const SESSIONS = [
   {
     id: 's1',
-    apparaat: 'Chrome op Windows',
-    aangemaakt: '2026-10-11T08:00:00Z',
-    laatstActief: '2026-10-11T09:00:00Z',
-    huidig: true,
+    device: 'Chrome op Windows',
+    createdAt: '2026-10-11T08:00:00Z',
+    lastActiveAt: '2026-10-11T09:00:00Z',
+    current: true,
   },
   {
     id: 's2',
-    apparaat: 'Safari op iOS',
-    aangemaakt: '2026-10-11T08:00:00Z',
-    laatstActief: '2026-10-11T09:00:00Z',
-    huidig: false,
+    device: 'Safari op iOS',
+    createdAt: '2026-10-11T08:00:00Z',
+    lastActiveAt: '2026-10-11T09:00:00Z',
+    current: false,
   },
 ];
 

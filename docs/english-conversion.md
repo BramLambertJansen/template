@@ -259,8 +259,14 @@ The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-
 
 ### API contracts
 
-- [ ] `src/shared/contracts/me.ts` (one PR, regression tests).
+- [x] `src/shared/contracts/me.ts` (one PR, regression tests): the seven fields, spec eigen-account AC-15,
+      `test/api/me-english-fields.int.test.ts`.
 - [ ] Sort values in `src/shared/contracts/accounts.ts` and `src/api/routes/accounts.ts` (one PR, regression tests).
+- [ ] The remaining Dutch contract names, out of scope for the two items above (owner, 2026-12-06): `stap: oud|nieuw` and the
+      path `/me/email/bevestigen` in `me.ts`; `exportKern` in `me.ts` (follows `app.export_me()`, so with the Database track); in
+      `accounts.ts` the filters `rol`, `status` and their values, the fields of `accountItem` and `inviteInput`; `FILE_SORTS`
+      `nieuwste` in `files.ts`; the dev route `/api/dev/login-as { rol }` (`src/core/api/http/create-app.ts`). Glossary
+      rows first.
 
 ### Database
 

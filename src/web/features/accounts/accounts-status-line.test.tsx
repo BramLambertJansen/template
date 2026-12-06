@@ -15,7 +15,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const admin = { id: 'a1', naam: 'Bea Beheer', email: 'bea@example.test', rol: 'admin' };
+const admin = { id: 'a1', name: 'Bea Beheer', email: 'bea@example.test', role: 'admin' };
 
 function account(id: string, naam: string) {
   return {

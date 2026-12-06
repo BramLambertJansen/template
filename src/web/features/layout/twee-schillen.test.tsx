@@ -45,8 +45,8 @@ const portaalNav: readonly NavItem<Permission>[] = [
 type Rol = 'admin' | 'user';
 
 interface Me {
-  readonly naam: string;
-  readonly rol: Rol;
+  readonly name: string;
+  readonly role: Rol;
 }
 
 const useRouteKey = () =>
@@ -58,7 +58,7 @@ function EersteLayout({ me }: { readonly me: Me }) {
     <ThemeScope theme={THEME_EEN}>
       <SidebarShell
         nav={visibleNavItems([...navItems, portaalItem], actorFromMe(me), can)}
-        userName={me.naam}
+        userName={me.name}
         menuItems={[]}
         routeKey={routeKey}
       >
@@ -74,7 +74,7 @@ function TweedeLayout({ me }: { readonly me: Me }) {
     <ThemeScope theme={THEME_TWEE}>
       <TopbarShell
         nav={visibleNavItems(portaalNav, actorFromMe(me), can)}
-        userName={me.naam}
+        userName={me.name}
         menuItems={[]}
         routeKey={routeKey}
       >
@@ -86,7 +86,7 @@ function TweedeLayout({ me }: { readonly me: Me }) {
 
 function buildRouter(rol: Rol) {
   const queryClient = createQueryClient();
-  const me = { id: 'x', naam: 'Ada', email: 'ada@example.test', rol, tweestap: false };
+  const me = { id: 'x', name: 'Ada', email: 'ada@example.test', role: rol, twoFactor: false };
   queryClient.setQueryData(meQuery.queryKey, me);
 
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet });

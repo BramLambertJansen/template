@@ -63,7 +63,7 @@ export function AppLayout() {
     return (
       <TopbarShell
         nav={voorbeeldNav(keuze)}
-        userName={me.data.naam}
+        userName={me.data.name}
         menuItems={menuItems}
         topbarActions={voorbeeldActions()}
         routeKey={location.pathname}
@@ -76,7 +76,7 @@ export function AppLayout() {
   return (
     <SidebarShell
       nav={keuze === null ? visibleNavItems(navItems, actor, can) : voorbeeldNav(keuze)}
-      userName={me.data.naam}
+      userName={me.data.name}
       menuItems={menuItems}
       topbarActions={keuze === null ? <ThemeToggle /> : voorbeeldActions()}
       routeKey={location.pathname}

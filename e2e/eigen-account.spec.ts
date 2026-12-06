@@ -28,7 +28,7 @@ test('eigen-account/AC-1 en eigen-account/AC-2: via het profielmenu naar /accoun
 
   await expect(page.getByRole('status')).toHaveText('Je naam is opgeslagen.');
   await expect(page.getByRole('button', { name: 'Profielmenu' })).toHaveText('NN');
-  expect(await (await page.request.get('/api/me')).json()).toMatchObject({ naam: 'Nieuwe Naam' });
+  expect(await (await page.request.get('/api/me')).json()).toMatchObject({ name: 'Nieuwe Naam' });
   expect(csp).toStrictEqual([]);
 });
 

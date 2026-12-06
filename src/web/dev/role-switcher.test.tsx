@@ -15,10 +15,10 @@ async function show(current: 'user' | 'admin' | null) {
   if (current !== null)
     queryClient.setQueryData(meQuery.queryKey, {
       id: 'x',
-      naam: 'X',
+      name: 'X',
       email: 'x@x',
-      rol: current,
-      tweestap: false,
+      role: current,
+      twoFactor: false,
     });
   const root = createRootRoute({ component: DevRoleSwitcher });
   const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ['/'] }) });

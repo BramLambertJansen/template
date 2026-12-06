@@ -106,10 +106,10 @@ describe('testkit met createApp: de hele pipeline tegen de echte database, zonde
     expect(response.status).toBe(200);
     expect(await response.json()).toStrictEqual({
       id: admin.actor.userId,
-      naam: 'Test Admin',
+      name: 'Test Admin',
       email: admin.email,
-      rol: 'admin',
-      tweestap: false,
+      role: 'admin',
+      twoFactor: false,
     });
   });
 

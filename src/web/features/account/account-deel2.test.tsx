@@ -40,25 +40,25 @@ interface Call {
 
 interface Session {
   readonly id: string;
-  readonly apparaat: string;
-  readonly aangemaakt: string;
-  readonly laatstActief: string;
-  readonly huidig: boolean;
+  readonly device: string;
+  readonly createdAt: string;
+  readonly lastActiveAt: string;
+  readonly current: boolean;
 }
 
 const HERE: Session = {
   id: 's1',
-  apparaat: 'Chrome op Windows',
-  aangemaakt: '2026-10-11T08:00:00Z',
-  laatstActief: '2026-10-11T09:00:00Z',
-  huidig: true,
+  device: 'Chrome op Windows',
+  createdAt: '2026-10-11T08:00:00Z',
+  lastActiveAt: '2026-10-11T09:00:00Z',
+  current: true,
 };
-const PHONE: Session = { ...HERE, id: 's2', apparaat: 'Safari op iOS', huidig: false };
-const LAPTOP: Session = { ...HERE, id: 's3', apparaat: 'Firefox op Linux', huidig: false };
+const PHONE: Session = { ...HERE, id: 's2', device: 'Safari op iOS', current: false };
+const LAPTOP: Session = { ...HERE, id: 's3', device: 'Firefox op Linux', current: false };
 
 interface Options {
   readonly path?: string;
-  readonly me?: { naam: string; email: string } | null;
+  readonly me?: { name: string; email: string } | null;
   readonly sessions?: readonly Session[];
   // Antwoord op POST /api/auth/change-email en /api/me/email/bevestigen; standaard gelukt.
   readonly changeEmail?: { status: number; body: unknown };
@@ -73,7 +73,7 @@ function reply(status: number, body: unknown): Promise<Response> {
 
 function show({
   path = '/account',
-  me = { naam: 'Anna de Vries', email: 'anna@example.test' },
+  me = { name: 'Anna de Vries', email: 'anna@example.test' },
   ...options
 }: Options = {}) {
   const calls: Call[] = [];
@@ -89,7 +89,7 @@ function show({
     if (url === '/api/me/email/bevestigen')
       return reply(options.confirm?.status ?? 200, options.confirm?.body ?? { stap: 'oud' });
     if (url === '/api/me/sessions/revoke-others') {
-      sessions = sessions.filter((session) => session.huidig);
+      sessions = sessions.filter((session) => session.current);
       return reply(200, null);
     }
     if (method === 'DELETE' && url.startsWith('/api/me/sessions/')) {
@@ -98,7 +98,7 @@ function show({
       return reply(200, null);
     }
     if (url.startsWith('/api/me/sessions')) return reply(200, { items: sessions });
-    return reply(200, { id: 'u1', naam: me.naam, email: me.email, rol: 'user' });
+    return reply(200, { id: 'u1', name: me.name, email: me.email, role: 'user' });
   });
   const queryClient = createQueryClient();
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));

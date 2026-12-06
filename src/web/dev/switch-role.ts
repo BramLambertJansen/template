@@ -12,5 +12,5 @@ export async function switchRole(
 ): Promise<void> {
   await api.devLoginAs(role);
   queryClient.clear();
-  await navigate({ to: homeFor(actorFromMe({ rol: role })) });
+  await navigate({ to: homeFor(actorFromMe({ role })) });
 }

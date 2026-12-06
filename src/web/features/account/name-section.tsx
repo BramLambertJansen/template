@@ -5,13 +5,13 @@ import { Card, CardContent, Form, FormField, Input, Notice, Section, useZodForm 
 import { useRename } from './queries.ts';
 
 // Spec eigen-account, AC-2: de eigen naam; daarna tonen het profielmenu en /api/me de nieuwe naam.
-export function NameSection({ naam }: { readonly naam: string }) {
+export function NameSection({ name }: { readonly name: string }) {
   const rename = useRename();
   const [saved, setSaved] = useState(false);
-  const form = useZodForm(renameInput, { naam });
-  const submit = async (values: { naam: string }) => {
+  const form = useZodForm(renameInput, { name });
+  const submit = async (values: { name: string }) => {
     setSaved(false);
-    await rename.mutateAsync(values.naam);
+    await rename.mutateAsync(values.name);
     setSaved(true);
   };
   return (
@@ -20,7 +20,7 @@ export function NameSection({ naam }: { readonly naam: string }) {
         <CardContent className="flex flex-col gap-4">
           {saved ? <Notice>{copy.account.name.saved}</Notice> : null}
           <Form form={form} onSubmit={submit} submitLabel={copy.account.name.submit}>
-            <FormField form={form} name="naam" label={copy.account.name.label}>
+            <FormField form={form} name="name" label={copy.account.name.label}>
               {(field) => <Input {...field} autoComplete="name" />}
             </FormField>
           </Form>

@@ -24,10 +24,10 @@ export function AccountPage() {
             <AsyncView query={sessions}>{() => null}</AsyncView>
           ) : (
             <div className="flex flex-col gap-8">
-              <NameSection naam={data.naam} />
+              <NameSection name={data.name} />
               <PasswordSection />
               {/* Sectie Herstelcodes alleen met TOTP, ongeacht de rol (spec accountbeheer-uitbreiding, AC-27). */}
-              {data.tweestap ? <BackupCodesSection /> : null}
+              {data.twoFactor ? <BackupCodesSection /> : null}
               <SessionsSection sessions={sessions} />
               <EmailSection email={data.email} />
               <ExportSection />

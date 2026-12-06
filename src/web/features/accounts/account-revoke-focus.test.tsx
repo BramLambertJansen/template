@@ -62,7 +62,7 @@ function stubApi(before: readonly Account[], after: readonly Account[] | null): 
     const json = (status: number, body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status }));
     if (init?.method === 'DELETE') return json(200, null);
     if (url.startsWith('/api/me')) {
-      return json(200, { id: 'admin-1', naam: 'Admin', email: 'admin@example.test', rol: 'admin', tweestap: true });
+      return json(200, { id: 'admin-1', name: 'Admin', email: 'admin@example.test', role: 'admin', twoFactor: true });
     }
     lists += 1;
     if (lists === 1) return json(200, { items: before, nextCursor: null });

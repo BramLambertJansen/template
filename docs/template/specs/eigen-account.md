@@ -140,7 +140,7 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
   precies de Engelse sleutels `id`, `name`, `email`, `role`, `twoFactor` en per sessie `id`, `device`, `createdAt`, `lastActiveAt`, `current`
   (ADR 0116, glossarium); en `PATCH /api/me` met `{ name }` slaagt, met de oude sleutel `{ naam }` faalt het met `VALIDATION` en blijft de naam
   ongewijzigd (harde wissel, OV-10).
-  Toets: `test/api/me-english-fields.int.test.ts` (nieuw)
+  Toets: `test/api/me-english-fields.int.test.ts`
 
 ## Randgevallen
 
@@ -170,14 +170,16 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
 - Mutaties invalideren `me` en `me/sessions`; na een e-mailwijziging ook `accounts`.
 - **Beschermde paden:** nieuwe ADR (nummer via `feiten.mjs`) als aanvulling op ADR 0013 voor `changeEmail`, `disabledPaths` en hooks; framework §6:
   `session_strength` wordt niet meer "alleen in de after-hook op 2FA-verificatie" gezet, maar ook overgenomen bij `/change-password`.
-- **Engelse veldnamen (ADR 0116, OV-10):** de web (`src/web/features/account/`, `src/core/web/lib/auth.ts`), e2e en tests volgen het contract
-  in dezelfde PR; een changelogfragment met "Bij een update" noemt de oude en nieuwe namen voor eigen callers van een app.
+- **Engelse veldnamen (ADR 0116, OV-10):** `src/api/routes/me.ts`, de web (`src/web/features/account/`, `src/web/lib/session.ts`,
+  `src/web/features/layout/app-layout.tsx`, `src/web/dev/queries.ts`), tests met handgemaakte `/api/me`-antwoorden, e2e en
+  `test/security/` volgen het contract in dezelfde PR; een changelogfragment met "Bij een update" noemt de oude en nieuwe namen voor eigen callers van een app.
 - **Sessietoken in JSON:** `authGateway.handler` haalt elke `token` uit JSON-antwoorden van `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
 
 ## Buiten scope
 
 Profielfoto (`image`), account zelf verwijderen (`/delete-user` blijft dicht), TOTP zelf aan- of uitzetten voor `user`, "wachtwoord vergeten",
-IP per sessie (OV-3), mail bij een nieuwe login.
+IP per sessie (OV-3), mail bij een nieuwe login. Engels maken van `stap`, het pad `/me/email/bevestigen` en de exportvelden (`exportKern`,
+volgt `app.export_me()`): een later item onder "API contracts" in `docs/english-conversion.md` (eigenaar, 2026-12-06).
 
 ## Testplan
 
@@ -187,7 +189,7 @@ IP per sessie (OV-3), mail bij een nieuwe login.
 - **Integratie (`pnpm test:db`):** eigen routes: per verboden situatie (anoniem, admin zonder MFA) en ongeldige input; sessie van een ander →
   `NOT_FOUND`; eigen sessie via `DELETE` → `VALIDATION`; sessie ouder dan 7 dagen niet in de lijst; AC-12, AC-13 (elk nieuw dicht pad 404) en
   AC-14; na `change-password` sterkte en `createdAt` gelijk aan de oude, geen `token`; bezet adres: alleen de neutrale mail; adres tussendoor
-  bezet → `EMAIL_LINK_INVALID`.
+  bezet → `EMAIL_LINK_INVALID`; AC-15 (Engelse sleutels, oude sleutel `naam` → `VALIDATION`) in `test/api/me-english-fields.int.test.ts`.
 - **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-1 t/m AC-11 (mails uit Mailpit); axe op 375 en 1280 px voor `/account` (ook met open
   `ConfirmDialog`) en `/email-bevestigen`. Better Auth telt per IP en pad (lokaal één IP): `/sign-in/*`, `/change-password` en `/change-email`
   hebben 3 per 10 s; tests op die paden draaien serieel, de rest logt in via de dev-login (server-side, geen limiet), anders flakken ze.

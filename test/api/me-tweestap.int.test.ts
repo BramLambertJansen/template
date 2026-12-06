@@ -11,7 +11,7 @@ import {
   uniqueEmail,
 } from '../auth/harness.ts';
 
-// Spec accountbeheer-uitbreiding, accounts/AC-27: GET /api/me geeft `tweestap` (twoFactorEnabled van de sessiegebruiker),
+// Spec accountbeheer-uitbreiding, accounts/AC-27: GET /api/me geeft `twoFactor` (twoFactorEnabled van de sessiegebruiker),
 // ook voor een user zonder beheerrol. Tegen de echte database, via `pnpm test:db`.
 const PASSWORD = 'ab-'.repeat(6);
 const { auth, app, pool } = createTestApp();
@@ -46,7 +46,7 @@ async function tweestap(browser: Browser): Promise<unknown> {
   const response = await browser.get('/api/me');
   expect(response.status).toBe(200);
   const payload: unknown = await response.json();
-  return typeof payload === 'object' && payload !== null && 'tweestap' in payload ? payload.tweestap : undefined;
+  return typeof payload === 'object' && payload !== null && 'twoFactor' in payload ? payload.twoFactor : undefined;
 }
 
 describe('GET /api/me: tweestap', () => {
