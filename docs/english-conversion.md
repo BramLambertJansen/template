@@ -176,7 +176,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
       into a translated source (`test/scripts/doc-refs.test.ts`, `test/docs/rulebook-english.test.ts`).
 - [ ] Deel B: `docs/framework.md` and `.claude/rules/*.md` together.
 - [ ] Deel C: `AGENTS.md` and `CLAUDE.md`.
-- [ ] Deel D: `docs/dod.md`.
+- [x] Deel D: `docs/dod.md` (`test/rails/vereiste-checks.test.ts`, `test/docs/rulebook-english.test.ts`).
 - [ ] Deel E: `.claude/agents/*.md`.
 - [ ] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
       `ontwerp-overnemen`, `security-review` and `spec`.
