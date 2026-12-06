@@ -103,12 +103,12 @@ message in the context (`rails/hooks/lib/claude-versie.mjs`), but stays silent i
 `claude` on the path, as in CI, the doctor skips the check. Both look at the `claude` on the path; with several
 installations that can be a different one than the one the session runs. In a cloud session without project hooks the role gate does
 not run (#462); `node scripts/kit/feiten.mjs` then reports that on stderr with `⚠ bewaking niet actief in deze sessie:`
-(`scripts/kit/bewaking.mjs`, spec bewaking-zichtbaar): no recent measurement of the metrics hook in `.git/agent-meting/` (or
+(`scripts/kit/bewaking.mjs`, spec bewaking-zichtbaar): no recent metrics record of the metrics hook in `.git/agent-meting/` (or
 `METING_DIR` or `METRICS_DIR`; both set reports that error), or the directory above the repository is writable, so the Bash sandbox does not shield. The message blocks nothing;
 the session then claims no role gate or sandbox (R-WORK-23), runs destructive or adopted commands only
 in the cage (R-TOOL-03) and names it in the PR text.
 
-The measurement store recognizes a checkout or worktree by a readable Git `HEAD`. An empty `.git` directory that a sandbox creates as a
+The metrics store recognizes a checkout or worktree by a readable Git `HEAD`. An empty `.git` directory that a sandbox creates as a
 placeholder is skipped. Without a real parent checkout or `METING_DIR`, `geen opslagmap` appears.
 
 ## Check first in a session
@@ -183,11 +183,11 @@ the session started (`CLAUDE_PROJECT_DIR`), not from the worktree in which you w
 `main` (the anchor). If that project directory lags behind `main` (a main checkout with old settings while you work in a worktree),
 then the demanded form also runs in the sandbox. Session-start reports that drift ("wijkt af van main in
 sandbox.excludedCommands"), and a network form refusal names the missing patterns (spec rolhek-leerpunten/AC-6, AC-7;
-`lokaleNetwerkvormen` in `rails/hooks/lib/rolhek-context.mjs`). Settings at user level (`~/.claude/settings.json`) and
-managed settings the role gate does not read; if the pattern is only there, the message is false. Without `CLAUDE_PROJECT_DIR`
+`lokaleNetwerkvormen` in `rails/hooks/lib/rolhek-context.mjs`). The role gate does not read settings at user level (`~/.claude/settings.json`) or
+managed settings; if the pattern is only there, the message is false. Without `CLAUDE_PROJECT_DIR`
 (no Claude Code session) no message appears. The solution is an owner step: update the main checkout to `main`.
 
-1. Own terminal, in the main checkout (the directory in which the session started, without pending changes): go to `main`
+1. Your own terminal, in the main checkout (the directory in which the session started, without pending changes): go to `main`
    and fetch it. Expected: `Switched to branch 'main'` and a fast-forward, or `Already up to date`.
 2. Then start a new session. Expected: session-start no longer reports "wijkt af van main".
 
@@ -220,7 +220,7 @@ worktree is at or beyond that new `main`, the role gate refuses with "scripts, r
 the refusal says so ("het anker loopt achter op origin/main", lesson #888); a new session, `/clear` or `/compact`
 sets the anchor again. Trying again does not help. Compare the anchor with the remote:
 
-1. In the session or an own terminal, in the root of the worktree that gave the refusal (for a worktree the worktree itself, not
+1. In the session or your own terminal, in the root of the worktree that gave the refusal (for a linked worktree that worktree itself, not
    the main checkout): ask the remote for `main`. Expected: one line with a SHA and `refs/heads/main`.
 2. Same terminal and worktree: read the anchor. Expected: one commit SHA, without a line ending after it.
 
@@ -358,7 +358,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   but in a session on the environment from Opzetten the sandbox was active: `~/.local` and the directory above the repo
   were read-only for the Bash tool (spec `cloud-zelfinstallatie`, M2). Go by `node scripts/kit/feiten.mjs`, not
   by the message. The message reads:
-  `sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container, which has no command sandbox […] Commands run without a sandbox`. When a session claims no sandbox is described under Minimum Claude Code version (`⚠ bewaking niet
+  `sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container, which has no command sandbox […] Commands run without a sandbox`. When a session claims no sandbox is covered under Minimum Claude Code version (`⚠ bewaking niet
   actief`).
 - **`HTTP 401: Bad credentials`** on every `gh` call, with `echo "$GH_TOKEN"` equal to `proxy-injected`: `gh` runs
   inside the Bash sandbox and does not reach the token proxy. Only `gh api` is outside the sandbox; use that (see
