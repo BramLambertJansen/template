@@ -43,17 +43,45 @@ export function testInventoryCounts(text, { file }) {
   return { tests: cases, skips, describes, expects };
 }
 
+/** A drop of these metrics is a loss; for `skips` a rise is. */
+const LOSS_WHEN_DOWN = Object.freeze(['tests', 'describes', 'expects']);
+const METRICS = /** @type {readonly (keyof Counts)[]} */ (Object.freeze(['tests', 'skips', 'describes', 'expects']));
+
 /**
- * A2: `<metric>: <old> -> <new>` for each count that changed.
+ * `<metric>: <old> -> <new>` for each count that changed in the given direction.
+ * @param {string} oldText
+ * @param {string} newText
+ * @param {{ file: string, loss: boolean }} options
+ * @returns {string[]}
+ */
+function inventoryChanges(oldText, newText, { file, loss }) {
+  const before = testInventoryCounts(oldText, { file });
+  const after = testInventoryCounts(newText, { file });
+  return METRICS.flatMap((metric) => {
+    if (before[metric] === after[metric]) return [];
+    const isLoss = after[metric] < before[metric] === LOSS_WHEN_DOWN.includes(metric);
+    return isLoss === loss ? [`${metric}: ${String(before[metric])} -> ${String(after[metric])}`] : [];
+  });
+}
+
+/**
+ * A2: `<metric>: <old> -> <new>` for each loss: fewer tests, describes or expects, or more skips (owner, 2026-12-06).
  * @param {string} oldText
  * @param {string} newText
  * @param {{ file: string }} options
  * @returns {string[]}
  */
-export function testInventory(oldText, newText, options) {
-  const before = testInventoryCounts(oldText, options);
-  const after = testInventoryCounts(newText, options);
-  return /** @type {(keyof Counts)[]} */ (['tests', 'skips', 'describes', 'expects']).flatMap((metric) =>
-    before[metric] === after[metric] ? [] : [`${metric}: ${String(before[metric])} -> ${String(after[metric])}`],
-  );
+export function testInventory(oldText, newText, { file }) {
+  return inventoryChanges(oldText, newText, { file, loss: true });
+}
+
+/**
+ * A2 notes: `<metric>: <old> -> <new>` for each growth: more tests, describes or expects, or fewer skips (AC-33).
+ * @param {string} oldText
+ * @param {string} newText
+ * @param {{ file: string }} options
+ * @returns {string[]}
+ */
+export function testInventoryGrowth(oldText, newText, { file }) {
+  return inventoryChanges(oldText, newText, { file, loss: false });
 }
