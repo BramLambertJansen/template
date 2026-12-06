@@ -67,8 +67,11 @@ describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-
     for (const id of ['R-SEC-09', 'R-ROL-12']) {
       // GEWIJZIGD (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
       const tekst = regel(ruleId(id));
-      expect(tekst).toMatch(/leerpunt/);
-      expect(tekst).toMatch(/PR aanmaken in de cloud/);
+      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; the sentence "PR aanmaken in de
+      // cloud" next to "leerpunt" became the key words lesson, cloud and PR (D14)
+      expect(tekst).toMatch(/\blesson\b/);
+      expect(tekst).toMatch(/\bcloud\b/);
+      expect(tekst).toMatch(/\bPR\b/);
     }
   });
 });

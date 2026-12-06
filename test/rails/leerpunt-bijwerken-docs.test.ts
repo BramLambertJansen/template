@@ -124,8 +124,10 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md en nieuwe-app verwijzen naar
       const regel = regelMet(framework, `**${ruleId(id)}**`);
       expect(regel.length).toBeGreaterThan(0);
       expect(regel).toContain('0101');
-      expect(regel).toMatch(/duplicaat/i);
-      expect(regel).toMatch(/bijwerk/i);
+      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /duplicaat/i and /bijwerk/i;
+      // code spans are left out so the flag `--duplicate-of` does not count as the word
+      expect(regel.replace(/`[^`]*`/g, '')).toMatch(/\bduplicate\b/i);
+      expect(regel).toMatch(/\bupdat(?:e|es|ing)\b/i);
     },
   );
 
@@ -224,8 +226,10 @@ describe('leerlus-bewijs/AC-18 opleveren stap 8: opgelost op main, met verwijzin
       const regel = regelMet(framework, `**${ruleId(id)}**`);
       expect(regel.length).toBeGreaterThan(0);
       expect(regel).toContain('0109');
-      expect(regel).toMatch(/opgelost/i);
-      expect(regel).toMatch(/verwijzing/i);
+      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /opgelost/i and /verwijzing/i
+      // (R-WERK-13 keeps the parsed comment `opgelost: <verwijzing>` in a code span)
+      expect(regel).toMatch(/\bresolved\b/i);
+      expect(regel).toMatch(/\breference\b|<verwijzing>/i);
     },
   );
 });
