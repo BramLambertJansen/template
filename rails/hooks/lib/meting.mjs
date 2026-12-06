@@ -3,7 +3,7 @@
 // commando-argumenten buiten het prefix, bestandsinhoud of geheimen. Getest in test/hooks/meting.test.ts.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { canonical } from './bilingual.mjs';
+import { canonical, envValue } from './bilingual.mjs';
 import { payloadCwd } from './root.mjs';
 
 const TOOL_EVENTS = new Set(['PreToolUse', 'PermissionRequest', 'PermissionDenied', 'PostToolUse', 'PostToolUseFailure']);
@@ -208,13 +208,15 @@ export function regel(payload, nu) {
 }
 
 /**
- * De map met de meetbestanden: `METING_DIR`, anders `<git common dir>/agent-meting` vanaf `cwd` (buiten git-tracking, ook
+ * De map met de meetbestanden: `METING_DIR` (of `METRICS_DIR`, english-conversion-expand/AC-44; beide gezet: null), anders `<git common dir>/agent-meting` vanaf `cwd` (buiten git-tracking, ook
  * voor een worktree dezelfde map). Buiten een repo null: dan wordt niets geschreven of gelezen.
  * @param {string} cwd
  * @param {Record<string, string | undefined>} env
  */
 export function opslagmap(cwd, env) {
-  const eigen = env['METING_DIR'];
+  const gelezen = envValue('metricsEnv', 'METING_DIR', env);
+  if ('error' in gelezen) return null;
+  const eigen = gelezen.value;
   if (eigen !== undefined && eigen !== '') return eigen;
   const repo = findRepo(cwd);
   return repo === null ? null : path.join(commonDir(repo.dir), 'agent-meting');

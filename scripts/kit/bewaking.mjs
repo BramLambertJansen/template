@@ -3,6 +3,7 @@
 // Alleen ingebouwde Node-modules: feiten.mjs roept dit aan vóór de toolchaincontrole, ook zonder node_modules.
 import { accessSync, constants, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { envValue } from '../../rails/hooks/lib/bilingual.mjs';
 import { bestand, opslagmap } from '../../rails/hooks/lib/meting.mjs';
 
 /** Venster voor het eigen meetbestand; zonder sessie-id telt elk bestand, met een krap venster (AC-2). */
@@ -10,14 +11,17 @@ const VENSTER_SESSIE_MS = 120_000;
 const VENSTER_ELK_MS = 10_000;
 
 /**
- * @param {{ inClaudeCode: boolean, recenteMeting: boolean, buitenWerkmapSchrijfbaar: boolean, map: string | null, ouder: string }} feiten
+ * `fout` is the D23 error of `METING_DIR` and `METRICS_DIR` both set (english-conversion-expand/AC-44): it replaces the
+ * reason of a missing storage map, because the meethook writes nothing then.
+ * @param {{ inClaudeCode: boolean, recenteMeting: boolean, buitenWerkmapSchrijfbaar: boolean, map: string | null, ouder: string, fout?: string }} feiten
  * @returns {string | null}
  */
-export function bewakingMelding({ inClaudeCode, recenteMeting, buitenWerkmapSchrijfbaar, map, ouder }) {
+export function bewakingMelding({ inClaudeCode, recenteMeting, buitenWerkmapSchrijfbaar, map, ouder, fout }) {
   if (!inClaudeCode) return null;
   /** @type {string[]} */
   const delen = [];
-  if (!recenteMeting)
+  if (fout !== undefined) delen.push(`the metrics hook writes nothing: ${fout}`);
+  else if (!recenteMeting)
     delen.push(
       `projecthooks uit .claude/settings.json draaien niet (geen recente meting in ${map ?? '(geen opslagmap)'})`,
     );
@@ -79,11 +83,13 @@ export function bewakingMeldingIn(root, env, nu) {
   const eigen =
     map !== null && sessie !== undefined && sessie !== '' ? bestand({ session_id: sessie, cwd: root }, env) : null;
   const ouder = path.dirname(path.resolve(root));
+  const gelezen = envValue('metricsEnv', 'METING_DIR', env);
   return bewakingMelding({
     inClaudeCode,
     recenteMeting: recenteMetingIn(map, eigen, nu),
     buitenWerkmapSchrijfbaar: schrijfbaar(ouder),
     map,
     ouder,
+    ...('error' in gelezen ? { fout: gelezen.error } : {}),
   });
 }

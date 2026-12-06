@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { branch, cli, fixture, veld, type Fixture } from './meting-semantiek-kit';
 
 // meting-volume (issue #412): grote meetbestanden mogen niet crashen of kwadratisch vertragen.
@@ -13,7 +14,7 @@ const root = process.cwd();
 function groot(f: Fixture, args: string[]) {
   return spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd: f.cwd,
-    env: { ...process.env, METING_DIR: f.opslag, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' },
+    env: envWith(process.env, { METING_DIR: f.opslag, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44)
     encoding: 'utf8',
     timeout: 30_000,
     maxBuffer: 64 * 1024 * 1024,

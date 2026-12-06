@@ -6,11 +6,14 @@
 // secties uit code en de regel `volgende` van `adr` altijd uit de werkmap, zodat ze in het verschil met de basis wegvallen.
 // Getest in test/rails/meting-stuurt-leespad.test.ts.
 import { Buffer } from 'node:buffer';
-import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
+import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 
 const INJECTIE = /!`node scripts\/kit\/feiten\.mjs([^`]*)`/g;
 const AANROEP = /`node scripts\/kit\/feiten\.mjs([^`]*)`/;
-const BEGIN = /^(?:\d+\. Begin met de feiten|- Begin met taakrelevante feiten)/;
+// The facts line in Dutch or English, from the shared word table (spec english-conversion-expand, AC-45).
+const BEGIN = new RegExp(
+  `^(?:\\d+\\. ${pairAlternation('factsStart', 'Begin met de feiten')}|- ${pairAlternation('factsStart', 'Begin met taakrelevante feiten')})`,
+);
 
 /** @typedef {{ secties: string[], alle: boolean }} Aanroep */
 /** @typedef {import('./feiten-secties.mjs').Lezer} Lezer */

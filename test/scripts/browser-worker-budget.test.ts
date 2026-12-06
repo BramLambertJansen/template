@@ -4,6 +4,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
+import { envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 const root = path.join(import.meta.dirname, '../..');
 const resultSchema = z.object({ workers: z.number().nullable(), forbidOnly: z.boolean(), testDir: z.string() });
@@ -23,7 +24,7 @@ Object.defineProperty(os, 'loadavg', { value: () => [0, 0, 0] });`,
     );
     const script =
       "import config from './playwright.config.ts'; console.log(JSON.stringify({ workers: config.workers ?? null, forbidOnly: config.forbidOnly, testDir: config.testDir }));";
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'GATE_WEINIG_GEHEUGEN'));
+    const env = envWithout(process.env, 'GATE_WEINIG_GEHEUGEN'); // GEWIJZIGD (english-conversion-expand/AC-44)
     const result = spawnSync(process.execPath, ['--import', hook, '--input-type=module', '-e', script], {
       cwd: root,
       encoding: 'utf8',

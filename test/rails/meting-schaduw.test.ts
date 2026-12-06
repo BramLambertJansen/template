@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { controle } from './schaduw-kit';
 
 // Spec schaduwmodus (docs/template/specs/schaduwmodus.md), AC-12: `pnpm meting --schaduw` als proces, met METING_DIR op een
@@ -62,7 +63,7 @@ function meting(dir: string, cwd: string, ...args: string[]) {
   const r = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, METING_DIR: dir, METING_GH: nepGh() },
+    env: envWith(process.env, { METING_DIR: dir, METING_GH: nepGh(), METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44)
   });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }

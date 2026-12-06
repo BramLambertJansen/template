@@ -1,9 +1,15 @@
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterAll, afterEach, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
+import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
+import { bewakingMeldingIn } from '../../scripts/kit/bewaking.mjs';
+import { krapEnBelast, weinigGeheugen } from '../../scripts/kit/geheugen.mjs';
+import { feitenAanroepen } from '../../scripts/kit/leespad-feiten.mjs';
 import { APP_STUB, AppInitError, appAgentregels, planAppInit } from '../../scripts/kit/app-init.mjs';
 import { receptFouten } from '../../scripts/kit/check-schillen.mjs';
 import { maakEnvLocal } from '../../scripts/kit/nieuwe-app.mjs';
@@ -15,6 +21,7 @@ import { kaartRijen, receptRijen, receptenSectie } from '../../scripts/kit/recep
 import { fragmentFout, leesFragment, releaseSectie, releasesUit } from '../../scripts/kit/template-release.mjs';
 import { templateStand } from '../../scripts/kit/template-status.mjs';
 import { zonderPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
+import { envPairs, envWithout } from '../support/env-pairs.ts';
 import { ruleId } from '../support/rule-ids.ts';
 import {
   CHANGELOG,
@@ -980,4 +987,439 @@ describe('app-init: the README headings in English', () => {
     // The message is compared as an exact string, not a substring.
     expect(() => initPlan(readme)).toThrow(new RegExp(`^${escapeRegExp(APP_INIT.bothMessage)}$`));
   });
+});
+
+// --- Deel L (gaps of the phase 2 audit): AC-43 the skill pointer of check-schillen, AC-44 the environment names, AC-45 the
+// facts line of leespad-feiten. The test data lives in test/scripts/fixtures/english-conversion/expand/deel-l/.
+
+const FIXTURES_L = path.resolve(import.meta.dirname, 'fixtures/english-conversion/expand/deel-l');
+const jsonL = (name: string): unknown => JSON.parse(readFileSync(path.join(FIXTURES_L, name), 'utf8'));
+
+// --- AC-43: the pointer of the nieuw-scherm skill (shellHeading) -------------------------------------------------------------
+
+interface PointerFixture {
+  skills: { dutch: string; english: string; both: string };
+  neither: string[];
+  withoutPath: string;
+  sectionMessage: string;
+  pathMessage: string;
+}
+const POINTER = unsafeCast<PointerFixture>(
+  jsonL('shell-pointer.json'),
+  'fixture shell-pointer.json has the shape of PointerFixture',
+);
+
+/** The recipe errors for a root whose gouden-pad heading is `heading` and whose skill reads `skill`. */
+function pointerErrors(heading: string, skill: string): string[] {
+  const root = shellRoot({ heading });
+  writeFileSync(path.join(root, '.claude/skills/nieuw-scherm/SKILL.md'), skill);
+  return receptFouten(root);
+}
+
+describe.each([
+  ['Dutch', DUTCH_SHELL],
+  ['English', ENGLISH_SHELL],
+])('check-schillen: the skill pointer under the %s gouden-pad heading', (_language, heading) => {
+  test.each(Object.entries(POINTER.skills))(
+    'english-conversion-expand/AC-43: a skill that names the "%s" form passes',
+    (_form, skill) => {
+      expect(pointerErrors(heading, skill)).toStrictEqual([]);
+    },
+  );
+
+  test.each(POINTER.neither.map((skill, index) => [index + 1, skill] as const))(
+    'english-conversion-expand/AC-43: a skill that names neither form is red with the message of the Dutch form (case %i)',
+    (_case, skill) => {
+      expect(pointerErrors(heading, skill)).toStrictEqual([POINTER.sectionMessage]);
+    },
+  );
+
+  test('english-conversion-expand/AC-43: a skill that names the English section but not the file is red on the file only', () => {
+    expect(pointerErrors(heading, POINTER.withoutPath)).toStrictEqual([POINTER.pathMessage]);
+  });
+});
+
+// --- AC-44: the environment names a person sets ------------------------------------------------------------------------------
+
+interface EnvNamesFixture {
+  pairs: { concept: string; dutch: string; english: string }[];
+  bothValues: [string, string][];
+  ciRuns: string[];
+}
+const ENV_NAMES = unsafeCast<EnvNamesFixture>(
+  jsonL('env-names.json'),
+  'fixture env-names.json has the shape of EnvNamesFixture',
+);
+
+function pairOf(dutch: string): { concept: string; dutch: string; english: string } {
+  const pair = ENV_NAMES.pairs.find((candidate) => candidate.dutch === dutch);
+  if (pair === undefined) throw new Error(`fixture env-names.json holds no pair for ${dutch}`);
+  return pair;
+}
+const bothMessage = (dutch: string): string => {
+  const { english } = pairOf(dutch);
+  return `environment: "${dutch}" and "${english}" both set`;
+};
+const exactly = (message: string): RegExp => new RegExp(`^${escapeRegExp(message)}$`);
+
+describe('environment names: the four pairs are in the rename map and the shared table', () => {
+  interface MapEntry {
+    kind: string;
+    old: string;
+    new: string;
+    state: string;
+  }
+  const entries = unsafeCast<{ entries: MapEntry[] }>(
+    JSON.parse(readFileSync(path.join(ROOT, '.kit/rename-map.json'), 'utf8')),
+    '.kit/rename-map.json holds a list of entries',
+  ).entries;
+
+  test.each(ENV_NAMES.pairs)(
+    'english-conversion-expand/AC-44: $dutch/$english is a config-key entry in state both in .kit/rename-map.json',
+    ({ dutch, english }) => {
+      expect(entries).toContainEqual({ kind: 'config-key', old: dutch, new: english, state: 'both' });
+    },
+  );
+
+  test.each(ENV_NAMES.pairs)(
+    'english-conversion-expand/AC-44: $dutch/$english is a pair of the concept $concept in the shared table',
+    ({ concept, dutch, english }) => {
+      const table = conceptOf(concept);
+      expect(table.pairs).toContainEqual([dutch, english]);
+      expect(table.kind).toBe('config-key');
+      expect(envPairs()).toContainEqual([dutch, english]);
+    },
+  );
+});
+
+// scripts/kit/geheugen.mjs: `weinigGeheugen` and `krapEnBelast` read process.env when no override is injected.
+const GIB = 1024 ** 3;
+const AMPLE = { totaal: 64 * GIB, beschikbaar: 64 * GIB, platform: 'linux', last: 0, cpus: 8 };
+const TIGHT = { ...AMPLE, beschikbaar: 1 * GIB };
+const TIGHT_BUSY = { ...TIGHT, last: 8 };
+const MEMORY = pairOf('GATE_WEINIG_GEHEUGEN');
+const MEMORY_NAMES = [MEMORY.dutch, MEMORY.english];
+
+/** Sets exactly these names of the memory pair in process.env (the others are removed); vi.unstubAllEnvs restores them. */
+function memoryEnv(values: Record<string, string>): void {
+  for (const name of MEMORY_NAMES) vi.stubEnv(name, values[name]);
+}
+
+describe('geheugen: GATE_LOW_MEMORY beside GATE_WEINIG_GEHEUGEN', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const readers = [
+    ['weinigGeheugen', weinigGeheugen],
+    ['krapEnBelast', krapEnBelast],
+  ] as const;
+  const situations = [
+    ['ample memory', AMPLE],
+    ['tight memory', TIGHT],
+    ['tight memory and high load', TIGHT_BUSY],
+  ] as const;
+
+  test('english-conversion-expand/AC-44: GATE_LOW_MEMORY gives the same result as GATE_WEINIG_GEHEUGEN with the same value', () => {
+    for (const [name, read] of readers)
+      for (const [situation, meting] of situations)
+        for (const value of ['1', '0', '', '2']) {
+          memoryEnv({ [MEMORY.dutch]: value });
+          const dutch = read(meting);
+          memoryEnv({ [MEMORY.english]: value });
+          expect(read(meting), `${name}, ${situation}, value "${value}"`).toBe(dutch);
+        }
+  });
+
+  test('english-conversion-expand/AC-44: GATE_LOW_MEMORY=1 and =0 decide for the host, as the Dutch name does', () => {
+    memoryEnv({ [MEMORY.english]: '1' });
+    expect(weinigGeheugen(AMPLE)).toBe(true);
+    memoryEnv({ [MEMORY.english]: '0' });
+    expect(weinigGeheugen(TIGHT_BUSY)).toBe(false);
+    expect(krapEnBelast(TIGHT_BUSY)).toBe(false);
+    memoryEnv({});
+    expect(krapEnBelast(TIGHT_BUSY), 'the negative control: with neither name set').toBe(true);
+  });
+
+  test('english-conversion-expand/AC-44: an empty name counts as unset, beside the other name and alone', () => {
+    memoryEnv({ [MEMORY.dutch]: '1', [MEMORY.english]: '' });
+    expect(weinigGeheugen(AMPLE)).toBe(true);
+    memoryEnv({ [MEMORY.dutch]: '', [MEMORY.english]: '0' });
+    expect(weinigGeheugen(TIGHT)).toBe(false);
+    memoryEnv({ [MEMORY.dutch]: '', [MEMORY.english]: '' });
+    expect(weinigGeheugen(TIGHT), 'both empty: the measurement decides').toBe(true);
+    expect(weinigGeheugen(AMPLE), 'both empty: the measurement decides').toBe(false);
+  });
+
+  test.each(ENV_NAMES.bothValues)(
+    'english-conversion-expand/AC-44: both names set (%s, %s) throw the exact D23 error in weinigGeheugen and krapEnBelast',
+    (dutchValue, englishValue) => {
+      memoryEnv({ [MEMORY.dutch]: dutchValue, [MEMORY.english]: englishValue });
+      expect(() => weinigGeheugen(AMPLE)).toThrow(exactly(bothMessage(MEMORY.dutch)));
+      expect(() => krapEnBelast(TIGHT_BUSY)).toThrow(exactly(bothMessage(MEMORY.dutch)));
+    },
+  );
+
+  test('english-conversion-expand/AC-44: an injected override is not checked, whatever is in process.env', () => {
+    memoryEnv({ [MEMORY.dutch]: '1', [MEMORY.english]: '0' });
+    expect(weinigGeheugen({ ...AMPLE, override: '1' })).toBe(true);
+    expect(weinigGeheugen({ ...TIGHT, override: '0' })).toBe(false);
+    expect(krapEnBelast({ ...TIGHT_BUSY, override: '0' })).toBe(false);
+    expect(krapEnBelast({ ...TIGHT_BUSY, override: '1' })).toBe(true);
+  });
+});
+
+describe('geheugen: the configs stop on both names set', () => {
+  const run = (config: string, env: Record<string, string>) => {
+    const script = `import config from './${config}'; console.log(JSON.stringify(Object.keys(config)));`;
+    const base = envWithout(process.env, MEMORY.dutch);
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      env: { ...base, ...env },
+    });
+    return { status: result.status, stderr: result.stderr };
+  };
+
+  test.each(['vitest.config.ts', 'playwright.config.ts'])(
+    'english-conversion-expand/AC-44: %s stops with the D23 error and a non-zero exit',
+    (config) => {
+      const clash = run(config, { [MEMORY.dutch]: '1', [MEMORY.english]: '1' });
+      expect(clash.stderr).toContain(bothMessage(MEMORY.dutch));
+      expect(clash.status).not.toBe(0);
+      expect(run(config, { [MEMORY.english]: '1' }).status, 'the English name alone loads the config').toBe(0);
+    },
+  );
+});
+
+// rails/hooks/lib/meting.mjs: `opslagmap`.
+describe('opslagmap: METRICS_DIR beside METING_DIR', () => {
+  const dutch = pairOf('METING_DIR').dutch;
+  const english = pairOf('METING_DIR').english;
+  const fallback = opslagmap(ROOT, {});
+
+  test('english-conversion-expand/AC-44: METRICS_DIR gives the same folder as METING_DIR with the same value', () => {
+    expect(opslagmap(ROOT, { [dutch]: '/some/store' })).toBe('/some/store');
+    expect(opslagmap(ROOT, { [english]: '/some/store' })).toBe('/some/store');
+  });
+
+  test('english-conversion-expand/AC-44: an empty name counts as unset: the other name decides, and both empty fall back to the repo', () => {
+    expect(opslagmap(ROOT, { [dutch]: '', [english]: '/e' })).toBe('/e');
+    expect(opslagmap(ROOT, { [dutch]: '/d', [english]: '' })).toBe('/d');
+    expect(fallback).toMatch(/agent-meting$/);
+    expect(opslagmap(ROOT, { [dutch]: '', [english]: '' })).toBe(fallback);
+  });
+
+  test.each([
+    ['equal values', '/same', '/same'],
+    ['different values', '/a', '/b'],
+  ])(
+    'english-conversion-expand/AC-44: both names set with %s give null, so the meethook writes nothing',
+    (_name, d, e) => {
+      expect(opslagmap(ROOT, { [dutch]: d, [english]: e })).toBeNull();
+    },
+  );
+});
+
+// scripts/kit/bewaking.mjs: `bewakingMeldingIn`.
+describe('bewakingMeldingIn: the clash of METING_DIR and METRICS_DIR', () => {
+  const dutch = pairOf('METING_DIR').dutch;
+  const english = pairOf('METING_DIR').english;
+  const WARNING = 'projecthooks uit .claude/settings.json draaien niet';
+  const session = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'expand-kit-l' };
+  const emptyStore = (): string => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'expand-kit-store-'));
+    dirs.push(dir);
+    return dir;
+  };
+
+  test.each([
+    ['equal values', 'same'],
+    ['different values', 'other'],
+  ])(
+    'english-conversion-expand/AC-44: both names set with %s show the clash message instead of the missing-storage warning',
+    (_name, second) => {
+      const store = emptyStore();
+      const message =
+        bewakingMeldingIn(
+          ROOT,
+          { ...session, [dutch]: store, [english]: second === 'same' ? store : emptyStore() },
+          Date.now(),
+        ) ?? '';
+      expect(message).toContain(bothMessage(dutch));
+      expect(message).not.toContain(WARNING);
+    },
+  );
+
+  test('english-conversion-expand/AC-44: METRICS_DIR alone gives the same message as METING_DIR with the same folder', () => {
+    const store = emptyStore();
+    const viaDutch = bewakingMeldingIn(ROOT, { ...session, [dutch]: store }, Date.now());
+    const viaEnglish = bewakingMeldingIn(ROOT, { ...session, [english]: store }, Date.now());
+    expect(viaDutch).toContain(WARNING);
+    expect(viaDutch).toContain(store);
+    expect(viaEnglish).toBe(viaDutch);
+  });
+});
+
+// scripts/kit/meting.mjs as a child process, with a store of two pushes and a stub gh that returns three runs.
+describe('meting.mjs: METRICS_DIR, METRICS_GH and METRICS_GH_TIMEOUT_MS beside the Dutch names', () => {
+  const DIR = pairOf('METING_DIR');
+  const GH = pairOf('METING_GH');
+  const TIMEOUT = pairOf('METING_GH_TIMEOUT_MS');
+  const NAMES = [DIR, GH, TIMEOUT].flatMap((pair) => [pair.dutch, pair.english]);
+
+  function store(): string {
+    const dir = mkdtempSync(path.join(tmpdir(), 'expand-kit-metrics-'));
+    dirs.push(dir);
+    const record = { t: '2026-10-15T10:00:00.000Z', a: 'hoofdsessie', e: 'PostToolUse', s: 'a', k: 'git push' };
+    const lines = [
+      { ...record, b: 'x', id: 'p1' },
+      { ...record, b: 'y', id: 'p2' },
+    ];
+    writeFileSync(path.join(dir, 'a.jsonl'), `${lines.map((line) => JSON.stringify(line)).join('\n')}\n`);
+    return dir;
+  }
+
+  /** A stub gh (a node script) that waits `delayMs` and prints the three runs of the fixture. */
+  function stubGh(delayMs: number): string {
+    const dir = mkdtempSync(path.join(tmpdir(), 'expand-kit-gh-'));
+    dirs.push(dir);
+    const file = path.join(dir, 'gh');
+    const runs = ENV_NAMES.ciRuns.map((createdAt, databaseId) => ({ databaseId, createdAt }));
+    // GEWIJZIGD (english-conversion-expand/AC-44): CodeQL js/bad-code-sanitization, no data inside generated code
+    writeFileSync(path.join(dir, 'runs.json'), JSON.stringify(runs));
+    const body = `const fs = require('node:fs'), p = require('node:path'); setTimeout(() => process.stdout.write(fs.readFileSync(p.join(p.dirname(process.argv[1]), 'runs.json'), 'utf8')), ${String(delayMs)});`;
+    writeFileSync(file, `#!/usr/bin/env node\n${body}\n`);
+    chmodSync(file, 0o755);
+    return file;
+  }
+
+  function run(env: Record<string, string>, ...args: string[]) {
+    const base = envWithout(process.env, ...NAMES);
+    const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/meting.mjs'), ...args], {
+      cwd: mkdtempSync(path.join(tmpdir(), 'expand-kit-cwd-')),
+      encoding: 'utf8',
+      env: { ...base, ...env },
+      timeout: 30_000,
+    });
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+  }
+
+  const sessionA = (out: string): unknown =>
+    unsafeCast<{ sessies: Record<string, unknown> }>(JSON.parse(out), 'meting --json has a sessies map').sessies['a'];
+
+  test('english-conversion-expand/AC-44: METRICS_DIR and METRICS_GH give the same overview as METING_DIR and METING_GH', () => {
+    const dir = store();
+    const gh = stubGh(0);
+    const dutch = run({ [DIR.dutch]: dir, [GH.dutch]: gh }, '--json');
+    const english = run({ [DIR.english]: dir, [GH.english]: gh }, '--json');
+
+    expect(dutch.status, dutch.stderr).toBe(0);
+    expect(sessionA(dutch.stdout)).toMatchObject({ pushes: 2, ciRondes: 6 });
+    expect(english.status, english.stderr).toBe(0);
+    expect(english.stdout).toBe(dutch.stdout);
+  });
+
+  test('english-conversion-expand/AC-44: METRICS_GH_TIMEOUT_MS gives the same timeout as METING_GH_TIMEOUT_MS', () => {
+    const dir = store();
+    const gh = stubGh(1500);
+    const dutch = run({ [DIR.dutch]: dir, [GH.dutch]: gh, [TIMEOUT.dutch]: '300' }, '--json');
+    const english = run({ [DIR.dutch]: dir, [GH.dutch]: gh, [TIMEOUT.english]: '300' }, '--json');
+
+    expect(sessionA(dutch.stdout)).toMatchObject({ pushes: 2, ciRondes: 'onbekend' });
+    expect(english.stdout).toBe(dutch.stdout);
+  });
+
+  test('english-conversion-expand/AC-44: an empty name counts as unset, beside the other name', () => {
+    const dir = store();
+    const gh = stubGh(0);
+    const expected = run({ [DIR.dutch]: dir, [GH.dutch]: gh }, '--json');
+    const emptyEnglish = run({ [DIR.dutch]: dir, [DIR.english]: '', [GH.dutch]: gh, [GH.english]: '' }, '--json');
+    const emptyDutch = run({ [DIR.dutch]: '', [DIR.english]: dir, [GH.dutch]: '', [GH.english]: gh }, '--json');
+
+    expect(emptyEnglish.status, emptyEnglish.stderr).toBe(0);
+    expect(emptyEnglish.stdout).toBe(expected.stdout);
+    expect(emptyDutch.status, emptyDutch.stderr).toBe(0);
+    expect(emptyDutch.stdout).toBe(expected.stdout);
+  });
+
+  test.each(ENV_NAMES.pairs.filter(({ concept }) => concept === 'metricsEnv'))(
+    'english-conversion-expand/AC-44: $dutch and $english both set (equal or different) stop with the D23 error on stderr and exit code 1',
+    ({ dutch, english }) => {
+      const dir = store();
+      for (const [dutchValue, englishValue] of [
+        [dir, dir],
+        [dir, `${dir}-other`],
+      ] as const) {
+        const result = run({ [DIR.dutch]: dir, [dutch]: dutchValue, [english]: englishValue }, '--json');
+        expect(result.stderr, `${dutch}=${dutchValue} ${english}=${englishValue}`).toContain(bothMessage(dutch));
+        expect(result.status).toBe(1);
+        expect(result.stdout, 'nothing is read').toBe('');
+      }
+    },
+  );
+});
+
+// --- AC-45: the facts line (factsStart) ---------------------------------------------------------------------------------------
+
+interface FactsFixture {
+  numbered: { dutch: string; english: string };
+  bullet: { dutch: string; english: string };
+  withoutCall: { numbered: { dutch: string; english: string }; bullet: { dutch: string; english: string } };
+  neither: string[];
+  concept: string;
+}
+const FACTS = unsafeCast<FactsFixture>(
+  jsonL('facts-lines.json'),
+  'fixture facts-lines.json has the shape of FactsFixture',
+);
+
+describe('leespad-feiten: the facts line in English', () => {
+  const heading = '# Agent\n\n';
+
+  test('english-conversion-expand/AC-45: the concept factsStart exists with form field and pairs both facts lines', () => {
+    const concept = conceptOf(FACTS.concept);
+    expect(concept.form).toBe('field');
+    expect(concept.pairs).toStrictEqual([
+      ['Begin met de feiten', 'Start with the facts'],
+      ['Begin met taakrelevante feiten', 'Start with task-relevant facts'],
+    ]);
+  });
+
+  test.each(['numbered', 'bullet'] as const)(
+    'english-conversion-expand/AC-45: the %s English facts line counts its call like the Dutch line',
+    (kind) => {
+      const dutch = feitenAanroepen(`${heading}${FACTS[kind].dutch}\n`);
+      expect(dutch.aanroepen.length, 'the Dutch line is a facts line').toBeGreaterThan(0);
+      expect(dutch.zonder).toStrictEqual([]);
+      expect(feitenAanroepen(`${heading}${FACTS[kind].english}\n`)).toStrictEqual(dutch);
+    },
+  );
+
+  test('english-conversion-expand/AC-45: both English lines of one text count, in order, with --alle and the other calls', () => {
+    const text = [FACTS.numbered.english, FACTS.bullet.english].join('\n');
+    expect(feitenAanroepen(text)).toStrictEqual({
+      aanroepen: [
+        { secties: ['routes', 'permissies'], alle: false },
+        { secties: ['gates', 'specs', 'fase'], alle: false },
+      ],
+      zonder: [],
+    });
+  });
+
+  test.each(['numbered', 'bullet'] as const)(
+    'english-conversion-expand/AC-45: an English %s facts line without a call between backticks is reported in zonder, like the Dutch line',
+    (kind) => {
+      const dutch = feitenAanroepen(`${heading}${FACTS.withoutCall[kind].dutch}\n`);
+      expect(dutch).toStrictEqual({ aanroepen: [], zonder: [3] });
+      expect(feitenAanroepen(`${heading}${FACTS.withoutCall[kind].english}\n`)).toStrictEqual(dutch);
+    },
+  );
+
+  test.each(FACTS.neither.map((line, index) => [index + 1, line] as const))(
+    'english-conversion-expand/AC-45: a line in neither form is no facts line, so it is neither a call nor a missing call (case %i)',
+    (_case, line) => {
+      expect(feitenAanroepen(`${heading}${line}\n`)).toStrictEqual({ aanroepen: [], zonder: [] });
+    },
+  );
 });

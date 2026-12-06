@@ -6,6 +6,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 import * as geheugen from '../../scripts/kit/geheugen.mjs';
+import { envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 const root = path.join(import.meta.dirname, '../..');
 
@@ -47,7 +48,7 @@ Object.defineProperty(os, 'loadavg', { value: () => [${String(last)}, 0, 0] });`
     );
     const script =
       "import config from './vitest.config.ts'; console.log(JSON.stringify({ maxWorkers: config.test?.maxWorkers ?? null }));";
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'GATE_WEINIG_GEHEUGEN'));
+    const env = envWithout(process.env, 'GATE_WEINIG_GEHEUGEN'); // GEWIJZIGD (english-conversion-expand/AC-44)
     const result = spawnSync(process.execPath, ['--import', hook, '--input-type=module', '-e', script], {
       cwd: root,
       encoding: 'utf8',

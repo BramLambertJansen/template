@@ -1,0 +1,33 @@
+{
+  "numbered": {
+    "dutch": "1. Begin met de feiten voor deze taak: `node scripts/kit/feiten.mjs routes permissies`, `componenten` alleen bij UI.",
+    "english": "1. Start with the facts for this task: `node scripts/kit/feiten.mjs routes permissies`, `componenten` only for UI."
+  },
+  "bullet": {
+    "dutch": "- Begin met taakrelevante feiten (`node scripts/kit/feiten.mjs gates specs fase`); regelboek: `feiten.mjs hoofdstuk 8`.",
+    "english": "- Start with task-relevant facts (`node scripts/kit/feiten.mjs gates specs fase`); rulebook: `feiten.mjs hoofdstuk 8`."
+  },
+  "withoutCall": {
+    "numbered": {
+      "dutch": "1. Begin met de feiten voor deze taak: node scripts/kit/feiten.mjs routes permissies.",
+      "english": "1. Start with the facts for this task: node scripts/kit/feiten.mjs routes permissies."
+    },
+    "bullet": {
+      "dutch": "- Begin met taakrelevante feiten (node scripts/kit/feiten.mjs gates specs).",
+      "english": "- Start with task-relevant facts (node scripts/kit/feiten.mjs gates specs)."
+    }
+  },
+  "neither": [
+    "1. start with the facts: `node scripts/kit/feiten.mjs routes`",
+    "1. Start with facts: `node scripts/kit/feiten.mjs routes`",
+    "1. Start with task-relevant facts: `node scripts/kit/feiten.mjs routes`",
+    "- Start with the facts (`node scripts/kit/feiten.mjs gates`)",
+    "- Start with relevant facts (`node scripts/kit/feiten.mjs gates`)",
+    "- Begin with the facts (`node scripts/kit/feiten.mjs gates`)",
+    "Start with the facts: `node scripts/kit/feiten.mjs routes`",
+    "2) Start with the facts: `node scripts/kit/feiten.mjs routes`",
+    "1. Begin met taakrelevante feiten: `node scripts/kit/feiten.mjs routes`",
+    "- Begin met de feiten (`node scripts/kit/feiten.mjs gates`)"
+  ],
+  "concept": "factsStart"
+}

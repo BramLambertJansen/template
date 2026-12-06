@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Spec leesbudget (ADR 0065), rails-AC's leesbudget/AC-1 t/m AC-7. Verwachte vorm (de bouw-PR maakt de exports):
 // - scripts/kit/check-docs.mjs: docsViolations(root) (bestaat) zonder budget voor hoofdstuk, regelboek, spec en ADR;
@@ -137,7 +138,7 @@ function node(cwd: string, [script = '', ...args]: string[], env: Record<string,
     cwd,
     encoding: 'utf8',
     timeout: 60_000,
-    env: { ...process.env, ...env },
+    env: envWith(process.env, { METING_DIR: undefined, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined, ...env }), // GEWIJZIGD (english-conversion-expand/AC-44)
   });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, uit: `${r.stdout}\n${r.stderr}` };
 }

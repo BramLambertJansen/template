@@ -9,7 +9,7 @@ De geheugengrens staat in `scripts/kit/geheugen.mjs`: weinig geheugen is minder 
 libuv alleen vrije pagina's telt, een host met hooguit 8 GiB RAM. Ook een CPU-last (loadavg over 1 minuut) van minstens
 het aantal cores geldt als beperkt, en bij krap geheugen én zo'n last draait Vitest met één worker (leerpunt #1000). De
 meting gebeurt één keer bij de start en loopt achter: last die pas daarna ontstaat, verandert de planning niet, dus een
-time-out onder last blijft mogelijk. `GATE_WEINIG_GEHEUGEN=1` of `0` beslist voor de host. `pnpm gate:fast` meldt het onder de grens: lint en tests wachten dan op elkaar,
+time-out onder last blijft mogelijk. `GATE_WEINIG_GEHEUGEN=1` of `0` (of `GATE_LOW_MEMORY`; beide gezet is een fout) beslist voor de host. `pnpm gate:fast` meldt het onder de grens: lint en tests wachten dan op elkaar,
 terwijl de overige snelle gates hun bestaande baan houden, en Vitest draait met hooguit twee workers in plaats van vier
 (`vitestWorkers`, leerpunt #866). Alle controles draaien precies eenmaal, ook na rood.
 Aanleiding: op de gedeelde 8-GiB-host liep een ESLint-proces van 1,8 GiB naast de tests; de swap was vol en de gate
@@ -53,7 +53,7 @@ er niet meer in: vraag `node scripts/kit/feiten.mjs gates specs fase` en `script
 
 Gebruik `pnpm meting --help` voor de teldefinities en `--sessie <id>` of `--branch <naam>` voor een vaste selectie.
 De meethook is voor Claude Code; in andere runtimes ontstaan hiermee niet vanzelf meetgegevens. De meetbestanden
-staan buiten git-tracking in `<git common dir>/agent-meting/`, ook bij worktrees; `METING_DIR` kiest een andere map.
+staan buiten git-tracking in `<git common dir>/agent-meting/`, ook bij worktrees; `METING_DIR` (of `METRICS_DIR`) kiest een andere map.
 
 `prompts` telt ontvangen `PermissionRequest`-events (permissievragen; zo heten ze in de tekstuitvoer), geen opdrachten of
 berichten van de eigenaar.

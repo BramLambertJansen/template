@@ -1,0 +1,16 @@
+{
+  "skills": {
+    "dutch": "Een nieuwe layoutroute: volg `docs/gouden-pad.md`, sectie \"Een tweede schil\".\n",
+    "english": "A new layout route: follow `docs/gouden-pad.md`, section \"A second shell\".\n",
+    "both": "Een nieuwe layoutroute: volg `docs/gouden-pad.md`, sectie \"Een tweede schil\" (in English \"A second shell\").\n"
+  },
+  "neither": [
+    "A new layout route: follow `docs/gouden-pad.md`, section \"Second shell\".\n",
+    "A new layout route: follow `docs/gouden-pad.md`, section \"A Second Shell\".\n",
+    "Een nieuwe layoutroute: volg `docs/gouden-pad.md`, sectie \"Een tweede Schil\".\n",
+    "Een nieuwe layoutroute: volg `docs/gouden-pad.md`.\n"
+  ],
+  "withoutPath": "A new layout route: follow the golden path, section \"A second shell\".\n",
+  "sectionMessage": ".claude/skills/nieuw-scherm/SKILL.md: verwijst niet naar \"Een tweede schil\"",
+  "pathMessage": ".claude/skills/nieuw-scherm/SKILL.md: verwijst niet naar \"docs/gouden-pad.md\""
+}

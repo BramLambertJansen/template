@@ -122,11 +122,13 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 
 ### Phase 2 — expand
 
-Spec: `docs/template/specs/english-conversion-expand.md` (deel A to K, one PR each, except deel G: two PRs, the role
+Spec: `docs/template/specs/english-conversion-expand.md` (deel A to L, one PR each, except deel G: two PRs, the role
 gate first).
 
-- [ ] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2).
-- [ ] Config keys (risk map item 5) and CLI flags (item 6) accept both names.
+- [x] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2)
+      (`test/scripts/g2-copy.test.ts`, `test/scripts/expand-kit.test.ts`).
+- [x] Config keys (risk map item 5) and CLI flags (item 6) accept both names (`test/rails/expand-config.test.ts`,
+      `test/scripts/expand-cli.test.ts`, `test/scripts/expand-kit.test.ts`).
 - [x] `check-docs` rule 10, `ALTIJD_HARD` in `scripts/kit/schaduw.mjs`, invariance B1 and the tests that read the
       rulebook accept old and new R-ids; a strict check refuses old ids (except in the files that keep them on purpose,
       `scripts/kit/old-rids.mjs:14-21`) in new or changed lines (`test/scripts/expand-rids.test.ts`,
@@ -155,6 +157,9 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
   (`test/scripts/expand-kit.test.ts`).
 - [x] Deel K: R-ids. `check-docs` rule 10, invariance B1 and A4 and `ALTIJD_HARD` read both prefixes, and the strict
   channel `old-rids` refuses an added old id (`test/scripts/expand-rids.test.ts`).
+- [x] Deel L: gaps of the phase 2 audit. `check-schillen` reads the skill pointer to the second shell in both forms,
+  `GATE_WEINIG_GEHEUGEN` and the three `METING_*` names have English names, and `leespad-feiten` reads the English
+  facts line (`test/scripts/expand-kit.test.ts`).
 
 ### Phase 3 — rulebook
 
@@ -187,8 +192,8 @@ gates):
 - Released sections of `docs/template-changelog.md` changed (`changelog-behoud`): keep that file out of the rename, as
   `old-rids` does.
 - 15 missing headings (`spec-koppen`) and 12 `ac-toets` hits in older specs that only the rename touches. These checks
-  see a renamed id as a changed line. Before the rename, make them compare lines with old ids mapped to new, or the
-  rename PR has to rewrite those specs.
+  saw a renamed id as a changed line. Settled by spec `docs/template/specs/english-conversion-expand.md`, D26: they now
+  read a whole id in the Dutch form of its `rid-prefix` entry, so the rename PR does not rewrite those specs.
 - Once a prefix is `both`, `old-rids` refuses an added test line that still writes the old id, also inside `ruleId()`;
   new tests write the new form.
 

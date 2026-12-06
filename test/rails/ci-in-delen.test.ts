@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { DELEN, deel, deelUitArgs, gateFast, snelleGates } from '../../scripts/kit/gate-fast.mjs';
 import { CHECK, draaiNode, maakBron, nieuweWerkmap } from '../scripts/proef-fixture';
 import { expectAbsent } from '../support/absence';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Spec ci-in-delen (ADR 0076): de trage CI-jobs in delen, zonder iets over te slaan. Deze tests bewijzen dat de delen samen
 // precies het geheel dekken, zonder overlap, en dat de verplichte namen blijven.
@@ -108,7 +109,7 @@ describe('ci-in-delen/AC-3 en AC-4: lokaal en bij een onbekend deel', () => {
     const r = spawnSync(process.execPath, ['scripts/kit/gate-fast.mjs', '--deel', 'onbekend'], {
       cwd: ROOT,
       encoding: 'utf8',
-      env: { ...process.env, GATE_WEINIG_GEHEUGEN: '1' },
+      env: envWith(process.env, { GATE_WEINIG_GEHEUGEN: '1' }), // GEWIJZIGD (english-conversion-expand/AC-44)
     });
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain('✗ gate:fast: onbekend deel onbekend; kies checks, test-1 of test-2');

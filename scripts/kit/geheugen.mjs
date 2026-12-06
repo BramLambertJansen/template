@@ -3,8 +3,20 @@
 // twee, of één bij krap geheugen én hoge last. Alleen de planning verandert, nooit welke check draait. De meting gebeurt
 // één keer, bij de start; last die later ontstaat, schakelt niets meer om (leerpunt #1000).
 import os from 'node:os';
+import { envValue } from '../../rails/hooks/lib/bilingual.mjs';
 
 const GIB = 1024 ** 3;
+
+/**
+ * The host override from the environment, under `GATE_WEINIG_GEHEUGEN` or `GATE_LOW_MEMORY` (spec
+ * english-conversion-expand, AC-44); both names set throws the D23 error, so the command that plans stops.
+ * @returns {string | undefined}
+ */
+function hostOverride() {
+  const read = envValue('memoryEnv', 'GATE_WEINIG_GEHEUGEN', process.env);
+  if ('error' in read) throw new Error(read.error);
+  return read.value;
+}
 
 /** @typedef {{ override?: string, totaal?: number, beschikbaar?: number, platform?: string, last?: number, cpus?: number }} Meting */
 
@@ -32,24 +44,24 @@ export function hogeLast({ last = os.loadavg()[0] ?? 0, cpus = os.availableParal
 }
 
 /**
- * Beperkte planning? `GATE_WEINIG_GEHEUGEN=1|0` beslist voor de host; anders krap geheugen of hoge CPU-last. De naam is
+ * Beperkte planning? `GATE_WEINIG_GEHEUGEN=1|0` (of `GATE_LOW_MEMORY`) beslist voor de host; anders krap geheugen of hoge CPU-last. De naam is
  * ouder dan de lastcheck.
  * @param {Meting} [meting]
  */
 export function weinigGeheugen(meting = {}) {
-  const { override = process.env['GATE_WEINIG_GEHEUGEN'] } = meting;
+  const { override = hostOverride() } = meting;
   if (override === '1') return true;
   if (override === '0') return false;
   return geheugenKrap(meting) || hogeLast(meting);
 }
 
 /**
- * Krap geheugen én hoge last: dan draait Vitest met één worker. `GATE_WEINIG_GEHEUGEN=0` zet het uit; `1` alleen maakt het
+ * Krap geheugen én hoge last: dan draait Vitest met één worker. `GATE_WEINIG_GEHEUGEN=0` (of `GATE_LOW_MEMORY=0`) zet het uit; `1` alleen maakt het
  * niet waar.
  * @param {Meting} [meting]
  */
 export function krapEnBelast(meting = {}) {
-  const { override = process.env['GATE_WEINIG_GEHEUGEN'] } = meting;
+  const { override = hostOverride() } = meting;
   if (override === '0') return false;
   return geheugenKrap(meting) && hogeLast(meting);
 }

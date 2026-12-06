@@ -71,6 +71,8 @@ confirms them with the merge. A term that is still open when its phase starts go
 | review findings `Leerpunt: ja` / `nee` | `Lesson: yes` / `no` |
 | path-rule heading `Besloten, nog niet gebouwd` | `Decided, not yet built` |
 | environment `KIT_MELDING`, value `uit` | `KIT_NOTIFY`, value `off` |
+| environment `GATE_WEINIG_GEHEUGEN`, `METING_DIR`, `METING_GH`, `METING_GH_TIMEOUT_MS` | `GATE_LOW_MEMORY`, `METRICS_DIR`, `METRICS_GH`, `METRICS_GH_TIMEOUT_MS` |
+| facts line `Begin met de feiten` / `Begin met taakrelevante feiten` | `Start with the facts` / `Start with task-relevant facts` |
 | metrics record event `Schaduw` | `Shadow` |
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |

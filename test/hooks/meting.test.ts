@@ -5,6 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Het echte entry-script (rails/hooks/meting.mjs) via stdin; observeert alleen (ADR 0046).
 const root = process.cwd();
@@ -28,7 +29,7 @@ function run(input: string, env: Record<string, string>) {
     cwd: root,
     input,
     encoding: 'utf8',
-    env: { ...process.env, ...env },
+    env: envWith(process.env, { METING_DIR: undefined, ...env }), // GEWIJZIGD (english-conversion-expand/AC-44)
   });
   return { status: result.status, stdout: result.stdout };
 }

@@ -31,6 +31,7 @@ import { leesModus, padRedenen } from '../../scripts/kit/pr-merge.mjs';
 import { werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';
 import { brengUit, inTemplate, isTemplate } from '../../scripts/kit/template-release.mjs';
 import { templateStand } from '../../scripts/kit/template-status.mjs';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { git, laad, maakRepo, ruimOp } from './schaduw-kit';
 
 // Spec english-conversion-expand, deel F (config keys and values): AC-16 the readers of .claude/gates.json accept the English
@@ -1083,7 +1084,7 @@ describe('english-conversion-expand/AC-40: meting-schaduw and the release refusa
       const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/meting.mjs'), '--schaduw'], {
         cwd: dir,
         encoding: 'utf8',
-        env: { ...process.env, METING_DIR: store(), METING_GH: gh },
+        env: envWith(process.env, { METING_DIR: store(), METING_GH: gh, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44)
       });
       return { status: result.status, stdout: result.stdout };
     };

@@ -2,9 +2,9 @@
 // `--trend` (ADR 0065 punt 4): de kwaliteitstrend over twintig gemergde PR's, zie scripts/kit/meting-trend.mjs.
 // `--schaduw` (ADR 0106): treffers per controle in schaduw, zie scripts/kit/meting-schaduw.mjs; meetregels `Schaduw` tellen
 // in geen enkele andere telling mee.
-// Leest `<opslagmap>/*.jsonl` (rails/hooks/lib/meting.mjs: METING_DIR of `<git common dir>/agent-meting`) en telt per
+// Leest `<opslagmap>/*.jsonl` (rails/hooks/lib/meting.mjs: METING_DIR/METRICS_DIR of `<git common dir>/agent-meting`) en telt per
 // sessie en per branch: prompts (permissievragen; zo heten ze ook in de tekstuitvoer) per pad of commandoprefix en per modus (`m`, ontbrekend → onbekend), weigeringen, beurten, eigenaarberichten na de
-// opdracht (een bovengrens), pushes (geslaagde `git push`) en CI-rondes via `gh run list` (METING_GH, METING_GH_TIMEOUT_MS):
+// opdracht (een bovengrens), pushes (geslaagde `git push`) en CI-rondes via `gh run list` (METING_GH/METRICS_GH, METING_GH_TIMEOUT_MS/METRICS_GH_TIMEOUT_MS):
 // runs met `createdAt` van de eerste `t` van de sessie op die branch tot de laatste `t` + 60 minuten; een fout, timeout of
 // ongeldige uitvoer geeft "onbekend". Kapotte regels slaat hij over. Sleutels zijn vrije tekst: alles in Maps en
 // prototypeloze objecten.
@@ -12,7 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { canonical, dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
+import { canonical, conceptOf, dutchFlags, envValue } from '../../rails/hooks/lib/bilingual.mjs';
 import { opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 import { schaduwOverzicht, schaduwTekst } from './meting-schaduw.mjs';
 import { prsUitGh, trend, trendTekst } from './meting-trend.mjs';
@@ -73,7 +73,7 @@ Teldefinities (alleen ontvangen en opgeslagen Claude Code-events):
   ci-rondes: gh run list per branch, binnen eerste eventtijd tot laatste eventtijd + 60 minuten.
   Een gh-fout, timeout of ontbrekend tijdvenster geeft onbekend, geen nul.
 
-Opslag: METING_DIR of <git common dir>/agent-meting/ (gedeeld door worktrees, buiten git-tracking).
+Opslag: METING_DIR (METRICS_DIR) of <git common dir>/agent-meting/ (gedeeld door worktrees, buiten git-tracking).
 Meer uitleg: docs/operations/agent-doorloop.md, "Metingen lezen".
 `;
 
@@ -304,11 +304,32 @@ function runs({ gh, timeout }, branch, json = 'databaseId,createdAt') {
   }
 }
 
+/**
+ * The value under the Dutch or English name (AC-44); `main` has refused a clash already, so an error reads as unset.
+ * @param {string} dutch @param {Record<string, string | undefined>} env
+ */
+function omgeving(dutch, env) {
+  const read = envValue('metricsEnv', dutch, env);
+  return 'error' in read ? undefined : read.value;
+}
+
+/**
+ * The D23 errors of the metrics environment names (AC-44), one per pair set under both names.
+ * @param {Record<string, string | undefined>} env @returns {string[]}
+ */
+export function omgevingFouten(env) {
+  return conceptOf('metricsEnv').pairs.flatMap(([dutch]) => {
+    const read = envValue('metricsEnv', dutch, env);
+    return 'error' in read ? [read.error] : [];
+  });
+}
+
 /** @param {Record<string, string | undefined>} env */
 function ghOpties(env) {
-  const ms = Number(env['METING_GH_TIMEOUT_MS']);
+  const ms = Number(omgeving('METING_GH_TIMEOUT_MS', env));
+  const gh = omgeving('METING_GH', env);
   return {
-    gh: env['METING_GH'] === undefined || env['METING_GH'] === '' ? 'gh' : env['METING_GH'],
+    gh: gh === undefined ? 'gh' : gh,
     timeout: Number.isFinite(ms) && ms > 0 ? ms : 10_000,
   };
 }
@@ -427,7 +448,7 @@ function branchTekst(naam, b) {
 
 /** @param {ReturnType<typeof overzicht>} sessies @param {string | null} dir */
 export function alsTekst(sessies, dir) {
-  if (sessies.size === 0) return `Geen metingen in ${dir ?? '(geen git-repo en geen METING_DIR)'}.\n`;
+  if (sessies.size === 0) return `Geen metingen in ${dir ?? '(geen git-repo en geen METING_DIR of METRICS_DIR)'}.\n`;
   const regels = [];
   for (const [sessie, t] of sessies) {
     regels.push(`sessie ${sessie}`, `  permissievragen ${String(t.prompts)}${perSleutel(t.promptsPerSleutel)}`);
@@ -556,6 +577,12 @@ function schaduw(dir, args) {
 function main(argv) {
   if (argv.includes('--help')) {
     process.stdout.write(HELP);
+    return;
+  }
+  const fouten = omgevingFouten(process.env);
+  if (fouten.length > 0) {
+    process.stderr.write(fouten.map((fout) => `${fout}\n`).join(''));
+    process.exitCode = 1;
     return;
   }
   const args = opties(argv);

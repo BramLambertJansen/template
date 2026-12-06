@@ -19,6 +19,7 @@ import { schaduwRegel } from '../../rails/hooks/lib/meting.mjs';
 import { anker } from '../../rails/hooks/lib/objecten.mjs';
 import { toolchainHerstel } from '../../rails/hooks/lib/toolchain-herstel.mjs';
 import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { envWith, envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // Spec english-conversion-expand, deel I (hook reports and agent-read words): AC-24 the reviewer report at stop, AC-25
 // metrics records, KIT_NOTIFY (and its D23 clash with KIT_MELDING) and the unread RAILS_ANCHOR (D25). The Dutch and English test data lives in the fixture files of
@@ -180,7 +181,7 @@ function meting(dir: string, ...args: string[]): string {
   const result = spawnSync('node', [path.join(REPO, 'scripts/kit/meting.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, METING_DIR: dir, ...METING_DIR_ENV },
+    env: envWith(process.env, { METING_DIR: dir, ...METING_DIR_ENV }), // GEWIJZIGD (english-conversion-expand/AC-44)
   });
   expect(result.status, result.stderr).toBe(0);
   return result.stdout;
@@ -268,12 +269,7 @@ describe('english-conversion-expand/AC-25: KIT_MELDING and KIT_NOTIFY both set (
   const bothSet = ENV_NAMES.bothSet;
 
   function entry(env: Record<string, string>): { status: number | null; stdout: string; stderr: string } {
-    const base = Object.fromEntries(
-      Object.entries(process.env).filter(
-        (pair): pair is [string, string] =>
-          pair[1] !== undefined && !['WSL_DISTRO_NAME', 'WSL_INTEROP', 'KIT_MELDING', 'KIT_NOTIFY'].includes(pair[0]),
-      ),
-    );
+    const base = envWithout(process.env, 'WSL_DISTRO_NAME', 'WSL_INTEROP', 'KIT_MELDING', 'KIT_NOTIFY'); // GEWIJZIGD (english-conversion-expand/AC-44)
     const result = spawnSync(process.execPath, [path.join(REPO, 'rails/hooks/melding.mjs')], {
       cwd: REPO,
       input: JSON.stringify(payload),

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { bewakingMelding, bewakingMeldingIn } from '../../scripts/kit/bewaking.mjs';
 import { afterEach, describe, expect, test } from 'vitest';
+import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { ruleId } from '../support/rule-ids.ts';
 
 // Spec bewaking-zichtbaar (leerpunt #462). Elke test zet CLAUDECODE, CLAUDE_CODE_SESSION_ID en METING_DIR zelf, zodat de
@@ -207,7 +208,7 @@ describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
     return spawnSync('node', ['scripts/kit/feiten.mjs', ...args], {
       cwd: REPO,
       encoding: 'utf8',
-      env: { ...process.env, CLAUDE_CODE_SESSION_ID: 'test-bewaking', ...env },
+      env: envWith(process.env, { METING_DIR: undefined, CLAUDE_CODE_SESSION_ID: 'test-bewaking', ...env }), // GEWIJZIGD (english-conversion-expand/AC-44)
     });
   }
 
