@@ -28,6 +28,7 @@ interface Unit {
 const units = unsafeCast<(file: string, text: string) => Unit[]>(extractUnits, 'JS module without types');
 const dutch = unsafeCast<(text: string, keywords: readonly string[]) => boolean>(isDutch, 'JS module without types');
 const keywordsOf = unsafeCast<(root: string) => string[]>(readParserKeywords, 'JS module without types');
+const KEYWORDS: readonly string[] = keywordsOf(ROOT);
 
 type Heading = readonly [level: number, text: string];
 
@@ -152,7 +153,7 @@ const holdsQuote = (unit: string): boolean => unquoted(unit) !== unit;
 /** The reasons a listed unit is not a UI string or quoted name; empty when it is. */
 function unitProblems(unit: string): string[] {
   return [
-    ...(dutch(unquoted(unit), keywordsOf(ROOT)) ? [`Dutch outside quotes: ${unit}`] : []),
+    ...(dutch(unquoted(unit), KEYWORDS) ? [`Dutch outside quotes: ${unit}`] : []),
     ...(holdsQuote(unit) ? [] : [`no quoted segment or code span: ${unit}`]),
   ];
 }
@@ -172,7 +173,7 @@ function headingProblems(source: string, text: string): string[] {
 const dutchHeadings = (text: string): string[] =>
   headingsOf(text)
     .map(([, title]) => title)
-    .filter((title) => dutch(title, keywordsOf(ROOT)));
+    .filter((title) => dutch(title, KEYWORDS));
 
 /** A Dutch sentence taken from an existing fixture, so this test file holds none. */
 const dutchSentence = (): string => {
