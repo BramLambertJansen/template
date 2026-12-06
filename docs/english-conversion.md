@@ -179,8 +179,9 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/docs/rulebook-english.test.ts`, `test/rails/leerpunt-bijwerken-docs.test.ts`).
 - [x] Deel D: `docs/dod.md` (`test/rails/vereiste-checks.test.ts`, `test/docs/rulebook-english.test.ts`).
 - [x] Deel E: `.claude/agents/*.md` (`test/docs/rulebook-english.test.ts`, `test/hooks/agents.test.ts`).
-- [ ] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
-      `ontwerp-overnemen`, `security-review` and `spec`.
+- [x] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
+      `ontwerp-overnemen`, `security-review` and `spec` (`test/docs/rulebook-english.test.ts`,
+      `test/rails/security-review-skill.test.ts`).
 - [ ] Deel G: the skill `opleveren`.
 
 ### R-id rename
