@@ -237,41 +237,61 @@ describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
   });
 });
 
-describe('vereiste-checks/AC-3: docs/dod.md eerste punt onder Altijd', () => {
+// GEWIJZIGD (english-conversion-rulebook/AC-12): docs/dod.md is English; the heading matcher stays a heading matcher
+// on `## Always`, and the sentence assertions became key words per point (spec english-conversion-rulebook, D14).
+describe('vereiste-checks/AC-3: docs/dod.md eerste punt onder Always', () => {
   function eerstePunt(dod: string): string {
-    const na = dod.split(/^## Altijd\s*$/m)[1] ?? '';
+    const na = dod.split(/^## Always\s*$/m)[1] ?? '';
     return na.split('\n').find((r) => r.startsWith('- [ ] ')) ?? '';
   }
 
   /** Wat het punt tekortkomt tegenover de spec; leeg = in orde. */
   function tekort(punt: string): string[] {
     const eis: [string, boolean][] = [
-      [
-        'lokaal draaien van vereiste checks met een lokaal commando',
-        /lokaal/.test(punt) && /vereiste checks?/.test(punt),
-      ],
+      ['locally run required checks with a local command', /locally/.test(punt) && /required checks?/.test(punt)],
       ['verwijzing naar feiten.mjs gates', punt.includes('node scripts/kit/feiten.mjs gates')],
-      ['bewijs met pr:verify op de head-SHA', /pnpm pr:verify <nr>[^.]*head-SHA/.test(punt)],
-      ['de oude zin is weg', !punt.includes('Voer elke vereiste check uit die al bestaat')],
-      ['geslaagde uitslag', punt.includes('geslaagde uitslag')],
-      ['akkoord van de eigenaar', punt.includes('akkoord')],
-      ['uitzondering open roadmap-item', punt.includes('nog niet bestaat') && punt.includes('(`[ ]`)')],
-      ['regel over docs/roadmap.md', punt.includes('`docs/roadmap.md` is een beschermd pad')],
+      ['bewijs met pr:verify op de head-SHA', /pnpm pr:verify <nr>[^.]*head[- ]SHA/.test(punt)],
+      ['de oude zin is weg', !punt.includes('Run every required check that already exists')],
+      ['passed result', punt.includes('passed')],
+      ['owner approval', punt.includes('approval')],
+      ['uitzondering open roadmap-item', punt.includes('does not exist yet') && punt.includes('(`[ ]`)')],
+      ['regel over docs/roadmap.md', /`docs\/roadmap\.md` is a protected/.test(punt)],
     ];
     return eis.filter(([, ok]) => !ok).map(([naam]) => naam);
   }
 
-  test('vereiste-checks/AC-3 het eerste punt onder Altijd voldoet aan de spec en behoudt de rest', () => {
+  test('vereiste-checks/AC-3 english-conversion-rulebook/AC-12 het eerste punt onder Always voldoet aan de spec en behoudt de rest', () => {
     const punt = eerstePunt(lees('docs/dod.md'));
     expect(punt).toContain('requiredChecks');
     expect(tekort(punt)).toStrictEqual([]);
   });
 
+  test('english-conversion-rulebook/AC-12 de kop Always ontbreekt in de Nederlandse basis', () => {
+    const nl = '# Definition of Done\n\n## Altijd\n\n- [ ] Vereiste checks zijn precies `requiredChecks`.\n';
+    expect(eerstePunt(nl)).toBe('');
+  });
+
   test('vereiste-checks/AC-3 de toets vangt het oude punt en een punt zonder verwijzing naar feiten.mjs gates', () => {
     const oud =
-      '- [ ] Vereiste checks zijn precies `requiredChecks`. Voer elke vereiste check uit die al bestaat, noteer de geslaagde uitslag; akkoord van de eigenaar; nog niet bestaat (`[ ]`); `docs/roadmap.md` is een beschermd pad.';
+      '- [ ] Required checks are exactly `requiredChecks`. Run every required check that already exists, record the passed result; approval of the owner; does not exist yet (`[ ]`); `docs/roadmap.md` is a protected path.';
     expect(tekort(oud)).toContain('de oude zin is weg');
     expect(tekort(oud)).toContain('verwijzing naar feiten.mjs gates');
     expect(tekort(oud)).toContain('bewijs met pr:verify op de head-SHA');
+  });
+
+  test('english-conversion-rulebook/AC-12 elk sleutelwoord is nodig: een punt zonder dat woord faalt', () => {
+    const punt = eerstePunt(lees('docs/dod.md'));
+    for (const woord of [
+      'locally',
+      'required check',
+      'node scripts/kit/feiten.mjs gates',
+      'head SHA',
+      'passed',
+      'approval',
+      'does not exist yet',
+      'is a protected',
+    ]) {
+      expect(tekort(punt.replaceAll(woord, 'XXX')).length).toBeGreaterThan(0);
+    }
   });
 });
