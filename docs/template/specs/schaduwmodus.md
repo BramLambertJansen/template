@@ -81,6 +81,10 @@ voorvoegsel van `meld()` wordt dat letterlijk `schaduw-termijn: <naam> loopt af 
 met een andere exitcode. Staat een naam twee keer in het register, dan telt voor de termijn, de meldingen en de uitvoerders
 alleen de eerste regel met die naam; `schaduw-register` meldt de dubbele naam al (B-10).
 
+`gate:fast` shows the `schaduw: <naam>: <treffer>` lines of a green ratchet, just like its `⚠ ` lines, so the hits are in
+the CI log and not only in the job summary (`waarschuwingen` in `scripts/kit/gate-fast.mjs`, AC-21). The
+`schaduw-termijn` notices stay out of it.
+
 De groene regel van `pnpm ratchet` noemt voortaan ook de strikte modules:
 `✓ ratchet: geen nieuwe of opgeloste overtredingen (<checks>); strikt: <namen uit strikt>`.
 
@@ -160,6 +164,7 @@ geen nieuwe bibliotheken.
 - **schaduwmodus/AC-18** — Gegeven een template met `.kit/schaduw.json` `{}` (en apart de ongeldige JSON `{`), wanneer `brengUit` draait, dan gooit hij "is geen JSON-lijst" en blijven CHANGELOG, TEMPLATE_VERSION en de fragmenten ongewijzigd. Toets: `test/scripts/template-release.test.ts`
 - **schaduwmodus/AC-19** — Gegeven twee registerregels met dezelfde naam `a`, de eerste met `eind` binnen 3 dagen na de commitdatum en de tweede met een verlopen `eind`, en een uitvoerder `a` die `{ treffers: ["x"] }` teruggeeft, wanneer de ratchet draait, dan staat `schaduw-termijn: a loopt af op <eind van de eerste>` precies één keer en `schaduw: a: x` precies één keer in de meldingen, geeft `schaduw-termijn` geen "liep af"-overtreding, en meldt `schaduw-register` wel `a: staat twee keer in het register`. Toets: `test/rails/schaduw-termijn.test.ts`
 - **schaduwmodus/AC-20** — Gegeven de rol reviewer, wanneer hij `pnpm meting --schaduw` (ook met `--json` of `--branch <naam>`) draait, dan laat het rolhek het door. Toets: `test/hooks/rolhek-lezen.test.ts`
+- **schaduwmodus/AC-21** — Given a green ratchet whose output holds the line `schaduw: <naam>: <treffer>`, when `gate:fast` reports, then that line appears once, before the list, the gate stays green, and other notices of the green gate (including `schaduw-termijn: …`) stay out; a red ratchet shows the line once, in its own output. Toets: `test/rails/gate-fast-waarschuwing.test.ts`
 
 ## Randgevallen
 
@@ -213,3 +218,4 @@ n.v.t. — reden: every question is decided; see Besluiten.
 - **B-9** — `template:release` weigert ook een register dat geen JSON-lijst is (AC-18).
 - **B-10** — Een dubbele naam geeft geen dubbele meldingen; de eerste regel telt (AC-19).
 - **B-11** — De reviewer mag `pnpm meting --schaduw` draaien, want het besluit na de termijn vraagt die uitvoer (AC-20).
+- **B-12** — The shadow hits are in the CI log of `gate:fast`, not only in the job summary; agents and `pnpm pr:verify` read the log, not the summary (owner 2026-12-06, AC-21).
