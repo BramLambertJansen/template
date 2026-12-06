@@ -264,9 +264,16 @@ The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-
 
 ### Database
 
-- [ ] ADR for risk class A2, then a new migration (expand, then contract) for `app.roles.beheer`, `p_beheer`, `has_counted_beheer`,
-      `roles_keep_one_beheer` and every Dutch `raise exception` message and detail in the live functions (18 distinct messages in 22 statements and 1 distinct detail in 5 in
-      `db/schema.snapshot.sql` at `1a38f66`); pgTAP; regenerated snapshot.
+Decision: [ADR 0117](template/adr/0117-english-names-and-messages-in-the-database.md); spec
+`docs/template/specs/english-conversion-database.md` (deel A expand, deel B contract, one PR each). Scope:
+`app.roles.beheer`, `p_beheer`, `has_counted_beheer`, `roles_keep_one_beheer` and every Dutch `raise exception` message
+and detail in the live functions (18 distinct messages in 22 statements and 1 distinct detail in 5 in
+`db/schema.snapshot.sql` at `1a38f66`, recounted unchanged at `d6eeb06`).
+
+- [ ] ADR 0117 and the spec, merged by the owner.
+- [ ] Deel A, expand: the column renamed in place, `has_counted_admin` and `roles_keep_one_admin`, every message and
+      detail in English, the wrapper `has_counted_beheer`, all consumers moved; pgTAP; regenerated snapshot.
+- [ ] Deel B, contract: the wrapper gone, parameter `p_counts_as_admin`; pgTAP; regenerated snapshot.
 
 ### Phase 9 — contract
 
