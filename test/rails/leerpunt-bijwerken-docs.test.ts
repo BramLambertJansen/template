@@ -124,8 +124,9 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md en nieuwe-app verwijzen naar
       const regel = regelMet(framework, `**${ruleId(id)}**`);
       expect(regel.length).toBeGreaterThan(0);
       expect(regel).toContain('0101');
-      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /duplicaat/i and /bijwerk/i
-      expect(regel).toMatch(/\bduplicate\b/i);
+      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /duplicaat/i and /bijwerk/i;
+      // code spans are left out so the flag `--duplicate-of` does not count as the word
+      expect(regel.replace(/`[^`]*`/g, '')).toMatch(/\bduplicate\b/i);
       expect(regel).toMatch(/\bupdat(?:e|es|ing)\b/i);
     },
   );
