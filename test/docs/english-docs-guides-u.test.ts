@@ -32,7 +32,7 @@ const HEADINGS = unsafeCast<{ goudenPadKept: string[]; goudenPadOld: string[]; a
   'fixture is a JSON object of this shape',
 );
 
-const leesLijstTyped =unsafeCast<(text: string) => { fouten: string[] }>(leesLijst, 'JS module without types');
+const leesLijstTyped = unsafeCast<(text: string) => { fouten: string[] }>(leesLijst, 'JS module without types');
 
 describe(`${AC}: docs/gouden-pad.md`, () => {
   const file = 'docs/gouden-pad.md';

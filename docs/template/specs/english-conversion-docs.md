@@ -130,6 +130,10 @@ Design decisions:
     (`scripts/cloud-setup.sh:136`, `:145`);
   - `docs/gouden-pad.md`: "Een tweede schil" (`scripts/kit/check-schillen.mjs:12`), "Padparameters en foutvolgorde"
     (`scripts/kit/templates/spec.md.tmpl:58`).
+  Exception found by deel U: the code comment in `src/shared/roles.ts` cites "Een rol toevoegen of weghalen"; AC-22 needs
+  that section in English, so deel U points the comment at the English heading (a comment is no printed message). The
+  text of a built spec's AC that names a heading another part translates is not edited; AC-22 and the tests of D15
+  supersede it.
   The search above covered `rails`, `scripts` and `.claude/hooks` only; each part searches its own headings again over
   the whole repository with `git grep -n -F -e '<heading name>' -- ':!*.md'` (also `src`, `test`, `.github`) before it
   translates them; a hit not listed here is kept Dutch in the same way and named in the PR. A reference from a protected file is
