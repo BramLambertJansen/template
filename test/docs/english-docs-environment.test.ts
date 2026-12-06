@@ -17,29 +17,28 @@ const VERBATIM = path.join(
 
 const ID = 'english-conversion-docs/AC-23';
 
-/** Headings that stay Dutch (D14), as level-2 headings. */
-const DUTCH_H2 = [
-  '## Opzetten',
-  '## Terugval',
-  '## Grens van de sandbox',
-  '## Cloud: commit, push, PR en bewijs',
-  '## Problemen',
-];
+// Headings that stay Dutch (D14), as level-2 headings. Each is written once, so the language check counts it once.
+const SETUP = '## Opzetten';
+const FALLBACK = '## Terugval';
+const SANDBOX_BOUNDARY = '## Grens van de sandbox';
+const CLOUD_ROUTE = '## Cloud: commit, push, PR en bewijs';
+const PROBLEMS = '## Problemen';
+const DUTCH_H2 = [SETUP, FALLBACK, SANDBOX_BOUNDARY, CLOUD_ROUTE, PROBLEMS];
 
 /** The complete ordered heading list of the translated file. */
 const EXPECTED_HEADINGS = [
   '# Setting up the environment (cloud sessions)',
-  '## Opzetten',
+  SETUP,
   '## What the script does',
-  '## Terugval',
+  FALLBACK,
   '## What else the environment needs',
   '## Minimum Claude Code version',
   '## Check first in a session',
   '## Daily work inside the Claude Code sandbox',
-  '## Grens van de sandbox',
+  SANDBOX_BOUNDARY,
   '## Branch name',
-  '## Cloud: commit, push, PR en bewijs',
-  '## Problemen',
+  CLOUD_ROUTE,
+  PROBLEMS,
   '### `✗ toolchain ontbreekt` in the cloud',
 ];
 
@@ -116,22 +115,30 @@ describe('docs/ENVIRONMENT.md in English', () => {
     expect(existsSync(VERBATIM), `missing ${path.relative(ROOT, VERBATIM)}`).toBe(true);
   });
 
-  test(`${ID}: the heading assertion rejects a Dutch sample`, () => {
-    const dutch = [
-      '# Omgeving opzetten (cloudsessies)',
+  // The red case uses a made-up heading in place of the Dutch base heading, so the sample adds no Dutch unit to test/docs
+  // (D19); the Dutch base itself is red on the heading list because it holds none of the English headings.
+  test(`${ID}: the heading assertion rejects a heading that is not on the list`, () => {
+    const sample = [
+      '# Environment',
       '',
-      '## Opzetten',
-      'tekst',
+      SETUP,
+      'text',
       '```bash',
       '# comment in a fence is no heading',
       '```',
-      '## Wat het script doet',
-      '## Terugval',
+      '## Unknown section',
+      FALLBACK,
     ].join('\n');
-    const headings = headingsOf(dutch);
-    expect(headings).toEqual(['# Omgeving opzetten (cloudsessies)', '## Opzetten', '## Wat het script doet', '## Terugval']);
+    const headings = headingsOf(sample);
+    expect(headings).toEqual(['# Environment', SETUP, '## Unknown section', FALLBACK]);
     const problems = headingProblems(headings, EXPECTED_HEADINGS);
-    expect(problems).toContain('unexpected heading: ## Wat het script doet');
+    expect(problems).toContain('unexpected heading: ## Unknown section');
     expect(problems).toContain('missing heading: ## What the script does');
+  });
+
+  test(`${ID}: the quote assertion rejects a translated message`, () => {
+    const toolchainMessage = QUOTES.slice(2, 3);
+    expect(toolchainMessage).toHaveLength(1);
+    expect(missingQuotes('`✗ toolchain missing`', toolchainMessage)).toEqual(toolchainMessage);
   });
 });

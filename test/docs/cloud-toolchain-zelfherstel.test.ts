@@ -28,7 +28,7 @@ describe('cloud-toolchain-zelfherstel/AC-12 docs', () => {
 
     expect(opzetten).toMatch(/pin-bump/);
     // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the Dutch phrases became English key words
-    expect(opzetten).toMatch(/does not expire on a pin-bump|not on a pin-bump/);
+    expect(opzetten).toMatch(/does not expire on a pin-bump/);
     // CHANGED (english-conversion-docs/AC-23): "startup-hook" became "startup hook"
     expect(opzetten).toMatch(/startup hook/);
     // CHANGED (english-conversion-docs/AC-23): "gelijk aan main" became "equal to main"
