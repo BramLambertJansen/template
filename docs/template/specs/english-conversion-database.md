@@ -23,7 +23,7 @@ Two parts, one PR each, owner-merged in this order:
 | deel A, expand | `db/migrations/<ts>_english_database_expand.sql` (nieuw) | column rename, new functions and trigger, every message and detail in English, the wrapper, all consumers |
 | deel B, contract | `db/migrations/<ts>_english_database_contract.sql` (nieuw) | wrapper gone, parameter `p_counts_as_admin` |
 
-Route and classification: full route, risk work and critical work for both parts (R-WERK-04, R-WERK-05; roles model,
+Route and classification: full route, risk work and critical work for both parts (R-WORK-04, R-WORK-05; roles model,
 last-admin rule, `security definer`). A separate tester writes the pgTAP and integration tests before the developer;
 the main session builds what lies on a gate path the developer may not write.
 

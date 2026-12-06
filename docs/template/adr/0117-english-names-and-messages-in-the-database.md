@@ -3,7 +3,7 @@
 Status: voorgesteld
 
 Herziet [0116](0116-english-as-repository-language.md) point 8 (how the column is renamed: in place in the expand
-migration, not with two columns side by side). Thresholds: risk class A2 (R-WERK-06: a migration on the existing table
+migration, not with two columns side by side). Thresholds: risk class A2 (R-WORK-06: a migration on the existing table
 `app.roles` (a column rename, no row changes), the roles model behind RLS and the last-admin rule, and 22 `security definer` functions) and risk
 class A4 (point 8 of an accepted ADR changes). Trigger: plan [`docs/english-conversion.md`](../../english-conversion.md),
 section "Database"; owner decisions of 2026-12-06 (the column is renamed in place with a wrapper for the old function
@@ -67,7 +67,7 @@ dropping and recreating the function.
 5. **Not here:** the TypeScript flag `beheer` of `defineRoles` (`RoleRule`, `roles.isBeheer`, `RoleRow` in
    `src/core/shared/roles.ts`) keeps its name until phase 7 renames identifiers through the rename map; the code that
    compares register and rows maps the column to it. Committed migrations never change (R-DB-07).
-6. **Route:** full route, risk work and critical work (R-WERK-04, R-WERK-05): spec review, a separate tester before the
+6. **Route:** full route, risk work and critical work (R-WORK-04, R-WORK-05): spec review, a separate tester before the
    developer, pgTAP per changed function and policy test by name, `check:secdef`, `check:migrations`, `test:db`,
    `check:snapshot`, owner merge.
 
