@@ -252,13 +252,11 @@
       "drempel",
       "eind",
       "hard",
-      "laag",
       "lintregel",
       "naam",
       "rol",
       "soort",
-      "verwijderen",
-      "werk"
+      "verwijderen"
     ],
     "scripts/kit/snapshot-van-ci.mjs": ["begin", "eind"],
     "scripts/kit/spec-koppen.mjs": [

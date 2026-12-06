@@ -33,7 +33,7 @@ draait hem; `--dry-run` toont het plan zonder te schrijven, en bestaat een doel 
      (paginagrootte), `src/web/copy/ui.ts` (teksten, te vervangen door die uit de spec), `src/web/lib/nav.ts` (menu-item),
      `src/shared/permissions.ts` (`<naam>:read` en `<naam>:write`) en `src/api/app.ts` (de routes); die twee zijn geen
      gate-pad meer (ADR 0046 punt 32), wel een eigenaarpad in de template (de eigenaar merget; in een app de hoofdsessie,
-     `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), de reviewer toetst de nieuwe permissie en routes (R-WERK-09);
+     `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), de reviewer toetst de nieuwe permissie en routes (R-WORK-09);
      `docs/operations/privacyregister.md` (een regel voor de tabel, gelijk aan zijn rij in `app.retention`; spec privacy, AC-2);
    - bestaande tests, als afgedrukte wijziging die de hoofdsessie met Edit zet: `src/shared/permissions.test.ts` en
      `src/web/routes.test.tsx` (menu per rol). Noem de twee testwijzigingen met reden in de PR;
@@ -283,7 +283,7 @@ layoutcomponent zit, ziet hij niet en meldt hij als fout; geef de route het layo
    `ready`, `auth`, `dev`, een parameter of `*`; anders gooit `defineContract` of `createApp` (spec `route-valkuilen`).
 6. **Integratietests** vóór de handler (verboden rol, beheerrol zonder MFA, ongeldige input, ACs): `test/api/accounts.int.test.ts`
    met de testkit (`beginTestDb`, `asUser`). Bij een nieuwe of verruimde permissie schrijft de aparte tester ze, anders de
-   developer eerst zelf (R-WERK-04).
+   developer eerst zelf (R-WORK-04).
 7. **Route** met `defineRoute` en `tx`: `src/api/routes/accounts.ts`, opgenomen in `src/api/app.ts`. Iets buiten de database
    via `ctx.services`: `src/api/services.ts`. Een lijstroute decodeert de cursor met `decodeListCursor` en maakt `q` geschikt voor `ilike`
    met `containsPattern`, beide uit `#core/api/route/list-query.ts`; een eigen kopie weigert de lintregel `lijstquery`.

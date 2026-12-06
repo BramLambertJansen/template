@@ -1,7 +1,7 @@
 // Leerpunt #432: wat de guard of een hook draait, laadt alleen Node-builtins en bestanden die er op runtime staan.
 // De guard-jobs in .github/workflows/guard.yml draaien zonder install op een checkout van de hele commit (ADR 0045
 // punt 15–19): daar mag alles in de repo, maar geen npm-pakket. De lader (.claude/hooks/laden.mjs) pakt alleen de
-// tree `rails/hooks` van main uit en start de hook daar (R-ROL-09): een hook mag dus niet buiten `rails/hooks/`
+// tree `rails/hooks` van main uit en start de hook daar (R-ROLE-09): een hook mag dus niet buiten `rails/hooks/`
 // importeren, en een stub in `.claude/hooks` niet buiten `.claude/hooks/`. Lint, typecheck en unit-tests zien geen
 // van beide, want lokaal staan node_modules en de hele repo er. Deze module loopt de importgraaf af met
 // dependency-cruiser (een parser, R-CODE-01) vanaf alle ingangen. Hij draait zelf alleen in de tests

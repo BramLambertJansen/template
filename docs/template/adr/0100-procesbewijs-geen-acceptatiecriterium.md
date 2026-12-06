@@ -2,7 +2,7 @@
 
 Status: geaccepteerd
 
-Een ADR omdat het acht AC's van gebouwde specs laat vervallen (R-WERK-07: een AC-id verdwijnt nooit, een vervallen AC
+Een ADR omdat het acht AC's van gebouwde specs laat vervallen (R-WORK-07: een AC-id verdwijnt nooit, een vervallen AC
 noemt het ADR); het wijzigt geen geaccepteerd ADR. Besluit van de eigenaar, 2026-11-19.
 
 ## Context
@@ -32,7 +32,7 @@ criterium is maar in het Testplan hoort (mini-spec: de PR-beschrijving).
 - **In de baseline laten:** de schuld blijft onzichtbaar en zonder vervolg (#828).
 - **Elke baseline-AC een reden en een issue laten eisen (de check uit #828):** houdt AC's in leven die niets te toetsen
   hebben.
-- **Het id overal weghalen:** strijdig met R-WERK-07; de geschiedenis van de spec gaat verloren.
+- **Het id overal weghalen:** strijdig met R-WORK-07; de geschiedenis van de spec gaat verloren.
 
 ## Gevolgen
 

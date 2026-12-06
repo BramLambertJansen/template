@@ -21,7 +21,7 @@ niemand merkte het toen een Renovate-PR wekenlang rood stond (#967). Een klaarst
   dagen, en "CI rood" komt erbij (AC-9 daar).
 - De workflow draait ook in apps.
 
-Bewaking en `.github/**` zijn kritiek werk (R-WERK-05). Spec, code en tests gaan daarom in één PR, en de eigenaar merget.
+Bewaking en `.github/**` zijn kritiek werk (R-WORK-05). Spec, code en tests gaan daarom in één PR, en de eigenaar merget.
 
 ## Rollen en wie wat ziet
 

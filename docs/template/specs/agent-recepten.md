@@ -241,7 +241,7 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
   ze niet over de allow-regel (AC-8) gaan.
 - Beschermde paden: `.claude/skills/opleveren/SKILL.md`, `AGENTS.md`, `scripts/**` (voorReview), `scripts/kit/gates.mjs`
   (besluit-PR), `docs/operations/recepten.md` en `docs/framework.md` (de regel "Afgedwongen door" bij R-TOOL). Het werk is
-  kritiek (R-WERK-05): in de template spec, code en tests in één PR, de eigenaar keurt goed en merget.
+  kritiek (R-WORK-05): in de template spec, code en tests in één PR, de eigenaar keurt goed en merget.
 - AC-9: `.claude/settings.json` (`permissions.deny`, alleen met Edit in de hoofdsessie, eigenaarpad); bestaande tests die
   wijzigen (R-TEST-02, akkoord via deze spec): de fixture `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`,
   omdat `test/rails/claude-sandbox-werkstraat.test.ts` `permissions.deny` exact en op volgorde vergelijkt, en

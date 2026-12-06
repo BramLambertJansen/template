@@ -12,7 +12,7 @@ Uitwerking van [ADR 0051](../adr/0051-audit-log-en-avg.md) (leidend) punt 10 tot
 de invariant op verwijzingen (punt 12), de export (punt 10), het verwijderen (punt 11) en het sjabloon voor het register (punt 15).
 Mechanisme in core, inhoud per app. Retentie en verwijderen zijn techniek, geen claim van AVG-conformiteit.
 
-Drie delen: **A** (invariant en registersjabloon) bouwt in dezelfde PR als deze spec (ADR 0062, R-WERK-07); **B** (export) en
+Drie delen: **A** (invariant en registersjabloon) bouwt in dezelfde PR als deze spec (ADR 0062, R-WORK-07); **B** (export) en
 **C** (verwijderen) elk in een eigen PR op deze spec, zoals bij spec mail-outbox. B en C mogen parallel na A; elke bouw-PR keurt
 de eigenaar goed (kritiek werk).
 

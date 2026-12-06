@@ -4,8 +4,8 @@ Status: geaccepteerd
 
 Wijzigt [0091](0091-effecttoets-vervalt.md) (het bezwaar tegen alleen loggen onder Alternatieven) en
 [0071](0071-rolhek-vooraf-vaste-lijst.md) punt 6; de effecttoets zelf komt niet terug. Drempel: A4 (wijzigt twee
-geaccepteerde ADR's) en A3 (een nieuwe controle blokkeert tijdens haar schaduwperiode nog niet). Randvoorwaarde: R-PRINC-09
-en R-PRINC-10, geen bestaande controle wordt zachter. Golf 4c van het overnameplan (review 2026-11-18, §6). De merge door de
+geaccepteerde ADR's) en A3 (een nieuwe controle blokkeert tijdens haar schaduwperiode nog niet). Randvoorwaarde: R-PRIN-09
+en R-PRIN-10, geen bestaande controle wordt zachter. Golf 4c van het overnameplan (review 2026-11-18, §6). De merge door de
 eigenaar is het besluit.
 
 ## Context
@@ -24,13 +24,13 @@ exitcode) en `strikt` (altijd rood, nooit in de baseline) (0065). In CI is elke 
 
 1. **Wat in schaduw mag.** Een nieuwe hook in `rails/hooks/`, een nieuwe check in `scripts/kit/` of een gate, of een eigen
    lintregel mag eerst alleen loggen. Dat geldt ook voor het nieuwe deel van een aangescherpte controle; het bestaande deel
-   blijft hard. De spec kiest schaduw, het is geen plicht. Een controle die al hard is, gaat nooit terug naar schaduw (R-PRINC-09).
+   blijft hard. De spec kiest schaduw, het is geen plicht. Een controle die al hard is, gaat nooit terug naar schaduw (R-PRIN-09).
 2. **Altijd meteen hard:** auth en sessies (R-AUTH), permissies en `can()` (R-CODE-03, R-TEST-03), RLS, grants, rollen en
-   `security definer` (R-DB-01, R-DB-05, R-DB-09, R-CODE-08), geheimen en env (R-SEC-05, R-LAAG-08), foutlek, CSRF,
+   `security definer` (R-DB-01, R-DB-05, R-DB-09, R-CODE-08), geheimen en env (R-SEC-05, R-LAYER-08), foutlek, CSRF,
    headers en rate limit (R-SEC-01 t/m R-SEC-04, R-SEC-08), dependencies en supply chain (R-SEC-06), het rolhek voor `.git`,
-   zelfladende paden, GitHub-schrijfacties, identiteit en tests skippen of verwijderen (0071 punt 1 en 2, R-ROL-03), skippen in
+   zelfladende paden, GitHub-schrijfacties, identiteit en tests skippen of verwijderen (0071 punt 1 en 2, R-ROLE-03), skippen in
    CI (0088 punt 3), ruleset en vereiste checks (R-CI-01, R-CI-07, R-REPO-02), negatieve securitytests (R-TEST-04), en een
-   rail-fix na een fout die doorglipte (R-PRINC-04). Bij twijfel: hard.
+   rail-fix na een fout die doorglipte (R-PRIN-04). Bij twijfel: hard.
 3. **Register met een drempel vooraf.** Elke controle in schaduw staat in `.kit/schaduw.json` (beschermd) met naam, spec, de
    R-id's die ze dient, startdatum, einddatum (hoogstens 14 dagen na de start) en de drempel: welke uitslag "hard" betekent
    (standaard: hoogstens één valse treffer op tien, en ten minste één terechte), welke "aanpassen" en welke "verwijderen".
@@ -41,13 +41,13 @@ exitcode) en `strikt` (altijd rood, nooit in de baseline) (0065). In CI is elke 
 5. **De tijdgrens dwingt het besluit af.** De check `schaduw-termijn` meldt in het kanaal `strikt` (rood) zodra de
    commitdatum van HEAD na de einddatum ligt en de controle nog in het register staat; drie dagen eerder meldt hij in
    `meldingen` ("let op", exit 0). De commitdatum telt, niet de klok, zodat dezelfde commit dezelfde uitslag geeft; dat die
-   datum instelbaar is, is aanvaard (R-PRINC-09 verbiedt het omzeilen). Verlengen met dezelfde controle en drempel kan niet.
+   datum instelbaar is, is aanvaard (R-PRIN-09 verbiedt het omzeilen). Verlengen met dezelfde controle en drempel kan niet.
 6. **Het besluit.** Vóór de einddatum legt de hoofdsessie een PR voor met de tellingen (`pnpm meting --schaduw` en de
    meldingen uit CI), de drempel en één uitkomst: **hard** (de controle blokkeert en verdwijnt uit het register),
    **aangepast** (één keer, alleen met een gewijzigde controle of drempel, een nieuwe periode van hoogstens 14 dagen) of
    **verwijderd** (code en registerregel weg). De merge
    door de eigenaar is het besluit.
-7. **R-PRINC-10 blijft heel.** Een controle in schaduw blokkeert niets en telt dus niet als controle. Haar verwijderen haalt
+7. **R-PRIN-10 blijft heel.** Een controle in schaduw blokkeert niets en telt dus niet als controle. Haar verwijderen haalt
    niets weg wat blokkeerde. Het regelboek noemt haar pas als ze hard wordt (R-DOC-10); tot dan staat ze in het register en
    in haar spec.
 8. **Alleen in de template.** Het register en `schaduw-termijn` gelden alleen waar `.claude/gates.json` `onderhoud` heeft (de
@@ -69,7 +69,7 @@ exitcode) en `strikt` (altijd rood, nooit in de baseline) (0065). In CI is elke 
   overslag in een app en de weigering in `template:release`; het voorvoegsel
   `schaduw:` in `meldingen`; de meetregel `Schaduw` in `rails/hooks/lib/meting.mjs` met `pnpm meting --schaduw`; de norm in het
   regelboek (§4 of een nieuwe R-id onder R-PRINC); `docs/` bijgewerkt.
-- Falende fixtures (R-PRINC-04): een registerregel zonder drempel of einddatum; een einddatum later dan 14 dagen na de start;
+- Falende fixtures (R-PRIN-04): een registerregel zonder drempel of einddatum; een einddatum later dan 14 dagen na de start;
   een R-id uit de lijst van punt 2; een tweede aanpassing; HEAD na de einddatum geeft rood, drie dagen ervoor "let op" met
   exit 0; een schaduwcheck die skipt; een app met een registerregel blijft groen; een release met een registerregel wordt
   geweigerd.

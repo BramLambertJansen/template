@@ -110,7 +110,7 @@ Tabeltests in `test/hooks/testteller.test.ts`: per vorm uit AC-1 (a, b, c), AC-2
 `before`/`after` met de verwachte uitslag van `testChangeRisk`, plus `telTests(…).voorwaardelijk` op losse bronnen, ook in
 `.tsx` met JSX en in template-literals. Een positieve controle (bestaand voorwaardelijk geval blijft `null`) en een
 Write-payload door `decide` in het rolhek met een bestaand testbestand (`if` eromheen → gate). Elke negatieve test faalt op
-de huidige code (R-PRINC-04); de reproductie uit #410 en de `if`-variant uit `docs/operations/review-checklists.md:21` staan
+de huidige code (R-PRIN-04); de reproductie uit #410 en de `if`-variant uit `docs/operations/review-checklists.md:21` staan
 erin.
 
 ## Open vragen

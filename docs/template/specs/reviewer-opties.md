@@ -56,7 +56,7 @@ n.v.t. — geen UI. De weigermelding noemt de toegestane opties, zoals bij rolhe
 
 ## Raakt ook
 
-`rails/hooks/lib/rolhek.mjs` (`REVIEWER_COMMANDS`, `readArgsAllowed`), `test/hooks/rolhek-reviewer-opties.test.ts` (nieuw), framework R-ROL-04, [rolhek-lezen](rolhek-lezen.md) AC-3.
+`rails/hooks/lib/rolhek.mjs` (`REVIEWER_COMMANDS`, `readArgsAllowed`), `test/hooks/rolhek-reviewer-opties.test.ts` (nieuw), framework R-ROLE-04, [rolhek-lezen](rolhek-lezen.md) AC-3.
 
 ## Buiten scope
 
@@ -64,7 +64,7 @@ Hoofdsessie, developer en tester; de commando's en opties van de leeslijst van r
 
 ## Testplan
 
-Tabeltests per commando: de weigeringen uit de randgevallen en AC-2, en de gewone review uit AC-4. Elke negatieve test faalt op de huidige code (R-PRINC-04).
+Tabeltests per commando: de weigeringen uit de randgevallen en AC-2, en de gewone review uit AC-4. Elke negatieve test faalt op de huidige code (R-PRIN-04).
 
 ## Open vragen
 

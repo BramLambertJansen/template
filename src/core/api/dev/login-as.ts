@@ -55,7 +55,7 @@ function headersWith(incoming: Headers, cookies: readonly string[]): Headers {
   return headers;
 }
 
-// Het register en de seed-accounts van de app (R-LAAG-02: als argument; src/api/server.ts geeft ze mee aan runServer).
+// Het register en de seed-accounts van de app (R-LAYER-02: als argument; src/api/server.ts geeft ze mee aan runServer).
 export interface DevLoginConfig<Name extends string> {
   readonly roles: Roles<Name>;
   readonly seedAccounts: SeedAccounts<Name>;

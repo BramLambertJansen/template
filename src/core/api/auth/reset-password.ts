@@ -7,7 +7,7 @@ import type { Mailing } from './mailing.ts';
 
 // Resetlink van een beheerder (spec accountbeheer-uitbreiding, accounts/AC-16; ADR 0043). Uitnodigen en resetten delen de
 // reset-flow van Better Auth; een account met een credential krijgt de resetmail met een korte TTL, een uitgenodigd account
-// (nog geen credential) de uitnodiging van 7 dagen. Queries op de pool van auth_service (R-LAAG-05), zoals revoke-invitation.ts.
+// (nog geen credential) de uitnodiging van 7 dagen. Queries op de pool van auth_service (R-LAYER-05), zoals revoke-invitation.ts.
 
 type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 

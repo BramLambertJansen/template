@@ -129,7 +129,7 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
     `src/api/routes/accounts-cursor.test.ts` importeert `encodeCursor` uit dat bestand, maar valt als test buiten de rail.
   - **Generator:** in `scripts/kit/templates/route.ts.tmpl` wordt de commentaarzin "escape `%`, `_` en `\` in `q` voordat je zoekt met ilike"
     (regel 14–15) vervangen door een verwijzing naar `decodeListCursor` en `containsPattern` uit `#core/api/route/list-query.ts`. De routes blijven
-    `notImplemented` (R-ROL-06, stap 2 van de werkstraat). Een import die nog niet gebruikt wordt, zou op lint falen; de rail houdt een kopie
+    `notImplemented` (R-ROLE-06, stap 2 van de werkstraat). Een import die nog niet gebruikt wordt, zou op lint falen; de rail houdt een kopie
     tegen zodra de developer de route bouwt (OV-7). In `scripts/kit/templates/spec.md.tmpl` blijft regel 65 ("In `q` worden `%`, `_` en `\`
     ge-escaped …") staan, want `test/rails/new-resource-lijst.test.ts` (test "escapen van %, _ en \\ bij zoeken") eist die tekst. Die regel krijgt
     er alleen `containsPattern` bij, en de cursorregel `decodeListCursor`. Geen andere test leest de tekst van `route.ts.tmpl` letterlijk.
@@ -283,9 +283,9 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
 - `src/core/shared/cursor.ts`: het commentaar zegt "cursor in de URL"; dat wordt "cursor alleen in de query van TanStack Query" (OV-1).
 - Lijstquery-helpers (#662), per pad met het niveau uit `feiten.mjs pad`:
   - `src/core/api/route/list-query.ts` (nieuw) en `src/core/api/route/list-query.test.ts`: schrijven `gate` (`src/core/**`), besluit eigenaar. De
-    developer schrijft de code met de melding "noem het in de PR", de tester schrijft de test (R-WERK-10).
+    developer schrijft de code met de melding "noem het in de PR", de tester schrijft de test (R-WORK-10).
   - `eslint.config.js` (rail `lijstquery` in `ruleNames` en een `restrict(...)`-blok): schrijven `voorReview`, besluit eigenaar. Alleen de
-    hoofdsessie schrijft dit (R-ROL-02). Een nieuwe lintregel uit de PR zelf is voor `pnpm ratchet` een melding, geen fout (R-CI-02).
+    hoofdsessie schrijft dit (R-ROLE-02). Een nieuwe lintregel uit de PR zelf is voor `pnpm ratchet` een melding, geen fout (R-CI-02).
   - `scripts/kit/templates/route.ts.tmpl`, `scripts/kit/templates/spec.md.tmpl`: schrijven `voorReview`, besluit eigenaar. Alleen de
     hoofdsessie schrijft dit; daarna draait `check:new-resource`.
   - `test/rails/eslint.test.ts` en `test/rails/new-resource-lijst.test.ts`: tests toevoegen, niets wijzigen. Nieuw
@@ -299,7 +299,7 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
     `test/security/resources.ts` en permissietests per verboden rol zijn dus niet geraakt. `pnpm test:db` draait wel, voor AC-18 en AC-22.
   - Geen ADR. Een hulpfunctie in core die de app importeert, valt onder de bestaande zonegrens (ADR 0040): geen nieuw uitbreidingspunt, en geen
     A1 t/m A4 (de rail maakt een check strenger, niet losser).
-- **PR-indeling** (R-WERK-05, R-WERK-07, ADR 0080 punt 4; geen pad is `besluit-pr` of `altijdVragen`, dus geen kritiek werk):
+- **PR-indeling** (R-WORK-05, R-WORK-07, ADR 0080 punt 4; geen pad is `besluit-pr` of `altijdVragen`, dus geen kritiek werk):
   1. **Besluit-PR (#669, gemerged):** alleen `docs/template/specs/lijstpagina.md`, met AC-17 t/m AC-23 als `(nog niet gebouwd)`. De status bleef
      `gebouwd # #514`. De markering mag niet in een PR met code (spec specarchief-en-bouwvorm, AC-7), dus die PR ging eerst. De merge door de
      eigenaar is het besluit.
@@ -361,7 +361,7 @@ sleuteldeel die uit `cursorKeys` wordt afgeleid.
   `q` toetst de suite dat `%` en `_` geen wildcard zijn. AC-17 (unit) en AC-18 (accounts, echte database) dekken het gat tot dan.
 - **OV-7** — Moet de generator een gebouwde lijstroute emitteren die de helpers al gebruikt, of alleen het commentaar plus de rail? Aanbeveling:
   commentaar plus rail. Een gebouwde handler kent de zoekvelden en de tabelkolommen nog niet (die komen uit de spec van de resource), en zonder
-  goedgekeurde spec maakt de generator alleen een skelet (R-ROL-06). Een ongebruikte import faalt op lint.
+  goedgekeurde spec maakt de generator alleen een skelet (R-ROLE-06). Een ongebruikte import faalt op lint.
 - **OV-8** — Het leerpunt noemt ook de webkant ("Meer laden" en focus per lijstscherm). Hoort die hierbij? Aanbeveling: nee, die gaat apart. Hij
   raakt `src/core/web/lib` en UI-tests, en eerst moet blijken met een tweede lijstscherm wat er echt herhaald wordt (de generator heeft al
   `useListSearch` en `ListToolbar`).

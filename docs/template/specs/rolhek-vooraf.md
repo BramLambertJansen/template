@@ -13,7 +13,7 @@ het niet.
 ## Rollen en wie wat ziet
 
 Het rolhek, voor de hoofdsessie en de subagents developer, tester, reviewer, architect, docs en een onbekende subagent (telt
-als reviewer, R-ROL-02). Geen app-gebruikers.
+als reviewer, R-ROLE-02). Geen app-gebruikers.
 
 ## Kopieer de vorm van
 
@@ -50,7 +50,7 @@ Geen UI. De meldingen van `rails/hooks/lib/zelfladend.mjs` blijven letterlijk zo
   redirectdoel of schrijfwoord (alle argumenten, behalve bij `cat`, `head`, `tail`, `ls`, `stat`, `wc`, `diff`, `grep`, `rg`,
   `jq`, `sed` zonder schrijfvorm, en bij een lezend git-subcommando alleen de waarden van `-o`/`--output`) dat letterlijk, als
   glob volgens bash zonder `dotglob` (ook POSIX-, equivalentie- en collatieklassen; een klasse met een benoemd deel of een
-  escape valt dicht) of via git-pathspec-magie naar zo'n pad wijst: onder `.git/**` `deny` voor elke rol (R-ROL-03), anders
+  escape valt dicht) of via git-pathspec-magie naar zo'n pad wijst: onder `.git/**` `deny` voor elke rol (R-ROLE-03), anders
   `deny` voor een subagent en `ask` voor de hoofdsessie. Hetzelfde voor kopiëren (recursief of een risiconaam), verplaatsen,
   wissen, uitpakken of `find -delete`/`-exec` naar of op een map boven zelfladende paden (`.`, `.claude`, de root, `..`), voor
   `git rm`/`git mv` daarboven, `git sparse-checkout`, git met `--work-tree`/`--git-dir`, en een schrijvend commando na een `cd`

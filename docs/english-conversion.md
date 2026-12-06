@@ -69,7 +69,7 @@ What must not break, and the phase that handles it.
 
 ## Acceptance criteria
 
-The ids below are referenced from the phase checklists. They are not the risk classes A1–A4 of R-WERK-06, which this
+The ids below are referenced from the phase checklists. They are not the risk classes A1–A4 of R-WORK-06, which this
 plan always writes as "risk class A2". Principles: P1 expand → migrate → contract; P2 content, identifiers and file names
 never in the same commit; P3 invariance proven by machine; P4 one frozen glossary; P6 no history rewrite (P5 was
 dropped; the numbers stay).

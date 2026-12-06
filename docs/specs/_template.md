@@ -8,7 +8,7 @@ namespace: <resource>
 Elke kop hieronder blijft staan en heeft inhoud. Is een kop niet van toepassing, schrijf dan "n.v.t. — reden", bijvoorbeeld
 "n.v.t. — geen database." Een nieuwe of gewijzigde spec met een ontbrekende of lege kop maakt `pnpm ratchet` rood (spec
 spec-koppen). Inhoudelijk verplicht zodra het werk het raakt: Datawijzigingen (met grants) bij een migratie, Routes en
-foutcodes bij een route of permissie, Koppeling bij een externe dienst, Raakt ook bij risicowerk (R-WERK-04); de
+foutcodes bij een route of permissie, Koppeling bij een externe dienst, Raakt ook bij risicowerk (R-WORK-04); de
 spec-review toetst of er niets ontbreekt. Ontbreekt een antwoord, dan vraagt de agent het.
 
 ## Doel

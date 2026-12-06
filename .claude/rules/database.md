@@ -29,7 +29,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 - **R-CODE-05** Branded IDs through zod `.brand()`; a column `id` or `*_id` gets a brand through an FK or `db/ids.json` (or `null` with a reason); types exported separately per resource (fw)
 - **R-DB-03** `withUser(actor, tx => …)` the only entry: one transaction per request (GET read only), checks `current_user = session_user`, sets role, `app.user_id`, `app.session_strength`, `app.request_id` (server `requestId`) with `set_config(…, true)` (0042, 0051)
 - **R-DB-15** `app.audit_log` append-only, RLS forced, the row in the same transaction, details only IDs and enums, retention at least 1 year, read only by an admin role with MFA (`app.is_mfa_admin()`). Known gap: if the route commit fails after inviting, an account without a role and without an audit row remains (0051, 0092)
-- **R-LAAG-06** `src/core/api/db` exports only `withUser()`, `withJob()` (batch of a background job), `checkJobsDatabase()` (startup check), `purgeAppTables()` (the job `core.purge`), `pingDatabase()` (readiness) and `closeDatabase()` (stopping); the last five only from `src/core/api/server.ts` (lint rule `no-restricted-imports`), `createAuditFn()` from audit.ts and `readIntegrationSwitch()` from integration-switch.ts (the only files besides index, testing, types; only `app.audit` in `tx`, respectively only reading the switch), `testing.ts` (tests only) (0042)
+- **R-LAYER-06** `src/core/api/db` exports only `withUser()`, `withJob()` (batch of a background job), `checkJobsDatabase()` (startup check), `purgeAppTables()` (the job `core.purge`), `pingDatabase()` (readiness) and `closeDatabase()` (stopping); the last five only from `src/core/api/server.ts` (lint rule `no-restricted-imports`), `createAuditFn()` from audit.ts and `readIntegrationSwitch()` from integration-switch.ts (the only files besides index, testing, types; only `app.audit` in `tx`, respectively only reading the switch), `testing.ts` (tests only) (0042)
 
 How (not a norm):
 
@@ -39,7 +39,7 @@ How (not a norm):
 - Example of R-DB-13: `app.accounts` is a view of `app_definer` on `better_auth."user"`; `app.set_account_blocked` writes `blocked_at`. dbmate writes `schema_migrations` in the same transaction.
 - `pnpm db:generate` runs in the runner on a fresh test database; commit the snapshot and `src/api/db/schema.ts` with the migration. IDs in `db/ids.json` with `brandedId()` from `src/core/shared/ids.ts`. An unknown column type (or `timestamp` without a time zone) makes the generator fail.
 - `app.request_id()` reads `app.request_id`, set by `withUser()` (R-DB-03). `app.audit_log`: deletion after the period through `app.retention_cutoff` (R-DB-17); writing through `app.audit`/`app.audit_account_action` and by `app.assign_role` and `app.set_account_blocked`.
-- `audit.ts` provides `createAuditFn` for `ctx.audit` (R-LAAG-06). `app.session_strength` is `password` or `mfa` (otherwise `withUser()` refuses); outside that `app.session_strength()` gives `none`.
+- `audit.ts` provides `createAuditFn` for `ctx.audit` (R-LAYER-06). `app.session_strength` is `password` or `mfa` (otherwise `withUser()` refuses); outside that `app.session_strength()` gives `none`.
 
 ## Built: where everything is
 

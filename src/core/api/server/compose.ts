@@ -75,7 +75,7 @@ export interface ServerJobsDeps {
   readonly files?: FileService;
 }
 
-// Wat van de app is (R-LAAG-02: als argument, core importeert niets uit de app).
+// Wat van de app is (R-LAYER-02: als argument, core importeert niets uit de app).
 export interface ServerConfig<Services, Name extends string> {
   readonly appName: string;
   // Eén veld, zodat TypeScript afdwingt dat elke rol van het register een seed-account heeft.

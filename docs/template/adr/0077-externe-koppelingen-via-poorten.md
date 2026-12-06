@@ -5,7 +5,7 @@ Status: geaccepteerd
 Herzien: 2026-11-12 (#696): door ADR 0089 punt 6, in punt 8 wordt "app-ADR (`0100`+)" een app-ADR in `docs/adr/` van de app; de nummerreeks vervalt
 
 Vult [0060](0060-bestandsopslag-als-poort.md) punt 7 aan met een tweede soort voor-stap, de partnerstap; de voor-stap voor
-opslag, spec [bestandsopslag](../specs/bestandsopslag.md) en R-OPSL-03 veranderen niet. Drempel: A1 (nieuw contract tussen
+opslag, spec [bestandsopslag](../specs/bestandsopslag.md) en R-STOR-03 veranderen niet. Drempel: A1 (nieuw contract tussen
 core en app: register, uitgaande client, foutcodes met status 502, 503 en 504) en A3 (een machineroute zonder login als
 uitzondering in `docs/framework.md` §3; een nep-partner in integratietests als uitzondering op R-TEST-01). Aanleiding: verzoek van de eigenaar op 3 en 4 november 2026 (thread "Externe API-koppelingen in het
 framework beoordelen").
@@ -32,7 +32,7 @@ kan kosten en quota bij de partner verbruiken.
    `withUser` en, na ST-03, `withJob`; de route kit en de runner zetten daarvoor een markering. Schrijven naar de partner gaat
    als opdracht in een eigen outbox in dezelfde transactie; de runner voert hem idempotent uit, met dezelfde claim-, lease- en
    markeercyclus als de mail-outbox van 0050. De mail-outbox blijft bestaan; samenvoegen is een later besluit.
-4. **Machineroute zonder login** als één limitatieve uitzondering in §3 (naast R-UIT-02): alleen onder één vast padprefix en
+4. **Machineroute zonder login** als één limitatieve uitzondering in §3 (naast R-EXC-02): alleen onder één vast padprefix en
    alleen voor geregistreerde koppelingen. Hij valt buiten `defineRoute`, login, CSRF en de algemene `bodyLimit`; daarvoor in
    de plaats komen een verifier per koppeling, een tijdvenster, een eigen groottegrens, een rate limit per IP en een inbox
    die op event-id ontdubbelt. Verwerken doet de runner, niet het verzoek. Een check laat elke route buiten `defineRoute`

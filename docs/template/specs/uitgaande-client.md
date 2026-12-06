@@ -97,7 +97,7 @@ withUser-callback, zonder dat de app iets hoeft te doen: elke route is gedekt, o
 het één keer toe. Geen opstartcontrole op een gemarkeerde `withUser`: die zou elke bestaande test met een eigen `withUser` raken,
 terwijl de routes al onvoorwaardelijk gedekt zijn; de lintregel van ST-15 sluit de rest. `createRouteEffects` (`src/core/api/http/route-effects.ts`)
 zet de markering om de `afterCommit`-effecten (OV-3) en draait `afterRollback`-cleanup met `exit` buiten de markering, ook als die
-vanuit de handler wordt geregistreerd. `src/core/api/db` verandert niet: dat is een kritiek pad (R-WERK-05).
+vanuit de handler wordt geregistreerd. `src/core/api/db` verandert niet: dat is een kritiek pad (R-WORK-05).
 
 **Log**, één regel per poging, zoals `src/core/api/obs/request-log.ts`: `time`, `requestId`, `outbound` (de `name`), `method`, `path`
 (het sjabloon), `status` (`null` zonder antwoord), `durationMs`, `attempt` (vanaf 1; 0 bij `outcome: 'DISABLED'`, de schakelaar staat uit en er was geen poging), `outcome` (`OK`, `EXPECTED` of de
@@ -187,10 +187,10 @@ Tegen de nep-partner; "geen aanroep" betekent dat zijn teller 0 blijft.
   (de laatste herhaalt) met `status`, `headers`, `json` of ruwe `body`, `delayMs`, `bodyDelayMs` en `destroy`; `calls(key)`, `requests` (methode,
   pad met query, headers, body, aankomsttijd `at`) en `close()`. `.dependency-cruiser.mjs`: `testing-alleen-in-tests` dekt ook dit bestand (hoofdsessie).
 - `docs/framework.md`, voorstel (de eigenaarmerge van de PR is het akkoord):
-  - §3 Uitzonderingen: "**R-UIT-07** Een integratietest mag een lokale nep-partner gebruiken (`startFakePartner` uit
+  - §3 Uitzonderingen: "**R-EXC-07** Een integratietest mag een lokale nep-partner gebruiken (`startFakePartner` uit
     `src/core/api/outbound/testing.ts`: echte HTTP-server in de test, vastgelegde antwoorden); eigen code en database blijven echt.
     Elke koppeling krijgt daarnaast één handmatige run tegen de testomgeving van de partner, met commando en uitkomst in de PR (0077)"
-  - §4 R-TEST-01: na "nooit gemockt" komt "(uitzondering R-UIT-07)".
+  - §4 R-TEST-01: na "nooit gemockt" komt "(uitzondering R-EXC-07)".
   - §4: "**R-CODE-12** Netwerk naar een externe dienst vanuit `src/api` en `src/core/api` alleen via `src/core/api/outbound`
     (uitgezonderd `src/core/api/mail/smtp.ts`, een opslagadapter die een ADR toestaat en `deploy/<host>/`); de client weigert een aanroep in de `withUser` van een route of via `guardWithUser`, en in `afterCommit` (0077)"
   - §6: "**R-SEC-10** Partnerfouten gaan naar buiten alleen als `UPSTREAM_INVALID` (502), `UPSTREAM_UNAVAILABLE` (503) of
@@ -219,7 +219,7 @@ binaire antwoorden, uitgaande proxy, circuit breaker.
 
 - **OV-2 ✅ besloten** — Andere 4xx dan 429: `UPSTREAM_INVALID`, status alleen in de log; een app vangt een verwachte status met
   `expect` en maakt er een eigen uitkomst van (bijv. 404 → `NOT_FOUND`), zonder body van de partner.
-- **OV-3 ✅ besloten** — Ook `afterCommit` markeren: ja; ADR 0077 punt 3 verbiedt het, de markering maakt het onmogelijk (R-PRINC-01).
+- **OV-3 ✅ besloten** — Ook `afterCommit` markeren: ja; ADR 0077 punt 3 verbiedt het, de markering maakt het onmogelijk (R-PRIN-01).
 - **OV-4 ✅ besloten** — Grenzen zoals hierboven; `appEnv` als config, niet `env()` in de client.
 - **OV-5 ✅ besloten** — `shouldRetry` herhaalt een 5xx bij een query tot 2 keer, dus tot 9 partneraanroepen: nu niet wijzigen;
   de spec van de partnerstap beslist, met `rateLimit: 'duur'`.

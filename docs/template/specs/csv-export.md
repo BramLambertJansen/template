@@ -130,7 +130,7 @@ Notatie: `﻿` is de BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Voorbeeldk
 
 ## Raakt ook
 
-Bouw-PR (functionele UI in de template, R-WERK-18), exact deze bestanden:
+Bouw-PR (functionele UI in de template, R-WORK-18), exact deze bestanden:
 
 - bron: `src/core/web/ui/csv.ts` (nieuw: `CsvColumn`, `toCsv`), `src/core/web/ui/export-csv-button.tsx` (nieuw:
   `ExportCsvButton`, `ExportCsvButtonProps`), `src/core/web/copy/ui.ts` (drie nieuwe sleutels `exportCsv`,
@@ -180,6 +180,6 @@ rijlimiet, automatisch getal- of datumformatteren in `toCsv`, en het toevoegen v
   zonder uitleg is onduidelijker, en de ouder kan `disabled` zelf zetten.
 - **OV-4 ✅ besloten** — Alleen meegegeven/geladen rijen, geen fictieve totalen; volledig in de browser, in
   `src/core/web/ui`, voorbeeld bij de DataTable-voorbeelden (opdracht eigenaar 2026-11-13).
-- **OV-5 ✅ besloten** — Rolverdeling: het neutraliseren van formule-injectie is security, dus risicowerk (R-WERK-04);
+- **OV-5 ✅ besloten** — Rolverdeling: het neutraliseren van formule-injectie is security, dus risicowerk (R-WORK-04);
   een aparte tester schrijft de tests vóór de developer. Uitvoering: de developer schreef de eerste tests zelf; een aparte
   tester toetste ze achteraf aan de spec en voegde `csv-security.test.ts` toe (besluit eigenaar, 2026-11-23).

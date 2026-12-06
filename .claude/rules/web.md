@@ -13,7 +13,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 - **R-UI-03** Search first with `node scripts/kit/feiten.mjs componenten`; extend the recipe; if nothing fits: stop and propose a variant (AGENTS, rules)
 - **R-UI-01** Tokens in three layers: primitive (never directly), semantic and component (both app layer in `src/web/styles/theme.css`; at most six component tokens per component, on `:root, [data-app-theme]`); list through `node scripts/kit/feiten.mjs tokens` (0040, spec app-thema)
 - **R-WEB-01** Every route has an ErrorBoundary and a `beforeLoad` guard with `can()`; UI state (filters, tabs, pagination) in the URL; no global store, `matchMedia`, `userAgent`, `isMobile` (lint rules rails/route-guard, rails/router, rails/web-globaal) (fw)
-- **R-UIT-03** A screen route has a `can()` guard; exception `/login`, `/uitnodiging`; spec before route: exception `GET /api/health`, `GET /api/ready` (0049)
+- **R-EXC-03** A screen route has a `can()` guard; exception `/login`, `/uitnodiging`; spec before route: exception `GET /api/health`, `GET /api/ready` (0049)
 - **R-WEB-03** `fetch(` only in the API client; login only through `src/core/web/lib/auth.ts`; every non-GET request sends `Content-Type` (0040, 0041)
 - **R-WEB-02** `useQuery`/`useMutation` only in `features/<resource>/queries.ts`; a mutation invalidates its own resource plus "raakt ook"; optimistic only when the spec asks for it (rules)
 - **R-WEB-04** Forms through `<Form>`/`<FormField>` with a shared zod schema, validate on leaving a field and then while typing, the submit button off while submitting, server errors through `setError`; loading, empty, error through `<AsyncView>` (fw)
@@ -53,7 +53,7 @@ string variants; no exceptions. The same source index is in `feiten.mjs componen
 `src/web/copy/woordenlijst.test.ts`.
 `scanAxe` without exceptions: two lint rules (axe import and axe exception in `eslint.config.js`) stop them.
 Toast use is in `docs/gouden-pad.md`; `ToastProvider` renders the notices itself (no own `Toaster`); use the existing `useToast` API.
-Light fixes without a mini spec, other functional UI with a mini spec; route and roles: framework §8 (R-WERK-03, R-WERK-18).
+Light fixes without a mini spec, other functional UI with a mini spec; route and roles: framework §8 (R-WORK-03, R-WORK-18).
 Built (#145, #146, #150): Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` on Button and DropdownMenu, the
 related Form fields, Combobox, FormComboboxField, Accordion, List and DescriptionList; findable catalogue examples. The
 current list is in `pnpm check:catalogus` and `node scripts/kit/feiten.mjs componenten`.

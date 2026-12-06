@@ -41,7 +41,7 @@ definitie van de laatste beheerder stond op drie plekken.
 - **Vrije rollen, ook zonder `admin`:** vraagt een ander noodcommando en een weg om de laatste beheerrol te bewaken; meer
   ontwerp dan een app nu nodig heeft.
 - **Een opstartcontrole op verschil tussen register en database:** vangt ook een fout in de uitrolvolgorde, maar vraagt een
-  extra export uit `src/core/api/db` (R-LAAG-06); een verschil sluit dicht, dus de test volstaat.
+  extra export uit `src/core/api/db` (R-LAYER-06); een verschil sluit dicht, dus de test volstaat.
 - **`app.is_mfa_admin()` hernoemen:** raakt elke policy en pgTAP-test die de naam gebruikt, zonder ander gedrag. "Admin" in
   die naam betekent voortaan beheerrol.
 

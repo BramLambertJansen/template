@@ -94,4 +94,4 @@ N.v.t. — bestaande componenten en schermen, geen nieuwe API, permissie of fout
 
 ## Open vragen
 
-Geen — de eigenaar heeft WP14 als functionele UI opgedragen (R-WERK-18). De merge beoordeelt dit voorstel.
+Geen — de eigenaar heeft WP14 als functionele UI opgedragen (R-WORK-18). De merge beoordeelt dit voorstel.

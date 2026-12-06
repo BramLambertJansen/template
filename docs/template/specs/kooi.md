@@ -127,7 +127,7 @@ commando's vooraf (ADR 0072 Alternatieven); netwerk in de kooi.
 ## Testplan
 
 `test/scripts/kooi.test.ts`: AC-1 tot en met AC-4 met kanariebestanden buiten de werkmap, zonder verwijdercommando's; de
-proef faalt bewust met een kooi zonder `--ro-bind` (R-PRINC-04). `test/rails/eslint.test.ts`: elk verboden patroon van AC-5
+proef faalt bewust met een kooi zonder `--ro-bind` (R-PRIN-04). `test/rails/eslint.test.ts`: elk verboden patroon van AC-5
 geeft een fout (ook `cp.spawnSync`, `-eu -c`, `shell: '/bin/bash'`, `require('child_process').execSync`),
 `execFileSync('git', ['-c', …])`, `shell: false` en `RegExp#exec` niet. AC-6: bestaande tests groen via de kooi.
 

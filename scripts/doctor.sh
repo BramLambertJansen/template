@@ -141,7 +141,7 @@ else
     "stop en vraag de eigenaar (docs/nieuwe-app.md, Standaardwaarden)"
 fi
 
-# Niet op een Windows-schijf (R-WERK-25): via 9p is alles veel trager en werkt file-watching niet. DOCTOR_REPO_PATH alleen voor test/scripts/doctor.test.ts.
+# Niet op een Windows-schijf (R-WORK-25): via 9p is alles veel trager en werkt file-watching niet. DOCTOR_REPO_PATH alleen voor test/scripts/doctor.test.ts.
 repo_path="${DOCTOR_REPO_PATH:-$(pwd -P)}"
 if [[ "$repo_path" == /mnt/[a-zA-Z] || "$repo_path" == /mnt/[a-zA-Z]/* ]]; then
   fail "de repo staat op een Windows-schijf ($repo_path)" "kloon naar ext4, bijvoorbeeld ~/code/<slug> (docs/nieuwe-app.md, Fout → oorzaak)"

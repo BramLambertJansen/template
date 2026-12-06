@@ -67,7 +67,7 @@ Een rode check voor een PR die een bestand met onderdrukkingen raakt zonder ze o
 
 ## Testplan
 
-Tabeltests in `test/rails/onderdrukkingen-ratchet.test.ts` voor de pure functies (AC-1 tot en met AC-4 en elk randgeval) en één test tegen een tijdelijke git-repo met `origin/main` voor de koppeling met git. Elke negatieve test faalt op de huidige code (R-PRINC-04).
+Tabeltests in `test/rails/onderdrukkingen-ratchet.test.ts` voor de pure functies (AC-1 tot en met AC-4 en elk randgeval) en één test tegen een tijdelijke git-repo met `origin/main` voor de koppeling met git. Elke negatieve test faalt op de huidige code (R-PRIN-04).
 
 ## Open vragen
 

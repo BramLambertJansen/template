@@ -18,7 +18,7 @@ aantal PR's) staat in `renovate.json` en R-PROV-04 (branch
 `fix/renovate-lockfile-ranges`); deze spec is de bewaking erop en wordt pas na die PR gemerged, want de labels `major` en
 `security` komen daarvandaan.
 
-Kritiek werk (`.github/**`, bewaking; R-WERK-05): spec, code en tests in één PR, de eigenaar merget.
+Kritiek werk (`.github/**`, bewaking; R-WORK-05): spec, code en tests in één PR, de eigenaar merget.
 
 ## Rollen en wie wat ziet
 

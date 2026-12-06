@@ -55,7 +55,7 @@ uitnodigingsstatus in `app.accounts`.
   databasetoegang die een admin niet heeft.
 - **De oude mailrij terugzetten in plaats van een nieuwe rij:** wist de geschiedenis van pogingen en botst met de
   claim-identiteit uit spec mail-outbox.
-- **Taakrondes afleiden uit stdout:** de app kan de host-logs niet lezen zonder provider-koppeling (R-PRINC-05).
+- **Taakrondes afleiden uit stdout:** de app kan de host-logs niet lezen zonder provider-koppeling (R-PRIN-05).
 
 ## Gevolgen
 

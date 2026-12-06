@@ -66,6 +66,6 @@ N.v.t. — geen API-route, permissie, foutcode, migratie, provider of dependency
 - **OV-1 ✅ besloten** — Nieuwe component of `link`-variant van Button? Besluit eigenaar (B6, 1 december 2026): een
   TextLink-component via de skill nieuw-component.
 - **OV-2** — Ook een lintregel die een kale router-`Link` in `src/web/features` verbiedt? Aanbeveling: niet in deze PR;
-  een lintregel is bewaking en valt buiten de UI-scope (R-WERK-18). Als roadmapvoorstel aan de eigenaar.
+  een lintregel is bewaking en valt buiten de UI-scope (R-WORK-18). Als roadmapvoorstel aan de eigenaar.
 - **OV-3** — Inline in een lopende zin (zonder 44 px)? Aanbeveling: niet nu; R-UI-06 eist het aanraakdoel. TextLink is een
   zelfstandige link; een inline variant pas bij een concrete app-behoefte.

@@ -161,7 +161,7 @@ met reden in de PR. Beschermde paden, rolhek uit main, CI en eigenaarmerge blijv
 behalve voor AC-10 tot en met AC-12: het nieuwe script `scripts/kit/worktree-install.mjs` met zijn test
 `test/scripts/worktree-install.test.ts`, plus `scripts/kit/toolchain.mjs` en `.claude/settings.json` met hun tests.
 
-AC-13 en AC-14 (route volledig, R-WERK-04: vertrouwensgrens van de runner): `scripts/runner.sh` en een nieuw testbestand
+AC-13 en AC-14 (route volledig, R-WORK-04: vertrouwensgrens van de runner): `scripts/runner.sh` en een nieuw testbestand
 onder `test/scripts/`; bestaande runnertests ongewijzigd. Docs in dezelfde PR: `docs/operations/sandbox-bewijs.md` (punt
 `excludedCommands`: alleen als elk commando in de aanroep op de lijst past, meting 2026-11-10; de verouderde verwijzingen
 naar `.claude/settings.json` op regel 3, 13, 43 en 45 bijwerken), `docs/operations/agent-doorloop.md` (de bestaande passage "zonder … samengestelde

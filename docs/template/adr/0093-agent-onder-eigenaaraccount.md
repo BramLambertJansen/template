@@ -2,7 +2,7 @@
 
 Status: geaccepteerd
 
-Herzien: 2026-11-18: gewijzigd door [0098](0098-botgesprekken-sluiten.md) punt 4, 5 en 6, punt 6: het rolhek laat de hoofdsessie ook precies `pnpm pr:resolve <nr>` door (onder dezelfde ankertoets), dat op een PR zonder beschermd pad een beantwoord en verouderd botgesprek sluit, en weigert voor elke rol een reviewopmerking wijzigen, wissen of verbergen via `gh api` (de directe vorm; een omhulsel bij de hoofdsessie, of een interpreter of eigen script bij elke rol, ziet het niet, R-ROL-10); de regels tegen samenvoegen, goedkeuren, labels en statussen blijven voor elke rol; verruimt en verscherpt
+Herzien: 2026-11-18: gewijzigd door [0098](0098-botgesprekken-sluiten.md) punt 4, 5 en 6, punt 6: het rolhek laat de hoofdsessie ook precies `pnpm pr:resolve <nr>` door (onder dezelfde ankertoets), dat op een PR zonder beschermd pad een beantwoord en verouderd botgesprek sluit, en weigert voor elke rol een reviewopmerking wijzigen, wissen of verbergen via `gh api` (de directe vorm; een omhulsel bij de hoofdsessie, of een interpreter of eigen script bij elke rol, ziet het niet, R-ROLE-10); de regels tegen samenvoegen, goedkeuren, labels en statussen blijven voor elke rol; verruimt en verscherpt
 Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
 Herzien: 2026-11-24: "het account van de eigenaar" zijn twee accounts van dezelfde eigenaar: BramLambertJansen (privé, eigenaar van de repo) en Jan-Bramsen (werk, collaborator; daaronder werkt de agent in de cloud, proef #941); ze staan op vast GitHub-id in `leerpunt.accounts` van `.claude/gates.json`. Het aanvaarde risico geldt voor die twee en voor geen ander account (eigenaar, 24 november 2026; ADR 0101)
 
@@ -92,9 +92,9 @@ zou het zonder klik van de eigenaar op `main` komen.
 - Eindigt een sessie voordat de CI klaar is, dan blijft de PR open tot een volgende sessie `pnpm pr:merge` draait.
 - Vervalt: templateregime AC-1 (token), AC-6 (identiteit) en AC-14 (grenscontrole van het mergescript), het deel van AC-7 dat
   de inhoudstoets schrapt, de App-stappen in `docs/nieuwe-app.md` 6.2 en het deel van roadmap ST-01 over de App en `denyRead`
-  op `~/.config/gh`. R-REPO-01, R-REPO-02, R-CI-07 en R-ROL-10 volgen dit ADR. De App `bram-template-agent` kan de eigenaar van
+  op `~/.config/gh`. R-REPO-01, R-REPO-02, R-CI-07 en R-ROLE-10 volgen dit ADR. De App `bram-template-agent` kan de eigenaar van
   de repo verwijderen.
 - ADR 0069 punt 4 en 5 blijven gelden (geen andere route om samen te voegen, de melding met steekproefregel en de CI op
-  `main` volgen, R-WERK-12), en vervallen niet meer met ADR 0089 punt 9. Het eerste Gevolgen-punt van ADR 0089 (na punt 9
+  `main` volgen, R-WORK-12), en vervallen niet meer met ADR 0089 punt 9. Het eerste Gevolgen-punt van ADR 0089 (na punt 9
   kan de agent ook met `gh pr merge` samenvoegen; de noodschakelaar `merge: eigenaar` vervalt) geldt niet meer: `pnpm pr:merge`
   blijft de enige route en de noodschakelaar blijft.

@@ -58,7 +58,7 @@ interface BaseConfig<Services> {
   // Alleen routes uit defineRoute of definePartnerRoute (ADR 0040); iets anders weigert createApp bij opstart.
   readonly routes?: readonly RouteDef<Contract, Services>[];
   readonly devLogin?: DevLogin;
-  // Het rollenregister van de app (spec rollenregister, R-LAAG-02): bepaalt welke rollen /api/dev/login-as aanneemt. De
+  // Het rollenregister van de app (spec rollenregister, R-LAYER-02): bepaalt welke rollen /api/dev/login-as aanneemt. De
   // permissiecontrole van een route leest het register uit haar permissietabel (createRouteKit).
   readonly roles?: Roles;
   // Foutcodes die naar buiten mogen; een onbekende code wordt INTERNAL_ERROR.

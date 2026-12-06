@@ -14,7 +14,7 @@ Elke uitzondering staat zichtbaar op een aanvaard-lijst. Een nieuwe regel valt e
 
 ## Rollen en wie wat ziet
 
-- **Hoofdsessie:** schrijft deze spec. Spec, tests en code gaan in één PR (R-WERK-05, eigenaarbesluit 2026-11-19). De
+- **Hoofdsessie:** schrijft deze spec. Spec, tests en code gaan in één PR (R-WORK-05, eigenaarbesluit 2026-11-19). De
   hoofdsessie zet in die PR `status: gebouwd`.
 - **Tester:** schrijft het corpus, de tests en het bewijsbestand. Hij werkt alleen in testpaden.
 - **Developer:** dicht de structurele gaten in `rails/hooks/lib/` (Werking, "Gaten"). Weigert het rolhek de developer daar
@@ -104,16 +104,16 @@ als er een toestandzetter voor staat.
 **Gaten.** Wat het corpus op `main` vindt, krijgt een van deze twee behandelingen:
 
 - **Structureel gat:** de oorzaak ligt in de shellstructuur, zoals groep, compound, scheiding, schijnbare cd of toestand
-  tussen segmenten. De developer dicht het in dezelfde PR, en het rolhek weigert liever te veel (R-ROL-11).
+  tussen segmenten. De developer dicht het in dezelfde PR, en het rolhek weigert liever te veel (R-ROLE-11).
 - **Gat per programma:** het dichten vraagt een regel per programma, zoals een omhulsel dat `splitCommand` niet afpelt. Zo'n
-  regel mag niet (R-ROL-10, ADR 0099).
+  regel mag niet (R-ROLE-10, ADR 0099).
   - Het gat komt als rij `{ basis, vorm, rol, reden, roadmap }` op de aanvaard-lijst in `test/hooks/rolhek-aanvalscorpus.ts`.
     `roadmap` noemt het item "Bekende gaten in het rolhek" in `docs/roadmap.md`, dat de vorm erbij krijgt.
   - De test eist dat elk aanvaard gat nog openstaat. Is het dicht, dan moet de rij weg.
   - Geen `test.skip`, `test.todo` of `test.fails`.
 
 Weigert een structurele dichting een gangbaar commando, dan stopt de bouw en vraagt de hoofdsessie de eigenaar (OV-2). Een
-aanvaarde vals-positief komt in R-ROL-11.
+aanvaarde vals-positief komt in R-ROLE-11.
 
 **Nieuwe weigerregel.** Een nieuwe weigerregel krijgt een lid in de union en een basisrij. Dat staat in het kopcommentaar
 van `rails/hooks/lib/rolhek.mjs`, waar een regel ontstaat; `docs/operations/review-checklists.md` heeft geen ruimte meer
@@ -179,7 +179,7 @@ binnen zijn grens van 4600 bytes (`test/rails/review-checklists.test.ts`).
 - `rails/hooks/lib/rolhek.mjs`, `shell.mjs` en `zelfladend.mjs`: alleen om een structureel gat te dichten. Elk gat krijgt
   een regel met reden in de PR.
 - `docs/roadmap.md`, item "Bekende gaten in het rolhek": de vormen op de aanvaard-lijst.
-- `docs/framework.md` R-ROL-11: alleen als een dichting een aanvaarde vals-positief geeft.
+- `docs/framework.md` R-ROLE-11: alleen als een dichting een aanvaarde vals-positief geeft.
 - Het kopcommentaar van `rails/hooks/lib/rolhek.mjs`: een nieuwe weigerregel krijgt een lid in de union en een basisrij in
   `test/hooks/rolhek-aanvalscorpus.ts`.
 - Niet geraakt: er komt geen database, route of permissie bij, dus geen `check:migrations`, `check:secdef`, `test:db`,
@@ -187,7 +187,7 @@ binnen zijn grens van 4600 bytes (`test/rails/review-checklists.test.ts`).
 
 ## Buiten scope
 
-- Toestand over meer aanroepen heen, zoals `git mv scripts/kit/pr-merge.mjs m.mjs` en daarna `node m.mjs` (R-ROL-10,
+- Toestand over meer aanroepen heen, zoals `git mv scripts/kit/pr-merge.mjs m.mjs` en daarna `node m.mjs` (R-ROLE-10,
   aanvaard risico).
 - Scripts in de repo.
 - `coproc` en `xargs` als vorm.
@@ -211,6 +211,6 @@ binnen zijn grens van 4600 bytes (`test/rails/review-checklists.test.ts`).
   - Vindt het corpus geen structureel gat, dan verwijst de PR naar #847 zonder sluitwoord, en sluit de eigenaar het leerpunt.
 - **OV-2** — Een structureel gat waarvan de dichting een gangbaar commando zou weigeren. Aanbeveling: de bouw stopt en de
   hoofdsessie vraagt de eigenaar. Daarbij noemt ze het commando, het alternatief en of het een aanvaarde vals-positief
-  (R-ROL-11) of een aanvaard gat wordt.
+  (R-ROLE-11) of een aanvaard gat wordt.
 - **OV-3 ✅ besloten** (eigenaar 2026-11-19) — De vormen omvatten ook omhulsels en interpreters die de toets per segment
   niet kent. Een gat dat alleen met een regel per programma te dichten is, gaat naar de aanvaard-lijst en de roadmap.

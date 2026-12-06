@@ -9,7 +9,7 @@ modelreden: nieuwe security definer-functies en views van app_definer (ADR 0046 
 
 Uitwerking van [ADR 0115](../adr/0115-beheeroverzichten-in-de-template.md) (leidend), met [ADR 0050](../adr/0050-achtergrondtaken-en-mail-outbox.md)
 punt 1, 2, 4 en 5 en [ADR 0051](../adr/0051-audit-log-en-avg.md) punt 1, 5, 7 en 14; roadmap ST-22. Risicowerk (rollen, RLS, definer-functies):
-aparte tester (R-WERK-04). Afgestemd op `main` van 2026-11-30 (`4aef5f5`).
+aparte tester (R-WORK-04). Afgestemd op `main` van 2026-11-30 (`4aef5f5`).
 
 ## Doel
 
@@ -27,7 +27,7 @@ SMTP-tekst of payload te zien.
 
 Elk deel is een eigen PR met spec-review vooraf (deze spec), tester, developer en aparte review (framework §8). Kritiek werk (RLS,
 rollen, definer-functies, `src/core/**`; deel B wijzigt ook ADR 0051): elke deel-PR noemt dat en wacht op de eigenaarmerge; in de
-template geen aparte besluit-PR (R-WERK-05). Volgorde volgens
+template geen aparte besluit-PR (R-WORK-05). Volgorde volgens
 ADR 0115 punt 7: A, B, C; A en B mogen parallel.
 
 ## Rollen en wie wat ziet

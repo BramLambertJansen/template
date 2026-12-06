@@ -129,7 +129,7 @@ en wat afwijkt, nooit een partnerbody):
 Daarna de eigen gevallen van de app, in fake-modus allemaal, in live-modus alleen die met `live: true` (de generieke gevallen
 kunnen tegen een echte partner niet worden afgedwongen).
 
-**Doel kiezen** (`contractTarget`, OV-5), zonder `process.env` buiten `src/core/api/env.ts` (R-LAAG-08): `describeContract` leest
+**Doel kiezen** (`contractTarget`, OV-5), zonder `process.env` buiten `src/core/api/env.ts` (R-LAYER-08): `describeContract` leest
 `CONTRACT_LIVE` en `CI` met `readEnv`. Beide zijn testvariabelen; ze komen niet in `.env.example` (geen check eist dat).
 
 | `CONTRACT_LIVE` | `CI` (niet leeg) | Uitkomst |
@@ -140,7 +140,7 @@ kunnen tegen een echte partner niet worden afgedwongen).
 | gelijk aan `name` | niet gezet | `live` |
 | andere geldige naam | niet gezet | `fake` |
 
-**Handmatige run** (R-UIT-07). `live()` leest baseUrl en sleutel met de schemafunctie van de partner uit `src/api/env.ts`
+**Handmatige run** (R-EXC-07). `live()` leest baseUrl en sleutel met de schemafunctie van de partner uit `src/api/env.ts`
 (`readEnv`); met `APP_ENV=test` weigert `secret()` een live-sleutel. De waarden staan alleen in de shell van die run, nooit in een
 `.env*`-bestand; `test:unit` laadt geen `.env`. Terminal in de werkmap van de app, sleutel uit de wachtwoordkluis:
 
@@ -285,7 +285,7 @@ n.v.t. — geen scherm; de teksten van de `UPSTREAM_*`-codes bestaan (spec uitga
   `test/rails/depcruise.test.ts`. Niet geraakt: `check:migrations`, `check:secdef`, `test:db`/policies, `check:snapshot`,
   `test/security/resources.ts`, permissietests per verboden rol (geen route of permissie).
 - `docs/framework.md` (hoofdsessie, voorstel; de eigenaarmerge is het akkoord):
-  - R-UIT-07: na "…vastgelegde antwoorden); eigen code en database blijven echt." komt "De contracttest van een koppeling
+  - R-EXC-07: na "…vastgelegde antwoorden); eigen code en database blijven echt." komt "De contracttest van een koppeling
     (`describeContract` uit `src/core/api/integrations/testing.ts`) draait tegen de nep-partner met een testlezing van de
     schakelaar; de handmatige run is dezelfde suite met `CONTRACT_LIVE=<naam>` en `APP_ENV=test`, nooit in CI."
   - §4, nieuw: "**R-CODE-13** Een koppeling woont in `src/api/integrations/<naam>/` met precies `port.ts` (domeintypen, geen
@@ -296,7 +296,7 @@ n.v.t. — geen scherm; de teksten van de `UPSTREAM_*`-codes bestaan (spec uitga
   adapter haar client van de compositie-root krijgt en de route de poort via `ctx.services` met `{ reading, requestId }` uit de
   partnerstap. Het volledige hoofdstuk volgt met de skill (M8).
 - `docs/roadmap.md` ST-15: "Gebouwd:" krijgt "vaste vorm met contracttest en check (spec koppelingsvorm)"; niet afvinken.
-- `.claude/rules/*`: niets; R-UIT-07 en R-CODE-12 staan daar niet, R-CODE-13 dus ook niet. `AGENTS.md`: niets (budget).
+- `.claude/rules/*`: niets; R-EXC-07 en R-CODE-12 staan daar niet, R-CODE-13 dus ook niet. `AGENTS.md`: niets (budget).
 - Gebouwde specs: geen tekst wordt onwaar; de bescherming uit spec koppelingsregister (`WeakSet` in `reading.ts`, controles in
   `call`) blijft ongewijzigd.
 
@@ -339,7 +339,7 @@ Een nep-adapter in het geheugen (OV-6); een check die fixtures op persoonsgegeve
   nep-partner dekt dat zonder tweede implementatie die kan afwijken.
 - **OV-7** — De depcruise-regels `koppeling-via-poort` en `poort-zonder-http` erbij? Aanbeveling: ja; elk één regel plus
   fixture, zonder eigen script.
-- **OV-8** — Nieuwe R-CODE-13 naast een zin in R-UIT-07? Aanbeveling: ja; de vorm is een coderegel, de handmatige run een
+- **OV-8** — Nieuwe R-CODE-13 naast een zin in R-EXC-07? Aanbeveling: ja; de vorm is een coderegel, de handmatige run een
   uitzondering op het testen. Beide verwijzen naar 0077.
 - **OV-9** — Fixtures automatisch scannen op persoonsgegevens? Aanbeveling: nee, nu niet; geheimen vangt de bestaande
   secretscan, persoonsgegevens de review. Pas met ST-05 (`personal-data`) opnieuw bekijken.

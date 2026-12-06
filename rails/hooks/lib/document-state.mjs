@@ -193,7 +193,7 @@ export function beslisOvergang(file, voor, na) {
   const nieuwInfo = documentInfo(file, na);
   const uit = (/** @type {'vrij' | 'a4' | 'herzien' | 'besluit' | 'geweigerd'} */ uitslag, nieuw = false) => ({ uitslag, nieuw });
   // Het archief komt alleen via een byte-gelijke verhuizing binnen (het rolhek weigert er elke andere schrijfactie; daarna
-  // weigert de padtoets van het mergescript, een vangnet, R-ROL-10 en ADR 0093); elke andere wijziging is A4.
+  // weigert de padtoets van het mergescript, een vangnet, R-ROLE-10 en ADR 0093); elke andere wijziging is A4.
   if (isArchief(file)) return uit(voor === na ? 'vrij' : 'a4');
   if (voor !== null && isHerschrijving(file, voor, na)) return uit(nieuweHerzieningsregel(voor, na) ? 'herzien' : 'a4');
   if (oud?.kind === 'adr' && oud.status !== 'voorgesteld' &&

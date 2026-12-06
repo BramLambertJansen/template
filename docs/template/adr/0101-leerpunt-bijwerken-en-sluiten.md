@@ -5,7 +5,7 @@ Status: geaccepteerd
 Herzien: 2026-11-23: bij de bouw (eigenaar, 23 november 2026). Punt 2: sluiten alleen als duplicaat; "completed met
 `opgelost door #<pr>`" vervalt, want spec leerlus-bewijs AC-1 maakt de job al rood als `## Leerpunt` een issue noemt dat de
 PR niet sluit, dus een opgelost leerpunt sluit GitHub zelf via `Closes #<nr>`. Punt 3 (bewijs zonder sluitwoord) vervalt
-daarmee. Punt 1 en 5: lokaal geen labels; R-ROL-08 weigert `gh issue edit` met een label-optie voor elke rol en blijft
+daarmee. Punt 1 en 5: lokaal geen labels; R-ROLE-08 weigert `gh issue edit` met een label-optie voor elke rol en blijft
 ongewijzigd; labels alleen via de MCP-issuetool in de cloud, na de doelcheck. Punt 6: de zoektocht en de uitkomst
 `opgelost` horen vóór het openen van de PR (CI loop until green stap 1 van `opleveren`), want stap 8 draait na de merge
 Herzien: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 2, 4 en 5: de hoofdsessie mag een
@@ -21,15 +21,15 @@ Herzien: 2026-12-06: references to the translated heading "CI loop until green" 
 line "no open lesson touched" updated; no change in decision
 
 Wijzigt [0078](0078-leerlus-met-bewijs.md) punt 4 en 5 en [0059](0059-leerlus-van-app-naar-template.md) voor zover dat alleen
-`gh issue create` toestaat; vult R-WERK-13, R-ROL-07, R-ROL-12 en R-SEC-09 aan. Drempel: A3 (een uitzondering op "MCP alleen
+`gh issue create` toestaat; vult R-WORK-13, R-ROLE-07, R-ROLE-12 en R-SEC-09 aan. Drempel: A3 (een uitzondering op "MCP alleen
 lezend" en op het rolhek) en A4 (een geaccepteerd ADR wijzigt). Aanleiding: verzoek van de eigenaar, 2026-11-20, met de
 keuzes "sluiten als duplicaat of als completed na merge", "comment, titel/body en labels", "gh en MCP", "doel vooraf lezen";
 bij de bouw bijgesteld (zie Herzien). Uitwerking: spec [leerlus-bewijs](../specs/leerlus-bewijs.md) AC-11 tot en met AC-15.
 
 ## Context
 
-De hoofdsessie mag een leerpunt alleen aanmaken: `gh issue create` met precies één `--label leerpunt` (rolhek, R-ROL-07), of
-in de cloud de MCP-issuetool, alleen aanmaken (R-ROL-12). ADR 0078 punt 5 staat al toe dat een agent een leerpunt sluit met
+De hoofdsessie mag een leerpunt alleen aanmaken: `gh issue create` met precies één `--label leerpunt` (rolhek, R-ROLE-07), of
+in de cloud de MCP-issuetool, alleen aanmaken (R-ROLE-12). ADR 0078 punt 5 staat al toe dat een agent een leerpunt sluit met
 sluitbewijs of als achterhaald, maar geen schrijfweg is daarvoor afgesproken: `gh issue close`, `comment` en `edit` vragen
 toestemming, en in de cloud is MCP verder alleen lezend. Gevolg: een duplicaat blijft open, een onvolledig leerpunt
 (`leerpunt-onvolledig`) wacht op de eigenaar om een veld aan te vullen, en een deels opgelost leerpunt zegt niet wat er nog
@@ -55,7 +55,7 @@ openstaat.
    één keer gelijk aan `template.repository`, zonder `GH_REPO`/`GH_HOST` en zonder commandosubstitutie: `gh issue comment
    <nr>` met tekst alleen via `--body-file`/`-F`; `gh issue edit <nr>` met alleen `--title`/`-t` en `--body-file`/`-F`;
    `gh issue close <nr>` met alleen `--duplicate-of <nr>`. Elke andere vorm van comment, edit of close is ask; een
-   label-optie bij `edit` blijft voor elke rol geweigerd (R-ROL-08). `.claude/settings.json` krijgt voor de drie vormen een
+   label-optie bij `edit` blijft voor elke rol geweigerd (R-ROLE-08). `.claude/settings.json` krijgt voor de drie vormen een
    allow-regel in de vorm `gh issue <actie> --repo <repo> <nr> …`; een andere geldige vorm krijgt de gewone permissieprompt,
    want het rolhek geeft zelf geen allow. In de cloud mag de hoofdsessie de MCP-issuetool voor dezelfde acties gebruiken,
    plus labels zetten volgens punt 1; de doelcheck uit punt 4 is daar de enige inhoudelijke rem, en het rolhek vraagt per
@@ -79,7 +79,7 @@ openstaat.
   aanroep traag en onvoorspelbaar (R-DOC-09).
 - **Completed na merge met `opgelost door #<pr>`.** Afgewezen bij de bouw: dubbel met `Closes #<nr>`, en de job zou dan ook
   niet-sluitende verwijzingen moeten toetsen, wat AC-1 van leerlus-bewijs omdraait.
-- **Labels ook lokaal.** Afgewezen bij de bouw: dat verzwakt de weigering van R-ROL-08, en het rolhek kan een PR niet van een
+- **Labels ook lokaal.** Afgewezen bij de bouw: dat verzwakt de weigering van R-ROLE-08, en het rolhek kan een PR niet van een
   issue onderscheiden.
 
 ## Gevolgen

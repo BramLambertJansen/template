@@ -38,7 +38,7 @@ const REGISTER_CHECK = 'schaduw-register';
 export const ALTIJD_HARD = Object.freeze({
   voorvoegsels: Object.freeze(['R-AUTH-', 'R-ROL-']),
   ids: Object.freeze([
-    'R-WERK-09',
+    'R-WORK-09',
     'R-CODE-03',
     'R-TEST-02',
     'R-TEST-03',
@@ -54,11 +54,11 @@ export const ALTIJD_HARD = Object.freeze({
     'R-SEC-05',
     'R-SEC-06',
     'R-SEC-08',
-    'R-LAAG-08',
+    'R-LAYER-08',
     'R-CI-01',
     'R-CI-07',
     'R-REPO-02',
-    'R-PRINC-04',
+    'R-PRIN-04',
   ]),
 });
 

@@ -44,4 +44,4 @@ extra stap.
 - Een commitboodschap of notitie met code tussen backticks gaat in één Bash-aanroep door, in een heredoc met aangehaalde
   delimiter.
 - Een nieuwe heredoc-vorm die `tokenize` niet kent, valt terug op het huidige gedrag (toetsen), dus dicht.
-- Het regelboek verandert niet; R-ROL-11 noemt dit niet.
+- Het regelboek verandert niet; R-ROLE-11 noemt dit niet.

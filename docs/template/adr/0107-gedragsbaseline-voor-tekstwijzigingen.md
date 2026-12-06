@@ -25,7 +25,7 @@ meerdere modellen, is groot (L) en wacht op de meetgrond van ST-09.
    - `Beginstand:` de SHA van de merge-base en de stappen erop;
    - `Criterium:` per run een ja of nee, af te lezen aan het eindbericht of aan de gevraagde commando's.
 3. **Runs.** Drie runs zonder de wijziging en drie met. De hoofdsessie draait elke run als ad-hoc subagent: verse context,
-   alleen lezen (R-ROL-02), hetzelfde model voor alle zes runs. Eerst draaien de runs op de ongewijzigde tekst, daarna wordt
+   alleen lezen (R-ROLE-02), hetzelfde model voor alle zes runs. Eerst draaien de runs op de ongewijzigde tekst, daarna wordt
    de tekst gewijzigd, en daarna volgen de runs met. Zo begint ook dit bewijs met een fixture die op het oude faalt.
    Een run geeft de tekst die hij toetst (oud of nieuw) letterlijk in zijn opdracht mee, omdat agent- en skilldefinities bij
    de start van een sessie geladen worden. Alleen gedrag dat in het eindbericht of in de gekozen commando's zichtbaar is, past;
@@ -62,13 +62,13 @@ meerdere modellen, is groot (L) en wacht op de meetgrond van ST-09.
 ## Gevolgen
 
 - Een gedragsleerpunt kost zes subagent-runs in de sessie en een blok in de PR. Een PR zonder leerpunt merkt niets.
-- Aanvaard risico: de hoofdsessie schrijft fix, scenario en oordeel zelf; dat is geen onafhankelijk bewijs (R-ROL-05). De
+- Aanvaard risico: de hoofdsessie schrijft fix, scenario en oordeel zelf; dat is geen onafhankelijk bewijs (R-ROLE-05). De
   eigenaar toetst het bij de merge, zoals bij `geen test:` en `meting:`.
 - `geen test:` blijft voor een integratie- of e2e-test (0078 punt 2). Voor de drie teksttreden wordt het `baseline:` of
   `geen baseline: <reden>`.
 - Bouw-PR (na de merge): spec `gedragsbaseline` met AC's; `scripts/kit/leerpunt.mjs` leest en toetst `baseline:`,
   `geen baseline:` en het scenarioblok, en `sluitOordeel` telt een baseline als bewijs, met tests; de sectie Leerpunt in
   `.github/pull_request_template.md`; de sluitzin in `opleveren` stap 8 (Edit door de hoofdsessie met akkoord van de
-  eigenaar); een recept in `docs/operations/` met de opdrachttekst voor een run; R-WERK-13 in het regelboek.
+  eigenaar); een recept in `docs/operations/` met de opdrachttekst voor een run; R-WORK-13 in het regelboek.
 - Klaar als: de job `leerpunt-bewijs` keurt een correcte baseline-regel goed en weigert met een foutmelding: `baseline:` bij
   trede Check, `met 2/3`, `zonder 3/3`, een ontbrekend scenarioblok, en een diff zonder pad uit punt 1.

@@ -48,7 +48,7 @@ in de bouw-PR al een afspraak, geen guardtoets.
    vervallen-AC naast dat ADR. Het AC-id blijft staan (0080 punt 3) zolang de spec leeft; vervalt een hele template-spec,
    dan verhuizen haar levende AC's naar een levende spec en verdwijnt het document (R-CI-06).
 7. **Alleen hoofdsessie en architect zetten `gebouwd`.** De developer had alleen de route via `docs:status`; die verdwijnt
-   en komt niet terug als Edit (R-WERK-08).
+   en komt niet terug als Edit (R-WORK-08).
 
 ## Alternatieven
 

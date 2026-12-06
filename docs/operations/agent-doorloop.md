@@ -71,7 +71,7 @@ en de metingen van hoofdstukken, regelboek, specs, ADR's, rules, skills en opera
 nooit rood). `pnpm meting --trend` vergelijkt CI-rood en reviewrondes over de laatste tien gemergde PR's met
 de tien daarvoor (`scripts/kit/meting-trend.mjs`; leesbudget/AC-7).
 
-Controles in schaduw (R-PRINC-13, ADR 0106): `pnpm meting --schaduw [--branch <naam>] [--json]` geeft per regel van
+Controles in schaduw (R-PRIN-13, ADR 0106): `pnpm meting --schaduw [--branch <naam>] [--json]` geeft per regel van
 `.kit/schaduw.json` de treffers (meetregels `Schaduw`, `schaduwRegel` in `rails/hooks/lib/meting.mjs`), sleutels, sessies en
 de einddatum (`scripts/kit/meting-schaduw.mjs`); de andere tellingen negeren die regels. `pnpm ratchet` meldt treffers van
 een uitvoerder als `schaduw: <naam>: <treffer>` en drie dagen vóór `eind` `schaduw-termijn: <naam> loopt af op …`; na `eind`
@@ -288,7 +288,7 @@ reviewer; die leest het pakket met Read in plaats van losse `git log`/`git diff`
 niet-gecommitte wijziging staat er niet in en geeft een waarschuwing (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` punt 1d).
 Een commit na de goedkeuring die geen fix is, zoals het bijhalen van `main` of een roadmapvinkje, krijgt ook een
 fixdiff-review (`--sinds <goedgekeurde sha>`) vóór `pnpm pr:merge`, met de uitzonderingen uit
-`docs/operations/review-checklists.md`, "Werkwijze": daar volgt een volledige review van het geraakte deel (R-WERK-11).
+`docs/operations/review-checklists.md`, "Werkwijze": daar volgt een volledige review van het geraakte deel (R-WORK-11).
 
 Raakt de diff `db/`, `test/security/` of `e2e/`, dan geeft de hoofdsessie de reviewer de runneruitvoer of het CI-bewijs
 op de head mee (`pnpm test:db` voor `db/` en `test/security/`, `pnpm ui:check` voor `e2e/`; CI-bewijs via `pnpm pr:verify`).
@@ -336,7 +336,7 @@ is, toetst de reviewer.
   `(select app.current_user_id())` en expliciete SELECT/DELETE-grants aan `app_authenticated`. INSERT/UPDATE-grants
   zijn alleen per app-kolom toegestaan. Eenvoudige extra velden mogen text, integer/int, bigint, boolean, uuid of
   timestamptz zijn, eventueel met NOT NULL en een letterlijke default. Indexen bevatten alleen kolomnamen;
-  quoted objectnamen, expressies en andere SQL-vormen zijn kritiek werk (ADR 0062 punt 2, R-WERK-05): in een app eerst een besluit-PR. De vaste
+  quoted objectnamen, expressies en andere SQL-vormen zijn kritiek werk (ADR 0062 punt 2, R-WORK-05): in een app eerst een besluit-PR. De vaste
   verwijzing naar `better_auth."user" (id)` blijft toegestaan. Een retentionregistratie heeft precies de volgorde
   NO FORCE → één rij voor de nieuwe tabel → FORCE; losse of herhaalde toggles worden geweigerd. De mini-spec heeft de kop
   "Datawijzigingen (met grants)". Een geneste `CLAUDE.md` of `AGENTS.md` valt eruit. Een onbekend pad buiten `gates` en buiten `src/`, `docs/` en `db/` (zoals `.vscode/` of `.mcp.json`) valt eruit. De padtoets van het mergescript
@@ -446,10 +446,10 @@ formattering. De padcontrole volgt bij cp/mv/ln/install ook `-t` en `--target-di
 `git update-ref --stdin` (ook afgekort) wordt geweigerd omdat de te wijzigen refs niet in de opdracht staan.
 Dit sluit bekende omwegen; scripts in de repo en interpreters (`node -e`) blijven open, voor de hoofdsessie ook `curl -K <bestand>`, net als een kopie of link van gh onder een andere naam, of een zelfgeschreven uitvoerbaar bestand (bijvoorbeeld `cp /usr/bin/gh ./x; ./x …`); deze klasse komt samen met `node_modules/.bin` in een aparte rail-PR. Ook open voor de hoofdsessie: (a) een omhulsel met opties vóór gh (label, `@file`/`--input`, `gh alias`), (b) xargs met een long option of een cluster met waarde (`--arg-file F`, `-0a F`, `-rn 1`), waarvan de optiewaarde als commandowoord wordt gelezen, en (c) `coreutils --coreutils-prog=env`; (a) en (b) staan in `docs/roadmap.md`. Een grens die deze omwegen tegenhoudt, is er
 niet: de agent heeft de login van de eigenaar, dus GitHub houdt alleen een vergissing tegen (ruleset: een PR met groene checks;
-ADR 0093, R-ROL-10). Sandbox en CI blijven nodig voor niet-geclassificeerde programma's.
+ADR 0093, R-ROLE-10). Sandbox en CI blijven nodig voor niet-geclassificeerde programma's.
 
 Een `voorReview`-pad schrijft de developer niet (in onderhoudsmodus buiten `altijdVragen` wel, met melding); een ander
-gate-pad wel, met melding "noem het in de PR" (R-WERK-10).
+gate-pad wel, met melding "noem het in de PR" (R-WORK-10).
 Core kan uitsluitend in de template zelf worden ontwikkeld. App-uitbreidingen blijven via registratie en app-code
 lopen. Tests en bewaking houden hun bestaande bescherming.
 
@@ -461,7 +461,7 @@ Blokkeert het rolhek door een storing (ADR 0045 punt 3), dan meldt Claude Code e
 `rolhek:`-reden bij. Lezen (Read, Grep, Glob), een subagent starten en de eigenaar vragen werken nog; elk Bash-commando
 (ook `git status`), elke MCP-tool (ook uit `mcpLezen`) en elke schrijfactie niet, ook in subagents. De sessie meldt de
 foutregel als leerpunt (`gh issue create … --label leerpunt`, zodra Bash weer werkt; anders aan de eigenaar), vraagt de
-eigenaar en zet de hook nooit uit en omzeilt hem niet (R-PRINC-09). Bij het derde leerpunt hierover beslist de eigenaar.
+eigenaar en zet de hook nooit uit en omzeilt hem niet (R-PRIN-09). Bij het derde leerpunt hierover beslist de eigenaar.
 
 De bestaande runner start zijn eigen verse teststack; hiervoor hoeft de eigenaar geen dev-stack te starten.
 Zo draait hij (ADR 0044): `scripts/runner.sh` roept compose aan met vaste argumenten: alleen `compose.yaml`, een eigen
@@ -544,7 +544,7 @@ bevindingen hebben. Een rode, lopende of nog ontbrekende resultaatcheck geeft ge
 Met `--watch` maximaal 30 minuten wachten; een deadline is onvoltooid, daarna controleert de agent opnieuw.
 Een veranderende PR of werkmap vraagt nieuwe verificatie. Als bewijs telt alleen de uitvoer van `pr:verify` die de hoofdsessie
 zelf draaide, niet die van een subagent (ADR 0084 punt 5); dat is een procesregel die geen check
-afdwingt (R-ROL-05).
+afdwingt (R-ROLE-05).
 
 ### Als pr:verify niet start of de werkmap weigert
 
@@ -608,7 +608,7 @@ Een plaatshouder van de sandbox blokkeert de werkmap niet (ADR 0084 punt 2, ADR 
 volledig pad vanaf de wortel op de lijst; de lijst groeit alleen met eigenaarakkoord. De toets op effect en haar open lijst zijn
 vervallen (ADR 0091): `pr:verify` leest `<git-dir>/rolhek-effect` niet meer; de eigenaar verwijdert die map.
 
-Een agent zet geen PR-label (R-ROL-08). De ruleset eist de verplichte checks op de uiteindelijke head-SHA, geen goedkeuring;
+Een agent zet geen PR-label (R-ROLE-08). De ruleset eist de verplichte checks op de uiteindelijke head-SHA, geen goedkeuring;
 een label telt niet (R-CI-07).
 
 **`gebouwd` volgt uit de AC-dekking** (ADR 0104). Een AC is gebouwd als een testbestand zijn volledige id
@@ -656,7 +656,7 @@ onafhankelijke reviewer; wat dan per route volstaat, staat in framework §8. De 
   De hostbestanden in `rails/hooks/lib/runner-authority.mjs` en `scripts/runner.sh` zijn de enige controle vooraf: scripts,
   packagebestanden, compose en de configs van vite, vitest en playwright. De testbestanden zelf horen daar niet bij; die vraagt
   de agent juist te mogen toevoegen en draaien.
-- De hooks lezen de vertrouwde basis uit het anker van de stub-lader (R-ROL-09, `.claude/hooks/laden.mjs`) en doen geen
+- De hooks lezen de vertrouwde basis uit het anker van de stub-lader (R-ROLE-09, `.claude/hooks/laden.mjs`) en doen geen
   netwerkwerk; alleen buiten de lader (zonder `RAILS_ANKER`) valt een script terug op de lokale ref `origin/main`
   (`trustedBase` in `rails/hooks/lib/authority-context.mjs`). Het rolhek weigert elke andere
   manier om die ref of de remote `origin` te veranderen dan `git fetch origin` (`movesTrustedBase` in `rails/hooks/lib/rolhek.mjs`),

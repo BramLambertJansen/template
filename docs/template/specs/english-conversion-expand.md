@@ -51,7 +51,7 @@ and most future-proof for the framework and the template; the merge of this corr
 
 - D13 route: every part that adds a concept to `rails/hooks/lib/bilingual.mjs` is on a `besluit-pr` path, because
   `rails/hooks/**` is. That is deel A to J. Deel K adds no concept and touches only `scripts/kit/` (`eigenaar`) and
-  `test/`; it is on `eigenaar` paths and owner-merged. Every part stays full route and risk work (R-WERK-04).
+  `test/`; it is on `eigenaar` paths and owner-merged. Every part stays full route and risk work (R-WORK-04).
 - D14 security order: a role-gate refusal of an English form is on `main` before any script accepts that form, because
   the hooks load from `main` while scripts run from the working tree. Deel G is therefore two PRs: deel G, PR 1 (the
   role gate, AC-20) merges before deel G, PR 2 (the scripts, AC-19, AC-35 to AC-37). The same holds in every other
@@ -157,7 +157,7 @@ and most future-proof for the framework and the template; the merge of this corr
 | deel L | gaps of the phase 2 audit: the skill pointer of `check-schillen`, the facts line of `leespad-feiten`, environment names a person sets | risk map 1, 5, G1 | I, J |
 
 Merging is serial in the order A to L. After each merge the next open PR brings in `origin/main` with a merge commit,
-never a rebase (R-WERK-12), and gets a fixdiff review of the merge result (R-WERK-11). Deel F merges before any part
+never a rebase (R-WORK-12), and gets a fixdiff review of the merge result (R-WORK-11). Deel F merges before any part
 whose fixtures use an English config key, because the hooks read their code from `main`. Every part is on `main`
 before phase 3 starts. Files that several parts edit: `rails/hooks/lib/bilingual.mjs` (each part adds its concepts),
 `docs/glossary.md`, `.kit/rename-map.json` (state flips), `.kit/parser-keywords.json` (A, G), `rails/hooks/lib/rolhek.mjs`
@@ -166,13 +166,13 @@ before phase 3 starts. Files that several parts edit: `rails/hooks/lib/bilingual
 `scripts/kit/ac-toets.mjs` (C, D), `scripts/kit/check-docs.mjs` (C, D, F, K), `scripts/kit/rename-map.mjs` (G) and
 `docs/english-conversion.md`.
 
-Route and classification (R-WERK-02; the main session names it in each PR, the reviewer checks it):
+Route and classification (R-WORK-02; the main session names it in each PR, the reviewer checks it):
 
-- Every part is full route and risk work (R-WERK-04): it changes what a gate or the role gate accepts. A separate
+- Every part is full route and risk work (R-WORK-04): it changes what a gate or the role gate accepts. A separate
   tester writes the red tests first (T), against the current code or a stub with the final signature.
-- Parts A to J are on a `besluit-pr` path (D13): the owner reviews them in substance (R-ROL-05) and merges. Deel K is
+- Parts A to J are on a `besluit-pr` path (D13): the owner reviews them in substance (R-ROLE-05) and merges. Deel K is
   on `eigenaar` paths and is owner-merged (R-REPO-01).
-- Who writes what (R-WERK-10, R-ROL-01, R-ROL-02): the tester writes `test/**` and every fixture under
+- Who writes what (R-WORK-10, R-ROLE-01, R-ROLE-02): the tester writes `test/**` and every fixture under
   `test/scripts/fixtures/english-conversion/expand/`. The main session writes `rails/hooks/**`, `scripts/**` and
   `.kit/` (write `voorReview`, which the role gate refuses the developer), the protected Edit of deel I, and the docs of
   each part. No developer subagent is used for this spec.
@@ -786,7 +786,7 @@ Deel L — gaps of the phase 2 audit
 ## Raakt ook
 
 - Route: full route and risk work for every part; `besluit-pr` for parts A to J, `eigenaar` for deel K (D13). Separate
-  tester per part (R-WERK-04); the main session builds the modules (R-ROL-02).
+  tester per part (R-WORK-04); the main session builds the modules (R-ROLE-02).
 - `pnpm ratchet`: new strict channels `bilingual-table` (deel A) and `old-rids` (deel K, registered in
   `scripts/kit/ratchet.mjs`); each gets a line in `test/scripts/ratchet-modules-los.test.ts` (D17).
 - `docs/english-conversion.md`: phase 1 line names #1146; the G2 wording (D3), phase 2 bullet 3 (D5) and bullet 4 (D6,
@@ -807,7 +807,7 @@ Deel L — gaps of the phase 2 audit
   `scripts/kit/meting.mjs`, `scripts/kit/bewaking.mjs`, `rails/hooks/lib/meting.mjs`, `rails/hooks/lib/bilingual.mjs`,
   `.kit/rename-map.json`, `docs/glossary.md`, `docs/english-conversion.md` (the deel L line and the two shared bullets,
   D19), the tests of D17, and the English names next to the Dutch ones in `docs/operations/agent-doorloop.md` and
-  `docs/ENVIRONMENT.md` (R-WERK-15). The Dutch side of each pair lives in `bilingual.mjs`; the Dutch literals that stay in
+  `docs/ENVIRONMENT.md` (R-WORK-15). The Dutch side of each pair lives in `bilingual.mjs`; the Dutch literals that stay in
   the readers are in comments and messages, so their entries in `.kit/parser-keywords.json` stay valid; `node scripts/kit/parser-keywords.mjs --write` settles any entry the build moves.
 - Not touched: `.claude/settings.json`, `.claude/gates.json`, `.claude/hooks/**`, `.claude/skills/**`, `.github/**`,
   `package.json`, `scripts/kit/gates.mjs`, `.claude/decisions.json`.
@@ -837,13 +837,13 @@ Deel L — gaps of the phase 2 audit
 
 - Per part: the tester's red tests first, then the main session's module; `pnpm test:unit`, `pnpm ratchet`,
   `pnpm lint` green.
-- Deel A: this spec lands in an earlier commit of the deel A PR (R-WERK-07); `pnpm ratchet` shows AC-1 to AC-3 built.
+- Deel A: this spec lands in an earlier commit of the deel A PR (R-WORK-07); `pnpm ratchet` shows AC-1 to AC-3 built.
 - Each part: the PR body lists every reader it made bilingual with `file:line`, the tester's grep for further readers
   (parseArgs `options` keys, `argv[i] ===` and `includes` comparisons, `.sh` case arms for deel G), and the existing
   tests of the Dutch form that stay unchanged.
 - Deel G: PR 1 (AC-20) merges before PR 2 (AC-19, AC-35 to AC-37); PR 2 keeps a test that the role gate refuses
   `--allow-changes` wherever it refuses `--sta-wijzigingen-toe`.
-- Each PR after the first: fixdiff review after bringing in `origin/main` (R-WERK-11); each part ticks its line in
+- Each PR after the first: fixdiff review after bringing in `origin/main` (R-WORK-11); each part ticks its line in
   `docs/english-conversion.md` (D19).
 
 ## Open vragen

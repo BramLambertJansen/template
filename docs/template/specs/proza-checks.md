@@ -31,7 +31,7 @@ Lintregels en een check voor ontwikkelaars; geen gedrag in de app.
   `can()`; `no_plan()` is geweigerd; elke `set local role` telt, niet alleen `app_authenticated`.
 - Meldingen letterlijk:
   - `rails/route-guard`: "Elke schermroute in src/web/routes zet in createFileRoute(…)({ … }) `beforeLoad: guard('<permissie>')`,
-    met guard uit '#web/lib/session.ts' (R-WEB-01, R-UIT-03); uitzondering alleen login.tsx en uitnodiging.tsx."
+    met guard uit '#web/lib/session.ts' (R-WEB-01, R-EXC-03); uitzondering alleen login.tsx en uitnodiging.tsx."
   - `rails/router`: "Routes alleen als bestandsroute in src/web/routes (geen createRoute, createLazyRoute of
     createLazyFileRoute); createRouter zet defaultErrorComponent en een route zet errorComponent niet uit (R-WEB-01)."
   - `rails/web-globaal`: "Geen matchMedia, userAgent, isMobile of store-library in de web-zone: breakpoints in CSS,
@@ -44,7 +44,7 @@ Lintregels en een check voor ontwikkelaars; geen gedrag in de app.
 
 Lintfixtures in `test/rails/eslint-route.test.ts`; per fixture is de verzameling rail-meldingen precies één van
 `{'rails/route-guard'}`, `{'rails/router'}`, `{'rails/web-globaal'}` of leeg. Bereik: `rails/route-guard`
-`src/web/routes/**/*.{ts,tsx}` zonder `src/web/routes/login.tsx` en `src/web/routes/uitnodiging.tsx` (R-UIT-03); `rails/router`
+`src/web/routes/**/*.{ts,tsx}` zonder `src/web/routes/login.tsx` en `src/web/routes/uitnodiging.tsx` (R-EXC-03); `rails/router`
 `WEB` zonder `TESTS`; `rails/web-globaal` heel `WEB`, ook tests. Zonder ander pad staat een fixture in
 `src/web/routes/_app/x.tsx` (voorbeeld).
 
@@ -130,7 +130,7 @@ Lintfixtures in `test/rails/eslint-route.test.ts`; per fixture is de verzameling
 ## Buiten scope
 
 UI-state in de URL (R-WEB-01, niet syntactisch toetsbaar); de `unsafeCast`-telling en `.isLoading`/`.isError` uit hetzelfde
-roadmap-item; `AGENTS.md` regel "Geen globale store …" inkorten (eigen onderwerp, R-WERK-18); de CSRF-matrix en tabeltests uit R-TEST-05; het einde van een pgTAP-bestand (`finish()`, `rollback;`).
+roadmap-item; `AGENTS.md` regel "Geen globale store …" inkorten (eigen onderwerp, R-WORK-18); de CSRF-matrix en tabeltests uit R-TEST-05; het einde van een pgTAP-bestand (`finish()`, `rollback;`).
 
 ## Testplan
 

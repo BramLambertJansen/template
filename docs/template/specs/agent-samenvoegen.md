@@ -18,7 +18,7 @@ een eigenaarbesluit (AC-12, besluit B1).
   het rulesetscript; draait zelf geen terminalcommando's voor dit onderwerp.
 - **Hoofdsessie:** opent de PR onder het account van de eigenaar, wacht op de CI (`pnpm pr:verify <nr> --watch`) en draait dan
   `pnpm pr:merge <nr>`. Draait `scripts/github-ruleset.sh` alleen na akkoord van de eigenaar in de vraagprompt.
-- **Subagents:** geen push, PR of samenvoeging (ongewijzigd, R-ROL-12).
+- **Subagents:** geen push, PR of samenvoeging (ongewijzigd, R-ROLE-12).
 - **GitHub:** de ruleset op `main` eist een PR en groene verplichte checks, voor iedereen, zonder bypass. Tussen een vrij en een
   eigenaarpad maakt GitHub geen onderscheid meer; dat doet het mergescript (vangnet, geen grens).
 
@@ -131,7 +131,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   (c) `previous_filename` bestaat en precies één van `filename` en `previous_filename` een specpad is (een spec komt de map
   in of gaat eruit, ook bij `changes` 0 en `status` `renamed` of `copied`).
   Een hernoemde spec binnen de specmappen zonder wijziging (`changes` 0, geen `patch`) raakt hem niet. Elke status telt
-  even zwaar, ook terug naar `voorstel` en `gebouwd` naar `goedgekeurd` (R-WERK-08). Raakt er één de statusregel, dan is de
+  even zwaar, ook terug naar `voorstel` en `gebouwd` naar `goedgekeurd` (R-WORK-08). Raakt er één de statusregel, dan is de
   reden `wijzigt de statusregel van een spec (<hoogstens vijf paden>[, en <n> meer]): de eigenaar voegt samen`, met per
   bestand `filename`, ontdubbeld in de volgorde van de lijst, en volgt geen schrijfactie. De toets geldt in de template
   en in een app, naast de padtoets van AC-3 en uit dezelfde bestandenlijst (één keer gelezen); in de template is een spec
@@ -181,9 +181,9 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
 - Vervolg, niet in deze PR (het rolhek blijft erbuiten): commentaar dat de review van een code-eigenaar nog de grens noemt
   in `rails/hooks/rolhek.mjs`, `rails/hooks/lib/document-state.mjs`, `.github/workflows/leerpunt-bewijs.yml` en
   `test/scripts/github-ruleset.test.ts`.
-- `docs/framework.md`: R-REPO-01, R-REPO-02, R-CI-07, R-ROL-10, R-WERK-05, R-DOC-09 en stap 7 van §8; `AGENTS.md` (de regel
+- `docs/framework.md`: R-REPO-01, R-REPO-02, R-CI-07, R-ROLE-10, R-WORK-05, R-DOC-09 en stap 7 van §8; `AGENTS.md` (de regel
   over wie samenvoegt); `.claude/skills/opleveren/SKILL.md` (hoofdsessie met Edit, akkoord eigenaar);
-  `docs/operations/agent-doorloop.md`. R-WERK-12 wijzigt niet.
+  `docs/operations/agent-doorloop.md`. R-WORK-12 wijzigt niet.
 - `docs/nieuwe-app.md`: 4.1 (de let-op over de App), 6.2 (ruleset zonder review van een code-eigenaar, geen App, geen token),
   fase 10 (wat er nog niet is, en de regel "Later aanzetten" over `--bypass-beheerder`), "Een eigen beschermd pad" (in een app
   beschermt `besluit-pr` of `voorReview`).
@@ -208,10 +208,10 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   De verwachtingen gaan uit van de fixture `nieuw()` uit `test/rails/padtabel-kit` (met `onderhoud` en modus
   `niet-kritiek` of zonder, zoals de fixture is): de tester legt de werkelijke uitkomst per geval vast in de nieuwe tests,
   de hoofdsessie neemt die over in de oude.
-  Docs: de termen gate-pad en eigenaarpad in `docs/framework.md` (§8 met stap 7 en R-WERK-04, -08, -12, R-ROL-01, -08,
+  Docs: de termen gate-pad en eigenaarpad in `docs/framework.md` (§8 met stap 7 en R-WORK-04, -08, -12, R-ROLE-01, -08,
   R-DOC-09, §10 met R-REPO-01, -03, R-CI-07, §13), `AGENTS.md`, `.claude/rules/core.md` (spiegel van R-REPO-03), de
   skills, `docs/gouden-pad.md`, `docs/operations/agent-doorloop.md` en `docs/operations/recepten.md`; R-REPO-01, stap 7,
-  R-WERK-08, R-WERK-12, R-DOC-09 en AGENTS.md noemen daarbij de voorwaarde "geen statusregel van een spec". R-WERK-08 krijgt de zin dat ook terug
+  R-WORK-08, R-WORK-12, R-DOC-09 en AGENTS.md noemen daarbij de voorwaarde "geen statusregel van een spec". R-WORK-08 krijgt de zin dat ook terug
   naar `voorstel` in een app via de eigenaar gaat. Vervolg, niet in deze PR, omdat beide `besluit-pr` zijn en een eigen
   besluit-PR vragen: de woorden "beschermd pad" in de meldingen van het rolhek (`rails/hooks/**`) en de `merge`-zin in het
   `$comment` van `.claude/gates.json` (die noemt de specstatus nog niet). ADR 0093 wijzigt niet: besluit B1 staat in OV-5
@@ -229,7 +229,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
 
 ## Testplan
 
-Tests eerst (R-PRINC-04), door de tester (risicowerk). AC-1 en AC-2 als unit-tests op een pure functie
+Tests eerst (R-PRIN-04), door de tester (risicowerk). AC-1 en AC-2 als unit-tests op een pure functie
 `beschermdPad(pad, tabel, repo)` met de echte `.claude/gates.json`, een variant zonder `onderhoud`, en een `gates.app.json` met
 een rij `besluit-pr`, een rij `voorReview` en een rij `eigenaar`. AC-3 en AC-4 in `test/scripts/pr-merge-samenvoegen.test.ts`
 met een nep-API per endpoint: per reden geen schrijfactie, en bij succes een lege redenenlijst. AC-5 in de bestaande
