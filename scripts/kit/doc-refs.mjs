@@ -104,9 +104,9 @@ function plain(text) {
   const shielded = text.replace(CODESPAN, (span) => {
     const ticks = /^`+/.exec(span)?.[0].length ?? 1;
     spans.push(span.slice(ticks, span.length - ticks).replace(/^ (.*) $/, '$1'));
-    return `${String(spans.length - 1)}`;
+    return `\uE000${String(spans.length - 1)}\uE001`;
   });
-  return stripMarkup(shielded).replace(/(\d+)/g, (_, index) => spans[Number(index)] ?? '');
+  return stripMarkup(shielded).replace(/\uE000(\d+)\uE001/g, (_, index) => spans[Number(index)] ?? '');
 }
 
 /** The GitHub slug of a heading text that is already plain. @param {string} text */
@@ -330,48 +330,90 @@ function sourceHits(base, head) {
 /** @param {string} root @param {readonly string[]} args */
 function gitOut(root, args) {
   const r = spawnSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: root, maxBuffer: 1024 * 1024 * 1024 });
-  return { ok: r.status === 0, out: r.stdout ?? Buffer.alloc(0) };
+  return { ok: r.status === 0, out: r.stdout ?? Buffer.alloc(0), error: failure(r) };
 }
+
+/**
+ * Why a git call failed, or undefined when it succeeded (status !== 0 is an error, as in old-rids).
+ * @param {import('node:child_process').SpawnSyncReturns<Buffer>} r
+ */
+function failure(r) {
+  if (r.error !== undefined) return r.error.message;
+  if (r.status === 0) return undefined;
+  const stderr = (r.stderr ?? Buffer.alloc(0)).toString('utf8').trim();
+  return (stderr || `exit ${String(r.status)}`).split('\n')[0] ?? '';
+}
+
+/** One red hit for a side git could not read; the channel fails closed. @param {'base' | 'head'} side @param {string} why @returns {Violation} */
+const readError = (side, why) => ({
+  key: `doc-refs:unreadable-${side}`,
+  message: `doc-refs: cannot read the ${side}: ${why}`,
+});
 
 /** @param {Buffer} out */
 const nulList = (out) => out.toString('utf8').split('\0').filter(Boolean);
 
 /**
- * The markdown contents of a commit, read in one `git cat-file --batch`.
+ * The markdown contents of a commit, read in one `git cat-file --batch`. A failed call, a `missing` object or a
+ * truncated output is an error, never a skipped file.
  * @param {string} root @param {string} commit @param {readonly string[]} files
- * @returns {Map<string, string>}
+ * @returns {{ texts: Map<string, string>, error?: undefined } | { error: string }}
  */
 function commitTexts(root, commit, files) {
   const md = files.filter((file) => file.endsWith('.md') && !file.includes('\n'));
   const input = md.map((file) => `${commit}:${file}\n`).join('');
   const r = spawnSync('git', ['cat-file', '--batch'], { cwd: root, input, maxBuffer: 1024 * 1024 * 1024 });
+  const failed = failure(r);
+  if (failed !== undefined) return { error: `git cat-file: ${failed}` };
   /** @type {Map<string, string>} */
   const texts = new Map();
   const out = r.stdout ?? Buffer.alloc(0);
   let offset = 0;
   for (const file of md) {
     const end = out.indexOf(10, offset);
-    if (end < 0) break;
-    const size = Number(/ blob (\d+)$/.exec(out.toString('utf8', offset, end))?.[1] ?? -1);
+    if (end < 0) return { error: `git cat-file: output ends before ${file}` };
+    const header = out.toString('utf8', offset, end);
+    const size = Number(/ blob (\d+)$/.exec(header)?.[1] ?? -1);
     offset = end + 1;
-    if (size < 0) continue;
+    if (size < 0) return { error: `git cat-file: ${file}: ${header}` };
+    if (offset + size > out.length) return { error: `git cat-file: output of ${file} is truncated` };
     texts.set(file, out.toString('utf8', offset, offset + size));
     offset += size + 1;
   }
-  return texts;
+  return { texts };
 }
 
-/** @param {string} root @param {string} commit @returns {Tree} */
+/** @param {string} root @param {string} commit @returns {{ tree: Tree, error?: undefined } | { error: string }} */
 function baseTree(root, commit) {
-  const files = nulList(gitOut(root, ['ls-tree', '-r', '-z', '--name-only', commit]).out);
-  const texts = commitTexts(root, commit, files);
-  return makeTree([...texts.keys()], (file) => texts.get(file) ?? '');
+  const listed = gitOut(root, ['ls-tree', '-r', '-z', '--name-only', commit]);
+  if (listed.error !== undefined) return { error: `git ls-tree: ${listed.error}` };
+  const read = commitTexts(root, commit, nulList(listed.out));
+  if (read.error !== undefined) return { error: read.error };
+  const { texts } = read;
+  return { tree: makeTree([...texts.keys()], (file) => texts.get(file) ?? '') };
 }
 
-/** @param {string} root @returns {Tree} */
+/**
+ * The working tree. Files are read lazily, so an unreadable tracked file is reported through `failed()` after use.
+ * @param {string} root
+ * @returns {{ tree: Tree, failed: () => string | undefined, error?: undefined } | { error: string }}
+ */
 function headTree(root) {
-  const files = nulList(gitOut(root, ['ls-files', '-z']).out).filter((file) => existsSync(path.join(root, file)));
-  return makeTree(files, (file) => readFileSync(path.join(root, file), 'utf8'));
+  const listed = gitOut(root, ['ls-files', '-z']);
+  if (listed.error !== undefined) return { error: `git ls-files: ${listed.error}` };
+  const files = nulList(listed.out).filter((file) => existsSync(path.join(root, file)));
+  /** @type {string | undefined} */
+  let failed;
+  /** @param {string} file */
+  const read = (file) => {
+    try {
+      return readFileSync(path.join(root, file), 'utf8');
+    } catch (error) {
+      failed ??= `${file}: ${error instanceof Error ? error.message : String(error)}`;
+      return '';
+    }
+  };
+  return { tree: makeTree(files, read), failed: () => failed };
 }
 
 /**
@@ -386,8 +428,14 @@ export function docRefsViolations(root) {
   if (basis === null) return [];
   // No markdown file differs: every pair has the same candidates on both sides, so nothing can be red.
   if (gitOut(root, ['diff', '--quiet', basis, '--', '*.md']).ok) return [];
-  const before = candidatesOf(baseTree(root, basis));
-  const after = candidatesOf(headTree(root));
+  const base = baseTree(root, basis);
+  const head = headTree(root);
+  if (base.error !== undefined) return [readError('base', base.error)];
+  if (head.error !== undefined) return [readError('head', head.error)];
+  const before = candidatesOf(base.tree);
+  const after = candidatesOf(head.tree);
+  const failed = head.failed();
+  if (failed !== undefined) return [readError('head', failed)];
   /** @type {Map<string, Hit>} */
   const hits = new Map();
   for (const file of new Set([...before.keys(), ...after.keys()]))
