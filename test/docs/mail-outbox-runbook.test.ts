@@ -50,40 +50,46 @@ describe('docs/operations/mail-outbox.md (outbox/AC-28)', () => {
   test('outbox/AC-28: het runbook bestaat en heeft koppen voor vinden, herstellen en at-least-once', () => {
     const found = headings(load());
 
-    expect(found.some((heading) => /vind/i.test(heading)), `koppen: ${found.join(' | ')}`).toBe(true);
-    expect(found.some((heading) => /herstel/i.test(heading)), `koppen: ${found.join(' | ')}`).toBe(true);
+    // CHANGED (english-conversion-docs/AC-17): the headings are English; was /vind/i and /herstel/i.
+    expect(found.some((heading) => /\bfind/i.test(heading)), `koppen: ${found.join(' | ')}`).toBe(true);
+    expect(found.some((heading) => /repair/i.test(heading)), `koppen: ${found.join(' | ')}`).toBe(true);
     expect(found.some((heading) => /at-least-once/i.test(heading)), `koppen: ${found.join(' | ')}`).toBe(true);
   });
 
   test('outbox/AC-28: vinden: een mislukte uitnodiging staat als "mislukt" in de accountlijst', () => {
     const all = units(load());
 
-    expect(unitWith(all, /accountlijst|lijst met accounts/i, /mislukt/i)).toBeDefined();
+    // CHANGED (english-conversion-docs/AC-17): English key words; was /accountlijst|lijst met accounts/i and /mislukt/i.
+    expect(unitWith(all, /account list/i, /failed/i)).toBeDefined();
   });
 
   test('outbox/AC-28: herstellen: "Opnieuw uitnodigen" in het actiemenu van de rij', () => {
     const all = units(load());
 
-    expect(unitWith(all, /Opnieuw uitnodigen/, /actiemenu|menu/i)).toBeDefined();
+    // CHANGED (english-conversion-docs/AC-17): the UI string stays Dutch, the menu is English; was /actiemenu|menu/i.
+    expect(unitWith(all, /Opnieuw uitnodigen/, /action menu/i)).toBeDefined();
   });
 
   test('outbox/AC-28: SMTP-storing: wat de worker doet (nieuwe pogingen, daarna mislukt) en dat herstel van SMTP genoeg is om te blijven proberen', () => {
     const all = units(load());
 
-    expect(unitWith(all, /SMTP/i, /pogingen|opnieuw proberen/i)).toBeDefined();
+    // CHANGED (english-conversion-docs/AC-17): English key word; was /pogingen|opnieuw proberen/i.
+    expect(unitWith(all, /SMTP/i, /attempts/i)).toBeDefined();
   });
 
   test('outbox/AC-28: at-least-once: een mail kan twee keer gaan en alleen de nieuwste link werkt', () => {
     const all = units(load());
 
-    expect(unitWith(all, /at-least-once/i, /twee keer|dubbel/i)).toBeDefined();
-    expect(unitWith(all, /nieuwste link/i)).toBeDefined();
+    // CHANGED (english-conversion-docs/AC-17): English key words; was /twee keer|dubbel/i and /nieuwste link/i.
+    expect(unitWith(all, /at-least-once/i, /twice/i)).toBeDefined();
+    expect(unitWith(all, /newest link/i)).toBeDefined();
   });
 
   test('outbox/AC-28: SMTP_ERROR: de mailserver weigerde of was onbereikbaar', () => {
     const all = units(load());
 
-    const smtp = unitWith(all, /SMTP_ERROR/, /weiger|onbereikbaar/i);
+    // CHANGED (english-conversion-docs/AC-17): English key words; was /weiger|onbereikbaar/i.
+    const smtp = unitWith(all, /SMTP_ERROR/, /refused|unreachable/i);
 
     expect(smtp, 'geen eenheid die SMTP_ERROR uitlegt (weigerde of onbereikbaar)').toBeDefined();
     expectAbsent(smtp ?? '', /INTERNAL_ERROR/, { recognizes: ['INTERNAL_ERROR'] });
@@ -92,14 +98,16 @@ describe('docs/operations/mail-outbox.md (outbox/AC-28)', () => {
   test('outbox/AC-28: INTERNAL_ERROR: geen uitkomst, de mail kan wel zijn aangekomen; eerst de mailbox laten nakijken, dan opnieuw uitnodigen', () => {
     const all = units(load());
 
-    const internal = unitWith(all, /INTERNAL_ERROR/, /mailbox/i, /opnieuw uitnodigen/i);
+    // CHANGED (english-conversion-docs/AC-17): English key words; was /opnieuw uitnodigen/i, /nakijk|controleer|controle/i
+    // and /aangekomen|ontvangen|bezorgd/i.
+    const internal = unitWith(all, /INTERNAL_ERROR/, /mailbox/i, /invite again/i);
 
     expect(internal, 'geen eenheid die INTERNAL_ERROR uitlegt met de mailbox en opnieuw uitnodigen').toBeDefined();
-    expect(internal).toMatch(/nakijk|controleer|controle/i);
-    expect(internal).toMatch(/aangekomen|ontvangen|bezorgd/i);
+    expect(internal).toMatch(/checked|check/i);
+    expect(internal).toMatch(/arrived|received|delivered/i);
     expectAbsent(internal ?? '', /SMTP_ERROR/, { recognizes: ['SMTP_ERROR'] });
     // De volgorde: eerst de mailbox, dan opnieuw uitnodigen.
-    expect(internal?.search(/mailbox/i) ?? -1).toBeLessThan(internal?.search(/opnieuw uitnodigen/i) ?? -1);
+    expect(internal?.search(/mailbox/i) ?? -1).toBeLessThan(internal?.search(/invite again/i) ?? -1);
   });
 
   test('outbox/AC-28: de twee codes staan elk in een eigen eenheid (het verschil is uitgelegd, niet alleen genoemd)', () => {

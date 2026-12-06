@@ -1,6 +1,6 @@
 # Sandboxbewijs: `.claude/settings.json`
 
-Handmatige proef van de Claude Code-sandbox uit `.claude/settings.json:132` (roadmap stuk 5). De hoofdsessie draaide de
+Handmatige proef van de Claude Code-sandbox uit `.claude/settings.json:132` (roadmap fase 1, stuk 5). De hoofdsessie draaide de
 probes zelf, met toestemming van de eigenaar, en legde alleen vast of een actie lukte; geen inhoud. Een test in CI kan dit
 niet: de sandbox bestaat alleen in de agentsessie (`test/rails/sandbox-settings.test.ts` dekt de spiegel, niet de werking).
 
