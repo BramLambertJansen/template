@@ -155,3 +155,32 @@ describe('english-conversion-rulebook/AC-20: the rulebook sources against their 
     expect(orphans(['AGENTS.md.json'], exists)).toEqual([]);
   });
 });
+
+// Deel C (AC-11): AGENTS.md and CLAUDE.md. Their verbatim files list no Dutch unit: the quoted section names and the
+// code spans are not units the detector classes as Dutch, so the generic test above holds them to an empty list.
+const holdsHeading = (text: string, heading: string): boolean => text.split('\n').includes(heading);
+const holdsLineStart = (text: string, start: string): boolean => text.split('\n').some((line) => line.startsWith(start));
+const DUTCH_AGENTS = '## Werkafspraken\n\n- Begin met taakrelevante feiten (`node scripts/kit/feiten.mjs gates specs fase`)\n';
+
+describe('english-conversion-rulebook/AC-11: AGENTS.md and CLAUDE.md', () => {
+  test('english-conversion-rulebook/AC-11: AGENTS.md holds the heading and the first line of the working agreements', () => {
+    const agents = read(path.join(ROOT, 'AGENTS.md'));
+    expect(holdsHeading(agents, '## Working agreements')).toBe(true);
+    expect(holdsLineStart(agents, '- Start with task-relevant facts')).toBe(true);
+  });
+
+  test('english-conversion-rulebook/AC-11: the Dutch base of AGENTS.md fails the heading and line assertions', () => {
+    expect(holdsHeading(DUTCH_AGENTS, '## Working agreements')).toBe(false);
+    expect(holdsLineStart(DUTCH_AGENTS, '- Start with task-relevant facts')).toBe(false);
+  });
+
+  test('english-conversion-rulebook/AC-11: CLAUDE.md still holds the line @docs/app.md', () => {
+    expect(read(path.join(ROOT, 'CLAUDE.md')).split('\n')).toContain('@docs/app.md');
+  });
+
+  test('english-conversion-rulebook/AC-11: both verbatim files exist and list no Dutch unit', () => {
+    for (const name of ['AGENTS.md.json', 'CLAUDE.md.json']) {
+      expect(listed(read(path.join(VERBATIM, name))), name).toEqual([]);
+    }
+  });
+});
