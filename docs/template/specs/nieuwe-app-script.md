@@ -15,16 +15,16 @@ herstel en schrijft een resultaatbestand dat de agent leest; het playbook houdt 
 uitvoerbare proza. Leerpunt #571: poorten en `.env.local` gaan met de hand, `API_PORT`/`WEB_PORT` ontbreken in
 `.env.example`. Leerpunt #561: de agent ziet van bootstrap en doctor alleen "klaar", niet de uitslag.
 
-**Route en besluit.** Volledig en risicowerk (R-WERK-04): de `-s ours`-koppeling is na de push moeilijk te herstellen, en
+**Route en besluit.** Volledig en risicowerk (R-WORK-04): de `-s ours`-koppeling is na de push moeilijk te herstellen, en
 bouwstap 2 schrijft beveiligingsinstellingen met de `gh`-login van de eigenaar (vertrouwensgrens). Aparte tester vóór de
 developer. Twee bouwstappen (OV-1):
 
 - **Bouwstap 1** — geen kritiek werk: elk pad in "Raakt ook, bouwstap 1" heeft geen `besluit-pr` en geen `altijdVragen`
   (`scripts/**` en `.env.example` `voorReview`, `docs/nieuwe-app.md` `gate`, `test/**` `gate`; `feiten.mjs pad`).
   `scripts/kit/pr-merge.mjs` (`besluit-pr`, `.claude/gates.json`) raakt bouwstap 1 niet.
-- **Bouwstap 2** (`repo-instellingen`) — kritiek werk (R-WERK-05, bij twijfel kritiek: beveiligingsinstellingen van de
+- **Bouwstap 2** (`repo-instellingen`) — kritiek werk (R-WORK-05, bij twijfel kritiek: beveiligingsinstellingen van de
   repo). Eigen PR na bouwstap 1, met spec-review van de wijzigingen in deze spec, aparte tester, en de goedkeuring van de
-  eigenaar op de PR als besluit (R-REPO-02); in de template geen besluit-PR (R-WERK-05). `--controleer` toetst de vorm
+  eigenaar op de PR als besluit (R-REPO-02); in de template geen besluit-PR (R-WORK-05). `--controleer` toetst de vorm
   van ADR 0093 punt 2 met een eigen alleen-lezende module (OV-8); `scripts/kit/pr-merge.mjs` levert niets meer aan (sinds
   ADR 0093 geen `grensRedenen` of `REDEN_`-constanten).
 
@@ -48,7 +48,7 @@ eigen controle uit het playbook, niet in plaats daarvan.
 1. **Aanroep.** `node scripts/kit/nieuwe-app.mjs <deelcommando> [opties] [--dry-run]`. Statische imports alleen `node:`,
    zodat het bestand ook los werkt (OV-3); alleen `repo-instellingen --controleer` laadt een repomodule (werking 7,
    bouwstap 2).
-   Node-versie (R-WERK-25, OV-3): vóór de clone draait de agent het script alleen met de vastgezette versie uit `mise.toml`
+   Node-versie (R-WORK-25, OV-3): vóór de clone draait de agent het script alleen met de vastgezette versie uit `mise.toml`
    van `template.repository`@`main`: `~/.local/bin/mise exec node@<versie uit mise.toml> -- node ~/setup/nieuwe-app.mjs …`,
    nooit `mise exec node --` zonder versie; na de clone (4.3) alleen het exemplaar in de repo, zoals het hernoemscript:
    `~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs …`, en niet meer dat in `~/setup`. De uitzondering in de
@@ -334,7 +334,7 @@ en AC-5 en de 6.2-zin van AC-15.
   `scripts/check-github.mjs` (nieuw) uit roadmap ST-01 bestaat nog niet; wordt het gebouwd, dan importeert het
   `scripts/kit/ruleset-controle.mjs` (nieuw) met eigen teksten en deelt het de controle met `--controleer`, dat blijft.
   Het kan later de verwachting (bijvoorbeeld org-rulesets) als parameter meegeven; in deze bouwstap niet.
-- R-WERK-25 blijft ongewijzigd (OV-2, OV-3): de uitzondering voor Node met vastgezette versie bestaat al voor het
+- R-WORK-25 blijft ongewijzigd (OV-2, OV-3): de uitzondering voor Node met vastgezette versie bestaat al voor het
   hernoemscript en krijgt een tweede script.
 - Beschermde paden: `scripts/**` en `.env.example` (`voorReview`, eigenaarakkoord), `docs/nieuwe-app.md` en `test/**` (`gate`).
 - Niet geraakt: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permissietests — geen
@@ -379,7 +379,7 @@ Alle besloten door de eigenaar (vraagprompt): OV-1 t/m OV-7 op 2026-11-18, zoals
   `goedgekeurd` na de PR van bouwstap 1 en krijgt `gebouwd` pas na bouwstap 2. `kloon` (4.3) pas als een ronde laat zien
   dat 4.3 vaak faalt.
 - **OV-2** ✅ besloten 2026-11-18 — De agent draait alleen de deelcommando's; bootstrap, stack, push en ruleset blijven bij de
-  eigenaar. Geen ADR, geen wijziging van R-WERK-25.
+  eigenaar. Geen ADR, geen wijziging van R-WORK-25.
 - **OV-3** ✅ besloten 2026-11-18 — `START-NIEUWE-APP.md` stap 6 haalt het script op naar `~/setup`; vóór de clone draait de
   agent het met `mise exec node@<versie uit mise.toml van template/main> --`; de uitzondering in "Jij installeert geen
   toolchain" noemt het naast het hernoemscript (alleen Node, alleen de vastgezette versie); na 4.3 alleen het exemplaar in

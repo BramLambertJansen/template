@@ -32,10 +32,10 @@ const sessionList = z.object({
   items: z.array(
     z.object({
       id: z.string(),
-      apparaat: z.string(),
-      aangemaakt: z.string(),
-      laatstActief: z.string(),
-      huidig: z.boolean(),
+      device: z.string(),
+      createdAt: z.string(),
+      lastActiveAt: z.string(),
+      current: z.boolean(),
     }),
   ),
 });
@@ -60,24 +60,24 @@ describe('GET /api/me/sessions', () => {
 
     expect(response.status).toBe(200);
     expect(items).toHaveLength(2);
-    expect(items.filter((item) => item.huidig)).toHaveLength(1);
+    expect(items.filter((item) => item.current)).toHaveLength(1);
     for (const stored of await t.sessionsOf(userId)) expect(raw).not.toContain(stored.token);
     expect(raw).not.toMatch(/ipAddress|userAgent|token/i);
     for (const item of items) {
-      expect(Number.isNaN(Date.parse(item.aangemaakt))).toBe(false);
-      expect(Number.isNaN(Date.parse(item.laatstActief))).toBe(false);
+      expect(Number.isNaN(Date.parse(item.createdAt))).toBe(false);
+      expect(Number.isNaN(Date.parse(item.lastActiveAt))).toBe(false);
     }
   });
 
-  test('"huidig" is de sessie van de aanroeper: de andere browser ziet het omgekeerde', async () => {
+  test('"current" is de sessie van de aanroeper: de andere browser ziet het omgekeerde', async () => {
     const { browser, email } = await t.account('user');
     const other = await t.signIn(email);
 
     const mine = await listSessions(browser);
     const theirs = await listSessions(other);
 
-    expect(mine.find((item) => item.huidig)?.id).toBe(theirs.find((item) => !item.huidig)?.id);
-    expect(mine.find((item) => !item.huidig)?.id).toBe(theirs.find((item) => item.huidig)?.id);
+    expect(mine.find((item) => item.current)?.id).toBe(theirs.find((item) => !item.current)?.id);
+    expect(mine.find((item) => !item.current)?.id).toBe(theirs.find((item) => item.current)?.id);
   });
 
   test('apparaat komt uit de user-agent ("Firefox op Windows"); zonder user-agent "Onbekend apparaat"', async () => {
@@ -90,7 +90,7 @@ describe('GET /api/me/sessions', () => {
     expect(signIn.status).toBe(200);
     const bare = await t.signIn(email);
 
-    const devices = (await listSessions(bare)).map((item) => item.apparaat).sort();
+    const devices = (await listSessions(bare)).map((item) => item.device).sort();
 
     expect(devices).toStrictEqual(['Firefox op Windows', 'Onbekend apparaat', 'Onbekend apparaat']);
   });
@@ -105,7 +105,7 @@ describe('GET /api/me/sessions', () => {
     const items = await listSessions(browser);
 
     expect(items).toHaveLength(1);
-    expect(items[0]?.huidig).toBe(true);
+    expect(items[0]?.current).toBe(true);
   });
 
   test('anoniem: 401 UNAUTHENTICATED', async () => {
@@ -126,7 +126,7 @@ describe('DELETE /api/me/sessions/:id', () => {
   test('AC-6: een andere sessie beëindigen: weg uit de lijst en die browser krijgt 401; zelf nog ingelogd', async () => {
     const { browser, email } = await t.account('user');
     const other = await t.signIn(email);
-    const target = (await listSessions(browser)).find((item) => !item.huidig);
+    const target = (await listSessions(browser)).find((item) => !item.current);
 
     const response = await t.call(browser, `DELETE /api/me/sessions/${target?.id ?? ''}`);
 
@@ -140,7 +140,7 @@ describe('DELETE /api/me/sessions/:id', () => {
 
   test('de eigen sessie via DELETE: 400 VALIDATION en de sessie blijft werken', async () => {
     const { browser } = await t.account('user');
-    const own = (await listSessions(browser)).find((item) => item.huidig);
+    const own = (await listSessions(browser)).find((item) => item.current);
 
     const response = await t.call(browser, `DELETE /api/me/sessions/${own?.id ?? ''}`);
 
@@ -208,7 +208,7 @@ describe('POST /api/me/sessions/revoke-others', () => {
     expect((await browser.get('/api/me')).status).toBe(200);
     const items = await listSessions(browser);
     expect(items).toHaveLength(1);
-    expect(items[0]?.huidig).toBe(true);
+    expect(items[0]?.current).toBe(true);
   });
 
   test('raakt de sessies van andere accounts niet', async () => {
@@ -572,6 +572,6 @@ describe('change-password: regels die deel 1 nog niet dekt', () => {
     const items = await listSessions(browser);
 
     expect(items).toHaveLength(1);
-    expect(items[0]?.huidig).toBe(true);
+    expect(items[0]?.current).toBe(true);
   });
 });

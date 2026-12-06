@@ -17,7 +17,7 @@ function serverSays(status: number, body: unknown) {
 }
 
 const location = { href: '/admin/accounts' };
-const user = { id: 'u1', naam: 'Anna', email: 'anna@example.test', rol: 'user' } as const;
+const user = { id: 'u1', name: 'Anna', email: 'anna@example.test', role: 'user' } as const;
 
 async function outcome(permission: 'accounts:read' | 'me:read'): Promise<unknown> {
   try {
@@ -30,8 +30,8 @@ async function outcome(permission: 'accounts:read' | 'me:read'): Promise<unknown
 
 describe('session', () => {
   test('een admin krijgt /me alleen met MFA; een user telt met een password-sessie', () => {
-    expect(actorFromMe({ rol: 'admin' })).toStrictEqual({ role: 'admin', sessionStrength: 'mfa' });
-    expect(actorFromMe({ rol: 'user' })).toStrictEqual({ role: 'user', sessionStrength: 'password' });
+    expect(actorFromMe({ role: 'admin' })).toStrictEqual({ role: 'admin', sessionStrength: 'mfa' });
+    expect(actorFromMe({ role: 'user' })).toStrictEqual({ role: 'user', sessionStrength: 'password' });
   });
 
   test('accounts:read: een user krijgt ForbiddenError, een admin mag door', async () => {
@@ -39,7 +39,7 @@ describe('session', () => {
     expect(await outcome('accounts:read')).toBeInstanceOf(ForbiddenError);
     expect(server).toHaveBeenCalledWith('/api/me', expect.objectContaining({ method: 'GET' }));
 
-    serverSays(200, { ...user, rol: 'admin' });
+    serverSays(200, { ...user, role: 'admin' });
     expect(await outcome('accounts:read')).toBe('ok');
   });
 

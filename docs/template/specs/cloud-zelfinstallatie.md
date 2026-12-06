@@ -269,7 +269,7 @@ iets in te stellen.
 
 De uitslag van stap 0 en 1 staat in de PR vóór de samenvoeging: M3 en M6 kunnen punt 1 en 2 van het ontwerp wijzigen.
 
-Elke negatieve test faalt op de huidige code (R-PRINC-04).
+Elke negatieve test faalt op de huidige code (R-PRIN-04).
 
 ## Open vragen
 
@@ -290,5 +290,5 @@ OV-1 herzien (eigenaar, 25 november 2026): optie (b), na het incident met een om
   zonder akkoord. Op 19 november kwam mise eerder die dag wel in `/root/.local/bin` (F3); dat verschil is niet verklaard.
 - **OV-3** — Blijven `bubblewrap` en `socat` in het script nu de sessie zonder start? Aanbeveling: ja, niet-fataal (punt 3):
   de kooi (ADR 0072) heeft bubblewrap nodig en in de cache kost de stap niets.
-- **OV-4** — Komt hier een roadmap-item voor (R-PRINC-08)? Aanbeveling: ja, één item dat naar deze spec wijst; de
+- **OV-4** — Komt hier een roadmap-item voor (R-PRIN-08)? Aanbeveling: ja, één item dat naar deze spec wijst; de
   aanleiding is het incident van 19 november. De eigenaar kiest de plek.

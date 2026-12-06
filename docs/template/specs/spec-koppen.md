@@ -96,7 +96,7 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
 ## Raakt ook
 
 `scripts/kit/check-docs.mjs` (regel 23 in het kopcommentaar, `docsKrimp`, de exports), `docs/specs/_template.md`,
-`docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`, skill `spec` stap 1 en 2, R-WERK-07 en R-WERK-18 in
+`docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`, skill `spec` stap 1 en 2, R-WORK-07 en R-WORK-18 in
 `docs/framework.md`, `scripts/kit/gates.mjs` (beschrijving van `pnpm ratchet`), `test/rails/new-resource-spec-vorm.test.ts`
 als die het skelet toetst, een changelogfragment. De teksten die de regel noemen landen in dezelfde PR als de bouw.
 `MINI_KOPPEN` (regel 3, vijf koppen, alle mini-specs) blijft ongewijzigd naast `KOPPEN_MINI` (alleen nieuw of gewijzigd),
@@ -112,7 +112,7 @@ ingevuld.
 
 `test/rails/spec-koppen.test.ts`: per AC een tijdelijke git-repository met een `origin/main` (basis) en een werkmap (head),
 zoals `test/rails/ac-toets.test.ts`, en `docsKrimp` als ingang; AC-5 leest de drie sjablonen uit de repo. Per AC minstens
-één fout geval dat rood moet zijn (R-PRINC-04).
+één fout geval dat rood moet zijn (R-PRIN-04).
 
 ## Open vragen
 

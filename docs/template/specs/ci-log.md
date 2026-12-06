@@ -15,7 +15,7 @@ zonder de volledige log in de context (ADR 0102, leerpunt #679).
 - **Hoofdsessie:** draait `pnpm pr:log <nummer>` na een rode `pnpm pr:verify`, pas als het anker deze wijziging heeft (na de
   merge); de skill `opleveren` en de receptenkaart noemen het.
 - **Subagents:** krijgen een weigering van het rolhek; de hoofdsessie levert de uitslag aan.
-- **Tester:** schrijft vóór de bouw de tabeltest van het rolhek (risicowerk, R-WERK-04: een vertrouwensgrens, drempel A3).
+- **Tester:** schrijft vóór de bouw de tabeltest van het rolhek (risicowerk, R-WORK-04: een vertrouwensgrens, drempel A3).
 - **Eigenaar:** besluit via ADR 0102 en de merge; keurt in de PR de prompt voor de enige proef goed (zie Testplan, OV-3).
 
 ## Kopieer de vorm van
@@ -152,8 +152,8 @@ script importeert alleen `node:`-modules en bestanden uit `scripts/` en `rails/`
 - `test/rails/claude-sandbox-werkstraat.test.ts` en zijn fixture, `test/hooks/rolhek-aanvalscorpus.ts` en
   `test/hooks/rolhek-pr-merge.test.ts`: één kitscript erbij (R-TEST-02, reden: ADR 0102).
 - Beschermde paden: `.claude/settings.json`, `.claude/gates.json`, `.github/CODEOWNERS`, `rails/**`, `scripts/**`,
-  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, ADR's 0061, 0069 en 0102. Kritiek werk (R-WERK-05) en risicowerk
-  (R-WERK-04): tester vóór de bouw, spec, ADR, code en tests in één PR; de eigenaar keurt goed en merget.
+  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, ADR's 0061, 0069 en 0102. Kritiek werk (R-WORK-05) en risicowerk
+  (R-WORK-04): tester vóór de bouw, spec, ADR, code en tests in één PR; de eigenaar keurt goed en merget.
 
 ## Buiten scope
 

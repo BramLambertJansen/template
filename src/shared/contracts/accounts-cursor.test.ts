@@ -32,7 +32,7 @@ test('de reproductie uit #411 geeft overal true', () => {
   const naam = 'a' + '\u0001'.repeat(98) + 'b';
   const cursor = encodeCursor(['naam-az', naam, 'a'.repeat(32)]);
 
-  expect(renameInput.safeParse({ naam }).success).toBe(true);
+  expect(renameInput.safeParse({ name: naam }).success).toBe(true);
   expect(inviteInput.safeParse({ naam, email: 'fixture@example.test', rol: 'user' }).success).toBe(true);
   expect(accountsSearch.api.safeParse({ sort: 'naam-az', cursor }).success).toBe(true);
 });

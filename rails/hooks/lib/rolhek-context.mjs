@@ -170,7 +170,7 @@ export function rolhekContext(root, cwd) {
     // Leerpunt #887: een testbestand is pas bestaand als het op het anker of op origin/main staat.
     bestaand: opMain(root, basis?.sha ?? null),
     isDir: (/** @type {string} */ rel) => safe(() => statSync(path.join(root, rel)).isDirectory()),
-    // Een map als doel (rm -r, find -delete, cp -r): wat eronder staat, getrackt of nieuw en niet genegeerd (R-ROL-08).
+    // Een map als doel (rm -r, find -delete, cp -r): wat eronder staat, getrackt of nieuw en niet genegeerd (R-ROLE-08).
     files: (/** @type {string} */ rel) =>
       git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', rel === '' ? '.' : rel])
         .split('\0')

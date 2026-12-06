@@ -11,7 +11,7 @@ added against `main` uses an avoid term outside a code span.
 
 ## Frozen terms
 
-Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2).
+Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2; the docs terms from marker `(vervallen)` after a path on: confirmed with the merge of spec `docs/template/specs/english-conversion-docs.md`, D9).
 
 | Dutch | English |
 |---|---|
@@ -67,14 +67,6 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | spiegeling | mirror |
 | herijking | recalibration |
 | review findings `Leerpunt: ja` / `nee` | `Lesson: yes` / `no` |
-
-## Proposed terms
-
-Proposed in the phase 0 PR and in the PR of each part of `docs/template/specs/english-conversion-expand.md`; the owner
-confirms them with the merge. A term that is still open when its phase starts goes to the owner first.
-
-| Dutch | English |
-|---|---|
 | marker `(vervallen)` after a path | `(withdrawn)` |
 | `Vervallen door ADR <n> … Was: …` | `Withdrawn by ADR <n> … Was: …` |
 | ADR header `Wijzigt` / `Herziet` / `Vervangt` | `Changes` / `Revises` / `Supersedes` |
@@ -83,6 +75,25 @@ confirms them with the merge. A term that is still open when its phase starts go
 | `uit fase <n>` (roadmap) | `from phase <n>` |
 | `doorlopend` (roadmap) | `ongoing` |
 | `stand <datum>` (roadmap) | `as of <date>` |
+| stuk (roadmap) | part |
+| `Klaar als:` / `Gedaan:` / `Stand:` (roadmap) | `Done when:` / `Done:` / `State:` |
+| spec headings `Doel` / `Rollen en wie wat ziet` / `Datawijzigingen (met grants)` / `Routes en foutcodes` / `Koppeling` / `Kopieer de vorm van` / `Hergebruik en UX` / `Acceptatiecriteria` / `Randgevallen` / `Raakt ook` / `Buiten scope` / `Testplan` / `Open vragen` | `Goal` / `Roles and who sees what` / `Data changes (with grants)` / `Routes and error codes` / `Integration` / `Copy the shape of` / `Reuse and UX` / `Acceptance criteria` / `Edge cases` / `Also affects` / `Out of scope` / `Test plan` / `Open questions` |
+| spec front-matter key `sjabloon` | `template` |
+| marker `(nog niet gebouwd)` | `(not yet built)` |
+| marker `(vervallen)` | `(withdrawn)` |
+| fragment kinds `toegevoegd`, `gewijzigd`, `opgelost`, `verwijderd`, `documentatie` | `added`, `changed`, `fixed`, `removed`, `documentation` |
+| changelog heading `Bij een update` | `When updating` |
+| update note `eerst in een eigen PR` | `first in its own PR` |
+| recipe card columns `Taak`, `Lokaal`, cell `idem` | `Task`, `Local`, cell `same` |
+| README headings `Wat de app is`, `Rollen`, `Provider en host`, `Nieuwe app starten`, `Fundering`, `Eigen commando's en valkuilen` | `What the app is`, `Roles`, `Provider and host`, `Starting a new app`, `Foundation`, `Own commands and pitfalls` |
+
+## Proposed terms
+
+Proposed in the phase 0 PR and in the PR of each part of `docs/template/specs/english-conversion-expand.md`; the owner
+confirms them with the merge. A term that is still open when its phase starts goes to the owner first.
+
+| Dutch | English |
+|---|---|
 | PR section `## Leerpunt`, `trede`, `bewijs` | `## Lesson`, `step`, `evidence` |
 | `geen test:` / `meting:` / `baseline:` / `geen baseline:` | `no test:` / `metrics:` / `baseline:` / `no baseline:` |
 | `Prompt:` / `Beginstand:` / `Criterium:` | `Prompt:` / `Start state:` / `Criterion:` |
@@ -95,8 +106,6 @@ confirms them with the merge. A term that is still open when its phase starts go
 | metrics record event `Schaduw` | `Shadow` |
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
-| stuk (roadmap) | part |
-| `Klaar als:` / `Gedaan:` / `Stand:` (roadmap) | `Done when:` / `Done:` / `State:` |
 | `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |
 | `pnpm` scripts `meting`, `leespad`, `check:catalogus`, `check:schillen` | `metrics`, `reading-path`, `check:catalogue`, `check:shells` |
 | flags `--zonder-codeql`, `--datum`, `--alle` | `--without-codeql`, `--date`, `--all` |
@@ -106,21 +115,12 @@ confirms them with the merge. A term that is still open when its phase starts go
 | metric names `eigenaarberichten`, `beurten`, `prompts` | `ownerMessages`, `turns`, `permissionRequests` |
 | `me` contract fields `naam`, `rol`, `tweestap`, `apparaat`, `aangemaakt`, `laatstActief`, `huidig` | `name`, `role`, `twoFactor`, `device`, `createdAt`, `lastActiveAt`, `current` |
 | sort values `nieuwste`, `oudste`, `naam-az`, `naam-za` | `newest`, `oldest`, `name-asc`, `name-desc` |
-| spec headings `Doel` / `Rollen en wie wat ziet` / `Datawijzigingen (met grants)` / `Routes en foutcodes` / `Koppeling` / `Kopieer de vorm van` / `Hergebruik en UX` / `Acceptatiecriteria` / `Randgevallen` / `Raakt ook` / `Buiten scope` / `Testplan` / `Open vragen` | `Goal` / `Roles and who sees what` / `Data changes (with grants)` / `Routes and error codes` / `Integration` / `Copy the shape of` / `Reuse and UX` / `Acceptance criteria` / `Edge cases` / `Also affects` / `Out of scope` / `Test plan` / `Open questions` |
-| spec front-matter key `sjabloon` | `template` |
-| marker `(nog niet gebouwd)` | `(not yet built)` |
-| marker `(vervallen)` | `(withdrawn)` |
 | test comment `GEWIJZIGD` / `AC-tekst klopt` | `CHANGED` / `AC text holds` |
 | changelog fragment key `soort:` | `kind:` |
-| fragment kinds `toegevoegd`, `gewijzigd`, `opgelost`, `verwijderd`, `documentatie` | `added`, `changed`, `fixed`, `removed`, `documentation` |
-| changelog heading `Bij een update` | `When updating` |
-| update note `eerst in een eigen PR` | `first in its own PR` |
 | normen list target `geschrapt:` | `dropped:` |
-| recipe card columns `Taak`, `Lokaal`, cell `idem` | `Task`, `Local`, cell `same` |
 | refusal words `weigert`, `weigeren`, `verboden`, `dicht` | `refuses`, `refuse`, `forbidden`, `closed` |
 | claim words `zonder prompt`, `rolhek`, separators en, of | `without a prompt`, `role gate`, separators and, or |
 | golden-path heading `Een tweede schil` | `A second shell` |
-| README headings `Wat de app is`, `Rollen`, `Provider en host`, `Nieuwe app starten`, `Fundering`, `Eigen commando's en valkuilen` | `What the app is`, `Roles`, `Provider and host`, `Starting a new app`, `Foundation`, `Own commands and pitfalls` |
 | column `app.roles.beheer`, parameter `p_beheer` | `app.roles.counts_as_admin`, `p_counts_as_admin` |
 | functions `has_counted_beheer`, `roles_keep_one_beheer` | `has_counted_admin`, `roles_keep_one_admin` |
 | `.claude/gates.json` keys `testpaden`, `gegenereerd`, `migraties`, `mcpLezen`, `schrijfrecht`, `zelfladend` | `testPaths`, `generated`, `migrations`, `mcpReadOnly`, `writeAccess`, `selfLoading` |

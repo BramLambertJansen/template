@@ -233,7 +233,7 @@ describe('account-lifecycle: laatste geslaagde login', () => {
     const target = await setup.account('user', 'Login Niet Zelfbewerkbaar');
     const original = await lastLogin(target.userId);
     const response = await setup.call(target.browser, 'PATCH /api/me', {
-      naam: 'Andere Naam',
+      name: 'Andere Naam',
       lastLoginAt: HISTORICAL.toISOString(),
       deactivatedAt: null,
       sessionVersion: 99,

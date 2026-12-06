@@ -85,7 +85,7 @@ spec blijft `goedgekeurd` tot PR 2 en gaat daar naar `gebouwd`.
 **Werkstappen zonder AC** (eigenaarbesluit 2026-11-19: tekst, geen gedrag; de review toetst ze letterlijk).
 
 - *Regelboek, PR 2*, letterlijk in `docs/framework.md`:
-  - R-WERK-07: "en een AC-id verdwijnt nooit: een vervallen AC wordt `Vervallen door ADR <nummer> … Was: …`" wordt "en een
+  - R-WORK-07: "en een AC-id verdwijnt nooit: een vervallen AC wordt `Vervallen door ADR <nummer> … Was: …`" wordt "en een
     AC-id verdwijnt nooit binnen een levende spec: een vervallen AC wordt `Vervallen door ADR <nummer> … Was: …`; vervalt een
     hele template-spec, dan verhuizen eerst haar AC's met levende code of tests naar een levende spec en verdwijnt daarna het
     document (R-CI-06)".
@@ -239,7 +239,7 @@ Elk AC heeft een test met `vervallen-documenten-weg/AC-n` in de describe- of tes
 ## Open vragen
 
 - **OV-1 ✅ besloten** (eigenaar 2026-11-19: de aanbeveling) — Geldt de check ook in een app (`docs/specs/`, `docs/adr/`)? Aanbeveling: nee; R-CI-06 gaat alleen over
-  template-documenten, R-CI-05 laat een vervallen app-ADR staan, en een app kan nog een archiefmap hebben (R-ROL-08).
+  template-documenten, R-CI-05 laat een vervallen app-ADR staan, en een app kan nog een archiefmap hebben (R-ROLE-08).
 - **OV-2 ✅ besloten** (eigenaar 2026-11-19: de aanbeveling) — Andere tests met een fixture die een vervallen of vervangen
   document in een templatemap zet, krijgen een extra melding. Nagelopen: `test/rails/gebouwd-zonder-nummer.test.ts:260-261`
   en `test/rails/archief-spec-links.test.ts:37` filtern al (Werking). Aanbeveling: de bouw draait `pnpm test:unit`, filtert

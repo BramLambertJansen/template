@@ -11,8 +11,8 @@ past bij een app met een handvol accounts die een beheerder kent. Aanleiding voo
 (2026-11-23), app-behoefte: een app met veel gewone gebruikers kan niet elk vergeten wachtwoord via een beheerder laten lopen.
 De resetlink door een beheerder (spec [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md), ST-02) blijft daarnaast bestaan.
 
-**Vraagt eerst een besluit-PR**: herziening van ADR 0043 punt 3 en van R-AUTH-04 en R-UIT-03 (twee schermen zonder
-`can()`-guard erbij). Dit is auth in core: risicowerk met een aparte tester (R-WERK-04).
+**Vraagt eerst een besluit-PR**: herziening van ADR 0043 punt 3 en van R-AUTH-04 en R-EXC-03 (twee schermen zonder
+`can()`-guard erbij). Dit is auth in core: risicowerk met een aparte tester (R-WORK-04).
 
 **Standaard uit.** Een app zet het aan in haar compositie-root; een app die niets doet, gedraagt zich exact als nu.
 
@@ -47,7 +47,7 @@ De tokens zelf staan in `better_auth.verification`, zoals die van een uitnodigin
 
 ## Routes en foutcodes
 
-Geen route via `defineRoute`: beide paden zijn van Better Auth onder `/api/auth/*` (uitzondering R-UIT-02).
+Geen route via `defineRoute`: beide paden zijn van Better Auth onder `/api/auth/*` (uitzondering R-EXC-02).
 
 | Methode | Pad | Wie | Uitkomst |
 |---|---|---|---|
@@ -189,7 +189,7 @@ naar `/uitnodiging`), met is het herstel.
 
 ## Raakt ook
 
-- `docs/framework.md`: R-AUTH-04 (pad open met de schakelaar), R-UIT-03 (twee schermen), R-AUTH-05 (tokengeldigheid herstel).
+- `docs/framework.md`: R-AUTH-04 (pad open met de schakelaar), R-EXC-03 (twee schermen), R-AUTH-05 (tokengeldigheid herstel).
 - ADR 0043 punt 3 (besluit-PR) en de test per pad uit `disabledPaths`.
 - `check:secdef`, `db/tests/functies.sql`, `db/tests/rate_limits.sql`; `e2e/rate-limit.spec.ts` blijft groen.
 - De securitysuite: het pad is anoniem en komt in de lijst van paden zonder login met zijn eigen negatieve gevallen.

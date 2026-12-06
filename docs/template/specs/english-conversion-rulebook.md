@@ -35,8 +35,8 @@ Owner decisions (2026-12-05):
 Design decisions:
 
 - D4 parts: one PR per part, owner-merged (table below). Deel A (the B3 tool) merges first; deel B to G merge in any
-  order after it. Each later PR brings in `origin/main` with a merge commit, never a rebase (R-WERK-12), and gets a
-  fixdiff review of the merge result (R-WERK-11).
+  order after it. Each later PR brings in `origin/main` with a merge commit, never a rebase (R-WORK-12), and gets a
+  fixdiff review of the merge result (R-WORK-11).
 - D5 B3 is a strict channel `doc-refs` of `pnpm ratchet`, not an invariance kind. `pnpm gate:fast` runs the ratchet in
   CI (`.github/workflows/ci.yml:57`), while `check:invariance` runs only by hand, and the channel keeps guarding every
   heading rename after the conversion (phases 4 to 9 and in apps). It compares the merge-base with the working tree,
@@ -65,7 +65,7 @@ Design decisions:
   (`A4_MELDING`, `document-state.mjs:136`; R-CI-05, `docs/framework.md:239`). No check enforces that line
   (`rolhek.mjs:521-523`), but the rule holds: the main session makes the fix in an accepted ADR and adds `Herzien:
   <date>: reference to the translated heading "<English name>" updated; no change in decision`. A reference fix in an
-  approved spec is made by the main session as well (R-WERK-08: only architect and main session change an approved
+  approved spec is made by the main session as well (R-WORK-08: only architect and main session change an approved
   spec) and needs no revision line. Deel D's edit of
   `reviewer.md:14` is one protected Edit in another part's file; if deel E merges first, deel D edits the English line,
   otherwise deel E keeps D's line.
@@ -135,10 +135,10 @@ Design decisions:
 | deel F | skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`, `ontwerp-overnemen`, `security-review`, `spec` | B1–B4, G3 | A |
 | deel G | skill `opleveren` (read by six tests) | B1–B4, G3 | A |
 
-Route and classification (R-WERK-02; the main session names it in each PR, the reviewer checks it):
+Route and classification (R-WORK-02; the main session names it in each PR, the reviewer checks it):
 
-- Every part is full route and risk work (R-WERK-04): deel A changes a gate, and deel B to G rewrite the instructions
-  every agent follows. A whole-file translation is no limited fix (R-WERK-03). None is critical work: no phase 3 path
+- Every part is full route and risk work (R-WORK-04): deel A changes a gate, and deel B to G rewrite the instructions
+  every agent follows. A whole-file translation is no limited fix (R-WORK-03). None is critical work: no phase 3 path
   is `besluit-pr` (`.claude/gates.json:4-8`, `:14`). Every part is owner-merged (R-REPO-01).
 - Deel A: the tester writes the red tests first (T) against a stub with the final signatures; the main session builds
   `scripts/kit/doc-refs.mjs`.
@@ -148,7 +148,7 @@ Route and classification (R-WERK-02; the main session names it in each PR, the r
   scratch file and the main session applies it with Edit, with owner approval per change. The main session edits the
   existing tests of D14 (R-TEST-02); a tester per part writes the verbatim files of D15 and any new test, and checks
   that each changed assertion of the main session fails on a breaking English sample; the back-translator of D9 is a
-  separate read-only subagent (R-ROL-02); the reviewer reads base and head side by side.
+  separate read-only subagent (R-ROLE-02); the reviewer reads base and head side by side.
 
 Path facts (`node scripts/kit/feiten.mjs pad <pad>` and `.claude/gates.json`, at this spec):
 
@@ -338,8 +338,8 @@ Deel B — framework and rules
   subcommand. The label stays `leerpunt` (a code span, verbatim until phase 8). The heading and row-filter assertions
   are red on the Dutch base. Toets: `test/rails/opleveren-skill.test.ts`
 - **english-conversion-rulebook/AC-21** — Given `docs/framework.md` at the head, when the tests run, then the R-SEC-09
-  and R-ROL-12 lines each hold the English key words `lesson` and `cloud` and `PR` (the sentence "PR aanmaken in de
-  cloud" becomes key words, D14); exactly one line holds the code span `status: gebouwd`, it is the R-WERK-08 line,
+  and R-ROLE-12 lines each hold the English key words `lesson` and `cloud` and `PR` (the sentence "PR aanmaken in de
+  cloud" becomes key words, D14); exactly one line holds the code span `status: gebouwd`, it is the R-WORK-08 line,
   and the English key word `approved` follows within 160 characters; the absence assertion on the old build-PR
   sentence gets an English equivalent ("in a normal commit of the build PR") beside the Dutch one. Toets:
   `test/docs/cloud-pr-route.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
@@ -445,7 +445,7 @@ Deel G — skill `opleveren`
 
 ## Raakt ook
 
-- Route: full route and risk work for every part; owner merge; not critical work. A tester per part (R-WERK-04); the
+- Route: full route and risk work for every part; owner merge; not critical work. A tester per part (R-WORK-04); the
   main session edits the existing tests (D14).
 - `pnpm ratchet`: the new strict channel `doc-refs` (deel A), registered in `scripts/kit/ratchet.mjs` and in
   `test/scripts/ratchet-modules-los.test.ts` (D14).
@@ -513,7 +513,7 @@ Deel G — skill `opleveren`
 
 ## Testplan
 
-- Deel A: this spec lands in an earlier commit of the deel A PR or its own PR (R-WERK-07); the tester's red tests
+- Deel A: this spec lands in an earlier commit of the deel A PR or its own PR (R-WORK-07); the tester's red tests
   against a stub, then the module; `pnpm test:unit`, `pnpm ratchet`, `pnpm lint` green; `pnpm ratchet` on `main` shows
   no `doc-refs` hit.
 - Each translation part, in the PR body: the invariance output (D8); the G3 record (D9); the `pnpm check:language`
@@ -523,7 +523,7 @@ Deel G — skill `opleveren`
   that each heading or structure assertion keeps its matcher, that each former sentence assertion still pins a numbered
   point with its key words, and that each absence assertion has an English equivalent (A3, D14), and checks the "by
   hand" references of D7.
-- Each PR after the first: fixdiff review after bringing in `origin/main` (R-WERK-11); each part ticks its line in
+- Each PR after the first: fixdiff review after bringing in `origin/main` (R-WORK-11); each part ticks its line in
   `docs/english-conversion.md` (D16).
 
 ## Open vragen

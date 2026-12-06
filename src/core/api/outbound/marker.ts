@@ -3,7 +3,7 @@ import type { ActorRole, Actor, Tx, WithUser, WithUserOptions } from '../db/type
 
 // De markering (spec uitgaande-client, ADR 0077 punt 3): binnen een withUser-transactie en in afterCommit weigert de client
 // elke aanroep. createApp zet hem om de withUser-callback van elke route, route-effects om afterCommit; guardWithUser dekt
-// een withUser buiten een route. src/core/api/db verandert hiervoor niet (kritiek pad, R-WERK-05).
+// een withUser buiten een route. src/core/api/db verandert hiervoor niet (kritiek pad, R-WORK-05).
 const marker = new AsyncLocalStorage<true>();
 
 // Voert work uit onder de markering; ook wat work asynchroon start, erft hem.

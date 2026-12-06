@@ -5,14 +5,14 @@ Status: geaccepteerd
 Wijzigt [0054](0054-gebouwd-in-de-bouw-pr.md) punt 1, 3 en 5, [0080](0080-specarchief-en-bouwvorm.md) punt 4, 5 en 6,
 [0062](0062-spec-en-bouw-in-een-pr.md) punt 4, [0095](0095-gebouwd-zonder-pr-nummer.md) punt 1, 2, 3, 4, 5 en 7,
 [0046](0046-werkstraat-en-beslisroute.md) punt 5, 6 en 10 en [0089](0089-templateregime.md) punt 8; de
-regeltekst van R-WERK-07, R-WERK-08 en R-DOC-10 volgt in de bouw-PR (R-DOC-10). Drempel: A3 (de aanleiding van regel 6, 7 en
+regeltekst van R-WORK-07, R-WORK-08 en R-DOC-10 volgt in de bouw-PR (R-DOC-10). Drempel: A3 (de aanleiding van regel 6, 7 en
 14 van `check-docs` en van de roadmap-id-regel verandert, de melding `vergeten-gebouwd` vervalt) en A4. Overnameplan golf 4a
 ([§6](../../reviews/2026-11-18-overnameplan-agentic.md)); voorstel van de architect, de merge door de eigenaar is het besluit.
 
 ## Context
 
 Sinds 0095 zet de hoofdsessie of de architect `status: gebouwd` in een gewone commit van de bouw-PR. Wat overblijft: de
-developer mag die regel niet schrijven (R-WERK-08), dus vraagt elke bouw een handeling van een andere rol; vergeet de bouw-PR
+developer mag die regel niet schrijven (R-WORK-08), dus vraagt elke bouw een handeling van een andere rol; vergeet de bouw-PR
 hem, dan volgt een losse correctie (#761, #788); een vervolg-AC krijgt het merkteken
 `(nog niet gebouwd)` erbij en weer eraf; en de melding `vergeten-gebouwd` bestaat alleen omdat dit vergeten wordt (#756).
 
@@ -44,7 +44,7 @@ de boom en gebruikt git alleen voor de vergelijking met de merge-base die `check
 5. **Bestaande regels** `status: gebouwd`, met of zonder `# #<n>`, leest elke check als `goedgekeurd`. De bouw-PR zet ze in de
    template om in één mechanische commit; een app zet ze om wanneer ze wil, en een template-update maakt niets rood.
 6. **`vergeten-gebouwd` vervalt** met regel 18 en `gebouwd-zonder-nummer/AC-15`: er valt niets meer te vergeten.
-7. **Overgang.** Tot de bouw-PR gemerged is, gelden 0095 en R-WERK-08 zoals ze er staan.
+7. **Overgang.** Tot de bouw-PR gemerged is, gelden 0095 en R-WORK-08 zoals ze er staan.
 
 ## Alternatieven
 
@@ -60,18 +60,18 @@ de boom en gebruikt git alleen voor de vergelijking met de merge-base die `check
 
 - Geen statusregel, geen merkteken en geen status-PR meer: de developer bouwt een AC af met zijn test, de merge beslist. Meten
   zoals 0046 punt 36.
-- Controles nemen niet af (R-PRINC-10): de AC-dekking blijft, nu als ratchet tegen verlies; regel 14 toetst ook deels gebouwde
+- Controles nemen niet af (R-PRIN-10): de AC-dekking blijft, nu als ratchet tegen verlies; regel 14 toetst ook deels gebouwde
   specs; `check-docs` weigert meer (een nieuwe `gebouwd`-regel, een nieuw merkteken). Wat wegvalt: de expliciete claim "af"
   van een rol, en de melding die alleen daarvoor bestond.
 - Aanvaard risico: een spec waarvan één AC geen test krijgt, wordt niet rood maar blijft zichtbaar deels gebouwd (`feiten`,
   AC-tabel van de reviewer). Een test die een AC-id noemt zonder het gedrag te toetsen, telt mee, zoals nu (0095, Gevolgen).
 - Aanvaard risico: regel 14 kan op een deels gebouwde spec een pad buiten een AC-item melden dat nog komt; `(nieuw)` erachter.
-- Apps: na de template-update blijft hun `gebouwd` geldig als `goedgekeurd`; de besluit-PR (R-WERK-05) verandert niet.
+- Apps: na de template-update blijft hun `gebouwd` geldig als `goedgekeurd`; de besluit-PR (R-WORK-05) verandert niet.
 - **De bouw-PR bevat:** één gedeelde afleiding (voor `check-docs`, `check-roadmap`, `feiten` en het rolhek); per punt een test
   met een fixture die rood moet worden (AC verliest zijn test; nieuwe `status: gebouwd`; nieuw merkteken; spec wordt volledig
   gebouwd met roadmap-id zonder roadmapwijziging; dood pad buiten een AC-item van een deels gebouwde spec) en een die groen
   blijft (vervallen AC zonder test; dood pad in een niet-gebouwd AC-item; oude `gebouwd # #<n>`); geen merge-base geeft een
-  melding; `vergeten-gebouwd.mjs` en zijn test weg; de omzetting; R-WERK-07, R-WERK-08, R-DOC-10 en de skills en docs die
+  melding; `vergeten-gebouwd.mjs` en zijn test weg; de omzetting; R-WORK-07, R-WORK-08, R-DOC-10 en de skills en docs die
   `status: gebouwd` voorschrijven; nieuwe AC's in spec `gebouwd-zonder-nummer` (één levende spec per mechanisme).
 - **Klaar als:** geen spec in `docs/template/specs/` draagt `status: gebouwd` of het merkteken, `feiten specs` toont de
   afgeleide stand, en de genoemde fixtures staan groen in `pnpm test`.

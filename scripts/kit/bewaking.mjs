@@ -1,5 +1,5 @@
 // Bewaking zichtbaar (leerpunt #462, spec bewaking-zichtbaar): meldt in een Claude Code-sessie dat de projecthooks uit
-// .claude/settings.json niet draaien of de Bash-sandbox niet afschermt, zodat een sessie die niet claimt (R-WERK-23).
+// .claude/settings.json niet draaien of de Bash-sandbox niet afschermt, zodat een sessie die niet claimt (R-WORK-23).
 // Alleen ingebouwde Node-modules: feiten.mjs roept dit aan vóór de toolchaincontrole, ook zonder node_modules.
 import { accessSync, constants, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -29,7 +29,7 @@ export function bewakingMelding({ inClaudeCode, recenteMeting, buitenWerkmapSchr
   if (delen.length === 0) return null;
   return (
     `⚠ bewaking niet actief in deze sessie: ${delen.join('; ')}. Rolhek en werkstraat-hooks houden niets ` +
-    `tegen: claim ze niet (R-WERK-23); destructieve of overgenomen commando's alleen in de kooi (R-TOOL-03). Zie docs/ENVIRONMENT.md.`
+    `tegen: claim ze niet (R-WORK-23); destructieve of overgenomen commando's alleen in de kooi (R-TOOL-03). Zie docs/ENVIRONMENT.md.`
   );
 }
 

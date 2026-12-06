@@ -39,7 +39,7 @@ toch samen bij de merge.
 1. **Eén PR is de standaard.** Een of meer specs met een eigenaarstatus (nieuw, volledig of mini, of een inhoudelijke wijziging
    van een goedgekeurde spec) mogen samen met code, tests en docs in één PR. De merge door de eigenaar blijft het besluit
    (0046 punt 1); afwijzen blijft de PR sluiten.
-2. **Kritiek werk in een app eerst in een aparte besluit-PR (R-WERK-05); in de template in één PR (0090 punt 4):**
+2. **Kritiek werk in een app eerst in een aparte besluit-PR (R-WORK-05); in de template in één PR (0090 punt 4):**
    - elk ADR (nieuw, herschreven, vervangen of vervallen);
    - auth en gegevensisolatie: `src/core/api/auth/`, `src/core/api/db/`, `db/init/`, een migratie buiten het owner-tabelpatroon
      uit `new:resource`, en een gewijzigde of verwijderde migratie;

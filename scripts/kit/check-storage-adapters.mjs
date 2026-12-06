@@ -1,4 +1,4 @@
-// check-storage-adapters (spec bestandsopslag, deel A, files/AC-30; ADR 0060 punt 2; R-OPSL-01): elke opslagadapter die
+// check-storage-adapters (spec bestandsopslag, deel A, files/AC-30; ADR 0060 punt 2; R-STOR-01): elke opslagadapter die
 // via defineFileStorage( ontstaat, heeft een testbestand dat fileStorageContract (of fileStorageContractCases) uit
 // src/core/api/storage/testing.ts op precies die adapter draait. Statisch: de TypeScript-parser leest de bronnen, niets
 // wordt geladen of uitgevoerd. Gevolgd worden benoemde imports (ook als alias), heruitvoer (ook `export *`),

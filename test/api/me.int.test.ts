@@ -50,10 +50,10 @@ describe('GET /api/me', () => {
     expect(response.status).toBe(200);
     expect(await body(response)).toStrictEqual({
       id: userId,
-      naam: 'Gewone Gebruiker',
+      name: 'Gewone Gebruiker',
       email,
-      rol: 'user',
-      tweestap: false,
+      role: 'user',
+      twoFactor: false,
     });
   });
 
@@ -83,7 +83,7 @@ describe('GET /api/me', () => {
 
     const allowed = await browser.get('/api/me');
     expect(allowed.status).toBe(200);
-    expect(await body(allowed)).toMatchObject({ rol: 'admin' });
+    expect(await body(allowed)).toMatchObject({ role: 'admin' });
   });
 
   test('een sessie ouder dan 7 dagen: 401 en de sessie is ingetrokken (ADR 0041)', async () => {

@@ -51,9 +51,9 @@ bevestiging via het oude én het nieuwe adres (roadmap stuk 3e).
 
 | Methode | Pad | Permissie | Foutcodes |
 |---|---|---|---|
-| PATCH | `/api/me` `{ naam }` → `null` | `me:update` (`user`, `admin`) | `VALIDATION`, `UNAUTHENTICATED`, `MFA_REQUIRED` |
+| PATCH | `/api/me` `{ name }` → `null` | `me:update` (`user`, `admin`) | `VALIDATION`, `UNAUTHENTICATED`, `MFA_REQUIRED` |
 | POST | `/api/auth/change-password` `{ currentPassword, newPassword, revokeOtherSessions: true }` → `{ user }` | ingelogd; met TOTP `mfa` | `WRONG_PASSWORD`, `VALIDATION`, `MFA_REQUIRED`, `RATE_LIMITED` |
-| GET | `/api/me/sessions` → `{ items: [{ id, apparaat, aangemaakt, laatstActief, huidig }] }` | `me:read` | `UNAUTHENTICATED`, `MFA_REQUIRED` |
+| GET | `/api/me/sessions` → `{ items: [{ id, device, createdAt, lastActiveAt, current }] }` | `me:read` | `UNAUTHENTICATED`, `MFA_REQUIRED` |
 | DELETE | `/api/me/sessions/:id` → `null` | `me:update` | `NOT_FOUND`, `VALIDATION` |
 | POST | `/api/me/sessions/revoke-others` → `null` | `me:update` | — |
 | POST | `/api/auth/change-email` `{ newEmail }` (Better Auth) | ingelogd, verse sessie; met TOTP `mfa` | `VALIDATION`, `SESSION_NOT_FRESH`, `MFA_REQUIRED`, `RATE_LIMITED` |
@@ -63,7 +63,7 @@ bevestiging via het oude én het nieuwe adres (roadmap stuk 3e).
   (`internalAdapter.updateUser`), niet via `/update-user`: dat accepteert ook `image` en kent onze grenzen niet (OV-2).
 - **Wachtwoord** via `changePassword` (controleert het huidige; andere sessies intrekken is verplicht, framework §6); fouten via `authErrorCode`.
 - **Sessies** via eigen routes en `ctx.services.sessions` (`internalAdapter.listSessions`/`deleteSession`; `/list-sessions` stuurt tokens naar
-  de browser, OV-3). De lijst laat sessies ouder dan `SESSION_ABSOLUTE_SECONDS` weg (die weigert `authGateway.getSession` al). `apparaat`:
+  de browser, OV-3). De lijst laat sessies ouder dan `SESSION_ABSOLUTE_SECONDS` weg (die weigert `authGateway.getSession` al). `device`:
   korte omschrijving uit de user-agent ("Firefox op Windows"), parser zonder dependency.
 - **E-mail**: flow "change-email-confirmation": mail 1 naar het oude adres, daarna mail 2 naar het nieuwe; na stap 2 is het adres gewijzigd en
   `emailVerified` waar. De knop op `/email-bevestigen` POST naar `/api/me/email/bevestigen` (framework §6: GET-links bevestigen met een POST);
@@ -72,6 +72,14 @@ bevestiging via het oude én het nieuwe adres (roadmap stuk 3e).
   `EMAIL_LINK_INVALID` (niet `ALREADY_EXISTS`). Na stap 2 trekt de service de andere sessies in en mailt het oude adres (OV-7).
 - **Links zijn JWT's** (HS256, geheim van Better Auth) die elk één keer werken (spec `inloggat-dichten`, ADR 0075): een tweede bevestiging
   van dezelfde link geeft `EMAIL_LINK_INVALID`, dus link 1 stuurt mail 2 één keer. Intrekken kan niet; daarom een korte TTL (OV-5).
+
+## Koppeling
+
+n.v.t. — geen externe dienst; alleen Better Auth binnen de eigen API.
+
+## Kopieer de vorm van
+
+n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-pad.md` (accountbeheer).
 
 ## Hergebruik en UX
 
@@ -128,11 +136,17 @@ bevestiging via het oude én het nieuwe adres (roadmap stuk 3e).
   uitgenodigd account, dan 404 en geen mail; `/api/auth/verify-email` en `/api/auth/update-session` geven ook 404.
 - **eigen-account/AC-14** — Gegeven een gebruiker met TOTP en een sessie met sterkte `password`, wanneer hij `/change-password` of `/change-email`
   aanroept, dan `MFA_REQUIRED` en verandert er niets.
+- **eigen-account/AC-15** — Gegeven een ingelogde `user`, wanneer hij `GET /api/me` en `GET /api/me/sessions` opvraagt, dan heeft het antwoord
+  precies de Engelse sleutels `id`, `name`, `email`, `role`, `twoFactor` en per sessie `id`, `device`, `createdAt`, `lastActiveAt`, `current`
+  (ADR 0116, glossarium); en `PATCH /api/me` met `{ name }` slaagt, met de oude sleutel `{ naam }` faalt het met `VALIDATION` en blijft de naam
+  ongewijzigd (harde wissel, OV-10).
+  Toets: `test/api/me-english-fields.int.test.ts`
 
 ## Randgevallen
 
 | Situatie | Gedrag | Foutcode |
 |---|---|---|
+| Oude Nederlandse sleutel `naam` in `PATCH /api/me` (vóór ADR 0116) | geweigerd, geen alias (OV-10) | `VALIDATION` |
 | Naam leeg of > `MAX_NAME_LENGTH` | veldfout "Vul een naam in." / "Hooguit 100 tekens." | `VALIDATION` |
 | Nieuw wachtwoord < 12 of > 128 tekens | veldfout "Minstens 12 tekens." / "Hooguit 128 tekens." | `VALIDATION` |
 | Nieuw wachtwoord gelijk aan het huidige | toegestaan (Better Auth controleert het niet; OV-6) | — |
@@ -156,12 +170,16 @@ bevestiging via het oude én het nieuwe adres (roadmap stuk 3e).
 - Mutaties invalideren `me` en `me/sessions`; na een e-mailwijziging ook `accounts`.
 - **Beschermde paden:** nieuwe ADR (nummer via `feiten.mjs`) als aanvulling op ADR 0013 voor `changeEmail`, `disabledPaths` en hooks; framework §6:
   `session_strength` wordt niet meer "alleen in de after-hook op 2FA-verificatie" gezet, maar ook overgenomen bij `/change-password`.
+- **Engelse veldnamen (ADR 0116, OV-10):** `src/api/routes/me.ts`, de web (`src/web/features/account/`, `src/web/lib/session.ts`,
+  `src/web/features/layout/app-layout.tsx`, `src/web/dev/queries.ts`), tests met handgemaakte `/api/me`-antwoorden, e2e en
+  `test/security/` volgen het contract in dezelfde PR; een changelogfragment met "Bij een update" noemt de oude en nieuwe namen voor eigen callers van een app.
 - **Sessietoken in JSON:** `authGateway.handler` haalt elke `token` uit JSON-antwoorden van `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
 
 ## Buiten scope
 
 Profielfoto (`image`), account zelf verwijderen (`/delete-user` blijft dicht), TOTP zelf aan- of uitzetten voor `user`, "wachtwoord vergeten",
-IP per sessie (OV-3), mail bij een nieuwe login.
+IP per sessie (OV-3), mail bij een nieuwe login. Engels maken van `stap`, het pad `/me/email/bevestigen` en de exportvelden (`exportKern`,
+volgt `app.export_me()`): een later item onder "API contracts" in `docs/english-conversion.md` (eigenaar, 2026-12-06).
 
 ## Testplan
 
@@ -171,12 +189,12 @@ IP per sessie (OV-3), mail bij een nieuwe login.
 - **Integratie (`pnpm test:db`):** eigen routes: per verboden situatie (anoniem, admin zonder MFA) en ongeldige input; sessie van een ander →
   `NOT_FOUND`; eigen sessie via `DELETE` → `VALIDATION`; sessie ouder dan 7 dagen niet in de lijst; AC-12, AC-13 (elk nieuw dicht pad 404) en
   AC-14; na `change-password` sterkte en `createdAt` gelijk aan de oude, geen `token`; bezet adres: alleen de neutrale mail; adres tussendoor
-  bezet → `EMAIL_LINK_INVALID`.
+  bezet → `EMAIL_LINK_INVALID`; AC-15 (Engelse sleutels, oude sleutel `naam` → `VALIDATION`) in `test/api/me-english-fields.int.test.ts`.
 - **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-1 t/m AC-11 (mails uit Mailpit); axe op 375 en 1280 px voor `/account` (ook met open
   `ConfirmDialog`) en `/email-bevestigen`. Better Auth telt per IP en pad (lokaal één IP): `/sign-in/*`, `/change-password` en `/change-email`
   hebben 3 per 10 s; tests op die paden draaien serieel, de rest logt in via de dev-login (server-side, geen limiet), anders flakken ze.
 
-## Open vragen voor de eigenaar
+## Open vragen
 
 - **OV-1** — Pad en naam van het scherm: `/account` met titel "Mijn account"? Aanbeveling: ja, kort en in lijn met het profielmenu.
 - **OV-2** — Naam via `PATCH /api/me` (`/update-user` dicht) of via `/update-user`? Aanbeveling: eigen route (zod, `limits.ts`, geen `image`).
@@ -190,3 +208,6 @@ IP per sessie (OV-3), mail bij een nieuwe login.
   Aanbeveling: beide overnemen; met een nieuwe `createdAt` verlengt elke wachtwoordwijziging een MFA-sessie (absoluut 7 dagen, `freshAge`).
 - **OV-9** — Bezet adres: tijd gelijktrekken door ook dan een (neutrale) mail naar het oude adres te sturen, of geen mail (zoals Better Auth)?
   Aanbeveling: neutrale mail; zonder mail is een bezet adres meetbaar sneller (enumeratie), en zo ziet de eigenaar ook de poging.
+- **OV-10** — Engelse veldnamen van `/api/me` en `/api/me/sessions` (ADR 0116): accepteert de API de oude Nederlandse sleutels een tijd mee?
+  Besluit eigenaar (2026-12-06): nee, harde wissel. SPA en API gaan samen mee en uitvoervelden kunnen onder `.strict()` niet dubbel; eigen
+  callers van een app volgen de update-stap in het changelogfragment.

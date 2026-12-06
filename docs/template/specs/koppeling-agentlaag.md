@@ -201,7 +201,7 @@ n.v.t. — geen scherm.
 - Leesbudget: `AGENTS.md` en `CLAUDE.md` niets (89 %). `pnpm leespad`: nieuwe-feature (78 van 88 KB; architect.md en gouden pad)
   en review (28,7 van 34 KB; reviewer.md) blijven onder de drempel; de skill zit in geen scenario; `koppelingen` staat in de
   agents alleen in proza, dus de feitenmeting groeit niet.
-- Docs (R-WERK-15): `docs/README.md` een rij naar de skill; `CHANGELOG.md` onder Toegevoegd met "Wat verandert voor een app";
+- Docs (R-WORK-15): `docs/README.md` een rij naar de skill; `CHANGELOG.md` onder Toegevoegd met "Wat verandert voor een app";
   `docs/roadmap.md` ST-15 "Gebouwd:" + "agentlaag (spec koppeling-agentlaag)", niet afvinken. Framework en rules: niets.
 
 ## Buiten scope

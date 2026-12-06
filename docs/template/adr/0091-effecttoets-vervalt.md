@@ -55,9 +55,9 @@ Sinds ADR 0089 eist GitHub de review van een code-eigenaar op elk beschermd pad.
 - Aanvaard risico: een subagent die de toets vooraf omzeilt (een interpreter of eigen script, een programma dat de toets niet
   als schrijvend kent, een pad dat pas bij uitvoeren bekend is, een achtergrondproces) valt niet meer automatisch op. Op een
   beschermd pad houdt de review van de code-eigenaar de merge tegen. In app-code onder `src/` buiten `src/core` en in gewone
-  docs ziet alleen de review van de diff het nog (R-WERK-11).
+  docs ziet alleen de review van de diff het nog (R-WORK-11).
 - De map `rolhek-effect` in de git-map van een bestaande checkout heeft geen functie meer; de eigenaar verwijdert haar.
-- R-ROL-09, R-ROL-10, R-ROL-11 en R-REPO-01 volgen dit ADR; de plaatshouders staan in [spec sandbox-plaatshouders](../specs/sandbox-plaatshouders.md).
+- R-ROLE-09, R-ROLE-10, R-ROLE-11 en R-REPO-01 volgen dit ADR; de plaatshouders staan in [spec sandbox-plaatshouders](../specs/sandbox-plaatshouders.md).
 - Acceptatiecriteria van gebouwde specs die de toets op effect als middel noemen, vervallen voor dat deel:
   `samenhang-checks-rollen` AC-4 (weigering "via de toets op effect"; de weigering vooraf blijft), `bewaking-zichtbaar` (de
   melding noemt de toets op effect niet meer) en `specarchief-en-bouwvorm` (de archieftoets achteraf).

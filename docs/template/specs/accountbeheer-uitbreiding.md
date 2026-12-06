@@ -85,7 +85,7 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
   Resetmail in core naast de mails van e-mailwijziging (`src/core/api/mail/`, via `createMailing` met `appName`); zonder `sendMail` geeft de tak
   met credential een fout, geen terugval op de uitnodiging. Bij gebruik trekt `revokeSessionsOnPasswordReset` de sessies in, en een after-hook op
   `/reset-password` voor een account dat al een credential had, hoogt `session_version` op met een update op de pool van `auth_service`
-  (zoals intrekken; Better Auth-rijen vallen onder `src/core/api/auth`, R-LAAG-05; geen migratie) (eigenaar, 26 november 2026), zodat een inlogpoging die met het oude wachtwoord begon (snapshot van ADR 0052) vervalt. Een reset wijzigt alleen het
+  (zoals intrekken; Better Auth-rijen vallen onder `src/core/api/auth`, R-LAYER-05; geen migratie) (eigenaar, 26 november 2026), zodat een inlogpoging die met het oude wachtwoord begon (snapshot van ADR 0052) vervalt. Een reset wijzigt alleen het
   wachtwoord: TOTP en herstelcodes blijven, inloggen vraagt daarna nog steeds de tweede stap.
   Volgorde in de route zoals `reinviteRoute`: status uit `app.accounts`, auditregel `core.account.reset_link` in de route-transactie, dan
   `services.invitations.sendResetLink(id)`: tokens weg vóór de commit; daarna `app.enqueue_mail('core.password_reset', id)` en de worker maakt de link en verstuurt (mail-outbox, deel D). `:id` via `accountIdInput`.
@@ -110,17 +110,25 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
   (bijvoorbeeld de poginglimiet), dan is die geldige code tot het einde van de TTL onbruikbaar (aanvaard).
   Web: `enableTotp` geeft `{ totpURI, backupCodes }`; de codes staan alleen in de state van het component (geen opslag) tot na de eerste juiste
   TOTP-code; dan het scherm "Herstelcodes"; "Ik heb ze bewaard" roept de bestaande afronding aan (doorgaan naar de app). `GET /api/me`
-  krijgt het veld `tweestap` (boolean, uit `twoFactorEnabled` van de sessiegebruiker); de sectie "Herstelcodes" op `/account` staat er
-  alleen bij `tweestap: true`, ongeacht de rol (eigenaar, 26 november 2026). Op `/account`
+  krijgt het veld `twoFactor` (boolean, uit `twoFactorEnabled` van de sessiegebruiker); de sectie "Herstelcodes" op `/account` staat er
+  alleen bij `twoFactor: true`, ongeacht de rol (eigenaar, 26 november 2026). Op `/account`
   vervangt de lijst na "Nieuwe herstelcodes maken" het formulier in de sectie; na "Ik heb ze bewaard" komt het formulier terug. `authErrorCode`
   stap `verifyBackupCode`, zoals `verifyTotp`: `INVALID_TWO_FACTOR_COOKIE` → `UNAUTHENTICATED` (terug naar inloggen), elke andere fout →
   `INVALID_BACKUP_CODE`; stap `generateBackupCodes`: `INVALID_PASSWORD` → `WRONG_PASSWORD`, `MFA_REQUIRED` blijft.
+
+## Koppeling
+
+n.v.t. — geen externe dienst; alleen Better Auth binnen de eigen API.
+
+## Kopieer de vorm van
+
+n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-pad.md` (accountbeheer).
 
 ## Hergebruik en UX
 
 - **Bestaande componenten:** `Table`, `DropdownMenu` (menu "Acties" per rij), `ConfirmDialog` (blokkeren, uitnodiging intrekken, resetlink),
   `Notice`, `Form`/`FormField`, `Input`, `Button`, `Section`, `CenteredCard`; het resetscherm is de uitnodigingspagina zelf: `/uitnodiging?token=…&soort=reset` (eigenaar, 26 november 2026: geen nieuwe
-  publieke route, R-UIT-03 blijft ongewijzigd). Het search-schema van `/uitnodiging` krijgt `soort: 'uitnodiging' | 'reset'` (standaard
+  publieke route, R-EXC-03 blijft ongewijzigd). Het search-schema van `/uitnodiging` krijgt `soort: 'uitnodiging' | 'reset'` (standaard
   `uitnodiging`); titel, foutcode en melding na gelukt volgen `soort`, ook bij een ontbrekend token. Een token van de ene soort werkt technisch op
   het andere scherm (hetzelfde Better Auth-token); alleen tekst en foutcode verschillen.
 - **Staten per scherm:** acties: dialoog open, bezig (`busy`, sluiten geblokkeerd), gelukt (dialoog dicht, `Notice` boven de tabel), fout (`Notice` in de dialoog).
@@ -183,9 +191,9 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
 - **accounts/AC-26** — Gegeven een gebruiker met herstelcodes, wanneer hij met een herstelcode inlogt, dan is `last_login_at` bijgewerkt zoals na
   TOTP; is zijn `session_version` na de wachtwoordstap verhoogd, dan `UNAUTHENTICATED` en geen sessie; is zijn account na de wachtwoordstap
   gedeactiveerd, dan `ACCOUNT_DEACTIVATED` en geen sessie (ADR 0052). Toets: `test/auth/backup-codes.int.test.ts` (nieuw)
-- **accounts/AC-27** — Gegeven een ingelogde gebruiker, wanneer hij `GET /api/me` opvraagt, dan is `tweestap` `true` met TOTP en `false` zonder,
-  ook voor een `user` zonder beheerrol; en `/account` toont de sectie "Herstelcodes" alleen bij `tweestap: true`.
-  Toets: `test/api/me-tweestap.int.test.ts` (nieuw), `src/web/account-herstelcodes.test.tsx` (nieuw)
+- **accounts/AC-27** — Gegeven een ingelogde gebruiker, wanneer hij `GET /api/me` opvraagt, dan is `twoFactor` `true` met TOTP en `false` zonder,
+  ook voor een `user` zonder beheerrol; en `/account` toont de sectie "Herstelcodes" alleen bij `twoFactor: true`.
+  Toets: `test/api/me-tweestap.int.test.ts`, `src/web/account-herstelcodes.test.tsx`
 
 ## Randgevallen
 
@@ -212,7 +220,7 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
 ## Raakt ook
 
 - `src/shared/permissions.ts`: `accounts:manage` (OV-2); foutcodes `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `RESET_LINK_INVALID`,
-  `INVALID_BACKUP_CODE` met teksten; `RESET_LINK_TTL_SECONDS` in `src/core/shared/limits.ts`; contract `meOutput` krijgt `tweestap` (AC-27); contract `accountItem.status` krijgt `geblokkeerd`
+  `INVALID_BACKUP_CODE` met teksten; `RESET_LINK_TTL_SECONDS` in `src/core/shared/limits.ts`; contract `meOutput` krijgt `twoFactor` (AC-27); contract `accountItem.status` krijgt `geblokkeerd`
   (raakt spec [lijstpagina](lijstpagina.md), filter "Status").
 - `src/core/api/auth` (options, `auth.ts`: `getSession` controleert `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/api/services.ts`
   (vertaling van de nieuwe fouten), resetmail in `src/core/api/mail/` (snapshot van de layout-test), search-schema van `/uitnodiging` (`soort`) en
@@ -255,7 +263,7 @@ aantal resterende herstelcodes tonen (`/view-backup-codes` is alleen server-side
 - **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-11 t/m AC-18, mails uit Mailpit; axe op 375 en 1280 px voor accounts (met open menu en elke
   `ConfirmDialog`), herstelcodes tonen, `/account` sectie Herstelcodes, `/uitnodiging?soort=reset` en het herstelcodescherm bij inloggen.
 
-## Open vragen voor de eigenaar
+## Open vragen
 
 Alle zeven besloten volgens de aanbeveling (eigenaar, 23 november 2026); OV-1, OV-5, OV-6, OV-7 en het blokkeerdeel van OV-2 (`accounts:manage`) zijn al gebouwd.
 

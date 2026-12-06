@@ -16,7 +16,7 @@ Geen wijziging: geen route, permissie of scherm verandert. Het gedrag van de dra
 ## Ontwerp
 
 - **Nu.** `src/api/server.ts` (app-zone, 63 regels) leest `env()`, bewaakt `withUser` met `guardWithUser`, maakt de SMTP-mailer en `createAuth`, bouwt de app met readiness en (alleen lokaal) de dev-login, zet er met `WEB_DIR` de SPA voor, start de server en sluit bij het stoppen de database en de auth-pool.
-- **Straks.** Core levert `runServer(config)`. De app geeft alleen mee wat van haar is (R-LAAG-02: als argument, core importeert niets uit de app):
+- **Straks.** Core levert `runServer(config)`. De app geeft alleen mee wat van haar is (R-LAYER-02: als argument, core importeert niets uit de app):
   - `appName`;
   - `devLogin: { roles, seedAccounts }` als één veld van het type `DevLoginConfig<Name>`, zodat TypeScript blijft afdwingen dat elke rol een seed-account heeft;
   - `invitationMail(invitation)` (de mailtekst van de app);
@@ -32,13 +32,13 @@ Geen wijziging: geen route, permissie of scherm verandert. Het gedrag van de dra
   (`composeFiles`) vóór `createServices` en geeft `files.service` mee, of `files` afwezig zonder `config.files`. De app zet hem in
   `services.files` met `createServices(auth, deps: { readonly files?: FileService } = {})` (`src/api/services.ts`; zonder `deps`, zoals in
   de bestaande integratietests, blijft het gedrag gelijk); `buildApp` (`src/api/app.ts`) vervangt `services.files` niet meer. Zo staat de koppeling
-  tussen de samengestelde opslag en `ctx.services.files` in core (R-LAAG-02) en niet in de app. Een app met een eigen `createServices`
+  tussen de samengestelde opslag en `ctx.services.files` in core (R-LAYER-02) en niet in de app. Een app met een eigen `createServices`
   die `deps` negeert, houdt `createFileService(undefined)` (`STORAGE_UNAVAILABLE`), net als nu zonder de vervanging in `buildApp`;
   het changelogfragment noemt dat.
 - **Vaste waarden blijven gelijk en in core:** readiness met een probe van 2 s en een cache van 1 s, het afzenderadres `no-reply@<host van APP_ORIGIN>`, `writeJsonLine` als request-log.
 - **Ongewijzigd:** `kit.ts`, `login-policy.ts` en de routes; `src/api/app.ts` en `services.ts` bleven ongewijzigd tot de uitbreiding van
-  2026-12-01 (de bestandsservice via `createServices`). `env()` blijft de enige lezer van `process.env` (R-LAAG-08).
-- **R-LAAG-06.** De regel zegt nu dat `pingDatabase()` en `closeDatabase()` alleen vanuit `src/api/server.ts` gebruikt worden; geen check dwingt dat af (dependency-cruiser werkt per module, niet per exportnaam). De plek wordt `src/core/api/server.ts`, en een lintregel dwingt het voortaan af (AC-11).
+  2026-12-01 (de bestandsservice via `createServices`). `env()` blijft de enige lezer van `process.env` (R-LAYER-08).
+- **R-LAYER-06.** De regel zegt nu dat `pingDatabase()` en `closeDatabase()` alleen vanuit `src/api/server.ts` gebruikt worden; geen check dwingt dat af (dependency-cruiser werkt per module, niet per exportnaam). De plek wordt `src/core/api/server.ts`, en een lintregel dwingt het voortaan af (AC-11).
 
 ## Datawijzigingen (met grants)
 
@@ -96,7 +96,7 @@ n.v.t. — geen randgeval buiten het Ontwerp en de AC's (onder meer een eigen `c
 - Lint: de regel van AC-11 in `eslint.config.js` (beschermd pad) met een fixture onder `test/rails/`.
 - Nieuw: `src/core/api/server.ts`, `src/core/api/server/compose.ts`, `src/core/api/server/compose.test.ts`, de test van AC-1. Gewijzigd: `src/api/server.ts`.
 - Commentaar dat `src/api/server.ts` als plek van de koppeling noemt en onwaar wordt: `src/core/api/auth/auth.ts`, `src/core/api/db/index.ts`, `src/core/api/dev/login-as.ts`, `src/core/api/http/serve.ts`, `src/core/api/env.ts`.
-- Docs: `docs/framework.md` R-LAAG-06 en R-LAAG-02 met hun spiegels in `.claude/rules/`, `AGENTS.md` (noemt `src/api/server.ts` als ingang), ADR 0040 (regel erbij: de app-zone bevat configuratie en registraties, geen koppeling tussen core-onderdelen; de merge van deze PR is dat besluit), `CHANGELOG.md` (release-notitie: een app vervangt haar `server.ts`).
+- Docs: `docs/framework.md` R-LAYER-06 en R-LAYER-02 met hun spiegels in `.claude/rules/`, `AGENTS.md` (noemt `src/api/server.ts` als ingang), ADR 0040 (regel erbij: de app-zone bevat configuratie en registraties, geen koppeling tussen core-onderdelen; de merge van deze PR is dat besluit), `CHANGELOG.md` (release-notitie: een app vervangt haar `server.ts`).
 - AC-12 en AC-13 (review 2026-12-01): `src/core/api/server/compose.ts`, `src/api/services.ts`, `src/api/app.ts`, de commentaren daar
   en in `docs/gouden-pad.md` ("Bestanden", Wiring), en een changelogfragment met een notitie voor een app met een eigen
   `createServices` of `buildApp`. Spec bestandsopslag verandert niet van gedrag: `ctx.services.files` blijft de samengestelde service.
@@ -117,4 +117,4 @@ Geen. Besloten door de eigenaar op 2026-11-15:
 
 - **OV-1**: de functie heet `runServer` (geen verwarring met `createServer` uit `node:http`, dat `serve.ts` gebruikt); de spec en de AC-id's houden de naam `create-server`.
 - **OV-2**: het gedrag bij een mislukte start blijft gelijk; sluiten van de pools is een eigen PR.
-- **OV-3**: een ESLint-regel dwingt R-LAAG-06 af (zie AC-11).
+- **OV-3**: een ESLint-regel dwingt R-LAYER-06 af (zie AC-11).

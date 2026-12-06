@@ -69,4 +69,4 @@ Geen nieuwe tests: de bestaande describes dragen het nieuwe AC-id (R-TEST-02: al
 ## Open vragen
 
 - **OV-1 ✅ besloten** (eigenaar 2026-11-19: de aanbeveling) — Eigen spec of AC's in spec rolhek-vooraf? Aanbeveling: eigen spec; het is de werkmapcontrole van `pr:verify`,
-  een ander mechanisme dan de toets vooraf (één levende spec per mechanisme, R-WERK-07).
+  een ander mechanisme dan de toets vooraf (één levende spec per mechanisme, R-WORK-07).

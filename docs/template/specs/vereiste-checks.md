@@ -107,7 +107,7 @@ CLAUDE.md, `.claude/**`). R-CI-01 noemt runner `ubuntu-26.04`, wat alle workflow
 
 `scripts/kit/gates.mjs` (export, kopcommentaar: de zin "check-docs neemt dat over" klopt niet en vervalt, en het
 `bewaakt`-veld van `ratchet` noemt de scriptnamen in framework, dod, gouden pad en `docs/operations/`),
-`docs/framework.md` R-ROL-10 (noemt het vervallen script als `rolhek:overnemen` zonder `pnpm`-vorm, anders is de uitgebreide
+`docs/framework.md` R-ROLE-10 (noemt het vervallen script als `rolhek:overnemen` zonder `pnpm`-vorm, anders is de uitgebreide
 check meteen rood; het enige geval vandaag) en R-CI-04 (pre-push draait `gate:fast` zoals CI, zonder de alleen-CI-stappen
 uit `feiten.mjs gates`),
 `scripts/kit/feiten-secties.mjs`, `scripts/kit/check-docs.mjs` (bereik en kopcommentaar), `docs/dod.md`, `docs/framework.md`

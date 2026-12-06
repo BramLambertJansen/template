@@ -21,10 +21,10 @@ test('een 401 wist de oude actor en accountdata vóór navigatie naar inloggen',
   });
   client.setQueryData(meQuery.queryKey, {
     id: 'u',
-    naam: 'Review',
+    name: 'Review',
     email: 'review@example.test',
-    rol: 'user',
-    tweestap: false,
+    role: 'user',
+    twoFactor: false,
   });
   client.setQueryData(['accounts'], { private: 'previous user' });
   const router = createAppRouter(client, createMemoryHistory({ initialEntries: ['/'] }));
@@ -56,7 +56,7 @@ test('een 401 bij het herladen van me behoudt de verlopen-sessiemelding in de gu
   });
   client.setQueryData(
     meQuery.queryKey,
-    { id: 'u', naam: 'Review', email: 'review@example.test', rol: 'user', tweestap: false },
+    { id: 'u', name: 'Review', email: 'review@example.test', role: 'user', twoFactor: false },
     { updatedAt: Date.now() - 60000 },
   );
   const router = createAppRouter(client, createMemoryHistory({ initialEntries: ['/account'] }));

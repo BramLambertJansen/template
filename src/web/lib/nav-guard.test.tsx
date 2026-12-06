@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 function signedInAs(rol: string): void {
-  const me = { id: 'u1', naam: 'Anna', email: 'anna@example.test', rol };
+  const me = { id: 'u1', name: 'Anna', email: 'anna@example.test', role: rol };
   vi.stubGlobal(
     'fetch',
     vi.fn(() => Promise.resolve(new Response(JSON.stringify(me), { status: 200 }))),
@@ -55,7 +55,7 @@ async function guardsAllow(href: string): Promise<boolean> {
 
 describe('menu-item en route-guard', () => {
   test.each(roles.names)('rol %s: zichtbaar menu-item = route die de guard doorlaat', async (rol) => {
-    const visible = visibleNavItems(navItems, actorFromMe({ rol }), can).map((item) => item.href);
+    const visible = visibleNavItems(navItems, actorFromMe({ role: rol }), can).map((item) => item.href);
     const allowed: string[] = [];
     for (const item of navItems) {
       signedInAs(rol);

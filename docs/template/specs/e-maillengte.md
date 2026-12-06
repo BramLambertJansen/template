@@ -7,7 +7,7 @@ model: opus
 
 # Maximale lengte van het nieuwe e-mailadres bij een e-mailwijziging
 
-Lichte fixes zonder mini-spec; deze raakt `src/core/api/auth/` en is dus kritiek (R-WERK-05): eerst dit besluit, dan de bouw.
+Lichte fixes zonder mini-spec; deze raakt `src/core/api/auth/` en is dus kritiek (R-WORK-05): eerst dit besluit, dan de bouw.
 
 ## Doel
 
@@ -77,4 +77,4 @@ n.v.t. — geen UI-wijziging; het formulier (`changeEmailInput` in `src/shared/s
 ## Open vragen
 
 - **OV-1 ✅ besloten** — Waar woont de grens? In core (`src/core/shared/limits.ts`), want de hook staat in core en core importeert
-  geen app-code (R-LAAG-02); RFC 5321 is een template-grens. De app geeft hem door, zodat bestaande importeurs blijven werken.
+  geen app-code (R-LAYER-02); RFC 5321 is een template-grens. De app geeft hem door, zodat bestaande importeurs blijven werken.

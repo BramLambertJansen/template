@@ -4,10 +4,10 @@ import { MAX_NAME_LENGTH } from '../limits.ts';
 import { roles } from '../roles.ts';
 import { defineContract } from './kit.ts';
 
-// GET /api/me (spec accountbeheer): wie ben ik, met de rol uit de database. `tweestap`: TOTP ingesteld (spec
-// accountbeheer-uitbreiding, AC-27).
+// GET /api/me (spec accountbeheer): wie ben ik, met de rol uit de database (`role`). `twoFactor`: TOTP ingesteld (spec
+// accountbeheer-uitbreiding, AC-27). Engelse veldnamen zonder alias voor de oude (spec eigen-account, AC-15).
 export const meOutput = z
-  .object({ id: z.string(), naam: z.string(), email: z.string(), rol: z.enum(roles.names), tweestap: z.boolean() })
+  .object({ id: z.string(), name: z.string(), email: z.string(), role: z.enum(roles.names), twoFactor: z.boolean() })
   .strict();
 
 export const meContract = defineContract({
@@ -21,7 +21,7 @@ export const meContract = defineContract({
 // Spec eigen-account: de eigen naam wijzigen. Het account komt uit de sessie, nooit uit de invoer.
 export const renameInput = z
   .object({
-    naam: z
+    name: z
       .string()
       .trim()
       .min(1, 'Vul een naam in.')
@@ -41,11 +41,11 @@ export const renameContract = defineContract({
 export const sessionItem = z
   .object({
     id: z.string(),
-    apparaat: z.string(),
+    device: z.string(),
     // ISO 8601 met tijdzone; tonen via format.dateTime.
-    aangemaakt: z.string(),
-    laatstActief: z.string(),
-    huidig: z.boolean(),
+    createdAt: z.string(),
+    lastActiveAt: z.string(),
+    current: z.boolean(),
   })
   .strict();
 

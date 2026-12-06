@@ -33,8 +33,8 @@ Een JSON-lijst, met per controle precies deze velden (een onbekend veld is een f
 
 `ALTIJD_HARD` is een geëxporteerde constante in `scripts/kit/schaduw.mjs` (ADR 0106 punt 2) met twee delen: de voorvoegsels
 `R-AUTH-` en `R-ROL-` (rolhek, GitHub-schrijfacties en zelfladende paden; nieuwe ids vallen er vanzelf onder) en de ids
-R-WERK-09, R-CODE-03, R-TEST-02, R-TEST-03, R-TEST-04, R-DB-01, R-DB-05, R-DB-09, R-CODE-08, R-SEC-01, R-SEC-02, R-SEC-03,
-R-SEC-04, R-SEC-05, R-SEC-06, R-SEC-08, R-LAAG-08, R-CI-01, R-CI-07, R-REPO-02 en R-PRINC-04. Bij twijfel hoort een id erbij.
+R-WORK-09, R-CODE-03, R-TEST-02, R-TEST-03, R-TEST-04, R-DB-01, R-DB-05, R-DB-09, R-CODE-08, R-SEC-01, R-SEC-02, R-SEC-03,
+R-SEC-04, R-SEC-05, R-SEC-06, R-SEC-08, R-LAYER-08, R-CI-01, R-CI-07, R-REPO-02 en R-PRIN-04. Bij twijfel hoort een id erbij.
 
 ## Checks en meldingen (letterlijk)
 
@@ -104,13 +104,13 @@ niet. De help noemt `--schaduw`.
 ## Regelboek (R-DOC-10)
 
 Nieuw onder §1:
-- **R-PRINC-13** Een nieuwe hook, check, gate of lintregel, of het nieuwe deel van een aangescherpte controle, mag eerst
+- **R-PRIN-13** Een nieuwe hook, check, gate of lintregel, of het nieuwe deel van een aangescherpte controle, mag eerst
   alleen loggen als de spec dat kiest. De controle staat dan in `.kit/schaduw.json` met spec, R-id's, een einddatum van
   hoogstens 14 dagen na de start en een drempel (hard, aanpassen, verwijderen). Treffers komen als meetregel `Schaduw` of in
   `meldingen` met `schaduw:`, nooit als skip. `schaduw-termijn` wordt rood als de commitdatum van HEAD na de einddatum ligt.
   Vóór die datum komt een PR met `pnpm meting --schaduw` en één uitkomst: hard, één keer aangepast (met een andere drempel) of
   verwijderd; verlengen met dezelfde controle en drempel kan niet. Nooit in schaduw gaat wat al hard is of onder `ALTIJD_HARD`
-  valt; bij twijfel: hard. Een controle in schaduw telt niet als controle (R-PRINC-10).
+  valt; bij twijfel: hard. Een controle in schaduw telt niet als controle (R-PRIN-10).
   Alleen in de template; `template:release` weigert een gevuld register (0106)
 
 ## Datawijzigingen (met grants)
@@ -142,7 +142,7 @@ geen nieuwe bibliotheken.
 
 - **schaduwmodus/AC-1** — Gegeven een template met een registerregel zonder `drempel` (en apart een zonder `eind`), wanneer `schaduw-register` draait, dan geeft hij een strikte overtreding `<naam>:veld drempel` (of `eind`). Toets: `test/rails/schaduw-register.test.ts` (nieuw)
 - **schaduwmodus/AC-2** — Gegeven `start` 2026-11-01, wanneer `eind` 2026-11-16 is, dan meldt `schaduw-register` "meer dan 14 dagen na de start", en bij `eind` 2026-11-15 niet. Toets: `test/rails/schaduw-register.test.ts` (nieuw)
-- **schaduwmodus/AC-3** — Gegeven een registerregel met `rids` `["R-AUTH-07"]` (en apart `["R-SEC-06"]`, `["R-ROL-08"]`, `["R-ROL-99"]`, `["R-TEST-02"]` en `["R-WERK-09"]`), wanneer `schaduw-register` draait, dan meldt hij "moet altijd meteen hard zijn" voor dat R-id; met `["R-WEB-01"]` niet. Toets: `test/rails/schaduw-register.test.ts` (nieuw)
+- **schaduwmodus/AC-3** — Gegeven een registerregel met `rids` `["R-AUTH-07"]` (en apart `["R-SEC-06"]`, `["R-ROLE-08"]`, `["R-ROLE-99"]`, `["R-TEST-02"]` en `["R-WORK-09"]`), wanneer `schaduw-register` draait, dan meldt hij "moet altijd meteen hard zijn" voor dat R-id; met `["R-WEB-01"]` niet. Toets: `test/rails/schaduw-register.test.ts` (nieuw)
 - **schaduwmodus/AC-4** — Gegeven `aangepast: 2`, wanneer `schaduw-register` draait, dan is hij strikt rood met "veld aangepast ontbreekt of heeft niet de vorm"; gegeven een `eind` die later ligt dan op de merge-base terwijl `aangepast` op 0 bleef, dan precies één overtreding met "verlengen met dezelfde controle en drempel kan niet". Toets: `test/rails/schaduw-register.test.ts` (nieuw)
 - **schaduwmodus/AC-15** — Gegeven op de merge-base `aangepast: 0`, wanneer HEAD `aangepast: 1` heeft met een later `eind` en dezelfde `drempel`, dan meldt `schaduw-register` "aangepast zonder andere drempel", en met een andere `drempel` niet; gegeven op de basis `aangepast: 1`, wanneer HEAD `eind` of `drempel` wijzigt, dan meldt hij "al een keer aangepast". Toets: `test/rails/schaduw-register.test.ts` (nieuw)
 - **schaduwmodus/AC-5** — Gegeven een registerregel met `eind` 2026-12-01 en HEAD met commitdatum 2026-12-02, wanneer `pnpm ratchet` draait, dan meldt `schaduw-termijn` een strikte overtreding en is de exitcode 1, ongeacht de systeemklok. Toets: `test/rails/schaduw-termijn.test.ts` (nieuw)
@@ -177,7 +177,7 @@ geen nieuwe bibliotheken.
 
 `scripts/kit/schaduw.mjs` (nieuw), `.kit/schaduw.json` (nieuw, `[]`), `scripts/kit/ratchet.mjs` (strikt, schaduw, meldingen, groene
 regel en kopcommentaar), `scripts/kit/gates.mjs` (beschrijving van `ratchet`), `scripts/kit/template-release.mjs`,
-`rails/hooks/lib/meting.mjs`, `scripts/kit/meting.mjs` (vlag en help), `docs/framework.md` (R-PRINC-13), een changelogfragment
+`rails/hooks/lib/meting.mjs`, `scripts/kit/meting.mjs` (vlag en help), `docs/framework.md` (R-PRIN-13), een changelogfragment
 en de docs die de ratchetkanalen en `pnpm meting` beschrijven. `check:migrations`, `check:secdef`, `test:db`,
 `test/security/resources.ts` en permissietests worden niet geraakt: er is geen database, route of permissie.
 
@@ -188,7 +188,7 @@ schaduw). Treffers van andere machines verzamelen (ADR 0106, aanvaard risico).
 
 ## Testplan
 
-Eerst de tests, en elke test faalt op de code van vóór de bouw (R-PRINC-04). Gebruik tijdelijke git-repo's met
+Eerst de tests, en elke test faalt op de code van vóór de bouw (R-PRIN-04). Gebruik tijdelijke git-repo's met
 `GIT_COMMITTER_DATE` en een eigen `.claude/gates.json` met en zonder `onderhoud`, zoals `test/rails/ac-toets.test.ts`. Na de
 bouw draai je `pnpm ratchet`, dat `schaduw-termijn` in `strikt` toont; het bewijs gaat in de PR (ADR 0106, "Klaar als").
 AC-14 breidt `test/scripts/ratchet-modules-los.test.ts` uit met `schaduw` (geen verzwakking; reden in de PR, R-TEST-02).
@@ -199,12 +199,12 @@ n.v.t. — reden: every question is decided; see Besluiten.
 
 ## Besluiten (eigenaar, 2026-11-22)
 
-- **B-1** — `ALTIJD_HARD` dekt het hele voorvoegsel `R-ROL-` plus R-TEST-02 (tests skippen of verwijderen, ook 0088 punt 3) en R-WERK-09 (permissies); R-CODE-03 blijft.
+- **B-1** — `ALTIJD_HARD` dekt het hele voorvoegsel `R-ROL-` plus R-TEST-02 (tests skippen of verwijderen, ook 0088 punt 3) en R-WORK-09 (permissies); R-CODE-03 blijft.
 - **B-2** — Een aanpassing wijzigt de drempel: `aangepast` van 0 naar 1 met dezelfde drempel is rood (AC-15).
 - **B-3** — De groene regel van `pnpm ratchet` noemt ook de strikte modules (AC-13).
 - **B-4** — Het veld `soort` blijft; `check` en `lintregel` eisen een uitvoerder, voor `hook` is het draaien een reviewpunt.
 - **B-5** — Skippen is elke uitkomst die niet precies `{ treffers: string[] }` is; nul treffers is geen skip.
-- **B-6** — De regel wordt R-PRINC-13, een werkstraatprincipe naast R-PRINC-09 en R-PRINC-10.
+- **B-6** — De regel wordt R-PRIN-13, een werkstraatprincipe naast R-PRIN-09 en R-PRIN-10.
 
 ## Vervolg na de bouw (#918, kleine bevindingen; eigenaar 2026-11-23: "pak de laatste openstaande dingetjes op")
 

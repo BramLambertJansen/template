@@ -78,4 +78,4 @@ draait dat deels om. Voor `settings.json` en de stubs geldt het falen van git al
 
 - `git merge origin/main`, `pull` en `checkout` falen in de sandbox als ze `.claude/settings.json` of de stubs meenemen:
   Claude Code schermt die af (zie Context). Dat beperkt 0061 punt 3, spec claude-sandbox-werkstraat AC-6 en de conflictroute
-  van R-WERK-12.
+  van R-WORK-12.

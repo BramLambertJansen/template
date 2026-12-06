@@ -90,7 +90,7 @@ sleutel is kwijt. Daar richt dit besluit zich op; zeldzamere risico's laat het b
 13. **Productiepoort.** Geen release zonder geslaagde export vlak ervoor. Geen productie zonder een markeerbestand van een
     geslaagde oefening van hooguit acht dagen oud en een bevestiging van het herstelblad van hooguit twaalf maanden oud in
     `deploy/backup.env`, gezet door de eigenaar. Een gekaapte host kan een markeerbestand vervalsen; dat risico aanvaardt
-    dit besluit, omdat de poort een vergissing moet tegenhouden, geen aanval (R-PRINC-02).
+    dit besluit, omdat de poort een vergissing moet tegenhouden, geen aanval (R-PRIN-02).
 
 ## Alternatieven
 

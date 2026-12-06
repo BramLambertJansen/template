@@ -28,7 +28,7 @@ is, leert agents en de eigenaar om rood te negeren.
    start, krijgt `TMPDIR` mee in plaats van een voorwaarde.
 2. **Eén plek.** De proef draait één keer per testrun in een globale setup onder `test/setup/`; tests lezen de uitslag via
    één helper daar. Een testbestand noemt de voorwaarde zichtbaar als skip die de testteller van het rolhek telt; het verbod
-   op skippen van bestaande tests (R-ROL-03) blijft ongewijzigd. Het aanbrengen in de bestaande bestanden doet de hoofdsessie
+   op skippen van bestaande tests (R-ROLE-03) blijft ongewijzigd. Het aanbrengen in de bestaande bestanden doet de hoofdsessie
    met dit besluit als eigenaarakkoord (R-TEST-02); geen assertie verandert.
 3. **In CI is elke overgeslagen test rood.** Na elke vitest-run in CI (`GITHUB_ACTIONS` of `CI` gezet) maakt één overgeslagen
    test de run rood, met naam; ontbreekt het vermogen in CI, dan faalt de run al in de setup (dicht vallen). Geen handmatige
@@ -40,7 +40,7 @@ is, leert agents en de eigenaar om rood te negeren.
 
 - **Omgevingsnaam (`ben ik in de Claude-sandbox`)**: breekt bij elke nieuwe runtime en is een schakelaar, geen bewijs.
 - **Een variabele zoals `SKIP_KOOI=1`**: elke aanroeper kan dan tests uitzetten, ook in CI.
-- **Skip verborgen in een helper, onzichtbaar voor de testteller**: dat verzwakt R-ROL-03.
+- **Skip verborgen in een helper, onzichtbaar voor de testteller**: dat verzwakt R-ROLE-03.
 - **Een tweede vermogen voor schrijfbare systeemmappen**: overbodig; de enige tests die het nog nodig hadden, hebben de kooi al
   nodig.
 - **Pre-push zonder `test:unit`**: verliest ook de tests die in de sandbox wel werken.
@@ -48,7 +48,7 @@ is, leert agents en de eigenaar om rood te negeren.
 ## Gevolgen
 
 - Lokaal groen is geen bewijs, alleen CI. Een agent kan lokaal groen zien terwijl rolhek- en kooitests niet draaiden;
-  hij ziet de `⚠ overgeslagen`-regel, en `pnpm pr:verify` tot groen blijft het bewijs (R-WERK-12).
+  hij ziet de `⚠ overgeslagen`-regel, en `pnpm pr:verify` tot groen blijft het bewijs (R-WORK-12).
 - Restrisico, aanvaard: lokaal kan een aanroeper de proef laten falen (bijvoorbeeld `PATH` zonder `bwrap`); dan slaan de
   kooitests over. Een machine zonder bubblewrap is lokaal dus niet meer rood, maar meldt het. CI vangt beide.
 - Wie een bestaande voorwaarde inhoudelijk uitzet, ontloopt de teller (gelijk aantal skips) maar niet CI. Wie lokaal een eigen

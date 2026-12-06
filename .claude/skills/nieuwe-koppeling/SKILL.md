@@ -12,7 +12,7 @@ Every integration follows the same pattern. You choose no shape of your own: you
 
 Classifying (steps 3 and 4) and writing the app ADR and the spec (steps 5 and 6) may start at once. Building (step 7) only with an app ADR
 (in `docs/adr/`) that names the partner, a spec with `status: goedgekeurd` and a spec review without open blocking
-findings (R-WERK-07). The template names no existing service
+findings (R-WORK-07). The template names no existing service
 (ADR 0077 point 8): examples only with `<naam>`, `<host>` and `<partner>`.
 
 ## 2. Facts now

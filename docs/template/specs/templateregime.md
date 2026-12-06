@@ -78,7 +78,7 @@ Stap 2 = bouw van ADR 0089 punt 2 en 3 met activering; stap 3 = weghalen van pun
   | bouwbewijs van `gebouwd` | de merge met verplichte checks; de vorm toetst `check:roadmap` |
   | inhoudstoets van de agent-merge op zelfladende bestanden | `CODEOWNERS`-rijen uit AC-3 |
   | spec vóór code, testgevallen weghalen of skippen, onbekende paden, binaire bestanden | goedkeuring op testpaden en gates; anders afspraak |
-  | routes en permissies buiten `src/shared/contracts/` en `permissions.ts` | afspraak R-WERK-09, getoetst door de reviewer |
+  | routes en permissies buiten `src/shared/contracts/` en `permissions.ts` | afspraak R-WORK-09, getoetst door de reviewer |
   | kop van main in de PR | niets: aanvaard risico, de CI op main vangt het |
   | `merge: eigenaar` | de eigenaar zet zo nodig één vereiste goedkeuring |
 
@@ -97,8 +97,8 @@ Stap 2 = bouw van ADR 0089 punt 2 en 3 met activering; stap 3 = weghalen van pun
   `archief/`; elk verplaatst document staat onder dezelfde naam in `docs/template/`; `check-docs` is groen; `feiten.mjs adr` en
   `specs` tonen twee lijsten met een kop per map, app eerst.
 - **templateregime/AC-12** — Vervallen door ADR 0103 (procesbewijs; App en review van een code-eigenaar weg door ADR 0093 punt 1 en 2). Was: Docs, reviewpunt per plek: `docs/framework.md` (opening, §8 met de kop "Afgedwongen door", §10,
-  R-PROV-01, R-WERK-05 tot en met R-WERK-09, R-WERK-12, R-WERK-23, R-WERK-24, R-CI-01, R-CI-04 tot en met R-CI-08, R-REPO-01,
-  R-REPO-02 met de bypass, R-REPO-05, R-ROL-10, R-ARCH-07), `AGENTS.md`, `CLAUDE.md`, `docs/operations/agent-doorloop.md`, de
+  R-PROV-01, R-WORK-05 tot en met R-WORK-09, R-WORK-12, R-WORK-23, R-WORK-24, R-CI-01, R-CI-04 tot en met R-CI-08, R-REPO-01,
+  R-REPO-02 met de bypass, R-REPO-05, R-ROLE-10, R-ARCH-07), `AGENTS.md`, `CLAUDE.md`, `docs/operations/agent-doorloop.md`, de
   skill `opleveren`, `.claude/agents/architect.md` en `docs/nieuwe-app.md`. Die laatste en de stap voor template-updates lezen
   vóór de merge de ruleset van de app en noemen: de App op de app-repo, de handle uit `goedkeurders` in `CODEOWNERS`, een
   installatie met `issues: write` op de template-repo voor leerpunten, en het betaalde abonnement voor een ruleset op een
@@ -163,7 +163,7 @@ De identiteitsregels van het rolhek (ADR 0089 punt 9); de effecttoets is weg met
 
 ## Testplan
 
-Tests eerst (R-PRINC-04). AC-2, AC-3, AC-8, AC-9 en AC-10 als unit-tests, eerst rood; AC-6 met sandboxtests. AC-4 en
+Tests eerst (R-PRIN-04). AC-2, AC-3, AC-8, AC-9 en AC-10 als unit-tests, eerst rood; AC-6 met sandboxtests. AC-4 en
 AC-5 met proef-PR's (geleverd, herhaald na stap 2). AC-7 en AC-13 in stap 3 met `pnpm ratchet` en `pnpm gate:fast` groen.
 AC-11 in stap 4. AC-14 als unit-tests met een nep-API in een nieuw testbestand (`test/scripts/merge-ruleset.test.ts` (vervallen)), eerst
 rood, met elk randgeval uit de tabel. De `goed()`-wereld van `test/scripts/pr-merge.test.ts`, `pr-merge-omvang-steekproef.test.ts`,

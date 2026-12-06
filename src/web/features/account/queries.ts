@@ -11,7 +11,7 @@ export const accountKeys = {
 export function useRename() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (naam: string) => api.call('PATCH /me', { naam }),
+    mutationFn: (name: string) => api.call('PATCH /me', { name }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.me }),
   });
 }

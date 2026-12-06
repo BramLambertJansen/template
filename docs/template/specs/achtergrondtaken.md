@@ -430,7 +430,7 @@ Beschermde paden (framework §10; eigenaarakkoord nodig, label `gate-wijziging` 
   (`JOBS_INTERVAL_SECONDS`); `src/core/api/server.ts` en `src/core/api/server/compose.ts` (opstartcontrole, `startJobs`, stopvolgorde,
   veld `jobs`); de lintregel `no-restricted-imports` (`eslint.config.js`) en de melding van `db-alleen-via-index`
   (`.dependency-cruiser.mjs`) voor de nieuwe exports; de exportlijst van `src/core/api/db` in `AGENTS.md` (sectie
-  Lagen), `docs/framework.md` (R-LAAG-06) en `.claude/rules/database.md`. Readiness wijzigt niet (OV-C4).
+  Lagen), `docs/framework.md` (R-LAYER-06) en `.claude/rules/database.md`. Readiness wijzigt niet (OV-C4).
 - **Deel D:** `src/core/api/auth/` (nieuw `purge.ts`, `auth.ts`, `options.ts`), `src/core/shared/limits.ts` (`MAX_PURGE_BATCH`,
   `MAX_PURGE_BATCHES_PER_ROUND`, `AUTH_RATE_LIMIT_WINDOW_SECONDS`, `AUTH_RATE_LIMIT_KEEP_SECONDS`), `db/tests/functies.sql` (`app.purge_expired(regclass, integer)` en
   `app.retention_targets()`, beide `job`), nieuw `db/tests/purge_expired.sql`.

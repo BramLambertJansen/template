@@ -18,7 +18,7 @@ mens met schrijfrecht beantwoord zijn en die GitHub als verouderd meldt (ADR 009
 - **Eigenaar:** sluit elk ander gesprek zelf: van een mens, zonder antwoord, een afgewezen bevinding zonder codewijziging, en
   elk gesprek op een PR die een beschermd pad raakt.
 - **Subagents:** draaien het script niet en antwoorden, wijzigen, verbergen of wissen niets in een gesprek; het rolhek
-  weigert de directe `gh`-vorm en elk omhulsel, maar niet een interpreter of een eigen script (R-ROL-10).
+  weigert de directe `gh`-vorm en elk omhulsel, maar niet een interpreter of een eigen script (R-ROLE-10).
 - **GitHub:** de ruleset eist opgeloste gesprekken (R-REPO-02, ongewijzigd).
 
 ## Kopieer de vorm van
@@ -222,7 +222,7 @@ Op stdout, na de toetsen:
 | PR raakt een beschermd pad, of bestanden of padtabel niet te lezen | stop met de reden van `padRedenen`, nul mutaties; de eigenaar sluit en voegt samen (AC-3, OV-2) | n.v.t. |
 | Push na het lezen | geen invloed: elk gesprek is getoetst op wat gelezen is; een nieuw botgesprek vraagt een nieuwe run | n.v.t. |
 | Agent wist, wijzigt of verbergt een opmerking met een directe `gh`-vorm | rolhek weigert, voor elke rol (AC-9, AC-10) | n.v.t. |
-| Een agent doet dat via een interpreter of een eigen script (elke rol), of de hoofdsessie via een omhulsel (`bash -c`, `env -i`) | het rolhek ziet het niet; aanvaard risico (ADR 0098, R-ROL-10) | n.v.t. |
+| Een agent doet dat via een interpreter of een eigen script (elke rol), of de hoofdsessie via een omhulsel (`bash -c`, `env -i`) | het rolhek ziet het niet; aanvaard risico (ADR 0098, R-ROLE-10) | n.v.t. |
 | Sessie met een anker van vóór de merge | geen rolhekregel voor het script, alleen zijn eigen toets (ADR 0098, Gevolgen) | n.v.t. |
 
 ## Raakt ook
@@ -251,12 +251,12 @@ Op stdout, na de toetsen:
   met de reden "(ADR 0098)".
 - `docs/nieuwe-app.md`, de alinea "Wie samenvoegt": de hoofdsessie sluit vóór het samenvoegen een beantwoord en verouderd
   botgesprek met `pnpm pr:resolve`; elk ander gesprek sluit de eigenaar.
-- `docs/framework.md`: R-ROL-08 (uitzondering `pnpm pr:resolve <nr>` naast `pnpm pr:merge`; het rolhek weigert voor elke rol
-  een reviewopmerking wijzigen, wissen of verbergen via `gh api`), R-WERK-12 (eerst `pnpm pr:resolve`, dan `pnpm pr:merge`)
+- `docs/framework.md`: R-ROLE-08 (uitzondering `pnpm pr:resolve <nr>` naast `pnpm pr:merge`; het rolhek weigert voor elke rol
+  een reviewopmerking wijzigen, wissen of verbergen via `gh api`), R-WORK-12 (eerst `pnpm pr:resolve`, dan `pnpm pr:merge`)
   en §13 (bekende gaten: verouderd bewijst geen oplossing; een interpreter of eigen script bij elke rol, een omhulsel bij de
-  hoofdsessie). R-ROL-10 wijzigt niet: het noemt interpreters en eigen scripts al voor elke rol (`docs/roadmap.md`, "Bekende
+  hoofdsessie). R-ROLE-10 wijzigt niet: het noemt interpreters en eigen scripts al voor elke rol (`docs/roadmap.md`, "Bekende
   gaten in het rolhek") en omhulsels bij de hoofdsessie ("Omhulsels met opties"). R-REPO-01,
-  R-ROL-12 en R-REPO-02 wijzigen niet.
+  R-ROLE-12 en R-REPO-02 wijzigen niet.
 - `.claude/skills/opleveren/SKILL.md`, sectie Merging, stap 3 (hoofdsessie met Edit, akkoord eigenaar); `docs/template-changelog.md`.
 - Leerpunt (R-DOC-09, nieuwe rolhekuitzondering; akkoord van de eigenaar): de hoofdsessie opent vóór de PR een issue met
   label `leerpunt` over #803, en de PR sluit het met een sectie `## Leerpunt`.
@@ -271,11 +271,11 @@ Op stdout, na de toetsen:
 - Een gesprek van een mens sluiten, een bevinding afwijzen zonder codewijziging, of een gesprek sluiten op een PR met een
   beschermd pad.
 - Een gewone opmerking op de PR (`issues/comments`) wijzigen of wissen via REST: die opent geen reviewgesprek.
-- Een nieuw vangnet tegen omhulsels, interpreters of eigen scripts bij de hoofdsessie (besloten 2026-11-18; R-ROL-10).
+- Een nieuw vangnet tegen omhulsels, interpreters of eigen scripts bij de hoofdsessie (besloten 2026-11-18; R-ROLE-10).
 
 ## Testplan
 
-Tests eerst, door de tester (risicowerk, R-WERK-04). De hoofdsessie mat de leesquery op #803 (2026-11-18); de
+Tests eerst, door de tester (risicowerk, R-WORK-04). De hoofdsessie mat de leesquery op #803 (2026-11-18); de
 nep-API-fixtures volgen die vorm (bot `NONE`, antwoord `OWNER`, `state` `SUBMITTED`). Niet gemeten: het antwoord van
 `resolveReviewThread` en `state` `PENDING`; de fixtures volgen het GraphQL-schema, en wijkt het echte antwoord af, dan geeft
 AC-5 `sluiten mislukt` en exit 1 en laat AC-12 dat zien. AC-1 en AC-2 als unit-tests op `gesprekRedenen` met
@@ -303,5 +303,5 @@ AC-12 is bewijs.
 - **OV-5 ✅ besloten** — De wisroute gaat dicht in dezelfde PR (AC-10) (eigenaar, 2026-11-18).
 - **OV-6 ✅ besloten** — `minimizeComment` (en daarmee `unminimizeComment`) valt voor elke rol onder de weigering van
   review-mutaties (AC-9): een botbevinding verdwijnt niet ongezien uit beeld (eigenaar, 2026-11-18).
-- **OV-7 ✅ besloten** — Omhulsels: eerlijk benoemen als aanvaard risico (R-ROL-10), geen nieuw vangnet (eigenaar,
+- **OV-7 ✅ besloten** — Omhulsels: eerlijk benoemen als aanvaard risico (R-ROLE-10), geen nieuw vangnet (eigenaar,
   2026-11-18).

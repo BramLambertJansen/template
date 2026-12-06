@@ -209,7 +209,7 @@ de combinatie tot die er is.
 - `check:migrations`, `check:secdef`, `db/tests/functies.sql`, `db/tests/invarianten.sql` en de bewaarcatalogus (`db/tests/retention.sql`).
 - `docs/framework.md`: R-CODE-11 krijgt de naam van de bouwsteen en de dekkingstest; `docs/gouden-pad.md` krijgt een sectie
   "Geld of voorraad muteren" (contractoptie, sleutel in `queries.ts`, de onbekende staat).
-- De route kit is core en een gate-pad: risicowerk met een aparte tester (R-WERK-04).
+- De route kit is core en een gate-pad: risicowerk met een aparte tester (R-WORK-04).
 - Na ST-05 hoort de bon bij de verwijderaar van het account (cascade) en niet bij de export: hij bevat geen gegevens die de
   route zelf niet al toont.
 

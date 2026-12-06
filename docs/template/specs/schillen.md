@@ -13,10 +13,10 @@ Stand nu: één schil, `AppShell` in `src/core/web/ui/app-shell.tsx` (sidebar me
 `src/web/features/layout/app-layout.tsx` vult. Een app die een andere indeling wil, kan alleen core wijzigen (verboden,
 R-ARCH-07) of de schil overslaan en daarmee skip-link, focus na navigatie, offline-melding, toasts en printstijl opnieuw bouwen.
 
-Deel A is functionele UI in core (R-WERK-18): spec, code, tests en gebruiksdocs in één PR. Deel A raakt daarnaast twee
+Deel A is functionele UI in core (R-WORK-18): spec, code, tests en gebruiksdocs in één PR. Deel A raakt daarnaast twee
 gate-paden voor de contracttest (`.dependency-cruiser.mjs`, `eslint.config.js`); dat akkoord geeft de eigenaar met deze spec.
 Deel B voegt een check aan `gate:fast` toe en raakt de skill `nieuw-scherm`: beschermde paden, risicowerk met een aparte
-tester (R-WERK-04).
+tester (R-WORK-04).
 
 | Deel | Inhoud | AC's |
 |---|---|---|
@@ -311,7 +311,7 @@ voorbeelden op `/design-system` staan achter `guard('design-system:read')`.
 - Deel A: de bestaande tests van `AppShell` ongewijzigd groen; de acht toasttests zonder eigen `<Toaster />` groen; de
   focus bij een mount, ook onder `StrictMode`; `NavLink` met zoekparameters; eenheidstests voor `TopbarShell`; de
   contracttest op beide; de bundeltest; e2e met de tekstvergroting.
-- Deel B: falende en groene fixtures voor de check (R-PRINC-04); de fixture "twee schillen" als componenttest in een
+- Deel B: falende en groene fixtures voor de check (R-PRIN-04); de fixture "twee schillen" als componenttest in een
   geheugenrouter, zodat de template-app geen tweede route of permissie meedraagt; de railstest op het recept.
 - `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalogus` en `pnpm ratchet` groen; uitslag in de PR.
 

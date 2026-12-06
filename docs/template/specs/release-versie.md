@@ -11,7 +11,7 @@ De template heeft een versie die een app kan noemen en een draaiende server kan 
 
 ## Rollen en wie wat ziet
 
-`GET /api/health` is openbaar (zonder sessie, R-UIT-03) en toont voortaan ook de templateversie en de build-SHA (eigenaarbesluit 2026-11-15). Aanvaard risico: een buitenstaander ziet welke templateversie en commit een host draait en kan bekende fouten van die versie opzoeken. Geen permissie of scherm verandert.
+`GET /api/health` is openbaar (zonder sessie, R-EXC-03) en toont voortaan ook de templateversie en de build-SHA (eigenaarbesluit 2026-11-15). Aanvaard risico: een buitenstaander ziet welke templateversie en commit een host draait en kan bekende fouten van die versie opzoeken. Geen permissie of scherm verandert.
 
 ## Ontwerp
 

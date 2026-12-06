@@ -15,7 +15,7 @@ Who writes (ADR 0090): in an app the architect; in the template the main session
 risk work the main session proposes it to the owner.
 Spec and build go in one PR (ADR 0062): after the spec review (step 7) the tester writes the tests for risk work, otherwise the
 developer first, and the developer continues building on the same branch; the owner's approval on the PR is the decision. In
-an app critical work builds only once the spec with status `goedgekeurd` is on main (decision PR, R-WERK-05). The route changes
+an app critical work builds only once the spec with status `goedgekeurd` is on main (decision PR, R-WORK-05). The route changes
 nothing about spec review or owner decision. Changing binding specs in substance follows the existing decision route. Of the rulebook you read only the affected chapters (`node scripts/kit/feiten.mjs hoofdstuk <n>`).
 
 Facts now:
@@ -24,7 +24,7 @@ Facts now:
 
 Steps:
 1. A resource with an owner per row: `pnpm new:resource <naam>` creates the skeleton `docs/specs/<naam>.md` (only the
-   main session; as architect you copy it yourself, see `docs/gouden-pad.md`). Functional UI in the template (R-WERK-18,
+   main session; as architect you copy it yourself, see `docs/gouden-pad.md`). Functional UI in the template (R-WORK-18,
    `scope: functionele-ui`) or short app work without a migration on existing rows, roles/RLS model or `security definer`:
    copy the mini spec `docs/specs/_mini.md`. Otherwise: copy `docs/specs/_template.md`. The target is
    `docs/specs/<naam>.md` (template: `docs/template/specs/<naam>.md`), with `status: goedgekeurd` (`voorstel` only for a deliberately parked proposal).
@@ -52,8 +52,8 @@ Steps:
    - every claim about existing behaviour the spec leans on (script, cage, hook, check) names `bestand:regel` and has been read against the code; a text or search pattern in an AC has been run on the current repo before the review, and the AC names the real hits (`bestand:regel`) as a recognized or allowed example (lesson #1005);
    - "Raakt ook" names the checks the spec touches: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, a permission test per forbidden role;
    - a new module gets, before the tests, a stub with the final signatures, which the developer puts in place after the spec review: a test fails on an assertion, not on an import or type error (`.claude/agents/tester.md` point 4; lesson #677);
-   - if the spec widens a refusal of the role gate: check it against R-ROL-10 (do not strip further, except read forms) and the accepted false positives in R-ROL-11, and name a clash in the question to the owner; every fallback in such a widening names a mechanism that really changes the behaviour, not a flag that is already on (lesson #956);
+   - if the spec widens a refusal of the role gate: check it against R-ROLE-10 (do not strip further, except read forms) and the accepted false positives in R-ROLE-11, and name a clash in the question to the owner; every fallback in such a widening names a mechanism that really changes the behaviour, not a flag that is already on (lesson #956);
    - for an integration (skill `nieuwe-koppeling`): every trait built according to `node scripts/kit/feiten.mjs koppelingen`, every call with the six fields from "Koppeling", only the app ADR names the partner;
    - no `⚠ open` with `goedgekeurd`: resolve the question with the owner first, or give it an `Aanbeveling:`.
 7. Have the reviewer check every spec in spec review mode (`.claude/agents/reviewer.md`), before building; the reviewer also checks whether the work is critical.
-8. Commit the spec before the first code or test (agreement, ADR 0089 point 8; no longer a check). Critical work in an app: its own decision PR with only the spec, building in a following PR (R-WERK-05); in the template one PR. See `docs/operations/agent-doorloop.md`.
+8. Commit the spec before the first code or test (agreement, ADR 0089 point 8; no longer a check). Critical work in an app: its own decision PR with only the spec, building in a following PR (R-WORK-05); in the template one PR. See `docs/operations/agent-doorloop.md`.

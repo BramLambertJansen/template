@@ -47,7 +47,7 @@ mag daar al (R-TOOL-02), dus de extra blootstelling is één script dat alleen l
 - Aanvaard risico: het script leest via `gh` in een eigen proces buiten het zicht van het rolhek, net als het merge- en het
   sluitscript. De grens is de ankertoets: een script dat op de eigen branch is gewijzigd, krijgt geen recht.
 - Aanvaard risico: via een interpreter of een eigen script kan elke rol `gh` aanroepen zonder ankertoets; het rolhek ziet dat
-  niet (R-ROL-10).
+  niet (R-ROLE-10).
 - Venster: tot een sessie een anker heeft met deze wijziging, kent het rolhek `pnpm pr:log` niet, terwijl de
   `settings.json` uit de werkmap het al buiten de sandbox zet. De regel in `ask` geeft dan een prompt: die is de grens tot
   het anker de wijziging heeft. In de bouw-PR draait de agent het script één keer, na die prompt (besluit van de eigenaar,

@@ -3,7 +3,7 @@
 // Markdown paragraph, a comment, a string, a test name or a file name (extractUnits); the language detector judges each
 // (scripts/kit/language-detector.mjs). The runner reads only the files of `git diff -M <base>...HEAD`, so its cost
 // follows the size of the change; `pnpm check:language` (check-language-cli.mjs) counts every tracked file. Only in the
-// template: an app returns nothing. While in shadow the rulebook does not name the check (R-PRINC-10).
+// template: an app returns nothing. While in shadow the rulebook does not name the check (R-PRIN-10).
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import ts from 'typescript';

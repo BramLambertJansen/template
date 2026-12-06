@@ -6,7 +6,7 @@ De reviewer loopt alleen de lijsten van de klassen van de diff af. Elke regel is
 
 - Doe één volledige review met alle klassen van de diff; daarna alleen `git diff <vorige-sha>..HEAD` op de fixes (0105). De hoofdsessie geeft de vorige `## Bevindingen` mee; de delta toetst elke bevinding en de lijsten van klassen die de fixes openen.
 - Raakt een fix een nieuw bestand, een gate-pad of een rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), dan opnieuw een volledige review van dat deel, evenals als de vorige sha geen voorouder van HEAD is (rebase, amend of force-push). Lees de aanroepers van een gewijzigde export.
-- Kritiek werk (R-WERK-05) in een app: spec eerst in een besluit-PR; een statusovergang naast een kritiek pad (padtabel: `besluit-pr`, `altijdVragen`) is daar een bevinding, zonder check (ADR 0089 punt 8).
+- Kritiek werk (R-WORK-05) in een app: spec eerst in een besluit-PR; een statusovergang naast een kritiek pad (padtabel: `besluit-pr`, `altijdVragen`) is daar een bevinding, zonder check (ADR 0089 punt 8).
 
 ## Rolhek en hooks
 
@@ -50,7 +50,7 @@ Uit `docs/reviews/2026-10-19-review-regressions.md` (R2, R3, R5, R9): doorgegled
 
 ## Docs en instructies
 
-- Gedrag, API of conventies gewijzigd: doc in de PR (R-WERK-15).
+- Gedrag, API of conventies gewijzigd: doc in de PR (R-WORK-15).
 - Een omgezette test noemt reden en regel in de PR; verwijderen of skippen vraagt eigenaarakkoord.
 - Wijzigt of verdwijnt een definitie `- **R-…**`: is de norm niet uitgehold, staat een verplaatste norm inhoudelijk bij de nieuwe R-id, is de schrapreden aanvaardbaar (`docs/normen-vervallen.md`, ADR 0067)? Mist er een norm zonder R-id? Die vangt geen check.
 - Agents lezen `Wijzigt`/`Changes`, `Herziet`/`Revises`, `Vervangt`/`Supersedes` (ADR-kop) en `Besloten, nog niet gebouwd`/`Decided, not yet built` (padregel) in beide vormen.

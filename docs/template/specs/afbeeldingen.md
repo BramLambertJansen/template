@@ -10,9 +10,9 @@ lijst, downloaden als bijlage en verwijderen, en zet "bestanden delen of aan een
 scope. Deze spec voegt precies die twee toe, alleen voor rasterafbeeldingen. Aanleiding: verzoek van de eigenaar (2026-11-23),
 app-behoefte: een app toont een afbeelding bij een rij (bijvoorbeeld bij een artikel) aan iedereen die de rij mag lezen.
 
-**Vraagt eerst een besluit-PR.** [ADR 0060](../adr/0060-bestandsopslag-als-poort.md) punt 2 en R-OPSL-02 eisen nu dat elke
+**Vraagt eerst een besluit-PR.** [ADR 0060](../adr/0060-bestandsopslag-als-poort.md) punt 2 en R-STOR-02 eisen nu dat elke
 download een bijlage met een neutraal type is. Een afbeelding in het scherm tonen is daarmee in strijd. De besluit-PR herziet
-ADR 0060 (nieuw punt: weergave-URL voor een vaste lijst rastertypen) en R-OPSL-02; pas daarna kan deze spec `goedgekeurd` worden.
+ADR 0060 (nieuw punt: weergave-URL voor een vaste lijst rastertypen) en R-STOR-02; pas daarna kan deze spec `goedgekeurd` worden.
 
 Bouwen in twee delen, elk een eigen PR:
 
@@ -21,7 +21,7 @@ Bouwen in twee delen, elk een eigen PR:
 | **A — weergave-URL** | `createViewUrl` op de poort en in de contracttestsuite, lokale adapter, `img-src` in de CSP, grenzen, veld `view` in `GET /api/files`, voorvertoning op `/bestanden` | bestandsopslag deel A en B gebouwd; besluit-PR | AC-1 t/m AC-9 |
 | **B — bestand bij een resource** | het koppelpatroon (kolom, foreign key, policy), de check erop, sectie in het gouden pad, voorbeeld op `/design-system` | A | AC-10 t/m AC-15 |
 
-Productie volgt de grens van de bestandsopslag: geen opslag in productie tot deel C daarvan gebouwd is (R-OPSL-04).
+Productie volgt de grens van de bestandsopslag: geen opslag in productie tot deel C daarvan gebouwd is (R-STOR-04).
 
 ## Doel
 
@@ -175,7 +175,7 @@ met zo'n token antwoordt met de headers hierboven.
 ## Raakt ook
 
 - `check:migrations`, `check:secdef`, `check:policies`, `db/tests/functies.sql`; de nieuwe check uit AC-14 in `gate:fast`.
-- `docs/framework.md`: R-OPSL-02 (weergave naast bijlage) en de CSP-regel; `docs/gouden-pad.md`: sectie "Een afbeelding bij een rij".
+- `docs/framework.md`: R-STOR-02 (weergave naast bijlage) en de CSP-regel; `docs/gouden-pad.md`: sectie "Een afbeelding bij een rij".
 - `test/security/resources.ts`: een resource met een koppelveld krijgt het geval "lezer zonder eigendom" in haar samples.
 - De spec bestandsopslag: AC-1 en de poortbeschrijving krijgen de vijfde methode via een specwijziging (besluitroute).
 - Na ST-05: de AVG-export van de eigenaar bevat de metadata van een gedeeld bestand, niet van wie het alleen kan zien.
@@ -199,7 +199,7 @@ met zo'n token antwoordt met de headers hierboven.
 
 Een vraag zonder aanbeveling (de eigenaar kiest) blokkeert `goedgekeurd`; een vraag met aanbeveling mag blijven staan. `check-docs` telt elke regel in deze sectie met het waarschuwingsteken en "open" (ook met U+FE0F of hoofdletter, ook zonder opsommingsteken).
 
-- **OV-1** — Herziening van ADR 0060 punt 2 en R-OPSL-02 zodat een weergave-URL naast de bijlage mag. Aanbeveling: ja, beperkt
+- **OV-1** — Herziening van ADR 0060 punt 2 en R-STOR-02 zodat een weergave-URL naast de bijlage mag. Aanbeveling: ja, beperkt
   tot de vaste lijst rastertypen in core, met `nosniff` en een eigen `img-src`-origin; zonder dit besluit vervalt de spec.
 - **OV-2** — Welke typen in `VIEWABLE_IMAGE_TYPES`. Aanbeveling: JPEG, PNG, WebP en AVIF; geen SVG (script) en geen GIF (groot,
   beweging botst met `prefers-reduced-motion`).

@@ -70,7 +70,7 @@ Krimp in stappen onder 20 % bij de documenten van AC-3 (blijft het bestaande roa
 
 ## Testplan
 
-Tabeltests in `test/rails/krimp-op-normen.test.ts` met fixtures voor AC-1 tot en met AC-5, de melding van AC-6 en elk randgeval. Elke negatieve test faalt op de huidige code (R-PRINC-04).
+Tabeltests in `test/rails/krimp-op-normen.test.ts` met fixtures voor AC-1 tot en met AC-5, de melding van AC-6 en elk randgeval. Elke negatieve test faalt op de huidige code (R-PRIN-04).
 
 ## Open vragen
 

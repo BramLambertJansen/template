@@ -178,7 +178,7 @@ deze soort. `check-docs-drift.mjs`: alleen een waarschuwing (exit 0) met een eig
 `test/rails/gate-basis.test.ts`: tijdelijke git-repo's per toestand uit de tabel (AC-1 t/m AC-4), de ratchet-kanalen zonder
 `origin/main` met en zonder `GITHUB_ACTIONS` (AC-5), een repo op main met een slechte laatste commit (AC-6) en een tekstscan
 van de scripts (AC-7). `test/rails/check-docs-index.test.ts`: AC-8 en AC-9 in een tijdelijke repo. Per AC minstens één fout
-geval dat rood moet zijn (R-PRINC-04). De tester schrijft eerst de falende tests en de `GEWIJZIGD`-regels in de bestaande
+geval dat rood moet zijn (R-PRIN-04). De tester schrijft eerst de falende tests en de `GEWIJZIGD`-regels in de bestaande
 tests; daarna de bouw.
 
 ## Open vragen

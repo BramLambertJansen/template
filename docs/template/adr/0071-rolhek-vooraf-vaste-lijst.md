@@ -38,7 +38,7 @@ de PR, en blijft. Van dit besluit gelden nog de vaste lijst (punt 1), de zelflad
    Een vaste lijst zelfladende paden, relatief aan de root van de repository: `.git/**` en wat Claude Code, git of pnpm laden
    vóór de volgende toets (`.claude/hooks/` behalve `.cache/`, `.claude/settings.json`, `lefthook.yml`, `.pnpmfile.cjs`). Een
    commando dat zo'n pad noemt (als woord, als redirectdoel, als optiewaarde zoals `--output=` of `-o`, of via een glob die er
-   volgens de shell op kan passen), is `deny` voor elke rol bij `.git/**` (R-ROL-03), en bij de andere paden `deny` voor een
+   volgens de shell op kan passen), is `deny` voor elke rol bij `.git/**` (R-ROLE-03), en bij de andere paden `deny` voor een
    subagent en `ask` voor de hoofdsessie. Alleen een leesprogramma uit een vaste lijst of een git-subcommando dat de werkmap
    niet schrijft, gaat door, beide zonder redirect en zonder schrijfoptie naar zo'n pad. Een git-subcommando dat de werkmap
    schrijft (`checkout`, `switch`, `restore`, `reset`, `stash`, `apply`, `am`, `cherry-pick`, `merge`, `pull`, `rebase`,
@@ -61,5 +61,5 @@ de PR, en blijft. Van dit besluit gelden nog de vaste lijst (punt 1), de zelflad
 
 ## Gevolgen
 
-- Wat geen pad schrijft (een programma starten, `curl -K`, `gh` onder een andere naam) blijft een bekend gat (R-ROL-11).
-- De valse positieven van de padtoets vooraf (R-ROL-11) blijven, omdat de toets blijft.
+- Wat geen pad schrijft (een programma starten, `curl -K`, `gh` onder een andere naam) blijft een bekend gat (R-ROLE-11).
+- De valse positieven van de padtoets vooraf (R-ROLE-11) blijven, omdat de toets blijft.

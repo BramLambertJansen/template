@@ -7,7 +7,7 @@ Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opv
 Herziet [0087](0087-reviewer-zoekt-met-git-grep.md) punt 5, [0064](0064-leesbudget-per-laag.md) punt 5 (de zin "pipes en
 `git grep` komen er niet bij") en [0091](0091-effecttoets-vervalt.md) punt 3 ("de toets vooraf wordt niet verder
 uitgekleed"), voor lezen en voor de inhoud van een vervallen spec (punt 4); en [0046](0046-werkstraat-en-beslisroute.md) punt 6 voor de inhoud van een vervallen spec.
-De zin in R-ROL-10 die hierdoor een uitzondering krijgt, heeft twee bronnen: "geen nieuwe regel per programma meer" komt uit
+De zin in R-ROLE-10 die hierdoor een uitzondering krijgt, heeft twee bronnen: "geen nieuwe regel per programma meer" komt uit
 een verwijderd ADR, "niet verder uitgekleed" uit 0091 punt 3. Drempel: A3 (het
 rolhek wordt ruimer) en A4. Eigenaarbesluit 18 november 2026; de open vragen OV-2 tot OV-6 besloot de eigenaar op
 19 november 2026. Aanleiding: leerpunten #736, #753 en #757. Uitwerking: [spec rolhek-lezen](../specs/rolhek-lezen.md) AC-11
@@ -48,11 +48,11 @@ weigering met een verkeerde melding: het ging om een vervallen spec, niet om een
 - **De naamweigering voor het mergescript schrappen:** dan opent een pipe naar `node` of `xargs` het mergescript buiten de
   ankertoets (ADR 0069).
 - **Niets doen:** dan blijven triage en review afhankelijk van wat de hoofdsessie aanlevert, en dat ondermijnt de
-  onafhankelijkheid (R-ROL-05).
+  onafhankelijkheid (R-ROLE-05).
 
 ## Gevolgen
 
-- R-ROL-10 krijgt de uitzondering "behalve leesvormen volgens rolhek-lezen (0099)", en R-ROL-11 krijgt
+- R-ROLE-10 krijgt de uitzondering "behalve leesvormen volgens rolhek-lezen (0099)", en R-ROLE-11 krijgt
   `gh pr list --search "merge"` als vals-positief.
 - `git ls-files -- 'scripts/kit/pr-mer*' | xargs node` gaat nu ook voor de hoofdsessie dicht; tot nu toe ging het door.
 - Het `w`- en `e`-commando van `sed` blijft voor de andere rollen een bekend gat (zelfde klasse als `node -e`); het komt op de

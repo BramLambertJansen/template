@@ -2,7 +2,7 @@
 
 Status: geaccepteerd
 
-Een ADR omdat het AC's laat vervallen, procesdelen uit AC's laat schrappen en twee AC's wijzigt (R-WERK-07: een AC-id
+Een ADR omdat het AC's laat vervallen, procesdelen uit AC's laat schrappen en twee AC's wijzigt (R-WORK-07: een AC-id
 verdwijnt nooit, een vervallen AC noemt het ADR). Het past het principe van ADR 0100 toe op vier specs die nog op
 `goedgekeurd` staan; het wijzigt geen geaccepteerd ADR. Voorstel van de hoofdsessie op verzoek van de eigenaar (2026-11-22);
 de merge door de eigenaar is het besluit.

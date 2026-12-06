@@ -21,7 +21,7 @@ toevoegen. Nulmeting op main `19592eb`: 0 van de 40 leerpunten stelt voor iets t
 krimpvoorstellen kwamen alleen uit losse reviews van de eigenaar (2 en 3 november, "Framework versimpelen" van 5 november).
 
 Schrappen is wel riskant: een check die weg is, vangt niets meer, en dat merk je pas als het misgaat. Daarom vraagt de eigenaar
-een sterke onderbouwing, en vraagt het framework al bij elke krimp een vangnet (R-PRINC-07: meten vóór en na; een regel blijft
+een sterke onderbouwing, en vraagt het framework al bij elke krimp een vangnet (R-PRIN-07: meten vóór en na; een regel blijft
 alleen als hij aantoonbaar helpt).
 
 ## Besluit

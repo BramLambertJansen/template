@@ -12,21 +12,21 @@ afterAll(async () => {
 describe('PATCH /api/me (naam)', () => {
   test('AC-2: een user wijzigt zijn naam; /api/me toont de nieuwe naam', async () => {
     const { browser } = await t.account('user', 'Oude Naam');
-    const response = await t.call(browser, 'PATCH /api/me', { naam: '  Nieuwe Naam  ' });
+    const response = await t.call(browser, 'PATCH /api/me', { name: '  Nieuwe Naam  ' });
 
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
-    expect(await json(await browser.get('/api/me'))).toMatchObject({ naam: 'Nieuwe Naam' });
+    expect(await json(await browser.get('/api/me'))).toMatchObject({ name: 'Nieuwe Naam' });
   });
 
   test('niet ingelogd: 401 UNAUTHENTICATED', async () => {
-    const response = await t.call(new Browser(t.app), 'PATCH /api/me', { naam: 'Iemand' });
+    const response = await t.call(new Browser(t.app), 'PATCH /api/me', { name: 'Iemand' });
 
     expect([response.status, await json(response)]).toMatchObject([401, { code: 'UNAUTHENTICATED' }]);
   });
 
   test('admin zonder MFA: 403 MFA_REQUIRED en de naam blijft', async () => {
     const { browser, userId } = await t.account('admin', 'Beheerder Een');
-    const response = await t.call(browser, 'PATCH /api/me', { naam: 'Andere Naam' });
+    const response = await t.call(browser, 'PATCH /api/me', { name: 'Andere Naam' });
 
     expect([response.status, await json(response)]).toMatchObject([403, { code: 'MFA_REQUIRED' }]);
     const { rows } = await t.authDb.query<{ name: string }>('select name from "user" where id = $1', [userId]);
@@ -34,10 +34,10 @@ describe('PATCH /api/me (naam)', () => {
   });
 
   test.each([
-    ['leeg', { naam: '   ' }],
-    ['te lang', { naam: 'a'.repeat(MAX_NAME_LENGTH + 1) }],
-    ['onbekend veld (image)', { naam: 'Iemand', image: 'https://example.test/x.png' }],
-    ['een ander account via de invoer', { naam: 'Iemand', id: 'ander' }],
+    ['leeg', { name: '   ' }],
+    ['te lang', { name: 'a'.repeat(MAX_NAME_LENGTH + 1) }],
+    ['onbekend veld (image)', { name: 'Iemand', image: 'https://example.test/x.png' }],
+    ['een ander account via de invoer', { name: 'Iemand', id: 'ander' }],
   ])('ongeldige invoer (%s): 400 VALIDATION', async (_, body) => {
     const { browser } = await t.account('user');
     const response = await t.call(browser, 'PATCH /api/me', body);

@@ -53,7 +53,7 @@ function show({ failNextPage = false } = {}) {
     const method = init.method ?? 'GET';
     calls.push(`${method} ${input}`);
     if (input.endsWith('/api/me'))
-      return reply(200, { id: 'u1', naam: 'Anna de Vries', email: 'a@x.test', rol: 'user' });
+      return reply(200, { id: 'u1', name: 'Anna de Vries', email: 'a@x.test', role: 'user' });
     if (method === 'DELETE') return reply(500, { code: 'INTERNAL_ERROR', requestId: 'req-del' });
     if (input.includes('cursor=')) {
       if (nextFails) {

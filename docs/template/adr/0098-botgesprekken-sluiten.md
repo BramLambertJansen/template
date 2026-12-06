@@ -42,7 +42,7 @@ zodat een bot de eerste wordt, of een latere botopmerking wissen of verbergen.
    `minimizeComment` (en daarmee `unminimizeComment`) valt onder de weigering van review-mutaties (besloten 2026-11-18): een
    botbevinding verdwijnt niet ongezien uit beeld. Dat geldt voor de directe `gh`-vorm, ook met `-R`, een volledig pad of
    `command`; via een omhulsel (`bash -c`, `env -i`) bij de hoofdsessie, of via een interpreter of een eigen
-   script bij elke rol, ziet het rolhek een review-schrijfactie niet (R-ROL-10; geen nieuw vangnet, besloten 2026-11-18). Antwoorden in een gesprek
+   script bij elke rol, ziet het rolhek een review-schrijfactie niet (R-ROLE-10; geen nieuw vangnet, besloten 2026-11-18). Antwoorden in een gesprek
    (`…/pulls/<nr>/comments/<id>/replies`) blijft open voor de hoofdsessie.
 6. **Wat 0093 punt 6 wordt:** de regels tegen samenvoegen, goedkeuren, labels en statussen blijven voor elke rol; de enige
    schrijfacties op reviews buiten de eigenaar zijn antwoorden en het sluiten van een gesprek via dit script.
@@ -61,7 +61,7 @@ zodat een bot de eerste wordt, of een latere botopmerking wissen of verbergen.
 - **Het sluiten inbouwen in het mergescript:** het mergescript is de smalste route naar `main` en houdt één schrijfactie aan
   het eind; sluiten erbij maakt het groter en mengt twee besluiten. Een eigen script is apart te toetsen en te weigeren.
 - **Een vangnet tegen omhulsels bij de hoofdsessie:** dat is het open roadmap-item "Omhulsels met opties"; het rolhek krijgt
-  geen nieuwe regel per programma (R-ROL-10).
+  geen nieuwe regel per programma (R-ROLE-10).
 
 ## Gevolgen
 
@@ -79,7 +79,7 @@ zodat een bot de eerste wordt, of een latere botopmerking wissen of verbergen.
 - Aanvaard risico: het script schrijft via `gh` in een eigen proces, buiten het zicht van het rolhek, net als het
   mergescript. De grens is de ankertoets: een script dat op de eigen branch is gewijzigd, krijgt geen recht.
 - Aanvaard risico: een agent (elke rol via een interpreter of een eigen script, de hoofdsessie ook via een omhulsel) kan een gesprek sluiten, een
-  reviewopmerking wijzigen, wissen of verbergen, of het script starten zonder ankertoets; het rolhek ziet dat niet (R-ROL-10).
+  reviewopmerking wijzigen, wissen of verbergen, of het script starten zonder ankertoets; het rolhek ziet dat niet (R-ROLE-10).
   Buiten een beschermd pad ziet alleen de review van de diff en van de PR het; een gesloten gesprek en een verborgen
   opmerking blijven in de PR leesbaar.
 - Venster: tot een sessie een anker heeft met deze wijziging, kent het rolhek `pnpm pr:resolve` niet. De rolhekregel van
@@ -87,6 +87,6 @@ zodat een bot de eerste wordt, of een latere botopmerking wissen of verbergen.
 - Wat het rolhek in Claude Code weigert, voor de directe vorm: een gesprek van een mens sluiten, een gesprek zonder antwoord
   of zonder gewijzigde regel sluiten (alleen via het script, dat dat toetst), een reviewopmerking wijzigen, wissen of
   verbergen, en het script starten in een andere vorm of als subagent. Het rolhek werkt alleen in Claude Code en is een
-  vangnet, geen grens (R-WERK-23, R-ROL-10, zoals 0069 punt 4); elders voegt een agent niet zelf samen.
-- R-ROL-08 en R-WERK-12 volgen dit ADR; R-ROL-10, R-REPO-01, R-ROL-12 en R-REPO-02 wijzigen niet. R-DOC-09 is van
+  vangnet, geen grens (R-WORK-23, R-ROLE-10, zoals 0069 punt 4); elders voegt een agent niet zelf samen.
+- R-ROLE-08 en R-WORK-12 volgen dit ADR; R-ROLE-10, R-REPO-01, R-ROLE-12 en R-REPO-02 wijzigen niet. R-DOC-09 is van
   toepassing: de nieuwe uitzondering in het rolhek krijgt een leerpunt en een tabeltest.

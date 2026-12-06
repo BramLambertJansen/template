@@ -13,7 +13,7 @@ Aanleiding: leerpunt #664, eerder #609. Uitwerking: [spec rolhek-lezen](../specs
 Grep-tool. In sessies zonder Grep- en Glob-tool werkt dat niet. De route uit de weigertekst (`git ls-files` en Read) faalt:
 `git ls-files` accepteert geen glob, `git grep` en `grep` zijn geweigerd. In zes proefsessies (snoeiproef 10 november 2026)
 kwamen 58 van de 87 rolhek-weigeringen van de reviewer. Een reviewer kon niet nagaan of de tekst "7 dagen" nog ergens stond
-en vertrouwde op een zoekactie van de hoofdsessie, de partij die hij onafhankelijk moet toetsen (R-ROL-04).
+en vertrouwde op een zoekactie van de hoofdsessie, de partij die hij onafhankelijk moet toetsen (R-ROLE-04).
 
 ## Besluit
 
@@ -23,7 +23,7 @@ en vertrouwde op een zoekactie van de hoofdsessie, de partij die hij onafhankeli
    `--no-exclude-standard`, `--recurse-submodules`, `-f` en `-P`. Werkmap buiten de repo: geweigerd.
 2. **Een patroon is vrije tekst, zonder expansie.** Spaties, aanhalingstekens en regex-tekens mogen; een stuurteken of een
    woord dat bash nog expandeert niet. `git grep` krijgt geen uitvoerweg die `git diff|log|show|status` de reviewer niet al
-   geven (pager en fsmonitor uit repo-config); config wijzigen is voor elke rol dicht (R-ROL-08).
+   geven (pager en fsmonitor uit repo-config); config wijzigen is voor elke rol dicht (R-ROLE-08).
 3. **Glob-pathspec bij `git ls-files` en `git grep`.** Een aangehaalde glob mag, na `--` en bij `git ls-files` ook zonder
    `--`, met één padregel voor beide posities: binnen de repo, geen pathspec-magie (`:` vooraan).
 4. **De weigertekst wijst een route die werkt**, eerst de Grep-tool en zonder die tool `git grep` en `git ls-files`, en een
@@ -40,8 +40,8 @@ en vertrouwde op een zoekactie van de hoofdsessie, de partij die hij onafhankeli
 
 ## Gevolgen
 
-- De reviewer kan zonder Grep-tool in de hele repo zoeken; R-WERK-21 noemt die route.
+- De reviewer kan zonder Grep-tool in de hele repo zoeken; R-WORK-21 noemt die route.
 - Een onaangehaalde glob, die bash zelf expandeert, wordt bewust geweigerd, met een melding die de aangehaalde vorm noemt.
   Een aangehaalde glob in een commando met `#`, `\` en dergelijke, die het rolhek niet zeker als aangehaald leest, wordt
-  ook geweigerd; dat is een geaccepteerd vals-positief (R-ROL-11), met een melding die een werkende vorm noemt.
+  ook geweigerd; dat is een geaccepteerd vals-positief (R-ROLE-11), met een melding die een werkende vorm noemt.
 - Voor de andere rollen verandert niets.

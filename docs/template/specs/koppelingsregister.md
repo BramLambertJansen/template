@@ -131,8 +131,8 @@ Tegen de nep-partner; "geen aanroep" = teller 0.
   `usage.test.ts`, `config.test.ts`, `marker.test.ts`, `log.test.ts`.
 - Hoofdsessie (gate-paden): `.dependency-cruiser.mjs`, `scripts/`, `package.json`, `eslint.config.js` (melding van
   `rails/netwerk-api` wijst naar `integrations.client` i.p.v. `createOutboundClient`) met `test/rails/eslint-netwerk.test.ts`;
-  R-LAAG-06 in `docs/framework.md` en `AGENTS.md` (export `readIntegrationSwitch`); R-DB-16 (`core.integration.*`).
-- Docs die anders onwaar worden (R-WERK-15): `docs/template/specs/uitgaande-client.md` ("per koppeling één client" via het register;
+  R-LAYER-06 in `docs/framework.md` en `AGENTS.md` (export `readIntegrationSwitch`); R-DB-16 (`core.integration.*`).
+- Docs die anders onwaar worden (R-WORK-15): `docs/template/specs/uitgaande-client.md` ("per koppeling één client" via het register;
   `attempt` 0 bij `DISABLED`), `docs/template/specs/geheimen-in-env.md` (voorbeeld met `createOutboundClient`),
   `docs/template/specs/netwerk-en-geheim-rails.md` (melding in criterium 14), `docs/roadmap.md` ST-15 "Gebouwd:".
   Aanvulling (2026-11-04): de drie gebouwde specs hierboven kunnen niet in de bouw-PR mee, omdat `check-document-status`

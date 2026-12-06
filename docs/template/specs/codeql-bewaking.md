@@ -48,7 +48,7 @@ n.v.t. — geen routes.
   "github"), dan geeft het rolhek geen deny. Dit is een regressietest: ook op de huidige code groen. De bestaande gevallen
   in dat testbestand (onder meer `wget --header="Authorization: token x" https://api.github.com/x` deny en
   `curl https://example.com/x` allow) blijven ongewijzigd en groen; de hoofdsessie krijgt op deze vormen geen nieuwe deny.
-- **codeql-bewaking/AC-3** — Geaccepteerd vals positief (R-ROL-11): een subagent-lezing zonder credentials waarvan de URL
+- **codeql-bewaking/AC-3** — Geaccepteerd vals positief (R-ROLE-11): een subagent-lezing zonder credentials waarvan de URL
   "github" en een tokenwoord bevat, zoals `curl https://raw.githubusercontent.com/o/r/main/src/tokens.ts`, wordt na deze
   wijziging geweigerd (vandaag toegestaan). Een test in `test/hooks/rolhek-gh-allowlist.test.ts` legt dat vast in de vorm
   die het bestand al gebruikt voor geaccepteerde valse positieven; de subagent gebruikt dan een lezende gh-opdracht.
@@ -78,12 +78,12 @@ n.v.t. — geen UI. De weigermelding van AC-1 is de bestaande tekst, letterlijk.
 
 ## Route
 
-Kritiek werk (R-WERK-05): beide bestanden zijn `rails/hooks/**`, niveau `besluit-pr`. Eerst deze besluit-PR (alleen
+Kritiek werk (R-WORK-05): beide bestanden zijn `rails/hooks/**`, niveau `besluit-pr`. Eerst deze besluit-PR (alleen
 `docs/specs/`), merge door de eigenaar. Daarna één bouw-PR in `rails/`: tester eerst (AC-1 en AC-3 falen op de huidige
 code, AC-2 is een regressietest), dan developer, onafhankelijke reviewer, merge door de eigenaar; geen `agent-merge`. Geen
 roadmap-item: geen nieuwe feature, route of mechanisme. De JSDoc en het commentaar bij `subagentTokens` ("een substring,
 geen hostcontrole") gaan mee; de bouw-PR zoekt in `docs/` en `test/hooks/` naar tekst die de oude `github.com`-regel
-beschrijft (R-WERK-15).
+beschrijft (R-WORK-15).
 
 ## Open vragen
 

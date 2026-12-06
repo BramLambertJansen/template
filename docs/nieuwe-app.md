@@ -456,7 +456,7 @@ Draai na het opruimen beide leesopdrachten opnieuw; ga pas door als ze leeg zijn
 
 Daarna zelf: `gh auth setup-git`. `workflow` is nodig omdat de agent onder deze login later template-updates met `.github/workflows/` pusht.
 Let op: de agent werkt onder het account van de eigenaar (ADR 0093 punt 1): Claude Code draait als dezelfde
-WSL-gebruiker en gebruikt dus deze login, inclusief `workflow`; er is geen GitHub App en geen apart token. De ruleset (alleen via een PR met groene verplichte checks, R-REPO-02) is een grens tegen een vergissing; een agent met deze login kan hem wijzigen en kan een workflow pushen, dus tegen omzeilen is er alleen het rolhek (aanvaard risico, ADR 0093). Wie een PR met een beschermd pad samenvoegt, bewaken het mergescript en het rolhek: een vangnet, geen grens (R-ROL-10). Zeg dat in de overdracht van Fase 10.
+WSL-gebruiker en gebruikt dus deze login, inclusief `workflow`; er is geen GitHub App en geen apart token. De ruleset (alleen via een PR met groene verplichte checks, R-REPO-02) is een grens tegen een vergissing; een agent met deze login kan hem wijzigen en kan een workflow pushen, dus tegen omzeilen is er alleen het rolhek (aanvaard risico, ADR 0093). Wie een PR met een beschermd pad samenvoegt, bewaken het mergescript en het rolhek: een vangnet, geen grens (R-ROLE-10). Zeg dat in de overdracht van Fase 10.
 Zet de git-identiteit volgens *Standaardwaarden* als die ontbreekt.
 
 **Zichtbaarheid private (vóór 4.3).** Een private repo vraagt GitHub Pro of Team voor de ruleset (Fase 6.2) én

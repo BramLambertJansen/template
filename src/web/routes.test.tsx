@@ -15,7 +15,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-type Me = { id: string; naam: string; email: string; rol: 'user' | 'admin' } | null;
+type Me = { id: string; name: string; email: string; role: 'user' | 'admin' } | null;
 type MeResult = Me | 'mfa-required';
 
 function show(path: string, me: MeResult) {
@@ -47,8 +47,8 @@ function show(path: string, me: MeResult) {
   return router;
 }
 
-const user = { id: 'u1', naam: 'Anna de Vries', email: 'anna@example.test', rol: 'user' } as const;
-const admin = { ...user, id: 'a1', naam: 'Bea Beheer', rol: 'admin' } as const;
+const user = { id: 'u1', name: 'Anna de Vries', email: 'anna@example.test', role: 'user' } as const;
+const admin = { ...user, id: 'a1', name: 'Bea Beheer', role: 'admin' } as const;
 
 describe('routes van de app', () => {
   test('anoniem op /: naar /login, zonder sidebar of topbar (AC-1)', async () => {

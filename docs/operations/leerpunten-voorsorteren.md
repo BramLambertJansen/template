@@ -16,7 +16,7 @@ geen branches, commits of PR's. De eigenaar beslist; jij sorteert alleen voor.
    `leerpunt-zonder-bewijs`. Lees per issue de tekst en de comments.
 3. Controleer per open issue op main of het al is opgelost: zoek het issuenummer in `docs/template/specs/`,
    `docs/template/adr/`, `docs/template-changelog.md`, `docs/roadmap.md` en in gemergde PR's die het nummer noemen.
-   `docs/specs/` en `docs/adr/` zijn voor een app en bevatten in de template alleen sjablonen (R-WERK-06, R-WERK-07).
+   `docs/specs/` en `docs/adr/` zijn voor een app en bevatten in de template alleen sjablonen (R-WORK-06, R-WORK-07).
 4. Sorteer elk issue in precies één bak, met één zin waarom en het bewijs (PR-nummer, `bestand:regel` of spec):
    - **Sjabloon of bewijs ontbreekt**: label `leerpunt-onvolledig` (het issue volgt het sjabloon niet; noem de fouten uit
      de comment) of `leerpunt-zonder-bewijs` (gesloten zonder sluitbewijs; noem wat ontbreekt: een PR met sectie

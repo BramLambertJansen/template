@@ -382,7 +382,7 @@ function kitIsTrusted(ctx) {
 }
 
 /**
- * Hoofdsessie zonder agent_type; een onbekende subagent krijgt de strengste rol, de reviewer (R-ROL-02): alleen lezen.
+ * Hoofdsessie zonder agent_type; een onbekende subagent krijgt de strengste rol, de reviewer (R-ROLE-02): alleen lezen.
  * Schrijfwerk gaat via een benoemde rol uit .claude/agents.
  * @param {string} agentType
  */
@@ -538,7 +538,7 @@ function decideFile({ rel, change, role }, ctx, decision) {
   const eigenaarstatus = beslisrol && (a4Toegestaan || ['besluit', 'vrij'].includes(overgang?.uitslag ?? ''));
   if (!eigenaarstatus && statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decision)) return;
   if (role === 'developer' && developerSpec(rel, change, basis)) {
-    decision.deny.push(`${rel}: de developer schrijft geen spec; dat doet de architect (R-WERK-07, ADR 0068 punt 4)`);
+    decision.deny.push(`${rel}: de developer schrijft geen spec; dat doet de architect (R-WORK-07, ADR 0068 punt 4)`);
     return;
   }
   // Leerpunt #887: bestaand is wat op de tip van origin/main of het anker staat; een nieuw testbestand op de branch niet.
@@ -566,7 +566,7 @@ function inSpecMap(rel) {
 
 /**
  * ADR 0068 punt 4: de developer maakt, wijzigt, verwijdert of hernoemt geen spec; alleen terugzetten naar de tekst van de
- * basis mag. Een status terug naar `voorstel` blijft bij architect en hoofdsessie (R-WERK-08).
+ * basis mag. Een status terug naar `voorstel` blijft bij architect en hoofdsessie (R-WORK-08).
  * @param {string} rel @param {Change} change @param {string | null} basis @returns {boolean} true als het geweigerd wordt
  */
 function developerSpec(rel, change, basis) {
@@ -618,7 +618,7 @@ function statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decisi
 function geweigerdeSpecOvergang(rel, basis, nieuw) {
   const oud = basis === null ? null : documentInfo(rel, basis);
   if (!inSpecMap(rel) || oud === null || nieuw === null) return null;
-  return `${rel}: de overgang van ${oud.status} naar ${nieuw.status} met deze inhoud mag voor geen enkele rol (ADR 0046 punt 6, R-WERK-08)`;
+  return `${rel}: de overgang van ${oud.status} naar ${nieuw.status} met deze inhoud mag voor geen enkele rol (ADR 0046 punt 6, R-WORK-08)`;
 }
 
 /**
@@ -1167,8 +1167,8 @@ const SHELL_TRICKS = /\$\(|`|\beval\b|\bsource\b|(?:^|[\s;&|(])\.\s|\|\s*(?:ba|z
 const BRACE_TRICK = /\{[^}]*(?:,|\.\.)[^}]*\}/;
 
 // Leerpunt #736: het woord merge in de branchnaam van `gh pr create --head` raakt het vangnet op de ruwe tekst. De weigering
-// blijft (R-ROL-11); de aanwijzing wijst de route (spec rolhek-leerpunten/AC-5).
-const MERGE_IN_HEAD = '; het woord merge in een branchnaam telt hier mee (R-ROL-11): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)';
+// blijft (R-ROLE-11); de aanwijzing wijst de route (spec rolhek-leerpunten/AC-5).
+const MERGE_IN_HEAD = '; het woord merge in een branchnaam telt hier mee (R-ROLE-11): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)';
 
 // De waarde van `--head`/`-H` (ook `--head=x` en `-Hx`); hoofdlettergevoelig, net als cobra en `RAW_MERGE`.
 const HEAD_WAARDE = /((?:^|\s)(?:--head=|--head\s+|-H\s*))\S+/g;
@@ -1368,7 +1368,7 @@ function archiefViaBash(argv, { writes, redirects }, ctx) {
 
 /**
  * Een map als verwijder- of recursief schrijfdoel (`rm -r test`, `find . -delete`, `mv test x`, `cp -r x test`) telt voor elk
- * beschermd pad en document eronder (framework §8, R-ROL-08). Stopt bij de eerste weigering; meldingen alleen uniek.
+ * beschermd pad en document eronder (framework §8, R-ROLE-08). Stopt bij de eerste weigering; meldingen alleen uniek.
  * @param {{ file: string, kind: 'write' | 'delete', role: string }} target
  * @param {Ctx} ctx
  * @param {Decision} decision
@@ -1510,7 +1510,7 @@ const GREP_FLAGS = ['-n', '-i', '-w', '-v', '-l', '-L', '-c', '--count', '-h', '
 const GREP_AANTAL = ['-C', '-A', '-B'];
 const GREP_MELDING = `reviewer: \`git grep\` alleen met: ${GREP_FLAGS.join(', ')}, -e <patroon> (mag vaker), ${GREP_AANTAL.map((optie) => `${optie} <n>`).join(', ')} (<n> uit [0-9]{1,3}), elk als los woord (geen cluster, vastgeplakte waarde of =-vorm); patroon zonder stuurteken (newline, tab) en zonder $ of backtick buiten enkele aanhalingstekens; daarna refs of paden binnen de repo, een glob aangehaald na -- (spec rolhek-lezen; framework §8)`;
 const GREP_WERKMAP = 'reviewer: `git grep` alleen met de werkmap in de repo; deze werkmap ligt erbuiten of is onbekend (na een `cd`), en dan kan git buiten de repo lezen (spec rolhek-lezen/AC-9)';
-const GREP_GLOB_PATROON = "reviewer: een patroon met `*`, `?`, `[` of `{` alleen tussen enkele aanhalingstekens (`'a.*b'`), anders breidt bash het uit tot bestandsnamen; het rolhek leest de aanhaling niet zeker bij #, ${, $', $(, ((, backtick, \\ of een newline in het commando (spec rolhek-lezen/AC-7, R-ROL-11)";
+const GREP_GLOB_PATROON = "reviewer: een patroon met `*`, `?`, `[` of `{` alleen tussen enkele aanhalingstekens (`'a.*b'`), anders breidt bash het uit tot bestandsnamen; het rolhek leest de aanhaling niet zeker bij #, ${, $', $(, ((, backtick, \\ of een newline in het commando (spec rolhek-lezen/AC-7, R-ROLE-11)";
 const LS_FILES_MELDING = "reviewer: `git ls-files` alleen zonder opties; paden of een aangehaalde glob (`'*.md'`), los of na -- (spec rolhek-lezen; framework §8)";
 const PAD_MELDING = 'reviewer: een pad of glob blijft binnen de repo: geen `:` (pathspec-magie), `/` of `~` vooraan, geen segment `..` en alleen [A-Za-z0-9_./,:~^-] met de globtekens *, ?, [ en ] (spec rolhek-lezen/AC-8)';
 const LEZER_MELDING = "reviewer: `wc` alleen met -l -w -c -m (ook als cluster), `head` met -n <N> of -<N>, `tail` met -n <N>, -n +<N> of -<N>, `sed` alleen als `sed -n '<a>p'` of `sed -n '<a>,<b>p'`, `ls` met een cluster uit 1aAlhdrtSRF; <N> uit [0-9]{1,7}; opties vooraan, daarna alleen paden (één -- mag), geen glob of $ (spec rolhek-lezen/AC-11)";
@@ -1831,7 +1831,7 @@ function pathspecsRefusal(paden, head) {
 /**
  * Eén padregel voor `git ls-files` en `git grep` (rolhek-lezen/AC-8): `insideRepo` met de globtekens `*`, `?`, `[` en `]`,
  * geen `:` vooraan (pathspec-magie). Een globteken moet aangehaald zijn (`Command.patterns`), zodat git de glob in de repo
- * toepast en niet bash. Leest het rolhek de aanhaling niet zeker (R-ROL-11), dan is de weigering een geaccepteerd
+ * toepast en niet bash. Leest het rolhek de aanhaling niet zeker (R-ROLE-11), dan is de weigering een geaccepteerd
  * vals-positief met een eigen melding; een woord zonder aanhalingsteken of `\` in `Command.raws` is echt onaangehaald.
  * @param {Woord} pad @param {'git grep' | 'git ls-files'} head
  */
@@ -1839,7 +1839,7 @@ function pathspecRefusal({ word, pattern, raw }, head) {
   if (!pathspecBinnen(word)) return PAD_MELDING;
   if (!/[*?[]/.test(pattern)) return null;
   if (/['"\\]/.test(raw))
-    return `reviewer: het rolhek leest niet zeker dat de glob \`${word}\` aangehaald is (#, \${, $', $(, ((, backtick, \\ of een newline in het commando, R-ROL-11); laat de glob weg of zoek in een map (bijv. \`-- docs\`) (spec rolhek-lezen/AC-8)`;
+    return `reviewer: het rolhek leest niet zeker dat de glob \`${word}\` aangehaald is (#, \${, $', $(, ((, backtick, \\ of een newline in het commando, R-ROLE-11); laat de glob weg of zoek in een map (bijv. \`-- docs\`) (spec rolhek-lezen/AC-8)`;
   const vorm = head === 'git grep' ? `git grep -n -F -e '<tekst>' -- '${word}'` : `git ls-files -- '${word}'`;
   return `reviewer: haal de glob aan, dan past git hem binnen de repo toe en niet bash: \`${vorm}\` (spec rolhek-lezen/AC-8)`;
 }
@@ -2806,7 +2806,7 @@ export function ghForbidden(rawArgs, expanded = []) {
   if (group !== '' && !GH_GROUPS.has(group)) found.push(`gh ${group}: onbekende opdracht (mogelijk een alias), voor elke rol geweigerd`);
   if (group === 'alias' && (action === 'set' || action === 'import')) found.push('gh alias set/import: een alias omzeilt het rolhek');
   if (group === 'pr' && prAction === 'review') found.push('gh pr review: de agent keurt nooit zelf goed (AGENTS.md)');
-  if (zetLabel(rawArgs)) found.push('een PR-label zet alleen de eigenaar, voor elke rol (R-ROL-08)');
+  if (zetLabel(rawArgs)) found.push('een PR-label zet alleen de eigenaar, voor elke rol (R-ROLE-08)');
   if (api !== null) found.push(...apiUnreadable(api, expanded));
   if (api !== null && apiVerzetMain(api)) found.push('gh api: main verwijderen of verzetten is verboden, voor elke rol');
   if (api !== null && apiWritesSelfReview(api)) found.push('gh api: labels, reviews en statussen zet alleen de eigenaar');

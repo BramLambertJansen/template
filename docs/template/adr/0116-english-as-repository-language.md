@@ -5,6 +5,8 @@ Status: geaccepteerd
 Herzien: 2026-12-03: thresholds and consequences: until phase 9 the language rule is not strict to 0; `check:language` runs in shadow from phase 1 and its `hard` decision (ADR 0106) makes it a per-directory, only-down ratchet (owner, spec `english-conversion-tools`, OV-1)
 Herzien: 2026-12-03: decision 12: the release is 0.4.0, not 0.3.1, because the fragment has update steps (ADR 0094 point 3; #1132)
 Herzien: 2026-12-06: criterion A behaviour: the test inventory may grow; `check:invariance` reports only a loss as red and growth as a note (owner, spec `english-conversion-tools`, AC-33, AC-34)
+Revised: 2026-12-06: phases and criterion D: phase 4 also translates every doc no other phase owns, the ADR, design and PR templates move to phase 6, and the rows of `docs/normen-vervallen.md` join the closed list of exceptions (owner, spec `english-conversion-docs`, D2, D3)
+Revised: 2026-12-06: by [0117](0117-english-names-and-messages-in-the-database.md) point 2 and 3: decision 8: the column is renamed in place in the expand migration, the old function name `has_counted_beheer` stays as a wrapper and `p_beheer` is renamed in the contract migration (owner, spec `english-conversion-database`)
 
 Thresholds: risk class A3 (R-CODE-10 changes; until phase 9 the language rule is not strict to 0 and the parsers accept two languages) and risk class A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
 (2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:
@@ -89,7 +91,7 @@ onderhoudsmodus=maintenance mode · moet/mag/nooit/alleen=must/may/never/only (n
 0 decision (this PR) · 1 tools (invariance checks, `check:language` in shadow, rename map, `.git-blame-ignore-revs`) ·
 2 expand (parsers and config keys read Dutch and English, G1/G2, aliases, double CI names) · 3 rulebook (framework,
 AGENTS, CLAUDE, dod, agents, rules, skills; G3) · R-id rename · 4 docs (ADRs with `Revised:`, specs, operations, UI docs,
-roadmap, changelog) · 5 comments · 6 strings and tests · 7 identifiers · 8 file names, skills, hooks, scripts, jobs, label ·
+roadmap, changelog, and every other doc no phase owns) · 5 comments · 6 strings, tests and templates · 7 identifiers · 8 file names, skills, hooks, scripts, jobs, label ·
 UI language spec and UI texts · API contracts · DB migration · 9 contract (Dutch out of the parsers, aliases out,
 `check:language` strict). Phases 2 and 9 are strictly sequential; in between, areas may run in parallel.
 
@@ -98,7 +100,7 @@ UI language spec and UI texts · API contracts · DB migration · 9 contract (Du
 Principles: P1 expand → migrate → contract, never a moment where a gate does not recognise a document; P2 content,
 identifiers and file names never in the same commit, renames with `git mv` at ≥ 90 % similarity; P3 invariance proven by
 machine; P4 one frozen glossary; P6 no history rewrite (P5 was dropped; the numbers stay). The ids A, G, B, C, D below are
-not the risk classes of R-WERK-06.
+not the risk classes of R-WORK-06.
 
 - **A behaviour:** all gates green; test inventory per file equal or grown (`it`/`test`/`describe` and `expect` counts
   do not drop, no new skip or todo; growth is a note); changed assertions equally specific; comment-only commits have a byte-equal token stream without
@@ -113,7 +115,7 @@ not the risk classes of R-WERK-06.
   no Dutch path, script, job or skill name.
 - **D language check** `check:language`: ratchet per directory, only down, end state 0 outside the closed list of
   exceptions (`docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, fixtures that test Dutch on purpose, the
-  Dutch UI language set, committed migrations and merged changelog fragments); a detector with its own test corpus; plus a reading round per directory.
+  Dutch UI language set, committed migrations, merged changelog fragments and the rows of `docs/normen-vervallen.md`); a detector with its own test corpus; plus a reading round per directory.
 - **E** afterwards one trial session in Dutch and one in English.
 - The tools of phase 1 first get tests with deliberately wrong input that must be red.
 

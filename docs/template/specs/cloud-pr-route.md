@@ -55,7 +55,7 @@ melding van de sessie van de eigenaar, 20 november 2026.
 | R6 | `Bash(gh api *merge*)` staat in `deny`; het rolhek weigert het woord `merge` naast `gh` of `/pulls/` ook (bewuste valse melding). Een commando met het woord "mergen" in de PR-tekst werd geweigerd met `Permission to use Bash with command … has been denied`, zonder regel of reden. Welke van de twee het was, is niet gemeld. | `.claude/settings.json`; `docs/operations/agent-doorloop.md`, "Gewone commits, pushes en PR-aanmaak"; melding van de sessie |
 | R7 | De zeven bestaande runneruitzonderingen staan alle in `ask`; R-TOOL-02 en ADR 0044 punt 5 laten alleen die buiten de sandbox draaien, "elk na goedkeuring". `git commit *`, `git push origin HEAD` en `pnpm pr:verify *` staan in `allow`. | `docs/framework.md` (R-TOOL-02), ADR 0044 punt 5, `.claude/settings.json` |
 | R8 | ADR 0084 wijst "`pr:verify` in `sandbox.excludedCommands`" af: dan draait code uit de werkmap buiten de sandbox. Een excludedCommand beschermt alleen het rolhek vooraf (ADR 0082 punt 4). | ADR 0084, Alternatieven; ADR 0082 punt 4 |
-| R9 | MCP-schrijfacties zijn verboden, op één uitzondering na: het leerpunt-issue in de cloud. | ADR 0078 punt 4; R-SEC-09, R-ROL-12 |
+| R9 | MCP-schrijfacties zijn verboden, op één uitzondering na: het leerpunt-issue in de cloud. | ADR 0078 punt 4; R-SEC-09, R-ROLE-12 |
 | R10 | Een subagent mag `gh api` alleen als GET op een leesbaar REST-endpoint, met `--jq`, `--paginate`, `--include`, `--silent` of een Accept-header; geen `--hostname`, geen GraphQL. | `rails/hooks/lib/rolhek.mjs` (`apiReads`) |
 
 **Uit de documentatie van Claude Code (gelezen 20 november 2026)**
@@ -85,11 +85,11 @@ had ook een andere omgeving en geen hooks.
 ## Rollen en wie wat ziet
 
 Geen app-gebruikers. De hoofdsessie commit, pusht, opent de PR en leest het bewijs; subagents krijgen geen push- of
-PR-recht (R-ROL-12, ongewijzigd). De eigenaar ziet één prompt per geopende PR (OV-2).
+PR-recht (R-ROLE-12, ongewijzigd). De eigenaar ziet één prompt per geopende PR (OV-2).
 
 `excludedCommands` kent geen rollen: een subagent die `gh api` aanroept, draait die ook buiten de sandbox en buiten de
 netwerk-allowlist. Daar is het rolhek de enige grens: alleen GET, alleen lezende opties, geen `--hostname` en geen GraphQL
-(R10). Committen en pushen weigert het rolhek een subagent al (R-ROL-12).
+(R10). Committen en pushen weigert het rolhek een subagent al (R-ROLE-12).
 
 ## Kopieer de vorm van
 
@@ -125,7 +125,7 @@ Geen UI en geen nieuwe zichtbare tekst.
    - ADR 0078 punt 4 (spec-review B2): naast de issuetool mag de hoofdsessie in de cloud één MCP-schrijfactie meer:
      `mcp__github__create_pull_request`, alleen voor een PR van de eigen werkbranch; in Claude Code blijft het rolhek vragen.
    - R-TOOL-02: de lijst buiten de sandbox noemt ook `git commit`, `git push origin HEAD` en `pnpm pr:verify` "zonder
-     prompt (0061)", en `gh api` "volgens de permissieregels" (M1, Testplan). R-SEC-09 en R-ROL-12: "behalve een leerpunt-issue of een PR aanmaken in de cloud".
+     prompt (0061)", en `gh api` "volgens de permissieregels" (M1, Testplan). R-SEC-09 en R-ROLE-12: "behalve een leerpunt-issue of een PR aanmaken in de cloud".
      `AGENTS.md` (Repo and boundaries, MCP) volgt dezelfde tekst.
 3. **Een PR openen gaat in de cloud via `mcp__github__create_pull_request`** (F10), in de vorm van de bestaande
    uitzondering voor het leerpunt-issue: de sessie vraagt de eigenaar (in Claude Code via het rolhek), de eigenaar keurt goed (OV-2). `gh pr create` werkt
@@ -153,7 +153,7 @@ Geen UI en geen nieuwe zichtbare tekst.
   GraphQL met hun letterlijke tekst, beschrijft de route voor commit, push, PR en bewijs in de cloud, en bevat de zin
   "Geen nieuwe runneruitzondering" niet meer. Toets: `test/docs/cloud-pr-route.test.ts` (nieuw)
 - **cloud-pr-route/AC-4** — `docs/operations/agent-doorloop.md` noemt `mcp__github__create_pull_request` als cloudroute
-  voor een PR, en R-SEC-09 en R-ROL-12 in `docs/framework.md` noemen het aanmaken van een PR in de cloud naast het
+  voor een PR, en R-SEC-09 en R-ROLE-12 in `docs/framework.md` noemen het aanmaken van een PR in de cloud naast het
   leerpunt-issue. Toets: `test/docs/cloud-pr-route.test.ts` (nieuw)
 
 Dat `deny`, `ask` en de sandboxvlaggen ongewijzigd blijven, toetst `test/rails/claude-sandbox-werkstraat.test.ts` al
@@ -178,7 +178,7 @@ reviewer toetst ze tegen Ontwerp punt 2.
   `docs/template/adr/**`. De eigenaar keurt de wijziging goed en merget.
 - `docs/ENVIRONMENT.md`, "Dagelijks werken binnen de Claude Code-sandbox": de zin "Geen nieuwe runneruitzondering" klopt
   niet meer.
-- R-TOOL-02, R-ROL-12 en R-SEC-09 in `docs/framework.md`, en de MCP-zin in `AGENTS.md`.
+- R-TOOL-02, R-ROLE-12 en R-SEC-09 in `docs/framework.md`, en de MCP-zin in `AGENTS.md`.
 - `git commit` buiten de sandbox voert de lefthook-hooks van de branch uit, buiten de sandbox, ook op de machine van de
   eigenaar. De ruleset op `main` en de eigenaarmerge blijven de grens.
 

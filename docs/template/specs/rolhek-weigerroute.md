@@ -12,7 +12,7 @@ uit `docs/reviews/2026-12-01-solidificeren-bevindingen.md`, plus de wrijving ron
 ## Doel
 
 Een agent die het rolhek of de tester-stop raakt, leest in de melding welke vorm wel kan. De tester blijft niet hangen op
-fouten in bestanden die hij niet mag schrijven. Geen regel wordt verzwakt (R-PRINC-09, R-ROL-10).
+fouten in bestanden die hij niet mag schrijven. Geen regel wordt verzwakt (R-PRIN-09, R-ROLE-10).
 
 ## Rollen en wie wat ziet
 
@@ -68,7 +68,7 @@ n.v.t. — wijziging van bestaande hooks; geen nieuw bouwpatroon.
      onder `testpaden` valt, gewijzigd of niet (de tester mag het repareren, ook als zijn helper het brak). Eigen
      diagnostiek blokkeert. Elke regel met `error TS` zonder herkenbaar pad blokkeert ook, en een rode tsc zonder één
      `error TS`-regel ook (dicht: niet te bewijzen dat het buiten de rol ligt).
-   - De hook leest `stop_hook_active` niet: eigen fouten blokkeren altijd (R-PRINC-09).
+   - De hook leest `stop_hook_active` niet: eigen fouten blokkeren altijd (R-PRIN-09).
    - Alleen fouten buiten de rol: geen blokkade. De hook geeft `systemMessage` met
      `Tester: buiten je rol (niet blokkerend; meld dit aan de hoofdsessie): …` en de bestanden.
 5. **Commentaren.** `rails/hooks/lib/root.mjs` zegt niet meer dat de gates.json van de branch geldt: in een hook komt
@@ -136,7 +136,7 @@ n.v.t. — wijziging van bestaande hooks; geen nieuw bouwpatroon.
 
 - Bestaande tests met letterlijke weigerteksten (`test/hooks/rolhek-logscript.test.ts:120`, `toStrictEqual`) blijven
   groen: de route komt alleen bij een vermelding als bestandsnaam.
-- `docs/framework.md` R-ROL-11: `pnpm exec vitest run test/scripts/pr-merge.test.ts` komt bij de geaccepteerde valse
+- `docs/framework.md` R-ROLE-11: `pnpm exec vitest run test/scripts/pr-merge.test.ts` komt bij de geaccepteerde valse
   positieven.
 - Geen migratie, route, permissie of `test/security/resources.ts`.
 
@@ -150,13 +150,13 @@ n.v.t. — wijziging van bestaande hooks; geen nieuw bouwpatroon.
 ## Testplan
 
 - Nieuwe tests: `test/hooks/rolhek-weigerroute.test.ts`, `test/hooks/werkstraat-tester-rol.test.ts`, eerst rood op de
-  huidige code (R-PRINC-04).
+  huidige code (R-PRIN-04).
 - `pnpm gate:fast`; de commentaren in stap 5 hebben geen test.
 
 ## Open vragen
 
 - **OV-1 ✅ besloten** — De kitscriptregel (rolhek-lezen/AC-17) blijft ongewijzigd: vitest, eslint en prettier vrijgeven
-  is een uitkleding die R-ROL-10 verbiedt. De weigering wijst de route (AC-3). De eigenaar: stabiliteit eerst, keuze aan
+  is een uitkleding die R-ROLE-10 verbiedt. De weigering wijst de route (AC-3). De eigenaar: stabiliteit eerst, keuze aan
   de hoofdsessie (1 december 2026).
 - **OV-2 ✅ besloten** — De tester meldt fouten buiten zijn rol als `systemMessage`, niet blokkerend. Blokkeren met een
   maximum aantal pogingen zou `stop_hook_active` of een teller als ontsnapping gebruiken. De hoofdsessie typecheckt het

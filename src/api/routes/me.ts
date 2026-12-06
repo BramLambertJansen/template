@@ -14,15 +14,15 @@ import { defineRoute } from '../kit.ts';
 // De actor komt uit de sessie en de rol uit de database (createApp); geen eigen query nodig.
 export const meRoute = defineRoute(meContract, ({ actor }) => ({
   id: actor.userId,
-  naam: actor.name,
+  name: actor.name,
   email: actor.email,
-  rol: actor.role,
-  tweestap: actor.twoFactorEnabled,
+  role: actor.role,
+  twoFactor: actor.twoFactorEnabled,
 }));
 
 // Spec eigen-account: altijd het eigen account (ctx.actor), via Better Auth (better_auth."user" is van auth_service).
 export const renameRoute = defineRoute(renameContract, async ({ actor, input, services }) => {
-  await services.profile.rename(actor.userId, input.naam);
+  await services.profile.rename(actor.userId, input.name);
   return null;
 });
 
@@ -32,10 +32,10 @@ export const sessionsListRoute = defineRoute(sessionsListContract, async ({ acto
   return {
     items: sessions.map((session) => ({
       id: session.id,
-      apparaat: session.device,
-      aangemaakt: session.createdAt,
-      laatstActief: session.lastActiveAt,
-      huidig: session.current,
+      device: session.device,
+      createdAt: session.createdAt,
+      lastActiveAt: session.lastActiveAt,
+      current: session.current,
     })),
   };
 });
