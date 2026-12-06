@@ -260,7 +260,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`.
 - [ ] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
 - [ ] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`.
-- [ ] Deel V: `docs/ENVIRONMENT.md`.
+- [x] Deel V: `docs/ENVIRONMENT.md` (`test/docs/english-docs-environment.test.ts`).
 - [ ] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md`.
 
 ### Phase 5 — comments
