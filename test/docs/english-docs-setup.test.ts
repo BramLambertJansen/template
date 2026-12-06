@@ -135,7 +135,7 @@ const IS_TEMPLATE = typeof gates === 'object' && gates !== null && 'onderhoud' i
 const SETUP_HEADING = '## Starting a new app';
 
 describe('english-conversion-docs/AC-24: README.md', () => {
-  test('english-conversion-docs/AC-24: README.md starts with `# App-template`, an empty line and a Foundation line', () => {
+  test('english-conversion-docs/AC-24: README.md starts with `# App-template` and a Foundation line, or the app form after app:init', () => {
     const head = lines('README.md');
     expect(head[1]).toBe('');
     if (IS_TEMPLATE) {
