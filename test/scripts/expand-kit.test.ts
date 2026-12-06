@@ -1286,7 +1286,9 @@ describe('meting.mjs: METRICS_DIR, METRICS_GH and METRICS_GH_TIMEOUT_MS beside t
     dirs.push(dir);
     const file = path.join(dir, 'gh');
     const runs = ENV_NAMES.ciRuns.map((createdAt, databaseId) => ({ databaseId, createdAt }));
-    const body = `setTimeout(() => process.stdout.write(${JSON.stringify(JSON.stringify(runs))}), ${String(delayMs)});`;
+    // GEWIJZIGD (english-conversion-expand/AC-44): CodeQL js/bad-code-sanitization, no data inside generated code
+    writeFileSync(path.join(dir, 'runs.json'), JSON.stringify(runs));
+    const body = `const fs = require('node:fs'), p = require('node:path'); setTimeout(() => process.stdout.write(fs.readFileSync(p.join(p.dirname(process.argv[1]), 'runs.json'), 'utf8')), ${String(delayMs)});`;
     writeFileSync(file, `#!/usr/bin/env node\n${body}\n`);
     chmodSync(file, 0o755);
     return file;
