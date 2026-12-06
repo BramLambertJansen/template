@@ -31,7 +31,7 @@ Facts now:
    Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
 2. Wait with `pnpm pr:verify <nr> --watch` (no bare `gh pr checks --watch`: it does not check the SHA, branch and origin of the check).
    If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-doorloop.md`,
-   "Als pr:verify niet start of de werkmap weigert" (lesson #329); the same verification stays required. In the cloud, when
+   "Als pr:verify niet start of de werkmap weigert" (lesson #329); the same verification stays mandatory. In the cloud, when
    the worktree demonstrably cannot reach the PR head, `pnpm pr:verify <nr> --zonder-werkmap` counts as evidence; state that in the PR (spec cloud-werkmap-herstel).
    Only the output of `pr:verify` that the main session ran itself counts as evidence, not that of a subagent (ADR 0084 point 5).
 3. On red: `pnpm pr:log <nr>` shows per red job the lines around each error (ADR 0102). If that does not work: the red jobs with `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] | select(.conclusion == "failure") | {id, name}'`
@@ -47,7 +47,7 @@ Facts now:
    roadmap tick with a test path or check name in a normal commit; that can happen before opening the PR and does not wait for
    green. There is no separate status PR (`docs/operations/agent-doorloop.md`, "PR en statussen afronden").
 8. Run `pnpm meting --trend` and `pnpm leespad`. Put every "let op" line (the trend: a real step up in review rounds
-   or CI red; the reading-path: growth against the base) in the PR description and name it in the shipping message
+   or CI red; `pnpm leespad`: growth against the base) in the PR description and name it in the shipping message
    to the owner; the owner decides (R-DOC-08, ADR 0070). Report "onbekend" as unknown. Also put the table of
    `pnpm meting --pr-tabel --branch <branch>` in the PR description (R-PRINC-07).
 
@@ -164,14 +164,14 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    If the label does not exist yet, report that; the owner creates the label. Triage and pickup belong to the owner.
    Cloud, where `gh` cannot write (ADR 0078 point 4, ADR 0101 point 5): the MCP tool for issues (create, comment, update),
    only to `template.repository`: create with label `leerpunt` and the same title and body, and after the target check the same
-   actions as above (comment, title and body, close with `state_reason` `completed` after the comment with the references or `duplicate`)
+   actions as above (comment, title and body, close with `state_reason` `completed` after the `opgelost:` comment or `duplicate`)
    plus setting or removing labels, never `leerpunt`, `leerpunt-onvolledig` or `leerpunt-zonder-bewijs`; never `not_planned`
    and never reopen. No other MCP write action. Every MCP write action is a permission prompt for the owner:
    without someone watching, this route stands still.
    If a PR closes a lesson (closing keyword or link), the description gets the section `## Leerpunt` with per issue
    `- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>`; the job `leerpunt-bewijs` runs that test red on
    the base and green on the head. For an integration or e2e test: `bewijs geen test: <reden>`, and then the owner merges.
-   For a text change (ADR 0107; recipe `docs/operations/gedragsbaseline.md`):
+   For a text rung (`trede Skill`, `Padregel` or `AGENTS.md`; ADR 0107; recipe `docs/operations/gedragsbaseline.md`):
    `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)` with a block
    `### Scenario #<nr>`, or `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>`; the owner merges.
    For `trede Schrappen of vereenvoudigen`: `bewijs meting: <voor> → <na> (<bron>)` with numbers, the issue has that place,
