@@ -103,8 +103,10 @@ describe('checknamen', () => {
   test('het setup-playbook noemt precies de verplichte checks uit de rulesetpayload', () => {
     const { status, payload } = run(['eigenaar/app']);
     const playbook = readFileSync(path.join(ROOT, 'docs/nieuwe-app.md'), 'utf8');
-    const rulesetSection = playbook.split('**Ruleset op `main` (overdracht).**')[1]?.split('\n\n')[0] ?? '';
-    const list = /\((`[^`]+`(?:,\s*`[^`]+`)*), alle van GitHub Actions\)/.exec(rulesetSection)?.[1] ?? '';
+    // CHANGED (english-conversion-docs/AC-24): docs/nieuwe-app.md is English; were '**Ruleset op `main` (overdracht).**'
+    // and ', alle van GitHub Actions)'.
+    const rulesetSection = playbook.split('**Ruleset on `main` (owner step).**')[1]?.split('\n\n')[0] ?? '';
+    const list = /\((`[^`]+`(?:,\s*`[^`]+`)*), all from GitHub Actions\)/.exec(rulesetSection)?.[1] ?? '';
     const documented = [...list.matchAll(/`([^`]+)`/g)].map(([, name = '']) => name);
 
     expect(status).toBe(0);

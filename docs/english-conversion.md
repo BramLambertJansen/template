@@ -261,7 +261,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
 - [ ] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`.
 - [ ] Deel V: `docs/ENVIRONMENT.md`.
-- [ ] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md`.
+- [x] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md` (`test/docs/english-docs-setup.test.ts`).
 
 ### Phase 5 — comments
 
