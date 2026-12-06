@@ -174,9 +174,10 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel A: the strict channel `doc-refs` of `pnpm ratchet` (`scripts/kit/doc-refs.mjs`, B3): a link fragment or
       quoted section name that resolved at the merge-base keeps resolving; and the guard against Dutch creeping back
       into a translated source (`test/scripts/doc-refs.test.ts`, `test/docs/rulebook-english.test.ts`).
-- [ ] Deel B: `docs/framework.md` and `.claude/rules/*.md` together.
-- [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/docs/rulebook-english.test.ts`, `test/rails/leerpunt-bijwerken-docs.test.ts`).
-- [ ] Deel D: `docs/dod.md`.
+- [x] Deel B: `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/leesbudget-instructies.test.ts`,
+      `test/rails/opleveren-skill.test.ts`, `test/docs/cloud-pr-route.test.ts`, `test/docs/rulebook-english.test.ts`).
+- [ ] Deel C: `AGENTS.md` and `CLAUDE.md`.
+- [x] Deel D: `docs/dod.md` (`test/rails/vereiste-checks.test.ts`, `test/docs/rulebook-english.test.ts`).
 - [ ] Deel E: `.claude/agents/*.md`.
 - [ ] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
       `ontwerp-overnemen`, `security-review` and `spec`.
