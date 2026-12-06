@@ -14,7 +14,7 @@ keeps proving the real setting.
 **Toets aan framework §1.** Aanleiding: CI review requested by the owner (2026-12-03); measured run 47065380001: `gate:slow
 (test:db)` 333 s, of which the int suite 270 s; an estimated 900–1100 scrypt calls (Better Auth default N=16384, r=16,
 p=1, 32 MiB each) run one after another. No new dependency. No check disappears and no test is skipped. Risk work: it
-touches `src/core/api/auth` (R-WERK-04), so a tester writes the tests first and the owner approves the PR. R-AUTH-09
+touches `src/core/api/auth` (R-WORK-04), so a tester writes the tests first and the owner approves the PR. R-AUTH-09
 (integration tests for the auth flows) stays covered on the real path by AC-1.
 
 Precedent outside this repo: WordPress lowers the bcrypt cost in its tests

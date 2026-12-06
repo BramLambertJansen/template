@@ -5,7 +5,7 @@ Status: geaccepteerd
 Herzien: 2026-12-06: reference to the translated heading "Stop and ask" updated; no change in decision
 
 Een ADR omdat het een controle lichter maakt (A3): een kleine reviewbevinding hoeft niet meer verwerkt te zijn vóór
-oplevering (R-WERK-11). Het maakt de stopregel concreet voor reviewbevindingen (R-WERK-20, CLAUDE.md "Stop and ask")
+oplevering (R-WORK-11). Het maakt de stopregel concreet voor reviewbevindingen (R-WORK-20, CLAUDE.md "Stop and ask")
 en verandert de werkwijze in `docs/operations/review-checklists.md`. Wijzigt [0059](0059-leerlus-van-app-naar-template.md)
 punt 1: wat een "mislukte correctiepoging" is (punt 6). ADR 0046 punt 25 (fixes na de review ziet de reviewer opnieuw) en de
 CI-lus blijven. Drempel: A3 en A4. Golf 4b van het overnameplan
@@ -22,7 +22,7 @@ telt de rondes al.
 ## Besluit
 
 1. **Blokkerend of klein.** Blokkerend is een bevinding die een AC, de spec, een R-regel of `docs/dod.md` breekt, een
-   ontbrekende of schijnbare test per AC, een doc die door de diff onwaar wordt (R-WERK-15), en elke bevinding in de klasse
+   ontbrekende of schijnbare test per AC, een doc die door de diff onwaar wordt (R-WORK-15), en elke bevinding in de klasse
    security, auth, autorisatie, RLS of gegevensisolatie, rolhek of hooks. Die laatste is nooit klein. Al het andere is klein,
    ook "belangrijk". Bij twijfel is een bevinding blokkerend.
 2. **Kleine bevindingen gaan nooit in de lus.** Ze starten geen fix en geen ronde. De hoofdsessie zet ze als één lijst onder
@@ -36,12 +36,12 @@ telt de rondes al.
    (`bestand:regel`, pad van invoer naar fout), de spec en de AC's, en de branch. Hij krijgt niet het eerdere gesprek of de
    eerdere fixpogingen. Daarna volgt een fixdiff-review zoals in punt 4.
 6. **Daarna één gebundeld besluit van de eigenaar.** Is na ronde 3 iets niet opgelost, dan stopt de hoofdsessie. Ze legt in
-   één vraag (R-WERK-21) per open bevinding voor: de bevinding, beide pogingen in één regel, de opties (eigenaar wijst de fix,
+   één vraag (R-WORK-21) per open bevinding voor: de bevinding, beide pogingen in één regel, de opties (eigenaar wijst de fix,
    spec of AC aanpassen, aanvaarden met roadmap-item of leerpunt, PR sluiten) en een aanbeveling. De lijst kleine bevindingen
-   gaat mee. Dit is de "tweede mislukte correctiepoging" van R-WERK-20 en ADR 0059 punt 1: de fix na ronde 1 en de fix van de
+   gaat mee. Dit is de "tweede mislukte correctiepoging" van R-WORK-20 en ADR 0059 punt 1: de fix na ronde 1 en de fix van de
    verse developer zijn de twee pogingen; een reviewronde is geen poging.
 7. **CI-lus en spec-review.** De CI-lus van `opleveren` blijft zonder vast aantal rondes, met haar eigen stopgronden
-   (R-WERK-12). Een CI-fix na de review krijgt een fixdiff-review. Een blokkerende bevinding daarin gaat de lus in op de
+   (R-WORK-12). Een CI-fix na de review krijgt een fixdiff-review. Een blokkerende bevinding daarin gaat de lus in op de
    stand waar die staat. Voor de spec-review geldt dezelfde lus; daar fixt de architect of de hoofdsessie.
 
 ## Alternatieven
@@ -56,7 +56,7 @@ telt de rondes al.
 ## Gevolgen
 
 - Bouw-PR (hoofdsessie, met akkoord van de eigenaar op `.claude/**`). CLAUDE.md "Stop and ask": de pogingsregel noemt
-  de fixlus. Framework §8: R-WERK-11 (blokkerend opgelost, klein in de PR-lijst) en R-WERK-20 (poging = fixronde, verwijzing
+  de fixlus. Framework §8: R-WORK-11 (blokkerend opgelost, klein in de PR-lijst) en R-WORK-20 (poging = fixronde, verwijzing
   naar 0105). `.claude/agents/reviewer.md`: per bevinding `blokkerend` of `klein` volgens punt 1, plus een modus fixdiff met
   `opgelost`/`niet opgelost`. `.claude/agents/developer.md`: de verse ronde-3-opdracht. `.claude/skills/opleveren/SKILL.md`
   stap 4: fixdiff en lus. `docs/operations/review-checklists.md` "Werkwijze".

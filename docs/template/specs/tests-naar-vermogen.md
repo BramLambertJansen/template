@@ -143,7 +143,7 @@ Leerpunt #658 (runnermelding), de pre-commit-job `secrets`/mise trust, CI-logs o
 `test/setup/vermogen.test.ts`: AC-1, AC-2 en AC-7 met een geïnjecteerde proef (`goed`, `start-niet`, `schermt-niet-af`, de
 proef gooit) en een ontbrekende `inject`. `test/scripts/kooi.test.ts`: de soort van de uitslag per tak. Een railtest voor AC-6
 die vitest draait op een fixture met één skip: met `CI=true` exit niet 0 en de CI-melding, zonder exit 0 en de `⚠`-regel
-(R-PRINC-04); bij de terugval dezelfde toets op `gate:fast`. De bestaande tabeltest van `gate-fast` voor AC-8. AC-5 en AC-9
+(R-PRIN-04); bij de terugval dezelfde toets op `gate:fast`. De bestaande tabeltest van `gate-fast` voor AC-8. AC-5 en AC-9
 als uitslag in de PR (sandbox lokaal, CI via `pnpm pr:verify`).
 
 ## Open vragen

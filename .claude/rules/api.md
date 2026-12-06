@@ -10,14 +10,14 @@ paths:
 Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 
 - **R-ARCH-01** App extends by registering, never by changing core; if something does not fit: propose an extension point in the template; fix a core error in the template (0040)
-- **R-WERK-09** Route only through `defineRoute(contract, handler[, { prepare }])` or `definePartnerRoute`, one file per resource, contract with `defineContract` (`method`, `path`, `input`, `output`, `permission`) in `src/shared/contracts/<resource>.ts`, pure logic without I/O in `src/api/domain`; new error code text in `src/web/copy/errors.ts` (AGENTS, rules)
+- **R-WORK-09** Route only through `defineRoute(contract, handler[, { prepare }])` or `definePartnerRoute`, one file per resource, contract with `defineContract` (`method`, `path`, `input`, `output`, `permission`) in `src/shared/contracts/<resource>.ts`, pure logic without I/O in `src/api/domain`; new error code text in `src/web/copy/errors.ts` (AGENTS, rules)
 - **R-CODE-03** Parse at every boundary with zod through `defineRoute()` or `definePartnerRoute()` (`.strict()`); env schema only in `src/core/api/env.ts` (fw)
 - **R-DB-03** `withUser(actor, tx => …)` the only entry: one transaction per request (GET read only), checks `current_user = session_user`, sets role, `app.user_id`, `app.session_strength`, `app.request_id` (server `requestId`) with `set_config(…, true)` (0042, 0051)
 - **R-DB-04** Only `withUser()` translates database errors (23505 `ALREADY_EXISTS`, 23503 `NOT_FOUND`, 42501 `FORBIDDEN`); a route does not catch them, uses `ctx.actor`, no query outside `tx`, no second connection (0042)
 - **R-ARCH-06** API and database in one region; a small pool at module level; no sequential queries per request (database time in the log: R-SEC-08); routes lazy; bundle budget per screen in `src/web/bundle-budget.ts`, tested by `test/ui/bundle-budget.test.ts` in `gate:fast` (fw)
 - **R-SEC-02** Errors to the outside only `{ code, requestId }`; `logUnexpectedError()` never logs message, stack, query, cause; not covered: the error log of Better Auth, the stop message of `src/core/api/env.ts`, the default error of `src/core/api/http/web.ts` (fw)
 - **R-SEC-08** Log per request `requestId`, user ID, duration, database time, without PII, through `src/core/api/obs`; client errors allowlist fields, no PII or free text, deduplicated for 5 min (0045, 0051)
-- **R-LAAG-05** Only `src/core/api/db` (driver `pg`, Drizzle) and `src/core/api/auth` (Better Auth as `auth_service`: schema `better_auth`, plus only `execute` on functions of class `auth` in `app`) make database connections; for the database `src/api` uses only `drizzle-orm[/pg-core]`, never a driver (0042, 0043, 0075)
+- **R-LAYER-05** Only `src/core/api/db` (driver `pg`, Drizzle) and `src/core/api/auth` (Better Auth as `auth_service`: schema `better_auth`, plus only `execute` on functions of class `auth` in `app`) make database connections; for the database `src/api` uses only `drizzle-orm[/pg-core]`, never a driver (0042, 0043, 0075)
 - **R-AUTH-01** Login only from the browser; Better Auth pinned in `src/core/api/auth` on `/api/auth/*`; only the plugins two-factor and magic link, another one needs an ADR (0041)
 - **R-AUTH-02** Session in the database, `cookieCache` off; cookie `__Host-`, `httpOnly`, `Secure`, `SameSite=Lax`; no token in `localStorage`; 7 days absolute, 12 hours idle, `freshAge` 10 min; a password or 2FA change revokes other sessions; the session list never token, IP or raw user agent (0041, 0043)
 - **R-DB-06** `can()` governs the function level, RLS the row level; roles from `user_roles`, never from the session; user-editable fields never for authorization (fw)
@@ -26,7 +26,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 - **R-DB-15** `app.audit_log` append-only, RLS forced, the row in the same transaction, details only IDs and enums, retention at least 1 year, read only by an admin role with MFA (`app.is_mfa_admin()`). Known gap: if the route commit fails after inviting, an account without a role and without an audit row remains (0051, 0092)
 - **R-DB-16** App actions in `src/shared/audit.ts` (never `core.`) through `ctx.audit()`; core account actions through `app.assign_role`, `app.set_account_blocked`, `app.audit_account_action` (0051); the integration switch through `app.set_integration_enabled` (`core.integration.enable`/`disable`, 0077)
 - **R-TEST-03** Per permission and policy a negative test (one per forbidden role, `FORBIDDEN`), a test for invalid input, a race test with two concurrent requests for uniqueness or money (fw)
-- `process.env`: **R-LAAG-08** (framework §2); app variables come as a schema in src/api/env.ts as soon as the app has its own variables.
+- `process.env`: **R-LAYER-08** (framework §2); app variables come as a schema in src/api/env.ts as soon as the app has its own variables.
 - CSRF middleware before all routes, no `cors()`: **R-SEC-01** (framework §6).
 
 How (not a norm):
@@ -44,7 +44,7 @@ only routes from `defineRoute` or `definePartnerRoute`), `createRouteKit`/`defin
 in `src/shared/contracts/<resource>.ts`, then the handler in `src/api/routes/<resource>.ts`, then both in the lists
 (`src/shared/contracts/index.ts`, `src/api/app.ts`). Route tests against the real database: the testkit from `src/core/api/db/testing.ts` (`beginTestDb`, `asUser(rol)` with an
 `auth` gateway for `buildApp`). Tables and views for `tx`: `src/api/db/schema.ts` (generated, `pnpm db:generate`); queries with `drizzle-orm`
-(`eq`, `desc`, `sql`), never a driver (R-LAAG-05). Something outside the database (e.g. inviting through Better Auth): through `ctx.services`
+(`eq`, `desc`, `sql`), never a driver (R-LAYER-05). Something outside the database (e.g. inviting through Better Auth): through `ctx.services`
 (`src/api/services.ts`), which translates core errors into error codes. Example of everything together: `src/api/routes/accounts.ts`. Request logging: `createApp({ log })` with `src/core/api/obs/request-log.ts`; a route does not log itself.
 Two phases (spec bestandsopslag): `defineRoute(contract, handler, { prepare })` runs `prepare` without a transaction between two
 `withUser()` calls; the handler gets `ctx.prepared()` (`src/core/api/http/prepare-route.ts`). Files: `createApp({ files })`

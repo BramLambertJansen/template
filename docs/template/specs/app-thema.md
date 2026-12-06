@@ -111,7 +111,7 @@ en het tokenoverzicht staan op `/design-system` achter `guard('design-system:rea
 - **Register**: `src/web/styles/themes.ts` (nieuw) exporteert `themes = defineThemes({ … })` (`defineThemes` uit
   `src/core/web/lib/theme.ts`). Elke sleutel is een themanaam (kebab-case); de waarde heeft `label` (Nederlands, voor een
   kiezer). `defineThemes` staat in core en krijgt het register als argument; `src/web/main.tsx` geeft het door aan
-  `applyStoredTheme` en `setAppTheme` (R-LAAG-02), zodat core het register van de app niet importeert.
+  `applyStoredTheme` en `setAppTheme` (R-LAYER-02), zodat core het register van de app niet importeert.
 - **Twee voorbeeldthema's** (eigenaar, 2026-11-24): de template levert twee thema's mee, `strak` ("Strak": hoekig, geen
   schaduw) en `zacht` ("Zacht": ronder, zachtere schaduw), met een blok in `theme.css` voor licht en donker. Ze laten zien hoe
   een thema werkt en zijn de thema's waar de e2e en de contrasttest mee rekenen. Zonder keuze geldt `:root`: de standaard
@@ -245,7 +245,7 @@ en het tokenoverzicht staan op `/design-system` achter `guard('design-system:rea
 
 - Deel A: eerst de nulmeting (tokenlijst en berekende stijlen van `main`), dan brontests op `components.css` en de
   componenten, contrasttest, e2e tegen de nulmeting.
-- Deel B: tabeltests voor de rail met falende fixtures per verboden vorm (R-PRINC-04), daarna de kit zelf.
+- Deel B: tabeltests voor de rail met falende fixtures per verboden vorm (R-PRIN-04), daarna de kit zelf.
 - Deel C: eenheidstests voor het register en de opslag, contrasttest per thema, e2e met de twee meegeleverde thema's.
 - `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalogus` en `pnpm ratchet` groen; uitslag in de PR.
 

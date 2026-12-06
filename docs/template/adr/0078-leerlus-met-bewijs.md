@@ -51,9 +51,9 @@ agents sluiten opgeloste leerpunten (akkoord eigenaar 3 november 2026), en "opge
    comment `achterhaald: <reden>` zet hij het label `leerpunt-zonder-bewijs`. De workflow krijgt alleen `issues: write`; hij
    sluit, heropent of bewerkt geen issues.
 4. **Wie indient, en hoe.** Leerpunten komen uit elke sessie, in een app of in de template zelf. De hoofdsessie dient in via
-   `gh issue create` (rolhek R-ROL-07 ongewijzigd) of, waar `gh` niet kan schrijven (cloud), via de MCP-tool voor issues, alleen
+   `gh issue create` (rolhek R-ROLE-07 ongewijzigd) of, waar `gh` niet kan schrijven (cloud), via de MCP-tool voor issues, alleen
    om een issue aan te maken, alleen naar de template-repo en met label `leerpunt`. Dat is een van twee uitzonderingen op
-   "MCP alleen lezend" (R-SEC-09, R-ROL-12); de andere is een PR van de eigen werkbranch openen in de cloud met
+   "MCP alleen lezend" (R-SEC-09, R-ROLE-12); de andere is een PR van de eigen werkbranch openen in de cloud met
    `mcp__github__create_pull_request` (spec `cloud-pr-route`). Elke andere MCP-schrijfactie blijft verboden. De issue-check uit punt 3 toetst de
    inhoud van leerpunt-issues, niet wat de tool verder doet. In Claude Code vraagt het rolhek op beide MCP-tools (ask);
    het rolhek draait ook in een cloudsessie (spec cloud-netwerkvorm, F9–F12), al is de MCP-regel daar niet apart gemeten. Een

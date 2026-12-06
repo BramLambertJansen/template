@@ -16,8 +16,8 @@ runs in shadow (ADR 0106), and its `hard` decision makes it the per-directory, o
 to say so in the same PR as this spec (the deel A PR); the main session writes that revision.
 
 The spec is split into six parts. Each part is one PR, owner-merged. The deel A PR carries this spec: the spec lands in
-an earlier commit of that PR than the deel A build (R-WERK-07: spec and build in one PR). The main session sets the
-status in that PR, and the owner's merge of it is the decision (R-WERK-08). Deel B to F each build ACs of this spec in
+an earlier commit of that PR than the deel A build (R-WORK-07: spec and build in one PR). The main session sets the
+status in that PR, and the owner's merge of it is the decision (R-WORK-08). Deel B to F each build ACs of this spec in
 their own PR; they add no new AC unless it gets a new id here. Each part's PR removes the `(nieuw)` marker from the
 Toets of its own ACs when it adds the test file (`scripts/kit/ac-toets.mjs`). Every AC has exactly one Toets path, in
 the test file of the part that builds it.
@@ -35,7 +35,7 @@ Building may overlap where the table allows it; merging is serial in the order A
 parts edit: `scripts/kit/ratchet.mjs` (maps `strikt` and `schaduw`; A, B, D, E, F), the `describe.each` list in
 `test/scripts/ratchet-modules-los.test.ts` (A, B, D, E, F), `package.json` (B, C), `.kit/parser-keywords.json` (B, F)
 and `docs/english-conversion.md` (every part). After each merge the next open PR brings in `origin/main` with a merge
-commit, never a rebase (R-WERK-12), and gets a fixdiff review of the merge result (R-WERK-11) before its own merge.
+commit, never a rebase (R-WORK-12), and gets a fixdiff review of the merge result (R-WORK-11) before its own merge.
 
 Parts in short:
 
@@ -53,19 +53,19 @@ Parts in short:
   matches them (AC-18, AC-28). It does not change how the detector reads the file. Deel F may merge before the shadow
   decision; the PR of that decision lists the keywords deel F added during the shadow (owner, 2026-12-03).
 
-Route and classification (R-WERK-02; the main session names it in each PR, the reviewer checks it):
+Route and classification (R-WORK-02; the main session names it in each PR, the reviewer checks it):
 
-- Every part is full route and risk work (R-WERK-04): each adds a strict channel or a shadow row to `pnpm ratchet`,
+- Every part is full route and risk work (R-WORK-04): each adds a strict channel or a shadow row to `pnpm ratchet`,
   which is the guarding itself, and its modules sit on gate paths. A separate tester writes the red tests before anyone
   builds the module.
-- Deel B and deel C are critical work (R-WERK-05): they add scripts to `package.json` (`besluit-pr`, `altijdVragen`).
-  The owner reviews and approves those PRs in substance (R-ROL-05). Deel A, D, E and F touch only `eigenaar` paths and
+- Deel B and deel C are critical work (R-WORK-05): they add scripts to `package.json` (`besluit-pr`, `altijdVragen`).
+  The owner reviews and approves those PRs in substance (R-ROLE-05). Deel A, D, E and F touch only `eigenaar` paths and
   are owner-merged (R-REPO-01).
 
 Rules for every part:
 
 - A test file names only the AC ids of its own part, so an AC never counts as built before its part (`scripts/kit/ac-toets.mjs`).
-- Who writes what (R-WERK-10, R-ROL-01, R-ROL-02): the tester writes `test/scripts/**`, including every fixture under
+- Who writes what (R-WORK-10, R-ROLE-01, R-ROLE-02): the tester writes `test/scripts/**`, including every fixture under
   `test/scripts/fixtures/english-conversion/`. The main session writes the modules (`scripts/kit/*.mjs`), the `.kit/`
   files, `package.json`, `.git-blame-ignore-revs` and the docs, because those paths have write `voorReview` or
   `altijdVragen` and the role gate refuses the developer there. No developer subagent is used for this spec.
@@ -383,7 +383,7 @@ Deel F — parser keyword scan
 ## Raakt ook
 
 - Route: full route and risk work for every part, critical work for deel B and C; see "Route and classification" under
-  Doel. Separate tester per part (R-WERK-04); the main session builds the gate-path modules (R-ROL-02).
+  Doel. Separate tester per part (R-WORK-04); the main session builds the gate-path modules (R-ROLE-02).
 - ADR 0116: clarified in the deel A PR on the language rule before phase 9 (see Doel); written by the main session.
 - `pnpm ratchet`: new strict channels `rename-map` (deel A), `blame-ignore-revs` (deel D), `glossary` (deel E),
   `parser-keywords` (deel F); shadow runner `check-language` (deel B); each of these five modules gets a line in
@@ -391,7 +391,7 @@ Deel F — parser keyword scan
 - `package.json` (`besluit-pr`): `check:language` → `node scripts/kit/check-language-cli.mjs` (deel B) and
   `check:invariance` → `node scripts/kit/invariance.mjs` (deel C). `check-docs` compares `pnpm <script>` mentions with
   `package.json`, so docs name them only in the same PR.
-- `.kit/schaduw.json`: one row (deel B). While in shadow the rulebook does not name the check (R-PRINC-10).
+- `.kit/schaduw.json`: one row (deel B). While in shadow the rulebook does not name the check (R-PRIN-10).
 - `.kit/parser-keywords.json`: created by deel B from risk map item 1; deel F regenerates it with
   `node scripts/kit/parser-keywords.mjs --write`. That adds the Dutch literals the scan finds (the file grows from 116
   to 635 entries, six of them listed by hand: `⚠ open`, `\btrend\b`, `hard`, `n\.v\.t\.`, `\ben\b|\bof\b`, whose words
@@ -426,7 +426,7 @@ Deel F — parser keyword scan
 
 - Per part: the tester's red tests first against stubs, then the main session's module; `pnpm test:unit`,
   `pnpm ratchet`, `pnpm lint` green.
-- Deel A: this spec is an earlier commit of the same PR (R-WERK-07); `pnpm ratchet` shows AC-1, AC-2 and AC-23 built
+- Deel A: this spec is an earlier commit of the same PR (R-WORK-07); `pnpm ratchet` shows AC-1, AC-2 and AC-23 built
   and no `(nieuw)` left on their Toets.
 - Deel B: AC-20 prints precision and recall on the labelled sample; 100 % on `dutch/` and `english/` (AC-3). The PR body
   lists the per-directory counts of `pnpm check:language` on `main` (D4 reading round starts from them) and the time
@@ -434,7 +434,7 @@ Deel F — parser keyword scan
   `.kit/parser-keywords.json` (AC-19).
 - Deel C: green controls on a real commit of `main` (a pure comment change) in the PR body.
 - Deel D: `pnpm ratchet` on the committed empty file.
-- Each PR after the first: fixdiff review after bringing in `origin/main` (R-WERK-11).
+- Each PR after the first: fixdiff review after bringing in `origin/main` (R-WORK-11).
 
 ## Open vragen
 

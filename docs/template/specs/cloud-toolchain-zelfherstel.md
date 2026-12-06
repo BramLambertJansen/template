@@ -310,7 +310,7 @@ OV-2 (synchroon) en de timeout.
 **Stap 2 — bouwen**: eerst stubs met de definitieve signaturen van `rails/hooks/lib/toolchain-herstel.mjs` (detectie,
 vergelijking met het anker, herstel met `deps` en deadline) en van de parameter `cloud`, zodat elke test op een assertie
 faalt en niet op een import. Daarna AC-1 tot en met AC-13 met stubs, zonder netwerk; elke negatieve test faalt op de huidige
-code (R-PRINC-04).
+code (R-PRIN-04).
 
 **Stap 3 — na de samenvoeging, in de cloud**: (a) een omgeving met een cache van vóór een pin-bump: een nieuwe sessie op
 een branch gelijk aan `main` geeft de `✓`-regel en `feiten.mjs` geen `✗ toolchain ontbreekt`; (b) een tweede nieuwe sessie

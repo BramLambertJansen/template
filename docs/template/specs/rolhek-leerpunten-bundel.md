@@ -7,12 +7,12 @@ namespace: rolhek-leerpunten
 
 ## Open vragen
 
-- **OV-1 ✅ besloten** — #688: geen verruiming, want R-ROL-10 (ADR 0099) laat het vangnet niet verder uitkleden. De
+- **OV-1 ✅ besloten** — #688: geen verruiming, want R-ROLE-10 (ADR 0099) laat het vangnet niet verder uitkleden. De
   route van rolhek-herstel/AC-3 blijft, en #688 sluit met een verwijzing daarnaar (eigenaar, 24 november 2026).
 - **OV-2 ✅ besloten** — Vervalt met OV-1: er komt geen ankerformaat.
 - **OV-3 ✅ besloten** — #736: niet verruimen. De groene rijen worden regressie (AC-5), de weigering krijgt een
-  aanwijzing en `--head` komt in R-ROL-11 (eigenaar, 24 november 2026).
-- **OV-4 ✅ besloten** — #958: geen regel in het rolhek (R-ROL-10, ADR 0099). Wel een instructie in de agentbestanden met
+  aanwijzing en `--head` komt in R-ROLE-11 (eigenaar, 24 november 2026).
+- **OV-4 ✅ besloten** — #958: geen regel in het rolhek (R-ROLE-10, ADR 0099). Wel een instructie in de agentbestanden met
   een structuurtest (AC-12) (eigenaar, 24 november 2026).
 - **OV-5 ✅ besloten** — #960: cherry-pick, apply en merge blijven dicht voor een subagent. De weigering wijst de route
   `git checkout <sha> -- <paden>` aan (AC-9) (eigenaar, 24 november 2026).
@@ -55,11 +55,11 @@ Bron voor de lokale settings (AC-6, AC-7): `CLAUDE_PROJECT_DIR`. De lokale lijst
 `sandbox.excludedCommands` uit `.claude/settings.json` en het lokale, ongetrackte `settings.local.json` in die map. Reden: Claude Code
 laadt de sandboxinstellingen uit precies die map. De ouder van `git rev-parse --git-common-dir` (de hoofd-worktree)
 wijst verkeerd zodra een sessie in een worktree zelf start. Zonder `CLAUDE_PROJECT_DIR` draait er geen Claude
-Code-sessie: dan komt er geen tekst en geen melding (R-WERK-23).
+Code-sessie: dan komt er geen tekst en geen melding (R-WORK-23).
 
 ## Rollen en wie wat ziet
 
-- Hoofdsessie (gebruiker): de meldingen uit AC-6 tot AC-8. De vraag bij een bestaande test blijft (R-ROL-01).
+- Hoofdsessie (gebruiker): de meldingen uit AC-6 tot AC-8. De vraag bij een bestaande test blijft (R-ROLE-01).
 - Developer-subagent (gebruiker): de teksten uit AC-9 en AC-10. Cherry-pick, apply en merge blijven geweigerd.
 - Tester-, reviewer-, architect- en docs-subagent: niets verandert, ook niet de teksten uit AC-9. Een tester die een
   bestaand testgeval weghaalt, houdt de weigering met de route van rolhek-herstel/AC-3 (#688).
@@ -67,7 +67,7 @@ Code-sessie: dan komt er geen tekst en geen melding (R-WERK-23).
   pas na de merge.
 - Bouwen, met de padniveaus zoals de hoofdsessie ze controleerde:
   - `rails/hooks/**` en `.claude/agents/developer.md` en `tester.md`: `voorReview`, met een eigenaarbesluit. Het
-    rolhek weigert de developer hier (R-ROL-02). De hoofdsessie schrijft met akkoord van de eigenaar.
+    rolhek weigert de developer hier (R-ROLE-02). De hoofdsessie schrijft met akkoord van de eigenaar.
   - `docs/ENVIRONMENT.md`: vrij.
   - `test/hooks/**`: gate. De tester schrijft de tests vóór de bouw.
 - Eigenaar: merget de besluit-PR en beide bouw-PR's, geeft het akkoord voor de beschermde paden, en werkt de
@@ -93,7 +93,7 @@ Code-sessie: dan komt er geen tekst en geen melding (R-WERK-23).
 - Alle zichtbare tekst letterlijk. Elk stuk komt achter de bestaande weigering of melding, met een puntkomma en spatie
   ervoor:
   - #736, achter de WS-04-weigering, alleen als `merge` in de waarde van `--head` van `gh pr create` staat:
-    `het woord merge in een branchnaam telt hier mee (R-ROL-11): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)`
+    `het woord merge in een branchnaam telt hier mee (R-ROLE-11): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)`
   - #962, achter de weigering van een netwerkvorm, als een patroon uit de geraakte groep van het anker niet in de lokale
     lijst staat: `je lokale .claude/settings.json en settings.local.json missen in sandbox.excludedCommands:
     <patronen>, dus ook deze vorm draait in de sandbox; de eigenaar werkt de hoofdcheckout bij naar main
@@ -264,25 +264,25 @@ PR 2, meldingen zonder verruiming (#962, #960, #958):
 | Beide lokale settingsbestanden onleesbaar | De lokale lijst is leeg, dus elk patroon van de groep ontbreekt (AC-6). De weigering blijft |
 | `git push -u origin HEAD` | Blijft geweigerd (Netwerkvorm, gemeten). Er komt geen nieuwe vorm bij |
 | Een tester haalt een bestaand testgeval weg, met akkoord in een gemergede spec (#688) | Zoals nu: een weigering met de route van rolhek-herstel/AC-3. De hoofdsessie doet de wijziging en krijgt de vraag |
-| `bash <script>` door een subagent | Gaat door zoals nu (R-ROL-10, aanvaard risico). Alleen de review van de diff en de instructie uit AC-12 dekken het |
+| `bash <script>` door een subagent | Gaat door zoals nu (R-ROLE-10, aanvaard risico). Alleen de review van de diff en de instructie uit AC-12 dekken het |
 
 ## Raakt ook
 
 - `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`, `rails/hooks/lib/rolhek-context.mjs` en
-  `rails/hooks/lib/werkstraat.mjs`: kritiek werk (R-WERK-05). Deze spec-PR is de besluit-PR. De hoofdsessie bouwt
+  `rails/hooks/lib/werkstraat.mjs`: kritiek werk (R-WORK-05). Deze spec-PR is de besluit-PR. De hoofdsessie bouwt
   daarna met akkoord van de eigenaar, en de eigenaar merget elke PR. Een hookwijziging werkt pas na de merge en in de
-  volgende sessie (R-ROL-09).
+  volgende sessie (R-ROLE-09).
 - `.claude/agents/developer.md` en `.claude/agents/tester.md` (AC-11, AC-12): `voorReview`. De hoofdsessie schrijft met
   akkoord van de eigenaar.
-- `docs/framework.md`: R-ROL-11 krijgt `gh pr create --head <branch met merge>` als valse positief (PR 1).
+- `docs/framework.md`: R-ROLE-11 krijgt `gh pr create --head <branch met merge>` als valse positief (PR 1).
 - `docs/ENVIRONMENT.md`, "Grens van de sandbox": de drift uit AC-6 en AC-7, met `CLAUDE_PROJECT_DIR` als bron (PR 2,
-  R-WERK-15).
+  R-WORK-15).
 - Bestaande tests blijven ongewijzigd groen: `test/hooks/rolhek-aanvalscorpus.test.ts`,
   `test/hooks/rolhek-padcorpus-vooraf.test.ts` (alleen `voorafCtx` verhuist eventueel naar een gedeeld hulpbestand),
   `test/hooks/rolhek-testakkoord-melding.test.ts` (rolhek-herstel/AC-3, de route voor #688),
   `test/hooks/shell-woorden-bash.test.ts` en de bestaande gevallen in `test/hooks/shell-commentaar.test.ts`. Een
   gewijzigd geval noemt de PR met reden (R-TEST-02).
-- Risicowerk (vertrouwensgrens, bewaking): de tester schrijft de tests vóór de bouw (R-WERK-04) en een aparte reviewer
+- Risicowerk (vertrouwensgrens, bewaking): de tester schrijft de tests vóór de bouw (R-WORK-04) en een aparte reviewer
   toetst na de bouw.
 - Stappen voor de eigenaar zelf (de sandbox kan `.claude/settings.json`, `.claude/hooks/` en `.claude/skills/` niet
   schrijven):
@@ -292,7 +292,7 @@ PR 2, meldingen zonder verruiming (#962, #960, #958):
 
   De bouw raakt geen bestand onder `.claude/hooks/` of `.claude/skills/`. Moet dat toch, dan stopt de bouw en vraagt hij
   de eigenaar.
-- Leerpunt-bewijs per PR (`## Leerpunt`, R-WERK-13, `scripts/kit/leerpunt-bewijs.mjs`). Elk bewijsbestand is rood op de
+- Leerpunt-bewijs per PR (`## Leerpunt`, R-WORK-13, `scripts/kit/leerpunt-bewijs.mjs`). Elk bewijsbestand is rood op de
   merge-base op een assertie, en groen op de head.
   - `scripts/kit/leerpunt-bewijs.mjs` kopieert alleen het bewijsbestand zelf naar de basis. Een bewijsbestand
     importeert dus alleen modules die op de merge-base al bestaan. Het gedeelde hulpbestand voor de ctx-bouwers mag
@@ -314,7 +314,7 @@ PR 2, meldingen zonder verruiming (#962, #960, #958):
 ## Buiten scope
 
 - Een volledige bash-parser of het vervangen van `shell.mjs`.
-- Een regel in het rolhek per programma (`bash`, `sh`, `node` met een script); zie OV-4 en R-ROL-10.
+- Een regel in het rolhek per programma (`bash`, `sh`, `node` met een script); zie OV-4 en R-ROLE-10.
 - Cherry-pick, apply of merge toelaten voor een subagent (OV-5).
 - Commits uit de sandbox zonder de eigenaarstap uit Raakt ook (OV-6).
 - Een testakkoord uit een gemergede spec automatisch erkennen (#688, OV-1): geen ankerformaat en geen ADR.

@@ -95,7 +95,7 @@ n.v.t.: geen externe dienst; GitHub lezen zoals nu.
   zonder markering `(nog niet gebouwd)`, alleen bij een spec: de markering weghalen is `vrij`, geen bouwbewijs; dezelfde
   eigenaarstatus met nieuwe inhoud is `besluit`. Toets: `test/rails/specarchief-check-docs.test.ts`,
   `test/rails/specarchief-document-state.test.ts`, `test/rails/bouwvorm-review.test.ts`
-- **specarchief-en-bouwvorm/AC-8** — Vervallen door ADR 0089 (punt 5 en 8: `check-document-status` is weg; dat een AC-id blijft, is een afspraak die de reviewer toetst, R-WERK-07). Was: Spec met eigenaarstatus op main, rood: `<ns>/AC-3` weg; naar `voorstel` of `vervallen`
+- **specarchief-en-bouwvorm/AC-8** — Vervallen door ADR 0089 (punt 5 en 8: `check-document-status` is weg; dat een AC-id blijft, is een afspraak die de reviewer toetst, R-WORK-07). Was: Spec met eigenaarstatus op main, rood: `<ns>/AC-3` weg; naar `voorstel` of `vervallen`
   zonder `AC-3`; andere namespace; bestand verwijderd; rename binnen `docs/specs/` of naar `docs/template/specs/`. Groen: naar
   `vervallen` met gelijke inhoud; verhuizing (AC-2).
 - **specarchief-en-bouwvorm/AC-9** — Vervallen door ADR 0095 (`pnpm docs:status` bestaat niet meer). Was: `docs:status <spec> gebouwd --pr N`, PR N open op de branch met code: schrijft
@@ -126,8 +126,8 @@ n.v.t.: geen externe dienst; GitHub lezen zoals nu.
   `document-status.mjs` (vervallen), `check-document-status.mjs`, `check-docs.mjs`, `check-roadmap.mjs`, `gates.mjs` (tekst).
 - `scripts/kit/status-git.mjs` (`mergedEvidence`, als de gemergde route zonder SHA dat vraagt).
 - Spec `compacte-kennisbasis-rails` AC-5: het deel "verhuizing naar `docs/template/specs/`" vervalt (bijwerken in de bouw-PR).
-- Docs: framework R-WERK-07 (levende spec), R-WERK-08 (één vorm; de stap terug naar `voorstel` houdt de AC-id's), R-CI-06
-  (`docs/specs/archief/`), R-ROL-08, R-DOC-10 (noemt `docs/template/specs/` als voorbeeld); `docs/dod.md` (twee vormen),
+- Docs: framework R-WORK-07 (levende spec), R-WORK-08 (één vorm; de stap terug naar `voorstel` houdt de AC-id's), R-CI-06
+  (`docs/specs/archief/`), R-ROLE-08, R-DOC-10 (noemt `docs/template/specs/` als voorbeeld); `docs/dod.md` (twee vormen),
   `docs/specs/_template.md`, `docs/operations/agent-doorloop.md`, `CHANGELOG.md`; de 17 statusregels.
 - Herzien-markering (R-CI-05): ADR 0046, 0054, 0062, 0063 (deze PR).
 - Verhuis-PR daarna: `agent-merge.md`, `taakmandaat-frameworkwerk.md`, `taakmandaat-vervolg.md`.

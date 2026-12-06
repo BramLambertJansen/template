@@ -27,7 +27,7 @@ Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding
 - [x] **ST-11 storage (P1) — bestandsopslag als poort** (spec `bestandsopslag`, goedgekeurd; [ADR 0060](template/adr/0060-bestandsopslag-als-poort.md)).
   **Werk:** de drie delen van de spec, elk een eigen PR: A (poort, route kit met `prepare`, lokale adapter, `check:storage-adapters`),
   B (migratie `public.files`, routes, `/bestanden`), C (opruimen via de runner). Risicowerk met een aparte tester.
-  **Afhankelijkheden:** B na A; C na B en na deel C en D van de spec achtergrondtaken (ST-03). Productie pas na deel C (R-OPSL-04).
+  **Afhankelijkheden:** B na A; C na B en na deel C en D van de spec achtergrondtaken (ST-03). Productie pas na deel C (R-STOR-04).
   Drie verschillen met het oude "Klaar als" van ST-11: de template voegt tabellen, routes en een scherm toe die zonder adapter inert zijn
   (`STORAGE_UNAVAILABLE`); provider-ADR en dependencygoedkeuring horen bij de app; opruimen dekt objecten met een rij, geen afstemming van objecten zonder rij.
   **Klaar als:** de AC's van de spec hebben een test.
@@ -129,7 +129,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   buiten de client falen in de lint, ook via `globalThis.fetch` en een dynamische import; een uitgezette koppeling doet geen aanroep.
   **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): de client weigert ook in een transactie van `withJob` (aanvulling R-CODE-12); de machineroute
   zonder login onder één vast prefix met verifier, tijdvenster, groottegrens, rate limit per IP en inbox, en een check die elke route buiten
-  `defineRoute` en buiten de lijst van §3 laat falen (uitzondering naast R-UIT-02, §3).
+  `defineRoute` en buiten de lijst van §3 laat falen (uitzondering naast R-EXC-02, §3).
   aanleiding: `docs/template/adr/0077-externe-koppelingen-via-poorten.md` (verzoek van de eigenaar, 3 en 4 november 2026)
 - [ ] **ST-17 (P1) — accountbeheer als module van de template** (na ST-16). Nu bezit elke app de routes, contracten en schermen van accountbeheer en
   eigen account als startcode, zodat elke template-verbetering daaraan bij een template-update conflicteert.
@@ -137,7 +137,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   haar compositie-roots en kiest pad en navigatie. Core krijgt een eigen gegenereerd schema uit de core-migraties en importeert niets uit
   `src/api/db/schema.ts`. Eerst de accountlijst (contract, permissie, query via `tx`, RLS, API-client, scherm), dan de overige flows.
   De beheeroverzichten van ST-22 (ook het auditscherm, ADR 0115) gaan als startcode mee in deze module.
-  **Afhankelijkheden:** ST-16; besluit-PR met ADR (A1: contract tussen zones) dat R-LAAG-01, R-DB-12 met ADR 0042 en R-WEB-05 herziet, daarna spec en bouw.
+  **Afhankelijkheden:** ST-16; besluit-PR met ADR (A1: contract tussen zones) dat R-LAYER-01, R-DB-12 met ADR 0042 en R-WEB-05 herziet, daarna spec en bouw.
   **Klaar als:** HTTP-paden, contracten, foutcodes en teksten ongewijzigd; bestaande contract- en integratietests groen; core importeert geen app-code;
   de browserbundel bevat geen API-code; een template-update in de proef-app conflicteert niet in accountbestanden.
   aanleiding: `docs/reviews/2026-11-06-herbouw.md` (§4.3, besluit eigenaar 2026-11-06)
@@ -202,14 +202,14 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   **Klaar als:** de AC's van de spec hebben een test; elke geld- of voorraadroute van een app gebruikt de bouwsteen (dekkingstest).
   aanleiding: `docs/template/specs/idempotente-mutaties.md` (verzoek van de eigenaar, 2026-11-23; app met saldo's en verkoop)
 - [ ] **ST-19 (P1) — afbeeldingen tonen bij een resource** (spec `afbeeldingen`, voorgesteld; uitbreiding op spec `bestandsopslag`).
-  **Werk:** eerst een besluit-PR die ADR 0060 punt 2 en R-OPSL-02 herziet (weergave-URL voor een vaste lijst rastertypen); dan
+  **Werk:** eerst een besluit-PR die ADR 0060 punt 2 en R-STOR-02 herziet (weergave-URL voor een vaste lijst rastertypen); dan
   deel A (`createViewUrl` op de poort, `img-src` in de CSP, veld `view`) en deel B (koppelpatroon bestand bij een rij, check, gouden pad).
   **Afhankelijkheden:** besluit-PR; bestandsopslag deel A en B gebouwd (ST-11 storage, onder Nu);
-  productie pas na bestandsopslag deel C (R-OPSL-04).
+  productie pas na bestandsopslag deel C (R-STOR-04).
   **Klaar als:** de AC's van de spec hebben een test.
   aanleiding: `docs/template/specs/afbeeldingen.md` (verzoek van de eigenaar, 2026-11-23; afbeelding bij een artikel)
 - [ ] **ST-20 (P1) — wachtwoord vergeten, per app in te schakelen** (spec `wachtwoordherstel`, voorgesteld; standaard uit).
-  **Werk:** eerst een besluit-PR die ADR 0043 punt 3, R-AUTH-04 en R-UIT-03 herziet; dan het pad, twee schermen en de mail.
+  **Werk:** eerst een besluit-PR die ADR 0043 punt 3, R-AUTH-04 en R-EXC-03 herziet; dan het pad, twee schermen en de mail.
   Auth in core: risicowerk met een aparte tester. **Afhankelijkheden:** besluit-PR; mail-outbox van ST-03 (OV-2); buiten
   `local` en `test` pas met de CAPTCHA van ST-10 (OV-3).
   **Klaar als:** de AC's van de spec hebben een test; de bestaande auth-integratietests blijven ongewijzigd groen.
@@ -219,7 +219,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   `pnpm check:schillen`). **Open:** stijlladder (treden, register en `check:stijl`).
   Beschermde paden met eigenaarakkoord in alle drie: app-thema B (lintregel in `eslint.config.js`, `.claude/rules/web.md`, skill
   `ontwerp-overnemen`), schillen B (nieuwe check in `scripts/kit/gates.mjs`, skill `nieuw-scherm`) en stijlladder
-  (agentinstructies, skill, gate). Delen met een rail of check zijn risicowerk met een aparte tester, niet R-WERK-18.
+  (agentinstructies, skill, gate). Delen met een rail of check zijn risicowerk met een aparte tester, niet R-WORK-18.
   Raakt het geparkeerde ST-07 alleen bij het titel- en focusgedrag van `AppShell`, dat voor `ShellFrame` gaat gelden.
   **Afhankelijkheden:** app-thema A vóór schillen A; stijlladder na beide.
   **Klaar als:** de AC's van de drie specs hebben een test; een app krijgt een eigen uitstraling zonder `src/core` te wijzigen.
@@ -250,7 +250,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   zich anders in de cloud en herkennen die aan deze variabele; een agent kan hem lokaal zelf zetten. Net als bij `CI=` een
   weigering in het rolhek (kritiek, eigen PR).
   aanleiding: `docs/template/specs/cloud-werkmap-herstel.md` (OV-4, #944)
-- [ ] **Bekende gaten in het rolhek (R-ROL-10: vangnet, geen grens).** Het rolhek ziet niet: scripts in de repo, `node -e` en andere
+- [ ] **Bekende gaten in het rolhek (R-ROLE-10: vangnet, geen grens).** Het rolhek ziet niet: scripts in de repo, `node -e` en andere
   interpreters; voor de hoofdsessie `curl -K`, een kopie van `gh` onder een andere naam en `node_modules/.bin`; `find -exec`/`-execdir`/`-ok`; `sed -n` met het `w`- of
   `e`-commando voor elke rol behalve de reviewer (spec rolhek-lezen, OV-5);
   `SHELL_TRICKS` leest geen aanhalingstekens en weigert voor elke subagent een aangehaald jq-filter met ` . `
@@ -264,7 +264,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   de aanvaard-lijst van spec rolhek-aanvalscorpus, AC-5). Het schrijfdeel van deze gaten (interpreters,
   scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk-uitvoer) viel voor subagents onder de toets op effect; die is vervallen (ADR 0091:
   aanvaard risico, op een beschermd pad de padtoets van het mergescript, ADR 0093), dus dit item geldt weer voor elke rol. Omhulsels met opties en xargs-optiewaarden staan in het item hierboven. Per gat kiezen tussen weigeren en melden, met tests.
-  aanleiding: `rails/hooks/lib/shell.mjs` (review van PR 6a `fix/rolhek-gaten`; eigenaarbesluit 2026-11-01: de lijst bekende gaten uit R-ROL-10 naar de roadmap)
+  aanleiding: `rails/hooks/lib/shell.mjs` (review van PR 6a `fix/rolhek-gaten`; eigenaarbesluit 2026-11-01: de lijst bekende gaten uit R-ROLE-10 naar de roadmap)
 - [ ] **Vervolg compacte kennisbasis (V1–V5 en restpunten).** Het regelboek, de instructies, het rolhek, de afschaffing van taakmandaat en
   gate-label en het ADR-archief zijn gebouwd (#385–#404); wat resteert, elk als eigen kleine PR met eigenaarreview:
   (V1) Vervalt bewust: pnpm `run`/`exec` werken in de sandbox; alleen commando's die de store-index openen (`install`, `list`, `why`) falen, en een schrijfbare globale store is verboden (ADR 0061 punt 4, bewaakt door `test/rails/claude-sandbox-werkstraat.test.ts`: de store hardlinkt naar alle projecten). De eigenaar draait een zeldzame `pnpm install` buiten de sandbox.
@@ -325,14 +325,14 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   "0 tests geraakt" in de Stop-hook. **Klaar als:** elk punt heeft een check met falende fixtures.
   aanleiding: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§5; leerpunten #793, #678, #758)
 - [x] **Overnameplan golf 4: besluit-PR's die ADR's herzien.** [Overnameplan](reviews/2026-11-18-overnameplan-agentic.md) §6:
-  `gebouwd` afleiden uit merge-feiten (ADR 0054, ADR 0080, ADR 0062, R-WERK-08), een begrensde fixlus (stopregel in CLAUDE.md,
+  `gebouwd` afleiden uit merge-feiten (ADR 0054, ADR 0080, ADR 0062, R-WORK-08), een begrensde fixlus (stopregel in CLAUDE.md,
   framework §8), schaduwmodus met een vooraf genoemde drempel (ADR 0091, ADR 0071 punt 6) en een gedragsbaseline voor
   tekstwijzigingen aan agents en skills (ADR 0059). Elk punt eerst als besluit-PR; de bouw volgt na de merge door de eigenaar. **Klaar als:** elk van 4a–4d heeft een gemergde of gesloten besluit-PR.
   Gemerged: #906 (ADR 0104, 4a), #907 (ADR 0105, 4b), #908 (ADR 0106, 4c) en #909 (ADR 0107, 4d); de bouw staat in de items hieronder.
   aanleiding: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§6; eigenaarvraag 2026-11-18)
 - [x] **Bouw ADR 0104: `gebouwd` volgt uit de AC-dekking.** Volgens de Gevolgen van het ADR: één gedeelde afleiding voor
   `check-docs`, `check-roadmap`, `feiten` en het rolhek; regel 6 als ratchet; `vergeten-gebouwd` weg; de omzetting van
-  bestaande `status: gebouwd`; R-WERK-07, R-WERK-08 en R-DOC-10. **Klaar als:** de "Klaar als" van ADR 0104 klopt.
+  bestaande `status: gebouwd`; R-WORK-07, R-WORK-08 en R-DOC-10. **Klaar als:** de "Klaar als" van ADR 0104 klopt.
   Bewijs: `test/rails/ac-dekking.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/check-roadmap-dekking.test.ts`,
   `test/hooks/rolhek-gebouwd-afgeleid.test.ts`.
   aanleiding: `docs/template/adr/0104-gebouwd-uit-ac-dekking.md` (Gevolgen)
@@ -342,7 +342,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   Bewijs: `test/rails/schaduw-register.test.ts`, `test/rails/schaduw-termijn.test.ts`, checks `schaduw-register` en `schaduw-termijn`.
   aanleiding: `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` (Gevolgen)
 - [x] **Bouw ADR 0107: gedragsbaseline.** Spec `gedragsbaseline`; `scripts/kit/leerpunt.mjs` toetst `baseline:`,
-  `geen baseline:` en het scenarioblok; het PR-sjabloon, de sluitzin in `opleveren`, een recept en R-WERK-13.
+  `geen baseline:` en het scenarioblok; het PR-sjabloon, de sluitzin in `opleveren`, een recept en R-WORK-13.
   **Klaar als:** de "Klaar als" van ADR 0107 klopt. Gemerged: #914.
   aanleiding: `docs/template/adr/0107-gedragsbaseline-voor-tekstwijzigingen.md` (Gevolgen)
 - [ ] **Fixlus afdwingen (ADR 0105, R-DOC-02).** (a) De SubagentStop-hook (`reviewerStop` in `rails/hooks/lib/werkstraat.mjs`)
@@ -354,7 +354,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   `test/scripts/nieuwe-app.test.ts`); bouwstap 2 is gebouwd in #1018 (bewijs `test/scripts/nieuwe-app-repo-instellingen.test.ts`,
   `test/scripts/ruleset-controle.test.ts`, `test/docs/nieuwe-app-script-docs.test.ts`). De spec is herzien (OV-8, OV-9):
   `--controleer` toetst ruleset en instellingen met de nieuwe alleen-lezende module `scripts/kit/ruleset-controle.mjs`, niet meer met
-  `scripts/kit/pr-merge.mjs`. Kritiek werk (R-WERK-05): spec-review van de herziening, aparte tester en goedkeuring van de eigenaar
+  `scripts/kit/pr-merge.mjs`. Kritiek werk (R-WORK-05): spec-review van de herziening, aparte tester en goedkeuring van de eigenaar
   op de PR. **Klaar als:** AC-9, AC-10, AC-19 en de bouwstap-2-delen van AC-1, AC-5 en AC-15 zijn groen en `scripts/kit/nieuwe-app.mjs` meldt niet meer dat
   `repo-instellingen` niet bestaat.
   aanleiding: `docs/template/specs/nieuwe-app-script.md` (bouwstap 2, werking 7)
@@ -395,7 +395,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   `afterAll` van `test/security/actorsoorten.int.test.ts` gooit als `beforeAll` faalde en wordt `t?.close()` (#825);
   `test/scripts/nieuwe-app-poorten.test.ts` is rood als op de host een stack op +10 draait, op te lossen met
   `NIEUWE_APP_BEZETTE_POORTEN` (#862); ongeveer twintig testbestanden bouwen nog een eigen `GIT_ENV` (#785); de markeringen
-  `(vervallen)`, `(nieuw)` en `(voorbeeld)` die `scripts/kit/ac-toets.mjs` kent, staan niet in R-WERK-07 of R-DOC-10 (#742,
+  `(vervallen)`, `(nieuw)` en `(voorbeeld)` die `scripts/kit/ac-toets.mjs` kent, staan niet in R-WORK-07 of R-DOC-10 (#742,
   beschermd: eigenaarakkoord); `docs/operations/agent-doorloop.md` belooft een leerpunt over de schrijfbare `.git` in een worktree en
   meldt dat een merge in een worktree nog niet gemeten is. **Klaar als:** elk punt is gedaan of met reden geschrapt.
   aanleiding: #822, #825, #862, #785 en #742 (reviewopmerkingen "later" of "niet in deze PR")
@@ -456,7 +456,7 @@ Bewust nog niet, tot de genoemde aanleiding er is (P1). Niets verdwijnt: elk ite
   eigenaarbesluit. Core levert contracten en uitbreidingspunten; de app kiest bij release monitor en alarmering. **Afhankelijkheden:** ST-03 en
   ST-05 voor jobstatus en retention, ST-12 voor buildidentiteit; spec voor clientfouten. **Klaar als:** een geforceerde fout is traceerbaar zonder
   PII, tokens, body of query; dedupe en opruimen getest; een alert en herstel zijn in staging bewezen. Geen telemetry-provider verplicht in core.
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): fouttracking standaard in een eigen tabel via `reportClientError()`, externe dienst optioneel (was in R-PROV-01). De clientfouten-route wordt een data-route zonder login (naast de machineroute van ST-15): maximale grootte per melding, limiet per IP per minuut, geen onnodige vrije tekst; de bouw-PR zet hem als uitzondering terug in R-UIT-02 (was in R-UIT-02). `assert()` meldt in productie aan de fouttracking (was in R-CODE-04).
+  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): fouttracking standaard in een eigen tabel via `reportClientError()`, externe dienst optioneel (was in R-PROV-01). De clientfouten-route wordt een data-route zonder login (naast de machineroute van ST-15): maximale grootte per melding, limiet per IP per minuut, geen onnodige vrije tekst; de bouw-PR zet hem als uitzondering terug in R-EXC-02 (was in R-EXC-02). `assert()` meldt in productie aan de fouttracking (was in R-CODE-04).
   terug als: de eerste app naar staging gaat
 - [ ] **ST-11 (P2) — notificaties (optioneel).** Registratiecontract voor berichtsoorten, ontvangers en autorisatie,
   voorkeuren en kanalen, met hergebruik van mail-layout en outbox; in-app inbox en push vragen eigen specs. Het storage-deel staat onder Nu
@@ -492,20 +492,20 @@ Bewust nog niet, tot de genoemde aanleiding er is (P1). Niets verdwijnt: elk ite
   alleen de plugins two-factor en magic link toe en ADR 0041 wees een externe OIDC-provider als standaard af; tenantmodel uit ST-13 als SSO per
   organisatie gaat; het clientgeheim van de provider in env via het koppelingsplan, niet in de database; dependencyakkoord (R-SEC-06); integratietests tegen een
   lokale provider (R-TEST-01). Bouwt een app het eerder, dan gaat dat als `leerpunt` naar de template en wordt het hier algemeen herbouwd
-  (R-WERK-13).
+  (R-WORK-13).
   terug als: een concrete app zakelijke klanten met een eigen identiteitsprovider heeft
 - [ ] **Feature flags, onderhoudsmodus en waarschuwing bij niet-opgeslagen formulieren.** Niet in de basis (besluit eigenaar 2026-10-10).
   terug als: een app het nodig heeft
 - [ ] **sonarjs, better-tailwindcss en squawk** (stuk 4): de eerste twee vragen een nieuwe dependency, squawk een nieuwe tool (voor `gate:slow`).
   terug als: een fout die deze tool had gevangen doorglipt, of de proef-app toont dat ze nodig zijn
-- [ ] **Uitbreidingen op aanleiding** (voorheen R-FASE-02; R-FASE-01), elk met zijn aanleiding:
+- [ ] **Uitbreidingen op aanleiding** (voorheen R-PHASE-02; R-PHASE-01), elk met zijn aanleiding:
   - bestanden (signed URL's) of realtime, met eigen ADR; terug als: de app ze nodig heeft
   - screenshot-regressie en axe in CI; terug als: een visuele of toegankelijkheidsfout doorglipt
   - jscpd, knip, ast-grep; terug als: review herhaaldelijk kopieën, dode code of een fout patroon vindt
   - mutation testing; terug als: er kritieke reken- of geldlogica is
   - Renovate automatisch mergen en OpenTelemetry; terug als: de basis stabiel draait
   - devcontainer of agent-sandbox in Docker; terug als: iemand meewerkt of agents zonder toestemmingsprompts draaien
-  aanleiding: `docs/framework.md` §12 (R-FASE-01; één plek per norm, R-DOC-06)
+  aanleiding: `docs/framework.md` §12 (R-PHASE-01; één plek per norm, R-DOC-06)
 - [ ] **ADR 0030 PR 2: algemene agent-merge**. Voor niet-kritiek werk vervangen door ADR 0069
   (`docs/template/specs/agent-samenvoegen.md`); dit item gaat alleen nog over agent-merge van kritiek werk. Zie `.claude/skills/opleveren/SKILL.md`
   en `docs/operations/agent-doorloop.md`.

@@ -131,7 +131,7 @@ gebouwd was en ongewijzigd is (regel 14 van `check-docs` meldt een dood pad daar
 
 `test/rails/ac-toets.test.ts`: per AC een tijdelijke git-repository met een `origin/main` (basis) en een werkmap (head),
 zoals `test/rails/leesbudget.test.ts` de krimpcontrole toetst; de pure vergelijking van AC-items daarnaast als unit-test.
-Per AC minstens één fout geval dat rood moet zijn (R-PRINC-04).
+Per AC minstens één fout geval dat rood moet zijn (R-PRIN-04).
 
 ## Open vragen
 

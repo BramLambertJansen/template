@@ -14,7 +14,7 @@ ook aanmaakte. Besluit: [ADR 0078](../adr/0078-leerlus-met-bewijs.md); stap 1 is
 leerpunten, 0 met getoetst sluitbewijs; 4 van 40 issues zonder sjabloon; 16 van 40 aangemaakt buiten het rolhek (MCP en Codex);
 fixes die zelf een nieuw leerpunt opleverden: #424 → #432, #411 → #444, #317 → #334.
 
-Dit is kritiek werk (elk ADR, `.github/`, skills; R-WERK-05): deze besluit-PR bevat ADR en spec; de bouw volgt in een eigen PR
+Dit is kritiek werk (elk ADR, `.github/`, skills; R-WORK-05): deze besluit-PR bevat ADR en spec; de bouw volgt in een eigen PR
 zodra deze op main staat.
 
 ## Rollen en wie wat ziet
@@ -127,7 +127,7 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
 - **leerlus-bewijs/AC-8** — De skill `opleveren` stap 8 noemt de MCP-schrijfweg voor de cloud (aanmaken met label
   `leerpunt` en dezelfde body, alleen template-repo; sinds ADR 0101 ook bijwerken, sluiten als duplicaat en labels volgens
   AC-14; was "alleen aanmaken") en de sectie `## Leerpunt`; `.github/pull_request_template.md` heeft de
-  sectie `## Leerpunt` met de regelvorm. `docs/framework.md` R-SEC-09, R-ROL-12 en R-WERK-13, `AGENTS.md` (regel over externe
+  sectie `## Leerpunt` met de regelvorm. `docs/framework.md` R-SEC-09, R-ROLE-12 en R-WORK-13, `AGENTS.md` (regel over externe
   diensten) en `CLAUDE.md` ("MCP alleen read-only") noemen de uitzondering met ADR 0078. Het rolhek blijft op de MCP-issuetool
   vragen (ask); `mcpLezen` in `.claude/gates.json` verandert niet. Toets: `test/rails/opleveren-skill.test.ts`
 - **leerlus-bewijs/AC-9** — De voorsortering staat als prompt in `docs/operations/leerpunten-voorsorteren.md`, zonder
@@ -146,8 +146,8 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
   `--edit-last`, `--delete-last`, `--create-if-none`, `--body-file -` (stdin), een URL als nummer of als waarde van
   `--duplicate-of` (gh volgt dan de repo uit de URL), `--`, een ontbrekend of tweede nummer, of elke andere optie; ontbreekt
   `template.repository`, dan ask. `reopen`, `delete`, `transfer`, `lock`, `unlock`, `pin`, `unpin` en `develop` zijn voor de
-  hoofdsessie ask. Een label-optie bij `edit` blijft voor elke rol deny (R-ROL-08, ongewijzigd). Een subagent blijft deny op
-  elke schrijvende `gh issue` (R-ROL-07, ongewijzigd). Het rolhek geeft zelf geen allow: zonder prompt gaat alleen de vorm
+  hoofdsessie ask. Een label-optie bij `edit` blijft voor elke rol deny (R-ROLE-08, ongewijzigd). Een subagent blijft deny op
+  elke schrijvende `gh issue` (R-ROLE-07, ongewijzigd). Het rolhek geeft zelf geen allow: zonder prompt gaat alleen de vorm
   uit AC-12. Wijzigt leerlus/AC-7 voor de hoofdsessie (zie Raakt ook). Tabeltest per vorm. Toets:
   `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (nieuw)
 - **leerlus-bewijs/AC-12** — `.claude/settings.json` heeft onder `permissions.allow` precies deze drie regels naast de
@@ -176,7 +176,7 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
   `## Leerpunt` voor een opgelost leerpunt, alleen in de template: in een app nooit een sluitwoord (`#<nr>` wijst daar
   naar een app-issue), de uitkomst is `deels` of een comment (ADR 0101 punt 6, Herzien). Toets: `test/rails/leerpunt-bijwerken-docs.test.ts`
 - **leerlus-bewijs/AC-15** — Gewijzigd door ADR 0109 (AC-21): in `AGENTS.md` staat "sluiten" in plaats van "sluiten als
-  duplicaat"; de verwijzing naar 0101 blijft. Verder ongewijzigd: `docs/framework.md` R-WERK-13, R-ROL-07, R-ROL-12 en R-SEC-09 en `AGENTS.md` (regel over externe
+  duplicaat"; de verwijzing naar 0101 blijft. Verder ongewijzigd: `docs/framework.md` R-WORK-13, R-ROLE-07, R-ROLE-12 en R-SEC-09 en `AGENTS.md` (regel over externe
   diensten) noemen bijwerken en sluiten als duplicaat met ADR 0101; `docs/nieuwe-app.md` noemt de drie nieuwe allow-regels
   bij de fork. Een test zoekt in elk bestand de verwijzing naar 0101. Toets: `test/rails/leerpunt-bijwerken-docs.test.ts`
   (nieuw)
@@ -187,7 +187,7 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
   ruwe woorden na `gh`, geen `GH_REPO`/`GH_HOST`, geen commandosubstitutie, geen `--`. Ask bij: `--reason` met een andere
   waarde (`"not planned"`, `not_planned`, `Completed`, leeg), `--reason` twee keer, `--reason` samen met `--duplicate-of`,
   `--comment`/`-c` (ook naast `--reason completed`), een URL of tweede nummer, een andere of ontbrekende repo, en elke andere
-  optie. `reopen` blijft ask; een subagent blijft deny (R-ROL-07). De bestaande rijen van AC-11 blijven gelden, behalve de
+  optie. `reopen` blijft ask; een subagent blijft deny (R-ROLE-07). De bestaande rijen van AC-11 blijven gelden, behalve de
   rij `close: -r` (`-r completed`), die van ask naar geldig gaat; de rijen `close: zonder --duplicate-of` en `close:
   --reason` (`"not planned"`) blijven ask. Voor de bouwer: `-r` moet in `GH_KORT` als `--reason`. Toets:
   `test/hooks/rolhek-leerpunt-bijwerken.test.ts`
@@ -205,7 +205,7 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
   een gemergde PR naar `main`, een commit-SHA op `main`, `ADR <nnnn>` van een geaccepteerd ADR op `main`), dan `gh issue
   close --repo <repo> <nr> --reason completed`. Elke verwijzing in de lijst moet geldig zijn; is er één ongeldig of staat
   er één nog niet op `main`, dan geen sluiting maar `deels`. Ze noemt ook dat not planned, achterhaald en heropenen bij de eigenaar blijven.
-  `docs/framework.md` R-ROL-12, R-SEC-09 en R-WERK-13 noemen sluiten als opgelost met verwijzing en ADR 0109. Een test zoekt
+  `docs/framework.md` R-ROLE-12, R-SEC-09 en R-WORK-13 noemen sluiten als opgelost met verwijzing en ADR 0109. Een test zoekt
   in de skill de drie commando's in die volgorde en `opgelost: `, en in elke regel de verwijzing naar 0109. Toets:
   `test/rails/leerpunt-bijwerken-docs.test.ts`
 - **leerlus-bewijs/AC-19** — Settings (ADR 0109 punt 3). De bestaande allow-regel `Bash(gh issue close --repo
@@ -284,8 +284,8 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
   een rij waarin een COLLABORATOR telde, draait om of krijgt een id uit de lijst.
 - Nieuw: `scripts/kit/leerpunt-bewijs.mjs`, `scripts/kit/leerpunt-check.mjs` (gedeelde sjabloonlezer), job in
   eigen workflow `leerpunt-bewijs.yml`, workflow `.github/workflows/leerpunt.yml`, `docs/operations/leerpunten-voorsorteren.md`.
-- Gewijzigd: `.claude/skills/opleveren/SKILL.md`, `.github/pull_request_template.md`, `docs/framework.md` (R-SEC-09, R-ROL-12,
-  R-WERK-13), `AGENTS.md`, `CLAUDE.md`, `docs/operations/st-09-praktijkproef.md`, `scripts/kit/diff-guard.mjs` en
+- Gewijzigd: `.claude/skills/opleveren/SKILL.md`, `.github/pull_request_template.md`, `docs/framework.md` (R-SEC-09, R-ROLE-12,
+  R-WORK-13), `AGENTS.md`, `CLAUDE.md`, `docs/operations/st-09-praktijkproef.md`, `scripts/kit/diff-guard.mjs` en
   `scripts/kit/pr-merge.mjs` (AC-4), `docs/template/specs/leerlus.md`, `docs/nieuwe-app.md` (rulesetlijst) en
   `test/scripts/github-ruleset.test.ts`: `leerpunt-bewijs` erbij, en de job van `leerpunt.yml` (op `issues`, geen PR-check) als
   uitzondering op "elke workflowjob staat in requiredChecks"; dat wijzigt een bestaande test, met reden in de bouw-PR.

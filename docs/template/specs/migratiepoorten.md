@@ -12,14 +12,14 @@ migratie of test de controle omzeilt: via een nieuw schema, een `-- migrate:down
 policynaam in commentaar, een search_path-lijst of een ongekwalificeerde naam na een komma of `using`. Aanleiding: review
 `docs/reviews/2026-12-01-solidificeren.md` (WP4 en WP5), tegengelezen bevindingen met bestand en regel.
 
-Dit is een strengere check (risicowerk: RLS en gegevensisolatie, R-WERK-04); volgens R-PRINC-09 en ADR 0046 punt 4 vraagt dat
+Dit is een strengere check (risicowerk: RLS en gegevensisolatie, R-WORK-04); volgens R-PRIN-09 en ADR 0046 punt 4 vraagt dat
 geen ADR. Volledige straat: deze spec met spec-review, een aparte tester vóór de developer, onafhankelijke review,
-eigenaarmerge. Alle controles zijn meteen hard (R-PRINC-13: bij twijfel hard; geen schaduw).
+eigenaarmerge. Alle controles zijn meteen hard (R-PRIN-13: bij twijfel hard; geen schaduw).
 
 ## Rollen en wie wat ziet
 
 - Tester: falende fixtures en tests in `test/rails/` (nieuwe fixturebestanden; bestaande fixtures blijven ongewijzigd,
-  R-ROL-03) en een nieuw pgTAP-bestand `db/tests/migratiepoorten.sql` met probes.
+  R-ROLE-03) en een nieuw pgTAP-bestand `db/tests/migratiepoorten.sql` met probes.
 - Developer: de scripts `scripts/kit/check-secdef.mjs`, `scripts/kit/check-migrations.mjs`,
   `scripts/kit/check-policies.mjs`; docs en regelteksten. Het sjabloon `scripts/kit/templates/migratie.sql.tmpl` blijft
   ongewijzigd.

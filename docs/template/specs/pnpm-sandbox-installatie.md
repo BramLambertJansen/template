@@ -137,7 +137,7 @@ Alleen ontwikkelomgeving en CI; geen app-rollen. De eigenaar ziet het resultaat 
 
 ## Raakt ook
 
-- Risicowerk (installatiepad van dependencies, kooi als grens; R-WERK-04): de tester schrijft de tests na de spec-review.
+- Risicowerk (installatiepad van dependencies, kooi als grens; R-WORK-04): de tester schrijft de tests na de spec-review.
 - De bestaande afschermtests van kooi/AC-4 in `test/scripts/kooi.test.ts` draaien ook met `streng: true`.
 - Beschermd, `voorReview`, eigenaarreview: `scripts/kit/kooi.mjs`, `scripts/kit/worktree-install.mjs`, `scripts/kit/pnpm-installeer.mjs`,
   `scripts/cloud-setup.sh`, `scripts/bootstrap.sh`.

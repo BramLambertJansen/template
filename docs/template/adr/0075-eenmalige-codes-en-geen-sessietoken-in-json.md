@@ -4,7 +4,7 @@ Status: geaccepteerd
 
 Herziet in [0043](0043-accounts-uitnodigen-mfa-en-beheer.md) drie punten onder Gevolgen: "TOTP-codes zijn binnen het venster
 herbruikbaar", "Een e-maillink is stateless en binnen zijn geldigheid herbruikbaar" en "Inloggen geeft het sessietoken nog in de
-JSON terug". Herziet ook R-LAAG-05 ("Better Auth als `auth_service`, alleen schema `better_auth`") en de functiecatalogus
+JSON terug". Herziet ook R-LAYER-05 ("Better Auth als `auth_service`, alleen schema `better_auth`") en de functiecatalogus
 (`client` of `intern`) voor één functie. Drempels: A2 (auth, grants), A3 (rechten van `auth_service` verruimen), A4 (0043
 wijzigen). Uitwerking: [spec](../specs/inloggat-dichten.md). Aanleiding: review van
 3 november 2026 (bevinding P7); de drie punten staan als "Bekend gat" in R-AUTH-06, maar op geen roadmap-item.
@@ -76,7 +76,7 @@ Better Auth (gepind op 1.7.7; 1.7.15 is niet anders) laat drie dingen open die h
 
 - Mislukt een verzoek na de claim om een andere reden, dan werkt die code niet meer: de gebruiker wacht op de volgende
   (hooguit 30 seconden). Is mail 2 van een e-mailwijziging kwijt, dan start de gebruiker de wijziging opnieuw.
-- `auth_service` krijgt `usage` op schema `app` en `execute` op één functie; R-LAAG-05, de functiecatalogus en een nieuwe
+- `auth_service` krijgt `usage` op schema `app` en `execute` op één functie; R-LAYER-05, de functiecatalogus en een nieuwe
   invariant leggen dat vast.
 - Een gebruikte code wordt sneller geweigerd dan een foute (geen controle nodig). Geaccepteerd: wie dat meet, weet alleen dat
   een code die hij zag kort tevoren goed was.

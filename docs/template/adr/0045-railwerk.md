@@ -53,8 +53,8 @@ tot stand komt (merge is acceptatie, drempel, taakmandaat, CI-lus, merge- en for
    spec AC-3). De werkstraat-hook valt dicht bij een fout in de lader, via zijn eigen catch-all en bij een crash van het
    script in die drie events; `session-start` laat een fout bewust door. Hij valt open
    bij een timeout of kill: Claude Code kent `onFailure` niet op Stop en SubagentStop. Meethook, melding en statusregel falen altijd open. *Waarom (herzien 2026-11-03):* een vangnet dat bij
-   elke storing openstaat, vangt juist dan niets; de harde grens blijft CI, de ruleset en de eigenaarmerge (R-PRINC-02,
-   R-ROL-10). Een hookwijziging werkt pas na de merge, in de volgende
+   elke storing openstaat, vangt juist dan niets; de harde grens blijft CI, de ruleset en de eigenaarmerge (R-PRIN-02,
+   R-ROLE-10). Een hookwijziging werkt pas na de merge, in de volgende
    sessie; tests importeren de branchversie. `rails/**` is een gate-pad en `voorReview`.
 4. **Groen vóór klaar** (was 0011 punt 3). SubagentStop voor de developer blokkeert tot `gate:fast` groen is, ook bij een
    schone werkmap.
@@ -151,7 +151,7 @@ Bewust niet (was 0011): checks op SQL met regex (de template leest de catalogus)
   Grep, Glob), een subagent starten en de eigenaar vragen blijven werken. Gemeten in de ontwikkelcontainer op 3 november
   2026, het script direct: mediaan 0,2 s en maximum 0,3 s tegen een timeout van 10 s; de bouw-PR meet de hele keten via de
   stub (spec AC-2). De sessie meldt een blokkade door storing als leerpunt en vraagt de eigenaar; de hook uitzetten om door
-  te kunnen mag niet (R-PRINC-09). Terugval: bij het derde leerpunt over een blokkade door storing beslist de eigenaar. Terug
+  te kunnen mag niet (R-PRIN-09). Terugval: bij het derde leerpunt over een blokkade door storing beslist de eigenaar. Terug
   naar `"continue"` is een afzwakking: kritiek werk, altijd eigenaarmerge. De `ask`-regel `Bash(gh pr merge*)` blijft als
   extra laag. In een cloudsessie zonder projecthooks draait het rolhek helemaal niet (#462, [0072](0072-destructief-alleen-in-de-kooi.md)
   punt 6); dit besluit verandert daar niets.

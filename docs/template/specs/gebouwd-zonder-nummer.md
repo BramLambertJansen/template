@@ -19,7 +19,7 @@ door ADR 0104 vervalt, staat hieronder in de vervallen-vorm. AC-16 en verder zij
 
 - **Developer:** bouwt een AC af door zijn test te schrijven; de merge beslist. Schrijft geen statusregel.
 - **Hoofdsessie en architect:** schrijven alleen eigenaarstatussen (`voorstel`, `goedgekeurd`, `vervallen`) in het voorstel
-  (R-WERK-08). Ook zij schrijven geen `status: gebouwd`; het rolhek weigert het elke rol (AC-20).
+  (R-WORK-08). Ook zij schrijven geen `status: gebouwd`; het rolhek weigert het elke rol (AC-20).
 - **Reviewer:** leest de stand per spec uit `feiten specs` of de AC-tabel; toetst zoals nu of een test die een AC-id noemt
   het gedrag ook toetst (aanvaard risico, ADR 0104 Gevolgen), en legt elke nieuwe AC in de vorm `Vervallen door ADR <nummer>`
   naast dat ADR.
@@ -270,7 +270,7 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
 - **gebouwd-zonder-nummer/AC-28** — Gegeven de repo na de bouw, wanneer een test zoekt naar de tekst `status: gebouwd` in
   `AGENTS.md`, `docs/dod.md`, `docs/operations/agent-doorloop.md`, `.claude/agents/`, `.claude/skills/`,
   `docs/specs/_template.md`, `docs/specs/_mini.md` en `scripts/kit/templates/spec.md.tmpl`, dan vindt hij niets; in
-  `docs/framework.md` staat hij alleen in R-WERK-08, als de oude vorm die als `goedgekeurd` telt.
+  `docs/framework.md` staat hij alleen in R-WORK-08, als de oude vorm die als `goedgekeurd` telt.
   Toets: `test/rails/gebouwd-zonder-nummer.test.ts`
 - **gebouwd-zonder-nummer/AC-29** — Gegeven een werkmap met een merge-base met `origin/main` waarvan de boom niet te lezen
   is (`git ls-tree` of `git cat-file --batch` eindigt met een fout, of `cat-file` meldt een object als ontbrekend), wanneer `pnpm ratchet`
@@ -363,8 +363,8 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
 
 **Regelboek, instructies en documenten**
 
-- `docs/framework.md`: R-WERK-08 (de statusregel draagt alleen eigenaarstatussen; `gebouwd` volgt uit de AC-dekking op
-  `main`; een bestaande `status: gebouwd` telt als `goedgekeurd`); R-WERK-07 (een nieuw AC in een gebouwde spec krijgt geen
+- `docs/framework.md`: R-WORK-08 (de statusregel draagt alleen eigenaarstatussen; `gebouwd` volgt uit de AC-dekking op
+  `main`; een bestaande `status: gebouwd` telt als `goedgekeurd`); R-WORK-07 (een nieuw AC in een gebouwde spec krijgt geen
   merkteken); R-DOC-10 (`(nog niet gebouwd)` alleen achter een doelpad). De regeltekst schrijft de bouw (R-DOC-10).
 - `AGENTS.md` (de regel over status en `gebouwd`), `docs/dod.md`, `docs/operations/agent-doorloop.md` (o.a. "Bouw-PR vergat
   de status" vervalt), `.claude/agents/architect.md`, `.claude/agents/docs.md`, `.claude/skills/opleveren/SKILL.md` stap 7,

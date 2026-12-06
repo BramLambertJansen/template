@@ -242,7 +242,7 @@ Geen UI. Zichtbare tekst staat letterlijk in Ontwerp punt 2, 3 en 6.
 - `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/rolhek-context.mjs`, `rails/hooks/lib/werkstraat.mjs` en
   `rails/hooks/werkstraat.mjs`: beschermde paden; die gelden pas na de merge op `main` (de stub laadt main).
 - **Kritiek werk:** `rails/hooks/**` staat op `besluit-pr` (`.claude/gates.json`). Daarom schrijft een aparte tester de
-  AC-tests, bouwt de developer, volgt een aparte review, en keurt de eigenaar de PR goed en merget hem (R-WERK-05, R-WERK-07).
+  AC-tests, bouwt de developer, volgt een aparte review, en keurt de eigenaar de PR goed en merget hem (R-WORK-05, R-WORK-07).
 - `test/hooks/rolhek-aanvalscorpus.ts`: nieuw lid in `REGELS`.
 - `.claude/skills/opleveren/SKILL.md` stap 6 (rond r.72): `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`
   (OV-7), in de cloud overgeslagen met een controle via `git ls-remote` (OV-13). De hoofdsessie wijzigt dit met Edit, met
@@ -261,7 +261,7 @@ Geen UI. Zichtbare tekst staat letterlijk in Ontwerp punt 2, 3 en 6.
     Herzien door AC-16 (vervolg, N-5; R-TEST-02): daar staat nu alleen `push naar main is verboden; open een PR`.
   - `test/hooks/rolhek-netwerkvorm-context.test.ts`: de AC-7-test "geen settings.json in het anker gooit" wordt "geeft een
     lege lijst" (OV-8).
-- Docs (R-WERK-15), met `bestand:regel`:
+- Docs (R-WORK-15), met `bestand:regel`:
   - `docs/ENVIRONMENT.md` "Cloud: commit, push, PR en bewijs";
   - `docs/operations/agent-doorloop.md` (de cloudroute rond r.314-320);
   - vervolg (punt 8): `test/rails/docs-codeblok-rolhek.test.ts` (nieuw), `docs/nieuwe-app.md` (markering boven twee

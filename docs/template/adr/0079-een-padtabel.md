@@ -18,9 +18,9 @@ in het framework die te complex zijn opgezet?"), bevinding A en B.
 Hoe zwaar een pad beschermd is, staat op zes plekken: in `.claude/gates.json` `gates`, `voorReview`, `altijdVragen`,
 `agentMerge.toegestaan` en `agentMerge.kritiek`, en in code de lijst `KRITIEK` in `scripts/kit/lane.mjs`. Een agent moet zes
 lijsten afwegen voor één pad; `check-docs` houdt ze met spiegelregels bij elkaar. Er zijn drie definities van "kritiek":
-R-WERK-05 en `lane.mjs` (besluit-PR) en `agentMerge.kritiek` (alleen: de eigenaar merget).
+R-WORK-05 en `lane.mjs` (besluit-PR) en `agentMerge.kritiek` (alleen: de eigenaar merget).
 
-Bevinding B: `.claude/decisions.json` bevat naast `requiredChecks` 26 records die sinds ADR 0063 punt 5 niets geven (R-WERK-24).
+Bevinding B: `.claude/decisions.json` bevat naast `requiredChecks` 26 records die sinds ADR 0063 punt 5 niets geven (R-WORK-24).
 
 ## Besluit
 
@@ -35,7 +35,7 @@ Bevinding B: `.claude/decisions.json` bevat naast `requiredChecks` 26 records di
    `agent`; een vaste vloer (onder meer `.claude/gates.json` zelf is `altijdVragen` en `besluit-pr`); geen dubbele of onbekende
    sleutel en geen onbekende waarde. De spiegels naar CODEOWNERS en de Edit-`ask` blijven, en het schrijfrecht van de rollen
    wordt tegen de afgeleide gates getoetst. Bij het lezen telt een onleesbare rij als strengste niveau.
-4. **Eén definitie van kritiek.** R-WERK-05 verwijst naar de padtabel plus de inhoudsregels uit 0062 punt 2 die geen pad zijn
+4. **Eén definitie van kritiek.** R-WORK-05 verwijst naar de padtabel plus de inhoudsregels uit 0062 punt 2 die geen pad zijn
    (migraties). "Alleen de eigenaar merget" heet `besluit: eigenaar`. Elk ADR is `besluit-pr`. De modus
    `merge: "niet-kritiek"` blijft bestaan en betekent: de hoofdsessie mag mergen wat volgens de padtabel `agent` is.
 5. **Niets wordt losser.** Een blijvende test eist per pad dat de tabel minstens zo streng is als de vastgelegde lijsten van

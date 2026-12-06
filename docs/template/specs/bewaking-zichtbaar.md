@@ -7,11 +7,11 @@ namespace: bewaking-zichtbaar
 
 ## Doel
 
-`node scripts/kit/feiten.mjs`, waarmee elke rol begint (R-WERK-01), meldt in een Claude Code-sessie als de projecthooks uit
+`node scripts/kit/feiten.mjs`, waarmee elke rol begint (R-WORK-01), meldt in een Claude Code-sessie als de projecthooks uit
 `.claude/settings.json` niet draaien of de Bash-sandbox niet afschermt. Dan houden rolhek, toets op effect, meting en
 werkstraat-hooks niets tegen, terwijl regelboek en PR-teksten daarop leunen. Aanleiding: leerpunt #462 (in twee cloudsessies
 van 3 november 2026 ontbraken hooks en sandbox, en niets meldde dat; het replay-incident kon daardoor buiten de werkmap
-schrijven). Het lost niet op dat de hooks ontbreken, het maakt zichtbaar dat ze ontbreken (R-WERK-23: claim nooit een
+schrijven). Het lost niet op dat de hooks ontbreken, het maakt zichtbaar dat ze ontbreken (R-WORK-23: claim nooit een
 instelling die je niet kunt lezen).
 
 ## Rollen en wie wat ziet
@@ -43,7 +43,7 @@ n.v.t. — geen UI. De melding is één regel die begint met `⚠ bewaking niet 
   begint met `⚠ bewaking niet actief in deze sessie:`, per gevonden probleem een deel noemt (`projecthooks uit
   .claude/settings.json draaien niet (geen recente meting in <map>)` en/of `de Bash-sandbox schermt niet af
   (<ouder> is schrijfbaar)`) en eindigt met de gevolgen: rolhek, toets op effect en werkstraat-hooks houden niets tegen, claim
-  ze niet (R-WERK-23), destructieve of overgenomen commando's alleen in de kooi (R-TOOL-03), zie `docs/ENVIRONMENT.md`.
+  ze niet (R-WORK-23), destructieve of overgenomen commando's alleen in de kooi (R-TOOL-03), zie `docs/ENVIRONMENT.md`.
 - **bewaking-zichtbaar/AC-2** — `bewakingMeldingIn(root, env, nu)` verzamelt de feiten: `inClaudeCode` is `env.CLAUDECODE ===
   '1'`; `map` is `opslagmap(root, env)` uit `rails/hooks/lib/meting.mjs` (dezelfde map waar de meethook bij elke
   tool-aanroep in schrijft, bij PreToolUse dus ook vóór de Bash-aanroep die `feiten.mjs` start). Met
@@ -93,7 +93,7 @@ Voor AC-1 t/m AC-5: nieuw `scripts/kit/bewaking.mjs`, `test/scripts/bewaking.tes
 `altijdVragen`-pad en geen hook verandert; `scripts/**` en `test/**` zijn wel gate-paden (eigenaarmerge, geen agent-merge).
 
 Voor AC-6 verandert alleen de repoherkenning in de gedeelde meethulp `rails/hooks/lib/meting.mjs`. Dit raakt een kritiek pad
-(R-WERK-05). De bestaande overzichtstest in `test/rails/meting-overzicht.test.ts` gebruikt een `.git`-fixture zonder `HEAD`.
+(R-WORK-05). De bestaande overzichtstest in `test/rails/meting-overzicht.test.ts` gebruikt een `.git`-fixture zonder `HEAD`.
 Die fixture krijgt een geldige `HEAD`, zodat de bestaande asserties nog steeds het lezen uit een repo toetsen.
 
 ## Buiten scope
@@ -110,7 +110,7 @@ symlink is), en een test die `feiten.mjs` als kindproces draait met `CLAUDECODE=
 stderr, `--json` geldig, exitcode 0 (AC-4); en zonder `CLAUDECODE` geen melding. Elke test zet `CLAUDECODE`,
 `CLAUDE_CODE_SESSION_ID` en `METING_DIR` expliciet, zodat de uitslag niet van de sessie afhangt die de tests draait. Een
 docstest op `docs/ENVIRONMENT.md` en `CHANGELOG.md` in hetzelfde testbestand (AC-5). Elke negatieve test faalt op de
-huidige code (R-PRINC-04).
+huidige code (R-PRIN-04).
 
 `test/scripts/bewaking-git-root.test.ts` toetst AC-6 met tijdelijke Git-markers. Een onbruikbare `HEAD` laat de
 detectie doorzoeken naar de bovenliggende checkout. Geldige symbolische refs en detached worktrees leveren hun opslagmap op.

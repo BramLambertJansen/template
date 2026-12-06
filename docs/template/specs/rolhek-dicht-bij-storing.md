@@ -49,7 +49,7 @@ n.v.t. — geen routes.
   als proces (deny, ask, allow, alleen context, leeg) en eist: exitcode 0 of 2, en stdout leeg of één JSON-object met alleen
   de veldnamen uit de Claude Code-docs voor PreToolUse (`hookSpecificOutput.hookEventName`, `permissionDecision`,
   `permissionDecisionReason`, `additionalContext`).
-- **rolhek-dicht/AC-5** — Docs die na de bouw onwaar zouden zijn, gaan mee: R-ROL-09 in `docs/framework.md` (rolhek dicht bij
+- **rolhek-dicht/AC-5** — Docs die na de bouw onwaar zouden zijn, gaan mee: R-ROLE-09 in `docs/framework.md` (rolhek dicht bij
   elke storing; werkstraat en effect open bij timeout; meethook, melding, statusregel altijd open), het commentaar in
   `.claude/hooks/laden.mjs` ("timeout … fail-open"), `docs/ENVIRONMENT.md` (minimale versie en waarom). Het regelboek groeit
   netto niet: bytes van `docs/framework.md` vóór en na in de PR. Historische plekken (ADR 0046, spec `agent-merge`) blijven

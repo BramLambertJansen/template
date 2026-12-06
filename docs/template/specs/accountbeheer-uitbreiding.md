@@ -85,7 +85,7 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
   Resetmail in core naast de mails van e-mailwijziging (`src/core/api/mail/`, via `createMailing` met `appName`); zonder `sendMail` geeft de tak
   met credential een fout, geen terugval op de uitnodiging. Bij gebruik trekt `revokeSessionsOnPasswordReset` de sessies in, en een after-hook op
   `/reset-password` voor een account dat al een credential had, hoogt `session_version` op met een update op de pool van `auth_service`
-  (zoals intrekken; Better Auth-rijen vallen onder `src/core/api/auth`, R-LAAG-05; geen migratie) (eigenaar, 26 november 2026), zodat een inlogpoging die met het oude wachtwoord begon (snapshot van ADR 0052) vervalt. Een reset wijzigt alleen het
+  (zoals intrekken; Better Auth-rijen vallen onder `src/core/api/auth`, R-LAYER-05; geen migratie) (eigenaar, 26 november 2026), zodat een inlogpoging die met het oude wachtwoord begon (snapshot van ADR 0052) vervalt. Een reset wijzigt alleen het
   wachtwoord: TOTP en herstelcodes blijven, inloggen vraagt daarna nog steeds de tweede stap.
   Volgorde in de route zoals `reinviteRoute`: status uit `app.accounts`, auditregel `core.account.reset_link` in de route-transactie, dan
   `services.invitations.sendResetLink(id)`: tokens weg vóór de commit; daarna `app.enqueue_mail('core.password_reset', id)` en de worker maakt de link en verstuurt (mail-outbox, deel D). `:id` via `accountIdInput`.
@@ -120,7 +120,7 @@ Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijziginge
 
 - **Bestaande componenten:** `Table`, `DropdownMenu` (menu "Acties" per rij), `ConfirmDialog` (blokkeren, uitnodiging intrekken, resetlink),
   `Notice`, `Form`/`FormField`, `Input`, `Button`, `Section`, `CenteredCard`; het resetscherm is de uitnodigingspagina zelf: `/uitnodiging?token=…&soort=reset` (eigenaar, 26 november 2026: geen nieuwe
-  publieke route, R-UIT-03 blijft ongewijzigd). Het search-schema van `/uitnodiging` krijgt `soort: 'uitnodiging' | 'reset'` (standaard
+  publieke route, R-EXC-03 blijft ongewijzigd). Het search-schema van `/uitnodiging` krijgt `soort: 'uitnodiging' | 'reset'` (standaard
   `uitnodiging`); titel, foutcode en melding na gelukt volgen `soort`, ook bij een ontbrekend token. Een token van de ene soort werkt technisch op
   het andere scherm (hetzelfde Better Auth-token); alleen tekst en foutcode verschillen.
 - **Staten per scherm:** acties: dialoog open, bezig (`busy`, sluiten geblokkeerd), gelukt (dialoog dicht, `Notice` boven de tabel), fout (`Notice` in de dialoog).

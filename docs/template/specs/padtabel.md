@@ -164,7 +164,7 @@ n.v.t.: geen API-route, permissie of foutcode.
   `rails/hooks/lib/task-authority.mjs` (`readRegistry`). Sindsdien geschrapt: `lane.mjs`, `agent-merge.mjs`,
   `diff-guard.mjs`, `check-document-status.mjs` en `functional-ui-status.mjs` (ADR 0089 punt 5).
 - Config: `.claude/gates.json` (`paden`, `$comment`), `.claude/decisions.json`, commentaar in `.github/CODEOWNERS`.
-- Docs en instructies: `docs/framework.md` §8 (R-WERK-05 naar de padtabel; R-WERK-10, R-WERK-24, R-ROL-01/02) en §10 (R-REPO-01,
+- Docs en instructies: `docs/framework.md` §8 (R-WORK-05 naar de padtabel; R-WORK-10, R-WORK-24, R-ROLE-01/02) en §10 (R-REPO-01,
   R-REPO-03), `AGENTS.md` waar het "kritiek" noemt, `.claude/agents/developer.md` (stap 3), `.claude/rules/core.md` (R-REPO-03),
   `CHANGELOG.md`. Geen R-id verdwijnt.
 - Herzien-markering (R-CI-05): ADR 0045 punt 1, 7 en 9; 0046 punt 27 en 28; 0062 punt 2; 0069 punt 1 (in deze besluit-PR).

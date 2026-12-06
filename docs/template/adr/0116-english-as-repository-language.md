@@ -98,7 +98,7 @@ UI language spec and UI texts · API contracts · DB migration · 9 contract (Du
 Principles: P1 expand → migrate → contract, never a moment where a gate does not recognise a document; P2 content,
 identifiers and file names never in the same commit, renames with `git mv` at ≥ 90 % similarity; P3 invariance proven by
 machine; P4 one frozen glossary; P6 no history rewrite (P5 was dropped; the numbers stay). The ids A, G, B, C, D below are
-not the risk classes of R-WERK-06.
+not the risk classes of R-WORK-06.
 
 - **A behaviour:** all gates green; test inventory per file equal or grown (`it`/`test`/`describe` and `expect` counts
   do not drop, no new skip or todo; growth is a note); changed assertions equally specific; comment-only commits have a byte-equal token stream without

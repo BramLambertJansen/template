@@ -127,7 +127,7 @@ nooit op toegankelijkheid of op de rails. Core blijft in een app dicht (R-ARCH-0
 | Een eigen component wordt verwijderd | de rij verdwijnt in dezelfde PR, anders faalt de check |
 | Het ontwerp gebruikt een lettertype zonder licentie voor zelf hosten | niet overnemen; in "Bewust buiten" met de reden (spec semantische-tokens) |
 | De eigenaar levert midden in een project een nieuw ontwerp | modus "bestaande stijl plus referentie" van de skill; het register blijft, rijen wijzigen alleen als het onderdeel wijzigt |
-| Een agent zonder de skill (andere runtime) | de check en de rails gelden in CI; de uitnodiging is alleen een instructie (R-WERK-23) |
+| Een agent zonder de skill (andere runtime) | de check en de rails gelden in CI; de uitnodiging is alleen een instructie (R-WORK-23) |
 | Onderdeel past op trede 3 maar de agent bouwt trede 4 | de check ziet dat niet; de reviewer toetst het (checklist) |
 
 ## Raakt ook
@@ -140,7 +140,7 @@ nooit op toegankelijkheid of op de rails. Core blijft in een app dicht (R-ARCH-0
   vast wie per trede beslist. `docs/gouden-pad.md`, `docs/ui-ux-patterns.md`, `docs/nieuwe-app.md` (de openingsopdracht noemt
   het aanbod van de stijl-PR).
 - De spec ontwerp-overnemen: het mappingdocument krijgt twee secties via een specwijziging.
-- Leeslast van de agent: meet vóór en na met `pnpm leespad` (R-PRINC-07).
+- Leeslast van de agent: meet vóór en na met `pnpm leespad` (R-PRIN-07).
 
 ## Buiten scope
 
@@ -151,7 +151,7 @@ nooit op toegankelijkheid of op de rails. Core blijft in een app dicht (R-ARCH-0
 
 ## Testplan
 
-- Tabeltests voor `check:stijl` met falende fixtures per regel (R-PRINC-04), en de template zelf als slagend geval.
+- Tabeltests voor `check:stijl` met falende fixtures per regel (R-PRIN-04), en de template zelf als slagend geval.
 - Structuurtests op de skill en de sjablonen.
 - Meting vóór en na (`pnpm meting --pr-tabel --branch <naam>`, `pnpm leespad`); de eerste app die de ladder gebruikt levert
   de praktijkuitslag als leerpunt.

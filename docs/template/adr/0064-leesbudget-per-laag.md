@@ -56,7 +56,7 @@ tot inkorten, en bij inkorten verdwenen eerder normen ongemerkt. Daarnaast kost 
 - Totaalplafond verhogen: lost het volgende volle plafond niet op en meet niet wat gelezen wordt.
 - Alles harde checks per laag en scenario: meer beperking zonder dat de kwaliteit stijgt.
 - Het regelboek in losse bestanden splitsen: breekt de 400 verwijzingen "framework §N" en de R-sync.
-- Een lichtere route voor docs: de bestaande routes (R-WERK-03, -04, -05) regelen dat al; geen tweede regel.
+- Een lichtere route voor docs: de bestaande routes (R-WORK-03, -04, -05) regelen dat al; geen tweede regel.
 
 ## Gevolgen
 

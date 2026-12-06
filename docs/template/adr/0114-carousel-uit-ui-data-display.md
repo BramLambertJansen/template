@@ -2,7 +2,7 @@
 
 Status: geaccepteerd
 
-Een ADR omdat het een AC van een goedgekeurde spec laat vervallen (R-WERK-07: een AC-id verdwijnt nooit, een vervallen AC
+Een ADR omdat het een AC van een goedgekeurde spec laat vervallen (R-WORK-07: een AC-id verdwijnt nooit, een vervallen AC
 noemt het ADR); het wijzigt geen geaccepteerd ADR. Besluit van de eigenaar: 2026-10-15 (Carousel uit de tranche),
 2026-11-26 (AC-7 laten vervallen in plaats van de Carousel opnieuw te bouwen).
 
@@ -19,7 +19,7 @@ gebouwd en getest zijn.
 
 1. **ui-data-display/AC-7 vervalt** door dit ADR, met de tekst achter `Was:`. De Carousel-paragraaf van de spec blijft als
    verslag staan; ze geeft geen bouwrecht meer.
-2. **Een Carousel komt alleen terug met een nieuwe spec**, met een eigen aanleiding (R-PRINC-08), bijvoorbeeld wanneer
+2. **Een Carousel komt alleen terug met een nieuwe spec**, met een eigen aanleiding (R-PRIN-08), bijvoorbeeld wanneer
    de proef-app er een nodig heeft. Die spec lost de touchregressie op vóór de bouw.
 
 ## Alternatieven

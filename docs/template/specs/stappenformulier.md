@@ -155,7 +155,7 @@ N.v.t. — geen tabel, migratie, opslag of provider; alle voorbeelddata blijft i
 
 ## Raakt ook
 
-Bouw in één PR met deze spec (R-WERK-18):
+Bouw in één PR met deze spec (R-WORK-18):
 
 - `src/core/web/ui/wizard.tsx` — nieuw component `Wizard` (+ types `WizardProps`, `WizardStep`).
 - `src/core/web/ui/wizard.test.tsx` — nieuw; AC-1 t/m AC-13, AC-18 en AC-19 met `stappenformulier/AC-n` in de testnaam.

@@ -75,7 +75,7 @@ agentomgeving is.
 7. **Verhuizing in een eigen PR**, na punt 5: documenten verplaatsen, archieven verwijderen, links bijwerken. Voorwaarde: er
    bestaat nog geen app die deze template volgt (ST-09 staat open).
 8. **Afspraak in plaats van check:** spec vóór de bouw, spec-review, `gebouwd` in de bouw-PR, een ADR bij A1 tot en met A4, een
-   herzieningsregel, routes en permissies alleen via `src/shared/contracts/` en `permissions.ts` (R-WERK-09, getoetst door de
+   herzieningsregel, routes en permissies alleen via `src/shared/contracts/` en `permissions.ts` (R-WORK-09, getoetst door de
    reviewer). Het besluit is de goedkeuring van de eigenaar op de PR.
 9. **Rolhek.** De effecttoets is weg (ADR 0091). Later, in een eigen stap, verdwijnen de identiteitsregels van het rolhek;
    het rolhek krimpt dan tot het schrijfrecht per rol uit de padtabel. Die stap en de bypass wachten tot het token van de
@@ -95,7 +95,7 @@ agentomgeving is.
   van een code-eigenaar en checks groen; omvanggrens, binaire-bestandentoets en reviewcommentaar op de head vervallen als check,
   de review blijft een werkafspraak. De noodschakelaar `merge: eigenaar` vervalt met punt 9, omdat het rolhek hem tot dan
   leest; daarna zet de eigenaar zo nodig één vereiste goedkeuring. De eis dat de PR de kop van main bevat, vervalt; de ruleset eist geen bijgewerkte branch. Aanvaard risico: een
-  PR die achterloopt kan main na de merge rood maken; de CI op main vangt dat (R-WERK-12).
+  PR die achterloopt kan main na de merge rood maken; de CI op main vangt dat (R-WORK-12).
 - `contents: write` laat de App ook tags pushen; een app met release via tag krijgt een tag-ruleset. Buiten Claude Code is er
   geen sandbox.
 - Een app heeft nodig: de App op de app-repo, de handle uit `goedkeurders` in `CODEOWNERS`, een installatie met

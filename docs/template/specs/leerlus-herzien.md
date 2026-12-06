@@ -15,7 +15,7 @@ volwaardig leerpunt met een verplichte, vaste onderbouwing en een meting als slu
 leerpunten stelt schrappen of vereenvoudigen voor; het sjabloon heeft geen keuze daarvoor; `leerpunt-bewijs` kent geen
 sluitbewijs zonder test die op de basis faalt, behalve `geen test:` bij drie treden.
 
-Dit is kritiek werk (ADR, `.github/`, skills, agentinstructies; R-WERK-05): deze besluit-PR bevat ADR en spec; de bouw volgt
+Dit is kritiek werk (ADR, `.github/`, skills, agentinstructies; R-WORK-05): deze besluit-PR bevat ADR en spec; de bouw volgt
 in een eigen PR zodra deze op main staat.
 
 ## Rollen en wie wat ziet

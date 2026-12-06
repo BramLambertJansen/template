@@ -12,13 +12,13 @@ runs zonder, drie met), of met `geen baseline: <reden>`; de job `leerpunt-bewijs
 [ADR 0107](../adr/0107-gedragsbaseline-voor-tekstwijzigingen.md); bouwt voort op [leerlus-bewijs](leerlus-bewijs.md) en
 [leerlus-herzien](leerlus-herzien.md) (`meting:`).
 
-Kritiek werk (`.github/`, skill, regelboek; R-WERK-05): in de template één PR, de eigenaar keurt goed en merget.
+Kritiek werk (`.github/`, skill, regelboek; R-WORK-05): in de template één PR, de eigenaar keurt goed en merget.
 
 ## Rollen en wie wat ziet
 
 | Rol | Doet | Mag niet |
 |---|---|---|
-| hoofdsessie | legt het scenario vast vóór de eerste run, draait de zes runs als ad-hoc subagent (alleen lezen, R-ROL-02), schrijft regel en blok in `## Leerpunt` | de PR zelf mergen; transcripten in repo of meetopslag zetten |
+| hoofdsessie | legt het scenario vast vóór de eerste run, draait de zes runs als ad-hoc subagent (alleen lezen, R-ROLE-02), schrijft regel en blok in `## Leerpunt` | de PR zelf mergen; transcripten in repo of meetopslag zetten |
 | run (subagent) | voert de opdracht uit het recept uit op de meegegeven tekst | schrijven, committen, pushen |
 | CI-job `leerpunt-bewijs` | toetst alleen de vorm van `baseline:`, `geen baseline:` en het scenarioblok; draait dan geen test | iets schrijven (ongewijzigd) |
 | eigenaar | toetst of de runs echt gedraaid zijn en merget, zoals bij `geen test:` en `meting:` | — |
@@ -105,7 +105,7 @@ Kritiek werk (`.github/`, skill, regelboek; R-WERK-05): in de template één PR,
 - **gedragsbaseline/AC-4** — Gegeven verder het geval van AC-2, wanneer het blok `### Scenario #<nr>` ontbreekt of een ander nummer heeft, een label ontbreekt of leeg is, een runregel ontbreekt of dubbel staat, of de ja's niet passen bij de bewijsregel, dan bevat `fouten` de bijbehorende melding; een `###`-blok binnen de sectie beëindigt de regels van `## Leerpunt` niet (dat deel is al waar op de basis: regressie). Toets: `test/scripts/leerpunt-bewijs.test.ts`
 - **gedragsbaseline/AC-5** — Gegeven `bewijs geen baseline: <reden>`, wanneer de trede Skill, Padregel of AGENTS.md is en de reden niet leeg, dan is de regel goed zonder eis aan diff of scenario, en draait er niets; bij trede Type, Check, Gouden pad of generator of Schrappen of vereenvoudigen, of bij een lege reden, is de regel fout. Bij een teksttrede zijn `geen test: <reden>` en een testpad altijd fout, met de melding uit "Hergebruik en UX" (OV-1). Toets: `test/scripts/leerpunt-bewijs.test.ts`
 - **gedragsbaseline/AC-6** — Gegeven een gemergde PR met voor nummer n een regel `bewijs baseline: …` of `bewijs geen baseline: …`, wanneer `sluitOordeel(n, …)` draait, dan is de uitslag `bewijs` (regressietest). Toets: `test/scripts/leerpunt-check.test.ts`
-- **gedragsbaseline/AC-7** — Gegeven de gebouwde tekst, wanneer de structuur gelezen wordt, dan staan beide regelvormen uit "Hergebruik en UX" en de kop `### Scenario #<nr>` in `.github/pull_request_template.md` en in stap 8 van `opleveren`, verwijst stap 8 naar `docs/operations/gedragsbaseline.md`, bevat dat recept de opdrachttekst met `<<<` en `>>>`, en noemt R-WERK-13 `baseline:` en `0107`; in het sjabloon en in stap 8 staat `geen test` niet meer bij Skill, Padregel of AGENTS.md, en de regel met `bewijs <testpad>` noemt alleen Type, Check en Gouden pad of generator. Toets: `test/rails/gedragsbaseline.test.ts` (nieuw)
+- **gedragsbaseline/AC-7** — Gegeven de gebouwde tekst, wanneer de structuur gelezen wordt, dan staan beide regelvormen uit "Hergebruik en UX" en de kop `### Scenario #<nr>` in `.github/pull_request_template.md` en in stap 8 van `opleveren`, verwijst stap 8 naar `docs/operations/gedragsbaseline.md`, bevat dat recept de opdrachttekst met `<<<` en `>>>`, en noemt R-WORK-13 `baseline:` en `0107`; in het sjabloon en in stap 8 staat `geen test` niet meer bij Skill, Padregel of AGENTS.md, en de regel met `bewijs <testpad>` noemt alleen Type, Check en Gouden pad of generator. Toets: `test/rails/gedragsbaseline.test.ts` (nieuw)
 
 ## Randgevallen
 
@@ -124,7 +124,7 @@ Kritiek werk (`.github/`, skill, regelboek; R-WERK-05): in de template één PR,
   - `.github/pull_request_template.md` (altijdVragen; besluit besluit-pr);
   - `.claude/skills/opleveren/SKILL.md` (voorReview; schrijven alleen met Edit door de hoofdsessie met akkoord van de eigenaar,
     want de sandbox kan het niet);
-  - `docs/framework.md` R-WERK-13 (voorReview).
+  - `docs/framework.md` R-WORK-13 (voorReview).
 - Vrij: `docs/operations/gedragsbaseline.md` (nieuw; besluit eigenaar) en een fragment in `docs/template-changelog.d/`.
 - `scripts/kit/leerpunt-bewijs.mjs`: geen wijziging verwacht. `plan` geeft de fouten van `bewijsPlan` al door, en een
   baseline levert geen run.

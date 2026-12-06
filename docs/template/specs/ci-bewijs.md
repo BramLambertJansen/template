@@ -140,7 +140,7 @@ en lees je met `Reflect.get`, zoals in `test/hooks/meting.test.ts`; de test begi
 
 ## Buiten scope
 
-- De reviewer zelf runnerchecks laten draaien. Hij leest alleen (R-ROL-02).
+- De reviewer zelf runnerchecks laten draaien. Hij leest alleen (R-ROLE-02).
 - Een CI-check op de PR-sectie Bewijs. Daar besloot de eigenaar tegen (OV-1): CI draait `gate:slow` zelf al.
 - ANSI-kleurcodes uit het hele uittreksel halen.
 - Runnerbewijs eisen bij andere paden, zoals `src/web/`, `src/api/` of `*.int.test.ts`. #683 noemt alleen `db/`,

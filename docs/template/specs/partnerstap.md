@@ -12,7 +12,7 @@ Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de
 Een route kan een partner op verzoek lezen zonder dat een gebruiker zonder recht de partner bereikt en zonder dat de aanroep
 een databaseverbinding vasthoudt: rate limit, rol, permissie en MFA gaan vóór de aanroep, de aanroep loopt tussen twee
 `withUser`-transacties (ADR 0077 punt 3 en 7, aanvulling op ADR 0060 punt 7; ST-15, bouwsteen M2). Geen nieuw ADR: volgorde,
-foutvolgorde en `rateLimit: 'duur'` zijn in 0077 besloten. De voor-stap voor opslag (spec bestandsopslag, R-OPSL-03) verandert niet.
+foutvolgorde en `rateLimit: 'duur'` zijn in 0077 besloten. De voor-stap voor opslag (spec bestandsopslag, R-STOR-03) verandert niet.
 
 ## Rollen en wie wat ziet
 
@@ -116,7 +116,7 @@ n.v.t. — geen scherm; de teksten van de `UPSTREAM_*`-codes bestaan (spec uitga
 
 ## Acceptatiecriteria
 
-Tegen de nep-partner (`startFakePartner`, R-UIT-07) met echte `createApp`, `withUser` en database; "0 aanroepen" = teller 0.
+Tegen de nep-partner (`startFakePartner`, R-EXC-07) met echte `createApp`, `withUser` en database; "0 aanroepen" = teller 0.
 Testroutes gebruiken een testpermissie alleen voor `admin` en een testkoppeling in het register met stand aan, tenzij anders vermeld.
 
 - **partnerstap/AC-1** — Gegeven een gebruiker met rol `user`, of zonder rol, dan 403 `FORBIDDEN` en 0 aanroepen; `load` en de
@@ -181,9 +181,9 @@ Testroutes gebruiken een testpermissie alleen voor `admin` en een testkoppeling 
   permissietests per verboden rol (geen nieuwe route of permissie in de template; de testpermissie leeft alleen in de test).
 - `docs/framework.md`, voorstel (hoofdsessie; `voorReview`, niet kritiek; de eigenaarmerge is het akkoord), deels uit de "Eisen
   uit het regelboek" van ST-15 (R-DOC-10):
-  - R-WERK-09: "Route alleen via `defineRoute({ method, path, input, output, permission, handler })`" wordt "Route alleen via
+  - R-WORK-09: "Route alleen via `defineRoute({ method, path, input, output, permission, handler })`" wordt "Route alleen via
     `defineRoute({ method, path, input, output, permission, handler })` of `definePartnerRoute`"; de rest blijft.
-  - R-UIT-02: "Route via `defineRoute` en met login" wordt "Route via `defineRoute` of `definePartnerRoute` en met login"; de rest blijft.
+  - R-EXC-02: "Route via `defineRoute` en met login" wordt "Route via `defineRoute` of `definePartnerRoute` en met login"; de rest blijft.
   - R-SEC-03: "Rate limit op elke `defineRoute`-route" wordt "Rate limit op elke `defineRoute`- en `definePartnerRoute`-route", en
     na "…nooit eigen getal per route)" komt "; een route met partnerstap (`definePartnerRoute`): `rateLimit: 'duur'`, anders
     weigert `createApp` bij opstart (0077)".
@@ -193,7 +193,7 @@ Testroutes gebruiken een testpermissie alleen voor `admin` en een testkoppeling 
   - R-CODE-03: "Parse op elke grens met zod via `defineRoute()`" wordt "Parse op elke grens met zod via `defineRoute()` of
     `definePartnerRoute()`"; de rest blijft.
 - Letterlijke kopieën (R-DOC-03, `test/rails/leesbudget-instructies.test.ts` AC-8; hoofdsessie): `.claude/rules/api.md` krijgt
-  dezelfde nieuwe tekst voor R-WERK-09, R-CODE-03 en R-SEC-03 (R-UIT-02 en R-CODE-12 staan er niet). In de proza van
+  dezelfde nieuwe tekst voor R-WORK-09, R-CODE-03 en R-SEC-03 (R-EXC-02 en R-CODE-12 staan er niet). In de proza van
   `.claude/rules/api.md` wordt "alleen routes uit `defineRoute`" "alleen routes uit `defineRoute` of `definePartnerRoute`", en
   "`createRouteKit`/`defineRoute` in `src/core/api/route`" wordt "`createRouteKit`/`defineRoute`/`definePartnerRoute` in
   `src/core/api/route`".

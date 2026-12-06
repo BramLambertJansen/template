@@ -38,7 +38,7 @@ Facts now:
    and their log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, locally and in the cloud (recipes:
    `node scripts/kit/feiten.mjs recepten`; `gh run view <run-id> --log-failed` only works outside the sandbox). Then fix the
    cause, commit, push and wait again. No fixed number of rounds.
-4. Every review gets the path of `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` (R-WERK-11). After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Werkwijze"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer gets only the open findings, the spec, the ACs and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
+4. Every review gets the path of `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` (R-WORK-11). After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Werkwijze"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer gets only the open findings, the spec, the ACs and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
 5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
    (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
 6. The loop lives only within the session: no timer, token or credential work.
@@ -49,7 +49,7 @@ Facts now:
 8. Run `pnpm meting --trend` and `pnpm leespad`. Put every "let op" line (the trend: a real step up in review rounds
    or CI red; `pnpm leespad`: growth against the base) in the PR description and name it in the shipping message
    to the owner; the owner decides (R-DOC-08, ADR 0070). Report "onbekend" as unknown. Also put the table of
-   `pnpm meting --pr-tabel --branch <branch>` in the PR description (R-PRINC-07).
+   `pnpm meting --pr-tabel --branch <branch>` in the PR description (R-PRIN-07).
 
 ## Merging
 
@@ -133,7 +133,7 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    `opgelost: <verwijzingen>`, a comma-separated list of `#<nr>` (PR merged to main), commit SHA on main or
    `ADR <nnnn>` (accepted), and then `gh issue close --repo <repo> <nr> --reason completed`.
    Every reference must be valid; if one is invalid or not yet on main, do not close but `deels`.
-   No labels via gh (R-ROL-08). Closing as not planned, declaring outdated and reopening are done by the owner.
+   No labels via gh (R-ROLE-08). Closing as not planned, declaring outdated and reopening are done by the owner.
    Also ask (ADR 0081): did a step, check, hook or instruction in this session cost noticeable time, rounds or tokens without catching
    anything, or did you read code that could be much shorter or faster with equal behaviour? Then a lesson with place
    `Schrappen of vereenvoudigen` and an `Onderbouwing` with the lines `Meting:`, `Overname:` and `Terugval:`.

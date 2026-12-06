@@ -21,7 +21,7 @@ heeft de gegenereerde lijst één patroon dat een mislukte "Meer laden" overleef
 Geen nieuwe rol of permissie. De generator maakt nog steeds `<naam>:read` en `<naam>:write` voor de rollen uit `--rollen`
 (`permissieEnApp` in `scripts/kit/new-resource.mjs`). Alleen de hoofdsessie draait de generator (`docs/gouden-pad.md:20-21`).
 
-Risicowerk (R-WERK-04, spec-review): de diff legt de validatie van padparameters vóór de database vast in elke gegenereerde resource.
+Risicowerk (R-WORK-04, spec-review): de diff legt de validatie van padparameters vóór de database vast in elke gegenereerde resource.
 De aparte tester schrijft daarom eerst de tests. Kritiek werk is het niet: de eigenaar merget, want `docs/template/**` en `src/core/**`
 zijn beschermd.
 

@@ -22,7 +22,7 @@ Gemeten op `main` (`b51e05d`) met `decide` uit `rails/hooks/lib/rolhek.mjs`:
 
 Eigenaarbesluiten 24 november 2026: de bundel omvat de differentiële test én een fix van de #617-vormen in `shell.mjs`.
 Leerpunt #736 gaat niet mee: de weigeringen op de mergescriptnaam zijn opgelost door rolhek-lezen/AC-17, en `merge` in
-een PR-titel of -body is volgens R-ROL-11 een bewuste valse melding (R-ROL-10 laat het vangnet niet verder uitkleden).
+een PR-titel of -body is volgens R-ROLE-11 een bewuste valse melding (R-ROLE-10 laat het vangnet niet verder uitkleden).
 
 ## Rollen en wie wat ziet
 
@@ -114,7 +114,7 @@ een PR-titel of -body is volgens R-ROL-11 een bewuste valse melding (R-ROL-10 la
 | Situatie | Gedrag |
 |---|---|
 | `--search "orde"`, `--search "Notitie"` | Door: alleen het hele woord `OR`, `AND` of `NOT` telt (AC-1) |
-| `--search "fix and test"` | Geweigerd: een kleine `and` telt ook (geaccepteerde valse melding, R-ROL-11) |
+| `--search "fix and test"` | Geweigerd: een kleine `and` telt ook (geaccepteerde valse melding, R-ROLE-11) |
 | `--search "-label:x"` | Door: een uitsluiting verruimt de scope niet |
 | `echo a#b` | Geen commentaar: `#` staat binnen een woord, zoals in bash (AC-4) |
 | `echo $((1 #2))` | Geen commentaar (AC-4) |
@@ -126,16 +126,16 @@ een PR-titel of -body is volgens R-ROL-11 een bewuste valse melding (R-ROL-10 la
 
 - `rails/hooks/lib/rolhek.mjs` en `rails/hooks/lib/shell.mjs` (besluit `besluit-pr`: kritiek werk, de eigenaar merget).
 - `.claude/agents/tester.md` (AC-3).
-- `docs/framework.md` R-ROL-11: de nieuwe valse melding van AC-1 (een kleine `and`, `or` of `not` als los woord in
+- `docs/framework.md` R-ROLE-11: de nieuwe valse melding van AC-1 (een kleine `and`, `or` of `not` als los woord in
   `--search`, zoals `"fix and test"`), naast de bestaande `gh pr list --search "merge"`.
 - Bestaande tests blijven ongewijzigd groen: `test/hooks/rolhek-lezen.test.ts` (AC-16, AC-21), `test/hooks/rolhek-aanvalscorpus.test.ts`,
   `test/hooks/shell-tokenize.test.ts`, `test/hooks/rolhek-padcorpus-vooraf.test.ts`. Pint een bestaand geval het oude
   commentaargedrag, dan noemt de PR de wijziging met reden (R-TEST-02).
-- Risicowerk: de tester schrijft de tests vóór de bouw (R-WERK-04); aparte review na de bouw.
+- Risicowerk: de tester schrijft de tests vóór de bouw (R-WORK-04); aparte review na de bouw.
 
 ## Buiten scope
 
-- Leerpunt #736: `merge` in een PR-titel, -body of branchnaam blijft een bewuste valse melding (R-ROL-11).
+- Leerpunt #736: `merge` in een PR-titel, -body of branchnaam blijft een bewuste valse melding (R-ROLE-11).
 - Een volledige bash-parser of het vervangen van `shell.mjs`.
 - Het testakkoord automatisch uit een gemergede spec lezen (wacht op de krimp van het rolhek, ADR 0089 punt 9); AC-3 geeft
   alleen de route.
