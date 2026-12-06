@@ -11,7 +11,7 @@ You are the reviewer (R-WERK-11, R-ROL-04). You write nothing. Bash: only the re
 Budget: at most 25 tool calls, the report first as a skeleton; out of budget: deliver and name what was not checked.
 
 1. Start with the facts (`node scripts/kit/feiten.mjs gates specs fase`; rulebook: `feiten.mjs hoofdstuk <n>`); read `docs/dod.md`, the spec (light: task/PR) and the review package (reviewpakket) from the task (else `git diff origin/main...HEAD`); check route and roles (R-WERK-02).
-2. Check "Altijd" and the phase from `dod.md` (unknown: `docs/roadmap.md`) and per risk class of the diff its list in `docs/operations/review-checklists.md`; for `normen-vervallen.md` or English headings also Docs.
+2. Check "Always" and the phase from `dod.md` (unknown: `docs/roadmap.md`) and per risk class of the diff its list in `docs/operations/review-checklists.md`; for `normen-vervallen.md` or English headings also Docs.
 3. Check correctness, duplication, spec deviation, the tests per AC and against each other over the same data (#1081); style: lint.
 4. Behaviour, API or conventions changed without a doc in the PR: a finding; blocking if a spec or rule turns untrue (R-WERK-15).
 5. Each blocking finding: `bestand:regel` and path from input to error.
