@@ -208,6 +208,7 @@ n.v.t. — no external service. The G3 back-translator is a subagent of the same
   - `<file>:<line>: link <target>#<slug> resolved at the base and no longer resolves`
   - `<file>:<line>: section "<name>" of <target> resolved at the base and no longer resolves`
   - `doc-refs: no merge-base, cannot compare`
+  - `doc-refs: cannot read the <base|head>: <reason>` (a git read of the base or the head fails)
   - run on its own: `doc-refs: run through pnpm ratchet`
 - Focusvolgorde en toetsenbord: n.v.t. — no UI.
 
@@ -217,6 +218,8 @@ Channel rules (deel A):
   `docs/roadmap-archief.md`, `docs/template-changelog.md`, `docs/template-changelog.d/` and `CHANGELOG.md`. Lines in
   fenced code blocks are skipped. Inside a code span, link syntax and quoted names are ignored (an example such as a
   backticked link is no reference), but a path in a code span counts as a target path for quote candidates.
+  As in CommonMark, a code span may wrap across the lines of one paragraph; a blank line, a heading, a table row or
+  a list item ends the paragraph, and an unmatched backtick run is literal.
 - Link candidates: a markdown link (link text in brackets, then `target#slug` in parentheses) whose target is a
   relative path to a tracked `.md` file (resolved against the source's directory), and a link to `#slug` alone into the
   source itself. The fragment is percent-decoded and compared case-sensitively with the target's anchors.
@@ -248,13 +251,15 @@ Channel rules (deel A):
   - key rule: a key k with `R(k) ≥ 1` at the base, and at the head a candidate in S with the same name or fragment,
     with T on its line (for a link: T as its target), that does not resolve at T. This catches a renamed heading whose
     references stay, also when the same PR adds another working reference of the pair. Reported: each such candidate;
-  - lost-key rule: some key k has a lower `R(k)` at the head than at the base, and `U` is higher at the head than at
-    the base. This catches a reference whose own text was translated while its target stayed, also when the same PR
-    adds a working reference to another section of the pair, and also when the source quotes the same section twice
-    and only one quote is translated. Reported: the unresolved candidates of the pair at the head beyond those at the
+  - lost-key rule: some key k has a lower `R(k)` at the head than at the base, and the unresolved candidates of the pair
+    at the head minus those at the base, matched by name or fragment as a multiset, are not empty. This catches a
+    reference whose own text was translated while its target stayed, also when the same PR adds a working reference
+    to another section of the pair, and also when the source quotes the same section twice and only one quote is
+    translated. Reported: the unresolved candidates of the pair at the head beyond those at the
     base, matched by name or fragment as a multiset.
   A deleted reference (every `R(k)` may drop while `U` stays), an already broken one (in `U` at both sides) and a new
-  quote that names no section while no key loses a candidate stay green.
+  quote that names no section while no key loses a candidate stay green. One hit per candidate and target; when both
+  rules fire for a candidate, the key-rule message wins.
 - Known limits: k-a (unchanged) a PR that deletes one resolving reference and, in the same pair, adds a quote that
   names no section is red by the lost-key rule; the fix is to make the new quote resolve or drop it. k-b a PR that
   translates a quote while its target stays and, in the same source, adds a working quote of that same section keeps
@@ -271,12 +276,12 @@ Deel A — strict channel `doc-refs`
   <naam>` ``, `## Één — twee`, two headings `## Doel`, a heading inside a fenced block and an `<a id="x">`, when
   `headingAnchors(markdown)` runs, then it returns exactly `8-werkstraat`, `begin-met-pnpm-newresource-naam`,
   `één--twee`, `doel`, `doel-1` and `x`, in that order; `## **Vet** en <kbd>Esc</kbd>` gives `vet-en-esc` and
-  `## gate_pad` gives `gate_pad`. Toets: `test/scripts/doc-refs.test.ts` (nieuw)
+  `## gate_pad` gives `gate_pad`. Toets: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-2** — Given a base where `docs/a.md` links to `../AGENTS.md#werkafspraken` and
   `AGENTS.md` has `## Werkafspraken`, when the head renames the heading to `## Working agreements` and leaves the link,
   then `docRefsViolations` reports `docs/a.md:<line>: link ../AGENTS.md#werkafspraken resolved at the base and no longer
   resolves`; when the head also changes the link to `#working-agreements`, or deletes the link, it reports nothing; and
-  a link to `#kop` alone into the source itself behaves the same. Toets: `test/scripts/doc-refs.test.ts` (nieuw)
+  a link to `#kop` alone into the source itself behaves the same. Toets: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-3** — Given a base where `CLAUDE.md` holds `` "Grens van de sandbox"
   (`docs/ENVIRONMENT.md`) ``, a `.claude/skills/x/SKILL.md` line holds `` (`docs/gouden-pad.md`, "Een tweede schil") ``
   and a line holds `` "Foutvolgorde" in `docs/p.md` `` where `docs/p.md` has the list item `**Foutvolgorde:**`, and a
@@ -286,9 +291,9 @@ Deel A — strict channel `doc-refs`
   reports nothing. In the shape of `.claude/agents/reviewer.md:22`, a line
   `` `docs/s.md:12` … "Padparameters en foutvolgorde" in `docs/gouden-pad.md` `` (first path with a suffix, no such
   section in `docs/s.md`) resolves at `docs/gouden-pad.md`; when the head translates the quote only, the line is
-  reported once, for `docs/gouden-pad.md` and not for `docs/s.md` (that pair had no key), and when the head renames the heading in `docs/gouden-pad.md` only, it is reported
-  too; a quoted name inside a code span is no candidate. Toets:
-  `test/scripts/doc-refs.test.ts` (nieuw)
+  reported once, for `docs/gouden-pad.md` and not for `docs/s.md` (that pair had no key), and when the head renames
+  the heading in `docs/gouden-pad.md` only, it is reported too; a quoted name inside a code span is no candidate. Toets:
+  `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-4** — Given a base with a quote that already names no section ("Nieuwe resource"
   with `docs/gouden-pad.md`), a link with an unknown fragment, and a head that adds a quote naming no section next to a
   `.md` path, when the channel runs, then it reports nothing; given a head that both deletes one resolving reference
@@ -301,15 +306,16 @@ Deel A — strict channel `doc-refs`
   of the two instead reports nothing; given a head that deletes one resolving quote and adds a quote naming no section
   in the same pair, it reports the new quote (known limit k-a); and given a head that translates a quote and adds a
   working quote of the same section in the same source, it reports nothing (known limit k-b). Toets:
-  `test/scripts/doc-refs.test.ts` (nieuw)
+  `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-5** — Given a broken reference whose source is `docs/reviews/r.md`,
   `docs/roadmap-archief.md`, `docs/template-changelog.md`, a file under `docs/template-changelog.d/` or `CHANGELOG.md`,
   or a reference inside a code span or a fenced block, when the channel runs, then it reports nothing for it; the same
   break in `docs/template/specs/s.md` or `docs/template/adr/0001-x.md` is reported. Toets: `test/scripts/doc-refs.test.ts`
-  (nieuw)
 - **english-conversion-rulebook/AC-6** — Given a repository without a merge-base, when the channel runs, then it
-  returns the hit `doc-refs: no merge-base, cannot compare`; given the committed repository, it returns nothing; and run
-  on its own the module prints `doc-refs: run through pnpm ratchet`. Toets: `test/scripts/doc-refs.test.ts` (nieuw)
+  returns the hit `doc-refs: no merge-base, cannot compare`; given a base or head that git cannot read (a missing
+  object, a missing tree or a corrupt index), it returns exactly one hit `doc-refs: cannot read the <base|head>: <reason>`;
+  given the committed repository, it returns nothing; and run on its own the module prints
+  `doc-refs: run through pnpm ratchet`. Toets: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-7** — Given `scripts/kit/ratchet.mjs`, when the modules are listed, then `doc-refs`
   is a strict channel and `test/scripts/ratchet-modules-los.test.ts` runs it on its own. Toets:
   `test/scripts/ratchet-modules-los.test.ts`
@@ -317,7 +323,7 @@ Deel A — strict channel `doc-refs`
   `verbatim/` folder yet, when it runs on its own fixture (an English source with one allowed Dutch unit in its verbatim file,
   under `deel-a/`), then it is green; when the fixture source gets one more Dutch sentence, or its verbatim file lists a
   unit the source no longer holds, it is red; a verbatim file whose source does not exist is red. Toets:
-  `test/docs/rulebook-english.test.ts` (nieuw)
+  `test/docs/rulebook-english.test.ts`
 
 Deel B — framework and rules
 

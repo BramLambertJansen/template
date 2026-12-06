@@ -1,0 +1,134 @@
+// Table-driven guard against Dutch creeping back into the rulebook (spec english-conversion-rulebook, deel A, AC-20, D15).
+//
+// For each verbatim file present in test/scripts/fixtures/english-conversion/rulebook/verbatim/ it reads the source file
+// the name points to (the source path with `/` as `__` and `.json` added, for example `.claude__agents__reviewer.md.json`
+// for `.claude/agents/reviewer.md`) and runs the language detector of scripts/kit/check-language.mjs on it (extractUnits
+// and isDutch with the parser keywords of the repository). The only Dutch units a source may hold are the ones its
+// verbatim file lists. A missing `verbatim/` folder counts as empty: deel A ships no verbatim file, each translation part
+// adds the files of its own sources. Phase 9 replaces this test with the strict language check.
+//
+// Shape of a verbatim file (chosen by the tester, the spec leaves it open): `{ "units": string[] }`, each string the
+// exact text of one unit as `extractUnits` returns it (a Markdown paragraph with its lines joined by one space).
+// A source is red when
+//   - it holds a Dutch unit that its verbatim file does not list,
+//   - its verbatim file lists a unit that is not a Dutch unit of the source (no longer held, or no longer Dutch), or
+//   - its verbatim file names a source that does not exist.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { extractUnits } from '../../scripts/kit/check-language.mjs';
+import { isDutch, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const FIXTURES = path.join(ROOT, 'test/scripts/fixtures/english-conversion/rulebook');
+const VERBATIM = path.join(FIXTURES, 'verbatim');
+const DEEL_A = path.join(FIXTURES, 'deel-a');
+
+interface Unit {
+  kind: string;
+  text: string;
+  line: number;
+}
+const units = unsafeCast<(file: string, text: string) => Unit[]>(extractUnits, 'JS module without types');
+const dutch = unsafeCast<(text: string, keywords: readonly string[]) => boolean>(isDutch, 'JS module without types');
+const keywordsOf = unsafeCast<(root: string) => string[]>(readParserKeywords, 'JS module without types');
+
+/** The source path a verbatim file belongs to: `.claude__agents__reviewer.md.json` gives `.claude/agents/reviewer.md`. */
+const sourceOf = (verbatimName: string): string => verbatimName.replace(/\.json$/, '').replaceAll('__', '/');
+
+/** The verbatim files whose source does not exist. */
+const orphans = (names: readonly string[], exists: (file: string) => boolean): string[] =>
+  names.filter((name) => !exists(sourceOf(name)));
+
+function listed(verbatimText: string): string[] {
+  const parsed = unsafeCast<{ units?: unknown }>(JSON.parse(verbatimText), 'verbatim file is a JSON object');
+  expect(Array.isArray(parsed.units), 'a verbatim file holds { "units": string[] }').toBe(true);
+  return unsafeCast<string[]>(parsed.units, 'checked above');
+}
+
+/** The reasons a source is red against its verbatim file; empty when it is green. */
+function problems(source: string, sourceText: string, allowed: readonly string[]): string[] {
+  const dutchUnits = units(source, sourceText).filter((unit) => dutch(unit.text, keywordsOf(ROOT)));
+  const texts = new Set(dutchUnits.map((unit) => unit.text));
+  return [
+    ...dutchUnits
+      .filter((unit) => !allowed.includes(unit.text))
+      .map((unit) => `${source}:${String(unit.line)}: Dutch unit not listed in the verbatim file`),
+    ...allowed.filter((text) => !texts.has(text)).map((text) => `${source}: listed unit not held: ${text}`),
+  ];
+}
+
+const read = (file: string): string => readFileSync(file, 'utf8');
+const fixtureSource = (): string => read(path.join(DEEL_A, 'source.md'));
+const fixtureUnits = (): string[] => listed(read(path.join(DEEL_A, 'source.md.json')));
+const SENTENCE = 'Wanneer een controle faalt, moet de oorzaak worden opgelost in de code zelf.';
+
+describe('english-conversion-rulebook/AC-20: the fixture of deel-a/', () => {
+  test('english-conversion-rulebook/AC-20: the fixture holds exactly one Dutch unit and it is the listed one', () => {
+    const found = units('source.md', fixtureSource()).filter((unit) => dutch(unit.text, keywordsOf(ROOT)));
+    expect(found.map((unit) => unit.text)).toEqual(fixtureUnits());
+    expect(fixtureUnits()).toHaveLength(1);
+  });
+
+  test('english-conversion-rulebook/AC-20: the English source with its one allowed Dutch unit is green', () => {
+    expect(problems('source.md', fixtureSource(), fixtureUnits())).toEqual([]);
+  });
+
+  test('english-conversion-rulebook/AC-20: one more Dutch sentence in the source is red', () => {
+    const found = problems('source.md', `${fixtureSource()}\n${SENTENCE}\n`, fixtureUnits());
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('Dutch unit not listed');
+  });
+
+  test('english-conversion-rulebook/AC-20: a verbatim file that lists a unit the source no longer holds is red', () => {
+    const found = problems('source.md', fixtureSource(), [...fixtureUnits(), SENTENCE]);
+    expect(found).toEqual([`source.md: listed unit not held: ${SENTENCE}`]);
+  });
+
+  test('english-conversion-rulebook/AC-20: a listed unit that is no longer Dutch in the source is red', () => {
+    const english = fixtureSource().replace(
+      'De eigenaar keurt de wijziging goed voordat de hoofdsessie de pull request samenvoegt.',
+      'The owner approves the change before the main session merges the pull request.',
+    );
+    const found = problems('source.md', english, fixtureUnits());
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('listed unit not held');
+  });
+
+  test('english-conversion-rulebook/AC-20: a fully English source with an empty verbatim list is green', () => {
+    expect(problems('source.md', '# Title\n\nThe tester writes the red tests first.\n', [])).toEqual([]);
+  });
+});
+
+describe('english-conversion-rulebook/AC-20: the verbatim name maps to its source', () => {
+  test.each([
+    ['.claude__agents__reviewer.md.json', '.claude/agents/reviewer.md'],
+    ['AGENTS.md.json', 'AGENTS.md'],
+    ['docs__framework.md.json', 'docs/framework.md'],
+    ['.claude__skills__opleveren__SKILL.md.json', '.claude/skills/opleveren/SKILL.md'],
+  ])('english-conversion-rulebook/AC-20: %s names %s', (name, source) => {
+    expect(sourceOf(name)).toBe(source);
+  });
+});
+
+describe('english-conversion-rulebook/AC-20: the rulebook sources against their verbatim files', () => {
+  // A missing verbatim/ folder counts as empty: no source is checked and the test below still runs.
+  const names = existsSync(VERBATIM) ? readdirSync(VERBATIM).filter((name) => name.endsWith('.json')) : [];
+
+  test('english-conversion-rulebook/AC-20: every verbatim file names an existing source', () => {
+    expect(orphans(names, (file) => existsSync(path.join(ROOT, file)))).toEqual([]);
+  });
+
+  test.each(names)('english-conversion-rulebook/AC-20: %s: the source holds no Dutch unit beyond its verbatim file', (name) => {
+    const source = sourceOf(name);
+    expect(existsSync(path.join(ROOT, source)), `${source} does not exist`).toBe(true);
+    expect(problems(source, read(path.join(ROOT, source)), listed(read(path.join(VERBATIM, name))))).toEqual([]);
+  });
+
+  test('english-conversion-rulebook/AC-20: a verbatim file whose source does not exist is red', () => {
+    const exists = (file: string): boolean => file === 'AGENTS.md';
+    expect(orphans(['AGENTS.md.json', 'docs__no-such-file.md.json'], exists)).toEqual(['docs__no-such-file.md.json']);
+    expect(orphans(['AGENTS.md.json'], exists)).toEqual([]);
+  });
+});

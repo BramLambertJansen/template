@@ -4410,6 +4410,11 @@
       "literal": "METING_GH_TIMEOUT_MS",
       "file": "rails/hooks/lib/bilingual.mjs",
       "class": "document"
+    },
+    {
+      "literal": "docs/roadmap-archief.md",
+      "file": "scripts/kit/doc-refs.mjs",
+      "class": "document"
     }
   ]
 }
