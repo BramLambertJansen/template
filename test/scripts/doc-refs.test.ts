@@ -409,6 +409,19 @@ describe('english-conversion-rulebook/AC-3: quote candidates', () => {
     expect(found).toEqual([]);
   });
 
+  test('english-conversion-rulebook/AC-3: a quoted name of exactly 100 characters is a candidate, 101 is not (1 to 100)', async () => {
+    const exact = 'x'.repeat(100);
+    const over = 'y'.repeat(101);
+    const found = await messages({
+      base: {
+        'docs/s.md': `# S\n\nSee "${exact}" in \`docs/t.md\`.\n\nSee "${over}" in \`docs/t.md\`.\n`,
+        'docs/t.md': `# T\n\n## ${exact}\n\n## ${over}\n`,
+      },
+      head: { 'docs/t.md': '# T\n\n## Short\n' },
+    });
+    expect(found).toEqual([sectionHit('docs/s.md', 3, exact, 'docs/t.md')]);
+  });
+
   test('english-conversion-rulebook/AC-3: a quote with no .md path on its line is no candidate', async () => {
     const found = await messages({
       base: { 'docs/s.md': '# S\n\nSee "Oude kop" and `src/x.ts`.\n', 'docs/t.md': '# T\n\n## Oude kop\n' },
@@ -561,7 +574,7 @@ describe('english-conversion-rulebook/AC-4: relative verdicts', () => {
     const base = {
       'docs/gouden-pad.md': '# Golden path\n\n## Something\n',
       'docs/a.md':
-        '# A\n\nSee "Nieuwe resource" in `docs/gouden-pad.md`.\n\nSee [x](docs/gouden-pad.md#no-such-fragment).\n',
+        '# A\n\nSee "Nieuwe resource" in `docs/gouden-pad.md`.\n\nSee [x](gouden-pad.md#no-such-fragment).\n',
       'docs/other.md': '# O\n\n',
     };
     const head = {
@@ -622,6 +635,32 @@ describe('english-conversion-rulebook/AC-4: relative verdicts', () => {
       },
     });
     expect(found).toEqual([sectionHit('docs/a.md', 5, 'Alfa', 'docs/t.md')]);
+  });
+
+  test('english-conversion-rulebook/AC-4: K1: an already broken name once more at the head, while a key loses a candidate, is reported (multiset, not set)', async () => {
+    const found = await messages({
+      base: {
+        'docs/t.md': T('Alpha'),
+        'docs/a.md': SRC(quoteLine('Alpha'), quoteLine('Ghost')),
+      },
+      head: {
+        'docs/a.md': SRC(quoteLine('Ghost'), quoteLine('Ghost')),
+      },
+    });
+    expect(found).toEqual([sectionHit('docs/a.md', 5, 'Ghost', 'docs/t.md')]);
+  });
+
+  test('english-conversion-rulebook/AC-4: K1: the already broken name at the same count while a key loses a candidate stays green', async () => {
+    const found = await messages({
+      base: {
+        'docs/t.md': T('Alpha'),
+        'docs/a.md': SRC(quoteLine('Alpha'), quoteLine('Ghost')),
+      },
+      head: {
+        'docs/a.md': SRC(quoteLine('Ghost')),
+      },
+    });
+    expect(found).toEqual([]);
   });
 
   test('english-conversion-rulebook/AC-4: two quotes of one section, one deleted, reports nothing', async () => {
@@ -842,6 +881,56 @@ describe('english-conversion-rulebook/AC-6: base and entry point', () => {
       head: {},
     });
     expect(found).toEqual([]);
+  });
+
+  test('english-conversion-rulebook/AC-6: the committed repository is green', async () => {
+    const mod = await load();
+    expect(await mod.docRefsViolations(ROOT)).toEqual([]);
+  });
+
+  describe('an unreadable git read is red, never green (the channel fails closed)', () => {
+    const base = { 'docs/t.md': '# T\n\n## Alpha\n', 'docs/a.md': '# A\n\nSee "Alpha" in `docs/t.md`.\n\nbase only\n' };
+    const head = { 'docs/a.md': '# A\n\nSee "Alpha" in `docs/t.md`.\n\nhead\n' };
+
+    function gitOut(dir: string, ...args: string[]): string {
+      const r = spawnSync('git', args, { cwd: dir, encoding: 'utf8', env: ENV });
+      expect(r.status, `git ${args.join(' ')}: ${r.stderr}`).toBe(0);
+      return r.stdout.trim();
+    }
+    /** Delete a loose object (the repositories here have no packs). */
+    function removeObject(dir: string, id: string): void {
+      const file = path.join(dir, '.git/objects', id.slice(0, 2), id.slice(2));
+      expect(existsSync(file), `loose object ${id} exists`).toBe(true);
+      rmSync(file, { force: true });
+    }
+    async function run(dir: string): Promise<Violation[]> {
+      const found = await (await load()).docRefsViolations(dir);
+      expect(new Set(found.map((v) => v.key)).size, 'keys are unique').toBe(found.length);
+      return found;
+    }
+
+    test('english-conversion-rulebook/AC-6: a base blob that is missing (cat-file reports missing) gives `doc-refs: cannot read the base`', async () => {
+      const dir = repo({ base, head });
+      removeObject(dir, gitOut(dir, 'rev-parse', 'refs/remotes/origin/main:docs/a.md'));
+      const found = await run(dir);
+      expect(found.map((v) => v.message)).toEqual([expect.stringMatching(/^doc-refs: cannot read the base/)]);
+      expect(found[0]?.key).not.toBe('');
+    });
+
+    test('english-conversion-rulebook/AC-6: a base tree that is missing (ls-tree fails) gives `doc-refs: cannot read the base`', async () => {
+      const dir = repo({ base, head });
+      removeObject(dir, gitOut(dir, 'rev-parse', 'refs/remotes/origin/main^{tree}'));
+      const found = await run(dir);
+      expect(found.map((v) => v.message)).toEqual([expect.stringMatching(/^doc-refs: cannot read the base/)]);
+    });
+
+    test('english-conversion-rulebook/AC-6: a corrupt index (ls-files fails) gives `doc-refs: cannot read the head`', async () => {
+      const dir = repo({ base, head });
+      writeFileSync(path.join(dir, '.git/index'), 'not an index');
+      const found = await run(dir);
+      expect(found.length, 'red, not green').toBeGreaterThan(0);
+      expect(found.some((v) => /^doc-refs: cannot read the head/.test(v.message))).toBe(true);
+    });
   });
 
   test('english-conversion-rulebook/AC-6: run on its own the module prints `doc-refs: run through pnpm ratchet` and exits 1', () => {
