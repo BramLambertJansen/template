@@ -46,20 +46,20 @@ describe('confirmEmailContract', () => {
 describe('sessionsListContract', () => {
   const item = {
     id: 's1',
-    apparaat: 'Firefox op Windows',
-    aangemaakt: '2026-10-11T10:00:00Z',
-    laatstActief: '2026-10-11T11:00:00Z',
-    huidig: true,
+    device: 'Firefox op Windows',
+    createdAt: '2026-10-11T10:00:00Z',
+    lastActiveAt: '2026-10-11T11:00:00Z',
+    current: true,
   };
 
-  test('een item heeft precies id, apparaat, aangemaakt, laatstActief en huidig', () => {
+  test('een item heeft precies id, device, createdAt, lastActiveAt en current', () => {
     expect(sessionItem.safeParse(item).success).toBe(true);
     expect(Object.keys(sessionItem.shape).sort()).toStrictEqual([
-      'aangemaakt',
-      'apparaat',
-      'huidig',
+      'createdAt',
+      'current',
+      'device',
       'id',
-      'laatstActief',
+      'lastActiveAt',
     ]);
   });
 

@@ -33,7 +33,7 @@ function serverSays(status: number, body: unknown) {
 }
 
 const location = { href: '/admin/accounts' };
-const me = (rol: string) => ({ id: 'u1', naam: 'Anna', email: 'anna@example.test', rol });
+const me = (rol: string) => ({ id: 'u1', name: 'Anna', email: 'anna@example.test', role: rol });
 
 async function outcome(permission: 'accounts:read' | 'me:read'): Promise<unknown> {
   try {
@@ -46,23 +46,29 @@ async function outcome(permission: 'accounts:read' | 'me:read'): Promise<unknown
 
 describe('actorFromMe met een rollenregister', () => {
   test('rollenregister/AC-6: een beheerrol (admin, eigenaar, toezicht) krijgt mfa, een andere rol password', () => {
-    expect(['admin', 'eigenaar', 'toezicht', 'planner', 'user'].map((rol) => actorFromMe({ rol }))).toStrictEqual([
-      { role: 'admin', sessionStrength: 'mfa' },
-      { role: 'eigenaar', sessionStrength: 'mfa' },
-      { role: 'toezicht', sessionStrength: 'mfa' },
-      { role: 'planner', sessionStrength: 'password' },
-      { role: 'user', sessionStrength: 'password' },
-    ]);
+    expect(['admin', 'eigenaar', 'toezicht', 'planner', 'user'].map((rol) => actorFromMe({ role: rol }))).toStrictEqual(
+      [
+        { role: 'admin', sessionStrength: 'mfa' },
+        { role: 'eigenaar', sessionStrength: 'mfa' },
+        { role: 'toezicht', sessionStrength: 'mfa' },
+        { role: 'planner', sessionStrength: 'password' },
+        { role: 'user', sessionStrength: 'password' },
+      ],
+    );
   });
 });
 
 describe('homeFor met een rollenregister', () => {
   test('rollenregister/AC-6: eigenaar (accounts:read) gaat naar /admin', () => {
-    expect(homeFor(actorFromMe({ rol: 'eigenaar' }))).toBe('/admin');
+    expect(homeFor(actorFromMe({ role: 'eigenaar' }))).toBe('/admin');
   });
 
   test('rollenregister/AC-6: toezicht (beheer, zonder accounts:read) en planner gaan naar /', () => {
-    expect(['toezicht', 'planner', 'user'].map((rol) => homeFor(actorFromMe({ rol })))).toStrictEqual(['/', '/', '/']);
+    expect(['toezicht', 'planner', 'user'].map((rol) => homeFor(actorFromMe({ role: rol })))).toStrictEqual([
+      '/',
+      '/',
+      '/',
+    ]);
   });
 });
 

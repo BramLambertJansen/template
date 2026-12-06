@@ -20,9 +20,9 @@ interface Call {
   readonly body: unknown;
 }
 
-function show(path: string, me: { naam: string } | null) {
+function show(path: string, me: { name: string } | null) {
   const calls: Call[] = [];
-  let naam = me?.naam ?? '';
+  let naam = me?.name ?? '';
   vi.stubGlobal('fetch', (url: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET';
     const body: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
@@ -30,11 +30,13 @@ function show(path: string, me: { naam: string } | null) {
     if (me === null) return Promise.resolve(new Response(JSON.stringify({ code: 'UNAUTHENTICATED' }), { status: 401 }));
     // De sectie Sessies (deel 2) leest de eigen sessies; deze tests gaan over naam en wachtwoord.
     if (url.startsWith('/api/me/sessions')) return Promise.resolve(new Response(JSON.stringify({ items: [] })));
-    if (method === 'PATCH' && typeof body === 'object' && body !== null && 'naam' in body) {
-      naam = String(body.naam);
+    if (method === 'PATCH' && typeof body === 'object' && body !== null && 'name' in body) {
+      naam = String(body.name);
       return Promise.resolve(new Response('null'));
     }
-    return Promise.resolve(new Response(JSON.stringify({ id: 'u1', naam, email: 'anna@example.test', rol: 'user' })));
+    return Promise.resolve(
+      new Response(JSON.stringify({ id: 'u1', name: naam, email: 'anna@example.test', role: 'user' })),
+    );
   });
   const queryClient = createQueryClient();
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
@@ -59,7 +61,7 @@ describe('/account (spec eigen-account)', () => {
   });
 
   test('AC-1: het profielmenu heeft "Mijn account" boven "Uitloggen" en opent /account', async () => {
-    const { router } = show('/', { naam: 'Anna de Vries' });
+    const { router } = show('/', { name: 'Anna de Vries' });
 
     // Radix opent het menu op toetsenbord of pointer, niet op een losse click.
     fireEvent.keyDown(await screen.findByRole('button', { name: 'Profielmenu AV' }), { key: 'Enter' });
@@ -72,7 +74,7 @@ describe('/account (spec eigen-account)', () => {
   });
 
   test('de secties staan in de volgorde van de spec; de naam is ingevuld', async () => {
-    show('/account', { naam: 'Anna de Vries' });
+    show('/account', { name: 'Anna de Vries' });
 
     await screen.findByRole('heading', { level: 1, name: 'Mijn account' });
     // De secties verschijnen zodra `me` en de sessies binnen zijn (alleen timing: de lijst met sessies is erbij gekomen).
@@ -83,20 +85,20 @@ describe('/account (spec eigen-account)', () => {
   });
 
   test('AC-2: naam opslaan: PATCH /api/me, melding en nieuwe initialen in het profielmenu', async () => {
-    const { calls } = show('/account', { naam: 'Anna de Vries' });
+    const { calls } = show('/account', { name: 'Anna de Vries' });
 
     fireEvent.change(await screen.findByRole('textbox', { name: 'Naam' }), { target: { value: 'Nieuwe Naam' } });
     fireEvent.click(screen.getByRole('button', { name: 'Naam opslaan' }));
 
     expect((await screen.findByRole('status')).textContent).toBe('Je naam is opgeslagen.');
-    expect(calls).toContainEqual({ method: 'PATCH', url: '/api/me', body: { naam: 'Nieuwe Naam' } });
+    expect(calls).toContainEqual({ method: 'PATCH', url: '/api/me', body: { name: 'Nieuwe Naam' } });
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Profielmenu NN' }).textContent).toBe('NN');
     });
   });
 
   test('wachtwoord: herhaling anders geeft de spectekst en geen request', async () => {
-    const { calls } = show('/account', { naam: 'Anna de Vries' });
+    const { calls } = show('/account', { name: 'Anna de Vries' });
 
     fireEvent.change(await screen.findByLabelText('Huidig wachtwoord'), { target: { value: 'oud-wachtwoord' } });
     fireEvent.change(screen.getByLabelText('Nieuw wachtwoord'), { target: { value: 'nieuw-wachtwoord-1' } });

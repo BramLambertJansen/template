@@ -17,8 +17,8 @@ export const meQuery = queryOptions({ queryKey: ['me'], queryFn: () => api.call(
 
 // /api/me geeft geen sessiesterkte, maar een beheerrol krijgt /me alleen met een MFA-sessie (me:read; core eist MFA voor
 // elke permissie van een beheerrol uit het register). Voor een andere rol telt de sterkte in can() niet.
-export function actorFromMe(me: { readonly rol: string }): CanActor {
-  return { role: me.rol, sessionStrength: roles.isBeheer(me.rol) ? 'mfa' : 'password' };
+export function actorFromMe(me: { readonly role: string }): CanActor {
+  return { role: me.role, sessionStrength: roles.isBeheer(me.role) ? 'mfa' : 'password' };
 }
 
 // Na inloggen (spec accountbeheer, spec rollenregister): wie accounts mag zien naar /admin, de rest naar /.
