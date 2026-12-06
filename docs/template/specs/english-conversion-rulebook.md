@@ -457,7 +457,9 @@ Deel G — skill `opleveren`
     :483). Must hold unchanged: `test/scripts/github-ruleset.test.ts:254-261` ("runner" stays before
     `` `ubuntu-26.04` ``), `test/docs/cloud-toolchain-zelfherstel.test.ts:47-50`,
     `test/rails/gedragsbaseline.test.ts:83-88`, `test/rails/check-docs-mapindeling.test.ts`.
-  - deel C: none found; `CLAUDE.md` keeps `@docs/app.md` (check-docs rule 13).
+  - deel C: `test/rails/leerpunt-bijwerken-docs.test.ts` (:133-141, :237-252; found during the build: it read the
+    Dutch line on external services in `AGENTS.md`, it reads the English line now with an English absence assertion
+    beside the Dutch one; put to the owner in the PR); `CLAUDE.md` keeps `@docs/app.md` (check-docs rule 13).
   - deel D: `test/rails/vereiste-checks.test.ts` (:241-267).
   - deel E: `test/hooks/agents.test.ts` (:37), `test/hooks/agent-budget.test.ts` (:77-100),
     `test/hooks/agent-teksten.test.ts` (:36-37), `test/hooks/agent-teksten-ac-samen.test.ts` (:26, :31),

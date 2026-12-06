@@ -23,7 +23,7 @@ What a gate can enforce is not in here. If this file or `AGENTS.md` grows over i
 ## Economical with context
 
 - Read with the Read tool and search with Grep and Glob if the session has them, otherwise with `git grep -n -F -e '<tekst>'`, which works for every role (R-WERK-21).
-- Hand out research when that yields independently useful work; handover per R-WERK-14, ask for a compact conclusion.
+- Delegate research when that yields independently useful work; handover per R-WERK-14, ask for a compact conclusion.
 - Read `db/schema.snapshot.sql` instead of all migrations.
 
-Subagents (`.claude/agents/`), skills and hooks are in place (R-WERK-17, R-ROL-01): for required roles use the matching agents. Only the agent `reviewer` counts as review (R-ROL-05); an ad-hoc subagent is research, not review, and may only read (R-ROL-02). When the owner reviews is set out in framework §8 (requirements for the roles).
+Subagents (`.claude/agents/`), skills and hooks are in place (R-WERK-17, R-ROL-01): for required roles use the matching agents. Only the agent `reviewer` counts as review (R-ROL-05); an ad-hoc subagent is research, not review, and may only read (R-ROL-02). Framework §8 (requirements for the roles) sets out when the owner reviews.
