@@ -11,7 +11,7 @@ added against `main` uses an avoid term outside a code span.
 
 ## Frozen terms
 
-Decided by the owner (2026-12-02).
+Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2).
 
 | Dutch | English |
 |---|---|
@@ -45,6 +45,28 @@ Decided by the owner (2026-12-02).
 | skills `migratie`, `nieuw-route`, `nieuw-scherm`, `nieuw-component`, `nieuwe-koppeling`, `ontwerp-overnemen` | `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design` |
 | label `leerpunt`, check `leerpunt-bewijs` | label `lesson`, check `lesson-evidence` |
 | R-id prefixes WERK, PRINC, LAAG, ROL, UIT, OPSL, FASE | WORK, PRIN, LAYER, ROLE, EXC, STOR, PHASE (numbers stay) |
+| regelboek | rulebook |
+| gouden pad | golden path |
+| padregel | path rule |
+| werkmap | worktree |
+| bewaking | safeguards |
+| koppeling | integration |
+| leerlus | learning loop |
+| akkoord (van de eigenaar) | approval |
+| mini-spec | mini spec |
+| AC-dekking | AC coverage |
+| padtabel | path table |
+| beslisroute | decision route |
+| uitzondering (limitatief) | exception (closed list) |
+| verplicht | mandatory |
+| norm words `mag niet` / `uitsluitend` | `may not` / `exclusively` |
+| `Hoe (geen norm)` | `How (not a norm)` |
+| path-rule heading `Besloten, nog niet gebouwd` | `Decided, not yet built` |
+| gate-register | gate registry |
+| onderdrukking | suppression |
+| spiegeling | mirror |
+| herijking | recalibration |
+| review findings `Leerpunt: ja` / `nee` | `Lesson: yes` / `no` |
 
 ## Proposed terms
 
@@ -53,7 +75,6 @@ confirms them with the merge. A term that is still open when its phase starts go
 
 | Dutch | English |
 |---|---|
-| regelboek | rulebook |
 | marker `(vervallen)` after a path | `(withdrawn)` |
 | `Vervallen door ADR <n> … Was: …` | `Withdrawn by ADR <n> … Was: …` |
 | ADR header `Wijzigt` / `Herziet` / `Vervangt` | `Changes` / `Revises` / `Supersedes` |
@@ -68,32 +89,14 @@ confirms them with the merge. A term that is still open when its phase starts go
 | `Onderbouwing`, `achterhaald:` | `Rationale`, `outdated:` |
 | reviewer report `## Bevindingen`, `Runnerbewijs: … groen op …` | `## Findings`, `Runner evidence: … green on …` |
 | reviewer report `goedgekeurd onder voorbehoud van runnerchecks` | `approved subject to runner checks` |
-| review findings `Leerpunt: ja` / `nee` | `Lesson: yes` / `no` |
-| path-rule heading `Besloten, nog niet gebouwd` | `Decided, not yet built` |
 | environment `KIT_MELDING`, value `uit` | `KIT_NOTIFY`, value `off` |
 | environment `GATE_WEINIG_GEHEUGEN`, `METING_DIR`, `METING_GH`, `METING_GH_TIMEOUT_MS` | `GATE_LOW_MEMORY`, `METRICS_DIR`, `METRICS_GH`, `METRICS_GH_TIMEOUT_MS` |
 | facts line `Begin met de feiten` / `Begin met taakrelevante feiten` | `Start with the facts` / `Start with task-relevant facts` |
 | metrics record event `Schaduw` | `Shadow` |
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
-| gouden pad | golden path |
-| padregel | path rule |
-| werkmap | worktree |
-| bewaking | safeguards |
-| onderdrukking | suppression |
-| spiegeling | mirror |
-| koppeling | integration |
-| leerlus | learning loop |
-| herijking | recalibration |
 | stuk (roadmap) | part |
 | `Klaar als:` / `Gedaan:` / `Stand:` (roadmap) | `Done when:` / `Done:` / `State:` |
-| akkoord (van de eigenaar) | approval |
-| mini-spec | mini spec |
-| AC-dekking | AC coverage |
-| gate-register | gate registry |
-| padtabel | path table |
-| beslisroute | decision route |
-| uitzondering (limitatief) | exception (closed list) |
 | `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |
 | `pnpm` scripts `meting`, `leespad`, `check:catalogus`, `check:schillen` | `metrics`, `reading-path`, `check:catalogue`, `check:shells` |
 | flags `--zonder-codeql`, `--datum`, `--alle` | `--without-codeql`, `--date`, `--all` |
@@ -107,8 +110,6 @@ confirms them with the merge. A term that is still open when its phase starts go
 | spec front-matter key `sjabloon` | `template` |
 | marker `(nog niet gebouwd)` | `(not yet built)` |
 | marker `(vervallen)` | `(withdrawn)` |
-| verplicht | mandatory |
-| `Hoe (geen norm)` | `How (not a norm)` |
 | test comment `GEWIJZIGD` / `AC-tekst klopt` | `CHANGED` / `AC text holds` |
 | changelog fragment key `soort:` | `kind:` |
 | fragment kinds `toegevoegd`, `gewijzigd`, `opgelost`, `verwijderd`, `documentatie` | `added`, `changed`, `fixed`, `removed`, `documentation` |
@@ -120,7 +121,6 @@ confirms them with the merge. A term that is still open when its phase starts go
 | claim words `zonder prompt`, `rolhek`, separators en, of | `without a prompt`, `role gate`, separators and, or |
 | golden-path heading `Een tweede schil` | `A second shell` |
 | README headings `Wat de app is`, `Rollen`, `Provider en host`, `Nieuwe app starten`, `Fundering`, `Eigen commando's en valkuilen` | `What the app is`, `Roles`, `Provider and host`, `Starting a new app`, `Foundation`, `Own commands and pitfalls` |
-| norm words `mag niet` / `uitsluitend` | `may not` / `exclusively` |
 | column `app.roles.beheer`, parameter `p_beheer` | `app.roles.counts_as_admin`, `p_counts_as_admin` |
 | functions `has_counted_beheer`, `roles_keep_one_beheer` | `has_counted_admin`, `roles_keep_one_admin` |
 | `.claude/gates.json` keys `testpaden`, `gegenereerd`, `migraties`, `mcpLezen`, `schrijfrecht`, `zelfladend` | `testPaths`, `generated`, `migrations`, `mcpReadOnly`, `writeAccess`, `selfLoading` |
