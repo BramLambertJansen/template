@@ -47,6 +47,10 @@ n.v.t. — geen database. Nieuwe bestanden en regels staan onder "Raakt ook".
 
 n.v.t. — geen HTTP-route, permissie of foutcode. De rolhekuitslagen staan in de randgevallen.
 
+## Koppeling
+
+n.v.t. — no external service.
+
 ## Kopieer de vorm van
 
 n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt de bestaande vormen:
@@ -117,7 +121,7 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt de bestaande vo
   (bij ST09-08, ST09-09 en ST09-11 en in het eindrapport) noemen het label `leerpunt` als kanaal met een link naar ADR 0059;
   framework §8 (rolhektabel) noemt de nieuwe `gh issue`-regels. Het protocol zegt bij ST09-09 expliciet dat het bewijs de
   keten leerpunt-issue → roadmap-item met dat issue als aanleiding → template-PR met merge-commit is. Ontbreekt een van de
-  vermeldingen of die keten, dan faalt de test.
+  vermeldingen of die keten, dan faalt de test. Toets: `test/rails/opleveren-skill.test.ts`
 - **leerlus/AC-11** — De slotstap van `opleveren` noemt alle vijf signaalmomenten (slotvraag, derde CI-ronde,
   eigenaarcorrectie, blokkerende reviewbevinding, tweede mislukte correctiepoging) met hun bron uit de tabel onder "Rollen en
   wie wat ziet" (`pnpm meting` voor CI-rondes en correcties, `Leerpunt: ja` uit het reviewerrapport). Ontbreekt een moment of
