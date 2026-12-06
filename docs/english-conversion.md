@@ -74,8 +74,8 @@ plan always writes as "risk class A2". Principles: P1 expand → migrate → con
 never in the same commit; P3 invariance proven by machine; P4 one frozen glossary; P6 no history rewrite (P5 was
 dropped; the numbers stay).
 
-- **A behaviour.** A1 all gates green. A2 test inventory per file equal: counts of `it`, `test`, `describe` and `expect`,
-  no new skip or todo. A3 changed assertions equally specific. A4 comment-only commits: the token stream without comments
+- **A behaviour.** A1 all gates green. A2 test inventory per file equal or grown: counts of `it`, `test`, `describe` and
+  `expect` do not drop, no new skip or todo; growth is a note, not red (owner, 2026-12-06). A3 changed assertions equally specific. A4 comment-only commits: the token stream without comments
   is byte-equal. A5 identifier renames: equal AST after applying the rename map. A6 role gate refusals stay refusals.
 - **G gates equally strict.** G1 red fixtures per parser in Dutch and English; after the contract, Dutch input is red, not
   silently ignored. G2 double run during expand: the parser on the corpus and on an English copy gives the same result;

@@ -1,5 +1,5 @@
 // Tests for the range CLI `node scripts/kit/invariance.mjs <base>..<head> [--require-trailer] [--one-kind]` of
-// docs/template/specs/english-conversion-tools.md, deel C: AC-14, AC-21, AC-22, AC-29, AC-30, AC-31, AC-32. Each test builds a
+// docs/template/specs/english-conversion-tools.md, deel C: AC-14, AC-21, AC-22, AC-29, AC-30, AC-31, AC-32, AC-34. Each test builds a
 // temporary git repo and spawns the CLI in it. The API and the exact output lines are pinned in
 // test/scripts/invariance-kit.ts (header). A missing CLI fails on the assertion in `runCli`.
 import { spawnSync } from 'node:child_process';
@@ -403,5 +403,61 @@ describe('english-conversion-tools/AC-32: non-ASCII paths and usage errors', () 
     expect(run.status, run.output).toBe(2);
     expect(run.output).toContain(`check:invariance: cannot read the parent of ${root.slice(0, 7)}`);
     expect(spawnSync('git', ['rev-parse', `${root}^`], { cwd: dir }).status).not.toBe(0);
+  });
+});
+
+describe('english-conversion-tools/AC-34: A2 growth is a note, a loss is red', () => {
+  const two = "test('a', () => {});\ntest('b', () => {});\n";
+  const one = "test('a', () => {});\n";
+
+  test('english-conversion-tools/AC-34: a commit that only adds an it exits 0 and prints an A2 note', () => {
+    const dir = makeRepo({ 'test/a.test.ts': one }, f.map);
+    const sha = commit(dir, { write: { 'test/a.test.ts': two } });
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).toContain(`${sha} test/a.test.ts A2 note: tests: 1 -> 2`);
+    expect(run.output).not.toContain(line(sha, 'test/a.test.ts', 'A2'));
+  });
+
+  test('english-conversion-tools/AC-34: added describe and expect each print a note and exit 0', () => {
+    const dir = makeRepo({ 'test/a.test.ts': "it('a', () => {\n  expect(1).toBe(1);\n});\n" }, f.map);
+    const next =
+      "describe('s', () => {\n  it('a', () => {\n    expect(1).toBe(1);\n    expect(2).toBe(2);\n  });\n});\n";
+    const sha = commit(dir, { write: { 'test/a.test.ts': next } }, 'Invariance: none: reason');
+    const run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).toContain(`${sha} test/a.test.ts A2 note: describes: 0 -> 1`);
+    expect(run.output).toContain(`${sha} test/a.test.ts A2 note: expects: 1 -> 2`);
+  });
+
+  test('english-conversion-tools/AC-34: an it added to one file and removed from another exits 1 naming A2 for the second', () => {
+    const dir = makeRepo({ 'test/a.test.ts': one, 'test/b.test.ts': two }, f.map);
+    const sha = commit(dir, { write: { 'test/a.test.ts': two, 'test/b.test.ts': one } });
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${line(sha, 'test/b.test.ts', 'A2')}tests: 2 -> 1`);
+    expect(run.output).toContain(`${sha} test/a.test.ts A2 note: tests: 1 -> 2`);
+    expect(run.output).not.toContain(line(sha, 'test/a.test.ts', 'A2'));
+  });
+
+  test('english-conversion-tools/AC-34: an it added and an expect removed in one file is red for the expect and notes the it', () => {
+    const dir = makeRepo(
+      { 'test/a.test.ts': "it('a', () => {\n  expect(1).toBe(1);\n  expect(2).toBe(2);\n});\n" },
+      f.map,
+    );
+    const next = "it('a', () => {\n  expect(1).toBe(1);\n});\nit('b', () => {});\n";
+    const sha = commit(dir, { write: { 'test/a.test.ts': next } });
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${line(sha, 'test/a.test.ts', 'A2')}expects: 2 -> 1`);
+    expect(run.output).toContain(`${sha} test/a.test.ts A2 note: tests: 1 -> 2`);
+  });
+
+  test('english-conversion-tools/AC-34: a test file renamed out of test discovery still exits 1', () => {
+    const dir = makeRepo({ 'test/a.test.ts': one }, f.map);
+    const sha = commit(dir, { move: [['test/a.test.ts', 'test/a.ts']] }, 'Invariance: none: reason');
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${line(sha, 'test/a.ts', 'A2')}renamed out of test discovery`);
   });
 });

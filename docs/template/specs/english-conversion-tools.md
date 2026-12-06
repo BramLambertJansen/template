@@ -178,7 +178,8 @@ n.v.t. — no external service; all tools read the local git repository only.
     invariance kind "<kind>"`; `<sha>: one invariance kind per commit`; `<sha> <file> <kind>: no check for this file
     type`; `<sha> <file> paths: not a pure mapped rename`; `one invariance kind per PR: <kind>, <kind>`;
     `<sha>: merge commit changes files beyond its parents`; `check:invariance: unknown option <option>`;
-    `check:invariance: cannot read the parent of <sha>`; `<sha> <file> A2: renamed out of test discovery (<old>)`.
+    `check:invariance: cannot read the parent of <sha>`; `<sha> <file> A2: renamed out of test discovery (<old>)`;
+    `<sha> <file> A2 note: <metric>: <old> -> <new>` for a grown metric (a note, never red; AC-34).
   - glossary: `<file>:<line>: "<term>" is not the frozen translation of "<dutch>"; use "<english>"`.
   - rename map: `rename map: <reason> (<kind> <old>)` for an entry; `rename map: .kit/rename-map.json <reason>` for the
     file itself (`missing`, `not valid JSON`, `not version 1`, `entry is not an object`, `entry without kind, old, new or
@@ -298,6 +299,16 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
   that loses an `it` under `Invariance: none` exits 1 naming A2; an unknown option (`--require-trailers`), a second
   positional word, or a commit in the range whose parent cannot be read exits 2. Toets:
   `test/scripts/invariance-cli.test.ts`
+- **english-conversion-tools/AC-33** — Given a test file pair where an `it`, a `describe` or an `expect` is added, or an
+  `it.skip` becomes `it`, when A2 runs, then `testInventory` reports no difference and `testInventoryGrowth` reports
+  `<metric>: <old> -> <new>` for each grown metric; and when a pair both adds an `it` and removes an `expect`, then
+  `testInventory` reports only `expects` and `testInventoryGrowth` only `tests` (owner, 2026-12-06). Toets:
+  `test/scripts/invariance-test-inventory.test.ts`
+- **english-conversion-tools/AC-34** — Given a temporary repo, when the CLI runs on one commit at a time, then a commit
+  that only adds tests, describes or expects to an existing test file exits 0 and prints
+  `<sha> <file> A2 note: <metric>: <old> -> <new>`; a commit that adds an `it` to one test file and removes one from
+  another exits 1 naming A2 for the second file; and a test file renamed out of test discovery still exits 1 (owner,
+  2026-12-06). Toets: `test/scripts/invariance-cli.test.ts`
 
 Deel D — `.git-blame-ignore-revs`
 
@@ -350,7 +361,7 @@ Deel F — parser keyword scan
 | Shared literal in deel F (owner, 2026-12-03, after review) | The words rule lets a listed message cover a keyword's words, so a code made in one parser and read in another (`INSTELLINGEN_ONLEESBAAR`) could be listed on one side only. A listed literal that another scanned file holds as a whole string, template or regex, in any position, must be listed verbatim for that file too; `--write` adds it with the class of the listed entry | n.v.t. |
 | Directory granularity of D1 (owner, 2026-12-03) | A directory is the first two path segments (`src/web`, `scripts/kit`, `docs/template`); a file at the root counts under `.` | n.v.t. |
 | Invariance trailer (owner, 2026-12-03) | `Invariance: comments\|rename\|docs\|test-names\|paths\|none: <reason>`, one kind per commit (P2); a missing trailer is red only with `--require-trailer` | n.v.t. |
-| Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the text of the first argument of `describe`/`suite`/`it`/`test` treated as a comment (the `${…}` expressions of a template literal stay tokens, each within its own boundaries; a tagged `test.each` table stays tokens); `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind; a test file renamed to a name outside `*.test.*`/`*.spec.*` is red as `A2: renamed out of test discovery (<old>)`. | n.v.t. |
+| Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the text of the first argument of `describe`/`suite`/`it`/`test` treated as a comment (the `${…}` expressions of a template literal stay tokens, each within its own boundaries; a tagged `test.each` table stays tokens); `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind; only a loss is red (fewer tests, describes or expects, or more skips), growth is a note that does not change the exit code (owner, 2026-12-06; AC-33, AC-34); a test file renamed to a name outside `*.test.*`/`*.spec.*` is red as `A2: renamed out of test discovery (<old>)`. | n.v.t. |
 | What A4 and A5 compare (Codex review of #1139) | A4: every leaf token; JSX text as React renders it (a text without a line break is kept whole, whitespace included; across line breaks indentation and empty lines drop out), so re-indenting is green and a dropped space is red; every directive comment is tied to the token after it, so moving one to other code is red. A5: a shorthand (`{ aantal }`, `const { aantal } = o`) is a property key and a binding or reference at once, so a mapped shorthand is red whether it is renamed or left: it is first expanded to `aantal: aantal` in a commit of its own (`Invariance: none`), so the `rename` commit only changes the value side. A rest element (`...aantal`) is a binding only. | n.v.t. |
 | File types per check | A4 and A5: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`. A2: `*.test.*` and `*.spec.*` with those extensions. B1 and B2: `.md`. Fail closed applies only to the kinds with a content check (`comments`, `rename`, `docs`, `test-names`): a file with another extension under one of them is red (AC-22). `paths` and `none` accept every extension. | n.v.t. |
 | pgTAP and non-JS comments (owner, 2026-12-03) | pgTAP tests in `db/tests/` (phase 6) and comments in `.sh`, `.yml`, `.yaml` and `.sql` (phase 5) are out of phase 1 and fail closed under a kind with a content check until then; a later AC in this spec adds a `#`/`--` line-comment mode to the lexer and a pgTAP `plan(n)` and assertion count to A2 before phase 5 starts | n.v.t. |
