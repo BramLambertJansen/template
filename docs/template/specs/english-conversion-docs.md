@@ -517,8 +517,9 @@ Deel O to W — the other docs
 - The R-id rename (its own PR, before every part), the rulebook (phase 3), comments (phase 5), the templates and every
   string in code, including the messages that cite a Dutch heading (phase 6), file names (phase 8), the UI language
   set and UI texts. One exception, owner decision 2026-12-06 (deel W): `app:init` writes the English origin line
-  `Built on [<repo>](https://github.com/<repo>).` into an app's `README.md` (`scripts/kit/app-init.mjs`), because `check:new-resource` runs the
-  verbatim guard of `README.md` in an app copy after `app:init`, where a Dutch origin line has no place in that list.
+  `Built on [<repo>](https://github.com/<repo>).` into an app's `README.md` (`scripts/kit/app-init.mjs`), because
+  `check:new-resource` runs the verbatim guard of `README.md` in an app copy after `app:init`, where a Dutch origin
+  line has no place in that list; english-conversion-expand/AC-27 names the same exception.
 - Translating the Dutch body of `docs/reviews/` and `docs/roadmap-archief.md`, or the rows of
   `docs/normen-vervallen.md` (D3, D17).
 - A machine translation without review, and a back-translation (G3 is for the rulebook only).
