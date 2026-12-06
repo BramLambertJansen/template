@@ -218,6 +218,8 @@ Channel rules (deel A):
   `docs/roadmap-archief.md`, `docs/template-changelog.md`, `docs/template-changelog.d/` and `CHANGELOG.md`. Lines in
   fenced code blocks are skipped. Inside a code span, link syntax and quoted names are ignored (an example such as a
   backticked link is no reference), but a path in a code span counts as a target path for quote candidates.
+  As in CommonMark, a code span may wrap across the lines of one paragraph; a blank line, a heading, a table row or
+  a list item ends the paragraph, and an unmatched backtick run is literal.
 - Link candidates: a markdown link (link text in brackets, then `target#slug` in parentheses) whose target is a
   relative path to a tracked `.md` file (resolved against the source's directory), and a link to `#slug` alone into the
   source itself. The fragment is percent-decoded and compared case-sensitively with the target's anchors.

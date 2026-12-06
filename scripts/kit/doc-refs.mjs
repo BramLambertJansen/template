@@ -15,7 +15,8 @@ import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {Violation & { file: string, line: number }} Hit */
 /** @typedef {{ line: number, text: string }} Line */
-/** @typedef {{ file: string, line: number, text: string }} At */
+/** `text` is the line as written, `bare` the same line with code spans blanked. */
+/** @typedef {{ file: string, line: number, text: string, bare: string }} At */
 /**
  * One reference. `name` is the decoded fragment (link) or the quoted name with whitespace collapsed (quote); `raw` is
  * the text as written; `resolves` holds the targets where it resolves.
@@ -54,8 +55,12 @@ const isSource = (file) =>
 /** @param {string} text */
 const collapse = (text) => text.replace(/\s+/g, ' ').trim();
 
-/** The line with every code span blanked to spaces, so link syntax and quotes inside it are no reference. @param {string} text */
-const blank = (text) => text.replace(CODESPAN, (span) => ' '.repeat(span.length));
+/**
+ * The text with every code span blanked to spaces, line breaks kept, so link syntax and quotes inside it are no
+ * reference. An unmatched backtick run stays literal (CommonMark).
+ * @param {string} text
+ */
+const blank = (text) => text.replace(CODESPAN, (span) => span.replace(/[^\n]/g, ' '));
 
 /** @param {string} text */
 function decode(text) {
@@ -86,6 +91,48 @@ function unfencedLines(markdown) {
     else lines.push({ line: index + 1, text });
   });
   return lines;
+}
+
+/** A line that is a block of its own: an ATX heading or a table row. @param {string} text */
+const isSingle = (text) => ATX.test(text) || /^\s*\|/.test(text);
+/** A line that starts a new block: a list item. @param {string} text */
+const startsBlock = (text) => /^\s*(?:[-*+]|\d+[.)])(?:\s|$)/.test(text);
+
+/** Whether a line continues the paragraph of the line before it. @param {Line | undefined} previous @param {Line} current */
+const continues = (previous, current) =>
+  previous !== undefined &&
+  previous.line + 1 === current.line &&
+  ![previous.text, current.text].some((text) => text.trim() === '' || isSingle(text)) &&
+  !startsBlock(current.text);
+
+/**
+ * The unfenced lines grouped into paragraphs: runs of consecutive non-blank lines, broken by a fence, a heading, a
+ * table row or a list item, the blocks a code span cannot cross.
+ * @param {readonly Line[]} lines
+ * @returns {Line[][]}
+ */
+function paragraphs(lines) {
+  /** @type {Line[][]} */
+  const groups = [];
+  lines.forEach((current, index) => {
+    const last = groups.at(-1);
+    if (last !== undefined && continues(lines[index - 1], current)) last.push(current);
+    else groups.push([current]);
+  });
+  return groups;
+}
+
+/**
+ * The unfenced lines, each with `bare`: its text with code spans blanked, where a span may cross line breaks within a
+ * paragraph (CommonMark), so a line maps back to its own number.
+ * @param {string} markdown
+ * @returns {(Line & { bare: string })[]}
+ */
+function spanFreeLines(markdown) {
+  return paragraphs(unfencedLines(markdown)).flatMap((group) => {
+    const bare = blank(group.map(({ text }) => text).join('\n')).split('\n');
+    return group.map((at, index) => ({ ...at, bare: bare[index] ?? '' }));
+  });
 }
 
 /** HTML tags removed until none are left, so `<<b>b>` does not leave `<b>`. @param {string} text */
@@ -154,10 +201,10 @@ export function headingAnchors(markdown) {
   const anchors = [];
   /** @type {Map<string, number>} */
   const seen = new Map();
-  for (const { text } of unfencedLines(markdown)) {
+  for (const { text, bare } of spanFreeLines(markdown)) {
     const heading = atxText(text);
     if (heading !== undefined && heading !== '') anchors.push(unique(slug(plain(heading)), seen));
-    for (const [, id = ''] of blank(text).matchAll(ANCHOR_TAG)) anchors.push(id);
+    for (const [, id = ''] of bare.matchAll(ANCHOR_TAG)) anchors.push(id);
   }
   return anchors;
 }
@@ -237,7 +284,7 @@ const linkPath = (source, written) =>
 
 /** @param {Tree} tree @param {At} at @returns {Candidate[]} */
 function linkCandidates(tree, at) {
-  return [...blank(at.text).matchAll(LINK)].flatMap(([, raw = '']) => {
+  return [...at.bare.matchAll(LINK)].flatMap(([, raw = '']) => {
     const hash = raw.indexOf('#');
     if (hash < 0 || SCHEME.test(raw)) return [];
     const written = decode(raw.slice(0, hash));
@@ -254,7 +301,7 @@ function quoteCandidates(tree, at) {
   const found = [...at.text.matchAll(MD_PATH)].map(([, written = '']) => resolvePath(tree, at.file, written));
   const targets = [...new Set(found.filter((target) => target !== undefined))];
   if (targets.length === 0) return [];
-  return [...blank(at.text).matchAll(QUOTE)]
+  return [...at.bare.matchAll(QUOTE)]
     .map(([, straight, curly]) => straight ?? curly ?? '')
     .filter((raw) => raw.length >= 1 && raw.length <= MAX_NAME && collapse(raw) !== '')
     .map((raw) => {
@@ -269,8 +316,8 @@ function candidatesOf(tree) {
   /** @type {Map<string, Candidate[]>} */
   const result = new Map();
   for (const file of [...tree.md].filter(isSource)) {
-    const found = unfencedLines(tree.text(file)).flatMap(({ line, text }) => {
-      const at = { file, line, text };
+    const found = spanFreeLines(tree.text(file)).flatMap(({ line, text, bare }) => {
+      const at = { file, line, text, bare };
       return [...linkCandidates(tree, at), ...quoteCandidates(tree, at)];
     });
     if (found.length > 0) result.set(file, found);

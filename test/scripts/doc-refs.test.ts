@@ -518,6 +518,42 @@ describe('english-conversion-rulebook/AC-3: quote candidates', () => {
     expect(found).toEqual([]);
   });
 
+  describe('a code span can wrap across lines of one paragraph', () => {
+    const T_BASE = '# T\n\n## Old\n';
+    const T_HEAD = '# T\n\n## New\n';
+    const run = (source: string): Promise<string[]> =>
+      messages({ base: { 'docs/s.md': source, 'docs/t.md': T_BASE }, head: { 'docs/t.md': T_HEAD } });
+
+    test('english-conversion-rulebook/AC-3: a link inside a code span that wraps lines is no link candidate', async () => {
+      expect(await run('# S\n\nSee `\n[Old](t.md#old)\n` for the old form.\n')).toEqual([]);
+    });
+
+    test('english-conversion-rulebook/AC-3: a quote inside a code span that wraps lines is no quote candidate', async () => {
+      expect(await run('# S\n\nSee `\n"Old" in docs/t.md\n` for the old form.\n')).toEqual([]);
+    });
+
+    test('english-conversion-rulebook/AC-3: a link after a span that closes on its line and opens another is still reported', async () => {
+      const source = '# S\n\ntext `code\nmore` and [Old](t.md#old) and `x` end\n';
+      expect(await run(source)).toEqual([linkHit('docs/s.md', 4, 't.md#old')]);
+    });
+
+    test('english-conversion-rulebook/AC-3: a quote after a span that closes on its line and opens another is still reported', async () => {
+      const source = '# S\n\ntext `code\nmore` and "Old" and `x` in docs/t.md\n';
+      expect(await run(source)).toEqual([sectionHit('docs/s.md', 4, 'Old', 'docs/t.md')]);
+    });
+
+    test('english-conversion-rulebook/AC-3: the line number of a hit after a multi-line span is the line of the link', async () => {
+      const source = '# S\n\nA `span\nacross\nthree lines` ends,\nthen [Old](t.md#old) follows.\n';
+      expect(await run(source)).toEqual([linkHit('docs/s.md', 6, 't.md#old')]);
+    });
+
+    test('english-conversion-rulebook/AC-3: a lone backtick before a blank line does not swallow the link of the next paragraph', async () => {
+      expect(await run('# S\n\nA lone ` tick\n\n[Old](t.md#old) and `x`\n')).toEqual([
+        linkHit('docs/s.md', 5, 't.md#old'),
+      ]);
+    });
+  });
+
   describe('a quote belongs to every target path on its line (the shape of .claude/agents/reviewer.md:22)', () => {
     const LINE = '# R\n\nRead `docs/s.md:12` and "Padparameters en foutvolgorde" in `docs/gouden-pad.md`.\n';
     const GOLDEN = (title: string): string => `# Golden path\n\n## ${title}\n`;
