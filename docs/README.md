@@ -7,7 +7,7 @@ Deze template is bedoeld om webapps met code-agents te bouwen. De documentatie h
 | Je wilt… | Lees |
 |---|---|
 | Begrijpen wat de template bevat | [README](../README.md) |
-| De lokale omgeving starten | [Lokaal draaien](../README.md#lokaal-draaien) |
+| De lokale omgeving starten | [Lokaal draaien](../README.md#running-locally) |
 | Een cloudomgeving voor Claude Code inrichten of herstellen | [Cloudomgeving](ENVIRONMENT.md) |
 | Een nieuwe app laten aanmaken | [Startinstructie voor coding agents](../START-NIEUWE-APP.md) → [setup-playbook](nieuwe-app.md); de startinstructie beschrijft de volgorde, het playbook de uitvoering |
 | De template met een echte app beproeven | [ST-09 praktijkproef](operations/st-09-praktijkproef.md): generiek protocol; appkeuze, appdata en resultaten blijven in de aparte app-repo |
