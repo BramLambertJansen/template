@@ -20,6 +20,7 @@ import { checkLanguage } from './check-language.mjs';
 import { pgTapVormViolations } from './check-policies.mjs';
 import { conflictMarkerViolations } from './conflictmarkers.mjs';
 import { dependencyViolations } from './depcruise.mjs';
+import { docRefsViolations } from './doc-refs.mjs';
 import { bilingualTableViolations } from './bilingual-table.mjs';
 import { glossaryViolations } from './glossary.mjs';
 import { oldRidsViolations } from './old-rids.mjs';
@@ -79,6 +80,9 @@ export const strikt = {
   'bilingual-table': () => Promise.resolve(bilingualTableViolations(process.cwd())),
   // No added line cites an old R-id once its prefix is in state both or new-only (spec english-conversion-expand, deel K).
   'old-rids': () => Promise.resolve(oldRidsViolations(process.cwd())),
+  // A link fragment or quoted section name that resolved at the merge-base keeps resolving (spec
+  // english-conversion-rulebook, deel A).
+  'doc-refs': () => Promise.resolve(docRefsViolations(process.cwd())),
 };
 
 /** Meldingen zonder overtreding (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */

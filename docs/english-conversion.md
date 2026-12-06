@@ -163,8 +163,24 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
 
 ### Phase 3 — rulebook
 
+Spec: `docs/template/specs/english-conversion-rulebook.md` (deel A to G, one PR each; deel A first, the others in any
+order after it).
+
 - [ ] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
       each with B1–B3 and G3; the budgets of R-DOC-01 hold.
+
+Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
+
+- [x] Deel A: the strict channel `doc-refs` of `pnpm ratchet` (`scripts/kit/doc-refs.mjs`, B3): a link fragment or
+      quoted section name that resolved at the merge-base keeps resolving; and the guard against Dutch creeping back
+      into a translated source (`test/scripts/doc-refs.test.ts`, `test/docs/rulebook-english.test.ts`).
+- [ ] Deel B: `docs/framework.md` and `.claude/rules/*.md` together.
+- [ ] Deel C: `AGENTS.md` and `CLAUDE.md`.
+- [ ] Deel D: `docs/dod.md`.
+- [ ] Deel E: `.claude/agents/*.md`.
+- [ ] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
+      `ontwerp-overnemen`, `security-review` and `spec`.
+- [ ] Deel G: the skill `opleveren`.
 
 ### R-id rename
 
