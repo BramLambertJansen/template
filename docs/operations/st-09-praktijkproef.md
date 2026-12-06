@@ -7,7 +7,7 @@ alleen in de aparte app-repo. Een werkende setup is het eerste checkpoint, niet 
 ## Voorbereiden
 
 1. Begin met [de startinstructie](../../START-NIEUWE-APP.md) en het actuele [setup-playbook](../nieuwe-app.md).
-   Lees de app-instructies en de bestaande [werkstraat](../framework.md#8-werkstraat), [DoD](../dod.md),
+   Lees de app-instructies en de bestaande [werkstraat](../framework.md#8-workflow), [DoD](../dod.md),
    [agentdoorloop](agent-doorloop.md), [ADR 0040](../template/adr/0040-template-app-en-grens-core-app.md) en
    [ADR 0046](../template/adr/0046-werkstraat-en-beslisroute.md). Controleer feiten, code en open PR's; beschreven is niet bewezen.
 2. Vraag alleen ontbrekende appnaam en korte beschrijving. De gekozen app moet een kleine verticale flow met een

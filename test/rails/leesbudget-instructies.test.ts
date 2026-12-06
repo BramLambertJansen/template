@@ -38,8 +38,9 @@ const docRegels = (): string[] =>
 const herkomst = (regel: string): string | undefined => /\(([^()]+)\)\s*$/.exec(regel)?.[1];
 
 describe('leesbudget/AC-8: framework §9 en de instructies volgen ADR 0064 en 0065', () => {
-  test('leesbudget/AC-8 §9 heeft de kop "Documentatie en tokenbudget" en R-DOC-regels', () => {
-    expect(hoofdstuk('9').split('\n')[0]).toBe('## 9. Documentatie en tokenbudget');
+  test('leesbudget/AC-8 §9 heeft de kop "Documentation and token budget" en R-DOC-regels (english-conversion-rulebook/AC-8)', () => {
+    // GEWIJZIGD (english-conversion-rulebook/AC-8): the heading of §9 is translated; was '## 9. Documentatie en tokenbudget'
+    expect(hoofdstuk('9').split('\n')[0]).toBe('## 9. Documentation and token budget');
     expect(docRegels().length).toBeGreaterThan(0);
   });
 
