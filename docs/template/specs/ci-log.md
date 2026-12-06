@@ -96,7 +96,7 @@ script importeert alleen `node:`-modules en bestanden uit `scripts/` en `rails/`
 - `.claude/gates.json`: `scripts/kit/pr-log.mjs` met besluit `besluit-pr` (zoals `pr-merge.mjs` en `pr-resolve.mjs`);
   `.github/CODEOWNERS` opnieuw gegenereerd (`node scripts/kit/codeowners.mjs --schrijf`).
 - De receptenkaart krijgt de rij "Samenvatting van de rode jobs" met `pnpm pr:log <nr>`; de skill `opleveren` noemt het in
-  CI-lus stap 3 vóór de `gh api`-vormen.
+  CI loop until green stap 3 vóór de `gh api`-vormen.
 - ADR 0061 en 0069 krijgen een herzieningsregel; R-TOOL-02 in `docs/framework.md`, `docs/ENVIRONMENT.md` en de commentaren
   in `runner-authority.mjs` en `check-docs.mjs` noemen het script; een changelogfragment.
 

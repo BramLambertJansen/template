@@ -412,7 +412,7 @@ Deel G — skill `opleveren`
 
 - **english-conversion-rulebook/AC-18** — Given `.claude/skills/opleveren/SKILL.md` at the head, when its tests run,
   then the heading and structure assertions keep their matcher on the English headings `## CI loop until green`,
-  `## Merging`, `## Cleanup`, `### 5. Final report` and the step `8. Lesson`; the PR-body forms `## Leerpunt`, `trede`
+  `## Merging`, `## Cleanup`, the step `7. Final report` and the step `8. Lesson`; the PR-body forms `## Leerpunt`, `trede`
   and `bewijs` stay Dutch while their glossary row is proposed; the full-sentence constants (`SLOTREGEL`, `SLOTSTAP`)
   and phrase assertions become structure assertions (section, numbered step, English key words, code spans, issue
   numbers) (D14); and each absence assertion on the skill gets an English equivalent with English `recognizes` and
@@ -424,7 +424,7 @@ Deel G — skill `opleveren`
 - **english-conversion-rulebook/AC-19** — Given the skill at the head, when the language test runs, then the detector
   classes as Dutch only its verbatim units (the quoted section names of `docs/operations/agent-doorloop.md`,
   `docs/operations/review-checklists.md` and `docs/operations/recepten.md`, the PR-body forms, code spans). Toets:
-  `test/docs/rulebook-english.test.ts` (nieuw)
+  `test/docs/rulebook-english.test.ts`
 
 ## Randgevallen
 
@@ -477,9 +477,10 @@ Deel G — skill `opleveren`
     holds no absence assertion, only key words per point, which become English key words),
     `test/rails/spec-koppen.test.ts` (the `.claude/skills/spec/SKILL.md` test split off by deel E; if deel F is ready
     first, deel F does the split and deel E only changes the `architect.md` test).
-  - deel G: `test/rails/opleveren-skill.test.ts` (all but :123-142), `test/rails/meting-stuurt.test.ts` (:62),
-    `test/rails/leerpunt-bijwerken-docs.test.ts`, `test/rails/gedragsbaseline.test.ts` (:16-26),
-    `test/rails/leerlus-herzien.test.ts` (:24-45), `test/rails/opleveren-leerpunt-melding.test.ts` (:23, :34-51);
+  - deel G: `test/rails/opleveren-skill.test.ts` (all but :123-142), `test/rails/meting-stuurt.test.ts` (:62-64),
+    `test/rails/leerpunt-bijwerken-docs.test.ts`, `test/rails/gedragsbaseline.test.ts` (:16-26, :50-58),
+    `test/rails/leerlus-herzien.test.ts` (:12), `test/rails/opleveren-leerpunt-melding.test.ts` (:10-11, :23, :34-52;
+    it also reads the quote in `docs/template/specs/leerlus.md`, translated with the skill, owner decision 2026-12-06);
     the absence assertions in `opleveren-skill`, `leerpunt-bijwerken-docs`, `opleveren-leerpunt-melding` and
     `gedragsbaseline` get English equivalents.
   - every translation part adds only the verbatim files of its own sources (D15); none edits

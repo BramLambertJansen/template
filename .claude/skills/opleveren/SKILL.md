@@ -1,145 +1,145 @@
 ---
 name: opleveren
-description: Een gereviewde branch opleveren (push, PR, CI-lus tot groen) en na de merge opruimen. Alleen de hoofdsessie, pas na de review.
+description: Ship a reviewed branch (push, PR, CI loop until green) and clean up after the merge. Only the main session, only after the review.
 allowed-tools: Bash(node scripts/kit/feiten.mjs *), Bash(pnpm pr:verify *), Bash(gh pr view *), Bash(gh run view *), Bash(pnpm meting --trend), Bash(pnpm meting --pr-tabel --branch *), Bash(pnpm leespad), Bash(pnpm leespad *)
 ---
 
-# Opleveren
+# Ship
 
-Pas na de reviewer (framework §8 stap 5). Zie ADR 0046 punt 25 en 26.
+Only after the reviewer (framework §8 step 5). See ADR 0046 points 25 and 26.
 
-Toets vóór push of de gekozen route en haar rollen kloppen met framework §8. Geen zelfreview; alle eindchecks blijven.
+Before the push, check that the chosen route and its roles match framework §8. No self-review; all final checks stay.
 
-Feiten nu:
+Facts now:
 
 !`node scripts/kit/feiten.mjs gates`
 
-## CI-lus tot groen
+## CI loop until green
 
-1. Push de featurebranch en open de PR. Nooit naar `main`, nooit force-push; conflicten via `git merge --no-commit origin/main`
-   en dan `git commit -F <bestand>` (de kale merge kan in de cloud niet ondertekenen). Toont
-   `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` iets, dan
-   `node scripts/kit/bijhalen.mjs main`, de genoemde paden die de sandbox niet kan schrijven bijwerken met Edit (eigenaarakkoord), `git diff --quiet -- <paden>`
-   en pas dan `git commit -F <bestand>`; geen `add -u`/`-A`/`.`/`commit -a` daarvoor (spec bijhalen, leerpunt #789; `docs/operations/recepten.md`).
-   Vóór het openen van de PR (ADR 0101 punt 6): zoek de open leerpunten die het werk raakt (zie stap 8 van Opruimen); lost
-   de PR er een op, dan krijgt de beschrijving `Closes #<nr>` en de sectie `## Leerpunt` met bewijs, zodat GitHub het bij de
-   merge sluit. Alleen in de template zelf: in een app wijst `#<nr>` naar een issue van de app, dus daar nooit een
-   sluitwoord; een app-PR lost een templateleerpunt niet op, de uitkomst is `deels` of een comment (stap 8).
-   De PR-beschrijving opent met `## In gewone taal`: drie tot zes zinnen zonder jargon over wat er gedaan is, waarom en
-   wat het oplevert; ook de oplevermelding aan de eigenaar begint daarmee.
-   De bestaande pre-push-hook draait de volledige `pnpm gate:fast`; start die niet nogmaals alleen voor de overdracht.
-   Gerichte feedback is geen volledige groene gate. Iedere PR behoudt alle CI-checks; geen oude uitslag hergebruiken.
-2. Wacht met `pnpm pr:verify <nr> --watch` (geen kale `gh pr checks --watch`: die toetst SHA, branch en herkomst van de check niet).
-   Start pnpm niet of weigert de werkmap ondanks gelijke head-SHA's, volg dan `docs/operations/agent-doorloop.md`,
-   "Als pr:verify niet start of de werkmap weigert" (leerpunt #329); dezelfde verificatie blijft vereist. In de cloud, als
-   de werkmap aantoonbaar niet naar de PR-head kan, telt `pnpm pr:verify <nr> --zonder-werkmap` als bewijs; vermeld dat in de PR (spec cloud-werkmap-herstel).
-   Alleen de uitvoer van `pr:verify` die de hoofdsessie zelf draaide telt als bewijs, niet die van een subagent (ADR 0084 punt 5).
-3. Bij rood: `pnpm pr:log <nr>` toont per rode job de regels rond elke fout (ADR 0102). Werkt dat niet: de rode jobs met `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] | select(.conclusion == "failure") | {id, name}'`
-   en hun log met `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, lokaal en in de cloud (recepten:
-   `node scripts/kit/feiten.mjs recepten`; `gh run view <run-id> --log-failed` werkt alleen buiten de sandbox). Dan de
-   oorzaak fixen, committen, pushen en opnieuw wachten. Geen vast aantal rondes.
-4. Elke review krijgt het pad van `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` mee (R-WERK-11). Na fixes bekijkt de reviewer alleen het verschil: `git diff <reviewer-sha>..HEAD` (pakket met `--sinds`), per blokkerende bevinding opgelost of niet (uitzonderingen: `docs/operations/review-checklists.md`, "Werkwijze"). Dat geldt ook na het bijhalen van `main` en na een commit met alleen een roadmapvinkje (stap 1 en 7): eerst die review, met dezelfde uitzonderingen, dan `pr:merge`. Kleine bevindingen gaan niet in de lus: één lijst `## Kleine bevindingen` in de PR-beschrijving. Is na de fixdiff nog iets niet opgelost, dan krijgt een verse developer alleen de open bevindingen, de spec, de AC's en de branch, niet het eerdere gesprek; zijn fix krijgt weer een fixdiff-review. Staat dan nog iets open, stop dan en leg de eigenaar één gebundeld besluit voor (ADR 0105).
-5. Stop en vraag de eigenaar bij: (a) een fix die een regel, check, hook of test zou afzwakken; (b) dezelfde fout drie keer achter elkaar (voer dan eerst de leerpuntstap uit Opruimen stap 8 uit);
-   (c) een oorzaak buiten de code (runner, GitHub-storing); (d) een gate-pad dat moet wijzigen (framework R-REPO-03).
-6. De lus leeft alleen binnen de sessie: geen timer, token of credentialwerk.
-7. Bevat de PR de implementatie van een spec: `gebouwd` volgt uit de AC-dekking (de tests noemen de AC-id's), niemand
-   schrijft een statusregel (ADR 0104). Bouwt de PR de spec volledig en noemt die een roadmap-item, zet dan het
-   roadmapvinkje met een testpad of checknaam in een gewone commit; dat kan vóór het openen van de PR en wacht niet op
-   groen. Er is geen aparte status-PR (`docs/operations/agent-doorloop.md`, "PR en statussen afronden").
-8. Draai `pnpm meting --trend` en `pnpm leespad`. Zet elke "let op"-regel (de trend: een echte stap omhoog in reviewrondes
-   of CI-rood; het leespad: groei tegenover de basis) in de PR-beschrijving en noem hem in de oplevermelding
-   aan de eigenaar; de eigenaar beslist (R-DOC-08, ADR 0070). "onbekend" meld je als onbekend. Zet ook de tabel van
-   `pnpm meting --pr-tabel --branch <branch>` in de PR-beschrijving (R-PRINC-07).
+1. Push the feature branch and open the PR. Never to `main`, never force-push; conflicts via `git merge --no-commit origin/main`
+   and then `git commit -F <bestand>` (the bare merge cannot sign in the cloud). If
+   `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` shows anything, then
+   `node scripts/kit/bijhalen.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
+   and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (spec bijhalen, lesson #789; `docs/operations/recepten.md`).
+   Before opening the PR (ADR 0101 point 6): search the open lessons the work touches (see step 8 of Cleanup); if
+   the PR resolves one, the description gets `Closes #<nr>` and the section `## Leerpunt` with evidence, so that GitHub closes it at the
+   merge. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a closing
+   keyword there; an app PR does not resolve a template lesson, the outcome is `deels` or a comment (step 8).
+   The PR description opens with `## In gewone taal`: three to six sentences without jargon about what was done, why and
+   what it delivers; the shipping message to the owner also starts with it.
+   The existing pre-push hook runs the full `pnpm gate:fast`; do not start it again only for the handover.
+   Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
+2. Wait with `pnpm pr:verify <nr> --watch` (no bare `gh pr checks --watch`: it does not check the SHA, branch and origin of the check).
+   If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-doorloop.md`,
+   "Als pr:verify niet start of de werkmap weigert" (lesson #329); the same verification stays mandatory. In the cloud, when
+   the worktree demonstrably cannot reach the PR head, `pnpm pr:verify <nr> --zonder-werkmap` counts as evidence; state that in the PR (spec cloud-werkmap-herstel).
+   Only the output of `pr:verify` that the main session ran itself counts as evidence, not that of a subagent (ADR 0084 point 5).
+3. On red: `pnpm pr:log <nr>` shows per red job the lines around each error (ADR 0102). If that does not work: the red jobs with `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] | select(.conclusion == "failure") | {id, name}'`
+   and their log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, locally and in the cloud (recipes:
+   `node scripts/kit/feiten.mjs recepten`; `gh run view <run-id> --log-failed` only works outside the sandbox). Then fix the
+   cause, commit, push and wait again. No fixed number of rounds.
+4. Every review gets the path of `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` (R-WERK-11). After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Werkwijze"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer gets only the open findings, the spec, the ACs and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
+5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
+   (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
+6. The loop lives only within the session: no timer, token or credential work.
+7. If the PR holds the implementation of a spec: `gebouwd` follows from the AC coverage (the tests name the AC ids), nobody
+   writes a status line (ADR 0104). If the PR builds the spec completely and the spec names a roadmap item, set the
+   roadmap tick with a test path or check name in a normal commit; that can happen before opening the PR and does not wait for
+   green. There is no separate status PR (`docs/operations/agent-doorloop.md`, "PR en statussen afronden").
+8. Run `pnpm meting --trend` and `pnpm leespad`. Put every "let op" line (the trend: a real step up in review rounds
+   or CI red; `pnpm leespad`: growth against the base) in the PR description and name it in the shipping message
+   to the owner; the owner decides (R-DOC-08, ADR 0070). Report "onbekend" as unknown. Also put the table of
+   `pnpm meting --pr-tabel --branch <branch>` in the PR description (R-PRINC-07).
 
-## Mergen
+## Merging
 
-Een PR die een eigenaarpad raakt (`node scripts/kit/feiten.mjs pad <pad>` toont `merge eigenaar`) of de statusregel van een
-spec wijzigt, merget de eigenaar met de knop op GitHub: open de PR onder zijn account, meld hem en wacht. Ander werk
-(ADR 0069, ADR 0093) merget de hoofdsessie, alleen zo:
+A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`) or changes the status line of a
+spec is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Other work
+(ADR 0069, ADR 0093) is merged by the main session, only like this:
 
-1. De PR raakt geen eigenaarpad en geen statusregel van een spec, en de verplichte checks zijn groen op de head (het script
-   toetst alle drie).
-2. Een verse reviewer keurde precies de head goed, na elke push opnieuw (afspraak; het script toetst dit niet meer), ook na
-   het bijhalen van `main` of een roadmapvinkje (CI-lus stap 4). Keurde hij goed "onder voorbehoud van runnerchecks", dan
-   merget de eigenaar, niet `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
-3. Threads zijn opgelost; een externe review is geen voorwaarde. Een verwerkte botbevinding beantwoord je in het gesprek
-   (`gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>`); na de push met de fix sluit
-   `pnpm pr:resolve <nr>` elk beantwoord en verouderd botgesprek (ADR 0098). Elk ander open gesprek sluit de eigenaar.
-   In de cloud (`CLAUDE_CODE_REMOTE=true`) werkt `pr:resolve` niet, want GitHub GraphQL is daar geblokkeerd; het script stopt
-   met die melding. Daar sluit de eigenaar ook de beantwoorde botgesprekken.
-4. `pnpm pr:merge <nr>` toetst modus, paden en verplichte checks via GitHub en noemt wat ontbreekt; een open gesprek weigert
-   GitHub zelf bij de merge (ruleset). Nooit `gh pr merge`, `gh api …/merge` of een andere route. Meldt het script "CI op main
-   loopt nog", dan is `main` niet rood: wacht tot de run klaar is en probeer opnieuw.
-5. Meld PR en SHA aan de eigenaar en volg de CI op `main`; rood: revert-PR. Na revert, rode `main` of
-   kritieke merge geen `pr:merge` meer (ADR 0069 punt 5).
+1. The PR touches no owner path and no status line of a spec, and the mandatory checks are green on the head (the script
+   checks all three).
+2. A fresh reviewer approved exactly the head, again after every push (agreement; the script no longer checks this), also after
+   bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer approved "onder voorbehoud van runnerchecks", then
+   the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
+3. Threads are resolved; an external review is no condition. Answer a processed bot finding in its thread
+   (`gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>`); after the push with the fix,
+   `pnpm pr:resolve <nr>` closes every answered and outdated bot thread (ADR 0098). The owner closes every other open thread.
+   In the cloud (`CLAUDE_CODE_REMOTE=true`) `pr:resolve` does not work, because GitHub GraphQL is blocked there; the script stops
+   with that message. There the owner also closes the answered bot threads.
+4. `pnpm pr:merge <nr>` checks mode, paths and mandatory checks via GitHub and names what is missing; GitHub itself refuses
+   an open thread at the merge (ruleset). Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
+   loopt nog", `main` is not red: wait until the run is done and try again.
+5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a
+   critical merge, no more `pr:merge` (ADR 0069 point 5).
 
-## Opruimen
+## Cleanup
 
-Alleen nadat de PR is gemerged, ook als de eigenaar zelf mergde.
+Only after the PR has been merged, also when the owner merged it themselves.
 
-In de cloud (`CLAUDE_CODE_REMOTE=true`) gelden stap 3 tot en met 5 niet: geen `switch --detach` en geen `branch -D`. Een
-cloudsessie werkt op de branch die het platform opgaf (`docs/ENVIRONMENT.md`) en zet die na de merge vooruit volgens de
-receptrij "Nieuw werk na een merge op dezelfde branch". Gaf de eigenaar toestemming voor een eigen branch per onderwerp, dan
-begint de volgende branch zoals lokaal vanaf een vers opgehaalde main; de gemergede branch laat je staan (de container is
-tijdelijk). Stap 1, 2, 6, 7 en 8 gelden wel.
+In the cloud (`CLAUDE_CODE_REMOTE=true`) steps 3 to 5 do not apply: no `switch --detach` and no `branch -D`. A
+cloud session works on the branch the platform assigned (`docs/ENVIRONMENT.md`) and moves it forward after the merge following the
+recipe row "Nieuw werk na een merge op dezelfde branch". If the owner gave permission for a separate branch per topic, the
+next branch starts as it does locally, from a freshly fetched main; leave the merged branch in place (the container is
+temporary). Steps 1, 2, 6, 7 and 8 do apply.
 
-1. Trigger: `gh pr view <nr> --json state,mergedAt,mergeCommit,headRefName,headRefOid` met `state` gelijk aan `MERGED`
-   (het veld `merged` bestaat niet in `gh`). In de cloud (`gh pr` gaat daar via GraphQL): een gebeurtenis `merged` uit
-   `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] | {event, commit_id}'`, met `ref` en `sha` als
-   `headRefName` en `headRefOid` uit `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'`.
-   Anders niets opruimen.
-2. Stop en meld, forceer niets, als: `git status --porcelain` niet leeg is; de lokale branch niet `headRefName` is; of de lokale branch
-   commits heeft die niet in `headRefOid` zitten (ongepusht werk).
-3. Eerst `git fetch origin` en de controle uit `docs/operations/agent-doorloop.md`, "Branchwissels in een sandbox",
-   vóór de wissel. Raakt de stap een door de runtime beschermd bestand (zoals onder
-   `.claude/skills/`), probeer de wissel niet: een aparte schone worktree als dat is toegestaan, anders de eigenaar.
-   Daarna `git switch --detach origin/main`, met de controle tegen die doelref: een achterlopende lokale `main` kan
-   oude beschermde bestanden bevatten die de sandbox niet terugzet. Lokale `main` bijwerken is geen opruimstap; dat doet de
-   eigenaar buiten de sandbox met `git switch main` en `git merge --ff-only origin/main`. Geen rebase: `main` wordt squash-gemerged.
-   Faalt de wissel, stop dan; lees HEAD, branch, werkmap en index volgens die procedure vóór herstel of
-   een commit. Nooit `reset --hard`; meld wat nog niet is opgeruimd.
-4. Een andere worktree van die branch eerst weghalen: `git worktree remove <pad>` zonder `--force` (git weigert anders de branch te verwijderen).
-   De worktree waarin je zelf draait ruimt de runtime of de eigenaar op; heeft stap 3 de branch daar losgemaakt, dan lukt stap 5 gewoon.
-5. `git branch -D <headRefName>` (`-d` faalt na een squash-merge). Alleen die branch, nooit `main`.
-6. Kijk of de remote branch er nog staat: `git ls-remote --heads origin <headRefName>` (een regel: hij staat er nog).
-   Lokaal: dan `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, als los commando
-   (spec cloud-netwerkvorm; `git push origin --delete` weigert het rolhek). Nooit `main`; het rolhek weigert dat ook.
-   Lokaal kan deze stap een vraag aan de eigenaar geven. In de cloud (`CLAUDE_CODE_REMOTE=true`) geen DELETE: de
-   GitHub-proxy weigert die met 403 en auto mode weigert hem al eerder (spec cloud-netwerkvorm, F13, F14 en OV-13). Daar
-   ruimt de repo-instelling `delete_branch_on_merge` de branch bij de merge op; staat hij er toch nog, meld dat in de
-   eindmelding, dan verwijdert de eigenaar hem op GitHub.
-7. Eindmelding: wat is opgeruimd (lokale branch, remote branch, worktree), welke remote branch is blijven staan, en de SHA van HEAD na stap 3 (in de cloud: na het vooruitzetten).
-   Vaste slotregel, ook als het antwoord "niets" is: "Wat moet er in het spec-sjabloon, het gouden pad of een check veranderen
-   zodat de volgende feature dit niet opnieuw betaalt?"
-8. Leerpunt (ADR 0059): Loop de signaalmomenten van deze sessie af: slotvraag, derde CI-ronde, eigenaarcorrectie (pnpm meting),
-   blokkerende reviewbevinding (Leerpunt: ja), tweede mislukte correctiepoging. Per les: Leerpunt? Generiek: dien het in volgens
-   het sjabloon leerpunt (gh issue create naar template.repository met --label leerpunt) en meld alleen het issuenummer (#<nr>), niet de tekst. Alleen voor deze app:
-   een padregel, spec of ADR (`docs/specs/`, `docs/adr/`) in de app, geen issue. Niets: zeg "geen leerpunt".
-   Vóór het indienen eerst afstemmen (ADR 0101 punt 6): zoek de open leerpunten die het werk raakt, met trefwoorden uit
-   de geraakte paden en regels: `gh issue list --repo <repo> --label leerpunt --state open --search <trefwoord>`, niet de hele
-   lijst. In de cloud werkt `gh issue` niet (GraphQL): in de template gebruik je daar de receptrijen "Leerpunten zoeken" en
-   "Issue bekijken" (`gh api`, ook voor de doelcheck hieronder); in een app-cloudsessie wijst `{owner}/{repo}` naar de app,
-   dus meld je dat de afstemming niet kon, laat je haar aan de eigenaar en schrijf je niets naar een leerpunt. Dezelfde zoektocht hoort al vóór het openen van de PR (CI-lus stap 1). Per geraakt leerpunt één uitkomst: `opgelost`
-   (al afgehandeld in de PR met `Closes #<nr>` en `## Leerpunt`; GitHub sloot het bij de merge; zonder bewijs alleen een
-   comment; alleen in de template, in een app is een workaround `deels`), `deels` (comment `deels: <wat gedaan is>; open: <wat nog moet>` met de PR, zo nodig de body
-   ingekort tot het resterende) of `zelfde les opnieuw` (comment met de nieuwe reproductie, geen nieuw issue). Slotregel per
-   leerpunt de uitkomst, of "geen open leerpunt geraakt".
-   Bijwerken en sluiten (ADR 0101): vóór elke schrijfactie de doelcheck `gh issue view <nr> --repo <repo> --json labels,state,url`;
-   geen label `leerpunt`, dan stop (issues en PR's delen nummers). Alleen deze vormen, met `--repo` direct na de actie (anders
-   een vraag): `gh issue comment --repo <repo> <nr> --body-file <bestand>`, `gh issue edit --repo <repo> <nr> --title <titel>
-   --body-file <bestand>` (titel of body) en, bij een duplicaat, eerst `gh issue comment` met `duplicaat van #<nr>` en daarna
-   `gh issue close --repo <repo> <nr> --duplicate-of <nr>`. Uitkomst `opgelost op main` (ADR 0109): staat de oplossing al op
-   `main` zonder `Closes #<nr>`, dan na de doelcheck eerst `gh issue comment --repo <repo> <nr> --body-file <bestand>` met
-   `opgelost: <verwijzingen>`, een door komma's gescheiden lijst van `#<nr>` (PR gemerged naar main), commit-SHA op main of
-   `ADR <nnnn>` (geaccepteerd), en daarna `gh issue close --repo <repo> <nr> --reason completed`.
-   Elke verwijzing moet geldig zijn; is er één ongeldig of nog niet op main, dan niet sluiten maar `deels`.
-   Geen labels via gh (R-ROL-08). Sluiten als not planned, achterhaald verklaren en heropenen doet de eigenaar.
-   Vraag ook (ADR 0081): kostte een stap, check, hook of instructie in deze sessie merkbaar tijd, rondes of tokens zonder iets
-   te vangen, of las je code die bij gelijk gedrag veel korter of sneller kan? Dan een leerpunt met plek
-   `Schrappen of vereenvoudigen` en een `Onderbouwing` met de regels `Meting:`, `Overname:` en `Terugval:`.
-   De repo is `template.repository` uit `.claude/gates.json`, in de template en in een app, net als in het rolhek (spec
-   template-repo); precies één `--label leerpunt`, geen andere vorm (anders vraagt het rolhek).
-   Titel `Leerpunt: <soort>: <één zin>`; body in de volgorde van `.github/ISSUE_TEMPLATE/leerpunt.yml`, zonder appcode, appdata of geheimen:
+1. Trigger: `gh pr view <nr> --json state,mergedAt,mergeCommit,headRefName,headRefOid` with `state` equal to `MERGED`
+   (the field `merged` does not exist in `gh`). In the cloud (`gh pr` goes through GraphQL there): an event `merged` from
+   `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] | {event, commit_id}'`, with `ref` and `sha` as
+   `headRefName` and `headRefOid` from `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'`.
+   Otherwise clean up nothing.
+2. Stop and report, force nothing, if: `git status --porcelain` is not empty; the local branch is not `headRefName`; or the local branch
+   has commits that are not in `headRefOid` (unpushed work).
+3. First `git fetch origin` and the check from `docs/operations/agent-doorloop.md`, "Branchwissels in een sandbox",
+   before the switch. If the step touches a file protected by the runtime (such as under
+   `.claude/skills/`), do not try the switch: a separate clean worktree if that is allowed, otherwise the owner.
+   Then `git switch --detach origin/main`, with the check against that target ref: a lagging local `main` can
+   contain old protected files that the sandbox does not restore. Updating local `main` is no cleanup step; the
+   owner does that outside the sandbox with `git switch main` and `git merge --ff-only origin/main`. No rebase: `main` is squash-merged.
+   If the switch fails, stop; read HEAD, branch, worktree and index following that procedure before any repair or
+   commit. Never `reset --hard`; report what has not been cleaned up yet.
+4. Remove another worktree of that branch first: `git worktree remove <pad>` without `--force` (otherwise git refuses to delete the branch).
+   The worktree you run in yourself is cleaned up by the runtime or the owner; if step 3 detached the branch there, step 5 simply works.
+5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`.
+6. Check whether the remote branch still exists: `git ls-remote --heads origin <headRefName>` (one line: it still exists).
+   Locally: then `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`, as a separate command
+   (spec cloud-netwerkvorm; the role gate refuses `git push origin --delete`). Never `main`; the role gate refuses that too.
+   Locally this step can raise a question for the owner. In the cloud (`CLAUDE_CODE_REMOTE=true`) no DELETE: the
+   GitHub proxy refuses it with 403 and auto mode refuses it even earlier (spec cloud-netwerkvorm, F13, F14 and OV-13). There
+   the repo setting `delete_branch_on_merge` cleans up the branch at the merge; if it still exists anyway, report that in the
+   final report, and the owner deletes it on GitHub.
+7. Final report: what was cleaned up (local branch, remote branch, worktree), which remote branch was left in place, and the SHA of HEAD after step 3 (in the cloud: after moving it forward).
+   Fixed closing line, also when the answer is "nothing": "What must change in the spec template, the golden path or a check
+   so that the next feature does not pay for this again?"
+8. Lesson (ADR 0059): Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm meting),
+   blocking review finding (`Leerpunt: ja`), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following
+   the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app:
+   a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".
+   Before filing, first reconcile (ADR 0101 point 6): search the open lessons the work touches, with keywords from
+   the touched paths and rules: `gh issue list --repo <repo> --label leerpunt --state open --search <trefwoord>`, not the whole
+   list. In the cloud `gh issue` does not work (GraphQL): in the template you use the recipe rows "Leerpunten zoeken" and
+   "Issue bekijken" there (`gh api`, also for the target check below); in an app cloud session `{owner}/{repo}` points to the app,
+   so you report that the reconciliation was not possible, leave it to the owner and write nothing to a lesson. The same search already belongs before opening the PR (CI loop step 1). Per touched lesson one outcome: `opgelost`
+   (already handled in the PR with `Closes #<nr>` and `## Leerpunt`; GitHub closed it at the merge; without evidence only a
+   comment; only in the template, in an app a workaround is `deels`), `deels` (comment `deels: <wat gedaan is>; open: <wat nog moet>` with the PR, if needed the body
+   shortened to what remains) or `zelfde les opnieuw` (comment with the new reproduction, no new issue). Closing line per
+   lesson: the outcome, or "no open lesson touched".
+   Updating and closing (ADR 0101): before every write action the target check `gh issue view <nr> --repo <repo> --json labels,state,url`;
+   no label `leerpunt`, then stop (issues and PRs share numbers). Only these forms, with `--repo` directly after the action (otherwise
+   a question): `gh issue comment --repo <repo> <nr> --body-file <bestand>`, `gh issue edit --repo <repo> <nr> --title <titel>
+   --body-file <bestand>` (title or body) and, for a duplicate, first `gh issue comment` with `duplicaat van #<nr>` and then
+   `gh issue close --repo <repo> <nr> --duplicate-of <nr>`. Outcome `opgelost op main` (ADR 0109): if the fix is already on
+   `main` without `Closes #<nr>`, then after the target check first `gh issue comment --repo <repo> <nr> --body-file <bestand>` with
+   `opgelost: <verwijzingen>`, a comma-separated list of `#<nr>` (PR merged to main), commit SHA on main or
+   `ADR <nnnn>` (accepted), and then `gh issue close --repo <repo> <nr> --reason completed`.
+   Every reference must be valid; if one is invalid or not yet on main, do not close but `deels`.
+   No labels via gh (R-ROL-08). Closing as not planned, declaring outdated and reopening are done by the owner.
+   Also ask (ADR 0081): did a step, check, hook or instruction in this session cost noticeable time, rounds or tokens without catching
+   anything, or did you read code that could be much shorter or faster with equal behaviour? Then a lesson with place
+   `Schrappen of vereenvoudigen` and an `Onderbouwing` with the lines `Meting:`, `Overname:` and `Terugval:`.
+   The repo is `template.repository` from `.claude/gates.json`, in the template and in an app, just as in the role gate (spec
+   template-repo); exactly one `--label leerpunt`, no other form (otherwise the role gate asks).
+   Title `Leerpunt: <soort>: <één zin>`; body in the order of `.github/ISSUE_TEMPLATE/leerpunt.yml`, without app code, app data or secrets:
 
    ```text
    ### Soort
@@ -160,20 +160,20 @@ tijdelijk). Stap 1, 2, 6, 7 en 8 gelden wel.
    <eerder: #nnn bij een terugkerende fout, anders leeg>
    ```
 
-   Zet de body in een tijdelijk bestand en geef het mee met `--body-file`: backticks of `$(` in het commando zelf geven een vraag.
-   Bestaat het label nog niet, dan meld je dat; het label maakt de eigenaar. Triage en oppakken zijn van de eigenaar.
-   Cloud, waar `gh` niet kan schrijven (ADR 0078 punt 4, ADR 0101 punt 5): de MCP-tool voor issues (aanmaken, comment, bijwerken),
-   alleen naar `template.repository`: aanmaken met label `leerpunt` en dezelfde titel en body, en na de doelcheck dezelfde
-   acties als hierboven (comment, titel en body, sluiten met `state_reason` `completed` na de opgelost-comment of `duplicate`)
-   plus labels zetten of weghalen, nooit `leerpunt`, `leerpunt-onvolledig` of `leerpunt-zonder-bewijs`; nooit `not_planned`
-   en nooit heropenen. Geen andere MCP-schrijfactie. Elke MCP-schrijfactie is een toestemmingsprompt voor de eigenaar:
-   zonder meekijker staat deze route stil.
-   Sluit een PR een leerpunt (sluitwoord of koppeling), dan krijgt de beschrijving de sectie `## Leerpunt` met per issue
-   `- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>`; de job `leerpunt-bewijs` draait die test rood op
-   de basis en groen op de head. Bij een integratie- of e2e-test: `bewijs geen test: <reden>`, en dan merget de eigenaar.
-   Bij een teksttrede (ADR 0107; recept `docs/operations/gedragsbaseline.md`):
-   `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)` met een blok
-   `### Scenario #<nr>`, of `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>`; de eigenaar merget.
-   Bij `trede Schrappen of vereenvoudigen`: `bewijs meting: <voor> → <na> (<bron>)` met getallen, het issue heeft die plek,
-   de bestaande tests blijven groen en de eigenaar merget.
-   Sluit de sessie af met de vaste zin "Werkstraat schoon; begin een nieuwe sessie voor nieuw werk." (eigenaarbesluit 26-11-2026, leerpunt #560)
+   Put the body in a temporary file and pass it with `--body-file`: backticks or `$(` in the command itself raise a question.
+   If the label does not exist yet, report that; the owner creates the label. Triage and pickup belong to the owner.
+   Cloud, where `gh` cannot write (ADR 0078 point 4, ADR 0101 point 5): the MCP tool for issues (create, comment, update),
+   only to `template.repository`: create with label `leerpunt` and the same title and body, and after the target check the same
+   actions as above (comment, title and body, close with `state_reason` `completed` after the `opgelost:` comment or `duplicate`)
+   plus setting or removing labels, never `leerpunt`, `leerpunt-onvolledig` or `leerpunt-zonder-bewijs`; never `not_planned`
+   and never reopen. No other MCP write action. Every MCP write action is a permission prompt for the owner:
+   without someone watching, this route stands still.
+   If a PR closes a lesson (closing keyword or link), the description gets the section `## Leerpunt` with per issue
+   `- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>`; the job `leerpunt-bewijs` runs that test red on
+   the base and green on the head. For an integration or e2e test: `bewijs geen test: <reden>`, and then the owner merges.
+   For a text rung (`trede Skill`, `Padregel` or `AGENTS.md`; ADR 0107; recipe `docs/operations/gedragsbaseline.md`):
+   `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)` with a block
+   `### Scenario #<nr>`, or `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>`; the owner merges.
+   For `trede Schrappen of vereenvoudigen`: `bewijs meting: <voor> → <na> (<bron>)` with numbers, the issue has that place,
+   the existing tests stay green and the owner merges.
+   Close the session with the fixed sentence "Workflow clean; start a new session for new work." (owner decision 26-11-2026, lesson #560)

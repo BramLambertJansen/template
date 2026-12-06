@@ -79,8 +79,8 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt de bestaande vo
   - `eerder` (regel, optioneel), label `Eerder`, uitleg: `Bij een terugkerende fout: eerder: #nnn. Anders leeg.`
 - Via de CLI gebruikt de agent dezelfde opbouw als GitHub een ingevuld formulier weergeeft: per veld `### <label>` met de
   waarde eronder, in de volgorde hierboven. Titel: `Leerpunt: <soort>: <één zin>`.
-- Slotstap in `opleveren` (na de bestaande slotregel), letterlijk: `Loop de signaalmomenten van deze sessie af: slotvraag, derde CI-ronde, eigenaarcorrectie (pnpm meting), blokkerende reviewbevinding (Leerpunt: ja), tweede mislukte correctiepoging. Per les: Leerpunt? Generiek: dien het in volgens het sjabloon leerpunt (gh issue create naar template.repository met --label leerpunt) en meld alleen het issuenummer (#<nr>), niet de tekst. Alleen voor deze app: een padregel, spec of ADR (`docs/specs/`, `docs/adr/`) in de app, geen issue. Niets: zeg "geen leerpunt".`
-- Laatste regel van `opleveren` (einde van stap 8), letterlijk: `Werkstraat schoon; begin een nieuwe sessie voor nieuw werk.` (eigenaarbesluit 26-11-2026, leerpunt #560).
+- Slotstap in `opleveren` (na de bestaande slotregel), letterlijk: `Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm meting), blocking review finding (Leerpunt: ja), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app: a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".`
+- Laatste regel van `opleveren` (einde van stap 8), letterlijk: `Workflow clean; start a new session for new work.` (eigenaarbesluit 26-11-2026, leerpunt #560).
 - Reviewer, per blokkerende bevinding de regel: `Leerpunt: ja (<soort>)` of `Leerpunt: nee`.
 - Focusvolgorde en toetsenbord: n.v.t. — geen eigen UI.
 

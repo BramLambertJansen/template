@@ -13,7 +13,8 @@ const framework = lees('docs/framework.md');
 
 /** Stap 8 van `opleveren` tot de volgende genummerde stap of kop. */
 function stap8(tekst: string): string {
-  const start = tekst.search(/^8\. Leerpunt/m);
+  // GEWIJZIGD (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
+  const start = tekst.search(/^8\. Lesson/m);
   if (start === -1) return '';
   const rest = tekst.slice(start);
   const einde = rest.slice(1).search(/^(\d+\.|#+) /m);
@@ -51,9 +52,13 @@ describe('gedragsbaseline/AC-7 regelvormen en scenarioblok in sjabloon en skill'
         recognizes: [
           'Bij Skill, Padregel, AGENTS.md of een integratie- of e2e-test (noem die in de reden):\n`bewijs geen test: <reden>`',
           'Alleen bij Skill, Padregel, AGENTS.md of een integratie- of e2e-test: `bewijs geen test: <reden>`',
+          // GEWIJZIGD (english-conversion-rulebook/AC-18): English samples beside the Dutch ones.
+          'For Skill, Padregel, AGENTS.md or an integration or e2e test (name it in the reason):\n`bewijs geen test: <reden>`',
+          'Only for Skill, Padregel, AGENTS.md or an integration or e2e test: `bewijs geen test: <reden>`',
         ],
         allows: [
           'Bij een integratie- of e2e-test (noem die in de reden): `bewijs geen test: <reden>`',
+          'For an integration or e2e test (name it in the reason): `bewijs geen test: <reden>`',
           'Skill, Padregel of AGENTS.md: `bewijs baseline: zonder 1/3, met 3/3 (opus)`; integratie: `bewijs geen test: x`',
         ],
       });

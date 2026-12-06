@@ -7,7 +7,7 @@ Herzien: 2026-11-23: bij de bouw (eigenaar, 23 november 2026). Punt 2: sluiten a
 PR niet sluit, dus een opgelost leerpunt sluit GitHub zelf via `Closes #<nr>`. Punt 3 (bewijs zonder sluitwoord) vervalt
 daarmee. Punt 1 en 5: lokaal geen labels; R-ROL-08 weigert `gh issue edit` met een label-optie voor elke rol en blijft
 ongewijzigd; labels alleen via de MCP-issuetool in de cloud, na de doelcheck. Punt 6: de zoektocht en de uitkomst
-`opgelost` horen vóór het openen van de PR (CI-lus stap 1 van `opleveren`), want stap 8 draait na de merge
+`opgelost` horen vóór het openen van de PR (CI loop until green stap 1 van `opleveren`), want stap 8 draait na de merge
 Herzien: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 2, 4 en 5: de hoofdsessie mag een
 leerpunt ook sluiten als completed, na de doelcheck en een comment `opgelost: <verwijzing>` naar een gemergde PR, een SHA of
 een geaccepteerd ADR op main; lokaal via `gh issue close <nr> --reason completed`, in de cloud via de MCP-issuetool
@@ -17,6 +17,8 @@ is aangemeld als het GitHub-account dat aan Claude gekoppeld is (`get_me`), en d
 `leerpunt-zonder-bewijs`. Besluit van de eigenaar (24 november 2026): niet elke auteur met schrijfrecht telt, alleen de
 accounts van de eigenaar in `leerpunt.accounts` van `.claude/gates.json`, op vast GitHub-id (BramLambertJansen 282014853, privé; Jan-Bramsen 194213038, werk);
 dat geldt voor `achterhaald:`, `duplicaat van #<nr>` en `opgelost:` (spec leerlus-bewijs AC-22)
+Herzien: 2026-12-06: references to the translated heading "CI loop until green" of `opleveren` and to its English closing
+line "no open lesson touched" updated; no change in decision
 
 Wijzigt [0078](0078-leerlus-met-bewijs.md) punt 4 en 5 en [0059](0059-leerlus-van-app-naar-template.md) voor zover dat alleen
 `gh issue create` toestaat; vult R-WERK-13, R-ROL-07, R-ROL-12 en R-SEC-09 aan. Drempel: A3 (een uitzondering op "MCP alleen
@@ -58,7 +60,7 @@ openstaat.
    want het rolhek geeft zelf geen allow. In de cloud mag de hoofdsessie de MCP-issuetool voor dezelfde acties gebruiken,
    plus labels zetten volgens punt 1; de doelcheck uit punt 4 is daar de enige inhoudelijke rem, en het rolhek vraagt per
    MCP-schrijfactie. Subagents schrijven geen issues (ongewijzigd).
-6. **Afstemmen.** Vóór het openen van de PR (`opleveren` CI-lus stap 1) en opnieuw vóór een nieuw leerpunt (stap 8, na de
+6. **Afstemmen.** Vóór het openen van de PR (`opleveren` CI loop until green stap 1) en opnieuw vóór een nieuw leerpunt (stap 8, na de
    merge) zoekt de hoofdsessie de open leerpunten die het werk van de sessie raakt: `gh issue list --repo <repo> --label leerpunt --state open --search <trefwoord>`, met
    trefwoorden uit de geraakte paden en regels, niet de hele lijst (R-DOC-09). Per geraakt leerpunt:
    - **opgelost**: vóór het openen krijgt de PR `Closes #<nr>` en de sectie `## Leerpunt` met bewijs (0078 punt 1); zonder
@@ -67,7 +69,7 @@ openstaat.
    - **deels opgelost**: een comment `deels: <wat gedaan is>; open: <wat nog moet>` met de PR, en zo nodig de body bijgewerkt
      zodat hij alleen het resterende beschrijft;
    - **zelfde les opnieuw**: een comment met de nieuwe reproductie op het bestaande leerpunt in plaats van een nieuw issue.
-   De slotregel van stap 8 noemt per geraakt leerpunt welke van de drie het werd, of "geen open leerpunt geraakt".
+   De slotregel van stap 8 noemt per geraakt leerpunt welke van de drie het werd, of "no open lesson touched".
 
 ## Alternatieven
 

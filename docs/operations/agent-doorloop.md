@@ -132,7 +132,7 @@ en zet je die na een merge vooruit met de receptrij "Nieuw werk na een merge op 
 onderwerp alleen met toestemming van de eigenaar (afspraak; de opgegeven branch is die waarvan de PR komt); die branch
 begint met de vorm hierboven. Elke wissel naar een andere branch volgt
 "Branchwissels in een sandbox": de sandbox kan `.claude/skills/` niet schrijven. Opruimen in de cloud: skill
-`opleveren`, Opruimen.
+`opleveren`, Cleanup.
 
 **Agentsessie in Claude Code: hoofdcheckout of worktree (#553).** Git werkt weer in de hoofdcheckout: `./.git/commondir`
 staat niet meer in `denyWrite` (ADR 0083 punt 1; `.claude/settings.json`, `sandbox.filesystem.denyWrite`). De startvorm

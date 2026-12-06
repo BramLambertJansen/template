@@ -35,6 +35,10 @@ n.v.t. — geen database.
 
 n.v.t. — geen HTTP-route.
 
+## Koppeling
+
+n.v.t. — no external service.
+
 ## Kopieer de vorm van
 
 n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vormen:
@@ -164,14 +168,13 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
   `test/scripts/leerpunt-duplicaat.test.ts` (nieuw), `test/scripts/leerpunt-doel-ontbreekt.test.ts` (nieuw)
 - **leerlus-bewijs/AC-14** — De skill `opleveren` stap 8 noemt vóór het indienen de zoektocht naar geraakte open leerpunten
   (`gh issue list … --label leerpunt --state open --search`) en per geraakt leerpunt de drie uitkomsten `opgelost` (via
-  `Closes #<nr>` en `## Leerpunt`, al in de PR), `deels` en `zelfde les opnieuw`, met de slotregel "geen open leerpunt geraakt"; de
+  `Closes #<nr>` en `## Leerpunt`, al in de PR), `deels` en `zelfde les opnieuw`, met de slotregel "no open lesson touched"; de
   doelcheck vóór elke schrijfactie (`gh issue view <nr> … --json labels`); de drie gh-vormen in de vorm uit AC-12; bij een
   duplicaat eerst `gh issue comment` met `duplicaat van #<nr>` en daarna `gh issue close --duplicate-of`; en in de cloud de
   MCP-issuetool voor dezelfde acties plus labels, nooit `leerpunt`, `leerpunt-onvolledig` of `leerpunt-zonder-bewijs`. Omdat
-  stap 8 na de merge draait, noemt ook CI-lus stap 1 de zoektocht vóór het openen van de PR, met `Closes #<nr>` en
+  stap 8 na de merge draait, noemt ook CI loop until green stap 1 de zoektocht vóór het openen van de PR, met `Closes #<nr>` en
   `## Leerpunt` voor een opgelost leerpunt, alleen in de template: in een app nooit een sluitwoord (`#<nr>` wijst daar
   naar een app-issue), de uitkomst is `deels` of een comment (ADR 0101 punt 6, Herzien). Toets: `test/rails/leerpunt-bijwerken-docs.test.ts`
-  (nieuw)
 - **leerlus-bewijs/AC-15** — Gewijzigd door ADR 0109 (AC-21): in `AGENTS.md` staat "sluiten" in plaats van "sluiten als
   duplicaat"; de verwijzing naar 0101 blijft. Verder ongewijzigd: `docs/framework.md` R-WERK-13, R-ROL-07, R-ROL-12 en R-SEC-09 en `AGENTS.md` (regel over externe
   diensten) noemen bijwerken en sluiten als duplicaat met ADR 0101; `docs/nieuwe-app.md` noemt de drie nieuwe allow-regels
@@ -322,7 +325,7 @@ ADR 0101, risicowerk (rolhek): de tester schrijft vóór de bouw, rood op assert
 - `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (nieuw) — AC-11, tabel per vorm, rol en reden.
 - `test/rails/leerpunt-bijwerken-settings.test.ts` (nieuw) — AC-12, met negatieve rijen.
 - `test/scripts/leerpunt-duplicaat.test.ts` (nieuw) — AC-13, tabel met issues, comments, sluitredenen en doelen.
-- `test/rails/leerpunt-bijwerken-docs.test.ts` (nieuw) — AC-14 en AC-15.
+- `test/rails/leerpunt-bijwerken-docs.test.ts` — AC-14 en AC-15.
 
 ADR 0109, risicowerk (rolhek): de tester schrijft vóór de bouw, rood op asserties:
 

@@ -59,9 +59,11 @@ describe('meting-stuurt/AC-3: workflow, skill en rolhek', () => {
     const skill = lees('.claude/skills/opleveren/SKILL.md');
     const tools = /^allowed-tools: (.+)$/m.exec(skill)?.[1] ?? '';
     expect(tools.split(', ')).toEqual(expect.arrayContaining(['Bash(pnpm leespad)', 'Bash(pnpm leespad *)']));
-    const lus = skill.slice(skill.indexOf('## CI-lus tot groen'), skill.indexOf('## Mergen'));
-    expect(lus).toMatch(/`pnpm meting --trend` en `pnpm leespad`/);
-    expect(lus).toMatch(/"let op"-regel[^]*PR-beschrijving/);
+    // GEWIJZIGD (english-conversion-rulebook/AC-18): the skill headings and step 8 are English; was '## CI-lus tot groen',
+    // '## Mergen', /`pnpm meting --trend` en `pnpm leespad`/ and /"let op"-regel[^]*PR-beschrijving/.
+    const lus = skill.slice(skill.indexOf('## CI loop until green'), skill.indexOf('## Merging'));
+    expect(lus).toMatch(/`pnpm meting --trend` and `pnpm leespad`/);
+    expect(lus).toMatch(/"let op" line[^]*PR description/);
   });
 
   const ctx = {
