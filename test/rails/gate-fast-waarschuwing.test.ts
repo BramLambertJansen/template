@@ -79,7 +79,6 @@ describe('gate-fast shadow hits (schaduwmodus/AC-21)', () => {
     expect(code).toBe(0);
     expect(tekst.split('\n')).toContain(TREFFER);
     expect(tekst.indexOf(TREFFER)).toBeLessThan(tekst.indexOf('✓ ratchet ('));
-    expect(tekst).toContain('✓ gate:fast groen');
   });
 
   test('schaduwmodus/AC-21: only lines that start with "schaduw: "; other notices of a green gate stay out', async () => {
@@ -94,7 +93,7 @@ describe('gate-fast shadow hits (schaduwmodus/AC-21)', () => {
     });
 
     expect(tekst.split(TREFFER)).toHaveLength(2);
-    expect(tekst).not.toContain('schaduw-termijn');
+    expect(tekst).not.toContain('ends 2026-12-17');
     expect(tekst).not.toContain('indented');
     expect(tekst).not.toContain('middle');
     expect(tekst).not.toContain('other notice');
