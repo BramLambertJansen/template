@@ -993,15 +993,15 @@ spec in the setup session. An answer "klaar" to the previous owner task is no ta
 
 ## Naslag: dagelijks werken
 
-Moved to [app-naslag.md](app-naslag.md#naslag-dagelijks-werken): starting, checking and stopping after the setup.
+Moved to [app-naslag.md](app-naslag.md#reference-daily-work): starting, checking and stopping after the setup.
 
 ## Eigen agentinstructies van de app
 
-Moved to [app-naslag.md](app-naslag.md#eigen-agentinstructies-van-de-app): what belongs in `docs/app.md` and who keeps it up to date.
+Moved to [app-naslag.md](app-naslag.md#the-apps-own-agent-instructions): what belongs in `docs/app.md` and who keeps it up to date.
 
 ## Een eigen beschermd pad
 
-Moved to [app-naslag.md](app-naslag.md#een-eigen-beschermd-pad): protecting your own paths in `.claude/gates.app.json`.
+Moved to [app-naslag.md](app-naslag.md#a-protected-path-of-your-own): protecting your own paths in `.claude/gates.app.json`.
 
 ## Een template-update binnenhalen
 
