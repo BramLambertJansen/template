@@ -177,7 +177,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel B: `docs/framework.md` and `.claude/rules/*.md` together.
 - [ ] Deel C: `AGENTS.md` and `CLAUDE.md`.
 - [ ] Deel D: `docs/dod.md`.
-- [ ] Deel E: `.claude/agents/*.md`.
+- [x] Deel E: `.claude/agents/*.md` (`test/docs/rulebook-english.test.ts`, `test/hooks/agents.test.ts`).
 - [ ] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
       `ontwerp-overnemen`, `security-review` and `spec`.
 - [ ] Deel G: the skill `opleveren`.

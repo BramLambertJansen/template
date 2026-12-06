@@ -380,14 +380,17 @@ Deel E — agents
   `recognizes` and `allows` samples. Deel E splits the shared loop of `test/rails/spec-koppen.test.ts:452` into one
   test per file (`architect.md` in deel E, `.claude/skills/spec/SKILL.md` in deel F), so deel F runs in parallel. Each
   changed heading assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples.
+  The English `reviewer.md` names `risk class` and stays within the 3900-byte cap of the review checklists test (owner
+  decision 2026-12-06: shorten the text, keep the cap).
   Toets: `test/hooks/agents.test.ts`, `test/hooks/agent-budget.test.ts`, `test/hooks/agent-teksten.test.ts`,
   `test/hooks/agent-teksten-ac-samen.test.ts`, `test/hooks/developer-skillrouter.test.ts`,
   `test/hooks/rolhek-testakkoord-melding.test.ts`, `test/rails/reviewer-ux-modus.test.ts`,
-  `test/rails/spec-en-bouw.test.ts`, `test/scripts/reviewpakket.test.ts`, `test/rails/spec-koppen.test.ts`
+  `test/rails/spec-en-bouw.test.ts`, `test/scripts/reviewpakket.test.ts`, `test/rails/spec-koppen.test.ts`,
+  `test/rails/review-checklists.test.ts`
 - **english-conversion-rulebook/AC-15** — Given `.claude/agents/*.md` at the head, when the language test runs, then
   the detector classes as Dutch only their verbatim units (frontmatter `name:`, `## Bevindingen`, `Runnerbewijs:`,
   `Geen blokkerende bevindingen`, spec-template heading names, quoted Dutch section names). Toets:
-  `test/docs/rulebook-english.test.ts` (nieuw)
+  `test/docs/rulebook-english.test.ts`
 
 Deel F — skills except `opleveren`
 
@@ -459,8 +462,9 @@ Deel G — skill `opleveren`
     `test/rails/gedragsbaseline.test.ts:83-88`, `test/rails/check-docs-mapindeling.test.ts`.
   - deel C: none found; `CLAUDE.md` keeps `@docs/app.md` (check-docs rule 13).
   - deel D: `test/rails/vereiste-checks.test.ts` (:241-267).
-  - deel E: `test/hooks/agents.test.ts` (:37), `test/hooks/agent-budget.test.ts` (:77-100),
-    `test/hooks/agent-teksten.test.ts` (:36-37), `test/hooks/agent-teksten-ac-samen.test.ts` (:26, :31),
+  - deel E: `test/hooks/agents.test.ts` (:37), `test/hooks/agent-budget.test.ts` (:82-104),
+    `test/hooks/agent-teksten.test.ts` (:36-37, :45-47), `test/hooks/agent-teksten-ac-samen.test.ts` (:26, :31),
+    `test/rails/review-checklists.test.ts` (:57-61: `risk class` and the 3900-byte cap),
     `test/hooks/developer-skillrouter.test.ts` (:7, :62-69), `test/hooks/rolhek-testakkoord-melding.test.ts` (:106-110),
     `test/rails/reviewer-ux-modus.test.ts` (:19-49), `test/rails/spec-en-bouw.test.ts` (:53-59),
     `test/scripts/reviewpakket.test.ts` (:269-271), `test/rails/spec-koppen.test.ts` (splits the shared loop at :452

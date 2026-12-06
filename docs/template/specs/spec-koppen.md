@@ -71,9 +71,10 @@ volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
 - **spec-koppen/AC-5** — De lijsten `KOPPEN_VOL` en `KOPPEN_MINI` die `scripts/kit/check-docs.mjs` exporteert, zijn precies
   de `## `-koppen van `docs/specs/_template.md` en `scripts/kit/templates/spec.md.tmpl` (vol) en van `docs/specs/_mini.md`
   (mini), als verzameling (de volgorde mag verschillen); geen van die drie sjablonen bevat het woord "weglaten" of een
-  zin met "laat" gevolgd door "weg", en elk noemt "n.v.t. — reden". Ook `.claude/agents/architect.md` en
-  `.claude/skills/spec/SKILL.md`, die de regel herhalen, noemen "n.v.t. — reden" en bevatten "weglaten" alleen als
-  "nooit weglaten" en geen zin met "laat" gevolgd door "weg". Toets: `test/rails/spec-koppen.test.ts`
+  zin met "laat" gevolgd door "weg", en elk noemt "n.v.t. — reden". Ook `.claude/skills/spec/SKILL.md`, die de regel
+  herhaalt, noemt "n.v.t. — reden" en bevat "weglaten" alleen als "nooit weglaten" en geen zin met "laat" gevolgd door
+  "weg". `.claude/agents/architect.md` (Engels, english-conversion-rulebook/AC-14) noemt "n/a — reason", bevat "omit"
+  alleen als "never omit" en geen zin met "leave" gevolgd door "out". Toets: `test/rails/spec-koppen.test.ts`
 
 ## Randgevallen
 

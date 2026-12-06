@@ -19,7 +19,7 @@ juiste skill, de reviewer krijgt zijn invoer in één bestand, en `pnpm meting` 
 - **Developer en tester:** krijgen geen Agent-tool en geen `mcp__*` meer (punt 1c). De developer laadt per stap de skill uit
   de router (punt 1b).
 - **Reviewer:** leest het reviewpakket in plaats van losse `git log`/`git diff`-aanroepen. Hij rapporteert na hooguit 25
-  toolcalls (punt 1c), en toetst deze spec in spec-modus vóór de bouw van PR-1.
+  toolcalls (punt 1c), en toetst deze spec in Spec review mode vóór de bouw van PR-1.
 - **Architect:** schrijft het spec- of ADR-bestand na hooguit 15 toolcalls, eerst als skelet (punt 1c).
 - **Docs:** krijgt geen Agent-tool (OV-3).
 - **Eigenaar:** keurt elke PR goed. Elke PR raakt een beschermd pad, zie Raakt ook. De merge van PR-1 is het besluit over
@@ -42,6 +42,18 @@ weg bij de AC's die hij bouwt. PR-5 zette `status: gebouwd` (ADR 0095; sinds ADR
 
 De punten hangen niet van elkaar af. De volgorde zet de meting eerst, zodat de nulmeting en elke volgende PR in dezelfde maat
 geteld worden (OV-6).
+
+## Datawijzigingen (met grants)
+
+n.v.t. — de spec wijzigt agentinstructies en meetscripts, geen tabel of grant.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route en geen foutcode.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
 
 ## Kopieer de vorm van
 
@@ -75,9 +87,9 @@ Teksten, letterlijk:
 
 **Punt 1b**
 
-`.claude/agents/developer.md` krijgt na punt 2 de kop `## Welke skill je laadt` met deze inleiding en tabel:
+`.claude/agents/developer.md` krijgt na punt 2 de kop `## Which skill you load` met deze inleiding en tabel:
 
-`Laad de skill vóór de stap. Zonder Skill-tool lees je .claude/skills/<naam>/SKILL.md en draai je de feitenregel daarin zelf.`
+`Load the skill before the step. Without the Skill tool you read .claude/skills/<naam>/SKILL.md and run the facts line in it yourself.`
 
 | Stap | Skill |
 |---|---|
@@ -88,7 +100,7 @@ Teksten, letterlijk:
 | koppeling met een externe dienst | `nieuwe-koppeling` |
 | ontwerp, huisstijl of thema overnemen | `ontwerp-overnemen` |
 
-Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Nooit pushen, mergen of rebasen; dat doet de hoofdsessie.`
+Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Never push, merge or rebase; the main session does that.`
 
 **Punt 1c**
 
@@ -98,11 +110,11 @@ Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Nooit pushen, mergen of rebasen; 
   vervallen in `reviewer.md` drie dubbelingen: "eerste review volledig, daarna het verschil" (staat in de werkwijze van
   `docs/operations/review-checklists.md`), de opsomming `| head`, `| wc` en `git -C` (het rolhek staat ze toe en noemt ze in
   zijn weigermeldingen, `LEZER_MELDING` en `WERKMAP_MELDING` in `rails/hooks/lib/rolhek.mjs`) en "Geen stijl." in de
-  spec-reviewmodus. De afsluiting onder `## Bevindingen` blijft in `## Rapport`. PR-5 zet "Geen stijl." terug (in een
+  spec-reviewmodus. De afsluiting onder `## Bevindingen` blijft in `## Report`. PR-5 zet "No style." terug (in een
   spec-review gaat het om proza, waar geen lint over gaat) en haalt daarvoor de codeverwijzing naar `uxScreenshot` uit de
   UX-modus weg (de hoofdsessie geeft de paden van de screenshots mee, spec `ontwerp-overnemen`).
 - `.claude/agents/architect.md`, direct na de eerste alinea:
-  `Budget: schrijf het spec- of ADR-bestand na hooguit 15 toolcalls, eerst als skelet (frontmatter en de koppen uit het sjabloon), en vul het daarna in. Lees alleen wat de opdracht raakt.`
+  `Budget: write the spec or ADR file after at most 15 tool calls, first as a skeleton (frontmatter and the headings from the template), and fill it in after that. Read only what the task touches.`
 - Frontmatter van developer, tester en docs: `disallowedTools: Agent, mcp__*`.
 
 **Punt 1d**
@@ -188,11 +200,11 @@ Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Nooit pushen, mergen of rebasen; 
 **PR-3: punt 1b**
 
 - **agents-leveren/AC-9** — Gegeven `.claude/agents/developer.md`, wanneer de toets hem leest, dan staat onder
-  `## Welke skill je laadt` een tabelrij voor elke skill in `.claude/skills/` behalve `spec`, `opleveren` en
+  `## Which skill you load` een tabelrij voor elke skill in `.claude/skills/` behalve `spec`, `opleveren` en
   `security-review`. Elke skillnaam in die tabel bestaat als map in `.claude/skills/`. Een nieuwe skillmap die niet in de tabel
   en niet in die drie uitzonderingen staat, maakt de toets rood. Toets: `test/hooks/developer-skillrouter.test.ts`
 - **agents-leveren/AC-10** — Gegeven `.claude/agents/developer.md`, wanneer de toets hem leest, dan bevat hij niet
-  `Regels uit AGENTS.md`, `geen casts` of `eslint-disable`, en noemt punt 5 `pushen`, `mergen` en `hoofdsessie` (R-TEST-02:
+  `Regels uit AGENTS.md`, `Rules from AGENTS.md`, `geen casts`, `no casts` of `eslint-disable`, en noemt punt 5 `push`, `merge` en `main session` (R-TEST-02:
   structuur, geen hele zin).
   Toets: `test/hooks/developer-skillrouter.test.ts`
 
@@ -203,11 +215,11 @@ Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Nooit pushen, mergen of rebasen; 
   `Agent` als `mcp__*`. Op de huidige `main` faalt de toets voor developer (geen van beide), tester en docs (geen `Agent`).
   Toets: `test/hooks/agent-budget.test.ts`
 - **agents-leveren/AC-12** — Gegeven `.claude/agents/reviewer.md`, wanneer de toets hem leest, dan staat vóór de eerste
-  genummerde stap een alinea die met `Budget:` begint en `25 toolcalls`, `skelet` en `niet getoetst` noemt, en de eigen sectie `## Rapport`
+  genummerde stap een alinea die met `Budget:` begint en `25 tool calls`, `skeleton` en `not checked` noemt, en de eigen sectie `## Report`
   noemt `## Bevindingen` (een vermelding elders telt niet). De toets kijkt naar die structuur, niet naar de hele zin
   (R-TEST-02). Toets: `test/hooks/agent-budget.test.ts`
 - **agents-leveren/AC-13** — Gegeven `.claude/agents/architect.md`, wanneer de toets hem leest, dan staat vóór de eerste
-  genummerde stap een alinea die met `Budget:` begint en `15 toolcalls`, `skelet` en `sjabloon` noemt (R-TEST-02: structuur, geen hele
+  genummerde stap een alinea die met `Budget:` begint en `15 tool calls`, `skeleton` en `template` noemt (R-TEST-02: structuur, geen hele
   zin). Toets: `test/hooks/agent-budget.test.ts`
 
 **PR-5: punt 1d**

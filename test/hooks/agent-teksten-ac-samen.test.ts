@@ -21,13 +21,15 @@ describe("leerpunt #1081: AC's die samen gelden over dezelfde uitvoer", () => {
     expect(heeftRegel(regels.join('\n'), ['#1081', 'uitzondering', 'id van die AC'])).toBe(true);
   });
 
-  test('leerpunt #1081 tester punt 2 beperkt een verbod tot het object van de AC en legt afwezigheidsasserties naast elkaar', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; the same key words in English.
+  test('leerpunt #1081 english-conversion-rulebook/AC-14 tester punt 2 beperkt een verbod tot het object van de AC en legt afwezigheidsasserties naast elkaar', () => {
     const twee = punt(lees('.claude/agents/tester.md'), 2);
-    expect(heeftRegel(twee, ['#1081', 'object van die AC', 'afwezigheidsassertie', 'tegenspraak'])).toBe(true);
+    expect(heeftRegel(twee, ['#1081', 'object of that AC', 'absence assertion', 'contradiction'])).toBe(true);
   });
 
-  test('leerpunt #1081 reviewer punt 3 toetst de tests per AC en onderling', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; the same key words in English.
+  test('leerpunt #1081 english-conversion-rulebook/AC-14 reviewer punt 3 toetst de tests per AC en onderling', () => {
     const drie = punt(lees('.claude/agents/reviewer.md'), 3);
-    expect(heeftRegel(drie, ['#1081', 'onderling', 'dezelfde data'])).toBe(true);
+    expect(heeftRegel(drie, ['#1081', 'against each other', 'same data'])).toBe(true);
   });
 });
