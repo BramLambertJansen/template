@@ -178,7 +178,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
       `test/rails/opleveren-skill.test.ts`, `test/docs/cloud-pr-route.test.ts`, `test/docs/rulebook-english.test.ts`).
 - [ ] Deel C: `AGENTS.md` and `CLAUDE.md`.
 - [x] Deel D: `docs/dod.md` (`test/rails/vereiste-checks.test.ts`, `test/docs/rulebook-english.test.ts`).
-- [ ] Deel E: `.claude/agents/*.md`.
+- [x] Deel E: `.claude/agents/*.md` (`test/docs/rulebook-english.test.ts`, `test/hooks/agents.test.ts`).
 - [ ] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
       `ontwerp-overnemen`, `security-review` and `spec`.
 - [ ] Deel G: the skill `opleveren`.
