@@ -15,10 +15,11 @@ const heeftRegel = (tekst: string, delen: readonly string[]): boolean =>
   tekst.split('\n').some((regel) => delen.every((deel) => regel.includes(deel)));
 
 describe("leerpunt #1081: AC's die samen gelden over dezelfde uitvoer", () => {
-  test('leerpunt #1081 de afsluitcheck van de skill spec eist dat een verbod de uitzondering met AC-id noemt', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-16): the spec skill is English; the same key words in English.
+  test('leerpunt #1081 english-conversion-rulebook/AC-16 de afsluitcheck van de skill spec eist dat een verbod de uitzondering met AC-id noemt', () => {
     const spec = lees('.claude/skills/spec/SKILL.md');
     const regels = spec.split('\n').filter((regel) => regel.startsWith('   - '));
-    expect(heeftRegel(regels.join('\n'), ['#1081', 'uitzondering', 'id van die AC'])).toBe(true);
+    expect(heeftRegel(regels.join('\n'), ['#1081', 'exception', 'id of that AC'])).toBe(true);
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; the same key words in English.

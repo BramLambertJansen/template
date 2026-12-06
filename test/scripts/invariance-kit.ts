@@ -6,14 +6,18 @@
 // ------------------------------
 // scripts/kit/invariance-checks.mjs: pure check functions. Each takes the old and the new file text and returns a list
 // of differences (strings); an empty list is green. `file` is the repo path of the file (its extension decides JSX).
-//   testInventory(oldText, newText, { file })            A2. Differences `<metric>: <old> -> <new>`, metric one of
-//                                                        `tests`, `skips`, `describes`, `expects`. Counts only real
+//   testInventory(oldText, newText, { file })            A2. Only a LOSS is a difference (owner, 2026-12-06): a
+//                                                        difference `<metric>: <old> -> <new>` for `tests`, `describes`
+//                                                        or `expects` that dropped, or `skips` that rose. Counts only real
 //                                                        code (comments, strings, template text, regexes and JSX text
 //                                                        give none). `tests` = cases and `skips` = skips as
 //                                                        `rails/hooks/lib/testteller.mjs` counts them (`it.skip`,
 //                                                        `xit`, `test.todo`, `ctx.skip()` are skips; an `it.skip` is
 //                                                        not a case); `describes` = every `describe`/`suite` call;
-//                                                        `expects` = every `expect(` call. Any change is a difference.
+//                                                        `expects` = every `expect(` call. Growth is no difference.
+//   testInventoryGrowth(oldText, newText, { file })      The reverse of `testInventory`, same line format: `tests`,
+//                                                        `describes`, `expects` that rose and `skips` that dropped.
+//                                                        Loaded by `loadGrowthChecks`, not part of `loadChecks`.
 //   testInventoryCounts(text, { file })                  { tests, skips, describes, expects }. A test pins that
 //                                                        `tests` and `skips` equal testteller's `cases` and `skips`.
 //   tokenCompare(oldText, newText, { file, testNames? }) A4. Differences `tokens: <what changed>` for any change of the
@@ -58,6 +62,8 @@
 // kinds in one commit). Every line goes to stdout or stderr (the tests read both). <sha> is the 7-character abbreviated
 // SHA (`git rev-parse --short=7`), <file> the path at the head of the commit (the new path for a rename):
 //   `<sha> <file> <check>: <difference>`         check is `A2`, `A4`, `A5`, `B1` or `B2`
+//   `<sha> <file> A2 note: <metric>: <old> -> <new>`  a grown metric of a test file (stdout); a note, never red: it does
+//                                                     not change the exit code (owner, 2026-12-06)
 //   `<sha>: missing Invariance trailer`           only with --require-trailer (exit 1)
 //   `<sha>: unknown invariance kind "<kind>"`     exit 2
 //   `<sha>: one invariance kind per commit`       exit 2
@@ -95,6 +101,7 @@ export interface Counts {
 }
 export interface ChecksModule {
   testInventory: (oldText: string, newText: string, opts: { file: string }) => string[];
+  testInventoryGrowth: (oldText: string, newText: string, opts: { file: string }) => string[];
   testInventoryCounts: (text: string, opts: { file: string }) => Counts;
   tokenCompare: (oldText: string, newText: string, opts: { file: string; testNames?: boolean }) => string[];
   renameCompare: (oldText: string, newText: string, opts: { file: string; entries: RenameEntry[] }) => string[];
@@ -121,6 +128,15 @@ export async function loadChecks(): Promise<ChecksModule> {
   for (const name of CHECK_NAMES)
     expect(typeof mod[name], `invariance-checks.mjs does not export ${name}`).toBe('function');
   return unsafeCast<ChecksModule>(mod, 'shape checked above');
+}
+
+/** Like `loadChecks`, and also asserts the `testInventoryGrowth` export (kept apart so the other tests do not depend on it). */
+export async function loadGrowthChecks(): Promise<ChecksModule> {
+  const checks = await loadChecks();
+  expect(typeof checks.testInventoryGrowth, 'invariance-checks.mjs does not export testInventoryGrowth').toBe(
+    'function',
+  );
+  return checks;
 }
 
 /** Lines of a fixture file as the text of a source file. */

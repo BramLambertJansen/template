@@ -3,10 +3,18 @@
 // mechanical conversion commit is proven to change nothing but what its kind allows:
 //   comments → A4; test-names → A4 with test names as comments; rename → A5; docs → B1 and B2; paths → only pure
 //   renames (100 % similarity) of a `file` entry of .kit/rename-map.json; none → no content check.
-// A2 runs on every commit that touches a test file, whatever the trailer. A file type without a check under a kind with
+// A2 runs on every commit that touches a test file, whatever the trailer; only a loss is red, growth is a note that
+// never changes the exit code (AC-33, AC-34). A file type without a check under a kind with
 // a content check is red (fail closed). Exit 0 green, 1 differences, 2 usage error. A range CLI, not a ratchet module.
 import { spawnSync } from 'node:child_process';
-import { bucketCompare, renameCompare, structureCompare, testInventory, tokenCompare } from './invariance-checks.mjs';
+import {
+  bucketCompare,
+  renameCompare,
+  structureCompare,
+  testInventory,
+  testInventoryGrowth,
+  tokenCompare,
+} from './invariance-checks.mjs';
 import { readRenameMap } from './rename-map.mjs';
 
 export const KINDS = Object.freeze(['comments', 'rename', 'docs', 'test-names', 'paths', 'none']);
@@ -15,7 +23,7 @@ const TEST = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 
 /** @typedef {import('./rename-map.mjs').Entry} Entry */
 /** @typedef {{ status: string, from: string, to: string }} Change */
-/** @typedef {{ lines: string[], usage: boolean }} Report */
+/** @typedef {{ lines: string[], notes: string[], usage: boolean }} Report */
 
 /** @param {readonly string[]} args */
 function git(args) {
@@ -109,18 +117,23 @@ function pureMappedRename(change, entries) {
 }
 
 /**
- * The output lines of one file of one commit.
+ * The output lines of one file of one commit; A2 growth goes to `notes`, never to the lines.
  * @param {{ sha: string, short: string, kind: string | null, entries: readonly Entry[] }} commit
  * @param {Change} change
+ * @param {string[]} notes
  * @returns {string[]}
  */
-function fileLines({ sha, short, kind, entries }, change) {
+function fileLines({ sha, short, kind, entries }, change, notes) {
   const before = change.status.startsWith('A') ? '' : blob(`${sha}^`, change.from);
   const after = change.status.startsWith('D') ? '' : blob(sha, change.to);
   /** @type {string[]} */
   const lines = [];
-  if (TEST.test(change.to) && !change.status.startsWith('A'))
+  if (TEST.test(change.to) && !change.status.startsWith('A')) {
     lines.push(...testInventory(before, after, { file: change.to }).map((d) => `${short} ${change.to} A2: ${d}`));
+    notes.push(
+      ...testInventoryGrowth(before, after, { file: change.to }).map((d) => `${short} ${change.to} A2 note: ${d}`),
+    );
+  }
   // A test file renamed to a name the test runner no longer finds loses all its tests, whatever its content.
   else if (change.status.startsWith('R') && TEST.test(change.from))
     lines.push(`${short} ${change.to} A2: renamed out of test discovery (${change.from})`);
@@ -143,11 +156,13 @@ function parentCount(sha) {
 
 /**
  * The output of one commit: its lines, whether it is a usage error, and its kind (null without a trailer or for a merge).
+ * A2 notes go to `notes`.
  * @param {string} sha
  * @param {{ requireTrailer: boolean, entries: readonly Entry[] }} options
+ * @param {string[]} notes
  * @returns {{ lines: string[], usage: boolean, kind: string | null }}
  */
-function commitReport(sha, { requireTrailer, entries }) {
+function commitReport(sha, { requireTrailer, entries }, notes) {
   const short = sha.slice(0, 7);
   if (parentCount(sha) > 1) {
     const evil = mergeChangesFiles(sha);
@@ -159,12 +174,12 @@ function commitReport(sha, { requireTrailer, entries }) {
   const changed = changes(sha);
   if (changed === null) return { lines: [`check:invariance: cannot read the parent of ${short}`], usage: true, kind };
   const lines = kind === null && requireTrailer ? [`${short}: missing Invariance trailer`] : [];
-  for (const change of changed) lines.push(...fileLines({ sha, short, kind, entries }, change));
+  for (const change of changed) lines.push(...fileLines({ sha, short, kind, entries }, change, notes));
   return { lines, usage: false, kind };
 }
 
 /**
- * Checks a range; returns the output lines and whether a usage error occurred.
+ * Checks a range; returns the output lines, the A2 notes (never red) and whether a usage error occurred.
  * @param {string} range
  * @param {{ requireTrailer: boolean, oneKind: boolean, entries: readonly Entry[] }} options
  * @returns {Report}
@@ -172,20 +187,22 @@ function commitReport(sha, { requireTrailer, entries }) {
 export function checkRange(range, { requireTrailer, oneKind, entries }) {
   // First-parent only: the commits a merge brings in from the base are not this branch's work (AC-31).
   const list = git(['rev-list', '--first-parent', '--reverse', range]);
-  if (!list.ok) return { lines: [`check:invariance: cannot read range ${range}`], usage: true };
+  if (!list.ok) return { lines: [`check:invariance: cannot read range ${range}`], notes: [], usage: true };
   /** @type {string[]} */
   const lines = [];
+  /** @type {string[]} */
+  const notes = [];
   /** @type {string[]} */
   const kinds = [];
   let usage = false;
   for (const sha of list.out.split('\n').filter(Boolean)) {
-    const report = commitReport(sha, { requireTrailer, entries });
+    const report = commitReport(sha, { requireTrailer, entries }, notes);
     lines.push(...report.lines);
     usage ||= report.usage;
     if (report.kind !== null && report.kind !== 'none' && !kinds.includes(report.kind)) kinds.push(report.kind);
   }
   if (oneKind && kinds.length > 1) lines.push(`one invariance kind per PR: ${kinds.join(', ')}`);
-  return { lines, usage };
+  return { lines, notes, usage };
 }
 
 const OPTIONS = Object.freeze(['--require-trailer', '--one-kind']);
@@ -204,11 +221,12 @@ if (import.meta.main) {
     process.exitCode = 2;
   } else {
     const map = readRenameMap(process.cwd());
-    const { lines, usage } = checkRange(range, {
+    const { lines, notes, usage } = checkRange(range, {
       requireTrailer: args.includes('--require-trailer'),
       oneKind: args.includes('--one-kind'),
       entries: 'error' in map ? [] : map.entries,
     });
+    for (const note of notes) console.info(note);
     for (const line of lines) console.error(line);
     if (usage) process.exitCode = 2;
     else if (lines.length > 0) process.exitCode = 1;

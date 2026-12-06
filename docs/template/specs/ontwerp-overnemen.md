@@ -232,8 +232,9 @@ Elk AC-id staat in de testnaam. "Teksttoets" betekent: de test leest het bestand
 **5a — skill en meetscript**
 
 - **ontwerp-overnemen/AC-1** — `.claude/skills/ontwerp-overnemen/SKILL.md` bestaat, met frontmatter
-  `name: ontwerp-overnemen`, een `description` van minstens 40 tekens die "HTML", "URL" en "afbeelding" noemt, en
+  `name: ontwerp-overnemen`, een `description` van minstens 40 tekens die "HTML", "URL" en "image" noemt, en
   hoogstens 200 regels. Een fixture zonder `name`, of met 201 regels, laat dezelfde controlefunctie falen.
+  Toets: `test/rails/ontwerp-overnemen-skill.test.ts`
 - **ontwerp-overnemen/AC-5** — `docs/ontwerp/_template.md` bevat de koppen `## Bron`, `## Tokens`, `## Componenten`,
   `## Voorgestelde varianten`, `## Lettertypen` en `## Bewust buiten`, in die volgorde. `pnpm ratchet` is groen, dus elk pad
   in backticks in de skill bestaat (check-docs).

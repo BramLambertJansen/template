@@ -35,7 +35,8 @@ function skillMeldingen(text: string): string[] {
   const meldingen: string[] = [];
   if (meta['name'] !== 'ontwerp-overnemen') meldingen.push('name is niet ontwerp-overnemen');
   if (description.length < 40) meldingen.push('description korter dan 40 tekens');
-  for (const term of ['HTML', 'URL', 'afbeelding'])
+  // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English, so the term is "image".
+  for (const term of ['HTML', 'URL', 'image'])
     if (!description.includes(term)) meldingen.push(`description noemt ${term} niet`);
   if (regels(text) > 200) meldingen.push('meer dan 200 regels');
   return meldingen;
@@ -44,14 +45,16 @@ function skillMeldingen(text: string): string[] {
 const GELDIGE_FIXTURE = [
   '---',
   'name: ontwerp-overnemen',
-  'description: Een ontwerpreferentie (HTML, URL, afbeelding of niets) vertalen naar thematokens en een mapping.',
+  // GEWIJZIGD (english-conversion-rulebook/AC-16): English fixture description.
+  'description: Translate a design reference (HTML, URL, image or nothing) into theme tokens and a mapping.',
   '---',
   '',
   '# Ontwerp overnemen',
 ].join('\n');
 
 describe('ontwerp-overnemen/AC-1: frontmatter en lengte van de skill', () => {
-  test('ontwerp-overnemen/AC-1: de skill bestaat en voldoet aan de controlefunctie', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-16): the AC id joins the name; the check reads "image" now.
+  test('ontwerp-overnemen/AC-1 english-conversion-rulebook/AC-16: de skill bestaat en voldoet aan de controlefunctie', () => {
     expect(existsSync(SKILL)).toBe(true);
     expect(skillMeldingen(skill)).toStrictEqual([]);
   });
@@ -77,12 +80,13 @@ describe('ontwerp-overnemen/AC-1: frontmatter en lengte van de skill', () => {
     expect(skillMeldingen(tweeEen)).toContain('meer dan 200 regels');
   });
 
-  test('ontwerp-overnemen/AC-1: een te korte description of een zonder afbeelding faalt', () => {
-    const kort = GELDIGE_FIXTURE.replace(/^description: .*$/m, 'description: HTML, URL, afbeelding');
-    const zonderAfbeelding = GELDIGE_FIXTURE.replace('afbeelding', 'plaatje');
+  // GEWIJZIGD (english-conversion-rulebook/AC-16): "image" replaces "afbeelding" in the samples.
+  test('ontwerp-overnemen/AC-1 english-conversion-rulebook/AC-16: een te korte description of een zonder image faalt', () => {
+    const kort = GELDIGE_FIXTURE.replace(/^description: .*$/m, 'description: HTML, URL, image');
+    const zonderImage = GELDIGE_FIXTURE.replace('image', 'picture');
 
     expect(skillMeldingen(kort)).toContain('description korter dan 40 tekens');
-    expect(skillMeldingen(zonderAfbeelding)).toContain('description noemt afbeelding niet');
+    expect(skillMeldingen(zonderImage)).toContain('description noemt image niet');
   });
 });
 

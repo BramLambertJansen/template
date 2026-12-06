@@ -54,19 +54,21 @@ describe('skill security-review: controlepunten', () => {
     }
   });
 
-  test('eenmalig staat bij uitnodiging of reset, niet bij de e-mailwijziging', () => {
-    const eenmalig = parts.filter((part) => /eenmalig/i.test(part));
+  // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
+  test('english-conversion-rulebook/AC-16: one-time staat bij invitation of reset, niet bij de email change', () => {
+    const eenmalig = parts.filter((part) => /one-time/i.test(part));
 
     expect(eenmalig.length).toBeGreaterThan(0);
     for (const part of eenmalig) {
-      expect(part).toMatch(/uitnodiging|reset/i);
-      expect(part).not.toMatch(/e-?mailwijziging/i);
+      expect(part).toMatch(/invitation|reset/i);
+      expect(part).not.toMatch(/e-?mail change/i);
     }
   });
 
-  test('de e-mailwijziging is als herbruikbaar binnen de TTL benoemd', () => {
-    const regel = parts.find((part) => /e-?mailwijziging/i.test(part)) ?? '';
+  // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
+  test('english-conversion-rulebook/AC-16: de email change is als reusable binnen de TTL benoemd', () => {
+    const regel = parts.find((part) => /e-?mail change/i.test(part)) ?? '';
 
-    expect(regel).toMatch(/herbruikbaar/i);
+    expect(regel).toMatch(/reusable/i);
   });
 });

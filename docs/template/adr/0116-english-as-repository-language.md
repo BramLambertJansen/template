@@ -4,6 +4,7 @@ Status: geaccepteerd
 
 Herzien: 2026-12-03: thresholds and consequences: until phase 9 the language rule is not strict to 0; `check:language` runs in shadow from phase 1 and its `hard` decision (ADR 0106) makes it a per-directory, only-down ratchet (owner, spec `english-conversion-tools`, OV-1)
 Herzien: 2026-12-03: decision 12: the release is 0.4.0, not 0.3.1, because the fragment has update steps (ADR 0094 point 3; #1132)
+Herzien: 2026-12-06: criterion A behaviour: the test inventory may grow; `check:invariance` reports only a loss as red and growth as a note (owner, spec `english-conversion-tools`, AC-33, AC-34)
 
 Thresholds: risk class A3 (R-CODE-10 changes; until phase 9 the language rule is not strict to 0 and the parsers accept two languages) and risk class A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
 (2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:
@@ -99,8 +100,8 @@ identifiers and file names never in the same commit, renames with `git mv` at â‰
 machine; P4 one frozen glossary; P6 no history rewrite (P5 was dropped; the numbers stay). The ids A, G, B, C, D below are
 not the risk classes of R-WERK-06.
 
-- **A behaviour:** all gates green; test inventory per file equal (`it`/`test`/`describe` and `expect` counts, no new
-  skip or todo); changed assertions equally specific; comment-only commits have a byte-equal token stream without
+- **A behaviour:** all gates green; test inventory per file equal or grown (`it`/`test`/`describe` and `expect` counts
+  do not drop, no new skip or todo; growth is a note); changed assertions equally specific; comment-only commits have a byte-equal token stream without
   comments; identifier renames have an equal AST after the rename map; role gate refusals stay refusals.
 - **G gates equally strict:** G1 red fixtures per parser in Dutch and English (after the contract, Dutch input is red, not
   silently ignored); G2 double run during expand (parser on the corpus and on a machine-translated English copy: same

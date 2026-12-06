@@ -71,8 +71,8 @@ Design decisions:
   otherwise deel E keeps D's line.
 - D8 invariance proof (B1, B2) per translation PR: one commit with the trailer `Invariance: docs` that holds only `.md`
   files (the translation and the reference fixes of D7), and every other change (tests, `.kit/baseline.json`) in its
-  own commit with `Invariance: none`, which `--one-kind` does not count as a kind (`scripts/kit/invariance.mjs:185`)
-  and where A2 still runs on test files (:122). If B1 reports an anchor fix of D7 as a path difference, that fix moves
+  own commit with `Invariance: none`, which `--one-kind` does not count as a kind (`scripts/kit/invariance.mjs:202`)
+  and where A2 still runs on test files (:131). If B1 reports an anchor fix of D7 as a path difference, that fix moves
   to the `Invariance: none` commit. The PR body pastes `pnpm check:invariance origin/main..HEAD --require-trailer
   --one-kind` and its green output.
 - D9 back-translation (G3): a fresh subagent that never saw the Dutch gets only the English head of each changed
@@ -396,7 +396,7 @@ Deel F — skills except `opleveren`
 
 - **english-conversion-rulebook/AC-16** — Given the eight skills of deel F at the head, when the skill tests run, then
   the `ontwerp-overnemen` description holds the key words `HTML`, `URL` and `image`; the `security-review` key-word
-  assertions use the English words `one-time`, `invitation` or `reset`, `email change`, `reusable` and `duration`;
+  assertions use the English words `one-time`, `invitation` or `reset`, `email change` and `reusable`, while the rate-limit point keeps the code span `duur`;
   the `spec` skill's own test (split off in deel E) holds `n/a — reason`, and its absence assertions get English
   equivalents ("omit" except "never omit", "leave … out") with English `recognizes` and `allows` samples beside the
   Dutch ones; the AC-together point of the `spec` skill holds `#1081` and the English key words `exception` and `id of
@@ -406,7 +406,7 @@ Deel F — skills except `opleveren`
   `test/hooks/agent-teksten-ac-samen.test.ts`, `test/rails/check-schillen.test.ts`
 - **english-conversion-rulebook/AC-17** — Given the eight skills at the head, when the language test runs, then the
   detector classes as Dutch only their verbatim units, and `nieuw-route` quotes the heading of `docs/gouden-pad.md:19`
-  instead of "Nieuwe resource" (D6). Toets: `test/docs/rulebook-english.test.ts` (nieuw)
+  instead of "Nieuwe resource" (D6). Toets: `test/docs/rulebook-english.test.ts`
 
 Deel G — skill `opleveren`
 
@@ -471,8 +471,9 @@ Deel G — skill `opleveren`
     `test/rails/reviewer-ux-modus.test.ts` (:19-49), `test/rails/spec-en-bouw.test.ts` (:53-59),
     `test/scripts/reviewpakket.test.ts` (:269-271), `test/rails/spec-koppen.test.ts` (splits the shared loop at :452
     into one test per file and changes the `architect.md` test, with English absence assertions beside the Dutch ones).
-  - deel F: `test/rails/ontwerp-overnemen-skill.test.ts` (:36-40; :94-99 only if it reads the skill),
-    `test/rails/security-review-skill.test.ts` (:46-70), `test/hooks/agent-teksten-ac-samen.test.ts` (:21; this file
+  - deel F: `test/rails/ontwerp-overnemen-skill.test.ts` (:36-40 and the fixture samples at :47 and :80-86; :90-101
+    reads the mapping template, not the skill, and stays), `test/rails/security-review-skill.test.ts` (:57-71; the
+    terms at :45-55 are code spans and stay), `test/hooks/agent-teksten-ac-samen.test.ts` (:21; this file
     holds no absence assertion, only key words per point, which become English key words),
     `test/rails/spec-koppen.test.ts` (the `.claude/skills/spec/SKILL.md` test split off by deel E; if deel F is ready
     first, deel F does the split and deel E only changes the `architect.md` test).

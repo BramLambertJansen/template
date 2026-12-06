@@ -1,16 +1,17 @@
 // Content checks of the invariance CLI (spec english-conversion-tools, deel C; ADR 0116, criteria A2, A4, A5, B1, B2).
 // Each check compares the text of one file before and after a mechanical commit and returns its differences; an empty
 // list means the commit changed nothing the check guards. `scripts/kit/invariance.mjs` picks the checks per kind.
-//   A2 testInventory    test cases, skips, describes and expects of a test file (counted in code only)
+//   A2 testInventory    test cases, skips, describes and expects of a test file (counted in code only); only a loss
+//                       is a difference, testInventoryGrowth lists the growth as notes (AC-33)
 //   A4 tokenCompare     the token stream without comments, and every directive comment, of a JS/TS file
 //   A5 renameCompare    the token stream with identifiers renamed only as the rename map says
 //   B1 bucketCompare    numbers, R-ids, code spans, URLs, AC and ADR ids and paths of a Markdown file, as multisets
 //   B2 structureCompare headings, list items, table rows and checkboxes of a Markdown file
-import { testInventory, testInventoryCounts } from './invariance-code.mjs';
+import { testInventory, testInventoryCounts, testInventoryGrowth } from './invariance-code.mjs';
 import { renameCompare, tokenCompare } from './invariance-tokens.mjs';
 import { dutchRid } from './rename-map.mjs';
 
-export { renameCompare, testInventory, testInventoryCounts, tokenCompare };
+export { renameCompare, testInventory, testInventoryCounts, testInventoryGrowth, tokenCompare };
 
 // --- B1 -----------------------------------------------------------------------------------------------------------------
 

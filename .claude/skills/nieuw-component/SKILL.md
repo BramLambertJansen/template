@@ -1,21 +1,21 @@
 ---
 name: nieuw-component
-description: Een component of variant aan de kit toevoegen (src/web/ui of src/core/web/ui), met catalogus, contrast en tests. Alleen als geen bestaand component past.
+description: Add a component or variant to the kit (src/web/ui or src/core/web/ui), with catalogue, contrast and tests. Only when no existing component fits.
 allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 ---
 
-# Nieuw component of variant
+# New component or variant
 
-Een nieuwe capability, interactie of component-API is volledig werk; alleen een beperkte fix aan een bestaand component
-kan licht zijn (framework §8). Een kleine variant is niet vanzelf een lichte fix.
+A new capability, interaction or component API is full work; only a limited fix to an existing component
+can be light (framework §8). A small variant is not automatically a light fix.
 
-Bestaande componenten:
+Existing components:
 
 !`node scripts/kit/feiten.mjs componenten`
 
-Eerst: past een bestaand component met een variant? Dan een variant (afleiden uit de variantkaart van core, niet forken).
-1. App-specifiek: `src/web/ui/`; voor elke app: `src/core/web/ui/` (gate-pad en eigenaarpad: de eigenaar merget). Exporteer via `src/web/ui/index.ts`.
-2. Alleen tokens (geen hex of benoemde kleuren), 44 px aanraakdoel en de focusring uit het recept; native elementen alleen hier.
-3. Zet het voorbeeld op `/design-system` in het passende `*-examples.tsx` in `src/web/features/design-system/` (vak uit `vakken.ts`, paneel in `vak-panels.tsx`, vindplaats in `example-targets.ts`), niet in `design-system-page.tsx`: `pnpm check:catalogus` eist een bereikbaar voorbeeld voor elk component en elke eindige variant (ADR 0048). Geen uitzonderingslijst.
-4. Nieuwe Button-variant: een rij in `test/ui/contrast.test.ts`.
-5. Een componenttest (`*.test.tsx`, jsdom) voor gedrag en toegankelijke naam; `pnpm ui:check` voor axe in licht en donker.
+First: does an existing component fit with a variant? Then a variant (derive it from the variant map of core, do not fork).
+1. App-specific: `src/web/ui/`; for every app: `src/core/web/ui/` (gate path and owner path: the owner merges). Export through `src/web/ui/index.ts`.
+2. Only tokens (no hex or named colours), a 44 px touch target and the focus ring from the recipe; native elements only here.
+3. Put the example on `/design-system` in the matching `*-examples.tsx` in `src/web/features/design-system/` (section from `vakken.ts`, panel in `vak-panels.tsx`, location in `example-targets.ts`), not in `design-system-page.tsx`: `pnpm check:catalogus` demands a reachable example for every component and every finite variant (ADR 0048). No exception list.
+4. New Button variant: a row in `test/ui/contrast.test.ts`.
+5. A component test (`*.test.tsx`, jsdom) for behaviour and accessible name; `pnpm ui:check` for axe in light and dark.
