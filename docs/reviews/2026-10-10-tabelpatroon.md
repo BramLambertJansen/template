@@ -1,5 +1,17 @@
 # Review tabelpatroon met `owner_id` — 2026-10-10
 
+## Summary (English)
+
+Security review, dated 2026-10-10, of the table pattern with `owner_id` that `pnpm new:resource` puts in every resource
+(ADR 0016). The pattern was run on PostgreSQL 17 for the sample name `invoices`: isolation between owners, the cascade on
+user deletion and the plan of the select policy held. Main finding: table-wide insert and update grants let a client set
+`id` or `created_at` (an existence oracle across owners and a forged order), so the grants become column grants on the
+spec fields only. It adds an invariant that guards the pattern, spec questions on admin visibility and retention, a page
+size limit and no seed. Status: processed; A1 to A3 and B2 to B6 are in the generator templates (#52), and B1 is the
+invariant `pg_temp.eigenaartabellen()` in `db/tests/invarianten.sql`. It also notes that the agent used Docker during the
+review against the framework, and that the owner accepted the results. The Dutch text below is the original, kept
+unchanged.
+
 Security-review van het tabelpatroon dat `pnpm new:resource` in elke resource zet (ADR 0016, OV-1 en gevolgen: "eerst één volledige
 security-review"). Langs de skill `security-review` (punt 2 en 1) en framework §6.
 

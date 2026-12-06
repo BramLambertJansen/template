@@ -94,8 +94,9 @@ n.v.t. — geen UI. Letterlijke teksten (`<…>` wordt ingevuld):
   reporter bij minstens één zo'n test één `⚠ overgeslagen`-regel af: met de reden uit de setup als `kooi` ontbreekt, zonder het
   deel "want de kooi kan hier niet starten (…)" als `kooi` aanwezig is.
 - **tests-naar-vermogen/AC-7** — In CI met een ontbrekende kooi faalt de globale setup met de CI-melding en draait geen test.
-- **tests-naar-vermogen/AC-8** — `gate:fast` toont onder elke groene gate de uitvoerregels die met `⚠` en een spatie beginnen,
-  vóór de lijst; een groene gate zonder zulke regels toont niets extra.
+- **tests-naar-vermogen/AC-8** — Changed by spec schaduwmodus (AC-21): under every green gate, `gate:fast` shows the output
+  lines that start with `⚠` and a space, or with `schaduw: `, before the list; a green gate without such lines shows nothing
+  extra. Was: only the lines that start with `⚠` and a space. Toets: `test/rails/gate-fast-waarschuwing.test.ts`
 - **tests-naar-vermogen/AC-9** — Vervallen door ADR 0100 (procesbewijs is geen acceptatiecriterium). Was: Op de head van de bouw-PR zijn de CI-jobs `gate:fast (test-1)`, `gate:fast (test-2)`,
   `check:new-resource (test-1)` en `check:new-resource (test-2)` groen met AC-6 actief en 0 overgeslagen tests; dat bewijst ook
   dat `describe.skipIf(!bashAanwezig)` in `test/hooks/shell-glob-klasse-bash.test.ts` en de vier `test.skipIf(IS_ROOT)` in

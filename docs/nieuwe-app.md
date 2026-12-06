@@ -993,15 +993,15 @@ spec in de setupsessie. Een antwoord "klaar" op de vorige eigenaarstaak is geen 
 
 ## Naslag: dagelijks werken
 
-Verhuisd naar [app-naslag.md](app-naslag.md#naslag-dagelijks-werken): starten, controleren en stoppen na de setup.
+Verhuisd naar [app-naslag.md](app-naslag.md#reference-daily-work): starten, controleren en stoppen na de setup.
 
 ## Eigen agentinstructies van de app
 
-Verhuisd naar [app-naslag.md](app-naslag.md#eigen-agentinstructies-van-de-app): wat in `docs/app.md` hoort en wie het bijhoudt.
+Verhuisd naar [app-naslag.md](app-naslag.md#the-apps-own-agent-instructions): wat in `docs/app.md` hoort en wie het bijhoudt.
 
 ## Een eigen beschermd pad
 
-Verhuisd naar [app-naslag.md](app-naslag.md#een-eigen-beschermd-pad): eigen paden beschermen in `.claude/gates.app.json`.
+Verhuisd naar [app-naslag.md](app-naslag.md#a-protected-path-of-your-own): eigen paden beschermen in `.claude/gates.app.json`.
 
 ## Een template-update binnenhalen
 

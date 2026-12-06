@@ -9,7 +9,7 @@
     "security-review",
     "spec"
   ],
-  "goudenPadHeading": "Begin met `pnpm new:resource <naam>`",
+  "goudenPadHeading": "Start with `pnpm new:resource <naam>`",
   "oldQuote": "\"Nieuwe resource\"",
   "dutchNieuwRoute": "Een nieuwe resource begint met `pnpm new:resource <naam> --rollen …` (hoofdsessie): contract, permissies en handlers die 501 geven. Wat hij afdrukt, zet de juiste rol met Edit (`docs/gouden-pad.md`, \"Nieuwe resource\"): de hoofdsessie de rest."
 }

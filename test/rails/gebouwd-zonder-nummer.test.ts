@@ -438,8 +438,13 @@ describe('gebouwd-zonder-nummer/AC-27: de melding vergeten-gebouwd, regel 18 en 
   test('gebouwd-zonder-nummer/AC-27: geen bestand in docs/template/specs/ heeft een statusregel die met status: gebouwd begint', () => {
     const bestanden = bestandenOnder('docs/template/specs').filter((bestand) => bestand.endsWith('.md'));
     expect(bestanden.length, 'de specmap is gelezen').toBeGreaterThan(50);
-    const gebouwd = bestanden.filter((bestand) => /^status: gebouwd/m.test(lees(bestand)));
-    expect(gebouwd).toStrictEqual([]);
+    // CHANGED (english-conversion-docs/AC-3): bilingual status pattern (gebouwd | built), case-sensitive: spec front matter is lowercase
+    for (const bestand of bestanden) {
+      expectAbsent(lees(bestand), /^status: (gebouwd|built)/m, {
+        recognizes: ['status: gebouwd', 'status: built', 'status: built # #12'],
+        allows: ['status: approved', 'status: goedgekeurd', '- status: built'],
+      });
+    }
   });
 
   test('gebouwd-zonder-nummer/AC-27: geen AC-regel in docs/template/specs/ heeft het merkteken (acIds(…).gemarkeerd is leeg)', () => {
