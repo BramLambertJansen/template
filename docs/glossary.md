@@ -148,3 +148,8 @@ confirms them with the merge. A term that is still open when its phase starts go
 | lesson kinds `Doorgeglipte fout`, `Herhaald handwerk`, `Onduidelijke instructie`, `Ontbrekend component`, `Wrijving in de werkstraat`, `Valkuil zonder check`, `Efficiëntie van de code`, `Kracht van de coding agent`, `Tokenefficiëntie` | `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency` |
 | lesson places `Schrappen of vereenvoudigen`, `Gouden pad of generator` | `Remove or simplify`, `Golden path or generator` |
 | rationale parts `Overname:`, `Terugval:` | `Takeover:`, `Fallback:` |
+| vangnet, vertrouwensgrens | safety net, trust boundary |
+| afspraak (an unenforced convention) | convention |
+| anker, plaatshouder, overdracht | anchor, placeholder, handover |
+| partnerstap, beheerrol, bewaarcatalogus | partner step, admin role, retention catalogue |
+| opleveren (in prose) | ship |

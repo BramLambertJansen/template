@@ -2,8 +2,10 @@
 
 Status: geaccepteerd
 
+Herzien: 2026-12-06: reference to the translated heading "Stop and ask" updated; no change in decision
+
 Een ADR omdat het een controle lichter maakt (A3): een kleine reviewbevinding hoeft niet meer verwerkt te zijn vóór
-oplevering (R-WERK-11). Het maakt de stopregel concreet voor reviewbevindingen (R-WERK-20, CLAUDE.md "Stoppen en vragen")
+oplevering (R-WERK-11). Het maakt de stopregel concreet voor reviewbevindingen (R-WERK-20, CLAUDE.md "Stop and ask")
 en verandert de werkwijze in `docs/operations/review-checklists.md`. Wijzigt [0059](0059-leerlus-van-app-naar-template.md)
 punt 1: wat een "mislukte correctiepoging" is (punt 6). ADR 0046 punt 25 (fixes na de review ziet de reviewer opnieuw) en de
 CI-lus blijven. Drempel: A3 en A4. Golf 4b van het overnameplan
@@ -53,7 +55,7 @@ telt de rondes al.
 
 ## Gevolgen
 
-- Bouw-PR (hoofdsessie, met akkoord van de eigenaar op `.claude/**`). CLAUDE.md "Stoppen en vragen": de pogingsregel noemt
+- Bouw-PR (hoofdsessie, met akkoord van de eigenaar op `.claude/**`). CLAUDE.md "Stop and ask": de pogingsregel noemt
   de fixlus. Framework §8: R-WERK-11 (blokkerend opgelost, klein in de PR-lijst) en R-WERK-20 (poging = fixronde, verwijzing
   naar 0105). `.claude/agents/reviewer.md`: per bevinding `blokkerend` of `klein` volgens punt 1, plus een modus fixdiff met
   `opgelost`/`niet opgelost`. `.claude/agents/developer.md`: de verse ronde-3-opdracht. `.claude/skills/opleveren/SKILL.md`

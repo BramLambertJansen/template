@@ -189,7 +189,7 @@ Op `/api/me/email/bevestigen`, elke stap zonder claim bij falen (`EMAIL_LINK_INV
   inloggen als aparte core-taak. Waar ze verschillen, gaat deze spec voor. Inhoud van een gebouwde spec wijzigen kan alleen met
   `gebouwd # #<PR>` en code in dezelfde PR (`check-document-status`, ADR 0062). Daarom gaat die tekst mee in de bouw-PR, of, als
   `check-document-status` dat naast kritieke paden weigert, in een eigen PR direct daarna (zoals #464).
-- Fase: fase 1 stuk 3e (ST-02); `docs/dod.md` Fase 1 en Features.
+- Fase: fase 1 stuk 3e (ST-02); `docs/dod.md` Phase 1 en Features.
 
 ## Buiten scope
 

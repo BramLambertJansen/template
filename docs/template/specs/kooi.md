@@ -23,6 +23,10 @@ n.v.t. — geen database.
 
 n.v.t. — geen routes.
 
+## Koppeling
+
+n.v.t. — no external service.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/toolchain.mjs` — voorcontrole met een melding die de oplossing noemt
@@ -89,7 +93,7 @@ Zo toetst `gate:fast` een installatie die buiten de werkmap wil schrijven. Zonde
   overschrijven en dat niet letterlijk voor dit moment is geschreven (een corpusrij, een fragment uit een bestand, gegenereerd),
   of een destructief experiment, draait alleen via de kooi (`inKooi` of `node scripts/kit/kooi.mjs`); een werkmap als
   afscherming telt niet; dat geldt ook buiten de repository en in een cloudsessie (0072). `AGENTS.md` krijgt die regel als één
-  zin onder Repo en grenzen. `Afgedwongen door:` van §11 noemt de lintregel en de kooitest.
+  zin onder Repo and boundaries. `Afgedwongen door:` van §11 noemt de lintregel en de kooitest.
 - **kooi/AC-9** — Vervallen door ADR 0100 (procesbewijs is geen acceptatiecriterium). Was: Volgorde. De bouw-PR meet eerst of de kooi binnen de sandbox van Claude Code (genest) werkt. Lukt dat niet,
   dan stopt de bouw en komt er eerst een besluit-PR; R-TOOL-02 verandert niet zonder besluit.
 

@@ -124,19 +124,23 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md en nieuwe-app verwijzen naar
       const regel = regelMet(framework, `**${ruleId(id)}**`);
       expect(regel.length).toBeGreaterThan(0);
       expect(regel).toContain('0101');
-      expect(regel).toMatch(/duplicaat/i);
-      expect(regel).toMatch(/bijwerk/i);
+      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /duplicaat/i and /bijwerk/i;
+      // code spans are left out so the flag `--duplicate-of` does not count as the word
+      expect(regel.replace(/`[^`]*`/g, '')).toMatch(/\bduplicate\b/i);
+      expect(regel).toMatch(/\bupdat(?:e|es|ing)\b/i);
     },
   );
 
   test('leerlus-bewijs/AC-15: AGENTS.md, de regel over externe diensten, noemt bijwerken en sluiten als duplicaat met ADR 0101', () => {
-    const regel = regelMet(agents, 'Externe diensten via hun CLI');
+    // GEWIJZIGD (english-conversion-rulebook/AC-11): AGENTS.md is English; was 'Externe diensten via hun CLI',
+    // '(aanmaken, bijwerken, sluiten)' and /bijwerk/i
+    const regel = regelMet(agents, 'External services via their CLI');
     expect(regel.length).toBeGreaterThan(0);
     expect(regel).toContain('0101');
     // GEWIJZIGD (leerlus-bewijs/AC-21, ADR 0109): was `/duplicaat/i`; AGENTS.md zegt nu "sluiten" in plaats van "sluiten als
     // duplicaat" (de eigenaar, 2026-11-24). De verwijzing naar 0101 en "bijwerken" blijven.
-    expect(regel).toContain('(aanmaken, bijwerken, sluiten)');
-    expect(regel).toMatch(/bijwerk/i);
+    expect(regel).toContain('(create, update, close)');
+    expect(regel).toMatch(/\bupdate\b/i);
   });
 
   test('leerlus-bewijs/AC-15: nieuwe-app.md verwijst naar 0101', () => {
@@ -224,16 +228,20 @@ describe('leerlus-bewijs/AC-18 opleveren stap 8: opgelost op main, met verwijzin
       const regel = regelMet(framework, `**${ruleId(id)}**`);
       expect(regel.length).toBeGreaterThan(0);
       expect(regel).toContain('0109');
-      expect(regel).toMatch(/opgelost/i);
-      expect(regel).toMatch(/verwijzing/i);
+      // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /opgelost/i and /verwijzing/i
+      // (R-WERK-13 keeps the parsed comment `opgelost: <verwijzing>` in a code span)
+      expect(regel).toMatch(/\bresolved\b/i);
+      expect(regel).toMatch(/\breference\b|<verwijzing>/i);
     },
   );
 });
 
 describe('leerlus-bewijs/AC-21 AGENTS.md: sluiten in plaats van sluiten als duplicaat', () => {
   test('leerlus-bewijs/AC-21: de regel over externe diensten noemt "een leerpunt-issue (aanmaken, bijwerken, sluiten)"', () => {
-    const regel = regelMet(agents, 'Externe diensten via hun CLI');
-    expect(regel).toContain('een leerpunt-issue (aanmaken, bijwerken, sluiten)');
+    // GEWIJZIGD (english-conversion-rulebook/AC-11): AGENTS.md is English; was 'Externe diensten via hun CLI' and
+    // 'een leerpunt-issue (aanmaken, bijwerken, sluiten)'
+    const regel = regelMet(agents, 'External services via their CLI');
+    expect(regel).toContain('a lesson issue (create, update, close)');
     expect(regel).toContain('0101');
   });
 
@@ -241,6 +249,11 @@ describe('leerlus-bewijs/AC-21 AGENTS.md: sluiten in plaats van sluiten als dupl
     expectAbsent(agents, /sluiten als duplicaat/i, {
       recognizes: ['sluiten als duplicaat', 'Sluiten als duplicaat'],
       allows: ['sluiten', 'sluiten) of een PR'],
+    });
+    // GEWIJZIGD (english-conversion-rulebook/AC-11): the English equivalent beside the Dutch absence assertion
+    expectAbsent(agents, /close as (?:a )?duplicate/i, {
+      recognizes: ['close as duplicate', 'Close as a duplicate'],
+      allows: ['close', 'close) or a PR'],
     });
   });
 });

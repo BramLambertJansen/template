@@ -1,70 +1,70 @@
 # AGENTS.md
 
-Webapp-template, gebouwd door agents binnen afgedwongen kaders. Bindend regelboek: `docs/framework.md` (R-id's; bij twijfel wint het, daarna de eigenaar); voortgang `docs/roadmap.md`; het waarom `docs/template/adr/` (app: `docs/adr/`).
+Web app template, built by agents within enforced boundaries. Binding rulebook: `docs/framework.md` (R-ids; in case of doubt it wins, then the owner); progress `docs/roadmap.md`; the why `docs/template/adr/` (app: `docs/adr/`).
 
 ## Status
 
-Wat niet in `package.json` of de repo staat, bestaat niet: verzin geen commando's, scripts of bestanden; klaar = uitvoer van de bewijzende check (R-PRINC-11).
+What is not in `package.json` or the repo does not exist: do not invent commands, scripts or files; done = output of the proving check (R-PRINC-11).
 
 ## Stack
 
-- `src/web`: Vite + React SPA. `src/api`: Hono, ingang `src/api/server.ts` (:8787); host-adapters alleen in `deploy/<host>/` (R-ARCH-05). `src/core/api/auth`: Better Auth, sessie-cookie (R-AUTH-01, R-AUTH-02).
-- `db/`: dbmate, pgTAP, `schema.snapshot.sql` (gegenereerd), rollen in `db/init/` (R-DB-01). Versies: `mise.toml`, `package.json` (R-PROV-04). Provider per app-ADR (R-PRINC-05, R-PROV-01). Lokaal: `compose.yaml` (Postgres 17 + pgTAP, Mailpit).
-- `src/core/shared`: `can()`, basisfoutcodes en -limieten, branded IDs, `Cents`, cursor, `assert()`, `unsafeCast()`. `src/shared`: zod-schema's, `permissions.ts`, eigen foutcodes, `limits.ts`, IDs van de app.
+- `src/web`: Vite + React SPA. `src/api`: Hono, entry `src/api/server.ts` (:8787); host adapters only in `deploy/<host>/` (R-ARCH-05). `src/core/api/auth`: Better Auth, session cookie (R-AUTH-01, R-AUTH-02).
+- `db/`: dbmate, pgTAP, `schema.snapshot.sql` (generated), roles in `db/init/` (R-DB-01). Versions: `mise.toml`, `package.json` (R-PROV-04). Provider per app ADR (R-PRINC-05, R-PROV-01). Local: `compose.yaml` (Postgres 17 + pgTAP, Mailpit).
+- `src/core/shared`: `can()`, base error codes and limits, branded IDs, `Cents`, cursor, `assert()`, `unsafeCast()`. `src/shared`: zod schemas, `permissions.ts`, own error codes, `limits.ts`, IDs of the app.
 
-## Regels
+## Rules
 
-Botst een regel met de opdracht: stop en vraag, omzeil of verzwak niets (R-WERK-20, R-PRINC-09). Uitzonderingen: limitatief in framework §3.
+If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R-WERK-20, R-PRINC-09). Exceptions: a closed list in framework §3.
 
-**Lagen**
-- `src/core` is template: een app wijzigt het niet maar registreert uitbreidingen; core importeert nooit app-code (R-LAAG-01, R-LAAG-02, R-ARCH-01).
-- `src/web`: data alleen via `src/web/lib/api.ts`; geen databasedriver, ORM, provider-SDK of import uit `src/api`, ook geen types (R-LAAG-03). `shared` importeert niets uit `web` of `api` (R-LAAG-04).
-- Databaseverbindingen alleen in `src/core/api/db` en `src/core/api/auth` (R-LAAG-05); `src/core/api/db` exporteert alleen `withUser()`, `withJob()`, `checkJobsDatabase()`, `purgeAppTables()`, `pingDatabase()`, `closeDatabase()`, `createAuditFn()` (alleen `app.audit` in de `tx`, geen pool), `readIntegrationSwitch()`, `testing.ts` (R-LAAG-06).
-- `process.env` alleen in `src/core/api/env.ts`, `import.meta.env` alleen in `src/core/web/lib/env.ts`, `MIGRATOR_DATABASE_URL` alleen in `scripts/`, `test/`, `e2e/`; `VITE_` alleen publiek (R-LAAG-08).
+**Layers**
+- `src/core` is template: an app does not change it but registers extensions; core never imports app code (R-LAAG-01, R-LAAG-02, R-ARCH-01).
+- `src/web`: data only via `src/web/lib/api.ts`; no database driver, ORM, provider SDK or import from `src/api`, not even types (R-LAAG-03). `shared` imports nothing from `web` or `api` (R-LAAG-04).
+- Database connections only in `src/core/api/db` and `src/core/api/auth` (R-LAAG-05); `src/core/api/db` exports only `withUser()`, `withJob()`, `checkJobsDatabase()`, `purgeAppTables()`, `pingDatabase()`, `closeDatabase()`, `createAuditFn()` (only `app.audit` in the `tx`, no pool), `readIntegrationSwitch()`, `testing.ts` (R-LAAG-06).
+- `process.env` only in `src/core/api/env.ts`, `import.meta.env` only in `src/core/web/lib/env.ts`, `MIGRATOR_DATABASE_URL` only in `scripts/`, `test/`, `e2e/`; `VITE_` only public (R-LAAG-08).
 
 **API**
-- Route alleen via `defineRoute(contract, handler[, { prepare }])` of `definePartnerRoute`, contract uit `defineContract` (input `.strict()`); nieuwe permissie in `src/shared/permissions.ts` met een test per verboden rol (R-WERK-09, R-CODE-03, R-TEST-03).
-- Handler gebruikt `ctx.actor`; zoek de gebruiker niet zelf op, vang geen Postgres-fouten af (R-DB-04). Fout naar buiten alleen `{ code, requestId }`, nooit stacktrace of SQL (R-SEC-02).
+- Route only via `defineRoute(contract, handler[, { prepare }])` or `definePartnerRoute`, contract from `defineContract` (input `.strict()`); new permission in `src/shared/permissions.ts` with a test per forbidden role (R-WERK-09, R-CODE-03, R-TEST-03).
+- Handler uses `ctx.actor`; do not look up the user yourself, do not catch Postgres errors (R-DB-04). Error to the outside only `{ code, requestId }`, never a stack trace or SQL (R-SEC-02).
 
 **Database**
-- Elke tabel: RLS aan en geforceerd, expliciete grants in dezelfde migratie, policies met `(select app.current_user_id())`, per policy een pgTAP-test op naam; geen provider-functies zoals `auth.uid()` (R-DB-05, R-PROV-02).
-- `security definer` alleen met `set search_path = ''`, volledig gekwalificeerde namen, eigenaar `app_definer` (R-DB-09).
-- Wijzig nooit een gecommitte migratie, maak een nieuwe (expand/contract); geen rollen in migraties (R-DB-07, R-DB-01).
-- Nooit `SET ROLE` of `set_config(…, false)` (lekt naar de volgende gebruiker); `set_config`/`current_setting` alleen in `src/core/api/db` (R-CODE-08).
+- Every table: RLS enabled and forced, explicit grants in the same migration, policies with `(select app.current_user_id())`, per policy a pgTAP test by name; no provider functions such as `auth.uid()` (R-DB-05, R-PROV-02).
+- `security definer` only with `set search_path = ''`, fully qualified names, owner `app_definer` (R-DB-09).
+- Never change a committed migration, make a new one (expand/contract); no roles in migrations (R-DB-07, R-DB-01).
+- Never `SET ROLE` or `set_config(…, false)` (leaks to the next user); `set_config`/`current_setting` only in `src/core/api/db` (R-CODE-08).
 
-**Types en code**
-- Geen `x as T`, `any`, `@ts-ignore` of `eslint-disable`; uitweg `unsafeCast(value, reden)` (R-CODE-04).
-- Bedragen in gehele centen (`Cents`), tijd `timestamptz`/ISO-string, grenzen alleen uit `limits.ts` (R-CODE-07).
-- Functies ≤ 60 regels (`.ts`) of 120 (`.tsx`), max 3 parameters, diepte 3 (R-CODE-02).
+**Types and code**
+- No `x as T`, `any`, `@ts-ignore` or `eslint-disable`; the way out is `unsafeCast(value, reden)` (R-CODE-04).
+- Amounts in whole cents (`Cents`), time `timestamptz`/ISO string, limits only from `limits.ts` (R-CODE-07).
+- Functions ≤ 60 lines (`.ts`) or 120 (`.tsx`), max 3 parameters, depth 3 (R-CODE-02).
 
 **Frontend**
-- Geen rauwe `<button> <input> <select> <textarea> <dialog> <a>` buiten `src/core/web/ui` en `src/web/ui` (R-UI-05); in `features/` alleen layout-klassen, geen kleuren, arbitrary values, `!` of `dark:` (R-UI-04).
-- `useQuery`/`useMutation` alleen in `queries.ts`, `fetch(` alleen in de API-client, formulieren via `<Form>` (R-WEB-02, R-WEB-03, R-WEB-04).
-- Geen globale store of `matchMedia`/`userAgent`/`isMobile`; elke route heeft `can()`-guard en ErrorBoundary (R-WEB-01). Past geen component: stop en stel een variant voor (R-UI-03).
+- No raw `<button> <input> <select> <textarea> <dialog> <a>` outside `src/core/web/ui` and `src/web/ui` (R-UI-05); in `features/` only layout classes, no colors, arbitrary values, `!` or `dark:` (R-UI-04).
+- `useQuery`/`useMutation` only in `queries.ts`, `fetch(` only in the API client, forms via `<Form>` (R-WEB-02, R-WEB-03, R-WEB-04).
+- No global store or `matchMedia`/`userAgent`/`isMobile`; every route has a `can()` guard and an ErrorBoundary (R-WEB-01). If no component fits: stop and propose a variant (R-UI-03).
 
 **Tests**
-- Voeg tests toe; een bestaande alleen wijzigen als spec of opdracht het gedrag verandert, met reden in de PR; verwijderen of skippen alleen met eigenaarakkoord; lijkt hij fout: leg hem de eigenaar voor (R-TEST-02).
-- Unit `*.test.ts(x)` naast de code, integratie `*.int.test.ts` (`pnpm test:db`), e2e in `e2e/`; integratie en e2e tegen de echte lokale stack, nooit gemockt (R-TEST-01). Nieuwe resource in `test/security/resources.ts` (`pnpm new:resource`, samples: tester) (R-TEST-04).
+- Add tests; change an existing one only when a spec or task changes the behavior, with the reason in the PR; delete or skip only with owner approval; if it seems wrong: put it to the owner (R-TEST-02).
+- Unit `*.test.ts(x)` next to the code, integration `*.int.test.ts` (`pnpm test:db`), e2e in `e2e/`; integration and e2e against the real local stack, never mocked (R-TEST-01). New resource in `test/security/resources.ts` (`pnpm new:resource`, samples: tester) (R-TEST-04).
 
-**Repo en grenzen**
-- Geen gegenereerde bestanden of `.env*` bewerken; `.env.example` is beschermd (R-REPO-03, R-SEC-05).
-- Twee assen per pad, `node scripts/kit/feiten.mjs pad <pad>` (R-REPO-03): **gate-pad** (schrijven ≥ `gate`): het rolhek handhaaft R-WERK-10; **eigenaarpad**: de eigenaar merget. Functionele UI in de template: mini-spec, code, tests, gebruiksdocs in één PR zonder voorafgaand besluit, beperkte fixes zonder mini-spec; niet voor auth, overige core, dependencies, agentinstructies, bewaking (R-WERK-18, R-UIT-04, R-WERK-03). In een app is core dicht (R-ARCH-07).
-- Status zet architect of hoofdsessie in het voorstel, de eigenaarmerge is het besluit; `gebouwd` volgt uit de AC-dekking (R-WERK-08). Alleen de eigenaar merget, behalve een PR zonder eigenaarpad en zonder gewijzigde statusregel van een spec: die merget de hoofdsessie via `pnpm pr:merge`, meldt PR en SHA en volgt de CI op `main` (R-REPO-01). Geen nieuwe dependency zonder akkoord (R-SEC-06).
-- Nooit pushen naar `main` of `--no-verify`, mergen alleen via `pnpm pr:merge`; één onderwerp per PR, conventional commits (R-REPO-05). Geen zelfreview, PR-label of check-status (R-WERK-17, R-ROL-08, R-ROL-12).
-- Een commando dat buiten zijn werkmap kan wissen of overschrijven en dat je niet letterlijk zelf schreef (corpusrij, fragment, gegenereerd), of een destructief experiment: alleen in de kooi (`node scripts/kit/kooi.mjs`, `inKooi`); een werkmap is geen grens, ook buiten de repo en in de cloud (R-TOOL-03).
-- Geen `docker` of runneroverride; runnerchecks zelf draaien of CI-bewijs ophalen (`pnpm pr:verify`, `docs/operations/agent-doorloop.md`) (R-TOOL-02, R-RUNNER-03). Externe diensten via hun CLI (`gh`); MCP alleen read-only, versie gepind, behalve een leerpunt-issue (aanmaken, bijwerken, sluiten) of een PR in de cloud (ADR 0078, 0101) (R-SEC-09, R-ROL-12).
+**Repo and boundaries**
+- Do not edit generated files or `.env*`; `.env.example` is protected (R-REPO-03, R-SEC-05).
+- Two axes per path, `node scripts/kit/feiten.mjs pad <pad>` (R-REPO-03): **gate path** (`schrijven` ≥ `gate`): the role gate enforces R-WERK-10; **owner path**: the owner merges. Functional UI in the template: mini spec, code, tests, user docs in one PR without a prior decision, limited fixes without a mini spec; not for auth, other core, dependencies, agent instructions, safeguards (R-WERK-18, R-UIT-04, R-WERK-03). In an app core is closed (R-ARCH-07).
+- The architect or main session sets the status in the proposal, the owner merge is the decision; `gebouwd` follows from the AC coverage (R-WERK-08). Only the owner merges, except a PR without an owner path and without a changed status line of a spec: the main session merges it via `pnpm pr:merge`, reports PR and SHA and follows the CI on `main` (R-REPO-01). No new dependency without approval (R-SEC-06).
+- Never push to `main` or use `--no-verify`, merge only via `pnpm pr:merge`; one topic per PR, conventional commits (R-REPO-05). No self-review, PR label or check status (R-WERK-17, R-ROL-08, R-ROL-12).
+- A command that can delete or overwrite outside its worktree and that you did not literally write yourself (corpus row, fragment, generated), or a destructive experiment: only in the cage (`node scripts/kit/kooi.mjs`, `inKooi`); a worktree is no boundary, also outside the repo and in the cloud (R-TOOL-03).
+- No `docker` or runner override; run runner checks yourself or fetch CI evidence (`pnpm pr:verify`, `docs/operations/agent-doorloop.md`) (R-TOOL-02, R-RUNNER-03). External services via their CLI (`gh`); MCP only read-only, version pinned, except a lesson issue (create, update, close) or a PR in the cloud (ADR 0078, 0101) (R-SEC-09, R-ROL-12).
 
-## Werkafspraken
+## Working agreements
 
-- Commando's voor de gebruiker: genummerde stappen (terminal, werkmap, verwachte uitkomst, bekende waarden ingevuld), achtereen in één kopieerbaar blok; splits alleen bij interactie, controle of een andere terminal; niet in lopende tekst, geen prompttekens (R-WERK-21).
-- Ontbreekt een beslissing: vraag, geen aanname (R-WERK-20). Vraag meteen via de vraagprompt (concreet, korte opties, gebundeld, los van uitleg); zonder vraagtool: meld dat en stel de vraag apart; geen bevestiging voor toegestaan werk (R-WERK-21).
-- Gedrag, API, configuratie of conventies gewijzigd: doc mee in dezelfde PR, kort met `bestand:regel` (R-WERK-15).
-- Nieuwe feature/pagina/interactie, migratie, route of permissie: spec (app: architect; template: hoofdsessie, architect op verzoek van eigenaar of hoofdsessie; bij risicowerk stelt de hoofdsessie hem voor aan de eigenaar), na spec-review bouwen in dezelfde PR; passende spec hergebruiken; aparte tester alleen bij risicowerk, ook licht (R-WERK-03); kritiek werk: eigenaar keurt de PR goed, in een app eerst besluit-PR (R-WERK-04, R-WERK-05, R-WERK-07).
-- Route: licht alleen voor beperkte fixes binnen bestaand gedrag, anders volledig: framework §8 (R-WERK-03, R-WERK-04). Volg `docs/dod.md` fasebewust; lever alleen op met geslaagde uitslag van bestaande checks (of eigenaarakkoord), meld wat nog niet bestaat (R-WERK-22).
-- Reply in the language the user writes in. Everything written to git or GitHub, and everything code prints, is English (R-CODE-10; UI text and parsed keywords switch in their own phase). Roadmap-item, rail of ADR alleen met aanleiding, anders vraag de eigenaar (R-PRINC-08). Maakt een regel het werk aantoonbaar slechter of trager: meld regel, kosten, voorstel; volg hem tot de eigenaar beslist (R-PRINC-12).
-- Begin met taakrelevante feiten (`node scripts/kit/feiten.mjs gates specs fase`; `componenten` alleen bij UI; `recepten` voor git, gh en CI); het regelboek per geraakt hoofdstuk: `feiten.mjs hoofdstuk <n>` (R-WERK-01, R-DOC-05).
-- Runtime-specifieke instructies gelden alleen voor die runtime: hooks in `.claude/` werken alleen in Claude Code, elders zijn CI, de ruleset op GitHub en de eigenaarmerge de grens. Claim nooit een instelling die je niet kunt lezen (R-WERK-23).
+- Commands for the user: numbered steps (terminal, worktree, expected outcome, known values filled in), in a row in one copyable block; split only for interaction, verification or another terminal; not in running text, no prompt characters (R-WERK-21).
+- If a decision is missing: ask, no assumption (R-WERK-20). Ask right away via the question prompt (concrete, short options, bundled, apart from explanation); without a question tool: say so and ask the question separately; no confirmation for permitted work (R-WERK-21).
+- Behavior, API, configuration or conventions changed: the doc goes along in the same PR, briefly with `bestand:regel` (R-WERK-15).
+- New feature/page/interaction, migration, route or permission: spec (app: architect; template: main session, architect at the request of the owner or main session; for risk work the main session proposes it to the owner), after spec review build in the same PR; reuse a fitting spec; a separate tester only for risk work, also light (R-WERK-03); critical work: the owner approves the PR, in an app first a decision PR (R-WERK-04, R-WERK-05, R-WERK-07).
+- Route: light only for limited fixes within existing behavior, otherwise full: framework §8 (R-WERK-03, R-WERK-04). Follow `docs/dod.md` aware of the phase; deliver only with a passing result of existing checks (or owner approval), report what does not exist yet (R-WERK-22).
+- Reply in the language the user writes in. Everything written to git or GitHub, and everything code prints, is English (R-CODE-10; UI text and parsed keywords switch in their own phase). Roadmap item, rail or ADR only with a trigger, otherwise ask the owner (R-PRINC-08). If a rule demonstrably makes the work worse or slower: report rule, cost, proposal; follow it until the owner decides (R-PRINC-12).
+- Start with task-relevant facts (`node scripts/kit/feiten.mjs gates specs fase`; `componenten` only for UI; `recepten` for git, gh and CI); the rulebook per affected chapter: `feiten.mjs hoofdstuk <n>` (R-WERK-01, R-DOC-05).
+- Runtime-specific instructions apply only to that runtime: hooks in `.claude/` work only in Claude Code; elsewhere CI, the ruleset on GitHub and the owner merge are the boundary. Never claim a setting you cannot read (R-WERK-23).
 
-## Waar een regel woont
+## Where a rule lives
 
-Type of `defineRoute` → lintregel of check → gouden pad/template → `.claude/rules/` → dit bestand; proza die een check kan zijn, is een roadmap-taak (R-DOC-02).
+Type or `defineRoute` → lint rule or check → golden path/template → `.claude/rules/` → this file; prose that could be a check is a roadmap task (R-DOC-02).

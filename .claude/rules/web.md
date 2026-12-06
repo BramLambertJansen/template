@@ -5,56 +5,56 @@ paths:
   - "test/ui/**"
 ---
 
-# Regels voor `src/web` en `src/core/web`
+# Rules for `src/web` and `src/core/web`
 
-Letterlijk uit `docs/framework.md`; bij verschil wint het regelboek.
+Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 
-- **R-UI-02** shadcn-basiskit in `src/core/web/ui`; app-componenten en varianten in `src/web/ui`, enige importbron voor `features/`; varianten in één CVA-recept, afleiden niet forken; basiscomponent voor elke app via PR in template; een schil (`SidebarShell`, `TopbarShell`) staat op `ShellFrame` (0040, spec schillen)
-- **R-UI-03** Zoek eerst met `node scripts/kit/feiten.mjs componenten`; breid recept uit; past niets: stop en stel variant voor (AGENTS, rules)
-- **R-UI-01** Tokens in drie lagen: primitief (nooit direct), semantisch en component (beide app-laag in `src/web/styles/theme.css`; hooguit zes componenttokens per component, op `:root, [data-app-theme]`); lijst via `node scripts/kit/feiten.mjs tokens` (0040, spec app-thema)
-- **R-WEB-01** Elke route heeft ErrorBoundary en `beforeLoad`-guard met `can()`; UI-state (filters, tabs, paginering) in URL; geen globale store, `matchMedia`, `userAgent`, `isMobile` (lintregels rails/route-guard, rails/router, rails/web-globaal) (fw)
-- **R-UIT-03** Schermroute heeft `can()`-guard; uitzondering `/login`, `/uitnodiging`; spec vóór route: uitzondering `GET /api/health`, `GET /api/ready` (0049)
-- **R-WEB-03** `fetch(` alleen in API-client; inloggen alleen via `src/core/web/lib/auth.ts`; elk niet-GET-request stuurt `Content-Type` (0040, 0041)
-- **R-WEB-02** `useQuery`/`useMutation` alleen in `features/<resource>/queries.ts`; mutatie invalideert eigen resource plus "raakt ook"; optimistisch alleen als spec het vraagt (rules)
-- **R-WEB-04** Formulieren via `<Form>`/`<FormField>` met gedeeld zod-schema, valideren bij verlaten en daarna bij typen, verzendknop uit tijdens verzenden, serverfouten via `setError`; laden, leeg, fout via `<AsyncView>` (fw)
-- **R-UI-04** In `features/` en `routes/` alleen layout-klassen of `Stack`/`Inline`; geen kleuren, arbitrary values, `!`, `dark:`, `style`. In `src/core/web/ui` en `src/web/ui`: geen arbitrary values, hex/oklch, `!`, `dark:` of vaste `style`; maten via token en `@theme`/`@utility` (rails/klassen-kit) (AGENTS, rules, spec app-thema)
-- **R-UI-05** Geen rauwe `<button> <input> <select> <textarea> <dialog> <a>` buiten `src/core/web/ui` en `src/web/ui`; geen hex-kleuren buiten tokens; `outline-none` alleen met `focus-visible:ring-*`; één `scanAxe(page)` zonder uitzonderingen (fw)
-- **R-WEB-05** Alle zichtbare tekst in `src/web/copy`, Nederlands volgens woordenlijst, ook zod-meldingen; `src/web/copy/errors.ts` is `Record<ErrorCode, string>` (basisteksten uit `src/core/web/copy`, app-codes erbij); per-formaatverschil via één gedeelde hook (fw)
-- **R-CODE-07** Bedragen in gehele centen (`Cents`); tijd `timestamptz`/ISO-string; formatteren alleen via `lib/format.ts`; grenzen alleen uit `limits.ts` (CHECK met zelfde waarde krijgt gelijkheidstest) (0040)
-- **R-WEB-07** Schermwerk klaar na `pnpm ui:check` (375 en 1280 px, axe); feature volgt `docs/gouden-pad.md` (dod)
-- **R-UI-06** WCAG 2.2 AA, responsive met breakpoints en container queries, `prefers-reduced-motion`, één focusring en aanraakdoel 44 px (nooit uitschakelen), contrasttest per receptvariant (fw)
-- **R-UI-07** Elk component en elke eindige stringvariant heeft voorbeeld op `/design-system`; publieke componenten in `src/web/ui/index.ts`; geen uitzonderingenlijst (0048)
-- **R-WEB-08** `/design-system` achter `guard('design-system:read')`, lazy, alleen voorbeelddata (echte data vraagt ADR); `/design`, dev-rolwisselaar alleen dev (0048)
+- **R-UI-02** shadcn base kit in `src/core/web/ui`; app components and variants in `src/web/ui`, the only import source for `features/`; variants in one CVA recipe, derive, do not fork; a base component for every app through a PR in the template; a shell (`SidebarShell`, `TopbarShell`) is built on `ShellFrame` (0040, spec schillen)
+- **R-UI-03** Search first with `node scripts/kit/feiten.mjs componenten`; extend the recipe; if nothing fits: stop and propose a variant (AGENTS, rules)
+- **R-UI-01** Tokens in three layers: primitive (never directly), semantic and component (both app layer in `src/web/styles/theme.css`; at most six component tokens per component, on `:root, [data-app-theme]`); list through `node scripts/kit/feiten.mjs tokens` (0040, spec app-thema)
+- **R-WEB-01** Every route has an ErrorBoundary and a `beforeLoad` guard with `can()`; UI state (filters, tabs, pagination) in the URL; no global store, `matchMedia`, `userAgent`, `isMobile` (lint rules rails/route-guard, rails/router, rails/web-globaal) (fw)
+- **R-UIT-03** A screen route has a `can()` guard; exception `/login`, `/uitnodiging`; spec before route: exception `GET /api/health`, `GET /api/ready` (0049)
+- **R-WEB-03** `fetch(` only in the API client; login only through `src/core/web/lib/auth.ts`; every non-GET request sends `Content-Type` (0040, 0041)
+- **R-WEB-02** `useQuery`/`useMutation` only in `features/<resource>/queries.ts`; a mutation invalidates its own resource plus "raakt ook"; optimistic only when the spec asks for it (rules)
+- **R-WEB-04** Forms through `<Form>`/`<FormField>` with a shared zod schema, validate on leaving a field and then while typing, the submit button off while submitting, server errors through `setError`; loading, empty, error through `<AsyncView>` (fw)
+- **R-UI-04** In `features/` and `routes/` only layout classes or `Stack`/`Inline`; no colours, arbitrary values, `!`, `dark:`, `style`. In `src/core/web/ui` and `src/web/ui`: no arbitrary values, hex/oklch, `!`, `dark:` or fixed `style`; sizes through a token and `@theme`/`@utility` (rails/klassen-kit) (AGENTS, rules, spec app-thema)
+- **R-UI-05** No raw `<button> <input> <select> <textarea> <dialog> <a>` outside `src/core/web/ui` and `src/web/ui`; no hex colours outside tokens; `outline-none` only with `focus-visible:ring-*`; one `scanAxe(page)` without exceptions (fw)
+- **R-WEB-05** All visible text in `src/web/copy`, Dutch according to the word list, also zod messages; `src/web/copy/errors.ts` is `Record<ErrorCode, string>` (base texts from `src/core/web/copy`, app codes added); a per-format difference through one shared hook (fw)
+- **R-CODE-07** Amounts in whole cents (`Cents`); time `timestamptz`/ISO string; formatting only through `lib/format.ts`; limits only from `limits.ts` (a CHECK with the same value gets an equality test) (0040)
+- **R-WEB-07** Screen work is done after `pnpm ui:check` (375 and 1280 px, axe); a feature follows `docs/gouden-pad.md` (dod)
+- **R-UI-06** WCAG 2.2 AA, responsive with breakpoints and container queries, `prefers-reduced-motion`, one focus ring and a touch target of 44 px (never switch off), a contrast test per recipe variant (fw)
+- **R-UI-07** Every component and every finite string variant has an example on `/design-system`; public components in `src/web/ui/index.ts`; no exceptions list (0048)
+- **R-WEB-08** `/design-system` behind `guard('design-system:read')`, lazy, only sample data (real data needs an ADR); `/design`, dev role switcher only in dev (0048)
 
-Hoe (geen norm):
+How (not a norm):
 
-- `src/core/web` (basiskit, `AsyncView`, `Form`, API- en auth-client, tokens) is van de template; de app importeert via `src/web/ui` (barrel) en `src/web/lib/api.ts`. Een variant leid je af in `src/web/ui` uit de basis en variantkaart van core; voorbeelden op `/design-system`.
-- Route: bestandsroute in `routes/`. Bij 401 van de API naar het inlogscherm. `queries.ts` bevat key-factory, hooks en mutaties.
-- Styling: layout-utilities als gewone string (flex, grid, gap, padding, breedte); kleur, radius, schaduw en typografie uit componenten (`Text`, `Heading`); de rail `klassen` in `eslint.config.js` dwingt het af. In de kit zelf (`src/core/web/ui`, `src/web/ui`) houdt de rail `klassen-kit` (`rails/eslint/klassen-kit.mjs`) arbitrary values, `!`, `dark:` en vaste `style` tegen; een nieuwe maat wordt een token met een klasse in `src/core/web/styles/`. Woordenlijst: "Annuleren", niet "Annuleer". Aanraakdoel en focusring zitten in de recepten (R-UI-06).
-- Een test van de template eist geen inhoud die een app mag vervangen: copy, navigatie-items, voorbeeldthema's. Toets de structuur
-  (rol, aantal, aanwezigheid) of maak een eigen fixture; een app die de voorbeelden weghaalt, krijgt anders een rode gate (leerpunt #983).
+- `src/core/web` (base kit, `AsyncView`, `Form`, API and auth client, tokens) belongs to the template; the app imports through `src/web/ui` (barrel) and `src/web/lib/api.ts`. You derive a variant in `src/web/ui` from the base and variant map of core; examples on `/design-system`.
+- Route: a file route in `routes/`. On a 401 from the API to the login screen. `queries.ts` holds the key factory, hooks and mutations.
+- Styling: layout utilities as a plain string (flex, grid, gap, padding, width); colour, radius, shadow and typography from components (`Text`, `Heading`); the rail `klassen` in `eslint.config.js` enforces it. In the kit itself (`src/core/web/ui`, `src/web/ui`) the rail `klassen-kit` (`rails/eslint/klassen-kit.mjs`) stops arbitrary values, `!`, `dark:` and fixed `style`; a new size becomes a token with a class in `src/core/web/styles/`. Word list: "Annuleren", not "Annuleer". Touch target and focus ring are in the recipes (R-UI-06).
+- A test of the template demands no content that an app may replace: copy, navigation items, sample themes. Test the structure
+  (role, count, presence) or make your own fixture; otherwise an app that removes the samples gets a red gate (lesson #983).
 
-## Gebouwd en nog open
+## Built and still open
 
-Gebouwd: bestandsroutes in `src/web/routes` (TanStack Router; `routeTree.gen.ts` is gegenereerd), de router in
-`src/web/lib/router.ts` met `RouteError`/`NotFound` als ErrorBoundary per route, de guard `guard('<permissie>')` uit
-`src/web/lib/session.ts` voor `beforeLoad`, `createQueryClient` (401 → `/login`), `AsyncView`, `Form`/`FormField`/`useZodForm`,
-`format` en `readWebEnv`/`isDev`, foutteksten in `src/web/copy/errors.ts`. Componenttests in het Vitest-project `web` (jsdom).
-Gebouwd: tokens in drie lagen (`src/core/web/styles`, thema van de app in `src/web/styles/theme.css`), de basiskit
-Button, Input, Field, Card, Dialog (native `<dialog>`, geen Radix: CSP), DropdownMenu, NavLink en de layoutblokken ShellFrame,
-SidebarShell (ook als AppShell), TopbarShell, Sidebar (`visibleNavItems` per rol), Topbar en CenteredCard (spec schillen); alles via `src/web/ui/index.ts`. `/design-system` in de app achter `guard('design-system:read')`, alleen voorbeelddata (R-WEB-08);
-`src/web/dev/` is leeg in de productiebundel (alleen dynamisch importeren). Contrasttest `test/ui/contrast.test.ts` (nieuwe
-Button-variant = nieuwe rij), `scanAxe` in `e2e/support/axe.ts`.
-Gebouwd (accountbeheer): de auth-client `src/core/web/lib/auth.ts` (via `src/web/lib/auth.ts`), schermen in
-`src/web/features/*` met routes in `src/web/routes` (`_app` = ingelogde layout met guard), Table, Select, PageHeader, Notice en
-QrCode in de kit. Voorbeeld van een scherm door alle lagen: `docs/gouden-pad.md`.
-Gebouwd (stuk 4): `pnpm check:catalogus` ontdekt UI uit beide UI-mappen en eist barrel-exports, bereikbare voorbeelden en eindige
-stringvarianten; geen uitzonderingen. Dezelfde bronindex staat in `feiten.mjs componenten` en op `/design-system` (R-UI-07). De woordenlijsttest
+Built: file routes in `src/web/routes` (TanStack Router; `routeTree.gen.ts` is generated), the router in
+`src/web/lib/router.ts` with `RouteError`/`NotFound` as ErrorBoundary per route, the guard `guard('<permissie>')` from
+`src/web/lib/session.ts` for `beforeLoad`, `createQueryClient` (401 → `/login`), `AsyncView`, `Form`/`FormField`/`useZodForm`,
+`format` and `readWebEnv`/`isDev`, error texts in `src/web/copy/errors.ts`. Component tests in the Vitest project `web` (jsdom).
+Built: tokens in three layers (`src/core/web/styles`, the theme of the app in `src/web/styles/theme.css`), the base kit
+Button, Input, Field, Card, Dialog (native `<dialog>`, no Radix: CSP), DropdownMenu, NavLink and the layout blocks ShellFrame,
+SidebarShell (also as AppShell), TopbarShell, Sidebar (`visibleNavItems` per role), Topbar and CenteredCard (spec schillen); all through `src/web/ui/index.ts`. `/design-system` in the app behind `guard('design-system:read')`, only sample data (R-WEB-08);
+`src/web/dev/` is empty in the production bundle (only import dynamically). Contrast test `test/ui/contrast.test.ts` (a new
+Button variant = a new row), `scanAxe` in `e2e/support/axe.ts`.
+Built (account management): the auth client `src/core/web/lib/auth.ts` (through `src/web/lib/auth.ts`), screens in
+`src/web/features/*` with routes in `src/web/routes` (`_app` = the logged-in layout with guard), Table, Select, PageHeader, Notice and
+QrCode in the kit. Example of a screen through all layers: `docs/gouden-pad.md`.
+Built (stuk 4): `pnpm check:catalogus` discovers UI from both UI folders and demands barrel exports, reachable examples and finite
+string variants; no exceptions. The same source index is in `feiten.mjs componenten` and on `/design-system` (R-UI-07). The word list test
 `src/web/copy/woordenlijst.test.ts`.
-`scanAxe` zonder uitzonderingen: twee lintregels (axe-import en axe-uitzondering in `eslint.config.js`) houden ze tegen.
-Toastgebruik staat in `docs/gouden-pad.md`; `ToastProvider` rendert de meldingen zelf (geen eigen `Toaster`); gebruik de bestaande `useToast`-API.
-Lichte fixes zonder mini-spec, overige functionele UI met mini-spec; route en rollen: framework §8 (R-WERK-03, R-WERK-18).
-Gebouwd (#145, #146, #150): Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` op Button en DropdownMenu, de
-bijbehorende Form-velden, Combobox, FormComboboxField, Accordion, List en DescriptionList; vindbare catalogusvoorbeelden. De
-actuele lijst staat in `pnpm check:catalogus` en `node scripts/kit/feiten.mjs componenten`.
-Nog niet: screenshot-baselines van de catalogus in de Playwright-image (roadmap, "Screenshot-baselines van de catalogus").
+`scanAxe` without exceptions: two lint rules (axe import and axe exception in `eslint.config.js`) stop them.
+Toast use is in `docs/gouden-pad.md`; `ToastProvider` renders the notices itself (no own `Toaster`); use the existing `useToast` API.
+Light fixes without a mini spec, other functional UI with a mini spec; route and roles: framework §8 (R-WERK-03, R-WERK-18).
+Built (#145, #146, #150): Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` on Button and DropdownMenu, the
+related Form fields, Combobox, FormComboboxField, Accordion, List and DescriptionList; findable catalogue examples. The
+current list is in `pnpm check:catalogus` and `node scripts/kit/feiten.mjs componenten`.
+Not yet: screenshot baselines of the catalogue in the Playwright image (roadmap, "Screenshot-baselines van de catalogus").

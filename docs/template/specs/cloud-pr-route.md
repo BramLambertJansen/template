@@ -126,7 +126,7 @@ Geen UI en geen nieuwe zichtbare tekst.
      `mcp__github__create_pull_request`, alleen voor een PR van de eigen werkbranch; in Claude Code blijft het rolhek vragen.
    - R-TOOL-02: de lijst buiten de sandbox noemt ook `git commit`, `git push origin HEAD` en `pnpm pr:verify` "zonder
      prompt (0061)", en `gh api` "volgens de permissieregels" (M1, Testplan). R-SEC-09 en R-ROL-12: "behalve een leerpunt-issue of een PR aanmaken in de cloud".
-     `AGENTS.md` (Repo en grenzen, MCP) volgt dezelfde tekst.
+     `AGENTS.md` (Repo and boundaries, MCP) volgt dezelfde tekst.
 3. **Een PR openen gaat in de cloud via `mcp__github__create_pull_request`** (F10), in de vorm van de bestaande
    uitzondering voor het leerpunt-issue: de sessie vraagt de eigenaar (in Claude Code via het rolhek), de eigenaar keurt goed (OV-2). `gh pr create` werkt
    daar niet (F5, D1). Verklaart M2 de 401, dan kan de REST-vorm uit F5 de MCP-tool vervangen.

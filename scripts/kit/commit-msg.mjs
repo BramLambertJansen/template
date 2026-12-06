@@ -1,4 +1,4 @@
-// Commit-msg (lefthook.yml): de kop van een commitbericht volgt conventional commits (AGENTS.md, Repo en grenzen), bv.
+// Commit-msg (lefthook.yml): de kop van een commitbericht volgt conventional commits (AGENTS.md, Repo and boundaries), bv.
 // `fix(hooks): …`. Merge-, revert- en fixup-/squash-/amend-commits van git zelf mogen. Exit 1 met de reden bij een fout.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
