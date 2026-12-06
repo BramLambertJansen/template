@@ -168,7 +168,7 @@ order after it).
 
 - [x] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
       each with B1–B3 and G3; the budgets of R-DOC-01 hold (deel A to G below, `test/docs/rulebook-english.test.ts`,
-      `test/rails/leesbudget-instructies.test.ts`, `test/hooks/agent-budget.test.ts`, check `doc-refs`).
+      `test/rails/leesbudget-instructies.test.ts`, `test/rails/leesbudget.test.ts`, checks `check-docs` and `doc-refs`).
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
 
