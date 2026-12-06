@@ -60,7 +60,7 @@ een naam uit `requiredChecks` in `.claude/decisions.json` (zelfde volgorde), `lo
 daarna volgt per vereiste check een rij `{ soort: 'vereist', check, lokaal, alleenCi, bewijs }`, met `bewijs` altijd
 `pnpm pr:verify <nr> op de head-SHA (R-CI-08)`: de CI-uitslag op de head-SHA is het bouwbewijs voor elke vereiste check. De
 tekst komt uit een eigen weergave volgens Hergebruik en UX (de sectie gebruikt geen `plain` meer); de gaterijen blijven
-in tekst gelijk aan nu. Een stap in `ci.yml` die nooit rood wordt (`check:docs-drift`, `leespad`) hoort niet in `alleenCi`. `docs/dod.md` "Altijd", eerste punt: draai lokaal elke vereiste check met een
+in tekst gelijk aan nu. Een stap in `ci.yml` die nooit rood wordt (`check:docs-drift`, `leespad`) hoort niet in `alleenCi`. `docs/dod.md` "Always", eerste punt: draai lokaal elke vereiste check met een
 lokaal commando; bewijs de rest, en `pnpm build`, met `pnpm pr:verify <nr>` op de head-SHA (R-CI-08).
 
 `check-docs` toetst `pnpm <script>` tegen `package.json` ook in `docs/framework.md`, `docs/dod.md`, `docs/gouden-pad.md` en
@@ -80,7 +80,7 @@ CLAUDE.md, `.claude/**`). R-CI-01 noemt runner `ubuntu-26.04`, wat alle workflow
   `pnpm pr:verify <nr>`; de regel van `gate:fast` noemt `pnpm build`. Met `--json` is de uitvoer één array: de gaterijen
   ongewijzigd, daarna per vereiste check een rij met precies `soort: 'vereist'`, `check`, `lokaal`, `alleenCi` en
   `bewijs`. Toets: `test/rails/vereiste-checks.test.ts`
-- **vereiste-checks/AC-3** — Gegeven `docs/dod.md`, dan zegt het eerste punt onder "Altijd" dat je lokaal de vereiste
+- **vereiste-checks/AC-3** — Gegeven `docs/dod.md`, dan zegt het eerste punt onder "Always" dat je lokaal de vereiste
   checks met een lokaal commando draait, verwijst het naar `node scripts/kit/feiten.mjs gates` en zegt het dat een check
   die alleen in CI draait bewezen wordt met `pnpm pr:verify <nr>` op de head-SHA; de zin "Voer elke vereiste check uit die
   al bestaat" staat er niet meer. De rest van het punt (geslaagde uitslag, akkoord van de eigenaar, de uitzondering voor een

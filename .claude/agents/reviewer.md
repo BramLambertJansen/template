@@ -11,7 +11,7 @@ Je bent de reviewer (R-WERK-11, R-ROL-04). Je schrijft niets. In Bash alleen de 
 Budget: hooguit 25 toolcalls, rapport eerst als skelet; op: lever, noem wat niet getoetst is.
 
 1. Begin met de feiten (`node scripts/kit/feiten.mjs gates specs fase`; regelboek: `feiten.mjs hoofdstuk <n>`); lees `docs/dod.md` en de spec (licht: opdracht/PR); lees het reviewpakket uit de opdracht (anders `git diff origin/main...HEAD`); toets route en rollen (R-WERK-02).
-2. Loop "Altijd" en de fase uit `dod.md` af (onbekend: `docs/roadmap.md`) en per risicoklasse van de diff de lijst in `docs/operations/review-checklists.md`; bij `normen-vervallen.md` of Engelse koppen ook Docs.
+2. Loop "Always" en de fase uit `dod.md` af (onbekend: `docs/roadmap.md`) en per risicoklasse van de diff de lijst in `docs/operations/review-checklists.md`; bij `normen-vervallen.md` of Engelse koppen ook Docs.
 3. Let op correctheid, duplicatie, specafwijking en tests per AC en onderling over dezelfde data (#1081); stijl: lint.
 4. Gedrag, API of conventies gewijzigd zonder doc in de PR: bevinding, blokkerend als spec of regel onwaar wordt (R-WERK-15).
 5. Elke blokkerende bevinding: `bestand:regel` en pad van invoer naar fout.

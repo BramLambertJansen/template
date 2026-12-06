@@ -15,14 +15,14 @@ Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de
 
 Een blokkerende check in `gate:fast` meldt elk nieuw of gewijzigd `[x]` in `docs/roadmap.md` zonder verwijzing naar bewijs, en elke spec die
 naar `gebouwd` gaat zonder bewijs (ook een spec zonder roadmap-item, OV-10); noemt de spec een roadmap-item, dan ook als de roadmap niet meewijzigt. Zo wordt de regel uit `docs/framework.md` §8 ("Docs horen bij de
-wijziging") en `docs/dod.md` (Altijd, vierde punt) een check (roadmap stuk 4, item "Roadmap-vinkjes afdwingen").
+wijziging") en `docs/dod.md` (Always, vierde punt) een check (roadmap stuk 4, item "Roadmap-vinkjes afdwingen").
 
 ## Rollen en wie wat ziet
 
 | Rol | Ziet | Mag |
 |---|---|---|
 | developer / hoofdsessie | de meldingen lokaal (`pnpm check:roadmap`, `pnpm gate:fast`, pre-push via lefthook) en in CI | vinkjes en statussen voorstellen; `docs/roadmap.md` en `docs/specs/` zijn gate-paden, dus alleen met akkoord van de eigenaar |
-| reviewer | de uitslag als bewijs bij `docs/dod.md` Altijd | alleen lezen en de check draaien (`pnpm check:*`, `pnpm gate:*`) |
+| reviewer | de uitslag als bewijs bij `docs/dod.md` Always | alleen lezen en de check draaien (`pnpm check:*`, `pnpm gate:*`) |
 | eigenaar | de meldingen in de PR | vinkt af of heropent |
 | CI (`ci.yml`, job `gate:fast`) | draait de check via `pnpm gate:fast` met `fetch-depth: 0` (staat er al voor `check:migrations`) | — |
 
@@ -132,7 +132,7 @@ volgt geen melding (hernoemen of bewerken van een gebouwde spec is geen overgang
   (b) het commentaar achter de status (`status: gebouwd # …`, precedent `docs/specs/design-system.md:2` "gebouwd in PR #51") bewijs bevat
   volgens de tabel hierboven (OV-3). Bij een spec met roadmap-verwijzing gelden R3 en R4 allebei (OV-4).
 - **Bewuste grens van R3(a)**: de check koppelt het nieuwe vinkje niet aan de spec. Elk nieuw afgevinkt item met bewijs in dezelfde PR telt,
-  ook een item over iets anders. Of het juiste item is afgevinkt, blijft een oordeel van de reviewer (`docs/dod.md`, Altijd).
+  ook een item over iets anders. Of het juiste item is afgevinkt, blijft een oordeel van de reviewer (`docs/dod.md`, Always).
 
 ### Uitvoer en exitcode (besluit OV-1: blokkeren)
 
@@ -250,7 +250,7 @@ diff-guard; de hoofdsessie schrijft ze alleen na `ask`):
 | `test/rails/fixtures/roadmap/**` (nieuw) | `test/**` | de fixtures (tester); toevoegen mag, later wijzigen meldt het rolhek |
 | `docs/framework.md` §8 ("Docs horen bij de wijziging") | gate | naast `check:docs-drift` (waarschuwt) noemen dat `check:roadmap` in `gate:fast` blokkeert |
 | `docs/framework.md:111` (Feedbacklus, inhoud van `gate:fast`) | gate | `check-roadmap` toevoegen aan de opsomming |
-| `docs/dod.md` (Altijd, vierde punt) | gate | verwijzen naar `pnpm check:roadmap` |
+| `docs/dod.md` (Always, vierde punt) | gate | verwijzen naar `pnpm check:roadmap` |
 | `docs/roadmap.md` stuk 4 | gate | het item afvinken met bewijs (`test/rails/check-roadmap.test.ts`, PR-nummer), in dezelfde PR |
 
 Niet geraakt: `.github/workflows/ci.yml` (de check draait via `pnpm gate:fast`, dat er al staat), `.claude/gates.json` (alle paden vallen al
@@ -262,7 +262,7 @@ onder bestaande gates), `.kit/baseline.json` (de check zit niet in de ratchet), 
 - Controleren of een PR-nummer bestaat of gemerged is (vraagt de GitHub API; `gate:fast` draait zonder netwerk) (OV-7).
 - Controleren of het genoemde bewijs groen is: de uitslag staat in de PR (`docs/dod.md`); de check ziet alleen de verwijzing.
 - Inhoudelijk oordelen of een item echt af is, of het juiste item is afgevinkt (R3(a)), of of een open item afgevinkt had moeten worden:
-  blijft een bevinding van de reviewer (`docs/dod.md`, Altijd).
+  blijft een bevinding van de reviewer (`docs/dod.md`, Always).
 - Heropenen (`[x]` → `[ ]`) melden: de diff-guard eist al akkoord van de eigenaar voor elke wijziging van `docs/roadmap.md`.
 - Bestaande `[x]`-items zonder bewijs achteraf aanvullen.
 - Vinkjes in andere bestanden (`docs/dod.md`, `docs/operations/…`).

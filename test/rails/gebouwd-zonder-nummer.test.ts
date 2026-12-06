@@ -479,8 +479,12 @@ describe('gebouwd-zonder-nummer/AC-28: de instructies schrijven status: gebouwd 
     expect(regels[0]).toMatch(new RegExp(`^- \\*\\*${id}\\*\\*`));
     const regel = regels[0] ?? '';
     const vanaf = regel.slice(regel.indexOf('status: gebouwd'));
-    expect(vanaf.slice(0, 160), `${id} zegt dat de oude vorm als goedgekeurd telt`).toMatch(/goedgekeurd/);
+    // GEWIJZIGD (english-conversion-rulebook/AC-21): the framework line is English; was /goedgekeurd/, now the English
+    // key word approved (the code span `goedgekeurd` may stay beside it)
+    expect(vanaf.slice(0, 160), `${id} zegt dat de oude vorm als goedgekeurd telt`).toMatch(/\bapproved\b/);
     // Het oude voorschrift is weg: niemand zet gebouwd nog in een bouw-PR.
     expect(regel).not.toContain('in een gewone commit van de bouw-PR');
+    // GEWIJZIGD (english-conversion-rulebook/AC-21): the English equivalent of the absence assertion above
+    expect(regel).not.toContain('in a normal commit of the build PR');
   });
 });

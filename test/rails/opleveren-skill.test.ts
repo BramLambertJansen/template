@@ -121,17 +121,19 @@ describe('leerlus: slotstap in opleveren', () => {
 });
 
 describe('leerlus: framework en ST-09-protocol', () => {
-  test('leerlus/AC-9: framework §10 "Template-updates naar een app" noemt het label leerpunt met link naar ADR 0059', () => {
-    const tekst = flat(section(framework, /^### Template-updates naar een app/m, /^#{2,3} /m));
+  test('leerlus/AC-9: framework §10 "Template updates to an app" noemt het label leerpunt met link naar ADR 0059 (english-conversion-rulebook/AC-9)', () => {
+    // GEWIJZIGD (english-conversion-rulebook/AC-9): the §10 heading is translated; was /^### Template-updates naar een app/m
+    const tekst = flat(section(framework, /^### Template updates to an app/m, /^#{2,3} /m));
     expect(tekst.length).toBeGreaterThan(0);
     expect(tekst).toContain('leerpunt');
     expect(tekst).toContain(ADR_0059);
   });
 
-  test('leerlus/AC-9: framework §8 (rolhekregel) noemt de nieuwe gh issue-regels', () => {
+  test('leerlus/AC-9: framework §8 (rolhekregel) noemt de nieuwe gh issue-regels (english-conversion-rulebook/AC-9)', () => {
     const rijen = section(framework, /^## 8\. /m, /^## 9\. /m)
       .split('\n')
-      .filter((line) => (line.startsWith('|') || line.startsWith('- ')) && /rolhek/i.test(line))
+      // GEWIJZIGD (english-conversion-rulebook/AC-9): the row filter reads the English "role gate"; was /rolhek/i
+      .filter((line) => (line.startsWith('|') || line.startsWith('- ')) && /role gate/i.test(line))
       .map(flat)
       .join('\n');
     expect(rijen).toContain('gh issue create');
