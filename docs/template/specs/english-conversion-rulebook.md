@@ -249,13 +249,14 @@ Channel rules (deel A):
     with T on its line (for a link: T as its target), that does not resolve at T. This catches a renamed heading whose
     references stay, also when the same PR adds another working reference of the pair. Reported: each such candidate;
   - lost-key rule: some key k has a lower `R(k)` at the head than at the base, and the unresolved candidates of the pair
-    at the head minus those at the base, matched by name or fragment as a multiset, are not empty. This catches a reference whose own text was translated while its target stayed, also when the same PR
-    adds a working reference to another section of the pair, and also when the source quotes the same section twice
-    and only one quote is translated. Reported: the unresolved candidates of the pair at the head beyond those at the
+    at the head minus those at the base, matched by name or fragment as a multiset, are not empty. This catches a
+    reference whose own text was translated while its target stayed, also when the same PR adds a working reference
+    to another section of the pair, and also when the source quotes the same section twice and only one quote is
+    translated. Reported: the unresolved candidates of the pair at the head beyond those at the
     base, matched by name or fragment as a multiset.
   A deleted reference (every `R(k)` may drop while `U` stays), an already broken one (in `U` at both sides) and a new
-  quote that names no section while no key loses a candidate stay green. One hit per candidate line; the key-rule
-  message wins.
+  quote that names no section while no key loses a candidate stay green. One hit per candidate and target; when both
+  rules fire for a candidate, the key-rule message wins.
 - Known limits: k-a (unchanged) a PR that deletes one resolving reference and, in the same pair, adds a quote that
   names no section is red by the lost-key rule; the fix is to make the new quote resolve or drop it. k-b a PR that
   translates a quote while its target stays and, in the same source, adds a working quote of that same section keeps
