@@ -5,7 +5,7 @@
 //    en teksten. Geen tests: die schrijft de tester.
 // Bestaande tests (permissions.test.ts, de menutest) schrijft hij niet: hij drukt de exacte wijziging af en de hoofdsessie
 // zet die met Edit en noemt ze met reden in de PR (OV-4). permissions.ts en app.ts schrijft hij wel: ze zijn
-// geen gate meer (ADR 0046 punt 32); een nieuwe permissie of route toetst de reviewer (R-WERK-09, ADR 0089 punt 8). Bestaat een doel al, dan schrijft hij niets (OV-5).
+// geen gate meer (ADR 0046 punt 32); een nieuwe permissie of route toetst de reviewer (R-WORK-09, ADR 0089 punt 8). Bestaat een doel al, dan schrijft hij niets (OV-5).
 // test/security/resources.ts (spec security-suite, PR 4) schrijft hij evenmin: hij drukt de declaratie af (routeClassificatie en
 // resources, samples als INVULLEN) en de tester neemt die over en vult de samples. Hetzelfde geldt voor de regels van
 // PERMISSIE_ORACLE in test/security/fixtures.ts (spec suite-volgt-contract): afgedrukt, niet geschreven.
@@ -68,7 +68,7 @@ export function fase(spec, naam) {
   if (woord === 'goedgekeurd') return 'bouw';
   if (woord === 'voorstel')
     throw new NewResourceError(
-      `docs/specs/${naam}.md staat op voorstel: bouwen pas als hij op goedgekeurd staat (de architect zet de status, de merge door de eigenaar is het besluit (R-WERK-08))`,
+      `docs/specs/${naam}.md staat op voorstel: bouwen pas als hij op goedgekeurd staat (de architect zet de status, de merge door de eigenaar is het besluit (R-WORK-08))`,
     );
   throw new NewResourceError(
     `docs/specs/${naam}.md heeft status '${woord ?? status ?? '(geen)'}'; de generator bouwt alleen bij goedgekeurd`,
@@ -633,7 +633,7 @@ function verslag(p, proef) {
     return [
       ...regels,
       '',
-      'Vul de spec in; bouwen pas als hij op goedgekeurd staat (de architect zet de status, de merge door de eigenaar is het besluit (R-WERK-08)). Draai daarna opnieuw met --rollen.',
+      'Vul de spec in; bouwen pas als hij op goedgekeurd staat (de architect zet de status, de merge door de eigenaar is het besluit (R-WORK-08)). Draai daarna opnieuw met --rollen.',
     ];
   /** @param {GateWijziging} w */
   const blok = ({ pad, zoek, vervang }) => ['', `--- ${pad}`, 'vervang:', zoek, 'door:', vervang];

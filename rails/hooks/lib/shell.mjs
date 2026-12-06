@@ -699,14 +699,14 @@ export function programName(word) {
 /**
  * Gereserveerde woorden waarna in hetzelfde segment een commando volgt (spec rolhek-aanvalscorpus, AC-2): `{ b; }`,
  * `if b`, `then b`, `do b`, `while b`, `! b`. `function NAAM` staat apart (`splitCommand`); bij `f() { b; }` splitst
- * `parseCommands` al op de haakjes, zodat `{ b` een eigen segment is. Een functielichaam telt alsof het draait (R-ROL-11).
+ * `parseCommands` al op de haakjes, zodat `{ b` een eigen segment is. Een functielichaam telt alsof het draait (R-ROLE-11).
  */
 const SLEUTELWOORDEN = new Set(['{', '!', 'if', 'then', 'elif', 'else', 'do', 'while', 'until']);
 
 /**
  * De woorden van het eigenlijke commando: zonder voorafgaande sleutelwoorden (`{`, `if`, `do`, `!`, `function NAAM`),
  * variabelen (`A=1 cmd`) en omhulsels (`env`, `sudo`). Een sleutelwoord valt ook na een toewijzing of omhulsel weg, waar
- * bash het niet als sleutelwoord leest: dan weigert het rolhek hooguit meer (R-ROL-11).
+ * bash het niet als sleutelwoord leest: dan weigert het rolhek hooguit meer (R-ROLE-11).
  * `pathWrappers`: weggehaalde omhulsels met een pad (`/usr/bin/env`, `./env`); dat kan elk programma zijn.
  * @param {readonly string[]} words
  * @returns {{ assignments: string[], argv: string[], pathWrappers: string[] }}

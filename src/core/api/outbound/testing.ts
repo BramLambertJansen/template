@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
 
-// Alleen voor testbestanden (dependency-cruiser: testing-alleen-in-tests; R-UIT-07): een lokale nep-partner, een echte
+// Alleen voor testbestanden (dependency-cruiser: testing-alleen-in-tests; R-EXC-07): een lokale nep-partner, een echte
 // HTTP-server op 127.0.0.1 met vastgelegde antwoorden. Eigen code en database blijven echt; alleen de partner is nagebootst.
 
 export interface FakeResponse {

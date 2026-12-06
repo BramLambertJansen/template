@@ -6,7 +6,7 @@ import type { WithJob } from './types.ts';
 
 const JOB = { name: 'core.purge', key: CORE_JOB_KEYS.purge } as const;
 
-// Opruimen van app-tabellen (spec achtergrondtaken, deel D), in de databasemodule omdat alleen die SQL schrijft (R-LAAG-05);
+// Opruimen van app-tabellen (spec achtergrondtaken, deel D), in de databasemodule omdat alleen die SQL schrijft (R-LAYER-05);
 // geen pool: de taak core.purge geeft zijn withJob mee. De tabellen komen uit app.retention_targets(), per tabel een reeks
 // batches app.purge_expired, elk een eigen withJob-transactie onder dezelfde taaksleutel. Geeft withJob { ran: false } (een
 // andere instantie heeft de lock), dan slaat deze ronde die tabel over; de volgende ronde ruimt hem op.

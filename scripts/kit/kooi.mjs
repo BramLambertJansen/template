@@ -155,7 +155,7 @@ export function beoordeelProef(r, binnenGeschreven) {
 
 /**
  * Proef (AC-3): binnen de werkmap schrijven lukt, in een systeemmap schrijven faalt op een alleen-lezen bestandssysteem.
- * `bouw` en `pad` zijn er voor de test die de proef tegen een kapotte kooi draait (R-PRINC-04).
+ * `bouw` en `pad` zijn er voor de test die de proef tegen een kapotte kooi draait (R-PRIN-04).
  * Geeft de soort en de melding (tests-naar-vermogen AC-1); `proef` geeft alleen de melding.
  * @param {(werkmap: string) => string[]} [bouw]
  * @param {string} [pad]

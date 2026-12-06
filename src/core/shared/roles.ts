@@ -1,7 +1,7 @@
 import { ROLE_NAME_MAX_LENGTH } from './limits.ts';
 
 // Het rollenregister (spec rollenregister, ADR 0040): core levert de basisrollen `user` en `admin` (beheer), de app voegt de
-// rest toe in src/shared/roles.ts met defineRoles. Core krijgt het register altijd als argument (R-LAAG-02): geen globale
+// rest toe in src/shared/roles.ts met defineRoles. Core krijgt het register altijd als argument (R-LAYER-02): geen globale
 // registratie. `beheer` bepaalt de MFA-eis (can(), app.is_mfa_admin(), login-policy) en de laatste-beheerder-regel. De
 // database houdt hetzelfde register bij in app.roles; test/auth/roles-register.int.test.ts houdt ze gelijk.
 export interface RoleRule {

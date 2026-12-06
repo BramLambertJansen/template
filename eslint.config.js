@@ -239,7 +239,7 @@ const railConfigs = [
     ['src/web/routes/**/*.{ts,tsx}'],
     ['src/web/routes/login.tsx', 'src/web/routes/uitnodiging.tsx'],
     "Elke schermroute in src/web/routes zet in createFileRoute(…)({ … }) `beforeLoad: guard('<permissie>')`, met guard uit " +
-      "'#web/lib/session.ts' (R-WEB-01, R-UIT-03); uitzondering alleen login.tsx en uitnodiging.tsx.",
+      "'#web/lib/session.ts' (R-WEB-01, R-EXC-03); uitzondering alleen login.tsx en uitnodiging.tsx.",
     ROUTE_GUARD_SELECTORS,
   ),
   restrict(
@@ -542,7 +542,7 @@ export default defineConfig(
     '.runner-output/',
     // Worktrees van subagents: eigen kopieën van de repo, met hun eigen lint (ADR 0047).
     '.claude/worktrees/',
-    // Lokale kopie van de hooks van main (anker, R-ROL-09); de bron rails/hooks/ wordt wel gelint.
+    // Lokale kopie van de hooks van main (anker, R-ROLE-09); de bron rails/hooks/ wordt wel gelint.
     '.claude/hooks/.cache/',
     'test/rails/fixtures/',
     // Gegenereerd door @tanstack/router-plugin (vite.config.ts); niet bewerken.
@@ -586,7 +586,7 @@ export default defineConfig(
     plugins: { 'react-hooks': reactHooks },
     rules: { 'react-hooks/rules-of-hooks': 'error' },
   },
-  // R-LAAG-06 (spec create-server, AC-11; spec achtergrondtaken): pingDatabase, closeDatabase, withJob, checkJobsDatabase en
+  // R-LAYER-06 (spec create-server, AC-11; spec achtergrondtaken): pingDatabase, closeDatabase, withJob, checkJobsDatabase en
   // purgeAppTables alleen in de serveringang van core en in de databasemodule zelf. Op de naam binnen de databasemodule (elk
   // pad dat op db/index.ts eindigt, alias of relatief): de rest van src/core/api/db/index.ts blijft vrij importeerbaar. Niet op elk pad: `import * as x from '<iets>'` telt voor
   // ESLint als import van elke naam en zou dan overal falen.
@@ -602,7 +602,7 @@ export default defineConfig(
               regex: '(^|/)db/index\\.ts$',
               importNames: ['pingDatabase', 'closeDatabase', 'withJob', 'checkJobsDatabase', 'purgeAppTables'],
               message:
-                'pingDatabase, closeDatabase, withJob, checkJobsDatabase en purgeAppTables alleen in src/core/api/server.ts (runServer) en src/core/api/db (R-LAAG-06); elders komen ze als argument binnen (parts van composeServer).',
+                'pingDatabase, closeDatabase, withJob, checkJobsDatabase en purgeAppTables alleen in src/core/api/server.ts (runServer) en src/core/api/db (R-LAYER-06); elders komen ze als argument binnen (parts van composeServer).',
             },
           ],
         },

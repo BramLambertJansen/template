@@ -1,7 +1,7 @@
 // Regel 20 van check-docs (leerpunt #940): een testwijziging voor een AC laat de AC-tekst niet ongemerkt onwaar staan.
 // Een nieuwe regel `GEWIJZIGD (… <ns>/AC-n …)` in een testbestand, tegenover de merge-base met origin/main, voor een AC
 // dat daar al gebouwd was (ADR 0104), betekent dat de test voor dat AC veranderde (R-TEST-02). Staat het lijstitem van dat AC in de spec dan letterlijk zoals op de basis, dan
-// belooft de spec mogelijk iets anders dan test en code (R-WERK-15). Klopt de tekst nog (alleen een testnaam of opzet
+// belooft de spec mogelijk iets anders dan test en code (R-WORK-15). Klopt de tekst nog (alleen een testnaam of opzet
 // veranderde), dan zegt het commentaar dat met `AC-tekst klopt`. Puur: geen fs en geen git; de bomen komen uit
 // scripts/kit/ac-dekking.mjs.
 import { dekkingVanSpec, SPEC_BESTAND, specNamen, TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
@@ -124,7 +124,7 @@ export function acTekstViolations({ basis, nu, hernoemd }) {
     return [
       {
         key: `docs:ac-tekst:${spec.naam}:${ac}`,
-        message: `${spec.file}: ${test} kreeg een nieuwe GEWIJZIGD-regel voor ${id}, maar de AC-tekst is gelijk aan die op main; is de tekst nog waar (de regel noemt het AC als reden, of alleen een testnaam veranderde), zet dan "${VRIJSTELLING}" in het commentaar, anders werk de AC bij (R-WERK-15, leerpunt #940)`,
+        message: `${spec.file}: ${test} kreeg een nieuwe GEWIJZIGD-regel voor ${id}, maar de AC-tekst is gelijk aan die op main; is de tekst nog waar (de regel noemt het AC als reden, of alleen een testnaam veranderde), zet dan "${VRIJSTELLING}" in het commentaar, anders werk de AC bij (R-WORK-15, leerpunt #940)`,
       },
     ];
   });

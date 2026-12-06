@@ -18,7 +18,7 @@ const GIT_LEZEN = new Set([
   'rev-parse', 'rev-list', 'cat-file', 'fetch', 'push', 'branch', 'add', 'commit', 'remote', 'describe', 'shortlog', 'reflog',
   'for-each-ref', 'merge-base', 'name-rev', 'format-patch', 'var', 'version', 'help', 'check-ignore', 'check-attr',
   'count-objects', 'show-ref', 'whatchanged', 'range-diff',
-  // `git config` schrijven weigert R-ROL-08 al apart (alleen lezen mag).
+  // `git config` schrijven weigert R-ROLE-08 al apart (alleen lezen mag).
   'config',
 ]);
 // Alleen deze nemen paden (na `--`); bij `apply`, `am`, `stash` … is een woord na `--` een patch of iets anders.
@@ -381,18 +381,18 @@ export function zelfladend({ argv: ruw, redirects, role, ruim = false }, basisCt
   if (ctx.cwdOnbekend === true && (redirects.length > 0 || schrijfWoorden(argv).length > 0 || gitWerkmapZonderPaden(argv, ctx) !== null)) {
     const melding = 'na een `cd` naar een map die pas bij het uitvoeren bekend is ($, backtick, of meer dan 32 mogelijke mappen), ziet het rolhek niet waar paden landen (spec rolhek-vooraf AC-3)';
     // Een doel met een `.git`-onderdeel kan vanuit een onbekende map `.git/**` raken: deny voor elke rol, zoals in een bekende
-    // map (R-ROL-03; spec rolhek-aanvalscorpus, review B5).
+    // map (R-ROLE-03; spec rolhek-aanvalscorpus, review B5).
     // Dezelfde splitsing als `doelen` (`--target-directory=.git/hooks`), daarna per padstuk.
     const gitDoel = [...redirects, ...schrijfWoorden(argv)]
       .flatMap((woord) => [woord, ...woord.split(SCHEIDING)])
       .some((deel) => deel.split('/').some((stuk) => stukRegex(stuk, ruim).test('.git')));
-    if (gitDoel) besluit.deny.push(`${melding}; een doel met .git is verboden, voor elke rol (R-ROL-03)`);
+    if (gitDoel) besluit.deny.push(`${melding}; een doel met .git is verboden, voor elke rol (R-ROLE-03)`);
     else weiger(melding, role, besluit);
   }
   for (const rel of doelen([...redirects, ...schrijfWoorden(argv)], ctx)) {
     const melding = `${rel} is een zelfladend pad (spec rolhek-vooraf AC-3): Claude Code, git of pnpm laadt het zelf, buiten het rolhek om`;
     // Ook een glob die bash op `.git` laat passen (`.gi[t]`, `.gi[[:alpha:]]`) valt onder `.git/**` (AC-3, #618).
-    if (stukRegex(rel.split('/')[0] ?? '', ruim).test('.git')) besluit.deny.push(`${melding}; verboden, voor elke rol (R-ROL-03)`);
+    if (stukRegex(rel.split('/')[0] ?? '', ruim).test('.git')) besluit.deny.push(`${melding}; verboden, voor elke rol (R-ROLE-03)`);
     else weiger(melding, role, besluit);
   }
   for (const doel of mapDoelen(argv).filter((kandidaat) => bovenZelfladend(kandidaat, ctx)))

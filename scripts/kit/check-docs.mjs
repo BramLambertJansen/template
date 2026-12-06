@@ -56,7 +56,7 @@
 //     baseline. Een nieuwe sectie toevoegen (`template:release`) mag.
 //  20. Een nieuwe regel `GEWIJZIGD (… <ns>/AC-n …)` in een testbestand tegenover de merge-base met origin/main, terwijl het
 //      AC daar al gebouwd was en zijn lijstitem in de spec gelijk is aan dat op de basis: de AC-tekst volgt de test niet (leerpunt #940,
-//      R-WERK-15, sleutel `docs:ac-tekst:<spec>:<AC-n>`, scripts/kit/ac-tekst.mjs). Klopt de tekst nog, dan staat
+//      R-WORK-15, sleutel `docs:ac-tekst:<spec>:<AC-n>`, scripts/kit/ac-tekst.mjs). Klopt de tekst nog, dan staat
 //      `AC-tekst klopt` in het commentaar. In `docsKrimp`, dus strikt en nooit in de baseline.
 //  21. Bestaat `leerpunt` in .claude/gates.json, dan is `leerpunt.accounts` een niet-lege lijst van precies
 //      `{ id: <positief geheel getal>, login: <tekst> }` (spec leerlus-bewijs AC-22, sleutel `docs:gates:leerpunt-accounts`).
