@@ -81,6 +81,10 @@ voorvoegsel van `meld()` wordt dat letterlijk `schaduw-termijn: <naam> loopt af 
 met een andere exitcode. Staat een naam twee keer in het register, dan telt voor de termijn, de meldingen en de uitvoerders
 alleen de eerste regel met die naam; `schaduw-register` meldt de dubbele naam al (B-10).
 
+`gate:fast` shows the `schaduw: <naam>: <treffer>` lines of a green ratchet, just like its `⚠ ` lines, so the hits are in
+the CI log and not only in the job summary (`waarschuwingen` in `scripts/kit/gate-fast.mjs`,
+`test/rails/gate-fast-schaduw.test.ts`). The `schaduw-termijn` notices stay out of it.
+
 De groene regel van `pnpm ratchet` noemt voortaan ook de strikte modules:
 `✓ ratchet: geen nieuwe of opgeloste overtredingen (<checks>); strikt: <namen uit strikt>`.
 

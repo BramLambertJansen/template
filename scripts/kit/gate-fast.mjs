@@ -76,12 +76,14 @@ function draai(script, args = []) {
 }
 
 /**
- * De uitvoerregels die met `⚠ ` beginnen (tests-naar-vermogen AC-8): een groene gate toont verder niets, deze wel.
+ * The output lines that start with `⚠ ` (tests-naar-vermogen AC-8) and the hits of a shadow check, which the ratchet
+ * reports as `schaduw: <naam>: <treffer>` (ADR 0106 point 4): a green gate shows nothing else, but these it shows, so
+ * the CI log holds the evidence for the shadow decision.
  * @param {string} output
  * @returns {string[]}
  */
 function waarschuwingen(output) {
-  return output.split(/\r?\n/).filter((regel) => regel.startsWith('⚠ '));
+  return output.split(/\r?\n/).filter((regel) => regel.startsWith('⚠ ') || regel.startsWith('schaduw: '));
 }
 
 /**
