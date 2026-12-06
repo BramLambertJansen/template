@@ -45,9 +45,10 @@ the real navigation and top bar; providers are demonstrated through their visibl
 - **ConfirmDialog:** "Bevestiging laten mislukken" shows, after confirming, the error with a reference in the dialog;
   after Annuleren and opening again it is gone.
 - **Mislukte volgende pagina:** Meer laden fails the first time; the rows stay and Opnieuw proberen fetches the rest.
-- **AsyncView:** choose result, loading, error or empty. Loading stays; Opnieuw proberen recovers from the local error.
-  Every new choice of error starts with an error again. Empty shows the default text; the other EmptyState example
-  demonstrates custom empty content with a description and an action.
+- **AsyncView:** choose Resultaat, Laden, Fout met opnieuw proberen or Leeg: standaardtekst. Laden stays; Opnieuw
+  proberen recovers from the local error. Every new choice of Fout met opnieuw proberen starts with an error again.
+  Leeg: standaardtekst shows the default text; the other EmptyState example demonstrates custom empty content with a
+  description and an action.
 - **Formulier: toestanden:** submit empty for errors on Input, Select, FormCheckboxField and FormRadioGroupField.
   Fill in Naam, Rol, Meldingen and Voorkeur to try an outcome. Serverfout shows the form message;
   Serverfout bij Naam links the existing ALREADY_EXISTS code to Naam and puts the focus there.

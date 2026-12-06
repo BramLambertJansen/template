@@ -28,7 +28,7 @@ and with working examples on `/design-system`. No new API route, permission, mig
   page](ui-kit-correctheid.md), spec web-kit-correctheid). Skeletons need a concrete layout and are outside this first
   build.
 - `EditableSection` is a controlled detail/edit section: existing DescriptionList as summary, existing Form
-  as editor. Opening focuses the section heading; closing restores focus to Bewerken if the editor focus is lost or on
+  as editor. Opening focuses the section heading; closing restores focus to Bewerken if the editor focus is lost or is on
   its own heading, also when a confirmation dialog closes in the same render (then after the closing). A deliberate
   focus move to another field or control is kept, also before the deferred focus timer runs out.
   The parent manages data, cancelling and saving. The
@@ -37,7 +37,7 @@ and with working examples on `/design-system`. No new API route, permission, mig
 - `BulkActions` builds on the existing DataTable selection. The parent supplies count, summary, actions and outcome.
   With zero selected and when busy, clearing and actions are disabled; the status stays mounted. The example flow
   processes exclusively selected ids, keeps failed ids for a retry and reports successes/errors separately. Select-all
-  stays applying exclusively to loaded rows; there is no fictitious selection of all server results.
+  still applies only to loaded rows; there is no fictitious selection of all server results.
 
 All labels are passed by the caller. Example texts are next to the examples; examples contain exclusively
 local data. New components are exported via the existing app barrel and get reachable catalogue targets.

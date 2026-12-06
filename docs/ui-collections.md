@@ -12,7 +12,7 @@ picking and clearing change the value. Use `value` and `onValueChange`; give it 
 `clearable` requires an accessible `clearLabel`. Labels and values belong to the app; the component knows no roles.
 
 Focus opens the listbox, also with `autoFocus` or focus during mounting. That does not yet pick or change a value.
-ArrowDown/ArrowUp navigate along enabled options, Enter picks, Escape cancels and Tab silently picks nothing.
+ArrowDown/ArrowUp navigate along enabled options, Enter picks, Escape cancels and Tab does not silently pick anything.
 DOM focus stays on the text input; the active option is announced with aria-activedescendant and scrolled into view.
 Text editing and IME stay native. The popup stays in the same DOM composition and works inside Dialog.
 A chosen value that disappears from options is not replaced: the placeholder appears until the parent restores a value.
