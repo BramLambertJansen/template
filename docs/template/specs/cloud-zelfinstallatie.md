@@ -100,6 +100,18 @@ cache `node_modules` bevat en of de cache over repo's gedeeld wordt (M6). M4 hoo
 Geen app-gebruikers. De eigenaar ziet op het startscherm of het setup-script slaagde; de sessie ziet de uitslag via
 `node scripts/kit/feiten.mjs`.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — no table and no migration; the change is a setup script and docs.
+
+## Routes en foutcodes
+
+n.v.t. — no API route, permission or error code.
+
+## Koppeling
+
+n.v.t. — no external service of the app; the setup fetches tools from fixed hosts (see Ontwerp).
+
 ## Kopieer de vorm van
 
 - `test/scripts/cloud-setup.test.ts` — het script met stubs voor `mise`, `curl` en `apt-get` op `PATH`, zonder netwerk
