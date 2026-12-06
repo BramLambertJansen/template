@@ -16,29 +16,31 @@ function section(text: string, heading: string): string {
   return rest.slice(0, end === -1 ? rest.length : end).join('\n');
 }
 
-const modusUx = section(reviewer, '## Modus UX');
+// GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; the headings are
+// "## Spec review mode" and "## UX mode", the checklist terms English.
+const modusUx = section(reviewer, '## UX mode');
 const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(reviewer)?.[1] ?? '';
 
-describe('reviewer: sectie Modus UX', () => {
-  test('ontwerp-overnemen/AC-11: kop "## Modus UX" staat na "## Modus spec-review"', () => {
+describe('reviewer: sectie UX mode', () => {
+  test('ontwerp-overnemen/AC-11 english-conversion-rulebook/AC-14: kop "## UX mode" staat na "## Spec review mode"', () => {
     const lines = reviewer.split('\n');
-    const specReview = lines.indexOf('## Modus spec-review');
-    const ux = lines.indexOf('## Modus UX');
+    const specReview = lines.indexOf('## Spec review mode');
+    const ux = lines.indexOf('## UX mode');
 
-    expect(specReview, '## Modus spec-review bestaat').toBeGreaterThan(-1);
-    expect(ux, '## Modus UX bestaat').toBeGreaterThan(-1);
+    expect(specReview, '## Spec review mode bestaat').toBeGreaterThan(-1);
+    expect(ux, '## UX mode bestaat').toBeGreaterThan(-1);
     expect(ux).toBeGreaterThan(specReview);
   });
 
-  test.each(['hiërarchie', 'ritme', 'consistentie', 'leeg', 'laden', 'fout', '44 px', 'focus', 'tekst', 'referentie'])(
-    'ontwerp-overnemen/AC-11: Modus UX noemt checklistterm "%s"',
+  test.each(['hierarchy', 'rhythm', 'consistency', 'empty', 'loading', 'error', '44 px', 'focus', 'text', 'reference'])(
+    'ontwerp-overnemen/AC-11 english-conversion-rulebook/AC-14: UX mode noemt checklistterm "%s"',
     (term) => {
       expect(modusUx.toLowerCase()).toContain(term);
     },
   );
 
   test.each(['docs/ontwerp/', '375', '1280', 'UX zonder screenshots: alleen op code getoetst'])(
-    'ontwerp-overnemen/AC-11: Modus UX noemt "%s"',
+    'ontwerp-overnemen/AC-11: UX mode noemt "%s"',
     (term) => {
       expect(modusUx).toContain(term);
     },
@@ -47,6 +49,6 @@ describe('reviewer: sectie Modus UX', () => {
   test('ontwerp-overnemen/AC-12: tools blijven Read, Grep, Glob, Bash en het rapport staat onder "## Bevindingen"', () => {
     expect(frontmatter).toMatch(/^tools: Read, Grep, Glob, Bash$/m);
     expect(reviewer).toContain('## Bevindingen');
-    expect(modusUx.length, 'sectie Modus UX bestaat').toBeGreaterThan(0);
+    expect(modusUx.length, 'sectie UX mode bestaat').toBeGreaterThan(0);
   });
 });

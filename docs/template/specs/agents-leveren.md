@@ -43,6 +43,18 @@ weg bij de AC's die hij bouwt. PR-5 zette `status: gebouwd` (ADR 0095; sinds ADR
 De punten hangen niet van elkaar af. De volgorde zet de meting eerst, zodat de nulmeting en elke volgende PR in dezelfde maat
 geteld worden (OV-6).
 
+## Datawijzigingen (met grants)
+
+n.v.t. — no table or grant.
+
+## Routes en foutcodes
+
+n.v.t. — no API route or error code.
+
+## Koppeling
+
+n.v.t. — no external service.
+
 ## Kopieer de vorm van
 
 - `rails/hooks/lib/meting.mjs` — `regel()` en `agentSleutel()`: alleen tellingen en vaste sleutels opslaan. `tc` volgt die
@@ -61,7 +73,7 @@ Geen UI. Hergebruik: `opslagmap`, `regel` en `sleutel` uit `rails/hooks/lib/meti
 `weigeringen` uit `scripts/kit/meting.mjs`. `.claude/hooks/meting.mjs` (de shim) en de hookregistratie in
 `.claude/settings.json` blijven ongewijzigd. De meethook ontvangt `PostToolUse` al voor elke tool.
 
-Teksten, letterlijk:
+Teksten, letterlijk (historical quotes of PR-1 to PR-5; only the heading names follow the English agent files):
 
 **Punt 1a** (gebouwd in #850; de teksten daar zijn de bron)
 
@@ -75,7 +87,7 @@ Teksten, letterlijk:
 
 **Punt 1b**
 
-`.claude/agents/developer.md` krijgt na punt 2 de kop `## Welke skill je laadt` met deze inleiding en tabel:
+`.claude/agents/developer.md` krijgt na punt 2 de kop `## Which skill you load` met deze inleiding en tabel:
 
 `Laad de skill vóór de stap. Zonder Skill-tool lees je .claude/skills/<naam>/SKILL.md en draai je de feitenregel daarin zelf.`
 
@@ -98,7 +110,7 @@ Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Nooit pushen, mergen of rebasen; 
   vervallen in `reviewer.md` drie dubbelingen: "eerste review volledig, daarna het verschil" (staat in de werkwijze van
   `docs/operations/review-checklists.md`), de opsomming `| head`, `| wc` en `git -C` (het rolhek staat ze toe en noemt ze in
   zijn weigermeldingen, `LEZER_MELDING` en `WERKMAP_MELDING` in `rails/hooks/lib/rolhek.mjs`) en "Geen stijl." in de
-  spec-reviewmodus. De afsluiting onder `## Bevindingen` blijft in `## Rapport`. PR-5 zet "Geen stijl." terug (in een
+  spec-reviewmodus. De afsluiting onder `## Bevindingen` blijft in `## Report`. PR-5 zet "Geen stijl." terug (in een
   spec-review gaat het om proza, waar geen lint over gaat) en haalt daarvoor de codeverwijzing naar `uxScreenshot` uit de
   UX-modus weg (de hoofdsessie geeft de paden van de screenshots mee, spec `ontwerp-overnemen`).
 - `.claude/agents/architect.md`, direct na de eerste alinea:
@@ -188,11 +200,11 @@ Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Nooit pushen, mergen of rebasen; 
 **PR-3: punt 1b**
 
 - **agents-leveren/AC-9** — Gegeven `.claude/agents/developer.md`, wanneer de toets hem leest, dan staat onder
-  `## Welke skill je laadt` een tabelrij voor elke skill in `.claude/skills/` behalve `spec`, `opleveren` en
+  `## Which skill you load` een tabelrij voor elke skill in `.claude/skills/` behalve `spec`, `opleveren` en
   `security-review`. Elke skillnaam in die tabel bestaat als map in `.claude/skills/`. Een nieuwe skillmap die niet in de tabel
   en niet in die drie uitzonderingen staat, maakt de toets rood. Toets: `test/hooks/developer-skillrouter.test.ts`
 - **agents-leveren/AC-10** — Gegeven `.claude/agents/developer.md`, wanneer de toets hem leest, dan bevat hij niet
-  `Regels uit AGENTS.md`, `geen casts` of `eslint-disable`, en noemt punt 5 `pushen`, `mergen` en `hoofdsessie` (R-TEST-02:
+  `Regels uit AGENTS.md`, `Rules from AGENTS.md`, `geen casts`, `no casts` of `eslint-disable`, en noemt punt 5 `push`, `merge` en `main session` (R-TEST-02:
   structuur, geen hele zin).
   Toets: `test/hooks/developer-skillrouter.test.ts`
 
@@ -203,11 +215,11 @@ Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Nooit pushen, mergen of rebasen; 
   `Agent` als `mcp__*`. Op de huidige `main` faalt de toets voor developer (geen van beide), tester en docs (geen `Agent`).
   Toets: `test/hooks/agent-budget.test.ts`
 - **agents-leveren/AC-12** — Gegeven `.claude/agents/reviewer.md`, wanneer de toets hem leest, dan staat vóór de eerste
-  genummerde stap een alinea die met `Budget:` begint en `25 toolcalls`, `skelet` en `niet getoetst` noemt, en de eigen sectie `## Rapport`
+  genummerde stap een alinea die met `Budget:` begint en `25 tool calls`, `skeleton` en `not checked` noemt, en de eigen sectie `## Report`
   noemt `## Bevindingen` (een vermelding elders telt niet). De toets kijkt naar die structuur, niet naar de hele zin
   (R-TEST-02). Toets: `test/hooks/agent-budget.test.ts`
 - **agents-leveren/AC-13** — Gegeven `.claude/agents/architect.md`, wanneer de toets hem leest, dan staat vóór de eerste
-  genummerde stap een alinea die met `Budget:` begint en `15 toolcalls`, `skelet` en `sjabloon` noemt (R-TEST-02: structuur, geen hele
+  genummerde stap een alinea die met `Budget:` begint en `15 tool calls`, `skeleton` en `template` noemt (R-TEST-02: structuur, geen hele
   zin). Toets: `test/hooks/agent-budget.test.ts`
 
 **PR-5: punt 1d**

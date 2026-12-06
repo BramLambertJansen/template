@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence';
 
 // Spec agents-leveren (punt 1b): de developer laadt per stap de juiste skill. De router noemt elke bouwskill; een nieuwe
 // skillmap zonder rij maakt deze toets rood, zodat hij niet stil buiten de router valt.
 const UITZONDERINGEN = ['opleveren', 'security-review', 'spec'];
-const KOP = '## Welke skill je laadt';
+// GEWIJZIGD (english-conversion-rulebook/AC-14): the developer instruction is English, so is the router heading.
+const KOP = '## Which skill you load';
 
 /** De skillnamen in de tweede kolom van de routertabel onder `KOP`. */
 function routerSkills(tekst: string): string[] {
@@ -58,14 +60,18 @@ describe('agents-leveren/AC-9 de skillrouter in de developer', () => {
 });
 
 describe('agents-leveren/AC-10 geen kopie van AGENTS.md in de developer', () => {
-  test('agents-leveren/AC-10 de regels uit AGENTS.md staan er niet meer, punt 5 wel', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): English absence assertions beside the Dutch ones, and point 5 in
+  // English key words.
+  test('agents-leveren/AC-10 english-conversion-rulebook/AC-14 de regels uit AGENTS.md staan er niet meer, punt 5 wel', () => {
     for (const kopie of ['Regels uit AGENTS.md', 'geen casts', 'eslint-disable'])
       expect(developer).not.toContain(kopie);
+    expectAbsent(developer, /Rules from AGENTS\.md/, { recognizes: ['Rules from AGENTS.md'] });
+    expectAbsent(developer, /\bno casts\b/i, { recognizes: ['no casts', 'No casts'], allows: ['no castle'] });
     // R-TEST-02: structuur, geen hele zin. Punt 5 bestaat en gaat over pushen door de hoofdsessie.
     const punt5 = developer.split('\n').find((regel) => regel.startsWith('5. ')) ?? '';
-    expect(punt5).toMatch(/pushen/);
+    expect(punt5).toMatch(/\bpush\b/);
     // GEWIJZIGD (agents-leveren PR-5, review B2): ook mergen hoort bij punt 5.
-    expect(punt5).toMatch(/mergen/);
-    expect(punt5).toMatch(/hoofdsessie/);
+    expect(punt5).toMatch(/\bmerge\b/);
+    expect(punt5).toMatch(/main session/);
   });
 });

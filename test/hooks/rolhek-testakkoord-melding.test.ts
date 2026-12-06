@@ -102,11 +102,14 @@ describe('rolhek-herstel/AC-3: testakkoordmelding in existingTest', () => {
 });
 
 describe('rolhek-herstel/AC-3: .claude/agents/tester.md', () => {
-  test('rolhek-herstel/AC-3: punt 5 noemt de route via de hoofdsessie en de gemergede spec', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; key words instead of the sentence.
+  test('rolhek-herstel/AC-3 english-conversion-rulebook/AC-14: punt 5 noemt de route via de hoofdsessie en de gemergede spec', () => {
     const regels = readFileSync('.claude/agents/tester.md', 'utf8').split('\n');
     const punt = regels.find((regel) => regel.startsWith('5. ')) ?? '';
-    expect(punt).toContain('Bestaande tests wijzig of verwijder je niet zonder akkoord van de eigenaar');
-    expect(punt).toContain('hoofdsessie');
-    expect(punt).toContain('gemergede spec');
+    expect(punt).toContain('You do not change or delete existing tests without');
+    expect(punt).toContain("owner's approval");
+    expect(punt).toContain('main session');
+    expect(punt).toContain('merged spec');
+    expect(punt).toContain('R-TEST-02');
   });
 });

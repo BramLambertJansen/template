@@ -159,7 +159,7 @@ token, waarde licht/donker, contrast), "Componenten" (tabel: element, component,
 
 ### UX-modus van de reviewer (5b)
 
-Nieuwe sectie `## Modus UX` in `.claude/agents/reviewer.md`, na "Modus spec-review". De frontmatter blijft gelijk
+Nieuwe sectie `## UX mode` in `.claude/agents/reviewer.md`, na "Spec review mode". De frontmatter blijft gelijk
 (`tools: Read, Grep, Glob, Bash`).
 
 - **Wanneer**: de diff raakt `src/web/features/`, `src/web/routes/`, `src/web/ui/`, `src/web/styles/`, `src/core/web/ui/`
@@ -190,11 +190,15 @@ Nieuwe sectie `## Modus UX` in `.claude/agents/reviewer.md`, na "Modus spec-revi
   krijgt één regel (skill, meetscript, mappingdocument). `docs/README.md` noemt `docs/ontwerp/`. Plus `CHANGELOG.md`.
 - 5b: `docs/framework.md` §8 (rol reviewer: UX-modus, alleen lezen) en `CHANGELOG.md`.
 
+## Koppeling
+
+n.v.t. — no external service; a URL as design source is only read.
+
 ## Kopieer de vorm van
 
 - `.claude/skills/nieuw-component/SKILL.md` — frontmatter, `!`-feiten, "past niets: stop en stel een variant voor".
 - `.claude/skills/nieuw-scherm/SKILL.md` — genummerde bouwstappen met bewijs aan het eind.
-- `.claude/agents/reviewer.md` — sectie "Modus spec-review" als vorm voor "Modus UX"; rapport onder `## Bevindingen`.
+- `.claude/agents/reviewer.md` — sectie "Spec review mode" als vorm voor "UX mode"; rapport onder `## Bevindingen`.
 - `test/rails/security-review-skill.test.ts` — teksttoets op een skill en haar frontmatter.
 - `test/rails/opleveren-skill.test.ts` — `test.each` over termen die de skill moet noemen.
 - `test/hooks/agents.test.ts` — frontmatter van de reviewer (blijft ongewijzigd groen).
@@ -260,12 +264,13 @@ Elk AC-id staat in de testnaam. "Teksttoets" betekent: de test leest het bestand
 
 **5b — UX-modus**
 
-- **ontwerp-overnemen/AC-11** — Teksttoets: `.claude/agents/reviewer.md` heeft de kop `## Modus UX` na `## Modus spec-review`.
-  Die sectie noemt de termen van de acht checklistpunten (hiërarchie, ritme, consistentie, leeg, laden, fout, 44 px, focus, tekst,
-  referentie), `docs/ontwerp/`, `375`, `1280` en de letterlijke zin "UX zonder screenshots: alleen op code getoetst".
+- **ontwerp-overnemen/AC-11** — Teksttoets: `.claude/agents/reviewer.md` heeft de kop `## UX mode` na `## Spec review mode`.
+  Die sectie noemt de termen van de acht checklistpunten (hierarchy, rhythm, consistency, empty, loading, error, 44 px, focus, text,
+  reference), `docs/ontwerp/`, `375`, `1280` en de letterlijke zin "UX zonder screenshots: alleen op code getoetst". Toets: `test/rails/reviewer-ux-modus.test.ts`
 - **ontwerp-overnemen/AC-12** — `test/hooks/agents.test.ts` blijft ongewijzigd groen: `tools` is nog `Read, Grep, Glob, Bash`
-  en `## Bevindingen` staat erin. Dat de reviewer in Modus UX niets schrijft en geen script buiten zijn leeslijst draait, dwingen
+  en `## Bevindingen` staat erin. Dat de reviewer in UX mode niets schrijft en geen script buiten zijn leeslijst draait, dwingen
   die toolslijst en het rolhek af (`REVIEWER_COMMANDS` in `rails/hooks/lib/rolhek.mjs`).
+  Toets: `test/rails/reviewer-ux-modus.test.ts`
 - **ontwerp-overnemen/AC-13** — e2e (`e2e/ontwerp-ux.spec.ts`): `uxScreenshot(page, testInfo, 'design-system')` op
   `/design-system` schrijft `ux-design-system-375.png` en `ux-design-system-1280.png` (niet leeg) in
   `testInfo.outputPath()`, en daarna is de viewport weer zoals hij was. `e2e/support/axe.ts` staat niet in de diff.
@@ -318,6 +323,10 @@ Elk AC-id staat in de testnaam. "Teksttoets" betekent: de test leest het bestand
 - Tests compileren en falen vóór de bouw op hun asserties. AC-10 en AC-13 bewijst `pnpm ui:check` in de runner.
 - Reviewer per PR op `git diff origin/main...HEAD`; in 5b ook een droge UX-review van een bestaand scherm als proef. De
   eigenaar zet het label `gate-wijziging`, keurt goed en merget.
+
+## Open vragen
+
+n.v.t. — all questions are decided; see Besluiten.
 
 ## Besluiten
 
