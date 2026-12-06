@@ -188,7 +188,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 ### R-id rename
 
-- [ ] One mechanical PR: WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC, OPSL→STOR, FASE→PHASE; per id the
+- [x] One mechanical PR (#1186, `check:invariance`, strict channels `old-rids` and `rename-map`): WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC, OPSL→STOR, FASE→PHASE; per id the
       occurrence count before equals after, outside `docs/normen-vervallen.md`, which gets one line `old → new` per
       renamed id (R-DOC-07) and serves as the permanent alias table.
 
