@@ -392,7 +392,7 @@ Deel O to W — the other docs
   when the part test runs, then a section `## Summary (English)` of at most 15 lines follows the title, the detector
   classes none of its units as Dutch, the rest of the file is byte-equal to the base, and the summary of the archive
   holds no `### Fase` heading and no line starting with `Herijking fase`. Test:
-  `test/docs/english-docs-history.test.ts` (new)
+  `test/docs/english-docs-history.test.ts`
 - **english-conversion-docs/AC-21** — Given `docs/template-changelog.md` at the head, when the tests run, then
   `## [Unreleased]` holds exactly one English line that names `docs/template-changelog.d/`, every version heading is
   byte-equal to the base, every `### Bij een update` is `### When updating`, `releasesUit` reads the same versions and
