@@ -174,13 +174,13 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel A: the strict channel `doc-refs` of `pnpm ratchet` (`scripts/kit/doc-refs.mjs`, B3): a link fragment or
       quoted section name that resolved at the merge-base keeps resolving; and the guard against Dutch creeping back
       into a translated source (`test/scripts/doc-refs.test.ts`, `test/docs/rulebook-english.test.ts`).
-- [ ] Deel B: `docs/framework.md` and `.claude/rules/*.md` together.
-- [ ] Deel C: `AGENTS.md` and `CLAUDE.md`.
-- [ ] Deel D: `docs/dod.md`.
-- [ ] Deel E: `.claude/agents/*.md`.
-- [x] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
-      `ontwerp-overnemen`, `security-review` and `spec` (`test/docs/rulebook-english.test.ts`,
-      `test/rails/security-review-skill.test.ts`).
+- [x] Deel B: `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/leesbudget-instructies.test.ts`,
+      `test/rails/opleveren-skill.test.ts`, `test/docs/cloud-pr-route.test.ts`, `test/docs/rulebook-english.test.ts`).
+- [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/docs/rulebook-english.test.ts`, `test/rails/leerpunt-bijwerken-docs.test.ts`).
+- [x] Deel D: `docs/dod.md` (`test/rails/vereiste-checks.test.ts`, `test/docs/rulebook-english.test.ts`).
+- [x] Deel E: `.claude/agents/*.md` (`test/docs/rulebook-english.test.ts`, `test/hooks/agents.test.ts`).
+- [ ] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
+      `ontwerp-overnemen`, `security-review` and `spec`.
 - [ ] Deel G: the skill `opleveren`.
 
 ### R-id rename

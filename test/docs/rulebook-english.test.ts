@@ -112,6 +112,29 @@ describe('english-conversion-rulebook/AC-20: the verbatim name maps to its sourc
   });
 });
 
+// Deel E (AC-15): the five agent files. Their verbatim files list no Dutch unit: the quoted Dutch section names sit in
+// code spans or quotes the detector does not class as Dutch, so the generic test above holds each agent to an empty
+// list; the test below names that list per agent so a drift is visible.
+const DEEL_E_AGENTS = ['architect', 'developer', 'docs', 'reviewer', 'tester'];
+const DEEL_E_EXPECTED: readonly string[] = [];
+
+describe('english-conversion-rulebook/AC-15: the five agent files', () => {
+  test.each(DEEL_E_AGENTS)('english-conversion-rulebook/AC-15: %s holds only the Dutch units of its verbatim file', (agent) => {
+    const source = `.claude/agents/${agent}.md`;
+    const allowed = listed(read(path.join(VERBATIM, `.claude__agents__${agent}.md.json`)));
+    expect(allowed, `${agent} lists exactly the expected Dutch units`).toEqual(DEEL_E_EXPECTED);
+    expect(problems(source, read(path.join(ROOT, source)), allowed)).toEqual([]);
+  });
+
+  test('english-conversion-rulebook/AC-15: one Dutch sentence added to the reviewer is red against its verbatim list', () => {
+    const source = '.claude/agents/reviewer.md';
+    const allowed = listed(read(path.join(VERBATIM, '.claude__agents__reviewer.md.json')));
+    const found = problems(source, `${read(path.join(ROOT, source))}\n${SENTENCE}\n`, allowed);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('Dutch unit not listed');
+  });
+});
+
 describe('english-conversion-rulebook/AC-20: the rulebook sources against their verbatim files', () => {
   // A missing verbatim/ folder counts as empty: no source is checked and the test below still runs.
   const names = existsSync(VERBATIM) ? readdirSync(VERBATIM).filter((name) => name.endsWith('.json')) : [];
@@ -133,45 +156,31 @@ describe('english-conversion-rulebook/AC-20: the rulebook sources against their 
   });
 });
 
-// Deel F (AC-17): the eight build skills. Their verbatim files list no Dutch unit: the quoted section names
-// ("Een tweede schil", the heading of docs/gouden-pad.md) sit in code spans or quotes the detector does not class as
-// Dutch, so the generic test above holds each skill to an empty list; the test below names that list per skill.
-const DEEL_F_SKILLS = [
-  'migratie',
-  'nieuw-component',
-  'nieuw-route',
-  'nieuw-scherm',
-  'nieuwe-koppeling',
-  'ontwerp-overnemen',
-  'security-review',
-  'spec',
-];
-const GOUDEN_PAD_HEADING = 'Begin met `pnpm new:resource <naam>`';
-const DUTCH_NIEUW_ROUTE =
-  'Een nieuwe resource begint met `pnpm new:resource <naam> --rollen …` (hoofdsessie): contract, permissies en handlers die 501 geven. Wat hij afdrukt, zet de juiste rol met Edit (`docs/gouden-pad.md`, "Nieuwe resource"): de hoofdsessie de rest.';
+// Deel C (AC-11): AGENTS.md and CLAUDE.md. Their verbatim files list no Dutch unit: the quoted section names and the
+// code spans are not units the detector classes as Dutch, so the generic test above holds them to an empty list.
+const holdsHeading = (text: string, heading: string): boolean => text.split('\n').includes(heading);
+const holdsLineStart = (text: string, start: string): boolean => text.split('\n').some((line) => line.startsWith(start));
+const DUTCH_AGENTS = '## Werkafspraken\n\n- Begin met taakrelevante feiten (`node scripts/kit/feiten.mjs gates specs fase`)\n';
 
-describe('english-conversion-rulebook/AC-17: the eight build skills', () => {
-  test.each(DEEL_F_SKILLS)('english-conversion-rulebook/AC-17: %s holds only the Dutch units of its verbatim file', (skill) => {
-    const source = `.claude/skills/${skill}/SKILL.md`;
-    const allowed = listed(read(path.join(VERBATIM, `.claude__skills__${skill}__SKILL.md.json`)));
-    expect(allowed, `${skill} lists no Dutch unit`).toEqual([]);
-    expect(problems(source, read(path.join(ROOT, source)), allowed)).toEqual([]);
+describe('english-conversion-rulebook/AC-11: AGENTS.md and CLAUDE.md', () => {
+  test('english-conversion-rulebook/AC-11: AGENTS.md holds the heading and the first line of the working agreements', () => {
+    const agents = read(path.join(ROOT, 'AGENTS.md'));
+    expect(holdsHeading(agents, '## Working agreements')).toBe(true);
+    expect(holdsLineStart(agents, '- Start with task-relevant facts')).toBe(true);
   });
 
-  test('english-conversion-rulebook/AC-17: a Dutch nieuw-route paragraph is red against an empty verbatim list', () => {
-    expect(problems('.claude/skills/nieuw-route/SKILL.md', `${DUTCH_NIEUW_ROUTE}\n`, [])).toHaveLength(1);
+  test('english-conversion-rulebook/AC-11: the Dutch base of AGENTS.md fails the heading and line assertions', () => {
+    expect(holdsHeading(DUTCH_AGENTS, '## Working agreements')).toBe(false);
+    expect(holdsLineStart(DUTCH_AGENTS, '- Start with task-relevant facts')).toBe(false);
   });
 
-  test('english-conversion-rulebook/AC-17: nieuw-route quotes the heading of docs/gouden-pad.md and not "Nieuwe resource"', () => {
-    const route = read(path.join(ROOT, '.claude/skills/nieuw-route/SKILL.md'));
-    const heading = read(path.join(ROOT, 'docs/gouden-pad.md')).split('\n')[18];
-    expect(heading).toBe(`## ${GOUDEN_PAD_HEADING}`);
-    expect(route).toContain(`"${GOUDEN_PAD_HEADING}"`);
-    expect(route).not.toContain('"Nieuwe resource"');
+  test('english-conversion-rulebook/AC-11: CLAUDE.md still holds the line @docs/app.md', () => {
+    expect(read(path.join(ROOT, 'CLAUDE.md')).split('\n')).toContain('@docs/app.md');
   });
 
-  test('english-conversion-rulebook/AC-17: the Dutch base of nieuw-route fails the heading assertions', () => {
-    expect(DUTCH_NIEUW_ROUTE).not.toContain(`"${GOUDEN_PAD_HEADING}"`);
-    expect(DUTCH_NIEUW_ROUTE).toContain('"Nieuwe resource"');
+  test('english-conversion-rulebook/AC-11: both verbatim files exist and list no Dutch unit', () => {
+    for (const name of ['AGENTS.md.json', 'CLAUDE.md.json']) {
+      expect(listed(read(path.join(VERBATIM, name))), name).toEqual([]);
+    }
   });
 });

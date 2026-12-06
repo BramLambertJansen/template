@@ -101,6 +101,18 @@ function repo(basis: Record<string, string>, head: Record<string, string> = {}):
 }
 
 const LAAT_WEG = /\blaat\b[^.!?\n]*\bweg\b/i;
+
+/** spec-koppen/AC-5: "weglaten" only as "nooit weglaten" and no "laat ... weg" (shared by the agent and skill tests). */
+function geenWeglaten(inhoud: string): void {
+  expectAbsent(inhoud, /(?<!nooit )weglaten/i, {
+    recognizes: ['weglaten', 'Je mag weglaten', 'altijd weglaten'],
+    allows: ['nooit weglaten', 'Nooit weglaten'],
+  });
+  expectAbsent(inhoud, LAAT_WEG, {
+    recognizes: ['laat je weg', 'Laat de kop weg', 'laat het weg'],
+    allows: ['laat `goedgekeurd` toe. Weg is kort', 'laat de kop staan'],
+  });
+}
 const KOP_SLEUTEL = /:kop-(?:ontbreekt|leeg):/;
 
 async function sleutels(dir: string): Promise<string[]> {
@@ -448,34 +460,12 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
     }
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-16): the shared loop is split per file; the agent instruction keeps
-  // its Dutch test until deel E translates it.
-  test('spec-koppen/AC-5: de agentinstructie noemt "n.v.t. — reden", zegt "weglaten" alleen als "nooit weglaten" en kent geen "laat ... weg"', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the shared loop is split per file; the agent instruction is English
+  // ("n/a — reason" and English absence assertions beside the Dutch ones).
+  test('spec-koppen/AC-5 english-conversion-rulebook/AC-14: architect.md names "n/a — reason", says "omit" only as "never omit" and has no "leave ... out"', () => {
     const inhoud = lees('.claude/agents/architect.md');
-    expect(inhoud).toContain('n.v.t. — reden');
-    expectAbsent(inhoud, /(?<!nooit )weglaten/i, {
-      recognizes: ['weglaten', 'Je mag weglaten', 'altijd weglaten'],
-      allows: ['nooit weglaten', 'Nooit weglaten'],
-    });
-    expectAbsent(inhoud, LAAT_WEG, {
-      recognizes: ['laat je weg', 'Laat de kop weg', 'laat het weg'],
-      allows: ['laat `goedgekeurd` toe. Weg is kort', 'laat de kop staan'],
-    });
-  });
-
-  // GEWIJZIGD (english-conversion-rulebook/AC-16): the spec skill is English; "n/a — reason" and English absence
-  // assertions beside the Dutch ones.
-  test('spec-koppen/AC-5 english-conversion-rulebook/AC-16: de spec-skill noemt "n/a — reason", zegt "omit" alleen als "never omit" en kent geen "leave ... out"', () => {
-    const inhoud = lees('.claude/skills/spec/SKILL.md');
     expect(inhoud).toContain('n/a — reason');
-    expectAbsent(inhoud, /(?<!nooit )weglaten/i, {
-      recognizes: ['weglaten', 'Je mag weglaten', 'altijd weglaten'],
-      allows: ['nooit weglaten', 'Nooit weglaten'],
-    });
-    expectAbsent(inhoud, LAAT_WEG, {
-      recognizes: ['laat je weg', 'Laat de kop weg', 'laat het weg'],
-      allows: ['laat `goedgekeurd` toe. Weg is kort', 'laat de kop staan'],
-    });
+    geenWeglaten(inhoud);
     expectAbsent(inhoud, /(?<!never )\bomit/i, {
       recognizes: ['omit', 'You may omit', 'always omit'],
       allows: ['never omit', 'Never omit'],
@@ -484,6 +474,13 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
       recognizes: ['leave it out', 'Leave the heading out', 'leave out'],
       allows: ['leave the heading in place', 'out of scope'],
     });
+  });
+
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): split off unchanged; deel F translates the spec skill and this test.
+  test('spec-koppen/AC-5: de spec-skill noemt "n.v.t. — reden", zegt "weglaten" alleen als "nooit weglaten" en kent geen "laat ... weg"', () => {
+    const inhoud = lees('.claude/skills/spec/SKILL.md');
+    expect(inhoud).toContain('n.v.t. — reden');
+    geenWeglaten(inhoud);
   });
 
   test('spec-koppen/AC-5: de toets ziet een sjabloon dat een kop mist of weglaten voorstelt', () => {

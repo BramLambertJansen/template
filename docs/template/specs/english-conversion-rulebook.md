@@ -355,7 +355,7 @@ Deel C — AGENTS.md and CLAUDE.md
   then the detector classes as Dutch only their verbatim units (the quoted section names "Nieuw werk beginnen",
   "Grens van de sandbox" and "Branchwissels in een sandbox", code spans), `AGENTS.md` holds `## Working agreements` and
   the line `- Start with task-relevant facts`, and `CLAUDE.md` still holds the line `@docs/app.md`. Toets:
-  `test/docs/rulebook-english.test.ts` (nieuw)
+  `test/docs/rulebook-english.test.ts`
 
 Deel D — definition of done
 
@@ -380,20 +380,23 @@ Deel E — agents
   `recognizes` and `allows` samples. Deel E splits the shared loop of `test/rails/spec-koppen.test.ts:452` into one
   test per file (`architect.md` in deel E, `.claude/skills/spec/SKILL.md` in deel F), so deel F runs in parallel. Each
   changed heading assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples.
+  The English `reviewer.md` names `risk class` and stays within the 3900-byte cap of the review checklists test (owner
+  decision 2026-12-06: shorten the text, keep the cap).
   Toets: `test/hooks/agents.test.ts`, `test/hooks/agent-budget.test.ts`, `test/hooks/agent-teksten.test.ts`,
   `test/hooks/agent-teksten-ac-samen.test.ts`, `test/hooks/developer-skillrouter.test.ts`,
   `test/hooks/rolhek-testakkoord-melding.test.ts`, `test/rails/reviewer-ux-modus.test.ts`,
-  `test/rails/spec-en-bouw.test.ts`, `test/scripts/reviewpakket.test.ts`, `test/rails/spec-koppen.test.ts`
+  `test/rails/spec-en-bouw.test.ts`, `test/scripts/reviewpakket.test.ts`, `test/rails/spec-koppen.test.ts`,
+  `test/rails/review-checklists.test.ts`
 - **english-conversion-rulebook/AC-15** — Given `.claude/agents/*.md` at the head, when the language test runs, then
   the detector classes as Dutch only their verbatim units (frontmatter `name:`, `## Bevindingen`, `Runnerbewijs:`,
   `Geen blokkerende bevindingen`, spec-template heading names, quoted Dutch section names). Toets:
-  `test/docs/rulebook-english.test.ts` (nieuw)
+  `test/docs/rulebook-english.test.ts`
 
 Deel F — skills except `opleveren`
 
 - **english-conversion-rulebook/AC-16** — Given the eight skills of deel F at the head, when the skill tests run, then
   the `ontwerp-overnemen` description holds the key words `HTML`, `URL` and `image`; the `security-review` key-word
-  assertions use the English words `one-time`, `invitation` or `reset`, `email change` and `reusable`, while the rate-limit point keeps the code span `duur`;
+  assertions use the English words `one-time`, `invitation` or `reset`, `email change`, `reusable` and `duration`;
   the `spec` skill's own test (split off in deel E) holds `n/a — reason`, and its absence assertions get English
   equivalents ("omit" except "never omit", "leave … out") with English `recognizes` and `allows` samples beside the
   Dutch ones; the AC-together point of the `spec` skill holds `#1081` and the English key words `exception` and `id of
@@ -403,7 +406,7 @@ Deel F — skills except `opleveren`
   `test/hooks/agent-teksten-ac-samen.test.ts`, `test/rails/check-schillen.test.ts`
 - **english-conversion-rulebook/AC-17** — Given the eight skills at the head, when the language test runs, then the
   detector classes as Dutch only their verbatim units, and `nieuw-route` quotes the heading of `docs/gouden-pad.md:19`
-  instead of "Nieuwe resource" (D6). Toets: `test/docs/rulebook-english.test.ts`
+  instead of "Nieuwe resource" (D6). Toets: `test/docs/rulebook-english.test.ts` (nieuw)
 
 Deel G — skill `opleveren`
 
@@ -457,17 +460,19 @@ Deel G — skill `opleveren`
     :483). Must hold unchanged: `test/scripts/github-ruleset.test.ts:254-261` ("runner" stays before
     `` `ubuntu-26.04` ``), `test/docs/cloud-toolchain-zelfherstel.test.ts:47-50`,
     `test/rails/gedragsbaseline.test.ts:83-88`, `test/rails/check-docs-mapindeling.test.ts`.
-  - deel C: none found; `CLAUDE.md` keeps `@docs/app.md` (check-docs rule 13).
+  - deel C: `test/rails/leerpunt-bijwerken-docs.test.ts` (:133-141, :237-252; found during the build: it read the
+    Dutch line on external services in `AGENTS.md`, it reads the English line now with an English absence assertion
+    beside the Dutch one; put to the owner in the PR); `CLAUDE.md` keeps `@docs/app.md` (check-docs rule 13).
   - deel D: `test/rails/vereiste-checks.test.ts` (:241-267).
-  - deel E: `test/hooks/agents.test.ts` (:37), `test/hooks/agent-budget.test.ts` (:77-100),
-    `test/hooks/agent-teksten.test.ts` (:36-37), `test/hooks/agent-teksten-ac-samen.test.ts` (:26, :31),
+  - deel E: `test/hooks/agents.test.ts` (:37), `test/hooks/agent-budget.test.ts` (:82-104),
+    `test/hooks/agent-teksten.test.ts` (:36-37, :45-47), `test/hooks/agent-teksten-ac-samen.test.ts` (:26, :31),
+    `test/rails/review-checklists.test.ts` (:57-61: `risk class` and the 3900-byte cap),
     `test/hooks/developer-skillrouter.test.ts` (:7, :62-69), `test/hooks/rolhek-testakkoord-melding.test.ts` (:106-110),
     `test/rails/reviewer-ux-modus.test.ts` (:19-49), `test/rails/spec-en-bouw.test.ts` (:53-59),
     `test/scripts/reviewpakket.test.ts` (:269-271), `test/rails/spec-koppen.test.ts` (splits the shared loop at :452
     into one test per file and changes the `architect.md` test, with English absence assertions beside the Dutch ones).
-  - deel F: `test/rails/ontwerp-overnemen-skill.test.ts` (:36-40 and the fixture samples at :47 and :80-86; :90-101
-    reads the mapping template, not the skill, and stays), `test/rails/security-review-skill.test.ts` (:57-71; the
-    terms at :45-55 are code spans and stay), `test/hooks/agent-teksten-ac-samen.test.ts` (:21; this file
+  - deel F: `test/rails/ontwerp-overnemen-skill.test.ts` (:36-40; :94-99 only if it reads the skill),
+    `test/rails/security-review-skill.test.ts` (:46-70), `test/hooks/agent-teksten-ac-samen.test.ts` (:21; this file
     holds no absence assertion, only key words per point, which become English key words),
     `test/rails/spec-koppen.test.ts` (the `.claude/skills/spec/SKILL.md` test split off by deel E; if deel F is ready
     first, deel F does the split and deel E only changes the `architect.md` test).
