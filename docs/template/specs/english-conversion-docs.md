@@ -50,9 +50,11 @@ Design decisions:
   other parts merge in any order. Each later PR brings in `origin/main` with a merge commit, never a rebase, and gets a
   fixdiff review of the merge result. Parts that touch no shared file run in parallel sessions.
 - D7 spec and ADR batches: the specs (123 files, 2.3 MB) and the ADRs (76 files, 451 KB) are split into ranges of file
-  names in byte order (`LC_ALL=C`), each about 250 KB (specs) or 160 KB (ADRs) at `d6eeb06`. A file added later falls
-  into the range its name sorts into; a file that no longer exists drops out. The ranges hold on both ends: "from
-  `a.md` to `b.md`" includes both names.
+  names in byte order (`LC_ALL=C`), each about 250 KB (specs) or 160 KB (ADRs) at `d6eeb06`. The ranges hold on both
+  ends: "from `a.md` to `b.md`" includes both names. Each part fixes its file list at its own base, inside its part
+  test, so the test never moves with later work: a file added after that base belongs to no part (new files are written
+  in English, ADR 0116 point 2) and phase 9's strict language check covers it; a listed file that a later PR removes
+  drops out of the test's list in that PR (the removal follows the existing route for withdrawn documents).
 - D8 who translates: the role gate lets only the architect and the main session rewrite an accepted ADR
   (`rails/hooks/lib/rolhek.mjs:524-529`) or the content of an approved spec (`rails/hooks/lib/rolhek.mjs:602-605`), and
   refuses the developer every spec change (`rails/hooks/lib/rolhek.mjs:572-575`). So the architect translates the ADR
@@ -72,7 +74,9 @@ Design decisions:
   - a spec heading changes language only for all headings of that spec at once: a spec with the same heading in both
     languages is refused (`rails/hooks/lib/document-words.mjs:110-134`, and `documentInfo` reads no status from it,
     `rails/hooks/lib/document-state.mjs:96-97`);
-  - the error-code table column stays `Code` (`scripts/kit/foutcode-status.mjs:43-44` reads no `Error code`);
+  - an error-code table column `Code` stays and a column `Foutcode` becomes `Code`, never `Error code`
+    (`scripts/kit/foutcode-status.mjs:43-44` reads `code` or `foutcode`, so a table with `Error code` would silently
+    drop out of the check);
   - a bare roadmap `stuk <n>` becomes `phase 1, part <n>`, because a bare `part <n>` is not read as a phase
     (`scripts/kit/roadmap-words.mjs:79`; `scripts/kit/feiten-tekst.mjs:178-179` reads a bare `stuk <n>` as phase 1), and
     both words of one reference are in the same language (`roadmap-words.mjs:72-81`).
@@ -85,14 +89,16 @@ Design decisions:
   `` Toets: `<path>` ``, with `<path>` a tracked test file that names the AC id as a whole word (the index of
   `rails/hooks/lib/ac-dekking.mjs:131-143`); `ac-toets` AC-7 proves that the path exists and names the id. If more
   than one file names it, the translator picks the file whose test names the id in a `describe` or `test` title. No AC
-  text, no AC id and no AC coverage changes (AC-7 to AC-15 compare the coverage with a frozen list).
+  text, no AC id and no AC coverage changes (AC-7 to AC-15: every AC built at the part's base is still built).
 - D11 accepted ADRs: each translated ADR gets exactly one new line
   `Revised: <YYYY-MM-DD>: translated to English (ADR 0116, phase 4); no change in decision`, below the existing
   revision lines; every existing `Herzien:` line keeps its text byte for byte and its label becomes `Revised:`
   (`herzieningen` compares the canonical label, `rails/hooks/lib/document-state.mjs:140-155`, so the role gate sees
   the old lines as kept). The `Status:` line, the title shape `# NNNN — <title>` and the file name stay as they are,
   apart from the status word (D9). The role gate does not require the new line (`rolhek.mjs:521-523`), so the part test
-  does (AC-4 to AC-6).
+  does (AC-4 to AC-6). An ADR whose text is already English at the part's base (at `d6eeb06` only ADR 0116) is not
+  translated and gets no such line; its part only relabels its `Herzien:` lines to `Revised:`, text byte for byte, and
+  its part test names it as already English.
 - D12 invariance proof (B1, B2) per translation PR, as in phase 3: the form fixes of D10 and every other change that
   B1 or B2 would report (tests, verbatim files, an added summary of D17, reference fixes that change a path) go in
   commits with the trailer `Invariance: none`, and the translation itself in one commit with `Invariance: docs` that
@@ -117,12 +123,14 @@ Design decisions:
   - `docs/ENVIRONMENT.md`: "Cloud: commit, push, PR en bewijs" (`rails/hooks/lib/rolhek.mjs:3008`,
     `scripts/kit/pr-resolve.mjs:25`, `scripts/kit/snapshot-van-ci.mjs:6`), "Grens van de sandbox"
     (`rails/hooks/lib/rolhek.mjs:3070`), "Problemen" (`rails/hooks/lib/toolchain-herstel.mjs:23`,
-    `scripts/cloud-setup.sh:46`, `scripts/kit/pnpm-installeer.mjs:180`), "Opzetten" (`scripts/cloud-omgeving.sh:2`),
-    "Terugval" (`scripts/cloud-setup.sh:136`);
+    `rails/hooks/lib/toolchain-herstel.mjs:397`, `scripts/cloud-setup.sh:46`, `:212`,
+    `scripts/kit/pnpm-installeer.mjs:180-181`), "Opzetten" (`scripts/cloud-omgeving.sh:2`), "Terugval"
+    (`scripts/cloud-setup.sh:136`, `:145`);
   - `docs/gouden-pad.md`: "Een tweede schil" (`scripts/kit/check-schillen.mjs:12`), "Padparameters en foutvolgorde"
     (`scripts/kit/templates/spec.md.tmpl:58`).
-  Each part searches its own headings again with `git grep -n -F -e '<heading name>' -- ':!*.md'` before it translates
-  them; a hit not listed here is kept Dutch in the same way and named in the PR. A reference from a protected file is
+  The search above covered `rails`, `scripts` and `.claude/hooks` only; each part searches its own headings again over
+  the whole repository with `git grep -n -F -e '<heading name>' -- ':!*.md'` (also `src`, `test`, `.github`) before it
+  translates them; a hit not listed here is kept Dutch in the same way and named in the PR. A reference from a protected file is
   one main-session Edit; when two parts edit the same line, the later PR resolves the conflict in its merge commit and
   keeps both translations.
 - D15 test changes, with no exception (R-TEST-02, `docs/framework.md:92`; `.claude/agents/tester.md` point 5):
@@ -138,13 +146,13 @@ Design decisions:
   verbatim file in `test/scripts/fixtures/english-conversion/rulebook/verbatim/` against its source, whatever the path
   (english-conversion-rulebook/AC-20). Each phase 4 part adds one verbatim file per translated source there (the source
   path with `/` as `__` and `.json` added, for example `docs__template__adr__0046-werkstraat-en-beslisroute.md.json`)
-  and never edits that test; a part's own test (AC-4 to AC-24) asserts that every source of its range has its verbatim
-  file. Each part's test file is new and its own, so no two parts edit the same test file except where "Also affects"
+  and never edits that test; a part's own test (AC-4 to AC-24) asserts that every source of its file list (D7) has its
+  verbatim file. Each part's test file is new and its own, so no two parts edit the same test file except where "Also affects"
   says so. Phase 9 replaces the guard with the strict language check.
 - D17 frozen history: `docs/reviews/*.md` and `docs/roadmap-archief.md` keep their Dutch text byte for byte below a new
   section `## Summary (English)` right below the title, of at most 15 lines, that says what the document is, its date
   and its main outcome; the Dutch body is listed in no verbatim file, because these files are already exceptions of the
-  language check (`scripts/kit/check-language.mjs:28`). The summary of the archive holds no line that
+  language check (`EXCEPTIONS`, `scripts/kit/check-language.mjs:28-29`). The summary of the archive holds no line that
   `scripts/kit/roadmap-herijking.mjs:39-56` reads (`### Fase <n>`, a line starting with `Herijking fase`).
 - D18 budgets and shrink: no R-DOC-01 target is raised and no baseline key is added; `docs/operations/review-checklists.md`
   stays within the 4600-byte cap of `test/rails/review-checklists.test.ts` (shorten the text, keep the cap). A
@@ -171,7 +179,7 @@ Design decisions:
 | deel F | specs from `ac-toets.md` to `app-padtabel.md` (11 files) | B1–B4 | B |
 | deel G | specs from `app-thema.md` to `ci-log.md` (11 files) | B1–B4 | B |
 | deel H | specs from `claude-sandbox-werkstraat.md` to `een-proefkopie.md` (17 files) | B1–B4 | B |
-| deel I | specs from `eigen-account.md` to `gebouwd-zonder-nummer.md` (7 files, with this spec) | B1–B4 | B |
+| deel I | specs from `eigen-account.md` to `gebouwd-zonder-nummer.md` (8 files, with this spec) | B1–B4 | B |
 | deel J | specs from `gedragsbaseline.md` to `lijstpagina.md` (16 files) | B1–B4 | B |
 | deel K | specs from `mail-outbox.md` to `pnpm-sandbox-installatie.md` (12 files) | B1–B4 | B |
 | deel L | specs from `privacy.md` to `rolhek-vooraf.md` (14 files) | B1–B4 | B |
@@ -290,9 +298,10 @@ Deel A — `changelog-behoud` reads a translation
   unit, or adds an English sentence to a unit that is already English, or rewrites an English unit, with B1 and B2
   equal, then the section is reported with `not a translation from Dutch: "<unit>"`; the existing cases of the file
   (among them "gecommitte wijziging in een regel van sectie 0.1.0", a Dutch-to-Dutch edit) keep their verdict. Given a
-  released section that cites `R-WERK-12` in a code span next to Dutch prose, when the head translates the prose and
-  writes `R-WORK-12` while the prefix `WERK` is `both` in the rename map, then nothing is reported; with the prefix
-  still `planned` the section is reported. Test: `test/rails/changelog-behoud.test.ts`
+  released section that cites an R-id in a code span next to Dutch prose, with the old form of a prefix on the base and
+  its new form on the head, when the head also translates the prose and that prefix is `both` in the rename map of the
+  fixture, then nothing is reported; with the prefix still `planned` the section is reported (the sample ids live in
+  the fixture, not in this spec). Test: `test/rails/changelog-behoud.test.ts`
 
 Deel B — folder-wide assertions in English
 
@@ -306,42 +315,47 @@ Deel B — folder-wide assertions in English
 
 Deel C to E — ADRs
 
-- **english-conversion-docs/AC-4** — Given each ADR of deel C at the head, when the part test runs, then its status line
-  holds an English status word, it holds exactly one line that matches
-  `^Revised: \d{4}-\d{2}-\d{2}: translated to English \(ADR 0116, phase 4\); no change in decision$`, no line starts
-  with `Herzien:`, its title keeps `# NNNN — `, and it has a verbatim file; the test is red on the Dutch base. Test:
+- **english-conversion-docs/AC-4** — Given the file list of deel C fixed in its part test (D7), when the test runs on
+  the head, then each ADR's status line holds an English status word, it holds exactly one line that matches
+  `^Revised: \d{4}-\d{2}-\d{2}: translated to English \(ADR 0116, phase 4\); no change in decision$`, every revision
+  line of the base is still there with its text byte for byte behind `Revised:`, no line starts with `Herzien:`, its
+  title keeps `# NNNN — `, and it has a verbatim file; the test is red on the Dutch base of each listed ADR. Test:
   `test/docs/english-docs-adr-c.test.ts` (new)
-- **english-conversion-docs/AC-5** — The same as AC-4 for each ADR of deel D. Test:
+- **english-conversion-docs/AC-5** — The same as AC-4 for the file list of deel D. Test:
   `test/docs/english-docs-adr-d.test.ts` (new)
-- **english-conversion-docs/AC-6** — The same as AC-4 for each ADR of deel E, and ADR 0116 keeps its three older
-  revision lines with their text byte for byte behind `Revised:`. Test: `test/docs/english-docs-adr-e.test.ts` (new)
+- **english-conversion-docs/AC-6** — The same as AC-4 for the file list of deel E, except an ADR the test names as
+  already English at the part's base (ADR 0116, D11): it gets no translated line, and its four revision lines of
+  `main` at this spec keep their text byte for byte, each with the label `Revised:`. Test:
+  `test/docs/english-docs-adr-e.test.ts` (new)
 
 Deel F to N — specs
 
-- **english-conversion-docs/AC-7** — Given each spec of deel F at the head, when the part test runs, then its status is
-  an English word (a legacy comment after it unchanged), a mini spec has `template: mini`, every heading of its
-  template is present in English with content or `n/a — <reason>`, every own AC holds a `Test:` path, no `Toets:`,
-  `(nieuw)`, `(voorbeeld)`, `(vervallen)` or `n.v.t.` is left outside a code span, it has a verbatim file, and its AC
-  coverage (built and living ids, `acDekking`) equals the list frozen in the test from `main` at the part's base; the
-  heading and keyword assertions are red on the Dutch base, and the coverage assertion is red on a copy that drops one
-  `Test:` path's test. Test: `test/docs/english-docs-specs-f.test.ts` (new)
-- **english-conversion-docs/AC-8** — The same as AC-7 for each spec of deel G. Test:
+- **english-conversion-docs/AC-7** — Given the file list of deel F fixed in its part test (D7), when the test runs on
+  the head, then each spec's status is an English word (a legacy comment after it unchanged), a mini spec has
+  `template: mini`, every heading of its template is present in English with content or `n/a — <reason>`, every own
+  AC holds a `Test:` path, no `Toets:`, `(nieuw)`, `(voorbeeld)`, `(vervallen)` or `n.v.t.` is left outside a code
+  span, it has a verbatim file, and every AC id the test lists as built at the part's base is still built
+  (`acDekking`; an AC built later is no change); the heading and keyword assertions are red on the Dutch base of each
+  listed spec that held Dutch headings there (a spec already English at the base, named so in the test, is checked
+  for the end state only), and the coverage assertion is red on a copy without the test that names one listed id.
+  Test: `test/docs/english-docs-specs-f.test.ts` (new)
+- **english-conversion-docs/AC-8** — The same as AC-7 for the file list of deel G. Test:
   `test/docs/english-docs-specs-g.test.ts` (new)
-- **english-conversion-docs/AC-9** — The same as AC-7 for each spec of deel H. Test:
+- **english-conversion-docs/AC-9** — The same as AC-7 for the file list of deel H. Test:
   `test/docs/english-docs-specs-h.test.ts` (new)
-- **english-conversion-docs/AC-10** — The same as AC-7 for each spec of deel I. Test:
+- **english-conversion-docs/AC-10** — The same as AC-7 for the file list of deel I. Test:
   `test/docs/english-docs-specs-i.test.ts` (new)
-- **english-conversion-docs/AC-11** — The same as AC-7 for each spec of deel J, and `leerlus.md` keeps
+- **english-conversion-docs/AC-11** — The same as AC-7 for the file list of deel J, and `leerlus.md` keeps
   `report only the issue number (#<nr>), not the text`. Test: `test/docs/english-docs-specs-j.test.ts` (new),
   `test/rails/leerpunt-sjabloon.test.ts`
-- **english-conversion-docs/AC-12** — The same as AC-7 for each spec of deel K. Test:
+- **english-conversion-docs/AC-12** — The same as AC-7 for the file list of deel K. Test:
   `test/docs/english-docs-specs-k.test.ts` (new)
-- **english-conversion-docs/AC-13** — The same as AC-7 for each spec of deel L, and `rolhek-vooraf.md` has status
+- **english-conversion-docs/AC-13** — The same as AC-7 for the file list of deel L, and `rolhek-vooraf.md` has status
   `approved`. Test: `test/docs/english-docs-specs-l.test.ts` (new), `test/docs/vervallen-documenten-weg.test.ts`
-- **english-conversion-docs/AC-14** — The same as AC-7 for each spec of deel M, `sandbox-plaatshouders.md` has status
+- **english-conversion-docs/AC-14** — The same as AC-7 for the file list of deel M, `sandbox-plaatshouders.md` has status
   `approved`, and `specarchief-en-bouwvorm/AC-10` keeps the withdrawal form as `— Withdrawn by ADR 0095 … Was: `.
   Test: `test/docs/english-docs-specs-m.test.ts` (new), `test/rails/gebouwd-zonder-nummer.test.ts`
-- **english-conversion-docs/AC-15** — The same as AC-7 for each spec of deel N, `template-repo/AC-5` keeps the
+- **english-conversion-docs/AC-15** — The same as AC-7 for the file list of deel N, `template-repo/AC-5` keeps the
   withdrawal form as `— Withdrawn by ADR 0095 … Was: `, and the `templateregime` AC-1, AC-6, AC-7 and AC-14 blocks
   still pin ADR 0093 with English key words (`withdrawn`, `content check`). Test:
   `test/docs/english-docs-specs-n.test.ts` (new), `test/scripts/pr-merge-samenvoegen.test.ts`
@@ -424,7 +438,8 @@ Deel O to W — the other docs
 | Frozen history | Dutch body byte-equal below an English summary (D17) | n/a |
 | Changelog generator | `template:release` still writes Dutch `###` kind headings (`scripts/kit/template-release.mjs:58-64`) until phase 6; no release runs during the conversion (ADR 0116 point 12) | n/a |
 | Budget or shrink overflow | Stop and ask (D18) | n/a |
-| A spec added during phase 4 | Written in English already; it falls into its range (D7) and the part test covers it | n/a |
+| A spec or ADR added during phase 4 | Written in English already (ADR 0116 point 2); it is in no part's file list and no part test checks it (D7); phase 9's strict language check covers it | n/a |
+| An AC built after its part merged | No change for the part test, which checks only that the ACs built at its base stay built (AC-7 to AC-15) | n/a |
 | Language check after 2026-12-17 | Settled by phase 3, D2a, in its own PR | n/a |
 
 ## Also affects
@@ -468,7 +483,9 @@ Deel O to W — the other docs
     `.claude/skills/nieuw-route/SKILL.md` (main-session Edit).
   - deel V: `test/docs/cloud-pr-route.test.ts` (:30-56), `test/docs/cloud-toolchain-zelfherstel.test.ts` (:26-44),
     `test/docs/cloud-zelfinstallatie.test.ts` (:27-61), `test/docs/rolhek-dicht-docs.test.ts` (:55-60). Must hold:
-    `test/scripts/bewaking.test.ts:274-276`, `test/rails/kooi-gate-fast.test.ts:59`. Reference fixes: `CLAUDE.md` and
+    `test/scripts/bewaking.test.ts:274-276`, `test/rails/kooi-gate-fast.test.ts:59`, and the tests that pin the Dutch
+    headings kept by D14: `test/scripts/pnpm-installeer.test.ts:199-217`, `test/scripts/cloud-zelfinstallatie.test.ts:266`
+    and the network-form tests of the role gate in `test/hooks/`. Reference fixes: `CLAUDE.md` and
     `AGENTS.md` keep "Grens van de sandbox" (D14).
   - deel W: `test/docs/nieuwe-app-script-docs.test.ts` (:30-98, :109-132), `test/docs/workflow-push-docs.test.ts`
     (:11-19), `test/docs/setup-platforms.test.ts`, `test/docs/start-nieuwe-app.test.ts` (:15-16),
