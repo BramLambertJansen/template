@@ -13,6 +13,8 @@ const skill = lees(SKILL);
 const sjabloon = lees('docs/specs/_template.md');
 const specSjabloon = lees('scripts/kit/templates/spec.md.tmpl');
 const goudenPad = lees('docs/gouden-pad.md');
+// CHANGED (english-conversion-docs/AC-22): the golden path is English; its integration section has this heading.
+const HOOFDSTUK = 'Integration with an external service';
 
 const SPECS = [
   'koppelingsregister',
@@ -111,7 +113,7 @@ describe('koppeling-agentlaag/AC-10: geen URL in skill, template en gouden pad',
     ['de sectie "Koppeling" van _template.md', sectie(sjabloon, 'Koppeling')],
     [
       'het hoofdstuk "Koppeling met een externe dienst" in het gouden pad',
-      sectie(goudenPad, 'Koppeling met een externe dienst'),
+      sectie(goudenPad, HOOFDSTUK), // CHANGED (english-conversion-docs/AC-22)
     ],
   ])('koppeling-agentlaag/AC-10: %s bevat geen http://, https:// of www.', (_label, tekst) => {
     expect(tekst.trim()).not.toBe('');
@@ -158,10 +160,11 @@ describe('koppeling-agentlaag/AC-11: paragraaf "Koppeling" in het spec-template'
 });
 
 describe('koppeling-agentlaag/AC-12: hoofdstuk in het gouden pad', () => {
-  const hoofdstuk = sectie(goudenPad, 'Koppeling met een externe dienst');
+  const hoofdstuk = sectie(goudenPad, HOOFDSTUK); // CHANGED (english-conversion-docs/AC-22)
 
   test('koppeling-agentlaag/AC-12: ## Koppeling met een externe dienst bestaat en noemt de skill', () => {
-    expect(koppen(goudenPad)).toContain('Koppeling met een externe dienst');
+    expect(koppen(goudenPad)).toContain(HOOFDSTUK); // CHANGED (english-conversion-docs/AC-22)
+    expect(koppen(goudenPad)).not.toContain('Koppeling met een externe dienst'); // CHANGED (english-conversion-docs/AC-22)
     expect(hoofdstuk).toContain('nieuwe-koppeling');
   });
 

@@ -90,7 +90,7 @@ n.v.t. — geen route of foutcode verandert; de nieuwe weigeringen zijn opstart-
 - Bestaande contracten in `src/shared/contracts/` blijven geldig: hun GET- en DELETE-velden zijn strings, enums of `z.coerce.number()` (via `defineListSearch` en `pageQuery`, `src/core/shared/list-search.ts:124`, `src/core/shared/cursor.ts:15`). De bestaande unit tests en `pnpm test:db` tonen dat.
 - Geen app-route gebruikt nu `ctx.audit` in een GET-handler (`src/api/routes/`).
 - **App-API, brekend voor een app die het fout deed:** een app-contract met GET- of DELETE-input buiten de lijst gooit voortaan bij het laden, een dubbele of met core botsende route gooit bij het opstarten, en `ctx.audit` in een GET-handler compileert niet meer. Zulke routes werkten al niet; het changelogfragment noemt het onder "Bij een update".
-- `docs/gouden-pad.md`, "Transactiegrens in de spec": één zin dat een GET read-only draait, zonder `ctx.audit` en zonder schrijven, en dat een geaudite lezing een POST is. Bij het contract: één zin met de toegestane GET- en DELETE-velden (punt 3) en de gereserveerde eerste segmenten (punt 2).
+- `docs/gouden-pad.md`, "Transaction boundary in the spec": één zin dat een GET read-only draait, zonder `ctx.audit` en zonder schrijven, en dat een geaudite lezing een POST is. Bij het contract: één zin met de toegestane GET- en DELETE-velden (punt 3) en de gereserveerde eerste segmenten (punt 2).
 - `src/core/web/lib/api-client.test.ts:14-15` bouwt een contract met `z.number()` en `z.boolean()` buiten `defineContract` om; die test toetst alleen `String(v)` in de client en blijft ongewijzigd.
 - Geen migratie, permissie, `test/security/resources.ts` of `check:migrations`.
 

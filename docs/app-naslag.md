@@ -1,60 +1,60 @@
-# Naslag voor een app op de template
+# Reference for an app on the template
 
-Naslag voor na de setup; het setup-playbook is [nieuwe-app.md](nieuwe-app.md) en verwijst per kop hierheen. Een
-template-update binnenhalen staat nog in het playbook ("Een template-update binnenhalen").
+Reference for after the setup; the setup playbook is [nieuwe-app.md](nieuwe-app.md) and points here per heading. Pulling in a
+template update is still described in the playbook ("Een template-update binnenhalen").
 
-## Naslag: dagelijks werken
+## Reference: daily work
 
-Voer alleen de gewenste stap uit in een Ubuntu-terminal; dit zijn geen vervolgstappen van de setup.
+Run only the step you need, in an Ubuntu terminal; these are not follow-up steps of the setup.
 
-1. Start stack, migraties, API en web als die nog niet draaien. Laat deze terminal open tot je wilt stoppen:
+1. Start the stack, migrations, API and web if they are not running yet. Keep this terminal open until you want to stop:
 
    ```bash
    cd ~/code/<slug> && pnpm dev
    ```
 
-   `pnpm dev` stopt met `✗ poort <poort> (API_PORT|WEB_PORT) is bezet` als een andere `pnpm dev` die poort houdt
-   (`scripts/dev.mjs`): stop die, of kies poorten met `node scripts/kit/nieuwe-app.mjs poorten`.
+   `pnpm dev` stops with `✗ poort <poort> (API_PORT|WEB_PORT) is bezet` if another `pnpm dev` holds that port
+   (`scripts/dev.mjs`): stop that one, or choose ports with `node scripts/kit/nieuwe-app.mjs poorten`.
 
-2. Controleer bij twijfel vanuit een tweede terminal. Verwacht: alles ✓. De uitslag staat ook in
+2. When in doubt, check from a second terminal. Expect: everything ✓. The result is also in
    `.template/doctor-full.json` (`scripts/doctor.sh`).
 
    ```bash
    cd ~/code/<slug> && scripts/doctor.sh
    ```
 
-3. Stop de containers wanneer je klaar bent:
+3. Stop the containers when you are done:
 
    ```bash
    cd ~/code/<slug> && docker compose stop
    ```
 
-Verwijder geen volumes tenzij je de database kwijt wilt.
+Do not remove volumes unless you want to lose the database.
 
-## Eigen agentinstructies van de app
+## The app's own agent instructions
 
-`AGENTS.md`, `CLAUDE.md` en `.claude/` zijn van de template; wat elke sessie over deze app moet weten, staat in `docs/app.md`
-(spec [app-agentregels](template/specs/app-agentregels.md), R-DOC-11). `CLAUDE.md` importeert het bestand, dus Claude Code
-laadt het bij elke sessiestart; een runtime die imports niet volgt, leest het zelf.
+`AGENTS.md`, `CLAUDE.md` and `.claude/` belong to the template; what every session must know about this app is in `docs/app.md`
+(spec [app-agentregels](template/specs/app-agentregels.md), R-DOC-11). `CLAUDE.md` imports the file, so Claude Code
+loads it at every session start; a runtime that does not follow imports reads it itself.
 
-- Wat erin hoort: feiten van de app onder de vijf koppen van het skelet: wat de app is, provider en host, rollen, begrippen,
-  eigen commando's en valkuilen (wat faalt, en waardoor).
-- Wat er niet in hoort: een regel of een kopie van het regelboek. Een norm van de app staat in een app-ADR in `docs/adr/`;
-  `docs/app.md` verwijst ernaar met het nummer.
-- Bijhouden: in de PR die een van die feiten wijzigt. `node scripts/kit/feiten.mjs pad docs/app.md` toont schrijven vrij en
-  besluit agent: hoofdsessie en developer schrijven het, en een PR die alleen zulke paden raakt, merget de hoofdsessie via `pnpm pr:merge`.
-- Omvang: `pnpm leespad` meet het bestand als soort `app` tegen een streefwaarde in regels (`scripts/kit/leespad.mjs`,
-  `SOORTEN`) en meldt "let op" als het erboven komt; een meting, geen rode check.
-- Een app van vóór dit bestand heeft na de template-update de stub van de template ("Dit is de template zelf"). `app:init`
-  draait daar niet meer: de hoofdsessie schrijft het skelet uit `appAgentregels()` in `scripts/kit/app-init.mjs` en vult het.
-- `check-docs` meldt `docs:app-md:<…>` als `CLAUDE.md` het bestand importeert en het ontbreekt
+- What belongs in it: facts of the app under the five headings of the skeleton: what the app is, provider and host, roles, terms,
+  own commands and pitfalls (what fails, and why).
+- What does not belong in it: a rule or a copy of the rulebook. A norm of the app is in an app ADR in `docs/adr/`;
+  `docs/app.md` refers to it by number.
+- Keeping it up to date: in the PR that changes one of those facts. `node scripts/kit/feiten.mjs pad docs/app.md` shows schrijven vrij and
+  besluit agent: the main session and the developer write it, and a PR that only touches such paths is merged by the main session via `pnpm pr:merge`.
+- Size: `pnpm leespad` measures the file as kind `app` against a target in lines (`scripts/kit/leespad.mjs`,
+  `SOORTEN`) and reports "let op" when it goes over; a measurement, not a red check.
+- An app from before this file has the template's stub after the template update ("Dit is de template zelf"). `app:init`
+  no longer runs there: the main session writes the skeleton from `appAgentregels()` in `scripts/kit/app-init.mjs` and fills it in.
+- `check-docs` reports `docs:app-md:<…>` if `CLAUDE.md` imports the file and it is missing
   (`scripts/kit/check-docs.mjs`, `appMdViolations`).
 
-## Een eigen beschermd pad
+## A protected path of your own
 
-Een app beschermt eigen paden (bijvoorbeeld een betaalmodule) in `.claude/gates.app.json`, niet in `.claude/gates.json`: dat
-bestand is van de template, en een eigen rij daarin geeft bij elke template-update een conflict (spec
-[app-padtabel](template/specs/app-padtabel.md)). Het app-bestand vult de padtabel aan en kan alleen toevoegen of aanscherpen:
+An app protects its own paths (for example a payment module) in `.claude/gates.app.json`, not in `.claude/gates.json`: that
+file belongs to the template, and a row of your own in it causes a conflict at every template update (spec
+[app-padtabel](template/specs/app-padtabel.md)). The app file extends the path table and can only add or tighten:
 
 ```json
 {
@@ -63,16 +63,16 @@ bestand is van de template, en een eigen rij daarin geeft bij elke template-upda
 }
 ```
 
-- Het hoogste niveau is `voorReview` met `besluit-pr`: de developer en de andere rollen schrijven er niet, de hoofdsessie
-  vraagt eerst, en werk op het pad is kritiek (de eigenaar voegt de PR samen). Voor het samenvoegen beschermt in een app een
-  rij met `besluit-pr` of met schrijven `voorReview`: `pnpm pr:merge` weigert dan en de eigenaar voegt samen; een rij met
-  alleen `eigenaar` of `gate` doet dat niet (ADR 0093 punt 4, spec agent-samenvoegen AC-2). `altijdVragen` en besluit `agent` kunnen alleen
-  in de template; een glob die al in `.claude/gates.json` staat, herhaal je niet, scherp aan met een eigen, specifiekere glob.
-  `check-docs` meldt elke afwijking als `docs:gates-app:<…>` (`scripts/kit/check-docs.mjs`, `appViolations`).
-- Het bestand zelf is altijdVragen en besluit-pr (de vloer): de hoofdsessie schrijft het na akkoord van de eigenaar, in een
-  eigen PR. Het rolhek leest het pas als het op `main` staat (`rails/hooks/lib/rolhek-context.mjs`, `configuratie`).
-- Genereer daarna `.github/CODEOWNERS` opnieuw en commit het mee (een leesbare lijst, geen grens; `check-docs` eist dat hij klopt); `node scripts/kit/feiten.mjs pad <pad>` toont het niveau,
-  met een app-bron als `<glob> (app)`.
+- The highest level is `voorReview` with `besluit-pr`: the developer and the other roles do not write there, the main session
+  asks first, and work on the path is critical work (the owner merges the PR). For merging, in an app a row with
+  `besluit-pr` or with write `voorReview` protects: `pnpm pr:merge` then stops and the owner merges; a row with
+  only `eigenaar` or `gate` does not (ADR 0093 point 4, spec agent-samenvoegen AC-2). `altijdVragen` and decision `agent` are only possible
+  in the template; a glob that is already in `.claude/gates.json` you do not repeat, tighten it with a more specific glob of your own.
+  `check-docs` reports every deviation as `docs:gates-app:<…>` (`scripts/kit/check-docs.mjs`, `appViolations`).
+- The file itself is altijdVragen and besluit-pr (the floor): the main session writes it after the owner's approval, in a
+  PR of its own. The role gate only reads it once it is on `main` (`rails/hooks/lib/rolhek-context.mjs`, `configuratie`).
+- Then regenerate `.github/CODEOWNERS` and commit it along (a readable list, not a boundary; `check-docs` requires it to match); `node scripts/kit/feiten.mjs pad <pad>` shows the level,
+  with an app source as `<glob> (app)`.
 
 ```bash
 cd ~/code/<slug>

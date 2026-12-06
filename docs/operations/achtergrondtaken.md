@@ -7,7 +7,7 @@ dus met meer instanties draait een batch van een taak er hooguit één tegelijk.
 `app.purge_expired` als `app_jobs`), elke minuut (`JOBS_INTERVAL_SECONDS`), de eerste ronde direct na de start; en
 `core.mail` (nummer 3, de mail-outbox als `app_jobs`, elke 5 s (`MAIL_JOBS_INTERVAL_SECONDS`); runbook [mail-outbox](mail-outbox.md)). Taken van de app
 hebben een nummer vanaf 100 en heten bij voorkeur `app.<naam>`; hoe je er een toevoegt staat in het gouden pad,
-"Een achtergrondtaak toevoegen" (`docs/gouden-pad.md`).
+"Adding a background job" (`docs/gouden-pad.md`).
 
 Taken van de app (nummers vanaf 100) geeft `src/api/server.ts` als `jobs` aan `runServer`: een lijst, of een functie die
 `{ files }` krijgt (de `FileService` van `composeFiles`, dezelfde als `buildApp`; `src/core/api/server/compose.ts`,
