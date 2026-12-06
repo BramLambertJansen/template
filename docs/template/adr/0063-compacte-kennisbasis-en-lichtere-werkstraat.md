@@ -11,6 +11,7 @@ Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn onge
 Herzien: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 3 en 7, punt 5: `docs:status`
 vervalt en de developer schrijft geen `gebouwd` meer
 Herzien: 2026-11-18: gewijzigd door [0098](0098-botgesprekken-sluiten.md) punt 4, 5 en 6, punt 6: het rolhek weigert reviews via de API voor elke rol, ook de kale mutatie `resolveReviewThread`, en nu ook een reviewopmerking wijzigen of wissen via REST (`repos/<repo>/pulls/comments/<id>`) en verbergen via `minimizeComment` of `unminimizeComment`, voor de directe `gh`-vorm (een omhulsel bij de hoofdsessie, of een interpreter of eigen script bij elke rol, ziet het niet, R-ROL-10); de enige uitzonderingen zijn antwoorden in een gesprek door de hoofdsessie en het sluiten van een beantwoord en verouderd botgesprek via `pnpm pr:resolve <nr>` door de hoofdsessie, op een PR zonder beschermd pad; verruimt en verscherpt
+Herzien: 2026-12-06: reference to the translated heading "Always" updated; no change in decision
 
 Herziet in dezelfde PR [0045](0045-railwerk.md), [0046](0046-werkstraat-en-beslisroute.md),
 [0052](0052-accountstatus-en-laatste-login.md), [0053](0053-adr-archief.md), [0056](0056-functionele-ui-in-een-pr.md),
@@ -33,7 +34,7 @@ diff-guard in `overgang`. Aanleiding (P1): gemeten wrijving en de eigenaarreview
    ADR's leggen alleen het waarom vast en zijn geen verplichte leesstof.
 2. **Eerst vastleggen, dan schrappen.** Een norm krijgt een R-id vóór haar bron krimpt of verhuist; tekst over een check gaat
    alleen weg als die check de regel volledig afdwingt. Bekende gaten en geaccepteerde valse positieven blijven als regel staan.
-   Inventaris: framework §1–§12, `AGENTS.md`, `.claude/rules/*`, de "Altijd"-items van `dod.md`, de normen van alle geaccepteerde
+   Inventaris: framework §1–§12, `AGENTS.md`, `.claude/rules/*`, de "Always"-items van `dod.md`, de normen van alle geaccepteerde
    ADR's, `nieuwe-app.md`, `operations/runner-invoer.md` en de open gaten uit §8. De reviewer toetst per item een R-id.
 3. **Budget als ratchet** in `check-docs` (1 KB = 1024): `AGENTS.md` ≤ 100 regels en 9 KB; bestaande overschrijdingen staan
    in een baseline die alleen omlaag mag. De rest is een meting (0065).
