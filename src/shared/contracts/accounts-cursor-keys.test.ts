@@ -7,17 +7,17 @@ import { ACCOUNT_SORTS, accountsSearch } from './accounts.ts';
 // Spec lijstpagina, cursorbudget (leerpunt #444): accounts declareert per sortering de maximale lengte van elk sleuteldeel.
 // Met het slechtste teken (U+0001, 6 JSON-bytes per eenheid) op die maximale lengte moet de cursor door de eigen invoer heen.
 const DECLARED: Record<(typeof ACCOUNT_SORTS)[number], readonly number[]> = {
-  nieuwste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH],
-  oudste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH],
-  'naam-az': [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH],
-  'naam-za': [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH],
+  newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH],
+  oldest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH],
+  'name-asc': [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH],
+  'name-desc': [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH],
 };
 
 describe('accountsSearch: slechtste cursor per sortering (lijstpagina/AC-13)', () => {
-  test('de declaratie in het contract is die uit de spec, met een budget van hooguit 3270 tekens', () => {
+  test('de declaratie in het contract is die uit de spec, met een budget van hooguit 3286 tekens', () => {
     expect(accountsSearch.cursorKeys).toEqual(DECLARED);
     const budgets = ACCOUNT_SORTS.map((sort) => maxCursorLength([sort.length, ...accountsSearch.cursorKeys[sort]]));
-    expect(Math.max(...budgets)).toBe(3270);
+    expect(Math.max(...budgets)).toBe(3286);
   });
 
   test.each(ACCOUNT_SORTS)('%s: de cursor met maximale delen wordt door de api weer geaccepteerd', (sort) => {

@@ -46,16 +46,16 @@ test('lijstpagina/AC-4 en lijstpagina/AC-5: Terug herstelt het filter; zonder tr
   await signInAsAdmin(page, admin);
   await page.goto('/admin/accounts');
 
-  await page.getByLabel('Sorteren').selectOption('naam-az');
+  await page.getByLabel('Sorteren').selectOption('name-asc');
   await page.getByLabel('Rol', { exact: true }).selectOption('admin');
   await page.goBack();
   await expect(page.getByLabel('Rol', { exact: true })).toHaveValue('');
-  await expect(page.getByLabel('Sorteren')).toHaveValue('naam-az');
+  await expect(page.getByLabel('Sorteren')).toHaveValue('name-asc');
 
   await page.getByLabel('Zoeken').fill('bestaat-echt-niet-xyz');
   await expect(page.getByText('Geen accounts gevonden. Pas je zoekopdracht of filters aan.')).toBeVisible();
   await page.getByRole('button', { name: 'Filters wissen' }).click();
-  await expect(page).toHaveURL(/\/admin\/accounts\?sort=naam-az$/);
+  await expect(page).toHaveURL(/\/admin\/accounts\?sort=name-asc$/);
   await expect(page.getByLabel('Zoeken')).toBeFocused();
 });
 
@@ -67,7 +67,7 @@ test('lijstpagina/AC-6: een ongeldige URL toont de lijst met standaardwaarden, z
   await page.goto('/admin/accounts?sort=onzin&rol=koning');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Accounts' })).toBeVisible();
-  await expect(page.getByLabel('Sorteren')).toHaveValue('nieuwste');
+  await expect(page.getByLabel('Sorteren')).toHaveValue('newest');
   await expect(page.getByLabel('Rol', { exact: true })).toHaveValue('');
   await expect(page.getByRole('alert')).toHaveCount(0);
 });

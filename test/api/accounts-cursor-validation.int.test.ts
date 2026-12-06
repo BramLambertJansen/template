@@ -10,7 +10,7 @@ afterAll(() => t.close());
 test('datumcursors met ongeldige datumwaarden geven 400, geen databasefout', async () => {
   const admin = await t.account('admin');
   await t.enableTotp(admin.browser);
-  for (const sort of ['nieuwste', 'oudste']) {
+  for (const sort of ['newest', 'oldest']) {
     for (const date of ['not-a-timestamp', '2026-02-30T12:00:00Z', '']) {
       const cursor = encodeCursor([sort, date, 'id']);
       const response = await t.call(admin.browser, `GET /api/accounts?sort=${sort}&cursor=${cursor}`);
@@ -20,7 +20,7 @@ test('datumcursors met ongeldige datumwaarden geven 400, geen databasefout', asy
   }
 });
 
-test.each(['nieuwste', 'oudste'])('paginering met %s bewaart microseconden zonder rijen te verliezen', async (sort) => {
+test.each(['newest', 'oldest'])('paginering met %s bewaart microseconden zonder rijen te verliezen', async (sort) => {
   const admin = await t.account('admin');
   await t.enableTotp(admin.browser);
   const prefix = `micro-${randomUUID()}`;
