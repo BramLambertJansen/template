@@ -138,9 +138,6 @@ describe('english-conversion-rulebook/AC-20: the rulebook sources against their 
 // list; the test below names that list per agent so a drift is visible.
 const DEEL_E_AGENTS = ['architect', 'developer', 'docs', 'reviewer', 'tester'];
 const DEEL_E_EXPECTED: readonly string[] = [];
-// Step 3 of the Dutch base of the reviewer (`git show origin/main:.claude/agents/reviewer.md`, line 15).
-const DUTCH_REVIEWER_STEP =
-  'Let op correctheid, duplicatie, specafwijking en tests per AC en onderling over dezelfde data (#1081); stijl: lint.';
 
 describe('english-conversion-rulebook/AC-15: the five agent files', () => {
   test.each(DEEL_E_AGENTS)('english-conversion-rulebook/AC-15: %s holds only the Dutch units of its verbatim file', (agent) => {
@@ -150,9 +147,10 @@ describe('english-conversion-rulebook/AC-15: the five agent files', () => {
     expect(problems(source, read(path.join(ROOT, source)), allowed)).toEqual([]);
   });
 
-  test('english-conversion-rulebook/AC-15: a Dutch reviewer paragraph is red against the reviewer verbatim list', () => {
+  test('english-conversion-rulebook/AC-15: one Dutch sentence added to the reviewer is red against its verbatim list', () => {
+    const source = '.claude/agents/reviewer.md';
     const allowed = listed(read(path.join(VERBATIM, '.claude__agents__reviewer.md.json')));
-    const found = problems('.claude/agents/reviewer.md', `${DUTCH_REVIEWER_STEP}\n`, allowed);
+    const found = problems(source, `${read(path.join(ROOT, source))}\n${SENTENCE}\n`, allowed);
     expect(found).toHaveLength(1);
     expect(found[0]).toContain('Dutch unit not listed');
   });

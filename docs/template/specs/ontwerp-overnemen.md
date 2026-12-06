@@ -192,7 +192,7 @@ Nieuwe sectie `## UX mode` in `.claude/agents/reviewer.md`, na "Spec review mode
 
 ## Koppeling
 
-n.v.t. — geen externe dienst; een URL als ontwerpbron wordt alleen gelezen.
+n.v.t. — no external service; a URL as design source is only read.
 
 ## Kopieer de vorm van
 
@@ -326,7 +326,7 @@ Elk AC-id staat in de testnaam. "Teksttoets" betekent: de test leest het bestand
 
 ## Open vragen
 
-n.v.t. — alle vragen zijn beslist; zie Besluiten.
+n.v.t. — all questions are decided; see Besluiten.
 
 ## Besluiten
 

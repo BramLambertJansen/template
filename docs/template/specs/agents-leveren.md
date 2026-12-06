@@ -45,15 +45,15 @@ geteld worden (OV-6).
 
 ## Datawijzigingen (met grants)
 
-n.v.t. — de spec wijzigt agentinstructies en meetscripts, geen tabel of grant.
+n.v.t. — no table or grant.
 
 ## Routes en foutcodes
 
-n.v.t. — geen API-route en geen foutcode.
+n.v.t. — no API route or error code.
 
 ## Koppeling
 
-n.v.t. — geen externe dienst.
+n.v.t. — no external service.
 
 ## Kopieer de vorm van
 
@@ -73,7 +73,7 @@ Geen UI. Hergebruik: `opslagmap`, `regel` en `sleutel` uit `rails/hooks/lib/meti
 `weigeringen` uit `scripts/kit/meting.mjs`. `.claude/hooks/meting.mjs` (de shim) en de hookregistratie in
 `.claude/settings.json` blijven ongewijzigd. De meethook ontvangt `PostToolUse` al voor elke tool.
 
-Teksten, letterlijk (zoals PR-1 tot en met PR-5 ze schreven; de agentbestanden zijn sinds spec english-conversion-rulebook Engels, alleen de kopnamen zijn hier bijgewerkt):
+Teksten, letterlijk (historical quotes of PR-1 to PR-5; only the heading names follow the English agent files):
 
 **Punt 1a** (gebouwd in #850; de teksten daar zijn de bron)
 
