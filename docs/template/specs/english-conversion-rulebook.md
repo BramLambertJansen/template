@@ -208,6 +208,7 @@ n.v.t. — no external service. The G3 back-translator is a subagent of the same
   - `<file>:<line>: link <target>#<slug> resolved at the base and no longer resolves`
   - `<file>:<line>: section "<name>" of <target> resolved at the base and no longer resolves`
   - `doc-refs: no merge-base, cannot compare`
+  - `doc-refs: cannot read the <base|head>: <reason>` (a git read of the base or the head fails)
   - run on its own: `doc-refs: run through pnpm ratchet`
 - Focusvolgorde en toetsenbord: n.v.t. — no UI.
 
@@ -309,8 +310,10 @@ Deel A — strict channel `doc-refs`
   or a reference inside a code span or a fenced block, when the channel runs, then it reports nothing for it; the same
   break in `docs/template/specs/s.md` or `docs/template/adr/0001-x.md` is reported. Toets: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-6** — Given a repository without a merge-base, when the channel runs, then it
-  returns the hit `doc-refs: no merge-base, cannot compare`; given the committed repository, it returns nothing; and run
-  on its own the module prints `doc-refs: run through pnpm ratchet`. Toets: `test/scripts/doc-refs.test.ts`
+  returns the hit `doc-refs: no merge-base, cannot compare`; given a base or head that git cannot read (a missing
+  object, a missing tree or a corrupt index), it returns exactly one hit `doc-refs: cannot read the <base|head>: <reason>`;
+  given the committed repository, it returns nothing; and run on its own the module prints
+  `doc-refs: run through pnpm ratchet`. Toets: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-7** — Given `scripts/kit/ratchet.mjs`, when the modules are listed, then `doc-refs`
   is a strict channel and `test/scripts/ratchet-modules-los.test.ts` runs it on its own. Toets:
   `test/scripts/ratchet-modules-los.test.ts`
