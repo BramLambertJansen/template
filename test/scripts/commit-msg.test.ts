@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { commitFout } from '../../scripts/kit/commit-msg.mjs';
 
-// Ontwikkelgemak 6: de commit-msg-hook houdt conventional commits af (AGENTS.md, Repo en grenzen).
+// Ontwikkelgemak 6: de commit-msg-hook houdt conventional commits af (AGENTS.md, Repo and boundaries).
 
 describe('commitFout', () => {
   test.each([

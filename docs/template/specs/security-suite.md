@@ -201,7 +201,7 @@ Bestanden: `test/security/*.int.test.ts` (draaien in `pnpm test:db`, dus in `gat
 ## Raakt ook
 
 - `docs/framework.md` §4 (Tests), §6 (autorisatie, MFA, grants) en §8 (stap 3: de tester declareert in `resources.ts`) — beschermd, eigenaarakkoord.
-- `docs/gouden-pad.md` (stap voor de tester), `docs/dod.md` sectie Beveiliging en data, `AGENTS.md` regel onder **Tests** (één regel; geen budgetoverschrijding, framework §9).
+- `docs/gouden-pad.md` (stap voor de tester), `docs/dod.md` sectie Security and data, `AGENTS.md` regel onder **Tests** (één regel; geen budgetoverschrijding, framework §9).
 - `scripts/kit/new-resource.mjs` en zijn sjablonen: alleen het afdrukken van de declaratieregels (optie a, zie "Beslissing").
 - Zoek-escape (AC-16): `test/security/controles.ts`, de sampleafspraak in `test/security/resources.ts` en een nieuwe
   integratietest. De bestaande AC-9-tests draaien dezelfde controle voor het echte register (inclusief `/files`) en de

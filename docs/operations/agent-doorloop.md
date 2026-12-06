@@ -85,7 +85,7 @@ Wanneer een meting "let op" zegt (ADR 0070, spec `meting-stuurt`):
   komt of erboven 1 KB (5 regels) groeit (`eenheidMeldingen`). Verder staat er "gelijk aan de basis" of "was M".
 - **Echte stap in de trend.** "let op: <maat> steeg" alleen bij minstens 0,5 en 25 % hoger (`meting-trend.mjs:echteStap`).
 - **Afgeleide feiten-aanroepen.** Per scenario telt de uitvoer van de `feiten.mjs`-aanroepen die de scenariobestanden
-  voorschrijven: injecties en de stap "Begin met de feiten" (`scripts/kit/leespad-feiten.mjs`); bij `nieuwe-feature` ook de
+  voorschrijven: injecties en de stap "Start with the facts" (`scripts/kit/leespad-feiten.mjs`); bij `nieuwe-feature` ook de
   padregels `api.md`, `web.md` en `database.md` (`PADREGELS`). Een nieuwe aanroep in een agentbestand telt dus vanzelf.
 - **Plafonds in `feiten.mjs`.** `specs` toont open specs, `adr` de voorgestelde en de tien nieuwste geaccepteerde, `fase` alles
   onder "Nu" en vijf onder "Volgende", elk met een telregel (`scripts/kit/feiten-tekst.mjs`); `--alle` toont alles.

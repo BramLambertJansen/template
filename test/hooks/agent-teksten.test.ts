@@ -31,10 +31,11 @@ describe('agents-leveren/AC-7 tester punt 4 zegt wat de SubagentStop-hook draait
     expect(woorden.filter((woord) => /\.(test|spec)\.tsx?$/.test(woord))).toStrictEqual(['a.test.ts', 'b.test.tsx']);
   });
 
-  test('agents-leveren/AC-7 punt 4 van tester.md noemt *.int.test.ts en e2e als niet gedraaid', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; key words instead of the sentence.
+  test('agents-leveren/AC-7 english-conversion-rulebook/AC-14 punt 4 van tester.md noemt *.int.test.ts en e2e als niet gedraaid', () => {
     const vier = punt(lees('tester'), 4);
     expect(vier).toContain('`*.int.test.ts`');
-    expect(vier).toMatch(/draait geen integratie-, pgTAP- of e2e-tests/);
+    expect(heeftRegel(vier, ['runs no integration', 'pgTAP', 'e2e'])).toBe(true);
   });
 });
 
@@ -43,8 +44,9 @@ const heeftRegel = (tekst: string, delen: readonly string[]): boolean =>
   tekst.split('\n').some((regel) => delen.every((deel) => regel.includes(deel)));
 
 describe('rolhek-leerpunten/AC-11 developer.md: tests en implementatie gaan samen in één commit', () => {
-  test('rolhek-leerpunten/AC-11 een regel noemt rolhek-leerpunten/AC-11 en één commit', () => {
-    expect(heeftRegel(lees('developer'), ['rolhek-leerpunten/AC-11', 'één commit'])).toBe(true);
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the developer instruction is English.
+  test('rolhek-leerpunten/AC-11 english-conversion-rulebook/AC-14 een regel noemt rolhek-leerpunten/AC-11 en one commit', () => {
+    expect(heeftRegel(lees('developer'), ['rolhek-leerpunten/AC-11', 'one commit'])).toBe(true);
   });
 });
 

@@ -91,7 +91,7 @@ checksum, een mislukte download en een tool die blijft ontbreken.
 - Netwerk: alleen de standaard-allowlist (Trusted); `github.com`, `nodejs.org`, de npm-registry en de pakketbron van
   `apt-get` volstaan. De GitHub-API is niet nodig (zie Terugval).
 - Geen lokale stack: in een cloudsessie draaien `pnpm gate:slow` en `pnpm test:db` in CI. De GitHub-proxy beperkt niet naar welke branch gepusht wordt, dus de ruleset op `main` is daar de grens.
-- Geen secrets in de omgeving; `.env*` blijft buiten beeld (`AGENTS.md`, Repo en grenzen).
+- Geen secrets in de omgeving; `.env*` blijft buiten beeld (`AGENTS.md`, Repo and boundaries).
 
 ## Minimale Claude Code-versie
 
