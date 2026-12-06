@@ -23,7 +23,7 @@ Owner decisions (2026-12-06):
   `docs/template-changelog.md` byte for byte with the merge-base, so no translation of a released section can pass.
   Deel A changes the check: a released section may change only when its version heading stays byte-equal, its B1
   multiset and B2 structure equal the base, and every text unit it changes is a translation out of Dutch (the unit
-  that went is Dutch, the unit that came is not; "Check rule" under Reuse and UX). A Dutch-to-Dutch edit and any edit
+  that went is Dutch, the unit that came is English; "Check rule" under Reuse and UX). A Dutch-to-Dutch edit and any edit
   of an English unit stay red, so the relaxation closes itself once the file is English. ADR 0116 point 7 (the
   changelog is translated, with no exception) stays as it is.
 - D2 scope: phase 4 translates every `.md` document that no other phase owns: the areas the plan names and also
@@ -276,13 +276,16 @@ whitespace (today's rule), or all three hold:
 - `bucketCompare(base, head, prefixes)` is empty, where `prefixes` are the `rid-prefix` entries of
   `.kit/rename-map.json` in state `both` or `new-only`;
 - `structureCompare(base, head)` is empty;
-- with the units of both sections from `extractUnits` (`scripts/kit/check-language.mjs:185`) compared as multisets of
-  their text, every unit of the base that the head no longer holds is Dutch (`isDutch`) and every unit of the head that
-  the base did not hold is English (`isEnglish`, the mirror of `isDutch`: "not Dutch" would let a short Dutch edit such
-  as `- aangepast` pass), both with the parser keywords of the repository (`scripts/kit/language-detector.mjs`). A
-  heading unit whose text is a word of the word-table concepts `updateHeading` or `fragmentKind` (capitalized) counts
-  in its Dutch form, so `### When updating` equals `### Bij een update` (AC-21) and `### Added` equals `### Toegevoegd`.
-  The first offending unit is the first such unit in document order, base units before head units.
+- the Markdown text units of both sections (one per paragraph, `markdownUnits` in `scripts/kit/markdown-units.mjs`,
+  the units `check:language` uses) are equal in number, else the reason is `structure: text units: <old> -> <new>`
+  (B2 does not count paragraphs, so a purely added or dropped paragraph would pass); and, paired by position, each
+  pair is equal or its base unit is Dutch (`isDutch`) and its head unit English (`isEnglish`, the mirror of `isDutch`:
+  "not Dutch" would let a short Dutch edit such as `- aangepast` pass), both with the parser keywords of the repository
+  (`scripts/kit/language-detector.mjs`). Pairing by position also refuses reordered paragraphs. A heading unit whose
+  text is a word of the word-table concepts `updateHeading` or `fragmentKind` (capitalized) counts in its Dutch form,
+  so `### When updating` equals `### Bij een update` (AC-21) and `### Added` equals `### Toegevoegd`. The first
+  offending unit is from the first unequal pair in document order: its base unit when that is not Dutch, else its head
+  unit.
 
 A new section is still allowed; without a merge-base or without the file on the base the check still reports nothing
 (unchanged).

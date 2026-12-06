@@ -119,8 +119,8 @@ import { receptRolhekViolations } from './recept-rolhek.mjs';
 import { foutcodeStatusViolations } from './foutcode-status.mjs';
 import { mapindelingViolations } from './mapindeling.mjs';
 import { activeRidPrefixes, dutchRid, otherRid } from './rename-map.mjs';
-import { extractUnits } from './check-language.mjs';
-import { bucketCompare, structureCompare } from './invariance-checks.mjs';
+import { markdownUnits } from './markdown-units.mjs';
+import { bucketCompare, structureCompare } from './invariance-markdown.mjs';
 import { isDutch, isEnglish, readParserKeywords } from './language-detector.mjs';
 import { specKoppenViolations } from './spec-koppen.mjs';
 
@@ -359,27 +359,15 @@ function canonicalChangelogUnit(text) {
   return text;
 }
 
-/** Items of `a` not matched one-to-one in `b`, in order. @param {readonly string[]} a @param {readonly string[]} b */
-function surplusOf(a, b) {
-  const left = [...b];
-  return a.filter((value) => {
-    const index = left.indexOf(value);
-    if (index === -1) return true;
-    left.splice(index, 1);
-    return false;
-  });
-}
-
-/** The text units of one changelog section, headings canonical, without the file-name unit. @param {string} section */
-const changelogUnits = (section) =>
-  extractUnits(CHANGELOG, section)
-    .filter((unit) => unit.kind !== 'path')
-    .map((unit) => canonicalChangelogUnit(unit.text));
+/** The text units of one changelog section, headings canonical. @param {string} section */
+const changelogUnits = (section) => markdownUnits(section).map((unit) => canonicalChangelogUnit(unit.text));
 
 /**
  * Why a changed released section is no translation out of Dutch, or null when it is one (spec
- * english-conversion-docs, D1): B1 and B2 equal to the base, every unit that went Dutch, every unit that came English
- * (`isEnglish`; "not Dutch" would let a short Dutch edit such as `- aangepast` pass).
+ * english-conversion-docs, D1): B1 and B2 equal to the base, the same number of text units, and each unit paired by
+ * position either equal or Dutch on the base and English on the head (`isEnglish`; "not Dutch" would let a short
+ * Dutch edit such as `- aangepast` pass). Pairing by position also refuses an added or dropped paragraph, which B2
+ * does not count, and a reordering.
  * @param {string} before
  * @param {string} after
  * @param {{ prefixes: readonly import('./rename-map.mjs').Entry[], keywords: readonly string[] }} context
@@ -389,11 +377,14 @@ function notATranslation(before, after, { prefixes, keywords }) {
   const shape = bucketCompare(before, after, prefixes)[0] ?? structureCompare(before, after)[0];
   if (shape !== undefined) return shape;
   const [old, next] = [changelogUnits(before), changelogUnits(after)];
-  const offending = [
-    ...surplusOf(old, next).filter((text) => !isDutch(text, keywords)),
-    ...surplusOf(next, old).filter((text) => !isEnglish(text, keywords)),
-  ][0];
-  return offending === undefined ? null : `not a translation from Dutch: "${offending.slice(0, 60)}"`;
+  if (old.length !== next.length) return `structure: text units: ${old.length} -> ${next.length}`;
+  for (const [index, unit] of old.entries()) {
+    const head = next[index] ?? '';
+    if (unit === head) continue;
+    const offending = !isDutch(unit, keywords) ? unit : !isEnglish(head, keywords) ? head : undefined;
+    if (offending !== undefined) return `not a translation from Dutch: "${offending.slice(0, 60)}"`;
+  }
+  return null;
 }
 
 /**

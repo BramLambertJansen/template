@@ -10,8 +10,7 @@ import ts from 'typescript';
 import { vergelijkingsbasis } from './basis.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { lexSpans } from './lexer.mjs';
-import { HEK, sluitHek } from './markdown.mjs';
-import { zichtbareRegels } from './normen.mjs';
+import { markdownUnits } from './markdown-units.mjs';
 import { inTemplate } from './template-release.mjs';
 
 /** @typedef {{ kind: 'prose' | 'comment' | 'string' | 'testName' | 'path', text: string, line: number }} Unit */
@@ -57,61 +56,6 @@ const gitReader = (root) => (ref, file) => {
 function pathUnit(file) {
   const base = path.posix.basename(file).replace(/\.[^.]*$/, '');
   return { kind: 'path', text: base.replace(/[-_.]/g, ' '), line: 0 };
-}
-
-/**
- * The text with every fenced code line (fence lines included) blanked, so line numbers stay. Fences follow CommonMark
- * through `HEK` and `sluitHek`: at most 3 spaces of indent, closed only by the same character at least as long. A fence
- * line indented 4 or more spaces is indented code and is blanked too, so `zichtbareRegels` never takes it for a fence.
- * @param {string} text
- */
-function withoutFences(text) {
-  let open = '';
-  let comment = false;
-  return text
-    .split('\n')
-    .map((line) => {
-      if (open !== '') {
-        if (sluitHek(line, open)) open = '';
-        return '';
-      }
-      // Inside an HTML comment a fence line is no fence; zichtbareRegels hides the comment itself.
-      if (comment || line.includes('<!--')) {
-        const close = line.lastIndexOf('-->');
-        comment = line.lastIndexOf('<!--') > close || (comment && close === -1);
-        return line;
-      }
-      const fence = HEK.exec(line)?.[1];
-      if (fence !== undefined) {
-        open = fence;
-        return '';
-      }
-      return /^\s*(?:`{3,}|~{3,})/.test(line) ? '' : line;
-    })
-    .join('\n');
-}
-
-/** One `prose` unit per paragraph outside fenced code and HTML comments. @param {string} text @returns {Unit[]} */
-function markdownUnits(text) {
-  /** @type {Unit[]} */
-  const units = [];
-  /** @type {{ line: number, last: number, lines: string[] } | null} */
-  let paragraph = null;
-  for (const { regel, nr } of zichtbareRegels(withoutFences(text)).regels) {
-    const blank = regel.trim() === '';
-    if (paragraph !== null && (blank || nr !== paragraph.last + 1)) {
-      units.push({ kind: 'prose', text: paragraph.lines.join(' '), line: paragraph.line });
-      paragraph = null;
-    }
-    if (blank) continue;
-    if (paragraph === null) paragraph = { line: nr, last: nr, lines: [regel] };
-    else {
-      paragraph.lines.push(regel);
-      paragraph.last = nr;
-    }
-  }
-  if (paragraph !== null) units.push({ kind: 'prose', text: paragraph.lines.join(' '), line: paragraph.line });
-  return units;
 }
 
 /** Whether a call's callee is describe/it/test, optionally with .skip, .only or .each (also `test.each(t)(…)`). @param {ts.Expression} callee */

@@ -5,7 +5,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsKrimp } from '../../scripts/kit/check-docs.mjs';
 import { bucketCompare, structureCompare } from '../../scripts/kit/invariance-checks.mjs';
-import { isDutch, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
+import { markdownUnits } from '../../scripts/kit/markdown-units.mjs';
+import { isDutch, isEnglish, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 
 // Leerpunt #837: een PR voegde een regel toe aan een al uitgebrachte sectie `## [x.y.z]` in docs/template-changelog.md in
 // plaats van een fragment in docs/template-changelog.d/; `template:release` neemt alleen fragmenten mee, dus de wijziging
@@ -207,9 +208,13 @@ async function melding(before: string, after: string, extra: Record<string, stri
 }
 
 describe('english-conversion-docs/AC-1 and AC-2: fixture samples are judged as the cases assume', () => {
-  test('the Dutch samples are Dutch and the English samples are not', () => {
+  test('the Dutch samples are Dutch and not English, the English samples are English and not Dutch', () => {
     for (const text of [NL_A, NL_B, NL_ITEMS.map((i) => `- ${i}`).join(' '), NL_R])
       expect(isDutch(text, KEYWORDS)).toBe(true);
+    for (const text of [NL_A, NL_B, NL_ITEMS.map((i) => `- ${i}`).join(' '), NL_R])
+      expect(isEnglish(text, KEYWORDS)).toBe(false);
+    for (const text of [EN_A, EN_B, EN_ITEMS.map((i) => `- ${i}`).join(' '), EN_R])
+      expect(isEnglish(text, KEYWORDS)).toBe(true);
     for (const text of [EN_A, EN_B, EN_ITEMS.map((i) => `- ${i}`).join(' '), EN_R])
       expect(isDutch(text, KEYWORDS)).toBe(false);
   });
@@ -351,5 +356,49 @@ describe('english-conversion-docs/AC-1 and AC-2: units that came must be English
     const after = file(withHeadings('Removed', 'When updating', [EN_A, EN_B]));
 
     expect(await melding(before, after)).toStrictEqual([notDutch('### Toegevoegd')]);
+  });
+});
+
+describe('english-conversion-docs/AC-2: text units are paired by position', () => {
+  const NL_C = 'De regel geldt voor alle nieuwe bestanden in het project.';
+  const list = (items: readonly string[]) => items.map((item) => `- ${item}`).join('\n');
+  const three = (paragraphs: readonly string[], items: readonly string[]) =>
+    `${HEADING_010}\n\n### Toegevoegd\n\n${paragraphs.join('\n\n')}\n\n${list(items)}\n\n`;
+  const count = (text: string) => markdownUnits(text).length;
+
+  // english-conversion-docs/AC-2
+  test('a purely added English paragraph is reported with the unit counts', async () => {
+    const head = `${EN_SECTION}The gate now checks every change in the folder.\n\n`;
+    const n = count(NL_SECTION);
+
+    expect(count(head)).toBe(n + 1);
+    expect(await melding(file(NL_SECTION), file(head))).toStrictEqual([
+      beyond(`structure: text units: ${String(n)} -> ${String(n + 1)}`),
+    ]);
+  });
+
+  // english-conversion-docs/AC-2
+  test('a whole Dutch paragraph that vanishes is reported with the unit counts', async () => {
+    const before = three([NL_A, NL_B, NL_C], NL_ITEMS);
+    const head = section(EN_A, EN_B, EN_ITEMS);
+    const n = count(before);
+
+    expect(await melding(file(before), file(head))).toStrictEqual([
+      beyond(`structure: text units: ${String(n)} -> ${String(n - 1)}`),
+    ]);
+  });
+
+  // english-conversion-docs/AC-2
+  test('two Dutch paragraphs swapped: the head unit of the first unequal pair is the offender', async () => {
+    const head = file(section(NL_B, NL_A, NL_ITEMS));
+
+    expect(await melding(file(NL_SECTION), head)).toStrictEqual([notDutch(NL_B)]);
+  });
+
+  // english-conversion-docs/AC-2
+  test('two English paragraphs swapped: the base unit of the first unequal pair is the offender', async () => {
+    const head = file(section(EN_B, EN_A, EN_ITEMS));
+
+    expect(await melding(file(EN_SECTION), head)).toStrictEqual([notDutch(EN_A)]);
   });
 });
