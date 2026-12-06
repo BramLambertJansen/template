@@ -460,4 +460,12 @@ describe('english-conversion-tools/AC-34: A2 growth is a note, a loss is red', (
     expect(run.status, run.output).toBe(1);
     expect(run.output).toContain(`${line(sha, 'test/a.ts', 'A2')}renamed out of test discovery`);
   });
+
+  test('english-conversion-tools/AC-34: deleting a skipped test exits 1 naming A2', () => {
+    const dir = makeRepo({ 'test/a.test.ts': "it.skip('a', () => {});\nit('b', () => {});\n" }, f.map);
+    const sha = commit(dir, { write: { 'test/a.test.ts': "it('b', () => {});\n" } });
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain(`${line(sha, 'test/a.test.ts', 'A2')}skips: 1 -> 0`);
+  });
 });

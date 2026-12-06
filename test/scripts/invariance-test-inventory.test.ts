@@ -59,6 +59,13 @@ const growthCases: GrowthCase[] = [
     growth: ['tests: 0 -> 1', 'skips: 1 -> 0'],
   },
   {
+    name: 'a skipped test is deleted',
+    old: ["it.skip('a', () => {});", "it('b', () => {});"],
+    new: ["it('b', () => {});"],
+    loss: ['skips: 1 -> 0'],
+    growth: [],
+  },
+  {
     name: 'a pair that adds an it and removes an expect',
     old: ["it('a', () => {", '  expect(1).toBe(1);', '  expect(2).toBe(2);', '});'],
     new: ["it('a', () => {", '  expect(1).toBe(1);', '});', "it('b', () => {});"],
@@ -142,6 +149,7 @@ describe('english-conversion-tools/AC-33: A2 reports only a loss, growth is a no
   test('english-conversion-tools/AC-33: a loss is no growth and identical files have neither', async () => {
     const checks = await loadGrowthChecks();
     const removed = cases.red.find((pair) => pair.name === 'an expect is removed');
+    expect(removed).toBeDefined();
     expect(checks.testInventoryGrowth(text(removed?.old ?? []), text(removed?.new ?? []), { file: FILE })).toEqual([]);
     expect(checks.testInventoryGrowth(text(BASE), text(BASE), { file: FILE })).toEqual([]);
     expect(checks.testInventory(text(BASE), text(BASE), { file: FILE })).toEqual([]);
