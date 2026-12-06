@@ -137,23 +137,28 @@ describe('english-conversion-rulebook/AC-15: the five agent files', () => {
 
 // Deel F (AC-17): the eight build skills. Their verbatim files list no Dutch unit: the quoted section names
 // ("Een tweede schil", the heading of docs/gouden-pad.md) sit in code spans or quotes the detector does not class as
-// Dutch, so the generic test below holds each skill to an empty list; the test here names that list per skill.
-const DEEL_F_SKILLS = [
-  'migratie',
-  'nieuw-component',
-  'nieuw-route',
-  'nieuw-scherm',
-  'nieuwe-koppeling',
-  'ontwerp-overnemen',
-  'security-review',
-  'spec',
-];
-const GOUDEN_PAD_HEADING = 'Begin met `pnpm new:resource <naam>`';
-const DUTCH_NIEUW_ROUTE =
-  'Een nieuwe resource begint met `pnpm new:resource <naam> --rollen …` (hoofdsessie): contract, permissies en handlers die 501 geven. Wat hij afdrukt, zet de juiste rol met Edit (`docs/gouden-pad.md`, "Nieuwe resource"): de hoofdsessie de rest.';
+// Dutch, so the generic test below holds each skill to an empty list; the test here names that list per skill. The
+// skill names, the quoted heading and the Dutch base paragraph live in the fixture deel-f/fixture.json.
+interface DeelF {
+  skills: string[];
+  goudenPadHeading: string;
+  oldQuote: string;
+  dutchNieuwRoute: string;
+}
+const DEEL_F = unsafeCast<DeelF>(
+  JSON.parse(read(path.join(FIXTURES, 'deel-f', 'fixture.json'))),
+  'deel-f fixture is a JSON object of this shape',
+);
+const GOUDEN_PAD_HEADING = DEEL_F.goudenPadHeading;
+const DUTCH_NIEUW_ROUTE = DEEL_F.dutchNieuwRoute;
 
 describe('english-conversion-rulebook/AC-17: the eight build skills', () => {
-  test.each(DEEL_F_SKILLS)('english-conversion-rulebook/AC-17: %s holds only the Dutch units of its verbatim file', (skill) => {
+  test('english-conversion-rulebook/AC-17: the fixture names the eight skills of deel F', () => {
+    expect(DEEL_F.skills).toHaveLength(8);
+    for (const skill of DEEL_F.skills) expect(existsSync(path.join(ROOT, `.claude/skills/${skill}/SKILL.md`)), skill).toBe(true);
+  });
+
+  test.each(DEEL_F.skills)('english-conversion-rulebook/AC-17: %s holds only the Dutch units of its verbatim file', (skill) => {
     const source = `.claude/skills/${skill}/SKILL.md`;
     const allowed = listed(read(path.join(VERBATIM, `.claude__skills__${skill}__SKILL.md.json`)));
     expect(allowed, `${skill} lists no Dutch unit`).toEqual([]);
@@ -169,12 +174,12 @@ describe('english-conversion-rulebook/AC-17: the eight build skills', () => {
     const heading = read(path.join(ROOT, 'docs/gouden-pad.md')).split('\n')[18];
     expect(heading).toBe(`## ${GOUDEN_PAD_HEADING}`);
     expect(route).toContain(`"${GOUDEN_PAD_HEADING}"`);
-    expect(route).not.toContain('"Nieuwe resource"');
+    expect(route).not.toContain(DEEL_F.oldQuote);
   });
 
   test('english-conversion-rulebook/AC-17: the Dutch base of nieuw-route fails the heading assertions', () => {
     expect(DUTCH_NIEUW_ROUTE).not.toContain(`"${GOUDEN_PAD_HEADING}"`);
-    expect(DUTCH_NIEUW_ROUTE).toContain('"Nieuwe resource"');
+    expect(DUTCH_NIEUW_ROUTE).toContain(DEEL_F.oldQuote);
   });
 });
 
