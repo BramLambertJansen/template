@@ -98,7 +98,7 @@ n.v.t. — geen randgeval buiten het Ontwerp en de AC's (onder meer een eigen `c
 - Commentaar dat `src/api/server.ts` als plek van de koppeling noemt en onwaar wordt: `src/core/api/auth/auth.ts`, `src/core/api/db/index.ts`, `src/core/api/dev/login-as.ts`, `src/core/api/http/serve.ts`, `src/core/api/env.ts`.
 - Docs: `docs/framework.md` R-LAYER-06 en R-LAYER-02 met hun spiegels in `.claude/rules/`, `AGENTS.md` (noemt `src/api/server.ts` als ingang), ADR 0040 (regel erbij: de app-zone bevat configuratie en registraties, geen koppeling tussen core-onderdelen; de merge van deze PR is dat besluit), `CHANGELOG.md` (release-notitie: een app vervangt haar `server.ts`).
 - AC-12 en AC-13 (review 2026-12-01): `src/core/api/server/compose.ts`, `src/api/services.ts`, `src/api/app.ts`, de commentaren daar
-  en in `docs/gouden-pad.md` ("Bestanden", Wiring), en een changelogfragment met een notitie voor een app met een eigen
+  en in `docs/gouden-pad.md` ("Files", Wiring), en een changelogfragment met een notitie voor een app met een eigen
   `createServices` of `buildApp`. Spec bestandsopslag verandert niet van gedrag: `ctx.services.files` blijft de samengestelde service.
 - `Dockerfile`, `package.json` (`pnpm start`) en `scripts/dev.mjs` blijven `src/api/server.ts` starten. Tests die het pad als beschermd pad noemen veranderen niet: het bestand blijft bestaan, en de keuze voor de dev-login verhuist naar `src/core/**`, dat net zo beschermd is.
 
