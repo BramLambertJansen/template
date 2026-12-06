@@ -88,7 +88,8 @@ dropped; the numbers stay).
   state: no Dutch path, script, job, label or skill name.
 - **D language check** `check:language`. D1 ratchet per directory, only down. D2 end state 0 outside the closed list of
   exceptions: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, fixtures that test Dutch on purpose, the
-  Dutch UI language set, and what must never change: committed migrations and merged changelog fragments. D3 the detector has its own test corpus. D4 a reading round per directory.
+  Dutch UI language set, and what must never change: committed migrations, merged changelog fragments and the rows of
+  `docs/normen-vervallen.md` (owner, 2026-12-06). D3 the detector has its own test corpus. D4 a reading round per directory.
 - **E** one trial session in Dutch and one in English after phase 9.
 - **T** every tool from phase 1 first gets tests with deliberately wrong input that must be red.
 
@@ -221,12 +222,46 @@ The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-
 
 ### Phase 4 — docs
 
+Spec: `docs/template/specs/english-conversion-docs.md` (deel A to W, one PR each). No part is built before the R-id
+rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order.
+
 - [ ] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
       become `Revised:`.
-- [ ] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`; not the spec templates
-      (`docs/specs/_template.md`, `docs/specs/_mini.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes
-      `phase 1, part <n>`.
+- [ ] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`, and every other doc no phase owns
+      (`docs/gouden-pad.md`, `docs/ENVIRONMENT.md`, `docs/nieuwe-app.md`, `docs/app-naslag.md`, `docs/README.md`,
+      `README.md`, `START-NIEUWE-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md`,
+      `docs/template-changelog.d/README.md`, the intro of `docs/normen-vervallen.md`); not the templates
+      (`docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`,
+      `.github/pull_request_template.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes `phase 1, part <n>`.
 - [ ] `docs/reviews/` and `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top.
+
+Each PR ticks its own line with the test file that proves it; the last part also ticks the phase boxes.
+
+- [ ] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
+      (`test/rails/changelog-behoud.test.ts`).
+- [ ] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
+      (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
+- [ ] Deel C: ADRs `0039` to `0063`.
+- [ ] Deel D: ADRs `0064` to `0092`.
+- [ ] Deel E: ADRs from `0093` to the end.
+- [ ] Deel F: specs `ac-toets.md` to `app-padtabel.md`.
+- [ ] Deel G: specs `app-thema.md` to `ci-log.md`.
+- [ ] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md`.
+- [ ] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
+- [ ] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md`.
+- [ ] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md`.
+- [ ] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
+- [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
+- [ ] Deel N: specs from `template-release.md` to the end.
+- [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
+- [ ] Deel P: the other `docs/operations/*.md`.
+- [ ] Deel Q: UI docs.
+- [ ] Deel R: `docs/roadmap.md`.
+- [ ] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`.
+- [ ] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
+- [ ] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`.
+- [ ] Deel V: `docs/ENVIRONMENT.md`.
+- [ ] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md`.
 
 ### Phase 5 — comments
 
@@ -237,6 +272,9 @@ The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-
 - [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
 - [ ] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
       together with the three tests that pin their headings, in one PR with owner approval.
+- [ ] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
+      `test/rails/ontwerp-overnemen-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
+      moved here from phase 4 (owner, 2026-12-06).
 
 ### Phase 7 — identifiers
 
