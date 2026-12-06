@@ -113,7 +113,7 @@ describe('english-conversion-tools/AC-1: rename map strict channel', () => {
       .toSorted();
     expect(prefixes).toEqual(
       ['WERK>WORK', 'PRINC>PRIN', 'LAAG>LAYER', 'ROL>ROLE', 'UIT>EXC', 'OPSL>STOR', 'FASE>PHASE']
-        .map((pair) => `${pair}:planned`)
+        .map((pair) => `${pair}:both`)
         .toSorted(),
     );
   });

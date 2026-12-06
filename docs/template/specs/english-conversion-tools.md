@@ -120,7 +120,7 @@ n.v.t. — no database, no migration. New repository files only:
   `label`, `check`, `job`, `workflow`, `skill`, `agent`, `hook`, `rid-prefix`, `token`. `state` is `planned`, `both` or
   `new-only` (C2). Names collide (`duplicate old`) or chain (`cycle`) only within one namespace: the same `kind` and,
   for `identifier`, the same `scope`; the same `old` in two kinds or two scopes is two names. Phase 1 fills only the `rid-prefix` entries WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC,
-  OPSL→STOR, FASE→PHASE, state `planned`; later phases add their own entries. The R-id alias table stays
+  OPSL→STOR, FASE→PHASE, state `planned`; the R-id rename PR sets them to `both` (`docs/english-conversion.md`); later phases add their own entries. The R-id alias table stays
   `docs/normen-vervallen.md`, generated from the `rid-prefix` entries.
 - `.kit/schaduw.json` (deel B): one row in the ADR 0106 shape: `naam: "check-language"`, `soort: "check"`,
   `spec: "docs/template/specs/english-conversion-tools.md"`, `rids: ["R-CODE-10"]`, `start`, `eind` = `start` + 14 days

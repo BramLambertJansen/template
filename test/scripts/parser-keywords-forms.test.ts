@@ -233,8 +233,11 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     );
     // GEWIJZIGD (english-conversion-tools/AC-18): the functional-ui.mjs row left the audit with the dead isFunctionalUiSpec
     // (english-conversion-expand D11), one file and two keywords fewer. AC-tekst klopt.
+    // GEWIJZIGD (english-conversion-tools/AC-18): the R-id rename (docs/english-conversion.md) writes R-WORK-09 and
+    // R-LAYER-08 in the always-hard list of scripts/kit/schaduw.mjs, so its keywords `werk` and `laag` left the audit;
+    // `rol` stays with the prefix R-ROL-. Two keywords fewer. AC-tekst klopt.
     expect(Object.keys(audit.files)).toHaveLength(58);
-    expect(Object.values(audit.files).flat()).toHaveLength(358);
+    expect(Object.values(audit.files).flat()).toHaveLength(356);
     const missing: string[] = [];
     // GEWIJZIGD (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when
