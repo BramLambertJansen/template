@@ -197,7 +197,7 @@ Tegen de nep-partner; "geen aanroep" betekent dat zijn teller 0 blijft.
     `UPSTREAM_TIMEOUT` (504); nooit tekst, status of body van de partner in het antwoord; in de log alleen de HTTP-status, nooit
     tekst of body (0077)"
 - `docs/gouden-pad.md`, "Transaction boundary in the spec": één zin dat de client weigert in de `withUser` van een route of via `guardWithUser`, en in `afterCommit`.
-- `docs/roadmap.md` ST-15: niet afvinken; uit "Eisen uit het regelboek" gaan foutcodes, nep-partner en het verbod voor `withUser`
+- `docs/roadmap.md` ST-15: niet afvinken; uit "Rulebook requirements" gaan foutcodes, nep-partner en het verbod voor `withUser`
   en `afterCommit` (R-DOC-10); de lintregels tegen netwerk buiten de client en `withJob` blijven.
 - ST-03: de runner wikkelt `withJob` op dezelfde manier en geeft zijn run-ID als `requestId`.
 - Niet geraakt: `check:migrations`, `check:secdef`, policies, `test/security/resources.ts`, permissietests.
