@@ -1487,6 +1487,11 @@
       "class": "document"
     },
     {
+      "literal": "schaduw: ",
+      "file": "scripts/kit/gate-fast.mjs",
+      "class": "document"
+    },
+    {
       "literal": "… en ",
       "file": "scripts/kit/gate-fast.mjs",
       "class": "document"

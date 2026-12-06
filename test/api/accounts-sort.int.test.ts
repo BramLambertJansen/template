@@ -41,7 +41,7 @@ describe('lijstpagina/AC-3 (API-deel): Naam A-Z met meer dan 25 accounts, cursor
     let pages = 0;
     let cursor: string | null = null;
     do {
-      const query: string = cursor === null ? 'sort=naam-az' : `sort=naam-az&cursor=${encodeURIComponent(cursor)}`;
+      const query: string = cursor === null ? 'sort=name-asc' : `sort=name-asc&cursor=${encodeURIComponent(cursor)}`;
       const result = await list(admin, query);
       expect(result.items.length).toBeLessThanOrEqual(25);
       seen.push(...result.items);

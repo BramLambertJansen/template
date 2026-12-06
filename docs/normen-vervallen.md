@@ -1,9 +1,9 @@
-# Vervallen normen
+# Dropped norms
 
-Elke R-id die uit `docs/framework.md` verdwijnt, staat hier onder `## docs/framework.md`: `R-id → R-id` als de norm verplaatst
-of samengevoegd is, of `R-id → geschrapt: <reden>`. Krimpt een bindend document meer dan 20 % en 1 KB, dan staat onder
-`## <pad>` per vervallen norm `<oude norm> → R-id` of `<oude norm> → geschrapt: <reden>`. De lijst groeit alleen; een R-id
-wordt nooit opnieuw gebruikt. `check-docs` toetst hem (ADR 0067, spec krimp-op-normen); de reviewer toetst de inhoud.
+Every R-id that disappears from `docs/framework.md` is listed here under `## docs/framework.md`: `R-id → R-id` if the
+norm moved or was merged, or `R-id → geschrapt: <reden>`. If a binding document shrinks by more than 20 % and 1 KB,
+`## <pad>` lists per dropped norm `<oude norm> → R-id` or `<oude norm> → geschrapt: <reden>`. The list only grows; an
+R-id is never reused. `check-docs` checks it (ADR 0067, spec krimp-op-normen); the reviewer checks the content.
 
 ## docs/framework.md
 

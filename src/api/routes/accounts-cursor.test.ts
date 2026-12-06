@@ -4,7 +4,7 @@ import { encodeCursor } from '#core/shared/cursor.ts';
 import { unsafeCast } from '#core/shared/unsafe-cast.ts';
 import { accountsListRoute } from './accounts.ts';
 
-test.each(['nieuwste', 'oudste'] as const)('ongeldige datumcursor bij %s faalt vóór een query', async (sort) => {
+test.each(['newest', 'oldest'] as const)('ongeldige datumcursor bij %s faalt vóór een query', async (sort) => {
   const select = vi.fn();
   const context = unsafeCast<Parameters<typeof accountsListRoute.handler>[0]>(
     {

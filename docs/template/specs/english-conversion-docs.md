@@ -130,6 +130,10 @@ Design decisions:
     (`scripts/cloud-setup.sh:136`, `:145`);
   - `docs/gouden-pad.md`: "Een tweede schil" (`scripts/kit/check-schillen.mjs:12`), "Padparameters en foutvolgorde"
     (`scripts/kit/templates/spec.md.tmpl:58`).
+  Exception found by deel U: the code comment in `src/shared/roles.ts` cites "Een rol toevoegen of weghalen"; AC-22 needs
+  that section in English, so deel U points the comment at the English heading (a comment is no printed message). The
+  text of a built spec's AC that names a heading another part translates is not edited; AC-22 and the tests of D15
+  supersede it.
   The search above covered `rails`, `scripts` and `.claude/hooks` only; each part searches its own headings again over
   the whole repository with `git grep -n -F -e '<heading name>' -- ':!*.md'` (also `src`, `test`, `.github`) before it
   translates them; a hit not listed here is kept Dutch in the same way and named in the PR. A reference from a protected file is
@@ -392,7 +396,7 @@ Deel O to W — the other docs
   when the part test runs, then a section `## Summary (English)` of at most 15 lines follows the title, the detector
   classes none of its units as Dutch, the rest of the file is byte-equal to the base, and the summary of the archive
   holds no `### Fase` heading and no line starting with `Herijking fase`. Test:
-  `test/docs/english-docs-history.test.ts` (new)
+  `test/docs/english-docs-history.test.ts`
 - **english-conversion-docs/AC-21** — Given `docs/template-changelog.md` at the head, when the tests run, then
   `## [Unreleased]` holds exactly one English line that names `docs/template-changelog.d/`, every version heading is
   byte-equal to the base, every `### Bij een update` is `### When updating`, `releasesUit` reads the same versions and
@@ -405,7 +409,7 @@ Deel O to W — the other docs
   (the resource start heading at line 19, the integration section, the role section with its `**Permissions**` step),
   the three reference headings of `docs/app-naslag.md` are English and each over 300 characters, every row of
   `docs/normen-vervallen.md` is byte-equal to the base and `leesLijst` reports no error, and each file has a verbatim
-  file. Test: `test/docs/english-docs-guides-u.test.ts` (new), `test/docs/rulebook-english.test.ts`,
+  file. Test: `test/docs/english-docs-guides-u.test.ts`, `test/docs/rulebook-english.test.ts`,
   `test/rails/koppeling-agentlaag.test.ts`, `test/rails/web-role-guide.test.ts`,
   `test/docs/nieuwe-app-script-docs.test.ts`
 - **english-conversion-docs/AC-23** — Given `docs/ENVIRONMENT.md` at the head, when the tests run, then the headings of

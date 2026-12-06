@@ -1,304 +1,304 @@
-# Gouden pad: een feature door alle lagen
+# Golden path: a feature through every layer
 
-Licht alleen voor beperkte fixes binnen bestaand gedrag; anders volledig — framework §8. Dit pad beschrijft het volledige werk.
+Light only for limited fixes within existing behavior; otherwise full — framework §8. This path describes the full work.
 
-Voor overige functionele UI-wijzigingen aan bestaande componenten in de template mag de mini-spec met
-`scope: functionele-ui`, samen met code, tests en gebruiksdocumentatie in één PR (ADR 0056). De mini-spec verkort het
-document, niet de rollen: architect, tester en onafhankelijke review blijven zoals framework §8 ze vraagt. De
-[agentdoorloop](operations/agent-doorloop.md#routes-en-mini-spec-adr-0046) beschrijft scope en bouwbewijs.
-De bestaande toast-API is `useToast().success/error`, met `ToastProvider` in `src/web/main.tsx`; de provider rendert de meldingen zelf, één keer voor de hele app, ook op
-`/login` en `/uitnodiging` en over een schilwissel heen (spec schillen). Een eigen `<Toaster />` bestaat niet meer.
-Een succesmelding verdwijnt na vijf seconden actieve tijd, ook als een scherm haar vanuit een mount-effect aanmaakt.
-Hover en focus pauzeren de aftellers; een nieuwe melding herstart bestaande aftellers niet. Foutmeldingen blijven tot
-sluiten of verdringing door het bestaande maximum. Regressies: `src/core/web/ui/toast-effect-timers.test.tsx`.
-Werk dit gebruiksvoorbeeld bij wanneer de plaatsing verandert; daarvoor hoeft de agentinstructie niet mee te wijzigen.
+For other functional UI changes to existing components in the template, the mini spec with
+`scope: functionele-ui` may go together with code, tests and user documentation in one PR (ADR 0056). The mini spec shortens the
+document, not the roles: architect, tester and independent review stay as framework §8 requires them. The
+[agent procedure](operations/agent-doorloop.md#routes-en-mini-spec-adr-0046) describes scope and build evidence.
+The existing toast API is `useToast().success/error`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
+`/login` and `/uitnodiging` and across a shell switch (spec schillen). A separate `<Toaster />` no longer exists.
+A success message disappears after five seconds of active time, even when a screen creates it from a mount effect.
+Hover and focus pause the countdowns; a new message does not restart existing countdowns. Error messages stay until they
+are closed or pushed out by the existing maximum. Regressions: `src/core/web/ui/toast-effect-timers.test.tsx`.
+Update this usage example when the placement changes; the agent instruction does not need to change with it.
 
-Kopieer van accountbeheer (spec `docs/template/specs/accountbeheer.md`). Volgorde zoals de werkstraat (framework §8): eerst de spec,
-dan van database naar scherm. Elke stap verwijst naar het bestand dat het voordoet.
+Copy from account management (spec `docs/template/specs/accountbeheer.md`). Order as in the workflow (framework §8): first the spec,
+then from database to screen. Each step points to the file that demonstrates it.
 
-## Begin met `pnpm new:resource <naam>`
+## Start with `pnpm new:resource <naam>`
 
-Voor een resource met een eigenaar per rij (ADR 0047). Naam: meervoud, kebab-case, Engels (`invoices`). Alleen de hoofdsessie
-draait hem; `--dry-run` toont het plan zonder te schrijven, en bestaat een doel al, dan schrijft hij niets.
+For a resource with an owner per row (ADR 0047). Name: plural, kebab-case, English (`invoices`). Only the main session
+runs it; `--dry-run` shows the plan without writing, and if a target already exists, it writes nothing.
 
-1. **Zonder spec:** `pnpm new:resource <naam>` maakt `docs/specs/<naam>.md` (status `voorstel`) met de afgeleide routes,
-   permissies en policies; rollen, velden, zichtbaarheid voor een admin, verwijderde accounts en teksten staan als open vraag, bewust vooraan, onder een `OV-1 ⚠ open`-regel die `goedgekeurd` blokkeert tot de eigenaar ze beantwoordt; de sectie "Kopieer de vorm van" verwijst naar `src/api/routes/accounts.ts`, voor verwijderen van de eigen rij (en wijzigen naar analogie) naar `src/api/routes/files.ts` (`.returning()`, 0 rijen is `NOT_FOUND`) en voor de lijst naar `src/web/features/files/files-page.tsx`.
-2. **Spec `goedgekeurd`:** `pnpm new:resource <naam> --rollen user,admin` maakt werkstraat-stap 2 (contract, handlers die 501
-   geven), zonder tests:
-   - nieuw: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (tabelpatroon uit
-     [de security-review](reviews/2026-10-10-tabelpatroon.md); een naam met `-` wordt `_` in SQL; de migratie registreert de tabel ook in `app.retention`, framework §6), `src/api/routes/<naam>.ts`,
+1. **Without a spec:** `pnpm new:resource <naam>` creates `docs/specs/<naam>.md` (status `voorstel`) with the derived routes,
+   permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `goedgekeurd` until the owner answers them; the section "Kopieer de vorm van" points to `src/api/routes/accounts.ts`, for deleting your own row (and, by analogy, changing it) to `src/api/routes/files.ts` (`.returning()`, 0 rows is `NOT_FOUND`) and for the list to `src/web/features/files/files-page.tsx`.
+2. **Spec `goedgekeurd`:** `pnpm new:resource <naam> --rollen user,admin` creates workflow step 2 (contract, handlers that return
+   501), without tests:
+   - new: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (table pattern from
+     [the security review](reviews/2026-10-10-tabelpatroon.md); a name with `-` becomes `_` in SQL; the migration also registers the table in `app.retention`, framework §6), `src/api/routes/<naam>.ts`,
      `src/web/features/<naam>/queries.ts`, `src/web/features/<naam>/<naam>-page.tsx`, `src/web/routes/_app/<naam>.tsx`
-     (en `src/web/routeTree.gen.ts` opnieuw);
-   - gewijzigd: `src/shared/contracts/index.ts`, `src/shared/ids.ts` (aangemaakt als hij ontbreekt) en `db/ids.json` (brand `<Naam>Id`), `src/shared/limits.ts`
-     (paginagrootte), `src/web/copy/ui.ts` (teksten, te vervangen door die uit de spec), `src/web/lib/nav.ts` (menu-item),
-     `src/shared/permissions.ts` (`<naam>:read` en `<naam>:write`) en `src/api/app.ts` (de routes); die twee zijn geen
-     gate-pad meer (ADR 0046 punt 32), wel een eigenaarpad in de template (de eigenaar merget; in een app de hoofdsessie,
-     `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), de reviewer toetst de nieuwe permissie en routes (R-WORK-09);
-     `docs/operations/privacyregister.md` (een regel voor de tabel, gelijk aan zijn rij in `app.retention`; spec privacy, AC-2);
-   - bestaande tests, als afgedrukte wijziging die de hoofdsessie met Edit zet: `src/shared/permissions.test.ts` en
-     `src/web/routes.test.tsx` (menu per rol). Noem de twee testwijzigingen met reden in de PR;
-   - de declaratie voor de securitysuite, als afgedrukte wijziging (`--- test/security/resources.ts`): één regel per route in
-     `routeClassificatie` (scope `eigenaar`) en één regel in `resources`, met de samples als `INVULLEN`. `createTweede` is
-     verplicht voor de cursorproef: A en B krijgen ieder twee verschillende rijen. `rol` kiest een toegestane testrol
-     (`user` indien toegestaan, anders de opgegeven rol); admin-acteurs krijgen echte MFA-sessies. `update` is alleen nodig
-     bij een update-route of een update-grant; wijkt de API-veldnaam af van de kolomnaam, dan geeft `updateRij` de kolom. De
-     generator schrijft dit bestand niet (`scripts/kit/new-resource.mjs`, `declaratieInhoud`);
-   - de regels `'<naam>:read'` en `'<naam>:write'` voor `PERMISSIE_ORACLE`, als afgedrukte wijziging
-     (`--- test/security/fixtures.ts`); zonder die regels is security/AC-4 rood (spec `suite-volgt-contract`).
-3. Een nieuwe resource volgt altijd de volledige straat uit framework §8: de aparte tester schrijft eerst de tests
-   (pgTAP per policy, integratie, e2e), zet de declaratie in
-   `test/security/resources.ts` en vult de samples in (tot dan is `pnpm test:db` rood), de developer voegt de velden met
-   kolomgrants toe aan de gegenereerde, nog niet gecommitte migratie (een PR bevat hoogstens één nieuwe migratie,
-   `docs/operations/agent-doorloop.md`) en bouwt de handlers. De stappen hieronder gelden dan per bestand.
+     (and `src/web/routeTree.gen.ts` regenerated);
+   - changed: `src/shared/contracts/index.ts`, `src/shared/ids.ts` (created if it is missing) and `db/ids.json` (brand `<Naam>Id`), `src/shared/limits.ts`
+     (page size), `src/web/copy/ui.ts` (texts, to be replaced by the ones from the spec), `src/web/lib/nav.ts` (menu item),
+     `src/shared/permissions.ts` (`<naam>:read` and `<naam>:write`) and `src/api/app.ts` (the routes); those two are no longer a
+     gate path (ADR 0046 point 32), but they are an owner path in the template (the owner merges; in an app the main session,
+     `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
+     `docs/operations/privacyregister.md` (a line for the table, equal to its row in `app.retention`; spec privacy, AC-2);
+   - existing tests, as a printed change that the main session applies with Edit: `src/shared/permissions.test.ts` and
+     `src/web/routes.test.tsx` (menu per role). Name both test changes with their reason in the PR;
+   - the declaration for the security suite, as a printed change (`--- test/security/resources.ts`): one line per route in
+     `routeClassificatie` (scope `eigenaar`) and one line in `resources`, with the samples as `INVULLEN`. `createTweede` is
+     mandatory for the cursor check: A and B each get two different rows. `rol` picks an allowed test role
+     (`user` if allowed, otherwise the given role); admin actors get real MFA sessions. `update` is only needed
+     for an update route or an update grant; if the API field name differs from the column name, `updateRij` gives the column. The
+     generator does not write this file (`scripts/kit/new-resource.mjs`, `declaratieInhoud`);
+   - the lines `'<naam>:read'` and `'<naam>:write'` for `PERMISSIE_ORACLE`, as a printed change
+     (`--- test/security/fixtures.ts`); without those lines security/AC-4 is red (spec `suite-volgt-contract`).
+3. A new resource always follows the full workflow from framework §8: the separate tester writes the tests first
+   (pgTAP per policy, integration, e2e), puts the declaration in
+   `test/security/resources.ts` and fills in the samples (until then `pnpm test:db` is red); the developer adds the fields with
+   column grants to the generated, not yet committed migration (a PR holds at most one new migration,
+   `docs/operations/agent-doorloop.md`) and builds the handlers. The steps below then apply per file.
 
-`pnpm check:new-resource` bewijst in een tijdelijke kopie dat de uitvoer `pnpm gate:fast` haalt, in de template na `app:init`
-(eigen job in CI, niet in elke `gate:fast`; ADR 0073). De generator voegt geen dependency toe: de route-tree komt van de al geïnstalleerde `@tanstack/router-plugin`
-(ADR 0047 punt 8–9).
+`pnpm check:new-resource` proves in a temporary copy that the output passes `pnpm gate:fast`, in the template after `app:init`
+(its own job in CI, not in every `gate:fast`; ADR 0073). The generator adds no dependency: the route tree comes from the already installed `@tanstack/router-plugin`
+(ADR 0047 point 8–9).
 
 ## Padparameters en foutvolgorde
 
-Leg bij "Routes en foutcodes" voor iedere padparameter (zoals `:id`) de toegestane vorm, het gedeelde zod-schema
-in het contract, de foutcode en het validatiemoment vast. Een body-schema alleen dekt een padparameter niet.
-De vorm volgt het domein: een UUID voor een UUID-resource, geen UUID-aanname voor bijvoorbeeld een Better Auth-ID.
-Een typebrand bewijst geen vormvalidatie: `brandedId` in `src/core/shared/ids.ts` controleert alleen lengte. Noem dus
-het schema dat de vereiste vorm werkelijk controleert; alleen de naam van een branded ID is niet voldoende.
-`new:resource` doet dat al: het contract valideert `:id` met `z.uuid().pipe(<Naam>Id)` (`scripts/kit/templates/contract.ts.tmpl`).
-Beschrijf vóór een externe aanroep hoe de gebruikte padparameters worden gevalideerd; ongeldige invoer mag die
-aanroep niet bereiken. Toets ook scheidingstekens en gecodeerde invoer, zoals `..%2F..%2Fx`, tegen de gekozen vorm;
-een UUID-parameter hoort zulke waarden af te wijzen.
+Under "Routes en foutcodes", record for every path parameter (such as `:id`) the allowed shape, the shared zod schema
+in the contract, the error code and the moment of validation. A body schema alone does not cover a path parameter.
+The shape follows the domain: a UUID for a UUID resource, no UUID assumption for, say, a Better Auth ID.
+A type brand proves no shape validation: `brandedId` in `src/core/shared/ids.ts` only checks length. So name
+the schema that actually checks the required shape; the name of a branded ID alone is not enough.
+`new:resource` already does this: the contract validates `:id` with `z.uuid().pipe(<Naam>Id)` (`scripts/kit/templates/contract.ts.tmpl`).
+Before an external call, describe how the path parameters it uses are validated; invalid input must not reach that
+call. Also check separators and encoded input, such as `..%2F..%2Fx`, against the chosen shape;
+a UUID parameter must reject such values.
 
-Toets de foutvolgorde aan de bestaande kit, na de algemene HTTP-middleware: sessie, rate limit, contractvalidatie,
-ontbrekende rol, permissie, MFA, handler en outputvalidatie. Bronnen: `routeHandler` in
-`src/core/api/http/create-app.ts`, `createWithUser` in `src/core/api/db/with-user.ts` en `check` in
-`src/core/shared/can.ts`. Een nieuwe voor-stap mag die zichtbare foutvolgorde niet stilzwijgend veranderen.
-Een route met partnerstap (`definePartnerRoute`) volgt de volgorde van spec partnerstap, bron
-`src/core/api/http/partner-route.ts`: bestaan en eigenaar van een resource uit de input toetst `load`, dus vóór de aanroep.
+Check the error order against the existing kit, after the general HTTP middleware: session, rate limit, contract validation,
+missing role, permission, MFA, handler and output validation. Sources: `routeHandler` in
+`src/core/api/http/create-app.ts`, `createWithUser` in `src/core/api/db/with-user.ts` and `check` in
+`src/core/shared/can.ts`. A new preliminary step must not silently change that visible error order.
+A route with a partner call (`definePartnerRoute`) follows the order of spec partnerstap, source
+`src/core/api/http/partner-route.ts`: `load` checks the existence and owner of a resource from the input, so before the call.
 
-Specificeer bij een voor-stap welke validatie eraan voorafgaat, welke externe aanroep zij doet en wanneer haar fout
-zichtbaar wordt. Een fout van de externe dienst mag `FORBIDDEN` of `MFA_REQUIRED` niet vervangen. Beschrijf zo nodig
-hoe de fout wordt bewaard tot na de rechtencontrole en de route-specifieke beschikbaarheids- en eigenaarcontrole.
-Controleer of de kit dat mechanisme al biedt; een ontwerp in een ADR is nog geen beschikbare API.
+For a preliminary step, specify which validation comes before it, which external call it makes and when its error
+becomes visible. An error from the external service must not replace `FORBIDDEN` or `MFA_REQUIRED`. If needed, describe
+how the error is kept until after the permission check and the route-specific availability and owner checks.
+Check whether the kit already offers that mechanism; a design in an ADR is not yet an available API.
 
-Neem gecombineerde fouten als acceptatiecriteria op; een losse test per fout bewijst de volgorde niet:
+Include combined errors as acceptance criteria; a separate test per error does not prove the order:
 
-| Samen optredende situaties | Verwachte uitkomst |
+| Situations occurring together | Expected outcome |
 |---|---|
-| Geen geldige sessie, ongeldige padparameter en externe dienst onbereikbaar | `UNAUTHENTICATED` |
-| Geldige sessie, rate limit overschreden en ongeldige padparameter | `RATE_LIMITED` |
-| Geldige sessie, binnen rate limit, ongeldige padparameter en externe dienst onbereikbaar | `VALIDATION`; externe aanroep niet uitgevoerd |
-| Geldige invoer, ontbrekende of verboden rol en externe dienst onbereikbaar | `FORBIDDEN` |
-| Geldige invoer, toegestane adminrol zonder vereiste MFA en externe dienst onbereikbaar | `MFA_REQUIRED` |
-| Geldige invoer en vereiste rechten/MFA, externe dienst onbereikbaar | Route-specifieke foutcode en volgorde van beschikbaarheids- en eigenaarcontrole expliciet in de spec |
+| No valid session, invalid path parameter and external service unreachable | `UNAUTHENTICATED` |
+| Valid session, rate limit exceeded and invalid path parameter | `RATE_LIMITED` |
+| Valid session, within rate limit, invalid path parameter and external service unreachable | `VALIDATION`; external call not made |
+| Valid input, missing or disallowed role and external service unreachable | `FORBIDDEN` |
+| Valid input, allowed admin role without the required MFA and external service unreachable | `MFA_REQUIRED` |
+| Valid input and required rights/MFA, external service unreachable | Route-specific error code and order of the availability and owner checks explicit in the spec |
 
-## Transactiegrens in de spec
+## Transaction boundary in the spec
 
-Toets het transactieplan aan `routeHandler` in `src/core/api/http/create-app.ts` en de context in
-`src/core/api/route/kit.ts`: de handler en outputvalidatie draaien binnen één `withUser`-transactie. De handler krijgt
-`ctx.tx`, geen `withUser` om zelf een tweede transactie te openen. Een fout uit de handler of outputvalidatie breekt de
-transactie af; wijzigingen en audit worden teruggedraaid. Een wijziging bewaren en daarna een `AppError` gooien werkt dus niet.
+Check the transaction plan against `routeHandler` in `src/core/api/http/create-app.ts` and the context in
+`src/core/api/route/kit.ts`: the handler and output validation run inside one `withUser` transaction. The handler gets
+`ctx.tx`, not `withUser` to open a second transaction itself. An error from the handler or output validation aborts the
+transaction; changes and audit are rolled back. Saving a change and then throwing an `AppError` therefore does not work.
 
-Een aanroep via `ctx.services` vanuit de handler gebeurt ook binnen die transactie. Vereist de flow een externe
-netwerkaanroep tussen twee databasestappen zonder een open transactie of vastgehouden verbinding, leg dan eerst een
-expliciet kitmechanisme vast in de spec. De kit heeft er één: `defineRoute(contract, handler, { prepare })`
-(`src/core/api/http/prepare-route.ts`, voorbeeld `complete` in `src/api/routes/files.ts`). `prepare` draait zonder open
-transactie en zonder verbinding, ná de rate limit en de inputvalidatie maar vóór rol, permissie en MFA; het krijgt alleen
-`input`, `actor` en `services` en mag daarom alleen lezen, zonder bijwerking. Een fout uit `prepare` komt pas bij
-`ctx.prepared()` in de handler naar boven: na de rol- en permissiecontrole van de kit, en na de eigen-rijcontrole als de
-handler `ctx.prepared()` pas daarna aanroept (zoals `complete`).
+A call through `ctx.services` from the handler also happens inside that transaction. If the flow needs an external
+network call between two database steps without an open transaction or a held connection, first record an
+explicit kit mechanism in the spec. The kit has one: `defineRoute(contract, handler, { prepare })`
+(`src/core/api/http/prepare-route.ts`, example `complete` in `src/api/routes/files.ts`). `prepare` runs without an open
+transaction and without a connection, after the rate limit and the input validation but before role, permission and MFA; it gets only
+`input`, `actor` and `services` and may therefore only read, without side effects. An error from `prepare` only surfaces at
+`ctx.prepared()` in the handler: after the kit's role and permission check, and after the own-row check if the
+handler calls `ctx.prepared()` only after it (as `complete` does).
 
-Een `GET`-route draait read-only: geen `ctx.audit` (de handlercontext heeft het niet, `HandlerContext` in
-`src/core/api/route/context.ts`) en niet schrijven (Postgres weigert, dat wordt een 500); een geaudite lezing is een `POST`.
+A `GET` route runs read-only: no `ctx.audit` (the handler context does not have it, `HandlerContext` in
+`src/core/api/route/context.ts`) and no writes (Postgres rejects them, which becomes a 500); an audited read is a `POST`.
 
-`ctx.afterCommit` en `ctx.afterRollback` plannen externe gevolgen of compensatie na de transactie; ze splitsen de handler
-niet in twee transacties (`src/core/api/http/route-effects.ts`). Een fout na commit draait gecommitteerde data niet terug,
-en de client krijgt dan toch een fout (meestal 500, bij een `AppError` diens code): maak een `afterCommit`-effect daarom klein en idempotent, of zet het werk in een
-wachtrij die een achtergrondtaak oppakt (zoals de mail-outbox).
-Een partner aanroepen kan daarom niet vanuit de handler of `afterCommit`: de uitgaande client (`src/core/api/outbound`) weigert
-een aanroep in de `withUser` van een route of via `guardWithUser`, en in `afterCommit` (R-CODE-12, spec [uitgaande-client](template/specs/uitgaande-client.md)).
+`ctx.afterCommit` and `ctx.afterRollback` schedule external effects or compensation after the transaction; they do not split the handler
+into two transactions (`src/core/api/http/route-effects.ts`). An error after commit does not roll back committed data,
+and the client still gets an error (usually 500, for an `AppError` its code): so keep an `afterCommit` effect small and idempotent, or put the work in a
+queue that a background job picks up (like the mail outbox).
+Calling a partner is therefore not possible from the handler or `afterCommit`: the outbound client (`src/core/api/outbound`) rejects
+a call inside the `withUser` of a route or through `guardWithUser`, and in `afterCommit` (R-CODE-12, spec [uitgaande-client](template/specs/uitgaande-client.md)).
 
-## Koppeling met een externe dienst
+## Integration with an external service
 
-Een koppeling volgt de skill `nieuwe-koppeling`: eerst indelen op zes kenmerken en toetsen aan
-`node scripts/kit/feiten.mjs koppelingen` (een waarde zonder bouwsteen: stoppen en melden), dan een app-ADR dat de
-partner noemt en een spec met de paragraaf "Koppeling". De bouwstenen:
+An integration follows the skill `nieuwe-koppeling`: first classify it on six properties and check them against
+`node scripts/kit/feiten.mjs koppelingen` (a value without a building block: stop and report), then an app ADR that names the
+partner and a spec with the section "Koppeling". The building blocks:
 
-- Register en schakelaar: [koppelingsregister](template/specs/koppelingsregister.md); aan en uit met `pnpm integration:switch`.
-- Uitgaande client met time-out, herhalen en schemacontrole: [uitgaande-client](template/specs/uitgaande-client.md).
-- Geheimen in env met `secret()`: [geheimen-in-env](template/specs/geheimen-in-env.md).
-- Lintregels tegen netwerk en geheimen buiten de client: [netwerk-en-geheim-rails](template/specs/netwerk-en-geheim-rails.md).
-- Partnerstap in de route (`definePartnerRoute`, `rateLimit: 'duur'`): [partnerstap](template/specs/partnerstap.md).
-- Vaste vorm per koppeling met contracttest (`describeContract`) en check: [koppelingsvorm](template/specs/koppelingsvorm.md).
+- Registry and switch: [koppelingsregister](template/specs/koppelingsregister.md); on and off with `pnpm integration:switch`.
+- Outbound client with timeout, retries and schema check: [uitgaande-client](template/specs/uitgaande-client.md).
+- Secrets in env with `secret()`: [geheimen-in-env](template/specs/geheimen-in-env.md).
+- Lint rules against network access and secrets outside the client: [netwerk-en-geheim-rails](template/specs/netwerk-en-geheim-rails.md).
+- The partner call in the route (`definePartnerRoute`, `rateLimit: 'duur'`): [partnerstap](template/specs/partnerstap.md).
+- Fixed shape per integration with a contract test (`describeContract`) and check: [koppelingsvorm](template/specs/koppelingsvorm.md).
 
-## Bestanden
+## Files
 
-Het voorbeeld is `/bestanden` (spec [bestandsopslag](template/specs/bestandsopslag.md), ADR 0060): uploaden, lijst, downloaden en
-verwijderen van eigen documenten. Het wijkt op drie punten af van `new:resource`: de sleutel `storage_key` volgt uit `id`
-(nooit invoer), een rij heeft een status (`pending` tot `complete`), en er is geen `PATCH` maar wel `complete` en `download`.
+The example is `/bestanden` (spec [bestandsopslag](template/specs/bestandsopslag.md), ADR 0060): uploading, listing, downloading and
+deleting your own documents. It differs from `new:resource` on three points: the key `storage_key` follows from `id`
+(never input), a row has a status (`pending` until `complete`), and there is no `PATCH` but there are `complete` and `download`.
 
-- Migratie en wachtrij: `db/migrations/20261127120000_files.sql` (kolomgrants, policies `files_*`, trigger
-  `files_enqueue_deletion` naar `app.file_deletions`); pgTAP in `db/tests/files.sql`.
-- Routes: `src/api/routes/files.ts`. Elke handler roept eerst `ctx.services.files.ensureAvailable()` aan (zonder adapter
-  `STORAGE_UNAVAILABLE`); type en grootte toetst de handler tegen `FILE_LIMITS` (`src/shared/limits.ts`), niet het contract.
-  `complete` gebruikt `prepare` voor `stat` buiten de transactie en vraagt de uitkomst pas na de eigen-rijcontrole op
-  (`ctx.prepared()`). Starten telt onder een advisory lock per eigenaar (`FILE_LOCK_NAMESPACE`).
-- Wiring: `runServer` stelt de service samen en geeft hem aan `createServices(auth, { files })`, die hem in
-  `ctx.services.files` zet (`src/core/api/server/compose.ts`, `src/api/services.ts`); zonder `files` een service zonder
-  adapter. `buildApp({ files })` geeft alleen de grenzen en de dev-route (`src/api/app.ts`).
-- Scherm: `src/web/features/files/` (upload in één mutatie: starten, `uploadFile` naar de signed URL, `complete`; het
-  formulierschema `upload-schema.ts` staat in de feature, want een `File` is geen JSON). Het bestandsveld is `Input` met
-  `type="file"` in een `Field` (FormField eist een tekstwaarde).
+- Migration and queue: `db/migrations/20261127120000_files.sql` (column grants, policies `files_*`, trigger
+  `files_enqueue_deletion` to `app.file_deletions`); pgTAP in `db/tests/files.sql`.
+- Routes: `src/api/routes/files.ts`. Every handler first calls `ctx.services.files.ensureAvailable()` (without an adapter
+  `STORAGE_UNAVAILABLE`); the handler checks type and size against `FILE_LIMITS` (`src/shared/limits.ts`), not the contract.
+  `complete` uses `prepare` for `stat` outside the transaction and asks for the result only after the own-row check
+  (`ctx.prepared()`). Starting counts under an advisory lock per owner (`FILE_LOCK_NAMESPACE`).
+- Wiring: `runServer` builds the service and passes it to `createServices(auth, { files })`, which puts it in
+  `ctx.services.files` (`src/core/api/server/compose.ts`, `src/api/services.ts`); without `files`, a service without an
+  adapter. `buildApp({ files })` only passes the limits and the dev route (`src/api/app.ts`).
+- Screen: `src/web/features/files/` (upload in one mutation: start, `uploadFile` to the signed URL, `complete`; the
+  form schema `upload-schema.ts` lives in the feature, because a `File` is not JSON). The file field is `Input` with
+  `type="file"` in a `Field` (FormField requires a text value).
 
-**Een bestand aan een eigen resource koppelen** (OV-12): geef de tabel van die resource een kolom
-`file_id uuid references public.files (id)` (met `on delete set null` of `cascade`, naar wat de spec zegt) en controleer in
-de route dat het bestand van dezelfde eigenaar is en `ready` (een `select` op `public.files` onder RLS geeft voor een vreemd
-of pending bestand geen rij: `NOT_FOUND`). Een generatoroptie hiervoor komt pas als een tweede app dit patroon nodig heeft (ST-06).
+**Linking a file to a resource of your own** (OV-12): give the table of that resource a column
+`file_id uuid references public.files (id)` (with `on delete set null` or `cascade`, according to the spec) and check in
+the route that the file belongs to the same owner and is `ready` (a `select` on `public.files` under RLS returns no row for someone
+else's or a pending file: `NOT_FOUND`). A generator option for this only comes when a second app needs this pattern (ST-06).
 
-## Eigen data in de export en bij verwijderen
+## Own data in the export and on deletion
 
-`GET /api/me/export` (spec [privacy](template/specs/privacy.md), deel B; R-PRIV-04) geeft `kern` uit `app.export_me()` en onder
-`app` de uitvoer van elke geregistreerde exporter. Een app met een eigen tabel met persoonsgegevens voegt een exporter toe:
+`GET /api/me/export` (spec [privacy](template/specs/privacy.md), part B; R-PRIV-04) returns `kern` from `app.export_me()` and under
+`app` the output of every registered exporter. An app with its own table of personal data adds an exporter:
 
-- Definieer hem met `defineExporter({ name, output, run })` (`src/core/api/privacy/index.ts`); voorbeeld: `filesExporter` in
-  `src/api/privacy.ts`. `run(tx, userId)` krijgt de `tx` van het request en het ID van `ctx.actor`; filter expliciet op
-  `userId` (`where owner_id = userId`), niet alleen via RLS. De uitvoer moet door `output` komen, anders `INTERNAL_ERROR`.
-- Registreer hem in de lijst `privacy.exporters` in `src/api/privacy.ts`; `buildApp` geeft die aan `createApp({ privacy })`
-  (`src/api/app.ts`). De naam is uniek en `[a-z][a-z0-9-]*`, anders weigert `createApp` bij opstart.
-- Toets met een integratietest met twee gebruikers dat de export van A geen rij van B bevat (`test/api/me-export.int.test.ts`).
+- Define it with `defineExporter({ name, output, run })` (`src/core/api/privacy/index.ts`); example: `filesExporter` in
+  `src/api/privacy.ts`. `run(tx, userId)` gets the `tx` of the request and the ID of `ctx.actor`; filter explicitly on
+  `userId` (`where owner_id = userId`), not only through RLS. The output must pass `output`, otherwise `INTERNAL_ERROR`.
+- Register it in the list `privacy.exporters` in `src/api/privacy.ts`; `buildApp` passes that to `createApp({ privacy })`
+  (`src/api/app.ts`). The name is unique and `[a-z][a-z0-9-]*`, otherwise `createApp` fails at startup.
+- Test with an integration test with two users that the export of A holds no row of B (`test/api/me-export.int.test.ts`).
 
-`DELETE /api/accounts/:id` (deel C; R-PRIV-02) draait `app.delete_account` en daarna elke geregistreerde verwijderaar, in
-dezelfde tx (`ctx.privacy.deleteAccount`, `src/core/api/privacy/index.ts`). Data met een foreign key naar `better_auth."user"`
-verdwijnt al via de cascade (R-DB-14); een verwijderaar is alleen voor data zonder foreign key:
+`DELETE /api/accounts/:id` (part C; R-PRIV-02) runs `app.delete_account` and then every registered eraser, in
+the same tx (`ctx.privacy.deleteAccount`, `src/core/api/privacy/index.ts`). Data with a foreign key to `better_auth."user"`
+already disappears through the cascade (R-DB-14); an eraser is only for data without a foreign key:
 
-- Definieer hem met `defineEraser({ name, run })` en registreer hem in `privacy.erasers` in `src/api/privacy.ts` (zelfde
-  naamregels). `run(tx, userId)` krijgt het ID van het verwijderde account.
-- `run` roept een eigen functie aan (`security definer`, eigenaar `app_definer`, R-DB-09) die zelf `app.is_mfa_admin()` eist en
-  weigert zolang `better_auth."user"` met dat ID nog bestaat; zo is `ctx.privacy.deleteAccount` de enige weg ernaartoe.
-- Gooit een verwijderaar, dan rolt alles terug (ook het account en de auditregel) en antwoordt de route `INTERNAL_ERROR`.
-  Voorbeeld met fixture: `test/api/account-delete.int.test.ts` (privacy/AC-16, AC-19).
+- Define it with `defineEraser({ name, run })` and register it in `privacy.erasers` in `src/api/privacy.ts` (same
+  naming rules). `run(tx, userId)` gets the ID of the deleted account.
+- `run` calls a function of your own (`security definer`, owner `app_definer`, R-DB-09) that itself requires `app.is_mfa_admin()` and
+  rejects the call as long as `better_auth."user"` with that ID still exists; that makes `ctx.privacy.deleteAccount` the only way to it.
+- If an eraser throws, everything rolls back (including the account and the audit line) and the route answers `INTERNAL_ERROR`.
+  Example with a fixture: `test/api/account-delete.int.test.ts` (privacy/AC-16, AC-19).
 
-## Een achtergrondtaak toevoegen
+## Adding a background job
 
-Een periodieke taak van de app (bijvoorbeeld herinneringen versturen) draait in de runner van core, zonder `src/core` te
-wijzigen (spec [achtergrondtaken](template/specs/achtergrondtaken.md), "Uitbreidingsplek"; ADR 0050; runbook
+A periodic job of the app (for example sending reminders) runs in the core runner, without changing `src/core`
+(spec [achtergrondtaken](template/specs/achtergrondtaken.md), "Uitbreidingsplek"; ADR 0050; runbook
 `docs/operations/achtergrondtaken.md`).
 
-1. **Definitie**: een `JobDefinition` (`src/core/api/jobs/runner.ts`) met `name` (zonder gegevens, bijvoorbeeld
-   `files.delete-blobs`), `key` vanaf 100 (1–99 is core: `core.purge_auth` 1, `core.purge` 2, `core.mail` 3; de template
-   gebruikt 100 voor `files.delete-blobs`) en optioneel `intervalSeconds`. Een nummer buiten het bereik of dubbel laat de
-   server bij opstart weigeren (`validateJobs`).
-2. **Registreren**: voeg hem toe aan `appJobs` in `src/api/jobs/index.ts`; `src/api/server.ts` geeft die als `jobs` aan
-   `runServer` (een lijst, of een functie die `{ files }` krijgt).
-3. **Data**: `run({ withJob, signal, log })` krijgt per batch een `tx` als `app_jobs`. Die rol heeft geen rechten op
-   tabellen, alleen `execute` op functies van klasse `job` (R-DB-01, R-DB-11). Lees of schrijf dus via een
-   `security definer`-functie in een nieuwe migratie (R-DB-09), met `grant execute … to app_jobs` en een regel met klasse
-   `job` in `db/tests/functies.sql`, plus een pgTAP-test. Een `select` rechtstreeks op een app-tabel geeft `42501`
+1. **Definition**: a `JobDefinition` (`src/core/api/jobs/runner.ts`) with `name` (without data, for example
+   `files.delete-blobs`), `key` from 100 up (1–99 is core: `core.purge_auth` 1, `core.purge` 2, `core.mail` 3; the template
+   uses 100 for `files.delete-blobs`) and optionally `intervalSeconds`. A number outside the range or a duplicate makes the
+   server fail at startup (`validateJobs`).
+2. **Registering**: add it to `appJobs` in `src/api/jobs/index.ts`; `src/api/server.ts` passes that as `jobs` to
+   `runServer` (a list, or a function that gets `{ files }`).
+3. **Data**: `run({ withJob, signal, log })` gets a `tx` as `app_jobs` per batch. That role has no rights on
+   tables, only `execute` on functions of class `job` (R-DB-01, R-DB-11). So read or write through a
+   `security definer` function in a new migration (R-DB-09), with `grant execute … to app_jobs` and a line with class
+   `job` in `db/tests/functies.sql`, plus a pgTAP test. A `select` directly on an app table gives `42501`
    (runbook, `errorClass`).
-4. **Gedrag**: één batch per `withJob`-aanroep, idempotent (een afgebroken batch rolt terug en komt de volgende ronde
-   terug); stop met nieuwe batches als `signal.aborted` is (`drainBatches(batch, { signal, batchSize })` uit
-   `src/core/api/jobs` doet dat, maar alleen met `signal`); log alleen via `log`, zonder gegevens, nooit met `console`.
-   Geef `signal` door aan elke aanroep van een externe dienst, zodat stoppen niet op een trage verbinding wacht.
-   **Mail vanuit een app-taak bestaat nog niet**: de taak `core.mail` verstuurt alleen de core-soorten (`sendCoreMail`,
-   `src/core/api/auth/core-mail.ts`; een andere soort mislukt definitief met `INTERNAL_ERROR`). Moet een app-taak mailen,
-   vraag dan eerst een besluit van de eigenaar.
-5. **Tests**: een unit-test van `run` met een nep-`withJob`, en een integratietest (`*.int.test.ts`) van de functie als
-   `app_jobs`. Voorbeeld: `src/api/jobs/files.ts` met `test/jobs/files-delete-blobs.int.test.ts`.
+4. **Behavior**: one batch per `withJob` call, idempotent (an aborted batch rolls back and comes back the next
+   round); stop starting new batches once `signal.aborted` is set (`drainBatches(batch, { signal, batchSize })` from
+   `src/core/api/jobs` does that, but only with `signal`); log only through `log`, without data, never with `console`.
+   Pass `signal` to every call to an external service, so that stopping does not wait for a slow connection.
+   **Mail from an app job does not exist yet**: the job `core.mail` only sends the core kinds (`sendCoreMail`,
+   `src/core/api/auth/core-mail.ts`; another kind fails permanently with `INTERNAL_ERROR`). If an app job must send mail,
+   first ask the owner for a decision.
+5. **Tests**: a unit test of `run` with a fake `withJob`, and an integration test (`*.int.test.ts`) of the function as
+   `app_jobs`. Example: `src/api/jobs/files.ts` with `test/jobs/files-delete-blobs.int.test.ts`.
 
-## Een rol toevoegen of weghalen
+## Adding or removing a role
 
-Een app voegt rollen toe zonder `src/core` te wijzigen (spec [rollenregister](template/specs/rollenregister.md)). `user` en
-`admin` liggen vast; `beheer: true` eist een MFA-sessie voor elke permissie van de rol en telt mee voor de laatste beheerder.
-Het register staat op twee plekken die gelijk moeten zijn: de code en de tabel `app.roles`.
+An app adds roles without changing `src/core` (spec [rollenregister](template/specs/rollenregister.md)). `user` and
+`admin` are fixed; `beheer: true` requires an MFA session for every permission of the role and counts toward the last administrator.
+The registry lives in two places that must match: the code and the table `app.roles`.
 
-Toevoegen, in één PR:
+Adding, in one PR:
 
-1. **Migratie**: `select app.register_role('planner', false);` in een nieuwe migratie (`db/migrations/`), daarna
-   `pnpm db:generate`. De naam past op `^[a-z][a-z0-9_]*$` en is hooguit 32 tekens (`ROLE_NAME_MAX_LENGTH`).
-2. **Register**: `defineRoles({ planner: { beheer: false } })` in `src/shared/roles.ts`, met dezelfde vlag als de migratie.
-3. **Permissies**: de rol bij elke permissie die hij krijgt in `src/shared/permissions.ts`; `app.use` heeft elke rol vanzelf.
-   Geef een rol die via de webapp inlogt ook `me:read`.
-   Een naam buiten het register weigert `definePermissions` bij het laden.
-4. **Seed-account en naam**: een regel in `src/api/dev/seed-accounts.ts` en in `roleLabels` (`src/web/copy/ui.ts`); zonder
-   is het een typefout. De dev-rolwisselaar, de rolfilter en het uitnodigformulier tonen de rol dan vanzelf.
-5. **Tests**: een test per verboden rol voor elke permissie (`src/shared/permissions.test.ts`); in
-   `test/security/fixtures.ts` de rol in `PERMISSIE_ORACLE` bij `app.use` en bij elke permissie die hij krijgt, en een
-   beheerrol ook in `MFA_ROLLEN` (de actorsoorten van de securitysuite komen vanzelf uit het register; `appUseVerschil` en
-   `beheerVerschil` in `test/security/routes.int.test.ts` zijn rood met de rolnaam tot dat klopt); en `pnpm test:db`:
-   `test/auth/roles-register.int.test.ts` faalt zolang code en database verschillen.
+1. **Migration**: `select app.register_role('planner', false);` in a new migration (`db/migrations/`), then
+   `pnpm db:generate`. The name matches `^[a-z][a-z0-9_]*$` and is at most 32 characters (`ROLE_NAME_MAX_LENGTH`).
+2. **Registry**: `defineRoles({ planner: { beheer: false } })` in `src/shared/roles.ts`, with the same flag as the migration.
+3. **Permissions**: the role on every permission it gets in `src/shared/permissions.ts`; every role has `app.use` automatically.
+   Also give `me:read` to a role that signs in through the web app.
+   `definePermissions` rejects a name outside the registry when it loads.
+4. **Seed account and name**: a line in `src/api/dev/seed-accounts.ts` and in `roleLabels` (`src/web/copy/ui.ts`); without
+   them it is a type error. The dev role switcher, the role filter and the invite form then show the role automatically.
+5. **Tests**: a test per disallowed role for every permission (`src/shared/permissions.test.ts`); in
+   `test/security/fixtures.ts` the role in `PERMISSIE_ORACLE` at `app.use` and at every permission it gets, and for a role with
+   the beheer flag also in `MFA_ROLLEN` (the actor kinds of the security suite come from the registry automatically; `appUseVerschil` and
+   `beheerVerschil` in `test/security/routes.int.test.ts` are red with the role name until that matches); and `pnpm test:db`:
+   `test/auth/roles-register.int.test.ts` fails as long as code and database differ.
 
-Weghalen gaat andersom: eerst de dragers een andere rol geven (`app.assign_role`), dan de rol uit de permissies, het
-seed-account, `roleLabels` en `src/shared/roles.ts`, en een migratie met `select app.unregister_role('planner');` (met
-dragers weigert de database: `23503`). De vlag wijzigen: `app.register_role` opnieuw aanroepen en `src/shared/roles.ts`
-gelijk zetten; de database weigert met `LAST_ADMIN` als daardoor geen telbare beheerder overblijft.
+Removing goes the other way round: first give the holders another role (`app.assign_role`), then remove the role from the permissions, the
+seed account, `roleLabels` and `src/shared/roles.ts`, and add a migration with `select app.unregister_role('planner');` (with
+holders the database rejects it: `23503`). Changing the flag: call `app.register_role` again and bring `src/shared/roles.ts`
+in line; the database rejects it with `LAST_ADMIN` if no countable administrator would remain.
 
-Loopt het uiteen, dan faalt het dicht: een rol alleen in de code is niet toe te kennen (`23503`), een rol alleen in de
-database is `FORBIDDEN` op elke route, en accountbeheer blijft achter `app.is_mfa_admin()` (de vlag in de database).
-Geeft de permissietabel accountbeheer aan een rol zonder `beheer`, dan weigert de database (`FORBIDDEN`).
+If they drift apart, access is denied rather than granted: a role only in the code cannot be assigned (`23503`), a role only in the
+database gets `FORBIDDEN` on every route, and account management stays behind `app.is_mfa_admin()` (the flag in the database).
+If the permission table gives account management to a role without `beheer`, the database rejects it (`FORBIDDEN`).
 
 ## Een tweede schil
 
-Een deel van de app met een eigen indeling (bijvoorbeeld een portaal naast het beheer) krijgt een eigen layoutroute met
-een eigen schil (spec [schillen](template/specs/schillen.md), deel B). Skip-link, focus, offlinemelding en afdrukken komen
-uit `ShellFrame`; meldingen uit `ToastProvider`. Compleet voorbeeld met twee layoutroutes, guard, navigatie per schil en
-`ThemeScope`: `src/web/features/layout/twee-schillen.test.tsx`. `pnpm check:schillen` (in `gate:fast`) bewaakt stap 2 en 3 en dat `ShellFrame` alleen in een schil staat. Hij leest
-statisch: een layoutroute met een inline component (`component: () => …`) of een schil die meer dan één laag onder het
-layoutcomponent zit, ziet hij niet en meldt hij als fout; geef de route het layoutcomponent zelf.
+A part of the app with its own layout (for example a portal next to the admin area) gets its own layout route with
+its own shell (spec [schillen](template/specs/schillen.md), part B). Skip link, focus, offline notice and printing come
+from `ShellFrame`; notifications from `ToastProvider`. A complete example with two layout routes, guard, navigation per shell and
+`ThemeScope`: `src/web/features/layout/twee-schillen.test.tsx`. `pnpm check:schillen` (in `gate:fast`) guards steps 2 and 3 and that `ShellFrame` only appears in a shell. It reads
+statically: a layout route with an inline component (`component: () => …`) or a shell more than one level below the
+layout component is invisible to it and it reports that as an error; give the route the layout component itself.
 
-1. **Kies de schil**: `SidebarShell` of `TopbarShell` (vorm: `src/core/web/ui/sidebar-shell.tsx`,
-   `src/core/web/ui/topbar-shell.tsx`), of een eigen schil op `ShellFrame` in `src/web/ui/<naam>-shell.tsx`. Een eigen schil
-   is trede vijf van de stijlladder: eerst akkoord van de eigenaar. Render `ShellFrame` nergens anders dan in een schil in
-   `src/core/web/ui/` of `src/web/ui/`.
-2. **Bij een eigen schil een contracttest**: `shellContract(MijnSchil, { props })` uit `#core/web/ui/testing.tsx` in een
-   testbestand naast de schil (vorm: `src/core/web/ui/shell-contract.test.tsx`). Zonder die suite faalt `check:schillen`.
-   Een eigen schil geeft `buildInfo` uit `ShellProps` door aan `ShellFrame` (de voet met versie en build, spec
-   release-versie); de suite eist dat. Het layoutcomponent haalt hem op met `useBuildInfo(toontBuildInfo(pad))` uit
-   `src/web/features/layout/queries.ts` (vorm: `src/web/features/layout/app-layout.tsx`).
-3. **De layoutroute** in `src/web/routes/_<naam>.tsx`: een id van één segment dat met `_` begint, `beforeLoad: guard(…)` en
-   als `component` het layoutcomponent (vorm: `src/web/routes/_app.tsx`). De guard bewaakt de lintregel `route-guard`; dat
-   het component een geregistreerde schil rendert, bewaakt `check:schillen`. Schermen van dat deel zijn kindroutes in
+1. **Choose the shell**: `SidebarShell` or `TopbarShell` (shape: `src/core/web/ui/sidebar-shell.tsx`,
+   `src/core/web/ui/topbar-shell.tsx`), or a shell of your own on `ShellFrame` in `src/web/ui/<naam>-shell.tsx`. A shell of your own
+   is rung five of the style ladder: get the owner's approval first. Render `ShellFrame` nowhere except in a shell in
+   `src/core/web/ui/` or `src/web/ui/`.
+2. **For a shell of your own, a contract test**: `shellContract(MijnSchil, { props })` from `#core/web/ui/testing.tsx` in a
+   test file next to the shell (shape: `src/core/web/ui/shell-contract.test.tsx`). Without that suite `check:schillen` fails.
+   A shell of your own passes `buildInfo` from `ShellProps` to `ShellFrame` (the footer with version and build, spec
+   release-versie); the suite requires it. The layout component fetches it with `useBuildInfo(toontBuildInfo(pad))` from
+   `src/web/features/layout/queries.ts` (shape: `src/web/features/layout/app-layout.tsx`).
+3. **The layout route** in `src/web/routes/_<naam>.tsx`: an id of one segment that starts with `_`, `beforeLoad: guard(…)` and
+   the layout component as `component` (shape: `src/web/routes/_app.tsx`). The lint rule `route-guard` guards the guard; that
+   the component renders a registered shell is guarded by `check:schillen`. Screens of that part are child routes in
    `src/web/routes/_<naam>/`.
-4. **De permissie**: een bestaande, of een nieuwe in `src/shared/permissions.ts` met een test per verboden rol
+4. **The permission**: an existing one, or a new one in `src/shared/permissions.ts` with a test per disallowed role
    (`src/shared/permissions.test.ts`, R-TEST-03).
-5. **Het layoutcomponent** in `src/web/features/layout/` dat de schil vult met navigatie, gebruikersnaam en profielmenu,
-   desgewenst binnen een `ThemeScope` met een thema uit `src/web/styles/themes.ts` (vorm:
+5. **The layout component** in `src/web/features/layout/` that fills the shell with navigation, user name and profile menu,
+   optionally inside a `ThemeScope` with a theme from `src/web/styles/themes.ts` (shape:
    `src/web/features/layout/app-layout.tsx`).
-6. **Een eigen navigatielijst** als export in `src/web/lib/nav.ts` (naast `navItems`), in het layoutcomponent gefilterd met
-   `visibleNavItems`. Een link naar het andere deel staat alleen in de lijst als de permissie van dat deel erbij staat.
-7. **E2E** met `scanAxe` op 375 en 1280 px in `e2e/<naam>.spec.ts` (vorm: `e2e/shell.spec.ts`). `ui:check` draait de spec
-   mee, maar ontdekt een nieuwe layoutroute niet zelf.
+6. **A navigation list of its own** as an export in `src/web/lib/nav.ts` (next to `navItems`), filtered in the layout component with
+   `visibleNavItems`. A link to the other part is only in the list together with the permission of that part.
+7. **E2E** with `scanAxe` at 375 and 1280 px in `e2e/<naam>.spec.ts` (shape: `e2e/shell.spec.ts`). `ui:check` runs the spec
+   too, but does not discover a new layout route by itself.
 
-## Stappen
+## Steps
 
-1. **Spec** met status `goedgekeurd`: `docs/template/specs/accountbeheer.md` (routes, foutcodes, teksten, ACs, testplan).
-2. **Migratie** met RLS, grants en policies, of een view van `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; een functie van `app_definer` die in `better_auth` schrijft: `*_account_blocking.sql` (ADR 0043).
-   pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; nieuwe functie → regel in `db/tests/functies.sql`.
-   `db/tests/schrijfbaarheid.sql` bewaakt daarnaast verplichte insertvelden en leeszichtbaarheid bij deletes door
-   `app_definer`. Een trigger als insertbron of een nieuwe gedetecteerde delete-tabel vraagt een uitgevoerde probe
-   in dat bestand; alleen een registratie of aanwezige policy bewijst geen geslaagde handeling. Leg bij beschermd
-   domeinbeleid zowel een verwijderbare als een beschermde rij vast; de deletefilter moet beide selecteren.
-3. **Schema genereren**: `pnpm db:generate` (snapshot en `src/api/db/schema.ts`); nieuwe id-kolom → `db/ids.json`.
-4. **Permissie** en **foutcode**: `src/shared/permissions.ts`, `src/shared/errors.ts`, tekst in `src/web/copy/errors.ts`.
-5. **Contract** (zod, `.strict()`): `src/shared/contracts/accounts.ts`, opgenomen in `src/shared/contracts/index.ts`.
-   GET- en DELETE-velden alleen `z.string()`, `z.enum()`, string-`z.literal()`, `z.coerce.number()` of `z.stringbool()`
-   (ook achter optional/default, in een union of als invoer van een pipe), en het eerste padsegment is nooit `health`,
-   `ready`, `auth`, `dev`, een parameter of `*`; anders gooit `defineContract` of `createApp` (spec `route-valkuilen`).
-6. **Integratietests** vóór de handler (verboden rol, beheerrol zonder MFA, ongeldige input, ACs): `test/api/accounts.int.test.ts`
-   met de testkit (`beginTestDb`, `asUser`). Bij een nieuwe of verruimde permissie schrijft de aparte tester ze, anders de
-   developer eerst zelf (R-WORK-04).
-7. **Route** met `defineRoute` en `tx`: `src/api/routes/accounts.ts`, opgenomen in `src/api/app.ts`. Iets buiten de database
-   via `ctx.services`: `src/api/services.ts`. Een lijstroute decodeert de cursor met `decodeListCursor` en maakt `q` geschikt voor `ilike`
-   met `containsPattern`, beide uit `#core/api/route/list-query.ts`; een eigen kopie weigert de lintregel `lijstquery`.
-8. **Queries** (key-factory met de search in de key, hooks, `placeholderData`, mutaties die invalideren): `src/web/features/accounts/queries.ts`.
-9. **Scherm** met kitcomponenten uit `src/web/ui` en teksten uit `src/web/copy/ui.ts`: `src/web/features/accounts/accounts-page.tsx`,
-   `invite-dialog.tsx`. Een lijst met zoeken en sorteren in de search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
-   spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` maakt die uit de sjablonen, met de sorteringen nieuwste en oudste. Elke sortering
-   noemt in `cursorKeys` de maximale lengte van haar sleuteldelen; `defineListSearch` weigert bij het laden een te lange sleutel en de route
-   maakt de cursor met `search.encodeCursor` (`src/shared/contracts/accounts.ts`).
-   Een lijst met "Meer laden" is altijd `DataTable` met `loadMore`, binnen `AsyncView` met `refresh`, zodat een mislukte volgende
-   pagina de geladen rijen laat staan (vorm: `src/web/features/files/files-page.tsx`, sjabloon `scripts/kit/templates/page.tsx.tmpl`;
-   spec [resource-generator](template/specs/resource-generator.md)). De rijen gaan door `uniqueById`, want `DataTable` weigert dubbele ids. Een losse
-   `Table` alleen voor een vaste tabel zonder paginering of laadknop. De accountpagina bouwt haar tabel nog met de hand en is daarvoor geen voorbeeld.
-10. **Route** met guard: `src/web/routes/_app/admin/accounts.tsx`; menu-item per rol in `src/web/lib/nav.ts`;
-    `src/web/lib/nav-guard.test.tsx` eist per rol dat een zichtbaar item naar een route leidt die de guard doorlaat.
-11. **E2E** per AC met axe op 375 en 1280 px: `e2e/accounts.spec.ts`.
+1. **Spec** with status `goedgekeurd`: `docs/template/specs/accountbeheer.md` (routes, error codes, texts, ACs, test plan).
+2. **Migration** with RLS, grants and policies, or a view owned by `app_definer`: `db/migrations/*_user_roles.sql`, `*_accounts_view.sql`; a function owned by `app_definer` that writes to `better_auth`: `*_account_blocking.sql` (ADR 0043).
+   pgTAP per policy: `db/tests/user_roles.sql`, `db/tests/accounts.sql`; new function → line in `db/tests/functies.sql`.
+   `db/tests/schrijfbaarheid.sql` also guards mandatory insert fields and read visibility for deletes by
+   `app_definer`. A trigger as an insert source or a newly detected delete table needs an executed probe
+   in that file; a registration or an existing policy alone proves no successful operation. For protected
+   domain policy, record both a deletable and a protected row; the delete filter must select both.
+3. **Generate the schema**: `pnpm db:generate` (snapshot and `src/api/db/schema.ts`); new id column → `db/ids.json`.
+4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
+5. **Contract** (zod, `.strict()`): `src/shared/contracts/accounts.ts`, included in `src/shared/contracts/index.ts`.
+   GET and DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`
+   (also behind optional/default, in a union or as the input of a pipe), and the first path segment is never `health`,
+   `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or `createApp` throws (spec `route-valkuilen`).
+6. **Integration tests** before the handler (disallowed role, role with the beheer flag without MFA, invalid input, ACs): `test/api/accounts.int.test.ts`
+   with the test kit (`beginTestDb`, `asUser`). For a new or widened permission the separate tester writes them, otherwise the
+   developer first writes them (R-WORK-04).
+7. **Route** with `defineRoute` and `tx`: `src/api/routes/accounts.ts`, included in `src/api/app.ts`. Anything outside the database
+   through `ctx.services`: `src/api/services.ts`. A list route decodes the cursor with `decodeListCursor` and makes `q` fit for `ilike`
+   with `containsPattern`, both from `#core/api/route/list-query.ts`; the lint rule `lijstquery` rejects a copy of your own.
+8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/accounts/queries.ts`.
+9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`: `src/web/features/accounts/accounts-page.tsx`,
+   `invite-dialog.tsx`. A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
+   spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` builds it from the templates, with the sort orders newest and oldest. Every sort order
+   names in `cursorKeys` the maximum length of its key parts; `defineListSearch` fails at load time on a key that is too long, and the route
+   builds the cursor with `search.encodeCursor` (`src/shared/contracts/accounts.ts`).
+   A list with "Meer laden" is always `DataTable` with `loadMore`, inside `AsyncView` with `refresh`, so that a failed next
+   page leaves the loaded rows in place (shape: `src/web/features/files/files-page.tsx`, template `scripts/kit/templates/page.tsx.tmpl`;
+   spec [resource-generator](template/specs/resource-generator.md)). The rows go through `uniqueById`, because `DataTable` rejects duplicate ids. A plain
+   `Table` only for a fixed table without pagination or load button. The accounts page still builds its table by hand and is no example for this.
+10. **Route** with guard: `src/web/routes/_app/admin/accounts.tsx`; menu item per role in `src/web/lib/nav.ts`;
+    `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route that the guard lets through.
+11. **E2E** per AC with axe at 375 and 1280 px: `e2e/accounts.spec.ts`.
 
-Bewijs per PR: `pnpm gate:fast`, `pnpm test:db` en `pnpm ui:check`. De agent voert de veilige runner uit of verzamelt de werkelijke CI-uitslag op de juiste SHA; zie [agentdoorloop](operations/agent-doorloop.md).
+Evidence per PR: `pnpm gate:fast`, `pnpm test:db` and `pnpm ui:check`. The agent runs the safe runner or collects the actual CI result on the right SHA; see [agent procedure](operations/agent-doorloop.md).
