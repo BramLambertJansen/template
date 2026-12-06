@@ -49,10 +49,10 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
 
 - [x] **Focus naar de h1 na een routewissel naar een lazy route** (`/design-system`). De huidige `AppShell` (`routeKey` uit
   `resolvedLocation`, wachten op een zichtbare h1 met een MutationObserver, terugzetten als de focus verloren gaat) zet de focus op de h1;
-  de e2e controleert het nu (bewijs `e2e/shell.spec.ts`, stuk 3f). De oorzaak van de eerdere `body`-focus is niet gevonden;
+  de e2e controleert het nu (bewijs `e2e/shell.spec.ts`, fase 1, stuk 3f). De oorzaak van de eerdere `body`-focus is niet gevonden;
   wordt de controle flaky, dan gaat dit item weer open.
   aanleiding: `src/core/web/ui/app-shell.test.tsx` (bekende fout, geen capability)
-- [x] **ST-02 (P0) — accountbeheer en herstel afmaken** (stuk 3e; bestaande accountbeheer-specs). Spec
+- [x] **ST-02 (P0) — accountbeheer en herstel afmaken** (fase 1, stuk 3e; bestaande accountbeheer-specs). Spec
   `docs/template/specs/accountbeheer-uitbreiding.md` volledig gebouwd ("wachtwoord vergeten" blijft dicht, ADR 0043). Blokkeren en
   deblokkeren (AC-11 t/m AC-14, AC-22 t/m AC-24; bewijs `test/api/account-blocking.int.test.ts`, `db/tests/account_blocking.sql`,
   `e2e/account-blocking.spec.ts`). Herstelcodes ([ADR 0113](template/adr/0113-herstelcodes-voor-totp.md); AC-17, AC-18, AC-20, AC-21,
@@ -67,7 +67,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   **Klaar als:** echte-stack e2e per flow; verboden rol en admin zonder MFA geweigerd; laatste-admin-racetest; herstelcode eenmalig, ook bij
   parallel gebruik; ingetrokken of verlopen links werken niet. Elk deel krijgt afzonderlijk bewijs.
   aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
-- [x] **ST-03 (P0) — achtergrondtaken: runner, opruimen en mail-outbox** (stuk 7; [ADR 0050](template/adr/0050-achtergrondtaken-en-mail-outbox.md): runner in het API-proces,
+- [x] **ST-03 (P0) — achtergrondtaken: runner, opruimen en mail-outbox** (fase 1, stuk 7; [ADR 0050](template/adr/0050-achtergrondtaken-en-mail-outbox.md): runner in het API-proces,
   eigen rol `app_jobs`, outbox zonder token; besluiten door de eigenaar bevestigd). Opruimen van verlopen sessies, uitnodigingen en
   rate-limit-rijen, en mail via een outbox, elk met een integratietest.
   **Werk:** volg de bouwvolgorde van de spec [achtergrondtaken](template/specs/achtergrondtaken.md) letterlijk (audit, bewaarcatalogus, jobrol, runner, outbox). Verbindingen blijven in de
@@ -141,7 +141,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   **Klaar als:** HTTP-paden, contracten, foutcodes en teksten ongewijzigd; bestaande contract- en integratietests groen; core importeert geen app-code;
   de browserbundel bevat geen API-code; een template-update in de proef-app conflicteert niet in accountbestanden.
   aanleiding: `docs/reviews/2026-11-06-herbouw.md` (§4.3, besluit eigenaar 2026-11-06)
-- [ ] **ST-01 (P0) — GitHub-bescherming daadwerkelijk activeren** (stuk 6). GitHub laat op `main` alleen werk toe via een PR
+- [ ] **ST-01 (P0) — GitHub-bescherming daadwerkelijk activeren** (fase 1, stuk 6). GitHub laat op `main` alleen werk toe via een PR
   met groene verplichte checks. Gebouwd: `scripts/github-ruleset.sh` met `test/scripts/github-ruleset.test.ts` (#104), `guard.yml` met alleen de job
   `check-core` (R-CI-07; de diff-guard is weg, ADR 0089 punt 5) en CODEOWNERS (gegenereerd uit de padtabel) en PR-template.
   De spec `templateregime` staat op `gebouwd`; haar proeven met de App zijn vervallen door ADR 0103 (bewijs `test/rails/codeowners-templateregime.test.ts`).
@@ -157,7 +157,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
   PR met een rode verplichte check niet mergebaar is. Geen actieve bescherming claimen op basis van alleen JSON-bestanden. Voorwaarde voor ADR 0030 PR 2.
   **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): `.github/settings/main-protection.json` en `scripts/check-github.mjs` volgen de ruleset van R-REPO-02 (was in R-REPO-02).
   aanleiding: `scripts/github-ruleset.sh`
-- [x] **Versie en build-SHA onderaan in de app** (stuk 3f; publieke buildmetadata, geen secrets). `GET /api/health` geeft ze
+- [x] **Versie en build-SHA onderaan in de app** (fase 1, stuk 3f; publieke buildmetadata, geen secrets). `GET /api/health` geeft ze
   (spec release-versie, #724, #729); de voet van elke schil toont ze (addendum release-versie, AC-11 tot AC-14; bewijs
   `src/core/web/ui/shell-build-info.test.tsx`, `src/core/web/lib/api-client-build-info.test.ts`, `src/web/features/layout/build-info-pad.test.ts`, `e2e/shell.spec.ts`). De
   versiestrategie zelf hoort bij ST-12 (Geparkeerd).
@@ -165,7 +165,7 @@ Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigen
 - [ ] **`/.well-known/security.txt` en `LICENSE`** (eigendom, geen open-source-licentie): beide wachten op een waarde van de eigenaar
   (contactadres per app; licentietekst).
   aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
-- [ ] **`gate:fast` definitief** (stuk 4): vastleggen welke checks de definitieve `gate:fast` bevat (nu een groeiende lijst in `scripts/kit/gates.mjs`); `gate:slow` is gebouwd (#38), squawk staat onder Geparkeerd.
+- [ ] **`gate:fast` definitief** (fase 1, stuk 4): vastleggen welke checks de definitieve `gate:fast` bevat (nu een groeiende lijst in `scripts/kit/gates.mjs`); `gate:slow` is gebouwd (#38), squawk staat onder Geparkeerd.
   aanleiding: `scripts/kit/gates.mjs`
 - [ ] **Fout die in een app doorglipt wordt eerst een check of regel in de template** (met fixture), daarna gerepareerd in de app (fase 2; doorlopend, P5).
   aanleiding: `docs/template/adr/0046-werkstraat-en-beslisroute.md` (P5)
@@ -464,7 +464,7 @@ Bewust nog niet, tot de genoemde aanleiding er is (P1). Niets verdwijnt: elk ite
   **Klaar als:** ontvangstrechten en voorkeuren getest; herhaalde jobs veroorzaken geen dubbele inboxregels. Zonder activering voegt het
   geen service of runtimeverplichting toe.
   terug als: een concrete app notificaties nodig heeft
-- [ ] **ST-12 (P2) — templateversies en upgradecontrole** (stuk 6 template-versie; ADR 0040). Nu: `docs/template-changelog.md` met "Bij een update"-notities, `TEMPLATE_VERSION` en de versie in `GET /api/health` (spec release-versie) en
+- [ ] **ST-12 (P2) — templateversies en upgradecontrole** (fase 1, stuk 6 template-versie; ADR 0040). Nu: `docs/template-changelog.md` met "Bij een update"-notities, `TEMPLATE_VERSION` en de versie in `GET /api/health` (spec release-versie) en
   `scripts/kit/app-init.mjs` die de template-SHA vastlegt; het versieschema is semver `0.x` en een update volgt een releasetag `template-v<x.y.z>`, met de adviserende `pnpm template:status` (spec `template-release`, ADR 0094). **Werk:** onderscheid releaseversie, opgenomen
   templatecommit en app-build-SHA; leg herkomst vast bij app-init en update; upgrade-notities bij breaking changes, migraties, instellingen en
   handstappen; een adviserende controle op core/app-grens en ontbrekende stappen die niets automatisch wijzigt en de mergeprocedure niet vervangt.
@@ -496,7 +496,7 @@ Bewust nog niet, tot de genoemde aanleiding er is (P1). Niets verdwijnt: elk ite
   terug als: een concrete app zakelijke klanten met een eigen identiteitsprovider heeft
 - [ ] **Feature flags, onderhoudsmodus en waarschuwing bij niet-opgeslagen formulieren.** Niet in de basis (besluit eigenaar 2026-10-10).
   terug als: een app het nodig heeft
-- [ ] **sonarjs, better-tailwindcss en squawk** (stuk 4): de eerste twee vragen een nieuwe dependency, squawk een nieuwe tool (voor `gate:slow`).
+- [ ] **sonarjs, better-tailwindcss en squawk** (fase 1, stuk 4): de eerste twee vragen een nieuwe dependency, squawk een nieuwe tool (voor `gate:slow`).
   terug als: een fout die deze tool had gevangen doorglipt, of de proef-app toont dat ze nodig zijn
 - [ ] **Uitbreidingen op aanleiding** (voorheen R-FASE-02; R-FASE-01), elk met zijn aanleiding:
   - bestanden (signed URL's) of realtime, met eigen ADR; terug als: de app ze nodig heeft
