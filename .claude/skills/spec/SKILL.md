@@ -14,7 +14,7 @@ existing decision thresholds.
 Who writes (ADR 0090): in an app the architect; in the template the main session, the architect on request; for
 risk work the main session proposes it to the owner.
 Spec and build go in one PR (ADR 0062): after the spec review (step 7) the tester writes the tests for risk work, otherwise the
-developer first, and the developer builds on on the same branch; the owner's approval on the PR is the decision. In
+developer first, and the developer continues building on the same branch; the owner's approval on the PR is the decision. In
 an app critical work builds only once the spec with status `goedgekeurd` is on main (decision PR, R-WERK-05). The route changes
 nothing about spec review or owner decision. Changing binding specs in substance follows the existing decision route. Of the rulebook you read only the affected chapters (`node scripts/kit/feiten.mjs hoofdstuk <n>`).
 

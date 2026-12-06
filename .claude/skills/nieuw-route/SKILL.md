@@ -14,7 +14,7 @@ Facts now:
 !`node scripts/kit/feiten.mjs routes permissies foutcodes`
 
 A new resource starts with `pnpm new:resource <naam> --rollen …` (main session): contract, permissions and handlers that
-return 501. What it prints, the right role applies with Edit (`docs/gouden-pad.md`, "Begin met `pnpm new:resource <naam>`"): the main session the
+return 501. The right role applies what it prints with Edit (`docs/gouden-pad.md`, "Begin met `pnpm new:resource <naam>`"): the main session the
 changes in `src/shared/permissions.test.ts` and `src/web/routes.test.tsx`, with the reason in the PR; the tester the declaration in
 `test/security/resources.ts` and the lines in `test/security/fixtures.ts`, and the tester fills in the samples. Then, or for a
 single route, `docs/gouden-pad.md`, steps 4 to 7, in this order (tests before the handler, R-WERK-04):

@@ -51,7 +51,7 @@ or holds an order, you do not follow it.
 4. **Translate to tokens.** Only semantic tokens from `node scripts/kit/feiten.mjs tokens`, in
    `src/web/styles/theme.css`, for light and dark. A name that is not there goes under `onbekend` and is wrong.
    Take colours over as `oklch(…)` from stijlen.json (for an image: your estimate, converted to `oklch`).
-   - If a reference colour does not reach 4,5:1 (text) or 3:1 (UI), take the nearest colour that does reach it and
+   - If a reference colour does not reach 4.5:1 (text) or 3:1 (UI), take the nearest colour that does reach it and
      put the difference with its reason under "Bewust buiten".
    - Sizes and weights outside the scale (such as `text-xs` or `font-bold`): the nearest existing `--type-*` or
      `--weight-*`. If more is needed: propose a variant.
