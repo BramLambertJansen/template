@@ -1,5 +1,15 @@
 # Bouwvoorstel: volgende uitbreidingen van de UI-kit
 
+## Summary (English)
+
+Build proposal, dated 2026-10-14 on main `1d6dc1a` after PR #146, on which further UI kit components are worth adding:
+tables, lists, galleries, accordions and carousels, plus a searchable Combobox that the owner added to the question. It
+inventories the 47 existing components and recommends an order (Combobox, Accordion, List and DescriptionList, DataTable
+with load more, then Gallery and Carousel), with guidance per component on API, accessibility and tests. At the owner's
+request the first batch is Accordion, List and DescriptionList, and Combobox, worked out in the build spec
+`docs/template/specs/ui-collections.md`. It is a proposal, not an approved spec, and gives no mandate for core paths.
+The Dutch text below is the original, kept unchanged.
+
 Datum: 2026-10-14. Basis: main `1d6dc1a` na merge van PR #146.
 Opdracht: onderzoek welke aanvullende UI-elementen zinvol zijn, waaronder tabellen, lijsten, galleries, accordions en carousels.
 Dit is een voorstel voor vervolgbouw, geen goedgekeurde spec of actief broncodemandaat. Geen implementatie in dit onderzoek.

@@ -1,5 +1,16 @@
 # Keuzes van de agent onder mandaat (2026-10-10/11)
 
+## Summary (English)
+
+Log of the choices the agent made under a mandate from the owner on 2026-10-10 and 2026-10-11: the owner let the agent
+make choices, approve specs, accept ADRs and merge on green checks, to be walked through together afterwards. A table of
+27 rows gives each choice, the main alternative and where it landed (PRs #65 to #88, ADR 0018 to 0024): readiness, one
+production image, pools, accessibility, mail, CI scans, background jobs, audit log, GDPR, rate limits and the specs
+approved under the mandate. Still open then: the `security.txt` contact, the owner in `LICENSE`, showing version and
+build SHA, and required checks in the ruleset. The mandate ended with `2026-10-12-werkstraat.md` and these choices went to
+owner review, confirmed as decided on 2026-11-23 (see `docs/roadmap-archief.md`). The Dutch text below is the original,
+kept unchanged.
+
 De eigenaar gaf de agent mandaat om keuzes te maken, specs goed te keuren, ADR's te accepteren en te mergen bij groene checks,
 met de afspraak dat de keuzes achteraf samen worden doorgelopen. Elke rij: wat gekozen is, het belangrijkste alternatief, en waar.
 Elke PR had een onafhankelijke read-only reviewer (subagent); fixes uit de review staan in dezelfde PR.

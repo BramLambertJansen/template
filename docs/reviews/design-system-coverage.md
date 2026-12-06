@@ -1,5 +1,15 @@
 # UI-index en catalogusrail
 
+## Summary (English)
+
+Build and verification record for the UI index and the catalogue rail (phase 1, parts 3c and 4; decision in ADR 0028),
+dated 2026-10-13 after the owner's assignment and approval in its body; the file name carries no date. One source
+inventory now feeds the component index for agents (`scripts/kit/feiten.mjs`) and for developers on `/design-system`,
+and the catalogue check demands full coverage with no exceptions or baseline growth. It names the changed tests and
+records the checks that passed (fast gate, build, database, UI and snapshot runner checks, dependency and secrets scans);
+CodeQL and the other remote CI jobs had not run yet. No independent review was available in that runtime, so owner
+review stayed required and nothing was pushed or merged. The Dutch text below is the original, kept unchanged.
+
 Fase 1, stuk 3c en 4: bestaande UI-kit, hergebruik en afdwinging. Opdracht eigenaar 2026-10-13; besluit in ADR 0028.
 
 - Broninventarisatie: `scripts/kit/catalogus-source.ts`; dekking: `scripts/kit/catalogus-graph.ts` en `scripts/kit/catalogus.mjs`.
