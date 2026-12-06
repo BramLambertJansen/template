@@ -71,8 +71,8 @@ Design decisions:
   otherwise deel E keeps D's line.
 - D8 invariance proof (B1, B2) per translation PR: one commit with the trailer `Invariance: docs` that holds only `.md`
   files (the translation and the reference fixes of D7), and every other change (tests, `.kit/baseline.json`) in its
-  own commit with `Invariance: none`, which `--one-kind` does not count as a kind (`scripts/kit/invariance.mjs:185`)
-  and where A2 still runs on test files (:122). If B1 reports an anchor fix of D7 as a path difference, that fix moves
+  own commit with `Invariance: none`, which `--one-kind` does not count as a kind (`scripts/kit/invariance.mjs:202`)
+  and where A2 still runs on test files (:131). If B1 reports an anchor fix of D7 as a path difference, that fix moves
   to the `Invariance: none` commit. The PR body pastes `pnpm check:invariance origin/main..HEAD --require-trailer
   --one-kind` and its green output.
 - D9 back-translation (G3): a fresh subagent that never saw the Dutch gets only the English head of each changed

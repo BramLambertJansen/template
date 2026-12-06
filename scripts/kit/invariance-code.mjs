@@ -43,17 +43,60 @@ export function testInventoryCounts(text, { file }) {
   return { tests: cases, skips, describes, expects };
 }
 
+/** A drop of these metrics is a loss; for `skips` a rise is. */
+const LOSS_WHEN_DOWN = Object.freeze(['tests', 'describes', 'expects']);
+const METRICS = /** @type {readonly (keyof Counts)[]} */ (Object.freeze(['tests', 'skips', 'describes', 'expects']));
+
 /**
- * A2: `<metric>: <old> -> <new>` for each count that changed.
+ * Whether one changed metric is a loss. Fewer skips is growth only when the cases rise at least as much (an unskip);
+ * a deleted skipped test is a loss (R-TEST-02).
+ * @param {keyof Counts} metric
+ * @param {Counts} before
+ * @param {Counts} after
+ */
+function isLoss(metric, before, after) {
+  if (metric === 'skips' && after.skips < before.skips) return after.tests - before.tests < before.skips - after.skips;
+  return after[metric] < before[metric] === LOSS_WHEN_DOWN.includes(metric);
+}
+
+/**
+ * `<metric>: <old> -> <new>` for each count that changed in the given direction.
+ * @param {string} oldText
+ * @param {string} newText
+ * @param {{ file: string, loss: boolean }} options
+ * @returns {string[]}
+ */
+function inventoryChanges(oldText, newText, { file, loss }) {
+  const before = testInventoryCounts(oldText, { file });
+  const after = testInventoryCounts(newText, { file });
+  return METRICS.flatMap((metric) => {
+    if (before[metric] === after[metric]) return [];
+    return isLoss(metric, before, after) === loss
+      ? [`${metric}: ${String(before[metric])} -> ${String(after[metric])}`]
+      : [];
+  });
+}
+
+/**
+ * A2: `<metric>: <old> -> <new>` for each loss: fewer tests, describes or expects, more skips, or fewer skips without
+ * as many new cases (owner, 2026-12-06).
  * @param {string} oldText
  * @param {string} newText
  * @param {{ file: string }} options
  * @returns {string[]}
  */
-export function testInventory(oldText, newText, options) {
-  const before = testInventoryCounts(oldText, options);
-  const after = testInventoryCounts(newText, options);
-  return /** @type {(keyof Counts)[]} */ (['tests', 'skips', 'describes', 'expects']).flatMap((metric) =>
-    before[metric] === after[metric] ? [] : [`${metric}: ${String(before[metric])} -> ${String(after[metric])}`],
-  );
+export function testInventory(oldText, newText, { file }) {
+  return inventoryChanges(oldText, newText, { file, loss: true });
+}
+
+/**
+ * A2 notes: `<metric>: <old> -> <new>` for each growth: more tests, describes or expects, or fewer skips that
+ * became cases (AC-33).
+ * @param {string} oldText
+ * @param {string} newText
+ * @param {{ file: string }} options
+ * @returns {string[]}
+ */
+export function testInventoryGrowth(oldText, newText, { file }) {
+  return inventoryChanges(oldText, newText, { file, loss: false });
 }
