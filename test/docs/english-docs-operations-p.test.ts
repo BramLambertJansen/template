@@ -1,9 +1,7 @@
 // Guard for deel P of the English conversion of docs/ (spec english-conversion-docs, AC-17, D13, D15, D16).
 //
-// Deel P covers the 17 operations documents that are not part of deel O: achtergrondtaken, databasefoutlogging,
-// datumkiezer, eerste-admin, formulierfocus, gedragsbaseline, leerpunten-voorsorteren, loginregistratie, mail-outbox,
-// opslag-adapter, privacyregister, rollen, runner-invoer, sandbox-bewijs, st-09-praktijkproef, testuitvoering and
-// transactie-uitkomsten. The test checks, per acceptance criterion:
+// Deel P covers the 17 operations documents that are not part of deel O (the file names are in the fixture).
+// The test checks, per acceptance criterion:
 //   1. each file has a verbatim file (`{ "units": string[] }`, same shape and detector as test/docs/rulebook-english.test.ts)
 //      and holds no Dutch unit beyond it; a Dutch paragraph from the base is red against an empty list,
 //   2. the mail-outbox runbook has a find, a repair and an at-least-once heading in English,
@@ -140,12 +138,12 @@ describe('english-conversion-docs/AC-17: st-09-praktijkproef keeps section 5 and
     expect(FIXTURE.stBaseRow).toContain('ST09-09');
     expectAbsent(FIXTURE.stBaseRow, CHAIN, {
       recognizes: ['lesson issue, roadmap item, trigger, template PR, merge commit'],
-      allows: ['De keten leerpunt-issue, roadmap-item en template-PR met merge-commit'],
+      allows: ['the chain from a lesson issue to a template PR'],
     });
   });
 });
 
-describe('english-conversion-docs/AC-17: leerpunten-voorsorteren keeps its prompt heading and label spans', () => {
+describe('english-conversion-docs/AC-17: the pre-sort guide keeps its prompt heading and label spans', () => {
   const GUIDE = 'leerpunten-voorsorteren';
   const BIN = '**Template or evidence missing**';
 

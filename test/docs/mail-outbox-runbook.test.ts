@@ -2,14 +2,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Spec mail-outbox (namespace outbox), outbox/AC-28: docs/operations/mail-outbox.md beschrijft hoe je een mislukte uitnodiging
-// vindt, hoe je herstelt, dat een mail twee keer kan gaan (at-least-once, alleen de nieuwste link werkt) en het verschil tussen de
-// twee eindcodes: SMTP_ERROR (server weigerde of onbereikbaar) en INTERNAL_ERROR (geen uitkomst; de mail kan wel zijn aangekomen,
-// eerst de mailbox laten nakijken, dan opnieuw uitnodigen).
+// Spec mail-outbox (namespace outbox), outbox/AC-28: docs/operations/mail-outbox.md describes how to find a failed
+// invitation, how to repair it, that a mail can go out twice (at-least-once, only the newest link works) and the difference
+// between the two final codes: SMTP_ERROR (the server refused or was unreachable) and INTERNAL_ERROR (no outcome; the mail may
+// still have arrived, so first have the mailbox checked, then invite again).
 //
-// Aanname over de vorm van het runbook: koppen (`#`), alinea's, lijstitems en tabelrijen zijn elk een eenheid; een bewering moet
-// binnen één eenheid staan (de uitleg van een code staat bij de code, niet drie alinea's verder). De spec laat de koppen vrij;
-// de test zoekt op woorddelen (vind, herstel, at-least-once).
+// Assumption about the shape of the runbook: headings (`#`), paragraphs, list items and table rows are each one unit; a claim
+// must sit within one unit (the explanation of a code sits with the code, not three paragraphs further). The spec leaves the
+// headings open; the test searches for word parts (find, repair, at-least-once).
+// CHANGED (english-conversion-docs/AC-17): the comments of this file are English, as the runbook now is.
 const PATH = 'docs/operations/mail-outbox.md';
 
 function load(): string {
@@ -17,7 +18,7 @@ function load(): string {
   return readFileSync(PATH, 'utf8');
 }
 
-// Eenheden: elke kop, tabelrij en lijstitem is een eenheid; een alinea loopt tot de volgende lege regel.
+// Units: each heading, table row and list item is one unit; a paragraph runs to the next empty line.
 function units(text: string): string[] {
   const result: string[] = [];
   let current: string[] = [];
