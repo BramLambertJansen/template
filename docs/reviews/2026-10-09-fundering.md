@@ -1,5 +1,16 @@
 # Review fundering — 2026-10-09
 
+## Summary (English)
+
+Review of the foundation, dated 2026-10-09: four independent read-only reviews of faithfulness to the original plan, the
+Claude Code docs, auth, database and security, and tooling and CI. It lists blocking database findings before phase 0
+(roles only in `db/init`, default privileges, pgTAP in its own schema, ownership of the auth schema, how the auth tables
+are created, the `session_strength` field), gaps in the security design (session policy, CSRF for JSON requests, rate
+limiting, leak prevention), errors in the Claude Code configuration, and tooling updates. Its status line says the
+findings were applied the same day (see the CHANGELOG and ADR 0003 to 0005); what needs proof on a machine with Docker
+moved to roadmap phase 0. It closes with four questions for the owner: Node 24 or 26, keeping Better Auth, a token or a
+GitHub App for the bot, and the tone of `AGENTS.md`. The Dutch text below is the original, kept unchanged.
+
 Vier onafhankelijke reviews (alleen lezend): trouw aan het oorspronkelijke plan (sindsdien verwijderd, zie CHANGELOG), Claude Code-docs, auth/database/security, tooling/CI.
 Versies uit npm-registry, Docker Hub, nodejs.org en GitHub-advisories op 2026-10-09. **(onzeker)** = niet zelf geverifieerd.
 **Status:** doorgevoerd op 2026-10-09 (zie CHANGELOG en ADR 0003–0005). Open: alles wat bewijs op een machine met Docker vraagt

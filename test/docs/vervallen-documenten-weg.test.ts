@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
+// CHANGED (english-conversion-docs/AC-3): the bilingual patterns below are proven on samples via expectAbsent
+import { expectAbsent } from '../support/absence.ts';
 
 // docs/template/specs/vervallen-documenten-weg.md, PR 1 (AC-1 t/m AC-5 en AC-7): vervallen template-documenten zijn weg,
 // hun levende AC's wonen in een levende spec, en niets verwijst nog naar het verwijderde document. AC-6 (de check) is PR 2.
@@ -166,10 +168,11 @@ describe('vervallen-documenten-weg/AC-2 status', () => {
   test.each(['agent-samenvoegen', 'gebouwd-zonder-nummer'])(
     'vervallen-documenten-weg/AC-2: %s heeft geen AC-regel met (nog niet gebouwd) direct achter het id',
     (naam) => {
-      const regels = lees(specPad(naam))
-        .split('\n')
-        .filter((regel) => /^- \*\*[^*]+\*\*\s*\(nog niet gebouwd\)/.test(regel));
-      expect(regels).toEqual([]);
+      // CHANGED (english-conversion-docs/AC-3): also catch the English "(not yet built)" right after the id; pattern proven on samples
+      expectAbsent(lees(specPad(naam)), /^- \*\*[^*]+\*\*\s*\((nog niet gebouwd|not yet built)\)/m, {
+        recognizes: ['- **x/AC-1** (nog niet gebouwd) text', '- **x/AC-1** (not yet built) text'],
+        allows: ['- **x/AC-1** — Given … (not yet built)', '- **x/AC-1** — Given … (nog niet gebouwd)'],
+      });
     },
   );
 
@@ -191,13 +194,22 @@ describe('vervallen-documenten-weg/AC-2 status', () => {
 
 // --- AC-3 -----------------------------------------------------------------------------------------------------------------------
 
+// CHANGED (english-conversion-docs/AC-3): bilingual status pattern; ADRs write `Status:`, so case-insensitive
+const STATUS_VERVALLEN = /^status: (vervallen|vervangen door|withdrawn|superseded by)/im;
+
 describe('vervallen-documenten-weg/AC-3 verwijderen', () => {
   test.each([...SPECS.map(specPad), ADR_0066])('vervallen-documenten-weg/AC-3: %s bestaat niet', (pad) => {
     expect([pad].filter((bestand) => existsSync(path.join(REPO, bestand)))).toEqual([]);
   });
 
   test('vervallen-documenten-weg/AC-3: geen document in docs/template met status vervallen of vervangen door', () => {
-    const uit = gitGrep(['-i', '-e', '^status: vervallen', '-e', '^status: vervangen door'], ['docs/template']);
+    // CHANGED (english-conversion-docs/AC-3): bilingual pattern (Dutch and English), one constant for the grep and the sample proof
+    const uit = gitGrep(['-i', '-E', '-e', STATUS_VERVALLEN.source], ['docs/template']);
+    const tekst = uit.map((regel) => regel.replace(/^[^:]*:\d+:/, '')).join('\n');
+    expectAbsent(tekst, STATUS_VERVALLEN, {
+      recognizes: ['status: withdrawn', 'Status: superseded by 0099', 'Status: vervangen door 0099', 'status: vervallen'],
+      allows: ['status: approved', 'Status: accepted', 'Status: geaccepteerd', 'text status: withdrawn'],
+    });
     expect(treffers(uit)).toEqual([]);
   });
 });
@@ -209,7 +221,8 @@ const ZOEKPATRONEN = [...SPECS.map((naam) => `specs/${naam}.md`), ...NAMESPACES.
 
 /**
  * `spec <naam>` (naam eventueel tussen backticks, niet gevolgd door letter, cijfer of `-`), met de vraag of de vermelding
- * historie is: op een regel die met `Herzien:` begint, of op een vervolgregel daarvan (tot de volgende lege regel).
+ * historie is: op een regel die met `Herzien:` of `Revised:` begint, of op een vervolgregel daarvan (tot de volgende lege regel).
+ * CHANGED (english-conversion-docs/AC-3): `Revised:` is the English label of `Herzien:`.
  */
 function vermeldingen(tekst: string): { naam: string; historie: boolean }[] {
   const patroon = new RegExp(`(?<![A-Za-z0-9])spec\\s+\`?(${SPECS.map(escape).join('|')})\`?(?![A-Za-z0-9-])`, 'gi');
@@ -218,7 +231,7 @@ function vermeldingen(tekst: string): { naam: string; historie: boolean }[] {
   let open = false;
   for (const regel of regels) {
     if (regel.trim() === '') open = false;
-    else if (regel.startsWith('Herzien:')) open = true;
+    else if (/^(Herzien|Revised):/.test(regel)) open = true; // CHANGED (english-conversion-docs/AC-3): both labels
     inHerzien.push(open);
   }
   return [...tekst.matchAll(patroon)].map((m) => ({
@@ -233,7 +246,7 @@ describe('vervallen-documenten-weg/AC-4 verwijzingen', () => {
     expect(treffers(gitGrep(['-F', ...args], ['.', ...UITZONDERINGEN]))).toEqual([]);
   });
 
-  test('vervallen-documenten-weg/AC-4 (b): een vermelding "spec <naam>" van een verwijderde spec staat alleen in een Herzien:-regel', () => {
+  test('vervallen-documenten-weg/AC-4 (b): een vermelding "spec <naam>" van een verwijderde spec staat alleen in een Herzien:- of Revised:-regel', () => {
     const kandidaten = new Set<string>();
     for (const naam of SPECS) {
       for (const regel of gitGrep(['-l', '-i', '-F', '-e', naam], ['.', ...UITZONDERINGEN])) kandidaten.add(regel);
@@ -256,6 +269,13 @@ describe('vervallen-documenten-weg/AC-4 verwijzingen', () => {
       { naam: 'specplicht', historie: false },
     ]);
     expect(vermeldingen('Herzien: a\nHerzien: zie spec `specplicht` en meer')).toEqual([{ naam: 'specplicht', historie: true }]);
+    // CHANGED (english-conversion-docs/AC-3): the English label `Revised:` counts as history, including its continuation lines
+    expect(vermeldingen('Revised: 2026-12-06: see spec agent-token')).toEqual([{ naam: 'agent-token', historie: true }]);
+    expect(vermeldingen('Revised: 2026-12-06: see\nspec agent-token\n\nspec specplicht')).toEqual([
+      { naam: 'agent-token', historie: true },
+      { naam: 'specplicht', historie: false },
+    ]);
+    expect(vermeldingen('see spec agent-token (revised: later)')).toEqual([{ naam: 'agent-token', historie: false }]);
     expect(vermeldingen('zie Spec Agent-Token')).toHaveLength(1);
     expect(vermeldingen('zie spec agent-token-extra')).toEqual([]);
     expect(vermeldingen('zie spec specplichtig')).toEqual([]);

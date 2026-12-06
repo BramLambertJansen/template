@@ -239,7 +239,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 - [ ] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
       (`test/rails/changelog-behoud.test.ts`).
-- [ ] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
+- [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
       (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
 - [ ] Deel C: ADRs `0039` to `0063`.
 - [ ] Deel D: ADRs `0064` to `0092`.
@@ -257,11 +257,13 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel P: the other `docs/operations/*.md`.
 - [ ] Deel Q: UI docs.
 - [ ] Deel R: `docs/roadmap.md`.
-- [ ] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`.
+- [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
+      (`test/docs/english-docs-history.test.ts`).
 - [ ] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
-- [ ] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`.
+- [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`
+      (`test/docs/english-docs-guides-u.test.ts`).
 - [ ] Deel V: `docs/ENVIRONMENT.md`.
-- [x] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md` (`test/docs/english-docs-setup.test.ts`).
+- [ ] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md`.
 
 ### Phase 5 — comments
 
@@ -308,9 +310,16 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 ### Database
 
-- [ ] ADR for risk class A2, then a new migration (expand, then contract) for `app.roles.beheer`, `p_beheer`, `has_counted_beheer`,
-      `roles_keep_one_beheer` and every Dutch `raise exception` message and detail in the live functions (18 distinct messages in 22 statements and 1 distinct detail in 5 in
-      `db/schema.snapshot.sql` at `1a38f66`); pgTAP; regenerated snapshot.
+Decision: [ADR 0117](template/adr/0117-english-names-and-messages-in-the-database.md); spec
+`docs/template/specs/english-conversion-database.md` (deel A expand, deel B contract, one PR each). Scope:
+`app.roles.beheer`, `p_beheer`, `has_counted_beheer`, `roles_keep_one_beheer` and every Dutch `raise exception` message
+and detail in the live functions (18 distinct messages in 22 statements and 1 distinct detail in 5 in
+`db/schema.snapshot.sql` at `1a38f66`, recounted unchanged at `d6eeb06`).
+
+- [ ] ADR 0117 and the spec, merged by the owner.
+- [ ] Deel A, expand: the column renamed in place, `has_counted_admin` and `roles_keep_one_admin`, every message and
+      detail in English, the wrapper `has_counted_beheer`, all consumers moved; pgTAP; regenerated snapshot.
+- [ ] Deel B, contract: the wrapper gone, parameter `p_counts_as_admin`; pgTAP; regenerated snapshot.
 
 ### Phase 9 — contract
 

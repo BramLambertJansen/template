@@ -1,5 +1,15 @@
 # Herstel van de codereview van 19 oktober
 
+## Summary (English)
+
+Fix record, dated 2026-10-19, for the nine findings of the code review of `977b886`, fixed together as maintenance of the
+existing foundation, not as a new feature. Each finding (dropped connections, invitation token failures, session cleanup
+undoing a block, expired sessions, the cache after a 401, debounce, the date cursor, a read-only Combobox, duplicate audit
+rows) has its fix and regression test. It introduces `ctx.afterCommit` and `ctx.afterRollback` for external effects after
+the transaction: a failure after commit returns an error but never rolls back committed data. The remaining bypass through
+direct Better Auth endpoints was closed in `2026-10-19-auth-session-policy.md`. No tests were removed or weakened and no
+committed migration was changed. The Dutch text below is the original, kept unchanged.
+
 De negen bevindingen uit de review van `977b886` worden samen hersteld. Dit is onderhoud aan het bestaande fundament,
 geen nieuwe feature. Voor de auditmigratie blijven `docs/template/specs/audit-log.md` (AC-25), ADR 0021 en ADR 0026 leidend;
 de bescherming van de laatste admin, grants, permissies en routes veranderen niet.

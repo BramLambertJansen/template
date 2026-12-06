@@ -103,9 +103,17 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
 
   test('nieuwe-app-script/AC-15 de naslagkoppen staan in docs/app-naslag.md en in het playbook alleen als verwijsregel', () => {
     const doel = naslag();
-    for (const kop of ['## Naslag: dagelijks werken', '## Eigen agentinstructies van de app', '## Een eigen beschermd pad']) {
-      expect(sectie(doel, kop).length, `${kop} staat met inhoud in docs/app-naslag.md`).toBeGreaterThan(300);
-      const inPlaybook = sectie(playbook, kop);
+    // CHANGED (english-conversion-docs/AC-22): docs/app-naslag.md carries the English headings; the playbook keeps its
+    // pointer heading, in Dutch until deel W translates docs/nieuwe-app.md, so either form of that heading counts there.
+    const paren: [string, string][] = [
+      ['## Reference: daily work', '## Naslag: dagelijks werken'],
+      ["## The app's own agent instructions", '## Eigen agentinstructies van de app'],
+      ['## A protected path of your own', '## Een eigen beschermd pad'],
+    ];
+    for (const [kop, nlKop] of paren) {
+      expect(sectie(doel, kop).length, `${kop} staat met inhoud in docs/app-naslag.md`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22)
+      expect(sectie(doel, nlKop), `${nlKop} is no longer a heading in docs/app-naslag.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22)
+      const inPlaybook = sectie(playbook, kop) || sectie(playbook, nlKop); // CHANGED (english-conversion-docs/AC-22)
       expect(inPlaybook, `${kop} staat nog als kop in het playbook`).not.toBe('');
       expect(inPlaybook, `${kop} verwijst naar docs/app-naslag.md`).toContain('app-naslag.md');
       const inhoud = inPlaybook.split('\n').slice(1).filter((regel) => regel.trim() !== '');

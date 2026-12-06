@@ -1,5 +1,17 @@
 # Overnameplan: wat de template leert van de beste Claude Code-repo's
 
+## Summary (English)
+
+Review document, dated 2026-11-18 on `origin/main` `2c0d9b11`, on what the template can take over from the best public
+Claude Code repos; it is no spec or ADR and gives no mandate. After screening 39 candidate repos it judges the template
+stronger than almost all of them on enforcement, but weak on costly subagents that do not always deliver, handovers and
+reviews without a fixed shape, many bookkeeping commits, and mechanisms made hard before they were proven. It proposes
+four waves: small agent fixes and a review package; a status contract and a review report schema; evidence per AC and a
+split of red checks in `pr:verify` into base-red and in-branch; and four decisions that revise ADRs (derive `gebouwd` from
+merge facts, a bounded fix loop, shadow mode with a threshold, behaviour baselines), which go to the owner as decision PRs
+first. It ends with what not to take over and the metrics targets per wave. The Dutch text below is the original, kept
+unchanged.
+
 Datum: 18 november 2026. Basis: `origin/main` `2c0d9b11`. Soort: reviewdocument, geen spec of ADR; geeft geen mandaat.
 Elk voorstel gaat via de werkstraat (framework §8); golf 4 gaat eerst als besluit-PR naar de eigenaar.
 
