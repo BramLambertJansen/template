@@ -138,13 +138,13 @@ Stop als dit allemaal waar is, niet eerder:
   - Geef waar zinvol korte antwoordopties en bundel samenhangende vragen; verstop geen vragen in lopende tekst.
   - Is voor die vraag geen geschikte vraagtool beschikbaar, meld dat kort en stel de vraag duidelijk apart.
   - Vraag geen bevestiging voor al toegestaan werk.
-  - Dit geldt ook na de setup; zie [AGENTS.md](../AGENTS.md#werkafspraken).
+  - Dit geldt ook na de setup; zie [AGENTS.md](../AGENTS.md#working-agreements).
 - **Vast einde van de setup.** Na de controles uit Fase 9 volgt de klaar-melding uit Fase 10. Het nieuwe app-venster is dan geopend en gecontroleerd. App-werk begint in een schone sessie vanuit die app-map; neem de setup- of testsessie niet over en begin daarin geen feature, ADR of spec.
 - **Commando's in één keer overnemen.** Geef per stap aan welke terminal en werkmap nodig zijn en wat de gebruiker daarna ziet of terugmeldt.
   - Bundel alles wat achtereen kan in één kopieerbaar codeblok met de juiste shell; splits alleen bij interactie, controle of een andere terminal.
   - Geen uitvoercommando's in lopende tekst of prompttekens.
   - Vervang bekende placeholders door de echte waarden.
-  - Dit geldt ook voor foutafhandeling en werk na de setup; zie [AGENTS.md](../AGENTS.md#werkafspraken).
+  - Dit geldt ook voor foutafhandeling en werk na de setup; zie [AGENTS.md](../AGENTS.md#working-agreements).
 - **Faalt iets:** lees de fout, kijk in de tabel onderaan, zeg in één zin wat je nu probeert. Na twee mislukte pogingen voor hetzelfde: stoppen en melden.
 
 ## Taal

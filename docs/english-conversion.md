@@ -175,7 +175,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
       quoted section name that resolved at the merge-base keeps resolving; and the guard against Dutch creeping back
       into a translated source (`test/scripts/doc-refs.test.ts`, `test/docs/rulebook-english.test.ts`).
 - [ ] Deel B: `docs/framework.md` and `.claude/rules/*.md` together.
-- [ ] Deel C: `AGENTS.md` and `CLAUDE.md`.
+- [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/docs/rulebook-english.test.ts`, `test/rails/leerpunt-bijwerken-docs.test.ts`).
 - [ ] Deel D: `docs/dod.md`.
 - [ ] Deel E: `.claude/agents/*.md`.
 - [ ] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,

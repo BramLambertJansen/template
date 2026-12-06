@@ -355,7 +355,7 @@ Deel C — AGENTS.md and CLAUDE.md
   then the detector classes as Dutch only their verbatim units (the quoted section names "Nieuw werk beginnen",
   "Grens van de sandbox" and "Branchwissels in een sandbox", code spans), `AGENTS.md` holds `## Working agreements` and
   the line `- Start with task-relevant facts`, and `CLAUDE.md` still holds the line `@docs/app.md`. Toets:
-  `test/docs/rulebook-english.test.ts` (nieuw)
+  `test/docs/rulebook-english.test.ts`
 
 Deel D — definition of done
 
