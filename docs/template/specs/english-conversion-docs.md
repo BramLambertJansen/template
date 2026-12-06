@@ -54,7 +54,8 @@ Design decisions:
   ends: "from `a.md` to `b.md`" includes both names. Each part fixes its file list at its own base, inside its part
   test, so the test never moves with later work: a file added after that base belongs to no part (new files are written
   in English, ADR 0116 point 2) and phase 9's strict language check covers it; a listed file that a later PR removes
-  drops out of the test's list in that PR (the removal follows the existing route for withdrawn documents).
+  drops out of the test's list in that PR, which changes an existing test with the reason in the PR (R-TEST-02; the
+  removal follows the existing route for withdrawn documents).
 - D8 who translates: the role gate lets only the architect and the main session rewrite an accepted ADR
   (`rails/hooks/lib/rolhek.mjs:524-529`) or the content of an approved spec (`rails/hooks/lib/rolhek.mjs:602-605`), and
   refuses the developer every spec change (`rails/hooks/lib/rolhek.mjs:572-575`). So the architect translates the ADR
@@ -74,9 +75,10 @@ Design decisions:
   - a spec heading changes language only for all headings of that spec at once: a spec with the same heading in both
     languages is refused (`rails/hooks/lib/document-words.mjs:110-134`, and `documentInfo` reads no status from it,
     `rails/hooks/lib/document-state.mjs:96-97`);
-  - an error-code table column `Code` stays and a column `Foutcode` becomes `Code`, never `Error code`
-    (`scripts/kit/foutcode-status.mjs:43-44` reads `code` or `foutcode`, so a table with `Error code` would silently
-    drop out of the check);
+  - in an error-code table with an `HTTP` column (the tables `scripts/kit/foutcode-status.mjs:43-45` reads, as `code`
+    or `foutcode` next to `HTTP`), a column `Code` stays and a column `Foutcode` becomes `Code`, never `Error code`,
+    which would silently drop the table out of the check; in any other table, such as an Edge cases table, `Foutcode`
+    becomes `Error code`;
   - a bare roadmap `stuk <n>` becomes `phase 1, part <n>`, because a bare `part <n>` is not read as a phase
     (`scripts/kit/roadmap-words.mjs:79`; `scripts/kit/feiten-tekst.mjs:178-179` reads a bare `stuk <n>` as phase 1), and
     both words of one reference are in the same language (`roadmap-words.mjs:72-81`).
