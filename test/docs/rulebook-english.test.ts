@@ -112,27 +112,6 @@ describe('english-conversion-rulebook/AC-20: the verbatim name maps to its sourc
   });
 });
 
-describe('english-conversion-rulebook/AC-20: the rulebook sources against their verbatim files', () => {
-  // A missing verbatim/ folder counts as empty: no source is checked and the test below still runs.
-  const names = existsSync(VERBATIM) ? readdirSync(VERBATIM).filter((name) => name.endsWith('.json')) : [];
-
-  test('english-conversion-rulebook/AC-20: every verbatim file names an existing source', () => {
-    expect(orphans(names, (file) => existsSync(path.join(ROOT, file)))).toEqual([]);
-  });
-
-  test.each(names)('english-conversion-rulebook/AC-20: %s: the source holds no Dutch unit beyond its verbatim file', (name) => {
-    const source = sourceOf(name);
-    expect(existsSync(path.join(ROOT, source)), `${source} does not exist`).toBe(true);
-    expect(problems(source, read(path.join(ROOT, source)), listed(read(path.join(VERBATIM, name))))).toEqual([]);
-  });
-
-  test('english-conversion-rulebook/AC-20: a verbatim file whose source does not exist is red', () => {
-    const exists = (file: string): boolean => file === 'AGENTS.md';
-    expect(orphans(['AGENTS.md.json', 'docs__no-such-file.md.json'], exists)).toEqual(['docs__no-such-file.md.json']);
-    expect(orphans(['AGENTS.md.json'], exists)).toEqual([]);
-  });
-});
-
 // Deel E (AC-15): the five agent files. Their verbatim files list no Dutch unit: the quoted Dutch section names sit in
 // code spans or quotes the detector does not class as Dutch, so the generic test above holds each agent to an empty
 // list; the test below names that list per agent so a drift is visible.
@@ -153,5 +132,26 @@ describe('english-conversion-rulebook/AC-15: the five agent files', () => {
     const found = problems(source, `${read(path.join(ROOT, source))}\n${SENTENCE}\n`, allowed);
     expect(found).toHaveLength(1);
     expect(found[0]).toContain('Dutch unit not listed');
+  });
+});
+
+describe('english-conversion-rulebook/AC-20: the rulebook sources against their verbatim files', () => {
+  // A missing verbatim/ folder counts as empty: no source is checked and the test below still runs.
+  const names = existsSync(VERBATIM) ? readdirSync(VERBATIM).filter((name) => name.endsWith('.json')) : [];
+
+  test('english-conversion-rulebook/AC-20: every verbatim file names an existing source', () => {
+    expect(orphans(names, (file) => existsSync(path.join(ROOT, file)))).toEqual([]);
+  });
+
+  test.each(names)('english-conversion-rulebook/AC-20: %s: the source holds no Dutch unit beyond its verbatim file', (name) => {
+    const source = sourceOf(name);
+    expect(existsSync(path.join(ROOT, source)), `${source} does not exist`).toBe(true);
+    expect(problems(source, read(path.join(ROOT, source)), listed(read(path.join(VERBATIM, name))))).toEqual([]);
+  });
+
+  test('english-conversion-rulebook/AC-20: a verbatim file whose source does not exist is red', () => {
+    const exists = (file: string): boolean => file === 'AGENTS.md';
+    expect(orphans(['AGENTS.md.json', 'docs__no-such-file.md.json'], exists)).toEqual(['docs__no-such-file.md.json']);
+    expect(orphans(['AGENTS.md.json'], exists)).toEqual([]);
   });
 });
