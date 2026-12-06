@@ -44,17 +44,17 @@ the real navigation and top bar; providers are demonstrated through their visibl
 
 - **ConfirmDialog:** "Bevestiging laten mislukken" shows, after confirming, the error with a reference in the dialog;
   after Annuleren and opening again it is gone.
-- **Failed next page:** Meer laden fails the first time; the rows stay and Opnieuw proberen fetches the rest.
+- **Mislukte volgende pagina:** Meer laden fails the first time; the rows stay and Opnieuw proberen fetches the rest.
 - **AsyncView:** choose result, loading, error or empty. Loading stays; Opnieuw proberen recovers from the local error.
   Every new choice of error starts with an error again. Empty shows the default text; the other EmptyState example
   demonstrates custom empty content with a description and an action.
-- **Form: states:** submit empty for errors on Input, Select, FormCheckboxField and FormRadioGroupField.
+- **Formulier: toestanden:** submit empty for errors on Input, Select, FormCheckboxField and FormRadioGroupField.
   Fill in Naam, Rol, Meldingen and Voorkeur to try an outcome. Serverfout shows the form message;
   Serverfout bij Naam links the existing ALREADY_EXISTS code to Naam and puts the focus there.
   With Blijft bezig tot Afronden the submit button stays disabled until you choose Afronden.
   Velden uitschakelen demonstrates disabled input fields and both form adapters.
-- **Input and Select: disabled and invalid:** permanently inspectable basic examples with labels and linked error text.
-- **RouteError and NotFound:** generic error, forbidden access and not found as previews, without an extra main/h1 or a
+- **Input en Select: disabled en invalid:** permanently inspectable basic examples with labels and linked error text.
+- **RouteError en NotFound:** generic error, forbidden access and not found as previews, without an extra main/h1 or a
   real session error. The existing dialog, toast, busy and validation examples remain available.
 - **ErrorReference:** its own section with a fictitious server error as a RouteError preview and on its own:
   "Referentie: <id>" with **Referentie kopiëren**; see [Error reference](ui-error-reference.md).
