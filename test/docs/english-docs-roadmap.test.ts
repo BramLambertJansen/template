@@ -107,12 +107,12 @@ const DUTCH_SAMPLE = [
   '',
   '## Nu',
   '',
-  '- [ ] **Een item** (fase 1, stuk 3e).',
+  '- [ ] **Item** (fase 1, stuk 3e).',
   '',
   '## Geparkeerd',
   '',
   '- [ ] **Later** (stuk 6 template-versie).',
-  '  terug als: er een proef-app is',
+  '  terug als: ST-09',
   '',
   '## Besluiten',
   '',
@@ -151,7 +151,7 @@ describe('english-conversion-docs/AC-19: the checks hold on frozen samples', () 
     expect(phaseView(ENGLISH_SAMPLE).phases).toEqual(['Nu: fase 1 (stuk 3e)']);
     expect(phaseView(DUTCH_SAMPLE).phases).toEqual(['Nu: fase 1 (stuk 3e)']);
     expect(withoutField(ENGLISH_SAMPLE)).toEqual([]);
-    expect(withoutField(DUTCH_SAMPLE.replace('terug als:', 'omdat:'))).toHaveLength(1);
+    expect(withoutField(DUTCH_SAMPLE.replace('terug als:', 'note:'))).toHaveLength(1);
   });
 });
 
@@ -192,7 +192,7 @@ describe('english-conversion-docs/AC-19: docs/roadmap.md', () => {
 
   test('english-conversion-docs/AC-19: no line holds terug als: or aanleiding:, trigger: replaces it', () => {
     expectAbsent(head(), /terug als:|aanleiding:/i, {
-      recognizes: ['  terug als: de proef-app', '- **Aanleiding:** een melding'],
+      recognizes: ['  terug als: ST-09', '- **Aanleiding:** #1'],
       allows: ['  back when: a trial app exists', '  trigger: the first app'],
     });
   });
