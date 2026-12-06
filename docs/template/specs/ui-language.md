@@ -33,7 +33,7 @@ path, so the owner merges every part):
 | Part | Content |
 |---|---|
 | deel A | `APP_LANGUAGE`, the core sets and `UiLanguageProvider`, language-aware `format`, `<html lang>`, key-equality tests |
-| deel B | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the one literal outside copy (`list-toolbar.tsx:164`) into the sets; the design-system catalogue in English |
+| deel B | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:164`, `:169`, `:188`) into the sets; `pnpm new:resource` writes both sets; the design-system catalogue in English |
 | deel C | mail texts (core and app) as language sets, `runServer({ language })`, `lang` in the mail layout |
 | deel D | the template switches to `APP_LANGUAGE = 'en'`: text selectors in unit and e2e tests move to English, the Dutch smoke test, the word list per language, the `check:language` exceptions for the Dutch set files |
 
@@ -82,27 +82,37 @@ No new component and no visual change. Design of the sets:
      `src/api/mail/texts.{en,nl}.ts` (invitation).
 3. **Equal keys by type.** The English file is the source: `export const en = { … } as const`. A shared helper type
    `Texts<T>` (`src/core/shared/language.ts`) widens every string literal to `string`, keeps nested objects and keeps
-   function parameter lists. The Dutch file ends with `satisfies Texts<typeof en>`: a missing key, an extra key, a
-   non-string value or a function with other parameters is a type error in `pnpm typecheck`. No cast (R-CODE-04).
+   function parameter types (as property types, not method syntax, so `strictFunctionTypes` applies), readonly arrays
+   and records (`fileTypeLabels`). The Dutch file ends with `satisfies Texts<typeof en>`: a missing key, an extra key
+   (also nested, by the excess-property check on the fresh literal), a non-string value or a parameter of another type
+   is a type error in `pnpm typecheck`. A Dutch function with fewer parameters is still assignable in TypeScript; AC-2
+   catches that at runtime (`fn.length`). No cast (R-CODE-04).
 4. **Core reads through the provider.** `UiLanguageProvider` (`src/core/web/ui/ui-language.tsx`, nieuw) takes
    `language` and gives `useUiTexts()`, `useFormat()` and `useUiLanguage()`; its default context is English. Core
    components that today import `uiTexts` as a default prop (`dialog.tsx:76`, `copy-button.tsx:15-17` and the others,
-   about 27 files) read `useUiTexts()` instead; the props that let an app replace a word stay. `ErrorTextsProvider`
+   26 files) read `useUiTexts()` instead; the props that let an app replace a word stay. `ErrorTextsProvider`
    stays; the app passes `errorTexts` of its language. `toLocaleLowerCase('nl')` in `combobox.tsx:68-69` uses
-   `useUiLanguage()`.
+   `useUiLanguage()`. Code outside React that reads a core text gets it as an argument: `themeOptions` in
+   `src/core/web/lib/theme.ts:65-67` (`uiTexts.defaultAppTheme`) takes the texts from its caller.
 5. **Format.** `src/core/web/lib/format.ts` gets `createFormat(language)` with the same functions as today's `format`
    (`format.ts:63`), locale `en-GB` or `nl-NL`, `EUR` and `Europe/Amsterdam` fixed; `useFormat()` returns the one for the
-   provider's language. The 7 production files that import `format` move to the hook.
+   provider's language. The 6 production files that import `format` (`relative-time.tsx`, `files-page.tsx`,
+   `upload-dialog.tsx`, `account-row.tsx`, `sessions-section.tsx`, `display-basics-examples.tsx`) move to the hook.
 6. **App picks by constant.** `src/web/copy/ui.ts` exports `copy = sets[APP_LANGUAGE]` (and so on for every app
    module); `src/web/main.tsx` wraps the tree in `UiLanguageProvider language={APP_LANGUAGE}` and sets
    `document.documentElement.lang = APP_LANGUAGE` before the first render; `src/web/index.html` gets `lang="en"`.
    `src/api/server.ts` passes `language: APP_LANGUAGE` to `runServer`, which hands it to the core mails; the mail layout
    writes `<html lang>` from it (`src/core/api/mail/layout.ts:96`).
 7. **Validation messages** are shared by API and web; the API never sends them out (it answers `VALIDATION`), so both
-   reading the same app constant is safe.
-8. **Design-system catalogue** (`src/web/features/design-system/`, about 206 attribute literals and 60 text lines): a
+   reading the same app constant is safe. A check without its own message (for example `.max(MAX_EMAIL_LENGTH)` at
+   `src/shared/contracts/accounts.ts:58`) gets an explicit message from the validation set, so a Dutch app never shows
+   zod's English default.
+8. **Tests do not pin a language.** A test of the template that checks visible text takes it from the set of
+   `APP_LANGUAGE` (or selects by role or structure); no literal UI text in either language, in e2e and in unit tests of
+   the template (lesson #983), so an app that picks `'nl'` keeps a green `ui:check`.
+9. **Design-system catalogue** (`src/web/features/design-system/`, about 206 attribute literals and 60 text lines): a
    developer page, not app UI; it becomes English in deel B and is not part of a language set (OV-1).
-9. **Not translated by this spec:** Better Auth error messages and server log text (not shown to a user, R-SEC-02),
+10. **Not translated by this spec:** Better Auth error messages and server log text (not shown to a user, R-SEC-02),
    the stop messages of `src/core/api/env.ts` (operator text), internal messages such as `ongeldige cursor`
    (`src/core/shared/cursor.ts:51`): they are script or log output and follow phase 6.
 
@@ -112,8 +122,9 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 ## Acceptatiecriteria
 
-- **ui-language/AC-1** — `src/shared/app.ts` exports `APP_LANGUAGE` typed `UiLanguage` (`'en' | 'nl'`); after deel D its
-  value in the template is `'en'`. Toets: `src/shared/app.test.ts` (nieuw)
+- **ui-language/AC-1** — `src/shared/app.ts` exports `APP_LANGUAGE` typed `UiLanguage`, and its value is a member of
+  `UI_LANGUAGES` (`'en'`, `'nl'`); the test does not pin which one, so an app may pick either. Toets:
+  `src/shared/app.test.ts` (nieuw)
 - **ui-language/AC-2** — For every pair of language files (core and app, the six modules of "Hergebruik en UX" point 2)
   the Dutch set has exactly the key tree of the English set, every leaf is a non-empty string or a function with the same
   number of parameters, and calling it with sample values gives a non-empty string; a fixture with a missing key and one
@@ -124,7 +135,8 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   `src/core/web/ui/ui-language.test.tsx` (nieuw)
 - **ui-language/AC-4** — `createFormat('en')` gives `6 December 2026` for `2026-12-06T10:00:00Z` and `€1,234.50` for
   123450 cents; `createFormat('nl')` gives `6 december 2026` and `€ 1.234,50`; both show 11:00 for that instant (time zone
-  `Europe/Amsterdam`); relative time one day back is `yesterday` and `gisteren`. Toets: `src/core/web/lib/format.test.ts`
+  `Europe/Amsterdam`); relative time one day back is `yesterday` and `gisteren`. The space after `€` in `nl-NL` is U+00A0
+  and the test compares it as such. Toets: `src/core/web/lib/format.test.ts`
 - **ui-language/AC-5** — `runServer({ language })` sends every core mail (password reset, the four e-mail change mails)
   and the app invitation with subject and body from the set of that language, and the mail HTML has `<html lang>` of that
   language; no Dutch set text appears in an English mail and the other way round. Toets:
@@ -132,19 +144,24 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - **ui-language/AC-6** — With `APP_LANGUAGE` `'en'`, the login schema rejects an empty e-mail with the English message of
   `src/shared/copy/validation.en.ts`; with the constant mocked to `'nl'`, with the Dutch message; the password-repeat
   refine gives the message of the same set. Toets: `src/shared/schemas/validation-language.test.ts` (nieuw)
-- **ui-language/AC-7** — Dutch smoke test: with `APP_LANGUAGE` mocked to `'nl'`, the login screen, the accounts list,
+- **ui-language/AC-7** — Dutch smoke test: with `APP_LANGUAGE` mocked to `'nl'` by a hoisted `vi.mock` of
+  `src/shared/app.ts` in the test file (so `copy` and the zod schemas load Dutch) and the screens wrapped in
+  `UiLanguageProvider language="nl"` (as `main.tsx` does, which tests do not render), the login screen, the accounts list,
   the own-account page and a form with a field error render texts of the Dutch sets, and none of their English texts that
   differ from the Dutch one. Toets: `src/web/ui-language-nl.test.tsx` (nieuw)
 - **ui-language/AC-8** — The English word-list test reports a label from the avoid list of "Hergebruik en UX" (for
   example `Login`, `E-mail`) in any English set, and passes on the template's sets; the Dutch word-list test keeps its
   rules and runs on the Dutch sets only. Toets: `src/web/copy/word-list-en.test.ts` (nieuw)
 - **ui-language/AC-9** — Outside the language files, the design-system catalogue and test files, no production file in
-  `src/core/web` or `src/web` has a JSX text node or an `aria-label`, `placeholder`, `title` or `alt` string literal with a
-  letter in it, except the names on an allow-list in the test (brand names, `APP_NAME`); `list-toolbar.tsx:164`,
+  `src/core/web` or `src/web` has a JSX text node or an `aria-label`, `placeholder`, `title` or `alt` value that is a
+  string literal or a template literal with a letter in its fixed part, except the names on an allow-list in the test
+  (brand names, `APP_NAME`); `src/core/web/ui/list-toolbar.tsx:164`, `:169` and `:188`,
   `src/web/dev/role-switcher.tsx:63-89` and `src/web/styles/themes.ts:7-8` are the current hits. Toets:
   `test/ui/visible-text.test.ts` (nieuw)
-- **ui-language/AC-10** — No `e2e/*.spec.ts` file contains a text of a Dutch set that differs from its English text
-  (texts of at least two words, so a shared name does not count). Toets: `test/ui/e2e-language.test.ts` (nieuw)
+- **ui-language/AC-10** — No file under `e2e/` and no test file outside `src/core/web/copy/` and `src/web/copy/` holds a
+  string literal equal to a text of the English or the Dutch set (texts of at least two words, so a shared name does not
+  count): template tests take visible text from the set of `APP_LANGUAGE` or select by role or structure. Toets:
+  `test/ui/test-language.test.ts` (nieuw)
 - **ui-language/AC-11** — `check:language` skips the Dutch set files (`*.nl.ts` of the six modules, listed by path in
   `EXCEPTIONS`, `scripts/kit/check-language.mjs:26`) and counts the English ones. Toets:
   `test/scripts/check-language.test.ts`
@@ -156,6 +173,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 | A Dutch key is missing or extra | `pnpm typecheck` red (point 3); AC-2 red | — |
 | An app removes or rewords texts of a set | allowed: tests check structure and compare with the sets, never a template literal (lesson #983) | — |
 | A core component is rendered without a provider (unit test, catalogue) | English | — |
+| An app picks `APP_LANGUAGE = 'nl'` | the template's unit and e2e tests stay green: they read the set of `APP_LANGUAGE` (point 8, AC-1, AC-10) | — |
 | A user's browser is set to another language | ignored: the app has one language | — |
 | An app wants a third language | out of scope; `UiLanguage` and the sets are closed to `en` and `nl` (OV-2) | — |
 | A server error code has no text in the set | the general text, as today (`useErrorText`) | `INTERNAL_ERROR` |
@@ -170,10 +188,17 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   specs and about 954 in 110 unit test files (heaviest `src/core/web/ui/wizard.test.tsx`,
   `src/web/features/account/account-deel2.test.tsx`, `e2e/accounts.spec.ts`); `src/web/copy/eigen-account.test.ts` and
   `src/web/copy/errors.test.ts` pin spec texts and get an English and a Dutch variant.
-- Specs whose "Tekst letterlijk" lines are Dutch: their texts become the Dutch set; the English text is added in the same
-  PR as the set (deel B), the spec line names both.
-- `pnpm check:catalogus` (the catalogue stays reachable), the bundle budget (`src/web/bundle-budget.ts`; the unused set
-  is tree-shaken where the import is static, otherwise both sets ship, a few KB).
+- Specs that quote UI text (the heading "Tekst letterlijk" in `beheeroverzichten`, and prose quotes of UI sentences in other
+  specs): their texts become the Dutch set; the English text is added in the same PR as the set
+  (deel B), the spec line names both.
+- The generator `pnpm new:resource`: `scripts/kit/new-resource.mjs:130`, `:256`, `:493`, `:527` reads and writes keys in
+  `src/web/copy/ui.ts` (regex on `^  <naam>: `) and `scripts/kit/templates/page.tsx.tmpl:6` imports `copy`; in deel B
+  it writes the key to both `ui.en.ts` and `ui.nl.ts`, with its fixtures under `test/scripts/` and the required check
+  `check:new-resource`.
+- The shell contract suite that apps run, `src/core/web/ui/testing.tsx:142-189`, compares with `uiTexts`; in deel A it
+  reads the texts of the provider it renders in.
+- `pnpm check:catalogus` (the catalogue stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
+  is an indexed lookup, so both sets always ship; deel B measures the growth against the budget.
 - `check:language` baseline: goes down in deel B to D.
 - Plan `docs/english-conversion.md`, section "UI language".
 
@@ -188,8 +213,9 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 - Deel A to C keep `APP_LANGUAGE = 'nl'`: the full unit and e2e suites stay green unchanged, proof that the restructure
   changes no text; AC-2 to AC-6 are added per part.
-- Deel D: switch to `'en'`, move the selectors (prefer `getByRole` with the text from the set where a test of the
-  template must not pin app content), add AC-7 to AC-11; `pnpm ui:check` (e2e with axe) green in English.
+- Deel D: switch to `'en'`, move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8), add
+  AC-7 to AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
+  that the template tests do not pin a language (a step in the PR, not an AC).
 - `pnpm typecheck` proves point 3; `pnpm gate:fast` and `pnpm gate:slow` per part; evidence `pnpm pr:verify <nr>`.
 
 ## Open vragen
