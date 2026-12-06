@@ -106,7 +106,6 @@ describe('english-conversion-rulebook/AC-20: the fixture of deel-a/', () => {
 const OPLEVEREN = '.claude/skills/opleveren/SKILL.md';
 const OPLEVEREN_VERBATIM = path.join(VERBATIM, '.claude__skills__opleveren__SKILL.md.json');
 const OPLEVEREN_HEADINGS = ['## CI loop until green', '## Merging', '## Cleanup'];
-const DUTCH_OPLEVEREN = '## CI-lus tot groen\n\n## Mergen\n\n## Opruimen\n\n8. Leerpunt (ADR 0059): loop de signaalmomenten langs.\n';
 
 describe('english-conversion-rulebook/AC-19: the skill opleveren', () => {
   test('english-conversion-rulebook/AC-19: its verbatim file exists and lists exactly the Dutch units the detector finds', () => {
@@ -126,8 +125,13 @@ describe('english-conversion-rulebook/AC-19: the skill opleveren', () => {
     expect(skill.split('\n').some((line) => line.startsWith('8. Lesson'))).toBe(true);
   });
 
-  test('english-conversion-rulebook/AC-19: the Dutch base of the skill fails the heading and step assertions', () => {
-    const lines = DUTCH_OPLEVEREN.split('\n');
+  // The Dutch base itself is not quoted here (it would add Dutch units to test/docs, D10): the skill with its English
+  // headings and step 8 renamed stands in for it; the PR records the run against the real base.
+  test('english-conversion-rulebook/AC-19: the skill without its English headings and step fails the assertions', () => {
+    const renamed = read(path.join(ROOT, OPLEVEREN))
+      .replace(/^## (?:CI loop until green|Merging|Cleanup)$/gm, '## Renamed')
+      .replace(/^8\. Lesson/m, '8. Renamed');
+    const lines = renamed.split('\n');
     for (const heading of OPLEVEREN_HEADINGS) {
       expect(lines.includes(heading), heading).toBe(false);
     }
