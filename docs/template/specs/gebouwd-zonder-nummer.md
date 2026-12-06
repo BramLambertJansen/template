@@ -187,7 +187,7 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
 - **gebouwd-zonder-nummer/AC-13** — Vervallen door ADR 0104 (`gebouwd # #<n>` schrijft niemand meer). Was: een overgang naar
   `status: gebouwd # #<n>` geeft geen `spec:bewijs`, en hoofdsessie en architect mogen die regel schrijven.
 - **gebouwd-zonder-nummer/AC-14** — De sectie
-  `## Modus spec-review` in `.claude/agents/reviewer.md` geldt bij elke spec in de PR (niet alleen bij migratie, route of
+  `## Spec review mode` in `.claude/agents/reviewer.md` geldt bij elke spec in de PR (niet alleen bij migratie, route of
   permissie) en vraagt een oordeel over "kritiek"; de eerste twee koppen van `.github/pull_request_template.md` zijn
   `## In gewone taal` (lekenuitleg: wat, waarom, winst) en `## Spec`. Toets: `test/rails/spec-en-bouw.test.ts`
 - **gebouwd-zonder-nummer/AC-15** — Vervallen door ADR 0104 punt 6 (er valt niets meer te vergeten). Was: de melding

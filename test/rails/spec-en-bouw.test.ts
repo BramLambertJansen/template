@@ -13,6 +13,7 @@ import {
   roadmapTekst,
   write,
 } from '../hooks/follow-up-kit';
+import { expectAbsent } from '../support/absence';
 
 // gebouwd-zonder-nummer/AC-13 en AC-14 (ADR 0062): spec, tests, code, docs en `gebouwd` in één PR; alleen kritiek werk vraagt
 // eerst een aparte besluit-PR. Echte tijdelijke Git-repositories; de checker draait zoals guard.yml hem draait, met main als
@@ -49,14 +50,21 @@ function sectie(tekst: string, kop: string): string {
 describe('gebouwd-zonder-nummer/AC-14: reviewer en PR-sjabloon', () => {
   const reviewer = readFileSync('.claude/agents/reviewer.md', 'utf8');
 
-  test('gebouwd-zonder-nummer/AC-14 de modus spec-review geldt bij elke spec in de PR', () => {
-    const modus = sectie(reviewer, '## Modus spec-review');
-    expect(modus).toMatch(/elke spec/i);
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; heading and key word English,
+  // with an English absence assertion beside the Dutch one.
+  test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 de modus spec-review geldt bij elke spec in de PR', () => {
+    const modus = sectie(reviewer, '## Spec review mode');
+    expect(modus).toMatch(/every spec/i);
     expect(modus).not.toMatch(/^Bij een spec met een migratie, route of permissie/m);
+    expectAbsent(modus, /^For a spec with a migration, route or permission/m, {
+      recognizes: ['For a spec with a migration, route or permission'],
+      allows: ['For every spec with an owner status'],
+    });
   });
 
-  test('gebouwd-zonder-nummer/AC-14 de modus spec-review vraagt een oordeel over "kritiek"', () => {
-    expect(sectie(reviewer, '## Modus spec-review')).toMatch(/kritiek/i);
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English.
+  test('gebouwd-zonder-nummer/AC-14 english-conversion-rulebook/AC-14 de modus spec-review vraagt een oordeel over "critical"', () => {
+    expect(sectie(reviewer, '## Spec review mode')).toMatch(/critical/i);
   });
 
   test('gebouwd-zonder-nummer/AC-14 .github/pull_request_template.md opent met "## In gewone taal", dan "## Spec"', () => {

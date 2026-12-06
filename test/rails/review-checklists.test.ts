@@ -54,10 +54,11 @@ describe('review-checklists', () => {
     },
   );
 
-  test('review-checklists AC-3: reviewer.md verwijst naar het doc, noemt risicoklasse en blijft ≤ 3900 bytes', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English, so the term is "risk class".
+  test('review-checklists AC-3 english-conversion-rulebook/AC-14: reviewer.md verwijst naar het doc, noemt risk class en blijft ≤ 3900 bytes', () => {
     const reviewer = readFileSync(REVIEWER, 'utf8');
     expect(reviewer).toContain('docs/operations/review-checklists.md');
-    expect(reviewer).toContain('risicoklasse');
+    expect(reviewer).toContain('risk class');
     expect(Buffer.byteLength(reviewer, 'utf8')).toBeLessThanOrEqual(3900);
   });
 

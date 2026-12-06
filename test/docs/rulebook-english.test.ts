@@ -112,6 +112,29 @@ describe('english-conversion-rulebook/AC-20: the verbatim name maps to its sourc
   });
 });
 
+// Deel E (AC-15): the five agent files. Their verbatim files list no Dutch unit: the quoted Dutch section names sit in
+// code spans or quotes the detector does not class as Dutch, so the generic test above holds each agent to an empty
+// list; the test below names that list per agent so a drift is visible.
+const DEEL_E_AGENTS = ['architect', 'developer', 'docs', 'reviewer', 'tester'];
+const DEEL_E_EXPECTED: readonly string[] = [];
+
+describe('english-conversion-rulebook/AC-15: the five agent files', () => {
+  test.each(DEEL_E_AGENTS)('english-conversion-rulebook/AC-15: %s holds only the Dutch units of its verbatim file', (agent) => {
+    const source = `.claude/agents/${agent}.md`;
+    const allowed = listed(read(path.join(VERBATIM, `.claude__agents__${agent}.md.json`)));
+    expect(allowed, `${agent} lists exactly the expected Dutch units`).toEqual(DEEL_E_EXPECTED);
+    expect(problems(source, read(path.join(ROOT, source)), allowed)).toEqual([]);
+  });
+
+  test('english-conversion-rulebook/AC-15: one Dutch sentence added to the reviewer is red against its verbatim list', () => {
+    const source = '.claude/agents/reviewer.md';
+    const allowed = listed(read(path.join(VERBATIM, '.claude__agents__reviewer.md.json')));
+    const found = problems(source, `${read(path.join(ROOT, source))}\n${SENTENCE}\n`, allowed);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('Dutch unit not listed');
+  });
+});
+
 describe('english-conversion-rulebook/AC-20: the rulebook sources against their verbatim files', () => {
   // A missing verbatim/ folder counts as empty: no source is checked and the test below still runs.
   const names = existsSync(VERBATIM) ? readdirSync(VERBATIM).filter((name) => name.endsWith('.json')) : [];

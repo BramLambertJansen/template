@@ -30,12 +30,16 @@ describe('subagents', () => {
     );
   });
 
-  test.each(Object.entries(ROLES))('%s: name, model %s, maxTurns en "eerst de feiten"', (role, model) => {
-    const meta = frontmatter(`.claude/agents/${role}.md`);
+  // GEWIJZIGD (english-conversion-rulebook/AC-14): the agent instructions are English; step 1 starts with the facts.
+  test.each(Object.entries(ROLES))(
+    'english-conversion-rulebook/AC-14 %s: name, model %s, maxTurns en "start with the facts"',
+    (role, model) => {
+      const meta = frontmatter(`.claude/agents/${role}.md`);
 
-    expect([meta['name'], meta['model'], Number(meta['maxTurns']) > 0]).toStrictEqual([role, model, true]);
-    expect(readFileSync(`.claude/agents/${role}.md`, 'utf8')).toMatch(/Begin met de feiten/);
-  });
+      expect([meta['name'], meta['model'], Number(meta['maxTurns']) > 0]).toStrictEqual([role, model, true]);
+      expect(readFileSync(`.claude/agents/${role}.md`, 'utf8')).toMatch(/^1\. Start with the facts/m);
+    },
+  );
 
   test('reviewer: alleen lezen (Read, Grep, Glob, Bash) en het rapport onder "## Bevindingen" (SubagentStop-hook)', () => {
     expect(frontmatter('.claude/agents/reviewer.md')['tools']).toBe('Read, Grep, Glob, Bash');
