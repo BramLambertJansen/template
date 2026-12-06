@@ -22,7 +22,7 @@ Owner decisions (2026-12-06):
 - D3: the English set formats dates and numbers with locale `en-GB`; the Dutch set keeps `nl-NL`. Currency (`EUR`) and
   time zone (`Europe/Amsterdam`) do not depend on the language.
 
-Core never imports app code (R-LAAG-02), so core does not read `APP_LANGUAGE`: core exports both of its sets and gets the
+Core never imports app code (R-LAYER-02), so core does not read `APP_LANGUAGE`: core exports both of its sets and gets the
 language from the composition root, the way `ErrorTextsProvider` gets the error texts today
 (`src/core/web/ui/error-texts.tsx:5-15`, `src/web/main.tsx:36`). App code (`src/web`, `src/shared`, `src/api`) picks its
 own set from the constant.
