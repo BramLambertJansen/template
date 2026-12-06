@@ -1,5 +1,18 @@
 # Werkstraat tot aan de merge — review en implementatieplan (2026-10-12)
 
+## Summary (English)
+
+Review and implementation plan for the `werkstraat` (workflow) up to the merge, dated 2026-10-12, measured on commit
+`1312b61` and rechecked against `b52b001`. Goal: the agent does everything up to the merge (push, PR, green CI, failing
+checks and conflicts) while the owner only merges; the architect picks the developer model per spec; and the rail gaps
+that would make this autonomy unsafe get closed first. It records owner decisions E-1 to E-4 and the answers to W-1 to
+W-7: among them, the mandate of 2026-10-10/11 ends and its specs and ADRs go up for owner review, ADR 0025 supersedes
+point 7 of ADR 0023, and the question of the agent's push identity (W-3) is postponed. Work packages WS-00 to WS-06 cover
+the GitHub ruleset, ADR 0025, rail gaps, hook placement, the ship step, model choice per spec and MCP limits; token,
+GitHub App and credential work is parked. It is no approved spec or ADR and grants no mandate. The roadmap archive
+records WS-02, 03, 04 and 06 as built; WS-05 (model choice) stayed open. The Dutch text below is the original, kept
+unchanged.
+
 Voor de uitvoerende agent. Dit document is zelfstandig: alles wat in het gesprek met de eigenaar is besloten, gevonden en
 gecontroleerd, staat hier. Gemeten op commit `1312b61` (`main`, 2026-10-12). Regelnummers gelden voor die commit; controleer
 ze met de feiten voordat je bouwt.

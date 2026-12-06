@@ -1,5 +1,15 @@
 # Sessiebeleid op directe authenticatieroutes
 
+## Summary (English)
+
+Follow-up note, dated 2026-10-19, to the code review fixes in `2026-10-19-review-regressions.md`: the gateway refused a
+blocked account or a session older than seven days, but direct Better Auth routes skipped that check. A shared decision in
+`src/core/api/auth/session-policy.ts` now guards the direct endpoints too: `get-session` returns `null` for an invalid
+session and other session actions return 401 `UNAUTHENTICATED`, while sign-in, the password reset path and sign-out stay
+available. Integration tests against the real database, Better Auth and Mailpit prove it. This is maintenance in phase 1
+within ADR 0003 and ADR 0026, with no new routes, permissions or migrations. The Dutch text below is the original, kept
+unchanged.
+
 Vervolg op de [codereview](2026-10-19-review-regressions.md): de gateway weigerde een geblokkeerd account of een sessie
 ouder dan zeven dagen, maar directe Better Auth-routes gebruikten die controle niet. Na een mislukte sessie-opruiming
 kon zo'n bestaande sessie nog accountgegevens uitlezen of authenticatie-instellingen wijzigen.

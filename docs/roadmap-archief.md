@@ -1,5 +1,13 @@
 # Roadmap-archief
 
+## Summary (English)
+
+Archive of the ticked roadmap items: first the decisions taken, then the built work per phase and part, each item with
+its evidence (PR, ADR or test) and the done-when criteria that closed a part. It is reference only; open work, also from a
+finished part, stays in `docs/roadmap.md`. When a phase closes, its recalibration line (date, reading-path size and trend)
+is written here under that phase heading, where `check:roadmap` reads it. The Dutch text below is the original, kept
+unchanged.
+
 Afgevinkte items uit [de roadmap](roadmap.md), per fase en stuk met hun bewijs en de **Klaar als**-criteria. Alleen naslag: open werk, ook uit een afgerond stuk, staat in de roadmap.
 
 ## Besluiten (afgevinkt)
