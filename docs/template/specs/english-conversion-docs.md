@@ -277,10 +277,12 @@ whitespace (today's rule), or all three hold:
   `.kit/rename-map.json` in state `both` or `new-only`;
 - `structureCompare(base, head)` is empty;
 - with the units of both sections from `extractUnits` (`scripts/kit/check-language.mjs:185`) compared as multisets of
-  their text, every unit of the base that the head no longer holds is Dutch and every unit of the head that the base
-  did not hold is not Dutch, both by `isDutch` with the parser keywords of the repository
-  (`scripts/kit/language-detector.mjs:134`, `:61`). The first offending unit is the first such unit in document order,
-  base units before head units.
+  their text, every unit of the base that the head no longer holds is Dutch (`isDutch`) and every unit of the head that
+  the base did not hold is English (`isEnglish`, the mirror of `isDutch`: "not Dutch" would let a short Dutch edit such
+  as `- aangepast` pass), both with the parser keywords of the repository (`scripts/kit/language-detector.mjs`). A
+  heading unit whose text is a word of the word-table concepts `updateHeading` or `fragmentKind` (capitalized) counts
+  in its Dutch form, so `### When updating` equals `### Bij een update` (AC-21) and `### Added` equals `### Toegevoegd`.
+  The first offending unit is the first such unit in document order, base units before head units.
 
 A new section is still allowed; without a merge-base or without the file on the base the check still reports nothing
 (unchanged).

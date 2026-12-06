@@ -237,7 +237,7 @@ rename PR is merged on `main`; deel A merges before deel T, deel B before deel C
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase boxes.
 
-- [ ] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
+- [x] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
       (`test/rails/changelog-behoud.test.ts`).
 - [ ] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
       (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
