@@ -1,59 +1,59 @@
 ---
 name: spec
-description: Een spec schrijven voor nieuwe features, pagina's, interacties, migraties, routes of permissies volgens docs/specs/_template.md. Hergebruik passende specs; beperkte fixes vragen geen nieuw document (framework §8).
+description: Write a spec for new features, pages, interactions, migrations, routes or permissions following docs/specs/_template.md. Reuse fitting specs; limited fixes need no new document (framework §8).
 allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 ---
 
-# Spec schrijven
+# Writing a spec
 
-Wanneer: nieuwe feature, pagina, interactie, migratie, route of permissie (volledige straat, framework §8); een lichte fix
-krijgt geen spec. Hergebruik een passende bestaande feature-spec; de feiten hieronder tonen alleen open specs, zoek een
-gebouwde op aanvraag met `node scripts/kit/feiten.mjs specs --alle` of in `docs/specs/` (template: `docs/template/specs/`). Een ADR is alleen nodig bij de
-bestaande beslisdrempels.
+When: a new feature, page, interaction, migration, route or permission (full workflow, framework §8); a light fix
+gets no spec. Reuse a fitting existing feature spec; the facts below show only open specs, look up a
+built one on request with `node scripts/kit/feiten.mjs specs --alle` or in `docs/specs/` (template: `docs/template/specs/`). An ADR is only needed at the
+existing decision thresholds.
 
-Wie schrijft (ADR 0090): in een app de architect; in de template de hoofdsessie, de architect op verzoek; bij
-risicowerk stelt de hoofdsessie hem voor aan de eigenaar.
-Spec en bouw gaan in één PR (ADR 0062): na de spec-review (stap 7) schrijft bij risicowerk de tester de tests, anders de
-developer eerst, en bouwt de developer verder op dezelfde branch; de goedkeuring van de eigenaar op de PR is het besluit. In
-een app bouwt kritiek werk pas als de spec met status `goedgekeurd` op main staat (besluit-PR, R-WERK-05). De route verandert
-niets aan spec-review of eigenaarbesluit. Bindende specs inhoudelijk wijzigen volgt de bestaande besluitroute. Van het regelboek lees je alleen de geraakte hoofdstukken (`node scripts/kit/feiten.mjs hoofdstuk <n>`).
+Who writes (ADR 0090): in an app the architect; in the template the main session, the architect on request; for
+risk work the main session proposes it to the owner.
+Spec and build go in one PR (ADR 0062): after the spec review (step 7) the tester writes the tests for risk work, otherwise the
+developer first, and the developer continues building on the same branch; the owner's approval on the PR is the decision. In
+an app critical work builds only once the spec with status `goedgekeurd` is on main (decision PR, R-WERK-05). The route changes
+nothing about spec review or owner decision. Changing binding specs in substance follows the existing decision route. Of the rulebook you read only the affected chapters (`node scripts/kit/feiten.mjs hoofdstuk <n>`).
 
-Feiten nu:
+Facts now:
 
 !`node scripts/kit/feiten.mjs specs routes permissies foutcodes`
 
-Stappen:
-1. Een resource met een eigenaar per rij: `pnpm new:resource <naam>` maakt het skelet `docs/specs/<naam>.md` (alleen de
-   hoofdsessie; als architect kopieer je het zelf, zie `docs/gouden-pad.md`). Functionele UI in de template (R-WERK-18,
-   `scope: functionele-ui`) of kort app-werk zonder migratie op bestaande rijen, rollen/RLS-model of `security definer`:
-   kopieer de mini-spec `docs/specs/_mini.md`. Anders: kopieer `docs/specs/_template.md`. Het doel is
-   `docs/specs/<naam>.md` (template: `docs/template/specs/<naam>.md`), met `status: goedgekeurd` (`voorstel` alleen voor een bewust geparkeerd voorstel).
-2. Elke kop van het sjabloon blijft staan en heeft inhoud; een kop die niet van toepassing is krijgt "n.v.t. — reden",
-   nooit weglaten (een ontbrekende of lege kop in een nieuwe of gewijzigde spec maakt `pnpm ratchet` rood, spec
-   spec-koppen). Teksten letterlijk; acceptatiecriteria toetsbaar: elk criterium eindigt met `Toets:` en het testbestand dat
-   `<namespace>/AC-n` noemt, met `(nieuw)` erachter zolang het niet bestaat; de bouw-PR haalt `(nieuw)` weg, en een gebouwd
-   AC met `(nieuw)`, een niet-bestaand pad of een pad dat het id niet noemt, maakt `pnpm ratchet` rood (ac-toets/AC-7). Is het bewijs
-   alleen een CI-uitslag of een stap in de PR, dan is het geen criterium: zet het in het Testplan (mini-spec: de
-   PR-beschrijving). Een AC zonder zo'n test is niet gebouwd en een gebouwd AC dat zijn test verliest, maakt `pnpm ratchet` rood (ADR 0104); een nieuwe of gewijzigde AC zonder geldige `Toets:`
-   maakt `pnpm ratchet` meteen rood (spec ac-toets).
-3. "Kopieer de vorm van": per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je overneemt.
-   "Hergebruik en UX": noem de bestaande componenten (`node scripts/kit/feiten.mjs componenten`); een nieuw component alleen met reden.
-4. Routes en foutcodes: hergebruik bestaande codes uit de feiten; een nieuwe code krijgt een tekst. Leg voor iedere
-   padparameter vorm, contractschema en validatie vóór een externe aanroep vast. Toets foutvolgorde en voor-stappen
-   volgens "Padparameters en foutvolgorde" in `docs/gouden-pad.md`, inclusief gecombineerde foutgevallen.
-5. Open beslissingen staan in "Open vragen": `⚠ open` zonder aanbeveling (blokkeert `goedgekeurd`), anders met `Aanbeveling:`. Vul geen aanname in; vraag de eigenaar.
-6. Afsluitcheck:
-   - de paden in "Kopieer de vorm van" bestaan (`pnpm ratchet`);
-   - route-, permissie-, tabel- en foutcodenamen zijn gelijk over de hele spec;
-   - elke padparameter heeft een vorm en contractschema; ongeldige invoer bereikt geen externe aanroep;
-   - een voor-stap verbergt geen rol- of MFA-fout; gecombineerde fouten hebben een verwachte foutcode en test;
-   - elk acceptatiecriterium kan falen en noemt achter `Toets:` het testbestand dat zijn id noemt (`pnpm ratchet`, ac-toets);
-   - een AC met een verbod of afwezigheid ("geen", "zonder", "nooit") over dezelfde uitvoer als een andere AC noemt de uitzondering met het id van die AC, bijvoorbeeld "geen rij van B, behalve de eigen regels van A uit AC-5" (leerpunt #1081);
-   - elke bewering over bestaand gedrag waar de spec op leunt (script, kooi, hook, check) noemt `bestand:regel` en is tegen de code gelezen; een tekst- of zoekregel in een AC is vóór de review op de huidige repo gedraaid, en de AC noemt de echte treffers (`bestand:regel`) als herkend of toegestaan voorbeeld (leerpunt #1005);
-   - "Raakt ook" noemt de checks die de spec raakt: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permissietest per verboden rol;
-   - een nieuwe module krijgt vóór de tests een stub met de definitieve signaturen, die de developer na de spec-review neerzet: een test faalt op een assertie, niet op een import- of typefout (`.claude/agents/tester.md` punt 4; leerpunt #677);
-   - verruimt de spec een weigering van het rolhek: toets haar tegen R-ROL-10 (niet verder uitkleden, behalve leesvormen) en de geaccepteerde valse positieven in R-ROL-11, en noem een botsing in de vraag aan de eigenaar; elke terugval in zo'n verruiming noemt een mechanisme dat het gedrag echt verandert, geen vlag die al aanstaat (leerpunt #956);
-   - bij een koppeling (skill `nieuwe-koppeling`): elk kenmerk gebouwd volgens `node scripts/kit/feiten.mjs koppelingen`, elke aanroep met de zes velden uit "Koppeling", alleen het app-ADR noemt de partner;
-   - geen `⚠ open` bij `goedgekeurd`: los de vraag eerst op met de eigenaar, of geef haar een `Aanbeveling:`.
-7. Laat de reviewer elke spec in spec-modus toetsen (`.claude/agents/reviewer.md`), vóór het bouwen; hij toetst ook of het werk kritiek is.
-8. Commit de spec vóór de eerste code of test (afspraak, ADR 0089 punt 8; geen check meer). Kritiek werk in een app: eigen besluit-PR met alleen de spec, bouwen in een volgende PR (R-WERK-05); in de template één PR. Zie `docs/operations/agent-doorloop.md`.
+Steps:
+1. A resource with an owner per row: `pnpm new:resource <naam>` creates the skeleton `docs/specs/<naam>.md` (only the
+   main session; as architect you copy it yourself, see `docs/gouden-pad.md`). Functional UI in the template (R-WERK-18,
+   `scope: functionele-ui`) or short app work without a migration on existing rows, roles/RLS model or `security definer`:
+   copy the mini spec `docs/specs/_mini.md`. Otherwise: copy `docs/specs/_template.md`. The target is
+   `docs/specs/<naam>.md` (template: `docs/template/specs/<naam>.md`), with `status: goedgekeurd` (`voorstel` only for a deliberately parked proposal).
+2. Every heading of the template stays and has content; a heading that does not apply gets "n/a — reason",
+   never omit it (a missing or empty heading in a new or changed spec makes `pnpm ratchet` red, spec
+   spec-koppen). Texts verbatim; acceptance criteria testable: every criterion ends with `Toets:` and the test file that
+   names `<namespace>/AC-n`, with `(nieuw)` after it as long as it does not exist; the build PR removes `(nieuw)`, and a built
+   AC with `(nieuw)`, a path that does not exist or a path that does not name the id makes `pnpm ratchet` red (ac-toets/AC-7). If the proof is
+   only a CI result or a step in the PR, it is no criterion: put it in the Testplan (mini spec: the
+   PR description). An AC without such a test is not built and a built AC that loses its test makes `pnpm ratchet` red (ADR 0104); a new or changed AC without a valid `Toets:`
+   makes `pnpm ratchet` red at once (spec ac-toets).
+3. "Kopieer de vorm van": per line an existing path from `docs/gouden-pad.md` (account management) and what you take over.
+   "Hergebruik en UX": name the existing components (`node scripts/kit/feiten.mjs componenten`); a new component only with a reason.
+4. "Routes en foutcodes": reuse existing codes from the facts; a new code gets a text. For every
+   path parameter record the shape, contract schema and validation before an external call. Check the error order and pre-steps
+   against "Padparameters en foutvolgorde" in `docs/gouden-pad.md`, including combined error cases.
+5. Open decisions go in "Open vragen": `⚠ open` without a recommendation (blocks `goedgekeurd`), otherwise with `Aanbeveling:`. Fill in no assumption; ask the owner.
+6. Closing check:
+   - the paths in "Kopieer de vorm van" exist (`pnpm ratchet`);
+   - route, permission, table and error code names are the same across the whole spec;
+   - every path parameter has a shape and contract schema; invalid input reaches no external call;
+   - a pre-step hides no role or MFA error; combined errors have an expected error code and test;
+   - every acceptance criterion can fail and names after `Toets:` the test file that names its id (`pnpm ratchet`, ac-toets);
+   - an AC with a prohibition or absence ("no", "without", "never") about the same output as another AC names the exception with the id of that AC, for example "no row of B, except A's own rows from AC-5" (lesson #1081);
+   - every claim about existing behaviour the spec leans on (script, cage, hook, check) names `bestand:regel` and has been read against the code; a text or search pattern in an AC has been run on the current repo before the review, and the AC names the real hits (`bestand:regel`) as a recognized or allowed example (lesson #1005);
+   - "Raakt ook" names the checks the spec touches: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, a permission test per forbidden role;
+   - a new module gets, before the tests, a stub with the final signatures, which the developer puts in place after the spec review: a test fails on an assertion, not on an import or type error (`.claude/agents/tester.md` point 4; lesson #677);
+   - if the spec widens a refusal of the role gate: check it against R-ROL-10 (do not strip further, except read forms) and the accepted false positives in R-ROL-11, and name a clash in the question to the owner; every fallback in such a widening names a mechanism that really changes the behaviour, not a flag that is already on (lesson #956);
+   - for an integration (skill `nieuwe-koppeling`): every trait built according to `node scripts/kit/feiten.mjs koppelingen`, every call with the six fields from "Koppeling", only the app ADR names the partner;
+   - no `⚠ open` with `goedgekeurd`: resolve the question with the owner first, or give it an `Aanbeveling:`.
+7. Have the reviewer check every spec in spec review mode (`.claude/agents/reviewer.md`), before building; the reviewer also checks whether the work is critical.
+8. Commit the spec before the first code or test (agreement, ADR 0089 point 8; no longer a check). Critical work in an app: its own decision PR with only the spec, building in a following PR (R-WERK-05); in the template one PR. See `docs/operations/agent-doorloop.md`.

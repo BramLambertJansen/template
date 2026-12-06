@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -302,5 +302,12 @@ describe('schillen/AC-13: het recept "Een tweede schil" in het gouden pad', () =
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain(VERWIJZING);
+  });
+
+  test('english-conversion-rulebook/AC-16: nieuw-scherm still quotes "Een tweede schil" together with docs/gouden-pad.md', () => {
+    const skill = readFileSync(path.join(repo, '.claude/skills/nieuw-scherm/SKILL.md'), 'utf8');
+
+    expect(skill).toContain('docs/gouden-pad.md');
+    expect(skill).toContain(`"${VERWIJZING}"`);
   });
 });

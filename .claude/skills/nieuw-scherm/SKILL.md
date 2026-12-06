@@ -1,28 +1,28 @@
 ---
 name: nieuw-scherm
-description: Een nieuw scherm bouwen met bestaande kitcomponenten, queries, guard en e2e met axe. Gebruik voor elke nieuwe pagina of route in de frontend.
+description: Build a new screen with existing kit components, queries, guard and e2e with axe. Use for every new page or route in the frontend.
 allowed-tools: Bash(node scripts/kit/feiten.mjs *)
 ---
 
-# Nieuw scherm
+# New screen
 
-Een nieuwe pagina of interactie is altijd volledig werk (framework §8), ook bij een kleine diff. De stappen hieronder zijn
-het bouwdeel van die straat.
+A new page or interaction is always full work (framework §8), even with a small diff. The steps below are
+the build part of that workflow.
 
-Componenten die er zijn (bouw niets ernaast; past er geen, stop en stel een variant voor):
+Components that exist (build nothing beside them; if none fits, stop and propose a variant):
 
 !`node scripts/kit/feiten.mjs componenten`
 
-Routes en permissies:
+Routes and permissions:
 
 !`node scripts/kit/feiten.mjs routes permissies`
 
-Een nieuwe resource begint met `pnpm new:resource <naam> --rollen …` (hoofdsessie): queries, een lijstscherm, de route en
-het menu-item. Daarna, of voor een los scherm, `docs/gouden-pad.md`, stap 8 t/m 11:
-1. Queries in `src/web/features/<resource>/queries.ts` (key-factory, hooks, mutaties die invalideren). `useQuery`/`useMutation` alleen daar (lint).
-2. Scherm in `src/web/features/<resource>/` met componenten uit `#web/ui/index.ts`; in `features/` alleen layout-klassen. Laden, leeg en fout via `<AsyncView>`, formulieren via `<Form>`.
-3. Alle zichtbare tekst in `src/web/copy/ui.ts`, Nederlands volgens de woordenlijst (`src/web/copy/woordenlijst.test.ts`).
-4. Bestandsroute in `src/web/routes/` als kindroute van de layoutroute waar het scherm hoort (bestaand: `_app`), met `beforeLoad: guard('<permissie>')`; menu-item per rol in de navigatielijst van die schil in `src/web/lib/nav.ts`. Hoort het scherm in een nieuwe layoutroute (een tweede schil): volg `docs/gouden-pad.md`, sectie "Een tweede schil".
-5. E2E in `e2e/` per acceptatiecriterium met `scanAxe` op 375 en 1280 px en zonder horizontaal scrollen (voorbeeld: `e2e/accounts.spec.ts`). Voor de reviewer in Modus UX: `uxScreenshot(page, testInfo, naam)` uit `e2e/support/ux.ts` (375 en 1280 px).
-6. Bewijs tijdens het bouwen: de unit-tests van het scherm (`pnpm exec vitest run <pad>`), `pnpm typecheck`,
-   `pnpm check:catalogus` en `pnpm ui:check`. De volledige `pnpm gate:fast` draait de pre-push-hook en CI (`pnpm pr:verify`).
+A new resource starts with `pnpm new:resource <naam> --rollen …` (main session): queries, a list screen, the route and
+the menu item. Then, or for a single screen, `docs/gouden-pad.md`, steps 8 to 11:
+1. Queries in `src/web/features/<resource>/queries.ts` (key factory, hooks, mutations that invalidate). `useQuery`/`useMutation` only there (lint).
+2. Screen in `src/web/features/<resource>/` with components from `#web/ui/index.ts`; in `features/` only layout classes. Loading, empty and error through `<AsyncView>`, forms through `<Form>`.
+3. All visible text in `src/web/copy/ui.ts`, in Dutch according to the word list (`src/web/copy/woordenlijst.test.ts`).
+4. File route in `src/web/routes/` as a child route of the layout route where the screen belongs (existing: `_app`), with `beforeLoad: guard('<permissie>')`; a menu item per role in the navigation list of that shell in `src/web/lib/nav.ts`. If the screen belongs in a new layout route (another shell): follow `docs/gouden-pad.md`, section "Een tweede schil".
+5. E2E in `e2e/` per acceptance criterion with `scanAxe` at 375 and 1280 px and without horizontal scrolling (example: `e2e/accounts.spec.ts`). For the reviewer in UX mode: `uxScreenshot(page, testInfo, naam)` from `e2e/support/ux.ts` (375 and 1280 px).
+6. Proof while building: the unit tests of the screen (`pnpm exec vitest run <pad>`), `pnpm typecheck`,
+   `pnpm check:catalogus` and `pnpm ui:check`. The pre-push hook and CI (`pnpm pr:verify`) run the full `pnpm gate:fast`.

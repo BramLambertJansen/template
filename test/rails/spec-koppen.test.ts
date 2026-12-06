@@ -476,11 +476,20 @@ describe('spec-koppen: AC-5 de sjablonen', () => {
     });
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): split off unchanged; deel F translates the spec skill and this test.
-  test('spec-koppen/AC-5: de spec-skill noemt "n.v.t. — reden", zegt "weglaten" alleen als "nooit weglaten" en kent geen "laat ... weg"', () => {
+  // GEWIJZIGD (english-conversion-rulebook/AC-16): the spec skill is English ("n/a — reason" and English absence
+  // assertions beside the Dutch ones).
+  test('spec-koppen/AC-5 english-conversion-rulebook/AC-16: the spec skill names "n/a — reason", says "omit" only as "never omit" and has no "leave ... out"', () => {
     const inhoud = lees('.claude/skills/spec/SKILL.md');
-    expect(inhoud).toContain('n.v.t. — reden');
+    expect(inhoud).toContain('n/a — reason');
     geenWeglaten(inhoud);
+    expectAbsent(inhoud, /(?<!never )\bomit/i, {
+      recognizes: ['omit', 'You may omit', 'always omit'],
+      allows: ['never omit', 'Never omit'],
+    });
+    expectAbsent(inhoud, /\bleave\b[^.!?\n]*\bout\b/i, {
+      recognizes: ['leave it out', 'Leave the heading out', 'leave out'],
+      allows: ['leave the heading in place', 'out of scope'],
+    });
   });
 
   test('spec-koppen/AC-5: de toets ziet een sjabloon dat een kop mist of weglaten voorstelt', () => {

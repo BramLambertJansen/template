@@ -1,31 +1,31 @@
 ---
 name: security-review
-description: Een beveiligingsreview van een branch of PR langs de regels van de template (rechten, RLS, CSRF, secrets, foutuitvoer). Read-only.
+description: A security review of a branch or PR along the rules of the template (permissions, RLS, CSRF, secrets, error output). Read-only.
 context: fork
 agent: reviewer
 allowed-tools: Bash(node scripts/kit/feiten.mjs *), Bash(git diff *)
 ---
 
-# Security-review
+# Security review
 
-De review draait in een aparte reviewer-subagent (read-only via de toolslijst van de agent en het rolhek); de sessie die de wijziging bouwde, beoordeelt haar niet zelf.
+The review runs in a separate reviewer subagent (read-only through the agent's tool list and the role gate); the session that built the change does not judge it itself.
 
-Routes en permissies nu:
+Routes and permissions now:
 
 !`node scripts/kit/feiten.mjs routes permissies`
 
-Loop de wijziging (`git diff origin/main...HEAD`) af op:
-1. Elke route via `defineRoute` met een permissie, input `.strict()`, en een test per verboden rol; een admin-actie eist MFA.
-2. Elke nieuwe tabel: RLS geforceerd, expliciete grants, een policy per toegangspad met pgTAP-test; geen `SET ROLE` of `set_config(…, false)`.
-3. `security definer`: `search_path = ''`, eigenaar `app_definer`, actorcontrole in de functie.
-4. Geen `process.env` buiten `src/core/api/env.ts`; geen secret in de browser (alleen `VITE_`); niets uit `.env*` gelezen of gecommit.
-5. Fouten naar buiten alleen als `{ code, requestId }`; geen stacktrace of SQL.
-6. CSRF-middleware ongewijzigd, of met de testmatrix uit ADR 0041.
-7. Geen nieuwe dependency zonder akkoord van de eigenaar.
-8. MFA en sessiesterkte: admin-permissies lopen via `MFA_REQUIRED` in `can()`; gevoelige accountwijzigingen eisen een verse sessie (`SESSION_FRESH_SECONDS`, anders `SESSION_NOT_FRESH`) en met TOTP sterkte `mfa`, niet alleen een login.
-9. IDOR: kan een gebruiker met andermans id bij data? Controleer lijst-, detail- en wijzigroutes op eigenaarschap via actor en RLS, niet via een id uit de input.
-10. Audit: een app-route registreert haar actie (`defineAuditActions`) en schrijft via `ctx.audit`; acties via Better Auth gaan via `app.audit_account_action`. `app.audit` weigert doeltype `account` en het voorvoegsel `core.`. Lees-acties, inloggen en mislukte pogingen worden niet gelogd (ADR 0051 punt 8).
-11. Rate limits: elke route heeft een categorie via `rateLimitCategory()`; toets of die past. Dure of gevoelige routes horen in `duur` (`limits.ts`); `/api/auth/*` valt onder de Better Auth-limiet.
-12. Tokenflows: uitnodiging en reset zijn eenmalig via Better Auth; de e-mailwijzigingslink is een stateless JWT, herbruikbaar binnen `EMAIL_CHANGE_TTL_SECONDS` (kort verloop is de beveiliging). Voor alle flows: verloop volgens `src/core/shared/limits.ts`, niet te raden, geen token in logs.
+Walk through the change (`git diff origin/main...HEAD`) for:
+1. Every route through `defineRoute` with a permission, input `.strict()`, and a test per forbidden role; an admin action demands MFA.
+2. Every new table: RLS forced, explicit grants, a policy per access path with a pgTAP test; no `SET ROLE` or `set_config(…, false)`.
+3. `security definer`: `search_path = ''`, owner `app_definer`, an actor check in the function.
+4. No `process.env` outside `src/core/api/env.ts`; no secret in the browser (only `VITE_`); nothing from `.env*` read or committed.
+5. Errors to the outside only as `{ code, requestId }`; no stack trace or SQL.
+6. CSRF middleware unchanged, or with the test matrix from ADR 0041.
+7. No new dependency without approval of the owner.
+8. MFA and session strength: admin permissions go through `MFA_REQUIRED` in `can()`; sensitive account changes demand a fresh session (`SESSION_FRESH_SECONDS`, otherwise `SESSION_NOT_FRESH`) and with TOTP the strength `mfa`, not just a login.
+9. IDOR: can a user reach data with someone else's id? Check list, detail and change routes for ownership through actor and RLS, not through an id from the input.
+10. Audit: an app route registers its action (`defineAuditActions`) and writes through `ctx.audit`; actions through Better Auth go through `app.audit_account_action`. `app.audit` refuses target type `account` and the prefix `core.`. Read actions, logins and failed attempts are not logged (ADR 0051 point 8).
+11. Rate limits: every route has a category through `rateLimitCategory()`; check whether it fits. Expensive or sensitive routes belong in `duur` (`limits.ts`); `/api/auth/*` falls under the Better Auth limit.
+12. Token flows: invitation and reset are one-time through Better Auth; the email change link is a stateless JWT, reusable within `EMAIL_CHANGE_TTL_SECONDS` (short expiry is the protection). For all flows: expiry according to `src/core/shared/limits.ts`, not guessable, no token in logs.
 
-Rapport: per bevinding `bestand:regel`, ernst, en het pad van invoer naar fout.
+Report: per finding `bestand:regel`, severity, and the path from input to fault.
