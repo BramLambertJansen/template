@@ -257,7 +257,7 @@ Op stdout, na de toetsen:
   hoofdsessie). R-ROL-10 wijzigt niet: het noemt interpreters en eigen scripts al voor elke rol (`docs/roadmap.md`, "Bekende
   gaten in het rolhek") en omhulsels bij de hoofdsessie ("Omhulsels met opties"). R-REPO-01,
   R-ROL-12 en R-REPO-02 wijzigen niet.
-- `.claude/skills/opleveren/SKILL.md`, sectie Mergen, stap 3 (hoofdsessie met Edit, akkoord eigenaar); `docs/template-changelog.md`.
+- `.claude/skills/opleveren/SKILL.md`, sectie Merging, stap 3 (hoofdsessie met Edit, akkoord eigenaar); `docs/template-changelog.md`.
 - Leerpunt (R-DOC-09, nieuwe rolhekuitzondering; akkoord van de eigenaar): de hoofdsessie opent vóór de PR een issue met
   label `leerpunt` over #803, en de PR sluit het met een sectie `## Leerpunt`.
 - Voor de hoofdsessie: het rolhek weigert shelltekst met de naam van het nieuwe script buiten de exacte aanroep; stage per

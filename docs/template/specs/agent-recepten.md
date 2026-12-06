@@ -155,13 +155,13 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
 
 ### 4. De skill `opleveren` en de verwijzingen
 
-- CI-lus stap 3: bij rood de rode jobs en hun log volgens de kaart (`gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" …`
+- CI loop until green stap 3: bij rood de rode jobs en hun log volgens de kaart (`gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" …`
   en `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`), lokaal en in de cloud; `gh run view --log-failed` blijft
   genoemd als lokale vorm buiten de sandbox.
-- Opruimen stap 1: in de cloud is de trigger een `merged`-gebeurtenis uit
+- Cleanup stap 1: in de cloud is de trigger een `merged`-gebeurtenis uit
   `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] | {event, commit_id}'`, met `ref` en `sha` uit de rij "Status en
   head van een PR"; lokaal blijft `gh pr view`.
-- Opruimen stap 6 en Mergen stap 3: het endpoint tussen aanhalingstekens.
+- Cleanup stap 6 en Merging stap 3: het endpoint tussen aanhalingstekens.
 - De slotstap noemt `template.repository` in plaats van `onderhoud.repository` (#807), ook in de cloudzin; de zin over
   `app:init` en de vaste upstream vervalt.
 - `AGENTS.md` (Working agreements, de regel over taakrelevante feiten), `docs/operations/agent-doorloop.md` ("Gewone commits,
@@ -200,7 +200,7 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
   `receptRijen` draait, dan blijft de codespan één cel met een letterlijke `|` en is `cloud` gelijk aan `lokaal`; `receptenSectie` met `cloud: true`
   geeft per rij `{ taak, commando }` met de cel Cloud, met `cloud: false` de cel Lokaal, met `alle: true` `{ taak, lokaal, cloud }`;
   zonder tabel de ene regel uit "Hergebruik en UX". Toets: `test/scripts/feiten-recepten.test.ts`
-- **agent-recepten/AC-8** — De skill `opleveren` noemt in de CI-lus `actions/jobs/<job-id>/logs`, in Opruimen
+- **agent-recepten/AC-8** — De skill `opleveren` noemt in de CI loop until green `actions/jobs/<job-id>/logs`, in Cleanup
   `issues/<nr>/events`, in de slotstap `template.repository` en niet meer `onderhoud.repository`, en elk `gh api`-endpoint met
   `{owner}` staat tussen aanhalingstekens. Toets: `test/rails/opleveren-skill.test.ts`
 - **agent-recepten/AC-9** — Gegeven `permissions.deny` uit `.claude/settings.json`, wanneer elk commando hieronder tegen de

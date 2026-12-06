@@ -112,7 +112,7 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    Fixed closing line, also when the answer is "nothing": "What must change in the spec template, the golden path or a check
    so that the next feature does not pay for this again?"
 8. Lesson (ADR 0059): Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm meting),
-   blocking review finding (Lesson: yes), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following
+   blocking review finding (`Leerpunt: ja`), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following
    the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app:
    a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".
    Before filing, first reconcile (ADR 0101 point 6): search the open lessons the work touches, with keywords from

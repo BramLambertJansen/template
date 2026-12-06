@@ -101,6 +101,47 @@ describe('english-conversion-rulebook/AC-20: the fixture of deel-a/', () => {
   });
 });
 
+// Deel G (AC-19): the skill opleveren. The quoted section names, PR-body forms and code spans are not units the detector
+// classes as Dutch, so its verbatim file lists no unit; the generic AC-20 test holds the skill to that empty list.
+const OPLEVEREN = '.claude/skills/opleveren/SKILL.md';
+const OPLEVEREN_VERBATIM = path.join(VERBATIM, '.claude__skills__opleveren__SKILL.md.json');
+const OPLEVEREN_HEADINGS = ['## CI loop until green', '## Merging', '## Cleanup'];
+const DUTCH_OPLEVEREN = '## CI-lus tot groen\n\n## Mergen\n\n## Opruimen\n\n8. Leerpunt (ADR 0059): loop de signaalmomenten langs.\n';
+
+describe('english-conversion-rulebook/AC-19: the skill opleveren', () => {
+  test('english-conversion-rulebook/AC-19: its verbatim file exists and lists exactly the Dutch units the detector finds', () => {
+    expect(existsSync(OPLEVEREN_VERBATIM)).toBe(true);
+    const text = read(path.join(ROOT, OPLEVEREN));
+    const found = units(OPLEVEREN, text)
+      .filter((unit) => dutch(unit.text, keywordsOf(ROOT)))
+      .map((unit) => unit.text);
+    expect(listed(read(OPLEVEREN_VERBATIM))).toEqual(found);
+  });
+
+  test('english-conversion-rulebook/AC-19: the skill holds the English headings and the step 8. Lesson', () => {
+    const skill = read(path.join(ROOT, OPLEVEREN));
+    for (const heading of OPLEVEREN_HEADINGS) {
+      expect(skill.split('\n').includes(heading), heading).toBe(true);
+    }
+    expect(skill.split('\n').some((line) => line.startsWith('8. Lesson'))).toBe(true);
+  });
+
+  test('english-conversion-rulebook/AC-19: the Dutch base of the skill fails the heading and step assertions', () => {
+    const lines = DUTCH_OPLEVEREN.split('\n');
+    for (const heading of OPLEVEREN_HEADINGS) {
+      expect(lines.includes(heading), heading).toBe(false);
+    }
+    expect(lines.some((line) => line.startsWith('8. Lesson'))).toBe(false);
+  });
+
+  test('english-conversion-rulebook/AC-19: a Dutch sentence appended to the skill is red', () => {
+    const skill = read(path.join(ROOT, OPLEVEREN));
+    const found = problems(OPLEVEREN, `${skill}\n${SENTENCE}\n`, listed(read(OPLEVEREN_VERBATIM)));
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('Dutch unit not listed');
+  });
+});
+
 describe('english-conversion-rulebook/AC-20: the verbatim name maps to its source', () => {
   test.each([
     ['.claude__agents__reviewer.md.json', '.claude/agents/reviewer.md'],

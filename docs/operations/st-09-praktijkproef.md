@@ -133,7 +133,7 @@ Alleen een werkende demo, setup of mocktest is onvoldoende. Ontbreekt een voorwa
 verlaag geen gate en claim geen groen voor controles die niet draaiden.
 
 Templatebevindingen gaan alleen als issue met label `leerpunt` naar de template-repo ([ADR 0059](../template/adr/0059-leerlus-van-app-naar-template.md),
-skill `opleveren`, Opruimen stap 8); geen tweede register in de app. Het eindrapport telt met
+skill `opleveren`, Cleanup stap 8); geen tweede register in de app. Het eindrapport telt met
 `gh issue list --label leerpunt --state all` op de template-repo als overzicht; voor de telling haal je alle pagina's op
 met het commando uit "Nulmeting van leerpunten". De standaardlimiet van `gh issue list` bewijst geen volledig totaal.
 Bewaar ook het eindpeilmoment en de uitvoer. Selecteer issues met nummer groter dan N, aangemaakt na het startpeilmoment

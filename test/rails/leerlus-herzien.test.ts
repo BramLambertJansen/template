@@ -9,7 +9,8 @@ const prSjabloon = readFileSync('.github/pull_request_template.md', 'utf8');
 
 /** Stap 8 van `opleveren` tot de volgende genummerde stap of kop. */
 function stap8(tekst: string): string {
-  const start = tekst.search(/^8\. Leerpunt/m);
+  // GEWIJZIGD (english-conversion-rulebook/AC-18): the step is English; was /^8\. Leerpunt/m.
+  const start = tekst.search(/^8\. Lesson/m);
   if (start === -1) return '';
   const rest = tekst.slice(start);
   const einde = rest.slice(1).search(/^(\d+\.|#+) /m);
