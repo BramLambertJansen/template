@@ -164,7 +164,7 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
 - Opruimen stap 6 en Mergen stap 3: het endpoint tussen aanhalingstekens.
 - De slotstap noemt `template.repository` in plaats van `onderhoud.repository` (#807), ook in de cloudzin; de zin over
   `app:init` en de vaste upstream vervalt.
-- `AGENTS.md` (Werkafspraken, de regel over taakrelevante feiten), `docs/operations/agent-doorloop.md` ("Gewone commits,
+- `AGENTS.md` (Working agreements, de regel over taakrelevante feiten), `docs/operations/agent-doorloop.md` ("Gewone commits,
   pushes en PR-aanmaak in Claude Code") en `docs/ENVIRONMENT.md` ("Cloud: commit, push, PR en bewijs") verwijzen naar
   `node scripts/kit/feiten.mjs recepten`; `docs/ENVIRONMENT.md` zet het endpoint tussen aanhalingstekens.
 
