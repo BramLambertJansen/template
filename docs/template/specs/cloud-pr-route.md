@@ -176,7 +176,7 @@ reviewer toetst ze tegen Ontwerp punt 2.
 - Beschermde paden: `.claude/settings.json` (altijd vragen, besluit-PR; buiten de schrijfgrens van de sandbox, alleen via
   Edit in de hoofdsessie met akkoord), `boundaries.json`, `docs/framework.md` (voorReview), `AGENTS.md` en
   `docs/template/adr/**`. De eigenaar keurt de wijziging goed en merget.
-- `docs/ENVIRONMENT.md`, "Dagelijks werken binnen de Claude Code-sandbox": de zin "Geen nieuwe runneruitzondering" klopt
+- `docs/ENVIRONMENT.md`, "Daily work inside the Claude Code sandbox": de zin "Geen nieuwe runneruitzondering" klopt
   niet meer.
 - R-TOOL-02, R-ROLE-12 en R-SEC-09 in `docs/framework.md`, en de MCP-zin in `AGENTS.md`.
 - `git commit` buiten de sandbox voert de lefthook-hooks van de branch uit, buiten de sandbox, ook op de machine van de
