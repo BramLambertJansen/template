@@ -1,52 +1,53 @@
-# Formulieren, verversen, detailweergave en bulkacties
+# Forms, refreshing, detail view and bulk actions
 
-Vijf herbruikbare patronen voor formulieren, gegevensweergave en collecties, beschikbaar via `src/web/ui/index.ts`
-en met werkende voorbeelden op `/design-system`. Geen nieuwe API-route, permissie, migratie of dependency.
+Five reusable patterns for forms, data display and collections, available via `src/web/ui/index.ts`
+and with working examples on `/design-system`. No new API route, permission, migration or dependency.
 
-## Gedrag en hergebruik
+## Behaviour and reuse
 
-- `Form` krijgt optioneel `errorSummary`: een titel en geordende veldnamen/labels. `FormErrorSummary` gebruikt dezelfde
-  RHF-veldfouten als FormField, FormCheckboxField, FormRadioGroupField en FormComboboxField. Pas na een verzendpoging
-  verschijnt het overzicht; elke foutknop focust het geregistreerde veld. Een nieuwe mislukte verzendpoging focust het
-  overzicht; typen en blur stelen geen focus. Zonder deze optie blijft het bestaande formuliergedrag intact.
-  De overzichtfocus volgt de uitgestelde veldfocus van RHF; een unmount of gewijzigde foutselectie annuleert de timer.
-  Bij pointerbediening van de verzendknop houdt het veld tot de klik zijn focus: blurvalidatie mag de knop niet tussen
-  indrukken en loslaten verplaatsen. Pointerdown alleen verzendt niets; toetsenbordbediening blijft native.
-- `FormChanges` toont bij gewijzigde invoer een status en een wisactie die RHF terugzet naar de opgeslagen defaultValues.
-  Na wissen gaat focus naar het geregistreerde veld `focusOnDiscard`; tijdens verzenden is wissen uitgeschakeld.
-  De ouder roept na werkelijk opslagsucces `form.reset(savedValues)` aan;
-  de kit doet dat niet op basis van alleen een geslaagde klik. Geen autosave of opslag in de browser.
-- `UnsavedChangesGuard` koppelt een expliciete `when` aan TanStack Router en de bestaande ConfirmDialog. Bij intern
-  navigeren kan de gebruiker blijven of wijzigingen verwerpen en de oorspronkelijke navigatie voortzetten. Herladen/
-  sluiten gebruikt de native browserwaarschuwing. Bij `busy` mag de bevestiging geen lopende opslag onderbreken.
-  Mount de guard zolang het formulier bestaat; lokale annulering wordt in het detailrecept expliciet bevestigd.
-- `AsyncView` krijgt optioneel `refresh`: labels voor verversen en verouderde inhoud. Eerste laden/fout/leeg blijven
-  dezelfde takken. Achtergrondverversing behoudt dezelfde gemounte inhoud en toont een status. Na een netwerk-/serverfout
-  blijven gegevens met een waarschuwing en retry staan; ApiError met een 4xx-status verbergt de gegevens. Zonder optie
-  blijft de bestaande foutafhandeling gelden. Uitzondering: faalt alleen de volgende pagina van een oneindige lijst, dan
-  blijven de gegevens altijd staan, ook bij een 4xx en zonder `refresh` ([één main, fouten in een bevestiging en een
-  mislukte volgende pagina](ui-kit-correctheid.md), spec web-kit-correctheid). Skeletons vragen een concrete layout en vallen buiten deze eerste bouw.
-- `EditableSection` is een controlled detail-/bewerksectie: bestaande DescriptionList als samenvatting, bestaande Form
-  als editor. Openen focust de sectiekop; sluiten herstelt focus naar Bewerken als de editorfocus verloren is of op de
-  eigen kop staat, ook als een bevestigingsdialoog in dezelfde render sluit (dan na het sluiten). Een bewuste
-  focusverplaatsing naar een ander veld of control blijft behouden, ook vóór de uitgestelde focustimer afloopt.
-  De ouder beheert data, annuleren en opslaan. Het
-  catalogusrecept bewaart dezelfde route/searchparameters en demonstreert wissen, bevestigen en opslagsucces.
-  De bestaande teruglink gaat naar `/admin/accounts`; bij gewijzigde invoer blijft eerst de verlaatbevestiging gelden.
-- `BulkActions` bouwt voort op bestaande DataTable-selectie. De ouder levert aantal, samenvatting, acties en uitkomst.
-  Bij nul selectie en bij busy zijn wissen en acties uitgeschakeld; de status blijft gemount. De voorbeeldflow verwerkt
-  uitsluitend geselecteerde ids, behoudt mislukte ids voor opnieuw proberen en meldt succes/fouten apart. Select-all blijft
-  uitsluitend gelden voor geladen rijen; er is geen fictieve selectie van alle serverresultaten.
+- `Form` optionally gets `errorSummary`: a title and ordered field names/labels. `FormErrorSummary` uses the same
+  RHF field errors as FormField, FormCheckboxField, FormRadioGroupField and FormComboboxField. Only after a submit
+  attempt does the summary appear; every error button focuses the registered field. A new failed submit attempt
+  focuses the summary; typing and blur steal no focus. Without this option the existing form behaviour stays intact.
+  The summary focus follows the deferred field focus of RHF; an unmount or a changed error selection cancels the timer.
+  With pointer operation of the submit button the field keeps its focus until the click: blur validation may not move
+  the button between pressing and releasing. Pointerdown alone submits nothing; keyboard operation stays native.
+- `FormChanges` shows, on changed input, a status and a discard action that resets RHF to the saved defaultValues.
+  After discarding, focus goes to the registered field `focusOnDiscard`; while submitting, discarding is disabled.
+  The parent calls `form.reset(savedValues)` after actual save success;
+  the kit does not do that based on a successful click alone. No autosave or storage in the browser.
+- `UnsavedChangesGuard` links an explicit `when` to TanStack Router and the existing ConfirmDialog. On internal
+  navigation the user can stay or discard changes and continue the original navigation. Reloading/
+  closing uses the native browser warning. With `busy` the confirmation may not interrupt a running save.
+  Mount the guard as long as the form exists; local cancelling is confirmed explicitly in the detail recipe.
+- `AsyncView` optionally gets `refresh`: labels for refreshing and stale content. First load/error/empty stay
+  the same branches. Background refresh keeps the same mounted content and shows a status. After a network/server error
+  the data stays with a warning and retry; ApiError with a 4xx status hides the data. Without the option
+  the existing error handling still applies. Exception: if only the next page of an infinite list fails, the
+  data always stays, also on a 4xx and without `refresh` ([one main, errors in a confirmation and a failed next
+  page](ui-kit-correctheid.md), spec web-kit-correctheid). Skeletons need a concrete layout and are outside this first
+  build.
+- `EditableSection` is a controlled detail/edit section: existing DescriptionList as summary, existing Form
+  as editor. Opening focuses the section heading; closing restores focus to Bewerken if the editor focus is lost or on
+  its own heading, also when a confirmation dialog closes in the same render (then after the closing). A deliberate
+  focus move to another field or control is kept, also before the deferred focus timer runs out.
+  The parent manages data, cancelling and saving. The
+  catalogue recipe keeps the same route/search parameters and demonstrates discarding, confirming and save success.
+  The existing back link goes to `/admin/accounts`; with changed input the leave confirmation applies first.
+- `BulkActions` builds on the existing DataTable selection. The parent supplies count, summary, actions and outcome.
+  With zero selected and when busy, clearing and actions are disabled; the status stays mounted. The example flow
+  processes exclusively selected ids, keeps failed ids for a retry and reports successes/errors separately. Select-all
+  stays applying exclusively to loaded rows; there is no fictitious selection of all server results.
 
-Alle labels worden doorgegeven door de aanroeper. Voorbeeldteksten staan bij de voorbeelden; voorbeelden bevatten uitsluitend
-lokale data. Nieuwe componenten worden via de bestaande app-barrel geëxporteerd en krijgen bereikbare catalogusdoelen.
-Multiselect hoort bij een latere concrete app-behoefte. Stappenformulieren: `Wizard` ([stappenformulier](ui-stappenformulier.md));
-bestanden: de pagina `/bestanden` (`src/web/features/files/files-page.tsx`, [spec](template/specs/bestandsopslag.md)).
+All labels are passed by the caller. Example texts are next to the examples; examples contain exclusively
+local data. New components are exported via the existing app barrel and get reachable catalogue targets.
+Multiselect belongs to a later concrete app need. Step forms: `Wizard` ([step form](ui-stappenformulier.md));
+files: the page `/bestanden` (`src/web/features/files/files-page.tsx`, [spec](template/specs/bestandsopslag.md)).
 
-## Validatie
+## Validation
 
-Nieuwe unit-tests naast de code behandelen foutfocus/veldlinks/reset, dirty-state/busy, router annuleren/doorgaan,
-refetch met succes/fout/toegangsverlies, controlled detailfocus en nul/busy/gedeeltelijke bulkuitkomsten. Echte-stack-e2e
-in `e2e/ui-ux-patterns.spec.ts` behandelt de gecombineerde catalogusflows, keyboard/focus, mobiel/desktop, CSP en axe.
-Bestaande tests blijven ongewijzigd. Uitgevoerde checks en beperkingen worden in de oplevering vermeld; testbestanden
-alleen zijn geen bouwbewijs.
+New unit tests next to the code cover error focus/field links/reset, dirty state/busy, router cancel/continue,
+refetch with success/error/loss of access, controlled detail focus and zero/busy/partial bulk outcomes. Real-stack e2e
+in `e2e/ui-ux-patterns.spec.ts` covers the combined catalogue flows, keyboard/focus, mobile/desktop, CSP and axe.
+Existing tests stay unchanged. Checks run and limitations are reported when the work is shipped; test files
+alone are no build evidence.
