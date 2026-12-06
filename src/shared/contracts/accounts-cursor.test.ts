@@ -19,7 +19,7 @@ test('het budget van de accountsleutel past binnen MAX_CURSOR_LENGTH', () => {
   expect(maxCursorLength([longestSort, MAX_NAME_LENGTH, MAX_ID_LENGTH])).toBeLessThanOrEqual(MAX_CURSOR_LENGTH);
 });
 
-describe.each(['naam-az', 'naam-za'] as const)('lijstpagina/AC-9: roundtrip bij %s', (sort) => {
+describe.each(['name-asc', 'name-desc'] as const)('lijstpagina/AC-9: roundtrip bij %s', (sort) => {
   test.each(WORST)('naam van maximale lengte uit %j', (char) => {
     const naam = fill(char, MAX_NAME_LENGTH);
     const cursor = encodeCursor([sort, naam, 'i'.repeat(MAX_ID_LENGTH)]);
@@ -30,9 +30,9 @@ describe.each(['naam-az', 'naam-za'] as const)('lijstpagina/AC-9: roundtrip bij 
 
 test('de reproductie uit #411 geeft overal true', () => {
   const naam = 'a' + '\u0001'.repeat(98) + 'b';
-  const cursor = encodeCursor(['naam-az', naam, 'a'.repeat(32)]);
+  const cursor = encodeCursor(['name-asc', naam, 'a'.repeat(32)]);
 
   expect(renameInput.safeParse({ name: naam }).success).toBe(true);
   expect(inviteInput.safeParse({ naam, email: 'fixture@example.test', rol: 'user' }).success).toBe(true);
-  expect(accountsSearch.api.safeParse({ sort: 'naam-az', cursor }).success).toBe(true);
+  expect(accountsSearch.api.safeParse({ sort: 'name-asc', cursor }).success).toBe(true);
 });

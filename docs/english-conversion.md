@@ -299,11 +299,12 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 - [x] `src/shared/contracts/me.ts` (one PR, regression tests): the seven fields, spec eigen-account AC-15,
       `test/api/me-english-fields.int.test.ts`.
-- [ ] Sort values in `src/shared/contracts/accounts.ts` and `src/api/routes/accounts.ts` (one PR, regression tests).
+- [x] Sort values in `src/shared/contracts/accounts.ts` and `src/api/routes/accounts.ts` (one PR, regression tests):
+      `newest|oldest|name-asc|name-desc`, spec lijstpagina AC-24 and AC-7, `test/api/accounts-english-sorts.int.test.ts`.
 - [ ] The remaining Dutch contract names, out of scope for the two items above (owner, 2026-12-06): `stap: oud|nieuw` and the
       path `/me/email/bevestigen` in `me.ts`; `exportKern` in `me.ts` (follows `app.export_me()`, so with the Database track); in
       `accounts.ts` the filters `rol`, `status` and their values, the fields of `accountItem` and `inviteInput`; `FILE_SORTS`
-      `nieuwste` in `files.ts`; the dev route `/api/dev/login-as { rol }` (`src/core/api/http/create-app.ts`). Glossary
+      `nieuwste` in `files.ts`, the sorts `nieuwste`/`oudste` of the `new:resource` templates and of spec beheeroverzichten; the dev route `/api/dev/login-as { rol }` (`src/core/api/http/create-app.ts`). Glossary
       rows first.
 
 ### Database
