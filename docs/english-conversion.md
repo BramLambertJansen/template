@@ -182,7 +182,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
       `ontwerp-overnemen`, `security-review` and `spec` (`test/docs/rulebook-english.test.ts`,
       `test/rails/security-review-skill.test.ts`).
-- [x] Deel G: the skill `opleveren` (`test/rails/opleveren-skill.test.ts`, `test/docs/rulebook-english.test.ts`).
+- [ ] Deel G: the skill `opleveren`.
 
 ### R-id rename
 
