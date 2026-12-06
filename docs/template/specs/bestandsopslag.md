@@ -433,7 +433,7 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
   scherm toe aan elke app, die zonder adapter inert zijn (`STORAGE_UNAVAILABLE`, geen env, geen taak); (2) provider-ADR en
   dependencygoedkeuring horen bij de app, niet bij de template; (3) "opruimen van verweesde bestanden" dekt objecten met een rij (wachtrij
   en bewaarcatalogus), niet een afstemming van objecten zonder rij (zie "Buiten scope").
-- **Overige docs** in de bouw-PR's: `docs/gouden-pad.md` (sectie "Bestanden", OV-12), een runbook voor een app-adapter (CORS, conditionele
+- **Overige docs** in de bouw-PR's: `docs/gouden-pad.md` (sectie "Files", OV-12), een runbook voor een app-adapter (CORS, conditionele
   writes, levenscyclus, regio), `CHANGELOG.md` met "Bij een update".
 
 ## Buiten scope
@@ -485,7 +485,7 @@ OV-17, OV-18 en de dev-route buiten CSRF en `bodyLimit`; na de tweede OV-19, OV-
   geven ze `STORAGE_UNAVAILABLE` (AC-21); een app zonder bestanden verwijdert de feature.
 - **OV-10 ✅ besloten** — Een admin ziet en verwijdert geen bestanden van anderen; alleen accountverwijdering ruimt ze op (AC-28).
 - **OV-11 ✅ besloten** — Bestandskiezer als variant van `Input` (`type="file"`); geen nieuw component, geen drag-and-drop.
-- **OV-12 ✅ besloten** — Nu een sectie "Bestanden" in `docs/gouden-pad.md` die naar `/bestanden` als voorbeeld wijst, plus hoe een app een
+- **OV-12 ✅ besloten** — Nu een sectie "Files" in `docs/gouden-pad.md` die naar `/bestanden` als voorbeeld wijst, plus hoe een app een
   bestand aan een eigen resource koppelt (kolom `file_id` met foreign key en eigenaarcontrole); een generatoroptie pas als een tweede app
   dat patroon nodig heeft (framework §1, P1), onder ST-06.
 - **OV-13 ✅ besloten** — Rate-limitcategorie `schrijven` voor `POST /api/files`, `complete` en `DELETE`; `lezen` voor de lijst en `download`.

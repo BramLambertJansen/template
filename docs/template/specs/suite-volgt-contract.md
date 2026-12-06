@@ -199,7 +199,7 @@ vragen, staat met de hand in de suite (geen afleiding uit `permissions.ts`, `che
   `voeg '<rol>' toe aan PERMISSIE_ORACLE['app.use'] en aan elke permissie die de rol krijgt (test/security/fixtures.ts)`. Zo
   faalt een vergeten oracle-regel vóór AC-4 de handler van een `app.use`-route bereikt.
 - **Wat een app nog met de hand doet.** De rol in de oracle bij `app.use` en bij elke permissie die hij krijgt, en een beheerrol
-  in `MFA_ROLLEN`. Het gouden pad (`docs/gouden-pad.md`, "Een rol toevoegen of weghalen", stap 5) zegt dat in plaats van "een
+  in `MFA_ROLLEN`. Het gouden pad (`docs/gouden-pad.md`, "Adding or removing a role", stap 5) zegt dat in plaats van "een
   actorsoort".
 
 ## Hergebruik en UX
@@ -386,7 +386,7 @@ Ontwerp 7 (#719, C-2), ook risicowerk (securitysuite): tester eerst, developer, 
 - Docs: spec `security-suite` (de fixturetabel onder "Rollen en wie wat ziet" noemt de soorten uit het register; AC-4 en AC-5
   zeggen "een beheerrol" in plaats van `admin`; de rij `docs/template/specs/security-suite.md:188` ("de rolmatrix itereert over
   `ROLES` … zonder wijziging") wordt herschreven: soorten uit `roles.names`, de rol met de hand in `PERMISSIE_ORACLE` en, als
-  beheerrol, in `MFA_ROLLEN`), `docs/gouden-pad.md` ("Een rol toevoegen of weghalen", stap 5: de rol in `PERMISSIE_ORACLE` bij
+  beheerrol, in `MFA_ROLLEN`), `docs/gouden-pad.md` ("Adding or removing a role", stap 5: de rol in `PERMISSIE_ORACLE` bij
   `app.use` en bij elke permissie die hij krijgt, een beheerrol ook in `MFA_ROLLEN`; geen actorsoort meer),
   `docs/template-changelog.md` onder `[Unreleased]` (door de hoofdsessie).
 

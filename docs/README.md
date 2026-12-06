@@ -1,51 +1,51 @@
-# Documentatie
+# Documentation
 
-Deze template is bedoeld om webapps met code-agents te bouwen. De documentatie helpt jou en de agents een app te starten, wijzigingen te bouwen en de gedeelde basis te onderhouden.
+This template is meant for building web apps with coding agents. The documentation helps you and the agents start an app, build changes and maintain the shared foundation.
 
-## Waar begin je?
+## Where do you start?
 
-| Je wilt… | Lees |
+| You want to… | Read |
 |---|---|
-| Begrijpen wat de template bevat | [README](../README.md) |
-| De lokale omgeving starten | [Lokaal draaien](../README.md#lokaal-draaien) |
-| Een cloudomgeving voor Claude Code inrichten of herstellen | [Cloudomgeving](ENVIRONMENT.md) |
-| Een nieuwe app laten aanmaken | [Startinstructie voor coding agents](../START-NIEUWE-APP.md) → [setup-playbook](nieuwe-app.md); de startinstructie beschrijft de volgorde, het playbook de uitvoering |
-| De template met een echte app beproeven | [ST-09 praktijkproef](operations/st-09-praktijkproef.md): generiek protocol; appkeuze, appdata en resultaten blijven in de aparte app-repo |
-| Een feature bouwen | Hergebruik een passende [app-spec](specs/) of [template-spec](template/specs/); past er geen, begin dan met het [spec-sjabloon](specs/_template.md) of de [mini-spec](specs/_mini.md). De [werkstraat](framework.md#8-workflow) geeft de volgorde van spec-review, tests en implementatie. Het gouden pad geeft [voorbeeldbestanden per laag](gouden-pad.md#stappen). |
-| Een resource met een eigenaar per rij bouwen | De [resourcegenerator](gouden-pad.md#begin-met-pnpm-newresource-naam) maakt bij een ontbrekende spec het skelet en bij een goedgekeurde spec de basiscode. |
-| Een koppeling met een externe dienst bouwen | Skill `nieuwe-koppeling`; [Gouden pad](gouden-pad.md#koppeling-met-een-externe-dienst) |
-| UI-componenten vinden en uitproberen | [UI-catalogus](design-system-catalogue.md) |
-| Een ontwerp of huisstijl overnemen | Skill `ontwerp-overnemen`; mappingdocumenten in [ontwerp/](ontwerp/_template.md) |
-| Tabellen, tabs, galerijen en filters gebruiken | [Gegevensweergave en navigatie](ui-data-display.md) |
-| Een formulier over meerdere stappen verdelen | [Stappenformulier](ui-stappenformulier.md) |
-| Een tijdstip relatief tonen ("3 minuten geleden") | [Relatieve tijd](ui-relative-time.md) |
-| Een foutreferentie voor support tonen | [Foutreferentie](ui-error-reference.md) |
-| Weten wat de app doet als het netwerk wegvalt of bij afdrukken | [Offline-melding en afdrukken](offline-en-print.md) |
-| De architectuur of regels begrijpen | [Framework](framework.md) |
-| Een PR beoordelen | [Definition of Done](dod.md) |
-| Controles uitvoeren en CI-resultaten verzamelen | [Agentdoorloop met bewijs](operations/agent-doorloop.md#ontwikkelen-en-runnerchecks) |
-| Weten hoe de tests parallel draaien | [Testuitvoering](operations/testuitvoering.md) |
-| Weten wat nog ontbreekt | [Roadmap](roadmap.md) |
+| Understand what the template contains | [README](../README.md) |
+| Start the local environment | [Running locally](../README.md#lokaal-draaien) |
+| Set up or repair a cloud environment for Claude Code | [Cloud environment](ENVIRONMENT.md) |
+| Have a new app created | [Start instruction for coding agents](../START-NIEUWE-APP.md) → [setup playbook](nieuwe-app.md); the start instruction describes the order, the playbook the execution |
+| Try out the template with a real app | [ST-09 field trial](operations/st-09-praktijkproef.md): a generic protocol; the choice of app, the app data and the results stay in the separate app repo |
+| Build a feature | Reuse a fitting [app spec](specs/) or [template spec](template/specs/); if none fits, start with the [spec template](specs/_template.md) or the [mini spec](specs/_mini.md). The [workflow](framework.md#8-workflow) gives the order of spec review, tests and implementation. The golden path gives [example files per layer](gouden-pad.md#steps). |
+| Build a resource with an owner per row | The [resource generator](gouden-pad.md#start-with-pnpm-newresource-naam) creates the skeleton when the spec is missing and the base code when the spec is approved. |
+| Build an integration with an external service | Skill `nieuwe-koppeling`; [Golden path](gouden-pad.md#integration-with-an-external-service) |
+| Find and try out UI components | [UI catalogue](design-system-catalogue.md) |
+| Adopt a design or house style | Skill `ontwerp-overnemen`; mapping documents in [ontwerp/](ontwerp/_template.md) |
+| Use tables, tabs, galleries and filters | [Data display and navigation](ui-data-display.md) |
+| Split a form over several steps | [Step form](ui-stappenformulier.md) |
+| Show a point in time relatively ("3 minuten geleden") | [Relative time](ui-relative-time.md) |
+| Show an error reference for support | [Error reference](ui-error-reference.md) |
+| Know what the app does when the network drops or when printing | [Offline notice and printing](offline-en-print.md) |
+| Understand the architecture or the rules | [Framework](framework.md) |
+| Review a PR | [Definition of Done](dod.md) |
+| Run checks and collect CI results | [Agent procedure with evidence](operations/agent-doorloop.md#ontwikkelen-en-runnerchecks) |
+| Know how the tests run in parallel | [Test execution](operations/testuitvoering.md) |
+| Know what is still missing | [Roadmap](roadmap.md) |
 | Follow the conversion of the repository to English, or look up a Dutch term | [English conversion](english-conversion.md), [glossary](glossary.md) |
-| Weten wat een template-update verandert | [Wijzigingen van de template](template-changelog.md) |
-| Weten welke templateversie een server draait | `GET /api/health` geeft `version` en, met `BUILD_SHA` in de image, `build` (`src/core/shared/template-version.ts`) |
-| Een beheerder aanmaken of herstellen | [Beheerdersrunbook](operations/eerste-admin.md) |
-| Weten waarom een core-onderdeel zich zo gedraagt | [Loginregistratie en MFA](operations/loginregistratie.md), [focus van het foutenoverzicht](operations/formulierfocus.md), [datumkiezer](operations/datumkiezer.md), [foutlogging van idle databaseverbindingen](operations/databasefoutlogging.md) |
+| Know what a template update changes | [Template changes](template-changelog.md) |
+| Know which template version a server runs | `GET /api/health` returns `version` and, with `BUILD_SHA` in the image, `build` (`src/core/shared/template-version.ts`) |
+| Create or recover an administrator | [Administrator runbook](operations/eerste-admin.md) |
+| Know why a core part behaves the way it does | [Login logging and MFA](operations/loginregistratie.md), [focus of the error summary](operations/formulierfocus.md), [date picker](operations/datumkiezer.md), [error logging of idle database connections](operations/databasefoutlogging.md) |
 
-## Afspraken en achtergrond
+## Agreements and background
 
-Architectuurbesluiten staan in [template/adr/](template/adr/) en voor een app in [adr/](adr/). Een besluit of spec met status `voorstel` beschrijft voorgenomen werk en is nog geen toestemming om te bouwen. De agentdoorloop beschrijft [de scope van core-UI in de template](operations/agent-doorloop.md#routes-en-mini-spec-adr-0046) en [hoe je goedkeuring en bouwstatus vaststelt](operations/agent-doorloop.md#pr-en-statussen-afronden).
+Architecture decisions are in [template/adr/](template/adr/) and, for an app, in [adr/](adr/). A decision or spec with status `voorstel` describes intended work and is not yet permission to build. The agent procedure describes [the scope of core UI in the template](operations/agent-doorloop.md#routes-en-mini-spec-adr-0046) and [how you establish approval and build status](operations/agent-doorloop.md#pr-en-statussen-afronden).
 
-In [reviews/](reviews/) vind je eerdere bevindingen en hun afhandeling. Verschilt een oude review van de huidige afspraak in het framework, een besluit of een spec, raadpleeg dan de wijzigingsgeschiedenis.
+In [reviews/](reviews/) you find earlier findings and how they were handled. If an old review differs from the current rule in the framework, a decision or a spec, consult the change history.
 
-## Werken met agents
+## Working with agents
 
-[AGENTS.md](../AGENTS.md) is het startpunt voor elke code-agent. Voor Claude Code komen daar [CLAUDE.md](../CLAUDE.md) en de regels, skills, rollen en hooks onder `.claude/` bij. Andere runtimes voeren die hooks niet automatisch uit. Bij verschil geldt het [framework](framework.md) (R-DOC-03).
+[AGENTS.md](../AGENTS.md) is the starting point for every coding agent. For Claude Code, [CLAUDE.md](../CLAUDE.md) and the rules, skills, roles and hooks under `.claude/` come on top of that. Other runtimes do not run those hooks automatically. In case of a difference the [framework](framework.md) applies (R-DOC-03).
 
-Lees de spec van de feature die je bouwt of reviewt. Raadpleeg de [README](../README.md), deze leeswijzer, besluiten en reviews alleen als je taak erom vraagt (R-DOC-05). Een besluit legt het waarom vast. De eigenaar beoordeelt voorstellen en wijzigingen volgens de besluitroute van het framework.
+Read the spec of the feature you build or review. Consult the [README](../README.md), this reading guide, decisions and reviews only when your task calls for it (R-DOC-05). A decision records the why. The owner assesses proposals and changes along the decision route of the framework.
 
-## Documentatie onderhouden
+## Maintaining the documentation
 
-Beschrijf de huidige werking in concreet Nederlands: wat een onderdeel doet en wat de lezer moet doen, zonder reclamewoorden of lege formuleringen. Een technische term mag blijven als hij nodig is om de code te begrijpen. Gepland werk hoort op de roadmap, keuzes met hun reden en gevolgen in besluiten, en wijzigingen voor appbouwers in de changelog.
+Describe how things currently work in concrete English: what a part does and what the reader must do, without marketing words or empty phrases. A technical term may stay if it is needed to understand the code. Planned work belongs on the roadmap, choices with their reason and consequences in decisions, and changes for app builders in the changelog.
 
-Zet agentprocedures bij de ontwikkelinstructies. Noem de regel, het commando en de verwachte uitkomst. Bewaar voorbeelden, randgevallen, valkuilen, herstelstappen, overdrachtsinformatie en de reden achter beperkingen waar de bouwer ze nodig heeft. Houd ze vindbaar vanuit de leeswijzer of de agentinstructies. Controleer bij inkorten of lessen uit reviews en overleg behouden blijven, ook voor agents die een instructie afzonderlijk laden. Bij twijfel blijft de informatie staan.
+Put agent procedures with the development instructions. Name the rule, the command and the expected outcome. Keep examples, edge cases, pitfalls, recovery steps, information for whoever takes over the work and the reason behind limitations where the builder needs them. Keep them findable from the reading guide or the agent instructions. When shortening, check that lessons from reviews and discussions are kept, also for agents that load an instruction on its own. When in doubt, the information stays.

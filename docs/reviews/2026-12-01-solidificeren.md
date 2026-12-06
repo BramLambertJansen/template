@@ -1,5 +1,17 @@
 # Template en framework solidificeren: waar agents gokken
 
+## Summary (English)
+
+Review document, dated 2026-12-01 on `main` `55340f9`, on where agents have to guess in the template and the framework;
+it is no spec or ADR and gives no mandate. Eight read-only reviewers, each with a separate cross-checker, kept 82 of 84
+findings. The code is healthy at its core: the guessing comes mostly from drift between places that repeat the same norm
+and from prose that promises a gate that does not (fully) exist, with one real security gap in the database invariants.
+It groups the findings into seven themes and 17 work packages with a route and an order. Owner decisions on 2026-12-01:
+spec status in an app stays an owner decision, checked by `pr:merge`; a heading that does not apply gets `n.v.t. — reden`;
+no separate tester outside risk work; only the agent `reviewer` counts as review; `build` stays in CI only; and DataTable
+with `loadMore` becomes the standard list pattern. The appendix lists all findings; the full detail is in
+`2026-12-01-solidificeren-bevindingen.md`. The Dutch text below is the original, kept unchanged.
+
 Datum: 1 december 2026. Basis: `main` `55340f9`. Soort: reviewdocument, geen spec of ADR; geeft geen mandaat.
 Vraag van de eigenaar: het template en framework solidificeren en stabiliseren, zodat agents zo min mogelijk hoeven te
 gokken, zowel in de code als in het agentwerk.

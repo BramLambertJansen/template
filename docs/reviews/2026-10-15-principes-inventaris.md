@@ -1,5 +1,16 @@
 # Inventaris tegen de principes P1–P7 (2026-10-15)
 
+## Summary (English)
+
+Inventory, dated 2026-10-15 on `origin/main` `01cca15`, of the roadmap and docs against principles P1 to P7: step 1 of
+the assignment on autonomy without loss of quality, and the first part of the cleanup inventory that ST-14 asks for. It
+lists duplicate and dated roadmap items, extension work to park until the trial app, and other docs, each with a proposed
+action; it deletes nothing. The owner decided on 2026-10-15: fold the ST items into the phase items and drop the dated
+status prose; park the extension items, except two toast accessibility bugs and ADR 0031 PR 2, which go to the `Volgende`
+list; park `ui-data-display` until the trial app; supersede ADR 0023 by ADR 0029; and never delete ADRs. Category C stays
+a proposal, and each change to a protected path from it needs its own approval. The Dutch text below is the original,
+kept unchanged.
+
 Stap 1 van de opdracht "autonomie zonder kwaliteitsverlies", gecontroleerd op `origin/main` `01cca15`. Dit is ook de
 eerste deel van de opruiminventaris die ST-14 vraagt (`docs/roadmap.md:524`): roadmap en documentatie. Codecommentaar, gebruikers- en mailteksten, scripts en GitHub-templates (`docs/roadmap.md:524-527`) zijn hier niet geïnventariseerd; die blijven open onder ST-14. Deze PR verwijdert niets. Elk voorstel
 is een voorstel; de kolom **Besluit** vult de eigenaar in.
