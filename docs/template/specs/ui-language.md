@@ -89,15 +89,17 @@ No new component and no visual change. Design of the sets:
    catches that at runtime (`fn.length`). No cast (R-CODE-04).
 4. **Core reads through the provider.** `UiLanguageProvider` (`src/core/web/ui/ui-language.tsx`, nieuw) takes
    `language` and gives `useUiTexts()`, `useFormat()` and `useUiLanguage()`; its default context is English. Core
-   components that today import `uiTexts` as a default prop (`dialog.tsx:76`, `copy-button.tsx:15-17` and the others,
-   26 files) read `useUiTexts()` instead; the props that let an app replace a word stay. `ErrorTextsProvider`
+   components that today import `uiTexts` as a default prop (`dialog.tsx:76`, `copy-button.tsx:15-17` and the others:
+   25 component files, plus `themeOptions` below) read `useUiTexts()` instead; the props that let an app replace a word stay. `ErrorTextsProvider`
    stays; the app passes `errorTexts` of its language. `toLocaleLowerCase('nl')` in `combobox.tsx:68-69` uses
    `useUiLanguage()`. Code outside React that reads a core text gets it as an argument: `themeOptions` in
    `src/core/web/lib/theme.ts:65-67` (`uiTexts.defaultAppTheme`) takes the texts from its caller.
 5. **Format.** `src/core/web/lib/format.ts` gets `createFormat(language)` with the same functions as today's `format`
    (`format.ts:63`), locale `en-GB` or `nl-NL`, `EUR` and `Europe/Amsterdam` fixed; `useFormat()` returns the one for the
    provider's language. The 6 production files that import `format` (`relative-time.tsx`, `files-page.tsx`,
-   `upload-dialog.tsx`, `account-row.tsx`, `sessions-section.tsx`, `display-basics-examples.tsx`) move to the hook.
+   `upload-dialog.tsx`, `account-row.tsx`, `sessions-section.tsx`, `display-basics-examples.tsx`) move to the hook, and
+   so does the generator template `scripts/kit/templates/page.tsx.tmpl:3`, `:31` (`format.dateTime` in a column), in
+   deel A.
 6. **App picks by constant.** `src/web/copy/ui.ts` exports `copy = sets[APP_LANGUAGE]` (and so on for every app
    module); `src/web/main.tsx` wraps the tree in `UiLanguageProvider language={APP_LANGUAGE}` and sets
    `document.documentElement.lang = APP_LANGUAGE` before the first render; `src/web/index.html` gets `lang="en"`.
@@ -141,9 +143,11 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   and the app invitation with subject and body from the set of that language, and the mail HTML has `<html lang>` of that
   language; no Dutch set text appears in an English mail and the other way round. Toets:
   `src/core/api/mail/mail-language.test.ts` (nieuw)
-- **ui-language/AC-6** — With `APP_LANGUAGE` `'en'`, the login schema rejects an empty e-mail with the English message of
-  `src/shared/copy/validation.en.ts`; with the constant mocked to `'nl'`, with the Dutch message; the password-repeat
-  refine gives the message of the same set. Toets: `src/shared/schemas/validation-language.test.ts` (nieuw)
+- **ui-language/AC-6** — With `APP_LANGUAGE` mocked to `'en'` the login schema rejects an empty e-mail with the English
+  message of `src/shared/copy/validation.en.ts`, and with it mocked to `'nl'` with the Dutch message of
+  `src/shared/copy/validation.nl.ts` (each case `vi.doMock` of `src/shared/app.ts` after `vi.resetModules()` and a
+  dynamic import, so neither case reads the app's real constant); the password-repeat refine gives the message of the
+  same set. Toets: `src/shared/schemas/validation-language.test.ts` (nieuw)
 - **ui-language/AC-7** — Dutch smoke test: with `APP_LANGUAGE` mocked to `'nl'` by a hoisted `vi.mock` of
   `src/shared/app.ts` in the test file (so `copy` and the zod schemas load Dutch) and the screens wrapped in
   `UiLanguageProvider language="nl"` (as `main.tsx` does, which tests do not render), the login screen, the accounts list,
