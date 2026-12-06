@@ -128,29 +128,47 @@ function plannedReadme(readme: string): string {
   return changes.find((change) => change.pad === 'README.md')?.inhoud ?? '';
 }
 
+// In an app (check:new-resource runs this suite after app:init) README.md is the app's own: renamed, with the English
+// origin line and without the setup section. Each test then asserts that app form instead of the template form.
+const gates: unknown = JSON.parse(read('.claude/gates.json'));
+const IS_TEMPLATE = typeof gates === 'object' && gates !== null && 'onderhoud' in gates;
+const SETUP_HEADING = '## Starting a new app';
+
 describe('english-conversion-docs/AC-24: README.md', () => {
   test('english-conversion-docs/AC-24: README.md starts with `# App-template`, an empty line and a Foundation line', () => {
     const head = lines('README.md');
-    expect(head[0]).toBe('# App-template');
     expect(head[1]).toBe('');
-    expect(head[2]?.startsWith('Foundation')).toBe(true);
+    if (IS_TEMPLATE) {
+      expect(head[0]).toBe('# App-template');
+      expect(head[2]?.startsWith('Foundation')).toBe(true);
+    } else {
+      expect(head[0]?.startsWith('# ')).toBe(true);
+      expect(head[2]?.startsWith('Built on [')).toBe(true);
+    }
   });
 
   test('english-conversion-docs/AC-24: README.md holds the English headings and no Dutch setup heading', () => {
-    expect(missing(README_HEADINGS, read('README.md'))).toEqual([]);
+    const expected = IS_TEMPLATE ? README_HEADINGS : README_HEADINGS.filter((heading) => heading !== SETUP_HEADING);
+    expect(missing(expected, read('README.md'))).toEqual([]);
     expect(lines('README.md')).not.toContain('## Nieuwe app starten');
   });
 
   test('english-conversion-docs/AC-24: app:init removes the setup section and keeps the section after it', () => {
-    expect(lines('README.md')).toContain('## Starting a new app');
+    if (!IS_TEMPLATE) {
+      expect(lines('README.md'), 'app:init removed the setup section').not.toContain(SETUP_HEADING);
+      return;
+    }
+    expect(lines('README.md')).toContain(SETUP_HEADING);
     const planned = plannedReadme(`${read('README.md').trimEnd()}\n\n## Appended section\n\nKept.\n`);
-    expect(planned.split('\n')).not.toContain('## Starting a new app');
+    expect(planned.split('\n')).not.toContain(SETUP_HEADING);
     expect(planned.split('\n')).toContain('## Appended section');
     expect(planned.startsWith('# Setup docs app\n')).toBe(true);
+    expect(planned.split('\n')[2]?.startsWith('Built on [')).toBe(true);
   });
 
   test('english-conversion-docs/AC-24: the README link into START-NIEUWE-APP.md resolves to the English heading', () => {
-    expect(read('README.md')).toContain('](START-NIEUWE-APP.md#supported-operating-systems)');
+    // In an app the link sat in the removed setup section; the heading order of the start guide holds in both.
+    if (IS_TEMPLATE) expect(read('README.md')).toContain('](START-NIEUWE-APP.md#supported-operating-systems)');
     const start = lines('START-NIEUWE-APP.md');
     const os = start.indexOf('## Supported operating systems');
     const session = start.indexOf('## First agent session');

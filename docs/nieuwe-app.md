@@ -555,7 +555,7 @@ Later in the app the same thing is called `pnpm app:init`. The script (`scripts/
 | File | Change |
 |---|---|
 | `package.json` | `"name": "app-template"` → `"name": "<slug>"` (the rest untouched) |
-| `README.md` | Heading `# App-template` → `# <App-naam>`; first paragraph → origin sentence `Gebouwd op [<repo>](https://github.com/<repo>).`, with `<repo>` = `template.repository` from `.claude/gates.json`; remove the section **Starting a new app** (applies only to the template); the rest stays |
+| `README.md` | Heading `# App-template` → `# <App-naam>`; first paragraph → origin sentence `Built on [<repo>](https://github.com/<repo>).`, with `<repo>` = `template.repository` from `.claude/gates.json`; remove the section **Starting a new app** (applies only to the template); the rest stays |
 | `docs/nieuwe-app.md` | Nothing — leave it in place. Removing it gives a conflict on every template update |
 | `CHANGELOG.md` | Rewritten: the file belongs to the app. Heading, `## [Unreleased]` and one line: `- Gestart vanaf template v<versie> (<sha>).` The version comes from `src/core/shared/template-version.ts`; if that file is missing, the script stops |
 | `docs/template-changelog.md` | Nothing — leave it in place. It holds the changes of the template; a template update keeps it up to date |
