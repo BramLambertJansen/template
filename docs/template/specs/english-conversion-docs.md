@@ -370,7 +370,7 @@ Deel O to W — the other docs
   with the English task cells and its commands and placeholders (`<nr>`, `<run-id>`, `<job-id>`, `<volledige-sha>`,
   `<zoekwoord>`) unchanged, the cloud paragraph still names `mcp__github__create_pull_request`, the headings
   "Migratie in de cloud" and "Metingen lezen" stay Dutch (D14), and each file has a verbatim file; each changed heading
-  or key-word assertion is red on the Dutch base. Test: `test/docs/english-docs-operations-o.test.ts` (new),
+  or key-word assertion is red on the Dutch base. Test: `test/docs/english-docs-operations-o.test.ts`,
   `test/rails/review-checklists.test.ts`, `test/rails/check-docs-recept-rolhek.test.ts`,
   `test/docs/cloud-pr-route.test.ts`
 - **english-conversion-docs/AC-17** — Given the other `docs/operations/*.md` at the head, when the tests run, then the
