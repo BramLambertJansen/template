@@ -3,11 +3,11 @@
 Status: voorgesteld
 
 Herziet [0116](0116-english-as-repository-language.md) point 8 (how the column is renamed: in place in the expand
-migration, not with two columns side by side). Thresholds: risk class A2 (R-WERK-06: a migration that changes existing
-rows of `app.roles`, the roles model behind RLS and the last-admin rule, and 22 `security definer` functions) and risk
+migration, not with two columns side by side). Thresholds: risk class A2 (R-WERK-06: a migration on the existing table
+`app.roles` (a column rename, no row changes), the roles model behind RLS and the last-admin rule, and 22 `security definer` functions) and risk
 class A4 (point 8 of an accepted ADR changes). Trigger: plan [`docs/english-conversion.md`](../../english-conversion.md),
-section "Database"; owner decisions of 2026-12-06 (the column is renamed in place with wrappers for the old function
-names; the TypeScript flag `beheer` waits for phase 7). The merge by the owner is the decision. Spec:
+section "Database"; owner decisions of 2026-12-06 (the column is renamed in place with a wrapper for the old function
+name `has_counted_beheer`; the TypeScript flag `beheer` waits for phase 7). The merge by the owner is the decision. Spec:
 [`english-conversion-database`](../specs/english-conversion-database.md).
 
 ## Context

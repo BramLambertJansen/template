@@ -69,7 +69,7 @@ Messages (snapshot line at `d6eeb06`, SQLSTATE unchanged):
 | `app.claim_file_deletions(…)` | 194 | `minimale leeftijd buiten 0 … 900 seconden` | `minimum age outside 0 … 900 seconds` | 22023 |
 | `app.claim_mail(…)` | 227 | `ongeldige parameter` | `invalid parameter` | 22023 |
 | `app.claim_one_time_use(…)` | 272 | `ongeldige sleutel` | `invalid key` | 22023 |
-| `app.claim_one_time_use(…)` | 275 | `ongeldige geldigheid` | `invalid validity` | 22023 |
+| `app.claim_one_time_use(…)` | 275 | `ongeldige geldigheid` | `invalid ttl` | 22023 |
 | `app.consume_rate_limit(…)` | 309 | `ongeldige rate limit` | `invalid rate limit` | 22023 |
 | `app.enqueue_mail(…)` | 416 | `onbekende mailsoort` | `unknown mail kind` | 22023 |
 | `app.integration_enabled(…)` | 567 | `ongeldige koppelingsnaam` | `invalid integration name` | 22023 |
@@ -143,15 +143,21 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
   `user`, and `app.register_role('eigenaar', false)` while only `eigenaar` has countable holders, each fail with
   `P0001`, message `LAST_ADMIN` and detail `The last admin cannot be removed.`, and roll back. Toets:
   `test/auth/english-database.int.test.ts` (nieuw)
-- **english-conversion-database/AC-6** — `translateDatabaseError` returns a `P0001` error with message
-  `register role baas first` unchanged (no `AppError`), and still turns `LAST_ADMIN` into the code `LAST_ADMIN`. Toets:
-  `src/core/api/errors.test.ts`
-- **english-conversion-database/AC-7** — After deel A no tracked file outside `db/migrations/` (committed files and
-  the deel A migration), `docs/reviews/`, `docs/roadmap-archief.md`, `CHANGELOG.md`, `docs/template-changelog.md`,
-  `docs/glossary.md`, `.kit/rename-map.json`, this spec and ADR 0116/0117 names `roles_keep_one_beheer`, the SQL column
-  `beheer` of `app.roles` (`ro.beheer`, `r.beheer`, `select beheer`, `select name, beheer`, `roles (name, beheer)`) or a
-  Dutch message of the table; `has_counted_beheer` occurs only in the AC-3 test and `db/tests/functies.sql`. Toets:
-  `test/db/english-database-consumers.test.ts` (nieuw)
+- **english-conversion-database/AC-6** — After deel A, calling a function with input that hits a translated statement
+  raises the English message with the unchanged SQLSTATE, one per SQLSTATE: `app.register_role('user', true)` → `22023`
+  `invalid role`; `app.mark_mail_failed` with an unknown error code → `23514` `unknown error code`;
+  `app.assert_roles_registered()` with a role row `baas` outside `app.roles` (FK dropped in the rolled-back
+  transaction) → `P0001` `register role baas first`. Toets: `db/tests/english_database.sql` (nieuw)
+- **english-conversion-database/AC-7** — After deel A, the tracked files under `src/`, `scripts/`, `db/tests/` and
+  `test/`, and the docs `docs/framework.md`, `.claude/rules/core.md`, `docs/gouden-pad.md`,
+  `docs/template/specs/rollenregister.md` and `docs/template/specs/privacy.md`, name neither `roles_keep_one_beheer`
+  nor the SQL column `beheer` of `app.roles` (`ro.beheer`, `r.beheer`, `select beheer`, `select name, beheer`,
+  `roles (name, beheer)`) nor a Dutch message of the table as a whole quoted string (`'…'`, `%` standing for one word);
+  `has_counted_beheer` occurs there only in `db/tests/english_database.sql` (AC-3) and `db/tests/functies.sql`. Excepted
+  on purpose: `test/scripts/fixtures/english-conversion/` (fixtures that test Dutch, R-CODE-10) and
+  `test/rails/check-secdef.test.ts:190-192` (quotes the committed migration `20261114120000_roles_register.sql`), and
+  the two test files of this spec, which list the old names and messages to prove their absence.
+  Toets: `test/db/english-database-consumers.test.ts` (nieuw)
 - **english-conversion-database/AC-8** — After deel B, `app.has_counted_beheer()` does not exist; `app.register_role`
   has the argument names `p_name, p_counts_as_admin`, owner `app_definer`, `prosecdef`, `search_path=""` and no
   `execute` for `public`; `select app.register_role('planner', false)` succeeds positionally. Toets:
@@ -165,7 +171,7 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
 | A caller names the argument `p_beheer => …` after deel B | fails with an unknown-argument error; all callers in the repository are positional | — |
 | The last-admin lock is taken in the old trigger and the new one | not possible: deel A drops the old trigger in the same transaction that creates the new one | — |
 | `register role % first` reaches the API | stays `INTERNAL_ERROR`, as before (lower case, not a code) | `INTERNAL_ERROR` |
-| A future migration (ST-22 or an app) names `has_counted_beheer` | works until deel B; deel B's PR greps for callers first (AC-7) | — |
+| A future migration (the admin overviews of spec `beheeroverzichten`, or an app) names `has_counted_beheer` | works until deel B; deel B's PR greps for callers first (AC-7) | — |
 
 ## Raakt ook
 
@@ -175,11 +181,15 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
   line 709 pins `registreer eerst rol baas`), `db/tests/functies.sql`,
   `src/core/api/db/test-transaction.ts:107`, `test/auth/role-register-harness.ts:75` and `:82`,
   `test/auth/roles-races.int.test.ts:81` and `:198`, `test/auth/roles-register.int.test.ts:36` (maps
-  `counts_as_admin` to the `beheer` key of `RoleRow`). Changed assertions are in the PR with the reason (R-TEST-02).
+  `counts_as_admin` to the `beheer` key of `RoleRow`), and the comments `db/tests/delete_account.sql:53` and
+  `test/api/account-delete.int.test.ts:422`. Changed assertions are in the PR with the reason (R-TEST-02).
+- Deliberately unchanged: `test/rails/check-secdef.test.ts:190-192` (quotes a committed migration), the fixtures under
+  `test/scripts/fixtures/english-conversion/`, and the accepted ADRs 0052 (line 5) and 0092 (point 5), which name
+  `has_counted_beheer` as history and are translated in phase 4.
 - Docs that name the SQL names, changed in deel A without touching an R-id: rule text of R-ARCH-03, R-AUTH-03, R-AUTH-07
   and R-PRIV-02 in `docs/framework.md` and their mirror in `.claude/rules/core.md`; `docs/gouden-pad.md:209-235`;
   spec `rollenregister` (AC-8, AC-10, AC-11, AC-17 and the design lines that name `has_counted_beheer`,
-  `roles_keep_one_beheer` and the column; changed AC text, same ids and tests).
+  `roles_keep_one_beheer` and the column; changed AC text, same ids and tests); spec `privacy` (line 84).
 - Plan `docs/english-conversion.md`, section "Database": one box per part.
 - `.kit/rename-map.json`: entries for the four SQL names when deel A builds, if the map lists SQL identifiers by then.
 
@@ -193,7 +203,7 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
 
 ## Testplan
 
-- Tester first (risk work): `db/tests/english_database.sql` red before the migration (AC-1 to AC-4), integration test
+- Tester first (risk work): `db/tests/english_database.sql` red before the migration (AC-1 to AC-4, AC-6), integration test
   AC-5 red on the Dutch detail, the static scan AC-7 red on the current consumers; the developer then writes the
   migration and moves the consumers.
 - The existing LAST_ADMIN suites stay green unchanged in behaviour: `db/tests/roles.sql` (rollenregister/AC-7, AC-8,
@@ -201,12 +211,15 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
   `test/api/account-lifecycle.int.test.ts`, `db/tests/delete_account.sql`.
 - In the cloud: commit the migration, wait for the red `gate:slow (check:snapshot)`, then `pnpm db:generate --van-pr
   <nr>`; evidence `pnpm pr:verify <nr>` on the head SHA.
-- Deel B: AC-8 added to the same pgTAP file; `test:db` and `check:snapshot` green.
+- Comments in the recreated function bodies become English with the body (ADR 0116 point 2); the review checks them,
+  no AC does.
+- Deel B: AC-8 added to the same pgTAP file, and the AC-3 asserts and the `has_counted_beheer` row of
+  `db/tests/functies.sql` removed with the wrapper; `test:db` and `check:snapshot` green.
 
 ## Open vragen
 
 - **OV-1** — Timing of deel B. Aanbeveling: the PR right after deel A is merged and `main` is green, so the plan box
   closes before the API contract PRs; at the latest before phase 9.
-- **OV-2** — English message wording (table in "Datawijzigingen"). Aanbeveling: as listed; `validity` for `geldigheid`
-  (the lease length of `claim_one_time_use`) and `state` for `stand` (an integration switch) follow the glossary
-  (`koppeling` → integration) where it has a term. The owner merge approves the table.
+- **OV-2** — English message wording (table in "Datawijzigingen"). Aanbeveling: as listed; `invalid ttl` for
+  `ongeldige geldigheid` names the parameter `p_ttl_seconds` of `claim_one_time_use`, `state` for `stand` (an
+  integration switch), and `integration` for `koppeling` follows the glossary. The owner merge approves the table.
