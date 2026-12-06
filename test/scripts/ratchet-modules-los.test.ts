@@ -22,6 +22,8 @@ describe.each([
   'bilingual-table',
   // GEWIJZIGD (english-conversion-expand/AC-29): new strict channel old-rids; the spec (Raakt ook) gives it a line here.
   'old-rids',
+  // GEWIJZIGD (english-conversion-rulebook/AC-7): new strict channel doc-refs; the spec gives it a line here.
+  'doc-refs',
 ])('%s los gedraaid', (naam) => {
   test('geeft geen groen maar verwijst naar pnpm ratchet', () => {
     const result = spawnSync(process.execPath, [`scripts/kit/${naam}.mjs`], { cwd: root, encoding: 'utf8' });
@@ -66,6 +68,8 @@ describe('importeren door de ratchet', () => {
     ['bilingual-table', ['bilingualTableViolations']],
     // GEWIJZIGD (english-conversion-expand/AC-29): new strict channel old-rids.
     ['old-rids', ['oldRidsViolations']],
+    // GEWIJZIGD (english-conversion-rulebook/AC-7): new strict channel doc-refs.
+    ['doc-refs', ['docRefsViolations', 'headingAnchors']],
     ['schaduw', ['registerViolations', 'termijnViolations', 'termijnMeldingen', 'trefferMeldingen']],
   ])('%s importeren blijft stil met exit 0 en behoudt zijn exports', (naam, exports) => {
     const script = `const m = await import('./scripts/kit/${naam}.mjs'); console.log(JSON.stringify(${JSON.stringify(exports)}.filter((e) => typeof m[e] !== 'function')));`;
@@ -73,5 +77,15 @@ describe('importeren door de ratchet', () => {
     expect(result.status).toBe(0);
     expect(result.stderr).toBe('');
     expect(result.stdout.trim()).toBe('[]');
+  });
+});
+
+// GEWIJZIGD (english-conversion-rulebook/AC-7): doc-refs is a strict channel: listed in `strikt`, never in `checks`
+// (a baseline channel), so it can never be put in .kit/baseline.json.
+describe('english-conversion-rulebook/AC-7: doc-refs is a strict channel of the ratchet', () => {
+  test('english-conversion-rulebook/AC-7: the modules list has doc-refs under strikt and not under checks', async () => {
+    const { checks, strikt } = await import('../../scripts/kit/ratchet.mjs');
+    expect(Object.keys(strikt)).toContain('doc-refs');
+    expect(Object.keys(checks)).not.toContain('doc-refs');
   });
 });
