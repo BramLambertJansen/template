@@ -1,5 +1,17 @@
 # Review framework — 2026-10-09 (na PR #4)
 
+## Summary (English)
+
+Review of the framework after PR #4, dated 2026-10-09: four read-only reviews (consistency, security and database, Claude
+Code configuration, feasibility), merged by the main session, which checked the SQL claims itself. Verdict: the security
+and data design was sound at its core, but the database baseline had three real errors (missing rights for `app_definer`,
+FORCE RLS hiding all rows from a data migration, schema `auth` clashing with Supabase) and the sandbox had a gap through
+commands excluded from it. The owner decided to fix the baseline and rename the schema to `better_auth` (ADR 0010), to
+relax the rule on changing existing tests (change allowed for changed behaviour, delete or skip only with approval), to
+have the owner approve every run outside the sandbox, and to reorder the roadmap. All listed findings were applied;
+shortening ADR 0008 and 0009 and a few toolchain points were left for later. The Dutch text below is the original, kept
+unchanged.
+
 Vier reviews, elk met schone context en alleen lezend: consistentie, security en database, Claude Code-configuratie (getoetst aan
 code.claude.com/docs, geraadpleegd 2026-10-09, nieuwste genoemde versie v2.1.285), uitvoerbaarheid. De hoofdsessie heeft de bevindingen
 samengevoegd, de SQL-claims zelf nagelopen en de keuzes hieronder door de eigenaar laten maken.

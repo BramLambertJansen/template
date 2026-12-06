@@ -1,0 +1,82 @@
+[
+  {
+    "path": "docs/reviews/2026-10-09-framework.md",
+    "lines": 49,
+    "sha256": "0b25c067823126bbe233cd4d6b8f1246c062bc92aeabe9ab4e163690ba2eee20"
+  },
+  {
+    "path": "docs/reviews/2026-10-09-fundering.md",
+    "lines": 84,
+    "sha256": "c9cddc43da76504e78556f8d2fb1be0a7460f49c1083ea7662390e10d6a9715f"
+  },
+  {
+    "path": "docs/reviews/2026-10-10-tabelpatroon.md",
+    "lines": 85,
+    "sha256": "534d1833f70d91307b90674aa89e40f05014a1750ebc6d58c18ff6c38046e258"
+  },
+  {
+    "path": "docs/reviews/2026-10-11-keuzes-agent.md",
+    "lines": 39,
+    "sha256": "35c29b9b9e7b9aef8257ad046ba63803b50a91d734559e0657fa99698b4df134"
+  },
+  {
+    "path": "docs/reviews/2026-10-12-werkstraat.md",
+    "lines": 541,
+    "sha256": "b5c79bd240000a0cdc95ca80973d35fac025ea47088bfe37cb795c9f8a34422d"
+  },
+  {
+    "path": "docs/reviews/2026-10-13-wrijving.md",
+    "lines": 44,
+    "sha256": "ead8552d5753c4539fbc45e6e36f6ccbf9c4ce173b5fa209028ae3d179900a27"
+  },
+  {
+    "path": "docs/reviews/2026-10-14-ui-expansion-review.md",
+    "lines": 182,
+    "sha256": "bb1bf22008edcc81d47cac744ee57b64ee17efc5ea22aa166f3d7732c23c0cd2"
+  },
+  {
+    "path": "docs/reviews/2026-10-15-principes-inventaris.md",
+    "lines": 118,
+    "sha256": "e549444fd098201c2bc3502b093f7cf523d16dc86ad7f62396df36c63fd7ec0f"
+  },
+  {
+    "path": "docs/reviews/2026-10-19-auth-session-policy.md",
+    "lines": 23,
+    "sha256": "aa148c6412b3ca6704a8408b020cb33e02eda7976b0b599a081eaadd52de3f1d"
+  },
+  {
+    "path": "docs/reviews/2026-10-19-review-regressions.md",
+    "lines": 47,
+    "sha256": "ae281df8266b75bb2dad20e9b65724410dbfd68a2cdfebe64cd3a8e98e58ef7f"
+  },
+  {
+    "path": "docs/reviews/2026-11-06-herbouw.md",
+    "lines": 165,
+    "sha256": "99ae16afaa6a3b2f47ffae3b933e35ac13cc8b7b17eca8e7bc13e0b81d4b6c67"
+  },
+  {
+    "path": "docs/reviews/2026-11-18-overnameplan-agentic.md",
+    "lines": 114,
+    "sha256": "5974cf0afaefd4f8d39491f13cc35c7663e948e7d95efbd50fe14536c955beb5"
+  },
+  {
+    "path": "docs/reviews/2026-12-01-solidificeren-bevindingen.md",
+    "lines": 762,
+    "sha256": "970be6b2985e6935580af6dc779044828204c2a3ca86422327a55a48fd8d1829"
+  },
+  {
+    "path": "docs/reviews/2026-12-01-solidificeren.md",
+    "lines": 242,
+    "sha256": "d49267e7b92b878bf7d43da3cb5b194fcb33f13486b702f1544f80d6840a45e8"
+  },
+  {
+    "path": "docs/reviews/design-system-coverage.md",
+    "lines": 46,
+    "sha256": "c4c4b1b25fd1f96880af8c27def42197671d3896000c32916dceb6047e76b3a9"
+  },
+  {
+    "path": "docs/roadmap-archief.md",
+    "lines": 364,
+    "sha256": "065477454de4c2b186d02f67ce30ed7fcc971ae35ce1ac826ca2ce2265f7ef65"
+  }
+]

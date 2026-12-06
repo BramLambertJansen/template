@@ -194,6 +194,8 @@ const DEEL_F = unsafeCast<DeelF>(
   JSON.parse(read(path.join(FIXTURES, 'deel-f', 'fixture.json'))),
   'deel-f fixture is a JSON object of this shape',
 );
+// CHANGED (english-conversion-docs/AC-22): deel U translates docs/gouden-pad.md, so `goudenPadHeading` in the fixture is
+// the English heading at line 19 that nieuw-route quotes; the Dutch base paragraph of nieuw-route still lacks it.
 const GOUDEN_PAD_HEADING = DEEL_F.goudenPadHeading;
 const DUTCH_NIEUW_ROUTE = DEEL_F.dutchNieuwRoute;
 

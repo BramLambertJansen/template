@@ -1,5 +1,14 @@
 # Bevindingen bij de review van 1 december 2026
 
+## Summary (English)
+
+Findings annex, dated 2026-12-01, to the review `2026-12-01-solidificeren.md`. It holds every finding that survived the
+cross-check, grouped by dimension (core API, database, gates, golden path, hooks, instructions, web, workflow) and by
+severity within each, with place, evidence, consequence, the outcome of the cross-check and the fix (the corrected fix of
+the cross-checker where there is one). The finding text is in English as the reviewers wrote it; the frame and the field
+labels are Dutch. It gives no mandate: the work packages and the owner decisions are in the main review. The text below is
+the original, kept unchanged.
+
 Bijlage bij `docs/reviews/2026-12-01-solidificeren.md`: elke bevinding die de tegenlezing doorstond, met plaats, bewijs, de
 uitkomst van de tegenlezing en de fix (de gecorrigeerde fix van de tegenlezer als die er is). Gegroepeerd per dimensie, binnen
 een dimensie op ernst. Reviewtekst in het Engels zoals de reviewers hem schreven; geen mandaat.

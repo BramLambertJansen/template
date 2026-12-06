@@ -292,7 +292,7 @@ n.v.t. — geen scherm; de teksten van de `UPSTREAM_*`-codes bestaan (spec uitga
     HTTP), `adapter.ts` (enige aanroeper van de client, vangt geen `UPSTREAM_*`), `schemas.ts` (strip, geen `.strict()`),
     `contract.test.ts` (`describeContract`) en `fixtures/` (geen geheimen of echte persoonsgegevens); `<naam>` staat in het
     register; een route kent alleen de poort; check `test/rails/koppelingsvorm.test.ts` (0077)".
-- `docs/gouden-pad.md`, onder "Transactiegrens in de spec": één alinea dat een koppeling de vaste vorm van deze spec volgt, de
+- `docs/gouden-pad.md`, onder "Transaction boundary in the spec": één alinea dat een koppeling de vaste vorm van deze spec volgt, de
   adapter haar client van de compositie-root krijgt en de route de poort via `ctx.services` met `{ reading, requestId }` uit de
   partnerstap. Het volledige hoofdstuk volgt met de skill (M8).
 - `docs/roadmap.md` ST-15: "Gebouwd:" krijgt "vaste vorm met contracttest en check (spec koppelingsvorm)"; niet afvinken.

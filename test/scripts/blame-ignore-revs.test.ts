@@ -123,11 +123,12 @@ describe('english-conversion-tools/AC-15: blame-ignore-revs strict channel', () 
     expect(await run(dir)).toEqual([]);
   });
 
-  test('english-conversion-tools/AC-15: the committed .git-blame-ignore-revs is green and holds only comments', async () => {
+  // GEWIJZIGD: this test pinned "holds only comments", a snapshot of the empty start state. The R-id rename (#1186)
+  // added the first entries, so it now checks what AC-15 asks: the committed file is green and keeps its header.
+  test('english-conversion-tools/AC-15: the committed .git-blame-ignore-revs is green', async () => {
     expect(existsSync(path.join(ROOT, FILE)), `${FILE} is not committed yet`).toBe(true);
     const lines = readFileSync(path.join(ROOT, FILE), 'utf8').split('\n');
-    expect(lines.filter((line) => line.trim() !== '' && !line.startsWith('#'))).toEqual([]);
-    expect(lines.some((line) => line.startsWith('#'))).toBe(true);
+    expect(lines[0]?.startsWith('#')).toBe(true);
     expect(await run(ROOT)).toEqual([]);
   });
 

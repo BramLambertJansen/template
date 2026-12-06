@@ -43,9 +43,10 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
   (`trim`, 1..`MAX_SEARCH_LENGTH`, leeg = weg), de filters (elk een `z.enum` uit het contract) en `sort` (enum, met standaard). De contracten
   gebruiken het `.strict()` als input (ongeldig → `VALIDATION`); de webroute gebruikt het met `.catch()` per veld in `validateSearch` (ongeldig →
   standaardwaarde, geen foutpagina) en schrijft standaardwaarden niet in de URL.
-- **Accounts:** `accountsSearch = defineListSearch({ sorts: ['nieuwste', 'oudste', 'naam-az', 'naam-za'], filters: { rol: ROLLEN, status: STATUSSEN },
-  cursorKeys })`, standaard `nieuwste`. `q` zoekt hoofdletterongevoelig in naam en e-mailadres (`ilike`, `%`, `_` en `\` ge-escaped). Sortering `naam-*` op
-  `(lower(naam), id)`, `nieuwste`/`oudste` op `(aangemaakt, id)`.
+- **Accounts:** `accountsSearch = defineListSearch({ sorts: ['newest', 'oldest', 'name-asc', 'name-desc'], filters: { rol: ROLLEN, status: STATUSSEN },
+  cursorKeys })`, standaard `newest`. `q` zoekt hoofdletterongevoelig in naam en e-mailadres (`ilike`, `%`, `_` en `\` ge-escaped). Sortering
+  `name-asc`/`name-desc` op `(lower(naam), id)`, `newest`/`oldest` op `(aangemaakt, id)`. De sorteerwaarden zijn Engels (ADR 0116, glossarium,
+  rij "sort values"); de oude waarden `nieuwste`, `oudste`, `naam-az` en `naam-za` bestaan niet meer, zonder alias (OV-10).
 - **Cursor aan de sortering gebonden:** de cursor is `encodeCursor([sort, …sleutel])`; `decodeCursor` met een tuple per sortering. Een cursor van een
   andere sortering of met een ander sleuteltype geeft `VALIDATION`. Zoek- en filterwaarden zitten in de query key van TanStack Query: elke wijziging
   begint bij de eerste pagina. De paginagrootte blijft `ACCOUNTS_PAGE_SIZE`.
@@ -68,8 +69,9 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
   de losse `encodeCursor`; de assert op `MAX_CURSOR_LENGTH` in core blijft het vangnet.
 - **Grens `MAX_TIMESTAMP_LENGTH` = 48** (`src/core/shared/limits.ts`): de ISO-tekst van een `timestamptz` uit Postgres (`to_json(...) #>> '{}'`) is in
   het slechtste geval ~40 tekens (6-cijferig jaar, microseconden, offset met seconden, " BC"); 48 met marge.
-- **Accounts `cursorKeys`:** `nieuwste`/`oudste` `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; `naam-az`/`naam-za` `[2 * MAX_NAME_LENGTH, MAX_ID_LENGTH]`,
-  omdat de sleutel `lower(naam)` is en lowercase een teken kan verlengen (İ → i + U+0307). Budget hooguit 3270 tekens (`maxCursorLength([7, 200, 200])`).
+- **Accounts `cursorKeys`:** `newest`/`oldest` `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; `name-asc`/`name-desc` `[2 * MAX_NAME_LENGTH, MAX_ID_LENGTH]`,
+  omdat de sleutel `lower(naam)` is en lowercase een teken kan verlengen (İ → i + U+0307). Budget hooguit 3286 tekens (`maxCursorLength([9, 200, 200])`,
+  9 is de lengte van `name-desc`).
   `src/api/routes/accounts.ts` gebruikt `accountsSearch.encodeCursor(sort, [...])`. Generator: `cursorKeys` voor `nieuwste` en `oudste` met
   `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; de route gebruikt `__naamCamel__Search.encodeCursor`.
 - **Ontdubbelen:** keyset-paginering garandeert niets als een rij tussen twee pagina's van sorteersleutel verandert (bijv. hernoemd): hij kan
@@ -135,6 +137,14 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
     er alleen `containsPattern` bij, en de cursorregel `decodeListCursor`. Geen andere test leest de tekst van `route.ts.tmpl` letterlijk.
     `test/rails/new-resource.test.ts` en `test/rails/contract-sjabloon-cursor-keys.test.ts` lezen wel andere bestanden, maar niet deze zin.
 
+## Koppeling
+
+n.v.t. — geen externe dienst; alleen de eigen API en de eigen database.
+
+## Kopieer de vorm van
+
+n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-pad.md` (accountbeheer).
+
 ## Hergebruik en UX
 
 - **Bestaande componenten:** `Table`, `AsyncView`, `PageHeader`, `Field`, `Input` (`type="search"`), `Select`, `Button`, `Notice`.
@@ -170,14 +180,17 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
   dubbele of ontbrekende rijen.
 - **lijstpagina/AC-4** — Gegeven een gefilterde lijst, wanneer hij de Terug-knop van de browser gebruikt, dan staat het vorige filter of de vorige sortering terug.
 - **lijstpagina/AC-5** — Gegeven een zoekopdracht zonder treffers en sortering "Naam A–Z", dan ziet hij "Geen accounts gevonden. …" en "Filters
-  wissen"; na een klik bevat de URL alleen nog `sort=naam-az` en staat de volledige lijst er in die sortering.
+  wissen"; na een klik bevat de URL alleen nog `sort=name-asc` en staat de volledige lijst er in die sortering.
+  Toets: `e2e/lijstpagina.spec.ts`
 - **lijstpagina/AC-6** — Gegeven een URL met `?sort=onzin&rol=koning`, wanneer hij hem opent, dan ziet hij de lijst met de standaardwaarden en zonder foutmelding;
   dezelfde waarden rechtstreeks naar `/api/accounts` geven `VALIDATION`.
-- **lijstpagina/AC-7** — Gegeven een cursor die bij "nieuwste" hoort, wanneer iemand hem met `sort=naam-az` naar de API stuurt, dan `VALIDATION`.
+- **lijstpagina/AC-7** — Gegeven een cursor die bij `newest` hoort, wanneer iemand hem met `sort=name-asc` naar de API stuurt, dan `VALIDATION`.
+  Toets: `test/api/accounts-english-sorts.int.test.ts`
 - **lijstpagina/AC-8** — Gegeven `pnpm new:resource notities`, dan heeft de gemaakte lijst zoeken en sorteren in de search params, compileert alles en slaagt `check:new-resource`.
 - **lijstpagina/AC-9** — Gegeven een naam van `MAX_NAME_LENGTH` tekens uit de slechtste tekens (U+0001, `"`, `\`, een teken van 3 UTF-8-bytes, een
-  surrogaatpaar, een losse surrogaat) en een id van `MAX_ID_LENGTH` tekens, wanneer de lijst er een cursor van maakt voor `naam-az` of `naam-za`, dan
+  surrogaatpaar, een losse surrogaat) en een id van `MAX_ID_LENGTH` tekens, wanneer de lijst er een cursor van maakt voor `name-asc` of `name-desc`, dan
   accepteert `accountsSearch.api` die cursor weer (de reproductie uit #411 geeft dan `true`).
+  Toets: `src/shared/contracts/accounts-cursor.test.ts`
 - **lijstpagina/AC-10** — Gegeven een cursor van `MAX_CURSOR_LENGTH + 1` tekens, wanneer hij naar de API gaat (`defineListSearch` of `pageQuery`),
   dan `VALIDATION`; een cursor van precies `MAX_CURSOR_LENGTH` tekens wordt op lengte niet geweigerd.
 - **lijstpagina/AC-11** — Gegeven een sleutel waarvan de cursor langer dan `MAX_CURSOR_LENGTH` wordt, wanneer de server `encodeCursor` aanroept, dan
@@ -245,6 +258,12 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
   - de gemaakte spec houdt de zin "In `q` worden `%`, `_` en `\` ge-escaped" en noemt daarbij `containsPattern`, en bij de cursor
     `decodeListCursor`;
   - `check:new-resource` slaagt.
+- **lijstpagina/AC-24** — Gegeven accounts met de ASCII-namen "<p> Bravo", "<p> Alfa" en "<p> Charlie" (`<p>` een uniek voorvoegsel per test) en een
+  admin met MFA, wanneer die `GET /api/accounts` aanroept met `q=<p>` en `sort=name-asc`, dan staan ze in `items` in de volgorde Alfa, Bravo, Charlie, en met `sort=name-desc`
+  in de omgekeerde volgorde; `newest` en `oldest` geven elk `200`. Met elk van de oude waarden `nieuwste`, `oudste`, `naam-az` en `naam-za` als
+  `sort` geeft de API `400` met `VALIDATION`, en een cursor die met de oude sorteernaam `nieuwste` is gemaakt geeft bij `sort=newest` ook
+  `VALIDATION` (harde wissel, OV-10). Een web-URL met `sort=naam-az` valt terug op de standaardsortering: `accountsSearch.web` geeft dan geen
+  `sort`. Toets: `test/api/accounts-english-sorts.int.test.ts`
 
 ## Randgevallen
 
@@ -267,6 +286,9 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
 | Snel typen | één request per 300 ms stilte; een oud antwoord overschrijft geen nieuw (query key) | — |
 | `user` opent `/admin/accounts?q=x` | geen toegang, zoals nu | `FORBIDDEN` |
 | Naam met hoofdletters en accenten | sortering op `lower(naam)` in de collatie van de database (OV-3) | — |
+| Bladwijzer of gedeelde URL met een oude sorteerwaarde (`?sort=naam-az`, vóór ADR 0116) | web: standaardsortering `newest`, geen foutpagina (zoals AC-6) | — |
+| Oude sorteerwaarde rechtstreeks naar `/api/accounts` | geweigerd, geen alias (OV-10) | `VALIDATION` |
+| Cursor uit een oude sessie, gemaakt met een oude sorteernaam | geweigerd: de sorteernaam in de cursor past niet bij `sort` (OV-10) | `VALIDATION` |
 
 ## Raakt ook
 
@@ -299,6 +321,16 @@ cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accou
     `test/security/resources.ts` en permissietests per verboden rol zijn dus niet geraakt. `pnpm test:db` draait wel, voor AC-18 en AC-22.
   - Geen ADR. Een hulpfunctie in core die de app importeert, valt onder de bestaande zonegrens (ADR 0040): geen nieuw uitbreidingspunt, en geen
     A1 t/m A4 (de rail maakt een check strenger, niet losser).
+- **Engelse sorteerwaarden (ADR 0116, OV-10):** `src/shared/contracts/accounts.ts` (`ACCOUNT_SORTS`, `cursorKeys`), `src/api/routes/accounts.ts`
+  (de vergelijkingen met `sort`), de sleutels van `copy.accounts.sorts` in `src/web/copy/ui.ts` (alleen de sleutels; de labeltekst blijft, UI-tekst is
+  een apart spoor), de waarden in `src/web/features/design-system/page-examples.tsx`, de bestaande tests die een sorteerwaarde noemen
+  (`src/shared/contracts/accounts*.test.ts`, `src/api/routes/accounts-cursor.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`,
+  `test/api/accounts-sort.int.test.ts`, `e2e/lijstpagina.spec.ts`, `e2e/lijstpagina-sort.spec.ts`) en `docs/english-conversion.md` gaan in één PR mee.
+  Een changelogfragment met "Bij een update" noemt oud → nieuw voor eigen callers van een app. Buiten deze wijziging: `FILE_SORTS` in
+  `src/shared/contracts/files.ts`, de sorteringen van de generator (`scripts/kit/templates/`), van spec beheeroverzichten en van de securitysuite,
+  de filters `rol` en `status` en hun waarden, en de velden van `accountItem` en `inviteInput` (vervolgitem onder "API contracts" in
+  `docs/english-conversion.md`). Core-tests die `nieuwste` of `naam-az` als willekeurige voorbeeldwaarde gebruiken, blijven staan, net als de
+  bevroren fixture `test/scripts/fixtures/english-conversion/expand/deel-j/new-resource/src/web/copy/ui.ts.fixture`.
 - **PR-indeling** (R-WORK-05, R-WORK-07, ADR 0080 punt 4; geen pad is `besluit-pr` of `altijdVragen`, dus geen kritiek werk):
   1. **Besluit-PR (#669, gemerged):** alleen `docs/template/specs/lijstpagina.md`, met AC-17 t/m AC-23 als `(nog niet gebouwd)`. De status bleef
      `gebouwd # #514`. De markering mag niet in een PR met code (spec specarchief-en-bouwvorm, AC-7), dus die PR ging eerst. De merge door de
@@ -329,7 +361,7 @@ sleuteldeel die uit `cursorKeys` wordt afgeleid.
   `id` (één rij); copy-woordenlijst. Cursorbudget: `maxCursorLength` als bovengrens per slechtste teken (AC-12), lengtegrens op de invoer (AC-10),
   assert bij emissie (AC-11), roundtrip van de accountsleutel op maximale lengte per naamsortering (AC-9). Sleutelbudget: `defineListSearch` gooit
   boven de grens en niet precies erop (AC-13); ontbrekende/extra entry als typefout (`@ts-expect-error`) en runtime-`Error`, lengte -1, 1.5, `NaN`
-  (AC-14); `search.encodeCursor` met te weinig/te veel delen en gelijk aan core bij het juiste aantal (AC-15); accounts-declaratie ≤ 3270.
+  (AC-14); `search.encodeCursor` met te weinig/te veel delen en gelijk aan core bij het juiste aantal (AC-15); accounts-declaratie ≤ 3286.
 - **pgTAP:** n.v.t. (geen migratie); de bestaande test "`app.accounts` alleen voor admin met MFA" blijft groen, nu ook met een zoekfilter.
 - **Integratie (`pnpm test:db`):** `GET /api/accounts` per filter, per sortering en met zoeken; paginering over 3 pagina's zonder dubbele of ontbrekende
   rijen per sortering; ongeldige `sort`, `rol`, `status`, `q` en cursor → `VALIDATION`; `user` → `FORBIDDEN`, admin zonder MFA → `MFA_REQUIRED`.
@@ -342,10 +374,13 @@ sleuteldeel die uit `cursorKeys` wordt afgeleid.
   en telt per `q` hoe vaak elk ervan in `items` staat, zodat een lege lijst niet kan slagen.
   AC-22 via `pnpm lint` en de bestaande integratietests, ongewijzigd. AC-23 in `test/rails/new-resource-lijst.test.ts` op de sjabloontekst, plus
   `check:new-resource`.
+- **Engelse sorteerwaarden (OV-10):** integratie (`pnpm test:db`) voor AC-7 en AC-24 in `test/api/accounts-english-sorts.int.test.ts` (nieuw):
+  de volgorde op naam alleen met ASCII-namen (OV-3), de oude waarden en de oude cursor elk met `400` en `VALIDATION`, en `accountsSearch.web` op
+  een oude waarde. De bestaande tests wijzigen alleen door de nieuwe waarden en het budget 3286, omdat deze spec het gedrag wijzigt (R-TEST-02).
 - **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-1 t/m AC-6 op `/admin/accounts` met seed-accounts; axe op 375 en 1280 px met lege lijst,
   gefilterde lijst en "verouderd"; op 375 px geen horizontale scroll buiten de tabel.
 
-## Open vragen voor de eigenaar
+## Open vragen
 
 - **OV-1** — "Meer laden" met de cursor alleen in de query (zoals nu) of vorige/volgende pagina's met de cursor in de URL (framework §5)? Aanbeveling:
   "Meer laden"; een cursor in de URL laat na herladen alleen een middenstuk zien. Framework §5 aanpassen (beschermd pad).
@@ -368,3 +403,8 @@ sleuteldeel die uit `cursorKeys` wordt afgeleid.
 - **OV-9** — Komt de import van `encodeCursor` uit `#core/shared/cursor.ts` ook in de rail, zodat routes alleen `search.encodeCursor` gebruiken? Dat
   stond bij #444 nog buiten scope. Aanbeveling: ja. `accounts.ts` en het sjabloon gebruiken al `search.encodeCursor`, dus het kost niets, en het
   houdt decoderen en coderen aan dezelfde `cursorKeys`.
+- **OV-10** — Engelse sorteerwaarden van `GET /api/accounts` (ADR 0116, glossarium): accepteert de API de oude waarden `nieuwste`, `oudste`,
+  `naam-az` en `naam-za` een tijd mee als alias? Besluit eigenaar (2026-12-06): nee, harde wissel. API en web gaan samen mee onder `.strict()`.
+  Een bladwijzer met een oude waarde valt in de web al terug op de standaardsortering (`.catch(defaultSort)` in
+  `src/core/shared/list-search.ts`); een oude cursor geeft `VALIDATION`, en de lijst begint dan opnieuw. Eigen callers van een app volgen de
+  update-stap in het changelogfragment.

@@ -35,8 +35,8 @@ test('AC-3: Naam A–Z en "Meer laden" vullen de lijst aan, in volgorde en zonde
   await signInAsAdmin(page, admin);
   await page.goto('/admin/accounts');
 
-  await page.getByLabel('Sorteren').selectOption('naam-az');
-  await expect(page).toHaveURL(/sort=naam-az/);
+  await page.getByLabel('Sorteren').selectOption('name-asc');
+  await expect(page).toHaveURL(/sort=name-asc/);
   await page.getByLabel('Zoeken').fill(prefix);
   const more = page.getByRole('button', { name: 'Meer laden' });
   // Zonder deze wachtstap zou de ongefilterde pagina (ook 25 rijen) al aan de telling voldoen.

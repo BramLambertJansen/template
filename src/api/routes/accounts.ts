@@ -43,7 +43,7 @@ type Sort = (typeof ACCOUNT_SORTS)[number];
 
 // De cursor hoort bij één sortering: [sort, sleutel, id]; de helper levert sleutel en id, een vreemde cursor geeft VALIDATION.
 function keyParts(sort: Sort): readonly [z.ZodType<string>, z.ZodType<string>] {
-  return [sort === 'nieuwste' || sort === 'oudste' ? z.iso.datetime({ offset: true }) : z.string(), z.string()];
+  return [sort === 'newest' || sort === 'oldest' ? z.iso.datetime({ offset: true }) : z.string(), z.string()];
 }
 
 const STATUS_COLUMN = {
@@ -67,8 +67,8 @@ const aangemaaktKey = sql<string>`to_json(${appAccounts.createdAt}) #>> '{}'`;
 
 export const accountsListRoute = defineRoute(accountsListContract, async ({ input, tx }) => {
   const { sort, q, rol, status } = input;
-  const byName = sort === 'naam-az' || sort === 'naam-za';
-  const descending = sort === 'nieuwste' || sort === 'naam-za';
+  const byName = sort === 'name-asc' || sort === 'name-desc';
+  const descending = sort === 'newest' || sort === 'name-desc';
   const from = decodeListCursor(accountsSearch, input, keyParts(sort));
   const keyColumn = byName ? sql`lower(${appAccounts.name})` : sql`${appAccounts.createdAt}`;
   const keyCast = byName ? sql`` : sql`::timestamptz`;

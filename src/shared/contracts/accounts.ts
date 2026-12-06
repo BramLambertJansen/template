@@ -11,7 +11,7 @@ import { defineContract } from './kit.ts';
 export const ROLLEN = roles.names;
 
 export const STATUSSEN = ['actief', 'uitgenodigd', 'geblokkeerd', 'gedeactiveerd'] as const;
-export const ACCOUNT_SORTS = ['nieuwste', 'oudste', 'naam-az', 'naam-za'] as const;
+export const ACCOUNT_SORTS = ['newest', 'oldest', 'name-asc', 'name-desc'] as const;
 
 // Zoeken, filteren en sorteren (spec lijstpagina): één schema voor de API (strict) en de webroute (validateSearch).
 // cursorKeys: de sleutel na de sortering is (aangemaakt, id) of (lower(naam), id); lower() kan een teken verlengen (İ → i + U+0307).
@@ -20,7 +20,7 @@ const nameKey = [2 * MAX_NAME_LENGTH, MAX_ID_LENGTH] as const;
 export const accountsSearch = defineListSearch({
   sorts: ACCOUNT_SORTS,
   filters: { rol: ROLLEN, status: STATUSSEN },
-  cursorKeys: { nieuwste: timeKey, oudste: timeKey, 'naam-az': nameKey, 'naam-za': nameKey },
+  cursorKeys: { newest: timeKey, oldest: timeKey, 'name-asc': nameKey, 'name-desc': nameKey },
 });
 
 export const accountItem = z
