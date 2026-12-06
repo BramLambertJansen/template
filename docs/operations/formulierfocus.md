@@ -1,8 +1,8 @@
-# Focus van het foutenoverzicht
+# Focus of the error summary
 
-`src/core/web/ui/form-error-summary.tsx` focust het overzicht na een mislukte verzendpoging en bij nieuwe serverveldfouten
-na clientvalidatie. De serverfouten worden onderscheiden via het bestaande RHF-type `server`, zoals Form dat gebruikt.
-De focus volgt de uitgestelde veldfocus van RHF. Wijzigende gewone veldfouten tijdens invoer trekken de focus niet terug.
+`src/core/web/ui/form-error-summary.tsx` focuses the summary after a failed submit attempt and on new server field errors
+after client validation. The server errors are told apart by the existing RHF type `server`, as Form uses it.
+The focus follows the deferred field focus of RHF. Changing ordinary field errors during input do not pull the focus back.
 
-`form-summary-late-errors.test.tsx` bewaakt later toegevoegde fouten en focusbehoud. De bestaande
-`form-summary-focus.test.tsx` bewaakt clientvalidatie en serverfouten tijdens de normale verzendcyclus.
+`form-summary-late-errors.test.tsx` guards errors added later and focus retention. The existing
+`form-summary-focus.test.tsx` guards client validation and server errors during the normal submit cycle.

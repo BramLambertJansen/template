@@ -1,67 +1,67 @@
-# Leesgrens van de testrunner
+# Read boundary of the test runner
 
-`scripts/runner.sh` maakt voor elke run een tijdelijke kopie van de benodigde bronpaden (`RUNNER_INPUTS`).
-Getrackte bestanden en nieuwe, niet-genegeerde bronbestanden gaan mee, met hun actuele inhoud; lokaal verwijderde bestanden
-blijven weg. Git-metadata, persoonlijke configuratie, losse werkmapbestanden, genegeerde bestanden en `.env*` gaan niet mee.
-De vaste testwaarden komen uit `db/test.env`. De vaste projectconfig `.prettierrc.json` gaat mee zodat de
-schemagenerator dezelfde opmaak gebruikt; persoonlijke formatterconfig gaat niet mee. `node_modules` wordt afzonderlijk alleen-lezen gemount.
+For each run `scripts/runner.sh` makes a temporary copy of the needed source paths (`RUNNER_INPUTS`).
+Tracked files and new, non-ignored source files go along, with their current content; files deleted locally
+stay out. Git metadata, personal configuration, loose worktree files, ignored files and `.env*` do not go along.
+The fixed test values come from `db/test.env`. The fixed project config `.prettierrc.json` goes along so that the
+schema generator uses the same formatting; personal formatter config does not go along. `node_modules` is mounted separately, read-only.
 
-De lijst `RUNNER_INPUTS` (`scripts/runner.sh`, onder `# Alleen benodigde bronpaden`) is het uitbreidingspunt: heeft een
-test een extra bronpad of projectconfig nodig, zet het daar bij (hostcode, dus eigenaarreview en wegwerp-CI). Een
-niet-getrackt invoerbestand met meer dan één hardlink wordt geweigerd, ook met een eigenaaroverride: git ziet niet dat de
-inhoud van een bestand buiten de repo kan komen.
+The list `RUNNER_INPUTS` (`scripts/runner.sh`, under `# Alleen benodigde bronpaden`) is the extension point: if a
+test needs an extra source path or project config, add it there (host code, so owner review and throwaway CI). An
+untracked input file with more than one hard link is refused, also with an owner override: git does not see that the
+content of a file can come from outside the repo.
 
-De invoermounts van het profiel `test` in `compose.yaml` zijn lange bind-mounts met `create_host_path: false`. Zonder
-`scripts/runner.sh` wijst de bron naar `./.runner-output/geen-invoer-start-via-runner`, een pad dat niets aanmaakt;
-Docker weigert dan de container te starten omdat de bronmap niet bestaat en niet wordt aangemaakt. De dev-stack (postgres, mailpit) gebruikt die mounts niet en start
-ongewijzigd. `test-pgtap` faalt als `db/tests` geen tests bevat.
+The input mounts of the profile `test` in `compose.yaml` are long bind mounts with `create_host_path: false`. Without
+`scripts/runner.sh` the source points to `./.runner-output/geen-invoer-start-via-runner`, a path that creates nothing;
+Docker then refuses to start the container because the source directory does not exist and is not created. The dev stack (postgres, mailpit) does not use those mounts and starts
+unchanged. `test-pgtap` fails if `db/tests` contains no tests.
 
-Het doel `gen-volgorde` (`pnpm check:snapshot`, spec `template-update` AC-7) is `gen` zonder `gen-schema` (de check
-vergelijkt na die bouw alleen de SQL-dump; leerpunt #812) en met één stap extra na het kopiëren:
-de runner vraagt `scripts/kit/migratie-volgorde.mjs` (hostcode onder `scripts`, met een lege omgeving gestart) om de nieuwe
-namen: is een toegevoegde migratie ouder dan een bestaande, dan krijgen alle toegevoegde migraties in de kopie, nooit in de
-werkmap, een versie na de bestaande, in hun versievolgorde (zo past productie ze toe). Elke regel moet precies
-twee kale bestandsnamen `<14 cijfers>_<naam>.sql` zijn, de bron een gewoon bestand in de kopie en het doel vrij; faalt het
-hulpscript, geeft het niets of een andere regel, dan stopt de runner (`rename_arrival_order` in `scripts/runner.sh`).
+The target `gen-volgorde` (`pnpm check:snapshot`, spec `template-update` AC-7) is `gen` without `gen-schema` (the check
+compares only the SQL dump after that build; lesson #812) and with one extra step after copying:
+the runner asks `scripts/kit/migratie-volgorde.mjs` (host code under `scripts`, started with an empty environment) for the new
+names: if an added migration is older than an existing one, all added migrations in the copy, never in the
+worktree, get a version after the existing ones, in their version order (that is how production applies them). Each line must be exactly
+two bare file names `<14 cijfers>_<naam>.sql`, the source a regular file in the copy and the target free; if the
+helper script fails, or gives nothing or another line, the runner stops (`rename_arrival_order` in `scripts/runner.sh`).
 
-## Zelfverdediging van de runner
+## Self-defence of the runner
 
-`scripts/runner.sh` vertrouwt de aanroeper niet, ook niet bij een eigenaaroverride. Vóór de eerste git-aanroep:
+`scripts/runner.sh` does not trust the caller, not even with an owner override. Before the first git call it:
 
-- verwijdert hij elke `GIT_*`-variabele uit de omgeving (`GIT_DIR`, `GIT_CONFIG_COUNT/KEY/VALUE`, `GIT_CONFIG_GLOBAL`, ...)
-  en zet `GIT_NO_REPLACE_OBJECTS=1` (geen `git replace`), `GIT_CONFIG_NOSYSTEM=1` en `GIT_TERMINAL_PROMPT=0`;
-- wist hij `XDG_CONFIG_HOME` en zet `HOME` op de home uit de gebruikersdatabase (`getent passwd`, op macOS `dscl`), zodat
-  de globale git-config (bv. `core.sshCommand`, `http.proxy`) niet uit een door de aanroeper gekozen map komt; is die
-  home niet te lezen, dan stopt hij met exit 1. In de containers blijft `HOME` `/tmp` (`compose.yaml`);
-- controleert hij bij de basisbepaling, vóór `ls-remote`, de herkomst van origin: `git config --show-origin --get-all
-  remote.origin.url` geeft precies één waarde uit de config van de repo zelf (`<git-common-dir>/config`, niet
-  `~/.gitconfig`, XDG of een include-bestand), en `git ls-remote --get-url origin` is daaraan gelijk. Anders stopt hij
-  met exit 1. Een `insteadOf` of `include` die origin niet raakt, mag blijven. Onder `CI=true` en met de
-  eigenaaroverride draait de basisbepaling, en dus deze controle, niet.
+- removes every `GIT_*` variable from the environment (`GIT_DIR`, `GIT_CONFIG_COUNT/KEY/VALUE`, `GIT_CONFIG_GLOBAL`, ...)
+  and sets `GIT_NO_REPLACE_OBJECTS=1` (no `git replace`), `GIT_CONFIG_NOSYSTEM=1` and `GIT_TERMINAL_PROMPT=0`;
+- clears `XDG_CONFIG_HOME` and sets `HOME` to the home from the user database (`getent passwd`, on macOS `dscl`), so that
+  the global git config (e.g. `core.sshCommand`, `http.proxy`) does not come from a directory the caller chose; if that
+  home cannot be read, it stops with exit 1. In the containers `HOME` stays `/tmp` (`compose.yaml`);
+- when determining the base, before `ls-remote`, checks the origin of origin: `git config --show-origin --get-all
+  remote.origin.url` gives exactly one value from the repo's own config (`<git-common-dir>/config`, not
+  `~/.gitconfig`, XDG or an include file), and `git ls-remote --get-url origin` equals it. Otherwise it stops
+  with exit 1. An `insteadOf` or `include` that does not touch origin may stay. Under `CI=true` and with the
+  owner override the base determination, and so this check, does not run.
 
-De basis is de sha bij exact `refs/heads/main` in `git ls-remote origin refs/heads/main` (met `timeout` als dat
-beschikbaar is); een gelijkende ref als `refs/heads/fix/refs/heads/main` telt niet. Is ls-remote onleesbaar, is de sha
-geen geldige object-id of ontbreekt die commit lokaal, dan stopt de runner met de melding `git fetch origin main`.
-Alleen bij een onleesbare ls-remote (ook na de timeout) volgt direct daarna een tweede regel voor een agent in Claude
-Code: draai het runnercommando kaal, anders blijft het in de sandbox (`scripts/runner.sh:120`, spec
-`claude-sandbox-werkstraat` AC-13). De stderr van git blijft weggegooid.
-De hardlinkcontrole gebruikt `find -links +1`; faalt `find`, dan telt het bestand als hardlink en stopt de runner.
+The base is the sha at exactly `refs/heads/main` in `git ls-remote origin refs/heads/main` (with `timeout` if that is
+available); a similar ref such as `refs/heads/fix/refs/heads/main` does not count. If ls-remote is unreadable, the sha is
+not a valid object id or that commit is missing locally, the runner stops with the message `git fetch origin main`.
+Only with an unreadable ls-remote (also after the timeout) a second line follows right after it for an agent in Claude
+Code: run the runner command bare, otherwise it stays in the sandbox (`scripts/runner.sh:120`, spec
+`claude-sandbox-werkstraat` AC-13). The stderr of git stays discarded.
+The hard link check uses `find -links +1`; if `find` fails, the file counts as a hard link and the runner stops.
 
 ## Container
 
-De invoer is alleen-lezen in de container. Alleen `.runner-output` is schrijfbaar. Symlinks in de geselecteerde bronpaden
-en naar de afhankelijkheden of uitvoermap worden geweigerd, ook met een eigenaaroverride. De projectnaam bevat een hash
-van het werkmappad, zodat twee worktrees met dezelfde mapnaam elkaars teststack niet opruimen. Runs in dezelfde werkmap
-blijven sequentieel.
+The input is read-only in the container. Only `.runner-output` is writable. Symlinks in the selected source paths
+and to the dependencies or output directory are refused, also with an owner override. The project name contains a hash
+of the worktree path, so that two worktrees with the same directory name do not clean up each other's test stack. Runs in the same worktree
+stay sequential.
 
-Een synthetisch hostbestand bestaat gedurende elke run buiten de geselecteerde invoer. `test/isolatie/runner-read.int.test.ts`
-bewijst vanuit de container dat dit bestand onleesbaar is. Het bestand en de tijdelijke kopie verdwijnen bij afsluiten,
-ook bij een mislukte test. De bestaande hostcodecontrole en netwerkisolatie blijven van toepassing.
+A synthetic host file exists during each run outside the selected input. `test/isolatie/runner-read.int.test.ts`
+proves from inside the container that this file is unreadable. The file and the temporary copy disappear on exit,
+also on a failed test. The existing host code check and network isolation still apply.
 
-Wijzigingen aan deze hostcode worden na review in de wegwerp-CI getest (ADR 0044), zonder lokale agentoverride.
+Changes to this host code are tested after review in the throwaway CI (ADR 0044), without a local agent override.
 
-De productie-smoke in `scripts/check-image.sh` volgt dezelfde leesgrens: alleen `package.json`,
-`playwright.smoke.config.ts` en getrackte of nieuwe, niet-genegeerde `e2e/*.smoke.spec.ts` gaan naar een tijdelijke,
-alleen-lezen projectie; `node_modules` krijgt een aparte alleen-lezen mount. Privébestanden, `.env*` en Git-metadata
-gaan niet mee. Symlinks in bronpaden, hun ouders of de dependency-mountbron worden geweigerd. De bestaande cleanup-trap
-ruimt de projectie ook bij fouten op. Deze smoke bewijst de productie-SPA zonder database; de echte-stack-e2e blijft apart.
+The production smoke in `scripts/check-image.sh` follows the same read boundary: only `package.json`,
+`playwright.smoke.config.ts` and tracked or new, non-ignored `e2e/*.smoke.spec.ts` go to a temporary,
+read-only projection; `node_modules` gets a separate read-only mount. Private files, `.env*` and Git metadata
+do not go along. Symlinks in source paths, their parents or the dependency mount source are refused. The existing cleanup trap
+also cleans up the projection on errors. This smoke proves the production SPA without a database; the real-stack e2e stays separate.

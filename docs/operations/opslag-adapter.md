@@ -1,42 +1,42 @@
-# Opslagadapter voor een app
+# Storage adapter for an app
 
-Runbook bij [bestandsopslag](../template/specs/bestandsopslag.md) en [ADR 0060](../template/adr/0060-bestandsopslag-als-poort.md).
-De template levert geen productieadapter; een app kiest een provider in een eigen ADR (`docs/adr/`) en bouwt de adapter zelf.
+Runbook for [bestandsopslag](../template/specs/bestandsopslag.md) and [ADR 0060](../template/adr/0060-bestandsopslag-als-poort.md).
+The template ships no production adapter; an app chooses a provider in its own ADR (`docs/adr/`) and builds the adapter itself.
 
-## Vorm
+## Shape
 
-- Eén bestand in de app, bijvoorbeeld `src/api/storage/<provider>.ts`, met de adapter als benoemde top-level declaratie via
-  `defineFileStorage({...})` uit `src/core/api/storage/port.ts`. De poort staat in `src/core/api/storage/port.ts` (`FileStorage`).
-- Een testbestand dat `fileStorageContract('<naam>', setup)` uit `src/core/api/storage/testing.ts` op precies die adapter draait,
-  met een echte bucket voor tests en `globalThis.fetch` als `fetch` in de setup. Zonder faalt `pnpm check:storage-adapters`
+- One file in the app, for example `src/api/storage/<provider>.ts`, with the adapter as a named top-level declaration via
+  `defineFileStorage({...})` from `src/core/api/storage/port.ts`. The port is in `src/core/api/storage/port.ts` (`FileStorage`).
+- A test file that runs `fileStorageContract('<naam>', setup)` from `src/core/api/storage/testing.ts` on exactly that adapter,
+  with a real bucket for tests and `globalThis.fetch` as `fetch` in the setup. Without it `pnpm check:storage-adapters` fails
   (`scripts/kit/check-storage-adapters.mjs`).
-- Aansluiten in `src/api/server.ts`: `files: { limits: FILE_LIMITS, storage: <adapter> }`. `runServer` geeft de service aan
-  `createServices(auth, { files })` (`ctx.services.files`), de grenzen en de dev-route aan `buildApp`, en de `uploadOrigin` aan
-  `connect-src` van de SPA (`src/core/api/server/compose.ts`).
-- `createUploadUrl` en `createDownloadUrl` zijn synchroon: lokaal ondertekenen (presigned URL), geen netwerkaanroep. Een provider
-  die voor een URL een aanroep nodig heeft, past niet op de poort.
+- Wiring in `src/api/server.ts`: `files: { limits: FILE_LIMITS, storage: <adapter> }`. `runServer` passes the service to
+  `createServices(auth, { files })` (`ctx.services.files`), the limits and the dev route to `buildApp`, and the `uploadOrigin` to
+  `connect-src` of the SPA (`src/core/api/server/compose.ts`).
+- `createUploadUrl` and `createDownloadUrl` are synchronous: sign locally (presigned URL), no network call. A provider
+  that needs a call for a URL does not fit the port.
 
-## Bij de provider instellen
+## Setting up at the provider
 
-- **CORS** op de bucket: alleen `APP_ORIGIN` als origin, methode `PUT`, headers `Content-Type` (en wat de adapter in
-  `SignedUpload.headers` zet). Geen `GET` via CORS: de download is een navigatie, geen `fetch`.
-- **Conditionele writes**: de upload-URL schrijft alleen als het object nog niet bestaat (bijv. `If-None-Match: *` in de
-  ondertekende headers). De contracttest weigert een adapter die een tweede upload op dezelfde sleutel toelaat (files/AC-1).
-- **Download-headers**: de ondertekende GET zet `Content-Disposition: attachment` met `filename*` (RFC 6266),
-  `Content-Type: application/octet-stream` en waar het kan `X-Content-Type-Options: nosniff` (response-header-overrides).
-- **Levenscyclus**: geen eigen verloopregel die objecten met een rij weghaalt; opruimen loopt via de wachtrij
-  `app.file_deletions`: de taak `files.delete-blobs` roept `delete` aan zodra een sleutel minstens `uploadUrlTtlSeconds` plus
-  `FILE_DELETION_MARGIN_SECONDS` in de wachtrij staat (`src/api/jobs/files.ts`, runbook `docs/operations/achtergrondtaken.md`).
-  Een provider controleert de upload-URL meestal alleen bij de start van de PUT; een upload die vlak vóór het verlopen begon,
-  dekt die marge. `delete` is idempotent: een ontbrekend object is geen fout. Een regel voor onvoltooide multipart-uploads mag wel.
-- **Regio**: dezelfde regio als API en database (R-ARCH-06); vastleggen in de app-ADR.
-- **Toegang**: bucket privé, geen listing, geen publieke objecten, geen Storage-policies voor de browser (R-PROV-02). De
-  smoketest bewijst dat een browsersessie zonder signed URL niets leest of schrijft.
-- **Sleutels**: alleen `files/<uuid>`; `createFileService` (`src/core/api/storage/service.ts`) weigert elke andere sleutel vóór
-  de adapter. Geheimen van de provider via `readEnv((ctx) => …)` met `secret(ctx, …)` in `src/api/env.ts`.
+- **CORS** on the bucket: only `APP_ORIGIN` as origin, method `PUT`, headers `Content-Type` (and whatever the adapter puts in
+  `SignedUpload.headers`). No `GET` via CORS: the download is a navigation, not a `fetch`.
+- **Conditional writes**: the upload URL writes only if the object does not exist yet (e.g. `If-None-Match: *` in the
+  signed headers). The contract test refuses an adapter that allows a second upload on the same key (files/AC-1).
+- **Download headers**: the signed GET sets `Content-Disposition: attachment` with `filename*` (RFC 6266),
+  `Content-Type: application/octet-stream` and where possible `X-Content-Type-Options: nosniff` (response header overrides).
+- **Lifecycle**: no own expiry rule that removes objects that have a row; purging goes through the queue
+  `app.file_deletions`: the job `files.delete-blobs` calls `delete` as soon as a key has been in the queue for at least `uploadUrlTtlSeconds` plus
+  `FILE_DELETION_MARGIN_SECONDS` (`src/api/jobs/files.ts`, runbook `docs/operations/achtergrondtaken.md`).
+  A provider usually checks the upload URL only at the start of the PUT; that margin covers an upload that began just before
+  the expiry. `delete` is idempotent: a missing object is not an error. A rule for unfinished multipart uploads is allowed.
+- **Region**: the same region as API and database (R-ARCH-06); record it in the app ADR.
+- **Access**: bucket private, no listing, no public objects, no Storage policies for the browser (R-PROV-02). The
+  smoke test proves that a browser session without a signed URL reads or writes nothing.
+- **Keys**: only `files/<uuid>`; `createFileService` (`src/core/api/storage/service.ts`) refuses every other key before
+  the adapter. Provider secrets via `readEnv((ctx) => …)` with `secret(ctx, …)` in `src/api/env.ts`.
 
-## Lokaal
+## Local
 
-Zonder `storage` gebruikt `APP_ENV=local` of `test` de lokale adapter (`src/core/api/storage/local.ts`) op `FILES_LOCAL_DIR`
-(standaard `<os.tmpdir()>/app-files-local`), met de dev-route `/api/dev/files/:token`. Elders is er dan geen adapter en geven de
-bestandsroutes `STORAGE_UNAVAILABLE`.
+Without `storage`, `APP_ENV=local` or `test` uses the local adapter (`src/core/api/storage/local.ts`) on `FILES_LOCAL_DIR`
+(default `<os.tmpdir()>/app-files-local`), with the dev route `/api/dev/files/:token`. Elsewhere there is then no adapter and the
+file routes return `STORAGE_UNAVAILABLE`.
