@@ -166,8 +166,9 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
 Spec: `docs/template/specs/english-conversion-rulebook.md` (deel A to G, one PR each; deel A first, the others in any
 order after it).
 
-- [ ] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
-      each with B1–B3 and G3; the budgets of R-DOC-01 hold.
+- [x] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
+      each with B1–B3 and G3; the budgets of R-DOC-01 hold (deel A to G below, `test/docs/rulebook-english.test.ts`,
+      `test/rails/leesbudget-instructies.test.ts`, `test/hooks/agent-budget.test.ts`, check `doc-refs`).
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
 
