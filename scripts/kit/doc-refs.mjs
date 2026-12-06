@@ -88,11 +88,20 @@ function unfencedLines(markdown) {
   return lines;
 }
 
+/** HTML tags removed until none are left, so `<<b>b>` does not leave `<b>`. @param {string} text */
+function dropTags(text) {
+  let current = text;
+  let previous;
+  do {
+    previous = current;
+    current = current.replace(/<\/?[A-Za-z][^>]*>/g, '');
+  } while (current !== previous);
+  return current;
+}
+
 /** Inline markup outside code spans: link text kept, HTML tags and emphasis markers dropped. @param {string} text */
 function stripMarkup(text) {
-  return text
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<\/?[A-Za-z][^>]*>/g, '')
+  return dropTags(text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1'))
     .replace(/(\*{1,3})(?=\S)(.+?)(?<=\S)\1/g, '$2')
     .replace(/(^|[^\p{L}\p{N}_])(_{1,2})(?=\S)(.+?)(?<=\S)\2(?![\p{L}\p{N}_])/gu, '$1$3');
 }

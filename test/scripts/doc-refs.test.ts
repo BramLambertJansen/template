@@ -272,6 +272,12 @@ describe('english-conversion-rulebook/AC-2: link candidates', () => {
       await messages({ base: { 'docs/t.md': target, 'docs/s.md': source }, head: { 'docs/t.md': '# T\n\ntext\n' } }),
     ).toEqual([linkHit('docs/s.md', 3, 't.md#vast')]);
   });
+
+  test('english-conversion-rulebook/AC-2: a nested HTML tag in a heading is removed completely (no tag left behind)', async () => {
+    const { headingAnchors } = await load();
+    // One pass leaves `<b>` behind (slug `gate-bpad`); removing until the text is stable gives `Gate pad`.
+    expect(headingAnchors('## Gate <<b>b>pad')).toEqual(['gate-pad']);
+  });
 });
 
 // --- AC-3: quotes ---------------------------------------------------------------------------------------------------------------
