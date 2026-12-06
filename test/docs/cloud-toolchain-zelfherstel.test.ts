@@ -27,19 +27,24 @@ describe('cloud-toolchain-zelfherstel/AC-12 docs', () => {
     const opzetten = sectie(environment, 'Opzetten');
 
     expect(opzetten).toMatch(/pin-bump/);
-    expect(opzetten).toMatch(/vervalt niet bij een pin-bump|niet bij een pin-bump/);
-    expect(opzetten).toMatch(/startup-hook/);
-    expect(opzetten).toMatch(/gelijk (?:is )?aan `?main`?/);
+    // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the Dutch phrases became English key words
+    expect(opzetten).toMatch(/does not expire on a pin-bump|not on a pin-bump/);
+    // CHANGED (english-conversion-docs/AC-23): "startup-hook" became "startup hook"
+    expect(opzetten).toMatch(/startup hook/);
+    // CHANGED (english-conversion-docs/AC-23): "gelijk aan main" became "equal to main"
+    expect(opzetten).toMatch(/equal to `?main`?/);
   });
 
   test('cloud-toolchain-zelfherstel/AC-12 Problemen: een kop voor ✗ toolchain ontbreekt in de cloud met oorzaak, hookregels en herstel', () => {
     const tekst = cloudProbleem(sectie(environment, 'Problemen'));
 
-    expect(tekst).toMatch(/omgevingscache van vóór een pin-bump/);
+    // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the cause reads as English key words
+    expect(tekst).toMatch(/environment cache from before a pin-bump/);
     expect(tekst).toContain('✓ toolchain hersteld');
     expect(tekst).toContain('! toolchain niet hersteld');
     expect(tekst).toContain('✗ toolchain niet hersteld');
-    expect(tekst).toMatch(/nieuwe sessie/);
+    // CHANGED (english-conversion-docs/AC-23): "nieuwe sessie" became "new session"
+    expect(tekst).toMatch(/new session/);
     expect(tekst).toContain('Setup script');
   });
 
