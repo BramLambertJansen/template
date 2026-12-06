@@ -498,7 +498,7 @@ Bewust nog niet, tot de genoemde aanleiding er is (P1). Niets verdwijnt: elk ite
   terug als: een app het nodig heeft
 - [ ] **sonarjs, better-tailwindcss en squawk** (stuk 4): de eerste twee vragen een nieuwe dependency, squawk een nieuwe tool (voor `gate:slow`).
   terug als: een fout die deze tool had gevangen doorglipt, of de proef-app toont dat ze nodig zijn
-- [ ] **Uitbreidingen op aanleiding** (voorheen R-PHASE-02; R-PHASE-01), elk met zijn aanleiding:
+- [ ] **Uitbreidingen op aanleiding** (voorheen R-FASE-02; R-PHASE-01), elk met zijn aanleiding:
   - bestanden (signed URL's) of realtime, met eigen ADR; terug als: de app ze nodig heeft
   - screenshot-regressie en axe in CI; terug als: een visuele of toegankelijkheidsfout doorglipt
   - jscpd, knip, ast-grep; terug als: review herhaaldelijk kopieën, dode code of een fout patroon vindt

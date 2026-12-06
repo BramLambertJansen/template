@@ -111,6 +111,8 @@ describe('english-conversion-tools/AC-1: rename map strict channel', () => {
       .filter((e) => e.kind === 'rid-prefix')
       .map((e) => `${e.old}>${e.new}:${e.state}`)
       .toSorted();
+    // GEWIJZIGD (english-conversion-tools/AC-1): the R-id rename sets the rid-prefix entries to both
+    // (docs/english-conversion.md). AC-tekst klopt.
     expect(prefixes).toEqual(
       ['WERK>WORK', 'PRINC>PRIN', 'LAAG>LAYER', 'ROL>ROLE', 'UIT>EXC', 'OPSL>STOR', 'FASE>PHASE']
         .map((pair) => `${pair}:both`)
