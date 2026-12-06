@@ -293,6 +293,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 ### UI language
 
+Spec: `docs/template/specs/ui-language.md` (deel A to D, one PR each; the template switches to English in deel D).
+
 - [ ] Spec for the UI language sets (English default, language per app at build, no switcher, no i18n library, equal keys
       by type check), reviewed before building.
 - [ ] Built: number of keys Dutch = English; e2e in English plus a smoke test in Dutch; the text selectors in tests move.
