@@ -266,7 +266,7 @@ n/a — no external service.
 - All visible text verbatim (English), deel A, check `changelog-behoud`; the key stays `docs:changelog-behoud:<version>`:
   - a released section that vanished: `docs/template-changelog.md: the released section [<version>] is gone; restore it and put the change in a fragment in docs/template-changelog.d/`
   - a changed version heading: `docs/template-changelog.md: the heading of the released section [<version>] changed; restore it and put the change in a fragment in docs/template-changelog.d/`
-  - any other change: `docs/template-changelog.md: the released section [<version>] changed beyond a translation (<reason>); restore it and put the change in a fragment in docs/template-changelog.d/`, with `<reason>` the first line of `bucketCompare`, else of `structureCompare`, else `not a translation from Dutch: "<the first 60 characters of the first offending unit>"`
+  - any other change: `docs/template-changelog.md: the released section [<version>] changed beyond a translation (<reason>); restore it and put the change in a fragment in docs/template-changelog.d/`, with `<reason>` the first line of `bucketCompare`, else of `structureCompare`, else `structure: text units: <old> -> <new>`, else `not a translation from Dutch: "<the first 60 characters of the first offending unit>"`
 - Focus order and keyboard: n/a — no UI.
 
 Check rule (deel A): for each released section `v` of the merge-base (`releaseTeksten`), the head has a section `v`;

@@ -56,13 +56,13 @@ function surplus(a, b) {
   });
 }
 
-/** A whole R-id inside a bucket item, such as a code span (`R-WERK-7a` whole, `R-WERKX-1` its own prefix). */
+/** A whole R-id inside a bucket item, such as a code span (`R-WORK-7a` whole, `R-WORKX-1` its own prefix). */
 const RID = /(?<![\w-])R-[A-Z]+-\d+[a-z]?(?![\w-])/g;
 
 /**
  * B1: one difference per bucket whose multiset changed, `<bucket>: -<old item> +<new item>`. An R-id whose prefix is
- * one of `prefixes` (state `both` or `new-only`) counts under its Dutch name in every bucket, so `R-WERK-07` →
- * `R-WORK-07` is no change, also inside a code span; the rest of the item is still compared as written (spec
+ * one of `prefixes` (state `both` or `new-only`) counts under its Dutch name in every bucket, so an old id and its
+ * new form (`R-WORK-07` for its Dutch prefix) are no change, also inside a code span; the rest of the item is still compared as written (spec
  * english-conversion-expand/AC-30).
  * @param {string} oldText
  * @param {string} newText
