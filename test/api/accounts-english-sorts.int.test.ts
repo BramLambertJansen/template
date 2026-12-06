@@ -43,12 +43,22 @@ async function expectValidation(user: TestUser, query: string) {
 describe('lijstpagina/AC-24: English sort values newest, oldest, name-asc, name-desc', () => {
   test('lijstpagina/AC-24: name-asc and name-desc order the accounts by name', async () => {
     const admin = await db.asUser('admin', { name: 'Test Admin' });
-    for (const name of ['Sort Bravo', 'Sort Alfa', 'Sort Charlie']) await db.asUser('user', { name });
+    // A unique prefix: q also matches e-mail addresses and rows of other test files.
+    const prefix = `sort-${randomUUID()}`;
+    for (const name of ['Bravo', 'Alfa', 'Charlie']) await db.asUser('user', { name: `${prefix} ${name}` });
 
-    const ascending = await list(admin, 'q=Sort&sort=name-asc');
-    expect(ascending.items.map((item) => item.naam)).toStrictEqual(['Sort Alfa', 'Sort Bravo', 'Sort Charlie']);
-    const descending = await list(admin, 'q=Sort&sort=name-desc');
-    expect(descending.items.map((item) => item.naam)).toStrictEqual(['Sort Charlie', 'Sort Bravo', 'Sort Alfa']);
+    const ascending = await list(admin, `q=${prefix}&sort=name-asc`);
+    expect(ascending.items.map((item) => item.naam)).toStrictEqual([
+      `${prefix} Alfa`,
+      `${prefix} Bravo`,
+      `${prefix} Charlie`,
+    ]);
+    const descending = await list(admin, `q=${prefix}&sort=name-desc`);
+    expect(descending.items.map((item) => item.naam)).toStrictEqual([
+      `${prefix} Charlie`,
+      `${prefix} Bravo`,
+      `${prefix} Alfa`,
+    ]);
   });
 
   test.each(['newest', 'oldest'])('lijstpagina/AC-24: sort=%s gives 200', async (sort) => {
@@ -66,7 +76,11 @@ describe('lijstpagina/AC-24: English sort values newest, oldest, name-asc, name-
 
   test('lijstpagina/AC-24: a cursor with an old sort value gives VALIDATION', async () => {
     const admin = await db.asUser('admin', { name: 'Test Admin' });
-    const cursor = encodeCursor(['nieuwste', '2026-01-01T12:00:00.000Z', randomUUID()]);
+    const id = randomUUID();
+    // Control: the same key under the new sort name is a valid cursor, so the old sort name causes the VALIDATION.
+    const valid = accountsSearch.encodeCursor('newest', ['2026-01-01T12:00:00.000Z', id]);
+    await list(admin, `sort=newest&cursor=${encodeURIComponent(valid)}`);
+    const cursor = encodeCursor(['nieuwste', '2026-01-01T12:00:00.000Z', id]);
     await expectValidation(admin, `sort=newest&cursor=${encodeURIComponent(cursor)}`);
   });
 

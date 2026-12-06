@@ -258,12 +258,12 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
   - de gemaakte spec houdt de zin "In `q` worden `%`, `_` en `\` ge-escaped" en noemt daarbij `containsPattern`, en bij de cursor
     `decodeListCursor`;
   - `check:new-resource` slaagt.
-- **lijstpagina/AC-24** — Gegeven accounts met de ASCII-namen "Sort Bravo", "Sort Alfa" en "Sort Charlie" en een admin met MFA, wanneer die
-  `GET /api/accounts` aanroept met `q=Sort` en `sort=name-asc`, dan staan ze in `items` in de volgorde Alfa, Bravo, Charlie, en met `sort=name-desc`
+- **lijstpagina/AC-24** — Gegeven accounts met de ASCII-namen "<p> Bravo", "<p> Alfa" en "<p> Charlie" (`<p>` een uniek voorvoegsel per test) en een
+  admin met MFA, wanneer die `GET /api/accounts` aanroept met `q=<p>` en `sort=name-asc`, dan staan ze in `items` in de volgorde Alfa, Bravo, Charlie, en met `sort=name-desc`
   in de omgekeerde volgorde; `newest` en `oldest` geven elk `200`. Met elk van de oude waarden `nieuwste`, `oudste`, `naam-az` en `naam-za` als
   `sort` geeft de API `400` met `VALIDATION`, en een cursor die met de oude sorteernaam `nieuwste` is gemaakt geeft bij `sort=newest` ook
   `VALIDATION` (harde wissel, OV-10). Een web-URL met `sort=naam-az` valt terug op de standaardsortering: `accountsSearch.web` geeft dan geen
-  `sort`. Toets: `test/api/accounts-english-sorts.int.test.ts` (nieuw)
+  `sort`. Toets: `test/api/accounts-english-sorts.int.test.ts`
 
 ## Randgevallen
 
