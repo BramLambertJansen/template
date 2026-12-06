@@ -185,7 +185,7 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
 - **lijstpagina/AC-6** — Gegeven een URL met `?sort=onzin&rol=koning`, wanneer hij hem opent, dan ziet hij de lijst met de standaardwaarden en zonder foutmelding;
   dezelfde waarden rechtstreeks naar `/api/accounts` geven `VALIDATION`.
 - **lijstpagina/AC-7** — Gegeven een cursor die bij `newest` hoort, wanneer iemand hem met `sort=name-asc` naar de API stuurt, dan `VALIDATION`.
-  Toets: `src/core/shared/cursor.test.ts`
+  Toets: `test/api/accounts-english-sorts.int.test.ts`
 - **lijstpagina/AC-8** — Gegeven `pnpm new:resource notities`, dan heeft de gemaakte lijst zoeken en sorteren in de search params, compileert alles en slaagt `check:new-resource`.
 - **lijstpagina/AC-9** — Gegeven een naam van `MAX_NAME_LENGTH` tekens uit de slechtste tekens (U+0001, `"`, `\`, een teken van 3 UTF-8-bytes, een
   surrogaatpaar, een losse surrogaat) en een id van `MAX_ID_LENGTH` tekens, wanneer de lijst er een cursor van maakt voor `name-asc` of `name-desc`, dan
@@ -329,7 +329,8 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
   Een changelogfragment met "Bij een update" noemt oud → nieuw voor eigen callers van een app. Buiten deze wijziging: `FILE_SORTS` in
   `src/shared/contracts/files.ts`, de sorteringen van de generator (`scripts/kit/templates/`), van spec beheeroverzichten en van de securitysuite,
   de filters `rol` en `status` en hun waarden, en de velden van `accountItem` en `inviteInput` (vervolgitem onder "API contracts" in
-  `docs/english-conversion.md`). Core-tests die `nieuwste` of `naam-az` als willekeurige voorbeeldwaarde gebruiken, blijven staan.
+  `docs/english-conversion.md`). Core-tests die `nieuwste` of `naam-az` als willekeurige voorbeeldwaarde gebruiken, blijven staan, net als de
+  bevroren fixture `test/scripts/fixtures/english-conversion/expand/deel-j/new-resource/src/web/copy/ui.ts.fixture`.
 - **PR-indeling** (R-WORK-05, R-WORK-07, ADR 0080 punt 4; geen pad is `besluit-pr` of `altijdVragen`, dus geen kritiek werk):
   1. **Besluit-PR (#669, gemerged):** alleen `docs/template/specs/lijstpagina.md`, met AC-17 t/m AC-23 als `(nog niet gebouwd)`. De status bleef
      `gebouwd # #514`. De markering mag niet in een PR met code (spec specarchief-en-bouwvorm, AC-7), dus die PR ging eerst. De merge door de
