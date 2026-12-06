@@ -190,6 +190,10 @@ Nieuwe sectie `## Modus UX` in `.claude/agents/reviewer.md`, na "Modus spec-revi
   krijgt één regel (skill, meetscript, mappingdocument). `docs/README.md` noemt `docs/ontwerp/`. Plus `CHANGELOG.md`.
 - 5b: `docs/framework.md` §8 (rol reviewer: UX-modus, alleen lezen) en `CHANGELOG.md`.
 
+## Koppeling
+
+n.v.t. — no external service; a URL as design source is only read.
+
 ## Kopieer de vorm van
 
 - `.claude/skills/nieuw-component/SKILL.md` — frontmatter, `!`-feiten, "past niets: stop en stel een variant voor".
@@ -228,8 +232,9 @@ Elk AC-id staat in de testnaam. "Teksttoets" betekent: de test leest het bestand
 **5a — skill en meetscript**
 
 - **ontwerp-overnemen/AC-1** — `.claude/skills/ontwerp-overnemen/SKILL.md` bestaat, met frontmatter
-  `name: ontwerp-overnemen`, een `description` van minstens 40 tekens die "HTML", "URL" en "afbeelding" noemt, en
+  `name: ontwerp-overnemen`, een `description` van minstens 40 tekens die "HTML", "URL" en "image" noemt, en
   hoogstens 200 regels. Een fixture zonder `name`, of met 201 regels, laat dezelfde controlefunctie falen.
+  Toets: `test/rails/ontwerp-overnemen-skill.test.ts`
 - **ontwerp-overnemen/AC-5** — `docs/ontwerp/_template.md` bevat de koppen `## Bron`, `## Tokens`, `## Componenten`,
   `## Voorgestelde varianten`, `## Lettertypen` en `## Bewust buiten`, in die volgorde. `pnpm ratchet` is groen, dus elk pad
   in backticks in de skill bestaat (check-docs).
@@ -318,6 +323,10 @@ Elk AC-id staat in de testnaam. "Teksttoets" betekent: de test leest het bestand
 - Tests compileren en falen vóór de bouw op hun asserties. AC-10 en AC-13 bewijst `pnpm ui:check` in de runner.
 - Reviewer per PR op `git diff origin/main...HEAD`; in 5b ook een droge UX-review van een bestaand scherm als proef. De
   eigenaar zet het label `gate-wijziging`, keurt goed en merget.
+
+## Open vragen
+
+n.v.t. — all questions are decided; see Besluiten.
 
 ## Besluiten
 

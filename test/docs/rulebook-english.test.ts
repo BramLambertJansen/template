@@ -132,3 +132,46 @@ describe('english-conversion-rulebook/AC-20: the rulebook sources against their 
     expect(orphans(['AGENTS.md.json'], exists)).toEqual([]);
   });
 });
+
+// Deel F (AC-17): the eight build skills. Their verbatim files list no Dutch unit: the quoted section names
+// ("Een tweede schil", the heading of docs/gouden-pad.md) sit in code spans or quotes the detector does not class as
+// Dutch, so the generic test above holds each skill to an empty list; the test below names that list per skill.
+const DEEL_F_SKILLS = [
+  'migratie',
+  'nieuw-component',
+  'nieuw-route',
+  'nieuw-scherm',
+  'nieuwe-koppeling',
+  'ontwerp-overnemen',
+  'security-review',
+  'spec',
+];
+const GOUDEN_PAD_HEADING = 'Begin met `pnpm new:resource <naam>`';
+const DUTCH_NIEUW_ROUTE =
+  'Een nieuwe resource begint met `pnpm new:resource <naam> --rollen …` (hoofdsessie): contract, permissies en handlers die 501 geven. Wat hij afdrukt, zet de juiste rol met Edit (`docs/gouden-pad.md`, "Nieuwe resource"): de hoofdsessie de rest.';
+
+describe('english-conversion-rulebook/AC-17: the eight build skills', () => {
+  test.each(DEEL_F_SKILLS)('english-conversion-rulebook/AC-17: %s holds only the Dutch units of its verbatim file', (skill) => {
+    const source = `.claude/skills/${skill}/SKILL.md`;
+    const allowed = listed(read(path.join(VERBATIM, `.claude__skills__${skill}__SKILL.md.json`)));
+    expect(allowed, `${skill} lists no Dutch unit`).toEqual([]);
+    expect(problems(source, read(path.join(ROOT, source)), allowed)).toEqual([]);
+  });
+
+  test('english-conversion-rulebook/AC-17: a Dutch nieuw-route paragraph is red against an empty verbatim list', () => {
+    expect(problems('.claude/skills/nieuw-route/SKILL.md', `${DUTCH_NIEUW_ROUTE}\n`, [])).toHaveLength(1);
+  });
+
+  test('english-conversion-rulebook/AC-17: nieuw-route quotes the heading of docs/gouden-pad.md and not "Nieuwe resource"', () => {
+    const route = read(path.join(ROOT, '.claude/skills/nieuw-route/SKILL.md'));
+    const heading = read(path.join(ROOT, 'docs/gouden-pad.md')).split('\n')[18];
+    expect(heading).toBe(`## ${GOUDEN_PAD_HEADING}`);
+    expect(route).toContain(`"${GOUDEN_PAD_HEADING}"`);
+    expect(route).not.toContain('"Nieuwe resource"');
+  });
+
+  test('english-conversion-rulebook/AC-17: the Dutch base of nieuw-route fails the heading assertions', () => {
+    expect(DUTCH_NIEUW_ROUTE).not.toContain(`"${GOUDEN_PAD_HEADING}"`);
+    expect(DUTCH_NIEUW_ROUTE).toContain('"Nieuwe resource"');
+  });
+});
