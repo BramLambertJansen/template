@@ -268,8 +268,9 @@ Elk AC-id staat in de testnaam. "Teksttoets" betekent: de test leest het bestand
   Die sectie noemt de termen van de acht checklistpunten (hierarchy, rhythm, consistency, empty, loading, error, 44 px, focus, text,
   reference), `docs/ontwerp/`, `375`, `1280` en de letterlijke zin "UX zonder screenshots: alleen op code getoetst". Toets: `test/rails/reviewer-ux-modus.test.ts`
 - **ontwerp-overnemen/AC-12** — `test/hooks/agents.test.ts` blijft ongewijzigd groen: `tools` is nog `Read, Grep, Glob, Bash`
-  en `## Bevindingen` staat erin. Dat de reviewer in Modus UX niets schrijft en geen script buiten zijn leeslijst draait, dwingen
+  en `## Bevindingen` staat erin. Dat de reviewer in UX mode niets schrijft en geen script buiten zijn leeslijst draait, dwingen
   die toolslijst en het rolhek af (`REVIEWER_COMMANDS` in `rails/hooks/lib/rolhek.mjs`).
+  Toets: `test/rails/reviewer-ux-modus.test.ts`
 - **ontwerp-overnemen/AC-13** — e2e (`e2e/ontwerp-ux.spec.ts`): `uxScreenshot(page, testInfo, 'design-system')` op
   `/design-system` schrijft `ux-design-system-375.png` en `ux-design-system-1280.png` (niet leeg) in
   `testInfo.outputPath()`, en daarna is de viewport weer zoals hij was. `e2e/support/axe.ts` staat niet in de diff.

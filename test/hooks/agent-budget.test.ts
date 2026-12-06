@@ -68,7 +68,7 @@ describe('agents-leveren/AC-11 geen geneste Agent-tool en geen MCP voor de rolle
 });
 
 // R-TEST-02: deze toetsen kijken naar structuur (de alinea `Budget:` vóór stap 1, het getal, het skelet, de kop
-// `## Rapport`), niet naar hele zinnen; een herformulering met dezelfde eisen blijft groen.
+// `## Report`), niet naar hele zinnen; een herformulering met dezelfde eisen blijft groen.
 /** De alinea vóór stap 1 die met `Budget:` begint. */
 function budgetAlinea(tekst: string): string {
   return (

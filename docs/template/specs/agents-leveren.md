@@ -19,7 +19,7 @@ juiste skill, de reviewer krijgt zijn invoer in één bestand, en `pnpm meting` 
 - **Developer en tester:** krijgen geen Agent-tool en geen `mcp__*` meer (punt 1c). De developer laadt per stap de skill uit
   de router (punt 1b).
 - **Reviewer:** leest het reviewpakket in plaats van losse `git log`/`git diff`-aanroepen. Hij rapporteert na hooguit 25
-  toolcalls (punt 1c), en toetst deze spec in Spec review mode vóór de bouw van PR-1.
+  toolcalls (punt 1c), en toetst deze spec in spec-modus vóór de bouw van PR-1.
 - **Architect:** schrijft het spec- of ADR-bestand na hooguit 15 toolcalls, eerst als skelet (punt 1c).
 - **Docs:** krijgt geen Agent-tool (OV-3).
 - **Eigenaar:** keurt elke PR goed. Elke PR raakt een beschermd pad, zie Raakt ook. De merge van PR-1 is het besluit over
@@ -73,7 +73,7 @@ Geen UI. Hergebruik: `opslagmap`, `regel` en `sleutel` uit `rails/hooks/lib/meti
 `weigeringen` uit `scripts/kit/meting.mjs`. `.claude/hooks/meting.mjs` (de shim) en de hookregistratie in
 `.claude/settings.json` blijven ongewijzigd. De meethook ontvangt `PostToolUse` al voor elke tool.
 
-Teksten, letterlijk:
+Teksten, letterlijk (zoals PR-1 tot en met PR-5 ze schreven; de agentbestanden zijn sinds spec english-conversion-rulebook Engels, alleen de kopnamen zijn hier bijgewerkt):
 
 **Punt 1a** (gebouwd in #850; de teksten daar zijn de bron)
 
@@ -89,7 +89,7 @@ Teksten, letterlijk:
 
 `.claude/agents/developer.md` krijgt na punt 2 de kop `## Which skill you load` met deze inleiding en tabel:
 
-`Load the skill before the step. Without the Skill tool you read .claude/skills/<naam>/SKILL.md and run the facts line in it yourself.`
+`Laad de skill vóór de stap. Zonder Skill-tool lees je .claude/skills/<naam>/SKILL.md en draai je de feitenregel daarin zelf.`
 
 | Stap | Skill |
 |---|---|
@@ -100,7 +100,7 @@ Teksten, letterlijk:
 | koppeling met een externe dienst | `nieuwe-koppeling` |
 | ontwerp, huisstijl of thema overnemen | `ontwerp-overnemen` |
 
-Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Never push, merge or rebase; the main session does that.`
+Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Nooit pushen, mergen of rebasen; dat doet de hoofdsessie.`
 
 **Punt 1c**
 
@@ -110,11 +110,11 @@ Punt 5 ("Regels uit AGENTS.md: …") wordt `5. Never push, merge or rebase; the 
   vervallen in `reviewer.md` drie dubbelingen: "eerste review volledig, daarna het verschil" (staat in de werkwijze van
   `docs/operations/review-checklists.md`), de opsomming `| head`, `| wc` en `git -C` (het rolhek staat ze toe en noemt ze in
   zijn weigermeldingen, `LEZER_MELDING` en `WERKMAP_MELDING` in `rails/hooks/lib/rolhek.mjs`) en "Geen stijl." in de
-  spec-reviewmodus. De afsluiting onder `## Bevindingen` blijft in `## Report`. PR-5 zet "No style." terug (in een
+  spec-reviewmodus. De afsluiting onder `## Bevindingen` blijft in `## Report`. PR-5 zet "Geen stijl." terug (in een
   spec-review gaat het om proza, waar geen lint over gaat) en haalt daarvoor de codeverwijzing naar `uxScreenshot` uit de
   UX-modus weg (de hoofdsessie geeft de paden van de screenshots mee, spec `ontwerp-overnemen`).
 - `.claude/agents/architect.md`, direct na de eerste alinea:
-  `Budget: write the spec or ADR file after at most 15 tool calls, first as a skeleton (frontmatter and the headings from the template), and fill it in after that. Read only what the task touches.`
+  `Budget: schrijf het spec- of ADR-bestand na hooguit 15 toolcalls, eerst als skelet (frontmatter en de koppen uit het sjabloon), en vul het daarna in. Lees alleen wat de opdracht raakt.`
 - Frontmatter van developer, tester en docs: `disallowedTools: Agent, mcp__*`.
 
 **Punt 1d**
