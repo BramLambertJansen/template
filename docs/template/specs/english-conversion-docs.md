@@ -382,7 +382,7 @@ Deel O to W — the other docs
   `test/rails/leerpunt-sjabloon.test.ts`, `test/rails/opleveren-skill.test.ts`
 - **english-conversion-docs/AC-18** — Given the UI docs at the head, when the part test runs, then each has a verbatim
   file that lists only UI strings and quoted Dutch names, and its headings are English. Test:
-  `test/docs/english-docs-ui.test.ts` (new)
+  `test/docs/english-docs-ui.test.ts`
 - **english-conversion-docs/AC-19** — Given `docs/roadmap.md` at the head, when the tests run, then its headings are
   `## Now`, `## Next`, `## Parked`, `## Decisions`, every former bare `stuk <n>` reads `phase 1, part <n>`, `feiten fase`
   shows the same items with the same phases as on the base, `check:roadmap` reports nothing against the base, and the
