@@ -2,3 +2,8 @@
 # List R-id and identifier rename commits and comment-only translation commits, not pure file renames.
 # Each entry is a full SHA on main directly under a "# #<PR> <kind>" line; the strict channel blame-ignore-revs checks it.
 # Use it locally with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# #1186 R-id-rename-docs
+b351ed94a5bb4fc51c77ce8a5dfb0e5c11909e3c
+# #1186 R-id-rename-comments
+c9b5025a36489936eb984285afa7ffc7f78b7669
