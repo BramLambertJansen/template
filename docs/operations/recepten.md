@@ -1,84 +1,84 @@
-# Recepten voor git, gh en CI
+# Recipes for git, gh and CI
 
-De commando's die werken, per runtime: lokaal (Claude Code op een eigen machine) en in de cloud (claude.ai/code,
-`CLAUDE_CODE_REMOTE=true`). `node scripts/kit/feiten.mjs recepten` toont de kolom van de eigen runtime; `--alle` toont beide.
-Spec: [agent-recepten](../template/specs/agent-recepten.md). `pnpm ratchet` toetst elk commando hier tegen het rolhek en
+The commands that work, per runtime: local (Claude Code on your own machine) and in the cloud (claude.ai/code,
+`CLAUDE_CODE_REMOTE=true`). `node scripts/kit/feiten.mjs recepten` shows the column of your own runtime; `--alle` shows both.
+Spec: [agent-recepten](../template/specs/agent-recepten.md). `pnpm ratchet` checks every command here against the role gate and
 `permissions.deny` (`docs:recept-rolhek`).
 
-Elk commando is één Bash-aanroep: geen pipe, `&&` of redirect erachter, behalve de startvorm van de rij "Nieuwe branch": die
-eist het rolhek met `&&` in één aanroep. Plaatshouders staan tussen `<` en `>`. `idem` betekent:
-gelijk aan Lokaal.
+Every command is one Bash call: no pipe, `&&` or redirect after it, except the start form of the row "New branch": the
+role gate demands it with `&&` in one call. Placeholders are between `<` and `>`. "same" (formerly `idem`)
+means: equal to Local.
 
-Ook de codeblokken in `docs/**` en `.claude/skills/**` komen door het rolhek: `test/rails/docs-codeblok-rolhek.test.ts`
-(spec cloud-netwerkvorm/AC-17). Een blok voor de terminal van de eigenaar staat direct onder de regel
-`<!-- terminal: eigenaar -->`; die regel is alleen voor zo'n blok, niet voor een agentcommando. In een skill helpt hij niet:
-`docs:recept-rolhek` toetst de codeblokken van elke `SKILL.md` zonder uitzondering.
+The code blocks in `docs/**` and `.claude/skills/**` also go through the role gate: `test/rails/docs-codeblok-rolhek.test.ts`
+(spec cloud-netwerkvorm/AC-17). A block for the owner's terminal sits directly below the line
+`<!-- terminal: eigenaar -->`; that line is only for such a block, not for an agent command. In a skill it does not help:
+`docs:recept-rolhek` checks the code blocks of every `SKILL.md` without exception.
 
-| Taak | Lokaal | Cloud |
+| Task | Local | Cloud |
 |---|---|---|
-| Feiten over de repo | `node scripts/kit/feiten.mjs <sectie>` | idem |
-| Nieuwe branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | idem |
-| Commit | `git commit -F <bestand>` | idem |
-| Push | `git push origin HEAD` | idem |
-| PR openen | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head de werkbranch, base `main`) |
-| Op CI wachten | `pnpm pr:verify <nr> --watch` | idem |
-| Runs van een commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | idem |
-| Rode jobs van een run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | idem |
-| Samenvatting van de rode jobs (alleen de hoofdsessie) | `pnpm pr:log <nr>` | idem |
-| Log van een job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` | idem |
-| Gegenereerde schemabestanden na een migratie ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm db:generate --van-pr <nr>` (na een rode `gate:slow (check:snapshot)`) |
-| Status en head van een PR | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | idem |
-| Is de PR gemerged | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | idem |
-| Reviewopmerkingen | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| {id, path, line, user: .user.login, body}'` | idem |
-| PR-reacties | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | idem |
-| Antwoord op een reviewopmerking | `gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>` | idem |
-| Beantwoorde botgesprekken sluiten | `pnpm pr:resolve <nr>` | n.v.t. (het script leest en sluit via GraphQL, dat de proxy weigert; het stopt met die melding en de eigenaar sluit het gesprek op GitHub) |
-| Mergen (geen eigenaarpad, geen statusregel van een spec) | `pnpm pr:merge <nr>` | idem |
-| Open PR's | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | idem |
-| Issues zoeken | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | idem |
-| Leerpunten zoeken (alleen in de template, waar `{owner}/{repo}` gelijk is aan `template.repository`; in een app-cloudsessie wijst `{owner}/{repo}` naar de app: geen cloudvorm, meld dat de afstemming niet kon en laat haar aan de eigenaar) | `gh issue list --repo <repo> --label leerpunt --state open --search <zoekwoord>` | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+label:leerpunt+<zoekwoord>" --jq '.items[] \| {number, title}'` |
-| Issue bekijken (doelcheck vóór een leerpuntactie; alleen in de template, zie "Leerpunten zoeken"; in een app-cloudsessie geen cloudvorm: geen schrijfactie zonder doelcheck) | `gh issue view <nr> --repo <repo> --json labels,state,url` | `gh api "repos/{owner}/{repo}/issues/<nr>" --jq '{labels: [.labels[].name], state, url: .html_url, pr: (.pull_request != null)}'` |
-| Leerpunt indienen | `gh issue create --repo <template.repository> --label leerpunt --title <titel> --body-file <bestand>` | MCP `mcp__github__issue_write` (aanmaken, label `leerpunt`, naar `template.repository`) |
-| Staat de remote branch er nog | `git ls-remote --heads origin <branch>` | idem |
-| Remote branch verwijderen | `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` | n.v.t. (de GitHub-proxy weigert de DELETE met 403; `delete_branch_on_merge` ruimt hem bij de merge op, een achtergebleven branch meld je aan de eigenaar) |
-| `main` bijhalen in de PR-branch | `git fetch origin main`, dan `git merge --no-commit origin/main` en dan `git commit -F <bestand>` | idem |
-| `main` bijhalen als `main` een pad wijzigt dat de sandbox niet kan schrijven (`.claude/skills`, `.claude/agents`, `.claude/hooks`, settings) | `git fetch origin main`, dan `node scripts/kit/bijhalen.mjs main`, de genoemde paden bijwerken met Edit, dan `git diff --quiet -- <paden>` en dan `git commit -F <bestand>`; tot dan geen `git add -u`, `-A`, `.` of `commit -a` | idem |
-| Branch vooruitzetten als de stap zo'n sandboxpad wijzigt | `git fetch origin <branch>`, dan `node scripts/kit/bijhalen.mjs volg origin/<branch>` en de genoemde paden bijwerken met Edit | idem |
-| Bijgehaalde merge afbreken | `node scripts/kit/bijhalen.mjs terug` | idem |
-| Nieuw werk na een merge op dezelfde branch | n.v.t. (lokaal begint nieuw werk op een nieuwe branch, zie `docs/operations/agent-doorloop.md`) | `git fetch origin main`, dan `git merge --ff-only origin/main`; weigert dat (squash-merge), dan de rij "`main` bijhalen"; raakt de stap een sandboxpad, dan `node scripts/kit/bijhalen.mjs volg origin/main` |
-| CI-bewijs als de werkmap niet naar de PR-head kan | n.v.t. (lokaal kan de werkmap altijd mee) | `pnpm pr:verify <nr> --zonder-werkmap` |
+| Facts about the repo | `node scripts/kit/feiten.mjs <sectie>` | same |
+| New branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | same |
+| Commit | `git commit -F <bestand>` | same |
+| Push | `git push origin HEAD` | same |
+| Open a PR | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`) |
+| Wait for CI | `pnpm pr:verify <nr> --watch` | same |
+| Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
+| Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
+| Summary of the red jobs (main session only) | `pnpm pr:log <nr>` | same |
+| Log of a job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` | same |
+| Generated schema files after a migration ([agent-doorloop](agent-doorloop.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm db:generate --van-pr <nr>` (after a red `gate:slow (check:snapshot)`) |
+| State and head of a PR | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
+| Is the PR merged | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
+| Review comments | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| {id, path, line, user: .user.login, body}'` | same |
+| PR comments | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | same |
+| Reply to a review comment | `gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>` | same |
+| Resolve answered bot threads | `pnpm pr:resolve <nr>` | n/a (the script reads and resolves via GraphQL, which the proxy refuses; it stops with that message and the owner resolves the thread on GitHub) |
+| Merge (no owner path, no status line of a spec) | `pnpm pr:merge <nr>` | same |
+| Open PRs | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | same |
+| Search issues | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | same |
+| Search lessons (only in the template, where `{owner}/{repo}` equals `template.repository`; in an app cloud session `{owner}/{repo}` points to the app: no cloud form, report that the check could not be done and leave it to the owner) | `gh issue list --repo <repo> --label leerpunt --state open --search <zoekwoord>` | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+label:leerpunt+<zoekwoord>" --jq '.items[] \| {number, title}'` |
+| View an issue (target check before a lesson action; only in the template, see "Search lessons"; in an app cloud session no cloud form: no write action without a target check) | `gh issue view <nr> --repo <repo> --json labels,state,url` | `gh api "repos/{owner}/{repo}/issues/<nr>" --jq '{labels: [.labels[].name], state, url: .html_url, pr: (.pull_request != null)}'` |
+| File a lesson | `gh issue create --repo <template.repository> --label leerpunt --title <titel> --body-file <bestand>` | MCP `mcp__github__issue_write` (create, label `leerpunt`, to `template.repository`) |
+| Does the remote branch still exist | `git ls-remote --heads origin <branch>` | same |
+| Delete the remote branch | `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` | n/a (the GitHub proxy refuses the DELETE with 403; `delete_branch_on_merge` cleans it up at the merge, report a branch left behind to the owner) |
+| Bring `main` into the PR branch | `git fetch origin main`, then `git merge --no-commit origin/main` and then `git commit -F <bestand>` | same |
+| Bring in `main` when `main` changes a path the sandbox cannot write (`.claude/skills`, `.claude/agents`, `.claude/hooks`, settings) | `git fetch origin main`, then `node scripts/kit/bijhalen.mjs main`, update the named paths with Edit, then `git diff --quiet -- <paden>` and then `git commit -F <bestand>`; until then no `git add -u`, `-A`, `.` or `commit -a` | same |
+| Move the branch forward when the step changes such a sandbox path | `git fetch origin <branch>`, then `node scripts/kit/bijhalen.mjs volg origin/<branch>` and update the named paths with Edit | same |
+| Abort a brought-in merge | `node scripts/kit/bijhalen.mjs terug` | same |
+| New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-doorloop.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then the row Bring `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/bijhalen.mjs volg origin/main` |
+| CI evidence when the worktree cannot move to the PR head | n/a (locally the worktree can always follow) | `pnpm pr:verify <nr> --zonder-werkmap` |
 
-## Waarom deze vormen
+## Why these forms
 
-- `gh` vult `{owner}` en `{repo}` zelf in uit de remote. Zet zo'n endpoint tussen aanhalingstekens: op 21 november 2026 gaf
-  in een cloudsessie `gh api repos/{owner}/{repo}/issues/891/events --jq '…'` zonder aanhalingstekens drie keer `HTTP 401` en
-  met aanhalingstekens het antwoord.
-- Een lijst zonder `--paginate` geeft alleen de eerste pagina (30 items); een `merged`-gebeurtenis of een botopmerking kan
-  later staan.
-- De `gh api`-regels in `permissions.deny` noemen het endpoint, niet een los woord: `*/merge*` (`pulls/<nr>/merge`,
-  `merges`, `merge-upstream`), `*/auto*merge*`, de GraphQL-mutaties `mergePullRequest`, `mergeBranch`,
-  `…PullRequestAutoMerge` en `enqueuePullRequest`, `*/statuses*`, `*/check-runs*` en `*pulls/*/reviews*`. Een leesfilter als
-  `--jq .merged_at` of `select(.event == "merged")` en een woord in een titel of body vallen er niet meer onder
-  (agent-recepten/AC-9). Het rolhek blijft de eerste grens; probeer geen van beide te ontwijken.
-- Een log van een job kan tientallen kilobytes zijn; lees het opgeslagen bestand met de Read-tool en zoek op `##[error]`.
-- Bij een rode e2e-test in `pnpm ui:check` bewaart Playwright per rode test een `trace.zip` en een screenshot in
-  `.runner-output/test-results/` (`playwright.config.ts`, alleen in de runner); CI uploadt die map als `runner-output-<n>`.
-  Een agent opent de zip niet: de eigenaar downloadt het artefact op de pagina van de run en opent de trace met
-  `pnpm exec playwright show-trace <pad>/trace.zip`. Zo verklaart één rode run een instabiele test.
-- `gh pr …` en `gh issue …` werken in de cloud niet (GraphQL); `gh run view` werkt binnen de sandbox niet (leerpunt #679). De
-  kaart gebruikt daarom `gh api`, dat lokaal en in de cloud buiten de sandbox draait (`sandbox.excludedCommands`).
-- Een subagent schrijft niet naar GitHub. Andere subagents lezen met `SUBAGENT_GH` en `gh api` (GET); de reviewer heeft een
-  eigen leeslijst (`rails/hooks/lib/rolhek.mjs`), in de cloud met de `gh api`-leesrecepten van deze kaart: endpoint tussen
-  aanhalingstekens, alleen `--paginate` en `--jq <filter>` (spec rolhek-lezen/AC-21). Niet `pulls/<nr>/reviews` en
-  `check-runs`: die weigert `permissions.deny`.
-- `main` bijhalen: een kale `git merge origin/main` maakt de commit binnen de sandbox, en in de cloud faalt dan het
-  ondertekenen ("failed to write commit object"; gemeten op 22 november 2026). Met `--no-commit` blijft de merge in de index
-  (met `MERGE_HEAD`) en maakt `git commit -F <bestand>` de commit buiten de sandbox; het bericht begint met `Merge ` of volgt
-  conventional commits (bijvoorbeeld `Merge origin/main into <branch>`), anders weigert de commit-msg-hook. Geen `MERGE_HEAD`
-  (een fast-forward of al bij): dan is er niets te committen. Staat er na een mislukte merge al een `MERGE_HEAD`, dan rondt
-  `git commit -F <bestand>` hem net zo af.
-- De sandbox kan `.claude/skills`, `.claude/agents`, `.claude/hooks`, `.claude/settings.json` en `.claude/settings.local.json`
-  niet schrijven (`docs/ENVIRONMENT.md`, "Grens van de sandbox"; `.claude/agents` in de cloud, leerpunten #789 en #895). Wijzigt `main` daar iets,
-  dan breekt de merge halverwege af. Kijk dat vóór de merge na met
-  `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json`; staat er iets, merge dan niet maar meld het de eigenaar, en volg bij een
-  afgebroken merge "Branchwissels in een sandbox" in [agent-doorloop](agent-doorloop.md).
+- `gh` fills in `{owner}` and `{repo}` itself from the remote. Put such an endpoint in quotes: on 21 November 2026, in a
+  cloud session, `gh api repos/{owner}/{repo}/issues/891/events --jq '…'` without quotes gave `HTTP 401` three times and
+  with quotes the answer.
+- A list without `--paginate` gives only the first page (30 items); a `merged` event or a bot comment can come
+  later.
+- The `gh api` rules in `permissions.deny` name the endpoint, not a loose word: `*/merge*` (`pulls/<nr>/merge`,
+  `merges`, `merge-upstream`), `*/auto*merge*`, the GraphQL mutations `mergePullRequest`, `mergeBranch`,
+  `…PullRequestAutoMerge` and `enqueuePullRequest`, `*/statuses*`, `*/check-runs*` and `*pulls/*/reviews*`. A read filter such as
+  `--jq .merged_at` or `select(.event == "merged")` and a word in a title or body no longer fall under them
+  (agent-recepten/AC-9). The role gate stays the first boundary; do not try to evade either of them.
+- A log of a job can be tens of kilobytes; read the saved file with the Read tool and search for `##[error]`.
+- On a red e2e test in `pnpm ui:check`, Playwright keeps a `trace.zip` and a screenshot per red test in
+  `.runner-output/test-results/` (`playwright.config.ts`, only in the runner); CI uploads that directory as `runner-output-<n>`.
+  An agent does not open the zip: the owner downloads the artifact on the page of the run and opens the trace with
+  `pnpm exec playwright show-trace <pad>/trace.zip`. That way one red run explains a flaky test.
+- `gh pr …` and `gh issue …` do not work in the cloud (GraphQL); `gh run view` does not work inside the sandbox (lesson #679). The
+  card therefore uses `gh api`, which runs outside the sandbox, locally and in the cloud (`sandbox.excludedCommands`).
+- A subagent does not write to GitHub. Other subagents read with `SUBAGENT_GH` and `gh api` (GET); the reviewer has its
+  own read list (`rails/hooks/lib/rolhek.mjs`), in the cloud with the `gh api` read recipes of this card: endpoint in
+  quotes, only `--paginate` and `--jq <filter>` (spec rolhek-lezen/AC-21). Not `pulls/<nr>/reviews` and
+  `check-runs`: `permissions.deny` refuses those.
+- Bringing in `main`: a bare `git merge origin/main` makes the commit inside the sandbox, and in the cloud the signing then
+  fails ("failed to write commit object"; measured on 22 November 2026). With `--no-commit` the merge stays in the index
+  (with `MERGE_HEAD`) and `git commit -F <bestand>` makes the commit outside the sandbox; the message starts with `Merge ` or follows
+  conventional commits (for example `Merge origin/main into <branch>`), otherwise the commit-msg hook refuses. No `MERGE_HEAD`
+  (a fast-forward or already up to date): then there is nothing to commit. If a `MERGE_HEAD` already exists after a failed merge,
+  `git commit -F <bestand>` completes it the same way.
+- The sandbox cannot write `.claude/skills`, `.claude/agents`, `.claude/hooks`, `.claude/settings.json` and `.claude/settings.local.json`
+  (`docs/ENVIRONMENT.md`, "Grens van de sandbox"; `.claude/agents` in the cloud, lessons #789 and #895). If `main` changes something there,
+  the merge breaks off halfway. Check that before the merge with
+  `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json`; if anything shows, do not merge but report it to the owner, and after an
+  aborted merge follow "Branch switches in a sandbox" in [agent-doorloop](agent-doorloop.md).

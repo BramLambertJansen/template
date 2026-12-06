@@ -288,7 +288,7 @@ PR 2, meldingen zonder verruiming (#962, #960, #958):
   schrijven):
   1. de besluit-PR mergen, akkoord geven voor de bouw op beschermde paden, en de bouw-PR's mergen;
   2. na PR 2 de `.claude/settings.json` van de hoofdcheckout bijwerken naar `main` (de directe oplossing van #962);
-  3. `mise.toml` vertrouwen in elke nieuwe worktree (`docs/operations/agent-doorloop.md`, "Nieuw werk beginnen").
+  3. `mise.toml` vertrouwen in elke nieuwe worktree (`docs/operations/agent-doorloop.md`, "Starting new work").
 
   De bouw raakt geen bestand onder `.claude/hooks/` of `.claude/skills/`. Moet dat toch, dan stopt de bouw en vraagt hij
   de eigenaar.

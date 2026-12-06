@@ -23,7 +23,7 @@ Deze template is bedoeld om webapps met code-agents te bouwen. De documentatie h
 | Weten wat de app doet als het netwerk wegvalt of bij afdrukken | [Offline-melding en afdrukken](offline-en-print.md) |
 | De architectuur of regels begrijpen | [Framework](framework.md) |
 | Een PR beoordelen | [Definition of Done](dod.md) |
-| Controles uitvoeren en CI-resultaten verzamelen | [Agentdoorloop met bewijs](operations/agent-doorloop.md#ontwikkelen-en-runnerchecks) |
+| Controles uitvoeren en CI-resultaten verzamelen | [Agent workflow with evidence](operations/agent-doorloop.md#development-and-runner-checks) |
 | Weten hoe de tests parallel draaien | [Testuitvoering](operations/testuitvoering.md) |
 | Weten wat nog ontbreekt | [Roadmap](roadmap.md) |
 | Follow the conversion of the repository to English, or look up a Dutch term | [English conversion](english-conversion.md), [glossary](glossary.md) |
@@ -34,7 +34,7 @@ Deze template is bedoeld om webapps met code-agents te bouwen. De documentatie h
 
 ## Afspraken en achtergrond
 
-Architectuurbesluiten staan in [template/adr/](template/adr/) en voor een app in [adr/](adr/). Een besluit of spec met status `voorstel` beschrijft voorgenomen werk en is nog geen toestemming om te bouwen. De agentdoorloop beschrijft [de scope van core-UI in de template](operations/agent-doorloop.md#routes-en-mini-spec-adr-0046) en [hoe je goedkeuring en bouwstatus vaststelt](operations/agent-doorloop.md#pr-en-statussen-afronden).
+Architectuurbesluiten staan in [template/adr/](template/adr/) en voor een app in [adr/](adr/). Een besluit of spec met status `voorstel` beschrijft voorgenomen werk en is nog geen toestemming om te bouwen. De agentdoorloop beschrijft [de scope van core-UI in de template](operations/agent-doorloop.md#routes-and-mini-spec-adr-0046) en [hoe je goedkeuring en bouwstatus vaststelt](operations/agent-doorloop.md#finishing-the-pr-and-statuses).
 
 In [reviews/](reviews/) vind je eerdere bevindingen en hun afhandeling. Verschilt een oude review van de huidige afspraak in het framework, een besluit of een spec, raadpleeg dan de wijzigingsgeschiedenis.
 
