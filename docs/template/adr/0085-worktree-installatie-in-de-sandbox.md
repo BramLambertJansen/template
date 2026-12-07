@@ -11,8 +11,8 @@ Revised: 2026-11-25: alternatief "Installeren vanuit een SessionStart-hook buite
 timeout, en installeren alleen als de installatie-invoer gelijk is aan `main`; lokaal en bij hervatten blijft het afgewezen
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Revises the trade-off in [0061](0061-claude-sandbox-werkstraat.md) (alternative "Projectstore, cache en state opnieuw
-inrichten"); the global pnpm store stays unwritable. Threshold: A3 (a command is allowed automatically) and A4.
+Revises the trade-off in [0061](0061-claude-sandbox-werkstraat.md) (alternative "Setting up the project store, cache and
+state anew"); the global pnpm store stays unwritable. Threshold: A3 (a command is allowed automatically) and A4.
 Trigger: measured friction (7 November 2026). Worked out in: [spec claude-sandbox-werkstraat](../specs/claude-sandbox-werkstraat.md)
 AC-10 up to and including AC-12.
 
