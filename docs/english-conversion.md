@@ -2,7 +2,7 @@
 
 Plan for [ADR 0116](template/adr/0116-english-as-repository-language.md): everything in git becomes English; the agent
 replies in the language the user writes in. Terms: [glossary](glossary.md). Roadmap item: "R-CODE-10 consequent" under
-`## Nu`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
+`## Now`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
 ticked; the phase line then names the PR that closed it.
 
 ## Rules for every conversion PR
@@ -256,7 +256,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
 - [ ] Deel P: the other `docs/operations/*.md`.
 - [x] Deel Q: UI docs (`test/docs/english-docs-ui.test.ts`).
-- [ ] Deel R: `docs/roadmap.md`.
+- [x] Deel R: `docs/roadmap.md` (`test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`).
 - [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
       (`test/docs/english-docs-history.test.ts`).
 - [ ] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.

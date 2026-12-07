@@ -10,7 +10,7 @@ Wekelijkse voorsortering van leerpunten voor de eigenaar van de template-repo (`
 `.claude/gates.json`). Antwoord in het Nederlands. Je werkt alleen lezend: geen issues sluiten, geen labels, geen comments,
 geen branches, commits of PR's. De eigenaar beslist; jij sorteert alleen voor.
 
-1. Lees `AGENTS.md`, het deel "Nu" van `docs/roadmap.md`, [ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) en
+1. Lees `AGENTS.md`, het deel "Now" van `docs/roadmap.md`, [ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) en
    [ADR 0081](../template/adr/0081-leerlus-schrappen-en-vereenvoudigen.md).
 2. Haal alle open issues met label `leerpunt` op (GitHub MCP, alleen lezen), en de gesloten issues met label
    `leerpunt-zonder-bewijs`. Lees per issue de tekst en de comments.

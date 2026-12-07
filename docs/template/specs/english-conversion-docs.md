@@ -396,7 +396,7 @@ Deel O to W — the other docs
   `## Now`, `## Next`, `## Parked`, `## Decisions`, every former bare `stuk <n>` reads `phase 1, part <n>`, `feiten fase`
   shows the same items with the same phases as on the base, `check:roadmap` reports nothing against the base, and the
   leespad test replaces the English `## Next` heading; the heading assertion is red on the Dutch base. Test:
-  `test/docs/english-docs-roadmap.test.ts` (new), `test/rails/meting-stuurt-leespad.test.ts`
+  `test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`
 - **english-conversion-docs/AC-20** — Given each file of `docs/reviews/` and `docs/roadmap-archief.md` at the head,
   when the part test runs, then a section `## Summary (English)` of at most 15 lines follows the title, the detector
   classes none of its units as Dutch, the rest of the file is byte-equal to the base, and the summary of the archive
