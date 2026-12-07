@@ -16,7 +16,7 @@ Supplements [0045](0045-railwerk.md), [0057](0057-risicogestuurde-werkstraat.md)
 ## Context
 
 The review of main on 2 November 2026 found three kinds of contradiction (C1–C3). When there is a contradiction, agents choose the lightest reading,
-and a text that claims enforcement that does not exist makes an agent skip checking itself (R-PRIN-11).
+and a text that claims enforcement that does not exist makes an agent itself skip a check (R-PRIN-11).
 
 - **C1, required checks.** R-CI-01 and `docs/dod.md` name 4, `requiredChecks` in `.claude/decisions.json` 10 (without
   `check-core`), `scripts/github-ruleset.sh` 11 (with `check-core`). `pnpm pr:verify` reads the registry and can therefore report

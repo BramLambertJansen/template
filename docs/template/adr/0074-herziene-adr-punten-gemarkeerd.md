@@ -17,7 +17,7 @@ R-CI-05 in `docs/framework.md` (the check lapsed with ADR 0089 point 5). Trigger
 ## Context
 
 A new ADR often changes a point of an older ADR without touching that older ADR. The header line of the new ADR says
-so ("Changes 0046 point 30, 31 …"), the old ADR does not. Twelve accepted ADRs change another accepted ADR in that
+so ("Changes 0046 points 30, 31 …"), the old ADR does not. Twelve accepted ADRs change another accepted ADR in that
 way. ADR 0046 counts 194 lines, part of which has been changed by 0054, 0056, 0057, 0062, 0063 and 0069;
 only the change by 0063 is in 0046 itself, as a revision line. Whoever opens 0046 does not see which points still apply.
 

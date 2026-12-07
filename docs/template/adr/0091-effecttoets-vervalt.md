@@ -8,7 +8,7 @@ Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opv
 Revised: 2026-11-22: gewijzigd door [0106](0106-schaduwmodus-met-tijdgrens.md) punt 3, 5 en 7: het bezwaar onder Alternatieven tegen alleen loggen geldt niet voor een nieuwe controle met een vooraf genoemde drempel, een tijdgrens en een verplicht besluit; punt 1 blijft voor de effecttoets, die niet terugkomt
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Changes [0071](0071-rolhek-vooraf-vaste-lijst.md) point 3, 4 and
+Changes [0071](0071-rolhek-vooraf-vaste-lijst.md) points 3, 4 and
 6, [0083](0083-bewaking-met-minder-wrijving.md) point 2, [0084](0084-sandbox-afscherming-geen-effect.md) (only the
 placeholders for `pr:verify` stay) and [0089](0089-templateregime.md) points 9 and 10. Threshold: A3 (a check is dropped).
 Decision of the owner, 2026-11-12.

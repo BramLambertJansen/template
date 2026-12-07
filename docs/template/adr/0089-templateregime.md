@@ -17,12 +17,12 @@ Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opv
 Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2 en 7, punt 8: "`gebouwd` in de bouw-PR" vervalt als afspraak; de test per AC op `main` is de bouw; geldt vanaf de bouw-PR
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Changes [0039](0039-stack-provider-neutraal-en-toolchain.md) point 8, [0040](0040-template-app-en-grens-core-app.md) point 4, 8,
-16 and 17, [0045](0045-railwerk.md) points 10, 16, 17, 18, 19, 20, 21, 22 and 24, [0046](0046-werkstraat-en-beslisroute.md) point
-2, 5, 6, 10, 12, 15 and 31, [0053](0053-adr-archief.md) points 1, 2, 3, 4 and 5, [0054](0054-gebouwd-in-de-bouw-pr.md) point 2, 3 and
+Changes [0039](0039-stack-provider-neutraal-en-toolchain.md) point 8, [0040](0040-template-app-en-grens-core-app.md) points 4, 8,
+16 and 17, [0045](0045-railwerk.md) points 10, 16, 17, 18, 19, 20, 21, 22 and 24, [0046](0046-werkstraat-en-beslisroute.md) points
+2, 5, 6, 10, 12, 15 and 31, [0053](0053-adr-archief.md) points 1, 2, 3, 4 and 5, [0054](0054-gebouwd-in-de-bouw-pr.md) points 2, 3 and
 4, [0057](0057-risicogestuurde-werkstraat.md) points 5 and 6, [0059](0059-leerlus-van-app-naar-template.md) point 2,
 [0060](0060-bestandsopslag-als-poort.md) point 1, [0062](0062-spec-en-bouw-in-een-pr.md) points 2, 3 and 5,
-[0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) points 1, 4 and 5, [0068](0068-samenhang-checks-en-rollen.md) point 1
+[0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) points 1, 4 and 5, [0068](0068-samenhang-checks-en-rollen.md) points 1
 and 3, [0069](0069-agent-merge-niet-kritiek.md) points 1, 2 and 3, [0074](0074-herziene-adr-punten-gemarkeerd.md) points 2 and 4,
 [0077](0077-externe-koppelingen-via-poorten.md) point 8, [0078](0078-leerlus-met-bewijs.md) points 1 and 2,
 [0079](0079-een-padtabel.md) points 3 and 4, [0080](0080-specarchief-en-bouwvorm.md) points 1, 3, 4 and 5 and
