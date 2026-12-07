@@ -300,7 +300,7 @@ PR 2, messages without widening (#962, #960, #958):
   `.claude/skills/`):
   1. merge the decision PR, give approval for the build on protected paths, and merge the build PRs;
   2. after PR 2, update the `.claude/settings.json` of the main checkout to `main` (the direct fix of #962);
-  3. trust `mise.toml` in every new worktree (`docs/operations/agent-doorloop.md`, "Nieuw werk beginnen").
+  3. trust `mise.toml` in every new worktree (`docs/operations/agent-doorloop.md`, "Starting new work").
 
   The build touches no file under `.claude/hooks/` or `.claude/skills/`. If it must after all, the build stops and asks
   the owner.
