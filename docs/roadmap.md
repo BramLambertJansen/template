@@ -464,7 +464,7 @@ Deliberately not yet, until the named trigger is there (P1). Nothing disappears:
   **Done when:** receive rights and preferences tested; repeated jobs cause no duplicate inbox lines. Without activation it adds
   no service or runtime obligation.
   back when: a concrete app needs notifications
-- [ ] **ST-12 (P2) — template versions and upgrade check** (phase 1, part 6 template version; ADR 0040). Now: `docs/template-changelog.md` with "Bij een update" notes, `TEMPLATE_VERSION` and the version in `GET /api/health` (spec release-versie) and
+- [ ] **ST-12 (P2) — template versions and upgrade check** (phase 1, part 6 template version; ADR 0040). Now: `docs/template-changelog.md` with "When updating" notes, `TEMPLATE_VERSION` and the version in `GET /api/health` (spec release-versie) and
   `scripts/kit/app-init.mjs` that records the template SHA; the version scheme is semver `0.x` and an update follows a release tag `template-v<x.y.z>`, with the advisory `pnpm template:status` (spec `template-release`, ADR 0094). **Work:** distinguish release version, included
   template commit and app build SHA; record provenance at app-init and update; upgrade notes for breaking changes, migrations, settings and
   manual steps; an advisory check on the core/app boundary and missing steps that changes nothing automatically and does not replace the merge procedure.

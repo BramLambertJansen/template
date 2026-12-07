@@ -1,189 +1,189 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: gate-basis
 ---
 
-# Eén vergelijkingsbasis voor de gates, en check-docs bestand tegen de toestand van git
+# One comparison base for the gates, and check-docs robust against the state of git
 
-## Doel
+## Goal
 
-Elke gate die met `origin/main` vergelijkt, bepaalt zijn basis met één gedeelde functie en volgt één beleid als die basis
-ontbreekt (rood, met de hint `git fetch origin main`), en `check-docs` geeft bij een ongestagede delete of een niet-ASCII-pad
-een leesbare uitslag in plaats van een stacktrace; zo betekent lokaal groen ook groen in CI (review 2026-12-01, T7, WP11).
+Every gate that compares against `origin/main` determines its base with one shared function and follows one policy when
+that base is missing (red, with the hint `git fetch origin main`), and `check-docs` gives a readable result instead of a
+stack trace for an unstaged delete or a non-ASCII path; so green locally also means green in CI (review 2026-12-01, T7, WP11).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen gebruikersrollen: scripts in `pnpm ratchet`, `pnpm check:roadmap` en `pnpm check:migrations` (lokaal, pre-push via
-`gate:fast`, CI). Wie een gate draait, ziet bij een ontbrekende basis per check één rode regel met de oorzaak en het
-commando dat haar oplost.
+No user roles: scripts in `pnpm ratchet`, `pnpm check:roadmap` and `pnpm check:migrations` (local, pre-push via
+`gate:fast`, CI). Whoever runs a gate sees, for a missing base, one red line per check with the cause and the command
+that fixes it.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database; alleen scripts onder `scripts/kit/` en tests.
+n/a — no database; only scripts under `scripts/kit/` and tests.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen API-routes.
+n/a — no API routes.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/check-migrations.mjs` — `vergelijkingspunt`: merge-base, en op main de eerste ouder van HEAD (leerpunt
-  #809); `baseOnleesbaar` voor de tekst met `git fetch origin main`.
-- `scripts/kit/leesbudget.mjs` — `basisVan` (nu al gedeeld met `scripts/kit/ac-dekking.mjs` en `scripts/kit/check-docs.mjs`) en `zonderBasis`.
-- `scripts/kit/check-roadmap.mjs` — `existsSync`-filter op `git ls-files -z`.
+- `scripts/kit/check-migrations.mjs` — `vergelijkingspunt`: merge-base, and on main the first parent of HEAD (lesson
+  #809); `baseOnleesbaar` for the text with `git fetch origin main`.
+- `scripts/kit/leesbudget.mjs` — `basisVan` (already shared with `scripts/kit/ac-dekking.mjs` and `scripts/kit/check-docs.mjs`) and `zonderBasis`.
+- `scripts/kit/check-roadmap.mjs` — `existsSync` filter on `git ls-files -z`.
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI. De melding zonder basis volgt de vorm van de bestaande ratchetmeldingen (`✗ <check>: <sleutel>` en een
-regel uitleg). Teksten:
+n/a — no UI. The message without a base follows the shape of the existing ratchet messages (`✗ <check>: <sleutel>` and
+one line of explanation). Texts:
 
-- Zonder basis (`fout` uit `vergelijkingsbasis`, met `<base>` de korte naam van de ref, standaard `origin/main`):
+- Without a base (`fout` from `vergelijkingsbasis`, with `<base>` the short name of the ref, default `origin/main`):
   `geen basis: <base> ontbreekt of heeft geen merge-base met HEAD; haal hem op met git fetch origin main (in CI: fetch-depth: 0)`.
-  Ondiepe kloon op main zonder leesbare ouder:
+  Shallow clone on main without a readable parent:
   `geen basis: de kloon is ondiep en HEAD^1 ontbreekt; haal de geschiedenis op met git fetch --unshallow origin (in CI: fetch-depth: 0)`.
-- Een check die op `fout` rood wordt, zet ervoor `<wat>: ` (`<wat>` per check, zie AC-5) en mag er een verwijzing tussen
-  haakjes achter zetten, zoals nu `(ac-toets/AC-5)`; de tests toetsen dat de melding met `<wat>: <fout>` begint.
-- `check:roadmap` en `check:migrations` houden hun bestaande tekst (`origin/main is niet te lezen; …`); die noemt
-  `git fetch origin main` al.
-- Een pad in de index dat niet op schijf staat, sleutel `docs:index-zonder-bestand:<pad>`, strikt:
+- A check that turns red on `fout` puts `<wat>: ` in front of it (`<wat>` per check, see AC-5) and may put a reference
+  in parentheses after it, as it does now with `(ac-toets/AC-5)`; the tests check that the message starts with `<wat>: <fout>`.
+- `check:roadmap` and `check:migrations` keep their existing text (`origin/main is niet te lezen; …`); it already names
+  `git fetch origin main`.
+- A path in the index that is not on disk, key `docs:index-zonder-bestand:<pad>`, strict:
   `<pad> staat in de index maar niet op schijf; git rm <pad> (verwijderen) of git restore <pad> (terugzetten)`.
 
 ## Ontwerp
 
-Nieuwe module `scripts/kit/basis.mjs` met `vergelijkingsbasis(root, base = 'refs/remotes/origin/main')`. Uitkomst:
+New module `scripts/kit/basis.mjs` with `vergelijkingsbasis(root, base = 'refs/remotes/origin/main')`. Result:
 `{ basis: string | null, opMain: boolean, fout: string | null }`.
 
-| Toestand | `basis` | `opMain` | `fout` |
+| State | `basis` | `opMain` | `fout` |
 |---|---|---|---|
-| `base` niet te lezen, of geen merge-base met HEAD (ondiepe kloon, losse geschiedenis) | null | false | tekst |
-| merge-base = HEAD, schone werkmap, HEAD heeft volgens de commit een ouder maar die is niet te lezen (`git rev-parse --is-shallow-repository` is true) | null | true | tekst (ondiep) |
-| merge-base ≠ HEAD (branch met eigen commits, PR-merge in CI) | merge-base | false | null |
-| merge-base = HEAD en getrackte bestanden in werkmap of index wijken af van HEAD (`git diff --quiet HEAD` faalt) | HEAD | false | null |
-| merge-base = HEAD, werkmap en index gelijk aan HEAD (push op main, herhaalde run, branch zonder eigen werk) | HEAD^1 | true | null |
-| zoals hierboven, maar HEAD heeft geen ouder en de repo is niet ondiep (eerste commit, nieuwe app) | null | true | null |
+| `base` not readable, or no merge-base with HEAD (shallow clone, unrelated history) | null | false | text |
+| merge-base = HEAD, clean worktree, HEAD has a parent according to the commit but it is not readable (`git rev-parse --is-shallow-repository` is true) | null | true | text (shallow) |
+| merge-base ≠ HEAD (branch with its own commits, PR merge in CI) | merge-base | false | null |
+| merge-base = HEAD and tracked files in worktree or index differ from HEAD (`git diff --quiet HEAD` fails) | HEAD | false | null |
+| merge-base = HEAD, worktree and index equal to HEAD (push on main, repeated run, branch without its own work) | HEAD^1 | true | null |
+| as above, but HEAD has no parent and the repo is not shallow (first commit, new app) | null | true | null |
 
-`basis: null` met `fout: null` betekent: niets te vergelijken, groen. `basis: null` met `fout` betekent: rood. De rij met
-een vuile werkmap houdt het lokale werk op een verse branch (nog geen commit) vergelijkbaar met HEAD; zonder die rij zou de
-vorige merge op main meegeteld worden en vergeleek een fixture met één commit met niets.
+`basis: null` with `fout: null` means: nothing to compare, green. `basis: null` with `fout` means: red. The row with a
+dirty worktree keeps local work on a fresh branch (no commit yet) comparable with HEAD; without that row the previous
+merge on main would be counted and a fixture with one commit would compare with nothing.
 
-Gebruikers: `ac-toets.mjs`, `schaduw.mjs` (`schaduw-register`), `leesbudget.mjs` (`basisVan`, `zonderBasis`, dus ook de
-krimpcontrole, `ac-dekking.mjs` en in `check-docs.mjs` fragment- en changelogbehoud en de AC-dekking), `onderdrukkingen.mjs`,
-`check-roadmap.mjs` en `check-migrations.mjs` (ook via `migratie-volgorde.mjs`). Geen van die bestanden roept nog zelf
-`git merge-base` aan. Zonder basis vervallen de "let op"-regels en het verschil tussen lokaal en CI: `acToetsUitGit` en
-`registerViolations` krijgen geen `inCi`/`ci` meer, `acToetsMeldingen` vervalt en `zonderBasis` geeft alleen nog een
-overtreding. `onderdrukkingenUitGit` houdt `inCi` alleen voor een ongeldig `eslint-suppressions.json` op de basis
-(onderdrukkingen-ratchet/AC-3, ongewijzigd). `schaduw-termijn` houdt zijn `ci` als het daar iets anders dan de basis
-regelt. `GITHUB_ACTIONS` blijft het voorvoegsel `::error::` van `check:roadmap` bepalen.
+Users: `ac-toets.mjs`, `schaduw.mjs` (`schaduw-register`), `leesbudget.mjs` (`basisVan`, `zonderBasis`, so also the
+shrink check, `ac-dekking.mjs` and, in `check-docs.mjs`, fragment and changelog retention and the AC coverage), `onderdrukkingen.mjs`,
+`check-roadmap.mjs` and `check-migrations.mjs` (also via `migratie-volgorde.mjs`). None of those files still calls
+`git merge-base` itself. Without a base the "let op" lines and the difference between local and CI disappear: `acToetsUitGit` and
+`registerViolations` no longer get `inCi`/`ci`, `acToetsMeldingen` is removed and `zonderBasis` gives only a
+violation. `onderdrukkingenUitGit` keeps `inCi` only for an invalid `eslint-suppressions.json` on the base
+(onderdrukkingen-ratchet/AC-3, unchanged). `schaduw-termijn` keeps its `ci` if it governs something there other than the
+base. `GITHUB_ACTIONS` keeps determining the prefix `::error::` of `check:roadmap`.
 
-`check-migrations` vergelijkt de regels voor gewijzigde en verwijderde migraties en de volgorde met `basis` (op main dus
-HEAD^1, zodat een commit op main achteraf ook op gewijzigde migraties getoetst wordt); naamvorm en dubbele versie draaien
-ook bij `basis: null` zonder `fout` (template-update/AC-5). `migratie-volgorde.mjs` volgt `opMain` uit de tabel: met een
-ongecommitte migratie op een verse branch stelt het een hernoeming voor in plaats van "op main niet te hernoemen".
+`check-migrations` compares the rules for changed and deleted migrations and the order against `basis` (so on main
+HEAD^1, so that a commit on main is also checked afterwards for changed migrations); name shape and duplicate version
+also run with `basis: null` without `fout` (template-update/AC-5). `migratie-volgorde.mjs` follows `opMain` from the table: with an
+uncommitted migration on a fresh branch it proposes a rename instead of "op main niet te hernoemen".
 
-`check-docs.mjs` leest de getrackte bestanden met `git ls-files -z` (gesplitst op `\0`). Een pad dat in de index staat maar
-niet op schijf, valt uit de lijst voor alle regels en geeft de strikte overtreding uit Hergebruik en UX in `docsKrimp`.
+`check-docs.mjs` reads the tracked files with `git ls-files -z` (split on `\0`). A path that is in the index but not on
+disk drops out of the list for all rules and gives the strict violation from Reuse and UX in `docsKrimp`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **gate-basis/AC-1** — Gegeven een tijdelijke repo met `origin/main` en een branch met een eigen commit, wanneer
-  `vergelijkingsbasis` draait, dan is `basis` de merge-base, `opMain` false en `fout` null; met dezelfde branch plus een
-  ongecommitte wijziging niets anders. Toets: `test/rails/gate-basis.test.ts`
-- **gate-basis/AC-2** — Gegeven HEAD gelijk aan `origin/main` met twee commits en een schone werkmap, dan is `basis` de
-  eerste ouder van HEAD en `opMain` true; met HEAD een voorouder van `origin/main` (herhaalde run) ook; met één commit
-  (geen ouder) is `basis` null, `opMain` true en `fout` null; in een ondiepe kloon (`git clone --depth 1`) op `origin/main`
-  is `basis` null en noemt `fout` `git fetch --unshallow`. Toets: `test/rails/gate-basis.test.ts`
-- **gate-basis/AC-3** — Gegeven HEAD gelijk aan `origin/main` en een gewijzigd of gestaged getrackt bestand, dan is `basis`
-  HEAD en `opMain` false; een alleen niet-getrackt bestand verandert dat niet (rij 4 geldt). Toets: `test/rails/gate-basis.test.ts`
-- **gate-basis/AC-4** — Gegeven een repo zonder `refs/remotes/origin/main`, of met een `origin/main` zonder gemeenschappelijke
-  geschiedenis met HEAD, dan is `basis` null en noemt `fout` `git fetch origin main`; de uitkomst is gelijk met en zonder
-  `GITHUB_ACTIONS=true`. Toets: `test/rails/gate-basis.test.ts`
-- **gate-basis/AC-5** — Gegeven een werkmap zonder `origin/main` en zonder `GITHUB_ACTIONS`, wanneer `pnpm ratchet` draait,
-  dan is de uitslag rood met strikte overtredingen `docs:normen:geen-basis`, `docs:ac-toets:geen-basis` (`<wat>`: ac-toets),
-  `onderdrukkingen:geen-basis` (`<wat>`: de ratchet op eslint-suppressions.json) en `geen-basis` in
-  `schaduw-register` (was `merge-base`; `<wat>`: schaduw-register), elk beginnend met `<wat>: ` en de tekst uit Hergebruik
-  en UX; `<wat>` van `docs:normen:geen-basis` is: de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de
-  AC-tekst tegenover main. Geen melding in de ratchet begint nog met `let op: geen merge-base`. Met `GITHUB_ACTIONS=true`
-  dezelfde sleutels.
-  Toets: `test/rails/gate-basis.test.ts`
-- **gate-basis/AC-6** — Gegeven een repo waarin HEAD op `origin/main` staat met een schone werkmap en de laatste commit een
-  AC zonder `Toets:` toevoegt, dan is `ac-toets` rood voor die AC; voegt de laatste commit een `[x]` zonder bewijs toe aan
-  `docs/roadmap.md`, dan is `check:roadmap` rood; zonder zulke wijziging in de laatste commit groen. Op main vergelijken
-  de diffgates dus de laatste commit met zijn eerste ouder, niet HEAD met HEAD. Toets: `test/rails/gate-basis.test.ts`
-- **gate-basis/AC-7** — Geen van `scripts/kit/ac-toets.mjs`, `schaduw.mjs`, `leesbudget.mjs`, `onderdrukkingen.mjs`,
-  `check-roadmap.mjs`, `check-migrations.mjs` en `check-docs.mjs` geeft `'merge-base'` als argument aan git (de tekst
-  `['merge-base'`), en elk dat met de basis
-  vergelijkt importeert `vergelijkingsbasis` (direct of via `basisVan` uit `leesbudget.mjs`). Toets: `test/rails/gate-basis.test.ts`
-- **gate-basis/AC-8** — Gegeven een getrackt bestand `docs/café.md` en een getrackt document dat ernaar linkt
-  (een Markdown-link met dat pad), wanneer `docsViolations` draait (standaard `core.quotePath`), dan geen dode link en geen ontbrekend pad
-  voor `docs/café.md`. Toets: `test/rails/check-docs-index.test.ts`
-- **gate-basis/AC-9** — Gegeven een getrackt `.md`-bestand dat met `rm` (niet `git rm`) verwijderd is, wanneer `pnpm ratchet`
-  draait (met `origin/main` in de fixture), dan eindigt het niet in een exceptie: `docsKrimp` geeft precies één overtreding
-  met de sleutel `docs:index-zonder-bestand:<pad>`
-  met de tekst uit Hergebruik en UX, en `docsViolations` en `docsMeldingen` slaan het pad over zonder fout.
-  Toets: `test/rails/check-docs-index.test.ts`
+- **gate-basis/AC-1** — Given a temporary repo with `origin/main` and a branch with its own commit, when
+  `vergelijkingsbasis` runs, then `basis` is the merge-base, `opMain` false and `fout` null; with the same branch plus an
+  uncommitted change, nothing different. Test: `test/rails/gate-basis.test.ts`
+- **gate-basis/AC-2** — Given HEAD equal to `origin/main` with two commits and a clean worktree, then `basis` is the
+  first parent of HEAD and `opMain` true; likewise with HEAD an ancestor of `origin/main` (repeated run); with one commit
+  (no parent) `basis` is null, `opMain` true and `fout` null; in a shallow clone (`git clone --depth 1`) on `origin/main`
+  `basis` is null and `fout` names `git fetch --unshallow`. Test: `test/rails/gate-basis.test.ts`
+- **gate-basis/AC-3** — Given HEAD equal to `origin/main` and a changed or staged tracked file, then `basis`
+  is HEAD and `opMain` false; an untracked file alone does not change that (row 4 applies). Test: `test/rails/gate-basis.test.ts`
+- **gate-basis/AC-4** — Given a repo without `refs/remotes/origin/main`, or with an `origin/main` without common
+  history with HEAD, then `basis` is null and `fout` names `git fetch origin main`; the result is the same with and without
+  `GITHUB_ACTIONS=true`. Test: `test/rails/gate-basis.test.ts`
+- **gate-basis/AC-5** — Given a worktree without `origin/main` and without `GITHUB_ACTIONS`, when `pnpm ratchet` runs,
+  then the result is red with strict violations `docs:normen:geen-basis`, `docs:ac-toets:geen-basis` (`<wat>`: ac-toets),
+  `onderdrukkingen:geen-basis` (`<wat>`: "de ratchet op eslint-suppressions.json") and `geen-basis` in
+  `schaduw-register` (was `merge-base`; `<wat>`: schaduw-register), each starting with `<wat>: ` and the text from Reuse
+  and UX; `<wat>` of `docs:normen:geen-basis` is: "de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de
+  AC-tekst tegenover main". No message in the ratchet starts with `let op: geen merge-base` any more. With `GITHUB_ACTIONS=true`
+  the same keys.
+  Test: `test/rails/gate-basis.test.ts`
+- **gate-basis/AC-6** — Given a repo in which HEAD is at `origin/main` with a clean worktree and the last commit adds an
+  AC without `Toets:`, then `ac-toets` is red for that AC; if the last commit adds an `[x]` without evidence to
+  `docs/roadmap.md`, then `check:roadmap` is red; without such a change in the last commit, green. So on main the diff
+  gates compare the last commit with its first parent, not HEAD with HEAD. Test: `test/rails/gate-basis.test.ts`
+- **gate-basis/AC-7** — None of `scripts/kit/ac-toets.mjs`, `schaduw.mjs`, `leesbudget.mjs`, `onderdrukkingen.mjs`,
+  `check-roadmap.mjs`, `check-migrations.mjs` and `check-docs.mjs` passes `'merge-base'` as an argument to git (the text
+  `['merge-base'`), and each one that compares against the base
+  imports `vergelijkingsbasis` (directly or via `basisVan` from `leesbudget.mjs`). Test: `test/rails/gate-basis.test.ts`
+- **gate-basis/AC-8** — Given a tracked file `docs/café.md` and a tracked document that links to it
+  (a Markdown link with that path), when `docsViolations` runs (default `core.quotePath`), then no dead link and no missing path
+  for `docs/café.md`. Test: `test/rails/check-docs-index.test.ts`
+- **gate-basis/AC-9** — Given a tracked `.md` file deleted with `rm` (not `git rm`), when `pnpm ratchet`
+  runs (with `origin/main` in the fixture), then it does not end in an exception: `docsKrimp` gives exactly one violation
+  with the key `docs:index-zonder-bestand:<pad>`
+  with the text from Reuse and UX, and `docsViolations` and `docsMeldingen` skip the path without an error.
+  Test: `test/rails/check-docs-index.test.ts`
 
-Herziene AC's in andere specs (R-TEST-02: het gedrag verandert, de test krijgt een `GEWIJZIGD`-regel):
+Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `GEWIJZIGD` line):
 
-- `ac-toets/AC-5`, `krimp-op-normen/AC-5`, `onderdrukkingen-ratchet/AC-3` (alleen het deel zonder merge-base; een
-  ongeldig bestand op de basis blijft lokaal een melding en in CI rood), `gebouwd-zonder-nummer/AC-26`: zonder basis lokaal
-  en in CI rood volgens gate-basis/AC-5.
-- `template-update/AC-8`: "op main" volgt de tabel in Ontwerp; een branch zonder eigen commits mét getrackte wijzigingen
-  vergelijkt met HEAD.
-- `template-update/AC-7` (migratie-volgorde): ongewijzigd in tekst; met getrackte wijzigingen op een verse branch geldt
-  `opMain` false volgens de tabel.
-- De sleutel zonder basis van `schaduw-register` (`merge-base` → `geen-basis`) en de zinnen over de ontbrekende basis in
-  `schaduwmodus` (Ontwerp en Kopieer de vorm van), `ac-toets` (Kopieer de vorm van) en `gebouwd-zonder-nummer` (Hergebruik
-  en UX, Randgevallen) volgen mee; schaduwmodus heeft daarvoor geen AC, de test valt onder gate-basis/AC-5.
+- `ac-toets/AC-5`, `krimp-op-normen/AC-5`, `onderdrukkingen-ratchet/AC-3` (only the part without a merge-base; an
+  invalid file on the base stays a message locally and red in CI), `gebouwd-zonder-nummer/AC-26`: without a base, red
+  locally and in CI according to gate-basis/AC-5.
+- `template-update/AC-8`: "on main" follows the table in Ontwerp; a branch without its own commits but with tracked changes
+  compares with HEAD.
+- `template-update/AC-7` (migratie-volgorde): unchanged in text; with tracked changes on a fresh branch `opMain` is
+  false according to the table.
+- The no-base key of `schaduw-register` (`merge-base` → `geen-basis`) and the sentences about the missing base in
+  `schaduwmodus` (Ontwerp and Kopieer de vorm van), `ac-toets` (Kopieer de vorm van) and `gebouwd-zonder-nummer` (Reuse
+  and UX, Edge cases) follow along; schaduwmodus has no AC for it, the test falls under gate-basis/AC-5.
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Verse cloudsessie zonder `git fetch origin main` | rood met de hint (AC-4, AC-5) | n.v.t. |
-| Verse branch op `origin/main`, nog niets gecommit, wel gewijzigd | vergelijkt met HEAD (AC-3) | n.v.t. |
-| Verse branch zonder enige wijziging | toetst de laatste main-commit tegen zijn ouder; rood betekent dat main rood is | n.v.t. |
-| Ondiepe kloon (depth 1) op main | rood met `git fetch --unshallow` (AC-2) | n.v.t. |
-| CI wijzigt een getrackt bestand vóór `gate:fast` | basis wordt HEAD; de CI-stappen ervoor (`pnpm install --frozen-lockfile`) wijzigen niets getrackts | n.v.t. |
-| Eerste commit van een nieuwe app op main | niets te vergelijken, groen (AC-2) | n.v.t. |
-| Squash-merge op main | de squash-commit tegen zijn ouder (AC-6) | n.v.t. |
-| Bestand hernoemd met `mv` zonder `git add` | oude pad: AC-9; nieuwe pad telt pas na `git add` | n.v.t. |
-| `format:check` met een ongestagede delete | buiten scope: prettier meldt het pad (zie Buiten scope) | n.v.t. |
+| Fresh cloud session without `git fetch origin main` | red with the hint (AC-4, AC-5) | n/a |
+| Fresh branch on `origin/main`, nothing committed yet, but changed | compares with HEAD (AC-3) | n/a |
+| Fresh branch without any change | checks the last main commit against its parent; red means main is red | n/a |
+| Shallow clone (depth 1) on main | red with `git fetch --unshallow` (AC-2) | n/a |
+| CI changes a tracked file before `gate:fast` | base becomes HEAD; the CI steps before it (`pnpm install --frozen-lockfile`) change nothing tracked | n/a |
+| First commit of a new app on main | nothing to compare, green (AC-2) | n/a |
+| Squash merge on main | the squash commit against its parent (AC-6) | n/a |
+| File renamed with `mv` without `git add` | old path: AC-9; new path counts only after `git add` | n/a |
+| `format:check` with an unstaged delete | out of scope: prettier reports the path (see Out of scope) | n/a |
 
-## Raakt ook
+## Also affects
 
-`scripts/kit/basis.mjs` (nieuw), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs`, `scripts/kit/leesbudget.mjs`,
+`scripts/kit/basis.mjs` (new), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs`, `scripts/kit/leesbudget.mjs`,
 `scripts/kit/ac-dekking.mjs`, `scripts/kit/onderdrukkingen.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs`,
-`scripts/kit/check-migrations.mjs`, `scripts/kit/migratie-volgorde.mjs`, `scripts/kit/ratchet.mjs` (geen `inCi` meer, geen
-"let op"-regels zonder basis, kopcommentaar), `scripts/kit/gates.mjs` (beschrijving van `pnpm ratchet`),
-`test/scripts/ratchet-modules-los.test.ts` (de nieuwe module), de bestaande tests van de herziene AC's (onder meer
-`test/rails/ac-toets.test.ts` met `acToetsMeldingen`, `test/rails/leesbudget.test.ts`, `test/rails/krimp-op-normen.test.ts`,
+`scripts/kit/check-migrations.mjs`, `scripts/kit/migratie-volgorde.mjs`, `scripts/kit/ratchet.mjs` (no more `inCi`, no
+"let op" lines without a base, header comment), `scripts/kit/gates.mjs` (description of `pnpm ratchet`),
+`test/scripts/ratchet-modules-los.test.ts` (the new module), the existing tests of the revised ACs (among others
+`test/rails/ac-toets.test.ts` with `acToetsMeldingen`, `test/rails/leesbudget.test.ts`, `test/rails/krimp-op-normen.test.ts`,
 `test/rails/onderdrukkingen-ratchet.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/schaduw-register.test.ts`
-en `test/rails/schaduw-termijn.test.ts` met `{ ci }`, de migratietests van template-update), de specs met
-herziene AC's, `docs/operations/agent-doorloop.md` (zonder `origin/main` is de ratchet rood), een changelogfragment.
-`check:secdef`, `test:db`, `test/security/resources.ts` en permissietests: n.v.t. (geen database, route of permissie).
+and `test/rails/schaduw-termijn.test.ts` with `{ ci }`, the migration tests of template-update), the specs with
+revised ACs, `docs/operations/agent-doorloop.md` (without `origin/main` the ratchet is red), a changelog fragment.
+`check:secdef`, `test:db`, `test/security/resources.ts` and permission tests: n/a (no database, route or permission).
 
-## Buiten scope
+## Out of scope
 
-`format:check` en `format` in `package.json` (eigenaarpad, besluit-PR): prettier faalt daar al met het pad in de melding.
-`leespad.mjs`, `reviewpakket.mjs`, `leerpunt-bewijs.mjs` en `check-core.mjs`: meting of eigen basisargument, geen gate van
-deze soort. `check-docs-drift.mjs`: alleen een waarschuwing (exit 0) met een eigen merge-base. Een ongeldig
-`eslint-suppressions.json` op de basis (onderdrukkingen-ratchet/AC-3) houdt zijn gedrag.
+`format:check` and `format` in `package.json` (owner path, decision PR): prettier already fails there with the path in the message.
+`leespad.mjs`, `reviewpakket.mjs`, `leerpunt-bewijs.mjs` and `check-core.mjs`: measurement or their own base argument, not a
+gate of this kind. `check-docs-drift.mjs`: only a warning (exit 0) with its own merge-base. An invalid
+`eslint-suppressions.json` on the base (onderdrukkingen-ratchet/AC-3) keeps its behaviour.
 
-## Testplan
+## Test plan
 
-`test/rails/gate-basis.test.ts`: tijdelijke git-repo's per toestand uit de tabel (AC-1 t/m AC-4), de ratchet-kanalen zonder
-`origin/main` met en zonder `GITHUB_ACTIONS` (AC-5), een repo op main met een slechte laatste commit (AC-6) en een tekstscan
-van de scripts (AC-7). `test/rails/check-docs-index.test.ts`: AC-8 en AC-9 in een tijdelijke repo. Per AC minstens één fout
-geval dat rood moet zijn (R-PRIN-04). De tester schrijft eerst de falende tests en de `GEWIJZIGD`-regels in de bestaande
-tests; daarna de bouw.
+`test/rails/gate-basis.test.ts`: temporary git repos per state from the table (AC-1 to AC-4), the ratchet channels without
+`origin/main` with and without `GITHUB_ACTIONS` (AC-5), a repo on main with a bad last commit (AC-6) and a text scan
+of the scripts (AC-7). `test/rails/check-docs-index.test.ts`: AC-8 and AC-9 in a temporary repo. Per AC at least one failing
+case that must be red (R-PRIN-04). The tester first writes the failing tests and the `GEWIJZIGD` lines in the existing
+tests; then the build.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Beleid zonder basis: rood, lokaal en in CI, met `git fetch origin main` (opdracht eigenaar
+- **OV-1 ✅ decided** — Policy without a base: red, locally and in CI, with `git fetch origin main` (owner's assignment
   2026-12-01, WP11).
-- **OV-2 ✅ besloten** — "Op main" vraagt ook een schone werkmap voor getrackte bestanden; anders vergelijkt lokaal werk op
-  een verse branch met de vorige merge (hoofdsessie, dit ontwerp; de spec-review toetst het).
+- **OV-2 ✅ decided** — "On main" also requires a clean worktree for tracked files; otherwise local work on a fresh
+  branch compares with the previous merge (main session, this design; the spec review checks it).

@@ -225,15 +225,18 @@ The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-
 Spec: `docs/template/specs/english-conversion-docs.md` (deel A to W, one PR each). No part is built before the R-id
 rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order.
 
-- [ ] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
-      become `Revised:`.
-- [ ] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`, and every other doc no phase owns
+- [x] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
+      become `Revised:` (deel C to E, `test/docs/english-docs-adr-c.test.ts`, `test/docs/english-docs-adr-d.test.ts`,
+      `test/docs/english-docs-adr-e.test.ts`).
+- [x] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`, and every other doc no phase owns
       (`docs/gouden-pad.md`, `docs/ENVIRONMENT.md`, `docs/nieuwe-app.md`, `docs/app-naslag.md`, `docs/README.md`,
       `README.md`, `START-NIEUWE-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md`,
       `docs/template-changelog.d/README.md`, the intro of `docs/normen-vervallen.md`); not the templates
       (`docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`,
-      `.github/pull_request_template.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes `phase 1, part <n>`.
-- [ ] `docs/reviews/` and `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top.
+      `.github/pull_request_template.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes `phase 1, part <n>`
+      (deel F to R and T to W, the part tests listed below, guard `test/docs/rulebook-english.test.ts`).
+- [x] `docs/reviews/` and `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top
+      (deel S, `test/docs/english-docs-history.test.ts`).
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase boxes.
 
@@ -247,7 +250,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel F: specs `ac-toets.md` to `app-padtabel.md` (`test/docs/english-docs-specs-f.test.ts`).
 - [x] Deel G: specs `app-thema.md` to `ci-log.md` (`test/docs/english-docs-specs-g.test.ts`).
 - [x] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md` (`test/docs/english-docs-specs-h.test.ts`).
-- [ ] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
+- [x] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md` (`test/docs/english-docs-specs-i.test.ts`).
 - [x] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md` (`test/docs/english-docs-specs-j.test.ts`).
 - [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md` (`test/docs/english-docs-specs-k.test.ts`).
 - [x] Deel L: specs `privacy.md` to `rolhek-vooraf.md` (`test/docs/english-docs-specs-l.test.ts`).
@@ -261,7 +264,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel R: `docs/roadmap.md` (`test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`).
 - [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
       (`test/docs/english-docs-history.test.ts`).
-- [ ] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
+- [x] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`
+      (`test/docs/english-docs-changelog.test.ts`).
 - [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`
       (`test/docs/english-docs-guides-u.test.ts`).
 - [x] Deel V: `docs/ENVIRONMENT.md` (`test/docs/english-docs-environment.test.ts`).

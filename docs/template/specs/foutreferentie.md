@@ -1,174 +1,174 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: foutreferentie
 ---
 
-# Foutreferentie bij onverwachte fouten
+# Error reference for unexpected errors
 
-## Doel
+## Goal
 
-Een gebruiker die een onverwachte serverfout ziet, krijgt de `requestId` uit de foutbody (`{ code, requestId }`, R-SEC-02) als
-"Referentie: <id>" met een kopieerknop te zien, zodat support de melding direct aan de request-log kan koppelen (R-SEC-08),
-zonder ooit stacktrace, SQL of servertekst te tonen.
+A user who sees an unexpected server error is shown the `requestId` from the error body (`{ code, requestId }`, R-SEC-02) as
+"Referentie: <id>" with a copy button, so that support can link the report directly to the request log (R-SEC-08),
+without ever showing a stack trace, SQL or server text.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen nieuwe rol of permissie. Iedere gebruiker die nu een foutweergave ziet (RouteError, AsyncView, de formuliermelding van
-`<Form>`) ziet daar ook de referentie, alleen bij een fout die aan de voorwaarden van AC-6 voldoet. De referentie is de
-server-gegenereerde `requestId` van zijn eigen verzoek; die bevat geen persoonsgegevens en geeft geen toegang tot iets. De
-gebruiker ziet nooit de `code`, de HTTP-status, een stacktrace, SQL of een tekst van de server; de foutzin blijft de tekst bij
-de code uit de foutteksten (`useErrorText`).
+No new role or permission. Every user who now sees an error display (RouteError, AsyncView, the form message of
+`<Form>`) also sees the reference there, only for an error that meets the conditions of AC-6. The reference is the
+server-generated `requestId` of their own request; it contains no personal data and grants access to nothing. The
+user never sees the `code`, the HTTP status, a stack trace, SQL or a text from the server; the error sentence remains the text for
+the code from the error texts (`useErrorText`).
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen migratie, tabel, policy of grant; de `requestId` bestaat al in de foutbody, de log en `app.request_id`.
+n/a — no migration, table, policy or grant; the `requestId` already exists in the error body, the log and `app.request_id`.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen nieuwe of gewijzigde route, permissie of foutcode. De bestaande foutbody `{ code, requestId }` van `createApp`
-(`src/core/api/http/create-app.ts`, `onError`, `notFound`, CSRF en `bodyLimit`) blijft ongewijzigd; alleen de web-client leest
-`requestId` voortaan mee.
+n/a — no new or changed route, permission or error code. The existing error body `{ code, requestId }` of `createApp`
+(`src/core/api/http/create-app.ts`, `onError`, `notFound`, CSRF and `bodyLimit`) stays unchanged; only the web client now also reads
+`requestId`.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst; alles blijft binnen de eigen API en de browser.
+n/a — no external service; everything stays within the own API and the browser.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/web/features/accounts/accounts-page.tsx` — kitcomponenten via de barrel `src/web/ui` en teksten uit een copybestand,
-  geen losse strings in de component.
-- `src/web/features/accounts/invite-dialog.tsx` — foutafhandeling via `<Form>` met de formuliermelding boven de velden en
-  focus op die melding na een serverfout.
+- `src/web/features/accounts/accounts-page.tsx` — kit components via the barrel `src/web/ui` and texts from a copy file,
+  no loose strings in the component.
+- `src/web/features/accounts/invite-dialog.tsx` — error handling via `<Form>` with the form message above the fields and
+  focus on that message after a server error.
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: `CopyButton` (`src/core/web/ui/copy-button.tsx`, met eigen `label`, `copiedLabel` en standaard
+- Existing components: `CopyButton` (`src/core/web/ui/copy-button.tsx`, with its own `label`, `copiedLabel` and default
   `errorLabel`), `RouteError` (`src/core/web/ui/route-error.tsx`), `AsyncView` (`src/core/web/ui/async-view.tsx`), `Form`
   (`src/core/web/ui/form.tsx`), `useErrorText` (`src/core/web/ui/error-texts.tsx`), `ApiError` (`src/core/web/lib/api-client.ts`).
-  Nieuw is één klein publiek component `ErrorReference` (`src/core/web/ui/error-reference.tsx`, prop `error: unknown`) dat
-  "Referentie: <id>" plus `CopyButton` rendert, of niets. RouteError, AsyncView en Form gebruiken het; een app kan het in een
-  eigen foutweergave gebruiken via `src/web/ui/index.ts`. Geen nieuwe dependency, token, variant of kleur; klassen alleen
-  bestaande tokens (`text-sm`, `text-muted-foreground`, `font-mono`, layoutklassen).
-- Vorm van de requestId (validatie): een nieuwe module `src/core/shared/request-id.ts` exporteert `safeRequestId(value: unknown):
-  string | null`. Die geeft de waarde alleen terug als het een string is van 1 tot en met `MAX_REQUEST_ID_LENGTH` (= 64, nieuw
-  in `src/core/shared/limits.ts`) tekens die volledig voldoet aan `^[A-Za-z0-9_-]+$`; anders `null`. De huidige server geeft een
-  UUID (36 tekens, `hono/request-id` met `headerName: ''`), die hieraan voldoet.
-- `ApiError` krijgt `readonly requestId: string | null`; de constructor wordt `(code, status, requestId?: unknown)` en zet
-  `this.requestId = safeRequestId(requestId)`. `message` blijft gelijk aan `code` (de requestId komt niet in `message`).
-  De client leest de foutbody één keer en haalt er `code` (zoals nu, met `INTERNAL_ERROR` als terugval) en `requestId` uit; dat
-  geldt voor `call` en `devLoginAs`. Bestaande aanroepen `new ApiError(code, status)` blijven geldig en geven `requestId === null`.
-- `supportReference(error: unknown): string | null` in `src/core/web/lib/api-client.ts` geeft de requestId terug als `error`
-  een `ApiError` is met `status >= 500` en `requestId !== null`; anders `null`. Dit is de enige beslisregel voor tonen.
-- Plaatsing:
-  - RouteError (alleen de tak "Er ging iets mis", nooit de tak "geen toegang"): direct na de foutzin (`<p role="alert">`) en
-    vóór "Opnieuw proberen", als zusterelement, niet binnen de `<p>`.
-  - AsyncView, fouttak zonder behouden data: binnen de bestaande `<div role="alert">`, na de foutzin en vóór "Opnieuw proberen".
-  - AsyncView, verouderd (`refresh` met behouden data en een fout ≥ 500): binnen de bestaande `<div role="alert">`, na de zin
-    "<staleLabel> <foutzin>" en vóór "Opnieuw proberen".
-  - Form: direct na de formuliermelding (`<p role="alert" tabIndex={-1}>`), als zusterelement, alleen als die melding staat.
-    Een fout die via `fieldForCode` naar een veld gaat, toont geen referentie.
-- Staten per scherm:
-  - laden: ongewijzigd, geen referentie.
-  - leeg: ongewijzigd, geen referentie.
-  - fout ≥ 500 met geldige requestId: foutzin, daaronder "Referentie: <id>" en de knop "Referentie kopiëren".
-  - fout < 500, fout zonder (geldige) requestId, of een fout die geen `ApiError` is: exact de huidige weergave, geen extra
-    element, geen lege regel, geen lege kopieerknop.
-  - bezig (kopiëren): de knop van `CopyButton` toont "Bezig…" (bestaand gedrag).
-  - gelukt (kopiëren): statusregel "Referentie gekopieerd."; het klembord bevat precies `<id>` (zonder "Referentie: ").
-  - kopiëren mislukt: "Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf." (bestaande standaardtekst); de id staat als
-    gewone, selecteerbare tekst op het scherm.
-  - verouderd: zie plaatsing; de referentie verdwijnt zodra de query weer slaagt.
-  - Form opnieuw verzonden: bij het verzenden verdwijnen melding en referentie samen; een nieuwe fout toont de nieuwe referentie.
-- Alle zichtbare tekst letterlijk (nieuw in `src/core/web/copy/ui.ts`):
-  - `errorReference: 'Referentie:'` — weergave: `Referentie: ` gevolgd door de id in `font-mono`, in één `<p>`, bijvoorbeeld
+  New is one small public component `ErrorReference` (`src/core/web/ui/error-reference.tsx`, prop `error: unknown`) that
+  renders "Referentie: <id>" plus `CopyButton`, or nothing. RouteError, AsyncView and Form use it; an app can use it in its
+  own error display via `src/web/ui/index.ts`. No new dependency, token, variant or colour; classes only
+  existing tokens (`text-sm`, `text-muted-foreground`, `font-mono`, layout classes).
+- Shape of the requestId (validation): a new module `src/core/shared/request-id.ts` exports `safeRequestId(value: unknown):
+  string | null`. It returns the value only if it is a string of 1 up to and including `MAX_REQUEST_ID_LENGTH` (= 64, new
+  in `src/core/shared/limits.ts`) characters that fully matches `^[A-Za-z0-9_-]+$`; otherwise `null`. The current server gives a
+  UUID (36 characters, `hono/request-id` with `headerName: ''`), which matches this.
+- `ApiError` gets `readonly requestId: string | null`; the constructor becomes `(code, status, requestId?: unknown)` and sets
+  `this.requestId = safeRequestId(requestId)`. `message` stays equal to `code` (the requestId does not go into `message`).
+  The client reads the error body once and takes `code` (as now, with `INTERNAL_ERROR` as fallback) and `requestId` from it; that
+  applies to `call` and `devLoginAs`. Existing calls `new ApiError(code, status)` stay valid and give `requestId === null`.
+- `supportReference(error: unknown): string | null` in `src/core/web/lib/api-client.ts` returns the requestId if `error`
+  is an `ApiError` with `status >= 500` and `requestId !== null`; otherwise `null`. This is the only decision rule for showing it.
+- Placement:
+  - RouteError (only the "Er ging iets mis" branch, never the "no access" branch): directly after the error sentence (`<p role="alert">`) and
+    before "Opnieuw proberen", as a sibling element, not inside the `<p>`.
+  - AsyncView, error branch without retained data: inside the existing `<div role="alert">`, after the error sentence and before "Opnieuw proberen".
+  - AsyncView, stale (`refresh` with retained data and an error ≥ 500): inside the existing `<div role="alert">`, after the sentence
+    "<staleLabel> <error sentence>" and before "Opnieuw proberen".
+  - Form: directly after the form message (`<p role="alert" tabIndex={-1}>`), as a sibling element, only if that message is shown.
+    An error that goes to a field via `fieldForCode` shows no reference.
+- States per screen:
+  - loading: unchanged, no reference.
+  - empty: unchanged, no reference.
+  - error ≥ 500 with a valid requestId: error sentence, below it "Referentie: <id>" and the button "Referentie kopiëren".
+  - error < 500, error without a (valid) requestId, or an error that is not an `ApiError`: exactly the current display, no extra
+    element, no empty line, no empty copy button.
+  - busy (copying): the button of `CopyButton` shows "Bezig…" (existing behaviour).
+  - success (copying): status line "Referentie gekopieerd."; the clipboard contains exactly `<id>` (without "Referentie: ").
+  - copying fails: "Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf." (existing default text); the id is shown as
+    plain, selectable text on the screen.
+  - stale: see placement; the reference disappears as soon as the query succeeds again.
+  - Form submitted again: on submit the message and reference disappear together; a new error shows the new reference.
+- All visible text verbatim (new in `src/core/web/copy/ui.ts`):
+  - `errorReference: 'Referentie:'` — display: `Referentie: ` followed by the id in `font-mono`, in one `<p>`, for example
     "Referentie: 3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64".
-  - `copyErrorReference: 'Referentie kopiëren'` — label van de `CopyButton`.
-  - `errorReferenceCopied: 'Referentie gekopieerd.'` — `copiedLabel` van de `CopyButton`.
-  - Mislukt kopiëren gebruikt de bestaande `uiTexts.copyFailed`; "Bezig…" de bestaande `uiTexts.busy`.
-  - Geen andere nieuwe tekst; foutzinnen, "Er ging iets mis" en "Opnieuw proberen" blijven ongewijzigd.
-- Focusvolgorde en toetsenbord:
-  - RouteError: titel → foutzin (niet focusbaar) → referentietekst (niet focusbaar) → "Referentie kopiëren" → "Opnieuw proberen".
-  - AsyncView: foutzin → referentietekst → "Referentie kopiëren" → "Opnieuw proberen".
-  - Form: na een serverfout krijgt de formuliermelding de focus (ongewijzigd); de eerstvolgende Tab gaat naar "Referentie
-    kopiëren", daarna naar het eerste veld.
-  - "Referentie kopiëren" is een `Button` (via `CopyButton`): bedienbaar met Enter en Spatie, bestaande focusring en
-    aanraakdoel van 44 px (R-UI-06). Na kopiëren blijft de focus op de knop.
-  - De referentietekst zelf zit niet in een live-regio: alleen de bestaande meldingen worden aangekondigd; in AsyncView valt hij
-    binnen de bestaande `role="alert"`-container en wordt hij met de foutzin meegelezen.
+  - `copyErrorReference: 'Referentie kopiëren'` — label of the `CopyButton`.
+  - `errorReferenceCopied: 'Referentie gekopieerd.'` — `copiedLabel` of the `CopyButton`.
+  - Failed copying uses the existing `uiTexts.copyFailed`; "Bezig…" the existing `uiTexts.busy`.
+  - No other new text; error sentences, "Er ging iets mis" and "Opnieuw proberen" stay unchanged.
+- Focus order and keyboard:
+  - RouteError: title → error sentence (not focusable) → reference text (not focusable) → "Referentie kopiëren" → "Opnieuw proberen".
+  - AsyncView: error sentence → reference text → "Referentie kopiëren" → "Opnieuw proberen".
+  - Form: after a server error the form message gets the focus (unchanged); the next Tab goes to "Referentie
+    kopiëren", then to the first field.
+  - "Referentie kopiëren" is a `Button` (via `CopyButton`): operable with Enter and Space, existing focus ring and
+    touch target of 44 px (R-UI-06). After copying the focus stays on the button.
+  - The reference text itself is not in a live region: only the existing messages are announced; in AsyncView it falls
+    within the existing `role="alert"` container and is read along with the error sentence.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **foutreferentie/AC-1** — Gegeven een API-antwoord met status 500 en body `{"code":"INTERNAL_ERROR","requestId":"3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64"}`,
-  wanneer `call` faalt, dan gooit hij een `ApiError` met `code` `INTERNAL_ERROR`, `status` 500 en `requestId`
-  `3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64`, en `message` is `INTERNAL_ERROR`. Toets: `src/core/web/lib/api-client-request-id.test.ts`
-- **foutreferentie/AC-2** — Gegeven een foutbody waarin `requestId` ontbreekt, geen string is (getal, `null`, object), leeg is,
-  65 tekens lang is, of een teken buiten `[A-Za-z0-9_-]` bevat (spatie, `<`, `/`, regeleinde, `'`), wanneer `call` faalt, dan is
-  `requestId` van de `ApiError` `null` en `code` is zoals vandaag. Toets: `src/core/web/lib/api-client-request-id.test.ts`
-- **foutreferentie/AC-3** — Gegeven een foutantwoord dat geen JSON is (bijv. HTML van een proxy), wanneer `call` faalt, dan is
-  `code` `INTERNAL_ERROR` en `requestId` `null`. Toets: `src/core/web/lib/api-client-request-id.test.ts`
-- **foutreferentie/AC-4** — Gegeven een id van precies 64 tekens uit `[A-Za-z0-9_-]`, wanneer `safeRequestId` hem krijgt, dan geeft
-  die hem ongewijzigd terug; met 1 teken ook; met 0 of 65 tekens `null`. Toets: `src/core/shared/request-id.test.ts`
-- **foutreferentie/AC-5** — Gegeven `devLoginAs` met een foutantwoord ≥ 500 en geldige requestId, dan heeft de gegooide `ApiError`
-  die `requestId`. Toets: `src/core/web/lib/api-client-request-id.test.ts`
-- **foutreferentie/AC-6** — `supportReference` geeft de id alleen bij een `ApiError` met `status >= 500` en `requestId !== null`;
-  bij status 499, bij status 500 zonder requestId, bij een gewone `Error` met een eigenschap `requestId`, bij `ForbiddenError` en
-  bij `undefined` geeft hij `null`. Toets: `src/core/web/lib/api-client-request-id.test.ts`
-- **foutreferentie/AC-7** — Gegeven RouteError met `new ApiError('INTERNAL_ERROR', 500, '<id>')`, dan staat er na de foutzin de
-  tekst "Referentie: <id>" en een knop met de toegankelijke naam "Referentie kopiëren", vóór de knop "Opnieuw proberen". Toets: `src/core/web/ui/route-error-reference.test.tsx`
-- **foutreferentie/AC-8** — Gegeven RouteError met een `ForbiddenError`, een `ApiError` met status 404 en geldige id, of een
-  `ApiError` met status 500 zonder id, dan bevat de weergave geen tekst "Referentie" en geen knop "Referentie kopiëren", en het
-  aantal elementen in de container is gelijk aan dat zonder deze feature (geen lege regel). Toets: `src/core/web/ui/route-error-reference.test.tsx`
-- **foutreferentie/AC-9** — Gegeven de weergave van AC-7, wanneer de gebruiker op "Referentie kopiëren" drukt (muis, Enter of
-  Spatie), dan bevat het klembord precies `<id>` en verschijnt "Referentie gekopieerd."; als het klembord weigert, verschijnt
-  "Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf." en blijft "Referentie: <id>" zichtbaar. Toets: `src/core/web/ui/error-reference.test.tsx`
-- **foutreferentie/AC-10** — Gegeven een AsyncView-query die faalt met een `ApiError` 500 met geldige id, dan staan
-  "Referentie: <id>" en "Referentie kopiëren" binnen de `role="alert"`-container, na de foutzin en vóór "Opnieuw proberen"; met
-  een `ApiError` 400 of 500 zonder id staan ze er niet. Toets: `src/core/web/ui/async-view-reference.test.tsx`
-- **foutreferentie/AC-11** — Gegeven AsyncView met `refresh`, behouden data en een refetch die faalt met een `ApiError` 503 met
-  geldige id, dan staat de referentie in de verouderd-melding; nadat de refetch slaagt, is de referentie weg. Toets: `src/core/web/ui/async-view-reference.test.tsx`
-- **foutreferentie/AC-12** — Gegeven een `<Form>` waarvan `onSubmit` een `ApiError` 500 met geldige id gooit en de code niet in
-  `fieldForCode` staat, dan krijgt de formuliermelding de focus, staat "Referentie: <id>" direct erna, en gaat de volgende Tab naar
-  "Referentie kopiëren". Toets: `src/core/web/ui/form-reference.test.tsx`
-- **foutreferentie/AC-13** — Gegeven een `<Form>` waarvan `onSubmit` een `ApiError` 500 met geldige id gooit en de code wél in
-  `fieldForCode` staat, dan staat de fout bij het veld en verschijnt nergens "Referentie". Toets: `src/core/web/ui/form-reference.test.tsx`
-- **foutreferentie/AC-14** — Gegeven de formuliermelding met referentie van AC-12, wanneer de gebruiker opnieuw verzendt en dat
-  slaagt, dan zijn melding en referentie weg; faalt het opnieuw met een andere id, dan staat alleen de nieuwe id er. Toets: `src/core/web/ui/form-reference.test.tsx`
-- **foutreferentie/AC-15** — In geen enkele weergave van deze spec verschijnt `code`, HTTP-status, `message` of een andere
-  eigenschap van de fout dan de gevalideerde requestId: een test met een `ApiError` 500 waarvan de body ook `message`, `stack`
-  en `detail` met de tekst "geheim" bevat, vindt "geheim" niet in de DOM. Toets: `src/core/web/ui/error-reference.test.tsx`
-- **foutreferentie/AC-16** — Een fout uit de echte `createApp` (route die gooit, onbekende route) heeft een `requestId` waarvoor
-  `safeRequestId(requestId) === requestId` geldt; zo faalt de test als de server ooit een vorm kiest die de web-client weigert. Toets: `src/core/api/http/request-id-shape.test.ts`
-- **foutreferentie/AC-17** — `ErrorReference` staat in `src/web/ui/index.ts` en de catalogus op `/design-system` toont een voorbeeld
-  met een fictieve serverfout (referentie en kopieerknop). Toets: `src/web/features/design-system/error-reference-example.test.tsx`
+- **foutreferentie/AC-1** — Given an API response with status 500 and body `{"code":"INTERNAL_ERROR","requestId":"3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64"}`,
+  when `call` fails, then it throws an `ApiError` with `code` `INTERNAL_ERROR`, `status` 500 and `requestId`
+  `3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64`, and `message` is `INTERNAL_ERROR`. Test: `src/core/web/lib/api-client-request-id.test.ts`
+- **foutreferentie/AC-2** — Given an error body in which `requestId` is missing, is not a string (number, `null`, object), is empty,
+  is 65 characters long, or contains a character outside `[A-Za-z0-9_-]` (space, `<`, `/`, line break, `'`), when `call` fails, then
+  `requestId` of the `ApiError` is `null` and `code` is as today. Test: `src/core/web/lib/api-client-request-id.test.ts`
+- **foutreferentie/AC-3** — Given an error response that is not JSON (e.g. HTML from a proxy), when `call` fails, then
+  `code` is `INTERNAL_ERROR` and `requestId` is `null`. Test: `src/core/web/lib/api-client-request-id.test.ts`
+- **foutreferentie/AC-4** — Given an id of exactly 64 characters from `[A-Za-z0-9_-]`, when `safeRequestId` receives it, then it
+  returns it unchanged; with 1 character too; with 0 or 65 characters `null`. Test: `src/core/shared/request-id.test.ts`
+- **foutreferentie/AC-5** — Given `devLoginAs` with an error response ≥ 500 and a valid requestId, then the thrown `ApiError` has
+  that `requestId`. Test: `src/core/web/lib/api-client-request-id.test.ts`
+- **foutreferentie/AC-6** — `supportReference` gives the id only for an `ApiError` with `status >= 500` and `requestId !== null`;
+  for status 499, for status 500 without a requestId, for a plain `Error` with a property `requestId`, for `ForbiddenError` and
+  for `undefined` it gives `null`. Test: `src/core/web/lib/api-client-request-id.test.ts`
+- **foutreferentie/AC-7** — Given RouteError with `new ApiError('INTERNAL_ERROR', 500, '<id>')`, then after the error sentence there is the
+  text "Referentie: <id>" and a button with the accessible name "Referentie kopiëren", before the button "Opnieuw proberen". Test: `src/core/web/ui/route-error-reference.test.tsx`
+- **foutreferentie/AC-8** — Given RouteError with a `ForbiddenError`, an `ApiError` with status 404 and a valid id, or an
+  `ApiError` with status 500 without an id, then the display contains no text "Referentie" and no button "Referentie kopiëren", and the
+  number of elements in the container equals that without this feature (no empty line). Test: `src/core/web/ui/route-error-reference.test.tsx`
+- **foutreferentie/AC-9** — Given the display of AC-7, when the user presses "Referentie kopiëren" (mouse, Enter or
+  Space), then the clipboard contains exactly `<id>` and "Referentie gekopieerd." appears; if the clipboard refuses,
+  "Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf." appears and "Referentie: <id>" stays visible. Test: `src/core/web/ui/error-reference.test.tsx`
+- **foutreferentie/AC-10** — Given an AsyncView query that fails with an `ApiError` 500 with a valid id, then
+  "Referentie: <id>" and "Referentie kopiëren" are inside the `role="alert"` container, after the error sentence and before "Opnieuw proberen"; with
+  an `ApiError` 400 or 500 without an id they are not there. Test: `src/core/web/ui/async-view-reference.test.tsx`
+- **foutreferentie/AC-11** — Given AsyncView with `refresh`, retained data and a refetch that fails with an `ApiError` 503 with a
+  valid id, then the reference is in the stale message; after the refetch succeeds, the reference is gone. Test: `src/core/web/ui/async-view-reference.test.tsx`
+- **foutreferentie/AC-12** — Given a `<Form>` whose `onSubmit` throws an `ApiError` 500 with a valid id and the code is not in
+  `fieldForCode`, then the form message gets the focus, "Referentie: <id>" is directly after it, and the next Tab goes to
+  "Referentie kopiëren". Test: `src/core/web/ui/form-reference.test.tsx`
+- **foutreferentie/AC-13** — Given a `<Form>` whose `onSubmit` throws an `ApiError` 500 with a valid id and the code is in
+  `fieldForCode`, then the error is shown at the field and "Referentie" appears nowhere. Test: `src/core/web/ui/form-reference.test.tsx`
+- **foutreferentie/AC-14** — Given the form message with reference of AC-12, when the user submits again and that
+  succeeds, then the message and reference are gone; if it fails again with a different id, only the new id is shown. Test: `src/core/web/ui/form-reference.test.tsx`
+- **foutreferentie/AC-15** — In no display of this spec does `code`, HTTP status, `message` or any property of the error other
+  than the validated requestId appear: a test with an `ApiError` 500 whose body also contains `message`, `stack`
+  and `detail` with the text "geheim" does not find "geheim" in the DOM. Test: `src/core/web/ui/error-reference.test.tsx`
+- **foutreferentie/AC-16** — An error from the real `createApp` (route that throws, unknown route) has a `requestId` for which
+  `safeRequestId(requestId) === requestId` holds; that way the test fails if the server ever chooses a shape the web client refuses. Test: `src/core/api/http/request-id-shape.test.ts`
+- **foutreferentie/AC-17** — `ErrorReference` is in `src/web/ui/index.ts` and the catalogue on `/design-system` shows an example
+  with a fictitious server error (reference and copy button). Test: `src/web/features/design-system/error-reference-example.test.tsx`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Body zonder `requestId` (bijv. Better Auth-fout of proxy) | Geen referentie, geen lege regel | ongewijzigd (`code` uit body of `INTERNAL_ERROR`) |
-| `requestId` met HTML, spatie, regeleinde of > 64 tekens | Verworpen (`null`), geen referentie | ongewijzigd |
-| `requestId` geen string (getal, object, array, `null`) | Verworpen (`null`) | ongewijzigd |
-| Status 4xx met geldige id (bijv. `RATE_LIMITED`, `NOT_FOUND`) | Geen referentie: de foutzin is voor de gebruiker voldoende | ongewijzigd |
-| Netwerkfout (fetch gooit, geen `ApiError`) | Geen referentie | n.v.t. |
-| Fout die geen `ApiError` is maar `requestId` heeft | Geen referentie (`instanceof ApiError` vereist) | n.v.t. |
-| App bouwt zelf `new ApiError(code, 500, '<script>')` | Constructor valideert: `requestId` `null` | n.v.t. |
-| `navigator.clipboard` ontbreekt of weigert | Bestaande `copyFailed`-tekst; id blijft selecteerbaar | n.v.t. |
-| Snelle dubbele klik op "Referentie kopiëren" | Eén kopieeractie (bestaand `pending`-gedrag van `CopyButton`) | n.v.t. |
-| AsyncView verouderd met fout < 500 | Bestaand gedrag: data niet behouden, fouttak zonder referentie | n.v.t. |
-| Smalle viewport (375 px) | Id breekt niet uit de container (`break-all` op de id) | n.v.t. |
+| Body without `requestId` (e.g. Better Auth error or proxy) | No reference, no empty line | unchanged (`code` from body or `INTERNAL_ERROR`) |
+| `requestId` with HTML, space, line break or > 64 characters | Rejected (`null`), no reference | unchanged |
+| `requestId` not a string (number, object, array, `null`) | Rejected (`null`) | unchanged |
+| Status 4xx with a valid id (e.g. `RATE_LIMITED`, `NOT_FOUND`) | No reference: the error sentence is enough for the user | unchanged |
+| Network error (fetch throws, no `ApiError`) | No reference | n/a |
+| Error that is not an `ApiError` but has `requestId` | No reference (`instanceof ApiError` required) | n/a |
+| App itself builds `new ApiError(code, 500, '<script>')` | Constructor validates: `requestId` `null` | n/a |
+| `navigator.clipboard` missing or refuses | Existing `copyFailed` text; id stays selectable | n/a |
+| Fast double click on "Referentie kopiëren" | One copy action (existing `pending` behaviour of `CopyButton`) | n/a |
+| AsyncView stale with an error < 500 | Existing behaviour: data not retained, error branch without reference | n/a |
+| Narrow viewport (375 px) | Id does not break out of the container (`break-all` on the id) | n/a |
 
-## Raakt ook
+## Also affects
 
-Bestanden die de bouw raakt (allemaal in de template; in de template wijzigt core met eigenaarakkoord, R-REPO-03):
+Files the build touches (all in the template; in the template core changes with the owner's approval, R-REPO-03):
 
-- Bron:
-  - `src/core/shared/request-id.ts` (nieuw: `safeRequestId`)
-  - `src/core/shared/limits.ts` (nieuw: `MAX_REQUEST_ID_LENGTH = 64`)
-  - `src/core/web/lib/api-client.ts` (`ApiError.requestId`, body één keer lezen, `supportReference`)
-  - `src/core/web/copy/ui.ts` (drie nieuwe teksten)
-  - `src/core/web/ui/error-reference.tsx` (nieuw: `ErrorReference`)
-  - `src/core/web/ui/route-error.tsx`, `src/core/web/ui/async-view.tsx`, `src/core/web/ui/form.tsx` (plaatsing)
-- Tests (nieuw, ernaast; geen bestaande test wijzigen):
+- Source:
+  - `src/core/shared/request-id.ts` (new: `safeRequestId`)
+  - `src/core/shared/limits.ts` (new: `MAX_REQUEST_ID_LENGTH = 64`)
+  - `src/core/web/lib/api-client.ts` (`ApiError.requestId`, read the body once, `supportReference`)
+  - `src/core/web/copy/ui.ts` (three new texts)
+  - `src/core/web/ui/error-reference.tsx` (new: `ErrorReference`)
+  - `src/core/web/ui/route-error.tsx`, `src/core/web/ui/async-view.tsx`, `src/core/web/ui/form.tsx` (placement)
+- Tests (new, alongside; do not change any existing test):
   - `src/core/shared/request-id.test.ts` (AC-4)
   - `src/core/web/lib/api-client-request-id.test.ts` (AC-1, AC-2, AC-3, AC-5, AC-6)
   - `src/core/web/ui/error-reference.test.tsx` (AC-9, AC-15)
@@ -178,38 +178,38 @@ Bestanden die de bouw raakt (allemaal in de template; in de template wijzigt cor
   - `src/core/api/http/request-id-shape.test.ts` (AC-16)
   - `src/web/features/design-system/error-reference-example.test.tsx` (AC-17)
 - Barrel: `src/web/ui/index.ts` (export `ErrorReference`).
-- Catalogus: `src/web/features/design-system/additional-examples.tsx` (voorbeeld `ErrorReference` en RouteError met een
-  fictieve `ApiError('INTERNAL_ERROR', 500, '<voorbeeld-id>')`; alleen voorbeelddata, R-WEB-08).
-- Gebruiksdoc: `docs/design-system-catalogue.md` (regel bij "RouteError en NotFound" en een regel voor `ErrorReference`).
-- Checks: `pnpm check:catalogus`, `pnpm gate:fast`, `pnpm ui:check`. Niet geraakt: `check:migrations`, `check:secdef`,
-  `test:db`/policies, `test/security/resources.ts` en permissietests per verboden rol (geen migratie, functie, resource of
-  permissie).
+- Catalogue: `src/web/features/design-system/additional-examples.tsx` (example `ErrorReference` and RouteError with a
+  fictitious `ApiError('INTERNAL_ERROR', 500, '<voorbeeld-id>')`; example data only, R-WEB-08).
+- User doc: `docs/design-system-catalogue.md` (line at "RouteError en NotFound" and a line for `ErrorReference`).
+- Checks: `pnpm check:catalogus`, `pnpm gate:fast`, `pnpm ui:check`. Not touched: `check:migrations`, `check:secdef`,
+  `test:db`/policies, `test/security/resources.ts` and permission tests per forbidden role (no migration, function, resource or
+  permission).
 
-## Buiten scope
+## Out of scope
 
-- Server: geen wijziging aan `createApp`, de foutbody, de requestId-generator of de request-log.
-- Inloggen en accountacties via `src/core/web/lib/auth.ts` (Better Auth): hun fouten hebben geen requestId in de body; geen
-  referentie daar.
-- De `X-Request-Id`-header uitlezen als terugval: niet in deze spec.
-- Toasts: geen referentie. `ConfirmDialog` toont hem sinds de spec web-kit-correctheid wel (prop `error`).
-- De referentie meesturen in de clientfoutlog (R-SEC-08): geen wijziging.
-- Een supportpagina, mailto-link of formulier om de referentie te versturen.
-- Wijzigingen aan bestaande tests, regels, checks of dependencies.
+- Server: no change to `createApp`, the error body, the requestId generator or the request log.
+- Signing in and account actions via `src/core/web/lib/auth.ts` (Better Auth): their errors have no requestId in the body; no
+  reference there.
+- Reading the `X-Request-Id` header as a fallback: not in this spec.
+- Toasts: no reference. `ConfirmDialog` does show it since the spec web-kit-correctheid (prop `error`).
+- Sending the reference along in the client error log (R-SEC-08): no change.
+- A support page, mailto link or form to send the reference.
+- Changes to existing tests, rules, checks or dependencies.
 
-## Testplan
+## Test plan
 
-- Unit (Vitest, project `web`, jsdom): de nieuwe testbestanden uit "Raakt ook" dekken AC-1 t/m AC-15; `fetch` en
-  `navigator.clipboard` gestubd zoals in `src/core/web/lib/api-client.test.ts` en `src/core/web/ui/copy-button.test.tsx`. AC-8
-  vergelijkt het aantal kindelementen van de container met en zonder geldige referentie-voorwaarde.
-- Unit (API): AC-16 naar het voorbeeld van `src/core/api/http/hardening.test.ts` (route die gooit en onbekende route via
+- Unit (Vitest, project `web`, jsdom): the new test files from "Also affects" cover AC-1 to AC-15; `fetch` and
+  `navigator.clipboard` stubbed as in `src/core/web/lib/api-client.test.ts` and `src/core/web/ui/copy-button.test.tsx`. AC-8
+  compares the number of child elements of the container with and without a valid reference condition.
+- Unit (API): AC-16 following the example of `src/core/api/http/hardening.test.ts` (route that throws and unknown route via
   `appWith`/`request`).
-- Catalogus en toegankelijkheid: AC-17 heeft een unit-test; daarnaast draaien `pnpm check:catalogus` en `pnpm ui:check` (axe op 375 en 1280 px op `/design-system`) als procesbewijs in CI.
-- Regressie (procesbewijs, geen AC): `pnpm gate:fast` en `git diff --name-status origin/main` zonder `M` op een bestaand `*.test.ts(x)`.
+- Catalogue and accessibility: AC-17 has a unit test; in addition `pnpm check:catalogus` and `pnpm ui:check` (axe at 375 and 1280 px on `/design-system`) run as process evidence in CI.
+- Regression (process evidence, no AC): `pnpm gate:fast` and `git diff --name-status origin/main` without `M` on an existing `*.test.ts(x)`.
 
-## Open vragen
+## Open questions
 
-- **OV-1** — Referentie ook bij 4xx-fouten tonen? Opties: alleen ≥ 500, of bij elke `ApiError` met id. Aanbeveling: alleen
-  ≥ 500 (AC-6); bij 4xx is de foutzin zelf de uitleg en voegt een referentie ruis toe, en een app kan `ErrorReference` zelf
-  breder inzetten.
-- **OV-2** — De `X-Request-Id`-header als terugval lezen wanneer de body geen requestId heeft? Aanbeveling: nee (zie "Buiten
-  scope"); elke foutbody van `createApp` bevat hem al, en één bron houdt de validatie eenvoudig.
+- **OV-1** — Show the reference for 4xx errors too? Options: only ≥ 500, or for every `ApiError` with an id. Recommendation: only
+  ≥ 500 (AC-6); for 4xx the error sentence itself is the explanation and a reference adds noise, and an app can use `ErrorReference` itself
+  more broadly.
+- **OV-2** — Read the `X-Request-Id` header as a fallback when the body has no requestId? Recommendation: no (see "Out of
+  scope"); every error body of `createApp` already contains it, and one source keeps the validation simple.

@@ -1,1792 +1,2226 @@
-# Wijzigingen van de template
+# Template changes
 
-Hier staan wijzigingen die van belang zijn bij het gebruiken of bijwerken van de template. De nieuwste releasekop is gelijk aan
-`TEMPLATE_VERSION` in `src/core/shared/template-version.ts` (`test/scripts/template-version.test.ts`). `CHANGELOG.md` in de
-hoofdmap is van de app. Oudere bouwstappen en reviews zijn terug te vinden in Git en de pull requests.
+This file lists the changes that matter when you use or update the template. The newest release heading is equal to
+`TEMPLATE_VERSION` in `src/core/shared/template-version.ts` (`test/scripts/template-version.test.ts`). `CHANGELOG.md` in
+the root folder belongs to the app. Older build steps and reviews can be found in Git and in the pull requests.
 
-Een release is de eenheid van een update (ADR 0094, spec `template-release`). Een PR schrijft haar wijziging niet hier maar als
-fragment in `docs/template-changelog.d/` (vorm en naam: `docs/template-changelog.d/README.md`); `pnpm template:release <x.y.z>`
-voegt de fragmenten samen tot een releasesectie onder `## [Unreleased]` en zet `TEMPLATE_VERSION`. Na de merge van de
-release-PR tagt de eigenaar de squash-commit op `main` als `template-v<x.y.z>`. Een release-tag verplaatst niet: een fout
-herstel je met een nieuwe release. Wat een app bij een update moet doen, staat per release onder `### Bij een update`;
-`pnpm template:status` toont in een app welke releases en notities nog openstaan.
+A release is the unit of an update (ADR 0094, spec `template-release`). A PR does not write its change here but as a
+fragment in `docs/template-changelog.d/` (shape and name: `docs/template-changelog.d/README.md`);
+`pnpm template:release <x.y.z>` merges the fragments into a release section under `## [Unreleased]` and sets
+`TEMPLATE_VERSION`. After the merge of the release PR, the owner tags the squash commit on `main` as
+`template-v<x.y.z>`. A release tag does not move: you fix a mistake with a new release. What an app must do when
+updating is listed per release under `### When updating`; `pnpm template:status` shows in an app which releases and
+notes are still open.
 
 ## [Unreleased]
 
-Nog niet uitgebrachte wijzigingen staan als fragment in `docs/template-changelog.d/`.
+Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 
 ## [0.4.0] - 2026-12-03
 
-### Opgelost
+### Fixed
 
-- Bestandsopslag deel C (spec `docs/template/specs/bestandsopslag.md`, AC-32 en AC-33): `files.delete-blobs` wacht nu
-  `uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS` (300 s, `src/shared/limits.ts`) voordat hij een sleutel verwijdert, zodat
-  een upload die vlak vóór het verlopen begon en nog loopt, of klokverschil, geen object zonder rij achterlaat. De som komt uit
-  `deletionMinAgeSeconds` (`src/api/jobs/files.ts`). De lokale adapter weigert een PUT met `FORBIDDEN` als het token verliep
-  terwijl de body binnenkwam, en slaat dan niets op (`src/core/api/storage/local.ts`).
+- File storage part C (spec `docs/template/specs/bestandsopslag.md`, AC-32 and AC-33): `files.delete-blobs` now waits
+  `uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS` (300 s, `src/shared/limits.ts`) before it deletes a key, so that
+  an upload that started just before expiry and is still running, or clock skew, leaves no object without a row. The sum
+  comes from `deletionMinAgeSeconds` (`src/api/jobs/files.ts`). The local adapter refuses a PUT with `FORBIDDEN` if the
+  token expired while the body was coming in, and then stores nothing (`src/core/api/storage/local.ts`).
 
-### Bij een update
+### When updating
 
-- Neem `FILE_DELETION_MARGIN_SECONDS` over in je `src/shared/limits.ts` en de nieuwe `src/api/jobs/`.
-- Een app met `uploadUrlTtlSeconds` boven 600 start niet meer: `appJobs` weigert bij opstart een som boven
-  `MAX_FILE_URL_TTL_SECONDS` (900). Verlaag `uploadUrlTtlSeconds` in `src/shared/limits.ts`.
+- Copy `FILE_DELETION_MARGIN_SECONDS` into your `src/shared/limits.ts` and the new `src/api/jobs/`.
+- An app with `uploadUrlTtlSeconds` above 600 no longer starts: at startup `appJobs` refuses a sum above
+  `MAX_FILE_URL_TTL_SECONDS` (900). Lower `uploadUrlTtlSeconds` in `src/shared/limits.ts`.
 
 ## [0.3.0] - 2026-12-03
 
-### Toegevoegd
+### Added
 
-- Lintregel `rails/bestandskiezer` en helper `armFileChooser` (`e2e/support/file-chooser.ts`, leerpunt uit PR #1054): een
-  test wacht op de bestandskiezer alleen via `const chooser = await armFileChooser(page)` vóór de actie, daarna
-  `await chooser.opened`. Een kale `waitForEvent('filechooser')` of `on('filechooser')` garandeert niet dat het
-  onderscheppen in de pagina actief is vóór de actie; opent de actie de kiezer eerder, dan annuleert headless Chromium hem
-  en blijft het event uit (instabiele e2e files/AC-22). `armFileChooser` wacht met een rondgang naar de pagina.
-- Bewaking van de toolchain (spec `toolchain-bewaking`, R-PROV-04): `pnpm check:toolchain`
-  (`scripts/kit/check-toolchain.mjs`) meldt als Node, pnpm of TypeScript achterloopt op "hoogste binnen de vertrouwde
-  major", of als de volgende major klaar is. De workflow `.github/workflows/toolchain.yml` draait hem wekelijks en houdt
-  één issue bij; `pnpm template:status` verwijst ernaar. `dependency-achterstand` meldt nu ook een update-PR met rode CI
-  op zijn head (`CI rood (<check>)`), ongeacht de leeftijd.
-- `pnpm pr:log <nr>` toont per rode CI-job van een PR alleen de regels rond elke `##[error]`, lokaal en in de cloud. Het script
-  leest alleen en draait buiten de sandbox onder de ankertoets van het rolhek (alleen de hoofdsessie, alleen precies die vorm,
-  scripts, rails en hostbestanden gelijk aan het anker); de permissie staat in `ask` (spec `ci-log`, ADR 0102).
-- Receptenkaart `docs/operations/recepten.md` met per git-, gh- en CI-handeling het commando dat lokaal en in de cloud werkt,
-  te lezen met `node scripts/kit/feiten.mjs recepten` (`--alle` voor beide kolommen). `pnpm ratchet` toetst nu elk commando
-  dat een agentinstructie (`.claude/skills`, `.claude/agents`, `.claude/rules`, `AGENTS.md`, `CLAUDE.md`) of de kaart
-  voorschrijft tegen het rolhek en `permissions.deny` (`docs:recept-rolhek`). De skill `opleveren` haalt CI-logs en de
-  mergestatus via `gh api` op en dient een leerpunt in bij `template.repository` (spec `agent-recepten`).
-- Uitnodiging intrekken (spec `accountbeheer-uitbreiding`, accounts/AC-15): `DELETE /api/accounts/:id/invitation`
-  (`accounts:invite`, rate limit `duur`, auditregel `core.account.revoke`). Een uitgenodigde rij in `/admin/accounts` heeft nu
-  het menu "Acties voor {naam}" met "Opnieuw uitnodigen" en "Uitnodiging intrekken" (bevestiging in een `ConfirmDialog`); de
-  losse knop "Opnieuw uitnodigen" is weg. Intrekken loopt in één transactie op de pool van `auth_service`
-  (`src/core/api/auth/revoke-invitation.ts`); een nieuwe `databaseHooks.account.create.before` geeft bij een ingetrokken
-  uitnodiging `INVALID_TOKEN` in plaats van een 500.
-- `Table` (`src/core/web/ui/table.tsx`) heeft de optionele prop `regionRef` voor de focusbare region-omhulling (naam en
-  focusring); wie de focus naar een tabel wil zetten, zet hem daarop. De accountlijst doet dat na intrekken als de rij weg is.
-- Resetlink sturen (spec `accountbeheer-uitbreiding`, accounts/AC-16): `POST /api/accounts/:id/reset-link` (`accounts:manage`,
-  rate limit `duur`, auditregel `core.account.reset_link`); alleen een actief account, anders `ACCOUNT_INVITED`,
-  `ACCOUNT_BLOCKED` of `ACCOUNT_DEACTIVATED`. In `/admin/accounts` staat "Resetlink sturen" vooraan in het menu van een actieve
-  rij (niet op de eigen rij), met een niet-rode `ConfirmDialog`. `sendResetPassword` (`src/core/api/auth/reset-password.ts`)
-  stuurt een account met wachtwoord de resetmail (`src/core/api/mail/password-reset.ts`, link 1 uur:
-  `RESET_LINK_TTL_SECONDS`) naar `/uitnodiging?token=…&soort=reset`; een uitgenodigd account houdt de uitnodiging van 7 dagen.
-  Na de reset gaat `session_version` omhoog (after-hook op `/reset-password`). Nieuwe foutcode `RESET_LINK_INVALID`;
-  `/login?gewijzigd=true` toont "Je wachtwoord is gewijzigd.". `pnpm admin:create --reset-password` stuurt nu ook de resetmail.
-- De lintregel `rails/korte-ref` weigert in `rails/` en `scripts/kit/` de korte naam `origin/main` als git-argument
-  (ook `origin/main^{commit}`, `origin/main:pad`, `HEAD..origin/main`) en eist `refs/remotes/origin/main`: een lokale
-  branch `origin/main` kan de vertrouwde ref zo niet schaduwen. Tekst in meldingen blijft toegestaan; de scripts van
-  `pnpm pr:verify`, `pr:merge`, `pr:resolve`, `pr:log` en de check-* lezen nu de volle naam (leerpunt #934,
-  `eslint.config.js`).
-- `check-docs` (in `pnpm ratchet`, strikt) faalt als een PR een uitgebrachte sectie `## [x.y.z]` van
-  `docs/template-changelog.md` wijzigt of verwijdert tegenover de merge-base met `origin/main`
-  (`docs:changelog-behoud:<versie>`, regel 19 in `scripts/kit/check-docs.mjs`, leerpunt #837). Zo'n regel kwam in geen
-  enkele release; zet de wijziging als fragment in `docs/template-changelog.d/`.
-- `check-docs` (in `pnpm ratchet`) faalt als het regelboek, een geldig ADR, een operationeel document of een agentinstructie
-  een commando buiten de sandbox (`sandbox.excludedCommands`) "zonder prompt" noemt dat niet in `permissions.allow` staat,
-  of een commando dat in `ask` of `deny` staat (spec `zonder-prompt`, `scripts/kit/zonder-prompt.mjs`, leerpunt #873).
-- `pnpm ratchet` weigert een nieuwe regel `GEWIJZIGD (… <ns>/AC-n …)` in een testbestand als dat AC op `main` al gebouwd was
-  en zijn lijstitem in de spec gelijk is aan dat op de merge-base met `origin/main` (leerpunt #940, sleutel `docs:ac-tekst:<spec>:<AC-n>`,
-  `scripts/kit/check-docs.mjs` regel 20, `scripts/kit/ac-tekst.mjs`): een test die voor een AC verandert, liet zo de
-  AC-tekst onwaar staan. Klopt de tekst nog (bijvoorbeeld alleen een nieuwe testnaam), zet dan `AC-tekst klopt` in het
-  commentaar.
-- App-thema's (spec `docs/template/specs/app-thema.md`, deel C): een register `src/web/styles/themes.ts` met
-  `defineThemes`, themablokken `[data-app-theme='<naam>']` in `src/web/styles/theme.css`, `setAppTheme` en
-  `applyStoredTheme(themes)` (bewaard onder `app-thema`, los van `thema`) in `src/core/web/lib/theme.ts`, het component
-  `ThemeScope` voor een thema op een deel van de app, een contrasttest per thema (licht en donker) en een themakiezer op
-  `/design-system`. De template levert twee voorbeeldthema's mee: `strak` en `zacht`.
-- `pnpm ratchet` weigert een gewijzigd changelogfragment dat al op de merge-base met `origin/main` staat (leerpunt #877,
-  sleutel `docs:fragment-behoud:<bestand>`, `scripts/kit/check-docs.mjs` regel 17): een PR op een hergebruikte branchnaam
-  overschreef zo stil het item van een eerdere PR. Verwijderen en toevoegen blijven mogen.
-- Versie en build-SHA onderaan in elke schil: `ShellFrame` krijgt de prop `buildInfo` en toont een kleine voet
-  `Versie x.y.z · build abc1234` (zonder `BUILD_SHA` alleen de versie, zonder antwoord niets). Nieuw: `buildInfo()` in de
-  API-client (`src/core/web/lib/api-client.ts`), `buildInfo` in `ShellProps`, een contractgeval in `shellContract`
-  (`src/core/web/ui/testing.tsx`). Spec `release-versie` (addendum, AC-11 tot AC-14).
-- Bestandsopslag, deel A (spec `docs/template/specs/bestandsopslag.md`, ADR 0060): de poort `FileStorage` met
-  `defineFileStorage` en `createFileService` (enige bron van `STORAGE_UNAVAILABLE`) in `src/core/api/storage/`, de lokale
-  adapter achter `/api/dev/files/:token` (alleen `APP_ENV=local` of `test`), de contracttestsuite `fileStorageContract`
-  en `pnpm check:storage-adapters` in `gate:fast`. De route kit krijgt een optionele `prepare`-stap (`ctx.prepared()`),
-  `createApp` een optie `files` met opstartcontroles op `FileLimits`, de CSP een optionele upload-origin, `format.bytes`
-  en `uploadFile` in de API-client. Nog geen tabel, routes of scherm (deel B); bestanden niet in productie tot deel C
-  (R-OPSL-04).
-- Componenttokens voor de eerste set (spec `app-thema`, deel A): Button, de invoervelden, Card, Dialog, Table,
-  StatusBadge, Tabs, Notice en Toast halen vorm en kleur uit `--<component>-<eigenschap>` in
-  `src/core/web/styles/components.css` (hooguit zes per component), met klassen als `rounded-button`, `shadow-card` en
-  `border-control`. De standaarden geven dezelfde uitstraling als voorheen (`e2e/app-thema.spec.ts` tegen een nulmeting).
-  Nieuw semantisch invoertoken `--density-focus-ring` (standaard `2px`); `--focus-ring-width` wordt
-  `max(var(--density-focus-ring), 2px)`. De sectie "Componenttokens" op `/design-system` toont elk token met standaard en
-  berekende waarde.
-- Setupscript bouwstap 2 (spec `nieuwe-app-script`): `node scripts/kit/nieuwe-app.mjs repo-instellingen --repo
-  <owner>/<slug> [--beschrijving <tekst>] [--controleer] [--dry-run]` zet de repo-instellingen van playbook 6.2 (merge-methoden,
-  workflow-rechten, Actions) na een controle van `origin` en de vorm van `main`. `--controleer` schrijft niets en toetst de
-  ruleset `main` tegen de payload van `scripts/github-ruleset.sh` en de instellingen tegen 6.2, met de nieuwe alleen-lezende
-  module `scripts/kit/ruleset-controle.mjs` (begin van `check-github`, roadmap ST-01). `docs/nieuwe-app.md` 6.2 noemt het
-  deelcommando in plaats van de `gh`-blokken.
-- Het rolhek weigert voor elke rol een netwerk- of signeergevoelig commando dat een patroon uit `sandbox.excludedCommands`
-  raakt maar er niet in zijn geheel op past (`git commit -F m 2>&1 | tail`, `git push -u origin <branch>`, `pnpm run test:db`),
-  met de juiste vorm in de reden. De MCP-schrijftools `push_files`, `create_or_update_file` en `delete_file` geven een vraag
-  (hoofdsessie) of een weigering (subagent); `gh api` dat `main` verwijdert of verzet, is voor elke rol verboden. Een
-  cloudsessie toont de route bij de start in één regel (spec `cloud-netwerkvorm`, `rails/hooks/lib/rolhek.mjs`).
-- Rail op de kit (spec `app-thema`, deel B): de lintregel `rails/klassen-kit` (`rails/eslint/klassen-kit.mjs`) geldt
-  voor `src/core/web/ui` en `src/web/ui` en weigert arbitrary values (ook met `var()`), `x-(--y)`, hex- en oklch-kleuren,
-  `!`, `dark:` en `style` met een vaste waarde in `className`, `cn(…)`, `cva(…)` en constanten die daarin gelezen worden.
-  Dialog en QrCode gebruiken daarvoor nieuwe `@utility`-klassen in `src/core/web/styles/index.css` (zelfde berekende stijl).
-  R-UI-04 noemt de kit; `rails/klassen` voor `features/` en `routes/` blijft ongewijzigd.
-- `pnpm lint` vangt nu een React-hook na een vroege `return` of in een voorwaarde: `react-hooks/rules-of-hooks` uit
-  `eslint-plugin-react-hooks` (7.1.1) staat in `eslint.config.js` voor `src/web` en `src/core/web` (leerpunt #1031; bewijs
-  `test/rails/eslint-react-hooks.test.ts`). Alleen die regel, niet de React Compiler-regels van de recommended-set.
-- Eigen schillen en meerdere schillen per app (spec `docs/template/specs/schillen.md`, deel B): `pnpm check:schillen` in
-  `gate:fast` eist een `shellContract`-suite voor elke schil op `ShellFrame`, een geregistreerde schil onder elke
-  layoutroute (`/_<naam>`) en `ShellFrame` alleen in een schil in `src/core/web/ui/` of `src/web/ui/`. Nieuw recept
-  "Een tweede schil" in `docs/gouden-pad.md`; `shellContractCases` in `src/core/web/ui/testing.tsx` geeft de gevallen van
-  de contracttest los.
-- Achtergrondtaken (spec `achtergrondtaken`, deel B–D; ADR 0050): een runner in het API-proces (`startJobs`, `runJobsOnce` in
-  `src/core/api/jobs/`) met batches onder een advisory lock, de rol `app_jobs` (`JOBS_DATABASE_URL`, verplicht) met `withJob()`,
-  en opruimen van verlopen sessies, verificaties en rate-limit-rijen (`purgeExpired()`, als `auth_service`) en van app-tabellen
-  met een termijn uit `app.retention` (`app.purge_expired`). Een app registreert eigen taken met `jobs` in de
-  `runServer`-aanroep van `src/api/server.ts` (nummers vanaf 100). De server controleert bij opstart één verbinding als
-  `app_jobs` (ADR 0049 punt 3) en start niet als die faalt; readiness blijft één ping als `api_user`. Runbooks:
-  `docs/operations/rollen.md` en `docs/operations/achtergrondtaken.md`.
-- Kitcomponent `TextLink` (spec `text-link`, `src/core/web/ui/text-link.tsx`): een zelfstandige link binnen de app,
-  onderstreept, met focusring en 44 px aanraakdoel, via de router. Voorbeeld op `/design-system` (vak Acties); de
-  bevestigingspagina van een nieuw e-mailadres gebruikt hem. NavLink en TextLink delen de klikafhandeling
-  (`src/core/web/ui/internal-link.ts`), zonder gedragswijziging van NavLink.
-- Strengere databasecontroles zonder omweg (spec `migratiepoorten`). `pnpm check:migrations` weigert SQL na
-  `-- migrate:down`, `disable row level security` en `no force row level security` buiten de vorm van R-DB-17.
-  `pnpm check:secdef` leest alleen de up-sectie, de hele search_path-lijst, weigert search_path via `alter` en toetst ook
-  namen na een komma en na `using`. `check-policies` telt een policynaam alleen in een echte assert. Nieuw pgTAP-bestand
-  `db/tests/migratiepoorten.sql`: alleen de schema's `public`, `app`, `better_auth` en `tap`, elke FK naar
-  `better_auth."user"` met `on delete cascade` of `set null`, en unieke policynamen.
-- Cloud: de toolchain herstelt zichzelf na een pin-bump (spec `cloud-toolchain-zelfherstel`, ADR 0112). Een nieuwe
-  SessionStart-hook `werkstraat toolchain-herstel` (matcher `startup`, timeout 600 s,
-  `rails/hooks/lib/toolchain-herstel.mjs`) draait alleen met `CLAUDE_CODE_REMOTE=true`: wijken Node, pnpm of
-  `node_modules` af van de pins en is de invoer van de installatie gelijk aan `main`, dan draait hij
-  `scripts/cloud-setup.sh` met een deadline van 540 s voor de hele procesgroep, met de uitvoer in
-  `~/.cache/werkstraat/toolchain-herstel.log` en één regel in de context. De lader ververst daarvoor het anker en wist bij
-  parallel uitpakken geen intacte map meer. In de cloud noemt `feiten.mjs` bij een afwijkende versie de omgevingscache als
-  oorzaak, met één herstelroute (`scripts/kit/toolchain.mjs`, optie `cloud`). Zie `docs/ENVIRONMENT.md`, Problemen.
-- CSV-export (spec `csv-export`): het kitcomponent `ExportCsvButton` en `toCsv` met `CsvColumn` in `src/core/web/ui/`,
-  via `src/web/ui/index.ts`. De knop downloadt de meegegeven rijen in de browser als CSV voor Nederlandse Excel (UTF-8
-  met BOM, puntkomma, CRLF) en zet een apostrof voor cellen die met `=`, `+`, `-`, `@`, tab of CR beginnen. Voorbeeld in
-  de DataTable-sectie op `/design-system`, gebruiksdoc in `docs/ui-data-display.md`. Geen dependency, route of
-  permissie; bestaande lijsten krijgen pas een export als een app de knop zelf toevoegt.
-- `pnpm ratchet` toetst strikt dat een acceptatiecriterium dat tegenover de merge-base met `origin/main` nieuw of gewijzigd
-  is, achter `Toets:` een testbestand noemt (spec `ac-toets`, `scripts/kit/ac-toets.mjs`). Ongewijzigde AC's, vervallen
-  AC's en hernoemde specs tellen niet; alleen andere witruimte of een merkteken `(vervallen)`, `(nieuw)` of `(voorbeeld)` is
-  geen wijziging.
-- `pnpm meting` telt weigeringen en subagent-runs per rol: `weigeringenPerRol` en `subagentsPerRol` (runs, toolcalls,
-  zonder telling) per sessie en per branch, twee nieuwe rijen in `--pr-tabel` en velden onder `prTabel` in `--json`. De
-  meethook slaat bij een afgeronde `Agent`-run alleen `tc` op, het aantal toolcalls uit `totalToolUseCount`; nooit tokens
-  of tekst (spec `agents-leveren`, `rails/hooks/lib/meting.mjs`, `scripts/kit/meting.mjs`).
-- `node scripts/kit/reviewpakket.mjs [--basis <ref>] [--sinds <sha>] [--spec <pad>]` schrijft een reviewpakket (spec, log,
-  stat en diff tegenover de merge-base, of met `--sinds` alleen de fixcommits) naar `.reviewpakket/` en zet het pad op
-  stdout. Gegenereerde bestanden staan alleen in Stat. De hoofdsessie draait het vóór elke review (spec `agents-leveren`,
+- Lint rule `rails/bestandskiezer` and helper `armFileChooser` (`e2e/support/file-chooser.ts`, lesson from PR #1054): a
+  test waits for the file chooser only through `const chooser = await armFileChooser(page)` before the action, then
+  `await chooser.opened`. A bare `waitForEvent('filechooser')` or `on('filechooser')` does not guarantee that the
+  interception in the page is active before the action; if the action opens the chooser earlier, headless Chromium
+  cancels it and the event never arrives (flaky e2e files/AC-22). `armFileChooser` waits with a round trip to the page.
+- Toolchain safeguards (spec `toolchain-bewaking`, R-PROV-04): `pnpm check:toolchain`
+  (`scripts/kit/check-toolchain.mjs`) reports when Node, pnpm or TypeScript lags behind "hoogste binnen de vertrouwde
+  major", or when the next major is ready. The CI workflow `.github/workflows/toolchain.yml` runs it weekly and keeps
+  one issue up to date; `pnpm template:status` points to it. `dependency-achterstand` now also reports an update PR with
+  red CI on its head (`CI rood (<check>)`), regardless of its age.
+- `pnpm pr:log <nr>` shows, for each red CI job of a PR, only the lines around each `##[error]`, locally and in the
+  cloud. The script only reads and runs outside the sandbox under the anchor test of the role gate (only the main
+  session, only exactly that form, scripts, rails and host files equal to the anchor); the permission is in `ask` (spec
+  `ci-log`, ADR 0102).
+- Recipe card `docs/operations/recepten.md` with, for each git, gh and CI action, the command that works locally and in
+  the cloud, read with `node scripts/kit/feiten.mjs recepten` (`--alle` for both columns). `pnpm ratchet` now tests
+  every command that an agent instruction (`.claude/skills`, `.claude/agents`, `.claude/rules`, `AGENTS.md`,
+  `CLAUDE.md`) or the card prescribes against the role gate and `permissions.deny` (`docs:recept-rolhek`). The skill
+  `opleveren` fetches CI logs and the merge status through `gh api` and files a lesson at `template.repository` (spec
+  `agent-recepten`).
+- Revoke an invitation (spec `accountbeheer-uitbreiding`, accounts/AC-15): `DELETE /api/accounts/:id/invitation`
+  (`accounts:invite`, rate limit `duur`, audit entry `core.account.revoke`). An invited row in `/admin/accounts` now has
+  the menu "Acties voor {naam}" with "Opnieuw uitnodigen" and "Uitnodiging intrekken" (confirmation in a
+  `ConfirmDialog`); the separate button "Opnieuw uitnodigen" is gone. Revoking runs in one transaction on the pool of
+  `auth_service` (`src/core/api/auth/revoke-invitation.ts`); a new `databaseHooks.account.create.before` returns
+  `INVALID_TOKEN` instead of a 500 for a revoked invitation.
+- `Table` (`src/core/web/ui/table.tsx`) has the optional prop `regionRef` for the focusable region wrapper (name and
+  focus ring); to move the focus to a table, set it there. The account list does that after revoking, once the row is
+  gone.
+- Send a reset link (spec `accountbeheer-uitbreiding`, accounts/AC-16): `POST /api/accounts/:id/reset-link`
+  (`accounts:manage`, rate limit `duur`, audit entry `core.account.reset_link`); only for an active account, otherwise
+  `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED` or `ACCOUNT_DEACTIVATED`. In `/admin/accounts`, "Resetlink sturen" is first in
+  the menu of an active row (not on your own row), with a non-red `ConfirmDialog`. `sendResetPassword`
+  (`src/core/api/auth/reset-password.ts`) sends an account with a password the reset mail
+  (`src/core/api/mail/password-reset.ts`, link 1 hour: `RESET_LINK_TTL_SECONDS`) to `/uitnodiging?token=…&soort=reset`;
+  an invited account keeps its invitation of 7 days. After the reset, `session_version` goes up (after hook on
+  `/reset-password`). New error code `RESET_LINK_INVALID`; `/login?gewijzigd=true` shows "Je wachtwoord is gewijzigd.".
+  `pnpm admin:create --reset-password` now also sends the reset mail.
+- The lint rule `rails/korte-ref` refuses, in `rails/` and `scripts/kit/`, the short name `origin/main` as a git
+  argument (also `origin/main^{commit}`, `origin/main:pad`, `HEAD..origin/main`) and requires
+  `refs/remotes/origin/main`: this way a local branch `origin/main` cannot shadow the trusted ref. Text in messages is
+  still allowed; the scripts of `pnpm pr:verify`, `pr:merge`, `pr:resolve`, `pr:log` and the check-* scripts now read
+  the full name (lesson #934, `eslint.config.js`).
+- `check-docs` (in `pnpm ratchet`, strict) fails when a PR changes or removes a released section `## [x.y.z]` of
+  `docs/template-changelog.md` compared with the merge base with `origin/main`
+  (`docs:changelog-behoud:<versie>`, rule 19 in `scripts/kit/check-docs.mjs`, lesson #837). Such a line never made it
+  into a release; put the change as a fragment in `docs/template-changelog.d/`.
+- `check-docs` (in `pnpm ratchet`) fails when the rulebook, a valid ADR, an operational document or an agent instruction
+  calls a command outside the sandbox (`sandbox.excludedCommands`) "zonder prompt" that is not in `permissions.allow`,
+  or a command that is in `ask` or `deny` (spec `zonder-prompt`, `scripts/kit/zonder-prompt.mjs`, lesson #873).
+- `pnpm ratchet` refuses a new line `GEWIJZIGD (… <ns>/AC-n …)` in a test file if that AC was already built on `main`
+  and its list item in the spec is equal to the one at the merge base with `origin/main` (lesson #940, key
+  `docs:ac-tekst:<spec>:<AC-n>`, `scripts/kit/check-docs.mjs` rule 20, `scripts/kit/ac-tekst.mjs`): a test that changes
+  for an AC would otherwise leave the AC text untrue. If the text is still correct (for example only a new test name),
+  put `AC-tekst klopt` in the comment.
+- App themes (spec `docs/template/specs/app-thema.md`, part C): a registry `src/web/styles/themes.ts` with
+  `defineThemes`, theme blocks `[data-app-theme='<naam>']` in `src/web/styles/theme.css`, `setAppTheme` and
+  `applyStoredTheme(themes)` (stored under `app-thema`, separate from `thema`) in `src/core/web/lib/theme.ts`, the
+  component `ThemeScope` for a theme on one part of the app, a contrast test per theme (light and dark) and a theme
+  picker on `/design-system`. The template ships two example themes: `strak` and `zacht`.
+- `pnpm ratchet` refuses a changed changelog fragment that is already present at the merge base with `origin/main`
+  (lesson #877, key `docs:fragment-behoud:<bestand>`, `scripts/kit/check-docs.mjs` rule 17): a PR on a reused branch
+  name silently overwrote the item of an earlier PR this way. Deleting and adding are still allowed.
+- Version and build SHA at the bottom of every shell: `ShellFrame` gets the prop `buildInfo` and shows a small footer
+  `Versie x.y.z · build abc1234` (without `BUILD_SHA` only the version, without a response nothing). New: `buildInfo()`
+  in the API client (`src/core/web/lib/api-client.ts`), `buildInfo` in `ShellProps`, a contract case in `shellContract`
+  (`src/core/web/ui/testing.tsx`). Spec `release-versie` (addendum, AC-11 to AC-14).
+- File storage, part A (spec `docs/template/specs/bestandsopslag.md`, ADR 0060): the port `FileStorage` with
+  `defineFileStorage` and `createFileService` (the only source of `STORAGE_UNAVAILABLE`) in `src/core/api/storage/`, the
+  local adapter behind `/api/dev/files/:token` (only `APP_ENV=local` or `test`), the contract test suite
+  `fileStorageContract` and `pnpm check:storage-adapters` in `gate:fast`. The route kit gets an optional `prepare` step
+  (`ctx.prepared()`), `createApp` an option `files` with startup checks on `FileLimits`, the CSP an optional upload
+  origin, `format.bytes` and `uploadFile` in the API client. No table, routes or screen yet (part B); files not in
+  production until part C (R-STOR-04).
+- Component tokens for the first set (spec `app-thema`, part A): Button, the input fields, Card, Dialog, Table,
+  StatusBadge, Tabs, Notice and Toast take their shape and color from `--<component>-<eigenschap>` in
+  `src/core/web/styles/components.css` (at most six per component), with classes such as `rounded-button`, `shadow-card`
+  and `border-control`. The defaults give the same look as before (`e2e/app-thema.spec.ts` against a baseline). New
+  semantic input token `--density-focus-ring` (default `2px`); `--focus-ring-width` becomes
+  `max(var(--density-focus-ring), 2px)`. The section "Componenttokens" on `/design-system` shows each token with its
+  default and computed value.
+- Setup script build step 2 (spec `nieuwe-app-script`): `node scripts/kit/nieuwe-app.mjs repo-instellingen --repo
+  <owner>/<slug> [--beschrijving <tekst>] [--controleer] [--dry-run]` sets the repo settings of playbook 6.2 (merge
+  methods, workflow permissions, Actions) after a check of `origin` and the shape of `main`. `--controleer` writes
+  nothing and tests the ruleset `main` against the payload of `scripts/github-ruleset.sh` and the settings against 6.2,
+  with the new read-only module `scripts/kit/ruleset-controle.mjs` (start of `check-github`, roadmap ST-01).
+  `docs/nieuwe-app.md` 6.2 names the subcommand instead of the `gh` blocks.
+- The role gate refuses, for every role, a network- or signing-sensitive command that matches a pattern from
+  `sandbox.excludedCommands` but does not fit it as a whole (`git commit -F m 2>&1 | tail`,
+  `git push -u origin <branch>`, `pnpm run test:db`), with the correct form in the reason. The MCP write tools
+  `push_files`, `create_or_update_file` and `delete_file` give a question (main session) or a refusal (subagent);
+  `gh api` that deletes or moves `main` is forbidden for every role. A cloud session shows the route at the start in one
+  line (spec `cloud-netwerkvorm`, `rails/hooks/lib/rolhek.mjs`).
+- Rail on the kit (spec `app-thema`, part B): the lint rule `rails/klassen-kit` (`rails/eslint/klassen-kit.mjs`) applies
+  to `src/core/web/ui` and `src/web/ui` and refuses arbitrary values (also with `var()`), `x-(--y)`, hex and oklch
+  colors, `!`, `dark:` and `style` with a fixed value in `className`, `cn(…)`, `cva(…)` and constants that are read
+  there. Dialog and QrCode use new `@utility` classes in `src/core/web/styles/index.css` for this (same computed style).
+  R-UI-04 names the kit; `rails/klassen` for `features/` and `routes/` stays unchanged.
+- `pnpm lint` now catches a React hook after an early `return` or inside a condition: `react-hooks/rules-of-hooks` from
+  `eslint-plugin-react-hooks` (7.1.1) is in `eslint.config.js` for `src/web` and `src/core/web` (lesson #1031; evidence
+  `test/rails/eslint-react-hooks.test.ts`). Only that rule, not the React Compiler rules of the recommended set.
+- Own shells and several shells per app (spec `docs/template/specs/schillen.md`, part B): `pnpm check:schillen` in
+  `gate:fast` requires a `shellContract` suite for every shell on `ShellFrame`, a registered shell under every
+  layout route (`/_<naam>`) and `ShellFrame` only in a shell in `src/core/web/ui/` or `src/web/ui/`. New recipe
+  "Een tweede schil" in `docs/gouden-pad.md`; `shellContractCases` in `src/core/web/ui/testing.tsx` exposes the cases of
+  the contract test separately.
+- Background jobs (spec `achtergrondtaken`, parts B–D; ADR 0050): a runner in the API process (`startJobs`,
+  `runJobsOnce` in `src/core/api/jobs/`) with batches under an advisory lock, the role `app_jobs` (`JOBS_DATABASE_URL`,
+  mandatory) with `withJob()`, and cleanup of expired sessions, verifications and rate limit rows (`purgeExpired()`, as
+  `auth_service`) and of app tables with a retention period from `app.retention` (`app.purge_expired`). An app registers
+  its own jobs with `jobs` in the `runServer` call of `src/api/server.ts` (numbers from 100). At startup the server
+  checks one connection as `app_jobs` (ADR 0049 point 3) and does not start if it fails; readiness stays one ping as
+  `api_user`. Runbooks: `docs/operations/rollen.md` and `docs/operations/achtergrondtaken.md`.
+- Kit component `TextLink` (spec `text-link`, `src/core/web/ui/text-link.tsx`): a standalone link within the app,
+  underlined, with focus ring and a 44 px touch target, through the router. Example on `/design-system` (Actions panel);
+  the confirmation page of a new email address uses it. NavLink and TextLink share the click handling
+  (`src/core/web/ui/internal-link.ts`), without a change in the behavior of NavLink.
+- Stricter database checks without a way around them (spec `migratiepoorten`). `pnpm check:migrations` refuses SQL after
+  `-- migrate:down`, `disable row level security` and `no force row level security` outside the form of R-DB-17.
+  `pnpm check:secdef` reads only the up section and the whole search_path list, refuses search_path through `alter` and
+  also tests names after a comma and after `using`. `check-policies` counts a policy name only in a real assert. New
+  pgTAP file `db/tests/migratiepoorten.sql`: only the schemas `public`, `app`, `better_auth` and `tap`, every FK to
+  `better_auth."user"` with `on delete cascade` or `set null`, and unique policy names.
+- Cloud: the toolchain repairs itself after a pin bump (spec `cloud-toolchain-zelfherstel`, ADR 0112). A new
+  SessionStart hook `werkstraat toolchain-herstel` (matcher `startup`, timeout 600 s,
+  `rails/hooks/lib/toolchain-herstel.mjs`) runs only with `CLAUDE_CODE_REMOTE=true`: if Node, pnpm or `node_modules`
+  differ from the pins and the input of the installation is equal to `main`, it runs `scripts/cloud-setup.sh` with a
+  deadline of 540 s for the whole process group, with the output in `~/.cache/werkstraat/toolchain-herstel.log` and one
+  line in the context. For this the loader refreshes the anchor and no longer wipes an intact folder during parallel
+  unpacking. In the cloud, `feiten.mjs` names the environment cache as the cause of a deviating version, with one repair
+  route (`scripts/kit/toolchain.mjs`, option `cloud`). See `docs/ENVIRONMENT.md`, "Problemen".
+- CSV export (spec `csv-export`): the kit component `ExportCsvButton` and `toCsv` with `CsvColumn` in
+  `src/core/web/ui/`, through `src/web/ui/index.ts`. The button downloads the given rows in the browser as CSV for Dutch
+  Excel (UTF-8 with BOM, semicolon, CRLF) and puts an apostrophe before cells that start with `=`, `+`, `-`, `@`, tab or
+  CR. Example in the DataTable section on `/design-system`, usage doc in `docs/ui-data-display.md`. No dependency, route
+  or permission; existing lists only get an export when an app adds the button itself.
+- `pnpm ratchet` strictly tests that an acceptance criterion that is new or changed compared with the merge base with
+  `origin/main` names a test file after `Toets:` (spec `ac-toets`, `scripts/kit/ac-toets.mjs`). Unchanged ACs, withdrawn
+  ACs and renamed specs do not count; only different whitespace or a marker `(vervallen)`, `(nieuw)` or `(voorbeeld)` is
+  not a change.
+- `pnpm meting` counts refusals and subagent runs per role: `weigeringenPerRol` and `subagentsPerRol` (runs, tool calls,
+  without a count) per session and per branch, two new rows in `--pr-tabel` and fields under `prTabel` in `--json`. For
+  a finished `Agent` run the metrics hook stores only `tc`, the number of tool calls from `totalToolUseCount`; never
+  tokens or text (spec `agents-leveren`, `rails/hooks/lib/meting.mjs`, `scripts/kit/meting.mjs`).
+- `node scripts/kit/reviewpakket.mjs [--basis <ref>] [--sinds <sha>] [--spec <pad>]` writes a review package (spec, log,
+  stat and diff against the merge base, or with `--sinds` only the fix commits) to `.reviewpakket/` and puts the path on
+  stdout. Generated files appear only in Stat. The main session runs it before every review (spec `agents-leveren`,
   `docs/operations/agent-doorloop.md`).
-- Schaduwmodus met tijdgrens (ADR 0106, spec `schaduwmodus`, R-PRINC-13): een nieuwe controle mag hoogstens 14 dagen alleen
-  loggen en staat dan in `.kit/schaduw.json`. `pnpm ratchet` heeft twee strikte modules, `schaduw-register` (schema,
-  `ALTIJD_HARD`, geen verlenging tegenover de merge-base) en `schaduw-termijn` (rood na de einddatum volgens de commitdatum
-  van HEAD, of bij een uitvoerder die skipt), plus de meldingen `schaduw-termijn` en `schaduw` (`scripts/kit/schaduw.mjs`,
-  map `schaduw` in `scripts/kit/ratchet.mjs`). De groene regel van `pnpm ratchet` noemt ook de strikte modules.
-  `pnpm meting --schaduw` telt de meetregels `Schaduw` per controle (`scripts/kit/meting-schaduw.mjs`).
-  `pnpm template:release` weigert een gevuld register. In een app doen de checks niets.
-- `scripts/cloud-omgeving.sh` (spec `cloud-zelfinstallatie`): de tekst voor het veld "Setup script" van een cloudomgeving.
-  Het start in de map boven de clone, draait `scripts/cloud-setup.sh` van elke repo eronder (`→ <pad>` per script) en
-  eindigt met de exitcode van het eerste script dat faalt; zonder treffer `✗ scripts/cloud-setup.sh niet gevonden onder
-  <map>`. Eén omgeving dient zo elke repo uit de template.
-- Foutreferentie (spec `foutreferentie`): bij een serverfout (≥ 500) tonen `RouteError`, `AsyncView` en `Form` onder de
-  foutzin "Referentie: <id>" met de knop "Referentie kopiëren"; de id is de `requestId` uit de foutbody. `ApiError` heeft
-  daarvoor `requestId` (alleen een veilige korte id, `safeRequestId`, anders `null`), `supportReference()` is de
-  beslisregel en `ErrorReference` staat in `src/web/ui/index.ts` voor eigen foutweergaven. Zie
-  `docs/ui-error-reference.md`.
-- Bestandsopslag deel B (spec `docs/template/specs/bestandsopslag.md`, AC-7 t/m AC-23): migratie
-  `db/migrations/20261127120000_files.sql` met `public.files`, de wachtrij `app.file_deletions` en de trigger
-  `files_enqueue_deletion`; permissies `files:read` en `files:write`; foutcodes `FILE_TYPE_NOT_ALLOWED`, `FILE_TOO_LARGE`,
-  `FILE_UPLOAD_INCOMPLETE` en `FILE_LIMIT_REACHED`; vijf routes onder `/api/files` (`src/api/routes/files.ts`) en het scherm
-  `/bestanden` met menu-item "Bestanden"; `Input` kent een variant voor `type="file"`. Zonder opslagadapter geven de routes
-  `STORAGE_UNAVAILABLE`; lokaal en in tests gebruikt de API de lokale adapter. Opruimen van objecten volgt in deel C.
-- Bestandsopslag deel C (spec `docs/template/specs/bestandsopslag.md`, AC-24 t/m AC-29 en AC-32): de taak `files.delete-blobs`
-  (nummer 100, `src/api/jobs/files.ts`) verwijdert de objecten uit de wachtrij `app.file_deletions` via de functies van klasse
-  `job` `app.claim_file_deletions` en `app.finish_file_deletion` (`db/migrations/20261202120000_file_deletion_jobs.sql`). Een
-  sleutel wacht eerst `uploadUrlTtlSeconds`, zodat een nog geldige upload-URL geen object zonder rij achterlaat. Verlopen
-  uploads ruimt `core.purge` op via `app.purge_expired`. `ServerConfig.jobs` mag een functie zijn die `{ files }` krijgt.
-- Kitcomponent `Wizard` (stappenformulier) met `wizardStep`: voortgang, validatie per stap via het bestaande `Form`, Vorige
-  zonder dataverlies en één verzendactie op de laatste stap; een tweede submit tijdens "Bezig…" roept `onSubmit` niet
-  opnieuw aan. Voorbeeld op `/design-system?vak=patronen`, gebruik in `docs/ui-stappenformulier.md` (spec
-  `stappenformulier`). Een app hoeft niets te doen; importeer `Wizard` uit `src/web/ui/index.ts` wanneer je meerstaps-invoer
-  nodig hebt.
-- `pnpm ratchet` (check-docs regel 22) toetst in elke spec die niet `vervallen` is de tabellen met de kolommen `Code` en
-  `HTTP`: elke foutcode heeft de status die `statusFor` (`src/core/api/errors.ts`) geeft, dus 409 voor een app-code. Een
-  nieuwe core-code in een templatespec is vrijgesteld (`scripts/kit/foutcode-status.mjs`, leerpunt #1037). Het
-  spec-sjabloon noemt de tabelvorm (`docs/specs/_template.md`).
-- De hoofdsessie mag een leerpunt sluiten als opgelost (`gh issue close --repo <repo> <nr> --reason completed`, ook `-r`)
-  na een comment `opgelost: <verwijzing>` (`#<pr>`, commit-SHA of `ADR <nnnn>`); de job `leerpunt` telt die sluiting als
-  bewijs als elke genoemde PR gemerged is in de standaardbranch (spec `leerlus-bewijs` AC-16..AC-20, ADR 0109,
+- Shadow mode with a time limit (ADR 0106, spec `schaduwmodus`, R-PRIN-13): a new check may only log for at most 14
+  days and is then listed in `.kit/schaduw.json`. `pnpm ratchet` has two strict modules, `schaduw-register` (schema,
+  `ALTIJD_HARD`, no extension compared with the merge base) and `schaduw-termijn` (red after the end date according to
+  the commit date of HEAD, or with a runner that skips), plus the messages `schaduw-termijn` and `schaduw`
+  (`scripts/kit/schaduw.mjs`, map `schaduw` in `scripts/kit/ratchet.mjs`). The green line of `pnpm ratchet` also names
+  the strict modules. `pnpm meting --schaduw` counts the metrics lines `Schaduw` per check
+  (`scripts/kit/meting-schaduw.mjs`). `pnpm template:release` refuses a filled registry. In an app the checks do
+  nothing.
+- `scripts/cloud-omgeving.sh` (spec `cloud-zelfinstallatie`): the text for the field "Setup script" of a cloud
+  environment. It starts in the folder above the clone, runs `scripts/cloud-setup.sh` of every repo below it (`→ <pad>`
+  per script) and ends with the exit code of the first script that fails; without a match
+  `✗ scripts/cloud-setup.sh niet gevonden onder
+  <map>`. One environment this way serves every repo made from the template.
+- Error reference (spec `foutreferentie`): on a server error (≥ 500), `RouteError`, `AsyncView` and `Form` show below
+  the error sentence "Referentie: <id>" with the button "Referentie kopiëren"; the id is the `requestId` from the error
+  body. For this, `ApiError` has `requestId` (only a safe short id, `safeRequestId`, otherwise `null`),
+  `supportReference()` is the decision rule and `ErrorReference` is in `src/web/ui/index.ts` for your own error views.
+  See `docs/ui-error-reference.md`.
+- File storage part B (spec `docs/template/specs/bestandsopslag.md`, AC-7 to AC-23): migration
+  `db/migrations/20261127120000_files.sql` with `public.files`, the queue `app.file_deletions` and the trigger
+  `files_enqueue_deletion`; permissions `files:read` and `files:write`; error codes `FILE_TYPE_NOT_ALLOWED`,
+  `FILE_TOO_LARGE`, `FILE_UPLOAD_INCOMPLETE` and `FILE_LIMIT_REACHED`; five routes under `/api/files`
+  (`src/api/routes/files.ts`) and the screen `/bestanden` with menu item "Bestanden"; `Input` has a variant for
+  `type="file"`. Without a storage adapter the routes return `STORAGE_UNAVAILABLE`; locally and in tests the API uses
+  the local adapter. Cleanup of objects follows in part C.
+- File storage part C (spec `docs/template/specs/bestandsopslag.md`, AC-24 to AC-29 and AC-32): the job
+  `files.delete-blobs` (number 100, `src/api/jobs/files.ts`) deletes the objects from the queue `app.file_deletions`
+  through the functions of class `job` `app.claim_file_deletions` and `app.finish_file_deletion`
+  (`db/migrations/20261202120000_file_deletion_jobs.sql`). A key first waits `uploadUrlTtlSeconds`, so that a still
+  valid upload URL leaves no object without a row. Expired uploads are cleaned up by `core.purge` through
+  `app.purge_expired`. `ServerConfig.jobs` may be a function that gets `{ files }`.
+- Kit component `Wizard` (step form) with `wizardStep`: progress, validation per step through the existing `Form`, going
+  back (Vorige) without losing data and one submit action on the last step; a second submit during "Bezig…" does not
+  call `onSubmit` again. Example on `/design-system?vak=patronen`, usage in `docs/ui-stappenformulier.md` (spec
+  `stappenformulier`). An app does not need to do anything; import `Wizard` from `src/web/ui/index.ts` when you need
+  multi-step input.
+- `pnpm ratchet` (check-docs rule 22) tests, in every spec that is not `vervallen`, the tables with the columns `Code`
+  and `HTTP`: every error code has the status that `statusFor` (`src/core/api/errors.ts`) gives, so 409 for an app code.
+  A new core code in a template spec is exempt (`scripts/kit/foutcode-status.mjs`, lesson #1037). The spec template
+  names the table shape (`docs/specs/_template.md`).
+- The main session may close a lesson as resolved (`gh issue close --repo <repo> <nr> --reason completed`, also `-r`)
+  after a comment `opgelost: <verwijzing>` (`#<pr>`, commit SHA or `ADR <nnnn>`); the job `leerpunt` counts that closing
+  as evidence if every PR it names is merged into the default branch (spec `leerlus-bewijs` AC-16..AC-20, ADR 0109,
   `rails/hooks/lib/rolhek.mjs`, `scripts/kit/leerpunt-check.mjs`).
-- Offline-melding en printstijlen in de AppShell (spec `offline-en-print`, `docs/offline-en-print.md`): valt het netwerk weg,
-  dan toont de schil onder de topbalk "Je bent offline. …" (`role="status"`) en bij herstel 5 s "Weer online."; nieuw publiek
-  component `OfflineNotice` voor schermen zonder AppShell. Bij afdrukken verdwijnen skip-link, sidebar, topbalk, melding en
-  toasts, krijgt de inhoud de volle breedte en drukt de app af in het lichte thema. Een app hoeft niets te doen; plaats
-  `OfflineNotice` niet zelf binnen de AppShell, want daar staat hij al.
-- Account verwijderen (spec `privacy`, deel C; R-PRIV-02): `DELETE /api/accounts/:id` (`src/api/routes/accounts.ts`) via
-  `ctx.privacy.deleteAccount(id)`, dat de databasefunctie `app.delete_account` (`db/migrations/20261201130000_delete_account.sql`)
-  en daarna de verwijderaars van de app (`createApp({ privacy })`, `defineEraser` in `src/core/api/privacy/index.ts`) in
-  dezelfde transactie draait. Alleen een admin met MFA, niet het eigen account, niet de laatste telbare beheerder; auditregel
-  `core.account.delete`. `app_definer` krijgt delete op `better_auth."user"` en `verification` en select op
-  `verification."value"` (R-DB-14). In `/admin/accounts` staat de rijactie "Verwijderen" (laatste, niet bij het eigen account);
-  `Notice` kreeg een optionele `focusRef` om de focus na de actie op de statusregel te zetten.
-- Export van de eigen gegevens (spec `privacy`, deel B; R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) met de
-  databasefunctie `app.export_me()` (`db/migrations/20261201120000_export_me.sql`) en de exporters van de app via
-  `createApp({ privacy })` (`src/core/api/privacy/index.ts`, `defineExporter`). De template registreert de exporter
-  `bestanden` (`src/api/privacy.ts`). Op `/account` staat de kaart "Mijn gegevens" met het nieuwe kitcomponent
-  `DownloadJsonButton`; de downloadhulp staat nu in `src/core/web/ui/download.ts`, gedeeld met `ExportCsvButton`.
-- Drie lintregels maken R-WEB-01 afdwingbaar: `rails/route-guard` (elke schermroute zet `beforeLoad: guard('…')` uit
-  `#web/lib/session.ts`), `rails/router` (alleen bestandsroutes, `defaultErrorComponent` verplicht) en `rails/web-globaal`
-  (geen `matchMedia`, `userAgent`, `isMobile` of store-library); de strikte ratchet-check `pgtap-vorm` toetst de vorm van
-  pgTAP-tests uit R-TEST-05 (spec `proza-checks`).
-- Relatieve tijd (spec `relatieve-tijd`): `format.relative(iso, now)` in `src/core/web/lib/format.ts` ("3 minuten geleden",
-  "gisteren", "over 2 weken", via `Intl.RelativeTimeFormat`, vaste grenzen, afkappen richting nul) en het kitcomponent
-  `RelativeTime` (`<time>` met de volledige datum als tooltip en voor schermlezers, statisch bij render), met voorbeeld op
-  `/design-system?vak=gegevens` en gebruiksdoc `docs/ui-relative-time.md`. Geen dependency; bestaande schermen blijven
-  `format.dateTime` gebruiken tot een app ze zelf ombouwt.
-- Twee schillen op een gedeeld frame (spec `docs/template/specs/schillen.md`, deel A): `SidebarShell` (de bestaande schil;
-  `AppShell` blijft als naam ervoor bestaan) en `TopbarShell` (navigatie in de topbalk, de rest in "Meer"), beide op
-  `ShellFrame` met skip-link, één `main`, focus naar de `h1`, offline-melding en afdrukstijl. Schiltokens
-  `--shell-sidebar-width`, `--shell-topbar-height`, `--shell-content-max`, `--shell-content-padding`, `--shell-nav-gap` en
-  `--shell-border-width`; de contracttest `shellContract` in `src/core/web/ui/testing.tsx`; `NavLink` is ook actief bij een
-  `href` met zoekparameters; voorbeelden op `/design-system` (vak "Schillen", `?schil=topbalk&items=9`).
-- Na inloggen, of bij een wissel naar een andere schil, staat de focus op de `h1` van het eerste scherm.
-- Avatar, Image en StatTile in de UI-kit (spec `ui-weergave-basis`): foto of initialen in drie maten, een losse afbeelding
-  met vaste beeldverhouding en fout-fallback, en een KPI-tegel met trend, toelichting en link; voorbeelden op
-  `/design-system?vak=gegevens`, gebruik in `docs/ui-weergave-basis.md`. `initials()` woont nu in
-  `src/core/web/ui/avatar.tsx`; `topbar.tsx` her-exporteert hem. Een app hoeft niets te doen; importeer de componenten
-  uit `src/web/ui/index.ts` wanneer je ze nodig hebt.
-- `pnpm ratchet` meldt als "let op", nooit rood, wanneer een PR een testregel toevoegt met een AC-id van een spec die nog
-  `goedgekeurd` is, of van een AC die in een gebouwde spec nog `(nog niet gebouwd)` draagt: de bouw-PR vergat dan
-  waarschijnlijk `status: gebouwd` of het merkteken weg te halen (spec `gebouwd-zonder-nummer` AC-15,
+- Offline notice and print styles in the AppShell (spec `offline-en-print`, `docs/offline-en-print.md`): if the network
+  drops, the shell shows "Je bent offline. …" (`role="status"`) below the top bar, and on recovery "Weer online." for 5
+  s; new public component `OfflineNotice` for screens without an AppShell. When printing, the skip link, sidebar, top
+  bar, notice and toasts disappear, the content gets the full width and the app prints in the light theme. An app does
+  not need to do anything; do not place `OfflineNotice` inside the AppShell yourself, because it is already there.
+- Delete an account (spec `privacy`, part C; R-PRIV-02): `DELETE /api/accounts/:id` (`src/api/routes/accounts.ts`)
+  through `ctx.privacy.deleteAccount(id)`, which runs the database function `app.delete_account`
+  (`db/migrations/20261201130000_delete_account.sql`) and then the erasers of the app (`createApp({ privacy })`,
+  `defineEraser` in `src/core/api/privacy/index.ts`) in the same transaction. Only an admin with MFA, not your own
+  account, not the last countable administrator; audit entry `core.account.delete`. `app_definer` gets delete on
+  `better_auth."user"` and `verification` and select on `verification."value"` (R-DB-14). In `/admin/accounts` there is
+  the row action "Verwijderen" (last, not for your own account); `Notice` got an optional `focusRef` to put the focus on
+  the status line after the action.
+- Export of your own data (spec `privacy`, part B; R-PRIV-04): `GET /api/me/export` (`src/api/routes/me.ts`) with the
+  database function `app.export_me()` (`db/migrations/20261201120000_export_me.sql`) and the exporters of the app
+  through `createApp({ privacy })` (`src/core/api/privacy/index.ts`, `defineExporter`). The template registers the
+  exporter `bestanden` (`src/api/privacy.ts`). On `/account` there is the card "Mijn gegevens" with the new kit
+  component `DownloadJsonButton`; the download helper now lives in `src/core/web/ui/download.ts`, shared with
+  `ExportCsvButton`.
+- Three lint rules make R-WEB-01 enforceable: `rails/route-guard` (every screen route sets `beforeLoad: guard('…')` from
+  `#web/lib/session.ts`), `rails/router` (only file routes, `defaultErrorComponent` mandatory) and `rails/web-globaal`
+  (no `matchMedia`, `userAgent`, `isMobile` or store library); the strict ratchet check `pgtap-vorm` tests the shape of
+  pgTAP tests from R-TEST-05 (spec `proza-checks`).
+- Relative time (spec `relatieve-tijd`): `format.relative(iso, now)` in `src/core/web/lib/format.ts` ("3 minuten
+  geleden", "gisteren", "over 2 weken", through `Intl.RelativeTimeFormat`, fixed thresholds, truncating toward zero) and
+  the kit component `RelativeTime` (`<time>` with the full date as a tooltip and for screen readers, static at render),
+  with an example on `/design-system?vak=gegevens` and usage doc `docs/ui-relative-time.md`. No dependency; existing
+  screens keep using `format.dateTime` until an app converts them itself.
+- Two shells on a shared frame (spec `docs/template/specs/schillen.md`, part A): `SidebarShell` (the existing shell;
+  `AppShell` remains as a name for it) and `TopbarShell` (navigation in the top bar, the rest in "Meer"), both on
+  `ShellFrame` with skip link, one `main`, focus to the `h1`, offline notice and print style. Shell tokens
+  `--shell-sidebar-width`, `--shell-topbar-height`, `--shell-content-max`, `--shell-content-padding`, `--shell-nav-gap`
+  and `--shell-border-width`; the contract test `shellContract` in `src/core/web/ui/testing.tsx`; `NavLink` is also
+  active for an `href` with search parameters; examples on `/design-system` (panel "Schillen",
+  `?schil=topbalk&items=9`).
+- After signing in, or on a switch to another shell, the focus is on the `h1` of the first screen.
+- Avatar, Image and StatTile in the UI kit (spec `ui-weergave-basis`): a photo or initials in three sizes, a standalone
+  image with a fixed aspect ratio and an error fallback, and a KPI tile with trend, explanation and link; examples on
+  `/design-system?vak=gegevens`, usage in `docs/ui-weergave-basis.md`. `initials()` now lives in
+  `src/core/web/ui/avatar.tsx`; `topbar.tsx` re-exports it. An app does not need to do anything; import the components
+  from `src/web/ui/index.ts` when you need them.
+- `pnpm ratchet` reports as "let op", never red, when a PR adds a test line with an AC id of a spec that is still
+  `goedgekeurd`, or of an AC that still carries `(nog niet gebouwd)` in a built spec: the build PR then probably
+  forgot `status: gebouwd` or to remove the marker (spec `gebouwd-zonder-nummer` AC-15,
   `scripts/kit/vergeten-gebouwd.mjs`).
 
-### Gewijzigd
+### Changed
 
-- Een major van Node, pnpm of TypeScript vraagt geen ADR meer, maar de majorchecklist uit `.github/pull_request_template.md`
-  (R-PROV-04, ADR 0111), ook als code of configuratie meeverandert. Beleid: hoogste versie
-  binnen de vertrouwde major. `AGENTS.md` en ADR 0039 (via 0111) noemen geen vaste versies meer; die staan alleen in
-  `mise.toml` en `package.json`.
-- Renovate groepeert niet-majors nu in drie PR's per week in plaats van één (`renovate.json`): `runtime` (dependencies),
-  `dev-tools` (devDependencies, `engines`, `packageManager` en de tools in `mise.toml`) en `ci-images` (GitHub Actions,
-  Dockerfile, `compose.yaml`). Zo houdt een rode devtool de runtime-updates niet meer tegen. De Node uit `mise.toml` en
-  het Node-image komen samen in een vierde groep `node`, omdat ze gelijk moeten zijn. lefthook 2.2.2 wordt
-  overgeslagen, omdat hij de herkomst van 2.2.1 mist (`trustPolicy`); `test/scripts/renovate-config.test.ts` bewaakt
-  dit.
-- Node 26.13.0 (LTS) in `mise.toml`, de Dockerfile en `compose.yaml`. Het image van 26.13.1 was nog geen 7 dagen oud.
-- pnpm 12 (12.21.0) in plaats van 11.28.2: `packageManager` in `package.json`, de Dockerfile en `pnpm-lock.yaml`, die
-  nu ook een document met de eigen pnpm-versie bevat (`packageManagerDependencies`). `mise.toml` leest de versie nog
-  steeds uit `packageManager`. `scripts/kit/worktree-install.mjs` zet ook `XDG_RUNTIME_DIR` onder de eigen tijdelijke
-  map, omdat pnpm 12 zijn store-vergrendeling anders hard in `/tmp` legt en de Claude Code-sandbox daar niet mag
-  schrijven (pnpm#16390).
-- `main` bijhalen in een PR-branch gaat met `git merge --no-commit origin/main` en dan `git commit -F <bestand>`: een kale merge
-  maakt de commit binnen de sandbox, waar ondertekenen in de cloud faalt. Wijzigt `main` iets onder `.claude/skills`,
-  `.claude/agents`, `.claude/hooks` of de settings, dan merget de agent niet maar meldt hij het (skill `opleveren` stap 1,
-  `docs/operations/recepten.md`, leerpunt #789).
-- Bij weinig geheugen (`scripts/kit/geheugen.mjs`) draait Vitest met hooguit twee workers in plaats van vier
-  (`vitestWorkers`, `vitest.config.ts`), zoals Playwright daar al met één worker draait. Dat halveert de geheugendruk
-  waardoor web-tests in `gate:fast` op hun limiet van 5 s afliepen (leerpunt #866; het effect is niet apart gemeten). Met
-  genoeg geheugen verandert niets.
-- Node 26.13.1 (LTS) in `mise.toml`, de Dockerfile en `compose.yaml`. Dit vervangt Renovate-PR #1041, waarin het
-  Node-image niet meekwam omdat het toen nog geen 7 dagen oud was.
-- Renovate werkt nu ook de pnpm-versie in de `Dockerfile` bij (`npm install --global pnpm@x`), via een custom manager in
-  `renovate.json`. Een niet-major komt in de groep `dev-tools`, samen met `packageManager` in `package.json`; een major
-  van pnpm komt in een eigen groep `pnpm`. Eerder zag Renovate die regel niet en werd elke pnpm-update rood op
-  `test/scripts/dockerfile.test.ts` (PR #1043). `test/scripts/renovate-config.test.ts` bewaakt dit.
-- De securitysuite toetst dat de zoekterm de fixture vindt (spec `suite-volgt-contract`, AC-18,
-  `test/security/controles.ts`). Een lijst met `q` en een `sample.create` zonder niet-lege tekstwaarde is nu een probleem in
-  plaats van een stil overgeslagen zoekvariant. A moet met de zoekterm de eigen rij uit `sample.create` terugvinden.
-- De comment van de leerpunt-check noemt bij een onbekende keuzewaarde (Soort, Voorstel voor de plek) de toegestane opties
-  en waar toelichting hoort (leerpunt #759, spec `leerlus-bewijs`, `commentOnvolledig` in `scripts/kit/leerpunt.mjs`); de
-  toets zelf blijft even streng.
-- Rolhek, vervolg op de review van de cloud-netwerkvorm (spec `cloud-netwerkvorm`, AC-14 t/m AC-17): de main-regel voor
-  `gh api` decodeert elke procent-escape en weigert ook `…/branches/main/rename`; de MCP-bestandsschrijftools
-  (`push_files`, `create_or_update_file`, `delete_file`) vallen onder de lefthook-regel onder elke servernaam; `git push`
-  naar `main` geeft één melding; een corpustoets (`test/rails/docs-codeblok-rolhek.test.ts`) toetst de codeblokken in
-  `docs/**` en `.claude/skills/**` tegen het rolhek, met `<!-- terminal: eigenaar -->` boven een blok voor de eigenaar.
-- `.github/pull_request_template.md` opent met `## In gewone taal`: drie tot zes zinnen zonder jargon over wat er gedaan
-  is, waarom en wat het oplevert (spec `gebouwd-zonder-nummer`, AC-14). De skill `opleveren` vraagt die inleiding ook in
-  de oplevermelding.
-- Skill `opleveren`, opruimstap 6: in een cloudsessie (`CLAUDE_CODE_REMOTE=true`) geen `gh api -X DELETE` op de remote
-  branch meer, want de GitHub-proxy weigert die met 403. De repo-instelling `delete_branch_on_merge` ruimt de branch op;
-  `git ls-remote --heads origin <branch>` controleert en een achtergebleven branch staat in de eindmelding. Een app die in de
-  cloud werkt, zet die instelling dus aan (spec cloud-netwerkvorm OV-13, `docs/operations/recepten.md`, `docs/ENVIRONMENT.md`).
-- Uitnodigen via de mail-outbox (spec `mail-outbox`, deel B; ADR 0050 punt 4): `POST /api/accounts/invite` en
-  `POST /api/accounts/:id/reinvite` zetten in de transactie van de admin alleen een rij in `app.mail_outbox`
-  (`app.enqueue_mail`); de nieuwe core-taak `core.mail` (nummer 3, elke 5 s) maakt pas bij verzenden de link en verstuurt met
-  `sendCoreMail` (`src/core/api/auth/core-mail.ts`), at-least-once met lease, 5 pogingen met backoff en een definitieve
-  foutcode. Een SMTP-fout lekt niet meer in de log van Better Auth (`src/core/api/auth/mail-outcome.ts`). `inviteUser` en
-  `reinviteUser` versturen zelf geen mail meer; `reinviteUser` wist de oude links vóór de commit. Runbook:
+- A major of Node, pnpm or TypeScript no longer needs an ADR, but the major checklist from
+  `.github/pull_request_template.md` (R-PROV-04, ADR 0111), also when code or configuration changes along with it.
+  Policy: the highest version within the trusted major. `AGENTS.md` and ADR 0039 (via 0111) no longer name fixed
+  versions; those are only in `mise.toml` and `package.json`.
+- Renovate now groups non-majors into three PRs per week instead of one (`renovate.json`): `runtime` (dependencies),
+  `dev-tools` (devDependencies, `engines`, `packageManager` and the tools in `mise.toml`) and `ci-images` (GitHub
+  Actions,
+  Dockerfile, `compose.yaml`). This way a red dev tool no longer holds back the runtime updates. The Node from
+  `mise.toml`
+  and the Node image come together in a fourth group `node`, because they must be equal. lefthook 2.2.2 is
+  skipped, because it lacks the provenance of 2.2.1 (`trustPolicy`); `test/scripts/renovate-config.test.ts` guards
+  this.
+- Node 26.13.0 (LTS) in `mise.toml`, the Dockerfile and `compose.yaml`. The image of 26.13.1 was not yet 7 days old.
+- pnpm 12 (12.21.0) instead of 11.28.2: `packageManager` in `package.json`, the Dockerfile and `pnpm-lock.yaml`, which
+  now also holds a document with its own pnpm version (`packageManagerDependencies`). `mise.toml` still reads the
+  version
+  from `packageManager`. `scripts/kit/worktree-install.mjs` also puts `XDG_RUNTIME_DIR` under its own temporary
+  folder, because pnpm 12 otherwise hard-codes its store lock in `/tmp`, and the Claude Code sandbox may not
+  write there (pnpm#16390).
+- Pulling in `main` on a PR branch goes with `git merge --no-commit origin/main` and then `git commit -F <bestand>`: a
+  bare merge creates the commit inside the sandbox, where signing fails in the cloud. If `main` changes anything under
+  `.claude/skills`, `.claude/agents`, `.claude/hooks` or the settings, the agent does not merge but reports it (skill
+  `opleveren` step 1, `docs/operations/recepten.md`, lesson #789).
+- With low memory (`scripts/kit/geheugen.mjs`), Vitest runs with at most two workers instead of four
+  (`vitestWorkers`, `vitest.config.ts`), just as Playwright already runs with one worker there. That halves the memory
+  pressure that made web tests in `gate:fast` hit their limit of 5 s (lesson #866; the effect was not measured
+  separately). With enough memory nothing changes.
+- Node 26.13.1 (LTS) in `mise.toml`, the Dockerfile and `compose.yaml`. This replaces Renovate PR #1041, in which the
+  Node image did not come along because it was not yet 7 days old at the time.
+- Renovate now also updates the pnpm version in the `Dockerfile` (`npm install --global pnpm@x`), via a custom manager
+  in
+  `renovate.json`. A non-major goes into the group `dev-tools`, together with `packageManager` in `package.json`; a
+  major
+  of pnpm goes into its own group `pnpm`. Before, Renovate did not see that line and every pnpm update turned red on
+  `test/scripts/dockerfile.test.ts` (PR #1043). `test/scripts/renovate-config.test.ts` guards this.
+- The security suite tests that the search term finds the fixture (spec `suite-volgt-contract`, AC-18,
+  `test/security/controles.ts`). A list with `q` and a `sample.create` without a non-empty text value is now a problem
+  instead of a silently skipped search variant. A must find its own row from `sample.create` with the search term.
+- The comment of the lesson check names, for an unknown choice value (Soort, Voorstel voor de plek), the allowed options
+  and where an explanation belongs (lesson #759, spec `leerlus-bewijs`, `commentOnvolledig` in
+  `scripts/kit/leerpunt.mjs`); the test itself stays just as strict.
+- Role gate, follow-up to the review of the cloud network form (spec `cloud-netwerkvorm`, AC-14 to AC-17): the main rule
+  for `gh api` decodes every percent escape and also refuses `…/branches/main/rename`; the MCP file write tools
+  (`push_files`, `create_or_update_file`, `delete_file`) fall under the lefthook rule under every server name;
+  `git push`
+  to `main` gives one message; a corpus test (`test/rails/docs-codeblok-rolhek.test.ts`) tests the code blocks in
+  `docs/**` and `.claude/skills/**` against the role gate, with `<!-- terminal: eigenaar -->` above a block for the
+  owner.
+- `.github/pull_request_template.md` opens with `## In gewone taal`: three to six sentences without jargon about what
+  was done, why and what it delivers (spec `gebouwd-zonder-nummer`, AC-14). The skill `opleveren` also asks for that
+  introduction in the delivery message.
+- Skill `opleveren`, cleanup step 6: in a cloud session (`CLAUDE_CODE_REMOTE=true`) no more `gh api -X DELETE` on the
+  remote branch, because the GitHub proxy refuses it with 403. The repo setting `delete_branch_on_merge` cleans up the
+  branch; `git ls-remote --heads origin <branch>` checks it, and a leftover branch is listed in the final message. An
+  app
+  that works in the cloud therefore turns that setting on (spec cloud-netwerkvorm OV-13, `docs/operations/recepten.md`,
+  `docs/ENVIRONMENT.md`).
+- Inviting via the mail outbox (spec `mail-outbox`, part B; ADR 0050 point 4): `POST /api/accounts/invite` and
+  `POST /api/accounts/:id/reinvite` only put a row in `app.mail_outbox` in the admin's transaction
+  (`app.enqueue_mail`); the new core job `core.mail` (number 3, every 5 s) creates the link only when sending and sends
+  with `sendCoreMail` (`src/core/api/auth/core-mail.ts`), at-least-once with a lease, 5 attempts with backoff and a
+  final
+  error code. An SMTP error no longer leaks into the Better Auth log (`src/core/api/auth/mail-outcome.ts`). `inviteUser`
+  and `reinviteUser` no longer send mail themselves; `reinviteUser` clears the old links before the commit. Runbook:
   `docs/operations/mail-outbox.md`.
-- `.env.example` heeft nu `JOBS_DATABASE_URL` (rol `app_jobs`, spec `achtergrondtaken`), en
-  `node scripts/kit/nieuwe-app.mjs poorten --env` en `scripts/doctor.sh` nemen de PG-poort ook in die URL mee. Een nieuwe
-  lokale checkout start daardoor zonder handwerk.
-- De reviewer leest PR- en CI-gegevens met `gh api` (GET) op een vaste lijst endpoints van de eigen repository, het endpoint
-  tussen aanhalingstekens, met alleen `--paginate` en `--jq <filter>`, ook in de cloud (spec rolhek-lezen/AC-21,
+- `.env.example` now has `JOBS_DATABASE_URL` (role `app_jobs`, spec `achtergrondtaken`), and
+  `node scripts/kit/nieuwe-app.mjs poorten --env` and `scripts/doctor.sh` also carry the PG port into that URL. A new
+  local checkout therefore starts without manual work.
+- The reviewer reads PR and CI data with `gh api` (GET) on a fixed list of endpoints of its own repository, the endpoint
+  in quotes, with only `--paginate` and `--jq <filter>`, also in the cloud (spec rolhek-lezen/AC-21,
   `rails/hooks/lib/rolhek.mjs`, `docs/operations/recepten.md`).
-- De hint van het rolhek bij een verwijderpush noemt het endpoint tussen aanhalingstekens:
+- The role gate's hint for a delete push names the endpoint in quotes:
   `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` (spec cloud-netwerkvorm/AC-3).
-- De reviewer-SubagentStop (`rails/hooks/lib/werkstraat.mjs`) eist bij een diff in `db/`, `test/security/` of `e2e/` per
-  check een regel `Runnerbewijs: <check> groen op <sha van HEAD>`, of "goedgekeurd onder voorbehoud van runnerchecks" met
-  de checks in een codeblok (spec ci-bewijs, leerpunt #683).
-- `pnpm pr:log <nr>` zet foutmarkeringen van falende tests (vitest, Playwright, TAP) vooraan in het uittreksel, hooguit
-  20 (spec ci-bewijs, leerpunt #961).
-- De CI-job `secrets` scant buiten een PR alleen de geschiedenis van HEAD, niet meer alle gefetchte refs: een achtergebleven
-  branch maakt `main` niet meer rood (spec ci-bewijs/AC-4, leerpunt #758).
-- `pnpm pr:verify` verwijst bij rode CI naar `pnpm pr:log <nr>` (spec ci-bewijs/AC-7).
-- Accountlijst toont de status van de uitnodigingsmail (spec mail-outbox, deel C): `accountItem` (`src/shared/contracts/accounts.ts`)
-  krijgt `uitnodiging` (`wachtrij`, `verstuurd`, `mislukt` of `null`), de statuskolom toont "Uitgenodigd · mail in de wachtrij"
-  of "Uitgenodigd · mail mislukt", en de melding na (opnieuw) uitnodigen is "Uitnodiging voor {email} staat klaar om te versturen."
-  (`copy.inviteDialog.sent`).
-- `pnpm check:snapshot`: de tweede bouw op volgorde van binnenkomst (`scripts/runner.sh gen-volgorde`) start alleen nog
-  `gen-snapshot`, niet ook `gen-schema`; de check vergelijkt daarna alleen de SQL-dump. De eerste bouw controleert
-  `db/schema.snapshot.sql` en `src/api/db/schema.ts` zoals voorheen (leerpunt #812).
-- `gate:fast` zet bij een rode gate de regel `✗ gate:fast rood: …` en het blok `Falende tests:` ook bovenaan de uitvoer,
-  vóór de volledige uitvoer van de rode gates; het slot blijft gelijk (leerpunt #1000, `scripts/kit/gate-fast.mjs`). Een
-  pre-push waarvan de uitvoer wordt afgekapt, zoals in een cloudsessie, toont zo toch welke gates en tests rood zijn.
-- Spec-koppen (besluit B2, spec `spec-koppen`): een nieuwe of gewijzigde spec (nieuw of gewijzigd AC-item, of een andere
-  set `## `-koppen) heeft elke kop van haar sjabloon met inhoud; een kop die niet van toepassing is, blijft staan met
-  "n.v.t. — reden". `pnpm ratchet` is anders strikt rood (`docs:<spec>:kop-ontbreekt:<kop>`, `docs:<spec>:kop-leeg:<kop>`).
-  `docs/specs/_template.md`, `docs/specs/_mini.md`, het `new:resource`-skelet en de skill `spec` zeggen nu hetzelfde.
-- Toets-pad (spec `ac-toets`, AC-7 en AC-8): een AC die in de PR gebouwd of gewijzigd wordt, heeft een bestaand
-  `Toets:`-pad zonder `(nieuw)` dat het id noemt; anders strikt rood (`docs:ac-toets:<spec>:<AC-n>:nieuw|bestaat-niet|noemt-niet:<pad>`).
-- R-WERK-07: "spec <x>" verwijst naar `namespace: <x>`; R-WERK-18 noemt `docs/specs/_mini.md`; de architect onderscheidt bij
-  de ADR-status `vervallen` tussen app en template.
-- De wachtwoordvelden bij uitnodiging en reset (`src/web/features/invitation/invitation-page.tsx`) en bij wachtwoord wijzigen
-  (`src/web/features/account/password-section.tsx`) gebruiken `PasswordInput` met de knop "Wachtwoord tonen", net als
-  inloggen. Nieuwe test `src/web/lib/nav-guard.test.tsx`: per rol leidt elk zichtbaar menu-item uit `navItems` naar een
-  bestaande route die de guards doorlaten. `docs/ui-kit-basics.md` zegt wanneer `busy` en wanneer `disabled`; verouderde
-  zinnen in de ui-docs over DataTable, Gallery, Wizard en bestanden zijn rechtgezet (review 2026-12-01, WP15).
-- `runServer` geeft de bestandsservice uit `files` mee aan `createServices(auth, { files })`; `buildApp({ files })` vervangt
-  `services.files` niet meer en geeft alleen grenzen en de dev-route (`src/core/api/server/compose.ts`, `src/api/services.ts`,
-  `src/api/app.ts`, spec `create-server`, AC-12, AC-13).
-- De route-kit weigert drie routevalkuilen vroeg (spec `route-valkuilen`): `createApp` gooit bij het opstarten op een
-  dubbele route (zelfde methode en genormaliseerd pad) of een route waarvan het eerste segment `health`, `ready`, `auth`,
-  `dev`, een parameter of `*` is (`src/core/api/http/create-app.ts`); `defineContract` gooit bij het laden op een GET- of
-  DELETE-veld dat niet als querystring kan (`src/core/shared/contract.ts`); een GET-handler krijgt geen `ctx.audit` meer,
-  in het type en bij het uitvoeren (`HandlerContext` in `src/core/api/route/context.ts`).
-- Elke weigering van het rolhek voor een kale glob of een kitscriptnaam als pad (vitest, eslint, prettier of tsc) noemt nu
-  de route; de regels zelf blijven gelijk. De reviewer mag `node <werkmaproot>/scripts/kit/feiten.mjs …` naast de relatieve
-  vorm. De tester-stop blokkeert alleen nog op tsc- en eslint-fouten in bestanden onder `testpaden`; fouten daarbuiten meldt
-  hij niet-blokkerend als "buiten je rol" (spec `rolhek-weigerroute`, `rails/hooks/lib/rolhek.mjs`,
+- The reviewer SubagentStop (`rails/hooks/lib/werkstraat.mjs`), for a diff in `db/`, `test/security/` or `e2e/`,
+  demands per check a line `Runnerbewijs: <check> groen op <sha van HEAD>`, or "goedgekeurd onder voorbehoud van
+  runnerchecks" with the checks in a code block (spec ci-bewijs, lesson #683).
+- `pnpm pr:log <nr>` puts error markers of failing tests (vitest, Playwright, TAP) at the front of the excerpt, at most
+  20 (spec ci-bewijs, lesson #961).
+- The CI job `secrets` outside a PR only scans the history of HEAD, no longer all fetched refs: a leftover
+  branch no longer turns `main` red (spec ci-bewijs/AC-4, lesson #758).
+- `pnpm pr:verify` points to `pnpm pr:log <nr>` on red CI (spec ci-bewijs/AC-7).
+- The account list shows the status of the invitation mail (spec mail-outbox, part C): `accountItem`
+  (`src/shared/contracts/accounts.ts`) gets `uitnodiging` (`wachtrij`, `verstuurd`, `mislukt` or `null`), the status
+  column shows "Uitgenodigd · mail in de wachtrij" or "Uitgenodigd · mail mislukt", and the message after inviting
+  (again)
+  is "Uitnodiging voor {email} staat klaar om te versturen." (`copy.inviteDialog.sent`).
+- `pnpm check:snapshot`: the second build in order of arrival (`scripts/runner.sh gen-volgorde`) now only starts
+  `gen-snapshot`, no longer also `gen-schema`; the check then only compares the SQL dump. The first build checks
+  `db/schema.snapshot.sql` and `src/api/db/schema.ts` as before (lesson #812).
+- On a red gate, `gate:fast` also puts the line `✗ gate:fast rood: …` and the block `Falende tests:` at the top of the
+  output, before the full output of the red gates; the end stays the same (lesson #1000, `scripts/kit/gate-fast.mjs`). A
+  pre-push whose output is cut off, as in a cloud session, thus still shows which gates and tests are red.
+- Spec headings (decision B2, spec `spec-koppen`): a new or changed spec (new or changed AC item, or a different
+  set of `## ` headings) has every heading of its template with content; a heading that does not apply stays with
+  "n.v.t. — reden". Otherwise `pnpm ratchet` is strictly red (`docs:<spec>:kop-ontbreekt:<kop>`,
+  `docs:<spec>:kop-leeg:<kop>`). `docs/specs/_template.md`, `docs/specs/_mini.md`, the `new:resource` skeleton and the
+  skill `spec` now say the same.
+- Test path (spec `ac-toets`, AC-7 and AC-8): an AC that is built or changed in the PR has an existing
+  `Toets:` path without `(nieuw)` that names the id; otherwise strictly red
+  (`docs:ac-toets:<spec>:<AC-n>:nieuw|bestaat-niet|noemt-niet:<pad>`).
+- R-WORK-07: "spec <x>" refers to `namespace: <x>`; R-WORK-18 names `docs/specs/_mini.md`; the architect distinguishes,
+  for the ADR status `vervallen`, between app and template.
+- The password fields on invitation and reset (`src/web/features/invitation/invitation-page.tsx`) and on changing the
+  password (`src/web/features/account/password-section.tsx`) use `PasswordInput` with the button "Wachtwoord tonen",
+  just like signing in. New test `src/web/lib/nav-guard.test.tsx`: per role, every visible menu item from `navItems`
+  leads to an existing route that the guards let through. `docs/ui-kit-basics.md` says when to use `busy` and when
+  `disabled`; outdated sentences in the UI docs about DataTable, Gallery, Wizard and files are corrected (review
+  2026-12-01, WP15).
+- `runServer` passes the file service from `files` to `createServices(auth, { files })`; `buildApp({ files })` no longer
+  replaces `services.files` and only passes limits and the dev route (`src/core/api/server/compose.ts`,
+  `src/api/services.ts`, `src/api/app.ts`, spec `create-server`, AC-12, AC-13).
+- The route kit refuses three route pitfalls early (spec `route-valkuilen`): `createApp` throws at startup on a
+  duplicate route (same method and normalised path) or a route whose first segment is `health`, `ready`, `auth`,
+  `dev`, a parameter or `*` (`src/core/api/http/create-app.ts`); `defineContract` throws on load on a GET or
+  DELETE field that cannot go in a query string (`src/core/shared/contract.ts`); a GET handler no longer gets
+  `ctx.audit`, in the type and at run time (`HandlerContext` in `src/core/api/route/context.ts`).
+- Every refusal by the role gate for a bare glob or a kit script name as a path (vitest, eslint, prettier or tsc) now
+  names the route; the rules themselves stay the same. The reviewer may use
+  `node <werkmaproot>/scripts/kit/feiten.mjs …`
+  next to the relative form. The tester stop now only blocks on tsc and eslint errors in files under `testpaden`; errors
+  outside it reports non-blocking as "buiten je rol" (spec `rolhek-weigerroute`, `rails/hooks/lib/rolhek.mjs`,
   `rails/hooks/lib/werkstraat.mjs`).
-- De reviewfixlus is begrensd (ADR 0105): elke reviewbevinding is `blokkerend` of `klein`; kleine bevindingen gaan als
-  lijst in de PR en niet in de lus; na een fix toetst de reviewer alleen de fixdiff; daarna krijgt een verse developer de
-  open bevindingen, en wat dan nog openstaat, beslist de eigenaar in één vraag. Zie `CLAUDE.md` ("Stoppen en vragen"),
-  `docs/framework.md` (R-WERK-11, R-WERK-20), `.claude/agents/reviewer.md`, `.claude/agents/developer.md`,
-  `.claude/skills/opleveren/SKILL.md` en `docs/operations/review-checklists.md`.
-- Procesbewijs is geen acceptatiecriterium (ADR 0100): een CI- of CodeQL-uitslag, docs in de bouw-PR, een volgorde van
-  bouwstappen of uitvoer in een thread hoort in het Testplan of de PR-beschrijving. Acht AC's van gebouwde specs zijn
-  daardoor vervallen; de zes die in `.kit/baseline.json` stonden, zijn eruit (leerpunt #828).
-- Het spec-sjabloon vraagt per acceptatiecriterium het testbestand (#834, leerpunt #793): elk criterium eindigt met `Toets:`
-  en het bestand dat `<namespace>/AC-n` noemt, met `(nieuw)` zolang het niet bestaat (`docs/specs/_template.md`,
-  `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`, skill `spec` stap 2 en 6). Bewijs dat alleen een CI-uitslag
-  is, gaat naar het Testplan. Bestaande specs hoeven niet mee. Deze regel stond eerst ten onrechte in de uitgebrachte
-  sectie 0.2.0.
-- Eén installatiepad voor pnpm (spec `pnpm-sandbox-installatie`): `scripts/kit/pnpm-installeer.mjs` is de enige plek die
-  `pnpm install` start; `worktree-install.mjs` (modus `werkmap`), `cloud-setup.sh` en `bootstrap.sh` (modus `setup`) roepen
-  hem aan. De module zet `XDG_RUNTIME_DIR` zelf (ADR 0110) en meldt een mislukte installatie als netwerkfout alleen bij een
-  netwerkcode in de uitvoer; een vergrendelfout heet niet meer "waarschijnlijk geen netwerk". `inKooi` heeft een optie
-  `streng` (CLI `--streng`): `/tmp`, `/run`, de thuismap en `XDG_RUNTIME_DIR` zijn dan alleen-lezen en `TMPDIR` is
-  `<werkmap>/tmp`. Een nieuwe pnpm die buiten de werkmap schrijft, maakt zo `gate:fast` rood.
-- Lichte route volgt ADR 0090: buiten risicowerk geen aparte tester, ook niet bij een lichte fix met gedragswijziging; de
-  developer schrijft dan eerst zelf de falende test (R-WERK-03, ADR 0058 en 0090 punt 3, `AGENTS.md`, `tester.md`,
-  `developer.md`). R-TEST-02 volgt het rolhek: asserties van een foute test past de tester aan na akkoord van de eigenaar;
-  verwijderen, skippen of gevallen weghalen doet de hoofdsessie. R-WERK-11, de skill `opleveren` en `reviewer.md` noemen
-  het reviewpakket (`node scripts/kit/reviewpakket.mjs [--sinds <sha>]`); een goedkeuring onder voorbehoud van runnerchecks
-  betekent dat de eigenaar merget, en na het bijhalen van `main` of een roadmapvinkje volgt een fixdiff-review
-  (`docs/operations/agent-doorloop.md`). R-TEST-04 noemt de tester als eigenaar van de securitysuite-declaratie en samples.
-- Alleen de agent `reviewer` telt als onafhankelijke review; een ad-hoc subagent is onderzoek, geen review (R-ROL-05,
-  `CLAUDE.md`). `CLAUDE.md` en de receptkaart (`docs/operations/recepten.md`, rij "Nieuwe branch") noemen de enige
-  uitzondering op één commando per aanroep (`git fetch origin main && git switch --no-track -c <naam> origin/main`), de
-  exacte globregel van het rolhek en dat alleen hoofdsessie en developer een eigen `node`-script in `$TMPDIR` draaien.
-  `reviewer.md` zegt dat `feiten.mjs` alleen met het relatieve pad mag; `docs/ENVIRONMENT.md` dat een hook
-  `.claude/gates.json` uit het anker leest, niet van de branch.
-- Developer, tester en docs hebben `disallowedTools: Agent, mcp__*`: alleen de hoofdsessie start subagents. De reviewer
-  rapporteert na hooguit 25 toolcalls en de architect schrijft het spec- of ADR-bestand na hooguit 15, beide eerst als
-  skelet. `test/hooks/agent-budget.test.ts` toetst dit (overnameplan golf 1c, spec `agents-leveren`).
-- `.claude/agents/developer.md` heeft een skillrouter (`## Welke skill je laadt`): per bouwstap de skill die de developer
-  laadt (migratie, nieuw-route, nieuw-scherm, nieuw-component, nieuwe-koppeling, ontwerp-overnemen). Punt 5 is geen kopie
-  van AGENTS.md meer. `test/hooks/developer-skillrouter.test.ts` wordt rood als een nieuwe skill geen rij krijgt
-  (overnameplan golf 1b, spec `agents-leveren`).
-- `gebouwd` volgt uit de AC-dekking op `main`: een AC is gebouwd als een testbestand zijn volledige id noemt, een
-  `goedgekeurde` spec is gebouwd als elk levend eigen AC dat is, anders `deels <n>/<m>` (`node scripts/kit/feiten.mjs specs`;
-  spec `gebouwd-zonder-nummer`, ADR 0104, `rails/hooks/lib/ac-dekking.mjs`). Niemand schrijft nog `status: gebouwd` of het
-  merkteken `(nog niet gebouwd)`: het rolhek weigert een nieuwe gebouwd-regel elke rol, en `pnpm ratchet` weigert een nieuwe
-  gebouwd-regel, een nieuw merkteken en een gebouwd AC dat zijn test verliest. Een bestaande `status: gebouwd` (ook
-  `gebouwd # #<n>`) en een bestaand merkteken blijven geldig: ze lezen als `goedgekeurd` en maken na de update niets rood;
-  omzetten naar `goedgekeurd` mag. De "let op"-melding van `scripts/kit/vergeten-gebouwd.mjs` (vervallen) is weg.
-- Een leerpunt met trede Skill, Padregel of `AGENTS.md` sluit met een gedragsbaseline (ADR 0107, spec `gedragsbaseline`):
-  `bewijs baseline: zonder <a>/3, met 3/3 (<model>)` met een blok `### Scenario #<nr>`, of `bewijs geen baseline: <reden>`.
-  De job `leerpunt-bewijs` (`scripts/kit/leerpunt.mjs`) toetst de vorm en weigert bij die treden een testpad of
-  `geen test:`. Recept: `docs/operations/gedragsbaseline.md`.
-- Een cloudsessie kan committen, pushen, een PR openen en CI-bewijs lezen (spec `cloud-pr-route`): `git commit *`,
-  `git push origin HEAD`, `gh api *` en `pnpm pr:verify *` draaien buiten de Bash-sandbox (`.claude/settings.json`,
-  ADR 0061 herzien); in de cloud opent de hoofdsessie een PR met `mcp__github__create_pull_request` (ADR 0078 herzien).
-  De route en de foutmeldingen staan in `docs/ENVIRONMENT.md`, "Cloud: commit, push, PR en bewijs".
-- `scripts/cloud-setup.sh` zet Node en pnpm via drie routes op `PATH` (spec `cloud-zelfinstallatie`): koppelingen in
-  `~/.local/bin` naar `mise which`, een regel in `CLAUDE_ENV_FILE` en dezelfde regel in `~/.bashrc`. Een route die niet te
-  schrijven is, geeft een `!`-regel; het script stopt daardoor niet meer op een alleen-lezen `~/.bashrc`, en gaat door als
-  `apt-get` voor `bubblewrap` en `socat` faalt. Hooks en git-hooks draaien in de cloud daardoor op de gepinde Node in
-  plaats van Node 22. `docs/ENVIRONMENT.md` beschrijft de opzet, de routes en de meldingen.
-- De resetlink van een admin ("Link sturen") loopt via de mail-outbox (spec mail-outbox, deel D): de route wist de oude
-  reset-tokens en zet een `core.password_reset`-rij in de outbox; de worker (`sendCoreMail`) maakt de link en verstuurt de
-  mail, alleen bij een actief account. De melding luidt nu "Resetlink voor {e-mail} staat klaar om te versturen."
-- Let op in een app: `AppServices.invitations.sendResetLink` heeft geen `lifecycle`-parameter meer (was `(userId, lifecycle?)`, nu
-  `(userId)`); een eigen stub of aanroep met `afterCommit` moet mee.
+- The review fix loop is bounded (ADR 0105): every review finding is `blokkerend` or `klein`; small findings go as a
+  list in the PR and not into the loop; after a fix the reviewer only tests the fix diff; then a fresh developer gets
+  the open findings, and what is still open after that, the owner decides in one question. See `CLAUDE.md` ("Stop and
+  ask"), `docs/framework.md` (R-WORK-11, R-WORK-20), `.claude/agents/reviewer.md`, `.claude/agents/developer.md`,
+  `.claude/skills/opleveren/SKILL.md` and `docs/operations/review-checklists.md`.
+- Process evidence is not an acceptance criterion (ADR 0100): a CI or CodeQL result, docs in the build PR, an order of
+  build steps or output in a thread belongs in the test plan or the PR description. Eight ACs of built specs are
+  therefore withdrawn; the six that were in `.kit/baseline.json` are removed from it (lesson #828).
+- The spec template asks for the test file per acceptance criterion (#834, lesson #793): every criterion ends with
+  `Toets:` and the file that names `<namespace>/AC-n`, with `(nieuw)` as long as it does not exist
+  (`docs/specs/_template.md`, `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`, skill `spec` steps 2 and 6).
+  Evidence that is only a CI result goes to the test plan. Existing specs do not have to follow. This rule was at first
+  wrongly in the released section 0.2.0.
+- One install path for pnpm (spec `pnpm-sandbox-installatie`): `scripts/kit/pnpm-installeer.mjs` is the only place that
+  starts `pnpm install`; `worktree-install.mjs` (mode `werkmap`), `cloud-setup.sh` and `bootstrap.sh` (mode `setup`)
+  call
+  it. The module sets `XDG_RUNTIME_DIR` itself (ADR 0110) and reports a failed install as a network error only when
+  there is a network code in the output; a lock error is no longer called "waarschijnlijk geen netwerk". `inKooi` has an
+  option `streng` (CLI `--streng`): `/tmp`, `/run`, the home folder and `XDG_RUNTIME_DIR` are then read-only and
+  `TMPDIR`
+  is `<werkmap>/tmp`. A new pnpm that writes outside the worktree thus turns `gate:fast` red.
+- The light route follows ADR 0090: outside risk work no separate tester, not even for a light fix with a behaviour
+  change; the developer then first writes the failing test themselves (R-WORK-03, ADR 0058 and 0090 point 3,
+  `AGENTS.md`, `tester.md`, `developer.md`). R-TEST-02 follows the role gate: the tester adjusts assertions of a wrong
+  test after the owner's approval; deleting, skipping or removing cases is done by the main session. R-WORK-11, the
+  skill `opleveren` and `reviewer.md` name the review package (`node scripts/kit/reviewpakket.mjs [--sinds <sha>]`); an
+  approval subject to runner checks means that the owner merges, and after pulling in `main` or a roadmap tick a
+  fix diff review follows (`docs/operations/agent-doorloop.md`). R-TEST-04 names the tester as owner of the security
+  suite declaration and samples.
+- Only the agent `reviewer` counts as independent review; an ad-hoc subagent is research, not review (R-ROLE-05,
+  `CLAUDE.md`). `CLAUDE.md` and the recipe card (`docs/operations/recepten.md`, row "Nieuwe branch") name the only
+  exception to one command per call (`git fetch origin main && git switch --no-track -c <naam> origin/main`), the
+  exact glob rule of the role gate and that only the main session and the developer run their own `node` script in
+  `$TMPDIR`. `reviewer.md` says that `feiten.mjs` is only allowed with the relative path; `docs/ENVIRONMENT.md` that a
+  hook reads `.claude/gates.json` from the anchor, not from the branch.
+- Developer, tester and docs have `disallowedTools: Agent, mcp__*`: only the main session starts subagents. The reviewer
+  reports after at most 25 tool calls and the architect writes the spec or ADR file after at most 15, both first as a
+  skeleton. `test/hooks/agent-budget.test.ts` tests this (takeover plan wave 1c, spec `agents-leveren`).
+- `.claude/agents/developer.md` has a skill router (`## Welke skill je laadt`): per build step the skill that the
+  developer loads (migratie, nieuw-route, nieuw-scherm, nieuw-component, nieuwe-koppeling, ontwerp-overnemen). Point 5
+  is no longer a copy of AGENTS.md. `test/hooks/developer-skillrouter.test.ts` turns red if a new skill gets no row
+  (takeover plan wave 1b, spec `agents-leveren`).
+- `gebouwd` follows from the AC coverage on `main`: an AC is built when a test file names its full id, a
+  `goedgekeurde` spec is built when every living own AC is, otherwise `deels <n>/<m>`
+  (`node scripts/kit/feiten.mjs specs`;
+  spec `gebouwd-zonder-nummer`, ADR 0104, `rails/hooks/lib/ac-dekking.mjs`). Nobody writes `status: gebouwd` or the
+  marker `(nog niet gebouwd)` any more: the role gate refuses a new built line for every role, and `pnpm ratchet`
+  refuses
+  a new built line, a new marker and a built AC that loses its test. An existing `status: gebouwd` (also
+  `gebouwd # #<n>`) and an existing marker stay valid: they read as `goedgekeurd` and turn nothing red after the update;
+  changing them to `goedgekeurd` is allowed. The "let op" notice of `scripts/kit/vergeten-gebouwd.mjs` (withdrawn) is
+  gone.
+- A lesson with rung Skill, Padregel or `AGENTS.md` closes with a behaviour baseline (ADR 0107, spec `gedragsbaseline`):
+  `bewijs baseline: zonder <a>/3, met 3/3 (<model>)` with a block `### Scenario #<nr>`, or
+  `bewijs geen baseline: <reden>`.
+  The job `leerpunt-bewijs` (`scripts/kit/leerpunt.mjs`) tests the form and refuses a test path or
+  `geen test:` for those rungs. Recipe: `docs/operations/gedragsbaseline.md`.
+- A cloud session can commit, push, open a PR and read CI evidence (spec `cloud-pr-route`): `git commit *`,
+  `git push origin HEAD`, `gh api *` and `pnpm pr:verify *` run outside the Bash sandbox (`.claude/settings.json`,
+  ADR 0061 revised); in the cloud the main session opens a PR with `mcp__github__create_pull_request` (ADR 0078
+  revised).
+  The route and the error messages are in `docs/ENVIRONMENT.md`, "Cloud: commit, push, PR en bewijs".
+- `scripts/cloud-setup.sh` puts Node and pnpm on `PATH` via three routes (spec `cloud-zelfinstallatie`): links in
+  `~/.local/bin` to `mise which`, a line in `CLAUDE_ENV_FILE` and the same line in `~/.bashrc`. A route that cannot be
+  written gives a `!` line; the script therefore no longer stops on a read-only `~/.bashrc`, and carries on when
+  `apt-get` fails for `bubblewrap` and `socat`. Hooks and git hooks in the cloud therefore run on the pinned Node
+  instead
+  of Node 22. `docs/ENVIRONMENT.md` describes the setup, the routes and the messages.
+- An admin's reset link ("Link sturen") goes via the mail outbox (spec mail-outbox, part D): the route clears the old
+  reset tokens and puts a `core.password_reset` row in the outbox; the worker (`sendCoreMail`) creates the link and
+  sends
+  the mail, only for an active account. The message now reads "Resetlink voor {e-mail} staat klaar om te versturen."
+- Note for an app: `AppServices.invitations.sendResetLink` no longer has a `lifecycle` parameter (was
+  `(userId, lifecycle?)`, now `(userId)`); your own stub or call with `afterCommit` must follow.
 - `pnpm new:resource` (spec `resource-generator`):
-  - Het gegenereerde contract valideert `:id` met `z.uuid().pipe(<Naam>Id)`. Een ongeldige id geeft nu `VALIDATION` in plaats van een 500 uit Postgres.
-  - Het menu-item en de teksten landen altijd in `navItems` en `copy`, ook als `nav.ts` of `ui.ts` daarna nog een lijst heeft.
-  - De lijstpagina gebruikt `DataTable` met `loadMore` binnen `AsyncView` met `refresh`, zodat een mislukte "Meer laden" de geladen rijen laat staan.
-  - De spec en de route verwijzen voor verwijderen van de eigen rij (en wijzigen naar analogie) naar `src/api/routes/files.ts`.
-- `ToastProvider` rendert de meldingen zelf, één keer voor de hele app; ze overleven een schilwissel en verschijnen nu ook op
-  `/login` en `/uitnodiging` (spec `docs/template/specs/schillen.md`). `Toaster` is geen export meer van
-  `src/core/web/ui/toast.tsx` en `src/web/ui/index.ts`.
-- De generieke securitysuite leidt haar actorsoorten af uit `roles.names` van het rollenregister, met per beheerrol een
-  soort met en zonder MFA; de MFA-eis staat met de hand in `MFA_ROLLEN` in `test/security/fixtures.ts` (spec
-  `suite-volgt-contract`, ontwerp 7, leerpunt #719).
-- De descriptions van `.claude/agents/architect.md` en `docs.md` staan tussen quotes: de niet-gequote `: ` weigerde strikte
-  YAML. `test/hooks/agents.test.ts` toetst de frontmatter van alle agents en skills (overnameplan golf 1a).
-- Architect stap 6 verwijst naar de afsluitcheck van de skill `spec` (stap 6), die nu ook de checks op padparameters,
-  voor-stappen en `Toets:` per AC meebrengt; de docs-agent verwijst naar `schrijfrecht.docs` in `.claude/gates.json`.
-- `.claude/agents/tester.md` stap 4 zegt wat de SubagentStop-hook draait: typecheck, lint en Vitest over gewijzigde
-  unittests; niet of een test faalt, en geen integratie-, pgTAP- of e2e-tests.
-- De gates die met `origin/main` vergelijken (`pnpm ratchet`, `check:roadmap`, `check:migrations`) bepalen hun basis met
-  één functie, `scripts/kit/basis.mjs`: de merge-base, of op main met een schone werkmap de eerste ouder van HEAD. Zonder
-  basis zijn ze lokaal en in CI rood met de hint `git fetch origin main`; de "let op"-regels zonder merge-base vervallen.
-  `check-docs` leest de index met `git ls-files -z` en meldt een met `rm` verwijderd bestand leesbaar
-  (`docs:index-zonder-bestand:<pad>`) in plaats van met een stacktrace (spec gate-basis).
-- De beperkte planning van `gate:fast`, Vitest en Playwright (lint en tests na elkaar, minder workers) schakelt nu ook in
-  bij een hoge CPU-last: een loadavg over 1 minuut van minstens het aantal cores. Bij krap geheugen én zo'n last draait
-  Vitest met één worker (`scripts/kit/geheugen.mjs`, leerpunt #1000). Er vervalt geen check en geen time-out wordt
-  ruimer. Het vermindert time-outs als een tweede sessie de machine belast, maar garandeert niets: de meting gebeurt één
-  keer bij de start en loopt achter, dus last die later ontstaat, verandert de planning niet.
-- `pnpm ratchet` en `node scripts/kit/feiten.mjs specs` melden ongetrackte specs, ADR's en testbestanden die voor de
-  AC-dekking zouden tellen (`ongetracktMelding` in `scripts/kit/ac-dekking.mjs`, ratchetmelding `ongetrackt`, leerpunt
-  #966). De uitkomst verandert niet; een melding wordt nooit rood.
-- De padregel `.claude/rules/web.md` geldt ook voor `test/ui/**` en zegt dat een templatetest geen app-inhoud eist die een
-  app mag vervangen (copy, navigatie, voorbeeldthema's) (leerpunt #983).
-- De securitysuite zoekt afzonderlijk op `%` en `_` in eigenaarslijsten met `q`. Beide zoektermen moeten precies de tweede
-  rij opleveren. Zie security/AC-16 in `docs/template/specs/security-suite.md`.
-- `node scripts/kit/feiten.mjs gates` noemt na de gates per vereiste check of hij lokaal draait of alleen in CI, met het
-  bewijs via `pnpm pr:verify <nr>` op de head-SHA; `pnpm build` en de kooi-proef draaien alleen in CI (spec
-  vereiste-checks, `scripts/kit/gates.mjs`). `docs/dod.md` zegt hetzelfde.
-- `pnpm ratchet` toetst `pnpm <script>` nu ook in `docs/framework.md`, `docs/dod.md`, `docs/gouden-pad.md` en
-  `docs/operations/`; R-CI-01 noemt runner `ubuntu-26.04`.
-- `pnpm ui:check` bewaart bij een rode e2e-test een Playwright-trace en een screenshot in `.runner-output/test-results/`
-  (`playwright.config.ts`, alleen in de runner); CI uploadt ze met het bestaande artefact `runner-output-<n>`. Een instabiele
-  test is daarmee na één rode run te verklaren (uitleg in `docs/operations/recepten.md`, "Waarom deze vormen").
-- Twee vaste termen voor de padtabel (framework R-REPO-03): een **gate-pad** (schrijven `gate` of hoger: het rolhek meldt
-  of weigert het schrijven) en een **eigenaarpad** (de eigenaar merget, `pnpm pr:merge` weigert). "Beschermd pad" is geen
-  term meer in het regelboek, AGENTS.md, de skills, het gouden pad en de agentdoorloop.
-- `pnpm pr:merge` weigert een PR die de statusregel van een spec raakt (`docs/specs/**`, `docs/template/specs/**`), ook in
-  een app: de specstatus blijft een eigenaarbesluit (spec agent-samenvoegen/AC-12).
-- `node scripts/kit/feiten.mjs pad <pad>` zegt ook wie merget: `merge eigenaar` of `merge hoofdsessie`
+  - The generated contract validates `:id` with `z.uuid().pipe(<Naam>Id)`. An invalid id now gives `VALIDATION`
+    instead of a 500 from Postgres.
+  - The menu item and the texts always land in `navItems` and `copy`, even if `nav.ts` or `ui.ts` still has a list
+    after them.
+  - The list page uses `DataTable` with `loadMore` inside `AsyncView` with `refresh`, so that a failed "Meer laden"
+    leaves the loaded rows in place.
+  - The spec and the route refer to `src/api/routes/files.ts` for deleting your own row (and, by analogy, editing).
+- `ToastProvider` renders the messages itself, once for the whole app; they survive a shell switch and now also appear
+  on `/login` and `/uitnodiging` (spec `docs/template/specs/schillen.md`). `Toaster` is no longer an export of
+  `src/core/web/ui/toast.tsx` and `src/web/ui/index.ts`.
+- The generic security suite derives its actor kinds from `roles.names` of the role registry, with for each admin role a
+  kind with and without MFA; the MFA requirement is set by hand in `MFA_ROLLEN` in `test/security/fixtures.ts` (spec
+  `suite-volgt-contract`, design 7, lesson #719).
+- The descriptions of `.claude/agents/architect.md` and `docs.md` are in quotes: the unquoted `: ` was refused by strict
+  YAML. `test/hooks/agents.test.ts` tests the front matter of all agents and skills (takeover plan wave 1a).
+- Architect step 6 refers to the closing check of the skill `spec` (step 6), which now also brings the checks on path
+  parameters, prior steps and `Toets:` per AC; the docs agent refers to `schrijfrecht.docs` in `.claude/gates.json`.
+- `.claude/agents/tester.md` step 4 says what the SubagentStop hook runs: typecheck, lint and Vitest over changed
+  unit tests; not whether a test fails, and no integration, pgTAP or e2e tests.
+- The gates that compare with `origin/main` (`pnpm ratchet`, `check:roadmap`, `check:migrations`) determine their base
+  with one function, `scripts/kit/basis.mjs`: the merge base, or on main with a clean worktree the first parent of HEAD.
+  Without a base they are red locally and in CI with the hint `git fetch origin main`; the "let op" lines without a
+  merge
+  base are dropped. `check-docs` reads the index with `git ls-files -z` and reports a file deleted with `rm` readably
+  (`docs:index-zonder-bestand:<pad>`) instead of with a stack trace (spec gate-basis).
+- The limited scheduling of `gate:fast`, Vitest and Playwright (lint and tests one after the other, fewer workers) now
+  also switches on at a high CPU load: a 1-minute loadavg of at least the number of cores. With tight memory and such a
+  load, Vitest runs with one worker (`scripts/kit/geheugen.mjs`, lesson #1000). No check is dropped and no timeout
+  becomes looser. It reduces timeouts when a second session loads the machine, but guarantees nothing: the measurement
+  happens once at the start and lags behind, so load that arises later does not change the scheduling.
+- `pnpm ratchet` and `node scripts/kit/feiten.mjs specs` report untracked specs, ADRs and test files that would count
+  for the AC coverage (`ongetracktMelding` in `scripts/kit/ac-dekking.mjs`, ratchet message `ongetrackt`, lesson
+  #966). The outcome does not change; a report never turns red.
+- The path rule `.claude/rules/web.md` also applies to `test/ui/**` and says that a template test does not demand app
+  content that an app may replace (copy, navigation, example themes) (lesson #983).
+- The security suite searches separately for `%` and `_` in owner lists with `q`. Both search terms must return exactly
+  the second row. See security/AC-16 in `docs/template/specs/security-suite.md`.
+- `node scripts/kit/feiten.mjs gates` names, after the gates, for each required check whether it runs locally or only
+  in CI, with the evidence via `pnpm pr:verify <nr>` on the head SHA; `pnpm build` and the cage trial run only in CI
+  (spec vereiste-checks, `scripts/kit/gates.mjs`). `docs/dod.md` says the same.
+- `pnpm ratchet` now also tests `pnpm <script>` in `docs/framework.md`, `docs/dod.md`, `docs/gouden-pad.md` and
+  `docs/operations/`; R-CI-01 names runner `ubuntu-26.04`.
+- On a red e2e test, `pnpm ui:check` keeps a Playwright trace and a screenshot in `.runner-output/test-results/`
+  (`playwright.config.ts`, only in the runner); CI uploads them with the existing artefact `runner-output-<n>`. An
+  unstable test can thus be explained after one red run (explanation in `docs/operations/recepten.md`, "Waarom deze
+  vormen").
+- Two fixed terms for the path table (framework R-REPO-03): a **gate path** (write `gate` or higher: the role gate
+  reports or refuses the write) and an **owner path** (the owner merges, `pnpm pr:merge` refuses). "Beschermd pad"
+  (protected path) is no longer a term in the rulebook, AGENTS.md, the skills, the golden path and the agent
+  walkthrough.
+- `pnpm pr:merge` refuses a PR that touches the status line of a spec (`docs/specs/**`, `docs/template/specs/**`), also
+  in an app: the spec status stays an owner decision (spec agent-samenvoegen/AC-12).
+- `node scripts/kit/feiten.mjs pad <pad>` also says who merges: `merge eigenaar` or `merge hoofdsessie`
   (agent-samenvoegen/AC-13).
 
-### Opgelost
+### Fixed
 
-- De hint na het bewerken van een migratie (PostToolUse, `rails/hooks/lib/werkstraat.mjs`) noemt naast `pnpm db:generate`
-  ook de route zonder docker: `pnpm db:generate --van-pr <nr>` (`docs/operations/agent-doorloop.md`, "Migratie in de cloud";
-  leerpunten #1079 en #1047).
-- Leerpuntenbundel voor de werkstraat. De pre-push start `gate:fast` via `mise exec --` (`lefthook.yml`), zodat een
-  Node- of pnpm-pinbump ook in een cloudsessie door de pre-push komt (#1087). De suite `db` van `scripts/runner.sh` draait
-  alle diensten door en faalt aan het eind met een overzicht, zodat één CI-ronde alle pgTAP- en integratiefouten toont
-  (#1080). `check:snapshot` drukt in CI bij een verschil de gegenereerde bestanden tussen sha256-markers af, en
-  `pnpm db:generate --van-pr <nr>` zet ze terug zonder docker (`scripts/kit/snapshot-van-ci.mjs`, #1079, #1047).
-  `feiten.mjs specs` noemt bij een open spec het roadmap-id, zodat het akkoord voor `docs/roadmap.md` vooraf wordt gevraagd
-  (#1076). `pnpm template:status` zet notities met "eerst in een eigen PR" apart onder "Vóór de merge (eigen PR)" (#808).
-  De spec-skill, tester en reviewer toetsen AC's die samen gelden onderling (#1081); `opleveren` meldt een leerpunt alleen
-  met zijn nummer en eindigt met de sessieregel (#560).
-- `check:migrations` en de tweede bouw van `check:snapshot` behandelen een herhaalde CI-run van een oudere push op main nu
-  als main (leerpunt #809, spec `template-update` AC-8 verruimd): `vergelijkingspunt` in `scripts/kit/check-migrations.mjs`
-  kijkt of HEAD al in de base zit (ook een branch zonder eigen commits die achterloopt), niet of HEAD gelijk is aan de
-  base. Een oudere toegevoegde migratie wordt bij een rerun dus niet meer overgeslagen; voor branches met eigen commits
-  verandert niets (`test/rails/migratie-volgorde-main-rerun.test.ts`).
-- Weigert het rolhek `pnpm pr:merge`, `pr:resolve` of `pr:log` alleen omdat het anker achterloopt op origin/main (main kreeg
-  na de sessiestart een merge die scripts of rails wijzigt), dan zegt de weigering dat en noemt ze de uitweg: een nieuwe
-  sessie, `/clear` of `/compact`. De toets zelf is ongewijzigd (leerpunt #888, `docs/ENVIRONMENT.md`).
-- `leerpunt-bewijs` aanvaardt een typetest niet meer als rood bewijs als `tsc` op de basis niet startte, geen
-  `error TS`-diagnose gaf of alleen een configuratiefout (TS5058, TS5083, TS18003); dat telt nu als laadfout (leerpunt #814).
-  De laadfoutmelding zegt erbij dat een bewijstest alleen importeert wat al op de basis staat en dat een nieuwe helper in het
-  testbestand zelf hoort (leerpunt #892). `scripts/kit/leerpunt.mjs`, spec `leerlus-bewijs` (randgevallen).
-- `leerpunt-bewijs` is rood bij een regel in `## Leerpunt` voor een issue dat de PR niet sluit (geen sluitwoord of
-  koppeling), met de uitweg `Closes #<nr>`. Zonder die fout bleef de job groen zonder proef en sloot het issue niet bij de
-  merge (leerpunt #717, `scripts/kit/leerpunt.mjs`, randgeval in spec `leerlus-bewijs`).
-- `pnpm meting *` staat in `sandbox.excludedCommands` van `.claude/settings.json`, zodat `pnpm meting --trend` in een
-  cloudsessie de PR-lijst en de CI-runs via `gh` kan ophalen in plaats van altijd "trend onbekend" te melden. Zoals bij elke
-  netwerkvorm weigert het rolhek `pnpm meting` in een pipe of keten (leerpunt #899, `docs/ENVIRONMENT.md`).
-- Het rolhek telt een migratie als gecommit als hij op de tip van origin/main of het anker staat, los van HEAD. Met
-  `git checkout --orphan` of `git reset --soft` kon een developer een gecommitte migratie anders toch wijzigen. Zijn
-  origin/main en het anker allebei onleesbaar, dan telt elke bestaande migratie als gecommit (leerpunt #927,
+- The hint after editing a migration (PostToolUse, `rails/hooks/lib/werkstraat.mjs`) names, next to `pnpm db:generate`,
+  also the route without docker: `pnpm db:generate --van-pr <nr>` (`docs/operations/agent-doorloop.md`, "Migratie in de
+  cloud"; lessons #1079 and #1047).
+- Lesson bundle for the workflow. The pre-push starts `gate:fast` via `mise exec --` (`lefthook.yml`), so that a
+  Node or pnpm pin bump also gets through the pre-push in a cloud session (#1087). The suite `db` of `scripts/runner.sh`
+  runs all services through and fails at the end with an overview, so that one CI round shows all pgTAP and integration
+  errors (#1080). On a difference in CI, `check:snapshot` prints the generated files between sha256 markers, and
+  `pnpm db:generate --van-pr <nr>` puts them back without docker (`scripts/kit/snapshot-van-ci.mjs`, #1079, #1047).
+  `feiten.mjs specs` names the roadmap id for an open spec, so that the approval for `docs/roadmap.md` is asked for in
+  advance (#1076). `pnpm template:status` puts notes with "eerst in een eigen PR" apart under "Vóór de merge (eigen PR)"
+  (#808). The spec skill, tester and reviewer test ACs that apply together against each other (#1081); `opleveren`
+  reports a lesson only by its number and ends with the session line (#560).
+- `check:migrations` and the second build of `check:snapshot` now treat a repeated CI run of an older push on main
+  as main (lesson #809, spec `template-update` AC-8 widened): `vergelijkingspunt` in `scripts/kit/check-migrations.mjs`
+  checks whether HEAD is already in the base (also a branch without its own commits that lags behind), not whether HEAD
+  equals the base. An older added migration is therefore no longer skipped on a rerun; for branches with their own
+  commits nothing changes (`test/rails/migratie-volgorde-main-rerun.test.ts`).
+- If the role gate refuses `pnpm pr:merge`, `pr:resolve` or `pr:log` only because the anchor lags behind origin/main
+  (main got a merge after the session start that changes scripts or rails), the refusal says so and names the way out: a
+  new session, `/clear` or `/compact`. The check itself is unchanged (lesson #888, `docs/ENVIRONMENT.md`).
+- `leerpunt-bewijs` no longer accepts a type test as red evidence when `tsc` did not start on the base, gave no
+  `error TS` diagnostic or only a configuration error (TS5058, TS5083, TS18003); that now counts as a load error (lesson
+  #814). The load error message adds that an evidence test only imports what is already on the base and that a new
+  helper belongs in the test file itself (lesson #892). `scripts/kit/leerpunt.mjs`, spec `leerlus-bewijs` (edge cases).
+- `leerpunt-bewijs` is red for a line in `## Leerpunt` for an issue that the PR does not close (no closing keyword or
+  link), with the way out `Closes #<nr>`. Without that error the job stayed green without a trial and the issue did not
+  close at the merge (lesson #717, `scripts/kit/leerpunt.mjs`, edge case in spec `leerlus-bewijs`).
+- `pnpm meting *` is in `sandbox.excludedCommands` of `.claude/settings.json`, so that `pnpm meting --trend` in a
+  cloud session can fetch the PR list and the CI runs via `gh` instead of always reporting "trend onbekend". As with
+  every
+  network form, the role gate refuses `pnpm meting` in a pipe or chain (lesson #899, `docs/ENVIRONMENT.md`).
+- The role gate counts a migration as committed when it is on the tip of origin/main or the anchor, regardless of HEAD.
+  With `git checkout --orphan` or `git reset --soft`, a developer could otherwise still change a committed migration. If
+  origin/main and the anchor are both unreadable, every existing migration counts as committed (lesson #927,
   `rails/hooks/lib/rolhek-context.mjs`).
-- `check:snapshot` geeft bij een mislukte bouw op volgorde van binnenkomst niet meer het advies van een nieuwe migratie
-  achteraan, want dbmate bereikt die niet. Het noemt de eerste fout in de runneruitvoer als vertrekpunt: een eigen migratie die
-  nog niet op `main` staat krijgt een nieuwer tijdstempel, een update uit een templaterelease blijft ongemerged tot een
-  release het herstelt. Bij twee complete, verschillende schema's blijft het advies van een nieuwe
-  migratie. `scripts/check-snapshot.sh`, fouttabel in `docs/nieuwe-app.md` (leerpunt #810).
-- Het rolhek behandelt een testbestand pas als bestaande test als het op de tip van origin/main of het anker staat, los
-  van HEAD. Een developer mag zijn eigen nieuwe testbestand dus bewerken en verwijderen, ook als het al op de branch is
-  gecommit. Zijn origin/main en het anker allebei onleesbaar, dan telt elk testbestand als bestaand. Dat geldt ook voor
-  nieuwe fixtures en setup: alleen wat op main staat, is vergrendeld (leerpunt #887, `rails/hooks/lib/rolhek-context.mjs`).
-- De hooks lezen origin/main met de volle naam `refs/remotes/origin/main`: de vertrouwde basis zonder anker, de melding
-  bij een verouderd anker, de gewijzigde bestanden van de Stop-hook en de achterstandsmelding. Een lokale branch met de
-  naam `origin/main` kan de vertrouwde ref zo niet meer schaduwen (leerpunt #932, `rails/hooks/lib/authority-context.mjs`).
-- De racetests van AC-10a uit spec `rollenregister` (`test/auth/roles-races.int.test.ts`) waren afhankelijk van timing.
-  `app.assign_role` en `app.set_account_blocked` controleren de actor vóór de lock van de laatste-beheerder-regel. Committe
-  de ene kant voordat de andere aan die controle toekwam, dan kreeg de verliezer `FORBIDDEN` in plaats van `LAST_ADMIN`.
-  De tests houden die lock nu vast tot beide aanroepen erop wachten, zodat de regel zelf beslist. De asserts zijn
-  ongewijzigd en de databasecode ook.
-- Een bewijstest met `expectAbsent` of `expectNegativeTable` telt in `leerpunt-bewijs` als rood in plaats van als laadfout
-  (leerpunt #875): een gevonden match of een rijfout is nu een `AssertionError` (`test/support/absence.ts`,
-  `test/support/negative-table.ts`); een fout in de opzet (patroon te smal of te breed, geen voorbeelden, lege tabel,
-  onware basis) blijft een gewone `Error`.
-- De menuknop "Acties voor {naam}" in de accountlijst is tijdens het verversen van de lijst of een lopende actie bezet
-  (`Button busy`, aria-disabled) in plaats van `disabled`, en houdt zo de focus. Een uitgeschakelde knop verloor in de browser
-  de focus; viel een refetch (zoekterm na de debounce) samen met het sluiten van een dialoog, dan kwam de focus op body in
-  plaats van op de menuknop (spec `accountbeheer-uitbreiding`, focusvolgorde; `src/web/features/accounts/row-actions.tsx`).
-- Binnen een schil renderen RouteError, NotFound en CenteredCard een div in plaats van een tweede `<main>`
+- On a failed build in order of arrival, `check:snapshot` no longer gives the advice of a new migration at the end,
+  because dbmate does not reach it. It names the first error in the runner output as the starting point: your own
+  migration that is not yet on `main` gets a newer timestamp, an update from a template release stays unmerged until a
+  release fixes it. For two complete, different schemas the advice of a new
+  migration stays. `scripts/check-snapshot.sh`, error table in `docs/nieuwe-app.md` (lesson #810).
+- The role gate only treats a test file as an existing test when it is on the tip of origin/main or the anchor,
+  regardless of HEAD. A developer may therefore edit and delete their own new test file, even when it is already
+  committed on the branch. If origin/main and the anchor are both unreadable, every test file counts as existing. The
+  same applies to new fixtures and setup: only what is on main is locked (lesson #887,
+  `rails/hooks/lib/rolhek-context.mjs`).
+- The hooks read origin/main with the full name `refs/remotes/origin/main`: the trusted base without an anchor, the
+  message for an outdated anchor, the changed files of the Stop hook and the lag message. A local branch named
+  `origin/main` can thus no longer shadow the trusted ref (lesson #932, `rails/hooks/lib/authority-context.mjs`).
+- The race tests of AC-10a from spec `rollenregister` (`test/auth/roles-races.int.test.ts`) depended on timing.
+  `app.assign_role` and `app.set_account_blocked` check the actor before the lock of the last-admin rule. If one side
+  committed before the other reached that check, the loser got `FORBIDDEN` instead of `LAST_ADMIN`.
+  The tests now hold that lock until both calls wait on it, so that the rule itself decides. The asserts are
+  unchanged and so is the database code.
+- An evidence test with `expectAbsent` or `expectNegativeTable` counts as red in `leerpunt-bewijs` instead of as a load
+  error (lesson #875): a found match or a row error is now an `AssertionError` (`test/support/absence.ts`,
+  `test/support/negative-table.ts`); an error in the setup (pattern too narrow or too broad, no examples, empty table,
+  untrue base) stays a plain `Error`.
+- The menu button "Acties voor {naam}" in the account list is busy while the list refreshes or an action runs
+  (`Button busy`, aria-disabled) instead of `disabled`, and so keeps the focus. A disabled button lost the focus in the
+  browser; if a refetch (search term after the debounce) coincided with closing a dialog, the focus landed on body
+  instead of on the menu button (spec `accountbeheer-uitbreiding`, focus order;
+  `src/web/features/accounts/row-actions.tsx`).
+- Inside a shell, RouteError, NotFound and CenteredCard render a div instead of a second `<main>`
   (`useInsideFrame()`, spec web-kit-correctheid, `docs/ui-kit-correctheid.md`).
-- ConfirmDialog toont een fout zelf via de prop `error` (met foutreferentie, optioneel `errorMessage`) en laat hem na
-  sluiten weg. Bestanden verwijderen en sessies beëindigen toonden een oude fout of een fout achter de modal.
-- AsyncView laat bij een mislukte volgende pagina van een oneindige lijst de geladen rijen staan, met "Opnieuw proberen"
-  voor alleen die pagina.
-- De standaardteksten "Geen resultaten.", "Sluiten" en "Filters wissen" van DataTable, Gallery, Dialog en ListToolbar
-  komen uit `uiTexts`.
-- `pnpm app:init` schrijft onder `## Rollen` in `docs/app.md` nu het register `src/shared/roles.ts` naast de rechten in
-  `src/shared/permissions.ts` (R-ARCH-03), en de commit-hint volgt het draaiboek: `git add -A`, daarna `git commit -m`
-  (bevinding app-init-kleine-afwijkingen).
-- `readEnv` (`src/core/api/env.ts`) behandelt een lege app-variabele (`KEY=` in een .env-bestand) als niet gezet, net als
-  het coreschema. Een optionele variabele is dan `undefined` in plaats van een fout op `min(1)`; een verplichte faalt als
-  ontbrekend, en `z.coerce.number()` maakt van een lege waarde niet stil `0` (bevinding readenv-empty-string-inconsistent).
-- Stoppen duurt hooguit één keer `SHUTDOWN_TIMEOUT_MS` in plaats van twee: drain, runner van achtergrondtaken en het sluiten
-  van de pools delen één deadline, en de runner stopt tegelijk met de drain in plaats van erna (spec `achtergrondtaken`, deel C
-  "Stoppen"; `src/core/api/http/serve.ts`, `src/core/api/server/compose.ts`). `ServeOptions` krijgt het optionele veld
-  `onStopping`.
-- `pnpm pr:resolve` stopt in een cloudsessie meteen met de echte oorzaak (GitHub GraphQL is daar geblokkeerd; de eigenaar
-  sluit het gesprek), in plaats van de algemene reden "niet te lezen" (`scripts/kit/pr-resolve.mjs`). `pnpm pr:merge` meldt
-  een lopende CI op `main` als "loopt nog" en niet als rode `main` (`scripts/kit/pr-merge.mjs`). De skill `opleveren`, de
-  receptkaart en de doorloop beschrijven de cloudroute: botgesprekken, leerpunten zoeken en bekijken via `gh api`, en de
-  branch in de cloud (start en opruimen).
-- `node scripts/kit/bijhalen.mjs main | volg <ref> | terug` haalt `main` in een PR-branch of zet de branch vooruit,
-  ook als die stap paden wijzigt die de sandbox niet kan schrijven (`.claude/skills`, `.claude/agents` en meer). Het script
-  schrijft alleen de schrijfbare bestanden, zet de merge in de index en noemt de beschermde paden, die de agent met Edit
-  bijwerkt vóór `git commit -F`; bij een fout zet het alles terug. De skill `opleveren` stap 1, de receptenkaart en
-  `docs/operations/agent-doorloop.md` gebruiken het in plaats van "meld de eigenaar" (leerpunt #789, spec
+- ConfirmDialog shows an error itself via the prop `error` (with error reference, optionally `errorMessage`) and drops
+  it after closing. Deleting files and ending sessions showed an old error or an error behind the modal.
+- When the next page of an infinite list fails, AsyncView keeps the loaded rows, with "Opnieuw proberen" for only that
+  page.
+- The default texts "Geen resultaten.", "Sluiten" and "Filters wissen" of DataTable, Gallery, Dialog and ListToolbar
+  come from `uiTexts`.
+- `pnpm app:init` now writes, under `## Rollen` in `docs/app.md`, the registry `src/shared/roles.ts` next to the
+  permissions in `src/shared/permissions.ts` (R-ARCH-03), and the commit hint follows the runbook: `git add -A`, then
+  `git commit -m` (finding app-init-kleine-afwijkingen).
+- `readEnv` (`src/core/api/env.ts`) treats an empty app variable (`KEY=` in a .env file) as not set, just like the
+  core schema. An optional variable is then `undefined` instead of an error on `min(1)`; a required one fails as
+  missing, and `z.coerce.number()` no longer silently turns an empty value into `0` (finding
+  readenv-empty-string-inconsistent).
+- Stopping takes at most one `SHUTDOWN_TIMEOUT_MS` instead of two: the drain, the background job runner and closing
+  the pools share one deadline, and the runner stops at the same time as the drain instead of after it (spec
+  `achtergrondtaken`, part C "Stoppen"; `src/core/api/http/serve.ts`, `src/core/api/server/compose.ts`). `ServeOptions`
+  gets the optional field `onStopping`.
+- In a cloud session, `pnpm pr:resolve` stops right away with the real cause (GitHub GraphQL is blocked there; the owner
+  resolves the conversation), instead of the generic reason "niet te lezen" (`scripts/kit/pr-resolve.mjs`).
+  `pnpm pr:merge` reports a running CI on `main` as "loopt nog" and not as a red `main` (`scripts/kit/pr-merge.mjs`).
+  The
+  skill `opleveren`, the recipe card and the walkthrough describe the cloud route: bot conversations, searching and
+  viewing lessons via `gh api`, and the branch in the cloud (start and cleanup).
+- `node scripts/kit/bijhalen.mjs main | volg <ref> | terug` pulls `main` into a PR branch or moves the branch forward,
+  also when that step changes paths that the sandbox cannot write (`.claude/skills`, `.claude/agents` and more). The
+  script writes only the writable files, puts the merge in the index and names the protected paths, which the agent
+  updates with Edit before `git commit -F`; on an error it rolls everything back. The skill `opleveren` step 1, the
+  recipe card and `docs/operations/agent-doorloop.md` use it instead of "report it to the owner" (lesson #789, spec
   `docs/template/specs/bijhalen.md`).
-- `runServer` probeert de databasepools en de auth-pool te sluiten als de controle voor `app_jobs` of het openen van de
-  luisterpoort mislukt. Fouten bij het sluiten worden apart gelogd. De oorspronkelijke opstartmelding blijft zichtbaar
+- `runServer` tries to close the database pools and the auth pool when the check for `app_jobs` or opening the
+  listening port fails. Errors while closing are logged separately. The original startup message stays visible
   (`src/core/api/server/compose.ts`, spec `create-server`, OV-2).
-- `scripts/cloud-setup.sh` zet vóór `pnpm install` een eigen `XDG_RUNTIME_DIR` (`mktemp -d`). Met pnpm 12 faalde het
-  script binnen de sandbox van een cloudsessie met `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`, omdat pnpm zijn
-  store-vergrendeling anders in `/tmp` legt (ADR 0110).
-- In een cloudsessie herstelt `node scripts/kit/worktree-install.mjs` nu ook een achterlopende `node_modules` in de
-  hoofdcheckout, met `--config.confirm-modules-purge=false`; lokaal blijft de hoofdcheckout bij de eigenaar (leerpunt #944,
-  ADR 0085 herzien). `pnpm pr:verify <nr> --zonder-werkmap` toetst in de cloud CI op de PR-head zonder lokale werkmap, voor
-  als die niet mee kan na "Update branch". De receptenkaart noemt hoe de vaste cloudbranch na een merge bijwerkt (deels
-  leerpunt #789). Spec: `docs/template/specs/cloud-werkmap-herstel.md`.
-- `cross-spawn` (via ESLint) van 7.0.6 naar 7.1.2 voor GHSA-ghv9-86vm-4v8m (kritiek, opgelost vanaf 7.1.0). Omdat 7.1.2
-  jonger is dan 7 dagen, staat de exacte versie met reden in `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` (R-SEC-06);
-  die uitzondering gaat weg zodra de versie ouder is dan 7 dagen.
-- `node scripts/kit/feiten.mjs hoofdstuk <n>` en `feiten.mjs pad <pad>` werken ook als de toolchain-voorcontrole faalt
-  (bijvoorbeeld na een nieuwe pnpm-pin die lokaal nog niet geïnstalleerd is). Ze laden geen dependencies; alleen de
-  andere secties stoppen nog met `✗ toolchain ontbreekt`. Een agent kan zo het regelboek en de padtabel lezen terwijl de
-  eigenaar de toolchain herstelt (test in `test/scripts/feiten-zonder-toolchain.test.ts`).
-- `gate:fast` sluit bij een rode `test:unit` af met een blok `Falende tests:` dat alleen de namen van de falende tests noemt,
-  zodat ze ook zichtbaar blijven als een tool de lange uitvoer in het midden afkapt (leerpunt #957). De formatterhook meldt
-  nu een mislukte Prettier in plaats van niets, en de tester-SubagentStop noemt bij een ontbrekend of onleesbaar
-  vitest-rapport ook de oorzaak uit de procesuitvoer (leerpunt #817). Gevolg: zonder toolchain (geen `node_modules`)
-  geeft nu ook een bewerking van Markdown, JSON of YAML de melding `Prettier in …: … kon niet starten`, niet alleen van
-  lintbare bestanden.
-- De hook-lader ruimt zijn cache op: na `werkstraat session-start` wist `.claude/hooks/laden.mjs` elke uitgepakte versie
-  in `.claude/hooks/.cache/` die niet bij het anker hoort en langer dan een dag niet gebruikt is, plus achtergebleven
-  tijdelijke mappen. Elk hergebruik zet de mtime van de versie op nu. Voorheen groeide de cache met elke wijziging van
-  `rails/hooks` op main (in de template 41 versies, 12 MB in vijf weken). Opruimen gebeurt pas na de hook en elke fout
-  wordt ingeslikt, dus uitvoer en exitcode van een hook veranderen niet; het anker en symlinks blijven staan (tests in
-  `test/hooks/hooks-van-main.test.ts`).
-- Alle API-antwoorden en foutantwoorden van de productie-SPA krijgen `Cache-Control: no-store`. Browsers en
-  tussenliggende caches bewaren daardoor geen sessiegegevens, verouderde probe-antwoorden of tijdelijke 404's van assets.
-  Succesvolle SPA-bestanden behouden het cachebeleid uit ADR 0049 (`src/core/api/http/create-app.ts:263` en
+- `scripts/cloud-setup.sh` sets its own `XDG_RUNTIME_DIR` (`mktemp -d`) before `pnpm install`. With pnpm 12 the
+  script failed inside the sandbox of a cloud session with `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`, because pnpm
+  otherwise puts its store lock in `/tmp` (ADR 0110).
+- In a cloud session, `node scripts/kit/worktree-install.mjs` now also repairs a lagging `node_modules` in the
+  main checkout, with `--config.confirm-modules-purge=false`; locally the main checkout stays with the owner (lesson
+  #944, ADR 0085 revised). `pnpm pr:verify <nr> --zonder-werkmap` tests CI on the PR head in the cloud without a local
+  worktree, for when it cannot follow after "Update branch". The recipe card says how the fixed cloud branch updates
+  after
+  a merge (partly lesson #789). Spec: `docs/template/specs/cloud-werkmap-herstel.md`.
+- `cross-spawn` (via ESLint) from 7.0.6 to 7.1.2 for GHSA-ghv9-86vm-4v8m (critical, fixed from 7.1.0 on). Because
+  7.1.2 is younger than 7 days, the exact version is in `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` with a
+  reason
+  (R-SEC-06); that exception goes away as soon as the version is older than 7 days.
+- `node scripts/kit/feiten.mjs hoofdstuk <n>` and `feiten.mjs pad <pad>` also work when the toolchain precheck fails
+  (for example after a new pnpm pin that is not yet installed locally). They load no dependencies; only the
+  other sections still stop with `✗ toolchain ontbreekt`. An agent can thus read the rulebook and the path table while
+  the owner repairs the toolchain (test in `test/scripts/feiten-zonder-toolchain.test.ts`).
+- On a red `test:unit`, `gate:fast` ends with a block `Falende tests:` that names only the failing tests,
+  so that they stay visible even when a tool cuts the long output off in the middle (lesson #957). The formatter hook
+  now reports a failed Prettier instead of nothing, and the tester SubagentStop, for a missing or unreadable
+  vitest report, also names the cause from the process output (lesson #817). Consequence: without the toolchain (no
+  `node_modules`) an edit of Markdown, JSON or YAML now also gives the message `Prettier in …: … kon niet starten`, not
+  only of lintable files.
+- The hook loader cleans up its cache: after `werkstraat session-start`, `.claude/hooks/laden.mjs` deletes every
+  unpacked version in `.claude/hooks/.cache/` that does not belong to the anchor and has not been used for more than a
+  day, plus leftover temporary folders. Every reuse sets the version's mtime to now. Before, the cache grew with every
+  change of `rails/hooks` on main (in the template 41 versions, 12 MB in five weeks). Cleanup happens only after the
+  hook and every error is swallowed, so the output and exit code of a hook do not change; the anchor and symlinks stay
+  (tests in `test/hooks/hooks-van-main.test.ts`).
+- All API responses and error responses of the production SPA get `Cache-Control: no-store`. Browsers and
+  intermediate caches therefore keep no session data, outdated probe responses or temporary 404s of assets.
+  Successful SPA files keep the cache policy from ADR 0049 (`src/core/api/http/create-app.ts:263` and
   `src/core/api/http/web.ts:58`).
-- De kooi (`scripts/kit/kooi.mjs`) koppelt `~/.local/share/mise-terugval` alleen-lezen terug, net als
-  `~/.local/share/mise`. In een cloudsessie wijst `mise link` daarheen (`scripts/cloud-setup.sh`); zonder deze bind faalden
-  de kooitests van `test/scripts/pnpm-installeer.test.ts` in de pre-push, zodat een agent daar niet kon pushen.
-- `pnpm lint` en `pnpm lint:prune` geven ESLint een heap van 4096 MB (`package.json`, test `test/rails/lint-heap.test.ts`).
-  ESLint piekte op 2379 MB tegen de standaardlimiet van 2144 MB en brak in een cloudsessie af met "JavaScript heap out of
-  memory"; daardoor faalden ook `pnpm gate:fast` en de pre-push-hook.
-- De poortentest van `nieuwe-app` faalt niet meer als de eigen lokale stack draait (leerpunt #856): de testvariabele
-  `NIEUWE_APP_BEZETTE_POORTEN` vervangt in `scripts/kit/nieuwe-app.mjs` de echte bind, en de CLI-test "zonder bezette
-  poorten" gebruikt die (`test/scripts/nieuwe-app-poorten.test.ts`).
-- `scripts/kit/pnpm-installeer.mjs` laat pnpm in een terminal weer stdin, stdout en stderr erven (voortgangsbalk en kleur),
-  en geeft SIGINT, SIGTERM en SIGHUP door aan pnpm: de module ruimt daarna de setup-basismap op en stopt met
-  `✗ pnpm install gestopt door <SIGNAAL>` en exit 128 plus het signaalnummer (spec `pnpm-sandbox-installatie`, AC-8 en AC-9).
-- De overige poorttests hangen niet meer af van wat er op de host draait (vervolg op leerpunt #856): `scripts/dev.mjs`
-  gebruikt in zijn poortcontrole ook de testvariabele `NIEUWE_APP_BEZETTE_POORTEN`, zodat de dev-tests niet meer racen
-  met andere tests die een standaardpoort even bezetten; de AC-5- en AC-7-tests van `poorten` verwachten +10 zonder een
-  echte listener (`test/scripts/dev.test.ts`, `test/scripts/nieuwe-app-poorten.test.ts`).
-- Bij `prefers-reduced-motion` start de globale regel in `src/core/web/styles/index.css` geen CSS-overgang meer
-  (`transition-duration: 0s`, was 0,01 ms). Door de standaardwaarde `transition-property: all` zette 0,01 ms een overgang
-  aan op élk element, ook waar een component er geen declareert; tot het volgende frame gaf `getComputedStyle` dan de
-  oude waarde (instabiele e2e app-thema/AC-18, PR #1054). Animaties houden 0,01 ms (Radix Presence wacht op
+- The cage (`scripts/kit/kooi.mjs`) binds `~/.local/share/mise-terugval` back read-only, just like
+  `~/.local/share/mise`. In a cloud session `mise link` points there (`scripts/cloud-setup.sh`); without this bind
+  the cage tests of `test/scripts/pnpm-installeer.test.ts` failed in the pre-push, so an agent could not push there.
+- `pnpm lint` and `pnpm lint:prune` give ESLint a heap of 4096 MB (`package.json`, test `test/rails/lint-heap.test.ts`).
+  ESLint peaked at 2379 MB against the default limit of 2144 MB and broke off in a cloud session with "JavaScript heap
+  out of memory"; because of that `pnpm gate:fast` and the pre-push hook failed too.
+- The port test of `nieuwe-app` no longer fails when your own local stack is running (lesson #856): the test variable
+  `NIEUWE_APP_BEZETTE_POORTEN` replaces the real bind in `scripts/kit/nieuwe-app.mjs`, and the CLI test "zonder bezette
+  poorten" uses it (`test/scripts/nieuwe-app-poorten.test.ts`).
+- `scripts/kit/pnpm-installeer.mjs` again lets pnpm in a terminal inherit stdin, stdout and stderr (progress bar and
+  colour), and passes SIGINT, SIGTERM and SIGHUP on to pnpm: the module then cleans up the setup base folder and stops
+  with `✗ pnpm install gestopt door <SIGNAAL>` and exit 128 plus the signal number (spec `pnpm-sandbox-installatie`,
+  AC-8
+  and AC-9).
+- The other port tests no longer depend on what runs on the host (follow-up to lesson #856): `scripts/dev.mjs`
+  also uses the test variable `NIEUWE_APP_BEZETTE_POORTEN` in its port check, so that the dev tests no longer race
+  with other tests that briefly occupy a default port; the AC-5 and AC-7 tests of `poorten` expect +10 without a
+  real listener (`test/scripts/dev.test.ts`, `test/scripts/nieuwe-app-poorten.test.ts`).
+- With `prefers-reduced-motion`, the global rule in `src/core/web/styles/index.css` no longer starts a CSS transition
+  (`transition-duration: 0s`, was 0,01 ms). Because of the default value `transition-property: all`, 0,01 ms switched on
+  a transition on every element, also where a component declares none; until the next frame `getComputedStyle` then
+  gave the old value (unstable e2e app-thema/AC-18, PR #1054). Animations keep 0,01 ms (Radix Presence waits for
   `animationend`).
-- Een fout in de logschrijver beïnvloedt het antwoord op een request of het verloop van een achtergrondtaak niet meer
+- An error in the log writer no longer affects the response to a request or the course of a background job
   (`src/core/api/obs/request-log.ts:58`, `src/core/api/jobs/runner.ts:100`).
-- Waarschuwingen over een weggevallen auth-verbinding of een mislukte melding aan het oude e-mailadres bevatten een
-  vast label, de foutklasse en eventueel een veilige foutcode (`src/core/api/auth/auth.ts:34`, `src/core/api/auth/profile.ts:156`).
-  Een reeds bevestigde e-mailwijziging blijft geslaagd als de melding faalt. Zie de spec `veilige-runtime-logging`.
-- Het rolhek leest `#` zoals bash (spec `rolhek-vangnet-herstel`, `rails/hooks/lib/shell.mjs`): een commentaar begint ook
-  direct na een operator (`cat;#<<EOF`), en `#` binnen `${…}`, `$[…]`, backticks en `(( … ))` is geen commentaar meer.
-  Zo verdween een commando als `rm -rf .claude/hooks` niet meer uit het zicht van het rolhek (leerpunten #603, #617).
-  Waar de nieuwe en de oude lezing kunnen verschillen, neemt `parseCommands` de vereniging van beide, zodat de lezer nooit
-  minder ziet dan voorheen.
-  Een differentiële test tegen echte bash in de kooi bewaakt dit (`test/hooks/shell-woorden-bash.test.ts`).
-- Een zoekopdracht van de reviewer (`gh pr list --search`, `gh issue list --search`, `gh api "search/issues?q=…"`) weigert
-  een losse `OR`, `AND` of `NOT` en `repo:`, `org:` of `user:`, via één gedeelde toets `zoekScopeFout` (leerpunt #947).
-- Een subagent die een bestaande test wil verwijderen, skippen of inkorten, krijgt in de weigering de route: de
-  hoofdsessie doet het als een gemergede spec het akkoord noemt (leerpunt #688, `.claude/agents/tester.md`).
-- Schaduwmodus, vervolg (spec `schaduwmodus` B-7 t/m B-11, #918): `schaduw-register` meldt een andere drempel terwijl
-  `aangepast` op 0 bleef (een aanpassing hoogt `aangepast` op) en accepteert als `spec` alleen een bestaand, al genormaliseerd
-  `.md`-bestand onder `docs/template/specs/` (`..` omzeilt de mapcontrole niet meer). Bij een dubbele naam tellen voor de
-  termijn, de meldingen en de uitvoerders alleen de eerste regel (`scripts/kit/schaduw.mjs`). `pnpm template:release` weigert
-  ook een register dat geen JSON-lijst is (`scripts/kit/template-release.mjs`). De reviewer mag `pnpm meting --schaduw`
-  draaien (`rails/hooks/lib/rolhek.mjs`, spec `rolhek-lezen`).
-- De afsluitcheck van de skill `spec` (stap 6 in `.claude/skills/spec/SKILL.md`) heeft twee nieuwe punten. Het eerste:
-  een nieuwe module krijgt vóór de tests een stub met de definitieve signaturen, door de developer, zodat een test op een assertie faalt en
-  niet op een import- of typefout (leerpunt #677). Het tweede: een verruiming van het rolhek wordt getoetst tegen R-ROL-10 en
-  R-ROL-11, en een terugval in zo'n verruiming moet een mechanisme noemen dat het gedrag echt verandert (leerpunt #956).
-- De toolchain-voorcontrole wacht 20 s in plaats van 5 s op `pnpm --version` (`PNPM_TIMEOUT_MS` in
-  `scripts/kit/toolchain.mjs`, tests in `test/scripts/toolchain-pnpm-runtime.test.ts`). Onder een volle testsuite met veel
-  parallelle `feiten.mjs`-processen liep de oude limiet af en meldde de voorcontrole ten onrechte "pnpm ontbreekt of start
-  niet"; daardoor faalden wisselende tests in de Stop-hook en pre-push. Een timeout heeft nu een eigen melding
-  (`pnpm reageert niet binnen 20 s`) met een eigen herstel in plaats van de bootstrap. `docs/ENVIRONMENT.md` beschrijft
-  de vermoedelijke oorzaak: een globale mise-pin voor pnpm die afwijkt van `packageManager`.
-- Een crash van `rails/hooks/werkstraat.mjs` in `post-edit`, `stop` of `subagent-stop` (bijvoorbeeld een laadfout vóór de
-  eigen foutafhandeling van het script, exit 1) laat de poort niet meer door: `.claude/hooks/laden.mjs` maakt van elke
-  exitcode anders dan 0 of 2 een 2, zoals al voor het rolhek gold. `session-start` laat een fout bewust door en blijft
-  ongewijzigd (leerpunt #995; tests in `test/hooks/hooks-van-main.test.ts`).
+- Warnings about a lost auth connection or a failed notice to the old email address contain a fixed label, the error
+  class and possibly a safe error code (`src/core/api/auth/auth.ts:34`, `src/core/api/auth/profile.ts:156`).
+  An email change that is already confirmed stays successful when the notice fails. See the spec
+  `veilige-runtime-logging`.
+- The role gate reads `#` like bash (spec `rolhek-vangnet-herstel`, `rails/hooks/lib/shell.mjs`): a comment also starts
+  right after an operator (`cat;#<<EOF`), and `#` inside `${…}`, `$[…]`, backticks and `(( … ))` is no longer a comment.
+  This way a command such as `rm -rf .claude/hooks` no longer disappeared from the view of the role gate (lessons #603,
+  #617). Where the new and the old reading can differ, `parseCommands` takes the union of both, so that the reader never
+  sees less than before.
+  A differential test against real bash in the cage guards this (`test/hooks/shell-woorden-bash.test.ts`).
+- A search of the reviewer (`gh pr list --search`, `gh issue list --search`, `gh api "search/issues?q=…"`) refuses
+  a bare `OR`, `AND` or `NOT` and `repo:`, `org:` or `user:`, via one shared check `zoekScopeFout` (lesson #947).
+- A subagent that wants to delete, skip or shorten an existing test gets the route in the refusal: the
+  main session does it when a merged spec names the approval (lesson #688, `.claude/agents/tester.md`).
+- Shadow mode, follow-up (spec `schaduwmodus` B-7 to B-11, #918): `schaduw-register` reports a different threshold while
+  `aangepast` stayed at 0 (an adjustment raises `aangepast`) and accepts as `spec` only an existing, already normalised
+  `.md` file under `docs/template/specs/` (`..` no longer gets around the folder check). With a duplicate name only the
+  first line counts for the term, the messages and the executors (`scripts/kit/schaduw.mjs`). `pnpm template:release`
+  also refuses a registry that is not a JSON list (`scripts/kit/template-release.mjs`). The reviewer may run
+  `pnpm meting --schaduw` (`rails/hooks/lib/rolhek.mjs`, spec `rolhek-lezen`).
+- The closing check of the skill `spec` (step 6 in `.claude/skills/spec/SKILL.md`) has two new points. The first:
+  a new module gets, before the tests, a stub with the final signatures, by the developer, so that a test fails on an
+  assertion and not on an import or type error (lesson #677). The second: a widening of the role gate is tested against
+  R-ROLE-10 and R-ROLE-11, and a fallback in such a widening must name a mechanism that really changes the behaviour
+  (lesson #956).
+- The toolchain precheck waits 20 s instead of 5 s for `pnpm --version` (`PNPM_TIMEOUT_MS` in
+  `scripts/kit/toolchain.mjs`, tests in `test/scripts/toolchain-pnpm-runtime.test.ts`). Under a full test suite with
+  many
+  parallel `feiten.mjs` processes the old limit ran out and the precheck wrongly reported "pnpm ontbreekt of start
+  niet"; because of that varying tests failed in the Stop hook and pre-push. A timeout now has its own message
+  (`pnpm reageert niet binnen 20 s`) with its own repair instead of the bootstrap. `docs/ENVIRONMENT.md` describes
+  the likely cause: a global mise pin for pnpm that differs from `packageManager`.
+- A crash of `rails/hooks/werkstraat.mjs` in `post-edit`, `stop` or `subagent-stop` (for example a load error before the
+  script's own error handling, exit 1) no longer lets the gate through: `.claude/hooks/laden.mjs` turns every
+  exit code other than 0 or 2 into a 2, as already applied to the role gate. `session-start` deliberately lets an error
+  through and stays unchanged (lesson #995; tests in `test/hooks/hooks-van-main.test.ts`).
 
-### Verwijderd
+### Removed
 
-- Negen vervallen template-specs en ADR 0066 zijn verwijderd (spec `vervallen-documenten-weg`, R-CI-06). Hun AC's met
-  levende code of tests staan nu in de specs `rolhek-vooraf`, `sandbox-plaatshouders`, `agent-samenvoegen` en
-  `gebouwd-zonder-nummer`. Een verwijzing naar een verwijderd document noemt de opvolger of is weg. Alleen historie
-  (`Herzien:`-regels en deze changelog) houdt de oude naam.
+- Nine withdrawn template specs and ADR 0066 are removed (spec `vervallen-documenten-weg`, R-CI-06). Their ACs with
+  living code or tests are now in the specs `rolhek-vooraf`, `sandbox-plaatshouders`, `agent-samenvoegen` and
+  `gebouwd-zonder-nummer`. A reference to a removed document names the successor or is gone. Only history (`Herzien:`
+  lines and this changelog) keeps the old name.
 
-### Documentatie
+### Documentation
 
-- In de cloud is ook `.claude/agents/**` alleen-lezen voor de Bash-sandbox (`docs/ENVIRONMENT.md`, "Grens van de
-  sandbox"). De controle vóór een branchwissel in `docs/operations/agent-doorloop.md` ("Branchwissels in een sandbox")
-  neemt `.claude/agents` mee en noemt het halve wissel-symptoom (leerpunt #895).
-- `docs/nieuwe-app.md` (4.1, de `gh`-login, en stap 8 van de updateprocedure) schrijft het pushen van een
-  workflowwijziging niet meer toe aan een ontbrekend agentrecht (leerpunt #816): de agent pusht onder de `gh`-login van
-  de eigenaar (ADR 0093); de eigenaar voegt zo'n PR samen omdat `.github/**` beschermd is.
-- Spec `ui-data-display` is gebouwd volgens de AC-dekking. De tests van DataTable, Tabs, Gallery en ListToolbar noemen hun
-  criterium (`ui-data-display/AC-n`). Nieuw zijn een barreltest (`src/web/ui/data-display-barrel.test.tsx`) en een
-  e2e-test voor reduced motion en de tabelscrollregio. AC-7 (Carousel) vervalt door ADR 0114.
-- Spec `app-init-proef` verwijderd (R-CI-06): ADR 0073 had hem al ingehaald, `check:app-init` bestaat niet meer. Zijn
-  criteria die nog gelden, staan nu in spec `een-proefkopie` (AC-2, AC-8, AC-11 t/m AC-13), en de tests in
-  `test/scripts/check-app-init.test.ts` en `test/scripts/proef-kopie.test.ts` noemen die ids.
-- AGENTS.md, R-WERK-09 (`docs/framework.md`, `.claude/rules/api.md`) en het gouden pad beschrijven de echte route-API:
-  `defineRoute(contract, handler[, { prepare }])` met een contract uit `defineContract`, in plaats van een objectvorm die niet
-  bestaat. Het gouden pad legt `prepare` uit (geen transactie, vóór rol en permissie, alleen lezen), zegt dat een
-  `GET`-route read-only draait (geen `ctx.audit`) en dat een fout in `afterCommit` na de commit een 500 geeft.
-- De bouwskills `nieuw-route`, `migratie`, `nieuw-scherm` en `nieuwe-koppeling` volgen de rolverdeling uit framework §8:
-  bouwen pas na spec-review, tests vóór de handler (de tester bij een nieuwe of verruimde permissie), de tester zet de
-  securitysuite-declaratie en vult de samples, één nieuwe migratie per PR (velden in de gegenereerde migratie), elke
-  nieuwe functie in de catalogus en een rij in `app.retention`, en als bewijs tijdens het bouwen gerichte checks; de
-  volledige `gate:fast` draait pre-push en CI. Het gouden pad zegt hetzelfde, en de opmerking in de migratie die
-  `pnpm new:resource` genereert (`scripts/kit/templates/migratie.sql.tmpl`) zegt nu dat velden en grants in die migratie
-  komen, niet in een nieuwe.
+- In the cloud `.claude/agents/**` is also read-only for the Bash sandbox (`docs/ENVIRONMENT.md`, "Grens van de
+  sandbox"). The check before a branch switch in `docs/operations/agent-doorloop.md` ("Branchwissels in een sandbox")
+  now includes `.claude/agents` and names the symptom of a half-finished switch (lesson #895).
+- `docs/nieuwe-app.md` (4.1, the `gh` login, and step 8 of the update procedure) no longer blames the push of a workflow
+  change on a missing agent right (lesson #816): the agent pushes under the `gh` login of the owner (ADR 0093); the
+  owner merges such a PR because `.github/**` is protected.
+- Spec `ui-data-display` is built according to the AC coverage. The tests of DataTable, Tabs, Gallery and ListToolbar
+  name their criterion (`ui-data-display/AC-n`). New are a barrel test (`src/web/ui/data-display-barrel.test.tsx`) and
+  an e2e test for reduced motion and the table scroll region. AC-7 (Carousel) is withdrawn by ADR 0114.
+- Spec `app-init-proef` removed (R-CI-06): ADR 0073 had already overtaken it, `check:app-init` no longer exists. Its
+  criteria that still apply are now in spec `een-proefkopie` (AC-2, AC-8, AC-11 to AC-13), and the tests in
+  `test/scripts/check-app-init.test.ts` and `test/scripts/proef-kopie.test.ts` name those ids.
+- AGENTS.md, R-WORK-09 (`docs/framework.md`, `.claude/rules/api.md`) and the golden path describe the real route API:
+  `defineRoute(contract, handler[, { prepare }])` with a contract from `defineContract`, instead of an object form that
+  does not exist. The golden path explains `prepare` (no transaction, before role and permission, read only), says that
+  a `GET` route runs read-only (no `ctx.audit`) and that an error in `afterCommit` after the commit gives a 500.
+- The build skills `nieuw-route`, `migratie`, `nieuw-scherm` and `nieuwe-koppeling` follow the division of roles from
+  framework §8: build only after spec review, tests before the handler (the tester for a new or widened permission), the
+  tester sets the security suite declaration and fills the samples, one new migration per PR (fields in the generated
+  migration), every new function in the catalogue and a row in `app.retention`, and targeted checks as evidence during
+  the build; the full `gate:fast` runs pre-push and in CI. The golden path says the same, and the comment in the
+  migration that `pnpm new:resource` generates (`scripts/kit/templates/migratie.sql.tmpl`) now says that fields and
+  grants go into that migration, not into a new one.
 
-### Bij een update
+### When updating
 
-- Een e2e-test van de app met `waitForEvent('filechooser')` of `on('filechooser')` faalt nu op `rails/bestandskiezer`:
-  vervang hem door `const chooser = await armFileChooser(page)` uit `e2e/support/file-chooser.ts` vóór de actie die de
-  kiezer opent, en `await chooser.opened` erna.
-- Na de update vraagt de toolchain-voorcontrole om Node 26.13.0: draai `scripts/bootstrap.sh`, in de cloud
+- An e2e test of the app with `waitForEvent('filechooser')` or `on('filechooser')` now fails on `rails/bestandskiezer`:
+  replace it with `const chooser = await armFileChooser(page)` from `e2e/support/file-chooser.ts` before the action that
+  opens the chooser, and `await chooser.opened` after it.
+- After the update the toolchain preflight asks for Node 26.13.0: run `scripts/bootstrap.sh`, in the cloud
   `bash scripts/cloud-setup.sh`.
-- De nieuwe workflow `toolchain` draait wekelijks (dinsdag 06:41 UTC) en mag in de app één issue aanmaken, bijwerken en
-  sluiten (`issues: write`, titel `Toolchain: achterstand of volgende major`). Wil de app die bewaking niet, verwijder dan
-  `.github/workflows/toolchain.yml`; `pnpm check:toolchain` blijft lokaal werken.
-- Na de update vraagt de toolchain-voorcontrole om pnpm 12: draai `scripts/bootstrap.sh`, in de cloud
-  `bash scripts/cloud-setup.sh`. Draai je zelf `pnpm install` binnen een sandbox die `/tmp` niet laat schrijven, zet dan
-  `XDG_RUNTIME_DIR` op een bestaande, schrijfbare map, of gebruik `node scripts/kit/worktree-install.mjs`.
-- Geen.
-- Lokaal moet `mise.toml` vertrouwd zijn voor de pre-push, zoals al voor de pre-commit (`mise trust`).
-- `.claude/settings.json` krijgt `Bash(pnpm pr:log *)` in `ask` en `pnpm pr:log *` in `sandbox.excludedCommands`; neem ze over als
-  de app eigen settings heeft. Het rolhek geeft het script pas vrij als het anker van de sessie deze versie heeft.
-- Draai `pnpm ratchet`: een commando in een eigen skill, agentbestand of padregel dat het rolhek weigert, of een `gh api`-endpoint
-  met `{owner}` zonder aanhalingstekens, wordt nu rood (`docs:recept-rolhek`). Pas de instructie aan naar de vorm uit de
-  receptenkaart.
-- `AppServices.invitations` (`src/api/services.ts`) heeft het verplichte veld `revoke(userId)`. Een eigen stub van
-  `AppServices` in tests van de app krijgt er `revoke` bij (bijvoorbeeld `revoke: notUsed`).
-- `AppServices.invitations` heeft ook het verplichte veld `sendResetLink(userId, lifecycle?)` (bijvoorbeeld
-  `sendResetLink: notUsed` in een eigen stub).
-- Een eigen `createAuth`-aanroep zonder `sendMail` kan geen resetlink sturen naar een account met wachtwoord meer (fout, geen
-  terugval op de uitnodiging); geef `sendMail` (en `appName`) mee, zoals `scripts/admin-create.mjs`.
-- Een app die `.claude/settings.json` zelf beheert, neemt `"pnpm meting *"` op in `sandbox.excludedCommands`; anders blijft
-  `pnpm meting --trend` in de cloud "onbekend".
-- Na de update vraagt de toolchain-voorcontrole om Node 26.13.1 (dit vervangt de stap naar 26.13.0 uit dezelfde
-  release): draai `scripts/bootstrap.sh`, in de cloud `bash scripts/cloud-setup.sh`.
-- Zet in `test/security/resources.ts` bij elke resource waarvan de lijst `q` kent het doorzochte veld als eerste niet-lege
-  tekstwaarde in `sample.create`; anders is `pnpm test:db` rood met een probleem dat `sample.create` noemt.
-- `src/web/styles/theme.css` en `src/web/styles/themes.ts` zijn app-zone: had je `theme.css` al aangepast, dan krijg je een
-  conflict met de twee voorbeeldthema's. Houd ze, of haal de blokken `[data-app-theme='strak']` en
-  `[data-app-theme='zacht']` en hun registratie in `themes.ts` samen weg (`test/ui/themas.test.ts` eist dat register en
-  blokken gelijk zijn, niet welke namen). Haal je ze weg, pas dan ook de e2e-tests AC-14 en AC-16 onderaan
-  `e2e/app-thema.spec.ts` aan: die tonen de kiezer en `ThemeScope` met `strak` en `zacht`.
-- Geef het register door bij het opstarten: `applyStoredTheme(themes)` in `src/web/main.tsx`, met
-  `import { themes } from './styles/themes.ts'`, zoals in de template.
-- Componentoverrides alleen op `:root` werken voor het hele document, maar binnen een `ThemeScope` pas als ze op
-  `:root, [data-app-theme]` staan.
-- Niets te doen.
-- `src/web/features/layout/app-layout.tsx` en `queries.ts` zijn van de app, dus de voet verschijnt niet vanzelf. Neem
-  `useBuildInfo` over uit `src/web/features/layout/queries.ts` van de template, roep het in `AppLayout` aan vóór elke vroege
-  `return` (bijvoorbeeld `if (me.data === undefined) return null;`; anders wisselt het aantal hooks per render en gooit React),
-  en geef `buildInfo={buildInfo}` aan je schil, met `const buildInfo = useBuildInfo(toontBuildInfo(location.pathname)).data ?? undefined;` (`toontBuildInfo` uit
-  `schil-voorbeeld.ts` van de template: op `/design-system` geen aanroep, design-system/AC-10).
-- Heeft de app een eigen schil op `ShellFrame`, geef dan `buildInfo` uit `ShellProps` door aan `ShellFrame`; anders faalt het
-  nieuwe geval van haar `shellContract`-suite.
-- Draai `pnpm check:storage-adapters`. Een eigen opslagadapter via `defineFileStorage` faalt zonder testbestand dat
-  `fileStorageContract` (uit `src/core/api/storage/testing.ts`) op die adapter draait; het runbook staat in
+- The new workflow `toolchain` runs weekly (Tuesday 06:41 UTC) and may create, update and close one issue in the app
+  (`issues: write`, title `Toolchain: achterstand of volgende major`). If the app does not want that safeguard, delete
+  `.github/workflows/toolchain.yml`; `pnpm check:toolchain` keeps working locally.
+- After the update the toolchain preflight asks for pnpm 12: run `scripts/bootstrap.sh`, in the cloud
+  `bash scripts/cloud-setup.sh`. If you run `pnpm install` yourself inside a sandbox that does not allow writing `/tmp`,
+  set `XDG_RUNTIME_DIR` to an existing, writable directory, or use `node scripts/kit/worktree-install.mjs`.
+- None.
+- Locally `mise.toml` must be trusted for the pre-push, as it already was for the pre-commit (`mise trust`).
+- `.claude/settings.json` gets `Bash(pnpm pr:log *)` in `ask` and `pnpm pr:log *` in `sandbox.excludedCommands`; take
+  them over if the app has its own settings. The role gate releases the script only when the anchor of the session has
+  this version.
+- Run `pnpm ratchet`: a command in your own skill, agent file or path rule that the role gate refuses, or a `gh api`
+  endpoint with `{owner}` without quotes, now turns red (`docs:recept-rolhek`). Change the instruction to the form from
+  the recipe card.
+- `AppServices.invitations` (`src/api/services.ts`) has the mandatory field `revoke(userId)`. Your own stub of
+  `AppServices` in tests of the app gets `revoke` added (for example `revoke: notUsed`).
+- `AppServices.invitations` also has the mandatory field `sendResetLink(userId, lifecycle?)` (for example
+  `sendResetLink: notUsed` in your own stub).
+- Your own `createAuth` call without `sendMail` can no longer send a reset link to an account with a password (error, no
+  fallback to the invitation); pass `sendMail` (and `appName`), as `scripts/admin-create.mjs` does.
+- An app that manages `.claude/settings.json` itself adds `"pnpm meting *"` to `sandbox.excludedCommands`; otherwise
+  `pnpm meting --trend` stays "onbekend" in the cloud.
+- After the update the toolchain preflight asks for Node 26.13.1 (this replaces the step to 26.13.0 from the same
+  release): run `scripts/bootstrap.sh`, in the cloud `bash scripts/cloud-setup.sh`.
+- In `test/security/resources.ts`, for every resource whose list knows `q`, put the searched field as the first
+  non-empty text value in `sample.create`; otherwise `pnpm test:db` is red with a problem that names `sample.create`.
+- `src/web/styles/theme.css` and `src/web/styles/themes.ts` are app zone: if you had already changed `theme.css`, you
+  get a conflict with the two example themes. Keep them, or remove the blocks `[data-app-theme='strak']` and
+  `[data-app-theme='zacht']` together with their registration in `themes.ts` (`test/ui/themas.test.ts` requires that the
+  registry and the blocks match, not which names). If you remove them, also change the e2e tests AC-14 and AC-16 at the
+  bottom of `e2e/app-thema.spec.ts`: they show the picker and `ThemeScope` with `strak` and `zacht`.
+- Pass the registry at startup: `applyStoredTheme(themes)` in `src/web/main.tsx`, with
+  `import { themes } from './styles/themes.ts'`, as in the template.
+- Component overrides only on `:root` work for the whole document, but inside a `ThemeScope` only when they are on
+  `:root, [data-app-theme]`.
+- Nothing to do.
+- `src/web/features/layout/app-layout.tsx` and `queries.ts` belong to the app, so the footer does not appear by itself.
+  Take over `useBuildInfo` from `src/web/features/layout/queries.ts` of the template, call it in `AppLayout` before
+  every early `return` (for example `if (me.data === undefined) return null;`; otherwise the number of hooks changes per
+  render and React throws), and pass `buildInfo={buildInfo}` to your shell, with
+  `const buildInfo = useBuildInfo(toontBuildInfo(location.pathname)).data ?? undefined;` (`toontBuildInfo` from
+  `schil-voorbeeld.ts` of the template: no call on `/design-system`, design-system/AC-10).
+- If the app has its own shell on `ShellFrame`, pass `buildInfo` from `ShellProps` on to `ShellFrame`; otherwise the new
+  case of its `shellContract` suite fails.
+- Run `pnpm check:storage-adapters`. Your own storage adapter via `defineFileStorage` fails without a test file that
+  runs `fileStorageContract` (from `src/core/api/storage/testing.ts`) on that adapter; the runbook is in
   `docs/operations/opslag-adapter.md`.
-- `src/shared/limits.ts` heeft `FILE_LIMITS`; `createApp` weigert bij opstart een waarde boven de harde grenzen uit core.
-- Nieuw optioneel env `FILES_LOCAL_DIR` (in `src/api/env.ts`), alleen gelezen bij `APP_ENV=local` of `test`.
-- Staat in de docs van de app een codeblok met commando's voor de terminal van de eigenaar die het rolhek weigert, zet dan
-  de regel `<!-- terminal: eigenaar -->` direct boven dat blok; anders faalt `test/rails/docs-codeblok-rolhek.test.ts`.
-- Code of tests van de app die `inviteUser` of `reinviteUser` rechtstreeks aanroepen (zonder route), krijgen geen mail meer:
-  roep daarna `sendCoreMail(auth, { kind: 'core.invitation', userId })` aan. Een eigen service rond `invitations.invite` of
-  `invitations.reinvite` volgt de nieuwe vorm in `src/api/services.ts` (geen `afterCommit` meer) en een eigen uitnodigroute
-  roept in dezelfde transactie `select app.enqueue_mail('core.invitation', id)` aan, zoals `src/api/routes/accounts.ts`.
-- `JobDeps` heeft een verplicht veld `log` (de `JobLog` van de runner). Een app-taak gebruikt `deps.log` in plaats van
-  `console`; code of tests die `JobDeps` zelf bouwen, geven `log` mee.
-- Wil je een component anders laten ogen, overschrijf dan zijn componenttoken in `src/web/styles/theme.css` op de
-  selector `:root, [data-app-theme]` (niet alleen `:root`). Een override alleen op `:root` werkt voor het hele document,
-  maar binnen een `ThemeScope` (deel C van de spec) rekent hij dan niet mee met het thema van die deelboom.
-- Gebruik je in eigen code `cn()` met een eigen klasse die met `border-`, `rounded-`, `shadow-`, `bg-` of `text-` begint,
-  controleer dan of hij niet botst met de nieuwe componentklassen (`src/core/web/ui/cn.ts`).
-- Niets te doen.
-- Niets te doen.
-- Niets te doen.
-- `GET /api/accounts` geeft in elk item het veld `uitnodiging`; een app die `accountItem` zelf bouwt of de lijst mockt, voegt het veld
-  toe (`null` voor een account dat niet uitgenodigd is). Een eigen test of e2e die de tekst "Uitnodiging verstuurd naar" verwacht, volgt
-  de nieuwe meldingstekst.
-- Het rolhek leest `sandbox.excludedCommands` uit `.claude/settings.json` in het anker. Ontbreekt dat bestand daar, dan
-  raakt de regel niets; is het geen geldige JSON, dan weigert het rolhek elk toolgebruik. Push voortaan met `git push origin HEAD` (niet `git push -u`)
-  en verwijder een remote branch met `gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/<branch>`.
-- Niets te doen.
-- Draai `pnpm lint`. Meldt `rails/klassen-kit` iets in `src/web/ui`, maak van die maat of kleur een token met een klasse
-  via `@utility` in de app-laag (`src/web/styles/`) of kies een bestaande token-klasse; arbitrary variants zoals
-  `data-[state=open]:` mogen blijven.
-- `pnpm lint` kan nu falen op app-code in `src/web` die een hook na een vroege `return` of in een voorwaarde aanroept. Zet de
-  hook boven de eerste `return` (vorm: `src/web/features/layout/app-layout.tsx`); onderdruk de regel niet.
-- Draai `pnpm check:schillen`. Rendert een eigen layoutroute geen `SidebarShell`, `TopbarShell` of eigen schil met een
-  `shellContract`-suite, of rendert een feature `ShellFrame` zelf, dan faalt hij met het bestand en een verwijzing naar
-  het recept.
-- `src/web/features/layout/twee-schillen.test.tsx` gebruikt `navItems` uit `src/web/lib/nav.ts` en `guard` uit
-  `src/web/lib/session.ts`, geen vaste itemnamen of thema's; pas hem aan als je die exports hernoemt.
-- Maak in elke omgeving de rol `app_jobs` aan vóór de migraties (`docs/operations/rollen.md`, "Een rol toevoegen aan een
-  bestaande omgeving") en zet `JOBS_DATABASE_URL` in de geheimen van de host; zonder rol faalt de migratie
-  `20261126120000_app_jobs.sql`, zonder variabele of met een verkeerde URL start de server niet. Lokaal: voeg
-  `JOBS_DATABASE_URL=postgres://app_jobs:app_jobs@127.0.0.1:54322/app` (met de eigen PG-poort) toe aan `.env.local` en maak het
-  databasevolume opnieuw (`docker compose down -v`) of maak de rol met de hand.
-- Wijzig je een bestaande spec van de app (een AC of een kop), vul dan de ontbrekende koppen aan met inhoud of
-  "n.v.t. — reden"; ongewijzigde specs blijven zoals ze zijn.
-- Haal in de bouw-PR `(nieuw)` weg achter het `Toets:`-pad van elk AC dat gebouwd wordt, en laat het pad wijzen naar het
-  testbestand dat het id noemt.
-- Geeft een eigen ConfirmDialog een fout als `<Notice>` in children door, vervang die door `error={mutation.error}`;
-  anders staat de fout er twee keer. Een `reset()` bij sluiten mag blijven, maar is niet meer nodig.
-- Een kale router-`<Link>` in een feature van de app kun je vervangen door `TextLink` uit `src/web/ui/index.ts` met
-  `href` in plaats van `to`; een hoofdactie blijft `Button asChild`.
-- Een menu-item in `src/web/lib/nav.ts` met een andere permissie dan de guard van zijn route, of met een `href` zonder route,
-  laat nu `src/web/lib/nav-guard.test.tsx` falen: zet de permissie van het item gelijk aan die van de guard.
-- Een app met een eigen `createServices` neemt het tweede argument `deps: { readonly files?: FileService }` over en zet
-  `deps.files` in `services.files`. Negeert ze `deps`, dan geeft elke bestandsroute `STORAGE_UNAVAILABLE`, want `buildApp`
-  vervangt `services.files` niet meer. Een app met de oude parameter `files: FileService` faalt op de typecheck.
-- Leest de app een variabele met `readEnv` waarvan een lege waarde iets betekent (bijv. een lege string als geldige waarde),
-  dan komt die nu als `undefined` binnen; geef zo'n variabele een echte waarde of een `.default(…)` in `src/api/env.ts`.
-- Draai `pnpm check:migrations` en `pnpm check:secdef` op de eigen migraties en `pnpm test:db`. Een eigen schema, een FK
-  naar het account zonder `on delete`, een dubbele policynaam of een policy-assert alleen in commentaar of `pass()` wordt
-  nu rood; los het op met een nieuwe migratie of test (R-DB-07), een eigen schema vraagt een app-ADR en een templatewijziging.
-- Een app-contract met GET- of DELETE-input buiten `z.string()`, `z.enum()`, string-`z.literal()`, `z.coerce.number()`
-  of `z.stringbool()` gooit nu bij het laden: zet het veld om, bijvoorbeeld `z.number()` naar `z.coerce.number()`,
-  `z.boolean()` of `z.coerce.boolean()` naar `z.stringbool()`, en laat `.nullable()` weg. Een dubbele of met core botsende
-  route gooit nu bij het opstarten: verplaats de route naar een eigen pad. `ctx.audit` in een GET-handler compileert niet
-  meer: maak een geaudite lezing een POST-route. Zulke routes werkten al niet.
-- Roept een eigen script van de app `pnpm install` aan, laat het dan `node scripts/kit/pnpm-installeer.mjs --modus setup`
-  aanroepen (met `--cloud` in een cloudcontainer); de test van AC-5 in `test/scripts/pnpm-installeer.test.ts` staat alleen
-  die module toe in `scripts/`.
-- Een lichte gedragsfix buiten risicowerk krijgt geen aparte tester meer: laat de developer eerst de falende test schrijven.
-- Laat review alleen doen door de agent `reviewer`; een review door een ad-hoc subagent telt niet meer als reviewbewijs.
-- Een PR die een AC toevoegt of inhoudelijk wijzigt, eindigt dat item met ``Toets: `<testbestand>` ``; zonder is
-  `pnpm ratchet` rood. Bestaande specs hoeven niet mee.
-- Een open PR die een leerpunt met trede Skill, Padregel of `AGENTS.md` sluit met `bewijs geen test: <reden>`, wordt rood:
-  zet er `bewijs baseline: …` met scenarioblok of `bewijs geen baseline: <reden>` voor in de plaats.
-- Neem `.claude/settings.json` over met de vier nieuwe regels in `sandbox.excludedCommands`. Lefthook en `pnpm pr:verify`
-  draaien daarna code uit de werkmap buiten de sandbox, zonder vraag vooraf, ook lokaal; het restrisico staat in ADR 0061.
-- Wie cloudsessies gebruikt: zet in het veld "Setup script" van de omgeving op claude.ai/code de inhoud van
-  `scripts/cloud-omgeving.sh` in plaats van `bash scripts/cloud-setup.sh`, en kies die ene omgeving voor elke repo uit de
-  template (`docs/ENVIRONMENT.md`, Opzetten). Zonder cloudsessies hoeft er niets te gebeuren.
-- Een eigen test die bij een 5xx-antwoord met `requestId` het exacte aantal knoppen of alerts telt, ziet in `RouteError`,
-  `AsyncView` en `Form` één knop ("Referentie kopiëren") en een extra `role="status"`-regio (van `CopyButton`) meer; pas
-  het verwachte aantal aan. Verder hoeft een app niets te doen.
-- De update brengt een nieuwe migratie mee (`20261127120000_files.sql`): draai je migraties zoals bij elke update en
-  regenereer met `pnpm db:generate`. Gebruikt je app geen bestanden, verwijder dan de feature in een eigen migratie
-  (`public.files`, `app.file_deletions`, de trigger en hun rijen in `app.retention`) samen met `src/api/routes/files.ts`,
-  `src/shared/contracts/files.ts`, `src/web/features/files/`, `src/web/routes/_app/bestanden.tsx`, het menu-item, de
-  permissies en de foutcodes. Tot deel C gebouwd is, gebruikt een app bestanden niet in productie (ADR 0060).
-- De update brengt een nieuwe migratie mee (`20261202120000_file_deletion_jobs.sql`): draai je migraties en regenereer met
+- `src/shared/limits.ts` has `FILE_LIMITS`; `createApp` refuses at startup a value above the hard limits from core.
+- New optional env `FILES_LOCAL_DIR` (in `src/api/env.ts`), only read with `APP_ENV=local` or `test`.
+- If the docs of the app contain a code block with commands for the owner's terminal that the role gate refuses, put the
+  line `<!-- terminal: eigenaar -->` directly above that block; otherwise `test/rails/docs-codeblok-rolhek.test.ts`
+  fails.
+- Code or tests of the app that call `inviteUser` or `reinviteUser` directly (without a route) no longer get mail: call
+  `sendCoreMail(auth, { kind: 'core.invitation', userId })` after it. Your own service around `invitations.invite` or
+  `invitations.reinvite` follows the new form in `src/api/services.ts` (no more `afterCommit`), and your own invite
+  route calls `select app.enqueue_mail('core.invitation', id)` in the same transaction, as `src/api/routes/accounts.ts`
+  does.
+- `JobDeps` has a mandatory field `log` (the `JobLog` of the runner). An app job uses `deps.log` instead of `console`;
+  code or tests that build `JobDeps` themselves pass `log`.
+- If you want a component to look different, override its component token in `src/web/styles/theme.css` on the selector
+  `:root, [data-app-theme]` (not only `:root`). An override only on `:root` works for the whole document, but inside a
+  `ThemeScope` (part C of the spec) it then does not follow the theme of that subtree.
+- If your own code uses `cn()` with your own class that starts with `border-`, `rounded-`, `shadow-`, `bg-` or `text-`,
+  check that it does not clash with the new component classes (`src/core/web/ui/cn.ts`).
+- Nothing to do.
+- Nothing to do.
+- Nothing to do.
+- `GET /api/accounts` returns the field `uitnodiging` in every item; an app that builds `accountItem` itself or mocks
+  the list adds the field (`null` for an account that was not invited). Your own test or e2e that expects the text
+  "Uitnodiging verstuurd naar" follows the new message text.
+- The role gate reads `sandbox.excludedCommands` from `.claude/settings.json` in the anchor. If that file is missing
+  there, the rule affects nothing; if it is not valid JSON, the role gate refuses every tool use. From now on push with
+  `git push origin HEAD` (not `git push -u`) and delete a remote branch with
+  `gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/<branch>`.
+- Nothing to do.
+- Run `pnpm lint`. If `rails/klassen-kit` reports something in `src/web/ui`, turn that size or colour into a token with
+  a class via `@utility` in the app layer (`src/web/styles/`) or choose an existing token class; arbitrary variants such
+  as `data-[state=open]:` may stay.
+- `pnpm lint` can now fail on app code in `src/web` that calls a hook after an early `return` or inside a condition. Put
+  the hook above the first `return` (form: `src/web/features/layout/app-layout.tsx`); do not suppress the rule.
+- Run `pnpm check:schillen`. If your own layout route renders no `SidebarShell`, `TopbarShell` or own shell with a
+  `shellContract` suite, or if a feature renders `ShellFrame` itself, it fails with the file and a pointer to the
+  recipe.
+- `src/web/features/layout/twee-schillen.test.tsx` uses `navItems` from `src/web/lib/nav.ts` and `guard` from
+  `src/web/lib/session.ts`, no fixed item names or themes; change it if you rename those exports.
+- In every environment create the role `app_jobs` before the migrations (`docs/operations/rollen.md`, "Een rol toevoegen
+  aan een bestaande omgeving") and set `JOBS_DATABASE_URL` in the secrets of the host; without the role the migration
+  `20261126120000_app_jobs.sql` fails, without the variable or with a wrong URL the server does not start. Locally: add
+  `JOBS_DATABASE_URL=postgres://app_jobs:app_jobs@127.0.0.1:54322/app` (with your own PG port) to `.env.local` and
+  recreate the database volume (`docker compose down -v`) or create the role by hand.
+- If you change an existing spec of the app (an AC or a heading), fill in the missing headings with content or "n/a —
+  reason"; unchanged specs stay as they are.
+- In the build PR remove `(nieuw)` after the `Toets:` path of every AC that is built, and let the path point to the test
+  file that names the id.
+- If your own ConfirmDialog passes an error as `<Notice>` in children, replace it with `error={mutation.error}`;
+  otherwise the error shows twice. A `reset()` on close may stay, but is no longer needed.
+- A bare router `<Link>` in a feature of the app can be replaced by `TextLink` from `src/web/ui/index.ts` with `href`
+  instead of `to`; a main action stays `Button asChild`.
+- A menu item in `src/web/lib/nav.ts` with a different permission than the guard of its route, or with an `href` without
+  a route, now makes `src/web/lib/nav-guard.test.tsx` fail: set the permission of the item equal to that of the guard.
+- An app with its own `createServices` takes over the second argument `deps: { readonly files?: FileService }` and puts
+  `deps.files` in `services.files`. If it ignores `deps`, every file route returns `STORAGE_UNAVAILABLE`, because
+  `buildApp` no longer replaces `services.files`. An app with the old parameter `files: FileService` fails the
+  typecheck.
+- If the app reads a variable with `readEnv` whose empty value means something (e.g. an empty string as a valid value),
+  it now arrives as `undefined`; give such a variable a real value or a `.default(…)` in `src/api/env.ts`.
+- Run `pnpm check:migrations` and `pnpm check:secdef` on your own migrations, and `pnpm test:db`. Your own schema, a FK
+  to the account without `on delete`, a duplicate policy name or a policy assert only in a comment or `pass()` now turns
+  red; fix it with a new migration or test (R-DB-07); your own schema needs an app ADR and a template change.
+- An app contract with GET or DELETE input outside `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()`
+  or `z.stringbool()` now throws on load: convert the field, for example `z.number()` to `z.coerce.number()`,
+  `z.boolean()` or `z.coerce.boolean()` to `z.stringbool()`, and drop `.nullable()`. A duplicate route, or one that
+  clashes with core, now throws at startup: move the route to its own path. `ctx.audit` in a GET handler no longer
+  compiles: make an audited read a POST route. Such routes did not work before either.
+- If your own script of the app calls `pnpm install`, let it call `node scripts/kit/pnpm-installeer.mjs --modus setup`
+  instead (with `--cloud` in a cloud container); the test of AC-5 in `test/scripts/pnpm-installeer.test.ts` allows only
+  that module in `scripts/`.
+- A light behaviour fix outside risk work no longer gets a separate tester: let the developer write the failing test
+  first.
+- Let only the agent `reviewer` do review; a review by an ad-hoc subagent no longer counts as review evidence.
+- A PR that adds an AC or changes its content ends that item with ``Toets: `<testbestand>` ``; without it `pnpm ratchet`
+  is red. Existing specs do not need to follow.
+- An open PR that closes a lesson with step Skill, path rule or `AGENTS.md` with `bewijs geen test: <reden>` turns red:
+  replace it with `bewijs baseline: …` with a scenario block or `bewijs geen baseline: <reden>`.
+- Take over `.claude/settings.json` with the four new rules in `sandbox.excludedCommands`. Lefthook and `pnpm pr:verify`
+  then run code from the worktree outside the sandbox, without asking first, also locally; the residual risk is in
+  ADR 0061.
+- If you use cloud sessions: in the field "Setup script" of the environment on claude.ai/code put the contents of
+  `scripts/cloud-omgeving.sh` instead of `bash scripts/cloud-setup.sh`, and choose that one environment for every repo
+  from the template (`docs/ENVIRONMENT.md`, "Opzetten"). Without cloud sessions nothing needs to happen.
+- Your own test that counts the exact number of buttons or alerts on a 5xx response with `requestId` sees in
+  `RouteError`, `AsyncView` and `Form` one more button ("Referentie kopiëren") and one more `role="status"` region (from
+  `CopyButton`); change the expected number. Otherwise an app has nothing to do.
+- The update brings a new migration (`20261127120000_files.sql`): run your migrations as with every update and
+  regenerate with `pnpm db:generate`. If your app does not use files, remove the feature in a migration of its own
+  (`public.files`, `app.file_deletions`, the trigger and their rows in `app.retention`) together with
+  `src/api/routes/files.ts`, `src/shared/contracts/files.ts`, `src/web/features/files/`,
+  `src/web/routes/_app/bestanden.tsx`, the menu item, the permissions and the error codes. Until part C is built, an app
+  does not use files in production (ADR 0060).
+- The update brings a new migration (`20261202120000_file_deletion_jobs.sql`): run your migrations and regenerate with
   `pnpm db:generate`.
-- `jobs` in je `runServer`-aanroep mag nu ook een functie zijn: `jobs: ({ files }) => appJobs({ files })` (zie
-  `src/api/server.ts`). Een lijst blijft werken. Neem `src/api/jobs/` over, of voeg `filesDeleteBlobsJob` aan je eigen lijst toe;
-  zonder die taak blijven verwijderde objecten in de opslag staan.
-- Zet een app-foutcode in een spec op HTTP 409. Een andere status vraagt een core-wijziging, en core is in een app dicht.
-  Bestaat er al een spec met een afwijkende status, dan is `pnpm ratchet` rood: zet de status op 409 of leg de afwijking
-  voor aan de eigenaar.
-- Een resource die eerder met `pnpm new:resource` is gemaakt, valideert `:id` nog alleen op lengte. Zet de invoer van PATCH
-  en DELETE in het contract over op `z.uuid().pipe(<Naam>Id)`, zoals `scripts/kit/templates/contract.ts.tmpl` nu doet.
-- Heeft de app data met persoonsgegevens zonder foreign key naar `better_auth."user"`, registreer dan een verwijderaar met
-  `defineEraser` in `privacy.erasers` (`src/api/privacy.ts`; `docs/gouden-pad.md`, "Eigen data in de export en bij
-  verwijderen"). Data met een foreign key verdwijnt via de cascade en vraagt geen verwijderaar.
-- Heeft de app eigen tabellen met persoonsgegevens, registreer dan per tabel een exporter met `defineExporter` die
-  expliciet op het gebruikers-ID filtert, en zet hem in de lijst `privacy.exporters` (voorbeeld `src/api/privacy.ts`,
-  `docs/gouden-pad.md`, "Eigen data in de export"). Zonder eigen exporter bevat de export alleen de kern en de bestanden.
-- Geeft de app een eigen `privacy` mee aan `buildApp` of `createApp`, neem dan de exporter `bestanden` op als de app
-  `public.files` gebruikt.
-- Draai `pnpm lint` en `pnpm ratchet`: een schermroute zonder `beforeLoad: guard('<permissie>')`, een eigen `createRoute`,
-  apparaatdetectie of een store-library in de web-zone, en een pgTAP-test zonder `set search_path = tap, public` of met
-  `select plan(n)` na de eerste `set local role` worden nu rood. Pas de code aan; er is geen onderdrukking voor.
-- `Toaster` is geen export meer; verwijder een eigen `<Toaster />` (de typecheck wijst hem aan).
-- Zet `<ShellSessionProvider>` (uit `#core/web/ui/shell-frame.tsx`) om de `RouterProvider` in `src/web/main.tsx`, zoals in de template; zonder
-  provider gaat de focus alleen bij een routewissel binnen één schil naar de `h1`.
-- Heeft de app een eigen rol, zet die dan in `PERMISSIE_ORACLE['app.use']` en bij elke permissie die de rol krijgt, en een
-  beheerrol ook in `MFA_ROLLEN` (`test/security/fixtures.ts`). Tot dan zijn de tests op `appUseVerschil` en `beheerVerschil`
-  rood, en `A(rol)`/`B(rol)` gooien voor een rol buiten het register.
-- Neem `pnpm-lock.yaml` en `pnpm-workspace.yaml` over en draai `pnpm install --frozen-lockfile`.
-- Draait de app de gates in een kloon zonder `origin/main` of met een ondiepe geschiedenis, dan zijn ze na de update rood:
-  haal `origin/main` op (`git fetch origin main`) of gebruik in CI `fetch-depth: 0`.
-- Niets te doen. `GATE_WEINIG_GEHEUGEN=0` zet de parallelle planning ook onder last weer aan.
-- Niets te doen.
-- Neem in `package.json` de scripts `lint` en `lint:prune` over als
-  `node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . …`. De vlag staat op `node` en niet in
-  `NODE_OPTIONS`, zodat hij alleen voor ESLint geldt en de `NODE_OPTIONS` van de gebruiker blijft staan.
-- Pas voor bestaande eigenaarslijsten met `q` de voorbeelden in `test/security/resources.ts` aan. Zet het doorzochte veld
-  als eerste niet-lege tekstwaarde in `sample.create` en `sample.createTweede`. Gebruik in `create` geen `%` of `_` en
-  neem in `createTweede` beide tekens op. De rest van elk voorbeeld moet geldig blijven voor de aanmaakroute.
-- Noemt `docs/operations/` of een ander bindend document in de app een `pnpm`-script dat niet in `package.json` staat, dan
-  is `pnpm ratchet` na de update rood: verbeter de naam of haal `pnpm` voor een vervallen script weg.
-- Een app-PR met een nieuwe of gewijzigde specstatus merget voortaan de eigenaar, ook zonder ander eigenaarpad.
+- `jobs` in your `runServer` call may now also be a function: `jobs: ({ files }) => appJobs({ files })` (see
+  `src/api/server.ts`). A list keeps working. Take over `src/api/jobs/`, or add `filesDeleteBlobsJob` to your own list;
+  without that job deleted objects stay in the storage.
+- Put an app error code in a spec on HTTP 409. Another status needs a core change, and core is closed in an app. If a
+  spec with a different status already exists, `pnpm ratchet` is red: set the status to 409 or put the deviation to the
+  owner.
+- A resource that was made earlier with `pnpm new:resource` still validates `:id` only on length. Switch the input of
+  PATCH and DELETE in the contract to `z.uuid().pipe(<Naam>Id)`, as `scripts/kit/templates/contract.ts.tmpl` now does.
+- If the app has data with personal data without a foreign key to `better_auth."user"`, register an eraser with
+  `defineEraser` in `privacy.erasers` (`src/api/privacy.ts`; `docs/gouden-pad.md`, "Own data in the export and on
+  deletion"). Data with a foreign key disappears through the cascade and needs no eraser.
+- If the app has its own tables with personal data, register per table an exporter with `defineExporter` that filters
+  explicitly on the user ID, and put it in the list `privacy.exporters` (example `src/api/privacy.ts`,
+  `docs/gouden-pad.md`, "Own data in the export and on deletion"). Without your own exporter the export contains only
+  the core and the files.
+- If the app passes its own `privacy` to `buildApp` or `createApp`, include the exporter `bestanden` if the app uses
+  `public.files`.
+- Run `pnpm lint` and `pnpm ratchet`: a screen route without `beforeLoad: guard('<permissie>')`, your own `createRoute`,
+  device detection or a store library in the web zone, and a pgTAP test without `set search_path = tap, public` or with
+  `select plan(n)` after the first `set local role` now turn red. Change the code; there is no suppression for it.
+- `Toaster` is no longer an export; remove your own `<Toaster />` (the typecheck points it out).
+- Put `<ShellSessionProvider>` (from `#core/web/ui/shell-frame.tsx`) around the `RouterProvider` in `src/web/main.tsx`,
+  as in the template; without the provider the focus goes to the `h1` only on a route change within one shell.
+- If the app has its own role, put it in `PERMISSIE_ORACLE['app.use']` and with every permission the role gets, and an
+  admin role also in `MFA_ROLLEN` (`test/security/fixtures.ts`). Until then the tests on `appUseVerschil` and
+  `beheerVerschil` are red, and `A(rol)`/`B(rol)` throw for a role outside the registry.
+- Take over `pnpm-lock.yaml` and `pnpm-workspace.yaml` and run `pnpm install --frozen-lockfile`.
+- If the app runs the gates in a clone without `origin/main` or with a shallow history, they are red after the update:
+  fetch `origin/main` (`git fetch origin main`) or use `fetch-depth: 0` in CI.
+- Nothing to do. `GATE_WEINIG_GEHEUGEN=0` turns the parallel scheduling back on under load as well.
+- Nothing to do.
+- In `package.json` take over the scripts `lint` and `lint:prune` as
+  `node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js . …`. The flag is on `node` and not in
+  `NODE_OPTIONS`, so that it applies only to ESLint and the `NODE_OPTIONS` of the user stay in place.
+- For existing owner lists with `q`, change the samples in `test/security/resources.ts`. Put the searched field as the
+  first non-empty text value in `sample.create` and `sample.createTweede`. Do not use `%` or `_` in `create` and include
+  both characters in `createTweede`. The rest of each sample must stay valid for the create route.
+- If `docs/operations/` or another binding document in the app names a `pnpm` script that is not in `package.json`,
+  `pnpm ratchet` is red after the update: fix the name or remove `pnpm` before a withdrawn script.
+- An app PR with a new or changed spec status is from now on merged by the owner, even without another owner path.
 
 ## [0.2.0] - 2026-11-18
 
-### Toegevoegd
+### Added
 
-- Templaterelease als eenheid van een update (spec `template-release`, ADR 0094; herziet ADR 0040 punt 1 en ADR 0059 punt 5):
-  een app merget een getagde release `template-v<x.y.z>` in plaats van `template/main` ("Een template-update binnenhalen" in
-  `docs/nieuwe-app.md`). `pnpm template:status` (`scripts/kit/template-status.mjs`) leest zonder netwerk en zonder iets te
-  schrijven de lokale refs en meldt in een app haar versie, de nieuwste release, elke openstaande release met haar notities,
-  een release zonder lokale tag en templatecommits buiten een release; in de template de versie, of de tag er is en hoeveel
-  fragmenten wachten. Een template-PR zet haar wijziging als fragment in `docs/template-changelog.d/`; `check-docs` regel 15
-  toetst de vorm (`docs:changelog-fragment:<bestand>`), `check:docs-drift` waarschuwt in de template als een wijziging buiten
-  `docs/` en `test/` geen fragment heeft, en `pnpm template:release <x.y.z> [--datum JJJJ-MM-DD]`
-  (`scripts/kit/template-release.mjs`) voegt de fragmenten samen tot een release (minor bij een "Bij een update"-notitie,
-  anders patch) zonder te committen of te taggen. De sectie `[Unreleased]` blijft leeg
-  (`test/scripts/template-changelog-unreleased.test.ts`). Wat verandert voor een app: zie "Bij een update" van deze release.
-- Setupscript `scripts/kit/nieuwe-app.mjs` (spec `nieuwe-app-script`, bouwstap 1; leerpunten #561 en #571): de
-  deelcommando's `preflight`, `koppel`, `poorten [--env]` en `db-bewijs` voeren de deterministische stappen van
-  `docs/nieuwe-app.md` uit (4.2, 5.1, 7.1, 8), melden per stap ✓, · of ✗ met herstel en schrijven
-  `.template/nieuwe-app-<deelcommando>.json`. `scripts/doctor.sh` controleert ook de samenhang van de poorten in `.env.local`
-  en schrijft `.template/doctor-<full|machine>.json`; `scripts/bootstrap.sh` schrijft `.template/bootstrap.json`;
-  `pnpm dev` stopt vóór compose als `API_PORT` of `WEB_PORT` bezet is. `.env.example` noemt nu `API_PORT=8787` en
-  `WEB_PORT=5173`. De naslagsecties "Naslag: dagelijks werken", "Eigen agentinstructies van de app" en "Een eigen beschermd
-  pad" staan in `docs/app-naslag.md`; in het playbook blijft per kop een verwijsregel. `pnpm leespad` meet het playbook als
-  soort `playbook` (streefwaarde 35 KB, een meting). `repo-instellingen` volgt in bouwstap 2. Wat verandert voor een app:
-  `.template/` is genegeerd door git; een `.env.local` waarin de poort van een URL niet bij zijn poortsleutel past, maakt
-  `scripts/doctor.sh` rood. Bij een update: niets verplicht; `API_PORT` en `WEB_PORT` mogen in een bestaande `.env.local`
-  ontbreken (dan gelden 8787 en 5173). Bij een conflict op `.env.example` of `.gitignore`: neem de regels van de template over.
-- Eigen agentinstructies van een app (spec `app-agentregels`, R-DOC-11): wat elke sessie over de app moet weten, staat als
-  feiten in `docs/app.md`, dat `CLAUDE.md` importeert (`@docs/app.md`). In de template is het een vaste stub (`APP_STUB` in
-  `scripts/kit/app-init.mjs`); `pnpm app:init` herschrijft hem met een skelet (`appAgentregels()`). `check-docs` regel 13
-  (`docs:app-md:<…>`) houdt de stub in de template gelijk en eist het bestand waar `CLAUDE.md` het importeert; `pnpm leespad`
-  telt het mee in de scenario's met `CLAUDE.md` en meet het als soort `app`. Wat verandert voor een app: `CLAUDE.md`,
-  `AGENTS.md` en `.claude/` blijven van de template, en een wijziging van `docs/app.md` kan de hoofdsessie zelf mergen
-  (`docs/**`: schrijven vrij, besluit agent). Bij een update: een bestaande app krijgt de stub; schrijf het skelet uit
-  `appAgentregels()` naar `docs/app.md` en vul het (zie "Eigen agentinstructies van de app" in `docs/nieuwe-app.md`). Bij een
-  later conflict op `docs/app.md`: houd de versie van de app.
-- `pnpm pr:resolve <nummer>` (ADR 0098, spec `botgesprekken-sluiten`): de hoofdsessie sluit vóór `pnpm pr:merge` een
-  reviewgesprek dat een bot opende, dat na de laatste botopmerking door een mens met schrijfrecht beantwoord is en dat GitHub
-  als verouderd meldt (`gesprekRedenen` en `sluitGesprekken` in `scripts/kit/pr-resolve.mjs`). Dezelfde modus, padtoets en
-  ankertoets als het mergescript: op een PR met een beschermd pad sluit het niets. Het rolhek laat alleen precies die vorm
-  door, alleen voor de hoofdsessie, en weigert voor elke rol een reviewopmerking wijzigen of wissen via `gh api` en de
-  mutatie `minimizeComment` (`rails/hooks/lib/rolhek.mjs`). Wat verandert voor een app: een vrije PR met een verwerkte en
-  beantwoorde botbevinding komt zonder klik van de eigenaar op `main`; elk ander gesprek sluit de eigenaar. Wat de eigenaar
-  moet doen: niets; `.claude/settings.json` krijgt `Bash(pnpm pr:resolve *)` in `ask` en `pnpm pr:resolve *` in `excludedCommands`, en het rolhek
-  kent het commando pas in een sessie waarvan het anker de merge bevat. Bij een conflict in `.claude/settings.json` of
-  `.github/CODEOWNERS`: neem de versie van de template en genereer `CODEOWNERS` opnieuw (`node scripts/kit/codeowners.mjs
+- Template release as the unit of an update (spec `template-release`, ADR 0094; revises ADR 0040 point 1 and ADR 0059
+  point 5): an app merges a tagged release `template-v<x.y.z>` instead of `template/main` ("Een template-update
+  binnenhalen" in `docs/nieuwe-app.md`). `pnpm template:status` (`scripts/kit/template-status.mjs`) reads the local refs
+  without network and without writing anything, and in an app reports its version, the newest release, every pending
+  release with its notes, a release without a local tag and template commits outside a release; in the template the
+  version, whether the tag exists and how many fragments are waiting. A template PR puts its change as a fragment in
+  `docs/template-changelog.d/`; `check-docs` rule 15 checks the form (`docs:changelog-fragment:<bestand>`),
+  `check:docs-drift` warns in the template when a change outside `docs/` and `test/` has no fragment, and
+  `pnpm template:release <x.y.z> [--datum JJJJ-MM-DD]` (`scripts/kit/template-release.mjs`) merges the fragments into a
+  release (minor with a "Bij een update" note, otherwise patch) without committing or tagging. The section
+  `[Unreleased]` stays empty (`test/scripts/template-changelog-unreleased.test.ts`). What changes for an app: see "When
+  updating" of this release.
+- Setup script `scripts/kit/nieuwe-app.mjs` (spec `nieuwe-app-script`, build step 1; lessons #561 and #571): the
+  subcommands `preflight`, `koppel`, `poorten [--env]` and `db-bewijs` carry out the deterministic steps of
+  `docs/nieuwe-app.md` (4.2, 5.1, 7.1, 8), report per step ✓, · or ✗ with a fix and write
+  `.template/nieuwe-app-<deelcommando>.json`. `scripts/doctor.sh` also checks the consistency of the ports in
+  `.env.local` and writes `.template/doctor-<full|machine>.json`; `scripts/bootstrap.sh` writes
+  `.template/bootstrap.json`; `pnpm dev` stops before compose when `API_PORT` or `WEB_PORT` is taken. `.env.example` now
+  names `API_PORT=8787` and `WEB_PORT=5173`. The reference sections "Naslag: dagelijks werken", "Eigen agentinstructies
+  van de app" and "Een eigen beschermd pad" are in `docs/app-naslag.md`; the playbook keeps a pointer line per heading.
+  `pnpm leespad` measures the playbook as kind `playbook` (target 35 KB, a measurement). `repo-instellingen` follows in
+  build step 2. What changes for an app: `.template/` is ignored by git; a `.env.local` in which the port of a URL does
+  not match its port key makes `scripts/doctor.sh` red. When updating: nothing mandatory; `API_PORT` and `WEB_PORT` may
+  be missing from an existing `.env.local` (then 8787 and 5173 apply). On a conflict on `.env.example` or `.gitignore`:
+  take over the lines of the template.
+- Own agent instructions of an app (spec `app-agentregels`, R-DOC-11): what every session must know about the app is
+  written as facts in `docs/app.md`, which `CLAUDE.md` imports (`@docs/app.md`). In the template it is a fixed stub
+  (`APP_STUB` in `scripts/kit/app-init.mjs`); `pnpm app:init` rewrites it with a skeleton (`appAgentregels()`).
+  `check-docs` rule 13 (`docs:app-md:<…>`) keeps the stub in the template unchanged and requires the file where
+  `CLAUDE.md` imports it; `pnpm leespad` counts it in the scenarios with `CLAUDE.md` and measures it as kind `app`. What
+  changes for an app: `CLAUDE.md`, `AGENTS.md` and `.claude/` stay with the template, and the main session can merge a
+  change of `docs/app.md` itself (`docs/**`: writing free, decision agent). When updating: an existing app gets the
+  stub; write the skeleton from `appAgentregels()` to `docs/app.md` and fill it (see "Eigen agentinstructies van de app"
+  in `docs/nieuwe-app.md`). On a later conflict on `docs/app.md`: keep the version of the app.
+- `pnpm pr:resolve <nummer>` (ADR 0098, spec `botgesprekken-sluiten`): before `pnpm pr:merge` the main session closes a
+  review thread that a bot opened, that a human with write access answered after the last bot comment and that GitHub
+  reports as outdated (`gesprekRedenen` and `sluitGesprekken` in `scripts/kit/pr-resolve.mjs`). The same mode, path
+  check and anchor check as the merge script: on a PR with a protected path it closes nothing. The role gate lets only
+  exactly that form through, only for the main session, and for every role refuses editing or deleting a review comment
+  via `gh api` and the mutation `minimizeComment` (`rails/hooks/lib/rolhek.mjs`). What changes for an app: a free PR
+  with a handled and answered bot finding reaches `main` without a click by the owner; the owner closes every other
+  thread. What the owner must do: nothing; `.claude/settings.json` gets `Bash(pnpm pr:resolve *)` in `ask` and
+  `pnpm pr:resolve *` in `excludedCommands`, and the role gate knows the command only in a session whose anchor contains
+  the merge. On a conflict in `.claude/settings.json` or `.github/CODEOWNERS`: take the version of the template and
+  regenerate `CODEOWNERS` (`node scripts/kit/codeowners.mjs
   --schrijf`).
 
-### Gewijzigd
+### Changed
 
-- De AC-dekking van `check-docs` (regel 6) is streng: een AC van een gebouwde spec is alleen gedekt door een testbestand met
-  `<specnaam>/AC-n` of `<namespace>/AC-n` (`dekt` in `scripts/kit/check-docs.mjs`). Een los `AC-n` met de specnaam ergens
-  in hetzelfde bestand telt niet meer; dat gaf schijndekking door tests van een andere spec. Besluit eigenaar, 2026-11-19.
-  Wat verandert voor een app: zet bij een update in elke test die een AC toetst het voorvoegsel (`accounts/AC-3` in plaats
-  van `AC-3`); `pnpm check:docs` noemt elke AC zonder zo'n test (`docs:ac:<spec>:<AC-n>`).
-- De herzieningsregel van een herschreven ADR is `Herzien: JJJJ-MM-DD: wat`, zonder PR-nummer (ADR 0097, R-CI-05); een
-  nummer `(#NNN)` na de datum mag nog, dus bestaande regels blijven geldig. Het rolhek telt beide vormen als geldige
-  herzieningsregel (`HERZIEN` in `rails/hooks/lib/document-state.mjs`, `test/rails/document-state-herzien-zonder-nummer.test.ts`).
-  Bij een update: niets om te zetten.
-- De agent werkt onder het account van de eigenaar en `pnpm pr:merge` beslist op de padtabel wie samenvoegt (ADR 0093, spec
-  `agent-samenvoegen`). Het mergescript leest de bestanden van de PR en de padtabel op de kop van `main` (met
-  `.claude/gates.app.json` als dat er is) en weigert met `raakt een beschermd pad (…): de eigenaar voegt samen` of, bij een
-  onleesbare lijst of padtabel, `… niet te lezen: de eigenaar voegt samen` (`beschermdPad` en `beoordeelMerge` in
-  `scripts/kit/pr-merge.mjs`, `test/scripts/pr-merge-samenvoegen.test.ts`); de grenscontrole op de ruleset en `CODEOWNERS`
-  (templateregime AC-14, nooit uitgebracht) is weg. `scripts/github-ruleset.sh` zet `require_code_owner_review` op `false` en
-  een lege `bypass_actors`, kent `--bypass-beheerder` niet meer en vraagt geen fouten in `CODEOWNERS` meer op. Het tokenscript
-  voor de GitHub App (`scripts/kit/agent-token.mjs`, spec `agent-token`, nooit uitgebracht) is verwijderd. Wat verandert voor
-  een app: geen GitHub App of token nodig; draai `scripts/github-ruleset.sh <owner>/<repo>` opnieuw, zodat de review van een
-  code-eigenaar en een eventuele bypass uit de ruleset gaan. In een app is beschermd: besluit `besluit-pr`, schrijven
-  `voorReview` of hoger, een migratie, `src/core/**` en `docs/template/**`; tests, specs, de roadmap en gewone app-code voegt
-  de hoofdsessie samen bij groene checks. Zonder ruleset toetst het script de checks zelf: een vangnet, geen grens.
-- "Een template-update binnenhalen" in `docs/nieuwe-app.md` (stap 4 en de rij `check-core`) zet `src/core/` en
-  `docs/template/` terug vóór de merge-commit met `git checkout --no-overlay template-v<x.y.z> -- src/core docs/template`, of
-  daarna met `git commit --amend` op de merge-commit; de oude herstelstap, een losse commit na de merge, weigert
-  `check-core` zelf (`test/scripts/update-herstel-check-core.test.ts`). Wat verandert voor een app: `check-core` niet; wie
-  bij een update `check-core` rood krijgt, herstelt in de merge-commit, of maakt de branch opnieuw vanaf stap 3.
-- `check-docs` regel 14 (leerpunt #738): een gebouwde spec in `docs/specs/` of `docs/template/specs/` noemt tussen backticks
-  geen repopad onder `src/`, `scripts/`, `rails/`, `test/`, `e2e/`, `db/`, `deploy/`, `.claude/` of `.github/` (met extensie)
-  dat niet bestaat, tenzij er direct `(vervallen)`, `(nieuw)` of `(voorbeeld)` achter staat; een nieuwe AC met
-  `(nog niet gebouwd)` achter het id (R-WERK-07) mag een nieuw pad noemen, en het optionele app-bestand
-  `.claude/gates.app.json` (spec `app-padtabel`) telt niet als dood pad (`scripts/kit/check-docs.mjs`). Bestaande treffers
-  staan in `.kit/baseline.json`; een nieuwe is rood in de ratchet. Wat verandert voor een app: wie een bestand schrapt of
-  hernoemt dat een gebouwde spec noemt, zet `(vervallen)` erachter in dezelfde PR.
-- `bewijsPlan` uit `scripts/kit/leerpunt.mjs` geeft geen veld `zonderTest` meer (leerpunt #737): niets buiten de tests las het.
-- Unit-tests met git-fixtures hangen niet meer af van de gitconfig van de machine (leerpunt #755): `test/setup/git-env.ts`
-  zet `GIT_CONFIG_GLOBAL=/dev/null` en `GIT_CONFIG_NOSYSTEM=1` en een vaste testidentiteit (`GIT_AUTHOR_*`/`GIT_COMMITTER_*`,
-  alleen als die nog niet gezet zijn), zodat bv. `commit.gpgsign=true` een fixture-commit niet meer breekt
-  (`test/setup/git-global-config.test.ts`). Een test die een eigen globale config nodig heeft, zet `GIT_CONFIG_GLOBAL` zelf.
-  Wat verandert voor een app: niets, tenzij een eigen test op de globale gitconfig of de machine-identiteit leunde.
-- De meting telt geen bevindingen van een externe reviewdienst meer (spec `agent-merge-niet-kritiek`, OV-1):
-  `pnpm meting --pr-tabel` heeft geen rij en geen JSON-veld `codexBevindingen` meer, in `pnpm meting --trend` ontbreekt de
-  maat `codex` (tekst en `trend.maten`) en de trend roept geen `gh api …/comments` meer aan (`scripts/kit/meting.mjs`,
-  `scripts/kit/meting-trend.mjs`, `test/rails/meting-zonder-externe-review.test.ts`). Wat verandert voor een app: niets,
-  tenzij een eigen script die velden leest.
-- De productieserver zet de beveiligingsheaders van de SPA (CSP, HSTS, nosniff, Referrer-Policy) nu ook op de 404 van een
-  geweigerd pad (verborgen bestand, symlink naar buiten de build); die kreeg ze eerder niet (`src/core/api/http/web.ts`,
-  `src/core/api/http/web-weigering-headers.test.ts`). Wat verandert voor een app: niets, behalve meer headers op die 404.
-- `node scripts/kit/check-docs.mjs` los gedraaid geeft geen stil groen meer (leerpunt #693): het script vergelijkt niet met
-  `.kit/baseline.json` en eindigt nu met exit 1 en een verwijzing naar `pnpm ratchet`, de enige gate voor check-docs
-  (`scripts/kit/check-docs.mjs`, `test/scripts/check-docs-los.test.ts`). Wat verandert voor een app: niets, tenzij een eigen
-  script `check-docs.mjs` direct aanroept; gebruik dan `pnpm ratchet`.
-- `node scripts/kit/conflictmarkers.mjs`, `depcruise.mjs` en `onderdrukkingen.mjs` los gedraaid geven evenmin stil groen
-  (leerpunt #752): ze eindigen met exit 1 en een melding met hun naam en een verwijzing naar `pnpm ratchet`; geïmporteerd
-  door de ratchet blijven ze stil met dezelfde exports (`test/scripts/ratchet-modules-los.test.ts`). Wat verandert voor een
-  app: niets, tenzij een eigen script een van deze bestanden direct aanroept; gebruik dan `pnpm ratchet`.
-- Eigen beschermde paden van een app (spec `app-padtabel`): een app zet eigen rijen in het optionele bestand
-  `.claude/gates.app.json` (`{ "$comment"?, "paden": { … } }`), niet in `.claude/gates.json`. Rolhek, `check-docs`,
-  `scripts/kit/codeowners.mjs` en `feiten.mjs pad` voegen het samen met de padtabel van de template
-  (`samengevoegd` in `rails/hooks/lib/padtabel.mjs`): alleen toevoegen of aanscherpen, per kolom de strengste, een onleesbare
-  rij telt als het strengste. Het bestand is een achtste vloerpad (altijdVragen, besluit-pr); de kop van `.github/CODEOWNERS`
-  noemt het. Wat verandert voor een app: zonder app-bestand niets, behalve dat `.github/CODEOWNERS` na de update een andere
-  kop en een regel voor `.claude/gates.app.json` heeft. Bij een update: bij een conflict in `.github/CODEOWNERS` of
-  `docs:spiegel:codeowners` genereer je het bestand opnieuw met `node scripts/kit/codeowners.mjs --schrijf`; een eigen rij
-  in `.claude/gates.json` verplaats je naar `.claude/gates.app.json` (zie "Een eigen beschermd pad" in `docs/nieuwe-app.md`).
+- The AC coverage of `check-docs` (rule 6) is strict: an AC of a built spec is covered only by a test file with
+  `<specnaam>/AC-n` or `<namespace>/AC-n` (`dekt` in `scripts/kit/check-docs.mjs`). A bare `AC-n` with the spec name
+  somewhere in the same file no longer counts; that gave false coverage through tests of another spec. Owner decision,
+  2026-11-19. What changes for an app: when updating, put the prefix in every test that checks an AC (`accounts/AC-3`
+  instead of `AC-3`); `pnpm check:docs` names every AC without such a test (`docs:ac:<spec>:<AC-n>`).
+- The revision line of a rewritten ADR is `Herzien: JJJJ-MM-DD: wat`, without a PR number (ADR 0097, R-CI-05); a number
+  `(#NNN)` after the date is still allowed, so existing lines stay valid. The role gate counts both forms as a valid
+  revision line (`HERZIEN` in `rails/hooks/lib/document-state.mjs`,
+  `test/rails/document-state-herzien-zonder-nummer.test.ts`). When updating: nothing to convert.
+- The agent works under the owner's account and `pnpm pr:merge` decides on the path table who merges (ADR 0093, spec
+  `agent-samenvoegen`). The merge script reads the files of the PR and the path table at the head of `main` (with
+  `.claude/gates.app.json` if it exists) and refuses with `raakt een beschermd pad (…): de eigenaar voegt samen` or,
+  with an unreadable list or path table, `… niet te lezen: de eigenaar voegt samen` (`beschermdPad` and `beoordeelMerge`
+  in `scripts/kit/pr-merge.mjs`, `test/scripts/pr-merge-samenvoegen.test.ts`); the boundary check on the ruleset and
+  `CODEOWNERS` (template regime AC-14, never released) is gone. `scripts/github-ruleset.sh` sets
+  `require_code_owner_review` to `false` and an empty `bypass_actors`, no longer knows `--bypass-beheerder` and no
+  longer asks for errors in `CODEOWNERS`. The token script for the GitHub App (`scripts/kit/agent-token.mjs`, spec
+  `agent-token`, never released) is removed. What changes for an app: no GitHub App or token needed; run
+  `scripts/github-ruleset.sh <owner>/<repo>` again, so that the review of a code owner and any bypass leave the ruleset.
+  In an app these are protected: decision `besluit-pr`, writing `voorReview` or higher, a migration, `src/core/**` and
+  `docs/template/**`; tests, specs, the roadmap and ordinary app code are merged by the main session on green checks.
+  Without a ruleset the script checks the checks itself: a safety net, not a boundary.
+- "Een template-update binnenhalen" in `docs/nieuwe-app.md` (step 4 and the row `check-core`) restores `src/core/` and
+  `docs/template/` before the merge commit with `git checkout --no-overlay template-v<x.y.z> -- src/core docs/template`,
+  or afterwards with `git commit --amend` on the merge commit; the old repair step, a separate commit after the merge,
+  is refused by `check-core` itself (`test/scripts/update-herstel-check-core.test.ts`). What changes for an app: not
+  `check-core`; whoever gets `check-core` red on an update repairs in the merge commit, or makes the branch again from
+  step 3.
+- `check-docs` rule 14 (lesson #738): a built spec in `docs/specs/` or `docs/template/specs/` names, between backticks,
+  no repo path under `src/`, `scripts/`, `rails/`, `test/`, `e2e/`, `db/`, `deploy/`, `.claude/` or `.github/` (with
+  extension) that does not exist, unless `(vervallen)`, `(nieuw)` or `(voorbeeld)` follows directly; a new AC with
+  `(nog niet gebouwd)` after the id (R-WORK-07) may name a new path, and the optional app file `.claude/gates.app.json`
+  (spec `app-padtabel`) does not count as a dead path (`scripts/kit/check-docs.mjs`). Existing hits are in
+  `.kit/baseline.json`; a new one is red in the ratchet. What changes for an app: whoever deletes or renames a file that
+  a built spec names puts `(vervallen)` after it in the same PR.
+- `bewijsPlan` from `scripts/kit/leerpunt.mjs` no longer returns a field `zonderTest` (lesson #737): nothing outside the
+  tests read it.
+- Unit tests with git fixtures no longer depend on the git config of the machine (lesson #755): `test/setup/git-env.ts`
+  sets `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_NOSYSTEM=1` and a fixed test identity
+  (`GIT_AUTHOR_*`/`GIT_COMMITTER_*`, only if they are not set yet), so that e.g. `commit.gpgsign=true` no longer breaks
+  a fixture commit (`test/setup/git-global-config.test.ts`). A test that needs its own global config sets
+  `GIT_CONFIG_GLOBAL` itself. What changes for an app: nothing, unless your own test relied on the global git config or
+  the machine identity.
+- The metrics no longer count findings of an external review service (spec `agent-merge-niet-kritiek`, OV-1):
+  `pnpm meting --pr-tabel` no longer has a row or JSON field `codexBevindingen`, `pnpm meting --trend` lacks the measure
+  `codex` (text and `trend.maten`) and the trend no longer calls `gh api …/comments` (`scripts/kit/meting.mjs`,
+  `scripts/kit/meting-trend.mjs`, `test/rails/meting-zonder-externe-review.test.ts`). What changes for an app: nothing,
+  unless your own script reads those fields.
+- The production server now also sets the security headers of the SPA (CSP, HSTS, nosniff, Referrer-Policy) on the 404
+  of a refused path (hidden file, symlink to outside the build); before, it did not get them
+  (`src/core/api/http/web.ts`, `src/core/api/http/web-weigering-headers.test.ts`). What changes for an app: nothing,
+  except more headers on that 404.
+- `node scripts/kit/check-docs.mjs` run on its own no longer gives a silent green (lesson #693): the script does not
+  compare with `.kit/baseline.json` and now ends with exit 1 and a pointer to `pnpm ratchet`, the only gate for
+  check-docs (`scripts/kit/check-docs.mjs`, `test/scripts/check-docs-los.test.ts`). What changes for an app: nothing,
+  unless your own script calls `check-docs.mjs` directly; then use `pnpm ratchet`.
+- `node scripts/kit/conflictmarkers.mjs`, `depcruise.mjs` and `onderdrukkingen.mjs` run on their own no longer give a
+  silent green either (lesson #752): they end with exit 1 and a message with their name and a pointer to `pnpm ratchet`;
+  imported by the ratchet they stay silent with the same exports (`test/scripts/ratchet-modules-los.test.ts`). What
+  changes for an app: nothing, unless your own script calls one of these files directly; then use `pnpm ratchet`.
+- Own protected paths of an app (spec `app-padtabel`): an app puts its own rows in the optional file
+  `.claude/gates.app.json` (`{ "$comment"?, "paden": { … } }`), not in `.claude/gates.json`. The role gate,
+  `check-docs`, `scripts/kit/codeowners.mjs` and `feiten.mjs pad` merge it with the path table of the template
+  (`samengevoegd` in `rails/hooks/lib/padtabel.mjs`): only adding or tightening, per column the strictest, an unreadable
+  row counts as the strictest. The file is an eighth floor path (altijdVragen, besluit-pr); the header of
+  `.github/CODEOWNERS` names it. What changes for an app: without an app file nothing, except that `.github/CODEOWNERS`
+  has a different header and a line for `.claude/gates.app.json` after the update. When updating: on a conflict in
+  `.github/CODEOWNERS` or `docs:spiegel:codeowners` you regenerate the file with
+  `node scripts/kit/codeowners.mjs --schrijf`; you move your own row in `.claude/gates.json` to `.claude/gates.app.json`
+  (see "Een eigen beschermd pad" in `docs/nieuwe-app.md`).
 
-- De template-repo uit de configuratie (spec `template-repo`): welke repository de template is, staat op één plek,
-  `"template": { "repository": "<owner>/<repo>" }` in `.claude/gates.json`, in de template en in een app (`pnpm app:init` laat
-  die regel staan en haalt alleen de onderhoud-regel met dezelfde repo weg). Daaruit lezen het rolhek (het doel van een
-  leerpunt; de parser `templateVan` staat in `rails/hooks/lib/padtabel.mjs`), `check-core` (de fetch-URL, `scripts/kit/check-core.mjs`
-  `templateUrl`), `check:migrations` (uit `origin/main:.claude/gates.json`), de UI-akkoordtoets in
-  `rails/hooks/lib/built-evidence.mjs` (uit de vertrouwde bron) en `app:init` (herkomstregel in de README). De constanten
-  `TEMPLATE_REPOSITORY` en `TEMPLATE_URL` en de ongebruikte `functionalUiReason` vervallen. `check-docs` eist de sleutel en
-  dat `onderhoud.repository`, als hij er is, gelijk is (`docs:gates:template`, `docs:gates:template-onderhoud`). Een fork past
-  `template.repository` en de leerpunt-allow-regel in `.claude/settings.json` aan. Bij een update: een app van vóór deze versie
-  heeft de sleutel nog niet; voeg eerst in een eigen PR `"template": { "repository": "BramLambertJansen/template" }` toe aan
-  `.claude/gates.json` (op een eigen regel, niet naast de onderhoud-regel), anders zijn het leerpunt (ask), `check-core` en,
-  met een oudere templatemigratie, `check:migrations` rood.
+- The template repo from the configuration (spec `template-repo`): which repository is the template is stated in one
+  place, `"template": { "repository": "<owner>/<repo>" }` in `.claude/gates.json`, in the template and in an app
+  (`pnpm app:init` keeps that line and only removes the maintenance line with the same repo). These read it: the role
+  gate (the target of a lesson; the parser `templateVan` is in `rails/hooks/lib/padtabel.mjs`), `check-core` (the fetch
+  URL, `scripts/kit/check-core.mjs` `templateUrl`), `check:migrations` (from `origin/main:.claude/gates.json`), the UI
+  approval test in `rails/hooks/lib/built-evidence.mjs` (from the trusted source) and `app:init` (origin line in the
+  README). The constants `TEMPLATE_REPOSITORY` and `TEMPLATE_URL` and the unused `functionalUiReason` are dropped.
+  `check-docs` requires the key and that `onderhoud.repository`, if present, is equal (`docs:gates:template`,
+  `docs:gates:template-onderhoud`). A fork adjusts `template.repository` and the lesson allow rule in
+  `.claude/settings.json`. When updating: an app from before this version does not have the key yet; first in its own
+  PR add `"template": { "repository": "BramLambertJansen/template" }` to `.claude/gates.json` (on its own line, not
+  next to the maintenance line), otherwise the lesson (ask), `check-core` and, with an older template migration,
+  `check:migrations` are red.
 
-- Securitysuite en generator volgen hetzelfde contract (spec `suite-volgt-contract`, leerpunten #656, #657, #681):
-  `defineListSearch` kent een optionele `pageSize` (de API-input krijgt dan `limit` van 1 t/m `pageSize`), en een lijst uit
-  `pnpm new:resource` geeft hem mee. De suite stuurt `limit: 1` alleen als het lijstcontract het kent en is anders rood met een
-  melding die `pageSize` noemt; `q` alleen als het contract `q` heeft. Op de database leidt de suite de update-proef af uit het
-  updaterecht van de app-rol: zonder updaterecht geen `sample.update` nodig (de update moet dan `42501` geven); een afwijkende
-  kolomnaam gaat in `sample.updateRij`. AC-5 met MFA accepteert alleen `200` of `404 NOT_FOUND`. `new:resource` drukt ook de
-  regels voor `PERMISSIE_ORACLE` (`test/security/fixtures.ts`) af. Bij een update: een eigen lijst zonder `limit` met
-  eigenaar-routes krijgt een `pageSize` in `defineListSearch` (of een eigen `limit`) en een handler die `input.limit` gebruikt;
-  een hand toegevoegd `limit` in een app-contract mag blijven; een `sample.update` die alleen bestond om de suite te laten
-  slagen, kan weg samen met het ongebruikte updaterecht.
+- Security suite and generator follow the same contract (spec `suite-volgt-contract`, lessons #656, #657, #681):
+  `defineListSearch` has an optional `pageSize` (the API input then gets `limit` from 1 up to and including `pageSize`),
+  and a list from `pnpm new:resource` passes it. The suite sends `limit: 1` only if the list contract knows it and is
+  otherwise red with a message that names `pageSize`; `q` only if the contract has `q`. On the database the suite
+  derives the update probe from the update grant of the app role: without an update grant no `sample.update` is needed
+  (the update must then give `42501`); a different column name goes in `sample.updateRij`. AC-5 with MFA accepts only
+  `200` or `404 NOT_FOUND`. `new:resource` also prints the lines for `PERMISSIE_ORACLE` (`test/security/fixtures.ts`).
+  When updating: an own list without `limit` with owner routes gets a `pageSize` in `defineListSearch` (or its own
+  `limit`) and a handler that uses `input.limit`; a hand-added `limit` in an app contract may stay; a `sample.update`
+  that only existed to make the suite pass can go, together with the unused update grant.
 
-- Volgorde van migraties en de procedure voor een template-update (spec `template-update`): `check:migrations` weigert een
-  toegevoegde migratie waarvan de versie niet later is dan de nieuwste migratie op het afsplitspunt met `origin/main`; geef de
-  eigen, nog niet gemergde migratie dan een nieuw tijdstempel. Op `main` zelf vergelijkt de check elke commit achteraf met zijn
-  eerste ouder; het herstel is daar een nieuwe migratie. In een app is een oudere migratie die met dezelfde naam en inhoud in
-  de template staat uitgezonderd (lokaal `refs/remotes/template/main`; ontbreekt die, dan haalt de check de template zelf op);
-  in de template bestaat de uitzondering niet (`scripts/kit/check-migrations.mjs`). Bij een update: volg de sectie "Een template-update binnenhalen" in `docs/nieuwe-app.md`, de enige
-  procedure, met per rode check (`check:migrations`, `check:snapshot`, `check-core`) wat te doen; een open branch met een eigen
-  migratie die ouder is dan een migratie op `main`, krijgt een nieuw tijdstempel.
-- De volgorde van een oudere templatemigratie wordt nu bewezen (spec `template-update`, AC-7): is een toegevoegde migratie
-  niet later dan de nieuwste bestaande, dan bouwt `check:snapshot` het schema een tweede keer op volgorde van binnenkomst
-  (`scripts/runner.sh gen-volgorde` zet dan alle toegevoegde migraties in de tijdelijke invoermap, nooit in de werkmap, in
-  hun versievolgorde achter de bestaande, zoals productie ze toepast; de namen geeft `scripts/kit/migratie-volgorde.mjs`) en moet die dump gelijk zijn aan de bouw op versievolgorde
-  (`scripts/check-snapshot.sh`). Verschilt het schema of faalt de tweede bouw, dan is de check rood met de namen van de
-  migraties. Zonder zo'n migratie draait de tweede bouw niet. Wat verandert voor een app: `check:snapshot` leest `origin/main`
-  (zoals `check:migrations`) en kan na een template-update rood worden op "volgorde van binnenkomst"; wat dan te doen staat in
-  de tabel bij "Een template-update binnenhalen" in `docs/nieuwe-app.md`.
-- Templateversie en eigen wijzigingenlijst (spec `release-versie`): de template heeft een versie in code, `TEMPLATE_VERSION` in
-  `src/core/shared/template-version.ts`, gelijk aan de nieuwste releasekop in dit bestand. De wijzigingen van de template staan
-  voortaan hier, in `docs/template-changelog.md`; `CHANGELOG.md` in de hoofdmap is van de app en bevat in de template alleen een
-  kop en een verwijzing. `pnpm app:init` schrijft `CHANGELOG.md` van de app opnieuw met `## [Unreleased]` en de regel
-  `- Gestart vanaf template v<versie> (<sha>).` en laat dit bestand ongemoeid; ontbreekt het versiebestand, dan stopt het script
-  bij het laden met een fout die het bestand noemt. Bij een update: de eerste update na deze wijziging geeft één keer een conflict op `CHANGELOG.md` (de template
-  vervangt het bestand, de app heeft het gewijzigd); houd de versie van de app. Daarna botst het niet meer;
-  `docs/template-changelog.md` komt zonder conflict binnen.
-- `GET /api/health` geeft `{ ok: true, version }` met de templateversie en, als de image met `--build-arg BUILD_SHA=<sha>` is
-  gebouwd, ook `build` (spec `release-versie`); `GET /api/ready` blijft `{ ok }`. Het antwoord is openbaar: een buitenstaander
-  ziet welke templateversie en commit een host draait. Nieuwe optionele omgevingsvariabele `BUILD_SHA` (7 tot 40 kleine
-  hexadecimale tekens; leeg telt als niet gezet, een andere vorm weigert de server bij opstart); de `Dockerfile` zet hem in de
-  runtime-stage uit de build-arg. `scripts/check-image.sh` vergelijkt `version` met `TEMPLATE_VERSION` en eist met
-  `EXPECT_BUILD_SHA=<sha>` dezelfde `build`, zonder die variabele dat `build` ontbreekt. Bij een update: een eigen controle die
-  het antwoord van `/api/health` letterlijk met `{"ok":true}` vergelijkt, leest voortaan `ok`; een app die in `buildApp`
-  (`src/api/app.ts`) haar config uitpakt in plaats van doorgeeft (`...config`), geeft `build` zelf door aan `createApp`.
+- Order of migrations and the procedure for a template update (spec `template-update`): `check:migrations` refuses an
+  added migration whose version is not later than the newest migration at the fork point with `origin/main`; give your
+  own migration that is not merged yet a new timestamp. On `main` itself the check compares each commit afterwards with
+  its first parent; the fix there is a new migration. In an app an older migration that is in the template with the same
+  name and content is exempt (locally `refs/remotes/template/main`; if that is missing, the check fetches the template
+  itself); in the template the exemption does not exist (`scripts/kit/check-migrations.mjs`). When updating: follow the
+  section "Een template-update binnenhalen" in `docs/nieuwe-app.md`, the only procedure, with what to do per red check
+  (`check:migrations`, `check:snapshot`, `check-core`); an open branch with its own migration that is older than a
+  migration on `main` gets a new timestamp.
+- The order of an older template migration is now proven (spec `template-update`, AC-7): if an added migration is not
+  later than the newest existing one, `check:snapshot` builds the schema a second time in order of arrival
+  (`scripts/runner.sh gen-volgorde` then puts all added migrations in the temporary input folder, never in the worktree,
+  in their version order after the existing ones, the way production applies them; `scripts/kit/migratie-volgorde.mjs`
+  gives the names) and that dump must equal the build in version order (`scripts/check-snapshot.sh`). If the schema
+  differs or the second build fails, the check is red with the names of the migrations. Without such a migration the
+  second build does not run. What changes for an app: `check:snapshot` reads `origin/main` (like `check:migrations`) and
+  can turn red after a template update on "volgorde van binnenkomst"; what to do then is in the table under "Een
+  template-update binnenhalen" in `docs/nieuwe-app.md`.
+- Template version and own changelog (spec `release-versie`): the template has a version in code, `TEMPLATE_VERSION` in
+  `src/core/shared/template-version.ts`, equal to the newest release heading in this file. The template changes are from
+  now on here, in `docs/template-changelog.md`; `CHANGELOG.md` in the root folder belongs to the app and in the template
+  holds only a heading and a reference. `pnpm app:init` rewrites the app's `CHANGELOG.md` with `## [Unreleased]` and the
+  line `- Gestart vanaf template v<versie> (<sha>).` and leaves this file alone; if the version file is missing, the
+  script stops on load with an error that names the file. When updating: the first update after this change gives a
+  conflict on `CHANGELOG.md` once (the template replaces the file, the app has changed it); keep the app's version.
+  After that it no longer clashes; `docs/template-changelog.md` comes in without a conflict.
+- `GET /api/health` returns `{ ok: true, version }` with the template version and, if the image was built with
+  `--build-arg BUILD_SHA=<sha>`, also `build` (spec `release-versie`); `GET /api/ready` stays `{ ok }`. The response is
+  public: an outsider sees which template version and commit a host runs. New optional environment variable `BUILD_SHA`
+  (7 to 40 lowercase hexadecimal characters; empty counts as not set, the server refuses any other form at startup); the
+  `Dockerfile` sets it in the runtime stage from the build arg. `scripts/check-image.sh` compares `version` with
+  `TEMPLATE_VERSION` and, with `EXPECT_BUILD_SHA=<sha>`, requires the same `build`; without that variable it requires
+  that `build` is missing. When updating: an own check that compares the response of `/api/health` literally with
+  `{"ok":true}` now reads `ok`; an app that unpacks its config in `buildApp` (`src/api/app.ts`) instead of passing it on
+  (`...config`) passes `build` to `createApp` itself.
 
-### Opgelost
+### Fixed
 
-- `pnpm pr:merge` las nog de sectie Leerpunt van de beschrijving en weigerde bij `geen test:` of `meting:`, terwijl ADR 0078
-  punt 1 en 2 (herzien in #696) en ADR 0089 punt 5 die toets lieten vervallen. Het script leest de beschrijving niet meer;
-  `leerpuntMergeRedenen` en `REDEN_ZONDER_TEST` in `scripts/kit/leerpunt.mjs` zijn weg. Dat de eigenaar merget bij een leerpunt
-  zonder test, blijft een afspraak.
-- Het volgende ADR-nummer van `node scripts/kit/feiten.mjs adr` keek alleen naar de geschiedenis van `HEAD` en `origin/main`,
-  zodat twee sessies of een open PR hetzelfde nummer kozen. Het telt nu per map ook de ADR-bestandsnamen op de tip van elke
-  `refs/remotes/origin/*` en in de ADR-mappen van elke werkmap uit `git worktree list`, niet-gecommitte bestanden en het
-  archief inbegrepen; een werkmap die niet meer bestaat, slaat het over (`gereserveerdeAdrNummers` in
-  `scripts/kit/feiten-secties.mjs`, `test/scripts/feiten-per-map.test.ts`). Lokaal en zonder netwerk: het nummer klopt pas na
-  `git fetch --prune origin` (`--prune` geeft het nummer van een gesloten PR vrij), en een niet-gepushte sessie op een andere machine blijft onzichtbaar. Wat verandert voor een app: niets
-  in te stellen; haal vóór een nieuw ADR alle branches op.
+- `pnpm pr:merge` still read the Leerpunt section of the description and refused on `geen test:` or `meting:`, while
+  ADR 0078 point 1 and 2 (revised in #696) and ADR 0089 point 5 dropped that test. The script no longer reads the
+  description; `leerpuntMergeRedenen` and `REDEN_ZONDER_TEST` in `scripts/kit/leerpunt.mjs` are gone. That the owner
+  merges for a lesson without a test stays a convention.
+- The next ADR number from `node scripts/kit/feiten.mjs adr` only looked at the history of `HEAD` and `origin/main`, so
+  two sessions or an open PR chose the same number. Per folder it now also counts the ADR file names at the tip of every
+  `refs/remotes/origin/*` and in the ADR folders of every worktree from `git worktree list`, including uncommitted files
+  and the archive; it skips a worktree that no longer exists (`gereserveerdeAdrNummers` in
+  `scripts/kit/feiten-secties.mjs`, `test/scripts/feiten-per-map.test.ts`). Local and without network: the number is
+  only right after `git fetch --prune origin` (`--prune` frees the number of a closed PR), and an unpushed session on
+  another machine stays invisible. What changes for an app: nothing to set; fetch all branches before a new ADR.
 
-### Verwijderd
+### Removed
 
-- Het blok `agentMerge` (`maxRegels`, `maxBytes`) uit `.claude/gates.json`: sinds 0.1.0 leest geen code het nog (ADR 0089 punt
-  5). Wat verandert voor een app: haal het blok ook uit je eigen `.claude/gates.json`; laten staan kan geen kwaad.
-- `statusregelOvertreding` in `rails/hooks/lib/document-state.mjs` met de test `test/hooks/adr-statusregel.test.ts`: geen hook
-  of check riep de functie nog aan sinds de strikte statusregel een afspraak is die de reviewer toetst (ADR 0045 punt 22, ADR
-  0089 punt 8). De regel zelf blijft.
-- `pnpm docs:status` en de status-PR (ADR 0095, spec `gebouwd-zonder-nummer`). Een spec gaat naar `gebouwd` met de regel
-  `status: gebouwd`, zonder PR-nummer, in een gewone commit van de bouw-PR; hoofdsessie of architect zet hem, de developer
-  niet (meldingen in `rails/hooks/lib/rolhek.mjs`). Weg zijn `scripts/kit/document-status.mjs`, `scripts/kit/roadmap-item.mjs`,
-  `changeStatus` in `rails/hooks/lib/document-state.mjs`, het bouwbewijs in `rails/hooks/lib/built-evidence.mjs`
-  (`canRecordBuilt`, `builtRefusal`, `openRefusal`) en de statushelpers in `scripts/kit/status-git.mjs`; `checkedCommit` en
-  `unchangedHead` blijven voor `pnpm pr:verify`. `check:roadmap` eist geen PR-nummer meer in de statusregel (de melding
-  `spec:bewijs` is weg); de regel voor een spec die een roadmap-id noemt, blijft. `check-docs` leest het merkteken
-  `(vervallen)`, `(nieuw)` of `(voorbeeld)` ook op de volgende regel, en de AC-dekking slaat een AC over die begint met
-  `Vervallen door ADR <nummer>` als dat ADR in de ADR-map naast de specmap staat en `geaccepteerd` is. Wat verandert voor een
-  app: niets te doen. Bestaande regels `gebouwd # #<n>` blijven geldig (het nummer is commentaar); een eigen script of
-  werkwijze die `pnpm docs:status` aanroept, schrijft voortaan de statusregel met de hand.
+- The block `agentMerge` (`maxRegels`, `maxBytes`) from `.claude/gates.json`: since 0.1.0 no code reads it (ADR 0089
+  point 5). What changes for an app: remove the block from your own `.claude/gates.json` too; leaving it does no harm.
+- `statusregelOvertreding` in `rails/hooks/lib/document-state.mjs` with the test `test/hooks/adr-statusregel.test.ts`:
+  no hook or check called the function any more since the strict status line became a convention the reviewer checks
+  (ADR 0045 point 22, ADR
+  0089 point 8). The rule itself stays.
+- `pnpm docs:status` and the status PR (ADR 0095, spec `gebouwd-zonder-nummer`). A spec goes to `gebouwd` with the line
+  `status: gebouwd`, without a PR number, in an ordinary commit of the build PR; the main session or architect sets it,
+  the developer does not (messages in `rails/hooks/lib/rolhek.mjs`). Gone are `scripts/kit/document-status.mjs`,
+  `scripts/kit/roadmap-item.mjs`, `changeStatus` in `rails/hooks/lib/document-state.mjs`, the build evidence in
+  `rails/hooks/lib/built-evidence.mjs` (`canRecordBuilt`, `builtRefusal`, `openRefusal`) and the status helpers in
+  `scripts/kit/status-git.mjs`; `checkedCommit` and `unchangedHead` stay for `pnpm pr:verify`. `check:roadmap` no longer
+  requires a PR number in the status line (the message `spec:bewijs` is gone); the rule for a spec that names a roadmap
+  id stays. `check-docs` also reads the marker `(vervallen)`, `(nieuw)` or `(voorbeeld)` on the next line, and the AC
+  coverage skips an AC that starts with `Vervallen door ADR <nummer>` if that ADR is in the ADR folder next to the spec
+  folder and is `geaccepteerd`. What changes for an app: nothing to do. Existing lines `gebouwd # #<n>` stay valid (the
+  number is a comment); an own script or way of working that calls `pnpm docs:status` from now on writes the status
+  line by hand.
 
-### Bij een update
+### When updating
 
-- Templaterelease (spec `template-release`): haal de template voortaan op met `git fetch --no-tags template main` en
-  `git fetch --no-tags template 'refs/tags/template-v*:refs/tags/template-v*'` en merge een `template-v<x.y.z>`-tag in plaats
-  van `template/main`; volg "Een template-update binnenhalen" in `docs/nieuwe-app.md`. Draai `pnpm template:status` (vanaf
-  `0.2.0`) om de openstaande releases en hun notities te zien.
-- Eigen agentinstructies (spec `app-agentregels`): een bestaande app krijgt in `docs/app.md` de stub van de template. Schrijf
-  het skelet uit `appAgentregels()` (`scripts/kit/app-init.mjs`) naar `docs/app.md` en vul het (zie "Eigen agentinstructies
-  van de app" in `docs/nieuwe-app.md`). Bij een later conflict op `docs/app.md`: houd de versie van de app.
-- Eigen beschermde paden (spec `app-padtabel`): bij een conflict in `.github/CODEOWNERS` of een rode
-  `docs:spiegel:codeowners` genereer je het bestand opnieuw met `node scripts/kit/codeowners.mjs --schrijf`. Een eigen rij in
-  `.claude/gates.json` verplaats je naar `.claude/gates.app.json` (zie "Een eigen beschermd pad" in `docs/nieuwe-app.md`).
-- Template-repo uit de configuratie (spec `template-repo`): een app van vóór deze release heeft de sleutel `template` nog
-  niet. Voeg eerst in een eigen PR `"template": { "repository": "BramLambertJansen/template" }` toe aan `.claude/gates.json`
-  (op een eigen regel, niet naast de onderhoud-regel), anders zijn het leerpunt (ask), `check-core` en, met een oudere
-  templatemigratie, `check:migrations` rood.
-- Securitysuite en generator (spec `suite-volgt-contract`): een eigen lijst zonder `limit` met eigenaar-routes krijgt een
-  `pageSize` in `defineListSearch` (of een eigen `limit`) en een handler die `input.limit` gebruikt. Een met de hand
-  toegevoegd `limit` in een app-contract mag blijven; een `sample.update` in `test/security/resources.ts` die alleen bestond
-  om de suite te laten slagen, kan weg samen met het ongebruikte updaterecht.
-- Volgorde van migraties (spec `template-update`): volg "Een template-update binnenhalen" in `docs/nieuwe-app.md`, de enige
-  procedure, met per rode check (`check:migrations`, `check:snapshot`, `check-core`) wat te doen. Een open branch met een
-  eigen migratie die ouder is dan een migratie op `main`, krijgt een nieuw tijdstempel.
-- Eigen wijzigingenlijst (spec `release-versie`): de eerste update na `0.1.0` geeft één keer een conflict op `CHANGELOG.md`
-  in de hoofdmap (de template vervangt het bestand, de app heeft het gewijzigd); houd de versie van de app. Daarna botst het
-  niet meer; `docs/template-changelog.md` komt zonder conflict binnen.
-- `GET /api/health` geeft nu ook `version` en soms `build` (spec `release-versie`): een eigen controle die het antwoord
-  letterlijk met `{"ok":true}` vergelijkt, leest voortaan het veld `ok`. Een app die in `buildApp` (`src/api/app.ts`) haar
-  config uitpakt in plaats van doorgeeft (`...config`), geeft `build` zelf door aan `createApp`.
+- Template release (spec `template-release`): from now on fetch the template with `git fetch --no-tags template main`
+  and `git fetch --no-tags template 'refs/tags/template-v*:refs/tags/template-v*'` and merge a `template-v<x.y.z>` tag
+  instead of `template/main`; follow "Een template-update binnenhalen" in `docs/nieuwe-app.md`. Run
+  `pnpm template:status` (from `0.2.0`) to see the open releases and their notes.
+- Own agent instructions (spec `app-agentregels`): an existing app gets the template's stub in `docs/app.md`. Write the
+  skeleton from `appAgentregels()` (`scripts/kit/app-init.mjs`) to `docs/app.md` and fill it in (see "Eigen
+  agentinstructies van de app" in `docs/nieuwe-app.md`). On a later conflict on `docs/app.md`: keep the app's version.
+- Own protected paths (spec `app-padtabel`): on a conflict in `.github/CODEOWNERS` or a red
+  `docs:spiegel:codeowners`, regenerate the file with `node scripts/kit/codeowners.mjs --schrijf`. Move an own row in
+  `.claude/gates.json` to `.claude/gates.app.json` (see "Een eigen beschermd pad" in `docs/nieuwe-app.md`).
+- Template repo from the configuration (spec `template-repo`): an app from before this release does not have the key
+  `template` yet. First in its own PR add `"template": { "repository": "BramLambertJansen/template" }` to
+  `.claude/gates.json` (on its own line, not next to the maintenance line), otherwise the lesson (ask), `check-core`
+  and, with an older template migration, `check:migrations` are red.
+- Security suite and generator (spec `suite-volgt-contract`): an own list without `limit` with owner routes gets a
+  `pageSize` in `defineListSearch` (or its own `limit`) and a handler that uses `input.limit`. A `limit` added by hand
+  in an app contract may stay; a `sample.update` in `test/security/resources.ts` that only existed to make the suite
+  pass can go, together with the unused update grant.
+- Order of migrations (spec `template-update`): follow "Een template-update binnenhalen" in `docs/nieuwe-app.md`, the
+  only procedure, with what to do per red check (`check:migrations`, `check:snapshot`, `check-core`). An open branch
+  with its own migration that is older than a migration on `main` gets a new timestamp.
+- Own changelog (spec `release-versie`): the first update after `0.1.0` gives a conflict on `CHANGELOG.md` in the root
+  folder once (the template replaces the file, the app has changed it); keep the app's version. After that it no longer
+  clashes; `docs/template-changelog.md` comes in without a conflict.
+- `GET /api/health` now also returns `version` and sometimes `build` (spec `release-versie`): an own check that compares
+  the response literally with `{"ok":true}` now reads the field `ok`. An app that unpacks its config in `buildApp`
+  (`src/api/app.ts`) instead of passing it on (`...config`) passes `build` to `createApp` itself.
 
 ## [0.1.0] - 2026-11-15
 
-### Gewijzigd
+### Changed
 
-- De serverkoppeling staat in core (spec `create-server`, ADR 0040): `runServer(config)` in `src/core/api/server.ts` leest de
-  omgeving en koppelt mail, auth, readiness, de dev-login (alleen `APP_ENV=local`), de SPA (`WEB_DIR`), starten en stoppen
-  (`composeServer` in `src/core/api/server/compose.ts`). `src/api/server.ts` bevat alleen nog wat van de app is; het gedrag van de
-  draaiende server is gelijk. Een lintregel weigert `pingDatabase` en `closeDatabase` buiten `src/core/api/server.ts` en
-  `src/core/api/db/**` (R-LAAG-06). Wat verandert voor een app: na de template-update vervangt de app haar `src/api/server.ts`
-  door één aanroep, `await runServer({ appName, devLogin: { roles, seedAccounts }, invitationMail, loginRequiresMfa, createServices, buildApp })`
-  (voorbeeld: `src/api/server.ts` van de template), met `runServer` als enige import uit core; eigen koppelcode in dat bestand
-  vervalt. `src/api/app.ts`, `kit.ts`, `services.ts` en `login-policy.ts` blijven ongewijzigd.
-- Rollen zijn een register van de app (spec `rollenregister`, ST-16): `src/shared/roles.ts` (`defineRoles`) en de tabel `app.roles`
-  met de vlag `beheer`. De MFA-eis (`can()`, `app.is_mfa_admin()`, inlogbeleid) en de laatste-beheerder-regel hangen aan `beheer`,
-  niet meer aan de naam `admin`; `user` en `admin` blijven vast. `ROLES` is weg uit `src/core/shared/can.ts`,
-  `definePermissions(roles, tabel)` en `createDevLogin(steps, { roles, seedAccounts })` krijgen het register als argument,
-  `withUser` geeft `role: string | null`, en `homeFor` neemt de actor (`/admin` voor wie `accounts:read` heeft). Een rol toevoegen
-  of weghalen: `docs/gouden-pad.md`. Wat verandert voor een app: na de template-update `pnpm db:migrate` en deze app-bestanden
-  bijwerken: `src/shared/roles.ts` (nieuw), `src/shared/permissions.ts`, `src/shared/contracts/accounts.ts` en `me.ts`,
-  `src/api/kit.ts`, `src/api/app.ts`, `src/api/server.ts`, `src/api/login-policy.ts`, `src/api/routes/accounts.ts`,
-  `src/api/dev/seed-accounts.ts` (nieuw: de seed-accounts verhuizen uit core), `src/web/copy/ui.ts`, `src/web/lib/session.ts`,
-  `src/web/dev/role-switcher.tsx`, `src/web/dev/switch-role.ts` en `src/web/features/accounts/invite-dialog.tsx`; eigen tests
-  met `definePermissions(tabel)`, `ROLES` of `Role` uit core volgen dezelfde vorm. Heeft de app een eigen CHECK op
-  `public.user_roles.role` en rijen met een andere rol dan `user` of `admin`, dan stopt de migratie met "registreer eerst rol
-  <naam>" en verandert er niets (bestaande rijen in `public.user_roles` blijven ongewijzigd). Nog geen app volgt deze template
-  met eigen rollen; een pad om zo'n rol vóór deze migratie te registreren bestaat nog niet.
+- The server wiring is in core (spec `create-server`, ADR 0040): `runServer(config)` in `src/core/api/server.ts` reads
+  the environment and wires mail, auth, readiness, the dev login (only `APP_ENV=local`), the SPA (`WEB_DIR`), start and
+  stop (`composeServer` in `src/core/api/server/compose.ts`). `src/api/server.ts` now holds only what belongs to the
+  app; the behaviour of the running server is the same. A lint rule refuses `pingDatabase` and `closeDatabase` outside
+  `src/core/api/server.ts` and `src/core/api/db/**` (R-LAYER-06). What changes for an app: after the template update the
+  app replaces its `src/api/server.ts` with one call,
+  `await runServer({ appName, devLogin: { roles, seedAccounts }, invitationMail, loginRequiresMfa, createServices, buildApp })`
+  (example: `src/api/server.ts` of the template), with `runServer` as the only import from core; own wiring code in that
+  file is dropped. `src/api/app.ts`, `kit.ts`, `services.ts` and `login-policy.ts` stay unchanged.
+- Roles are a registry of the app (spec `rollenregister`, ST-16): `src/shared/roles.ts` (`defineRoles`) and the table
+  `app.roles` with the flag `beheer`. The MFA requirement (`can()`, `app.is_mfa_admin()`, login policy) and the
+  last-admin rule depend on `beheer`, no longer on the name `admin`; `user` and `admin` stay fixed. `ROLES` is gone from
+  `src/core/shared/can.ts`, `definePermissions(roles, tabel)` and `createDevLogin(steps, { roles, seedAccounts })` get
+  the registry as an argument, `withUser` returns `role: string | null`, and `homeFor` takes the actor (`/admin` for
+  whoever has `accounts:read`). Adding or removing a role: `docs/gouden-pad.md`. What changes for an app: after the
+  template update run `pnpm db:migrate` and update these app files: `src/shared/roles.ts` (new),
+  `src/shared/permissions.ts`, `src/shared/contracts/accounts.ts` and `me.ts`, `src/api/kit.ts`, `src/api/app.ts`,
+  `src/api/server.ts`, `src/api/login-policy.ts`, `src/api/routes/accounts.ts`, `src/api/dev/seed-accounts.ts` (new:
+  the seed accounts move out of core), `src/web/copy/ui.ts`, `src/web/lib/session.ts`, `src/web/dev/role-switcher.tsx`,
+  `src/web/dev/switch-role.ts` and `src/web/features/accounts/invite-dialog.tsx`; own tests with
+  `definePermissions(tabel)`, `ROLES` or `Role` from core follow the same shape. If the app has its own CHECK on
+  `public.user_roles.role` and rows with a role other than `user` or `admin`, the migration stops with "registreer eerst
+  rol <naam>" and nothing changes (existing rows in `public.user_roles` stay unchanged). No app follows this template
+  with its own roles yet; a path to register such a role before this migration does not exist yet.
 
-### Opgelost
+### Fixed
 
-- `hono` van 4.13.12 naar 4.13.16: vijf beveiligingsmeldingen (vier medium, één laag) maakten `osv-scanner` rood. De template gebruikt de
-  standaardrouter met middleware op `*`, waar GHSA-h7mg-cq63-vhpq over gaat; `csrf()`, `validator('form')`, `mount()` en de
-  `css`-helper van hono gebruikt de template niet. Wat verandert voor een app: na de template-update `pnpm install`.
-- `@hono/node-server` van 2.1.3 naar 2.1.6: twee beveiligingsmeldingen van niveau medium (GHSA-jpvv-r467-5p4w, GHSA-qv5m-9pm6-hqp3) maakten
-  `osv-scanner` rood. Wat verandert voor een app: na de template-update `pnpm install`.
-- `pnpm check:snapshot` vergelijkt de twee commentaarregels met de versie van Postgres en pg_dump niet meer; een patchrelease van het
-  Postgres-image maakte CI rood terwijl het schema gelijk was. Wat verandert voor een app: niets; de check vergelijkt het schema nog
-  volledig.
+- `hono` from 4.13.12 to 4.13.16: five security advisories (four medium, one low) made `osv-scanner` red. The template
+  uses the standard router with middleware on `*`, which GHSA-h7mg-cq63-vhpq is about; the template does not use
+  `csrf()`, `validator('form')`, `mount()` or the `css` helper of hono. What changes for an app: after the template
+  update `pnpm install`.
+- `@hono/node-server` from 2.1.3 to 2.1.6: two security advisories of level medium (GHSA-jpvv-r467-5p4w,
+  GHSA-qv5m-9pm6-hqp3) made `osv-scanner` red. What changes for an app: after the template update `pnpm install`.
+- `pnpm check:snapshot` no longer compares the two comment lines with the version of Postgres and pg_dump; a patch
+  release of the Postgres image made CI red while the schema was the same. What changes for an app: nothing; the check
+  still compares the full schema.
 
-### Verwijderd
+### Removed
 
-- De effecttoets van het rolhek (ADR 0091): de toets achteraf op wat een Bash-commando van een subagent veranderde, de open
-  lijst, de schaduwmodus voor de hoofdsessie, `pnpm rolhek:overnemen` en de controle op die lijst in de Stop-hook,
-  `pnpm pr:verify` en `pnpm pr:merge`; ook de effecttellers in `pnpm meting`. De toets vooraf, het schrijfrecht per rol en de
-  review van code-eigenaren blijven; `rails/hooks/effect.mjs` blijft als lege huls tot de aanroep uit `.claude/settings.json` is.
-  Wat verandert voor een app: `generatoren` en `rolhekEffectHoofdsessie` in `.claude/gates.json` worden niet meer gelezen en
-  mogen weg; de map `rolhek-effect` in de git-map heeft geen functie meer en mag weg; een schrijfactie van een subagent buiten
-  zijn rol via een interpreter of eigen script valt lokaal niet meer op, alleen in de review van de PR.
-- De CI-job `document-status` en de verplichte check met die naam (ADR 0089 punt 5): de review van code-eigenaren op GitHub bewaakt
-  besluiten op ADR's, specs en beschermde paden. Wat verandert voor een app: draai na de template-update
-  `scripts/github-ruleset.sh <owner>/<repo>`; anders wacht elke PR op een check die niet meer draait.
-- De documentbewaking (ADR 0089 punt 5, spec templateregime AC-7): de scripts `check-document-status`, `lane`, `diff-guard`,
-  `agent-merge`, `document-status-lokaal`, `functional-ui-status` en `adr-herzien` in `scripts/kit/`, de jobs `diff-guard` en
-  `agent-merge` in `guard.yml`, de pre-push-stap `document-status`, en in `check-docs` de herzieningscheck en de archiefnaamregel.
-  `pnpm pr:merge` doet geen inhoudstoets meer (omvang, bytes, binaire bestanden, job `agent-merge`, reviewcommentaar, kop van
-  main in de PR, leerpuntreden) en houdt de modus `merge`, de head-SHA, de verplichte checks en een groene `main`.
-  Wat verandert voor een app: draai na de template-update `pnpm exec lefthook install`; het blok `agentMerge` in
-  `.claude/gates.json` wordt niet meer gelezen.
+- The effect test of the role gate (ADR 0091): the test afterwards on what a Bash command of a subagent changed, the
+  open list, the shadow mode for the main session, `pnpm rolhek:overnemen` and the check on that list in the Stop hook,
+  `pnpm pr:verify` and `pnpm pr:merge`; also the effect counters in `pnpm meting`. The test beforehand, the write access
+  per role and the review by code owners stay; `rails/hooks/effect.mjs` stays as an empty shell until the call from
+  `.claude/settings.json` is gone. What changes for an app: `generatoren` and `rolhekEffectHoofdsessie` in
+  `.claude/gates.json` are no longer read and may go; the folder `rolhek-effect` in the git folder no longer has a
+  purpose and may go; a write action by a subagent outside its role via an interpreter or its own script is no longer
+  noticed locally, only in the review of the PR.
+- The CI job `document-status` and the required check with that name (ADR 0089 point 5): the review by code owners on
+  GitHub guards decisions on ADRs, specs and protected paths. What changes for an app: after the template update run
+  `scripts/github-ruleset.sh <owner>/<repo>`; otherwise every PR waits for a check that no longer runs.
+- The document guarding (ADR 0089 point 5, spec templateregime AC-7): the scripts `check-document-status`, `lane`,
+  `diff-guard`, `agent-merge`, `document-status-lokaal`, `functional-ui-status` and `adr-herzien` in `scripts/kit/`, the
+  jobs `diff-guard` and `agent-merge` in `guard.yml`, the pre-push step `document-status`, and in `check-docs` the
+  revision check and the archive name rule. `pnpm pr:merge` no longer does a content test (size, bytes, binary files,
+  job `agent-merge`, review comments, head of main in the PR, lesson reason) and keeps the mode `merge`, the head SHA,
+  the required checks and a green `main`. What changes for an app: after the template update run
+  `pnpm exec lefthook install`; the block `agentMerge` in `.claude/gates.json` is no longer read.
 
-### Toegevoegd
+### Added
 
-- Gedeelde lijstquery-helpers (leerpunt #662, spec lijstpagina): `containsPattern()` (escape van `%`, `_` en `\` voor `ilike`) en
-  `decodeListCursor()` (cursor decoderen, een gemanipuleerde cursor wordt `VALIDATION`, een bug in een sleutelschema niet) in
-  `src/core/api/route/list-query.ts`; `src/api/routes/accounts.ts` gebruikt ze. De ESLint-rail `lijstquery` weigert in `src/api` een
-  eigen kopie of een directe import van `decodeCursor`/`encodeCursor`; `new:resource` verwijst ernaar. Wat verandert voor een app: een
-  lijstroute die deze helpers zelf had gekopieerd, vervangt ze door de import uit `#core/api/route/list-query.ts` (anders faalt `pnpm lint`).
+- Shared list query helpers (lesson #662, spec lijstpagina): `containsPattern()` (escapes `%`, `_` and `\` for `ilike`)
+  and `decodeListCursor()` (decodes the cursor; a tampered cursor becomes `VALIDATION`, a bug in a key schema does not)
+  in `src/core/api/route/list-query.ts`; `src/api/routes/accounts.ts` uses them. The ESLint rail `lijstquery` refuses in
+  `src/api` an own copy or a direct import of `decodeCursor`/`encodeCursor`; `new:resource` refers to it. What changes
+  for an app: a list route that had copied these helpers itself replaces them with the import from
+  `#core/api/route/list-query.ts` (otherwise `pnpm lint` fails).
 
-- Agentlaag voor koppelingen (ST-15, spec koppeling-agentlaag): skill `nieuwe-koppeling` (indelen op zes kenmerken, stoppen
-  bij een waarde zonder bouwsteen), sectie `koppelingen` in `node scripts/kit/feiten.mjs` (register van de app en per kenmerk
-  welke waarden gebouwd zijn), kop "Koppeling" in het spec-template en een hoofdstuk in het gouden pad. Core:
-  `integrationTraitCatalog()` en `integrations.defs`; het register bevriest kenmerken nu diep. Wat verandert voor een app: een
-  nieuwe spec krijgt de kop "Koppeling" (zonder externe dienst "n.v.t. — reden"); verder niets te doen.
+- Agent layer for integrations (ST-15, spec koppeling-agentlaag): skill `nieuwe-koppeling` (classifying on six traits,
+  stopping at a value without a building block), section `koppelingen` in `node scripts/kit/feiten.mjs` (the app's
+  registry and per trait which values are built), heading "Koppeling" in the spec template and a chapter in the golden
+  path. Core: `integrationTraitCatalog()` and `integrations.defs`; the registry now freezes traits deeply. What changes
+  for an app: a new spec gets the heading "Koppeling" (without an external service "n.v.t. — reden"); nothing else
+  to do.
 
-- Voorwaardelijk geregistreerde tests tellen als skip (leerpunt #410, spec voorwaardelijke-tests): krijgt een bestaand
-  testbestand meer tests binnen `if`/`else`/`switch`/`catch`, na een vroege `return`/`throw`, na `&&`/`||`/`??` of een
-  ternary, of `test` als waarde (`ok ? test : test.skip`), dan geeft `testChangeRisk` `skip` (rolhek en
-  `check-document-status`: eigenaarakkoord). Lussen, nieuwe testbestanden en bestaande voorwaardelijke tests blijven vrij.
-  Wat verandert voor een app: niets te doen; een suite die je achter een voorwaarde zet, vraagt nu akkoord zoals een skip.
+- Conditionally registered tests count as a skip (lesson #410, spec voorwaardelijke-tests): if an existing test file
+  gets more tests inside `if`/`else`/`switch`/`catch`, after an early `return`/`throw`, after `&&`/`||`/`??` or a
+  ternary, or `test` as a value (`ok ? test : test.skip`), then `testChangeRisk` returns `skip` (role gate and
+  `check-document-status`: owner approval). Loops, new test files and existing conditional tests stay free. What
+  changes for an app: nothing to do; a suite you put behind a condition now asks for approval like a skip.
 
-- Bewaking zichtbaar (leerpunt #462, spec bewaking-zichtbaar): `node scripts/kit/feiten.mjs` meldt in een Claude
-  Code-sessie op stderr `⚠ bewaking niet actief in deze sessie:` als de projecthooks niet draaien (geen recente meting van de
-  meethook) of de Bash-sandbox niet afschermt (de map boven de repository is schrijfbaar), ook vóór een toolchainfout
-  (`scripts/kit/bewaking.mjs`). Stdout en exitcode blijven gelijk. Wat verandert voor een app: niets te doen; een cloudsessie
-  zonder hooks ziet nu dat rolhek en sandbox ontbreken.
+- Safeguards visible (lesson #462, spec bewaking-zichtbaar): in a Claude Code session `node scripts/kit/feiten.mjs`
+  reports `⚠ bewaking niet actief in deze sessie:` on stderr if the project hooks do not run (no recent measurement
+  from the metrics hook) or the Bash sandbox does not shield (the folder above the repository is writable), also before
+  a toolchain error (`scripts/kit/bewaking.mjs`). Stdout and exit code stay the same. What changes for an app: nothing
+  to do; a cloud session without hooks now sees that the role gate and the sandbox are missing.
 
-- `document-status` lokaal bij `git push` (leerpunt #520, spec document-status-lokaal): de pre-push-hook draait dezelfde
-  `scripts/kit/check-document-status.mjs` als de verplichte CI-check (`scripts/kit/document-status-lokaal.mjs`). Een spec die
-  niet in een commit vóór de eerste code of test staat, blokkeert de push met de herstelroute; andere afkeuringen en een spec
-  met `voorstel` in de verkeerde volgorde geven een waarschuwing. Alleen een push van de huidige branch op HEAD wordt getoetst;
-  ontbrekende invoer (geen `origin/main`, detached HEAD) valt open. Wat verandert voor een app: niets te doen; `git push` toont dezelfde fout die CI anders pas later gaf.
+- `document-status` locally on `git push` (lesson #520, spec document-status-lokaal): the pre-push hook runs the same
+  `scripts/kit/check-document-status.mjs` as the required CI check (`scripts/kit/document-status-lokaal.mjs`). A spec
+  that is not in a commit before the first code or test blocks the push with the repair route; other rejections and a
+  spec with `voorstel` in the wrong order give a warning. Only a push of the current branch at HEAD is checked; missing
+  input (no `origin/main`, detached HEAD) fails open. What changes for an app: nothing to do; `git push` shows the same
+  error that CI would otherwise only give later.
 
-- Check op conflictmarkers (leerpunt #495): `pnpm ratchet` (dus `gate:fast`, pre-push en CI) faalt strikt op een regel in
-  een getrackt tekstbestand die in kolom 1 begint met `<<<<<<<` of `>>>>>>>`, of op `=======`/`|||||||` tussen zulke
-  markers (`scripts/kit/conflictmarkers.mjs`). Een losse `=======` (setext-kop) en ingesprongen markers tellen niet. Wat
-  verandert voor een app: een vergeten marker in Markdown, YAML of JSON wordt rood; wil een document markers tonen, spring
-  ze dan in.
+- Check for conflict markers (lesson #495): `pnpm ratchet` (so `gate:fast`, pre-push and CI) fails strictly on a line
+  in a tracked text file that starts in column 1 with `<<<<<<<` or `>>>>>>>`, or on `=======`/`|||||||` between such
+  markers (`scripts/kit/conflictmarkers.mjs`). A lone `=======` (setext heading) and indented markers do not count.
+  What changes for an app: a forgotten marker in Markdown, YAML or JSON turns red; if a document needs to show markers,
+  indent them.
 
-- Sleutelbudget per sortering (spec lijstpagina, leerpunt #444): `defineListSearch` vraagt verplicht `cursorKeys`, per
-  sortering de maximale lengte van elk sleuteldeel na de sortering (`MAX_TIMESTAMP_LENGTH`, `MAX_ID_LENGTH` of een grens uit
-  `limits.ts`), en gooit bij het laden als de cursor langer dan `MAX_CURSOR_LENGTH` kan worden. Routes maken de cursor met
-  `search.encodeCursor(sort, parts)`. Wat verandert voor een app: elke eigen `defineListSearch` krijgt `cursorKeys` (typefout
-  tot dan) en een eigen lijst-route gebruikt `search.encodeCursor` in plaats van de losse `encodeCursor`.
+- Key budget per sort order (spec lijstpagina, lesson #444): `defineListSearch` requires `cursorKeys`, per sort order
+  the maximum length of each key part after the sort value (`MAX_TIMESTAMP_LENGTH`, `MAX_ID_LENGTH` or a limit from
+  `limits.ts`), and throws on load if the cursor can become longer than `MAX_CURSOR_LENGTH`. Routes create the cursor
+  with `search.encodeCursor(sort, parts)`. What changes for an app: every own `defineListSearch` gets `cursorKeys`
+  (type error until then) and an own list route uses `search.encodeCursor` instead of the standalone `encodeCursor`.
 
-- Lintregel `rails/negatieve-tabel` en helper `expectNegativeTable` (`test/support/negative-table.ts`, leerpunt #401):
-  een tabeltest die per rij onwaar eist (`test.each`/`it.each`/`describe.each`/`test.for`, ook als tagged template, met
-  `toBe(false)`, `toBeFalsy()`, `not.toBe(true)` of `not.toBeTruthy()`) loopt via `expectNegativeTable({ base, check, cases })`. Die bewijst eerst dat de basis waar is en
-  eist per rij dat de wijziging iets verandert, de uitkomst onwaar maakt en de basis zelf niet wijzigt. Bestaande tabellen
-  staan in `eslint-suppressions.json`. Wat verandert voor een app: een nieuwe negatieve tabel wordt rood; geef een geldige
-  basis en per rij één gewijzigde voorwaarde.
+- Lint rule `rails/negatieve-tabel` and helper `expectNegativeTable` (`test/support/negative-table.ts`, lesson #401):
+  a table test that requires false per row (`test.each`/`it.each`/`describe.each`/`test.for`, also as a tagged
+  template, with `toBe(false)`, `toBeFalsy()`, `not.toBe(true)` or `not.toBeTruthy()`) runs via
+  `expectNegativeTable({ base, check, cases })`. That first proves that the base is true and requires per row that the
+  change alters something, makes the outcome false and does not change the base itself. Existing tables are in
+  `eslint-suppressions.json`. What changes for an app: a new negative table turns red; give a valid base and per row
+  one changed condition.
 
-- Lintregel `rails/afwezigheid` en helper `expectAbsent` (`test/support/absence.ts`, leerpunt #402): een negatieve
-  regex-assertie in een test (`.not.toMatch`, `expect.not.stringMatching`, `assert.doesNotMatch`) loopt via
-  `expectAbsent(tekst, patroon, { recognizes, allows })`, die eerst bewijst dat het patroon elk voorbeeld herkent en geen
-  toegestaan voorbeeld raakt. Bestaande gevallen staan in `eslint-suppressions.json`. Wat verandert voor een app: een
-  nieuwe `.not.toMatch` in een test wordt rood; noem in `recognizes` elke vorm en taalvariant die in de bron kan staan.
+- Lint rule `rails/afwezigheid` and helper `expectAbsent` (`test/support/absence.ts`, lesson #402): a negative regex
+  assertion in a test (`.not.toMatch`, `expect.not.stringMatching`, `assert.doesNotMatch`) runs via
+  `expectAbsent(tekst, patroon, { recognizes, allows })`, which first proves that the pattern recognizes every example
+  and hits no allowed example. Existing cases are in `eslint-suppressions.json`. What changes for an app: a new
+  `.not.toMatch` in a test turns red; name in `recognizes` every form and language variant that can be in the source.
 
-- Meting die stuurt (ADR 0070, spec `meting-stuurt`): "let op" van `pnpm leespad` komt alleen uit het verschil met de basis
-  (`git merge-base origin/main HEAD`; scenario bij 1 KB groei, eenheid nieuw boven of 1 KB erboven gegroeid), het leespad
-  telt de voorgeschreven `feiten.mjs`-aanroepen en bij `nieuwe-feature` de padregels, `pnpm meting --trend` meldt alleen een
-  echte stap (0,5 en 25 %), `ratchet` en `leespad` schrijven naar de samenvatting van de CI-job, en `check:roadmap` eist een
-  herijkingsregel in `docs/roadmap-archief.md` als een PR een fase sluit. Bij een update: `feiten.mjs specs --json` is
-  standaard `{ lijst, overig }` met alleen open specs (`--alle` geeft de volledige lijst, zoals vroeger), `adr` toont de tien
-  nieuwste geaccepteerde, `fase` vijf items onder "Volgende" plus `overig`; "uit fase N" en `doorlopend` geven geen fase meer.
+- Metrics that steer (ADR 0070, spec `meting-stuurt`): "let op" from `pnpm leespad` only comes from the difference with
+  the base (`git merge-base origin/main HEAD`; scenario at 1 KB growth, unit new above or grown 1 KB beyond it), the
+  reading path counts the prescribed `feiten.mjs` calls and for `nieuwe-feature` the path rules, `pnpm meting --trend`
+  reports only a real step (0.5 and 25 %), `ratchet` and `leespad` write to the summary of the CI job, and
+  `check:roadmap` requires a recalibration line in `docs/roadmap-archief.md` if a PR closes a phase. When updating:
+  `feiten.mjs specs --json` is by default `{ lijst, overig }` with only open specs (`--alle` gives the full list, as
+  before), `adr` shows the ten newest accepted ones, `fase` five items under "Volgende" plus `overig`; "uit fase N" and
+  `doorlopend` no longer give a phase.
 
-- `check-docs` regel 12 (leerpunt #393): onder "Hoe (geen norm)" in `.claude/rules/*.md` staat geen normwoord (`nooit`,
-  `alleen`, `moet`, `altijd`, `verboden`, `verplicht`, `mag niet` en Engelse tegenhangers; codespans en codeblokken tellen
-  niet). Wat verandert voor een app: een eigen rule met zo'n woord onder "Hoe" wordt rood; zet de norm met R-id in het
-  regelboek, of beschrijf zonder normwoord.
+- `check-docs` rule 12 (lesson #393): under "Hoe (geen norm)" in `.claude/rules/*.md` there is no norm word (`nooit`,
+  `alleen`, `moet`, `altijd`, `verboden`, `verplicht`, `mag niet` and English counterparts; code spans and code blocks
+  do not count). What changes for an app: an own rule with such a word under "Hoe" turns red; put the norm with an
+  R-id in the rulebook, or describe without a norm word.
 
-- `gebouwd` na de merge (spec `docs/specs/gebouwd-na-merge.md`, ADR 0062 punt 4, leerpunt #314): `pnpm docs:status <spec>
-  gebouwd --pr <n>` werkt ook als PR n al gemerged is, ook na een squash-merge. Bewijs: PR n ging naar `main` en de mergecommit ligt in main, de spec daarin
-  ongewijzigd op `goedgekeurd`, de verplichte checks uit main vlak vóór de merge groen op de head van PR n, en een pad buiten
-  `docs/` uit de spec dat PR n wijzigde. Een gemergde PR gaat niet meer via de route voor een open PR.
+- `gebouwd` after the merge (spec `docs/specs/gebouwd-na-merge.md`, ADR 0062 point 4, lesson #314):
+  `pnpm docs:status <spec>
+  gebouwd --pr <n>` also works if PR n is already merged, also after a squash merge. Evidence: PR n went to `main` and
+  the merge commit is in main, the spec in it unchanged at `goedgekeurd`, the required checks from main just before the
+  merge green on the head of PR n, and a path outside `docs/` from the spec that PR n changed. A merged PR no longer
+  goes through the route for an open PR.
 
-- Cataloguschecks voor databasehandelingen (`db/tests/schrijfbaarheid.sql`, spec `database-schrijfbaarheid`, leerpunt
-  #328): `pnpm test:db` ontdekt verplichte insertvelden zonder beschikbare waarde en ontbrekende leespolicies bij
-  deletes door `app_definer`. Uitgevoerde insert- en deleteprobes bewijzen triggerbronnen, rijzichtbaarheid en het
-  bewaren van beschermde rijen; de checks wijzigen geen productierechten of migraties.
+- Catalogue checks for database operations (`db/tests/schrijfbaarheid.sql`, spec `database-schrijfbaarheid`, lesson
+  #328): `pnpm test:db` detects mandatory insert fields without an available value and missing read policies on
+  deletes by `app_definer`. Executed insert and delete probes prove trigger sources, row visibility and the
+  preservation of protected rows; the checks do not change production grants or migrations.
 
-- Spec en bouw in één PR (ADR 0062, spec `docs/specs/spec-en-bouw-in-een-pr.md`): de feature-lane is de standaard voor
-  volledig werk, met een of meer specs, code, tests en docs. Alleen kritiek werk (ADR's, auth en gegevensisolatie, de
-  bewaking zelf, ook `rails/hooks/**`; `kritiekPad` in `scripts/kit/lane.mjs`) gaat eerst in een besluit-PR. Elke spec krijgt een spec-review en
-  staat in een commit vóór de eerste code. `status: gebouwd # #<deze PR>` mag in de PR zelf, zonder statuscommit achteraf
-  (leerpunt #314). `document-status` wordt een verplichte check in `scripts/github-ruleset.sh`: de eigenaar past de
-  ruleset na de merge toe.
+- Spec and build in one PR (ADR 0062, spec `docs/specs/spec-en-bouw-in-een-pr.md`): the feature lane is the default
+  for full work, with one or more specs, code, tests and docs. Only critical work (ADRs, auth and data isolation, the
+  safeguards themselves, also `rails/hooks/**`; `kritiekPad` in `scripts/kit/lane.mjs`) goes first in a decision PR.
+  Every spec gets a spec review and sits in a commit before the first code. `status: gebouwd # #<deze PR>` may go in
+  the PR itself, without a status commit afterwards (lesson #314). `document-status` becomes a mandatory check in
+  `scripts/github-ruleset.sh`: the owner applies the ruleset after the merge.
 
-- `pnpm check:app-init` (spec `docs/specs/app-init-proef.md`, leerpunt #334; sinds ADR 0073 opgegaan in
-  `check:new-resource`, zie "Gewijzigd"): draait `app:init` op een tijdelijke kopie en daarna de
-  snelle suite; verplichte CI-check (`requiredChecks`, `scripts/github-ruleset.sh`: de eigenaar past de ruleset na de merge toe). De
-  kopie-, opruim- en git-env-logica van `check:new-resource` staat nu in `scripts/kit/proef-kopie.mjs`.
+- `pnpm check:app-init` (spec `docs/specs/app-init-proef.md`, lesson #334; since ADR 0073 folded into
+  `check:new-resource`, see "Changed"): runs `app:init` on a temporary copy and then the
+  fast suite; mandatory CI check (`requiredChecks`, `scripts/github-ruleset.sh`: the owner applies the ruleset after
+  the merge). The copy, cleanup and git env logic of `check:new-resource` now lives in `scripts/kit/proef-kopie.mjs`.
   
-- Ubuntu 26.04 is naast 24.04 ondersteund (#318). `scripts/doctor.sh` controleert de versie uit `/etc/os-release`
-  en faalt bij een andere; het playbook (`docs/nieuwe-app.md`) zegt dan: stoppen en de eigenaar vragen.
-
-- Reviewer in Modus UX (spec `docs/specs/ontwerp-overnemen.md`, deel 5b): bij een diff in de UI of `docs/ontwerp/`
-  bekijkt de reviewer, nog steeds alleen lezend, de UX-screenshots op 375 en 1280 px en toetst hij hiërarchie, ritme,
-  consistentie, staten, 44 px, focus, tekst en de referentie uit `docs/ontwerp/<bron>.md`. Screenshots maakt een e2e met
-  `uxScreenshot(page, testInfo, naam)` uit `e2e/support/ux.ts` (skill `nieuw-scherm`, stap 5).
-
-- Ontwerp overnemen (spec `docs/specs/ontwerp-overnemen.md`, deel 5a): skill `ontwerp-overnemen` vertaalt een
-  referentie (HTML-bestand, URL, afbeelding of niets) naar semantische tokens in `theme.css`, een mappingdocument
-  `docs/ontwerp/<bron>.md` (sjabloon `docs/ontwerp/_template.md`) en variantvoorstellen. Het meetscript
-  `node scripts/kit/ontwerp-meten.mjs <bron> --naam <naam> [--js] [--uit <map>]` maakt screenshots op 375 en 1280 px
-  en `stijlen.json` (kleuren in `oklch`, maten in `rem`) in een door git genegeerde map; JavaScript staat standaard uit en
-  externe verzoeken worden geblokkeerd. Lettertypen worden zelf gehost als woff2 met licentie (`docs/ui-kit-basics.md`).
-
-- Tokens vindbaar (deel 3c): `node scripts/kit/feiten.mjs tokens` (ook `--json`) toont per groep (kleur, typografie,
-  dichtheid, lagen, beweging) klasse, standaard, app-waarde uit `theme.css` en `bestand:regel`; onbekende namen in
-  `theme.css` staan onder `onbekend`. Op `/design-system` staat de sectie "Tokens" met de nieuwe catalogus-componenten
-  `TokenSwatch` en `TypeSample` (`src/web/ui`, alleen voor de catalogus).
-
-- Semantische tokens voor typografie en dichtheid (spec `docs/specs/semantische-tokens.md`, deel 3a): lettertype,
-  tekstschaal, gewicht, `--density-space` en `--density-control` in `semantic.css`, te overschrijven in `theme.css`
-  (`docs/ui-kit-basics.md`, "Thema en tokens"). `--control-h` blijft minstens 44 px. Bij een update: `text-xs`,
-  `text-3xl` en groter, `font-bold`, `font-light`, `font-thin` en `font-serif` bestaan niet meer; vervang eigen gebruik.
-
-- Semantische tokens voor status, lagen en beweging (deel 3b): `--success`/`--warning` met voorgrond, `--layer-*`
-  (`z-sticky` … `z-toast`) en `--motion-*` (`duration-fast`/`-normal`, `ease-standard`/`-out`); `StatusBadge` en
-  `Notice` krijgen de tonen `success` en `warning` (`docs/ui-kit-basics.md`, "Thema en tokens"). Bij een update:
-  `ease-in` en `ease-in-out` bestaan niet meer; vervang kale `z-<getal>`/`duration-<getal>` door de tokens.
-
-- Rail `rails/klassen` (spec `docs/specs/klassenrail.md`): in `src/web/features` en `src/web/routes` is `className` een
-  gewone string met alleen layout-utilities; kleur, typografie, arbitrary values, `!`, `dark:` en `style` geven een
-  lintfout die naar `Text`/`Heading`/`Stack`/`Inline` verwijst. Bij een update: verplaats eigen stijlklassen uit
-  schermen naar een component of variant in `src/web/ui`.
-
-- Typografie- en layoutcomponenten `Text`, `Heading`, `Stack` en `Inline` in de kit (spec
-  `docs/specs/typografie-en-layout.md`, gebruik in `docs/ui-kit-basics.md`). `Section` gebruikt `Heading`; de sessietabel
-  en de accountlijst halen hun typografie nu uit `Text` in plaats van utility-klassen.
-
-- Ontwikkelgemakken in de werkstraat: SessionStart toont op een featurebranch de open PR met checks en reviewstatus;
-  de Stop-hook herinnert één keer aan docs-drift; na een bewerkte migratie volgt de hint `pnpm db:generate`; pre-push
-  waarschuwt bij een achterstand op `origin/main`; een commit-msg-hook dwingt conventional commits af; Claude Code geeft een
-  melding als het wacht (Notification-hook; WSL2 via `powershell.exe`, anders `notify-send`; uit met `KIT_MELDING=uit`) en
-  krijgt een statusregel (framework §8, `rails/hooks/lib/{werkstraat,melding,statusregel}.mjs`). Bij een update: draai
-  `pnpm exec lefthook install` voor de commit-msg-hook.
-- Leerlus van app naar template (ADR 0059, spec `docs/specs/leerlus.md`): een generieke les uit een app gaat als issue met
-  label `leerpunt` naar de template-repo, via het formulier `.github/ISSUE_TEMPLATE/leerpunt.yml` en de leerpuntstap in de
-  skill `opleveren` (Opruimen stap 8). De reviewer markeert per blokkerende bevinding `Leerpunt: ja (<soort>)` of `nee`.
-  Het rolhek laat de hoofdsessie `gh issue create` zonder vraag alleen doen naar `onderhoud.repository` met precies één
-  `--label leerpunt` (anders ask); subagents krijgen deny op schrijvende `gh issue`-opdrachten. De eigenaar maakt het
-  label aan en triageert. Het rolhek leest het gh-subcommando zoals gh zelf (optiewaarden overgeslagen): `gh issue new`
-  telt als `create`, en leesopdrachten als `gh issue list --search create` krijgen geen deny meer.
-
-- Browser-smoke van de productie-SPA: de CI-job `image` opent `/` en `/admin/accounts` uit de gebouwde image in Chromium,
-  zonder database. Dat bewijst dat de bundel laadt en dat router en foutscherm renderen; de smoke faalt op een
-  CSP-schending, een ongevangen JS-fout, een mislukte asset of een `console.error` buiten mislukte `/api/`-requests en
-  de door de ErrorBoundary gevangen serverfout (`ApiError` met status ≥ 500).
-  Een crash in een specifiek scherm (bv. login) valt erbuiten (`e2e/prod-spa.smoke.spec.ts`,
-  `playwright.smoke.config.ts`). Lokaal met `SMOKE_BROWSER=1 scripts/check-image.sh <image>` na `pnpm install`; zonder die
-  variabele doet het script hetzelfde als voorheen. De gewone e2e (`playwright.config.ts`) slaat `*.smoke.spec.ts` over.
-  De smoke-container leest alleen een tijdelijke projectie van smokebronnen en configuratie, met dependencies apart
-  alleen-lezen. Privébestanden en Git-metadata blijven erbuiten; symlinkbronnen worden geweigerd en de projectie wordt
-  ook bij fouten opgeruimd (`docs/operations/runner-invoer.md`).
-
-- DateInput behoudt de native kalender als `showPicker` ontbreekt of wordt geweigerd. De extra kalenderknop verschijnt
-  bij een beschikbare showPicker-functie; een geweigerde aanroep herstelt de native indicator en behoudt waarde en focus.
-
-- De snelle gate laat lint en tests bij weinig geheugen na elkaar draaien. Alle bestaande controles en
-  faalvoorwaarden blijven gelden; met voldoende geheugen blijven de drie parallelle banen beschikbaar.
-  Weinig is minder dan 6 GiB beschikbaar, op macOS een host met hooguit 8 GiB;
-  `GATE_WEINIG_GEHEUGEN=1|0` beslist voor de host (`scripts/kit/geheugen.mjs`).
-- Dezelfde geheugengrens begrenst browserworkers tot één bij weinig ruimte; anders de helft van de CPU's, hooguit vier.
-  Een runner met 4 vCPU draait daardoor twee in plaats van vier workers.
-  De volledige e2e-suite, toegankelijkheidscontroles en time-outs blijven gelden.
-
-- De Stop-feedback van de developer controleert ook code die de branch al heeft gecommit (schone werkmap), respecteert
-  `stop_hook_active` en toont per rode controle een eigen deel van de uitvoer (`rails/hooks/lib/werkstraat.mjs`).
-- `check-docs` vangt een open vraag ook met `⚠️`, in hoofdletters en zonder opsommingsteken, en weigert een
-  `.md`-bestand in `docs/adr/` dat niet `NNNN-slug.md` heet (README.md en `_`-sjablonen uitgezonderd). Bij een update:
-  hernoem een afwijkend ADR-bestand.
-
-- De feitenopdracht laadt de UI-catalogus alleen wanneer componentinformatie wordt gevraagd. Gerichte vragen over
-  gates, ADR's, specs, migraties, routes, permissies, foutcodes en fase starten zonder de TypeScript-compiler te laden.
-
-- De SQL-feature-lane laat alleen één migratie met één owner-tabel volgens het generatorpatroon toe. Owner-policies,
-  ENABLE/FORCE RLS en grants worden expliciet gecontroleerd; quoted objectnamen, brede schrijfgrants, meerdere tabellen
-  en ongeldige retentionvolgordes gaan naar de framework-lane. Afwijkende SQL blijft mogelijk via de bestaande zwaardere
-  reviewroute (`scripts/kit/lane.mjs`, `docs/operations/agent-doorloop.md`).
-
-- `check-core` weigert een oudere core via een vertrouwde template- of app-main-merge, ook bij omgedraaide ouders.
-  Git-geschiedenis bepaalt welke templateversies al geïmporteerd zijn; er komt geen extra versieregister bij.
-  Een geldige nieuwere update en een merge zonder core-wijziging blijven toegestaan (`scripts/kit/check-core.mjs`).
-
-- Het rolhek weigert PR-creatie en schrijvende GitHub-API-opdrachten door subagents. Brede formattering vraagt
-  expliciet eigenaarakkoord via de hoofdsessie; de automatische toestemming voor `pnpm format` is verwijderd.
-  De Git-padcontrole herkent `--target-directory` en weigert ondoorzichtige refmutaties via `git update-ref --stdin`.
-  Voor elke rol zijn ook `env -S`, git-aliassen met `!` of via `--config-env`, xargs/find `-exec` met `gh` en
-  `pr merge` zonder herkenbaar `gh` dicht (`rails/hooks/lib/rolhek.mjs:516`, `:589`, `:779`, `:985`). Gebruik
-  `git commit -F <bestand>` en `gh pr create --body-file <bestand>` in plaats van `$(…)`/heredoc in het bericht.
-  Ook dicht: `env -S` na optiewaarden (`-u NAAM`, `-C MAP`) of in een cluster (`-vS`), `pr review … --approve` zonder
-  herkenbaar `gh`, en xargs/find `-exec` met een omhulsel (`env`, `nice`, `timeout` …), een shell of `git`. Een argument
-  met `pr merge` (ook `grep 'pr merge'`) weigert het rolhek nu ook voor de hoofdsessie; gebruik `-F`/`--body-file`.
-  Met een los `gh` in de tekst is `pr review` voor elke rol dicht, ook zonder `--approve` en achter een omhulsel
-  (`env -i gh pr review …`, `setsid`, `timeout`); `-a` telt ook vooraan een cluster (`-ab`, `-aF`). Nog open voor de
-  hoofdsessie: omhulsels met opties vóór gh (label, `@file`, `gh alias`) en xargs-optiewaarden (`docs/roadmap.md`).
-  Een leeg woord vóór de gh-groep (`gh "" api …`) verbergt het subcommando niet meer (`rails/hooks/lib/rolhek.mjs:1269`).
-
-- Het roadmaparchief valt onder de beschermde gate-paden en CODEOWNERS, ook bij verwijderen of weg-hernoemen.
-
-- Documentcontroles bewaken ADR-nummers in actieve bestanden, archief en verwijdergeschiedenis, ook als main sinds het
-  aftakken verderging. De historische dubbele 0039 geeft geen vrijstelling voor nieuwe dubbelen. Vervangingsketens mogen
-  geen cycli bevatten; de besluit-lane valideert het volledige besluitregister. Genummerde open vragen en onjuiste
-  bronvoorbeelden blokkeren nu eveneens een goedgekeurde spec.
-
-- De initialisatietests controleren ook de echte README, CHANGELOG, appnamen, CODEOWNERS en gateconfiguratie. De proef
-  blijft werken na initialisatie van de checkout en detecteert incompatibele wijzigingen aan de template-invoer.
-
-- De resourcegenerator vraagt ook een tweede create-sample voor echte cursorpaginering. De securitysuite weigert een
-  ontbrekend sample en gelijke create-ID's. Resourcemetadata kiest de toegestane rol voor A en B, inclusief admin met MFA.
-  Bij een update: geef elke regel in `test/security/resources.ts` een `sample.createTweede` (anders is `pnpm test:db`
-  rood) en een `rol` als de resource niet voor `user` is (standaard `user`).
-
-- De componentskill verwijst naar de verplichte catalogusdekking voor alle componenten en eindige varianten. De oude
-  aanwijzing om een uitzondering in het controlescript te maken is verwijderd; die mogelijkheid bestaat niet.
-
-- De testrunner ziet een tijdelijke selectie van bronbestanden in plaats van de hele werkmap. Privébestanden en
-  Git-metadata blijven erbuiten; symlinkomwegen worden geweigerd. Worktrees krijgen ieder een eigen testprojectnaam.
-
-- `withUser()` onderscheidt bevestigde commit, bevestigde rollback en onbekende uitkomst via de optionele
-  `onTransactionOutcome`. Bij een verloren COMMIT-bevestiging wordt de verbinding vernietigd en draait route-cleanup
-  geen gecommitteerde gegevens terug. Alleen bevestigde rollback staat compensatie toe, ook voor laat geregistreerde
-  acties. Herstel en de gevolgen voor eigen `WithUser`-implementaties staan in `docs/operations/transactie-uitkomsten.md`.
-
-- Ook idle database- en readiness-poolfouten gebruiken de veilige logmetadata. SQL, persoonsgegevens, detail en cause
-  worden niet meer uit het foutbericht overgenomen; SQLSTATE en de vaste waarschuwing blijven bruikbaar. Een logfout
-  beëindigt het proces niet.
-
-- Optionele MFA-inschrijving binnen een bestaande sessie ververst de laatste-loginhistorie niet. De eerste verplichte
-  MFA-inschrijving van een beheerder blijft zijn login voltooien.
-
-- Het spec-skelet van `pnpm new:resource` volgt `docs/specs/_template.md`: sectie "Kopieer de vorm van" (verwijzing naar `src/api/routes/accounts.ts`) en een `OV-1 ⚠ open`-regel onder "Open vragen", zodat een gegenereerd voorstel niet ongemerkt als besluit kan doorgaan (`scripts/kit/templates/spec.md.tmpl`). De status blijft `voorstel`.
-
-- Het rolhek berekent het runnervertrouwen (`trustedRunner`, enkele git-aanroepen) alleen nog wanneer een Bash-opdracht een automatische runner is, en hoogstens eens per hookaanroep; de beslissing blijft fail-closed (`rails/hooks/rolhek.mjs`, `rails/hooks/lib/rolhek.mjs`).
-
-- De skill `security-review` draait als aparte, read-only `reviewer`-subagent (`context: fork`, `agent: reviewer`; read-only via de toolslijst van de agent en het rolhek) en heeft extra controlepunten voor MFA en sessiesterkte, IDOR, auditregels, rate limits en tokenflows (`.claude/skills/security-review/SKILL.md`, `test/rails/security-review-skill.test.ts`).
-
-- Onverwachte fouten in `createApp` en de route-cleanup worden gelogd via `logUnexpectedError()` (`src/core/api/http/safe-error-log.ts`) met alleen requestId, route, errorClass, code en label.
-  Het foutobject zelf (message, SQL, parameters, detail, stack, cause) gaat niet meer naar de log; zie framework §6.
-  Voor een app: de logregel op stderr heeft een nieuwe vorm, wie op het foutbericht zocht vindt dat niet meer; zoek op requestId.
-  Niet gedekt: de eigen foutlog van Better Auth onder `/api/auth/*`.
-
-- CI-bewijs controleert bij CodeQL ook de afzonderlijke resultaatcheck van GitHub Advanced Security op dezelfde commit.
-  Een geslaagde analysejob met een bevinding, of een nog ontbrekend resultaat, wordt niet meer als groen oplever- of bouwbewijs geaccepteerd.
-
-- Functionele UI-wijzigingen aan bestaande componenten in de template kunnen met `scope: functionele-ui` in hun
-  mini-spec, code, tests en gebruiksdocs in één PR (ADR 0056). Geen voorafgaand broncodemandaat; groene checks en
-  eigenaarreview blijven vereist. Andere core, auth, dependencies, agentinstructies en bewaking houden hun bestaande route.
-
-- Spec-discipline: `check-docs` weigert een lijstitem met `⚠ open` in "Open vragen" (ook een kop als "Open vragen voor de eigenaar") van een goedgekeurde of gebouwde spec (`docs:<spec>:open-vraag`) en een niet-bestaand pad (een `:regel` of `:van-tot` erachter telt niet mee) in "Kopieer de vorm van" bij voorstel of goedgekeurd (`docs:<spec>:vorm`; `scripts/kit/check-docs.mjs`). Beide secties staan in `_template.md` en `_mini.md` (geen verplichte mini-kop); de architect en de spec-skill hebben een afsluitcheck, de reviewer een spec-review-modus vóór de besluit-PR, of bij een mini-spec vóór het bouwen (framework §8 stap 1); de afsluitcheck draait `pnpm ratchet`, en `opleveren` sluit af met de vraag wat sjabloon, gouden pad of een check moet leren. Bij een update: vervang in eigen specs `⚠ open` door een besluit of aanbeveling vóór `goedgekeurd`.
-
-- Laatste volledig geslaagde login in de accountlijst en afzonderlijk deactiveren/activeren naast blokkeren/deblokkeren
-  (ADR 0052). Beide maatregelen behouden gegevens, trekken toegang direct in en zijn onafhankelijk omkeerbaar.
-  Herstel maakt oude sessies en MFA-challenges niet opnieuw geldig; de laatste bruikbare beheerder blijft beschermd.
-
-- Generieke securitysuite (spec `docs/specs/security-suite.md`): `test/security/` controleert elke route uit het register (rechten per rol, foutvorm) en elke owner-tabel uit `test/security/resources.ts` (A-tegen-B, spoof), en `db/tests/security.sql` legt C1–C3 vast voor elke tabel en policy; draait in `pnpm test:db`. `pnpm new:resource` drukt voortaan de declaratie voor `test/security/resources.ts` af, met de samples als `INVULLEN` (`scripts/kit/new-resource.mjs`). Bij een update: declareer elke eigen route en owner-tabel in `test/security/resources.ts`, anders is `pnpm test:db` rood.
-- Op het inlogscherm kan de gebruiker het wachtwoord tonen en weer afschermen met een toegankelijke toggle. De ingevoerde waarde blijft behouden; na opnieuw laden is het veld weer afgeschermd (`src/web/features/login/login-page.tsx`, `docs/ui-input-utilities.md`).
-- Bewaarcatalogus `app.retention` met `app.retention_cutoff()` (migratie `20261019120000_retention.sql`): elke tabel in `public` en `app` krijgt een termijn, een invariant bewaakt dat. Verlopen regels in `app.audit_log` (ouder dan 1 jaar) en `app.rate_limits` mogen door `app_definer` worden verwijderd; update en truncate op de audit log blijven geweigerd. Bij een update: een nieuwe eigen tabel heeft een rij in `app.retention` nodig.
-- `pnpm new:resource` registreert voortaan de nieuwe tabel in de bewaarcatalogus `app.retention` (migratie-template); de feature-lane laat die rij en de tijdelijke FORCE-toggle toe (de laatste toggle moet `force` zijn). Bij een update: bestaande eigen migraties van nieuwe tabellen hebben een rij in `app.retention` nodig (zie `scripts/kit/templates/migratie.sql.tmpl`).
-- De schemagenerator (`pnpm db:generate`) ondersteunt nu ook de kolomtypes `regclass` (als `text`) en `interval`; andere onbekende types blijven falen (`scripts/db/schema-source.mjs`).
-- **Eigen job `document-status` in `guard.yml` (ADR 0031 PR 2, besluit 1).** `check-document-status` draait niet meer als stap van `diff-guard` maar als aparte job met een eigen naam in de checklijst en een `::error title=document-status::`-annotatie; `NIET_VERPLICHT` in `test/scripts/github-ruleset.test.ts` bevat de nieuwe job en `test/scripts/guard-workflow.test.ts` bewaakt de veiligheidsstappen van beide jobs. `document-status` staat in `requiredChecks` (`.claude/decisions.json`), zodat `pnpm pr:verify` een rode documentstatus ziet; de eigenaar toonde met `gh api` aan dat de check-run van `pull_request_target` op de head-SHA van de PR staat met app-id 15368 (PR #202: `2f4388b`). Het bouwbewijs eist daardoor ook `document-status` op de bron-SHA (ADR 0031, "Gevolg voor gebouwd").
-- **Feature-lane en mini-spec (ADR 0029 punt 1–3, 5 en 7).** `docs/specs/_mini.md` is het korte sjabloon voor een route, permissie of nieuwe tabel (`sjabloon: mini`); `check-docs` eist de vaste koppen (`docs:<spec>:sjabloon`). `check-document-status` accepteert een statusovergang in de PR zelf alleen in een herkende lane (`scripts/kit/lane.mjs`: mini-spec zonder `src/core`, `voorReview`-paden, ADR of gewijzigde bestaande test/migratie (bereik ruimer dan de letter van punt 6: docs, CHANGELOG en het schema-snapshot mogen meewijzigen), of een besluit met hooguit zijn record) en als de statuscommit alleen statusregels wijzigt, er geen inhoud na de status komt en de committer GitHub web-flow is. Een nieuwe migratie moet een nieuwe tabel zijn (`migratieOvertreding`), een hernoemde spec met een eigenaarstatus op main telt niet als nieuw, en het record in de framework-lane mag alleen het eigen record zijn. Elk ander geval blijft de strenge route (record op main). Uitleg in `docs/operations/agent-doorloop.md`.
-- **Onderhoudsmodus voor templatewerk (ADR 0033 punt 2–4).** `.claude/gates.json` krijgt `onderhoud: { "repository": "BramLambertJansen/template" }` en `altijdVragen`. Is `origin` die repository (hoofdletterongevoelig) en komt de configuratie uit de vertrouwde basis, dan is een `voorReview`-pad voor hoofdsessie en developer alleen een melding ("noem het in de PR"), behalve `altijdVragen` (`.github/**`, `.claude/hooks/**`, `.claude/settings.json`, `.claude/gates.json`, `.claude/decisions.json`, `package.json`, `pnpm-lock.yaml`). De Edit-regels in `ask` van `.claude/settings.json` zijn nu precies `altijdVragen` (`check-docs` bewaakt dat, en de vorm van `onderhoud`); buiten de modus vraagt het rolhek zelf op `voorReview`. **Vertrouwde basis uit het anker:** binnen een hook lezen het rolhek, het register en de runnercheck hun configuratie uit het anker van de stub-lader (`RAILS_ANKER`), met hashcontrole van commit, trees en blob (`rails/hooks/lib/objecten.mjs`); een omgebogen lokale `origin/main` telt niet meer, en zonder gecontroleerde `.claude/gates.json` faalt het rolhek dicht. Wat verandert voor een app: niets aan de strengheid (andere `origin`, dus geen onderhoudsmodus); zonder prompt-regels op de meeste `voorReview`-paden vraagt het rolhek daar zelf. **Nieuw voor elke rol:** Schrijven in een `.git`-map (remote-URL, refs, objecten) met Edit/Write of met Bash (`sed -i`, redirect, `cp`, `tee`, `dd`, `mv`, `rm`, `ln`) is altijd een deny, ook in de onderhoudsmodus (`test/hooks/rolhek-git-map.test.ts`). `pnpm app:init` haalt `onderhoud` uit `.claude/gates.json` van een nieuwe app en weigert als die regel niet meer te vinden is. De vormcheck van `onderhoud` staat op één plek (`onderhoudVan` in `rails/hooks/lib/rolhek.mjs`, ook gebruikt door `check-docs`). Wat de eigenaar moet doen: niets.
-
-- Gedeelde Claude Code-instellingen: `acceptEdits` als standaardmodus en vooraf toegestane snelle checks, featurebranch-pushes en GitHub-commando's (`.claude/settings.json:4`, ADR 0034). Overgenomen uit eigenaarcommit `4d6c0ab` op de actuele `main`.
-
-- **Hooks draaien van `main` (ADR 0033 punt 1).** De hookbroncode verhuist van `.claude/hooks/` naar `rails/hooks/` (entry's en `lib/`); `.claude/hooks/{rolhek,werkstraat,meting}.mjs` zijn stubs die via `.claude/hooks/laden.mjs` de versie van `main` op de remote draaien. Het anker (`git ls-remote origin refs/heads/main`, ververst bij de start van een sessie) en de cache per tree-oid staan in `.claude/hooks/.cache/` (genegeerd door git, onschrijfbaar voor de sandbox); de cache wordt vóór elke run tegen de blob-hashes gecontroleerd en git draait zonder replace-objecten. Een hookwijziging op een branch werkt pas na de merge; een omgebogen lokale `origin/main` telt niet. Rolhek en werkstraat falen dicht, de meethook open. `rails/**` is een gate- en `voorReview`-pad (CODEOWNERS, `ask`, `*secret*`-leesweigering); scripts en tests importeren uit `rails/hooks/lib/`. Wat verandert voor een app: na de template-merge draait de app de hooks van zijn eigen remote `main`; eigen aanpassingen in `.claude/hooks/lib/` verhuizen mee naar `rails/hooks/lib/`. Wat de eigenaar moet doen: niets; de eerste sessie na de merge legt het anker vast (netwerk nodig).
-
-- Minder prompts op gate-paden (ADR 0029 punt 8, 9 en 18): `.claude/gates.json` kent `voorReview`, de gates met effect vóór review (scripts, CI, hooks, instructies, dependencies, omgeving, check-configs). Alleen daar vraagt het rolhek de hoofdsessie en weigert het de developer; op een ander gate-pad (`docs/adr/`, `docs/roadmap.md`, `src/core/` in de template, `src/api/{kit,server,env}.ts`, `deploy/`, …) meldt het "noem het in de PR". De Edit-regels in `ask` zijn gelijk aan `voorReview` (`check-docs`); CODEOWNERS blijft `gates` + `jsonGates`. `src/api/app.ts` en `src/shared/permissions.ts` zijn geen gate meer; `pnpm new:resource` schrijft ze zelf. Het rolhek leest de lijst uit origin/main, dus de versoepeling werkt pas na de merge. Wat verandert voor een app: minder prompts; een nieuwe permissie of route ziet de eigenaar in het risico-overzicht van de diff-guard.
-- Leesbare preflight voor een sessie zonder toolchain: `node scripts/kit/feiten.mjs` (en daarmee de SessionStart-hook) meldt één regel `✗ toolchain ontbreekt: …` als Node buiten de versie uit `mise.toml` valt of de install onvolledig is (`node_modules/.modules.yaml` of `typescript` ontbreekt), in plaats van een stacktrace (`scripts/kit/toolchain.mjs`). `scripts/cloud-setup.sh` geeft bij een mislukte netwerkstap (curl van mise, `mise install`, `pnpm install`) een diagnose (netwerktoegang Trusted, proxy). `docs/ENVIRONMENT.md` beschrijft de vereisten aan het begin van een sessie, de schrijfgrens van de Bash-sandbox op `.claude/` en de opgelegde branchnaam. Wat verandert voor een app: niets.
-- Omgeving vastgelegd in code: `scripts/cloud-setup.sh` installeert nu ook `bubblewrap` en `socat` (idempotent, nodig voor de Bash-sandbox) en `docs/ENVIRONMENT.md` beschrijft de opzet. Het omgevingsscript hoeft alleen `bash scripts/cloud-setup.sh` te zijn. Wat verandert voor een app: niets. Wat de eigenaar moet doen: het setup-script van de omgeving vervangen door die ene regel.
-- Snellere beslisroute (ADR 0029, geaccepteerd; vervangt ADR 0023): principes P1–P7 (ADR 0029; P1, P3, P4 en P6 kort in `docs/framework.md` §1), ADR-drempel A1–A4, mini-spec en feature-lane als besluit; de roadmap heeft de structuur Nu/Volgende/Geparkeerd, afgedwongen door `check:roadmap` (#162, #164). Inventaris tegen de principes: `docs/reviews/2026-10-15-principes-inventaris.md` (#158–#161).
-- `check:roadmap` blokkeert vinkjes en gebouwde specs zonder bewijs (#127).
-- Auditlog van beheeracties (ADR 0021, spec `audit-log`): tabel `app.audit_log` met guard-trigger, schrijvers `app.audit` en `app.audit_account_action`, `ctx.audit` en de `requestId` van de server in `withUser()`; uitnodigen, opnieuw uitnodigen, rolwijziging en blokkeren schrijven een regel (#128).
-- UI-kit: Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` op Button en DropdownMenu en bijbehorende formuliervelden (#145); catalogusvoorbeelden die vindbaar en inspecteerbaar zijn, met staatvoorbeelden (#146); doorzoekbare Combobox, Accordion, List en DescriptionList (#150).
-
-- Risico-overzicht in `diff-guard` (nieuwe, gewijzigde of hernoemde migraties, permissiesleutels, nieuwe dependencies, nieuwe routes op method en path of contract en elke tekstwijziging in een contractbestand onder `src/shared/contracts/**` (elk bestandstype, ook alleen commentaar, opmaak of witruimte; alleen een byte-identiek bestand geeft niets) met de `permission:`-regels uit de ruwe tekst, oud → nieuw waar eenduidig, anders "controleer permissie met de hand"; grenzen: verwijderde bestanden, hernoeming uit `contracts/` (een hernoeming naar `contracts/` telt als nieuw), `*.spec.*`-bestanden en permissiewaarden uit een bestand buiten `src/shared/contracts/**`; puur tekstueel); `check-docs` controleert AC-traceerbaarheid van gebouwde specs; de meethook slaat de modus op en `pnpm meting` toont prompts per modus; `check:roadmap` R1 telt ook ingesprongen open items.
-
-- Meten per sessie en branch (ADR 0029 punt 12): meethook `.claude/hooks/meting.mjs` (observe-only, fail-open, alleen tellingen en sleutels in `<git common dir>/agent-meting/` of `METING_DIR`; buiten een repo niets) op de permissie-, tool-, prompt- en stop-events in `.claude/settings.json` (rij in `docs/framework.md` §8), en `pnpm meting` (`scripts/kit/meting.mjs`, `--json`, `--sessie`, `--branch`) met prompts per pad of commandoprefix, weigeringen, beurten, eigenaarberichten, pushes en CI-rondes (`gh run list` per branch, `METING_GH`/`METING_GH_TIMEOUT_MS`; bij een fout `onbekend`).
-
-- Strikte ADR-statusregel (ADR 0031 besluit 4): `document-status` faalt als een nieuwe of gewijzigde ADR-statusregel achter de statuswaarde iets anders draagt dan `(JJJJ-MM-DD)`, `#<nr>` of een link `[NNNN]` met doel `NNNN-<slug>.md` naar een bestaand ADR (`statusregelOvertreding` in `.claude/hooks/lib/document-state.mjs`). Ongewijzigde regels op main blijven geldig; specs vallen erbuiten. Wat verandert voor een app: een eigen ADR met vrije tekst op een nieuwe statusregel wordt rood; zet die tekst in de body.
-- Overgangstekst in `diff-guard` (ADR 0031, PR 1): de samenvatting bij uitslag `overgang` legt uit dat label en review niet gevraagd worden en de eigenaar zelf merget; nieuwe sectie "Gate-PR in de overgang" in `docs/operations/agent-doorloop.md`.
-
-- Skill `opleveren` (ADR 0030, PR 1): CI-lus tot groen met `pnpm pr:verify <nr> --watch` en vaste stopgronden, en opruimen na de merge (`main` fast-forward, lokale en remote branch weg). Het rolhek weigert `git branch -d/-D` van `main`. De merge blijft bij de eigenaar; een agent-modus volgt in PR 2.
-
-- Taakmandaat-vervolg (spec `taakmandaat-vervolg`): binnen een taakmandaat mag alleen het vinkje van het roadmap-item van de eigen spec meewijzigen, `pnpm docs:status <spec> gebouwd --pr <nummer> --roadmap` zet status en vinkje samen, een spec naar `gebouwd` heeft één bewijsvorm (`status: gebouwd # #<PR>; gevalideerd: <sha>`) en `scripts/runner.sh` weigert genegeerde en onveilige hostpaden.
-
-- Taakgebonden frameworkontwikkeling en bewijsgebonden ADR/spec-statusadministratie (ADR 0027), met controle vanuit main. De agent verzorgt veilige runnerchecks, verzamelt CI-bewijs en kan documentatie-PR's administratief markeren; inhoudelijke besluiten en merge blijven van de eigenaar.
-
-- `check-docs` weigert twee ADR's met hetzelfde nummer. De ADR over de volledige UI-catalogus is hernummerd naar 0028 (ADR 0027 is het taakmandaat). `PageHeader` heeft een eigen `preview`-prop naast `documentTitle`.
-
-- Een React-webapp en Hono-API met een aparte core- en app-laag.
-- Inloggen, uitnodigingen en tweestapsverificatie met Better Auth. Beheerders kunnen accounts bekijken, rollen wijzigen en uitnodigingen opnieuw versturen.
-- Postgres-migraties, row-level security en tests voor datatoegang.
-- Een UI-kit met componentcatalogus, formulieren, bevestigingsdialogen en toegankelijke navigatie.
-- Een lokale omgeving met Postgres en Mailpit, installatie- en diagnosecommando's en demoaccounts.
-- Een resourcegenerator die eerst een featurespec maakt en na goedkeuring een implementatieskelet. De handlers moeten nog worden ingevuld. De gegenereerde lijst heeft zoeken en sorteren in de URL.
-- Een setup-playbook en hernoemscript voor nieuwe apps. Template-updates gebruiken merge-commits om de geschiedenis te behouden.
-- Requestlogging, health- en readinessroutes, gecontroleerd stoppen en een containerimage voor de webapp en API.
-- Controles voor codekwaliteit, architectuur, migraties, database- en schermgedrag, kwetsbaarheden en secrets, lokaal en in GitHub Actions.
-- Accounts blokkeren en deblokkeren (ADR 0026): een geblokkeerd account is direct overal uitgelogd en kan niet inloggen; de laatste telbare beheerder kan niet geblokkeerd worden.
-- Toasts in de basiskit: `useToast().success/error` met een `Toaster` in de AppShell, beleefd voorgelezen bij succes en direct bij een fout. `ToastProvider` staat in `src/web/main.tsx`; zonder provider gooit `useToast`. Een toast verschijnt alleen waar een `Toaster` staat (de AppShell), dus niet op schermen in `CenteredCard`.
-- Uitgewerkte roadmaptaken voor de verdere ontwikkeling van de starter.
-
-### Gewijzigd
-
-- GitHub bewaakt wie beslist, stap 2a (ADR 0089, spec templateregime AC-2, AC-3, AC-8, AC-10): `scripts/github-ruleset.sh` eist
-  review van een code-eigenaar met 0 goedkeuringen en leest de verplichte checks uit `requiredChecks` in
-  `.claude/decisions.json`; de optie `--bypass-beheerder` geeft de beheerdersrol een bypass alleen via pull requests.
-  `.github/CODEOWNERS` is gegenereerd uit de padtabel (`node scripts/kit/codeowners.mjs --schrijf`): alles van de eigenaar,
-  behalve de paden met besluit `agent`; `check-docs` eist dat het bestand gelijk is aan de afleiding voor de eerste handle uit
-  `goedkeurders` (sleutel `docs:spiegel:codeowners`). `check-core` bewaakt naast `src/core/` ook `docs/template/` en noemt de
-  zone in elke melding. `pnpm app:init --owner <handle>` zet de handle in `goedkeurders` en genereert `CODEOWNERS` daaruit
-  (geen tekstvervanging meer). Wat verandert voor een app: een PR die een pad met een code-eigenaar raakt, vraagt de
-  goedkeuring van de eigenaar, en een app-PR die `docs/template/` wijzigt buiten een template-merge is rood. Wat de eigenaar
-  moet doen: een nieuwe app niets extra (`app:init` regelt de handle); een bestaande app zet na de template-update
-  `goedkeurders` in `.claude/gates.json` op de eigen handle en draait `node scripts/kit/codeowners.mjs --schrijf`; daarna
-  `scripts/github-ruleset.sh <owner>/<repo>` opnieuw, met `--bypass-beheerder` pas als het token van de eigenaar uit de
-  agentomgeving is. Het script vraagt daarna zelf bij GitHub de fouten in `CODEOWNERS` op; weigert het, zet dan in
-  `goedkeurders` een account met schrijfrecht, genereer `CODEOWNERS` opnieuw, merge dat en draai het script nogmaals.
-
-- Tests naar vermogen (leerpunt #607, ADR 0088, spec tests-naar-vermogen): een test die de kooi start, slaat over waar de
-  kooi niet kan starten (bijvoorbeeld in de Claude Code-sandbox) en nergens anders. De globale setup `test/setup/vermogen.ts`
-  draait de proef één keer per run; lokaal drukt `test/setup/skip-reporter.ts` één regel `⚠ overgeslagen: <n> tests, …` af,
-  die `gate:fast` ook onder een groene gate toont. In CI is elke overgeslagen of todo-test in `unit` en `web` rood, en faalt
-  de setup als de kooi ontbreekt. Gemeten in de sandbox: `pnpm test:unit` exit 0 met 381 van 10.688 tests overgeslagen, waar
-  eerder 382 tests faalden en de pre-push-hook elke push van een agent weigerde. Wat verandert voor een app: lokaal groen
-  met de `⚠`-regel is geen bewijs voor de kooi-, rolhek- en effecttests (alleen CI); een nieuwe test die de kooi nodig heeft,
-  krijgt de skip-regel uit `docs/operations/testuitvoering.md`, en een eigen `test.skip`/`test.todo` maakt CI rood.
-
-- Specarchief en één vorm voor `gebouwd` (ADR 0080, spec specarchief-en-bouwvorm): een vervallen spec verhuist byte-gelijk
-  naar `docs/specs/archief/` (onwijzigbaar, zoals het ADR-archief; rolhek, toets op effect en `check-document-status`); links
-  lossen op zoals bij ADR's en een naam uit het archief komt niet terug (`check-docs`). Een gebouwde spec blijft levend: een
-  besluit-PR voegt een AC toe als `- **<ns>/AC-n** (nog niet gebouwd)` en de bouw-PR haalt de markering weg; een AC-id van een
-  spec met eigenaarstatus verdwijnt niet, en zo'n spec verlaat `docs/specs/` alleen via `vervallen` naar het archief.
-  `gebouwd` heeft één vorm, `gebouwd # #<PR>`: `pnpm docs:status` schrijft die ook na de merge (de guard haalt de head bij
-  GitHub) en voor een open PR zonder check-runs. Wat verandert voor een app: `check-docs` weigert een statusregel met
-  `; gevalideerd: <sha>` in `docs/specs/`; haal dat deel weg (één regel per spec, zonder GitHub-aanroep groen).
-
-- Eén padtabel (ADR 0079, spec padtabel): `.claude/gates.json` beschrijft per glob in `paden` het schrijfniveau (`gate`,
-  `voorReview`, `altijdVragen`) en het besluit (`agent`, `eigenaar`, `besluit-pr`); per kolom wint de strengste passende rij.
-  Rolhek, diff-guard, lane, agent-merge, `pnpm pr:merge` en check-docs leiden er de oude lijsten uit af
-  (`rails/hooks/lib/padtabel.mjs`); `KRITIEK` in `scripts/kit/lane.mjs` vervalt. `node scripts/kit/feiten.mjs pad <pad>` toont
-  het niveau met de globs die het leveren. check-docs eist samenhang (altijdVragen ⇒ besluit-pr, schrijven ≥ gate ⇒ niet
-  agent), geen dubbele, `!`- of lege rij en een vloer (`.github/**`, `.claude/hooks/**`, `.claude/settings.json`,
-  `.claude/gates.json`, `.claude/decisions.json`, `package.json`, `pnpm-lock.yaml`: altijdVragen en besluit-pr).
-  `.claude/decisions.json` houdt alleen `version` en `requiredChecks`. Wat verandert voor een app: zet bij de template-merge
-  `gates`, `voorReview`, `altijdVragen`, `agentMerge.toegestaan` en `agentMerge.kritiek` om naar rijen in `paden` (de oude
-  vorm is rood in check-docs, hooks en scripts lezen hem nog), voeg CODEOWNERS-regels toe voor de vloerpaden die nu eigen
-  gates zijn, en haal de records uit `decisions.json`.
-
-- CI draait `gate:fast`, `check:new-resource` en `gate:slow (ui:check)` in delen naast elkaar (ADR 0076, spec
-  `ci-in-delen`): de snelle suite in `checks`, `test-1` en `test-2`, de e2e-suite in twee helften. Samenvattende jobs houden
-  de verplichte namen, dus de ruleset verandert niet. Nieuw: `pnpm gate:fast --deel <naam>`, `pnpm check:new-resource --deel
-  <naam>` en `UI_DEEL` voor `ui:check`; zonder deelkeuze draait alles. Wat verandert voor een app: niets aan de ruleset; een
-  rode uitslag staat in het deel waar hij optrad.
-
-- Agent-merge kent naast de regelgrens een bytegrens (ADR 0069 punt 3, spec `docs/specs/agent-merge-bytegrens.md`):
-  boven `agentMerge.maxBytes` gewijzigde bytes (40000) is het oordeel `nee`, zodat een paar zeer lange regels de
-  omvanggrens niet omzeilen. De diff-guard telt met `git diff -U0`, `pnpm pr:merge` op de REST-patch; beide vallen dicht
-  bij een onleesbare of afgekapte telling. Een app zonder `agentMerge.maxBytes` krijgt geen agent-merge (zie Bij een update).
-
-- Eén proefkopie per PR (ADR 0073, spec `een-proefkopie`): `check:new-resource` draait in de template in één kopie eerst
-  `app:init`, dan `new:resource` en één keer de snelle suite; in een app alleen de generator en de suite. `check:app-init`
-  is geen verplichte check meer (`requiredChecks`, `scripts/github-ruleset.sh`), en de job en het script
-  `pnpm check:app-init` zijn weg; `scripts/kit/check-app-init.mjs` levert alleen nog `draaiProef`. Wat verandert voor een app: `check:new-resource` faalt nu ook bij een ontbrekende `node_modules`
-  of `.claude/gates.json`, in plaats van stil te slagen. Zie "Bij een update".
-
-- Het rolhek valt dicht bij elke storing (ADR 0045 punt 3, spec `rolhek-dicht-bij-storing`): `onFailure: "block"` op zijn
-  PreToolUse-hook in `.claude/settings.json`, dus ook een crash, een timeout of ongeldige uitvoer houdt de aanroep tegen.
-  Vereist Claude Code 2.1.295 of nieuwer; `scripts/doctor.sh` en `werkstraat session-start` melden een oudere versie. Wat
-  verandert voor een app: werk Claude Code bij; hapert het rolhek, dan staan schrijven, Bash en MCP stil tot het weer werkt
-  (`docs/operations/agent-doorloop.md`).
-
-- Tijdelijke testmappen (leerpunt #396): elke Vitest-run krijgt één hoofdmap `vitest-run-*` onder de tmpdir van de
-  aanroeper (`test/setup/tmp-root.ts`); `os.tmpdir()` in tests en kindprocessen wijst daarheen en de map gaat na de run
-  weg. Een test die zijn eigen map vergeet op te ruimen laat `/tmp` niet meer vollopen.
-
-- Het taakmandaat vervalt (ADR 0063 punt 5, spec `docs/specs/compacte-kennisbasis-rails.md` AC-14/15/18): een record in
-  `.claude/decisions.json` geeft geen schrijfrecht en geen status meer. `pnpm docs:decision` en
-  `scripts/kit/document-decision.mjs` zijn weg; `pnpm docs:status` zet alleen nog `gebouwd`; een eigenaarstatus komt via
-  een besluit-PR (zonder `.claude/decisions.json`) of de feature-lane. Beschermde paden geven per rol dezelfde uitslag als
-  vroeger zonder record; `check-document-status` kent geen mandaatscope meer.
-- Het gate-label `gate-wijziging` vervalt (ADR 0063 punt 6, spec `docs/specs/compacte-kennisbasis-rails.md` AC-16/17):
-  de diff-guard vraagt alleen een goedkeuring van een niet-auteur op de head-SHA (of geeft `overgang`), `pnpm pr:label-gate`
-  en `scripts/kit/pr-gate-label.mjs` zijn weg, guard draait niet meer bij `labeled`/`unlabeled` (na een goedkeuring: Re-run),
-  en het rolhek weigert voor elke rol elk label op `gh pr create`/`new`/`edit` en `gh issue edit`, ook met de optie vóór de actie (R-ROL-08). Leesfilters als
-  `gh pr list --label x` en de leerpuntvorm van `gh issue create` blijven.
-- Nieuw werk begint vanaf een verse main: het rolhek weigert voor elke rol een nieuwe branch (`git switch -c`,
-  `checkout -b`, `git branch <naam>`, `worktree add -b`) tenzij het commando de vorm
-  `git fetch origin main && git switch -c <naam> origin/main` heeft (`rails/hooks/lib/verse-main.mjs`,
-  `docs/operations/agent-doorloop.md`). Geldt ook in elke app; een bestaande app krijgt het bij de volgende template-update.
-  De SessionStart-melding op `main` noemt die startvorm, en de template-update-instructie in `docs/nieuwe-app.md` volgt hem.
-
-- Nieuwe app starten is ook te volgen zonder technische kennis: `START-NIEUWE-APP.md` heeft een sectie Begeleiding
-  (één eigenaarstaak tegelijk, met wat je ziet en hoe je meldt dat het gelukt is) en eenmalige Windows-stappen om
-  Ubuntu en Claude Code te installeren. Het playbook (`docs/nieuwe-app.md`) maakt nieuwe app-repo's standaard public
-  (voorlopig; private vraagt Pro/Team en betaalde code scanning) en sluit af met een openingsopdracht voor de nieuwe
-  sessie in de app-map in plaats van featurewerk in de setupsessie.
-
-- Subagents verliezen GraphQL en elke schrijvende gh-aanroep. Het rolhek laat hen bij GitHub alleen lezen:
-  `gh pr view/diff/checks/list/status`, `gh run view/list/watch`, `gh issue view/list`, `gh repo view` en `gh api`
-  REST-GET met alleen `--jq`, `--paginate`, `--include`, `--silent` of een Accept-header. Ook `git credential`,
-  curl/wget met een token, configbestand, headerbestand of `$`-argument, `pnpm lint --fix`, brede
-  prettier/eslint-schrijfacties, `eval`, `source`/`.` en een shell zonder scriptbestand weigert het hun. Een grove regel
-  op de ruwe commandotekst (heredocs inbegrepen) laat bij tekst met `gh`, `api.github.com` of `git credential` alleen
-  één direct gh-leescommando zonder shell-trucs toe (`$(`, backtick, `eval`, `source`, brace-expansie, pipe naar een
-  shell, heredoc). Bewust vals positief: `grep gh x`.
-- De regel op de ruwe tekst werkt op een genormaliseerde tekst zonder `\`, `'` en `"`, zodat `g\h`, `g""h` en `mer''ge`
-  meetellen, en kijkt nu ook naar `api.github.com` en `graphql` (ook `mergePullRequest`, `enablePullRequestAutoMerge`
-  en `mergeBranch` via curl). Een commandowoord dat niet letterlijk is (`$CMD …`, `${x}h …`, `$(echo ls)`, een glob als
-  `g[h]`, `{…}` of een `~` vooraan, na een sleutelwoord als `!`/`if`/`while` of een omhulsel als `env`/`nice`/`time`/`sudo`
-  moet elk woord van het segment letterlijk zijn (bewust vals positief: `time ls *.md`), en achter xargs of find `-exec`). Een glob op welke
-  positie ook die naar `gh` of `gh.exe` kan wijzen (`/usr/bin/g[h]`, `g?`), brace-expansie (`g{h..h}`, `{g,x}h`) en POSIX-klassen
-  (`[[:alpha:]]`, `[[=h=]]`) zijn los van elke lijst omhulsels dicht (bewust vals positief: `echo {a,b}`, `echo {1..3}`,
-  een `--jq`- of JS-object met een komma), een variabel woord na het commandowoord (`${G}h`, `$G`) in een opdracht met
-  een gh-subcommandowoord als `pr`, `api`, `run` of `merge` (bewust vals positief: `echo $HOME run`); met een geëxpandeerd argument (`$X`, `$(…)`) mag alleen een programma uit een
-  vaste lijst (`echo`, `cat`, `ls`, `cp`, `rm`, `grep`, …; niet `sed`/`awk`, die zelf een commando kunnen uitvoeren), anders deny voor subagents en ask voor de hoofdsessie (`git diff
-  $BASE`); en `eval`/`bash -c`
-  met expansie zijn voor elke
-  rol dicht; subagents gebruiken geen xargs met een commando en geen find `-exec`. Bewuste valse melding: een PR-titel of -body met het woord `merge ` als argument; gebruik `--body-file` en
-  een titel zonder dat woord. De inhoud van `$(…)` en backticks wordt recursief gecontroleerd; `gh` telt alleen als los
-  woord (niet in `gh-notes` of een testpad). Bewuste valse melding: een commitbericht met `merge` naast `gh`, `graphql`
-  of `/pulls/`; gebruik `git commit -F <bestand>`. Scripts in de repo en interpreters blijven open; de harde grens is GitHub zelf (ruleset en
-  eigenaarmerge).
-- De hoofdsessie mag nog: PR's maken, lezende GraphQL-queries (ook met variabelen als `query($n:Int!)` binnen enkele
-  aanhalingstekens), REST-aanroepen, `gh pr view --json state,mergedAt,mergeCommit` en `git merge` zonder gh. Ze mag
-  niet meer: `gh -R/--repo` gebruiken om de merge- en reviewregels te omzeilen, `gh alias set/import` of een onbekende
-  gh-groep (mogelijk een alias) gebruiken, `gh api` aanroepen met een niet-letterlijke GraphQL-query (`$(`,
-  shell-variabele, `@file`, `--input`) of met een schrijvende methode naar een onleesbaar endpoint (ook via `-iX PUT`,
-  `/graphql` of een volledige URL), en in tekst met `gh` of `/pulls/` `merge` als commando- of endpointwoord,
-  `review --approve` of `/reviews` met `APPROVE` gebruiken, ook in `{ …; }`, `if` of `$(…)`. `pnpm format` vraagt ook na
-  pnpm-opties akkoord. Het rolhek is een vangnet: `node -e` en andere interpreters blijven open; de harde grens blijven
-  CI, de diff-guard en de GitHub-ruleset (`rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`,
-  `test/hooks/rolhek-gh-allowlist.test.ts`).
-- De vertraagde zoekactie van `ListToolbar` gebruikt de actuele callback. Een ouderwijziging tijdens de wachttijd
-  laat de zoekactie geen verouderde filter- of sorteertoestand meer terugschrijven; de bestaande 300 ms blijven gelijk.
-
-- Een laat sluitende `EditableSection` trekt focus niet meer weg uit een ander veld of een andere knop. Het gewone
-  focusherstel naar Bewerken en het opruimen van de uitgestelde focustimer blijven behouden.
-
-- Succes-toasts uit een mount-effect krijgen ook tijdens de eerste render en in StrictMode een werkende afteller.
-  Bestaande aftellers blijven doorlopen wanneer er een melding bijkomt; hover-/focuspauze, blijvende fouten en de
-  bestaande termijn van vijf seconden veranderen niet.
-
-- Uitgeschakelde `Button asChild`-links blokkeren nu ook activering en geven `aria-disabled` door. De middelste
-  muisknop kan niet meer langs de blokkering van een disabled of busy linkknop gaan. Link, label en normale bediening
-  na herstel blijven behouden; de bestaande component-API verandert niet.
-
-- De web-ingang zet zod vóór schema-initialisatie op `jitless` (`src/core/web/lib/zod-config.ts`, als eerste import in
-  `src/web/main.tsx`). `package.json` bewaart die module als `sideEffects`, zodat de productiebuild de configuratie niet
-  wegoptimaliseert. Een echte geminificeerde bundeltest controleert schema-validatie zonder poging tot codegeneratie;
-  de bestaande CSP blijft gelden. Gevonden door de browser-smoke van de productie-SPA (PR #289).
-
-- De lichte werkstraat geldt alleen voor beperkte bugs en heel kleine aanpassingen binnen bestaande functionaliteit
-  en interactie, zonder nieuwe ADR/spec/mini-spec. Gedragsverandering of -herstel krijgt eerst een aparte tester en
-  daarna een aparte reviewagent; zuivere tekst/opmaak zonder gedrag geen vaste tester. Nieuwe features, pagina's,
-  interacties en risicowerk behouden de volledige straat. Volledige pre-push en CI blijven verplicht (ADR 0058).
-- Developer-stop geeft gerichte type-, lint- en testfeedback. De volledige lokale gate blijft in pre-push en
-  volledige CI blijft op iedere PR; geen oude groene uitslagen of testcache als vervanging.
-- Taakgerichte feiten en compacte overdracht in agentprofielen en skills. Activering volgt na de afzonderlijke
-  eigenaarmerge van ADR 0057; GitHub App, ruleset en build-proof zijn nog vervolgwerk.
-
-- ADR's geconsolideerd: 0001–0038 zijn `vervangen door` de geldende 0039–0051 (#249–#253, #255; verwijzingen in code, docs en tests bijgewerkt in #258–#260). Afgesloten ADR's mogen ongewijzigd naar `docs/adr/archief/` (ADR 0053, #269). Bij een update: verwijs in eigen code en docs naar de nieuwe nummers; `node scripts/kit/feiten.mjs adr` toont welke gelden.
-- Sandbox: de root-weigering op `*secret*` is `Read(/*secret*)` in plaats van `Read(./*secret*)` (`.claude/settings.json`).
-  `./*secret*` matcht als kale bestandsnaam op elke diepte en maskeerde daardoor nog steeds `node_modules` (better-auth
-  `secret-utils.mjs`): typed lint en de pre-push-hook faalden alleen in de sandbox. `.claude` is voortaan per getrackte
-  submap gedekt (`agents`, `hooks`, `rules`, `skills`) plus `Read(./.claude/*secret*)`, zodat de node_modules in
-  `.claude/worktrees/` niet meer gemaskeerd worden. Ongetrackte `.claude`-inhoud (de worktrees) valt daardoor alleen
-  nog onder de `.env*`-weigering. De overige regels per getrackte map blijven.
-- `docs/roadmap.md` is afgeslankt (55 → 31 KB): de afgevinkte items van de sectie Gebouwd en van Besluiten staan ongewijzigd in `docs/roadmap-archief.md`; open items, ook uit een afgerond stuk, blijven in de roadmap. Geldende ADR-besluiten komen uit `node scripts/kit/feiten.mjs adr`. De vereiste koppen van `check:roadmap` blijven.
-- `pnpm gate:fast` draait de snelle gates uit het register in drie banen (`test:unit`, `lint`, de rest na elkaar) via `scripts/kit/gate-fast.mjs`, in plaats van een &&-keten: gemeten 92 → 61 s op 16 cores. Eerst de uitvoer van de rode gates, dan de lijst in registervolgorde; een rode gate stopt de andere niet meer, zodat één ronde alle fouten toont. Bij een update: `gate:fast` in `package.json` is nu `node scripts/kit/gate-fast.mjs`; een eigen snelle gate komt in `scripts/kit/gates.mjs`.
-- A4 (ADR 0046 punt 2): een geaccepteerd ADR mag in een besluit-PR worden herschreven (met een herzieningsregel
-  `Herzien: JJJJ-MM-DD (#NNN): wat`) en een ADR met een eigenaarstatus mag in een besluit-PR worden verwijderd; lokaal mogen alleen
-  architect en hoofdsessie dat (`check-document-status`, rolhek). De tekst van ADR 0046 punt 2 volgt in een besluit-PR. Bij een update:
-  een eigen ADR herschrijven of opruimen gaat voortaan via een besluit-PR in plaats van een vervangend ADR.
-- `tsc -b` werkt incrementeel (`incremental` in `tsconfig.base.json`, buildinfo in `node_modules/.tmp/`): een tweede typecheck zonder wijziging duurt ~0,2 s in plaats van ~9 s, na een bronwijziging ~5 s. Dat geldt voor `pnpm typecheck`, `gate:fast`, `build` en de Stop- en SubagentStop-hooks. `tsc -b` ziet een gewijzigde `.d.ts` in `node_modules` niet als reden om opnieuw te controleren; na een dependency-update leeg je de cache met `rm -rf node_modules/.tmp` (CI begint altijd vers).
-- `"sideEffects": ["**/*.css"]` in `package.json`: Rolldown behandelt de barrel `src/web/ui/index.ts` als vrij van bijwerkingen, zodat een scherm alleen de componenten laadt die het gebruikt. Gemeten bovenop de entry (kB gzip): `/login` 72 → 36, `/` 58 → 2, `/admin` 75 → 19; de catalogus (`/design-system`, alleen admins) draagt nu zelf de componenten die alleen daar voorkomen. Totaal JS 243 → 248 kB door meer kleine chunks. Het bundelbudget meet daarom per scherm in plaats van de som van alle JS (die groeit met elk scherm, ~15 kB per resource): entry ≤ 190, zwaarste route ≤ 285, `/design-system` ≤ 310, `/login` boven de entry ≤ 45 (legt de winst vast), grootste chunk 115 en CSS 15 (kB gzip). De getallen staan in `src/web/bundle-budget.ts`, van de app; `test/ui/bundle-budget.test.ts` leest ze. Bij een update: een app die het oude totaalbudget had opgehoogd in de test, zet zijn getallen voortaan in `src/web/bundle-budget.ts`; een eigen module met een bijwerking op importniveau (geen CSS) moet je expliciet in `sideEffects` opnemen. `/design-system` gebruikt geen `lazyRouteComponent` meer: `autoCodeSplitting` splitst al.
-- CI draait de drie delen van `gate:slow` (`test:db`, `ui:check`, `check:snapshot`) als parallelle jobs, elk met een eigen verse stack; de job `gate:slow` blijft de verplichte check en is alleen groen als elk deel geslaagd is (`.github/workflows/ci.yml`). Verwacht: ~6 naar ~3,5 min wachttijd per PR, tegen drie keer installeren.
-- `node scripts/kit/feiten.mjs` per rol en zuiniger: componenten leesbaar (`variant=a|b`, label `publiek`/`intern`, catalogus-URL één keer in de kop), `adr` toont standaard alleen geldende en voorgestelde ADR's (`--alle` voor alles; het volgende nummer telt alles), nieuwe sectie `fase` met de open roadmap-items en hun fase voor de reviewer (`docs/dod.md`). Elke agent vraagt in stap 1 alleen zijn secties (`.claude/agents/*.md`); de reviewer mag het script draaien (`rails/hooks/lib/rolhek.mjs`). Bij een update: `--json` van `componenten` is nu `{ catalogus, lijst }` en `adr --json` is standaard gefilterd met een veld `overig` (`--alle` voor de volledige lijst); `.claude/settings.json` staat `node scripts/kit/feiten.mjs` met secties toe.
-- Unittests draaien parallel per bestand en Vitest gebruikt hooguit vier workers (`vitest.config.ts`); de integratietests (`int`) blijven serieel. Bij een update: eigen unittests (`src/**/*.test.ts`) mogen geen gedeelde state hebben (vaste poorten, vaste paden, de echte database); zie `docs/operations/testuitvoering.md`.
-- Beslisroute (ADR 0038): de merge door de eigenaar is de acceptatie. Architect en hoofdsessie schrijven de eigenaarstatus in het voorstel; `check-document-status` laat zonder record en zonder web-flow een besluit-PR met meerdere ADR's en specs toe, en guard en rolhek weigeren een ADR met eigenaarstatus terug naar `voorgesteld` of met nieuwe inhoud (`rails/hooks/lib/document-state.mjs`, `scripts/kit/lane.mjs`).
-
-
-### Opgelost
-
-- `scripts/cloud-setup.sh` werkt in een cloudsessie (review 3 november, P6): `mise install` faalde daar op pnpm, dbmate,
-  betterleaks en osv-scanner, omdat de proxy de GitHub-API weigert. Een terugval haalt elke ontbrekende tool op exact de versie
-  uit `mise.toml` (node van nodejs.org met `SHASUMS256.txt`, pnpm en dbmate via npm, betterleaks en osv-scanner als
-  release-download met het checksumbestand van de release) en registreert hem met `mise link`; de setup eindigt met de
-  voorcontrole uit `scripts/kit/toolchain.mjs`. Zie `docs/ENVIRONMENT.md`, Terugval. Wat verandert voor een app: niets lokaal of
-  in CI. Wat de eigenaar moet doen: niets; een bestaande cloudomgeving pakt het op bij de volgende setup.
-
-- Een lijst geeft geen cursor meer terug die haar eigen invoer weigert (leerpunt #411, spec `lijstpagina` AC-9 t/m AC-12). Een naam
-  van 100 tekens met stuurtekens gaf bij naamsortering een cursor van 852 tekens, terwijl de invoer er 500 toeliet: "Meer laden" liep
-  vast. Eén grens `MAX_CURSOR_LENGTH` (4096, `src/core/shared/limits.ts`) geldt nu voor `pageQuery`, `defineListSearch` en
-  `encodeCursor`; `encodeCursor` gooit een `AssertionError` (→ `INTERNAL_ERROR`) bij een langere cursor. `maxCursorLength(maxLengths)`
-  rekent de langst mogelijke cursor van een sleutel uit; ook nieuw: `MAX_ID_LENGTH` (200, gebruikt door `brandedId`).
-
-- `check:new-resource` is niet langer rood op een verse app (leerpunt #363): de tijdelijke kopie uit
-  `scripts/kit/proef-kopie.mjs` zet `basis` op de HEAD van de bron (objecten via alternates, shallow-grens mee), zodat
-  `test/scripts/app-init-template.test.ts` de templatestand in de geschiedenis vindt. De CI-jobs `check:new-resource` en `check:app-init` checken daarvoor met
-  `fetch-depth: 0` uit. Bij een update: een app krijgt dit met de volgende template-merge.
-
-- `scripts/kit/ontwerp-meten.mjs` meet na een redirect binnen de origin (bijv. `/docs` → `/docs/`) de juiste pagina:
-  het script volgt de keten eerst zelf en navigeert direct naar de eind-URL (`startUrl`), zodat relatieve stylesheets
-  en afbeeldingen van het goede pad komen. Verlaat de keten de origin, dan stopt het meten (exitcode 1). Een
-  redirectlus van meer dan 20 stappen staat nu onder `geblokkeerd`, en WebRTC-UDP buiten de route om staat uit
+- Ubuntu 26.04 is supported next to 24.04 (#318). `scripts/doctor.sh` checks the version from `/etc/os-release`
+  and fails on any other; the playbook (`docs/nieuwe-app.md`) then says: stop and ask the owner.
+
+- Reviewer in UX mode (spec `docs/specs/ontwerp-overnemen.md`, part 5b): on a diff in the UI or `docs/ontwerp/`
+  the reviewer, still read-only, looks at the UX screenshots at 375 and 1280 px and checks hierarchy, rhythm,
+  consistency, states, 44 px, focus, text and the reference from `docs/ontwerp/<bron>.md`. Screenshots are made by an
+  e2e with `uxScreenshot(page, testInfo, naam)` from `e2e/support/ux.ts` (skill `nieuw-scherm`, step 5).
+
+- Adopting a design (spec `docs/specs/ontwerp-overnemen.md`, part 5a): skill `ontwerp-overnemen` translates a
+  reference (HTML file, URL, image or nothing) into semantic tokens in `theme.css`, a mapping document
+  `docs/ontwerp/<bron>.md` (template `docs/ontwerp/_template.md`) and variant proposals. The measuring script
+  `node scripts/kit/ontwerp-meten.mjs <bron> --naam <naam> [--js] [--uit <map>]` makes screenshots at 375 and 1280 px
+  and `stijlen.json` (colors in `oklch`, sizes in `rem`) in a folder ignored by git; JavaScript is off by default and
+  external requests are blocked. Fonts are self-hosted as woff2 with a license (`docs/ui-kit-basics.md`).
+
+- Tokens findable (part 3c): `node scripts/kit/feiten.mjs tokens` (also `--json`) shows per group (color, typography,
+  density, layers, motion) the class, the default, the app value from `theme.css` and `bestand:regel`; unknown names in
+  `theme.css` are listed under `onbekend`. On `/design-system` the section "Tokens" holds the new catalogue components
+  `TokenSwatch` and `TypeSample` (`src/web/ui`, only for the catalogue).
+
+- Semantic tokens for typography and density (spec `docs/specs/semantische-tokens.md`, part 3a): font family,
+  text scale, weight, `--density-space` and `--density-control` in `semantic.css`, to be overridden in `theme.css`
+  (`docs/ui-kit-basics.md`, "Thema en tokens"). `--control-h` stays at least 44 px. When updating: `text-xs`,
+  `text-3xl` and larger, `font-bold`, `font-light`, `font-thin` and `font-serif` no longer exist; replace your own use.
+
+- Semantic tokens for status, layers and motion (part 3b): `--success`/`--warning` with foreground, `--layer-*`
+  (`z-sticky` … `z-toast`) and `--motion-*` (`duration-fast`/`-normal`, `ease-standard`/`-out`); `StatusBadge` and
+  `Notice` get the tones `success` and `warning` (`docs/ui-kit-basics.md`, "Thema en tokens"). When updating:
+  `ease-in` and `ease-in-out` no longer exist; replace bare `z-<getal>`/`duration-<getal>` with the tokens.
+
+- Rail `rails/klassen` (spec `docs/specs/klassenrail.md`): in `src/web/features` and `src/web/routes`, `className` is
+  a plain string with only layout utilities; color, typography, arbitrary values, `!`, `dark:` and `style` give a
+  lint error that points to `Text`/`Heading`/`Stack`/`Inline`. When updating: move your own style classes out of
+  screens into a component or variant in `src/web/ui`.
+
+- Typography and layout components `Text`, `Heading`, `Stack` and `Inline` in the kit (spec
+  `docs/specs/typografie-en-layout.md`, usage in `docs/ui-kit-basics.md`). `Section` uses `Heading`; the session table
+  and the account list now take their typography from `Text` instead of utility classes.
+
+- Developer conveniences in the workflow: on a feature branch SessionStart shows the open PR with checks and review
+  status; the Stop hook reminds once about docs drift; after an edited migration the hint `pnpm db:generate` follows;
+  pre-push warns when behind `origin/main`; a commit-msg hook enforces conventional commits; Claude Code gives a
+  notification when it waits (Notification hook; WSL2 via `powershell.exe`, otherwise `notify-send`; off with
+  `KIT_MELDING=uit`) and gets a status line (framework §8, `rails/hooks/lib/{werkstraat,melding,statusregel}.mjs`).
+  When updating: run `pnpm exec lefthook install` for the commit-msg hook.
+- Learning loop from app to template (ADR 0059, spec `docs/specs/leerlus.md`): a generic lesson from an app goes as an
+  issue with label `leerpunt` to the template repo, via the form `.github/ISSUE_TEMPLATE/leerpunt.yml` and the lesson
+  step in the skill `opleveren` (cleanup, step 8). Per blocking finding the reviewer marks `Leerpunt: ja (<soort>)` or
+  `nee`. The role gate lets the main session run `gh issue create` without a prompt only towards
+  `onderhoud.repository` with exactly one `--label leerpunt` (otherwise ask); subagents get deny on writing `gh issue`
+  commands. The owner creates the label and triages. The role gate reads the gh subcommand the way gh itself does
+  (option values skipped): `gh issue new` counts as `create`, and read commands such as `gh issue list --search create`
+  no longer get a deny.
+
+- Browser smoke of the production SPA: the CI job `image` opens `/` and `/admin/accounts` from the built image in
+  Chromium, without a database. That proves that the bundle loads and that the router and the error screen render; the
+  smoke fails on a CSP violation, an uncaught JS error, a failed asset or a `console.error` outside failed `/api/`
+  requests and the server error caught by the ErrorBoundary (`ApiError` with status ≥ 500).
+  A crash in one specific screen (for example login) falls outside it (`e2e/prod-spa.smoke.spec.ts`,
+  `playwright.smoke.config.ts`). Locally with `SMOKE_BROWSER=1 scripts/check-image.sh <image>` after `pnpm install`;
+  without that variable the script does the same as before. The regular e2e (`playwright.config.ts`) skips
+  `*.smoke.spec.ts`. The smoke container reads only a temporary projection of smoke sources and configuration, with
+  dependencies separately read-only. Private files and Git metadata stay outside it; symlink sources are refused and
+  the projection is cleaned up on errors too (`docs/operations/runner-invoer.md`).
+
+- DateInput keeps the native calendar when `showPicker` is missing or refused. The extra calendar button appears
+  when a showPicker function is available; a refused call restores the native indicator and keeps value and focus.
+
+- The fast gate runs lint and tests one after the other when memory is low. All existing checks and
+  failure conditions still apply; with enough memory the three parallel lanes remain available.
+  Low means less than 6 GiB available, on macOS a host with at most 8 GiB;
+  `GATE_WEINIG_GEHEUGEN=1|0` decides for the host (`scripts/kit/geheugen.mjs`).
+- The same memory limit caps browser workers to one when space is low; otherwise half of the CPUs, at most four.
+  A runner with 4 vCPU therefore runs two instead of four workers.
+  The full e2e suite, accessibility checks and timeouts still apply.
+
+- The developer's Stop feedback also checks code the branch has already committed (clean worktree), respects
+  `stop_hook_active` and shows its own part of the output per red check (`rails/hooks/lib/werkstraat.mjs`).
+- `check-docs` also catches an open question with `⚠️`, in capitals and without a bullet, and refuses a
+  `.md` file in `docs/adr/` that is not named `NNNN-slug.md` (README.md and `_` templates excepted). When updating:
+  rename a deviating ADR file.
+
+- The facts command loads the UI catalogue only when component information is asked for. Targeted questions about
+  gates, ADRs, specs, migrations, routes, permissions, error codes and phase start without loading the TypeScript
+  compiler.
+
+- The SQL feature lane allows only one migration with one owner table following the generator pattern. Owner
+  policies, ENABLE/FORCE RLS and grants are checked explicitly; quoted object names, broad write grants, multiple
+  tables and invalid retention orders go to the framework lane. Deviating SQL stays possible via the existing heavier
+  review route (`scripts/kit/lane.mjs`, `docs/operations/agent-doorloop.md`).
+
+- `check-core` refuses an older core via a trusted template or app main merge, also with reversed parents.
+  Git history determines which template versions have already been imported; no extra version registry is added.
+  A valid newer update and a merge without a core change stay allowed (`scripts/kit/check-core.mjs`).
+
+- The role gate refuses PR creation and writing GitHub API commands by subagents. Broad formatting asks for
+  explicit owner approval via the main session; the automatic permission for `pnpm format` is removed.
+  The Git path check recognises `--target-directory` and refuses opaque ref mutations via `git update-ref --stdin`.
+  For every role, `env -S`, git aliases with `!` or via `--config-env`, xargs/find `-exec` with `gh` and
+  `pr merge` without a recognisable `gh` are also closed (`rails/hooks/lib/rolhek.mjs:516`, `:589`, `:779`, `:985`).
+  Use `git commit -F <bestand>` and `gh pr create --body-file <bestand>` instead of `$(…)`/heredoc in the message.
+  Also closed: `env -S` after option values (`-u NAAM`, `-C MAP`) or in a cluster (`-vS`), `pr review … --approve`
+  without a recognisable `gh`, and xargs/find `-exec` with a wrapper (`env`, `nice`, `timeout` …), a shell or `git`.
+  The role gate now also refuses an argument with `pr merge` (also `grep 'pr merge'`) for the main session; use
+  `-F`/`--body-file`. With a bare `gh` in the text, `pr review` is closed for every role, also without `--approve` and
+  behind a wrapper (`env -i gh pr review …`, `setsid`, `timeout`); `-a` also counts at the front of a cluster (`-ab`,
+  `-aF`). Still open for the main session: wrappers with options before gh (label, `@file`, `gh alias`) and xargs
+  option values (`docs/roadmap.md`).
+  An empty word before the gh group (`gh "" api …`) no longer hides the subcommand (`rails/hooks/lib/rolhek.mjs:1269`).
+
+- The roadmap archive falls under the protected gate paths and CODEOWNERS, also on deletion or renaming away.
+
+- Document checks guard ADR numbers in active files, the archive and the deletion history, also when main has moved
+  on since branching off. The historical duplicate 0039 gives no exemption for new duplicates. Supersession chains may
+  not contain cycles; the decision lane validates the full decision registry. Numbered open questions and incorrect
+  source examples now also block an approved spec.
+
+- The initialisation tests also check the real README, CHANGELOG, app names, CODEOWNERS and gate configuration. The
+  trial keeps working after initialisation of the checkout and detects incompatible changes to the template input.
+
+- The resource generator also asks for a second create sample for real cursor pagination. The security suite refuses
+  a missing sample and equal create IDs. Resource metadata picks the allowed role for A and B, including admin with
+  MFA. When updating: give every line in `test/security/resources.ts` a `sample.createTweede` (otherwise `pnpm test:db`
+  is red) and a `rol` if the resource is not for `user` (default `user`).
+
+- The component skill points to the mandatory catalogue coverage for all components and finite variants. The old
+  instruction to make an exception in the check script has been removed; that option does not exist.
+
+- The test runner sees a temporary selection of source files instead of the whole worktree. Private files and
+  Git metadata stay outside it; symlink detours are refused. Worktrees each get their own test project name.
+
+- `withUser()` distinguishes a confirmed commit, a confirmed rollback and an unknown outcome via the optional
+  `onTransactionOutcome`. On a lost COMMIT confirmation the connection is destroyed and route cleanup does not roll
+  back committed data. Only a confirmed rollback allows compensation, also for actions registered late. Recovery and
+  the consequences for your own `WithUser` implementations are in `docs/operations/transactie-uitkomsten.md`.
+
+- Idle database and readiness pool errors also use the safe log metadata. SQL, personal data, detail and cause
+  are no longer taken over from the error message; SQLSTATE and the fixed warning stay usable. A logging error
+  does not end the process.
+
+- Optional MFA enrolment within an existing session does not refresh the last-login history. The first mandatory
+  MFA enrolment of an admin still completes their login.
+
+- The spec skeleton of `pnpm new:resource` follows `docs/specs/_template.md`: the section "Kopieer de vorm van"
+  (reference to `src/api/routes/accounts.ts`) and an `OV-1 ⚠ open` line under "Open vragen", so that a generated
+  proposal cannot pass as a decision unnoticed (`scripts/kit/templates/spec.md.tmpl`). The status stays `voorstel`.
+
+- The role gate now computes runner trust (`trustedRunner`, a few git calls) only when a Bash command is an
+  automatic runner, and at most once per hook call; the decision stays fail-closed (`rails/hooks/rolhek.mjs`,
+  `rails/hooks/lib/rolhek.mjs`).
+
+- The skill `security-review` runs as a separate, read-only `reviewer` subagent (`context: fork`, `agent: reviewer`;
+  read-only via the agent's tool list and the role gate) and has extra checkpoints for MFA and session strength,
+  IDOR, audit lines, rate limits and token flows (`.claude/skills/security-review/SKILL.md`,
+  `test/rails/security-review-skill.test.ts`).
+
+- Unexpected errors in `createApp` and the route cleanup are logged via `logUnexpectedError()`
+  (`src/core/api/http/safe-error-log.ts`) with only requestId, route, errorClass, code and label.
+  The error object itself (message, SQL, parameters, detail, stack, cause) no longer goes to the log; see framework §6.
+  For an app: the log line on stderr has a new shape; whoever searched on the error message no longer finds it; search
+  on requestId. Not covered: Better Auth's own error log under `/api/auth/*`.
+
+- For CodeQL, CI evidence also checks the separate result check of GitHub Advanced Security on the same commit.
+  A passing analysis job with a finding, or a result that is still missing, is no longer accepted as green delivery
+  or build evidence.
+
+- Functional UI changes to existing components in the template can go with `scope: functionele-ui` in their
+  mini spec, code, tests and user docs in one PR (ADR 0056). No prior source code mandate; green checks and
+  owner review stay required. Other core, auth, dependencies, agent instructions and safeguards keep their existing
+  route.
+
+- Spec discipline: `check-docs` refuses a list item with `⚠ open` in "Open vragen" (also a heading such as "Open vragen
+  voor de eigenaar") of an approved or built spec (`docs:<spec>:open-vraag`) and a non-existing path (a `:regel` or
+  `:van-tot` after it does not count) in "Kopieer de vorm van" when proposed or approved (`docs:<spec>:vorm`;
+  `scripts/kit/check-docs.mjs`). Both sections are in `_template.md` and `_mini.md` (no mandatory mini heading); the
+  architect and the spec skill have a closing check, the reviewer a spec review mode before the decision PR, or for a
+  mini spec before building (framework §8 step 1); the closing check runs `pnpm ratchet`, and `opleveren` ends with the
+  question of what the template, the golden path or a check must learn. When updating: in your own specs replace
+  `⚠ open` with a decision or recommendation before `goedgekeurd`.
+
+- Last fully successful login in the account list, and separate deactivate/activate next to block/unblock
+  (ADR 0052). Both measures keep the data, revoke access immediately and are independently reversible.
+  Restoring does not make old sessions and MFA challenges valid again; the last usable admin stays protected.
+
+- Generic security suite (spec `docs/specs/security-suite.md`): `test/security/` checks every route from the registry
+  (permissions per role, error shape) and every owner table from `test/security/resources.ts` (A against B, spoof),
+  and `db/tests/security.sql` pins C1–C3 for every table and policy; runs in `pnpm test:db`. `pnpm new:resource` now
+  prints the declaration for `test/security/resources.ts`, with the samples as `INVULLEN`
+  (`scripts/kit/new-resource.mjs`). When updating: declare every route and owner table of your own in
+  `test/security/resources.ts`, otherwise `pnpm test:db` is red.
+- On the login screen the user can show the password and hide it again with an accessible toggle. The entered value
+  is kept; after a reload the field is hidden again (`src/web/features/login/login-page.tsx`,
+  `docs/ui-input-utilities.md`).
+- Retention catalogue `app.retention` with `app.retention_cutoff()` (migration `20261019120000_retention.sql`): every
+  table in `public` and `app` gets a term, and an invariant guards that. Expired rows in `app.audit_log` (older than
+  1 year) and `app.rate_limits` may be deleted by `app_definer`; update and truncate on the audit log stay refused.
+  When updating: a new table of your own needs a row in `app.retention`.
+- `pnpm new:resource` now registers the new table in the retention catalogue `app.retention` (migration template);
+  the feature lane allows that row and the temporary FORCE toggle (the last toggle must be `force`). When updating:
+  existing migrations of your own for new tables need a row in `app.retention` (see
+  `scripts/kit/templates/migratie.sql.tmpl`).
+- The schema generator (`pnpm db:generate`) now also supports the column types `regclass` (as `text`) and `interval`;
+  other unknown types still fail (`scripts/db/schema-source.mjs`).
+- **Own job `document-status` in `guard.yml` (ADR 0031 PR 2, decision 1).** `check-document-status` no longer runs as
+  a step of `diff-guard` but as a separate job with its own name in the check list and an
+  `::error title=document-status::` annotation; `NIET_VERPLICHT` in `test/scripts/github-ruleset.test.ts` contains the
+  new job and `test/scripts/guard-workflow.test.ts` guards the safety steps of both jobs. `document-status` is in
+  `requiredChecks` (`.claude/decisions.json`), so that `pnpm pr:verify` sees a red document status; the owner showed
+  with `gh api` that the check run of `pull_request_target` sits on the head SHA of the PR with app id 15368
+  (PR #202: `2f4388b`). The build evidence therefore also demands `document-status` on the source SHA (ADR 0031,
+  "Gevolg voor gebouwd").
+- **Feature lane and mini spec (ADR 0029 points 1–3, 5 and 7).** `docs/specs/_mini.md` is the short template for a
+  route, permission or new table (`sjabloon: mini`); `check-docs` demands the fixed headings
+  (`docs:<spec>:sjabloon`). `check-document-status` accepts a status transition in the PR itself only in a recognised
+  lane (`scripts/kit/lane.mjs`: mini spec without `src/core`, `voorReview` paths, ADR or a changed existing
+  test/migration (scope wider than the letter of point 6: docs, CHANGELOG and the schema snapshot may change along),
+  or a decision with at most its record) and when the status commit changes only status lines, no content comes after
+  the status and the committer is GitHub web-flow. A new migration must be a new table (`migratieOvertreding`), a
+  renamed spec with an owner status on main does not count as new, and the record in the framework lane may only be
+  its own record. Every other case stays on the strict route (record on main). Explanation in
+  `docs/operations/agent-doorloop.md`.
+- **Maintenance mode for template work (ADR 0033 points 2–4).** `.claude/gates.json` gets
+  `onderhoud: { "repository": "BramLambertJansen/template" }` and `altijdVragen`. If `origin` is that repository (case
+  insensitive) and the configuration comes from the trusted base, then a `voorReview` path is only a notice for the
+  main session and the developer ("noem het in de PR"), except `altijdVragen` (`.github/**`, `.claude/hooks/**`,
+  `.claude/settings.json`, `.claude/gates.json`, `.claude/decisions.json`, `package.json`, `pnpm-lock.yaml`). The Edit
+  rules in `ask` of `.claude/settings.json` are now exactly `altijdVragen` (`check-docs` guards that, and the shape of
+  `onderhoud`); outside the mode the role gate itself asks on `voorReview`. **Trusted base from the anchor:** within a
+  hook the role gate, the registry and the runner check read their configuration from the anchor of the stub loader
+  (`RAILS_ANKER`), with hash checks of commit, trees and blob (`rails/hooks/lib/objecten.mjs`); a redirected local
+  `origin/main` no longer counts, and without a checked `.claude/gates.json` the role gate fails closed. What changes
+  for an app: nothing about the strictness (another `origin`, so no maintenance mode); without prompt rules on most
+  `voorReview` paths the role gate asks there itself. **New for every role:** writing in a `.git` folder (remote URL,
+  refs, objects) with Edit/Write or with Bash (`sed -i`, redirect, `cp`, `tee`, `dd`, `mv`, `rm`, `ln`) is always a
+  deny, also in maintenance mode (`test/hooks/rolhek-git-map.test.ts`). `pnpm app:init` removes `onderhoud` from
+  `.claude/gates.json` of a new app and refuses if that line can no longer be found. The shape check of `onderhoud`
+  lives in one place (`onderhoudVan` in `rails/hooks/lib/rolhek.mjs`, also used by `check-docs`). What the owner must
+  do: nothing.
+
+- Shared Claude Code settings: `acceptEdits` as the default mode and pre-allowed fast checks, feature branch pushes
+  and GitHub commands (`.claude/settings.json:4`, ADR 0034). Taken over from owner commit `4d6c0ab` on the current
+  `main`.
+
+- **Hooks run from `main` (ADR 0033 point 1).** The hook source code moves from `.claude/hooks/` to `rails/hooks/`
+  (entries and `lib/`); `.claude/hooks/{rolhek,werkstraat,meting}.mjs` are stubs that run the version of `main` on the
+  remote via `.claude/hooks/laden.mjs`. The anchor (`git ls-remote origin refs/heads/main`, refreshed at the start of
+  a session) and the cache per tree oid live in `.claude/hooks/.cache/` (ignored by git, not writable for the
+  sandbox); the cache is checked against the blob hashes before every run and git runs without replace objects. A
+  hook change on a branch only works after the merge; a redirected local `origin/main` does not count. The role gate
+  and the workflow fail closed, the metrics hook fails open. `rails/**` is a gate path and a `voorReview` path
+  (CODEOWNERS, `ask`, `*secret*` read refusal); scripts and tests import from `rails/hooks/lib/`. What changes for an
+  app: after the template merge the app runs the hooks of its own remote `main`; your own changes in
+  `.claude/hooks/lib/` move along to `rails/hooks/lib/`. What the owner must do: nothing; the first session after the
+  merge records the anchor (network needed).
+
+- Fewer prompts on gate paths (ADR 0029 points 8, 9 and 18): `.claude/gates.json` knows `voorReview`, the gates with
+  effect before review (scripts, CI, hooks, instructions, dependencies, environment, check configs). Only there does
+  the role gate ask the main session and refuse the developer; on another gate path (`docs/adr/`, `docs/roadmap.md`,
+  `src/core/` in the template, `src/api/{kit,server,env}.ts`, `deploy/`, …) it reports "noem het in de PR". The Edit
+  rules in `ask` equal `voorReview` (`check-docs`); CODEOWNERS stays `gates` + `jsonGates`. `src/api/app.ts` and
+  `src/shared/permissions.ts` are no longer a gate; `pnpm new:resource` writes them itself. The role gate reads the
+  list from origin/main, so the relaxation only works after the merge. What changes for an app: fewer prompts; the
+  owner sees a new permission or route in the risk overview of the diff guard.
+- Readable preflight for a session without a toolchain: `node scripts/kit/feiten.mjs` (and with it the SessionStart
+  hook) reports one line `✗ toolchain ontbreekt: …` when Node falls outside the version from `mise.toml` or the
+  install is incomplete (`node_modules/.modules.yaml` or `typescript` missing), instead of a stack trace
+  (`scripts/kit/toolchain.mjs`). `scripts/cloud-setup.sh` gives a diagnosis on a failed network step (curl of mise,
+  `mise install`, `pnpm install`) (network access Trusted, proxy). `docs/ENVIRONMENT.md` describes the requirements at
+  the start of a session, the write boundary of the Bash sandbox on `.claude/` and the imposed branch name. What
+  changes for an app: nothing.
+- Environment pinned in code: `scripts/cloud-setup.sh` now also installs `bubblewrap` and `socat` (idempotent, needed
+  for the Bash sandbox) and `docs/ENVIRONMENT.md` describes the setup. The environment script only needs to be
+  `bash scripts/cloud-setup.sh`. What changes for an app: nothing. What the owner must do: replace the setup script
+  of the environment with that one line.
+- Faster decision route (ADR 0029, accepted; supersedes ADR 0023): principles P1–P7 (ADR 0029; P1, P3, P4 and P6 in
+  short in `docs/framework.md` §1), ADR threshold A1–A4, mini spec and feature lane as a decision; the roadmap has the
+  structure Now/Next/Parked, enforced by `check:roadmap` (#162, #164). Inventory against the principles:
+  `docs/reviews/2026-10-15-principes-inventaris.md` (#158–#161).
+- `check:roadmap` blocks checkmarks and built specs without evidence (#127).
+- Audit log of admin actions (ADR 0021, spec `audit-log`): table `app.audit_log` with a guard trigger, writers
+  `app.audit` and `app.audit_account_action`, `ctx.audit` and the server's `requestId` in `withUser()`; inviting,
+  re-inviting, role change and blocking write a line (#128).
+- UI kit: Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` on Button and DropdownMenu and the matching
+  form fields (#145); catalogue examples that are findable and inspectable, with state examples (#146); searchable
+  Combobox, Accordion, List and DescriptionList (#150).
+
+- Risk overview in `diff-guard` (new, changed or renamed migrations, permission keys, new dependencies, new routes by
+  method and path or contract, and every text change in a contract file under `src/shared/contracts/**` (any file type,
+  also only comments, formatting or whitespace; only a byte-identical file yields nothing) with the `permission:` lines
+  from the raw text, old → new where unambiguous, otherwise "controleer permissie met de hand"; limits: deleted files, a
+  rename out of `contracts/` (a rename into `contracts/` counts as new), `*.spec.*` files and permission values from a
+  file outside `src/shared/contracts/**`; purely textual); `check-docs` checks the AC traceability of built specs; the
+  metrics hook stores the mode and `pnpm meting` shows prompts per mode; `check:roadmap` R1 also counts indented open
+  items.
+
+- Metrics per session and branch (ADR 0029 point 12): metrics hook `.claude/hooks/meting.mjs` (observe-only, fail-open,
+  only counts and keys in `<git common dir>/agent-meting/` or `METING_DIR`; outside a repo nothing) on the permission,
+  tool, prompt and stop events in `.claude/settings.json` (row in `docs/framework.md` §8), and `pnpm meting`
+  (`scripts/kit/meting.mjs`, `--json`, `--sessie`, `--branch`) with prompts per path or command prefix, refusals, turns,
+  owner messages, pushes and CI rounds (`gh run list` per branch, `METING_GH`/`METING_GH_TIMEOUT_MS`; on an error
+  `onbekend`).
+
+- Strict ADR status line (ADR 0031 decision 4): `document-status` fails when a new or changed ADR status line carries
+  anything after the status value other than `(JJJJ-MM-DD)`, `#<nr>` or a link `[NNNN]` with target `NNNN-<slug>.md` to
+  an existing ADR (`statusregelOvertreding` in `.claude/hooks/lib/document-state.mjs`). Unchanged lines on main stay
+  valid; specs are outside its scope. What changes for an app: an own ADR with free text on a new status line turns red;
+  put that text in the body.
+- Transition text in `diff-guard` (ADR 0031, PR 1): the summary for the outcome `overgang` explains that a label and a
+  review are not asked for and that the owner merges themselves; new section "Gate-PR in de overgang" in
+  `docs/operations/agent-doorloop.md`.
+
+- Skill `opleveren` (ADR 0030, PR 1): CI loop until green with `pnpm pr:verify <nr> --watch` and fixed reasons to stop,
+  and cleanup after the merge (`main` fast-forward, local and remote branch removed). The role gate refuses
+  `git branch -d/-D` of `main`. The merge stays with the owner; an agent mode follows in PR 2.
+
+- Task mandate follow-up (spec `taakmandaat-vervolg`): within a task mandate only the checkbox of the roadmap item of
+  the own spec may change along, `pnpm docs:status <spec> gebouwd --pr <nummer> --roadmap` sets status and checkbox
+  together, a spec moving to `gebouwd` has one form of evidence (`status: gebouwd # #<PR>; gevalideerd: <sha>`) and
+  `scripts/runner.sh` refuses ignored and unsafe host paths.
+
+- Task-bound framework development and evidence-bound ADR/spec status administration (ADR 0027), with checks from main.
+  The agent takes care of safe runner checks, collects CI evidence and can mark documentation PRs administratively;
+  decisions on content and the merge stay with the owner.
+
+- `check-docs` refuses two ADRs with the same number. The ADR about the full UI catalogue is renumbered to 0028
+  (ADR 0027 is the task mandate). `PageHeader` has its own `preview` prop next to `documentTitle`.
+
+- A React web app and a Hono API with a separate core and app layer.
+- Sign-in, invitations and two-factor authentication with Better Auth. Admins can view accounts, change roles and resend
+  invitations.
+- Postgres migrations, row-level security and tests for data access.
+- A UI kit with a component catalogue, forms, confirmation dialogs and accessible navigation.
+- A local environment with Postgres and Mailpit, install and diagnostic commands and demo accounts.
+- A resource generator that first creates a feature spec and, after approval, an implementation skeleton. The handlers
+  still have to be filled in. The generated list has search and sorting in the URL.
+- A setup playbook and rename script for new apps. Template updates use merge commits to keep the history.
+- Request logging, health and readiness routes, graceful shutdown and a container image for the web app and API.
+- Checks for code quality, architecture, migrations, database and screen behaviour, vulnerabilities and secrets, locally
+  and in GitHub Actions.
+- Blocking and unblocking accounts (ADR 0026): a blocked account is signed out everywhere at once and cannot sign in;
+  the last countable admin cannot be blocked.
+- Toasts in the base kit: `useToast().success/error` with a `Toaster` in the AppShell, announced politely on success and
+  immediately on an error. `ToastProvider` is in `src/web/main.tsx`; without a provider `useToast` throws. A toast only
+  appears where a `Toaster` is (the AppShell), so not on screens in `CenteredCard`.
+- Worked-out roadmap tasks for the further development of the starter.
+
+### Changed
+
+- GitHub guards who decides, step 2a (ADR 0089, spec templateregime AC-2, AC-3, AC-8, AC-10):
+  `scripts/github-ruleset.sh` requires review by a code owner with 0 approvals and reads the required checks from
+  `requiredChecks` in `.claude/decisions.json`; the option `--bypass-beheerder` gives the admin role a bypass only
+  through pull requests. `.github/CODEOWNERS` is generated from the path table
+  (`node scripts/kit/codeowners.mjs --schrijf`): everything belongs to the owner, except the paths with decision
+  `agent`; `check-docs` requires the file to equal the derivation for the first handle from `goedkeurders` (key
+  `docs:spiegel:codeowners`). `check-core` guards `docs/template/` besides `src/core/` and names the zone in every
+  message. `pnpm app:init --owner <handle>` sets the handle in `goedkeurders` and generates `CODEOWNERS` from it (no
+  more text replacement). What changes for an app: a PR that touches a path with a code owner asks for the approval of
+  the owner, and an app PR that changes `docs/template/` outside a template merge is red. What the owner must do: for a
+  new app nothing extra (`app:init` handles the handle); an existing app, after the template update, sets `goedkeurders`
+  in `.claude/gates.json` to its own handle and runs `node scripts/kit/codeowners.mjs --schrijf`; then runs
+  `scripts/github-ruleset.sh <owner>/<repo>` again, with `--bypass-beheerder` only once the token of the owner is out of
+  the agent environment. The script then itself asks GitHub for the errors in `CODEOWNERS`; if it refuses, put an
+  account with write access in `goedkeurders`, generate `CODEOWNERS` again, merge that and run the script once more.
+
+- Tests by capability (lesson #607, ADR 0088, spec tests-naar-vermogen): a test that starts the cage skips where the
+  cage cannot start (for example in the Claude Code sandbox) and nowhere else. The global setup `test/setup/vermogen.ts`
+  runs the trial once per run; locally `test/setup/skip-reporter.ts` prints one line `⚠ overgeslagen: <n> tests, …`,
+  which `gate:fast` also shows under a green gate. In CI every skipped or todo test in `unit` and `web` is red, and the
+  setup fails when the cage is missing. Measured in the sandbox: `pnpm test:unit` exit 0 with 381 of 10,688 tests
+  skipped, where before 382 tests failed and the pre-push hook refused every push by an agent. What changes for an app:
+  locally green with the `⚠` line is no evidence for the cage, role gate and effect tests (only CI is); a new test that
+  needs the cage gets the skip rule from `docs/operations/testuitvoering.md`, and an own `test.skip`/`test.todo` makes
+  CI red.
+
+- Spec archive and one form for `gebouwd` (ADR 0080, spec specarchief-en-bouwvorm): a withdrawn spec moves byte-equal to
+  `docs/specs/archief/` (unchangeable, like the ADR archive; role gate, effect test and `check-document-status`); links
+  resolve as for ADRs and a name from the archive does not come back (`check-docs`). A built spec stays alive: a
+  decision PR adds an AC as `- **<ns>/AC-n** (nog niet gebouwd)` and the build PR removes the marker; an AC id of a spec
+  with an owner status does not disappear, and such a spec only leaves `docs/specs/` through `vervallen` to the archive.
+  `gebouwd` has one form, `gebouwd # #<PR>`: `pnpm docs:status` writes it also after the merge (the guard fetches the
+  head from GitHub) and for an open PR without check runs. What changes for an app: `check-docs` refuses a status line
+  with `; gevalideerd: <sha>` in `docs/specs/`; remove that part (one line per spec, green without a GitHub call).
+
+- One path table (ADR 0079, spec padtabel): `.claude/gates.json` describes per glob in `paden` the write level (`gate`,
+  `voorReview`, `altijdVragen`) and the decision (`agent`, `eigenaar`, `besluit-pr`); per column the strictest matching
+  row wins. The role gate, diff-guard, lane, agent merge, `pnpm pr:merge` and check-docs derive the old lists from it
+  (`rails/hooks/lib/padtabel.mjs`); `KRITIEK` in `scripts/kit/lane.mjs` is dropped.
+  `node scripts/kit/feiten.mjs pad <pad>` shows the level with the globs that supply it. check-docs requires consistency
+  (altijdVragen ⇒ besluit-pr, write ≥ gate ⇒ not agent), no duplicate, `!` or empty row, and a floor (`.github/**`,
+  `.claude/hooks/**`, `.claude/settings.json`, `.claude/gates.json`, `.claude/decisions.json`, `package.json`,
+  `pnpm-lock.yaml`: altijdVragen and besluit-pr). `.claude/decisions.json` keeps only `version` and `requiredChecks`.
+  What changes for an app: at the template merge, convert `gates`, `voorReview`, `altijdVragen`, `agentMerge.toegestaan`
+  and `agentMerge.kritiek` into rows in `paden` (the old form is red in check-docs, hooks and scripts still read it),
+  add CODEOWNERS lines for the floor paths that are now their own gates, and remove the records from `decisions.json`.
+
+- CI runs `gate:fast`, `check:new-resource` and `gate:slow (ui:check)` in shards side by side (ADR 0076, spec
+  `ci-in-delen`): the fast suite in `checks`, `test-1` and `test-2`, the e2e suite in two halves. Summary jobs keep the
+  mandatory names, so the ruleset does not change. New: `pnpm gate:fast --deel <naam>`, `pnpm check:new-resource --deel
+  <naam>` and `UI_DEEL` for `ui:check`; without a shard choice everything runs. What
+  changes for an app: nothing in the ruleset; a red result shows up in the shard where it occurred.
+
+- Agent merge has a byte limit next to the line limit (ADR 0069 point 3, spec `docs/specs/agent-merge-bytegrens.md`):
+  above `agentMerge.maxBytes` changed bytes (40000) the verdict is `nee`, so that a few very long lines do not get
+  around the size limit. The diff-guard counts with `git diff -U0`, `pnpm pr:merge` on the REST patch; both fail closed
+  on an unreadable or truncated count. An app without `agentMerge.maxBytes` gets no agent merge (see When updating).
+
+- One trial copy per PR (ADR 0073, spec `een-proefkopie`): in the template `check:new-resource` runs, in one copy, first
+  `app:init`, then `new:resource` and the fast suite once; in an app only the generator and the suite. `check:app-init`
+  is no longer a required check (`requiredChecks`, `scripts/github-ruleset.sh`), and the job and the script
+  `pnpm check:app-init` are gone; `scripts/kit/check-app-init.mjs` only supplies `draaiProef` now. What changes for an
+  app: `check:new-resource` now also fails on a missing `node_modules` or `.claude/gates.json`, instead of passing
+  silently. See "When updating".
+
+- The role gate fails closed on every failure (ADR 0045 point 3, spec `rolhek-dicht-bij-storing`): `onFailure: "block"`
+  on its PreToolUse hook in `.claude/settings.json`, so a crash, a timeout or invalid output also stops the call.
+  Requires Claude Code 2.1.295 or newer; `scripts/doctor.sh` and `werkstraat session-start` report an older version.
+  What changes for an app: update Claude Code; if the role gate falters, writing, Bash and MCP stand still until it
+  works again (`docs/operations/agent-doorloop.md`).
+
+- Temporary test folders (lesson #396): every Vitest run gets one root folder `vitest-run-*` under the tmpdir of the
+  caller (`test/setup/tmp-root.ts`); `os.tmpdir()` in tests and child processes points there and the folder is removed
+  after the run. A test that forgets to clean up its own folder no longer fills up `/tmp`.
+
+- The task mandate is withdrawn (ADR 0063 point 5, spec `docs/specs/compacte-kennisbasis-rails.md` AC-14/15/18): a
+  record in `.claude/decisions.json` no longer gives write access or a status. `pnpm docs:decision` and
+  `scripts/kit/document-decision.mjs` are gone; `pnpm docs:status` only sets `gebouwd` now; an owner status comes
+  through a decision PR (without `.claude/decisions.json`) or the feature lane. Protected paths give per role the same
+  outcome as before without a record; `check-document-status` no longer knows a mandate scope.
+- The gate label `gate-wijziging` is withdrawn (ADR 0063 point 6, spec `docs/specs/compacte-kennisbasis-rails.md`
+  AC-16/17): the diff-guard only asks for an approval by a non-author on the head SHA (or gives `overgang`),
+  `pnpm pr:label-gate` and `scripts/kit/pr-gate-label.mjs` are gone, guard no longer runs on `labeled`/`unlabeled`
+  (after an approval: Re-run), and the role gate refuses for every role every label on `gh pr create`/`new`/`edit` and
+  `gh issue edit`, also with the option before the action (R-ROLE-08). Read filters such as `gh pr list --label x` and
+  the lesson form of `gh issue create` stay.
+- New work starts from a fresh main: the role gate refuses for every role a new branch (`git switch -c`, `checkout -b`,
+  `git branch <naam>`, `worktree add -b`) unless the command has the form
+  `git fetch origin main && git switch -c <naam> origin/main` (`rails/hooks/lib/verse-main.mjs`,
+  `docs/operations/agent-doorloop.md`). This also applies in every app; an existing app gets it with the next template
+  update. The SessionStart message on `main` names that start form, and the template update instruction in
+  `docs/nieuwe-app.md` follows it.
+
+- Starting a new app can also be followed without technical knowledge: `START-NIEUWE-APP.md` has a section Begeleiding
+  (one owner task at a time, with what you see and how you report that it worked) and one-time Windows steps to install
+  Ubuntu and Claude Code. The playbook (`docs/nieuwe-app.md`) makes new app repos public by default (for now; private
+  requires Pro/Team and paid code scanning) and ends with an opening task for the new session in the app folder instead
+  of feature work in the setup session.
+
+- Subagents lose GraphQL and every writing gh call. The role gate lets them only read at GitHub:
+  `gh pr view/diff/checks/list/status`, `gh run view/list/watch`, `gh issue view/list`, `gh repo view` and `gh api` REST
+  GET with only `--jq`, `--paginate`, `--include`, `--silent` or an Accept header. It also refuses them
+  `git credential`, curl/wget with a token, config file, header file or `$` argument, `pnpm lint --fix`, broad
+  prettier/eslint write actions, `eval`, `source`/`.` and a shell without a script file. A coarse rule on the raw
+  command text (heredocs included) allows, for text with `gh`, `api.github.com` or `git credential`, only one direct gh
+  read command without shell tricks (`$(`, backtick, `eval`, `source`, brace expansion, pipe to a shell, heredoc). A
+  deliberate false positive: `grep gh x`.
+- The rule on the raw text works on a normalised text without `\`, `'` and `"`, so that `g\h`, `g""h` and `mer''ge`
+  count, and now also looks at `api.github.com` and `graphql` (also `mergePullRequest`, `enablePullRequestAutoMerge` and
+  `mergeBranch` through curl). A command word that is not literal (`$CMD …`, `${x}h …`, `$(echo ls)`, a glob such as
+  `g[h]`, `{…}` or a leading `~`; after a keyword such as `!`/`if`/`while` or a wrapper such as
+  `env`/`nice`/`time`/`sudo` every word of the segment must be literal (deliberate false positive: `time ls *.md`), and
+  after xargs or find `-exec`). A glob at any position that can point to `gh` or `gh.exe` (`/usr/bin/g[h]`, `g?`), brace
+  expansion (`g{h..h}`, `{g,x}h`) and POSIX classes (`[[:alpha:]]`, `[[=h=]]`) are closed regardless of any list of
+  wrappers (deliberate false positive: `echo {a,b}`, `echo {1..3}`, a `--jq` or JS object with a comma), a variable word
+  after the command word (`${G}h`, `$G`) in a command with a gh subcommand word such as `pr`, `api`, `run` or `merge`
+  (deliberate false positive: `echo $HOME run`); with an expanded argument (`$X`, `$(…)`) only a program from a fixed
+  list is allowed (`echo`, `cat`, `ls`, `cp`, `rm`, `grep`, …; not `sed`/`awk`, which can run a command themselves),
+  otherwise deny for subagents and ask for the main session (`git diff
+  $BASE`); and `eval`/`bash -c` with expansion are
+  closed for every role; subagents use no xargs with a command and no find `-exec`. A deliberate false report: a PR
+  title or body with the word `merge ` as an argument; use `--body-file` and a title without that word. The content of
+  `$(…)` and backticks is checked recursively; `gh` only counts as a separate word (not in `gh-notes` or a test path). A
+  deliberate false report: a commit message with `merge` next to `gh`, `graphql` or `/pulls/`; use
+  `git commit -F <bestand>`. Scripts in the repo and interpreters stay open; the hard boundary is GitHub itself (ruleset
+  and owner merge).
+- The main session may still: create PRs, run read-only GraphQL queries (also with variables such as `query($n:Int!)`
+  within single quotes), make REST calls, run `gh pr view --json state,mergedAt,mergeCommit` and `git merge` without gh.
+  It may no longer: use `gh -R/--repo` to get around the merge and review rules, use `gh alias set/import` or an unknown
+  gh group (possibly an alias), call `gh api` with a non-literal GraphQL query (`$(`, shell variable, `@file`,
+  `--input`) or with a writing method to an unreadable endpoint (also through `-iX PUT`, `/graphql` or a full URL), and,
+  in text with `gh` or `/pulls/`, use `merge` as a command or endpoint word, or `review --approve` or `/reviews` with
+  `APPROVE`, also in `{ …; }`, `if` or `$(…)`. `pnpm format` also asks for approval after pnpm options. The role gate is
+  a safety net: `node -e` and other interpreters stay open; the hard boundary stays CI, the diff-guard and the GitHub
+  ruleset (`rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`, `test/hooks/rolhek-gh-allowlist.test.ts`).
+- The debounced search of `ListToolbar` uses the current callback. A parent change during the waiting time no longer
+  lets the search write back an outdated filter or sort state; the existing 300 ms stay the same.
+
+- A late-closing `EditableSection` no longer pulls focus away from another field or another button. The normal focus
+  return to Edit and the cleanup of the deferred focus timer are kept.
+
+- Success toasts from a mount effect also get a working countdown during the first render and in StrictMode. Existing
+  countdowns keep running when a message is added; hover/focus pause, persistent errors and the existing period of five
+  seconds do not change.
+
+- Disabled `Button asChild` links now also block activation and pass on `aria-disabled`. The middle mouse button can no
+  longer get past the block of a disabled or busy link button. Link, label and normal operation after recovery are kept;
+  the existing component API does not change.
+
+- The web entry sets zod to `jitless` before schema initialisation (`src/core/web/lib/zod-config.ts`, as the first
+  import in `src/web/main.tsx`). `package.json` keeps that module as `sideEffects`, so that the production build does
+  not optimise the configuration away. A real minified bundle test checks schema validation without an attempt at code
+  generation; the existing CSP still applies. Found by the browser smoke test of the production SPA (PR #289).
+
+- The light workflow applies only to limited bugs and very small changes within existing functionality and interaction,
+  without a new ADR/spec/mini spec. A change or repair of behaviour first gets a separate tester and then a separate
+  review agent; pure text/formatting without behaviour gets no fixed tester. New features, pages, interactions and risk
+  work keep the full workflow. Full pre-push and CI stay mandatory (ADR 0058).
+- Developer stop gives targeted type, lint and test feedback. The full local gate stays in pre-push and full CI stays on
+  every PR; no old green results or test cache as a replacement.
+- Task-focused facts and a compact handover in agent profiles and skills. Activation follows after the separate owner
+  merge of ADR 0057; GitHub App, ruleset and build proof are still follow-up work.
+
+- ADRs consolidated: 0001–0038 are `vervangen door` the current 0039–0051 (#249–#253, #255; references in code, docs and
+  tests updated in #258–#260). Closed ADRs may move unchanged to `docs/adr/archief/` (ADR 0053, #269). When updating:
+  refer in your own code and docs to the new numbers; `node scripts/kit/feiten.mjs adr` shows which ones apply.
+- Sandbox: the root refusal on `*secret*` is `Read(/*secret*)` instead of `Read(./*secret*)` (`.claude/settings.json`).
+  `./*secret*` matches as a bare file name at any depth and therefore still masked `node_modules` (better-auth
+  `secret-utils.mjs`): typed lint and the pre-push hook failed only in the sandbox. `.claude` is from now on covered per
+  tracked subfolder (`agents`, `hooks`, `rules`, `skills`) plus `Read(./.claude/*secret*)`, so that the node_modules in
+  `.claude/worktrees/` are no longer masked. Untracked `.claude` content (the worktrees) therefore only falls under the
+  `.env*` refusal. The other rules per tracked folder stay.
+- `docs/roadmap.md` is slimmed down (55 → 31 KB): the checked items of the section Built and of Decisions are unchanged
+  in `docs/roadmap-archief.md`; open items, also from a finished part, stay in the roadmap. The current ADR decisions
+  come from `node scripts/kit/feiten.mjs adr`. The required headings of `check:roadmap` stay.
+- `pnpm gate:fast` runs the fast gates from the registry in three lanes (`test:unit`, `lint`, the rest one after
+  another) through `scripts/kit/gate-fast.mjs`, instead of an && chain: measured 92 → 61 s on 16 cores. First the output
+  of the red gates, then the list in registry order; a red gate no longer stops the others, so that one round shows all
+  errors. When updating: `gate:fast` in `package.json` is now `node scripts/kit/gate-fast.mjs`; an own fast gate goes in
+  `scripts/kit/gates.mjs`.
+- A4 (ADR 0046 point 2): an accepted ADR may be rewritten in a decision PR (with a revision line
+  `Herzien: JJJJ-MM-DD (#NNN): wat`) and an ADR with an owner status may be deleted in a decision PR; locally only the
+  architect and the main session may do that (`check-document-status`, role gate). The text of ADR 0046 point 2 follows
+  in a decision PR. When updating: rewriting or cleaning up an own ADR from now on goes through a decision PR instead of
+  a superseding ADR.
+- `tsc -b` works incrementally (`incremental` in `tsconfig.base.json`, buildinfo in `node_modules/.tmp/`): a second
+  typecheck without a change takes ~0.2 s instead of ~9 s, after a source change ~5 s. That applies to `pnpm typecheck`,
+  `gate:fast`, `build` and the Stop and SubagentStop hooks. `tsc -b` does not see a changed `.d.ts` in `node_modules` as
+  a reason to check again; after a dependency update you empty the cache with `rm -rf node_modules/.tmp` (CI always
+  starts fresh).
+- `"sideEffects": ["**/*.css"]` in `package.json`: Rolldown treats the barrel `src/web/ui/index.ts` as free of side
+  effects, so that a screen only loads the components it uses. Measured on top of the entry (kB gzip): `/login` 72 → 36,
+  `/` 58 → 2, `/admin` 75 → 19; the catalogue (`/design-system`, admins only) now carries the components that only occur
+  there itself. Total JS 243 → 248 kB because of more small chunks. The bundle budget therefore measures per screen
+  instead of the sum of all JS (which grows with every screen, ~15 kB per resource): entry ≤ 190, heaviest route ≤ 285,
+  `/design-system` ≤ 310, `/login` above the entry ≤ 45 (locks in the gain), largest chunk 115 and CSS 15 (kB gzip). The
+  numbers are in `src/web/bundle-budget.ts`, owned by the app; `test/ui/bundle-budget.test.ts` reads them. When
+  updating: an app that had raised the old total budget in the test now puts its numbers in `src/web/bundle-budget.ts`;
+  an own module with a side effect at import level (not CSS) must be listed explicitly in `sideEffects`.
+  `/design-system` no longer uses `lazyRouteComponent`: `autoCodeSplitting` already splits.
+- CI runs the three parts of `gate:slow` (`test:db`, `ui:check`, `check:snapshot`) as parallel jobs, each with its own
+  fresh stack; the job `gate:slow` stays the required check and is only green when every part has passed
+  (`.github/workflows/ci.yml`). Expected: ~6 to ~3.5 min waiting time per PR, at the cost of installing three times.
+- `node scripts/kit/feiten.mjs` per role and more economical: components readable (`variant=a|b`, label
+  `publiek`/`intern`, catalogue URL once in the header), `adr` by default shows only current and proposed ADRs (`--alle`
+  for everything; the next number counts everything), new section `fase` with the open roadmap items and their phase for
+  the reviewer (`docs/dod.md`). Every agent asks in step 1 only for its sections (`.claude/agents/*.md`); the reviewer
+  may run the script (`rails/hooks/lib/rolhek.mjs`). When updating: `--json` of `componenten` is now
+  `{ catalogus, lijst }` and `adr --json` is filtered by default with a field `overig` (`--alle` for the full list);
+  `.claude/settings.json` allows `node scripts/kit/feiten.mjs` with sections.
+- Unit tests run in parallel per file and Vitest uses at most four workers (`vitest.config.ts`); the integration tests
+  (`int`) stay serial. When updating: own unit tests (`src/**/*.test.ts`) may not have shared state (fixed ports, fixed
+  paths, the real database); see `docs/operations/testuitvoering.md`.
+- Decision route (ADR 0038): the merge by the owner is the acceptance. The architect and the main session write the
+  owner status in the proposal; `check-document-status` allows, without a record and without a web flow, a decision PR
+  with several ADRs and specs, and guard and role gate refuse an ADR with an owner status going back to `voorgesteld` or
+  with new content (`rails/hooks/lib/document-state.mjs`, `scripts/kit/lane.mjs`).
+
+
+### Fixed
+
+- `scripts/cloud-setup.sh` works in a cloud session (review of 3 November, P6): `mise install` failed there on pnpm,
+  dbmate, betterleaks and osv-scanner, because the proxy refuses the GitHub API. A fallback fetches each missing tool at
+  the exact version from `mise.toml` (node from nodejs.org with `SHASUMS256.txt`, pnpm and dbmate via npm, betterleaks
+  and osv-scanner as a release download with the checksum file of the release) and registers it with `mise link`; the
+  setup ends with the preflight check from `scripts/kit/toolchain.mjs`. See `docs/ENVIRONMENT.md`, Terugval. What
+  changes for an app: nothing locally or in CI. What the owner must do: nothing; an existing cloud environment picks it
+  up at the next setup.
+
+- A list no longer returns a cursor that its own input refuses (lesson #411, spec `lijstpagina` AC-9 to AC-12). A name
+  of 100 characters with control characters gave a cursor of 852 characters under name sorting, while the input allowed
+  500: "Meer laden" got stuck. One limit `MAX_CURSOR_LENGTH` (4096, `src/core/shared/limits.ts`) now applies to
+  `pageQuery`, `defineListSearch` and `encodeCursor`; `encodeCursor` throws an `AssertionError` (→ `INTERNAL_ERROR`) on
+  a longer cursor. `maxCursorLength(maxLengths)` computes the longest possible cursor of a key; also new:
+  `MAX_ID_LENGTH` (200, used by `brandedId`).
+
+- `check:new-resource` is no longer red on a fresh app (lesson #363): the temporary copy from
+  `scripts/kit/proef-kopie.mjs` sets `basis` to the HEAD of the source (objects via alternates, with the shallow
+  boundary), so that `test/scripts/app-init-template.test.ts` finds the template state in the history. For this the CI
+  jobs `check:new-resource` and `check:app-init` check out with `fetch-depth: 0`. When updating: an app gets this with
+  the next template merge.
+
+- `scripts/kit/ontwerp-meten.mjs` measures the right page after a redirect within the origin (e.g. `/docs` → `/docs/`):
+  the script first follows the chain itself and navigates straight to the final URL (`startUrl`), so that relative
+  stylesheets and images come from the right path. If the chain leaves the origin, measuring stops (exit code 1). A
+  redirect loop of more than 20 steps is now listed under `geblokkeerd`, and WebRTC UDP outside the route is turned off
   (`--force-webrtc-ip-handling-policy`).
 
-- `scripts/runner.sh` vergelijkt de host-bestanden met de merge-base van `main` zoals de remote die meldt
-  (`git ls-remote origin refs/heads/main`), niet met de lokale ref `origin/main`; een omgebogen lokale ref opent de runner
-  niet meer. Ontbreekt die commit lokaal, dan weigert het script met `git fetch origin main`. In CI blijft de controle
-  tegen `HEAD`. Het rolhek weigert daarnaast `GIT_CONFIG_*`, `GIT_DIR` en `GIT_WORK_TREE` vóór git en een fetch van
-  `origin` naar `refs/remotes/origin/main` (`rails/hooks/lib/rolhek.mjs`). Een niet-getrackt invoerbestand met meer dan
-  één hardlink gaat niet meer mee naar de runner. De runner verdedigt zich ook zelf: hij wist elke `GIT_*`-variabele en `XDG_CONFIG_HOME`,
-  zet `HOME` op de home uit de gebruikersdatabase (`getent`/`dscl`; onleesbaar → stoppen),
-  negeert replace-objecten, leest de sha bij exact `refs/heads/main` en stopt als `remote.origin.url` niet precies één
-  keer uit de repo-config komt of als `git ls-remote --get-url origin` ervan afwijkt (een `insteadOf` die origin omlegt). Het rolhek weigert die `GIT_*`-variabelen nu voor elk programma
-  (ook `export`/`declare -x`), `git replace` behalve `--list`, en config op `include.*`/`includeIf.*`. Tijdelijke mappen van runner en browser-smoke volgen `TMPDIR`.
-- `test-pgtap` faalt als `db/tests` geen tests bevat, in plaats van groen te melden.
-- Een Combobox die bij het mounten focus krijgt, houdt zijn keuzelijst open. `autoFocus` wordt niet meer direct
-  ongedaan gemaakt door het synchroniseren van de beginwaarde; een latere waarde- of formulierreset sluit nog steeds.
+- `scripts/runner.sh` compares the host files with the merge base of `main` as the remote reports it
+  (`git ls-remote origin refs/heads/main`), not with the local ref `origin/main`; a bent local ref no longer opens the
+  runner. If that commit is missing locally, the script refuses with `git fetch origin main`. In CI the check stays
+  against `HEAD`. The role gate also refuses `GIT_CONFIG_*`, `GIT_DIR` and `GIT_WORK_TREE` before git and a fetch of
+  `origin` into `refs/remotes/origin/main` (`rails/hooks/lib/rolhek.mjs`). An untracked input file with more than
+  one hardlink no longer goes along to the runner. The runner also defends itself: it clears every `GIT_*` variable and
+  `XDG_CONFIG_HOME`, sets `HOME` to the home from the user database (`getent`/`dscl`; unreadable → stop),
+  ignores replace objects, reads the sha at exactly `refs/heads/main` and stops if `remote.origin.url` does not come
+  exactly once from the repo config or if `git ls-remote --get-url origin` differs from it (an `insteadOf` that
+  redirects origin). The role gate now refuses those `GIT_*` variables for every program
+  (also `export`/`declare -x`), `git replace` except `--list`, and config on `include.*`/`includeIf.*`. Temporary
+  directories of the runner and the browser smoke test follow `TMPDIR`.
+- `test-pgtap` fails when `db/tests` contains no tests, instead of reporting green.
+- A Combobox that gets focus on mount keeps its option list open. `autoFocus` is no longer undone right away by the
+  syncing of the initial value; a later value or form reset still closes it.
 
-- Het foutenoverzicht focust ook bij later ontvangen serverveldfouten na clientvalidatie. Gewone veldcorrecties houden
-  hun focus; de bestaande uitgestelde focus na een mislukte verzendpoging blijft behouden.
+- The error summary also takes focus for server field errors that arrive later, after client validation. Ordinary
+  field corrections keep their focus; the existing deferred focus after a failed submit attempt stays as it was.
 
-- De teruglink en het kruimelpad in de componentencatalogus openen nu `/admin/accounts`. Hun eerdere doel `/accounts`
-  bestond niet en toonde de foutpagina; de bestaande bevestiging bij onopgeslagen wijzigingen blijft gelden.
+- The back link and the breadcrumb in the component catalogue now open `/admin/accounts`. Their earlier target
+  `/accounts` did not exist and showed the error page; the existing confirmation for unsaved changes still applies.
 
-- Opnieuw uitnodigen verwijdert de oude reset-tokens en mailt pas na commit van de route-transactie (`reinviteUser(auth, userId, lifecycle?)`), en SMTP heeft time-outs (`SMTP_TIMEOUTS`), zodat een hangende mailserver geen transactie vasthoudt. Een app die `services.invitations.reinvite` aanroept: nieuwe signatuur `reinvite(userId, lifecycle?)`, geef `{ afterCommit }` uit de route-ctx mee.
+- Re-inviting deletes the old reset tokens and sends the mail only after commit of the route transaction
+  (`reinviteUser(auth, userId, lifecycle?)`), and SMTP has timeouts (`SMTP_TIMEOUTS`), so that a hanging mail server
+  holds no transaction. An app that calls `services.invitations.reinvite`: new signature `reinvite(userId, lifecycle?)`,
+  pass `{ afterCommit }` from the route ctx.
 
-- Nieuwe-app-start: bootstrap controleert de machine met `doctor --machine`, zonder nog niet gestarte appdiensten als
-  installatiefout te melden. De volledige doctor blijft verplicht na het starten. De poortpreflight neemt ook API en web
-  mee en houdt beide origins gelijk aan de gekozen webpoort (`docs/nieuwe-app.md`, fase 7).
-- Hernoemen met `app:init` breekt de initialisatie-, onderhouds- en core-bewakingstests niet meer; uitnodigingstests volgen `APP_NAME`.
-  De setup stopt bij ontbrekende of onbekende CodeQL-beschikbaarheid vóór de eerste push: alleen de rulesetvlag is geen
-  compleet CI-profiel (`docs/nieuwe-app.md`, fase 6).
-- Vite bijgewerkt van 8.3.2 naar 8.3.3 voor GHSA-587h-7wmj-h5pm, GHSA-698v-4r3x-3vcv en GHSA-r825-w8mm-5pxw. De exacte versie staat in `package.json`; `pnpm-lock.yaml` legt de bijbehorende dependencyboom vast.
-- Directe authenticatieroutes weigeren nu ook geblokkeerde accounts en sessies ouder dan zeven dagen. Sessie-opvragingen geven dan geen gegevens terug en de browsercookie wordt gewist, ook als het opruimen van de sessierijen faalt. Geldige sessies en opnieuw inloggen blijven werken (`src/core/api/auth/hooks.ts`, `test/auth/session-policy.int.test.ts`).
-- Verbindingsverlies tijdens een API-handler stopt de request gecontroleerd in plaats van het hele proces. Geblokkeerde accounts blijven geblokkeerd als sessie-opruiming faalt; uitnodigingsmail volgt pas na commit en een half auth-account wordt na rollback opgeruimd (`src/core/api/db/with-user.ts`, `src/core/api/http/route-effects.ts`, `src/core/api/auth/invitations.ts`).
-- Gelijktijdig hetzelfde account blokkeren of deblokkeren schrijft slechts één auditregel per statusovergang (migratie `20261019070000_account_audit_idempotency.sql`).
-- De sessielijst verbergt ook sessies waarvan de idle-termijn verstreken is. Een 401 wist gecachete accountgegevens voordat de app naar inloggen navigeert (`src/core/api/auth/profile.ts`, `src/web/lib/session.ts`).
-- Browser-terugnavigatie tijdens het zoeken annuleert achterhaalde invoer; een `readOnly` Combobox laat geen wijzigingen toe. Ongeldige datumcursors geven een validatiefout met behoud van microseconden in geldige cursors (`src/core/web/ui/list-toolbar.tsx`, `src/core/web/ui/combobox.tsx`, `src/api/routes/accounts.ts`).
-- Formulieren sturen onbekende foutcodes zoals `constructor` niet meer ten onrechte naar een veld; ze tonen de algemene formuliermelding (`src/core/web/ui/form.tsx`).
-- De bestandsserver weigert ook directory-indexen die via een symlink buiten de buildmap wijzen. Een onveilige hoofdindex wordt bij opstart geweigerd; symlinks binnen de buildmap blijven werken (`src/core/api/http/web.ts`).
-- De server ruimt de shutdowntimer ook op als het sluiten van bronnen synchroon of asynchroon faalt (`src/core/api/http/serve.ts`).
-- Navigatielinks respecteren `target` en `download`: openen in een ander venster of downloaden wordt niet meer vervangen door navigatie in het huidige tabblad (`src/core/web/ui/nav-link.tsx`).
-- Oude retrytimers van bevestigingsdialogen kunnen de dubbelklikbeveiliging na heropenen of snel opnieuw proberen niet meer voortijdig opheffen. De timer wordt bij verwijderen van de dialoog opgeruimd (`src/core/web/ui/confirm-dialog.tsx`).
-- Onbekende permissienamen zoals `constructor` en `__proto__` worden geweigerd zonder een fout te veroorzaken (`src/core/shared/can.ts`).
-- Profielinitialen knippen Unicode-letters niet meer doormidden (`src/core/web/ui/topbar.tsx`).
-- Gedeelde lijstlinks behouden ook filters en sorteringen waarvan de toegestane tekstwaarden op getallen of booleans lijken, zoals `jaar=2026` of `actief=false`. De API blijft echte getallen en booleans weigeren (`src/core/shared/list-search.ts`).
-- Dialogen slaan verborgen, uitgeschakelde en inerte velden over bij het kiezen van de eerste focus. Een bruikbaar `data-autofocus`-doel houdt voorrang (`src/core/web/ui/dialog.tsx`).
-- Een synchrone fout bij het starten van een readiness-controle geeft nu “niet klaar” en blokkeert latere controles niet blijvend (`src/core/api/http/readiness.ts`).
-- Cursors met ongeldige UTF-8 worden geweigerd in plaats van stilzwijgend naar een andere sorteersleutel te worden omgezet (`src/core/shared/cursor.ts`).
-- Onbekende foutcodes zoals `constructor`, `toString` en `__proto__` tonen de algemene fouttekst. Ze werden ten onrechte als geregistreerde teksten gelezen, wat een lege melding of renderfout kon veroorzaken (`src/core/web/ui/error-texts.tsx`).
-- De sessielijst herkent Firefox op iOS als Firefox in plaats van Safari (`src/core/api/auth/user-agent.ts`).
-- Gedeelde zoeklinks met `?q=true` of `?q=false` behouden hun letterlijke zoekterm. De router las die als booleans, waarna het zoekschema de term wegliet (`src/core/shared/list-search.ts`).
-- De accountformulieren geven bij een te lang inlogwachtwoord, huidig wachtwoord of nieuw e-mailadres een Nederlandse lengtemelding met het maximum. De bestaande grenzen blijven gelijk (`src/shared/schemas/auth.ts`).
-- De API-client laat optionele queryvelden met waarde `undefined` weg bij GET en DELETE. Ze kwamen als de tekst `"undefined"` bij de server terecht, waardoor een weggelaten filter onbedoeld een validatiefout kon geven. Lege tekst, `0`, `false` en de letterlijke zoekterm `"undefined"` blijven behouden (`src/core/web/lib/api-client.ts`).
-- Het inlogformulier hanteert nu ook de bestaande `MAX_EMAIL_LENGTH` uit `src/shared/limits.ts`, met een Nederlandse melding bij een te lang adres; dezelfde grens geldt al bij uitnodigen en e-mail wijzigen (`src/shared/schemas/login-email-length.test.ts`).
-- **Toast: geen dubbele aankondiging meer in NVDA.** In `src/core/web/ui/toast.tsx` stond een `role="status"`/`"alert"` binnen een `aria-live`-container; de rol is zelf al een live-regio, dus NVDA las de melding twee keer voor. De containers hebben geen `aria-live` meer; de rol blijft op de kaart. Wat verandert voor een app: niets in de API; schermlezers lezen een toast één keer voor. Een `role=status` die met zijn inhoud wordt toegevoegd, lezen sommige schermlezers minder betrouwbaar voor dan een bestaande live-regio. Wat de eigenaar moet doen: niets.
-- **Toast: pauze bij hover en focus, een fout blijft staan (WCAG 2.2.1).** In `src/core/web/ui/toast.tsx` loopt de timer van een succes-toast (5 s) niet door zolang de muis op een toast staat of de focus erin; daarna loopt hij verder met de resterende tijd. Een fout-toast verdwijnt niet meer vanzelf (was 8 s) en blijft tot de gebruiker hem sluit (of tot het maximum van drie toasts tegelijk hem verdringt). Wat verandert voor een app: een `toast.error(…)` blijft staan tot sluiten; wie dat niet wil, laat de aanroep weg of gebruikt `toast.success`. Wat de eigenaar moet doen: niets.
-- De tester-stop (`subagent-stop`) leest het JSON-rapport van vitest 5 weer: vitest krijgt een vast uitvoerbestand (`.vitest/json/tester-run.json`) en de hook leest dat, in plaats van "geen uitvoer van vitest" te melden. Wat verandert voor een app: niets behalve dat de tester-stop weer werkt. Wat de eigenaar moet doen: niets.
-- De terugweg na inloggen wordt na URL-normalisatie gecontroleerd. Externe doelen met backslashes of tabs/regeleinden en genormaliseerde paden naar de inlogpagina worden geweigerd; gewone interne paden behouden hun zoekparameters en fragment (`src/web/lib/session.ts`, `src/web/lib/session-redirect.test.ts`).
-- Tabs zonder expliciete waarde tonen weer het eerste beschikbare paneel wanneer de items later binnenkomen of na een lege/volledig uitgeschakelde tussenstand terugkeren. De selectie blijft bij herschikken behouden; expliciete waarden en focus buiten de tabs worden gerespecteerd (`src/core/web/ui/tabs.tsx`).
+- New app start: bootstrap checks the machine with `doctor --machine`, without reporting app services that have not
+  started yet as an install error. The full doctor stays mandatory after starting. The port preflight also covers the
+  API and web and keeps both origins equal to the chosen web port (`docs/nieuwe-app.md`, phase 7).
+- Renaming with `app:init` no longer breaks the initialisation, maintenance and core safeguards tests; invitation tests
+  follow `APP_NAME`. The setup stops on missing or unknown CodeQL availability before the first push: the ruleset flag
+  alone is not a complete CI profile (`docs/nieuwe-app.md`, phase 6).
+- Vite updated from 8.3.2 to 8.3.3 for GHSA-587h-7wmj-h5pm, GHSA-698v-4r3x-3vcv and GHSA-r825-w8mm-5pxw. The exact
+  version is in `package.json`; `pnpm-lock.yaml` records the matching dependency tree.
+- Direct authentication routes now also refuse blocked accounts and sessions older than seven days. Session lookups then
+  return no data and the browser cookie is cleared, also when cleaning up the session rows fails. Valid sessions and
+  signing in again keep working (`src/core/api/auth/hooks.ts`, `test/auth/session-policy.int.test.ts`).
+- Losing the connection during an API handler stops the request in a controlled way instead of the whole process.
+  Blocked accounts stay blocked when session cleanup fails; the invitation mail follows only after commit and a half
+  auth account is cleaned up after a rollback (`src/core/api/db/with-user.ts`, `src/core/api/http/route-effects.ts`,
+  `src/core/api/auth/invitations.ts`).
+- Blocking or unblocking the same account at the same time writes only one audit row per status transition (migration
+  `20261019070000_account_audit_idempotency.sql`).
+- The session list also hides sessions whose idle period has expired. A 401 clears cached account data before the app
+  navigates to sign-in (`src/core/api/auth/profile.ts`, `src/web/lib/session.ts`).
+- Browser back navigation during a search cancels outdated input; a `readOnly` Combobox allows no changes. Invalid date
+  cursors give a validation error, while microseconds are kept in valid cursors (`src/core/web/ui/list-toolbar.tsx`,
+  `src/core/web/ui/combobox.tsx`, `src/api/routes/accounts.ts`).
+- Forms no longer wrongly send unknown error codes such as `constructor` to a field; they show the general form message
+  (`src/core/web/ui/form.tsx`).
+- The file server also refuses directory indexes that point outside the build directory via a symlink. An unsafe root
+  index is refused at startup; symlinks within the build directory keep working (`src/core/api/http/web.ts`).
+- The server also clears the shutdown timer when closing resources fails synchronously or asynchronously
+  (`src/core/api/http/serve.ts`).
+- Navigation links respect `target` and `download`: opening in another window or downloading is no longer replaced by
+  navigation in the current tab (`src/core/web/ui/nav-link.tsx`).
+- Old retry timers of confirm dialogs can no longer lift the double-click protection too early after reopening or a
+  quick retry. The timer is cleared when the dialog is removed (`src/core/web/ui/confirm-dialog.tsx`).
+- Unknown permission names such as `constructor` and `__proto__` are refused without causing an error
+  (`src/core/shared/can.ts`).
+- Profile initials no longer cut Unicode letters in half (`src/core/web/ui/topbar.tsx`).
+- Shared list links also keep filters and sort orders whose allowed text values look like numbers or booleans, such as
+  `jaar=2026` or `actief=false`. The API still refuses real numbers and booleans (`src/core/shared/list-search.ts`).
+- Dialogs skip hidden, disabled and inert fields when choosing the first focus. A usable `data-autofocus` target keeps
+  priority (`src/core/web/ui/dialog.tsx`).
+- A synchronous error when starting a readiness check now gives “not ready” and no longer blocks later checks for good
+  (`src/core/api/http/readiness.ts`).
+- Cursors with invalid UTF-8 are refused instead of being silently turned into another sort key
+  (`src/core/shared/cursor.ts`).
+- Unknown error codes such as `constructor`, `toString` and `__proto__` show the general error text. They were wrongly
+  read as registered texts, which could cause an empty message or a render error (`src/core/web/ui/error-texts.tsx`).
+- The session list recognises Firefox on iOS as Firefox instead of Safari (`src/core/api/auth/user-agent.ts`).
+- Shared search links with `?q=true` or `?q=false` keep their literal search term. The router read them as booleans,
+  after which the search schema dropped the term (`src/core/shared/list-search.ts`).
+- The account forms give a Dutch length message with the maximum for a sign-in password, current password or new email
+  address that is too long. The existing limits stay the same (`src/shared/schemas/auth.ts`).
+- The API client leaves out optional query fields with the value `undefined` on GET and DELETE. They reached the server
+  as the text `"undefined"`, so that an omitted filter could give an unintended validation error. Empty text, `0`,
+  `false` and the literal search term `"undefined"` are kept (`src/core/web/lib/api-client.ts`).
+- The sign-in form now also applies the existing `MAX_EMAIL_LENGTH` from `src/shared/limits.ts`, with a Dutch message
+  for an address that is too long; the same limit already applies when inviting and changing the email address
+  (`src/shared/schemas/login-email-length.test.ts`).
+- **Toast: no more double announcement in NVDA.** In `src/core/web/ui/toast.tsx` a `role="status"`/`"alert"` sat inside
+  an `aria-live` container; the role is itself already a live region, so NVDA read the message twice. The containers no
+  longer have `aria-live`; the role stays on the card. What changes for an app: nothing in the API; screen readers read
+  a toast once. Some screen readers read a `role=status` that is added together with its content less reliably than an
+  existing live region. What the owner must do: nothing.
+- **Toast: pause on hover and focus, an error stays (WCAG 2.2.1).** In `src/core/web/ui/toast.tsx` the timer of a
+  success toast (5 s) does not run while the mouse is on a toast or the focus is in it; after that it continues with the
+  remaining time. An error toast no longer disappears by itself (was 8 s) and stays until the user closes it (or until
+  the maximum of three toasts at once pushes it out). What changes for an app: a `toast.error(…)` stays until closed;
+  if you do not want that, leave out the call or use `toast.success`. What the owner must do: nothing.
+- The tester stop (`subagent-stop`) reads the JSON report of vitest 5 again: vitest gets a fixed output file
+  (`.vitest/json/tester-run.json`) and the hook reads that, instead of reporting "geen uitvoer van vitest". What changes
+  for an app: nothing except that the tester stop works again. What the owner must do: nothing.
+- The return path after sign-in is checked after URL normalisation. External targets with backslashes or tabs/line
+  breaks and normalised paths to the sign-in page are refused; ordinary internal paths keep their search parameters and
+  fragment (`src/web/lib/session.ts`, `src/web/lib/session-redirect.test.ts`).
+- Tabs without an explicit value again show the first available panel when the items arrive later or come back after
+  an empty or fully disabled state in between. The selection is kept on reordering; explicit values and focus outside
+  the tabs are respected (`src/core/web/ui/tabs.tsx`).
 
-### Documentatie
+### Documentation
 
-- Het setup-playbook (`docs/nieuwe-app.md`) kent geen varianten meer voor een andere runtime of agent (leerpunt #575): één alinea zegt dat alleen Claude Code wordt ondersteund en dat een andere runtime een stop en een eigenaarbesluit is. Een app hoeft niets te doen.
-- De README beschrijft de huidige basis, lokale installatie en beschikbare controles.
-- Een leeswijzer maakt onderscheid tussen gebruiksdocumentatie, ontwikkelafspraken en agentinstructies.
-- De lichte en volledige route staan alleen nog in `docs/framework.md` §8; instructies, agents en skills verwijzen ernaar.
-- Het setup-playbook (`docs/nieuwe-app.md`) is gelaagd voor niet-technische eigenaren: stap 0 (voortgang eerst, lees in blokken), de Begeleiding staat nu in het bestand zelf, per fase een blokje *Zeg tegen de gebruiker*, een tabel met uitleg in gewone woorden en een korte samenvatting boven de technische bijlage in de klaar-melding. De eigenaar hoeft bij de eerste push de git-geschiedenis niet meer te beoordelen. `START-NIEUWE-APP.md` verwijst voor de Begeleiding naar het playbook. Een app hoeft niets te doen: het bestand komt mee met een template-update en blijft in een app onaangepast.
-- Nieuwe app starten heeft één route (leerpunt #572): `START-NIEUWE-APP.md` met het curl-blok en de opdracht. De README en de kop van `docs/nieuwe-app.md` verwijzen er alleen naar. Een app hoeft niets te doen.
+- The setup playbook (`docs/nieuwe-app.md`) no longer has variants for another runtime or agent (lesson #575): one
+  paragraph says that only Claude Code is supported and that another runtime is a stop and an owner decision. An app
+  does not need to do anything.
+- The README describes the current foundation, local installation and the available checks.
+- A reading guide separates user documentation, development conventions and agent instructions.
+- The light and full route are now only in `docs/framework.md` §8; instructions, agents and skills refer to it.
+- The setup playbook (`docs/nieuwe-app.md`) is layered for non-technical owners: step 0 (progress first, read in
+  blocks), the Begeleiding is now in the file itself, per phase a small block *Zeg tegen de gebruiker*, a table with an
+  explanation in plain words and a short summary above the technical appendix in the done report. At the first push the
+  owner no longer has to assess the git history. `START-NIEUWE-APP.md` refers to the playbook for the Begeleiding. An
+  app does not need to do anything: the file comes along with a template update and stays unchanged in an app.
+- Starting a new app has one route (lesson #572): `START-NIEUWE-APP.md` with the curl block and the instruction. The
+  README and the head of `docs/nieuwe-app.md` only refer to it. An app does not need to do anything.
 
-### Bij een update
+### When updating
 
-Agent-merge vraagt nu ook `agentMerge.maxBytes` in `.claude/gates.json` (gewijzigde bytes, geheel getal ≥ 1; de template
-gebruikt 40000), naast `maxRegels`. Een app zonder `maxBytes` valt dicht: geen agent-merge, de diff-guard meldt
-"agentMerge ontbreekt of is onleesbaar" en `check-docs` is rood tot de sleutel er staat
-(spec agent-merge-bytegrens (vervallen)).
+Agent merge now also requires `agentMerge.maxBytes` in `.claude/gates.json` (changed bytes, whole number ≥ 1; the
+template uses 40000), next to `maxRegels`. An app without `maxBytes` fails closed: no agent merge, the diff guard
+reports "agentMerge ontbreekt of is onleesbaar" and `check-docs` is red until the key is there
+(spec agent-merge-bytegrens (withdrawn)).
 
-Account-lifecycle vereist de nieuwe migratie vóór de nieuwe API-code. Bestaande accounts krijgen geen verzonnen
-loginhistorie: de lijst toont "Onbekend" tot de volgende volledig geslaagde login. Zie
-[de spec](template/specs/accountstatus-en-laatste-login.md) voor gedrag en tests.
+Account lifecycle requires the new migration before the new API code. Existing accounts get no made-up sign-in
+history: the list shows "Onbekend" until the next fully successful sign-in. See
+[the spec](template/specs/accountstatus-en-laatste-login.md) for behaviour and tests.
 
-Een app met een eigen lijst die op een lang tekstveld sorteert: toets met `maxCursorLength` dat de sleutel binnen
-`MAX_CURSOR_LENGTH` past (zie `src/shared/contracts/accounts-cursor.test.ts`); anders geeft die sortering `INTERNAL_ERROR`.
+An app with its own list that sorts on a long text field: test with `maxCursorLength` that the key fits within
+`MAX_CURSOR_LENGTH` (see `src/shared/contracts/accounts-cursor.test.ts`); otherwise that sort order gives
+`INTERNAL_ERROR`.
 
-De template heeft nog geen releaseversies. Controleer bij een update de gewijzigde migraties, architectuurbesluiten en instellingen. Een volledige upgradecontrole staat op de roadmap.
+The template has no release versions yet. When updating, check the changed migrations, architecture decisions and
+settings. A full upgrade check is on the roadmap.
 
-- **`check:app-init` niet meer verplicht (ADR 0073).** Wat de eigenaar moet doen: draai na deze update
-  `scripts/github-ruleset.sh <owner>/<slug>` opnieuw (`docs/nieuwe-app.md`), anders blijft de ruleset `check:app-init`
-  eisen; die job bestaat niet meer, dus dan blokkeert elke PR. Conflicten: alleen als de app `requiredChecks` in
-  `.claude/decisions.json` zelf aanpaste.
-- **Taakmandaat weg.** Records in `.claude/decisions.json` worden genegeerd; de eigenaar maakt `decisions` leeg (`[]`)
-  en haalt de bewerkweigering op dat bestand in `.claude/settings.json` weg als hij wil. De stap in `guard.yml` heet nu
-  `Documentstatus`; de job `document-status` (en dus de verplichte check) houdt zijn naam.
-- **Gate-label weg.** `gateMarker` in `.claude/gates.json` en de labelregel in `.claude/settings.json` worden niet meer
-  gelezen; de eigenaar haalt ze weg. Zet geen `gate-wijziging`-label meer; de diff-guard kijkt er niet naar.
-- **Compose-testservices zonder runner falen dicht.** De invoermounts in `compose.yaml` zijn lange bind-mounts met `create_host_path: false`; zonder `scripts/runner.sh` wijst de bron naar het niet-bestaande `./.runner-output/geen-invoer-start-via-runner` in plaats van de oude `./.runner-output/empty-input`. Wat verandert voor een app: een testservice (bv. `test-pgtap`) direct starten faalt op de ontbrekende invoermap; gebruik `pnpm test:db`, `pnpm ui:check` of `pnpm db:generate`. De dev-stack (`pnpm dev`, postgres en mailpit) werkt ongewijzigd. `test-pgtap` faalt nu bij een lege `db/tests`. De runner vergelijkt met `main` bij de remote: draai vóór een lokale run `git fetch origin main` als de remote verder is. Alleen een `insteadOf` of extra `remote.origin.url` die de origin-url zelf omlegt, laat de runner lokaal stoppen. Wat de eigenaar moet doen: niets. Conflicten: alleen als de app `compose.yaml` of `scripts/runner.sh` zelf aanpaste.
-- **Sandbox: `*secret*`-weigering per map, `.env.example` leesbaar.** `.claude/settings.json`: `Read(./**/*secret*)` wordt `Read(./*secret*)` plus één regel per getrackte map (`Read(./src/**/*secret*)` enz.), zodat de sandbox bestanden in `node_modules` (better-auth `secret-utils.mjs`, jose `generate_secret.js`) niet meer maskeert; daardoor faalden typed lint, één unit-test en de pre-push-hook alleen in de sandbox. `sandbox.filesystem.allowRead` heropent alleen `./.env.example` (git faalde erop). `test/rails/sandbox-settings.test.ts` faalt als een getrackte map niet gedekt is. Wat verandert voor een app: niets aan de bescherming van getrackte bestanden; een nieuwe map in de repo vraagt een eigen regel (de test meldt het). Wat de eigenaar moet doen: na de merge een nieuwe sessie starten. Conflicten: alleen als de app `permissions.deny` of `sandbox` in `.claude/settings.json` zelf aanpaste.
-- **SessionStart haalt `origin/main` op en meldt een achterstand.** `.claude/hooks/lib/werkstraat.mjs` (`mainLag`): `git fetch origin +refs/heads/main:refs/remotes/origin/main` met een harde timeout van 5 s en `GIT_TERMINAL_PROMPT=0` (het SSH-commando van de gebruiker blijft ongemoeid); daarna meldt de hook hoeveel commits de branch achterloopt. Een mislukte fetch wordt gemeld en blokkeert niets; zonder bekende `origin/main` blijft de melding weg. Wat verandert voor een app: elke sessiestart doet één korte netwerkaanroep naar `origin`. Wat de eigenaar moet doen: niets. Conflicten: alleen als de app `.claude/hooks/` zelf aanpaste.
-- **CI-job `secrets` scant op een PR alleen de eigen commits.** `.github/workflows/ci.yml`: op een `pull_request` `betterleaks git --log-opts origin/main..HEAD`, bij `push` naar `main` (en elk ander event) alle gefetchte refs, in beide gevallen met `scripts/kit/betterleaks.toml` en zonder inline allows; de check heet nog `secrets`. Eén valse melding op een andere branch maakte eerder elke open PR rood, en force-push is verboden (#97, #99). Wat verandert voor een app: een geheim op een branch zonder PR blokkeert andere PR's niet meer, maar komt pas aan het licht bij de scan op `main`; een geheim in een PR-commit blijft ook na een herstelcommit zichtbaar. Wat de eigenaar moet doen: niets. Conflicten: alleen als de app de job `secrets` in `.github/workflows/ci.yml` zelf aanpaste.
-- **Audit log: `withUser()` eist `requestId`; `createRouteKit` eist `audit` (spec `audit-log`).** `withUser`-aanroepen buiten de template (eigen scripts, tests) geven nu `requestId` mee in de opties (`WithUserOptions`); `createRouteKit({ permissions, audit })` krijgt de acties uit `src/shared/audit.ts` (`defineAuditActions({})` is genoeg). Nieuwe migratie `audit_log` met `app.request_id()` (`db/migrations/`); draai `pnpm db:generate`. Wat verandert voor een app: admin-acties laten een onwijzigbare regel achter in `app.audit_log`; `ctx.audit` is beschikbaar voor eigen acties.
-- **Roadmap-vinkjes afgedwongen (`check:roadmap`).** `pnpm check:roadmap` (ook in `gate:fast` en dus in pre-push en CI) meldt ten opzichte van het afsplitspunt met `origin/main` een nieuw of gewijzigd `[x]` in `docs/roadmap.md` zonder PR-nummer, testpad of checknaam erachter, een genoemd bestand dat niet bestaat, en een spec die naar `gebouwd` gaat zonder bewijs (`scripts/kit/check-roadmap.mjs`, spec `docs/specs/roadmap-vinkjes.md`). Bestaande vinkjes blijven ongemoeid. Wat verandert voor een app: een app met een roadmap vult bij elk nieuw vinkje bewijs in, en zet bewijs achter `status: gebouwd # …` in een spec; zonder leesbare `origin/main` faalt de check zoals `check:migrations` (`git fetch origin main`). Wat de eigenaar moet doen: niets. Conflicten: alleen als de app `scripts/kit/gates.mjs`, `scripts/kit/check-docs.mjs` (nu met exports) of de `gate:fast`-regel in `package.json` zelf aanpaste.
-- **Mergen en force-push dicht voor elke rol; runner en migraties tegen `origin/main` (WS-04a).** Het rolhek weigert nu ook voor de hoofdsessie `gh pr merge` (ook `--auto`), `gh api` naar `…/merge`, `…/merges` of `…/auto-merge` met elke methode (ook GET op `…/pulls/<n>/merge`; lees de status met `gh pr view --json merged`) en de GraphQL-mutaties `mergePullRequest`, `enablePullRequestAutoMerge` en `mergeBranch` (`ghForbidden`), en elke force-push: `--force` (ook afgekort vanaf `--forc`), `-f` (ook `-fu`/`-uf`), `--force-with-lease[=…]`, `--force-if-includes` en een refspec met `+` (`gitForbidden` in `.claude/hooks/lib/rolhek.mjs`). Een migratie telt als gecommit als hij in de merge-base met `origin/main` staat, zoals `check:migrations`; een eigen, nog niet gemergde migratie mag de agent dus wijzigen of hernoemen. Zonder leesbare `origin/main` valt het rolhek terug op `HEAD` en noemt de weigering `git fetch origin` (`committedIn` in `.claude/hooks/rolhek.mjs`). `scripts/runner.sh` (`pnpm test:db`, `pnpm ui:check`, `pnpm db:generate`) weigert lokaal ook gecommitte wijzigingen aan host-bestanden t.o.v. de merge-base met `origin/main`, en weigert als `origin/main` onleesbaar is; in CI (`CI=true`) blijft het de controle tegen `HEAD` (ADR 0025 punt 4, regel in ADR 0009). Wat verandert voor een app: mergen doet alleen de eigenaar, ook vanuit de hoofdsessie; een branch die `scripts/`, `package.json` of een ander host-bestand wijzigt, draait de runner lokaal pas met `--sta-wijzigingen-toe`. Wat de eigenaar moet doen: vóór `pnpm test:db` of `pnpm ui:check` `git fetch origin`; bij een eigen PR op host-bestanden de wijziging lezen en de vlag gebruiken. Conflicten: alleen als de app `.claude/hooks/`, `scripts/runner.sh` of `docs/adr/0009-…` zelf aanpaste.
-- **Railgaten: testpaden, configs en de docs-rol (WS-02).** `test/**` en de configs die checks bepalen (`vitest.config.ts`, `playwright.config.ts`, `vite.config.ts`, `.prettierrc.json`, `.prettierignore`, `Dockerfile`, `.dockerignore`, `db/test.env`, `docs/nieuwe-app.md`) zijn gate-paden (`.claude/gates.json`, gespiegeld in CODEOWNERS en `ask`). Het rolhek behandelt bestaande hulpbestanden in testpaden apart: fixtures (`test/rails/fixtures/`) en `test/setup/` wijzigen of verwijderen is een gate, andere hulpbestanden verwijderen ook, wijzigen geeft een melding (`existingTest` in `.claude/hooks/lib/rolhek.mjs`). Een fixture of setupbestand dat als testbestand heet (`*.test.*`) is net zo vergrendeld. De docs-rol schrijft alleen nog `docs/reviews/`, `docs/operations/`, `docs/README.md`, `docs/gouden-pad.md`, `README.md` en `CHANGELOG.md`; `check-docs` faalt als `schrijfrecht` van een rol overlapt met `gates` (`schrijfrechtViolations` in `scripts/kit/check-docs.mjs`); alleen de bestandsnaam-gates uit `testpaden` (`**/*.test.*`, `**/*.spec.*`) tellen daarbij niet, map-gates als `test/**` en `e2e/**` wel, met de tester als uitzondering. Wat verandert voor een app: deze configs, fixtures en setup wijzigen vraagt in de hoofdsessie akkoord en is voor subagents dicht; in CI vraagt de diff-guard het label `gate-wijziging`. Wat de eigenaar moet doen: niets, tenzij de app eigen rollen of `schrijfrecht` heeft: draai `pnpm ratchet` en los een overlap op. Conflicten: alleen als de app `.claude/gates.json`, `.claude/settings.json`, `.github/CODEOWNERS`, `.claude/hooks/` of `.claude/agents/docs.md` zelf aanpaste.
-- **MCP-tools onder het rolhek (WS-06).** De rolhek-matcher vangt nu ook `mcp__.*` (`.claude/settings.json:129`). Een MCP-tool die niet exact in de nieuwe lijst `mcpLezen` in `.claude/gates.json` staat, vraagt in de hoofdsessie goedkeuring en wordt voor elke subagent geweigerd (`.claude/hooks/lib/rolhek.mjs:115`); ontbreekt de sleutel, dan faalt het rolhek dicht. Architect, tester en docs hebben daarnaast `disallowedTools: mcp__*`. Wat verandert voor een app: connectors (bijv. Supabase, Vercel) zijn voor subagents dicht en vragen in de hoofdsessie elke keer akkoord. Wat de eigenaar moet doen: read-only tools die vrij mogen, met exacte naam in `mcpLezen` zetten (gate-wijziging). Conflicten: alleen als de app `.claude/gates.json`, `.claude/settings.json`, `.claude/hooks/` of `.claude/agents/` zelf aanpaste.
-- **Werkstraat-hooks in de juiste map; uitgesloten commando's kloppen met `package.json` (WS-03).** De werkstraat-hooks nemen hun root, net als het rolhek, uit de git-root van `cwd` in de payload (terugval `CLAUDE_PROJECT_DIR`), dus in een worktree draaien Stop en "groen vóór klaar" op de gewijzigde code (`.claude/hooks/lib/root.mjs`). `excludedCommands` en `ask`: `db:reset` en `db:types` (bestonden niet) weg, `db:generate` en `check:snapshot` erbij; `test/rails/excluded-commands.test.ts` bewaakt dat. Reviewer en security-review diffen tegen `origin/main`. Wat verandert voor een app: `pnpm db:generate` en `pnpm check:snapshot` vragen nu goedkeuring en draaien buiten de sandbox. Wat de eigenaar moet doen: vóór een review `git fetch origin`. Conflicten: alleen als de app `.claude/settings.json`, `.claude/hooks/` of `.claude/agents/reviewer.md` zelf aanpaste.
-- **`.claude/settings.json`: dode deny-regels `Read(!.env.example)` en `Edit(!.env.example)` weg.** Claude Code las de `!` als letterlijke padnaam, niet als uitzondering. Wat verandert voor een app: niets in gedrag; `.env.example` was en blijft voor agents onleesbaar via `.env.*` (permissieregel én sandbox). Wat de eigenaar moet doen: niets. Conflicten: alleen als de app deze regels in `.claude/settings.json` zelf aanpaste.
-- **ADR 0026 en drift-correcties in docs en rules.** Wat verandert voor een app: niets aan de code; ADR 0010, 0013, 0014, framework §6 en §11a, `.claude/rules/database.md` en `web.md` volgen de gebouwde stand. Conflicten: alleen als een app deze teksten zelf wijzigde. Wat de eigenaar moet doen: niets.
-- **ADR 0025 (geaccepteerd): werkstraat tot de merge en modelkeuze per spec.** Wat verandert voor een app: nog niets. Alleen besluittekst; rails, hooks, settings en skills volgen in aparte PR's, elk met een eigen notitie. Wat de eigenaar moet doen: niets bij deze update. Conflicten: geen bij app-ADR's vanaf `0100` (ADR 0006); `docs/adr/0009-…` kreeg één regel, en die geeft alleen een conflict als de app die ADR zelf wijzigde.
-- **`docs/nieuwe-app.md` bij de repo: bootstrap, `pnpm dev`, `pnpm db:migrate` en een ruleset met verplichte checks.** Wat verandert voor een app: niets aan de code; alleen het playbook. Wat de eigenaar moet doen: een app die vóór deze versie is opgezet, heeft mogelijk geen git-hooks (`scripts/doctor.sh` meldt dat; dan `scripts/bootstrap.sh`) en een ruleset zonder verplichte checks (vergelijk met fase 6.2). Conflicten: geen, de app wijzigt `docs/nieuwe-app.md` niet.
-- **`scripts/cloud-setup.sh` en README-sectie Cloud.** Setup-script voor een cloudomgeving van Claude Code: mise (gepind, van github.com), `mise install`, `pnpm install --frozen-lockfile`, `lefthook install`. Wat verandert voor een app: niets lokaal. Wat de eigenaar moet doen: alleen voor cloudsessies de omgeving instellen (README, Cloud). Conflicten: alleen als de app de README-sectie **Controles** direct erboven wijzigde.
-- **`scripts/github-ruleset.sh`: ruleset `main` voor een app-repo.** Zet via `gh api` PR-plicht, geen force push of delete, opgeloste gesprekken, merge en squash, en de verplichte checks uit `.github/workflows/` (`--zonder-codeql` voor een private repo zonder GHAS). Wat verandert voor een app: niets vanzelf. Wat de eigenaar moet doen: een bestaande app kan het script één keer draaien (`scripts/github-ruleset.sh <owner>/<repo>`); opnieuw draaien werkt de ruleset bij. Conflicten: geen.
-- **`scripts/runner.sh`: images eerst binnenhalen, met time-out en herkansing.** `pnpm test:db`, `pnpm ui:check` en `pnpm db:generate` doen eerst `docker compose pull` (300 s per poging, drie pogingen) en stoppen met een duidelijke fout als de registry blijft hangen, in plaats van de 30 minuten van `gate:slow` op te maken. Wat verandert voor een app: niets aan het testgedrag. Wat de eigenaar moet doen: niets. Conflicten: alleen als de app `scripts/runner.sh` zelf wijzigde.
-- **`pnpm pr:verify` negeert ongetrackte lokale `.claude/`-bestanden (`werkmapNegeer`, ADR 0031 besluit 5).** `.claude/gates.json` krijgt `werkmapNegeer` (`.claude/launch.json`, `loop.md`, `output-styles/`, `routines/`, `scheduled_tasks.json`, `workflows/`), gelezen uit `origin/main`; alleen ongetrackte bestanden eronder tellen niet als vuile werkmap (`scripts/kit/pr-verify.mjs`). `check-docs` faalt als een pad in de lijst getrackt is of niet onder `.claude/` valt. `.vitest/` staat nu in `.gitignore`. Wat verandert voor een app: een app die `.claude/routines/`, `workflows/` e.d. in git heeft, krijgt een rode `check-docs`; commit die bestanden niet, of haal het pad uit `werkmapNegeer`. `.mcp.json` kan niet in de lijst: committen of in `.gitignore`; `.claude/commands/` mag er wel in. Wat de eigenaar moet doen: niets. Conflicten: alleen als de app `.claude/gates.json` of `.gitignore` zelf aanpaste.
+- **`check:app-init` no longer mandatory (ADR 0073).** What the owner must do: after this update run
+  `scripts/github-ruleset.sh <owner>/<slug>` again (`docs/nieuwe-app.md`), otherwise the ruleset keeps requiring
+  `check:app-init`; that job no longer exists, so then every PR is blocked. Conflicts: only if the app changed
+  `requiredChecks` in `.claude/decisions.json` itself.
+- **Task mandate removed.** Records in `.claude/decisions.json` are ignored; the owner empties `decisions` (`[]`)
+  and removes the edit refusal on that file in `.claude/settings.json` if they want. The step in `guard.yml` is now
+  called `Documentstatus`; the job `document-status` (and so the mandatory check) keeps its name.
+- **Gate label removed.** `gateMarker` in `.claude/gates.json` and the label rule in `.claude/settings.json` are no
+  longer read; the owner removes them. Do not set a `gate-wijziging` label any more; the diff guard does not look at it.
+- **Compose test services without the runner fail closed.** The input mounts in `compose.yaml` are long bind mounts
+  with `create_host_path: false`; without `scripts/runner.sh` the source points to the non-existent
+  `./.runner-output/geen-invoer-start-via-runner` instead of the old `./.runner-output/empty-input`. What changes for an
+  app: starting a test service (e.g. `test-pgtap`) directly fails on the missing input directory; use `pnpm test:db`,
+  `pnpm ui:check` or `pnpm db:generate`. The dev stack (`pnpm dev`, postgres and mailpit) works unchanged. `test-pgtap`
+  now fails on an empty `db/tests`. The runner compares with `main` at the remote: run `git fetch origin main` before a
+  local run if the remote is ahead. Only an `insteadOf` or an extra `remote.origin.url` that redirects the origin URL
+  itself makes the runner stop locally. What the owner must do: nothing. Conflicts: only if the app changed
+  `compose.yaml` or `scripts/runner.sh` itself.
+- **Sandbox: `*secret*` refusal per directory, `.env.example` readable.** `.claude/settings.json`:
+  `Read(./**/*secret*)` becomes `Read(./*secret*)` plus one rule per tracked directory (`Read(./src/**/*secret*)` and so
+  on), so that the sandbox no longer masks files in `node_modules` (better-auth `secret-utils.mjs`, jose
+  `generate_secret.js`); because of that, typed lint, one unit test and the pre-push hook failed only in the sandbox.
+  `sandbox.filesystem.allowRead` reopens only `./.env.example` (git failed on it). `test/rails/sandbox-settings.test.ts`
+  fails when a tracked directory is not covered. What changes for an app: nothing in the protection of tracked files; a
+  new directory in the repo needs its own rule (the test reports it). What the owner must do: start a new session after
+  the merge. Conflicts: only if the app changed `permissions.deny` or `sandbox` in `.claude/settings.json` itself.
+- **SessionStart fetches `origin/main` and reports a backlog.** `.claude/hooks/lib/werkstraat.mjs` (`mainLag`):
+  `git fetch origin +refs/heads/main:refs/remotes/origin/main` with a hard timeout of 5 s and `GIT_TERMINAL_PROMPT=0`
+  (the user's SSH command is left alone); after that the hook reports how many commits the branch is behind. A failed
+  fetch is reported and blocks nothing; without a known `origin/main` the message is left out. What changes for an app:
+  every session start makes one short network call to `origin`. What the owner must do: nothing. Conflicts: only if the
+  app changed `.claude/hooks/` itself.
+- **CI job `secrets` scans only the PR's own commits on a PR.** `.github/workflows/ci.yml`: on a `pull_request`
+  `betterleaks git --log-opts origin/main..HEAD`, on a `push` to `main` (and any other event) all fetched refs, in both
+  cases with `scripts/kit/betterleaks.toml` and without inline allows; the check is still called `secrets`. One false
+  report on another branch used to turn every open PR red, and force-push is forbidden (#97, #99). What changes for an
+  app: a secret on a branch without a PR no longer blocks other PRs, but only comes to light in the scan on `main`; a
+  secret in a PR commit stays visible even after a fix commit. What the owner must do: nothing. Conflicts: only if the
+  app changed the job `secrets` in `.github/workflows/ci.yml` itself.
+- **Audit log: `withUser()` requires `requestId`; `createRouteKit` requires `audit` (spec `audit-log`).** `withUser`
+  calls outside the template (own scripts, tests) now pass `requestId` in the options (`WithUserOptions`);
+  `createRouteKit({ permissions, audit })` gets the actions from `src/shared/audit.ts` (`defineAuditActions({})` is
+  enough). New migration `audit_log` with `app.request_id()` (`db/migrations/`); run `pnpm db:generate`. What changes
+  for an app: admin actions leave an immutable row in `app.audit_log`; `ctx.audit` is available for own actions.
+- **Roadmap checkboxes enforced (`check:roadmap`).** `pnpm check:roadmap` (also in `gate:fast` and so in pre-push and
+  CI) reports, relative to the fork point with `origin/main`, a new or changed `[x]` in `docs/roadmap.md` without a PR
+  number, test path or check name after it, a named file that does not exist, and a spec that goes to `gebouwd` without
+  evidence (`scripts/kit/check-roadmap.mjs`, spec `docs/specs/roadmap-vinkjes.md`). Existing checkboxes are left alone.
+  What changes for an app: an app with a roadmap fills in evidence for every new checkbox, and puts evidence after
+  `status: gebouwd # …` in a spec; without a readable `origin/main` the check fails like `check:migrations`
+  (`git fetch origin main`). What the owner must do: nothing. Conflicts: only if the app changed
+  `scripts/kit/gates.mjs`, `scripts/kit/check-docs.mjs` (now with exports) or the `gate:fast` line in `package.json`
+  itself.
+- **Merging and force-push closed for every role; runner and migrations against `origin/main` (WS-04a).** The role gate
+  now also refuses, for the main session too, `gh pr merge` (also `--auto`), `gh api` to `…/merge`, `…/merges` or
+  `…/auto-merge` with any method (also GET on `…/pulls/<n>/merge`; read the status with `gh pr view --json merged`) and
+  the GraphQL mutations `mergePullRequest`, `enablePullRequestAutoMerge` and `mergeBranch` (`ghForbidden`), and every
+  force-push: `--force` (also abbreviated from `--forc`), `-f` (also `-fu`/`-uf`), `--force-with-lease[=…]`,
+  `--force-if-includes` and a refspec with `+` (`gitForbidden` in `.claude/hooks/lib/rolhek.mjs`). A migration counts
+  as committed if it is in the merge base with `origin/main`, like `check:migrations`; so the agent may change or rename
+  its own migration that is not merged yet. Without a readable `origin/main` the role gate falls back to `HEAD` and the
+  refusal names `git fetch origin` (`committedIn` in `.claude/hooks/rolhek.mjs`). `scripts/runner.sh`
+  (`pnpm test:db`, `pnpm ui:check`, `pnpm db:generate`) also refuses locally committed changes to host files relative
+  to the merge base with `origin/main`, and refuses if `origin/main` is unreadable; in CI (`CI=true`) it keeps the check
+  against `HEAD` (ADR 0025 point 4, rule in ADR 0009). What changes for an app: only the owner merges, also from the
+  main session; a branch that changes `scripts/`, `package.json` or another host file runs the runner locally only with
+  `--sta-wijzigingen-toe`. What the owner must do: `git fetch origin` before `pnpm test:db` or `pnpm ui:check`; for an
+  own PR on host files, read the change and use the flag. Conflicts: only if the app changed `.claude/hooks/`,
+  `scripts/runner.sh` or `docs/adr/0009-…` itself.
+- **Rail gates: test paths, configs and the docs role (WS-02).** `test/**` and the configs that determine checks
+  (`vitest.config.ts`, `playwright.config.ts`, `vite.config.ts`, `.prettierrc.json`, `.prettierignore`, `Dockerfile`,
+  `.dockerignore`, `db/test.env`, `docs/nieuwe-app.md`) are gate paths (`.claude/gates.json`, mirrored in CODEOWNERS
+  and `ask`). The role gate treats existing helper files in test paths separately: changing or deleting fixtures
+  (`test/rails/fixtures/`) and `test/setup/` is a gate, deleting other helper files is too, changing them gives a
+  notice (`existingTest` in `.claude/hooks/lib/rolhek.mjs`). A fixture or setup file named like a test file
+  (`*.test.*`) is locked just the same. The docs role now writes only `docs/reviews/`, `docs/operations/`,
+  `docs/README.md`, `docs/gouden-pad.md`, `README.md` and `CHANGELOG.md`; `check-docs` fails when the `schrijfrecht` of
+  a role overlaps with `gates` (`schrijfrechtViolations` in `scripts/kit/check-docs.mjs`); only the file name gates
+  from `testpaden` (`**/*.test.*`, `**/*.spec.*`) do not count there, directory gates such as `test/**` and `e2e/**`
+  do, with the tester as the exception. What changes for an app: changing these configs, fixtures and setup needs
+  approval in the main session and is closed for subagents; in CI the diff guard asks for the label `gate-wijziging`.
+  What the owner must do: nothing, unless the app has its own roles or `schrijfrecht`: run `pnpm ratchet` and resolve
+  an overlap. Conflicts: only if the app changed `.claude/gates.json`, `.claude/settings.json`, `.github/CODEOWNERS`,
+  `.claude/hooks/` or `.claude/agents/docs.md` itself.
+- **MCP tools under the role gate (WS-06).** The role gate matcher now also catches `mcp__.*`
+  (`.claude/settings.json:129`). An MCP tool that is not exactly in the new list `mcpLezen` in `.claude/gates.json`
+  needs approval in the main session and is refused for every subagent (`.claude/hooks/lib/rolhek.mjs:115`); if the
+  key is missing, the role gate fails closed. Architect, tester and docs also have `disallowedTools: mcp__*`. What
+  changes for an app: connectors (e.g. Supabase, Vercel) are closed for subagents and need approval every time in the
+  main session. What the owner must do: put read-only tools that may run freely, with their exact name, in `mcpLezen`
+  (gate change). Conflicts: only if the app changed `.claude/gates.json`, `.claude/settings.json`, `.claude/hooks/` or
+  `.claude/agents/` itself.
+- **Workflow hooks in the right directory; excluded commands match `package.json` (WS-03).** The workflow hooks take
+  their root, like the role gate, from the git root of `cwd` in the payload (fallback `CLAUDE_PROJECT_DIR`), so in a
+  worktree Stop and "groen vóór klaar" run on the changed code (`.claude/hooks/lib/root.mjs`). `excludedCommands` and
+  `ask`: `db:reset` and `db:types` (did not exist) removed, `db:generate` and `check:snapshot` added;
+  `test/rails/excluded-commands.test.ts` guards that. Reviewer and security review diff against `origin/main`. What
+  changes for an app: `pnpm db:generate` and `pnpm check:snapshot` now need approval and run outside the sandbox. What
+  the owner must do: `git fetch origin` before a review. Conflicts: only if the app changed `.claude/settings.json`,
+  `.claude/hooks/` or `.claude/agents/reviewer.md` itself.
+- **`.claude/settings.json`: dead deny rules `Read(!.env.example)` and `Edit(!.env.example)` removed.** Claude Code
+  read the `!` as a literal path name, not as an exception. What changes for an app: nothing in behaviour;
+  `.env.example` was and stays unreadable for agents via `.env.*` (permission rule and sandbox). What the owner must
+  do: nothing. Conflicts: only if the app changed these rules in `.claude/settings.json` itself.
+- **ADR 0026 and drift corrections in docs and rules.** What changes for an app: nothing in the code; ADR 0010, 0013,
+  0014, framework §6 and §11a, `.claude/rules/database.md` and `web.md` follow the built state. Conflicts: only if an
+  app changed these texts itself. What the owner must do: nothing.
+- **ADR 0025 (accepted): workflow up to the merge and model choice per spec.** What changes for an app: nothing yet.
+  Only decision text; rails, hooks, settings and skills follow in separate PRs, each with its own note. What the owner
+  must do: nothing on this update. Conflicts: none with app ADRs from `0100` (ADR 0006); `docs/adr/0009-…` got one
+  line, and that only gives a conflict if the app changed that ADR itself.
+- **`docs/nieuwe-app.md` brought up to date with the repo: bootstrap, `pnpm dev`, `pnpm db:migrate` and a ruleset with
+  mandatory checks.** What changes for an app: nothing in the code; only the playbook. What the owner must do: an app
+  set up before this version may have no git hooks (`scripts/doctor.sh` reports that; then `scripts/bootstrap.sh`) and
+  a ruleset without mandatory checks (compare with phase 6.2). Conflicts: none, the app does not change
+  `docs/nieuwe-app.md`.
+- **`scripts/cloud-setup.sh` and README section Cloud.** Setup script for a cloud environment of Claude Code: mise
+  (pinned, from github.com), `mise install`, `pnpm install --frozen-lockfile`, `lefthook install`. What changes for an
+  app: nothing locally. What the owner must do: set up the environment only for cloud sessions (README, Cloud).
+  Conflicts: only if the app changed the README section **Controles** directly above it.
+- **`scripts/github-ruleset.sh`: ruleset `main` for an app repo.** Sets via `gh api` the PR requirement, no force push
+  or delete, resolved conversations, merge and squash, and the mandatory checks from `.github/workflows/`
+  (`--zonder-codeql` for a private repo without GHAS). What changes for an app: nothing by itself. What the owner must
+  do: an existing app can run the script once (`scripts/github-ruleset.sh <owner>/<repo>`); running it again updates
+  the ruleset. Conflicts: none.
+- **`scripts/runner.sh`: pull images first, with timeout and retry.** `pnpm test:db`, `pnpm ui:check` and
+  `pnpm db:generate` first run `docker compose pull` (300 s per attempt, three attempts) and stop with a clear error if
+  the registry keeps hanging, instead of using up the 30 minutes of `gate:slow`. What changes for an app: nothing in
+  the test behaviour. What the owner must do: nothing. Conflicts: only if the app changed `scripts/runner.sh` itself.
+- **`pnpm pr:verify` ignores untracked local `.claude/` files (`werkmapNegeer`, ADR 0031 decision 5).**
+  `.claude/gates.json` gets `werkmapNegeer` (`.claude/launch.json`, `loop.md`, `output-styles/`, `routines/`,
+  `scheduled_tasks.json`, `workflows/`), read from `origin/main`; only untracked files under it do not count as a dirty
+  worktree (`scripts/kit/pr-verify.mjs`). `check-docs` fails when a path in the list is tracked or does not fall under
+  `.claude/`. `.vitest/` is now in `.gitignore`. What changes for an app: an app that has `.claude/routines/`,
+  `workflows/` and the like in git gets a red `check-docs`; do not commit those files, or take the path out of
+  `werkmapNegeer`. `.mcp.json` cannot go in the list: commit it or put it in `.gitignore`; `.claude/commands/` may go
+  in. What the owner must do: nothing. Conflicts: only if the app changed `.claude/gates.json` or `.gitignore` itself.
