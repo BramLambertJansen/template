@@ -1,71 +1,72 @@
 # 0047 — Generator `pnpm new:resource`
 
-Status: geaccepteerd
-Herzien: 2026-11-03 (#477): punt 9 volgt [0073](0073-een-proefkopie-per-pr.md): de check draait in de template na `app:init`
+Status: accepted
+Revised: 2026-11-03 (#477): punt 9 volgt [0073](0073-een-proefkopie-per-pr.md): de check draait in de template na `app:init`
 in dezelfde kopie, één suite voor beide
 
-Herzien: 2026-11-03 (#469): gewijzigd door [0073](0073-een-proefkopie-per-pr.md) punt 9
+Revised: 2026-11-03 (#469): gewijzigd door [0073](0073-een-proefkopie-per-pr.md) punt 9
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Vervangt 0016.
-Drempel: A4. Consolidatie zonder inhoudelijke wijziging (eigenaarbesluit 2026-10-21, 0038 Gevolgen).
+Supersedes 0016.
+Threshold: A4. Consolidation without a change in substance (owner decision 2026-10-21, 0038 Consequences).
 
 ## Context
 
-Een nieuwe resource is elke keer hetzelfde handwerk langs het gouden pad. Accountbeheer, het gouden pad, is geen gewone
-resource: de data komt uit een view over `better_auth` en uit security definer-functies, zonder eigen tabel met een eigenaar.
-Een generator leidt er dus een nieuw patroon uit af, een tabel met `owner_id`. Twee bestanden zijn gegenereerd
-(`src/api/db/schema.ts` via de runner, `src/web/routeTree.gen.ts` via de router-plugin), en wat een script schrijft, ziet
-het rolhek niet; alleen de diff-guard in CI vangt dat. De werkstraat (`docs/framework.md` §8) houdt de tester onafhankelijk
-van de bouwer. De keuzes OV-1 t/m OV-7 kwamen van de eigenaar (2026-10-10), steeds de aanbeveling van de architect.
+A new resource is the same manual work along the golden path every time. Account management, the golden path, is not an
+ordinary resource: its data comes from a view over `better_auth` and from security definer functions, with no table of its own
+that has an owner. So a generator derives a new pattern from it: a table with `owner_id`. Two files are generated
+(`src/api/db/schema.ts` through the runner, `src/web/routeTree.gen.ts` through the router plugin), and the role gate does not
+see what a script writes; only the diff guard in CI catches that. The workflow (`docs/framework.md` §8) keeps the tester
+independent of the builder. The choices OV-1 to OV-7 came from the owner (2026-10-10), each time the architect's recommendation.
 
-## Besluit
+## Decision
 
-1. **Werkstraat-stap 2, geen tests** (was 0016 OV-1). De generator maakt contract, handlers met `defineRoute` die 501 geven,
-   permissies (plus de regel in de tabeltest, als afgedrukte wijziging), de migratie met het tabelpatroon, `queries.ts`, een scherm, een route met
-   `guard()`, een menu-item en teksten. Tests schrijft de tester. Bewust niet: foutcodes, security definer-functies,
-   `ctx.services`, nieuwe componenten, gegenereerde bestanden en lezen uit `better_auth`; dat volgt uit de spec.
-2. **`NOT_IMPLEMENTED`** (was 0016 OV-1). 501 is een basisfoutcode in core.
-3. **Tabelpatroon eerst gereviewd** (was 0016 OV-1). Het patroon met `owner_id` kwam pas in de templates na één volledige
-   security-review ([tabelpatroon](../../reviews/2026-10-10-tabelpatroon.md)).
-4. **Twee fasen naast de spec-plicht** (was 0016 OV-2). Zonder spec maakt hij alleen het spec-skelet (`status: voorstel`, met
-   afgeleide routes, permissies en policies; rollen en teksten als open vraag). Bij `voorstel` weigert hij; bij `goedgekeurd`
-   maakt hij de rest. Hij leest de status alleen lokaal uit het bestand.
-5. **Templates** (was 0016 OV-3). In `scripts/kit/templates/`, beschermd zoals de rest van `scripts/`. Synchroon via de check
-   uit punt 9 en een test die het bestandsplan vergelijkt met de skills en `docs/gouden-pad.md`.
-6. **Rollen** (was 0016 OV-4). Alleen de hoofdsessie draait de generator (`ask`); het rolhek weigert hem voor elke subagent
-   (alleen in Claude Code; elders geen afdwinging). De architect levert alleen het spec-skelet (fase 1), zonder de generator
-   te draaien. Een gate-bestand schrijft de generator niet: hij drukt de exacte wijziging af en de hoofdsessie zet die met
-   Edit. Sinds 0029 punt 18 (behouden door 0038 punt 8) zijn `src/shared/permissions.ts` en `src/api/app.ts` geen gate meer; de
-   generator schrijft die zelf, bestaande tests blijven een afgedrukte wijziging.
-7. **Naam en invoer** (was 0016 OV-5). Eén naam: meervoud, kebab-case, Engels, vaste regex, geen verbuiging. Verplichte
-   `--rollen` in fase 2 zonder standaard; geen velden; niet interactief. Bestaat een doel, dan schrijft hij niets; `--dry-run`
-   toont het plan.
-8. **Geen dependency** (was 0016 OV-6). De route-tree via de al geïnstalleerde `@tanstack/router-plugin`; kan dat niet zonder
-   Vite, dan komt een nieuwe dependency apart ter beslissing.
-9. **Bewijs `gate:fast`** (was 0016 OV-7). Een check genereert in een tijdelijke kopie (`git ls-files`) en draait daar de
-   stappen van `gate:fast`, als eigen job in CI, niet in elke `gate:fast`. `gate:slow` hoort er bewust niet bij: zonder
-   pgTAP-tests van de tester faalt `check-policies`.
+1. **Workflow step 2, no tests** (was 0016 OV-1). The generator creates the contract, handlers with `defineRoute` that return 501,
+   permissions (plus the row in the table test, as a printed change), the migration with the table pattern, `queries.ts`, a screen, a route with
+   `guard()`, a menu item and texts. The tester writes the tests. Deliberately not: error codes, security definer functions,
+   `ctx.services`, new components, generated files and reading from `better_auth`; those follow from the spec.
+2. **`NOT_IMPLEMENTED`** (was 0016 OV-1). 501 is a base error code in core.
+3. **Table pattern reviewed first** (was 0016 OV-1). The pattern with `owner_id` only went into the templates after one full
+   security review ([tabelpatroon](../../reviews/2026-10-10-tabelpatroon.md)).
+4. **Two phases next to the spec requirement** (was 0016 OV-2). Without a spec it only creates the spec skeleton (`status: voorstel`,
+   with derived routes, permissions and policies; roles and texts as open questions). On `voorstel` it refuses; on `goedgekeurd`
+   it creates the rest. It reads the status only locally from the file.
+5. **Templates** (was 0016 OV-3). In `scripts/kit/templates/`, protected like the rest of `scripts/`. Kept in sync through the check
+   from point 9 and a test that compares the file plan with the skills and `docs/gouden-pad.md`.
+6. **Roles** (was 0016 OV-4). Only the main session runs the generator (`ask`); the role gate refuses it for every subagent
+   (only in Claude Code; elsewhere nothing enforces it). The architect only delivers the spec skeleton (phase 1), without running
+   the generator. The generator does not write a gate file: it prints the exact change and the main session applies it with
+   Edit. Since 0029 point 18 (kept by 0038 point 8), `src/shared/permissions.ts` and `src/api/app.ts` are no longer a gate; the
+   generator writes them itself, and existing tests stay a printed change.
+7. **Name and input** (was 0016 OV-5). One name: plural, kebab-case, English, a fixed regex, no inflection. A mandatory
+   `--rollen` in phase 2 with no default; no fields; not interactive. If a target exists, it writes nothing; `--dry-run`
+   shows the plan.
+8. **No dependency** (was 0016 OV-6). The route tree through the already installed `@tanstack/router-plugin`; if that is not
+   possible without Vite, a new dependency comes up for a separate decision.
+9. **Evidence `gate:fast`** (was 0016 OV-7). A check generates in a temporary copy (`git ls-files`) and runs the steps of
+   `gate:fast` there, as its own job in CI, not in every `gate:fast`. `gate:slow` is deliberately left out: without the
+   tester's pgTAP tests, `check-policies` fails.
 
-## Alternatieven
+## Alternatives
 
-- **Geen generator, alleen skills en het gouden pad** (was 0016): niets te onderhouden, maar elke resource blijft handwerk.
-- **Werkende CRUD met tests, of lege testbestanden** (was 0016 OV-1): de tester is niet meer onafhankelijk, of lege tests
-  geven vals groen.
-- **Weigeren zonder spec, of spec achteraf** (was 0016 OV-2): geen hulp bij de spec, of botst met de spec-plicht.
-- **Templates in `src/core/` of `.claude/`** (was 0016 OV-3): geen runtimecode in core; `.claude/` werkt alleen in Claude Code.
-- **Rolhek leest het bestandsplan** (was 0016 OV-4): de hook wordt groter, terwijl hooks kort en deterministisch blijven.
-- **`--enkelvoud`, rollen uit de spec, `--veld`, bestaande bestanden overslaan** (was 0016 OV-5): raden, proza parsen, een
-  typemapping die het gouden pad niet heeft, of een half resultaat dat niemand ziet.
-- **Plop, Hygen of `@tanstack/router-cli`** (was 0016 OV-6): een dependency voor wat met tekstvervanging kan.
-- **Snapshot-fixture of genereren in de werkmap** (was 0016 OV-7): bewijst niet dat de uitvoer compileert, of laat bestanden
-  achter in de repo.
-- **Generator als npm-pakket** (was 0016): pas zinvol als core stabiel is.
+- **No generator, only skills and the golden path** (was 0016): nothing to maintain, but every resource stays manual work.
+- **Working CRUD with tests, or empty test files** (was 0016 OV-1): the tester is no longer independent, or empty tests
+  give a false green.
+- **Refusing without a spec, or a spec afterwards** (was 0016 OV-2): no help with the spec, or it clashes with the spec requirement.
+- **Templates in `src/core/` or `.claude/`** (was 0016 OV-3): no runtime code in core; `.claude/` only works in Claude Code.
+- **Role gate reads the file plan** (was 0016 OV-4): the hook grows, while hooks stay short and deterministic.
+- **`--enkelvoud`, roles from the spec, `--veld`, skipping existing files** (was 0016 OV-5): guessing, parsing prose, a
+  type mapping the golden path does not have, or a half result that nobody sees.
+- **Plop, Hygen or `@tanstack/router-cli`** (was 0016 OV-6): a dependency for what text replacement can do.
+- **Snapshot fixture or generating in the worktree** (was 0016 OV-7): does not prove that the output compiles, or leaves files
+  behind in the repo.
+- **Generator as an npm package** (was 0016): only makes sense once core is stable.
 
-## Gevolgen
+## Consequences
 
-- Elke run die een permissie toevoegt, wijzigt `src/shared/permissions.test.ts`; de PR noemt die wijziging met reden.
-- Het tabelpatroon zit in elke resource van elke app; een fout erin zit overal.
-- De diff-guard is de echte grens voor wat het script schrijft (was 0016 context 4).
-- Het bestandsplan, de vlaggen en de stappen staan in `docs/gouden-pad.md`, niet in dit ADR. Latere uitbreidingen van de
-  uitvoer volgen uit specs: de declaratie voor de securitysuite als afgedrukte wijziging
-  ([security-suite](../specs/security-suite.md)) en het lijstpagina-patroon ([lijstpagina](../specs/lijstpagina.md)).
+- Every run that adds a permission changes `src/shared/permissions.test.ts`; the PR names that change with a reason.
+- The table pattern is in every resource of every app; an error in it is everywhere.
+- The diff guard is the real boundary for what the script writes (was 0016 context 4).
+- The file plan, the flags and the steps are in `docs/gouden-pad.md`, not in this ADR. Later extensions of the
+  output follow from specs: the declaration for the security suite as a printed change
+  ([security-suite](../specs/security-suite.md)) and the list page pattern ([lijstpagina](../specs/lijstpagina.md)).
