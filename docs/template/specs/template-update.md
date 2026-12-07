@@ -92,7 +92,7 @@ n/a — the edge cases are per AC in the acceptance criteria (fork point without
 
 ## Test plan
 
-Per AC the test file behind `Toets:` or in this list: PR 1 `test/rails/check-migrations-volgorde.test.ts`, `test/rails/migratie-volgorde.test.ts` and `test/rails/migratie-volgorde-main-rerun.test.ts`; PR 2 `test/scripts/check-snapshot-volgorde.test.ts` and `test/scripts/runner-gen-volgorde.test.ts`. The reviewer checks the documentation of PR 1.
+Per AC the test file behind `Test:` or in this list: PR 1 `test/rails/check-migrations-volgorde.test.ts`, `test/rails/migratie-volgorde.test.ts` and `test/rails/migratie-volgorde-main-rerun.test.ts`; PR 2 `test/scripts/check-snapshot-volgorde.test.ts` and `test/scripts/runner-gen-volgorde.test.ts`. The reviewer checks the documentation of PR 1.
 
 ## Open questions
 
