@@ -28,12 +28,14 @@ describe('docs van de cloudomgeving (spec cloud-zelfinstallatie)', () => {
     const opzetten = sectie(environment, 'Opzetten');
 
     expect(opzetten).toContain('scripts/cloud-omgeving.sh');
-    expect(opzetten).toMatch(/[Eé]én omgeving voor alle repo's uit de template/);
+    // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the opening sentence reads in English
+    expect(opzetten).toMatch(/One environment for all repos from the template/);
     expectAbsent(opzetten, VELD_OUD, VELD_VOORBEELDEN);
   });
 
   test('cloud-zelfinstallatie/AC-7: de tabel "Wat het script doet" noemt de drie routes naar PATH', () => {
-    const tabel = sectie(environment, 'Wat het script doet');
+    // CHANGED (english-conversion-docs/AC-23): the heading "Wat het script doet" became "What the script does"
+    const tabel = sectie(environment, 'What the script does');
 
     expect(tabel).toContain('`~/.local/bin/node`');
     expect(tabel).toContain('`CLAUDE_ENV_FILE`');
@@ -57,7 +59,8 @@ describe('docs van de cloudomgeving (spec cloud-zelfinstallatie)', () => {
 
     expect(problemen).toContain('exit 127');
     expect(problemen).toContain('No such file or directory');
-    expect(problemen).toMatch(/map boven de clone/);
+    // CHANGED (english-conversion-docs/AC-23): "map boven de clone" became "directory above the clone"
+    expect(problemen).toMatch(/directory above the clone/);
   });
 
   test('cloud-zelfinstallatie/AC-7: README (Cloud) en de kopcommentaar van scripts/cloud-setup.sh zeggen hetzelfde', () => {

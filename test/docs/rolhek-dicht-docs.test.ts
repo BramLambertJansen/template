@@ -53,10 +53,12 @@ describe('rolhek-dicht/AC-5: docs', () => {
   });
 
   test('rolhek-dicht/AC-5: ENVIRONMENT.md heeft een kop Minimale Claude Code-versie met MIN_CLAUDE_VERSIE', () => {
-    const tekst = sectie(readFileSync('docs/ENVIRONMENT.md', 'utf8'), 'Minimale Claude Code-versie');
+    // CHANGED (english-conversion-docs/AC-23): the heading "Minimale Claude Code-versie" became "Minimum Claude Code version"
+    const tekst = sectie(readFileSync('docs/ENVIRONMENT.md', 'utf8'), 'Minimum Claude Code version');
 
     expect(MIN_CLAUDE_VERSIE).toBe('2.1.295');
-    expect(tekst).toContain(`Claude Code ${MIN_CLAUDE_VERSIE} of nieuwer`);
+    // CHANGED (english-conversion-docs/AC-23): "of nieuwer" became "or newer"
+    expect(tekst).toContain(`Claude Code ${MIN_CLAUDE_VERSIE} or newer`);
     expect(tekst).toContain('onFailure');
   });
 });

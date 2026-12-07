@@ -26,6 +26,10 @@ n.v.t. — geen database.
 
 n.v.t. — geen routes.
 
+## Koppeling
+
+n.v.t. — no external service; the check reads local files only.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/toolchain.mjs` — pure beslisfunctie plus een `…In(root)`-variant die de feiten verzamelt, zonder dependencies
@@ -60,8 +64,9 @@ n.v.t. — geen UI. De melding is één regel die begint met `⚠ bewaking niet 
   `--json`. `bewaking.mjs` en wat hij laadt gebruiken alleen ingebouwde Node-modules. Stdout en exitcode veranderen niet: de melding
   blokkeert geen werk, `--json` blijft geldige JSON. Een fout in `bewaking.mjs` zelf laat `feiten.mjs` niet falen; dan meldt
   hij `⚠ bewaking niet te controleren: <fout>` op stderr.
-- **bewaking-zichtbaar/AC-5** — `docs/ENVIRONMENT.md` noemt bij de cloudalinea over #462 en in de tabel "Eerst controleren in een
-  sessie" dat `feiten.mjs` deze melding geeft en wat de sessie dan doet; `CHANGELOG.md` noemt de check.
+- **bewaking-zichtbaar/AC-5** — `docs/ENVIRONMENT.md` noemt bij de cloudalinea over #462 en in de tabel "Check first in a
+  session" dat `feiten.mjs` deze melding geeft en wat de sessie dan doet; `CHANGELOG.md` noemt de check.
+  Toets: `test/scripts/bewaking.test.ts`
 - **bewaking-zichtbaar/AC-6** — De gedeelde Git-detectie (`rails/hooks/lib/meting.mjs:31`) zoekt vanaf de werkmap omhoog.
   Een `.git` telt als de Git-map zelf, of als geldige `gitdir:`-verwijzing naar een Git-map, wanneer die map een leesbare
   `HEAD` met symbolische ref of commit-ID heeft. Een lege `.git`-map zoals in de Codex-sandbox, een ongeldig verwijsbestand

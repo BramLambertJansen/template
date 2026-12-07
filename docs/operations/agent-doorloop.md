@@ -557,7 +557,7 @@ Geeft de pnpm-versiecontrole een SQLite-waarschuwing en daarna een andere versie
 
 1. **Bash-terminal in dezelfde sandbox, vanuit de repositoryroot.** Controleer de projectselectie. Verwacht de exacte
    versie uit `packageManager`. Ontbreekt die, volg dan de
-   [toolchain-setup](../ENVIRONMENT.md#dagelijks-werken-binnen-de-claude-code-sandbox).
+   [toolchain-setup](../ENVIRONMENT.md#daily-work-inside-the-claude-code-sandbox).
 
    ```sh
    mise exec -- pnpm --version

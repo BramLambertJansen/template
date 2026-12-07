@@ -420,7 +420,7 @@ Deel O to W — the other docs
 - **english-conversion-docs/AC-23** — Given `docs/ENVIRONMENT.md` at the head, when the tests run, then the headings of
   D14 stay Dutch, the other headings tests read are English (what the script does, minimum Claude Code version), the
   phrase assertions read English key words, the script messages it quotes stay byte-equal, and it has a verbatim file;
-  each changed assertion is red on the Dutch base. Test: `test/docs/english-docs-environment.test.ts` (new),
+  each changed assertion is red on the Dutch base. Test: `test/docs/english-docs-environment.test.ts`,
   `test/docs/cloud-pr-route.test.ts`, `test/docs/cloud-toolchain-zelfherstel.test.ts`,
   `test/docs/cloud-zelfinstallatie.test.ts`, `test/docs/rolhek-dicht-docs.test.ts`
 - **english-conversion-docs/AC-24** — Given `docs/nieuwe-app.md`, `README.md` and `START-NIEUWE-APP.md` at the head,

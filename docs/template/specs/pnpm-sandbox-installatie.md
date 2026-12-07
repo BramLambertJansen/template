@@ -146,7 +146,7 @@ Alleen ontwikkelomgeving en CI; geen app-rollen. De eigenaar ziet het resultaat 
   toetst nu de aanroep van de module), `test/scripts/cloud-setup.test.ts` (de `mise`-stub ziet `node … pnpm-installeer.mjs`; de
   verwachting "melding met Trusted" bij elke mislukte install op `:309` en de verwachtingen op `:145`, `:271` en `:295` volgen de nieuwe
   meldingen), `test/scripts/cloud-zelfinstallatie.test.ts` (stub-`PATH`).
-- Docs: `docs/ENVIRONMENT.md` (tabel "Wat het script doet", Problemen), `docs/operations/agent-doorloop.md` (worktree-install),
+- Docs: `docs/ENVIRONMENT.md` (tabel "What the script does", Problemen), `docs/operations/agent-doorloop.md` (worktree-install),
   ADR 0110 (gevolg: één pad, getoetst in de strenge kooi), `docs/template/specs/kooi.md` (de optie `streng`). Majorchecklist punt 3 in
   `.github/pull_request_template.md` blijft ongewijzigd (`.github/` vraagt een besluit-PR); `gate:fast` toetst het sandboxgedrag nu zelf.
 - Geen migratie, route, permissie of `test/security/resources.ts`; geen wijziging in `.github/workflows/`.
