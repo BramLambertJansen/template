@@ -429,7 +429,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   the smoke test proves that a browser session without a signed URL reads or writes nothing; a row in the exception table for
   `/api/dev/files/:token`. §1 point 2 (enforce rather than agree) is the ground for `check:storage-adapters`.
 - **`docs/roadmap.md`** (by the main session, along in the build PR of part A; a decision PR holds only `docs/adr/` and `docs/specs/`, ADR 0046): the storage part of ST-11 becomes active with a reference to this
-  spec and ADR 0060; notifications stays parked. Three differences from "Klaar als": (1) the template does add tables, routes and a
+  spec and ADR 0060; notifications stays parked. Three differences from "Done when": (1) the template does add tables, routes and a
   screen to every app, which are inert without an adapter (`STORAGE_UNAVAILABLE`, no env, no job); (2) the provider ADR and
   dependency approval belong to the app, not to the template; (3) "cleaning up orphaned files" covers objects with a row (queue
   and retention catalogue), not a reconciliation of objects without a row (see "Out of scope").
