@@ -173,7 +173,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 
 A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a question with a recommendation may stay. `check-docs` counts every line in this section with the warning sign and "open" (also with U+FE0F or a capital, also without a bullet).
 
-- **OV-1** — A separate agent role for UI next to architect, developer, reviewer, tester and docs. Aanbeveling: no; strengthen the skill
+- **OV-1** — A separate agent role for UI next to architect, developer, reviewer, tester and docs. Recommendation: no; strengthen the skill
   `ontwerp-overnemen` and let the architect make the offer. A sixth role costs handover and reading load, and the
   ladder works without it too.
 - **OV-2 ✅ decided** — The agent decides on the lower rungs; only own components and layouts ask the owner (2026-11-15).
@@ -182,7 +182,7 @@ A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a 
   at the first screen of a new kind (2026-11-15).
 - **OV-5 ✅ decided** — A lesson to the template only for a generic need; an app finishes itself (2026-11-15).
 - **OV-6 ✅ decided** — Designs come in as an export; no direct integration with a design tool (2026-11-15).
-- **OV-7** — Does a new variant in an existing recipe (rung 4) fall under "agent decides". Aanbeveling: yes; the decision of
+- **OV-7** — Does a new variant in an existing recipe (rung 4) fall under "agent decides". Recommendation: yes; the decision of
   2026-11-15 names only own components and layouts as owner work, and the register makes every variant visible.
-- **OV-8** — The fixed list of screen kinds for the second invitation. Aanbeveling: list, detail, form, dashboard, steps
+- **OV-8** — The fixed list of screen kinds for the second invitation. Recommendation: list, detail, form, dashboard, steps
   and empty start screen, extendable per app in `docs/ontwerp/stijl.md`.

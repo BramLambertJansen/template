@@ -19,7 +19,7 @@ Fixed `user` and `admin` (beheer) (OV-1), plus roles of the app. Admin role: `mf
 - **Core gets the registry as an argument** (R-LAYER-02): `definePermissions(roles, table)` (the route kit reads `permissions.roles`), `createApp({ roles, devLogin })`, `createDevLogin(steps, { roles, seedAccounts })`, set in `src/api/kit.ts`, `src/api/app.ts`, `src/api/server.ts`. `ROLES`/`Role` gone from core; `withUser` gives `role: string | null`; `asUser` takes any role from `app.roles`, `mfa` with `beheer`.
 - **The app reads the registry:** `src/api/login-policy.ts` (`roles.isBeheer`), `actorFromMe` (beheer → `mfa`); `homeFor(actor)` = `/admin` if `can(actor, 'accounts:read')`, otherwise `/`.
 - **Divergence** (guarded by AC-13). Role only in the registry → assigning fails (FK); only in the database → `FORBIDDEN`; `beheer` only in the registry → the database refuses account management. `beheer` only in the database → that role counts as admin, so the last one according to the registry can go (availability, no leak; emergency exit `pnpm admin:create`).
-- **Laatste beheerder.** `app.has_counted_beheer()`: admin role, credential account, no `blocked_at`/`deactivated_at`; always after the lock `public.user_roles:last_admin`. Trigger `public.user_roles`: `old` beheer and (delete or `new` not beheer) and not `has_counted_beheer()` → `LAST_ADMIN` (`admin`→`admin` and `eigenaar`→`admin` succeed). Trigger `roles_keep_one_beheer` (`after update or delete for each row` on `app.roles`, no `WHEN` clause): if `old.beheer` and (delete or not `new.beheer`), the trigger function first takes the lock and then evaluates both conditions: `old.name` has countable holders and not `has_counted_beheer()` → `LAST_ADMIN`. Blocking and deactivating use the same function, also after the lock.
+- **Last admin.** `app.has_counted_beheer()`: admin role, credential account, no `blocked_at`/`deactivated_at`; always after the lock `public.user_roles:last_admin`. Trigger `public.user_roles`: `old` beheer and (delete or `new` not beheer) and not `has_counted_beheer()` → `LAST_ADMIN` (`admin`→`admin` and `eigenaar`→`admin` succeed). Trigger `roles_keep_one_beheer` (`after update or delete for each row` on `app.roles`, no `WHEN` clause): if `old.beheer` and (delete or not `new.beheer`), the trigger function first takes the lock and then evaluates both conditions: `old.name` has countable holders and not `has_counted_beheer()` → `LAST_ADMIN`. Blocking and deactivating use the same function, also after the lock.
 - **Dev.** Seed to `src/api/dev/seed-accounts.ts` (`Record<Role, SeedAccount>`, same addresses); one TOTP key (`SEED_ADMIN_TOTP_SLEUTEL`) for every admin role; the role switcher and `roleLabels` read `roles.names`.
 - **Adding or removing a role:** golden path in `docs/gouden-pad.md`.
 
@@ -75,7 +75,7 @@ Test registry: `planner` (no beheer), `eigenaar` (beheer) and `toezicht` (beheer
 
 ## Edge cases
 
-n/a — the edge cases are criteria under Acceptance criteria (AC-7 up to and including AC-12, AC-15 up to and including AC-17) and under Ontwerp, "Divergence" and "Laatste beheerder".
+n/a — the edge cases are criteria under Acceptance criteria (AC-7 up to and including AC-12, AC-15 up to and including AC-17) and under Design, "Divergence" and "Last admin".
 
 ## Also affects
 

@@ -399,7 +399,7 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
 - No migration, no new table, no grant: `check:migrations`, `check:secdef` and `test/security/resources.ts` not affected.
   AC-17 commits test roles via the existing `app.register_role` (as `app_migrator`) and cleans them up idempotently with
   `cleanupTestRoles` (Reuse). No new permission, so no permission test per forbidden role.
-- Docs: spec `security-suite` (the fixture table under "Rollen en wie wat ziet" names the kinds from the registry; AC-4 and AC-5
+- Docs: spec `security-suite` (the fixture table under "Roles and who sees what" names the kinds from the registry; AC-4 and AC-5
   say "a management role" instead of `admin`; the row `docs/template/specs/security-suite.md:188` ("the role matrix iterates over
   `ROLES` … without change") is rewritten: kinds from `roles.names`, the role by hand in `PERMISSIE_ORACLE` and, as a
   management role, in `MFA_ROLLEN`), `docs/gouden-pad.md` ("Adding or removing a role", step 5: the role in `PERMISSIE_ORACLE` at

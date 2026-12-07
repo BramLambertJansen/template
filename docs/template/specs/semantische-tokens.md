@@ -386,8 +386,8 @@ Every AC id is in the test name.
 - **Tester (before every build PR, test paths only):**
   - 3a: `test/ui/semantische-tokens.test.ts` for AC-1 to AC-5 and AC-7 (Tailwind compilation and source reading, with the
     fixtures), and an e2e test in `e2e/semantische-tokens.spec.ts` for AC-6;
-  - 3b: additions in `test/ui/contrast.test.ts` (AC-10, AC-11, AC-12; the changed badge assertion is in the PR with the reason in
-    the PR) and in `test/ui/semantische-tokens.test.ts` (AC-9, AC-13 to AC-15). Component tests next to `status-badge.tsx` and
+  - 3b: additions in `test/ui/contrast.test.ts` (AC-10, AC-11, AC-12; the changed badge assertion is named with its reason
+    in the PR) and in `test/ui/semantische-tokens.test.ts` (AC-9, AC-13 to AC-15). Component tests next to `status-badge.tsx` and
     `notice.tsx` (AC-11, AC-12) and e2e for AC-16 and AC-17;
   - 3c: `test/scripts/feiten-tokens.test.ts` (AC-18, AC-19), a component test next to `src/web/ui/token-swatch.tsx` and
     `src/web/ui/type-sample.tsx` (AC-21), and a test in `src/web/features/design-system/` (AC-20, AC-22).
