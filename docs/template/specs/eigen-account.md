@@ -111,31 +111,31 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
 
 ## Acceptatiecriteria
 
-- **eigen-account/AC-1** — Gegeven een ingelogde `user`, wanneer hij in het profielmenu "Mijn account" kiest, dan ziet hij `/account` met de vier secties.
+- **eigen-account/AC-1** — Gegeven een ingelogde `user`, wanneer hij in het profielmenu "Mijn account" kiest, dan ziet hij `/account` met de vier secties. Toets: `e2e/eigen-account.spec.ts`
 - **eigen-account/AC-2** — Gegeven `/account`, wanneer hij zijn naam wijzigt in "Nieuwe Naam", dan toont de melding "Je naam is opgeslagen." en tonen
-  het profielmenu (initialen) en `/api/me` de nieuwe naam.
+  het profielmenu (initialen) en `/api/me` de nieuwe naam. Toets: `e2e/eigen-account.spec.ts`
 - **eigen-account/AC-3** — Gegeven twee sessies van dezelfde gebruiker, wanneer hij met het juiste huidige wachtwoord een nieuw wachtwoord instelt,
-  dan is de andere sessie weg (volgende request 401), blijft hij zelf ingelogd, bevat het antwoord geen `token` en werkt alleen het nieuwe wachtwoord.
+  dan is de andere sessie weg (volgende request 401), blijft hij zelf ingelogd, bevat het antwoord geen `token` en werkt alleen het nieuwe wachtwoord. Toets: `e2e/eigen-account.spec.ts`
 - **eigen-account/AC-4** — Gegeven een admin met MFA-sessie, wanneer hij zijn wachtwoord wijzigt, dan heeft zijn nieuwe sessie sterkte `mfa` en
-  dezelfde `createdAt` als de oude, en werkt `/admin/accounts` zonder nieuwe TOTP-code.
-- **eigen-account/AC-5** — Gegeven een fout huidig wachtwoord, wanneer hij verzendt, dan ziet hij "Je huidige wachtwoord klopt niet." en is er niets gewijzigd.
+  dezelfde `createdAt` als de oude, en werkt `/admin/accounts` zonder nieuwe TOTP-code. Toets: `e2e/eigen-account.spec.ts`
+- **eigen-account/AC-5** — Gegeven een fout huidig wachtwoord, wanneer hij verzendt, dan ziet hij "Je huidige wachtwoord klopt niet." en is er niets gewijzigd. Toets: `e2e/eigen-account.spec.ts`
 - **eigen-account/AC-6** — Gegeven twee sessies, wanneer hij de andere sessie beëindigt via de dialoog, dan verdwijnt die uit de lijst en geeft een
-  request met die sessie 401; de eigen sessie heeft geen knop "Beëindigen" maar het label "Dit apparaat".
-- **eigen-account/AC-7** — Gegeven drie sessies, wanneer hij "Alle andere sessies beëindigen" bevestigt, dan staat alleen "Dit apparaat" nog in de lijst.
+  request met die sessie 401; de eigen sessie heeft geen knop "Beëindigen" maar het label "Dit apparaat". Toets: `e2e/eigen-account-deel2.spec.ts`
+- **eigen-account/AC-7** — Gegeven drie sessies, wanneer hij "Alle andere sessies beëindigen" bevestigt, dan staat alleen "Dit apparaat" nog in de lijst. Toets: `e2e/eigen-account-deel2.spec.ts`
 - **eigen-account/AC-8** — Gegeven `gebruiker@template.test` met twee sessies, wanneer hij `nieuw@template.test` aanvraagt, beide links (Mailpit)
   opent en telkens op "Bevestigen" klikt, dan is zijn adres `nieuw@template.test`, logt hij daarmee in en met het oude niet meer, is de andere
-  sessie weg en staat de mail "Je e-mailadres is gewijzigd" bij het oude adres.
+  sessie weg en staat de mail "Je e-mailadres is gewijzigd" bij het oude adres. Toets: `e2e/eigen-account-deel2.spec.ts`
 - **eigen-account/AC-9** — Gegeven een e-mailadres van een ander account, wanneer hij dat aanvraagt, dan ziet hij dezelfde melding als bij een vrij
-  adres, krijgt het nieuwe adres niets en krijgt het oude adres "Je e-mailadres is niet gewijzigd".
-- **eigen-account/AC-10** — Gegeven een sessie ouder dan 10 minuten, wanneer hij een e-mailwijziging aanvraagt, dan ziet hij "Log opnieuw in om dit te wijzigen."
+  adres, krijgt het nieuwe adres niets en krijgt het oude adres "Je e-mailadres is niet gewijzigd". Toets: `e2e/eigen-account-deel2.spec.ts`
+- **eigen-account/AC-10** — Gegeven een sessie ouder dan 10 minuten, wanneer hij een e-mailwijziging aanvraagt, dan ziet hij "Log opnieuw in om dit te wijzigen." Toets: `e2e/eigen-account-deel2.spec.ts`
 - **eigen-account/AC-11** — Gegeven een anonieme bezoeker of een andere ingelogde gebruiker, wanneer hij een bevestigingslink opent en op "Bevestigen"
-  klikt, dan verandert er niets (anoniem: eerst `/login`; andere gebruiker: `EMAIL_LINK_INVALID`).
+  klikt, dan verandert er niets (anoniem: eerst `/login`; andere gebruiker: `EMAIL_LINK_INVALID`). Toets: `e2e/eigen-account-deel2.spec.ts`
 - **eigen-account/AC-12** — Gegeven een ingelogde gebruiker, wanneer hij `/api/auth/change-password` aanroept zonder `revokeOtherSessions` of met
-  `false`, dan `VALIDATION` en blijven wachtwoord en andere sessies ongewijzigd.
+  `false`, dan `VALIDATION` en blijven wachtwoord en andere sessies ongewijzigd. Toets: `test/api/eigen-account.int.test.ts`
 - **eigen-account/AC-13** — Gegeven een anonieme bezoeker, wanneer hij `/api/auth/send-verification-email` aanroept met het adres van een
-  uitgenodigd account, dan 404 en geen mail; `/api/auth/verify-email` en `/api/auth/update-session` geven ook 404.
+  uitgenodigd account, dan 404 en geen mail; `/api/auth/verify-email` en `/api/auth/update-session` geven ook 404. Toets: `test/api/eigen-account.int.test.ts`
 - **eigen-account/AC-14** — Gegeven een gebruiker met TOTP en een sessie met sterkte `password`, wanneer hij `/change-password` of `/change-email`
-  aanroept, dan `MFA_REQUIRED` en verandert er niets.
+  aanroept, dan `MFA_REQUIRED` en verandert er niets. Toets: `test/api/eigen-account.int.test.ts`
 - **eigen-account/AC-15** — Gegeven een ingelogde `user`, wanneer hij `GET /api/me` en `GET /api/me/sessions` opvraagt, dan heeft het antwoord
   precies de Engelse sleutels `id`, `name`, `email`, `role`, `twoFactor` en per sessie `id`, `device`, `createdAt`, `lastActiveAt`, `current`
   (ADR 0116, glossarium); en `PATCH /api/me` met `{ name }` slaagt, met de oude sleutel `{ naam }` faalt het met `VALIDATION` en blijft de naam

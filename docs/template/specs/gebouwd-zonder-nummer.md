@@ -163,11 +163,11 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
   met dat nummer bestaat in de ADR-map naast de specmap (`docs/template/adr/` voor `docs/template/specs/`, `docs/adr/` voor
   `docs/specs/`) en de status `geaccepteerd` heeft. Wel levend: een onbekend nummer; een ADR met status `voorgesteld`,
   `vervallen` of `vervangen door NNNN`; "Vervallen door ADR" elders in de tekst dan direct na het streepje.
-  Toets: `test/rails/ac-dekking.test.ts` (nieuw)
+  Toets: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-6** — Gegeven een spec met minstens één gebouwd AC en een niet-bestaand repopad tussen
   backticks, direct gevolgd door witruimte met hooguit één regeleinde en dan `(vervallen)`, `(nieuw)` of `(voorbeeld)`,
   wanneer `check:docs` draait, dan geeft de dood-padcheck geen melding. Met een ander woord ertussen, of een lege regel
-  ertussen, wel. Toets: `test/rails/ac-dekking.test.ts` (nieuw)
+  ertussen, wel. Toets: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-7** — Vervallen door ADR 0104 (het rolhek weigert `status: gebouwd` elke rol, AC-20). Was:
   hoofdsessie en architect mogen `status: gebouwd` schrijven, de developer niet.
 - **gebouwd-zonder-nummer/AC-8** — Vervallen door ADR 0104 (het merkteken vervalt, AC-21). Was: vervolgbouw haalt
@@ -177,13 +177,13 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
 - **gebouwd-zonder-nummer/AC-10** — Gegeven de repo na de bouw, wanneer een test `package.json`, `.claude/gates.json` en de
   exports van `rails/hooks/lib/document-state.mjs` leest, dan bestaat het script `docs:status` niet, is er geen rij voor
   `scripts/kit/document-status.mjs` (vervallen), bestaan dat bestand en `scripts/kit/roadmap-item.mjs` (vervallen) niet, en
-  exporteert `document-state.mjs` geen `changeStatus` meer.
+  exporteert `document-state.mjs` geen `changeStatus` meer. Toets: `test/rails/gebouwd-zonder-nummer.test.ts`
 - **gebouwd-zonder-nummer/AC-11** — Gegeven de repo na de bouw, wanneer een test zoekt naar `docs:status` in
   `docs/framework.md`, `AGENTS.md`, `docs/dod.md`, `docs/operations/agent-doorloop.md`, `.claude/agents/`, `.claude/skills/`,
-  `docs/specs/_template.md`, `docs/specs/_mini.md` en `scripts/kit/templates/spec.md.tmpl`, dan vindt hij niets.
+  `docs/specs/_template.md`, `docs/specs/_mini.md` en `scripts/kit/templates/spec.md.tmpl`, dan vindt hij niets. Toets: `test/rails/gebouwd-zonder-nummer.test.ts`
 - **gebouwd-zonder-nummer/AC-12** — Gegeven de repo na de bouw, wanneer `check:docs` draait, dan is het groen, terwijl
   `docs/template/specs/gebouwd-na-merge.md` (vervallen) niet bestaat en `specarchief-en-bouwvorm/AC-9`,
-  `specarchief-en-bouwvorm/AC-10` en `template-repo/AC-5` de vorm uit AC-5 hebben, zonder test.
+  `specarchief-en-bouwvorm/AC-10` en `template-repo/AC-5` de vorm uit AC-5 hebben, zonder test. Toets: `test/rails/gebouwd-zonder-nummer.test.ts`
 - **gebouwd-zonder-nummer/AC-13** — Vervallen door ADR 0104 (`gebouwd # #<n>` schrijft niemand meer). Was: een overgang naar
   `status: gebouwd # #<n>` geeft geen `spec:bewijs`, en hoofdsessie en architect mogen die regel schrijven.
 - **gebouwd-zonder-nummer/AC-14** — De sectie
@@ -198,13 +198,13 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
   bij `goedgekeurd`; `goedgekeurd` zonder AC's of met alleen vervallen AC's: `niet`, `0/0` (OV-9). Een AC telt als gebouwd als een
   testbestand (`TESTBESTAND`) `<namespace>/AC-n` of `<specnaam>/AC-n` als heel woord noemt; een los `AC-n`, een
   `andere/<namespace>/AC-n` of een id in een niet-testbestand telt niet. Een kruisverwijzing `andere-spec/AC-n` in de spec is
-  geen eigen AC. Toets: `test/rails/ac-dekking.test.ts` (nieuw)
+  geen eigen AC. Toets: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-17** — Gegeven een spec met statusregel `status: gebouwd`, `status: gebouwd # #12` of
   `status: gebouwd # ander commentaar`, wanneer `eigenaarStatus`, `documentInfo`, `check:docs`, `check:roadmap` en
   `feiten specs` haar lezen, dan is haar eigenaarstatus `goedgekeurd` en haar stand de afgeleide (AC-16), ook in
   `docs/specs/`; staat die regel ongewijzigd op de merge-base, dan geeft geen check een nieuwe overtreding. Het merkteken
   `(nog niet gebouwd)` op een AC dat al op de merge-base stond, verandert de afleiding niet: met test gebouwd, zonder niet.
-  Toets: `test/rails/ac-dekking.test.ts` (nieuw)
+  Toets: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-18** — Gegeven een merge-base waarop een spec de eigenaarstatus `goedgekeurd` heeft (ook via een
   oude `gebouwd`-regel) en AC-n gebouwd is, wanneer `pnpm ratchet` draait en in de werkmap geen testbestand dat id nog noemt
   (test weg, id uit de test, of de AC-regel uit een spec die blijft bestaan en niet `vervallen` is), dan is de uitslag rood
@@ -214,12 +214,12 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
   de sleutel die met de nieuwe naam. Groen: de AC heeft in de werkmap de vervallen-vorm van AC-5; het testbestand is
   hernoemd en noemt het id nog; de spec is hernoemd en haar tests noemen het id nog; de spec is in de werkmap verwijderd; de
   spec staat in de werkmap op `vervallen` (OV-8); de AC was op de merge-base niet gebouwd; de spec was op de merge-base
-  `voorstel` of `vervallen`. Toets: `test/rails/ac-dekking-basis.test.ts` (nieuw)
+  `voorstel` of `vervallen`. Toets: `test/rails/ac-dekking-basis.test.ts`
 - **gebouwd-zonder-nummer/AC-19** — Gegeven een spec waarvan de statusregel in de werkmap met `status: gebouwd` begint en
   niet letterlijk zo op de merge-base stond (nieuwe spec, `goedgekeurd` naar `gebouwd`, `gebouwd` naar `gebouwd # #5`, een
   nieuwe `; gevalideerd: <sha>`), wanneer `pnpm ratchet` draait, dan is de uitslag rood met de sleutel
   `docs:<specpad>:status-gebouwd` en de tekst uit Hergebruik en UX. Groen: dezelfde regel ongewijzigd (oude
-  `gebouwd # #<n>`); `gebouwd` naar `goedgekeurd`. Toets: `test/rails/ac-dekking-basis.test.ts` (nieuw)
+  `gebouwd # #<n>`); `gebouwd` naar `goedgekeurd`. Toets: `test/rails/ac-dekking-basis.test.ts`
 - **gebouwd-zonder-nummer/AC-20** — Gegeven een spec in de vertrouwde basis, wanneer hoofdsessie, architect of developer via
   Edit of Write een statusregel schrijft die met `status: gebouwd` begint en niet letterlijk zo in de vertrouwde basis
   staat, ook bij een nieuw bestand, dan weigert het rolhek met de rolhektekst uit Hergebruik en UX, ook als de vertrouwde
@@ -229,33 +229,33 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
   `status: gebouwd` naar `status: goedgekeurd` geweigerd door `recordedStatus` met de ingekorte tekst
   `<pad>: deze statusovergang heeft geen geldig besluit uit de vertrouwde basis`, omdat `canRecordStatus` daarvoor `false`
   geeft. `beslisOvergang` geeft nooit meer de uitslag `gebouwd`.
-  Toets: `test/hooks/rolhek-gebouwd-afgeleid.test.ts` (nieuw)
+  Toets: `test/hooks/rolhek-gebouwd-afgeleid.test.ts`
 - **gebouwd-zonder-nummer/AC-21** — Gegeven een AC-regel `- **<ns>/AC-n** (nog niet gebouwd)` die zo niet op de merge-base
   stond (nieuwe AC met merkteken, of merkteken op een bestaande AC gezet), wanneer `pnpm ratchet` draait, dan is de uitslag
   rood met de sleutel `docs:<specpad>:merkteken:<AC-n>` en de tekst uit Hergebruik en UX. Groen: het merkteken stond al op
   de merge-base (een app); het merkteken weggehaald; `(nog niet gebouwd)` achter een doelpad in `docs/framework.md`
-  (regel 9 blijft). Toets: `test/rails/ac-dekking-basis.test.ts` (nieuw)
+  (regel 9 blijft). Toets: `test/rails/ac-dekking-basis.test.ts`
 - **gebouwd-zonder-nummer/AC-22** — Gegeven een spec met minstens één gebouwd AC (`gebouwd` of `deels`), wanneer
   `check:docs` draait, dan meldt de dood-padcheck een niet-bestaand repopad buiten het lijstitem van een niet-gebouwd AC,
   ook als de spec deels gebouwd is; een pad binnen het lijstitem van een niet-gebouwd AC (het item eindigt bij een lege
   regel of een regel die met `-` of `#` begint) geeft geen melding. Een spec met stand `niet` toetst de dood-padcheck niet.
-  Toets: `test/rails/ac-dekking.test.ts` (nieuw)
+  Toets: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-23** — Gegeven een spec met een niet-bestaand pad in "Kopieer de vorm van", wanneer `check:docs`
   draait, dan meldt `:vorm` het bij `voorstel` en bij `goedgekeurd` met stand `niet` of `deels`, en niet bij stand
   `gebouwd` (ook niet bij een oude `gebouwd`-regel met volledige dekking) of bij `vervallen`.
-  Toets: `test/rails/ac-dekking.test.ts` (nieuw)
+  Toets: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-24** — Gegeven een spec die op de merge-base stand `niet` of `deels` heeft (of daar niet
   bestaat) en in de werkmap stand `gebouwd`, en die een roadmap-id noemt, wanneer `check:roadmap` draait en
   `docs/roadmap.md` niet wijzigt, dan is de uitslag rood met de sleutel `spec:roadmap:<specpad>` en de tekst uit Hergebruik
   en UX. Groen: `docs/roadmap.md` wijzigt; de spec was op de merge-base al `gebouwd`; de spec wordt alleen `deels`; de spec
   noemt geen roadmap-id; alleen de statusregel gaat van `gebouwd` naar `goedgekeurd`; de spec is alleen hernoemd en was
   onder haar oude naam op de merge-base al `gebouwd` (opgezocht via `hernoemd`). Geen invoer geeft nog de sleutel
-  `spec:bewijs`. Toets: `test/rails/check-roadmap-dekking.test.ts` (nieuw)
+  `spec:bewijs`. Toets: `test/rails/check-roadmap-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-25** — Gegeven specs met stand `gebouwd`, `deels` en `niet` en een met een oude
   `gebouwd`-regel, wanneer `node scripts/kit/feiten.mjs specs` draait, dan toont de statuskolom `gebouwd`, `deels <n>/<m>`
   of de eigenaarstatus volgens AC-16, toont de standaardlijst geen spec met stand `gebouwd` en telt de telregel per stand;
   met `--json` heeft elke spec `{ spec, status, stand, gebouwd, levend }`. De toets roept de pure functie `specs(lezer, map)`
-  aan met een lezer in het geheugen (met `boom`), niet de CLI. Toets: `test/rails/ac-dekking.test.ts` (nieuw)
+  aan met een lezer in het geheugen (met `boom`), niet de CLI. Toets: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-26** — Gegeven een werkmap zonder merge-base met `origin/main` (ook een ondiepe kloon), wanneer
   `pnpm ratchet` en `check:roadmap` draaien, dan geven AC-18, AC-19, AC-21 en AC-24 geen eigen overtreding, geeft
   `docsKrimp` lokaal en in CI de strikte overtreding `docs:normen:geen-basis` met de tekst uit spec gate-basis en
