@@ -1,5 +1,5 @@
 // Gedeelde teksten voor de tests van spec app-agentregels (geen test zelf): de stub en het skelet staan hier letterlijk zoals
-// in het Ontwerp van docs/template/specs/app-agentregels.md, los van de code die ze schrijft (`APP_STUB` en
+// in de "Design" van docs/template/specs/app-agentregels.md, los van de code die ze schrijft (`APP_STUB` en
 // `appAgentregels()` in scripts/kit/app-init.mjs). Zo faalt een test als code en spec uit elkaar lopen.
 export const STUB = [
   '# Deze repo',

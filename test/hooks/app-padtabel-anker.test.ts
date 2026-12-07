@@ -11,7 +11,7 @@ import { nieuw } from '../rails/padtabel-kit';
 
 // Spec app-padtabel: het rolhek leest `.claude/gates.app.json` uit dezelfde bron als `.claude/gates.json`. In een hook (anker
 // gezet) uit het anker, gecontroleerd gelezen (AC-7, AC-8); daarbuiten uit dezelfde commit als gates.json, en alleen als
-// gates.json uit de werkmap komt ook het app-bestand uit de werkmap (Ontwerp, Lezers). Remotes en netwerk komen er niet aan te pas.
+// gates.json uit de werkmap komt ook het app-bestand uit de werkmap (Design, Readers). Remotes en netwerk komen er niet aan te pas.
 const ROLHEK_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
 const APP = '.claude/gates.app.json';
 const dirs: string[] = [];
