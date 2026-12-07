@@ -569,7 +569,7 @@ as text, not as shell code. Do not add an example app, app seeds or app data to 
 
 Then in `docs/app.md`, under "Wat de app is", replace the line "Nog in te vullen na de intake" with the purpose and the users from
 the intake, in one paragraph. "Provider en host" stays "Nog geen app-ADR." until that ADR exists; the main session fills it in the PR
-of that ADR. Nothing more belongs in it now; see "Eigen agentinstructies van de app" under the reference.
+of that ADR. Nothing more belongs in it now; see "The app's own agent instructions" under the reference.
 
 Do not touch `docs/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `db/`, `compose.yaml`. They come from the template and are kept up to date through template updates.
 There are two exceptions. `docs/app.md` belongs to the app: `CLAUDE.md` imports it and `app:init` rewrote it.
@@ -660,7 +660,7 @@ required checks to get this step green.
 Who merges (ADR 0093 points 2 to 5): the agent works under the account of the owner; there is no GitHub App, no
 token and no bypass, not even for the owner. GitHub makes no distinction between a free and a protected path; that is done by
 `pnpm pr:merge` on the path table on `main`. The main session merges a PR without a protected path as soon as the required checks are
-green; if the PR touches a protected path (see "Een eigen beschermd pad"), the script refuses and the owner merges with the
+green; if the PR touches a protected path (see "A protected path of your own"), the script refuses and the owner merges with the
 button on GitHub. A review conversation that a bot opened, that has been answered and whose line has changed since, the
 main session closes before merging with `pnpm pr:resolve <nummer>`; the owner closes every other conversation (ADR 0098). That is a
 safety net, not a boundary; the ruleset is a boundary against a mistake, not against circumvention.
@@ -991,15 +991,15 @@ spec in the setup session. An answer "klaar" to the previous owner task is no ta
 
 ---
 
-## Naslag: dagelijks werken
+## Reference: daily work
 
 Moved to [app-naslag.md](app-naslag.md#reference-daily-work): starting, checking and stopping after the setup.
 
-## Eigen agentinstructies van de app
+## The app's own agent instructions
 
 Moved to [app-naslag.md](app-naslag.md#the-apps-own-agent-instructions): what belongs in `docs/app.md` and who keeps it up to date.
 
-## Een eigen beschermd pad
+## A protected path of your own
 
 Moved to [app-naslag.md](app-naslag.md#a-protected-path-of-your-own): protecting your own paths in `.claude/gates.app.json`.
 
