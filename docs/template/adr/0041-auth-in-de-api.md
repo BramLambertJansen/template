@@ -1,66 +1,66 @@
-# 0041 — Auth: Better Auth in de API, sessies, CSRF en schema `better_auth`
+# 0041 — Auth: Better Auth in the API, sessions, CSRF and schema `better_auth`
 
-Status: geaccepteerd
+Status: accepted
 
-Vervangt 0003, 0007 en 0010. Drempel: A4.
-Consolidatie zonder inhoudelijke wijziging (eigenaarbesluit 2026-10-21, 0038 Gevolgen). Uitgewerkt in
+Supersedes 0003, 0007 and 0010. Threshold: A4.
+Consolidation without a change in substance (owner decision 2026-10-21, 0038 Consequences). Worked out in
 0013, 0014,
-0024 en 0026.
+0024 and 0026.
 
 ## Context
 
-Een app heeft alleen frontend-hosting en een Postgres-backend nodig ([0039](0039-stack-provider-neutraal-en-toolchain.md)).
-Een externe identity provider is een derde dienst; de eigenaar wil geen externe loginprovider. Supabase, de standaardvoorkeur
-voor beheerde Postgres, heeft al een schema `auth` dat een app niet kan gebruiken of hernoemen. Hono's `csrf()` dekt alleen
-formulier-content-types; een JSON-POST glipt erdoor.
+An app needs only frontend hosting and a Postgres backend ([0039](0039-stack-provider-neutraal-en-toolchain.md)).
+An external identity provider is a third service; the owner wants no external login provider. Supabase, the default preference
+for managed Postgres, already has a schema `auth` that an app cannot use or rename. Hono's `csrf()` covers only
+form content types; a JSON POST slips through.
 
-## Besluit
+## Decision
 
-1. **Library in de API** (was 0003; plaats was 0008). Better Auth, exact gepind en minstens 1.6.13, in `src/core/api/auth`,
-   gemount op `/api/auth/*`. Alleen de plugins two-factor en (optioneel) magic link; elke andere plugin vraagt een ADR.
-2. **Opslag** (was 0003; schema was 0010). Schema `better_auth` in dezelfde Postgres. Tabellen ontstaan via `auth generate`
-   (gepinde versie) als SQL in een dbmate-migratie, eigendom van `app_migrator`; nooit via `auth migrate`. `auth_service` heeft
-   `search_path = better_auth` en alleen DML op dat schema. Gebruikers-ID's zijn `text`, `UserId` is een branded string;
-   `public.user_roles.user_id` verwijst naar `better_auth."user"(id)` met `on delete cascade`.
-3. **Schema dicht** (was 0010 Gevolgen). Niemand behalve `auth_service` heeft rechten op `better_auth`; de enige uitzonderingen
-   zijn de kolom-allowlist van `app_definer` (0014) en `blocked_at` (0026).
-4. **Sessies** (was 0003). In de database; `session.cookieCache` uit, zodat intrekken direct werkt. Cookie met
-   `__Host-`-prefix, `httpOnly`, `Secure`, `SameSite=Lax`, same-origin; geen token in `localStorage`. Absoluut 7 dagen, idle
-   12 uur, `freshAge` 10 minuten voor gevoelige acties. Bij wijziging van wachtwoord of 2FA: alle andere sessies intrekken.
-   Blokkeren is: gebruiker gemarkeerd en sessies weg.
-5. **MFA** (was 0003). Eigen sessieveld `session_strength` (`password` | `mfa`), alleen gezet in een after-hook op de
-   2FA-verificatie. `trustDevice` uit; admins loggen niet in via magic link. `withUser()` geeft `session_strength` door aan
+1. **Library in the API** (was 0003; place was 0008). Better Auth, pinned exactly and at least 1.6.13, in `src/core/api/auth`,
+   mounted on `/api/auth/*`. Only the plugins two-factor and (optionally) magic link; every other plugin needs an ADR.
+2. **Storage** (was 0003; schema was 0010). Schema `better_auth` in the same Postgres. Tables are created via `auth generate`
+   (pinned version) as SQL in a dbmate migration, owned by `app_migrator`; never via `auth migrate`. `auth_service` has
+   `search_path = better_auth` and only DML on that schema. User IDs are `text`, `UserId` is a branded string;
+   `public.user_roles.user_id` references `better_auth."user"(id)` with `on delete cascade`.
+3. **Schema closed** (was 0010 Consequences). Nobody but `auth_service` has privileges on `better_auth`; the only exceptions
+   are the column allowlist of `app_definer` (0014) and `blocked_at` (0026).
+4. **Sessions** (was 0003). In the database; `session.cookieCache` off, so that revoking works at once. Cookie with
+   `__Host-` prefix, `httpOnly`, `Secure`, `SameSite=Lax`, same-origin; no token in `localStorage`. Absolute 7 days, idle
+   12 hours, `freshAge` 10 minutes for sensitive actions. On a change of password or 2FA: revoke all other sessions.
+   Blocking means: user marked and sessions gone.
+5. **MFA** (was 0003). Own session field `session_strength` (`password` | `mfa`), set only in an after hook on the
+   2FA verification. `trustDevice` off; admins do not log in via magic link. `withUser()` passes `session_strength` on to
    Postgres.
-6. **Misbruik** (was 0003). Rate limiting met opslag in de database; het IP alleen uit een door de host gezette header. Geen
-   account-enumeratie bij aanmelden en reset; e-mailverificatie verplicht; gelekte wachtwoorden weigeren (HIBP
-   k-anonimiteit) buiten lokaal. CAPTCHA alleen in staging en productie.
-7. **CSRF** (was 0007 punt 1–5). Eigen middleware vóór alle routes. Voor elk request behalve GET, HEAD en OPTIONS:
-   het mediatype van `Content-Type` is `application/json` (hoofdletterongevoelig, parameters toegestaan), ook zonder body;
-   minstens een van `Sec-Fetch-Site` en `Origin` is aanwezig; elke aanwezige header klopt (`same-origin`, of `Origin` exact
-   gelijk aan `APP_ORIGIN`); een van die drie headers dubbel of als lijst telt als niet kloppend. Anders 403 met
-   `CSRF_REJECTED`. Clients sturen `Content-Type` bij elk niet-GET-request, ook de Better Auth-client. Geen `cors()`.
-8. **GET wijzigt geen state** (was 0007). Uitzondering uit de library: GET-links die een sessie maken (e-mailverificatie,
-   magic link) openen een scherm dat de actie met een POST bevestigt, tegen login-CSRF.
-9. **Buiten `defineRoute`** (was 0003 Gevolgen). `/api/auth/*` loopt niet via `defineRoute`; de volledige lijst
-   uitzonderingen staat in `docs/framework.md` §3.
+6. **Abuse** (was 0003). Rate limiting with storage in the database; the IP only from a header set by the host. No
+   account enumeration at sign-in and reset; email verification mandatory; refuse leaked passwords (HIBP
+   k-anonymity) outside local. CAPTCHA only in staging and production.
+7. **CSRF** (was 0007 points 1–5). Own middleware before all routes. For every request except GET, HEAD and OPTIONS:
+   the media type of `Content-Type` is `application/json` (case-insensitive, parameters allowed), also without a body;
+   at least one of `Sec-Fetch-Site` and `Origin` is present; every present header matches (`same-origin`, or `Origin` exactly
+   equal to `APP_ORIGIN`); one of those three headers duplicated or as a list counts as not matching. Otherwise 403 with
+   `CSRF_REJECTED`. Clients send `Content-Type` with every non-GET request, the Better Auth client too. No `cors()`.
+8. **GET changes no state** (was 0007). Exception from the library: GET links that create a session (email verification,
+   magic link) open a screen that confirms the action with a POST, against login CSRF.
+9. **Outside `defineRoute`** (was 0003 Consequences). `/api/auth/*` does not go through `defineRoute`; the full list of
+   exceptions is in `docs/framework.md` §3.
 
-## Alternatieven
+## Alternatives
 
-- **Externe OIDC-provider** (Keycloak, Zitadel, Auth0; was 0003): sterker gescheiden, maar een derde dienst per app.
-- **Supabase Auth (GoTrue) los in een container** (was 0003): een extra container overal, en gebonden aan Supabase.
-- **Zelf bouwen** (was 0003): te veel securityrisico.
-- **Hono's `csrf()`** (was 0007): dekt JSON niet.
-- **CSRF-token (double submit)** (was 0007): extra clientlogica; `SameSite=Lax` plus deze controle dekt de bekende vectoren
-  voor een same-origin JSON-API.
-- **Alleen `Origin` of alleen `Sec-Fetch-Site`** (was 0007): weigert clients waarvan die ene header ontbreekt. "Minstens één
-  aanwezig, alle aanwezige kloppen" accepteert beide en weigert een aanwezige foute header.
+- **External OIDC provider** (Keycloak, Zitadel, Auth0; was 0003): more strongly separated, but a third service per app.
+- **Supabase Auth (GoTrue) separately in a container** (was 0003): an extra container everywhere, and tied to Supabase.
+- **Build it ourselves** (was 0003): too much security risk.
+- **Hono's `csrf()`** (was 0007): does not cover JSON.
+- **CSRF token (double submit)** (was 0007): extra client logic; `SameSite=Lax` plus this check covers the known vectors
+  for a same-origin JSON API.
+- **Only `Origin` or only `Sec-Fetch-Site`** (was 0007): refuses clients that lack that one header. "At least one
+  present, all present ones match" accepts both and refuses a present wrong header.
 
-## Gevolgen
+## Consequences
 
-- Lokaal is gelijk aan productie voor auth, zonder extra container (was 0003).
-- Twee verbindingen per request: de sessie als `auth_service`, data via `withUser()` (was 0003; gemeten in
+- Local equals production for auth, without an extra container (was 0003).
+- Two connections per request: the session as `auth_service`, data via `withUser()` (was 0003; measured in
   0012).
-- De seed gaat via de auth-API (wachtwoordhashes), met een vast TOTP-geheim voor de lokale admin (was 0003).
-- Clients zonder beide headers (curl, server-naar-server) worden geweigerd; zulke clients bestaan niet voor deze API (was 0007).
-- De testmatrix is verplicht voor de CSRF-middleware en geldt als haar acceptatiecriteria; hij staat rij voor rij in
-  `src/core/api/http/csrf.test.ts` (was 0007).
+- The seed goes via the auth API (password hashes), with a fixed TOTP secret for the local admin (was 0003).
+- Clients without both headers (curl, server to server) are refused; such clients do not exist for this API (was 0007).
+- The test matrix is mandatory for the CSRF middleware and counts as its acceptance criteria; it is in
+  `src/core/api/http/csrf.test.ts` row by row (was 0007).

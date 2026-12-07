@@ -1,82 +1,82 @@
-# 0061 — Dagelijks werk binnen de Claude Code-sandbox
+# 0061 — Daily work inside the Claude Code sandbox
 
-Status: geaccepteerd
-Herzien: 2026-11-04 (#555): punt 3, `git merge origin/main` en fast-forward falen in de sandbox als ze een afgeschermd
+Status: accepted
+Revised: 2026-11-04 (#555): punt 3, `git merge origin/main` en fast-forward falen in de sandbox als ze een afgeschermd
 zelfladend pad meenemen ([0082](0082-zelfladend-sandbox-en-leeslijst.md))
-Herzien: 2026-11-07 (#623): alternatief "Projectstore, cache en state opnieuw inrichten", herzien door
+Revised: 2026-11-07 (#623): alternatief "Projectstore, cache en state opnieuw inrichten", herzien door
 [0085](0085-worktree-installatie-in-de-sandbox.md): in een worktree installeert de agent `node_modules` frozen, met store,
 cache en state onder de tijdelijke map; punt 4 blijft
-Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-11-20: punt 5 en Alternatieven, `git commit *`, `git push origin HEAD`, `gh api *` en `pnpm pr:verify *`
+Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-20: punt 5 en Alternatieven, `git commit *`, `git push origin HEAD`, `gh api *` en `pnpm pr:verify *`
 draaien buiten de sandbox, de eerste twee en `pr:verify` zonder prompt, met een aanvaard restrisico (eigenaar; spec
 [cloud-pr-route](../specs/cloud-pr-route.md))
-Herzien: 2026-11-25: Gevolgen, "normale sessies vragen geen nieuwe toolchaininstallatie" geldt in een nieuwe cloudsessie
+Revised: 2026-11-25: Gevolgen, "normale sessies vragen geen nieuwe toolchaininstallatie" geldt in een nieuwe cloudsessie
 (`startup`) niet als de omgevingscache van vóór een pin-bump is: dan installeert een hook zonder vraag, alleen als de
 installatie-invoer gelijk is aan `main` ([0112](0112-cloud-toolchain-herstel-bij-startup.md) punt 1 en 4)
-Herzien: 2026-11-21: gewijzigd door [0102](0102-pr-log-buiten-de-sandbox.md) punt 2, punt 5: ook `pnpm pr:log *` draait buiten
+Revised: 2026-11-21: gewijzigd door [0102](0102-pr-log-buiten-de-sandbox.md) punt 2, punt 5: ook `pnpm pr:log *` draait buiten
 de sandbox, in `ask`, en het rolhek geeft alleen precies `pnpm pr:log <nr>` onder de ankertoets vrij
-Herzien: 2026-11-23 (#899): punt 5, ook `pnpm meting *` draait buiten de sandbox, zodat `pnpm meting --trend` in de cloud
+Revised: 2026-11-23 (#899): punt 5, ook `pnpm meting *` draait buiten de sandbox, zodat `pnpm meting --trend` in de cloud
 PR's en CI-runs via `gh` ophaalt; niet in `allow`, dus volgens de permissieregels (eigenaar)
 
-Drempel: A3, agentrechten expliciteren en gericht verruimen. Uitwerking: [spec](../specs/claude-sandbox-werkstraat.md).
+Threshold: A3, making agent permissions explicit and widening them in a targeted way. Elaboration: [spec](../specs/claude-sandbox-werkstraat.md).
 
 ## Context
 
-De eigenaar wil dat Claude Code in Ubuntu/WSL pnpm, gewone commits, featurebranch-pushes en PR-aanmaak uitvoert zonder
-terugkerende eigenaarstaken. De wrijving is eerder gemeten in
-[het onderzoek van 13 oktober](../../reviews/2026-10-13-wrijving.md) (S-1, G-3). Dit is de aanleiding uit framework §1.
+The owner wants Claude Code on Ubuntu/WSL to run pnpm, ordinary commits, feature branch pushes and PR creation without
+recurring owner tasks. The friction was measured earlier in
+[the study of 13 October](../../reviews/2026-10-13-wrijving.md) (S-1, G-3). This is the trigger from framework §1.
 
-De huidige mise-selectie `pnpm = "11"` levert lokaal 11.28.5, terwijl `packageManager` 11.28.2 voorschrijft.
-Een gerichte bwrap-proef met alleen de eigen tijdelijke map schrijfbaar gaf bij 11.28.5 een SQLite-waarschuwing tijdens
-de automatische versiewissel, gevolgd door 11.28.5 met exitcode 0. De rechtstreeks gestarte, al aanwezige 11.28.2 gaf
-wel 11.28.2 met exitcode 0; die exacte pnpm gaf met `exec prettier --version` in dezelfde proef 3.9.9 met exitcode 0.
-`mise exec -- betterleaks version` gaf 1.9.0 met exitcode 0. Dit zijn beperkte probes,
-geen bewijs van een volledige Claude Code-sessie. Globale pnpm-caches openen is daarmee niet noodzakelijk gebleken.
+The current mise selection `pnpm = "11"` gives 11.28.5 locally, while `packageManager` prescribes 11.28.2.
+A targeted bwrap trial with only the own temporary directory writable gave a SQLite warning with 11.28.5 during
+the automatic version switch, followed by 11.28.5 with exit code 0. The already present 11.28.2, started directly,
+did give 11.28.2 with exit code 0; that exact pnpm gave 3.9.9 with exit code 0 for `exec prettier --version` in the same trial.
+`mise exec -- betterleaks version` gave 1.9.0 with exit code 0. These are limited probes,
+not proof of a full Claude Code session. So opening the global pnpm caches has not turned out to be necessary.
 
-Een echte Git-fixture met lokale bare remote en read-only `.git/config` en `.git/hooks` liet `git push origin HEAD`
-slagen. De upstreamvariant gaf ondanks exitcode 0 twee configschrijffouten. Ook voor Git bewijst alleen de exitcode
-dus onvoldoende; de dagelijkse vorm vermijdt upstreamregistratie.
+A real Git fixture with a local bare remote and a read-only `.git/config` and `.git/hooks` let `git push origin HEAD`
+succeed. The upstream variant gave two config write errors despite exit code 0. So for Git, too, the exit code alone
+proves too little; the daily form avoids registering an upstream.
 
-## Besluit
+## Decision
 
-1. `package.json` blijft de enige bron van de exacte pnpm-versie. Mise leidt zijn selectie daar shellvrij uit af;
-   de bestaande setup installeert die versie vooraf. Dagelijks werk gebruikt de geïnstalleerde versie rechtstreeks.
-   Een ongeldige pin of verkeerde werkelijke versie stopt; stille terugval geldt niet als succes. Dit besluit
-   autoriseert geen mise-upgrade.
-2. Claude krijgt expliciet `autoAllowBashIfSandboxed: true` en gerichte toestemmingen voor gewone Git- en gh-opdrachten.
-   `ask`, `deny`, rolhek, hooks uit `main`, CI en GitHub blijven gelden. Subagents krijgen geen push- of PR-schrijfrecht.
-3. De dagelijkse pushvorm is `git push origin HEAD` vanaf een featurebranch. PR-aanmaak gebruikt expliciet `--head`
-   met de werkbranch en `--body-file`. Een push vanaf `main`, main-verwijdering, force, `--all`, `--mirror`,
-   hookoverslaan, PR-merge via gh/API en zelfreview blijven verboden. Lokale `git merge origin/main`, fast-forward en
-   bestaande veilige taakbranchopruiming blijven toegestaan. Nemen ze een pad mee dat de sandbox afschermt, dan falen
-   ze in de sandbox ([0082](0082-zelfladend-sandbox-en-leeslijst.md)). Upstreaminstelling krijgt geen nieuwe automatische
-   toestemming.
-4. Git-metadatawrites in hoofdcheckout en worktree gebruiken uitsluitend Claude's ingebouwde ondersteuning.
-   Geen `.git`-allowlist, globale pnpm-opslag of mise-installaties schrijfbaar maken. Alleen als een echte gh-logproef
-   cachewrites nodig blijkt te hebben, mag exact `~/.cache/gh` schrijfbaar worden; nooit `~/.config/gh`.
-5. Sandboxplicht, bestaande runneruitzonderingen, netwerkdomeinen, afscherming van geheimen, supplychaininstellingen,
-   `verifyDepsBeforeRun` en alle kwaliteitschecks blijven behouden. De wijziging geldt voor Claude Code, niet voor Codex.
-   Daarnaast draaien `git commit *`, `git push origin HEAD`, `gh api *` en `pnpm pr:verify *` buiten de sandbox, lokaal en
-   in de cloud. Reden: in een cloudsessie bereikt de sandbox de signeerdienst en de token-proxy van het platform niet;
-   `gh` gaf 401 en een commit kon niet worden ondertekend (spec `cloud-pr-route`, F1 en F2). Commit, push en `pr:verify`
-   staan in `allow`, dus zonder prompt; `gh api` staat daar niet en volgt de permissieregels. `deny`, `ask` en het rolhek
-   blijven gelden.
+1. `package.json` stays the only source of the exact pnpm version. Mise derives its selection from it without a shell;
+   the existing setup installs that version in advance. Daily work uses the installed version directly.
+   An invalid pin or a wrong actual version stops; silently falling back does not count as success. This decision
+   authorizes no mise upgrade.
+2. Claude gets an explicit `autoAllowBashIfSandboxed: true` and targeted permissions for ordinary Git and gh commands.
+   `ask`, `deny`, the role gate, hooks from `main`, CI and GitHub still apply. Subagents get no push or PR write permission.
+3. The daily push form is `git push origin HEAD` from a feature branch. PR creation uses an explicit `--head`
+   with the work branch and `--body-file`. A push from `main`, deleting main, force, `--all`, `--mirror`,
+   skipping hooks, a PR merge through gh/API and self-review stay not allowed. A local `git merge origin/main`, fast-forward and
+   the existing safe cleanup of task branches stay allowed. If they bring along a path that the sandbox shields, they fail
+   in the sandbox ([0082](0082-zelfladend-sandbox-en-leeslijst.md)). Setting an upstream gets no new automatic
+   permission.
+4. Git metadata writes in the main checkout and the worktree use exclusively Claude's built-in support.
+   Do not make a `.git` allowlist, the global pnpm store or mise installations writable. Only if a real gh log trial
+   turns out to need cache writes may exactly `~/.cache/gh` become writable; never `~/.config/gh`.
+5. The sandbox duty, the existing runner exceptions, network domains, the shielding of secrets, supply chain settings,
+   `verifyDepsBeforeRun` and all quality checks are kept. The change applies to Claude Code, not to Codex.
+   In addition, `git commit *`, `git push origin HEAD`, `gh api *` and `pnpm pr:verify *` run outside the sandbox, locally and
+   in the cloud. Reason: in a cloud session the sandbox does not reach the platform's signing service and token proxy;
+   `gh` gave 401 and a commit could not be signed (spec `cloud-pr-route`, F1 and F2). Commit, push and `pr:verify`
+   are in `allow`, so no prompt appears; `gh api` is not there and follows the permission rules. `deny`, `ask` and the role gate
+   still apply.
 
-## Alternatieven
+## Alternatives
 
-- Globale pnpm-cache of toolchain schrijfbaar maken: vergroot de uitvoerbare inhoud die later buiten de sandbox kan
-  worden geladen, terwijl rechtstreeks gebruik van de gepinde versie al slaagt.
-- Projectstore, cache en state opnieuw inrichten: extra installatie- en configuratiewerk zonder aangetoonde noodzaak.
-- Hooks overslaan: strijdig met de bestaande grenzen.
-- Terugkerende handmatige versiecorrecties, pushes en PR-aanmaak: laat de gemeten wrijving bestaan.
+- Making the global pnpm cache or toolchain writable: enlarges the executable content that can later be loaded outside the
+  sandbox, while direct use of the pinned version already succeeds.
+- Setting up the project store, cache and state anew: extra installation and configuration work without a shown need.
+- Skipping hooks: at odds with the existing boundaries.
+- Recurring manual version corrections, pushes and PR creation: leaves the measured friction in place.
 
-## Gevolgen
+## Consequences
 
-Eenmalige inrichting loopt via de bestaande setup; normale sessies vragen geen nieuwe toolchaininstallatie.
-Eigenaarreview en merge blijven de acceptatie. Beschermde paden en taakmandaten veranderen niet.
+One-time setup runs through the existing setup; normal sessions need no new toolchain installation.
+The owner review and the merge stay the acceptance. Protected paths and task mandates do not change.
 
-Restrisico, aanvaard (punt 5): `git commit` start lefthook en `pnpm pr:verify` start `scripts/` uit de werkmap, beide
-buiten de sandbox en zonder vraag vooraf, ook op de machine van de eigenaar. Wat een subagent onder `scripts/` of `rails/`
-wijzigt, draait de hoofdsessie bij de volgende commit onbeschermd. Alleen het rolhek vooraf staat ertussen
-([0082](0082-zelfladend-sandbox-en-leeslijst.md) punt 4); CI, de ruleset op `main` en de eigenaarmerge blijven de grens.
-`gh api` buiten de sandbox geldt ook voor subagents; daar laat het rolhek alleen lezende REST-aanroepen door.
+Residual risk, accepted (point 5): `git commit` starts lefthook and `pnpm pr:verify` starts `scripts/` from the worktree, both
+outside the sandbox and without asking first, also on the owner's machine. What a subagent changes under `scripts/` or `rails/`,
+the main session runs unprotected at the next commit. Only the role gate up front stands in between
+([0082](0082-zelfladend-sandbox-en-leeslijst.md) point 4); CI, the ruleset on `main` and the owner merge stay the boundary.
+`gh api` outside the sandbox also applies to subagents; there the role gate lets only reading REST calls through.

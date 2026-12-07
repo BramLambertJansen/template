@@ -1,88 +1,88 @@
-# 0050 — Achtergrondtaken en mail-outbox
+# 0050 — Background jobs and mail outbox
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 2 tot 5, punt 4: de admin met
+Revised: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 2 tot 5, punt 4: de admin met
 MFA ziet ook een overzicht van de outbox-rijen (zonder adres, link of token) en van de taakrondes, en kan een vastgelopen
 mail of taak opnieuw starten (0115 punt 5)
 
-Vervangt 0020 en 0036. Drempel: A4. Consolidatie met de
-correcties uit 0036 punt 1–3 verwerkt (eigenaarbesluit 2026-10-21, 0038 Gevolgen). De correcties uit
-0036 op readiness en de audit log staan in [0049](0049-readiness-en-productie-image.md) en [0051](0051-audit-log-en-avg.md).
+Supersedes 0020 and 0036. Threshold: A4. Consolidation with the
+corrections from 0036 point 1–3 worked in (owner decision 2026-10-21, 0038 Consequences). The corrections from
+0036 to readiness and the audit log are in [0049](0049-readiness-en-productie-image.md) and [0051](0051-audit-log-en-avg.md).
 
 ## Context
 
-0020 is op 2026-10-11 door de agent geaccepteerd onder mandaat van de eigenaar, ter herziening; de eigenaar koos "zelfde
-besluiten, compact". De correcties van 0036 punt 1–3 volgen uit eigenaarbesluiten van 2026-10-19.
+0020 was accepted on 2026-10-11 by the agent under the owner's mandate, subject to revision; the owner chose "zelfde
+besluiten, compact". The corrections of 0036 point 1–3 follow from owner decisions of 2026-10-19.
 
-Better Auth ruimt verlopen sessies, verificaties en rate-limit-rijen alleen op als het ze tegenkomt; een ongebruikte sessie
-blijft staan met `ipAddress` en `userAgent`, en `rateLimit` groeit zonder verkeer. Een mail binnen de request faalt voor de
-gebruiker als SMTP even wegvalt, terwijl het account al bestaat. Framework §6 vraagt een aparte rol voor systeemjobs. Vast
-staat: alleen `src/core/api/db` en `src/core/api/auth` maken databaseverbindingen, en `auth_service` werkt alleen in schema
+Better Auth only cleans up expired sessions, verifications and rate limit rows when it comes across them; an unused session
+stays with `ipAddress` and `userAgent`, and `rateLimit` grows without traffic. A mail sent within the request fails for the
+user if SMTP drops for a moment, while the account already exists. Framework §6 asks for a separate role for system jobs. It
+is settled that only `src/core/api/db` and `src/core/api/auth` make database connections, and that `auth_service` only works in schema
 `better_auth` (ADR 0010).
 
-## Besluit
+## Decision
 
-1. **Runner in het API-proces, coördinatie in Postgres** (was 0020 punt 1). `startJobs()` in `src/core/api/jobs/` draait elke taak
-   op een interval vanuit `src/api/server.ts`. Een taak werkt in batches; elke batch is één transactie met een advisory lock in
-   twee-sleutelvorm (`<namespace>, <taak>`): één vaste namespace voor jobs, een vast taaknummer uit het register (een dubbel
-   nummer faalt bij opstart). Die lockruimte botst niet met de één-sleutelvorm van `hashtext(…)`-locks. Standaard is de
-   try-lock: lukt hij niet, dan slaat deze instantie de batch over. Geen extra proces en geen queue-dienst. Bij stoppen stopt
-   eerst de runner (een lopende batch maakt zijn transactie af, binnen `SHUTDOWN_TIMEOUT_MS`), daarna sluiten de pools.
-2. **`withJob` in `src/core/api/db`** (was 0020 punt 2, gecorrigeerd door 0036 punt 1–2). `withJob({ name, key }, work, options?)`
-   gebruikt een eigen kleine pool als `app_jobs` (`JOBS_DATABASE_URL`), één transactie met de lock van punt 1, en geeft
-   `{ ran: false } | { ran: true, value }`: overslaan is zichtbaar zonder exception. `{ wait: true }` neemt de wachtende lock
-   (`pg_advisory_xact_lock`) in plaats van de try-lock, voor het markeren van mail; die wacht begrensd door de
-   `statement_timeout` van `app_jobs` en faalt daarna met terugdraaien. Binnen `work` alleen functies van klasse `job`.
-   `closeDatabase()` sluit ook deze pool. De runner maakt zelf geen verbinding: hij krijgt `withJob` en `purgeExpired` mee.
-3. **Opruimen van `better_auth`** (was 0020 punt 2, gecorrigeerd door 0036 punt 3). `purgeExpired()` in `src/core/api/auth` ruimt
-   als `auth_service` op de pool van Better Auth op, in batches met dezelfde lockvorm: sessies met `expiresAt` verstreken of
-   ouder dan de absolute termijn van 7 dagen op `createdAt`, verificaties met `expiresAt` verstreken, en `rateLimit`-rijen ouder
-   dan `AUTH_RATE_LIMIT_KEEP_SECONDS` (60 s, het langste vaste venster van de gepinde Better Auth 1.7.7). Die termijn is een eigen
-   constante in `limits.ts`, los van `AUTH_RATE_LIMIT_WINDOW_SECONDS` (10 s, expliciet gezet als `rateLimit.window`). Een
-   versietest dwingt bij elke update van Better Auth een nieuwe vaststelling af; verandert die waarde, dan is dat een nieuw ADR.
-   Blijkt bij het bouwen een regel langer dan 60 s, dan stopt de developer en vraagt het. De termijnen komen uit `limits.ts` en
-   staan ook als rij in de bewaarcatalogus (0051); een integratietest bewijst dat die gelijk zijn.
-4. **Mail-outbox `app.mail_outbox`, zonder token** (was 0020 punt 3). RLS aan en geforceerd. Kolommen voor soort, `user_id` met
-   foreign key `on delete cascade`, een optionele `recipient` (alleen voor app-mail naar een adres dat geen account is),
-   planning, pogingen, lease, uitkomst en een foutcode zonder adressen; geen payload met link of token.
-   - **Erin** via `app.enqueue_mail(kind, user_id)` (security definer, klasse `client`): eist een actor, heeft een allowlist van
-     soorten; core-soorten eisen `app.is_mfa_admin()`. De route roept hem aan in zijn eigen `withUser()`-transactie, zodat mail
-     en auditregel samen committen. Een app-soort krijgt een eigen definer-functie met eigen actor-check.
-   - **Verzenden** met een lease, at-least-once: claimen in een `withJob`-transactie (`for update skip locked`) en committen,
-     versturen buiten de transactie, markeren in een nieuwe transactie met de wachtende lock (punt 2), met backoff en na N
-     pogingen `failed_at`. Valt een worker weg na versturen, dan kan de mail twee keer gaan, nooit nul keer.
-   - **Een core-mail maakt de link pas bij verzenden**: de worker verwijdert oude reset-tokens van de gebruiker en roept
-     `auth.api.requestPasswordReset` aan. Alleen de nieuwste link werkt, ook na een dubbele verzending.
-   - Na verzenden of definitief mislukken wordt `recipient` leeg; de rij blijft tot zijn termijn in de bewaarcatalogus (0051).
-   - De admin ziet de status van de laatste uitnodiging in `app.accounts`, via een select-policy `to app_definer`; geen policy
-     voor `app_authenticated`.
-5. **Eigen rol `app_jobs`** (was 0020 punt 4 en OV-1). Login, `noinherit`, `connect` en `usage` op schema `app`, dezelfde
-   timeouts als `api_user`, en alleen `execute` op functies van een nieuwe klasse `job` in de functiecatalogus, die voor geen
-   API-rol uitvoerbaar zijn. Geen tabelrechten en geen rechten op `better_auth`. De rol staat lokaal in `db/init/` en per
-   omgeving in een runbook; `JOBS_DATABASE_URL` heeft een demo-waarde in `.env.example` (was 0020 OV-2).
-6. **Uitnodigen meldt succes zodra de mail in de outbox staat** (was 0020 OV-3); een mislukte verzending toont de accountlijst.
-7. **Hosts die naar nul schalen of serverless draaien** (was 0020 punt 7). De adapter in `deploy/<host>/` roept op de cron van
-   de host één ronde aan (`runJobsOnce()`). Kan de host alleen een HTTP-pad aanroepen, dan registreert de adapter dat pad zelf,
-   alleen met een geheim van de host: een nieuwe uitzondering in framework §3. De template levert geen adapter; de app legt het
-   vast in zijn provider-ADR.
+1. **Runner in the API process, coordination in Postgres** (was 0020 point 1). `startJobs()` in `src/core/api/jobs/` runs every job
+   on an interval from `src/api/server.ts`. A job works in batches; each batch is one transaction with an advisory lock in
+   two-key form (`<namespace>, <taak>`): one fixed namespace for jobs, a fixed job number from the registry (a duplicate
+   number fails at startup). That lock space does not clash with the one-key form of `hashtext(…)` locks. The default is the
+   try-lock: if it does not succeed, this instance skips the batch. No extra process and no queue service. On shutdown the
+   runner stops first (a running batch finishes its transaction, within `SHUTDOWN_TIMEOUT_MS`), then the pools close.
+2. **`withJob` in `src/core/api/db`** (was 0020 point 2, corrected by 0036 point 1–2). `withJob({ name, key }, work, options?)`
+   uses its own small pool as `app_jobs` (`JOBS_DATABASE_URL`), one transaction with the lock of point 1, and returns
+   `{ ran: false } | { ran: true, value }`: skipping is visible without an exception. `{ wait: true }` takes the waiting lock
+   (`pg_advisory_xact_lock`) instead of the try-lock, for marking mail; that wait is limited by the
+   `statement_timeout` of `app_jobs` and then fails with a rollback. Inside `work` only functions of class `job`.
+   `closeDatabase()` closes this pool too. The runner makes no connection itself: it is given `withJob` and `purgeExpired`.
+3. **Cleaning up `better_auth`** (was 0020 point 2, corrected by 0036 point 3). `purgeExpired()` in `src/core/api/auth` cleans up
+   as `auth_service` on the Better Auth pool, in batches with the same lock form: sessions whose `expiresAt` has passed or
+   that are older than the absolute term of 7 days on `createdAt`, verifications whose `expiresAt` has passed, and `rateLimit` rows older
+   than `AUTH_RATE_LIMIT_KEEP_SECONDS` (60 s, the longest fixed window of the pinned Better Auth 1.7.7). That term is a separate
+   constant in `limits.ts`, apart from `AUTH_RATE_LIMIT_WINDOW_SECONDS` (10 s, set explicitly as `rateLimit.window`). A
+   version test forces a new assessment on every update of Better Auth; if that value changes, that is a new ADR.
+   If a rule longer than 60 s turns up during the build, the developer stops and asks. The terms come from `limits.ts` and
+   are also a row in the retention catalogue (0051); an integration test proves that they are equal.
+4. **Mail outbox `app.mail_outbox`, without a token** (was 0020 point 3). RLS enabled and forced. Columns for kind, `user_id` with
+   foreign key `on delete cascade`, an optional `recipient` (only for app mail to an address that is not an account),
+   scheduling, attempts, lease, outcome and an error code without addresses; no payload with a link or token.
+   - **In** through `app.enqueue_mail(kind, user_id)` (security definer, class `client`): requires an actor, has an allowlist of
+     kinds; core kinds require `app.is_mfa_admin()`. The route calls it in its own `withUser()` transaction, so that the mail
+     and the audit row commit together. An app kind gets its own definer function with its own actor check.
+   - **Sending** with a lease, at-least-once: claim in a `withJob` transaction (`for update skip locked`) and commit,
+     send outside the transaction, mark in a new transaction with the waiting lock (point 2), with backoff and after N
+     attempts `failed_at`. If a worker drops out after sending, the mail can go twice, never zero times.
+   - **A core mail creates the link only when sending**: the worker deletes the user's old reset tokens and calls
+     `auth.api.requestPasswordReset`. Only the newest link works, also after a duplicate send.
+   - After sending or failing for good, `recipient` is emptied; the row stays until its term in the retention catalogue (0051).
+   - The admin sees the status of the last invitation in `app.accounts`, through a select policy `to app_definer`; no policy
+     for `app_authenticated`.
+5. **A separate role `app_jobs`** (was 0020 point 4 and OV-1). Login, `noinherit`, `connect` and `usage` on schema `app`, the same
+   timeouts as `api_user`, and only `execute` on functions of a new class `job` in the function catalogue, which no
+   API role can execute. No table permissions and no permissions on `better_auth`. The role is in `db/init/` locally and in a
+   runbook per environment; `JOBS_DATABASE_URL` has a demo value in `.env.example` (was 0020 OV-2).
+6. **Inviting reports success as soon as the mail is in the outbox** (was 0020 OV-3); the account list shows a failed send.
+7. **Hosts that scale to zero or run serverless** (was 0020 point 7). The adapter in `deploy/<host>/` calls one round on the
+   host's cron (`runJobsOnce()`). If the host can only call an HTTP path, the adapter registers that path itself,
+   only with a secret of the host: a new exception in framework §3. The template ships no adapter; the app records it
+   in its provider ADR.
 
-## Alternatieven
+## Alternatives
 
-- **Queue-bibliotheek (pg-boss, graphile-worker)** (was 0020): nieuwe dependency met eigen schema en rechten buiten onze
-  RLS-invarianten en functiecatalogus.
-- **Cron van de host of een worker-container als standaard** (was 0020): per provider anders; alleen de uitweg van punt 7.
-- **Opnieuw proberen in de request** (was 0020): houdt de request vast en laat "account bestaat, mail niet" open.
-- **Link in de outbox, enqueue door `auth_service`** (was 0020): een token buiten `better_auth` en `auth_service` in schema `app`.
-- **Geen eigen rol: `execute` aan `api_user`** (was 0020 OV-1): wijkt af van framework §6 en maakt een gelekte `DATABASE_URL`
-  krachtiger.
-- **Markeren onder een eigen taaknummer met try-lock en opnieuw proberen** (was 0036): niet gekozen.
-- **`rateLimit` niet opruimen** (was 0036): Better Auth ruimt alleen bij verkeer op.
+- **A queue library (pg-boss, graphile-worker)** (was 0020): a new dependency with its own schema and permissions outside our
+  RLS invariants and function catalogue.
+- **The host's cron or a worker container as the default** (was 0020): different per provider; only the way out of point 7.
+- **Retrying in the request** (was 0020): holds up the request and leaves "account exists, mail does not" open.
+- **Link in the outbox, enqueue by `auth_service`** (was 0020): a token outside `better_auth` and `auth_service` in schema `app`.
+- **No separate role: `execute` for `api_user`** (was 0020 OV-1): departs from framework §6 and makes a leaked `DATABASE_URL`
+  more powerful.
+- **Marking under a separate job number with a try-lock and retrying** (was 0036): not chosen.
+- **Not cleaning up `rateLimit`** (was 0036): Better Auth only cleans up on traffic.
 
-## Gevolgen
+## Consequences
 
-- Nieuwe map `src/core/api/jobs/`, `withJob()` in `src/core/api/db` (ook de wachtende variant), `purgeExpired()` in
-  `src/core/api/auth`; de exportlijst van `src/core/api/db` in `AGENTS.md` en framework §1 en §2 groeit, en framework §3 en §6
-  wijzigen: beschermd, akkoord van de eigenaar in de PR die het bouwt.
-- `inviteUser` maakt alleen nog het account; de route zet de mail in de outbox. SMTP en `sendResetPassword` draaien in de worker.
-- Readiness controleert de `app_jobs`-verbinding niet; zie 0049 punt 3.
+- New directory `src/core/api/jobs/`, `withJob()` in `src/core/api/db` (also the waiting variant), `purgeExpired()` in
+  `src/core/api/auth`; the export list of `src/core/api/db` in `AGENTS.md` and framework §1 and §2 grows, and framework §3 and §6
+  change: protected, with the owner's approval in the PR that builds it.
+- `inviteUser` now only creates the account; the route puts the mail in the outbox. SMTP and `sendResetPassword` run in the worker.
+- Readiness does not check the `app_jobs` connection; see 0049 point 3.

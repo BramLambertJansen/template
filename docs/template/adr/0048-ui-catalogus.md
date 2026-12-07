@@ -1,77 +1,77 @@
-# 0048 — UI-catalogus in de app en één bronindex
+# 0048 — UI catalogue in the app and one source index
 
-Status: geaccepteerd
+Status: accepted
 
-Vervangt 0015 en 0028.
-Herzien: 2026-11-03 (#501): punt 8 en Gevolgen, `/design-system` toont geen bronpad en importnaam meer; die staan alleen in
+Supersedes 0015 and 0028.
+Revised: 2026-11-03 (#501): punt 8 en Gevolgen, `/design-system` toont geen bronpad en importnaam meer; die staan alleen in
 `feiten.mjs componenten` (eigenaarbesluit B3, spec [designsystem-toolbox](../specs/designsystem-toolbox.md)).
-Drempel: A4. Consolidatie zonder inhoudelijke wijziging (eigenaarbesluit 2026-10-21, 0038 Gevolgen).
+Threshold: A4. Consolidation without a change in substance (owner decision 2026-10-21, 0038 Consequences).
 
 ## Context
 
-De componentcatalogus `/design-system` bestond alleen in dev. De eigenaar wil haar als echte pagina in de app, ook in
-productie, zodat wie de app beheert de componenten in de echte omgeving ziet (keuzes OV-1 t/m OV-9 in de spec
-[design-system](../specs/design-system.md), 2026-10-10). Daarna bleek dat de oude `check:catalogus` alleen barrel-exports las
-en een sectietitel als voorbeeld accepteerde; uitzonderingen maskeerden ontbrekende voorbeelden. De eigenaar vroeg (2026-10-13)
-alle UI-elementen te herkennen, te indexeren voor hergebruik en in de catalogus te tonen, zonder uitzonderingen.
+The component catalogue `/design-system` only existed in dev. The owner wants it as a real page in the app, also in
+production, so that whoever administers the app sees the components in the real environment (choices OV-1 to OV-9 in the spec
+[design-system](../specs/design-system.md), 2026-10-10). Later it turned out that the old `check:catalogus` only read barrel exports
+and accepted a section title as an example; exceptions masked missing examples. The owner asked (2026-10-13) to
+recognize all UI elements, index them for reuse and show them in the catalogue, without exceptions.
 
-## Besluit
+## Decision
 
-**De pagina**
+**The page**
 
-1. **In productie, achter een guard** (was 0015 punt 1). `/design-system` is een kindroute van `_app` met
-   `guard('design-system:read')`. Die permissie geldt alleen voor `admin`, dus alleen met MFA (via core). Geen uitzondering op
-   de `can()`-guard.
-2. **Alleen voorbeelddata** (was 0015 punt 2 en Gevolgen). Geen API-aanroep en geen echte data; de guard verbergt de pagina,
-   maar beschermt geen geheim, want de statische bundel is te downloaden. Echte data of API-aanroepen vragen een nieuw ADR.
-3. **Lazy chunk** (was 0015 punt 3). De pagina laadt pas bij openen, een test bewijst dat ze niet in de entry-chunk zit, het
-   bundelbudget blijft gelijk.
-4. **Plek** (was 0015 punt 4). `src/web/features/design-system/`.
-5. **In de echte AppShell, zonder uitzonderingen** (was 0015 punt 5, vervangen door 0028 punt 5). Geen demo-AppShell. AppShell
-   en de providers worden bewezen via de bestaande compositie. `CenteredCard`, `RouteError`, `NotFound` en `PageTitle` hebben
-   een `preview`-optie voor hun voorbeeld, zonder tweede main, extra h1 of wijziging van de documenttitel.
-6. **Wat dev-only blijft** (was 0015 punt 6). `/design` (prototypes) en de dev-rolwisselaar
-   (0014); `devOnlyModules()` blijft daarvoor.
+1. **In production, behind a guard** (was 0015 point 1). `/design-system` is a child route of `_app` with
+   `guard('design-system:read')`. That permission applies only to `admin`, so only with MFA (through core). No exception to
+   the `can()` guard.
+2. **Sample data only** (was 0015 point 2 and Consequences). No API call and no real data; the guard hides the page,
+   but protects no secret, because the static bundle can be downloaded. Real data or API calls need a new ADR.
+3. **Lazy chunk** (was 0015 point 3). The page loads only when opened, a test proves that it is not in the entry chunk, and the
+   bundle budget stays the same.
+4. **Place** (was 0015 point 4). `src/web/features/design-system/`.
+5. **In the real AppShell, without exceptions** (was 0015 point 5, superseded by 0028 point 5). No demo AppShell. AppShell
+   and the providers are proven through the existing composition. `CenteredCard`, `RouteError`, `NotFound` and `PageTitle` have
+   a `preview` option for their example, without a second main, an extra h1 or a change to the document title.
+6. **What stays dev-only** (was 0015 point 6). `/design` (prototypes) and the dev role switcher
+   (0014); `devOnlyModules()` stays for those.
 
-**De bronindex en de dekking**
+**The source index and the coverage**
 
-7. **Ontdekken uit de bron** (was 0028 punt 1). Componenten uit `src/core/web/ui` en `src/web/ui` worden met de bestaande
-   TypeScript-compiler ontdekt, onafhankelijk van de barrel, ook interne renderonderdelen. Publieke componenten zijn te
-   importeren via `src/web/ui/index.ts`.
-8. **Eén bron** (was 0028 punt 2). `scripts/kit/catalogus-source.ts` voedt de CLI-index en de zoekbare index in de catalogus.
-   De browser krijgt alleen compacte metadata, als Vite-transformatie (`scripts/kit/catalogus-index.ts`) van
-   `src/web/ui/component-metadata.ts`: geen virtuele import, geen uitzondering op dependency-cruiser, geen compiler of
-   scriptcode in de productiebundel. De pagina toont per component naam, tabblad, varianten en voorbeeld; bronpad en
-   importnaam zijn bouwinformatie voor wie code schrijft en staan alleen in `feiten.mjs componenten` (herzien 2026-11-03). In dev wordt de index opnieuw opgebouwd bij toevoegen, wijzigen en verwijderen.
-9. **Zoeken** (was 0028 punt 3). Via de bestaande `useListSearch()` en de gevalideerde zoekparameter `q`; geen eigen
-   state-conventie.
-10. **Renderbewijs** (was 0028 punt 4). `scripts/kit/catalogus-graph.ts` volgt lokale JSX, importaliassen, doorgegeven JSX en
-    samengestelde componenten vanuit de catalogus en haar compositie-roots. Een titel, import, commentaar of ongebruikt
-    voorbeeld bewijst niets. Elke eindige stringvariant van eigen componentprops en publieke UI-hookmethoden vraagt een
-    bereikbaar voorbeeld; dynamische waarden bewijzen niets. Interactie en toegankelijkheid blijven in unit- en e2e-tests.
-11. **Afdwingen** (was 0028 punt 6). `check:catalogus` blijft in `gate:fast`, met negatieve fixtures voor de oude gaten en de
-    nieuwe grens.
+7. **Discovery from the source** (was 0028 point 1). Components from `src/core/web/ui` and `src/web/ui` are discovered with the
+   existing TypeScript compiler, independent of the barrel, including internal render parts. Public components can be
+   imported through `src/web/ui/index.ts`.
+8. **One source** (was 0028 point 2). `scripts/kit/catalogus-source.ts` feeds the CLI index and the searchable index in the catalogue.
+   The browser gets only compact metadata, as a Vite transform (`scripts/kit/catalogus-index.ts`) of
+   `src/web/ui/component-metadata.ts`: no virtual import, no exception to dependency-cruiser, no compiler or
+   script code in the production bundle. The page shows per component the name, tab, variants and example; source path and
+   import name are build information for whoever writes code and are only in `feiten.mjs componenten` (revised 2026-11-03). In dev the index is rebuilt on add, change and delete.
+9. **Search** (was 0028 point 3). Through the existing `useListSearch()` and the validated search parameter `q`; no state
+   convention of its own.
+10. **Render evidence** (was 0028 point 4). `scripts/kit/catalogus-graph.ts` follows local JSX, import aliases, passed-down JSX and
+    composed components from the catalogue and its composition roots. A title, import, comment or unused
+    example proves nothing. Every finite string variant of own component props and public UI hook methods needs a
+    reachable example; dynamic values prove nothing. Interaction and accessibility stay in unit and e2e tests.
+11. **Enforcement** (was 0028 point 6). `check:catalogus` stays in `gate:fast`, with negative fixtures for the old gaps and the
+    new boundary.
 
-## Alternatieven
+## Alternatives
 
-- **Alleen in dev laten** (was 0015): geen nieuw risico, maar buiten de lokale omgeving niet te zien.
-- **Bestaande permissie** (`accounts:read` of `app.use`, was 0015): beweegt mee met accountbeheer, of iedere gebruiker ziet
-  een ontwikkelaarspagina.
-- **Demo-AppShell in een iframe, `preview`-variant van AppShell, of een route buiten `_app`** (was 0015): vraagt een
-  CSP-wijziging, wijzigt core voor een demo, of geeft een scherm zonder navigatie.
-- **Handmatige registratielijst, titels of imports controleren, of een uitzonderingenlijst** (was 0028): mist nieuwe
-  componenten, bewijst geen voorbeeld, of groeit tot een tweede waarheid.
-- **Een losse check naast de bestaande gate** (was 0028): versnippert de werkstraat.
-- **Bronpad en importnaam ingeklapt op de pagina houden** (2026-11-03): houdt pagina en CLI gelijk, maar de beheerder
-  ziet bouwdetails waar die niets mee doet; wie code schrijft, vraagt ze via `feiten.mjs componenten`.
+- **Keep it in dev only** (was 0015): no new risk, but it cannot be seen outside the local environment.
+- **An existing permission** (`accounts:read` or `app.use`, was 0015): moves along with account management, or every user sees
+  a developer page.
+- **Demo AppShell in an iframe, a `preview` variant of AppShell, or a route outside `_app`** (was 0015): needs a
+  CSP change, changes core for a demo, or gives a screen without navigation.
+- **A manual registration list, checking titles or imports, or an exception list** (was 0028): misses new
+  components, proves no example, or grows into a second truth.
+- **A separate check next to the existing gate** (was 0028): fragments the workflow.
+- **Keeping source path and import name collapsed on the page** (2026-11-03): keeps page and CLI equal, but the administrator
+  sees build details they have no use for; whoever writes code asks for them through `feiten.mjs componenten`.
 
-## Gevolgen
+## Consequences
 
-- `design-system:read` staat in `src/shared/permissions.ts`; de tabeltest dekt elke verboden rol en de admin zonder MFA.
-- Elke nieuwe of gewijzigde sectie van de catalogus komt in productie (was 0015).
-- Een nieuw component of een nieuwe eindige variant blokkeert CI tot export en voorbeeld compleet zijn;
-  `feiten.mjs componenten --json` en `/design-system` komen uit dezelfde bron; de pagina laat bronpad en importnaam weg,
-  zodat ze een gereedschapskist voor de beheerder is en geen naslag voor ontwikkelaars (herzien 2026-11-03; was 0028:
-  dezelfde metadata).
-- Er komt geen API-route, migratie, dependency of baseline-uitzondering bij (was 0028). Het gebruik en uitbreiden staat in
-  [de UI-catalogus gebruiken](../../design-system-catalogue.md).
+- `design-system:read` is in `src/shared/permissions.ts`; the table test covers every forbidden role and the admin without MFA.
+- Every new or changed section of the catalogue goes to production (was 0015).
+- A new component or a new finite variant blocks CI until export and example are complete;
+  `feiten.mjs componenten --json` and `/design-system` come from the same source; the page leaves out source path and import name,
+  so that it is a toolbox for the administrator and not a reference for developers (revised 2026-11-03; was 0028:
+  the same metadata).
+- No API route, migration, dependency or baseline exception is added (was 0028). Using and extending it is described in
+  [using the UI catalogue](../../design-system-catalogue.md).

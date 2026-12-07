@@ -1,101 +1,101 @@
-# 0051 — Audit log en AVG: inzage, verwijderen en bewaartermijnen
+# 0051 — Audit log and GDPR: access, deletion and retention periods
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 1 en 2, punt 7: wel een
+Revised: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 1 en 2, punt 7: wel een
 `/admin/audit`-scherm in de template, met een eigen spec (roadmap ST-22)
 
-Vervangt 0021 en 0022. Drempel: A4. Consolidatie met de correcties op 0021 en 0022 uit
-0036 punt 4–5 (eigenaarbesluit 2026-10-21, 0038 Gevolgen).
+Supersedes 0021 and 0022. Threshold: A4. Consolidation with the corrections to 0021 and 0022 from
+0036 point 4–5 (owner decision 2026-10-21, 0038 Consequences).
 
 ## Context
 
-0021 en 0022 zijn op 2026-10-11 door de agent geaccepteerd onder mandaat van de eigenaar, ter herziening; de eigenaar koos
-"zelfde besluiten, compact". 0036 punt 4 volgt uit een eigenaarbesluit van 2026-10-19, punt 5 uit wat PostgreSQL doet.
+0021 and 0022 were accepted on 2026-10-11 by the agent under the owner's mandate, subject to revision; the owner chose
+"same decisions, compact". 0036 point 4 follows from an owner decision of 2026-10-19, point 5 from what PostgreSQL does.
 
-Admin-acties lopen langs twee wegen: via security definer-functies in de transactie van `withUser()`, en via Better Auth op een
-eigen verbinding als `auth_service`. De request-log zegt niet wát er met wie gebeurde. `app_migrator` is eigenaar van elke tabel en
-lid van `app_definer`; binnen één database zonder superuser is "onwijzigbaar" nooit absoluut. Persoonsgegevens staan in
-`better_auth`, `public.user_roles`, de audit log en de mail-outbox. De template levert voor de AVG het mechanisme; de inhoud is
+Admin actions take two paths: through security definer functions in the transaction of `withUser()`, and through Better Auth on a
+separate connection as `auth_service`. The request log does not say what happened to whom. `app_migrator` owns every table and
+is a member of `app_definer`; within one database without a superuser, "immutable" is never absolute. Personal data is in
+`better_auth`, `public.user_roles`, the audit log and the mail outbox. For the GDPR the template ships the mechanism; the content is
 per app.
 
-## Besluit
+## Decision
 
 **Audit log**
 
-1. **`app.audit_log`, append-only** (was 0021 punt 1–2). RLS aan en geforceerd; tijd, `actor_id` (null = script of taak),
-   `db_role`, `action`, `target_type`, `target_id`, `request_id` en `details`. Geen foreign key naar `better_auth."user"`. Geen
-   PII buiten ID's: `details` alleen ID's en enum-waarden (zod per actie, CHECK op object en hooguit 2 KB), patronen op actie,
-   doeltype en `target_id` houden e-mail en vrije tekst eruit. Core gebruikt alleen doeltype `account`.
-2. **Schrijven in dezelfde transactie als de actie** (was 0021 punt 3). Core-acties in de database schrijft de definer-functie
-   zelf, ook voor scripts als `app_migrator`. Acties via Better Auth schrijft de route met `app.audit_account_action` (eist
-   `app.is_mfa_admin()`, vaste allowlist, doeltype `account`). App-acties gaan via `app.audit`: dwingt actor, geen `core.`-voorvoegsel,
-   geen doeltype `account`, patronen en omvang af, niet de waarheid van de inhoud; die bewaakt de route via `ctx.audit`.
-3. **`requestId` van de server, ook in de database** (was 0021 punt 4). `withUser()` zet `app.request_id`; een `X-Request-Id` van
-   de client wordt niet overgenomen.
-4. **App-acties registreren zonder core te wijzigen** (was 0021 punt 5): `defineAuditActions` in `src/shared/audit.ts`, getypt
-   `ctx.audit(action, targetId, details)`; een app-functie van `app_definer` mag ook rechtstreeks `app.audit` aanroepen. Een
-   app-actie begint nooit met `core.`.
-5. **Afgedwongen met triggers, policies en een invariant** (was 0021 punt 6, gecorrigeerd door 0036 punt 5). `update` en
-   `truncate` falen altijd. Policies exact: insert, select en delete `to app_definer` (delete alleen voor rijen ouder dan de
-   termijn) en select voor een admin met MFA; grants `insert, select, delete` aan `app_definer`, `select` aan
-   `app_authenticated`. Onder FORCE RLS filtert de delete-policy een rij binnen de termijn weg: een `delete` door `app_definer` of
-   `app_migrator` slaagt met 0 rijen; de trigger weigert alleen wie RLS omzeilt. Een rij binnen de termijn verdwijnt dus niet.
-   Erkend: `app_migrator` kan rechtstreeks invoegen of als eigenaar triggers uitzetten; daartegen een pgTAP-invariant op
-   triggers, policies en grants, review van migraties, en `db_role` in elke regel.
-6. **Termijn minstens 1 jaar** (was 0021 punt 7): een app mag verlengen; verkorten wijzigt een test en vraagt review.
-7. **Lezen** alleen voor een admin met MFA (was 0021 punt 8); namen bij het lezen, een verwijderd account toont "verwijderd
-   account". Geen scherm in de template; een later `/admin/audit` krijgt een eigen spec (was 0021 OV-6).
-8. **Buiten scope** (was 0021 punt 9): lees-acties, inloggen en mislukte pogingen, export naar externe onwijzigbare opslag.
-9. **Aanvaard gat** (was 0021 OV-7): bij uitnodigen maakt `auth_service` het account vóór de commit van de route; faalt die
-   commit, dan bestaat een account zonder rol en zonder regel.
+1. **`app.audit_log`, append-only** (was 0021 point 1–2). RLS enabled and forced; time, `actor_id` (null = script or job),
+   `db_role`, `action`, `target_type`, `target_id`, `request_id` and `details`. No foreign key to `better_auth."user"`. No
+   PII beyond IDs: `details` holds only IDs and enum values (zod per action, a CHECK on object and at most 2 KB), and patterns on action,
+   target type and `target_id` keep e-mail and free text out. Core only uses target type `account`.
+2. **Writing in the same transaction as the action** (was 0021 point 3). The definer function writes core actions in the database
+   itself, also for scripts as `app_migrator`. The route writes actions through Better Auth with `app.audit_account_action` (requires
+   `app.is_mfa_admin()`, a fixed allowlist, target type `account`). App actions go through `app.audit`: it enforces an actor, no `core.` prefix,
+   no target type `account`, patterns and size, but not the truth of the content; the route guards that through `ctx.audit`.
+3. **`requestId` from the server, also in the database** (was 0021 point 4). `withUser()` sets `app.request_id`; an `X-Request-Id` from
+   the client is not taken over.
+4. **Registering app actions without changing core** (was 0021 point 5): `defineAuditActions` in `src/shared/audit.ts`, typed
+   `ctx.audit(action, targetId, details)`; an app function of `app_definer` may also call `app.audit` directly. An
+   app action never starts with `core.`.
+5. **Enforced with triggers, policies and an invariant** (was 0021 point 6, corrected by 0036 point 5). `update` and
+   `truncate` always fail. Policies exactly: insert, select and delete `to app_definer` (delete only for rows older than the
+   retention period) and select for an admin with MFA; grants `insert, select, delete` to `app_definer`, `select` to
+   `app_authenticated`. Under FORCE RLS the delete policy filters out a row within the retention period: a `delete` by `app_definer` or
+   `app_migrator` succeeds with 0 rows; the trigger only refuses whoever bypasses RLS. So a row within the retention period does not disappear.
+   Acknowledged: `app_migrator` can insert directly or, as owner, disable triggers; against that, a pgTAP invariant on
+   triggers, policies and grants, review of migrations, and `db_role` in every row.
+6. **Retention period of at least 1 year** (was 0021 point 7): an app may extend it; shortening it changes a test and needs review.
+7. **Reading** only for an admin with MFA (was 0021 point 8); names are resolved when reading, and a deleted account shows "verwijderd
+   account". No screen in the template; a later `/admin/audit` gets its own spec (was 0021 OV-6).
+8. **Out of scope** (was 0021 point 9): read actions, logins and failed attempts, export to external immutable storage.
+9. **Accepted gap** (was 0021 OV-7): when inviting, `auth_service` creates the account before the route's commit; if that
+   commit fails, an account exists without a role and without an audit row.
 
-**AVG**
+**GDPR**
 
-10. **Inzage en overdraagbaarheid** (was 0022 punt 1 en OV-1). De gebruiker zelf vraagt `GET /api/me/export` (permissie
-    `app.use`) en krijgt in zijn eigen `withUser()` de gegevens uit core: naam, e-mail, aangemaakt, rol, actieve sessies (tijd en
-    user-agent, geen token) en de auditregels met hem als actor of doel. Core leest `better_auth` en de audit log via
-    definer-functies die alleen rijen van `app.current_user_id()` geven, met de kolom-allowlist (ADR 0014, uitgebreid met
-    `session("userId", "createdAt", "userAgent")`); het ID van een andere actor staat gemaskeerd. Een app registreert exporters
-    via `createApp({ privacy })`; een exporter filtert expliciet op eigenaar, niet alleen via RLS.
-11. **Verwijderen** (was 0022 punt 2 en OV-2). Een admin met MFA verwijdert een account met `app.delete_account(id)` in één
-    `withUser()`-transactie: niet het eigen account (`CANNOT_DELETE_SELF`), laatste-admin-lock, auditregel, de links in
-    `verification`, dan `better_auth."user"` met zijn cascades, dan de verwijderaars van de app (alleen voor data zonder foreign
-    key). Daarvoor krijgt `app_definer` `delete` op `better_auth."user"` en `better_auth.verification` en `select ("value")` op
-    `verification`. Echt verwijderen, geen anonimiseren in `better_auth` (was 0022 OV-3).
-12. **Elke verwijzing kiest** (was 0022 punt 3): een invariant eist `on delete cascade` of `set null` (op een nullable kolom) voor
-    elke foreign key naar `better_auth."user"`.
-13. **Audit log na verwijderen** (was 0022 punt 4): regels blijven met het oude ID tot hun termijn; niet herschrijven.
-14. **Bewaarcatalogus `app.retention`** (was 0022 punt 5, gecorrigeerd door 0036 punt 4). Per tabel tijdkolom, termijn (null =
-    zolang het account bestaat), opruimer (`app` of `auth`) en reden. Een invariant eist een rij voor elke tabel in `public` en
-    `app` (behalve `public.schema_migrations`). Alleen `app_definer` leest de tabel; `app_jobs` krijgt via
-    `app.retention_targets()` (klasse `job`) de tabellen die hij moet opruimen. `app.retention_cutoff(regclass)` geeft de grens
-    voor policies en triggers; `app.purge_expired` (klasse `job`) verwijdert alleen verlopen rijen van tabellen met opruimer
-    `app`. Elke tabel die hij opruimt, geeft `select` en `delete` aan `app_definer` met policies `to app_definer`, de
-    delete-policy met `using (<tijdkolom> < app.retention_cutoff('<tabel>'))`, zodat de functie niets jongers kan raken.
-    `better_auth` staat erin met opruimer `auth` ([0050](0050-achtergrondtaken-en-mail-outbox.md)); een integratietest bewijst
-    dat die rijen gelijk zijn aan `limits.ts`. Standaarden: audit log 1 jaar, mail-outbox 30 dagen, `user_roles` met het account.
-15. **Register en documentatie per app** (was 0022 punt 6–8). De template levert een sjabloon voor het verwerkingsregister; de
-    termijnen komen uit `app.retention`. Logging blijft zonder PII. Grondslag, privacyverklaring, DPIA, verwerkers, regio,
-    back-up-termijn, eigen termijnen, inactieve accounts en wie een verzoek beantwoordt, zijn per app. Alleen de functionele
-    sessiecookie; meer cookies vragen een eigen ADR.
+10. **Access and portability** (was 0022 point 1 and OV-1). The user themselves requests `GET /api/me/export` (permission
+    `app.use`) and gets, in their own `withUser()`, the data from core: name, e-mail, created, role, active sessions (time and
+    user agent, no token) and the audit rows with them as actor or target. Core reads `better_auth` and the audit log through
+    definer functions that only return rows of `app.current_user_id()`, with the column allowlist (ADR 0014, extended with
+    `session("userId", "createdAt", "userAgent")`); the ID of another actor is masked. An app registers exporters
+    through `createApp({ privacy })`; an exporter filters explicitly on owner, not only through RLS.
+11. **Deletion** (was 0022 point 2 and OV-2). An admin with MFA deletes an account with `app.delete_account(id)` in one
+    `withUser()` transaction: not their own account (`CANNOT_DELETE_SELF`), last admin lock, audit row, the links in
+    `verification`, then `better_auth."user"` with its cascades, then the app's deleters (only for data without a foreign
+    key). For that, `app_definer` gets `delete` on `better_auth."user"` and `better_auth.verification` and `select ("value")` on
+    `verification`. Real deletion, no anonymising in `better_auth` (was 0022 OV-3).
+12. **Every reference chooses** (was 0022 point 3): an invariant requires `on delete cascade` or `set null` (on a nullable column) for
+    every foreign key to `better_auth."user"`.
+13. **Audit log after deletion** (was 0022 point 4): rows stay with the old ID until their retention period ends; they are not rewritten.
+14. **Retention catalogue `app.retention`** (was 0022 point 5, corrected by 0036 point 4). Per table a time column, retention period (null =
+    as long as the account exists), cleaner (`app` or `auth`) and reason. An invariant requires a row for every table in `public` and
+    `app` (except `public.schema_migrations`). Only `app_definer` reads the table; `app_jobs` gets the tables it must clean up through
+    `app.retention_targets()` (class `job`). `app.retention_cutoff(regclass)` gives the cutoff
+    for policies and triggers; `app.purge_expired` (class `job`) only deletes expired rows of tables with cleaner
+    `app`. Every table it cleans up grants `select` and `delete` to `app_definer` with policies `to app_definer`, the
+    delete policy with `using (<tijdkolom> < app.retention_cutoff('<tabel>'))`, so that the function cannot touch anything newer.
+    `better_auth` is in it with cleaner `auth` ([0050](0050-achtergrondtaken-en-mail-outbox.md)); an integration test proves
+    that those rows are equal to `limits.ts`. Defaults: audit log 1 year, mail outbox 30 days, `user_roles` with the account.
+15. **Register and documentation per app** (was 0022 point 6–8). The template ships a template for the record of processing; the
+    retention periods come from `app.retention`. Logging stays free of PII. Legal basis, privacy statement, DPIA, processors, region,
+    backup retention period, own retention periods, inactive accounts and who answers a request are per app. Only the functional
+    session cookie; more cookies need their own ADR.
 
-## Alternatieven
+## Alternatives
 
-- **Generieke triggers op de gewijzigde tabellen** (was 0021): logt PII, kent de bedoeling niet, mist acties via `auth_service`.
-- **Alleen de request-log uitbreiden** of **op aanleiding houden** (was 0021): niet in de transactie, of elke app bouwt het opnieuw.
-- **Core-acties via `app.audit` met een uitzondering** (was 0021): dan kan elke route een core-actie schrijven.
-- **Alles per app** (was 0022): elke app vergeet een tabel; de catalogus vangt dat.
-- **De gebruiker verwijdert zelf** (was 0022 OV-2 (b)): niet gekozen; accounts ontstaan door uitnodiging.
-- **Soft delete** (was 0022): geen verwijdering in de zin van art. 17.
-- **Termijn als commentaar of in docs** (was 0022): niet af te dwingen.
-- **Verwijderen via de service als `auth_service`** (was 0022): deadlock op de laatste-admin-lock en niet atomair.
-- **`select` op `app.retention` aan `app_jobs`** (was 0036): `app_jobs` houdt dan een tabelrecht.
+- **Generic triggers on the changed tables** (was 0021): logs PII, does not know the intent, misses actions through `auth_service`.
+- **Only extending the request log** or **leaving it until a need arises** (was 0021): not in the transaction, or every app builds it again.
+- **Core actions through `app.audit` with an exception** (was 0021): then any route can write a core action.
+- **Everything per app** (was 0022): every app forgets a table; the catalogue catches that.
+- **The user deletes their own account** (was 0022 OV-2 (b)): not chosen; accounts come into being by invitation.
+- **Soft delete** (was 0022): no deletion in the sense of art. 17.
+- **Retention period as a comment or in docs** (was 0022): cannot be enforced.
+- **Deleting through the service as `auth_service`** (was 0022): deadlock on the last admin lock, and not atomic.
+- **`select` on `app.retention` for `app_jobs`** (was 0036): `app_jobs` would then keep a table permission.
 
-## Gevolgen
+## Consequences
 
-- Het generator-template voegt een rij in `app.retention` toe; elke app-tabel krijgt er een (was 0022).
-- De allowlist van `app_definer` op `better_auth` (ADR 0014, `db/tests/invarianten.sql`) groeit met
-  `session("userId", "createdAt", "userAgent")` (export), `delete` op `"user"` en `verification`, en `verification("value")`
-  (verwijderen). ADR 0010 en framework §6 noemen dat: beschermd, akkoord van de eigenaar in de PR die het bouwt (was 0022).
-- Zonder de runner van 0050 bestaat de catalogus wel, maar ruimt niets op.
+- The generator template adds a row to `app.retention`; every app table gets one (was 0022).
+- The allowlist of `app_definer` on `better_auth` (ADR 0014, `db/tests/invarianten.sql`) grows with
+  `session("userId", "createdAt", "userAgent")` (export), `delete` on `"user"` and `verification`, and `verification("value")`
+  (deletion). ADR 0010 and framework §6 name that: protected, with the owner's approval in the PR that builds it (was 0022).
+- Without the runner of 0050 the catalogue exists, but cleans up nothing.

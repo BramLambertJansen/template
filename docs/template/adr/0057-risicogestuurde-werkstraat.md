@@ -1,53 +1,53 @@
-# 0057 — Risicogestuurde werkstraat met volledige CI
+# 0057 — Risk-driven workflow with full CI
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-10-30 (#385): in punt 1 vervallen de exacte mandaten voor beschermde broncode
+Revised: 2026-10-30 (#385): in punt 1 vervallen de exacte mandaten voor beschermde broncode
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
-Herzien: 2026-11-03 (#469): gewijzigd door [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) punt 1 en 4;
+Revised: 2026-11-03 (#469): gewijzigd door [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) punt 1 en 4;
 [0069](0069-agent-merge-niet-kritiek.md) (de zin "automatische agent-merges vallen af")
-Herzien: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 10, punt 5, de GitHub App komt eerst op de template-repo, met review van code-eigenaren in de ruleset; punt 6, de veilige status in de bouw-PR vervalt als check met `check-document-status`
-Herzien: 2026-11-12 (#703): aparte tester alleen bij risicowerk en bij een lichte gedragsfix (ADR 0090 punt 3)
-Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 10, punt 5, de GitHub App komt eerst op de template-repo, met review van code-eigenaren in de ruleset; punt 6, de veilige status in de bouw-PR vervalt als check met `check-document-status`
+Revised: 2026-11-12 (#703): aparte tester alleen bij risicowerk en bij een lichte gedragsfix (ADR 0090 punt 3)
+Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 
-Wijzigt de vaste rolvolgorde uit framework §8 en [0046](0046-werkstraat-en-beslisroute.md), de organisatievoorwaarde
-uit [0039](0039-stack-provider-neutraal-en-toolchain.md) punt 8 en de activering van [0054](0054-gebouwd-in-de-bouw-pr.md).
-Drempel: A3 (lokale dubbele controles en verplichte rolwissels verminderen), A4 (bestaande besluiten aanpassen).
+Changes the fixed role order from framework §8 and [0046](0046-werkstraat-en-beslisroute.md), the organization condition
+from [0039](0039-stack-provider-neutraal-en-toolchain.md) point 8 and the activation of [0054](0054-gebouwd-in-de-bouw-pr.md).
+Threshold: A3 (reducing local double checks and mandatory role switches), A4 (adjusting existing decisions).
 
-## Aanleiding
+## Trigger
 
-De eigenaar vroeg een efficiënte werkstraat voor vooral Claude Code: een bouwer en onafhankelijke review voor gewoon
-werk, extra specialisten bij hoger risico, volledige CI op iedere PR en een afzonderlijke GitHub App op de huidige repo.
-De huidige developer-stop en pre-push starten ieder een volledige snelle gate. De lokale feitenopdracht laadde zelfs
-bij `gates` de UI-catalogus; vijf processen kostten mediaan 426 ms, tegenover 32 ms bij uitgesteld laden. Dat bewijst
-onnodig opstartwerk, geen algemene garantie voor doorlooptijd of tokenbesparing.
+The owner asked for an efficient workflow, mainly for Claude Code: a builder and independent review for ordinary
+work, extra specialists at higher risk, full CI on every PR and a separate GitHub App on the current repo.
+The current developer stop and pre-push each start a full fast gate. The local facts command even loaded
+the UI catalogue for `gates`; five processes took a median of 426 ms, against 32 ms with deferred loading. That proves
+needless startup work, not a general guarantee of lead time or token savings.
 
-## Besluit
+## Decision
 
-1. **Intake op risico.** De hoofdsessie bepaalt vóór overdracht het kleinste passende pad uit opdracht, diff en bestaande
-   gate-paden. Gewoon, omkeerbaar app-werk krijgt één bouwer die code en tests maakt, gevolgd door een onafhankelijke
-   reviewer. Een aparte tester volgt 0090 punt 3 (risicowerk), de architect 0090 punt 1. De bestaande specplicht voor
-   migraties, routes en permissies blijft gelden.
-2. **Eén lokale volledige eindcontrole.** Bestandsfeedback en gerichte lint-, type- en testcontroles blijven. Developer-stop
-   herhaalt geen volledige `gate:fast`; vóór push draait die eenmaal via de bestaande pre-push-hook. Iedere PR behoudt
-   volledige CI. Er komt geen hergebruik van een oude groene CI-status of generieke cache die tests kan overslaan.
-   Foutoplossing, bronwijzigingen en ongeldige controle-invoer vereisen opnieuw toepasselijke controles.
-3. **Context op verzoek.** Iedere rol vraagt alleen taakrelevante feiten; componenten alleen bij UI-werk. Overdracht bevat
-   doel, contract/spec, gewijzigde paden, nog open keuzes en exacte testuitslagen. Ruwe logs en afgeronde gesprekken worden
-   niet standaard opnieuw geladen. ADR's blijven vindbaar via de statusfilter.
-4. **Onafhankelijke review blijft verplicht.** De bouwer beoordeelt zijn werk niet als onafhankelijke reviewer. De reviewer
-   krijgt een schone context en alleen leesrechten. Ontbreekt die runtimefunctie, dan reviewt de eigenaar. Na inhoudelijke
-   wijzigingen wordt het verschil opnieuw beoordeeld. De hoofdsessie verzamelt het bewijs; de eigenaar merget.
-5. *(vervallen, zie 0089 punt 2)*
-6. *(vervallen, zie 0089 punt 5 en 0054 punt 3)*
-7. **Activering.** De code uit main bepaalt de actieve rechten. Een voorstelbranch of lokale test activeert niets.
+1. **Intake by risk.** Before passing the work on, the main session determines the smallest fitting path from the task, the diff and the existing
+   gate paths. Ordinary, reversible app work gets one builder who writes code and tests, followed by an independent
+   reviewer. A separate tester follows 0090 point 3 (risk work), the architect 0090 point 1. The existing spec duty for
+   migrations, routes and permissions still applies.
+2. **One local full final check.** File feedback and targeted lint, type and test checks stay. The developer stop
+   does not repeat a full `gate:fast`; before a push it runs once through the existing pre-push hook. Every PR keeps
+   full CI. There is no reuse of an old green CI status and no generic cache that can skip tests.
+   Fixing errors, source changes and invalid check input call for the applicable checks again.
+3. **Context on request.** Every role asks only for task-relevant facts; components only for UI work. What is passed on holds
+   the goal, the contract/spec, the changed paths, the choices still open and the exact test results. Raw logs and finished conversations are
+   not reloaded by default. ADRs stay findable through the status filter.
+4. **Independent review stays mandatory.** The builder does not judge his own work as the independent reviewer. The reviewer
+   gets a clean context and only read permissions. If that runtime feature is missing, the owner reviews. After substantive
+   changes the difference is reviewed again. The main session collects the evidence; the owner merges.
+5. *(withdrawn, see 0089 point 2)*
+6. *(withdrawn, see 0089 point 5 and 0054 point 3)*
+7. **Activation.** The code on main determines the active permissions. A proposal branch or a local test activates nothing.
 
-## Alternatieven en gevolgen
+## Alternatives and consequences
 
-Selectieve CI valt af: de eigenaar wil volledige CI. Een universele
-inhoudscache en extra permanente registers brengen nu meer onderhoud dan bewezen winst. Extra specialisten blijven
-beschikbaar wanneer het risico dat vraagt, zonder verplichte overdrachten voor iedere kleine wijziging.
+Selective CI is dropped: the owner wants full CI. A universal
+content cache and extra permanent registries now bring more maintenance than proven gain. Extra specialists stay
+available when the risk calls for it, without mandatory hand-offs for every small change.
 
-Vergelijk vóór en na dezelfde resource-opdracht: eigenaarvragen, rolwissels, lokale volledige gates, CI-rondes en doorlooptijd
-via de bestaande meting. Claim tokenwinst alleen met werkelijk beschikbare verbruikscijfers. Het aantal controles, negatieve
-securitygevallen en de onafhankelijke review mogen niet afnemen.
+Compare before and after the same resource task: owner questions, role switches, local full gates, CI rounds and lead time,
+through the existing metrics. Claim token gains only with consumption figures that are actually available. The number of checks, negative
+security cases and the independent review may not decrease.
