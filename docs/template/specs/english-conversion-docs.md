@@ -337,7 +337,7 @@ Deel C to E — ADRs
 - **english-conversion-docs/AC-6** — The same as AC-4 for the file list of deel E, except an ADR the test names as
   already English at the part's base (ADR 0116, D11): it gets no translated line, and its four revision lines of
   `main` at this spec keep their text byte for byte, each with the label `Revised:`. Test:
-  `test/docs/english-docs-adr-e.test.ts` (new)
+  `test/docs/english-docs-adr-e.test.ts`
 
 Deel F to N — specs
 

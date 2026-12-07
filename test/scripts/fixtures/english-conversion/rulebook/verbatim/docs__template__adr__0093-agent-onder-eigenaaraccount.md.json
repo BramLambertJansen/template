@@ -1,3 +1,6 @@
 {
-  "units": []
+  "units": [
+    "Revised: 2026-11-18: gewijzigd door [0098](0098-botgesprekken-sluiten.md) punt 4, 5 en 6, punt 6: het rolhek laat de hoofdsessie ook precies `pnpm pr:resolve <nr>` door (onder dezelfde ankertoets), dat op een PR zonder beschermd pad een beantwoord en verouderd botgesprek sluit, en weigert voor elke rol een reviewopmerking wijzigen, wissen of verbergen via `gh api` (de directe vorm; een omhulsel bij de hoofdsessie, of een interpreter of eigen script bij elke rol, ziet het niet, R-ROLE-10); de regels tegen samenvoegen, goedkeuren, labels en statussen blijven voor elke rol; verruimt en verscherpt Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg) Revised: 2026-11-24: \"het account van de eigenaar\" zijn twee accounts van dezelfde eigenaar: BramLambertJansen (privé, eigenaar van de repo) en Jan-Bramsen (werk, collaborator; daaronder werkt de agent in de cloud, proef #941); ze staan op vast GitHub-id in `leerpunt.accounts` van `.claude/gates.json`. Het aanvaarde risico geldt voor die twee en voor geen ander account (eigenaar, 24 november 2026; ADR 0101) Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision",
+    "0093 agent onder eigenaaraccount"
+  ]
 }
