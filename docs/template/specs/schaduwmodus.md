@@ -1,48 +1,49 @@
 ---
-status: goedgekeurd # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: approved # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
 namespace: schaduwmodus
 ---
 
 # Schaduwmodus met tijdgrens
 
-## Doel
+## Goal
 
-Een nieuwe controle kan maximaal 14 dagen alleen loggen. Ze staat dan in een register met een drempel die vooraf vastligt, en
-na de einddatum wordt de template rood tot het besluit (hard, aangepast of verwijderd) is gemerged (ADR 0106).
+A new check may only log for at most 14 days. It is then in a register with a threshold fixed in advance, and after the
+end date the template turns red until the decision (hard, adjusted or removed) is merged (ADR 0106).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen gebruikersrollen. Het gaat om twee checks in `pnpm ratchet` (lokaal, `gate:fast`, CI), een weigering in
-`pnpm template:release`, een meetregel en `pnpm meting --schaduw`. De hoofdsessie ziet de meldingen en neemt het besluit mee in
-een PR. Het register `.kit/schaduw.json` is beschermd (`schrijven voorReview`, besluit eigenaar). Bij de bouw is het register
-leeg (`[]`): er staat nog geen controle in schaduw.
+No user roles. It concerns two checks in `pnpm ratchet` (local, `gate:fast`, CI), a refusal in
+`pnpm template:release`, a metrics record and `pnpm meting --schaduw`. The main session sees the notices and takes the
+decision along in a PR. The register `.kit/schaduw.json` is protected (`schrijven voorReview`, owner decision). At the
+build the register is empty (`[]`): no check is in shadow yet.
 
 ## Register `.kit/schaduw.json`
 
-Een JSON-lijst, met per controle precies deze velden (een onbekend veld is een fout):
+A JSON list, with exactly these fields per check (an unknown field is an error):
 
-| Veld | Vorm |
+| Field | Shape |
 |---|---|
-| `naam` | `^[a-z][a-z0-9-]{0,63}$`, uniek; voor een check ook de sleutel `schaduw:<naam>` in de ratchet |
-| `soort` | `hook`, `check` of `lintregel`; een `check` en een `lintregel` hebben een uitvoerder `<naam>` in de map `schaduw` van de ratchet, voor een `hook` dwingt niets af dat hij draait (reviewpunt) |
-| `spec` | bestaand bestand op `.md` onder `docs/template/specs/`, al genormaliseerd: geen padsegment `.` of `..`, geen `//` en geen `/` aan het eind (toets: `path.posix.normalize(spec) === spec`; B-8) |
-| `rids` | niet-lege lijst van `^R-[A-Z]+-\d{2}$`; geen R-id uit `ALTIJD_HARD` |
+| `naam` | `^[a-z][a-z0-9-]{0,63}$`, unique; for a check also the key `schaduw:<naam>` in the ratchet |
+| `soort` | `hook`, `check` or `lintregel`; a `check` and a `lintregel` have an executor `<naam>` in the map `schaduw` of the ratchet, for a `hook` nothing enforces that it runs (review point) |
+| `spec` | existing file ending in `.md` under `docs/template/specs/`, already normalised: no path segment `.` or `..`, no `//` and no `/` at the end (test: `path.posix.normalize(spec) === spec`; B-8) |
+| `rids` | non-empty list of `^R-[A-Z]+-\d{2}$`; no R-id from `ALTIJD_HARD` |
 | `start`, `eind` | `JJJJ-MM-DD`, `start ≤ eind ≤ start + 14 dagen` |
-| `drempel` | `{ "hard": string, "aanpassen": string, "verwijderen": string }`, elk niet leeg |
-| `aangepast` | `0` of `1` |
+| `drempel` | `{ "hard": string, "aanpassen": string, "verwijderen": string }`, each non-empty |
+| `aangepast` | `0` or `1` |
 
-`ALTIJD_HARD` is een geëxporteerde constante in `scripts/kit/schaduw.mjs` (ADR 0106 punt 2) met twee delen: de voorvoegsels
-`R-AUTH-` en `R-ROL-` (rolhek, GitHub-schrijfacties en zelfladende paden; nieuwe ids vallen er vanzelf onder) en de ids
-R-WORK-09, R-CODE-03, R-TEST-02, R-TEST-03, R-TEST-04, R-DB-01, R-DB-05, R-DB-09, R-CODE-08, R-SEC-01, R-SEC-02, R-SEC-03,
-R-SEC-04, R-SEC-05, R-SEC-06, R-SEC-08, R-LAYER-08, R-CI-01, R-CI-07, R-REPO-02 en R-PRIN-04. Bij twijfel hoort een id erbij.
+`ALTIJD_HARD` is an exported constant in `scripts/kit/schaduw.mjs` (ADR 0106 point 2) with two parts: the prefixes
+`R-AUTH-` and `R-ROL-` (role gate, GitHub write actions and self-loading paths; new ids fall under it automatically) and
+the ids R-WORK-09, R-CODE-03, R-TEST-02, R-TEST-03, R-TEST-04, R-DB-01, R-DB-05, R-DB-09, R-CODE-08, R-SEC-01, R-SEC-02,
+R-SEC-03, R-SEC-04, R-SEC-05, R-SEC-06, R-SEC-08, R-LAYER-08, R-CI-01, R-CI-07, R-REPO-02 and R-PRIN-04. When in doubt,
+an id belongs in it.
 
-## Checks en meldingen (letterlijk)
+## Checks and notices (verbatim)
 
-Beide checks staan in `strikt` van `scripts/kit/ratchet.mjs`. Ze slaan zonder uitvoer over als `.claude/gates.json` geen
-`onderhoud` heeft (het veld ontbreekt: een app; `onderhoudVan` uit `rails/hooks/lib/padtabel.mjs`). Een ongeldige vorm of een
-onleesbaar bestand laat de check gooien, net als `onderhoudVan` en `isTemplate`. In een app draaien ook de uitvoerders niet.
+Both checks are in `strikt` of `scripts/kit/ratchet.mjs`. They skip without output if `.claude/gates.json` has no
+`onderhoud` (the field is missing: an app; `onderhoudVan` from `rails/hooks/lib/padtabel.mjs`). An invalid shape or an
+unreadable file makes the check throw, as do `onderhoudVan` and `isTemplate`. In an app the executors do not run either.
 
-`schaduw-register` (schema). Elke sleutel is `<naam>:<reden>`; `<naam>` is `#<index>` als het veld `naam` ongeldig is:
+`schaduw-register` (schema). Every key is `<naam>:<reden>`; `<naam>` is `#<index>` if the field `naam` is invalid:
 - `.kit/schaduw.json ontbreekt; een leeg register is []` / `.kit/schaduw.json is geen JSON-lijst`
 - `<naam>: veld <veld> ontbreekt of heeft niet de vorm uit de spec schaduwmodus` / `<naam>: onbekend veld <veld>`
 - `<naam>: staat twee keer in het register` / `<naam>: spec <pad> bestaat niet`
@@ -50,36 +51,37 @@ onleesbaar bestand laat de check gooien, net als `onderhoudVan` en `isTemplate`.
 - `<naam>: einddatum <eind> ligt meer dan 14 dagen na de start <start> (ADR 0106 punt 3)`
 - `<naam>: <R-id> moet altijd meteen hard zijn (ADR 0106 punt 2); deze controle kan niet in schaduw`
 
-Vier regels vergelijken met de registerregel van dezelfde naam op `git merge-base origin/main HEAD` (ontbreekt de basis, dan
-lokaal en in CI rood, zoals bij `ac-toets`, spec gate-basis; staat de naam niet op de basis, dan vervallen ze):
-- op de basis `aangepast: 1` en `start`, `eind` of `drempel` verschilt, of `aangepast` is lager dan op de basis:
+Four rules compare with the register entry of the same name on `git merge-base origin/main HEAD` (if the base is
+missing, red locally and in CI, as with `ac-toets`, spec gate-basis; if the name is not on the base, they do not apply):
+- on the base `aangepast: 1` and `start`, `eind` or `drempel` differs, or `aangepast` is lower than on the base:
   `<naam>: al een keer aangepast; het besluit is nu hard of verwijderd (ADR 0106 punt 6)`
-- `aangepast` van 0 naar 1 met dezelfde `drempel` (diepe vergelijking):
+- `aangepast` from 0 to 1 with the same `drempel` (deep comparison):
   `<naam>: aangepast zonder andere drempel; een aanpassing wijzigt de drempel (ADR 0106 punt 6)`
-- `drempel` anders dan op de basis (diepe vergelijking, zoals hierboven) terwijl `aangepast` op 0 bleef (B-7):
+- `drempel` different from the base (deep comparison, as above) while `aangepast` stayed at 0 (B-7):
   `<naam>: drempel anders dan op de merge-base zonder dat aangepast is opgehoogd; een aanpassing hoogt aangepast op (ADR 0106 punt 6)`
-- `eind` later dan op de basis terwijl `aangepast` op 0 bleef en `drempel` gelijk is (de regels sluiten elkaar uit; per naam
-  hooguit één melding):
+- `eind` later than on the base while `aangepast` stayed at 0 and `drempel` is equal (the rules exclude each other; per
+  name at most one notice):
   `<naam>: einddatum later dan op de merge-base zonder dat aangepast is opgehoogd; verlengen met dezelfde controle en drempel kan niet (ADR 0106 punt 5)`
 
-`schaduw-termijn`. De datum is `git log -1 --format=%cI` (de eerste tien tekens, dus de datum in de tijdzone van de committer),
-nooit de klok. `<n>` is het verschil in dagen tussen twee datums, gerekend in UTC (`Date.UTC`), niet in lokale tijd:
-- strikt, als de datum na `eind` ligt: sleutel `<naam>`, melding
+`schaduw-termijn`. The date is `git log -1 --format=%cI` (the first ten characters, so the date in the committer's time
+zone), never the clock. `<n>` is the difference in days between two dates, computed in UTC (`Date.UTC`), not in local
+time:
+- strict, if the date is after `eind`: key `<naam>`, notice
   `de schaduwperiode liep af op <eind> (commitdatum HEAD <datum>); leg het besluit voor: hard, aangepast of verwijderd (ADR 0106 punt 6)`
-- `meldingen`, als `eind − 3 ≤ datum ≤ eind`: `<naam> loopt af op <eind> (nog <n> dagen); leg vóór die datum het besluit voor`;
-  de exitcode blijft 0
-- strikt, als een `check` of `lintregel` geen uitvoerder heeft: `<naam>: geen uitvoerder <naam> in de map schaduw van de ratchet`;
-  bij een uitvoerder zonder registerregel: sleutel `schaduw:<naam>`, melding `staat niet in .kit/schaduw.json`
-- strikt, als een uitvoerder iets anders teruggeeft dan `{ treffers: string[] }` (ook `{ overgeslagen }`) of gooit:
+- `meldingen`, if `eind − 3 ≤ datum ≤ eind`: `<naam> loopt af op <eind> (nog <n> dagen); leg vóór die datum het besluit voor`;
+  the exit code stays 0
+- strict, if a `check` or `lintregel` has no executor: `<naam>: geen uitvoerder <naam> in de map schaduw van de ratchet`;
+  for an executor without a register entry: key `schaduw:<naam>`, notice `staat niet in .kit/schaduw.json`
+- strict, if an executor returns anything other than `{ treffers: string[] }` (also `{ overgeslagen }`) or throws:
   `<naam>: draaide niet volledig; een controle in schaduw draait altijd, nooit als skip (ADR 0106 punt 4)`
 
-Uitvoerders staan in een nieuwe geëxporteerde map `schaduw` in de ratchet
-(`Record<string, () => Promise<{ treffers: string[] }>>`, sleutel = `naam`). Ze draaien één keer per ratchetrun: `schaduw.mjs`
-bewaart de uitkomst per proces, en `strikt` en `meldingen` lezen dezelfde uitkomst. De ratchet krijgt twee entries in
-`meldingen`: `schaduw-termijn` (de "loopt af"-regels) en `schaduw` (per treffer de regel `<naam>: <treffer>`). Met het
-voorvoegsel van `meld()` wordt dat letterlijk `schaduw-termijn: <naam> loopt af op …` en `schaduw: <naam>: <treffer>`, nooit
-met een andere exitcode. Staat een naam twee keer in het register, dan telt voor de termijn, de meldingen en de uitvoerders
-alleen de eerste regel met die naam; `schaduw-register` meldt de dubbele naam al (B-10).
+Executors are in a new exported map `schaduw` in the ratchet
+(`Record<string, () => Promise<{ treffers: string[] }>>`, key = `naam`). They run once per ratchet run: `schaduw.mjs`
+keeps the outcome per process, and `strikt` and `meldingen` read the same outcome. The ratchet gets two entries in
+`meldingen`: `schaduw-termijn` (the "loopt af" lines) and `schaduw` (per hit the line `<naam>: <treffer>`). With the
+prefix of `meld()` that becomes literally `schaduw-termijn: <naam> loopt af op …` and `schaduw: <naam>: <treffer>`, never
+with another exit code. If a name is in the register twice, then for the period, the notices and the executors only the
+first entry with that name counts; `schaduw-register` already reports the duplicate name (B-10).
 
 `gate:fast` shows the `schaduw: <naam>: <treffer>` lines of a green ratchet, just like its `⚠ ` lines, so the hits are in
 the CI log and not only in the job summary (`waarschuwingen` in `scripts/kit/gate-fast.mjs`, AC-21). The
@@ -101,147 +103,148 @@ part order and then log order, without duplicates across all parts. It then prin
 The exit code stays 0: a shadow check is never red (ADR 0106 point 4), and an unreadable log only makes the hits unknown,
 which the output says. Red or pending CI reads no log; the red jobs are for `pnpm pr:log` (spec ci-log).
 
-De groene regel van `pnpm ratchet` noemt voortaan ook de strikte modules:
+The green line of `pnpm ratchet` from now on also names the strict modules:
 `✓ ratchet: geen nieuwe of opgeloste overtredingen (<checks>); strikt: <namen uit strikt>`.
 
-`template:release` weigert in `brengUit`, direct na `isTemplate` en vóór de eerste schrijfactie. `brengUit` gooit de tekst zonder
-voorvoegsel (dat zet de hoofdroutine al), dus op stderr staat
+`template:release` refuses in `brengUit`, directly after `isTemplate` and before the first write action. `brengUit` throws
+the text without a prefix (the main routine already adds it), so stderr shows
 `✗ template:release: .kit/schaduw.json bevat <n> controle(s) (<namen>); een app krijgt geen controle in schaduw, neem eerst het besluit (ADR 0106 punt 8)`.
-Is het register geen geldige JSON of geen lijst, dan weigert hij ook (B-9):
+If the register is not valid JSON or not a list, it refuses as well (B-9):
 `✗ template:release: .kit/schaduw.json is geen JSON-lijst; herstel het register vóór de release (ADR 0106 punt 8)`.
 
-## Meetregel en overzicht
+## Metrics record and overview
 
-`rails/hooks/lib/meting.mjs` exporteert `schaduwRegel(payload, controle, nu)`. Die geeft
-`{ t, e: "Schaduw", s, b, a, c, k }` terug, met `c` = controle (vorm van `naam`) en
-`k = sleutel(payload.tool_name, payload.tool_input, payload.cwd)` uit dezelfde payload, nooit inhoud.
-Bij een ongeldige controle geeft hij `null`. `EVENTS` blijft voor hookpayloads; een payload met `hook_event_name: "Schaduw"` geeft
-`null`. `pnpm meting --schaduw` (ook met `--json`, `--branch`) geeft per registerregel
-`schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies, eind <eind>`, met een regel van 0 als er geen treffer is. Een controle
-in de opslag die niet in het register staat, krijgt `(niet in register)` achter de regel. De bestaande tellingen veranderen
-niet. De help noemt `--schaduw`.
+`rails/hooks/lib/meting.mjs` exports `schaduwRegel(payload, controle, nu)`. It returns
+`{ t, e: "Schaduw", s, b, a, c, k }`, with `c` = check (shape of `naam`) and
+`k = sleutel(payload.tool_name, payload.tool_input, payload.cwd)` from the same payload, never content.
+For an invalid check it returns `null`. `EVENTS` stays for hook payloads; a payload with `hook_event_name: "Schaduw"` returns
+`null`. `pnpm meting --schaduw` (also with `--json`, `--branch`) gives per register entry
+`schaduw <naam>: <n> treffers, <m> sleutels, <s> sessies, eind <eind>`, with a line of 0 if there is no hit. A check in
+the store that is not in the register gets `(niet in register)` after the line. The existing counts do not change. The
+help names `--schaduw`.
 
-## Regelboek (R-DOC-10)
+## Rulebook (R-DOC-10)
 
-Nieuw onder §1:
-- **R-PRIN-13** Een nieuwe hook, check, gate of lintregel, of het nieuwe deel van een aangescherpte controle, mag eerst
-  alleen loggen als de spec dat kiest. De controle staat dan in `.kit/schaduw.json` met spec, R-id's, een einddatum van
-  hoogstens 14 dagen na de start en een drempel (hard, aanpassen, verwijderen). Treffers komen als meetregel `Schaduw` of in
-  `meldingen` met `schaduw:`, nooit als skip. `schaduw-termijn` wordt rood als de commitdatum van HEAD na de einddatum ligt.
-  Vóór die datum komt een PR met `pnpm meting --schaduw` en één uitkomst: hard, één keer aangepast (met een andere drempel) of
-  verwijderd; verlengen met dezelfde controle en drempel kan niet. Nooit in schaduw gaat wat al hard is of onder `ALTIJD_HARD`
-  valt; bij twijfel: hard. Een controle in schaduw telt niet als controle (R-PRIN-10).
-  Alleen in de template; `template:release` weigert een gevuld register (0106)
+New under §1:
+- **R-PRIN-13** A new hook, check, gate or lint rule, or the new part of a tightened check, may first only log if the spec
+  chooses that. The check is then in `.kit/schaduw.json` with spec, R-ids, an end date at most 14 days after the start
+  and a threshold (hard, aanpassen, verwijderen). Hits come as metrics record `Schaduw` or in `meldingen` with `schaduw:`,
+  never as a skip. `schaduw-termijn` turns red when the commit date of HEAD is after the end date. Before that date a PR
+  comes with `pnpm meting --schaduw` and one outcome: hard, adjusted once (with another threshold) or removed; extending
+  with the same check and threshold is not possible. What is already hard or falls under `ALTIJD_HARD` never goes into
+  shadow; when in doubt: hard. A check in shadow does not count as a check (R-PRIN-10).
+  Only in the template; `template:release` refuses a filled register (0106)
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — reden: no migration; the register is a file in `.kit/`.
+n/a — reason: no migration; the register is a file in `.kit/`.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — reden: no API route; only scripts in `scripts/kit/`.
+n/a — reason: no API route; only scripts in `scripts/kit/`.
 
-## Koppeling
+## Integration
 
-n.v.t. — reden: no external service.
+n/a — reason: no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/ac-toets.mjs` — merge-base lezen, zonder basis rood (spec gate-basis); de exports voor de ratchet en de
-  verwijzing naar `pnpm ratchet` als je hem los draait.
-- `scripts/kit/conflictmarkers.mjs` — een module in `strikt`, `{ key, message }`, geen uitzonderingslijst.
-- `scripts/kit/template-release.mjs` — `isTemplate` en `onderhoudVan`; weigeren voordat er geschreven wordt.
-- `scripts/kit/meting.mjs` — een vlag naast `--pr-tabel`, plus help en `--json`.
+- `scripts/kit/ac-toets.mjs` — reading the merge-base, red without a base (spec gate-basis); the exports for the ratchet
+  and the pointer to `pnpm ratchet` when you run it on its own.
+- `scripts/kit/conflictmarkers.mjs` — a module in `strikt`, `{ key, message }`, no exception list.
+- `scripts/kit/template-release.mjs` — `isTemplate` and `onderhoudVan`; refusing before anything is written.
+- `scripts/kit/meting.mjs` — a flag next to `--pr-tabel`, plus help and `--json`.
 
-## Hergebruik en UX
+## Reuse and UX
 
-Geen UI. De meldingen volgen `✗ <check>: <sleutel>` met een regel uitleg (ratchet) en `<check>: <melding>` (meldingen). Er komen
-geen nieuwe bibliotheken.
+No UI. The notices follow `✗ <check>: <sleutel>` with a line of explanation (ratchet) and `<check>: <melding>`
+(notices). No new libraries are added.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **schaduwmodus/AC-1** — Gegeven een template met een registerregel zonder `drempel` (en apart een zonder `eind`), wanneer `schaduw-register` draait, dan geeft hij een strikte overtreding `<naam>:veld drempel` (of `eind`). Toets: `test/rails/schaduw-register.test.ts` (nieuw)
-- **schaduwmodus/AC-2** — Gegeven `start` 2026-11-01, wanneer `eind` 2026-11-16 is, dan meldt `schaduw-register` "meer dan 14 dagen na de start", en bij `eind` 2026-11-15 niet. Toets: `test/rails/schaduw-register.test.ts` (nieuw)
-- **schaduwmodus/AC-3** — Gegeven een registerregel met `rids` `["R-AUTH-07"]` (en apart `["R-SEC-06"]`, `["R-ROLE-08"]`, `["R-ROLE-99"]`, `["R-TEST-02"]` en `["R-WORK-09"]`), wanneer `schaduw-register` draait, dan meldt hij "moet altijd meteen hard zijn" voor dat R-id; met `["R-WEB-01"]` niet. Toets: `test/rails/schaduw-register.test.ts` (nieuw)
-- **schaduwmodus/AC-4** — Gegeven `aangepast: 2`, wanneer `schaduw-register` draait, dan is hij strikt rood met "veld aangepast ontbreekt of heeft niet de vorm"; gegeven een `eind` die later ligt dan op de merge-base terwijl `aangepast` op 0 bleef, dan precies één overtreding met "verlengen met dezelfde controle en drempel kan niet". Toets: `test/rails/schaduw-register.test.ts` (nieuw)
-- **schaduwmodus/AC-15** — Gegeven op de merge-base `aangepast: 0`, wanneer HEAD `aangepast: 1` heeft met een later `eind` en dezelfde `drempel`, dan meldt `schaduw-register` "aangepast zonder andere drempel", en met een andere `drempel` niet; gegeven op de basis `aangepast: 1`, wanneer HEAD `eind` of `drempel` wijzigt, dan meldt hij "al een keer aangepast". Toets: `test/rails/schaduw-register.test.ts` (nieuw)
-- **schaduwmodus/AC-5** — Gegeven een registerregel met `eind` 2026-12-01 en HEAD met commitdatum 2026-12-02, wanneer `pnpm ratchet` draait, dan meldt `schaduw-termijn` een strikte overtreding en is de exitcode 1, ongeacht de systeemklok. Toets: `test/rails/schaduw-termijn.test.ts` (nieuw)
-- **schaduwmodus/AC-6** — Gegeven `eind` 2026-12-01 en een commitdatum van 2026-11-28, wanneer `pnpm ratchet` draait, dan staat "loopt af op 2026-12-01 (nog 3 dagen)" in de meldingen en is de exitcode 0; bij 2026-11-27 komt er geen melding. Toets: `test/rails/schaduw-termijn.test.ts` (nieuw)
-- **schaduwmodus/AC-7** — Gegeven een `check` (en apart een `lintregel`) in het register met een uitvoerder die `{ overgeslagen }` teruggeeft of gooit, of zonder uitvoerder, of een uitvoerder zonder registerregel, wanneer `schaduw-termijn` draait, dan is hij strikt rood; een `hook` zonder uitvoerder is niet rood. Toets: `test/rails/schaduw-termijn.test.ts` (nieuw)
-- **schaduwmodus/AC-8** — Gegeven een uitvoerder `a` die `{ treffers: ["x"] }` teruggeeft, wanneer de ratchet draait, dan staat precies de regel `schaduw: a: x` in de meldingen, draait de uitvoerder één keer en blijft de exitcode 0. Toets: `test/rails/schaduw-termijn.test.ts` (nieuw)
-- **schaduwmodus/AC-9** — Gegeven een app (geen `onderhoud`) met een registerregel waarvan `eind` verlopen is en een ongeldig schema, wanneer `schaduw-register` en `schaduw-termijn` draaien, dan geven ze geen overtreding en geen melding. Toets: `test/rails/schaduw-termijn.test.ts` (nieuw)
-- **schaduwmodus/AC-10** — Gegeven een template met een registerregel, wanneer `brengUit` draait, dan gooit hij de weigering uit deze spec en blijven CHANGELOG, TEMPLATE_VERSION en de fragmenten ongewijzigd; met `[]` loopt de release door. Toets: `test/scripts/template-release.test.ts`
-- **schaduwmodus/AC-11** — Gegeven een geldige controle en een Bash-invoer met argumenten, wanneer `schaduwRegel` draait, dan bevat de regel `e: "Schaduw"`, `c` en alleen het commandoprefix als `k`; een ongeldige controle of een payload met `hook_event_name: "Schaduw"` geeft `null`. Toets: `test/hooks/meting.test.ts`
-- **schaduwmodus/AC-12** — Gegeven een opslag met twee `Schaduw`-regels voor `a` en een register met `a` en `b`, wanneer `pnpm meting --schaduw` draait, dan toont hij `a` met 2 treffers en `b` met 0, en geeft `pnpm meting` zonder vlag dezelfde tellingen als zonder die regels. Toets: `test/rails/meting-schaduw.test.ts` (nieuw)
-- **schaduwmodus/AC-13** — Gewijzigd door spec english-conversion-tools (deel B zet de eerste controle in schaduw): gegeven de repo na de bouw, wanneer je `strikt` uit de ratchet importeert, dan bevat het `schaduw-register` en `schaduw-termijn`, en heeft elke regel met `soort` `check` in `.kit/schaduw.json` een uitvoerder in de map `schaduw` van de ratchet en elke uitvoerder een regel. Was: "en is `.kit/schaduw.json` `[]`". Een groene `pnpm ratchet` eindigt met een regel die na `strikt:` ook `schaduw-termijn` noemt. Toets: `test/rails/schaduw-termijn.test.ts`
-- **schaduwmodus/AC-14** — Gegeven `scripts/kit/schaduw.mjs` los gedraaid, wanneer het eindigt, dan is de exitcode 1 en noemt stderr `pnpm ratchet` en `schaduw`. Toets: `test/scripts/ratchet-modules-los.test.ts`
-- **schaduwmodus/AC-16** — Gegeven op de merge-base en op HEAD `aangepast: 0`, wanneer HEAD een andere `drempel` heeft, dan geeft `schaduw-register` precies één overtreding met "drempel anders dan op de merge-base zonder dat aangepast is opgehoogd", ook als `eind` daarbij later ligt; met dezelfde `drempel` en hetzelfde `eind` niets. Toets: `test/rails/schaduw-register.test.ts`
-- **schaduwmodus/AC-17** — Gegeven een tijdelijke repo met de bestanden `docs/template/specs/x.md`, `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` en de map `docs/template/specs/sub`, wanneer `schaduw-register` draait met `spec` `docs/template/specs/../adr/0106-schaduwmodus-met-tijdgrens.md`, `docs/template/specs/./x.md`, `docs/template/specs//x.md` of `docs/template/specs/sub`, dan meldt hij telkens `spec <pad> bestaat niet`; met `docs/template/specs/x.md` niet. Toets: `test/rails/schaduw-register.test.ts`
-- **schaduwmodus/AC-18** — Gegeven een template met `.kit/schaduw.json` `{}` (en apart de ongeldige JSON `{`), wanneer `brengUit` draait, dan gooit hij "is geen JSON-lijst" en blijven CHANGELOG, TEMPLATE_VERSION en de fragmenten ongewijzigd. Toets: `test/scripts/template-release.test.ts`
-- **schaduwmodus/AC-19** — Gegeven twee registerregels met dezelfde naam `a`, de eerste met `eind` binnen 3 dagen na de commitdatum en de tweede met een verlopen `eind`, en een uitvoerder `a` die `{ treffers: ["x"] }` teruggeeft, wanneer de ratchet draait, dan staat `schaduw-termijn: a loopt af op <eind van de eerste>` precies één keer en `schaduw: a: x` precies één keer in de meldingen, geeft `schaduw-termijn` geen "liep af"-overtreding, en meldt `schaduw-register` wel `a: staat twee keer in het register`. Toets: `test/rails/schaduw-termijn.test.ts`
-- **schaduwmodus/AC-20** — Gegeven de rol reviewer, wanneer hij `pnpm meting --schaduw` (ook met `--json` of `--branch <naam>`) draait, dan laat het rolhek het door. Toets: `test/hooks/rolhek-lezen.test.ts`
-- **schaduwmodus/AC-21** — Given a green ratchet whose output holds the line `schaduw: <naam>: <treffer>`, when `gate:fast` reports, then that line appears once, before the list, the gate stays green, and other notices of the green gate (including `schaduw-termijn: …`) stay out; a red ratchet shows the line once, in its own output. Toets: `test/rails/gate-fast-waarschuwing.test.ts`
-- **schaduwmodus/AC-22** — Given green CI on the head SHA with the parts `gate:fast (test-1)` (log with `schaduw: a: x` and `schaduw: b: y`), `gate:fast (checks)` (two runs, the one with the highest id with a log holding a timestamp, a BOM and twice `schaduw: a: x`) and two `gate:fast (test-2)` runs, one on another SHA and one from another app, when `pnpm pr:verify <nr>` runs, then it reads only the logs of the latest `checks` run and of `test-1`, prints after the check lines `schaduw: a: x` once and then `schaduw: b: y`, and exits 0; without hits it prints `No shadow hits in the gate:fast log.`, without a part `Shadow hits unknown: no gate:fast part on <sha>.`, and with one unreadable log first the hits of the other part, then `Shadow hits unknown: the log of <job> is not readable.` and no `No shadow hits` line, each with exit code 0; with red or pending CI it reads no log. Toets: `test/scripts/pr-verify-shadow.test.ts`
+- **schaduwmodus/AC-1** — Given a template with a register entry without `drempel` (and separately one without `eind`), when `schaduw-register` runs, then it gives a strict violation `<naam>:veld drempel` (or `eind`). Test: `test/rails/schaduw-register.test.ts`
+- **schaduwmodus/AC-2** — Given `start` 2026-11-01, when `eind` is 2026-11-16, then `schaduw-register` reports "meer dan 14 dagen na de start", and with `eind` 2026-11-15 it does not. Test: `test/rails/schaduw-register.test.ts`
+- **schaduwmodus/AC-3** — Given a register entry with `rids` `["R-AUTH-07"]` (and separately `["R-SEC-06"]`, `["R-ROLE-08"]`, `["R-ROLE-99"]`, `["R-TEST-02"]` and `["R-WORK-09"]`), when `schaduw-register` runs, then it reports "moet altijd meteen hard zijn" for that R-id; with `["R-WEB-01"]` it does not. Test: `test/rails/schaduw-register.test.ts`
+- **schaduwmodus/AC-4** — Given `aangepast: 2`, when `schaduw-register` runs, then it is strictly red with "veld aangepast ontbreekt of heeft niet de vorm"; given an `eind` later than on the merge-base while `aangepast` stayed at 0, then exactly one violation with "verlengen met dezelfde controle en drempel kan niet". Test: `test/rails/schaduw-register.test.ts`
+- **schaduwmodus/AC-15** — Given `aangepast: 0` on the merge-base, when HEAD has `aangepast: 1` with a later `eind` and the same `drempel`, then `schaduw-register` reports "aangepast zonder andere drempel", and with a different `drempel` it does not; given `aangepast: 1` on the base, when HEAD changes `eind` or `drempel`, then it reports "al een keer aangepast". Test: `test/rails/schaduw-register.test.ts`
+- **schaduwmodus/AC-5** — Given a register entry with `eind` 2026-12-01 and HEAD with commit date 2026-12-02, when `pnpm ratchet` runs, then `schaduw-termijn` reports a strict violation and the exit code is 1, regardless of the system clock. Test: `test/rails/schaduw-termijn.test.ts`
+- **schaduwmodus/AC-6** — Given `eind` 2026-12-01 and a commit date of 2026-11-28, when `pnpm ratchet` runs, then "loopt af op 2026-12-01 (nog 3 dagen)" is in the notices and the exit code is 0; with 2026-11-27 there is no notice. Test: `test/rails/schaduw-termijn.test.ts`
+- **schaduwmodus/AC-7** — Given a `check` (and separately a `lintregel`) in the register with an executor that returns `{ overgeslagen }` or throws, or without an executor, or an executor without a register entry, when `schaduw-termijn` runs, then it is strictly red; a `hook` without an executor is not red. Test: `test/rails/schaduw-termijn.test.ts`
+- **schaduwmodus/AC-8** — Given an executor `a` that returns `{ treffers: ["x"] }`, when the ratchet runs, then exactly the line `schaduw: a: x` is in the notices, the executor runs once and the exit code stays 0. Test: `test/rails/schaduw-termijn.test.ts`
+- **schaduwmodus/AC-9** — Given an app (no `onderhoud`) with a register entry whose `eind` has expired and an invalid schema, when `schaduw-register` and `schaduw-termijn` run, then they give no violation and no notice. Test: `test/rails/schaduw-termijn.test.ts`
+- **schaduwmodus/AC-10** — Given a template with a register entry, when `brengUit` runs, then it throws the refusal from this spec and CHANGELOG, TEMPLATE_VERSION and the fragments stay unchanged; with `[]` the release goes through. Test: `test/scripts/template-release.test.ts`
+- **schaduwmodus/AC-11** — Given a valid check and a Bash input with arguments, when `schaduwRegel` runs, then the record contains `e: "Schaduw"`, `c` and only the command prefix as `k`; an invalid check or a payload with `hook_event_name: "Schaduw"` returns `null`. Test: `test/hooks/meting.test.ts`
+- **schaduwmodus/AC-12** — Given a store with two `Schaduw` records for `a` and a register with `a` and `b`, when `pnpm meting --schaduw` runs, then it shows `a` with 2 hits and `b` with 0, and `pnpm meting` without a flag gives the same counts as without those records. Test: `test/rails/meting-schaduw.test.ts`
+- **schaduwmodus/AC-13** — Changed by spec english-conversion-tools (part B puts the first check in shadow): given the repo after the build, when you import `strikt` from the ratchet, then it contains `schaduw-register` and `schaduw-termijn`, and every entry with `soort` `check` in `.kit/schaduw.json` has an executor in the map `schaduw` of the ratchet and every executor an entry. Was: "en is `.kit/schaduw.json` `[]`". A green `pnpm ratchet` ends with a line that after `strikt:` also names `schaduw-termijn`. Test: `test/rails/schaduw-termijn.test.ts`
+- **schaduwmodus/AC-14** — Given `scripts/kit/schaduw.mjs` run on its own, when it ends, then the exit code is 1 and stderr names `pnpm ratchet` and `schaduw`. Test: `test/scripts/ratchet-modules-los.test.ts`
+- **schaduwmodus/AC-16** — Given `aangepast: 0` on the merge-base and on HEAD, when HEAD has a different `drempel`, then `schaduw-register` gives exactly one violation with "drempel anders dan op de merge-base zonder dat aangepast is opgehoogd", also if `eind` is later as well; with the same `drempel` and the same `eind` nothing. Test: `test/rails/schaduw-register.test.ts`
+- **schaduwmodus/AC-17** — Given a temporary repo with the files `docs/template/specs/x.md`, `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` and the folder `docs/template/specs/sub`, when `schaduw-register` runs with `spec` `docs/template/specs/../adr/0106-schaduwmodus-met-tijdgrens.md`, `docs/template/specs/./x.md`, `docs/template/specs//x.md` or `docs/template/specs/sub`, then it reports `spec <pad> bestaat niet` each time; with `docs/template/specs/x.md` it does not. Test: `test/rails/schaduw-register.test.ts`
+- **schaduwmodus/AC-18** — Given a template with `.kit/schaduw.json` `{}` (and separately the invalid JSON `{`), when `brengUit` runs, then it throws "is geen JSON-lijst" and CHANGELOG, TEMPLATE_VERSION and the fragments stay unchanged. Test: `test/scripts/template-release.test.ts`
+- **schaduwmodus/AC-19** — Given two register entries with the same name `a`, the first with `eind` within 3 days after the commit date and the second with an expired `eind`, and an executor `a` that returns `{ treffers: ["x"] }`, when the ratchet runs, then `schaduw-termijn: a loopt af op <eind van de eerste>` is in the notices exactly once and `schaduw: a: x` exactly once, `schaduw-termijn` gives no "liep af" violation, and `schaduw-register` does report `a: staat twee keer in het register`. Test: `test/rails/schaduw-termijn.test.ts`
+- **schaduwmodus/AC-20** — Given the role reviewer, when it runs `pnpm meting --schaduw` (also with `--json` or `--branch <naam>`), then the role gate lets it through. Test: `test/hooks/rolhek-lezen.test.ts`
+- **schaduwmodus/AC-21** — Given a green ratchet whose output holds the line `schaduw: <naam>: <treffer>`, when `gate:fast` reports, then that line appears once, before the list, the gate stays green, and other notices of the green gate (including `schaduw-termijn: …`) stay out; a red ratchet shows the line once, in its own output. Test: `test/rails/gate-fast-waarschuwing.test.ts`
+- **schaduwmodus/AC-22** — Given green CI on the head SHA with the parts `gate:fast (test-1)` (log with `schaduw: a: x` and `schaduw: b: y`), `gate:fast (checks)` (two runs, the one with the highest id with a log holding a timestamp, a BOM and twice `schaduw: a: x`) and two `gate:fast (test-2)` runs, one on another SHA and one from another app, when `pnpm pr:verify <nr>` runs, then it reads only the logs of the latest `checks` run and of `test-1`, prints after the check lines `schaduw: a: x` once and then `schaduw: b: y`, and exits 0; without hits it prints `No shadow hits in the gate:fast log.`, without a part `Shadow hits unknown: no gate:fast part on <sha>.`, and with one unreadable log first the hits of the other part, then `Shadow hits unknown: the log of <job> is not readable.` and no `No shadow hits` line, each with exit code 0; with red or pending CI it reads no log. Test: `test/scripts/pr-verify-shadow.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag |
+| Situation | Behaviour |
 |---|---|
-| `eind` is de commitdatum zelf | melding "nog 0 dagen", exit 0 |
-| `.claude/gates.json` onleesbaar of ongeldig | de check gooit (net als `isTemplate`), dus geen stil groen |
-| `.claude/gates.json` ontbreekt | telt als app en slaat over, net als `check-docs` |
-| HEAD zonder commit (lege repo) | strikt rood: `schaduw-termijn: geen commitdatum van HEAD` |
-| `spec` wijst naar `docs/specs/` | schemafout: het register geldt alleen in de template |
-| PR-CI met de merge-commit van GitHub als HEAD | de datum is die van die merge-commit en schuift mee met elke run; een rerun na `eind` wordt rood zonder nieuwe commit. "Dezelfde commit, dezelfde uitslag" geldt lokaal en op `main` |
-| regel verwijderd en later onder dezelfde naam terug, of hernoemd met een later `eind` | de check ziet alleen de merge-base en meldt niets; de reviewer toetst het (aanvaard) |
+| `eind` is the commit date itself | notice "nog 0 dagen", exit 0 |
+| `.claude/gates.json` unreadable or invalid | the check throws (as `isTemplate` does), so no silent green |
+| `.claude/gates.json` missing | counts as an app and skips, as `check-docs` does |
+| HEAD without a commit (empty repo) | strictly red: `schaduw-termijn: geen commitdatum van HEAD` |
+| `spec` points to `docs/specs/` | schema error: the register applies only in the template |
+| PR CI with GitHub's merge commit as HEAD | the date is that of that merge commit and moves along with every run; a rerun after `eind` turns red without a new commit. "Same commit, same result" holds locally and on `main` |
+| entry removed and later back under the same name, or renamed with a later `eind` | the check sees only the merge-base and reports nothing; the reviewer checks it (accepted) |
 | `pr:verify` after green CI without a `gate:fast` part on the head SHA | `Shadow hits unknown: no gate:fast part on <sha>.`, exit 0 (AC-22) |
 | a part log is unreadable or expired (GitHub keeps logs for a limited time) | `Shadow hits unknown: the log of <job> is not readable.`, the other parts still print, exit 0 (AC-22) |
 | a part was re-run on the same SHA | only the completed run with the highest id counts (AC-22) |
 
-## Raakt ook
+## Also affects
 
-`scripts/kit/schaduw.mjs` (nieuw), `.kit/schaduw.json` (nieuw, `[]`), `scripts/kit/ratchet.mjs` (strikt, schaduw, meldingen, groene
-regel en kopcommentaar), `scripts/kit/gates.mjs` (beschrijving van `ratchet`), `scripts/kit/template-release.mjs`,
-`rails/hooks/lib/meting.mjs`, `scripts/kit/meting.mjs` (vlag en help), `docs/framework.md` (R-PRIN-13), een changelogfragment
-en de docs die de ratchetkanalen en `pnpm meting` beschrijven. `check:migrations`, `check:secdef`, `test:db`,
-`test/security/resources.ts` en permissietests worden niet geraakt: er is geen database, route of permissie.
+`scripts/kit/schaduw.mjs` (new), `.kit/schaduw.json` (new, `[]`), `scripts/kit/ratchet.mjs` (strict, shadow, notices,
+green line and header comment), `scripts/kit/gates.mjs` (description of `ratchet`), `scripts/kit/template-release.mjs`,
+`rails/hooks/lib/meting.mjs`, `scripts/kit/meting.mjs` (flag and help), `docs/framework.md` (R-PRIN-13), a changelog
+fragment and the docs that describe the ratchet channels and `pnpm meting`. `check:migrations`, `check:secdef`,
+`test:db`, `test/security/resources.ts` and permission tests are not touched: there is no database, route or permission.
 
 B-13 (AC-22) touches `scripts/kit/pr-verify.mjs` (the shadow lines after green CI), `scripts/kit/github-evidence.mjs` (a
 job log as text via `gh api`), `.kit/parser-keywords.json` (the literal `schaduw: ` for `pr-verify.mjs`),
 `docs/operations/agent-doorloop.md` ("Finishing the PR and statuses") and a changelog fragment. No change to the role gate,
 `.claude/settings.json` or a flag: `pnpm pr:verify *` already runs outside the sandbox and keeps its arguments.
 
-## Buiten scope
+## Out of scope
 
-Een concrete controle in schaduw zetten. Een gedeelde schrijfhelper voor hooks in schaduw (komt met de eerste hook in
-schaduw). Treffers van andere machines verzamelen (ADR 0106, aanvaard risico).
+Putting a concrete check in shadow. A shared write helper for hooks in shadow (comes with the first hook in shadow).
+Collecting hits from other machines (ADR 0106, accepted risk).
 
-## Testplan
+## Test plan
 
-Eerst de tests, en elke test faalt op de code van vóór de bouw (R-PRIN-04). Gebruik tijdelijke git-repo's met
-`GIT_COMMITTER_DATE` en een eigen `.claude/gates.json` met en zonder `onderhoud`, zoals `test/rails/ac-toets.test.ts`. Na de
-bouw draai je `pnpm ratchet`, dat `schaduw-termijn` in `strikt` toont; het bewijs gaat in de PR (ADR 0106, "Klaar als").
-AC-14 breidt `test/scripts/ratchet-modules-los.test.ts` uit met `schaduw` (geen verzwakking; reden in de PR, R-TEST-02).
+Tests first, and every test fails on the code from before the build (R-PRIN-04). Use temporary git repos with
+`GIT_COMMITTER_DATE` and an own `.claude/gates.json` with and without `onderhoud`, like `test/rails/ac-toets.test.ts`.
+After the build you run `pnpm ratchet`, which shows `schaduw-termijn` in `strikt`; the evidence goes in the PR (ADR 0106,
+"Done when"). AC-14 extends `test/scripts/ratchet-modules-los.test.ts` with `schaduw` (no weakening; reason in the PR,
+R-TEST-02).
 
-## Open vragen
+## Open questions
 
-n.v.t. — reden: every question is decided; see Besluiten.
+n/a — reason: every question is decided; see Decisions.
 
-## Besluiten (eigenaar, 2026-11-22)
+## Decisions (owner, 2026-11-22)
 
-- **B-1** — `ALTIJD_HARD` dekt het hele voorvoegsel `R-ROL-` plus R-TEST-02 (tests skippen of verwijderen, ook 0088 punt 3) en R-WORK-09 (permissies); R-CODE-03 blijft.
-- **B-2** — Een aanpassing wijzigt de drempel: `aangepast` van 0 naar 1 met dezelfde drempel is rood (AC-15).
-- **B-3** — De groene regel van `pnpm ratchet` noemt ook de strikte modules (AC-13).
-- **B-4** — Het veld `soort` blijft; `check` en `lintregel` eisen een uitvoerder, voor `hook` is het draaien een reviewpunt.
-- **B-5** — Skippen is elke uitkomst die niet precies `{ treffers: string[] }` is; nul treffers is geen skip.
-- **B-6** — De regel wordt R-PRIN-13, een werkstraatprincipe naast R-PRIN-09 en R-PRIN-10.
+- **B-1** — `ALTIJD_HARD` covers the whole prefix `R-ROL-` plus R-TEST-02 (skipping or deleting tests, also 0088 point 3) and R-WORK-09 (permissions); R-CODE-03 stays.
+- **B-2** — An adjustment changes the threshold: `aangepast` from 0 to 1 with the same threshold is red (AC-15).
+- **B-3** — The green line of `pnpm ratchet` also names the strict modules (AC-13).
+- **B-4** — The field `soort` stays; `check` and `lintregel` require an executor, for `hook` running it is a review point.
+- **B-5** — Skipping is every outcome that is not exactly `{ treffers: string[] }`; zero hits is not a skip.
+- **B-6** — The rule becomes R-PRIN-13, a workflow principle next to R-PRIN-09 and R-PRIN-10.
 
-## Vervolg na de bouw (#918, kleine bevindingen; eigenaar 2026-11-23: "pak de laatste openstaande dingetjes op")
+## Follow-up after the build (#918, small findings; owner 2026-11-23: "pak de laatste openstaande dingetjes op")
 
-- **B-7** — Ook met `aangepast: 0` mag de drempel niet ongemerkt veranderen: een andere drempel hoogt `aangepast` op (AC-16). Ook een tikfout herstellen kost dus de ene aanpassing; dat volgt uit ADR 0106 punt 3 (drempel vooraf).
-- **B-8** — `spec` moet al genormaliseerd zijn; `..` kan de mapcontrole niet omzeilen (AC-17).
-- **B-9** — `template:release` weigert ook een register dat geen JSON-lijst is (AC-18).
-- **B-10** — Een dubbele naam geeft geen dubbele meldingen; de eerste regel telt (AC-19).
-- **B-11** — De reviewer mag `pnpm meting --schaduw` draaien, want het besluit na de termijn vraagt die uitvoer (AC-20).
+- **B-7** — Also with `aangepast: 0` the threshold may not change unnoticed: a different threshold raises `aangepast` (AC-16). So fixing a typo also costs the one adjustment; that follows from ADR 0106 point 3 (threshold in advance).
+- **B-8** — `spec` must already be normalised; `..` cannot bypass the folder check (AC-17).
+- **B-9** — `template:release` also refuses a register that is not a JSON list (AC-18).
+- **B-10** — A duplicate name gives no duplicate notices; the first entry counts (AC-19).
+- **B-11** — The reviewer may run `pnpm meting --schaduw`, because the decision after the period needs that output (AC-20).
 - **B-12** — The shadow hits are in the CI log of `gate:fast`, not only in the job summary; agents and `pnpm pr:verify` read the log, not the summary (owner 2026-12-06, AC-21).
 - **B-13** — Shadow hits must be readable by agents: `pnpm pr:verify` prints the `schaduw: ` lines of the `gate:fast` parts on the PR head SHA after green CI, so B-12 holds without opening the log by hand; not a flag on `pnpm pr:log`, because that script reads only red jobs and the role gate allows it only as exactly `pnpm pr:log <nummer>`. The end date of the shadow period (2026-12-17) stays (owner 2026-12-07, AC-22).

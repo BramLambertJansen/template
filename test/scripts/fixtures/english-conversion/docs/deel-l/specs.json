@@ -1,0 +1,264 @@
+{
+  "specs": [
+    {
+      "name": "privacy",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": " # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-19"
+      ]
+    },
+    {
+      "name": "proza-checks",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": "",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13"
+      ]
+    },
+    {
+      "name": "rate-limit",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": " # door de agent onder mandaat van de eigenaar (2026-10-11), open vragen volgens de aanbeveling; bevestigd door de eigenaar (2026-11-23)",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ]
+    },
+    {
+      "name": "relatieve-tijd",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": "",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ]
+    },
+    {
+      "name": "release-versie",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": " # #724",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14"
+      ]
+    },
+    {
+      "name": "resource-generator",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": "",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ]
+    },
+    {
+      "name": "reviewer-opties",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": " # #428",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ]
+    },
+    {
+      "name": "roadmap-vinkjes",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": " # test/rails/check-roadmap.test.ts | voorstel | goedgekeurd | gebouwd | vervallen — alleen de eigenaar zet goedgekeurd",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18"
+      ]
+    },
+    {
+      "name": "rolhek-aanvalscorpus",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": "",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ]
+    },
+    {
+      "name": "rolhek-dicht-bij-storing",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": " # #478",
+      "mini": true,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ]
+    },
+    {
+      "name": "rolhek-leerpunten-bundel",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": "",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12"
+      ]
+    },
+    {
+      "name": "rolhek-lezen",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": " # #687",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-19",
+        "AC-20",
+        "AC-21"
+      ]
+    },
+    {
+      "name": "rolhek-vangnet-herstel",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": "",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6"
+      ]
+    },
+    {
+      "name": "rolhek-vooraf",
+      "baseStatus": "goedgekeurd",
+      "statusSuffix": "",
+      "mini": false,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6"
+      ]
+    }
+  ]
+}

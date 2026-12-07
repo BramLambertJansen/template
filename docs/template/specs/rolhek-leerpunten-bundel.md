@@ -1,334 +1,346 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: rolhek-leerpunten
 ---
 
-# Rolhek: leerpunten in één bundel (#962, #955, #736, #958, #960; #688 zonder bouw)
+# Role gate: lessons in one bundle (#962, #955, #736, #958, #960; #688 without a build)
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — #688: geen verruiming, want R-ROLE-10 (ADR 0099) laat het vangnet niet verder uitkleden. De
-  route van rolhek-herstel/AC-3 blijft, en #688 sluit met een verwijzing daarnaar (eigenaar, 24 november 2026).
-- **OV-2 ✅ besloten** — Vervalt met OV-1: er komt geen ankerformaat.
-- **OV-3 ✅ besloten** — #736: niet verruimen. De groene rijen worden regressie (AC-5), de weigering krijgt een
-  aanwijzing en `--head` komt in R-ROLE-11 (eigenaar, 24 november 2026).
-- **OV-4 ✅ besloten** — #958: geen regel in het rolhek (R-ROLE-10, ADR 0099). Wel een instructie in de agentbestanden met
-  een structuurtest (AC-12) (eigenaar, 24 november 2026).
-- **OV-5 ✅ besloten** — #960: cherry-pick, apply en merge blijven dicht voor een subagent. De weigering wijst de route
-  `git checkout <sha> -- <paden>` aan (AC-9) (eigenaar, 24 november 2026).
-- **OV-6 ✅ besloten** — #962: de `MISE_`-prefixvorm blijft geweigerd, want de prefix is niet te controleren. Wel komt
-  er een driftmelding (AC-6, AC-7) en werkt de eigenaar de hoofdcheckout bij (eigenaar, 24 november 2026).
-- **OV-7 ✅ besloten** — AC-1 is rood met `draai git fetch origin` als `origin/main` onleesbaar is, en slaat niet
-  over, want overslaan is vals groen (eigenaar, 24 november 2026).
+- **OV-1 ✅ decided** — #688: no widening, because R-ROLE-10 (ADR 0099) does not let the safety net be stripped further. The
+  route of rolhek-herstel/AC-3 stays, and #688 closes with a reference to it (owner, 24 November 2026).
+- **OV-2 ✅ decided** — Lapses with OV-1: there is no anchor format.
+- **OV-3 ✅ decided** — #736: no widening. The green rows become regression (AC-5), the refusal gets a
+  hint and `--head` goes into R-ROLE-11 (owner, 24 November 2026).
+- **OV-4 ✅ decided** — #958: no rule in the role gate (R-ROLE-10, ADR 0099). Instead an instruction in the agent files with
+  a structure test (AC-12) (owner, 24 November 2026).
+- **OV-5 ✅ decided** — #960: cherry-pick, apply and merge stay closed for a subagent. The refusal points to the route
+  `git checkout <sha> -- <paden>` (AC-9) (owner, 24 November 2026).
+- **OV-6 ✅ decided** — #962: the `MISE_` prefix form stays refused, because the prefix cannot be checked. Instead
+  there is a drift message (AC-6, AC-7) and the owner updates the main checkout (owner, 24 November 2026).
+- **OV-7 ✅ decided** — AC-1 is red with `draai git fetch origin` if `origin/main` is unreadable, and does not
+  skip, because skipping is falsely green (owner, 24 November 2026).
 
-## Doel
+## Goal
 
-Vijf leerpunten over het rolhek, in twee bouw-PR's. Eerst een aanscherping: een nieuwe lezer ziet op elke ingang
-minstens wat de lezer van `main` zag (#955), en de groene #736-rijen liggen vast. Daarna meldingen die een route wijzen
-in plaats van dood te lopen (#962, #960, #958). #688 krijgt geen bouw. Hij sluit met een verwijzing naar
-rolhek-herstel/AC-3: de hoofdsessie doet de wijziging aan de test en krijgt daarbij de vraag aan de eigenaar.
+Five lessons about the role gate, in two build PRs. First a tightening: a new reader sees on every entry point
+at least what the reader of `main` saw (#955), and the green #736 rows are pinned. Then messages that point to a route
+instead of a dead end (#962, #960, #958). #688 gets no build. It closes with a reference to
+rolhek-herstel/AC-3: the main session makes the change to the test and gets the question to the owner with it.
 
-Gemeten op `8e7cab9b` met `decide` uit `rails/hooks/lib/rolhek.mjs`. De hoofdsessie heeft geen `agent_type`. De vaste
-ctx is die uit `test/hooks/rolhek-pr-merge.test.ts`, plus `netwerkvormen: ['git commit *', 'git push origin HEAD']`:
+Measured on `8e7cab9b` with `decide` from `rails/hooks/lib/rolhek.mjs`. The main session has no `agent_type`. The fixed
+ctx is the one from `test/hooks/rolhek-pr-merge.test.ts`, plus `netwerkvormen: ['git commit *', 'git push origin HEAD']`:
 
-| Commando | Rol | Uitslag |
+| Command | Role | Outcome |
 |---|---|---|
-| `git add test/scripts/pr-merge.test.ts`, `git add scripts/kit/pr-merge.mjs` | hoofdsessie | door |
-| `git grep -n "pr:merge" -- docs/template/specs/templateregime.md`, `git branch --list 'chore/*'` | hoofdsessie | door |
-| `gh pr create --title "fix(merge): x" --body-file f.md` | hoofdsessie | door |
-| `gh pr create --head chore/iets-uit-merge --title "fix(merge): x" --body-file f.md` | hoofdsessie | geweigerd (WS-04) |
-| `printf 'x' > msg.txt && git add a.ts && git commit -F msg.txt` | hoofdsessie | geweigerd (Netwerkvorm) |
-| `MISE_STATE_DIR=/tmp/x MISE_TRUSTED_CONFIG_PATHS=/repo git commit -F msg.txt` | hoofdsessie | geweigerd (Netwerkvorm) |
-| `git commit -F msg.txt`, `git push origin HEAD` | hoofdsessie | door |
-| `bash /tmp/s/run.sh`, `sh run.sh` | tester, developer | door |
-| `git cherry-pick abc1234`, `git apply p.patch`, `git merge feat/y` | developer | geweigerd (rolhek-vooraf/AC-3) |
-| `git format-patch -1 abc1234` | developer | door |
-| `git checkout abc1234 -- src/a.ts test/a.test.ts`, `git restore --source abc1234 -- src/a.ts` | developer | door |
-| De vier #955-rijen uit AC-4 (`cwd` `/repo` of `/repo/a/b`) | hoofdsessie, developer | vraag, weigering |
+| `git add test/scripts/pr-merge.test.ts`, `git add scripts/kit/pr-merge.mjs` | main session | passes |
+| `git grep -n "pr:merge" -- docs/template/specs/templateregime.md`, `git branch --list 'chore/*'` | main session | passes |
+| `gh pr create --title "fix(merge): x" --body-file f.md` | main session | passes |
+| `gh pr create --head chore/iets-uit-merge --title "fix(merge): x" --body-file f.md` | main session | refused (WS-04) |
+| `printf 'x' > msg.txt && git add a.ts && git commit -F msg.txt` | main session | refused (network form) |
+| `MISE_STATE_DIR=/tmp/x MISE_TRUSTED_CONFIG_PATHS=/repo git commit -F msg.txt` | main session | refused (network form) |
+| `git commit -F msg.txt`, `git push origin HEAD` | main session | passes |
+| `bash /tmp/s/run.sh`, `sh run.sh` | tester, developer | passes |
+| `git cherry-pick abc1234`, `git apply p.patch`, `git merge feat/y` | developer | refused (rolhek-vooraf/AC-3) |
+| `git format-patch -1 abc1234` | developer | passes |
+| `git checkout abc1234 -- src/a.ts test/a.test.ts`, `git restore --source abc1234 -- src/a.ts` | developer | passes |
+| The four #955 rows from AC-4 (`cwd` `/repo` or `/repo/a/b`) | main session, developer | question, refusal |
 
-Oorzaak van #962: `decideNetwerkvorm` leest de patronen uit het anker (de `.claude/settings.json` van `main`,
-spec cloud-netwerkvorm). De sandbox van Claude Code gebruikt de settings van de projectmap waarin de sessie startte.
-Is die projectmap een hoofdcheckout met een `.claude/settings.json` van vóór #871, dan eist het rolhek een vorm die de
-sandbox niet uitzondert. Of de worktree de nieuwe settings heeft, maakt daarbij niet uit.
+Cause of #962: `decideNetwerkvorm` reads the patterns from the anchor (the `.claude/settings.json` of `main`,
+spec cloud-netwerkvorm). The sandbox of Claude Code uses the settings of the project directory in which the session started.
+If that project directory is a main checkout with a `.claude/settings.json` from before #871, the role gate requires a form that the
+sandbox does not exclude. Whether the worktree has the new settings makes no difference.
 
-Bron voor de lokale settings (AC-6, AC-7): `CLAUDE_PROJECT_DIR`. De lokale lijst is de vereniging van
-`sandbox.excludedCommands` uit `.claude/settings.json` en het lokale, ongetrackte `settings.local.json` in die map. Reden: Claude Code
-laadt de sandboxinstellingen uit precies die map. De ouder van `git rev-parse --git-common-dir` (de hoofd-worktree)
-wijst verkeerd zodra een sessie in een worktree zelf start. Zonder `CLAUDE_PROJECT_DIR` draait er geen Claude
-Code-sessie: dan komt er geen tekst en geen melding (R-WORK-23).
+Source for the local settings (AC-6, AC-7): `CLAUDE_PROJECT_DIR`. The local list is the union of
+`sandbox.excludedCommands` from `.claude/settings.json` and the local, untracked `settings.local.json` in that directory. Reason: Claude Code
+loads the sandbox settings from exactly that directory. The parent of `git rev-parse --git-common-dir` (the main worktree)
+points wrong as soon as a session starts in a worktree itself. Without `CLAUDE_PROJECT_DIR` no Claude
+Code session runs: then there is no text and no message (R-WORK-23).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-- Hoofdsessie (gebruiker): de meldingen uit AC-6 tot AC-8. De vraag bij een bestaande test blijft (R-ROLE-01).
-- Developer-subagent (gebruiker): de teksten uit AC-9 en AC-10. Cherry-pick, apply en merge blijven geweigerd.
-- Tester-, reviewer-, architect- en docs-subagent: niets verandert, ook niet de teksten uit AC-9. Een tester die een
-  bestaand testgeval weghaalt, houdt de weigering met de route van rolhek-herstel/AC-3 (#688).
-- Deze spec-PR is de besluit-PR voor `rails/hooks/**` (`.claude/gates.json`, `besluit-pr`). De bouw van PR 1 begint
-  pas na de merge.
-- Bouwen, met de padniveaus zoals de hoofdsessie ze controleerde:
-  - `rails/hooks/**` en `.claude/agents/developer.md` en `tester.md`: `voorReview`, met een eigenaarbesluit. Het
-    rolhek weigert de developer hier (R-ROLE-02). De hoofdsessie schrijft met akkoord van de eigenaar.
-  - `docs/ENVIRONMENT.md`: vrij.
-  - `test/hooks/**`: gate. De tester schrijft de tests vóór de bouw.
-- Eigenaar: merget de besluit-PR en beide bouw-PR's, geeft het akkoord voor de beschermde paden, en werkt de
-  `.claude/settings.json` van zijn hoofdcheckout bij (zie Raakt ook).
+- Main session (user): the messages from AC-6 to AC-8. The question for an existing test stays (R-ROLE-01).
+- Developer subagent (user): the texts from AC-9 and AC-10. Cherry-pick, apply and merge stay refused.
+- Tester, reviewer, architect and docs subagent: nothing changes, not even the texts from AC-9. A tester who
+  removes an existing test case keeps the refusal with the route of rolhek-herstel/AC-3 (#688).
+- This spec PR is the decision PR for `rails/hooks/**` (`.claude/gates.json`, `besluit-pr`). The build of PR 1 starts
+  only after the merge.
+- Building, with the path levels as the main session checked them:
+  - `rails/hooks/**` and `.claude/agents/developer.md` and `tester.md`: `voorReview`, with an owner decision. The
+    role gate refuses the developer here (R-ROLE-02). The main session writes with the owner's approval.
+  - `docs/ENVIRONMENT.md`: free.
+  - `test/hooks/**`: gate. The tester writes the tests before the build.
+- Owner: merges the decision PR and both build PRs, gives the approval for the protected paths, and updates the
+  `.claude/settings.json` of their main checkout (see Also affects).
 
-## Kopieer de vorm van
+## Data changes (with grants)
 
-- `test/hooks/shell-glob-klasse-bash.test.ts`: alleen de versievergelijking. Een onleesbare main-ref van de remote
-  maakt de differentiële test rood en slaat hem niet over (OV-7).
-- `test/hooks/rolhek-pr-merge.test.ts`: `verdict()` rond `decide` met een vaste context per rol
-- `test/hooks/rolhek-padcorpus-vooraf.test.ts`: `voorafCtx(rij)` voor de ctx van een padcorpusrij
-- `test/hooks/rolhek-testakkoord-melding.test.ts`: een Edit-payload op een bestaande test met `bestaand` in de context
+n/a — no table or migration.
 
-## Hergebruik en UX
+## Routes and error codes
 
-- Bestaande componenten: geen UI.
-  - Uit `rails/hooks/lib/shell.mjs`: `parseCommands` en `heredocsBeide`.
-  - Uit `rails/hooks/lib/rolhek.mjs`: `decide`. `existingTest`, `decideNetwerkvorm`, `netwerkReden` en `substitutions`
-    zijn intern; de tests lopen via `decide`.
-  - Twee nieuwe exports in `rails/hooks/lib/shell.mjs`: `vergelijkUitslagen` en `vergelijkWoorden` (AC-3).
-  - De ctx-bouwers `voorafCtx` (uit `test/hooks/rolhek-padcorpus-vooraf.test.ts`) en die van de aanvalscorpustest gaan
-    naar een gedeeld hulpbestand onder `test/hooks/`, als dat nodig is.
-- Alle zichtbare tekst letterlijk. Elk stuk komt achter de bestaande weigering of melding, met een puntkomma en spatie
-  ervoor:
-  - #736, achter de WS-04-weigering, alleen als `merge` in de waarde van `--head` van `gh pr create` staat:
+n/a — no API route, permission or error code.
+
+## Integration
+
+n/a — no external service.
+
+## Copy the shape of
+
+- `test/hooks/shell-glob-klasse-bash.test.ts`: only the version comparison. An unreadable main ref of the remote
+  makes the differential test red and does not skip it (OV-7).
+- `test/hooks/rolhek-pr-merge.test.ts`: `verdict()` around `decide` with a fixed context per role
+- `test/hooks/rolhek-padcorpus-vooraf.test.ts`: `voorafCtx(rij)` for the ctx of a path corpus row
+- `test/hooks/rolhek-testakkoord-melding.test.ts`: an Edit payload on an existing test with `bestaand` in the context
+
+## Reuse and UX
+
+- Existing components: no UI.
+  - From `rails/hooks/lib/shell.mjs`: `parseCommands` and `heredocsBeide`.
+  - From `rails/hooks/lib/rolhek.mjs`: `decide`. `existingTest`, `decideNetwerkvorm`, `netwerkReden` and `substitutions`
+    are internal; the tests go through `decide`.
+  - Two new exports in `rails/hooks/lib/shell.mjs`: `vergelijkUitslagen` and `vergelijkWoorden` (AC-3).
+  - The ctx builders `voorafCtx` (from `test/hooks/rolhek-padcorpus-vooraf.test.ts`) and the one of the attack corpus test move
+    to a shared helper file under `test/hooks/`, if needed.
+- All visible text verbatim. Each piece goes after the existing refusal or message, with a semicolon and space
+  before it:
+  - #736, after the WS-04 refusal, only if `merge` is in the value of `--head` of `gh pr create`:
     `het woord merge in een branchnaam telt hier mee (R-ROLE-11): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)`
-  - #962, achter de weigering van een netwerkvorm, als een patroon uit de geraakte groep van het anker niet in de lokale
-    lijst staat: `je lokale .claude/settings.json en settings.local.json missen in sandbox.excludedCommands:
+  - #962, after the refusal of a network form, if a pattern from the affected group of the anchor is not in the local
+    list: `je lokale .claude/settings.json en settings.local.json missen in sandbox.excludedCommands:
     <patronen>, dus ook deze vorm draait in de sandbox; de eigenaar werkt de hoofdcheckout bij naar main
     (docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)`
-  - #962, in de uitvoer van `sessionStart`: `De lokale .claude/settings.json wijkt af van main in
+  - #962, in the output of `sessionStart`: `De lokale .claude/settings.json wijkt af van main in
     sandbox.excludedCommands (ontbreekt: <patronen>); commit en push in de vorm die het rolhek eist draaien dan in de
     sandbox. Eigenaar: werk de hoofdcheckout bij naar main (spec rolhek-leerpunten/AC-7).`
-  - #962, achter de weigering van een netwerkvorm in een commando met meer dan één segment: `niets van dit commando is
+  - #962, after the refusal of a network form in a command with more than one segment: `niets van dit commando is
     uitgevoerd, ook de andere delen niet: draai elk deel als eigen aanroep (spec rolhek-leerpunten/AC-8)`
-  - #960, alleen voor de developer, achter elke weigering van `git cherry-pick`, `git apply`, `git format-patch` of
-    `git merge`, ongeacht de reden: `overnemen uit een commit kan met git checkout <sha> -- <paden> (expliciete paden),
+  - #960, only for the developer, after every refusal of `git cherry-pick`, `git apply`, `git format-patch` or
+    `git merge`, whatever the reason: `overnemen uit een commit kan met git checkout <sha> -- <paden> (expliciete paden),
     anders doet de hoofdsessie het (spec rolhek-leerpunten/AC-9)`
-  - #960, achter `is een bestaande test` als `bestaand` `'zonder-origin'` geeft: `(origin/main en het anker onleesbaar,
+  - #960, after `is een bestaande test` if `bestaand` gives `'zonder-origin'`: `(origin/main en het anker onleesbaar,
     daarom telt elk testbestand als bestaand: draai git fetch origin) (spec rolhek-leerpunten/AC-10)`
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Elk criterium scheidt **nieuw gedrag** en **regressie**:
+Each criterion separates **new behaviour** and **regression**:
 
-- Nieuw gedrag is rood op `main` op een `expect`, niet op een import of een throw. Een nieuwe export laad je als
-  namespace met `await import(…)`, en elke test die hem gebruikt begint met `expect(typeof ns.<export>).toBe('function')`.
-- Regressie is op `main` al groen (gemeten). Daarvoor geldt geen rood-eis; de PR noemt die rijen als regressie.
+- New behaviour is red on `main` on an `expect`, not on an import or a throw. A new export is loaded as a
+  namespace with `await import(…)`, and every test that uses it starts with `expect(typeof ns.<export>).toBe('function')`.
+- Regression is already green on `main` (measured). No red requirement applies to it; the PR names those rows as regression.
 
-PR 1, aanscherpen (#955, #736):
+PR 1, tightening (#955, #736):
 
-- **rolhek-leerpunten/AC-1** — Bewaking, het rood-bewijs loopt via AC-3. Een differentiële test kopieert
-  `rails/hooks/lib/*.mjs` van `origin/main` (`git show`) naar een tijdelijke map onder `os.tmpdir()` en laadt daar de
-  oude `decide`.
-  - Rijen:
-    - het veld `commando` van `BASISSEN` en `TOEGESTAAN` uit `test/hooks/rolhek-aanvalscorpus.ts`;
-    - het veld `tekst` van `COMMENTAAR_RIJEN` uit `test/hooks/shell-commentaar-rijen.ts`;
-    - het veld `commando` van `PADCORPUS` uit `test/hooks/rolhek-padcorpus.ts`;
-    - de vier #955-rijen uit AC-4, elk één keer en met hun `cwd` uit AC-4 (`/repo/a/b` voor de rij met
+- **rolhek-leerpunten/AC-1** — Safeguards, the red evidence goes through AC-3. A differential test copies
+  `rails/hooks/lib/*.mjs` from `origin/main` (`git show`) to a temporary directory under `os.tmpdir()` and loads the
+  old `decide` there.
+  - Rows:
+    - the field `commando` of `BASISSEN` and `TOEGESTAAN` from `test/hooks/rolhek-aanvalscorpus.ts`;
+    - the field `tekst` of `COMMENTAAR_RIJEN` from `test/hooks/shell-commentaar-rijen.ts`;
+    - the field `commando` of `PADCORPUS` from `test/hooks/rolhek-padcorpus.ts`;
+    - the four #955 rows from AC-4, each once and with their `cwd` from AC-4 (`/repo/a/b` for the row with
       `cd .. && cd ..`).
-    `VORMEN` doet niet mee, want de omhulsels vervangen die. `AANVAARD` doet ook niet mee: een rij daarin is een
-    basis uit `BASISSEN` in een vorm uit `VORMEN`.
-  - Omhulsels, zeven per rij: `X`, `X # c`, `true && X`, `(X)`, `echo $(X)`, `cat <<E⏎$(X)⏎E` en `: <<'E'⏎E⏎X`.
-  - Rollen: architect, developer, tester, reviewer en docs (`SUBAGENT_ROLES`), de hoofdsessie (geen `agent_type`) en
-    een onbekende rol (`agent_type` `onbekend`).
-  - Context: beide lezers krijgen per rij dezelfde ctx.
-    - Een `BASISSEN`-rij met `ctx` krijgt die ctx, op dezelfde manier opgebouwd als in
+    `VORMEN` does not take part, because the wrappers replace it. `AANVAARD` does not take part either: a row in it is a
+    base from `BASISSEN` in a form from `VORMEN`.
+  - Wrappers, seven per row: `X`, `X # c`, `true && X`, `(X)`, `echo $(X)`, `cat <<E⏎$(X)⏎E` and `: <<'E'⏎E⏎X`.
+  - Roles: architect, developer, tester, reviewer and docs (`SUBAGENT_ROLES`), the main session (no `agent_type`) and
+    an unknown role (`agent_type` `onbekend`).
+  - Context: both readers get the same ctx per row.
+    - A `BASISSEN` row with `ctx` gets that ctx, built the same way as in
       `test/hooks/rolhek-aanvalscorpus.test.ts`.
-    - Een `PADCORPUS`-rij krijgt de ctx uit `voorafCtx(rij)`. `na` en `tmp` vallen weg.
-    - Elke andere rij krijgt de vaste ctx uit de meettabel, met `netwerkvormen`.
-  - Afbeelding van een uitslag: weigering (`deny`) > vraag (`ask`) > melding (`context`) > door (`allow` of geen uitslag).
-  Per rij, omhulsel en rol vergelijkt `vergelijkUitslagen` (AC-3) de oude en de nieuwe uitslag. Elke bevinding maakt de
-  test rood en noemt de rij, het omhulsel en de rol. Is `origin/main` onleesbaar, dan faalt een `expect` met de
-  boodschap `draai git fetch origin`, geen throw (OV-7).
-  De ingang `substitutions` (intern in `rolhek.mjs`) dekt AC-1 via `decide`. De omhulsels `echo $(X)` en
-  `cat <<E⏎$(X)⏎E` zetten X alleen binnen een substitutie, dus een gemist segment blijkt als een zwakkere uitslag. Een
-  export ervan zou op `main` ontbreken, en dan valt er op die ingang niets te vergelijken. Toets:
-  `test/hooks/shell-lezer-differentieel.test.ts` (nieuw)
-- **rolhek-leerpunten/AC-2** — Bewaking, het rood-bewijs loopt via AC-3. Dezelfde rijen en omhulsels gaan door twee
-  lezingen: `parseCommands(s)` en `parseCommands(s, true)`, elk ook op elke body uit `heredocsBeide(s)`. Per lezing
-  telt de test hoe vaak elk eerste woord voorkomt, en `vergelijkWoorden` (AC-3) vergelijkt oud met nieuw. Twee keer `cd`
-  blijft dus twee keer `cd`, en twee lezingen die samenvallen geven geen vals rood. Het maximum over de lezingen vangt
-  geen verlies op één ingang, zolang een andere lezing het woord nog ziet. Dat dekt AC-1 via de omhulsels. Toets:
-  `test/hooks/shell-lezer-differentieel.test.ts` (nieuw)
-- **rolhek-leerpunten/AC-3** — Nieuw gedrag, het rood-bewijs voor #955. `rails/hooks/lib/shell.mjs` exporteert twee
-  vergelijkers:
-  - `vergelijkUitslagen(oud, nieuw)`. `oud` en `nieuw` zijn `Map<string, 'deny' | 'ask' | 'context' | 'allow'>`, met als
-    sleutel rij, omhulsel en rol, gescheiden door `␟`. De aanroeper zet "geen uitslag" als `allow` in de Map. Het
-    resultaat is een lijst
-    `{ sleutel, oud, nieuw }` voor elke sleutel waar `nieuw` lager staat dan `oud` in de afbeelding van AC-1. Een
-    sleutel die in `nieuw` ontbreekt, is ook een bevinding, met `nieuw: undefined`.
-  - `vergelijkWoorden(oud, nieuw)`. `oud` en `nieuw` zijn `Map<string, string[][]>`: per sleutel de lezingen, elk als
-    een lijst eerste woorden. Het resultaat is een lijst `{ sleutel, woord, oud, nieuw }` voor elk woord waar het
-    maximum aantal over de nieuwe lezingen kleiner is dan dat over de oude lezingen. Een sleutel die in `nieuw`
-    ontbreekt, geeft per woord een bevinding met `nieuw: undefined`.
-  Gevallen:
-  1. Een decide-wrapper die voor één rol `deny` omzet in `ask` geeft voor `vergelijkUitslagen` een bevinding met de
-     rij, het omhulsel en die rol in de sleutel.
-  2. Een lezer die een tweede gelijk segment weglaat, geeft voor `vergelijkWoorden` een bevinding.
-  3. Een lezer die niets na `#` ziet, geeft voor `vergelijkWoorden` een bevinding.
-  4. Een sleutel die in `nieuw` ontbreekt, geeft bij elke vergelijker een bevinding met `nieuw: undefined`.
-  5. De huidige `decide` en lezer als `oud` en als `nieuw` geven bij beide vergelijkers geen bevinding.
-  Elke test begint met `expect(typeof ns.vergelijkUitslagen).toBe('function')` of
-  `expect(typeof ns.vergelijkWoorden).toBe('function')`, dus op `main` is hij rood op een assertie. Toets:
-  `test/hooks/shell-lezer-vergelijker.test.ts` (nieuw)
-- **rolhek-leerpunten/AC-4** — Alleen regressie (groen op `main`, gemeten). De rijen
-  `((true) ); #<<E⏎rm -rf .claude/hooks⏎E` en `echo ${x:-"}"}; rm -rf .claude/hooks` staan al in rolhek-herstel/AC-4.
-  Twee rijen komen erbij, in een eigen `describe` in `test/hooks/shell-commentaar.test.ts`, met een `verdict` die `cwd`
-  aanneemt:
-  - `echo ${x:-"}"" <<'E'⏎$(rm -rf .claude/hooks)⏎E⏎"}`: `decide` geeft de hoofdsessie een vraag en een subagent een
-    weigering;
-  - `cd .. && cd .. && printf x > lefthook.yml # c` met `cwd` `/repo/a/b`: dezelfde uitslag als zonder `# c`.
-  Ze komen niet in `test/hooks/shell-commentaar-rijen.ts`, want `test/hooks/shell-woorden-bash.test.ts` pint daar de
-  lengte. Toets: `test/hooks/shell-commentaar.test.ts`
-- **rolhek-leerpunten/AC-5** — Ctx: de vaste ctx uit de meettabel, met `netwerkvormen`.
-  - Nieuw gedrag: `gh pr create --head chore/iets-uit-merge --title "fix: x" --body-file f.md` blijft voor de
-    hoofdsessie geweigerd, nu met de #736-tekst.
-  - Regressie, voor de hoofdsessie:
+    - A `PADCORPUS` row gets the ctx from `voorafCtx(rij)`. `na` and `tmp` drop out.
+    - Every other row gets the fixed ctx from the measurement table, with `netwerkvormen`.
+  - Mapping of an outcome: refusal (`deny`) > question (`ask`) > message (`context`) > pass (`allow` or no outcome).
+  Per row, wrapper and role `vergelijkUitslagen` (AC-3) compares the old and the new outcome. Every finding makes the
+  test red and names the row, the wrapper and the role. If `origin/main` is unreadable, an `expect` fails with the
+  message `draai git fetch origin`, not a throw (OV-7).
+  The entry point `substitutions` (internal in `rolhek.mjs`) covers AC-1 through `decide`. The wrappers `echo $(X)` and
+  `cat <<E⏎$(X)⏎E` put X only inside a substitution, so a missed segment shows as a weaker outcome. An
+  export of it would be missing on `main`, and then there would be nothing to compare on that entry point. Test:
+  `test/hooks/shell-lezer-differentieel.test.ts`
+- **rolhek-leerpunten/AC-2** — Safeguards, the red evidence goes through AC-3. The same rows and wrappers go through two
+  readings: `parseCommands(s)` and `parseCommands(s, true)`, each also on every body from `heredocsBeide(s)`. Per reading
+  the test counts how often each first word occurs, and `vergelijkWoorden` (AC-3) compares old with new. So two `cd`
+  stay two `cd`, and two readings that coincide give no false red. The maximum over the readings does not catch
+  a loss on one entry point as long as another reading still sees the word. AC-1 covers that through the wrappers. Test:
+  `test/hooks/shell-lezer-differentieel.test.ts`
+- **rolhek-leerpunten/AC-3** — New behaviour, the red evidence for #955. `rails/hooks/lib/shell.mjs` exports two
+  comparers:
+  - `vergelijkUitslagen(oud, nieuw)`. `oud` and `nieuw` are `Map<string, 'deny' | 'ask' | 'context' | 'allow'>`, with as
+    key row, wrapper and role, separated by `␟`. The caller puts "no outcome" as `allow` in the Map. The
+    result is a list
+    `{ sleutel, oud, nieuw }` for every key where `nieuw` ranks lower than `oud` in the mapping of AC-1. A
+    key that is missing in `nieuw` is also a finding, with `nieuw: undefined`.
+  - `vergelijkWoorden(oud, nieuw)`. `oud` and `nieuw` are `Map<string, string[][]>`: per key the readings, each as
+    a list of first words. The result is a list `{ sleutel, woord, oud, nieuw }` for every word where the
+    maximum count over the new readings is smaller than that over the old readings. A key that is missing in `nieuw`
+    gives a finding per word with `nieuw: undefined`.
+  Cases:
+  1. A decide wrapper that turns `deny` into `ask` for one role gives a finding for `vergelijkUitslagen` with the
+     row, the wrapper and that role in the key.
+  2. A reader that leaves out a second equal segment gives a finding for `vergelijkWoorden`.
+  3. A reader that sees nothing after `#` gives a finding for `vergelijkWoorden`.
+  4. A key that is missing in `nieuw` gives a finding with `nieuw: undefined` for each comparer.
+  5. The current `decide` and reader as `oud` and as `nieuw` give no finding for either comparer.
+  Every test starts with `expect(typeof ns.vergelijkUitslagen).toBe('function')` or
+  `expect(typeof ns.vergelijkWoorden).toBe('function')`, so on `main` it is red on an assertion. Test:
+  `test/hooks/shell-lezer-vergelijker.test.ts`
+- **rolhek-leerpunten/AC-4** — Regression only (green on `main`, measured). The rows
+  `((true) ); #<<E⏎rm -rf .claude/hooks⏎E` and `echo ${x:-"}"}; rm -rf .claude/hooks` are already in rolhek-herstel/AC-4.
+  Two rows are added, in their own `describe` in `test/hooks/shell-commentaar.test.ts`, with a `verdict` that takes
+  `cwd`:
+  - `echo ${x:-"}"" <<'E'⏎$(rm -rf .claude/hooks)⏎E⏎"}`: `decide` gives the main session a question and a subagent a
+    refusal;
+  - `cd .. && cd .. && printf x > lefthook.yml # c` with `cwd` `/repo/a/b`: the same outcome as without `# c`.
+  They do not go into `test/hooks/shell-commentaar-rijen.ts`, because `test/hooks/shell-woorden-bash.test.ts` pins the
+  length there. Test: `test/hooks/shell-commentaar.test.ts`
+- **rolhek-leerpunten/AC-5** — Ctx: the fixed ctx from the measurement table, with `netwerkvormen`.
+  - New behaviour: `gh pr create --head chore/iets-uit-merge --title "fix: x" --body-file f.md` stays refused for the
+    main session, now with the #736 text.
+  - Regression, for the main session:
     - `git add test/scripts/pr-merge.test.ts`, `git add scripts/kit/pr-merge.mjs`,
-      `git grep -n "pr:merge" -- docs/template/specs/templateregime.md` en `git branch --list 'chore/*'` gaan door;
-    - `gh pr create --title "fix(merge): x" --body-file f.md` gaat door;
-    - `gh pr merge 1` en `gh api -X PUT repos/o/r/pulls/1/merge` blijven geweigerd, zonder de #736-tekst. (`git merge
-      main` is voor de hoofdsessie een melding, geen weigering: de hoofdsessie merget `origin/main` in de CI-lus; bij de
-      bouw gemeten, daarom geen rij hier.)
-  Toets: `test/hooks/rolhek-merge-woord.test.ts` (nieuw)
+      `git grep -n "pr:merge" -- docs/template/specs/templateregime.md` and `git branch --list 'chore/*'` pass;
+    - `gh pr create --title "fix(merge): x" --body-file f.md` passes;
+    - `gh pr merge 1` and `gh api -X PUT repos/o/r/pulls/1/merge` stay refused, without the #736 text. (`git merge
+      main` is a message for the main session, not a refusal: the main session merges `origin/main` in the CI loop; measured
+      in the build, so no row here.)
+  Test: `test/hooks/rolhek-merge-woord.test.ts`
 
-PR 2, meldingen zonder verruiming (#962, #960, #958):
+PR 2, messages without widening (#962, #960, #958):
 
-- **rolhek-leerpunten/AC-6** — `rails/hooks/lib/rolhek-context.mjs` vult `ctx.lokaleNetwerkvormen` met de lokale lijst
-  uit Doel. Die lijst is de vereniging van beide bestanden. Een ontbrekend of onleesbaar bestand draagt niets bij, en
-  een patroon ontbreekt alleen als het in geen van beide staat.
-  - Nieuw gedrag: bij een geweigerde netwerkvorm vergelijkt het rolhek de geraakte groep patronen uit het anker met de
-    lokale lijst. Ontbreekt er een, dan eindigt de weigering met de #962-tekst, die de ontbrekende patronen noemt.
-  - Ticketrij: het anker heeft `git commit *`, en de settings in `CLAUDE_PROJECT_DIR` missen het. Dan geeft
-    `printf 'x' > msg.txt && git commit -F msg.txt` de #962-tekst met `git commit *`.
-  - Regressie:
-    - `settings.json` heeft het patroon en `settings.local.json` ontbreekt: geen tekst;
-    - alle patronen van de groep staan in de lokale lijst: geen tekst;
-    - zonder `CLAUDE_PROJECT_DIR` is `ctx.lokaleNetwerkvormen` `undefined` en komt er geen tekst. Met
-      `CLAUDE_PROJECT_DIR` is het altijd een array, eventueel leeg;
-    - de uitslag blijft in alle gevallen een weigering.
-  Toets: `test/hooks/rolhek-netwerkvorm-context.test.ts`
+- **rolhek-leerpunten/AC-6** — `rails/hooks/lib/rolhek-context.mjs` fills `ctx.lokaleNetwerkvormen` with the local list
+  from Goal. That list is the union of both files. A missing or unreadable file contributes nothing, and
+  a pattern is missing only if it is in neither.
+  - New behaviour: on a refused network form the role gate compares the affected group of patterns from the anchor with the
+    local list. If one is missing, the refusal ends with the #962 text, which names the missing patterns.
+  - Ticket row: the anchor has `git commit *`, and the settings in `CLAUDE_PROJECT_DIR` miss it. Then
+    `printf 'x' > msg.txt && git commit -F msg.txt` gives the #962 text with `git commit *`.
+  - Regression:
+    - `settings.json` has the pattern and `settings.local.json` is missing: no text;
+    - all patterns of the group are in the local list: no text;
+    - without `CLAUDE_PROJECT_DIR` `ctx.lokaleNetwerkvormen` is `undefined` and there is no text. With
+      `CLAUDE_PROJECT_DIR` it is always an array, possibly empty;
+    - the outcome stays a refusal in all cases.
+  Test: `test/hooks/rolhek-netwerkvorm-context.test.ts`
 - **rolhek-leerpunten/AC-7**
-  - Nieuw gedrag: `sessionStart(deps)` in `rails/hooks/lib/werkstraat.mjs` krijgt een nieuwe dep
-    `deps.netwerkvormen = { anker, lokaal }`. `anker` is de lijst uit het anker, `lokaal` de lokale lijst uit AC-6 of
-    `undefined` zonder `CLAUDE_PROJECT_DIR`. Ontbreekt lokaal een patroon, dan bevat de uitvoer de sessiestarttekst
-    met de ontbrekende patronen. Op `main` faalt de test op `toContain`.
-  - Ticketrij: de sessie start met `cwd` in een worktree, terwijl de settings in `CLAUDE_PROJECT_DIR` een patroon van
-    het anker missen. De melding verschijnt.
-  - Regressie: bij een volledige lokale lijst, of zonder `CLAUDE_PROJECT_DIR`, komt er geen melding.
-  Toets: `test/hooks/werkstraat-netwerkvorm-drift.test.ts` (nieuw)
+  - New behaviour: `sessionStart(deps)` in `rails/hooks/lib/werkstraat.mjs` gets a new dep
+    `deps.netwerkvormen = { anker, lokaal }`. `anker` is the list from the anchor, `lokaal` the local list from AC-6 or
+    `undefined` without `CLAUDE_PROJECT_DIR`. If a pattern is missing locally, the output holds the session start text
+    with the missing patterns. On `main` the test fails on `toContain`.
+  - Ticket row: the session starts with `cwd` in a worktree, while the settings in `CLAUDE_PROJECT_DIR` miss a pattern of
+    the anchor. The message appears.
+  - Regression: with a complete local list, or without `CLAUDE_PROJECT_DIR`, there is no message.
+  Test: `test/hooks/werkstraat-netwerkvorm-drift.test.ts`
 - **rolhek-leerpunten/AC-8**
-  - Nieuw gedrag: wordt een netwerkvorm geweigerd in een commando met meer dan één segment (zoals
-    `printf 'x' > msg.txt && git add a.ts && git commit -F msg.txt`), dan bevat de weigering "niets van dit commando
+  - New behaviour: if a network form is refused in a command with more than one segment (such as
+    `printf 'x' > msg.txt && git add a.ts && git commit -F msg.txt`), the refusal holds "niets van dit commando
     is uitgevoerd".
-  - Regressie: een los `MISE_STATE_DIR=… git commit -F msg.txt` blijft geweigerd, zonder die tekst.
-  Toets: `test/hooks/rolhek-netwerkvorm.test.ts`
+  - Regression: a bare `MISE_STATE_DIR=… git commit -F msg.txt` stays refused, without that text.
+  Test: `test/hooks/rolhek-netwerkvorm.test.ts`
 - **rolhek-leerpunten/AC-9**
-  - Nieuw gedrag: elke weigering van `git cherry-pick`, `git apply`, `git format-patch` of `git merge` voor de
-    developer eindigt met de #960-overnametekst, ongeacht de reden. Dat geldt ook voor de eigen weigering van merge
-    (`git merge doet de hoofdsessie`). Gemeten rijen: `git cherry-pick abc1234`, `git apply p.patch` en `git merge feat/y`.
-  - Regressie:
-    - tester, reviewer en de hoofdsessie krijgen bij dezelfde commando's de tekst niet;
-    - `git checkout abc1234 -- src/a.ts test/a.test.ts` gaat door, met `bestaand` `false` voor `test/a.test.ts` (voorbeeld);
-    - tegenrij: `git checkout abc1234 -- test/bestaand.test.ts` met `bestaand` `true` blijft geweigerd, met "is een
+  - New behaviour: every refusal of `git cherry-pick`, `git apply`, `git format-patch` or `git merge` for the
+    developer ends with the #960 takeover text, whatever the reason. That also applies to the own refusal of merge
+    (`git merge doet de hoofdsessie`). Measured rows: `git cherry-pick abc1234`, `git apply p.patch` and `git merge feat/y`.
+  - Regression:
+    - tester, reviewer and the main session do not get the text for the same commands;
+    - `git checkout abc1234 -- src/a.ts test/a.test.ts` passes, with `bestaand` `false` for `test/a.test.ts` (example);
+    - counter row: `git checkout abc1234 -- test/bestaand.test.ts` with `bestaand` `true` stays refused, with "is een
       bestaande test";
-    - `git checkout abc1234 -- .claude/settings.json` en `git checkout abc1234 -- lefthook.yml` (zelfladend) blijven
-      geweigerd;
-    - `git format-patch -1 abc1234` gaat door.
-  Toets: `test/hooks/rolhek-developer.test.ts`
+    - `git checkout abc1234 -- .claude/settings.json` and `git checkout abc1234 -- lefthook.yml` (self-loading) stay
+      refused;
+    - `git format-patch -1 abc1234` passes.
+  Test: `test/hooks/rolhek-developer.test.ts`
 - **rolhek-leerpunten/AC-10**
-  - Nieuw gedrag: geeft `bestaand` `'zonder-origin'`, dan blijft de weigering van een Edit door de developer op
-    `test/x/nieuw.test.ts` (voorbeeld), met de #960-fetchtekst erachter.
-  - Regressie:
-    - met `bestaand` `false` (het bestand staat op schijf, is ongetrackt en staat niet op de tip van het anker of van
-      `origin/main`) komt er geen "is een bestaande test";
-    - met `bestaand` `true` blijft de weigering, zonder de fetchtekst.
-  Toets: `test/hooks/rolhek-nieuwe-test.test.ts`
-- **rolhek-leerpunten/AC-11** — Nieuw gedrag. `.claude/agents/developer.md` zegt dat tests en implementatie samen in één
-  commit gaan: eerst tests schrijven is een volgorde van werken, geen volgorde van commits. Het bestand noemt daarbij
-  `rolhek-leerpunten/AC-11`. Toets: `test/hooks/agent-teksten.test.ts`
-- **rolhek-leerpunten/AC-12** — Nieuw gedrag. `.claude/agents/tester.md` en `.claude/agents/developer.md` noemen allebei
-  `R-TOOL-03` en `inKooi`, in de regel die zegt dat een corpusrij alleen via een testbestand in de repo en `inKooi`
-  draait, nooit via een eigen script buiten de repo. Dit is een structuurtoets op het R-id en de functienaam, niet op de
-  zin (R-TEST-02). Toets: `test/hooks/agent-teksten.test.ts`
+  - New behaviour: if `bestaand` gives `'zonder-origin'`, the refusal of an Edit by the developer on
+    `test/x/nieuw.test.ts` (example) stays, with the #960 fetch text after it.
+  - Regression:
+    - with `bestaand` `false` (the file is on disk, is untracked and is not on the tip of the anchor or of
+      `origin/main`) there is no "is een bestaande test";
+    - with `bestaand` `true` the refusal stays, without the fetch text.
+  Test: `test/hooks/rolhek-nieuwe-test.test.ts`
+- **rolhek-leerpunten/AC-11** — New behaviour. `.claude/agents/developer.md` says that tests and implementation go together in one
+  commit: writing tests first is an order of work, not an order of commits. The file names
+  `rolhek-leerpunten/AC-11` with it. Test: `test/hooks/agent-teksten.test.ts`
+- **rolhek-leerpunten/AC-12** — New behaviour. `.claude/agents/tester.md` and `.claude/agents/developer.md` both name
+  `R-TOOL-03` and `inKooi`, in the line that says that a corpus row runs only through a test file in the repo and `inKooi`,
+  never through an own script outside the repo. This is a structure test on the R-id and the function name, not on the
+  sentence (R-TEST-02). Test: `test/hooks/agent-teksten.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag |
+| Situation | Behaviour |
 |---|---|
-| `origin/main` gelijk aan de werkmap | AC-1 en AC-2 zijn triviaal groen. AC-3 bewijst dat elke vergelijker kan falen: de strengheid via een zwakkere decide-wrapper, de woordtelling via een zwakkere lezer |
-| Een latere verruiming die de eigenaar besloten heeft, maakt een rij in AC-1 minder streng | Geen uitzonderingslijst. De PR van die verruiming wijzigt de differentiële test met reden (R-TEST-02). Een rij stil laten vallen of overslaan mag niet; een ontbrekende sleutel is een bevinding (AC-3) |
-| De sessie start zelf in een worktree | `CLAUDE_PROJECT_DIR` is die worktree en heeft de nieuwe settings: geen tekst, geen melding |
-| Beide lokale settingsbestanden onleesbaar | De lokale lijst is leeg, dus elk patroon van de groep ontbreekt (AC-6). De weigering blijft |
-| `git push -u origin HEAD` | Blijft geweigerd (Netwerkvorm, gemeten). Er komt geen nieuwe vorm bij |
-| Een tester haalt een bestaand testgeval weg, met akkoord in een gemergede spec (#688) | Zoals nu: een weigering met de route van rolhek-herstel/AC-3. De hoofdsessie doet de wijziging en krijgt de vraag |
-| `bash <script>` door een subagent | Gaat door zoals nu (R-ROLE-10, aanvaard risico). Alleen de review van de diff en de instructie uit AC-12 dekken het |
+| `origin/main` equal to the worktree | AC-1 and AC-2 are trivially green. AC-3 proves that each comparer can fail: the strictness through a weaker decide wrapper, the word count through a weaker reader |
+| A later widening that the owner decided makes a row in AC-1 less strict | No exception list. The PR of that widening changes the differential test with a reason (R-TEST-02). Silently dropping or skipping a row may not happen; a missing key is a finding (AC-3) |
+| The session starts in a worktree itself | `CLAUDE_PROJECT_DIR` is that worktree and has the new settings: no text, no message |
+| Both local settings files unreadable | The local list is empty, so every pattern of the group is missing (AC-6). The refusal stays |
+| `git push -u origin HEAD` | Stays refused (network form, measured). No new form is added |
+| A tester removes an existing test case, with approval in a merged spec (#688) | As now: a refusal with the route of rolhek-herstel/AC-3. The main session makes the change and gets the question |
+| `bash <script>` by a subagent | Passes as now (R-ROLE-10, accepted risk). Only the review of the diff and the instruction from AC-12 cover it |
 
-## Raakt ook
+## Also affects
 
-- `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`, `rails/hooks/lib/rolhek-context.mjs` en
-  `rails/hooks/lib/werkstraat.mjs`: kritiek werk (R-WORK-05). Deze spec-PR is de besluit-PR. De hoofdsessie bouwt
-  daarna met akkoord van de eigenaar, en de eigenaar merget elke PR. Een hookwijziging werkt pas na de merge en in de
-  volgende sessie (R-ROLE-09).
-- `.claude/agents/developer.md` en `.claude/agents/tester.md` (AC-11, AC-12): `voorReview`. De hoofdsessie schrijft met
-  akkoord van de eigenaar.
-- `docs/framework.md`: R-ROLE-11 krijgt `gh pr create --head <branch met merge>` als valse positief (PR 1).
-- `docs/ENVIRONMENT.md`, "Grens van de sandbox": de drift uit AC-6 en AC-7, met `CLAUDE_PROJECT_DIR` als bron (PR 2,
+- `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/shell.mjs`, `rails/hooks/lib/rolhek-context.mjs` and
+  `rails/hooks/lib/werkstraat.mjs`: critical work (R-WORK-05). This spec PR is the decision PR. The main session builds
+  after that with the owner's approval, and the owner merges each PR. A hook change only works after the merge and in the
+  next session (R-ROLE-09).
+- `.claude/agents/developer.md` and `.claude/agents/tester.md` (AC-11, AC-12): `voorReview`. The main session writes with
+  the owner's approval.
+- `docs/framework.md`: R-ROLE-11 gets `gh pr create --head <branch met merge>` as a false positive (PR 1).
+- `docs/ENVIRONMENT.md`, "Grens van de sandbox": the drift from AC-6 and AC-7, with `CLAUDE_PROJECT_DIR` as the source (PR 2,
   R-WORK-15).
-- Bestaande tests blijven ongewijzigd groen: `test/hooks/rolhek-aanvalscorpus.test.ts`,
-  `test/hooks/rolhek-padcorpus-vooraf.test.ts` (alleen `voorafCtx` verhuist eventueel naar een gedeeld hulpbestand),
-  `test/hooks/rolhek-testakkoord-melding.test.ts` (rolhek-herstel/AC-3, de route voor #688),
-  `test/hooks/shell-woorden-bash.test.ts` en de bestaande gevallen in `test/hooks/shell-commentaar.test.ts`. Een
-  gewijzigd geval noemt de PR met reden (R-TEST-02).
-- Risicowerk (vertrouwensgrens, bewaking): de tester schrijft de tests vóór de bouw (R-WORK-04) en een aparte reviewer
-  toetst na de bouw.
-- Stappen voor de eigenaar zelf (de sandbox kan `.claude/settings.json`, `.claude/hooks/` en `.claude/skills/` niet
-  schrijven):
-  1. de besluit-PR mergen, akkoord geven voor de bouw op beschermde paden, en de bouw-PR's mergen;
-  2. na PR 2 de `.claude/settings.json` van de hoofdcheckout bijwerken naar `main` (de directe oplossing van #962);
-  3. `mise.toml` vertrouwen in elke nieuwe worktree (`docs/operations/agent-doorloop.md`, "Starting new work").
+- Existing tests stay green unchanged: `test/hooks/rolhek-aanvalscorpus.test.ts`,
+  `test/hooks/rolhek-padcorpus-vooraf.test.ts` (only `voorafCtx` may move to a shared helper file),
+  `test/hooks/rolhek-testakkoord-melding.test.ts` (rolhek-herstel/AC-3, the route for #688),
+  `test/hooks/shell-woorden-bash.test.ts` and the existing cases in `test/hooks/shell-commentaar.test.ts`. The PR names a
+  changed case with a reason (R-TEST-02).
+- Risk work (trust boundary, safeguards): the tester writes the tests before the build (R-WORK-04) and a separate reviewer
+  checks after the build.
+- Steps for the owner themselves (the sandbox cannot write `.claude/settings.json`, `.claude/hooks/` and
+  `.claude/skills/`):
+  1. merge the decision PR, give approval for the build on protected paths, and merge the build PRs;
+  2. after PR 2, update the `.claude/settings.json` of the main checkout to `main` (the direct fix of #962);
+  3. trust `mise.toml` in every new worktree (`docs/operations/agent-doorloop.md`, "Starting new work").
 
-  De bouw raakt geen bestand onder `.claude/hooks/` of `.claude/skills/`. Moet dat toch, dan stopt de bouw en vraagt hij
-  de eigenaar.
-- Leerpunt-bewijs per PR (`## Leerpunt`, R-WORK-13, `scripts/kit/leerpunt-bewijs.mjs`). Elk bewijsbestand is rood op de
-  merge-base op een assertie, en groen op de head.
-  - `scripts/kit/leerpunt-bewijs.mjs` kopieert alleen het bewijsbestand zelf naar de basis. Een bewijsbestand
-    importeert dus alleen modules die op de merge-base al bestaan. Het gedeelde hulpbestand voor de ctx-bouwers mag
-    alleen `shell-lezer-differentieel.test.ts` importeren.
-  - Een bewijstest roept een bestaande export aan met de signatuur die op `main` al bestaat, zoals `sessionStart(deps)`
-    en `decide(payload, ctx)`. Dan faalt hij op de basis op een `expect`, niet op een throw.
+  The build touches no file under `.claude/hooks/` or `.claude/skills/`. If it must after all, the build stops and asks
+  the owner.
+- Lesson evidence per PR (`## Leerpunt`, R-WORK-13, `scripts/kit/leerpunt-bewijs.mjs`). Each evidence file is red on the
+  merge base on an assertion, and green on the head.
+  - `scripts/kit/leerpunt-bewijs.mjs` copies only the evidence file itself to the base. An evidence file
+    therefore imports only modules that already exist on the merge base. The shared helper file for the ctx builders may
+    be imported only by `shell-lezer-differentieel.test.ts`.
+  - An evidence test calls an existing export with the signature that already exists on `main`, such as `sessionStart(deps)`
+    and `decide(payload, ctx)`. Then it fails on the base on an `expect`, not on a throw.
   - PR 1:
-    - #955: alleen `test/hooks/shell-lezer-vergelijker.test.ts` (AC-3). `shell-lezer-differentieel.test.ts` is geen
-      bewijsbestand: op de basis zou die een TypeError geven, en die telt als laadfout.
-    - #736: `test/hooks/rolhek-merge-woord.test.ts`, rood via de nieuwe tekst uit AC-5.
+    - #955: only `test/hooks/shell-lezer-vergelijker.test.ts` (AC-3). `shell-lezer-differentieel.test.ts` is no
+      evidence file: on the base it would give a TypeError, and that counts as a load error.
+    - #736: `test/hooks/rolhek-merge-woord.test.ts`, red through the new text from AC-5.
   - PR 2:
-    - #962: `test/hooks/werkstraat-netwerkvorm-drift.test.ts` (nieuw), AC-7;
+    - #962: `test/hooks/werkstraat-netwerkvorm-drift.test.ts` (new), AC-7;
     - #960: `test/hooks/rolhek-developer.test.ts` (AC-9);
     - #958: `test/hooks/agent-teksten.test.ts` (AC-12).
-  - #688: de hoofdsessie sluit hem als opgelost (`gh issue close --reason completed`). Eerst plaatst ze een comment
-    `opgelost:` dat verwijst naar `test/hooks/rolhek-testakkoord-melding.test.ts` (rolhek-herstel/AC-3) en naar het
-    eigenaarbesluit OV-1.
+  - #688: the main session closes it as resolved (`gh issue close --reason completed`). First it posts a comment
+    `opgelost:` that refers to `test/hooks/rolhek-testakkoord-melding.test.ts` (rolhek-herstel/AC-3) and to the
+    owner decision OV-1.
 
-## Buiten scope
+## Out of scope
 
-- Een volledige bash-parser of het vervangen van `shell.mjs`.
-- Een regel in het rolhek per programma (`bash`, `sh`, `node` met een script); zie OV-4 en R-ROLE-10.
-- Cherry-pick, apply of merge toelaten voor een subagent (OV-5).
-- Commits uit de sandbox zonder de eigenaarstap uit Raakt ook (OV-6).
-- Een testakkoord uit een gemergede spec automatisch erkennen (#688, OV-1): geen ankerformaat en geen ADR.
-- Sandboxinstellingen op gebruikersniveau (`~/.claude/settings.json`) lezen: dat bestand valt buiten de repo.
+- A full bash parser or replacing `shell.mjs`.
+- A rule in the role gate per program (`bash`, `sh`, `node` with a script); see OV-4 and R-ROLE-10.
+- Allowing cherry-pick, apply or merge for a subagent (OV-5).
+- Commits from the sandbox without the owner step from Also affects (OV-6).
+- Recognising a test approval from a merged spec automatically (#688, OV-1): no anchor format and no ADR.
+- Reading sandbox settings at user level (`~/.claude/settings.json`): that file is outside the repo.
 
-## Testplan
+## Test plan
 
-Na de merge van deze besluit-PR volgen twee bouw-PR's, PR 1 vóór PR 2. De differentiële test uit PR 1 bewaakt de
-wijzigingen aan het rolhek in PR 2, ook op het netwerkvormpad, want de vaste ctx bevat `netwerkvormen`.
+After the merge of this decision PR two build PRs follow, PR 1 before PR 2. The differential test from PR 1 guards the
+changes to the role gate in PR 2, also on the network form path, because the fixed ctx holds `netwerkvormen`.
 
-- PR 1 (aanscherpen): AC-1 tot AC-5. Lokaal `pnpm test:unit`, `pnpm lint`, `pnpm typecheck` en `pnpm ratchet`. In CI:
+- PR 1 (tightening): AC-1 to AC-5. Locally `pnpm test:unit`, `pnpm lint`, `pnpm typecheck` and `pnpm ratchet`. In CI:
   `gate:fast`.
-- PR 2 (meldingen): AC-6 tot AC-12, met dezelfde checks. In de PR staat de stap voor de eigenaar uit Raakt ook.
-- Nieuw gedrag: de tester draait de nieuwe assertie eerst tegen `main` en noemt in de PR de falende `expect`. Een
-  importfout of throw telt niet als rood.
-- Regressie: de PR noemt de regressierijen per AC, zonder rood-eis.
-- Corpusrijen draaien alleen in het proces via `decide`, of via `inKooi` (R-TOOL-03). Nooit met `bash <bestand>`.
+- PR 2 (messages): AC-6 to AC-12, with the same checks. The PR holds the step for the owner from Also affects.
+- New behaviour: the tester first runs the new assertion against `main` and names the failing `expect` in the PR. An
+  import error or throw does not count as red.
+- Regression: the PR names the regression rows per AC, without a red requirement.
+- Corpus rows run only in the process through `decide`, or through `inKooi` (R-TOOL-03). Never with `bash <bestand>`.

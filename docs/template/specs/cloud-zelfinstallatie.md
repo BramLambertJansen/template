@@ -1,306 +1,306 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: cloud-zelfinstallatie
 ---
 
-# Cloudomgeving: één setup voor elke repo
+# Cloud environment: one setup for every repo
 
-## Doel
+## Goal
 
-Wie op claude.ai/code deze repo of een app uit de template kiest, krijgt een sessie met de toolchain uit `mise.toml`, na
-één keer instellen per account in plaats van per repo, en zonder dat één geweigerde stap de hele setup stopt.
+Whoever picks this repo or an app from the template on claude.ai/code gets a session with the toolchain from `mise.toml`, after
+setting it up once per account instead of per repo, and without one refused step stopping the whole setup.
 
-## Aanleiding en gemeten feiten
+## Trigger and measured facts
 
-Aanleiding (framework §1): op 19 november 2026 startte een cloudsessie op deze repo zonder toolchain, twee keer achter
-elkaar om een andere reden. Elke regel hieronder noemt zijn bron; wat niet gemeten is, staat onder "Niet gemeten".
+Trigger (framework §1): on 19 November 2026 a cloud session on this repo started without a toolchain, twice in a row
+for a different reason. Every line below names its source; what has not been measured is under "Not measured".
 
-**Gemeten in de sessie van de eigenaar (schermafbeelding en melding van die sessie, 19 november 2026)**
+**Measured in the owner's session (screenshot and report of that session, 19 November 2026)**
 
-| # | Feit | Bron |
+| # | Fact | Source |
 |---|---|---|
-| F1 | Het setup-script van de omgeving, `bash scripts/cloud-setup.sh`, eindigt met `bash: scripts/cloud-setup.sh: No such file or directory`, exit 127: het draait in de map bóven de clone. | startscherm; de sessie bevestigde het na `get environment` |
-| F2 | Na het mislukte setup-script start Claude Code toch ("Started Claude Code"); de sessie heeft dan Node v22.23.5 en geen pnpm 11.28.2. | startscherm, melding van de sessie |
-| F3 | Met de hand gedraaid vanuit de Bash-tool stopt het script op `scripts/cloud-setup.sh:123` (`touch "$HOME/.bashrc"`): `Read-only file system`. mise staat dan al in `/root/.local/bin`; `mise trust`, `mise install` en `pnpm install` zijn niet gedraaid. | melding van de sessie |
-| F4 | `git status` toont in die sessie de ongetrackte paden `.bash_profile`, `.bashrc`, `.claude/commands` en `.claude/launch.json` (voorbeeld): de plaatshouders van de Bash-sandbox (ADR 0084). | melding van de sessie, `rails/hooks/lib/sandbox-plaatshouders.mjs` |
-| F5 | De startmelding zegt tegelijk: `sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container, which has no command sandbox […] Commands run without a sandbox`. | startscherm |
-| F13 | In een andere cloudsessie van dezelfde dag, mét geïnstalleerde toolchain, draaien de pre-commit-hook en de Stop-hook op de Node 22 en pnpm uit `/opt/node22`: de mise-shims staan niet op het `PATH` van hooks. De Stop-hook meldt `toolchain ontbreekt: Node v22.23.5`; via `mise exec --` slagen de hooks. | melding van die sessie |
-| F14 | In die sessie kan de Bash-tool niet schrijven in `/root/.local/share/pnpm` (alleen-lezen). | melding van die sessie |
+| F1 | The environment's setup script, `bash scripts/cloud-setup.sh`, ends with `bash: scripts/cloud-setup.sh: No such file or directory`, exit 127: it runs in the directory above the clone. | start screen; the session confirmed it after `get environment` |
+| F2 | After the failed setup script Claude Code starts anyway ("Started Claude Code"); the session then has Node v22.23.5 and no pnpm 11.28.2. | start screen, report of the session |
+| F3 | Run by hand from the Bash tool, the script stops at `scripts/cloud-setup.sh:123` (`touch "$HOME/.bashrc"`): `Read-only file system`. mise is then already in `/root/.local/bin`; `mise trust`, `mise install` and `pnpm install` have not run. | report of the session |
+| F4 | `git status` shows in that session the untracked paths `.bash_profile`, `.bashrc`, `.claude/commands` and `.claude/launch.json` (example): the placeholders of the Bash sandbox (ADR 0084). | report of the session, `rails/hooks/lib/sandbox-plaatshouders.mjs` |
+| F5 | The start message says at the same time: `sandbox.failIfUnavailable is set, but this session runs in Anthropic's cloud container, which has no command sandbox […] Commands run without a sandbox`. | start screen |
+| F13 | In another cloud session of the same day, with the toolchain installed, the pre-commit hook and the Stop hook run on the Node 22 and pnpm from `/opt/node22`: the mise shims are not on the `PATH` of hooks. The Stop hook reports `toolchain ontbreekt: Node v22.23.5`; via `mise exec --` the hooks succeed. | report of that session |
+| F14 | In that session the Bash tool cannot write in `/root/.local/share/pnpm` (read-only). | report of that session |
 
-F4 en F14 spreken F5 tegen; zie M2. F13 laat zien dat `~/.bashrc` hooks niet bereikt: alleen een map die al op `PATH` staat doet dat.
+F4 and F14 contradict F5; see M2. F13 shows that `~/.bashrc` does not reach hooks: only a directory that is already on `PATH` does.
 
-**Gemeten in een tweede cloudsessie (zelfde dag, verse clone van `main` op `bcc2541`, andere netwerkinstelling)**
+**Measured in a second cloud session (same day, fresh clone of `main` at `bcc2541`, other network setting)**
 
-| # | Feit | Meting |
+| # | Fact | Measurement |
 |---|---|---|
-| F6 | Zonder Node 26 breekt het script af bij de terugval voor node (`nodejs.org` gaf daar 403; die host staat wel op de lijst van Trusted, zie D7). Eén geweigerde download stopt alles. | `bash scripts/cloud-setup.sh`, exit 22 na 1 min 8 s (inclusief `apt-get update`) |
-| F7 | Met Node 26.11.1 aanwezig slaagt het hele script: `mise install` faalt op de GitHub-API (403), de terugval levert pnpm, dbmate, betterleaks en osv-scanner, daarna `pnpm install` (18,1 s), lefthook en de slotcontrole. | exit 0 na 1 min 37 s |
-| F8 | Een tweede run verandert niets en vraagt het netwerk niet. | exit 0 na 2,8 s, geen 403 in de uitvoer |
-| F9 | Alleen de voorcontrole uit `scripts/kit/toolchain.mjs` duurt 0,64 s. | `mise exec -- node -e …toolchainProbleemIn` |
-| F10 | `bubblewrap` en `socat` staan niet in de VM; `apt-get` installeert ze. | uitvoer van de eerste run |
-| F11 | Het standaard-`PATH` is `…:/root/.local/bin:/root/.cargo/bin:/usr/local/go/bin:/opt/node22/bin:…`: `~/.local/bin` staat vóór de voorgeïnstalleerde Node 22. | `echo $PATH` vóór het script |
-| F12 | `node scripts/kit/feiten.mjs` meldt in die sessie `⚠ bewaking niet actief`: geen meting, map boven de repo schrijfbaar. Die sessie koppelde de repo pas na de start; ze zegt dus niets over een sessie die met de repo begint. | `feiten.mjs` |
+| F6 | Without Node 26 the script aborts at the fallback for node (`nodejs.org` gave 403 there; that host is on the Trusted list, see D7). One refused download stops everything. | `bash scripts/cloud-setup.sh`, exit 22 after 1 min 8 s (including `apt-get update`) |
+| F7 | With Node 26.11.1 present the whole script succeeds: `mise install` fails on the GitHub API (403), the fallback provides pnpm, dbmate, betterleaks and osv-scanner, then `pnpm install` (18.1 s), lefthook and the final check. | exit 0 after 1 min 37 s |
+| F8 | A second run changes nothing and does not ask the network. | exit 0 after 2.8 s, no 403 in the output |
+| F9 | The pre-check from `scripts/kit/toolchain.mjs` alone takes 0.64 s. | `mise exec -- node -e …toolchainProbleemIn` |
+| F10 | `bubblewrap` and `socat` are not in the VM; `apt-get` installs them. | output of the first run |
+| F11 | The default `PATH` is `…:/root/.local/bin:/root/.cargo/bin:/usr/local/go/bin:/opt/node22/bin:…`: `~/.local/bin` comes before the preinstalled Node 22. | `echo $PATH` before the script |
+| F12 | `node scripts/kit/feiten.mjs` reports in that session `⚠ bewaking niet actief`: no metrics, directory above the repo writable. That session attached the repo only after the start; so it says nothing about a session that begins with the repo. | `feiten.mjs` |
 
-**Uit de documentatie van Claude Code (gelezen 19 november 2026)**
+**From the Claude Code documentation (read 19 November 2026)**
 
-| # | Feit | Bron |
+| # | Fact | Source |
 |---|---|---|
-| D1 | Het setup-script staat in de omgeving op claude.ai/code, niet in de repo; het draait vóór Claude Code start, als root, alleen in de cloud. Het veld neemt ook de tekst van een bestand tot 64 KB over ("Choose file"). | [cloud-environments, Setup scripts](https://code.claude.com/docs/en/cloud-environments#setup-scripts) |
-| D2 | Klaar binnen ongeveer vijf minuten: de schijf wordt als momentopname hergebruikt en het script draait niet opnieuw, tot het script of de toegestane hosts wijzigen of de cache na ongeveer zeven dagen verloopt. | idem, Environment caching |
-| D3 | De documentatie zegt dat een setup-script met een andere exitcode dan 0 de sessie tegenhoudt. F2 laat het tegendeel zien. | idem, Script requirements |
-| D4 | SessionStart-hooks uit `.claude/settings.json` van de repo draaien in een cloudsessie met één repository, na de start van Claude Code, bij elke sessie (ook hervat). Niet in een sessie met meerdere repositories en niet in een cloud-thread van een Project; die laatste laadt alleen `CLAUDE.md`, `.claude/CLAUDE.md` (voorbeeld) en `.claude/rules/`. | idem, Setup scripts vs. SessionStart hooks; What carries over |
-| D5 | Een SessionStart-hook houdt de sessie nooit tegen; stdout bij exit 0 komt in de context. De hooks van één gebeurtenis draaien parallel. `timeout` is in seconden, standaard 600 voor een `command`-hook. | [hooks, SessionStart](https://code.claude.com/docs/en/hooks) |
-| D6 | Een SessionStart-hook krijgt `CLAUDE_ENV_FILE`; `export`-regels daarin gaan vóór elk later Bash-commando. `CLAUDE_CODE_REMOTE` is `true` in de cloud en lokaal nooit. `CLAUDE_PROJECT_DIR` is de root van het project. | idem; cloud-environments |
-| D7 | Voorgeïnstalleerd: Node 20, 21 en 22 (22 op `PATH`). Netwerk Trusted laat onder meer `nodejs.org`, de npm-registry en GitHub toe; Full laat alles toe. | cloud-environments, Installed tools, Access levels |
-| D8 | Cloudsessies starten sinds een recente versie ondanks `sandbox.failIfUnavailable`. | [changelog](https://code.claude.com/docs/en/changelog) |
-| D9 | Omgevingen zijn van het account, niet van een repo; de kiezer bij het starten bepaalt welke geldt. `remote.defaultEnvironmentId` zet de standaard voor sessies vanuit de CLI, ook vanuit de projectinstellingen van een repo. | cloud-environments, Select an environment from the CLI |
+| D1 | The setup script is in the environment on claude.ai/code, not in the repo; it runs before Claude Code starts, as root, only in the cloud. The field also takes over the text of a file of up to 64 KB ("Choose file"). | [cloud-environments, Setup scripts](https://code.claude.com/docs/en/cloud-environments#setup-scripts) |
+| D2 | Done within about five minutes: the disk is reused as a snapshot and the script does not run again, until the script or the allowed hosts change or the cache expires after about seven days. | same, Environment caching |
+| D3 | The documentation says that a setup script with an exit code other than 0 holds the session back. F2 shows the opposite. | same, Script requirements |
+| D4 | SessionStart hooks from the repo's `.claude/settings.json` run in a cloud session with one repository, after Claude Code starts, on every session (also resumed). Not in a session with several repositories and not in a cloud thread of a Project; the latter loads only `CLAUDE.md`, `.claude/CLAUDE.md` (example) and `.claude/rules/`. | same, Setup scripts vs. SessionStart hooks; What carries over |
+| D5 | A SessionStart hook never holds the session back; stdout on exit 0 goes into the context. The hooks of one event run in parallel. `timeout` is in seconds, default 600 for a `command` hook. | [hooks, SessionStart](https://code.claude.com/docs/en/hooks) |
+| D6 | A SessionStart hook gets `CLAUDE_ENV_FILE`; `export` lines in it go before every later Bash command. `CLAUDE_CODE_REMOTE` is `true` in the cloud and never locally. `CLAUDE_PROJECT_DIR` is the root of the project. | same; cloud-environments |
+| D7 | Preinstalled: Node 20, 21 and 22 (22 on `PATH`). Network Trusted allows among others `nodejs.org`, the npm registry and GitHub; Full allows everything. | cloud-environments, Installed tools, Access levels |
+| D8 | Since a recent version cloud sessions start despite `sandbox.failIfUnavailable`. | [changelog](https://code.claude.com/docs/en/changelog) |
+| D9 | Environments belong to the account, not to a repo; the picker at start decides which one applies. `remote.defaultEnvironmentId` sets the default for sessions from the CLI, also from the project settings of a repo. | cloud-environments, Select an environment from the CLI |
 
-**Uit deze repo**
+**From this repo**
 
-| # | Feit | Bron |
+| # | Fact | Source |
 |---|---|---|
-| R1 | De hooks in `.claude/hooks/` zijn stubs die `rails/hooks/` draaien zoals die op `main` van de remote staat. Een gewijzigde hook werkt dus pas na de samenvoeging. | ADR 0045 punt 3, `.claude/hooks/laden.mjs` |
-| R2 | Hooks draaien buiten de Bash-sandbox (gemeten op 4 november 2026, lokaal). | ADR 0082, Context |
-| R3 | Op 3 november 2026 draaiden in twee cloudsessies zonder setup-script de projecthooks en de sandbox niet. | leerpunt #462, spec bewaking-zichtbaar |
-| R4 | `werkstraat session-start` heeft een timeout van 30 s en draait `scripts/doctor.sh --quick`. | `.claude/settings.json:177`, `rails/hooks/lib/werkstraat.mjs` |
-| R5 | `docs/ENVIRONMENT.md` schrijft als setup-script "precies" `bash scripts/cloud-setup.sh` voor en zegt dat een sessie zonder bubblewrap faalt met `Sandbox required but unavailable`. Beide kloppen niet meer (F1, F5, D8). | `docs/ENVIRONMENT.md:10`, `docs/ENVIRONMENT.md:27`, `docs/ENVIRONMENT.md:211` |
-| R6 | ADR 0085 wees "installeren vanuit een SessionStart-hook buiten de sandbox" af: lifecycle-scripts en pnpm-configuratie komen uit een werkmap die de agent beschrijft, de hook draait ook bij hervatten, en het botst met 0061 ("normale sessies vragen geen nieuwe toolchaininstallatie"). R-TOOL-01 legt de toolchain bij de eigenaar. | `docs/template/adr/0085-worktree-installatie-in-de-sandbox.md:37`, `docs/template/adr/0061-claude-sandbox-werkstraat.md:60`, `docs/framework.md:255` |
-| R7 | `scripts/cloud-setup.sh` voert zelf configuratie uit de werkmap uit: `mise trust` en `mise install` op `mise.toml`, `pnpm install`, lefthook uit `node_modules` en een import van `scripts/kit/toolchain.mjs`. | `scripts/cloud-setup.sh:98`, `:126`, `:130`, `:144`, `:146` (vóór de bouw-PR) |
-| R8 | Zonder geldig anker start `rails/hooks/werkstraat.mjs` niet: de lader weigert met exit 2. De hooks starten `node` via `PATH`. | `.claude/hooks/laden.mjs:284`, `.claude/settings.json:165` |
+| R1 | The hooks in `.claude/hooks/` are stubs that run `rails/hooks/` as it is on `main` of the remote. A changed hook therefore works only after the merge. | ADR 0045 point 3, `.claude/hooks/laden.mjs` |
+| R2 | Hooks run outside the Bash sandbox (measured on 4 November 2026, locally). | ADR 0082, Context |
+| R3 | On 3 November 2026 the project hooks and the sandbox did not run in two cloud sessions without a setup script. | lesson #462, spec bewaking-zichtbaar |
+| R4 | `werkstraat session-start` has a timeout of 30 s and runs `scripts/doctor.sh --quick`. | `.claude/settings.json:177`, `rails/hooks/lib/werkstraat.mjs` |
+| R5 | `docs/ENVIRONMENT.md` prescribes "exactly" `bash scripts/cloud-setup.sh` as the setup script and says that a session without bubblewrap fails with `Sandbox required but unavailable`. Neither holds any more (F1, F5, D8). | `docs/ENVIRONMENT.md:10`, `docs/ENVIRONMENT.md:27`, `docs/ENVIRONMENT.md:211` |
+| R6 | ADR 0085 rejected "installing from a SessionStart hook outside the sandbox": lifecycle scripts and pnpm configuration come from a worktree that the agent writes, the hook also runs on resume, and it clashes with 0061 ("ordinary sessions ask for no new toolchain installation"). R-TOOL-01 places the toolchain with the owner. | `docs/template/adr/0085-worktree-installatie-in-de-sandbox.md:37`, `docs/template/adr/0061-claude-sandbox-werkstraat.md:60`, `docs/framework.md:255` |
+| R7 | `scripts/cloud-setup.sh` itself executes configuration from the worktree: `mise trust` and `mise install` on `mise.toml`, `pnpm install`, lefthook from `node_modules` and an import of `scripts/kit/toolchain.mjs`. | `scripts/cloud-setup.sh:98`, `:126`, `:130`, `:144`, `:146` (before the build PR) |
+| R8 | Without a valid anchor `rails/hooks/werkstraat.mjs` does not start: the loader refuses with exit 2. The hooks start `node` via `PATH`. | `.claude/hooks/laden.mjs:284`, `.claude/settings.json:165` |
 
-**Niet gemeten; eerst meten (Testplan, stap 1; M4 hoort bij de vervolgspec)**
+**Not measured; measure first (Test plan, step 1; M4 belongs to the follow-up spec)**
 
-- **M1** — Draaien de projecthooks in een verse cloudsessie die met deze ene repo start? D4 zegt ja, R3 mat nee. De
-  startmelding van 19 november ("Sessie gestart op branch …") lijkt op de uitvoer van `werkstraat session-start`, maar dat is
-  een aanwijzing, geen meting.
-- **M2** — Is de Bash-sandbox in zo'n sessie actief (F4) of niet (F5)? En mag een commando uit de Bash-tool schrijven in
-  `~/.local`, `~/.cache` en `/usr/local/bin`?
-- **M3** — Staat `~/.local/bin` in een sessie van de eigenaar ook vóór `/opt/node22/bin` op `PATH` (F11 komt uit een
-  andere sessiesoort)? En krijgen hooks en git-hooks datzelfde `PATH`? F13 zegt alleen dat de shims er niet op staan.
-- **M4** — Krijgt een SessionStart-hook in de cloud een `CLAUDE_ENV_FILE`, en mag hij `~/.bashrc` schrijven?
-- **M5** — Hoe lang duurt het hele script koud in een omgeving met Trusted, inclusief Node van `nodejs.org`? F6 en F7
-  samen geven een ondergrens van ruim twee minuten.
-- **M6** — Bevat een sessie die uit de cache van de omgeving start (D2) de `node_modules` van de repo, of alleen wat
-  buiten de clone staat? En deelt één omgeving haar cache over meerdere repo's?
+- **M1** — Do the project hooks run in a fresh cloud session that starts with this one repo? D4 says yes, R3 measured no. The
+  start message of 19 November ("Sessie gestart op branch …") looks like the output of `werkstraat session-start`, but that is
+  an indication, not a measurement.
+- **M2** — Is the Bash sandbox active in such a session (F4) or not (F5)? And may a command from the Bash tool write in
+  `~/.local`, `~/.cache` and `/usr/local/bin`?
+- **M3** — Does `~/.local/bin` also come before `/opt/node22/bin` on `PATH` in a session of the owner (F11 comes from another
+  kind of session)? And do hooks and git hooks get that same `PATH`? F13 only says that the shims are not on it.
+- **M4** — Does a SessionStart hook in the cloud get a `CLAUDE_ENV_FILE`, and may it write `~/.bashrc`?
+- **M5** — How long does the whole script take cold in an environment with Trusted, including Node from `nodejs.org`? F6 and F7
+  together give a lower bound of a little over two minutes.
+- **M6** — Does a session that starts from the environment's cache (D2) contain the repo's `node_modules`, or only what is
+  outside the clone? And does one environment share its cache across several repos?
 
-**Uitslag van de metingen (19 november 2026, verse sessie van de eigenaar op de omgeving met `scripts/cloud-omgeving.sh`)**
+**Result of the measurements (19 November 2026, fresh session of the owner on the environment with `scripts/cloud-omgeving.sh`)**
 
-| # | Uitslag | Meting |
+| # | Result | Measurement |
 |---|---|---|
-| M1 | De projecthooks draaien. | `.git/agent-meting/` bevat een meting en `.claude/hooks/.cache/` bevat `main` en een uitgepakte commit; `feiten.mjs` geeft geen `⚠ bewaking niet actief` |
-| M2 | De Bash-sandbox is actief: `~/.local` en de map boven de repo zijn alleen-lezen voor de Bash-tool. F5 beschrijft deze sessies dus niet. | `command -v bwrap` geeft `/usr/bin/bwrap`; `touch "$HOME/.local/proef"` en `touch ../proef` geven `Read-only file system` |
-| M3 | Voor de Bash-tool staat `/root/.local/bin` vóór `/opt/node22/bin`; `node` is v26.11.1 en `pnpm` 11.28.2 via de koppelingen, die naar `…/mise/installs/node/26.11.1/bin/node` en `…/mise/installs/pnpm/11.28.2/pnpm` wijzen. De shims-map staat niet op `PATH`. | `echo "$PATH"`, `type -a node`, `ls -l ~/.local/bin/node ~/.local/bin/pnpm` |
-| M6 | In de eerste sessie na het instellen staat `node_modules` er en geeft `feiten.mjs` geen `✗ toolchain ontbreekt`. | `ls node_modules/.modules.yaml`, `node scripts/kit/feiten.mjs fase` |
+| M1 | The project hooks run. | `.git/agent-meting/` contains a measurement and `.claude/hooks/.cache/` contains `main` and an unpacked commit; `feiten.mjs` gives no `⚠ bewaking niet actief` |
+| M2 | The Bash sandbox is active: `~/.local` and the directory above the repo are read-only for the Bash tool. So F5 does not describe these sessions. | `command -v bwrap` gives `/usr/bin/bwrap`; `touch "$HOME/.local/proef"` and `touch ../proef` give `Read-only file system` |
+| M3 | For the Bash tool `/root/.local/bin` comes before `/opt/node22/bin`; `node` is v26.11.1 and `pnpm` 11.28.2 via the links, which point to `…/mise/installs/node/26.11.1/bin/node` and `…/mise/installs/pnpm/11.28.2/pnpm`. The shims directory is not on `PATH`. | `echo "$PATH"`, `type -a node`, `ls -l ~/.local/bin/node ~/.local/bin/pnpm` |
+| M6 | In the first session after the setup `node_modules` is there and `feiten.mjs` gives no `✗ toolchain ontbreekt`. | `ls node_modules/.modules.yaml`, `node scripts/kit/feiten.mjs fase` |
 
-Nog niet gemeten: op welke Node hooks en git-hooks draaien (M3, tweede helft), de koude duur (M5), en of een sessie uit de
-cache `node_modules` bevat en of de cache over repo's gedeeld wordt (M6). M4 hoort bij een vervolgspec.
+Not yet measured: which Node hooks and git hooks run on (M3, second half), the cold duration (M5), and whether a session from the
+cache contains `node_modules` and whether the cache is shared across repos (M6). M4 belongs to a follow-up spec.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen app-gebruikers. De eigenaar ziet op het startscherm of het setup-script slaagde; de sessie ziet de uitslag via
+No app users. The owner sees on the start screen whether the setup script succeeded; the session sees the result via
 `node scripts/kit/feiten.mjs`.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — no table and no migration; the change is a setup script and docs.
+n/a — no table and no migration; the change is a setup script and docs.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — no API route, permission or error code.
+n/a — no API route, permission or error code.
 
-## Koppeling
+## Integration
 
-n.v.t. — no external service of the app; the setup fetches tools from fixed hosts (see Ontwerp).
+n/a — no external service of the app; the setup fetches tools from fixed hosts (see Design).
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `test/scripts/cloud-setup.test.ts` — het script met stubs voor `mise`, `curl` en `apt-get` op `PATH`, zonder netwerk
-- `scripts/bootstrap.sh` — een setup-script dat per stap een leesbare regel met herstel geeft
-- `test/docs/start-nieuwe-app.test.ts` — een docstest op letterlijke tekst in de setup-documentatie
+- `test/scripts/cloud-setup.test.ts` — the script with stubs for `mise`, `curl` and `apt-get` on `PATH`, without a network
+- `scripts/bootstrap.sh` — a setup script that gives a readable line with a repair per step
+- `test/docs/start-nieuwe-app.test.ts` — a docs test on verbatim text in the setup documentation
 
-## Hergebruik en UX
+## Reuse and UX
 
-Geen UI. Zichtbare tekst, letterlijk:
+No UI. Visible text, verbatim:
 
-- Route overgeslagen: `! ~/.bashrc niet te schrijven; PATH loopt via <route>` (met `~/.local/bin` of `CLAUDE_ENV_FILE`).
-- Geen route: `✗ node op PATH is <versie>, verwacht <pin>: ~/.local/bin staat niet vóór de systeem-node en CLAUDE_ENV_FILE
+- Route skipped: `! ~/.bashrc niet te schrijven; PATH loopt via <route>` (with `~/.local/bin` or `CLAUDE_ENV_FILE`).
+- No route: `✗ node op PATH is <versie>, verwacht <pin>: ~/.local/bin staat niet vóór de systeem-node en CLAUDE_ENV_FILE
   en ~/.bashrc zijn niet te schrijven → zie docs/ENVIRONMENT.md, Problemen`.
-- Alleen route 2 of 3: `! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`.
-- Systeempakketten: `! bubblewrap en socat niet geïnstalleerd (apt-get exit <code>); de kooi kan niet starten`.
-- Omgevingsbestand, niets gevonden: `✗ scripts/cloud-setup.sh niet gevonden onder <map>`.
-- Omgevingsbestand, per repo: `→ <map>/scripts/cloud-setup.sh`, daarna de uitvoer van dat script.
+- Only route 2 or 3: `! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`.
+- System packages: `! bubblewrap en socat niet geïnstalleerd (apt-get exit <code>); de kooi kan niet starten`.
+- Environment file, nothing found: `✗ scripts/cloud-setup.sh niet gevonden onder <map>`.
+- Environment file, per repo: `→ <map>/scripts/cloud-setup.sh`, then the output of that script.
 
-## Ontwerp
+## Design
 
-**Wat deze spec bouwt.** Vier dingen, alle zonder wijziging aan hooks, permissies of het regelboek.
+**What this spec builds.** Four things, all without a change to hooks, permissions or the rulebook.
 
-1. **Eén omgeving voor elke repo uit de template.** `scripts/cloud-omgeving.sh` is de tekst voor het veld "Setup script"
-   van een omgeving (D1). Het zoekt `scripts/cloud-setup.sh` onder de map waarin het start (F1) en draait elk gevonden
-   script. Er staat geen repo-naam in. De eigenaar laadt het één keer in één omgeving en kiest die omgeving voortaan
-   (D9); elke repo uit de template installeert zich daarna vóór de start. Of dat ook geldt als de omgeving al een
-   cache van een andere repo heeft, is niet gemeten (M6): deelt de omgeving haar cache over repo's, dan wordt het één
-   omgeving per repo met hetzelfde bestand, en blijft alleen het bestand gedeeld.
-2. **Het script stopt niet meer op één route naar `PATH`.** Drie routes, in deze volgorde:
-   - koppelingen `~/.local/bin/node` en `~/.local/bin/pnpm` naar het pad dat `mise which` geeft, dus naar de binaire
-     zelf en niet naar een mise-shim: een shim weigert in een map met een niet-vertrouwde `mise.toml`, en de hooks starten
+1. **One environment for every repo from the template.** `scripts/cloud-omgeving.sh` is the text for the "Setup script" field
+   of an environment (D1). It searches for `scripts/cloud-setup.sh` under the directory in which it starts (F1) and runs every found
+   script. It contains no repo name. The owner loads it once into one environment and picks that environment from then on
+   (D9); every repo from the template then installs itself before the start. Whether that also holds if the environment already has a
+   cache of another repo has not been measured (M6): if the environment shares its cache across repos, it becomes one
+   environment per repo with the same file, and only the file stays shared.
+2. **The script no longer stops on one route to `PATH`.** Three routes, in this order:
+   - links `~/.local/bin/node` and `~/.local/bin/pnpm` to the path that `mise which` gives, so to the binary
+     itself and not to a mise shim: a shim refuses in a directory with an untrusted `mise.toml`, and the hooks start
      `node` via `PATH` (R8);
-   - een `export PATH=`-regel in `CLAUDE_ENV_FILE`, als die variabele gezet is (D6);
-   - dezelfde regel in `~/.bashrc`.
+   - an `export PATH=` line in `CLAUDE_ENV_FILE`, if that variable is set (D6);
+   - the same line in `~/.bashrc`.
 
-   In die regel staat `$HOME/.local/bin` vóór de shims-map, zodat de koppeling ook daar wint. Alleen de eerste route
-   bereikt hooks en git-hooks (F13); de andere twee gelden voor de Bash-tool.
+   In that line `$HOME/.local/bin` comes before the shims directory, so that the link wins there too. Only the first route
+   reaches hooks and git hooks (F13); the other two apply to the Bash tool.
 
-   Een route die niet te schrijven is, geeft een `!`-regel en geen fout (F3). Het script faalt alleen als de eerste route
-   met het `PATH` van vóór zijn eigen aanpassing niet de gepinde Node geeft én geen van de andere twee geschreven is.
-3. **`bubblewrap` en `socat` blijven een stap, maar zijn niet meer fataal.** De sessie start zonder (F5, D8); de kooi meldt
-   zelf dat bubblewrap ontbreekt (`scripts/kit/kooi.mjs:15`).
-4. **De documentatie zegt wat er gemeten is.** `docs/ENVIRONMENT.md` krijgt de nieuwe opzet, F1 en F5.
+   A route that cannot be written gives a `!` line and no error (F3). The script fails only if the first route
+   with the `PATH` from before its own change does not give the pinned Node and none of the other two has been written.
+3. **`bubblewrap` and `socat` stay a step, but are no longer fatal.** The session starts without them (F5, D8); the cage reports
+   itself that bubblewrap is missing (`scripts/kit/kooi.mjs:15`).
+4. **The documentation says what has been measured.** `docs/ENVIRONMENT.md` gets the new setup, F1 and F5.
 
-**Wat deze spec niet bouwt: nul handwerk via de repo.** Dat een verse sessie zich installeert zonder dat er ooit een omgeving
-is ingesteld, kan alleen via een SessionStart-hook (D4) of doordat de sessie het zelf doet. Beide botsen met geldende
-besluiten (R6) en hangen aan metingen die er niet zijn (M1, M2). Ze zijn daarom een besluit van de eigenaar (OV-1, OV-2) en
-een eigen spec met ADR. Wat die spec moet oplossen, is uit de spec-review al bekend:
+**What this spec does not build: zero manual work via the repo.** That a fresh session installs itself without an environment
+ever having been set up is only possible via a SessionStart hook (D4) or by the session doing it itself. Both clash with current
+decisions (R6) and depend on measurements that do not exist (M1, M2). They are therefore a decision of the owner (OV-1, OV-2) and
+a spec of their own with an ADR. What that spec must solve is already known from the spec review:
 
-| Punt | Waarom | Bron |
+| Point | Why | Source |
 |---|---|---|
-| De hook draait als root, buiten de sandbox, en voert configuratie uit de werkmap uit, ook als hij het script zelf van het anker neemt | het script leest `mise.toml`, de pnpm-configuratie en `node_modules` van de branch | R2, R7, R6 |
-| Na `/clear`, compactie of hervatten is de werkmap door de agent beschreven | de matcher van SessionStart dekt die alle | `.claude/settings.json:177` |
-| De hook kan niet zien of de toolchain ontbreekt zonder code uit de werkmap te laden | de voorcontrole staat in `scripts/kit/`, de lader pakt alleen `rails/hooks/` uit; de hook zelf draait op de Node van `PATH` | `.claude/hooks/laden.mjs:104`, `scripts/kit/toolchain.mjs:120` |
-| Zonder anker draait de hook niet en komt er geen regel in de context | de lader weigert | R8 |
-| Hookcode moet op Node 22 draaien, CI toetst alleen 26 | een koude VM heeft Node 22 | F2, D7 |
-| Een afgebroken run laat `mise`, `pnpm` en `apt-get` doorlopen | een timeout stopt alleen het bovenste proces | `rails/hooks/lib/run.mjs:27` |
-| De timeout van SessionStart is 30 s en het script duurt koud minuten | | R4, F6, F7, M5 |
+| The hook runs as root, outside the sandbox, and executes configuration from the worktree, even if it takes the script itself from the anchor | the script reads `mise.toml`, the pnpm configuration and `node_modules` of the branch | R2, R7, R6 |
+| After `/clear`, compaction or resume the worktree has been written by the agent | the SessionStart matcher covers all of those | `.claude/settings.json:177` |
+| The hook cannot see whether the toolchain is missing without loading code from the worktree | the pre-check is in `scripts/kit/`, the loader unpacks only `rails/hooks/`; the hook itself runs on the Node of `PATH` | `.claude/hooks/laden.mjs:104`, `scripts/kit/toolchain.mjs:120` |
+| Without an anchor the hook does not run and no line reaches the context | the loader refuses | R8 |
+| Hook code must run on Node 22, CI tests only 26 | a cold VM has Node 22 | F2, D7 |
+| An aborted run leaves `mise`, `pnpm` and `apt-get` running | a timeout stops only the top process | `rails/hooks/lib/run.mjs:27` |
+| The SessionStart timeout is 30 s and the script takes minutes cold | | R4, F6, F7, M5 |
 
-In de cloud weegt het eerste punt anders dan lokaal, maar niet weg: ingang 1 hierboven draait het script één keer als
-root, op de stand van dat moment, niet per sessie op de gekozen branch. Een hook die bij elke `startup` installeert, voert
-dus wel nieuwe configuratie uit: die van elke branch, ook een die een agent pushte. Herzien op 25 november 2026: de
-[spec cloud-toolchain-zelfherstel](cloud-toolchain-zelfherstel.md) installeert daarom alleen als de invoer van de
-installatie gelijk is aan `main` ([ADR 0112](../adr/0112-cloud-toolchain-herstel-bij-startup.md)).
+In the cloud the first point weighs differently than locally, but it does not disappear: entry point 1 above runs the script once as
+root, on the state of that moment, not per session on the chosen branch. A hook that installs on every `startup` therefore
+does execute new configuration: that of every branch, also one that an agent pushed. Revised on 25 November 2026: the
+[spec cloud-toolchain-zelfherstel](cloud-toolchain-zelfherstel.md) therefore installs only if the input of the
+installation is equal to `main` ([ADR 0112](../adr/0112-cloud-toolchain-herstel-bij-startup.md)).
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **cloud-zelfinstallatie/AC-1** — Gegeven een `$HOME` waarin `.bashrc` een koppeling is naar een pad in een map die niet
-  bestaat, en een start-`PATH` waarop `$HOME/.local/bin` vóór elke andere `node` staat, wanneer `scripts/cloud-setup.sh`
-  draait, dan eindigt het met exit 0 en bevat de uitvoer `! ~/.bashrc niet te schrijven; PATH loopt via ~/.local/bin`. De regel
-  noemt de eerste route in de volgorde van het ontwerp die wel werkt.
-  Faalt op de huidige code (F3). Toets: `test/scripts/cloud-zelfinstallatie.test.ts`
-- **cloud-zelfinstallatie/AC-2** — Na een geslaagde run zijn `$HOME/.local/bin/node` en `$HOME/.local/bin/pnpm` symbolische
-  koppelingen naar precies het pad dat `mise which node` en `mise which pnpm` geven, en niet naar een pad onder de
-  shims-map van mise. Een tweede run laat ze ongemoeid; geeft `mise which` daarna een ander pad, dan wijzen ze na de run
-  naar dat pad. Een bestaand gewoon bestand op die plek wordt niet overschreven, en een lege of mislukte `mise which`
-  maakt geen koppeling: het script geeft dan een `!`-regel en telt de route als niet geschreven. De test breidt de mise-stub
-  uit met `which`, naar een node-stub die de versie van `mise current node` geeft. Toets: `test/scripts/cloud-zelfinstallatie.test.ts`
-- **cloud-zelfinstallatie/AC-3** — Gegeven `CLAUDE_ENV_FILE` wijst naar een bestand, wanneer het script slaagt, dan bevat dat
-  bestand precies één `export PATH=`-regel met `$HOME/.local/bin` vóór de shims-map, ook na een tweede run, en blijven andere
-  regels in dat bestand staan; zonder de variabele maakt het script geen bestand aan. De regel die het script aan `~/.bashrc` toevoegt heeft dezelfde
-  volgorde. Toets: `test/scripts/cloud-zelfinstallatie.test.ts`
-- **cloud-zelfinstallatie/AC-4** — Gegeven een start-`PATH` zonder `$HOME/.local/bin`, geen `CLAUDE_ENV_FILE` en een
-  `.bashrc` als in AC-1, wanneer het script klaar is met installeren, dan eindigt het met exit 1 en de tekst
-  `✗ node op PATH is` met de gevonden versie en de versie van `mise current node`. Met dezelfde opstelling en een schrijfbare `.bashrc` eindigt
-  het met exit 0 en de regel `! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`
-  (F13). Toets: `test/scripts/cloud-zelfinstallatie.test.ts`
-- **cloud-zelfinstallatie/AC-5** — Gegeven `apt-get update` of `apt-get install` eindigt met een fout, wanneer het script draait, dan bevat de
-  uitvoer `! bubblewrap en socat niet geïnstalleerd (apt-get exit`, draaien de latere stappen en bepalen die de exitcode.
-  Faalt op de huidige code. Toets: `test/scripts/cloud-zelfinstallatie.test.ts`
-- **cloud-zelfinstallatie/AC-6** — Gegeven een map met `<a>/scripts/cloud-setup.sh` en `<b>/scripts/cloud-setup.sh`, wanneer
-  `scripts/cloud-omgeving.sh` in die map start, dan draait het beide, gesorteerd met `LC_ALL=C`, elk met een regel
-  `→ <pad>` ervoor, en is de exitcode die van het eerste script dat faalt, anders 0; een script in `node_modules` of dieper
-  dan `<naam>/scripts/` telt niet. Start het in de root van een repo, dan draait het `./scripts/cloud-setup.sh` van die
-  repo. Vindt het niets, dan eindigt het met exit 1 en
-  `✗ scripts/cloud-setup.sh niet gevonden onder <map>`. Het bestand noemt geen repo-naam en is kleiner dan 64 KB.
-  Faalt op de huidige opzet (F1). Toets: `test/scripts/cloud-omgeving.test.ts`
-- **cloud-zelfinstallatie/AC-7** — `docs/ENVIRONMENT.md` noemt onder "Opzetten" het bestand `scripts/cloud-omgeving.sh` als
-  inhoud van het veld, één omgeving voor alle repo's uit de template, en nergens meer `bash scripts/cloud-setup.sh` als
-  tekst voor dat veld. De tabel "What the script does" noemt de drie routes naar `PATH`. De regel en het probleem over
-  `Sandbox required but unavailable` zijn vervangen door de startmelding uit F5, en "Problemen" noemt exit 127 met de
-  oorzaak uit F1. `README.md` (Cloud) en de kopcommentaar van `scripts/cloud-setup.sh` zeggen hetzelfde.
-  Toets: `test/docs/cloud-zelfinstallatie.test.ts`
+- **cloud-zelfinstallatie/AC-1** — Given a `$HOME` in which `.bashrc` is a link to a path in a directory that does not
+  exist, and a start `PATH` on which `$HOME/.local/bin` comes before every other `node`, when `scripts/cloud-setup.sh`
+  runs, then it ends with exit 0 and the output contains `! ~/.bashrc niet te schrijven; PATH loopt via ~/.local/bin`. The line
+  names the first route, in the order of the design, that does work.
+  Fails on the current code (F3). Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+- **cloud-zelfinstallatie/AC-2** — After a successful run `$HOME/.local/bin/node` and `$HOME/.local/bin/pnpm` are symbolic
+  links to exactly the path that `mise which node` and `mise which pnpm` give, and not to a path under the
+  shims directory of mise. A second run leaves them alone; if `mise which` gives another path afterwards, they point after the run
+  to that path. An existing regular file in that place is not overwritten, and an empty or failed `mise which`
+  creates no link: the script then gives a `!` line and counts the route as not written. The test extends the mise stub
+  with `which`, pointing to a node stub that gives the version of `mise current node`. Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+- **cloud-zelfinstallatie/AC-3** — Given `CLAUDE_ENV_FILE` points to a file, when the script succeeds, then that
+  file contains exactly one `export PATH=` line with `$HOME/.local/bin` before the shims directory, also after a second run, and other
+  lines in that file remain; without the variable the script creates no file. The line that the script adds to `~/.bashrc` has the same
+  order. Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+- **cloud-zelfinstallatie/AC-4** — Given a start `PATH` without `$HOME/.local/bin`, no `CLAUDE_ENV_FILE` and a
+  `.bashrc` as in AC-1, when the script has finished installing, then it ends with exit 1 and the text
+  `✗ node op PATH is` with the version found and the version of `mise current node`. With the same setup and a writable `.bashrc` it
+  ends with exit 0 and the line `! ~/.local/bin staat niet vóór de systeem-node: hooks en git-hooks blijven op <versie>`
+  (F13). Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+- **cloud-zelfinstallatie/AC-5** — Given `apt-get update` or `apt-get install` ends with an error, when the script runs, then the
+  output contains `! bubblewrap en socat niet geïnstalleerd (apt-get exit`, the later steps run and they determine the exit code.
+  Fails on the current code. Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+- **cloud-zelfinstallatie/AC-6** — Given a directory with `<a>/scripts/cloud-setup.sh` and `<b>/scripts/cloud-setup.sh`, when
+  `scripts/cloud-omgeving.sh` starts in that directory, then it runs both, sorted with `LC_ALL=C`, each with a line
+  `→ <pad>` before it, and the exit code is that of the first script that fails, otherwise 0; a script in `node_modules` or deeper
+  than `<naam>/scripts/` does not count. If it starts in the root of a repo, it runs `./scripts/cloud-setup.sh` of that
+  repo. If it finds nothing, it ends with exit 1 and
+  `✗ scripts/cloud-setup.sh niet gevonden onder <map>`. The file names no repo name and is smaller than 64 KB.
+  Fails on the current setup (F1). Test: `test/scripts/cloud-omgeving.test.ts`
+- **cloud-zelfinstallatie/AC-7** — `docs/ENVIRONMENT.md` names under "Opzetten" the file `scripts/cloud-omgeving.sh` as
+  the content of the field, one environment for all repos from the template, and nowhere any more `bash scripts/cloud-setup.sh` as
+  the text for that field. The table "What the script does" names the three routes to `PATH`. The line and the problem about
+  `Sandbox required but unavailable` have been replaced by the start message from F5, and "Problemen" names exit 127 with the
+  cause from F1. `README.md` (Cloud) and the header comment of `scripts/cloud-setup.sh` say the same.
+  Test: `test/docs/cloud-zelfinstallatie.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag |
+| Situation | Behaviour |
 |---|---|
-| Omgeving met één repo | het omgevingsbestand vindt één script |
-| Sessie met meerdere repo's uit de template | elk script draait (AC-6); de koppelingen in `~/.local/bin` wijzen naar de laatste; `mise exec` blijft per repo juist en `feiten.mjs` meldt een verschil in pin |
-| Repo zonder `scripts/cloud-setup.sh` in dezelfde omgeving | exit 1 met de tekst "niets gevonden"; op 19 november startte de sessie dan toch (F2), de documentatie zegt van niet (D3) |
-| Script met de hand in de sessie, `.bashrc` alleen-lezen | AC-1 |
-| `~/.local/bin` niet op `PATH` (M3 valt anders uit) | route 2 of 3; faalt alleen als die er ook niet zijn (AC-4) |
-| Pin in `mise.toml` of `package.json` wijzigt | de volgende run zet de koppelingen om (AC-2); tot dan meldt `feiten.mjs` `✗ toolchain ontbreekt` |
-| Sessie start uit de cache zonder `node_modules` (M6) | `feiten.mjs` meldt het; herstel is `bash scripts/cloud-setup.sh`, 18 s voor `pnpm install` (F7) |
-| Omgeving met een cache van een andere repo (M6) | niet gemeten; zie Ontwerp punt 1 |
-| Lokaal (WSL) | geen wijziging: `scripts/bootstrap.sh` blijft de weg en roept dit script niet aan |
+| Environment with one repo | the environment file finds one script |
+| Session with several repos from the template | every script runs (AC-6); the links in `~/.local/bin` point to the last one; `mise exec` stays right per repo and `feiten.mjs` reports a difference in pin |
+| Repo without `scripts/cloud-setup.sh` in the same environment | exit 1 with the text "nothing found"; on 19 November the session started anyway (F2), the documentation says it does not (D3) |
+| Script by hand in the session, `.bashrc` read-only | AC-1 |
+| `~/.local/bin` not on `PATH` (M3 turns out otherwise) | route 2 or 3; fails only if those are not there either (AC-4) |
+| Pin in `mise.toml` or `package.json` changes | the next run switches the links (AC-2); until then `feiten.mjs` reports `✗ toolchain ontbreekt` |
+| Session starts from the cache without `node_modules` (M6) | `feiten.mjs` reports it; the repair is `bash scripts/cloud-setup.sh`, 18 s for `pnpm install` (F7) |
+| Environment with a cache of another repo (M6) | not measured; see Design, point 1 |
+| Local (WSL) | no change: `scripts/bootstrap.sh` stays the way and does not call this script |
 
-## Raakt ook
+## Also affects
 
-- `scripts/**` staat op `voorReview`, `test/**` op `gate` (`.claude/gates.json`): geen kritiek werk, de eigenaar voegt samen.
-  Geen wijziging aan `.claude/settings.json`, `rails/hooks/**`, `docs/framework.md` of een ADR.
-- `test/scripts/cloud-setup.test.ts`: de bestaande tests blijven groen; de opstelling zet `$HOME/.local/bin` nu niet op
-  het start-`PATH` (`test/scripts/cloud-setup.test.ts:102`), dus de nieuwe tests krijgen een eigen opstelling.
-- De hooks en git-hooks starten `node` via `PATH` (`.claude/settings.json:165`). Met de koppeling draaien ze in de cloud
-  op Node 26 in plaats van 22, zoals CI; dat herstelt F13. Tijdens een herhaalde run met terugval is de koppeling kort
-  kapot (`scripts/cloud-setup.sh:81` wist de doelmap eerst).
-- `pnpm ratchet` (check-docs: paden en links), `pnpm test:unit`, `pnpm lint`, `pnpm format:check`.
-- `CHANGELOG.md` en `docs/template-changelog.md`: een app neemt dit over met een template-update en stelt daarna zijn
-  omgeving opnieuw in.
-- `docs/roadmap.md`: zie OV-4.
+- `scripts/**` is on `voorReview`, `test/**` on `gate` (`.claude/gates.json`): no critical work, the owner merges.
+  No change to `.claude/settings.json`, `rails/hooks/**`, `docs/framework.md` or an ADR.
+- `test/scripts/cloud-setup.test.ts`: the existing tests stay green; the setup now does not put `$HOME/.local/bin` on
+  the start `PATH` (`test/scripts/cloud-setup.test.ts:102`), so the new tests get a setup of their own.
+- The hooks and git hooks start `node` via `PATH` (`.claude/settings.json:165`). With the link they run in the cloud
+  on Node 26 instead of 22, like CI; that repairs F13. During a repeated run with the fallback the link is briefly
+  broken (`scripts/cloud-setup.sh:81` deletes the target directory first).
+- `pnpm ratchet` (check-docs: paths and links), `pnpm test:unit`, `pnpm lint`, `pnpm format:check`.
+- `CHANGELOG.md` and `docs/template-changelog.md`: an app takes this over with a template update and then sets up its
+  environment again.
+- `docs/roadmap.md`: see OV-4.
 
-## Buiten scope
+## Out of scope
 
-- Installeren via een SessionStart-hook: gebouwd in de [spec cloud-toolchain-zelfherstel](cloud-toolchain-zelfherstel.md)
-  (OV-1 herzien). Een sessie die de setup draait zonder te vragen: zie OV-2.
-- Of de sandbox en het rolhek in de cloud afschermen (#462, spec bewaking-zichtbaar). Deze spec maakt de toolchain
-  aanwezig; ze claimt geen bewaking.
-- Een Project-thread: daar draait geen hook uit de repo (D4); het omgevingsbestand werkt er wel.
-- Een andere bron voor Node. In de tweede sessie was `node-linux-x64@26.11.1` uit de npm-registry de enige bereikbare
-  bron (sha512 uit de registry); onder Trusted is `nodejs.org` bereikbaar (D7).
-- De omgeving zelf vanuit de repo aanmaken of vullen: daar is geen route voor (D1).
-- Een eigen basisimage, een zelfgehoste omgeving, of de lokale stack in de cloud.
+- Installing via a SessionStart hook: built in the [spec cloud-toolchain-zelfherstel](cloud-toolchain-zelfherstel.md)
+  (OV-1 revised). A session that runs the setup without asking: see OV-2.
+- Whether the sandbox and the role gate shield in the cloud (#462, spec bewaking-zichtbaar). This spec makes the toolchain
+  present; it claims no safeguards.
+- A Project thread: no hook from the repo runs there (D4); the environment file does work there.
+- Another source for Node. In the second session `node-linux-x64@26.11.1` from the npm registry was the only reachable
+  source (sha512 from the registry); under Trusted `nodejs.org` is reachable (D7).
+- Creating or filling the environment itself from the repo: there is no route for that (D1).
+- A base image of our own, a self-hosted environment, or the local stack in the cloud.
 
-## Testplan
+## Test plan
 
-**Stap 0 — nu, zonder code.** De eigenaar zet in het veld "Setup script" van zijn omgeving de tekst uit de PR-beschrijving
-(het omgevingsbestand in zijn eerste vorm) en start een nieuwe sessie. Verwacht: "Setup script" groen en
-`node scripts/kit/feiten.mjs` zonder `✗ toolchain ontbreekt`. Dit herstelt F1; F3 doet zich dan niet voor, omdat het
-script vóór de sessie draait.
+**Step 0 — now, without code.** The owner puts the text from the PR description (the environment file in its first form)
+into the "Setup script" field of their environment and starts a new session. Expected: "Setup script" green and
+`node scripts/kit/feiten.mjs` without `✗ toolchain ontbreekt`. This repairs F1; F3 then does not occur, because the
+script runs before the session.
 
-**Stap 1 — meten in die sessie**, uitslag in de PR-beschrijving:
+**Step 1 — measure in that session**, result in the PR description:
 
-1. M3: `echo "$PATH"` en `type -a node`; en na een commit en het einde van een beurt: draaien de pre-commit-hook en
-   de Stop-hook nog op Node 22 (F13)?
+1. M3: `echo "$PATH"` and `type -a node`; and after a commit and the end of a turn: do the pre-commit hook and
+   the Stop hook still run on Node 22 (F13)?
 2. M2: `command -v bwrap`, `touch "$HOME/.local/proef"`, `touch ../proef`, `grep -c ' ro,' /proc/self/mountinfo`.
-3. M1: `ls .git/agent-meting .claude/hooks/.cache` na een paar tool-aanroepen.
-4. M5: de duur van "Setup script" op het startscherm.
-5. M6: een tweede nieuwe sessie op dezelfde omgeving; `ls node_modules/.modules.yaml` en of "Setup script" is overgeslagen.
+3. M1: `ls .git/agent-meting .claude/hooks/.cache` after a few tool calls.
+4. M5: the duration of "Setup script" on the start screen.
+5. M6: a second new session on the same environment; `ls node_modules/.modules.yaml` and whether "Setup script" was skipped.
 
-**Stap 2 — bouwen** (AC-1 tot en met AC-7): unit-tests met stubs zoals de bestaande, daarna dezelfde proef als stap 0 met
-het bestand uit de repo, en één keer `bash scripts/cloud-setup.sh` met de hand in een sessie zonder ingestelde omgeving
-(F3 mag zich niet herhalen).
+**Step 2 — build** (AC-1 up to and including AC-7): unit tests with stubs like the existing ones, then the same trial as step 0 with
+the file from the repo, and once `bash scripts/cloud-setup.sh` by hand in a session without a configured environment
+(F3 must not recur).
 
-**Stap 3 — een app.** Een nieuwe app uit de template (`START-NIEUWE-APP.md`) in dezelfde omgeving: zelfde uitslag zonder
-iets in te stellen.
+**Step 3 — an app.** A new app from the template (`START-NIEUWE-APP.md`) in the same environment: same result without
+configuring anything.
 
-De uitslag van stap 0 en 1 staat in de PR vóór de samenvoeging: M3 en M6 kunnen punt 1 en 2 van het ontwerp wijzigen.
+The result of steps 0 and 1 is in the PR before the merge: M3 and M6 can change points 1 and 2 of the design.
 
-Elke negatieve test faalt op de huidige code (R-PRIN-04).
+Every negative test fails on the current code (R-PRIN-04).
 
-## Open vragen
+## Open questions
 
-OV-1 t/m OV-4 besloten volgens de aanbeveling (eigenaar, 23 november 2026): geen hook die in de cloud zelf installeert, de vraag
-van OV-2 vervalt, `bubblewrap` en `socat` blijven niet-fataal, en het roadmap-item onder Besluiten is daarmee afgehandeld.
-OV-1 herzien (eigenaar, 25 november 2026): optie (b), na het incident met een omgevingscache van vóór een pin-bump; zie
-[spec cloud-toolchain-zelfherstel](cloud-toolchain-zelfherstel.md) en [ADR 0112](../adr/0112-cloud-toolchain-herstel-bij-startup.md).
+OV-1 to OV-4 decided according to the recommendation (owner, 23 November 2026): no hook that installs by itself in the cloud, the question
+of OV-2 lapses, `bubblewrap` and `socat` stay non-fatal, and the roadmap item under Decisions is thereby settled.
+OV-1 revised (owner, 25 November 2026): option (b), after the incident with an environment cache from before a pin bump; see
+[spec cloud-toolchain-zelfherstel](cloud-toolchain-zelfherstel.md) and [ADR 0112](../adr/0112-cloud-toolchain-herstel-bij-startup.md).
 
-- **OV-1** — Komt er daarna een hook die in de cloud zelf installeert (nul handwerk)? Opties: (a) nee, één omgeving per
-  account volstaat; (b) ja, alleen bij `startup` in de cloud, met een ADR dat 0085 (afgewezen alternatief) en 0061 herziet;
-  (c) ja, bij elke sessiestart. Aanbeveling na de metingen: (a). De hooks draaien (M1), dus (b) kan, maar de omgeving
-  levert de toolchain al en (b) vraagt een herziening van twee ADR's; (c) niet, om de reden waarom 0085 het afwees.
-- **OV-2** — Mag een cloudsessie `bash scripts/cloud-setup.sh` draaien zonder het te vragen als `feiten.mjs`
-  `✗ toolchain ontbreekt` meldt? Dat wijzigt R-TOOL-01 en claude-sandbox-werkstraat/AC-12 (drempel A3). Aanbeveling: ja,
-  alleen met `CLAUDE_CODE_REMOTE=true`, in dezelfde vervolgspec als OV-1: de VM is wegwerpbaar en het script is hetzelfde
-  als wat het omgevingsbestand draait. Aanbeveling na de metingen: de vraag vervalt. In de gemeten sessie is de sandbox
-  actief en `~/.local` alleen-lezen voor de Bash-tool (M2); een sessie kan de toolchain daar niet installeren, met of
-  zonder akkoord. Op 19 november kwam mise eerder die dag wel in `/root/.local/bin` (F3); dat verschil is niet verklaard.
-- **OV-3** — Blijven `bubblewrap` en `socat` in het script nu de sessie zonder start? Aanbeveling: ja, niet-fataal (punt 3):
-  de kooi (ADR 0072) heeft bubblewrap nodig en in de cache kost de stap niets.
-- **OV-4** — Komt hier een roadmap-item voor (R-PRIN-08)? Aanbeveling: ja, één item dat naar deze spec wijst; de
-  aanleiding is het incident van 19 november. De eigenaar kiest de plek.
+- **OV-1** — Will there afterwards be a hook that installs by itself in the cloud (zero manual work)? Options: (a) no, one environment per
+  account is enough; (b) yes, only on `startup` in the cloud, with an ADR that revises 0085 (rejected alternative) and 0061;
+  (c) yes, on every session start. Recommendation after the measurements: (a). The hooks run (M1), so (b) is possible, but the environment
+  already provides the toolchain and (b) requires a revision of two ADRs; (c) not, for the reason why 0085 rejected it.
+- **OV-2** — May a cloud session run `bash scripts/cloud-setup.sh` without asking when `feiten.mjs`
+  reports `✗ toolchain ontbreekt`? That changes R-TOOL-01 and claude-sandbox-werkstraat/AC-12 (threshold A3). Recommendation: yes,
+  only with `CLAUDE_CODE_REMOTE=true`, in the same follow-up spec as OV-1: the VM is disposable and the script is the same
+  as what the environment file runs. Recommendation after the measurements: the question lapses. In the measured session the sandbox is
+  active and `~/.local` read-only for the Bash tool (M2); a session cannot install the toolchain there, with or
+  without approval. On 19 November mise did get into `/root/.local/bin` earlier that day (F3); that difference has not been explained.
+- **OV-3** — Do `bubblewrap` and `socat` stay in the script now that the session starts without them? Recommendation: yes, non-fatal (point 3):
+  the cage (ADR 0072) needs bubblewrap and in the cache the step costs nothing.
+- **OV-4** — Is there a roadmap item for this (R-PRIN-08)? Recommendation: yes, one item that points to this spec; the
+  trigger is the incident of 19 November. The owner chooses the place.

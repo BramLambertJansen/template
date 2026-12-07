@@ -1,213 +1,218 @@
 ---
-status: voorstel # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
 namespace: images
 ---
 
-# Afbeeldingen tonen: weergave-URL en bestanden bij een resource
+# Showing images: view URL and files on a resource
 
-Uitbreiding op de spec [bestandsopslag](bestandsopslag.md) (`goedgekeurd`, nog niet gebouwd). Die spec dekt uploaden, een eigen
-lijst, downloaden als bijlage en verwijderen, en zet "bestanden delen of aan een andere resource koppelen" en "previews" buiten
-scope. Deze spec voegt precies die twee toe, alleen voor rasterafbeeldingen. Aanleiding: verzoek van de eigenaar (2026-11-23),
-app-behoefte: een app toont een afbeelding bij een rij (bijvoorbeeld bij een artikel) aan iedereen die de rij mag lezen.
+Extension of the spec [bestandsopslag](bestandsopslag.md) (`goedgekeurd`, not yet built). That spec covers uploading, an own
+list, downloading as an attachment and deleting, and puts "Sharing files or linking them to another resource" and "previews" out of
+scope. This spec adds exactly those two, only for raster images. Trigger: request from the owner (2026-11-23),
+app need: an app shows an image on a row (for example on an article) to everyone who may read the row.
 
-**Vraagt eerst een besluit-PR.** [ADR 0060](../adr/0060-bestandsopslag-als-poort.md) punt 2 en R-STOR-02 eisen nu dat elke
-download een bijlage met een neutraal type is. Een afbeelding in het scherm tonen is daarmee in strijd. De besluit-PR herziet
-ADR 0060 (nieuw punt: weergave-URL voor een vaste lijst rastertypen) en R-STOR-02; pas daarna kan deze spec `goedgekeurd` worden.
+**Needs a decision PR first.** [ADR 0060](../adr/0060-bestandsopslag-als-poort.md) point 2 and R-STOR-02 now require that every
+download is an attachment with a neutral type. Showing an image on screen conflicts with that. The decision PR revises
+ADR 0060 (new point: view URL for a fixed list of raster types) and R-STOR-02; only after that can this spec become `goedgekeurd`.
 
-Bouwen in twee delen, elk een eigen PR:
+Build in two parts, each its own PR:
 
-| Deel | Inhoud | Wacht op | AC's |
+| Part | Content | Waits for | ACs |
 |---|---|---|---|
-| **A — weergave-URL** | `createViewUrl` op de poort en in de contracttestsuite, lokale adapter, `img-src` in de CSP, grenzen, veld `view` in `GET /api/files`, voorvertoning op `/bestanden` | bestandsopslag deel A en B gebouwd; besluit-PR | AC-1 t/m AC-9 |
-| **B — bestand bij een resource** | het koppelpatroon (kolom, foreign key, policy), de check erop, sectie in het gouden pad, voorbeeld op `/design-system` | A | AC-10 t/m AC-15 |
+| **A — view URL** | `createViewUrl` on the port and in the contract test suite, local adapter, `img-src` in the CSP, limits, field `view` in `GET /api/files`, preview on `/bestanden` | bestandsopslag parts A and B built; decision PR | AC-1 to AC-9 |
+| **B — file on a resource** | the link pattern (column, foreign key, policy), the check on it, section in the golden path, example on `/design-system` | A | AC-10 to AC-15 |
 
-Productie volgt de grens van de bestandsopslag: geen opslag in productie tot deel C daarvan gebouwd is (R-STOR-04).
+Production follows the limit of the file storage: no storage in production until its part C is built (R-STOR-04).
 
-## Doel
+## Goal
 
-Een app toont een geüploade afbeelding in het scherm aan iedereen die de bijbehorende rij mag lezen, via een kortlevende
-weergave-URL en zonder publieke bucket.
+An app shows an uploaded image on screen to everyone who may read the row it belongs to, through a short-lived
+view URL and without a public bucket.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Eigen afbeelding | Afbeelding bij een rij die de rol mag lezen | Overige afbeeldingen |
+| Role | Own image | Image on a row the role may read | Other images |
 |---|---|---|---|
-| anoniem | niets (`UNAUTHENTICATED`) | niets | niets |
-| elke rol met `files:read` | weergave-URL, downloaden, verwijderen (zoals bestandsopslag) | alleen een weergave-URL, via de route van die resource; niet downloaden als bijlage, niet verwijderen | niets: `NOT_FOUND` |
-| een beheerrol | als hierboven, met MFA | als hierboven, met MFA | niets |
+| anonymous | nothing (`UNAUTHENTICATED`) | nothing | nothing |
+| every role with `files:read` | view URL, download, delete (as in bestandsopslag) | only a view URL, through the route of that resource; no download as an attachment, no delete | nothing: `NOT_FOUND` |
+| an admin role | as above, with MFA | as above, with MFA | nothing |
 
-Wie de afbeelding bij een rij mag vervangen of weghalen, bepaalt de permissie van die resource (het koppelveld is een gewone
-kolom van de rij). De eigenaar van het bestand blijft de uploader (OV-3).
+Who may replace or remove the image on a row is decided by the permission of that resource (the link field is an ordinary
+column of the row). The owner of the file stays the uploader (OV-3).
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-**Deel A**: geen migratie. Of een bestand een afbeelding is, volgt uit `content_type` en de vaste lijst in core.
+**Part A**: no migration. Whether a file is an image follows from `content_type` and the fixed list in core.
 
-**Deel B**: de template krijgt geen tabel erbij. Het patroon dat een app per koppeling in haar eigen migratie zet:
+**Part B**: the template gets no extra table. The pattern an app puts in its own migration per link:
 
-- kolom `<naam>_file_id uuid references public.files(id) on delete set null` op de resourcetabel, met de bestaande
-  kolomgrants van die tabel (`insert`/`update` op de kolom voor wie de rij mag schrijven);
-- één extra `select`-policy op `public.files`, `to app_authenticated`:
-  `using (exists (select 1 from public.<resource> r where r.<naam>_file_id = files.id))`. De subquery loopt onder de RLS van
-  de resourcetabel: het bestand is leesbaar voor precies wie een rij leest die ernaar wijst. De naam is
+- column `<naam>_file_id uuid references public.files(id) on delete set null` on the resource table, with the existing
+  column grants of that table (`insert`/`update` on the column for whoever may write the row);
+- one extra `select` policy on `public.files`, `to app_authenticated`:
+  `using (exists (select 1 from public.<resource> r where r.<naam>_file_id = files.id))`. The subquery runs under the RLS of
+  the resource table: the file is readable for exactly those who read a row that points to it. The name is
   `files_select_via_<resource>_<naam>`;
-- een trigger op de resourcetabel (via één core-functie `app.check_linked_image()`, `security definer`, eigenaar `app_definer`,
-  `set search_path = ''`, klasse `intern`) die bij `insert` of `update` van de kolom weigert als het bestand niet `ready` is,
-  geen type uit `VIEWABLE_IMAGE_TYPES` heeft of niet van de actor is (42501 → `FORBIDDEN`);
-- geen `update`- of `delete`-policy erbij: schrijven en verwijderen blijven bij de eigenaar van het bestand.
+- a trigger on the resource table (through one core function `app.check_linked_image()`, `security definer`, owner `app_definer`,
+  `set search_path = ''`, class `intern`) that refuses on `insert` or `update` of the column if the file is not `ready`,
+  has no type from `VIEWABLE_IMAGE_TYPES` or does not belong to the actor (42501 → `FORBIDDEN`);
+- no extra `update` or `delete` policy: writing and deleting stay with the owner of the file.
 
-De functie `app.check_linked_image()` komt in een core-migratie in deel B, met een regel in `db/tests/functies.sql`.
+The function `app.check_linked_image()` comes in a core migration in part B, with a line in `db/tests/functies.sql`.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Wijziging |
+| Method | Path | Permission | Change |
 |---|---|---|---|
-| GET | `/api/files` | `files:read` | elk item krijgt `view: { url, expiresAt } \| null`: gevuld voor een `ready`-bestand met een type uit `VIEWABLE_IMAGE_TYPES`, anders `null` |
-| GET | `/api/files/:id/download` | `files:read` | ongewijzigd; blijft een bijlage, ook voor een afbeelding |
+| GET | `/api/files` | `files:read` | every item gets `view: { url, expiresAt } \| null`: filled for a `ready` file with a type from `VIEWABLE_IMAGE_TYPES`, else `null` |
+| GET | `/api/files/:id/download` | `files:read` | unchanged; stays an attachment, also for an image |
 
-Geen nieuwe route en geen nieuwe foutcode. Een resourceroute van de app neemt de weergave-URL op in haar eigen antwoord:
-`ctx.services.files.viewOf(file)` geeft `{ url, expiresAt } | null` voor een rij uit `public.files` die de query (onder RLS)
-heeft gelezen. Een URL maken is synchroon lokaal ondertekenen (ADR 0060 punt 2), dus een lijst met afbeeldingen kost geen
-aanroep naar de opslag en geen voor-stap. Zonder adapter geeft `viewOf` `null`; de resourceroute zelf blijft werken.
+No new route and no new error code. A resource route of the app includes the view URL in its own response:
+`ctx.services.files.viewOf(file)` returns `{ url, expiresAt } | null` for a row from `public.files` that the query (under RLS)
+has read. Creating a URL is synchronous local signing (ADR 0060 point 2), so a list with images costs no
+call to the storage and no prior step. Without an adapter `viewOf` returns `null`; the resource route itself keeps working.
 
-**Poort** (`src/core/api/storage/`): `defineFileStorage` krijgt een vijfde methode
-`createViewUrl({ key, contentType, ttlSeconds })` → `{ url }`, synchroon. De response heeft precies het opgegeven
-`Content-Type`, `Content-Disposition: inline` zonder bestandsnaam, `X-Content-Type-Options: nosniff`,
-`Cache-Control: private, max-age=<ttlSeconds>` en, waar de provider het toestaat, `Content-Security-Policy: sandbox`.
-`viewOrigin`: de origin voor `img-src`, of `null` als de URL's op `APP_ORIGIN` staan. `createFileService` roept
-`createViewUrl` alleen aan voor een type uit `VIEWABLE_IMAGE_TYPES` en een sleutel die op `^files/<uuid>$` past.
+**Port** (`src/core/api/storage/`): `defineFileStorage` gets a fifth method
+`createViewUrl({ key, contentType, ttlSeconds })` → `{ url }`, synchronous. The response has exactly the given
+`Content-Type`, `Content-Disposition: inline` without a file name, `X-Content-Type-Options: nosniff`,
+`Cache-Control: private, max-age=<ttlSeconds>` and, where the provider allows it, `Content-Security-Policy: sandbox`.
+`viewOrigin`: the origin for `img-src`, or `null` if the URLs are on `APP_ORIGIN`. `createFileService` calls
+`createViewUrl` only for a type from `VIEWABLE_IMAGE_TYPES` and a key that matches `^files/<uuid>$`.
 
-**Grenzen**. Hard in `src/core/shared/limits.ts`: `VIEWABLE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']`
-(geen `image/svg+xml`: SVG kan script bevatten; geen `image/gif`, OV-2) en de bestaande `MAX_FILE_URL_TTL_SECONDS`. In
-`FILE_LIMITS` van de app: `viewUrlTtlSeconds` (standaard `300`). Een app die afbeeldingen toelaat, zet de gewenste typen in
-`allowedTypes`; `createApp` weigert `viewUrlTtlSeconds` boven de harde grens.
+**Limits**. Hard in `src/core/shared/limits.ts`: `VIEWABLE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']`
+(no `image/svg+xml`: SVG can contain script; no `image/gif`, OV-2) and the existing `MAX_FILE_URL_TTL_SECONDS`. In
+`FILE_LIMITS` of the app: `viewUrlTtlSeconds` (default `300`). An app that allows images puts the desired types in
+`allowedTypes`; `createApp` refuses `viewUrlTtlSeconds` above the hard limit.
 
-**CSP**: `contentSecurityPolicy` krijgt een optionele extra origin voor `img-src`, naast `'self' data:`. De productieserver
-krijgt `viewOrigin` van de adapter; `vite.config.ts` gebruikt de lokale adapter en geeft niets extra mee.
+**CSP**: `contentSecurityPolicy` gets an optional extra origin for `img-src`, next to `'self' data:`. The production server
+gets `viewOrigin` from the adapter; `vite.config.ts` uses the local adapter and passes nothing extra.
 
-**Lokale adapter**: het token van de dev-route krijgt een derde soort (`view`), gebonden aan sleutel, vervaltijd en type; `GET`
-met zo'n token antwoordt met de headers hierboven.
+**Local adapter**: the token of the dev route gets a third kind (`view`), bound to key, expiry time and type; `GET`
+with such a token responds with the headers above.
 
-## Kopieer de vorm van
+## Integration
 
-- `db/migrations/20261009194039_user_roles.sql` — policy en grants in dezelfde migratie.
-- `db/migrations/20261012200000_account_blocking.sql` — functie van `app_definer` met `set search_path = ''`.
-- `db/tests/user_roles.sql` — pgTAP per policy op naam.
-- `src/core/api/http/security-headers.ts` — één plek voor de CSP; hier komt de optionele `img-src`-origin bij.
-- `src/core/web/ui/image.tsx` — bestaand component met vaste verhouding, verplichte `alt` en een tekst als de afbeelding niet laadt.
-- `src/web/features/accounts/queries.ts` — key-factory en verversen.
-- `e2e/ui-weergave-basis.spec.ts` — e2e van `Image` met axe op 375 en 1280 px.
+n/a — the template calls no external service: the local adapter delivers the view URL. An app builds a production adapter
+itself, with the provider in an app ADR (spec [bestandsopslag](bestandsopslag.md)).
 
-## Hergebruik en UX
+## Copy the shape of
 
-- **Bestaande componenten**: `Image` (`ratio`, `alt`, `unavailableText`), `DataTable`, `Gallery`, `AsyncView`. Geen nieuw component.
-- **Voorvertoning op `/bestanden`** (deel A): een extra eerste kolom met `Image` (`ratio="square"`) voor items met `view`; een
-  item zonder `view` toont niets in die kolom. `alt` is de bestandsnaam.
-- **Verlopen URL**: de query van een lijst met weergave-URL's krijgt een `staleTime` van de helft van `viewUrlTtlSeconds` en
-  ververst bij terugkeer naar het tabblad; laadt een afbeelding toch niet, dan toont `Image` zijn `unavailableText`. Geen
-  automatische herhaalpoging per afbeelding.
-- **Afbeelding bij een rij kiezen** (deel B, patroon voor apps): de bestaande uploadflow uit de bestandsopslag
-  (`POST /api/files` → upload → `complete`), daarna schrijft de mutatie van de resource het `id` in het koppelveld. Het
-  formulier toont de gekozen afbeelding met `Image` en een knop om hem weg te halen.
-- **Staten**: laden (`AsyncView` van de lijst), leeg (geen afbeelding: niets of de lege staat van de feature), fout
-  (`unavailableText`), bezig (`busy` op de uploadknop), gelukt (toast van de feature), verouderd (verversen zoals hierboven).
-- **Alle zichtbare tekst letterlijk** (`src/web/copy/ui.ts`):
+- `db/migrations/20261009194039_user_roles.sql` — policy and grants in the same migration.
+- `db/migrations/20261012200000_account_blocking.sql` — function of `app_definer` with `set search_path = ''`.
+- `db/tests/user_roles.sql` — pgTAP per policy by name.
+- `src/core/api/http/security-headers.ts` — one place for the CSP; the optional `img-src` origin is added here.
+- `src/core/web/ui/image.tsx` — existing component with a fixed ratio, mandatory `alt` and a text if the image does not load.
+- `src/web/features/accounts/queries.ts` — key factory and refreshing.
+- `e2e/ui-weergave-basis.spec.ts` — e2e of `Image` with axe at 375 and 1280 px.
 
-  | Plek | Tekst |
+## Reuse and UX
+
+- **Existing components**: `Image` (`ratio`, `alt`, `unavailableText`), `DataTable`, `Gallery`, `AsyncView`. No new component.
+- **Preview on `/bestanden`** (part A): an extra first column with `Image` (`ratio="square"`) for items with `view`; an
+  item without `view` shows nothing in that column. `alt` is the file name.
+- **Expired URL**: the query of a list with view URLs gets a `staleTime` of half of `viewUrlTtlSeconds` and
+  refreshes on return to the tab; if an image still does not load, `Image` shows its `unavailableText`. No
+  automatic retry per image.
+- **Choosing an image for a row** (part B, pattern for apps): the existing upload flow from the file storage
+  (`POST /api/files` → upload → `complete`), after which the mutation of the resource writes the `id` into the link field. The
+  form shows the chosen image with `Image` and a button to remove it.
+- **States**: loading (`AsyncView` of the list), empty (no image: nothing or the empty state of the feature), error
+  (`unavailableText`), busy (`busy` on the upload button), success (toast of the feature), stale (refresh as above).
+- **All visible text verbatim** (`src/web/copy/ui.ts`):
+
+  | Place | Text |
   |---|---|
-  | Kolomkop voorvertoning | "Voorbeeld" |
+  | Preview column header | "Voorbeeld" |
   | `unavailableText` | "Afbeelding niet beschikbaar" |
-  | Knop in een formulier met een gekoppelde afbeelding | "Afbeelding kiezen" / "Afbeelding verwijderen" |
+  | Button in a form with a linked image | "Afbeelding kiezen" / "Afbeelding verwijderen" |
 
-- **Focusvolgorde en toetsenbord**: een afbeelding is geen Tab-stop; de knoppen volgen de volgorde van het formulier.
+- **Focus order and keyboard**: an image is no Tab stop; the buttons follow the order of the form.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-**Deel A**
+**Part A**
 
-- **images/AC-1** — Gegeven de contracttestsuite, wanneer hij tegen de lokale adapter draait, dan levert een weergave-URL het
-  opgegeven `Content-Type`, `Content-Disposition: inline` zonder bestandsnaam en `X-Content-Type-Options: nosniff`, en weigert
-  hij na `ttlSeconds`; een adapter die een ander type teruggeeft, `nosniff` weglaat of een verlopen URL accepteert, laat de
-  suite falen. Toets: `src/core/api/storage/contract-view.test.ts` (nieuw)
-- **images/AC-2** — Gegeven een bestand met een type buiten `VIEWABLE_IMAGE_TYPES` (ook `image/svg+xml` en `text/html`), dan roept
-  `createFileService` `createViewUrl` niet aan en is `view` `null`. Toets: `src/core/api/storage/file-service-view.test.ts` (nieuw)
-- **images/AC-3** — Gegeven een weergave-token voor sleutel X, wanneer het wordt gebruikt voor sleutel Y, als upload, als
-  download, na het verlopen of met een gewijzigde handtekening, dan 403 en wordt er niets gelezen of geschreven. Toets: `test/api/images-dev-route.int.test.ts` (nieuw)
-- **images/AC-4** — Gegeven een adapter met `viewOrigin` O, dan bevat `img-src` precies `'self'`, `data:` en O; met `null`,
-  zonder adapter en in `vite.config.ts` precies `'self'` en `data:`. Toets: `src/core/api/http/security-headers-img.test.ts` (nieuw)
-- **images/AC-5** — Gegeven `viewUrlTtlSeconds` boven `MAX_FILE_URL_TTL_SECONDS`, wanneer de API start, dan weigert `createApp`
-  met een melding die de sleutel noemt. Toets: `src/core/api/http/create-app-images.test.ts` (nieuw)
-- **images/AC-6** — Gegeven een eigen `ready`-afbeelding en een eigen `ready`-pdf, dan heeft in `GET /api/files` alleen de
-  afbeelding een `view` met `expiresAt` niet verder dan `viewUrlTtlSeconds`; een `pending`-afbeelding staat er niet in. Toets: `test/api/images.int.test.ts` (nieuw)
-- **images/AC-7** — Gegeven gebruikers A en B en een afbeelding van A zonder koppeling, dan bevat geen antwoord aan B een
-  weergave-URL ervoor. Toets: `test/api/images.int.test.ts` (nieuw)
-- **images/AC-8** — Gegeven geen adapter, dan is `viewOf` `null` en geeft een route die hem gebruikt haar gewone antwoord. Toets: `test/api/images.int.test.ts` (nieuw)
-- **images/AC-9** — Gegeven `/bestanden` met een afbeelding en een pdf op 375 en 1280 px, dan toont de rij van de afbeelding
-  een voorvertoning met de bestandsnaam als `alt`, de rij van de pdf geen, en vindt axe geen overtredingen. Toets: `e2e/images.spec.ts` (nieuw)
+- **images/AC-1** — Given the contract test suite, when it runs against the local adapter, then a view URL delivers the
+  given `Content-Type`, `Content-Disposition: inline` without a file name and `X-Content-Type-Options: nosniff`, and it
+  refuses after `ttlSeconds`; an adapter that returns another type, leaves out `nosniff` or accepts an expired URL makes the
+  suite fail. Test: `src/core/api/storage/contract-view.test.ts` (new)
+- **images/AC-2** — Given a file with a type outside `VIEWABLE_IMAGE_TYPES` (also `image/svg+xml` and `text/html`), then
+  `createFileService` does not call `createViewUrl` and `view` is `null`. Test: `src/core/api/storage/file-service-view.test.ts` (new)
+- **images/AC-3** — Given a view token for key X, when it is used for key Y, as an upload, as a
+  download, after expiry or with a changed signature, then 403 and nothing is read or written. Test: `test/api/images-dev-route.int.test.ts` (new)
+- **images/AC-4** — Given an adapter with `viewOrigin` O, then `img-src` holds exactly `'self'`, `data:` and O; with `null`,
+  without an adapter and in `vite.config.ts` exactly `'self'` and `data:`. Test: `src/core/api/http/security-headers-img.test.ts` (new)
+- **images/AC-5** — Given `viewUrlTtlSeconds` above `MAX_FILE_URL_TTL_SECONDS`, when the API starts, then `createApp` refuses
+  with a message that names the key. Test: `src/core/api/http/create-app-images.test.ts` (new)
+- **images/AC-6** — Given an own `ready` image and an own `ready` pdf, then in `GET /api/files` only the
+  image has a `view` with `expiresAt` no further than `viewUrlTtlSeconds`; a `pending` image is not in it. Test: `test/api/images.int.test.ts` (new)
+- **images/AC-7** — Given users A and B and an image of A without a link, then no response to B holds a
+  view URL for it. Test: `test/api/images.int.test.ts` (new)
+- **images/AC-8** — Given no adapter, then `viewOf` is `null` and a route that uses it returns its ordinary response. Test: `test/api/images.int.test.ts` (new)
+- **images/AC-9** — Given `/bestanden` with an image and a pdf at 375 and 1280 px, then the row of the image shows
+  a preview with the file name as `alt`, the row of the pdf none, and axe finds no violations. Test: `e2e/images.spec.ts` (new)
 
-**Deel B**
+**Part B**
 
-- **images/AC-10** — Gegeven een resourcetabel met het koppelpatroon, een rij die naar een afbeelding van A wijst en een
-  gebruiker B die de rij mag lezen, dan leest B de rij uit `public.files` en niets anders van A; mag B de rij niet lezen, dan
-  ook het bestand niet. Toets: `db/tests/linked_image.sql` (nieuw)
-- **images/AC-11** — Gegeven B uit AC-10, dan faalt `update` en `delete` van B op het bestand van A (0 rijen), en geeft
-  `GET /api/files/:id/download` en `DELETE /api/files/:id` voor B `NOT_FOUND`. Toets: `test/api/images-linked.int.test.ts` (nieuw)
-- **images/AC-12** — Gegeven een schrijver van de resource, wanneer hij het koppelveld zet op een bestand van een ander, een
-  `pending`-bestand of een type buiten `VIEWABLE_IMAGE_TYPES`, dan `FORBIDDEN` en blijft de rij ongewijzigd. Toets: `db/tests/linked_image.sql` (nieuw)
-- **images/AC-13** — Gegeven een gekoppelde afbeelding, wanneer de eigenaar het bestand verwijdert of zijn account verdwijnt,
-  dan is het koppelveld null, blijft de rij bestaan en staat de sleutel in `app.file_deletions`. Toets: `db/tests/linked_image.sql` (nieuw)
-- **images/AC-14** — Gegeven een migratie met een foreign key naar `public.files` zonder `on delete set null`, zonder de
-  policy `files_select_via_<resource>_<naam>` of zonder de trigger, dan faalt de check en noemt hij tabel en kolom; fixtures
-  bewijzen elk van de drie. Toets: `test/rails/check-linked-image.test.ts` (nieuw)
-- **images/AC-15** — Gegeven het voorbeeld op `/design-system` (alleen voorbeelddata, R-WEB-08), dan toont het een rij met en
-  een rij zonder afbeelding en de staat "Afbeelding niet beschikbaar". Toets: `e2e/images.spec.ts` (nieuw)
+- **images/AC-10** — Given a resource table with the link pattern, a row that points to an image of A and a
+  user B who may read the row, then B reads the row from `public.files` and nothing else of A; if B may not read the row, then
+  not the file either. Test: `db/tests/linked_image.sql` (new)
+- **images/AC-11** — Given B from AC-10, then `update` and `delete` by B on the file of A fail (0 rows), and
+  `GET /api/files/:id/download` and `DELETE /api/files/:id` return `NOT_FOUND` for B. Test: `test/api/images-linked.int.test.ts` (new)
+- **images/AC-12** — Given a writer of the resource, when they set the link field to a file of someone else, a
+  `pending` file or a type outside `VIEWABLE_IMAGE_TYPES`, then `FORBIDDEN` and the row stays unchanged. Test: `db/tests/linked_image.sql` (new)
+- **images/AC-13** — Given a linked image, when the owner deletes the file or their account disappears,
+  then the link field is null, the row keeps existing and the key is in `app.file_deletions`. Test: `db/tests/linked_image.sql` (new)
+- **images/AC-14** — Given a migration with a foreign key to `public.files` without `on delete set null`, without the
+  policy `files_select_via_<resource>_<naam>` or without the trigger, then the check fails and names table and column; fixtures
+  prove each of the three. Test: `test/rails/check-linked-image.test.ts` (new)
+- **images/AC-15** — Given the example on `/design-system` (example data only, R-WEB-08), then it shows a row with and
+  a row without an image and the state "Afbeelding niet beschikbaar". Test: `e2e/images.spec.ts` (new)
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Het object heeft andere bytes dan een afbeelding (type klopte bij `complete`) | de browser toont niets (`nosniff`); `Image` toont `unavailableText` | |
-| Twee rijen wijzen naar hetzelfde bestand | toegestaan; leesbaar via elk van beide | |
-| Het koppelveld wordt leeggemaakt | het bestand blijft bij de eigenaar bestaan en is niet meer gedeeld | |
-| Weergave-URL doorgestuurd naar een ander | werkt tot de vervaltijd, zoals elke signed URL; daarom een korte termijn | |
-| Lijst met meer afbeeldingen dan de paginagrootte | elke pagina ondertekent alleen haar eigen rijen | |
+| The object has bytes other than an image (the type was right at `complete`) | the browser shows nothing (`nosniff`); `Image` shows `unavailableText` | |
+| Two rows point to the same file | allowed; readable through either of them | |
+| The link field is cleared | the file keeps existing with the owner and is no longer shared | |
+| View URL forwarded to someone else | works until the expiry time, like every signed URL; hence a short term | |
+| List with more images than the page size | each page signs only its own rows | |
 
-## Raakt ook
+## Also affects
 
-- `check:migrations`, `check:secdef`, `check:policies`, `db/tests/functies.sql`; de nieuwe check uit AC-14 in `gate:fast`.
-- `docs/framework.md`: R-STOR-02 (weergave naast bijlage) en de CSP-regel; `docs/gouden-pad.md`: sectie "Een afbeelding bij een rij".
-- `test/security/resources.ts`: een resource met een koppelveld krijgt het geval "lezer zonder eigendom" in haar samples.
-- De spec bestandsopslag: AC-1 en de poortbeschrijving krijgen de vijfde methode via een specwijziging (besluitroute).
-- Na ST-05: de AVG-export van de eigenaar bevat de metadata van een gedeeld bestand, niet van wie het alleen kan zien.
+- `check:migrations`, `check:secdef`, `check:policies`, `db/tests/functies.sql`; the new check from AC-14 in `gate:fast`.
+- `docs/framework.md`: R-STOR-02 (view next to attachment) and the CSP rule; `docs/gouden-pad.md`: section "An image on a row".
+- `test/security/resources.ts`: a resource with a link field gets the case "reader without ownership" in its samples.
+- The spec bestandsopslag: AC-1 and the port description get the fifth method through a spec change (decision route).
+- After ST-05: the owner's GDPR export holds the metadata of a shared file, not of those who can only see it.
 
-## Buiten scope
+## Out of scope
 
-- Verkleinen, bijsnijden, thumbnails, meerdere formaten en `srcset`.
-- Inhoudscontrole op magic bytes en virusscan (blijft buiten scope zoals in de bestandsopslag).
-- Andere typen inline tonen (pdf, video, SVG).
-- Afbeeldingen voor anonieme bezoekers of in e-mail; publieke buckets blijven uit (ADR 0060 punt 3).
-- Bestanden zonder persoonlijke eigenaar (OV-3).
+- Resizing, cropping, thumbnails, multiple sizes and `srcset`.
+- Content check on magic bytes and virus scan (stays out of scope as in the file storage).
+- Showing other types inline (pdf, video, SVG).
+- Images for anonymous visitors or in e-mail; public buckets stay off (ADR 0060 point 3).
+- Files without a personal owner (OV-3).
 
-## Testplan
+## Test plan
 
-- Deel A: contracttestsuite tegen de lokale adapter; integratietests tegen de echte stack; e2e op `/bestanden`.
-- Deel B: pgTAP met een tijdelijke resourcetabel in de test (de template heeft geen app-resource); fixtures voor de check;
-  integratietest met een testroute uit de fixture van de route kit.
-- `pnpm gate:fast`, `pnpm gate:slow`, `pnpm ratchet` en `pnpm check:storage-adapters` groen; uitslag in de PR.
+- Part A: contract test suite against the local adapter; integration tests against the real stack; e2e on `/bestanden`.
+- Part B: pgTAP with a temporary resource table in the test (the template has no app resource); fixtures for the check;
+  integration test with a test route from the fixture of the route kit.
+- `pnpm gate:fast`, `pnpm gate:slow`, `pnpm ratchet` and `pnpm check:storage-adapters` green; result in the PR.
 
-## Open vragen
+## Open questions
 
-Een vraag zonder aanbeveling (de eigenaar kiest) blokkeert `goedgekeurd`; een vraag met aanbeveling mag blijven staan. `check-docs` telt elke regel in deze sectie met het waarschuwingsteken en "open" (ook met U+FE0F of hoofdletter, ook zonder opsommingsteken).
+A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a question with a recommendation may stay. `check-docs` counts every line in this section with the warning sign and "open" (also with U+FE0F or a capital letter, also without a bullet).
 
-- **OV-1** — Herziening van ADR 0060 punt 2 en R-STOR-02 zodat een weergave-URL naast de bijlage mag. Aanbeveling: ja, beperkt
-  tot de vaste lijst rastertypen in core, met `nosniff` en een eigen `img-src`-origin; zonder dit besluit vervalt de spec.
-- **OV-2** — Welke typen in `VIEWABLE_IMAGE_TYPES`. Aanbeveling: JPEG, PNG, WebP en AVIF; geen SVG (script) en geen GIF (groot,
-  beweging botst met `prefers-reduced-motion`).
-- **OV-3** — Eigenaar van een gekoppeld bestand. Aanbeveling: de uploader blijft eigenaar en de koppeling vervalt
-  (`on delete set null`) als zijn account verdwijnt; gevolg: een afbeelding bij een rij kan verdwijnen als de uploader wordt
-  verwijderd. Het alternatief (bestanden zonder persoonlijke eigenaar) vraagt een nullable `owner_id`, een eigen policyset en een
-  eigen besluit over de AVG-export, en is een aparte spec.
-- **OV-4** — `viewUrlTtlSeconds` standaard. Aanbeveling: 300 seconden: lang genoeg voor een lijstscherm, kort genoeg voor een
-  doorgestuurde link.
-- **OV-5** — Een eigen maximale grootte voor afbeeldingen naast `FILE_LIMITS.maxBytes`. Aanbeveling: nee; één grens per app tot
-  een app beide soorten met verschillende grenzen nodig heeft.
+- **OV-1** — Revision of ADR 0060 point 2 and R-STOR-02 so that a view URL is allowed next to the attachment. Recommendation: yes, limited
+  to the fixed list of raster types in core, with `nosniff` and an own `img-src` origin; without this decision the spec lapses.
+- **OV-2** — Which types go in `VIEWABLE_IMAGE_TYPES`. Recommendation: JPEG, PNG, WebP and AVIF; no SVG (script) and no GIF (large,
+  motion clashes with `prefers-reduced-motion`).
+- **OV-3** — Owner of a linked file. Recommendation: the uploader stays owner and the link lapses
+  (`on delete set null`) when their account disappears; consequence: an image on a row can disappear when the uploader is
+  deleted. The alternative (files without a personal owner) needs a nullable `owner_id`, an own policy set and an
+  own decision on the GDPR export, and is a separate spec.
+- **OV-4** — Default for `viewUrlTtlSeconds`. Recommendation: 300 seconds: long enough for a list screen, short enough for a
+  forwarded link.
+- **OV-5** — An own maximum size for images next to `FILE_LIMITS.maxBytes`. Recommendation: no; one limit per app until
+  an app needs both kinds with different limits.

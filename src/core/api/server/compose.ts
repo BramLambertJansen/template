@@ -147,7 +147,7 @@ function appJobDefinitions(
 // Met WEB_DIR (de containerimage) serveert dezelfde server de SPA op dezelfde origin (ADR 0049); lokaal doet Vite dat.
 // Vóór de server: de opstartcontrole als app_jobs (ADR 0049 punt 3); faalt die, dan start de server niet. Na de server: de
 // runner. Bij het stoppen loopt de runner (onStopping: de lopende batch maakt zijn transactie af) tegelijk met de drain, daarna
-// sluiten de pools (onStopped); alles binnen één SHUTDOWN_TIMEOUT_MS (spec achtergrondtaken, deel C "Stoppen").
+// sluiten de pools (onStopped); alles binnen één SHUTDOWN_TIMEOUT_MS (spec achtergrondtaken, part C "Stopping").
 interface StartDeps {
   readonly parts: ServerParts;
   readonly env: Env;

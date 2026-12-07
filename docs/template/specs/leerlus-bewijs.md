@@ -87,11 +87,11 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   line for an issue the PR does not close turns the job red with the way out `Closes #<nr>` (lesson #717). Test:
   `test/scripts/leerpunt-bewijs.test.ts`
 - **leerlus-bewijs/AC-2** — With `bewijs <testpad>`: the path must be in the PR's diff as an added or changed
-  `*.test.ts(x)` file outside `*.int.test.ts` and `e2e/`, or for rung Type as `*.test-d.ts`. Otherwise red.
+  `*.test.ts(x)` file outside `*.int.test.ts` and `e2e/`, or for step Type as `*.test-d.ts`. Otherwise red.
   Test: `test/scripts/leerpunt-bewijs.test.ts`
 - **leerlus-bewijs/AC-3** — The evidence file runs in a temporary copy of the base (merge base) with only that file
   from the head and must fail there on at least one assertion (vitest result `failed` with an assertion error, not a load or
-  import error); it runs on the head and must pass. For rung Type: `vitest --typecheck` on the `*.test-d.ts` file fails
+  import error); it runs on the head and must pass. For step Type: `vitest --typecheck` on the `*.test-d.ts` file fails
   on the base and passes on the head. If it passes on the base, fails there only on loading, or fails on the head: red
   with both results. The PR code runs without a token: a preparatory step with a read-only token fetches the closed
   issues with their labels and puts them, with the description from the event payload, in a file; after that no `GH_TOKEN`,
@@ -100,10 +100,10 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   `--ignore-scripts`. A test reads the workflow file and fails on a token in the env of workflow, job or an evidence step, or in `with: token`. Fixtures: a test that also passes on the base, and a test that fails on the base
   only on an import, both turn the job red. Test: `test/scripts/leerpunt-bewijs.test.ts`
 - **leerlus-bewijs/AC-4** — Changed by ADR 0107 (spec gedragsbaseline AC-5): `geen test: <reden>` is only valid with an
-  integration or e2e test from the diff, with a non-empty reason; for rung Skill, Padregel or AGENTS.md the evidence is
-  `baseline:` or `geen baseline: <reden>` and `geen test:` is red. Was: "`geen test: <reden>` is only valid for rung
+  integration or e2e test from the diff, with a non-empty reason; for step Skill, Padregel or AGENTS.md the evidence is
+  `baseline:` or `geen baseline: <reden>` and `geen test:` is red. Was: "`geen test: <reden>` is only valid for step
   Skill, Padregel or AGENTS.md, or with an integration or e2e test, with a non-empty reason". Otherwise unchanged: with a non-empty reason; then the job passes and the agent-merge verdict (`diff-guard.mjs`,
-  read by `pr-merge.mjs`) gives `nee` with reason `leerpunt zonder test`. With another rung or an empty reason: red. The job also
+  read by `pr-merge.mjs`) gives `nee` with reason `leerpunt zonder test`. With another step or an empty reason: red. The job also
   runs on `pull_request` type `edited`. Because the diff guard does not run on `edited`, `pr-merge.mjs` reads the description itself at
   the moment of merging with the same parser of `## Leerpunt` as `leerpunt-bewijs.mjs`, and refuses on `geen test:`, even if
   the verdict was `ja` before. The reverse (later `bewijs <pad>`) keeps the verdict at `nee` until the next push: safe. Test: description changed after the verdict

@@ -1,67 +1,71 @@
 ---
-status: goedgekeurd # #478
+status: approved # #478
 namespace: rolhek-dicht
-sjabloon: mini
+template: mini
 ---
 
-# Rolhek valt dicht bij storing
+# Role gate fails closed on a failure
 
-## Doel
+## Goal
 
-Een rolhek dat niet start, crasht of zijn timeout haalt, laat de tool-aanroep niet meer door: `onFailure: "block"` op de
-PreToolUse-entry van het rolhek ([ADR 0045](../adr/0045-railwerk.md) punt 3, herzien). Aanleiding: bevinding P9 van de
-review van 3 november 2026.
+A role gate that does not start, crashes or hits its timeout no longer lets the tool call through: `onFailure: "block"` on the
+PreToolUse entry of the role gate ([ADR 0045](../adr/0045-railwerk.md) point 3, revised). Trigger: finding P9 of the
+review of 3 November 2026.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — tooling voor de hoofdsessie en subagents in Claude Code; geen app-gebruikers.
+n/a — tooling for the main session and subagents in Claude Code; no app users.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 
-n.v.t. — geen routes.
+n/a — no routes.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `test/hooks/werkstraat-script.test.ts` — `.claude/settings.json` lezen en een hook-entry vastpinnen
-- `test/hooks/rolhek-script.test.ts` — het rolhek als proces draaien met echte stdin
-- `scripts/kit/toolchain.mjs` — voorcontrole met een melding die de oplossing noemt
+- `test/hooks/werkstraat-script.test.ts` — read `.claude/settings.json` and pin a hook entry
+- `test/hooks/rolhek-script.test.ts` — run the role gate as a process with real stdin
+- `scripts/kit/toolchain.mjs` — pre-check with a message that names the fix
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **rolhek-dicht/AC-1** — Gegeven `.claude/settings.json`, dan staat `"onFailure": "block"` op het hook-object
-  (`hooks[0].onFailure`) van de PreToolUse-entry die `.claude/hooks/rolhek.mjs` start. Geen enkel ander hook-object, onder
-  welk event ook, heeft de sleutel. Test leest alle events en entries.
-- **rolhek-dicht/AC-2** — De timeout van het rolhek blijft 10 seconden. De bouw-PR meet de hele keten, `node
-  .claude/hooks/rolhek.mjs` met een echt anker (stub, lader, hashcontrole), met warme cache en met koude cache (eerste
-  aanroep na een nieuw anker), en zet mediaan en maximum met de machine in de PR-beschrijving. Is het maximum hoger dan
-  2 seconden, dan stopt de bouw en komt er eerst een nieuwe besluit-PR.
-- **rolhek-dicht/AC-3** — Versiecontrole op Claude Code 2.1.295 of nieuwer (de versie waarin `onFailure` kwam):
-  `scripts/doctor.sh` volledig en met `--machine` geeft exit 1 bij een oudere of onleesbare versie, met
-  `✗ Claude Code <versie> is te oud: het rolhek valt pas vanaf 2.1.295 dicht bij storing` en daaronder
-  `  → werk Claude Code bij`. Zonder `claude` op het pad (CI) slaat de doctor de controle over met een regel die dat zegt.
-  `werkstraat session-start` zet bij een te oude of onleesbare versie dezelfde melding in de context. Een tabeltest dekt
-  ouder, gelijk, nieuwer, onleesbaar en afwezig. De bouw-PR legt in de beschrijving vast wat een versie onder 2.1.295 met
-  de onbekende sleutel doet; verwerpt die de hook of het hele bestand, dan stopt de bouw en komt er eerst een besluit-PR.
-- **rolhek-dicht/AC-4** — Met `block` is ongeldige uitvoer ook een storing. Een test draait elke uitvoervorm van het rolhek
-  als proces (deny, ask, allow, alleen context, leeg) en eist: exitcode 0 of 2, en stdout leeg of één JSON-object met alleen
-  de veldnamen uit de Claude Code-docs voor PreToolUse (`hookSpecificOutput.hookEventName`, `permissionDecision`,
-  `permissionDecisionReason`, `additionalContext`).
-- **rolhek-dicht/AC-5** — Docs die na de bouw onwaar zouden zijn, gaan mee: R-ROLE-09 in `docs/framework.md` (rolhek dicht bij
-  elke storing; werkstraat en effect open bij timeout; meethook, melding, statusregel altijd open), het commentaar in
-  `.claude/hooks/laden.mjs` ("timeout … fail-open"), `docs/ENVIRONMENT.md` (minimale versie en waarom). Het regelboek groeit
-  netto niet: bytes van `docs/framework.md` vóór en na in de PR. Historische plekken (ADR 0046, spec `agent-merge`) blijven
-  zoals ze zijn; deze herziening van 0045 gaat voor.
+- **rolhek-dicht/AC-1** — Given `.claude/settings.json`, then `"onFailure": "block"` is on the hook object
+  (`hooks[0].onFailure`) of the PreToolUse entry that starts `.claude/hooks/rolhek.mjs`. No other hook object, under
+  any event, has the key. The test reads all events and entries. Test: `test/hooks/rolhek-dicht-settings.test.ts`
+- **rolhek-dicht/AC-2** — The timeout of the role gate stays 10 seconds. The build PR measures the whole chain, `node
+  .claude/hooks/rolhek.mjs` with a real anchor (stub, loader, hash check), with a warm cache and with a cold cache (first
+  call after a new anchor), and puts the median and maximum with the machine in the PR description. If the maximum is above
+  2 seconds, the build stops and a new decision PR comes first. Test: `test/docs/rolhek-dicht-docs.test.ts`
+- **rolhek-dicht/AC-3** — Version check on Claude Code 2.1.295 or newer (the version in which `onFailure` arrived):
+  `scripts/doctor.sh` in full and with `--machine` gives exit 1 for an older or unreadable version, with
+  `✗ Claude Code <versie> is te oud: het rolhek valt pas vanaf 2.1.295 dicht bij storing` and below it
+  `  → werk Claude Code bij`. Without `claude` on the path (CI) the doctor skips the check with a line that says so.
+  `werkstraat session-start` puts the same message in the context for a version that is too old or unreadable. A table test covers
+  older, equal, newer, unreadable and absent. The build PR records in the description what a version below 2.1.295 does with
+  the unknown key; if it rejects the hook or the whole file, the build stops and a decision PR comes first. Test: `test/hooks/claude-versie.test.ts`
+- **rolhek-dicht/AC-4** — With `block`, invalid output is also a failure. A test runs every output form of the role gate
+  as a process (deny, ask, allow, context only, empty) and requires: exit code 0 or 2, and stdout empty or one JSON object with only
+  the field names from the Claude Code docs for PreToolUse (`hookSpecificOutput.hookEventName`, `permissionDecision`,
+  `permissionDecisionReason`, `additionalContext`). Test: `test/hooks/rolhek-uitvoer.test.ts`
+- **rolhek-dicht/AC-5** — Docs that would be untrue after the build go along: R-ROLE-09 in `docs/framework.md` (role gate closed on
+  every failure; workflow and effect open on timeout; metrics hook, notification, status line always open), the comment in
+  `.claude/hooks/laden.mjs` ("timeout … fail-open"), `docs/ENVIRONMENT.md` (minimum version and why). The rulebook does not
+  grow net: bytes of `docs/framework.md` before and after in the PR. Historical places (ADR 0046, spec `agent-merge`) stay
+  as they are; this revision of 0045 takes precedence. Test: `test/docs/rolhek-dicht-docs.test.ts`
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI. Melding van de doctor letterlijk zoals in AC-3.
+n/a — no UI. Message of the doctor verbatim as in AC-3.
 
-## Open vragen
+## Data changes (with grants)
 
-- **OV-1 ✅ besloten** — `onFailure` op werkstraat (Stop, SubagentStop)? Nee: volgens de Claude Code-docs heeft het veld daar
-  geen effect, en PostToolUse kan achteraf niets tegenhouden.
-- **OV-2** — Terugval meetbaar maken met een drempel, of via leerpunten? Aanbeveling: leerpunten (elke blokkade door storing
-  is er een, bij het derde beslist de eigenaar); vraagt geen nieuwe meetcode, en de meethook ziet zo'n blokkade nu niet.
+n/a — no table or migration.
+
+## Open questions
+
+- **OV-1 ✅ decided** — `onFailure` on the workflow (Stop, SubagentStop)? No: according to the Claude Code docs the field has
+  no effect there, and PostToolUse cannot stop anything after the fact.
+- **OV-2** — Make the fallback measurable with a threshold, or through lessons? Recommendation: lessons (every block by a failure
+  is one, at the third the owner decides); it needs no new metrics code, and the metrics hook does not see such a block now.

@@ -1,145 +1,157 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: proza-checks
 ---
 
-# Proza-checks voor R-WEB-01 en R-TEST-05
+# Prose checks for R-WEB-01 and R-TEST-05
 
-## Doel
+## Goal
 
-Drie lintregels maken R-WEB-01 (guard, ErrorBoundary, geen apparaatdetectie of globale store) afdwingbaar en een strikte
-ratchetcheck de vorm van pgTAP-tests uit R-TEST-05 (reviewbevindingen G-01 en G-10, R-DOC-02).
+Three lint rules make R-WEB-01 (guard, ErrorBoundary, no device detection or global store) enforceable, and a strict
+ratchet check enforces the shape of pgTAP tests from R-TEST-05 (review findings G-01 and G-10, R-DOC-02).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Lintregels en een check voor ontwikkelaars; geen gedrag in de app.
+Lint rules and a check for developers; no behaviour in the app.
 
-## Kopieer de vorm van
+## Data changes (with grants)
 
-- `eslint.config.js` — rails `fetch` en `kooi`: `restrict()`, naam in `ruleNames`, `fromModule` voor imports, `WEB` en
-  `TESTS` als bereik en uitsluiting.
-- `test/rails/eslint-web.test.ts` — fixtures als `{ name, file, code, rule }` via `railsIn`.
-- `scripts/kit/conflictmarkers.mjs` — check in het kanaal `strikt` van `scripts/kit/ratchet.mjs`: `Violation[]` met
-  `key` en `message`; `pgtap-vorm` heeft geen eigen CLI-ingang, de ratchet draait hem.
-- `test/rails/check-secdef.test.ts` — per overtreding een fixture die faalt, plus een goede.
+n/a — no table or migration.
 
-## Hergebruik en UX
+## Routes and error codes
 
-- Geen UI. Guard: `guard` uit `src/web/lib/session.ts`; ErrorBoundary: `RouteError` via `defaultErrorComponent` in
+n/a — no API route, permission or error code.
+
+## Integration
+
+n/a — no external service.
+
+## Copy the shape of
+
+- `eslint.config.js` — rails `fetch` and `kooi`: `restrict()`, name in `ruleNames`, `fromModule` for imports, `WEB` and
+  `TESTS` as scope and exclusion.
+- `test/rails/eslint-web.test.ts` — fixtures as `{ name, file, code, rule }` via `railsIn`.
+- `scripts/kit/conflictmarkers.mjs` — check in the channel `strikt` of `scripts/kit/ratchet.mjs`: `Violation[]` with
+  `key` and `message`; `pgtap-vorm` has no CLI entry of its own, the ratchet runs it.
+- `test/rails/check-secdef.test.ts` — per violation a fixture that fails, plus a good one.
+
+## Reuse and UX
+
+- No UI. Guard: `guard` from `src/web/lib/session.ts`; ErrorBoundary: `RouteError` via `defaultErrorComponent` in
   `src/web/lib/router.ts`.
-- Besluit eigenaar 2026-11-19: de guard staat letterlijk als `beforeLoad: guard('…')`, niet als eigen beforeLoad met
-  `can()`; `no_plan()` is geweigerd; elke `set local role` telt, niet alleen `app_authenticated`.
-- Meldingen letterlijk:
+- Owner decision 2026-11-19: the guard appears literally as `beforeLoad: guard('…')`, not as an own beforeLoad with
+  `can()`; `no_plan()` is refused; every `set local role` counts, not only `app_authenticated`.
+- Messages verbatim:
   - `rails/route-guard`: "Elke schermroute in src/web/routes zet in createFileRoute(…)({ … }) `beforeLoad: guard('<permissie>')`,
     met guard uit '#web/lib/session.ts' (R-WEB-01, R-EXC-03); uitzondering alleen login.tsx en uitnodiging.tsx."
   - `rails/router`: "Routes alleen als bestandsroute in src/web/routes (geen createRoute, createLazyRoute of
     createLazyFileRoute); createRouter zet defaultErrorComponent en een route zet errorComponent niet uit (R-WEB-01)."
   - `rails/web-globaal`: "Geen matchMedia, userAgent, isMobile of store-library in de web-zone: breakpoints in CSS,
     UI-state in de URL, serverdata via queries.ts (R-WEB-01)."
-  - `pgtap-vorm` (ratchet, strikt): "pgTAP-vorm (R-TEST-05): na `begin;` eerst `set search_path = tap, public;`, en
-    `select plan(<n>);` vóór de eerste `set local role`; geen no_plan()." Sleutel `db/tests/<bestand>: <reden>`, met
-    reden `search_path`, `plan ontbreekt`, `plan na set local role` of `no_plan`.
+  - `pgtap-vorm` (ratchet, strict): "pgTAP-vorm (R-TEST-05): na `begin;` eerst `set search_path = tap, public;`, en
+    `select plan(<n>);` vóór de eerste `set local role`; geen no_plan()." Key `db/tests/<bestand>: <reden>`, with
+    reason `search_path`, `plan ontbreekt`, `plan na set local role` or `no_plan`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Lintfixtures in `test/rails/eslint-route.test.ts`; per fixture is de verzameling rail-meldingen precies één van
-`{'rails/route-guard'}`, `{'rails/router'}`, `{'rails/web-globaal'}` of leeg. Bereik: `rails/route-guard`
-`src/web/routes/**/*.{ts,tsx}` zonder `src/web/routes/login.tsx` en `src/web/routes/uitnodiging.tsx` (R-EXC-03); `rails/router`
-`WEB` zonder `TESTS`; `rails/web-globaal` heel `WEB`, ook tests. Zonder ander pad staat een fixture in
-`src/web/routes/_app/x.tsx` (voorbeeld).
+Lint fixtures in `test/rails/eslint-route.test.ts`; per fixture the set of rail messages is exactly one of
+`{'rails/route-guard'}`, `{'rails/router'}`, `{'rails/web-globaal'}` or empty. Scope: `rails/route-guard`
+`src/web/routes/**/*.{ts,tsx}` without `src/web/routes/login.tsx` and `src/web/routes/uitnodiging.tsx` (R-EXC-03); `rails/router`
+`WEB` without `TESTS`; `rails/web-globaal` all of `WEB`, tests included. Without another path, a fixture is in
+`src/web/routes/_app/x.tsx` (example).
 
-- **proza-checks/AC-1** — Gegeven `createFileRoute('/_app/x')({ component: X })`, of met
-  `beforeLoad: async () => {}`, `beforeLoad: guard(p)` (geen tekstliteral), `beforeLoad: guard()`,
-  `beforeLoad: guard('a', 'b')`, `beforeLoad: other('a')`, `beforeLoad: async () => can('a')`, of de opties als variabele
-  (`createFileRoute('/_app/x')(opts)`), dan meldt `rails/route-guard`.
-- **proza-checks/AC-2** — Gegeven een eigen guard (`const guard = (p: string) => async () => {}`,
-  `function guard() {}`), `import { guard } from '#web/lib/other.ts'`, `import { guard } from '../../lib/session.ts'` of
-  `import { other as guard } from '#web/lib/session.ts'`, dan meldt `rails/route-guard`.
-- **proza-checks/AC-3** — Gegeven de inhoud van `src/web/routes/uitnodiging.tsx` (zonder guard) in
-  `src/web/routes/_app/x.tsx` (voorbeeld), `src/web/routes/login/index.tsx` (voorbeeld) of `src/web/routes/uitnodiging-nieuw.tsx` (voorbeeld), dan meldt
-  `rails/route-guard`; in `src/web/routes/login.tsx` en `src/web/routes/uitnodiging.tsx` meldt hij niets.
-  `src/web/routes/__root.tsx` zoals hij nu is en `src/web/routes/-delen/x.tsx` (voorbeeld) met alleen een component (geen
-  `createFileRoute`) zwijgen; de selectors haken aan op een `createFileRoute`-aanroep.
-- **proza-checks/AC-4** — Gegeven `import { guard } from '#web/lib/session.ts'; export const Route =
-  createFileRoute('/_app/x')({ beforeLoad: guard('accounts:read'), component: X });`, of dezelfde code met `validateSearch` en `loaderDeps` erbij, dan meldt geen rail iets.
-- **proza-checks/AC-5** — Gegeven in `src/web/lib/x.ts` (voorbeeld) `createRouter({ routeTree })`,
-  `createRouter({ routeTree, defaultErrorComponent: undefined })` of `createRouter(opts)` (opties als variabele), of een route met `errorComponent: false`, `null` of `undefined`, dan meldt `rails/router`;
-  `src/web/lib/router.ts` zoals hij nu is en `createRouter({ routeTree })` in `src/web/lib/x.test.tsx` (voorbeeld) zwijgen.
-- **proza-checks/AC-6** — Gegeven in `src/web/features/a/x.tsx` (voorbeeld) of `src/core/web/ui/x.tsx` (voorbeeld) een import van
-  `createRoute`, `createLazyRoute` of `createLazyFileRoute` uit `'@tanstack/react-router'` (ook als namespace-import met
-  `rr.createRoute(…)`), dan meldt `rails/router`; in een `*.test.tsx` zwijgt hij (`createFileRoute` buiten
-  `src/web/routes` neemt de routerplugin niet op).
-- **proza-checks/AC-7** — Gegeven in `src/web/features/a/x.tsx` (voorbeeld), `src/core/web/ui/x.tsx` (voorbeeld) of `src/web/features/a/x.test.tsx` (voorbeeld)
+- **proza-checks/AC-1** — Given `createFileRoute('/_app/x')({ component: X })`, or with
+  `beforeLoad: async () => {}`, `beforeLoad: guard(p)` (no string literal), `beforeLoad: guard()`,
+  `beforeLoad: guard('a', 'b')`, `beforeLoad: other('a')`, `beforeLoad: async () => can('a')`, or the options as a variable
+  (`createFileRoute('/_app/x')(opts)`), then `rails/route-guard` reports. Test: `test/rails/eslint-route.test.ts`
+- **proza-checks/AC-2** — Given an own guard (`const guard = (p: string) => async () => {}`,
+  `function guard() {}`), `import { guard } from '#web/lib/other.ts'`, `import { guard } from '../../lib/session.ts'` or
+  `import { other as guard } from '#web/lib/session.ts'`, then `rails/route-guard` reports. Test: `test/rails/eslint-route.test.ts`
+- **proza-checks/AC-3** — Given the content of `src/web/routes/uitnodiging.tsx` (without guard) in
+  `src/web/routes/_app/x.tsx` (example), `src/web/routes/login/index.tsx` (example) or `src/web/routes/uitnodiging-nieuw.tsx` (example), then
+  `rails/route-guard` reports; in `src/web/routes/login.tsx` and `src/web/routes/uitnodiging.tsx` it reports nothing.
+  `src/web/routes/__root.tsx` as it is now and `src/web/routes/-delen/x.tsx` (example) with only a component (no
+  `createFileRoute`) stay silent; the selectors hook onto a `createFileRoute` call. Test: `test/rails/eslint-route.test.ts`
+- **proza-checks/AC-4** — Given `import { guard } from '#web/lib/session.ts'; export const Route =
+  createFileRoute('/_app/x')({ beforeLoad: guard('accounts:read'), component: X });`, or the same code with `validateSearch` and `loaderDeps` added, then no rail reports anything. Test: `test/rails/eslint-route.test.ts`
+- **proza-checks/AC-5** — Given in `src/web/lib/x.ts` (example) `createRouter({ routeTree })`,
+  `createRouter({ routeTree, defaultErrorComponent: undefined })` or `createRouter(opts)` (options as a variable), or a route with `errorComponent: false`, `null` or `undefined`, then `rails/router` reports;
+  `src/web/lib/router.ts` as it is now and `createRouter({ routeTree })` in `src/web/lib/x.test.tsx` (example) stay silent. Test: `test/rails/eslint-route.test.ts`
+- **proza-checks/AC-6** — Given in `src/web/features/a/x.tsx` (example) or `src/core/web/ui/x.tsx` (example) an import of
+  `createRoute`, `createLazyRoute` or `createLazyFileRoute` from `'@tanstack/react-router'` (also as a namespace import with
+  `rr.createRoute(…)`), then `rails/router` reports; in a `*.test.tsx` it stays silent (the router plugin does not pick up
+  `createFileRoute` outside `src/web/routes`). Test: `test/rails/eslint-route.test.ts`
+- **proza-checks/AC-7** — Given in `src/web/features/a/x.tsx` (example), `src/core/web/ui/x.tsx` (example) or `src/web/features/a/x.test.tsx` (example)
   `window.matchMedia('(min-width: 1px)')`, `matchMedia('x')`, `window['matchMedia']('(min-width: 1px)')`, `navigator.userAgent`,
   `window.navigator.userAgent`, `navigator['userAgent']`, `navigator.userAgentData`, `const { userAgent } = navigator;`,
-  `const isMobile = true;`, `useIsMobile()` of `{ isMobileDevice: 1 }`, dan meldt `rails/web-globaal`.
-- **proza-checks/AC-8** — Gegeven in `src/web/features/a/x.tsx` (voorbeeld) een import (statisch, `export … from` of `import()`) uit
+  `const isMobile = true;`, `useIsMobile()` or `{ isMobileDevice: 1 }`, then `rails/web-globaal` reports. Test: `test/rails/eslint-route.test.ts`
+- **proza-checks/AC-8** — Given in `src/web/features/a/x.tsx` (example) an import (static, `export … from` or `import()`) from
   `zustand`, `zustand/middleware`, `jotai`, `valtio`, `recoil`, `mobx`, `mobx-react-lite`, `redux`, `react-redux`,
-  `@reduxjs/toolkit`, `nanostores`, `@nanostores/react`, `effector`, `@tanstack/store` of `@tanstack/react-store`, dan
-  meldt `rails/web-globaal`.
-- **proza-checks/AC-9** — Gegeven `const css = '@media (min-width: 640px)';`, `const userAgentLabel = 'x';`,
-  `const thisMobile = 1;`, `session.userAgent` (ander object dan `navigator`/`window.navigator`) of
-  `import { useQuery } from '@tanstack/react-query'` in `src/web/features/a/queries.ts` (voorbeeld), en `navigator.userAgent` in
-  `src/api/x.ts` (voorbeeld), dan meldt `rails/web-globaal` niets.
-- **proza-checks/AC-10** — Gegeven een pgTAP-fixture in `test/rails/fixtures/pgtap-vorm/`, dan geeft de check precies de
-  genoemde reden: `goed.sql` (psql-metaregels `\set …`, commentaar, `begin;`, `set search_path = tap, public;`,
-  `select plan(3);`, `set local role app_authenticated;`) geen; `zonder-begin.sql` (zonder `begin;`, verder goed) geen;
-  `search-path-ontbreekt.sql`, `search-path-anders.sql` (`set search_path = public, tap;`) en `search-path-later.sql`
-  (eerst een `insert`) `search_path`; `plan-ontbreekt.sql` `plan ontbreekt`; `plan-na-rol.sql` en `plan-na-definer.sql`
-  (`set local role app_definer;` vóór de plan) `plan na set local role`; `no-plan.sql` (`select no_plan();`) `no_plan`.
-  Hoofdletters en extra spaties (`SET search_path=tap,public;`) tellen als goed.
-- **proza-checks/AC-11** — Gegeven een fixture-root zonder map `db/tests`, dan geeft de check geen overtreding en geen fout.
-- **proza-checks/AC-12** — Gegeven een pgTAP-overtreding in `db/tests/`, dan is `pnpm ratchet` rood met de melding van
-  `pgtap-vorm` en komt de sleutel niet in `.kit/baseline.json`, ook niet met `pnpm ratchet:update`.
-- **proza-checks/AC-13** — Gegeven de huidige repo, dan zijn `pnpm lint` en `pnpm ratchet` groen zonder nieuwe regels in
-  `eslint-suppressions.json` of `.kit/baseline.json`: alle bestanden in `db/tests/` en alle routes onder
-  `src/web/routes/_app*` voldoen nu.
+  `@reduxjs/toolkit`, `nanostores`, `@nanostores/react`, `effector`, `@tanstack/store` or `@tanstack/react-store`, then
+  `rails/web-globaal` reports. Test: `test/rails/eslint-route.test.ts`
+- **proza-checks/AC-9** — Given `const css = '@media (min-width: 640px)';`, `const userAgentLabel = 'x';`,
+  `const thisMobile = 1;`, `session.userAgent` (an object other than `navigator`/`window.navigator`) or
+  `import { useQuery } from '@tanstack/react-query'` in `src/web/features/a/queries.ts` (example), and `navigator.userAgent` in
+  `src/api/x.ts` (example), then `rails/web-globaal` reports nothing. Test: `test/rails/eslint-route.test.ts`
+- **proza-checks/AC-10** — Given a pgTAP fixture in `test/rails/fixtures/pgtap-vorm/`, then the check gives exactly the
+  named reason: `goed.sql` (psql meta lines `\set …`, comment, `begin;`, `set search_path = tap, public;`,
+  `select plan(3);`, `set local role app_authenticated;`) none; `zonder-begin.sql` (without `begin;`, otherwise good) none;
+  `search-path-ontbreekt.sql`, `search-path-anders.sql` (`set search_path = public, tap;`) and `search-path-later.sql`
+  (an `insert` first) `search_path`; `plan-ontbreekt.sql` `plan ontbreekt`; `plan-na-rol.sql` and `plan-na-definer.sql`
+  (`set local role app_definer;` before the plan) `plan na set local role`; `no-plan.sql` (`select no_plan();`) `no_plan`.
+  Capitals and extra spaces (`SET search_path=tap,public;`) count as good. Test: `test/rails/pgtap-vorm.test.ts`
+- **proza-checks/AC-11** — Given a fixture root without a `db/tests` directory, then the check gives no violation and no error. Test: `test/rails/pgtap-vorm.test.ts`
+- **proza-checks/AC-12** — Given a pgTAP violation in `db/tests/`, then `pnpm ratchet` is red with the message of
+  `pgtap-vorm` and the key does not enter `.kit/baseline.json`, not even with `pnpm ratchet:update`. Test: `test/rails/pgtap-vorm.test.ts`
+- **proza-checks/AC-13** — Given the current repo, then `pnpm lint` and `pnpm ratchet` are green without new lines in
+  `eslint-suppressions.json` or `.kit/baseline.json`: all files in `db/tests/` and all routes under
+  `src/web/routes/_app*` comply now. Test: `test/rails/eslint-route.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag |
+| Situation | Behaviour |
 |---|---|
-| `beforeLoad: (c) => guard('a')(c)` | geweigerd; schrijf hem inline |
-| spread (`{ ...base, beforeLoad: guard('a') }`) | zwijgt als `beforeLoad: guard('<tekst>')` er letterlijk staat |
-| alias (`const n = navigator; n['user' + 'Agent']`) | bekend gat; review |
-| store zonder library (module-level `let`, eigen `createStore`) | bekend gat; review |
-| `set role` zonder `local`, `set_config('role', …)` | niet door `pgtap-vorm`; R-CODE-08 en review |
-| `plan(` in een dollar-quote (elke tag), tekst of commentaar | telt niet; alleen een regel die in code begint met `select plan(` |
-| `set local role` in commentaar, tekst, een dollar-quote of `execute '…'` | telt niet; alleen aan het begin van een regel (na witruimte) buiten tekst, dollar-quote of commentaar |
-| tokens zoals Postgres ze leest | een kleine scanner volgt `--`, genest `/* */`, `'…'` met `''`, `E'…'` met `\`, `"…"` en `$tag$ … $tag$` over regels heen |
-| meerdere statements op één regel, een statement na `/* … */` op dezelfde regel, of een vervolgregel die met `select plan(` begint | bekend gat: alleen het begin van een regel telt |
-| `standard_conforming_strings = off`, psql-variabelen en `\if` | bekend gat: de scanner neemt de standaard aan en evalueert psql niet |
+| `beforeLoad: (c) => guard('a')(c)` | refused; write it inline |
+| spread (`{ ...base, beforeLoad: guard('a') }`) | silent if `beforeLoad: guard('<tekst>')` appears literally |
+| alias (`const n = navigator; n['user' + 'Agent']`) | known gap; review |
+| store without a library (module-level `let`, own `createStore`) | known gap; review |
+| `set role` without `local`, `set_config('role', …)` | not by `pgtap-vorm`; R-CODE-08 and review |
+| `plan(` in a dollar quote (any tag), string or comment | does not count; only a line that starts in code with `select plan(` |
+| `set local role` in a comment, string, dollar quote or `execute '…'` | does not count; only at the start of a line (after whitespace) outside a string, dollar quote or comment |
+| tokens as Postgres reads them | a small scanner follows `--`, nested `/* */`, `'…'` with `''`, `E'…'` with `\`, `"…"` and `$tag$ … $tag$` across lines |
+| several statements on one line, a statement after `/* … */` on the same line, or a continuation line that starts with `select plan(` | known gap: only the start of a line counts |
+| `standard_conforming_strings = off`, psql variables and `\if` | known gap: the scanner assumes the default and does not evaluate psql |
 
-## Raakt ook
+## Also affects
 
-- `eslint.config.js`: drie namen in `ruleNames` (`route-guard`, `router`, `web-globaal`) en drie `restrict()`-blokken;
-  voorReview-pad, besluit eigenaar. Regex in een selector zonder `/` (esquery): `[/]` of `[.]`.
-- `scripts/kit/check-policies.mjs`: export `pgTapVormViolations(root)` naast `pgTapBronnen`, met de bestandsnaam per bron;
+- `eslint.config.js`: three names in `ruleNames` (`route-guard`, `router`, `web-globaal`) and three `restrict()` blocks;
+  voorReview path, owner decision. Regex in a selector without `/` (esquery): `[/]` or `[.]`.
+- `scripts/kit/check-policies.mjs`: export `pgTapVormViolations(root)` next to `pgTapBronnen`, with the file name per source;
   `scripts/kit/ratchet.mjs`: `pgtap-vorm` in `strikt`.
-- `scripts/kit/gates.mjs` (besluit-pr-pad, ADR 0090): `bewaakt` van `ratchet`
-  eindigt op "… en elk pgTAP-bestand in db/tests in de vorm van R-TEST-05".
-- `docs/framework.md` en de spiegels `.claude/rules/web.md` en `.claude/rules/database.md` (woordelijk gelijk):
-  - R-WEB-01: na "…`isMobile`" komt "(lintregels rails/route-guard, rails/router, rails/web-globaal)", zonder backticks: check-docs leest een
-    identifier tussen backticks in `.claude/rules` als pad.
-  - R-TEST-05: de pgTAP-zin wordt "pgTAP begint (na `begin;` en psql-metaregels) met `set search_path = tap, public`, `select plan(n)` vóór de eerste
-    `set local role`, geen `no_plan()` (strikt in `pnpm ratchet`)".
-- `docs/roadmap.md`, item "Geclaimde checks die niet bestaan": "de lintregels op een route zonder `can()`-guard, op
-  store-libraries en " gaat eruit; `unsafeCast` en `.isLoading`/`.isError` blijven, dus niet afvinken.
+- `scripts/kit/gates.mjs` (besluit-pr path, ADR 0090): `bewaakt` of `ratchet`
+  ends with "… en elk pgTAP-bestand in db/tests in de vorm van R-TEST-05".
+- `docs/framework.md` and the mirrors `.claude/rules/web.md` and `.claude/rules/database.md` (word for word equal):
+  - R-WEB-01: after "…`isMobile`" comes "(lint rules rails/route-guard, rails/router, rails/web-globaal)", without backticks: check-docs reads an
+    identifier between backticks in `.claude/rules` as a path.
+  - R-TEST-05: the pgTAP sentence becomes "pgTAP starts (after `begin;` and psql meta lines) with `set search_path = tap, public`, `select plan(n)` before the first
+    `set local role`, no `no_plan()` (strict in `pnpm ratchet`)".
+- `docs/roadmap.md`, item "Claimed checks that do not exist": "the lint rules on a route without a `can()` guard, on
+  store libraries and " is removed; `unsafeCast` and `.isLoading`/`.isError` stay, so do not tick it off.
 - `pnpm lint`, `pnpm test:unit`, `pnpm ratchet`, `pnpm typecheck`, `pnpm format:check`.
 
-## Buiten scope
+## Out of scope
 
-UI-state in de URL (R-WEB-01, niet syntactisch toetsbaar); de `unsafeCast`-telling en `.isLoading`/`.isError` uit hetzelfde
-roadmap-item; `AGENTS.md` regel "Geen globale store …" inkorten (eigen onderwerp, R-WORK-18); de CSRF-matrix en tabeltests uit R-TEST-05; het einde van een pgTAP-bestand (`finish()`, `rollback;`).
+UI state in the URL (R-WEB-01, not syntactically testable); the `unsafeCast` count and `.isLoading`/`.isError` from the same
+roadmap item; shortening the `AGENTS.md` rule "No global store …" (its own topic, R-WORK-18); the CSRF matrix and table tests from R-TEST-05; the end of a pgTAP file (`finish()`, `rollback;`).
 
-## Testplan
+## Test plan
 
-- Unit `test/rails/eslint-route.test.ts`: AC-1 tot en met AC-9 als `test.each`, per melding één fixture die de letterlijke
-  tekst toetst.
-- Unit `test/rails/pgtap-vorm.test.ts`: AC-10 en AC-11 per fixture; AC-12 met de pure functie in een tijdelijke root en
-  `pgtap-vorm` in `strikt` van `ratchet.mjs`.
-- Regressie: AC-13 met `pnpm lint` en `pnpm ratchet`. Geen database nodig.
+- Unit `test/rails/eslint-route.test.ts`: AC-1 to AC-9 as `test.each`, per message one fixture that tests the literal
+  text.
+- Unit `test/rails/pgtap-vorm.test.ts`: AC-10 and AC-11 per fixture; AC-12 with the pure function in a temporary root and
+  `pgtap-vorm` in `strikt` of `ratchet.mjs`.
+- Regression: AC-13 with `pnpm lint` and `pnpm ratchet`. No database needed.
 
-## Open vragen
+## Open questions
 
-Geen.
+None.

@@ -433,7 +433,9 @@ describe('de echte docs/roadmap.md (roadmap/AC-16)', () => {
       lees: (pad: string) => (pad === 'docs/roadmap.md' ? roadmap : echteHead().lees(pad)),
     };
     expect(await echteMeldingen(basis)).toStrictEqual([]);
-  });
+    // CHANGED (english-conversion-docs/AC-6, owner 2026-12-07; lesson #1223): 30 s instead of the default 15 s. The test takes
+    // about 8 s alone and over 15 s under the load of the full gate in a cloud session; the assertion is unchanged.
+  }, 30_000);
 
   // De spec noemt geen export van de parser. Indirect: met een lege basis is elk `[x]`-item nieuw, en een melding hoort dan bij de
   // beginregel van een afgevinkt item (dus geen vervolgregel, `**Klaar als:**`-regel of kop als item).

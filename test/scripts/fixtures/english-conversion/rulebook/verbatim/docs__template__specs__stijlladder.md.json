@@ -1,0 +1,6 @@
+{
+  "units": [
+    "--- status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104) namespace: stijlladder ---",
+    "  | Moment | Text |   |---|---|   | Offer of a style PR | \"Wil je eerst de stijl van de app vastleggen, vóór het eerste scherm? Je kunt een website delen die je mooi vindt en zeggen wat je eraan mooi vindt, een screenshot sturen van de stijl die je zoekt, of een ontwerp aanleveren. Sla je dit over, dan begin ik met de standaardstijl en kun je later altijd bijsturen.\" |   | First screen of a new kind | \"Dit is het eerste scherm van de soort '{soort}'. Heb je een voorbeeld van hoe zo'n scherm eruit moet zien, of zal ik de stijl van de rest van de app volgen?\" |   | Proposal for rung 5 or 6 | \"Voor '{onderdeel}' volstaat geen bestaand component. Voorstel: {voorstel}. Lagere treden die ik heb geprobeerd: {treden en waarom niet}. Akkoord?\" |"
+  ]
+}

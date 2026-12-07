@@ -7,7 +7,7 @@ Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn onge
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0047](0047-generator-new-resource.md) point 9 ("as its own job in CI") and in spec app-init-proef OV-4 (skipping in
-an app), OV-5 (own job `check:app-init`) and the steps and ACs that rest on them (list in the spec, "Raakt ook"). Threshold: A4. Worked out in: [spec](../specs/een-proefkopie.md). Trigger: finding P4 from
+an app), OV-5 (own job `check:app-init`) and the steps and ACs that rest on them (list in the spec, "Also affects"). Threshold: A4. Worked out in: [spec](../specs/een-proefkopie.md). Trigger: finding P4 from
 the review of main on 3 November 2026.
 
 ## Context

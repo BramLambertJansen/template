@@ -243,15 +243,16 @@ Each PR ticks its own line with the test file that proves it; the last part also
       (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
 - [x] Deel C: ADRs `0039` to `0063` (`test/docs/english-docs-adr-c.test.ts`).
 - [x] Deel D: ADRs `0064` to `0092` (`test/docs/english-docs-adr-d.test.ts`).
-- [ ] Deel E: ADRs from `0093` to the end.
-- [ ] Deel F: specs `ac-toets.md` to `app-padtabel.md`.
+- [x] Deel E: ADRs from `0093` to the end (`test/docs/english-docs-adr-e.test.ts`).
+- [x] Deel F: specs `ac-toets.md` to `app-padtabel.md` (`test/docs/english-docs-specs-f.test.ts`).
 - [x] Deel G: specs `app-thema.md` to `ci-log.md` (`test/docs/english-docs-specs-g.test.ts`).
-- [ ] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md`.
+- [x] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md` (`test/docs/english-docs-specs-h.test.ts`).
 - [ ] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
 - [x] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md` (`test/docs/english-docs-specs-j.test.ts`).
 - [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md` (`test/docs/english-docs-specs-k.test.ts`).
-- [ ] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
-- [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
+- [x] Deel L: specs `privacy.md` to `rolhek-vooraf.md` (`test/docs/english-docs-specs-l.test.ts`).
+- [x] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md` (`test/docs/english-docs-specs-m.test.ts`,
+      `test/rails/gebouwd-zonder-nummer.test.ts`).
 - [x] Deel N: specs from `template-release.md` to the end (`test/docs/english-docs-specs-n.test.ts`).
 - [x] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`
       (`test/docs/english-docs-operations-o.test.ts`).
@@ -268,7 +269,36 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 ### Phase 5 — comments
 
+Spec: `docs/template/specs/english-conversion-comments.md` (part A to V, one PR each). Part A merges before every
+translation part; part B is the pilot on Sonnet, and the other translation parts start after its comparison.
+
 - [ ] Comments per area (A4).
+
+Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
+
+- [ ] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
+      `check:language`.
+- [ ] Part B: `src/web` (pilot).
+- [ ] Part C: `src/core/web`, `src/core/shared`.
+- [ ] Part D: `src/shared`, `src/api`.
+- [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
+- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
+- [ ] Part G: the other `src/core/api` directories.
+- [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`.
+- [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end.
+- [ ] Part K: the role gate in `rails/hooks/lib`.
+- [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
+- [ ] Part M: `test/hooks`, first half.
+- [ ] Part N: `test/hooks`, second half.
+- [ ] Part O: `test/rails`, first half.
+- [ ] Part P: `test/rails`, second half.
+- [ ] Part Q: `test/scripts`, first half.
+- [ ] Part R: `test/scripts`, second half.
+- [ ] Part S: `test/security`, `test/api`.
+- [ ] Part T: the other `test/` directories.
+- [ ] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`.
+- [ ] Part V: config, CI and shell scripts.
 
 ### Phase 6 — strings and tests
 
