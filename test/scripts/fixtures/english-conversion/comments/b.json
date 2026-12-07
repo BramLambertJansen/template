@@ -1,0 +1,553 @@
+{
+  "part": "b",
+  "area": "src/web",
+  "base": "17add49797b633f69b0e99a14704ae9c859f52fe",
+  "files": [
+    "src/web/account-herstelcodes.test.tsx",
+    "src/web/account.test.tsx",
+    "src/web/bundle-budget.ts",
+    "src/web/copy/eigen-account.test.ts",
+    "src/web/copy/errors.test.ts",
+    "src/web/copy/errors.ts",
+    "src/web/copy/ui.ts",
+    "src/web/copy/woordenlijst.test.ts",
+    "src/web/dev/queries.ts",
+    "src/web/dev/role-switcher-roles.test.tsx",
+    "src/web/dev/role-switcher.test.tsx",
+    "src/web/dev/role-switcher.tsx",
+    "src/web/dev/switch-role.ts",
+    "src/web/features/account/account-deel2.test.tsx",
+    "src/web/features/account/account-page.tsx",
+    "src/web/features/account/backup-codes-list.tsx",
+    "src/web/features/account/backup-codes-section.tsx",
+    "src/web/features/account/email-confirm-page.tsx",
+    "src/web/features/account/email-section.tsx",
+    "src/web/features/account/export-section.tsx",
+    "src/web/features/account/name-section.tsx",
+    "src/web/features/account/password-section.tsx",
+    "src/web/features/account/queries.ts",
+    "src/web/features/account/sessions-section.tsx",
+    "src/web/features/account/sessions-typografie.test.tsx",
+    "src/web/features/accounts/account-delete.test.tsx",
+    "src/web/features/accounts/account-lifecycle.test.tsx",
+    "src/web/features/accounts/account-reset-link.test.tsx",
+    "src/web/features/accounts/account-revoke-focus.test.tsx",
+    "src/web/features/accounts/account-revoke.test.tsx",
+    "src/web/features/accounts/accounts-page.tsx",
+    "src/web/features/accounts/accounts-status-line.test.tsx",
+    "src/web/features/accounts/delete-account-dialog.tsx",
+    "src/web/features/accounts/focus-after-dialog.ts",
+    "src/web/features/accounts/invite-dialog.tsx",
+    "src/web/features/accounts/queries.ts",
+    "src/web/features/accounts/reset-link-dialog.tsx",
+    "src/web/features/accounts/revoke-invitation-dialog.tsx",
+    "src/web/features/accounts/row-actions.tsx",
+    "src/web/features/dashboard/dashboard-page.tsx",
+    "src/web/features/design-system/account-links.test.tsx",
+    "src/web/features/design-system/additional-examples.tsx",
+    "src/web/features/design-system/component-index.test.tsx",
+    "src/web/features/design-system/component-index.tsx",
+    "src/web/features/design-system/component-tokens-examples.tsx",
+    "src/web/features/design-system/component-tokens.ts",
+    "src/web/features/design-system/csv-export-example.test.tsx",
+    "src/web/features/design-system/data-display-examples.tsx",
+    "src/web/features/design-system/design-system-page.test.tsx",
+    "src/web/features/design-system/design-system-page.tsx",
+    "src/web/features/design-system/display-basics-examples.tsx",
+    "src/web/features/design-system/error-reference-example.test.tsx",
+    "src/web/features/design-system/example-targets.ts",
+    "src/web/features/design-system/next-page-example.tsx",
+    "src/web/features/design-system/page-examples.tsx",
+    "src/web/features/design-system/queries.ts",
+    "src/web/features/design-system/relative-time-examples.test.tsx",
+    "src/web/features/design-system/relative-time-examples.tsx",
+    "src/web/features/design-system/schillen-examples.tsx",
+    "src/web/features/design-system/text-link-example.tsx",
+    "src/web/features/design-system/theme-picker.test.tsx",
+    "src/web/features/design-system/theme-picker.tsx",
+    "src/web/features/design-system/token-components-usage.test.ts",
+    "src/web/features/design-system/tokens-examples.test.tsx",
+    "src/web/features/design-system/tokens-examples.tsx",
+    "src/web/features/design-system/toolbox.test.tsx",
+    "src/web/features/design-system/typografie-examples.test.tsx",
+    "src/web/features/design-system/vak-panels.tsx",
+    "src/web/features/design-system/vakken.ts",
+    "src/web/features/design-system/wizard-example-busy.test.tsx",
+    "src/web/features/design-system/wizard-example.test.tsx",
+    "src/web/features/design-system/wizard-example.tsx",
+    "src/web/features/files/files-page.test.tsx",
+    "src/web/features/files/files-page.tsx",
+    "src/web/features/files/queries.ts",
+    "src/web/features/files/upload-dialog.tsx",
+    "src/web/features/files/upload-schema.test.ts",
+    "src/web/features/files/upload-schema.ts",
+    "src/web/features/home/home-page.tsx",
+    "src/web/features/invitation/invitation-page.tsx",
+    "src/web/features/layout/app-layout.tsx",
+    "src/web/features/layout/build-info-pad.test.ts",
+    "src/web/features/layout/queries.ts",
+    "src/web/features/layout/schil-voorbeeld.ts",
+    "src/web/features/layout/twee-schillen.test.tsx",
+    "src/web/features/login/login-page.tsx",
+    "src/web/features/login/queries.ts",
+    "src/web/features/session/queries.ts",
+    "src/web/lib/api.ts",
+    "src/web/lib/nav-guard.test.tsx",
+    "src/web/lib/router.ts",
+    "src/web/lib/session-roles.test.ts",
+    "src/web/lib/session.test.ts",
+    "src/web/lib/session.ts",
+    "src/web/main.tsx",
+    "src/web/routes.test.tsx",
+    "src/web/routes/__root.tsx",
+    "src/web/routes/_app.tsx",
+    "src/web/routes/_app/account.tsx",
+    "src/web/routes/_app/admin/accounts.tsx",
+    "src/web/routes/_app/bestanden.tsx",
+    "src/web/routes/_app/design-system.tsx",
+    "src/web/routes/_app/email-bevestigen.tsx",
+    "src/web/routes/login.tsx",
+    "src/web/routes/uitnodiging.tsx",
+    "src/web/styles/themes.ts",
+    "src/web/ui/component-metadata.ts",
+    "src/web/ui/index.ts",
+    "src/web/ui/section-heading.test.tsx",
+    "src/web/ui/section.test.tsx",
+    "src/web/ui/section.tsx",
+    "src/web/ui/toast-plek.test.tsx",
+    "src/web/ui/token-swatch.test.tsx",
+    "src/web/ui/token-swatch.tsx",
+    "src/web/ui/type-sample.test.tsx",
+    "src/web/ui/type-sample.tsx"
+  ],
+  "acIds": {
+    "src/web/account-herstelcodes.test.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 27
+      }
+    ],
+    "src/web/copy/ui.ts": [
+      {
+        "ns": "privacy",
+        "ac": 10
+      }
+    ],
+    "src/web/dev/role-switcher-roles.test.tsx": [
+      {
+        "ns": "rollenregister",
+        "ac": 15
+      }
+    ],
+    "src/web/dev/role-switcher.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 8
+      }
+    ],
+    "src/web/features/account/account-deel2.test.tsx": [
+      {
+        "ns": "text-link",
+        "ac": 7
+      },
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 7
+      }
+    ],
+    "src/web/features/account/backup-codes-section.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 18
+      }
+    ],
+    "src/web/features/account/export-section.tsx": [
+      {
+        "ns": "privacy",
+        "ac": 10
+      }
+    ],
+    "src/web/features/account/sessions-typografie.test.tsx": [
+      {
+        "ns": "typografie-en-layout",
+        "ac": 8
+      }
+    ],
+    "src/web/features/accounts/account-delete.test.tsx": [
+      {
+        "ns": "privacy",
+        "ac": 18
+      }
+    ],
+    "src/web/features/accounts/account-lifecycle.test.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      }
+    ],
+    "src/web/features/accounts/account-reset-link.test.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "accounts",
+        "ac": 19
+      },
+      {
+        "ns": "outbox",
+        "ac": 44
+      }
+    ],
+    "src/web/features/accounts/account-revoke-focus.test.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      }
+    ],
+    "src/web/features/accounts/account-revoke.test.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      },
+      {
+        "ns": "accounts",
+        "ac": 19
+      }
+    ],
+    "src/web/features/accounts/accounts-status-line.test.tsx": [
+      {
+        "ns": "typografie-en-layout",
+        "ac": 9
+      }
+    ],
+    "src/web/features/accounts/delete-account-dialog.tsx": [
+      {
+        "ns": "privacy",
+        "ac": 18
+      }
+    ],
+    "src/web/features/accounts/invite-dialog.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 5
+      }
+    ],
+    "src/web/features/accounts/reset-link-dialog.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      }
+    ],
+    "src/web/features/accounts/revoke-invitation-dialog.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      }
+    ],
+    "src/web/features/accounts/row-actions.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "privacy",
+        "ac": 18
+      }
+    ],
+    "src/web/features/dashboard/dashboard-page.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 3
+      },
+      {
+        "ns": "design-system",
+        "ac": 8
+      }
+    ],
+    "src/web/features/design-system/component-index.test.tsx": [
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 4
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 9
+      }
+    ],
+    "src/web/features/design-system/component-index.tsx": [
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 4
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 9
+      }
+    ],
+    "src/web/features/design-system/csv-export-example.test.tsx": [
+      {
+        "ns": "csv-export",
+        "ac": 11
+      }
+    ],
+    "src/web/features/design-system/design-system-page.tsx": [
+      {
+        "ns": "design-system",
+        "ac": 10
+      }
+    ],
+    "src/web/features/design-system/error-reference-example.test.tsx": [
+      {
+        "ns": "foutreferentie",
+        "ac": 17
+      }
+    ],
+    "src/web/features/design-system/page-examples.tsx": [
+      {
+        "ns": "design-system",
+        "ac": 10
+      }
+    ],
+    "src/web/features/design-system/queries.ts": [
+      {
+        "ns": "design-system",
+        "ac": 10
+      }
+    ],
+    "src/web/features/design-system/relative-time-examples.test.tsx": [
+      {
+        "ns": "relatieve-tijd",
+        "ac": 10
+      },
+      {
+        "ns": "relatieve-tijd",
+        "ac": 9
+      }
+    ],
+    "src/web/features/design-system/text-link-example.tsx": [
+      {
+        "ns": "text-link",
+        "ac": 5
+      }
+    ],
+    "src/web/features/design-system/theme-picker.test.tsx": [
+      {
+        "ns": "app-thema",
+        "ac": 16
+      },
+      {
+        "ns": "app-thema",
+        "ac": 17
+      }
+    ],
+    "src/web/features/design-system/token-components-usage.test.ts": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 22
+      }
+    ],
+    "src/web/features/design-system/tokens-examples.test.tsx": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 20
+      }
+    ],
+    "src/web/features/design-system/toolbox.test.tsx": [
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 1
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 2
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 3
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 4
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 5
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 7
+      }
+    ],
+    "src/web/features/design-system/typografie-examples.test.tsx": [
+      {
+        "ns": "typografie-en-layout",
+        "ac": 10
+      }
+    ],
+    "src/web/features/design-system/wizard-example-busy.test.tsx": [
+      {
+        "ns": "stappenformulier",
+        "ac": 15
+      }
+    ],
+    "src/web/features/design-system/wizard-example.test.tsx": [
+      {
+        "ns": "stappenformulier",
+        "ac": 14
+      },
+      {
+        "ns": "stappenformulier",
+        "ac": 15
+      },
+      {
+        "ns": "stappenformulier",
+        "ac": 16
+      }
+    ],
+    "src/web/features/files/files-page.test.tsx": [
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 7
+      },
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 8
+      }
+    ],
+    "src/web/features/files/files-page.tsx": [
+      {
+        "ns": "files",
+        "ac": 17
+      }
+    ],
+    "src/web/features/files/upload-dialog.tsx": [
+      {
+        "ns": "files",
+        "ac": 7
+      }
+    ],
+    "src/web/features/files/upload-schema.test.ts": [
+      {
+        "ns": "files",
+        "ac": 7
+      },
+      {
+        "ns": "files",
+        "ac": 8
+      },
+      {
+        "ns": "files",
+        "ac": 9
+      }
+    ],
+    "src/web/features/files/upload-schema.ts": [
+      {
+        "ns": "files",
+        "ac": 8
+      },
+      {
+        "ns": "files",
+        "ac": 9
+      }
+    ],
+    "src/web/features/invitation/invitation-page.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 6
+      }
+    ],
+    "src/web/features/layout/build-info-pad.test.ts": [
+      {
+        "ns": "design-system",
+        "ac": 10
+      },
+      {
+        "ns": "release-versie",
+        "ac": 14
+      }
+    ],
+    "src/web/features/layout/schil-voorbeeld.ts": [
+      {
+        "ns": "design-system",
+        "ac": 10
+      }
+    ],
+    "src/web/features/layout/twee-schillen.test.tsx": [
+      {
+        "ns": "schillen",
+        "ac": 12
+      }
+    ],
+    "src/web/features/login/login-page.tsx": [
+      {
+        "ns": "accounts",
+        "ac": 4
+      }
+    ],
+    "src/web/features/session/queries.ts": [
+      {
+        "ns": "accounts",
+        "ac": 10
+      }
+    ],
+    "src/web/lib/session-roles.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 12
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 6
+      }
+    ],
+    "src/web/routes.test.tsx": [
+      {
+        "ns": "design-system",
+        "ac": 4
+      },
+      {
+        "ns": "design-system",
+        "ac": 8
+      },
+      {
+        "ns": "files",
+        "ac": 18
+      },
+      {
+        "ns": "files",
+        "ac": 7
+      },
+      {
+        "ns": "web-kit-correctheid",
+        "ac": 1
+      }
+    ],
+    "src/web/ui/section-heading.test.tsx": [
+      {
+        "ns": "typografie-en-layout",
+        "ac": 7
+      }
+    ],
+    "src/web/ui/toast-plek.test.tsx": [
+      {
+        "ns": "schillen",
+        "ac": 15
+      }
+    ],
+    "src/web/ui/token-swatch.test.tsx": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 21
+      }
+    ],
+    "src/web/ui/type-sample.test.tsx": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 21
+      }
+    ]
+  },
+  "kept": [],
+  "awaitingExtractor": ["src/web/index.html", "src/web/styles/app.css", "src/web/styles/theme.css"]
+}
