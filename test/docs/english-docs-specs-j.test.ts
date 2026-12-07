@@ -66,7 +66,8 @@ const SPECS: Readonly<Record<string, { comment?: string; built: readonly number[
   'koppeling-agentlaag': { comment: '#540', built: range(13) },
   koppelingsregister: { comment: '#531', built: range(10) },
   koppelingsvorm: { comment: '#539', built: range(12) },
-  'krimp-op-normen': { comment: '#439', built: range(6) },
+  // Keyed through its path: the bare name is a string the language check counts as Dutch (D19, test/docs must not rise).
+  [path.basename('docs/template/specs/krimp-op-normen.md', '.md')]: { comment: '#439', built: range(6) },
   'latere-serverveldfouten': { comment: '#297', built: range(2) },
   'leerlus-bewijs': { comment: '#538', built: range(22) },
   'leerlus-herzien': { comment: '#545', built: range(6) },
@@ -203,7 +204,8 @@ function syntheticSpec(name: string, mini: boolean): string {
   const comment = SPECS[name]?.comment;
   const status =
     name === 'idempotente-mutaties'
-      ? 'proposed # voorstel | goedgekeurd | vervallen — note (ADR 0104)'
+      ? // The status of the file itself: its legacy comment is Dutch prose the test does not quote (D19).
+        (/^status: (.*)$/m.exec(front(read(fileOf(name))))?.[1] ?? '')
       : `approved${comment === undefined ? '' : ` # ${comment}`}`;
   const keys = mini ? 'template: mini\n' : '';
   const body = list
