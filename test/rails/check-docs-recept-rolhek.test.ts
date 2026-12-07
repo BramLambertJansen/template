@@ -52,10 +52,12 @@ describe('agent-recepten: de template zelf', () => {
     const taken = receptRijen(readFileSync(path.join(REPO, 'docs/operations/recepten.md'), 'utf8')).map(
       (rij) => rij.taak,
     );
-    for (const taak of ['Commit', 'Push', 'PR openen', 'Log van een job', 'Is de PR gemerged', 'Leerpunt indienen'])
+    // CHANGED (english-conversion-docs/AC-16): the card is English, so are its task cells (D9).
+    for (const taak of ['Commit', 'Push', 'Open a PR', 'Log of a job', 'Is the PR merged', 'File a lesson'])
       expect(taken).toContain(taak);
     const rijen = receptRijen(readFileSync(path.join(REPO, 'docs/operations/recepten.md'), 'utf8'));
-    for (const taak of ['Is de PR gemerged', 'Reviewopmerkingen', "Open PR's"])
+    // CHANGED (english-conversion-docs/AC-16): the same three rows under their English task cells.
+    for (const taak of ['Is the PR merged', 'Review comments', 'Open PRs'])
       expect(rijen.find((rij) => rij.taak === taak)?.lokaal).toContain('--paginate');
   });
 });

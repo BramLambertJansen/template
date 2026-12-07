@@ -19,7 +19,7 @@ file, and after it `old-rids` refuses an old id in every line a translation adds
 
 Owner decisions (2026-12-06):
 
-- D1 changelog: `changelog-behoud` (`scripts/kit/check-docs.mjs:343-356`) compares every released section of
+- D1 changelog: `changelog-behoud` (`scripts/kit/check-docs.mjs:399-424`) compares every released section of
   `docs/template-changelog.md` byte for byte with the merge-base, so no translation of a released section can pass.
   Deel A changes the check: a released section may change only when its version heading stays byte-equal, its B1
   multiset and B2 structure equal the base, and every text unit it changes is a translation out of Dutch (the unit
@@ -252,9 +252,9 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-docs.mjs` — `changelogBehoud` (:343-356), the check deel A changes; its key and message shape stay.
-- `scripts/kit/invariance-checks.mjs` — `bucketCompare` (:80) and `structureCompare` (:139), the B1 and B2 comparisons
-  deel A reuses per released section.
+- `scripts/kit/check-docs.mjs` — `changelogBehoud` (:399-424), the check deel A changes; its key and message shape stay.
+- `scripts/kit/invariance-markdown.mjs` — `bucketCompare` (:72) and `structureCompare` (:131), re-exported by
+  `scripts/kit/invariance-checks.mjs:14`, the B1 and B2 comparisons deel A reuses per released section.
 - `test/rails/changelog-behoud.test.ts` — temporary repositories with a merge-base, the cases deel A extends.
 - `test/docs/rulebook-english.test.ts` — the verbatim guard every translation part feeds (D16) and the shape of a part
   test (heading assertions with a red case on the Dutch base).
@@ -357,7 +357,7 @@ Deel F to N — specs
 - **english-conversion-docs/AC-10** — The same as AC-7 for the file list of deel I. Test:
   `test/docs/english-docs-specs-i.test.ts` (new)
 - **english-conversion-docs/AC-11** — The same as AC-7 for the file list of deel J, and `leerlus.md` keeps
-  `report only the issue number (#<nr>), not the text`. Test: `test/docs/english-docs-specs-j.test.ts` (new),
+  `report only the issue number (#<nr>), not the text`. Test: `test/docs/english-docs-specs-j.test.ts`,
   `test/rails/leerpunt-sjabloon.test.ts`
 - **english-conversion-docs/AC-12** — The same as AC-7 for the file list of deel K. Test:
   `test/docs/english-docs-specs-k.test.ts`
@@ -379,7 +379,7 @@ Deel O to W — the other docs
   with the English task cells and its commands and placeholders (`<nr>`, `<run-id>`, `<job-id>`, `<volledige-sha>`,
   `<zoekwoord>`) unchanged, the cloud paragraph still names `mcp__github__create_pull_request`, the headings
   "Migratie in de cloud" and "Metingen lezen" stay Dutch (D14), and each file has a verbatim file; each changed heading
-  or key-word assertion is red on the Dutch base. Test: `test/docs/english-docs-operations-o.test.ts` (new),
+  or key-word assertion is red on the Dutch base. Test: `test/docs/english-docs-operations-o.test.ts`,
   `test/rails/review-checklists.test.ts`, `test/rails/check-docs-recept-rolhek.test.ts`,
   `test/docs/cloud-pr-route.test.ts`
 - **english-conversion-docs/AC-17** — Given the other `docs/operations/*.md` at the head, when the tests run, then the

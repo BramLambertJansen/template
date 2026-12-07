@@ -294,7 +294,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
 - [ ] **Shrinking of binding documents in steps under 20 %** (R-DOC-02). `check-docs` catches shrinkage above 20 % and 1 KB per PR against
   `git merge-base origin/main HEAD` (`scripts/kit/leesbudget.mjs`); a series of PRs that each shrink less slips through. For example a
   cumulative measurement over the last twenty merged PRs next to `pnpm meting --trend`, or a norm count (R-ids) instead of bytes.
-  trigger: `docs/template/specs/leesbudget.md`, edge case "Krimp in stappen onder 20 %" (known gap, ADR 0067 point 3)
+  trigger: `docs/template/specs/leesbudget.md`, edge case "Shrinkage in steps below 20 %" (known gap, ADR 0067 point 3)
 - [ ] **Rulebook without unbuilt components as a check** (R-DOC-10). `check-docs` rule 9 allows, after a non-existing path,
   `(nog niet gebouwd)`; that lets a clause about an unbuilt component come back. Tightening: the marker only for a
   target folder that a built check already knows (now only `docs/template/specs/` in R-CI-06), red elsewhere; plus a report for a function or

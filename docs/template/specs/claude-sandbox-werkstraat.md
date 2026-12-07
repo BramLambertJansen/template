@@ -165,7 +165,7 @@ AC-13 en AC-14 (route volledig, R-WORK-04: vertrouwensgrens van de runner): `scr
 onder `test/scripts/`; bestaande runnertests ongewijzigd. Docs in dezelfde PR: `docs/operations/sandbox-bewijs.md` (punt
 `excludedCommands`: alleen als elk commando in de aanroep op de lijst past, meting 2026-11-10; de verouderde verwijzingen
 naar `.claude/settings.json` op regel 3, 13, 43 en 45 bijwerken), `docs/operations/agent-doorloop.md` (de bestaande passage "zonder … samengestelde
-shellopdracht" in "Ontwikkelen en runnerchecks" aanvullen, geen nieuwe alinea; de verwijzingen naar `scripts/runner.sh`
+shellopdracht" in "Development and runner checks" aanvullen, geen nieuwe alinea; de verwijzingen naar `scripts/runner.sh`
 bijwerken) en `docs/operations/runner-invoer.md` (alinea over de basis: de aanvullende regel). R-RUNNER-02 en ADR 0044
 blijven waar. `.claude/hooks/laden.mjs` en `rails/hooks/lib/runner-authority.mjs`: geen wijziging. De PR sluit #658 (sectie
 `## Leerpunt` in de PR-body). `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts` en

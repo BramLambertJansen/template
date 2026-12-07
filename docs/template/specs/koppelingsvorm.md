@@ -1,78 +1,78 @@
 ---
-status: goedgekeurd # #539
+status: approved # #539
 namespace: koppelingsvorm
 ---
 
-# Vaste vorm per koppeling, contracttest en check
+# Fixed shape per integration, contract test and check
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Omit no heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-Elke koppeling krijgt dezelfde vorm (poort, adapter, schema's, contracttest, fixtures), één contracttestsuite uit core die
-tegen de nep-partner en, met de hand, tegen de testomgeving van de partner draait, en een check die een afwijkende map laat
-falen (ADR 0077 punt 2 en 6; ST-15, bouwsteen M3). Geen nieuw ADR: vorm, contracttest en handmatige run zijn in 0077 besloten.
+Every integration gets the same shape (port, adapter, schemas, contract test, fixtures), one contract test suite from core that
+runs against the fake partner and, by hand, against the partner's test environment, and a check that fails a deviating folder
+(ADR 0077 points 2 and 6; ST-15, building block M3). No new ADR: shape, contract test and manual run were decided in 0077.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — geen gebruiker, rol of scherm. Wie een koppeling bouwt (developer, tester) volgt de vorm; de check en de suite houden
-een afwijking tegen. De partner ziet alleen bij de handmatige run iets: de verzoeken van de adapter, met testsleutels.
+n/a — no user, role or screen. Whoever builds an integration (developer, tester) follows the shape; the check and the suite
+stop a deviation. The partner only sees something during the manual run: the adapter's requests, with test keys.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen migratie, tabel of functie. De suite raakt geen database (OV-1).
+n/a — no migration, table or function. The suite touches no database (OV-1).
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| — | geen nieuwe route | — | bestaand: `UPSTREAM_INVALID` 502, `UPSTREAM_UNAVAILABLE` 503, `UPSTREAM_TIMEOUT` 504 |
+| — | no new route | — | existing: `UPSTREAM_INVALID` 502, `UPSTREAM_UNAVAILABLE` 503, `UPSTREAM_TIMEOUT` 504 |
 
-### De vaste vorm
+### The fixed shape
 
-Eén map per koppeling: `src/api/integrations/<naam>/`, met `<naam>` gelijk aan de naam in het register
-(`src/api/integrations/index.ts`, patroon `^[a-z][a-z0-9-]*$`). Precies deze vijf onderdelen, niets anders (OV-3):
+One folder per integration: `src/api/integrations/<naam>/`, with `<naam>` equal to the name in the registry
+(`src/api/integrations/index.ts`, pattern `^[a-z][a-z0-9-]*$`). Exactly these five parts, nothing else (OV-3):
 
-| Onderdeel | Rol | Mag niet |
+| Part | Role | May not |
 |---|---|---|
-| `port.ts` | `interface <Naam>Port` in domeintermen: methoden met domeinwaarden in en uit (bijv. `item(id): Promise<Item>`), types uit `src/shared` of eigen types | importeren uit `src/core/api/outbound`, `src/core/api/integrations`, `./adapter.ts` of `./schemas.ts` (depcruise `poort-zonder-http`); HTTP-status, headers of `OutboundResult` in de signatuur |
-| `adapter.ts` | `export const create<Naam>Adapter: Adapter<<Naam>Port>`: de enige plek die `client.call` aanroept, met `call.reading` en `call.requestId`; vertaalt het partnerantwoord naar het domein; een verwachte status via `expect` naar een eigen uitkomst (bijv. `null` of een eigen foutcode) | een `UPSTREAM_*`-fout afvangen of omzetten (de route beslist over een uitval, spec partnerstap); eigen `fetch` (`rails/netwerk-api`); `readSwitch` of een transactie |
-| `schemas.ts` | zod-schema's voor de partnerantwoorden, alleen de velden die de adapter gebruikt; gewoon `z.object` (onbekende velden worden gestript) | `.strict()`, `.passthrough()` of `.loose()`: een partner voegt velden toe zonder aankondiging, en een onbekend veld mag het domein niet bereiken (OV-10) |
-| `contract.test.ts` | roept `describeContract(contract, cases)` aan met `name: '<naam>'` als letterlijke tekst | de generieke gevallen weglaten (kan niet: de fabriek voegt ze toe) |
-| `fixtures/` | map met vastgelegde antwoorden van de testomgeving van de partner, minstens één bestand (submappen tellen mee), bij voorkeur `.json` (`import … with { type: 'json' }`) | geheimen, tokens, echte persoonsgegevens of echte account-ID's: waarden worden bij het vastleggen vervangen door fictieve (OV-9) |
+| `port.ts` | `interface <Naam>Port` in domain terms: methods with domain values in and out (e.g. `item(id): Promise<Item>`), types from `src/shared` or own types | import from `src/core/api/outbound`, `src/core/api/integrations`, `./adapter.ts` or `./schemas.ts` (depcruise `poort-zonder-http`); HTTP status, headers or `OutboundResult` in the signature |
+| `adapter.ts` | `export const create<Naam>Adapter: Adapter<<Naam>Port>`: the only place that calls `client.call`, with `call.reading` and `call.requestId`; translates the partner response into the domain; an expected status via `expect` to an own outcome (e.g. `null` or an own error code) | catch or convert an `UPSTREAM_*` error (the route decides on an outage, spec partnerstap); own `fetch` (`rails/netwerk-api`); `readSwitch` or a transaction |
+| `schemas.ts` | zod schemas for the partner responses, only the fields the adapter uses; plain `z.object` (unknown fields are stripped) | `.strict()`, `.passthrough()` or `.loose()`: a partner adds fields without notice, and an unknown field may not reach the domain (OV-10) |
+| `contract.test.ts` | calls `describeContract(contract, cases)` with `name: '<naam>'` as literal text | omit the generic cases (impossible: the factory adds them) |
+| `fixtures/` | folder with recorded responses from the partner's test environment, at least one file (subfolders count), preferably `.json` (`import … with { type: 'json' }`) | secrets, tokens, real personal data or real account IDs: values are replaced by fictitious ones when recording (OV-9) |
 
-De adapter krijgt zijn `IntegrationClient` van buiten: de compositie-root maakt hem met `integrations.client(naam, config)` en
-geeft hem aan `create<Naam>Adapter`; de route krijgt de poort via `ctx.services` en kent alleen `port.ts` (depcruise
-`koppeling-via-poort`). In een partnerstap: `call: ({ input, reading, requestId, services }) =>
+The adapter gets its `IntegrationClient` from outside: the composition root creates it with `integrations.client(naam, config)` and
+passes it to `create<Naam>Adapter`; the route gets the port via `ctx.services` and knows only `port.ts` (depcruise
+`koppeling-via-poort`). In the partner call of a route: `call: ({ input, reading, requestId, services }) =>
 services.<naam>({ reading, requestId }).item(input.id)`.
 
-**Env per partner.** `src/api/env.ts` exporteert per partner één schemafunctie `(ctx: EnvContext) => z.ZodType<…>` met
-`secret(ctx, { livePattern })` voor de sleutel; de app-env en `live()` (hieronder) gebruiken dezelfde functie, er is geen tweede
+**Env per partner.** `src/api/env.ts` exports per partner one schema function `(ctx: EnvContext) => z.ZodType<…>` with
+`secret(ctx, { livePattern })` for the key; the app env and `live()` (below) use the same function, there is no second
 schema.
 
-### Nieuwe types in core
+### New types in core
 
-In `src/core/api/integrations/types.ts`, geëxporteerd via `index.ts` (geen `any`, ≤ 3 parameters):
+In `src/core/api/integrations/types.ts`, exported via `index.ts` (no `any`, ≤ 3 parameters):
 
 ```ts
 interface AdapterCall { readonly reading: SwitchReading; readonly requestId: string }
 type Adapter<Port> = (client: IntegrationClient) => (call: AdapterCall) => Port;
 ```
 
-### Testlezing (OV-1, OV-2)
+### Test reading (OV-1, OV-2)
 
-`IntegrationClient.call` eist een `SwitchReading` die `readSwitch` maakte; `readSwitch` werkt alleen onder de markering en
-leest via `readIntegrationSwitch` de transactie. `testing.ts` maakt de testlezing zoals `src/core/api/integrations/client.test.ts`:
-`guardWithUser` om een `withUser` zonder database, met een stub-transactie
+`IntegrationClient.call` demands a `SwitchReading` that `readSwitch` made; `readSwitch` only works under the marker and
+reads the transaction via `readIntegrationSwitch`. `testing.ts` makes the test reading like `src/core/api/integrations/client.test.ts`:
+`guardWithUser` around a `withUser` without a database, with a stub transaction
 `unsafeCast<Tx>({ execute: async () => ({ rows: [{ enabled }] }) }, 'testlezing: readIntegrationSwitch leest alleen rows[0].enabled')`,
-en daarin de echte `readSwitch(tx, name)`. `reading.ts`, de `WeakSet` en de controles in `IntegrationClient.call` (markering,
-lezing, leeftijd, stand) veranderen niet: de bescherming uit spec koppelingsregister blijft zoals ze is.
+and inside it the real `readSwitch(tx, name)`. `reading.ts`, the `WeakSet` and the checks in `IntegrationClient.call` (marker,
+reading, age, state) do not change: the protection from spec koppelingsregister stays as it is.
 
-### Contracttestfabriek
+### Contract test factory
 
-`src/core/api/integrations/testing.ts` (alleen tests). Hij importeert `describe` en `test` uit `vitest` (OV-4),
-`startFakePartner` uit `src/core/api/outbound/testing.ts`, `guardWithUser` uit `src/core/api/outbound/index.ts`, `readSwitch`
-uit `index.ts`, `registerIntegrations` uit `src/core/api/integrations/register.ts` en `readEnv` uit `src/core/api/env.ts`.
+`src/core/api/integrations/testing.ts` (tests only). It imports `describe` and `test` from `vitest` (OV-4),
+`startFakePartner` from `src/core/api/outbound/testing.ts`, `guardWithUser` from `src/core/api/outbound/index.ts`, `readSwitch`
+from `index.ts`, `registerIntegrations` from `src/core/api/integrations/register.ts` and `readEnv` from `src/core/api/env.ts`.
 
 ```ts
 describeContract<Port>(contract: ContractDef<Port>, cases: readonly ContractCase<Port>[]): void;
@@ -100,68 +100,68 @@ interface ContractCase<Port> {
 }
 ```
 
-- `describeContract` = `describe('contract <naam>', …)` met per element van `contractCases(contract, cases,
-  contractTarget(name, readEnv(schema)))` één `test(name, run)`. In live-modus begint elke testnaam met `live: `.
-- **Elk geval** start een eigen nep-partner (fake) of gebruikt `live()` (live), maakt een verse testlezing (stand aan, tenzij
-  anders vermeld) en een eigen `requestId` `contract-<n>-<willekeurig>`, roept `adapter(client)({ reading, requestId })` aan en
-  sluit de nep-partner in `finally`. Client in fake-modus: een eigen register met dezelfde naam, `hosts: ['127.0.0.1']` en vaste
-  test-kenmerken, config `{ baseUrl: partner.url, appEnv: 'test', timeoutMs: 250, budgetMs: 1000, maxAttempts: 1, log }` met een
-  opgevangen log. Client in live-modus: `contract.integrations.client(name, contract.live())`, dus met de echte hosts.
-- **Opbouwfouten** (`ContractError` bij het opbouwen, vóór elke aanroep): naam niet in `integrations`; `probe.ok.status` gezet en
-  niet 2xx; `probe.ok.json` geen object of lijst van objecten; dubbele of generieke casenaam; in live-modus: geen geval met
-  `live: true`, of `live().appEnv` niet `'test'`.
+- `describeContract` = `describe('contract <naam>', …)` with, per element of `contractCases(contract, cases,
+  contractTarget(name, readEnv(schema)))`, one `test(name, run)`. In live mode every test name starts with `live: `.
+- **Every case** starts its own fake partner (fake) or uses `live()` (live), makes a fresh test reading (switch on, unless
+  stated otherwise) and its own `requestId` `contract-<n>-<willekeurig>`, calls `adapter(client)({ reading, requestId })` and
+  closes the fake partner in `finally`. Client in fake mode: its own registry with the same name, `hosts: ['127.0.0.1']` and fixed
+  test attributes, config `{ baseUrl: partner.url, appEnv: 'test', timeoutMs: 250, budgetMs: 1000, maxAttempts: 1, log }` with a
+  captured log. Client in live mode: `contract.integrations.client(name, contract.live())`, so with the real hosts.
+- **Build errors** (`ContractError` while building, before any call): name not in `integrations`; `probe.ok.status` set and
+  not 2xx; `probe.ok.json` not an object or list of objects; duplicate or generic case name; in live mode: no case with
+  `live: true`, or `live().appEnv` not `'test'`.
 
-**Generieke gevallen**, altijd toegevoegd in fake-modus, elk op `probe.route` (melding bij falen: `ContractError` met het geval
-en wat afwijkt, nooit een partnerbody):
+**Generic cases**, always added in fake mode, each on `probe.route` (message on failure: `ContractError` with the case
+and what deviates, never a partner body):
 
-| Geval | Nep-partner op `probe.route` | Verwacht |
+| Case | Fake partner on `probe.route` | Expected |
 |---|---|---|
-| geslaagd | `probe.ok` | `probe.run` slaagt; `partner.requests.length` is 1; elke logregel heeft `outbound` = naam en `requestId` = die van het geval |
-| extra veld | `probe.ok` met veld `contractExtraVeld: 'x'` in het object (of in elk object van de lijst) | `probe.run` slaagt |
-| uitgezet | `probe.ok`, testlezing met stand uit | `AppError` `UPSTREAM_UNAVAILABLE`, 0 aanroepen |
-| time-out | `probe.ok` met `delayMs` 1000 | `AppError` `UPSTREAM_TIMEOUT`, 1 aanroep |
+| geslaagd | `probe.ok` | `probe.run` succeeds; `partner.requests.length` is 1; every log line has `outbound` = name and `requestId` = that of the case |
+| extra veld | `probe.ok` with field `contractExtraVeld: 'x'` in the object (or in every object of the list) | `probe.run` succeeds |
+| uitgezet | `probe.ok`, test reading with the switch off | `AppError` `UPSTREAM_UNAVAILABLE`, 0 calls |
+| time-out | `probe.ok` with `delayMs` 1000 | `AppError` `UPSTREAM_TIMEOUT`, 1 call |
 | niet bereikbaar | `destroy: true` | `AppError` `UPSTREAM_UNAVAILABLE` |
 | tijdelijk niet beschikbaar | status 503 | `AppError` `UPSTREAM_UNAVAILABLE` |
-| serverfout | status 500, body met `partner-geheim` | `AppError` `UPSTREAM_UNAVAILABLE`; `partner-geheim` niet in `message` of `JSON.stringify` van de fout |
+| serverfout | status 500, body with `partner-geheim` | `AppError` `UPSTREAM_UNAVAILABLE`; `partner-geheim` not in `message` or `JSON.stringify` of the error |
 | geen JSON | status 200, `content-type: text/plain`, body `geen json` | `AppError` `UPSTREAM_INVALID` |
 | ongeldig antwoord | status 200, `json: 'x'` | `AppError` `UPSTREAM_INVALID` |
 
-Daarna de eigen gevallen van de app, in fake-modus allemaal, in live-modus alleen die met `live: true` (de generieke gevallen
-kunnen tegen een echte partner niet worden afgedwongen).
+Then the app's own cases, all of them in fake mode, in live mode only those with `live: true` (the generic cases
+cannot be enforced against a real partner).
 
-**Doel kiezen** (`contractTarget`, OV-5), zonder `process.env` buiten `src/core/api/env.ts` (R-LAYER-08): `describeContract` leest
-`CONTRACT_LIVE` en `CI` met `readEnv`. Beide zijn testvariabelen; ze komen niet in `.env.example` (geen check eist dat).
+**Choosing the target** (`contractTarget`, OV-5), without `process.env` outside `src/core/api/env.ts` (R-LAYER-08): `describeContract` reads
+`CONTRACT_LIVE` and `CI` with `readEnv`. Both are test variables; they do not go into `.env.example` (no check demands that).
 
-| `CONTRACT_LIVE` | `CI` (niet leeg) | Uitkomst |
+| `CONTRACT_LIVE` | `CI` (not empty) | Outcome |
 |---|---|---|
-| leeg of niet gezet | — | `fake` |
-| buiten het naampatroon | — | `ContractError` (geen stille fake) |
-| gezet | gezet | `ContractError` "handmatige run nooit in CI" |
-| gelijk aan `name` | niet gezet | `live` |
-| andere geldige naam | niet gezet | `fake` |
+| empty or not set | — | `fake` |
+| outside the name pattern | — | `ContractError` (no silent fake) |
+| set | set | `ContractError` "handmatige run nooit in CI" |
+| equal to `name` | not set | `live` |
+| other valid name | not set | `fake` |
 
-**Handmatige run** (R-EXC-07). `live()` leest baseUrl en sleutel met de schemafunctie van de partner uit `src/api/env.ts`
-(`readEnv`); met `APP_ENV=test` weigert `secret()` een live-sleutel. De waarden staan alleen in de shell van die run, nooit in een
-`.env*`-bestand; `test:unit` laadt geen `.env`. Terminal in de werkmap van de app, sleutel uit de wachtwoordkluis:
+**Manual run** (R-EXC-07). `live()` reads baseUrl and key with the partner's schema function from `src/api/env.ts`
+(`readEnv`); with `APP_ENV=test`, `secret()` refuses a live key. The values exist only in the shell of that run, never in a
+`.env*` file; `test:unit` loads no `.env`. Terminal in the app's worktree, key from the password vault:
 
-1. Typ de testsleutel (niet zichtbaar, niet in de geschiedenis):
+1. Type the test key (not visible, not in the history):
 
 ```
 read -rs <PARTNER>_KEY
 ```
 
-2. Draai de suite; de variabelen gelden alleen voor dit commando:
+2. Run the suite; the variables apply only to this command:
 
 ```
 <PARTNER>_KEY="$<PARTNER>_KEY" <PARTNER>_BASE_URL='<testomgeving>' APP_ENV=test CONTRACT_LIVE=<naam> pnpm exec vitest run --project unit src/api/integrations/<naam>/contract.test.ts
 ```
 
-Verwachte uitkomst: alle tests met `live: ` groen; commando (zonder waarden) en uitkomst gaan in de PR.
+Expected outcome: all tests with `live: ` green; the command (without values) and the outcome go into the PR.
 
 ### Check
 
-`scripts/kit/check-koppelingsvorm.mjs` (vorm van `check-policies.mjs`: pure functies, aangeroepen door een test; geen nieuw
-`package.json`-script en geen wijziging in `scripts/kit/gates.mjs`, want `test:unit` dekt `test/rails` al):
+`scripts/kit/check-koppelingsvorm.mjs` (shape of `check-policies.mjs`: pure functions, called by a test; no new
+`package.json` script and no change in `scripts/kit/gates.mjs`, because `test:unit` already covers `test/rails`):
 
 ```js
 koppelingsmappen(root = '.'): Item[]  // leest src/api/integrations (ontbreekt de map: []); per item naam, soort (map, bestand
@@ -170,180 +170,190 @@ koppelingsmappen(root = '.'): Item[]  // leest src/api/integrations (ontbreekt d
 koppelingsvormFouten({ items, names }): string[]  // names: de geregistreerde namen
 ```
 
-Namen die met `.` beginnen negeert de check overal (ook in `fixtures/`, waar ze niet als bestand tellen). Een fout per
-afwijking, met map en regel:
+The check ignores names starting with `.` everywhere (also in `fixtures/`, where they do not count as a file). One error per
+deviation, with folder and line:
 
-- een los bestand naast `index.ts` (bijv. `helper.ts`);
-- een symlink, waar ook onder `src/api/integrations/`;
-- een map met een naam buiten het patroon;
-- een map zonder `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts` of `fixtures/` (per ontbrekend onderdeel een fout);
-- een onderdeel van de verkeerde soort (bijv. een map `port.ts` of een bestand `fixtures`);
-- een map met een ander onderdeel dan die vijf;
-- `fixtures/` zonder bestand;
-- `contract.test.ts` zonder `describeContract(` of zonder de mapnaam als letterlijke tekst (`'<naam>'` of `"<naam>"`);
-- een map waarvan de naam niet in `names` staat;
-- een naam in `names` zonder map.
+- a loose file next to `index.ts` (e.g. `helper.ts`);
+- a symlink, anywhere under `src/api/integrations/`;
+- a folder with a name outside the pattern;
+- a folder without `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts` or `fixtures/` (one error per missing part);
+- a part of the wrong kind (e.g. a folder `port.ts` or a file `fixtures`);
+- a folder with a part other than those five;
+- `fixtures/` without a file;
+- `contract.test.ts` without `describeContract(` or without the folder name as literal text (`'<naam>'` or `"<naam>"`);
+- a folder whose name is not in `names`;
+- a name in `names` without a folder.
 
-De namen komen uit het register zelf: de test importeert `integrations` uit `src/api/integrations/index.ts` (bijwerkingvrij,
-spec koppelingsregister) en geeft `integrations.names` door; het script hoeft dus geen `.ts` te laden.
+The names come from the registry itself: the test imports `integrations` from `src/api/integrations/index.ts` (free of side effects,
+spec koppelingsregister) and passes `integrations.names`; the script therefore need not load any `.ts`.
 
-De test `test/rails/koppelingsvorm.test.ts` draait de check op de repo (verwacht `[]`) en op fixture-mappen die hij in een
-tijdelijke map onder `TMPDIR` aanmaakt (`test/setup/tmp-root.ts` ruimt op), zodat er geen `.ts`-fixtures in typecheck, lint of
-depcruise komen. In een app blijft hij staan: `test/**` is een gate-pad, een verwijderde test valt buiten de feature-lane en
-R-TEST-02 vraagt eigenaarakkoord; een template-update brengt hem mee.
+The test `test/rails/koppelingsvorm.test.ts` runs the check on the repo (expects `[]`) and on fixture folders it creates in a
+temporary folder under `TMPDIR` (`test/setup/tmp-root.ts` cleans up), so that no `.ts` fixtures end up in typecheck, lint or
+depcruise. In an app it stays: `test/**` is a gate path, a deleted test falls outside the feature lane and
+R-TEST-02 asks for owner approval; a template update brings it along.
 
 ### Depcruise (OV-7)
 
-`.dependency-cruiser.mjs`, elk met een fixture in `test/rails/fixtures/depcruise/` en een rij in `test/rails/depcruise.test.ts`:
+`.dependency-cruiser.mjs`, each with a fixture in `test/rails/fixtures/depcruise/` and a row in `test/rails/depcruise.test.ts`:
 
-- `koppeling-via-poort`: van `^src/api/routes/` naar `^src/api/integrations/[^/]+/(adapter|schemas)\.ts$`.
-- `poort-zonder-http`: van `^src/api/integrations/[^/]+/port\.ts$` naar `^src/core/api/(outbound|integrations)/` of
+- `koppeling-via-poort`: from `^src/api/routes/` to `^src/api/integrations/[^/]+/(adapter|schemas)\.ts$`.
+- `poort-zonder-http`: from `^src/api/integrations/[^/]+/port\.ts$` to `^src/core/api/(outbound|integrations)/` or
   `^src/api/integrations/[^/]+/(adapter|schemas)\.ts$`.
-- `testing-alleen-in-tests`: `to.path` wordt `^src/core/api/(db|outbound|integrations)/testing\.ts$`, en `from.pathNot` laat
-  naast testbestanden ook die drie `testing.ts`-modules toe (de fabriek gebruikt de nep-partner). Deze regel is de grens die
-  `vitest` en de testlezing uit productiecode houdt; `deploy/` valt buiten de cruise (vervolgpunt, niet in deze PR).
+- `testing-alleen-in-tests`: `to.path` becomes `^src/core/api/(db|outbound|integrations)/testing\.ts$`, and `from.pathNot` allows
+  those three `testing.ts` modules next to test files (the factory uses the fake partner). This rule is the boundary that
+  keeps `vitest` and the test reading out of production code; `deploy/` falls outside the cruise (follow-up, not in this PR).
 
-## Kopieer de vorm van
+## Integration
 
-- `scripts/kit/check-policies.mjs` — check als pure functie plus bestandslezer, zonder eigen script.
-- `test/rails/check-policies.test.ts` — test die de check op de repo en op invoer met een fout draait.
-- `src/core/api/outbound/testing.ts` — testhulp alleen voor tests; nep-partner met teller.
-- `src/core/api/integrations/client.test.ts` — lezing via `guardWithUser` zonder database, client tegen de nep-partner, teller 0.
-- `test/rails/depcruise.test.ts` — fixture per depcruise-regel.
+n/a — no external service; the spec lays down the fixed shape, the contract test and the check for integrations, not an integration with a partner.
 
-## Hergebruik en UX
+## Copy the shape of
 
-n.v.t. — geen scherm; de teksten van de `UPSTREAM_*`-codes bestaan (spec uitgaande-client).
+- `scripts/kit/check-policies.mjs` — check as a pure function plus file reader, without its own script.
+- `test/rails/check-policies.test.ts` — test that runs the check on the repo and on input with an error.
+- `src/core/api/outbound/testing.ts` — test helper for tests only; fake partner with a counter.
+- `src/core/api/integrations/client.test.ts` — reading via `guardWithUser` without a database, client against the fake partner, counter 0.
+- `test/rails/depcruise.test.ts` — fixture per depcruise rule.
 
-## Acceptatiecriteria
+## Reuse and UX
 
-"Proefpartner" is een fictieve koppeling `proefpartner` die alleen in `src/core/api/integrations/testing.test.ts` bestaat
-(poort, adapter en schema in dat bestand). "Aanroep" telt de nep-partner.
+n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-client).
 
-- **koppelingsvorm/AC-1** — Gegeven een geregistreerde map met alle vijf onderdelen, een bestand in `fixtures/` en
-  `describeContract(` plus de mapnaam als letterlijke tekst in `contract.test.ts`, dan geeft de check `[]`. Ontbreekt één van
-  `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts` of `fixtures/` (elk apart), dan precies één fout die de map en dat
-  onderdeel noemt.
-- **koppelingsvorm/AC-2** — Gegeven een map die niet in `names` staat, een naam in `names` zonder map, een los bestand naast
-  `index.ts`, een extra bestand in een map, een lege `fixtures/`, een `contract.test.ts` zonder `describeContract(`, of een
-  `contract.test.ts` zonder de mapnaam als letterlijke tekst, dan elk een fout; op de repo zelf geeft de check `[]`.
-- **koppelingsvorm/AC-3** — Gegeven een map `Proef_Partner` (buiten het patroon), een map `port.ts` in plaats van een bestand,
-  een bestand `fixtures`, of een symlink als onderdeel of in `fixtures/`, dan elk een fout.
-- **koppelingsvorm/AC-4** — Gegeven `fixtures/` met alleen `.gitkeep`, dan de fout "fixtures zonder bestand"; met alleen een
-  bestand in een submap geen fout; een `.DS_Store` naast de vijf onderdelen geeft geen fout. Ontbreekt `src/api/integrations`,
-  dan `[]` zonder uitzondering.
-- **koppelingsvorm/AC-5** — Gegeven de proefpartner met een juiste adapter, dan slagen in fake-modus alle negen generieke
-  gevallen en de eigen gevallen; de casenamen bevatten de negen generieke; "geslaagd" telt `partner.requests.length` 1 en
-  "uitgezet" 0; twee gevallen hebben nooit dezelfde `requestId`.
-- **koppelingsvorm/AC-6** — Gegeven een foute adapter, dan faalt het genoemde geval met `ContractError`: (a) schema met
-  `.strict()`: "extra veld"; (b) adapter vangt elke `AppError` af en geeft een standaardwaarde: "uitgezet", "time-out", "niet
-  bereikbaar", "tijdelijk niet beschikbaar", "serverfout", "geen JSON" en "ongeldig antwoord"; (c) adapter geeft een vaste
-  `requestId` mee: "geslaagd"; (d) adapter roept de client twee keer aan: "geslaagd". Bij a en b slaagt "geslaagd".
-- **koppelingsvorm/AC-7** — Gegeven een eigen geval waarvan `run` een mislukte `expect` bevat, dan wijst `run` uit `contractCases`
-  af met die fout; een eigen geval krijgt de nep-partner en ziet de verzoeken van de adapter.
-- **koppelingsvorm/AC-8** — `contractTarget` geeft de uitkomsten uit de tabel "Doel kiezen", ook `ContractError` bij
-  `CONTRACT_LIVE` en `CI` samen (voor dezelfde en een andere naam) en bij `CONTRACT_LIVE` `Proef!`.
-- **koppelingsvorm/AC-9** — Gegeven `contractCases(…, 'live')` met `live()` naar een tweede nep-partner met `appEnv: 'test'`
-  (die als testomgeving in een register met `127.0.0.1` staat), dan draaien alleen de gevallen met `live: true`, tegen die tweede
-  partner; de eerste telt 0. Met `appEnv` `local`, `staging` of `production` in `live()`, of zonder geval met `live: true`:
-  `ContractError` vóór elke aanroep. In fake-modus wordt `live()` niet aangeroepen (spion telt 0).
-- **koppelingsvorm/AC-10** — Gegeven een naam die niet in `integrations` staat, een `probe.ok` met status 404, een
-  `probe.ok.json` dat een tekst is, of een eigen geval met de naam van een generiek geval of een dubbele naam, dan
-  `ContractError` bij het opbouwen, vóór elke aanroep.
-- **koppelingsvorm/AC-11** — Een testlezing uit `testing.ts` wordt door `IntegrationClient.call` aanvaard; een kopie of
-  nagemaakt object ervan niet (`OutboundUsageError`, 0 aanroepen). `reading.ts` is ongewijzigd en de bestaande tests van
-  `readSwitch` en `call` blijven ongewijzigd groen.
-- **koppelingsvorm/AC-12** — Depcruise: een route die `adapter.ts` of `schemas.ts` van een koppeling importeert faalt op
-  `koppeling-via-poort`; een `port.ts` die uit `src/core/api/outbound` of uit `./adapter.ts` importeert op `poort-zonder-http`; een
-  niet-testbestand dat `src/core/api/integrations/testing.ts` importeert op `testing-alleen-in-tests`; `integrations/testing.ts`
-  zelf schendt geen regel.
+## Acceptance criteria
 
-## Randgevallen
+"Trial partner" is a fictitious integration `proefpartner` that exists only in `src/core/api/integrations/testing.test.ts`
+(port, adapter and schema in that file). A "call" is counted by the fake partner.
 
-| Situatie | Gedrag | Foutcode |
+- **koppelingsvorm/AC-1** — Given a registered folder with all five parts, a file in `fixtures/` and
+  `describeContract(` plus the folder name as literal text in `contract.test.ts`, the check returns `[]`. If one of
+  `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts` or `fixtures/` is missing (each separately), exactly one error naming the folder and that
+  part. Test: `test/rails/koppelingsvorm.test.ts`
+- **koppelingsvorm/AC-2** — Given a folder that is not in `names`, a name in `names` without a folder, a loose file next to
+  `index.ts`, an extra file in a folder, an empty `fixtures/`, a `contract.test.ts` without `describeContract(`, or a
+  `contract.test.ts` without the folder name as literal text, each gives an error; on the repo itself the check returns `[]`.
+  Test: `test/rails/koppelingsvorm.test.ts`
+- **koppelingsvorm/AC-3** — Given a folder `Proef_Partner` (outside the pattern), a folder `port.ts` instead of a file,
+  a file `fixtures`, or a symlink as a part or in `fixtures/`, each gives an error.
+  Test: `test/rails/koppelingsvorm.test.ts`
+- **koppelingsvorm/AC-4** — Given `fixtures/` with only `.gitkeep`, the error "fixtures zonder bestand"; with only a
+  file in a subfolder no error; a `.DS_Store` next to the five parts gives no error. If `src/api/integrations` is missing,
+  `[]` without an exception. Test: `test/rails/koppelingsvorm.test.ts`
+- **koppelingsvorm/AC-5** — Given the trial partner with a correct adapter, in fake mode all nine generic
+  cases and the own cases pass; the case names contain the nine generic ones; "geslaagd" counts `partner.requests.length` 1 and
+  "uitgezet" 0; two cases never have the same `requestId`. Test: `src/core/api/integrations/testing.test.ts`
+- **koppelingsvorm/AC-6** — Given a faulty adapter, the named case fails with `ContractError`: (a) schema with
+  `.strict()`: "extra veld"; (b) adapter catches every `AppError` and returns a default value: "uitgezet", "time-out", "niet
+  bereikbaar", "tijdelijk niet beschikbaar", "serverfout", "geen JSON" and "ongeldig antwoord"; (c) adapter passes a fixed
+  `requestId`: "geslaagd"; (d) adapter calls the client twice: "geslaagd". With a and b, "geslaagd" passes.
+  Test: `src/core/api/integrations/testing.test.ts`
+- **koppelingsvorm/AC-7** — Given an own case whose `run` contains a failed `expect`, `run` from `contractCases` rejects
+  with that error; an own case gets the fake partner and sees the adapter's requests.
+  Test: `src/core/api/integrations/testing.test.ts`
+- **koppelingsvorm/AC-8** — `contractTarget` gives the outcomes from the table "Choosing the target", including `ContractError` with
+  `CONTRACT_LIVE` and `CI` together (for the same and another name) and with `CONTRACT_LIVE` `Proef!`.
+  Test: `src/core/api/integrations/testing.test.ts`
+- **koppelingsvorm/AC-9** — Given `contractCases(…, 'live')` with `live()` to a second fake partner with `appEnv: 'test'`
+  (which is in a registry with `127.0.0.1` as test environment), only the cases with `live: true` run, against that second
+  partner; the first counts 0. With `appEnv` `local`, `staging` or `production` in `live()`, or without a case with `live: true`:
+  `ContractError` before any call. In fake mode `live()` is not called (spy counts 0).
+  Test: `src/core/api/integrations/testing.test.ts`
+- **koppelingsvorm/AC-10** — Given a name that is not in `integrations`, a `probe.ok` with status 404, a
+  `probe.ok.json` that is a string, or an own case with the name of a generic case or a duplicate name,
+  `ContractError` while building, before any call. Test: `src/core/api/integrations/testing.test.ts`
+- **koppelingsvorm/AC-11** — A test reading from `testing.ts` is accepted by `IntegrationClient.call`; a copy or
+  forged object of it is not (`OutboundUsageError`, 0 calls). `reading.ts` is unchanged and the existing tests of
+  `readSwitch` and `call` stay green unchanged. Test: `src/core/api/integrations/testing.test.ts`
+- **koppelingsvorm/AC-12** — Depcruise: a route that imports `adapter.ts` or `schemas.ts` of an integration fails on
+  `koppeling-via-poort`; a `port.ts` that imports from `src/core/api/outbound` or from `./adapter.ts` on `poort-zonder-http`; a
+  non-test file that imports `src/core/api/integrations/testing.ts` on `testing-alleen-in-tests`; `integrations/testing.ts`
+  itself breaks no rule. Test: `test/rails/depcruise.test.ts`
+
+## Edge cases
+
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Probe-antwoord is een lijst | "extra veld" zet het veld in elk object van de lijst | — |
-| Adapter gebruikt `expect: [404]` en geeft `null` | toegestaan; een eigen geval toetst het | — |
-| `CONTRACT_LIVE` met een geldige maar verkeerde naam | alles draait fake; de testnamen missen `live: `, dus de PR-uitkomst laat het zien | — |
-| Handmatige run met een live-sleutel | `secret()` weigert hem buiten `production` (patroon uit het app-ADR) | — |
-| `readIntegrationSwitch` krijgt een andere queryvorm | de testlezing faalt in de eigen test van `testing.ts` (OV-2) | — |
-| Template zonder koppeling | check `[]`, geen contracttest | — |
+| Probe response is a list | "extra veld" puts the field in every object of the list | — |
+| Adapter uses `expect: [404]` and returns `null` | allowed; an own case tests it | — |
+| `CONTRACT_LIVE` with a valid but wrong name | everything runs fake; the test names lack `live: `, so the PR outcome shows it | — |
+| Manual run with a live key | `secret()` refuses it outside `production` (pattern from the app ADR) | — |
+| `readIntegrationSwitch` gets a different query shape | the test reading fails in the own test of `testing.ts` (OV-2) | — |
+| Template without an integration | check `[]`, no contract test | — |
 
-## Raakt ook
+## Also affects
 
-- **Lane: feature.** Geen pad uit `KRITIEK` (`scripts/kit/lane.mjs`) of `altijdVragen` (`.claude/gates.json`): niet
-  `package.json`, `.github/**`, `.claude/hooks/**`, `src/core/api/db/**`, `src/core/api/auth/**` of `scripts/kit/gates.mjs`; geen
-  migratie, geen gewijzigde pgTAP-test, geen verwijderde test. Spec en bouw in één PR (ADR 0062). Paden met `voorReview`
-  (`scripts/**`, `.dependency-cruiser.*`, `docs/framework.md`) schrijft de hoofdsessie.
-- Code, nieuw: `src/core/api/integrations/testing.ts`, `scripts/kit/check-koppelingsvorm.mjs`. Gewijzigd:
-  `src/core/api/integrations/types.ts` en `index.ts` (`AdapterCall`, `Adapter`), `.dependency-cruiser.mjs`. Niet gewijzigd:
+- **Lane: feature.** No path from `KRITIEK` (`scripts/kit/lane.mjs`) or `altijdVragen` (`.claude/gates.json`): not
+  `package.json`, `.github/**`, `.claude/hooks/**`, `src/core/api/db/**`, `src/core/api/auth/**` or `scripts/kit/gates.mjs`; no
+  migration, no changed pgTAP test, no deleted test. Spec and build in one PR (ADR 0062). Paths with `voorReview`
+  (`scripts/**`, `.dependency-cruiser.*`, `docs/framework.md`) are written by the main session.
+- Code, new: `src/core/api/integrations/testing.ts`, `scripts/kit/check-koppelingsvorm.mjs`. Changed:
+  `src/core/api/integrations/types.ts` and `index.ts` (`AdapterCall`, `Adapter`), `.dependency-cruiser.mjs`. Not changed:
   `reading.ts`, `client.ts`, `register.ts`.
-- Tests, nieuw: `src/core/api/integrations/testing.test.ts` (AC-5 t/m AC-11), `test/rails/koppelingsvorm.test.ts` (AC-1 t/m
-  AC-4), fixtures in `test/rails/fixtures/depcruise/`. Gewijzigd, alleen nieuwe rijen: `test/rails/depcruise.test.ts` (AC-12);
-  de bestaande rijen blijven (R-TEST-02).
-- Checks: `pnpm test:unit`, `pnpm lint`, `pnpm typecheck`, `pnpm ratchet` (met dependency-cruiser) en
-  `test/rails/depcruise.test.ts`. Niet geraakt: `check:migrations`, `check:secdef`, `test:db`/policies, `check:snapshot`,
-  `test/security/resources.ts`, permissietests per verboden rol (geen route of permissie).
-- `docs/framework.md` (hoofdsessie, voorstel; de eigenaarmerge is het akkoord):
-  - R-EXC-07: na "…vastgelegde antwoorden); eigen code en database blijven echt." komt "De contracttest van een koppeling
+- Tests, new: `src/core/api/integrations/testing.test.ts` (AC-5 to AC-11), `test/rails/koppelingsvorm.test.ts` (AC-1 to
+  AC-4), fixtures in `test/rails/fixtures/depcruise/`. Changed, new rows only: `test/rails/depcruise.test.ts` (AC-12);
+  the existing rows stay (R-TEST-02).
+- Checks: `pnpm test:unit`, `pnpm lint`, `pnpm typecheck`, `pnpm ratchet` (with dependency-cruiser) and
+  `test/rails/depcruise.test.ts`. Not affected: `check:migrations`, `check:secdef`, `test:db`/policies, `check:snapshot`,
+  `test/security/resources.ts`, permission tests per forbidden role (no route or permission).
+- `docs/framework.md` (main session, proposal; the owner merge is the approval):
+  - R-EXC-07: after "…vastgelegde antwoorden); eigen code en database blijven echt." comes "De contracttest van een koppeling
     (`describeContract` uit `src/core/api/integrations/testing.ts`) draait tegen de nep-partner met een testlezing van de
     schakelaar; de handmatige run is dezelfde suite met `CONTRACT_LIVE=<naam>` en `APP_ENV=test`, nooit in CI."
-  - §4, nieuw: "**R-CODE-13** Een koppeling woont in `src/api/integrations/<naam>/` met precies `port.ts` (domeintypen, geen
+  - §4, new: "**R-CODE-13** Een koppeling woont in `src/api/integrations/<naam>/` met precies `port.ts` (domeintypen, geen
     HTTP), `adapter.ts` (enige aanroeper van de client, vangt geen `UPSTREAM_*`), `schemas.ts` (strip, geen `.strict()`),
     `contract.test.ts` (`describeContract`) en `fixtures/` (geen geheimen of echte persoonsgegevens); `<naam>` staat in het
     register; een route kent alleen de poort; check `test/rails/koppelingsvorm.test.ts` (0077)".
-- `docs/gouden-pad.md`, onder "Transaction boundary in the spec": één alinea dat een koppeling de vaste vorm van deze spec volgt, de
-  adapter haar client van de compositie-root krijgt en de route de poort via `ctx.services` met `{ reading, requestId }` uit de
-  partnerstap. Het volledige hoofdstuk volgt met de skill (M8).
-- `docs/roadmap.md` ST-15: "Gebouwd:" krijgt "vaste vorm met contracttest en check (spec koppelingsvorm)"; niet afvinken.
-- `.claude/rules/*`: niets; R-EXC-07 en R-CODE-12 staan daar niet, R-CODE-13 dus ook niet. `AGENTS.md`: niets (budget).
-- Gebouwde specs: geen tekst wordt onwaar; de bescherming uit spec koppelingsregister (`WeakSet` in `reading.ts`, controles in
-  `call`) blijft ongewijzigd.
+- `docs/gouden-pad.md`, under "Transaction boundary in the spec": one paragraph saying that an integration follows the fixed shape of this spec, the
+  adapter gets its client from the composition root and the route gets the port via `ctx.services` with `{ reading, requestId }` from the
+  partner call. The full chapter follows with the skill (M8).
+- `docs/roadmap.md` ST-15: "Gebouwd:" gets "vaste vorm met contracttest en check (spec koppelingsvorm)"; do not tick it off.
+- `.claude/rules/*`: nothing; R-EXC-07 and R-CODE-12 are not there, so R-CODE-13 is not either. `AGENTS.md`: nothing (budget).
+- Built specs: no text becomes untrue; the protection from spec koppelingsregister (`WeakSet` in `reading.ts`, checks in
+  `call`) stays unchanged.
 
-## Buiten scope
+## Out of scope
 
-Een nep-adapter in het geheugen (OV-6); een check die fixtures op persoonsgegevens scant (OV-9); een regel dat alleen
-`adapter.ts` `client.call` aanroept (niet met depcruise uit te drukken: de types komen uit dezelfde index; R-CODE-13 en review);
-`deploy/` in de dependency-cruise (vervolgpunt); schrijven, terugbellen en tokens per gebruiker (ST-03, M4 t/m M6); skill
-`nieuwe-koppeling`, paragraaf "Koppeling" in het spec-template en de feiten (M8); de securitysuite voor partnerroutes
-(vervolgtaak uit spec partnerstap).
+A fake adapter in memory (OV-6); a check that scans fixtures for personal data (OV-9); a rule that only
+`adapter.ts` calls `client.call` (not expressible with depcruise: the types come from the same index; R-CODE-13 and review);
+`deploy/` in the dependency cruise (follow-up); writing, callbacks and tokens per user (ST-03, M4 to M6); skill
+`nieuwe-koppeling`, section "Koppeling" in the spec template and the facts (M8); the security suite for partner routes
+(follow-up task from spec partnerstap).
 
-## Testplan
+## Test plan
 
-- **Unit** (`src/core/api/integrations/testing.test.ts`): proefpartner met juiste en vier foute adapters via `contractCases`
-  (AC-5 t/m AC-7, AC-9, AC-10); `contractTarget` als tabel (AC-8); testlezing tegen `call` met kopie en nagemaakt object (AC-11).
-  Eén `describeContract`-aanroep voor de juiste proefpartner bewijst dat de suite zich registreert.
-- **Rails** (`test/rails/koppelingsvorm.test.ts`): fixture-mappen in een tijdelijke map (AC-1 t/m AC-4) en de repo zelf.
-  `test/rails/depcruise.test.ts`: nieuwe rijen (AC-12).
-- Geen integratietest: de schakelaar in `withUser` bewijzen de bestaande tests in `test/integrations/`; de suite raakt geen
-  database. Geen handmatige run in deze PR: de template heeft geen partner.
+- **Unit** (`src/core/api/integrations/testing.test.ts`): trial partner with a correct and four faulty adapters via `contractCases`
+  (AC-5 to AC-7, AC-9, AC-10); `contractTarget` as a table (AC-8); test reading against `call` with a copy and a forged object (AC-11).
+  One `describeContract` call for the correct trial partner proves that the suite registers itself.
+- **Rails** (`test/rails/koppelingsvorm.test.ts`): fixture folders in a temporary folder (AC-1 to AC-4) and the repo itself.
+  `test/rails/depcruise.test.ts`: new rows (AC-12).
+- No integration test: the switch in `withUser` is proven by the existing tests in `test/integrations/`; the suite touches no
+  database. No manual run in this PR: the template has no partner.
 
-## Open vragen
+## Open questions
 
-- **OV-1** — Contracttest in `test:unit` met een testlezing, of `contract.int.test.ts` in `test:db` met echte `withUser`?
-  Aanbeveling: unit. De suite toetst adapter tegen partnerantwoorden, niet de schakelaar (getest in spec koppelingsregister);
-  met database vraagt elke koppeling gebruikers, rollen en een schakelaarrij, en draait de suite alleen in de runner, ook bij de
-  handmatige run. R-TEST-01 eist "nooit gemockt" voor integratietests; dit is een unittest.
-- **OV-2 ✅ besloten** (spec-review) — De testlezing komt uit de echte `readSwitch` onder `guardWithUser`, met een
-  stub-transactie via `unsafeCast` (vorm `client.test.ts`); geen eigen module voor de `WeakSet` en geen wijziging aan
-  `reading.ts`. Nadeel: `testing.ts` hangt af van de queryvorm van `readIntegrationSwitch` (`execute` met `rows[0].enabled`);
-  wijzigt die, dan faalt de eigen test van `testing.ts`. Die koppeling blijft binnen core.
-- **OV-3** — Precies vijf onderdelen, ook geen extra hulpbestand of extra test? Aanbeveling: ja, nu strikt; een grote adapter
-  vraagt eerst een nieuwe spec. Losser maken kan later zonder breuk, strenger niet.
-- **OV-4** — Mag `testing.ts` in core `vitest` importeren? Aanbeveling: ja; anders roept de app zelf `test()` per geval aan en
-  kan hij generieke gevallen wegfilteren zonder dat de check het ziet. `testing-alleen-in-tests` houdt het uit productiecode
-  onder `src/`. Weigert een bestaande lint- of depcruiseregel het: stop en meld, niet omzeilen.
-- **OV-5** — Live kiezen met `CONTRACT_LIVE=<naam>`, hard falen bij `CI` of een ongeldige naam, en `appEnv` `'test'` eisen?
-  Aanbeveling: ja; zonder variabele altijd fake, en elke twijfelgeval faalt hard in plaats van stil fake of live te draaien.
-- **OV-6** — Ook een nep-adapter (de poort in het geheugen) voor routetests? Aanbeveling: nee; de echte adapter tegen de
-  nep-partner dekt dat zonder tweede implementatie die kan afwijken.
-- **OV-7** — De depcruise-regels `koppeling-via-poort` en `poort-zonder-http` erbij? Aanbeveling: ja; elk één regel plus
-  fixture, zonder eigen script.
-- **OV-8** — Nieuwe R-CODE-13 naast een zin in R-EXC-07? Aanbeveling: ja; de vorm is een coderegel, de handmatige run een
-  uitzondering op het testen. Beide verwijzen naar 0077.
-- **OV-9** — Fixtures automatisch scannen op persoonsgegevens? Aanbeveling: nee, nu niet; geheimen vangt de bestaande
-  secretscan, persoonsgegevens de review. Pas met ST-05 (`personal-data`) opnieuw bekijken.
-- **OV-10** — Schema's strip of strict? Aanbeveling: strip (gewone `z.object`); het generieke geval "extra veld" dwingt het af.
-  `.strict()` blijft voor route-input (R-CODE-03).
-- **OV-11 ✅ besloten** (spec-review) — Naambinding tussen map en `describeContract`: de check eist de mapnaam als letterlijke
-  tekst in `contract.test.ts`. De naam afleiden uit het testpad kan vitest bij het opbouwen niet betrouwbaar geven.
+- **OV-1** — Contract test in `test:unit` with a test reading, or `contract.int.test.ts` in `test:db` with a real `withUser`?
+  Recommendation: unit. The suite tests the adapter against partner responses, not the switch (tested in spec koppelingsregister);
+  with a database every integration needs users, roles and a switch row, and the suite runs only in the runner, also for the
+  manual run. R-TEST-01 demands "nooit gemockt" for integration tests; this is a unit test.
+- **OV-2 ✅ decided** (spec review) — The test reading comes from the real `readSwitch` under `guardWithUser`, with a
+  stub transaction via `unsafeCast` (shape of `client.test.ts`); no own module for the `WeakSet` and no change to
+  `reading.ts`. Downside: `testing.ts` depends on the query shape of `readIntegrationSwitch` (`execute` with `rows[0].enabled`);
+  if that changes, the own test of `testing.ts` fails. That coupling stays within core.
+- **OV-3** — Exactly five parts, also no extra helper file or extra test? Recommendation: yes, strict for now; a large adapter
+  first needs a new spec. Loosening can come later without a break, tightening cannot.
+- **OV-4** — May `testing.ts` in core import `vitest`? Recommendation: yes; otherwise the app calls `test()` per case itself and
+  can filter out generic cases without the check seeing it. `testing-alleen-in-tests` keeps it out of production code
+  under `src/`. If an existing lint or depcruise rule refuses it: stop and report, do not circumvent.
+- **OV-5** — Choose live with `CONTRACT_LIVE=<naam>`, fail hard on `CI` or an invalid name, and demand `appEnv` `'test'`?
+  Recommendation: yes; without the variable always fake, and every doubtful case fails hard instead of silently running fake or live.
+- **OV-6** — Also a fake adapter (the port in memory) for route tests? Recommendation: no; the real adapter against the
+  fake partner covers that without a second implementation that can deviate.
+- **OV-7** — Add the depcruise rules `koppeling-via-poort` and `poort-zonder-http`? Recommendation: yes; each one rule plus
+  fixture, without its own script.
+- **OV-8** — New R-CODE-13 next to a sentence in R-EXC-07? Recommendation: yes; the shape is a code rule, the manual run an
+  exception to testing. Both refer to 0077.
+- **OV-9** — Scan fixtures automatically for personal data? Recommendation: no, not now; secrets are caught by the existing
+  secret scan, personal data by the review. Revisit only with ST-05 (`personal-data`).
+- **OV-10** — Schemas strip or strict? Recommendation: strip (plain `z.object`); the generic case "extra veld" enforces it.
+  `.strict()` stays for route input (R-CODE-03).
+- **OV-11 ✅ decided** (spec review) — Name binding between folder and `describeContract`: the check demands the folder name as literal
+  text in `contract.test.ts`. Vitest cannot reliably provide the name derived from the test path while building.
