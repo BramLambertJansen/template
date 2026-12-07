@@ -1,1 +1,5 @@
-{ "units": [] }
+{
+  "units": [
+    "- Sections: “Combobox”, “FormComboboxField”, “Accordion”, “List” and “DescriptionList”. - Labels: “Rol”, “Voorkeur”, “Naam”, “Meldingen”. Options: “Gebruiker”, “Beheerder”, “Uitgeschakeld”. - Placeholder “Kies een optie”; empty list/no matches “Geen resultaten.”; clear “Keuze wissen”. - Form: “Versturen”, “Annuleren”, “Vul een naam in.”, “Kies een rol.”, “Kies een voorkeur.”. - Accordion titles: “Algemeen”, “Meldingen”, “Uitgeschakeld”; content: “Voorbeeldinhoud.”. - List: “Anna de Vries”, “Bert Jansen”; description “Gebruiker”; action “Bekijken”. - DescriptionList: terms “Naam” and “Rol”, values “Anna de Vries” and “Beheerder”. - Catalogue instructions may explain the operation above in short Dutch sentences; no new product claims."
+  ]
+}

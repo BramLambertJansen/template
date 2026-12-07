@@ -329,13 +329,13 @@ describe(`${AC}: withdrawal forms`, () => {
   test(`${AC}: the withdrawn AC of the repo spec keeps the withdrawal form`, () => {
     const prefix = ['- **template-repo', '/AC-5**'].join('');
     const line = lineList(specText('template-repo')).find((entry) => entry.startsWith(prefix)) ?? '';
-    expect(line.startsWith(`${prefix} — ${WITHDRAWN_EN} ADR 0095`)).toBe(true);
+    expect(line.startsWith(`${prefix} — ${WITHDRAWN_EN} 0095`)).toBe(true);
     expect(line).toContain(' Was: ');
   });
 
   test(`${AC}: red on the Dutch base: the base line does not start with the English form`, () => {
     const prefix = ['- **template-repo', '/AC-5**'].join('');
-    expect(`${prefix}${BASE.templateRepoAc5}`.startsWith(`${prefix} — ${WITHDRAWN_EN} ADR 0095`)).toBe(false);
+    expect(`${prefix}${BASE.templateRepoAc5}`.startsWith(`${prefix} — ${WITHDRAWN_EN} 0095`)).toBe(false);
   });
 
   const blockOf = (text: string, number: string): string => {

@@ -1,1 +1,5 @@
-{ "units": [] }
+{
+  "units": [
+    "Sections: “DataTable”, “Tabs”, “Gallery”, “ListToolbar”, “Carousel”. Text proposal: “Voorbeeldgegevens”, “Naam”, “Rol”, “Status”, “Acties”, “Bekijken”, “Selecteer alle zichtbare rijen”, “Selecteer Anna de Vries”, “Meer laden”, “Bezig met laden…”, “Geen resultaten.”, “Zoeken”, “Sorteren”, “Alle rollen”, “Gebruiker”, “Beheerder”, “Overzicht”, “Details”, “Uitgeschakeld”, “Afbeelding niet beschikbaar.”, “Afbeelding bekijken”, “Sluiten”, “Vorige dia”, “Volgende dia”, “Actieve filters”, “Verwijder”, “carrousel”, “dia”, “van”. Rows Anna de Vries/Bert Jansen; captions “Landschap”, “Architectuur”, “Detail”. Core receives texts as props or uses the operating labels above; change no existing copy file."
+  ]
+}
