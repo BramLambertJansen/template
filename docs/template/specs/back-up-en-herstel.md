@@ -180,6 +180,10 @@ weghalen; dat is het aanvaarde risico uit ADR 0108 punt 6, en het runbook noemt 
 hoe. Bij het instellen probeert de beheerder één keer met de inloggegevens van de schrijver een proefbestand te wissen; dat
 moet mislukken. Ook controleert hij dat de host de inloggegevens van de opruimer niet heeft.
 
+## Koppeling
+
+n.v.t. — de app roept geen externe dienst aan ("Rollen en wie wat ziet": de app kent back-ups niet). De back-uptaak op de host schrijft met rclone naar de map uit het app-ADR en meldt zich bij een heartbeat-URL; dat is hostgereedschap buiten het koppelingspatroon van ADR 0077 en staat in "Instellen: `deploy/backup.env`".
+
 ## Kopieer de vorm van
 
 - `db/init/01-roles.sql` — rollen met hun instellingen, buiten de migraties.

@@ -238,6 +238,10 @@ Startcode naast accountbeheer (ADR 0115 punt 7): contracten in `src/shared/contr
 | admin met MFA, gelukte rij of ronde | `NOT_RETRYABLE` |
 | admin met MFA, mislukte uitnodiging van een inmiddels actief account | `ALREADY_ACTIVE` (herstartbaarheid gaat vóór status) |
 
+## Koppeling
+
+n.v.t. — geen externe dienst; de overzichten lezen eigen tabellen en versturen niets (de mail-outbox zelf staat in spec mail-outbox).
+
 ## Kopieer de vorm van
 
 - `src/api/routes/accounts.ts` — lijstroute met cursor, `q` en filters (`accountsListRoute`), en een actie die een definer-functie in

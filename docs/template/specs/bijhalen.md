@@ -37,6 +37,18 @@ halve toestand.
 
 Alleen de hoofdsessie en de eigenaar; er zijn geen gebruikersrollen. Het rolhek verandert niet.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel en geen migratie; het script werkt alleen op de git-checkout.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route; een script voor de hoofdsessie (zie "Hergebruik en UX").
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app; het script werkt met git op de eigen checkout en `origin`, buiten het koppelingspatroon van ADR 0077.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/worktree-install.mjs`: een pure kern apart van de feiten, een `git()`-helper zonder `GIT_*` uit de omgeving,

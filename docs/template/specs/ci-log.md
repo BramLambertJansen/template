@@ -18,6 +18,18 @@ zonder de volledige log in de context (ADR 0102, leerpunt #679).
 - **Tester:** schrijft vóór de bouw de tabeltest van het rolhek (risicowerk, R-WORK-04: een vertrouwensgrens, drempel A3).
 - **Eigenaar:** besluit via ADR 0102 en de merge; keurt in de PR de prompt voor de enige proef goed (zie Testplan, OV-3).
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel en geen migratie; een script en een regel in het rolhek (zie "Hergebruik en UX").
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route; de uitvoer en exitcodes van het script staan in "Hergebruik en UX", "Het script".
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app: het script leest de jobs en logs van GitHub Actions via de `gh`-CLI van de ontwikkelomgeving (R-SEC-09), buiten het koppelingspatroon van ADR 0077; de aanroepen staan in "Hergebruik en UX".
+
 ## Kopieer de vorm van
 
 - `scripts/kit/pr-verify.mjs` — de vertrouwde basis (origin/main), `readAuthority` voor de repository, het argumentformaat en

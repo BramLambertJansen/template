@@ -36,6 +36,18 @@ meer thema's, zonder de kit te wijzigen en zonder losse styling in schermen.
 Geen verschil per rol in productie: een thema is stijl, geen autorisatie, en mag nooit iets verbergen of tonen. De themakiezer
 en het tokenoverzicht staan op `/design-system` achter `guard('design-system:read')` (R-WEB-08).
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel en geen migratie; alleen tokens in CSS en componenten in `src/core/web` (zie "Hergebruik en UX").
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode; de themakiezer staat op de bestaande pagina `/design-system` (zie "Rollen en wie wat ziet").
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Hergebruik en UX
 
 **Deel A — componenttokens**

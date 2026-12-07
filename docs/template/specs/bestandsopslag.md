@@ -303,74 +303,74 @@ Per regel een bestaand pad uit `docs/gouden-pad.md` (accountbeheer) en wat je ov
 
 - **files/AC-1** — Gegeven de contracttestsuite, wanneer hij tegen de lokale adapter draait, dan slagen upload, `stat`, download, idempotente
   `delete`, weigering van een verlopen URL en weigering van een tweede upload op dezelfde sleutel; een adapter die een verlopen URL accepteert,
-  een tweede upload toelaat of `attachment` of `application/octet-stream` weglaat, laat de suite falen.
+  een tweede upload toelaat of `attachment` of `application/octet-stream` weglaat, laat de suite falen. Toets: `src/core/api/storage/local.test.ts`
 - **files/AC-2** — Gegeven `APP_ENV=staging` of `production`, wanneer iemand `/api/dev/files/<token>` opent, dan 404 (integratietest met de
-  app gebouwd voor die `APP_ENV`).
+  app gebouwd voor die `APP_ENV`). Toets: `src/core/api/server/compose-files.test.ts`
 - **files/AC-3** — Gegeven een token voor sleutel X, wanneer het wordt gebruikt voor sleutel Y, met een andere methode, met een ander type, na
   het verlopen, na een herstart van het proces of met een gewijzigde handtekening, dan 403 met `{ code: 'FORBIDDEN', requestId }` en wordt er
-  niets geschreven of gelezen.
+  niets geschreven of gelezen. Toets: `src/core/api/storage/local.test.ts`
 - **files/AC-4** — Gegeven een upload-token voor N bytes, wanneer de body groter is dan N, dan 413 (`PAYLOAD_TOO_LARGE`) en bestaat het object
-  niet; bij een bestaand object 409 (`ALREADY_EXISTS`) en blijft de inhoud gelijk.
+  niet; bij een bestaand object 409 (`ALREADY_EXISTS`) en blijft de inhoud gelijk. Toets: `src/core/api/storage/local.test.ts`
 - **files/AC-5** — Gegeven een adapter met `uploadOrigin` O, dan bevat `connect-src` in de headers van `createWebApp` precies `'self'` en O;
-  met `uploadOrigin` `null`, zonder adapter en in `vite.config.ts` precies `'self'`.
+  met `uploadOrigin` `null`, zonder adapter en in `vite.config.ts` precies `'self'`. Toets: `src/core/api/http/security-headers.test.ts`
 - **files/AC-6** — Gegeven `FILE_LIMITS` met een waarde boven een harde grens, `pendingTtlSeconds ≤ uploadUrlTtlSeconds` of een lege
-  `allowedTypes` bij een adapter, wanneer de API start, dan weigert `createApp` met een melding die de sleutel noemt.
+  `allowedTypes` bij een adapter, wanneer de API start, dan weigert `createApp` met een melding die de sleutel noemt. Toets: `src/core/shared/file-limits.test.ts`
 - **files/AC-30** — Gegeven een route met `prepare`:
   - tijdens `prepare` is er geen open transactie en houdt het request geen verbinding uit de pool vast (de test meet het aantal uitgegeven
     verbindingen van de pool tijdens `prepare`: 0 voor dit request);
   - de rate limit telt precies één keer per request;
   - een fout uit `prepare` komt alleen in het antwoord als de handler `ctx.prepared()` aanroept, dus nooit vóór rol, permissie, MFA,
     `ensureAvailable()` en eigen-rij-controle: een gebruiker zonder rol krijgt `FORBIDDEN` en een admin zonder MFA `MFA_REQUIRED`, ook als
-    `prepare` faalt, nooit `STORAGE_UNAVAILABLE`.
+    `prepare` faalt, nooit `STORAGE_UNAVAILABLE`. Toets: `test/rails/check-storage-adapters.test.ts`
 
   Een route zonder `prepare` gedraagt zich als voorheen (bestaande routetests blijven groen). Gegeven een `defineFileStorage`-adapter zonder
   testbestand met `fileStorageContract`, dan faalt `pnpm check:storage-adapters`.
 - **files/AC-31** — Gegeven een `:id` dat geen uuid is (bijvoorbeeld `..%2Fx` of `abc`), wanneer `complete`, `download` of `DELETE` komt, dan
   `VALIDATION` en wordt `stat` niet aangeroepen; gegeven een sleutel die niet op `^files/<uuid>$` past, dan roept `createFileService` de
-  adapter niet aan.
+  adapter niet aan. Toets: `src/core/api/storage/service.test.ts`
 
 **Deel B**
 
 - **files/AC-7** — Gegeven een `user`, wanneer hij een toegestaan bestand binnen de grootte uploadt, dan staat het met naam, grootte en
-  uploaddatum in de lijst op `/bestanden` en toont een toast "Bestand geüpload.".
-- **files/AC-8** — Gegeven een type buiten `allowedTypes`, wanneer `POST /api/files` komt, dan `FILE_TYPE_NOT_ALLOWED` en geen rij.
+  uploaddatum in de lijst op `/bestanden` en toont een toast "Bestand geüpload.". Toets: `src/web/features/files/upload-schema.test.ts`
+- **files/AC-8** — Gegeven een type buiten `allowedTypes`, wanneer `POST /api/files` komt, dan `FILE_TYPE_NOT_ALLOWED` en geen rij. Toets: `src/web/features/files/upload-schema.test.ts`
 - **files/AC-9** — Gegeven `sizeBytes` boven `FILE_LIMITS.maxBytes` (ook boven `MAX_FILE_BYTES`), dan `FILE_TOO_LARGE`, niet `VALIDATION`, en
-  geen rij; de UI toont "Dit bestand is te groot." al vóór de request.
+  geen rij; de UI toont "Dit bestand is te groot." al vóór de request. Toets: `test/api/files.int.test.ts`
 - **files/AC-10** — Gegeven een object dat de test direct in `FILES_LOCAL_DIR` onder de sleutel zet, met een andere grootte dan de aanvraag,
-  wanneer `complete` komt, dan `FILE_UPLOAD_INCOMPLETE`, blijft de rij ongewijzigd `pending` en staat ze niet in de lijst.
-- **files/AC-11** — Gegeven geen object onder de sleutel, wanneer `complete` komt, dan `FILE_UPLOAD_INCOMPLETE` en blijft de rij ongewijzigd `pending`.
+  wanneer `complete` komt, dan `FILE_UPLOAD_INCOMPLETE`, blijft de rij ongewijzigd `pending` en staat ze niet in de lijst. Toets: `test/api/files.int.test.ts`
+- **files/AC-11** — Gegeven geen object onder de sleutel, wanneer `complete` komt, dan `FILE_UPLOAD_INCOMPLETE` en blijft de rij ongewijzigd `pending`. Toets: `test/api/files.int.test.ts`
 - **files/AC-12** — Gegeven een `ready`-bestand, wanneer `complete` opnieuw komt, ook twee keer tegelijk, dan elke keer 200 met hetzelfde
-  bestand en blijven `completed_at` en de andere kolommen ongewijzigd.
+  bestand en blijven `completed_at` en de andere kolommen ongewijzigd. Toets: `test/api/files.int.test.ts`
 - **files/AC-13** — Gegeven gebruikers A en B en een bestand van A, wanneer B `complete`, `download` of `DELETE` op dat id doet, dan dezelfde
-  HTTP-status en code (`NOT_FOUND`) als voor een onbekend id; `GET /api/files` van B bevat het niet.
-- **files/AC-14** — Gegeven `pending`-rijen, dan staan ze niet in `GET /api/files` en geeft `download` `NOT_FOUND`.
+  HTTP-status en code (`NOT_FOUND`) als voor een onbekend id; `GET /api/files` van B bevat het niet. Toets: `test/api/files.int.test.ts`
+- **files/AC-14** — Gegeven `pending`-rijen, dan staan ze niet in `GET /api/files` en geeft `download` `NOT_FOUND`. Toets: `test/api/files.int.test.ts`
 - **files/AC-15** — Gegeven een download-URL, dan verloopt hij na `downloadUrlTtlSeconds`, levert hij `Content-Disposition: attachment` met de
-  oorspronkelijke naam en `Content-Type: application/octet-stream`, en `expiresAt` in het antwoord ligt niet verder dan die termijn.
+  oorspronkelijke naam en `Content-Type: application/octet-stream`, en `expiresAt` in het antwoord ligt niet verder dan die termijn. Toets: `test/api/files.int.test.ts`
 - **files/AC-16** — Gegeven 99 eigen bestanden (`pending` en `ready` samen), wanneer twee starts tegelijk binnenkomen, dan slaagt er precies
-  één en geeft de andere `FILE_LIMIT_REACHED`; bij 100 geeft elke start `FILE_LIMIT_REACHED`.
+  één en geeft de andere `FILE_LIMIT_REACHED`; bij 100 geeft elke start `FILE_LIMIT_REACHED`. Toets: `test/api/files.int.test.ts`
 - **files/AC-17** — Gegeven een bestand, wanneer de eigenaar het na bevestiging verwijdert, dan verdwijnt het uit de lijst, toont een toast
-  "Bestand verwijderd.", staat de sleutel in `app.file_deletions` en geeft `download` daarna `NOT_FOUND`.
+  "Bestand verwijderd.", staat de sleutel in `app.file_deletions` en geeft `download` daarna `NOT_FOUND`. Toets: `test/api/files.int.test.ts`
 - **files/AC-18** — Gegeven een admin zonder MFA, dan geven alle vijf `/api/files`-routes `MFA_REQUIRED`, ook zonder adapter en ook als
-  `prepare` faalt; anoniem `UNAUTHENTICATED`.
-- **files/AC-19** — Gegeven een request met een veld dat niet in het contract staat (ook `ownerId`, `storageKey` of `status`), dan `VALIDATION`.
+  `prepare` faalt; anoniem `UNAUTHENTICATED`. Toets: `src/shared/permissions.test.ts`
+- **files/AC-19** — Gegeven een request met een veld dat niet in het contract staat (ook `ownerId`, `storageKey` of `status`), dan `VALIDATION`. Toets: `test/api/files.int.test.ts`
 - **files/AC-20** — Gegeven een bestandsnaam met stuurtekens, leeg of boven `MAX_FILENAME_LENGTH`, dan `VALIDATION`; elke naam, ook `../x.pdf`,
-  komt nooit in `storage_key` (die is altijd `files/<id>`).
+  komt nooit in `storage_key` (die is altijd `files/<id>`). Toets: `test/api/files.int.test.ts`
 - **files/AC-21** — Gegeven geen adapter en een gebruiker met rol, permissie en (voor een admin) MFA, dan geven alle vijf `/api/files`-routes
-  `STORAGE_UNAVAILABLE`, ook voor een id van een ander, en start de API zonder extra env. Zonder rol, permissie of MFA gaat AC-18 of AC-30 voor.
+  `STORAGE_UNAVAILABLE`, ook voor een id van een ander, en start de API zonder extra env. Zonder rol, permissie of MFA gaat AC-18 of AC-30 voor. Toets: `test/api/files.int.test.ts`
 - **files/AC-22** — Gegeven `/bestanden` op 375 en 1280 px met de standaardwaarden, dan geen axe-overtredingen, werkt de upload met alleen het
-  toetsenbord en staat de hulptekst er als "Toegestaan: PDF. Maximaal 10 MB.".
+  toetsenbord en staat de hulptekst er als "Toegestaan: PDF. Maximaal 10 MB.". Toets: `e2e/files.spec.ts`
 - **files/AC-23** — Gegeven een upload die `complete` heeft gehaald, wanneer de oude upload-URL opnieuw wordt gebruikt, dan faalt hij en
-  blijft de inhoud gelijk (write-once, AC-4).
+  blijft de inhoud gelijk (write-once, AC-4). Toets: `test/api/files.int.test.ts`
 
 **Deel C**
 
-- **files/AC-24** — Gegeven een rij in `app.file_deletions`, wanneer `files.delete-blobs` draait, dan roept hij `delete` aan en verdwijnt de rij.
-- **files/AC-25** — Gegeven een `delete` die faalt, dan blijft de rij, stijgt `attempts`, en pakt een volgende run hem pas na `claimed_until` op.
-- **files/AC-26** — Gegeven twee runners tegelijk, dan claimt maar één van beide een sleutel.
+- **files/AC-24** — Gegeven een rij in `app.file_deletions`, wanneer `files.delete-blobs` draait, dan roept hij `delete` aan en verdwijnt de rij. Toets: `test/jobs/files-delete-blobs.int.test.ts`
+- **files/AC-25** — Gegeven een `delete` die faalt, dan blijft de rij, stijgt `attempts`, en pakt een volgende run hem pas na `claimed_until` op. Toets: `test/jobs/files-delete-blobs.int.test.ts`
+- **files/AC-26** — Gegeven twee runners tegelijk, dan claimt maar één van beide een sleutel. Toets: `test/jobs/files-delete-blobs.int.test.ts`
 - **files/AC-27** — Gegeven een `pending`-rij met `upload_expires_at` in het verleden, wanneer `app.purge_expired` draait, dan verdwijnt de rij
-  en staat de sleutel in `app.file_deletions`; een `ready`-rij blijft.
+  en staat de sleutel in `app.file_deletions`; een `ready`-rij blijft. Toets: `db/tests/file_deletions.sql`
 - **files/AC-28** — Gegeven een account met bestanden, wanneer `better_auth."user"` van dat account verdwijnt (cascade, ook via
-  `app.delete_account` zodra ST-05 dat levert), dan staan al zijn sleutels in `app.file_deletions` en na één run van de taak bestaan de objecten niet meer.
+  `app.delete_account` zodra ST-05 dat levert), dan staan al zijn sleutels in `app.file_deletions` en na één run van de taak bestaan de objecten niet meer. Toets: `test/jobs/files-delete-blobs.int.test.ts`
 - **files/AC-29** — Gegeven geen adapter, dan registreert de API de taak `files.delete-blobs` niet; met een adapter wel. `ServerConfig.jobs`
   als functie krijgt de `FileService` van `composeFiles`; als lijst werkt hij als voorheen (core-test, R-ARCH-02).
   Toets: `src/core/api/server/compose-jobs.test.ts`, `test/jobs/files-delete-blobs.int.test.ts`.

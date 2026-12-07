@@ -21,6 +21,18 @@ mens met schrijfrecht beantwoord zijn en die GitHub als verouderd meldt (ADR 009
   weigert de directe `gh`-vorm en elk omhulsel, maar niet een interpreter of een eigen script (R-ROLE-10).
 - **GitHub:** de ruleset eist opgeloste gesprekken (R-REPO-02, ongewijzigd).
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel en geen migratie; het script schrijft alleen naar GitHub.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route van de app; het script `pnpm pr:resolve`, zijn uitvoer en exitcodes staan in "Hergebruik en UX".
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app: het script leest en sluit reviewgesprekken op GitHub via de `gh`-CLI van de ontwikkelomgeving (R-SEC-09), buiten het koppelingspatroon van ADR 0077; de aanroepen staan in "Hergebruik en UX".
+
 ## Kopieer de vorm van
 
 - `scripts/kit/pr-merge.mjs` — pure functies die redenen teruggeven, de API als parameter, elke aanroep afgevangen,
@@ -95,20 +107,20 @@ Op stdout, na de toetsen:
   `true` is; en `viewerCanResolve` `true` is. Een opmerking van een andere bot telt als botopmerking, niet als antwoord. Een
   opmerking met `author` `null`, met een ander `__typename` dan `Bot` of `User`, of van een `User` met een andere
   `authorAssociation` telt als geen van beide; is zo'n opmerking de eerste, dan is het gesprek niet door een bot geopend.
-  De aanroeper toetst `isResolved` `true` vóór `gesprekRedenen` (AC-5).
+  De aanroeper toetst `isResolved` `true` vóór `gesprekRedenen` (AC-5). Toets: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-2** — `niet te lezen` geldt voor een gesprek met: `id` geen niet-lege tekst; `isResolved`,
   `isOutdated` of `viewerCanResolve` geen boolean, of `isResolved` niet `false`; `path` geen tekst; `comments.nodes` geen
   lijst of leeg; `comments.totalCount` ongelijk aan het aantal `nodes`; `comments.pageInfo.hasNextPage` niet `false`; een
   opmerking met `url` of `authorAssociation` geen tekst, `createdAt` geen geldige ISO-tijd, `author` niet `null` en zonder
   tekst in `__typename`, of `state` anders dan `SUBMITTED`; of een `createdAt` die daalt in de volgorde van `nodes`. Zo'n
-  gesprek wordt niet gesloten; de andere gesprekken worden gewoon getoetst.
+  gesprek wordt niet gesloten; de andere gesprekken worden gewoon getoetst. Toets: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-3** — Vóór enige mutatie toetst `sluitGesprekken` de drie trappen uit "Hergebruik en UX": trap 1
   stopt bij de eerste reden (lokale HEAD 40 hex-tekens; `rest` op `repos/<repo>/branches/main` gooit niet en geeft in
   `commit.sha` 40 hex-tekens, anders `de kop van main is niet leesbaar`; modus `merge` in `gates.json` op die SHA
   `niet-kritiek`, onleesbaar telt als `eigenaar` via `leesModus`); trap 2 volgt AC-4; trap 3 geeft alle redenen samen
   (`state` `OPEN`, `baseRefName` `main`, `isCrossRepository` `false`, `headRefOid` gelijk aan de lokale HEAD, en geen reden
   uit `padRedenen` op de kop van main, OV-2). Elke reden geeft `Geen gesprek gesloten (ADR 0098):` met de redenen, exit 1,
-  geen regel per gesprek, geen slotregel en nul aanroepen van de mutatie.
+  geen regel per gesprek, geen slotregel en nul aanroepen van de mutatie. Toets: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-4** — Paginering: zolang `hasNextPage` `true` is, leest het script de volgende pagina met de
   variabelen `{ owner, name, number, after }` en `after` gelijk aan `endCursor` (pagina 1: `after` `null`). Na tien
   pagina's nog `hasNextPage` `true`: `meer dan 1000 gesprekken: de eigenaar sluit ze`. `de PR of de gesprekken zijn niet te
@@ -116,38 +128,38 @@ Op stdout, na de toetsen:
   `reviewThreads.nodes` geen lijst; `hasNextPage` geen boolean, of `true` zonder niet-lege `endCursor`; een latere pagina met
   een andere `state`, `baseRefName`, `isCrossRepository`, `headRefOid` of `totalCount` dan de eerste (de PR-velden komen van
   de eerste pagina); of een totaal aantal gelezen gesprekken ongelijk aan `reviewThreads.totalCount`. In al die gevallen nul
-  mutaties.
+  mutaties. Toets: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-5** — Schrijven: pas na alle pagina's en alle toetsen roept het script per gesprek met een lege
   `gesprekRedenen` één keer `resolveReviewThread` aan met de variabelen `{ threadId }` gelijk aan het `id` van dat gesprek,
   en geen ander. Een gesprek met `isResolved` `true` krijgt geen aanroep en geen regel, en telt bij `<a>`. Gooit de mutatie,
   heeft de body `errors`, of staat op `data.resolveReviewThread.thread` geen `isResolved` `true` met `id` gelijk aan het
-  gevraagde `id`, dan wordt dat gesprek `- open: <pad> (<url>): sluiten mislukt`, gaan de andere door en is de exitcode 1.
+  gevraagde `id`, dan wordt dat gesprek `- open: <pad> (<url>): sluiten mislukt`, gaan de andere door en is de exitcode 1. Toets: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-6** — Uitvoer, kanaal en exitcode zoals in "Hergebruik en UX", letterlijk: gebruik, basis en
   stop op stderr; regels per gesprek en slotregel op stdout. Exit 0 alleen als na de run geen open gesprek overblijft (ook
   bij een PR zonder gesprekken: `PR #<nr>: 0 gesloten, 0 open, 0 waren al gesloten.`). `nummerUit(args, 'pr:resolve')`
   weigert `0`, `012`, `12a`, geen argument en meer dan één argument met `Gebruik: pnpm pr:resolve <nummer>`;
-  `test/scripts/pr-merge.test.ts` slaagt ongewijzigd.
+  `test/scripts/pr-merge.test.ts` slaagt ongewijzigd. Toets: `test/scripts/gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-7** — Rolhek: `pnpm pr:resolve <nr>` (spaties genormaliseerd zoals bij het mergescript) van de
   hoofdsessie, vanuit de repo-root, met `mergeTrusted` waar en zonder eerdere deny of ask, geeft allow. Niet vertrouwd of
   buiten de root: deny met `pnpm pr:resolve alleen vanuit de repo-root, met modus "niet-kritiek" in het anker en scripts,
   rails en hostbestanden (package.json, .npmrc, …) gelijk aan het anker (ADR 0098)`. Elke subagent (developer, tester,
   architect, reviewer, docs, onbekend): deny met `Gesprekken sluiten via pnpm pr:resolve doet alleen de hoofdsessie (ADR
-  0098)`.
+  0098)`. Toets: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-8** — Rolhek, andere vormen: deny met ``Het sluitscript draait alleen als precies `pnpm
   pr:resolve <nummer>` (ADR 0098)`` voor dezelfde tabel als bij het mergescript met `pr-resolve` en `pr:resolve` in plaats
   van de merge-namen (onder meer `node scripts/kit/pr-resolve.mjs 12`, `pnpm pr:resolve 12 && echo klaar`, `pnpm run
   pr:resolve 12`, `sh -c "pnpm pr:resolve 12"`, `pnpm pr:resolve $(echo 12)`, `node scripts/kit/pr-res*.mjs 12`, `pnpm
-  pr:*ve 12`). Lezen blijft vrij: `cat`, `grep` en `git log` op `scripts/kit/pr-resolve.mjs` geven geen deny.
+  pr:*ve 12`). Lezen blijft vrij: `cat`, `grep` en `git log` op `scripts/kit/pr-resolve.mjs` geven geen deny. Toets: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-9** — Kale mutaties dicht, voor de hoofdsessie en elke subagent, met de bestaande reden `gh api:
   labels, reviews en statussen zet alleen de eigenaar`: `gh api graphql -f query='mutation { resolveReviewThread(input:
   {threadId: "x"}) { thread { id } } }'` en dezelfde met `unresolveReviewThread`, `deletePullRequestReviewComment`,
   `updatePullRequestReviewComment`, `minimizeComment` en `unminimizeComment`. Het GraphQL-patroon van
   `apiWritesSelfReview` krijgt `minimizeComment` (hoofdletterongevoelig, dus `unminimizeComment` gaat mee; besloten
-  2026-11-18). De bestaande tests in `test/hooks/rolhek-pr-merge.test.ts` slagen ongewijzigd.
+  2026-11-18). De bestaande tests in `test/hooks/rolhek-pr-merge.test.ts` slagen ongewijzigd. Toets: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-10** — Wisroute dicht: `ghForbidden` weigert voor elke rol, ook de hoofdsessie, met `gh api: een
   reviewopmerking wijzigen of wissen doet alleen de eigenaar, voor elke rol (ADR 0098)` elke schrijvende aanroep
   (`apiMutates`: een methode anders dan `GET`, of een veld of `--input`) waarvan het endpoint uit `apiCall` (zonder host,
-  voorloop-slashes en `api/v3/`) past op `/(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i`. Tabel (o/r staat voor een
+  voorloop-slashes en `api/v3/`) past op `/(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i`. Toets: `test/hooks/rolhek-gesprekken-sluiten.test.ts`. Tabel (o/r staat voor een
   repo; "deny" betekent: deze reden staat in de deny):
 
   | Vorm | Hoofdsessie | Subagent |
@@ -185,7 +197,7 @@ Op stdout, na de toetsen:
   tests vergelijken met `toEqual`, dus op volgorde); geen regel in `permissions.allow` noemt `pr:resolve`;
   `test/rails/claude-sandbox-werkstraat.test.ts` en `test/rails/excluded-commands.test.ts` slagen. `.claude/gates.json` heeft
   `"scripts/kit/pr-resolve.mjs": { "besluit": "besluit-pr" }` en `.github/CODEOWNERS` is gelijk aan de uitvoer van
-  `scripts/kit/codeowners.mjs` (`check-docs`).
+  `scripts/kit/codeowners.mjs` (`check-docs`). Toets: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
 - **botgesprekken-sluiten/AC-12** — Vervallen door ADR 0100 (procesbewijs is geen acceptatiecriterium). Was: Bewijs, geen test; de uitvoer staat in de thread. (a) In de bouw-PR, na de push:
   `pnpm pr:resolve <nr>` van de hoofdsessie op de bouw-PR stopt met exit 1, `Geen gesprek gesloten (ADR 0098):` en als enige
   reden `raakt een beschermd pad (…)` (de PR raakt `scripts/` en `rails/`), zonder mutatie. Het rolhek draait dan uit het

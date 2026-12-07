@@ -47,23 +47,23 @@ n.v.t. — geen UI. De melding is één regel die begint met `⚠ bewaking niet 
   begint met `⚠ bewaking niet actief in deze sessie:`, per gevonden probleem een deel noemt (`projecthooks uit
   .claude/settings.json draaien niet (geen recente meting in <map>)` en/of `de Bash-sandbox schermt niet af
   (<ouder> is schrijfbaar)`) en eindigt met de gevolgen: rolhek, toets op effect en werkstraat-hooks houden niets tegen, claim
-  ze niet (R-WORK-23), destructieve of overgenomen commando's alleen in de kooi (R-TOOL-03), zie `docs/ENVIRONMENT.md`.
+  ze niet (R-WORK-23), destructieve of overgenomen commando's alleen in de kooi (R-TOOL-03), zie `docs/ENVIRONMENT.md`. Toets: `test/scripts/bewaking.test.ts`
 - **bewaking-zichtbaar/AC-2** — `bewakingMeldingIn(root, env, nu)` verzamelt de feiten: `inClaudeCode` is `env.CLAUDECODE ===
   '1'`; `map` is `opslagmap(root, env)` uit `rails/hooks/lib/meting.mjs` (dezelfde map waar de meethook bij elke
   tool-aanroep in schrijft, bij PreToolUse dus ook vóór de Bash-aanroep die `feiten.mjs` start). Met
   `env.CLAUDE_CODE_SESSION_ID` is `recenteMeting` waar als het bestand van die sessie (`bestand({ session_id, cwd: root },
   env)` uit dezelfde module) een wijzigingstijd van hooguit 120 s vóór `nu` heeft; een andere sessie die dezelfde (gedeelde)
   map vult, telt dan niet. Zonder sessie-id telt elk `*.jsonl` in de map, met een venster van hooguit 10 s. `ouder` is de map
-  boven `root` en `buitenWerkmapSchrijfbaar` is waar als `access(ouder, W_OK)` slaagt.
+  boven `root` en `buitenWerkmapSchrijfbaar` is waar als `access(ouder, W_OK)` slaagt. Toets: `test/scripts/bewaking.test.ts`
 - **bewaking-zichtbaar/AC-3** — Ontbrekende of onleesbare invoer valt dicht, dus mét melding: geen opslagmap (`opslagmap` geeft
   `null`), een map die niet bestaat, een lege map, een map die niet te lezen is, een `*.jsonl` waarvan `stat` faalt, of alleen
   oudere bestanden: `recenteMeting` is onwaar. Een `access` die faalt telt als niet schrijfbaar. Elke tak heeft een eigen test
-  (leerpunt #504).
+  (leerpunt #504). Toets: `test/scripts/bewaking.test.ts`
 - **bewaking-zichtbaar/AC-4** — `scripts/kit/feiten.mjs` schrijft de melding, als die er is, op stderr vóór de
   toolchaincontrole (een verse cloudsessie zonder setup faalt juist daar, #462) en vóór elke sectie, ook bij `hoofdstuk` en
   `--json`. `bewaking.mjs` en wat hij laadt gebruiken alleen ingebouwde Node-modules. Stdout en exitcode veranderen niet: de melding
   blokkeert geen werk, `--json` blijft geldige JSON. Een fout in `bewaking.mjs` zelf laat `feiten.mjs` niet falen; dan meldt
-  hij `⚠ bewaking niet te controleren: <fout>` op stderr.
+  hij `⚠ bewaking niet te controleren: <fout>` op stderr. Toets: `test/scripts/bewaking.test.ts`
 - **bewaking-zichtbaar/AC-5** — `docs/ENVIRONMENT.md` noemt bij de cloudalinea over #462 en in de tabel "Check first in a
   session" dat `feiten.mjs` deze melding geeft en wat de sessie dan doet; `CHANGELOG.md` noemt de check.
   Toets: `test/scripts/bewaking.test.ts`

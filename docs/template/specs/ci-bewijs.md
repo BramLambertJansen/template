@@ -35,6 +35,18 @@ Gemeten op `d25dbf8`:
   `rails/hooks/**`, `.github/**` en `scripts/kit/pr-log.mjs` hebben `besluit-pr`.
 - **Tester:** schrijft vóór de bouw de tests van AC-1 tot en met AC-7. Het is risicowerk, want het raakt de bewaking zelf.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel en geen migratie; de wijzigingen zitten in een hook, de CI-workflow en scripts (zie "Hergebruik en UX").
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route; de meldingen van hook en scripts staan in "Hergebruik en UX".
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app: `pnpm pr:verify` en `pnpm pr:log` lezen GitHub via de `gh`-CLI van de ontwikkelomgeving (R-SEC-09), buiten het koppelingspatroon van ADR 0077; de aanroepen staan in "Hergebruik en UX".
+
 ## Kopieer de vorm van
 
 - `test/hooks/werkstraat.test.ts`: `fakeDeps` en de reviewertest rond `subagentStop`.

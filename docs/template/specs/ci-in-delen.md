@@ -95,19 +95,19 @@ n.v.t. — no external service.
 ## Acceptatiecriteria
 
 - **ci-in-delen/AC-1** — Gegeven het gate-register, dan is de vereniging van de gates van `checks`, `test-1` en `test-2`
-  precies `snelleGates()`, en zit elke gate in precies één deel, behalve `test:unit`, dat in `test-1` en `test-2` zit.
+  precies `snelleGates()`, en zit elke gate in precies één deel, behalve `test:unit`, dat in `test-1` en `test-2` zit. Toets: `test/rails/ci-in-delen.test.ts`
 - **ci-in-delen/AC-2** — Gegeven de testprojecten `unit` en `web`, wanneer `vitest list --shard=1/2` en `--shard=2/2` draaien,
-  dan is de vereniging precies de lijst van `vitest list` zonder shard, en hebben de twee lijsten geen bestand gemeen.
+  dan is de vereniging precies de lijst van `vitest list` zonder shard, en hebben de twee lijsten geen bestand gemeen. Toets: `test/rails/ci-in-delen.test.ts`
 - **ci-in-delen/AC-3** — Gegeven `pnpm gate:fast` zonder `--deel`, dan draait hij dezelfde gates in dezelfde volgorde en
-  banen als vóór deze spec (de bestaande tests van `gate-fast.mjs` blijven ongewijzigd groen).
+  banen als vóór deze spec (de bestaande tests van `gate-fast.mjs` blijven ongewijzigd groen). Toets: `test/rails/ci-in-delen.test.ts`
 - **ci-in-delen/AC-4** — Gegeven `--deel onbekend`, dan is de exitcode ≠ 0 met de melding uit Hergebruik en UX, en draait
-  er geen gate.
+  er geen gate. Toets: `test/rails/ci-in-delen.test.ts`
 - **ci-in-delen/AC-5** — Gegeven `.github/workflows/ci.yml`, dan heten de samenvattende jobs `gate:fast`,
   `check:new-resource` en `gate:slow`, hebben ze `needs` op hun matrixjob en `if: always()`, en zijn ze rood tenzij het
-  resultaat `success` is; de matrixjobs hebben `fail-fast: false`, geen `if:` op jobniveau en geen `paths`-filter.
+  resultaat `success` is; de matrixjobs hebben `fail-fast: false`, geen `if:` op jobniveau en geen `paths`-filter. Toets: `test/rails/ci-in-delen.test.ts`
 - **ci-in-delen/AC-6** — Gegeven de matrix van `check-new-resource-part`, dan zijn de delen precies `checks`, `test-1` en
   `test-2`, en `draaiProef()` gebruikt dezelfde deeldefinitie als `gate-fast.mjs`; een fixture waarin een gate alleen in
-  deel `checks` rood is, maakt alleen dat deel rood (de rode samenvatting bewijst het negatieve bewijs in de PR).
+  deel `checks` rood is, maakt alleen dat deel rood (de rode samenvatting bewijst het negatieve bewijs in de PR). Toets: `test/rails/ci-in-delen.test.ts`
 - **ci-in-delen/AC-7** — Given the matrix of `gate-slow-part`, the parts cover exactly the slow gates from the register,
   with `ui:check` in two halves; `playwright test --list` with `UI_DEEL` 1/2 and 2/2 gives together exactly the list
   without a part, without overlap; any other non-empty `UI_DEEL` fails instead of running everything or nothing. Toets:
@@ -115,7 +115,7 @@ n.v.t. — no external service.
 - **ci-in-delen/AC-8** — `requiredChecks` in `.claude/decisions.json` is ongewijzigd; een job uit `.github/workflows/` die niet
   in `requiredChecks` staat, is een deel van een verplichte check met een samenvattende job, of staat in de bewust niet verplichte lijst
   (`NIET_VERPLICHT` in `test/scripts/github-ruleset.test.ts`: nu `diff-guard` en `agent-merge`)
-  (vervangt de uitzondering "de matrixdelen van `gate:slow`" in `samenhang-checks-rollen/AC-1`).
+  (vervangt de uitzondering "de matrixdelen van `gate:slow`" in `samenhang-checks-rollen/AC-1`). Toets: `test/scripts/github-ruleset.test.ts`
 - **ci-in-delen/AC-9** — Vervallen door ADR 0076 (revision of point 4 withdrawn on 2026-12-03: `test:db` runs in one
   part again). Was: Given the int project, when Vitest splits its files with each `DB_DEEL` value from the matrix, the
   union is exactly the list without a part, without overlap, and no part is empty; and `scripts/runner.sh` runs pgTAP and

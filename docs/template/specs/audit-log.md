@@ -147,6 +147,14 @@ Foutvertaling (bestaand, `src/core/api/errors.ts:67`): 42501 → `FORBIDDEN`; 22
 (een fout in de servercode, niet in de invoer van de client, en zo komt hij in de serverlog). Een `ZodError` of onbekende actie in
 `ctx.audit` → `INTERNAL_ERROR`. In alle gevallen draait de transactie terug, dus ook de actie zelf.
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
+## Kopieer de vorm van
+
+n.v.t. — de vormen die deze spec overneemt, staan per onderdeel onder "Hergebruik en UX" (het registratiepatroon van de foutcodes en de policies en functies van de rate limits en het blokkeren).
+
 ## Hergebruik en UX
 
 - **Bestaande componenten:** n.v.t. — deze spec heeft geen scherm (ADR 0051 punt 7). Een later `/admin/audit` krijgt een eigen spec op het
@@ -166,13 +174,13 @@ Foutvertaling (bestaand, `src/core/api/errors.ts:67`): 42501 → `FORBIDDEN`; 22
 ### Deel A — requestId in de database
 
 - **audit/AC-1** — Gegeven `withUser(actor, work, { requestId: R })`, wanneer `work` `app.request_id()` leest (als `app_definer`, in een test in
-  `src/core/api/db`, waar `current_setting` mag), dan is de waarde R; en via `createApp` is R de header `X-Request-Id` van de response.
+  `src/core/api/db`, waar `current_setting` mag), dan is de waarde R; en via `createApp` is R de header `X-Request-Id` van de response. Toets: `test/datapad/request-id.int.test.ts`
 - **audit/AC-2** — Gegeven een request met header `X-Request-Id: vervalst-door-client`, dan is `app.request_id()` in de transactie niet
-  `vervalst-door-client` en gelijk aan de `X-Request-Id` van de response en aan `requestId` in de request-log.
+  `vervalst-door-client` en gelijk aan de `X-Request-Id` van de response en aan `requestId` in de request-log. Toets: `test/datapad/request-id.int.test.ts`
 - **audit/AC-3** — Gegeven twee opeenvolgende `withUser`-aanroepen op dezelfde poolverbinding met requestId R1 en R2, dan ziet de tweede R2, en
-  na de commit geeft `current_setting('app.request_id', true)` op die verbinding een lege waarde (is_local).
+  na de commit geeft `current_setting('app.request_id', true)` op die verbinding een lege waarde (is_local). Toets: `test/datapad/request-id.int.test.ts`
 - **audit/AC-4** — `withUser` met een lege `requestId` gooit vóór er een verbinding wordt gepakt; zonder `requestId` compileert de aanroep niet
-  (type-test).
+  (type-test). Toets: `src/core/api/db/with-user.request-id.test.ts`
 
 ### Deel B — tabel en schrijvers
 
@@ -181,56 +189,56 @@ Foutvertaling (bestaand, `src/core/api/errors.ts:67`): 42501 → `FORBIDDEN`; 22
   policies (de drie uit deel B plus `audit_log_definer_delete`); de invariant faalt met een opzettelijke extra policy, een extra grant
   (bijv. `update` aan `app_definer`) en een uitgeschakelde guard-trigger (controle in een teruggedraaide transactie). Was: "precies de
   grants en de drie policies uit deel B". Toets: `db/tests/audit_log.sql`
-- **audit/AC-6** — `audit_log_definer_insert: …` — als `app_definer` slaagt een insert; als `app_authenticated` faalt hij met 42501.
+- **audit/AC-6** — `audit_log_definer_insert: …` — als `app_definer` slaagt een insert; als `app_authenticated` faalt hij met 42501. Toets: `db/tests/audit_log.sql`
 - **audit/AC-7** — `audit_log_select_admin: …` — een admin met MFA ziet alle regels; een admin met sessie `password` ziet 0 regels; een `user`
-  ziet 0 regels, ook niet die met hemzelf als actor of doel.
-- **audit/AC-8** — `audit_log_definer_select: …` — als `app_definer` zijn alle regels zichtbaar.
+  ziet 0 regels, ook niet die met hemzelf als actor of doel. Toets: `db/tests/audit_log.sql`
+- **audit/AC-8** — `audit_log_definer_select: …` — als `app_definer` zijn alle regels zichtbaar. Toets: `db/tests/audit_log.sql`
 - **audit/AC-9** — `insert`, `update`, `delete` en `truncate` falen voor `app_authenticated`; `api_user` en `auth_service` hebben geen enkel
-  recht op de tabel (`has_table_privilege` false voor alle vier).
+  recht op de tabel (`has_table_privilege` false voor alle vier). Toets: `db/tests/audit_log.sql`
 - **audit/AC-10** — Gewijzigd door ADR 0103 punt 3 (de bewaartermijn laat `app_definer` regels ouder dan een jaar verwijderen):
   `update` en `truncate` falen met 42501 als `app_definer` en als `app_migrator` (eigenaar), ook als de `where` 0 rijen raakt; `delete`
   raakt alleen regels ouder dan de bewaartermijn. Was: "`update`, `delete` en `truncate` falen met 42501 als `app_definer` en als
   `app_migrator` (eigenaar), ook als de `where` 0 rijen raakt." Toets: `db/tests/audit_log.sql`, `db/tests/retention.sql`
 - **audit/AC-11** — `app.assign_role` door een admin met MFA (rol `user` → `admin`) schrijft precies één regel: `action` `core.role.assign`,
   `actor_id` = de admin, `db_role` = `session_user` van de test, `target_type` `account`, `target_id` = het account, `details`
-  `{"role":"admin","previous":"user"}`, `request_id` = de gezette `app.request_id`.
-- **audit/AC-12** — `app.assign_role` als `app_migrator` zonder actor schrijft een regel met `actor_id` null en `db_role` `app_migrator`.
-- **audit/AC-13** — `app.assign_role` die faalt (`LAST_ADMIN` door de trigger) laat geen regel achter.
+  `{"role":"admin","previous":"user"}`, `request_id` = de gezette `app.request_id`. Toets: `db/tests/audit_log.sql`
+- **audit/AC-12** — `app.assign_role` als `app_migrator` zonder actor schrijft een regel met `actor_id` null en `db_role` `app_migrator`. Toets: `db/tests/audit_log.sql`
+- **audit/AC-13** — `app.assign_role` die faalt (`LAST_ADMIN` door de trigger) laat geen regel achter. Toets: `db/tests/audit_log.sql`
 - **audit/AC-14** — `app.set_account_blocked(id, true)` schrijft één regel `core.account.block`; nogmaals aanroepen schrijft geen tweede;
-  `(id, false)` schrijft één `core.account.unblock`; deblokkeren van een niet-geblokkeerd account schrijft niets.
-- **audit/AC-15** — Blokkeren dat faalt met `LAST_ADMIN`, `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `NOT_FOUND` of 42501 laat geen regel achter.
+  `(id, false)` schrijft één `core.account.unblock`; deblokkeren van een niet-geblokkeerd account schrijft niets. Toets: `db/tests/audit_log.sql`
+- **audit/AC-15** — Blokkeren dat faalt met `LAST_ADMIN`, `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `NOT_FOUND` of 42501 laat geen regel achter. Toets: `db/tests/audit_log.sql`
 - **audit/AC-16** — `app.audit` weigert: actor null (42501); `action` `core.x.y` (22023); `target_type` `account` (22023); `target_id` met
   `@` of een spatie of van 129 tekens (23514); `details` geen object (23514); `details` van 2049 bytes (23514). `details` van precies
-  2048 bytes en `target_id` van 128 tekens slagen.
-- **audit/AC-17** — `app.audit` zet `actor_id` altijd op `app.current_user_id()`; een `user` kan via geen enkele parameter een andere actor kiezen.
+  2048 bytes en `target_id` van 128 tekens slagen. Toets: `db/tests/audit_log.sql`
+- **audit/AC-17** — `app.audit` zet `actor_id` altijd op `app.current_user_id()`; een `user` kan via geen enkele parameter een andere actor kiezen. Toets: `db/tests/audit_log.sql`
 - **audit/AC-18** — `app.audit_account_action` weigert een `user` en een admin zonder MFA (42501) en een actie buiten de vier (22023), en
-  schrijft voor een admin met MFA `target_type` `account` en `details` `{}`.
+  schrijft voor een admin met MFA `target_type` `account` en `details` `{}`. Toets: `db/tests/audit_log.sql`
 - **audit/AC-19** — Functiecatalogus: `app.audit` en `app.audit_account_action` `client`; `app.audit_log_guard()` en `app.request_id()`
   `intern`; alle security definer-functies eigenaar `app_definer` met leeg `search_path` (bestaande invariant). Procesdeel vervallen
   door ADR 0103. Was: "`pnpm check:secdef` groen". Toets: `db/tests/functies.sql`
 - **audit/AC-20** — Een actie die faalt ná het schrijven van de regel (in de test: `app.audit` gevolgd door een fout in dezelfde transactie)
-  laat na de rollback geen regel achter.
+  laat na de rollback geen regel achter. Toets: `db/tests/audit_log.sql`
 - **audit/AC-21** — Vervallen door ADR 0103 (procesbewijs is geen acceptatiecriterium). Was: `pnpm check:snapshot` groen met de nieuwe `db/schema.snapshot.sql` en `src/api/db/schema.ts`; `check-policies` vindt
   voor elke policy een assert op naam.
 
 ### Deel C — routes en `ctx.audit`
 
 - **audit/AC-22** — `POST /api/accounts/invite` door een admin met MFA schrijft `core.account.invite` en `core.role.assign` met `target_id` =
-  het `id` uit de response, `actor_id` = de admin en `request_id` = de `X-Request-Id` van de response.
-- **audit/AC-23** — `POST /api/accounts/invite` met een bestaand e-mailadres (`ALREADY_EXISTS`) schrijft geen regel.
+  het `id` uit de response, `actor_id` = de admin en `request_id` = de `X-Request-Id` van de response. Toets: `test/api/accounts-audit.int.test.ts`
+- **audit/AC-23** — `POST /api/accounts/invite` met een bestaand e-mailadres (`ALREADY_EXISTS`) schrijft geen regel. Toets: `test/api/accounts-audit.int.test.ts`
 - **audit/AC-24** — `POST /api/accounts/:id/reinvite` schrijft één `core.account.reinvite`; met een onbekend ID (`NOT_FOUND`) of een actief
-  account (`ALREADY_ACTIVE`) geen regel.
+  account (`ALREADY_ACTIVE`) geen regel. Toets: `test/api/accounts-audit.int.test.ts`
 - **audit/AC-25** — `POST /api/accounts/:id/block` en `/unblock` schrijven via de route precies de regels uit AC-14, met de `request_id` van de
-  response; een geweigerde blokkade (`LAST_ADMIN`, `OWN_ACCOUNT`) geen.
-- **audit/AC-26** — Een `X-Request-Id` van de client komt in geen enkele auditregel van AC-22 t/m AC-25.
-- **audit/AC-27** — `user` en admin zonder MFA op elk van deze routes: `FORBIDDEN` resp. `MFA_REQUIRED`, geen regel.
+  response; een geweigerde blokkade (`LAST_ADMIN`, `OWN_ACCOUNT`) geen. Toets: `test/api/accounts-audit.int.test.ts`
+- **audit/AC-26** — Een `X-Request-Id` van de client komt in geen enkele auditregel van AC-22 t/m AC-25. Toets: `test/api/accounts-audit.int.test.ts`
+- **audit/AC-27** — `user` en admin zonder MFA op elk van deze routes: `FORBIDDEN` resp. `MFA_REQUIRED`, geen regel. Toets: `test/api/accounts-audit.int.test.ts`
 - **audit/AC-28** — `defineAuditActions` gooit bij een sleutel `core.x.y`, een sleutel buiten het patroon, `target` `account` en `target`
-  buiten het patroon (unit).
+  buiten het patroon (unit). Toets: `src/core/shared/audit.test.ts`
 - **audit/AC-29** — `ctx.audit` met een niet-geregistreerde actie compileert niet (type-test) en gooit runtime; met `details` die niet bij het
-  schema passen of een extra sleutel bevatten faalt de route met `INTERNAL_ERROR` en staat er geen regel en geen effect van de route.
+  schema passen of een extra sleutel bevatten faalt de route met `INTERNAL_ERROR` en staat er geen regel en geen effect van de route. Toets: `src/core/api/route/audit.test.ts`
 - **audit/AC-30** — Een fixture-app registreert een actie (bijv. `note.archive`, target `note`) zonder `src/core` te wijzigen; `ctx.audit`
-  schrijft een regel met de actor van de sessie en de `request_id` van de response (test in core, zoals voor foutcodes; `.claude/rules/core.md`).
-- **audit/AC-31** — De route die `ctx.audit` aanroept en daarna faalt, laat geen regel achter.
+  schrijft een regel met de actor van de sessie en de `request_id` van de response (test in core, zoals voor foutcodes; `.claude/rules/core.md`). Toets: `test/audit/ctx-audit.int.test.ts`
+- **audit/AC-31** — De route die `ctx.audit` aanroept en daarna faalt, laat geen regel achter. Toets: `test/audit/ctx-audit.int.test.ts`
 
 ## Randgevallen
 
@@ -285,7 +293,7 @@ Foutvertaling (bestaand, `src/core/api/errors.ts:67`): 42501 → `FORBIDDEN`; 22
 - **Lees-acties, inloggen, mislukte pogingen**, export naar externe onwijzigbare opslag (ADR 0051 punt 8).
 - De routes intrekken en resetlink zelf (spec `accountbeheer-uitbreiding`); alleen hun auditregel staat hier (OV-C1).
 
-## Open vragen voor de eigenaar
+## Open vragen
 
 - **OV-A1 — Klasse van `app.request_id()`.** `intern`, alleen `execute` aan `app_definer`, of `client` (ook leesbaar voor
   `app_authenticated`). Aanbeveling: `intern`; niets in de API hoeft hem te lezen.
