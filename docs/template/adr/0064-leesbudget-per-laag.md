@@ -2,13 +2,14 @@
 
 Status: geaccepteerd
 
-Herzien: 2026-11-02 (#418): punt 1 en 3 volgen [0065](0065-grenzen-als-meting.md)
-Herzien: 2026-11-03 (#469): gewijzigd door [0069](0069-agent-merge-niet-kritiek.md) ("zodra de GitHub App er is");
+Revised: 2026-11-02 (#418): punt 1 en 3 volgen [0065](0065-grenzen-als-meting.md)
+Revised: 2026-11-03 (#469): gewijzigd door [0069](0069-agent-merge-niet-kritiek.md) ("zodra de GitHub App er is");
 [0070](0070-meting-die-stuurt.md) punt 1
-Herzien: 2026-11-10 (#668): gewijzigd door [0087](0087-reviewer-zoekt-met-git-grep.md) punt 5 (`git grep` en glob-pathspec voor de reviewer)
-Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-11-17 (#772): punt 3, de meting telt geen bevindingen van een externe reviewdienst meer (eigenaarbesluit)
-Herzien: 2026-11-19: punt 5, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): de leeslijst van de reviewer groeit met een leerpunt en een tabeltest, pipes tussen lezers inbegrepen
+Revised: 2026-11-10 (#668): gewijzigd door [0087](0087-reviewer-zoekt-met-git-grep.md) punt 5 (`git grep` en glob-pathspec voor de reviewer)
+Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-17 (#772): punt 3, de meting telt geen bevindingen van een externe reviewdienst meer (eigenaarbesluit)
+Revised: 2026-11-19: punt 5, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): de leeslijst van de reviewer groeit met een leerpunt en een tabeltest, pipes tussen lezers inbegrepen
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Herziet [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) punt 3 en 7. Uitwerking: specs
 [leesbudget](../specs/leesbudget.md) en [rolhek-lezen](../specs/rolhek-lezen.md).

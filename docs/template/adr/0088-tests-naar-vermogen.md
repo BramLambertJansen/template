@@ -2,7 +2,8 @@
 
 Status: geaccepteerd
 
-Herzien: 2026-11-17 (#778): Gevolgen, de effecttests zijn vervallen met ADR 0091
+Revised: 2026-11-17 (#778): Gevolgen, de effecttests zijn vervallen met ADR 0091
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Wijzigt [0072](0072-destructief-alleen-in-de-kooi.md) punt 2 (de laatste zin: een test die de kooi nodig heeft, slaat zichzelf
 nooit over) en het gevolg daar dat `gate:fast` op een machine zonder bubblewrap rood is; herziet het gevolg in

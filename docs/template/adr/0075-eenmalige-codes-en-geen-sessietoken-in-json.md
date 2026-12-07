@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Herziet in [0043](0043-accounts-uitnodigen-mfa-en-beheer.md) drie punten onder Gevolgen: "TOTP-codes zijn binnen het venster
 herbruikbaar", "Een e-maillink is stateless en binnen zijn geldigheid herbruikbaar" en "Inloggen geeft het sessietoken nog in de
 JSON terug". Herziet ook R-LAYER-05 ("Better Auth als `auth_service`, alleen schema `better_auth`") en de functiecatalogus

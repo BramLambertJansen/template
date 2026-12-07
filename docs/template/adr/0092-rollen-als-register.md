@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0040](0040-template-app-en-grens-core-app.md) punt 10 en 11 (rollen zijn een uitbreidingspunt),
 [0043](0043-accounts-uitnodigen-mfa-en-beheer.md) punt 13, 15 en 16 (dev-login, blokkeren en de telbare beheerder hangen aan
 `beheer`) en [0052](0052-accountstatus-en-laatste-login.md) punt 6 (één definitie van de laatste beheerder). Drempel: A1

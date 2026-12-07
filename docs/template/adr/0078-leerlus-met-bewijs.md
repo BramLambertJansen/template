@@ -2,17 +2,18 @@
 
 Status: geaccepteerd
 
-Herzien: 2026-11-05 (#543): gewijzigd door [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) punt 1, 2, 3 en 8 (trede Schrappen of vereenvoudigen met meting als sluitbewijs, onderbouwing in de issue-check, eigen bak in de voorsortering)
-Herzien: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 1, de job `leerpunt-bewijs` blijft; dat `pnpm pr:merge` de beschrijving leest, vervalt als grens; punt 2, "niet agent-mergebaar" bij `geen test:` wordt een afspraak (de eigenaar merget), geen check meer
-Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-11-20: punt 4, een tweede uitzondering op "MCP alleen lezend": de hoofdsessie opent in de cloud een PR met
+Revised: 2026-11-05 (#543): gewijzigd door [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) punt 1, 2, 3 en 8 (trede Schrappen of vereenvoudigen met meting als sluitbewijs, onderbouwing in de issue-check, eigen bak in de voorsortering)
+Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 1, de job `leerpunt-bewijs` blijft; dat `pnpm pr:merge` de beschrijving leest, vervalt als grens; punt 2, "niet agent-mergebaar" bij `geen test:` wordt een afspraak (de eigenaar merget), geen check meer
+Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-20: punt 4, een tweede uitzondering op "MCP alleen lezend": de hoofdsessie opent in de cloud een PR met
 `mcp__github__create_pull_request`, omdat `gh pr create` daar niet werkt (eigenaar; spec
 [cloud-pr-route](../specs/cloud-pr-route.md))
-Herzien: 2026-11-22: punt 4, "in de cloud draait geen rolhek" klopte niet: spec cloud-netwerkvorm (F9–F12) toont dat het
+Revised: 2026-11-22: punt 4, "in de cloud draait geen rolhek" klopte niet: spec cloud-netwerkvorm (F9–F12) toont dat het
 rolhek ook in een cloudsessie weigert; spec cloud-pr-route (uitslag stap 0, rij 6) wees er al op
-Herzien: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) punt 5–7, in punt 2: bij Skill, Padregel en AGENTS.md wordt het bewijs "baseline: zonder <a>/3, met 3/3 (<model>)" of "geen baseline: <reden>"; "geen test:" blijft voor een integratie- of e2e-test
-Herzien: 2026-11-23: gewijzigd door [0101](0101-leerpunt-bijwerken-en-sluiten.md) punt 1, 2, 5 en 6, in punt 4 en 5: de hoofdsessie mag een leerpunt ook bijwerken (comment, titel, body; labels alleen via MCP in de cloud) en sluiten als duplicaat met `duplicaat van #<nr>`, die de issue-check als bewijs erkent
-Herzien: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 3 en 5: de hoofdsessie mag een leerpunt ook sluiten als completed met een comment `opgelost: <verwijzing>` naar bewijs op main
+Revised: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) punt 5–7, in punt 2: bij Skill, Padregel en AGENTS.md wordt het bewijs "baseline: zonder <a>/3, met 3/3 (<model>)" of "geen baseline: <reden>"; "geen test:" blijft voor een integratie- of e2e-test
+Revised: 2026-11-23: gewijzigd door [0101](0101-leerpunt-bijwerken-en-sluiten.md) punt 1, 2, 5 en 6, in punt 4 en 5: de hoofdsessie mag een leerpunt ook bijwerken (comment, titel, body; labels alleen via MCP in de cloud) en sluiten als duplicaat met `duplicaat van #<nr>`, die de issue-check als bewijs erkent
+Revised: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 3 en 5: de hoofdsessie mag een leerpunt ook sluiten als completed met een comment `opgelost: <verwijzing>` naar bewijs op main
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Wijzigt [0059](0059-leerlus-van-app-naar-template.md) punt 1, 3, 4 en 7; vult R-SEC-09 aan met een uitzondering voor MCP (sinds de herziening van 2026-11-20 twee).
 Drempel: A3 (een nieuwe workflow met schrijfrecht op issues; een uitzondering op "MCP alleen lezend") en A4 (een
