@@ -1,470 +1,470 @@
 ---
-status: goedgekeurd # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: approved # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
 namespace: beheer
 model: opus
-modelreden: nieuwe security definer-functies en views van app_definer (ADR 0046 punt 18), een wijziging aan de runner in src/core/api/jobs (gelijktijdigheid over instanties, advisory lock) en nieuwe permissies voor een beheerrol
+modelreden: new security definer functions and views of app_definer (ADR 0046 point 18), a change to the runner in src/core/api/jobs (concurrency across instances, advisory lock) and new permissions for an admin role
 ---
 
-# Beheeroverzichten: audit log, taakrondes en mail-outbox
+# Admin overviews: audit log, job runs and mail outbox
 
-Uitwerking van [ADR 0115](../adr/0115-beheeroverzichten-in-de-template.md) (leidend), met [ADR 0050](../adr/0050-achtergrondtaken-en-mail-outbox.md)
-punt 1, 2, 4 en 5 en [ADR 0051](../adr/0051-audit-log-en-avg.md) punt 1, 5, 7 en 14; roadmap ST-22. Risicowerk (rollen, RLS, definer-functies):
-aparte tester (R-WORK-04). Afgestemd op `main` van 2026-11-30 (`4aef5f5`).
+Elaboration of [ADR 0115](../adr/0115-beheeroverzichten-in-de-template.md) (leading), with [ADR 0050](../adr/0050-achtergrondtaken-en-mail-outbox.md)
+points 1, 2, 4 and 5 and [ADR 0051](../adr/0051-audit-log-en-avg.md) points 1, 5, 7 and 14; roadmap ST-22. Risk work (roles, RLS, definer functions):
+separate tester (R-WORK-04). Aligned with `main` of 2026-11-30 (`4aef5f5`).
 
-## Doel
+## Goal
 
-Een admin met MFA ziet in het beheerdeel wat er is vastgelegd (audit log), welke achtergrondtaken liepen of faalden en welke mails
-in de wachtrij staan, verstuurd of mislukt zijn, en kan een vastgelopen taak of mail opnieuw starten, zonder adres, link, token,
-SMTP-tekst of payload te zien.
+An admin with MFA sees in the admin area what has been recorded (audit log), which background jobs ran or failed and which mails
+are in the queue, sent or failed, and can restart a stuck job or mail, without seeing an address, link, token,
+SMTP text or payload.
 
-## Deel-PR's
+## Part PRs
 
-| Deel | Inhoud | Wacht op | AC's |
+| Part | Content | Waits for | ACs |
 |---|---|---|---|
-| **A — audit log** | view `app.audit_entries`, index, permissie `audit-log:read`, contract en route `GET /api/audit-log`, scherm `/admin/audit` | — | AC-1 t/m AC-10, AC-47 |
-| **B — taakrondes** | tabel `app.job_runs` met rij in `app.retention`, functies van klasse `job` en `client`, vastleggen en verzoeken in de runner, view `app.job_run_entries`, permissies `job-runs:read` en `job-runs:retry`, twee routes, scherm `/admin/taken` | — (los van A) | AC-11 t/m AC-30 |
-| **C — mail-outbox** | view `app.mail_entries`, index, functie `app.retry_mail`, permissies `mail-outbox:read` en `mail-outbox:retry`, twee routes, scherm `/admin/mail` | deel B van spec [mail-outbox](mail-outbox.md) (worker en `CORE_JOB_KEYS.mail = 3`) | AC-31 t/m AC-46 |
+| **A — audit log** | view `app.audit_entries`, index, permission `audit-log:read`, contract and route `GET /api/audit-log`, screen `/admin/audit` | — | AC-1 through AC-10, AC-47 |
+| **B — job runs** | table `app.job_runs` with a row in `app.retention`, functions of class `job` and `client`, recording and requests in the runner, view `app.job_run_entries`, permissions `job-runs:read` and `job-runs:retry`, two routes, screen `/admin/taken` | — (independent of A) | AC-11 through AC-30 |
+| **C — mail outbox** | view `app.mail_entries`, index, function `app.retry_mail`, permissions `mail-outbox:read` and `mail-outbox:retry`, two routes, screen `/admin/mail` | part B of spec [mail-outbox](mail-outbox.md) (worker and `CORE_JOB_KEYS.mail = 3`) | AC-31 through AC-46 |
 
-Elk deel is een eigen PR met spec-review vooraf (deze spec), tester, developer en aparte review (framework §8). Kritiek werk (RLS,
-rollen, definer-functies, `src/core/**`; deel B wijzigt ook ADR 0051): elke deel-PR noemt dat en wacht op de eigenaarmerge; in de
-template geen aparte besluit-PR (R-WORK-05). Volgorde volgens
-ADR 0115 punt 7: A, B, C; A en B mogen parallel.
+Each part is its own PR with spec review up front (this spec), tester, developer and separate review (framework §8). Critical work (RLS,
+roles, definer functions, `src/core/**`; part B also changes ADR 0051): every part PR states that and waits for the owner merge; in the
+template no separate decision PR (R-WORK-05). Order according to
+ADR 0115 point 7: A, B, C; A and B may run in parallel.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Audit log | Taakrondes | Mail-outbox | Opnieuw starten |
+| Role | Audit log | Job runs | Mail outbox | Restart |
 |---|---|---|---|---|
 | `user` | `FORBIDDEN` | `FORBIDDEN` | `FORBIDDEN` | `FORBIDDEN` |
-| admin zonder MFA | `MFA_REQUIRED` | `MFA_REQUIRED` | `MFA_REQUIRED` | `MFA_REQUIRED` |
-| admin met MFA | alle regels, met namen | alle rondes | alle rijen, zonder `recipient` | taak en mail (eigen permissie per soort) |
-| een app-rol met `beheer: true` | alleen als de app hem de permissie geeft (`src/shared/permissions.ts`); de views eisen `app.is_mfa_admin()` | idem | idem | idem |
-| `app_definer` | eigenaar van de views en functies; `select` op de brontabellen via policies `to app_definer` | idem, plus `insert`/`update` op `app.job_runs` | idem (bestaande grants, ongewijzigd) | — |
-| `app_jobs` | niets | alleen `execute` op de nieuwe functies van klasse `job` | niets nieuws | — |
-| `api_user`, `auth_service` | niets | niets | niets | niets |
+| admin without MFA | `MFA_REQUIRED` | `MFA_REQUIRED` | `MFA_REQUIRED` | `MFA_REQUIRED` |
+| admin with MFA | all entries, with names | all runs | all rows, without `recipient` | job and mail (own permission per kind) |
+| an app role with `beheer: true` | only if the app gives it the permission (`src/shared/permissions.ts`); the views require `app.is_mfa_admin()` | same | same | same |
+| `app_definer` | owner of the views and functions; `select` on the source tables via policies `to app_definer` | same, plus `insert`/`update` on `app.job_runs` | same (existing grants, unchanged) | — |
+| `app_jobs` | nothing | only `execute` on the new functions of class `job` | nothing new | — |
+| `api_user`, `auth_service` | nothing | nothing | nothing | nothing |
 
-Namen (ADR 0051 punt 7): de naam komt bij het lezen uit `better_auth."user"`. Een `actor_id` of doel-ID zonder gebruiker toont
-"Verwijderd account"; een regel zonder actor (`actor_id` null: script of taak) toont "Systeem". Een e-mailadres verschijnt nergens.
+Names (ADR 0051 point 7): the name comes from `better_auth."user"` at read time. An `actor_id` or target ID without a user shows
+"Verwijderd account"; an entry without an actor (`actor_id` null: script or job) shows "Systeem". An email address appears nowhere.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-Eén migratie per deel, nooit een gecommitte wijzigen (R-DB-07); daarna `pnpm db:generate`. Elke nieuwe functie krijgt een regel in
-`db/tests/functies.sql` (klasse `client` of `job`); elke nieuwe policy een pgTAP-test op naam.
+One migration per part, never change a committed one (R-DB-07); then `pnpm db:generate`. Every new function gets a line in
+`db/tests/functies.sql` (class `client` or `job`); every new policy a pgTAP test by name.
 
-### Deel A — `…_audit_entries.sql`
+### Part A — `…_audit_entries.sql`
 
-- **Index** `audit_log_at_idx on app.audit_log (at, id)` voor de sortering nieuwste/oudste met cursor; de bestaande indexen
-  (`audit_log_actor_idx`, `audit_log_target_idx`, `db/schema.snapshot.sql:1398`, `:1405`) dekken die volgorde niet.
-- **View `app.audit_entries`** (`security_barrier`, eigenaar `app_definer`, vorm van `app.accounts`, `db/schema.snapshot.sql:928`–`:962`):
-  `id`, `at`, `actor_id`, `actor_name` (`u.name` via left join; null als `actor_id` null is of de gebruiker weg is), `actor_deleted`
-  (`actor_id is not null and u.id is null`), `action`, `target_type`, `target_id`, `target_name` (alleen bij `target_type = 'account'`,
-  left join), `target_deleted`, `request_id`, `details`; `where (select app.is_mfa_admin())`. Geen `db_role` (intern) en geen kolom
-  met e-mail.
-- **Grants:** `select` op de view aan `app_authenticated`. De view leest als `app_definer` via de bestaande policy
-  `audit_log_definer_select` (`db/schema.snapshot.sql:1586`) en de bestaande allowlist van `app_definer` op `better_auth."user"`
-  (`id`, `name`); valt `name` buiten die allowlist, dan stopt de developer en vraagt het (ADR 0014).
-- **Bestaande policy `audit_log_select_admin`** (`to app_authenticated`, `db/schema.snapshot.sql:1593`) blijft staan (besluit OV-4).
+- **Index** `audit_log_at_idx on app.audit_log (at, id)` for the newest/oldest sorting with a cursor; the existing indexes
+  (`audit_log_actor_idx`, `audit_log_target_idx`, `db/schema.snapshot.sql:1398`, `:1405`) do not cover that order.
+- **View `app.audit_entries`** (`security_barrier`, owner `app_definer`, shape of `app.accounts`, `db/schema.snapshot.sql:928`–`:962`):
+  `id`, `at`, `actor_id`, `actor_name` (`u.name` via left join; null if `actor_id` is null or the user is gone), `actor_deleted`
+  (`actor_id is not null and u.id is null`), `action`, `target_type`, `target_id`, `target_name` (only for `target_type = 'account'`,
+  left join), `target_deleted`, `request_id`, `details`; `where (select app.is_mfa_admin())`. No `db_role` (internal) and no column
+  with email.
+- **Grants:** `select` on the view to `app_authenticated`. The view reads as `app_definer` via the existing policy
+  `audit_log_definer_select` (`db/schema.snapshot.sql:1586`) and the existing allowlist of `app_definer` on `better_auth."user"`
+  (`id`, `name`); if `name` falls outside that allowlist, the developer stops and asks (ADR 0014).
+- **Existing policy `audit_log_select_admin`** (`to app_authenticated`, `db/schema.snapshot.sql:1593`) stays (decision OV-4).
 
-### Deel B — `…_job_runs.sql`
+### Part B — `…_job_runs.sql`
 
-- **Tabel `app.job_runs`**, RLS aan en geforceerd:
+- **Table `app.job_runs`**, RLS enabled and forced:
 
-  | Kolom | Type | Regel |
+  | Column | Type | Rule |
   |---|---|---|
   | `id` | `bigint generated always as identity` primary key | |
-  | `job_name` | `text not null` | check `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$` en `length <= 64` |
-  | `started_at` | `timestamptz not null` | tijd van de runner bij de start van de ronde |
-  | `ended_at` | `timestamptz` | null = loopt (of hing) |
-  | `outcome` | `text` | check in (`succeeded`, `skipped`, `failed`); null precies als `ended_at` null is |
-  | `processed` | `integer` | check `>= 0`; null als de taak geen aantal geeft |
+  | `job_name` | `text not null` | check `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$` and `length <= 64` |
+  | `started_at` | `timestamptz not null` | time of the runner at the start of the run |
+  | `ended_at` | `timestamptz` | null = running (or hung) |
+  | `outcome` | `text` | check in (`succeeded`, `skipped`, `failed`); null exactly when `ended_at` is null |
+  | `processed` | `integer` | check `>= 0`; null if the job gives no count |
   | `batches_run`, `batches_skipped` | `integer not null default 0` | check `>= 0` |
-  | `error_class` | `text` | check `^[A-Za-z][A-Za-z0-9_]{0,63}(:[0-9A-Z]{5})?$`; alleen bij `outcome = 'failed'`; de runner normaliseert vooraf (deel B, runner) |
+  | `error_class` | `text` | check `^[A-Za-z][A-Za-z0-9_]{0,63}(:[0-9A-Z]{5})?$`; only for `outcome = 'failed'`; the runner normalizes beforehand (part B, runner) |
   | `stuck_after_seconds` | `integer not null` | check `between 60 and 86400` |
-  | `requested` | `boolean not null default false` | de ronde begon op verzoek van een admin |
-  | `retry_requested_at`, `retry_taken_at` | `timestamptz` | `retry_taken_at` alleen als `retry_requested_at` gevuld is |
+  | `requested` | `boolean not null default false` | the run started at the request of an admin |
+  | `retry_requested_at`, `retry_taken_at` | `timestamptz` | `retry_taken_at` only if `retry_requested_at` is filled |
 
-  Indexen: `job_runs_started_idx (started_at, id)`; `job_runs_retry_idx (job_name) where retry_requested_at is not null and retry_taken_at is null`.
-- **Grants en policies** (`to app_definer`, geen policy voor `app_authenticated`, ADR 0115 punt 2): `select`, `delete`, `insert` op de
-  kolommen `job_name, started_at, processed, batches_run, batches_skipped, stuck_after_seconds, requested`, `update` op
+  Indexes: `job_runs_started_idx (started_at, id)`; `job_runs_retry_idx (job_name) where retry_requested_at is not null and retry_taken_at is null`.
+- **Grants and policies** (`to app_definer`, no policy for `app_authenticated`, ADR 0115 point 2): `select`, `delete`, `insert` on the
+  columns `job_name, started_at, processed, batches_run, batches_skipped, stuck_after_seconds, requested`, `update` on
   `ended_at, outcome, processed, batches_run, batches_skipped, error_class, retry_requested_at, retry_taken_at`. Policies
-  `job_runs_definer_select`, `job_runs_definer_insert`, `job_runs_definer_update` (`using (true) with check (true)`) en
-  `job_runs_definer_delete` met `using (started_at < (select app.retention_cutoff('app.job_runs')))` (ADR 0051 punt 14).
-- **Bewaarcatalogus:** `insert into app.retention values ('app.job_runs', 'started_at', interval '30 days', 'app', 'Taakrondes voor het beheeroverzicht (ADR 0115)')`
-  (besluit OV-2). `app.purge_expired` ruimt hem dan op zonder codewijziging.
-- **Functies van klasse `job`** (security definer, `set search_path = ''`, eigenaar `app_definer`, `execute` alleen aan `app_jobs`; R-DB-09):
+  `job_runs_definer_select`, `job_runs_definer_insert`, `job_runs_definer_update` (`using (true) with check (true)`) and
+  `job_runs_definer_delete` with `using (started_at < (select app.retention_cutoff('app.job_runs')))` (ADR 0051 point 14).
+- **Retention catalog:** `insert into app.retention values ('app.job_runs', 'started_at', interval '30 days', 'app', 'Taakrondes voor het beheeroverzicht (ADR 0115)')`
+  (decision OV-2). `app.purge_expired` then cleans it up without a code change.
+- **Functions of class `job`** (security definer, `set search_path = ''`, owner `app_definer`, `execute` only to `app_jobs`; R-DB-09):
   - `app.start_job_run(p_job_name text, p_started_at timestamptz, p_stuck_after_seconds integer, p_requested boolean) returns bigint`.
-    Geen taaknummer in de tabel: niets leest het (verzoeken gaan op naam, de view toont het niet).
+    No job key in the table: nothing reads it (requests go by name, the view does not show it).
   - `app.finish_job_run(p_id bigint, p_outcome text, p_processed integer, p_batches_run integer, p_batches_skipped integer, p_error_class text) returns void`:
-    zet alleen een rij met `ended_at is null`; anders niets (geen fout).
-  - `app.pending_job_retries() returns setof text`: de `job_name`s met een open verzoek (`job_runs_retry_idx`).
-  - `app.take_job_retry(p_job_name text) returns boolean`: zet `retry_taken_at = now()` op elke open verzoekrij van die taak; `true` als er
-    minstens één was.
-- **Functie van klasse `client`** `app.request_job_retry(p_id bigint) returns void` (security definer, `execute` aan `app_authenticated`):
-  1. geen `app.is_mfa_admin()` → `raise exception 'FORBIDDEN' using errcode = '42501'`;
-  2. `select … for update` op de rij; geen rij → `raise exception 'NOT_FOUND'` (P0001);
-  3. niet herstartbaar (zie "Vastgelopen") of al een open verzoek op deze rij → `raise exception 'NOT_RETRYABLE'` (P0001);
+    only sets a row with `ended_at is null`; otherwise nothing (no error).
+  - `app.pending_job_retries() returns setof text`: the `job_name`s with an open request (`job_runs_retry_idx`).
+  - `app.take_job_retry(p_job_name text) returns boolean`: sets `retry_taken_at = now()` on every open request row of that job; `true` if there
+    was at least one.
+- **Function of class `client`** `app.request_job_retry(p_id bigint) returns void` (security definer, `execute` to `app_authenticated`):
+  1. no `app.is_mfa_admin()` → `raise exception 'FORBIDDEN' using errcode = '42501'`;
+  2. `select … for update` on the row; no row → `raise exception 'NOT_FOUND'` (P0001);
+  3. not restartable (see "Stuck") or already an open request on this row → `raise exception 'NOT_RETRYABLE'` (P0001);
   4. `retry_requested_at = now()`;
-  5. auditregel `core.job.retry`, doeltype `job_run`, `target_id` = `p_id`, `details` `{"job": <job_name>}` (besluit OV-6).
-  Een tweede verzoek voor dezelfde taak via een andere rij mag: de runner pakt alle open verzoeken van een taak in één keer op.
-- **View `app.job_run_entries`** (`security_barrier`, eigenaar `app_definer`): alle kolommen, plus `state`
-  (`running`, `succeeded`, `skipped`, `failed`, `stuck`) en `retryable` (boolean), `where (select app.is_mfa_admin())`; `select` aan
+  5. audit entry `core.job.retry`, target type `job_run`, `target_id` = `p_id`, `details` `{"job": <job_name>}` (decision OV-6).
+  A second request for the same job via another row is allowed: the runner picks up all open requests of a job at once.
+- **View `app.job_run_entries`** (`security_barrier`, owner `app_definer`): all columns, plus `state`
+  (`running`, `succeeded`, `skipped`, `failed`, `stuck`) and `retryable` (boolean), `where (select app.is_mfa_admin())`; `select` to
   `app_authenticated`.
 
-**Vastgelopen** (besluit OV-1): een ronde is `stuck` als `ended_at is null and started_at < now() - stuck_after_seconds * interval '1 second'`.
-Herstartbaar = (`outcome = 'failed'` of `stuck`) en `retry_requested_at is null`. Een ronde met `succeeded` of `skipped` of die nog
-binnen haar drempel loopt, is niet herstartbaar (ADR 0115 punt 5). Een oude `failed`-ronde blijft herstartbaar, ook als een latere
-ronde van dezelfde taak gelukt is: bewust, want een extra ronde van een taak is onschadelijk (de taak is idempotent per batch, ADR 0050
-punt 1), anders dan een extra mail.
+**Stuck** (decision OV-1): a run is `stuck` if `ended_at is null and started_at < now() - stuck_after_seconds * interval '1 second'`.
+Restartable = (`outcome = 'failed'` or `stuck`) and `retry_requested_at is null`. A run with `succeeded` or `skipped` or that is still
+running within its threshold is not restartable (ADR 0115 point 5). An old `failed` run stays restartable, even if a later
+run of the same job succeeded: deliberately, because an extra run of a job is harmless (the job is idempotent per batch, ADR 0050
+point 1), unlike an extra mail.
 
-**Branded IDs** (R-CODE-05, `db/ids.json`): `app.job_runs.id`, `app.job_run_entries.id`, `app.audit_entries.id` en `app.mail_entries.id`
-krijgen `null` (een `bigint`-volgnummer, geen eigen brand; de vorm bewaakt `bigintId`); `app.audit_entries.actor_id` en
-`app.mail_entries.user_id` krijgen `UserId`; `app.audit_entries.target_id` krijgt `null` (zoals `app.audit_log.target_id`, `db/ids.json:6`).
+**Branded IDs** (R-CODE-05, `db/ids.json`): `app.job_runs.id`, `app.job_run_entries.id`, `app.audit_entries.id` and `app.mail_entries.id`
+get `null` (a `bigint` sequence number, no brand of its own; `bigintId` guards the shape); `app.audit_entries.actor_id` and
+`app.mail_entries.user_id` get `UserId`; `app.audit_entries.target_id` gets `null` (like `app.audit_log.target_id`, `db/ids.json:6`).
 
-### Deel B — runner (`src/core/api/jobs`, geen migratie)
+### Part B — runner (`src/core/api/jobs`, no migration)
 
-- **`JobDefinition`** (`src/core/api/jobs/runner.ts:12`) krijgt `stuckAfterSeconds?: number` (standaard `JOB_RUN_STUCK_SECONDS = 900`,
-  `src/core/shared/limits.ts`, naast `JOBS_INTERVAL_SECONDS` `:89`; `validateJobs` eist 60–86400) en `run` mag
-  `Promise<void | { processed: number }>` geven. De core-taken geven hun aantal (opgeruimde rijen; mail: verstuurde mails).
-  `validateJobs` eist ook de naamvorm van `job_name` (bij opstart, niet pas in de database). Dat is een breuk voor een app-taak met een
-  andere naam: `docs/operations/achtergrondtaken.md` en de notitie bij de template-update noemen hem (de core-namen `core.purge` en
-  `core.purge_auth` passen).
-- **Opties van `startJobs`**: `retryPollSeconds` (standaard `JOB_RETRY_POLL_SECONDS`) en `recordAfterSeconds` (standaard
-  `JOB_RUN_RECORD_AFTER_SECONDS`), zodat integratietests korte tijden gebruiken.
-- **Taaknummer** `CORE_JOB_KEYS.jobRuns = 4` (`src/core/api/jobs/lock.ts:10`; 3 is `mail` uit spec mail-outbox deel B): de lock voor
-  vastleggen en voor het opvragen van verzoeken. Vastleggen gebruikt `withJob({ name: 'core.job_runs', key: 4 }, …, { wait: true })`
-  (kleine transacties, wachten begrensd door de `statement_timeout` van `app_jobs`, ADR 0050 punt 2).
-- **Wat wordt vastgelegd** (besluit OV-2), per ronde in `runRound` (`runner.ts:90`): de runner telt via een omhulsel van `withJob` dat
-  hij aan `job.run` geeft, de batches met `ran: true` en `ran: false`. Het oppakken van een verzoek (`take_job_retry`) en het vastleggen
-  zelf lopen buiten dat omhulsel en tellen niet mee.
-  - Loopt een ronde langer dan `JOB_RUN_RECORD_AFTER_SECONDS = 10`, of begon ze op verzoek, dan schrijft de runner een startrij
-    (`app.start_job_run`, `started_at` = begin van de ronde) en bij het einde `app.finish_job_run`. De timer start de startrij als
-    belofte; het einde wacht eerst op die belofte en gebruikt haar id (faalde de start, dan schrijft het einde start en finish samen).
-  - Een kortere ronde schrijft alleen bij het einde, en alleen als ze werk deed of faalde: `failed`, of `processed > 0`, of (zonder
-    aantal) `batches_run > 0`. Dan `app.start_job_run` en `app.finish_job_run` samen in één `withJob` (key 4). Een kortere lege of
-    overgeslagen ronde schrijft niets.
-  - Uitkomst: een exception → `failed` met `errorClass(error)` (`runner.ts:78`, nooit een melding); anders `skipped` als
-    `batches_run = 0 and batches_skipped > 0`; anders `succeeded`.
-  - Normaliseren: valt de klassenaam van `errorClass` buiten `^[A-Za-z][A-Za-z0-9_]{0,63}$` (bijv. `_a`, `$e` na minificatie, of langer
-    dan 64 tekens), dan schrijft de runner `Error`, met behoud van een `:SQLSTATE`-achtervoegsel. Zo faalt `finish_job_run` niet op de
-    CHECK en blijft een lange ronde niet ten onrechte open.
-  - Vastleggen faalt nooit de ronde: een fout bij `start_job_run` of `finish_job_run` logt alleen `{ job, outcome: 'record_failed',
-    errorClass }` en de ronde gaat door (ADR 0115 punt 4). Het vastleggen draait buiten de transacties van de taak.
-- **Verzoeken oppakken** (ADR 0115 punt 5): naast de taaklussen draait één lus die elke `JOB_RETRY_POLL_SECONDS = 10`
-  `app.pending_job_retries()` aanroept (key 4, try-lock: een andere instantie die net kijkt, laat deze beurt overslaan). Voor elke
-  taak in de uitkomst die in dit proces geregistreerd is, maakt de runner de pauze van die taak korter (`pause` `runner.ts:106`, in `loop` `:124`).
-  Aan het begin van de volgende ronde roept de lus van die taak `app.take_job_retry(name)` aan in `withJob({ name, key })` van de
-  taak zelf (try-lock, dezelfde lock als de batches); alleen bij `true` geldt de ronde als verzoekronde (`requested = true`). Zo pakt
-  één instantie een verzoek op, en loopt een batch van de taak nooit twee keer tegelijk. Een verzoek voor een taaknaam die geen
-  instantie kent, blijft open (zichtbaar als "Opnieuw starten aangevraagd").
-- **`runJobsOnce`** (`runner.ts:149`) legt ook vast (zelfde regels) en pakt open verzoeken op, zonder pollinglus.
-- `stop()` stopt ook de pollinglus; een lopende `finish_job_run` maakt zijn transactie af.
+- **`JobDefinition`** (`src/core/api/jobs/runner.ts:12`) gets `stuckAfterSeconds?: number` (default `JOB_RUN_STUCK_SECONDS = 900`,
+  `src/core/shared/limits.ts`, next to `JOBS_INTERVAL_SECONDS` `:89`; `validateJobs` requires 60–86400) and `run` may return
+  `Promise<void | { processed: number }>`. The core jobs return their count (purged rows; mail: sent mails).
+  `validateJobs` also requires the name shape of `job_name` (at startup, not only in the database). That is a breaking change for an app job with a
+  different name: `docs/operations/achtergrondtaken.md` and the note on the template update mention it (the core names `core.purge` and
+  `core.purge_auth` fit).
+- **Options of `startJobs`**: `retryPollSeconds` (default `JOB_RETRY_POLL_SECONDS`) and `recordAfterSeconds` (default
+  `JOB_RUN_RECORD_AFTER_SECONDS`), so that integration tests use short times.
+- **Job key** `CORE_JOB_KEYS.jobRuns = 4` (`src/core/api/jobs/lock.ts:10`; 3 is `mail` from spec mail-outbox part B): the lock for
+  recording and for querying requests. Recording uses `withJob({ name: 'core.job_runs', key: 4 }, …, { wait: true })`
+  (small transactions, waiting bounded by the `statement_timeout` of `app_jobs`, ADR 0050 point 2).
+- **What is recorded** (decision OV-2), per run in `runRound` (`runner.ts:90`): via a wrapper of `withJob` that it
+  gives to `job.run`, the runner counts the batches with `ran: true` and `ran: false`. Picking up a request (`take_job_retry`) and the recording
+  itself run outside that wrapper and do not count.
+  - If a run takes longer than `JOB_RUN_RECORD_AFTER_SECONDS = 10`, or it started on request, the runner writes a start row
+    (`app.start_job_run`, `started_at` = start of the run) and at the end `app.finish_job_run`. The timer starts the start row as a
+    promise; the end first waits for that promise and uses its id (if the start failed, the end writes start and finish together).
+  - A shorter run only writes at the end, and only if it did work or failed: `failed`, or `processed > 0`, or (without
+    a count) `batches_run > 0`. Then `app.start_job_run` and `app.finish_job_run` together in one `withJob` (key 4). A shorter empty or
+    skipped run writes nothing.
+  - Outcome: an exception → `failed` with `errorClass(error)` (`runner.ts:78`, never a message); otherwise `skipped` if
+    `batches_run = 0 and batches_skipped > 0`; otherwise `succeeded`.
+  - Normalizing: if the class name of `errorClass` falls outside `^[A-Za-z][A-Za-z0-9_]{0,63}$` (e.g. `_a`, `$e` after minification, or longer
+    than 64 characters), the runner writes `Error`, keeping a `:SQLSTATE` suffix. That way `finish_job_run` does not fail on the
+    CHECK and a long run does not wrongly stay open.
+  - Recording never fails the run: an error in `start_job_run` or `finish_job_run` only logs `{ job, outcome: 'record_failed',
+    errorClass }` and the run goes on (ADR 0115 point 4). The recording runs outside the transactions of the job.
+- **Picking up requests** (ADR 0115 point 5): next to the job loops one loop runs that every `JOB_RETRY_POLL_SECONDS = 10`
+  calls `app.pending_job_retries()` (key 4, try-lock: another instance that is just checking makes this turn skip). For every
+  job in the result that is registered in this process, the runner shortens the pause of that job (`pause` `runner.ts:106`, in `loop` `:124`).
+  At the start of the next run the loop of that job calls `app.take_job_retry(name)` in `withJob({ name, key })` of the
+  job itself (try-lock, the same lock as the batches); only on `true` does the run count as a request run (`requested = true`). That way
+  one instance picks up a request, and a batch of the job never runs twice at the same time. A request for a job name that no
+  instance knows stays open (visible as "Opnieuw starten aangevraagd").
+- **`runJobsOnce`** (`runner.ts:149`) also records (same rules) and picks up open requests, without a polling loop.
+- `stop()` also stops the polling loop; a running `finish_job_run` completes its transaction.
 
-### Deel C — `…_mail_entries.sql`
+### Part C — `…_mail_entries.sql`
 
 - **Index** `mail_outbox_created_idx on app.mail_outbox (created_at, id)`.
-- **View `app.mail_entries`** (`security_barrier`, eigenaar `app_definer`): `id`, `kind`, `user_id`, `account_name`, `account_deleted`
-  (left join; door `on delete cascade`, `db/schema.snapshot.sql:1511`, komt dat in de praktijk niet voor), `state` (`queued` als
-  `sent_at` en `failed_at` null zijn, `sent`, `failed`), `attempts`, `last_error`, `created_at`, `send_after`, `sent_at`, `failed_at`,
-  `retryable`; **nooit `recipient`** (ook niet zolang de rij wacht) en geen `locked_until`. `where (select app.is_mfa_admin())`;
-  `select` aan `app_authenticated`. Geen nieuwe policy op `app.mail_outbox`: de view leest via `mail_outbox_definer_select`
+- **View `app.mail_entries`** (`security_barrier`, owner `app_definer`): `id`, `kind`, `user_id`, `account_name`, `account_deleted`
+  (left join; because of `on delete cascade`, `db/schema.snapshot.sql:1511`, that does not occur in practice), `state` (`queued` if
+  `sent_at` and `failed_at` are null, `sent`, `failed`), `attempts`, `last_error`, `created_at`, `send_after`, `sent_at`, `failed_at`,
+  `retryable`; **never `recipient`** (not even while the row is waiting) and no `locked_until`. `where (select app.is_mfa_admin())`;
+  `select` to `app_authenticated`. No new policy on `app.mail_outbox`: the view reads via `mail_outbox_definer_select`
   (`db/schema.snapshot.sql:1660`).
-- **Herstartbaar** (besluit OV-1): `failed_at is not null`, de soort is een core-soort (`core.invitation`, `core.password_reset`;
-  een app-soort heeft een eigen definer-functie, ADR 0050 punt 4) en er is voor dezelfde `(user_id, kind)` geen andere rij die nieuwer
-  is (`id` groter) of nog open (`sent_at` en `failed_at` null, ongeacht `id`). Zo maakt de herstart altijd een nieuwe rij: de dedup van
-  `app.enqueue_mail` (`db/schema.snapshot.sql:347`–`:353`) vindt geen wachtende rij om alleen `send_after` te verzetten.
-- **Functie van klasse `client`** `app.retry_mail(p_id bigint) returns void` (security definer, `execute` aan `app_authenticated`):
-  1. geen `app.is_mfa_admin()` → 42501;
-  2. de rij lezen; geen rij → `NOT_FOUND`; dan `pg_advisory_xact_lock(1835100524, hashtext(user_id))`, dezelfde lock als
-     `app.enqueue_mail` (`db/migrations/20261129120000_mail_outbox.sql:70`), en `select … for update` op de rij; is de rij intussen weg (retentie of cascade), dan ook `NOT_FOUND`;
-  3. niet herstartbaar → `NOT_RETRYABLE` (onder de lock ziet een gelijktijdige tweede poging, of een gelijktijdige herinvite, de
-     nieuwe rij);
-  4. accountstatus uit `app.accounts` (dezelfde volgorde als `status`, `db/schema.snapshot.sql:950`): `core.invitation` eist `invited`
-     (`active` → `ALREADY_ACTIVE`, `blocked` → `ACCOUNT_BLOCKED`, `deactivated` → `ACCOUNT_DEACTIVATED`); `core.password_reset` eist
-     `active` (`invited` → `ACCOUNT_INVITED`, `blocked`, `deactivated` als hiervoor). Geeft `app.accounts` geen rij (account zonder
-     rol: `app.accounts` joint `user_roles`, `db/schema.snapshot.sql:952`), dan `NOT_FOUND`;
-  5. auditregel `core.mail.retry`, doeltype `account`, `target_id` = `user_id`, `details` `{"kind": <kind>, "mail": <p_id>}`;
-  6. `perform app.enqueue_mail(kind, user_id)` (`db/schema.snapshot.sql:329`): een nieuwe rij; de oude blijft als geschiedenis
-     (ADR 0115 punt 5). De worker maakt de link pas bij verzenden en wist oude tokens (ADR 0050 punt 4).
+- **Restartable** (decision OV-1): `failed_at is not null`, the kind is a core kind (`core.invitation`, `core.password_reset`;
+  an app kind has its own definer function, ADR 0050 point 4) and for the same `(user_id, kind)` there is no other row that is newer
+  (`id` greater) or still open (`sent_at` and `failed_at` null, regardless of `id`). That way the restart always creates a new row: the dedup of
+  `app.enqueue_mail` (`db/schema.snapshot.sql:347`–`:353`) finds no waiting row of which it only moves `send_after`.
+- **Function of class `client`** `app.retry_mail(p_id bigint) returns void` (security definer, `execute` to `app_authenticated`):
+  1. no `app.is_mfa_admin()` → 42501;
+  2. read the row; no row → `NOT_FOUND`; then `pg_advisory_xact_lock(1835100524, hashtext(user_id))`, the same lock as
+     `app.enqueue_mail` (`db/migrations/20261129120000_mail_outbox.sql:70`), and `select … for update` on the row; if the row is gone in the meantime (retention or cascade), also `NOT_FOUND`;
+  3. not restartable → `NOT_RETRYABLE` (under the lock a concurrent second attempt, or a concurrent re-invite, sees the
+     new row);
+  4. account status from `app.accounts` (the same order as `status`, `db/schema.snapshot.sql:950`): `core.invitation` requires `invited`
+     (`active` → `ALREADY_ACTIVE`, `blocked` → `ACCOUNT_BLOCKED`, `deactivated` → `ACCOUNT_DEACTIVATED`); `core.password_reset` requires
+     `active` (`invited` → `ACCOUNT_INVITED`, `blocked`, `deactivated` as above). If `app.accounts` returns no row (account without a
+     role: `app.accounts` joins `user_roles`, `db/schema.snapshot.sql:952`), then `NOT_FOUND`;
+  5. audit entry `core.mail.retry`, target type `account`, `target_id` = `user_id`, `details` `{"kind": <kind>, "mail": <p_id>}`;
+  6. `perform app.enqueue_mail(kind, user_id)` (`db/schema.snapshot.sql:329`): a new row; the old one stays as history
+     (ADR 0115 point 5). The worker only creates the link when sending and wipes old tokens (ADR 0050 point 4).
 
-## Routes en foutcodes
+## Routes and error codes
 
-Startcode naast accountbeheer (ADR 0115 punt 7): contracten in `src/shared/contracts/`, routes in `src/api/routes/`, opgenomen in
-`src/api/app.ts`. Elke route via `defineRoute`, input `.strict()`.
+Starter code next to account management (ADR 0115 point 7): contracts in `src/shared/contracts/`, routes in `src/api/routes/`, included in
+`src/api/app.ts`. Every route via `defineRoute`, input `.strict()`.
 
-| Methode | Pad | Permissie | Rate limit | Foutcodes |
+| Method | Path | Permission | Rate limit | Error codes |
 |---|---|---|---|---|
 | GET | `/api/audit-log` | `audit-log:read` | `lezen` | `UNAUTHENTICATED`, `RATE_LIMITED`, `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
-| GET | `/api/job-runs` | `job-runs:read` | `lezen` | idem |
-| POST | `/api/job-runs/:id/retry` | `job-runs:retry` | `duur` | idem, plus `NOT_FOUND`, `NOT_RETRYABLE` |
-| GET | `/api/mail-outbox` | `mail-outbox:read` | `lezen` | idem als GET |
-| POST | `/api/mail-outbox/:id/retry` | `mail-outbox:retry` | `duur` | idem, plus `NOT_FOUND`, `NOT_RETRYABLE`, `ALREADY_ACTIVE`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `ACCOUNT_DEACTIVATED` |
+| GET | `/api/job-runs` | `job-runs:read` | `lezen` | same |
+| POST | `/api/job-runs/:id/retry` | `job-runs:retry` | `duur` | same, plus `NOT_FOUND`, `NOT_RETRYABLE` |
+| GET | `/api/mail-outbox` | `mail-outbox:read` | `lezen` | same as GET |
+| POST | `/api/mail-outbox/:id/retry` | `mail-outbox:retry` | `duur` | same, plus `NOT_FOUND`, `NOT_RETRYABLE`, `ALREADY_ACTIVE`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `ACCOUNT_DEACTIVATED` |
 
-- **Permissies** in `src/shared/permissions.ts`, alle vijf `{ roles: ['admin'] }`; admin is een beheerrol, dus core eist MFA.
-- **Nieuwe foutcode** `NOT_RETRYABLE` in `src/shared/errors.ts` (status 409), tekst in `src/web/copy/errors.ts`:
-  "Dit kan niet opnieuw worden gestart. Het is al gelukt, loopt nog of is al opnieuw gestart." De database geeft hem als
-  `raise exception 'NOT_RETRYABLE'` (P0001); `translateDatabaseError` (`src/core/api/errors.ts:72`) maakt er de code van. Overige
-  codes bestaan al.
-- **Padparameter `:id`** (beide retry-routes): een `bigint`-identiteit. Vorm `^[1-9][0-9]{0,18}$` en waarde `<= 9223372036854775807`,
-  als gedeeld schema `bigintId` in `src/shared/contracts/beheer.ts` (nieuw); ongeldig → `VALIDATION` vóór de handler, dus vóór elke
-  databaseaanroep. `0`, `-1`, `1e3`, `01`, `9223372036854775808` en `..%2F..%2Fx` geven `VALIDATION`.
-- **Lijstinvoer** via `defineListSearch` (spec [lijstpagina](lijstpagina.md)), sorteringen `nieuwste` (standaard) en `oudste`, sleutel
-  `(tijd, id)` met `cursorKeys` `[MAX_TIMESTAMP_LENGTH, 20]`; paginagrootte `BEHEER_PAGE_SIZE = 50` in `src/shared/limits.ts`
-  (≤ `MAX_PAGE_SIZE`). Cursor met `decodeListCursor`, `q` met `containsPattern` (`#core/api/route/list-query.ts`).
-  - audit log: `q` (naam van actor of doel), filter `actie` (enum: de core-acties uit `CORE_AUDIT_ACTIONS` (nieuw, `src/core/shared/audit.ts`)
-    plus de sleutels van `auditActions` uit `src/shared/audit.ts`);
-  - taakrondes: `q` (taaknaam), filter `toestand` (`bezig`, `gelukt`, `overgeslagen`, `mislukt`, `vastgelopen`);
-  - mail-outbox: `q` (accountnaam), filter `toestand` (`wachtrij`, `verstuurd`, `mislukt`).
-- **Uitvoer** (zod, `.strict()`; tijden ISO 8601 met offset):
+- **Permissions** in `src/shared/permissions.ts`, all five `{ roles: ['admin'] }`; admin is an admin role, so core requires MFA.
+- **New error code** `NOT_RETRYABLE` in `src/shared/errors.ts` (status 409), text in `src/web/copy/errors.ts`:
+  "Dit kan niet opnieuw worden gestart. Het is al gelukt, loopt nog of is al opnieuw gestart." The database raises it as
+  `raise exception 'NOT_RETRYABLE'` (P0001); `translateDatabaseError` (`src/core/api/errors.ts:72`) turns it into the code. The other
+  codes already exist.
+- **Path parameter `:id`** (both retry routes): a `bigint` identity. Shape `^[1-9][0-9]{0,18}$` and value `<= 9223372036854775807`,
+  as the shared schema `bigintId` in `src/shared/contracts/beheer.ts` (new); invalid → `VALIDATION` before the handler, so before any
+  database call. `0`, `-1`, `1e3`, `01`, `9223372036854775808` and `..%2F..%2Fx` give `VALIDATION`.
+- **List input** via `defineListSearch` (spec [lijstpagina](lijstpagina.md)), sortings `nieuwste` (default) and `oudste`, key
+  `(tijd, id)` with `cursorKeys` `[MAX_TIMESTAMP_LENGTH, 20]`; page size `BEHEER_PAGE_SIZE = 50` in `src/shared/limits.ts`
+  (≤ `MAX_PAGE_SIZE`). Cursor with `decodeListCursor`, `q` with `containsPattern` (`#core/api/route/list-query.ts`).
+  - audit log: `q` (name of actor or target), filter `actie` (enum: the core actions from `CORE_AUDIT_ACTIONS` (new, `src/core/shared/audit.ts`)
+    plus the keys of `auditActions` from `src/shared/audit.ts`);
+  - job runs: `q` (job name), filter `toestand` (`bezig`, `gelukt`, `overgeslagen`, `mislukt`, `vastgelopen`);
+  - mail outbox: `q` (account name), filter `toestand` (`wachtrij`, `verstuurd`, `mislukt`).
+- **Output** (zod, `.strict()`; times ISO 8601 with offset):
   - `auditEntry`: `id`, `tijd`, `actor` (`{ soort: 'account', id, naam } | { soort: 'verwijderd', id } | { soort: 'systeem' }`), `actie`,
-    `doeltype` (nullable), `doel` (`{ id, naam }` met `naam` nullable; null als er geen doel is), `doelVerwijderd`, `requestId`
+    `doeltype` (nullable), `doel` (`{ id, naam }` with `naam` nullable; null if there is no target), `doelVerwijderd`, `requestId`
     (nullable), `details` (`z.record(z.string(), z.json())`).
   - `jobRun`: `id`, `taak`, `start`, `einde` (nullable), `toestand`, `verwerkt` (nullable), `batchesGedraaid`, `batchesOvergeslagen`,
     `foutcode` (nullable), `opVerzoek`, `herstartAangevraagd`, `herstartbaar`.
   - `mailEntry`: `id`, `soort`, `account` (`{ id, naam } | { id, verwijderd: true }`), `toestand`, `pogingen`, `foutcode` (nullable),
-    `aangemaakt`, `versturenVanaf`, `verstuurd` (nullable), `mislukt` (nullable), `herstartbaar`. Geen veld voor adres, link,
-    token of SMTP-tekst.
-  - beide retry-routes: `z.null()`.
-- **Foutvolgorde** (`routeHandler`, `src/core/api/http/create-app.ts`): sessie → rate limit → contract (`:id`, query) → rol →
-  permissie → MFA → handler. De handler doet geen voor-stap buiten de database; de definer-functie toetst bestaan, herstartbaarheid en
-  status in die volgorde, ná de rechtencontrole van de route.
+    `aangemaakt`, `versturenVanaf`, `verstuurd` (nullable), `mislukt` (nullable), `herstartbaar`. No field for address, link,
+    token or SMTP text.
+  - both retry routes: `z.null()`.
+- **Error order** (`routeHandler`, `src/core/api/http/create-app.ts`): session → rate limit → contract (`:id`, query) → role →
+  permission → MFA → handler. The handler does no preliminary step outside the database; the definer function tests existence, restartability and
+  status in that order, after the permission check of the route.
 
-| Samen optredende situaties | Uitkomst |
+| Situations occurring together | Outcome |
 |---|---|
-| geen sessie en ongeldige `:id` | `UNAUTHENTICATED` |
-| sessie, rate limit `duur` op, ongeldige `:id` | `RATE_LIMITED` |
-| `user`, ongeldige `:id` | `VALIDATION` |
-| `user`, geldige `:id` van een herstartbare rij | `FORBIDDEN`; geen auditregel, geen verzoek, geen mail |
-| admin zonder MFA, geldige `:id` van een herstartbare rij | `MFA_REQUIRED`; idem |
-| admin met MFA, onbekende `:id` | `NOT_FOUND` |
-| admin met MFA, gelukte rij of ronde | `NOT_RETRYABLE` |
-| admin met MFA, mislukte uitnodiging van een inmiddels actief account | `ALREADY_ACTIVE` (herstartbaarheid gaat vóór status) |
+| no session and invalid `:id` | `UNAUTHENTICATED` |
+| session, rate limit `duur` used up, invalid `:id` | `RATE_LIMITED` |
+| `user`, invalid `:id` | `VALIDATION` |
+| `user`, valid `:id` of a restartable row | `FORBIDDEN`; no audit entry, no request, no mail |
+| admin without MFA, valid `:id` of a restartable row | `MFA_REQUIRED`; same |
+| admin with MFA, unknown `:id` | `NOT_FOUND` |
+| admin with MFA, succeeded row or run | `NOT_RETRYABLE` |
+| admin with MFA, failed invitation of an account that is active by now | `ALREADY_ACTIVE` (restartability comes before status) |
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst; de overzichten lezen eigen tabellen en versturen niets (de mail-outbox zelf staat in spec mail-outbox).
+n/a — no external service; the overviews read own tables and send nothing (the mail outbox itself is in spec mail-outbox).
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/api/routes/accounts.ts` — lijstroute met cursor, `q` en filters (`accountsListRoute`), en een actie die een definer-functie in
-  `ctx.tx` aanroept en de databasefout laat vertalen (`blockRoute`).
-- `src/shared/contracts/accounts.ts` — `defineListSearch` met `cursorKeys`, `defineContract` met `rateLimit: 'duur'`.
-- `db/migrations/20261009214212_accounts_view.sql` — view van `app_definer` met `security_barrier` en `app.is_mfa_admin()`.
-- `db/migrations/20261129120000_mail_outbox.sql` — tabel met kolomgrants, policies `to app_definer`, rij in `app.retention`, functies
-  van klasse `job`.
-- `db/tests/accounts.sql` — pgTAP op de view per rol.
-- `test/api/accounts.int.test.ts` — integratietests met verboden rol, beheerrol zonder MFA en ongeldige invoer.
-- `src/web/features/accounts/accounts-page.tsx` — lijstscherm met `ListToolbar`, filters in de search params en "Meer laden".
-- `src/web/routes/_app/admin/accounts.tsx` — route met guard.
-- `e2e/accounts.spec.ts` — e2e met axe op 375 en 1280 px.
+- `src/api/routes/accounts.ts` — list route with cursor, `q` and filters (`accountsListRoute`), and an action that calls a definer function in
+  `ctx.tx` and lets the database error be translated (`blockRoute`).
+- `src/shared/contracts/accounts.ts` — `defineListSearch` with `cursorKeys`, `defineContract` with `rateLimit: 'duur'`.
+- `db/migrations/20261009214212_accounts_view.sql` — view of `app_definer` with `security_barrier` and `app.is_mfa_admin()`.
+- `db/migrations/20261129120000_mail_outbox.sql` — table with column grants, policies `to app_definer`, row in `app.retention`, functions
+  of class `job`.
+- `db/tests/accounts.sql` — pgTAP on the view per role.
+- `test/api/accounts.int.test.ts` — integration tests with a forbidden role, an admin role without MFA and invalid input.
+- `src/web/features/accounts/accounts-page.tsx` — list screen with `ListToolbar`, filters in the search params and "Meer laden".
+- `src/web/routes/_app/admin/accounts.tsx` — route with guard.
+- `e2e/accounts.spec.ts` — e2e with axe at 375 and 1280 px.
 
-## Hergebruik en UX
+## Reuse and UX
 
-- **Componenten** (bestaand, `node scripts/kit/feiten.mjs componenten`): `PageTitle`, `ListToolbar` (zoeken en filters, spec
-  lijstpagina), `DataTable`, `StatusBadge` voor de toestand, `EmptyState`, `AsyncView`, `Notice`, `ConfirmDialog` voor opnieuw starten,
-  `Button`, `useToast`, `RelativeTime` (spec relatieve-tijd) met de exacte tijd als titel. Geen nieuw component.
-- **Plaats:** schermen in `src/web/features/beheer/` (nieuw: `audit-page.tsx`, `job-runs-page.tsx`, `mail-page.tsx`, `queries.ts`),
-  routes `src/web/routes/_app/admin/audit.tsx`, `taken.tsx`, `mail.tsx` met `guard` op de leespermissie en ErrorBoundary. Links op het
-  dashboard (`src/web/features/dashboard/dashboard-page.tsx`), elk alleen met zijn permissie; geen nieuwe sidebar-items.
-- **Staten per scherm:** laden (skelet van `AsyncView`), leeg (`EmptyState`), fout (`Notice` met `ErrorReference`), bezig (knop
-  "Opnieuw starten" uitgeschakeld tijdens de mutatie), gelukt (toast), verouderd (na een retry invalideert de lijst; `NOT_RETRYABLE` toont
-  de fouttekst en ververst de lijst).
-- **Knop "Opnieuw starten"** alleen bij `herstartbaar` en alleen met de retry-permissie (`can()`); daarna `ConfirmDialog`.
-- **Tekst letterlijk** (`src/web/copy/ui.ts`, sleutel `beheer`):
+- **Components** (existing, `node scripts/kit/feiten.mjs componenten`): `PageTitle`, `ListToolbar` (search and filters, spec
+  lijstpagina), `DataTable`, `StatusBadge` for the state, `EmptyState`, `AsyncView`, `Notice`, `ConfirmDialog` for restarting,
+  `Button`, `useToast`, `RelativeTime` (spec relatieve-tijd) with the exact time as title. No new component.
+- **Location:** screens in `src/web/features/beheer/` (new: `audit-page.tsx`, `job-runs-page.tsx`, `mail-page.tsx`, `queries.ts`),
+  routes `src/web/routes/_app/admin/audit.tsx`, `taken.tsx`, `mail.tsx` with `guard` on the read permission and ErrorBoundary. Links on the
+  dashboard (`src/web/features/dashboard/dashboard-page.tsx`), each only with its permission; no new sidebar items.
+- **States per screen:** loading (skeleton of `AsyncView`), empty (`EmptyState`), error (`Notice` with `ErrorReference`), busy (button
+  "Opnieuw starten" disabled during the mutation), success (toast), stale (after a retry the list invalidates; `NOT_RETRYABLE` shows
+  the error text and refreshes the list).
+- **Button "Opnieuw starten"** only with `herstartbaar` and only with the retry permission (`can()`); then `ConfirmDialog`.
+- **Text verbatim** (`src/web/copy/ui.ts`, key `beheer`):
   - dashboard: "Audit log", "Achtergrondtaken", "Mail".
-  - titels: "Audit log", "Achtergrondtaken", "Mail".
-  - zoekveld: audit "Zoek op naam", taken "Zoek op taak", mail "Zoek op naam".
-  - filters: "Actie", "Toestand"; sortering "Nieuwste eerst", "Oudste eerst".
-  - kolommen audit: "Tijd", "Door", "Actie", "Doel", "Details". Actor: naam, "Verwijderd account" of "Systeem". Actie: de sleutel
-    zelf (bijv. `core.account.block`) tot een app eigen labels toevoegt.
-  - kolommen taken: "Taak", "Start", "Einde", "Toestand", "Verwerkt", "Foutcode", "". Toestanden: "Bezig", "Gelukt", "Overgeslagen",
-    "Mislukt", "Vastgelopen"; extra label "Op verzoek" en "Opnieuw starten aangevraagd".
-  - kolommen mail: "Soort", "Account", "Toestand", "Pogingen", "Foutcode", "Aangemaakt", "Verstuurd of mislukt", "". Soorten:
-    `core.invitation` "Uitnodiging", `core.password_reset` "Resetlink", anders de sleutel. Toestanden: "In de wachtrij", "Verstuurd",
+  - titles: "Audit log", "Achtergrondtaken", "Mail".
+  - search field: audit "Zoek op naam", jobs "Zoek op taak", mail "Zoek op naam".
+  - filters: "Actie", "Toestand"; sorting "Nieuwste eerst", "Oudste eerst".
+  - audit columns: "Tijd", "Door", "Actie", "Doel", "Details". Actor: name, "Verwijderd account" or "Systeem". Action: the key
+    itself (e.g. `core.account.block`) until an app adds its own labels.
+  - job columns: "Taak", "Start", "Einde", "Toestand", "Verwerkt", "Foutcode", "". States: "Bezig", "Gelukt", "Overgeslagen",
+    "Mislukt", "Vastgelopen"; extra label "Op verzoek" and "Opnieuw starten aangevraagd".
+  - mail columns: "Soort", "Account", "Toestand", "Pogingen", "Foutcode", "Aangemaakt", "Verstuurd of mislukt", "". Kinds:
+    `core.invitation` "Uitnodiging", `core.password_reset` "Resetlink", otherwise the key. States: "In de wachtrij", "Verstuurd",
     "Mislukt".
-  - leeg: "Nog geen regels." / "Nog geen rondes vastgelegd." / "Nog geen mail."
-  - knop: "Opnieuw starten"; dialoog taak: titel "Taak opnieuw starten?", tekst "De taak {taak} draait bij de volgende ronde van de
-    runner.", bevestigen "Opnieuw starten", annuleren "Annuleren"; dialoog mail: titel "Mail opnieuw versturen?", tekst "Er komt een
-    nieuwe mail in de wachtrij; de mislukte blijft in de lijst.", bevestigen "Opnieuw versturen".
+  - empty: "Nog geen regels." / "Nog geen rondes vastgelegd." / "Nog geen mail."
+  - button: "Opnieuw starten"; job dialog: title "Taak opnieuw starten?", text "De taak {taak} draait bij de volgende ronde van de
+    runner.", confirm "Opnieuw starten", cancel "Annuleren"; mail dialog: title "Mail opnieuw versturen?", text "Er komt een
+    nieuwe mail in de wachtrij; de mislukte blijft in de lijst.", confirm "Opnieuw versturen".
   - toast: "Taak staat klaar om opnieuw te starten." / "Mail staat in de wachtrij."
-- **Focus en toetsenbord:** zoekveld → filters → sortering → tabel → "Meer laden"; de dialoog zet focus op "Annuleren" en geeft hem bij
-  sluiten terug aan de knop (gedrag van `ConfirmDialog`).
+- **Focus and keyboard:** search field → filters → sorting → table → "Meer laden"; the dialog puts focus on "Annuleren" and returns it
+  to the button on close (behavior of `ConfirmDialog`).
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-### Deel A — audit log
+### Part A — audit log
 
-- **beheer/AC-1** — `app.audit_entries` heeft eigenaar `app_definer`, `security_barrier`, `select` alleen voor `app_authenticated` en
-  geen kolom `db_role` of e-mail; index `audit_log_at_idx` bestaat. Toets: `db/tests/beheer.sql` (nieuw)
-- **beheer/AC-2** — Als `user` en als admin zonder MFA geeft `select` op `app.audit_entries` 0 rijen; als admin met MFA alle rijen.
-  Toets: `db/tests/beheer.sql` (nieuw)
-- **beheer/AC-3** — `GET /api/audit-log` geeft `FORBIDDEN` voor `user` en `MFA_REQUIRED` voor een admin zonder MFA. Toets:
-  `test/api/beheer-audit.int.test.ts` (nieuw)
-- **beheer/AC-4** — Een admin met MFA krijgt de regels nieuwste eerst, `BEHEER_PAGE_SIZE` per pagina, en met de cursor de volgende
-  pagina zonder dubbele of ontbrekende regel, ook bij gelijke `at`. Toets: `test/api/beheer-audit.int.test.ts` (nieuw)
-- **beheer/AC-5** — Een regel van een verwijderd account toont `actor.soort = 'verwijderd'` en `doelVerwijderd = true`; een regel met
-  `actor_id` null toont `actor.soort = 'systeem'`. Toets: `test/api/beheer-audit.int.test.ts` (nieuw)
-- **beheer/AC-6** — Het antwoord bevat geen e-mailadres van actor of doel (getoetst met een account waarvan naam en e-mail verschillen).
-  Toets: `test/api/beheer-audit.int.test.ts` (nieuw)
-- **beheer/AC-7** — Filter `actie` en zoeken `q` op naam beperken de regels; een onbekende actie of extra queryveld geeft `VALIDATION`.
-  Toets: `test/api/beheer-audit.int.test.ts` (nieuw)
-- **beheer/AC-47** — `CORE_AUDIT_ACTIONS` is gelijk aan de verzameling auditacties die de definer-functies in de database schrijven: de
-  literals in `pg_proc.prosrc` van schema `app` met precies drie segmenten (`core.<onderwerp>.<actie>`, patroon
-  `'core\.[a-z_]+\.[a-z_]+'`); de mailsoorten `core.invitation` en `core.password_reset` hebben er twee en vallen erbuiten, zodat het filter `actie` geen bestaande core-actie weigert. Toets: `test/api/beheer-audit.int.test.ts` (nieuw)
-- **beheer/AC-8** — `audit-log:read` is alleen voor `admin` (test per verboden rol). Toets: `src/shared/permissions.test.ts`
-- **beheer/AC-9** — `/admin/audit` toont de tabel met de kolommen en teksten uit "Hergebruik en UX", zonder axe-fouten op 375 en
-  1280 px; een `user` komt niet op het scherm. Toets: `e2e/beheer-audit.spec.ts` (nieuw)
-- **beheer/AC-10** — Het dashboard toont de link "Audit log" alleen met `audit-log:read`. Toets: `src/web/features/dashboard/dashboard-page.test.tsx` (nieuw)
+- **beheer/AC-1** — `app.audit_entries` has owner `app_definer`, `security_barrier`, `select` only for `app_authenticated` and
+  no column `db_role` or email; index `audit_log_at_idx` exists. Test: `db/tests/beheer.sql` (new)
+- **beheer/AC-2** — As `user` and as admin without MFA `select` on `app.audit_entries` gives 0 rows; as admin with MFA all rows.
+  Test: `db/tests/beheer.sql` (new)
+- **beheer/AC-3** — `GET /api/audit-log` gives `FORBIDDEN` for `user` and `MFA_REQUIRED` for an admin without MFA. Test:
+  `test/api/beheer-audit.int.test.ts` (new)
+- **beheer/AC-4** — An admin with MFA gets the entries newest first, `BEHEER_PAGE_SIZE` per page, and with the cursor the next
+  page without a duplicate or missing entry, also with equal `at`. Test: `test/api/beheer-audit.int.test.ts` (new)
+- **beheer/AC-5** — An entry of a deleted account shows `actor.soort = 'verwijderd'` and `doelVerwijderd = true`; an entry with
+  `actor_id` null shows `actor.soort = 'systeem'`. Test: `test/api/beheer-audit.int.test.ts` (new)
+- **beheer/AC-6** — The response contains no email address of actor or target (tested with an account whose name and email differ).
+  Test: `test/api/beheer-audit.int.test.ts` (new)
+- **beheer/AC-7** — Filter `actie` and search `q` on name narrow the entries; an unknown action or extra query field gives `VALIDATION`.
+  Test: `test/api/beheer-audit.int.test.ts` (new)
+- **beheer/AC-47** — `CORE_AUDIT_ACTIONS` equals the set of audit actions that the definer functions write in the database: the
+  literals in `pg_proc.prosrc` of schema `app` with exactly three segments (`core.<onderwerp>.<actie>`, pattern
+  `'core\.[a-z_]+\.[a-z_]+'`); the mail kinds `core.invitation` and `core.password_reset` have two and fall outside it, so that the filter `actie` refuses no existing core action. Test: `test/api/beheer-audit.int.test.ts` (new)
+- **beheer/AC-8** — `audit-log:read` is only for `admin` (test per forbidden role). Test: `src/shared/permissions.test.ts`
+- **beheer/AC-9** — `/admin/audit` shows the table with the columns and texts from "Reuse and UX", without axe errors at 375 and
+  1280 px; a `user` does not reach the screen. Test: `e2e/beheer-audit.spec.ts` (new)
+- **beheer/AC-10** — The dashboard shows the link "Audit log" only with `audit-log:read`. Test: `src/web/features/dashboard/dashboard-page.test.tsx` (new)
 
-### Deel B — taakrondes
+### Part B — job runs
 
-- **beheer/AC-11** — `app.job_runs` heeft RLS aan en geforceerd, precies de vier policies `job_runs_definer_*` `to app_definer`, de
-  kolomgrants uit deel B en geen grant of policy voor `app_authenticated`, `app_jobs`, `api_user` of `auth_service`. Toets: `db/tests/job_runs.sql` (nieuw)
-- **beheer/AC-12** — `app.retention` heeft de rij voor `app.job_runs` (30 dagen, opruimer `app`); `app.purge_expired` verwijdert een
-  ronde ouder dan 30 dagen en laat een jongere staan, ook als `app_definer` direct `delete` probeert. Toets: `db/tests/job_runs.sql` (nieuw)
-- **beheer/AC-13** — De CHECK's weigeren: `outcome` zonder `ended_at`, `error_class` bij `succeeded`, een `error_class` met spatie of
-  meer dan 70 tekens, `stuck_after_seconds` 59, `retry_taken_at` zonder `retry_requested_at`. Toets: `db/tests/job_runs.sql` (nieuw)
-- **beheer/AC-14** — `start_job_run`, `finish_job_run`, `pending_job_retries`, `take_job_retry` zijn klasse `job` (alleen `app_jobs`);
-  `request_job_retry` is klasse `client`. Toets: `db/tests/functies.sql`
-- **beheer/AC-15** — `app.request_job_retry` als `user` of admin zonder MFA geeft 42501 en verandert niets; als admin met MFA op een
-  `failed`-ronde zet hij `retry_requested_at` en schrijft precies één auditregel `core.job.retry` met doeltype `job_run`. Toets: `db/tests/job_runs.sql` (nieuw)
-- **beheer/AC-16** — `app.request_job_retry` geeft `NOT_RETRYABLE` voor een `succeeded`-ronde, een `skipped`-ronde, een lopende ronde
-  binnen haar drempel en een ronde met een open verzoek; `NOT_FOUND` voor een onbekend id; telkens zonder auditregel. Toets: `db/tests/job_runs.sql` (nieuw)
-- **beheer/AC-17** — Een ronde zonder einde met `started_at` ouder dan `stuck_after_seconds` heeft in `app.job_run_entries` `state = 'stuck'`
-  en `retryable = true`. Toets: `db/tests/job_runs.sql` (nieuw)
-- **beheer/AC-18** — Een ronde die langer duurt dan `JOB_RUN_RECORD_AFTER_SECONDS` heeft tijdens het lopen een rij zonder einde en na
-  afloop één rij met uitkomst, aantallen en `ended_at`. Toets: `test/jobs/job-runs.int.test.ts` (nieuw)
-- **beheer/AC-19** — Een korte ronde zonder werk (taak geeft `processed: 0`) en een korte overgeslagen ronde schrijven geen rij; een
-  korte ronde met `processed > 0` schrijft één rij `succeeded`; een verzoekronde waarin de taak zelf geen batch draait, krijgt
-  `batches_run = 0` (het oppakken van het verzoek telt niet als batch). Toets: `test/jobs/job-runs.int.test.ts` (nieuw)
-- **beheer/AC-20** — Een ronde die gooit, schrijft één rij `failed` met `error_class` gelijk aan `errorClass(error)` en zonder de
-  melding van de fout; een fout met klassenaam `_a` of van 80 tekens geeft `Error` (met behoud van `:SQLSTATE`) en een afgesloten rij. Toets: `test/jobs/job-runs.int.test.ts` (nieuw)
-- **beheer/AC-21** — Faalt het vastleggen (functie gooit), dan loopt de ronde gewoon af en logt de runner alleen `record_failed` met de
-  foutklasse; eindigt een ronde terwijl de startrij nog geschreven wordt (nep-tijd rond `recordAfterSeconds`), dan is er precies één
-  afgesloten rij. Toets: `src/core/api/jobs/runner.test.ts`
-- **beheer/AC-22** — Na een verzoek begint de taak binnen `retryPollSeconds` plus de duur van één ronde een nieuwe ronde met
-  `requested = true`, ook als haar interval veel langer is; `retry_taken_at` is gezet. Toets: `test/jobs/job-runs.int.test.ts` (nieuw)
-- **beheer/AC-23** — Twee runners (twee pools als `app_jobs`) met één open verzoek: precies één verzoekronde, en geen batch van de taak
-  loopt in beide tegelijk. Toets: `test/jobs/job-runs.int.test.ts` (nieuw)
-- **beheer/AC-24** — `validateJobs` weigert een `stuckAfterSeconds` buiten 60–86400 en een taaknaam buiten de naamvorm. Toets: `src/core/api/jobs/runner.test.ts`
-- **beheer/AC-25** — `GET /api/job-runs` geeft `FORBIDDEN` voor `user` en `MFA_REQUIRED` voor een admin zonder MFA; een admin met MFA
-  krijgt de rondes nieuwste eerst met cursor, filter `toestand` en zoeken op taaknaam. Toets: `test/api/beheer-taken.int.test.ts` (nieuw)
-- **beheer/AC-26** — `POST /api/job-runs/:id/retry` volgt de tabel met gecombineerde fouten (de eerste zeven regels; de regel
-  `ALREADY_ACTIVE` geldt alleen voor mail) en geeft bij een `RATE_LIMITED` en `VALIDATION` geen verzoek en geen auditregel. Toets: `test/api/beheer-taken.int.test.ts` (nieuw)
-- **beheer/AC-27** — `:id` gelijk aan `0`, `-1`, `1e3`, `01`, `9223372036854775808` of `..%2F..%2Fx` geeft `VALIDATION`. Toets: `src/shared/contracts/beheer.test.ts` (nieuw)
-- **beheer/AC-28** — `job-runs:read` en `job-runs:retry` zijn alleen voor `admin` (test per verboden rol). Toets: `src/shared/permissions.test.ts`
-- **beheer/AC-29** — `/admin/taken` toont toestand, "Op verzoek" en "Opnieuw starten aangevraagd"; "Opnieuw starten" staat alleen bij
-  een herstartbare ronde, vraagt bevestiging en toont daarna de toast; geen axe-fouten op 375 en 1280 px. Toets: `e2e/beheer-taken.spec.ts` (nieuw)
-- **beheer/AC-30** — Het antwoord van `GET /api/job-runs` bevat geen veld buiten `jobRun` (geen payload, geen `job_key`). Toets: `test/api/beheer-taken.int.test.ts` (nieuw)
+- **beheer/AC-11** — `app.job_runs` has RLS enabled and forced, exactly the four policies `job_runs_definer_*` `to app_definer`, the
+  column grants from part B and no grant or policy for `app_authenticated`, `app_jobs`, `api_user` or `auth_service`. Test: `db/tests/job_runs.sql` (new)
+- **beheer/AC-12** — `app.retention` has the row for `app.job_runs` (30 days, purger `app`); `app.purge_expired` deletes a
+  run older than 30 days and leaves a younger one, also when `app_definer` tries `delete` directly. Test: `db/tests/job_runs.sql` (new)
+- **beheer/AC-13** — The CHECKs refuse: `outcome` without `ended_at`, `error_class` with `succeeded`, an `error_class` with a space or
+  more than 70 characters, `stuck_after_seconds` 59, `retry_taken_at` without `retry_requested_at`. Test: `db/tests/job_runs.sql` (new)
+- **beheer/AC-14** — `start_job_run`, `finish_job_run`, `pending_job_retries`, `take_job_retry` are class `job` (only `app_jobs`);
+  `request_job_retry` is class `client`. Test: `db/tests/functies.sql`
+- **beheer/AC-15** — `app.request_job_retry` as `user` or admin without MFA gives 42501 and changes nothing; as admin with MFA on a
+  `failed` run it sets `retry_requested_at` and writes exactly one audit entry `core.job.retry` with target type `job_run`. Test: `db/tests/job_runs.sql` (new)
+- **beheer/AC-16** — `app.request_job_retry` gives `NOT_RETRYABLE` for a `succeeded` run, a `skipped` run, a running run
+  within its threshold and a run with an open request; `NOT_FOUND` for an unknown id; each time without an audit entry. Test: `db/tests/job_runs.sql` (new)
+- **beheer/AC-17** — A run without an end with `started_at` older than `stuck_after_seconds` has `state = 'stuck'` in `app.job_run_entries`
+  and `retryable = true`. Test: `db/tests/job_runs.sql` (new)
+- **beheer/AC-18** — A run that takes longer than `JOB_RUN_RECORD_AFTER_SECONDS` has a row without an end while running and after
+  completion one row with outcome, counts and `ended_at`. Test: `test/jobs/job-runs.int.test.ts` (new)
+- **beheer/AC-19** — A short run without work (job returns `processed: 0`) and a short skipped run write no row; a
+  short run with `processed > 0` writes one row `succeeded`; a request run in which the job itself runs no batch gets
+  `batches_run = 0` (picking up the request does not count as a batch). Test: `test/jobs/job-runs.int.test.ts` (new)
+- **beheer/AC-20** — A run that throws writes one row `failed` with `error_class` equal to `errorClass(error)` and without the
+  message of the error; an error with class name `_a` or of 80 characters gives `Error` (keeping `:SQLSTATE`) and a closed row. Test: `test/jobs/job-runs.int.test.ts` (new)
+- **beheer/AC-21** — If recording fails (function throws), the run just completes and the runner only logs `record_failed` with the
+  error class; if a run ends while the start row is still being written (fake time around `recordAfterSeconds`), there is exactly one
+  closed row. Test: `src/core/api/jobs/runner.test.ts`
+- **beheer/AC-22** — After a request the job starts a new run with `requested = true` within `retryPollSeconds` plus the duration of one run,
+  even if its interval is much longer; `retry_taken_at` is set. Test: `test/jobs/job-runs.int.test.ts` (new)
+- **beheer/AC-23** — Two runners (two pools as `app_jobs`) with one open request: exactly one request run, and no batch of the job
+  runs in both at the same time. Test: `test/jobs/job-runs.int.test.ts` (new)
+- **beheer/AC-24** — `validateJobs` refuses a `stuckAfterSeconds` outside 60–86400 and a job name outside the name shape. Test: `src/core/api/jobs/runner.test.ts`
+- **beheer/AC-25** — `GET /api/job-runs` gives `FORBIDDEN` for `user` and `MFA_REQUIRED` for an admin without MFA; an admin with MFA
+  gets the runs newest first with cursor, filter `toestand` and search on job name. Test: `test/api/beheer-taken.int.test.ts` (new)
+- **beheer/AC-26** — `POST /api/job-runs/:id/retry` follows the table of combined errors (the first seven rows; the row
+  `ALREADY_ACTIVE` only applies to mail) and on a `RATE_LIMITED` and `VALIDATION` gives no request and no audit entry. Test: `test/api/beheer-taken.int.test.ts` (new)
+- **beheer/AC-27** — `:id` equal to `0`, `-1`, `1e3`, `01`, `9223372036854775808` or `..%2F..%2Fx` gives `VALIDATION`. Test: `src/shared/contracts/beheer.test.ts` (new)
+- **beheer/AC-28** — `job-runs:read` and `job-runs:retry` are only for `admin` (test per forbidden role). Test: `src/shared/permissions.test.ts`
+- **beheer/AC-29** — `/admin/taken` shows state, "Op verzoek" and "Opnieuw starten aangevraagd"; "Opnieuw starten" only appears on
+  a restartable run, asks for confirmation and then shows the toast; no axe errors at 375 and 1280 px. Test: `e2e/beheer-taken.spec.ts` (new)
+- **beheer/AC-30** — The response of `GET /api/job-runs` contains no field outside `jobRun` (no payload, no `job_key`). Test: `test/api/beheer-taken.int.test.ts` (new)
 
-### Deel C — mail-outbox
+### Part C — mail outbox
 
-- **beheer/AC-31** — `app.mail_entries` heeft eigenaar `app_definer`, `security_barrier`, `select` alleen voor `app_authenticated` en
-  geen kolom `recipient` of `locked_until`; er is geen nieuwe policy op `app.mail_outbox`. Toets: `db/tests/beheer.sql` (nieuw)
-- **beheer/AC-32** — Als `user` en als admin zonder MFA geeft `app.mail_entries` 0 rijen. Toets: `db/tests/beheer.sql` (nieuw)
-- **beheer/AC-33** — `app.retry_mail` is klasse `client`. Toets: `db/tests/functies.sql`
-- **beheer/AC-34** — `app.retry_mail` als `user` of admin zonder MFA geeft 42501 en verandert niets. Toets: `db/tests/mail_outbox.sql`
-- **beheer/AC-35** — Op een mislukte uitnodiging van een uitgenodigd account maakt `app.retry_mail` precies één nieuwe rij (zelfde soort
-  en gebruiker, `attempts = 0`), laat de oude rij ongewijzigd en schrijft één auditregel `core.mail.retry` met doeltype `account`.
-  Toets: `db/tests/mail_outbox.sql`
-- **beheer/AC-36** — `app.retry_mail` geeft `NOT_RETRYABLE` voor een verstuurde rij, een wachtende rij, een mislukte rij met een
-  nieuwere rij voor dezelfde gebruiker en soort, een mislukte rij naast een oudere wachtende rij voor dezelfde gebruiker en soort, en
-  een rij met een app-soort; telkens zonder nieuwe rij of auditregel. Toets: `db/tests/mail_outbox.sql`
-- **beheer/AC-37** — `app.retry_mail` geeft de statuscodes uit deel C stap 4 voor beide soorten (uitnodiging aan een actief, geblokkeerd
-  of gedeactiveerd account; resetlink aan een uitgenodigd, geblokkeerd of gedeactiveerd account), zonder nieuwe rij. Toets: `db/tests/mail_outbox.sql`
-- **beheer/AC-38** — Twee gelijktijdige `app.retry_mail` op dezelfde rij: één slaagt, de ander geeft `NOT_RETRYABLE`. Een `app.retry_mail`
-  gelijktijdig met een herinvite voor hetzelfde account: herinvite eerst → de herstart geeft `NOT_RETRYABLE`; herstart eerst → beide
-  slagen (de herinvite verzet via de dedup alleen `send_after`). In alle gevallen is er daarna precies één open rij. Toets: `test/api/beheer-mail.int.test.ts` (nieuw)
-- **beheer/AC-39** — Na een retry verstuurt de worker één mail met een nieuwe link; de oude link werkt niet. Toets: `test/api/beheer-mail.int.test.ts` (nieuw)
-- **beheer/AC-40** — `GET /api/mail-outbox` geeft `FORBIDDEN` voor `user` en `MFA_REQUIRED` voor een admin zonder MFA; een admin met
-  MFA krijgt de rijen nieuwste eerst met cursor, filter `toestand` en zoeken op accountnaam. Toets: `test/api/beheer-mail.int.test.ts` (nieuw)
-- **beheer/AC-41** — Het antwoord van `GET /api/mail-outbox` bevat geen adres, link, token of SMTP-tekst, ook niet voor een wachtende rij
-  met `recipient`: geen veld buiten `mailEntry`, en de JSON bevat het adres van de ontvanger nergens. Toets: `test/api/beheer-mail.int.test.ts` (nieuw)
-- **beheer/AC-42** — `POST /api/mail-outbox/:id/retry` volgt de tabel met gecombineerde fouten (alle acht regels) en maakt bij een
-  fout geen rij en geen auditregel. Toets: `test/api/beheer-mail.int.test.ts` (nieuw)
-- **beheer/AC-43** — `mail-outbox:read` en `mail-outbox:retry` zijn alleen voor `admin` (test per verboden rol). Toets: `src/shared/permissions.test.ts`
-- **beheer/AC-44** — `/admin/mail` toont soort, account, toestand, pogingen en foutcode met de teksten uit "Hergebruik en UX";
-  "Opnieuw starten" staat alleen bij een herstartbare rij en zet na bevestigen een nieuwe rij "In de wachtrij" bovenaan; geen
-  axe-fouten op 375 en 1280 px. Toets: `e2e/beheer-mail.spec.ts` (nieuw)
-- **beheer/AC-45** — `NOT_RETRYABLE` heeft een tekst in `src/web/copy/errors.ts` en status 409. Toets: `src/shared/errors.test.ts`
-- **beheer/AC-46** — De securitysuite kent de vijf nieuwe routes (klasse `beheer`, admin met MFA) en de vijf permissies in
-  `PERMISSIE_ORACLE`. Toets: `test/security/routes.int.test.ts`
+- **beheer/AC-31** — `app.mail_entries` has owner `app_definer`, `security_barrier`, `select` only for `app_authenticated` and
+  no column `recipient` or `locked_until`; there is no new policy on `app.mail_outbox`. Test: `db/tests/beheer.sql` (new)
+- **beheer/AC-32** — As `user` and as admin without MFA `app.mail_entries` gives 0 rows. Test: `db/tests/beheer.sql` (new)
+- **beheer/AC-33** — `app.retry_mail` is class `client`. Test: `db/tests/functies.sql`
+- **beheer/AC-34** — `app.retry_mail` as `user` or admin without MFA gives 42501 and changes nothing. Test: `db/tests/mail_outbox.sql`
+- **beheer/AC-35** — On a failed invitation of an invited account `app.retry_mail` creates exactly one new row (same kind
+  and user, `attempts = 0`), leaves the old row unchanged and writes one audit entry `core.mail.retry` with target type `account`.
+  Test: `db/tests/mail_outbox.sql`
+- **beheer/AC-36** — `app.retry_mail` gives `NOT_RETRYABLE` for a sent row, a waiting row, a failed row with a
+  newer row for the same user and kind, a failed row next to an older waiting row for the same user and kind, and
+  a row with an app kind; each time without a new row or audit entry. Test: `db/tests/mail_outbox.sql`
+- **beheer/AC-37** — `app.retry_mail` gives the status codes from part C step 4 for both kinds (invitation to an active, blocked
+  or deactivated account; reset link to an invited, blocked or deactivated account), without a new row. Test: `db/tests/mail_outbox.sql`
+- **beheer/AC-38** — Two concurrent `app.retry_mail` on the same row: one succeeds, the other gives `NOT_RETRYABLE`. An `app.retry_mail`
+  concurrent with a re-invite for the same account: re-invite first → the restart gives `NOT_RETRYABLE`; restart first → both
+  succeed (the re-invite only moves `send_after` via the dedup). In all cases there is exactly one open row afterwards. Test: `test/api/beheer-mail.int.test.ts` (new)
+- **beheer/AC-39** — After a retry the worker sends one mail with a new link; the old link does not work. Test: `test/api/beheer-mail.int.test.ts` (new)
+- **beheer/AC-40** — `GET /api/mail-outbox` gives `FORBIDDEN` for `user` and `MFA_REQUIRED` for an admin without MFA; an admin with
+  MFA gets the rows newest first with cursor, filter `toestand` and search on account name. Test: `test/api/beheer-mail.int.test.ts` (new)
+- **beheer/AC-41** — The response of `GET /api/mail-outbox` contains no address, link, token or SMTP text, not even for a waiting row
+  with `recipient`: no field outside `mailEntry`, and the JSON contains the address of the recipient nowhere. Test: `test/api/beheer-mail.int.test.ts` (new)
+- **beheer/AC-42** — `POST /api/mail-outbox/:id/retry` follows the table of combined errors (all eight rows) and on an
+  error creates no row and no audit entry. Test: `test/api/beheer-mail.int.test.ts` (new)
+- **beheer/AC-43** — `mail-outbox:read` and `mail-outbox:retry` are only for `admin` (test per forbidden role). Test: `src/shared/permissions.test.ts`
+- **beheer/AC-44** — `/admin/mail` shows kind, account, state, attempts and error code with the texts from "Reuse and UX";
+  "Opnieuw starten" only appears on a restartable row and after confirmation puts a new row "In de wachtrij" at the top; no
+  axe errors at 375 and 1280 px. Test: `e2e/beheer-mail.spec.ts` (new)
+- **beheer/AC-45** — `NOT_RETRYABLE` has a text in `src/web/copy/errors.ts` and status 409. Test: `src/shared/errors.test.ts`
+- **beheer/AC-46** — The security suite knows the five new routes (class `beheer`, admin with MFA) and the five permissions in
+  `PERMISSIE_ORACLE`. Test: `test/security/routes.int.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behavior | Error code |
 |---|---|---|
-| API-proces valt weg midden in een lange ronde | de rij blijft zonder einde en wordt na `stuck_after_seconds` "Vastgelopen"; opnieuw starten mag | — |
-| Ronde hangt in een levend proces (belofte lost nooit op) | idem; een verzoek blijft open tot de lus van die taak weer vrij is (de runner start geen tweede ronde naast een hangende) | — |
-| Verzoek voor een taak die geen instantie meer kent (app-taak verwijderd) | verzoek blijft open, toont "Opnieuw starten aangevraagd"; verdwijnt met de termijn | — |
-| Twee admins vragen tegelijk een herstart van dezelfde ronde | rijlock: één slaagt, de ander `NOT_RETRYABLE` | `NOT_RETRYABLE` |
-| Retry van een mislukte mail terwijl het account intussen geblokkeerd is | geen rij | `ACCOUNT_BLOCKED` |
-| Retry van een mislukte mail van een account zonder rol (aanvaard gat, ADR 0051 punt 9) | geen rij, geen auditregel | `NOT_FOUND` |
-| Account verwijderd na een mislukte mail | de rijen verdwijnen mee (`on delete cascade`); de auditregels blijven met het oude ID en tonen "Verwijderd account" | — |
-| Admin verliest MFA tijdens het scherm | volgende aanroep `MFA_REQUIRED` | `MFA_REQUIRED` |
-| `q` met `%` of `_` | letterlijk gezocht (`containsPattern`) | — |
-| Taak geeft geen aantal (`run` geeft `void`) | `processed` null, tonen als "—"; vastleggen op `batches_run` | — |
+| API process drops out in the middle of a long run | the row stays without an end and becomes "Vastgelopen" after `stuck_after_seconds`; restarting is allowed | — |
+| Run hangs in a live process (promise never resolves) | same; a request stays open until the loop of that job is free again (the runner starts no second run next to a hanging one) | — |
+| Request for a job that no instance knows any more (app job removed) | request stays open, shows "Opnieuw starten aangevraagd"; disappears with the retention period | — |
+| Two admins request a restart of the same run at the same time | row lock: one succeeds, the other `NOT_RETRYABLE` | `NOT_RETRYABLE` |
+| Retry of a failed mail while the account has been blocked in the meantime | no row | `ACCOUNT_BLOCKED` |
+| Retry of a failed mail of an account without a role (accepted gap, ADR 0051 point 9) | no row, no audit entry | `NOT_FOUND` |
+| Account deleted after a failed mail | the rows disappear with it (`on delete cascade`); the audit entries stay with the old ID and show "Verwijderd account" | — |
+| Admin loses MFA while on the screen | next call `MFA_REQUIRED` | `MFA_REQUIRED` |
+| `q` with `%` or `_` | searched literally (`containsPattern`) | — |
+| Job gives no count (`run` returns `void`) | `processed` null, shown as "—"; recording on `batches_run` | — |
 
-## Raakt ook
+## Also affects
 
-- **Checks:** `check:migrations`, `check:secdef` (nieuwe definer-functies en views), `pnpm test:db` met policies, `db/tests/functies.sql`,
-  `db/tests/invarianten.sql` (retentierij), `db/tests/schrijfbaarheid.sql` (insert- en deletepad van `app.job_runs` door `app_definer`).
-- **Security:** `test/security/resources.ts` (vijf routes in `routeClassificatie`; geen resource met eigenaar per rij) en
-  `test/security/fixtures.ts` (`PERMISSIE_ORACLE`); test per verboden rol in `src/shared/permissions.test.ts` (R-TEST-03).
-- **Core (beschermd, akkoord van de eigenaar in de PR van deel B):** `src/core/api/jobs/{runner,lock,core-jobs}.ts`,
+- **Checks:** `check:migrations`, `check:secdef` (new definer functions and views), `pnpm test:db` with policies, `db/tests/functies.sql`,
+  `db/tests/invarianten.sql` (retention row), `db/tests/schrijfbaarheid.sql` (insert and delete path of `app.job_runs` by `app_definer`).
+- **Security:** `test/security/resources.ts` (five routes in `routeClassificatie`; no resource with an owner per row) and
+  `test/security/fixtures.ts` (`PERMISSIE_ORACLE`); test per forbidden role in `src/shared/permissions.test.ts` (R-TEST-03).
+- **Core (protected, approval of the owner in the PR of part B):** `src/core/api/jobs/{runner,lock,core-jobs}.ts`,
   `src/core/shared/limits.ts` (`JOB_RUN_STUCK_SECONDS`, `JOB_RUN_RECORD_AFTER_SECONDS`, `JOB_RETRY_POLL_SECONDS`),
-  `src/core/shared/audit.ts` (`CORE_AUDIT_ACTIONS`, deel A); `core.purge` haalt zijn aantal uit de bestaande teruggave van `purgeAppTables` (`src/core/api/db/purge-app.ts:16`).
-- **ADR's:** ADR 0051 punt 1 ("core gebruikt alleen doeltype `account`") krijgt in de PR van deel B een Herzien-regel naar ADR 0115
-  punt 5 voor doeltype `job_run` (besluit OV-6).
-- **Docs:** `docs/operations/achtergrondtaken.md` (vastleggen, vastgelopen, opnieuw starten), `docs/operations/mail-outbox.md` (komt met mail-outbox deel B)
-  (deel C: herstel via `/admin/mail`), `docs/gouden-pad.md` alleen als de vorm afwijkt; het verwerkingsregister-sjabloon noemt
-  `app.job_runs` (30 dagen).
-- **Mail-outbox deel B:** `CORE_JOB_KEYS.mail = 3` staat daar; deze spec neemt 4. Wordt mail-outbox B later gebouwd dan deel B hiervan,
-  dan houdt deel B nummer 3 vrij.
+  `src/core/shared/audit.ts` (`CORE_AUDIT_ACTIONS`, part A); `core.purge` takes its count from the existing return value of `purgeAppTables` (`src/core/api/db/purge-app.ts:16`).
+- **ADRs:** ADR 0051 point 1 ("core only uses target type `account`") gets a Revised line in the PR of part B pointing to ADR 0115
+  point 5 for target type `job_run` (decision OV-6).
+- **Docs:** `docs/operations/achtergrondtaken.md` (recording, stuck, restarting), `docs/operations/mail-outbox.md` (comes with mail-outbox part B)
+  (part C: recovery via `/admin/mail`), `docs/gouden-pad.md` only if the shape differs; the processing register template names
+  `app.job_runs` (30 days).
+- **Mail-outbox part B:** `CORE_JOB_KEYS.mail = 3` is set there; this spec takes 4. If mail-outbox B is built later than part B of this spec,
+  part B keeps number 3 free.
 
-## Buiten scope
+## Out of scope
 
-- Applicatielogs van API en runner (ADR 0115 punt 6).
-- Export van de audit log (ADR 0115 punt 1, ADR 0051 punt 8).
-- Een detailscherm per regel; labels per auditactie (een app kan ze later toevoegen).
-- Opnieuw starten van een app-mailsoort (eigen definer-functie per app-soort, ADR 0050 punt 4).
-- Een taak afbreken of uitzetten vanuit het scherm.
-- Opname in de core-module (ST-17).
+- Application logs of API and runner (ADR 0115 point 6).
+- Export of the audit log (ADR 0115 point 1, ADR 0051 point 8).
+- A detail screen per entry; labels per audit action (an app can add them later).
+- Restarting an app mail kind (own definer function per app kind, ADR 0050 point 4).
+- Aborting or switching off a job from the screen.
+- Inclusion in the core module (ST-17).
 
-## Testplan
+## Test plan
 
-- Per deel eerst de tester (pgTAP, integratie, e2e, stub met definitieve signaturen voor `src/shared/contracts/beheer.ts` en de nieuwe
-  runner-opties), dan de developer.
-- Bewijs per deel-PR: `pnpm gate:fast`, `pnpm test:db`, `pnpm ui:check`; deel B ook `src/core/api/jobs/runner.test.ts` met nep-tijd voor
-  de drempels.
-- Prestatie (deel A en C): `explain` in de PR-beschrijving van de eerste pagina en een cursorpagina op 100.000 rijen gebruikt
-  `audit_log_at_idx` respectievelijk `mail_outbox_created_idx` (geen seq scan).
+- Per part first the tester (pgTAP, integration, e2e, stub with final signatures for `src/shared/contracts/beheer.ts` and the new
+  runner options), then the developer.
+- Evidence per part PR: `pnpm gate:fast`, `pnpm test:db`, `pnpm ui:check`; part B also `src/core/api/jobs/runner.test.ts` with fake time for
+  the thresholds.
+- Performance (parts A and C): `explain` in the PR description of the first page and a cursor page on 100.000 rows uses
+  `audit_log_at_idx` and `mail_outbox_created_idx` respectively (no seq scan).
 
-## Open vragen
+## Open questions
 
-De eigenaar liet op 2026-11-30 de keuze bij OV-1 tot en met OV-4 aan de hoofdsessie ("de meest geschikte optie voor de template,
-ook als het meerwerk is; kwalitatief sterk en performant"). De besluiten hieronder volgen dat; de eigenaarmerge is het besluit.
+On 2026-11-30 the owner left the choice for OV-1 through OV-4 to the main session ("the most suitable option for the template,
+even if it is extra work; strong in quality and performant"). The decisions below follow that; the owner merge is the decision.
 
-- **OV-1 ✅ besloten** — Wat is "vastgelopen"? Taak: uitkomst `failed`, of geen einde na `stuck_after_seconds` (per taak instelbaar,
-  standaard 900 s), vastgelegd per ronde zodat een lange app-taak geen valse melding geeft. Mail: `failed_at` gezet, core-soort en geen
-  nieuwere rij voor dezelfde gebruiker en soort. Niet gekozen: één vaste drempel voor alle taken (te kort voor lange app-taken of te
-  lang voor de mailtaak), of alleen `failed` (een weggevallen proces laat dan een ronde voor altijd "bezig").
-- **OV-2 ✅ besloten** — Welke rondes en hoe lang? Rondes met werk of een fout, plus elke ronde die langer loopt dan 10 s of op verzoek
-  begon; bewaartermijn 30 dagen (gelijk aan de mail-outbox). Een korte lege of overgeslagen ronde schrijft niets: de mailtaak (elke 5 s
-  per instantie) zou anders ~17.000 rijen per dag per instantie geven zonder informatie. De startrij na 10 s is nodig om een hangende
-  ronde te kunnen zien. Niet gekozen: alle rondes (veel schrijfwerk en ruis), alleen fouten (geen bewijs dat een taak liep).
-- **OV-3 ✅ besloten** — Rate limit van opnieuw starten: categorie `duur` (`RATE_LIMITS.duur`, `src/shared/limits.ts:18`, 10 per
-  minuut), gelijk aan uitnodigen en resetlink; lezen valt onder `lezen`. Een dubbele mail of ronde voorkomt de database (rijlock, open
-  verzoek), niet de rate limit. Niet gekozen: `schrijven` (60 per minuut is ruim voor een actie die mail of werk veroorzaakt).
-- **OV-4 ✅ besloten** — De bestaande policy `audit_log_select_admin` blijft. Hij geeft hetzelfde als de view (`app.is_mfa_admin()`,
-  alleen ID's), ADR 0051 punt 5 noemt hem "exact", en weghalen wijzigt de gebouwde AC's audit/AC-5 (`db/tests/audit_log.sql:155`,
-  `:173`) en rollenregister/AC-4 (`test/auth/roles-routes.int.test.ts:279`) zonder winst. ADR 0115 punt 2 geldt zo voor de nieuwe
-  bronnen (`app.job_runs`) en voor `app.mail_outbox`, die geen policy voor `app_authenticated` heeft. Niet gekozen: weghalen (dan ook
-  een herziening van ADR 0051 punt 5 en twee gebouwde specs).
-- **OV-5** — Opnieuw starten van een app-mailsoort? Aanbeveling: niet in de template; de rij toont geen knop (`NOT_RETRYABLE` via de
-  API). Een app-soort heeft een eigen definer-functie met eigen actorcontrole (ADR 0050 punt 4); een app die herstart wil, breidt
-  `app.retry_mail` in een eigen migratie uit.
-- **OV-6** — Doeltype van de auditregel bij een taakherstart. Aanbeveling: `job_run` met het ronde-ID; ADR 0051 punt 1 beperkt core tot
-  `account`, maar ADR 0115 punt 5 eist een auditregel per herstart en een taakronde is geen account. De PR van deel B zet de
-  Herzien-regel in ADR 0051.
-- **OV-7** — Een herstart van een mislukte uitnodiging naast "Opnieuw uitnodigen" in de accountlijst? Aanbeveling: beide houden.
-  "Opnieuw uitnodigen" maakt oude links direct ongeldig; de herstart in `/admin/mail` maakt alleen een nieuwe rij (de worker wist de oude
-  tokens bij verzenden) en werkt ook voor de resetlink.
+- **OV-1 ✅ decided** — What is "stuck"? Job: outcome `failed`, or no end after `stuck_after_seconds` (configurable per job,
+  default 900 s), recorded per run so that a long app job gives no false alarm. Mail: `failed_at` set, core kind and no
+  newer row for the same user and kind. Not chosen: one fixed threshold for all jobs (too short for long app jobs or too
+  long for the mail job), or only `failed` (a process that dropped out then leaves a run "running" forever).
+- **OV-2 ✅ decided** — Which runs and for how long? Runs with work or an error, plus every run that takes longer than 10 s or started
+  on request; retention period 30 days (equal to the mail outbox). A short empty or skipped run writes nothing: the mail job (every 5 s
+  per instance) would otherwise give ~17.000 rows per day per instance without information. The start row after 10 s is needed to be able to see a hanging
+  run. Not chosen: all runs (a lot of writing and noise), only errors (no evidence that a job ran).
+- **OV-3 ✅ decided** — Rate limit of restarting: category `duur` (`RATE_LIMITS.duur`, `src/shared/limits.ts:18`, 10 per
+  minute), equal to inviting and reset link; reading falls under `lezen`. The database prevents a duplicate mail or run (row lock, open
+  request), not the rate limit. Not chosen: `schrijven` (60 per minute is generous for an action that causes mail or work).
+- **OV-4 ✅ decided** — The existing policy `audit_log_select_admin` stays. It gives the same as the view (`app.is_mfa_admin()`,
+  only IDs), ADR 0051 point 5 calls it "exact", and removing it changes the built ACs audit/AC-5 (`db/tests/audit_log.sql:155`,
+  `:173`) and rollenregister/AC-4 (`test/auth/roles-routes.int.test.ts:279`) without gain. ADR 0115 point 2 thus applies to the new
+  sources (`app.job_runs`) and to `app.mail_outbox`, which has no policy for `app_authenticated`. Not chosen: removing it (then also
+  a revision of ADR 0051 point 5 and two built specs).
+- **OV-5** — Restarting an app mail kind? Recommendation: not in the template; the row shows no button (`NOT_RETRYABLE` via the
+  API). An app kind has its own definer function with its own actor check (ADR 0050 point 4); an app that wants restarts extends
+  `app.retry_mail` in its own migration.
+- **OV-6** — Target type of the audit entry on a job restart. Recommendation: `job_run` with the run ID; ADR 0051 point 1 limits core to
+  `account`, but ADR 0115 point 5 requires an audit entry per restart and a job run is not an account. The PR of part B puts the
+  Revised line in ADR 0051.
+- **OV-7** — A restart of a failed invitation next to "Opnieuw uitnodigen" in the account list? Recommendation: keep both.
+  "Opnieuw uitnodigen" invalidates old links immediately; the restart in `/admin/mail` only creates a new row (the worker wipes the old
+  tokens when sending) and also works for the reset link.
