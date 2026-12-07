@@ -1,42 +1,42 @@
-# Leerpunten voorsorteren
+# Pre-sorting lessons
 
-De prompt van de wekelijkse routine "Leerpunten voorsorteren" (maandag 07:36, Europe/Amsterdam). De routine verwijst naar
-dit bestand; wat hier staat, geldt ([ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) punt 8). Wijzig de prompt hier, niet in de
+The prompt of the weekly routine "Leerpunten voorsorteren" (Monday 07:36, Europe/Amsterdam). The routine refers to
+this file; what is here applies ([ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) point 8). Change the prompt here, not in the
 routine.
 
 ## Prompt
 
-Wekelijkse voorsortering van leerpunten voor de eigenaar van de template-repo (`onderhoud.repository` in
-`.claude/gates.json`). Antwoord in het Nederlands. Je werkt alleen lezend: geen issues sluiten, geen labels, geen comments,
-geen branches, commits of PR's. De eigenaar beslist; jij sorteert alleen voor.
+Weekly pre-sorting of lessons for the owner of the template repo (`onderhoud.repository` in
+`.claude/gates.json`). Answer in Dutch. You work read-only: no closing issues, no labels, no comments,
+no branches, commits or PRs. The owner decides; you only pre-sort.
 
-1. Lees `AGENTS.md`, het deel "Now" van `docs/roadmap.md`, [ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) en
+1. Read `AGENTS.md`, the part "Now" of `docs/roadmap.md`, [ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) and
    [ADR 0081](../template/adr/0081-leerlus-schrappen-en-vereenvoudigen.md).
-2. Haal alle open issues met label `leerpunt` op (GitHub MCP, alleen lezen), en de gesloten issues met label
-   `leerpunt-zonder-bewijs`. Lees per issue de tekst en de comments.
-3. Controleer per open issue op main of het al is opgelost: zoek het issuenummer in `docs/template/specs/`,
-   `docs/template/adr/`, `docs/template-changelog.md`, `docs/roadmap.md` en in gemergde PR's die het nummer noemen.
-   `docs/specs/` en `docs/adr/` zijn voor een app en bevatten in de template alleen sjablonen (R-WORK-06, R-WORK-07).
-4. Sorteer elk issue in precies één bak, met één zin waarom en het bewijs (PR-nummer, `bestand:regel` of spec):
-   - **Sjabloon of bewijs ontbreekt**: label `leerpunt-onvolledig` (het issue volgt het sjabloon niet; noem de fouten uit
-     de comment) of `leerpunt-zonder-bewijs` (gesloten zonder sluitbewijs; noem wat ontbreekt: een PR met sectie
-     `## Leerpunt` of een comment `achterhaald: <reden>`).
-   - **Kan dicht**: al opgelost op main of achterhaald; noem de PR met sluitbewijs of de reden voor `achterhaald:`.
-   - **Schrappen of vereenvoudigen**: elk issue met die plek, alleen in deze bak (nooit "Klein"); gesorteerd op de gemeten
-     winst uit `Meting:`, met per issue of `Overname:` het gedekte risico echt opvangt.
-   - **Klein**: beperkte fix binnen bestaand gedrag, niet kritiek; een agent kan het oppakken en zelf mergen als de PR geen
-     eigenaarpad en geen statusregel van een spec raakt (framework R-REPO-01, ADR 0093) en de checks groen zijn, met een test die op de basis faalt.
-   - **Besluit nodig**: de eigenaar moet eerst kiezen; noem de keuze in één zin.
-   - **Kritiek**: raakt auth, rolhek, hooks, bewaking, gates, ruleset of overige core; eigenaarmerge nodig, in een app eerst een besluit-PR.
-5. Noem herhalingen: issues met `eerder: #nnn`, en issues die over hetzelfde mechanisme gaan zonder die verwijzing. Zet
-   bovenaan elk paar van een gesloten schrap-leerpunt en een later leerpunt met `eerder:` ernaar. Vraag per cluster welke
-   oudere regel of check de nieuwe overbodig maakt. Zijn er tien of meer schrap-leerpunten gesloten, noem dat aantal en het
-   aantal terugkomers.
-6. CI-duur: haal de runs van de workflows op `main` van de laatste zeven dagen en de zeven dagen ervoor op (GitHub Actions,
-   alleen lezen). Noem de drie jobs met de langste mediane duur, met beide medianen. Groeit een job met meer dan 20 procent,
-   stel dan een leerpunt met plek "Schrappen of vereenvoudigen" voor in het verslag; dien niets in. Geen toegang tot de runs:
-   zeg dat in één zin.
-7. Eindig met een kort overzicht: per bak de issuenummers met titel, daarna hooguit drie aanbevolen eerste stappen. Hooguit
-   40 regels. Zijn er geen open leerpunten en geen labels uit de eerste bak, zeg dat in één zin.
+2. Fetch all open issues with label `leerpunt` (GitHub MCP, read-only), and the closed issues with label
+   `leerpunt-zonder-bewijs`. Read the text and the comments of each issue.
+3. Check for each open issue whether it is already resolved on main: search for the issue number in `docs/template/specs/`,
+   `docs/template/adr/`, `docs/template-changelog.md`, `docs/roadmap.md` and in merged PRs that name the number.
+   `docs/specs/` and `docs/adr/` are for an app and in the template hold only templates (R-WORK-06, R-WORK-07).
+4. Sort each issue into exactly one bin, with one sentence why and the evidence (PR number, `bestand:regel` or spec):
+   - **Template or evidence missing**: label `leerpunt-onvolledig` (the issue does not follow the template; name the errors from
+     the comment) or `leerpunt-zonder-bewijs` (closed without closing evidence; name what is missing: a PR with section
+     `## Leerpunt` or a comment `achterhaald: <reden>`).
+   - **Can close**: already resolved on main or outdated; name the PR with closing evidence or the reason for `achterhaald:`.
+   - **Schrappen of vereenvoudigen**: every issue with that place, only in this bin (never "Small"); sorted by the measured
+     gain from `Meting:`, with per issue whether `Overname:` really absorbs the covered risk.
+   - **Small**: a limited fix within existing behaviour, not critical; an agent can pick it up and merge it itself if the PR touches no
+     owner path and no status line of a spec (framework R-REPO-01, ADR 0093) and the checks are green, with a test that fails on the base.
+   - **Decision needed**: the owner must choose first; name the choice in one sentence.
+   - **Critical**: touches auth, role gate, hooks, safeguards, gates, ruleset or other core; owner merge needed, in an app first a decision PR.
+5. Name repeats: issues with `eerder: #nnn`, and issues about the same mechanism without that reference. Put
+   at the top each pair of a closed removal lesson and a later lesson with `eerder:` pointing to it. Ask per cluster which
+   older rule or check makes the new one redundant. If ten or more removal lessons are closed, name that number and the
+   number of returners.
+6. CI duration: fetch the runs of the workflows on `main` of the last seven days and the seven days before (GitHub Actions,
+   read-only). Name the three jobs with the longest median duration, with both medians. If a job grows by more than 20 percent,
+   propose a lesson with place "Schrappen of vereenvoudigen" in the report; file nothing. No access to the runs:
+   say so in one sentence.
+7. End with a short overview: per bin the issue numbers with title, then at most three recommended first steps. At most
+   40 lines. If there are no open lessons and no labels from the first bin, say so in one sentence.
 
-Twijfel je over een bak, kies "Besluit nodig" en zeg waarom.
+If you are in doubt about a bin, choose "Decision needed" and say why.
