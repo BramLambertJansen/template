@@ -1,151 +1,151 @@
 ---
-status: goedgekeurd # #349
+status: approved # #349
 namespace: klassenrail
-sjabloon: mini
+template: mini
 ---
 
-# Klassenrail voor features en routes
+# Class rail for features and routes
 
-Lichte fixes zonder mini-spec; een mini-spec verkort het document, niet de rollen — route en rollen: framework §8 (ADR 0058).
+Light fixes without a mini spec; a mini spec shortens the document, not the roles — route and roles: framework §8 (ADR 0058).
 
-Dit is een rail (bewaking), geen functionele UI: volledige werkstraat met eigenaarmerge (ADR 0046/0058), dus geen
-`scope: functionele-ui`. De eigenaar (Bram) gaf op 2026-10-28 in de projectthread opdracht voor stap 2 van het plan om de
-UI-agent te versterken ("Begin stap 2"); stap 1 (`Text`/`Heading`/`Stack`/`Inline`, `docs/template/specs/typografie-en-layout.md`,
-PR #347) is gemerged. Een strengere rail zwakt niets af (geen A3), dus geen ADR. `eslint.config.js` is een
-voorReview-gatepad; in onderhoudsmodus mag de wijziging, en de PR noemt dat.
+This is a rail (safeguards), not functional UI: full workflow with an owner merge (ADR 0046/0058), so no
+`scope: functionele-ui`. On 2026-10-28 the owner (Bram) gave the assignment in the project thread for step 2 of the plan to
+strengthen the UI agent ("Begin stap 2"); step 1 (`Text`/`Heading`/`Stack`/`Inline`, `docs/template/specs/typografie-en-layout.md`,
+PR #347) is merged. A stricter rail weakens nothing (no A3), so no ADR. `eslint.config.js` is a
+voorReview gate path; in maintenance mode the change is allowed, and the PR says so.
 
-## Doel
+## Goal
 
-Een lintrail `rails/klassen` dwingt af wat framework §7 al als afgedwongen noemt: in `src/web/features` en `src/web/routes`
-staan alleen layout-klassen als gewone stringliteral, zonder kleur, typografie, arbitrary values, `!`, `dark:` of inline stijl.
+A lint rail `rails/klassen` enforces what framework §7 already names as enforced: in `src/web/features` and `src/web/routes`
+only layout classes appear, as a plain string literal, without colour, typography, arbitrary values, `!`, `dark:` or inline style.
 
-Aanleiding (framework §1, principe 5, doorgeglipte fout): framework §7 en `.claude/rules/web.md` beschrijven deze regel
-als afgedwongen, maar er bestond geen check. PR #347 moest daardoor drie schendingen in features opruimen
-(`src/web/features/account/sessions-section.tsx`: `font-medium` en `ml-2 text-muted-foreground`;
+Trigger (framework §1, principle 5, missed error): framework §7 and `.claude/rules/web.md` describe this rule
+as enforced, but no check existed. Because of that, PR #347 had to clean up three violations in features
+(`src/web/features/account/sessions-section.tsx`: `font-medium` and `ml-2 text-muted-foreground`;
 `src/web/features/accounts/accounts-page.tsx`: `text-sm text-muted-foreground`).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-N.v.t. — lintregel voor ontwikkelaars en agents; geen gebruikersrol, geen gedrag in de app.
+n/a — lint rule for developers and agents; no user role, no behaviour in the app.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 
-N.v.t. — geen route, permissie, contract, foutcode, migratie of dependency.
+n/a — no route, permission, contract, error code, migration or dependency.
 
-## Ontwerp
+## Design
 
-Nieuwe rail in `eslint.config.js`, met het bestaande `restrict()`-patroon; `'klassen'` komt in `ruleNames`.
+New rail in `eslint.config.js`, with the existing `restrict()` pattern; `'klassen'` goes into `ruleNames`.
 
-- **Bestanden**: `src/web/features/**/*.{ts,tsx}` en `src/web/routes/**/*.{ts,tsx}`.
-- **Uitgezonderd** (`ignores`): `**/*.test.{ts,tsx}`. `src/web/ui/**` en `src/core/web/ui/**` vallen buiten het
-  bestandsbereik; daar horen recepten.
-- **Selectors** (allemaal met dezelfde melding):
-  1. **Geen omweg** — `JSXAttribute[name.name='className'][value.type!='Literal']`: elke `className` waarvan de waarde
-     geen gewone stringliteral is (expressie `{…}`, ook `{'flex'}`, template literal, `cn()`/`clsx()`-aanroep, variabele,
-     voorwaardelijke expressie, of een kaal `className` zonder waarde).
-     Plus de omzeiling via spread: `JSXSpreadAttribute > ObjectExpression > Property[key.name='className']`
+- **Files**: `src/web/features/**/*.{ts,tsx}` and `src/web/routes/**/*.{ts,tsx}`.
+- **Excluded** (`ignores`): `**/*.test.{ts,tsx}`. `src/web/ui/**` and `src/core/web/ui/**` fall outside the
+  file scope; recipes belong there.
+- **Selectors** (all with the same message):
+  1. **No detour** — `JSXAttribute[name.name='className'][value.type!='Literal']`: every `className` whose value
+     is not a plain string literal (expression `{…}`, also `{'flex'}`, template literal, `cn()`/`clsx()` call, variable,
+     conditional expression, or a bare `className` without a value).
+     Plus the circumvention via spread: `JSXSpreadAttribute > ObjectExpression > Property[key.name='className']`
      (`<div {...{ className: 'text-sm' }} />`).
-  2. **Alleen layout-tokens** — `JSXAttribute[name.name='className'] > Literal[value!=/^\s*T(\s+T)*\s*$/]`, waarin `T`
-     één token is: optioneel precies één responsieve prefix `(sm|md|lg|xl|2xl):`, gevolgd door één van:
-     - weergave: `flex`, `inline-flex`, `grid`, `inline-grid`, `block`, `inline-block`, `inline`, `hidden`, `contents`;
-     - flex: `flex-row`, `flex-col`, `flex-wrap` (elk ook met `-reverse`), `flex-nowrap`, `flex-1`, `flex-auto`,
+  2. **Only layout tokens** — `JSXAttribute[name.name='className'] > Literal[value!=/^\s*T(\s+T)*\s*$/]`, in which `T`
+     is one token: optionally exactly one responsive prefix `(sm|md|lg|xl|2xl):`, followed by one of:
+     - display: `flex`, `inline-flex`, `grid`, `inline-grid`, `block`, `inline-block`, `inline`, `hidden`, `contents`;
+     - flex: `flex-row`, `flex-col`, `flex-wrap` (each also with `-reverse`), `flex-nowrap`, `flex-1`, `flex-auto`,
        `flex-none`, `grow`, `grow-0`, `shrink`, `shrink-0`;
-     - uitlijning: `items-(start|end|center|baseline|stretch)`, `justify-(start|end|center|between|around|evenly|stretch)`,
+     - alignment: `items-(start|end|center|baseline|stretch)`, `justify-(start|end|center|between|around|evenly|stretch)`,
        `self-(auto|start|end|center|stretch|baseline)`;
-     - afstand, met `N` = `\d+(\.5)?` of `px`: `gap-N`, `gap-x-N`, `gap-y-N`, `space-x-N`, `space-y-N`;
-       padding `p[trblxyse]?-N`; marge `-?m[trblxyse]?-N` en `m[trblxyse]?-auto`;
-     - maat: `(min-|max-)?(w|h)-[a-z0-9./]+` (dus `w-1/2`, `max-w-sm`, `min-w-0`, `h-full`, maar geen `w-[3px]`);
+     - spacing, with `N` = `\d+(\.5)?` or `px`: `gap-N`, `gap-x-N`, `gap-y-N`, `space-x-N`, `space-y-N`;
+       padding `p[trblxyse]?-N`; margin `-?m[trblxyse]?-N` and `m[trblxyse]?-auto`;
+     - size: `(min-|max-)?(w|h)-[a-z0-9./]+` (so `w-1/2`, `max-w-sm`, `min-w-0`, `h-full`, but not `w-[3px]`);
      - grid: `grid-cols-\d+`, `col-span-(\d+|full)`;
-     - overig: `sr-only`, `break-all`, `break-words`, `truncate`.
+     - other: `sr-only`, `break-all`, `break-words`, `truncate`.
 
-     Een lege string `className=""` matcht niet en faalt dus ook. In de esquery-regex staat `/` als `\/`
-     (getoetst met esquery 1.7.0).
-  3. **Geen inline stijl** — `JSXAttribute[name.name='style']`.
-- **Melding** (letterlijk): "In features/ en routes/ alleen layout-klassen als gewone string (flex, grid, gap, padding,
+     An empty string `className=""` does not match and so fails too. In the esquery regex `/` is written as `\/`
+     (tested with esquery 1.7.0).
+  3. **No inline style** — `JSXAttribute[name.name='style']`.
+- **Message** (verbatim): "In features/ en routes/ alleen layout-klassen als gewone string (flex, grid, gap, padding,
   breedte); kleur, typografie, rand, schaduw, arbitrary values, `!`, `dark:` en `style` komen uit componenten. Gebruik
   `Text`, `Heading`, `Stack` of `Inline` uit '#web/ui/…' (lijst: `node scripts/kit/feiten.mjs componenten`). Past er
   geen, stel dan een variant voor (framework §7)."
 
-Bekende grens (bewust niet gedekt): klassen die via een eigen prop met een andere naam (bv. `cls="text-sm"`) naar een
-component gaan. Zo'n component staat in `src/web/ui` en valt onder de review van dat recept.
+Known limit (deliberately not covered): classes that reach a component through an own prop with another name (e.g.
+`cls="text-sm"`). Such a component lives in `src/web/ui` and falls under the review of that recipe.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `eslint.config.js` — rail `elementen`: `restrict(rule, files, ignores, message, selectors)`, naam in `ruleNames`,
-  melding met verwijzing naar `node scripts/kit/feiten.mjs componenten`.
-- `test/rails/eslint.test.ts` — fixtures als `{ name, file, code, rule }`; per fixture precies één melding of geen.
+- `eslint.config.js` — rail `elementen`: `restrict(rule, files, ignores, message, selectors)`, name in `ruleNames`,
+  message with a reference to `node scripts/kit/feiten.mjs componenten`.
+- `test/rails/eslint.test.ts` — fixtures as `{ name, file, code, rule }`; per fixture exactly one message or none.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Fixtures in `test/rails/eslint.test.ts` (alleen toevoegen; bestaande fixtures blijven ongewijzigd). Elke fixture geeft
-precies `['rails/klassen']` of `[]`, via de bestaande `test.each`. Bestand `src/web/features/x.tsx`, tenzij anders genoemd.
+Fixtures in `test/rails/eslint.test.ts` (add only; existing fixtures stay unchanged). Every fixture gives
+exactly `['rails/klassen']` or `[]`, via the existing `test.each`. File `src/web/features/x.tsx`, unless named otherwise.
 
-- **klassenrail/AC-1** — Gegeven `className` met een typografie- of kleurtoken, dan meldt de rail `rails/klassen`:
+- **klassenrail/AC-1** — Given `className` with a typography or colour token, the rail reports `rails/klassen`:
   `<div className="text-sm" />`, `<div className="text-muted-foreground" />`, `<div className="bg-primary" />`,
-  `<div className="font-medium" />`, `<div className="rounded-md" />`, en gemengd `<div className="flex text-sm" />`.
-  Toets: `test/rails/eslint.test.ts`
-- **klassenrail/AC-2** — Gegeven een omzeiling binnen de string, dan meldt de rail `rails/klassen`: arbitrary value
-  `<div className="w-[3px]" />`, important `<div className="!flex" />`, `<div className="dark:flex" />`, responsieve
-  typografie `<div className="md:text-lg" />`, en een gestapelde prefix `<div className="md:lg:flex" />`.
-  Toets: `test/rails/eslint.test.ts`
-- **klassenrail/AC-3** — Gegeven een `className` die geen stringliteral is, dan meldt de rail `rails/klassen`, ook als de
-  inhoud layout is: template literal ``<div className={`flex`} />``, `<div className={cn('flex', 'text-sm')} />`
-  (met `declare const cn: (...c: string[]) => string;`), een variabele (`const c = 'flex'; <div className={c} />`),
-  en `<div className={'flex'} />`. Toets: `test/rails/eslint.test.ts`
-- **klassenrail/AC-4** — Gegeven `className` via een spread-object, `<div {...{ className: 'flex' }} />`, dan meldt de
-  rail `rails/klassen`. Toets: `test/rails/eslint.test.ts`
-- **klassenrail/AC-5** — Gegeven `<div style={{}} />` in `src/web/features/x.tsx` en `<div style={{ color: 'red' }} />` in
-  `src/web/routes/x.tsx`, dan meldt de rail `rails/klassen`. Toets: `test/rails/eslint.test.ts`
-- **klassenrail/AC-6** — Gegeven `<div className="text-sm" />` in `src/web/routes/x.tsx`, dan meldt de rail `rails/klassen`
-  (routes vallen ook onder de rail). Toets: `test/rails/eslint.test.ts`
-- **klassenrail/AC-7** — Gegeven alleen layout-tokens, dan meldt de rail niets: `<div className="flex flex-col gap-4" />`,
+  `<div className="font-medium" />`, `<div className="rounded-md" />`, and mixed `<div className="flex text-sm" />`.
+  Test: `test/rails/eslint.test.ts`
+- **klassenrail/AC-2** — Given a circumvention inside the string, the rail reports `rails/klassen`: arbitrary value
+  `<div className="w-[3px]" />`, important `<div className="!flex" />`, `<div className="dark:flex" />`, responsive
+  typography `<div className="md:text-lg" />`, and a stacked prefix `<div className="md:lg:flex" />`.
+  Test: `test/rails/eslint.test.ts`
+- **klassenrail/AC-3** — Given a `className` that is not a string literal, the rail reports `rails/klassen`, even when the
+  content is layout: template literal ``<div className={`flex`} />``, `<div className={cn('flex', 'text-sm')} />`
+  (with `declare const cn: (...c: string[]) => string;`), a variable (`const c = 'flex'; <div className={c} />`),
+  and `<div className={'flex'} />`. Test: `test/rails/eslint.test.ts`
+- **klassenrail/AC-4** — Given `className` via a spread object, `<div {...{ className: 'flex' }} />`, the
+  rail reports `rails/klassen`. Test: `test/rails/eslint.test.ts`
+- **klassenrail/AC-5** — Given `<div style={{}} />` in `src/web/features/x.tsx` and `<div style={{ color: 'red' }} />` in
+  `src/web/routes/x.tsx`, the rail reports `rails/klassen`. Test: `test/rails/eslint.test.ts`
+- **klassenrail/AC-6** — Given `<div className="text-sm" />` in `src/web/routes/x.tsx`, the rail reports `rails/klassen`
+  (routes fall under the rail too). Test: `test/rails/eslint.test.ts`
+- **klassenrail/AC-7** — Given only layout tokens, the rail reports nothing: `<div className="flex flex-col gap-4" />`,
   `<div className="max-w-sm" />`, `<div className="md:flex-row w-1/2" />`, `<span className="sr-only" />`,
-  `<div className="flex min-w-0 flex-col gap-4 pb-4 -mt-2 mx-auto" />` en `<Card className="grid grid-cols-2 gap-x-6" />`.
-  Toets: `test/rails/eslint.test.ts`
-- **klassenrail/AC-8** — Gegeven dezelfde verboden klasse `<div className="text-sm" style={{}} />` in `src/web/ui/x.tsx`,
-  in `src/core/web/ui/x.tsx` en in `src/web/features/x.test.tsx`, dan meldt de rail niets.
-  Toets: `test/rails/eslint.test.ts`
-- **klassenrail/AC-9** — Gegeven de huidige code, dan is `pnpm lint` groen zonder nieuwe regels in
-  `eslint-suppressions.json`. Bij het schrijven van deze spec gebruikten `src/web/features` en `src/web/routes` alleen
-  stringliterals met layout-tokens (o.a. `flex flex-col gap-*`, `max-w-sm`, `min-w-0`, `pb-4`, `sr-only`, `break-all`,
-  `justify-center`, `items-center`, `flex-wrap`) en geen `style` of `cn()`; een schending die de bouwer toch vindt,
-  lost hij op met een kitcomponent (`Text`, `Heading`, `Stack`, `Inline`) en noemt hij in de PR.
-  Toets: `test/rails/eslint-klassen.test.ts`
-- **klassenrail/AC-10** — De melding bevat letterlijk `node scripts/kit/feiten.mjs componenten` en `framework §7`;
-  `pnpm test:unit` (incl. `test/rails/eslint.test.ts`) is groen. Toets: `test/rails/eslint-klassen.test.ts`
+  `<div className="flex min-w-0 flex-col gap-4 pb-4 -mt-2 mx-auto" />` and `<Card className="grid grid-cols-2 gap-x-6" />`.
+  Test: `test/rails/eslint.test.ts`
+- **klassenrail/AC-8** — Given the same forbidden class `<div className="text-sm" style={{}} />` in `src/web/ui/x.tsx`,
+  in `src/core/web/ui/x.tsx` and in `src/web/features/x.test.tsx`, the rail reports nothing.
+  Test: `test/rails/eslint.test.ts`
+- **klassenrail/AC-9** — Given the current code, `pnpm lint` is green without new lines in
+  `eslint-suppressions.json`. When this spec was written, `src/web/features` and `src/web/routes` used only
+  string literals with layout tokens (among others `flex flex-col gap-*`, `max-w-sm`, `min-w-0`, `pb-4`, `sr-only`, `break-all`,
+  `justify-center`, `items-center`, `flex-wrap`) and no `style` or `cn()`; a violation the builder still finds,
+  he fixes with a kit component (`Text`, `Heading`, `Stack`, `Inline`) and names in the PR.
+  Test: `test/rails/eslint-klassen.test.ts`
+- **klassenrail/AC-10** — The message contains verbatim `node scripts/kit/feiten.mjs componenten` and `framework §7`;
+  `pnpm test:unit` (incl. `test/rails/eslint.test.ts`) is green. Test: `test/rails/eslint-klassen.test.ts`
 
-## Hergebruik en UX
+## Reuse and UX
 
-N.v.t. — rail zonder UI. De melding wijst de bestaande kitcomponenten aan: `Text`, `Heading`, `Stack` en `Inline`
-(`src/core/web/ui/`, geëxporteerd via `src/web/ui/index.ts`), en de actuele lijst via `node scripts/kit/feiten.mjs componenten`.
-Geen staten, geen zichtbare tekst in de app, geen focusvolgorde.
+n/a — rail without UI. The message points to the existing kit components: `Text`, `Heading`, `Stack` and `Inline`
+(`src/core/web/ui/`, exported via `src/web/ui/index.ts`), and to the current list via `node scripts/kit/feiten.mjs componenten`.
+No states, no visible text in the app, no focus order.
 
-## Docs in dezelfde PR
+## Docs in the same PR
 
-- `docs/framework.md` §7, bullet **Afgedwongen**: één verwijzing naar de rail toevoegen ("… en alleen layout-klassen
-  (`rails/klassen`)"); verder ongewijzigd.
-- `.claude/rules/web.md`: in de regel over styling in `features/` vervalt `Container` (bestaat niet); wordt
-  "`Stack`/`Inline`" en noemt dat `rails/klassen` dit afdwingt, ook in `routes/`.
-- `CHANGELOG.md` onder Unreleased: regel over de nieuwe rail `rails/klassen` met verwijzing naar deze spec.
+- `docs/framework.md` §7, bullet **Enforced**: add one reference to the rail ("… and only layout classes
+  (`rails/klassen`)"); otherwise unchanged.
+- `.claude/rules/web.md`: in the rule on styling in `features/`, `Container` is dropped (does not exist); it becomes
+  "`Stack`/`Inline`" and says that `rails/klassen` enforces this, also in `routes/`.
+- `CHANGELOG.md` under Unreleased: a line about the new rail `rails/klassen` with a reference to this spec.
 
-## Raakt ook
+## Also affects
 
-- `pnpm lint`, `pnpm test:unit` (rail-fixtures), `pnpm ratchet` (docs), `pnpm check:docs-drift`.
-- Beschermde paden: `eslint.config.js` (voorReview-gatepad, onderhoudsmodus, in de PR genoemd), `.claude/rules/web.md`
-  (agentinstructie) en `docs/framework.md`: eigenaarakkoord via de merge.
-- Niet geraakt: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permissietests,
-  `check:catalogus` — geen tabel, route, permissie of component.
+- `pnpm lint`, `pnpm test:unit` (rail fixtures), `pnpm ratchet` (docs), `pnpm check:docs-drift`.
+- Protected paths: `eslint.config.js` (voorReview gate path, maintenance mode, named in the PR), `.claude/rules/web.md`
+  (agent instruction) and `docs/framework.md`: owner approval through the merge.
+- Not affected: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permission tests,
+  `check:catalogus` — no table, route, permission or component.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen tabel en geen migratie; de rail staat in `eslint.config.js`.
+n/a — no table and no migration; the rail lives in `eslint.config.js`.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Spread-object met `className` (AC-4) hoort bij selector 1 als bekende omzeiling (framework §1.5
-  vraagt fixtures voor omzeilingen); een eigen prop met een andere naam blijft buiten de rail (zie "Bekende grens").
-- **OV-2 ✅ besloten** — Eén responsieve prefix per token; `hover:`, `focus:` en andere toestandsprefixen zijn geen
-  layout en vallen buiten de allowlist (komen uit componenten).
+- **OV-1 ✅ decided** — A spread object with `className` (AC-4) belongs to selector 1 as a known circumvention (framework §1.5
+  asks for fixtures for circumventions); an own prop with another name stays outside the rail (see "Known limit").
+- **OV-2 ✅ decided** — One responsive prefix per token; `hover:`, `focus:` and other state prefixes are not
+  layout and fall outside the allowlist (they come from components).

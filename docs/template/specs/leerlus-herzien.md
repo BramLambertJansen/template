@@ -1,160 +1,160 @@
 ---
-status: goedgekeurd # #545
+status: approved # #545
 namespace: leerlus-herzien
 ---
 
-# Leerlus ook voor schrappen en vereenvoudigen (stap 3)
+# Learning loop also for removing and simplifying (step 3)
 
-## Doel
+## Goal
 
-Een les dat code, een check, regel, hook, skill of doc inefficiënt is, sneller kan, omgeschreven of weg moet, wordt een
-volwaardig leerpunt met een verplichte, vaste onderbouwing en een meting als sluitbewijs. Besluit:
-[ADR 0081](../adr/0081-leerlus-schrappen-en-vereenvoudigen.md); stap 2 is [leerlus-bewijs](leerlus-bewijs.md).
+A lesson that code, a check, rule, hook, skill or doc is inefficient, can be faster, should be rewritten or should go,
+becomes a full lesson with a mandatory, fixed justification and a measurement as closing evidence. Decision:
+[ADR 0081](../adr/0081-leerlus-schrappen-en-vereenvoudigen.md); step 2 is [leerlus-bewijs](leerlus-bewijs.md).
 
-**Toets aan framework §1.** Aanleiding: vraag van de eigenaar van 5 november 2026. Nulmeting op main `19592eb`: 0 van 40
-leerpunten stelt schrappen of vereenvoudigen voor; het sjabloon heeft geen keuze daarvoor; `leerpunt-bewijs` kent geen
-sluitbewijs zonder test die op de basis faalt, behalve `geen test:` bij drie treden.
+**Check against framework §1.** Trigger: request of the owner of 5 November 2026. Baseline on main `19592eb`: 0 of 40
+lessons propose removing or simplifying; the template has no option for it; `leerpunt-bewijs` knows no closing evidence
+without a test that fails on the base, except `geen test:` for three rungs.
 
-Dit is kritiek werk (ADR, `.github/`, skills, agentinstructies; R-WORK-05): deze besluit-PR bevat ADR en spec; de bouw volgt
-in een eigen PR zodra deze op main staat.
+This is critical work (ADR, `.github/`, skills, agent instructions; R-WORK-05): this decision PR holds the ADR and the
+spec; the build follows in its own PR once this one is on main.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Doet | Mag niet |
+| Role | Does | May not |
 |---|---|---|
-| hoofdsessie | dient een schrap-leerpunt in met onderbouwing; schrijft in een schrap-PR de regel `bewijs meting:` | een schrap-PR zelf mergen |
-| reviewer | mag een stuk dat merkbaar tijd, rondes of tokens kost zonder iets te vangen als bevinding melden met `Leerpunt: ja (<soort>)` en plek "Schrappen of vereenvoudigen"; toetst in een schrap-PR of de overname klopt | iets indienen of sluiten (ongewijzigd) |
-| workflow `leerpunt-check` | toetst bij deze plek de drie delen van `Onderbouwing` | sluiten, heropenen, de body bewerken (ongewijzigd) |
-| CI-job `leerpunt-bewijs` | toetst de vorm van `bewijs meting:`; draait dan geen test | iets schrijven (ongewijzigd) |
-| routine "Leerpunten voorsorteren" | eigen bak, clustervraag, de drie langzaamste CI-jobs van de week | iets indienen, labelen of commenten (ongewijzigd) |
-| eigenaar | merget elke schrap-PR na toets van meting en overname; telt na tien gesloten schrap-leerpunten de terugkomers | — |
+| main session | files a removal lesson with a justification; writes the line `bewijs meting:` in a removal PR | merge a removal PR itself |
+| reviewer | may report a part that noticeably costs time, rounds or tokens without catching anything as a finding with `Leerpunt: ja (<soort>)` and place "Schrappen of vereenvoudigen"; checks in a removal PR whether the takeover holds | file or close anything (unchanged) |
+| workflow `leerpunt-check` | checks the three parts of `Onderbouwing` for this place | close, reopen, edit the body (unchanged) |
+| CI job `leerpunt-bewijs` | checks the shape of `bewijs meting:`; then runs no test | write anything (unchanged) |
+| routine "Leerpunten voorsorteren" | own bucket, cluster question, the three slowest CI jobs of the week | file, label or comment on anything (unchanged) |
+| owner | merges every removal PR after checking measurement and takeover; counts the returners after ten closed removal lessons | — |
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen HTTP-route.
+n/a — no HTTP route.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst; de routine leest GitHub Actions via de bestaande GitHub MCP, alleen lezend.
+n/a — no external service; the routine reads GitHub Actions via the existing GitHub MCP, read-only.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vormen:
+n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 
-- `scripts/kit/leerpunt.mjs` — `toetsBody` en `regelFout` krijgen elk één tak; `leesLeerpuntSectie` en het type `Regel`
-  krijgen een veld `meting` (dezelfde parser, één vorm erbij)
-- `scripts/kit/diff-guard.mjs` — de reden `leerpunt zonder test` voor agent-merge `nee` wordt hergebruikt
+- `scripts/kit/leerpunt.mjs` — `toetsBody` and `regelFout` each get one branch; `leesLeerpuntSectie` and the type `Regel`
+  get a field `meting` (the same parser, one shape added)
+- `scripts/kit/diff-guard.mjs` — the reason `leerpunt zonder test` for agent merge `nee` is reused
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande onderdelen: issue form `leerpunt.yml`, `leerpunt-check`, `leerpunt-bewijs`, `pr-merge.mjs`. Geen nieuwe workflow,
-  recht of dependency.
-- Nieuwe optie in `Voorstel voor de plek`, letterlijk en als eerste: `Schrappen of vereenvoudigen`. In code een eigen
-  constante (`PLEK_SCHRAPPEN`), niet in `LADDER`; de opties van het sjabloon zijn `[PLEK_SCHRAPPEN, ...LADDER]`.
-- Nieuw veld na `Voorstel voor de plek`, niet verplicht in het formulier (GitHub kent geen voorwaardelijk verplicht veld),
-  label letterlijk `Onderbouwing`, beschrijving letterlijk:
+- Existing parts: issue form `leerpunt.yml`, `leerpunt-check`, `leerpunt-bewijs`, `pr-merge.mjs`. No new workflow,
+  permission or dependency.
+- New option in `Voorstel voor de plek`, verbatim and first: `Schrappen of vereenvoudigen`. In code its own constant
+  (`PLEK_SCHRAPPEN`), not in `LADDER`; the options of the template are `[PLEK_SCHRAPPEN, ...LADDER]`.
+- New field after `Voorstel voor de plek`, not mandatory in the form (GitHub has no conditionally mandatory field),
+  label verbatim `Onderbouwing`, description verbatim:
   `Alleen bij Schrappen of vereenvoudigen, dan verplicht. Drie regels - Meting: nu en verwacht, elk een getal of onbekend met reden, en de bron. Overname: welk risico het stuk dekt en wat dat daarna dekt, of waarom het weg is. Terugval: signaal dat het fout was en hoe terug. Geen appcode, appdata of geheimen.`
-  In het YAML-bestand tussen dubbele aanhalingstekens, zonder `"` erbinnen (vaste opmaak van `leerpunt-sjabloon.test.ts`).
-- Regelvorm in `## Leerpunt`, letterlijk (`<voor>` en `<na>` zijn getallen, eventueel met eenheid; `<bron>` niet leeg):
+  In the YAML file between double quotes, without `"` inside (fixed format of `leerpunt-sjabloon.test.ts`).
+- Line shape in `## Leerpunt`, verbatim (`<voor>` and `<na>` are numbers, optionally with a unit; `<bron>` not empty):
 
   ```text
   - #<nr>: trede Schrappen of vereenvoudigen; bewijs meting: <voor> → <na> (<bron>)
   ```
 
-- Nieuwe foutregels in de comment van `leerpunt-onvolledig`: `onderbouwing ontbreekt: Meting`, idem `Overname` en
+- New error lines in the comment of `leerpunt-onvolledig`: `onderbouwing ontbreekt: Meting`, likewise `Overname` and
   `Terugval`.
-- Focusvolgorde en toetsenbord: n.v.t. — geen eigen UI.
+- Focus order and keyboard: n/a — no own UI.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **leerlus-herzien/AC-1** — `leerpunt.yml` heeft in `Voorstel voor de plek` als eerste optie `Schrappen of vereenvoudigen`,
-  daarna de zes treden ongewijzigd; `LADDER` blijft zes treden, `PLEK_SCHRAPPEN` is een eigen constante. Na `Voorstel voor de
-  plek` staat het veld `onderbouwing` (textarea, label `Onderbouwing`, niet verplicht) met de beschrijving uit "Hergebruik en
-  UX". De tests van leerlus/AC-1 en AC-2 (`VELDEN`, "precies de zeven velden") gaan naar acht velden; de waarborg blijft: elk
-  ander extra veld laat de test falen, en de beschrijving van `onderbouwing` sluit appcode, appdata en geheimen uit.
-  Toets: `test/rails/leerpunt-sjabloon.test.ts`
-- **leerlus-herzien/AC-2** — Bij plek `Schrappen of vereenvoudigen` geeft `toetsBody` per ontbrekend of leeg deel een fout
-  `onderbouwing ontbreekt: <deel>` voor de delen `Meting`, `Overname` en `Terugval` (in die volgorde). Een deel telt als
-  aanwezig als een regel in het veld begint met `<deel>:` (hoofdletters gelijk, eventueel na `- ` of `**`) en daarna niet leeg
-  is. De volgordetoets van `toetsBody` geldt ook voor dit veld als het er staat. Bij een andere plek mag het veld ontbreken, leeg zijn of `_No response_` bevatten. Tabeltest: alle drie aanwezig (geen
-  fout), elk deel apart weg, veld leeg, andere plek met leeg veld (geen fout).
-  Toets: `test/scripts/leerlus-herzien.test.ts`
-- **leerlus-herzien/AC-3** — `leesLeerpuntSectie` leest `bewijs meting: <tekst>` als meting. `regelFout` geeft bij
-  `trede Schrappen of vereenvoudigen` alleen null als het bewijs een meting is van de vorm `<voor> → <na> (<bron>)` (ook
-  `->`), waarbij `<voor>` en `<na>` elk met een cijfer beginnen en `<bron>` niet leeg is; `onbekend`, een testpad of
-  `geen test:` bij deze trede is rood, en een meting bij een andere trede ook. De voorbereidende stap van de job haalt naast
-  de labels ook de body van elk gesloten leerpunt op; staat in `Voorstel voor de plek` van het issue niet
-  `Schrappen of vereenvoudigen`, dan is een regel met deze trede rood (`#<nr>: het issue heeft een andere plek`). De job draait
-  bij een meting geen test. Tabeltest per geval. Toets: `test/scripts/leerlus-herzien.test.ts`
-- **leerlus-herzien/AC-4** — Een regel met `bewijs meting:` geeft agent-merge `nee` met reden `leerpunt zonder test`, in de
-  diff-guard en in `pr-merge.mjs` bij het mergen (dezelfde parser, zoals leerlus-bewijs AC-4); `bewijsPlan` zet dan ook
-  `zonderTest`. Vervallen voor de diff-guard en het mergescript door ADR 0089 punt 5 (ADR 0078 Herzien #696): de eigenaar
-  merget volgens afspraak. Het veld `zonderTest` is daarna geschrapt (leerpunt #737): niets buiten de tests las het nog.
-  Toets: `test/scripts/leerlus-herzien.test.ts`
-- **leerlus-herzien/AC-5** — `sluitOordeel` telt een gemergde PR met een regel `bewijs meting:` voor dat nummer als bewijs
-  (al waar op de basis; regressietest). Toets: `test/scripts/leerlus-herzien.test.ts`
-- **leerlus-herzien/AC-6** — De skill `opleveren` stap 8 krijgt het signaal uit ADR 0081 punt 4 als eigen zin na de
-  signaalmomenten (stap, check, hook of instructie die merkbaar tijd, rondes of tokens kostte zonder iets te vangen, of code
-  die bij gelijk gedrag veel korter of sneller kan); in het CLI-blok noemt `### Voorstel voor de plek` ook
-  `Schrappen of vereenvoudigen` en volgt `### Onderbouwing` direct daarna; de regelvorm `bewijs meting:` staat bij de sectie
-  `## Leerpunt`. `.github/pull_request_template.md` houdt de bestaande regel en krijgt de regelvorm uit "Hergebruik en UX"
-  als extra regel. `.claude/agents/reviewer.md` noemt dat de reviewer zo'n stuk mag melden met plek "Schrappen of vereenvoudigen".
-  `AGENTS.md` en `CLAUDE.md` groeien niet. Toets: `test/rails/leerlus-herzien.test.ts`
+- **leerlus-herzien/AC-1** — `leerpunt.yml` has `Schrappen of vereenvoudigen` as the first option in `Voorstel voor de plek`,
+  followed by the six rungs unchanged; `LADDER` stays six rungs, `PLEK_SCHRAPPEN` is its own constant. After `Voorstel voor de
+  plek` comes the field `onderbouwing` (textarea, label `Onderbouwing`, not mandatory) with the description from "Reuse and
+  UX". The tests of leerlus/AC-1 and AC-2 (`VELDEN`, "exactly the seven fields") go to eight fields; the safeguard stays: any
+  other extra field makes the test fail, and the description of `onderbouwing` excludes app code, app data and secrets.
+  Test: `test/rails/leerpunt-sjabloon.test.ts`
+- **leerlus-herzien/AC-2** — For place `Schrappen of vereenvoudigen`, `toetsBody` gives an error per missing or empty part
+  `onderbouwing ontbreekt: <deel>` for the parts `Meting`, `Overname` and `Terugval` (in that order). A part counts as
+  present if a line in the field starts with `<deel>:` (same case, optionally after `- ` or `**`) and is not empty after
+  that. The order check of `toetsBody` also applies to this field when it is present. For another place the field may be missing, be empty or contain `_No response_`. Table test: all three present (no
+  error), each part removed separately, field empty, another place with an empty field (no error).
+  Test: `test/scripts/leerlus-herzien.test.ts`
+- **leerlus-herzien/AC-3** — `leesLeerpuntSectie` reads `bewijs meting: <tekst>` as a measurement. For
+  `trede Schrappen of vereenvoudigen`, `regelFout` gives null only if the evidence is a measurement of the shape `<voor> → <na> (<bron>)` (also
+  `->`), where `<voor>` and `<na>` each start with a digit and `<bron>` is not empty; `onbekend`, a test path or
+  `geen test:` for this rung is red, and so is a measurement for another rung. Besides the labels, the preparatory step of
+  the job also fetches the body of each closed lesson; if `Voorstel voor de plek` of the issue does not say
+  `Schrappen of vereenvoudigen`, a line with this rung is red (`#<nr>: het issue heeft een andere plek`). The job runs
+  no test for a measurement. Table test per case. Test: `test/scripts/leerlus-herzien.test.ts`
+- **leerlus-herzien/AC-4** — A line with `bewijs meting:` gives agent merge `nee` with reason `leerpunt zonder test`, in the
+  diff guard and in `pr-merge.mjs` when merging (the same parser, as in leerlus-bewijs AC-4); `bewijsPlan` then also sets
+  `zonderTest`. Withdrawn for the diff guard and the merge script by ADR 0089 point 5 (ADR 0078 Revised #696): the owner
+  merges by agreement. The field `zonderTest` was removed afterwards (lesson #737): nothing outside the tests read it anymore.
+  Test: `test/scripts/leerlus-herzien.test.ts`
+- **leerlus-herzien/AC-5** — `sluitOordeel` counts a merged PR with a line `bewijs meting:` for that number as evidence
+  (already true on the base; regression test). Test: `test/scripts/leerlus-herzien.test.ts`
+- **leerlus-herzien/AC-6** — Step 8 of the skill `opleveren` gets the signal from ADR 0081 point 4 as its own sentence after the
+  signal moments (step, check, hook or instruction that noticeably cost time, rounds or tokens without catching anything, or code
+  that can be much shorter or faster with the same behaviour); in the CLI block `### Voorstel voor de plek` also names
+  `Schrappen of vereenvoudigen` and `### Onderbouwing` follows directly after it; the line shape `bewijs meting:` is at the section
+  `## Leerpunt`. `.github/pull_request_template.md` keeps the existing line and gets the line shape from "Reuse and UX"
+  as an extra line. `.claude/agents/reviewer.md` says that the reviewer may report such a part with place "Schrappen of vereenvoudigen".
+  `AGENTS.md` and `CLAUDE.md` do not grow. Test: `test/rails/leerlus-herzien.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Plek Schrappen, onderbouwing als vrije tekst zonder de drie labels | `leerpunt-onvolledig` met drie fouten | n.v.t. |
-| Plek gewijzigd van Schrappen naar Check na indienen (`edited`) | Onderbouwing niet meer verplicht; label weg als de rest klopt | n.v.t. |
-| Schrap-PR haalt een test weg | Mag alleen met eigenaarakkoord (R-TEST-02); de eigenaarmerge uit AC-4 is dat moment, de PR noemt de test en de reden | n.v.t. |
-| Schrap-PR die ook een nieuwe test toevoegt | Bewijs blijft `meting:`; de nieuwe test draait in de gewone CI | n.v.t. |
-| Meting onbekend vooraf (bijv. tokens in de cloud) | `Meting: onbekend (<reden>) → <verwachting> (<bron>)` is geldig in het issue; het sluitbewijs eist twee getallen en een bron (AC-3) | n.v.t. |
-| Gewone fix voor een Check-leerpunt met `trede Schrappen of vereenvoudigen` | Rood: het issue heeft een andere plek (AC-3) | n.v.t. |
-| Bestaande issues zonder veld `Onderbouwing` | Geen fout: het veld is niet verplicht en alleen bij de nieuwe plek getoetst | n.v.t. |
+| Place Schrappen, justification as free text without the three labels | `leerpunt-onvolledig` with three errors | n/a |
+| Place changed from Schrappen to Check after filing (`edited`) | Justification no longer mandatory; label removed if the rest holds | n/a |
+| Removal PR removes a test | Only with owner approval (R-TEST-02); the owner merge from AC-4 is that moment, the PR names the test and the reason | n/a |
+| Removal PR that also adds a new test | Evidence stays `meting:`; the new test runs in the regular CI | n/a |
+| Measurement unknown beforehand (e.g. tokens in the cloud) | `Meting: onbekend (<reden>) → <verwachting> (<bron>)` is valid in the issue; the closing evidence demands two numbers and a source (AC-3) | n/a |
+| Regular fix for a Check lesson with `trede Schrappen of vereenvoudigen` | Red: the issue has another place (AC-3) | n/a |
+| Existing issues without field `Onderbouwing` | No error: the field is not mandatory and only checked for the new place | n/a |
 
-## Raakt ook
+## Also affects
 
-- Gewijzigd: `.github/ISSUE_TEMPLATE/leerpunt.yml`, `scripts/kit/leerpunt.mjs`, `.claude/skills/opleveren/SKILL.md`,
+- Changed: `.github/ISSUE_TEMPLATE/leerpunt.yml`, `scripts/kit/leerpunt.mjs`, `.claude/skills/opleveren/SKILL.md`,
   `.claude/agents/reviewer.md`, `.github/pull_request_template.md`, `docs/operations/leerpunten-voorsorteren.md`.
-- `scripts/kit/leerpunt-bewijs.mjs` (voorbereiden haalt de issuebody op, AC-3).
-- Bestaande tests die velden, ladder of regelvorm letterlijk lezen, veranderen: `VELDEN`, `LADDER` en de tests op "zeven
-  velden" in `test/rails/leerpunt-sjabloon.test.ts`, de slotstap (zinstest, wordt structuurtest volgens R-TEST-02) en het CLI-blok in `test/rails/opleveren-skill.test.ts`. De
-  merge van deze besluit-PR is het eigenaarakkoord daarvoor (R-TEST-02), met reden in de bouw-PR.
-- Spec `leerlus` AC-1 en AC-2 wijzigen door ADR 0081 (acht velden); de tekst volgt na de bouw van ADR 0080 (zie ADR 0081,
-  Gevolgen).
+- `scripts/kit/leerpunt-bewijs.mjs` (the preparation fetches the issue body, AC-3).
+- Existing tests that read fields, ladder or line shape verbatim change: `VELDEN`, `LADDER` and the tests on "seven
+  fields" in `test/rails/leerpunt-sjabloon.test.ts`, the closing step (sentence test, becomes a structure test per R-TEST-02) and the CLI block in `test/rails/opleveren-skill.test.ts`. The
+  merge of this decision PR is the owner approval for that (R-TEST-02), with the reason in the build PR.
+- Spec `leerlus` AC-1 and AC-2 change through ADR 0081 (eight fields); the text follows after the build of ADR 0080 (see ADR 0081,
+  Consequences).
 
-## Buiten scope
+## Out of scope
 
-Tokens en leespad meten in de routine (alleen lokaal beschikbaar). Agents die zelf schrappen met agent-merge. Bestaande
-leerpunten omzetten naar de nieuwe plek. De vereenvoudigingsronde op de leerlus-code zelf: die verandert geen gedrag en gaat
-als eigen PR.
+Measuring tokens and reading path in the routine (only available locally). Agents that remove things themselves with agent merge. Converting existing
+lessons to the new place. The simplification round on the learning loop code itself: it changes no behaviour and goes
+as its own PR.
 
-## Testplan
+## Test plan
 
-Fase 1. De tester schrijft vóór de bouw, rood op asserties:
+Phase 1. The tester writes before the build, red on assertions:
 
-- `test/scripts/leerpunt-check.test.ts` — AC-2 als tabel; AC-5 als regressietest (al groen op de basis).
-- `test/scripts/leerpunt-bewijs.test.ts` — AC-3 en AC-4 met PR-beschrijvingen als tabel.
+- `test/scripts/leerpunt-check.test.ts` — AC-2 as a table; AC-5 as a regression test (already green on the base).
+- `test/scripts/leerpunt-bewijs.test.ts` — AC-3 and AC-4 with PR descriptions as a table.
 - `test/rails/leerpunt-sjabloon.test.ts` — AC-1.
-- `test/rails/opleveren-skill.test.ts` — AC-6 op structuur (R-TEST-02): de plek `Schrappen of vereenvoudigen`, de
-  koppen `### Voorstel voor de plek` en direct daarna `### Onderbouwing` in het CLI-blok, de regelvorm `bewijs meting:`; letterlijk alleen wat een machine leest (koppen, labels, regelvorm). Een
-  bestaande zinstest die de bouw raakt (de slotstap), wordt omgezet naar zo'n structuurtest, met reden in de bouw-PR.
+- `test/rails/opleveren-skill.test.ts` — AC-6 on structure (R-TEST-02): the place `Schrappen of vereenvoudigen`, the
+  headings `### Voorstel voor de plek` and directly after it `### Onderbouwing` in the CLI block, the line shape `bewijs meting:`; verbatim only what a machine reads (headings, labels, line shape). An
+  existing sentence test that the build touches (the closing step) is converted to such a structure test, with the reason in the build PR.
 
-Handmatig na de merge: één proefleerpunt met plek "Schrappen of vereenvoudigen" zonder `Terugval:` indienen en zien dat het
-label en de fout komen; daarna aanvullen en zien dat het label weggaat.
+Manually after the merge: file one trial lesson with place "Schrappen of vereenvoudigen" without `Terugval:` and see that the
+label and the error appear; then complete it and see that the label goes away.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Een seintje bij inefficiënt, sneller, omschrijven of weg, met heel sterke onderbouwing, plus een
-  vereenvoudigingsronde op de leerlus-code (eigenaar, 5 november 2026).
-- **OV-2 ✅ besloten** — Eigen spec of uitbreiding van `leerlus-bewijs`? Eigen spec nu, omdat een gebouwde spec in een
-  besluit-PR nog niet kan uitbreiden (ADR 0080 punt 4 is nog niet gebouwd); na die bouw opgaan in `leerlus-bewijs`.
-- **OV-3 ✅ besloten** — Grens voor het CI-signaal: meer dan 20 procent groei van de mediane jobduur, week op week; lager
-  geeft ruis door wisselende runners.
-- **OV-4 ✅ besloten** — In het issue mag `onbekend` met reden; het sluitbewijs eist twee getallen en een bron. De job
-  toetst dat de plek van het issue past bij de trede (spec-review, 5 november 2026).
+- **OV-1 ✅ decided** — A signal for inefficient, faster, rewrite or remove, with a very strong justification, plus a
+  simplification round on the learning loop code (owner, 5 November 2026).
+- **OV-2 ✅ decided** — Own spec or extension of `leerlus-bewijs`? Own spec now, because a built spec cannot yet be extended in a
+  decision PR (ADR 0080 point 4 is not yet built); after that build, merge into `leerlus-bewijs`.
+- **OV-3 ✅ decided** — Threshold for the CI signal: more than 20 percent growth of the median job duration, week over week; lower
+  gives noise from varying runners.
+- **OV-4 ✅ decided** — In the issue `onbekend` with a reason is allowed; the closing evidence demands two numbers and a source. The job
+  checks that the place of the issue matches the rung (spec review, 5 November 2026).

@@ -1,89 +1,89 @@
 ---
-status: goedgekeurd # #452
+status: approved # #452
 namespace: leesbudget
 ---
 
-# Leesbudget per laag
+# Reading budget per layer
 
-## Doel
+## Goal
 
-Agents lezen per taak alleen wat nodig is, en de template kan doorgroeien zonder dat grenzen bevriezen, documenten ongemerkt uitdijen of normen ongemerkt wegvallen ([ADR 0064](../adr/0064-leesbudget-per-laag.md) punt 2, 4 en 7; [ADR 0065](../adr/0065-grenzen-als-meting.md)).
+Agents read per task only what is needed, and the template can keep growing without limits freezing, documents swelling unnoticed or norms dropping out unnoticed ([ADR 0064](../adr/0064-leesbudget-per-laag.md) points 2, 4 and 7; [ADR 0065](../adr/0065-grenzen-als-meting.md)).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — rails en instructies voor agents en de eigenaar; geen app-gebruikers.
+n/a — rails and instructions for agents and the owner; no app users.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen routes.
+n/a — no routes.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/check-docs.mjs` — `budgetViolations` (sleutel met waarde, ratchet op overschrijdingen)
-- `scripts/kit/leespad.mjs` — `SCENARIOS` en `leespad()`
+- `scripts/kit/check-docs.mjs` — `budgetViolations` (key with value, ratchet on overruns)
+- `scripts/kit/leespad.mjs` — `SCENARIOS` and `leespad()`
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI. Uitvoer is tekst van `check-docs`, `feiten.mjs`, `pnpm leespad` en `pnpm meting`.
+n/a — no UI. Output is text from `check-docs`, `feiten.mjs`, `pnpm leespad` and `pnpm meting`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-PR rails:
+Rails PR:
 
-- **leesbudget/AC-1** — `check-docs` geeft alleen voor `AGENTS.md` (9 KB, 100 regels) en `CLAUDE.md` (50 regels) een overtreding; een bestaande overschrijding staat in de baseline (ratchet). Voor een hoofdstuk van `docs/framework.md` (kop `## <n>.` met `<n>` een nummer, ook §13 en verder, met optionele letter zoals `11a` of `8a`), het totaal van `framework.md`, een spec en een ADR geeft `check-docs` geen overtreding meer; hun budget-ingangen verdwijnen uit `.kit/baseline.json`. De ankercontrole (regel 8) laat hoofdstukken boven §12 toe; de ankers §1–§12 blijven verplicht.
-  Toets: `test/rails/leesbudget.test.ts`
-- **leesbudget/AC-2** — Vanaf 85 % van een grens uit AC-1 (drempel `ceil(0,85 × grens)`; de grens zelf is geen overtreding) meldt `check-docs` "let op: <eenheid> op <n> % van de grens; verplaats naar een lagere laag" zonder overtreding en zonder andere exitcode; de melding staat in de uitvoer van `pnpm ratchet` en `pnpm leespad`. `scripts/kit/ratchet.mjs` krijgt daarvoor een kanaal voor meldingen.
-  Toets: `test/rails/leesbudget.test.ts`
-- **leesbudget/AC-3** — `pnpm leespad` telt van `docs/framework.md` hoofdstuk 8 en zijn letter-subhoofdstukken plus de tekst vóór de eerste `## `-kop, toont per scenario het streefdoel (nieuwe-feature ≤ 50 KB) en de waarschuwingsdrempel (88, 34 en 22 KB; herijkt in meting-stuurt, ADR 0070 punt 4), en toont als meting tegenover hun streefwaarde: elk hoofdstuk (12 KB), het totaal van `framework.md` (40 KB), specs (10 KB), ADR's (6 KB), rules (60 regels) en skills (200 regels); per soort het aantal boven de streefwaarde en de vijf grootste, zodat de uitvoer begrensd blijft. Operations-docs staan erbij zonder streefwaarde. Wanneer "let op" verschijnt, volgt [meting-stuurt/AC-1](meting-stuurt.md) (verschil met de basis); nooit een overtreding of andere exitcode.
-  Toets: `test/rails/leesbudget.test.ts`
-- **leesbudget/AC-4** — `node scripts/kit/feiten.mjs hoofdstuk <n>` drukt de tekst vóór de eerste `## `-kop en dat hoofdstuk af, van zijn kop tot de volgende `## `-kop, bij `hoofdstuk 8` ook 8a, 8b enzovoort (gelijk aan wat `pnpm leespad` telt); een onbekend hoofdstuk geeft een foutmelding en exit 1.
-  Toets: `test/rails/leesbudget.test.ts`
-- **leesbudget/AC-5** — Groeiproef: een hoofdstuk van 20 KB, een framework van 60 KB, een nieuw §13, een spec van 50 KB en een ADR van 9 KB geven geen overtreding, wel "let op" in `leespad`; `AGENTS.md` boven 9 KB of 100 regels en `CLAUDE.md` boven 50 regels zijn rood.
-  Toets: `test/rails/leesbudget.test.ts`
-- **leesbudget/AC-6** — Krimp: vervangen door [krimp-op-normen](krimp-op-normen.md) (ADR 0067). De bytedrempel (meer dan 20 % én minstens 1 KB ten opzichte van `git merge-base origin/main HEAD`, per bindend document `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/rules/*`, `docs/dod.md`; verwijderen telt als 100 %, een rename tegen het oude bestand, een nieuw document niet) blijft; de inventaris staat in `docs/normen-vervallen.md` volgens krimp-op-normen/AC-3, en een kop `Normeninventaris` in een ander bestand telt niet meer. Deze overtreding komt nooit in de baseline.
-  Toets: `test/rails/leesbudget.test.ts`
-- **leesbudget/AC-7** — `pnpm meting --trend` leest de laatste twintig gemergde PR's (via REST: één `gh api …/pulls?state=closed`, de twintig nieuwste op `merged_at`) en meldt "let op: <maat> steeg" als het gemiddelde over de laatste tien een echte stap hoger ligt dan over de tien daarvoor (drempel: meting-stuurt/AC-2), per maat: CI-rode runs (`gh run list` per head-branch) en reviewrondes (lokale meetdata; zonder data "onbekend", nooit 0). Minder dan twintig PR's geeft "te weinig data". Geen exitcode; meet nooit meer dan twintig PR's.
-  Toets: `test/rails/leesbudget.test.ts`
+- **leesbudget/AC-1** — `check-docs` gives a violation only for `AGENTS.md` (9 KB, 100 lines) and `CLAUDE.md` (50 lines); an existing overrun is in the baseline (ratchet). For a chapter of `docs/framework.md` (heading `## <n>.` with `<n>` a number, also §13 and beyond, with an optional letter such as `11a` or `8a`), the total of `framework.md`, a spec and an ADR, `check-docs` no longer gives a violation; their budget entries disappear from `.kit/baseline.json`. The anchor check (rule 8) allows chapters above §12; the anchors §1–§12 stay mandatory.
+  Test: `test/rails/leesbudget.test.ts`
+- **leesbudget/AC-2** — From 85 % of a limit from AC-1 (threshold `ceil(0,85 × grens)`; the limit itself is not a violation) `check-docs` reports "let op: <eenheid> op <n> % van de grens; verplaats naar een lagere laag" without a violation and without another exit code; the notice is in the output of `pnpm ratchet` and `pnpm leespad`. `scripts/kit/ratchet.mjs` gets a channel for notices for this.
+  Test: `test/rails/leesbudget.test.ts`
+- **leesbudget/AC-3** — `pnpm leespad` counts chapter 8 of `docs/framework.md` and its letter subchapters plus the text before the first `## ` heading, shows per scenario the target (nieuwe-feature ≤ 50 KB) and the warning threshold (88, 34 and 22 KB; recalibrated in meting-stuurt, ADR 0070 point 4), and shows as a measurement against their target value: each chapter (12 KB), the total of `framework.md` (40 KB), specs (10 KB), ADRs (6 KB), rules (60 lines) and skills (200 lines); per kind the number above the target value and the five largest, so that the output stays bounded. Operations docs are listed without a target value. When "let op" appears, [meting-stuurt/AC-1](meting-stuurt.md) follows (difference with the base); never a violation or another exit code.
+  Test: `test/rails/leesbudget.test.ts`
+- **leesbudget/AC-4** — `node scripts/kit/feiten.mjs hoofdstuk <n>` prints the text before the first `## ` heading and that chapter, from its heading to the next `## ` heading, for `hoofdstuk 8` also 8a, 8b and so on (equal to what `pnpm leespad` counts); an unknown chapter gives an error message and exit 1.
+  Test: `test/rails/leesbudget.test.ts`
+- **leesbudget/AC-5** — Growth test: a chapter of 20 KB, a framework of 60 KB, a new §13, a spec of 50 KB and an ADR of 9 KB give no violation, but do give "let op" in `leespad`; `AGENTS.md` above 9 KB or 100 lines and `CLAUDE.md` above 50 lines are red.
+  Test: `test/rails/leesbudget.test.ts`
+- **leesbudget/AC-6** — Shrinkage: superseded by [krimp-op-normen](krimp-op-normen.md) (ADR 0067). The byte threshold (more than 20 % and at least 1 KB relative to `git merge-base origin/main HEAD`, per binding document `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/rules/*`, `docs/dod.md`; deleting counts as 100 %, a rename against the old file, a new document not) stays; the inventory is in `docs/normen-vervallen.md` per krimp-op-normen/AC-3, and a heading `Normeninventaris` in another file no longer counts. This violation never goes into the baseline.
+  Test: `test/rails/leesbudget.test.ts`
+- **leesbudget/AC-7** — `pnpm meting --trend` reads the last twenty merged PRs (via REST: one `gh api …/pulls?state=closed`, the twenty newest by `merged_at`) and reports "let op: <maat> steeg" if the average over the last ten is a real step higher than over the ten before (threshold: meting-stuurt/AC-2), per measure: CI red runs (`gh run list` per head branch) and review rounds (local metrics data; without data "onbekend", never 0). Fewer than twenty PRs gives "te weinig data". No exit code; never measures more than twenty PRs.
+  Test: `test/rails/leesbudget.test.ts`
 
-PR instructies:
+Instructions PR:
 
-- **leesbudget/AC-8** — Framework §9 bevat de regels uit ADR 0065 en ADR 0064 punt 2, 4 en 7 als R-id's (zonder de bewaartermijn van metingen: een roadmap-item), R-DOC-01 noemt streefwaarden in plaats van grenzen, en R-TEST-02 de regel over teksttests; `.claude/rules/*` volgen letterlijk. De skill `opleveren` noemt een "let op" uit AC-7 in de oplevering. De krimpregel (R-DOC-07) volgt sinds ADR 0067 [krimp-op-normen](krimp-op-normen.md).
-  Toets: `test/rails/leesbudget-instructies.test.ts`
+- **leesbudget/AC-8** — Framework §9 holds the rules from ADR 0065 and ADR 0064 points 2, 4 and 7 as R-ids (without the retention period of metrics: a roadmap item), R-DOC-01 names target values instead of limits, and R-TEST-02 the rule about text tests; `.claude/rules/*` follow verbatim. The skill `opleveren` names a "let op" from AC-7 in the delivery. The shrinkage rule (R-DOC-07) follows [krimp-op-normen](krimp-op-normen.md) since ADR 0067.
+  Test: `test/rails/leesbudget-instructies.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Tekst vóór de eerste `## `-kop | gaat mee met `hoofdstuk` en `leespad` | n.v.t. |
-| Hoofdstuk `11a` of `8a` | eigen eenheid in de meting; `leespad` telt `8a` bij §8 | n.v.t. |
-| Bestaande overschrijding `AGENTS.md`/`CLAUDE.md` | in de baseline; groei rood, krimp vraagt `ratchet:update` | n.v.t. |
-| Precies de drempel of precies de grens | drempel: melding; gelijk aan de grens: geen overtreding | n.v.t. |
-| Nieuw bindend document of verplaatsing naar een ander bindend document | krimp telt per bestand; verplaatste normen staan als `oud → R-id` in `docs/normen-vervallen.md` (krimp-op-normen/AC-3) | n.v.t. |
-| Minder dan twintig gemergde PR's | `meting --trend`: "te weinig data" | n.v.t. |
-| Bindend document verwijderd of hernoemd | verwijderen telt als 100 % krimp; een rename telt als verplaatsing; krimp telt tegen het oude bestand | n.v.t. |
-| Krimp in stappen onder 20 % | niet gevangen; bekend gat, roadmap-item in de rails-PR (R-DOC-02) | n.v.t. |
+| Text before the first `## ` heading | goes along with `hoofdstuk` and `leespad` | n/a |
+| Chapter `11a` or `8a` | own unit in the measurement; `leespad` counts `8a` with §8 | n/a |
+| Existing overrun `AGENTS.md`/`CLAUDE.md` | in the baseline; growth red, shrinkage asks for `ratchet:update` | n/a |
+| Exactly the threshold or exactly the limit | threshold: notice; equal to the limit: no violation | n/a |
+| New binding document or move to another binding document | shrinkage counts per file; moved norms are listed as `oud → R-id` in `docs/normen-vervallen.md` (krimp-op-normen/AC-3) | n/a |
+| Fewer than twenty merged PRs | `meting --trend`: "te weinig data" | n/a |
+| Binding document deleted or renamed | deleting counts as 100 % shrinkage; a rename counts as a move; shrinkage counts against the old file | n/a |
+| Shrinkage in steps below 20 % | not caught; known gap, roadmap item in the rails PR (R-DOC-02) | n/a |
 
-## Raakt ook
+## Also affects
 
-`test/rails/kennisbasis-budget.test.ts` (gevallen voor framework, spec en ADR worden meldingsgevallen; geen gevallen weg), `test/rails/meting-kerncijfers-leespad.test.ts`, `scripts/kit/ratchet.mjs`, `scripts/kit/meting.mjs`, `.github/workflows/ci.yml` (volledige geschiedenis voor AC-6), de vaste optielijst van het rolhek voor `pnpm meting` (`--trend`, ADR 0064 punt 5), `.kit/baseline.json`, spec compacte-kennisbasis-rails AC-9. De bytegrenzen in `test/rails/review-checklists.test.ts` blijven staan (ADR 0064 punt 6).
+`test/rails/kennisbasis-budget.test.ts` (cases for framework, spec and ADR become notice cases; no cases removed), `test/rails/meting-kerncijfers-leespad.test.ts`, `scripts/kit/ratchet.mjs`, `scripts/kit/meting.mjs`, `.github/workflows/ci.yml` (full history for AC-6), the fixed option list of the role gate for `pnpm meting` (`--trend`, ADR 0064 point 5), `.kit/baseline.json`, spec compacte-kennisbasis-rails AC-9. The byte limits in `test/rails/review-checklists.test.ts` stay (ADR 0064 point 6).
 
-## Buiten scope
+## Out of scope
 
-`docs/operations/agent-doorloop.md` opsplitsen (restpunt), het regelboek in losse bestanden, rode checks op hoofdstuk, regelboek, specs, ADR's, rules, skills, operations-docs of leespad-scenario's (ADR 0065).
+Splitting `docs/operations/agent-doorloop.md` (remaining item), the rulebook in separate files, red checks on chapter, rulebook, specs, ADRs, rules, skills, operations docs or reading-path scenarios (ADR 0065).
 
-## Testplan
+## Test plan
 
-Tabeltests in `test/rails/leesbudget.test.ts` voor AC-1 tot en met AC-7 met fixtures (AC-7 met een vaste PR-tabel); docs-tests (structuur) voor AC-8. De rails-PR noemt de huidige omvang per hoofdstuk en de baseline-ingangen die verdwijnen.
+Table tests in `test/rails/leesbudget.test.ts` for AC-1 through AC-7 with fixtures (AC-7 with a fixed PR table); docs tests (structure) for AC-8. The rails PR names the current size per chapter and the baseline entries that disappear.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Harde grenzen alleen op `AGENTS.md` en `CLAUDE.md`, de rest streefwaarden (ADR 0065); herijking bij het afsluiten van een roadmap-fase.
-- **OV-2 ✅ besloten** — Kwaliteitsdrempel over tien PR's tegenover de tien daarvoor (eigenaar, 2026-11-02).
+- **OV-1 ✅ decided** — Hard limits only on `AGENTS.md` and `CLAUDE.md`, the rest target values (ADR 0065); recalibration when closing a roadmap phase.
+- **OV-2 ✅ decided** — Quality threshold over ten PRs against the ten before (owner, 2026-11-02).

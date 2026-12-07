@@ -1,50 +1,50 @@
 ---
-status: goedgekeurd # #531
+status: approved # #531
 namespace: koppelingsregister
 model: opus
-modelreden: nieuwe tabel en security definer-functies, een export erbij in src/core/api/db (ADR 0062 punt 2)
+modelreden: new table and security definer functions, one more export in src/core/api/db (ADR 0062 point 2)
 ---
 
-# Register en schakelaar per koppeling
+# Registry and switch per integration
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Leave out no heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-De app registreert elke koppeling één keer (naam, hosts, kenmerken) en een admin met MFA of het script zet haar aan of uit;
-uit geeft `UPSTREAM_UNAVAILABLE` zonder netwerkaanroep (ADR 0077 punt 2, 5 en 7; ST-15, bouwsteen M0). Geen nieuw ADR:
-register, schakelaar en het lezen in de eerste `withUser` zijn in 0077 besloten; dit is de besluit-PR voor de migratie (punt 10).
+The app registers every integration once (name, hosts, traits) and an admin with MFA or the script switches it on or off;
+off gives `UPSTREAM_UNAVAILABLE` without a network call (ADR 0077 points 2, 5 and 7; ST-15, building block M0). No new ADR:
+registry, switch and the read in the first `withUser` were decided in 0077; this is the decision PR for the migration (point 10).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Een gebruiker ziet alleen de foutcode. Lezen: elke actor, als boolean per naam. Zetten: admin met MFA, of `app_migrator`
-zonder actor (script, OV-7); het scherm komt in M7.
+A user sees only the error code. Read: every actor, as a boolean per name. Set: admin with MFA, or `app_migrator`
+without an actor (script, OV-7); the screen comes in M7.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-Eén migratie, vorm van `one_time_use`:
+One migration, shape of `one_time_use`:
 
-- **`app.integration_switches`** (`name text primary key`, check `^[a-z][a-z0-9-]*$` en lengte ≤ 63, `enabled boolean not
-null`, `updated_at timestamptz not null default now()`); geen persoonsgegevens. RLS aan en `force`. Grants alleen
-  `select, insert, update` aan `app_definer`; `app_authenticated`, `api_user`, `auth_service` en `PUBLIC` niets. Policies
-  `integration_switches_definer_select`, `_insert`, `_update` (`to app_definer`, `true`); geen delete.
-- **`app.integration_enabled(p_name text) returns boolean`**: security definer, `stable`, `search_path = ''`, eigenaar
-  `app_definer`. Zonder `app.current_user_id()` 42501; daarna ongeldige naam (patroon of > 63) 22023. Geen rij = `false`. Execute: `app_authenticated`. Catalogus: `client`.
-- **`app.set_integration_enabled(p_name text, p_enabled boolean)`**: security definer. Zonder toegang 42501: alleen
-  `app.is_mfa_admin()`, of `session_user = 'app_migrator'` zonder actor (vorm `app.assign_role`). Ongeldige naam 22023. Eerst
-  `pg_advisory_xact_lock(pg_catalog.hashtext('app.integration_switches:' || p_name))`, dan de huidige stand (geen rij = `false`).
-  Gelijk: niets schrijven, geen rij, geen auditregel. Anders upsert met `updated_at` en in dezelfde transactie een auditregel
-  `core.integration.enable` of `core.integration.disable`, doeltype `integration`, doel-ID de naam, details `{}`. Execute:
-  `app_authenticated`, `app_migrator` (OV-5). Catalogus: `client`.
+- **`app.integration_switches`** (`name text primary key`, check `^[a-z][a-z0-9-]*$` and length ≤ 63, `enabled boolean not
+null`, `updated_at timestamptz not null default now()`); no personal data. RLS on and `force`. Grants only
+  `select, insert, update` to `app_definer`; `app_authenticated`, `api_user`, `auth_service` and `PUBLIC` nothing. Policies
+  `integration_switches_definer_select`, `_insert`, `_update` (`to app_definer`, `true`); no delete.
+- **`app.integration_enabled(p_name text) returns boolean`**: security definer, `stable`, `search_path = ''`, owner
+  `app_definer`. Without `app.current_user_id()` 42501; then an invalid name (pattern or > 63) 22023. No row = `false`. Execute: `app_authenticated`. Catalogue: `client`.
+- **`app.set_integration_enabled(p_name text, p_enabled boolean)`**: security definer. Without access 42501: only
+  `app.is_mfa_admin()`, or `session_user = 'app_migrator'` without an actor (shape of `app.assign_role`). Invalid name 22023. First
+  `pg_advisory_xact_lock(pg_catalog.hashtext('app.integration_switches:' || p_name))`, then the current state (no row = `false`).
+  Equal: write nothing, no row, no audit row. Otherwise an upsert with `updated_at` and in the same transaction an audit row
+  `core.integration.enable` or `core.integration.disable`, target type `integration`, target ID the name, details `{}`. Execute:
+  `app_authenticated`, `app_migrator` (OV-5). Catalogue: `client`.
 - **`app.retention`**: `('app.integration_switches', null, null, 'app', 'configuratie per koppeling, geen persoonsgegevens')`.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| — | geen nieuwe route | — | bestaand: `UPSTREAM_UNAVAILABLE` 503 |
+| — | no new route | — | existing: `UPSTREAM_UNAVAILABLE` 503 |
 
-**Register** (`src/core/api/integrations/`):
+**Registry** (`src/core/api/integrations/`):
 
 ```ts
 registerIntegrations(list: readonly IntegrationDef[]): Integrations; // bij opstart, gooit IntegrationConfigError
@@ -57,128 +57,128 @@ readSwitch(tx: Tx, name: string): Promise<SwitchReading>;
 integrationClient.call(reading: SwitchReading, request: OutboundRequest): Promise<OutboundResult>;
 ```
 
-- **Eén bron voor hosts.** `name` en `hosts` staan alleen in het register. `createOutboundClient` verhuist naar
-  `src/core/api/outbound/create.ts`; dependency-cruiser weigert die module buiten `^src/core/api/` (fixture in
-  `test/rails/depcruise.test.ts`). `index.ts` houdt `guardWithUser`, de foutklassen en de types; `OutboundClient` verandert niet.
-- **Opstart** (`IntegrationConfigError`, melding noemt naam en regel): dubbele naam; naam buiten patroon of langer dan
-  `INTEGRATION_NAME_MAX_LENGTH` (63, `limits.ts`); hosts volgens `OutboundConfig`; ontbrekend of onbekend kenmerk; een waarde
-  zonder bouwsteen (OV-6). Nu toegestaan: `auth` `none`, `app-key`; `direction` `read`; `cadence` `on-demand`; `sensitivity`
-  `normal`, `money`; `cost` en `source` vrij. Elke latere bouw-PR breidt de lijst uit. Ook `client` met een onbekende naam.
-- **App**: `src/api/integrations/index.ts` exporteert het register (template: leeg), zonder bijwerking (geen env);
-  `buildApp` geeft het als optie `integrations` aan `createApp`, voor de partnerstap (M2) en het beheer (M7).
-- **Lezen** (OV-1). `readIntegrationSwitch(tx, name)` in `src/core/api/db/integration-switch.ts`, doorgegeven via
-  `index.ts` (vorm `createAuditFn`; eigen bestand zodat het register de pool niet laadt, depcruise `db-alleen-via-index` staat het toe) roept
-  `app.integration_enabled` aan. `readSwitch` in het register gebruikt hem, alleen onder de markering (binnen `withUser`;
-  anders `OutboundUsageError`), en geeft een `SwitchReading` (naam, stand, `performance.now()`). Een lezing is
-  alleen geldig als core haar maakte: een module-private `WeakSet`, dus `unsafeCast` werkt niet. Dat de app
-  `readIntegrationSwitch` zelf kan aanroepen is onschadelijk: `call` eist een `SwitchReading`.
-- **Volgorde in `IntegrationClient.call`**, telkens zonder aanroep: 1) onder de markering `OutboundForbiddenError`; 2) lezing
-  ongeldig, van een andere koppeling of ouder dan `INTEGRATION_SWITCH_MAX_AGE_MS` (30 000, `limits.ts`) `OutboundUsageError`;
-  3) stand uit `UPSTREAM_UNAVAILABLE` met één logregel `outcome: 'DISABLED'`, `attempt` 0, `status` null; eerst toetst de client het
-  padsjabloon zoals de gewone client (zelfde `OutboundUsageError`, geen logregel), zodat die regel nooit een query of geheim bevat. Dan de gewone client.
-- **Zetten zonder scherm**: `pnpm integration:switch --name <naam> --on|--off`, vorm van `scripts/admin-create.mjs`, met
-  `MIGRATOR_DATABASE_URL`; weigert een naam buiten het register.
+- **One source for hosts.** `name` and `hosts` live only in the registry. `createOutboundClient` moves to
+  `src/core/api/outbound/create.ts`; dependency-cruiser refuses that module outside `^src/core/api/` (fixture in
+  `test/rails/depcruise.test.ts`). `index.ts` keeps `guardWithUser`, the error classes and the types; `OutboundClient` does not change.
+- **Startup** (`IntegrationConfigError`, the message names the name and the rule): duplicate name; name outside the pattern or longer than
+  `INTEGRATION_NAME_MAX_LENGTH` (63, `limits.ts`); hosts according to `OutboundConfig`; missing or unknown trait; a value
+  without a building block (OV-6). Allowed now: `auth` `none`, `app-key`; `direction` `read`; `cadence` `on-demand`; `sensitivity`
+  `normal`, `money`; `cost` and `source` free. Every later build PR extends the list. Also `client` with an unknown name.
+- **App**: `src/api/integrations/index.ts` exports the registry (template: empty), without a side effect (no env);
+  `buildApp` passes it as the option `integrations` to `createApp`, for spec partnerstap (M2) and the admin (M7).
+- **Read** (OV-1). `readIntegrationSwitch(tx, name)` in `src/core/api/db/integration-switch.ts`, passed on via
+  `index.ts` (shape of `createAuditFn`; own file so that the registry does not load the pool, depcruise `db-alleen-via-index` allows it) calls
+  `app.integration_enabled`. `readSwitch` in the registry uses it, only under the marker (inside `withUser`;
+  otherwise `OutboundUsageError`), and returns a `SwitchReading` (name, state, `performance.now()`). A reading is
+  only valid if core made it: a module-private `WeakSet`, so `unsafeCast` does not work. That the app
+  can call `readIntegrationSwitch` itself is harmless: `call` demands a `SwitchReading`.
+- **Order in `IntegrationClient.call`**, each time without a call: 1) under the marker `OutboundForbiddenError`; 2) reading
+  invalid, of another integration or older than `INTEGRATION_SWITCH_MAX_AGE_MS` (30 000, `limits.ts`) `OutboundUsageError`;
+  3) state off `UPSTREAM_UNAVAILABLE` with one log line `outcome: 'DISABLED'`, `attempt` 0, `status` null; first the client checks the
+  path template like the ordinary client (same `OutboundUsageError`, no log line), so that this line never contains a query or secret. Then the ordinary client.
+- **Set without a screen**: `pnpm integration:switch --name <naam> --on|--off`, shape of `scripts/admin-create.mjs`, with
+  `MIGRATOR_DATABASE_URL`; refuses a name outside the registry.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst; de spec bouwt het register en de schakelaar voor koppelingen, geen koppeling met een partner.
+n/a — no external service; the spec builds the registry and the switch for integrations, not an integration with a partner.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `db/migrations/20261103160000_one_time_use.sql` — tabel zonder grants voor `app_authenticated`, definer-policies, retentierij.
-- `db/tests/one_time_use.sql` — RLS, `policies_are`, grants per rol, functies.
-- `src/core/api/db/audit.ts` — functie op `tx` die een databasefunctie aanroept.
-- `scripts/admin-create.mjs` — script met `MIGRATOR_DATABASE_URL` en `app.assign_role`.
-- `src/core/api/outbound/config.ts` — opstartcontrole met eigen foutklasse.
+- `db/migrations/20261103160000_one_time_use.sql` — table without grants for `app_authenticated`, definer policies, retention row.
+- `db/tests/one_time_use.sql` — RLS, `policies_are`, grants per role, functions.
+- `src/core/api/db/audit.ts` — function on `tx` that calls a database function.
+- `scripts/admin-create.mjs` — script with `MIGRATOR_DATABASE_URL` and `app.assign_role`.
+- `src/core/api/outbound/config.ts` — startup check with its own error class.
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen scherm; tekst van `UPSTREAM_UNAVAILABLE` bestaat.
+n/a — no screen; the text of `UPSTREAM_UNAVAILABLE` exists.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Tegen de nep-partner; "geen aanroep" = teller 0.
+Against the fake partner; "no call" = counter 0.
 
-- **koppelingsregister/AC-1** — Gegeven een register met dubbele naam, ongeldige of te lange naam, host met `*`, ontbrekend
-  kenmerk, `direction: ['write']` of `sensitivity: 'personal-data'`, dan `IntegrationConfigError`; `client('onbekend', …)` ook.
-  Toets: `src/core/api/integrations/register.test.ts`
-- **koppelingsregister/AC-2** — Gegeven stand uit, dan geeft `call` `UPSTREAM_UNAVAILABLE` zonder aanroep met één logregel
-  `DISABLED`; met een ongeldig padsjabloon (bijv. `?token=…`) de gebruiksfout en geen logregel; een testroute van `createApp`
-  die die fout teruggeeft, antwoordt 503 met precies `{ code, requestId }`.
-  Toets: `src/core/api/integrations/client.test.ts`
-- **koppelingsregister/AC-3** — Gegeven geen rij, dan `app.integration_enabled` `false` en de client geen aanroep.
-  Toets: `test/integrations/switch.int.test.ts`
-- **koppelingsregister/AC-4** — Gegeven aan, daarna uit via het script, dan doet een nieuwe lezing plus `call` geen aanroep.
-  Toets: `test/integrations/script.int.test.ts`
-- **koppelingsregister/AC-5** — Gegeven een lezing van een andere koppeling, ouder dan de grens, of een nagemaakt object, dan
-  `OutboundUsageError`; onder de markering eerst `OutboundForbiddenError`, ook met een lezing die uit staat. Geen aanroep.
-  Toets: `src/core/api/integrations/client.test.ts`
-- **koppelingsregister/AC-6** — `set_integration_enabled` als gewone gebruiker of admin zonder MFA: 42501; als admin met MFA of
-  `app_migrator`: precies één auditregel per echte wijziging, geen (en geen rij) bij `false` zonder rij.
-  Toets: `db/tests/integration_switches.sql`
-- **koppelingsregister/AC-7** — `integration_enabled` zonder actor: 42501. Beide functies met naam `A`, `a_b` of 64 tekens: 22023.
-  Toets: `db/tests/integration_switches.sql`
-- **koppelingsregister/AC-8** — `app_authenticated`, `api_user`, `auth_service` en `PUBLIC` hebben geen recht op de tabel;
-  `app_definer` precies select, insert, update. Elke policy een pgTAP-test op naam; retentierij en beide functies in de catalogus.
-  Toets: `db/tests/integration_switches.sql`
-- **koppelingsregister/AC-9** — Twee gelijktijdige `set_integration_enabled(x, true)` zonder rij: één rij, één auditregel.
-  Toets: `test/integrations/race.int.test.ts`
-- **koppelingsregister/AC-10** — Het script met een onbekende naam stopt met een melding, zonder databasewijziging.
-  Toets: `test/integrations/script.int.test.ts`
+- **koppelingsregister/AC-1** — Given a registry with a duplicate name, an invalid or too long name, a host with `*`, a missing
+  trait, `direction: ['write']` or `sensitivity: 'personal-data'`, then `IntegrationConfigError`; `client('onbekend', …)` too.
+  Test: `src/core/api/integrations/register.test.ts`
+- **koppelingsregister/AC-2** — Given state off, `call` gives `UPSTREAM_UNAVAILABLE` without a call, with one log line
+  `DISABLED`; with an invalid path template (e.g. `?token=…`) the usage error and no log line; a test route of `createApp`
+  that returns that error answers 503 with exactly `{ code, requestId }`.
+  Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-3** — Given no row, `app.integration_enabled` gives `false` and the client makes no call.
+  Test: `test/integrations/switch.int.test.ts`
+- **koppelingsregister/AC-4** — Given on, then off via the script, a new reading plus `call` makes no call.
+  Test: `test/integrations/script.int.test.ts`
+- **koppelingsregister/AC-5** — Given a reading of another integration, older than the limit, or a forged object, then
+  `OutboundUsageError`; under the marker first `OutboundForbiddenError`, also with a reading that is off. No call.
+  Test: `src/core/api/integrations/client.test.ts`
+- **koppelingsregister/AC-6** — `set_integration_enabled` as an ordinary user or an admin without MFA: 42501; as an admin with MFA or
+  `app_migrator`: exactly one audit row per real change, none (and no row) on `false` without a row.
+  Test: `db/tests/integration_switches.sql`
+- **koppelingsregister/AC-7** — `integration_enabled` without an actor: 42501. Both functions with name `A`, `a_b` or 64 characters: 22023.
+  Test: `db/tests/integration_switches.sql`
+- **koppelingsregister/AC-8** — `app_authenticated`, `api_user`, `auth_service` and `PUBLIC` have no privilege on the table;
+  `app_definer` exactly select, insert, update. Every policy has a pgTAP test by name; retention row and both functions in the catalogue.
+  Test: `db/tests/integration_switches.sql`
+- **koppelingsregister/AC-9** — Two concurrent `set_integration_enabled(x, true)` without a row: one row, one audit row.
+  Test: `test/integrations/race.int.test.ts`
+- **koppelingsregister/AC-10** — The script with an unknown name stops with a message, without a database change.
+  Test: `test/integrations/script.int.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Rij voor een naam die niet (meer) geregistreerd is | genegeerd | — |
-| Lezing aan, daarna uit gezet | aanroepen met die lezing gaan nog tot de grens (OV-3) | — |
+| Row for a name that is not (or no longer) registered | ignored | — |
+| Reading on, then switched off | calls with that reading still go through until the limit (OV-3) | — |
 
-## Raakt ook
+## Also affects
 
 - Checks: `check:migrations`, `check:secdef`, `test:db` (pgTAP, `check-policies`, `db/tests/functies.sql`), `check:snapshot`
-  (`pnpm db:generate`); niet `test/security/resources.ts` of permissietests (geen route).
-- Code: `src/core/api/db/index.ts` (export erbij), `src/core/api/outbound/` (`create.ts`, outcome `DISABLED`),
-  `src/core/api/http/create-app.ts` (optie), `src/core/shared/limits.ts` (twee grenzen, test gelijk aan de CHECK),
+  (`pnpm db:generate`); not `test/security/resources.ts` or permission tests (no route).
+- Code: `src/core/api/db/index.ts` (an extra export), `src/core/api/outbound/` (`create.ts`, outcome `DISABLED`),
+  `src/core/api/http/create-app.ts` (option), `src/core/shared/limits.ts` (two limits, test equal to the CHECK),
   `src/api/integrations/index.ts`, `src/api/app.ts`.
-- Bestaande tests, alleen het importpad (reden: verhuizing naar `create.ts`, deze spec; R-TEST-02, door de tester):
-  `test/outbound/timing.int.test.ts`, `test/outbound/route-guard.int.test.ts` en in `src/core/api/outbound/` `index.test.ts`,
+- Existing tests, only the import path (reason: the move to `create.ts`, this spec; R-TEST-02, by the tester):
+  `test/outbound/timing.int.test.ts`, `test/outbound/route-guard.int.test.ts` and in `src/core/api/outbound/` `index.test.ts`,
   `usage.test.ts`, `config.test.ts`, `marker.test.ts`, `log.test.ts`.
-- Hoofdsessie (gate-paden): `.dependency-cruiser.mjs`, `scripts/`, `package.json`, `eslint.config.js` (melding van
-  `rails/netwerk-api` wijst naar `integrations.client` i.p.v. `createOutboundClient`) met `test/rails/eslint-netwerk.test.ts`;
-  R-LAYER-06 in `docs/framework.md` en `AGENTS.md` (export `readIntegrationSwitch`); R-DB-16 (`core.integration.*`).
-- Docs die anders onwaar worden (R-WORK-15): `docs/template/specs/uitgaande-client.md` ("per koppeling één client" via het register;
-  `attempt` 0 bij `DISABLED`), `docs/template/specs/geheimen-in-env.md` (voorbeeld met `createOutboundClient`),
-  `docs/template/specs/netwerk-en-geheim-rails.md` (melding in criterium 14), `docs/roadmap.md` ST-15 "Gebouwd:".
-  Aanvulling (2026-11-04): de drie gebouwde specs hierboven kunnen niet in de bouw-PR mee, omdat `check-document-status`
-  nieuwe inhoud van een gebouwde spec alleen in de feature-lane toelaat en deze bouw kritieke paden raakt (ADR 0062 punt 2).
-  Ze volgen zodra die lacune is opgelost (leerpunt); tot dan is deze spec de bron voor register, schakelaar en melding.
+- Main session (gate paths): `.dependency-cruiser.mjs`, `scripts/`, `package.json`, `eslint.config.js` (the message of
+  `rails/netwerk-api` points to `integrations.client` instead of `createOutboundClient`) with `test/rails/eslint-netwerk.test.ts`;
+  R-LAYER-06 in `docs/framework.md` and `AGENTS.md` (export `readIntegrationSwitch`); R-DB-16 (`core.integration.*`).
+- Docs that would otherwise become untrue (R-WORK-15): `docs/template/specs/uitgaande-client.md` ("one client per integration" via the registry;
+  `attempt` 0 on `DISABLED`), `docs/template/specs/geheimen-in-env.md` (example with `createOutboundClient`),
+  `docs/template/specs/netwerk-en-geheim-rails.md` (message in criterion 14), `docs/roadmap.md` ST-15 "Gebouwd:".
+  Addition (2026-11-04): the three built specs above cannot go along in the build PR, because `check-document-status`
+  allows new content of a built spec only in the feature lane and this build touches critical paths (ADR 0062 point 2).
+  They follow once that gap is closed (lesson); until then this spec is the source for registry, switch and message.
 
-## Buiten scope
+## Out of scope
 
-Scherm en permissie (M7), partnerstap (M2), check per koppelingsmap (M3), feiten (M8). De runner heeft geen actor: ST-03 krijgt
-een eigen `job`-functie met migratie.
+Screen and permission (M7), spec partnerstap (M2), check per integration directory (M3), facts (M8). The runner has no actor: ST-03 gets
+its own `job` function with a migration.
 
-## Testplan
+## Test plan
 
-- **Unit**: register (AC-1), lezing en volgorde in de client met nep-partner (AC-2, AC-5), grens gelijk aan de CHECK.
-- **Integratie** (`*.int.test.ts`): lezen in echte `withUser` via `guardWithUser` of `createApp` (onder de markering), script (AC-4, AC-10), testroute via `createApp` (AC-2), race met
-  twee verbindingen (AC-9, R-TEST-03).
-- **pgTAP** `db/tests/integration_switches.sql`: AC-3, AC-6 t/m AC-8; fixture in `test/rails/depcruise.test.ts`.
+- **Unit**: registry (AC-1), reading and order in the client with the fake partner (AC-2, AC-5), limit equal to the CHECK.
+- **Integration** (`*.int.test.ts`): reading in a real `withUser` via `guardWithUser` or `createApp` (under the marker), script (AC-4, AC-10), test route via `createApp` (AC-2), race with
+  two connections (AC-9, R-TEST-03).
+- **pgTAP** `db/tests/integration_switches.sql`: AC-3, AC-6 to AC-8; fixture in `test/rails/depcruise.test.ts`.
 
-## Open vragen
+## Open questions
 
-Besluit eigenaar (merge #530, 2026-11-04): alle aanbevelingen hieronder gevolgd.
+Owner decision (merge #530, 2026-11-04): all recommendations below followed.
 
-- **OV-1** — Waar lezen? Aanbeveling: `readIntegrationSwitch` in `src/core/api/db` (kritiek pad, past in deze besluit-PR);
-  elders mag geen SQL (`database-alleen-in-core-db`). Geen cache: één indexlezing in een transactie die er al is, gelijk over processen.
-- **OV-2** — Ontbrekende rij? Aanbeveling: uit (fail-closed); een nieuwe koppeling gaat pas aan na een expliciete zet. Wordt de standaard later
-  "aan", dan schrijft eerst een migratie rijen weg; anders gaan koppelingen zonder rij stil aan.
-- **OV-3** — Geldigheid van een lezing? Aanbeveling: 30 s; één aanroep duurt hooguit 20 s (`OUTBOUND_BUDGET_MAX_MS`).
-- **OV-4** — Audit door de core-functie zelf (vorm `set_account_blocked`) i.p.v. een registratiemechanisme (0077 punt 5)?
-  Aanbeveling: ja, alleen voor deze actie; het algemene mechanisme blijft voor M7.
-- **OV-5** — Admin-tak en grant voor `app_authenticated` nu al? Alleen `app_migrator` geeft het kleinste aanvalsoppervlak, maar
-  M7 vraagt dan een migratie en besluit-PR. Aanbeveling: nu al, met `is_mfa_admin()` en pgTAP op beide takken.
-- **OV-6** — Waarde zonder bouwsteen weigeren? Aanbeveling: ja (0077 punt 1); `personal-data` tot ST-05 er is.
-- **OV-7** — Het script als tweede weg naast de admin met MFA (0077 punt 5)? Aanbeveling: ja, zoals `admin:create`: wie
-  `MIGRATOR_DATABASE_URL` heeft, kan al alles; de auditregel draagt `db_role` `app_migrator`. Zonder scherm is het de enige weg.
-- **OV-8** — Script in `package.json` (`altijdVragen`)? Aanbeveling: ja, zoals `admin:create`.
+- **OV-1** — Where to read? Recommendation: `readIntegrationSwitch` in `src/core/api/db` (critical path, fits in this decision PR);
+  elsewhere no SQL is allowed (`database-alleen-in-core-db`). No cache: one index read in a transaction that already exists, equal across processes.
+- **OV-2** — Missing row? Recommendation: off (fail-closed); a new integration is only switched on after an explicit set. If the default later becomes
+  "on", a migration first writes rows; otherwise integrations without a row silently go on.
+- **OV-3** — Validity of a reading? Recommendation: 30 s; one call takes at most 20 s (`OUTBOUND_BUDGET_MAX_MS`).
+- **OV-4** — Audit by the core function itself (shape of `set_account_blocked`) instead of a registration mechanism (0077 point 5)?
+  Recommendation: yes, only for this action; the general mechanism stays for M7.
+- **OV-5** — Admin branch and grant for `app_authenticated` already now? Only `app_migrator` gives the smallest attack surface, but
+  M7 then needs a migration and a decision PR. Recommendation: already now, with `is_mfa_admin()` and pgTAP on both branches.
+- **OV-6** — Refuse a value without a building block? Recommendation: yes (0077 point 1); `personal-data` until ST-05 exists.
+- **OV-7** — The script as a second way next to the admin with MFA (0077 point 5)? Recommendation: yes, like `admin:create`: whoever
+  has `MIGRATOR_DATABASE_URL` can already do everything; the audit row carries `db_role` `app_migrator`. Without a screen it is the only way.
+- **OV-8** — Script in `package.json` (`altijdVragen`)? Recommendation: yes, like `admin:create`.
