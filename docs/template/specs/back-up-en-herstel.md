@@ -266,7 +266,7 @@ No screen. Texts for people are in the mails and the runbook.
 
 ## Edge cases
 
-| Situation | Behavior |
+| Situation | Behaviour |
 |---|---|
 | Prune job stops working (also: GitHub disables the workflow after 60 days) | the folder grows; safe |
 | Compromised host overwrites exports in a Drive | the drill fails within a week and raises an alarm; accepted risk (ADR 0108 point 6) |

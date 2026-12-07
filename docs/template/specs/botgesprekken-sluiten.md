@@ -216,7 +216,7 @@ On stdout, after the checks:
 
 ## Edge cases
 
-| Situation | Behavior | Error code |
+| Situation | Behaviour | Error code |
 |---|---|---|
 | Conversation opened by a human (also the shared account) | open: `niet geopend door een bot; de eigenaar sluit het` (AC-1) | n/a |
 | Bot without a reply | open: `geen antwoord na de laatste opmerking van een bot` (AC-1) | n/a |
@@ -266,8 +266,8 @@ On stdout, after the checks:
 - `docs/framework.md`: R-ROLE-08 (exception `pnpm pr:resolve <nr>` next to `pnpm pr:merge`; the role gate refuses for every role
   changing, deleting or hiding a review comment via `gh api`), R-WORK-12 (first `pnpm pr:resolve`, then `pnpm pr:merge`)
   and §13 (known gaps: outdated does not prove a fix; an interpreter or own script for every role, a wrapper for the
-  main session). R-ROLE-10 does not change: it already names interpreters and own scripts for every role (`docs/roadmap.md`, "Bekende
-  gaten in het rolhek") and wrappers for the main session ("Omhulsels met opties"). R-REPO-01,
+  main session). R-ROLE-10 does not change: it already names interpreters and own scripts for every role (`docs/roadmap.md`, "Known
+  gaps in the role gate") and wrappers for the main session ("Wrappers with options and xargs option values in the role gate"). R-REPO-01,
   R-ROLE-12 and R-REPO-02 do not change.
 - `.claude/skills/opleveren/SKILL.md`, section Merging, step 3 (main session with Edit, approval of the owner); `docs/template-changelog.md`.
 - Lesson (R-DOC-09, new role gate exception; approval of the owner): before the PR the main session opens an issue with

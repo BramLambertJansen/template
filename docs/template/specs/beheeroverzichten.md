@@ -390,7 +390,7 @@ n/a — no external service; the overviews read own tables and send nothing (the
 
 ## Edge cases
 
-| Situation | Behavior | Error code |
+| Situation | Behaviour | Error code |
 |---|---|---|
 | API process drops out in the middle of a long run | the row stays without an end and becomes "Vastgelopen" after `stuck_after_seconds`; restarting is allowed | — |
 | Run hangs in a live process (promise never resolves) | same; a request stays open until the loop of that job is free again (the runner starts no second run next to a hanging one) | — |

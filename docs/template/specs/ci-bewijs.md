@@ -21,7 +21,7 @@ Measured on `d25dbf8`:
   `pull_request`, so over all fetched refs (`fetch-depth: 0`). A leftover branch with a rejected commit
   turned `main` red four times on 15 November (#758).
 - `pnpm pr:log 967` fetches the logs of the red jobs in the cloud, also of `gate:slow (ui:check 1/2)`. The core problem
-  of #961 is therefore solved by ADR 0102. The extract shows 15 lines before every `##[error]`. For vitest the
+  of #961 is therefore solved by ADR 0102. The excerpt shows 15 lines before every `##[error]`. For vitest the
   failing test is not in there (only `1 failed`), and for `ui:check` only output from compose. `pnpm pr:verify` does not
   mention `pnpm pr:log` on red.
 
@@ -82,7 +82,7 @@ No UI. Changes:
    - The markers that do not fall in a window of a `##[error]` come first, in the order of the log, as
      their line without timestamp; the ANSI codes stay. There are at most 20 of them. "In a window" means in
      a window before the cutoff at 120 lines.
-   - After the markers follows a line `…`, and then the existing extract: the windows, or without `##[error]` the
+   - After the markers follows a line `…`, and then the existing excerpt: the windows, or without `##[error]` the
      last 30 lines. A marker that falls within those last 30 lines does not come first.
    - The limit of 120 lines and the count line apply to the whole. Without a marker the output stays the same as now.
 4. **`scripts/kit/pr-verify.mjs`**: new export `roodMelding(nummer)` returns
@@ -131,7 +131,7 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
 
 ## Edge cases
 
-| Situation | Behavior | Error code |
+| Situation | Behaviour | Error code |
 |---|---|---|
 | Reviewer in spec review mode on a PR that only touches a spec under `docs/` | No runner path, so only the heading | — |
 | Worktree with a deleted file under `db/` | `deps.changed()` leaves out deleted files, so no requirement | — |
@@ -154,7 +154,7 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
 
 - Letting the reviewer run runner checks itself. It only reads (R-ROLE-02).
 - A CI check on the PR section Bewijs. The owner decided against it (OV-1): CI already runs `gate:slow` itself.
-- Removing ANSI color codes from the whole extract.
+- Removing ANSI color codes from the whole excerpt.
 - Requiring runner evidence for other paths, such as `src/web/`, `src/api/` or `*.int.test.ts`. #683 only names `db/`,
   `test/security/` and `e2e/`; a broader set is a new lesson.
 - `.claude/agents/reviewer.md` and `docs/operations/review-checklists.md` (both at their byte limit): the message of the hook
@@ -173,4 +173,4 @@ the CI result on the head of the PR.
 - **OV-2 ✅ decided** — #758: outside a PR the job only scans the history of HEAD. There will be no separate scan of
   all branches (owner, 24 November 2026).
 - **OV-3 ✅ decided** — #961: small addition. `pnpm pr:verify` points to `pnpm pr:log <nr>` on red, and the
-  extract includes error markers (owner, 24 November 2026).
+  excerpt includes error markers (owner, 24 November 2026).

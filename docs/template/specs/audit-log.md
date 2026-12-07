@@ -242,7 +242,7 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
 
 ## Edge cases
 
-| Situation | Behavior | Error code |
+| Situation | Behaviour | Error code |
 |---|---|---|
 | Invite: `auth_service` creates the account (own connection, already committed), then the commit of the route fails | account exists without a role and without an audit row; visible in the request log with status 500 (ADR 0051 point 9, accepted) | `INTERNAL_ERROR` |
 | Invite: `beforeMail` fails (role or audit row) | `inviteUser` deletes the account again; role and row roll back | that of the error |

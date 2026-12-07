@@ -218,7 +218,7 @@ n/a — no external service.
 
 ## Edge cases
 
-| Situation | Behavior |
+| Situation | Behaviour |
 |---|---|
 | `Toaster` (one for the whole app, in `ToastProvider`) and the offline notice (in the shell) are outside a `ThemeScope` in the content | the `Toaster` always follows the theme of the document (spec [schillen](schillen.md), owner 2026-11-24); the offline notice follows the document or the scope around the shell |
 | Printing | the light theme, as now; the app theme stays in place |

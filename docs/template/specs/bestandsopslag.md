@@ -434,7 +434,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   dependency approval belong to the app, not to the template; (3) "cleaning up orphaned files" covers objects with a row (queue
   and retention catalogue), not a reconciliation of objects without a row (see "Out of scope").
 - **Other docs** in the build PRs: `docs/gouden-pad.md` (section "Files", OV-12), a runbook for an app adapter (CORS, conditional
-  writes, lifecycle, region), `CHANGELOG.md` with "When updating".
+  writes, lifecycle, region), `CHANGELOG.md` with "Bij een update".
 
 ## Out of scope
 

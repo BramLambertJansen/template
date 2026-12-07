@@ -19,13 +19,13 @@ hence a decision PR.
 Measured in run 47091146314 (after the cheaper test hashing): `ui:check 1/2` 289 s, `ui:check 2/2` 281 s, `test:db` 221 s,
 every other job within 3:40; about 70–75 s of each part is fixed overhead (install, image build, stack). Run 47098107588
 showed the file-contiguous e2e halves can differ by 100 s (342 s against 242 s). Hence three e2e parts and two `test:db`
-parts (How it works, point 4), at about 2 × 70 s extra runner time per run.
+parts (Werking 4), at about 2 × 70 s extra runner time per run.
 
 **Revision withdrawn 2026-12-03 (owner decision).** Built and measured in #1140 and #1141: the PR wait did not get
 noticeably shorter (whole run 294 s before, 259–370 s after), the two extra parts cost about 140 s of runner time per run,
 and every e2e part ran into the CPU of the runner (API, Vite, Postgres and two browsers on four cores): with an even file
 split each part still took 236–263 s and a heavy axe test exceeded its timeout. So `ui:check` is back in two parts and
-`test:db` in one (How it works, point 4); AC-9 lapses. Real gains come from faster tests, not from more parts.
+`test:db` in one (Werking 4); AC-9 lapses. Real gains come from faster tests, not from more parts.
 
 ## Roles and who sees what
 
@@ -71,7 +71,7 @@ n/a — no external service.
   - summary red: `::error title=<check>::een deel van <check> is <uitslag>`
 - Focus order and keyboard: n/a, no UI.
 
-### How it works (binding)
+### Werking (bindend)
 
 1. **Parts of the fast suite.** `pnpm gate:fast --deel <naam>` knows three names: `checks` (every fast gate from the
    registry except `test:unit`, in the existing lanes), `test-1` and `test-2` (`test:unit` with `--shard=1/2` and `--shard=2/2`).
