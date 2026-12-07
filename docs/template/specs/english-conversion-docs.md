@@ -369,7 +369,7 @@ Deel F to N — specs
 - **english-conversion-docs/AC-15** — The same as AC-7 for the file list of deel N, `template-repo/AC-5` keeps the
   withdrawal form as `— Withdrawn by ADR 0095 … Was: `, and the `templateregime` AC-1, AC-6, AC-7 and AC-14 blocks
   still pin ADR 0093 with English key words (`withdrawn`, `content check`). Test:
-  `test/docs/english-docs-specs-n.test.ts` (new), `test/scripts/pr-merge-samenvoegen.test.ts`
+  `test/docs/english-docs-specs-n.test.ts`, `test/scripts/pr-merge-samenvoegen.test.ts`
 
 Deel O to W — the other docs
 

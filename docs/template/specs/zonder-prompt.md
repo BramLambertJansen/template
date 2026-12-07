@@ -1,103 +1,120 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: zonder-prompt
 ---
 
-# Een claim "zonder prompt" klopt met `.claude/settings.json`
+# A claim "zonder prompt" matches `.claude/settings.json`
 
-## Doel
+## Goal
 
-`check-docs` faalt als het regelboek, een ADR of een operationeel document een commando buiten de sandbox
-(`sandbox.excludedCommands`) "zonder prompt" noemt dat niet in `permissions.allow` staat, of dat in `ask` of `deny` staat
-(leerpunt #873).
+`check-docs` fails if the rulebook, an ADR or an operational document calls a command outside the sandbox
+(`sandbox.excludedCommands`) "zonder prompt" that is not in `permissions.allow`, or that is in `ask` or `deny`
+(lesson #873).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-- **Hoofdsessie, architect, developer:** zien de melding in `pnpm ratchet` (en dus `gate:fast` en CI).
-- **Reviewer:** hoeft zo'n claim niet meer met de hand tegen `allow` te leggen; wat Buiten scope staat, toetst hij nog zelf.
-- **Eigenaar:** niets nieuws te doen.
+- **Main session, architect, developer:** see the message in `pnpm ratchet` (and so `gate:fast` and CI).
+- **Reviewer:** no longer has to hold such a claim against `allow` by hand; what is under Out of scope they still check themselves.
+- **Owner:** nothing new to do.
 
-## Kopieer de vorm van
+## Data changes (with grants)
 
-- `scripts/kit/check-docs.mjs` — `docsViolations` voegt per deelcheck een lijst `{ key, message }` toe; `CODESPAN` en `HEK`
-  voor code tussen backticks en codeblokken; `ADR_STATUS` voor de status van een ADR.
-- `test/rails/check-docs-werkmapnegeer.test.ts` — een tijdelijke git-repo per fixture, gefilterd op de sleutel.
+n/a — no table or migration; the check reads documents and `.claude/settings.json`.
 
-## Hergebruik en UX
+## Routes and error codes
 
-Geen UI. Nieuw bestand `scripts/kit/zonder-prompt.mjs` (`check-docs.mjs` is al lang) met één export
-`zonderPromptViolations(files, read)`, aangeroepen vanuit `docsViolations`.
+n/a — no API route, permission or error code; `check-docs` reports with a key (see Reuse and UX).
 
-Werking:
+## Integration
 
-1. **Documenten:** getrackte `.md`-bestanden: `docs/framework.md`, `docs/ENVIRONMENT.md`, `docs/operations/**`,
-   `docs/template/adr/*.md`, `docs/adr/*.md` (niet `docs/adr/archief/`), `AGENTS.md`, `CLAUDE.md`, `.claude/rules/**` en
-   `.claude/agents/**`. Een ADR telt alleen met status `voorgesteld` of `geaccepteerd`. Specs en de changelog tellen niet:
-   die leggen metingen en historie vast.
-2. **Tekst:** codeblokken tussen hekken vallen weg; een alinea wordt één regel. Een zin loopt tot `;` of een zinseinde (`.`, `!`
-   of `?` gevolgd door witruimte), buiten codespans.
-3. **Claim:** elke treffer van "zonder prompt" als hele woorden (hoofdletterongevoelig, niet "zonder prompttekens"), buiten
-   codespans. Geclaimd zijn de codespans in de aaneengesloten opsomming direct ervóór, alleen gescheiden door `,`, `en`, `of` en
-   witruimte, die op een commando lijken (minstens twee woorden, het eerste begint met een kleine letter; `pr:verify` telt dus
-   niet). Een zin met het hele woord `rolhek`, `hook` of `hooks` (een koppelteken hoort bij het woord: "lefthook-hooks" telt niet) slaat de check over: daar beslist een hook (OV-1).
-4. **Toets:** een geclaimd commando geeft een melding als een regel `Bash(<patroon>)` uit `permissions.ask` of `permissions.deny`
-   het dekt; anders alleen als een patroon uit `sandbox.excludedCommands` het dekt en geen regel uit `permissions.allow`. Binnen
-   de sandbox draait een commando al zonder prompt (`autoAllowBashIfSandboxed`; staat die niet op `true`, dan telt elk commando
-   als buiten de sandbox). Een patroon dekt zoals in Claude Code: `*` is elke tekst, een afsluitende ` *` dekt ook het kale
-   commando. De claim (ook een `*` of `<nr>` erin) wordt letterlijk getoetst.
+n/a — no external service.
 
-Meldingen letterlijk, sleutel `docs:zonder-prompt:<bestand>:<commando>`:
+## Copy the shape of
+
+- `scripts/kit/check-docs.mjs` — `docsViolations` adds a list `{ key, message }` per sub-check; `CODESPAN` and `HEK`
+  for code between backticks and code blocks; `ADR_STATUS` for the status of an ADR.
+- `test/rails/check-docs-werkmapnegeer.test.ts` — a temporary git repo per fixture, filtered on the key.
+
+## Reuse and UX
+
+No UI. New file `scripts/kit/zonder-prompt.mjs` (`check-docs.mjs` is already long) with one export
+`zonderPromptViolations(files, read)`, called from `docsViolations`.
+
+How it works:
+
+1. **Documents:** tracked `.md` files: `docs/framework.md`, `docs/ENVIRONMENT.md`, `docs/operations/**`,
+   `docs/template/adr/*.md`, `docs/adr/*.md` (not `docs/adr/archief/`), `AGENTS.md`, `CLAUDE.md`, `.claude/rules/**` and
+   `.claude/agents/**`. An ADR counts only with status `voorgesteld` or `geaccepteerd`. Specs and the changelog do not count:
+   they record metrics and history.
+2. **Text:** fenced code blocks drop out; a paragraph becomes one line. A sentence runs to `;` or a sentence end (`.`, `!`
+   or `?` followed by whitespace), outside code spans.
+3. **Claim:** every hit of "zonder prompt" as whole words (case-insensitive, not "zonder prompttekens"), outside
+   code spans. Claimed are the code spans in the contiguous enumeration directly before it, separated only by `,`, `en`, `of` and
+   whitespace, that look like a command (at least two words, the first starts with a lowercase letter; so `pr:verify` does
+   not count). A sentence with the whole word `rolhek`, `hook` or `hooks` (a hyphen belongs to the word: "lefthook-hooks" does not count) skips the check: there a hook decides (OV-1).
+4. **Test:** a claimed command gives a message if a rule `Bash(<patroon>)` from `permissions.ask` or `permissions.deny`
+   covers it; otherwise only if a pattern from `sandbox.excludedCommands` covers it and no rule from `permissions.allow`. Inside
+   the sandbox a command already runs without a permission prompt (`autoAllowBashIfSandboxed`; if that is not `true`, every command counts
+   as outside the sandbox). A pattern covers as in Claude Code: `*` is any text, a trailing ` *` also covers the bare
+   command. The claim (also a `*` or `<nr>` in it) is checked literally.
+
+Messages verbatim, key `docs:zonder-prompt:<bestand>:<commando>`:
 
 - `<bestand>:<regel>: \`<commando>\` heet zonder prompt, maar staat niet in permissions.allow van .claude/settings.json`
 - `<bestand>:<regel>: \`<commando>\` heet zonder prompt, maar staat in permissions.<ask|deny> van .claude/settings.json`
 
-Zonder getrackt `.claude/settings.json` geeft de check niets; onleesbare JSON geeft één melding met sleutel
+Without a tracked `.claude/settings.json` the check gives nothing; unreadable JSON gives one message with key
 `docs:zonder-prompt:settings`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **zonder-prompt/AC-1** — Gegeven `docs/framework.md` met "`gh api *` zonder prompt", `gh api *` in `excludedCommands` en niet in
-  `allow`, wanneer `check-docs` draait, dan een melding met sleutel `docs:zonder-prompt:docs/framework.md:gh api *` en "staat niet
-  in permissions.allow"; met `Bash(gh api *)` in `allow` geen melding. Toets: `test/rails/check-docs-zonder-prompt.test.ts`
-- **zonder-prompt/AC-2** — Gegeven "`git commit`, `git push origin HEAD` en `pnpm pr:verify *` zonder prompt", alle drie in
-  `excludedCommands` en gedekt door `allow`, wanneer `check-docs` draait, dan geen melding; met `Bash(pnpm pr:verify *)` ook in
-  `ask` wel, met "staat in permissions.ask". Toets: `test/rails/check-docs-zonder-prompt.test.ts`
-- **zonder-prompt/AC-3** — Gegeven "`git status --short` zonder prompt", niet in `excludedCommands` en niet in `allow`, wanneer
-  `check-docs` draait, dan geen melding; met `autoAllowBashIfSandboxed: false` wel. Toets: `test/rails/check-docs-zonder-prompt.test.ts`
-- **zonder-prompt/AC-4** — Gegeven een ADR met status `geaccepteerd` en een claim buiten `allow`, wanneer `check-docs` draait, dan
-  een melding; met status `vervangen door 0001`, in een spec of in een codeblok geen. Toets: `test/rails/check-docs-zonder-prompt.test.ts`
-- **zonder-prompt/AC-5** — Gegeven elk van deze zinnen met `gh api *` buiten `allow`, wanneer `check-docs` draait, dan geen melding:
+- **zonder-prompt/AC-1** — Given `docs/framework.md` with "`gh api *` zonder prompt", `gh api *` in `excludedCommands` and not in
+  `allow`, when `check-docs` runs, then a message with key `docs:zonder-prompt:docs/framework.md:gh api *` and "staat niet
+  in permissions.allow"; with `Bash(gh api *)` in `allow` no message. Test: `test/rails/check-docs-zonder-prompt.test.ts`
+- **zonder-prompt/AC-2** — Given "`git commit`, `git push origin HEAD` en `pnpm pr:verify *` zonder prompt", all three in
+  `excludedCommands` and covered by `allow`, when `check-docs` runs, then no message; with `Bash(pnpm pr:verify *)` also in
+  `ask` there is one, with "staat in permissions.ask". Test: `test/rails/check-docs-zonder-prompt.test.ts`
+- **zonder-prompt/AC-3** — Given "`git status --short` zonder prompt", not in `excludedCommands` and not in `allow`, when
+  `check-docs` runs, then no message; with `autoAllowBashIfSandboxed: false` there is one. Test: `test/rails/check-docs-zonder-prompt.test.ts`
+- **zonder-prompt/AC-4** — Given an ADR with status `geaccepteerd` and a claim outside `allow`, when `check-docs` runs, then
+  a message; with status `vervangen door 0001`, in a spec or in a code block none. Test: `test/rails/check-docs-zonder-prompt.test.ts`
+- **zonder-prompt/AC-5** — Given each of these sentences with `gh api *` outside `allow`, when `check-docs` runs, then no message:
   "`git commit *` en `gh api *` draaien buiten de sandbox, de eerste en `pr:verify` zonder prompt"; "`gh api *` volgens de regels;
   `git commit` zonder prompt"; "Het rolhek staat `gh api *` toe zonder prompt"; "`gh api *` zonder prompttekens"; "`gh api *` draait zonder prompt".
-  Toets: `test/rails/check-docs-zonder-prompt.test.ts`
-- **zonder-prompt/AC-6** — Gegeven een claim afgebroken over twee regels, wanneer `check-docs` draait, dan noemt de melding de
-  regel van "zonder prompt"; onleesbare `.claude/settings.json` geeft sleutel `docs:zonder-prompt:settings`.
-  Toets: `test/rails/check-docs-zonder-prompt.test.ts`
-- **zonder-prompt/AC-7** — Gegeven de getrackte bestanden van de template zelf, wanneer `zonderPromptViolations` draait, dan geen
-  melding. Toets: `test/rails/check-docs-zonder-prompt.test.ts`
+  Test: `test/rails/check-docs-zonder-prompt.test.ts`
+- **zonder-prompt/AC-6** — Given a claim broken over two lines, when `check-docs` runs, then the message names the
+  line of "zonder prompt"; an unreadable `.claude/settings.json` gives key `docs:zonder-prompt:settings`.
+  Test: `test/rails/check-docs-zonder-prompt.test.ts`
+- **zonder-prompt/AC-7** — Given the tracked files of the template itself, when `zonderPromptViolations` runs, then no
+  message. Test: `test/rails/check-docs-zonder-prompt.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behavior | Error code |
 |---|---|---|
-| Claim met wildcard tegen een smallere deny (`gh api *` tegen `gh api *merge*`) | Letterlijke toets: geen melding | — |
-| "zonder prompt" in een codespan | Telt niet | — |
+| Claim with a wildcard against a narrower deny (`gh api *` against `gh api *merge*`) | Literal check: no message | — |
+| "zonder prompt" in a code span | Does not count | — |
 
-## Buiten scope
+## Also affects
 
-- Claims via een hook (`rolhek`) die zelf een prompt overslaat, zoals ADR 0069 punt 4 en ADR 0044 punt 5: de reviewer toetst ze.
-- Een claim met een woord tussen de opsomming en "zonder prompt" ("`git push origin HEAD` slagen zonder prompt").
-- Een claim in een kop met de commando's in de volgende zin (ADR 0044 punt 5), en andere bewoordingen ("houden hun prompt,
+n/a — the only affected existing file is `scripts/kit/check-docs.mjs` (`docsViolations` calls the new
+check), described under Reuse and UX; `.claude/settings.json` is only read.
+
+## Out of scope
+
+- Claims via a hook (`rolhek`) that itself skips a prompt, such as ADR 0069 point 4 and ADR 0044 point 5: the reviewer checks them.
+- A claim with a word between the enumeration and "zonder prompt" ("`git push origin HEAD` slagen zonder prompt").
+- A claim in a heading with the commands in the next sentence (ADR 0044 point 5), and other wordings ("houden hun prompt,
   behalve", "zonder vraag").
 
-## Testplan
+## Test plan
 
-Unit-tests met tijdelijke git-repo's in `test/rails/check-docs-zonder-prompt.test.ts`; `pnpm ratchet` groen op de template.
+Unit tests with temporary git repos in `test/rails/check-docs-zonder-prompt.test.ts`; `pnpm ratchet` green on the template.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Een claim die het rolhek als bron noemt, toetst de check niet; het rolhek heeft geen leesbare lijst
-  van commando's zonder prompt (eigenaar, 2026-11-20).
-- **OV-2 ✅ besloten** — Alleen commando's buiten de sandbox moeten in `allow` staan (spec-review B2): binnen de sandbox draait
-  alles al zonder prompt, en #873 gaat over `excludedCommands` (eigenaar, 2026-11-20).
-- **OV-3 ✅ besloten** — `sandbox.enabled` leest de check niet; alleen `autoAllowBashIfSandboxed` telt (eigenaar, 2026-11-20).
+- **OV-1 ✅ decided** — A claim that names the role gate as its source is not checked; the role gate has no readable list
+  of commands without a permission prompt (owner, 2026-11-20).
+- **OV-2 ✅ decided** — Only commands outside the sandbox must be in `allow` (spec review B2): inside the sandbox
+  everything already runs without a permission prompt, and #873 is about `excludedCommands` (owner, 2026-11-20).
+- **OV-3 ✅ decided** — The check does not read `sandbox.enabled`; only `autoAllowBashIfSandboxed` counts (owner, 2026-11-20).
