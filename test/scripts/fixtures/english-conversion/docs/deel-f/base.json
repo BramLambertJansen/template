@@ -1,0 +1,231 @@
+{
+  "files": [
+    "ac-toets",
+    "accountbeheer-uitbreiding",
+    "accountbeheer",
+    "accountstatus-en-laatste-login",
+    "achtergrondtaken",
+    "afbeeldingen",
+    "agent-recepten",
+    "agent-samenvoegen",
+    "agents-leveren",
+    "app-agentregels",
+    "app-padtabel"
+  ],
+  "specs": {
+    "ac-toets": {
+      "statusComment": "",
+      "sjabloon": null,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8"
+      ]
+    },
+    "accountbeheer-uitbreiding": {
+      "statusComment": " # door de agent onder mandaat van de eigenaar (2026-10-11), open vragen volgens de aanbeveling; bevestigd door de eigenaar (2026-11-23)",
+      "sjabloon": null,
+      "built": [
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-19",
+        "AC-20",
+        "AC-21",
+        "AC-22",
+        "AC-23",
+        "AC-24",
+        "AC-25",
+        "AC-26",
+        "AC-27"
+      ]
+    },
+    "accountbeheer": {
+      "statusComment": " # voorstel | goedgekeurd | gebouwd | vervallen — alleen de eigenaar zet goedgekeurd",
+      "sjabloon": null,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ]
+    },
+    "accountstatus-en-laatste-login": {
+      "statusComment": "",
+      "sjabloon": null,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ]
+    },
+    "achtergrondtaken": {
+      "statusComment": " # voorstel | goedgekeurd | vervallen — alleen de eigenaar zet goedgekeurd; gebouwd volgt uit de AC-dekking (ADR 0104)",
+      "sjabloon": null,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-19",
+        "AC-20",
+        "AC-21",
+        "AC-22",
+        "AC-23",
+        "AC-24",
+        "AC-25",
+        "AC-26",
+        "AC-27",
+        "AC-28",
+        "AC-29",
+        "AC-30",
+        "AC-31",
+        "AC-32",
+        "AC-33",
+        "AC-34",
+        "AC-35",
+        "AC-36",
+        "AC-37",
+        "AC-38",
+        "AC-39",
+        "AC-40",
+        "AC-41",
+        "AC-42",
+        "AC-43",
+        "AC-44",
+        "AC-46",
+        "AC-47",
+        "AC-48"
+      ]
+    },
+    "afbeeldingen": {
+      "statusComment": " # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)",
+      "sjabloon": null,
+      "built": []
+    },
+    "agent-recepten": {
+      "statusComment": "",
+      "sjabloon": null,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9"
+      ]
+    },
+    "agent-samenvoegen": {
+      "statusComment": " # #796",
+      "sjabloon": null,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13"
+      ]
+    },
+    "agents-leveren": {
+      "statusComment": "",
+      "sjabloon": null,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18"
+      ]
+    },
+    "app-agentregels": {
+      "statusComment": " # #771",
+      "sjabloon": null,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6"
+      ]
+    },
+    "app-padtabel": {
+      "statusComment": " # #748",
+      "sjabloon": null,
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12"
+      ]
+    }
+  }
+}
