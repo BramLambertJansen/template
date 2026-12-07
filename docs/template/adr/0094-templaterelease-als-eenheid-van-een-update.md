@@ -12,7 +12,7 @@ Elaboration: [spec template-release](../specs/template-release.md).
 ## Context
 
 An app updates with `git merge template/main`. `TEMPLATE_VERSION` stays the same, while under `[Unreleased]` in
-`docs/template-changelog.md` there are dozens of changes, some with a "Bij een update" note. After the merge an app does
+`docs/template-changelog.md` there are dozens of changes, some with a "When updating" note. After the merge an app does
 not see which notes it has already carried out, and a script cannot find the notes per release. Besides that, every
 template PR adds a line at the top of the same sections of the changelog, so open PRs almost always conflict there.
 

@@ -154,7 +154,9 @@ Design decisions:
   path with `/` as `__` and `.json` added, for example `docs__template__adr__0046-werkstraat-en-beslisroute.md.json`)
   and never edits that test; a part's own test (AC-4 to AC-24) asserts that every source of its file list (D7) has its
   verbatim file. Each part's test file is new and its own, so no two parts edit the same test file except where "Also affects"
-  says so. Phase 9 replaces the guard with the strict language check.
+  says so. Phase 9 replaces the guard with the strict language check. One exception: `CHANGELOG.md` (deel T) has no
+  verbatim file, because `app:init` rewrites it in an app with a start line that stays Dutch until phase 6, so no list
+  holds in both copies; the part test holds it to no Dutch line in the template and to the `app:init` form in an app.
 - D17 frozen history: `docs/reviews/*.md` and `docs/roadmap-archief.md` keep their Dutch text byte for byte below a new
   section `## Summary (English)` right below the title, of at most 15 lines, that says what the document is, its date
   and its main outcome; the Dutch body is listed in no verbatim file, because these files are already exceptions of the
@@ -406,7 +408,7 @@ Deel O to W — the other docs
   `## [Unreleased]` holds exactly one English line that names `docs/template-changelog.d/`, every version heading is
   byte-equal to the base, every `### Bij een update` is `### When updating`, `releasesUit` reads the same versions and
   update steps as on the base, `changelog-behoud` reports nothing, and the file and `docs/template-changelog.d/README.md`
-  have verbatim files. Test: `test/docs/english-docs-changelog.test.ts` (new),
+  have verbatim files. Test: `test/docs/english-docs-changelog.test.ts`,
   `test/scripts/template-changelog-unreleased.test.ts`
 - **english-conversion-docs/AC-22** — Given `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md` and
   `docs/normen-vervallen.md` at the head, when the tests run, then the golden path keeps "Een tweede schil" and
