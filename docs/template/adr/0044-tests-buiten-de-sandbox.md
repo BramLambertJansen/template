@@ -1,58 +1,59 @@
-# 0044 — Tests buiten de sandbox: de runner
+# 0044 — Tests outside the sandbox: the runner
 
-Status: geaccepteerd
-Herzien: 2026-11-20: punt 5, de uitzondering op "Overige opdrachten buiten de sandbox houden hun prompt" voor drie
+Status: accepted
+Revised: 2026-11-20: punt 5, de uitzondering op "Overige opdrachten buiten de sandbox houden hun prompt" voor drie
 commando's uit [0061](0061-claude-sandbox-werkstraat.md) punt 5 (spec [cloud-pr-route](../specs/cloud-pr-route.md))
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Vervangt 0009, met de correcties uit 0025 punt 4 en
-0027 punt 6. Drempel: A4. Consolidatie zonder inhoudelijke wijziging
-(eigenaarbesluit 2026-10-21, 0038 Gevolgen).
+Supersedes 0009, with the corrections from 0025 point 4 and
+0027 point 6. Threshold: A4. Consolidation without a change in substance
+(owner decision 2026-10-21, 0038 Consequences).
 
 ## Context
 
-De sandbox van Claude Code is op Linux/WSL2 de beveiligingsgrens (`docs/framework.md` §8). Commando's die de lokale stack nodig
-hebben, draaien erbuiten, met de rechten van de eigenaar en zonder proxy. Ze laden bestanden die de agent lokaal kan schrijven:
-tests, configs van Vitest, Playwright en Drizzle, `node_modules`, `package.json`, `.npmrc`, `mise.toml`, compose-bestanden en
-`.env.local`. `ask` en CODEOWNERS houden dat niet tegen, want lokaal schrijven gebeurt vóór elke review. Vanuit de sandbox is
-`localhost` niet bereikbaar, en een Unix-socket openen kan op Linux alleen voor alle sockets tegelijk.
+On Linux/WSL2 the sandbox of Claude Code is the security boundary (`docs/framework.md` §8). Commands that need the local stack
+run outside it, with the privileges of the owner and without a proxy. They load files that the agent can write locally:
+tests, configs of Vitest, Playwright and Drizzle, `node_modules`, `package.json`, `.npmrc`, `mise.toml`, compose files and
+`.env.local`. `ask` and CODEOWNERS do not stop that, because local writing happens before any review. From the sandbox,
+`localhost` is not reachable, and on Linux opening a Unix socket is only possible for all sockets at once.
 
-## Besluit
+## Decision
 
-1. **Runner-container** (was 0009 optie a). Alles wat agentcode laadt en de stack nodig heeft (database-, UI- en
-   generatorchecks en `gate:slow`), draait via `scripts/runner.sh` in een container met vaste argumenten: alleen `compose.yaml`
-   en `db/test.env`, nooit een override-bestand of `.env.local`. CI draait hetzelfde script, dus lokaal = CI.
-2. **Isolatie** (was 0009 optie a). De runner (gepinde image, dezelfde Node-major als `mise.toml`; voor e2e de Playwright-image
-   van exact de gebruikte versie) staat alleen op een intern netwerk met een eigen test-Postgres zonder poorten, die `postgres`
-   vanaf dat netwerk weigert. Repo en `node_modules` read-only, geen capabilities, `no-new-privileges`, caches in tmpfs, één
-   uitvoermap die de host nooit uitvoert.
-3. **Hostbestanden beschermd** (was 0009). Wat de host vóór de container uitvoert (scripts, package- en installatiebestanden,
-   `mise.toml`, compose-bestanden, `db/test.env` en de runnerconfigs), is beschermd. Het script weigert te starten als een
-   daarvan afwijkt: lokaal van de merge-base met `origin/main` (onleesbaar → weigeren met de melding `git fetch origin`), in
-   CI van `HEAD` (was 0025 punt 4). De exacte lijst staat in `scripts/runner.sh`.
-4. **Uitweg alleen voor de eigenaar** (was 0009, 0025 punt 4, 0027 punt 6). De eigenaar kan de hostcontrole met een vlag
-   overslaan na het lezen van de wijziging. De agent gebruikt die vlag nooit, en ook geen lokaal `CI=true` of een rechtstreeks
-   Docker-commando.
-5. **Vaste runnerchecks zonder prompt** (was 0027 punt 6). `pnpm test:db`, `pnpm ui:check` en `pnpm gate:slow` mogen exact zo
-   zonder herhaalde runprompt draaien wanneer main `autoRunner` toestaat en alle hostbestanden ongewijzigd zijn. Overige
-   opdrachten buiten de sandbox houden hun prompt, behalve `git commit`, `git push origin HEAD` en `pnpm pr:verify`
-   ([0061](0061-claude-sandbox-werkstraat.md) punt 5).
-6. **Gewijzigde hostcode in de wegwerp-CI** (was 0027 punt 6). De hoofdsessie wacht met `pnpm pr:verify`, leest de werkelijke
-   uitslagen en herstelt rode checks; ontbrekend runnerbewijs gaat niet als routineklus naar de eigenaar.
-7. **Isolatie bewezen** (was 0009). Een test bewijst dat vanuit de runner een verbinding naar internet en naar de host,
-   inloggen als `postgres` en schrijven in de repo falen.
+1. **Runner container** (was 0009 option a). Everything that loads agent code and needs the stack (database, UI and
+   generator checks and `gate:slow`) runs via `scripts/runner.sh` in a container with fixed arguments: only `compose.yaml`
+   and `db/test.env`, never an override file or `.env.local`. CI runs the same script, so local = CI.
+2. **Isolation** (was 0009 option a). The runner (pinned image, the same Node major as `mise.toml`; for e2e the Playwright image
+   of exactly the version in use) sits only on an internal network with its own test Postgres without ports, which refuses `postgres`
+   from that network. Repo and `node_modules` read-only, no capabilities, `no-new-privileges`, caches in tmpfs, one
+   output directory that the host never executes.
+3. **Host files protected** (was 0009). What the host executes before the container (scripts, package and install files,
+   `mise.toml`, compose files, `db/test.env` and the runner configs) is protected. The script refuses to start if one
+   of them differs: locally from the merge base with `origin/main` (unreadable → refuse with the message `git fetch origin`), in
+   CI from `HEAD` (was 0025 point 4). The exact list is in `scripts/runner.sh`.
+4. **Way out only for the owner** (was 0009, 0025 point 4, 0027 point 6). The owner can skip the host check with a flag
+   after reading the change. The agent never uses that flag, nor a local `CI=true` or a direct
+   Docker command.
+5. **Fixed runner checks without a prompt** (was 0027 point 6). `pnpm test:db`, `pnpm ui:check` and `pnpm gate:slow` may run exactly like this
+   without a repeated run prompt when main allows `autoRunner` and all host files are unchanged. Other
+   commands outside the sandbox keep their prompt, except `git commit`, `git push origin HEAD` and `pnpm pr:verify`
+   ([0061](0061-claude-sandbox-werkstraat.md) point 5).
+6. **Changed host code in the disposable CI** (was 0027 point 6). The main session waits with `pnpm pr:verify`, reads the actual
+   results and fixes red checks; missing runner evidence does not go to the owner as a routine chore.
+7. **Isolation proven** (was 0009). A test proves that from the runner a connection to the internet and to the host,
+   logging in as `postgres` and writing in the repo fail.
 
-## Alternatieven
+## Alternatives
 
-- **Bewust risico, alleen review** (was 0009 optie b): de eigenaar keurt elke run goed na het lezen van tests en configs. In de
-  praktijk wordt de prompt goedgekeurd zonder te lezen; een prompt-injectie heeft dan volledige toegang.
-- **Postgres via een Unix-socket in de sandbox** (was 0009 optie c): `allowAllUnixSockets` opent ook de Docker-socket (root op
-  de host) en lost UI-checks en e2e niet op.
-- **Iedere runner door de eigenaar laten starten** (was 0027): vervangen door vaste gecontroleerde opdrachten en CI.
+- **Deliberate risk, review only** (was 0009 option b): the owner approves every run after reading tests and configs. In
+  practice the prompt is approved without reading; a prompt injection then has full access.
+- **Postgres via a Unix socket in the sandbox** (was 0009 option c): `allowAllUnixSockets` also opens the Docker socket (root on
+  the host) and does not solve UI checks and e2e.
+- **Having the owner start every runner** (was 0027): replaced by fixed checked commands and CI.
 
-## Gevolgen
+## Consequences
 
-- De runnercommando's staan in `excludedCommands` (met ` *` voor argumenten) en in `ask`; het rolhek staat de vaste
-  runnerchecks expliciet toe bij onveranderde hostcode (was 0009, 0027).
-- Een run kost enkele seconden extra; e2e start Vite en Hono in de container, en `node_modules` moet Linux-binaries hebben.
-- Restrisico: de runner draait door de agent geschreven tests zonder prompt. De container is daarvoor de grens; de
-  hostcontrole vooraf dekt alleen de hostbestanden, niet de tests zelf.
+- The runner commands are in `excludedCommands` (with ` *` for arguments) and in `ask`; the role gate explicitly allows the fixed
+  runner checks with unchanged host code (was 0009, 0027).
+- A run costs a few seconds extra; e2e starts Vite and Hono in the container, and `node_modules` must have Linux binaries.
+- Residual risk: the runner runs tests written by the agent without a prompt. The container is the boundary for that; the
+  host check beforehand covers only the host files, not the tests themselves.
