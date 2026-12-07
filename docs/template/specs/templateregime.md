@@ -90,7 +90,7 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   fails with the zone in the message. Test: `test/rails/check-core-zones.test.ts`
 - **templateregime/AC-9** — `check-docs` checks in `docs/adr/`, `docs/specs/`, `docs/template/adr/` and `docs/template/specs/`:
   links, status words, unique numbers per directory, heading number equal to file number, AC→test and the heading checks for specs
-  and in the two template directories no document with status `vervallen` or `vervangen door NNNN` (spec vervallen-documenten-weg).
+  and in the two template folders no document with status `vervallen` or `vervangen door NNNN` (spec vervallen-documenten-weg).
   `adrHerzienViolations` and the archive name rule disappear in step 3; the series 0001–0099 / 0100+ is no longer stated anywhere.
   Test: `test/rails/adr-per-map.test.ts`
 - **templateregime/AC-10** — Step 2, role gate: the write access of the architect covers `docs/template/adr/**` and
