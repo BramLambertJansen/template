@@ -78,6 +78,18 @@ Een bestand onder `.claude/` (bijvoorbeeld een regelbestand zonder `paths`) laad
 - **Krimp.** Speelt niet: `docs/app.md` is geen bindend document voor R-DOC-07 (`bindend()` in `scripts/kit/normen.mjs` noemt het niet).
 - **Bescherming.** Geen wijziging van de padtabel: `docs/**` heeft besluit `agent` en schrijven vrij. Een PR die alleen `docs/app.md` raakt, kan de hoofdsessie dus mergen via `pnpm pr:merge`.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de bestanden die erbij komen staan onder Ontwerp.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/app-init.mjs` — `appChangelog` en de rij voor `CHANGELOG.md` in `planAppInit`: een templatebestand dat van de app wordt.
@@ -91,12 +103,12 @@ Geen schermen. De meldingen van `check-docs`, de stub en het skelet staan letter
 
 ## Acceptatiecriteria
 
-- **app-agentregels/AC-1** — `planAppInit` op een templatekopie levert een rij voor `docs/app.md` met precies het skelet uit het Ontwerp en `<App-naam>` vervangen door de opgegeven naam; `--dry-run` noemt het pad en schrijft niets.
-- **app-agentregels/AC-2** — check-docs in de template: met de stub groen; met één gewijzigd teken in `docs/app.md` rood met "wijkt af van de stub"; `docs/app.md` in de repo zelf is byte-gelijk aan `APP_STUB`.
-- **app-agentregels/AC-3** — check-docs in een app (zonder `onderhoud`): het skelet uit AC-1 en een ingevuld bestand zijn groen; zonder `docs/app.md` en met `@docs/app.md` in `CLAUDE.md` rood met "ontbreekt"; zonder beide groen.
-- **app-agentregels/AC-4** — In een tijdelijke app-repo die begint met de uitvoer van `app:init` en waarin `docs/app.md` daarna is ingevuld: de template wijzigt `CLAUDE.md`, `AGENTS.md` en een bestand onder `.claude/rules/`, en de app doet `git merge template/main`; er is geen conflict, `docs/app.md` is ongewijzigd en de drie templatebestanden hebben de nieuwe inhoud.
-- **app-agentregels/AC-5** — `CLAUDE.md` heeft de regel `@docs/app.md` buiten een codeblok, en `pnpm leespad` telt de bytes van `docs/app.md` mee in "nieuwe-feature" en "lichte-fix" en niet in "review"; een `docs/app.md` van 61 regels geeft tegenover een basis met hooguit 60 regels de melding `let op: app: docs/app.md 61 regels, nieuw boven de streefwaarde 60 regels` en exit 0, een van 60 regels geeft die niet.
-- **app-agentregels/AC-6** — `feiten.mjs pad docs/app.md` geeft `schrijven vrij` en `besluit agent`.
+- **app-agentregels/AC-1** — `planAppInit` op een templatekopie levert een rij voor `docs/app.md` met precies het skelet uit het Ontwerp en `<App-naam>` vervangen door de opgegeven naam; `--dry-run` noemt het pad en schrijft niets. Toets: `test/scripts/app-agentregels-init.test.ts`
+- **app-agentregels/AC-2** — check-docs in de template: met de stub groen; met één gewijzigd teken in `docs/app.md` rood met "wijkt af van de stub"; `docs/app.md` in de repo zelf is byte-gelijk aan `APP_STUB`. Toets: `test/rails/check-docs-app-agentregels.test.ts`
+- **app-agentregels/AC-3** — check-docs in een app (zonder `onderhoud`): het skelet uit AC-1 en een ingevuld bestand zijn groen; zonder `docs/app.md` en met `@docs/app.md` in `CLAUDE.md` rood met "ontbreekt"; zonder beide groen. Toets: `test/rails/check-docs-app-agentregels.test.ts`
+- **app-agentregels/AC-4** — In een tijdelijke app-repo die begint met de uitvoer van `app:init` en waarin `docs/app.md` daarna is ingevuld: de template wijzigt `CLAUDE.md`, `AGENTS.md` en een bestand onder `.claude/rules/`, en de app doet `git merge template/main`; er is geen conflict, `docs/app.md` is ongewijzigd en de drie templatebestanden hebben de nieuwe inhoud. Toets: `test/scripts/app-agentregels-merge.test.ts`
+- **app-agentregels/AC-5** — `CLAUDE.md` heeft de regel `@docs/app.md` buiten een codeblok, en `pnpm leespad` telt de bytes van `docs/app.md` mee in "nieuwe-feature" en "lichte-fix" en niet in "review"; een `docs/app.md` van 61 regels geeft tegenover een basis met hooguit 60 regels de melding `let op: app: docs/app.md 61 regels, nieuw boven de streefwaarde 60 regels` en exit 0, een van 60 regels geeft die niet. Toets: `test/rails/app-agentregels-leespad.test.ts`
+- **app-agentregels/AC-6** — `feiten.mjs pad docs/app.md` geeft `schrijven vrij` en `besluit agent`. Toets: `test/scripts/app-agentregels-feiten.test.ts`
 
 ## Randgevallen
 

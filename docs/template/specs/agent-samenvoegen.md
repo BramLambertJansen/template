@@ -52,7 +52,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
 - **agent-samenvoegen/AC-1** — Padtoets, template: gegeven een padtabel waarvan `onderhoud.repository` gelijk is aan de
   repository, dan is een pad beschermd als zijn besluit niet `agent` is (`src/web/x.tsx` (voorbeeld) en `docs/x.md`
   (voorbeeld) vrij; `docs/roadmap.md`, `src/x.test.ts` (voorbeeld), `scripts/x.mjs` (voorbeeld), `package.json` en een pad
-  zonder passende glob beschermd).
+  zonder passende glob beschermd). Toets: `test/scripts/pr-merge-samenvoegen.test.ts`
 - **agent-samenvoegen/AC-2** — Padtoets, app: gegeven een padtabel zonder `onderhoud` of met een andere repository, dan is een
   pad alleen beschermd als zijn besluit `besluit-pr` is, zijn schrijfniveau `voorReview` of `altijdVragen` is, een glob uit
   `migraties` past, of het onder `src/core/` of `docs/template/` valt. Vrij: `src/x.test.ts` (voorbeeld),
@@ -62,7 +62,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   `db/migrations/1_x.sql` (voorbeeld), `src/core/api/auth/x.ts` (voorbeeld), `src/core/web/x.tsx` (voorbeeld) en
   `docs/template/adr/x.md` (voorbeeld).
   Rijen uit `.claude/gates.app.json` op `main` tellen mee met strengste-wint: een rij met `besluit-pr` of schrijven
-  `voorReview` maakt het pad beschermd, een rij met alleen `eigenaar` of `gate` niet.
+  `voorReview` maakt het pad beschermd, een rij met alleen `eigenaar` of `gate` niet. Toets: `test/scripts/pr-merge-samenvoegen.test.ts`
 - **agent-samenvoegen/AC-3** — Het mergescript leest de bestanden van de PR via `repos/<repo>/pulls/<nr>/files` (alle
   pagina's) en toetst van elk bestand `filename` en, als het er is, `previous_filename`, tegen de padtabel op de kop van
   `main` (`.claude/gates.json`, in een app samengevoegd met `.claude/gates.app.json`). Raakt er één een beschermd pad, dan is
@@ -70,21 +70,21 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   schrijfactie. Een onleesbare lijst, meer dan tien pagina's, een bestand zonder `filename`, of een onleesbare padtabel op
   `main` (ook een `gates.app.json` dat bestaat maar geen geldige JSON is) geeft de reden
   `de bestanden van de PR of de padtabel op main zijn niet te lezen: de eigenaar voegt samen`. Een `gates.app.json` dat niet
-  bestaat (404) telt als leeg.
+  bestaat (404) telt als leeg. Toets: `test/scripts/pr-merge-samenvoegen.test.ts`
 - **agent-samenvoegen/AC-4** — Samenvoegen: zonder reden uit de modus (`merge` is `niet-kritiek`; een andere modus stopt nog
   steeds als eerste), `prRedenen`, de padtoets, `checkRedenen` en `mainRedenen` voegt het script samen met squash en de
   head-SHA als voorwaarde, en drukt het de bestaande slotregels af. Elke reden betekent geen schrijfactie. De grenscontrole
   van templateregime/AC-14 bestaat niet meer: `grensRedenen` en de vier `REDEN_`-teksten zijn weg, en een repository zonder
-  ruleset, met een bypass of met fouten in `CODEOWNERS` geeft daar geen reden.
+  ruleset, met een bypass of met fouten in `CODEOWNERS` geeft daar geen reden. Toets: `test/scripts/pr-merge-samenvoegen.test.ts`
 - **agent-samenvoegen/AC-5** — Rulesetscript: de payload heeft `require_code_owner_review` gelijk aan `false` en een lege
   `bypass_actors`; de optie `--bypass-beheerder` bestaat niet meer (exit 2 met de gebruiksregel); de overige regels en de
   melding voor een privé-repo zonder betaald abonnement zijn ongewijzigd. De controle op fouten in `CODEOWNERS` na het zetten
-  vervalt.
+  vervalt. Toets: `test/scripts/github-ruleset-templateregime.test.ts`
 - **agent-samenvoegen/AC-6** — Weg zijn `scripts/kit/agent-token.mjs` (vervallen),
   `test/scripts/agent-token.test.ts` (vervallen) en `test/scripts/merge-ruleset.test.ts` (vervallen); de tests van AC-3 en AC-4 vervangen die laatste. De spec van het
   tokenscript is verwijderd; in de spec `templateregime` zijn templateregime/AC-1, -6 en -14 en het deel van templateregime/AC-7 over de
   inhoudstoets gemarkeerd als vervallen door ADR 0093. Eigenaarakkoord voor het verwijderen van die tests via deze spec
-  (R-TEST-02).
+  (R-TEST-02). Toets: `test/scripts/pr-merge-samenvoegen.test.ts`
 - **agent-samenvoegen/AC-7** — Vervallen door ADR 0100 (procesbewijs is geen acceptatiecriterium). Was: Bewijs na de merge, in de eerste PR daarna zonder beschermd pad: de hoofdsessie opent hem onder
   het account van de eigenaar en voegt hem bij groene checks samen met `pnpm pr:merge`; de uitvoer staat in de thread. En op
   een PR met een beschermd pad weigert het script met de reden uit AC-3; die uitvoer staat in die PR. Vooraf sluit de
@@ -97,7 +97,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   lokale HEAD; een verplichte check op de head ontbreekt, is niet `success` of komt van een andere app; de laatste uitslag op
   de kop van `main` is niet `success`, loopt nog of ontbreekt. Een ongeldig argument (leeg, `0`, twee nummers, `7;x`, `abc`)
   geeft `Gebruik: pnpm pr:merge <nummer>`. Samenvoegen alleen via `PUT /repos/{repo}/pulls/{nr}/merge` met
-  `merge_method=squash` en `sha=<head-SHA>`; alleen REST. Bewijs nu: `test/scripts/pr-merge.test.ts:73`.
+  `merge_method=squash` en `sha=<head-SHA>`; alleen REST. Bewijs nu: `test/scripts/pr-merge.test.ts:73`. Toets: `test/scripts/pr-merge.test.ts`
 - **agent-samenvoegen/AC-9** — Het rolhek weigert elke
   rol `gh pr merge`, `gh api …/merge` en auto-merge, en geeft alleen de hoofdsessie in de repo-root `allow` voor precies
   `pnpm pr:merge <nr>` (`<nr>` cijfers), als `trustedMerge` waar is: modus `niet-kritiek` in het anker en `MERGE_FILES`
@@ -113,13 +113,13 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   reviewdienst is geen voorwaarde: `beoordeelMerge` leest geen reacties, check-suites, reviews, inline-commentaar of
   branch-PR's, en een 👀 of een samenvatting (ook met open punten) van een reviewbot geeft geen reden. `slotRegels(nummer,
   head)` geeft precies twee regels: de slotregel en `Meld deze merge als steekproef (ADR 0069 punt 5).` (`STEEKPROEF`). Bewijs
-  nu: `test/scripts/pr-merge-omvang-steekproef.test.ts:93`.
+  nu: `test/scripts/pr-merge-omvang-steekproef.test.ts:93`. Toets: `test/scripts/pr-merge-omvang-steekproef.test.ts`
 - **agent-samenvoegen/AC-11** — Geen externe
   reviewdienst in de actieve werkstraat: `git grep --untracked -I -i -n <naam van de dienst>` over `scripts`, `.claude`,
   `README.md`, `docs/operations`, `test`, `src`, `rails`, `db`, `e2e`, `.github`, `package.json`, `AGENTS.md`, `CLAUDE.md`,
   `docs/framework.md` en `docs/dod.md`, zonder `test/rails/fixtures`, geeft alleen de docs-test zelf en in
   `test/scripts/pr-merge-omvang-steekproef.test.ts` de regels die de botnaam of de marker nabouwen. Bewijs nu:
-  `test/docs/geen-externe-review-docs.test.ts:76` en `:104`.
+  `test/docs/geen-externe-review-docs.test.ts:76` en `:104`. Toets: `test/docs/geen-externe-review-docs.test.ts`
 - **agent-samenvoegen/AC-12** — Specstatus blijft een eigenaarbesluit (besluit B1, 2026-12-01): een pad is een specpad als
   het onder `docs/specs/` of `docs/template/specs/` valt en op `.md` eindigt. Een bestand uit `pulls/<nr>/files` raakt de
   statusregel van een spec (`specStatusGeraakt(item)` is `true`) als:

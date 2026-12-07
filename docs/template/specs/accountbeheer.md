@@ -67,6 +67,15 @@ en er is altijd een weg naar binnen (lokaal seed-accounts en een dev-rol-switche
   voor de admin vult de server de TOTP-code in met het vaste lokale geheim. Wordt buiten `local` niet geregistreerd.
 - `/api/auth/sign-up/email`, magic link en `trustDevice` staan uit.
 
+## Koppeling
+
+n.v.t. — geen nieuwe externe dienst; de uitnodigingsmail gaat via Better Auth over de bestaande SMTP-verbinding (lokaal Mailpit).
+
+## Kopieer de vorm van
+
+n.v.t. — dit zijn de eerste schermen en routes van de template; er was nog geen bestaande vorm om te kopiëren (zie Hergebruik en
+UX: nog geen bestaande componenten).
+
 ## Hergebruik en UX
 
 - **Bestaande componenten:** nog geen (stuk 3c levert Button, Input, Field, Card, Dialog). Nieuw in de kit: `DropdownMenu`, `Table`, `Select`;
@@ -97,20 +106,20 @@ en er is altijd een weg naar binnen (lokaal seed-accounts en een dev-rol-switche
 
 ## Acceptatiecriteria
 
-- **accounts/AC-1** — Gegeven een anonieme bezoeker, wanneer hij een andere route opent, dan komt hij op `/login` zonder sidebar of topbar.
-- **accounts/AC-2** — Gegeven een `user`, wanneer hij inlogt, dan ziet hij `/` met sidebar "Home" en het profielmenu rechts in de topbar.
-- **accounts/AC-3** — Gegeven een admin met TOTP, wanneer hij wachtwoord en code invoert, dan ziet hij `/admin` met de link "Accounts".
+- **accounts/AC-1** — Gegeven een anonieme bezoeker, wanneer hij een andere route opent, dan komt hij op `/login` zonder sidebar of topbar. Toets: `e2e/accounts.spec.ts`
+- **accounts/AC-2** — Gegeven een `user`, wanneer hij inlogt, dan ziet hij `/` met sidebar "Home" en het profielmenu rechts in de topbar. Toets: `e2e/accounts.spec.ts`
+- **accounts/AC-3** — Gegeven een admin met TOTP, wanneer hij wachtwoord en code invoert, dan ziet hij `/admin` met de link "Accounts". Toets: `e2e/accounts.spec.ts`
 - **accounts/AC-4** — Gegeven een admin zonder TOTP, wanneer hij met zijn wachtwoord inlogt, dan krijgt hij eerst "Tweestapsverificatie instellen"
-  en zijn admin-routes geven `MFA_REQUIRED` tot de code klopt.
+  en zijn admin-routes geven `MFA_REQUIRED` tot de code klopt. Toets: `test/api/me.int.test.ts`
 - **accounts/AC-5** — Gegeven een admin met MFA, wanneer hij "Nieuwe Gebruiker" met `nieuw@template.test` als "Gebruiker" uitnodigt, dan staat er een mail in Mailpit en
-  het account met status "Uitgenodigd" in de lijst.
+  het account met status "Uitgenodigd" in de lijst. Toets: `test/api/accounts.int.test.ts`
 - **accounts/AC-6** — Gegeven die uitnodiging, wanneer de genodigde zijn wachtwoord instelt, dan komt hij op `/login` met de bevestiging, kan hij
-  inloggen en is de status "Actief".
-- **accounts/AC-7** — Gegeven een `user`, wanneer hij `/admin` of `/api/accounts` opent, dan ziet hij "Je hebt geen toegang tot deze pagina." / krijgt hij `FORBIDDEN`.
+  inloggen en is de status "Actief". Toets: `test/api/accounts.int.test.ts`
+- **accounts/AC-7** — Gegeven een `user`, wanneer hij `/admin` of `/api/accounts` opent, dan ziet hij "Je hebt geen toegang tot deze pagina." / krijgt hij `FORBIDDEN`. Toets: `test/api/accounts.int.test.ts`
 - **accounts/AC-8** — Gegeven `APP_ENV=local`, wanneer iemand op "Beheerder" in de dev-switcher klikt, dan is hij ingelogd als `admin@template.test`
-  met een MFA-sessie; gegeven een andere `APP_ENV` geeft `/api/dev/login-as` 404 en bevat de productiebundel de switcher niet.
-- **accounts/AC-9** — Gegeven één admin, wanneer iets zijn rol wijzigt of het account verwijdert, dan faalt dat met `LAST_ADMIN`.
-- **accounts/AC-10** — Gegeven een ingelogde gebruiker, wanneer hij "Uitloggen" kiest, dan is de sessie in de database weg en geeft de volgende request 401.
+  met een MFA-sessie; gegeven een andere `APP_ENV` geeft `/api/dev/login-as` 404 en bevat de productiebundel de switcher niet. Toets: `test/ui/bundle.test.ts`
+- **accounts/AC-9** — Gegeven één admin, wanneer iets zijn rol wijzigt of het account verwijdert, dan faalt dat met `LAST_ADMIN`. Toets: `test/auth/roles.int.test.ts`
+- **accounts/AC-10** — Gegeven een ingelogde gebruiker, wanneer hij "Uitloggen" kiest, dan is de sessie in de database weg en geeft de volgende request 401. Toets: `test/auth/auth.int.test.ts`
 
 ## Randgevallen
 
@@ -150,3 +159,7 @@ profiel bewerken, sessiebeheer per apparaat, zoeken en filteren in de accountlij
   racetests "twee keer hetzelfde adres uitnodigen" en "laatste twee admins"; `/api/dev/login-as` 404 buiten `local`; seed-guard.
 - **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-1 t/m AC-8 en AC-10, met de uitnodigingsmail uit Mailpit; axe op 375 en 1280 px voor
   login, TOTP, uitnodiging, home, dashboard en accounts; een test dat de productiebundel geen dev-switcher bevat.
+
+## Open vragen
+
+n.v.t. — geen open vragen; de besluiten van de eigenaar staan bij Routes en foutcodes en Hergebruik en UX.

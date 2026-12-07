@@ -88,6 +88,11 @@ krijgt `viewOrigin` van de adapter; `vite.config.ts` gebruikt de lokale adapter 
 **Lokale adapter**: het token van de dev-route krijgt een derde soort (`view`), gebonden aan sleutel, vervaltijd en type; `GET`
 met zo'n token antwoordt met de headers hierboven.
 
+## Koppeling
+
+n.v.t. — de template roept geen externe dienst aan: de lokale adapter levert de weergave-URL. Een productieadapter bouwt een
+app zelf, met de provider in een app-ADR (spec [bestandsopslag](bestandsopslag.md)).
+
 ## Kopieer de vorm van
 
 - `db/migrations/20261009194039_user_roles.sql` — policy en grants in dezelfde migratie.

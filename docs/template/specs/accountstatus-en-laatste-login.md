@@ -64,6 +64,15 @@ Een geweigerde login blijft de bestaande algemene inlogfout tonen.
 Auth gebruikt intern `ACCOUNT_DEACTIVATED` bij een gedeactiveerd account; de zichtbare fout blijft
 "E-mailadres of wachtwoord klopt niet." zoals bij blokkeren.
 
+## Koppeling
+
+n.v.t. — geen externe dienst; alleen Better Auth binnen de eigen API.
+
+## Kopieer de vorm van
+
+n.v.t. — de vorm staat al onder Doel en Datawijzigingen: deactiveren en activeren volgen blokkeren en deblokkeren uit
+[accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) en ADR 0026.
+
 ## Hergebruik en UX
 
 - Bestaande componenten: `Table`, `ListToolbar`, `DropdownMenu`, `ConfirmDialog`, `AsyncView`, `Notice` en `Button`;
@@ -82,25 +91,25 @@ Auth gebruikt intern `ACCOUNT_DEACTIVATED` bij een gedeactiveerd account; de zic
 ## Acceptatiecriteria
 
 - **account-lifecycle/AC-1** — Een geslaagde login zonder vereiste MFA registreert een servertijdstip dat een
-  beheerder met MFA in de accountlijst ziet. Gewone gebruikers krijgen deze beheerdata niet via de API.
+  beheerder met MFA in de accountlijst ziet. Gewone gebruikers krijgen deze beheerdata niet via de API. Toets: `test/auth/login-tracking.int.test.ts`
 - **account-lifecycle/AC-2** — Bij vereiste MFA verandert het tijdstip pas na de volledige geslaagde login;
-  een mislukt wachtwoord, onvoltooide of mislukte MFA, sessieverversing en wachtwoordwijziging tellen niet.
+  een mislukt wachtwoord, onvoltooide of mislukte MFA, sessieverversing en wachtwoordwijziging tellen niet. Toets: `test/auth/login-tracking.int.test.ts`
 - **account-lifecycle/AC-3** — Een onbekende historische login blijft null en toont "Onbekend".
-  Uitloggen, deactiveren en blokkeren wissen het laatst geregistreerde tijdstip niet.
+  Uitloggen, deactiveren en blokkeren wissen het laatst geregistreerde tijdstip niet. Toets: `test/auth/login-tracking.int.test.ts`
 - **account-lifecycle/AC-4** — Een beheerder met MFA kan een ander actief account deactiveren. Vanaf de commit
-  worden nieuwe logins en bestaande sessies geweigerd, ook bij rechtstreekse auth-aanroepen en een loginrace.
+  worden nieuwe logins en bestaande sessies geweigerd, ook bij rechtstreekse auth-aanroepen en een loginrace. Toets: `test/api/account-lifecycle.int.test.ts`
 - **account-lifecycle/AC-5** — Activeren laat opnieuw inloggen toe als het account niet geblokkeerd is.
-  Oude ingetrokken sessies worden door geen van beide herstelacties opnieuw bruikbaar.
+  Oude ingetrokken sessies worden door geen van beide herstelacties opnieuw bruikbaar. Toets: `test/api/account-lifecycle.int.test.ts`
 - **account-lifecycle/AC-6** — De vier combinaties van blokkade en deactivatie werken onafhankelijk;
-  beide zijn zichtbaar en vindbaar. Toegang bestaat uitsluitend als beide maatregelen ontbreken.
+  beide zijn zichtbaar en vindbaar. Toegang bestaat uitsluitend als beide maatregelen ontbreken. Toets: `test/api/account-lifecycle.int.test.ts`
 - **account-lifecycle/AC-7** — Eigen deactivatie, de laatste bruikbare beheerder uitschakelen en statusmutaties
-  door een gewone gebruiker of beheerder zonder MFA worden geweigerd, ook rechtstreeks op databaseniveau.
+  door een gewone gebruiker of beheerder zonder MFA worden geweigerd, ook rechtstreeks op databaseniveau. Toets: `test/api/account-lifecycle.int.test.ts`
 - **account-lifecycle/AC-8** — Twee beheerders die elkaar gelijktijdig uitschakelen laten minstens één bruikbare
-  beheerder over; dit geldt ook voor combinaties van deactiveren, blokkeren en degraderen.
+  beheerder over; dit geldt ook voor combinaties van deactiveren, blokkeren en degraderen. Toets: `test/api/account-lifecycle.int.test.ts`
 - **account-lifecycle/AC-9** — Herhaalde identieke mutaties wijzigen het oorspronkelijke tijdstip niet en voegen
-  geen auditregels toe. Een echte wijziging registreert actor, doel, actie en request in dezelfde transactie.
+  geen auditregels toe. Een echte wijziging registreert actor, doel, actie en request in dezelfde transactie. Toets: `test/api/account-lifecycle.int.test.ts`
 - **account-lifecycle/AC-10** — Gelijktijdige geslaagde logins laten de laatste login nooit achteruit gaan.
-  Zelfbewerkbare profielvelden kunnen geen van deze tijdstippen veranderen.
+  Zelfbewerkbare profielvelden kunnen geen van deze tijdstippen veranderen. Toets: `test/auth/login-tracking.int.test.ts`
 
 ## Randgevallen
 
@@ -135,6 +144,10 @@ geslaagde/onvoltooide logins, authenticatiecontrole, idempotentie, audit, racete
 pgTAP voor grants, functies, policies en laatste-admin-regel. E2E voor beheeracties, filters, datumweergave en
 opnieuw inloggen na herstel, op 375 en 1280 px met axe via de bestaande UI-check.
 Bij implementatie gelden de bestaande vereiste gates uit [Definition of Done](../../dod.md).
+
+## Open vragen
+
+n.v.t. — geen open vragen; de besluiten van de eigenaar staan onder Doel en Besluit en vervolg.
 
 ## Besluit en vervolg
 

@@ -256,27 +256,27 @@ n.v.t. — deel A t/m D zijn gebouwd; de vorm staat in de bestanden die "Raakt o
 ### Deel A — bewaarcatalogus
 
 - **jobs/AC-1** — `app.retention` heeft RLS aan en geforceerd, de kolommen en CHECKs uit deel A, alleen `select` voor `app_definer` en
-  policy `retention_definer_select`; `app_authenticated`, `api_user` en `auth_service` hebben geen recht (`has_table_privilege` false).
-- **jobs/AC-2** — `retention_definer_select: …` — als `app_definer` zijn alle rijen zichtbaar; als `app_authenticated` faalt `select` met 42501.
-- **jobs/AC-3** — De catalogus bevat precies de rijen uit de tabel in deel A, met die `time_column`, `keep` en `purger`.
+  policy `retention_definer_select`; `app_authenticated`, `api_user` en `auth_service` hebben geen recht (`has_table_privilege` false). Toets: `db/tests/retention.sql`
+- **jobs/AC-2** — `retention_definer_select: …` — als `app_definer` zijn alle rijen zichtbaar; als `app_authenticated` faalt `select` met 42501. Toets: `db/tests/retention.sql`
+- **jobs/AC-3** — De catalogus bevat precies de rijen uit de tabel in deel A, met die `time_column`, `keep` en `purger`. Toets: `db/tests/retention.sql`
 - **jobs/AC-4** — Invariant regel 1: een nieuwe tabel in `app` zonder rij wordt gevangen; regel 2: een rij voor een verwijderde tabel;
   regel 3: `purger = 'auth'` op een tabel in `app`; regel 4: `purger = 'app'` met een `time_column` van type `date`, en een tabel met een
   permissieve delete-policy `to app_definer` zonder `app.retention_cutoff` en zonder restrictieve policy; regel 5: `app.audit_log` met
-  `keep = '11 months'` (elk in een teruggedraaide transactie).
-- **jobs/AC-5** — `app.retention_cutoff('app.audit_log')` = `now() - 1 year`; voor `public.user_roles` `-infinity`; voor een tabel zonder rij 22023.
+  `keep = '11 months'` (elk in een teruggedraaide transactie). Toets: `db/tests/invarianten.sql`
+- **jobs/AC-5** — `app.retention_cutoff('app.audit_log')` = `now() - 1 year`; voor `public.user_roles` `-infinity`; voor een tabel zonder rij 22023. Toets: `db/tests/retention.sql`
 - **jobs/AC-6** — `audit_log_definer_delete: …` — als `app_definer` verwijdert `delete` een regel met `at` ouder dan 1 jaar; een regel van
-  vandaag blijft staan: `delete` als `app_definer` en als `app_migrator` (lid van `app_definer`, onder FORCE RLS) raakt 0 rijen.
+  vandaag blijft staan: `delete` als `app_definer` en als `app_migrator` (lid van `app_definer`, onder FORCE RLS) raakt 0 rijen. Toets: `db/tests/audit_log.sql`
 - **jobs/AC-7** — `audit_log_delete_expired_only`: in een teruggedraaide transactie, na `alter table app.audit_log no force row level security`
   als eigenaar (`app_migrator`), faalt een `delete` van een regel van vandaag met 42501 (trigger) en slaagt hij voor een regel van 366 dagen.
   `update` en `truncate` falen nog steeds voor elke rol (audit/AC-10 blijft groen); de audit-invariant eist precies vier policies en vangt
-  een vijfde, en vangt een `delete`-grant aan een andere rol dan `app_definer`.
+  een vijfde, en vangt een `delete`-grant aan een andere rol dan `app_definer`. Toets: `db/tests/audit_log.sql`, `db/tests/invarianten.sql`
 - **jobs/AC-8** — `rate_limits_definer_delete_expired: …` — als `app_definer` verwijdert `delete` een rij met `window_start` van 61 s geleden
-  en laat een rij van 30 s geleden staan; `app.consume_rate_limit` werkt ongewijzigd (rate-limit-tests groen).
+  en laat een rij van 30 s geleden staan; `app.consume_rate_limit` werkt ongewijzigd (rate-limit-tests groen). Toets: `db/tests/rate_limits.sql`
 - **jobs/AC-9** — Integratie: in `app.retention` is `keep` van `app.rate_limits` gelijk aan `RATE_LIMIT_WINDOW_SECONDS`, van
   `better_auth.session` aan `SESSION_ABSOLUTE_SECONDS`, en van `better_auth.verification` `interval '0'` met `time_column` `expiresAt`
-  (`extract(epoch from keep)` vergeleken met de constanten). De rij voor `"rateLimit"` toetst AC-35 (deel D).
+  (`extract(epoch from keep)` vergeleken met de constanten). De rij voor `"rateLimit"` toetst AC-35 (deel D). Toets: `test/datapad/retention-limits.int.test.ts`
 - **jobs/AC-10** — `pnpm new:resource` maakt een migratie met de rij uit deel A in `app.retention`; de gegenereerde migratie haalt de
-  invariant (generator-test, `test/rails/new-resource.test.ts`); `pnpm check:snapshot` groen.
+  invariant (generator-test, `test/rails/new-resource.test.ts`); `pnpm check:snapshot` groen. Toets: `test/rails/new-resource.test.ts`
 
 ### Deel B — rol `app_jobs`
 

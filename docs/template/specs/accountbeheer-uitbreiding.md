@@ -157,40 +157,47 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
 
 - **accounts/AC-11** — Gegeven een admin met MFA en een actieve `user` met twee sessies, wanneer de admin "Blokkeren" bevestigt, dan geven beide sessies
   bij de volgende request 401, staat de status op "Geblokkeerd" en ziet de `user` bij inloggen "E-mailadres of wachtwoord klopt niet.".
+  Toets: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
 - **accounts/AC-12** — Gegeven dat geblokkeerde account, wanneer de admin "Deblokkeren" kiest, dan kan de `user` weer inloggen en is de status "Actief".
+  Toets: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
 - **accounts/AC-13** — Gegeven twee admins waarvan één geblokkeerd, wanneer iets de ander blokkeert of degradeert, dan faalt dat met `LAST_ADMIN`.
+  Toets: `db/tests/account_blocking.sql`
 - **accounts/AC-14** — Gegeven een admin, wanneer hij zijn eigen rij bekijkt, dan staat "Blokkeren" niet in het menu, en de API weigert met `OWN_ACCOUNT`.
+  Toets: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
 - **accounts/AC-15** — Gegeven een uitnodiging, wanneer de admin "Intrekken" bevestigt, dan verdwijnt het account uit de lijst, geeft de link
-  `INVITATION_INVALID` en kan hetzelfde adres opnieuw uitgenodigd worden. Toets: `test/api/account-revoke.int.test.ts` (nieuw),
-  `e2e/account-revoke.spec.ts` (nieuw), `src/web/features/accounts/account-revoke.test.tsx` (nieuw)
+  `INVITATION_INVALID` en kan hetzelfde adres opnieuw uitgenodigd worden. Toets: `test/api/account-revoke.int.test.ts`,
+  `e2e/account-revoke.spec.ts`, `src/web/features/accounts/account-revoke.test.tsx`
 - **accounts/AC-16** — Gegeven een actieve `user`, wanneer de admin een resetlink stuurt, dan staat er een `core.password_reset`-rij in `app.mail_outbox` en na een
   ronde van de worker de resetmail in Mailpit (een eerdere link werkt niet meer; mail-outbox/AC-39); na het instellen van een nieuw wachtwoord zijn de oude sessies weg en werkt alleen het nieuwe wachtwoord; de tokenrij verloopt
   uiterlijk na `RESET_LINK_TTL_SECONDS`, ook direct nadat de mail binnen is; een inlogpoging die vóór de reset met het oude wachtwoord begon,
-  geeft na de reset geen sessie. Toets: `test/api/account-reset-link.int.test.ts` (nieuw), `e2e/account-reset-link.spec.ts` (nieuw),
-  `src/web/features/accounts/account-reset-link.test.tsx` (nieuw)
+  geeft na de reset geen sessie. Toets: `test/api/account-reset-link.int.test.ts`, `e2e/account-reset-link.spec.ts`,
+  `src/web/features/accounts/account-reset-link.test.tsx`
 - **accounts/AC-17** — Gegeven een admin die TOTP instelt, wanneer de code klopt, dan ziet hij 10 herstelcodes; met één daarvan (in plaats van TOTP)
-  krijgt hij een MFA-sessie, en dezelfde code werkt daarna niet meer (`INVALID_BACKUP_CODE`). Toets: `e2e/backup-codes.spec.ts` (nieuw),
-  `test/auth/backup-codes.int.test.ts` (nieuw)
+  krijgt hij een MFA-sessie, en dezelfde code werkt daarna niet meer (`INVALID_BACKUP_CODE`). Toets: `e2e/backup-codes.spec.ts`,
+  `test/auth/backup-codes.int.test.ts`
 - **accounts/AC-18** — Gegeven een gebruiker met TOTP op `/account`, wanneer hij met zijn wachtwoord nieuwe herstelcodes maakt, dan werken de oude niet meer.
-  Toets: `e2e/backup-codes.spec.ts` (nieuw, met een admin: `/account` heeft nog geen TOTP-inschrijving), `test/auth/backup-codes.int.test.ts` (nieuw)
+  Toets: `e2e/backup-codes.spec.ts` (met een admin: `/account` heeft nog geen TOTP-inschrijving), `test/auth/backup-codes.int.test.ts`
 - **accounts/AC-19** — Gegeven een `user` of een admin zonder MFA, wanneer hij een van de vier nieuwe accountroutes aanroept, dan `FORBIDDEN` / `MFA_REQUIRED`.
-  Toets: `test/api/account-blocking.int.test.ts` (blokkeren, deblokkeren), `test/api/account-revoke.int.test.ts` (nieuw) (intrekken),
-  `test/api/account-reset-link.int.test.ts` (nieuw) (resetlink)
+  Toets: `test/api/account-blocking.int.test.ts` (blokkeren, deblokkeren), `test/api/account-revoke.int.test.ts` (intrekken),
+  `test/api/account-reset-link.int.test.ts` (resetlink)
 - **accounts/AC-20** — Gegeven een half ingelogde gebruiker, wanneer hij een herstelcode stuurt met `trustDevice: true` of `disableSession: true`,
   dan `VALIDATION`, geen sessie en geen trust-device-cookie; met een volledige sessie wordt `verify-backup-code` ook geweigerd.
-  Toets: `test/auth/backup-codes.int.test.ts` (nieuw)
+  Toets: `test/auth/backup-codes.int.test.ts`
 - **accounts/AC-21** — Gegeven een TOTP-gebruiker met een sessie van sterkte `password`, wanneer hij `generate-backup-codes` aanroept, dan
-  `MFA_REQUIRED` en blijven de oude codes geldig. Toets: `test/auth/backup-codes.int.test.ts` (nieuw)
+  `MFA_REQUIRED` en blijven de oude codes geldig. Toets: `test/auth/backup-codes.int.test.ts`
 - **accounts/AC-22** — Gegeven een geblokkeerd account met een sessie die na het blokkeren is ontstaan (in de test rechtstreeks via
   `internalAdapter.createSession`), wanneer die sessie een request doet, dan 401 en is de sessierij weg.
+  Toets: `test/api/account-blocking.int.test.ts`
 - **accounts/AC-23** — Gegeven een geblokkeerd account, wanneer het met het juiste wachtwoord inlogt, dan antwoordt Better Auth met een 4xx en
-  code `ACCOUNT_BLOCKED` (geen 500), en toont de web de gewone inlogfout.
+  code `ACCOUNT_BLOCKED` (geen 500), en toont de web de gewone inlogfout. Toets: `test/api/account-blocking.int.test.ts`,
+  `e2e/account-blocking.spec.ts`
 - **accounts/AC-24** — Gegeven één actieve admin en een uitgenodigde admin, wanneer iets de actieve admin degradeert of blokkeert, dan `LAST_ADMIN`.
+  Toets: `db/tests/account_blocking.sql`
 - **accounts/AC-25** — Gegeven een half ingelogde gebruiker met herstelcodes, wanneer twee verzoeken tegelijk dezelfde geldige herstelcode naar
-  `verify-backup-code` sturen, dan krijgt precies één een sessie en de ander `INVALID_BACKUP_CODE`. Toets: `test/auth/backup-codes.int.test.ts` (nieuw)
+  `verify-backup-code` sturen, dan krijgt precies één een sessie en de ander `INVALID_BACKUP_CODE`. Toets: `test/auth/backup-codes.int.test.ts`
 - **accounts/AC-26** — Gegeven een gebruiker met herstelcodes, wanneer hij met een herstelcode inlogt, dan is `last_login_at` bijgewerkt zoals na
   TOTP; is zijn `session_version` na de wachtwoordstap verhoogd, dan `UNAUTHENTICATED` en geen sessie; is zijn account na de wachtwoordstap
-  gedeactiveerd, dan `ACCOUNT_DEACTIVATED` en geen sessie (ADR 0052). Toets: `test/auth/backup-codes.int.test.ts` (nieuw)
+  gedeactiveerd, dan `ACCOUNT_DEACTIVATED` en geen sessie (ADR 0052). Toets: `test/auth/backup-codes.int.test.ts`
 - **accounts/AC-27** — Gegeven een ingelogde gebruiker, wanneer hij `GET /api/me` opvraagt, dan is `twoFactor` `true` met TOTP en `false` zonder,
   ook voor een `user` zonder beheerrol; en `/account` toont de sectie "Herstelcodes" alleen bij `twoFactor: true`.
   Toets: `test/api/me-tweestap.int.test.ts`, `src/web/account-herstelcodes.test.tsx`

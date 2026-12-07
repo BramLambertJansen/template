@@ -51,6 +51,18 @@ In een app is `.claude/gates.json` van de template: een template-update overschr
 - **feiten.** `feiten.mjs pad <pad>` noemt een bron uit het app-bestand als `<glob> (app)`: de glob staat in `appGlobs(app)`.
 - **CODEOWNERS.** `codeownersTekst` op het samengevoegde object; de volgorde (eerst `*`, dan `agent`-rijen, dan de rest) blijft gelden, dus een app-rij met besluit `eigenaar` of `besluit-pr` op een `src/**`-pad krijgt de eigenaar terug.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; het nieuwe bestand `.claude/gates.app.json` staat onder Ontwerp.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `rails/hooks/lib/padtabel.mjs` `padNiveau` en `rang` voor het samenvoegen per kolom.
@@ -63,18 +75,18 @@ Geen schermen. De meldingen staan letterlijk in het Ontwerp; daarnaast `feiten.m
 
 ## Acceptatiecriteria
 
-- **app-padtabel/AC-1** — `samengevoegd(ruw, null)` geeft `ruw` ongewijzigd terug (diep gelijk). Met een app-rij `payments/**` `{ schrijven: voorReview, besluit: besluit-pr }` geeft `padNiveau('payments/x.ts', …)` voorReview/besluit-pr en `afgeleid` heeft `payments/**` in `gates`, `voorReview` en `kritiek`, niet in `altijdVragen`. Een app-glob `__proto__` blijft een eigen sleutel van `paden` (het prototype van `paden` verandert niet) en `padNiveau('__proto__', …)` volgt haar rij.
-- **app-padtabel/AC-2** — Dezelfde glob in template en app geeft bij het lezen per kolom de strengste (template `src/core/**` gate + app `src/core/**` `{ besluit: besluit-pr }` geeft gate/besluit-pr; app `.claude/**` `{}` laat `.claude/**` voorReview; een onleesbare templaterij plus een geldige app-rij op dezelfde glob geeft altijdVragen/besluit-pr), en check-docs is rood met `staat al in .claude/gates.json`. `samengevoegd` gooit bij een app-bestand zonder object-`paden` en bij `gates.json` in de oude vorm met een app-bestand.
-- **app-padtabel/AC-3** — Een app-rij met `besluit: agent` op een pad zonder templaterij geeft bij het lezen besluit `eigenaar`, en CODEOWNERS houdt de eigenaar op dat pad; een onleesbare app-rij geeft altijdVragen/besluit-pr.
-- **app-padtabel/AC-4** — check-docs met een getrackt app-bestand: elke melding uit het Ontwerp verschijnt bij haar geval (onbekende sleutel, `paden` geen object, rijfouten, dubbele sleutel, altijdVragen, agent, glob uit de template, app-bestand in de template); een geldig app-bestand is groen als `.claude/settings.json` en CODEOWNERS kloppen, en CODEOWNERS zonder de app-rij is rood.
-- **app-padtabel/AC-5** — Zonder app-bestand geven `samengevoegd(ruw, null)`, `codeownersTekst` en `padNiveau` per pad uit `git ls-files` hetzelfde als met `ruw` alleen, en de bestaande tests van rolhek, check-docs en feiten blijven groen (op de vloerlijsten na).
-- **app-padtabel/AC-6** — Vloer: zonder rij `.claude/gates.app.json` met altijdVragen/besluit-pr in `gates.json` is check-docs rood; met de rij is de developer geweigerd op `.claude/gates.app.json` en vraagt de hoofdsessie.
-- **app-padtabel/AC-7** — `vertrouwdeTekstOptioneel`: afwezig in een geverifieerde boom geeft `{ afwezig: true }`; een gewone blob geeft de tekst; een vervalst los object (verkeerde hash), een symlink of een onleesbare boom gooit. Buiten een hook geeft `trustedBase(…).readOptional` afwezig alleen als een leesbare boom de naam mist (ook als `.claude` ontbreekt), de tekst bij een gewoon bestand (ook leeg: `''`), en gooit bij een ontbrekend of beschadigd blob- of boomobject, een gitlink, een symlink of een map op het pad.
-- **app-padtabel/AC-8** — Rolhek in een hook (anker gezet): met een app-bestand in het anker geldt de app-rij (developer geweigerd op `payments/x.ts` bij voorReview); een app-bestand alleen in de werkmap geldt niet; een vervalst app-object in het anker laat het rolhek dichtvallen; geen app-bestand in het anker: zoals nu.
-- **app-padtabel/AC-9** — `loadConfig(tekst)` met één argument werkt als nu; `loadConfig(tekst, appTekst)` voegt samen; ongeldige JSON in `appTekst` gooit.
-- **app-padtabel/AC-10** — `feiten.mjs pad payments/x.ts` met het app-bestand uit AC-1 toont `schrijven voorReview (payments/** (app)), besluit besluit-pr (payments/** (app))`.
-- **app-padtabel/AC-11** — `codeowners.mjs --schrijf` met een app-bestand schrijft de app-rij, en de kop noemt `.claude/gates.app.json`.
-- **app-padtabel/AC-12** — In een tijdelijke app-repo die begint met de uitvoer van `app:init` (`goedkeurders` gewijzigd, `onderhoud` weg) plus een eigen `.claude/gates.app.json`: de template voegt een rij toe aan `.claude/gates.json` en de app doet `git merge template/main`; `.claude/gates.json` geeft geen conflict en de nieuwe templaterij en de app-rij gelden allebei (`padNiveau`). CODEOWNERS kan conflicteren; het herstel is opnieuw genereren (`docs/nieuwe-app.md`).
+- **app-padtabel/AC-1** — `samengevoegd(ruw, null)` geeft `ruw` ongewijzigd terug (diep gelijk). Met een app-rij `payments/**` `{ schrijven: voorReview, besluit: besluit-pr }` geeft `padNiveau('payments/x.ts', …)` voorReview/besluit-pr en `afgeleid` heeft `payments/**` in `gates`, `voorReview` en `kritiek`, niet in `altijdVragen`. Een app-glob `__proto__` blijft een eigen sleutel van `paden` (het prototype van `paden` verandert niet) en `padNiveau('__proto__', …)` volgt haar rij. Toets: `test/rails/app-padtabel.test.ts`
+- **app-padtabel/AC-2** — Dezelfde glob in template en app geeft bij het lezen per kolom de strengste (template `src/core/**` gate + app `src/core/**` `{ besluit: besluit-pr }` geeft gate/besluit-pr; app `.claude/**` `{}` laat `.claude/**` voorReview; een onleesbare templaterij plus een geldige app-rij op dezelfde glob geeft altijdVragen/besluit-pr), en check-docs is rood met `staat al in .claude/gates.json`. `samengevoegd` gooit bij een app-bestand zonder object-`paden` en bij `gates.json` in de oude vorm met een app-bestand. Toets: `test/rails/app-padtabel.test.ts`, `test/rails/check-docs-app-padtabel.test.ts`
+- **app-padtabel/AC-3** — Een app-rij met `besluit: agent` op een pad zonder templaterij geeft bij het lezen besluit `eigenaar`, en CODEOWNERS houdt de eigenaar op dat pad; een onleesbare app-rij geeft altijdVragen/besluit-pr. Toets: `test/rails/app-padtabel.test.ts`
+- **app-padtabel/AC-4** — check-docs met een getrackt app-bestand: elke melding uit het Ontwerp verschijnt bij haar geval (onbekende sleutel, `paden` geen object, rijfouten, dubbele sleutel, altijdVragen, agent, glob uit de template, app-bestand in de template); een geldig app-bestand is groen als `.claude/settings.json` en CODEOWNERS kloppen, en CODEOWNERS zonder de app-rij is rood. Toets: `test/rails/check-docs-app-padtabel.test.ts`
+- **app-padtabel/AC-5** — Zonder app-bestand geven `samengevoegd(ruw, null)`, `codeownersTekst` en `padNiveau` per pad uit `git ls-files` hetzelfde als met `ruw` alleen, en de bestaande tests van rolhek, check-docs en feiten blijven groen (op de vloerlijsten na). Toets: `test/rails/app-padtabel.test.ts`
+- **app-padtabel/AC-6** — Vloer: zonder rij `.claude/gates.app.json` met altijdVragen/besluit-pr in `gates.json` is check-docs rood; met de rij is de developer geweigerd op `.claude/gates.app.json` en vraagt de hoofdsessie. Toets: `test/rails/check-docs-app-padtabel.test.ts`
+- **app-padtabel/AC-7** — `vertrouwdeTekstOptioneel`: afwezig in een geverifieerde boom geeft `{ afwezig: true }`; een gewone blob geeft de tekst; een vervalst los object (verkeerde hash), een symlink of een onleesbare boom gooit. Buiten een hook geeft `trustedBase(…).readOptional` afwezig alleen als een leesbare boom de naam mist (ook als `.claude` ontbreekt), de tekst bij een gewoon bestand (ook leeg: `''`), en gooit bij een ontbrekend of beschadigd blob- of boomobject, een gitlink, een symlink of een map op het pad. Toets: `test/hooks/app-padtabel-buiten-hook.test.ts`, `test/hooks/app-padtabel-anker.test.ts`
+- **app-padtabel/AC-8** — Rolhek in een hook (anker gezet): met een app-bestand in het anker geldt de app-rij (developer geweigerd op `payments/x.ts` bij voorReview); een app-bestand alleen in de werkmap geldt niet; een vervalst app-object in het anker laat het rolhek dichtvallen; geen app-bestand in het anker: zoals nu. Toets: `test/hooks/app-padtabel-anker.test.ts`
+- **app-padtabel/AC-9** — `loadConfig(tekst)` met één argument werkt als nu; `loadConfig(tekst, appTekst)` voegt samen; ongeldige JSON in `appTekst` gooit. Toets: `test/rails/app-padtabel.test.ts`
+- **app-padtabel/AC-10** — `feiten.mjs pad payments/x.ts` met het app-bestand uit AC-1 toont `schrijven voorReview (payments/** (app)), besluit besluit-pr (payments/** (app))`. Toets: `test/scripts/app-padtabel-feiten.test.ts`
+- **app-padtabel/AC-11** — `codeowners.mjs --schrijf` met een app-bestand schrijft de app-rij, en de kop noemt `.claude/gates.app.json`. Toets: `test/scripts/app-padtabel-codeowners.test.ts`
+- **app-padtabel/AC-12** — In een tijdelijke app-repo die begint met de uitvoer van `app:init` (`goedkeurders` gewijzigd, `onderhoud` weg) plus een eigen `.claude/gates.app.json`: de template voegt een rij toe aan `.claude/gates.json` en de app doet `git merge template/main`; `.claude/gates.json` geeft geen conflict en de nieuwe templaterij en de app-rij gelden allebei (`padNiveau`). CODEOWNERS kan conflicteren; het herstel is opnieuw genereren (`docs/nieuwe-app.md`). Toets: `test/scripts/app-padtabel-merge.test.ts`
 
 ## Randgevallen
 
