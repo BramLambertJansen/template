@@ -275,7 +275,7 @@ translation part; part B is the pilot on Sonnet, and the other translation parts
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
 
-- [ ] Part A: A4 for `.sql` and `#` files, more directives, comment references and change markers; comment units in
+- [ ] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
       `check:language`.
 - [ ] Part B: `src/web` (pilot).
 - [ ] Part C: `src/core/web`, `src/core/shared`.

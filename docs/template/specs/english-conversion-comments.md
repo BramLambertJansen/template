@@ -135,15 +135,16 @@ Decisions:
   for the changelog, and the lines are translated like any comment; leaving them Dutch would leave about 500 lines that
   plan criterion D2 would have to except.
 - D14 directive reasons (owner merge confirms, D0): in `eslint-disable…` and `eslint-enable…` lines the directive and its
-  rule list stay byte-equal, and the reason after ` -- ` may change (Check rules, rule 3); ESLint does not read the
-  reason, so it is prose and is translated.
+  rule list stay byte-equal, and the reason after `--` may change (Check rules, rule 3); ESLint does not read the
+  reason, so it is prose and is translated. A4 already compares only the directive word and the rule list
+  (`scripts/kit/invariance-tokens.mjs:133-135`), so this decision needs no tool change, only the pinning test AC-28.
 - D15 file counts: the counts in the table are per area at the base of this spec and approximate; the code areas of the
   table hold about 1200 files and `test/rails/fixtures/` 12, against 1202 in the facts, because the rows come from
   counts at different directory depths and from estimates (≈). Each part counts exactly at its own base (D5).
 
 | Part | Area | Files | Units | Translator | Depends on |
 |---|---|---|---|---|---|
-| part A | tools: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, directive reasons, comment references, the change-marker rule, comment units in `check:language` | — | — | main session | spec |
+| part A | tools: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references, the change-marker rule, comment units in `check:language` | — | — | main session | spec |
 | part B | `src/web` (pilot), with `src/web/styles/*.css` and `src/web/index.html` | 116 + 3 | 433 + CSS/HTML (6 comments) | developer, tester (Sonnet) | built in parallel with A, merges after A |
 | part C | `src/core/web`, `src/core/shared`, with `src/core/web/styles/*.css` | 151 + 4 | 645 + CSS (25 comments) | developer, tester | A, B (D7) |
 | part D | `src/shared`, `src/api` | 48 | 219 | developer, tester | A, B |
@@ -181,10 +182,13 @@ Route and classification (the main session names it in each PR, the reviewer che
   checks; the main session writes the code; the owner approves the baseline handling of D3 with the merge.
 - Parts E, K, L and V touch paths with decision `besluit-pr` (`src/core/api/auth/**`, `src/core/api/db/**`,
   `rails/hooks/**`, `.claude/hooks/**`, `.github/**`, `db/init/**`) with code: critical work (R-WORK-05) and risk work; the owner approves the PR, in
-  the template spec and build in one PR, so no decision PR. Every other part: full route, not risk work; the part test
+  the template spec and build in one PR, so no decision PR. Parts H, I and J are critical too: they hold
+  `scripts/kit` files with decision `besluit-pr` (`.claude/gates.json:84-91`): `check-roadmap.mjs` (H),
+  `github-evidence.mjs`, `gates.mjs` (I), `pr-log.mjs`, `pr-merge.mjs`, `pr-resolve.mjs`, `pr-verify.mjs`,
+  `status-git.mjs` (J). Every other part: full route, not risk work; the part test
   of D9 is still written first by a tester on Opus.
 - Whoever writes a path runs `node scripts/kit/feiten.mjs pad <pad>` for it first; a path with decision `besluit-pr`
-  outside the four parts above makes that part critical too, and the PR says so.
+  outside the parts above makes that part critical too, and the PR says so.
 
 Path facts (`node scripts/kit/feiten.mjs pad <pad>` at this spec):
 
@@ -193,6 +197,7 @@ Path facts (`node scripts/kit/feiten.mjs pad <pad>` at this spec):
 | `src/web/**` | `vrij` | `agent` | main session |
 | `src/core/**` | `gate` | `eigenaar`; `besluit-pr` for `src/core/api/auth/**`, `src/core/api/db/**` | owner |
 | `scripts/**` | `voorReview` | `eigenaar` | owner |
+| `scripts/kit/{check-roadmap,github-evidence,gates,pr-log,pr-merge,pr-resolve,pr-verify,status-git}.mjs` | `voorReview` | `besluit-pr` | owner |
 | `rails/**` | `voorReview` | `besluit-pr` for `rails/hooks/**` | owner |
 | `.github/**` | `altijdVragen` | `besluit-pr` | owner |
 | `.claude/hooks/**` | `altijdVragen` | `besluit-pr` | owner |
@@ -260,8 +265,9 @@ Check rules, part A:
    (fail closed). Every other file type stays red under `comments`.
 3. More directives in code: `@vitest-environment`, `@jsxImportSource`, `@jsx`, `/// <reference …/>` and the shebang
    join `DIRECTIVE`; each must stay byte-equal and before the same token. For `eslint-disable…` and `eslint-enable…`
-   the compared part is the directive word and its rule list, up to ` -- `; the reason after ` -- ` may change, and
-   adding, removing or reordering a rule, or moving ` -- ` into the rule list, stays red (D14).
+   the compared part stays what A4 compares today (`invariance-tokens.mjs:133-135`): the directive word and its rule
+   list, up to the first `--`; the reason after it may change, and adding, removing or reordering a rule, or dropping
+   `--` so the reason joins the rule list, stays red (D14). Part A does not change this comparison; AC-28 pins it.
 4. Comment references: per file, `bucketCompare` (B1) over the text of all comments at the base and at the head is
    empty, with the R-id prefixes in state `both` or `new-only`; and the JSDoc tags with their type and name are equal
    in order.
@@ -278,9 +284,9 @@ Check rules, part A:
 Parsed comments found at this spec (each is verbatim unless named otherwise):
 
 - Directives A4 keeps today: `eslint-disable*` / `eslint-enable*` with rule list, `@ts-expect-error`, `@ts-ignore`,
-  `@ts-nocheck`, `@ts-check`, `prettier-ignore`, istanbul / c8 / v8 ignore. A translated
-  `eslint-disable-next-line rule -- reason` is red today because the whole line is compared; part A compares only the
-  directive and its rule list, so the reason after ` -- ` is translated (D14, rule 3).
+  `@ts-nocheck`, `@ts-check`, `prettier-ignore`, istanbul / c8 / v8 ignore. For an eslint directive A4 already
+  compares only the directive word and the rule list before `--` (`scripts/kit/invariance-tokens.mjs:133-135`), so a
+  translated `eslint-disable-next-line rule -- reason` is green today; the reason is translated (D14, rule 3, AC-28).
 - Pragmas part A adds: `@vitest-environment` (`src/core/web/lib/theme-app.test.ts`), `@jsxImportSource`, shebangs,
   `-- migrate:up` / `-- migrate:down` (read by `scripts/kit/check-migrations.mjs:113`, `scripts/kit/check-secdef.mjs:119`;
   in `db/migrations/`, out of scope, and in `test/rails/fixtures/`, phase 6).
@@ -302,7 +308,9 @@ Part A — tools
   its `--` and `/* */` comments, then `check:invariance` reports nothing; when it also changes a token, a `--` inside a
   quoted string, a comment-like text inside a dollar-quoted body, or a `-- migrate:down` line, then it reports an A4
   difference for that file. Test: `test/scripts/invariance-comments-files.test.ts` (new)
-- **english-conversion-comments/AC-2** — Given a `.yml`, `.sh`, `.toml`, `Dockerfile` and `.gitignore` sample, when a
+- **english-conversion-comments/AC-2** — Given one sample of every file type of rule 2 (`.yml`, `.yaml`, `.sh`,
+  `.toml`, `.conf`, `Dockerfile`, `.gitignore`, `.gitattributes`, `.dockerignore`, `.prettierignore`, `.editorconfig`,
+  `.env.example`, `.git-blame-ignore-revs`), when a
   `comments` commit translates only their comments, then nothing is reported; a changed value, a changed `#` inside
   quotes, a here-document or a YAML block scalar outside `run:`, a changed comment-like line in a `run:` body that is
   shell code, a changed shebang, `# shellcheck` or `# yaml-language-server` line is reported; a `.json` or unknown
@@ -445,7 +453,8 @@ Part B to V — translations
 ## Test plan
 
 - This spec lands in its own PR (spec review, owner merge) with the plan lines of phase 5.
-- Part A: the tester's red tests first (AC-1 to AC-6, AC-28, AC-29), then the change by the main session; `pnpm test:unit`,
+- Part A: the tester's red tests first (AC-1 to AC-6, AC-29; AC-28 is a pinning test of today's behaviour and may be
+  green on the base), then the change by the main session; `pnpm test:unit`,
   `pnpm ratchet`, `pnpm lint` green; the PR pastes `pnpm check:language` totals before and after (D3).
 - Part B (pilot): the measurement of D7 in the PR of the next part, with the decision Sonnet or Opus.
 - Each translation part, in the PR body: the base SHA and file count of its fixture; the invariance output (D4); the
