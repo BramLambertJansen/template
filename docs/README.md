@@ -23,7 +23,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Know what the app does when the network drops or when printing | [Offline notice and printing](offline-en-print.md) |
 | Understand the architecture or the rules | [Framework](framework.md) |
 | Review a PR | [Definition of Done](dod.md) |
-| Run checks and collect CI results | [Agent procedure with evidence](operations/agent-doorloop.md#ontwikkelen-en-runnerchecks) |
+| Run checks and collect CI results | [Agent workflow with evidence](operations/agent-doorloop.md#development-and-runner-checks) |
 | Know how the tests run in parallel | [Test execution](operations/testuitvoering.md) |
 | Know what is still missing | [Roadmap](roadmap.md) |
 | Follow the conversion of the repository to English, or look up a Dutch term | [English conversion](english-conversion.md), [glossary](glossary.md) |
@@ -34,7 +34,7 @@ This template is meant for building web apps with coding agents. The documentati
 
 ## Agreements and background
 
-Architecture decisions are in [template/adr/](template/adr/) and, for an app, in [adr/](adr/). A decision or spec with status `voorstel` describes intended work and is not yet permission to build. The agent procedure describes [the scope of core UI in the template](operations/agent-doorloop.md#routes-en-mini-spec-adr-0046) and [how you establish approval and build status](operations/agent-doorloop.md#pr-en-statussen-afronden).
+Architecture decisions are in [template/adr/](template/adr/) and, for an app, in [adr/](adr/). A decision or spec with status `voorstel` describes intended work and is not yet permission to build. The agent procedure describes [the scope of core UI in the template](operations/agent-doorloop.md#routes-and-mini-spec-adr-0046) and [how you establish approval and build status](operations/agent-doorloop.md#finishing-the-pr-and-statuses).
 
 In [reviews/](reviews/) you find earlier findings and how they were handled. If an old review differs from the current rule in the framework, a decision or a spec, consult the change history.
 

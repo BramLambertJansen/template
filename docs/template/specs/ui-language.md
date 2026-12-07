@@ -199,6 +199,9 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   `src/web/copy/ui.ts` (regex on `^  <naam>: `) and `scripts/kit/templates/page.tsx.tmpl:6` imports `copy`; in deel B
   it writes the key to both `ui.en.ts` and `ui.nl.ts`, with its fixtures under `test/scripts/` and the required check
   `check:new-resource`.
+- Providerless core unit tests change in deel A with the reason in the PR (R-TEST-02): they take the expected text
+  from the core set they render with instead of a Dutch literal, e.g. `src/core/web/ui/copy-button.test.tsx:23` and
+  `:34`; the behaviour they assert stays the same.
 - The shell contract suite that apps run, `src/core/web/ui/testing.tsx:142-189`, compares with `uiTexts`; in deel A it
   reads the texts of the provider it renders in.
 - `pnpm check:catalogus` (the catalogue stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
@@ -215,8 +218,9 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 ## Testplan
 
-- Deel A to C keep `APP_LANGUAGE = 'nl'`: the full unit and e2e suites stay green unchanged, proof that the restructure
-  changes no text; AC-2 to AC-6 are added per part.
+- Deel A to C keep `APP_LANGUAGE = 'nl'`: the e2e suite and the unit tests that render through the app stay green
+  unchanged, proof that the restructure changes no text; the providerless core tests that deel A changes on purpose are
+  named under "Raakt ook"; AC-2 to AC-6 are added per part.
 - Deel D: switch to `'en'`, move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8), add
   AC-7 to AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
   that the template tests do not pin a language (a step in the PR, not an AC).

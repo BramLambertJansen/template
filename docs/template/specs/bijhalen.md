@@ -233,9 +233,9 @@ refused by the script up front; that is rare and stays manual work.
   owner. No `-a`/`-u`/`-A`/`.` until `git diff --quiet -- <paden>` succeeds and no deleted protected path
   exists any more. This is a protected path: Edit in the
   main session with the owner's approval.
-- `docs/operations/recepten.md`: the rows "`main` bijhalen" and "Nieuw werk na een merge" name the script and the steps
+- `docs/operations/recepten.md`: the rows "Bring `main` into the PR branch" and "New work after a merge on the same branch" name the script and the steps
   for the case with protected paths. `pnpm ratchet` tests them against the role gate (`docs:recept-rolhek`).
-- `docs/operations/agent-doorloop.md`, "Branchwissels in een sandbox": points to the script.
+- `docs/operations/agent-doorloop.md`, "Branch switches in a sandbox": points to the script.
 - Changelog fragment.
 - No existing tests change.
 - Critical work (workflow and git steps): the owner approves the PR.

@@ -1,0 +1,6 @@
+{
+  "units": [
+    "--- status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104) namespace: idempotentie ---",
+    "  | Place | Text |   |---|---|   | Notice on an unknown outcome | \"We weten niet zeker of dit is gelukt. Probeer het opnieuw: er wordt niets dubbel verwerkt.\" |   | Buttons in that state | \"Opnieuw proberen\" / \"Annuleren\" |   | Confirmation on cancel, title | \"Toch stoppen?\" |   | Confirmation on cancel, text | \"Het kan zijn dat deze actie al is verwerkt. Controleer het overzicht voordat je het opnieuw doet.\" |   | `REQUEST_ID_CONFLICT` | \"Deze actie is al met andere gegevens verstuurd. Begin opnieuw.\" |   | `REQUEST_ALREADY_PROCESSED` | \"Deze actie is al verwerkt.\" |"
+  ]
+}

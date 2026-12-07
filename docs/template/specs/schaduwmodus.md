@@ -208,7 +208,7 @@ en de docs die de ratchetkanalen en `pnpm meting` beschrijven. `check:migrations
 
 B-13 (AC-22) touches `scripts/kit/pr-verify.mjs` (the shadow lines after green CI), `scripts/kit/github-evidence.mjs` (a
 job log as text via `gh api`), `.kit/parser-keywords.json` (the literal `schaduw: ` for `pr-verify.mjs`),
-`docs/operations/agent-doorloop.md` ("PR en statussen afronden") and a changelog fragment. No change to the role gate,
+`docs/operations/agent-doorloop.md` ("Finishing the PR and statuses") and a changelog fragment. No change to the role gate,
 `.claude/settings.json` or a flag: `pnpm pr:verify *` already runs outside the sandbox and keeps its arguments.
 
 ## Buiten scope
