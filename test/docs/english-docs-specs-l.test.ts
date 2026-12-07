@@ -99,17 +99,32 @@ const headingLines = (text: string): string[] =>
     .filter((line) => line.startsWith('## '))
     .map((line) => line.trimEnd());
 
+/**
+ * The text without closed HTML comments (`<!-- … -->`); an unclosed `<!--` stays. With indexOf instead of a regex replace,
+ * so no rebuilt `<!--` remains (CodeQL js/incomplete-multi-character-sanitization), as `zonderCommentaar` in
+ * scripts/kit/spec-koppen.mjs does.
+ */
+function withoutComments(text: string): string {
+  let out = '';
+  let from = 0;
+  let begin = text.indexOf('<!--');
+  while (begin !== -1) {
+    const end = text.indexOf('-->', begin + 4);
+    if (end === -1) break;
+    out += text.slice(from, begin);
+    from = end + 3;
+    begin = text.indexOf('<!--', from);
+  }
+  return out + text.slice(from);
+}
+
 /** The text under `## <heading>` up to the next `## ` heading, without HTML comments; undefined if the heading is absent. */
 function sectionOf(text: string, heading: string): string | undefined {
   const lines = text.split('\n');
   const start = lines.findIndex((line) => line.trimEnd() === `## ${heading}`);
   if (start === -1) return undefined;
   const next = lines.findIndex((line, index) => index > start && line.startsWith('## '));
-  return lines
-    .slice(start + 1, next === -1 ? undefined : next)
-    .join('\n')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .trim();
+  return withoutComments(lines.slice(start + 1, next === -1 ? undefined : next).join('\n')).trim();
 }
 
 /** The reasons a section is not "content or `n/a — <reason>`": empty, a bare `n/a`, or `n/a` without a dash and reason. */
