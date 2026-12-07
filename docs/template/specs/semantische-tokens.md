@@ -360,7 +360,7 @@ Elk AC-id staat in de testnaam.
 - `test/ui/contrast.test.ts` (bestaande test gewijzigd in 3b, met reden in de PR). Verder `pnpm check:catalogus`,
   `pnpm ui:check` (axe en screenshots), `pnpm typecheck`, `pnpm lint` (`rails/klassen`), `pnpm test:unit`, `pnpm ratchet`
   en `pnpm check:docs-drift`. De docs gaan in dezelfde PR mee.
-- Docs: in 3a en 3b `docs/ui-kit-basics.md`, met een sectie "Thema en tokens": welke tokens een app overschrijft, hoe je
+- Docs: in 3a en 3b `docs/ui-kit-basics.md`, met een sectie "Theme and tokens": welke tokens een app overschrijft, hoe je
   lettertypen zelf host en de licentie-eis, verwijzingen als `bestand:regel`. In 3c `docs/framework.md` §7 en
   `.claude/rules/web.md`. Elke PR krijgt een regel onder Unreleased in `CHANGELOG.md`.
 - Bewaking: `scripts/kit/feiten.mjs` (3c, zonder mandaat, diff-guard en eigenaarreview).

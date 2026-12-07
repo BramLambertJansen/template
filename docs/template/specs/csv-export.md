@@ -142,7 +142,7 @@ Bouw-PR (functionele UI in de template, R-WORK-18), exact deze bestanden:
 - catalogus: `src/web/features/design-system/data-display-examples.tsx` (knop in de DataTable-sectie met de getoonde
   rijen) en `src/web/features/design-system/example-targets.ts` (`ExportCsvButton` in de groep `example-data-table`,
   tekst zoals hierboven);
-- gebruiksdoc: `docs/ui-data-display.md` (sectie "CSV-export": API, Excel-formaat, formule-neutralisatie, alleen
+- gebruiksdoc: `docs/ui-data-display.md` (sectie "CSV export": API, Excel-formaat, formule-neutralisatie, alleen
   geladen rijen, formatteren via `src/core/web/lib/format.ts`).
 
 Checks die dit raakt: `pnpm check:catalogus`, `src/web/copy/woordenlijst.test.ts` (nieuwe teksten), de bestaande
