@@ -88,7 +88,7 @@ When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
   prescribe counts: injections and the step "Start with the facts" (`scripts/kit/leespad-feiten.mjs`); for `nieuwe-feature` also the
   path rules `api.md`, `web.md` and `database.md` (`PADREGELS`). A new call in an agent file therefore counts by itself.
 - **Ceilings in `feiten.mjs`.** `specs` shows open specs, `adr` the proposed and the ten newest accepted, `fase` everything
-  under "Nu" and five under "Volgende", each with a count line (`scripts/kit/feiten-tekst.mjs`); `--alle` shows everything.
+  under "Now" and five under "Next", each with a count line (`scripts/kit/feiten-tekst.mjs`); `--alle` shows everything.
 - **On the PR.** `ratchet` and `leespad` write to the summary of the CI job (`scripts/kit/samenvatting.mjs`); the
   skill `opleveren` puts the "let op" lines in the PR description.
 - **Recalibrate.** If a PR closes a phase, `check:roadmap` demands under `### Fase <n>` in `docs/roadmap-archief.md` a line
@@ -542,6 +542,9 @@ SHA count; a failed rerun invalidates an earlier green. Without `--watch` the cu
 With CodeQL the separate `CodeQL` result check of GitHub Advanced Security also counts: a passing analysis job can
 have findings. A red, running or still missing result check gives no green delivery or build evidence.
 With `--watch` wait at most 30 minutes; a deadline is unfinished, after which the agent checks again.
+After green CI, `pr:verify` also prints the shadow hits (`schaduw: <naam>: <treffer>`) from the logs of the `gate:fast`
+parts on the head SHA, or why they are unknown; the exit code stays 0 (spec schaduwmodus/AC-22,
+`scripts/kit/pr-verify.mjs:219`).
 A changing PR or worktree needs new verification. Only the output of `pr:verify` that the main session
 ran itself counts as evidence, not that of a subagent (ADR 0084 point 5); that is a process rule that no check
 enforces (R-ROLE-05).

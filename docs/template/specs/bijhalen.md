@@ -222,7 +222,7 @@ schrijfbaar pad weigert het script vooraf; dat is zeldzaam en blijft handwerk.
   hoofdsessie met akkoord van de eigenaar.
 - `docs/operations/recepten.md`: de rijen "`main` bijhalen" en "Nieuw werk na een merge" noemen het script en de stappen
   voor het geval met beschermde paden. `pnpm ratchet` toetst ze tegen het rolhek (`docs:recept-rolhek`).
-- `docs/operations/agent-doorloop.md`, "Branch switches in a sandbox": verwijst naar het script.
+- `docs/operations/agent-doorloop.md`, "Branchwissels in een sandbox": verwijst naar het script.
 - Changelogfragment.
 - Er wijzigen geen bestaande tests.
 - Kritiek werk (werkstraat en git-stappen): de eigenaar keurt de PR goed.
