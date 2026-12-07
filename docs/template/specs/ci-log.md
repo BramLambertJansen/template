@@ -186,6 +186,6 @@ a red job and puts the output in the PR (OV-3).
 
 - **OV-1 ✅ decided** — Anchor check like `pr:merge` and `pr:resolve` (owner, 2026-11-21).
 - **OV-2 ✅ decided** — The anchor check does not demand the mode `niet-kritiek`: reading does not depend on who merges
-  (owner, 2026-11-21; ADR 0102 Alternatieven).
+  (owner, 2026-11-21; ADR 0102 Alternatives).
 - **OV-3 ✅ decided** — The agent runs one trial in the PR, after a prompt that the owner approves; accepted risk: that one
   time the branch code runs outside the sandbox without an anchor check (owner, 2026-11-21; ADR 0102 "Venster").

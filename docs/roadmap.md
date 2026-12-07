@@ -330,26 +330,26 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   text changes to agents and skills (ADR 0059). Each point first as a decision PR; the build follows after the merge by the owner. **Done when:** each of 4a–4d has a merged or closed decision PR.
   Merged: #906 (ADR 0104, 4a), #907 (ADR 0105, 4b), #908 (ADR 0106, 4c) and #909 (ADR 0107, 4d); the build is in the items below.
   trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§6; owner question 2026-11-18)
-- [x] **Build ADR 0104: `gebouwd` follows from the AC coverage.** Per the "Gevolgen" of the ADR: one shared derivation for
+- [x] **Build ADR 0104: `gebouwd` follows from the AC coverage.** Per the "Consequences" of the ADR: one shared derivation for
   `check-docs`, `check-roadmap`, `feiten` and the role gate; rule 6 as a ratchet; `vergeten-gebouwd` gone; the conversion of
   existing `status: gebouwd`; R-WORK-07, R-WORK-08 and R-DOC-10. **Done when:** the "Klaar als" of ADR 0104 holds.
   Evidence: `test/rails/ac-dekking.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/check-roadmap-dekking.test.ts`,
   `test/hooks/rolhek-gebouwd-afgeleid.test.ts`.
-  trigger: `docs/template/adr/0104-gebouwd-uit-ac-dekking.md` (Gevolgen)
+  trigger: `docs/template/adr/0104-gebouwd-uit-ac-dekking.md` (Consequences)
 - [x] **Build ADR 0106: shadow mode with a time limit.** Registry `.kit/schaduw.json` with schema check, `schaduw-termijn` in
   `strikt` and `meldingen` (prefix `schaduw:`), skip in an app, refusal in `template:release`, metrics record `Schaduw` with `pnpm meting --schaduw` and the norm in the
-  rulebook. **Done when:** the failing fixtures from the "Gevolgen" of ADR 0106 are green.
+  rulebook. **Done when:** the failing fixtures from the "Consequences" of ADR 0106 are green.
   Evidence: `test/rails/schaduw-register.test.ts`, `test/rails/schaduw-termijn.test.ts`, checks `schaduw-register` and `schaduw-termijn`.
-  trigger: `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` (Gevolgen)
+  trigger: `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` (Consequences)
 - [x] **Build ADR 0107: behaviour baseline.** Spec `gedragsbaseline`; `scripts/kit/leerpunt.mjs` checks `baseline:`,
   `geen baseline:` and the scenario block; the PR template, the closing sentence in `opleveren`, a recipe and R-WORK-13.
   **Done when:** the "Klaar als" of ADR 0107 holds. Merged: #914.
-  trigger: `docs/template/adr/0107-gedragsbaseline-voor-tekstwijzigingen.md` (Gevolgen)
+  trigger: `docs/template/adr/0107-gedragsbaseline-voor-tekstwijzigingen.md` (Consequences)
 - [ ] **Enforce the fix loop (ADR 0105, R-DOC-02).** (a) The SubagentStop hook (`reviewerStop` in `rails/hooks/lib/werkstraat.mjs`)
   requires per finding `blokkerend` or `klein`, and in fixdiff mode per finding `opgelost` or `niet opgelost`; (b)
   `pnpm meting` reports "let op" above three review rounds per branch. **Done when:** both
   have a test with a fixture that fails on the current code.
-  trigger: `docs/template/adr/0105-begrensde-fixlus.md` (Gevolgen)
+  trigger: `docs/template/adr/0105-begrensde-fixlus.md` (Consequences)
 - [x] **New-app script build step 2: `repo-instellingen`.** Build step 1 is built (`scripts/kit/nieuwe-app.mjs`,
   `test/scripts/nieuwe-app.test.ts`); build step 2 is built in #1018 (evidence `test/scripts/nieuwe-app-repo-instellingen.test.ts`,
   `test/scripts/ruleset-controle.test.ts`, `test/docs/nieuwe-app-script-docs.test.ts`). The spec has been revised (OV-8, OV-9):

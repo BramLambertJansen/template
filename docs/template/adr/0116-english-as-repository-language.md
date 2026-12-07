@@ -1,6 +1,6 @@
 # 0116 — English is the language of the repository; the conversation follows the user
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-12-03: thresholds and consequences: until phase 9 the language rule is not strict to 0; `check:language` runs in shadow from phase 1 and its `hard` decision (ADR 0106) makes it a per-directory, only-down ratchet (owner, spec `english-conversion-tools`, OV-1)
 Revised: 2026-12-03: decision 12: the release is 0.4.0, not 0.3.1, because the fragment has update steps (ADR 0094 point 3; #1132)

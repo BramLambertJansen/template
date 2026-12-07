@@ -129,7 +129,7 @@ Kritiek werk (`.github/`, skill, regelboek; R-WORK-05): in de template één PR,
 - `scripts/kit/leerpunt-bewijs.mjs`: geen wijziging verwacht. `plan` geeft de fouten van `bewijsPlan` al door, en een
   baseline levert geen run.
 - Tests (gate): `test/scripts/leerpunt-bewijs.test.ts`. Drie rijen van leerlus-bewijs/AC-4 (`geen test` bij Skill, Padregel en
-  AGENTS.md is goed) worden fout volgens ADR 0107, Gevolgen. Dat is een wijziging onder R-TEST-02, met de reden in de PR en
+  AGENTS.md is goed) worden fout volgens ADR 0107, Consequences. Dat is een wijziging onder R-TEST-02, met de reden in de PR en
   een `GEWIJZIGD`-commentaar. Verder `test/scripts/leerpunt-check.test.ts` en `test/rails/gedragsbaseline.test.ts` (nieuw).
   `test/rails/leerlus-herzien.test.ts` (leerlus-herzien/AC-6) eist nu de regel `bewijs <testpad>` met de trede
   `<Type|Check|Gouden pad of generator|Skill|Padregel|AGENTS.md>`; de trede wordt `<Type|Check|Gouden pad of generator>`,
@@ -157,7 +157,7 @@ eigenaar ziet het blok en de groene job.
 ## Open vragen
 
 - **OV-1** — Weigert de job bij een teksttrede een testpad of `geen test:`? ✅ Besloten door de eigenaar (2026-11-22): ja,
-  alleen `baseline:` of `geen baseline: <reden>` (ADR 0107 Besluit 1 en Gevolgen). AC-5.
+  alleen `baseline:` of `geen baseline: <reden>` (ADR 0107 Decision 1 en Consequences). AC-5.
 - **OV-1b** — Eist `geen baseline: <reden>` een tekstpad in de diff? ✅ Besloten door de eigenaar (2026-11-22): nee, alleen
   een niet-lege reden; zo kan ook een PR die alleen tekst verwijdert sluiten (randgeval "alleen een regelbestand weg").
 - **OV-2** — Toetst de job ook de zes runregels en of hun tellingen passen bij de bewijsregel? Punt 5 schrijft per run één

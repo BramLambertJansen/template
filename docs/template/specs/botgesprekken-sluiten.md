@@ -235,7 +235,7 @@ On stdout, after the checks:
 | Push after reading | no effect: every conversation is checked on what was read; a new bot conversation needs a new run | n/a |
 | Agent deletes, changes or hides a comment with a direct `gh` form | role gate refuses, for every role (AC-9, AC-10) | n/a |
 | An agent does that via an interpreter or an own script (every role), or the main session via a wrapper (`bash -c`, `env -i`) | the role gate does not see it; accepted risk (ADR 0098, R-ROLE-10) | n/a |
-| Session with an anchor from before the merge | no role gate rule for the script, only its own check (ADR 0098, Gevolgen) | n/a |
+| Session with an anchor from before the merge | no role gate rule for the script, only its own check (ADR 0098, Consequences) | n/a |
 
 ## Also affects
 
@@ -279,7 +279,7 @@ On stdout, after the checks:
 
 ## Out of scope
 
-- Building the resolving into `pnpm pr:merge`, or an open conversation as a reason in the merge script (ADR 0098, Alternatieven).
+- Building the resolving into `pnpm pr:merge`, or an open conversation as a reason in the merge script (ADR 0098, Alternatives).
 - Resolving a conversation from a human, rejecting a finding without a code change, or resolving a conversation on a PR with a
   protected path.
 - Changing or deleting a regular comment on the PR (`issues/comments`) via REST: it opens no review conversation.

@@ -1,65 +1,65 @@
-# 0103 — Procesbewijs in vier goedgekeurde specs vervalt
+# 0103 — Process evidence in four approved specs is withdrawn
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Een ADR omdat het AC's laat vervallen, procesdelen uit AC's laat schrappen en twee AC's wijzigt (R-WORK-07: een AC-id
-verdwijnt nooit, een vervallen AC noemt het ADR). Het past het principe van ADR 0100 toe op vier specs die nog op
-`goedgekeurd` staan; het wijzigt geen geaccepteerd ADR. Voorstel van de hoofdsessie op verzoek van de eigenaar (2026-11-22);
-de merge door de eigenaar is het besluit.
+An ADR because it withdraws ACs, strikes process parts from ACs and changes two ACs (R-WORK-07: an AC id never
+disappears, a withdrawn AC names the ADR). It applies the principle of ADR 0100 to four specs that are still
+`goedgekeurd`; it changes no accepted ADR. Proposal of the main session at the request of the owner (2026-11-22);
+the merge by the owner is the decision.
 
 ## Context
 
-Vijf goedgekeurde specs zijn grotendeels gebouwd en getest: `audit-log`, `compacte-kennisbasis-rails`, `security-suite`,
-`templateregime` en `accountstatus-en-laatste-login`. Ze kunnen niet op `gebouwd`: `check-docs` regel 6 eist dan voor elk
-eigen AC een testbestand dat `<namespace>/AC-n` noemt. De meeste gaten zijn tests die het id kort schrijven (`AC-4`); dat lost
-de bouw-PR op door het volledige id toe te voegen. Een kleiner deel beschrijft geen gedrag maar bewijs in of na de bouw-PR:
-een groene gate, docs in de PR, een proef-PR van de GitHub App. ADR 0100 noemde alleen acht AC's bij naam, dus deze vallen
-er niet onder.
+Five approved specs are largely built and tested: `audit-log`, `compacte-kennisbasis-rails`, `security-suite`,
+`templateregime` and `accountstatus-en-laatste-login`. They cannot go to `gebouwd`: `check-docs` rule 6 then requires, for every
+own AC, a test file that names `<namespace>/AC-n`. Most gaps are tests that write the id short (`AC-4`); the build PR
+fixes that by adding the full id. A smaller part describes no behaviour but evidence in or after the build PR:
+a green gate, docs in the PR, a trial PR of the GitHub App. ADR 0100 named only eight ACs by name, so these do not
+fall under it.
 
-De proeven van `templateregime` (AC-4, AC-5) en de docs-eisen over de App (AC-12) zijn daarnaast ingehaald: ADR 0093 punt 1 en 2
-schaffen de App en de verplichte review van een code-eigenaar af.
+The trials of `templateregime` (AC-4, AC-5) and the docs requirements about the App (AC-12) have moreover been overtaken: ADR 0093 points 1 and 2
+abolish the App and the mandatory review by a code owner.
 
-## Besluit
+## Decision
 
-1. **Deze vijf AC's vervallen** door dit ADR, met hun tekst achter `Was:`:
-   - `audit/AC-21`: `check:snapshot` groen en `check-policies` vindt elke policy (uitslag van een gate);
-   - `security/AC-15`: docs bijgewerkt in de PR;
-   - `templateregime/AC-4` en `templateregime/AC-5`: proef-PR's van de App, geleverd op 2026-11-12 (#694, #695) en ingehaald
-     door ADR 0093;
-   - `templateregime/AC-12`: reviewpunten in de docs, deels ingehaald door ADR 0093 punt 1 en 2 (geen App, geen review van
-     een code-eigenaar).
-2. **Bij drie gemengde AC's vervalt alleen het procesdeel;** het gedragsdeel blijft het criterium, met de geschrapte tekst
-   achter `Procesdeel vervallen door ADR 0103. Was:`:
-   - `audit/AC-19`: "`pnpm check:secdef` groen" vervalt; de functiecatalogus blijft;
-   - `compacte-kennisbasis-rails/AC-13`: "`EVENTS` in `rails/hooks/lib/meting.mjs` verandert niet in PR 6a en 6b" vervalt;
-     de docs-drift-herinnering alleen bij Stop blijft;
-   - `security/AC-14`: "Gegeven `pnpm gate:slow`" en "valt binnen de bestaande runner" vervallen; blijven: de suite tegen
-     de echte lokale stack, zonder gemockte API of database en zonder `skip` of `todo`, met als enige afwijking de sessie
-     van de probe-app via de test-gateway van `asUser`.
-3. **Twee AC's volgen het gebouwde gedrag,** als `Gewijzigd door ADR 0103 … Was:`: de bewaartermijn uit
-   `db/migrations/20261019120000_retention.sql` (beschreven in de spec `achtergrondtaken`, nog `voorstel`) geeft
-   `app.audit_log` een vierde policy en laat `app_definer` regels ouder dan een jaar verwijderen.
-   - `audit/AC-5`: vier policies in plaats van drie;
-   - `audit/AC-10`: `update` en `truncate` falen voor `app_definer` en `app_migrator`; `delete` raakt alleen regels ouder
-     dan de bewaartermijn.
-4. **Geen schijndekking** (ADR 0100 punt 3): de bouw-PR die deze specs op `gebouwd` zet, voegt een id alleen toe aan een test
-   die dat AC echt toetst. Een gedragsdeel zonder toets krijgt een nieuwe test, geen kopregel.
+1. **These five ACs are withdrawn** by this ADR, with their text after `Was:`:
+   - `audit/AC-21`: `check:snapshot` green and `check-policies` finds every policy (result of a gate);
+   - `security/AC-15`: docs updated in the PR;
+   - `templateregime/AC-4` and `templateregime/AC-5`: trial PRs of the App, delivered on 2026-11-12 (#694, #695) and overtaken
+     by ADR 0093;
+   - `templateregime/AC-12`: review points in the docs, partly overtaken by ADR 0093 points 1 and 2 (no App, no review by
+     a code owner).
+2. **For three mixed ACs only the process part is withdrawn;** the behaviour part stays the criterion, with the struck text
+   after `Procesdeel vervallen door ADR 0103. Was:`:
+   - `audit/AC-19`: "`pnpm check:secdef` green" is withdrawn; the function catalogue stays;
+   - `compacte-kennisbasis-rails/AC-13`: "`EVENTS` in `rails/hooks/lib/meting.mjs` does not change in PR 6a and 6b" is withdrawn;
+     the docs drift reminder only at Stop stays;
+   - `security/AC-14`: "Given `pnpm gate:slow`" and "falls within the existing runner" are withdrawn; what stays: the suite against
+     the real local stack, without a mocked API or database and without `skip` or `todo`, with as the only deviation the session
+     of the probe app via the test gateway of `asUser`.
+3. **Two ACs follow the built behaviour,** as `Gewijzigd door ADR 0103 … Was:`: the retention period from
+   `db/migrations/20261019120000_retention.sql` (described in the spec `achtergrondtaken`, still `voorstel`) gives
+   `app.audit_log` a fourth policy and lets `app_definer` delete rows older than a year.
+   - `audit/AC-5`: four policies instead of three;
+   - `audit/AC-10`: `update` and `truncate` fail for `app_definer` and `app_migrator`; `delete` touches only rows older
+     than the retention period.
+4. **No sham coverage** (ADR 0100 point 3): the build PR that puts these specs on `gebouwd` adds an id only to a test
+   that really tests that AC. A behaviour part without a test gets a new test, not a header line.
 
-## Alternatieven
+## Alternatives
 
-- **ADR 0100 uitbreiden met deze namen:** herschrijft een geaccepteerd ADR na de bouw; een eigen ADR houdt de herkomst per
-  spec leesbaar.
-- **De specs op `goedgekeurd` laten:** het gebouwde gedrag blijft zonder status en de roadmap zegt er niets over.
-- **Procesdelen als test nabootsen** (een test die de PR-beschrijving of CI-uitslag leest): toetst geen gedrag en is
-  schijndekking.
+- **Extending ADR 0100 with these names:** rewrites an accepted ADR after the build; an ADR of its own keeps the origin per
+  spec readable.
+- **Leaving the specs on `goedgekeurd`:** the built behaviour stays without a status and the roadmap says nothing about it.
+- **Imitating process parts as a test** (a test that reads the PR description or CI result): tests no behaviour and is
+  sham coverage.
 
-## Gevolgen
+## Consequences
 
-- De PR van dit ADR markeert de vijf AC's uit punt 1. Een vervolg-PR past punt 2 en 3 toe (elk herschreven AC krijgt daar
-  zijn `Toets:`, spec ac-toets), voegt de volledige id's toe aan de bestaande tests, schrijft de ontbrekende tests (onder
-  meer: geen `skip`, `todo` of mock in `test/security/`) en zet de vier specs op `gebouwd`. `accountstatus-en-laatste-login`
-  volgt pas met een groene CI-run inclusief `e2e/account-lifecycle.spec.ts`; die spec heeft geen procesbewijs-AC en valt
-  niet onder dit ADR.
-- ST-04 blijft open voor `/admin/audit` en audit van revoke en reset-link; die vallen buiten de AC's van `audit-log`.
+- The PR of this ADR marks the five ACs from point 1. A follow-up PR applies points 2 and 3 (every rewritten AC gets
+  its `Toets:` there, spec ac-toets), adds the full ids to the existing tests, writes the missing tests (among
+  others: no `skip`, `todo` or mock in `test/security/`) and puts the four specs on `gebouwd`. `accountstatus-en-laatste-login`
+  follows only with a green CI run including `e2e/account-lifecycle.spec.ts`; that spec has no process-evidence AC and does
+  not fall under this ADR.
+- ST-04 stays open for `/admin/audit` and audit of revoke and reset link; those fall outside the ACs of `audit-log`.

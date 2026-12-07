@@ -1,43 +1,43 @@
-# 0100 — Procesbewijs is geen acceptatiecriterium
+# 0100 — Process evidence is not an acceptance criterion
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Een ADR omdat het acht AC's van gebouwde specs laat vervallen (R-WORK-07: een AC-id verdwijnt nooit, een vervallen AC
-noemt het ADR); het wijzigt geen geaccepteerd ADR. Besluit van de eigenaar, 2026-11-19.
+An ADR because it withdraws eight ACs of built specs (R-WORK-07: an AC id never disappears, a withdrawn AC names the
+ADR); it changes no accepted ADR. Decision of the owner, 2026-11-19.
 
 ## Context
 
-`check-docs` regel 6 eist voor elk AC van een gebouwde spec een testbestand dat `<namespace>/AC-n` noemt; sinds #824
-telt alleen die vorm. Acht AC's beschrijven geen gedrag maar bewijs dat in de PR of na de merge geleverd wordt: een groene
-CI-run, een CodeQL-uitslag, docs in de bouw-PR, een volgorde van bouwstappen, uitvoer in de thread. Zes staan daarom in
-`.kit/baseline.json` (leerpunt #828), twee tellen als gedekt omdat de kopregel van een testbestand hun id noemt met de
-uitleg dat ze bewijs zijn en geen test (botgesprekken-sluiten/AC-12 sinds #829, agent-samenvoegen/AC-7 sinds de bouw van die
-spec). Dat laatste is schijndekking: het testbestand toetst ze niet.
+`check-docs` rule 6 requires, for every AC of a built spec, a test file that names `<namespace>/AC-n`; since #824 only
+that form counts. Eight ACs describe no behaviour but evidence delivered in the PR or after the merge: a green CI run, a
+CodeQL result, docs in the build PR, an order of build steps, output in the thread. Six of them are therefore in
+`.kit/baseline.json` (lesson #828), two count as covered because the header line of a test file names their id with the
+explanation that they are evidence and not a test (botgesprekken-sluiten/AC-12 since #829, agent-samenvoegen/AC-7 since
+the build of that spec). The latter is sham coverage: the test file does not test them.
 
-Sinds #834 (leerpunt #793) zegt het spec-sjabloon dat bewijs dat alleen een CI-uitslag of een stap in de PR is, geen
-criterium is maar in het Testplan hoort (mini-spec: de PR-beschrijving).
+Since #834 (lesson #793) the spec template says that evidence that is only a CI result or a step in the PR is not a
+criterion but belongs in the Test plan (mini spec: the PR description).
 
-## Besluit
+## Decision
 
-1. **Procesbewijs is geen acceptatiecriterium.** Een uitslag van CI of CodeQL, docs in de bouw-PR, een volgorde van
-   bouwstappen of uitvoer in een PR of thread hoort in het Testplan van de spec of in de PR-beschrijving, niet als AC.
-2. **Deze acht AC's vervallen** door dit ADR, met hun tekst achter `Was:`: codeql-bewaking/AC-5, create-server/AC-10,
-   kooi/AC-8, kooi/AC-9, tests-naar-vermogen/AC-9, tests-naar-vermogen/AC-10, botgesprekken-sluiten/AC-12 en
-   agent-samenvoegen/AC-7. Het bewijs is in hun bouw-PR geleverd; de `Was:`-tekst blijft het verslag.
-3. **Geen schijndekking:** een testbestand noemt het id van een AC dat het niet toetst niet; de kopregels die dat voor
-   botgesprekken-sluiten/AC-12 en agent-samenvoegen/AC-7 deden, verdwijnen.
+1. **Process evidence is not an acceptance criterion.** A CI or CodeQL result, docs in the build PR, an order of build
+   steps or output in a PR or thread belongs in the Test plan of the spec or in the PR description, not as an AC.
+2. **These eight ACs are withdrawn** by this ADR, with their text after `Was:`: codeql-bewaking/AC-5, create-server/AC-10,
+   kooi/AC-8, kooi/AC-9, tests-naar-vermogen/AC-9, tests-naar-vermogen/AC-10, botgesprekken-sluiten/AC-12 and
+   agent-samenvoegen/AC-7. The evidence was delivered in their build PR; the `Was:` text remains the record.
+3. **No sham coverage:** a test file does not name the id of an AC it does not test; the header lines that did so for
+   botgesprekken-sluiten/AC-12 and agent-samenvoegen/AC-7 disappear.
 
-## Alternatieven
+## Alternatives
 
-- **In de baseline laten:** de schuld blijft onzichtbaar en zonder vervolg (#828).
-- **Elke baseline-AC een reden en een issue laten eisen (de check uit #828):** houdt AC's in leven die niets te toetsen
-  hebben.
-- **Het id overal weghalen:** strijdig met R-WORK-07; de geschiedenis van de spec gaat verloren.
+- **Leave them in the baseline:** the debt stays invisible and without follow-up (#828).
+- **Require a reason and an issue for every baseline AC (the check from #828):** keeps ACs alive that have nothing to
+  test.
+- **Remove the id everywhere:** conflicts with R-WORK-07; the history of the spec is lost.
 
-## Gevolgen
+## Consequences
 
-- Zes regels minder in `.kit/baseline.json`; de AC-dekking van de acht specs klopt zonder uitzondering.
-- Nieuwe specs volgen het sjabloon uit #834; of een check dat afdwingt, beslist een eigen PR met spec.
-- Leerpunt #828 houdt geen open AC's meer in de baseline over.
+- Six lines fewer in `.kit/baseline.json`; the AC coverage of the eight specs holds without exception.
+- New specs follow the template from #834; whether a check enforces that is decided by its own PR with a spec.
+- Lesson #828 no longer leaves open ACs in the baseline.

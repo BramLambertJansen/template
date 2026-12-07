@@ -1,58 +1,55 @@
-# 0094 — Templaterelease als eenheid van een update
+# 0094 — Template release as the unit of an update
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0040](0040-template-app-en-grens-core-app.md) punt 1 (na de koppeling merget een app een releasetag, niet
-`template/main`) en [0059](0059-leerlus-van-app-naar-template.md) punt 5 (verspreiden via de volgende release). Drempel: A1
-(het contract tussen template en app verandert) en A4. Besluiten van de eigenaar, 2026-11-18 (OV-1 tot en met OV-8).
-Uitwerking: [spec template-release](../specs/template-release.md).
+Changes [0040](0040-template-app-en-grens-core-app.md) point 1 (after the link an app merges a release tag, not
+`template/main`) and [0059](0059-leerlus-van-app-naar-template.md) point 5 (spreading via the next release). Threshold: A1
+(the contract between template and app changes) and A4. Decisions of the owner, 2026-11-18 (OV-1 to OV-8).
+Elaboration: [spec template-release](../specs/template-release.md).
 
 ## Context
 
-Een app werkt bij met `git merge template/main`. `TEMPLATE_VERSION` blijft daarbij gelijk, terwijl onder `[Unreleased]` in
-`docs/template-changelog.md` tientallen wijzigingen staan, een deel met een "Bij een update"-notitie. Na de merge ziet een
-app niet welke notities ze al heeft uitgevoerd, en een script kan de notities niet per release vinden. Daarnaast voegt elke
-template-PR een regel toe bovenaan dezelfde secties van de wijzigingenlijst, zodat open PR's daar vrijwel altijd
-conflicteren.
+An app updates with `git merge template/main`. `TEMPLATE_VERSION` stays the same, while under `[Unreleased]` in
+`docs/template-changelog.md` there are dozens of changes, some with a "Bij een update" note. After the merge an app does
+not see which notes it has already carried out, and a script cannot find the notes per release. Besides that, every
+template PR adds a line at the top of the same sections of the changelog, so open PRs almost always conflict there.
 
-## Besluit
+## Decision
 
-1. **Een release is de eenheid van een update.** Een release is een commit op `main` van de template met een releasekop in
-   de wijzigingenlijst, `TEMPLATE_VERSION` gelijk aan die versie en een geannoteerde tag `template-vx.y.z`. Na de koppeling
-   merget een app een releasetag in plaats van `template/main`; een app die releases overslaat, merget de nieuwste tag en
-   voert de notities van elke tussenliggende release uit, op oplopende versie.
-2. **Tagvorm `template-v`.** Het voorvoegsel voorkomt een botsing met de eigen `v*`-tags van een app. Een app haalt de
-   template op met `--no-tags` en alleen de `template-v*`-tags. `template-v0.1.0` komt op de commit van `v0.1.0`, dat blijft
-   bestaan.
-3. **Versieschema semver in de `0.x`-reeks.** Minor bij een release met minstens één "Bij een update"-notitie, anders patch.
-   `1.0.0` alleen op een eigen besluit.
-4. **De eigenaar tagt met de hand**, na de merge van de release-PR, op de squash-commit op `main`. De agent tagt niet en CI
-   krijgt geen schrijfrecht op tags. De hoofdsessie maakt de release-PR op verzoek van de eigenaar.
-5. **Een release-tag is onveranderlijk.** Verplaatsen of opnieuw zetten mag niet; een fout herstel je met een nieuwe
-   release.
-6. **Wijzigingen staan als fragment klaar tot de release.** Een template-PR die een app of gebruiker merkt, voegt een
-   fragment toe in plaats van een regel in de wijzigingenlijst; de release voegt de fragmenten samen. Een ontbrekend
-   fragment geeft een waarschuwing, geen blokkade.
-7. **De stand van een app is zichtbaar met één alleen-lezend commando.** Het meldt openstaande releases en hun notities,
-   adviserend; het haalt niets op en schrijft niets.
+1. **A release is the unit of an update.** A release is a commit on `main` of the template with a release heading in the
+   changelog, `TEMPLATE_VERSION` equal to that version and an annotated tag `template-vx.y.z`. After the link an app
+   merges a release tag instead of `template/main`; an app that skips releases merges the newest tag and carries out the
+   notes of every release in between, in ascending version order.
+2. **Tag form `template-v`.** The prefix prevents a clash with an app's own `v*` tags. An app fetches the template with
+   `--no-tags` and only the `template-v*` tags. `template-v0.1.0` goes on the commit of `v0.1.0`, which stays.
+3. **Version scheme semver in the `0.x` series.** Minor for a release with at least one "Bij een update" note, otherwise
+   patch. `1.0.0` only by a decision of its own.
+4. **The owner tags by hand**, after the merge of the release PR, on the squash commit on `main`. The agent does not tag
+   and CI gets no write access to tags. The main session makes the release PR at the request of the owner.
+5. **A release tag is immutable.** Moving or setting it again is not allowed; you repair a mistake with a new release.
+6. **Changes wait as a fragment until the release.** A template PR that an app or user notices adds a fragment instead of
+   a line in the changelog; the release merges the fragments. A missing fragment gives a warning, not a block.
+7. **The state of an app is visible with one read-only command.** It reports open releases and their notes, as advice; it
+   fetches nothing and writes nothing.
 
-## Alternatieven
+## Alternatives
 
-- **Blijven mergen van `template/main`:** geen werk, maar een app weet niet welke notities openstaan en de versie zegt niets.
-- **Tags in de vorm `v*`:** botst met de productietags van een app (R-REL-01 schrijft geen vorm voor).
-- **Een workflow die tagt of een GitHub Release maakt:** geeft CI schrijfrecht op tags; een vergeten tag is ook zonder
-  workflow zichtbaar in de statusmelding.
-- **CI eist een fragment bij elke PR:** te veel valse rood bij interne wijzigingen; de reviewer beoordeelt of een app het
-  merkt. Herzien als een release een gemiste notitie blijkt te hebben.
-- **Core als npm-pakket met versies** ([0040](0040-template-app-en-grens-core-app.md)): blijft te zwaar zolang core niet stabiel is.
+- **Keep merging `template/main`:** no work, but an app does not know which notes are open and the version says nothing.
+- **Tags in the form `v*`:** clashes with an app's production tags (R-REL-01 prescribes no form).
+- **A CI workflow that tags or makes a GitHub Release:** gives CI write access to tags; a forgotten tag is visible in the
+  status report without a CI workflow too.
+- **CI requires a fragment with every PR:** too many false reds on internal changes; the reviewer judges whether an app
+  notices it. Revisited if a release turns out to have a missed note.
+- **Core as an npm package with versions** ([0040](0040-template-app-en-grens-core-app.md)): stays too heavy as long as
+  core is not stable.
 
-## Gevolgen
+## Consequences
 
-- Een app wacht op de tag van de eigenaar; tot dan meldt de statuscontrole dat de tag ontbreekt.
-- Een app die toch `template/main` merget, blijft door `check-core` geaccepteerd (een tag staat op `template/main`), maar
-  krijgt een waarschuwing over templatecommits buiten een release.
-- Een app van vóór dit besluit leest de notities van de eerste release met `git show` op de tag; daarna heeft ze het
-  statuscommando.
-- Docs die `git merge template/main` als updateweg noemen, gaan mee met de bouw; historische stukken blijven.
+- An app waits for the owner's tag; until then the status check reports that the tag is missing.
+- An app that merges `template/main` anyway stays accepted by `check-core` (a tag is on `template/main`), but gets a
+  warning about template commits outside a release.
+- An app from before this decision reads the notes of the first release with `git show` on the tag; after that it has the
+  status command.
+- Docs that name `git merge template/main` as the update route go along with the build; historical pieces stay.
