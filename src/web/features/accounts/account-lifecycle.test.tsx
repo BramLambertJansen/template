@@ -38,7 +38,7 @@ describe('afzonderlijke accountmaatregelen', () => {
   test('biedt beide maatregelen voor een actief ander account', () => {
     const actions = handlers();
     const items = itemsFor(ACTIVE, false, actions);
-    // Spec accountbeheer-uitbreiding (accounts/AC-16): "Resetlink sturen" staat vooraan bij een actief ander account.
+    // Spec accountbeheer-uitbreiding (accounts/AC-16): "Resetlink sturen" comes first for an active other account.
     expect(items.map((item) => item.label)).toStrictEqual(['Resetlink sturen', 'Blokkeren', 'Deactiveren']);
     items[1]?.onSelect();
     items[2]?.onSelect();

@@ -10,8 +10,8 @@ import { useRevokeInvitation } from './queries.ts';
 
 type Account = z.output<typeof accountItem>;
 
-// Uitnodiging intrekken (spec accountbeheer-uitbreiding, accounts/AC-15): de fout blijft in de dialoog; ALREADY_ACTIVE met een
-// eigen tekst (de genodigde accepteerde intussen). De lijst ververst in onSettled van de mutatie.
+// Revoke invitation (spec accountbeheer-uitbreiding, accounts/AC-15): the error stays in the dialog; ALREADY_ACTIVE
+// with its own text (the invitee accepted in the meantime). The list refreshes in onSettled of the mutation.
 export function RevokeInvitationDialog({
   account,
   open,
@@ -52,25 +52,26 @@ export function RevokeInvitationDialog({
   );
 }
 
-// `opener`: de menuknop van de rij; annuleren (knop, Esc) zet de focus daarop terug.
+// `opener`: the menu button of the row; cancelling (button, Esc) puts the focus back on it.
 type AskRevoke = (account: Account, opener: RefObject<HTMLElement | null>) => void;
 const RevokeHostContext = createContext<AskRevoke | null>(null);
 
-// De rij vraagt de host om de dialoog; de host is verplicht (één pad: de dialoog leeft in RevokeInvitationHost).
+// The row asks the host for the dialog; the host is mandatory (one path: the dialog lives in RevokeInvitationHost).
 export function useRevokeHost(): AskRevoke {
   const ask = useContext(RevokeHostContext);
   assert(ask !== null, 'useRevokeHost vraagt een RevokeInvitationHost boven de rij');
   return ask;
 }
 
-// Host van de intrekdialoog (spec accountbeheer-uitbreiding, focusvolgorde): de dialoog en zijn mutatiestatus hangen niet aan de
-// rij. Het account is een momentopname bij het openen, zodat de dialoog met zijn fout blijft staan als een statusfilter de rij
-// na de refetch weghaalt of de lijst leeg wordt. Bij elke opening is de dialoog weer bruikbaar, ook als de rij na een
-// geslaagde intrekking blijft staan (refetch faalde). Na een geslaagde intrekking gaat de dialoog weg zonder sluitanimatie;
-// de focus zet de ouder in onRevoked (met het account). De refetch is dan nog niet klaar: onSettled start hem zonder erop te
-// wachten, dus de ouder wacht zelf op de volgende dataUpdatedAt/errorUpdatedAt (useFocusAfterRevoke). Sluiten door de gebruiker
-// sluit de dialoog en zet de focus terug op de menuknop van de rij (focusAfterDialog: de dialoog weet zelf niet wie hem opende,
-// en de native dialoog zou de focus op het weggehaalde menu-item terugzetten). Is die rij intussen weg, dan gebeurt er niets.
+// Host of the revoke dialog (spec accountbeheer-uitbreiding, focus order): the dialog and its mutation state do not
+// hang on the row. The account is a snapshot at opening, so the dialog stays with its error if a status filter removes
+// the row after the refetch or the list becomes empty. At every opening the dialog is usable again, even if the row
+// stays after a successful revoke (refetch failed). After a successful revoke the dialog goes away without a close
+// animation; the parent puts the focus in onRevoked (with the account). The refetch is not done yet then: onSettled
+// starts it without waiting for it, so the parent itself waits for the next dataUpdatedAt/errorUpdatedAt
+// (useFocusAfterRevoke). Closing by the user closes the dialog and puts the focus back on the menu button of the row
+// (focusAfterDialog: the dialog does not know itself who opened it, and the native dialog would put the focus back on
+// the removed menu item). If that row is gone in the meantime, nothing happens.
 export function RevokeInvitationHost({
   children,
   onRevoked,

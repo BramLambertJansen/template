@@ -5,9 +5,10 @@ import { copy } from '#web/copy/ui.ts';
 import { auth } from '#web/lib/auth.ts';
 import { CenteredCard, Form, FormField, Notice, PasswordInput, useZodForm } from '#web/ui/index.ts';
 
-// Uitnodiging accepteren (spec accounts/AC-6): wachtwoord instellen met het token uit de mail, daarna naar /login met de
-// bevestiging. Verlopen, gebruikt of onbekend token: één melding (INVITATION_INVALID). Via een resetlink (soort 'reset', spec
-// accountbeheer-uitbreiding) dezelfde velden met eigen titel, foutcode (RESET_LINK_INVALID) en melding na gelukt.
+// Accept invitation (spec accounts/AC-6): set a password with the token from the mail, then to /login with the
+// confirmation. Expired, used or unknown token: one message (INVITATION_INVALID). Through a reset link (kind 'reset',
+// spec accountbeheer-uitbreiding) the same fields with their own title, error code (RESET_LINK_INVALID) and message
+// after success.
 export function InvitationPage({
   token,
   soort = 'uitnodiging',

@@ -15,8 +15,8 @@ const help = texts.help(
 
 type UploadForm = UseFormReturn<{ file: File }, unknown, UploadValues>;
 
-// Het bestandsveld: FormField eist een tekstwaarde, een bestandskiezer levert een File. Daarom hier de controller met Field en
-// de Input-variant voor type="file"; label, hulptekst, fout en aria-describedby zoals FormField ze zet.
+// The file field: FormField requires a text value, a file picker delivers a File. Hence the controller here with Field
+// and the Input variant for type="file"; label, help text, error and aria-describedby as FormField sets them.
 function FileField({ form }: { readonly form: UploadForm }) {
   const { field, fieldState } = useController({ control: form.control, name: 'file' });
   const id = useId();
@@ -72,8 +72,8 @@ interface UploadDialogProps {
   readonly onOpenChange: (open: boolean) => void;
 }
 
-// Uploaden (files/AC-7, AC-22): de dialoog zet de focus op het bestandsveld en geeft hem bij sluiten terug aan de uploadknop
-// (native <dialog>); bij elk openen een leeg formulier.
+// Upload (files/AC-7, AC-22): the dialog puts the focus on the file field and returns it to the upload button on
+// closing (native <dialog>); an empty form at every opening.
 export function UploadDialog({ open, onOpenChange }: UploadDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={texts.title}>

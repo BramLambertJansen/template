@@ -38,7 +38,8 @@ function show() {
   );
 }
 
-// typografie-en-layout/AC-8 (de bron-eis zonder font-/text-/ml-klassen staat in test/ui/typografie-en-layout.test.ts)
+// typografie-en-layout/AC-8 (the source requirement without font-/text-/ml- classes is in
+// test/ui/typografie-en-layout.test.ts)
 test('typografie-en-layout/AC-8: apparaatnaam en "Dit apparaat" zijn afzonderlijke spans in een Inline met gap-2', async () => {
   show();
   const device = await screen.findByText('Chrome op Windows');

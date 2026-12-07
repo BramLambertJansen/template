@@ -1,6 +1,6 @@
 import { Section, Stack, TextLink } from '#web/ui/index.ts';
 
-// Spec text-link/AC-5: TextLink in de catalogus, vak Acties.
+// Spec text-link/AC-5: TextLink in the catalogue, tab Acties.
 export function TextLinkSection() {
   return (
     <Section

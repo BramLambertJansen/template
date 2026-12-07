@@ -1,5 +1,5 @@
-// De enige importbron voor features/ (framework §7): her-exporteert de basiskit uit core. Eigen componenten en afgeleide
-// varianten van de app komen hier ook (afleiden uit de basis en variantkaart van core, niet forken).
+// The only import source for features/ (framework §7): re-exports the base kit from core. Own components and derived
+// variants of the app come here too (derive from the base and variant map of core, do not fork).
 export { AppShell } from '#core/web/ui/app-shell.tsx';
 export { SidebarShell } from '#core/web/ui/sidebar-shell.tsx';
 export { TopbarShell, TOPBAR_INLINE_ITEMS } from '#core/web/ui/topbar-shell.tsx';

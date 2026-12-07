@@ -16,8 +16,9 @@ function renderSections() {
   );
 }
 
-// e2e/design-system.spec.ts zoekt na "Opnieuw proberen" precies één status in de regio "RouteError en NotFound"; een
-// CopyButton rendert altijd een (lege) status, dus het referentievoorbeeld staat in een eigen sectie (spec foutreferentie).
+// e2e/design-system.spec.ts looks for exactly one status after "Opnieuw proberen" in the region "RouteError en
+// NotFound"; a CopyButton always renders an (empty) status, so the reference example is in its own section (spec
+// foutreferentie).
 test('de regio RouteError en NotFound heeft na opnieuw proberen precies één status en geen referentie', async () => {
   renderSections();
   const errors = within(await screen.findByRole('region', { name: 'RouteError en NotFound' }));

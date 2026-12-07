@@ -6,7 +6,7 @@ import { useInvite } from './queries.ts';
 
 const roleOptions = ROLLEN.map((role) => ({ value: role, label: copy.accounts.roleName(role) }));
 
-// In dit formulier betekent ALREADY_EXISTS: dit e-mailadres heeft al een account (spec accountbeheer).
+// In this form ALREADY_EXISTS means: this email address already has an account (spec accountbeheer).
 const inviteErrorTexts = { ...errorTexts, ALREADY_EXISTS: copy.inviteDialog.exists };
 
 interface InviteDialogProps {
@@ -50,7 +50,7 @@ function InviteForm({ onDone, onInvited }: { onDone: () => void; onInvited: (ema
   );
 }
 
-// Uitnodigen (spec accounts/AC-5): dialoog vangt de focus, Esc annuleert; bij openen een leeg formulier.
+// Invite (spec accounts/AC-5): the dialog traps the focus, Esc cancels; on opening an empty form.
 export function InviteDialog({ open, onOpenChange, onInvited }: InviteDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={copy.inviteDialog.title}>

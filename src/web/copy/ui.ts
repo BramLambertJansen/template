@@ -1,20 +1,20 @@
 import type { FILE_LIMITS } from '#shared/limits.ts';
 import type { Role } from '#shared/roles.ts';
 
-// Nederlandse schermteksten, inclusief toegankelijke namen en validatie. Specs en featurebeschrijvingen leggen het
-// bijbehorende gedrag vast.
-// Naam per rol: Record<Role, …>, dus een nieuwe rol in het register (src/shared/roles.ts) zonder naam is een typefout
-// (accounts, rolwisselaar).
+// Dutch screen texts, including accessible names and validation. Specs and feature descriptions fix the corresponding
+// behaviour.
+// Name per role: Record<Role, …>, so a new role in the registry (src/shared/roles.ts) without a name is a type error
+// (accounts, role switcher).
 export const roleLabels = { user: 'Gebruiker', admin: 'Beheerder' } as const satisfies Record<Role, string>;
 
-// De naam van een rol zoals de API hem geeft (tekst); een rol zonder naam (alleen in de database) toont zijn eigen naam.
+// The name of a role as the API gives it (text); a role without a name (only in the database) shows its own name.
 export function roleLabel(rol: string): string {
   const labels: Readonly<Record<string, string>> = roleLabels;
   return labels[rol] ?? rol;
 }
 
-// Naam per toegestaan bestandstype (spec bestandsopslag): een volledige afbeelding van FILE_LIMITS.allowedTypes, dus een nieuw
-// type zonder naam is een typefout. {typen} in de hulptekst volgt de volgorde van allowedTypes.
+// Name per allowed file type (spec bestandsopslag): a complete map of FILE_LIMITS.allowedTypes, so a new type without a
+// name is a type error. {typen} in the help text follows the order of allowedTypes.
 export const fileTypeLabels = { 'application/pdf': 'PDF' } as const satisfies Record<
   (typeof FILE_LIMITS.allowedTypes)[number],
   string
@@ -38,7 +38,7 @@ export const copy = {
     submit: 'Bevestigen',
     useBackupCode: 'Gebruik een herstelcode',
   },
-  // Spec accountbeheer-uitbreiding (ADR 0113): inloggen met een herstelcode in plaats van TOTP.
+  // Spec accountbeheer-uitbreiding (ADR 0113): logging in with a recovery code instead of TOTP.
   backupCode: {
     title: 'Herstelcode',
     explanation: 'Voer een van je herstelcodes in.',
@@ -46,7 +46,7 @@ export const copy = {
     submit: 'Bevestigen',
     useTotp: 'Gebruik je authenticator-app',
   },
-  // De codes zelf, één keer getoond: na inschrijven en na opnieuw maken op /account.
+  // The codes themselves, shown once: after enrolment and after regenerating on /account.
   backupCodes: {
     title: 'Herstelcodes',
     explanation:
@@ -59,7 +59,7 @@ export const copy = {
     showKey: 'Kan je niet scannen? Toon de sleutel',
     code: 'Code',
     submit: 'Activeren',
-    // Toegankelijke naam van de QR-code en het label van de sleutel.
+    // Accessible name of the QR code and the label of the key.
     qrLabel: 'QR-code voor je authenticator-app',
     keyLabel: 'Sleutel',
   },
@@ -69,16 +69,16 @@ export const copy = {
     repeat: 'Wachtwoord herhalen',
     help: 'Minstens 12 tekens.',
     submit: 'Wachtwoord instellen',
-    // Spec accountbeheer-uitbreiding: dezelfde pagina via een resetlink (`/uitnodiging?soort=reset`).
+    // Spec accountbeheer-uitbreiding: the same page through a reset link (`/uitnodiging?soort=reset`).
     resetTitle: 'Nieuw wachtwoord instellen',
   },
   nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' },
   menu: { account: 'Mijn account', logout: 'Uitloggen' },
   home: { title: 'Home' },
   dashboard: { title: 'Dashboard', accounts: 'Accounts', designSystem: 'Design system' },
-  // Spec design-system: de paginatitel; de voorbeeldteksten staan bij de catalogus.
+  // Spec design-system: the page title; the example texts are with the catalogue.
   designSystem: { title: 'Design system' },
-  // Spec schillen: de schilwissel op /design-system (vak Schillen) en de voorbeeldnavigatie in de gekozen schil.
+  // Spec schillen: the shell switch on /design-system ("Schillen" tab) and the example navigation in the chosen shell.
   schillen: {
     schilLabel: 'Schil',
     sidebar: 'Sidebar',
@@ -107,7 +107,7 @@ export const copy = {
     status: 'Status',
     lastLogin: 'Laatst ingelogd',
     unknownLogin: 'Onbekend',
-    // Kop van de kolom met het menu per rij; alleen voor schermlezers.
+    // Heading of the column with the menu per row; for screen readers only.
     actions: 'Acties',
     roleName: roleLabel,
     statuses: {
@@ -116,11 +116,11 @@ export const copy = {
       geblokkeerd: 'Geblokkeerd',
       gedeactiveerd: 'Gedeactiveerd',
     },
-    // Spec mail-outbox, deel C: status van de uitnodigingsmail naast 'Uitgenodigd'.
+    // Spec mail-outbox, part C: status of the invitation mail next to 'Uitgenodigd'.
     invitationQueued: 'Uitgenodigd · mail in de wachtrij',
     invitationFailed: 'Uitgenodigd · mail mislukt',
     reinvite: 'Opnieuw uitnodigen',
-    // Spec accountbeheer-uitbreiding: menu per rij en de blokkeerdialoog.
+    // Spec accountbeheer-uitbreiding: menu per row and the block dialog.
     rowActions: (naam: string) => `Acties voor ${naam}`,
     block: 'Blokkeren',
     unblock: 'Deblokkeren',
@@ -140,8 +140,8 @@ export const copy = {
     },
     deactivated: (naam: string) => `${naam} is gedeactiveerd.`,
     activated: (naam: string) => `${naam} is geactiveerd. Een eventuele blokkade blijft gelden.`,
-    // Spec accountbeheer-uitbreiding: uitnodiging intrekken; ALREADY_ACTIVE heeft hier een eigen tekst (de algemene blijft
-    // voor opnieuw uitnodigen).
+    // Spec accountbeheer-uitbreiding: revoke an invitation; ALREADY_ACTIVE has its own text here (the general one stays
+    // for inviting again).
     revoke: 'Uitnodiging intrekken',
     revokeDialog: {
       title: 'Uitnodiging intrekken?',
@@ -150,8 +150,8 @@ export const copy = {
       alreadyActive: 'Dit account is inmiddels actief; de uitnodiging is al gebruikt.',
     },
     revoked: (email: string) => `De uitnodiging aan ${email} is ingetrokken.`,
-    // Spec accountbeheer-uitbreiding: resetlink sturen (ConfirmDialog, niet rood); ACCOUNT_DEACTIVATED heeft hier een eigen
-    // tekst (de algemene blijft de inlogfout).
+    // Spec accountbeheer-uitbreiding: send a reset link (ConfirmDialog, not red); ACCOUNT_DEACTIVATED has its own
+    // text here (the general one stays the login error).
     resetLink: 'Resetlink sturen',
     resetLinkDialog: {
       title: 'Resetlink sturen?',
@@ -161,7 +161,7 @@ export const copy = {
       deactivated: 'Dit account is gedeactiveerd. Activeer het eerst.',
     },
     resetLinkSent: (email: string) => `Resetlink voor ${email} staat klaar om te versturen.`,
-    // Spec privacy, deel C: account verwijderen (laatste rijactie, destructief); annuleren is de standaardtekst van ConfirmDialog.
+    // Spec privacy, part C: delete account (last row action, destructive); cancel is the default text of ConfirmDialog.
     delete: 'Verwijderen',
     deleteDialog: {
       title: (naam: string) => `Account van ${naam} verwijderen?`,
@@ -173,7 +173,7 @@ export const copy = {
     invite: 'Account uitnodigen',
     empty: 'Nog geen accounts.',
     more: 'Meer laden',
-    // Spec lijstpagina: alle zichtbare tekst van zoeken, filteren en sorteren.
+    // Spec lijstpagina: all visible text for searching, filtering and sorting.
     search: 'Zoeken',
     searchHint: 'Zoek op naam of e-mailadres.',
     allRoles: 'Alle rollen',
@@ -189,14 +189,14 @@ export const copy = {
     loading: 'Bezig met laden…',
     shown: (count: number, more: boolean) => `${String(count)} accounts getoond.${more ? ' Er zijn er meer.' : ''}`,
   },
-  // Spec bestandsopslag, "Hergebruik en UX": alle teksten letterlijk.
+  // Spec bestandsopslag, "Hergebruik en UX": all texts verbatim.
   files: {
     title: 'Bestanden',
     upload: 'Bestand uploaden',
     name: 'Naam',
     size: 'Grootte',
     uploadedAt: 'Geüpload op',
-    // Kop van de kolom met de rijknoppen; alleen voor schermlezers.
+    // Heading of the column with the row buttons; for screen readers only.
     actions: 'Acties',
     empty: 'Je hebt nog geen bestanden.',
     download: 'Downloaden',
@@ -213,7 +213,7 @@ export const copy = {
       title: 'Bestand uploaden',
       field: 'Bestand',
       help: (typen: string, grootte: string) => `Toegestaan: ${typen}. Maximaal ${grootte}.`,
-      // Geen tekst in de spec: het formulier zonder gekozen bestand.
+      // No text in the spec: the form without a chosen file.
       required: 'Kies een bestand.',
       submit: 'Uploaden',
       cancel: 'Annuleren',
@@ -229,7 +229,7 @@ export const copy = {
     sent: (email: string) => `Uitnodiging voor ${email} staat klaar om te versturen.`,
     exists: 'Er bestaat al een account met dit e-mailadres.',
   },
-  // Spec eigen-account: /account, letterlijk uit de tabel "Alle zichtbare tekst".
+  // Spec eigen-account: /account, verbatim from the table "Alle zichtbare tekst".
   account: {
     title: 'Mijn account',
     name: {
@@ -262,7 +262,7 @@ export const copy = {
       revoke: 'Beëindigen',
       revokeOthers: 'Alle andere sessies beëindigen',
       unknownDevice: 'Onbekend apparaat',
-      // Kop van de kolom met "Beëindigen"; alleen voor schermlezers.
+      // Heading of the column with "Beëindigen"; for screen readers only.
       actions: 'Acties',
       revokeDialog: {
         title: 'Sessie beëindigen?',
@@ -286,7 +286,7 @@ export const copy = {
         `We hebben een bevestigingslink gestuurd naar ${email}. Daarna volgt een link naar het nieuwe adres.`,
       same: 'Dit is al je e-mailadres.',
     },
-    // Spec privacy, deel B (privacy/AC-10): de export van de eigen gegevens.
+    // Spec privacy, part B (privacy/AC-10): the export of one's own data.
     export: {
       title: 'Mijn gegevens',
       description: 'Download alles wat deze app over jou bewaart, als JSON-bestand.',

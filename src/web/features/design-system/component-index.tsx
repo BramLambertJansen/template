@@ -18,7 +18,8 @@ import { components, type ComponentMetadata } from '#web/ui/component-metadata.t
 
 const LIST_ID = 'alle-componenten';
 
-// Zoekt op wat de lijst toont, naam en varianten; bronpad en importnaam staan niet op de pagina (designsystem-toolbox/AC-9).
+// Searches on what the list shows, name and variants; source path and import name are not on the page
+// (designsystem-toolbox/AC-9).
 function matches(item: ComponentMetadata, query: string): boolean {
   return `${item.naam} ${Object.entries(item.varianten)
     .flatMap(([name, values]) => [name, ...values])
@@ -27,8 +28,8 @@ function matches(item: ComponentMetadata, query: string): boolean {
     .includes(query);
 }
 
-// Zoeken in de bronindex (ADR 0048). De lijst staat standaard dicht en gaat open zodra er een zoekopdracht is
-// (spec designsystem-toolbox/AC-4); Toon opent het tabblad van het voorbeeld en zet daar de focus (AC-3).
+// Search in the source index (ADR 0048). The list is closed by default and opens as soon as there is a search
+// (spec designsystem-toolbox/AC-4); Toon opens the tab of the example and puts the focus there (AC-3).
 export function ComponentIndex({
   search,
   onSearchChange,

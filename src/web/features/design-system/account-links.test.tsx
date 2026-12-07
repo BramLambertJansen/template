@@ -11,7 +11,7 @@ import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { EditableDetailsExample } from './editable-details-example.tsx';
 import { BreadcrumbsSection, CopyButtonSection, InputUtilitiesSection } from './input-utilities-examples.tsx';
 
-// jsdom mist native dialogmethoden; de router en de navigatieblokkering blijven echt.
+// jsdom lacks native dialog methods; the router and the navigation blocking stay real.
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
 beforeAll(() => {

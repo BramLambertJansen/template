@@ -12,9 +12,9 @@ import { accountKeys } from './queries.ts';
 import { RevokeInvitationHost } from './revoke-invitation-dialog.tsx';
 import { itemsFor } from './row-actions.tsx';
 
-// Account verwijderen in de accountlijst (spec privacy, deel C, privacy/AC-18; de e2e staat in e2e/account-delete.spec.ts):
-// "Verwijderen" als laatste item behalve bij het eigen account, de ConfirmDialog met zijn eigen foutregel, en de host die na
-// een geslaagde verwijdering de tekst voor de statusregel geeft. Fetch is nagebootst.
+// Deleting an account in the account list (spec privacy, part C, privacy/AC-18; the e2e is in e2e/account-delete.spec.ts):
+// "Verwijderen" as the last item except for the own account, the ConfirmDialog with its own error line, and the host
+// that gives the status line text after a successful deletion. Fetch is mocked.
 type Account = z.output<typeof accountItem>;
 
 const ACTIVE: Account = {

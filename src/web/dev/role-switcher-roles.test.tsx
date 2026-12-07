@@ -6,8 +6,9 @@ import { roles } from '#shared/roles.ts';
 import { meQuery } from '#web/lib/session.ts';
 import { DevRoleSwitcher } from './role-switcher.tsx';
 
-// De dev-rolwisselaar met een register van de app (spec rollenregister, AC-15): een knop per rol uit het register, dus ook de
-// rollen die de app zelf toevoegt. Het register en de namen zijn hier die van de spec (planner, eigenaar, toezicht).
+// The dev role switcher with an app registry (spec rollenregister, AC-15): one button per role from the registry, so
+// also the roles the app adds itself. The registry and the names here are those of the spec (planner, eigenaar,
+// toezicht).
 vi.mock('#shared/roles.ts', async () => {
   const { defineRoles } = await import('#core/shared/roles.ts');
   return { roles: defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } }) };
