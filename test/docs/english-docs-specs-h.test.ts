@@ -297,7 +297,7 @@ describe('english-conversion-docs/AC-9: the specs of deel H against the pinned l
     expect(acProblems(specPath(file), read(specPath(file)))).toEqual([]);
   });
 
-  test.each(FILES)('english-conversion-docs/AC-9: %s leaves no Dutch label, marker or n.v.t. outside code', (file) => {
+  test.each(FILES)('english-conversion-docs/AC-9: %s leaves no Dutch label, marker or n/a word outside code', (file) => {
     expect(keywordProblems(read(specPath(file)))).toEqual([]);
   });
 
@@ -344,7 +344,7 @@ describe('english-conversion-docs/AC-9: synthetic red cases', () => {
     expect(headingProblems(text, false)).toEqual([]);
   });
 
-  test('english-conversion-docs/AC-9: the Dutch test label or n.v.t. outside a code span is red on e', () => {
+  test('english-conversion-docs/AC-9: the Dutch test label or n/a word outside a code span is red on e', () => {
     expect(keywordProblems(`- item ${DUTCH_TEST_LABEL} \`path\`\n`)).toEqual([`left outside code: ${DUTCH_TEST_LABEL}`]);
     expect(keywordProblems(`Text ${DUTCH_NOT_APPLICABLE} here\n`)).toEqual([`left outside code: ${DUTCH_NOT_APPLICABLE}`]);
     for (const marker of DUTCH_MARKERS) expect(keywordProblems(`\`path\` ${marker}\n`), marker).toHaveLength(1);
@@ -372,13 +372,16 @@ describe('english-conversion-docs/AC-9: synthetic red cases', () => {
 
   test('english-conversion-docs/AC-9: an own AC with a test path naming its id is green on d, the Dutch label or a wrong path red', () => {
     const file = specPath('cloud-pr-route.md');
-    const item = (label: string, target: string): string => `- **cloud-pr-route/AC-3** — Text. ${label} \`${target}\`\n`;
+    // The id is built at runtime: a literal own id here would count as coverage for that spec (acDekking).
+    const [namespace, ac] = ['cloud-pr-route', 'AC-3'];
+    const own = `${namespace}/${ac}`;
+    const item = (label: string, target: string): string => `- **${own}** — Text. ${label} \`${target}\`\n`;
     const good = 'test/docs/cloud-pr-route.test.ts';
     expect(acProblems(file, item(ENGLISH_TEST_LABEL, good))).toEqual([]);
     expect(acProblems(file, item(DUTCH_TEST_LABEL, good)).length).toBeGreaterThan(0);
     expect(acProblems(file, item(ENGLISH_TEST_LABEL, 'test/docs/does-not-exist.test.ts'))).toHaveLength(1);
     expect(acProblems(file, item(ENGLISH_TEST_LABEL, 'test/docs/english-docs-ui.test.ts'))).toHaveLength(1);
-    expect(acProblems(file, '- **cloud-pr-route/AC-3** — Text without a path.\n')).toHaveLength(1);
+    expect(acProblems(file, `- **${own}** — Text without a path.\n`)).toHaveLength(1);
   });
 
   test('english-conversion-docs/AC-9: the coverage assertion is red on a tree without the test that names one listed id', () => {
