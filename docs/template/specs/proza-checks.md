@@ -125,7 +125,7 @@ Lint fixtures in `test/rails/eslint-route.test.ts`; per fixture the set of rail 
 ## Also affects
 
 - `eslint.config.js`: three names in `ruleNames` (`route-guard`, `router`, `web-globaal`) and three `restrict()` blocks;
-  voorReview path, besluit eigenaar. Regex in a selector without `/` (esquery): `[/]` or `[.]`.
+  voorReview path, owner decision. Regex in a selector without `/` (esquery): `[/]` or `[.]`.
 - `scripts/kit/check-policies.mjs`: export `pgTapVormViolations(root)` next to `pgTapBronnen`, with the file name per source;
   `scripts/kit/ratchet.mjs`: `pgtap-vorm` in `strikt`.
 - `scripts/kit/gates.mjs` (besluit-pr path, ADR 0090): `bewaakt` of `ratchet`

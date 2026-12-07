@@ -160,8 +160,8 @@ PR 1, tightening (#955, #736):
   `test/hooks/shell-lezer-differentieel.test.ts`
 - **rolhek-leerpunten/AC-2** — Safeguards, the red evidence goes through AC-3. The same rows and wrappers go through two
   readings: `parseCommands(s)` and `parseCommands(s, true)`, each also on every body from `heredocsBeide(s)`. Per reading
-  the test counts how often each first word occurs, and `vergelijkWoorden` (AC-3) compares old with new. Twice `cd`
-  so stays twice `cd`, and two readings that coincide give no false red. The maximum over the readings does not catch
+  the test counts how often each first word occurs, and `vergelijkWoorden` (AC-3) compares old with new. So two `cd`
+  stay two `cd`, and two readings that coincide give no false red. The maximum over the readings does not catch
   a loss on one entry point as long as another reading still sees the word. AC-1 covers that through the wrappers. Test:
   `test/hooks/shell-lezer-differentieel.test.ts`
 - **rolhek-leerpunten/AC-3** — New behaviour, the red evidence for #955. `rails/hooks/lib/shell.mjs` exports two

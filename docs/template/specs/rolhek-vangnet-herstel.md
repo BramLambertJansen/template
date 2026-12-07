@@ -94,7 +94,7 @@ n/a — no external service.
   each of the six forms from the Goal and for the variants `${x/;#/}; rm -rf .claude/hooks`,
   `echo $(true #) <<E⏎rm -rf .claude/hooks⏎E⏎)`, `[[ -n x #⏎]] && rm -rf .claude/hooks`,
   `((true) ); #<<E⏎rm -rf .claude/hooks⏎E`, `echo ${x:-"}"}; rm -rf .claude/hooks` and
-  `echo ${x:-'}'}; rm -rf .claude/hooks` `parseCommands` gives a segment with `rm` as its first word (`[[ -n x #]] <<E…` is
+  `echo ${x:-'}'}; rm -rf .claude/hooks`, `parseCommands` gives a segment with `rm` as its first word (`[[ -n x #]] <<E…` is
   a syntax error in bash and runs nothing; measured with bash 5.2). Also `decide` gives a question for the main session and a refusal for a
   subagent, just as for the bare `rm -rf .claude/hooks`. Test: `test/hooks/shell-commentaar.test.ts`
 - **rolhek-herstel/AC-5** — A differential test runs each row of a fixed corpus in real bash, through the cage

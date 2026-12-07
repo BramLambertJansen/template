@@ -46,7 +46,7 @@ No UI. The messages of `rails/hooks/lib/zelfladend.mjs` stay verbatim as they ar
 - **rolhek-vooraf/AC-2** — Safety nets per segment (ADR 0083 point 3; lessons #583, #587). `globForGh`, `SHELL_EXPANSION`,
   `GH_SUBCOMMAND` next to an expanded argument and `hiddenCommandWord` in `rails/hooks/lib/rolhek.mjs` test per segment
   of `parseCommands`, only words the shell really expands: (a) the gh subcommand counts only in the same segment
-  as the expanded argument; after `cd $TMPDIR` the worktree is unknown, the main session then gets at most an `ask` with the
+  as the expanded argument; after `cd $TMPDIR` the working directory is unknown, the main session then gets at most an `ask` with the
   message of AC-3, no `deny`; a subagent keeps the refusal `subagent: gh, de GitHub-API of git credential alleen als één
   direct gh-leescommando zonder shell-trucs`; (b) a word in quotes is no glob, brace expansion or
   POSIX class, in a command without `#`, `${`, `$'`, `$(`, `((`, backtick, `\` or newline; (c) a pattern without a valid
