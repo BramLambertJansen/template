@@ -88,7 +88,7 @@ Every path between backticks exists (check-docs); the app's env file and the lin
    `pnpm integration:switch --name <naam> --on|--off`; without a row an integration is off.
 5. **App ADR**: partner, six traits, hosts, minimal scopes, region, processor and retention period (R-PRIV-03), outage,
    costs, test environment, pattern of a live key.
-6. **Spec**: paragraph "Koppeling" from the template; the route follows "Foutvolgorde" in spec partnerstap.
+6. **Spec**: paragraph "Koppeling" from the template; the route follows "Error order" in spec partnerstap.
 7. **Build**: registration in `src/api/integrations/index.ts` (koppelingsregister); the key with `secret()` in the
    app's env file (new, gate path, owner approval; see spec geheimen-in-env); `integrations.client` in the
    composition root (uitgaande-client); the five parts of R-CODE-13 with `describeContract` (koppelingsvorm);
