@@ -125,7 +125,9 @@ function renameReadme(readme, { name, template }) {
   const kept = start === -1 ? lines : [...lines.slice(0, start), ...(end === -1 ? [] : lines.slice(end))];
   // Kop en eerste alinea (regel 3) vervangen; de rest blijft.
   kept[0] = `# ${name}`;
-  kept[2] = `Gebouwd op [${template}](https://github.com/${template}).`;
+  // English origin sentence (spec english-conversion-docs, deel W, owner decision 2026-12-06): the app README is checked
+  // against the verbatim file of the template README, so app:init writes no Dutch line into it.
+  kept[2] = `Built on [${template}](https://github.com/${template}).`;
   return `${kept.join('\n').trimEnd()}\n`;
 }
 

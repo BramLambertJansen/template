@@ -68,7 +68,8 @@ describe('docs van de cloudomgeving (spec cloud-zelfinstallatie)', () => {
     const kop = setup.split(/^set -euo pipefail$/m)[0] ?? '';
 
     expect(cloud).toContain('scripts/cloud-omgeving.sh');
-    expect(cloud).toMatch(/[Eé]én omgeving voor alle repo's uit de template/);
+    // CHANGED (english-conversion-docs/AC-24): README.md is English; the matcher was the Dutch form of this phrase.
+    expect(cloud).toMatch(/[Oo]ne environment for all repos from the template/);
     expectAbsent(cloud, VELD_OUD, VELD_VOORBEELDEN);
     expect(kop).toContain('scripts/cloud-omgeving.sh');
     expect(kop).toContain('~/.local/bin');

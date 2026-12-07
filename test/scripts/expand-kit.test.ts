@@ -390,6 +390,8 @@ describe('generators: output is byte-equal to before phase 2', () => {
       writeFileSync(path.join(root, file), content);
     }
     const written = planAppInit(root, { slug: 'golden-app', name: 'Golden App', sha: 'abc1234', owner: 'owner-login' });
+    // CHANGED (english-conversion-docs/AC-24): golden `appInit` follows the English origin line `Built on […]` that app:init
+    // writes since deel W (owner decision 2026-12-06); was dfd20370…607d. Every other byte of the output is unchanged.
     expect(hashOf(written)).toBe(GOLDEN['appInit']);
     expect(sha256(APP_STUB + appAgentregels('Golden App'))).toBe(GOLDEN['appAgentRules']);
   });

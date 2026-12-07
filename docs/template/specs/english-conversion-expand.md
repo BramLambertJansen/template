@@ -693,7 +693,9 @@ Deel J — generators and the rest of the kit
   `template-release` (`releaseSectie`), `template-status` and the spec templates (`docs/specs/_template.md`,
   `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`), when they run, then their output is byte-equal to
   before phase 2 (generator output switches in phase 6), except that the R-id rename may rename the one R-id of
-  `docs/specs/_template.md` (D17). Toets: `test/scripts/expand-kit.test.ts`
+  `docs/specs/_template.md` (D17), and that `app-init` writes the README origin line in English
+  (`Built on [<repo>](https://github.com/<repo>).`; owner decision 2026-12-06, spec english-conversion-docs, Out of
+  scope). Toets: `test/scripts/expand-kit.test.ts`
 
 Deel K — R-ids
 
