@@ -42,11 +42,11 @@ when something changes, measure what an agent really reads, and run at the agree
 4. **The reading path counts what an agent must read.** The `feiten.mjs` calls come from the files of the scenario
    itself (injections and the step "Begin met de feiten"), so that a new call counts automatically; for `nieuwe-feature`
    the path rules of an app feature count too. What grows with the repo gets a ceiling: `specs` shows open specs,
-   `adr` the proposed ones and the ten accepted ones with the highest number, `fase` everything under "Nu" and five under "Volgende", each with
+   `adr` the proposed ones and the ten accepted ones with the highest number, `fase` everything under "Now" and five under "Next", each with
    a count and `--alle` (for `adr` therefore no longer only for history). A growth test proves the ceiling.
    *Why:* the metrics underestimated exactly the part that grows; a ceiling makes R-DOC-09 true instead of a wish.
-5. **Recalibrating gets a trigger.** `check:roadmap` sees that a PR closes a phase (on the base an open item under "Nu"
-   or "Volgende" with that phase, afterwards none) and then demands a line `Herijking fase <n>:` with date, reading path in KB and trend
+5. **Recalibrating gets a trigger.** `check:roadmap` sees that a PR closes a phase (on the base an open item under "Now"
+   or "Next" with that phase, afterwards none) and then demands a line `Herijking fase <n>:` with date, reading path in KB and trend
    in `docs/roadmap-archief.md`. *Why:* prose in the DoD was skipped (0065); a check makes recalibrating
    unavoidable. A mandatory phase on every new item would trigger more often, but does not outweigh a trigger that
    fires a few times per lifetime. Existing items without a phase, and `doorlopend`, do not count; we accept that until they are rewritten.
