@@ -406,7 +406,7 @@ Deel O to W — the other docs
   `## [Unreleased]` holds exactly one English line that names `docs/template-changelog.d/`, every version heading is
   byte-equal to the base, every `### Bij een update` is `### When updating`, `releasesUit` reads the same versions and
   update steps as on the base, `changelog-behoud` reports nothing, and the file and `docs/template-changelog.d/README.md`
-  have verbatim files. Test: `test/docs/english-docs-changelog.test.ts` (new),
+  have verbatim files. Test: `test/docs/english-docs-changelog.test.ts`,
   `test/scripts/template-changelog-unreleased.test.ts`
 - **english-conversion-docs/AC-22** — Given `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md` and
   `docs/normen-vervallen.md` at the head, when the tests run, then the golden path keeps "Een tweede schil" and

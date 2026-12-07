@@ -9,7 +9,7 @@ fragment in `docs/template-changelog.d/` (shape and name: `docs/template-changel
 `pnpm template:release <x.y.z>` merges the fragments into a release section under `## [Unreleased]` and sets
 `TEMPLATE_VERSION`. After the merge of the release PR, the owner tags the squash commit on `main` as
 `template-v<x.y.z>`. A release tag does not move: you fix a mistake with a new release. What an app must do when
-updating is listed per release under `### Bij een update`; `pnpm template:status` shows in an app which releases and
+updating is listed per release under `### When updating`; `pnpm template:status` shows in an app which releases and
 notes are still open.
 
 ## [Unreleased]

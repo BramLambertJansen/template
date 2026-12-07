@@ -10,7 +10,7 @@ Uitwerking: [spec template-release](../specs/template-release.md).
 ## Context
 
 Een app werkt bij met `git merge template/main`. `TEMPLATE_VERSION` blijft daarbij gelijk, terwijl onder `[Unreleased]` in
-`docs/template-changelog.md` tientallen wijzigingen staan, een deel met een "Bij een update"-notitie. Na de merge ziet een
+`docs/template-changelog.md` tientallen wijzigingen staan, een deel met een "When updating"-notitie. Na de merge ziet een
 app niet welke notities ze al heeft uitgevoerd, en een script kan de notities niet per release vinden. Daarnaast voegt elke
 template-PR een regel toe bovenaan dezelfde secties van de wijzigingenlijst, zodat open PR's daar vrijwel altijd
 conflicteren.

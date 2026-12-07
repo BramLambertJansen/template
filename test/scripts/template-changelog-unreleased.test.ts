@@ -6,7 +6,8 @@ import { expect, test } from 'vitest';
 // staat geen lijstitem en geen `###`-kop, alleen de verwijzing naar de fragmenten. Een PR die het oude patroon volgt (een regel
 // onder [Unreleased]) ziet zo meteen waar de regel heen moet: in docs/template-changelog.d/.
 const ROOT = path.join(import.meta.dirname, '../..');
-const VERWIJZING = 'Nog niet uitgebrachte wijzigingen staan als fragment in `docs/template-changelog.d/`.';
+// CHANGED (english-conversion-docs/AC-21): the pointer line is English since deel T translated the changelog.
+const VERWIJZING = 'Changes not yet released are kept as fragments in `docs/template-changelog.d/`.';
 const LIJSTITEM = /^\s*(?:[-*+]|\d+[.)])\s/;
 
 /** De regels tussen `## [Unreleased]` en de volgende `## `-kop. */
