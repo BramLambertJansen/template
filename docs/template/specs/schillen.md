@@ -215,58 +215,58 @@ n.v.t. — geen externe dienst.
   `SidebarShell`. Toets: `src/core/web/ui/app-shell.test.tsx`
 - **schillen/AC-2** — Gegeven `TopbarShell` op 1280 px met drie items, dan staan alle drie in een `nav` met de naam
   "Hoofdnavigatie" in de balk, is er geen sidebar en geen knop "Meer"; een item met een lange naam heeft die volledige naam als
-  toegankelijke naam. Toets: `src/core/web/ui/topbar-shell.test.tsx` (nieuw)
+  toegankelijke naam. Toets: `src/core/web/ui/topbar-shell.test.tsx`
 - **schillen/AC-3** — Gegeven `TopbarShell` met meer dan `TOPBAR_INLINE_ITEMS` items, dan staan de eerste
   `TOPBAR_INLINE_ITEMS` in de balk en de rest in "Meer", in dezelfde volgorde; is het actieve item er een uit "Meer", dan heeft
-  dat item `aria-current="page"`. Toets: `src/core/web/ui/topbar-shell.test.tsx` (nieuw)
+  dat item `aria-current="page"`. Toets: `src/core/web/ui/topbar-shell.test.tsx`
 - **schillen/AC-4** — Gegeven `TopbarShell` op 375 px, dan toont de balk de menuknop en opent die een sheet met alle items; een
-  klik op een item sluit de sheet. Toets: `e2e/schillen.spec.ts` (nieuw)
-- **schillen/AC-5** — Gegeven beide schillen, dan slaagt `shellContract` op elk. Toets: `src/core/web/ui/shell-contract.test.tsx` (nieuw)
+  klik op een item sluit de sheet. Toets: `e2e/schillen.spec.ts`
+- **schillen/AC-5** — Gegeven beide schillen, dan slaagt `shellContract` op elk. Toets: `src/core/web/ui/shell-contract.test.tsx`
 - **schillen/AC-6** — Gegeven `--shell-sidebar-width`, `--shell-topbar-height` en `--shell-content-max` in `theme.css`, dan
   hebben sidebar, balk en `main` die berekende maten; met de standaardwaarden is de sidebar 256 px breed, de balk minstens
-  56 px hoog en heeft `main` geen maximale breedte. Toets: `e2e/schillen.spec.ts` (nieuw)
-- **schillen/AC-7** — Gegeven een schil zonder `nav`-items, dan staat er geen `nav`, geen menuknop en geen lege sheet. Toets: `src/core/web/ui/topbar-shell.test.tsx` (nieuw)
+  56 px hoog en heeft `main` geen maximale breedte. Toets: `e2e/schillen.spec.ts`
+- **schillen/AC-7** — Gegeven een schil zonder `nav`-items, dan staat er geen `nav`, geen menuknop en geen lege sheet. Toets: `src/core/web/ui/topbar-shell.test.tsx`
 - **schillen/AC-8** — Gegeven beide schillen op 375 en 1280 px, licht en donker, dan is er geen horizontale scroll, vindt axe
   niets, en is elk item in de balk minstens 44 px hoog; op 1280 px met `html { font-size: 200% }` (als fixture-stylesheet van dezelfde origin, zoals in de spec app-thema)
-  toont `TopbarShell` met negen items de menuknop en is er geen horizontale scroll. Toets: `e2e/schillen.spec.ts` (nieuw)
+  toont `TopbarShell` met negen items de menuknop en is er geen horizontale scroll. Toets: `e2e/schillen.spec.ts`
 - **schillen/AC-9** — Gegeven `/design-system?schil=topbalk&items=9`, dan staat de pagina in `TopbarShell` met negen
   voorbeelditems, precies één `main` en één skip-link, en vindt axe niets; gegeven `?schil=sidebar&items=3`, dan in
   `SidebarShell` met drie; op een andere route verandert `schil` niets; na een
-  klik op een voorbeelditem blijven `schil` en `items` staan en heeft precies dat item `aria-current="page"`. Toets: `e2e/schillen.spec.ts` (nieuw)
+  klik op een voorbeelditem blijven `schil` en `items` staan en heeft precies dat item `aria-current="page"`. Toets: `e2e/schillen.spec.ts`
 - **schillen/AC-17** — Gegeven de productiebuild, dan bevat de entry-chunk de catalogus van `/design-system` niet en past de
   bundel binnen `src/web/bundle-budget.ts`. Toets: `test/ui/bundle.test.ts`
 - **schillen/AC-18** — Gegeven een `NavLink` met `href` `/design-system?vak=formulieren`, dan is hij actief bij
   `/design-system?vak=formulieren&schil=topbalk` en niet bij `/design-system?vak=basis`; zonder query in `href` is het gedrag
-  gelijk aan nu. Toets: `src/core/web/ui/nav-link.test.tsx` (nieuw)
+  gelijk aan nu. Toets: `src/core/web/ui/nav-link.test.tsx`
 - **schillen/AC-19** — Gegeven de vak-ids in `src/web/features/layout/schil-voorbeeld.ts`, dan bestaat elk als vak in
-  `src/web/features/design-system/vakken.ts`. Toets: `src/web/features/layout/schil-voorbeeld.test.ts` (nieuw)
+  `src/web/features/design-system/vakken.ts`. Toets: `src/web/features/layout/schil-voorbeeld.test.ts`
 - **schillen/AC-15** — Gegeven `ToastProvider` met een kind dat na een toast wisselt van `SidebarShell` naar `TopbarShell`,
   dan staat de toast na de wissel nog in beeld en is er precies één `[data-toaster]`; `Toaster` is geen export van
   `src/core/web/ui/toast.tsx` of `src/web/ui/index.ts` meer. Toets: `src/core/web/ui/toast.test.tsx`
 - **schillen/AC-16** — Gegeven `ShellSessionProvider` onder `StrictMode`: mount de schil in een latere commit dan de
   provider (zoals na een async guard), ook met een `CenteredCard` als kind in dezelfde commit, dan blijft de focus op
   `body`; gegeven een `CenteredCard` en daarna een schil, of een
-  schil die een andere vervangt, dan staat de focus op de `h1`; zonder provider alleen bij een wissel van `routeKey`. Toets: `src/core/web/ui/shell-contract.test.tsx` (nieuw)
+  schil die een andere vervangt, dan staat de focus op de `h1`; zonder provider alleen bij een wissel van `routeKey`. Toets: `src/core/web/ui/shell-contract.test.tsx`
 
 **Deel B**
 
 - **schillen/AC-10** — Gegeven een eigen schil op `ShellFrame` in een fixture, dan slaagt `shellContract`; een fixture die de
-  skip-link weglaat, een tweede `main` rendert of `OfflineNotice` zelf nog eens plaatst, laat de suite falen. Toets: `src/core/web/ui/shell-contract.test.tsx` (nieuw)
+  skip-link weglaat, een tweede `main` rendert of `OfflineNotice` zelf nog eens plaatst, laat de suite falen. Toets: `src/core/web/ui/shell-contract.test.tsx`
 - **schillen/AC-11** — Gegeven een component met `ShellFrame` zonder test met `shellContract`, een suite op een andere schil,
   of een layoutroute met een rauwe `main`, dan faalt `pnpm check:schillen`, noemt hij het bestand en verwijst hij naar de
-  sectie "Een tweede schil" in het gouden pad; gegeven de bestaande kindroutes onder `/_app`, dan slaagt hij. Toets: `test/rails/check-schillen.test.ts` (nieuw)
+  sectie "Een tweede schil" in het gouden pad; gegeven de bestaande kindroutes onder `/_app`, dan slaagt hij. Toets: `test/rails/check-schillen.test.ts`
 - **schillen/AC-12** — Gegeven de fixture `src/web/features/layout/twee-schillen.test.tsx` (nieuw) met twee layoutroutes in een
   geheugenrouter, elk met een eigen schil, navigatielijst en `ThemeScope` met een fixturethema, wanneer de test van de ene
   naar de andere route navigeert, dan wisselen de schil en `data-app-theme` op de wrapper, staat de focus op de `h1` en staat
   er steeds precies één `main`, één `OfflineNotice` en één `[data-toaster]`; en een rol zonder `accounts:read` wordt door de guard van de tweede route geweigerd en ziet
-  in de eerste schil geen link ernaartoe. De template-app krijgt geen tweede route of permissie. Toets: `src/web/features/layout/twee-schillen.test.tsx` (nieuw)
+  in de eerste schil geen link ernaartoe. De template-app krijgt geen tweede route of permissie. Toets: `src/web/features/layout/twee-schillen.test.tsx`
 - **schillen/AC-13** — Gegeven de sectie "Een tweede schil" in `docs/gouden-pad.md`, dan noemt die `ShellFrame`,
   `shellContract`, `src/shared/permissions.ts`, `src/web/features/layout/`, `src/web/lib/nav.ts`, `e2e/shell.spec.ts` en de
   fixture uit AC-12, bestaat elk pad in backticks in die sectie (tekst die begint met `src/`, `e2e/`, `test/`, `docs/` of
   `.claude/` en geen `<` bevat), en verwijst de skill `nieuw-scherm` ernaar; ontbreekt een
-  verwijzing of pad, dan faalt de test. Toets: `test/rails/check-schillen.test.ts` (nieuw)
+  verwijzing of pad, dan faalt de test. Toets: `test/rails/check-schillen.test.ts`
 - **schillen/AC-14** — Gegeven een bestand buiten `src/core/web/ui/`, `src/web/ui/` en testbestanden dat `ShellFrame`
-  rendert, dan faalt `pnpm check:schillen`. Toets: `test/rails/check-schillen.test.ts` (nieuw)
+  rendert, dan faalt `pnpm check:schillen`. Toets: `test/rails/check-schillen.test.ts`
 
 ## Randgevallen
 

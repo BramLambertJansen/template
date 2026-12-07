@@ -101,7 +101,7 @@ Catalogus (`/design-system?vak=patronen`):
 - **stappenformulier/AC-16** — Na een geslaagde verzending toont het voorbeeld de succesmelding met focus erop en
   zet "Nieuwe aanmelding" alle drie de stappen leeg terug op stap 1, zonder focusroof naar de stapkop. Toets: `src/web/features/design-system/wizard-example.test.tsx`
 - **stappenformulier/AC-17** — Het voorbeeld werkt op 375 en 1280 px zonder pagina-overflow (lange staptitels wrappen),
-  in licht en donker thema zonder axe-overtredingen, met alleen bestaande tokens en zonder nieuwe dependency. Toets: `e2e/stappenformulier.spec.ts`
+  in licht en donker thema zonder axe-overtredingen, met alleen bestaande tokens en zonder nieuwe dependency. Toets: `e2e/stappenformulier-lange-titel.spec.ts`
 
 ## Hergebruik en UX
 
