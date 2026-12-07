@@ -245,11 +245,11 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel D: ADRs `0064` to `0092` (`test/docs/english-docs-adr-d.test.ts`).
 - [ ] Deel E: ADRs from `0093` to the end.
 - [ ] Deel F: specs `ac-toets.md` to `app-padtabel.md`.
-- [ ] Deel G: specs `app-thema.md` to `ci-log.md`.
+- [x] Deel G: specs `app-thema.md` to `ci-log.md` (`test/docs/english-docs-specs-g.test.ts`).
 - [ ] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md`.
 - [ ] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
 - [x] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md` (`test/docs/english-docs-specs-j.test.ts`).
-- [ ] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md`.
+- [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md` (`test/docs/english-docs-specs-k.test.ts`).
 - [ ] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
 - [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
 - [x] Deel N: specs from `template-release.md` to the end (`test/docs/english-docs-specs-n.test.ts`).
