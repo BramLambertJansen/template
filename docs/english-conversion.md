@@ -248,7 +248,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel G: specs `app-thema.md` to `ci-log.md` (`test/docs/english-docs-specs-g.test.ts`).
 - [ ] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md`.
 - [ ] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
-- [ ] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md`.
+- [x] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md` (`test/docs/english-docs-specs-j.test.ts`).
 - [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md` (`test/docs/english-docs-specs-k.test.ts`).
 - [ ] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
 - [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
@@ -295,8 +295,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 Spec: `docs/template/specs/ui-language.md` (deel A to D, one PR each; the template switches to English in deel D).
 
-- [ ] Spec for the UI language sets (English default, language per app at build, no switcher, no i18n library, equal keys
-      by type check), reviewed before building.
+- [x] Spec for the UI language sets (English default, language per app at build, no switcher, no i18n library, equal keys
+      by type check), reviewed before building (#1191).
 - [ ] Built: number of keys Dutch = English; e2e in English plus a smoke test in Dutch; the text selectors in tests move.
 
 ### API contracts
@@ -306,7 +306,10 @@ Spec: `docs/template/specs/ui-language.md` (deel A to D, one PR each; the templa
 - [x] Sort values in `src/shared/contracts/accounts.ts` and `src/api/routes/accounts.ts` (one PR, regression tests):
       `newest|oldest|name-asc|name-desc`, spec lijstpagina AC-24 and AC-7, `test/api/accounts-english-sorts.int.test.ts`.
 - [ ] The remaining Dutch contract names, out of scope for the two items above (owner, 2026-12-06): `stap: oud|nieuw` and the
-      path `/me/email/bevestigen` in `me.ts`; `exportKern` in `me.ts` (follows `app.export_me()`, so with the Database track); in
+      path `/me/email/bevestigen` in `me.ts`; the `exportOutput` keys `formaat`/`gemaakt` in `me.ts` and the fields `naam`,
+      `grootte`, `aangemaakt` of the exporter `bestanden` in `src/api/privacy.ts`; `exportKern` in `me.ts`, owned by this
+      track: its keys follow `app.export_me()`, which neither ADR 0117 nor the Database spec covers, so that PR needs a
+      migration and its own spec decision; in
       `accounts.ts` the filters `rol`, `status` and their values, the fields of `accountItem` and `inviteInput`; `FILE_SORTS`
       `nieuwste` in `files.ts`, the sorts `nieuwste`/`oudste` of the `new:resource` templates and of spec beheeroverzichten; the dev route `/api/dev/login-as { rol }` (`src/core/api/http/create-app.ts`). Glossary
       rows first.
@@ -319,7 +322,7 @@ Decision: [ADR 0117](template/adr/0117-english-names-and-messages-in-the-databas
 and detail in the live functions (18 distinct messages in 22 statements and 1 distinct detail in 5 in
 `db/schema.snapshot.sql` at `1a38f66`, recounted unchanged at `d6eeb06`).
 
-- [ ] ADR 0117 and the spec, merged by the owner.
+- [x] ADR 0117 and the spec, merged by the owner (#1188).
 - [ ] Deel A, expand: the column renamed in place, `has_counted_admin` and `roles_keep_one_admin`, every message and
       detail in English, the wrapper `has_counted_beheer`, all consumers moved; pgTAP; regenerated snapshot.
 - [ ] Deel B, contract: the wrapper gone, parameter `p_counts_as_admin`; pgTAP; regenerated snapshot.

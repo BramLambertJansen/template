@@ -1,8 +1,8 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { createAccountTestApp, json } from './account-harness.ts';
 
-// Spec eigen-account, AC-15 (ADR 0116, OV-10): /api/me en /api/me/sessions hebben Engelse sleutels; de oude sleutel `naam`
-// in PATCH /api/me wordt geweigerd (harde wissel, geen alias). Echte database en Better Auth (`pnpm test:db`).
+// Spec eigen-account, AC-15 (ADR 0116, OV-10): /api/me and /api/me/sessions have English keys; the old key `naam` in
+// PATCH /api/me is refused (hard switch, no alias). Real database and Better Auth (`pnpm test:db`).
 const t = createAccountTestApp();
 afterAll(async () => {
   await t.close();
@@ -19,8 +19,8 @@ function itemsOf(value: unknown): unknown[] {
   return Array.isArray(items) ? items : [];
 }
 
-describe('eigen-account: Engelse veldnamen', () => {
-  test('eigen-account/AC-15: GET /api/me heeft precies id, name, email, role en twoFactor', async () => {
+describe('eigen-account: English field names', () => {
+  test('eigen-account/AC-15: GET /api/me has exactly id, name, email, role and twoFactor', async () => {
     const { browser } = await t.account('user', 'Engelse Sleutels');
     const response = await browser.get('/api/me');
 
@@ -30,7 +30,7 @@ describe('eigen-account: Engelse veldnamen', () => {
     expect(body).toMatchObject({ name: 'Engelse Sleutels', role: 'user', twoFactor: false });
   });
 
-  test('eigen-account/AC-15: elk item van GET /api/me/sessions heeft precies id, device, createdAt, lastActiveAt en current', async () => {
+  test('eigen-account/AC-15: every item of GET /api/me/sessions has exactly id, device, createdAt, lastActiveAt and current', async () => {
     const { browser, email } = await t.account('user');
     await t.signIn(email);
     const response = await t.call(browser, 'GET /api/me/sessions');
@@ -43,7 +43,7 @@ describe('eigen-account: Engelse veldnamen', () => {
     }
   });
 
-  test('eigen-account/AC-15: PATCH /api/me met { name } slaagt en /api/me toont de nieuwe naam', async () => {
+  test('eigen-account/AC-15: PATCH /api/me with { name } succeeds and /api/me shows the new name', async () => {
     const { browser } = await t.account('user', 'Oude Naam');
     const response = await t.call(browser, 'PATCH /api/me', { name: 'Nieuwe Naam' });
 
@@ -51,7 +51,7 @@ describe('eigen-account: Engelse veldnamen', () => {
     expect(await json(await browser.get('/api/me'))).toMatchObject({ name: 'Nieuwe Naam' });
   });
 
-  test('eigen-account/AC-15: PATCH /api/me met de oude sleutel { naam }: 400 VALIDATION en de naam blijft', async () => {
+  test('eigen-account/AC-15: PATCH /api/me with the old key { naam }: 400 VALIDATION and the name stays', async () => {
     const { browser, userId } = await t.account('user', 'Blijft Staan');
     const response = await t.call(browser, 'PATCH /api/me', { naam: 'Oude Sleutel' });
 

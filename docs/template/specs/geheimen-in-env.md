@@ -1,33 +1,33 @@
 ---
-status: goedgekeurd # #519
+status: approved # #519
 namespace: geheimen-in-env
 ---
 
-# Geheimen van koppelingen in env via `secret()`
+# Integration secrets in env via `secret()`
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Never omit a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-Core levert `secret()`, het enige schema voor een geheim van een koppeling in de app-env, met één regelset die ook `AUTH_SECRET`
-controleert (ADR 0077 punt 2 en 5; de werkstap "`secret()`" van ST-15).
+Core provides `secret()`, the only schema for an integration secret in the app env, with one rule set that also checks `AUTH_SECRET`
+(ADR 0077 points 2 and 5; the work step "`secret()`" of ST-15).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen rol ziet iets nieuws. De beheerder ziet bij een fout geheim een opstartmelding met sleutel en regel, nooit de waarde; de app
-leest het geheim alleen met `reveal()` in de compositie-root.
+No role sees anything new. With a wrong secret the administrator sees a startup message with key and rule, never the value; the app
+reads the secret only with `reveal()` in the composition root.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen migratie, tabel of functie.
+n/a — no migration, table or function.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| — | geen route | — | geen; een fout geheim stopt de opstart |
+| — | no route | — | none; a wrong secret stops the startup |
 
-**API** (`src/core/api/env.ts`; geen `any` of `as`, ≤ 3 parameters per functie):
+**API** (`src/core/api/env.ts`; no `any` or `as`, ≤ 3 parameters per function):
 
 ```ts
 readEnv<T>(schema: z.ZodType<T> | ((ctx: EnvContext) => z.ZodType<T>)): T; // bestaande vorm blijft werken
@@ -42,119 +42,126 @@ export function appEnv() {
 const partner = integrations.client('partner', { …, headers: { authorization: `Bearer ${appEnv().PARTNER_API_KEY.reveal()}` } });
 ```
 
-`src/api/env.ts` bestaat nu niet en komt niet in deze PR; het is een beschermd pad (ADR 0040) en wordt gedeeld met spec
+`src/api/env.ts` does not exist now and does not come in this PR; it is a protected path (ADR 0040) and is shared with spec
 [bestandsopslag](bestandsopslag.md) (`FILES_LOCAL_DIR`).
 
-**Context.** Krijgt `readEnv` een functie, dan parst het eerst `APP_ENV` met het enum uit `baseSchema` (fout: dezelfde melding
-`Ongeldige omgeving (app-env)` met `- APP_ENV: …`) en roept de functie aan met een `EnvContext`: een klasse met `#`-veld, alleen
-`export type { EnvContext }`. Alleen `readEnv` maakt hem, dus een app kan geen vaste omgeving meegeven zonder `unsafeCast`. De getter
-`ctx.appEnv` geeft de omgeving terug, omdat de uitgaande client `appEnv` nodig heeft. Een schema zonder functie (`readEnv(z.object(…))`)
-parst zoals nu, zonder `APP_ENV` te lezen.
+**Context.** If `readEnv` gets a function, it first parses `APP_ENV` with the enum from `baseSchema` (error: the same message
+`Ongeldige omgeving (app-env)` with `- APP_ENV: …`) and calls the function with an `EnvContext`: a class with a `#` field, only
+`export type { EnvContext }`. Only `readEnv` creates it, so an app cannot pass a fixed environment without `unsafeCast`. The getter
+`ctx.appEnv` returns the environment, because the outbound client needs `appEnv`. A schema without a function (`readEnv(z.object(…))`)
+parses as now, without reading `APP_ENV`.
 
-**Geen waarde in de fout.** `readEnv` gooit een gewone `Error` zonder `cause` en parst nooit met `reportInput`; `secretIssues` en de
-`superRefine` zetten geen `input` in een issue. `Secret` bewaart de waarde in het ES-privéveld `#value`.
+**No value in the error.** `readEnv` throws a plain `Error` without `cause` and never parses with `reportInput`; `secretIssues` and the
+`superRefine` put no `input` in an issue. `Secret` keeps the value in the ES private field `#value`.
 
-**Regels**, in deze volgorde, elke geschonden regel een eigen melding (alle tegelijk, zoals `env()`):
+**Rules**, in this order, each violated rule its own message (all at once, like `env()`):
 
-| Regel | Geldt in | Melding |
+| Rule | Applies in | Message |
 |---|---|---|
-| aanwezig en niet leeg (`z.string({ error: 'verplicht' }).min(1, { error: 'verplicht', abort: true })`) | overal | alleen `verplicht` |
-| ten minste `minBytes` bytes (`Buffer.byteLength`) | `staging`, `production` | `korter dan <n> bytes` |
-| bevat geen deel uit `DEMO_SECRET_PARTS` (hoofdletterongevoelig) | `staging`, `production` | `bevat een demo-waarde` |
-| past niet op `livePattern` | alles behalve `production` | `live-sleutel buiten production` |
-| past niet op `testPattern` | `production` | `testsleutel in production` |
+| present and not empty (`z.string({ error: 'verplicht' }).min(1, { error: 'verplicht', abort: true })`) | everywhere | only `verplicht` |
+| at least `minBytes` bytes (`Buffer.byteLength`) | `staging`, `production` | `korter dan <n> bytes` |
+| contains no part from `DEMO_SECRET_PARTS` (case-insensitive) | `staging`, `production` | `bevat een demo-waarde` |
+| does not match `livePattern` | everything except `production` | `live-sleutel buiten production` |
+| does not match `testPattern` | `production` | `testsleutel in production` |
 
-De live-regel geldt ook in `local` en `test`: ADR 0077 punt 5 zegt "buiten `production`", en een live-sleutel op een laptop is precies
-het risico. De meldingen bevatten alleen sleutelnaam (via het pad) en regel; nooit de waarde, een deel ervan of het patroon.
+The live rule also applies in `local` and `test`: ADR 0077 point 5 says "buiten `production`", and a live key on a laptop is exactly
+the risk. The messages contain only the key name (via the path) and the rule; never the value, a part of it or the pattern.
 
-**Configuratiefout** (gewone `Error` bij het bouwen van het schema, dus bij opstart): `minBytes` geen geheel getal of lager dan
-`MIN_SECRET_BYTES`; een patroon met vlag `g` of `y` (`lastIndex` maakt `test` dan wisselend). Melding: `secret(): minBytes lager dan 32`
-of `secret(): patroon met vlag g of y`.
+**Configuration error** (plain `Error` when building the schema, so at startup): `minBytes` not an integer or lower than
+`MIN_SECRET_BYTES`; a pattern with flag `g` or `y` (`lastIndex` then makes `test` alternate). Message: `secret(): minBytes lager dan 32`
+or `secret(): patroon met vlag g of y`.
 
-**Eén regelset.** Een pure functie `secretIssues(value, appEnv, rules): string[]` levert de meldingen uit de tabel behalve `verplicht`.
-`secret()` roept haar aan in een `superRefine`; `checkSecrets` roept haar aan voor `AUTH_SECRET` met `{ minBytes: MIN_SECRET_BYTES }`,
-zonder patronen. `AUTH_SECRET` blijft daarmee gelijk: `z.string().min(1)` overal, type `string`, dezelfde twee meldingen buiten `local`
-en `test`.
+**One rule set.** A pure function `secretIssues(value, appEnv, rules): string[]` returns the messages from the table except `verplicht`.
+`secret()` calls it in a `superRefine`; `checkSecrets` calls it for `AUTH_SECRET` with `{ minBytes: MIN_SECRET_BYTES }`,
+without patterns. `AUTH_SECRET` thus stays the same: `z.string().min(1)` everywhere, type `string`, the same two messages outside `local`
+and `test`.
 
-## Kopieer de vorm van
+## Integration
 
-- `src/core/api/env.ts` — `superRefine` met `ctx.addIssue({ code: 'custom', … })`, `describe()` voor de melding.
-- `src/core/api/env-schema.test.ts` (stijl; de nieuwe tests staan in `src/core/api/env-secret.test.ts`) — `vi.stubEnv` en `test.each` per regel met fixtures uit herhaling (`'ab12'.repeat(n)`).
+n/a — no external service; the spec provides the schema for an integration secret, no call to a partner.
 
-## Hergebruik en UX
+## Copy the shape of
 
-n.v.t. — geen scherm; de opstartmelding volgt het bestaande formaat van `readEnv`.
+- `src/core/api/env.ts` — `superRefine` with `ctx.addIssue({ code: 'custom', … })`, `describe()` for the message.
+- `src/core/api/env-schema.test.ts` (style; the new tests are in `src/core/api/env-secret.test.ts`) — `vi.stubEnv` and `test.each` per rule with fixtures built by repetition (`'ab12'.repeat(n)`).
 
-## Acceptatiecriteria
+## Reuse and UX
 
-Fixtures via `vi.stubEnv` en `readEnv((ctx) => z.object({ PARTNER_API_KEY: secret(ctx, opties) }))`; `geldig` is `'ab12'.repeat(10)`.
+n/a — no screen; the startup message follows the existing format of `readEnv`.
 
-- **geheimen-in-env/AC-1** — Gegeven `PARTNER_API_KEY` ontbreekt of is leeg, dan faalt `readEnv` in elk van de vier omgevingen met precies één
-  melding, `PARTNER_API_KEY: verplicht`.
-- **geheimen-in-env/AC-2** — Gegeven `'ab12'.repeat(7)` (28 bytes), dan faalt `readEnv` in `staging` en `production` met
-  `PARTNER_API_KEY: korter dan 32 bytes` en slaagt het in `local` en `test`. Met `minBytes: 64` faalt `geldig` (40 bytes) in `staging` met
-  `korter dan 64 bytes`.
-- **geheimen-in-env/AC-3** — Gegeven `geldig + '-Demo'`, dan faalt `readEnv` in `staging` en `production` met `bevat een demo-waarde`
-  en slaagt het in `local` en `test`.
-- **geheimen-in-env/AC-4** — Gegeven `livePattern: /^partner_live_/` en `'partner_live_' + geldig`, dan faalt `readEnv` in `local`, `test`
-  en `staging` met `live-sleutel buiten production` en slaagt het in `production`.
-- **geheimen-in-env/AC-5** — Gegeven `testPattern: /^partner_test_/` en `'partner_test_' + geldig`, dan faalt `readEnv` in `production`
-  met `testsleutel in production` en slaagt het in de andere drie.
-- **geheimen-in-env/AC-6** — Gegeven één waarde die tegelijk te kort is, `demo` bevat en op `livePattern` past, in `staging`, dan noemt
-  de melding de drie regels, bevat de melding geen deelreeks van vier of meer tekens uit de waarde en is `error.cause` `undefined`.
-- **geheimen-in-env/AC-7** — Gegeven een geldige waarde `k`, dan geeft `k.reveal()` haar terug; `String(k)`, `` `${k}` ``,
-  `JSON.stringify({ k })` en `util.inspect(k)` bevatten alleen `[geheim]`; `{ ...k }` is gelijk aan `{}`; `structuredClone(k)` bevat de
-  waarde niet.
-- **geheimen-in-env/AC-8** — Gegeven `minBytes: 16`, `minBytes: 32.5` of een patroon `/x/g`, dan faalt `readEnv` met de
-  configuratiefout, ook in `local`.
-- **geheimen-in-env/AC-9** — Gegeven een ontbrekende of onbekende `APP_ENV` en een schemafunctie, dan faalt `readEnv` met `APP_ENV` in de
-  melding en wordt de functie niet aangeroepen.
-- **geheimen-in-env/AC-10** — De bestaande tests in `src/core/api/env-schema.test.ts` en `src/core/api/env.test.ts` blijven ongewijzigd
-  groen, ook de `readEnv`-tests met een gewoon schema en de `AUTH_SECRET`-meldingen.
+## Acceptance criteria
 
-## Randgevallen
+Fixtures via `vi.stubEnv` and `readEnv((ctx) => z.object({ PARTNER_API_KEY: secret(ctx, opties) }))`; `geldig` is `'ab12'.repeat(10)`.
 
-| Situatie | Gedrag | Foutcode |
+- **geheimen-in-env/AC-1** — Given `PARTNER_API_KEY` is missing or empty, then `readEnv` fails in each of the four environments with exactly one
+  message, `PARTNER_API_KEY: verplicht`. Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-2** — Given `'ab12'.repeat(7)` (28 bytes), then `readEnv` fails in `staging` and `production` with
+  `PARTNER_API_KEY: korter dan 32 bytes` and succeeds in `local` and `test`. With `minBytes: 64`, `geldig` (40 bytes) fails in `staging` with
+  `korter dan 64 bytes`. Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-3** — Given `geldig + '-Demo'`, then `readEnv` fails in `staging` and `production` with `bevat een demo-waarde`
+  and succeeds in `local` and `test`. Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-4** — Given `livePattern: /^partner_live_/` and `'partner_live_' + geldig`, then `readEnv` fails in `local`, `test`
+  and `staging` with `live-sleutel buiten production` and succeeds in `production`.
+  Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-5** — Given `testPattern: /^partner_test_/` and `'partner_test_' + geldig`, then `readEnv` fails in `production`
+  with `testsleutel in production` and succeeds in the other three. Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-6** — Given one value that is at the same time too short, contains `demo` and matches `livePattern`, in `staging`, then
+  the message names the three rules, the message contains no substring of four or more characters from the value and `error.cause` is `undefined`.
+  Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-7** — Given a valid value `k`, then `k.reveal()` returns it; `String(k)`, `` `${k}` ``,
+  `JSON.stringify({ k })` and `util.inspect(k)` contain only `[geheim]`; `{ ...k }` equals `{}`; `structuredClone(k)` does not contain the
+  value. Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-8** — Given `minBytes: 16`, `minBytes: 32.5` or a pattern `/x/g`, then `readEnv` fails with the
+  configuration error, also in `local`. Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-9** — Given a missing or unknown `APP_ENV` and a schema function, then `readEnv` fails with `APP_ENV` in the
+  message and the function is not called. Test: `src/core/api/env-credentials.test.ts`
+- **geheimen-in-env/AC-10** — The existing tests in `src/core/api/env-schema.test.ts` and `src/core/api/env.test.ts` stay green unchanged,
+  including the `readEnv` tests with a plain schema and the `AUTH_SECRET` messages.
+  Test: `src/core/api/env-credentials.test.ts`
+
+## Edge cases
+
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Waarde met spaties of witregel aan het eind | geen trim; telt mee in de bytes | — |
-| `livePattern` en `testPattern` passen allebei | buiten `production` de live-melding, in `production` de test-melding | — |
+| Value with spaces or a blank line at the end | no trim; counts towards the bytes | — |
+| `livePattern` and `testPattern` both match | outside `production` the live message, in `production` the test message | — |
 
-## Raakt ook
+## Also affects
 
-- Gewijzigd: `src/core/api/env.ts` (`secret`, `Secret`, `EnvContext`, `secretIssues`, `readEnv`, kopcommentaar regel 4) en
-  `src/core/api/env-secret.test.ts` (nieuwe tests; bestaande ongewijzigd). Core, dus volledige route met eigenaarmerge.
-- `docs/framework.md` §6 R-SEC-05, voorstel (de eigenaarmerge is het akkoord): na "`AUTH_BASE_URL` ≠ `APP_ORIGIN`" komt "; een geheim
-  van een koppeling staat alleen in env, in `src/api/env.ts` via `readEnv((ctx) => …)` met `secret(ctx, opties)`: overal verplicht,
-  buiten `local`/`test` ten minste 32 bytes (per geheim hoger) zonder demo-waarde, buiten `production` niet passend op het live-patroon en
-  in `production` niet passend op het testpatroon uit het app-ADR; de lengte- en demoregel gelden ook voor `AUTH_SECRET`; de melding noemt sleutel en
-  regel, nooit de waarde (0077)".
-- `docs/roadmap.md` ST-15: niet afvinken; uit "Rulebook requirements" gaat "geheimen alleen in env via `secret()`: buiten
+- Changed: `src/core/api/env.ts` (`secret`, `Secret`, `EnvContext`, `secretIssues`, `readEnv`, header comment line 4) and
+  `src/core/api/env-secret.test.ts` (new tests; existing ones unchanged). Core, so the full route with an owner merge.
+- `docs/framework.md` §6 R-SEC-05, proposal (the owner merge is the approval): after "`AUTH_BASE_URL` ≠ `APP_ORIGIN`" comes "; an
+  integration secret lives only in env, in `src/api/env.ts` via `readEnv((ctx) => …)` with `secret(ctx, opties)`: mandatory everywhere,
+  outside `local`/`test` at least 32 bytes (higher per secret) without a demo value, outside `production` not matching the live pattern and
+  in `production` not matching the test pattern from the app ADR; the length and demo rule also apply to `AUTH_SECRET`; the message names key and
+  rule, never the value (0077)".
+- `docs/roadmap.md` ST-15: do not tick off; from "Rulebook requirements" goes "geheimen alleen in env via `secret()`: buiten
   `local`/`test` geen lege, korte of demowaarde, buiten `production` geen live-sleutel (aanvulling R-SEC-05)" (R-DOC-10).
-- `docs/gouden-pad.md`: n.v.t. — nog geen hoofdstuk over koppelingen; dat komt met de skill `nieuwe-koppeling`.
-- `.env.example`: niet in deze PR; een app-koppeling zet er met eigenaarakkoord een demo-waarde in voor de nep-partner.
-- Niet geraakt: `check:migrations`, `check:secdef`, policies, `test/security/resources.ts`, permissietests.
+- `docs/gouden-pad.md`: n/a — no chapter on integrations yet; that comes with the skill `nieuwe-koppeling`.
+- `.env.example`: not in this PR; an app integration puts a demo value in it for the fake partner, with the owner's approval.
+- Not affected: `check:migrations`, `check:secdef`, policies, `test/security/resources.ts`, permission tests.
 
-## Buiten scope
+## Out of scope
 
-Een optioneel geheim (koppeling uit, geen sleutel): komt met register en schakelaar. Een lintregel die `z.string()` voor een
-geheim weigert; geheimen in de database of via de UI (ADR 0077 punt 5); rotatie; de overige werkstappen van ST-15. De leesbare
-waarde blijft in `process.env` staan; dat is inherent aan env en lost `Secret` niet op.
+An optional secret (integration off, no key): comes with the registry and the switch. A lint rule that refuses `z.string()` for a
+secret; secrets in the database or via the UI (ADR 0077 point 5); rotation; the other work steps of ST-15. The readable
+value stays in `process.env`; that is inherent to env and `Secret` does not solve it.
 
-## Testplan
+## Test plan
 
-- **Unit** (`src/core/api/env-secret.test.ts`, `vi.stubEnv`): AC-1 tot en met AC-5 als `test.each` over de vier omgevingen; AC-6 tot
-  en met AC-9 als losse tests, AC-6 met een hulpfunctie die alle deelreeksen van vier tekens zoekt.
-- **Regressie**: AC-10 door de bestaande suites ongewijzigd te draaien (`pnpm test`); de bestaande `readEnv`-tests blijven zonder
-  `APP_ENV` werken.
-- Geen integratietest: geen database of netwerk.
+- **Unit** (`src/core/api/env-secret.test.ts`, `vi.stubEnv`): AC-1 through AC-5 as `test.each` over the four environments; AC-6 through
+  AC-9 as separate tests, AC-6 with a helper function that searches all substrings of four characters.
+- **Regression**: AC-10 by running the existing suites unchanged (`pnpm test`); the existing `readEnv` tests keep working without
+  `APP_ENV`.
+- No integration test: no database or network.
 
-## Open vragen
+## Open questions
 
-- **OV-1** — Vorm van de omgevingscontext: schemafunctie met `EnvContext` (gekozen), `superRefine` die `process.env.APP_ENV` leest, of
-  een merkteken dat `readEnv` na het parsen controleert. Aanbeveling: de schemafunctie; puur en testbaar, de bestaande vorm blijft
-  werken, en een merkteken valt stil weg zodra een app `.optional()` of `.transform()` om het schema zet.
-- **OV-2** — Lokaal leeg toestaan. Aanbeveling: nee; zoals `AUTH_SECRET` overal verplicht, met een demo-waarde in `.env.example` die
-  buiten `local`/`test` vanzelf geweigerd wordt; het type blijft dan `Secret` zonder `undefined`.
-- **OV-3** — `testPattern` opnemen. Aanbeveling: ja; één regel vangt een testsleutel in productie vóór de eerste aanroep.
-- **OV-4** — Typemerk. Aanbeveling: de klasse `Secret` met `reveal()` in plaats van een merk op `string`; een merk houdt `console.log`
-  niet tegen, de klasse wel. `AUTH_SECRET` blijft `string`, omdat de auth-bibliotheek een tekenreeks verwacht.
+- **OV-1** — Shape of the environment context: schema function with `EnvContext` (chosen), a `superRefine` that reads `process.env.APP_ENV`, or
+  a marker that `readEnv` checks after parsing. Recommendation: the schema function; pure and testable, the existing shape keeps
+  working, and a marker silently drops away as soon as an app wraps the schema in `.optional()` or `.transform()`.
+- **OV-2** — Allow empty locally. Recommendation: no; like `AUTH_SECRET` mandatory everywhere, with a demo value in `.env.example` that
+  is refused automatically outside `local`/`test`; the type then stays `Secret` without `undefined`.
+- **OV-3** — Include `testPattern`. Recommendation: yes; one rule catches a test key in production before the first call.
+- **OV-4** — Type brand. Recommendation: the class `Secret` with `reveal()` instead of a brand on `string`; a brand does not stop `console.log`,
+  the class does. `AUTH_SECRET` stays `string`, because the auth library expects a string.
