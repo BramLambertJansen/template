@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Herziet [0043](0043-accounts-uitnodigen-mfa-en-beheer.md) punt 3 (twee van de drie backup-code-paden gaan open) en punt 5
 (wie zijn TOTP kwijt is, heeft eerst zijn herstelcodes). Drempel: A2 (auth) en A4 (0043 wijzigen). Aanleiding: roadmap
 ST-02. Uitwerking: [spec accountbeheer-uitbreiding](../specs/accountbeheer-uitbreiding.md), OV-3.

@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0059](0059-leerlus-van-app-naar-template.md) punt 4 en [0078](0078-leerlus-met-bewijs.md) punt 2. Drempel: A4 (twee
 geaccepteerde ADR's wijzigen). Aanleiding: [overnameplan](../../reviews/2026-11-18-overnameplan-agentic.md) §6, rij 4d.
 Voorstel van de architect op verzoek van de hoofdsessie (2026-11-22); de merge door de eigenaar is het besluit.

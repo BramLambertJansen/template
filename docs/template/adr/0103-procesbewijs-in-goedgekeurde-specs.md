@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Een ADR omdat het AC's laat vervallen, procesdelen uit AC's laat schrappen en twee AC's wijzigt (R-WORK-07: een AC-id
 verdwijnt nooit, een vervallen AC noemt het ADR). Het past het principe van ADR 0100 toe op vier specs die nog op
 `goedgekeurd` staan; het wijzigt geen geaccepteerd ADR. Voorstel van de hoofdsessie op verzoek van de eigenaar (2026-11-22);

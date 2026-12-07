@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0051](0051-audit-log-en-avg.md) punt 7 (wel een scherm in de template) en [0050](0050-achtergrondtaken-en-mail-outbox.md)
 punt 4 (de admin ziet meer dan de status van de laatste uitnodiging). Drempel: A3 (een admin leest outbox-rijen en start mails en taken opnieuw) en A4.
 Besluit van de eigenaar, 2026-11-30: drie overzichten met een grid in het beheerdeel; applicatielogs niet; het auditscherm

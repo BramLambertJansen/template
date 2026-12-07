@@ -2,7 +2,8 @@
 
 Status: geaccepteerd
 
-Herzien: 2026-12-06: reference to the translated heading "Stop and ask" updated; no change in decision
+Revised: 2026-12-06: reference to the translated heading "Stop and ask" updated; no change in decision
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Een ADR omdat het een controle lichter maakt (A3): een kleine reviewbevinding hoeft niet meer verwerkt te zijn vóór
 oplevering (R-WORK-11). Het maakt de stopregel concreet voor reviewbevindingen (R-WORK-20, CLAUDE.md "Stop and ask")

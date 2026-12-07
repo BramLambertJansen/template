@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0074](0074-herziene-adr-punten-gemarkeerd.md) punt 2 (de vorm van de regel). Drempel: A4 (afspraak over
 geaccepteerde ADR's). Besluiten van de eigenaar, 2026-11-18.
 

@@ -2,6 +2,8 @@
 
 Status: voorgesteld
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0101](0101-leerpunt-bijwerken-en-sluiten.md) punt 2, 4 en 5 en [0078](0078-leerlus-met-bewijs.md) punt 3 en 5; vult
 R-WORK-13, R-ROLE-07, R-ROLE-12 en R-SEC-09 aan. Drempel: A3 (een verruiming van het rolhek en van de MCP-uitzondering) en A4 (een
 geaccepteerd ADR wijzigt). Aanleiding: keuze van de eigenaar, 2026-11-24, variant "met verwijzing". Concreet: #830 was

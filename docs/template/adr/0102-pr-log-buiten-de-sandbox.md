@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0061](0061-claude-sandbox-werkstraat.md) punt 5 (één commando erbij buiten de sandbox) en
 [0069](0069-agent-merge-niet-kritiek.md) punt 4 (de ankertoets geldt ook voor dit script, zonder de modus). Drempel: A3 (een
 nieuw commando buiten de sandbox) en A4. Uitwerking: [spec](../specs/ci-log.md). Besluit van de eigenaar, 2026-11-21:

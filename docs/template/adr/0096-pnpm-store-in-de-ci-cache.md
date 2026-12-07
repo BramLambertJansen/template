@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0076](0076-ci-in-delen.md) punt 1 (alleen: "geen cache") en de tekst van R-CI-08. Drempel: A4 (vorm van de jobs
 achter de verplichte checks in `.github/workflows/ci.yml`). Besluit van de eigenaar, 2026-11-18 (reviewbevinding E-7).
 

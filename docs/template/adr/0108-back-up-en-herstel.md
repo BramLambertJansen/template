@@ -2,6 +2,8 @@
 
 Status: voorgesteld
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Drempel: A2 (een nieuwe databaserol en vier kleine tools in een aparte image: `age`, `rclone`, `curl` en `dbmate`, waarvan
 de template `dbmate` al gebruikt), A3 (één rol krijgt `BYPASSRLS`; `db/tests/rolattributen.sql` verbiedt dat nu voor de vijf
 rollen van de template en krijgt één benoemde uitzondering) en A4 (wijzigt [0039](0039-stack-provider-neutraal-en-toolchain.md)

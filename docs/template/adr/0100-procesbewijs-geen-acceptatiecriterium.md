@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Een ADR omdat het acht AC's van gebouwde specs laat vervallen (R-WORK-07: een AC-id verdwijnt nooit, een vervallen AC
 noemt het ADR); het wijzigt geen geaccepteerd ADR. Besluit van de eigenaar, 2026-11-19.
 

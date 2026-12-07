@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0093](0093-agent-onder-eigenaaraccount.md) punt 6 en [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)
 punt 6 (alleen: reviews via de API); vult [0069](0069-agent-merge-niet-kritiek.md) punt 4 aan (de ankertoets geldt ook voor
 dit script; de merge-routes zelf wijzigen niet). Drempel: A3 (het rolhek laat een schrijfactie door die voor elke rol dicht

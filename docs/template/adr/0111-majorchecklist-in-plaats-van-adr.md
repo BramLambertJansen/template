@@ -2,6 +2,8 @@
 
 Status: voorgesteld
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Een ADR omdat het een regel lichter maakt (A3): R-PROV-04 vroeg voor elke major van Node, pnpm of TypeScript een ADR.
 Wijzigt [0039](0039-stack-provider-neutraal-en-toolchain.md) punten 5, 6 en 7 en de gevolgregel "Een andere major-versie
 van Node, pnpm of TypeScript vraagt een nieuw ADR". Opdracht van de eigenaar (24-11-2026, plan "toolchain bijwerken en

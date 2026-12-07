@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0040](0040-template-app-en-grens-core-app.md) punt 1 (na de koppeling merget een app een releasetag, niet
 `template/main`) en [0059](0059-leerlus-van-app-naar-template.md) punt 5 (verspreiden via de volgende release). Drempel: A1
 (het contract tussen template en app verandert) en A4. Besluiten van de eigenaar, 2026-11-18 (OV-1 tot en met OV-8).

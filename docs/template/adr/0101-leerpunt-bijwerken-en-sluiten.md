@@ -2,23 +2,24 @@
 
 Status: geaccepteerd
 
-Herzien: 2026-11-23: bij de bouw (eigenaar, 23 november 2026). Punt 2: sluiten alleen als duplicaat; "completed met
+Revised: 2026-11-23: bij de bouw (eigenaar, 23 november 2026). Punt 2: sluiten alleen als duplicaat; "completed met
 `opgelost door #<pr>`" vervalt, want spec leerlus-bewijs AC-1 maakt de job al rood als `## Leerpunt` een issue noemt dat de
 PR niet sluit, dus een opgelost leerpunt sluit GitHub zelf via `Closes #<nr>`. Punt 3 (bewijs zonder sluitwoord) vervalt
 daarmee. Punt 1 en 5: lokaal geen labels; R-ROLE-08 weigert `gh issue edit` met een label-optie voor elke rol en blijft
 ongewijzigd; labels alleen via de MCP-issuetool in de cloud, na de doelcheck. Punt 6: de zoektocht en de uitkomst
 `opgelost` horen vóór het openen van de PR (CI loop until green stap 1 van `opleveren`), want stap 8 draait na de merge
-Herzien: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 2, 4 en 5: de hoofdsessie mag een
+Revised: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 2, 4 en 5: de hoofdsessie mag een
 leerpunt ook sluiten als completed, na de doelcheck en een comment `opgelost: <verwijzing>` naar een gemergde PR, een SHA of
 een geaccepteerd ADR op main; lokaal via `gh issue close <nr> --reason completed`, in de cloud via de MCP-issuetool
-Herzien: 2026-11-24: het open punt over de cloud-auteur is getoetst (proef #941, als duplicaat van #940): de MCP in de cloud
+Revised: 2026-11-24: het open punt over de cloud-auteur is getoetst (proef #941, als duplicaat van #940): de MCP in de cloud
 is aangemeld als het GitHub-account dat aan Claude gekoppeld is (`get_me`), en de duplicaat-comment kwam van dat account met
 `author_association` COLLABORATOR; de sluiting telde als duplicaatsluiting en `leerpunt-check` zette geen
 `leerpunt-zonder-bewijs`. Besluit van de eigenaar (24 november 2026): niet elke auteur met schrijfrecht telt, alleen de
 accounts van de eigenaar in `leerpunt.accounts` van `.claude/gates.json`, op vast GitHub-id (BramLambertJansen 282014853, privé; Jan-Bramsen 194213038, werk);
 dat geldt voor `achterhaald:`, `duplicaat van #<nr>` en `opgelost:` (spec leerlus-bewijs AC-22)
-Herzien: 2026-12-06: references to the translated heading "CI loop until green" of `opleveren` and to its English closing
+Revised: 2026-12-06: references to the translated heading "CI loop until green" of `opleveren` and to its English closing
 line "no open lesson touched" updated; no change in decision
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Wijzigt [0078](0078-leerlus-met-bewijs.md) punt 4 en 5 en [0059](0059-leerlus-van-app-naar-template.md) voor zover dat alleen
 `gh issue create` toestaat; vult R-WORK-13, R-ROLE-07, R-ROLE-12 en R-SEC-09 aan. Drempel: A3 (een uitzondering op "MCP alleen

@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Herziet [0085](0085-worktree-installatie-in-de-sandbox.md) (alternatief "Installeren vanuit een SessionStart-hook buiten de
 sandbox"), [0061](0061-claude-sandbox-werkstraat.md) (gevolg "normale sessies vragen geen nieuwe toolchaininstallatie") en
 R-TOOL-01, alleen voor nieuwe cloudsessies. Herziet ook het besluit over OV-1 van de spec

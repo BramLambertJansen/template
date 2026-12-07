@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0091](0091-effecttoets-vervalt.md) (het bezwaar tegen alleen loggen onder Alternatieven) en
 [0071](0071-rolhek-vooraf-vaste-lijst.md) punt 6; de effecttoets zelf komt niet terug. Drempel: A4 (wijzigt twee
 geaccepteerde ADR's) en A3 (een nieuwe controle blokkeert tijdens haar schaduwperiode nog niet). Randvoorwaarde: R-PRIN-09

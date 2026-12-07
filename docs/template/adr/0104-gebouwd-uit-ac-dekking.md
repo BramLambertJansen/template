@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Wijzigt [0054](0054-gebouwd-in-de-bouw-pr.md) punt 1, 3 en 5, [0080](0080-specarchief-en-bouwvorm.md) punt 4, 5 en 6,
 [0062](0062-spec-en-bouw-in-een-pr.md) punt 4, [0095](0095-gebouwd-zonder-pr-nummer.md) punt 1, 2, 3, 4, 5 en 7,
 [0046](0046-werkstraat-en-beslisroute.md) punt 5, 6 en 10 en [0089](0089-templateregime.md) punt 8; de

@@ -2,6 +2,8 @@
 
 Status: geaccepteerd
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Een ADR omdat het een AC van een goedgekeurde spec laat vervallen (R-WORK-07: een AC-id verdwijnt nooit, een vervallen AC
 noemt het ADR); het wijzigt geen geaccepteerd ADR. Besluit van de eigenaar: 2026-10-15 (Carousel uit de tranche),
 2026-11-26 (AC-7 laten vervallen in plaats van de Carousel opnieuw te bouwen).
