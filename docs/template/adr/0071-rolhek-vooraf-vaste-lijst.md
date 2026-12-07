@@ -1,6 +1,6 @@
-# 0071 — Rolhek vooraf alleen voor wat de toets op effect niet ziet
+# 0071 — Role gate in advance only for what the check on effect does not see
 
-Status: geaccepteerd
+Status: accepted
 Revised: 2026-11-04 (#555): punt 2, zelfladende paden: wat code laadt in de sandbox (`denyWrite`), vooraf een leeslijst
 in plaats van schrijfvormen ([0082](0082-zelfladend-sandbox-en-leeslijst.md))
 
@@ -11,56 +11,56 @@ Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opv
 Revised: 2026-11-22: gewijzigd door [0106](0106-schaduwmodus-met-tijdgrens.md) punt 1 tot en met 8, punt 6: schaduw is weer een vorm voor een nieuwe controle, met register, drempel vooraf, tijdgrens en verplicht besluit; de schaduwmodus en meetreeks van de toets op effect blijven weg
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt in spec rolhek-lezen AC-2 en AC-5 het `--output`-verbod (voortaan op effect); vult
-[0045](0045-railwerk.md) aan. Drempel: A3 (een check vooraf vervalt; de controle verschuift naar achteraf) en A4. Uitwerking:
-[spec rolhek-vooraf](../specs/rolhek-vooraf.md). De verschuiving naar achteraf is teruggedraaid (0091).
+Changes, in spec rolhek-lezen AC-2 and AC-5, the `--output` ban (from now on on effect); supplements
+[0045](0045-railwerk.md). Threshold: A3 (a check in advance lapses; the control shifts to afterwards) and A4. Worked out in:
+[spec rolhek-vooraf](../specs/rolhek-vooraf.md). The shift to afterwards has been reverted (0091).
 
 ## Context
 
-Toen dit besluit viel, toetste een hook na elk Bash-commando van een subagent wat er echt veranderde (de toets op effect,
-later vervallen met ADR 0091), en leidde het rolhek daarnaast vooraf uit de shelltekst af welke paden een commando schrijft. Het plan was de toets
-vooraf te krimpen tot wat de toets op effect niet kan zien of niet op tijd ziet. Het grootste deel van het rolhek (gh, git,
-verborgen commandowoorden, de leeslijst van de reviewer) bewaakt acties buiten de werkmap en bleef hoe dan ook.
+When this decision was made, a hook checked after every Bash command of a subagent what really changed (the check on effect,
+later withdrawn with ADR 0091), and the role gate besides that derived in advance from the shell text which paths a command writes. The plan was to shrink the check
+in advance to what the check on effect cannot see or does not see in time. The largest part of the role gate (gh, git,
+hidden command words, the read list of the reviewer) guards actions outside the worktree and stayed in any case.
 
-De toets op effect is daarna weggehaald (0091). Daarmee verviel de krimp zelf: de padtoets vooraf (`writeTargets` in
-`rails/hooks/lib/shell.mjs` en de padregels in `rolhek.mjs`) is het enige wat een schrijfactie buiten de rol tegenhoudt vóór
-de PR, en blijft. Van dit besluit gelden nog de vaste lijst (punt 1), de zelfladende paden (punt 2) en het corpus (punt 5).
+The check on effect was removed afterwards (0091). With that the shrinking itself lapsed: the path check in advance (`writeTargets` in
+`rails/hooks/lib/shell.mjs` and the path rules in `rolhek.mjs`) is the only thing that stops a write action outside the role before
+the PR, and it stays. Of this decision the fixed list (point 1), the self-loading paths (point 2) and the corpus (point 5) still apply.
 
-## Besluit
+## Decision
 
-1. **De vaste lijst vooraf.** Het rolhek toetst vooraf, naast de padtoets (zie punt 3):
-   schrijfacties op GitHub (review, label, status, merge buiten `pnpm pr:merge`, `gh alias`), GitHub en tokens voor subagents,
-   de leerpunt-regels, git-acties met gevolg buiten de werkmap of bij de volgende git-aanroep (push naar `main`, force-push,
-   `--no-verify`, `LEFTHOOK=0`, `core.hooksPath`, `git config` behalve lezen, `git -c alias.*`, git-omgeving, `git init` met
-   template, nieuwe branch alleen vanaf verse `origin/main`), een programma starten via een optie (`git grep -O`), de trucs die
-   deze lijst omzeilen (niet-letterlijke commandowoorden, globs naar `gh`, `env -S`, substituties, omhulsels), en de vaste
-   leeslijst van de reviewer (rolhek-lezen). Edit, Write en MCP blijven vooraf exact getoetst.
-2. **Zelfladende paden zijn vooraf dicht zonder dat het rolhek de schrijfvorm hoeft te kennen** (gewijzigd door 0082).
-   Een vaste lijst zelfladende paden, relatief aan de root van de repository: `.git/**` en wat Claude Code, git of pnpm laden
-   vóór de volgende toets (`.claude/hooks/` behalve `.cache/`, `.claude/settings.json`, `lefthook.yml`, `.pnpmfile.cjs`). Een
-   commando dat zo'n pad noemt (als woord, als redirectdoel, als optiewaarde zoals `--output=` of `-o`, of via een glob die er
-   volgens de shell op kan passen), is `deny` voor elke rol bij `.git/**` (R-ROLE-03), en bij de andere paden `deny` voor een
-   subagent en `ask` voor de hoofdsessie. Alleen een leesprogramma uit een vaste lijst of een git-subcommando dat de werkmap
-   niet schrijft, gaat door, beide zonder redirect en zonder schrijfoptie naar zo'n pad. Een git-subcommando dat de werkmap
-   schrijft (`checkout`, `switch`, `restore`, `reset`, `stash`, `apply`, `am`, `cherry-pick`, `merge`, `pull`, `rebase`,
-   `revert`, `read-tree`, `checkout-index`), is voor een subagent `deny`, tenzij het alleen expliciete paden buiten de lijst
-   noemt: zo kan geen ref, blob of patch een stub vervangen. Voor de hoofdsessie is het `ask` als het een zelfladend pad noemt;
-   anders gaat het door. De lijst groeit niet met nieuwe programma's.
-3. *(vervallen, zie 0091 punt 3)* De padtoets vooraf blijft: `writeTargets` en de padregels zijn niet verwijderd.
-4. *(vervallen, zie 0091 punt 1)* Er is geen toets op effect meer, ook niet voor de hoofdsessie.
-5. **Het corpus blijft.** Elk testgeval dat een Bash-commando op een pad laat weigeren, vragen, melden of doorlaten, is een
-   rij in één corpus (`test/hooks/rolhek-padcorpus-vooraf.test.ts`); het toetst nu de beslissing vooraf.
-6. *(vervallen, zie 0091 punt 1 en 3)* De schaduwmodus en de meetreeks zijn met de toets op effect weg.
+1. **The fixed list in advance.** The role gate checks in advance, next to the path check (see point 3):
+   write actions on GitHub (review, label, status, merge outside `pnpm pr:merge`, `gh alias`), GitHub and tokens for subagents,
+   the lesson rules, git actions with an effect outside the worktree or at the next git call (push to `main`, force push,
+   `--no-verify`, `LEFTHOOK=0`, `core.hooksPath`, `git config` except reading, `git -c alias.*`, git environment, `git init` with
+   template, new branch only from a fresh `origin/main`), starting a program via an option (`git grep -O`), the tricks that
+   circumvent this list (non-literal command words, globs to `gh`, `env -S`, substitutions, wrappers), and the fixed
+   read list of the reviewer (rolhek-lezen). Edit, Write and MCP stay checked exactly in advance.
+2. **Self-loading paths are closed in advance without the role gate having to know the write form** (changed by 0082).
+   A fixed list of self-loading paths, relative to the root of the repository: `.git/**` and what Claude Code, git or pnpm load
+   before the next check (`.claude/hooks/` except `.cache/`, `.claude/settings.json`, `lefthook.yml`, `.pnpmfile.cjs`). A
+   command that names such a path (as a word, as a redirect target, as an option value such as `--output=` or `-o`, or via a glob that
+   according to the shell can match it) is `deny` for every role for `.git/**` (R-ROLE-03), and for the other paths `deny` for a
+   subagent and `ask` for the main session. Only a read program from a fixed list or a git subcommand that does not write the worktree
+   goes through, both without a redirect and without a write option to such a path. A git subcommand that writes the worktree
+   (`checkout`, `switch`, `restore`, `reset`, `stash`, `apply`, `am`, `cherry-pick`, `merge`, `pull`, `rebase`,
+   `revert`, `read-tree`, `checkout-index`) is `deny` for a subagent, unless it only names explicit paths outside the list:
+   that way no ref, blob or patch can replace a stub. For the main session it is `ask` if it names a self-loading path;
+   otherwise it goes through. The list does not grow with new programs.
+3. *(withdrawn, see 0091 point 3)* The path check in advance stays: `writeTargets` and the path rules have not been removed.
+4. *(withdrawn, see 0091 point 1)* There is no check on effect any more, not for the main session either.
+5. **The corpus stays.** Every test case that makes a Bash command on a path be refused, asked, reported or let through is a
+   row in one corpus (`test/hooks/rolhek-padcorpus-vooraf.test.ts`); it now tests the decision in advance.
+6. *(withdrawn, see 0091 point 1 and 3)* The shadow mode and the measurement series are gone with the check on effect.
 
-## Alternatieven
+## Alternatives
 
-- **Zelfladende bestanden in `sandbox.filesystem.denyWrite`.** Sterker dan een tekstregel, maar git draait in de sandbox:
-  elke `checkout`, `pull` of `merge origin/main` die zo'n bestand meeneemt, faalt halverwege. In `.git` schrijft git zelf
-  (`fetch`, `push -u`, `lefthook install`). Daarom de tekstregel van punt 2; 0082 koos dit later toch voor een deel
-  van de paden; inmiddels is `denyWrite` weer leeg (0083 punt 1, 0091 punt 4).
-- **De padtoets vooraf weghalen en achteraf toetsen.** Het oorspronkelijke besluit; vervallen met de toets op effect (0091).
+- **Self-loading files in `sandbox.filesystem.denyWrite`.** Stronger than a text rule, but git runs in the sandbox:
+  every `checkout`, `pull` or `merge origin/main` that brings such a file along fails halfway. In `.git` git writes itself
+  (`fetch`, `push -u`, `lefthook install`). Hence the text rule of point 2; 0082 later did choose this for part
+  of the paths; by now `denyWrite` is empty again (0083 point 1, 0091 point 4).
+- **Remove the path check in advance and check afterwards.** The original decision; withdrawn with the check on effect (0091).
 
-## Gevolgen
+## Consequences
 
-- Wat geen pad schrijft (een programma starten, `curl -K`, `gh` onder een andere naam) blijft een bekend gat (R-ROLE-11).
-- De valse positieven van de padtoets vooraf (R-ROLE-11) blijven, omdat de toets blijft.
+- What writes no path (starting a program, `curl -K`, `gh` under another name) stays a known gap (R-ROLE-11).
+- The false positives of the path check in advance (R-ROLE-11) stay, because the check stays.

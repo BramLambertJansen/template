@@ -1,76 +1,76 @@
-# 0081 — Leerlus ook voor schrappen, vereenvoudigen en versnellen
+# 0081 — Learning loop also for removing, simplifying and speeding up
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 3, `leerpunt-bewijs` blijft de vorm toetsen; "de PR is niet agent-mergebaar" wordt een afspraak (de eigenaar merget), geen check meer
 Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0078](0078-leerlus-met-bewijs.md) punt 1, 2, 3 en 8 en [0059](0059-leerlus-van-app-naar-template.md) punt 1, 2 en 4.
-Drempel: A4 (twee geaccepteerde ADR's wijzigen). Uitwerking: [spec leerlus-herzien](../specs/leerlus-herzien.md). Aanleiding:
-vraag van de eigenaar (5 november 2026, thread "Zelflerend systeem opnieuw beoordelen"): een seintje als een stuk inefficiënt
-is of sneller kan, ook als het omgeschreven moet of weg moet, met een heel sterke onderbouwing.
+Changes [0078](0078-leerlus-met-bewijs.md) point 1, 2, 3 and 8 and [0059](0059-leerlus-van-app-naar-template.md) point 1, 2 and 4.
+Threshold: A4 (two accepted ADRs change). Worked out in: [spec leerlus-herzien](../specs/leerlus-herzien.md). Trigger:
+question from the owner (5 November 2026, thread "Zelflerend systeem opnieuw beoordelen"): a signal when a piece is inefficient
+or can be faster, also when it must be rewritten or must go, with a very strong rationale.
 
 ## Context
 
-De leerlus kent alleen toevoegen. Elke plek op de ladder (type, check, gouden pad of generator, skill, padregel, `AGENTS.md`)
-legt een nieuwe regel of check neer, en het sluitbewijs eist een test die op de oude code faalt. Een les als "deze check kost
-elke PR een minuut en vangt niets meer" of "deze code kan in de helft" heeft geen plek: het sjabloon biedt geen keuze, het
-sluitbewijs kan niet (gedrag blijft gelijk, dus geen test die op de basis faalt), en de voorsortering vraagt nooit wat weg
-kan. De soorten "efficiëntie van de code" en "tokenefficiëntie" bestaan sinds 0059, maar wijzen alleen naar treden die
-toevoegen. Nulmeting op main `19592eb`: 0 van de 40 leerpunten stelt voor iets te schrappen of te vereenvoudigen; de
-krimpvoorstellen kwamen alleen uit losse reviews van de eigenaar (2 en 3 november, "Framework versimpelen" van 5 november).
+The learning loop only knows adding. Every place on the ladder (type, check, golden path or generator, skill, path rule, `AGENTS.md`)
+lays down a new rule or check, and the closing evidence demands a test that fails on the old code. A lesson like "this check costs
+every PR a minute and catches nothing any more" or "this code can be done in half" has no place: the template offers no choice, the
+closing evidence is impossible (behaviour stays the same, so no test that fails on the base), and the pre-sorting never asks what can
+go. The kinds "efficiëntie van de code" and "tokenefficiëntie" exist since 0059, but point only to steps that
+add. Baseline measurement on main `19592eb`: 0 of the 40 lessons proposes to remove or simplify something; the
+shrink proposals came only from separate reviews by the owner (2 and 3 November, "Framework versimpelen" of 5 November).
 
-Schrappen is wel riskant: een check die weg is, vangt niets meer, en dat merk je pas als het misgaat. Daarom vraagt de eigenaar
-een sterke onderbouwing, en vraagt het framework al bij elke krimp een vangnet (R-PRIN-07: meten vóór en na; een regel blijft
-alleen als hij aantoonbaar helpt).
+Removing is risky though: a check that is gone catches nothing any more, and you only notice when it goes wrong. That is why the owner asks for
+a strong rationale, and why the framework already asks for a safety net with every shrink (R-PRIN-07: measure before and after; a rule stays
+only if it demonstrably helps).
 
-## Besluit
+## Decision
 
-1. **Nieuwe plek: "Schrappen of vereenvoudigen".** `Voorstel voor de plek` in het sjabloon krijgt deze keuze vóór de zes
-   treden: eerst de vraag of iets weg of eenvoudiger kan, dan pas toevoegen. Het is een plek naast de ladder, geen trede: de
-   ladder van 0059 punt 4 ("zo hoog mogelijk") blijft voor lessen die iets toevoegen. De plek dekt omschrijven, versnellen,
-   samenvoegen en weghalen van code, checks, regels, hooks, skills en docs, bij gelijk of beter gevangen gedrag.
-2. **Onderbouwing is verplicht en vast van vorm.** Bij deze plek heeft het issue een veld `Onderbouwing` met drie
-   delen, elk niet leeg: `Meting:` (nu en verwacht, elk een getal of `onbekend` met de reden, en de bron: CI-duur per job,
-   regels, `pnpm leespad`, `pnpm meting`, prompts of beurten), `Overname:` (welk risico het stuk nu dekt, en wat dat
-   daarna dekt, of waarom dat risico weg is) en `Terugval:` (aan welk signaal je ziet dat het fout was, en hoe je het
-   terugdraait). De issue-check van 0078 punt 3 toetst dat; ontbreekt een deel, dan `leerpunt-onvolledig`. Bij een andere
-   plek mag het veld leeg zijn. Het veld vraagt, net als `Bron` en `Generieke reproductie`, geen appcode, appdata of geheimen.
-3. **Sluitbewijs is een meting, en de eigenaar merget.** Een PR die zo'n leerpunt sluit, zet in `## Leerpunt` de regel
-   `trede Schrappen of vereenvoudigen; bewijs meting: <voor> → <na> (<bron>)`, met twee getallen en een bron. De bestaande
-   tests en verplichte checks blijven groen; een test weghalen of verzwakken blijft eigenaarakkoord (R-TEST-02). De job
-   `leerpunt-bewijs` toetst de vorm en dat het issue zelf de plek "Schrappen of vereenvoudigen" heeft, zodat een gewone fix
-   de eis "rood op de basis" niet via deze plek ontloopt. De eigenaar merget (afspraak, zoals `geen test:` in 0078 punt 2)
-   en toetst meting en overname.
-4. **Signaal in de sessie.** De slotstap van `opleveren` vraagt ook: was er een stap, check, hook of instructie die in deze
-   sessie merkbaar tijd, rondes of tokens kostte zonder iets te vangen, of code die je las en die bij gelijk gedrag veel korter
-   of sneller kan? Zo ja: een leerpunt met deze plek. De reviewer mag zo'n stuk als bevinding melden met het voorstel voor een
-   leerpunt. Geen nieuw altijd-geladen proza.
-5. **Signaal uit de week.** De wekelijkse voorsortering (0078 punt 8) krijgt een eigen bak voor deze plek (nooit "Klein"),
-   gesorteerd op gemeten winst, vraagt per cluster van herhalingen welke oudere regel of check de nieuwe overbodig maakt, en noemt de drie
-   langzaamste CI-jobs op main van de afgelopen week tegen de week ervoor, uit GitHub Actions, alleen lezend. Groeit er een
-   met meer dan 20 procent, dan stelt de routine een leerpunt voor; zij dient zelf niets in.
-6. **Vangnet.** Wordt een schrap-PR teruggedraaid of komt de gedekte fout terug, dan is dat een nieuw leerpunt met
-   `eerder: #nnn` naar het schrap-leerpunt; de voorsortering toont die paren bovenaan. Zodra tien schrap-leerpunten gesloten
-   zijn, meldt de voorsortering dat met het aantal terugkomers; meer dan één is voor de eigenaar een reden om de onderbouwing
-   strenger te maken.
+1. **New place: "Schrappen of vereenvoudigen".** `Voorstel voor de plek` in the template gets this choice before the six
+   steps: first the question whether something can go or be simpler, only then adding. It is a place next to the ladder, not a step: the
+   ladder of 0059 point 4 ("as high as possible") stays for lessons that add something. The place covers rewriting, speeding up,
+   merging and removing code, checks, rules, hooks, skills and docs, with behaviour caught equally or better.
+2. **Rationale is mandatory and fixed in form.** At this place the issue has a field `Onderbouwing` with three
+   parts, each not empty: `Meting:` (now and expected, each a number or `onbekend` with the reason, and the source: CI duration per job,
+   lines, `pnpm leespad`, `pnpm meting`, prompts or turns), `Overname:` (which risk the piece covers now, and what covers it
+   afterwards, or why that risk is gone) and `Terugval:` (by which signal you see that it was wrong, and how you
+   roll it back). The issue check of 0078 point 3 tests that; if a part is missing, then `leerpunt-onvolledig`. At another
+   place the field may be empty. The field, like `Bron` and `Generieke reproductie`, asks for no app code, app data or secrets.
+3. **Closing evidence is a measurement, and the owner merges.** A PR that closes such a lesson puts in `## Leerpunt` the line
+   `trede Schrappen of vereenvoudigen; bewijs meting: <voor> → <na> (<bron>)`, with two numbers and a source. The existing
+   tests and mandatory checks stay green; removing or weakening a test stays owner approval (R-TEST-02). The job
+   `leerpunt-bewijs` tests the form and that the issue itself has the place "Schrappen of vereenvoudigen", so that an ordinary fix
+   does not escape the demand "red on the base" through this place. The owner merges (convention, like `geen test:` in 0078 point 2)
+   and tests measurement and takeover.
+4. **Signal in the session.** The closing step of `opleveren` also asks: was there a step, check, hook or instruction that in this
+   session noticeably cost time, rounds or tokens without catching anything, or code you read that with the same behaviour can be much shorter
+   or faster? If so: a lesson with this place. The reviewer may report such a piece as a finding with the proposal for a
+   lesson. No new always-loaded prose.
+5. **Signal from the week.** The weekly pre-sorting (0078 point 8) gets its own bucket for this place (never "Klein"),
+   sorted by measured gain, asks per cluster of repeats which older rule or check makes the new one superfluous, and names the three
+   slowest CI jobs on main of the past week against the week before, from GitHub Actions, read-only. If one grows
+   by more than 20 percent, the routine proposes a lesson; it files nothing itself.
+6. **Safety net.** If a removal PR is reverted or the covered error comes back, that is a new lesson with
+   `eerder: #nnn` to the removal lesson; the pre-sorting shows those pairs at the top. As soon as ten removal lessons are
+   closed, the pre-sorting reports that with the number of recurrences; more than one is a reason for the owner to make the rationale
+   stricter.
 
-## Alternatieven
+## Alternatives
 
-- **Schrappen via `geen test: <reden>` bij een bestaande trede.** Afgewezen: de trede klopt niet (er komt niets bij) en de
-  reden heeft geen vaste vorm, dus niets toetst de meting.
-- **Een losse periodieke opruimronde, buiten de leerlus.** Afgewezen: tweede kanaal voor hetzelfde soort les (0059, P7), en
-  het signaal uit de sessie gaat verloren.
-- **Agents schrappen zelf met agent-merge.** Afgewezen: een check die weg is, vangt niets meer; dat oordeel blijft bij de
-  eigenaar tot de nameting uit punt 6 iets anders zegt.
-- **De routine meet ook tokens en leespad.** Uitgesteld: de routine draait alleen lezend in de cloud; CI-duur staat in GitHub,
-  tokens en leespad alleen lokaal.
+- **Removing through `geen test: <reden>` at an existing step.** Rejected: the step is not right (nothing is added) and the
+  reason has no fixed form, so nothing tests the measurement.
+- **A separate periodic clean-up round, outside the learning loop.** Rejected: second channel for the same kind of lesson (0059, P7), and
+  the signal from the session gets lost.
+- **Agents remove by themselves with agent-merge.** Rejected: a check that is gone catches nothing any more; that judgement stays with the
+  owner until the follow-up measurement from point 6 says otherwise.
+- **The routine also measures tokens and reading path.** Postponed: the routine runs read-only in the cloud; CI duration is in GitHub,
+  tokens and reading path only locally.
 
-## Gevolgen
+## Consequences
 
-- Sjabloon, ladder, issue-check, sluitbewijs, `opleveren`, reviewer en voorsortering wijzigen in één bouw-PR; geen nieuwe
-  workflow, recht of dependency.
-- Een schrap-PR kost de eigenaar een merge met een korte toets van meting en overname; een PR zonder leerpunt merkt niets.
-- Spec `leerlus` AC-1 en AC-2 ("precies de zeven velden", `ladder` met zes opties) wijzigen door dit besluit: acht velden, de
-  plek vooraan, en het achtste veld met dezelfde uitsluiting van appdata.
+- Template, ladder, issue check, closing evidence, `opleveren`, reviewer and pre-sorting change in one build PR; no new
+  workflow, permission or dependency.
+- A removal PR costs the owner a merge with a short test of measurement and takeover; a PR without a lesson notices nothing.
+- Spec `leerlus` AC-1 and AC-2 ("exactly the seven fields", `ladder` with six options) change through this decision: eight fields, the
+  place at the front, and the eighth field with the same exclusion of app data.

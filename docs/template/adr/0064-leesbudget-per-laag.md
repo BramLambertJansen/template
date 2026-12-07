@@ -1,6 +1,6 @@
-# 0064 — Leesbudget per laag en minder wrijving
+# 0064 — Reading budget per layer and less friction
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-11-02 (#418): punt 1 en 3 volgen [0065](0065-grenzen-als-meting.md)
 Revised: 2026-11-03 (#469): gewijzigd door [0069](0069-agent-merge-niet-kritiek.md) ("zodra de GitHub App er is");
@@ -11,56 +11,57 @@ Revised: 2026-11-17 (#772): punt 3, de meting telt geen bevindingen van een exte
 Revised: 2026-11-19: punt 5, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): de leeslijst van de reviewer groeit met een leerpunt en een tabeltest, pipes tussen lezers inbegrepen
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Herziet [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) punt 3 en 7. Uitwerking: specs
-[leesbudget](../specs/leesbudget.md) en [rolhek-lezen](../specs/rolhek-lezen.md).
+Revises [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 3 and 7. Worked out in: specs
+[leesbudget](../specs/leesbudget.md) and [rolhek-lezen](../specs/rolhek-lezen.md).
 
 ## Context
 
-0063 zette grenzen per bestand die alleen omlaag mogen; `framework.md` zit op zijn plafond van 40 KB. Die grenzen meten wat er
-bestaat, niet wat een agent leest: per taak leest een agent §8 van het regelboek plus de regels per pad. Een vol plafond dwingt
-tot inkorten, en bij inkorten verdwenen eerder normen ongemerkt. Daarnaast kost de werkstraat meer dan nodig: reviewers mogen
-`gh issue view` en `git ls-files` niet, en acht testbestanden pinnen met ruim 100 asserties zinnen uit docs en instructies vast.
+0063 set limits per file that may only go down; `framework.md` is at its ceiling of 40 KB. Those limits measure what
+exists, not what an agent reads: per task an agent reads §8 of the rulebook plus the rules per path. A full ceiling forces
+shortening, and when shortening, norms disappeared unnoticed before. Besides that, the workflow costs more than needed:
+reviewers may not use `gh issue view` and `git ls-files`, and eight test files pin sentences from docs and instructions
+with well over 100 assertions.
 
-## Besluit
+## Decision
 
-1. **Harde grenzen alleen op `AGENTS.md` en `CLAUDE.md`** (0065 punt 1); de rest is een meting, met streefwaarden in R-DOC-01
-   en 0070. Het leespad per scenario (`pnpm leespad`, van het regelboek telt §8 en zijn letter-subhoofdstukken) is een meting.
-2. **Lezen.** Een agent leest van het regelboek alleen de hoofdstukken die de taak raakt, via
-   `node scripts/kit/feiten.mjs hoofdstuk <n>` (met de openingszin van het boek), en een document op aanvraag alleen als de taak het raakt.
-3. **Groeien zonder wildgroei.**
-   - Groei door eenheden toe te voegen (hoofdstuk §13 en verder of letter-subhoofdstuk zoals §8a, rule, doc), niet door ze op te
-     blazen; splitsen alleen op inhoud (0065 punt 3). De ankers §1–§12 blijven.
-   - Eén plek per norm: één R-id in het regelboek, `.claude/rules/*` letterlijk, elders een verwijzing. Laagste laag eerst
-     (type, check, gouden pad, rules, `AGENTS.md`); wat in `AGENTS.md` bijkomt, gaat er netto uit.
-   - Vanaf 85 % van een harde grens waarschuwt `check-docs` zonder rode check; boven 100 % is het rood.
-   - Over de grens: eerst verplaatsen; lukt dat niet zonder verlies, dan verhogen als gate-wijziging met reden in de PR en
-     eigenaarakkoord. Herijken: 0065 punt 5.
-   - Kwaliteit is de tegenmaat: stijgen CI-rood of reviewrondes (`pnpm meting --pr-tabel`), dan versoepelen we.
-4. **Ratchet alleen op overschrijdingen.** Bestaande overschrijdingen staan in `.kit/baseline.json` en mogen alleen dalen.
-5. **Rolhek: lezen wordt ruimer voor de reviewer, schrijven blijft streng, het oppervlak blijft klein.** Alleen wat de Read-, Grep- en
-   Glob-tools niet kunnen komt erbij: `git ls-files`, `gh issue view|list`, `gh run view|list` en `pnpm leespad|meting`, elk met
-   een vaste lijst opties en zonder variabelen vóór het commando; een onbekende optie wordt geweigerd. Voor elke rol worden
-   schrijfopties geweigerd (`git diff|log|show --output`, `git grep -O`). Dit herziet de zin "het rolhek wordt verder niet
-   verruimd" uit 0063 punt 7 en het verworpen alternatief "leescommando's in Bash", alleen voor deze lijst; pipes en `git grep` komen er niet bij.
-6. **Teksttests.** Nieuwe tests op docs en instructies toetsen structuur (koppen, R-id's, links, paden), geen hele zinnen;
-   een bestaande zinstest wordt bij aanraking omgezet, met reden in de PR (R-TEST-02). Bestaande bytegrenzen in tests blijven staan.
-7. **Schaalbaarheid is een ontwerpeis.** Elk mechanisme blijft werken als de repo, de geschiedenis en het aantal PR's groeien:
-   - Wat een agent verplicht leest, groeit niet mee met de omvang van de repo (punt 1 en 2).
-   - Wat een check of meting per PR kost, groeit niet mee met de geschiedenis: gemeten data krijgt een bewaartermijn en een
-     lees-actie leest alleen wat de vraag nodig heeft (een roadmap-item, nog niet gebouwd).
-   - Afdwingen gebeurt zoveel mogelijk in de sandbox, de CI en de ruleset; het rolhek is een vangnet en krijgt geen nieuwe
-     uitzondering zonder leerpunt en tabeltest (punt 5).
-   - Wie merget: 0046 punt 31.
+1. **Hard limits only on `AGENTS.md` and `CLAUDE.md`** (0065 point 1); the rest is metrics, with target values in R-DOC-01
+   and 0070. The reading path per scenario (`pnpm leespad`, of the rulebook it counts §8 and its letter subchapters) is metrics.
+2. **Reading.** Of the rulebook an agent reads only the chapters the task touches, via
+   `node scripts/kit/feiten.mjs hoofdstuk <n>` (with the opening sentence of the book), and a document on request only if the task touches it.
+3. **Growing without sprawl.**
+   - Grow by adding units (chapter §13 and on or a letter subchapter such as §8a, rule, doc), not by inflating
+     them; split only on content (0065 point 3). The anchors §1–§12 stay.
+   - One place per norm: one R-id in the rulebook, `.claude/rules/*` verbatim, elsewhere a reference. Lowest layer first
+     (type, check, golden path, rules, `AGENTS.md`); what is added to `AGENTS.md` goes out of it on balance.
+   - From 85 % of a hard limit `check-docs` warns without a red check; above 100 % it is red.
+   - Over the limit: move first; if that does not work without loss, raise it as a gate change with the reason in the PR and
+     owner approval. Recalibrating: 0065 point 5.
+   - Quality is the counterweight: if CI red or review rounds rise (`pnpm meting --pr-tabel`), we loosen.
+4. **Ratchet only on excesses.** Existing excesses are in `.kit/baseline.json` and may only go down.
+5. **Role gate: reading gets wider for the reviewer, writing stays strict, the surface stays small.** Only what the Read, Grep and
+   Glob tools cannot do is added: `git ls-files`, `gh issue view|list`, `gh run view|list` and `pnpm leespad|meting`, each with
+   a fixed list of options and without variables before the command; an unknown option is refused. For every role
+   write options are refused (`git diff|log|show --output`, `git grep -O`). This revises the sentence "the role gate is not widened
+   further" from 0063 point 7 and the rejected alternative "read commands in Bash", only for this list; pipes and `git grep` are not added.
+6. **Text tests.** New tests on docs and instructions test structure (headings, R-ids, links, paths), not whole sentences;
+   an existing sentence test is converted when touched, with the reason in the PR (R-TEST-02). Existing byte limits in tests stay.
+7. **Scalability is a design requirement.** Every mechanism keeps working as the repo, the history and the number of PRs grow:
+   - What an agent must read does not grow with the size of the repo (point 1 and 2).
+   - What a check or measurement costs per PR does not grow with the history: measured data gets a retention period and a
+     read action reads only what the question needs (a roadmap item, not yet built).
+   - Enforcement happens as much as possible in the sandbox, the CI and the ruleset; the role gate is a safety net and gets no new
+     exception without a lesson and a table test (point 5).
+   - Who merges: 0046 point 31.
 
-## Alternatieven
+## Alternatives
 
-- Totaalplafond verhogen: lost het volgende volle plafond niet op en meet niet wat gelezen wordt.
-- Alles harde checks per laag en scenario: meer beperking zonder dat de kwaliteit stijgt.
-- Het regelboek in losse bestanden splitsen: breekt de 400 verwijzingen "framework §N" en de R-sync.
-- Een lichtere route voor docs: de bestaande routes (R-WORK-03, -04, -05) regelen dat al; geen tweede regel.
+- Raise the total ceiling: does not solve the next full ceiling and does not measure what is read.
+- Everything as hard checks per layer and scenario: more restriction without quality rising.
+- Split the rulebook into separate files: breaks the 400 references "framework §N" and the R-sync.
+- A lighter route for docs: the existing routes (R-WORK-03, -04, -05) already arrange that; no second rule.
 
-## Gevolgen
+## Consequences
 
-- `check-docs` laat hoofdstukken §13 en verder en letter-subhoofdstukken toe; hoofdstukken en het totaal van `framework.md`
-  zijn een meting (0065 punt 2). `scripts/kit/leespad.mjs` telt §8 en zijn subhoofdstukken.
-- `feiten.mjs` krijgt `hoofdstuk <n>`; het rolhek krijgt de leeslijst van punt 5; de instructies en framework §9 volgen.
+- `check-docs` allows chapters §13 and on and letter subchapters; chapters and the total of `framework.md`
+  are metrics (0065 point 2). `scripts/kit/leespad.mjs` counts §8 and its subchapters.
+- `feiten.mjs` gets `hoofdstuk <n>`; the role gate gets the read list of point 5; the instructions and framework §9 follow.

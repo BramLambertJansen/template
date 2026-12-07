@@ -1,51 +1,51 @@
-# 0067 — Krimpcontrole op normen in plaats van bytes
+# 0067 — Shrink control on norms instead of bytes
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Vervangt [0065](0065-grenzen-als-meting.md) punt 6; de rest van 0065 blijft gelden.
+Supersedes [0065](0065-grenzen-als-meting.md) point 6; the rest of 0065 still applies.
 
 ## Context
 
-0065 punt 6 laat `check-docs` rood worden als een bindend document meer dan 20 % (en minstens 1 KB) krimpt, tenzij een
-Markdown-bestand in de diff een kop `Normeninventaris` heeft. De review van main op 2 november 2026 vond dat die controle
-het verlies dat haar veroorzaakte (#417, 27 normen weg) niet vangt:
+0065 point 6 makes `check-docs` red if a binding document shrinks by more than 20 % (and at least 1 KB), unless a
+Markdown file in the diff has a heading `Normeninventaris`. The review of main on 2 November 2026 found that this control
+does not catch the loss that caused it (#417, 27 norms gone):
 
-- elke inventaris in elk Markdown-bestand telt, ook één regel in een los kladje, `alles → geschrapt: .` of een kop in een
-  codeblok van een fixture;
-- de drempel telt bytes: 20 % van het regelboek is ongeveer 39 normen, en een norm schrappen terwijl elders evenveel tekst
-  bijkomt, valt nooit op;
-- niemand kijkt naar de lijst: de reviewer leest volgens zijn leespad §8, en checklist en PR-sjabloon noemen de inventaris niet.
+- every inventory in every Markdown file counts, even one line in a loose scratch file, `alles → geschrapt: .` or a heading in a
+  code block of a fixture;
+- the threshold counts bytes: 20 % of the rulebook is about 39 norms, and dropping a norm while just as much text is added
+  elsewhere never stands out;
+- nobody looks at the list: the reviewer reads §8 according to his reading path, and checklist and PR template do not mention the inventory.
 
-Een R-id is de eenheid van een norm. Die is exact te tellen, en het werk groeit dan met het aantal geschrapte normen, niet met
-de omvang van het regelboek.
+An R-id is the unit of a norm. It can be counted exactly, and the work then grows with the number of dropped norms, not with
+the size of the rulebook.
 
-## Besluit
+## Decision
 
-1. **Elke R-id die verdwijnt, staat op een vaste lijst.** Een R-id die op de merge-base in `docs/framework.md` gedefinieerd is
-   en in de PR niet meer, staat in `docs/normen-vervallen.md` als `R-id → nieuwe R-id` (verplaatst of samengevoegd) of
-   `R-id → geschrapt: <reden>`. Dat geldt voor elke verdwenen R-id, ongeacht de omvang van de PR. De lijst groeit alleen,
-   is een beschermd pad, en een R-id wordt nooit opnieuw gebruikt; een latere hernummering of schrapping volgt de keten.
-   Een definitie telt alleen in één vast patroon, buiten codeblokken en commentaar.
-2. **Alleen die lijst telt, en alleen echte regels.** Een inventaris in een ander bestand telt niet meer. Een regel voor een
-   R-id die nog bestaat, een verwijzing naar een R-id die niet bestaat, en tekst in een codeblok zijn een fout.
-3. **De bytedrempel blijft** voor alle bindende documenten, ook het regelboek, voor normen zonder R-id. De inventaris staat
-   op dezelfde lijst, onder een kop per document.
-4. **De reviewer toetst de lijst en elke gewijzigde norm.** `check-docs` meldt elke R-id waarvan de tekst veranderde; de
-   reviewchecklist en de reviewer-agent vragen of die norm niet is uitgehold, of een verplaatste norm echt bij de nieuwe R-id
-   staat en of de reden van schrappen aanvaardbaar is.
+1. **Every R-id that disappears is on a fixed list.** An R-id that is defined in `docs/framework.md` on the merge base
+   and no longer in the PR is in `docs/normen-vervallen.md` as `R-id → nieuwe R-id` (moved or merged) or
+   `R-id → geschrapt: <reden>`. That applies to every disappeared R-id, regardless of the size of the PR. The list only grows,
+   is a protected path, and an R-id is never reused; a later renumbering or dropping follows the chain.
+   A definition counts only in one fixed pattern, outside code blocks and comments.
+2. **Only that list counts, and only real lines.** An inventory in another file no longer counts. A line for an
+   R-id that still exists, a reference to an R-id that does not exist, and text in a code block are an error.
+3. **The byte threshold stays** for all binding documents, the rulebook too, for norms without an R-id. The inventory is
+   on the same list, under a heading per document.
+4. **The reviewer checks the list and every changed norm.** `check-docs` reports every R-id whose text changed; the
+   review checklist and the reviewer agent ask whether that norm has not been hollowed out, whether a moved norm really sits with the new R-id
+   and whether the reason for dropping is acceptable.
 
-## Alternatieven
+## Alternatives
 
-- **De inventaris in de PR-tekst:** lokaal niet te lezen, dus lokaal en in CI een andere uitslag. Verworpen.
-- **Alleen de byte-inventaris strenger maken** (vaste plek, geen codeblokken): vangt een geschrapte norm zonder netto krimp
-  nog steeds niet. Verworpen.
-- **R-id's ook in de andere bindende documenten tellen:** die herhalen R-id's maar definiëren ze niet; een verwijzing die
-  verdwijnt is geen verloren norm. Verworpen.
+- **The inventory in the PR text:** cannot be read locally, so a different result locally and in CI. Rejected.
+- **Only make the byte inventory stricter** (fixed place, no code blocks): still does not catch a dropped norm without net shrinkage.
+  Rejected.
+- **Also count R-ids in the other binding documents:** those repeat R-ids but do not define them; a reference that
+  disappears is not a lost norm. Rejected.
 
-## Gevolgen
+## Consequences
 
-- Elke geschrapte norm laat een spoor na met reden; samen met R-DOC-07 is dat ook de geschiedenis van het regelboek.
-- Een PR die normen verplaatst of hernummert, krijgt meer regels op de lijst; dat is bedoeld.
+- Every dropped norm leaves a trace with a reason; together with R-DOC-07 that is also the history of the rulebook.
+- A PR that moves or renumbers norms gets more lines on the list; that is intended.

@@ -1,6 +1,6 @@
-# 0068 — Eén lijst verplichte checks, handhaving die bestaat, rollen zonder tegenspraak
+# 0068 — One list of required checks, enforcement that exists, roles without contradiction
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-11-03 (#469): gewijzigd door [0069](0069-agent-merge-niet-kritiek.md) punt 3
 Revised: 2026-11-12 (#696): door ADR 0089 punt 2 en 5, punt 1, de ruleset eist precies de checks uit `requiredChecks`; punt 3, de diff-guard verdwijnt in plaats van verplicht te worden
@@ -11,64 +11,64 @@ Revised: 2026-12-01: punt 5, alleen de agent `reviewer` telt als review, een ad-
 in de review van 2026-12-01, R-ROLE-05)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Vult [0045](0045-railwerk.md), [0057](0057-risicogestuurde-werkstraat.md) en [0062](0062-spec-en-bouw-in-een-pr.md) aan; die blijven gelden.
+Supplements [0045](0045-railwerk.md), [0057](0057-risicogestuurde-werkstraat.md) and [0062](0062-spec-en-bouw-in-een-pr.md); those still apply.
 
 ## Context
 
-De review van main op 2 november 2026 vond drie soorten tegenspraak (C1–C3). Agents kiezen bij tegenspraak de lichtste lezing,
-en een tekst die handhaving claimt die niet bestaat, laat een agent zelf controle overslaan (R-PRIN-11).
+The review of main on 2 November 2026 found three kinds of contradiction (C1–C3). When there is a contradiction, agents choose the lightest reading,
+and a text that claims enforcement that does not exist lets an agent skip control itself (R-PRIN-11).
 
-- **C1, verplichte checks.** R-CI-01 en `docs/dod.md` noemen er 4, `requiredChecks` in `.claude/decisions.json` 10 (zonder
-  `check-core`), `scripts/github-ruleset.sh` 11 (met `check-core`). `pnpm pr:verify` leest het register en kan dus groen
-  melden terwijl de ruleset blokkeert. Dat gaat in tegen R-PRIN-03 (één bron per feit).
-- **C2, geclaimde handhaving.** R-CODE-02 noemt cognitive-complexity 15 onder "Afgedwongen door: ESLint", maar die regel
-  staat niet in `eslint.config.js`. R-WORK-23, R-ROLE-10, `AGENTS.md` en de regels "Afgedwongen door" van §8 en §9 noemen de
-  diff-guard een grens of handhaving, terwijl hij geen verplichte check is (0045: pas met de GitHub App).
-- **C3, rollen.** R-ROLE-01 en `developer.md` verbieden de developer bestaande tests te wijzigen, het rolhek meldt het alleen.
-  R-WORK-07 geeft spec-inhoud alleen aan de architect, het rolhek laat de developer specs schrijven. `new-resource` meldt
-  op twee plekken dat de eigenaar de spec op goedgekeurd zet, terwijl R-WORK-08 de architect de status laat zetten en de merge het besluit
-  is. R-ROLE-05 zegt niet of een verse reviewer-subagent als onafhankelijke review telt; daardoor is onduidelijk of de
-  eigenaar bij elk volledig werk zelf moet reviewen.
+- **C1, required checks.** R-CI-01 and `docs/dod.md` name 4, `requiredChecks` in `.claude/decisions.json` 10 (without
+  `check-core`), `scripts/github-ruleset.sh` 11 (with `check-core`). `pnpm pr:verify` reads the registry and can therefore report
+  green while the ruleset blocks. That goes against R-PRIN-03 (one source per fact).
+- **C2, claimed enforcement.** R-CODE-02 names cognitive complexity 15 under "Enforced by: ESLint", but that rule
+  is not in `eslint.config.js`. R-WORK-23, R-ROLE-10, `AGENTS.md` and the "Enforced by" lines of §8 and §9 call the
+  diff guard a boundary or enforcement, while it is not a required check (0045: only with the GitHub App).
+- **C3, roles.** R-ROLE-01 and `developer.md` forbid the developer to change existing tests, the role gate only reports it.
+  R-WORK-07 gives spec content only to the architect, the role gate lets the developer write specs. `new-resource` reports
+  in two places that the owner sets the spec to approved, while R-WORK-08 lets the architect set the status and the merge is the decision.
+  R-ROLE-05 does not say whether a fresh reviewer subagent counts as independent review; that makes it unclear whether the
+  owner must review personally for all full work.
 
-## Besluit
+## Decision
 
-1. **`requiredChecks` in `.claude/decisions.json` is de enige lijst verplichte checks.** `check-core` komt erbij. Het
-   rulesetscript zet precies die lijst (met `--zonder-codeql` zonder de twee CodeQL-checks), een test toetst dat, en een test
-   toetst dat elke job uit `.github/workflows/` op de lijst staat of bewust niet verplicht is.
-   R-CI-01 en `docs/dod.md` verwijzen naar de lijst in plaats van de vereiste checks op te sommen.
-2. **R-CODE-02 wordt afgedwongen met de ESLint-kernregel `complexity` op 15.** Dat is cyclomatische complexiteit, geen
-   cognitive complexity; de tekst zegt dat precies. Geen nieuwe dependency. De overschrijdingen op main gaan in de
-   bestaande onderdrukkingen (`eslint-suppressions.json`, met `eslint --suppress-rule complexity`). Die tellen per bestand:
-   in een bestand met een onderdrukking valt een nieuwe overschrijding pas op als het aantal stijgt. Dat is de bestaande
-   werking van de ratchet voor elke lintregel en blijft zo.
-3. *(vervallen, zie 0089 punt 5)*
-4. **Het rolhek volgt de rolregels voor de developer.** Het weigert de developer een spec onder `docs/specs/` aan te maken,
-   te wijzigen, te verwijderen of te hernoemen, en een bestaande test te wijzigen. De weigering verwijst voor een spec naar de architect (R-WORK-07) en voor een test naar
-   de hoofdsessie, die hem wijzigt als spec of opdracht het gedrag verandert, of naar de tester als hij fout lijkt
-   (R-TEST-02). Uitzondering: een spec terugzetten naar de tekst op main (`gebouwd` zet de developer niet, 0095 punt 7).
-   Een status terug naar `voorstel` zetten blijft,
-   zoals nu, aan architect en hoofdsessie (R-WORK-08). Een nieuwe test toevoegen blijft vrij. Voor de hoofdsessie, de architect en de tester verandert niets;
-   R-ROLE-01 zegt dat nu ook voor de hoofdsessie (een bestaande test alleen volgens R-TEST-02, met reden in de PR).
-   `new-resource` noemt in beide meldingen R-WORK-08.
-5. **Een verse agent `reviewer` telt als onafhankelijke review**, bij licht en bij volledig werk: schone context, geen eigen
-   werk in die context, en het rolhek laat hem alleen lezen (R-ROLE-04). Een ad-hoc subagent telt niet: hij is onderzoek,
-   want hij slaat de SubagentStop-gate van de reviewer over (rapport en runnerbewijs). Bij kritiek werk (0062 punt 2) reviewt de eigenaar daarnaast inhoudelijk vóór de merge.
-   Zelfreview telt nooit, een rolnaam is geen reviewbewijs, en niemand claimt afgedwongen onafhankelijkheid: het rolhek is
-   een vangnet (R-ROLE-10).
+1. **`requiredChecks` in `.claude/decisions.json` is the only list of required checks.** `check-core` is added. The
+   ruleset script sets exactly that list (with `--zonder-codeql` without the two CodeQL checks), a test checks that, and a test
+   checks that every job from `.github/workflows/` is on the list or deliberately not required.
+   R-CI-01 and `docs/dod.md` refer to the list instead of listing the required checks.
+2. **R-CODE-02 is enforced with the ESLint core rule `complexity` at 15.** That is cyclomatic complexity, not
+   cognitive complexity; the text says exactly that. No new dependency. The excesses on main go into the
+   existing suppressions (`eslint-suppressions.json`, with `eslint --suppress-rule complexity`). Those count per file:
+   in a file with a suppression a new excess only stands out when the count rises. That is the existing
+   behaviour of the ratchet for every lint rule and stays so.
+3. *(withdrawn, see 0089 point 5)*
+4. **The role gate follows the role rules for the developer.** It refuses the developer to create, change, delete or
+   rename a spec under `docs/specs/`, and to change an existing test. For a spec the refusal refers to the architect (R-WORK-07) and for a test to
+   the main session, which changes it if the spec or task changes the behaviour, or to the tester if it seems wrong
+   (R-TEST-02). Exception: restoring a spec to the text on main (the developer does not set `gebouwd`, 0095 point 7).
+   Setting a status back to `voorstel` stays,
+   as now, with the architect and main session (R-WORK-08). Adding a new test stays free. For the main session, the architect and the tester nothing changes;
+   R-ROLE-01 now says so for the main session too (an existing test only according to R-TEST-02, with the reason in the PR).
+   `new-resource` names R-WORK-08 in both messages.
+5. **A fresh agent `reviewer` counts as independent review**, for light and for full work: clean context, no own
+   work in that context, and the role gate lets it only read (R-ROLE-04). An ad-hoc subagent does not count: it is research,
+   because it skips the SubagentStop gate of the reviewer (report and runner evidence). For critical work (0062 point 2) the owner also reviews the substance before the merge.
+   Self-review never counts, a role name is no review evidence, and nobody claims enforced independence: the role gate is
+   a safety net (R-ROLE-10).
 
-## Alternatieven
+## Alternatives
 
-- **Ruleset als bron van de checks:** staat buiten de repo en is lokaal niet te lezen. Verworpen.
-- **`eslint-plugin-sonarjs` voor echte cognitive complexity:** nieuwe dependency, eerder geparkeerd. Verworpen.
-- **De claims schrappen:** maakt de tekst eerlijk, maar laat de norm onbewaakt. Verworpen voor complexiteit.
-- **Regels ruimer maken voor de developer:** de regels zijn bewust zo, en een melding wordt overgeslagen. Verworpen.
-- **Eigenaarreview bij al het volledige werk:** schaalt met de tijd van de eigenaar, niet met de uitvoer. Verworpen.
+- **Ruleset as the source of the checks:** sits outside the repo and cannot be read locally. Rejected.
+- **`eslint-plugin-sonarjs` for real cognitive complexity:** new dependency, parked earlier. Rejected.
+- **Drop the claims:** makes the text honest, but leaves the norm unguarded. Rejected for complexity.
+- **Make the rules wider for the developer:** the rules are deliberately so, and a message gets skipped. Rejected.
+- **Owner review for all full work:** scales with the owner's time, not with the output. Rejected.
 
-## Gevolgen
+## Consequences
 
-- `pnpm pr:verify` en de ruleset vragen dezelfde checks; `check-core` telt voortaan ook in `pr:verify` (dat leest
-  `requiredChecks`; het `gebouwd`-bewijs van `docs:status` is vervallen door 0095). `check-core` draait op elke PR
+- `pnpm pr:verify` and the ruleset ask for the same checks; `check-core` from now on also counts in `pr:verify` (which reads
+  `requiredChecks`; the `gebouwd` evidence of `docs:status` was withdrawn by 0095). `check-core` runs on every PR
   (`pull_request_target`).
-- Een developer die een bestaande test of spec moet wijzigen, stopt en geeft het terug aan de hoofdsessie. Commando's die zulke paden indirect veranderen (`prettier --write`, `vitest -u`, een rebase of pull), laat de developer ook aan de hoofdsessie.
-- `docs/nieuwe-app.md` somt de checks voor een app op; die lijsten blijven, want tests bewaken ze al tegen het rulesetscript.
-- Buiten scope: een check die elke regel "Afgedwongen door" toetst op een bestaand mechanisme; dat wordt een roadmap-item.
+- A developer who must change an existing test or spec stops and hands it back to the main session. Commands that change such paths indirectly (`prettier --write`, `vitest -u`, a rebase or pull), the developer also leaves to the main session.
+- `docs/nieuwe-app.md` lists the checks for an app; those lists stay, because tests already guard them against the ruleset script.
+- Out of scope: a check that tests every "Enforced by" line against an existing mechanism; that becomes a roadmap item.

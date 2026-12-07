@@ -1,6 +1,6 @@
-# 0065 — Harde grenzen alleen op wat elke sessie laadt
+# 0065 — Hard limits only on what every session loads
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-11-03 (#469): gewijzigd door [0067](0067-krimp-op-normen.md) punt 6; [0070](0070-meting-die-stuurt.md)
 punt 2 en 4
@@ -8,46 +8,46 @@ Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn onge
 Revised: 2026-11-17 (#772): punt 4, de trend telt geen bevindingen van een externe reviewdienst meer (eigenaarbesluit)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Herziet [0064](0064-leesbudget-per-laag.md) punt 1 en 3 en [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) punt 3.
-Uitwerking: spec [leesbudget](../specs/leesbudget.md).
+Revises [0064](0064-leesbudget-per-laag.md) point 1 and 3 and [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 3.
+Worked out in: spec [leesbudget](../specs/leesbudget.md).
 
 ## Context
 
-0064 hield harde grenzen op een hoofdstuk van het regelboek (12 KB), een nieuwe spec (10 KB) en een nieuw ADR (6 KB). Op de dag
-van de merge waren ze al vol: 26 van de 28 specs zijn groter dan 10 KB (echte features 30 tot 52 KB), §8 zat op 90 % en na het
-herstel van verloren normen (#417) erboven. Een harde grens op zulke eenheden dwingt tot kunstmatig knippen. Dat bespaart geen
-lezen: `pnpm leespad` en `feiten.mjs hoofdstuk 8` lezen §8a gewoon mee, en een spec in vier delen kost vier reviews. Bij
-eerder inkorten op een plafond vielen bovendien 27 normen ongemerkt weg (#417). Herijken "bij elke release" vuurt nooit: de
-template heeft geen releases. Eigenaarbesluit 2026-11-02: alleen `AGENTS.md` en `CLAUDE.md` blijven hard.
+0064 kept hard limits on a chapter of the rulebook (12 KB), a new spec (10 KB) and a new ADR (6 KB). On the day
+of the merge they were already full: 26 of the 28 specs are larger than 10 KB (real features 30 to 52 KB), §8 was at 90 % and after the
+restoration of lost norms (#417) above it. A hard limit on such units forces artificial cutting. That saves no
+reading: `pnpm leespad` and `feiten.mjs hoofdstuk 8` simply read §8a along, and a spec in four parts costs four reviews. When
+shortening to a ceiling earlier, moreover, 27 norms dropped out unnoticed (#417). Recalibrating "at every release" never fires: the
+template has no releases. Owner decision 2026-11-02: only `AGENTS.md` and `CLAUDE.md` stay hard.
 
-## Besluit
+## Decision
 
-1. **Hard en rood alleen wat elke sessie volledig laadt:** `AGENTS.md` ≤ 9 KB en 100 regels, `CLAUDE.md` ≤ 50 regels. Over de
-   grens: eerst verplaatsen naar een lagere laag (type, check, gouden pad, rules); lukt dat niet zonder verlies, dan ophogen als
-   gate-wijziging met reden in de PR en eigenaarakkoord. Vanaf 85 % meldt `check-docs` het, zonder rode check.
-2. **Al het andere is een meting, nooit rood:** een hoofdstuk van het regelboek, het totaal van het regelboek, een spec, een ADR,
-   rules, skills en operations-docs. `pnpm leespad` toont ze tegenover hun streefwaarde, met "let op" erboven. De
-   budget-ingangen voor deze eenheden verdwijnen uit `.kit/baseline.json`.
-3. **Splitsen alleen op inhoud.** Een eenheid wordt gesplitst als een deel los gelezen kan worden, met de reden in de PR; nooit
-   om onder een getal te komen. Groeien door eenheden toe te voegen (§13, §8a, een rule) blijft mogelijk; de ankers §1–§12
-   blijven. Eén plek per norm en laagste laag eerst (0064 punt 3) blijven gelden.
-4. **Sturen op wat gelezen wordt en op kwaliteit.** Het leespad per scenario (0064 punt 1) is
-   de maat voor leeskosten. `pnpm meting --trend` meldt "let op" als reviewrondes of CI-rood over de
-   laatste tien gemergde PR's hoger liggen dan over de tien daarvoor; de hoofdsessie noemt dat in `opleveren` en de eigenaar beslist.
-5. **Herijken per roadmap-fase.** Bij het afsluiten van een fase in `docs/roadmap.md` draait de hoofdsessie `pnpm leespad` en
-   `pnpm meting --trend` en stelt nieuwe streefwaarden voor in de PR die de fase afsluit.
-6. *(vervallen, zie 0067)*
+1. **Hard and red only what every session loads in full:** `AGENTS.md` ≤ 9 KB and 100 lines, `CLAUDE.md` ≤ 50 lines. Over the
+   limit: first move to a lower layer (type, check, golden path, rules); if that does not work without loss, raise it as a
+   gate change with the reason in the PR and owner approval. From 85 % `check-docs` reports it, without a red check.
+2. **Everything else is metrics, never red:** a chapter of the rulebook, the total of the rulebook, a spec, an ADR,
+   rules, skills and operations docs. `pnpm leespad` shows them against their target value, with "let op" above it. The
+   budget entries for these units disappear from `.kit/baseline.json`.
+3. **Split only on content.** A unit is split if a part can be read on its own, with the reason in the PR; never
+   to get under a number. Growing by adding units (§13, §8a, a rule) stays possible; the anchors §1–§12
+   stay. One place per norm and lowest layer first (0064 point 3) still apply.
+4. **Steer on what is read and on quality.** The reading path per scenario (0064 point 1) is
+   the measure for reading costs. `pnpm meting --trend` reports "let op" if review rounds or CI red over the
+   last ten merged PRs are higher than over the ten before; the main session mentions that in `opleveren` and the owner decides.
+5. **Recalibrate per roadmap phase.** When closing a phase in `docs/roadmap.md` the main session runs `pnpm leespad` and
+   `pnpm meting --trend` and proposes new target values in the PR that closes the phase.
+6. *(withdrawn, see 0067)*
 
-Ongewijzigd: 0064 punt 2 (lezen per hoofdstuk), 4 (ratchet op bestaande overschrijdingen van `AGENTS.md`), 5 (rolhek), 6
-(teksttests) en 7 (schaalbaarheid).
+Unchanged: 0064 point 2 (reading per chapter), 4 (ratchet on existing excesses of `AGENTS.md`), 5 (role gate), 6
+(text tests) and 7 (scalability).
 
-## Alternatieven
+## Alternatives
 
-- **0064 houden:** de volgende grote feature moet in delen, en §8 moet direct gesplitst zonder leeswinst.
-- **Ook de hoofdstukgrens hard:** §8 groeit het snelst en wordt na elke nieuwe werkafspraak gesplitst; de lezer leest evenveel.
-- **Grenzen ophogen:** lost het volgende volle plafond niet op.
+- **Keep 0064:** the next large feature must come in parts, and §8 must be split right away without reading gain.
+- **Make the chapter limit hard too:** §8 grows fastest and is split after every new working agreement; the reader reads just as much.
+- **Raise the limits:** does not solve the next full ceiling.
 
-## Gevolgen
+## Consequences
 
-- `check-docs` geeft voor hoofdstuk, regelboek, spec en ADR geen overtreding meer maar een melding; alle spec- en ADR-ingangen
-  verdwijnen uit de baseline. `pnpm leespad` wordt de plek waar de metingen staan.
+- `check-docs` gives for chapter, rulebook, spec and ADR no violation any more but a notice; all spec and ADR entries
+  disappear from the baseline. `pnpm leespad` becomes the place where the metrics are.

@@ -1,6 +1,6 @@
-# 0069 — De hoofdsessie merget niet-kritiek werk zelf
+# 0069 — The main session merges non-critical work itself
 
-Status: geaccepteerd
+Status: accepted
 
 Revised: 2026-11-03 (#456): punt 3 (Codex-voorwaarde drieledig, omvanggrens `agentMerge.maxRegels`), punt 5
 (steekproef, terugval, overgang), Gevolgen en Meten; versoepelt de Codex-voorwaarde; uitwerking in
@@ -24,72 +24,72 @@ Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opv
 Revised: 2026-11-21: gewijzigd door [0102](0102-pr-log-buiten-de-sandbox.md) punt 2, punt 4: de ankertoets zonder de modus laat de hoofdsessie ook `pnpm pr:log <nr>` draaien (alleen lezen, geen merge-route)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0046](0046-werkstraat-en-beslisroute.md) punt 30, 31, 33, 34 en 35, de zin "automatische agent-merges vallen af" uit
-[0057](0057-risicogestuurde-werkstraat.md), in [0064](0064-leesbudget-per-laag.md) "zodra de GitHub App er is" (R-DOC-09) en in
-[0068](0068-samenhang-checks-en-rollen.md) punt 3 de eigenaarmerge als grens; vult
-[0062](0062-spec-en-bouw-in-een-pr.md) aan. Drempel: A3 (rechten verruimen). Uitwerking:
-[spec agent-samenvoegen](../specs/agent-samenvoegen.md), agent-samenvoegen/AC-8 tot en met agent-samenvoegen/AC-11.
+Changes [0046](0046-werkstraat-en-beslisroute.md) point 30, 31, 33, 34 and 35, the sentence "automatic agent merges are dropped" from
+[0057](0057-risicogestuurde-werkstraat.md), in [0064](0064-leesbudget-per-laag.md) "as soon as the GitHub App exists" (R-DOC-09) and in
+[0068](0068-samenhang-checks-en-rollen.md) point 3 the owner merge as the boundary; supplements
+[0062](0062-spec-en-bouw-in-een-pr.md). Threshold: A3 (widening permissions). Worked out in:
+[spec agent-samenvoegen](../specs/agent-samenvoegen.md), agent-samenvoegen/AC-8 to agent-samenvoegen/AC-11.
 
 ## Context
 
-De eigenaar wil dat een agent werk zelf merget als het niet kritiek is en de agent het niet kan slopen (opdracht 3 november
-2026). Tot dan mergde alleen de eigenaar, ook een kleine fix met groene CI en een schone review. Dat kost een wachtmoment per
-PR en schaalt met de tijd van de eigenaar, niet met de uitvoer (zelfde argument als 0068 punt 5).
+The owner wants an agent to merge work itself if it is not critical and the agent cannot break it (task of 3 November
+2026). Until then only the owner merged, even a small fix with green CI and a clean review. That costs a waiting moment per
+PR and scales with the owner's time, not with the output (same argument as 0068 point 5).
 
-Toen dit besluit viel, werkte de agent onder het account van de eigenaar en kon GitHub een agent-merge niet van een
-eigenaarmerge onderscheiden. De grens tussen kritiek en niet-kritiek lag daarom bij het mergescript en het rolhek, met een
-toegestane lijst, een eigen CI-job en een omvanggrens. Sinds 0089 heeft de agent een GitHub App en bewaakt GitHub de grens:
-een pad van een code-eigenaar vraagt zijn review.
+When this decision was made, the agent worked under the owner's account and GitHub could not tell an agent merge from an
+owner merge. The boundary between critical and non-critical therefore lay with the merge script and the role gate, with an
+allowed list, its own CI job and a size limit. Since 0089 the agent has a GitHub App and GitHub guards the boundary:
+a path of a code owner requires its review.
 
-## Besluit
+## Decision
 
-1. **Wat de agent mag mergen.** Een PR die geen pad van een code-eigenaar raakt (0089 punt 3: `CODEOWNERS` volgt de padtabel in
-   `.claude/gates.json`). Elke PR met een spec, ADR, test, `src/core`, script, hook, workflow of agentinstructie merget dus de
-   eigenaar. *Waarom een toegestane lijst en geen verbodslijst:* "kan het niet slopen" laat zich niet als verbodslijst sluiten;
-   elk nieuw configbestand dat een tool automatisch laadt, zou erdoor glippen. In `CODEOWNERS` krijgt daarom eerst alles de
-   eigenaar en vallen alleen de paden met besluit `agent` vrij. Bij twijfel kritiek.
-2. *(vervallen, zie 0089 punt 5)* De job `agent-merge` en de diff-guard bestaan niet meer; het oordeel is de review van de
-   code-eigenaar die de ruleset eist.
-3. **Mergen alleen via `pnpm pr:merge <nr>`.** Het script leest alles via de API van GitHub en merget (squash, met de head-SHA
-   als voorwaarde) pas als: de modus `merge` in `.claude/gates.json` op de kop van `main` `"niet-kritiek"` is (ontbreekt of
-   onleesbaar: `"eigenaar"`); de PR open is, geen draft, basis `main`, head in dezelfde repository en gelijk aan de lokale `HEAD`;
-   elke check uit `requiredChecks` `success` is op de head-SHA; de laatste uitslag van `requiredChecks` op de kop van `main`
-   groen is; op `main` een actieve ruleset met review van een code-eigenaar staat die wie het script draait niet kan passeren,
-   en `CODEOWNERS` geen fouten heeft (onleesbaar telt als nee; spec templateregime AC-14); en de leerpuntregel van 0078 punt 2
-   geen reden geeft om te wachten. De inhoudstoets, de omvanggrens, de eis dat de
-   PR de kop van `main` bevat en het reviewcommentaar op de head zijn als check vervallen (0089 punt 5 en Gevolgen); de review
-   door een verse reviewer vóór de push blijft een werkafspraak. *Waarom:* elke voorwaarde dekt een eigen faalwijze: verkeerde PR
-   of SHA, rode CI, doorbouwen op rode `main`, een repo waar GitHub de review van een code-eigenaar niet afdwingt. Aanvaard risico: een PR die achterloopt kan `main` na de merge rood maken; de
-   agent volgt na de merge de CI op `main`.
-4. **Alle andere merge-routes blijven dicht, en alleen in Claude Code.** `gh pr merge`, `gh api …/merge`, auto-merge,
-   MCP-merge en mergen door een subagent blijven voor elke rol geweigerd (rolhek en deny-regels in `.claude/settings.json`).
-   Het rolhek staat de hoofdsessie `pnpm pr:merge <nr>` toe zonder prompt, alleen als op schijf het script, zijn imports en de
-   bestanden die bepalen wat `pnpm` draait gelijk zijn aan het anker op `main`. Valt het rolhek open, dan krijgt de hoofdsessie
-   een prompt. *Waarom:* één smalle route is te toetsen; een aangepast script op de eigen branch mag zichzelf geen recht geven.
-   Dit vervalt met de identiteitsregels van het rolhek (0089 punt 9); daarna is `pnpm pr:merge` gemak en GitHub de grens.
-5. **De eigenaar houdt de schakelaar.** De modus staat standaard op `"eigenaar"`; terugzetten is één regel in een beschermd
-   bestand. Na elke agent-merge meldt de agent PR en SHA in de thread, met het woord "steekproef" (`pr:merge` drukt die regel
-   af); de eigenaar kijkt de eerste tien achteraf na en zegt daarna of de melding blijft. Een fout herstelt de agent met een
-   revert-PR. Terugval: na een revert van een agent-merge, één rode `main` door een
-   agent-merge of een agent-merge die achteraf kritiek blijkt, merget de hoofdsessie niets meer via `pr:merge`, opent een PR die
-   `merge` op `"eigenaar"` zet en meldt dat, en dit besluit wordt herzien; pas na een besluit van de eigenaar gaat het verder. Steekproef en terugval zijn
-   afspraken, geen check. De schakelaar vervalt met 0089 punt 9; daarna zet de eigenaar zo nodig één vereiste goedkeuring.
-6. *(vervallen: de bouw-PR is gemerged)*
+1. **What the agent may merge.** A PR that touches no path of a code owner (0089 point 3: `CODEOWNERS` follows the path table in
+   `.claude/gates.json`). Every PR with a spec, ADR, test, `src/core`, script, hook, workflow or agent instruction is therefore merged by the
+   owner. *Why an allowed list and not a deny list:* "cannot break it" cannot be closed as a deny list;
+   every new config file that a tool loads automatically would slip through. In `CODEOWNERS` therefore everything first gets the
+   owner and only the paths with decision `agent` are released. In case of doubt, critical.
+2. *(withdrawn, see 0089 point 5)* The job `agent-merge` and the diff guard no longer exist; the judgement is the review of the
+   code owner that the ruleset demands.
+3. **Merge only via `pnpm pr:merge <nr>`.** The script reads everything via the GitHub API and merges (squash, with the head SHA
+   as a condition) only if: the mode `merge` in `.claude/gates.json` at the head of `main` is `"niet-kritiek"` (missing or
+   unreadable: `"eigenaar"`); the PR is open, not a draft, base `main`, head in the same repository and equal to the local `HEAD`;
+   every check from `requiredChecks` is `success` on the head SHA; the latest result of `requiredChecks` at the head of `main`
+   is green; on `main` an active ruleset with review by a code owner is in place that whoever runs the script cannot bypass,
+   and `CODEOWNERS` has no errors (unreadable counts as no; spec templateregime AC-14); and the lesson rule of 0078 point 2
+   gives no reason to wait. The content check, the size limit, the requirement that the
+   PR contains the head of `main` and the review comment on the head have been dropped as a check (0089 point 5 and Consequences); the review
+   by a fresh reviewer before the push stays a working agreement. *Why:* every condition covers its own failure mode: wrong PR
+   or SHA, red CI, building on a red `main`, a repo where GitHub does not enforce the review of a code owner. Accepted risk: a PR that lags behind can make `main` red after the merge; the
+   agent follows the CI on `main` after the merge.
+4. **All other merge routes stay closed, and only in Claude Code.** `gh pr merge`, `gh api …/merge`, auto-merge,
+   MCP merge and merging by a subagent stay refused for every role (role gate and deny rules in `.claude/settings.json`).
+   The role gate allows the main session `pnpm pr:merge <nr>` without a prompt, only if on disk the script, its imports and the
+   files that determine what `pnpm` runs are equal to the anchor on `main`. If the role gate fails open, the main session gets
+   a prompt. *Why:* one narrow route can be tested; a modified script on one's own branch may not grant itself a right.
+   This lapses with the identity rules of the role gate (0089 point 9); after that `pnpm pr:merge` is convenience and GitHub the boundary.
+5. **The owner keeps the switch.** The mode is `"eigenaar"` by default; switching back is one line in a protected
+   file. After every agent merge the agent reports PR and SHA in the thread, with the word "steekproef" (`pr:merge` prints that line);
+   the owner checks the first ten afterwards and then says whether the message stays. The agent repairs an error with a
+   revert PR. Fallback: after a revert of an agent merge, one red `main` caused by an
+   agent merge or an agent merge that afterwards turns out critical, the main session merges nothing more via `pr:merge`, opens a PR that
+   sets `merge` to `"eigenaar"` and reports that, and this decision is revised; only after a decision by the owner does it continue. Sample check and fallback are
+   conventions, not a check. The switch lapses with 0089 point 9; after that the owner sets one required approval if needed.
+6. *(withdrawn: the build PR has been merged)*
 
-## Alternatieven
+## Alternatives
 
-- **Alleen tekst ("merge als het niet kritiek is"):** de agent kiest dan zelf. Verworpen.
-- **Verbodslijst:** een nieuw configbestand glipt erdoor. Verworpen voor de toegestane lijst.
-- **Auto-merge na groen, of een label of comment als akkoord:** zet de agent zelf, en kijkt niet naar inhoud. Verworpen.
-- **Een workflow die zelf merget:** geeft het Actions-token schrijfrecht (tegen R-REPO-02). Verworpen.
-- **Een externe reviewer (Codex) als voorwaarde:** de autonomie hangt dan aan een betaalde dienst en stopt als het tegoed op
-  is. Verworpen; een app die dat wil, legt het vast in een eigen app-ADR.
-- **Ruimer (`src/core` buiten auth):** dan merget een agent template-code die elke app erft. Niet nu.
+- **Text only ("merge if it is not critical"):** the agent then chooses itself. Rejected.
+- **Deny list:** a new config file slips through. Rejected in favour of the allowed list.
+- **Auto-merge after green, or a label or comment as approval:** the agent sets it itself, and it does not look at content. Rejected.
+- **A workflow that merges itself:** gives the Actions token write access (against R-REPO-02). Rejected.
+- **An external reviewer (Codex) as a condition:** autonomy then depends on a paid service and stops when the credit
+  runs out. Rejected; an app that wants this records it in its own app ADR.
+- **Wider (`src/core` outside auth):** then an agent merges template code that every app inherits. Not now.
 
-## Gevolgen
+## Consequences
 
-- Licht werk in app-code en gewone docs gaat zonder wachtmoment naar `main`. In de template valt het meeste werk onder paden
-  van de code-eigenaar en blijft het bij de eigenaar; in een app is het grootste deel van de lichte fixes agent-mergebaar.
-- Restrisico: de verse reviewer is bij een agent-merge de enige inhoudelijke lezer; een fout die hij mist, ziet de eigenaar pas
-  in de steekproef of na een rode `main`.
-- Meten (0046 punt 36): aantal agent-merges, reverts daarvan en rode `main` na een agent-merge.
+- Light work in app code and ordinary docs goes to `main` without a waiting moment. In the template most work falls under paths
+  of the code owner and stays with the owner; in an app most of the light fixes are agent-mergeable.
+- Residual risk: the fresh reviewer is the only reader of the substance in an agent merge; an error it misses, the owner only sees
+  in the sample check or after a red `main`.
+- Measure (0046 point 36): number of agent merges, reverts of them and red `main` after an agent merge.
