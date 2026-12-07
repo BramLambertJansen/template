@@ -247,7 +247,7 @@ describe(`${AC}: keywords`, () => {
 
   test(`${AC}: the keyword and Test: assertions are red on a Dutch sample and ignore code spans`, () => {
     const dutchWord = WORDS.dutchKeywords[0] ?? '';
-    expect(keywordProblems(`x (${WORDS.dutchKeywords[3] ?? ''}) en \`${dutchWord}\`\n`)).toHaveLength(1);
+    expect(keywordProblems(`x (${WORDS.dutchKeywords[3] ?? ''}) and \`${dutchWord}\`\n`)).toHaveLength(1);
     expect(keywordProblems(`\`${dutchWord}\` and\n\`\`\`\n${dutchWord}\n\`\`\`\n`)).toEqual([]);
     const own = (field: string): string => `- **ns/AC-1** — Given x. ${field}\n`;
     expect(testFieldProblems('docs/template/specs/ns.md', own('Test: `test/a.test.ts`'))).toEqual([]);
