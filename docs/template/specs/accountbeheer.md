@@ -78,7 +78,7 @@ UX: nog geen bestaande componenten).
 
 ## Hergebruik en UX
 
-- **Bestaande componenten:** nog geen (stuk 3c levert Button, Input, Field, Card, Dialog). Nieuw in de kit: `DropdownMenu`, `Table`, `Select`;
+- **Bestaande componenten:** nog geen (fase 1, stuk 3c levert Button, Input, Field, Card, Dialog). Nieuw in de kit: `DropdownMenu`, `Table`, `Select`;
   layoutblokken `AppShell`, `Sidebar` (items per rol via registratie), `Topbar`, `CenteredCard`.
 - **Staten per scherm:** login/TOTP/uitnodiging: leeg formulier, bezig (knop uit, "Bezig…"), fout (melding boven het formulier), gelukt (doorsturen).
   Accounts: laden, leeg, fout via `<AsyncView>`; uitnodigen: bezig, gelukt (melding), fout per veld. Verouderd: n.v.t. (geen cache-indicatie).

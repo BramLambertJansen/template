@@ -13,7 +13,7 @@ Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de
 ## Doel
 
 Een admin met MFA blokkeert en deblokkeert accounts, trekt een openstaande uitnodiging in en stuurt een resetlink; een gebruiker met TOTP
-heeft herstelcodes, zodat een verloren telefoon niet alleen via `pnpm admin:create` op te lossen is (roadmap stuk 3e). Bouwt op spec
+heeft herstelcodes, zodat een verloren telefoon niet alleen via `pnpm admin:create` op te lossen is (roadmap fase 1, stuk 3e). Bouwt op spec
 [accountbeheer](accountbeheer.md); de AC-nummers lopen daarom door vanaf AC-11.
 
 ## Rollen en wie wat ziet
