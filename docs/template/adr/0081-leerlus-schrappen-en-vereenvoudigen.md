@@ -6,7 +6,7 @@ Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 3, `leerpunt-bewijs`
 Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Changes [0078](0078-leerlus-met-bewijs.md) point 1, 2, 3 and 8 and [0059](0059-leerlus-van-app-naar-template.md) point 1, 2 and 4.
+Changes [0078](0078-leerlus-met-bewijs.md) points 1, 2, 3 and 8 and [0059](0059-leerlus-van-app-naar-template.md) points 1, 2 and 4.
 Threshold: A4 (two accepted ADRs change). Worked out in: [spec leerlus-herzien](../specs/leerlus-herzien.md). Trigger:
 question from the owner (5 November 2026, thread "Zelflerend systeem opnieuw beoordelen"): a signal when a piece is inefficient
 or can be faster, also when it must be rewritten or must go, with a very strong rationale.
@@ -42,7 +42,7 @@ only if it demonstrably helps).
    tests and mandatory checks stay green; removing or weakening a test stays owner approval (R-TEST-02). The job
    `leerpunt-bewijs` tests the form and that the issue itself has the place "Schrappen of vereenvoudigen", so that an ordinary fix
    does not escape the demand "red on the base" through this place. The owner merges (convention, like `geen test:` in 0078 point 2)
-   and tests measurement and takeover.
+   and checks measurement and takeover.
 4. **Signal in the session.** The closing step of `opleveren` also asks: was there a step, check, hook or instruction that in this
    session noticeably cost time, rounds or tokens without catching anything, or code you read that with the same behaviour can be much shorter
    or faster? If so: a lesson with this place. The reviewer may report such a piece as a finding with the proposal for a
@@ -59,7 +59,7 @@ only if it demonstrably helps).
 ## Alternatives
 
 - **Removing through `geen test: <reden>` at an existing step.** Rejected: the step is not right (nothing is added) and the
-  reason has no fixed form, so nothing tests the measurement.
+  reason has no fixed form, so nothing checks the measurement.
 - **A separate periodic clean-up round, outside the learning loop.** Rejected: second channel for the same kind of lesson (0059, P7), and
   the signal from the session gets lost.
 - **Agents remove by themselves with agent-merge.** Rejected: a check that is gone catches nothing any more; that judgement stays with the

@@ -4,8 +4,8 @@ Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Changes [0040](0040-template-app-en-grens-core-app.md) point 10 and 11 (roles are an extension point),
-[0043](0043-accounts-uitnodigen-mfa-en-beheer.md) point 13, 15 and 16 (dev login, blocking and the countable administrator depend on
+Changes [0040](0040-template-app-en-grens-core-app.md) points 10 and 11 (roles are an extension point),
+[0043](0043-accounts-uitnodigen-mfa-en-beheer.md) points 13, 15 and 16 (dev login, blocking and the countable administrator depend on
 `beheer`) and [0052](0052-accountstatus-en-laatste-login.md) point 6 (one definition of the last administrator). Threshold: A1
 (new contract between core and app), A2 (role model, migration on existing rows) and A4. Decisions of the owner,
 2026-11-06 and 2026-11-14. Worked out in: [spec](../specs/rollenregister.md).
@@ -13,7 +13,7 @@ Changes [0040](0040-template-app-en-grens-core-app.md) point 10 and 11 (roles ar
 ## Context
 
 `user` and `admin` were fixed in core (`ROLES` in `src/core/shared/can.ts`, the seed accounts, the test kit) and in SQL (the text
-`'admin'` in functions and a CHECK on `public.user_roles.role`). The rulebook said for a new role "pas core aan"
+`'admin'` in functions and a CHECK on `public.user_roles.role`). The rulebook said for a new role "pas core aan" (adjust core)
 (R-ARCH-03), but `check-core` forbids an app to change `src/core`. An app with a third role was therefore stuck. The
 definition of the last administrator was in three places.
 

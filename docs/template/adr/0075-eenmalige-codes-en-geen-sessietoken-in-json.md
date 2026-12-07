@@ -4,7 +4,7 @@ Status: accepted
 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Revises in [0043](0043-accounts-uitnodigen-mfa-en-beheer.md) three points under Consequences: "TOTP codes are reusable within
+Revises in [0043](0043-accounts-uitnodigen-mfa-en-beheer.md) three points under Gevolgen: "TOTP codes are reusable within
 the window", "An email link is stateless and reusable within its validity" and "Signing in still returns the session token
 in the JSON". Also revises R-LAYER-05 ("Better Auth as `auth_service`, only schema `better_auth`") and the function catalogue
 (`client` or `intern`) for one function. Thresholds: A2 (auth, grants), A3 (widening the rights of `auth_service`), A4

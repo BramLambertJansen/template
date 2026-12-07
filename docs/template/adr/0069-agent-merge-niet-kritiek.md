@@ -24,7 +24,7 @@ Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opv
 Revised: 2026-11-21: gewijzigd door [0102](0102-pr-log-buiten-de-sandbox.md) punt 2, punt 4: de ankertoets zonder de modus laat de hoofdsessie ook `pnpm pr:log <nr>` draaien (alleen lezen, geen merge-route)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Changes [0046](0046-werkstraat-en-beslisroute.md) point 30, 31, 33, 34 and 35, the sentence "automatic agent merges are dropped" from
+Changes [0046](0046-werkstraat-en-beslisroute.md) points 30, 31, 33, 34 and 35, the sentence "automatic agent merges are dropped" from
 [0057](0057-risicogestuurde-werkstraat.md), in [0064](0064-leesbudget-per-laag.md) "as soon as the GitHub App exists" (R-DOC-09) and in
 [0068](0068-samenhang-checks-en-rollen.md) point 3 the owner merge as the boundary; supplements
 [0062](0062-spec-en-bouw-in-een-pr.md). Threshold: A3 (widening permissions). Worked out in:

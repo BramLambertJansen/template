@@ -12,9 +12,9 @@ Revised: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0091; de puntnumme
 Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Changes [0082](0082-zelfladend-sandbox-en-leeslijst.md) point 2 and 4.
+Changes [0082](0082-zelfladend-sandbox-en-leeslijst.md) points 2 and 4.
 Threshold: A3 (a boundary of the operating system lapses and a safety net gets narrower) and A4. Trigger: report from the
-owner (5 November 2026) that git, commit and push, the sandbox and the subagents fail "lopende band", also when starting up
+owner (5 November 2026) that git, commit and push, the sandbox and the subagents fail one after another ("lopende band"), also when starting up
 a new app; lessons #553, #582, #583 and #587. Worked out in:
 [spec rolhek-vooraf](../specs/rolhek-vooraf.md) rolhek-vooraf/AC-2 and rolhek-vooraf/AC-3.
 
@@ -38,7 +38,7 @@ Three layers of the safeguards are each defensible on their own, but together gi
   call `core.fsmonitor`, `core.hooksPath` and `hook.*.enabled`; the rest of the config not. Planting needs a
   write action in `.git`: a literal path the role gate refuses beforehand for every role, a composed name (`node -e`)
   it does not see.
-- **The after-check of the effect check.** Everything that changed after a subagent was put to its name: work of
+- **The after-check of the effect check.** Everything that changed after a subagent was attributed to it: work of
   the main session in another worktree, the anchor of the stub loader, a merge by the owner in their own terminal. That
   test has since been removed entirely (0091).
 - **The safety nets beforehand.** Five of the twenty calls the role gate refused. One rightly (a new branch without
@@ -56,11 +56,11 @@ Three layers of the safeguards are each defensible on their own, but together gi
    repo but a redirection of git itself, and moving it away closes the window in which the git of Claude Code would read the planted config.
    The role gate keeps `.git/**` closed beforehand.
    The residual risk, named and accepted: (a) between the planting and the next hook the git of Claude Code itself
-   (at start, resume or compaction) can read the planted config; what that version renders harmless of it has only been
-   measured in `claude -p` and can differ per version; (b) the role gate beforehand sees only a literal path, and since 0091 nothing tests afterwards;
+   (at start, resume or compaction) can read the planted config; which parts of it that version renders harmless has only been
+   measured in `claude -p` and can differ per version; (b) the role gate beforehand sees only a literal path, and since 0091 nothing checks afterwards;
    (c) in a worktree `.git` is a file, there the check does
    nothing and the protection of the `commondir` of the worktree depends on the read-only mount that Claude Code itself
-   makes. That is less than the mask promised, and more than the mask gave: in a worktree, where the mask forced everyone,
+   makes. That is less than the mask promised, and more than the mask gave: in a worktree, where the mask drove everyone,
    all of `.git` was writable.
    The worktree stays permitted, not mandatory. The start form stays that of #586: `git fetch origin main && git switch
    --no-track -c <naam> origin/main`, because `.git/config` is read-only in the main checkout through Claude Code itself and

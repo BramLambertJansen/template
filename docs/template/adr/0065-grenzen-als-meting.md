@@ -8,7 +8,7 @@ Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn onge
 Revised: 2026-11-17 (#772): punt 4, de trend telt geen bevindingen van een externe reviewdienst meer (eigenaarbesluit)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Revises [0064](0064-leesbudget-per-laag.md) point 1 and 3 and [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 3.
+Revises [0064](0064-leesbudget-per-laag.md) points 1 and 3 and [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 3.
 Worked out in: spec [leesbudget](../specs/leesbudget.md).
 
 ## Context

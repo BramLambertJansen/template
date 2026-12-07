@@ -10,7 +10,7 @@ Trigger: lesson #664, earlier #609. Worked out in: [spec rolhek-lezen](../specs/
 
 ## Context
 
-0064 point 5 gave the reviewer a small read list in Bash and said: "pipes en `git grep` komen er niet bij"; searching was done by the
+0064 point 5 gave the reviewer a small read list in Bash and said: "pipes and `git grep` are not added"; searching was done by the
 Grep tool. In sessions without a Grep and Glob tool that does not work. The route from the refusal text (`git ls-files` and Read) fails:
 `git ls-files` accepts no glob, `git grep` and `grep` are refused. In six trial sessions (pruning trial 10 November 2026)
 58 of the 87 role gate refusals came from the reviewer. A reviewer could not check whether the text "7 dagen" still appeared anywhere

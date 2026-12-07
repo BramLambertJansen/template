@@ -15,7 +15,7 @@ Revised: 2026-11-23: gewijzigd door [0101](0101-leerpunt-bijwerken-en-sluiten.md
 Revised: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 3 en 5: de hoofdsessie mag een leerpunt ook sluiten als completed met een comment `opgelost: <verwijzing>` naar bewijs op main
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Changes [0059](0059-leerlus-van-app-naar-template.md) point 1, 3, 4 and 7; adds to R-SEC-09 an exception for MCP (since the revision of 2026-11-20 two).
+Changes [0059](0059-leerlus-van-app-naar-template.md) points 1, 3, 4 and 7; adds to R-SEC-09 an exception for MCP (since the revision of 2026-11-20 two).
 Threshold: A3 (a new workflow with write access to issues; an exception to "MCP read-only") and A4 (an
 accepted ADR changes). Worked out in: [spec leerlus-bewijs](../specs/leerlus-bewijs.md). Trigger: the reassessment of the
 learning loop of 4 November 2026 (thread "Zelflerend systeem opnieuw beoordelen"), with the choices V1, V2, V5 and "public is fine" of
@@ -24,7 +24,7 @@ the owner.
 ## Context
 
 The learning loop runs fast: 40 lessons since 27 October, 34 closed, median 0.9 day to closing. Still it does not prove that a lesson
-sticks. ADR 0059 point 4 demands that a check starts with a fixture that fails on the old code, but nothing tests that at
+sticks. ADR 0059 point 4 demands that a check starts with a fixture that fails on the old code, but nothing checks that at
 closing; fixes of lessons themselves produced new lessons (#424 and then #432, #411 and then #444).
 
 The channel is a convention too. The role gate restricts `gh issue create`, but 12 lessons came through the Claude GitHub app (MCP)
@@ -42,7 +42,7 @@ agents close resolved lessons (approval of the owner 3 November 2026), and "pick
    starts with a fixture that fails on the old code" testable. The job sits in its own workflow under `pull_request`, not under
    `pull_request_target`: code from the PR never runs with the token or the secrets of the base. The script comes from main.
 2. **Exceptions to the closing evidence.** For the steps Skill, Padregel and `AGENTS.md`, and for an integration or e2e test that
-   the job cannot run, the evidence may be `geen test: <reden>`. Then the owner merges and tests the reason
+   the job cannot run, the evidence may be `geen test: <reden>`. Then the owner merges and checks the reason
    (convention). A lesson that is outdated without code closes with a comment
    `achterhaald: <reden>` from someone with write access to the repo, not through a PR.
 3. **Issue check.** A workflow on `issues` (opened, edited, labeled, closed, reopened) and `issue_comment` tests every issue with label `leerpunt`:

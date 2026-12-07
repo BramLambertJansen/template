@@ -13,8 +13,8 @@ Revised: 2026-11-19: punt 3: het AC-id blijft staan zolang de spec leeft; verval
 Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 2, 4, 5 en 7, punt 4: een nieuw AC in een gebouwde spec krijgt geen merkteken, de test is de bouw; punt 5: `gebouwd` heeft geen vorm meer, het wordt afgeleid; punt 6: bestaande regels gelden als `goedgekeurd` en worden in de template omgezet; geldt vanaf de bouw-PR
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Changes [0046](0046-werkstraat-en-beslisroute.md) point 5 and 10 (a built spec gets new ACs in a decision PR
-with the marker `(nog niet gebouwd)`; `gebouwd` names only the PR), [0054](0054-gebouwd-in-de-bouw-pr.md) point 1 and 5
+Changes [0046](0046-werkstraat-en-beslisroute.md) points 5 and 10 (a built spec gets new ACs in a decision PR
+with the marker `(nog niet gebouwd)`; `gebouwd` names only the PR), [0054](0054-gebouwd-in-de-bouw-pr.md) points 1 and 5
 (`docs:status` also writes only `# #<PR>` after the merge; the existing SHA lines are converted),
 [0062](0062-spec-en-bouw-in-een-pr.md) point 4 (the form with SHA lapses also for a merged PR) and
 [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 4 (a withdrawn spec goes to `docs/specs/archief/`;
@@ -37,9 +37,9 @@ SHA the guard refuses every number other than that of its own PR.
 ## Decision
 
 1. **Spec archive `docs/specs/archief/`** in an app (the template has no archive, 0089 point 1), as a mirror of the
-   ADR archive (0053 point 1, 2, 4 and 5). A spec that is `vervallen` on main may move there under the same name,
+   ADR archive (0053 points 1, 2, 4 and 5). A spec that is `vervallen` on main may move there under the same name,
    byte-equal; the archive does not change otherwise. Links resolve as in 0053 point 4.
-2. *(withdrawn, see 0089 point 1 and 7)*
+2. *(withdrawn, see 0089 points 1 and 7)*
 3. **One living spec per mechanism.** A change to an existing mechanism updates the spec of that mechanism with
    new ACs under the same name and namespace; a new spec only for a new mechanism. If a spec supersedes another one,
    the old one goes to `vervallen`; in the template it is deleted (R-CI-06). An AC id of a spec with
@@ -49,7 +49,7 @@ SHA the guard refuses every number other than that of its own PR.
    content is a decision, and every new AC gets `(nog niet gebouwd)` (pattern of R-DOC-10), only on an id that is not yet
    on main; the AC coverage skips only marked ACs. The build PR removes the marker (does not count as a
    content change) and leaves the status line in place (0095 point 5).
-5. **One form: `status: gebouwd`**, without a PR number, in the build PR or by hand in a later PR (0095 point 1 and 3);
+5. **One form: `status: gebouwd`**, without a PR number, in the build PR or by hand in a later PR (0095 points 1 and 3);
    an existing `# #<PR>` is a comment.
 6. **Existing lines** stay in place; nobody converts them (0095 point 4). `check-docs` refuses the old form with
    `; gevalideerd: <sha>` in a status line. A built spec stays built: the comment behind the status does not count;

@@ -11,7 +11,7 @@ Revised: 2026-11-17 (#772): punt 3, de meting telt geen bevindingen van een exte
 Revised: 2026-11-19: punt 5, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): de leeslijst van de reviewer groeit met een leerpunt en een tabeltest, pipes tussen lezers inbegrepen
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Revises [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 3 and 7. Worked out in: specs
+Revises [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) points 3 and 7. Worked out in: specs
 [leesbudget](../specs/leesbudget.md) and [rolhek-lezen](../specs/rolhek-lezen.md).
 
 ## Context
@@ -46,7 +46,7 @@ with well over 100 assertions.
 6. **Text tests.** New tests on docs and instructions test structure (headings, R-ids, links, paths), not whole sentences;
    an existing sentence test is converted when touched, with the reason in the PR (R-TEST-02). Existing byte limits in tests stay.
 7. **Scalability is a design requirement.** Every mechanism keeps working as the repo, the history and the number of PRs grow:
-   - What an agent must read does not grow with the size of the repo (point 1 and 2).
+   - What an agent must read does not grow with the size of the repo (points 1 and 2).
    - What a check or measurement costs per PR does not grow with the history: measured data gets a retention period and a
      read action reads only what the question needs (a roadmap item, not yet built).
    - Enforcement happens as much as possible in the sandbox, the CI and the ruleset; the role gate is a safety net and gets no new

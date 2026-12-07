@@ -7,8 +7,8 @@ Revised: 2026-11-12 (#696): door ADR 0089 punt 3 en 5, de vorige regel vervalt: 
 Revised: 2026-11-16 (#748): punt 1 en 3, in een app vult het optionele `.claude/gates.app.json` de tabel aan (alleen toevoegen of aanscherpen, geen `altijdVragen` en geen `agent`, geen glob uit `gates.json`); de lezers voegen samen met strengste-wint; de vloer telt acht paden, met `.claude/gates.app.json`
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Changes [0045](0045-railwerk.md) point 1, 7 and 9 (the lists become columns, the fallback for a missing list
-lapses), [0046](0046-werkstraat-en-beslisroute.md) point 27 and 28 (`voorReview` and the source of CODEOWNERS come from the
+Changes [0045](0045-railwerk.md) points 1, 7 and 9 (the lists become columns, the fallback for a missing list
+lapses), [0046](0046-werkstraat-en-beslisroute.md) points 27 and 28 (`voorReview` and the source of CODEOWNERS come from the
 path table), [0062](0062-spec-en-bouw-in-een-pr.md) point 2 (the critical paths come from the path table) and
 [0069](0069-agent-merge-niet-kritiek.md) point 1 (`agentMerge.toegestaan` and `agentMerge.kritiek` become the column `besluit`).
 Threshold: A4. Worked out in: [spec](../specs/padtabel.md). Trigger: question from the owner on 4 November 2026 ("Staan er zaken

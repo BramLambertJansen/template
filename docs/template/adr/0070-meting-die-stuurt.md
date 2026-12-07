@@ -6,7 +6,7 @@ Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn onge
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0064](0064-leesbudget-per-laag.md) point 1 (the threshold is shown alongside, "let op" comes only from the difference with
-the base) and [0065](0065-grenzen-als-meting.md) point 2 and 4 (when "let op" comes); the rest of both still applies.
+the base) and [0065](0065-grenzen-als-meting.md) points 2 and 4 (when "let op" comes); the rest of both still applies.
 
 ## Context
 

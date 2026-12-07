@@ -18,14 +18,14 @@ Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0039](0039-stack-provider-neutraal-en-toolchain.md) point 8, [0040](0040-template-app-en-grens-core-app.md) point 4, 8,
-16 and 17, [0045](0045-railwerk.md) point 10, 16, 17, 18, 19, 20, 21, 22 and 24, [0046](0046-werkstraat-en-beslisroute.md) point
-2, 5, 6, 10, 12, 15 and 31, [0053](0053-adr-archief.md) point 1, 2, 3, 4 and 5, [0054](0054-gebouwd-in-de-bouw-pr.md) point 2, 3 and
-4, [0057](0057-risicogestuurde-werkstraat.md) point 5 and 6, [0059](0059-leerlus-van-app-naar-template.md) point 2,
-[0060](0060-bestandsopslag-als-poort.md) point 1, [0062](0062-spec-en-bouw-in-een-pr.md) point 2, 3 and 5,
-[0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 1, 4 and 5, [0068](0068-samenhang-checks-en-rollen.md) point 1
-and 3, [0069](0069-agent-merge-niet-kritiek.md) point 1, 2 and 3, [0074](0074-herziene-adr-punten-gemarkeerd.md) point 2 and 4,
-[0077](0077-externe-koppelingen-via-poorten.md) point 8, [0078](0078-leerlus-met-bewijs.md) point 1 and 2,
-[0079](0079-een-padtabel.md) point 3 and 4, [0080](0080-specarchief-en-bouwvorm.md) point 1, 3, 4 and 5 and
+16 and 17, [0045](0045-railwerk.md) points 10, 16, 17, 18, 19, 20, 21, 22 and 24, [0046](0046-werkstraat-en-beslisroute.md) point
+2, 5, 6, 10, 12, 15 and 31, [0053](0053-adr-archief.md) points 1, 2, 3, 4 and 5, [0054](0054-gebouwd-in-de-bouw-pr.md) point 2, 3 and
+4, [0057](0057-risicogestuurde-werkstraat.md) points 5 and 6, [0059](0059-leerlus-van-app-naar-template.md) point 2,
+[0060](0060-bestandsopslag-als-poort.md) point 1, [0062](0062-spec-en-bouw-in-een-pr.md) points 2, 3 and 5,
+[0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) points 1, 4 and 5, [0068](0068-samenhang-checks-en-rollen.md) point 1
+and 3, [0069](0069-agent-merge-niet-kritiek.md) points 1, 2 and 3, [0074](0074-herziene-adr-punten-gemarkeerd.md) points 2 and 4,
+[0077](0077-externe-koppelingen-via-poorten.md) point 8, [0078](0078-leerlus-met-bewijs.md) points 1 and 2,
+[0079](0079-een-padtabel.md) points 3 and 4, [0080](0080-specarchief-en-bouwvorm.md) points 1, 3, 4 and 5 and
 [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) point 3. Threshold: A3 (checks disappear, the owner gets a bypass)
 and A4. Worked out in: [spec](../specs/templateregime.md). Decisions of the owner, 2026-11-11 and 2026-11-12.
 
@@ -57,7 +57,7 @@ agent environment.
    `requiredChecks` from `.claude/decisions.json` (the four that are missing now are added). Only once the owner's token is out of
    the agent environment does the admin role get a bypass for pull requests only, so that the owner can merge a PR of their own on a
    protected path without review; the App is not in it. That bypass also passes a red mandatory check. That
-   departs from R-REPO-02 ("geen bypass") and from R-CI-08 for such a merge. Until then the App opens every PR; a change by the
+   departs from R-REPO-02 ("no bypass") and from R-CI-08 for such a merge. Until then the App opens every PR; a change by the
    owner themselves goes as a commit on a branch of the App, with their approval.
 3. **`CODEOWNERS` from the path table.** First everything gets the owner, then every glob with decision `agent` gets no owner (now
    `/src/`, `/docs/` and `/CHANGELOG.md`), then every glob with a decision other than `agent`. The path table gets rows with decision `eigenaar` for `docs/template/**`
@@ -81,7 +81,7 @@ agent environment.
 9. **Role gate.** The effect check is gone (ADR 0091). Later, in a step of its own, the identity rules of the role gate disappear;
    the role gate then shrinks to the write access per role from the path table. That step and the bypass wait until the
    owner's token is out of the agent environment.
-10. **Order:** the decision PR (#696); build of point 2 and 3 and activation (#697); removal of point 5 (#699, #700);
+10. **Order:** the decision PR (#696); build of points 2 and 3 and activation (#697); removal of point 5 (#699, #700);
     move (#701); the effect check (ADR 0091); after that the identity, the bypass and the rest of point 9.
 
 ## Alternatives

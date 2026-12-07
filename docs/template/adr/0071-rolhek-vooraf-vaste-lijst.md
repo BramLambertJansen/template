@@ -1,4 +1,4 @@
-# 0071 — Role gate in advance only for what the check on effect does not see
+# 0071 — Role gate in advance only for what the effect check does not see
 
 Status: accepted
 Revised: 2026-11-04 (#555): punt 2, zelfladende paden: wat code laadt in de sandbox (`denyWrite`), vooraf een leeslijst
@@ -17,12 +17,12 @@ Changes, in spec rolhek-lezen AC-2 and AC-5, the `--output` ban (from now on on 
 
 ## Context
 
-When this decision was made, a hook checked after every Bash command of a subagent what really changed (the check on effect,
+When this decision was made, a hook checked after every Bash command of a subagent what really changed (the effect check,
 later withdrawn with ADR 0091), and the role gate besides that derived in advance from the shell text which paths a command writes. The plan was to shrink the check
-in advance to what the check on effect cannot see or does not see in time. The largest part of the role gate (gh, git,
+in advance to what the effect check cannot see or does not see in time. The largest part of the role gate (gh, git,
 hidden command words, the read list of the reviewer) guards actions outside the worktree and stayed in any case.
 
-The check on effect was removed afterwards (0091). With that the shrinking itself lapsed: the path check in advance (`writeTargets` in
+The effect check was removed afterwards (0091). With that the shrinking itself lapsed: the path check in advance (`writeTargets` in
 `rails/hooks/lib/shell.mjs` and the path rules in `rolhek.mjs`) is the only thing that stops a write action outside the role before
 the PR, and it stays. Of this decision the fixed list (point 1), the self-loading paths (point 2) and the corpus (point 5) still apply.
 
@@ -47,10 +47,10 @@ the PR, and it stays. Of this decision the fixed list (point 1), the self-loadin
    that way no ref, blob or patch can replace a stub. For the main session it is `ask` if it names a self-loading path;
    otherwise it goes through. The list does not grow with new programs.
 3. *(withdrawn, see 0091 point 3)* The path check in advance stays: `writeTargets` and the path rules have not been removed.
-4. *(withdrawn, see 0091 point 1)* There is no check on effect any more, not for the main session either.
+4. *(withdrawn, see 0091 point 1)* There is no effect check any more, not for the main session either.
 5. **The corpus stays.** Every test case that makes a Bash command on a path be refused, asked, reported or let through is a
    row in one corpus (`test/hooks/rolhek-padcorpus-vooraf.test.ts`); it now tests the decision in advance.
-6. *(withdrawn, see 0091 point 1 and 3)* The shadow mode and the measurement series are gone with the check on effect.
+6. *(withdrawn, see 0091 points 1 and 3)* The shadow mode and the measurement series are gone with the effect check.
 
 ## Alternatives
 
@@ -58,7 +58,7 @@ the PR, and it stays. Of this decision the fixed list (point 1), the self-loadin
   every `checkout`, `pull` or `merge origin/main` that brings such a file along fails halfway. In `.git` git writes itself
   (`fetch`, `push -u`, `lefthook install`). Hence the text rule of point 2; 0082 later did choose this for part
   of the paths; by now `denyWrite` is empty again (0083 point 1, 0091 point 4).
-- **Remove the path check in advance and check afterwards.** The original decision; withdrawn with the check on effect (0091).
+- **Remove the path check in advance and check afterwards.** The original decision; withdrawn with the effect check (0091).
 
 ## Consequences
 

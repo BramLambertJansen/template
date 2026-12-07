@@ -10,7 +10,7 @@ Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in dec
 
 Changes [0071](0071-rolhek-vooraf-vaste-lijst.md) point 3, 4 and
 6, [0083](0083-bewaking-met-minder-wrijving.md) point 2, [0084](0084-sandbox-afscherming-geen-effect.md) (only the
-placeholders for `pr:verify` stay) and [0089](0089-templateregime.md) point 9 and 10. Threshold: A3 (a check is dropped).
+placeholders for `pr:verify` stay) and [0089](0089-templateregime.md) points 9 and 10. Threshold: A3 (a check is dropped).
 Decision of the owner, 2026-11-12.
 
 ## Context
@@ -41,7 +41,7 @@ Since ADR 0089 GitHub requires the review of a code owner on every protected pat
    `.claude/settings.json` and the stub disappears. Until then the role gate refuses every command that
    starts `pnpm rolhek:overnemen`, for every role: that pattern is still outside the sandbox in `.claude/settings.json` and the script
    no longer exists.
-5. ADR 0089 point 9 and 10: the effect check does not wait for the identity of the agent; the identity rules of the role gate and the
+5. ADR 0089 points 9 and 10: the effect check does not wait for the identity of the agent; the identity rules of the role gate and the
    bypass do wait for it.
 
 ## Alternatives
@@ -59,8 +59,8 @@ Since ADR 0089 GitHub requires the review of a code owner on every protected pat
   docs only the review of the diff still sees it (R-WORK-11).
 - The directory `rolhek-effect` in the git directory of an existing checkout no longer has a function; the owner deletes it.
 - R-ROLE-09, R-ROLE-10, R-ROLE-11 and R-REPO-01 follow this ADR; the placeholders are in [spec sandbox-plaatshouders](../specs/sandbox-plaatshouders.md).
-- Acceptance criteria of built specs that name the check on effect as a means are dropped for that part:
+- Acceptance criteria of built specs that name the effect check as a means are dropped for that part:
   `samenhang-checks-rollen` AC-4 (refusal "via de toets op effect"; the refusal beforehand stays), `bewaking-zichtbaar` (the
-  message no longer names the check on effect) and `specarchief-en-bouwvorm` (the archive check afterwards).
+  message no longer names the effect check) and `specarchief-en-bouwvorm` (the archive check afterwards).
 - Three process criteria without a test (`kooi` AC-9, `tests-naar-vermogen` AC-9 and AC-10) are now listed as a known deviation in
   `.kit/baseline.json`: `check-docs` found them by chance via a name in a deleted test file.
