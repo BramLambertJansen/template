@@ -141,7 +141,7 @@ n/a — no external service.
 - `scripts/kit/leerpunt-bewijs.mjs`: no change expected. `plan` already passes on the errors of `bewijsPlan`, and a
   baseline yields no run.
 - Tests (gate): `test/scripts/leerpunt-bewijs.test.ts`. Three rows of leerlus-bewijs/AC-4 (`geen test` with Skill, Padregel and
-  AGENTS.md is correct) become wrong according to ADR 0107, Gevolgen. That is a change under R-TEST-02, with the reason in the PR and
+  AGENTS.md is correct) become wrong according to ADR 0107, Consequences. That is a change under R-TEST-02, with the reason in the PR and
   a `GEWIJZIGD` comment. Further `test/scripts/leerpunt-check.test.ts` and `test/rails/gedragsbaseline.test.ts` (new).
   `test/rails/leerlus-herzien.test.ts` (leerlus-herzien/AC-6) now requires the line `bewijs <testpad>` with the rung
   `<Type|Check|Gouden pad of generator|Skill|Padregel|AGENTS.md>`; the rung becomes `<Type|Check|Gouden pad of generator>`,
@@ -169,7 +169,7 @@ owner sees the block and the green job.
 ## Open questions
 
 - **OV-1** — Does the job refuse a test path or `geen test:` for a text rung? ✅ Decided by the owner (2026-11-22): yes,
-  only `baseline:` or `geen baseline: <reden>` (ADR 0107 Besluit 1 and Gevolgen). AC-5.
+  only `baseline:` or `geen baseline: <reden>` (ADR 0107 Decision 1 and Consequences). AC-5.
 - **OV-1b** — Does `geen baseline: <reden>` require a text path in the diff? ✅ Decided by the owner (2026-11-22): no, only
   a non-empty reason; that way a PR that only removes text can also close (edge case "only removes a rule file").
 - **OV-2** — Does the job also test the six run lines and whether their counts match the evidence line? Point 5 prescribes one

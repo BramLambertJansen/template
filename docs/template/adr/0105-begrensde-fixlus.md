@@ -60,7 +60,7 @@ already counts the rounds.
   the fix loop. Framework §8: R-WORK-11 (blocking resolved, small in the PR list) and R-WORK-20 (attempt = fix round,
   reference to 0105). `.claude/agents/reviewer.md`: per finding `blokkerend` or `klein` according to point 1, plus a mode fix diff with
   `opgelost`/`niet opgelost`. `.claude/agents/developer.md`: the fresh round-3 assignment. `.claude/skills/opleveren/SKILL.md`
-  step 4: fix diff and loop. `docs/operations/review-checklists.md` "Werkwijze".
+  step 4: fix diff and loop. `docs/operations/review-checklists.md` "Way of working".
 - R-DOC-02: two roadmap items. (a) The SubagentStop hook (`rails/hooks/lib/werkstraat.mjs`, `reviewerStop`) requires per
   finding `blokkerend` or `klein`, and in the fix-diff mode per finding `opgelost` or `niet opgelost`. (b) `pnpm meting` says
   "let op" above three review rounds per branch. A hard stop at round 4 cannot be enforced, because the round count is local.

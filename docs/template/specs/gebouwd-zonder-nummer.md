@@ -408,7 +408,7 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
   (AC-19), nieuw merkteken (AC-21), volledig gebouwd met roadmap-id zonder roadmapwijziging (AC-24), dood pad buiten een
   AC-item van een deels gebouwde spec (AC-22); groene: vervallen AC zonder test (AC-5, AC-18), dood pad in een niet-gebouwd
   AC-item (AC-22), oude `gebouwd # #<n>` (AC-17, AC-19).
-- Gates: `pnpm ratchet`, `pnpm check:roadmap`, `pnpm test` en `pnpm gate:fast` groen; "Klaar als" van ADR 0104 via AC-25
+- Gates: `pnpm ratchet`, `pnpm check:roadmap`, `pnpm test` en `pnpm gate:fast` groen; "Done when" van ADR 0104 via AC-25
   en AC-27.
 
 ## Open vragen
