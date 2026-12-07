@@ -4,16 +4,25 @@
 //   a. no Dutch `comment` unit outside the kept list of the fixture,
 //   b. every kept entry still as a Dutch `comment` unit in its file (no stale entry), with a class of the closed set,
 //   c. every AC id the file named at the base (stored in the fixture) still named as a whole word, as the AC coverage
-//      reads it (rails/hooks/lib/ac-dekking.mjs).
+//      reads it (rails/hooks/lib/ac-dekking.mjs). The fixture stores each id split (`{ ns, ac }`) so that, being a file
+//      under `test/`, it never counts as AC coverage itself. Only ids with a namespace are pinned; a bare `AC-n`
+//      without one is not.
+// The shape of the fixture is checked everywhere. The head checks (a, b, c) hold only in the template (`inTemplate`):
+// `src/web` is app code that an app replaces, and the CI job check:new-resource runs this suite in a copy after
+// `pnpm app:init` and `pnpm new:resource`, whose generator writes a Dutch comment into `src/web/copy/ui.ts` (its
+// strings change in phase 6). Outside the template the head checks read no file and report nothing; they are not
+// skipped, so no skipped test shows up in CI.
 // A listed file that no longer exists fails: removing it goes with a fixture change and its reason (D5, R-TEST-02).
 // `awaitingExtractor` lists files of the area whose comments the current extractor does not read (`.css`, `.html`);
 // they are held to (a) as well, which is vacuous until the extractor reads their comments (part A).
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { heelWoord } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { extractUnits } from '../../scripts/kit/check-language.mjs';
 import { isDutch, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
+import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -53,6 +62,7 @@ const units = unsafeCast<(file: string, text: string) => Unit[]>(extractUnits, '
 const dutch = unsafeCast<(text: string, keywords: readonly string[]) => boolean>(isDutch, 'JS module without types');
 const keywordsOf = unsafeCast<(root: string) => string[]>(readParserKeywords, 'JS module without types');
 const wholeWord = unsafeCast<(name: string) => RegExp>(heelWoord, 'JS module without types');
+const templateCheck = unsafeCast<(root: string) => boolean>(inTemplate, 'JS module without types');
 const KEYWORDS: readonly string[] = keywordsOf(ROOT);
 
 const byteOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -84,15 +94,17 @@ const acIdsOf = (file: string): string[] => {
   return isAcIdArray(ids) ? ids.map((id) => `${id.ns}/AC-${String(id.ac)}`) : [];
 };
 
-/** The head text of a listed file; a missing file fails with its name and the rule of D5. */
-function headText(file: string): string {
-  const full = path.join(ROOT, file);
-  expect(
-    existsSync(full),
-    `${file}: listed in the part B fixture but missing; remove it from the fixture with the reason (D5)`,
-  ).toBe(true);
-  return readFileSync(full, 'utf8');
-}
+/** The template gate: an app (after `pnpm app:init`) owns `src/web`, so the head checks hold only in the template. */
+const isTemplate = (root: string): boolean => templateCheck(root);
+
+const missing = (file: string): string =>
+  `${file}: listed in the part B fixture but missing; remove it from the fixture with the reason (D5)`;
+
+/** The head text of a file under `root`, or null when it is missing. */
+const headOf = (root: string, file: string): string | null => {
+  const full = path.join(root, file);
+  return existsSync(full) ? readFileSync(full, 'utf8') : null;
+};
 
 /** The Dutch `comment` units of a file text. */
 const dutchComments = (file: string, text: string): Unit[] =>
@@ -104,6 +116,30 @@ function unkeptDutch(file: string, text: string): string[] {
   return dutchComments(file, text)
     .filter((unit) => !kept.has(unit.text))
     .map((unit) => `${file}:${String(unit.line)}: ${unit.text}`);
+}
+
+/** Check (b) for one file under `root`: its Dutch comments outside the kept list; nothing outside the template. */
+function unkeptIn(root: string, file: string): string[] {
+  if (!isTemplate(root)) return [];
+  const text = headOf(root, file);
+  return text === null ? [missing(file)] : unkeptDutch(file, text);
+}
+
+/** Check (c) under `root`: the kept entries no longer found as a Dutch comment; nothing outside the template. */
+function staleIn(root: string): string[] {
+  if (!isTemplate(root)) return [];
+  return KEPT.filter((entry) => {
+    const text = headOf(root, entry.file);
+    return text === null || !dutchComments(entry.file, text).some((unit) => unit.text === entry.text);
+  }).map((entry) => `${entry.file}: ${entry.text}`);
+}
+
+/** Check (d) for one file under `root`: the AC ids of the base no longer named; nothing outside the template. */
+function lostIn(root: string, file: string): string[] {
+  if (!isTemplate(root)) return [];
+  const text = headOf(root, file);
+  if (text === null) return [missing(file)];
+  return acIdsOf(file).filter((id) => !wholeWord(id).test(text));
 }
 
 describe('english-conversion-comments/AC-7: the part B fixture', () => {
@@ -146,24 +182,32 @@ describe('english-conversion-comments/AC-7: the part B fixture', () => {
 
 describe('english-conversion-comments/AC-7: the head against the part B fixture', () => {
   test.each(FILES)('english-conversion-comments/AC-7: %s has no Dutch comment outside the kept list', (file) => {
-    expect(unkeptDutch(file, headText(file))).toEqual([]);
+    expect(unkeptIn(ROOT, file)).toEqual([]);
   });
 
   test('english-conversion-comments/AC-7: the awaiting files have no Dutch comment the extractor reads', () => {
-    expect(AWAITING.flatMap((file) => unkeptDutch(file, headText(file)))).toEqual([]);
+    expect(AWAITING.flatMap((file) => unkeptIn(ROOT, file))).toEqual([]);
   });
 
   test('english-conversion-comments/AC-7: every kept entry is still a Dutch comment in its file (no stale entry)', () => {
-    const stale = KEPT.filter((entry) => {
-      const texts = dutchComments(entry.file, headText(entry.file)).map((unit) => unit.text);
-      return !texts.includes(entry.text);
-    }).map((entry) => `${entry.file}: ${entry.text}`);
-    expect(stale).toEqual([]);
+    expect(staleIn(ROOT)).toEqual([]);
   });
 
   test.each(Object.keys(AC_IDS))('english-conversion-comments/AC-7: %s still names its AC ids of the base', (file) => {
-    const text = headText(file);
-    const lost = acIdsOf(file).filter((id) => !wholeWord(id).test(text));
-    expect(lost, `${file}: AC ids named at the base but no longer named`).toEqual([]);
+    expect(lostIn(ROOT, file), `${file}: AC ids named at the base but no longer named`).toEqual([]);
+  });
+});
+
+describe('english-conversion-comments/AC-7: not the template', () => {
+  test('english-conversion-comments/AC-7: outside the template the head checks read nothing and report nothing', () => {
+    const app = mkdtempSync(path.join(tmpdir(), 'english-comments-b-'));
+    try {
+      expect(isTemplate(app)).toBe(false);
+      expect([...FILES, ...AWAITING].flatMap((file) => unkeptIn(app, file))).toEqual([]);
+      expect(staleIn(app)).toEqual([]);
+      expect(Object.keys(AC_IDS).flatMap((file) => lostIn(app, file))).toEqual([]);
+    } finally {
+      rmSync(app, { recursive: true, force: true });
+    }
   });
 });
