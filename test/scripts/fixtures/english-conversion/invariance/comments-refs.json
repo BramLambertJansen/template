@@ -1,0 +1,125 @@
+{
+  "$comment": "english-conversion-comments AC-4: a code file and a .sql file whose comments name references. `new` is the translation that keeps every reference (green). A red variant applies `from` -> `to` (first occurrence) to `new`; `line` is the whole expected difference, `contains` the parts a JSDoc difference names.",
+  "code": {
+    "file": "src/core/api/roles.ts",
+    "old": [
+      "/**",
+      " * Leest de rol van de gebruiker volgens spec-x/AC-3 en R-WERK-07 (ADR 0042).",
+      " * Zie `readRole()` in src/core/api/roles.ts en https://example.com/docs/roles; hooguit 20 rijen.",
+      " * @param {string} userId de id van de gebruiker",
+      " * @param {number} [limit] het maximum aantal rijen",
+      " * @returns {Promise<string>} de naam van de rol",
+      " */",
+      "export async function readRole(userId: string, limit = 20): Promise<string> {",
+      "  // Valt terug op de standaardrol (spec-x/AC-4).",
+      "  return limit > 0 ? userId : 'member';",
+      "}"
+    ],
+    "new": [
+      "/**",
+      " * Reads the role of the user according to spec-x/AC-3 and R-WERK-07 (ADR 0042).",
+      " * See `readRole()` in src/core/api/roles.ts and https://example.com/docs/roles; at most 20 rows.",
+      " * @param {string} userId the id of the user",
+      " * @param {number} [limit] the maximum number of rows",
+      " * @returns {Promise<string>} the name of the role",
+      " */",
+      "export async function readRole(userId: string, limit = 20): Promise<string> {",
+      "  // Falls back to the default role (spec-x/AC-4).",
+      "  return limit > 0 ? userId : 'member';",
+      "}"
+    ]
+  },
+  "references": [
+    {
+      "name": "a dropped AC id",
+      "from": "spec-x/AC-3 and ",
+      "to": "",
+      "line": "comment references: ids: -spec-x/AC-3"
+    },
+    {
+      "name": "a changed AC id in a line comment",
+      "from": "(spec-x/AC-4)",
+      "to": "(spec-x/AC-5)",
+      "line": "comment references: ids: -spec-x/AC-4 +spec-x/AC-5"
+    },
+    { "name": "a dropped R-id", "from": " and R-WERK-07", "to": "", "line": "comment references: r-ids: -R-WERK-07" },
+    {
+      "name": "a changed ADR number",
+      "from": "ADR 0042",
+      "to": "ADR 0043",
+      "line": "comment references: ids: -ADR 0042 +ADR 0043"
+    },
+    {
+      "name": "a dropped path",
+      "from": " in src/core/api/roles.ts",
+      "to": "",
+      "line": "comment references: paths: -src/core/api/roles.ts"
+    },
+    {
+      "name": "a dropped URL",
+      "from": " and https://example.com/docs/roles",
+      "to": "",
+      "line": "comment references: urls: -https://example.com/docs/roles"
+    },
+    {
+      "name": "a changed code span",
+      "from": "`readRole()`",
+      "to": "`readRoles()`",
+      "line": "comment references: code spans: -readRole() +readRoles()"
+    },
+    {
+      "name": "a number written as a word",
+      "from": "at most 20 rows",
+      "to": "at most twenty rows",
+      "line": "comment references: numbers: -20"
+    }
+  ],
+  "jsdoc": [
+    {
+      "name": "a changed @param type",
+      "from": "@param {string} userId",
+      "to": "@param {String} userId",
+      "contains": ["{string}", "{String}"]
+    },
+    {
+      "name": "a changed @param name",
+      "from": "@param {string} userId",
+      "to": "@param {string} id",
+      "contains": ["userId"]
+    },
+    {
+      "name": "a changed @returns type",
+      "from": "@returns {Promise<string>}",
+      "to": "@returns {Promise<String>}",
+      "contains": ["{Promise<string>}", "{Promise<String>}"]
+    },
+    { "name": "a renamed tag", "from": "@returns {", "to": "@return {", "contains": ["@returns", "@return"] },
+    {
+      "name": "two @param tags swapped",
+      "from": " * @param {string} userId the id of the user\n * @param {number} [limit] the maximum number of rows",
+      "to": " * @param {number} [limit] the maximum number of rows\n * @param {string} userId the id of the user",
+      "contains": ["@param"]
+    },
+    {
+      "name": "a dropped @param tag",
+      "from": " * @param {number} [limit] the maximum number of rows\n",
+      "to": "",
+      "contains": ["[limit]"]
+    }
+  ],
+  "sql": {
+    "file": "db/tests/roles.test.sql",
+    "old": ["-- Controleert spec-x/AC-3 en R-WERK-07: zie db/tests/roles.test.sql.", "select plan(1);"],
+    "new": ["-- Checks spec-x/AC-3 and R-WERK-07: see db/tests/roles.test.sql.", "select plan(1);"]
+  },
+  "sqlReferences": [
+    {
+      "name": "a dropped AC id",
+      "from": "spec-x/AC-3 and ",
+      "to": "",
+      "line": "comment references: ids: -spec-x/AC-3"
+    },
+    { "name": "a dropped R-id", "from": " and R-WERK-07", "to": "", "line": "comment references: r-ids: -R-WERK-07" }
+  ],
+  "prefix": { "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "both" }
+}

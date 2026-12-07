@@ -10,6 +10,7 @@ import {
   gitOut,
   languageJson,
   loadCheckLanguage,
+  loadDetector,
   loadLexer,
   makeRepo,
   recordingReader,
@@ -367,6 +368,179 @@ describe('english-conversion-tools/AC-24: the shadow runner reads only the chang
     const run = runCli(repo);
     expect(run.output).toContain('check:language: no base, run against origin/main');
     expect(run.status).not.toBe(0);
+  });
+});
+
+// Part A of docs/template/specs/english-conversion-comments.md: comment units for `.sql`, the `#` files, `.css` and
+// `.html` (AC-5, AC-29; "Check rules" rules 6 and 7). Dutch samples in fixtures/english-conversion/language/comment-samples.json.
+interface CommentSamples {
+  dutchHash: string;
+  englishHash: string;
+  dutchSql: string;
+  englishSql: string;
+  dutchCss: string;
+  englishCss: string;
+  dutchHtml: string;
+  englishHtml: string;
+}
+const commentSamples = unsafeCast<CommentSamples>(languageJson('comment-samples.json'), 'fixture shape');
+const hitOf = (dir: string, n: number): string => `${dir}: +${String(n)} (Dutch units in changed files)`;
+const lines = (...items: string[]): string => `${items.join('\n')}\n`;
+const workflow = (comment: string): string => lines(comment, 'name: check', 'on: push');
+const pgtap = (comment: string): string => lines('select plan(1);', comment, "select ok(true, 'rows');");
+
+/** Every file type of rules 6 and 7 with a sample holding two comment blocks, on lines 1 and 4. */
+const COMMENT_FILES: [string, string][] = [
+  ['db/tests/a.sql', lines('-- one', '-- one more', 'select 1;', '-- two')],
+  ['.github/workflows/ci.yml', lines('# one', '# one more', 'name: ci', '# two')],
+  ['compose.yaml', lines('# one', '# one more', 'services: {}', '# two')],
+  ['scripts/a.sh', lines('# one', '# one more', 'echo hi', '# two')],
+  ['mise.toml', lines('# one', '# one more', '[tools]', '# two')],
+  ['db/docker/Dockerfile', lines('# one', '# one more', 'FROM x', '# two')],
+  ['db/docker/postgresql.conf', lines('# one', '# one more', 'a = 1', '# two')],
+  ['.gitignore', lines('# one', '# one more', 'dist/', '# two')],
+  ['.gitattributes', lines('# one', '# one more', '*.sh text', '# two')],
+  ['.dockerignore', lines('# one', '# one more', 'dist', '# two')],
+  ['.prettierignore', lines('# one', '# one more', 'dist', '# two')],
+  ['.editorconfig', lines('; one', '; one more', 'root = true', '# two')],
+  ['.env.example', lines('# one', '# one more', 'PORT=1', '# two')],
+  ['.git-blame-ignore-revs', lines('# one', '# one more', '0123456789abcdef0123456789abcdef01234567', '# two')],
+  ['src/web/styles/a.css', lines('/* one', '   one more */', 'a { b: c; }', '/* two */')],
+  ['src/web/index.html', lines('<!-- one', '     one more -->', '<p>x</p>', '<!-- two -->')],
+];
+
+describe('english-conversion-comments/AC-5: comment units for .sql and the `#` files', () => {
+  test('english-conversion-comments/AC-5: the Dutch samples are Dutch and their translations English (precondition)', async () => {
+    const { isDutch, isEnglish } = await loadDetector();
+    const { dutchHash, dutchSql, dutchCss, dutchHtml, englishHash, englishSql, englishCss, englishHtml } =
+      commentSamples;
+    for (const dutch of [dutchHash, dutchSql, dutchCss, dutchHtml]) expect(isDutch(dutch, []), dutch).toBe(true);
+    for (const english of [englishHash, englishSql, englishCss, englishHtml])
+      expect(isEnglish(english, []), english).toBe(true);
+  });
+
+  test.each(COMMENT_FILES)(
+    'english-conversion-comments/AC-5: %s yields one comment unit per comment block',
+    async (file, source) => {
+      const mod = await loadCheckLanguage();
+      const units = mod.extractUnits(file, source).filter((unit) => unit.kind === 'comment');
+      expect(
+        units.map((unit) => unit.line),
+        JSON.stringify(units),
+      ).toEqual([1, 4]);
+      expect(units[0]?.text).toContain('one more');
+      expect(units[1]?.text.trim()).toBe('two');
+    },
+  );
+
+  test('english-conversion-comments/AC-5: a .sql file keeps its string units next to its comment units', async () => {
+    const mod = await loadCheckLanguage();
+    const units = mod.extractUnits('db/tests/a.sql', lines("select 'abc';", '-- note'));
+    expect(units.filter((unit) => unit.kind !== 'path').map((unit) => `${unit.kind}:${unit.text.trim()}`)).toEqual([
+      'string:abc',
+      'comment:note',
+    ]);
+  });
+
+  test('english-conversion-comments/AC-5: perDirectory reads a .yml file and counts its Dutch comment', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({
+      gates: null,
+      base: {},
+      head: { write: { '.github/workflows/ci.yml': workflow(commentSamples.dutchHash) } },
+    });
+    expect(mod.perDirectory(repo)['.github/workflows']).toBe(1);
+  });
+
+  test('english-conversion-comments/AC-5: a branch that changes no comment reports no directory', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({
+      base: {
+        '.github/workflows/ci.yml': workflow(commentSamples.dutchHash),
+        'db/tests/a.sql': pgtap(commentSamples.dutchSql),
+      },
+      head: {
+        write: {
+          '.github/workflows/ci.yml': workflow(commentSamples.dutchHash).replace('on: push', 'on: pull_request'),
+        },
+      },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [] });
+  });
+
+  test('english-conversion-comments/AC-5: a changed .yml file that gains a Dutch comment raises its directory by 1', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({
+      base: { '.github/workflows/ci.yml': workflow(commentSamples.englishHash) },
+      head: {
+        write: { '.github/workflows/ci.yml': `${commentSamples.dutchHash}\n${workflow(commentSamples.englishHash)}` },
+      },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('.github/workflows', 1)] });
+  });
+
+  test('english-conversion-comments/AC-5: a changed .sql file that gains a Dutch comment raises its directory by 1', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({
+      base: { 'db/tests/a.sql': pgtap(commentSamples.englishSql) },
+      head: { write: { 'db/tests/a.sql': `${commentSamples.dutchSql}\n${pgtap(commentSamples.englishSql)}` } },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('db/tests', 1)] });
+  });
+
+  test('english-conversion-comments/AC-5: a translated Dutch comment lowers its directory and is not reported', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({
+      base: {
+        '.github/workflows/ci.yml': workflow(commentSamples.dutchHash),
+        'db/tests/a.sql': pgtap(commentSamples.dutchSql),
+      },
+      head: {
+        write: {
+          '.github/workflows/ci.yml': workflow(commentSamples.englishHash),
+          'db/tests/a.sql': pgtap(commentSamples.englishSql),
+        },
+      },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [] });
+    const before = mod.perDirectory(repo, { ref: 'refs/remotes/origin/main' });
+    const after = mod.perDirectory(repo, { ref: 'HEAD' });
+    expect(before).toMatchObject({ '.github/workflows': 1, 'db/tests': 1 });
+    expect(after['.github/workflows'] ?? 0).toBe(0);
+    expect(after['db/tests'] ?? 0).toBe(0);
+  });
+});
+
+describe('english-conversion-comments/AC-29: comment units for .css and .html', () => {
+  test('english-conversion-comments/AC-29: a .css and an .html file yield one comment unit per comment', async () => {
+    const mod = await loadCheckLanguage();
+    const css = lines('/* one */', 'a { content: "/* not */"; }', '/* two */');
+    const html = lines('<!-- one -->', '<script>', '  // two', '</script>', '<style>/* three */</style>');
+    const commentLines = (file: string, source: string): number[] =>
+      mod.extractUnits(file, source).flatMap((unit) => (unit.kind === 'comment' ? [unit.line] : []));
+    expect(commentLines('src/web/styles/a.css', css)).toEqual([1, 3]);
+    expect(commentLines('src/web/index.html', html)).toEqual([1, 3, 5]);
+  });
+
+  test('english-conversion-comments/AC-29: a Dutch comment added to a .css file raises its directory', async () => {
+    const mod = await loadCheckLanguage();
+    const rule = ':root { --accent: #0a7; }';
+    const repo = makeRepo({
+      base: { 'src/web/styles/theme.css': lines(commentSamples.englishCss, rule) },
+      head: { write: { 'src/web/styles/theme.css': lines(commentSamples.englishCss, commentSamples.dutchCss, rule) } },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('src/web', 1)] });
+  });
+
+  test('english-conversion-comments/AC-29: a Dutch comment added to an .html file raises its directory', async () => {
+    const mod = await loadCheckLanguage();
+    const repo = makeRepo({
+      base: { 'src/web/index.html': lines(commentSamples.englishHtml, '<p>x</p>') },
+      head: {
+        write: { 'src/web/index.html': lines(commentSamples.englishHtml, commentSamples.dutchHtml, '<p>x</p>') },
+      },
+    });
+    expect(await mod.checkLanguage(repo)).toEqual({ treffers: [hitOf('src/web', 1)] });
   });
 });
 

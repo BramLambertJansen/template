@@ -104,3 +104,60 @@ describe('english-conversion-tools/AC-10: A4 directive position and JSX whitespa
     expect(await tokens('<p>\n  Hello\n  world\n</p>;', '<p>\n    Hello\n    world\n</p>;', 'src/a.tsx')).toEqual([]);
   });
 });
+
+// Part A of docs/template/specs/english-conversion-comments.md: more directives (AC-3, "Check rules" rule 3) and the
+// eslint reason (AC-28, D14). API pinned in the header of test/scripts/invariance-kit.ts; samples in
+// fixtures/english-conversion/invariance/directives.json.
+interface DirectivePair extends Pair {
+  ac: string;
+  prefix?: string;
+  contains?: string[];
+}
+interface DirectiveFixture {
+  red: DirectivePair[];
+  green: DirectivePair[];
+}
+const directives = unsafeCast<DirectiveFixture>(fixture('directives.json'), 'fixture file shape is fixed');
+
+function directiveCases(ac: string): void {
+  test.each(directives.green.filter((pair) => pair.ac === ac))(
+    `english-conversion-comments/${ac}: $name is green`,
+    async ({ old, new: next, file }) => {
+      const checks = await loadChecks();
+      expect(checks.tokenCompare(text(old), text(next), { file: file ?? 'src/a.ts' })).toEqual([]);
+    },
+  );
+
+  test.each(directives.red.filter((pair) => pair.ac === ac))(
+    `english-conversion-comments/${ac}: $name is red`,
+    async ({ old, new: next, file, prefix, contains }) => {
+      const checks = await loadChecks();
+      const differences = checks.tokenCompare(text(old), text(next), { file: file ?? 'src/a.ts' });
+      const matching = differences.filter((line) => line.startsWith(prefix ?? ''));
+      expect(matching.length, `differences: ${JSON.stringify(differences)}`).toBeGreaterThan(0);
+      for (const part of contains ?? [])
+        expect(
+          matching.some((line) => line.includes(part)),
+          `a difference names ${part}`,
+        ).toBe(true);
+    },
+  );
+}
+
+describe('english-conversion-comments/AC-3: A4 directives in code', () => {
+  directiveCases('AC-3');
+
+  test('english-conversion-comments/AC-3: a changed directive has the shape `directive changed: "<old>" -> "<new>"`', async () => {
+    const checks = await loadChecks();
+    const differences = checks.tokenCompare(
+      '// @vitest-environment jsdom\nexport {};\n',
+      '// @vitest-environment node\nexport {};\n',
+      { file: 'src/web/a.test.ts' },
+    );
+    expect(differences.some((line) => /^directive changed: ".*jsdom.*" -> ".*node.*"$/.test(line))).toBe(true);
+  });
+});
+
+describe('english-conversion-comments/AC-28: the reason of an eslint directive is free, its rule list is not', () => {
+  directiveCases('AC-28');
+});
