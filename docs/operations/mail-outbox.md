@@ -1,74 +1,74 @@
-# Mail-outbox: uitnodigingen vinden en herstellen
+# Mail outbox: finding and repairing invitations
 
-Runbook bij ADR 0050 punt 4 en de spec [mail-outbox](../template/specs/mail-outbox.md). Uitnodigen en opnieuw uitnodigen zetten in
-de transactie van de admin alleen `{kind, user_id}` in `app.mail_outbox` (`app.enqueue_mail`, `src/api/routes/accounts.ts`). De
-taak `core.mail` (nummer 3, `src/core/api/jobs/mail-job.ts`) draait elke 5 s (`MAIL_JOBS_INTERVAL_SECONDS`), claimt per ronde
-hooguit 10 rijen, elk met een eigen lease van 5 min, maakt pas bij verzenden de link (`sendCoreMail`,
-`src/core/api/auth/core-mail.ts`) en markeert de uitkomst. In de rij staat nooit een adres, link, token of tekst van de
-mailserver; de log van de taak ook niet.
+Runbook for ADR 0050 point 4 and the spec [mail-outbox](../template/specs/mail-outbox.md). Inviting and inviting again put, in
+the admin's transaction, only `{kind, user_id}` into `app.mail_outbox` (`app.enqueue_mail`, `src/api/routes/accounts.ts`). The
+job `core.mail` (number 3, `src/core/api/jobs/mail-job.ts`) runs every 5 s (`MAIL_JOBS_INTERVAL_SECONDS`), claims per round
+at most 10 rows, each with its own lease of 5 min, creates the link only when sending (`sendCoreMail`,
+`src/core/api/auth/core-mail.ts`) and marks the outcome. The row never holds an address, link, token or text of the
+mail server; neither does the job's log.
 
-## Een mislukte uitnodiging vinden
+## Finding a failed invitation
 
-De accountlijst toont bij een uitgenodigd account "Uitgenodigd · mail mislukt" als de laatste uitnodiging definitief mislukt is,
-en "Uitgenodigd · mail in de wachtrij" zolang hij nog in de rij staat (spec mail-outbox, deel C). De lijst leest de kolom
-`invitation` van `app.accounts` (`queued`, `sent`, `failed`) en toont die als `uitnodiging` (`wachtrij`, `verstuurd`, `mislukt`);
-bij `verstuurd` of geen rij staat alleen "Uitgenodigd". De lijst ververst niet vanzelf.
+For an invited account the account list shows "Uitgenodigd · mail mislukt" if the last invitation has failed for good,
+and "Uitgenodigd · mail in de wachtrij" as long as it is still in the queue (spec mail-outbox, part C). The list reads the column
+`invitation` of `app.accounts` (`queued`, `sent`, `failed`) and shows it as `uitnodiging` (`wachtrij`, `verstuurd`, `mislukt`);
+with `verstuurd` or no row it shows only "Uitgenodigd". The list does not refresh by itself.
 
-In de database (als eigenaar van de migraties) staat de oorzaak in `last_error` van de nieuwste `core.invitation`-rij van de
-gebruiker: `select attempts, send_after, sent_at, failed_at, last_error from app.mail_outbox where user_id = '<id>' order by
+In the database (as the owner of the migrations) the cause is in `last_error` of the user's newest `core.invitation` row:
+`select attempts, send_after, sent_at, failed_at, last_error from app.mail_outbox where user_id = '<id>' order by
 created_at desc limit 1`.
 
-De log van de taak geeft per mislukte verzending één JSON-regel met alleen de code, bijvoorbeeld
-`{"job":"core.mail","outcome":"mail_failed","error":"SMTP_ERROR"}`, en `"outcome":"lease_lost"` als een trage poging zijn lease
-kwijt was (een nieuwere poging bepaalt dan de uitkomst).
+The job's log gives one JSON line per failed send with only the code, for example
+`{"job":"core.mail","outcome":"mail_failed","error":"SMTP_ERROR"}`, and `"outcome":"lease_lost"` if a slow attempt had lost its lease
+(a newer attempt then decides the outcome).
 
-## Wat de eindcodes betekenen
+## What the final codes mean
 
-- `SMTP_ERROR`: de mailserver weigerde de mail of was onbereikbaar. Er is niets aangekomen. Na 5 pogingen staat de rij op
-  mislukt; herstel de mailserver en nodig daarna opnieuw uit.
-- `INTERNAL_ERROR`: de laatste poging had geen uitkomst (de lease verliep of de taak stopte tussen verzenden en markeren), dus de
-  mail kan wel zijn aangekomen; of de worker liep tegen een onverwachte fout aan (bijvoorbeeld de database), en dan ging er geen
-  mail. Welke van de twee het was, is aan de rij niet te zien. Laat daarom eerst de mailbox van de gebruiker nakijken of de
-  uitnodiging toch ontvangen is; pas als hij er niet is, opnieuw uitnodigen.
-- `ALREADY_ACTIVE`: het account heeft intussen een wachtwoord (een eerdere link is gebruikt). Er ging geen mail; niets te doen.
-- `NOT_FOUND`: het account bestaat niet meer. Er ging geen mail; niets te doen.
+- `SMTP_ERROR`: the mail server refused the mail or was unreachable. Nothing arrived. After 5 attempts the row is set to
+  failed; repair the mail server and then invite again.
+- `INTERNAL_ERROR`: the last attempt had no outcome (the lease expired or the job stopped between sending and marking), so the
+  mail may still have arrived; or the worker hit an unexpected error (for example the database), and then no
+  mail went out. Which of the two it was cannot be seen from the row. So first have the user's mailbox checked whether the
+  invitation was received after all; only if it is not there, invite again.
+- `ALREADY_ACTIVE`: the account has a password by now (an earlier link was used). No mail went out; nothing to do.
+- `NOT_FOUND`: the account no longer exists. No mail went out; nothing to do.
 
-## Herstellen
+## Repair
 
-Kies in de accountlijst in het actiemenu van de rij "Opnieuw uitnodigen". Dat maakt de vorige link direct ongeldig en zet een
-nieuwe rij in de outbox; staat er nog een wachtende rij (ook een in backoff), dan gaat die bij de volgende ronde, zonder tweede
-rij. De mail gaat binnen enkele seconden.
+In the account list, choose "Opnieuw uitnodigen" in the action menu of the row. That invalidates the previous link at once and puts a
+new row in the outbox; if a waiting row is still there (also one in backoff), that one goes in the next round, without a second
+row. The mail goes out within a few seconds.
 
-## SMTP-storing
+## SMTP outage
 
-Is de mailserver onbereikbaar, dan slaagt uitnodigen gewoon (de route schrijft alleen de rij). De taak probeert elke rij opnieuw
-na 1, 5, 15 en 60 minuten (`MAIL_BACKOFF_SECONDS`), in totaal 5 pogingen (`MAIL_MAX_ATTEMPTS`); daarna staat de rij op mislukt
-met `SMTP_ERROR`. Is SMTP binnen die pogingen hersteld, dan gaat de mail vanzelf bij de volgende poging; daarna is opnieuw
-uitnodigen nodig.
+If the mail server is unreachable, inviting still succeeds (the route only writes the row). The job retries each row
+after 1, 5, 15 and 60 minutes (`MAIL_BACKOFF_SECONDS`), 5 attempts in total (`MAIL_MAX_ATTEMPTS`); after that the row is set to failed
+with `SMTP_ERROR`. If SMTP is repaired within those attempts, the mail goes out by itself at the next attempt; after that, inviting
+again is needed.
 
-## Stoppen met een hangende SMTP-verbinding
+## Stopping with a hanging SMTP connection
 
-De SMTP-verbinding heeft geen timeouts (besluit OV-12, `src/core/api/mail/smtp.ts`). Hangt een verzending, dan wacht `stop()`
-van de runner op die ronde (tegelijk met de drain van lopende requests) en worden de pools pas daarna gesloten. Wachten en
-sluiten vallen samen binnen één deadline van `SHUTDOWN_TIMEOUT_MS` (`src/core/api/http/serve.ts`): op de deadline sluiten de
-pools toch en de hangende verzending rolt terug als het proces eindigt; stopt het proces daarna niet, dan stopt de host het hard. Dat is veilig: de geclaimde rij is niet gemarkeerd, de lease verloopt en een volgende ronde (op deze of een
-andere instantie) verstuurt de mail opnieuw (at-least-once, hieronder).
+The SMTP connection has no timeouts (decision OV-12, `src/core/api/mail/smtp.ts`). If a send hangs, `stop()`
+of the runner waits for that round (together with the drain of running requests) and the pools are closed only after that. Waiting and
+closing fall together within one deadline of `SHUTDOWN_TIMEOUT_MS` (`src/core/api/http/serve.ts`): at the deadline the
+pools close anyway and the hanging send rolls back when the process ends; if the process does not stop after that, the host stops it hard. That is safe: the claimed row is not marked, the lease expires and a next round (on this or
+another instance) sends the mail again (at-least-once, below).
 
-## At-least-once: een mail kan twee keer gaan
+## At-least-once: a mail can go out twice
 
-De outbox verstuurt at-least-once: stopt de taak tussen verzenden en markeren, of duurt een verzending langer dan de lease, dan
-kan dezelfde uitnodiging twee keer gaan. Elke verzending maakt een nieuwe link en wist de oude, dus alleen de nieuwste link
-werkt; een oudere geeft "link ongeldig" (`INVITATION_INVALID`). Vraagt een gebruiker naar een link die niet werkt: de nieuwste
-mail gebruiken, of opnieuw uitnodigen. Per rij gaan er hooguit 5 verzendingen uit.
+The outbox sends at-least-once: if the job stops between sending and marking, or a send takes longer than the lease, the
+same invitation can go out twice. Each send creates a new link and clears the old one, so only the newest link
+works; an older one gives "link ongeldig" (`INVITATION_INVALID`). If a user asks about a link that does not work: use the newest
+mail, or invite again. At most 5 sends go out per row.
 
-## Opruimen
+## Cleanup
 
-Rijen ouder dan 30 dagen ruimt `core.purge` op (`app.retention`); de status in de lijst valt dan terug op "Uitgenodigd".
+`core.purge` purges rows older than 30 days (`app.retention`); the status in the list then falls back to "Uitgenodigd".
 
-## Resetlinks
+## Reset links
 
-"Link sturen" bij een actief account gaat ook via de outbox (`core.password_reset`, spec mail-outbox, deel D;
-`src/api/routes/accounts.ts`, `src/core/api/auth/core-mail.ts`). Een resetlink die niet aankomt staat niet in de accountlijst
-(de kolom `invitation` leest alleen `core.invitation`); zoek de rij met `kind = 'core.password_reset'` in `app.mail_outbox`.
-`NOT_FOUND` betekent hier ook dat het account intussen niet meer actief is (geblokkeerd, gedeactiveerd of weer uitgenodigd).
-Herstel: opnieuw een resetlink sturen (actiemenu, "Link sturen"); dat maakt de vorige link ongeldig.
+"Link sturen" for an active account also goes through the outbox (`core.password_reset`, spec mail-outbox, part D;
+`src/api/routes/accounts.ts`, `src/core/api/auth/core-mail.ts`). A reset link that does not arrive is not shown in the account list
+(the column `invitation` reads only `core.invitation`); find the row with `kind = 'core.password_reset'` in `app.mail_outbox`.
+`NOT_FOUND` here also means that the account is no longer active by now (blocked, deactivated or invited again).
+Repair: send a reset link again (action menu, "Link sturen"); that invalidates the previous link.

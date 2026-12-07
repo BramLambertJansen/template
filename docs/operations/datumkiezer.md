@@ -1,10 +1,10 @@
-# Datumkiezer in verschillende browsers
+# Date picker across browsers
 
-`src/core/web/ui/date-input.tsx` gebruikt een native datumveld met een `YYYY-MM-DD`-waarde.
-Als de browser `showPicker` ondersteunt, kan de extra kalenderknop die openen en blijft de dubbele native indicator verborgen.
-Ontbreekt die mogelijkheid, dan blijft de native bediening zichtbaar en wordt geen extra knop getoond. Weigert de browser
-de aanroep alsnog, dan herstelt het component de native bediening. Er is geen browser- of apparaatherkenning.
+`src/core/web/ui/date-input.tsx` uses a native date field with a `YYYY-MM-DD` value.
+If the browser supports `showPicker`, the extra calendar button can open it and the duplicate native indicator stays hidden.
+Without that capability, the native control stays visible and no extra button is shown. If the browser
+still refuses the call, the component restores the native control. There is no browser or device detection.
 
-`date-input-fallback.test.tsx` bewijst ontbrekende en geweigerde mogelijkheden; de bestaande component- en formuliertests
-bewaken waarde, grenzen, ref, focus, readonly/disabled en de knop wanneer die beschikbaar is. DOM-tests bewijzen niet hoe
-elke browser zijn eigen kalender tekent; daarvoor blijft de echte UI-runner van toepassing.
+`date-input-fallback.test.tsx` proves missing and refused capabilities; the existing component and form tests
+guard value, bounds, ref, focus, readonly/disabled and the button when it is available. DOM tests do not prove how
+each browser draws its own calendar; for that the real UI runner still applies.

@@ -211,7 +211,7 @@ Against the fake partner; "no call" means that its counter stays 0.
     `UPSTREAM_TIMEOUT` (504); never text, status or body of the partner in the response; in the log only the HTTP status, never
     text or body (0077)"
 - `docs/gouden-pad.md`, "Transaction boundary in the spec": one sentence that the client refuses in the `withUser` of a route or via `guardWithUser`, and in `afterCommit`.
-- `docs/roadmap.md` ST-15: do not tick off; from "Eisen uit het regelboek" go error codes, fake partner and the ban for `withUser`
+- `docs/roadmap.md` ST-15: do not tick off; from "Rulebook requirements" go error codes, fake partner and the ban for `withUser`
   and `afterCommit` (R-DOC-10); the lint rules against network outside the client and `withJob` stay.
 - ST-03: the runner wraps `withJob` the same way and passes its run ID as `requestId`.
 - Not affected: `check:migrations`, `check:secdef`, policies, `test/security/resources.ts`, permission tests.
