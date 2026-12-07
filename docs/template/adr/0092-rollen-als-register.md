@@ -1,56 +1,58 @@
-# 0092 — Rollen als register van de app
+# 0092 — Roles as a registry of the app
 
-Status: geaccepteerd
+Status: accepted
 
-Wijzigt [0040](0040-template-app-en-grens-core-app.md) punt 10 en 11 (rollen zijn een uitbreidingspunt),
-[0043](0043-accounts-uitnodigen-mfa-en-beheer.md) punt 13, 15 en 16 (dev-login, blokkeren en de telbare beheerder hangen aan
-`beheer`) en [0052](0052-accountstatus-en-laatste-login.md) punt 6 (één definitie van de laatste beheerder). Drempel: A1
-(nieuw contract tussen core en app), A2 (rollenmodel, migratie op bestaande rijen) en A4. Besluiten van de eigenaar,
-2026-11-06 en 2026-11-14. Uitwerking: [spec](../specs/rollenregister.md).
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
+Changes [0040](0040-template-app-en-grens-core-app.md) points 10 and 11 (roles are an extension point),
+[0043](0043-accounts-uitnodigen-mfa-en-beheer.md) points 13, 15 and 16 (dev login, blocking and the countable administrator depend on
+`beheer`) and [0052](0052-accountstatus-en-laatste-login.md) point 6 (one definition of the last administrator). Threshold: A1
+(new contract between core and app), A2 (role model, migration on existing rows) and A4. Decisions of the owner,
+2026-11-06 and 2026-11-14. Worked out in: [spec](../specs/rollenregister.md).
 
 ## Context
 
-`user` en `admin` stonden vast in core (`ROLES` in `src/core/shared/can.ts`, de seed-accounts, de testkit) en in SQL (de tekst
-`'admin'` in functies en een CHECK op `public.user_roles.role`). Het regelboek zei bij een nieuwe rol "pas core aan"
-(R-ARCH-03), maar `check-core` verbiedt een app om `src/core` te wijzigen. Een app met een derde rol liep dus vast. De
-definitie van de laatste beheerder stond op drie plekken.
+`user` and `admin` were fixed in core (`ROLES` in `src/core/shared/can.ts`, the seed accounts, the test kit) and in SQL (the text
+`'admin'` in functions and a CHECK on `public.user_roles.role`). The rulebook said for a new role "pas core aan" (adjust core)
+(R-ARCH-03), but `check-core` forbids an app to change `src/core`. An app with a third role was therefore stuck. The
+definition of the last administrator was in three places.
 
-## Besluit
+## Decision
 
-1. **De app registreert zijn rollen.** `defineRoles` in core, `src/shared/roles.ts` in de app. Per rol de vlag `beheer`. Core
-   krijgt het register als argument (`definePermissions(roles, …)`, `createApp({ roles })`, `createDevLogin`) en kent zelf
-   geen rolnamen meer.
-2. **`user` en `admin` zijn vaste basisrollen**; een app voegt rollen toe en kan die weer weghalen. Het noodcommando
-   `pnpm admin:create` en de seed hangen aan `admin`.
-3. **`beheer` bepaalt, niet de naam.** Elke permissie van een beheerrol eist een MFA-sessie, in `can()`, in de login-policy
-   en in `app.is_mfa_admin()`. Accountbeheer blijft achter `app.is_mfa_admin()`: geeft de permissietabel het aan een rol
-   zonder `beheer`, dan weigert de database.
-4. **De database kent dezelfde rollen.** Tabel `app.roles`; `public.user_roles.role` verwijst ernaar in plaats van een CHECK.
-   Een rol komt erin en gaat eruit via `app.register_role` en `app.unregister_role`, alleen in een migratie. Een CHECK houdt
-   `admin` op `beheer` en `user` zonder.
-5. **Eén definitie van de laatste beheerder:** `app.has_counted_beheer()` (beheerrol, credential-account, niet geblokkeerd of
-   gedeactiveerd), altijd geëvalueerd ná de advisory lock. Degraderen, blokkeren, deactiveren en de vlag `beheer` van een rol
-   afhalen gebruiken haar.
-6. **Twee bronnen, bewaakt door een test.** Register en `app.roles` kunnen uiteenlopen; elke laag weigert op haar eigen bron
-   en `test:db` faalt bij een verschil. Geen controle bij het opstarten.
+1. **The app registers its roles.** `defineRoles` in core, `src/shared/roles.ts` in the app. Per role the flag `beheer`. Core
+   gets the registry as an argument (`definePermissions(roles, …)`, `createApp({ roles })`, `createDevLogin`) and itself
+   no longer knows any role names.
+2. **`user` and `admin` are fixed base roles**; an app adds roles and can remove them again. The emergency command
+   `pnpm admin:create` and the seed depend on `admin`.
+3. **`beheer` decides, not the name.** Every permission of an admin role requires an MFA session, in `can()`, in the login policy
+   and in `app.is_mfa_admin()`. Account management stays behind `app.is_mfa_admin()`: if the permission table grants it to a role
+   without `beheer`, the database refuses.
+4. **The database knows the same roles.** Table `app.roles`; `public.user_roles.role` references it instead of a CHECK.
+   A role goes in and out via `app.register_role` and `app.unregister_role`, only in a migration. A CHECK keeps
+   `admin` on `beheer` and `user` without.
+5. **One definition of the last administrator:** `app.has_counted_beheer()` (admin role, credential account, not blocked or
+   deactivated), always evaluated after the advisory lock. Demoting, blocking, deactivating and removing the flag `beheer` from a role
+   use it.
+6. **Two sources, guarded by a test.** Registry and `app.roles` can diverge; each layer refuses on its own source
+   and `test:db` fails on a difference. No check at startup.
 
-## Alternatieven
+## Alternatives
 
-- **Rollen alleen in de database, core leest ze bij opstart:** de typen van `can()` en de permissietabel zijn dan pas bij het
-  draaien bekend, en een tikfout in een rolnaam wordt geen typefout.
-- **Vrije rollen, ook zonder `admin`:** vraagt een ander noodcommando en een weg om de laatste beheerrol te bewaken; meer
-  ontwerp dan een app nu nodig heeft.
-- **Een opstartcontrole op verschil tussen register en database:** vangt ook een fout in de uitrolvolgorde, maar vraagt een
-  extra export uit `src/core/api/db` (R-LAYER-06); een verschil sluit dicht, dus de test volstaat.
-- **`app.is_mfa_admin()` hernoemen:** raakt elke policy en pgTAP-test die de naam gebruikt, zonder ander gedrag. "Admin" in
-  die naam betekent voortaan beheerrol.
+- **Roles only in the database, core reads them at startup:** the types of `can()` and the permission table are then only known at
+  run time, and a typo in a role name does not become a type error.
+- **Free roles, also without `admin`:** requires a different emergency command and a way to guard the last admin role; more
+  design than an app needs now.
+- **A startup check on a difference between registry and database:** also catches an error in the rollout order, but requires an
+  extra export from `src/core/api/db` (R-LAYER-06); a difference fails closed, so the test suffices.
+- **Renaming `app.is_mfa_admin()`:** affects every policy and pgTAP test that uses the name, without different behaviour. "Admin" in
+  that name from now on means admin role.
 
-## Gevolgen
+## Consequences
 
-- Staat `beheer` alleen in de database aan, dan telt die rol als beheerder en kan de laatste beheerder volgens het register
-  weg. Dat kost beschikbaarheid, geen toegang; `pnpm admin:create` is de nooduitgang.
-- Een bestaande app past bij de template-update de bestanden aan die `ROLES` of `Role` uit core haalden; de lijst staat in
-  `CHANGELOG.md`. Een app met een eigen CHECK op de rol krijgt in de migratie de melding welke rol eerst geregistreerd moet
-  worden.
-- Een rolwijziging krijgt geen eigen auditregel: ze kan alleen via een gereviewde migratie.
-- R-ARCH-02, R-ARCH-03, R-AUTH-03, R-AUTH-07 en R-DB-15 volgen dit ADR; het gouden pad staat in `docs/gouden-pad.md`.
+- If `beheer` is on only in the database, that role counts as administrator and the last administrator according to the registry can
+  be removed. That costs availability, not access; `pnpm admin:create` is the emergency exit.
+- An existing app, at the template update, adjusts the files that took `ROLES` or `Role` from core; the list is in
+  `CHANGELOG.md`. An app with its own CHECK on the role gets, in the migration, the message which role must be registered
+  first.
+- A role change gets no audit line of its own: it can only happen via a reviewed migration.
+- R-ARCH-02, R-ARCH-03, R-AUTH-03, R-AUTH-07 and R-DB-15 follow this ADR; the golden path is in `docs/gouden-pad.md`.

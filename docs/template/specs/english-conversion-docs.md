@@ -331,9 +331,9 @@ Deel C to E — ADRs
   `^Revised: \d{4}-\d{2}-\d{2}: translated to English \(ADR 0116, phase 4\); no change in decision$`, every revision
   line of the base is still there with its text byte for byte behind `Revised:`, no line starts with `Herzien:`, its
   title keeps `# NNNN — `, and it has a verbatim file; the test is red on the Dutch base of each listed ADR. Test:
-  `test/docs/english-docs-adr-c.test.ts` (new)
+  `test/docs/english-docs-adr-c.test.ts`
 - **english-conversion-docs/AC-5** — The same as AC-4 for the file list of deel D. Test:
-  `test/docs/english-docs-adr-d.test.ts` (new)
+  `test/docs/english-docs-adr-d.test.ts`
 - **english-conversion-docs/AC-6** — The same as AC-4 for the file list of deel E, except an ADR the test names as
   already English at the part's base (ADR 0116, D11): it gets no translated line, and its four revision lines of
   `main` at this spec keep their text byte for byte, each with the label `Revised:`. Test:
@@ -369,7 +369,7 @@ Deel F to N — specs
 - **english-conversion-docs/AC-15** — The same as AC-7 for the file list of deel N, `template-repo/AC-5` keeps the
   withdrawal form as `— Withdrawn by ADR 0095 … Was: `, and the `templateregime` AC-1, AC-6, AC-7 and AC-14 blocks
   still pin ADR 0093 with English key words (`withdrawn`, `content check`). Test:
-  `test/docs/english-docs-specs-n.test.ts` (new), `test/scripts/pr-merge-samenvoegen.test.ts`
+  `test/docs/english-docs-specs-n.test.ts`, `test/scripts/pr-merge-samenvoegen.test.ts`
 
 Deel O to W — the other docs
 

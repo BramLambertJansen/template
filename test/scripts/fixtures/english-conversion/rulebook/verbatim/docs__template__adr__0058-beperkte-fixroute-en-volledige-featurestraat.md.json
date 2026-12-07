@@ -1,0 +1,6 @@
+{
+  "units": [
+    "Revised: 2026-10-30 (#385): in punt 6 vervalt \"broncodemandaat\" ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)). Revised: 2026-11-12 (#703): punt 2, in de volledige route schrijft de developer buiten risicowerk de tests eerst; architect in de template op verzoek (ADR 0090 punt 1 en 3) Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git Revised: 2026-12-01: punt 3 en Aanleiding, een aparte tester alleen bij risicowerk; anders schrijft de developer de falende regressietest (besluit B3 van de eigenaar in de review van 2026-12-01, ADR 0090 punt 3) Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision",
+    "0058 beperkte fixroute en volledige featurestraat"
+  ]
+}

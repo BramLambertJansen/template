@@ -1,84 +1,85 @@
-# 0078 — Leerlus met bewijs: sluitbewijs, issue-check en het kanaal zoals het werkt
+# 0078 — Learning loop with evidence: closing evidence, issue check and the channel as it works
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-05 (#543): gewijzigd door [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) punt 1, 2, 3 en 8 (trede Schrappen of vereenvoudigen met meting als sluitbewijs, onderbouwing in de issue-check, eigen bak in de voorsortering)
-Herzien: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 1, de job `leerpunt-bewijs` blijft; dat `pnpm pr:merge` de beschrijving leest, vervalt als grens; punt 2, "niet agent-mergebaar" bij `geen test:` wordt een afspraak (de eigenaar merget), geen check meer
-Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-11-20: punt 4, een tweede uitzondering op "MCP alleen lezend": de hoofdsessie opent in de cloud een PR met
+Revised: 2026-11-05 (#543): gewijzigd door [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) punt 1, 2, 3 en 8 (trede Schrappen of vereenvoudigen met meting als sluitbewijs, onderbouwing in de issue-check, eigen bak in de voorsortering)
+Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 1, de job `leerpunt-bewijs` blijft; dat `pnpm pr:merge` de beschrijving leest, vervalt als grens; punt 2, "niet agent-mergebaar" bij `geen test:` wordt een afspraak (de eigenaar merget), geen check meer
+Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-20: punt 4, een tweede uitzondering op "MCP alleen lezend": de hoofdsessie opent in de cloud een PR met
 `mcp__github__create_pull_request`, omdat `gh pr create` daar niet werkt (eigenaar; spec
 [cloud-pr-route](../specs/cloud-pr-route.md))
-Herzien: 2026-11-22: punt 4, "in de cloud draait geen rolhek" klopte niet: spec cloud-netwerkvorm (F9–F12) toont dat het
+Revised: 2026-11-22: punt 4, "in de cloud draait geen rolhek" klopte niet: spec cloud-netwerkvorm (F9–F12) toont dat het
 rolhek ook in een cloudsessie weigert; spec cloud-pr-route (uitslag stap 0, rij 6) wees er al op
-Herzien: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) punt 5–7, in punt 2: bij Skill, Padregel en AGENTS.md wordt het bewijs "baseline: zonder <a>/3, met 3/3 (<model>)" of "geen baseline: <reden>"; "geen test:" blijft voor een integratie- of e2e-test
-Herzien: 2026-11-23: gewijzigd door [0101](0101-leerpunt-bijwerken-en-sluiten.md) punt 1, 2, 5 en 6, in punt 4 en 5: de hoofdsessie mag een leerpunt ook bijwerken (comment, titel, body; labels alleen via MCP in de cloud) en sluiten als duplicaat met `duplicaat van #<nr>`, die de issue-check als bewijs erkent
-Herzien: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 3 en 5: de hoofdsessie mag een leerpunt ook sluiten als completed met een comment `opgelost: <verwijzing>` naar bewijs op main
+Revised: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) punt 5–7, in punt 2: bij Skill, Padregel en AGENTS.md wordt het bewijs "baseline: zonder <a>/3, met 3/3 (<model>)" of "geen baseline: <reden>"; "geen test:" blijft voor een integratie- of e2e-test
+Revised: 2026-11-23: gewijzigd door [0101](0101-leerpunt-bijwerken-en-sluiten.md) punt 1, 2, 5 en 6, in punt 4 en 5: de hoofdsessie mag een leerpunt ook bijwerken (comment, titel, body; labels alleen via MCP in de cloud) en sluiten als duplicaat met `duplicaat van #<nr>`, die de issue-check als bewijs erkent
+Revised: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 3 en 5: de hoofdsessie mag een leerpunt ook sluiten als completed met een comment `opgelost: <verwijzing>` naar bewijs op main
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0059](0059-leerlus-van-app-naar-template.md) punt 1, 3, 4 en 7; vult R-SEC-09 aan met een uitzondering voor MCP (sinds de herziening van 2026-11-20 twee).
-Drempel: A3 (een nieuwe workflow met schrijfrecht op issues; een uitzondering op "MCP alleen lezend") en A4 (een
-geaccepteerd ADR wijzigt). Uitwerking: [spec leerlus-bewijs](../specs/leerlus-bewijs.md). Aanleiding: de herbeoordeling van de
-leerlus van 4 november 2026 (thread "Zelflerend systeem opnieuw beoordelen"), met de keuzes V1, V2, V5 en "openbaar is prima" van
-de eigenaar.
+Changes [0059](0059-leerlus-van-app-naar-template.md) points 1, 3, 4 and 7; adds to R-SEC-09 an exception for MCP (since the revision of 2026-11-20 two).
+Threshold: A3 (a new workflow with write access to issues; an exception to "MCP read-only") and A4 (an
+accepted ADR changes). Worked out in: [spec leerlus-bewijs](../specs/leerlus-bewijs.md). Trigger: the reassessment of the
+learning loop of 4 November 2026 (thread "Zelflerend systeem opnieuw beoordelen"), with the choices V1, V2, V5 and "public is fine" of
+the owner.
 
 ## Context
 
-De leerlus loopt snel: 40 leerpunten sinds 27 oktober, 34 dicht, mediaan 0,9 dag tot sluiten. Toch bewijst hij niet dat een les
-blijft hangen. ADR 0059 punt 4 eist dat een check begint met een fixture die op de oude code faalt, maar niets toetst dat bij het
-sluiten; fixes van leerpunten leverden zelf nieuwe leerpunten op (#424 en daarna #432, #411 en daarna #444).
+The learning loop runs fast: 40 lessons since 27 October, 34 closed, median 0.9 day to closing. Still it does not prove that a lesson
+sticks. ADR 0059 point 4 demands that a check starts with a fixture that fails on the old code, but nothing checks that at
+closing; fixes of lessons themselves produced new lessons (#424 and then #432, #411 and then #444).
 
-Ook het kanaal is een afspraak. Het rolhek beperkt `gh issue create`, maar 12 leerpunten kwamen via de Claude GitHub-app (MCP)
-en 4 via Codex, waar geen rolhek draait. In een cloudsessie is MCP de enige schrijfweg. Vier issues missen het sjabloon, en de
-keuzelijsten bevatten vrije tekst. De praktijk wijkt verder af van 0059: 29 van de 40 leerpunten komen uit de template zelf,
-agents sluiten opgeloste leerpunten (akkoord eigenaar 3 november 2026), en "opgepakt" via een roadmap-item telt er 6 van 34.
+The channel is a convention too. The role gate restricts `gh issue create`, but 12 lessons came through the Claude GitHub app (MCP)
+and 4 through Codex, where no role gate runs. In a cloud session MCP is the only write path. Four issues lack the template, and the
+choice lists contain free text. Practice deviates further from 0059: 29 of the 40 lessons come from the template itself,
+agents close resolved lessons (approval of the owner 3 November 2026), and "picked up" through a roadmap item counts 6 of 34.
 
-## Besluit
+## Decision
 
-1. **Sluitbewijs.** Een PR die een leerpunt sluit (elk sluitwoord of elke koppeling die GitHub kent, naar een issue
-   met label `leerpunt`) heeft in de beschrijving een sectie `## Leerpunt` met per issue de trede op de ladder en het bewijs:
-   een testbestand dat de PR toevoegt of wijzigt. Een verplichte CI-job draait dat testbestand tegen de code van de basis
-   (alleen het testbestand komt uit de PR) en eist een gefaalde assertie, en tegen de head en eist groen; een laadfout op de
-   basis telt niet als bewijs. Bij trede Type is het bewijs een typetest die op de basis niet compileert. Zo is "de check
-   begint met een fixture die op de oude code faalt" toetsbaar. De job staat in een eigen workflow onder `pull_request`, niet onder
-   `pull_request_target`: code uit de PR draait nooit met het token of de geheimen van de basis. Het script komt van main.
-2. **Uitzonderingen op het sluitbewijs.** Voor de treden Skill, Padregel en `AGENTS.md`, en voor een integratie- of e2e-test die
-   de job niet kan draaien, mag het bewijs `geen test: <reden>` zijn. Dan merget de eigenaar en toetst hij de reden
-   (afspraak). Een leerpunt dat zonder code achterhaald is, sluit met een comment
-   `achterhaald: <reden>` van iemand met schrijfrecht op de repo, niet via een PR.
-3. **Issue-check.** Een workflow op `issues` (opened, edited, labeled, closed, reopened) en `issue_comment` toetst elk issue met label `leerpunt`:
-   de koppen en volgorde van `.github/ISSUE_TEMPLATE/leerpunt.yml`, verplichte velden niet leeg, en de keuzelijsten `Soort` en
-   `Voorstel voor de plek` met een waarde uit het sjabloon. Bij een fout zet hij het label `leerpunt-onvolledig` met één comment
-   die de fouten noemt, en haalt hij het weg zodra het issue klopt. Bij sluiten zonder gemergde PR met sluitbewijs en zonder
-   comment `achterhaald: <reden>` zet hij het label `leerpunt-zonder-bewijs`. De workflow krijgt alleen `issues: write`; hij
-   sluit, heropent of bewerkt geen issues.
-4. **Wie indient, en hoe.** Leerpunten komen uit elke sessie, in een app of in de template zelf. De hoofdsessie dient in via
-   `gh issue create` (rolhek R-ROLE-07 ongewijzigd) of, waar `gh` niet kan schrijven (cloud), via de MCP-tool voor issues, alleen
-   om een issue aan te maken, alleen naar de template-repo en met label `leerpunt`. Dat is een van twee uitzonderingen op
-   "MCP alleen lezend" (R-SEC-09, R-ROLE-12); de andere is een PR van de eigen werkbranch openen in de cloud met
-   `mcp__github__create_pull_request` (spec `cloud-pr-route`). Elke andere MCP-schrijfactie blijft verboden. De issue-check uit punt 3 toetst de
-   inhoud van leerpunt-issues, niet wat de tool verder doet. In Claude Code vraagt het rolhek op beide MCP-tools (ask);
-   het rolhek draait ook in een cloudsessie (spec cloud-netwerkvorm, F9–F12), al is de MCP-regel daar niet apart gemeten. Een
-   doorlaat vraagt een eigen besluit met tabeltest. Subagents dienen niets in (ongewijzigd).
-5. **Wie verwerkt.** De eigenaar triageert en bepaalt de volgorde, ook via de wekelijkse voorsortering. Een agent mag een
-   leerpunt oppakken waartoe de eigenaar opdracht gaf, en mag het sluiten met sluitbewijs (punt 1) of als achterhaald (punt 2).
-   Een roadmap-item met `aanleiding: #nnn` is alleen nodig voor werk dat de roadmap toch al vraagt; het is niet langer de maat
-   voor "opgepakt".
-6. **Meten.** "Opgepakt" is: gesloten met sluitbewijs of als achterhaald. Herhalingen blijven `eerder: #nnn`.
-7. **Openbaar.** De template-repo is openbaar, en leerpunten zijn dat ook, ook over gaten in het rolhek. Het rolhek is een
-   vangnet tegen agentfouten, geen geheim; een tweede, privé kanaal maakt de lus zwaarder zonder echte winst.
-8. **De voorsortering staat in de repo.** De prompt van de wekelijkse routine wordt een bestand in `docs/operations/`; de
-   routine verwijst ernaar. Wat niet in de repo staat, bestaat niet (AGENTS.md).
+1. **Closing evidence.** A PR that closes a lesson (any closing keyword or any link GitHub knows, to an issue
+   with label `leerpunt`) has in its description a section `## Leerpunt` with per issue the step on the ladder and the evidence:
+   a test file that the PR adds or changes. A mandatory CI job runs that test file against the code of the base
+   (only the test file comes from the PR) and demands a failed assertion, and against the head and demands green; a load error on the
+   base does not count as evidence. At step Type the evidence is a type test that does not compile on the base. That makes "the check
+   starts with a fixture that fails on the old code" testable. The job sits in its own workflow under `pull_request`, not under
+   `pull_request_target`: code from the PR never runs with the token or the secrets of the base. The script comes from main.
+2. **Exceptions to the closing evidence.** For the steps Skill, Padregel and `AGENTS.md`, and for an integration or e2e test that
+   the job cannot run, the evidence may be `geen test: <reden>`. Then the owner merges and checks the reason
+   (convention). A lesson that is outdated without code closes with a comment
+   `achterhaald: <reden>` from someone with write access to the repo, not through a PR.
+3. **Issue check.** A workflow on `issues` (opened, edited, labeled, closed, reopened) and `issue_comment` tests every issue with label `leerpunt`:
+   the headings and order of `.github/ISSUE_TEMPLATE/leerpunt.yml`, mandatory fields not empty, and the choice lists `Soort` and
+   `Voorstel voor de plek` with a value from the template. On an error it sets the label `leerpunt-onvolledig` with one comment
+   that names the errors, and removes it as soon as the issue is right. On closing without a merged PR with closing evidence and without a
+   comment `achterhaald: <reden>` it sets the label `leerpunt-zonder-bewijs`. The workflow gets only `issues: write`; it
+   does not close, reopen or edit issues.
+4. **Who files, and how.** Lessons come from every session, in an app or in the template itself. The main session files through
+   `gh issue create` (role gate R-ROLE-07 unchanged) or, where `gh` cannot write (cloud), through the MCP tool for issues, only
+   to create an issue, only to the template repo and with label `leerpunt`. That is one of two exceptions to
+   "MCP read-only" (R-SEC-09, R-ROLE-12); the other is opening a PR from the own work branch in the cloud with
+   `mcp__github__create_pull_request` (spec `cloud-pr-route`). Every other MCP write action stays forbidden. The issue check from point 3 tests the
+   content of lesson issues, not what the tool does otherwise. In Claude Code the role gate asks on both MCP tools (ask);
+   the role gate also runs in a cloud session (spec cloud-netwerkvorm, F9–F12), although the MCP rule has not been measured separately there. A
+   pass-through demands its own decision with a table test. Subagents file nothing (unchanged).
+5. **Who processes.** The owner triages and sets the order, also through the weekly pre-sorting. An agent may
+   pick up a lesson the owner gave an assignment for, and may close it with closing evidence (point 1) or as outdated (point 2).
+   A roadmap item with `aanleiding: #nnn` is only needed for work the roadmap asks for anyway; it is no longer the measure
+   for "picked up".
+6. **Measuring.** "Picked up" is: closed with closing evidence or as outdated. Repeats stay `eerder: #nnn`.
+7. **Public.** The template repo is public, and lessons are too, also about gaps in the role gate. The role gate is a
+   safety net against agent errors, not a secret; a second, private channel makes the loop heavier without real gain.
+8. **The pre-sorting lives in the repo.** The prompt of the weekly routine becomes a file in `docs/operations/`; the
+   routine refers to it. What is not in the repo does not exist (AGENTS.md).
 
-## Alternatieven
+## Alternatives
 
-- **Alleen de reviewer laat bewijzen dat de test op oude code faalt.** Afgewezen: hangt van één oog af; precies dat liet #432
-  en #444 door.
-- **Het rolhek uitbreiden naar MCP en Codex.** Afgewezen: werkt per runtime en niet in de cloud; een check op GitHub geldt voor
-  elke maker (R-DOC-09: afdwingen in CI, niet in de hook).
-- **De workflow sluit of heropent zelf.** Afgewezen: dat is triage, en die blijft bij de eigenaar.
-- **Leerpunten over railgaten via een privé security advisory.** Afgewezen door de eigenaar (4 november 2026), zie punt 7.
+- **Only the reviewer has it proven that the test fails on old code.** Rejected: depends on one eye; exactly that let #432
+  and #444 through.
+- **Extending the role gate to MCP and Codex.** Rejected: works per runtime and not in the cloud; a check on GitHub applies to
+  every maker (R-DOC-09: enforce in CI, not in the hook).
+- **The workflow closes or reopens by itself.** Rejected: that is triage, and that stays with the owner.
+- **Lessons about rail gaps through a private security advisory.** Rejected by the owner (4 November 2026), see point 7.
 
-## Gevolgen
+## Consequences
 
-- Een fix voor een leerpunt kost één extra korte CI-job (één testbestand, twee keer). Een PR zonder leerpunt merkt niets.
-- De GitHub App heeft geen `workflows`-recht (R-SEC-09); de workflows zet of keurt de eigenaar.
-- Bestaande gesloten leerpunten worden niet opnieuw beoordeeld; de check geldt vanaf de bouw.
+- A fix for a lesson costs one extra short CI job (one test file, two times). A PR without a lesson notices nothing.
+- The GitHub App has no `workflows` permission (R-SEC-09); the owner sets or approves the workflows.
+- Existing closed lessons are not reassessed; the check applies from the build onwards.

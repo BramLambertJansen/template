@@ -147,7 +147,7 @@ n.v.t. — no external service.
 - Docs: `docs/operations/agent-doorloop.md` (CI-uitslag per deel lezen), `docs/operations/testuitvoering.md`, `CHANGELOG.md`.
 - Revision 2026-12-03 and its withdrawal the same day: `.github/workflows/ci.yml`, `playwright.config.ts`,
   `compose.yaml`, `scripts/runner.sh`, the tests `test/rails/ci-in-delen.test.ts`, `test/rails/gate-slow-ci.test.ts` and
-  `test/scripts/runner.test.ts` are back as before the revision; ADR 0076 point 4, point 6 and Gevolgen;
+  `test/scripts/runner.test.ts` are back as before the revision; ADR 0076 point 4, point 6 and Consequences;
   `docs/operations/testuitvoering.md`; changelog fragments.
 
 ## Buiten scope

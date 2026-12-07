@@ -1,68 +1,69 @@
-# 0070 — Meting die stuurt: verschil met de basis, echt leespad, herijken met trigger
+# 0070 — Metrics that steer: difference with the base, real reading path, recalibrating with a trigger
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0064](0064-leesbudget-per-laag.md) punt 1 (de drempel staat erbij, "let op" komt alleen uit het verschil met
-de basis) en [0065](0065-grenzen-als-meting.md) punt 2 en 4 (wanneer "let op" komt); de rest van beide blijft gelden.
+Changes [0064](0064-leesbudget-per-laag.md) point 1 (the threshold is shown alongside, "let op" comes only from the difference with
+the base) and [0065](0065-grenzen-als-meting.md) points 2 and 4 (when "let op" comes); the rest of both still applies.
 
 ## Context
 
-De review van main op 2 november 2026 vond drie zwaktes in de meting (L5–L7). Een meting stuurt alleen als ze afgaat
-wanneer er iets verandert, meet wat een agent echt leest, en op het afgesproken moment draait.
+The review of main on 2 November 2026 found three weaknesses in the metrics (L5–L7). Metrics only steer if they fire
+when something changes, measure what an agent really reads, and run at the agreed moment.
 
-- **L5, meldingen die altijd afgaan.** `pnpm leespad` meldt bij elke run "let op: N erboven", ook waar 0065 de
-  streefwaarde zelf onhaalbaar noemt. In `pnpm meting --trend` volstaat elke stijging, ook van 0,1. De meldingen van de
-  ratchet staan niet eens in een groene CI-log: `gate:fast` toont alleen de uitvoer van rode gates.
-- **L6, leespad meet een vaste lijst.** Verplichte leesacties tellen niet mee: de `feiten.mjs`-aanroepen die agents en
-  skills voorschrijven (de skill `spec` injecteert ze zelfs in de context) en de padregels in `.claude/rules/`, die
-  Claude Code laadt zodra een agent in dat pad leest. De uitvoer van `feiten.mjs specs`, `adr` en `fase` groeit met elke
-  spec, ADR en open roadmap-item. Dat botst met R-DOC-09.
-- **L7, herijken heeft geen trigger.** R-DOC-08 legt het herijken bij het afsluiten van een roadmap-fase, maar niets
-  roept het daar aan. 0065 noemde dezelfde zwakte bij "per release".
+- **L5, notices that always fire.** `pnpm leespad` reports "let op: N erboven" on every run, even where 0065 calls the
+  target value itself unattainable. In `pnpm meting --trend` any rise suffices, even of 0.1. The notices of the
+  ratchet are not even in a green CI log: `gate:fast` only shows the output of red gates.
+- **L6, the reading path measures a fixed list.** Mandatory read actions do not count: the `feiten.mjs` calls that agents and
+  skills prescribe (the skill `spec` even injects them into the context) and the path rules in `.claude/rules/`, which
+  Claude Code loads as soon as an agent reads in that path. The output of `feiten.mjs specs`, `adr` and `fase` grows with every
+  spec, ADR and open roadmap item. That clashes with R-DOC-09.
+- **L7, recalibrating has no trigger.** R-DOC-08 puts recalibrating at the closing of a roadmap phase, but nothing
+  invokes it there. 0065 named the same weakness for "per release".
 
-## Besluit
+## Decision
 
-1. **"Let op" alleen bij verschil met de basis.** De basis is de merge-base met `origin/main`, zoals bij
-   `check:roadmap`, gemeten met de huidige scripts op de bestanden van de basis (`git show`, zonder worktree);
-   feiten-secties die uit code komen, meten aan beide kanten de werkmap en vallen weg in het verschil. Een
-   scenario meldt alleen bij minstens 1 KB groei; een soort alleen als een eenheid nieuw boven de streefwaarde komt of
-   erboven minstens 1 KB groeit. Streefdoel en drempel staan erbij, zonder "let op". *Waarom:* een melding die bij elke run afgaat,
-   wordt genegeerd; een verschil met de basis zegt iets over deze PR. Het leespad ligt al ver boven het streefdoel en
-   telt nu feiten-uitvoer, dus zonder minimale stap meldde elke nieuwe spec weer. Dezelfde code op beide bomen
-   vergelijkt appels met appels; een worktree zou zonder `node_modules` niets meten.
-2. **De trend meldt alleen een echte stap.** Minstens 0,5 en, bij een vorig gemiddelde boven 0, minstens 25 % hoger,
-   op afgeronde waarden. *Waarom:* één extra bevinding over tien PR's is 0,1; absoluut en relatief samen negeren ruis bij
-   kleine én grote gemiddelden.
-3. **Meldingen staan op de PR.** `ratchet` en `leespad` schrijven zelf naar de samenvatting van de CI-job, ook als die
-   rood is; `opleveren` zet de "let op"-regels in de PR-beschrijving. Geen PR-comment. *Waarom:* de eigenaar leest de PR,
-   niet de log; een comment zou de workflow schrijfrecht op PR's geven.
-4. **Het leespad telt wat een agent verplicht leest.** De `feiten.mjs`-aanroepen komen uit de bestanden van het scenario
-   zelf (injecties en de stap "Begin met de feiten"), zodat een nieuwe aanroep vanzelf meetelt; voor `nieuwe-feature`
-   tellen de padregels van een app-feature mee. Wat met de repo groeit, krijgt een plafond: `specs` toont open specs,
-   `adr` de voorgestelde en de tien geaccepteerde met het hoogste nummer, `fase` alles onder "Nu" en vijf onder "Volgende", elk met
-   een telling en `--alle` (voor `adr` dus niet langer alleen voor historie). Een groeitest bewijst het plafond.
-   *Waarom:* de meting onderschatte juist het deel dat groeit; een plafond maakt R-DOC-09 waar in plaats van een wens.
-5. **Herijken krijgt een trigger.** `check:roadmap` ziet dat een PR een fase sluit (op de basis een open item onder "Nu"
-   of "Volgende" met die fase, daarna geen) en eist dan een regel `Herijking fase <n>:` met datum, leespad in KB en trend
-   in `docs/roadmap-archief.md`. *Waarom:* proza in de DoD werd overgeslagen (0065); een check maakt het herijken
-   onvermijdelijk. Een verplichte fase op elk nieuw item zou vaker triggeren, maar weegt niet op tegen een trigger die
-   een paar keer per levensduur afgaat. Bestaande items zonder fase, en `doorlopend`, tellen niet; dat accepteren we tot ze worden herschreven.
+1. **"Let op" only on a difference with the base.** The base is the merge base with `origin/main`, as with
+   `check:roadmap`, measured with the current scripts on the files of the base (`git show`, without a worktree);
+   facts sections that come from code measure the worktree on both sides and drop out in the difference. A
+   scenario reports only at a growth of at least 1 KB; a kind only if a unit newly comes above the target value or
+   grows by at least 1 KB above it. Target and threshold are shown alongside, without "let op". *Why:* a notice that fires on every run
+   is ignored; a difference with the base says something about this PR. The reading path is already far above the target and
+   now counts facts output, so without a minimum step every new spec reported again. The same code on both trees
+   compares like with like; a worktree without `node_modules` would measure nothing.
+2. **The trend reports only a real step.** At least 0.5 and, with a previous average above 0, at least 25 % higher,
+   on rounded values. *Why:* one extra finding over ten PRs is 0.1; absolute and relative together ignore noise for
+   small and large averages alike.
+3. **Notices are on the PR.** `ratchet` and `leespad` write to the summary of the CI job themselves, even if it is
+   red; `opleveren` puts the "let op" lines in the PR description. No PR comment. *Why:* the owner reads the PR,
+   not the log; a comment would give the workflow write access to PRs.
+4. **The reading path counts what an agent must read.** The `feiten.mjs` calls come from the files of the scenario
+   itself (injections and the step "Begin met de feiten"), so that a new call counts automatically; for `nieuwe-feature`
+   the path rules of an app feature count too. What grows with the repo gets a ceiling: `specs` shows open specs,
+   `adr` the proposed ones and the ten accepted ones with the highest number, `fase` everything under "Now" and five under "Next", each with
+   a count and `--alle` (for `adr` therefore no longer only for history). A growth test proves the ceiling.
+   *Why:* the metrics underestimated exactly the part that grows; a ceiling makes R-DOC-09 true instead of a wish.
+5. **Recalibrating gets a trigger.** `check:roadmap` sees that a PR closes a phase (on the base an open item under "Now"
+   or "Next" with that phase, afterwards none) and then demands a line `Herijking fase <n>:` with date, reading path in KB and trend
+   in `docs/roadmap-archief.md`. *Why:* prose in the DoD was skipped (0065); a check makes recalibrating
+   unavoidable. A mandatory phase on every new item would trigger more often, but does not outweigh a trigger that
+   fires a few times per lifetime. Existing items without a phase, and `doorlopend`, do not count; we accept that until they are rewritten.
 
-## Alternatieven
+## Alternatives
 
-- **Streefwaarden verhogen tot er niets meer boven zit:** het alarm zwijgt, ook bij echte groei. Verworpen.
-- **Vergelijken met de kop van `main`:** wat intussen op main landde, telt dan als groei van deze PR. Verworpen.
-- **Een PR-comment door CI:** het zichtbaarst, maar de workflow krijgt schrijfrecht. Verworpen.
-- **Feiten-aanroepen per scenario met de hand opsommen:** raakt uit de pas met de agentbestanden. Verworpen.
-- **Padregels niet meetellen omdat de runtime ze laadt:** precies het deel dat een agent niet kan overslaan. Verworpen.
-- **Herijken via een stap in `docs/dod.md`:** proza zonder check werd al overgeslagen (0065). Verworpen.
+- **Raise target values until nothing is above them any more:** the alarm goes quiet, even at real growth. Rejected.
+- **Compare with the head of `main`:** what landed on main in the meantime then counts as growth of this PR. Rejected.
+- **A PR comment by CI:** the most visible, but the workflow gets write access. Rejected.
+- **List facts calls per scenario by hand:** gets out of step with the agent files. Rejected.
+- **Do not count path rules because the runtime loads them:** exactly the part an agent cannot skip. Rejected.
+- **Recalibrating via a step in `docs/dod.md`:** prose without a check was already skipped (0065). Rejected.
 
-## Gevolgen
+## Consequences
 
-- Een melding betekent weer iets en staat op de PR.
-- Het gemeten leespad voor `nieuwe-feature` stijgt fors (feiten-uitvoer en padregels tellen mee). `lichte-fix` telt geen
-  padregels; dat is een bekende ondertelling.
-- Wie een gebouwde spec, een oudere ADR of een later roadmap-item zoekt, gebruikt `--alle` of de map.
-- Een PR die de laatste open taak van een fase afvinkt of parkeert, bevat ook de herijking.
+- A notice means something again and is on the PR.
+- The measured reading path for `nieuwe-feature` rises sharply (facts output and path rules count). `lichte-fix` counts no
+  path rules; that is a known undercount.
+- Whoever looks for a built spec, an older ADR or a later roadmap item uses `--alle` or the folder.
+- A PR that ticks off or parks the last open task of a phase also contains the recalibration.

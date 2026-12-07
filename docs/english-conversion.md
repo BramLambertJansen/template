@@ -241,8 +241,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
       (`test/rails/changelog-behoud.test.ts`).
 - [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
       (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
-- [ ] Deel C: ADRs `0039` to `0063`.
-- [ ] Deel D: ADRs `0064` to `0092`.
+- [x] Deel C: ADRs `0039` to `0063` (`test/docs/english-docs-adr-c.test.ts`).
+- [x] Deel D: ADRs `0064` to `0092` (`test/docs/english-docs-adr-d.test.ts`).
 - [ ] Deel E: ADRs from `0093` to the end.
 - [ ] Deel F: specs `ac-toets.md` to `app-padtabel.md`.
 - [ ] Deel G: specs `app-thema.md` to `ci-log.md`.
@@ -252,7 +252,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md`.
 - [ ] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
 - [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
-- [ ] Deel N: specs from `template-release.md` to the end.
+- [x] Deel N: specs from `template-release.md` to the end (`test/docs/english-docs-specs-n.test.ts`).
 - [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
 - [x] Deel P: the other `docs/operations/*.md` (`test/docs/english-docs-operations-p.test.ts`).
 - [x] Deel Q: UI docs (`test/docs/english-docs-ui.test.ts`).

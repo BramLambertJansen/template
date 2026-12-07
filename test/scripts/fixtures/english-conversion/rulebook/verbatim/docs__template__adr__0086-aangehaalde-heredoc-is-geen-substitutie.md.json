@@ -1,0 +1,6 @@
+{
+  "units": [
+    "Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg) Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision",
+    "0086 aangehaalde heredoc is geen substitutie"
+  ]
+}
