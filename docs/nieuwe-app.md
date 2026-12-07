@@ -559,7 +559,7 @@ Later in the app the same thing is called `pnpm app:init`. The script (`scripts/
 | `docs/nieuwe-app.md` | Nothing — leave it in place. Removing it gives a conflict on every template update |
 | `CHANGELOG.md` | Rewritten: the file belongs to the app. Heading, `## [Unreleased]` and one line: `- Gestart vanaf template v<versie> (<sha>).` The version comes from `src/core/shared/template-version.ts`; if that file is missing, the script stops |
 | `docs/template-changelog.md` | Nothing — leave it in place. It holds the changes of the template; a template update keeps it up to date |
-| `docs/app.md` | Rewritten: the file belongs to the app. The stub of the template becomes the skeleton with the heading `# <App-naam>` and the headings "Wat de app is", "Provider en host", "Rollen", "Begrippen" and "Eigen commando's en valkuilen" (`scripts/kit/app-init.mjs`, `appAgentregels()`); see "Eigen agentinstructies van de app" under the reference |
+| `docs/app.md` | Rewritten: the file belongs to the app. The stub of the template becomes the skeleton with the heading `# <App-naam>` and the headings "Wat de app is", "Provider en host", "Rollen", "Begrippen" and "Eigen commando's en valkuilen" (`scripts/kit/app-init.mjs`, `appAgentregels()`); see "The app's own agent instructions" under the reference |
 | `.claude/gates.json` | Remove the line `"onderhoud": { "repository": "<template.repository>" },`: maintenance mode (ADR 0045) belongs to the template repo; the script refuses if that line can no longer be found. The line `"template": { "repository": … }` stays: from it the role gate (lesson target), `check-core` and `check:migrations` read which repo the template is (spec template-repo); without that key the script stops. Only if the owner is not `bramlambertjansen` (`--owner`): `goedkeurders` becomes `["<login>"]` or `["<org>/<team>"]` |
 | `.github/CODEOWNERS` | Only with `--owner`: regenerated from the path table for the handle from `goedkeurders` (`scripts/kit/codeowners.mjs`); the script refuses without a path table or `goedkeurders`. `check-docs` demands that the file and its derivation stay equal |
 
@@ -569,7 +569,7 @@ as text, not as shell code. Do not add an example app, app seeds or app data to 
 
 Then in `docs/app.md`, under "Wat de app is", replace the line "Nog in te vullen na de intake" with the purpose and the users from
 the intake, in one paragraph. "Provider en host" stays "Nog geen app-ADR." until that ADR exists; the main session fills it in the PR
-of that ADR. Nothing more belongs in it now; see "Eigen agentinstructies van de app" under the reference.
+of that ADR. Nothing more belongs in it now; see "The app's own agent instructions" under the reference.
 
 Do not touch `docs/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `db/`, `compose.yaml`. They come from the template and are kept up to date through template updates.
 There are two exceptions. `docs/app.md` belongs to the app: `CLAUDE.md` imports it and `app:init` rewrote it.
@@ -660,7 +660,7 @@ required checks to get this step green.
 Who merges (ADR 0093 points 2 to 5): the agent works under the account of the owner; there is no GitHub App, no
 token and no bypass, not even for the owner. GitHub makes no distinction between a free and a protected path; that is done by
 `pnpm pr:merge` on the path table on `main`. The main session merges a PR without a protected path as soon as the required checks are
-green; if the PR touches a protected path (see "Een eigen beschermd pad"), the script refuses and the owner merges with the
+green; if the PR touches a protected path (see "A protected path of your own"), the script refuses and the owner merges with the
 button on GitHub. A review conversation that a bot opened, that has been answered and whose line has changed since, the
 main session closes before merging with `pnpm pr:resolve <nummer>`; the owner closes every other conversation (ADR 0098). That is a
 safety net, not a boundary; the ruleset is a boundary against a mistake, not against circumvention.
@@ -991,15 +991,15 @@ spec in the setup session. An answer "klaar" to the previous owner task is no ta
 
 ---
 
-## Naslag: dagelijks werken
+## Reference: daily work
 
 Moved to [app-naslag.md](app-naslag.md#reference-daily-work): starting, checking and stopping after the setup.
 
-## Eigen agentinstructies van de app
+## The app's own agent instructions
 
 Moved to [app-naslag.md](app-naslag.md#the-apps-own-agent-instructions): what belongs in `docs/app.md` and who keeps it up to date.
 
-## Een eigen beschermd pad
+## A protected path of your own
 
 Moved to [app-naslag.md](app-naslag.md#a-protected-path-of-your-own): protecting your own paths in `.claude/gates.app.json`.
 
@@ -1119,7 +1119,7 @@ A red check during a template update:
 | `check-core` | `src/core/` or `docs/template/` differs from the template, or the update is no real merge of a `template-v` tag (squash, rebase, cherry-pick) | Repair in the merge commit itself, not in a separate commit after it (that one is red too): if the merge is not committed yet, `git checkout --no-overlay template-v<x.y.z> -- src/core docs/template` and `git commit`; if the merge is the last commit and the branch is not pushed yet, the same followed by `git commit --amend --no-edit`; if the branch is already pushed (`check-core` runs in CI, so usually that is when you see it) or there are already commits after the merge, start again from step 3 on a branch with another name (for example with `-2` after it), open a new PR and close the old one (an amend after the push needs a force push, and no agent does that) |
 | Conflict in `.github/CODEOWNERS`, or `check-docs`: `docs:spiegel:codeowners` | The file is generated from the path table of the template plus `.claude/gates.app.json` of the app, and both sides changed | Take either version, regenerate with `node scripts/kit/codeowners.mjs --schrijf` and commit; never merge by hand |
 | Conflict on `docs/app.md` | The template changed the stub and the app rewrote the file | Keep the version of the app (`git checkout --ours docs/app.md`, `git add docs/app.md`); the file belongs to the app |
-| `check-docs`: `docs:app-md:<…>`: "ontbreekt; CLAUDE.md importeert het" | The update brought the import into `CLAUDE.md`, but `docs/app.md` was removed in the app or never committed | Write the skeleton from `appAgentregels()` (`scripts/kit/app-init.mjs`), fill it and commit; see "Eigen agentinstructies van de app" |
+| `check-docs`: `docs:app-md:<…>`: "ontbreekt; CLAUDE.md importeert het" | The update brought the import into `CLAUDE.md`, but `docs/app.md` was removed in the app or never committed | Write the skeleton from `appAgentregels()` (`scripts/kit/app-init.mjs`), fill it and commit; see "The app's own agent instructions" |
 | `check-docs`: `docs:gates-app:<glob>`: "staat al in .claude/gates.json" | The template now protects a glob itself that is also in `.claude/gates.app.json`; when reading, the strictest applies per column | Remove the row from `.claude/gates.app.json` or make the glob more specific, regenerate CODEOWNERS and commit |
 
 A template migration that is older than a migration the app has already applied runs in production after that newer one and on
