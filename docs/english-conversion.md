@@ -254,7 +254,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
 - [ ] Deel N: specs from `template-release.md` to the end.
 - [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
-- [x] Deel P: the other `docs/operations/*.md` (`test/docs/english-docs-operations-p.test.ts`).
+- [ ] Deel P: the other `docs/operations/*.md`.
 - [ ] Deel Q: UI docs.
 - [ ] Deel R: `docs/roadmap.md`.
 - [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
