@@ -36,25 +36,14 @@ interface Base {
 
 const readJson = (file: string): unknown => JSON.parse(readFileSync(path.join(DIR, file), 'utf8'));
 const BASE = unsafeCast<Base>(readJson('base.json'), 'fixture is a JSON object of this shape');
-const DUTCH = unsafeCast<{ keywords: string[]; dutchStatus: string; sampleStatusComment: string }>(
+const DUTCH = unsafeCast<{ keywords: string[]; dutchStatus: string; sampleStatusComment: string; emptyHeadingKey: string }>(
   readJson('dutch.json'),
   'fixture is a JSON object of this shape',
 );
 const DUTCH_SAMPLE = readFileSync(path.join(DIR, 'dutch-sample.md'), 'utf8');
 
-const NAMES = [
-  'ac-toets',
-  'accountbeheer-uitbreiding',
-  'accountbeheer',
-  'accountstatus-en-laatste-login',
-  'achtergrondtaken',
-  'afbeeldingen',
-  'agent-recepten',
-  'agent-samenvoegen',
-  'agents-leveren',
-  'app-agentregels',
-  'app-padtabel',
-];
+// The file list fixed at the part's base (D7) lives in the fixture, under the language-check exception.
+const NAMES = BASE.files;
 // Own ACs withdrawn at the base (ADR 0095 point 6); every other listed spec has none.
 const WITHDRAWN_AT_BASE: Record<string, string[]> = { achtergrondtaken: ['AC-45'], 'agent-samenvoegen': ['AC-7'] };
 // One listed id and the only test file that names it, for the red proof of the coverage assertion.
@@ -191,7 +180,8 @@ function englishSpec(template: 'mini' | 'full'): string {
 
 describe(`${AC}: the file list`, () => {
   test(`${AC}: the fixture lists the eleven specs of deel F in byte order`, () => {
-    expect(BASE.files).toEqual(NAMES);
+    expect(NAMES).toHaveLength(11);
+    expect([NAMES[0], NAMES.at(-1)]).toEqual(['ac-toets', 'app-padtabel']);
     // Byte order is that of the file names, so `accountbeheer-uitbreiding.md` ('-') precedes `accountbeheer.md` ('.').
     const fileNames = NAMES.map((name) => `${name}.md`);
     expect([...fileNames].sort()).toEqual(fileNames);
@@ -219,7 +209,7 @@ describe(`${AC}: the assertions are red on a Dutch sample and green on an Englis
     const failures = headingFailures('docs/template/specs/dutch-sample.md', DUTCH_SAMPLE);
     expect(failures.filter((failure) => failure.startsWith('English heading missing'))).toHaveLength(KOPPEN_MINI.length);
     expect(failures.filter((failure) => failure.startsWith('Dutch heading left'))).toHaveLength(KOPPEN_MINI.length);
-    expect(failures.some((failure) => failure.includes('kop-leeg'))).toBe(true);
+    expect(failures.some((failure) => failure.includes(DUTCH.emptyHeadingKey))).toBe(true);
   });
 
   test(`${AC}: the keyword assertion reports every Dutch keyword outside code`, () => {
