@@ -1,78 +1,91 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: toolchain-bewaking
 ---
 
-# Bewaking van de toolchain
+# Safeguards for the toolchain
 
-## Doel
+## Goal
 
-Een wekelijkse check meldt via één issue als Node, pnpm of TypeScript achterloopt op het beleid "hoogste binnen de
-vertrouwde major" (R-PROV-04, ADR 0111), of als de volgende major klaar is.
+A weekly check reports through one issue when Node, pnpm or TypeScript lags behind the policy "highest within the
+trusted major" (R-PROV-04, ADR 0111), or when the next major is ready.
 
-**Aanleiding.** Plan "toolchain bijwerken en bijhouden" (eigenaar, 24-11-2026), PR 4. Renovate houdt de patches bij, maar
-niemand merkte het toen een Renovate-PR wekenlang rood stond (#967). Een klaarstaande major viel pas op als iemand zocht.
+**Trigger.** Plan "update and keep up the toolchain" (owner, 24-11-2026), PR 4. Renovate keeps up the patches, but
+nobody noticed when a Renovate PR stayed red for weeks (#967). A major that was ready only stood out when someone looked.
 
-**Eigenaarbesluiten 25-11:**
+**Owner decisions 25-11:**
 
-- De check meldt via één issue. De run blijft groen als het issue gelukt is.
-- Achterstand telt vanaf de eerste toegestane opvolger van de pin.
-- Een rode of te lang openstaande Renovate-PR blijft bij de spec `dependency-achterstand`. Daar gelden de grenzen 14/7/60
-  dagen, en "CI rood" komt erbij (AC-9 daar).
-- De workflow draait ook in apps.
+- The check reports through one issue. The run stays green if the issue succeeded.
+- Backlog counts from the first allowed successor of the pin.
+- A red or too-long-open Renovate PR stays with the spec `dependency-achterstand`. The limits 14/7/60
+  days apply there, and "CI red" is added (AC-9 there).
+- The workflow also runs in apps.
 
-Bewaking en `.github/**` zijn kritiek werk (R-WORK-05). Spec, code en tests gaan daarom in één PR, en de eigenaar merget.
+Safeguards and `.github/**` are critical work (R-WORK-05). Spec, code and tests therefore go in one PR, and the owner merges.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Doet | Mag niet |
+| Role | Does | May not |
 |---|---|---|
-| workflow `toolchain` (wekelijks en handmatig, op `main`, in de template en in elke app) | leest de npm-registry en de Node-releases; maakt één issue aan, werkt het bij of sluit het | iets anders schrijven dan dat ene issue en zijn comments |
-| `pnpm check:toolchain` (lokaal, iedere rol) | leest dezelfde bronnen en print de meldingen | schrijven: zonder `--issue` alleen `GET` |
-| eigenaar | krijgt een notificatie bij een nieuw issue of een nieuwe comment; werkt de pin bij, repareert de Renovate-PR of start een major via de majorchecklist | — |
+| workflow `toolchain` (weekly and manually, on `main`, in the template and in every app) | reads the npm registry and the Node releases; creates one issue, updates it or closes it | write anything other than that one issue and its comments |
+| `pnpm check:toolchain` (locally, every role) | reads the same sources and prints the messages | write: without `--issue` only `GET` |
+| owner | gets a notification on a new issue or a new comment; updates the pin, repairs the Renovate PR or starts a major through the major checklist | — |
 
-## Kopieer de vorm van
+## Data changes (with grants)
 
-Geen resource uit `docs/gouden-pad.md`. Railwerk volgt bestaande vormen:
+n/a — no table or migration; the check keeps its state in one GitHub issue.
 
-- `scripts/kit/dependency-achterstand.mjs`: een pure beoordeling met `nu` als invoer, een API-laag met een injecteerbare
-  `fetch`, exitcodes 0/1/2 en alleen `node:`- en relatieve imports.
-- `scripts/kit/leerpunt-check.mjs`: een issue schrijven met het token van de workflow.
-- `.github/workflows/dependency-achterstand.yml`: een wekelijkse job met `concurrency`, checkout zonder credentials en mise
-  voor node.
-- `test/rails/dependency-achterstand-workflow.test.ts`: workflowtoetsen op tekst.
+## Routes and error codes
 
-## Hergebruik en UX
+n/a — no API route, permission or error code; `pnpm check:toolchain` reports through output and exit code.
 
-Geen scherm. Uitvoer in het Nederlands, één regel per melding. Hieronder is `<tool>` steeds `Node`, `pnpm` of
+## Integration
+
+n/a — no integration of the app; the workflow reads the npm registry and the Node releases and writes one issue with
+the token of the workflow, as rail work (see Roles and who sees what).
+
+## Copy the shape of
+
+No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
+
+- `scripts/kit/dependency-achterstand.mjs`: a pure assessment with `nu` as input, an API layer with an injectable
+  `fetch`, exit codes 0/1/2 and only `node:` and relative imports.
+- `scripts/kit/leerpunt-check.mjs`: writing an issue with the token of the workflow.
+- `.github/workflows/dependency-achterstand.yml`: a weekly job with `concurrency`, checkout without credentials and mise
+  for node.
+- `test/rails/dependency-achterstand-workflow.test.ts`: workflow checks on text.
+
+## Reuse and UX
+
+No screen. Output in Dutch, one line per message. Below, `<tool>` is always `Node`, `pnpm` or
 `TypeScript`.
 
-**Meldingen**
+**Messages**
 
-- Achterstand:
-  `achterstand: <tool> <gepind>, toegestaan <nieuwste>, achter sinds <JJJJ-MM-DD> (<n> dagen)`. "Achter sinds" is de
-  releasedatum van de eerste toegestane opvolger plus 7 dagen; `<n>` is het aantal dagen sindsdien.
-- Volgende major: `volgende major klaar: <tool> <major> (<reden>)`. De reden per tool:
+- Backlog:
+  `achterstand: <tool> <gepind>, toegestaan <nieuwste>, achter sinds <JJJJ-MM-DD> (<n> dagen)`. "Achter sinds" is the
+  release date of the first allowed successor plus 7 days; `<n>` is the number of days since then.
+- Next major: `volgende major klaar: <tool> <major> (<reden>)`. The reason per tool:
   - Node: `LTS <codenaam>`
   - pnpm: `latest is <versie>`
   - TypeScript: `typescript-eslint <versie> staat typescript <bereik> toe`
 
-**Afsluitregels**
+**Closing lines**
 
-- Achterstand: `Toolchain loopt achter: <n> melding(en). Werk de pin bij of zoek uit waarom Renovate vastzit.`
-- Alleen een volgende major:
+- Backlog: `Toolchain loopt achter: <n> melding(en). Werk de pin bij of zoek uit waarom Renovate vastzit.`
+- Only a next major:
   `Toolchain bij, volgende major klaar: <n> melding(en). Start de major met de majorchecklist (R-PROV-04).`
-- Groen: `Toolchain bij: Node <versie>, pnpm <versie>, TypeScript <versie>.`
-- Na het issue (met `--issue`): de afsluitregel van hierboven, met daaronder één van:
+- Green: `Toolchain bij: Node <versie>, pnpm <versie>, TypeScript <versie>.`
+- After the issue (with `--issue`): the closing line from above, followed below by one of:
   - `Issue #<nr> aangemaakt.`
   - `Issue #<nr> bijgewerkt.`
   - `Issue #<nr> ongewijzigd.`
   - `Issue #<nr> gesloten.`
   - `Geen issue nodig.`
 
-**Fouten**
+**Errors**
 
-Bij een fout volgt één van deze regels:
+On an error one of these lines follows:
 
 - `Bron: <url>: HTTP <status>`
 - `Bron: <url>: <foutmelding>`
@@ -81,210 +94,210 @@ Bij een fout volgt één van deze regels:
 - `onbekende waarde: <waarde>`
 - `GitHub-API: <pad>: HTTP <status>`
 - `GitHub-API: <pad>: <foutmelding>`
-- `<NAAM> ontbreekt` (alleen met `--issue`, voor `GITHUB_TOKEN` of `GITHUB_REPOSITORY`)
+- `<NAAM> ontbreekt` (only with `--issue`, for `GITHUB_TOKEN` or `GITHUB_REPOSITORY`)
 
 **JSON**
 
-`--json` geeft `{ "achterstand": [{ "tool", "gepind", "toegestaan", "sinds", "dagen" }], "volgendeMajor": [{ "tool",
-"major", "reden" }] }`. Bij een fout geeft het `{ "fout": "<regel>" }`.
+`--json` gives `{ "achterstand": [{ "tool", "gepind", "toegestaan", "sinds", "dagen" }], "volgendeMajor": [{ "tool",
+"major", "reden" }] }`. On an error it gives `{ "fout": "<regel>" }`.
 
 **Issue**
 
-- Titel: `Toolchain: achterstand of volgende major`.
-- Body: de meldingen als lijst, met als laatste regel `Bijgewerkt door de workflow toolchain op <JJJJ-MM-DD>.`
-- Comment bij gewijzigde meldingen: `De meldingen zijn veranderd op <JJJJ-MM-DD>; zie de beschrijving.`
-- Sluitcomment: `Geen melding meer op <JJJJ-MM-DD>: de toolchain volgt het beleid.`
+- Title: `Toolchain: achterstand of volgende major`.
+- Body: the messages as a list, with as its last line `Bijgewerkt door de workflow toolchain op <JJJJ-MM-DD>.`
+- Comment on changed messages: `De meldingen zijn veranderd op <JJJJ-MM-DD>; zie de beschrijving.`
+- Closing comment: `Geen melding meer op <JJJJ-MM-DD>: de toolchain volgt het beleid.`
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-### Bronnen
+### Sources
 
-| Bron | Velden | Fout bij |
+| Source | Fields | Error on |
 |---|---|---|
-| `https://nodejs.org/dist/index.json` | een lijst met `version` (`v<x.y.z>`; de `v` valt weg), `date` (`JJJJ-MM-DD`) en `lts` (`false` of een codenaam) | geen lijst, of een element zonder deze velden |
-| `https://registry.npmjs.org/pnpm`, `…/typescript`, `…/typescript-eslint` | `time` (versie → ISO-tijdstip), `dist-tags.latest` en voor typescript-eslint `versions.<v>.peerDependencies.typescript` | ontbrekend `time` of `dist-tags.latest`, of een ontbrekende peer bij de gebruikte versie |
+| `https://nodejs.org/dist/index.json` | a list with `version` (`v<x.y.z>`; the `v` is dropped), `date` (`JJJJ-MM-DD`) and `lts` (`false` or a code name) | no list, or an element without these fields |
+| `https://registry.npmjs.org/pnpm`, `…/typescript`, `…/typescript-eslint` | `time` (version → ISO timestamp), `dist-tags.latest` and for typescript-eslint `versions.<v>.peerDependencies.typescript` | missing `time` or `dist-tags.latest`, or a missing peer for the version used |
 
-### Gepinde versies
+### Pinned versions
 
-| Tool | Waar | Opmerking |
+| Tool | Where | Note |
 |---|---|---|
 | Node | `node = "…"` in `mise.toml` | — |
 | pnpm | `packageManager` in `package.json` | — |
 | typescript-eslint | `devDependencies` in `package.json` | — |
-| TypeScript | `version:` onder `importers:` › `.:` › `devDependencies:` › `typescript:` in `pnpm-lock.yaml` | `package.json` heeft voor TypeScript een bereik (`~6.0.3`) en geen pin. De lockfile houdt de opgeloste versie bij. |
+| TypeScript | `version:` under `importers:` › `.:` › `devDependencies:` › `typescript:` in `pnpm-lock.yaml` | `package.json` has a range for TypeScript (`~6.0.3`) and no pin. The lockfile keeps the resolved version. |
 
-### Rekenregels
+### Calculation rules
 
-- **Stabiel:** een versie van de vorm `x.y.z`, met alleen cijfers.
-- **Dag:** de UTC-datum, `JJJJ-MM-DD`. Bij npm het datumdeel van het tijdstip, bij Node het veld `date`. Een verschil in
-  dagen is het hele aantal dagen tussen twee datums om 00:00 UTC.
-- **Oud genoeg:** de dag van de release plus 7 ≤ de dag van `nu`.
-- **Opvolgers:** de stabiele versies in de major van de pin die nieuwer zijn dan de pin en oud genoeg. Voor TypeScript
-  moeten ze ook binnen `peerDependencies.typescript` van de gepinde typescript-eslint vallen.
-  - **Eerste:** de laagste opvolger.
-  - **Nieuwste:** de hoogste opvolger.
-- **Achterstand:** er is een opvolger, en de dag van `nu` min (de releasedag van de eerste + 7) > 14.
-- **Volgende major:**
-  - Node: de hoogste major boven die van de pin, met een release waarvan `lts` niet `false` is. De codenaam is die van de
-    hoogste zo'n release.
-  - pnpm: de major van `dist-tags.latest` is hoger dan die van de pin.
-  - TypeScript: de peer van `dist-tags.latest` van typescript-eslint bevat `<major+1>.0.0`, en typescript heeft een
-    stabiele versie in die major.
-- **Bereiken:**
-  - Toegestaan zijn `||`, een spatie als "en", de operatoren `>=`, `>`, `<=`, `<` en `=` direct gevolgd door een versie,
-    een kale versie, en `^` en `~` met de semver-betekenis.
-  - Elke andere vorm geeft `onbekende waarde: <bereik>`, ook een spatie tussen de operator en de versie.
-- **Waarden in de uitvoer en het issue:**
-  - Toegestaan zijn alleen stabiele versies, codenamen volgens `^[A-Za-z]+$` en bereiken in de bovenstaande vorm.
-  - Elke andere waarde is een fout.
+- **Stable:** a version of the form `x.y.z`, with digits only.
+- **Day:** the UTC date, `JJJJ-MM-DD`. For npm the date part of the timestamp, for Node the field `date`. A difference in
+  days is the whole number of days between two dates at 00:00 UTC.
+- **Old enough:** the day of the release plus 7 ≤ the day of `nu`.
+- **Successors:** the stable versions in the major of the pin that are newer than the pin and old enough. For TypeScript
+  they must also fall within `peerDependencies.typescript` of the pinned typescript-eslint.
+  - **First:** the lowest successor.
+  - **Newest:** the highest successor.
+- **Backlog:** there is a successor, and the day of `nu` minus (the release day of the first + 7) > 14.
+- **Next major:**
+  - Node: the highest major above that of the pin, with a release whose `lts` is not `false`. The code name is that of the
+    highest such release.
+  - pnpm: the major of `dist-tags.latest` is higher than that of the pin.
+  - TypeScript: the peer of `dist-tags.latest` of typescript-eslint contains `<major+1>.0.0`, and typescript has a
+    stable version in that major.
+- **Ranges:**
+  - Allowed are `||`, a space as "and", the operators `>=`, `>`, `<=`, `<` and `=` directly followed by a version,
+    a bare version, and `^` and `~` with the semver meaning.
+  - Every other form gives `onbekende waarde: <bereik>`, also a space between the operator and the version.
+- **Values in the output and the issue:**
+  - Allowed are only stable versions, code names matching `^[A-Za-z]+$` and ranges in the form above.
+  - Every other value is an error.
 
 ### Criteria
 
 - **toolchain-bewaking/AC-1**
-  - **Gegeven:**
-    - een pin op Node 26.11.1;
-    - de releases 26.12.0 (14-10), 26.12.1 (21-10), 26.13.0 (28-10) en 26.13.1 (10-11);
+  - **Given:**
+    - a pin on Node 26.11.1;
+    - the releases 26.12.0 (14-10), 26.12.1 (21-10), 26.13.0 (28-10) and 26.13.1 (10-11);
     - `nu` = 2026-11-25.
-  - **Dan:** de check meldt `achterstand: Node 26.11.1, toegestaan 26.13.1, achter sinds 2026-10-21 (35 dagen)` en
-    eindigt met exitcode 1.
-  - **Grensgeval:** bij een pin op 26.13.0 en `nu` = 2026-11-25 komt er geen melding (8 dagen). Met `nu` = 2026-12-02
-    komt die er wel (15 dagen).
-  - Toets: `test/scripts/check-toolchain.test.ts`
+  - **Then:** the check reports `achterstand: Node 26.11.1, toegestaan 26.13.1, achter sinds 2026-10-21 (35 dagen)` and
+    ends with exit code 1.
+  - **Boundary case:** with a pin on 26.13.0 and `nu` = 2026-11-25 there is no message (8 days). With `nu` = 2026-12-02
+    there is one (15 days).
+  - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-2**
-  - **Gegeven:**
-    - een pin op pnpm 12.21.0;
-    - de releases 12.22.0 (01-11), 12.23.0 (08-11), 12.24.0 (15-11), 12.25.0 (17-11) en 13.0.0 (01-11);
+  - **Given:**
+    - a pin on pnpm 12.21.0;
+    - the releases 12.22.0 (01-11), 12.23.0 (08-11), 12.24.0 (15-11), 12.25.0 (17-11) and 13.0.0 (01-11);
     - `nu` = 2026-11-25.
-  - **Dan:** de check meldt `achterstand: pnpm 12.21.0, toegestaan 12.25.0, achter sinds 2026-11-08 (17 dagen)`. De klok
-    gaat dus niet terug door nieuwere releases, en 13.0.0 telt nooit als opvolger.
-  - Toets: `test/scripts/check-toolchain.test.ts`
+  - **Then:** the check reports `achterstand: pnpm 12.21.0, toegestaan 12.25.0, achter sinds 2026-11-08 (17 dagen)`. So the
+    clock does not go back through newer releases, and 13.0.0 never counts as a successor.
+  - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-3**
-  - **Gegeven:**
-    - een TypeScript-pin op 6.0.3;
-    - de gepinde typescript-eslint met peer `>=4.8.4 <6.1.0`;
-    - typescript 6.0.5 (oud genoeg) en 6.1.0.
-  - **Dan:** de nieuwste opvolger is 6.0.5, niet 6.1.0, want 6.1.0 valt buiten de peer.
-  - Toets: `test/scripts/check-toolchain.test.ts`
+  - **Given:**
+    - a TypeScript pin on 6.0.3;
+    - the pinned typescript-eslint with peer `>=4.8.4 <6.1.0`;
+    - typescript 6.0.5 (old enough) and 6.1.0.
+  - **Then:** the newest successor is 6.0.5, not 6.1.0, because 6.1.0 falls outside the peer.
+  - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-4**
-  - **Gegeven:**
-    - een pin op Node 26;
-    - de releases 27.2.0 (`lts: false`), 28.0.0 (`lts: false`) en 28.1.0 (`lts: "Neon"`).
-  - **Dan:** de check meldt `volgende major klaar: Node 28 (LTS Neon)`.
-  - **Zonder melding:** als alleen 27.x en 28.0.0 bestaan, allemaal zonder LTS.
-  - Toets: `test/scripts/check-toolchain.test.ts`
+  - **Given:**
+    - a pin on Node 26;
+    - the releases 27.2.0 (`lts: false`), 28.0.0 (`lts: false`) and 28.1.0 (`lts: "Neon"`).
+  - **Then:** the check reports `volgende major klaar: Node 28 (LTS Neon)`.
+  - **No message:** if only 27.x and 28.0.0 exist, all without LTS.
+  - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-5**
-  - **Gegeven:** pnpm `dist-tags.latest` 13.0.0 en een pin op 12.
-  - **Dan:** de check meldt `volgende major klaar: pnpm 13 (latest is 13.0.0)`.
-  - **Zonder melding:** als `latest` op 12.x staat.
-  - Toets: `test/scripts/check-toolchain.test.ts`
+  - **Given:** pnpm `dist-tags.latest` 13.0.0 and a pin on 12.
+  - **Then:** the check reports `volgende major klaar: pnpm 13 (latest is 13.0.0)`.
+  - **No message:** if `latest` is on 12.x.
+  - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-6**
-  - **Gegeven:**
-    - een TypeScript-pin op 6;
-    - de nieuwste typescript-eslint, 8.80.0, met peer `>=4.8.4 <7.1.0`;
-    - een stabiele typescript 7.0.2.
-  - **Dan:** de check meldt
+  - **Given:**
+    - a TypeScript pin on 6;
+    - the newest typescript-eslint, 8.80.0, with peer `>=4.8.4 <7.1.0`;
+    - a stable typescript 7.0.2.
+  - **Then:** the check reports
     `volgende major klaar: TypeScript 7 (typescript-eslint 8.80.0 staat typescript >=4.8.4 <7.1.0 toe)`.
-  - **Zonder melding:** als de peer `<6.1.0` is, of als er geen stabiele 7.x is.
-  - Toets: `test/scripts/check-toolchain.test.ts`
+  - **No message:** if the peer is `<6.1.0`, or if there is no stable 7.x.
+  - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-7**
-  - **Alleen meldingen over de volgende major:** de check eindigt met exitcode 0 en de bijbehorende afsluitregel.
-  - **Geen enkele melding:** de check eindigt met exitcode 0 en de groene regel.
-  - Toets: `test/scripts/check-toolchain.test.ts`
+  - **Only messages about the next major:** the check ends with exit code 0 and the matching closing line.
+  - **No message at all:** the check ends with exit code 0 and the green line.
+  - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-8**
-  - **Gegeven** één van deze gevallen:
-    - een antwoord dat niet 2xx is;
-    - een `fetch` die gooit;
-    - een bron waarin een veld uit de tabel ontbreekt;
-    - een onbekend bereik of een ongeldige codenaam;
-    - een ontbrekende of ongeldige pin in `mise.toml`, `package.json` of `pnpm-lock.yaml`.
-  - **Dan:** de check eindigt met exitcode 2 en de foutregel, ook met `--issue`. Bij `--issue` schrijft hij dan niets.
-  - Hij wordt nooit groen zonder gelezen data.
-  - Met `--json` geeft hij `{ "fout": … }`.
-  - Toets: `test/scripts/check-toolchain.test.ts`
+  - **Given** one of these cases:
+    - an answer that is not 2xx;
+    - a `fetch` that throws;
+    - a source in which a field from the table is missing;
+    - an unknown range or an invalid code name;
+    - a missing or invalid pin in `mise.toml`, `package.json` or `pnpm-lock.yaml`.
+  - **Then:** the check ends with exit code 2 and the error line, also with `--issue`. With `--issue` it then writes nothing.
+  - It never turns green without read data.
+  - With `--json` it gives `{ "fout": … }`.
+  - Test: `test/scripts/check-toolchain.test.ts`
 - **toolchain-bewaking/AC-9**
-  - **Gegeven:** `--issue` met `GITHUB_TOKEN` en `GITHUB_REPOSITORY`. De check leest de open issues van
-    `github-actions[bot]` met de vaste titel, met hooguit 10 pagina's van 100.
-  - **Wel meldingen, geen open issue:** de check maakt er één aan (`POST`).
-  - **Wel meldingen, al een open issue:**
-    - Wijken de meldingen af van de body, dan zet hij de nieuwe body (`PATCH`) en daarna de comment over gewijzigde
-      meldingen.
-    - Zijn de meldingen gelijk, dan schrijft hij niets. Een achterstandsregel bevat het aantal dagen. Zolang er
-      achterstand is, wijkt de body daardoor elke week af, en volgt er bewust elke week een comment als herinnering.
-    - Zijn er meerdere open issues, dan gebruikt hij het oudste (laagste nummer).
-  - **Geen meldingen, wel een open issue:** de check zet het sluitcomment en sluit het issue (`PATCH` met
+  - **Given:** `--issue` with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`. The check reads the open issues of
+    `github-actions[bot]` with the fixed title, with at most 10 pages of 100.
+  - **Messages, no open issue:** the check creates one (`POST`).
+  - **Messages, an open issue already:**
+    - If the messages differ from the body, it sets the new body (`PATCH`) and then the comment about changed
+      messages.
+    - If the messages are equal, it writes nothing. A backlog line contains the number of days. As long as there is
+      a backlog, the body therefore differs every week, and a comment deliberately follows every week as a reminder.
+    - If there are several open issues, it uses the oldest (lowest number).
+  - **No messages, an open issue:** the check sets the closing comment and closes the issue (`PATCH` with
     `state: closed`).
-  - **Geen meldingen, geen open issue:** de check schrijft niets.
-  - Een issue met dezelfde titel van een andere auteur telt niet.
-  - **Exitcodes met `--issue`:**
-    - 0 als het issue gelukt is, ook bij achterstand;
-    - 2 als een `GET`, `POST` of `PATCH` niet 2xx is;
-    - zonder `GITHUB_TOKEN` of `GITHUB_REPOSITORY` volgt `<NAAM> ontbreekt`.
-  - Zonder `--issue` doet de check alleen `GET` op de bronnen en raakt hij de GitHub-API niet.
-  - Toets: `test/scripts/check-toolchain.test.ts`
-- **toolchain-bewaking/AC-10** — De workflow `.github/workflows/toolchain.yml`:
-  - draait alleen op `schedule` met cron `41 6 * * 2` en op `workflow_dispatch`, niet op een PR of push;
-  - heeft `concurrency` met de groep `toolchain` en `cancel-in-progress: false`;
-  - heeft op workflowniveau `permissions: read-all`;
-  - geeft de job precies `contents: read` en `issues: write` (een jobblok vervangt dat van de workflow);
-  - doet de checkout met `persist-credentials: false`;
-  - zet `GITHUB_TOKEN` alleen in de stap die het script draait;
-  - draait `node scripts/kit/check-toolchain.mjs --issue`, zonder voorwaarde op de repo.
-  - Toets: `test/rails/toolchain-workflow.test.ts`
+  - **No messages, no open issue:** the check writes nothing.
+  - An issue with the same title by another author does not count.
+  - **Exit codes with `--issue`:**
+    - 0 if the issue succeeded, also on a backlog;
+    - 2 if a `GET`, `POST` or `PATCH` is not 2xx;
+    - without `GITHUB_TOKEN` or `GITHUB_REPOSITORY` `<NAAM> ontbreekt` follows.
+  - Without `--issue` the check only does `GET` on the sources and does not touch the GitHub API.
+  - Test: `test/scripts/check-toolchain.test.ts`
+- **toolchain-bewaking/AC-10** — The workflow `.github/workflows/toolchain.yml`:
+  - runs only on `schedule` with cron `41 6 * * 2` and on `workflow_dispatch`, not on a PR or push;
+  - has `concurrency` with the group `toolchain` and `cancel-in-progress: false`;
+  - has `permissions: read-all` at workflow level;
+  - gives the job exactly `contents: read` and `issues: write` (a job block replaces that of the workflow);
+  - does the checkout with `persist-credentials: false`;
+  - sets `GITHUB_TOKEN` only in the step that runs the script;
+  - runs `node scripts/kit/check-toolchain.mjs --issue`, without a condition on the repo.
+  - Test: `test/rails/toolchain-workflow.test.ts`
 - **toolchain-bewaking/AC-11**
-  - **Gegeven:** de template, **wanneer** `pnpm template:status` draait.
-  - **Dan:** de uitvoer bevat de regel `Toolchain: pnpm check:toolchain (wekelijks in de workflow toolchain)`, en het
-    script haalt zelf niets op.
-  - Toets: `test/scripts/template-status.test.ts`
+  - **Given:** the template, **when** `pnpm template:status` runs.
+  - **Then:** the output contains the line `Toolchain: pnpm check:toolchain (wekelijks in de workflow toolchain)`, and the
+    script fetches nothing itself.
+  - Test: `test/scripts/template-status.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| De pin is nieuwer dan elke opvolger, bijvoorbeeld handmatig vóór de 7 dagen bijgewerkt | geen opvolger, dus geen achterstand | — |
-| De pin is een voorloopversie of geen `x.y.z` | `<bestand>: <reden>` | exit 2 |
-| Node: de pin zit in een major zonder LTS (Current) | opvolgers zonder LTS-eis. Een eventuele volgende LTS-major wordt gemeld; de pin zelf niet. De review van de pin-PR toetst het beleid | — |
-| De nieuwste typescript-eslint staat geen hogere major toe | geen melding over de volgende major | — |
-| Alleen meldingen over de volgende major | het issue wordt aangemaakt of bijgewerkt; exit 0 | — |
-| Een handmatige run tegelijk met de geplande | `concurrency` laat ze na elkaar draaien; de tweede vindt het issue van de eerste | — |
+| The pin is newer than every successor, for example updated manually before the 7 days | no successor, so no backlog | — |
+| The pin is a pre-release or not `x.y.z` | `<bestand>: <reden>` | exit 2 |
+| Node: the pin is in a major without LTS (Current) | successors without the LTS requirement. A possible next LTS major is reported; the pin itself is not. The review of the pin PR checks the policy | — |
+| The newest typescript-eslint does not allow a higher major | no message about the next major | — |
+| Only messages about the next major | the issue is created or updated; exit 0 | — |
+| A manual run at the same time as the scheduled one | `concurrency` runs them one after the other; the second finds the issue of the first | — |
 
-## Raakt ook
+## Also affects
 
 - **Spec `dependency-achterstand`.**
-  - Nieuwe AC-9: een update-PR met een rode check-run op de head wordt gemeld, ongeacht de leeftijd. De run eindigt dan met
-    exitcode 1.
-  - De bronnen, de rol en het randgeval "Update-PR met rode CI" gaan mee.
-  - De workflow blijft alleen-lezen (`permissions: read-all`; `check-runs` valt daaronder).
-- **`docs/framework.md` §3:** de regel "Afgedwongen door" noemt `pnpm check:toolchain` en de workflow `toolchain`
+  - New AC-9: an update PR with a red check run on the head is reported, regardless of its age. The run then ends with
+    exit code 1.
+  - The sources, the role and the edge case "Update-PR met rode CI" go along.
+  - The workflow stays read-only (`permissions: read-all`; `check-runs` falls under it).
+- **`docs/framework.md` §3:** the line "Enforced by" names `pnpm check:toolchain` and the workflow `toolchain`
   (R-PROV-04).
-- **`test/scripts/github-ruleset.test.ts`:** `NIET_VERPLICHT` krijgt de job `toolchain`, want die draait niet op een PR
-  (R-CI-01). De reden staat in de PR (R-TEST-02).
-- **`package.json`:** het script `check:toolchain`.
-- **`.github/workflows/toolchain.yml`:** nieuw, beschermd pad.
-- **`scripts/kit/template-status.mjs`:** de verwijsregel (AC-11).
+- **`test/scripts/github-ruleset.test.ts`:** `NIET_VERPLICHT` gets the job `toolchain`, because it does not run on a PR
+  (R-CI-01). The reason is in the PR (R-TEST-02).
+- **`package.json`:** the script `check:toolchain`.
+- **`.github/workflows/toolchain.yml`:** new, protected path.
+- **`scripts/kit/template-status.mjs`:** the reference line (AC-11).
 
-## Buiten scope
+## Out of scope
 
-- Een update zelf doorvoeren; dat doen Renovate en de eigenaar met de majorchecklist.
-- De Docker-images en de mise-tools buiten Node; die volgen via Renovate en `dependency-achterstand`.
-- Een apart issue per tool.
+- Carrying out an update itself; Renovate and the owner do that with the major checklist.
+- The Docker images and the mise tools other than Node; they follow through Renovate and `dependency-achterstand`.
+- A separate issue per tool.
 
-## Testplan
+## Test plan
 
 - **Unit:**
-  - de beoordeling is een pure functie over de pins, vaste registry-fixtures en `nu`;
-  - de bron- en de issue-laag krijgen een nep-`fetch` die de aanroepen vastlegt;
-  - er is geen netwerk.
-- **Rails:** de workflowtekst, op dezelfde manier als `test/rails/dependency-achterstand-workflow.test.ts`.
-- **Lokaal:** `pnpm check:toolchain` eenmaal tegen de echte bronnen; de uitslag komt in de PR.
-- **Na de merge:** de eigenaar start de workflow eenmaal met `workflow_dispatch` en ziet het issue of `Geen issue nodig.`
+  - the assessment is a pure function over the pins, fixed registry fixtures and `nu`;
+  - the source layer and the issue layer get a fake `fetch` that records the calls;
+  - there is no network.
+- **Rails:** the workflow text, in the same way as `test/rails/dependency-achterstand-workflow.test.ts`.
+- **Locally:** `pnpm check:toolchain` once against the real sources; the result goes into the PR.
+- **After the merge:** the owner starts the workflow once with `workflow_dispatch` and sees the issue or `Geen issue nodig.`
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Melden via één issue. De run is groen als het issue gelukt is. Achterstand telt vanaf de eerste
-  opvolger. Punt 3 van het plan blijft bij `dependency-achterstand`, met de grenzen 14/7/60 dagen in plaats van 7; "CI
-  rood" komt daar bij. De workflow draait ook in apps. (eigenaar, 2026-11-25)
-- **OV-2** — Wat gebeurt er met het issue als er geen melding meer is? Opties: sluiten met een comment, of laten staan.
-  Aanbeveling: sluiten met een comment (AC-9). Een open issue betekent dan altijd dat er iets is, en het blijft vindbaar.
-- **OV-3** — Het plan wil de check in `pnpm template:status`, maar dat script is bewust offline (spec `template-release`).
-  Opties: een netwerkaanroep, of een verwijsregel. Aanbeveling: een verwijsregel (AC-11), zodat `template:status` offline
-  blijft. Het issue heeft de actuele stand.
+- **OV-1 ✅ decided** — Report through one issue. The run is green if the issue succeeded. Backlog counts from the first
+  successor. Point 3 of the plan stays with `dependency-achterstand`, with the limits 14/7/60 days instead of 7; "CI
+  red" is added there. The workflow also runs in apps. (owner, 2026-11-25)
+- **OV-2** — What happens to the issue when there is no message anymore? Options: close it with a comment, or leave it open.
+  Recommendation: close it with a comment (AC-9). An open issue then always means that there is something, and it stays findable.
+- **OV-3** — The plan wants the check in `pnpm template:status`, but that script is deliberately offline (spec `template-release`).
+  Options: a network call, or a reference line. Recommendation: a reference line (AC-11), so that `template:status` stays
+  offline. The issue has the current state.

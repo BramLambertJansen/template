@@ -1,0 +1,6 @@
+{
+  "units": [
+    "Status: accepted Revised: 2026-11-03 (#499): gewijzigd door [0076](0076-ci-in-delen.md) punt 1 (één kopie per deel van de check; de suite draait nog steeds één keer) Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision",
+    "0073 een proefkopie per pr"
+  ]
+}

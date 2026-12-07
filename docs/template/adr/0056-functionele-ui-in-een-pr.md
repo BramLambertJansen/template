@@ -1,62 +1,63 @@
-# 0056 — Functionele UI-wijzigingen in één PR
+# 0056 — Functional UI changes in one PR
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-10-30 (#385): in punt 5 vervalt de zin over het broncodemandaat, dat met
+Revised: 2026-10-30 (#385): in punt 5 vervalt de zin over het broncodemandaat, dat met
 [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) vervalt.
-Herzien: 2026-11-03 (#469): gewijzigd door [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (de
+Revised: 2026-11-03 (#469): gewijzigd door [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (de
 mini-specplicht, alleen voor de lichte route)
-Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0046](0046-werkstraat-en-beslisroute.md) punt 8–9 en 12–15 voor functionele UI-wijzigingen in de template.
-Drempel: A3 (de bestaande lane-uitsluiting en het voorafgaande broncodemandaat versoepelen) en A4 (0046 wijzigen).
+Changes [0046](0046-werkstraat-en-beslisroute.md) points 8–9 and 12–15 for functional UI changes in the template.
+Threshold: A3 (relaxing the existing lane exclusion and the prior source code mandate) and A4 (changing 0046).
 
 ## Context
 
-De eigenaar vraagt toastverbeteringen: meldingen op alle schermen, bereikbaarheid in een dialoog en gebruik bij bestaande
-acties. Hiervoor is geen nieuwe architectuurkeuze nodig. Toch vraagt de huidige procedure eerst een besluit-PR met spec en
-broncodemandaat op main, gevolgd door een bouw-PR, uitsluitend omdat de componenten in `src/core` staan.
+The owner asks for toast improvements: notifications on all screens, reachability in a dialog and use with existing
+actions. This needs no new architecture choice. Yet the current procedure first asks for a decision PR with a spec and a
+source code mandate on main, followed by a build PR, exclusively because the components live in `src/core`.
 
-Aanleiding (framework §1): concrete wrijving in de sessie van 2026-10-23. De eigenaar vraagt deze extra ronde te schrappen
-voor kleine functionele aanpassingen. De bestaande ADR-drempels onderscheiden al architectuur, beveiliging en werkstraat;
-de automatische uitsluiting van alle core-UI maakt dat onderscheid onbruikbaar voor gewone componentverbeteringen.
+Trigger (framework §1): concrete friction in the session of 2026-10-23. The owner asks to drop this extra round
+for small functional changes. The existing ADR thresholds already tell architecture, security and workflow apart;
+the automatic exclusion of all core UI makes that distinction useless for ordinary component improvements.
 
-## Besluit
+## Decision
 
-1. **Functionele UI in één PR.** In de template mogen presentatie, interactie, toegankelijkheid en bugfixes van
-   bestaande UI-componenten in één PR met hun mini-spec, implementatie, tests en gebruiksdocumentatie. Dit geldt ook voor
-   `src/core/web/ui/**` en bijbehorende vaste UI-teksten in `src/core/web/copy/**`. Het bestandspad alleen maakt dit geen
-   architectuurbesluit. Er geldt geen arbitraire grens in regels code of aantal bestanden.
-2. **Geen voorafgaand mandaat voor deze scope.** Deze PR vraagt geen vooraf gemergde spec. De hoofdsessie beschrijft het gevraagde gedrag en de acceptatiecriteria in de mini-spec, bouwt en
-   verzamelt bewijs. De eigenaar beslist met de merge van de complete PR. Open functionele keuzes worden eerst voorgelegd;
-   een mini-spec is geen toestemming om onbesliste productkeuzes zelf in te vullen.
-3. **Architectuur en bewaking houden hun eigen route.** De ADR-drempels uit 0046 punt 4 blijven gelden. Auth, identiteit,
-   sessies, rollen/RLS, bestaande data, dependencies, providers, contracten tussen zones en het verruimen van rechten of
-   afzwakken van checks vallen niet onder deze uitzondering. Rails, scripts, CI, configuratie en agentinstructies blijven
-   buiten deze uitzondering. Een gemengde PR krijgt de strengste toepasselijke route.
-4. **Bestaande tests mogen veranderd gedrag volgen.** Een bijbehorende bestaande UI-test mag in dezelfde PR worden
-   bijgewerkt als de opdracht en mini-spec juist het geteste gedrag veranderen, of als de bestaande renderopstelling door
-   die verandering moet worden aangepast. De PR noemt elk gewijzigd testbestand met reden en vervangend bewijs.
-   Verwijderen, skippen of afzwakken om groen te krijgen blijft verboden zonder afzonderlijk eigenaarakkoord; een test die
-   fout lijkt zonder gedragswijziging wordt aan de eigenaar voorgelegd. Testconfiguratie, gedeelde fixtures en setup krijgen
-   geen ruimere rechten. Alle overige uitsluitingen voor bestaande tests en migraties blijven gelden.
-5. **Core blijft van de template.** Deze uitzondering geldt uitsluitend in de template-repository. Een afgeleide app
-   verandert core nog steeds alleen via een template-update volgens ADR 0040. App-uitbreidingen blijven via registratie en
-   app-code lopen.
-6. **Bewijs en eigenaarreview blijven.** De vereiste checks, inhoudelijke testdekking, catalogus- en contrastdekking,
-   echte-stack-e2e, CODEOWNERS en eigenaarmerge blijven gelden. Een agent voert geen zelfreview of merge uit.
+1. **Functional UI in one PR.** In the template, presentation, interaction, accessibility and bug fixes of
+   existing UI components may go in one PR with their mini spec, implementation, tests and user documentation. This also applies to
+   `src/core/web/ui/**` and the related fixed UI texts in `src/core/web/copy/**`. The file path alone does not make this an
+   architecture decision. There is no arbitrary limit in lines of code or number of files.
+2. **No prior mandate for this scope.** This PR needs no spec merged beforehand. The main session describes the requested behavior and the acceptance criteria in the mini spec, builds and
+   collects evidence. The owner decides with the merge of the complete PR. Open functional choices are put forward first;
+   a mini spec is no permission to fill in undecided product choices on its own.
+3. **Architecture and safeguards keep their own route.** The ADR thresholds from 0046 point 4 still apply. Auth, identity,
+   sessions, roles/RLS, existing data, dependencies, providers, contracts between zones and widening permissions or
+   weakening checks do not fall under this exception. Rails, scripts, CI, configuration and agent instructions stay
+   outside this exception. A mixed PR gets the strictest applicable route.
+4. **Existing tests may follow changed behavior.** A related existing UI test may be updated in the same PR
+   when the task and the mini spec change exactly the tested behavior, or when the existing render setup must be
+   adjusted because of that change. The PR names every changed test file with its reason and the replacing evidence.
+   Deleting, skipping or weakening a test to get green is still not allowed without separate owner approval; a test that
+   seems wrong without a change in behavior is put to the owner. Test configuration, shared fixtures and setup get
+   no wider permissions. All other exclusions for existing tests and migrations still apply.
+5. **Core stays with the template.** This exception applies exclusively in the template repository. A derived app
+   still changes core only through a template update according to ADR 0040. App extensions keep going through registration and
+   app code.
+6. **Evidence and owner review stay.** The required checks, substantive test coverage, catalogue and contrast coverage,
+   real-stack e2e, CODEOWNERS and the owner merge still apply. An agent does no self-review and no merge.
 
-## Alternatieven
+## Alternatives
 
-- **Twee PR's voor iedere corewijziging:** het pad is eenvoudig te herkennen, maar veroorzaakt een extra besluitronde bij
-  functionele wijzigingen zonder architectuurkeuze.
-- **Alle core en alle gate-paden vrijgeven:** te ruim; database-, auth- en werkstraatwijzigingen hebben andere gevolgen.
-- **Alleen een limiet op diffgrootte:** een korte wijziging kan rechten verruimen; grootte bepaalt de juiste route niet.
+- **Two PRs for every core change:** the path is easy to recognize, but it causes an extra decision round for
+  functional changes without an architecture choice.
+- **Open up all of core and all gate paths:** too wide; database, auth and workflow changes have other consequences.
+- **Only a limit on diff size:** a short change can widen permissions; size does not determine the right route.
 
-## Gevolgen
+## Consequences
 
-- Toastverbeteringen en vergelijkbare wijzigingen aan bestaande UI kunnen in één PR, met een mini-spec en zonder apart
-  broncodemandaat. Een nieuwe gedeelde capability blijft een concrete aanleiding vragen.
-- Framework, mini-specsjabloon, AGENTS.md en agentdoorloop beschrijven daarna dezelfde grens. UI-gebruiksafspraken staan in
-  gewone gebruiksdocumentatie; agentinstructies verwijzen daarnaar, zodat een functionele verbetering geen wijziging van
-  agentrechten of agentinstructies nodig maakt.
+- Toast improvements and similar changes to existing UI can go in one PR, with a mini spec and without a separate
+  source code mandate. A new shared capability still needs a concrete trigger.
+- The framework, the mini spec template, AGENTS.md and the agent walkthrough then describe the same boundary. UI usage agreements are in
+  ordinary user documentation; agent instructions point to it, so a functional improvement does not need a change of
+  agent permissions or agent instructions.

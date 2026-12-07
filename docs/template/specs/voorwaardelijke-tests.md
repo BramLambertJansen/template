@@ -1,125 +1,129 @@
 ---
-status: goedgekeurd # #529
+status: approved # #529
 namespace: voorwaardelijke-tests
 ---
 
-# Voorwaardelijk geregistreerde tests tellen als skip
+# Conditionally registered tests count as a skip
 
-## Doel
+## Goal
 
-`testChangeRisk` (`rails/hooks/lib/functional-ui.mjs`, teller in `rails/hooks/lib/testteller.mjs`) ziet nu `describe.skip`,
-`skipIf`, `runIf`, `only` en `fails`, maar niet dat een bestaande test voorwaardelijk wordt geregistreerd: een `if` eromheen,
-een vroege `return` in de suite, `cond && test(…)` of `test` als waarde (`const t = ok ? test : test.skip`). De test blijft
-dan in de tekst staan en telt mee, terwijl hij in CI kan wegvallen. Aanleiding: leerpunt #410; het eerste deel (de
-modifiers) loste #424 op, `docs/operations/review-checklists.md:21` noemt dit restgat nu als reviewpunt.
+`testChangeRisk` (`rails/hooks/lib/functional-ui.mjs`, counter in `rails/hooks/lib/testteller.mjs`) now sees `describe.skip`,
+`skipIf`, `runIf`, `only` and `fails`, but not that an existing test is registered conditionally: an `if` around it,
+an early `return` in the suite, `cond && test(…)` or `test` as a value (`const t = ok ? test : test.skip`). The test then
+stays in the text and counts, while it can drop out in CI. Trigger: lesson #410; the first part (the
+modifiers) solved #424, `docs/operations/review-checklists.md:21` now names this remaining gap as a review point.
 
-Dit is kritiek werk (ADR 0062 punt 2: `rails/hooks/**`): deze besluit-PR bevat alleen de spec; de bouw volgt in een eigen
-PR zodra deze op main staat.
+This is critical work (ADR 0062 point 2: `rails/hooks/**`): this decision PR contains only the spec; the build follows in its own
+PR once this one is on main.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — bewaking van testbestanden voor elke sessierol (rolhek) en voor CI (`check-document-status.mjs`,
-`functional-ui-status.mjs`); geen app-gebruikers.
+n/a — safeguards of test files for every session role (role gate) and for CI (`check-document-status.mjs`,
+`functional-ui-status.mjs`); no app users.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen routes.
+n/a — no routes.
 
-## Kopieer de vorm van
+## Integration
 
-- `rails/hooks/lib/testteller.mjs` — de bestaande lexer en ketenpass; de nieuwe telling is een extra pass over dezelfde tokens
-- `test/hooks/testteller.test.ts` — tabeltests met `testChangeRisk(before, after, FILE)` per vorm
+n/a — no external service; the counter only reads test files in the repo.
 
-## Hergebruik en UX
+## Copy the shape of
 
-n.v.t. — geen UI. Bestaande meldingen blijven: het rolhek geeft `een test skippen alleen met akkoord van de eigenaar`,
-`check-document-status` geeft `tests skippen vraagt afzonderlijk eigenaarakkoord`.
+- `rails/hooks/lib/testteller.mjs` — the existing lexer and chain pass; the new count is an extra pass over the same tokens
+- `test/hooks/testteller.test.ts` — table tests with `testChangeRisk(before, after, FILE)` per form
 
-## Acceptatiecriteria
+## Reuse and UX
 
-- **voorwaardelijke-tests/AC-1** — `telTests(bron, pad)` geeft naast `cases` en `skips` ook `voorwaardelijk`: het aantal
-  testgevallen (zoals `cases` ze telt) dat voorwaardelijk geregistreerd wordt. Een geval is voorwaardelijk als zijn aanroep:
-  (a) binnen een blok staat dat volgt op `if (…)`, `else`, `switch (…)` of `catch (…)`/`catch`, ook genest; zonder accolades
-  (`if (c) test(…)`) telt alleen de ene keten die direct volgt. Lussen (`for`, `while`, `do`, `forEach`) en `try`/`finally`
-  tellen niet als voorwaardelijk (OV-2); (b) als argument of operand volgt op `&&`, `||`, `??`, of op `?` of `:` van een
-  ternary: dan telt elk geval binnen die keten, ook binnen `ok && describe('s', () => { … })`; of (c) lexicaal ná een `return`
-  of `throw` staat in dezelfde of een omsluitende functie, zolang die `return`/`throw` niet in een geneste functie zit die al
-  gesloten is. Een functiegrens is elke `{` die niet volgt op een van de controlevormen uit (a), op `try`, `finally` of een
-  lus; zo is ook `function f(): number { return 1 }` een eigen functie. De pass gebruikt `haakjesParen` en terugkijken op de
-  tokens, niet alleen `naControle` (dat kent `switch` en `catch` niet).
-- **voorwaardelijke-tests/AC-2** — `test`, `it`, `describe` of `suite` als waarde telt als één `voorwaardelijk` per plek:
-  niet gevolgd door `.`, `(`, `<…>(` of een getagde template, en niet na `.` (eigenschap). Uitgesloten, elk met een eigen test:
-  een naam direct na `const`, `let`, `var`, `function`, `typeof`, `export`, `import`, `as`, `of`, `in` of in een
-  importlijst; een naam gevolgd door `=>` of `=` (niet `==`/`===`); een naam gevolgd door `:` als het token ervóór `(`, `,` of `{`
-  is (parameterannotatie of objectsleutel; na `?` telt hij wel); en een naam binnen de parameterlijst van een arrow-functie
-  (`(it) => it.id`). Zo valt `const t = ok ? test : test.skip` en `[test, it].forEach(…)` eronder, maar
-  `for (const test of rows)` en `export const test = base.extend(…)` niet.
-- **voorwaardelijke-tests/AC-3** — `testChangeRisk(before, after, file)` geeft `'skip'` als `voorwaardelijk` in `after`
-  groter is dan in `before`, met dezelfde voorrang als nu: eerst skips, dan voorwaardelijk, dan `removed`. Alleen een stijging
-  telt, en alleen als `before` al minstens één geval had (`cases > 0`): bestaande voorwaardelijke tests blijven ongemoeid
-  zolang hun aantal niet stijgt, en een nieuw testbestand (`before` leeg, zoals `functional-ui-status.mjs` een toegevoegde
-  UI-test toetst) valt er nooit onder.
-- **voorwaardelijke-tests/AC-4** — Een `if` die alleen binnen een testlichaam staat (`test('a', () => { if (x) expect(…) })`)
-  registreert geen test en verandert niets. Een `describe` of `test` binnen een voorwaardelijk blok telt elk geval erbinnen
-  als voorwaardelijk, ook als de binnenste aanroepen zelf onvoorwaardelijk zijn.
-- **voorwaardelijke-tests/AC-5** — Niet-scriptbestanden (pgTAP) behouden de bestaande heuristiek (`SQL_SKIP`/`SQL_CASES`);
-  `voorwaardelijk` is daar 0.
+n/a — no UI. Existing messages stay: the role gate gives `een test skippen alleen met akkoord van de eigenaar`,
+`check-document-status` gives `tests skippen vraagt afzonderlijk eigenaarakkoord`.
 
-## Randgevallen
+## Acceptance criteria
 
-| Situatie | Gedrag | Foutcode |
+- **voorwaardelijke-tests/AC-1** — `telTests(bron, pad)` returns, besides `cases` and `skips`, also `voorwaardelijk`:
+  the number of test cases (as `cases` counts them) that are registered conditionally. A case is conditional if its call:
+  (a) is inside a block that follows `if (…)`, `else`, `switch (…)` or `catch (…)`/`catch`, also nested; without braces
+  (`if (c) test(…)`) only the one chain that directly follows counts. Loops (`for`, `while`, `do`, `forEach`) and `try`/`finally`
+  do not count as conditional (OV-2); (b) follows, as an argument or operand, `&&`, `||`, `??`, or the `?` or `:` of a
+  ternary: then every case within that chain counts, also within `ok && describe('s', () => { … })`; or (c) stands lexically after a `return`
+  or `throw` in the same or an enclosing function, as long as that `return`/`throw` is not in a nested function that is already
+  closed. A function boundary is every `{` that does not follow one of the control forms from (a), `try`, `finally` or a
+  loop; so `function f(): number { return 1 }` is also a function of its own. The pass uses `haakjesParen` and looking back over the
+  tokens, not only `naControle` (which does not know `switch` and `catch`). Test: `test/hooks/testteller.test.ts`
+- **voorwaardelijke-tests/AC-2** — `test`, `it`, `describe` or `suite` as a value counts as one `voorwaardelijk` per place:
+  not followed by `.`, `(`, `<…>(` or a tagged template, and not after `.` (property). Excluded, each with its own test:
+  a name directly after `const`, `let`, `var`, `function`, `typeof`, `export`, `import`, `as`, `of`, `in` or in an
+  import list; a name followed by `=>` or `=` (not `==`/`===`); a name followed by `:` if the token before it is `(`, `,` or `{`
+  (parameter annotation or object key; after `?` it does count); and a name within the parameter list of an arrow function
+  (`(it) => it.id`). So `const t = ok ? test : test.skip` and `[test, it].forEach(…)` fall under it, but
+  `for (const test of rows)` and `export const test = base.extend(…)` do not. Test: `test/hooks/testteller.test.ts`
+- **voorwaardelijke-tests/AC-3** — `testChangeRisk(before, after, file)` returns `'skip'` if `voorwaardelijk` in `after`
+  is greater than in `before`, with the same precedence as now: first skips, then conditional, then `removed`. Only an increase
+  counts, and only if `before` already had at least one case (`cases > 0`): existing conditional tests stay untouched
+  as long as their number does not increase, and a new test file (`before` empty, as `functional-ui-status.mjs` checks an added
+  UI test) never falls under it. Test: `test/hooks/testteller.test.ts`
+- **voorwaardelijke-tests/AC-4** — An `if` that only stands within a test body (`test('a', () => { if (x) expect(…) })`)
+  registers no test and changes nothing. A `describe` or `test` within a conditional block counts every case within it
+  as conditional, even if the innermost calls are themselves unconditional. Test: `test/hooks/testteller.test.ts`
+- **voorwaardelijke-tests/AC-5** — Non-script files (pgTAP) keep the existing heuristic (`SQL_SKIP`/`SQL_CASES`);
+  `voorwaardelijk` is 0 there. Test: `test/hooks/testteller.test.ts`
+
+## Edge cases
+
+| Situation | Behavior | Error code |
 |---|---|---|
-| `describe('s', () => { test('a'); test('b') })` → `if (process.env.X) { … }` eromheen | `'skip'` (AC-1a) | n.v.t. |
-| `describe('s', () => { if (!ok) return; test('a') })` | `'skip'` (AC-1c) | n.v.t. |
-| `const make = () => { return 1 }; test('a')` | geen voorwaardelijk geval: de `return` zit in een geneste functie (AC-1c) | n.v.t. |
-| `ok && test('a', …)` | `'skip'` (AC-1b) | n.v.t. |
-| `const t = ok ? test : test.skip; t('a')` | `'skip'` (AC-2) | n.v.t. |
-| Bestand had al een `if (isCi) test(…)`, nu een gewone test erbij | `null`: aantal voorwaardelijk gelijk (AC-3) | n.v.t. |
-| Een voorwaardelijke test onvoorwaardelijk maken | `null` (daling telt niet) | n.v.t. |
-| `if` alleen in een testlichaam | `null` (AC-4) | n.v.t. |
-| `for (const w of widths) test(…)` toegevoegd aan een bestaand bestand | `null`: lussen tellen niet (AC-1a, OV-2) | n.v.t. |
-| `describe('s', () => { if (!ok) return; describe('t', () => { test('a') }) })` | `'skip'`: `return` in de omsluitende functie (AC-1c) | n.v.t. |
-| `function f(): number { return 1 }` vóór de tests | geen voorwaardelijk geval: eigen functie (AC-1c) | n.v.t. |
-| Nieuw e2e-bestand met een `if` rond een test | `null`: `before` heeft geen gevallen (AC-3) | n.v.t. |
-| `for (const test of rows)`, `(it) => it.id`, `export const test = base.extend(…)` | geen voorwaardelijk geval (AC-2) | n.v.t. |
-| `const t = ok ? test : test.skip` (de eerste `test` gevolgd door `:` van de ternary) | `'skip'`: na `?` telt de naam (AC-2) | n.v.t. |
-| `{ name: 'x', run: test }` (object met `:`) | voorwaardelijk via AC-2 (`test` als waarde): liever een vals alarm dan een gemiste uitschakeling | n.v.t. |
-| `test.extend`-alias | ongewijzigd: aanroepen via de alias tellen niet als geval | n.v.t. |
+| `describe('s', () => { test('a'); test('b') })` → `if (process.env.X) { … }` around it | `'skip'` (AC-1a) | n/a |
+| `describe('s', () => { if (!ok) return; test('a') })` | `'skip'` (AC-1c) | n/a |
+| `const make = () => { return 1 }; test('a')` | no conditional case: the `return` is in a nested function (AC-1c) | n/a |
+| `ok && test('a', …)` | `'skip'` (AC-1b) | n/a |
+| `const t = ok ? test : test.skip; t('a')` | `'skip'` (AC-2) | n/a |
+| File already had an `if (isCi) test(…)`, now a plain test added | `null`: conditional count equal (AC-3) | n/a |
+| Making a conditional test unconditional | `null` (a decrease does not count) | n/a |
+| `if` only in a test body | `null` (AC-4) | n/a |
+| `for (const w of widths) test(…)` added to an existing file | `null`: loops do not count (AC-1a, OV-2) | n/a |
+| `describe('s', () => { if (!ok) return; describe('t', () => { test('a') }) })` | `'skip'`: `return` in the enclosing function (AC-1c) | n/a |
+| `function f(): number { return 1 }` before the tests | no conditional case: a function of its own (AC-1c) | n/a |
+| New e2e file with an `if` around a test | `null`: `before` has no cases (AC-3) | n/a |
+| `for (const test of rows)`, `(it) => it.id`, `export const test = base.extend(…)` | no conditional case (AC-2) | n/a |
+| `const t = ok ? test : test.skip` (the first `test` followed by the `:` of the ternary) | `'skip'`: after `?` the name counts (AC-2) | n/a |
+| `{ name: 'x', run: test }` (object with `:`) | conditional via AC-2 (`test` as a value): better a false alarm than a missed disabling | n/a |
+| `test.extend` alias | unchanged: calls via the alias do not count as a case | n/a |
 
-## Raakt ook
+## Also affects
 
-`rails/hooks/lib/testteller.mjs`, `rails/hooks/lib/functional-ui.mjs` (`testChangeRisk`), en daardoor het rolhek
-(`existingTest` in `rails/hooks/lib/rolhek.mjs`), `scripts/kit/check-document-status.mjs` en
-`scripts/kit/functional-ui-status.mjs` (ongewijzigd, ze krijgen de nieuwe uitslag). Tests in `test/hooks/testteller.test.ts`.
-Docs: `docs/operations/review-checklists.md`, `CHANGELOG.md`. Kritiek pad (`rails/hooks/**`): eigenaarmerge, geen agent-merge.
+`rails/hooks/lib/testteller.mjs`, `rails/hooks/lib/functional-ui.mjs` (`testChangeRisk`), and through that the role gate
+(`existingTest` in `rails/hooks/lib/rolhek.mjs`), `scripts/kit/check-document-status.mjs` and
+`scripts/kit/functional-ui-status.mjs` (unchanged, they get the new result). Tests in `test/hooks/testteller.test.ts`.
+Docs: `docs/operations/review-checklists.md`, `CHANGELOG.md`. Critical path (`rails/hooks/**`): owner merge, no agent merge.
 
-## Buiten scope
+## Out of scope
 
-Een echte JS-parser of AST (geen dependency in de guard, ADR 0045 punt 15–19). Semantiek van de voorwaarde (`if (true)`
-telt ook). `test.extend`-aliassen volgen. Een test die via een helperfunctie uit een ander bestand wordt geregistreerd. Een netto gelijk aantal: test A voorwaardelijk
-maken en tegelijk test B onvoorwaardelijk glipt erdoor (reviewpunt). Tests in `${…}`- of JSX-expressies krijgen geen context
-van buiten (de lexer telt die lijsten los). Beide grenzen komen in de regel van `docs/operations/review-checklists.md:21`.
+A real JS parser or AST (no dependency in the guard, ADR 0045 points 15–19). Semantics of the condition (`if (true)`
+counts too). Following `test.extend` aliases. A test that is registered via a helper function from another file. An equal net count: making test A
+conditional and at the same time test B unconditional slips through (review point). Tests in `${…}` or JSX expressions get no context
+from outside (the lexer counts those lists separately). Both limits go into the line of `docs/operations/review-checklists.md:21`.
 
-## Testplan
+## Test plan
 
-Tabeltests in `test/hooks/testteller.test.ts`: per vorm uit AC-1 (a, b, c), AC-2 en de randgevallen een paar
-`before`/`after` met de verwachte uitslag van `testChangeRisk`, plus `telTests(…).voorwaardelijk` op losse bronnen, ook in
-`.tsx` met JSX en in template-literals. Een positieve controle (bestaand voorwaardelijk geval blijft `null`) en een
-Write-payload door `decide` in het rolhek met een bestaand testbestand (`if` eromheen → gate). Elke negatieve test faalt op
-de huidige code (R-PRIN-04); de reproductie uit #410 en de `if`-variant uit `docs/operations/review-checklists.md:21` staan
-erin.
+Table tests in `test/hooks/testteller.test.ts`: per form from AC-1 (a, b, c), AC-2 and the edge cases a pair
+`before`/`after` with the expected result of `testChangeRisk`, plus `telTests(…).voorwaardelijk` on separate sources, also in
+`.tsx` with JSX and in template literals. A positive check (existing conditional case stays `null`) and a
+Write payload through `decide` in the role gate with an existing test file (`if` around it → gate). Every negative test fails on
+the current code (R-PRIN-04); the reproduction from #410 and the `if` variant from `docs/operations/review-checklists.md:21` are
+in it.
 
-## Open vragen
+## Open questions
 
-- **OV-1** — Hoe worden bestaande legitieme voorwaardelijke tests behandeld (zoals een test die alleen met een echte stack
-  draait)? Aanbeveling: ze blijven staan; alleen een stijging van het aantal in een bestaand bestand vraagt eigenaarakkoord,
-  net als een nieuwe skip (AC-3). Een uitzonderingslijst zou een tweede plek voor beleid worden. De eigenaarmerge van deze
-  besluit-PR is het besluit.
-- **OV-2** — Tellen lussen (`for`, `while`, `do`) mee als voorwaardelijk? Een lege bron schakelt de tests uit, maar
-  `for (const width of …) test(…)` is het gangbare tabelpatroon (357 `for (`-regels in testbestanden) en `forEach` valt er
-  lexicaal toch buiten. Aanbeveling: nee (AC-1a); een vals alarm op elk tabelpatroon zou de gate "een test skippen"
-  betekenisloos maken. De eigenaarmerge van deze besluit-PR is het besluit.
+- **OV-1** — How are existing legitimate conditional tests handled (such as a test that only runs with a real
+  stack)? Recommendation: they stay; only an increase of the count in an existing file asks for owner approval,
+  just like a new skip (AC-3). An exception list would become a second place for policy. The owner merge of this
+  decision PR is the decision.
+- **OV-2** — Do loops (`for`, `while`, `do`) count as conditional? An empty source disables the tests, but
+  `for (const width of …) test(…)` is the common table pattern (357 `for (` lines in test files) and `forEach` falls
+  lexically outside it anyway. Recommendation: no (AC-1a); a false alarm on every table pattern would make the gate
+  "een test skippen" meaningless. The owner merge of this decision PR is the decision.

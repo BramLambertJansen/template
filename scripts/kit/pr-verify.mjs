@@ -1,7 +1,7 @@
 // Leest werkelijk CI-bewijs op de huidige PR-commit; maakt nooit zelf een check-status (ADR 0046).
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { checkedCommit, expectedCheckAppId, requiredProofChecks } from '../../rails/hooks/lib/built-evidence.mjs';
-import { pullRequest, checkRuns } from './github-evidence.mjs';
+import { pullRequest, checkRuns, jobLog } from './github-evidence.mjs';
 import { setTimeout } from 'node:timers/promises';
 import { unchangedHead } from './status-git.mjs';
 import { SANDBOX_LEEG, isNulApparaat } from '../../rails/hooks/lib/sandbox-plaatshouders.mjs';
@@ -176,18 +176,82 @@ export function roodMelding(nummer) {
   return `CI is rood; herstel de oorzaak en controleer de nieuwe commit (fouten per rode job: pnpm pr:log ${String(nummer)})`;
 }
 
+const GATE_FAST_PART = /^gate:fast \(.+\)$/;
+const SHADOW_PREFIX = 'schaduw: ';
+
+/**
+ * The parts of gate:fast on `sha` (spec schaduwmodus/AC-22): per name `gate:fast (<part>)` from GitHub Actions, the
+ * latest completed run (highest id), sorted by name.
+ * @param {import('../../rails/hooks/lib/built-evidence.mjs').CheckRun[]} checks @param {string} sha
+ * @returns {{ id: number, name: string }[]}
+ */
+export function gateFastParts(checks, sha) {
+  /** @type {Map<string, { id: number, name: string }>} */
+  const latest = new Map();
+  for (const check of checks) {
+    if (!GATE_FAST_PART.test(check.name) || check.headSha !== sha || check.status !== 'completed') continue;
+    if (check.appId !== expectedCheckAppId(check.name)) continue;
+    const known = latest.get(check.name);
+    if (known === undefined || check.id > known.id) latest.set(check.name, { id: check.id, name: check.name });
+  }
+  return [...latest.values()].toSorted((left, right) => left.name.localeCompare(right.name));
+}
+
+/**
+ * The shadow-hit lines of a job log: BOM and leading timestamp (`^\S+Z `) dropped, lines starting with `schaduw: `.
+ * @param {string} log @returns {string[]}
+ */
+export function shadowLines(log) {
+  return log
+    .replace(/^\uFEFF/u, '')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\S+Z /, ''))
+    .filter((line) => line.startsWith(SHADOW_PREFIX));
+}
+
+/**
+ * The shadow report after green CI (spec schaduwmodus/AC-22): each hit once in log order, or why there is none. Never
+ * throws for an unreadable log: the hits are then unknown, and the output says so.
+ * @param {import('../../rails/hooks/lib/built-evidence.mjs').CheckRun[]} checks @param {string} sha
+ * @param {(id: number) => string} readLog
+ * @returns {string[]}
+ */
+export function shadowReport(checks, sha, readLog) {
+  const parts = gateFastParts(checks, sha);
+  if (parts.length === 0) return [`Shadow hits unknown: no gate:fast part on ${sha}.`];
+  /** @type {string[]} */
+  const unknown = [];
+  const hits = new Set(
+    parts.flatMap((part) => {
+      try {
+        return shadowLines(readLog(part.id));
+      } catch {
+        unknown.push(`Shadow hits unknown: the log of ${part.name} is not readable.`);
+        return [];
+      }
+    }),
+  );
+  if (hits.size === 0 && unknown.length === 0) return ['No shadow hits in the gate:fast log.'];
+  return [...hits, ...unknown];
+}
+
 /**
  * Leest de checks tot ze slagen of falen; `bewaak` loopt vóór en na elke ronde. Bij rood gooit hij `roodMelding(nummer)`.
+ * Bij groen volgen de schaduwtreffers uit de log van de delen van gate:fast (spec schaduwmodus/AC-22).
  * @param {{ repository: string, nummer: number, required: { names: string[], sha: string }, kop: string, watch: boolean, bewaak: () => void }} ronde
  */
 async function volgChecks({ repository, nummer, required, kop, watch, bewaak }) {
   const deadline = Date.now() + 30 * 60 * 1000;
   while (true) {
     bewaak();
-    const progress = checkProgress(checkRuns(repository, required.sha), required);
+    const checks = checkRuns(repository, required.sha);
+    const progress = checkProgress(checks, required);
     bewaak();
     console.log(`${kop}\n${progress.lines.join('\n')}`);
-    if (progress.state === 'success') return;
+    if (progress.state === 'success') {
+      console.log(shadowReport(checks, required.sha, (id) => jobLog(repository, id)).join('\n'));
+      return;
+    }
     if (progress.state === 'failure') throw new Error(roodMelding(nummer));
     if (!watch || Date.now() >= deadline) throw new Error('CI ontbreekt of loopt nog; geen geslaagde oplevering');
     await setTimeout(10000);

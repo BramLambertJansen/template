@@ -1,0 +1,1187 @@
+{
+  "base": "1b1df40",
+  "files": [
+    "template-release",
+    "template-repo",
+    "template-update",
+    "templateregime",
+    "test-password-hashing",
+    "tests-naar-vermogen",
+    "text-link",
+    "toolchain-bewaking",
+    "typografie-en-layout",
+    "ui-collections",
+    "ui-data-display",
+    "ui-kit-basics",
+    "ui-weergave-basis",
+    "uitgaande-client",
+    "veilige-runtime-logging",
+    "vereiste-checks",
+    "vervallen-documenten-weg",
+    "voorwaardelijke-tests",
+    "wachtwoordherstel",
+    "web-kit-correctheid",
+    "zonder-prompt"
+  ],
+  "specs": {
+    "template-release": {
+      "statusLine": "status: goedgekeurd # #801",
+      "frontmatter": [
+        "status: goedgekeurd # #801",
+        "namespace: template-release"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Het probleem",
+        "## Ontwerp",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ],
+      "keywordLines": [
+        "| Release-PR gemerged, eigenaar heeft nog niet getagd | `template:status` in de template meldt dat de tag ontbreekt; in een app de waarschuwing van AC-7. Een app wacht op de tag | n.v.t. |",
+        "| De template verplaatst een al opgehaalde tag (fout) | De fetch van stap 1 faalt omdat de refspec geen `+` heeft; de app merget niets en meldt het de eigenaar. Een release-tag is onveranderlijk (ADR 0094) | n.v.t. |",
+        "| Een fragment wordt gemerged nadat `template:release` draaide maar vóór de merge van de release-PR | Het staat na de squash in de getagde commit maar niet in de release; de volgende release neemt het mee. In een app onschadelijk: `template:status` leest geen fragmenten in een app, en `check-docs` keurt het als geldig fragment | n.v.t. |",
+        "| Twee PR's met dezelfde branchnaam na elkaar | Het tweede fragment geeft een add/add-conflict op hetzelfde bestand; de PR voegt de tekst samen | n.v.t. |",
+        "| Een app slaat releases over | Ze merget de nieuwste tag en voert de notities van elke tussenliggende release uit, op oplopende versie (AC-6) | n.v.t. |",
+        "| Een app merget toch `template/main` (bijv. een dringende fix vóór een release) | `check-core` accepteert het (voorouder van `template/main`); `template:status` waarschuwt dat de app templatecommits buiten een release heeft (AC-7). De notities volgen met de volgende release | n.v.t. |",
+        "| App met een eigen tag `v0.1.0` | De fetch met `--no-tags` haalt `v0.1.0` van de template niet op; geen botsing | n.v.t. |",
+        "| App die eerder zonder `--no-tags` ophaalde en `v0.1.0` van de template lokaal heeft | `template:status` leest geen `v*`-tags en meldt niets (AC-7). De procedure noemt bij stap 1 de controle: een lokale `v*`-tag die niet in `git ls-remote --tags origin` staat, komt van de template; verwijder hem lokaal met `git tag -d <tag>` voordat de app zelf tagt of `git push --tags` gebruikt | n.v.t. |",
+        "| `template-v<TEMPLATE_VERSION van de app>` ontbreekt lokaal (de app merget `template/main` vóór de tag, of haalde de tags niet op) | Alleen de waarschuwing over de ontbrekende tag voor die versie; de controle op templatecommits buiten een release vervalt tot de tag er is (AC-7) | n.v.t. |",
+        "| Nieuwe app, gekoppeld aan `template/main` terwijl daar commits na de laatste release staan | De koppeling (`-s ours`) blijft op `template/main`; `template:status` waarschuwt voor templatecommits buiten een release tot de app de volgende tag merget | n.v.t. |",
+        "| Fragmentnaam bij een branch met hoofdletters, punten of underscores | De naamregel maakt er kleine letters en `-` van, zodat de naam aan AC-1 voldoet | n.v.t. |",
+        "| App van vóór deze spec (`TEMPLATE_VERSION` `0.1.0`, alleen `template/main` gemerged) | Ze heeft `pnpm template:status` nog niet; stap 2 leest de notities per release boven `0.1.0` met `git show template-v<x.y.z>:docs/template-changelog.md`. Na de merge van `template-v0.2.0` of later bestaat het commando en toont het geen openstaande release tot de volgende | n.v.t. |",
+        "| Template-PR met alleen een fragment onder `docs/` en een wijziging in `src/` | Het fragment telt als docs-wijziging en dempt de bestaande waarschuwing \"src/ zonder docs\", net als nu een regel in de wijzigingenlijst (release-versie AC-10). Bewuste keuze: de reviewer beoordeelt de docs bij elke PR | n.v.t. |",
+        "| PR die alleen testbestanden wijzigt, ook `src/**/*.test.ts` | Geen fragmentwaarschuwing (AC-10) | n.v.t. |"
+      ]
+    },
+    "template-repo": {
+      "statusLine": "status: goedgekeurd # #747",
+      "frontmatter": [
+        "status: goedgekeurd # #747",
+        "namespace: template-repo"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Het probleem",
+        "## Ontwerp",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Koppeling",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ],
+      "keywordLines": [
+        "n.v.t. — geen database en geen migratie; het ontwerp hierboven noemt de gewijzigde configuratie.",
+        "n.v.t. — geen API-route; alleen hooks, scripts en CI.",
+        "n.v.t. — geen externe dienst.",
+        "- **template-repo AC-6** — `functionalUiReason`, `invalidUiPath` en `isUiSource` bestaan niet meer in `rails/hooks/lib/functional-ui.mjs`; de overige exports (`isCoreUiSource`, `isUiTest`, `testChangeRisk`) zijn ongewijzigd; `isFunctionalUiSpec` verviel als dode code (english-conversion-expand, D11). Toets: `test/rails/template-repo.test.ts`",
+        "| Fork van de template | één regel in `gates.json`; check-core, leerpunt, app:init volgen | n.v.t. |",
+        "| App zonder `template` (oude kopie) | leerpunt ask, check-core rood met melding, geen stil verkeerd doel | n.v.t. |",
+        "| Eerste template-update van een app van vóór deze versie | check:migrations leest `origin/main`, waar de sleutel nog ontbreekt: met een oudere templatemigratie is hij rood. Er bestaan nog geen apps (de proef-app volgt); de \"Bij een update\"-notitie in `docs/template-changelog.md` zegt dat zo'n app de sleutel eerst in een eigen PR toevoegt | n.v.t. |",
+        "| PR wijzigt `template.repository` | `gates.json` is altijdVragen/besluit-pr; check-migrations leest `origin/main`; het rolhek leest het anker | n.v.t. |",
+        "| Hoofdletters in de repo-naam | vergelijkingen zoals nu: check-core en het leerpuntdoel hoofdletterongevoelig, de core-UI-melding exact (`approvedBefore` is vervallen door ADR 0095) | n.v.t. |"
+      ]
+    },
+    "template-update": {
+      "statusLine": "status: goedgekeurd # #732",
+      "frontmatter": [
+        "status: goedgekeurd # #732",
+        "namespace: template-update"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Het probleem",
+        "## Ontwerp",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Koppeling",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-7",
+        "AC-8"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-7",
+        "AC-8"
+      ],
+      "keywordLines": [
+        "n.v.t. — de spec raakt de volgorde van migraties, geen schema of grants; `check:migrations` en `check:snapshot` lezen alleen.",
+        "n.v.t. — geen API-routes.",
+        "n.v.t. — geen externe dienst.",
+        "- **template-update AC-8**: Op main zelf (`HEAD` zit al in `origin/main`: gelijk eraan, een herhaalde run van een oudere push, of een branch zonder eigen commits die achterloopt; dezelfde uitkomst als bij `HEAD` gelijk aan `origin/main` op die commit), met werkmap en index voor getrackte bestanden gelijk aan HEAD (met getrackte wijzigingen is de basis HEAD, spec gate-basis): voegde de laatste merge een migratie toe die ouder is dan een migratie van de eerste ouder, dan is `check:migrations` rood met de naam en de aanwijzing dat het herstel een nieuwe migratie is; voegde hij een latere toe, of niets, dan groen. Een eerste commit zonder ouder: groen. De vergelijking geldt voor elke commit op main, ook een gewone (geen merge). De uitzondering van AC-3 geldt hier ook: in een app is een oudere migratie die met dezelfde inhoud in de template-ref staat groen, anders zou main na elke template-update met een oudere templatemigratie rood blijven. Toets: `test/rails/check-migrations-volgorde.test.ts`, `test/rails/migratie-volgorde-main-rerun.test.ts`",
+        "n.v.t. — de randgevallen staan per AC in de acceptatiecriteria (afsplitspunt zonder migraties, onleesbare template-ref, main zelf, eerste commit) en onder Buiten scope.",
+        "Per AC het testbestand achter `Toets:` of in deze lijst: PR 1 `test/rails/check-migrations-volgorde.test.ts`, `test/rails/migratie-volgorde.test.ts` en `test/rails/migratie-volgorde-main-rerun.test.ts`; PR 2 `test/scripts/check-snapshot-volgorde.test.ts` en `test/scripts/runner-gen-volgorde.test.ts`. De documentatie van PR 1 toetst de reviewer."
+      ]
+    },
+    "templateregime": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: templateregime"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Koppeling",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-2",
+        "AC-3",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-13"
+      ],
+      "levend": [
+        "AC-2",
+        "AC-3",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-13"
+      ],
+      "keywordLines": [
+        "n.v.t. — scripts, workflow, padtabel, `CODEOWNERS`, tests en docs.",
+        "n.v.t. — geen API-route.",
+        "n.v.t. — GitHub is de bestaande host, geen nieuwe koppeling van de app.",
+        "n.v.t. — geen UI.",
+        "  `scripts/kit/agent-token.mjs` (vervallen) vanaf `main`, buiten de sandbox (ADR 0089 Herzien 2026-11-17), en de agent geeft het per commando mee (`GH_TOKEN` vóór een",
+        "  `db/migrations/x.sql` (voorbeeld), `docs/template/adr/x.md` en `src/x/CLAUDE.md` (voorbeeld), en is rood als een pad een andere eigenaar krijgt dan",
+        "  (`scripts/proef-app-beschermd.md` (vervallen)) was geblokkeerd met alle checks groen, mergebaar na goedkeuring van de eigenaar, en weer",
+        "  Toets: `test/rails/adr-per-map.test.ts`",
+        "| PR raakt alleen paden met besluit `agent` | de hoofdsessie merget na groene checks (spec agent-samenvoegen) | n.v.t. |",
+        "| PR raakt `src/x/CLAUDE.md` (voorbeeld) of een `.`-bestand | de eigenaar merget (spec agent-samenvoegen AC-1) | n.v.t. |",
+        "- Stap 3 verwijdert: `scripts/kit/check-document-status.mjs` (vervallen), `lane.mjs`, `diff-guard.mjs`, `agent-merge.mjs`,",
+        "- Blijven: `scripts/kit/document-status.mjs` (vervallen), door ADR 0095; `status-git.mjs`, `github-evidence.mjs`, `rails/hooks/lib/built-evidence.mjs`,",
+        "AC-11 in stap 4. AC-14 als unit-tests met een nep-API in een nieuw testbestand (`test/scripts/merge-ruleset.test.ts` (vervallen)), eerst"
+      ]
+    },
+    "test-password-hashing": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: test-password-hashing"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Koppeling",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-6",
+        "AC-7"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ],
+      "keywordLines": [
+        "n.v.t. — no migration, table or policy. Stored hashes of test accounts get a different, self-describing format (below);",
+        "n.v.t. — no route, permission or error code.",
+        "n.v.t. — no external service.",
+        "- Screens, states, text, focus: n.v.t. — no UI.",
+        "  change only the new password works. Toets: `test/auth/password-hashing.int.test.ts`",
+        "  the usual sign-in error. Toets: `test/auth/password-hashing.int.test.ts`",
+        "  `testPasswordHashing` signs it in, then the right password gives 200 and a wrong one the usual sign-in error. Toets:",
+        "  in scope here: Werking 3 hands it to Better Auth's default, which behaves as today.) Toets: `src/core/api/auth/testing.test.ts`",
+        "  `src/core/api/auth/testing.ts` violates `testing-alleen-in-tests`. Toets: `test/rails/depcruise.test.ts`",
+        "  `parts.createAuth` has no `passwordHashing` key. Toets: `src/core/api/server/compose.test.ts`",
+        "  fixture line that does is reported. Toets: `test/rails/test-password-hashing.test.ts`",
+        "| Test account created by the seed (default hash), signed in by the test harness | verified by the default `verifyPassword` (AC-3) | n.v.t. |",
+        "| Account created by the test harness, signed in by a default `createAuth` on the same database | the default verify rejects `test-scrypt$…`: sign-in fails loudly; no test does this today (all int sign-ins go through the harness app) | n.v.t. |",
+        "| A future test that needs the real cost (timing) | uses `createAuth` without `passwordHashing` (AC-1 shows how) | n.v.t. |",
+        "| App code tries to pass a hasher | type error without `unsafeCast`; importing `testing.ts` fails `pnpm ratchet` | n.v.t. |"
+      ]
+    },
+    "tests-naar-vermogen": {
+      "statusLine": "status: goedgekeurd # #690",
+      "frontmatter": [
+        "status: goedgekeurd # #690",
+        "namespace: tests-naar-vermogen",
+        "model: sonnet"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Koppeling",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8"
+      ],
+      "keywordLines": [
+        "n.v.t. — testinfrastructuur voor hoofdsessie, subagents, eigenaar en CI; geen app-gebruikers. De bestaande testbestanden",
+        "n.v.t. — geen database.",
+        "n.v.t. — geen routes.",
+        "n.v.t. — geen externe dienst.",
+        "n.v.t. — geen UI. Letterlijke teksten (`<…>` wordt ingevuld):",
+        "- **tests-naar-vermogen AC-4** — De voorwaarde `kooi` komt in tien bestanden (vijf daarvan vervallen): `test/hooks/rolhek-padcorpus.test.ts` (vervallen),",
+        "  `test/hooks/rolhek-effect.test.ts` (vervallen), `test/hooks/rolhek-effect-hoofdsessie.test.ts` (vervallen),",
+        "  `test/hooks/rolhek-specarchief-effect.test.ts` (vervallen),",
+        "  `test/rails/document-status-lokaal-config.test.ts` (vervallen), `test/scripts/runner-trusted-base.test.ts` en",
+        "  extra. Was: only the lines that start with `⚠` and a space. Toets: `test/rails/gate-fast-waarschuwing.test.ts`",
+        "| Sandbox van Claude Code: bubblewrap mag geen namespace maken | `kooi` ontbreekt; tests slaan over met melding (AC-5) | n.v.t. |",
+        "| Kooi start, schrijft toch buiten de werkmap (`schermt-niet-af`) | `kooi` aanwezig; tests falen, ook lokaal (AC-1) | n.v.t. |",
+        "| Lokaal zonder bubblewrap, of `PATH` zonder `bwrap` | `kooi` ontbreekt; melding noemt de installatie; aanvaard restrisico (ADR 0088) | n.v.t. |",
+        "| De proef gooit zelf een uitzondering | run faalt, niets slaat over (AC-2) | n.v.t. |",
+        "| Project zonder de globale setup (`int`) roept `vermogen()` aan | fout met projectnaam, niet overslaan (AC-2) | n.v.t. |",
+        "| CI zonder werkende kooi | setup faalt (AC-7); de workflowstap `kooi.mjs --proef` faalt al eerder | n.v.t. |",
+        "| Bestaande voorwaarde inhoudelijk uitgezet (`ctx.skip(true, …)`) | teller ziet geen stijging; CI rood (AC-6) | n.v.t. |",
+        "| Lokaal eigen `--reporter` | geen `⚠`-regel; CI gebruikt de vaste aanroep | n.v.t. |",
+        "| Agent zet lokaal `CI` of `GITHUB_ACTIONS` | strenger: kooitests rood | n.v.t. |",
+        "| Nieuwe kooitest zonder voorwaarde | rood in de sandbox: valt op | n.v.t. |",
+        "| kooi AC-4-test \"de timeout stopt het commando\" | slaagt nu in de sandbox om de verkeerde reden (`inKooi` gooit al bij de proef); krijgt de voorwaarde mee | n.v.t. |",
+        "| Top-level `test.each`: de callback krijgt geen testcontext | `test.skipIf(vermogen('kooi').ontbreekt).each(…)` (AC-3, vorm b) | n.v.t. |",
+        "| Kooi start via een lokale hulpfunctie in een blok met kooi- en gewone tests | één regel `TestRunner.getCurrentTest()?.context.skip(…)` in die hulpfunctie, in het testbestand zelf (AC-3, vorm c) | n.v.t. |",
+        "| Lokaal slaan tests over terwijl `kooi` aanwezig is | één `⚠ overgeslagen`-regel zonder het deel \"want de kooi kan hier niet starten (…)\"; exit 0 (AC-6) | n.v.t. |",
+        "`test/security/resources.ts` en permissietests: n.v.t. (geen database, route of permissie)."
+      ]
+    },
+    "text-link": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: text-link",
+        "sjabloon: mini",
+        "scope: functionele-ui"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Routes en foutcodes",
+        "## Kopieer de vorm van",
+        "## Acceptatiecriteria",
+        "## Hergebruik en UX",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ],
+      "keywordLines": [
+        "  precies één link met die toegankelijke naam en `href=\"/account\"`. Toets: `src/core/web/ui/text-link.test.tsx` (nieuw)",
+        "  Toets: `src/core/web/ui/text-link.test.tsx` (nieuw)",
+        "  Toets: `src/core/web/ui/text-link.test.tsx` (nieuw)",
+        "  de voorbeeldthema's. Toets: `test/ui/contrast.test.ts`, `test/ui/contrast-themas.test.ts`",
+        "  (vak Acties, `example-text-link`). Toets: `src/web/features/design-system/text-link-example.test.tsx` (nieuw)",
+        "  `boundingBox`, R-UI-06) en smaller dan het vak eromheen (rekt niet uit), op 375 en 1280 px. Toets: `e2e/text-link.spec.ts` (nieuw)",
+        "  `href=\"/account\"`). Toets: `src/web/features/account/account-deel2.test.tsx`",
+        "- Staten per scherm: n.v.t. — een link heeft geen laad- of foutstaat; hover verdikt de onderstreping."
+      ]
+    },
+    "toolchain-bewaking": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: toolchain-bewaking"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ],
+      "keywordLines": [
+        "  - Toets: `test/scripts/check-toolchain.test.ts`",
+        "  - Toets: `test/scripts/check-toolchain.test.ts`",
+        "  - Toets: `test/scripts/check-toolchain.test.ts`",
+        "  - Toets: `test/scripts/check-toolchain.test.ts`",
+        "  - Toets: `test/scripts/check-toolchain.test.ts`",
+        "  - Toets: `test/scripts/check-toolchain.test.ts`",
+        "  - Toets: `test/scripts/check-toolchain.test.ts`",
+        "  - Toets: `test/scripts/check-toolchain.test.ts`",
+        "  - Toets: `test/scripts/check-toolchain.test.ts`",
+        "  - Toets: `test/rails/toolchain-workflow.test.ts`",
+        "  - Toets: `test/scripts/template-status.test.ts`"
+      ]
+    },
+    "typografie-en-layout": {
+      "statusLine": "status: goedgekeurd # #347",
+      "frontmatter": [
+        "status: goedgekeurd # #347",
+        "namespace: typografie-en-layout",
+        "sjabloon: mini",
+        "scope: functionele-ui"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Routes en foutcodes",
+        "## Ontwerp",
+        "## Kopieer de vorm van",
+        "## Acceptatiecriteria",
+        "## Hergebruik en UX",
+        "## Raakt ook",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11"
+      ],
+      "keywordLines": [
+        "- Staten: n.v.t. — puur presentatie, geen laden/leeg/fout/bezig. De bestaande staten van de accountlijst en de",
+        "- Focusvolgorde en toetsenbord: n.v.t. — de componenten zijn niet interactief, voegen geen tabstop toe en wijzigen de"
+      ]
+    },
+    "ui-collections": {
+      "statusLine": "status: goedgekeurd # #150",
+      "frontmatter": [
+        "status: goedgekeurd # #150",
+        "namespace: ui-collections"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ],
+      "keywordLines": [
+        "| Geen opties of geen filtermatches | EmptyText, geen fictieve selecteerbare optie | n.v.t. |",
+        "| Alle opties disabled | Geen selectie of actieve enabled optie | n.v.t. |",
+        "| Gekozen waarde ontbreekt in opties | Placeholder, geen vervangende onValueChange | n.v.t. |",
+        "| Dubbele/lege optionvalues | Bestaande assert meldt programmeerfout | n.v.t. |",
+        "| Zoektekst zonder selectie, daarna Tab/Escape/buitenklik | Vorige keuze herstelt | n.v.t. |",
+        "| Formulier reset terwijl popup open is | Label/waarde hersteld, zoekactie gewist | n.v.t. |",
+        "| Accordion met onbekende open id | Geen ander item opent; geen ongeldig panelverband | n.v.t. |",
+        "| Lange titels, veel opties, meerdere instanties | Wrap/scroll binnen component, unieke ids en zichtbare focus | n.v.t. |"
+      ]
+    },
+    "ui-data-display": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: ui-data-display"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ],
+      "keywordLines": [
+        "| Lege data, alle tabs disabled | Geen fictieve keuze; lege inhoud of geen actief paneel | n.v.t. |",
+        "| Selectie van andere pagina | Behouden bij select-all van zichtbare rijen | n.v.t. |",
+        "| Onbekende controlled id | Geen automatische keuze; herstelcontrol blijft bereikbaar | n.v.t. |",
+        "| Actieve inhoud verwijderd | Geen verborgen focus, herstel naar control/container | n.v.t. |",
+        "| Afbeelding fout, src gewijzigd | Placeholder, nieuwe bron opnieuw proberen zonder loop | n.v.t. |",
+        "| Zoekchip wissen tijdens debounce | Timer gestopt; oude term keert niet terug | n.v.t. |",
+        "| Swipe op control/verticaal/cancel | Gewone interactie/scroll, geen slidewissel | n.v.t. |",
+        "| Busy/loading | Geen dubbele sort/select/laadactie | n.v.t. |",
+        "- `src/core/web/ui/carousel.tsx` (vervallen)"
+      ]
+    },
+    "ui-kit-basics": {
+      "statusLine": "status: goedgekeurd # #145",
+      "frontmatter": [
+        "status: goedgekeurd # #145",
+        "namespace: ui-kit-basics"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Vastgelegde keuzes bij het eigenaarakkoord",
+        "## Startstatus"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10"
+      ],
+      "keywordLines": []
+    },
+    "ui-weergave-basis": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: ui-weergave-basis",
+        "sjabloon: mini",
+        "scope: functionele-ui"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Routes en foutcodes",
+        "## Kopieer de vorm van",
+        "## Acceptatiecriteria",
+        "## Hergebruik en UX",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18"
+      ],
+      "keywordLines": [
+        "  geen `<img>` in de DOM. Een lege `src` (`\"\"`) gedraagt zich gelijk aan geen `src`. Toets: `src/core/web/ui/avatar.test.tsx`",
+        "  toont de initialen; geen retryloop). Toets: `src/core/web/ui/avatar.test.tsx`",
+        "  `alt=\"\"`, zonder afbeelding of na een fout heeft de wortel `aria-hidden=\"true\"` en geen `role=\"img\"`. Toets: `src/core/web/ui/avatar.test.tsx`",
+        "  assertion; met `decorative` tonen ze allebei \"?\". Toets: `src/core/web/ui/avatar.test.tsx`",
+        "  dezelfde DOM als vóór deze wijziging (bestaande `app-shell.test.tsx` en `e2e/shell.spec.ts` ongewijzigd groen). Toets: `src/core/web/ui/avatar.test.tsx`",
+        "  (standaardverhouding). Toets: `src/core/web/ui/image.test.tsx`",
+        "  fout niet verspringt. Toets: `src/core/web/ui/image.test.tsx`",
+        "  `src` toont direct de fallback zonder `<img>`. Toets: `src/core/web/ui/image.test.tsx`",
+        "  omdat `''` gewoon een `string` is. Toets: `src/core/web/ui/image.test.tsx`",
+        "  Gallery gedraagt zich als voorheen (bestaande Gallery-tests en `e2e/ui-data-display.spec.ts` ongewijzigd groen). Toets: `src/core/web/ui/image.test.tsx`",
+        "  element ervoor. Toets: `src/core/web/ui/stat-tile.test.tsx`",
+        "  kleurklasse (`text-muted-foreground`); de richting wordt dus nooit alleen met kleur overgebracht. Toets: `src/core/web/ui/stat-tile.test.tsx`",
+        "- **ui-weergave-basis AC-13** — Met `description=\"Taken zonder eigenaar tellen niet mee.\"` staat die tekst zichtbaar na de waarde. Toets: `src/core/web/ui/stat-tile.test.tsx`",
+        "  variantprefix (`hover:`, `aria-[current=page]:`), ook als de huidige route `/admin/accounts` is. Toets: `src/core/web/ui/stat-tile.test.tsx`",
+        "  `min-w-0` op de waarde). Dat de tegel geen horizontale overflow geeft op 375 px, toetst de e2e (AC-18). Toets: `src/core/web/ui/stat-tile.test.tsx`",
+        "  voor Image; `pnpm check:catalogus` is groen zonder uitzondering. Toets: `test/scripts/feiten-weergave-basis.test.ts`",
+        "  dat tabblad en zet de focus op de sectie (bestaande `e2e/design-system-coverage.spec.ts` ongewijzigd groen). Toets: `e2e/ui-weergave-basis.spec.ts`",
+        "  op 375 px, en het grid toont vier tegels in één kolom op 375 px en vier kolommen op 1280 px. Toets: `e2e/ui-weergave-basis.spec.ts`",
+        "Bron (nieuw):",
+        "- `src/web/features/design-system/display-basics-examples.tsx` (nieuw) — de drie voorbeeldsecties.",
+        "- `docs/ui-weergave-basis.md` (nieuw) — gebruik van de drie componenten met `bestand:regel`-verwijzingen, wanneer"
+      ]
+    },
+    "uitgaande-client": {
+      "statusLine": "status: goedgekeurd # #515",
+      "frontmatter": [
+        "status: goedgekeurd # #515",
+        "namespace: uitgaande-client"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16"
+      ],
+      "keywordLines": [
+        "Geen kop weglaten; \"n.v.t. — reden\" mag. Ontbreekt een antwoord, dan vraagt de agent het.",
+        "n.v.t. — geen migratie, tabel of functie."
+      ]
+    },
+    "veilige-runtime-logging": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: veilige-runtime-logging"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Raakt ook",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4"
+      ],
+      "keywordLines": [
+        "  Toets: `src/core/api/obs/request-log-failure.test.ts`",
+        "  of vrije tekst in de foutklasse. Toets: `src/core/api/jobs/runner-log-failure.test.ts`",
+        "  Toets: `src/core/api/auth/runtime-warning-log.test.ts`",
+        "  Toets: `src/core/api/auth/runtime-warning-log.test.ts`"
+      ]
+    },
+    "vereiste-checks": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: vereiste-checks"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Koppeling",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Ontwerp",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "keywordLines": [
+        "n.v.t. — geen database; alleen `scripts/kit/` en docs.",
+        "n.v.t. — geen API-routes.",
+        "n.v.t. — geen externe dienst.",
+        "n.v.t. — geen UI. Tekst van een vereiste check in `feiten.mjs gates` (één regel per check, na de gates):",
+        "  test falen. Toets: `test/rails/vereiste-checks.test.ts`",
+        "  `bewijs`. Toets: `test/rails/vereiste-checks.test.ts`",
+        "  check met een open roadmap-item, de regel over `docs/roadmap.md`) blijft. Toets: `test/rails/vereiste-checks.test.ts`",
+        "  padregel van `docs/framework.md`, regel 9 van `check-docs`, blijft). Toets:",
+        "  `.github/workflows/*.yml` is precies die runner. Toets: `test/scripts/github-ruleset.test.ts`",
+        "| Nieuwe vereiste check in `decisions.json` zonder registerrij | test rood (AC-1) | n.v.t. |",
+        "| Script hernoemd, framework noemt de oude naam | `pnpm ratchet` rood (AC-4) | n.v.t. |",
+        "| `pnpm build` rood in CI, lokaal `gate:fast` groen | verwacht (B5); `feiten.mjs gates` noemt het, bewijs via `pr:verify` | n.v.t. |",
+        "| Workflow naar een nieuwe runner zonder R-CI-01 | test rood (AC-5) | n.v.t. |",
+        "`test:db`, `test/security/resources.ts` en permissietests: n.v.t."
+      ]
+    },
+    "vervallen-documenten-weg": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: vervallen-documenten-weg"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Werking",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ],
+      "keywordLines": [
+        "| Naam als script, testbestand of map, niet als spec (`document-status-lokaal.mjs`, `agent-merge-bytegrens.test.ts`, `test/hooks/rolhek-effect.test.ts` (vervallen), de map `<git-dir>/rolhek-effect`) | blijft, onder andere: `test/scripts/schrap-documentbewaking-templateregime.test.ts`, `docs/template/specs/templateregime.md` r.137-149, `docs/template/specs/padtabel.md` r.201, `docs/template/specs/kooi.md` r.74 en r.108, `docs/template/specs/tests-naar-vermogen.md` r.75 en r.77, ADR 0072 r.30, `.kit/baseline.json` r.25, r.58, r.59 en r.62, `test/hooks/effecttoets-weg.test.ts`, `docs/operations/agent-doorloop.md` r.497 | n.v.t. |",
+        "| Bestandsnaam van een levend ADR die een specnaam bevat (`0062-spec-en-bouw-in-een-pr.md`, `0069-agent-merge-niet-kritiek.md`) en elke link of elk pad ernaar | blijft: het ADR leeft | n.v.t. |",
+        "| Het woord \"specplicht\" in ADR 0056, 0057, 0058 | blijft: een begrip, geen verwijzing naar de spec | n.v.t. |",
+        "| `docs/template-changelog.md` | historie: alleen de link r.842 wordt platte tekst; geen nieuwe regel in deze stap | n.v.t. |",
+        "| App met een vervallen ADR in `docs/adr/` | geen melding (AC-6); R-CI-05 in een app ongewijzigd | n.v.t. |",
+        "| Nummer 0066 | wordt niet hergebruikt (R-CI-06) | n.v.t. |",
+        "| Andere test met een fixture `vervallen` in een templatemap | Werking, \"Bestaande tests en specs die meegaan\" (OV-2) | n.v.t. |"
+      ]
+    },
+    "voorwaardelijke-tests": {
+      "statusLine": "status: goedgekeurd # #529",
+      "frontmatter": [
+        "status: goedgekeurd # #529",
+        "namespace: voorwaardelijke-tests"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5"
+      ],
+      "keywordLines": [
+        "n.v.t. — bewaking van testbestanden voor elke sessierol (rolhek) en voor CI (`check-document-status.mjs`,",
+        "n.v.t. — geen database.",
+        "n.v.t. — geen routes.",
+        "n.v.t. — geen UI. Bestaande meldingen blijven: het rolhek geeft `een test skippen alleen met akkoord van de eigenaar`,",
+        "| `describe('s', () => { test('a'); test('b') })` → `if (process.env.X) { … }` eromheen | `'skip'` (AC-1a) | n.v.t. |",
+        "| `describe('s', () => { if (!ok) return; test('a') })` | `'skip'` (AC-1c) | n.v.t. |",
+        "| `const make = () => { return 1 }; test('a')` | geen voorwaardelijk geval: de `return` zit in een geneste functie (AC-1c) | n.v.t. |",
+        "| `ok && test('a', …)` | `'skip'` (AC-1b) | n.v.t. |",
+        "| `const t = ok ? test : test.skip; t('a')` | `'skip'` (AC-2) | n.v.t. |",
+        "| Bestand had al een `if (isCi) test(…)`, nu een gewone test erbij | `null`: aantal voorwaardelijk gelijk (AC-3) | n.v.t. |",
+        "| Een voorwaardelijke test onvoorwaardelijk maken | `null` (daling telt niet) | n.v.t. |",
+        "| `if` alleen in een testlichaam | `null` (AC-4) | n.v.t. |",
+        "| `for (const w of widths) test(…)` toegevoegd aan een bestaand bestand | `null`: lussen tellen niet (AC-1a, OV-2) | n.v.t. |",
+        "| `describe('s', () => { if (!ok) return; describe('t', () => { test('a') }) })` | `'skip'`: `return` in de omsluitende functie (AC-1c) | n.v.t. |",
+        "| `function f(): number { return 1 }` vóór de tests | geen voorwaardelijk geval: eigen functie (AC-1c) | n.v.t. |",
+        "| Nieuw e2e-bestand met een `if` rond een test | `null`: `before` heeft geen gevallen (AC-3) | n.v.t. |",
+        "| `for (const test of rows)`, `(it) => it.id`, `export const test = base.extend(…)` | geen voorwaardelijk geval (AC-2) | n.v.t. |",
+        "| `const t = ok ? test : test.skip` (de eerste `test` gevolgd door `:` van de ternary) | `'skip'`: na `?` telt de naam (AC-2) | n.v.t. |",
+        "| `{ name: 'x', run: test }` (object met `:`) | voorwaardelijk via AC-2 (`test` als waarde): liever een vals alarm dan een gemiste uitschakeling | n.v.t. |",
+        "| `test.extend`-alias | ongewijzigd: aanroepen via de alias tellen niet als geval | n.v.t. |"
+      ]
+    },
+    "wachtwoordherstel": {
+      "statusLine": "status: voorstel # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)",
+      "frontmatter": [
+        "status: voorstel # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)",
+        "namespace: wachtwoordherstel"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Datawijzigingen (met grants)",
+        "## Routes en foutcodes",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17"
+      ],
+      "keywordLines": [
+        "  `disabledPaths` blijft groen. Toets: `test/auth/wachtwoordherstel-uit.int.test.ts` (nieuw)",
+        "  er precies één mail in Mailpit met een link naar `/wachtwoord-herstellen?token=…` en is het antwoord `{ ok: true }`. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  is het antwoord byte voor byte gelijk aan dat van AC-2, komt er geen mail en geen token. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  aangeboden) of loopt het voor beide door hetzelfde pad. Toets: `test/auth/wachtwoordherstel-timing.int.test.ts` (nieuw)",
+        "  volgende nog steeds `{ ok: true }` en komt er geen mail bij; na het venster weer wel. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  `RATE_LIMITED`, ongeacht het adres. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  mail; de eerste geeft `RESET_LINK_INVALID`. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  `token` en zet het geen sessiecookie. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  poging en geeft de andere `RESET_LINK_INVALID`; na `PASSWORD_RESET_TTL_SECONDS` geeft elke poging `RESET_LINK_INVALID`. Toets: `test/auth/wachtwoordherstel-eenmalig.int.test.ts` (nieuw)",
+        "  instellen `RESET_LINK_INVALID` en blijft het wachtwoord ongewijzigd. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  inloggen nog steeds de tweede factor en is het TOTP-geheim ongewijzigd; zonder code geeft een beheerroute `MFA_REQUIRED`. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  wachtwoord niet. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  met geldigheid `INVITATION_TTL_SECONDS`, en heeft een herstellink nooit die geldigheid. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  bevat geen van beide mails het wachtwoord of een sessietoken. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)",
+        "  met de schakelaar aan, dan weigert `createAuth` met een melding die de schakelaar noemt. Toets: `src/core/api/auth/options-password-reset.test.ts` (nieuw)",
+        "  beide schermen op 375 en 1280 px geen overtredingen. Toets: `e2e/wachtwoordherstel.spec.ts` (nieuw)",
+        "  startpagina. Toets: `e2e/wachtwoordherstel.spec.ts` (nieuw)"
+      ]
+    },
+    "web-kit-correctheid": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: web-kit-correctheid",
+        "sjabloon: mini",
+        "scope: functionele-ui"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Routes en foutcodes",
+        "## Kopieer de vorm van",
+        "## Acceptatiecriteria",
+        "## Hergebruik en UX",
+        "## Raakt ook",
+        "## Buiten scope",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9"
+      ],
+      "keywordLines": [
+        "  main op de pagina. Toets: `src/web/routes.test.tsx`",
+        "  CenteredCard zonder `min-h-dvh` en `bg-muted`); zonder frame blijven ze een eigen main. Toets:",
+        "  Toets: `src/core/web/ui/confirm-dialog-error.test.tsx`",
+        "  zonder dat de ouder de mutatie reset, dan is de oude fout weg; een nieuwe fout verschijnt weer. Toets:",
+        "  die tekst; geeft hij `undefined`, dan de tekst bij de foutcode. Toets: `src/core/web/ui/confirm-dialog-error.test.tsx`",
+        "  Toets: `src/core/web/ui/async-view-next-page.test.tsx`",
+        "  staat er geen fout. Toets: `src/web/features/files/files-page.test.tsx`, `src/web/features/account/account-deel2.test.tsx`",
+        "  tabel staan en haalt \"Opnieuw proberen\" alleen de volgende pagina op, niet de eerste opnieuw. Toets:",
+        "  tonen hun standaardtekst uit `uiTexts` (`noResults`, `close`, `clearFilters`). Toets:"
+      ]
+    },
+    "zonder-prompt": {
+      "statusLine": "status: goedgekeurd",
+      "frontmatter": [
+        "status: goedgekeurd",
+        "namespace: zonder-prompt"
+      ],
+      "headings": [
+        "## Doel",
+        "## Rollen en wie wat ziet",
+        "## Kopieer de vorm van",
+        "## Hergebruik en UX",
+        "## Acceptatiecriteria",
+        "## Randgevallen",
+        "## Buiten scope",
+        "## Testplan",
+        "## Open vragen"
+      ],
+      "built": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ],
+      "levend": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7"
+      ],
+      "keywordLines": [
+        "4. **Toets:** een geclaimd commando geeft een melding als een regel `Bash(<patroon>)` uit `permissions.ask` of `permissions.deny`",
+        "  in permissions.allow\"; met `Bash(gh api *)` in `allow` geen melding. Toets: `test/rails/check-docs-zonder-prompt.test.ts`",
+        "  `ask` wel, met \"staat in permissions.ask\". Toets: `test/rails/check-docs-zonder-prompt.test.ts`",
+        "  `check-docs` draait, dan geen melding; met `autoAllowBashIfSandboxed: false` wel. Toets: `test/rails/check-docs-zonder-prompt.test.ts`",
+        "  een melding; met status `vervangen door 0001`, in een spec of in een codeblok geen. Toets: `test/rails/check-docs-zonder-prompt.test.ts`",
+        "  Toets: `test/rails/check-docs-zonder-prompt.test.ts`",
+        "  Toets: `test/rails/check-docs-zonder-prompt.test.ts`",
+        "  melding. Toets: `test/rails/check-docs-zonder-prompt.test.ts`"
+      ]
+    }
+  },
+  "templateregime": {
+    "1": " — Vervallen door ADR 0093 punt 1 (geen App, geen token). Was: Token: de eigenaar maakt een installatietoken van hoogstens een uur aan met\n  `scripts/kit/agent-token.mjs` (vervallen) vanaf `main`, buiten de sandbox (ADR 0089 Herzien 2026-11-17), en de agent geeft het per commando mee (`GH_TOKEN` vóór een\n  letterlijk `gh`- of `git push`-commando, gelezen uit een bestand, nooit letterlijk in de opdracht); de sleutel van de App staat op een pad\n  dat de sandbox niet laat lezen.\n",
+    "6": " — Vervallen door ADR 0093 punt 1 (de agent werkt onder het account van de eigenaar). Was:\n  Identiteit, nog niet bewezen: in de agentsessie mislukt lezen van `~/.config/gh/`, levert\n  `git credential fill` voor github.com niets, ontbreken `GH_TOKEN`, `GITHUB_TOKEN` en `SSH_AUTH_SOCK` in de sessieomgeving, en tonen de auteur van\n  push en PR de App. Bewijs: een sandboxtest per punt plus de uitvoer in een PR, bevestigd door de eigenaar. De bypass en\n  ADR 0089 punt 9 beginnen pas na dit AC; stap 3 hangt er niet van af.\n",
+    "7": " — Stap 3, na AC-4 en AC-5: `.github/workflows/guard.yml` heeft geen jobs `diff-guard`,\n  `agent-merge` en `document-status`; `document-status` staat niet meer in `requiredChecks` en de eigenaar werkt de ruleset\n  direct na de merge bij; de scripts uit \"Raakt ook\" zijn weg, en wat ADR 0095 schrapt; `pnpm pr:merge` verliest de inhoudstoets (dit deel is\n  vervallen door ADR 0093 punt 3: de padtoets is terug, spec agent-samenvoegen) en houdt head-SHA, groene checks en de modus `merge` uit `.claude/gates.json` tot ADR 0089 punt 9 (de effecttoets is weg, ADR 0091).\n\n  | Onderdeel | Overgenomen door |\n  |---|---|\n  | A4 met herzieningsroute, archief, levende spec, AC-id's, besluit-PR, lanes | goedkeuring op `docs/adr/**`, `docs/specs/**`, `docs/template/**` |\n  | bouwbewijs van `gebouwd` | de merge met verplichte checks; de vorm toetst `check:roadmap` |\n  | inhoudstoets van de agent-merge op zelfladende bestanden | `CODEOWNERS`-rijen uit AC-3 |\n  | spec vóór code, testgevallen weghalen of skippen, onbekende paden, binaire bestanden | goedkeuring op testpaden en gates; anders afspraak |\n  | routes en permissies buiten `src/shared/contracts/` en `permissions.ts` | afspraak R-WORK-09, getoetst door de reviewer |\n  | kop van main in de PR | niets: aanvaard risico, de CI op main vangt het |\n  | `merge: eigenaar` | de eigenaar zet zo nodig één vereiste goedkeuring |\n\n",
+    "14": " — Vervallen door ADR 0093 punt 5 (de grenscontrole is weg; het mergescript beslist op de\n  padtabel, spec agent-samenvoegen). Was: Het mergescript van de hoofdsessie (`scripts/kit/pr-merge.mjs`, `beoordeelMerge`) merget alleen als\n  GitHub de grens van ADR 0089 punt 2 echt bewaakt voor wie het script draait. Na de modustoets (de modus `eigenaar` stopt nog\n  steeds als eerste) leest het via de API, elke aanroep afgevangen:\n  1. `repos/<repo>/rules/branches/main` (alle pagina's, ook regels uit een organisatie-ruleset) en eist minstens één regel van\n     type `pull_request` met `parameters.require_code_owner_review` gelijk aan `true`; een regel zonder `parameters` telt als `false`;\n  2. per `ruleset_id` van zo'n regel `repos/<repo>/rulesets/<id>` en eist `current_user_can_bypass` gelijk aan `\"never\"`\n     (minstens één zo'n ruleset is genoeg; een antwoord zonder dat veld telt als niet te lezen);\n  3. `repos/<repo>/codeowners/errors?ref=<sha van main>` en eist een lege lijst `errors`.\n  De redenen worden aan de bestaande lijst toegevoegd (geen vroege return); elke reden betekent geen merge (fail-closed):\n  \"de ruleset op main bewaakt geen review van een code-eigenaar: de eigenaar merget\" (1), \"wie dit script draait kan de ruleset\n  passeren: de eigenaar merget\" (2), \"`CODEOWNERS` op main heeft fouten\" (3), en \"de ruleset of `CODEOWNERS` op main is niet te\n  lezen: de eigenaar merget\" bij een onleesbaar antwoord, een 404 of een ongeldige vorm. Klassieke branch protection zonder ruleset\n  telt niet: de rules-API toont die niet, dus het script weigert (bewust). Reviewbevinding A2 (2026-11-17): zonder deze toets\n  merget de hoofdsessie in een app zonder ruleset (privé-repo zonder Pro, of vóór fase 6) ook `src/core`, migraties of hooks.\n\n## Randgevallen\n\n| Situatie | Gedrag | Foutcode |\n|---|---|---|\n| PR raakt alleen paden met besluit `agent` | de hoofdsessie merget na groene checks (spec agent-samenvoegen) | n.v.t. |\n| PR raakt `src/x/CLAUDE.md` (voorbeeld) of een `.`-bestand | de eigenaar merget (spec agent-samenvoegen AC-1) | n.v.t. |\n\nDe randgevallen bij AC-6 en AC-14 (bypass, repo zonder ruleset, onleesbare rules-API, `CODEOWNERS` met fouten of afwezig,\nklassieke branch protection) zijn vervallen door ADR 0093; de oude rijen staan in git.\n\n## Raakt ook\n\n- Stap 2: `.claude/gates.json` (rijen), `.github/CODEOWNERS`, `scripts/github-ruleset.sh`, `scripts/kit/check-docs.mjs`,\n  `rails/hooks/lib/padtabel.mjs`, `scripts/kit/check-core.mjs`.\n- Stap 3 verwijdert: `scripts/kit/check-document-status.mjs` (vervallen), `lane.mjs`, `diff-guard.mjs`, `agent-merge.mjs`,\n  `document-status-lokaal.mjs`, `functional-ui-status.mjs`, `adr-herzien.mjs`, de inhoudstoets in `pr-merge.mjs`, drie jobs in\n  `.github/workflows/guard.yml`; past aan: `.claude/decisions.json` (`document-status` weg) en `lefthook.yml`.\n  `rails/hooks/lib/document-state.mjs` houdt wat `check-docs` en het rolhek (tot punt 9) gebruiken (`pnpm docs:status` is\n  vervallen door ADR 0095).\n- Blijven: `scripts/kit/document-status.mjs` (vervallen), door ADR 0095; `status-git.mjs`, `github-evidence.mjs`, `rails/hooks/lib/built-evidence.mjs`,\n  `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-bewijs.mjs`.\n- Tests die verdwijnen, alleen verdwijnende code: `test/rails/` `agent-merge`, `agent-merge-bytegrens`, `agent-merge-omvang`,\n  `diff-guard`, `diff-guard-bytegrens`, `diff-guard-risico`, `lane`, `lane-security`, `lane-status`, `lane-status-a4`,\n  `functional-ui-status`, `document-status-lokaal-config`, `archief-guard`, `specarchief-guard`, `spec-en-bouw`,\n  `bouwvorm-levende-spec`, `bouwvorm-review`, `gate-label-weg`, `adr-herzien`; `test/hooks/` `adr-statusregel`,\n  `beslisroute-review`, `taakmandaat-weg`, `mandate-follow-up-ci`, `mandate-follow-up-status`, `follow-up-kit.ts`;\n  `test/scripts/` `document-status-lokaal`, `pr-merge-bytegrens`, `pr-merge-omvang-steekproef`; `test/docs/`\n  `agent-merge-bytegrens-docs`.\n- Gemengd, alleen die gevallen: `test/rails/` `bouwvorm-na-merge`, `gebouwd-na-merge`, `gebouwd-na-merge-git`,\n  `check-roadmap-bewijsvorm`, `document-integrity`, `roadmap-adr-archief`, `roadmap-archive-protection`,\n  `mandate-follow-up-docs`, `padtabel`, `padtabel-gelijkwaardig`, `samenhang-checks-rollen`, `guard-imports`; `test/hooks/`\n  `bouwvorm-docs-status`, `bouwvorm-vervolgbouw`, `authority-git`, `rolhek-pr-merge`; `test/scripts/` `guard-workflow`,\n  `github-ruleset`, `pr-merge`, `pr-merge-padtabel`, `feiten-adr-history`, `feiten-archief`, `leerlus-herzien`,\n  `leerpunt-bewijs`; `test/docs/` `geen-externe-review-docs`. Stap 3 bevestigt de indeling per bestand.\n- Niet: `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`, permissietests.\n\n## Buiten scope\n\nDe identiteitsregels van het rolhek (ADR 0089 punt 9); de effecttoets is weg met ADR 0091.\n\n## Testplan\n\nTests eerst (R-PRIN-04). AC-2, AC-3, AC-8, AC-9 en AC-10 als unit-tests, eerst rood; AC-6 met sandboxtests. AC-4 en\nAC-5 met proef-PR's (geleverd, herhaald na stap 2). AC-7 en AC-13 in stap 3 met `pnpm ratchet` en `pnpm gate:fast` groen.\nAC-11 in stap 4. AC-14 als unit-tests met een nep-API in een nieuw testbestand (`test/scripts/merge-ruleset.test.ts` (vervallen)), eerst\nrood, met elk randgeval uit de tabel. De `goed()`-wereld van `test/scripts/pr-merge.test.ts`, `pr-merge-omvang-steekproef.test.ts`,\n`pr-merge-padtabel.test.ts` en `schrap-documentbewaking-templateregime.test.ts` krijgt de antwoorden op `rules/branches/main`\n(een regel `pull_request` met `require_code_owner_review: true` en een `ruleset_id`), `rulesets/<id>`\n(`current_user_can_bypass: \"never\"`) en `codeowners/errors?ref=<main>` (`{ errors: [] }`); daarbuiten veranderen die tests niet\n(gedragswijziging door deze spec, R-TEST-02, reden in de PR). Raakt ook: `docs/framework.md` R-REPO-01 (de opsomming van\nmergevoorwaarden), ADR 0069 punt 3 (`Herzien:`-regel), de kopcommentaar van `scripts/kit/pr-merge.mjs`, `docs/nieuwe-app.md`\nfase 6 (\"`pnpm pr:merge` weigert als de ruleset geen review van een code-eigenaar eist, wie merget hem kan passeren, of\n`CODEOWNERS` fouten heeft (templateregime AC-14); of de rest van de ruleset blijft staan, controleert niets: `check-github`\nbestaat nog niet (roadmap ST-01)\"), `docs/template-changelog.md`.\n\n## Open vragen\n\nGeen."
+  },
+  "templateRepoAc5": " — Vervallen door ADR 0095 (`approvedBefore` verdween met `docs:status`). Was: `approvedBefore` met UI-akkoord: alleen akkoord als `authority.repository` gelijk is aan `template.repository` uit `authority.trusted('.claude/gates.json')`; staat de sleutel alleen in de werkmap (niet in de vertrouwde bron), dan geen akkoord."
+}

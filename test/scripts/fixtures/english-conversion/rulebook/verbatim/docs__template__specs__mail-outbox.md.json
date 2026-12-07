@@ -1,0 +1,5 @@
+{
+  "units": [
+    "| State | Text | |---|---| | invited, no row (`null`) or `verstuurd` | Uitgenodigd | | invited, `wachtrij` | Uitgenodigd · mail in de wachtrij | | invited, `mislukt` | Uitgenodigd · mail mislukt | | notice (`Notice`) after inviting and re-inviting; replaces \"Uitnodiging verstuurd naar {email}.\" | Uitnodiging voor {email} staat klaar om te versturen. | | notice (`Notice`) after \"Link sturen\" (part D); replaces \"Resetlink verstuurd naar {email}.\" | \"Resetlink voor {email} staat klaar om te versturen.\" (OV-16) |"
+  ]
+}

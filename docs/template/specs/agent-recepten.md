@@ -96,7 +96,7 @@ Onder de tabel staat:
 - Een subagent schrijft niet naar GitHub. Andere subagents lezen met `SUBAGENT_GH` en `gh api` (GET), de reviewer met zijn
   eigen leeslijst (`rails/hooks/lib/rolhek.mjs`); in de cloud werken de `gh pr`-, `gh run`- en `gh issue`-vormen niet. Sinds rolhek-lezen/AC-21 leest de reviewer daar met de `gh api`-leesrecepten.
 - `main` bijhalen faalt in de sandbox als `main` iets onder `.claude/skills` of `.claude/agents` wijzigt (#789); volg dan
-  "Branchwissels in een sandbox" in `docs/operations/agent-doorloop.md`.
+  "Branch switches in a sandbox" in `docs/operations/agent-doorloop.md`.
 
 ### 2. `node scripts/kit/feiten.mjs recepten`
 
@@ -171,9 +171,9 @@ bewaken andere deelchecks (`docs:paden`), en het rolhek faalt dan zelf dicht. Zo
 ## Acceptatiecriteria
 
 - **agent-recepten/AC-1** — Gegeven de getrackte bestanden van de template zelf, wanneer `receptRolhekViolations` draait,
-  dan geen melding, en `receptRijen` op `docs/operations/recepten.md` geeft minstens de taken "Commit", "Push", "PR openen",
-  "Log van een job", "Is de PR gemerged" en "Leerpunt indienen"; de rijen "Is de PR gemerged", "Reviewopmerkingen" en
-  "Open PR's" bevatten `--paginate`. Toets: `test/rails/check-docs-recept-rolhek.test.ts`
+  dan geen melding, en `receptRijen` op `docs/operations/recepten.md` geeft minstens de taken "Commit", "Push", "Open a PR",
+  "Log of a job", "Is the PR merged" en "File a lesson"; de rijen "Is the PR merged", "Review comments" en
+  "Open PRs" bevatten `--paginate`. Toets: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-2** — Gegeven `.claude/skills/x/SKILL.md` (voorbeeld) met de zin "Push met `git push -u origin HEAD`." en
   `.claude/agents/y.md` (voorbeeld) met een codeblok met de regel `git push -u origin HEAD`, wanneer `check-docs` draait, dan twee meldingen
   met sleutel `docs:recept-rolhek:<bestand>:git push -u origin HEAD` en "weigert het rolhek: Netwerkvorm"; met

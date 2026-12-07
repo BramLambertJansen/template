@@ -1,71 +1,75 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: text-link
-sjabloon: mini
+template: mini
 scope: functionele-ui
 ---
 
-# TextLink: een tekstlink in de kit
+# TextLink: a text link in the kit
 
-## Doel
+## Goal
 
-Een zelfstandige link binnen de app ("Naar Mijn account", "Terug naar accounts") ziet eruit als een link en volgt de kit,
-zodat features geen kale router-`<Link>` zonder opmaak meer gebruiken (review 2026-12-01, `no-text-link-component`,
-besluit B6: ja).
+A standalone link within the app ("Naar Mijn account", "Terug naar accounts") looks like a link and follows the kit,
+so that features no longer use a bare router `<Link>` without styling (review 2026-12-01, `no-text-link-component`,
+decision B6: yes).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-N.v.t. — een presentatiecomponent zonder eigen rechten; wie de pagina ziet, ziet de link. De route erachter houdt haar
-eigen guard. Het catalogusvoorbeeld staat op de bestaande adminroute `/design-system` (R-WEB-08).
+n/a — a presentational component without its own permissions; whoever sees the page sees the link. The route behind it
+keeps its own guard. The catalogue example is on the existing admin route `/design-system` (R-WEB-08).
 
-## Routes en foutcodes
+## Routes and error codes
 
-N.v.t. — geen API-route, permissie, foutcode, migratie, provider of dependency.
+n/a — no API route, permission, error code, migration, provider or dependency.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/web/ui/nav-link.tsx` — interne navigatie via de router met `href` (core kent de getypte routes van de app
-  niet), gewone browserafhandeling bij een gewijzigde klik, `target` of `download`. TextLink deelt die klikafhandeling.
-- `src/web/features/design-system/page-examples.tsx` — plek en vorm van het catalogusvoorbeeld (`ButtonSection`).
+- `src/core/web/ui/nav-link.tsx` — internal navigation through the router with `href` (core does not know the app's
+  typed routes), ordinary browser handling on a modified click, `target` or `download`. TextLink shares that click handling.
+- `src/web/features/design-system/page-examples.tsx` — place and shape of the catalogue example (`ButtonSection`).
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **text-link/AC-1** — Gegeven `<TextLink href="/account">Naar Mijn account</TextLink>`, wanneer het rendert, dan is er
-  precies één link met die toegankelijke naam en `href="/account"`. Toets: `src/core/web/ui/text-link.test.tsx` (nieuw)
-- **text-link/AC-2** — Gegeven een gewone linkerklik, dan navigeert de router naar `href` zonder volledige herlaad
-  (de standaardactie is voorkomen). De browser handelt de klik zelf af bij Ctrl/Cmd/Shift/Alt, een andere muisknop, elk
-  `target` behalve `_self`, of `download`. Een meegegeven `onClick` draait altijd eerst; roept die `preventDefault` aan,
-  dan navigeert de router niet. Zelfde gedrag als NavLink, via één gedeelde klikafhandeling.
-  Toets: `src/core/web/ui/text-link.test.tsx` (nieuw)
-- **text-link/AC-3** — Het recept (`textLinkClasses`) geeft de link een onderstreping (niet alleen kleur, WCAG 1.4.1), de
-  focusring van de kit, `inline-flex items-center min-h-control` en `self-start` (rekt niet uit in een flex-kolom).
-  Toets: `src/core/web/ui/text-link.test.tsx` (nieuw)
-- **text-link/AC-4** — De linkkleur `--primary` haalt 4,5:1 op `--background` en op `--card`, in licht en donker, ook in
-  de voorbeeldthema's. Toets: `test/ui/contrast.test.ts`, `test/ui/contrast-themas.test.ts`
-- **text-link/AC-5** — TextLink staat in de barrel `src/web/ui/index.ts` en heeft een voorbeeld op `/design-system`
-  (vak Acties, `example-text-link`). Toets: `src/web/features/design-system/text-link-example.test.tsx` (nieuw)
-- **text-link/AC-6** — In de browser is het voorbeeld op `/design-system` minstens 44 px hoog (gemeten met
-  `boundingBox`, R-UI-06) en smaller dan het vak eromheen (rekt niet uit), op 375 en 1280 px. Toets: `e2e/text-link.spec.ts` (nieuw)
-- **text-link/AC-7** — De bevestigingspagina van een nieuw e-mailadres toont "Naar Mijn account" als TextLink (onderstreept,
-  `href="/account"`). Toets: `src/web/features/account/account-deel2.test.tsx`
+- **text-link/AC-1** — Given `<TextLink href="/account">Naar Mijn account</TextLink>`, when it renders, then there is
+  exactly one link with that accessible name and `href="/account"`. Test: `src/core/web/ui/text-link.test.tsx`
+- **text-link/AC-2** — Given an ordinary left click, the router navigates to `href` without a full reload
+  (the default action is prevented). The browser handles the click itself on Ctrl/Cmd/Shift/Alt, another mouse button, any
+  `target` other than `_self`, or `download`. A passed `onClick` always runs first; if it calls `preventDefault`,
+  the router does not navigate. Same behavior as NavLink, through one shared click handling.
+  Test: `src/core/web/ui/text-link.test.tsx`
+- **text-link/AC-3** — The recipe (`textLinkClasses`) gives the link an underline (not only color, WCAG 1.4.1), the
+  kit's focus ring, `inline-flex items-center min-h-control` and `self-start` (does not stretch in a flex column).
+  Test: `src/core/web/ui/text-link.test.tsx`
+- **text-link/AC-4** — The link color `--primary` reaches 4,5:1 on `--background` and on `--card`, in light and dark, also in
+  the example themes. Test: `test/ui/contrast.test.ts`, `test/ui/contrast-themas.test.ts`
+- **text-link/AC-5** — TextLink is in the barrel `src/web/ui/index.ts` and has an example on `/design-system`
+  (section Acties, `example-text-link`). Test: `src/web/features/design-system/text-link-example.test.tsx`
+- **text-link/AC-6** — In the browser the example on `/design-system` is at least 44 px high (measured with
+  `boundingBox`, R-UI-06) and narrower than the section around it (does not stretch), at 375 and 1280 px. Test: `e2e/text-link.spec.ts`
+- **text-link/AC-7** — The confirmation page of a new email address shows "Naar Mijn account" as a TextLink (underlined,
+  `href="/account"`). Test: `src/web/features/account/account-deel2.test.tsx`
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: de klikafhandeling van NavLink; tokens `--primary`, `--ring`, `min-h-control`. Geen nieuwe token.
-- Staten per scherm: n.v.t. — een link heeft geen laad- of foutstaat; hover verdikt de onderstreping.
-- Alle zichtbare tekst letterlijk: geen vaste tekst in de component; de aanroeper geeft de linktekst. Catalogus:
-  "TextLink" (titel), "Een link naar een andere pagina binnen de app. Voor een actie gebruik je Button." (uitleg),
-  "Naar Mijn account" en "Terug naar accounts" (voorbeelden).
-- Focusvolgorde en toetsenbord: gewone `<a href>`: Tab bereikt hem, Enter volgt hem; focusring zichtbaar.
-- Gebruik: TextLink voor een zelfstandige link naar een pagina, `Button asChild` met een link als het een hoofdactie is,
-  NavLink alleen in de navigatie. Deze regel komt in `docs/ui-kit-basics.md`; een fragment in
+- Existing components: the click handling of NavLink; tokens `--primary`, `--ring`, `min-h-control`. No new token.
+- States per screen: n/a — a link has no loading or error state; hover thickens the underline.
+- All visible text verbatim: no fixed text in the component; the caller passes the link text. Catalogue:
+  "TextLink" (title), "Een link naar een andere pagina binnen de app. Voor een actie gebruik je Button." (explanation),
+  "Naar Mijn account" and "Terug naar accounts" (examples).
+- Focus order and keyboard: plain `<a href>`: Tab reaches it, Enter follows it; focus ring visible.
+- Use: TextLink for a standalone link to a page, `Button asChild` with a link if it is a primary action,
+  NavLink only in the navigation. This rule goes into `docs/ui-kit-basics.md`; a fragment in
   `docs/template-changelog.d/`.
 
-## Open vragen
+## Data changes (with grants)
 
-- **OV-1 ✅ besloten** — Nieuwe component of `link`-variant van Button? Besluit eigenaar (B6, 1 december 2026): een
-  TextLink-component via de skill nieuw-component.
-- **OV-2** — Ook een lintregel die een kale router-`Link` in `src/web/features` verbiedt? Aanbeveling: niet in deze PR;
-  een lintregel is bewaking en valt buiten de UI-scope (R-WORK-18). Als roadmapvoorstel aan de eigenaar.
-- **OV-3** — Inline in een lopende zin (zonder 44 px)? Aanbeveling: niet nu; R-UI-06 eist het aanraakdoel. TextLink is een
-  zelfstandige link; een inline variant pas bij een concrete app-behoefte.
+n/a — no table or migration; only a web component.
+
+## Open questions
+
+- **OV-1 ✅ decided** — New component or a `link` variant of Button? Owner decision (B6, 1 December 2026): a
+  TextLink component through the skill nieuw-component.
+- **OV-2** — Also a lint rule that forbids a bare router `Link` in `src/web/features`? Recommendation: not in this PR;
+  a lint rule is a safeguard and falls outside the UI scope (R-WORK-18). As a roadmap proposal to the owner.
+- **OV-3** — Inline in running text (without 44 px)? Recommendation: not now; R-UI-06 demands the touch target. TextLink is a
+  standalone link; an inline variant only on a concrete app need.

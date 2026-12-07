@@ -1,34 +1,34 @@
-# Onzekere transactie-uitkomst
+# Uncertain transaction outcome
 
-`withUser()` rapporteert de uitkomst van de routetransactie via de optionele `onTransactionOutcome` in
-`WithUserOptions` (`src/core/api/db/types.ts`). De aparte rate-limittransactie levert geen commitbewijs voor de route.
-De waarnemer wordt na vrijgeven van de verbinding aangeroepen; een fout in die waarnemer vervangt het resultaat niet.
+`withUser()` reports the outcome of the route transaction through the optional `onTransactionOutcome` in
+`WithUserOptions` (`src/core/api/db/types.ts`). The separate rate-limit transaction provides no commit evidence for the route.
+The observer is called after the connection is released; an error in that observer does not replace the result.
 
-| Uitkomst | Bewijs | Gevolgen |
+| Outcome | Evidence | Consequences |
 |---|---|---|
-| `committed` | COMMIT is bevestigd | De geregistreerde afterCommit-acties mogen lopen; geen rollback-cleanup |
-| `rolledBack` | ROLLBACK is bevestigd en COMMIT was nog niet verstuurd | Rollback-cleanup loopt in omgekeerde volgorde, ook bij laat geregistreerde cleanup |
-| `unknown` | COMMIT-bevestiging ontbreekt, rollback faalt of de verbinding valt weg | Geen destructieve cleanup en geen afterCommit-acties; geen automatische retry |
+| `committed` | COMMIT is confirmed | The registered afterCommit actions may run; no rollback cleanup |
+| `rolledBack` | ROLLBACK is confirmed and COMMIT had not been sent yet | Rollback cleanup runs in reverse order, also for cleanup registered late |
+| `unknown` | COMMIT confirmation is missing, rollback fails or the connection drops | No destructive cleanup and no afterCommit actions; no automatic retry |
 
-Na het versturen van COMMIT kan de database de wijziging hebben opgeslagen terwijl de bevestiging verloren gaat.
-Zo'n verbinding wordt vernietigd. Een latere ROLLBACK zou niet bewijzen dat de eerdere COMMIT niet is uitgevoerd.
-Een onbekende uitkomst wordt daarom nooit automatisch als teruggedraaid behandeld.
+After COMMIT is sent, the database may have stored the change while the confirmation gets lost.
+Such a connection is destroyed. A later ROLLBACK would not prove that the earlier COMMIT was not executed.
+An unknown outcome is therefore never treated automatically as rolled back.
 
-## Herstel
+## Recovery
 
-Bij geregistreerde routegevolgen schrijft de API de vaste melding "onbekende transactie-uitkomst, cleanup overgeslagen"
-met requestId en het routepatroon, zonder foutbericht, SQL of persoonsgegevens (`src/core/api/http/route-effects.ts`).
-De request kan een foutrespons hebben terwijl zijn data al gecommit is.
+With registered route effects the API writes the fixed message "onbekende transactie-uitkomst, cleanup overgeslagen"
+with the requestId and the route pattern, without an error message, SQL or personal data (`src/core/api/http/route-effects.ts`).
+The request may have an error response while its data is already committed.
 
-1. Zoek de request en de bedoelde actie op met het requestId. Controleer de daadwerkelijke account-/resourcestatus en,
-   waar van toepassing, de bijbehorende auditregel. Een auditregel uit dezelfde transactie bewijst de commit;
-   alleen het ontbreken van die regel bewijst geen rollback.
-2. Laat de eigenaar de uitkomst vaststellen vóór verwijderen, opnieuw aanmaken of een niet-idempotente herhaling.
-   Een gecommit uitnodigingsaccount wordt niet als compensatie verwijderd. Gebruik na bevestiging zo nodig de bestaande
-   actie voor opnieuw uitnodigen.
-3. Meld een niet vast te stellen uitkomst als onopgelost. De duurzame outbox en verdere herstelautomatisering horen bij
-   ST-03 en ADR 0050; deze foutafhandeling garandeert geen mailbezorging.
+1. Look up the request and the intended action by the requestId. Check the actual account or resource state and,
+   where applicable, the matching audit row. An audit row from the same transaction proves the commit;
+   the mere absence of that row proves no rollback.
+2. Have the owner establish the outcome before deleting, creating again or a non-idempotent repeat.
+   A committed invitation account is not deleted as compensation. After confirmation, use the existing
+   action to invite again if needed.
+3. Report an outcome that cannot be established as unresolved. The durable outbox and further recovery automation belong to
+   ST-03 and ADR 0050; this error handling guarantees no mail delivery.
 
-Een eigen `WithUser`-implementatie moet een mislukte transactie expliciet als `rolledBack` rapporteren om cleanup toe
-te staan. Zonder rapport blijft de uitkomst bij een fout onbekend. De terugdraaiende testkit rapporteert de logische
-savepointuitkomst, geen duurzame commit van de buitenste testtransactie.
+A custom `WithUser` implementation must report a failed transaction explicitly as `rolledBack` to allow
+cleanup. Without a report the outcome on an error stays unknown. The rolling-back test kit reports the logical
+savepoint outcome, not a durable commit of the outer test transaction.

@@ -1,249 +1,253 @@
 ---
-status: voorstel # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
 namespace: idempotentie
 ---
 
-# Idempotente mutaties: één bouwsteen voor geld en voorraad
+# Idempotent mutations: one building block for money and stock
 
-Uitwerking van R-CODE-11 en [ADR 0045](../adr/0045-railwerk.md) punt 28, die het patroon noemen (request-UUID, bonnetabel met
-payload-hash, advisory lock, tombstone) zonder dat core er een bouwsteen voor heeft. Aanleiding: verzoek van de eigenaar
-(2026-11-23), app-behoefte: een app met saldo's en verkoop kan nu alleen per route een eigen oplossing bedenken.
+Elaboration of R-CODE-11 and [ADR 0045](../adr/0045-railwerk.md) point 28, which name the pattern (request UUID, receipt table with
+payload hash, advisory lock, tombstone) without core having a building block for it. Trigger: request by the owner
+(2026-11-23), app need: an app with balances and sales can now only invent its own solution per route.
 
-Bouwen in twee delen, elk een eigen PR:
+Build in two parts, each its own PR:
 
-| Deel | Inhoud | Wacht op | AC's |
+| Part | Content | Waits for | ACs |
 |---|---|---|---|
-| **A — bonnetabel, route kit en client** | migratie `app.request_receipts` met twee functies, contractoptie `idempotent`, verloop in de route kit, foutcode, sleutel in de API-client, hook `useRequestKey`, dekkingstest, gouden pad | spec `goedgekeurd` | AC-1 t/m AC-14 |
-| **B — tombstone** | taak die het bewaarde antwoord na de termijn leegt, foutcode `REQUEST_ALREADY_PROCESSED` | A, en de runner van de spec [achtergrondtaken](achtergrondtaken.md) gebouwd (ST-03) | AC-15 t/m AC-17 |
+| **A — receipt table, route kit and client** | migration `app.request_receipts` with two functions, contract option `idempotent`, flow in the route kit, error code, key in the API client, hook `useRequestKey`, coverage test, golden path | spec `goedgekeurd` | AC-1 through AC-14 |
+| **B — tombstone** | job that empties the stored response after the retention period, error code `REQUEST_ALREADY_PROCESSED` | A, and the runner of the spec [achtergrondtaken](achtergrondtaken.md) built (ST-03) | AC-15 through AC-17 |
 
-Tot deel B gebouwd is, blijft het bewaarde antwoord staan; de garantie "hooguit één keer" geldt vanaf deel A.
+Until part B is built, the stored response stays; the guarantee "at most once" holds from part A.
 
-## Doel
+## Goal
 
-Een route die geld of voorraad muteert, verwerkt dezelfde bewuste actie hooguit één keer, ook als het antwoord verloren ging of
-twee verzoeken tegelijk binnenkomen, via één bouwsteen in de route kit die elke app hergebruikt.
+A route that mutates money or stock processes the same deliberate action at most once, also when the response was lost or
+two requests arrive at the same time, via one building block in the route kit that every app reuses.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Bon van een eigen verzoek | Bon van een ander |
+| Role | Receipt of an own request | Receipt of someone else |
 |---|---|---|
-| anoniem | niets (`UNAUTHENTICATED`) | niets |
-| elke ingelogde rol | het bewaarde antwoord, alleen via een herhaling van hetzelfde verzoek op dezelfde route, na dezelfde rol-, permissie- en MFA-controle als de eerste keer | niets: een sleutel geldt per actor, dezelfde sleutel van een ander is een los verzoek |
-| `app_definer` | lezen en schrijven via de twee functies | |
-| `app_jobs` | alleen de functie van klasse `job` uit deel B | |
+| anonymous | nothing (`UNAUTHENTICATED`) | nothing |
+| every logged-in role | the stored response, only via a repetition of the same request on the same route, after the same role, permission and MFA check as the first time | nothing: a key applies per actor, the same key from someone else is a separate request |
+| `app_definer` | read and write via the two functions | |
+| `app_jobs` | only the function of class `job` from part B | |
 
-Geen scherm en geen route toont bonnen; ook een beheerrol ziet ze niet.
+No screen and no route shows receipts; an admin role does not see them either.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-**Deel A**, één nieuwe migratie:
+**Part A**, one new migration:
 
 - **`app.request_receipts`**:
   - `actor_id text not null references better_auth."user"(id) on delete cascade`;
-  - `request_key uuid not null`; primaire sleutel `(actor_id, request_key)`;
-  - `operation text not null`, CHECK lengte 1 t/m 200: methode en padsjabloon van het contract (`POST /orders/:id/refund`), nooit het ingevulde pad;
-  - `payload_hash text not null`, CHECK 64 hextekens: SHA-256 over de gevalideerde input in vaste sleutelvolgorde;
-  - `response jsonb`: het door het outputschema gevalideerde antwoord; null na de tombstone (deel B);
+  - `request_key uuid not null`; primary key `(actor_id, request_key)`;
+  - `operation text not null`, CHECK length 1 through 200: method and path template of the contract (`POST /orders/:id/refund`), never the filled-in path;
+  - `payload_hash text not null`, CHECK 64 hex characters: SHA-256 over the validated input in a fixed key order;
+  - `response jsonb`: the response validated by the output schema; null after the tombstone (part B);
   - `created_at timestamptz not null default now()`.
-- RLS aan en geforceerd. Geen grant aan `app_authenticated`. `select, insert` aan `app_definer` met policy
-  `request_receipts_definer_all` (`to app_definer`); in deel B komt `update (response)` erbij. Nooit `delete`: een bon verdwijnt
-  alleen via de cascade van een accountverwijdering.
-- **`app.claim_request(p_key uuid, p_operation text, p_payload_hash text)`** → `table (state text, response jsonb)`, klasse `client`,
-  `security definer`, eigenaar `app_definer`, `set search_path = ''`. Leest de actor uit `app.current_user_id()` (zonder actor
-  42501), neemt `pg_advisory_xact_lock(<namespace>, hashtext(actor || p_key))` in de twee-sleutelvorm met een eigen
-  namespace-constante, en geeft `new` (geen bon), `replay` (bon met gelijke `operation` en `payload_hash`, met `response`),
-  `conflict` (bon met een andere `operation` of `payload_hash`) of, na deel B, `processed` (bon met `response` null).
-- **`app.store_receipt(p_key uuid, p_operation text, p_payload_hash text, p_response jsonb)`** → `void`, zelfde klasse en vorm.
-  Weigert met 42501 buiten een transactie waarin `app.claim_request` voor dezelfde sleutel `new` gaf (de functie controleert dat
-  de advisory lock van deze transactie is) en weigert een `p_response` boven `MAX_RECEIPT_RESPONSE_BYTES`.
-- Regels in `db/tests/functies.sql`; rij in **`app.retention`**: tijdkolom `created_at`, termijn null, opruimer `app`, reden
+- RLS enabled and forced. No grant to `app_authenticated`. `select, insert` to `app_definer` with policy
+  `request_receipts_definer_all` (`to app_definer`); in part B `update (response)` is added. Never `delete`: a receipt disappears
+  only via the cascade of an account deletion.
+- **`app.claim_request(p_key uuid, p_operation text, p_payload_hash text)`** → `table (state text, response jsonb)`, class `client`,
+  `security definer`, owner `app_definer`, `set search_path = ''`. Reads the actor from `app.current_user_id()` (without an actor
+  42501), takes `pg_advisory_xact_lock(<namespace>, hashtext(actor || p_key))` in the two-key form with its own
+  namespace constant, and returns `new` (no receipt), `replay` (receipt with equal `operation` and `payload_hash`, with `response`),
+  `conflict` (receipt with a different `operation` or `payload_hash`) or, after part B, `processed` (receipt with `response` null).
+- **`app.store_receipt(p_key uuid, p_operation text, p_payload_hash text, p_response jsonb)`** → `void`, same class and shape.
+  Refuses with 42501 outside a transaction in which `app.claim_request` returned `new` for the same key (the function checks that
+  the advisory lock belongs to this transaction) and refuses a `p_response` above `MAX_RECEIPT_RESPONSE_BYTES`.
+- Rows in `db/tests/functies.sql`; row in **`app.retention`**: time column `created_at`, retention period null, cleaner `app`, reason
   "sleutel en hash blijven zolang het account bestaat, anders boekt een late herhaling opnieuw; het antwoord wordt na de
   termijn van deel B geleegd".
-- De namespace-constante staat naast die van andere advisory locks; een test bewijst dat ze onderling verschillen.
+- The namespace constant sits next to those of other advisory locks; a test proves that they differ from each other.
 
-**Deel B**, eigen migratie: `app.tombstone_receipts(p_limit integer)` van klasse `job` (`execute` alleen aan `app_jobs`) zet
-`response = null` voor bonnen ouder dan `app.retention_cutoff`-stijl termijn `RECEIPT_RESPONSE_DAYS`, in batches met een vaste
-bovengrens in de functie.
+**Part B**, its own migration: `app.tombstone_receipts(p_limit integer)` of class `job` (`execute` only to `app_jobs`) sets
+`response = null` for receipts older than the `app.retention_cutoff`-style period `RECEIPT_RESPONSE_DAYS`, in batches with a fixed
+upper bound in the function.
 
-## Routes en foutcodes
+## Routes and error codes
 
-Geen nieuwe route. Een bestaand of nieuw contract krijgt de optie `idempotent: true` (`src/core/shared/contract.ts`, naast
-`rateLimit`); `defineContract` weigert de optie op `GET`.
+No new route. An existing or new contract gets the option `idempotent: true` (`src/core/shared/contract.ts`, next to
+`rateLimit`); `defineContract` refuses the option on `GET`.
 
-| Verzoek op een contract met `idempotent: true` | Uitkomst |
+| Request on a contract with `idempotent: true` | Outcome |
 |---|---|
-| zonder header `Idempotency-Key`, of geen uuid | `VALIDATION`, geen aanroep van de handler |
-| eerste keer | handler loopt; bij succes bon en mutatie in dezelfde transactie |
-| herhaling met dezelfde sleutel, route en input | het bewaarde antwoord met dezelfde HTTP-status en header `Idempotency-Replayed: true`; de handler loopt niet |
-| dezelfde sleutel met een andere route of input | `REQUEST_ID_CONFLICT`, geen mutatie |
-| herhaling na de tombstone (deel B) | `REQUEST_ALREADY_PROCESSED`, geen mutatie |
+| without header `Idempotency-Key`, or not a uuid | `VALIDATION`, no call of the handler |
+| first time | handler runs; on success receipt and mutation in the same transaction |
+| repetition with the same key, route and input | the stored response with the same HTTP status and header `Idempotency-Replayed: true`; the handler does not run |
+| the same key with a different route or input | `REQUEST_ID_CONFLICT`, no mutation |
+| repetition after the tombstone (part B) | `REQUEST_ALREADY_PROCESSED`, no mutation |
 
-**Nieuwe foutcodes**, beide in core (`src/core/shared/errors.ts`, tekst in `src/core/web/copy/errors.ts`):
+**New error codes**, both in core (`src/core/shared/errors.ts`, text in `src/core/web/copy/errors.ts`):
 
-| Code | HTTP | Deel |
+| Code | HTTP | Part |
 |---|---|---|
 | `REQUEST_ID_CONFLICT` | 409 | A |
 | `REQUEST_ALREADY_PROCESSED` | 409 | B |
 
-**Verloop in de route kit** (`src/core/api/route/kit.ts` en de uitvoering in `createApp`), binnen de ene `withUser()` van de route:
+**Flow in the route kit** (`src/core/api/route/kit.ts` and the execution in `createApp`), inside the one `withUser()` of the route:
 
-1. sessie (`UNAUTHENTICATED`), rate limit (`RATE_LIMITED`), inputvalidatie met de sleutel uit de header (`VALIDATION`);
-2. rol, permissie en MFA (`FORBIDDEN`, `MFA_REQUIRED`): altijd vóór de bon, zodat een geblokkeerde of gedegradeerde gebruiker
-   ook bij een herhaling niets terugkrijgt;
-3. `app.claim_request`: `replay` → het bewaarde antwoord; `conflict` → `REQUEST_ID_CONFLICT`; `processed` →
-   `REQUEST_ALREADY_PROCESSED`; `new` → verder;
-4. de handler; zijn antwoord gaat door het outputschema;
-5. `app.store_receipt` met het gevalideerde antwoord, daarna commit.
+1. session (`UNAUTHENTICATED`), rate limit (`RATE_LIMITED`), input validation with the key from the header (`VALIDATION`);
+2. role, permission and MFA (`FORBIDDEN`, `MFA_REQUIRED`): always before the receipt, so that a blocked or demoted user
+   also gets nothing back on a repetition;
+3. `app.claim_request`: `replay` → the stored response; `conflict` → `REQUEST_ID_CONFLICT`; `processed` →
+   `REQUEST_ALREADY_PROCESSED`; `new` → continue;
+4. the handler; its response goes through the output schema;
+5. `app.store_receipt` with the validated response, then commit.
 
-Een fout uit de handler (ook een domeinafwijzing zoals onvoldoende saldo) rolt de transactie terug: er komt geen bon, en een
-herhaling met dezelfde sleutel wordt opnieuw beoordeeld. Bij `replay` lopen `ctx.audit`, `afterCommit` en `afterRollback` niet:
-ze horen bij het oorspronkelijke verzoek. De handler ziet de sleutel niet; een route hoeft niets te doen behalve de optie zetten.
+An error from the handler (also a domain rejection such as insufficient balance) rolls back the transaction: no receipt is
+created, and a repetition with the same key is assessed again. On `replay`, `ctx.audit`, `afterCommit` and `afterRollback` do not run:
+they belong to the original request. The handler does not see the key; a route has to do nothing except set the option.
 
-**Grenzen** in `src/core/shared/limits.ts`: `MAX_RECEIPT_RESPONSE_BYTES = 16_384` (hard; een groter antwoord op een idempotente
-route is `INTERNAL_ERROR` met rollback) en `RECEIPT_RESPONSE_DAYS` (deel B, OV-2).
+**Limits** in `src/core/shared/limits.ts`: `MAX_RECEIPT_RESPONSE_BYTES = 16_384` (hard; a larger response on an idempotent
+route is `INTERNAL_ERROR` with rollback) and `RECEIPT_RESPONSE_DAYS` (part B, OV-2).
 
-**Dekking** (R-CODE-11 als check): een test loopt over alle contracten van de app en faalt als een niet-`GET`-contract waarvan
-het inputschema ergens `Cents` bevat, `idempotent: true` mist. Voorraad heeft geen eigen type; daar blijft het review (OV-5).
+**Coverage** (R-CODE-11 as a check): a test runs over all contracts of the app and fails when a non-`GET` contract whose
+input schema contains `Cents` anywhere lacks `idempotent: true`. Stock has no type of its own; there it stays review (OV-5).
 
-**Partnerroutes**: `definePartnerRoute` met `idempotent: true` valt buiten deze spec (zie Buiten scope); `defineContract` weigert
-de combinatie tot die er is.
+**Partner routes**: `definePartnerRoute` with `idempotent: true` is outside this spec (see Out of scope); `defineContract` refuses
+the combination until it exists.
 
-## Kopieer de vorm van
+## Integration
 
-- `db/migrations/20261103160000_one_time_use.sql` — functie van `app_definer` met `set search_path = ''` die een eenmalig gebruik claimt.
-- `db/migrations/20261011120000_rate_limits.sql` — interne tabel zonder grant aan `app_authenticated`, alleen bereikbaar via een `client`-functie.
-- `db/tests/one_time_use.sql` — pgTAP voor de functie en de policy op naam; `db/tests/functies.sql` voor de catalogusregels.
-- `test/auth/eenmalig.int.test.ts` — racetest met twee gelijktijdige verzoeken tegen de echte stack.
-- `src/core/shared/contract.ts` — contractoptie naast `rateLimit`, met weigering in `defineContract`.
-- `src/core/api/outbound/request.ts` — vormcontrole van een idempotentiesleutel.
-- `src/core/web/lib/api-client.ts` — enige plek met `fetch(`; hier komt de header bij.
+n/a — no external service; partner routes are outside this spec (Out of scope).
 
-## Hergebruik en UX
+## Copy the shape of
 
-- **API-client**: voor een contract met `idempotent: true` eist het type van de aanroep een `requestKey`; de client stuurt hem
-  als `Idempotency-Key`. Zonder sleutel compileert de aanroep niet.
-- **Sleutel**: nieuwe hook `useRequestKey()` in `src/core/web/lib/request-key.ts` geeft `{ key, renew }`. De sleutel ontstaat met
-  `crypto.randomUUID()` vóór het eerste verzoek van een bewuste actie en blijft gelijk bij elke herhaling. `renew()` volgt alleen
-  op een bevestigde uitkomst: succes, of een antwoord met een foutcode (ook `VALIDATION` en een domeinafwijzing). Een
-  netwerkfout, time-out of `INTERNAL_ERROR` is een onbekende uitkomst en vernieuwt de sleutel niet. De sleutel leeft in het
-  geheugen van het scherm (OV-3).
-- **Bestaande componenten**: `Form`, `FormErrorSummary`, `Button` (`busy`), `Notice` (`tone=warning`), toasts via `useToast()`.
-  Geen nieuw component.
-- **Staten** van een scherm met een idempotente mutatie: bezig (`busy` op de verzendknop); gelukt (toast van de feature, sleutel
-  vernieuwd); afgewezen (foutmelding van de code, sleutel vernieuwd, invoer bewerkbaar); **onbekend** (de `Notice` hieronder, de
-  velden van het formulier `disabled`, alleen "Opnieuw proberen" en "Annuleren" actief). "Opnieuw proberen" stuurt hetzelfde
-  verzoek met dezelfde sleutel. "Annuleren" vraagt bevestiging, omdat de actie mogelijk al verwerkt is.
-- **Alle zichtbare tekst letterlijk** (`src/core/web/copy/ui.ts` en `src/core/web/copy/errors.ts`):
+- `db/migrations/20261103160000_one_time_use.sql` — function of `app_definer` with `set search_path = ''` that claims a one-time use.
+- `db/migrations/20261011120000_rate_limits.sql` — internal table without a grant to `app_authenticated`, reachable only via a `client` function.
+- `db/tests/one_time_use.sql` — pgTAP for the function and the policy by name; `db/tests/functies.sql` for the catalogue rows.
+- `test/auth/eenmalig.int.test.ts` — race test with two simultaneous requests against the real stack.
+- `src/core/shared/contract.ts` — contract option next to `rateLimit`, with refusal in `defineContract`.
+- `src/core/api/outbound/request.ts` — shape check of an idempotency key.
+- `src/core/web/lib/api-client.ts` — the only place with `fetch(`; the header is added here.
 
-  | Plek | Tekst |
+## Reuse and UX
+
+- **API client**: for a contract with `idempotent: true` the type of the call requires a `requestKey`; the client sends it
+  as `Idempotency-Key`. Without a key the call does not compile.
+- **Key**: new hook `useRequestKey()` in `src/core/web/lib/request-key.ts` returns `{ key, renew }`. The key is created with
+  `crypto.randomUUID()` before the first request of a deliberate action and stays the same on every repetition. `renew()` follows only
+  a confirmed outcome: success, or a response with an error code (also `VALIDATION` and a domain rejection). A
+  network error, timeout or `INTERNAL_ERROR` is an unknown outcome and does not renew the key. The key lives in the
+  memory of the screen (OV-3).
+- **Existing components**: `Form`, `FormErrorSummary`, `Button` (`busy`), `Notice` (`tone=warning`), toasts via `useToast()`.
+  No new component.
+- **States** of a screen with an idempotent mutation: busy (`busy` on the submit button); succeeded (toast of the feature, key
+  renewed); rejected (error message of the code, key renewed, input editable); **unknown** (the `Notice` below, the
+  fields of the form `disabled`, only "Opnieuw proberen" and "Annuleren" active). "Opnieuw proberen" sends the same
+  request with the same key. "Annuleren" asks for confirmation, because the action may already have been processed.
+- **All visible text verbatim** (`src/core/web/copy/ui.ts` and `src/core/web/copy/errors.ts`):
+
+  | Place | Text |
   |---|---|
-  | Notice bij onbekende uitkomst | "We weten niet zeker of dit is gelukt. Probeer het opnieuw: er wordt niets dubbel verwerkt." |
-  | Knoppen in die staat | "Opnieuw proberen" / "Annuleren" |
-  | Bevestiging bij annuleren, titel | "Toch stoppen?" |
-  | Bevestiging bij annuleren, tekst | "Het kan zijn dat deze actie al is verwerkt. Controleer het overzicht voordat je het opnieuw doet." |
+  | Notice on an unknown outcome | "We weten niet zeker of dit is gelukt. Probeer het opnieuw: er wordt niets dubbel verwerkt." |
+  | Buttons in that state | "Opnieuw proberen" / "Annuleren" |
+  | Confirmation on cancel, title | "Toch stoppen?" |
+  | Confirmation on cancel, text | "Het kan zijn dat deze actie al is verwerkt. Controleer het overzicht voordat je het opnieuw doet." |
   | `REQUEST_ID_CONFLICT` | "Deze actie is al met andere gegevens verstuurd. Begin opnieuw." |
   | `REQUEST_ALREADY_PROCESSED` | "Deze actie is al verwerkt." |
 
-- **Focusvolgorde en toetsenbord**: bij de onbekende uitkomst gaat de focus naar de `Notice` (`role="alert"`), daarna
-  "Opnieuw proberen", dan "Annuleren". Na een gelukte herhaling gaat de focus waar hij na een gewoon succes heen gaat.
+- **Focus order and keyboard**: on the unknown outcome the focus goes to the `Notice` (`role="alert"`), then
+  "Opnieuw proberen", then "Annuleren". After a successful repetition the focus goes where it goes after a normal success.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-**Deel A**
+**Part A**
 
-- **idempotentie/AC-1** — Gegeven een contract met `idempotent: true`, wanneer een verzoek zonder `Idempotency-Key` of met een
-  waarde die geen uuid is binnenkomt, dan `VALIDATION` en loopt de handler niet. Toets: `test/api/idempotentie.int.test.ts` (nieuw)
-- **idempotentie/AC-2** — Gegeven twee gelijke verzoeken na elkaar met dezelfde sleutel, dan loopt de handler één keer, zijn
-  beide antwoorden gelijk in status en body, en heeft alleen het tweede `Idempotency-Replayed: true`. Toets: `test/api/idempotentie.int.test.ts` (nieuw)
-- **idempotentie/AC-3** — Gegeven twee gelijke verzoeken tegelijk op twee echte verbindingen, dan loopt de handler precies één
-  keer en krijgen beide hetzelfde antwoord. Toets: `test/api/idempotentie-race.int.test.ts` (nieuw)
-- **idempotentie/AC-4** — Gegeven een bon, wanneer dezelfde actor dezelfde sleutel stuurt met een andere input of op een andere
-  idempotente route, dan `REQUEST_ID_CONFLICT` en verandert er niets. Toets: `test/api/idempotentie.int.test.ts` (nieuw)
-- **idempotentie/AC-5** — Gegeven een bon van actor A, wanneer actor B dezelfde sleutel stuurt, dan loopt de handler voor B als
-  een eerste verzoek en bevat het antwoord niets uit de bon van A. Toets: `test/api/idempotentie.int.test.ts` (nieuw)
-- **idempotentie/AC-6** — Gegeven een handler die een fout gooit, dan bestaat er geen bon en loopt de handler bij een herhaling
-  met dezelfde sleutel opnieuw. Toets: `test/api/idempotentie.int.test.ts` (nieuw)
-- **idempotentie/AC-7** — Gegeven een bon, wanneer de actor daarna zijn rol of permissie kwijt is, geblokkeerd is of (bij een
-  beheerrol) geen MFA-sessie heeft, dan geeft de herhaling `FORBIDDEN`, `UNAUTHENTICATED` of `MFA_REQUIRED` en nooit het
-  bewaarde antwoord. Toets: `test/api/idempotentie.int.test.ts` (nieuw)
-- **idempotentie/AC-8** — Gegeven een herhaling, dan komt er geen tweede auditregel en lopen `afterCommit` en `afterRollback`
-  niet. Toets: `test/api/idempotentie.int.test.ts` (nieuw)
-- **idempotentie/AC-9** — Gegeven een antwoord boven `MAX_RECEIPT_RESPONSE_BYTES`, dan `INTERNAL_ERROR`, is de mutatie
-  teruggedraaid en bestaat er geen bon. Toets: `test/api/idempotentie.int.test.ts` (nieuw)
-- **idempotentie/AC-10** — Gegeven `app_authenticated`, dan faalt elke directe `select`, `insert`, `update` en `delete` op
-  `app.request_receipts`; `app.store_receipt` zonder voorafgaande `new` van `app.claim_request` in dezelfde transactie geeft
-  42501; beide functies zonder actor geven 42501. Toets: `db/tests/request_receipts.sql` (nieuw)
-- **idempotentie/AC-11** — Gegeven `defineContract` met `idempotent: true` op een `GET` of op een partnerroute, dan gooit het
-  bij het laden. Toets: `src/core/shared/contract-idempotent.test.ts` (nieuw)
-- **idempotentie/AC-12** — Gegeven een niet-`GET`-contract met `Cents` in de input en zonder `idempotent: true`, dan faalt de
-  dekkingstest en noemt hij methode en pad; een fixture bewijst dat. Toets: `test/security/idempotentie-dekking.test.ts` (nieuw)
-- **idempotentie/AC-13** — Gegeven `useRequestKey`, dan blijft `key` gelijk over renders en herhalingen en verandert hij alleen
-  na `renew()`; een aanroep van een idempotent contract zonder `requestKey` is een typefout. Toets: `src/core/web/lib/request-key.test.ts` (nieuw)
-- **idempotentie/AC-14** — Gegeven een scherm met een idempotente mutatie, wanneer het antwoord op het eerste verzoek wegvalt,
-  dan staat de `Notice` er met de letterlijke tekst, zijn de velden `disabled`, en leidt "Opnieuw proberen" tot één verwerkte
-  mutatie en de gewone succesmelding. Toets: `e2e/idempotentie.spec.ts` (nieuw)
+- **idempotentie/AC-1** — Given a contract with `idempotent: true`, when a request arrives without `Idempotency-Key` or with a
+  value that is not a uuid, then `VALIDATION` and the handler does not run. Test: `test/api/idempotentie.int.test.ts` (new)
+- **idempotentie/AC-2** — Given two equal requests one after the other with the same key, then the handler runs once,
+  both responses are equal in status and body, and only the second has `Idempotency-Replayed: true`. Test: `test/api/idempotentie.int.test.ts` (new)
+- **idempotentie/AC-3** — Given two equal requests at the same time on two real connections, then the handler runs exactly once
+  and both get the same response. Test: `test/api/idempotentie-race.int.test.ts` (new)
+- **idempotentie/AC-4** — Given a receipt, when the same actor sends the same key with a different input or on a different
+  idempotent route, then `REQUEST_ID_CONFLICT` and nothing changes. Test: `test/api/idempotentie.int.test.ts` (new)
+- **idempotentie/AC-5** — Given a receipt of actor A, when actor B sends the same key, then the handler runs for B as
+  a first request and the response contains nothing from the receipt of A. Test: `test/api/idempotentie.int.test.ts` (new)
+- **idempotentie/AC-6** — Given a handler that throws an error, then no receipt exists and the handler runs again on a repetition
+  with the same key. Test: `test/api/idempotentie.int.test.ts` (new)
+- **idempotentie/AC-7** — Given a receipt, when the actor has since lost their role or permission, is blocked or (with an
+  admin role) has no MFA session, then the repetition returns `FORBIDDEN`, `UNAUTHENTICATED` or `MFA_REQUIRED` and never the
+  stored response. Test: `test/api/idempotentie.int.test.ts` (new)
+- **idempotentie/AC-8** — Given a repetition, then no second audit row is created and `afterCommit` and `afterRollback` do not
+  run. Test: `test/api/idempotentie.int.test.ts` (new)
+- **idempotentie/AC-9** — Given a response above `MAX_RECEIPT_RESPONSE_BYTES`, then `INTERNAL_ERROR`, the mutation is
+  rolled back and no receipt exists. Test: `test/api/idempotentie.int.test.ts` (new)
+- **idempotentie/AC-10** — Given `app_authenticated`, then every direct `select`, `insert`, `update` and `delete` on
+  `app.request_receipts` fails; `app.store_receipt` without a preceding `new` from `app.claim_request` in the same transaction returns
+  42501; both functions without an actor return 42501. Test: `db/tests/request_receipts.sql` (new)
+- **idempotentie/AC-11** — Given `defineContract` with `idempotent: true` on a `GET` or on a partner route, then it throws
+  on load. Test: `src/core/shared/contract-idempotent.test.ts` (new)
+- **idempotentie/AC-12** — Given a non-`GET` contract with `Cents` in the input and without `idempotent: true`, then the
+  coverage test fails and names method and path; a fixture proves that. Test: `test/security/idempotentie-dekking.test.ts` (new)
+- **idempotentie/AC-13** — Given `useRequestKey`, then `key` stays the same across renders and repetitions and changes only
+  after `renew()`; a call of an idempotent contract without `requestKey` is a type error. Test: `src/core/web/lib/request-key.test.ts` (new)
+- **idempotentie/AC-14** — Given a screen with an idempotent mutation, when the response to the first request is lost,
+  then the `Notice` is shown with the verbatim text, the fields are `disabled`, and "Opnieuw proberen" leads to one processed
+  mutation and the normal success message. Test: `e2e/idempotentie.spec.ts` (new)
 
-**Deel B**
+**Part B**
 
-- **idempotentie/AC-15** — Gegeven een bon ouder dan `RECEIPT_RESPONSE_DAYS`, wanneer de taak loopt, dan is `response` null en
-  blijven sleutel, operatie en hash staan; een jongere bon blijft ongewijzigd. Toets: `test/jobs/idempotentie-tombstone.int.test.ts` (nieuw)
-- **idempotentie/AC-16** — Gegeven een bon met `response` null, wanneer hetzelfde verzoek opnieuw komt, dan
-  `REQUEST_ALREADY_PROCESSED` en loopt de handler niet; met een andere input `REQUEST_ID_CONFLICT`. Toets: `test/jobs/idempotentie-tombstone.int.test.ts` (nieuw)
-- **idempotentie/AC-17** — Gegeven `app_authenticated` of `app_definer` zonder de jobrol, dan is `app.tombstone_receipts` niet
-  uitvoerbaar. Toets: `db/tests/request_receipts.sql` (nieuw)
+- **idempotentie/AC-15** — Given a receipt older than `RECEIPT_RESPONSE_DAYS`, when the job runs, then `response` is null and
+  key, operation and hash remain; a younger receipt stays unchanged. Test: `test/jobs/idempotentie-tombstone.int.test.ts` (new)
+- **idempotentie/AC-16** — Given a receipt with `response` null, when the same request comes again, then
+  `REQUEST_ALREADY_PROCESSED` and the handler does not run; with a different input `REQUEST_ID_CONFLICT`. Test: `test/jobs/idempotentie-tombstone.int.test.ts` (new)
+- **idempotentie/AC-17** — Given `app_authenticated` or `app_definer` without the job role, then `app.tombstone_receipts` is not
+  executable. Test: `db/tests/request_receipts.sql` (new)
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Herhaling terwijl het eerste verzoek nog loopt | wacht op de advisory lock, daarna `replay` of (na een rollback) een eerste verwerking | |
-| Herhaling met dezelfde sleutel na een domeinafwijzing | opnieuw beoordeeld; kan nu wel slagen | |
-| Sleutel in hoofdletters of met accolades | geen uuid in de vaste vorm | `VALIDATION` |
-| Account verwijderd | bonnen verdwijnen via de cascade | |
-| `lock_timeout` of `statement_timeout` tijdens het wachten op de lock | bestaande vertaling van `withUser()`; geen bon, herhalen mag | `INTERNAL_ERROR` |
-| Twee tabbladen met elk een eigen sleutel en gelijke invoer | twee bewuste acties: twee mutaties | |
-| Pagina herladen bij een onbekende uitkomst | de sleutel is weg; de gebruiker controleert het overzicht (OV-3) | |
+| Repetition while the first request is still running | waits for the advisory lock, then `replay` or (after a rollback) a first processing | |
+| Repetition with the same key after a domain rejection | assessed again; may succeed this time | |
+| Key in upper case or with braces | not a uuid in the fixed form | `VALIDATION` |
+| Account deleted | receipts disappear via the cascade | |
+| `lock_timeout` or `statement_timeout` while waiting for the lock | existing translation of `withUser()`; no receipt, repeating is allowed | `INTERNAL_ERROR` |
+| Two tabs each with their own key and equal input | two deliberate actions: two mutations | |
+| Page reloaded on an unknown outcome | the key is gone; the user checks the overview (OV-3) | |
 
-## Raakt ook
+## Also affects
 
-- `check:migrations`, `check:secdef`, `db/tests/functies.sql`, `db/tests/invarianten.sql` en de bewaarcatalogus (`db/tests/retention.sql`).
-- `docs/framework.md`: R-CODE-11 krijgt de naam van de bouwsteen en de dekkingstest; `docs/gouden-pad.md` krijgt een sectie
-  "Geld of voorraad muteren" (contractoptie, sleutel in `queries.ts`, de onbekende staat).
-- De route kit is core en een gate-pad: risicowerk met een aparte tester (R-WORK-04).
-- Na ST-05 hoort de bon bij de verwijderaar van het account (cascade) en niet bij de export: hij bevat geen gegevens die de
-  route zelf niet al toont.
+- `check:migrations`, `check:secdef`, `db/tests/functies.sql`, `db/tests/invarianten.sql` and the retention catalogue (`db/tests/retention.sql`).
+- `docs/framework.md`: R-CODE-11 gets the name of the building block and the coverage test; `docs/gouden-pad.md` gets a section
+  "Geld of voorraad muteren" (contract option, key in `queries.ts`, the unknown state).
+- The route kit is core and a gate path: risk work with a separate tester (R-WORK-04).
+- After ST-05 the receipt belongs to the deleter of the account (cascade) and not to the export: it contains no data that the
+  route itself does not already show.
 
-## Buiten scope
+## Out of scope
 
-- Idempotentie voor partnerroutes en het doorgeven van de sleutel aan een externe dienst (ADR 0077; komt met de outbox na ST-03).
-- De sleutel bewaren over een herlaad of tussen tabbladen (OV-3).
-- Een beheerscherm voor bonnen; bonnen handmatig wissen.
-- Idempotentie voor routes zonder geld of voorraad: de optie mag, de dekkingstest eist het niet.
+- Idempotency for partner routes and passing the key on to an external service (ADR 0077; comes with the outbox after ST-03).
+- Keeping the key across a reload or between tabs (OV-3).
+- An admin screen for receipts; deleting receipts by hand.
+- Idempotency for routes without money or stock: the option is allowed, the coverage test does not require it.
 
-## Testplan
+## Test plan
 
-- Deel A: eenheidstests voor contract en hook; integratietests tegen de echte stack via een testroute in de fixture van de
-  route kit (`src/core/api/route/fixture.test-helper.ts`), omdat de template zelf geen geldroute heeft; racetest op twee
-  verbindingen; pgTAP voor tabel, functies en catalogus; e2e met een onderbroken antwoord op een testscherm onder `/design-system`.
-- Deel B: integratietest met de runner; pgTAP voor de jobfunctie.
-- `pnpm gate:fast`, `pnpm gate:slow` en `pnpm ratchet` groen; uitslag in de PR.
+- Part A: unit tests for contract and hook; integration tests against the real stack via a test route in the fixture of the
+  route kit (`src/core/api/route/fixture.test-helper.ts`), because the template itself has no money route; race test on two
+  connections; pgTAP for table, functions and catalogue; e2e with an interrupted response on a test screen under `/design-system`.
+- Part B: integration test with the runner; pgTAP for the job function.
+- `pnpm gate:fast`, `pnpm gate:slow` and `pnpm ratchet` green; result in the PR.
 
-## Open vragen
+## Open questions
 
-Een vraag zonder aanbeveling (de eigenaar kiest) blokkeert `goedgekeurd`; een vraag met aanbeveling mag blijven staan. `check-docs` telt elke regel in deze sectie met het waarschuwingsteken en "open" (ook met U+FE0F of hoofdletter, ook zonder opsommingsteken).
+A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a question with a recommendation may remain. `check-docs` counts every line in this section with the warning sign and "open" (also with U+FE0F or a capital letter, also without a bullet).
 
-- **OV-1** — Reikwijdte van een sleutel: per actor (dezelfde sleutel van een ander is een los verzoek) of globaal (dezelfde
-  sleutel van een ander is `REQUEST_ID_CONFLICT`). Aanbeveling: per actor; het lekt niet of een sleutel bestaat en geeft dezelfde
-  bescherming.
-- **OV-2** — Termijn `RECEIPT_RESPONSE_DAYS` waarna het antwoord geleegd wordt. Aanbeveling: 30 dagen; een herhaling komt in de
-  praktijk binnen minuten, en het bewaarde antwoord kan persoonsgegevens bevatten.
-- **OV-3** — De sleutel alleen in het geheugen van het scherm, of ook bewaard in de browser (per actor en operatie, met Web
-  Locks tegen gelijktijdige tabbladen) zodat een herlaad bij een onbekende uitkomst dezelfde actie kan afmaken. Aanbeveling:
-  eerst alleen geheugen; bewaren in de browser als eigen uitbreiding zodra een app een onbemand of gedeeld apparaat heeft dat
-  vaak herlaadt.
-- **OV-4** — Of een domeinafwijzing een bon krijgt. Aanbeveling: nee, alleen succes; een afwijzing muteert niets en mag bij een
-  herhaling opnieuw beoordeeld worden.
-- **OV-5** — Hoe de dekkingstest voorraad herkent. Aanbeveling: nu alleen `Cents`; een eigen merk voor voorraadaantallen
-  (`Quantity`) pas als een app voorraad bijhoudt.
-- **OV-6** — Naam van de header. Aanbeveling: `Idempotency-Key`, gelijk aan de uitgaande client; `X-Request-Id` blijft het
-  servergegenereerde verzoek-id en is hier nooit de sleutel.
+- **OV-1** — Scope of a key: per actor (the same key from someone else is a separate request) or global (the same
+  key from someone else is `REQUEST_ID_CONFLICT`). Recommendation: per actor; it does not leak whether a key exists and gives the same
+  protection.
+- **OV-2** — Period `RECEIPT_RESPONSE_DAYS` after which the response is emptied. Recommendation: 30 days; in practice a repetition comes
+  within minutes, and the stored response can contain personal data.
+- **OV-3** — The key only in the memory of the screen, or also stored in the browser (per actor and operation, with Web
+  Locks against simultaneous tabs) so that a reload on an unknown outcome can finish the same action. Recommendation:
+  memory only at first; storing in the browser as its own extension as soon as an app has an unattended or shared device that
+  reloads often.
+- **OV-4** — Whether a domain rejection gets a receipt. Recommendation: no, only success; a rejection mutates nothing and may be
+  assessed again on a repetition.
+- **OV-5** — How the coverage test recognises stock. Recommendation: only `Cents` for now; a brand of its own for stock quantities
+  (`Quantity`) only when an app tracks stock.
+- **OV-6** — Name of the header. Recommendation: `Idempotency-Key`, equal to the outbound client; `X-Request-Id` stays the
+  server-generated request id and is never the key here.
