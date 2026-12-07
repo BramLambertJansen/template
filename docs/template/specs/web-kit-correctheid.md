@@ -83,7 +83,7 @@ N.v.t. — bestaande componenten en schermen, geen nieuwe API, permissie of fout
 
 ## Raakt ook
 
-- Spec foutreferentie, "Buiten scope": "`ConfirmDialog`: geen referentie" vervalt; de dialoog toont hem nu bij een
+- Spec foutreferentie, "Out of scope": "`ConfirmDialog`: geen referentie" vervalt; de dialoog toont hem nu bij een
   serverfout. `docs/ui-error-reference.md` noemt ConfirmDialog en de mislukte volgende pagina.
 
 ## Buiten scope
