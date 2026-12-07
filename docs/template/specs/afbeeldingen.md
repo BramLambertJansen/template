@@ -6,7 +6,7 @@ namespace: images
 # Showing images: view URL and files on a resource
 
 Extension of the spec [bestandsopslag](bestandsopslag.md) (`goedgekeurd`, not yet built). That spec covers uploading, an own
-list, downloading as an attachment and deleting, and puts "bestanden delen of aan een andere resource koppelen" and "previews" out of
+list, downloading as an attachment and deleting, and puts "Sharing files or linking them to another resource" and "previews" out of
 scope. This spec adds exactly those two, only for raster images. Trigger: request from the owner (2026-11-23),
 app need: an app shows an image on a row (for example on an article) to everyone who may read the row.
 
@@ -180,7 +180,7 @@ itself, with the provider in an app ADR (spec [bestandsopslag](bestandsopslag.md
 ## Also affects
 
 - `check:migrations`, `check:secdef`, `check:policies`, `db/tests/functies.sql`; the new check from AC-14 in `gate:fast`.
-- `docs/framework.md`: R-STOR-02 (view next to attachment) and the CSP rule; `docs/gouden-pad.md`: section "Een afbeelding bij een rij".
+- `docs/framework.md`: R-STOR-02 (view next to attachment) and the CSP rule; `docs/gouden-pad.md`: section "An image on a row".
 - `test/security/resources.ts`: a resource with a link field gets the case "reader without ownership" in its samples.
 - The spec bestandsopslag: AC-1 and the port description get the fifth method through a spec change (decision route).
 - After ST-05: the owner's GDPR export holds the metadata of a shared file, not of those who can only see it.

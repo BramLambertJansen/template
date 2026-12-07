@@ -241,7 +241,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
   they are not about the allow rule (AC-8).
 - Protected paths: `.claude/skills/opleveren/SKILL.md`, `AGENTS.md`, `scripts/**` (voorReview), `scripts/kit/gates.mjs`
   (decision PR), `docs/operations/recepten.md` and `docs/framework.md` (the line "Afgedwongen door" at R-TOOL). The work is
-  critical (R-WORK-05): in the template, spec, code and tests in one PR; the owner approves and merges.
+  critical (R-WORK-05): in the template: spec, code and tests in one PR; the owner approves and merges.
 - AC-9: `.claude/settings.json` (`permissions.deny`, only with Edit in the main session, owner path); existing tests that
   change (R-TEST-02, approval via this spec): the fixture `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`,
   because `test/rails/claude-sandbox-werkstraat.test.ts` compares `permissions.deny` exactly and in order, and

@@ -185,7 +185,7 @@ sample line), on a reason exit 1 with `Geen merge (ADR 0069):` and one line per 
   about who merges); `.claude/skills/opleveren/SKILL.md` (main session with Edit, owner approval);
   `docs/operations/agent-doorloop.md`. R-WORK-12 does not change.
 - `docs/nieuwe-app.md`: 4.1 (the caution about the App), 6.2 (ruleset without review by a code owner, no App, no token),
-  phase 10 (what does not exist yet, and the line "Later aanzetten" about `--bypass-beheerder`), "A protected path of your own" (in an app
+  phase 10 (what does not exist yet, and the line "Turn on later" about `--bypass-beheerder`), "A protected path of your own" (in an app
   `besluit-pr` or `voorReview` protects).
 - `docs/template/specs/templateregime.md` (templateregime/AC-1, -2, -6, -7, -14 and the edge cases with them),
   `docs/template/specs/app-padtabel.md` and `docs/template/specs/leerlus-bewijs.md` (each one sentence about the code owner or the App),
@@ -198,7 +198,7 @@ sample line), on a reason exit 1 with `Geen merge (ADR 0069):` and one line per 
   boundary check disappear; the expectations about mode, PR, checks, `main` and closing lines stay. Exception: in
   `test/scripts/pr-merge-padtabel.test.ts` the case with the old form of the path table (without `paden`) from now on expects the
   reason "niet te lezen" instead of a merge, because the script reads the table again and refuses when in doubt.
-- `docs/template/specs/padtabel.md`: Werking 7 and AC-5 ("het mergescript leest alleen nog de modus") get a reference
+- `docs/template/specs/padtabel.md`: How it works 7 and AC-5 (then: "het mergescript leest alleen nog de modus") get a reference
   to this spec.
 - `.claude/gates.json`: only the `$comment` (what `merge` and `CODEOWNERS` mean). The path table itself does not change.
 - Not: `rails/hooks/lib/rolhek.mjs`. The rules stay; the role gate already lets through `pnpm pr:merge <nr>` from the main session.
@@ -211,7 +211,7 @@ sample line), on a reason exit 1 with `Geen merge (ADR 0069):` and one line per 
   Docs: the terms gate path and owner path in `docs/framework.md` (§8 with step 7 and R-WORK-04, -08, -12, R-ROLE-01, -08,
   R-DOC-09, §10 with R-REPO-01, -03, R-CI-07, §13), `AGENTS.md`, `.claude/rules/core.md` (mirror of R-REPO-03), the
   skills, `docs/gouden-pad.md`, `docs/operations/agent-doorloop.md` and `docs/operations/recepten.md`; R-REPO-01, step 7,
-  R-WORK-08, R-WORK-12, R-DOC-09 and AGENTS.md name the condition "geen statusregel van een spec" with it. R-WORK-08 gets the sentence that going back
+  R-WORK-08, R-WORK-12, R-DOC-09 and AGENTS.md name the condition "without a changed status line of a spec" with it. R-WORK-08 gets the sentence that going back
   to `voorstel` in an app also goes via the owner. Follow-up, not in this PR, because both are `besluit-pr` and require their own
   decision PR: the words "beschermd pad" in the messages of the role gate (`rails/hooks/**`) and the `merge` sentence in the
   `$comment` of `.claude/gates.json` (which does not yet name the spec status). ADR 0093 does not change: decision B1 is in OV-5

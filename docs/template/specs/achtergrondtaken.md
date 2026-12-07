@@ -85,7 +85,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
 | `better_auth."rateLimit"` | `lastRequest` (epoch ms, `bigint`) | `60 seconds` (= `AUTH_RATE_LIMIT_KEEP_SECONDS`, part D; longest window of Better Auth) | `auth` | OV-A3, OV-A4 |
 | `better_auth."user"`, `account`, `"twoFactor"` | null | null | `auth` | with the account; OV-A3 |
 
-- **`app.audit_log`** (spec audit-log, "Buiten scope", OV-B1 there): policy `audit_log_definer_delete` — `for delete to app_definer using
+- **`app.audit_log`** (spec audit-log, "Out of scope", OV-B1 there): policy `audit_log_definer_delete` — `for delete to app_definer using
   (at < (select app.retention_cutoff('app.audit_log')))`; grant `delete` to `app_definer`; trigger `audit_log_no_delete` (statement)
   is dropped and becomes `audit_log_delete_expired_only` (`before delete … for each row`, function `app.audit_log_guard_delete()`, owner
   `app_definer`, no security definer, class `intern`, reason "triggerfunctie van app.audit_log"): refuses with 42501 every row with
@@ -104,7 +104,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
   3. `purger = 'app'`: table in `public` or `app`; `purger = 'auth'`: table in `better_auth`;
   4. `purger = 'app'` and `keep` not null: `time_column` is a column of type `timestamptz`, `app_definer` has `select` and `delete`,
      and every permissive delete policy `to app_definer` calls `app.retention_cutoff`, or there is a restrictive delete policy that does;
-  5. `app.audit_log` has `keep >= interval '1 year'` (spec audit-log, "Buiten scope").
+  5. `app.audit_log` has `keep >= interval '1 year'` (spec audit-log, "Out of scope").
 - **Generator** (`scripts/kit/templates/migratie.sql.tmpl`): `insert into app.retention values ('public.__tabel__', null, null, 'app',
   'verdwijnt met het account (owner_id, on delete cascade)')` (OV-A5).
 

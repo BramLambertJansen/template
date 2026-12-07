@@ -16,7 +16,7 @@ An app puts what every session must know about that app in one file of its own, 
 | Role | Does | May not |
 |---|---|---|
 | every role that gets `CLAUDE.md` | also gets `docs/app.md` in context at session start (Claude Code, through the import) | — |
-| main session and developer (in an app) | fill it in after the intake and update it in the PR that changes a fact in it (`feiten.mjs pad docs/app.md`: write vrij, decision agent) | put a norm in it |
+| main session and developer (in an app) | fill it in after the intake and update it in the PR that changes a fact in it (`feiten.mjs pad docs/app.md`: `schrijven vrij`, `besluit agent`) | put a norm in it |
 | main session (in an app) | merges a PR that touches only such paths through `pnpm pr:merge` (R-REPO-01) | — |
 | owner | approves this PR (`CLAUDE.md`, `docs/framework.md`, scripts) | — |
 
@@ -76,7 +76,7 @@ A file under `.claude/` (for example a rule file without `paths`) loads by itsel
   The stub text is in one place in code (`APP_STUB`, exported from `scripts/kit/app-init.mjs`); `check-docs` and the tests read it there.
 - **Size.** Measure only (the owner's choice): `pnpm leespad` gets the kind `app` in `SOORTEN` (`{ streefwaarde: 60, eenheid: 'regels', pad: /^docs\/app\.md$/ }`), never red, as R-DOC-01 says for everything outside `AGENTS.md` and `CLAUDE.md`; in R-DOC-01 "rule 60 en skill 200 regels" becomes "rule 60, `docs/app.md` 60 en skill 200 regels". The number is only there. The file counts in every scenario that contains `CLAUDE.md` ("nieuwe-feature" and "lichte-fix").
 - **Shrink.** Does not apply: `docs/app.md` is no binding document for R-DOC-07 (`bindend()` in `scripts/kit/normen.mjs` does not name it).
-- **Protection.** No change of the path table: `docs/**` has decision `agent` and write vrij. So the main session can merge a PR that touches only `docs/app.md` through `pnpm pr:merge`.
+- **Protection.** No change of the path table: `docs/**` has decision `agent` and write `vrij`. So the main session can merge a PR that touches only `docs/app.md` through `pnpm pr:merge`.
 
 ## Data changes (with grants)
 
