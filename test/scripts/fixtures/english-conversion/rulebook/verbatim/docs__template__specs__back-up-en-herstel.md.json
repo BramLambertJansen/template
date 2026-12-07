@@ -1,1 +1,7 @@
-{ "units": [] }
+{
+  "units": [
+    "--- status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104) namespace: backup ---",
+    "- \"Back-up van {app} mislukt\": \"De back-up van {tijd} is mislukt ({code}). De laatste geslaagde is van {laatste}. Volg   docs/operations/back-up-en-herstel.md, sectie 'Back-up mislukt'.\" - \"Back-up van {app} veel kleiner dan normaal\": \"De export van {tijd} is {grootte}, normaal rond {mediaan}. Controleer of er   data is verdwenen.\" - \"Hersteltest van {app} mislukt\": code and the section \"Hersteltest mislukt\". - \"Back-ups van {app} niet opgeruimd\": \"De nieuwste back-up is van {laatste}; er is niets gewist.\"",
+    "back up en herstel"
+  ]
+}
