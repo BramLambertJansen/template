@@ -382,11 +382,12 @@ describe('gebouwd-zonder-nummer/AC-11: docs:status staat niet meer in de regelbo
 describe('gebouwd-zonder-nummer/AC-12: check:docs is groen zonder de spec gebouwd-na-merge', () => {
   // CHANGED (english-conversion-docs/AC-15): each row carries its own expected withdrawal form; deel N translated
   // template-repo.md, so its row reads the English form `— Withdrawn by ADR 0095 … Was: `.
-  const NL_VORM = /^- \*\*[^*]+\*\* — Vervallen door ADR 0095\b.* Was: /;
+  // CHANGED (english-conversion-docs/AC-14): deel M translated specarchief-en-bouwvorm.md, so its two rows read the
+  // English form too; the Dutch form is no longer expected in any row.
   const EN_VORM = /^- \*\*[^*]+\*\* — Withdrawn by ADR 0095\b.* Was: /;
   const VERVALLEN: [spec: string, ac: string, vorm: RegExp][] = [
-    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-9', NL_VORM],
-    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-10', NL_VORM],
+    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-9', EN_VORM], // CHANGED (english-conversion-docs/AC-14)
+    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-10', EN_VORM], // CHANGED (english-conversion-docs/AC-14)
     ['docs/template/specs/template-repo.md', 'template-repo/AC-5', EN_VORM], // CHANGED (english-conversion-docs/AC-15)
   ];
 

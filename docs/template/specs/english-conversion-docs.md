@@ -365,7 +365,7 @@ Deel F to N — specs
   `approved`. Test: `test/docs/english-docs-specs-l.test.ts` (new), `test/docs/vervallen-documenten-weg.test.ts`
 - **english-conversion-docs/AC-14** — The same as AC-7 for the file list of deel M, `sandbox-plaatshouders.md` has status
   `approved`, and `specarchief-en-bouwvorm/AC-10` keeps the withdrawal form as `— Withdrawn by ADR 0095 … Was: `.
-  Test: `test/docs/english-docs-specs-m.test.ts` (new), `test/rails/gebouwd-zonder-nummer.test.ts`
+  Test: `test/docs/english-docs-specs-m.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
 - **english-conversion-docs/AC-15** — The same as AC-7 for the file list of deel N, `template-repo/AC-5` keeps the
   withdrawal form as `— Withdrawn by ADR 0095 … Was: `, and the `templateregime` AC-1, AC-6, AC-7 and AC-14 blocks
   still pin ADR 0093 with English key words (`withdrawn`, `content check`). Test:
