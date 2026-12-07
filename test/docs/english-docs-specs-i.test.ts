@@ -89,8 +89,27 @@ function outsideFences(text: string): string[] {
   return kept;
 }
 
-/** The prose of a text: no fenced blocks, no code spans. */
-const prose = (text: string): string => outsideFences(text).join('\n').replace(/(`+)[\s\S]*?\1/g, '');
+/**
+ * The text without the parts between an opening and a closing marker, with indexOf instead of a regex replace (no
+ * backtracking, and no re-assembled marker left over: CodeQL js/incomplete-multi-character-sanitization). An unclosed
+ * opening marker stays. `close` defaults to `open`.
+ */
+function without(text: string, open: string, close = open): string {
+  let kept = '';
+  let from = 0;
+  let begin = text.indexOf(open);
+  while (begin !== -1) {
+    const end = text.indexOf(close, begin + open.length);
+    if (end === -1) break;
+    kept += text.slice(from, begin);
+    from = end + close.length;
+    begin = text.indexOf(open, from);
+  }
+  return kept + text.slice(from);
+}
+
+/** The prose of a text: no fenced blocks, no code spans (double-backtick spans first, then single). */
+const prose = (text: string): string => without(without(outsideFences(text).join('\n'), '``'), '`');
 
 /** The Dutch keywords left in the prose of a text. */
 const dutchLeft = (text: string): string[] => DUTCH_KEYWORDS.filter((word) => prose(text).includes(word));
@@ -104,7 +123,7 @@ function content(text: string, heading: string): string | undefined {
   if (start === -1) return undefined;
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((line) => line.startsWith('## '));
-  return (end === -1 ? rest : rest.slice(0, end)).join('\n').replace(/<!--[\s\S]*?-->/g, '');
+  return without((end === -1 ? rest : rest.slice(0, end)).join('\n'), '<!--', '-->');
 }
 
 /** True when the content is empty or says only `n/a` (the English word of the not-applicable concept). */
