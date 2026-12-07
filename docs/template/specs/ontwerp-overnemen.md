@@ -237,31 +237,31 @@ Elk AC-id staat in de testnaam. "Teksttoets" betekent: de test leest het bestand
   Toets: `test/rails/ontwerp-overnemen-skill.test.ts`
 - **ontwerp-overnemen/AC-5** — `docs/ontwerp/_template.md` bevat de koppen `## Bron`, `## Tokens`, `## Componenten`,
   `## Voorgestelde varianten`, `## Lettertypen` en `## Bewust buiten`, in die volgorde. `pnpm ratchet` is groen, dus elk pad
-  in backticks in de skill bestaat (check-docs).
+  in backticks in de skill bestaat (check-docs). Toets: `test/rails/ontwerp-overnemen-skill.test.ts`
 - **ontwerp-overnemen/AC-6** — `parseArgs`:
   - weigert met exitcode 2 en de letterlijke melding: geen bron, een onbekende vlag, een `--naam` als `../x` of `Bron`, en
     een bron met `http:`, `file:` of `ftp:`;
   - aanvaardt `voorbeeld.html --naam mijn-bron` en `https://example.com --naam ex --js`, met als standaard-`--uit`
-    `.runner-output/ontwerp/<naam>/`.
+    `.runner-output/ontwerp/<naam>/`. Toets: `test/scripts/ontwerp-meten.test.ts`
 - **ontwerp-overnemen/AC-7** — `naarOklch`:
   - `#ffffff` → `oklch(1 0 0)` en `rgb(0, 0, 0)` → `oklch(0 0 0)`;
   - `rgb(29, 78, 216)` binnen 0,002 van een referentiewaarde uit de OKLab-formule;
   - `rgba(255, 0, 0, 0.5)` eindigt op `/ 0.5`;
-  - `rgba(0, 0, 0, 0)` en `transparent` geven `null`.
+  - `rgba(0, 0, 0, 0)` en `transparent` geven `null`. Toets: `test/scripts/ontwerp-meten.test.ts`
 - **ontwerp-overnemen/AC-8** — `vatStijlenSamen` op een fixture met berekende stijlen:
   - telt kleuren apart voor tekst, vlak en rand, sorteert op `aantal` en dan `waarde`, en laat transparant weg;
   - zet `16px` om naar `1rem` en `"Inter", sans-serif` naar `Inter, sans-serif`;
   - geeft afstanden en radii zonder dubbele waarden;
-  - geeft bij invoer in een andere volgorde dezelfde uitvoer.
+  - geeft bij invoer in een andere volgorde dezelfde uitvoer. Toets: `test/scripts/ontwerp-meten.test.ts`
 - **ontwerp-overnemen/AC-9** — `uitvoerToegestaan` met een geïnjecteerde `isGenegeerd` weigert een niet-genegeerde map met de
   letterlijke melding. De CLI met een launcher die faalt, eindigt met exitcode 3 en de melding "Geen Chromium …", en
-  schrijft geen bestand.
+  schrijft geen bestand. Toets: `test/scripts/ontwerp-meten.test.ts`
 - **ontwerp-overnemen/AC-10** — e2e in `pnpm ui:check` (`e2e/ontwerp-meten.spec.ts`, fixture `e2e/fixtures/ontwerp-voorbeeld.html`
   met een bekende kleur, familie, radius, een `<script>` dat de achtergrond verandert en een `<img>` naar een externe URL):
   - `laadBron` en `meetPagina` geven `375.png` en `1280.png` (niet leeg) en een `stijlen.json` met die kleur als `oklch`,
     die familie en die radius in `rem`;
   - de externe URL staat onder `geblokkeerd`;
-  - de achtergrond uit het script komt niet voor, en met `--js` wel.
+  - de achtergrond uit het script komt niet voor, en met `--js` wel. Toets: `test/scripts/ontwerp-meten.test.ts`
 
 **5b — UX-modus**
 
@@ -274,7 +274,7 @@ Elk AC-id staat in de testnaam. "Teksttoets" betekent: de test leest het bestand
   Toets: `test/rails/reviewer-ux-modus.test.ts`
 - **ontwerp-overnemen/AC-13** — e2e (`e2e/ontwerp-ux.spec.ts`): `uxScreenshot(page, testInfo, 'design-system')` op
   `/design-system` schrijft `ux-design-system-375.png` en `ux-design-system-1280.png` (niet leeg) in
-  `testInfo.outputPath()`, en daarna is de viewport weer zoals hij was. `e2e/support/axe.ts` staat niet in de diff.
+  `testInfo.outputPath()`, en daarna is de viewport weer zoals hij was. `e2e/support/axe.ts` staat niet in de diff. Toets: `e2e/ontwerp-ux.spec.ts`
 
 ## Randgevallen
 

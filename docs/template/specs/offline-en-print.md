@@ -112,6 +112,10 @@ AppShell en printstijlen (componenttests op klassen, e2e op berekende stijl):
   voor via `role="status"`. Skip-link blijft de eerste Tab-stop. Afdrukken via Ctrl+P / Cmd+P of het browsermenu; geen eigen
   printknop.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen migratie, tabel of grant (zie "Routes en foutcodes").
+
 ## Raakt ook
 
 Bron (kit en tekst):

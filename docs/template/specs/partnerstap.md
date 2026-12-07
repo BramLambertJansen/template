@@ -103,6 +103,10 @@ De handler mag die controle herhalen, maar niet als enige plek hebben.
 een `ApiError` met code `UPSTREAM_INVALID`, `UPSTREAM_UNAVAILABLE` of `UPSTREAM_TIMEOUT` niet; de client herhaalt al binnen
 zijn budget. Andere 5xx en netwerkfouten blijven zoals nu.
 
+## Koppeling
+
+n.v.t. — geen eigen externe dienst: de stap is de generieke vorm waarmee een route een koppeling aanroept; de dienst zelf staat per app in het register (spec koppelingsregister).
+
 ## Kopieer de vorm van
 
 - `src/core/api/http/create-app.ts` — `routeHandler`: sessie, ruwe input, `guardWithUser`, `createRouteEffects`, `timeDatabase`.
@@ -120,38 +124,38 @@ Tegen de nep-partner (`startFakePartner`, R-EXC-07) met echte `createApp`, `with
 Testroutes gebruiken een testpermissie alleen voor `admin` en een testkoppeling in het register met stand aan, tenzij anders vermeld.
 
 - **partnerstap/AC-1** — Gegeven een gebruiker met rol `user`, of zonder rol, dan 403 `FORBIDDEN` en 0 aanroepen; `load` en de
-  handler worden niet aangeroepen.
+  handler worden niet aangeroepen. Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-2** — Gegeven een admin zonder MFA, dan 403 `MFA_REQUIRED` en 0 aanroepen; dezelfde admin met MFA krijgt 200
-  na precies 1 aanroep.
-- **partnerstap/AC-3** — Elke rij van de tabel "Samen optredende situaties" geeft de genoemde uitkomst met 0 aanroepen.
+  na precies 1 aanroep. Toets: `test/integrations/partner-step.int.test.ts`
+- **partnerstap/AC-3** — Elke rij van de tabel "Samen optredende situaties" geeft de genoemde uitkomst met 0 aanroepen. Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-4** — Gegeven een partner met `delayMs` 2000 en een client met `timeoutMs` 300 en `maxAttempts` 1, dan meet de
   test op het moment dat de nep-partner het verzoek ontvangt `pool.totalCount - pool.idleCount === 0` voor de pool van de app;
-  het antwoord is 504 met precies `{ code: 'UPSTREAM_TIMEOUT', requestId }` en de handler draait niet.
+  het antwoord is 504 met precies `{ code: 'UPSTREAM_TIMEOUT', requestId }` en de handler draait niet. Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-5** — Gegeven een route met partnerstap en een contract zonder `rateLimit` (een `POST`, dus `schrijven`), met
   `rateLimit: 'lezen'` of `'schrijven'`, dan gooit `createApp` bij opstart met een melding die het pad en `rateLimit: 'duur'`
-  noemt; met `'duur'` start hij. Een `integration` die niet in het register staat, of geen `integrations`, geeft ook een opstartfout.
+  noemt; met `'duur'` start hij. Een `integration` die niet in het register staat, of geen `integrations`, geeft ook een opstartfout. Toets: `src/core/api/http/partner-route.test.ts`
 - **partnerstap/AC-6** — Gegeven de koppeling uit, dan 503 `UPSTREAM_UNAVAILABLE` met precies `{ code, requestId }`, 0 aanroepen,
-  één logregel `DISABLED` en de handler draait niet.
+  één logregel `DISABLED` en de handler draait niet. Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-7** — Gegeven `rateLimits.duur` 2, dan slagen de eerste twee verzoeken (dus één telling per verzoek, niet twee)
-  en geeft het derde 429 `RATE_LIMITED` met `Retry-After`; de partner telt 2.
+  en geeft het derde 429 `RATE_LIMITED` met `Retry-After`; de partner telt 2. Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-8** — Gegeven een geslaagde aanroep, dan leest `load` met de `tx` de eigen rij in `public.user_roles` en geeft
   de rol als ID, ziet de nep-partner die waarde in het pad, is `requestId` in `call` gelijk aan de header `X-Request-Id`, en
   schrijft de handler met `ctx.partner` via `ctx.audit` een regel in `app.audit_log` die na het antwoord bestaat (geen migratie
-  nodig). Roept de handler zelf de client aan, dan 500 `INTERNAL_ERROR`, geen auditregel, en de partner telt 1.
+  nodig). Roept de handler zelf de client aan, dan 500 `INTERNAL_ERROR`, geen auditregel, en de partner telt 1. Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-9** — Gegeven een partner die 503 geeft, of een 200 die niet bij het schema past met `partner-geheim` in de body,
   dan 503 `UPSTREAM_UNAVAILABLE` respectievelijk 502 `UPSTREAM_INVALID` met precies `{ code, requestId }`, zonder `partner-geheim`,
-  en de handler draait niet. Gooit `call` een gewone `Error`, dan 500 `INTERNAL_ERROR`.
+  en de handler draait niet. Gooit `call` een gewone `Error`, dan 500 `INTERNAL_ERROR`. Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-10** — Gegeven een `load` die via `createAuditFn(tx, …)` een regel in `app.audit_log` schrijft, dan 500
-  `INTERNAL_ERROR`, geen auditregel met de `requestId` van het verzoek en 0 aanroepen (eerste transactie read-only, OV-2).
+  `INTERNAL_ERROR`, geen auditregel met de `requestId` van het verzoek en 0 aanroepen (eerste transactie read-only, OV-2). Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-11** — Gegeven een admin met MFA wiens rol tijdens de vertraging van de partner wordt ingetrokken, dan 403
-  `FORBIDDEN` uit de tweede transactie, de handler draait niet en de partner telt 1 (OV-3).
+  `FORBIDDEN` uit de tweede transactie, de handler draait niet en de partner telt 1 (OV-3). Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-12** — Gegeven een spion om `withUser`, dan roept een route met partnerstap hem precies 2 keer aan en een route
-  zonder stap precies 1 keer, en een spion om `getSession` telt 2 respectievelijk 1; de bestaande routetests blijven groen.
+  zonder stap precies 1 keer, en een spion om `getSession` telt 2 respectievelijk 1; de bestaande routetests blijven groen. Toets: `test/integrations/partner-step.int.test.ts`
 - **partnerstap/AC-13** — `shouldRetry(0, new ApiError(code, status))` is `false` voor `UPSTREAM_INVALID` 502, `UPSTREAM_UNAVAILABLE`
-  503 en `UPSTREAM_TIMEOUT` 504, en blijft `true` voor `INTERNAL_ERROR` 500 en een netwerkfout (OV-5).
+  503 en `UPSTREAM_TIMEOUT` 504, en blijft `true` voor `INTERNAL_ERROR` 500 en een netwerkfout (OV-5). Toets: `src/core/web/lib/query.test.ts`
 - **partnerstap/AC-14** — Gegeven een admin met MFA wiens account tijdens de vertraging van de partner (`delayMs`) wordt
   gedeactiveerd, dan 401 `UNAUTHENTICATED`, de handler draait niet, er komt geen auditregel van de handler en de partner telt 1
-  (MUST-1). Hetzelfde voor een account dat in die tijd wordt geblokkeerd.
+  (MUST-1). Hetzelfde voor een account dat in die tijd wordt geblokkeerd. Toets: `test/integrations/partner-step.int.test.ts`
 
 ## Randgevallen
 

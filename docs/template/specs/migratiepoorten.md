@@ -82,6 +82,14 @@ blijft groen onder elke nieuwe regel; dat is zelf een criterium (AC-13).
     `pgTapStatements` levert nu hele regels zonder commentaar weg te halen; de developer voegt het weghalen toe en houdt de
     bestaande export en `test/rails/check-policies.test.ts` groen.
 
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode; alleen controles in de kit.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/check-secdef.mjs` — `statements()`/`verwerk()` en de fixtures in `test/rails/fixtures/secdef/` met één bestand per

@@ -23,6 +23,10 @@ n.v.t. — geen database.
 
 n.v.t. — geen routes.
 
+## Koppeling
+
+n.v.t. — geen externe dienst van de app; `gh run list` is een lokale CLI-aanroep van het meethulpmiddel.
+
 ## Kopieer de vorm van
 
 n.v.t. — geen app-code; breidt `scripts/kit/meting.mjs` en `rails/hooks/lib/meting.mjs` uit.
@@ -33,10 +37,10 @@ n.v.t. — geen UI. De tabel is markdown voor de PR-beschrijving.
 
 ## Acceptatiecriteria
 
-- **meting-kerncijfers/AC-1** — Gegeven een `Agent`- of `Task`-aanroep, wanneer de hook de sleutel bepaalt, dan is die `agent <type>` voor een `subagent_type` van een letter gevolgd door hoogstens 63 kleine letters, cijfers of streepjes, anders `agent`; prompt, beschrijving en andere velden komen nooit in de meetregel. `EVENTS` blijft ongewijzigd (compacte-kennisbasis-rails/AC-13).
-- **meting-kerncijfers/AC-2** — Gegeven `pnpm meting --pr-tabel --branch <b>`, dan staat er een markdowntabel met doorlooptijd (laatste min eerste eventtijd), reviewrondes (aanroepen van `agent reviewer`, ontdubbeld op ID), CI-rood (gh-runs met conclusion failure; onbekend bij een gh-fout, nooit 0) en weigeringen (als bovengrens); `--json` geeft dezelfde velden onder `prTabel`. Een `PreToolUse` van de tool `Agent` of `Task` zonder Post telt niet als weigering (een commando of pad dat `agent` heet wel); zonder `--branch` geeft het een foutmelding en exit 1.
-- **meting-kerncijfers/AC-3** — Gegeven `pnpm leespad [--json] [--ref <ref>]`, dan staan per scenario (nieuwe-feature, lichte-fix, review) de bytes van het verplichte leespad en de ontbrekende bestanden (die tellen 0); met `--ref` leest het via `git show`; een ongeldige ref of een ref die met `-` begint geeft een foutmelding en exit 1 zonder git-argumentinjectie.
-- **meting-kerncijfers/AC-4** — `package.json` bevat het script `leespad`.
+- **meting-kerncijfers/AC-1** — Gegeven een `Agent`- of `Task`-aanroep, wanneer de hook de sleutel bepaalt, dan is die `agent <type>` voor een `subagent_type` van een letter gevolgd door hoogstens 63 kleine letters, cijfers of streepjes, anders `agent`; prompt, beschrijving en andere velden komen nooit in de meetregel. `EVENTS` blijft ongewijzigd (compacte-kennisbasis-rails/AC-13). Toets: `test/rails/meting-kerncijfers-sleutel.test.ts`
+- **meting-kerncijfers/AC-2** — Gegeven `pnpm meting --pr-tabel --branch <b>`, dan staat er een markdowntabel met doorlooptijd (laatste min eerste eventtijd), reviewrondes (aanroepen van `agent reviewer`, ontdubbeld op ID), CI-rood (gh-runs met conclusion failure; onbekend bij een gh-fout, nooit 0) en weigeringen (als bovengrens); `--json` geeft dezelfde velden onder `prTabel`. Een `PreToolUse` van de tool `Agent` of `Task` zonder Post telt niet als weigering (een commando of pad dat `agent` heet wel); zonder `--branch` geeft het een foutmelding en exit 1. Toets: `test/rails/meting-kerncijfers-pr-tabel.test.ts`
+- **meting-kerncijfers/AC-3** — Gegeven `pnpm leespad [--json] [--ref <ref>]`, dan staan per scenario (nieuwe-feature, lichte-fix, review) de bytes van het verplichte leespad en de ontbrekende bestanden (die tellen 0); met `--ref` leest het via `git show`; een ongeldige ref of een ref die met `-` begint geeft een foutmelding en exit 1 zonder git-argumentinjectie. Toets: `test/rails/meting-kerncijfers-leespad.test.ts`
+- **meting-kerncijfers/AC-4** — `package.json` bevat het script `leespad`. Toets: `test/rails/meting-kerncijfers-leespad.test.ts`
 
 ## Randgevallen
 

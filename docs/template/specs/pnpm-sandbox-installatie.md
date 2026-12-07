@@ -28,6 +28,18 @@ ophoogt. Dat gebeurt niet pas in een cloudsessie. Daarvoor installeren `worktree
 
 Alleen ontwikkelomgeving en CI; geen app-rollen. De eigenaar ziet het resultaat als rode of groene `gate:fast` op een PR.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen database, migratie of grant.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode.
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app; pnpm haalt pakketten uit het register als ontwikkelhulpmiddel.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/worktree-install.mjs`: de pure kern `worktreeInstallCommando` (pnpm-argumenten en XDG-mappen onder één
@@ -117,11 +129,11 @@ Alleen ontwikkelomgeving en CI; geen app-rollen. De eigenaar ziet het resultaat 
 - **pnpm-sandbox/AC-8** — `stdioVoor(terminal)` geeft `['inherit', 'inherit', 'inherit']` als `terminal` waar is en
   `['inherit', 'pipe', 'pipe']` anders; `installeer` gebruikt `stdioVoor(process.stdout.isTTY === true)`. Gegeven een
   pnpm-stub die naar stdout schrijft of zijn stdout een terminal is (`test -t 1`), wanneer de CLI onder `script -qec` draait
-  (een pseudo-terminal), dan meldt de stub een terminal; zonder `script` niet. Toets: `test/scripts/pnpm-installeer.test.ts` (nieuw)
+  (een pseudo-terminal), dan meldt de stub een terminal; zonder `script` niet. Toets: `test/scripts/pnpm-installeer.test.ts`
 - **pnpm-sandbox/AC-9** — Gegeven een pnpm-stub die zijn pid wegschrijft en daarna 60 s slaapt, wanneer de CLI met
   `--modus setup` draait en na de start van de stub SIGTERM krijgt, dan stopt de CLI binnen 5 s met exitcode 143 en
   `✗ pnpm install gestopt door SIGTERM` op stderr, bestaat het stubproces niet meer en staat er onder `TMPDIR` geen
-  `pnpm-setup-`-map meer. Hetzelfde met SIGINT geeft exitcode 130. Toets: `test/scripts/pnpm-installeer.test.ts` (nieuw)
+  `pnpm-setup-`-map meer. Hetzelfde met SIGINT geeft exitcode 130. Toets: `test/scripts/pnpm-installeer.test.ts`
 
 ## Randgevallen
 

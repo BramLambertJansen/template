@@ -374,31 +374,31 @@ n.v.t. — geen nieuwe externe dienst; alleen de bestaande SMTP-verbinding (`cre
 ### Deel C — status voor de admin
 
 - **outbox/AC-29** — `GET /api/accounts` geeft `uitnodiging` `wachtrij`, `verstuurd` of `mislukt` voor een uitgenodigd account en `null` voor
-  een actief of geblokkeerd account; de response is strict (contracttest). Toets: `test/api/accounts.int.test.ts` (nieuw)
+  een actief of geblokkeerd account; de response is strict (contracttest). Toets: `test/api/accounts.int.test.ts`
 - **outbox/AC-30** — De accountlijst toont bij een uitgenodigd account letterlijk de tekst uit de teksttabel per toestand; bij "mislukt" staat
-  "Opnieuw uitnodigen" in het actiemenu van de rij (zoals bij elk uitgenodigd account). Toets: `e2e/mail-outbox.spec.ts` (nieuw)
+  "Opnieuw uitnodigen" in het actiemenu van de rij (zoals bij elk uitgenodigd account). Toets: `e2e/mail-outbox.spec.ts`
 - **outbox/AC-31** — Na uitnodigen en opnieuw uitnodigen toont de `Notice` "Uitnodiging voor {email} staat klaar om te versturen."; de tekst
-  "Uitnodiging verstuurd naar" komt niet meer voor. Toets: `e2e/mail-outbox.spec.ts` (nieuw)
-- **outbox/AC-32** — Een `user` ziet de lijst niet (bestaand); de nieuwe kolom lekt niets via de view. Toets: `db/tests/accounts.sql`, `test/api/accounts.int.test.ts` (nieuw)
-- **outbox/AC-33** — Axe zonder fouten op de accountlijst met de drie toestanden (e2e met CSP aan). Toets: `e2e/mail-outbox.spec.ts` (nieuw)
+  "Uitnodiging verstuurd naar" komt niet meer voor. Toets: `e2e/mail-outbox.spec.ts`
+- **outbox/AC-32** — Een `user` ziet de lijst niet (bestaand); de nieuwe kolom lekt niets via de view. Toets: `db/tests/accounts.sql`, `test/api/accounts.int.test.ts`
+- **outbox/AC-33** — Axe zonder fouten op de accountlijst met de drie toestanden (e2e met CSP aan). Toets: `e2e/mail-outbox.spec.ts`
 
 ### Deel D — resetlink via de outbox
 
 - **outbox/AC-39** — `POST /api/accounts/:id/reset-link` voor een actieve `user` geeft 200 zonder dat er een mail weg is; daarna staat er één
   `core.password_reset`-rij en de auditregel `core.account.reset_link` uit dezelfde commit, en werkt een eerdere resetlink al niet meer; na één
-  ronde van `core.mail` staat de resetmail (soort `reset`) in Mailpit en werkt de link. Toets: `test/api/mail-outbox-reset.int.test.ts` (nieuw)
+  ronde van `core.mail` staat de resetmail (soort `reset`) in Mailpit en werkt de link. Toets: `test/api/mail-outbox-reset.int.test.ts`
 - **outbox/AC-40** — De weigeringen van de route (`NOT_FOUND`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `ACCOUNT_DEACTIVATED`, `FORBIDDEN`,
-  `MFA_REQUIRED`, `VALIDATION`) laten geen rij en geen auditregel achter, en wissen geen tokens. Toets: `test/api/mail-outbox-reset.int.test.ts` (nieuw)
+  `MFA_REQUIRED`, `VALIDATION`) laten geen rij en geen auditregel achter, en wissen geen tokens. Toets: `test/api/mail-outbox-reset.int.test.ts`
 - **outbox/AC-41** — Een `core.password_reset`-rij voor een account dat tussen aanvraag en verzending geblokkeerd, gedeactiveerd of verwijderd
   is: geen mail en geen nieuwe tokenrij, `failed_at` met `NOT_FOUND` (verwijderd) resp. de code uit OV-15 (niet actief), geen nieuwe poging;
-  er gaat nooit een uitnodiging uit voor deze soort. Toets: `test/api/mail-outbox-reset.int.test.ts` (nieuw)
+  er gaat nooit een uitnodiging uit voor deze soort. Toets: `test/api/mail-outbox-reset.int.test.ts`
 - **outbox/AC-42** — De tokenrij uit een resetmail via de outbox verloopt uiterlijk `RESET_LINK_TTL_SECONDS` na het verzenden; twee
-  resetlinks terwijl de eerste rij wacht, geven één rij en één mail (AC-7 voor `core.password_reset`). Toets: `test/api/mail-outbox-reset.int.test.ts` (nieuw)
+  resetlinks terwijl de eerste rij wacht, geven één rij en één mail (AC-7 voor `core.password_reset`). Toets: `test/api/mail-outbox-reset.int.test.ts`
 - **outbox/AC-43** — Met SMTP onbereikbaar slaagt de route (200); de rij krijgt `last_error = 'SMTP_ERROR'` en backoff, zonder adres, link of
-  tekst van de SMTP-server in rij of log; na herstel van SMTP wordt de resetmail verstuurd. Toets: `test/api/mail-outbox-reset.int.test.ts` (nieuw)
+  tekst van de SMTP-server in rij of log; na herstel van SMTP wordt de resetmail verstuurd. Toets: `test/api/mail-outbox-reset.int.test.ts`
 - **outbox/AC-44** — Na "Link sturen" toont de `Notice` de tekst uit OV-16; de tekst "Resetlink verstuurd naar" komt niet meer voor; e2e:
-  resetlink sturen → mail komt binnen enkele seconden → nieuw wachtwoord instellen werkt. Toets: `src/web/features/accounts/account-reset-link.test.tsx` (nieuw),
-  `e2e/account-reset-link.spec.ts` (nieuw)
+  resetlink sturen → mail komt binnen enkele seconden → nieuw wachtwoord instellen werkt. Toets: `src/web/features/accounts/account-reset-link.test.tsx`,
+  `e2e/account-reset-link.spec.ts`
 
 ## Randgevallen
 
@@ -496,7 +496,7 @@ Randgevallen, "mail versturen faalt na `beforeMail`" en "service slaagt, commit 
 - Filteren op uitnodigingsstatus in de lijst (OV-9).
 - Adapter voor hosts die naar nul schalen; dashboards en alarmering (ST-10).
 
-## Open vragen voor de eigenaar
+## Open vragen
 
 ### Besluiten van de eigenaar
 

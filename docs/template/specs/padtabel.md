@@ -37,6 +37,10 @@ n.v.t.: geen API-route, permissie of foutcode.
 | Methode | Pad | Permissie | Foutcodes |
 |---|---|---|---|
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/agent-merge.mjs` (vervallen): `leesMergeConfig` (ontbrekend of onleesbaar valt dicht) en `padReden` (oordeel
@@ -106,16 +110,16 @@ n.v.t.: geen API-route, permissie of foutcode.
 ## Acceptatiecriteria
 
 - **padtabel/AC-1** — Gegeven rijen `src/**` (agent) en `src/core/**` (gate), dan is `padNiveau('src/core/x.ts')` schrijven
-  gate en besluit eigenaar, in beide volgordes van de rijen.
+  gate en besluit eigenaar, in beide volgordes van de rijen. Toets: `test/rails/padtabel.test.ts`
 - **padtabel/AC-2** — Gegeven de fixture van 30cc352 (oude lijsten plus `OUDE_KRITIEK`) en de huidige `gates.json`, dan geldt
   voor elk pad uit `git ls-files` en elk `voorbeeldPad` van een glob uit beide: rolhekniveau nieuw ≥ oud; `kritiekPad` oud waar
   ⇒ nieuw waar; `padReden` (status `M` en `A`) oud niet null ⇒ nieuw niet null. Blijvende test: een latere PR die één pad
   losser maakt dan de fixture, is rood. De delen over `padReden` en `kritiekPad` zijn vervallen met ADR 0089 punt 5
-  (`agent-merge.mjs` en `kritiekPad` geschrapt); het rolhekniveau blijft getoetst.
+  (`agent-merge.mjs` en `kritiekPad` geschrapt); het rolhekniveau blijft getoetst. Toets: `test/rails/padtabel-gelijkwaardig.test.ts`
 - **padtabel/AC-3** — Een rij met `altijdVragen` zonder `besluit-pr`, of schrijven ≥ gate met `agent`, geeft de melding uit
-  Hergebruik en UX.
+  Hergebruik en UX. Toets: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-4** — Een onbekende kolom of waarde: check-docs rood en `padNiveau` altijdVragen/besluit-pr voor die glob.
-  `{}`: check-docs rood (`rij zonder kolom`) en `padNiveau` vrij/eigenaar voor die glob.
+  `{}`: check-docs rood (`rij zonder kolom`) en `padNiveau` vrij/eigenaar voor die glob. Toets: `test/rails/padtabel.test.ts`
 - **padtabel/AC-5** — Sinds ADR 0093 weigert `beoordeelMerge` bij (b), de oude vorm: de padtabel is dan niet te lezen (spec
   agent-samenvoegen AC-3). Was: Gegeven als `gates.json` van main (a) de nieuwe vorm of (b) de oude vorm van 30cc352: `leesAgentMerge`
   en `agentMergeFouten` geven geen "ontbreekt of is onleesbaar", en `beoordeelMerge` gebruikt `codex`, `maxRegels` en
@@ -126,24 +130,24 @@ n.v.t.: geen API-route, permissie of foutcode.
   Vervallen met ADR 0089 punt 5 (templateregime AC-7): alles over `leesAgentMerge`, `agentMergeFouten`, `maxRegels`,
   `maxBytes`, `guardRedenen`, de diff-guard en geval (c). Wat blijft: `beoordeelMerge` leest de modus `merge` uit de
   `gates.json` van main in (a) en (b), merget een geldige PR en merget niet zonder modus `niet-kritiek`
-  (`test/scripts/pr-merge-padtabel.test.ts`).
-- **padtabel/AC-6** — Gegeven de oude vorm van 30cc352, dan leveren de lezers precies de lijsten van 30cc352.
+  (`test/scripts/pr-merge-padtabel.test.ts`). Toets: `test/scripts/pr-merge-padtabel.test.ts`
+- **padtabel/AC-6** — Gegeven de oude vorm van 30cc352, dan leveren de lezers precies de lijsten van 30cc352. Toets: `test/rails/padtabel.test.ts`
 - **padtabel/AC-7** — CODEOWNERS is precies de afgeleide gates plus de `jsonGates`-bestanden; de Edit-`ask` is precies de
-  afgeleide `altijdVragen`; een afwijking is rood.
+  afgeleide `altijdVragen`; een afwijking is rood. Toets: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-8** — In de nieuwe vorm geeft een `schrijfrecht`-glob van architect, tester, reviewer of docs die een rij met
-  schrijven ≥ gate overlapt (bv. docs: `docs/**`), de melding `schrijfrecht van <rol> (<glob>) overlapt met gate <glob>`.
-- **padtabel/AC-9** — Twee keer dezelfde sleutel in `paden` in de ruwe tekst, of een sleutel `!x/**`, is rood.
+  schrijven ≥ gate overlapt (bv. docs: `docs/**`), de melding `schrijfrecht van <rol> (<glob>) overlapt met gate <glob>`. Toets: `test/rails/check-docs-padtabel.test.ts`
+- **padtabel/AC-9** — Twee keer dezelfde sleutel in `paden` in de ruwe tekst, of een sleutel `!x/**`, is rood. Toets: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-10** — Ontbreekt de rij `.claude/gates.json` of heeft hij een lager niveau dan altijdVragen/besluit-pr, dan is
-  check-docs rood (vloer); hetzelfde voor elk ander vloerpad.
+  check-docs rood (vloer); hetzelfde voor elk ander vloerpad. Toets: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-11** — Een `gates.json` zonder `paden` (oude vorm) geeft in check-docs de migratiemelding; hooks en scripts
-  lezen hem zonder fout.
+  lezen hem zonder fout. Toets: `test/rails/check-docs-padtabel.test.ts`
 - **padtabel/AC-12** — `scripts/kit/lane.mjs` (vervallen) bevat geen padlijst voor kritiek meer; `OUDE_KRITIEK` staat alleen in
-  `padtabel.mjs`, gelijk aan de fixture.
+  `padtabel.mjs`, gelijk aan de fixture. Toets: `test/rails/padtabel.test.ts`
 - **padtabel/AC-13** — `feiten.mjs pad docs/adr/0001-x.md` toont `schrijven gate (docs/adr/**)` en
   `besluit besluit-pr (docs/adr/**)`; `feiten.mjs pad notities.md` toont `schrijven vrij (standaard), besluit eigenaar (standaard)`;
-  zonder argument exit 1 met de gebruiksregel.
+  zonder argument exit 1 met de gebruiksregel. Toets: `test/scripts/feiten-pad.test.ts`
 - **padtabel/AC-14** — `.claude/decisions.json` heeft precies `version` en `requiredChecks` (ongewijzigde waarden); `readRegistry`
-  leest het, en ook het register van 30cc352 met zijn 26 records.
+  leest het, en ook het register van 30cc352 met zijn 26 records. Toets: `test/hooks/registry-padtabel.test.ts`
 
 ## Randgevallen
 
