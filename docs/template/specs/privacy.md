@@ -216,30 +216,30 @@ n/a — no external service.
   `verification` either), `public.user_roles`, `public.files` and `app.mail_outbox`, the storage keys of his files are in
   `app.file_deletions`, the verification row of the other account stays, and there is one audit row `core.account.delete` with
   the old ID as target. Test:
-  `test/api/account-delete.int.test.ts` (new)
+  `test/api/account-delete.int.test.ts`
 - **privacy/AC-12** — Given a deleted account with a still open session, when that session makes a request, then the API answers
-  `UNAUTHENTICATED`. Test: `test/api/account-delete.int.test.ts` (new)
+  `UNAUTHENTICATED`. Test: `test/api/account-delete.int.test.ts`
 - **privacy/AC-13** — Given a `user` with a valid ID, then `DELETE /api/accounts/:id` gives `FORBIDDEN`; given an admin without
   MFA `MFA_REQUIRED`; given an ID longer than `MAX_ID_LENGTH` it gives `VALIDATION` for every role (kit order); in every case
-  the account still exists. Test: `test/api/account-delete.int.test.ts` (new)
+  the account still exists. Test: `test/api/account-delete.int.test.ts`
 - **privacy/AC-14** — Given an admin with MFA, then the own ID gives `OWN_ACCOUNT`, an unknown ID `NOT_FOUND` and the last
   counted admin `LAST_ADMIN`; in every case everything stays and no audit row is created. Test:
-  `test/api/account-delete.int.test.ts` (new)
+  `test/api/account-delete.int.test.ts`
 - **privacy/AC-15** — Given two admins with MFA who delete each other at the same time while they are the only two counted admins,
   then at most one succeeds and the other gets `LAST_ADMIN`, `UNAUTHENTICATED` or `FORBIDDEN`; a counted admin always remains. Test:
-  `test/api/account-delete.int.test.ts` (new)
+  `test/api/account-delete.int.test.ts`
 - **privacy/AC-16** — Given a registered eraser that cleans up a row without a foreign key, then that row is gone after the
   deletion; if the eraser throws an error, the account still exists, with all its rows, and there is no audit row. Test:
-  `test/api/account-delete.int.test.ts` (new)
+  `test/api/account-delete.int.test.ts`
 - **privacy/AC-19** — Given an eraser function of the test fixture, then it refuses without `app.is_mfa_admin()` and as long as the
   account still exists, and `ctx.privacy.deleteAccount` is the only way from a route to the erasers (`PrivacyContext` has no
-  separate `eraseFor`). Test: `test/api/account-delete.int.test.ts` (new)
+  separate `eraseFor`). Test: `test/api/account-delete.int.test.ts`
 - **privacy/AC-17** — `app.delete_account` as a role without `app.is_mfa_admin()` gives `42501`; `public` and `app_jobs` have no
   `execute` on it; the allowlist of `app_definer` on `better_auth` is extended with exactly the rights from "Data changes". Test:
-  `db/tests/delete_account.sql` (new)
+  `db/tests/delete_account.sql`
 - **privacy/AC-18** — Given an admin with MFA on `/accounts`, when he chooses `Verwijderen` and then
   `Definitief verwijderen` for another account, then the row disappears, `${naam} is verwijderd.` is in the status line, the focus is there and
-  axe finds no violation; for the own account the action is not in the menu. Test: `e2e/account-delete.spec.ts` (new)
+  axe finds no violation; for the own account the action is not in the menu. Test: `e2e/account-delete.spec.ts`
 
 ## Edge cases
 

@@ -362,7 +362,7 @@ Deel F to N — specs
 - **english-conversion-docs/AC-12** — The same as AC-7 for the file list of deel K. Test:
   `test/docs/english-docs-specs-k.test.ts`
 - **english-conversion-docs/AC-13** — The same as AC-7 for the file list of deel L, and `rolhek-vooraf.md` has status
-  `approved`. Test: `test/docs/english-docs-specs-l.test.ts` (new), `test/docs/vervallen-documenten-weg.test.ts`
+  `approved`. Test: `test/docs/english-docs-specs-l.test.ts`, `test/docs/vervallen-documenten-weg.test.ts`
 - **english-conversion-docs/AC-14** — The same as AC-7 for the file list of deel M, `sandbox-plaatshouders.md` has status
   `approved`, and `specarchief-en-bouwvorm/AC-10` keeps the withdrawal form as `— Withdrawn by ADR 0095 … Was: `.
   Test: `test/docs/english-docs-specs-m.test.ts` (new), `test/rails/gebouwd-zonder-nummer.test.ts`

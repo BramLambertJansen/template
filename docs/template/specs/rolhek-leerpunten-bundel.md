@@ -157,13 +157,13 @@ PR 1, tightening (#955, #736):
   The entry point `substitutions` (internal in `rolhek.mjs`) covers AC-1 through `decide`. The wrappers `echo $(X)` and
   `cat <<E⏎$(X)⏎E` put X only inside a substitution, so a missed segment shows as a weaker outcome. An
   export of it would be missing on `main`, and then there would be nothing to compare on that entry point. Test:
-  `test/hooks/shell-lezer-differentieel.test.ts` (new)
+  `test/hooks/shell-lezer-differentieel.test.ts`
 - **rolhek-leerpunten/AC-2** — Safeguards, the red evidence goes through AC-3. The same rows and wrappers go through two
   readings: `parseCommands(s)` and `parseCommands(s, true)`, each also on every body from `heredocsBeide(s)`. Per reading
   the test counts how often each first word occurs, and `vergelijkWoorden` (AC-3) compares old with new. Twice `cd`
   so stays twice `cd`, and two readings that coincide give no false red. The maximum over the readings does not catch
   a loss on one entry point as long as another reading still sees the word. AC-1 covers that through the wrappers. Test:
-  `test/hooks/shell-lezer-differentieel.test.ts` (new)
+  `test/hooks/shell-lezer-differentieel.test.ts`
 - **rolhek-leerpunten/AC-3** — New behaviour, the red evidence for #955. `rails/hooks/lib/shell.mjs` exports two
   comparers:
   - `vergelijkUitslagen(oud, nieuw)`. `oud` and `nieuw` are `Map<string, 'deny' | 'ask' | 'context' | 'allow'>`, with as
@@ -184,7 +184,7 @@ PR 1, tightening (#955, #736):
   5. The current `decide` and reader as `oud` and as `nieuw` give no finding for either comparer.
   Every test starts with `expect(typeof ns.vergelijkUitslagen).toBe('function')` or
   `expect(typeof ns.vergelijkWoorden).toBe('function')`, so on `main` it is red on an assertion. Test:
-  `test/hooks/shell-lezer-vergelijker.test.ts` (new)
+  `test/hooks/shell-lezer-vergelijker.test.ts`
 - **rolhek-leerpunten/AC-4** — Regression only (green on `main`, measured). The rows
   `((true) ); #<<E⏎rm -rf .claude/hooks⏎E` and `echo ${x:-"}"}; rm -rf .claude/hooks` are already in rolhek-herstel/AC-4.
   Two rows are added, in their own `describe` in `test/hooks/shell-commentaar.test.ts`, with a `verdict` that takes
@@ -204,7 +204,7 @@ PR 1, tightening (#955, #736):
     - `gh pr merge 1` and `gh api -X PUT repos/o/r/pulls/1/merge` stay refused, without the #736 text. (`git merge
       main` is a message for the main session, not a refusal: the main session merges `origin/main` in the CI loop; measured
       in the build, so no row here.)
-  Test: `test/hooks/rolhek-merge-woord.test.ts` (new)
+  Test: `test/hooks/rolhek-merge-woord.test.ts`
 
 PR 2, messages without widening (#962, #960, #958):
 
@@ -230,7 +230,7 @@ PR 2, messages without widening (#962, #960, #958):
   - Ticket row: the session starts with `cwd` in a worktree, while the settings in `CLAUDE_PROJECT_DIR` miss a pattern of
     the anchor. The message appears.
   - Regression: with a complete local list, or without `CLAUDE_PROJECT_DIR`, there is no message.
-  Test: `test/hooks/werkstraat-netwerkvorm-drift.test.ts` (new)
+  Test: `test/hooks/werkstraat-netwerkvorm-drift.test.ts`
 - **rolhek-leerpunten/AC-8**
   - New behaviour: if a network form is refused in a command with more than one segment (such as
     `printf 'x' > msg.txt && git add a.ts && git commit -F msg.txt`), the refusal holds "niets van dit commando
