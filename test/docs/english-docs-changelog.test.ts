@@ -2,7 +2,8 @@
 //   docs/template-changelog.md, docs/template-changelog.d/README.md and CHANGELOG.md.
 //
 // The files are translated to English, released sections included. What must survive the translation unchanged:
-//   - every release heading of the base, byte-equal and in the same order (newer releases above them stay allowed),
+//   - every release heading of the base, byte-equal and in the same order (newer releases above them stay allowed; until
+//     phase 6 a release would still write Dutch kind headings, which this test refuses: no release runs meanwhile),
 //   - the kind headings per release, mapped one to one through the pairs of the word table,
 //   - the release facts `releasesUit` reads (versions, dates, number of update notes) and the `changelog-behoud` check.
 // The helpers are pure functions over a string so a sample that breaks the rule is fed to the same assertion logic (D15).
@@ -256,6 +257,11 @@ describe('docs/template-changelog.d/README.md in English', () => {
 describe('CHANGELOG.md in English', () => {
   test(`${ID}: it starts with the title, links the template changelog and holds no release heading`, () => {
     expect(appChangelogProblems(read(APP_CHANGELOG))).toEqual([]);
+  });
+
+  test(`${ID}: its body below the title is English`, () => {
+    const body = read(APP_CHANGELOG).split('\n').slice(1).join(' ');
+    expect(english(body)).toBe(true);
   });
 });
 
