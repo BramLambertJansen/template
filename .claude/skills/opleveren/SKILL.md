@@ -31,21 +31,21 @@ Facts now:
    Targeted feedback is not a full green gate. Every PR keeps all CI checks; do not reuse an old result.
 2. Wait with `pnpm pr:verify <nr> --watch` (no bare `gh pr checks --watch`: it does not check the SHA, branch and origin of the check).
    If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-doorloop.md`,
-   "Als pr:verify niet start of de werkmap weigert" (lesson #329); the same verification stays mandatory. In the cloud, when
+   "When pr:verify does not start or the worktree refuses" (lesson #329); the same verification stays mandatory. In the cloud, when
    the worktree demonstrably cannot reach the PR head, `pnpm pr:verify <nr> --zonder-werkmap` counts as evidence; state that in the PR (spec cloud-werkmap-herstel).
    Only the output of `pr:verify` that the main session ran itself counts as evidence, not that of a subagent (ADR 0084 point 5).
 3. On red: `pnpm pr:log <nr>` shows per red job the lines around each error (ADR 0102). If that does not work: the red jobs with `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] | select(.conclusion == "failure") | {id, name}'`
    and their log with `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"`, locally and in the cloud (recipes:
    `node scripts/kit/feiten.mjs recepten`; `gh run view <run-id> --log-failed` only works outside the sandbox). Then fix the
    cause, commit, push and wait again. No fixed number of rounds.
-4. Every review gets the path of `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` (R-WORK-11). After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Werkwijze"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer gets only the open findings, the spec, the ACs and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
+4. Every review gets the path of `node scripts/kit/reviewpakket.mjs [--sinds <reviewer-sha>]` (R-WORK-11). After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer gets only the open findings, the spec, the ACs and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
 5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
    (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
 6. The loop lives only within the session: no timer, token or credential work.
 7. If the PR holds the implementation of a spec: `gebouwd` follows from the AC coverage (the tests name the AC ids), nobody
    writes a status line (ADR 0104). If the PR builds the spec completely and the spec names a roadmap item, set the
    roadmap tick with a test path or check name in a normal commit; that can happen before opening the PR and does not wait for
-   green. There is no separate status PR (`docs/operations/agent-doorloop.md`, "PR en statussen afronden").
+   green. There is no separate status PR (`docs/operations/agent-doorloop.md`, "Finishing the PR and statuses").
 8. Run `pnpm meting --trend` and `pnpm leespad`. Put every "let op" line (the trend: a real step up in review rounds
    or CI red; `pnpm leespad`: growth against the base) in the PR description and name it in the shipping message
    to the owner; the owner decides (R-DOC-08, ADR 0070). Report "onbekend" as unknown. Also put the table of
@@ -79,7 +79,7 @@ Only after the PR has been merged, also when the owner merged it themselves.
 
 In the cloud (`CLAUDE_CODE_REMOTE=true`) steps 3 to 5 do not apply: no `switch --detach` and no `branch -D`. A
 cloud session works on the branch the platform assigned (`docs/ENVIRONMENT.md`) and moves it forward after the merge following the
-recipe row "Nieuw werk na een merge op dezelfde branch". If the owner gave permission for a separate branch per topic, the
+recipe row "New work after a merge on the same branch". If the owner gave permission for a separate branch per topic, the
 next branch starts as it does locally, from a freshly fetched main; leave the merged branch in place (the container is
 temporary). Steps 1, 2, 6, 7 and 8 do apply.
 
@@ -90,7 +90,7 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    Otherwise clean up nothing.
 2. Stop and report, force nothing, if: `git status --porcelain` is not empty; the local branch is not `headRefName`; or the local branch
    has commits that are not in `headRefOid` (unpushed work).
-3. First `git fetch origin` and the check from `docs/operations/agent-doorloop.md`, "Branchwissels in een sandbox",
+3. First `git fetch origin` and the check from `docs/operations/agent-doorloop.md`, "Branch switches in a sandbox",
    before the switch. If the step touches a file protected by the runtime (such as under
    `.claude/skills/`), do not try the switch: a separate clean worktree if that is allowed, otherwise the owner.
    Then `git switch --detach origin/main`, with the check against that target ref: a lagging local `main` can
@@ -117,8 +117,8 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply.
    a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".
    Before filing, first reconcile (ADR 0101 point 6): search the open lessons the work touches, with keywords from
    the touched paths and rules: `gh issue list --repo <repo> --label leerpunt --state open --search <trefwoord>`, not the whole
-   list. In the cloud `gh issue` does not work (GraphQL): in the template you use the recipe rows "Leerpunten zoeken" and
-   "Issue bekijken" there (`gh api`, also for the target check below); in an app cloud session `{owner}/{repo}` points to the app,
+   list. In the cloud `gh issue` does not work (GraphQL): in the template you use the recipe rows "Search lessons" and
+   "View an issue" there (`gh api`, also for the target check below); in an app cloud session `{owner}/{repo}` points to the app,
    so you report that the reconciliation was not possible, leave it to the owner and write nothing to a lesson. The same search already belongs before opening the PR (CI loop step 1). Per touched lesson one outcome: `opgelost`
    (already handled in the PR with `Closes #<nr>` and `## Leerpunt`; GitHub closed it at the merge; without evidence only a
    comment; only in the template, in an app a workaround is `deels`), `deels` (comment `deels: <wat gedaan is>; open: <wat nog moet>` with the PR, if needed the body
