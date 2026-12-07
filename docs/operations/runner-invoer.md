@@ -33,7 +33,7 @@ helper script fails, or gives nothing or another line, the runner stops (`rename
 - clears `XDG_CONFIG_HOME` and sets `HOME` to the home from the user database (`getent passwd`, on macOS `dscl`), so that
   the global git config (e.g. `core.sshCommand`, `http.proxy`) does not come from a directory the caller chose; if that
   home cannot be read, it stops with exit 1. In the containers `HOME` stays `/tmp` (`compose.yaml`);
-- when determining the base, before `ls-remote`, checks the origin of origin: `git config --show-origin --get-all
+- when determining the base, before `ls-remote`, checks the provenance of origin: `git config --show-origin --get-all
   remote.origin.url` gives exactly one value from the repo's own config (`<git-common-dir>/config`, not
   `~/.gitconfig`, XDG or an include file), and `git ls-remote --get-url origin` equals it. Otherwise it stops
   with exit 1. An `insteadOf` or `include` that does not touch origin may stay. Under `CI=true` and with the

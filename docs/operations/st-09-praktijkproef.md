@@ -54,7 +54,7 @@ the app repo, not with sample data in the template. The existing requirements fo
 | ST09-06 | App and template checks stay green | Exact SHA, required gates, build and actual CI output |
 | ST09-07 | Mobile, desktop, keyboard and accessibility | Playwright/axe at 375 and 1280 px, manual focus and keyboard check, and limitations |
 | ST09-08 | Friction is visible from the setup on | Ongoing log of owner tasks, errors, recovery and measured time; generic friction as an issue with label `leerpunt` |
-| ST09-09 | A real template improvement has been brought back and taken over | The chain lesson issue → roadmap item with that issue as its trigger → template PR with a merge commit; expected and actual conflicts beforehand |
+| ST09-09 | A real template improvement has been brought back and taken over | The chain lesson issue → roadmap item with that issue as its trigger → template PR with a merge commit; conflicts expected beforehand and the actual conflicts |
 | ST09-10 | The update keeps app functionality, data conventions and settings | The same regression matrix before and after the update on two exact SHAs |
 | ST09-11 | Evidence and follow-up stay findable | Checkpoint reports in the app repo, CI links and template findings as issues with label `leerpunt` |
 

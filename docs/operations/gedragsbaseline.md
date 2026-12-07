@@ -9,10 +9,10 @@ only the form; the owner checks the runs and merges.
 1. Record the scenario before the first run, from the generic reproduction of the issue: `Prompt:` (the literal task),
    `Beginstand:` (the SHA of the merge base and the steps on top of it) and `Criterium:` (per run yes or no, readable from the
    final message or from the chosen commands).
-2. Run three runs on the old text, each as an ad-hoc subagent with fresh context that only reads, with the task text
+2. Do three runs on the old text, each as an ad-hoc subagent with fresh context that only reads, with the task text
    below.
 3. Change the text.
-4. Run three runs on the new text. All six runs with the same model.
+4. Do three runs on the new text. All six runs with the same model.
 5. Put the line and the block in the section `## Leerpunt` of the PR. No transcript goes along.
 
 Only behaviour that is visible in the final message or in the commands counts. Behaviour that needs writing (tests first, the form
