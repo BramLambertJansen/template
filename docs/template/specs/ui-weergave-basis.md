@@ -216,7 +216,7 @@ User documentation:
 Checks: `pnpm check:catalogus`, `pnpm ratchet` (with check-docs), lint/typecheck/format, `pnpm test:unit` (web project), `pnpm test:e2e`,
 `pnpm ui:check` (375/1280 px, axe), `test/ui/contrast.test.ts` unchanged (only existing color pairs: secondary-foreground
 on secondary, muted-foreground on muted and on card, card-foreground on card; the StatTile link deliberately uses no
-sidebar pair, AC-14). Data changes: none (heading omitted per the mini template). Not touched:
+sidebar pair, AC-14). Data changes: none (see Data changes (with grants)). Not touched:
 `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts` and permission tests (no table,
 route or permission).
 
@@ -232,8 +232,8 @@ n/a — no table or migration; only display components with examples in the cata
 
 ## Open questions
 
-- **OV-1 ✅ decided** — Color of the trend in StatTile: the direction does not say whether it is good or bad (more costs is
-  desirably falling). Therefore one neutral color for all directions, with icon and text (AC-12); a `tone` prop is a
+- **OV-1 ✅ decided** — Color of the trend in StatTile: the direction does not say whether it is good or bad (for costs,
+  falling is good). Therefore one neutral color for all directions, with icon and text (AC-12); a `tone` prop is a
   later extension if an app asks for it.
 - **OV-2 ✅ decided** — Component name `Image`, as in the owner's assignment. If the name clashes during the build with a
-  lint rule (global `Image`; the builder checks that with `pnpm lint`), the build stops and proposes another name to the owner; no lint exception.
+  lint rule (global `Image`; the builder checks that with `pnpm lint`), the build stops and the builder proposes another name to the owner; no lint exception.

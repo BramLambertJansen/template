@@ -124,11 +124,11 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
 - *Existing tests and specs that go along* (R-TEST-02, approval via the merge of this spec):
   - In PR 1: `test/scripts/pr-merge-samenvoegen.test.ts:482-485` checks that `docs/template/specs/agent-token.md` is
     absent, with the title `agent-samenvoegen/AC-6: de spec van het tokenscript is verwijderd` and a path that the grep of AC-4 does not
-    see literally; `agent-samenvoegen/AC-6` says "The spec of the token script is deleted" instead of "has status
+    see literally; `agent-samenvoegen/AC-6` says "De spec van het tokenscript is verwijderd" instead of "heeft status
     `vervallen`".
     `compacte-kennisbasis-rails/AC-16` becomes `Vervallen door ADR 0089 punt 5 (de diff-guard is weg). Was: …`; in
-    `compacte-kennisbasis-rails/AC-18` "the diff guard names the path (`verifyTestwijzigingen` applies only in the
-    feature lane)" is dropped. The test for rolhek-vooraf/AC-2 (main session after `cd $TMPDIR`, `test/hooks/rolhek-gh-allowlist.test.ts:752`)
+    `compacte-kennisbasis-rails/AC-18` "de diff-guard noemt het pad (`verifyTestwijzigingen` geldt alleen in de
+    feature-lane)" is dropped. The test for rolhek-vooraf/AC-2 (main session after `cd $TMPDIR`, `test/hooks/rolhek-gh-allowlist.test.ts:752`)
     gets `vervallen-documenten-weg/AC-5` in its title.
   - In PR 2: `test/rails/adr-per-map.test.ts:137-156`: `vervangen door 0006` and `vervallen` in `docs/template/adr/` and
     `vervallen` in `docs/template/specs/` move from the green cases to the red cases of AC-6; the titles name the

@@ -14,7 +14,7 @@ in CI).
 ## Roles and who sees what
 
 No user roles. Agents and the owner read `node scripts/kit/feiten.mjs gates` and `docs/dod.md`; `pnpm ratchet`
-(local, pre-push, CI) tests the script names in the docs.
+(local, pre-push, CI) checks the script names in the docs.
 
 ## Data changes (with grants)
 
@@ -63,7 +63,7 @@ text comes from its own rendering per Reuse and UX (the section no longer uses `
 the same in text as now. A step in `ci.yml` that never turns red (`check:docs-drift`, `leespad`) does not belong in `alleenCi`. `docs/dod.md` "Always", first item: run locally every required check with a
 local command; prove the rest, and `pnpm build`, with `pnpm pr:verify <nr>` on the head SHA (R-CI-08).
 
-`check-docs` tests `pnpm <script>` against `package.json` also in `docs/framework.md`, `docs/dod.md`, `docs/gouden-pad.md` and
+`check-docs` checks `pnpm <script>` against `package.json` also in `docs/framework.md`, `docs/dod.md`, `docs/gouden-pad.md` and
 every tracked `.md` file under `docs/operations/`; the path rule of `identifierViolations` keeps its reach (AGENTS.md,
 CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflows already use.
 
