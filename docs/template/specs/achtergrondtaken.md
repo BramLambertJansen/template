@@ -512,7 +512,7 @@ van de keuze. Dit besluit geeft geen akkoord op de beschermde paden uit "Raakt o
   `app.retention`; ADR 0020 punt 4 geeft `app_jobs` alleen `execute` op functies van klasse `job`. (a) een functie
   `app.retention_targets() returns setof regclass` (klasse `job`: tabellen met `purger = 'app'` en `keep` niet null); (b) `select` op
   `app.retention` aan `app_jobs` met een policy. Aanbeveling: (a), want `app_jobs` houdt dan geen enkel tabelrecht; ADR 0022 punt 5 krijgt dan een
-  correctie (procedure "Correctie aan een geaccepteerd ADR", `docs/operations/agent-doorloop.md`).
+  correctie (procedure "Correcting an accepted ADR", `docs/operations/agent-doorloop.md`).
 - **OV-B1 — `JOBS_DATABASE_URL` verplicht of optioneel.** Verplicht (zoals `DATABASE_URL`; zonder geen opstart) of optioneel (zonder draait geen
   runner). Aanbeveling: verplicht; een API zonder opruimen en zonder mail valt anders niet op.
 - **OV-B2 — Omvang van het runbook.** Framework §6 (`:182`) verwijst naar "het runbook" voor de rollen per omgeving, maar dat bestaat niet.
