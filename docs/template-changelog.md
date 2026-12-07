@@ -166,7 +166,7 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
   deadline of 540 s for the whole process group, with the output in `~/.cache/werkstraat/toolchain-herstel.log` and one
   line in the context. For this the loader refreshes the anchor and no longer wipes an intact folder during parallel
   unpacking. In the cloud, `feiten.mjs` names the environment cache as the cause of a deviating version, with one repair
-  route (`scripts/kit/toolchain.mjs`, option `cloud`). See `docs/ENVIRONMENT.md`, Problems.
+  route (`scripts/kit/toolchain.mjs`, option `cloud`). See `docs/ENVIRONMENT.md`, "Problemen".
 - CSV export (spec `csv-export`): the kit component `ExportCsvButton` and `toCsv` with `CsvColumn` in
   `src/core/web/ui/`, through `src/web/ui/index.ts`. The button downloads the given rows in the browser as CSV for Dutch
   Excel (UTF-8 with BOM, semicolon, CRLF) and puts an apostrophe before cells that start with `=`, `+`, `-`, `@`, tab or
@@ -400,9 +400,8 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
   `rails/hooks/lib/werkstraat.mjs`).
 - The review fix loop is bounded (ADR 0105): every review finding is `blokkerend` or `klein`; small findings go as a
   list in the PR and not into the loop; after a fix the reviewer only tests the fix diff; then a fresh developer gets
-  the
-  open findings, and what is still open after that, the owner decides in one question. See `CLAUDE.md` ("Stoppen en
-  vragen"), `docs/framework.md` (R-WORK-11, R-WORK-20), `.claude/agents/reviewer.md`, `.claude/agents/developer.md`,
+  the open findings, and what is still open after that, the owner decides in one question. See `CLAUDE.md` ("Stop and
+  ask"), `docs/framework.md` (R-WORK-11, R-WORK-20), `.claude/agents/reviewer.md`, `.claude/agents/developer.md`,
   `.claude/skills/opleveren/SKILL.md` and `docs/operations/review-checklists.md`.
 - Process evidence is not an acceptance criterion (ADR 0100): a CI or CodeQL result, docs in the build PR, an order of
   build steps or output in a thread belongs in the test plan or the PR description. Eight ACs of built specs are
@@ -891,7 +890,7 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
   ADR 0061.
 - If you use cloud sessions: in the field "Setup script" of the environment on claude.ai/code put the contents of
   `scripts/cloud-omgeving.sh` instead of `bash scripts/cloud-setup.sh`, and choose that one environment for every repo
-  from the template (`docs/ENVIRONMENT.md`, setup). Without cloud sessions nothing needs to happen.
+  from the template (`docs/ENVIRONMENT.md`, "Opzetten"). Without cloud sessions nothing needs to happen.
 - Your own test that counts the exact number of buttons or alerts on a 5xx response with `requestId` sees in
   `RouteError`, `AsyncView` and `Form` one more button ("Referentie kopiëren") and one more `role="status"` region (from
   `CopyButton`); change the expected number. Otherwise an app has nothing to do.
@@ -912,12 +911,12 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 - A resource that was made earlier with `pnpm new:resource` still validates `:id` only on length. Switch the input of
   PATCH and DELETE in the contract to `z.uuid().pipe(<Naam>Id)`, as `scripts/kit/templates/contract.ts.tmpl` now does.
 - If the app has data with personal data without a foreign key to `better_auth."user"`, register an eraser with
-  `defineEraser` in `privacy.erasers` (`src/api/privacy.ts`; `docs/gouden-pad.md`, "Eigen data in de export en bij
-  verwijderen"). Data with a foreign key disappears through the cascade and needs no eraser.
+  `defineEraser` in `privacy.erasers` (`src/api/privacy.ts`; `docs/gouden-pad.md`, "Own data in the export and on
+  deletion"). Data with a foreign key disappears through the cascade and needs no eraser.
 - If the app has its own tables with personal data, register per table an exporter with `defineExporter` that filters
   explicitly on the user ID, and put it in the list `privacy.exporters` (example `src/api/privacy.ts`,
-  `docs/gouden-pad.md`, "Eigen data in de export"). Without your own exporter the export contains only the core and the
-  files.
+  `docs/gouden-pad.md`, "Own data in the export and on deletion"). Without your own exporter the export contains only
+  the core and the files.
 - If the app passes its own `privacy` to `buildApp` or `createApp`, include the exporter `bestanden` if the app uses
   `public.files`.
 - Run `pnpm lint` and `pnpm ratchet`: a screen route without `beforeLoad: guard('<permissie>')`, your own `createRoute`,
@@ -1320,7 +1319,7 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
 - Metrics that steer (ADR 0070, spec `meting-stuurt`): "let op" from `pnpm leespad` only comes from the difference with
   the base (`git merge-base origin/main HEAD`; scenario at 1 KB growth, unit new above or grown 1 KB beyond it), the
   reading path counts the prescribed `feiten.mjs` calls and for `nieuwe-feature` the path rules, `pnpm meting --trend`
-  reports only a real step (0,5 and 25 %), `ratchet` and `leespad` write to the summary of the CI job, and
+  reports only a real step (0.5 and 25 %), `ratchet` and `leespad` write to the summary of the CI job, and
   `check:roadmap` requires a recalibration line in `docs/roadmap-archief.md` if a PR closes a phase. When updating:
   `feiten.mjs specs --json` is by default `{ lijst, overig }` with only open specs (`--alle` gives the full list, as
   before), `adr` shows the ten newest accepted ones, `fase` five items under "Volgende" plus `overig`; "uit fase N" and
@@ -1351,7 +1350,7 @@ Changes not yet released are kept as fragments in `docs/template-changelog.d/`.
   `scripts/github-ruleset.sh`: the owner applies the ruleset after the merge.
 
 - `pnpm check:app-init` (spec `docs/specs/app-init-proef.md`, lesson #334; since ADR 0073 folded into
-  `check:new-resource`, see "Gewijzigd"): runs `app:init` on a temporary copy and then the
+  `check:new-resource`, see "Changed"): runs `app:init` on a temporary copy and then the
   fast suite; mandatory CI check (`requiredChecks`, `scripts/github-ruleset.sh`: the owner applies the ruleset after
   the merge). The copy, cleanup and git env logic of `check:new-resource` now lives in `scripts/kit/proef-kopie.mjs`.
   
