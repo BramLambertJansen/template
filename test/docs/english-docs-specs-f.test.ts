@@ -30,6 +30,7 @@ interface BaseSpec {
   built: string[];
 }
 interface Base {
+  baseSha: string;
   files: string[];
   specs: Record<string, BaseSpec>;
 }
@@ -277,6 +278,22 @@ describe.each(NAMES)(`${AC}: %s`, (name) => {
 
   test(`${AC}: ${name} has its verbatim file`, () => {
     expect(existsSync(path.join(VERBATIM, `${file.replaceAll('/', '__')}.json`))).toBe(true);
+  });
+});
+
+// The real Dutch base of each listed spec, read from git at the part's base (D7): the status, heading and keyword
+// assertions are red on it. All eleven held Dutch headings at the base, so none is checked for the end state only.
+describe(`${AC}: the Dutch base of each listed spec`, () => {
+  test(`${AC}: the base commit is the one pinned in base.json`, () => {
+    expect(BASE.baseSha).toMatch(/^[0-9a-f]{40}$/);
+  });
+
+  test.each(NAMES)(`${AC}: %s at the Dutch base fails the status, heading and keyword assertions`, (name) => {
+    const file = specPath(name);
+    const dutch = execFileSync('git', ['show', `${BASE.baseSha}:${file}`], { cwd: ROOT, encoding: 'utf8' });
+    expect(statusFailures(dutch, baseOf(name).statusComment)).not.toEqual([]);
+    expect(headingFailures(file, dutch)).not.toEqual([]);
+    expect(keywordFailures(dutch)).not.toEqual([]);
   });
 });
 
