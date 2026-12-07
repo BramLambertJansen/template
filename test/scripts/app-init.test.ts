@@ -109,7 +109,8 @@ describe('planAppInit', () => {
     expect(readme.split('\n').slice(0, 3)).toEqual([
       '# Urenregistratie',
       '',
-      'Gebouwd op [BramLambertJansen/template](https://github.com/BramLambertJansen/template).',
+      // CHANGED (english-conversion-docs/AC-24): app:init writes the English origin sentence; was 'Gebouwd op […]'.
+      'Built on [BramLambertJansen/template](https://github.com/BramLambertJansen/template).',
     ]);
     expect(readme).not.toContain('## Nieuwe app starten');
     expect(readme).toContain('## Lokaal draaien');

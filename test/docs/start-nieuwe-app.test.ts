@@ -12,7 +12,8 @@ const secondDocument = 'nieuwe-app.md';
 const setupScript = 'nieuwe-app.mjs';
 
 function runBootstrap(failure = '') {
-  const step = document.split(/^6\. \*\*Instructies klaarzetten en agent starten\.\*\*/m)[1]?.split(/^7\. /m)[0];
+  // CHANGED (english-conversion-docs/AC-24): the step title was '6. **Instructies klaarzetten en agent starten.**'.
+  const step = document.split(/^6\. \*\*Put the instructions in place and start the agent\.\*\*/m)[1]?.split(/^7\. /m)[0];
   const block = step?.match(/^ {3}```bash\n([\s\S]+?)^ {3}```/m)?.[1];
   if (block === undefined) throw new Error('Het Bash-blok van stap 6 ontbreekt');
 

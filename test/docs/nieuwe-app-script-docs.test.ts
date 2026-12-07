@@ -29,7 +29,7 @@ const naslag = (): string => lees('docs/app-naslag.md');
 
 describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaats van de commandoblokken', () => {
   test('nieuwe-app-script/AC-15 5.1 noemt koppel en het resultaatbestand, niet meer de merge-commando\'s', () => {
-    const tekst = sectie(playbook, '### 5.1 Koppelen');
+    const tekst = sectie(playbook, '### 5.1 Connecting'); // CHANGED (english-conversion-docs/AC-24): was '### 5.1 Koppelen'
     expect(tekst, '5.1 bestaat').not.toBe('');
     expect(tekst).toContain('nieuwe-app.mjs koppel');
     expect(tekst).toContain('.template/nieuwe-app-koppel.json');
@@ -38,7 +38,8 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
   });
 
   test('nieuwe-app-script/AC-15 7.1 noemt poorten (--env) en het resultaatbestand, niet meer cp of ss', () => {
-    const tekst = sectie(playbook, '### 7.1 Poorten en `.env.local`');
+    // CHANGED (english-conversion-docs/AC-24): was '### 7.1 Poorten en `.env.local`'
+    const tekst = sectie(playbook, '### 7.1 Ports and `.env.local`');
     expect(tekst, '7.1 bestaat').not.toBe('');
     expect(tekst).toContain('nieuwe-app.mjs poorten');
     expect(tekst).toContain('--env');
@@ -56,7 +57,7 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
   });
 
   test('nieuwe-app-script/AC-15 de versheidsregel staat in het playbook: head gelijk aan git rev-parse HEAD en tijd na de overdracht', () => {
-    const begin = playbook.search(/versheid/i);
+    const begin = playbook.search(/^- \*\*Freshness\.\*\*/m); // CHANGED (english-conversion-docs/AC-24): was /versheid/i
     expect(begin, 'het playbook noemt de versheidsregel').toBeGreaterThanOrEqual(0);
     const venster = playbook.slice(begin, begin + 1200);
     for (const woord of ['`head`', 'git rev-parse HEAD', '`tijd`', 'SETUP-PROGRESS.md'])
@@ -66,7 +67,8 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
   test('nieuwe-app-script/AC-15 de Node-regel staat in het playbook, ook in de uitzondering van "Jij installeert geen toolchain"', () => {
     expect(playbook).toContain('mise exec node@');
     expect(playbook).toContain('mise.toml');
-    const regel = /^- \*\*Jij installeert geen toolchain[\s\S]*?(?=^- \*\*)/m.exec(playbook)?.[0] ?? '';
+    // CHANGED (english-conversion-docs/AC-24): was /^- \*\*Jij installeert geen toolchain…/m
+    const regel = /^- \*\*You install no toolchain[\s\S]*?(?=^- \*\*)/m.exec(playbook)?.[0] ?? '';
     expect(regel, 'de harde regel bestaat').not.toBe('');
     expect(regel).toContain('scripts/kit/nieuwe-app.mjs');
     expect(regel).toContain('scripts/kit/app-init.mjs');
@@ -82,12 +84,15 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
     expect(regel).toContain('node scripts/kit/nieuwe-app.mjs poorten --env');
     expect(regel).not.toContain('`cp`');
     expect(playbook).not.toContain('noemt ze niet');
+    expect(playbook).not.toContain('does not name them'); // CHANGED (english-conversion-docs/AC-24): English equivalent
   });
 
   test('nieuwe-app-script/AC-15 begeleiding, overdrachten, voortgangsbestand, fouttabel en de template-update blijven staan', () => {
     for (const kop of [
-      '## Begeleiding: ook voor wie niet technisch is',
-      '## Voortgangsbestand — lees dit eerst, elke keer',
+      // CHANGED (english-conversion-docs/AC-24): the first two were '## Begeleiding: ook voor wie niet technisch is' and
+      // '## Voortgangsbestand — lees dit eerst, elke keer'; the other three stay Dutch (fenced template and D14).
+      '## Guidance: also for non-technical users',
+      '## Progress file — read this first, every time',
       '## Notities voor de overdracht',
       '## Een template-update binnenhalen',
       '## Fout → oorzaak',
@@ -118,7 +123,7 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
 
   // Bouwstap 2 (repo-instellingen, 6.2-zin van AC-15 en werking 10).
   test('nieuwe-app-script/AC-15 6.2 noemt repo-instellingen, --controleer en het resultaatbestand, niet meer de commandoblokken', () => {
-    const tekst = sectie(playbook, '### 6.2 Repo-instellingen');
+    const tekst = sectie(playbook, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
     expect(tekst, '6.2 bestaat').not.toBe('');
     expect(tekst).toContain('nieuwe-app.mjs repo-instellingen');
     expect(tekst).toContain('--controleer');
@@ -128,7 +133,7 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
   });
 
   test('nieuwe-app-script/AC-15 6.2 noemt --controleer als controle van ruleset en instellingen', () => {
-    const tekst = sectie(playbook, '### 6.2 Repo-instellingen');
+    const tekst = sectie(playbook, '### 6.2 Repo settings'); // CHANGED (english-conversion-docs/AC-24): was '### 6.2 Repo-instellingen'
     expect(tekst).toMatch(/repo-instellingen --repo \S+[^\n]*--controleer/);
     const i = tekst.indexOf('--controleer');
     expect(tekst.slice(Math.max(0, i - 400), i + 400), 'de controle noemt de ruleset').toContain('ruleset');
@@ -137,6 +142,7 @@ describe('nieuwe-app-script/AC-15: het playbook noemt de deelcommando\'s in plaa
 
   test('nieuwe-app-script/AC-15 de zin "Of de ruleset blijft staan, controleert niets" staat er niet meer', () => {
     expect(playbook).not.toContain('Of de ruleset blijft staan, controleert niets');
+    expect(playbook).not.toContain('Nothing checks whether the ruleset stays'); // CHANGED (english-conversion-docs/AC-24): English equivalent
   });
 });
 

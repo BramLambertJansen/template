@@ -131,17 +131,17 @@ const EXAMPLE_ROLES = [
   { value: 'admin', label: 'Beheerder' },
 ];
 const EXAMPLE_SORTS = [
-  { value: 'nieuwste', label: 'Nieuwste eerst' },
-  { value: 'oudste', label: 'Oudste eerst' },
-  { value: 'naam-az', label: 'Naam A–Z' },
-  { value: 'naam-za', label: 'Naam Z–A' },
+  { value: 'newest', label: 'Nieuwste eerst' },
+  { value: 'oldest', label: 'Oudste eerst' },
+  { value: 'name-asc', label: 'Naam A–Z' },
+  { value: 'name-desc', label: 'Naam Z–A' },
 ];
 
 // Lokale state in plaats van search params: de catalogus heeft geen lijst en geen API. Op een echte pagina staat dit in useListSearch.
 function ListToolbarExample() {
   const [query, setQuery] = useState('');
   const [role, setRole] = useState('');
-  const [sort, setSort] = useState('nieuwste');
+  const [sort, setSort] = useState('newest');
   const roleLabel = role === '' ? 'alle' : (EXAMPLE_ROLES.find((option) => option.value === role)?.label ?? role);
   const sortLabel = EXAMPLE_SORTS.find((option) => option.value === sort)?.label ?? sort;
   return (

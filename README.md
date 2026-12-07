@@ -1,104 +1,104 @@
 # App-template
 
-Fundering voor webapps die je met code-agents bouwt, met React, een Hono-API en Postgres. De template bevat inloggen met tweestapsverificatie, accountbeheer, een UI-kit en controles voor codekwaliteit en datatoegang.
+Foundation for web apps that you build with code agents, with React, a Hono API and Postgres. The template includes login with two-factor authentication, account management, a UI kit and checks for code quality and data access.
 
-Gedeelde onderdelen staan in `src/core`; eigen schermen, routes en contracten komen in de app-laag. Zo kunnen apps later updates uit de template overnemen.
+Shared parts live in `src/core`; your own screens, routes and contracts go in the app layer. That way apps can take over updates from the template later.
 
-Agents werken met vaste instructies, featurespecs, voorbeelden en controles. De eigenaar bepaalt wat er gebouwd wordt en beoordeelt wijzigingen. Deze werkwijze is onderdeel van de template.
+Agents work with fixed instructions, feature specs, examples and checks. The owner decides what gets built and reviews changes. This way of working is part of the template.
 
-## Wat er staat
+## What is here
 
-- React met Vite, TanStack Router en Query, React Hook Form en Tailwind.
-- Een Hono-API met gevalideerde routes, permissies en vaste foutresponses.
-- Better Auth met uitnodigingen, sessies en TOTP voor beheerders.
-- Postgres met migraties, rolgebaseerde toegang en row-level security.
-- Een componentcatalogus, formulieren en toegankelijke navigatie.
-- Een lokale database en mailserver, tests en GitHub Actions.
-- Een containerimage die de webapp en API op dezelfde origin serveert.
+- React with Vite, TanStack Router and Query, React Hook Form and Tailwind.
+- A Hono API with validated routes, permissions and fixed error responses.
+- Better Auth with invitations, sessions and TOTP for admins.
+- Postgres with migrations, role-based access and row-level security.
+- A component catalog, forms and accessible navigation.
+- A local database and mail server, tests and GitHub Actions.
+- A container image that serves the web app and API on the same origin.
 
-De basis is nog in ontwikkeling. Auditlogging is gebouwd; uitgebreid accountbeheer, achtergrondtaken en privacyfuncties staan op de [roadmap](docs/roadmap.md). Een eerste app moet nog bewijzen dat starten en template-updates soepel verlopen. Hosting en een databaseprovider kies je per app.
+The foundation is still in development. Audit logging is built; extended account management, background jobs and privacy features are on the [roadmap](docs/roadmap.md). A first app must still prove that starting and template updates go smoothly. You choose hosting and a database provider per app.
 
-## Documentatie
+## Documentation
 
-Begin bij de [leeswijzer](docs/README.md).
+Start at the [reading guide](docs/README.md).
 
-| Document | Wanneer je het nodig hebt |
+| Document | When you need it |
 |---|---|
-| [Framework](docs/framework.md) | Architectuur en ontwikkelafspraken |
-| [Roadmap](docs/roadmap.md) | Open werk, prioriteiten en acceptatiecriteria |
-| [Een feature bouwen](docs/gouden-pad.md) | Een uitbreiding van database tot scherm |
-| [Definition of Done](docs/dod.md) | Een wijziging controleren en opleveren |
-| [Agentinstructies](AGENTS.md) | Werken met een code-agent; Claude Code leest ook [CLAUDE.md](CLAUDE.md) |
+| [Framework](docs/framework.md) | Architecture and development agreements |
+| [Roadmap](docs/roadmap.md) | Open work, priorities and acceptance criteria |
+| [Building a feature](docs/gouden-pad.md) | An extension from database to screen |
+| [Definition of Done](docs/dod.md) | Checking and delivering a change |
+| [Agent instructions](AGENTS.md) | Working with a code agent; Claude Code also reads [CLAUDE.md](CLAUDE.md) |
 
-## Lokaal draaien
+## Running locally
 
-Voor de ondersteunde ontwikkelomgeving heb je Ubuntu 24.04 of 26.04 (native of in WSL2), Docker Engine, [mise](https://mise.jdx.dev), GitHub CLI, `bubblewrap` en `socat` nodig. De laatste twee gebruikt de Claude Code-sandbox. De toolversies staan in `mise.toml` en `package.json`.
+For the supported development environment you need Ubuntu 24.04 or 26.04 (native or in WSL2), Docker Engine, [mise](https://mise.jdx.dev), GitHub CLI, `bubblewrap` and `socat`. The Claude Code sandbox uses the last two. The tool versions are in `mise.toml` and `package.json`.
 
-Voer na het clonen eenmalig de installatie uit:
+After cloning, run the installation once:
 
 ```sh
 scripts/bootstrap.sh
 ```
 
-Start daarna de lokale omgeving:
+Then start the local environment:
 
 ```sh
 pnpm dev
 ```
 
-Dit start Postgres en Mailpit, past migraties toe en start de API en webapp. Standaard staat de webapp op `http://localhost:5173`, de API op poort 8787 en Mailpit op `http://localhost:54324`.
+This starts Postgres and Mailpit, applies migrations and starts the API and web app. By default the web app is at `http://localhost:5173`, the API on port 8787 and Mailpit at `http://localhost:54324`.
 
-Poorten staan in `.env.local`. Bij meerdere apps kiest `node scripts/kit/nieuwe-app.mjs poorten --env` een vrije set en schrijft het een ontbrekend `.env.local` met de bijbehorende poorten in de database-URL's, `SMTP_URL` en de origin; `pnpm dev` stopt als `API_PORT` of `WEB_PORT` bezet is.
+Ports are in `.env.local`. With several apps, `node scripts/kit/nieuwe-app.mjs poorten --env` picks a free set and writes a missing `.env.local` with the matching ports in the database URLs, `SMTP_URL` and the origin; `pnpm dev` stops if `API_PORT` or `WEB_PORT` is taken.
 
-Start de lokale omgeving niet goed, voer dan `scripts/doctor.sh` uit. Dit controleert de toolchain, sandbox-pakketten, Docker, git-hooks, de samenhang van de poorten in `.env.local` en bereikbaarheid van de lokale stack, met een herstelstap per probleem; de uitslag staat ook in `.template/doctor-full.json`.
+If the local environment does not start properly, run `scripts/doctor.sh`. It checks the toolchain, sandbox packages, Docker, git hooks, the consistency of the ports in `.env.local` and whether the local stack can be reached, with a repair step per problem; the result is also in `.template/doctor-full.json`.
 
-### Lokale accounts
+### Local accounts
 
-`pnpm dev` maakt onderstaande demoaccounts. Het wachtwoord is `lokaal-demo-wachtwoord`.
+`pnpm dev` creates the demo accounts below. The password is `lokaal-demo-wachtwoord`.
 
-| Account | Rol |
+| Account | Role |
 |---|---|
-| `admin@template.test` | Beheerder, met TOTP |
-| `gebruiker@template.test` | Gebruiker |
+| `admin@template.test` | Admin, with TOTP |
+| `gebruiker@template.test` | User |
 
-Voeg de lokale beheerder toe aan je authenticator-app met deze URI:
+Add the local admin to your authenticator app with this URI:
 
 ```text
 otpauth://totp/localhost:admin%40template.test?secret=NRXWWYLBNQWWIZLNN4WXI33UOAWXG3DFOV2GK3BNGAYDAMBQGAYA&issuer=localhost&digits=6&period=30
 ```
 
-Deze accounts en waarden zijn alleen voor lokaal gebruik. Voor een eerste beheerder of accountherstel in een andere omgeving volg je het [beheerdersrunbook](docs/operations/eerste-admin.md).
+These accounts and values are for local use only. For a first admin or account recovery in another environment, follow the [admin runbook](docs/operations/eerste-admin.md).
 
 ## Cloud
 
-Opdrachten geven vanaf telefoon of browser (claude.ai/code, Code-tab in de app) gaat via een cloudsessie: een verse clone in een VM van Anthropic. Deze inrichting is voor Claude Code; andere runtimes voeren de hooks en permissieregels uit `.claude/` niet uit, zie de [agentinstructies](AGENTS.md).
+Giving tasks from a phone or browser (claude.ai/code, Code tab in the app) goes through a cloud session: a fresh clone in a VM from Anthropic. This setup is for Claude Code; other runtimes do not run the hooks and permission rules from `.claude/`, see the [agent instructions](AGENTS.md).
 
-Eenmalig per account: één omgeving voor alle repo's uit de template, met netwerktoegang **Trusted** en de inhoud van `scripts/cloud-omgeving.sh` in het veld "Setup script" (het veld draait in de map boven de clone en installeert elke repo eronder met `scripts/cloud-setup.sh`), en elke sessie met één repo. Stappen, wat een cloudsessie anders doet dan lokaal, de grens van de sandbox en de probleemdiagnose staan in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
+Once per account: one environment for all repos from the template, with network access **Trusted** and the content of `scripts/cloud-omgeving.sh` in the field "Setup script" (the field runs in the folder above the clone and installs every repo below it with `scripts/cloud-setup.sh`), and each session with one repo. The steps, what a cloud session does differently from local, the boundary of the sandbox and the problem diagnosis are in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
 
-## Controles
+## Checks
 
-| Commando | Controleert |
+| Command | Checks |
 |---|---|
-| `pnpm gate:fast` | Formatteren, lint, types, architectuurregels en unittests |
-| `pnpm gate:slow` | Database- en integratietests, schermtests en schema-snapshot |
-| `pnpm ratchet` | Architectuur- en documentatiecontroles tegen de bestaande baseline |
-| `pnpm check:catalogus` | Bereikbare UI-voorbeelden en eindige stringvarianten |
-| `pnpm check:schillen` | Contracttest per schil en een schil onder elke layoutroute |
-| `pnpm check:storage-adapters` | Contracttestsuite op elke opslagadapter (`defineFileStorage`) |
-| `pnpm build` | TypeScript en de productiebuild van de webapp |
-| `scripts/doctor.sh` | De lokale ontwikkelomgeving |
-| `node scripts/kit/feiten.mjs` | Beschikbare controles, registraties en documentstatussen |
+| `pnpm gate:fast` | Formatting, lint, types, architecture rules and unit tests |
+| `pnpm gate:slow` | Database and integration tests, screen tests and schema snapshot |
+| `pnpm ratchet` | Architecture and documentation checks against the existing baseline |
+| `pnpm check:catalogus` | Reachable UI examples and finite string variants |
+| `pnpm check:schillen` | Contract test per shell and a shell under every layout route |
+| `pnpm check:storage-adapters` | Contract test suite on every storage adapter (`defineFileStorage`) |
+| `pnpm build` | TypeScript and the production build of the web app |
+| `scripts/doctor.sh` | The local development environment |
+| `node scripts/kit/feiten.mjs` | Available checks, registrations and document statuses |
 
-Database- en schermtests draaien in de runner-container. Zie [ADR 0044](docs/template/adr/0044-tests-buiten-de-sandbox.md) voor de inrichting en [de DoD](docs/dod.md) voor controles per wijziging. GitHub Actions voert controles uit; branchbescherming wordt apart ingesteld.
+Database and screen tests run in the runner container. See [ADR 0044](docs/template/adr/0044-tests-buiten-de-sandbox.md) for the setup and [the DoD](docs/dod.md) for checks per change. GitHub Actions runs the checks; branch protection is set up separately.
 
-De [agentdoorloop](docs/operations/agent-doorloop.md) beschrijft taakgebonden core-ontwikkeling, statusadministratie op basis van eigenaarbesluiten en automatische runner/CI-opvolging. De agent verwerkt het bewijs; de eigenaar beslist inhoudelijk en merget.
+The [agent procedure](docs/operations/agent-doorloop.md) describes task-bound core development, status bookkeeping based on owner decisions and automatic runner/CI follow-up. The agent processes the evidence; the owner decides on the content and merges.
 
-## Nieuwe app starten
+## Starting a new app
 
-Controleer vóór de installatie de [ondersteunde besturingssystemen](START-NIEUWE-APP.md#ondersteunde-besturingssystemen).
+Before installing, check the [supported operating systems](START-NIEUWE-APP.md#supported-operating-systems).
 
-Start een nieuwe app via [START-NIEUWE-APP.md](START-NIEUWE-APP.md): dat is de enige startroute, met de installatiestappen, het curl-blok en de opdracht voor Claude Code. De uitvoering daarna staat in het [setup-playbook](docs/nieuwe-app.md), dat de agent volgt om de app aan te maken, te hernoemen en aan de templategeschiedenis te koppelen.
+Start a new app through [START-NIEUWE-APP.md](START-NIEUWE-APP.md): that is the only start route, with the installation steps, the curl block and the task for Claude Code. The execution after that is in the [setup playbook](docs/nieuwe-app.md), which the agent follows to create the app, rename it and connect it to the template history.
 
-De eigenaar moet **Settings → Template repository** inschakelen voordat **Use this template** beschikbaar is. Een nieuwe app krijgt daarna eenmalig een merge-commit die de geschiedenis koppelt. Latere updates gaan met de merge van een releasetag (`git merge --no-edit template-v<x.y.z>`) op een branch en via een PR; zie "Een template-update binnenhalen" in [`docs/nieuwe-app.md`](docs/nieuwe-app.md). Merge zulke updates met **Create a merge commit**, zodat de koppeling behouden blijft; zie [ADR 0040](docs/template/adr/0040-template-app-en-grens-core-app.md).
+The owner must enable **Settings → Template repository** before **Use this template** is available. A new app then gets a merge commit once that connects the history. Later updates go through the merge of a release tag (`git merge --no-edit template-v<x.y.z>`) on a branch and through a PR; see "Een template-update binnenhalen" in [`docs/nieuwe-app.md`](docs/nieuwe-app.md). Merge such updates with **Create a merge commit**, so the connection is kept; see [ADR 0040](docs/template/adr/0040-template-app-en-grens-core-app.md).
 
-App-eigen architectuurbesluiten staan in `docs/adr/`, met een eigen nummering; die van de template staan in `docs/template/adr/`. De keuze voor hosting en een beheerde database volgt bij de eerste release.
+App-specific architecture decisions are in `docs/adr/`, with their own numbering; those of the template are in `docs/template/adr/`. The choice of hosting and a managed database follows at the first release.

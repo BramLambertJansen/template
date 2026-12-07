@@ -18,20 +18,20 @@ test('AC-6: web valt bij ongeldige waarden terug op de standaard, de API weigert
 });
 
 test('de API neemt q, filters, sortering en cursor aan; sort heeft een standaard', () => {
-  expect(api.parse({ q: ' ada ', rol: 'admin', status: 'actief', sort: 'naam-az', cursor: 'x' })).toStrictEqual({
+  expect(api.parse({ q: ' ada ', rol: 'admin', status: 'actief', sort: 'name-asc', cursor: 'x' })).toStrictEqual({
     q: 'ada',
     rol: 'admin',
     status: 'actief',
-    sort: 'naam-az',
+    sort: 'name-asc',
     cursor: 'x',
   });
-  expect(api.parse({})).toStrictEqual({ sort: 'nieuwste' });
+  expect(api.parse({})).toStrictEqual({ sort: 'newest' });
 });
 
 test('onbekende sleutels en te lange of lege q: API weigert, web negeert', () => {
   expect(api.safeParse({ onbekend: '1' }).success).toBe(false);
   expect(api.safeParse({ q: 'x'.repeat(101) }).success).toBe(false);
-  expect(api.parse({ q: '   ' })).toStrictEqual({ sort: 'nieuwste' });
+  expect(api.parse({ q: '   ' })).toStrictEqual({ sort: 'newest' });
   expect(accountsSearch.web.parse({ onbekend: '1', q: '   ' })).toStrictEqual({});
 });
 
@@ -55,7 +55,7 @@ describe.each([
 
 test('de status geblokkeerd is een geldige status in de lijst, het filter en het item', () => {
   expect(STATUSSEN).toContain('geblokkeerd');
-  expect(api.parse({ status: 'geblokkeerd' })).toStrictEqual({ status: 'geblokkeerd', sort: 'nieuwste' });
+  expect(api.parse({ status: 'geblokkeerd' })).toStrictEqual({ status: 'geblokkeerd', sort: 'newest' });
   const item = {
     id: 'a',
     naam: 'A',
