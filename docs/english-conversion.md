@@ -250,7 +250,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
 - [ ] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md`.
 - [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md` (`test/docs/english-docs-specs-k.test.ts`).
-- [x] Deel L: specs `privacy.md` to `rolhek-vooraf.md` (`test/docs/english-docs-specs-l.test.ts`).
+- [ ] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
 - [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
 - [x] Deel N: specs from `template-release.md` to the end (`test/docs/english-docs-specs-n.test.ts`).
 - [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
