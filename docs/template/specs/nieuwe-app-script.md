@@ -52,9 +52,9 @@ eigen controle uit het playbook, niet in plaats daarvan.
    van `template.repository`@`main`: `~/.local/bin/mise exec node@<versie uit mise.toml> -- node ~/setup/nieuwe-app.mjs …`,
    nooit `mise exec node --` zonder versie; na de clone (4.3) alleen het exemplaar in de repo, zoals het hernoemscript:
    `~/.local/bin/mise exec node -- node scripts/kit/nieuwe-app.mjs …`, en niet meer dat in `~/setup`. De uitzondering in de
-   harde regel "Jij installeert geen toolchain" van `docs/nieuwe-app.md` noemt `scripts/kit/nieuwe-app.mjs` naast het
+   harde regel "You install no toolchain" van `docs/nieuwe-app.md` noemt `scripts/kit/nieuwe-app.mjs` naast het
    hernoemscript van 5.2, met dezelfde grens: alleen Node, alleen de vastgezette versie.
-   **Windows-modus** (playbook "Omgeving herkennen"): de agent roept dezelfde regel aan via
+   **Windows-modus** (playbook "Recognizing the environment"): de agent roept dezelfde regel aan via
    `wsl.exe -d <distro> -- bash -lc "cd ~/setup && <regel>"` (na de clone `cd ~/code/<slug>`), nooit vanuit de
    Windows-werkmap (dan is de werkmap `/mnt/c/…` en faalt `pad`), en leest een resultaatbestand met
    `wsl.exe -d <distro> -- bash -lc "cat <pad>"`, niet via `\\wsl$`.
