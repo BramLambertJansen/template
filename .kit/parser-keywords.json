@@ -2192,6 +2192,11 @@
       "class": "config"
     },
     {
+      "literal": "schaduw: ",
+      "file": "scripts/kit/pr-verify.mjs",
+      "class": "document"
+    },
+    {
       "literal": "basis",
       "file": "scripts/kit/proef-kopie.mjs",
       "class": "document"
