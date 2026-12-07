@@ -52,7 +52,8 @@ const pairsOf = unsafeCast<(name: string) => { pairs: readonly (readonly [string
   'JS module without types',
 );
 
-const BASE = '1b1df40';
+/** The part's base (D7): the parent of its form commit, on main, so it stays readable after the merge. */
+const BASE = '08d4e7e';
 const MINI_SPECS = ['klassenrail', 'latere-serverveldfouten'];
 
 /** Per spec: the status comment of the base (`undefined`: none) and the acceptance criteria built at the base. */
@@ -125,28 +126,31 @@ function statusProblems(name: string, text: string): string[] {
   const line = /^status:.*$/m.exec(front(text))?.[0] ?? '';
   const comment = SPECS[name]?.comment;
   if (name === 'idempotente-mutaties') {
-    const ok = /^status: proposed # voorstel \| goedgekeurd \| vervallen — .+\(ADR 0104\)$/.test(line);
-    return ok && commentUnchanged(line) ? [] : [`${name}: status line is ${line}`];
+    const ok = line.startsWith('status: proposed # ') && commentUnchanged(line);
+    return ok ? [] : [`${name}: status line is ${line}`];
   }
   const expected = comment === undefined ? 'status: approved' : `status: approved # ${comment}`;
   return line === expected ? [] : [`${name}: status line is ${line}`];
 }
 
-/** The idempotente-mutaties comment after `proposed` is byte-equal to the base line (read from git when the base exists). */
-function commentUnchanged(line: string): boolean {
-  let baseLine: string | undefined;
+/** A listed spec as it was at the part's base (D7); fails loudly when the base commit is not readable. */
+function baseText(name: string): string {
   try {
-    const base = execFileSync('git', ['show', `${BASE}:${fileOf('idempotente-mutaties')}`], {
+    return execFileSync('git', ['show', `${BASE}:${fileOf(name)}`], {
       cwd: ROOT,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     });
-    baseLine = /^status:.*$/m.exec(front(base))?.[0];
   } catch {
-    return true;
+    throw new Error(`the base ${BASE} of deel J is not readable (a shallow clone?): run git fetch --unshallow`);
   }
+}
+
+/** The idempotente-mutaties comment after the status word is byte-equal to the one at the base. */
+function commentUnchanged(line: string): boolean {
+  const baseLine = /^status:.*$/m.exec(front(baseText('idempotente-mutaties')))?.[0] ?? '';
   const tail = (value: string): string => value.slice(value.indexOf(' # '));
-  return baseLine === undefined || tail(baseLine) === tail(line);
+  return baseLine.includes(' # ') && tail(baseLine) === tail(line);
 }
 
 /** The template key problems of a spec. */
@@ -252,7 +256,7 @@ describe('english-conversion-docs/AC-11: the specs of deel J against the pinned 
 
   test.each(NAMES)('english-conversion-docs/AC-11: %s has a Test: path in every own AC that is not withdrawn', (name) => {
     const text = read(fileOf(name));
-    expect(ownItems(name, text).length > 0 || name === 'idempotente-mutaties' || name === 'gedragsbaseline').toBe(true);
+    expect(ownItems(name, text).length).toBeGreaterThan(0);
     expect(testPathProblems(name, text)).toEqual([]);
   });
 
@@ -269,6 +273,18 @@ describe('english-conversion-docs/AC-11: the specs of deel J against the pinned 
     expect(existsSync(verbatimPath(name)), `${name}: verbatim file missing`).toBe(true);
     const parsed = unsafeCast<{ units?: unknown }>(JSON.parse(readFileSync(verbatimPath(name), 'utf8')), 'JSON object');
     expect(Array.isArray(parsed.units), `${name}: { "units": string[] }`).toBe(true);
+  });
+});
+
+// AC-7/AC-11: the heading and keyword assertions are red on the real Dutch base of each listed spec (none was English).
+describe('english-conversion-docs/AC-11: the Dutch base of each listed spec is red', () => {
+  test.each(NAMES)('english-conversion-docs/AC-11: %s at the base fails the heading and keyword assertions', (name) => {
+    const base = baseText(name);
+    expect(headingProblems(name, base, fileOf(name)).some((found) => found.includes(': missing ## ')), 'heading').toBe(
+      true,
+    );
+    const keywords = [...statusProblems(name, base), ...templateProblems(name, base), ...leftoverKeywords(base)];
+    expect(keywords.length, 'status, template key or Dutch marker').toBeGreaterThan(0);
   });
 });
 
