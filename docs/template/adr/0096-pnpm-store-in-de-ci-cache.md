@@ -1,41 +1,43 @@
-# 0096 — De pnpm-store mag in CI uit een cache; uitslagen nooit
+# 0096 — The pnpm store may come from a cache in CI; results never
 
-Status: geaccepteerd
+Status: accepted
 
-Wijzigt [0076](0076-ci-in-delen.md) punt 1 (alleen: "geen cache") en de tekst van R-CI-08. Drempel: A4 (vorm van de jobs
-achter de verplichte checks in `.github/workflows/ci.yml`). Besluit van de eigenaar, 2026-11-18 (reviewbevinding E-7).
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
+Changes [0076](0076-ci-in-delen.md) point 1 (only: "no cache") and the text of R-CI-08. Threshold: A4 (shape of the jobs
+behind the mandatory checks in `.github/workflows/ci.yml`). Decision of the owner, 2026-11-18 (review finding E-7).
 
 ## Context
 
-Elke PR start elf jobs die `pnpm install --frozen-lockfile` draaien (drie delen van `gate:fast`, vier van `gate:slow`, drie
-van `check:new-resource` en `image`). Elke job haalt alle pakketten opnieuw van het register. R-CI-08 zei "geen oude uitslag
-of cache", en 0076 punt 1 herhaalde "geen cache". Het doel van die regel is dat een groene check op deze head-SHA
-volledig opnieuw bewezen is: geen uitslag, build of `node_modules` van een eerdere run. Een store met gedownloade pakketten
-bewijst niets: pnpm toetst elk pakket aan de integriteitshash in `pnpm-lock.yaml`, en de installatie, build en tests draaien
-gewoon opnieuw.
+Every PR starts eleven jobs that run `pnpm install --frozen-lockfile` (three parts of `gate:fast`, four of `gate:slow`,
+three of `check:new-resource` and `image`). Every job fetches all packages from the registry again. R-CI-08 said "no old
+result or cache", and 0076 point 1 repeated "no cache". The aim of that rule is that a green check on this head SHA is
+fully proven anew: no result, build or `node_modules` from an earlier run. A store with downloaded packages proves
+nothing: pnpm checks every package against the integrity hash in `pnpm-lock.yaml`, and the installation, build and tests
+simply run again.
 
-## Besluit
+## Decision
 
-1. **De pnpm-store mag uit de cache van GitHub** (`actions/cache`, op volledige SHA zoals elke action), met als sleutel het
-   besturingssysteem en de hash van `pnpm-lock.yaml`. Alleen het pad van `pnpm store path` gaat in de cache.
-2. **Niets anders.** `node_modules`, buildoutput, testuitslagen, de Playwright-browsers en de stack blijven per run vers.
-   Een job slaat nooit een stap over omdat iets in de cache stond; de installatie blijft `--frozen-lockfile`.
-3. **R-CI-08 wordt:** volledige CI op elke PR, geen oude uitslag of build hergebruiken; alleen gedownloade pakketten mogen uit
-   een cache.
+1. **The pnpm store may come from the GitHub cache** (`actions/cache`, on a full SHA like every action), with as key the
+   operating system and the hash of `pnpm-lock.yaml`. Only the path of `pnpm store path` goes into the cache.
+2. **Nothing else.** `node_modules`, build output, test results, the Playwright browsers and the stack stay fresh per
+   run. A job never skips a step because something was in the cache; the installation stays `--frozen-lockfile`.
+3. **R-CI-08 becomes:** full CI on every PR, no reuse of an old result or build; only downloaded packages may come from a
+   cache.
 
-## Alternatieven
+## Alternatives
 
-- **`node_modules` cachen:** sneller, maar dan draait de installatie (met de scripts van pakketten) niet meer in de run en
-  bewijst de check minder. Afgewezen.
-- **Alleen op `main` opslaan en op een PR alleen lezen** (`actions/cache/restore` en `save` apart): beschermt tegen een
-  PR die de cache vult, maar GitHub schermt de cache van een PR al af van `main` en van andere PR's, en pnpm toetst elk pakket.
-  Twee stappen per job extra voor geen winst.
+- **Cache `node_modules`:** faster, but then the installation (with the scripts of packages) no longer runs in the run and
+  the check proves less. Rejected.
+- **Save only on `main` and only read on a PR** (`actions/cache/restore` and `save` separately): protects against a PR that
+  fills the cache, but GitHub already shields the cache of a PR from `main` and from other PRs, and pnpm checks every
+  package. Two extra steps per job for no gain.
 
-## Gevolgen
+## Consequences
 
-- Minder downloadtijd per job en minder afhankelijkheid van de beschikbaarheid van het register; de winst lees je af in de
-  duur van de stap `pnpm install` vóór en na deze wijziging.
-- De store groeit met `restore-keys` over lockfile-wijzigingen heen; GitHub ruimt caches op na zeven dagen zonder gebruik en
-  boven de limiet per repository. Wordt hij te groot, dan is `pnpm store prune` vóór het opslaan het vervolg.
-- Aanvaard risico: een kapotte of vergiftigde cache. pnpm weigert een pakket met een andere hash; dan faalt de job, en een
-  nieuwe lockfile-hash of het verwijderen van de cache in GitHub lost het op.
+- Less download time per job and less dependence on the availability of the registry; you read the gain from the
+  duration of the step `pnpm install` before and after this change.
+- The store grows across lockfile changes with `restore-keys`; GitHub cleans up caches after seven days without use and
+  above the limit per repository. If it gets too big, `pnpm store prune` before saving is the next step.
+- Accepted risk: a broken or poisoned cache. pnpm refuses a package with a different hash; then the job fails, and a new
+  lockfile hash or deleting the cache in GitHub solves it.

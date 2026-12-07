@@ -171,6 +171,6 @@ na herstel geweigerd; zowel succesvolle herlogin als CSP-controle blijven vereis
 
 ## Bouwbewijs (2026-11-22)
 
-De status `gebouwd` komt met de PR die de volledige AC-id's in de tests zet (ADR 0103, Gevolgen): haar CI-run, met
+De status `gebouwd` komt met de PR die de volledige AC-id's in de tests zet (ADR 0103, Consequences): haar CI-run, met
 `gate:slow` (inclusief de browsercheck met `e2e/account-lifecycle.spec.ts`), CodeQL en OSV groen, en de merge door de
 eigenaar zijn het bewijs. Is die run niet groen, dan gaat de status in die PR terug naar `goedgekeurd`.
