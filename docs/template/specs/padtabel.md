@@ -216,6 +216,6 @@ n/a — no external service.
     `test/scripts/app-init-template.test.ts` (`toHaveProperty('gates')` becomes `toHaveProperty('paden')`).
   - **Stays unchanged:** fixtures in the old shape for the readers and tests that only use `loadConfig`/`leesConfig` on the real
     `gates.json`; the derived shape is the same.
-- **OV-2 ✅ decided** — Strictest wins instead of first match (ADR 0079, Alternatieven).
+- **OV-2 ✅ decided** — Strictest wins instead of first match (ADR 0079, Alternatives).
 - **OV-3 ✅ decided (ADR 0079 point 6)** — The old shape is red in check-docs; otherwise an app silently stays on two shapes
   after a template merge. Hooks and scripts do accept it, for the transition and old commits.
