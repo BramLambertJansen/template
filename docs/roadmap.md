@@ -464,7 +464,7 @@ Bewust nog niet, tot de genoemde aanleiding er is (P1). Niets verdwijnt: elk ite
   **Klaar als:** ontvangstrechten en voorkeuren getest; herhaalde jobs veroorzaken geen dubbele inboxregels. Zonder activering voegt het
   geen service of runtimeverplichting toe.
   terug als: een concrete app notificaties nodig heeft
-- [ ] **ST-12 (P2) — templateversies en upgradecontrole** (stuk 6 template-versie; ADR 0040). Nu: `docs/template-changelog.md` met "When updating"-notities, `TEMPLATE_VERSION` en de versie in `GET /api/health` (spec release-versie) en
+- [ ] **ST-12 (P2) — templateversies en upgradecontrole** (stuk 6 template-versie; ADR 0040). Nu: `docs/template-changelog.md` met "Bij een update"-notities, `TEMPLATE_VERSION` en de versie in `GET /api/health` (spec release-versie) en
   `scripts/kit/app-init.mjs` die de template-SHA vastlegt; het versieschema is semver `0.x` en een update volgt een releasetag `template-v<x.y.z>`, met de adviserende `pnpm template:status` (spec `template-release`, ADR 0094). **Werk:** onderscheid releaseversie, opgenomen
   templatecommit en app-build-SHA; leg herkomst vast bij app-init en update; upgrade-notities bij breaking changes, migraties, instellingen en
   handstappen; een adviserende controle op core/app-grens en ontbrekende stappen die niets automatisch wijzigt en de mergeprocedure niet vervangt.

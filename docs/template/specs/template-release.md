@@ -7,7 +7,7 @@ namespace: template-release
 
 ## Doel
 
-Een app werkt bij naar een getagde templaterelease in plaats van naar `template/main`, ziet met één alleen-lezend commando welke releases en "When updating"-notities nog openstaan, en PR's in de template botsen niet meer op `docs/template-changelog.md`.
+Een app werkt bij naar een getagde templaterelease in plaats van naar `template/main`, ziet met één alleen-lezend commando welke releases en "Bij een update"-notities nog openstaan, en PR's in de template botsen niet meer op `docs/template-changelog.md`.
 
 ## Rollen en wie wat ziet
 
@@ -15,7 +15,7 @@ Geen route, permissie of scherm. Het raakt wie de template uitbrengt (eigenaar e
 
 ## Het probleem
 
-- **Updates volgen geen release (F3).** `TEMPLATE_VERSION` (`src/core/shared/template-version.ts`) staat op `0.1.0`, terwijl onder `## [Unreleased]` in `docs/template-changelog.md` tientallen wijzigingen staan, een deel met "When updating". De procedure in `docs/nieuwe-app.md` merget `template/main`; na de merge noemt de app dezelfde versie als ervoor, dus bij de volgende update ziet ze niet welke notities ze al heeft uitgevoerd.
+- **Updates volgen geen release (F3).** `TEMPLATE_VERSION` (`src/core/shared/template-version.ts`) staat op `0.1.0`, terwijl onder `## [Unreleased]` in `docs/template-changelog.md` tientallen wijzigingen staan, een deel met "Bij een update". De procedure in `docs/nieuwe-app.md` merget `template/main`; na de merge noemt de app dezelfde versie als ervoor, dus bij de volgende update ziet ze niet welke notities ze al heeft uitgevoerd.
 - **Conflicthotspot (F8).** Elke template-PR voegt een regel toe bovenaan dezelfde secties van `docs/template-changelog.md`; twee open PR's conflicteren daar vrijwel altijd (op 2026-11-18 twee keer).
 - **Notities zonder vaste plek.** "Bij een update" staat nu meestal midden in een lijstitem, soms in een eigen sectie; een script kan ze niet betrouwbaar per release vinden.
 
@@ -23,7 +23,7 @@ Geen route, permissie of scherm. Het raakt wie de template uitbrengt (eigenaar e
 
 Volgt de besluiten van de eigenaar bij OV-1 tot en met OV-8 (2026-11-18).
 
-- **Release.** Een release is een commit op `main` van de template met een releasekop `## [x.y.z] - JJJJ-MM-DD` in `docs/template-changelog.md`, `TEMPLATE_VERSION` gelijk aan `x.y.z` (de test van release-versie/AC-1 blijft gelden) en een geannoteerde tag `template-vx.y.z` op die commit. Versieschema: semver in de `0.x`-reeks, minor bij een release met minstens één "When updating"-notitie, anders patch; `1.0.0` alleen op een eigen besluit (OV-1). De eigenaar tagt met de hand na de merge van de release-PR, op de squash-commit van die PR op `main` (OV-2); de agent tagt niet, zoals bij `v0.1.0` (spec release-versie, "De tag"). Een release-tag is onveranderlijk: verplaatsen of opnieuw zetten mag niet; een fout herstel je met een nieuwe release. `v0.1.0` blijft bestaan; de eigenaar zet `template-v0.1.0` op dezelfde commit, zodat elke release één naamvorm heeft (OV-3).
+- **Release.** Een release is een commit op `main` van de template met een releasekop `## [x.y.z] - JJJJ-MM-DD` in `docs/template-changelog.md`, `TEMPLATE_VERSION` gelijk aan `x.y.z` (de test van release-versie/AC-1 blijft gelden) en een geannoteerde tag `template-vx.y.z` op die commit. Versieschema: semver in de `0.x`-reeks, minor bij een release met minstens één "Bij een update"-notitie, anders patch; `1.0.0` alleen op een eigen besluit (OV-1). De eigenaar tagt met de hand na de merge van de release-PR, op de squash-commit van die PR op `main` (OV-2); de agent tagt niet, zoals bij `v0.1.0` (spec release-versie, "De tag"). Een release-tag is onveranderlijk: verplaatsen of opnieuw zetten mag niet; een fout herstel je met een nieuwe release. `v0.1.0` blijft bestaan; de eigenaar zet `template-v0.1.0` op dezelfde commit, zodat elke release één naamvorm heeft (OV-3).
 - **Waarom `template-v`.** Een app kan haar eigen productiereleases als `v*` taggen (R-REL-01 eist een release-tag voor productie, maar schrijft geen vorm voor). Met dezelfde vorm zou een opgehaalde templatetag met een apptag kunnen botsen; met het voorvoegsel niet.
 - **Changelogfragmenten.** Een template-PR met een wijziging die een gebruiker of app merkt, voegt een fragment toe in `docs/template-changelog.d/` (OV-4). De naam is de branchnaam in kleine letters, met elk teken buiten `[a-z0-9-]` vervangen door `-` (`docs/spec-template-release` wordt `docs-spec-template-release.md`, `chore/template-release-0.3.0` wordt `chore-template-release-0-3-0.md`, `dependabot/npm_and_yarn/vite-7.1.2` wordt `dependabot-npm-and-yarn-vite-7-1-2.md`). Een fragment heeft één `soort`; heeft een PR items van meer dan één soort, dan voegt ze per soort een fragment toe met achtervoegsel `-2`, `-3` (`docs-spec-template-release-2.md`). Vorm:
 
