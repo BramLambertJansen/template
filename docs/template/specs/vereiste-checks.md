@@ -1,132 +1,132 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: vereiste-checks
 ---
 
-# Register van de vereiste checks: wat lokaal draait en wat alleen in CI
+# Registry of the required checks: what runs locally and what only in CI
 
-## Doel
+## Goal
 
-Een agent weet zonder te gokken welke vereiste check hij lokaal draait en welke hij alleen met CI-bewijs aantoont, en de
-bindende docs noemen geen `pnpm`-script dat niet bestaat (review 2026-12-01, WP12, besluit B5: `pnpm build` blijft alleen
+An agent knows without guessing which required check it runs locally and which it proves only with CI evidence, and the
+binding docs name no `pnpm` script that does not exist (review 2026-12-01, WP12, decision B5: `pnpm build` stays only
 in CI).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen gebruikersrollen. Agents en de eigenaar lezen `node scripts/kit/feiten.mjs gates` en `docs/dod.md`; `pnpm ratchet`
-(lokaal, pre-push, CI) toetst de scriptnamen in de docs.
+No user roles. Agents and the owner read `node scripts/kit/feiten.mjs gates` and `docs/dod.md`; `pnpm ratchet`
+(local, pre-push, CI) tests the script names in the docs.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database; alleen `scripts/kit/` en docs.
+n/a — no database; only `scripts/kit/` and docs.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen API-routes.
+n/a — no API routes.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/gates.mjs` — het gate-register als data met een test (`test/rails/gates.test.ts`).
-- `scripts/kit/feiten.mjs` — de sectie `specs` met een eigen `json` en `inhoud` (`specsTekst`); `codeSecties.gates` in
-  `scripts/kit/feiten-secties.mjs` krijgt zo'n splitsing in plaats van `plain`.
-- `scripts/kit/check-docs.mjs` — `identifierViolations` voor de scriptcheck en zijn sleutelvorm.
+- `scripts/kit/gates.mjs` — the gate registry as data with a test (`test/rails/gates.test.ts`).
+- `scripts/kit/feiten.mjs` — the section `specs` with its own `json` and `inhoud` (`specsTekst`); `codeSecties.gates` in
+  `scripts/kit/feiten-secties.mjs` gets such a split instead of `plain`.
+- `scripts/kit/check-docs.mjs` — `identifierViolations` for the script check and its key shape.
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI. Tekst van een vereiste check in `feiten.mjs gates` (één regel per check, na de gates):
+n/a — no UI. Text of a required check in `feiten.mjs gates` (one line per check, after the gates):
 
-- met lokaal commando: `- vereist <check> · lokaal: <commando> · <wat alleen in CI draait, als dat er is>`
-- zonder: `- vereist <check> · alleen CI · bewijs: pnpm pr:verify <nr> op de head-SHA (R-CI-08)`
-- de rij met lokaal commando en een `alleenCi` eindigt op `· alleen in CI: <alleenCi>; bewijs: pnpm pr:verify <nr> op de head-SHA (R-CI-08)`
+- with a local command: `- vereist <check> · lokaal: <commando> · <wat alleen in CI draait, als dat er is>`
+- without: `- vereist <check> · alleen CI · bewijs: pnpm pr:verify <nr> op de head-SHA (R-CI-08)`
+- the row with a local command and an `alleenCi` ends in `· alleen in CI: <alleenCi>; bewijs: pnpm pr:verify <nr> op de head-SHA (R-CI-08)`
 
-## Ontwerp
+## Design
 
-`scripts/kit/gates.mjs` exporteert naast `gates` een lijst `vereisteChecks` van `{ check, lokaal, alleenCi }`: `check` is
-een naam uit `requiredChecks` in `.claude/decisions.json` (zelfde volgorde), `lokaal` een `pnpm`-commando of null, en
-`alleenCi` een korte tekst over wat daarvan alleen in CI draait, of null. Indeling:
+`scripts/kit/gates.mjs` exports, next to `gates`, a list `vereisteChecks` of `{ check, lokaal, alleenCi }`: `check` is
+a name from `requiredChecks` in `.claude/decisions.json` (same order), `lokaal` a `pnpm` command or null, and
+`alleenCi` a short text about what of it runs only in CI, or null. Layout:
 
-| Check | Lokaal | Alleen in CI |
+| Check | Local | Only in CI |
 |---|---|---|
-| `gate:fast` | `pnpm gate:fast` | `pnpm build` (tsc -b en vite build) in het deel `checks` (besluit B5) en de kooi-proef (`node scripts/kit/kooi.mjs --proef` met bubblewrap) |
-| `gate:slow` | `pnpm gate:slow` (in de runner, R-TOOL-02) | null |
-| `check:new-resource` | `pnpm check:new-resource` | de kooi-proef |
-| `secrets`, `image`, `check-core`, `codeql (javascript-typescript)`, `codeql (actions)`, `osv-scanner`, `leerpunt-bewijs` | null | de hele check |
+| `gate:fast` | `pnpm gate:fast` | `pnpm build` (tsc -b and vite build) in the part `checks` (decision B5) and the cage trial run (`node scripts/kit/kooi.mjs --proef` with bubblewrap) |
+| `gate:slow` | `pnpm gate:slow` (in the runner, R-TOOL-02) | null |
+| `check:new-resource` | `pnpm check:new-resource` | the cage trial run |
+| `secrets`, `image`, `check-core`, `codeql (javascript-typescript)`, `codeql (actions)`, `osv-scanner`, `leerpunt-bewijs` | null | the whole check |
 
-`feiten.mjs gates` blijft één array (met `--json` de waarde onder `gates`). De gaterijen houden hun vorm (`{ script, soort, bewaakt }`, `soort` `snel` of `traag`);
-daarna volgt per vereiste check een rij `{ soort: 'vereist', check, lokaal, alleenCi, bewijs }`, met `bewijs` altijd
-`pnpm pr:verify <nr> op de head-SHA (R-CI-08)`: de CI-uitslag op de head-SHA is het bouwbewijs voor elke vereiste check. De
-tekst komt uit een eigen weergave volgens Hergebruik en UX (de sectie gebruikt geen `plain` meer); de gaterijen blijven
-in tekst gelijk aan nu. Een stap in `ci.yml` die nooit rood wordt (`check:docs-drift`, `leespad`) hoort niet in `alleenCi`. `docs/dod.md` "Always", eerste punt: draai lokaal elke vereiste check met een
-lokaal commando; bewijs de rest, en `pnpm build`, met `pnpm pr:verify <nr>` op de head-SHA (R-CI-08).
+`feiten.mjs gates` stays one array (with `--json` the value under `gates`). The gate rows keep their shape (`{ script, soort, bewaakt }`, `soort` `snel` or `traag`);
+then follows per required check a row `{ soort: 'vereist', check, lokaal, alleenCi, bewijs }`, with `bewijs` always
+`pnpm pr:verify <nr> op de head-SHA (R-CI-08)`: the CI result on the head SHA is the build evidence for every required check. The
+text comes from its own rendering per Reuse and UX (the section no longer uses `plain`); the gate rows stay
+the same in text as now. A step in `ci.yml` that never turns red (`check:docs-drift`, `leespad`) does not belong in `alleenCi`. `docs/dod.md` "Always", first item: run locally every required check with a
+local command; prove the rest, and `pnpm build`, with `pnpm pr:verify <nr>` on the head SHA (R-CI-08).
 
-`check-docs` toetst `pnpm <script>` tegen `package.json` ook in `docs/framework.md`, `docs/dod.md`, `docs/gouden-pad.md` en
-elk getrackt `.md`-bestand onder `docs/operations/`; de padregel van `identifierViolations` houdt haar bereik (AGENTS.md,
-CLAUDE.md, `.claude/**`). R-CI-01 noemt runner `ubuntu-26.04`, wat alle workflows al gebruiken.
+`check-docs` tests `pnpm <script>` against `package.json` also in `docs/framework.md`, `docs/dod.md`, `docs/gouden-pad.md` and
+every tracked `.md` file under `docs/operations/`; the path rule of `identifierViolations` keeps its reach (AGENTS.md,
+CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflows already use.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **vereiste-checks/AC-1** — Gegeven `scripts/kit/gates.mjs`, dan is de lijst `check` van `vereisteChecks` gelijk aan
-  `requiredChecks` in `.claude/decisions.json`, in dezelfde volgorde; elk niet-null `lokaal` begint met `pnpm <script>` en
-  dat script staat in `package.json`; `gate:fast` heeft een `alleenCi` die `pnpm build` en `kooi.mjs --proef` noemt en
-  `check:new-resource` een die `kooi.mjs --proef` noemt, en `.github/workflows/ci.yml` draait beide stappen in de jobs
-  `gate-fast-part` (`pnpm build` in het deel `checks`) en, voor de kooi-proef, ook in de job van `check:new-resource`. Een vereiste check die ontbreekt of te veel is, laat de
-  test falen. Toets: `test/rails/vereiste-checks.test.ts`
-- **vereiste-checks/AC-2** — Gegeven `node scripts/kit/feiten.mjs gates`, dan staat na de gates voor elke vereiste check
-  precies één regel in de vorm uit Hergebruik en UX: met lokaal commando `lokaal: <commando>`, zonder `alleen CI` en
-  `pnpm pr:verify <nr>`; de regel van `gate:fast` noemt `pnpm build`. Met `--json` is de uitvoer één array: de gaterijen
-  ongewijzigd, daarna per vereiste check een rij met precies `soort: 'vereist'`, `check`, `lokaal`, `alleenCi` en
-  `bewijs`. Toets: `test/rails/vereiste-checks.test.ts`
-- **vereiste-checks/AC-3** — Gegeven `docs/dod.md`, dan zegt het eerste punt onder "Always" dat je lokaal de vereiste
-  checks met een lokaal commando draait, verwijst het naar `node scripts/kit/feiten.mjs gates` en zegt het dat een check
-  die alleen in CI draait bewezen wordt met `pnpm pr:verify <nr>` op de head-SHA; de zin "Voer elke vereiste check uit die
-  al bestaat" staat er niet meer. De rest van het punt (geslaagde uitslag, akkoord van de eigenaar, de uitzondering voor een
-  check met een open roadmap-item, de regel over `docs/roadmap.md`) blijft. Toets: `test/rails/vereiste-checks.test.ts`
-- **vereiste-checks/AC-4** — Gegeven een tijdelijke repo met `pnpm bestaat-niet` tussen backticks in `docs/framework.md`,
-  `docs/dod.md`, `docs/gouden-pad.md` of `docs/operations/recepten.md`, wanneer `docsViolations` draait, dan per bestand een
-  overtreding `docs:<bestand>:script:bestaat-niet`; met een script dat bestaat, of een pnpm-commando zoals `pnpm install`,
-  niets; een niet-bestaand pad tussen backticks in die bestanden geeft geen `:pad:`-overtreding uit deze regel (de eigen
-  padregel van `docs/framework.md`, regel 9 van `check-docs`, blijft). Toets:
+- **vereiste-checks/AC-1** — Given `scripts/kit/gates.mjs`, then the list `check` of `vereisteChecks` equals
+  `requiredChecks` in `.claude/decisions.json`, in the same order; every non-null `lokaal` starts with `pnpm <script>` and
+  that script is in `package.json`; `gate:fast` has an `alleenCi` that names `pnpm build` and `kooi.mjs --proef` and
+  `check:new-resource` one that names `kooi.mjs --proef`, and `.github/workflows/ci.yml` runs both steps in the jobs
+  `gate-fast-part` (`pnpm build` in the part `checks`) and, for the cage trial run, also in the job of `check:new-resource`. A required check that is missing or extra makes the
+  test fail. Test: `test/rails/vereiste-checks.test.ts`
+- **vereiste-checks/AC-2** — Given `node scripts/kit/feiten.mjs gates`, then after the gates there is for every required check
+  exactly one line in the shape from Reuse and UX: with a local command `lokaal: <commando>`, without one `alleen CI` and
+  `pnpm pr:verify <nr>`; the line of `gate:fast` names `pnpm build`. With `--json` the output is one array: the gate rows
+  unchanged, then per required check a row with exactly `soort: 'vereist'`, `check`, `lokaal`, `alleenCi` and
+  `bewijs`. Test: `test/rails/vereiste-checks.test.ts`
+- **vereiste-checks/AC-3** — Given `docs/dod.md`, then the first item under "Always" says that you run locally the required
+  checks with a local command, refers to `node scripts/kit/feiten.mjs gates` and says that a check
+  that runs only in CI is proven with `pnpm pr:verify <nr>` on the head SHA; the sentence "Voer elke vereiste check uit die
+  al bestaat" is no longer there. The rest of the item (passing result, approval of the owner, the exception for a
+  check with an open roadmap item, the rule about `docs/roadmap.md`) stays. Test: `test/rails/vereiste-checks.test.ts`
+- **vereiste-checks/AC-4** — Given a temporary repo with `pnpm bestaat-niet` between backticks in `docs/framework.md`,
+  `docs/dod.md`, `docs/gouden-pad.md` or `docs/operations/recepten.md`, when `docsViolations` runs, then per file a
+  violation `docs:<bestand>:script:bestaat-niet`; with a script that exists, or a pnpm command such as `pnpm install`,
+  nothing; a non-existent path between backticks in those files gives no `:pad:` violation from this rule (the own
+  path rule of `docs/framework.md`, rule 9 of `check-docs`, stays). Test:
   `test/rails/check-docs-scripts.test.ts`
-- **vereiste-checks/AC-5** — Gegeven `docs/framework.md`, dan noemt R-CI-01 de runner `ubuntu-26.04`, en elke `runs-on:` in
-  `.github/workflows/*.yml` is precies die runner. Toets: `test/scripts/github-ruleset.test.ts`
+- **vereiste-checks/AC-5** — Given `docs/framework.md`, then R-CI-01 names the runner `ubuntu-26.04`, and every `runs-on:` in
+  `.github/workflows/*.yml` is exactly that runner. Test: `test/scripts/github-ruleset.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behavior | Error code |
 |---|---|---|
-| Nieuwe vereiste check in `decisions.json` zonder registerrij | test rood (AC-1) | n.v.t. |
-| Script hernoemd, framework noemt de oude naam | `pnpm ratchet` rood (AC-4) | n.v.t. |
-| `pnpm build` rood in CI, lokaal `gate:fast` groen | verwacht (B5); `feiten.mjs gates` noemt het, bewijs via `pr:verify` | n.v.t. |
-| Workflow naar een nieuwe runner zonder R-CI-01 | test rood (AC-5) | n.v.t. |
+| New required check in `decisions.json` without a registry row | test red (AC-1) | n/a |
+| Script renamed, framework names the old name | `pnpm ratchet` red (AC-4) | n/a |
+| `pnpm build` red in CI, local `gate:fast` green | expected (B5); `feiten.mjs gates` names it, evidence via `pr:verify` | n/a |
+| Workflow to a new runner without R-CI-01 | test red (AC-5) | n/a |
 
-## Raakt ook
+## Also affects
 
-`scripts/kit/gates.mjs` (export, kopcommentaar: de zin "check-docs neemt dat over" klopt niet en vervalt, en het
-`bewaakt`-veld van `ratchet` noemt de scriptnamen in framework, dod, gouden pad en `docs/operations/`),
-`docs/framework.md` R-ROLE-10 (noemt het vervallen script als `rolhek:overnemen` zonder `pnpm`-vorm, anders is de uitgebreide
-check meteen rood; het enige geval vandaag) en R-CI-04 (pre-push draait `gate:fast` zoals CI, zonder de alleen-CI-stappen
-uit `feiten.mjs gates`),
-`scripts/kit/feiten-secties.mjs`, `scripts/kit/check-docs.mjs` (bereik en kopcommentaar), `docs/dod.md`, `docs/framework.md`
-R-CI-01, een changelogfragment. `.github/workflows/ci.yml` (het AppArmor-commentaar noemt 24.04) blijft: `.github/` is een
-eigenaarpad met `altijdVragen`; dat commentaar beschrijft een eigenschap van Ubuntu, geen runnerkeuze. `check:secdef`,
-`test:db`, `test/security/resources.ts` en permissietests: n.v.t.
+`scripts/kit/gates.mjs` (export, header comment: the sentence "check-docs neemt dat over" is wrong and is dropped, and the
+`bewaakt` field of `ratchet` names the script names in framework, dod, golden path and `docs/operations/`),
+`docs/framework.md` R-ROLE-10 (names the dropped script as `rolhek:overnemen` without the `pnpm` form, otherwise the extended
+check is red at once; the only case today) and R-CI-04 (pre-push runs `gate:fast` as CI does, without the CI-only steps
+from `feiten.mjs gates`),
+`scripts/kit/feiten-secties.mjs`, `scripts/kit/check-docs.mjs` (reach and header comment), `docs/dod.md`, `docs/framework.md`
+R-CI-01, a changelog fragment. `.github/workflows/ci.yml` (the AppArmor comment names 24.04) stays: `.github/` is an
+owner path with `altijdVragen`; that comment describes a property of Ubuntu, not a runner choice. `check:secdef`,
+`test:db`, `test/security/resources.ts` and permission tests: n/a.
 
-## Buiten scope
+## Out of scope
 
-`pnpm build` in `gate:fast` (besluit B5: nee). De padregel van `identifierViolations` uitbreiden naar de docs (veel
-voorbeeldpaden in proza). `bestand:regel`-verwijzingen en verboden formuleringen (meta-gate uit de review, ander pakket).
+`pnpm build` in `gate:fast` (decision B5: no). Extending the path rule of `identifierViolations` to the docs (many
+example paths in prose). `bestand:regel` references and forbidden phrasings (meta gate from the review, other package).
 
-## Testplan
+## Test plan
 
-`test/rails/vereiste-checks.test.ts` leest `gates.mjs`, `decisions.json`, `ci.yml`, `docs/dod.md` en draait
-`feiten.mjs gates` (tekst en `--json`). `test/rails/check-docs-scripts.test.ts`: een tijdelijke repo per bronbestand, zoals de
-bestaande check-docs-tests. `test/scripts/github-ruleset.test.ts` krijgt de runnertoets. De tester schrijft ze eerst.
+`test/rails/vereiste-checks.test.ts` reads `gates.mjs`, `decisions.json`, `ci.yml`, `docs/dod.md` and runs
+`feiten.mjs gates` (text and `--json`). `test/rails/check-docs-scripts.test.ts`: a temporary repo per source file, like the
+existing check-docs tests. `test/scripts/github-ruleset.test.ts` gets the runner test. The tester writes them first.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — `pnpm build` blijft alleen in CI; register en `feiten.mjs gates` noemen dat (eigenaar 2026-12-01,
+- **OV-1 ✅ decided** — `pnpm build` stays only in CI; the registry and `feiten.mjs gates` name that (owner 2026-12-01,
   B5).

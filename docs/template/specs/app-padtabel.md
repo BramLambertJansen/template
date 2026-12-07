@@ -9,7 +9,7 @@ namespace: app-padtabel
 
 Een app beschermt eigen paden in `.claude/gates.app.json`, een bestand van de app dat de padtabel van de template aanvult zonder `.claude/gates.json` te wijzigen, zodat een template-update geen conflict in de padtabel geeft en geen app-rij een templatepad losser maakt.
 
-**Toets aan framework §1.** Aanleiding: de volgorde die de eigenaar op 2026-11-15 goedkeurde ("prima volgorde - ga door"), stap 1 "app-configuratie naast templateconfiguratie", en de regel "Buiten scope" van spec [template-update](template-update.md). Geen nieuwe dependency. Deel 1 van die stap, de template-repo uit de configuratie, staat in spec `template-repo` (aparte PR); de twee zijn onafhankelijk.
+**Toets aan framework §1.** Aanleiding: de volgorde die de eigenaar op 2026-11-15 goedkeurde ("prima volgorde - ga door"), stap 1 "app-configuratie naast templateconfiguratie", en de regel "Out of scope" van spec [template-update](template-update.md). Geen nieuwe dependency. Deel 1 van die stap, de template-repo uit de configuratie, staat in spec `template-repo` (aparte PR); de twee zijn onafhankelijk.
 
 ## Rollen en wie wat ziet
 

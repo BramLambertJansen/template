@@ -1,85 +1,85 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: veilige-runtime-logging
 ---
 
-# Veilige logging tijdens requests en achtergrondtaken
+# Safe logging during requests and background jobs
 
-## Doel
+## Goal
 
-Een mislukte logaanroep verandert de uitkomst van een request of achtergrondtaak niet. Twee eigen waarschuwingen rond
-authenticatie en e-mailwijziging loggen voortaan alleen gecontroleerde velden.
+A failed log call does not change the outcome of a request or background job. Two own warnings around
+authentication and email change from now on log only checked fields.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Beheerders zien dezelfde request- en taakvelden als voorheen. De API behoudt haar statuscodes, foutcodes en antwoorden.
-Een waarschuwing over de auth-pool of bezorging bevat enkel het vaste label, de foutklasse en eventueel een veilige code.
+Administrators see the same request and job fields as before. The API keeps its status codes, error codes and responses.
+A warning about the auth pool or delivery contains only the fixed label, the error class and, if any, a safe code.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen tabel of migratie; alleen logaanroepen in de API.
+n/a — no table or migration; only log calls in the API.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen nieuwe API-route of foutcode; statuscodes, foutcodes en antwoorden blijven gelijk (zie Rollen en
-wie wat ziet).
+n/a — no new API route or error code; status codes, error codes and responses stay the same (see Roles and
+who sees what).
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst; de bezorging aan het oude e-mailadres blijft ongewijzigd, alleen de logaanroep
-eromheen verandert (AC-4).
+n/a — no external service; the delivery to the old email address stays unchanged, only the log call
+around it changes (AC-4).
 
-## Kopieer de vorm van
+## Copy the shape of
 
-n.v.t. — geen nieuwe resource; de bestaande filter `src/core/api/http/safe-error-log.ts` wordt hergebruikt (zie
-Hergebruik en UX).
+n/a — no new resource; the existing filter `src/core/api/http/safe-error-log.ts` is reused (see
+Reuse and UX).
 
-## Hergebruik en UX
+## Reuse and UX
 
-`src/core/api/http/safe-error-log.ts:59` filtert onverwachte fouten. Gebruik die filter ook voor de twee bestaande
-waarschuwingen. De foutregel van een taak blijft JSON en behoudt de SQLSTATE voor een gewone of verpakte databasefout.
+`src/core/api/http/safe-error-log.ts:59` filters unexpected errors. Use that filter for the two existing
+warnings as well. The error line of a job stays JSON and keeps the SQLSTATE for a plain or wrapped database error.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **veilige-runtime-logging/AC-1** — Als de requestlogschrijver synchroon gooit of een afgewezen promise teruggeeft,
-  levert de middleware de bestaande succes- of foutrespons met dezelfde status, body en request-ID. De middleware wacht
-  niet op een promise van de logger, laat geen onafgevangen afwijzing achter en verandert de velden van de logregel niet.
-  Toets: `src/core/api/obs/request-log-failure.test.ts`
-- **veilige-runtime-logging/AC-2** — Als de taaklogschrijver synchroon gooit of een afgewezen promise teruggeeft, gaat
-  `startJobs` bij het volgende interval verder en slaagt `stop()`. `runJobsOnce` rondt af. De runner wacht niet op een
-  promise van de logger en laat geen onafgevangen afwijzing achter. Ongeldige foutmetadata kan de lus evenmin beëindigen.
-  Bij leesbare metadata blijft `DatabaseError:<SQLSTATE>` zichtbaar, ook bij een verpakte databasefout, zonder foutmelding
-  of vrije tekst in de foutklasse. Toets: `src/core/api/jobs/runner-log-failure.test.ts`
-- **veilige-runtime-logging/AC-3** — De waarschuwing bij een weggevallen idle auth-verbinding geeft alleen het vaste label,
-  de foutklasse en eventueel een veilige code. Een synchrone fout of afgewezen promise van de logschrijver leidt niet
-  tot een fout uit de poollistener of een onafgevangen afwijzing.
-  Toets: `src/core/api/auth/runtime-warning-log.test.ts`
-- **veilige-runtime-logging/AC-4** — Gooit de bezorging aan het oude e-mailadres synchroon of wordt haar promise afgewezen
-  nadat de wijziging is bevestigd, dan blijft de bevestiging geslaagd. De waarschuwing bevat alleen het vaste label, de
-  foutklasse en eventueel een veilige code. Een synchrone fout of afgewezen promise van de logschrijver verandert die
-  uitkomst niet en laat geen onafgevangen afwijzing achter. De bevestiging wacht niet op een promise van de logschrijver.
-  Toets: `src/core/api/auth/runtime-warning-log.test.ts`
+- **veilige-runtime-logging/AC-1** — If the request log writer throws synchronously or returns a rejected promise,
+  the middleware delivers the existing success or error response with the same status, body and request ID. The middleware
+  does not wait for a promise of the logger, leaves no unhandled rejection behind and does not change the fields of the log line.
+  Test: `src/core/api/obs/request-log-failure.test.ts`
+- **veilige-runtime-logging/AC-2** — If the job log writer throws synchronously or returns a rejected promise,
+  `startJobs` continues at the next interval and `stop()` succeeds. `runJobsOnce` completes. The runner does not wait for a
+  promise of the logger and leaves no unhandled rejection behind. Invalid error metadata cannot end the loop either.
+  With readable metadata `DatabaseError:<SQLSTATE>` stays visible, also for a wrapped database error, without an error message
+  or free text in the error class. Test: `src/core/api/jobs/runner-log-failure.test.ts`
+- **veilige-runtime-logging/AC-3** — The warning on a dropped idle auth connection gives only the fixed label,
+  the error class and, if any, a safe code. A synchronous error or rejected promise of the log writer does not lead
+  to an error from the pool listener or an unhandled rejection.
+  Test: `src/core/api/auth/runtime-warning-log.test.ts`
+- **veilige-runtime-logging/AC-4** — If the delivery to the old email address throws synchronously or its promise is rejected
+  after the change has been confirmed, the confirmation stays successful. The warning contains only the fixed label, the
+  error class and, if any, a safe code. A synchronous error or rejected promise of the log writer does not change that
+  outcome and leaves no unhandled rejection behind. The confirmation does not wait for a promise of the log writer.
+  Test: `src/core/api/auth/runtime-warning-log.test.ts`
 
-## Randgevallen
+## Edge cases
 
-n.v.t. — de randgevallen (synchrone fout, afgewezen promise, ongeldige foutmetadata, verpakte databasefout) staan
-per AC in de acceptatiecriteria.
+n/a — the edge cases (synchronous error, rejected promise, invalid error metadata, wrapped database error) are
+per AC in the acceptance criteria.
 
-## Raakt ook
+## Also affects
 
-De logaanroepen in `src/core/api/obs/request-log.ts:58`, `src/core/api/jobs/runner.ts:44`, `src/core/api/auth/auth.ts:34`
-en `src/core/api/auth/profile.ts:156`. De laatste twee zijn kritieke paden. De waarschuwing gebruikt de bestaande filter.
+The log calls in `src/core/api/obs/request-log.ts:58`, `src/core/api/jobs/runner.ts:44`, `src/core/api/auth/auth.ts:34`
+and `src/core/api/auth/profile.ts:156`. The last two are critical paths. The warning uses the existing filter.
 
-## Buiten scope
+## Out of scope
 
-n.v.t. — de spec raakt alleen de vier logaanroepen onder Raakt ook; de velden van de logregels blijven gelijk
+n/a — the spec touches only the four log calls under Also affects; the fields of the log lines stay the same
 (AC-1).
 
-## Testplan
+## Test plan
 
-Unit-tests injecteren log- en bezorgfouten en gebruiken nagebootste timers voor de taaklus. De bestaande server- en
-auth-tests blijven gelden. Volg de bestaande CI voor de echte stack.
+Unit tests inject log and delivery errors and use mocked timers for the job loop. The existing server and
+auth tests keep applying. Follow the existing CI for the real stack.
 
-## Open vragen
+## Open questions
 
-Geen.
+None.
