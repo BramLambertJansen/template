@@ -561,5 +561,93 @@
       "old": ["echo \"niet gesloten", "# een opmerking over de stap", "exit 0"],
       "new": ["echo \"niet gesloten", "# a remark about the step", "exit 0"]
     }
+  ],
+  "pins": [
+    {
+      "ac": "AC-2",
+      "name": "a changed variable inside nested quotes of a command substitution",
+      "file": "scripts/pin.sh",
+      "old": ["x=\"$(printf \"%s #%d\" \"$n\")\""],
+      "new": ["x=\"$(printf \"%s #%d\" \"$m\")\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a comment after a command substitution with nested quotes, translated",
+      "file": "scripts/pin.sh",
+      "green": true,
+      "old": ["x=\"$(git rev-parse \"$a\")\" # de commit van de basis"],
+      "new": ["x=\"$(git rev-parse \"$a\")\" # the commit of the base"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed body line of a `<<\\EOF` here-document",
+      "file": "scripts/pin.sh",
+      "old": ["cat <<\\EOF", "a # b", "EOF"],
+      "new": ["cat <<\\EOF", "a # c", "EOF"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` in a quoted scalar after a `!!str` tag",
+      "file": "pin.yml",
+      "old": ["k: !!str \"a # b\""],
+      "new": ["k: !!str \"a # c\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` in a quoted scalar after an anchor",
+      "file": "pin.yml",
+      "old": ["k: &x \"a # b\""],
+      "new": ["k: &x \"a # c\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed block scalar line after a plain scalar with an apostrophe",
+      "file": "pin.yml",
+      "old": ["n: rock 'n roll", "b: |", "  # x"],
+      "new": ["n: rock 'n roll", "b: |", "  # y"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed indented `#` line in .gitignore (only column 0 is a comment)",
+      "file": ".gitignore",
+      "old": ["dist/", "  #a"],
+      "new": ["dist/", "  #b"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `# check=` directive at the top of a Dockerfile",
+      "file": "db/docker/Dockerfile",
+      "prefix": "directive changed: ",
+      "old": ["# check=skip=all", "FROM x"],
+      "new": ["# check=skip=JSONArgsRecommended", "FROM x"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed body line of a `COPY <<EOF` here-document",
+      "file": "db/docker/Dockerfile",
+      "old": ["FROM x", "COPY <<EOF /a", "# x", "EOF"],
+      "new": ["FROM x", "COPY <<EOF /a", "# y", "EOF"]
+    },
+    {
+      "ac": "AC-29",
+      "name": "a changed `<!--` inside an attribute value",
+      "file": "src/web/pin.html",
+      "old": ["<a title=\"<!-- x -->\">y</a>"],
+      "new": ["<a title=\"<!-- z -->\">y</a>"]
+    },
+    {
+      "ac": "AC-29",
+      "name": "a changed `<!--` inside a `<textarea>`",
+      "file": "src/web/pin.html",
+      "old": ["<textarea><!-- x --></textarea>"],
+      "new": ["<textarea><!-- z --></textarea>"]
+    },
+    {
+      "ac": "AC-1",
+      "name": "trailing spaces dropped inside a multi-line string",
+      "file": "db/tests/pin.sql",
+      "old": ["select 'a  ", "b';"],
+      "new": ["select 'a", "b';"]
+    }
   ]
 }

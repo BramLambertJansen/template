@@ -41,9 +41,14 @@ interface FailClosed {
   old: string[];
   new: string[];
 }
+interface Pin extends FailClosed {
+  green?: boolean;
+  prefix?: string;
+}
 interface Fixture {
   samples: Sample[];
   failClosed: FailClosed[];
+  pins: Pin[];
 }
 const f = unsafeCast<Fixture>(fixture('comments-files.json'), 'fixture file shape is fixed');
 const TRAILER = 'Invariance: comments: translate the comments';
@@ -101,6 +106,23 @@ function compareCases(ac: string): void {
       differences?.some((line) => line.startsWith('tokens: ')),
       `differences: ${shown}`,
     ).toBe(true);
+  });
+
+  // Pinning cases for false greens the review found (M1 to M7).
+  test.each(f.pins.filter((pin) => pin.ac === ac))(`english-conversion-comments/${ac}: $name (pin)`, async (pin) => {
+    const mod = await loadFileChecks();
+    const differences = mod.fileCommentCompare(text(pin.old), text(pin.new), { file: pin.file });
+    if (pin.green === true) {
+      expect(differences).toEqual([]);
+      return;
+    }
+    const shown = JSON.stringify(differences);
+    expect(differences?.length ?? 0, `differences: ${shown}`).toBeGreaterThan(0);
+    if (pin.prefix !== undefined)
+      expect(
+        differences?.some((line) => line.startsWith(pin.prefix ?? '')),
+        `differences: ${shown}`,
+      ).toBe(true);
   });
 }
 
