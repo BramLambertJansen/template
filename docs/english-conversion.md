@@ -248,7 +248,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel G: specs `app-thema.md` to `ci-log.md`.
 - [ ] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md`.
 - [ ] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
-- [ ] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md`.
+- [x] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md` (`test/docs/english-docs-specs-j.test.ts`).
 - [ ] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md`.
 - [ ] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
 - [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
