@@ -76,31 +76,34 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
   plek` staat het veld `onderbouwing` (textarea, label `Onderbouwing`, niet verplicht) met de beschrijving uit "Hergebruik en
   UX". De tests van leerlus/AC-1 en AC-2 (`VELDEN`, "precies de zeven velden") gaan naar acht velden; de waarborg blijft: elk
   ander extra veld laat de test falen, en de beschrijving van `onderbouwing` sluit appcode, appdata en geheimen uit.
+  Toets: `test/rails/leerpunt-sjabloon.test.ts`
 - **leerlus-herzien/AC-2** — Bij plek `Schrappen of vereenvoudigen` geeft `toetsBody` per ontbrekend of leeg deel een fout
   `onderbouwing ontbreekt: <deel>` voor de delen `Meting`, `Overname` en `Terugval` (in die volgorde). Een deel telt als
   aanwezig als een regel in het veld begint met `<deel>:` (hoofdletters gelijk, eventueel na `- ` of `**`) en daarna niet leeg
   is. De volgordetoets van `toetsBody` geldt ook voor dit veld als het er staat. Bij een andere plek mag het veld ontbreken, leeg zijn of `_No response_` bevatten. Tabeltest: alle drie aanwezig (geen
   fout), elk deel apart weg, veld leeg, andere plek met leeg veld (geen fout).
+  Toets: `test/scripts/leerlus-herzien.test.ts`
 - **leerlus-herzien/AC-3** — `leesLeerpuntSectie` leest `bewijs meting: <tekst>` als meting. `regelFout` geeft bij
   `trede Schrappen of vereenvoudigen` alleen null als het bewijs een meting is van de vorm `<voor> → <na> (<bron>)` (ook
   `->`), waarbij `<voor>` en `<na>` elk met een cijfer beginnen en `<bron>` niet leeg is; `onbekend`, een testpad of
   `geen test:` bij deze trede is rood, en een meting bij een andere trede ook. De voorbereidende stap van de job haalt naast
   de labels ook de body van elk gesloten leerpunt op; staat in `Voorstel voor de plek` van het issue niet
   `Schrappen of vereenvoudigen`, dan is een regel met deze trede rood (`#<nr>: het issue heeft een andere plek`). De job draait
-  bij een meting geen test. Tabeltest per geval.
+  bij een meting geen test. Tabeltest per geval. Toets: `test/scripts/leerlus-herzien.test.ts`
 - **leerlus-herzien/AC-4** — Een regel met `bewijs meting:` geeft agent-merge `nee` met reden `leerpunt zonder test`, in de
   diff-guard en in `pr-merge.mjs` bij het mergen (dezelfde parser, zoals leerlus-bewijs AC-4); `bewijsPlan` zet dan ook
   `zonderTest`. Vervallen voor de diff-guard en het mergescript door ADR 0089 punt 5 (ADR 0078 Herzien #696): de eigenaar
   merget volgens afspraak. Het veld `zonderTest` is daarna geschrapt (leerpunt #737): niets buiten de tests las het nog.
+  Toets: `test/scripts/leerlus-herzien.test.ts`
 - **leerlus-herzien/AC-5** — `sluitOordeel` telt een gemergde PR met een regel `bewijs meting:` voor dat nummer als bewijs
-  (al waar op de basis; regressietest).
+  (al waar op de basis; regressietest). Toets: `test/scripts/leerlus-herzien.test.ts`
 - **leerlus-herzien/AC-6** — De skill `opleveren` stap 8 krijgt het signaal uit ADR 0081 punt 4 als eigen zin na de
   signaalmomenten (stap, check, hook of instructie die merkbaar tijd, rondes of tokens kostte zonder iets te vangen, of code
   die bij gelijk gedrag veel korter of sneller kan); in het CLI-blok noemt `### Voorstel voor de plek` ook
   `Schrappen of vereenvoudigen` en volgt `### Onderbouwing` direct daarna; de regelvorm `bewijs meting:` staat bij de sectie
   `## Leerpunt`. `.github/pull_request_template.md` houdt de bestaande regel en krijgt de regelvorm uit "Hergebruik en UX"
   als extra regel. `.claude/agents/reviewer.md` noemt dat de reviewer zo'n stuk mag melden met plek "Schrappen of vereenvoudigen".
-  `AGENTS.md` en `CLAUDE.md` groeien niet.
+  `AGENTS.md` en `CLAUDE.md` groeien niet. Toets: `test/rails/leerlus-herzien.test.ts`
 
 ## Randgevallen
 

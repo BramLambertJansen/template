@@ -60,11 +60,12 @@ Zo toetst `gate:fast` een installatie die buiten de werkmap wil schrijven. Zonde
   aanroeper. Toets: `test/scripts/kooi.test.ts`
 - **kooi/AC-2** — Werkmap. De kooi weigert, vóór het starten, een werkmap die na `realpath` geen echte submap is van
   `os.tmpdir()` (dus niet die map zelf), of die de root van de repository, de thuismap of `/` is of bevat.
+  Toets: `test/scripts/kooi.test.ts`
 - **kooi/AC-3** — Dicht vallen. Zonder `bwrap` op het pad, of als bubblewrap niet start, gooit `inKooi` een fout met de
   melding uit Hergebruik en draait het commando niet. Vóór het eerste commando per proces draait een proef: schrijven binnen
   een proefwerkmap lukt, en schrijven naar `/usr/.kooi-proef` faalt met `Read-only file system` (niet alleen met een
   rechtenfout, die ook zonder kooi zou komen). Faalt de proef, dan draait geen enkel commando in dat proces; een bestand dat
-  een mislukte proef toch maakte, ruimt de kooi buiten de kooi op.
+  een mislukte proef toch maakte, ruimt de kooi buiten de kooi op. Toets: `test/scripts/kooi.test.ts`
 - **kooi/AC-4** — Bewijs dat de kooi afschermt, als test in `gate:fast` zonder verwijdercommando's. Kanariebestanden staan
   buiten de werkmap: in de tijdelijke map van de test, in de repository en in de thuismap van de aanroeper. Vanuit de kooi
   proberen afkappen (`: >`) en hernoemen (`mv`) via een absoluut pad, via `../`, via `cd /`, via `$HOME` van de aanroeper en via
@@ -73,22 +74,23 @@ Zo toetst `gate:fast` een installatie die buiten de werkmap wil schrijven. Zonde
   de thuismap) is in de kooi onzichtbaar. Verder: schrijven naar `/proc/sys/kernel/core_pattern`, `/proc/sys/vm/drop_caches` en onder `/sys` faalt, ook als root; een netwerkverbinding
   faalt; verbinden met een socketbestand dat de test onder `/run` of de thuismap opent, faalt; een bestand in de thuismap van de
   aanroeper is niet leesbaar; `CapEff` en `CapBnd` in `/proc/self/status` zijn 0, voor elke uid; een `sleep 600` stopt bij de
-  timeout, met zijn kindprocessen.
+  timeout, met zijn kindprocessen. Toets: `test/scripts/kooi.test.ts`
 - **kooi/AC-5** — Lintregel, met hetzelfde bereik als `CODE` in `eslint.config.js` plus `deploy/` en `*.mjs` in de root,
   behalve `scripts/kit/kooi.mjs`. ESLint weigert: `spawn`, `spawnSync`, `execFile` of `execFileSync`, ook als member-aanroep
   (`cp.spawnSync`), met als eerste argument een letterlijke `bash`, `sh`, `zsh`, `dash` of `ksh` (ook met pad, zoals
   `/bin/sh`) en ergens in de argumentenlijst een optie met `c` (`-c`, `-ec`, `-eu -c`); een eigenschap `shell` met een andere
   waarde dan een letterlijke `false` in elke aanroep van die vier functies; en `exec` of `execSync` uit `child_process` of
   `node:child_process`, via `import`, `import()` of `require`. De melding noemt `inKooi`. Geen uitzonderingslijst en geen
-  onderdrukking (R-CODE-04).
+  onderdrukking (R-CODE-04). Toets: `test/rails/eslint.test.ts`
 - **kooi/AC-6** — Bestaande gevallen. `sh()` in `test/hooks/rolhek-effect.test.ts` (vervallen) (verwijderd met de effectcheck, ADR 0091), het `sh -c`-fragment uit `compose.yaml`
   in `test/scripts/runner-trusted-base.test.ts` en het `bash -eu -c`-fragment uit `ci.yml` in `test/rails/ci-scan.test.ts`
   draaien via `inKooi`, met dezelfde verwachtingen. `test/hooks/statusregel.test.ts` zoekt `git` op `PATH` zonder shell. Het
-  aantal testgevallen verandert niet.
+  aantal testgevallen verandert niet. Toets: `test/rails/kooi-voorwaarde.test.ts`
 - **kooi/AC-7** — Overal aanwezig. `scripts/doctor.sh` draait de proef van AC-3 (`node scripts/kit/kooi.mjs --proef`) in
   plaats van alleen `bwrap … true`. De job `gate:fast` in `.github/workflows/ci.yml` installeert altijd `bubblewrap` en laadt
   een AppArmor-profiel dat alleen `/usr/bin/bwrap` een user-namespace geeft, vóór `pnpm gate:fast`; de eigenaar pusht die
   workflowwijziging. `docs/ENVIRONMENT.md` noemt bubblewrap als vereiste voor `gate:fast`.
+  Toets: `test/rails/kooi-gate-fast.test.ts`
 - **kooi/AC-8** — Vervallen door ADR 0100 (procesbewijs is geen acceptatiecriterium). Was: Regels. Het regelboek krijgt in §11 **R-TOOL-03**: een commando dat buiten zijn werkmap kan verwijderen of
   overschrijven en dat niet letterlijk voor dit moment is geschreven (een corpusrij, een fragment uit een bestand, gegenereerd),
   of een destructief experiment, draait alleen via de kooi (`inKooi` of `node scripts/kit/kooi.mjs`); een werkmap als

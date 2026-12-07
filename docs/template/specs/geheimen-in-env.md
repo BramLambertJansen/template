@@ -76,6 +76,10 @@ of `secret(): patroon met vlag g of y`.
 zonder patronen. `AUTH_SECRET` blijft daarmee gelijk: `z.string().min(1)` overal, type `string`, dezelfde twee meldingen buiten `local`
 en `test`.
 
+## Koppeling
+
+n.v.t. — geen externe dienst; de spec levert het schema voor het geheim van een koppeling, geen aanroep naar een partner.
+
 ## Kopieer de vorm van
 
 - `src/core/api/env.ts` — `superRefine` met `ctx.addIssue({ code: 'custom', … })`, `describe()` voor de melding.
@@ -90,27 +94,30 @@ n.v.t. — geen scherm; de opstartmelding volgt het bestaande formaat van `readE
 Fixtures via `vi.stubEnv` en `readEnv((ctx) => z.object({ PARTNER_API_KEY: secret(ctx, opties) }))`; `geldig` is `'ab12'.repeat(10)`.
 
 - **geheimen-in-env/AC-1** — Gegeven `PARTNER_API_KEY` ontbreekt of is leeg, dan faalt `readEnv` in elk van de vier omgevingen met precies één
-  melding, `PARTNER_API_KEY: verplicht`.
+  melding, `PARTNER_API_KEY: verplicht`. Toets: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-2** — Gegeven `'ab12'.repeat(7)` (28 bytes), dan faalt `readEnv` in `staging` en `production` met
   `PARTNER_API_KEY: korter dan 32 bytes` en slaagt het in `local` en `test`. Met `minBytes: 64` faalt `geldig` (40 bytes) in `staging` met
-  `korter dan 64 bytes`.
+  `korter dan 64 bytes`. Toets: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-3** — Gegeven `geldig + '-Demo'`, dan faalt `readEnv` in `staging` en `production` met `bevat een demo-waarde`
-  en slaagt het in `local` en `test`.
+  en slaagt het in `local` en `test`. Toets: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-4** — Gegeven `livePattern: /^partner_live_/` en `'partner_live_' + geldig`, dan faalt `readEnv` in `local`, `test`
   en `staging` met `live-sleutel buiten production` en slaagt het in `production`.
+  Toets: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-5** — Gegeven `testPattern: /^partner_test_/` en `'partner_test_' + geldig`, dan faalt `readEnv` in `production`
-  met `testsleutel in production` en slaagt het in de andere drie.
+  met `testsleutel in production` en slaagt het in de andere drie. Toets: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-6** — Gegeven één waarde die tegelijk te kort is, `demo` bevat en op `livePattern` past, in `staging`, dan noemt
   de melding de drie regels, bevat de melding geen deelreeks van vier of meer tekens uit de waarde en is `error.cause` `undefined`.
+  Toets: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-7** — Gegeven een geldige waarde `k`, dan geeft `k.reveal()` haar terug; `String(k)`, `` `${k}` ``,
   `JSON.stringify({ k })` en `util.inspect(k)` bevatten alleen `[geheim]`; `{ ...k }` is gelijk aan `{}`; `structuredClone(k)` bevat de
-  waarde niet.
+  waarde niet. Toets: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-8** — Gegeven `minBytes: 16`, `minBytes: 32.5` of een patroon `/x/g`, dan faalt `readEnv` met de
-  configuratiefout, ook in `local`.
+  configuratiefout, ook in `local`. Toets: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-9** — Gegeven een ontbrekende of onbekende `APP_ENV` en een schemafunctie, dan faalt `readEnv` met `APP_ENV` in de
-  melding en wordt de functie niet aangeroepen.
+  melding en wordt de functie niet aangeroepen. Toets: `src/core/api/env-credentials.test.ts`
 - **geheimen-in-env/AC-10** — De bestaande tests in `src/core/api/env-schema.test.ts` en `src/core/api/env.test.ts` blijven ongewijzigd
   groen, ook de `readEnv`-tests met een gewoon schema en de `AUTH_SECRET`-meldingen.
+  Toets: `src/core/api/env-credentials.test.ts`
 
 ## Randgevallen
 

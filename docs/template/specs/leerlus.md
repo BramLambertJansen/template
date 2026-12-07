@@ -90,9 +90,11 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt de bestaande vo
   `ladder`, `template_sha` en `eerder` met de labels uit "Hergebruik en UX"; alle behalve `eerder` zijn verplicht; `soort` heeft
   exact de negen opties en `ladder` de zes, in die volgorde; `labels` is `[leerpunt]`. Een ontbrekend, extra of hernoemd veld,
   een ontbrekende optie of een niet-verplicht verplicht veld laat de test falen.
+  Toets: `test/rails/leerpunt-sjabloon.test.ts`
 - **leerlus/AC-2** — Het sjabloon vraagt geen appdata: buiten de zeven veld-id's is er geen invoerveld, geen veld heeft het
   type voor bijlagen of logs, en de beschrijving en de uitleg van `bron` en `reproductie` sluiten appcode, appdata of geheimen
   uitdrukkelijk uit. Een extra veld (bijvoorbeeld `appnaam` of `logs`) laat de test falen.
+  Toets: `test/rails/leerpunt-sjabloon.test.ts`
 - **leerlus/AC-3** — De skill `opleveren` houdt de bestaande slotregel en heeft direct daarna de slotstap uit "Hergebruik en
   UX", met `gh issue create`, `--label leerpunt`, `template.repository` (sinds spec `agent-recepten`, zoals het rolhek) en de uitzondering voor een app-specifieke les
   (padregel, spec of ADR in `docs/specs/` of `docs/adr/`, geen issue). De koppen voor de CLI-tekst in de skill zijn gelijk aan de labels van het
@@ -103,12 +105,14 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt de bestaande vo
   Toets: `test/rails/opleveren-skill.test.ts`, `test/rails/opleveren-leerpunt-melding.test.ts`
 - **leerlus/AC-4** — `.claude/agents/reviewer.md` vraagt per blokkerende bevinding de regel `Leerpunt: ja (<soort>)` of
   `Leerpunt: nee`, met dezelfde soortenlijst als het sjabloon (de test vergelijkt).
+  Toets: `test/rails/leerpunt-sjabloon.test.ts`
 - **leerlus/AC-5** — Rolhek, hoofdsessie: `gh issue create` met `--repo`/`-R` gelijk aan `template.repository`
   (sinds spec `template-repo`, ook in een app; hoofdletterongevoelig, vorm `<owner>/<repo>`) en precies één label
   `leerpunt` geeft geen deny en geen ask. Ontbreekt `--repo`, wijst het naar een andere repo of andere vorm (URL, host), ontbreekt het label, staat er een ander label naast,
   of zet het commando `GH_REPO`/`GH_HOST`, dan is de uitslag ask met een reden.
+  Toets: `test/hooks/rolhek-leerpunt.test.ts`
 - **leerlus/AC-6** — Rolhek, elke subagent (ook een onbekende): `gh issue create` geeft deny, ook met de juiste repo en het
-  juiste label.
+  juiste label. Toets: `test/hooks/rolhek-leerpunt.test.ts`
 - **leerlus/AC-7** — Rolhek, elke subagent: `gh issue edit|close|reopen|delete|transfer|lock|unlock|pin|unpin|comment|develop`
   geeft deny, en `gh api` met een schrijvende methode naar `…/issues…` blijft deny (bestaande regel, nu ook in de tabeltest);
   `gh issue view|list|status` blijven toegestaan. Gewijzigd door ADR 0101 (spec leerlus-bewijs AC-11): voor de
@@ -116,7 +120,7 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt de bestaande vo
   hoofdsessie verandert de uitslag van deze opdrachten niet." Toets: `test/hooks/rolhek-leerpunt.test.ts`
 - **leerlus/AC-8** — `.claude/settings.json` staat de exacte vorm `gh issue create --repo <onderhoud.repository> --label leerpunt …`
   toe (geen permissieprompt); elke andere `gh issue create` valt niet onder een allow-regel. Een test leest de regel en
-  vergelijkt de repo met `onderhoud.repository`.
+  vergelijkt de repo met `onderhoud.repository`. Toets: `test/rails/leerpunt-settings.test.ts`
 - **leerlus/AC-9** — `docs/framework.md` §10 (Template updates to an app) en `docs/operations/st-09-praktijkproef.md`
   (bij ST09-08, ST09-09 en ST09-11 en in het eindrapport) noemen het label `leerpunt` als kanaal met een link naar ADR 0059;
   framework §8 (rolhektabel) noemt de nieuwe `gh issue`-regels. Het protocol zegt bij ST09-09 expliciet dat het bewijs de
@@ -125,10 +129,11 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt de bestaande vo
 - **leerlus/AC-11** — De slotstap van `opleveren` noemt alle vijf signaalmomenten (slotvraag, derde CI-ronde,
   eigenaarcorrectie, blokkerende reviewbevinding, tweede mislukte correctiepoging) met hun bron uit de tabel onder "Rollen en
   wie wat ziet" (`pnpm meting` voor CI-rondes en correcties, `Leerpunt: ja` uit het reviewerrapport). Ontbreekt een moment of
-  zijn bron, dan faalt de test.
+  zijn bron, dan faalt de test. Toets: `test/rails/opleveren-skill.test.ts`
 - **leerlus/AC-10** — `docs/operations/st-09-praktijkproef.md` vraagt in het eindrapport de drie tellingen uit de
   meetafspraak onder "Testplan" (totaal, opgepakt, herhalingen), met het commando `gh issue list --label leerpunt --state all`
   en de nulmeting 0. Ontbreekt een telling, het commando of de nulmeting, dan faalt de test.
+  Toets: `test/rails/opleveren-skill.test.ts`
 
 ## Randgevallen
 

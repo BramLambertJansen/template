@@ -26,7 +26,9 @@ N.v.t. — bestaande React Hook Form-veldfouten, geen nieuwe API of foutcode.
 ## Acceptatiecriteria
 
 - **latere-serverveldfouten/AC-1** — Een later ontvangen serverveldfout na geldige clientvalidatie focust het overzicht.
+  Toets: `src/core/web/ui/form-summary-late-errors.test.tsx`
 - **latere-serverveldfouten/AC-2** — Gewone veldcorrecties en handmatige niet-serverfouten stelen de focus niet.
+  Toets: `src/core/web/ui/form-summary-late-errors.test.tsx`
 
 ## Hergebruik en UX
 
@@ -34,6 +36,10 @@ Hergebruik FormErrorSummary, Form en Button. Titel, veldteksten en presentatie b
 Een nieuwe verzendpoging of nieuwe serverfouten geven de bestaande uitgestelde focus, na de veldfocus van RHF.
 Correcties tijdens invoer krijgen geen nieuwe automatische overzichtsfocus.
 De bestaande formulier- en focustests blijven clientfouten bij verzenden en serverfouten tijdens de normale cyclus bewaken.
+
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel en geen migratie; alleen het bestaande foutenoverzicht in de UI verandert.
 
 ## Open vragen
 

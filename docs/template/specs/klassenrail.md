@@ -86,31 +86,36 @@ precies `['rails/klassen']` of `[]`, via de bestaande `test.each`. Bestand `src/
 - **klassenrail/AC-1** — Gegeven `className` met een typografie- of kleurtoken, dan meldt de rail `rails/klassen`:
   `<div className="text-sm" />`, `<div className="text-muted-foreground" />`, `<div className="bg-primary" />`,
   `<div className="font-medium" />`, `<div className="rounded-md" />`, en gemengd `<div className="flex text-sm" />`.
+  Toets: `test/rails/eslint.test.ts`
 - **klassenrail/AC-2** — Gegeven een omzeiling binnen de string, dan meldt de rail `rails/klassen`: arbitrary value
   `<div className="w-[3px]" />`, important `<div className="!flex" />`, `<div className="dark:flex" />`, responsieve
   typografie `<div className="md:text-lg" />`, en een gestapelde prefix `<div className="md:lg:flex" />`.
+  Toets: `test/rails/eslint.test.ts`
 - **klassenrail/AC-3** — Gegeven een `className` die geen stringliteral is, dan meldt de rail `rails/klassen`, ook als de
   inhoud layout is: template literal ``<div className={`flex`} />``, `<div className={cn('flex', 'text-sm')} />`
   (met `declare const cn: (...c: string[]) => string;`), een variabele (`const c = 'flex'; <div className={c} />`),
-  en `<div className={'flex'} />`.
+  en `<div className={'flex'} />`. Toets: `test/rails/eslint.test.ts`
 - **klassenrail/AC-4** — Gegeven `className` via een spread-object, `<div {...{ className: 'flex' }} />`, dan meldt de
-  rail `rails/klassen`.
+  rail `rails/klassen`. Toets: `test/rails/eslint.test.ts`
 - **klassenrail/AC-5** — Gegeven `<div style={{}} />` in `src/web/features/x.tsx` en `<div style={{ color: 'red' }} />` in
-  `src/web/routes/x.tsx`, dan meldt de rail `rails/klassen`.
+  `src/web/routes/x.tsx`, dan meldt de rail `rails/klassen`. Toets: `test/rails/eslint.test.ts`
 - **klassenrail/AC-6** — Gegeven `<div className="text-sm" />` in `src/web/routes/x.tsx`, dan meldt de rail `rails/klassen`
-  (routes vallen ook onder de rail).
+  (routes vallen ook onder de rail). Toets: `test/rails/eslint.test.ts`
 - **klassenrail/AC-7** — Gegeven alleen layout-tokens, dan meldt de rail niets: `<div className="flex flex-col gap-4" />`,
   `<div className="max-w-sm" />`, `<div className="md:flex-row w-1/2" />`, `<span className="sr-only" />`,
   `<div className="flex min-w-0 flex-col gap-4 pb-4 -mt-2 mx-auto" />` en `<Card className="grid grid-cols-2 gap-x-6" />`.
+  Toets: `test/rails/eslint.test.ts`
 - **klassenrail/AC-8** — Gegeven dezelfde verboden klasse `<div className="text-sm" style={{}} />` in `src/web/ui/x.tsx`,
   in `src/core/web/ui/x.tsx` en in `src/web/features/x.test.tsx`, dan meldt de rail niets.
+  Toets: `test/rails/eslint.test.ts`
 - **klassenrail/AC-9** — Gegeven de huidige code, dan is `pnpm lint` groen zonder nieuwe regels in
   `eslint-suppressions.json`. Bij het schrijven van deze spec gebruikten `src/web/features` en `src/web/routes` alleen
   stringliterals met layout-tokens (o.a. `flex flex-col gap-*`, `max-w-sm`, `min-w-0`, `pb-4`, `sr-only`, `break-all`,
   `justify-center`, `items-center`, `flex-wrap`) en geen `style` of `cn()`; een schending die de bouwer toch vindt,
   lost hij op met een kitcomponent (`Text`, `Heading`, `Stack`, `Inline`) en noemt hij in de PR.
+  Toets: `test/rails/eslint-klassen.test.ts`
 - **klassenrail/AC-10** — De melding bevat letterlijk `node scripts/kit/feiten.mjs componenten` en `framework §7`;
-  `pnpm test:unit` (incl. `test/rails/eslint.test.ts`) is groen.
+  `pnpm test:unit` (incl. `test/rails/eslint.test.ts`) is groen. Toets: `test/rails/eslint-klassen.test.ts`
 
 ## Hergebruik en UX
 
@@ -133,6 +138,10 @@ Geen staten, geen zichtbare tekst in de app, geen focusvolgorde.
   (agentinstructie) en `docs/framework.md`: eigenaarakkoord via de merge.
 - Niet geraakt: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permissietests,
   `check:catalogus` — geen tabel, route, permissie of component.
+
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel en geen migratie; de rail staat in `eslint.config.js`.
 
 ## Open vragen
 

@@ -13,7 +13,7 @@ Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de
 ## Doel
 
 Eén patroon voor lijstpagina's: zoeken, filteren en sorteren staan in de search params (TanStack Router `validateSearch`), werken op het
-cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accounts`, daarna in de sjablonen van `pnpm new:resource` (roadmap stuk 3f).
+cursor-contract (`src/core/shared/cursor.ts`) en `Table`; eerst op `/admin/accounts`, daarna in de sjablonen van `pnpm new:resource` (roadmap fase 1, stuk 3f).
 
 ## Rollen en wie wat ziet
 
@@ -174,50 +174,60 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
 
 - **lijstpagina/AC-1** — Gegeven een admin op `/admin/accounts`, wanneer hij "gebruiker" typt, dan staat na 300 ms `?q=gebruiker` in de URL (zonder
   nieuwe history-stap) en toont de tabel alleen accounts met "gebruiker" in naam of e-mailadres.
+  Toets: `e2e/lijstpagina.spec.ts`
 - **lijstpagina/AC-2** — Gegeven filter Rol "Beheerder" en Status "Actief", wanneer de pagina herlaadt of de URL in een nieuw tabblad opent, dan zijn
-  dezelfde filters gekozen en dezelfde rijen zichtbaar.
+  dezelfde filters gekozen en dezelfde rijen zichtbaar. Toets: `e2e/lijstpagina.spec.ts`
 - **lijstpagina/AC-3** — Gegeven sortering "Naam A–Z" en meer dan 25 accounts, wanneer hij "Meer laden" kiest, dan volgen de rijen de sortering zonder
-  dubbele of ontbrekende rijen.
+  dubbele of ontbrekende rijen. Toets: `test/api/accounts-sort.int.test.ts`
 - **lijstpagina/AC-4** — Gegeven een gefilterde lijst, wanneer hij de Terug-knop van de browser gebruikt, dan staat het vorige filter of de vorige sortering terug.
+  Toets: `e2e/lijstpagina.spec.ts`
 - **lijstpagina/AC-5** — Gegeven een zoekopdracht zonder treffers en sortering "Naam A–Z", dan ziet hij "Geen accounts gevonden. …" en "Filters
   wissen"; na een klik bevat de URL alleen nog `sort=name-asc` en staat de volledige lijst er in die sortering.
   Toets: `e2e/lijstpagina.spec.ts`
 - **lijstpagina/AC-6** — Gegeven een URL met `?sort=onzin&rol=koning`, wanneer hij hem opent, dan ziet hij de lijst met de standaardwaarden en zonder foutmelding;
-  dezelfde waarden rechtstreeks naar `/api/accounts` geven `VALIDATION`.
+  dezelfde waarden rechtstreeks naar `/api/accounts` geven `VALIDATION`. Toets: `e2e/lijstpagina.spec.ts`
 - **lijstpagina/AC-7** — Gegeven een cursor die bij `newest` hoort, wanneer iemand hem met `sort=name-asc` naar de API stuurt, dan `VALIDATION`.
   Toets: `test/api/accounts-english-sorts.int.test.ts`
 - **lijstpagina/AC-8** — Gegeven `pnpm new:resource notities`, dan heeft de gemaakte lijst zoeken en sorteren in de search params, compileert alles en slaagt `check:new-resource`.
+  Toets: `test/rails/new-resource-lijst.test.ts`
 - **lijstpagina/AC-9** — Gegeven een naam van `MAX_NAME_LENGTH` tekens uit de slechtste tekens (U+0001, `"`, `\`, een teken van 3 UTF-8-bytes, een
   surrogaatpaar, een losse surrogaat) en een id van `MAX_ID_LENGTH` tekens, wanneer de lijst er een cursor van maakt voor `name-asc` of `name-desc`, dan
   accepteert `accountsSearch.api` die cursor weer (de reproductie uit #411 geeft dan `true`).
   Toets: `src/shared/contracts/accounts-cursor.test.ts`
 - **lijstpagina/AC-10** — Gegeven een cursor van `MAX_CURSOR_LENGTH + 1` tekens, wanneer hij naar de API gaat (`defineListSearch` of `pageQuery`),
   dan `VALIDATION`; een cursor van precies `MAX_CURSOR_LENGTH` tekens wordt op lengte niet geweigerd.
+  Toets: `src/core/shared/cursor-budget.test.ts`
 - **lijstpagina/AC-11** — Gegeven een sleutel waarvan de cursor langer dan `MAX_CURSOR_LENGTH` wordt, wanneer de server `encodeCursor` aanroept, dan
-  gooit die een `AssertionError` in plaats van de cursor terug te geven.
+  gooit die een `AssertionError` in plaats van de cursor terug te geven. Toets: `src/core/shared/cursor-budget.test.ts`
 - **lijstpagina/AC-12** — Gegeven per sleuteldeel een maximale lengte, dan is de echte lengte van `encodeCursor` voor elk slechtste teken hooguit
-  `maxCursorLength`, en bij uitsluitend U+0001 precies gelijk.
+  `maxCursorLength`, en bij uitsluitend U+0001 precies gelijk. Toets: `src/core/shared/cursor-budget.test.ts`
 - **lijstpagina/AC-13** — Gegeven een `cursorKeys`-declaratie waarvan `maxCursorLength([sort.length, ...lengtes])` groter is dan `MAX_CURSOR_LENGTH`,
   dan gooit `defineListSearch` bij definitie een `Error` die de sortering noemt; een declaratie van precies `MAX_CURSOR_LENGTH` gooit niet.
+  Toets: `src/core/shared/list-search-cursor-keys.test.ts`
 - **lijstpagina/AC-14** — Gegeven `cursorKeys` met een ontbrekende of extra sortering, dan is dat een typefout en gooit `defineListSearch` ook runtime
   een `Error`; een lengte die geen geheel getal ≥ 0 is, geeft ook een `Error`.
+  Toets: `src/core/shared/list-search-cursor-keys.test.ts`
 - **lijstpagina/AC-15** — Gegeven `search.encodeCursor(sort, parts)` met een ander aantal delen dan gedeclareerd, dan een `AssertionError`; met het
   juiste aantal is de uitkomst gelijk aan `encodeCursor([sort, ...parts])`.
+  Toets: `src/core/shared/list-search-cursor-keys.test.ts`
 - **lijstpagina/AC-16** — Gegeven `pnpm new:resource notities`, dan declareert het contract `cursorKeys` voor elke sortering en slaagt `check:new-resource`.
+  Toets: `test/rails/contract-sjabloon-cursor-keys.test.ts`
 - **lijstpagina/AC-17** — Gegeven `containsPattern`, dan geeft `abc` → `%abc%`, `50%_a\b` → `%50\%\_a\\b%`, `''` → `%%`,
   `MAX_SEARCH_LENGTH` keer `\` → een tekst van `2 * MAX_SEARCH_LENGTH + 2` tekens die met `%` begint en eindigt, met daartussen alleen `\\`-paren, en
-  `MAX_SEARCH_LENGTH` keer `a` → ongewijzigd tussen twee `%`.
+  `MAX_SEARCH_LENGTH` keer `a` → ongewijzigd tussen twee `%`. Toets: `src/core/api/route/list-query.test.ts`
 - **lijstpagina/AC-18** — In het nieuwe `test/api/accounts-search-escape.int.test.ts` maakt de test accounts aan met de namen
   "Zoek a_b", "Zoek axb", "Zoek 5%", "Zoek 5x" en "Zoek a\b". Een admin met MFA roept `GET /api/accounts` aan:
   - met `q=a_b` staat van deze vijf alleen "Zoek a_b" in `items`, precies één keer;
   - met `q=5%` alleen "Zoek 5%", precies één keer;
   - met `q=\` staat "Zoek a\b" precies één keer in `items`, en geen van de andere vier.
+  Toets: `test/api/accounts-search-escape.int.test.ts`
 - **lijstpagina/AC-19** — Gegeven `decodeListCursor` met een `defineListSearch` waarvan `cursorKeys.nieuwste` twee delen heeft:
   zonder `cursor` → `null`; met `search.encodeCursor('nieuwste', [t, id])` → `[t, id]`; met een cursor van een andere sortering, geen base64url, geen
   JSON, een sleuteldeel van het verkeerde type of een ander aantal delen → `AppError` met `code` `VALIDATION`.
+  Toets: `src/core/api/route/list-query.test.ts`
 - **lijstpagina/AC-20** — Gegeven `decodeListCursor` met `parts` van een andere lengte dan `cursorKeys[sort]`, dan een
   `AssertionError` (geen `AppError`); en gegeven een sleutelschema dat een gewone `Error` gooit, dan komt die `Error` ongewijzigd naar buiten, niet als
-  `VALIDATION`.
+  `VALIDATION`. Toets: `src/core/api/route/list-query.test.ts`
 - **lijstpagina/AC-21** — Gegeven de rail `lijstquery`, dan geeft ESLint in `src/api/routes/` met de melding uit
   "Lijstquery-helpers" een fout op één fixture per vorm.
   - Vorm 1 (bron `#core/shared/cursor.ts`):
@@ -240,7 +250,7 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
     - ``q.replaceAll('%', `\\%`)``;
     - `q.replaceAll('_', (c) => c)`.
   - Vorm 5: `function containsPattern() {}`, `const containsPattern = () => ''`, `function decodeListCursor() {}` en
-    `const decodeListCursor = () => null`.
+    `const decodeListCursor = () => null`. Toets: `test/rails/eslint.test.ts`
 
   Geen fout geven:
   - `naam.replaceAll('_', ' ')` en `slug.replace(/_/g, '-')`;
@@ -252,12 +262,13 @@ n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-p
   - de integratietests van `GET /api/accounts` (`test/api/accounts.int.test.ts`, `test/api/accounts-sort.int.test.ts`,
     `test/api/accounts-cursor-validation.int.test.ts`);
   - de unittest `src/api/routes/accounts-cursor.test.ts`, die `rejects.toEqual(new AppError('VALIDATION'))` eist.
+  Toets: `src/api/routes/accounts-list-query.test.ts`
 - **lijstpagina/AC-23** — Gegeven `pnpm new:resource notities`:
   - de gemaakte `src/api/routes/notities.ts` noemt `decodeListCursor`, `containsPattern` en `#core/api/route/list-query.ts`, en bevat de zin
     "escape `%`, `_` en `\` in `q`" niet meer (de vorm uit `scripts/kit/templates/route.ts.tmpl`, regel 14);
   - de gemaakte spec houdt de zin "In `q` worden `%`, `_` en `\` ge-escaped" en noemt daarbij `containsPattern`, en bij de cursor
     `decodeListCursor`;
-  - `check:new-resource` slaagt.
+  - `check:new-resource` slaagt. Toets: `test/rails/new-resource-lijst.test.ts`
 - **lijstpagina/AC-24** — Gegeven accounts met de ASCII-namen "<p> Bravo", "<p> Alfa" en "<p> Charlie" (`<p>` een uniek voorvoegsel per test) en een
   admin met MFA, wanneer die `GET /api/accounts` aanroept met `q=<p>` en `sort=name-asc`, dan staan ze in `items` in de volgorde Alfa, Bravo, Charlie, en met `sort=name-desc`
   in de omgekeerde volgorde; `newest` en `oldest` geven elk `200`. Met elk van de oude waarden `nieuwste`, `oudste`, `naam-az` en `naam-za` als
@@ -374,7 +385,7 @@ sleuteldeel die uit `cursorKeys` wordt afgeleid.
   en telt per `q` hoe vaak elk ervan in `items` staat, zodat een lege lijst niet kan slagen.
   AC-22 via `pnpm lint` en de bestaande integratietests, ongewijzigd. AC-23 in `test/rails/new-resource-lijst.test.ts` op de sjabloontekst, plus
   `check:new-resource`.
-- **Engelse sorteerwaarden (OV-10):** integratie (`pnpm test:db`) voor AC-7 en AC-24 in `test/api/accounts-english-sorts.int.test.ts` (nieuw):
+- **Engelse sorteerwaarden (OV-10):** integratie (`pnpm test:db`) voor AC-7 en AC-24 in `test/api/accounts-english-sorts.int.test.ts`:
   de volgorde op naam alleen met ASCII-namen (OV-3), de oude waarden en de oude cursor elk met `400` en `VALIDATION`, en `accountsSearch.web` op
   een oude waarde. De bestaande tests wijzigen alleen door de nieuwe waarden en het budget 3286, omdat deze spec het gedrag wijzigt (R-TEST-02).
 - **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-1 t/m AC-6 op `/admin/accounts` met seed-accounts; axe op 375 en 1280 px met lege lijst,

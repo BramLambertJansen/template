@@ -104,7 +104,7 @@ De zes specs staan als link `docs/specs/<naam>.md` in de skill. Geen URL.
 ### Template, gouden pad, agents
 
 - `docs/specs/_template.md` en `scripts/kit/templates/spec.md.tmpl` (OV-3): nieuwe kop direct na "Routes en foutcodes",
-  letterlijk hieronder; in `spec.md.tmpl` met de tekst "n.v.t. — geen externe dienst."
+  letterlijk hieronder; in `spec.md.tmpl` met de tekst `n.v.t. — geen externe dienst.`
 
   ```
   ## Koppeling
@@ -147,31 +147,38 @@ n.v.t. — geen scherm.
 - **koppeling-agentlaag/AC-1** — Op het lege templateregister geeft `feiten.mjs koppelingen` exit 0, de kop uit "Tekst",
   `(geen)` onder `geregistreerd:` en zes kenmerkregels (`auth`, `direction`, `cadence`, `sensitivity`, `cost`, `source`) met
   `gebouwd` en `ontbreekt` gelijk aan de catalogus; `--json` geeft dezelfde data.
+  Toets: `test/scripts/feiten-koppelingen.test.ts`
 - **koppeling-agentlaag/AC-2** — Met het fixture-register geeft `koppelingenOverzicht` per koppeling in registervolgorde de
   regel uit "Tekst" met hosts en alle zes kenmerken (lijstwaarden met `|`), en dezelfde waarden in JSON.
+  Toets: `test/scripts/feiten-koppelingen.test.ts`
 - **koppeling-agentlaag/AC-3** — Elke catalogwaarde met `built: true` aanvaardt `registerIntegrations`, met `built: false`
   gooit het `IntegrationConfigError` met "nog geen bouwsteen"; de catalogus heeft precies de zes sleutels en is bevroren.
+  Toets: `src/core/api/integrations/register.test.ts`
 - **koppeling-agentlaag/AC-4** — `integrations.defs` geeft naam, hosts en kenmerken in registervolgorde; een wijziging na
   registratie, via `defs` (ook `traits.direction`) of via het invoerobject (ook diens `traits` en lijsten), verandert `defs`,
-  `names` en het gedrag van `client` niet.
+  `names` en het gedrag van `client` niet. Toets: `src/core/api/integrations/register.test.ts`
 - **koppeling-agentlaag/AC-5** — Met een importhaak die `pg`, `src/core/api/env.ts`, `src/api/env.ts`,
   `src/core/api/db/index.ts`, `typescript` en `catalogus.mjs` weigert, en zonder `DATABASE_URL`, `AUTH_SECRET` en `APP_ENV`,
-  geeft `feiten.mjs koppelingen --json` exit 0 met de sectie.
+  geeft `feiten.mjs koppelingen --json` exit 0 met de sectie. Toets: `test/scripts/feiten-koppelingen.test.ts`
 - **koppeling-agentlaag/AC-6** — `feiten.mjs` zonder sectie toont `## koppelingen` direct na `## foutcodes`; een onbekende
-  sectie noemt `koppelingen` in de keuzelijst.
+  sectie noemt `koppelingen` in de keuzelijst. Toets: `test/scripts/feiten-koppelingen.test.ts`
 - **koppeling-agentlaag/AC-7** — De skill heeft `allowed-tools: Bash(node scripts/kit/feiten.mjs *)` en een injectie
-  ``!`node scripts/kit/feiten.mjs …` `` met de sectie `koppelingen`.
+  ``!`node scripts/kit/feiten.mjs …` `` met de sectie `koppelingen`. Toets: `test/rails/koppeling-agentlaag.test.ts`
 - **koppeling-agentlaag/AC-8** — Elke catalogwaarde met `built: false` staat tussen backticks op een stopregel van de skill,
-  en geen waarde met `built: true` staat op een stopregel.
+  en geen waarde met `built: true` staat op een stopregel. Toets: `test/rails/koppeling-agentlaag.test.ts`
 - **koppeling-agentlaag/AC-9** — De skill linkt naar de zes specs koppelingsregister, uitgaande-client, geheimen-in-env,
   netwerk-en-geheim-rails, partnerstap en koppelingsvorm, en noemt `pnpm integration:switch`.
+  Toets: `test/rails/koppeling-agentlaag.test.ts`
 - **koppeling-agentlaag/AC-10** — Skill, de sectie "Koppeling" van `_template.md` en het hoofdstuk "Koppeling met een externe
   dienst" in het gouden pad bevatten geen `http://`, `https://` of `www.`.
+  Toets: `test/rails/koppeling-agentlaag.test.ts`
 - **koppeling-agentlaag/AC-11** — `_template.md` heeft `## Koppeling` direct na `## Routes en foutcodes`, met de zes
-  kenmerknamen, de zes kolommen, "n.v.t." en "app-ADR"; `test/rails/new-resource-spec-vorm.test.ts` blijft ongewijzigd groen.
+  kenmerknamen, de zes kolommen, `n.v.t.` en "app-ADR"; `test/rails/new-resource-spec-vorm.test.ts` blijft ongewijzigd groen.
+  Toets: `test/rails/koppeling-agentlaag.test.ts`
 - **koppeling-agentlaag/AC-12** — Het gouden pad heeft `## Koppeling met een externe dienst` met de skill en links naar de
-  zes specs, en niet meer de zin "Het volledige hoofdstuk volgt".
+  zes specs, en niet meer de zin "Het volledige hoofdstuk volgt". Toets: `test/rails/koppeling-agentlaag.test.ts`
 - **koppeling-agentlaag/AC-13** — `architect.md` en `reviewer.md` noemen elk `nieuwe-koppeling` en `feiten.mjs koppelingen`.
+  Toets: `test/rails/koppeling-agentlaag.test.ts`
 
 ## Randgevallen
 

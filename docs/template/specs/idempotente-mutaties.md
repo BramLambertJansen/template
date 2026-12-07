@@ -108,6 +108,10 @@ het inputschema ergens `Cents` bevat, `idempotent: true` mist. Voorraad heeft ge
 **Partnerroutes**: `definePartnerRoute` met `idempotent: true` valt buiten deze spec (zie Buiten scope); `defineContract` weigert
 de combinatie tot die er is.
 
+## Koppeling
+
+n.v.t. — geen externe dienst; partnerroutes vallen buiten deze spec (Buiten scope).
+
 ## Kopieer de vorm van
 
 - `db/migrations/20261103160000_one_time_use.sql` — functie van `app_definer` met `set search_path = ''` die een eenmalig gebruik claimt.

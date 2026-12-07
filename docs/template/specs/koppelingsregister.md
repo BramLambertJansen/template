@@ -79,6 +79,10 @@ integrationClient.call(reading: SwitchReading, request: OutboundRequest): Promis
 - **Zetten zonder scherm**: `pnpm integration:switch --name <naam> --on|--off`, vorm van `scripts/admin-create.mjs`, met
   `MIGRATOR_DATABASE_URL`; weigert een naam buiten het register.
 
+## Koppeling
+
+n.v.t. — geen externe dienst; de spec bouwt het register en de schakelaar voor koppelingen, geen koppeling met een partner.
+
 ## Kopieer de vorm van
 
 - `db/migrations/20261103160000_one_time_use.sql` — tabel zonder grants voor `app_authenticated`, definer-policies, retentierij.
@@ -97,20 +101,30 @@ Tegen de nep-partner; "geen aanroep" = teller 0.
 
 - **koppelingsregister/AC-1** — Gegeven een register met dubbele naam, ongeldige of te lange naam, host met `*`, ontbrekend
   kenmerk, `direction: ['write']` of `sensitivity: 'personal-data'`, dan `IntegrationConfigError`; `client('onbekend', …)` ook.
+  Toets: `src/core/api/integrations/register.test.ts`
 - **koppelingsregister/AC-2** — Gegeven stand uit, dan geeft `call` `UPSTREAM_UNAVAILABLE` zonder aanroep met één logregel
   `DISABLED`; met een ongeldig padsjabloon (bijv. `?token=…`) de gebruiksfout en geen logregel; een testroute van `createApp`
   die die fout teruggeeft, antwoordt 503 met precies `{ code, requestId }`.
+  Toets: `src/core/api/integrations/client.test.ts`
 - **koppelingsregister/AC-3** — Gegeven geen rij, dan `app.integration_enabled` `false` en de client geen aanroep.
+  Toets: `test/integrations/switch.int.test.ts`
 - **koppelingsregister/AC-4** — Gegeven aan, daarna uit via het script, dan doet een nieuwe lezing plus `call` geen aanroep.
+  Toets: `test/integrations/script.int.test.ts`
 - **koppelingsregister/AC-5** — Gegeven een lezing van een andere koppeling, ouder dan de grens, of een nagemaakt object, dan
   `OutboundUsageError`; onder de markering eerst `OutboundForbiddenError`, ook met een lezing die uit staat. Geen aanroep.
+  Toets: `src/core/api/integrations/client.test.ts`
 - **koppelingsregister/AC-6** — `set_integration_enabled` als gewone gebruiker of admin zonder MFA: 42501; als admin met MFA of
   `app_migrator`: precies één auditregel per echte wijziging, geen (en geen rij) bij `false` zonder rij.
+  Toets: `db/tests/integration_switches.sql`
 - **koppelingsregister/AC-7** — `integration_enabled` zonder actor: 42501. Beide functies met naam `A`, `a_b` of 64 tekens: 22023.
+  Toets: `db/tests/integration_switches.sql`
 - **koppelingsregister/AC-8** — `app_authenticated`, `api_user`, `auth_service` en `PUBLIC` hebben geen recht op de tabel;
   `app_definer` precies select, insert, update. Elke policy een pgTAP-test op naam; retentierij en beide functies in de catalogus.
+  Toets: `db/tests/integration_switches.sql`
 - **koppelingsregister/AC-9** — Twee gelijktijdige `set_integration_enabled(x, true)` zonder rij: één rij, één auditregel.
+  Toets: `test/integrations/race.int.test.ts`
 - **koppelingsregister/AC-10** — Het script met een onbekende naam stopt met een melding, zonder databasewijziging.
+  Toets: `test/integrations/script.int.test.ts`
 
 ## Randgevallen
 

@@ -84,6 +84,10 @@ Op `/api/me/email/bevestigen`, elke stap zonder claim bij falen (`EMAIL_LINK_INV
 5. de claim met geldigheid `exp` min nu; al geclaimd → `EMAIL_LINK_INVALID`;
 6. `verifyEmail` (handtekening en de rest, zoals nu).
 
+## Koppeling
+
+n.v.t. — geen nieuwe externe dienst; de spec wijzigt alleen de controle van bestaande TOTP-codes en e-maillinks.
+
 ## Kopieer de vorm van
 
 - `db/migrations/20261011120000_rate_limits.sql` — tabel alleen voor `app_definer`, security definer-functie met één upsert, tijd uit de database
@@ -105,39 +109,46 @@ Op `/api/me/email/bevestigen`, elke stap zonder claim bij falen (`EMAIL_LINK_INV
 
 - **inloggat-dichten/AC-1** — Gegeven een admin met TOTP die met code C is ingelogd, wanneer binnen 90 s een tweede inlogpoging
   (wachtwoord goed) dezelfde code C stuurt, dan 401 `INVALID_CODE`, geen sessiecookie en geen nieuwe rij in `better_auth.session`.
+  Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-2** — Gegeven twee inlogpogingen tot de TOTP-stap, wanneer beide tegelijk dezelfde juiste code sturen, dan
-  krijgt precies één een sessie en de andere 401 `INVALID_CODE`.
+  krijgt precies één een sessie en de andere 401 `INVALID_CODE`. Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-3** — Gegeven een sessie met sterkte `password` en TOTP aan, wanneer `verify-totp` met een code die al voor
-  inloggen is gebruikt, dan 401 en blijft de sterkte `password`.
+  inloggen is gebruikt, dan 401 en blijft de sterkte `password`. Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-4** — Gegeven een gebruikte code C, wanneer de volgende code van de authenticator wordt gestuurd, dan lukt het
-  (de claim blokkeert alleen C).
+  (de claim blokkeert alleen C). Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-5** — Gegeven een reeks verschillende foute codes, wanneer die worden gestuurd, dan blijven foutteller,
   lockout en rate limit van Better Auth werken zoals nu (bestaande tests groen). Dezelfde foute code nog eens telt niet opnieuw
-  mee (zie Randgevallen).
+  mee (zie Randgevallen). Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-6** — Gegeven link 1 van een e-mailwijziging die één keer is bevestigd, wanneer dezelfde link opnieuw wordt
   bevestigd, dan 409 `EMAIL_LINK_INVALID` en staat er na beide pogingen precies één mail 2 bij het nieuwe adres. Hetzelfde geldt
   voor een andere spelling van de handtekening van dat token (laatste teken met andere ongebruikte bits).
+  Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-7** — Gegeven link 1, wanneer twee bevestigingen tegelijk binnenkomen, dan antwoordt één `{ stap: 'oud' }`,
-  de andere 409, en gaat mail 2 één keer weg.
+  de andere 409, en gaat mail 2 één keer weg. Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-8** — Gegeven de flows inloggen zonder TOTP, inloggen met TOTP, `GET /api/auth/get-session` en
   `/change-password`, wanneer ze slagen, dan bevat geen JSON-antwoord op enige diepte een eigenschap `token`, en werkt de
-  sessiecookie daarna voor `GET /api/me`.
+  sessiecookie daarna voor `GET /api/me`. Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-9** — Gegeven een JSON-antwoord met `token` op het hoogste niveau, in een genest object en in een array, en
   een antwoord dat geen JSON is, wanneer de gateway het doorgeeft, dan is elke `token` weg, blijven status, overige velden en
   `Set-Cookie` gelijk en klopt `Content-Length`; niet-JSON blijft byte voor byte gelijk (unit).
+  Toets: `src/core/api/auth/strip-token.test.ts`
 - **inloggat-dichten/AC-10** — Gegeven de database, dan per rol: `app_authenticated`, `api_user` en `PUBLIC` mogen de functie niet
   uitvoeren en hebben geen recht op de tabel; `auth_service` mag de functie uitvoeren, heeft geen recht op de tabel en op schema
   `app` alleen `usage`; `app_definer` is eigenaar van de functie en heeft select, insert, update, delete op de tabel.
+  Toets: `db/tests/one_time_use.sql`
 - **inloggat-dichten/AC-11** — Gegeven een sleutel, wanneer die twee keer wordt geclaimd, dan `true` en `false`; na het verlopen
-  weer `true`; ongeldige sleutel of geldigheid → `22023` (pgTAP).
+  weer `true`; ongeldige sleutel of geldigheid → `22023` (pgTAP). Toets: `db/tests/one_time_use.sql`
 - **inloggat-dichten/AC-12** — Gegeven link 1 van gebruiker A, wanneer gebruiker B hem in zijn eigen sessie bevestigt, dan
   `EMAIL_LINK_INVALID` voor B, en werkt de link daarna voor A nog wel (geen claim).
+  Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-13** — Gegeven een token met een `exp` buiten (nu, nu + `EMAIL_CHANGE_TTL_SECONDS`] of zonder `exp`, wanneer
   het wordt bevestigd, dan 409 `EMAIL_LINK_INVALID` (geen 500) en geen rij in `app.one_time_use`.
+  Toets: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-14** — Gegeven de dev-login (lokaal), wanneer hij tien keer achter elkaar naar admin wisselt, dan lukt elke
-  wissel (bestaande test "tien wissels achter elkaar" ongewijzigd groen).
+  wissel (bestaande test "tien wissels achter elkaar" ongewijzigd groen). Toets: `test/auth/dev-login.int.test.ts`
 - **inloggat-dichten/AC-15** — Gegeven link 1 waarvan het einde is afgekapt (handtekening korter dan 43 tekens), wanneer die eerst
   wordt bevestigd, dan `EMAIL_LINK_INVALID` zonder rij in `app.one_time_use`, en lukt daarna de volledige link.
+  Toets: `test/auth/eenmalig.int.test.ts`
 
 ## Randgevallen
 

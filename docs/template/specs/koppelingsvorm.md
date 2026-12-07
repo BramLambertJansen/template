@@ -203,6 +203,10 @@ R-TEST-02 vraagt eigenaarakkoord; een template-update brengt hem mee.
   naast testbestanden ook die drie `testing.ts`-modules toe (de fabriek gebruikt de nep-partner). Deze regel is de grens die
   `vitest` en de testlezing uit productiecode houdt; `deploy/` valt buiten de cruise (vervolgpunt, niet in deze PR).
 
+## Koppeling
+
+n.v.t. — geen externe dienst; de spec legt de vaste vorm, de contracttest en de check voor koppelingen vast, geen koppeling met een partner.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/check-policies.mjs` — check als pure functie plus bestandslezer, zonder eigen script.
@@ -223,40 +227,46 @@ n.v.t. — geen scherm; de teksten van de `UPSTREAM_*`-codes bestaan (spec uitga
 - **koppelingsvorm/AC-1** — Gegeven een geregistreerde map met alle vijf onderdelen, een bestand in `fixtures/` en
   `describeContract(` plus de mapnaam als letterlijke tekst in `contract.test.ts`, dan geeft de check `[]`. Ontbreekt één van
   `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts` of `fixtures/` (elk apart), dan precies één fout die de map en dat
-  onderdeel noemt.
+  onderdeel noemt. Toets: `test/rails/koppelingsvorm.test.ts`
 - **koppelingsvorm/AC-2** — Gegeven een map die niet in `names` staat, een naam in `names` zonder map, een los bestand naast
   `index.ts`, een extra bestand in een map, een lege `fixtures/`, een `contract.test.ts` zonder `describeContract(`, of een
   `contract.test.ts` zonder de mapnaam als letterlijke tekst, dan elk een fout; op de repo zelf geeft de check `[]`.
+  Toets: `test/rails/koppelingsvorm.test.ts`
 - **koppelingsvorm/AC-3** — Gegeven een map `Proef_Partner` (buiten het patroon), een map `port.ts` in plaats van een bestand,
   een bestand `fixtures`, of een symlink als onderdeel of in `fixtures/`, dan elk een fout.
+  Toets: `test/rails/koppelingsvorm.test.ts`
 - **koppelingsvorm/AC-4** — Gegeven `fixtures/` met alleen `.gitkeep`, dan de fout "fixtures zonder bestand"; met alleen een
   bestand in een submap geen fout; een `.DS_Store` naast de vijf onderdelen geeft geen fout. Ontbreekt `src/api/integrations`,
-  dan `[]` zonder uitzondering.
+  dan `[]` zonder uitzondering. Toets: `test/rails/koppelingsvorm.test.ts`
 - **koppelingsvorm/AC-5** — Gegeven de proefpartner met een juiste adapter, dan slagen in fake-modus alle negen generieke
   gevallen en de eigen gevallen; de casenamen bevatten de negen generieke; "geslaagd" telt `partner.requests.length` 1 en
-  "uitgezet" 0; twee gevallen hebben nooit dezelfde `requestId`.
+  "uitgezet" 0; twee gevallen hebben nooit dezelfde `requestId`. Toets: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-6** — Gegeven een foute adapter, dan faalt het genoemde geval met `ContractError`: (a) schema met
   `.strict()`: "extra veld"; (b) adapter vangt elke `AppError` af en geeft een standaardwaarde: "uitgezet", "time-out", "niet
   bereikbaar", "tijdelijk niet beschikbaar", "serverfout", "geen JSON" en "ongeldig antwoord"; (c) adapter geeft een vaste
   `requestId` mee: "geslaagd"; (d) adapter roept de client twee keer aan: "geslaagd". Bij a en b slaagt "geslaagd".
+  Toets: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-7** — Gegeven een eigen geval waarvan `run` een mislukte `expect` bevat, dan wijst `run` uit `contractCases`
   af met die fout; een eigen geval krijgt de nep-partner en ziet de verzoeken van de adapter.
+  Toets: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-8** — `contractTarget` geeft de uitkomsten uit de tabel "Doel kiezen", ook `ContractError` bij
   `CONTRACT_LIVE` en `CI` samen (voor dezelfde en een andere naam) en bij `CONTRACT_LIVE` `Proef!`.
+  Toets: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-9** — Gegeven `contractCases(…, 'live')` met `live()` naar een tweede nep-partner met `appEnv: 'test'`
   (die als testomgeving in een register met `127.0.0.1` staat), dan draaien alleen de gevallen met `live: true`, tegen die tweede
   partner; de eerste telt 0. Met `appEnv` `local`, `staging` of `production` in `live()`, of zonder geval met `live: true`:
   `ContractError` vóór elke aanroep. In fake-modus wordt `live()` niet aangeroepen (spion telt 0).
+  Toets: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-10** — Gegeven een naam die niet in `integrations` staat, een `probe.ok` met status 404, een
   `probe.ok.json` dat een tekst is, of een eigen geval met de naam van een generiek geval of een dubbele naam, dan
-  `ContractError` bij het opbouwen, vóór elke aanroep.
+  `ContractError` bij het opbouwen, vóór elke aanroep. Toets: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-11** — Een testlezing uit `testing.ts` wordt door `IntegrationClient.call` aanvaard; een kopie of
   nagemaakt object ervan niet (`OutboundUsageError`, 0 aanroepen). `reading.ts` is ongewijzigd en de bestaande tests van
-  `readSwitch` en `call` blijven ongewijzigd groen.
+  `readSwitch` en `call` blijven ongewijzigd groen. Toets: `src/core/api/integrations/testing.test.ts`
 - **koppelingsvorm/AC-12** — Depcruise: een route die `adapter.ts` of `schemas.ts` van een koppeling importeert faalt op
   `koppeling-via-poort`; een `port.ts` die uit `src/core/api/outbound` of uit `./adapter.ts` importeert op `poort-zonder-http`; een
   niet-testbestand dat `src/core/api/integrations/testing.ts` importeert op `testing-alleen-in-tests`; `integrations/testing.ts`
-  zelf schendt geen regel.
+  zelf schendt geen regel. Toets: `test/rails/depcruise.test.ts`
 
 ## Randgevallen
 
