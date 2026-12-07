@@ -184,6 +184,6 @@ refused after a restore; both a successful re-login and the CSP check stay requi
 
 ## Build evidence (2026-11-22)
 
-The status `gebouwd` comes with the PR that puts the full AC ids in the tests (ADR 0103, Gevolgen): its CI run, with
+The status `gebouwd` comes with the PR that puts the full AC ids in the tests (ADR 0103, Consequences): its CI run, with
 `gate:slow` (including the browser check with `e2e/account-lifecycle.spec.ts`), CodeQL and OSV green, and the merge by the
 owner are the evidence. If that run is not green, the status goes back to `goedgekeurd` in that PR.
