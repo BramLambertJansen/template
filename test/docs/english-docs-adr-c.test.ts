@@ -62,9 +62,9 @@ const verbatimFile = (name: string): string => path.join(VERBATIM, `${`${ADR_DIR
 function problems(name: string, text: string, entry: BaseEntry): string[] {
   const lines = text.split('\n');
   const found: string[] = [];
-  if (!lines[0].startsWith(`# ${name.slice(0, 4)} — `)) found.push('title: first line is not `# NNNN — `');
+  if (!(lines[0] ?? '').startsWith(`# ${name.slice(0, 4)} — `)) found.push('title: first line is not `# NNNN — `');
   const status = lines.filter((line) => line.startsWith('Status: '));
-  if (status.length !== 1 || !STATUS.test(status[0])) found.push('status: not exactly one English status line');
+  if (status.length !== 1 || !STATUS.test(status[0] ?? '')) found.push('status: not exactly one English status line');
   if (lines.filter((line) => TRANSLATED.test(line)).length !== 1) found.push('translated: not exactly one translated line');
   for (const revision of entry.revisions) {
     if (!lines.includes(`Revised: ${revision}`)) found.push(`revision: missing line Revised: ${revision.slice(0, 40)}`);
