@@ -241,7 +241,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
       (`test/rails/changelog-behoud.test.ts`).
 - [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
       (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
-- [ ] Deel C: ADRs `0039` to `0063`.
+- [x] Deel C: ADRs `0039` to `0063` (`test/docs/english-docs-adr-c.test.ts`).
 - [ ] Deel D: ADRs `0064` to `0092`.
 - [ ] Deel E: ADRs from `0093` to the end.
 - [ ] Deel F: specs `ac-toets.md` to `app-padtabel.md`.

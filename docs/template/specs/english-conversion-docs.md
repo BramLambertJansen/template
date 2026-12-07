@@ -331,7 +331,7 @@ Deel C to E — ADRs
   `^Revised: \d{4}-\d{2}-\d{2}: translated to English \(ADR 0116, phase 4\); no change in decision$`, every revision
   line of the base is still there with its text byte for byte behind `Revised:`, no line starts with `Herzien:`, its
   title keeps `# NNNN — `, and it has a verbatim file; the test is red on the Dutch base of each listed ADR. Test:
-  `test/docs/english-docs-adr-c.test.ts` (new)
+  `test/docs/english-docs-adr-c.test.ts`
 - **english-conversion-docs/AC-5** — The same as AC-4 for the file list of deel D. Test:
   `test/docs/english-docs-adr-d.test.ts` (new)
 - **english-conversion-docs/AC-6** — The same as AC-4 for the file list of deel E, except an ADR the test names as
