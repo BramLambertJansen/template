@@ -3,11 +3,11 @@ status: approved
 namespace: gedragsbaseline
 ---
 
-# Behaviour baseline as closing evidence for text rungs
+# Behaviour baseline as closing evidence for text steps
 
 ## Goal
 
-A PR that closes a lesson with rung Skill, Padregel or `AGENTS.md` proves the text fix with a behaviour baseline (three
+A PR that closes a lesson with step Skill, Padregel or `AGENTS.md` proves the text fix with a behaviour baseline (three
 runs without, three with), or with `geen baseline: <reden>`; the job `leerpunt-bewijs` tests its shape. Decision:
 [ADR 0107](../adr/0107-gedragsbaseline-voor-tekstwijzigingen.md); builds on [leerlus-bewijs](leerlus-bewijs.md) and
 [leerlus-herzien](leerlus-herzien.md) (`meting:`).
@@ -74,7 +74,7 @@ n/a — no external service.
   - met 2: ja — <één zin>
   - met 3: ja — <één zin>
   ```
-- Error messages of the job, verbatim (`<nr>` is the issue number, `<t>` the rung):
+- Error messages of the job, verbatim (`<nr>` is the issue number, `<t>` the step):
   - `#<nr>: "baseline:" hoort alleen bij trede Skill, Padregel of AGENTS.md`
   - `#<nr>: "geen baseline:" hoort alleen bij trede Skill, Padregel of AGENTS.md`
   - `#<nr>: "geen baseline" zonder reden`
@@ -89,8 +89,8 @@ n/a — no external service.
   - `#<nr>: bij trede <t> is het bewijs "baseline: …" of "geen baseline: <reden>", geen testpad`
   - `#<nr>: bij trede <t> is het bewijs "baseline: …" of "geen baseline: <reden>", geen "geen test:"` (owner decision
     2026-11-22, OV-1)
-- Order of the test, with at most one error per lesson: first an unknown rung, then the rung (`baseline:` or
-  `geen baseline:` with another rung), then the shape, then `met`, then `zonder`, then the diff (in `regelFout`). After that
+- Order of the test, with at most one error per lesson: first an unknown step, then the step (`baseline:` or
+  `geen baseline:` with another step), then the shape, then `met`, then `zonder`, then the diff (in `regelFout`). After that
   the scenario block, in `bewijsPlan` from `body`: first the heading, then the labels, then the run lines, then the counts.
 - Task text for one run in `docs/operations/gedragsbaseline.md`, verbatim:
   ```text
@@ -112,10 +112,10 @@ n/a — no external service.
 ## Acceptance criteria
 
 - **gedragsbaseline/AC-1** — Given a section `## Leerpunt` with `bewijs baseline: zonder 1/3, met 3/3 (opus)` or `` bewijs `geen baseline: schrijfgedrag` ``, when `leesLeerpuntSectie` reads it, then the line has `baseline` or `geenBaseline` respectively filled and `pad`, `reden` and `meting` are null. Test: `test/scripts/leerpunt-bewijs.test.ts`
-- **gedragsbaseline/AC-2** — Given rung Skill, Padregel or AGENTS.md with a correct line (zonder 0/3, 1/3 or 2/3; met 3/3; model not empty), a complete scenario block with counts that match it and a changed path from `TEKSTPADEN` in the diff, when `bewijsPlan` runs, then `fouten` is empty and `runs` is empty. Test: `test/scripts/leerpunt-bewijs.test.ts`
-- **gedragsbaseline/AC-3** — Given otherwise the case of AC-2, when one thing differs (rung Check; `met 2/3`; `zonder 3/3`; model empty or a shape without `/3`; a diff with only `src/a.ts` (example)), then `fouten` contains the matching message from "Reuse and UX". Test: `test/scripts/leerpunt-bewijs.test.ts`
+- **gedragsbaseline/AC-2** — Given step Skill, Padregel or AGENTS.md with a correct line (zonder 0/3, 1/3 or 2/3; met 3/3; model not empty), a complete scenario block with counts that match it and a changed path from `TEKSTPADEN` in the diff, when `bewijsPlan` runs, then `fouten` is empty and `runs` is empty. Test: `test/scripts/leerpunt-bewijs.test.ts`
+- **gedragsbaseline/AC-3** — Given otherwise the case of AC-2, when one thing differs (step Check; `met 2/3`; `zonder 3/3`; model empty or a shape without `/3`; a diff with only `src/a.ts` (example)), then `fouten` contains the matching message from "Reuse and UX". Test: `test/scripts/leerpunt-bewijs.test.ts`
 - **gedragsbaseline/AC-4** — Given otherwise the case of AC-2, when the block `### Scenario #<nr>` is missing or has a different number, a label is missing or empty, a run line is missing or appears twice, or the yes results do not match the evidence line, then `fouten` contains the matching message; a `###` block inside the section does not end the lines of `## Leerpunt` (that part already holds on the base: regression). Test: `test/scripts/leerpunt-bewijs.test.ts`
-- **gedragsbaseline/AC-5** — Given `bewijs geen baseline: <reden>`, when the rung is Skill, Padregel or AGENTS.md and the reason is not empty, then the line is correct without a requirement on the diff or the scenario, and nothing runs; with rung Type, Check, Gouden pad of generator or Schrappen of vereenvoudigen, or with an empty reason, the line is wrong. For a text rung `geen test: <reden>` and a test path are always wrong, with the message from "Reuse and UX" (OV-1). Test: `test/scripts/leerpunt-bewijs.test.ts`
+- **gedragsbaseline/AC-5** — Given `bewijs geen baseline: <reden>`, when the step is Skill, Padregel or AGENTS.md and the reason is not empty, then the line is correct without a requirement on the diff or the scenario, and nothing runs; with step Type, Check, Gouden pad of generator or Schrappen of vereenvoudigen, or with an empty reason, the line is wrong. For a text step `geen test: <reden>` and a test path are always wrong, with the message from "Reuse and UX" (OV-1). Test: `test/scripts/leerpunt-bewijs.test.ts`
 - **gedragsbaseline/AC-6** — Given a merged PR with for number n a line `bewijs baseline: …` or `bewijs geen baseline: …`, when `sluitOordeel(n, …)` runs, then the outcome is `bewijs` (regression test). Test: `test/scripts/leerpunt-check.test.ts`
 - **gedragsbaseline/AC-7** — Given the built text, when the structure is read, then both line shapes from "Reuse and UX" and the heading `### Scenario #<nr>` are in `.github/pull_request_template.md` and in step 8 of `opleveren`, step 8 refers to `docs/operations/gedragsbaseline.md`, that recipe contains the task text with `<<<` and `>>>`, and R-WORK-13 names `baseline:` and `0107`; in the template and in step 8 `geen test` no longer appears with Skill, Padregel or AGENTS.md, and the line with `bewijs <testpad>` names only Type, Check and Gouden pad of generator. Test: `test/rails/gedragsbaseline.test.ts`
 
@@ -124,8 +124,8 @@ n/a — no external service.
 | Situation | Behaviour | Error code |
 |---|---|---|
 | PR only removes a rule file (diff `D`) | `diffPaden` does not include removed paths, so the diff error follows; the evidence is then `geen baseline: <reden>` | n/a |
-| One PR closes two text-rung lessons | Each its own line and its own block `### Scenario #<nr>` | n/a |
-| Old merged PR with `geen test:` at rung Skill | `sluitOordeel` stays `bewijs`: it only looks at the number | n/a |
+| One PR closes two text-step lessons | Each its own line and its own block `### Scenario #<nr>` | n/a |
+| Old merged PR with `geen test:` at step Skill | `sluitOordeel` stays `bewijs`: it only looks at the number | n/a |
 | Text change under `.claude/` without a lesson | Nothing: the job only tests closed lessons | n/a |
 | All runs without give yes | `zonder 3/3` is refused; the PR does not change the text and the owner decides on the lesson | n/a |
 
@@ -141,14 +141,14 @@ n/a — no external service.
 - `scripts/kit/leerpunt-bewijs.mjs`: no change expected. `plan` already passes on the errors of `bewijsPlan`, and a
   baseline yields no run.
 - Tests (gate): `test/scripts/leerpunt-bewijs.test.ts`. Three rows of leerlus-bewijs/AC-4 (`geen test` with Skill, Padregel and
-  AGENTS.md is correct) become wrong according to ADR 0107, Consequences. That is a change under R-TEST-02, with the reason in the PR and
+  AGENTS.md is correct) become wrong according to ADR 0107, Gevolgen. That is a change under R-TEST-02, with the reason in the PR and
   a `GEWIJZIGD` comment. Further `test/scripts/leerpunt-check.test.ts` and `test/rails/gedragsbaseline.test.ts` (new).
-  `test/rails/leerlus-herzien.test.ts` (leerlus-herzien/AC-6) now requires the line `bewijs <testpad>` with the rung
-  `<Type|Check|Gouden pad of generator|Skill|Padregel|AGENTS.md>`; the rung becomes `<Type|Check|Gouden pad of generator>`,
+  `test/rails/leerlus-herzien.test.ts` (leerlus-herzien/AC-6) now requires the line `bewijs <testpad>` with the step
+  `<Type|Check|Gouden pad of generator|Skill|Padregel|AGENTS.md>`; the step becomes `<Type|Check|Gouden pad of generator>`,
   also a change under R-TEST-02 with the reason in the PR.
 - Text that the build makes untrue and that changes along: the Leerpunt section of `.github/pull_request_template.md` and step 8
   of `opleveren` ("Bij Skill, Padregel, AGENTS.md …: `bewijs geen test: <reden>`"); in spec `leerlus-bewijs` the line shape
-  with `geen test:` at the three rungs and leerlus-bewijs/AC-4, which the build PR marks as `Gewijzigd door ADR 0107 … Was:`;
+  with `geen test:` at the three text steps and leerlus-bewijs/AC-4, which the build PR marks as `Gewijzigd door ADR 0107 … Was:`;
   the comment in `scripts/kit/pr-merge.mjs` (l. 9: the owner merges with `geen test:` or `meting:`) also names
   `baseline:` and `geen baseline:`.
 - No migration, route, permission or resource: `check:migrations`, `check:secdef`, `test:db` and `test/security/resources.ts`
@@ -168,8 +168,8 @@ owner sees the block and the green job.
 
 ## Open questions
 
-- **OV-1** — Does the job refuse a test path or `geen test:` for a text rung? ✅ Decided by the owner (2026-11-22): yes,
-  only `baseline:` or `geen baseline: <reden>` (ADR 0107 Decision 1 and Consequences). AC-5.
+- **OV-1** — Does the job refuse a test path or `geen test:` for a text step? ✅ Decided by the owner (2026-11-22): yes,
+  only `baseline:` or `geen baseline: <reden>` (ADR 0107 Besluit 1 and Gevolgen). AC-5.
 - **OV-1b** — Does `geen baseline: <reden>` require a text path in the diff? ✅ Decided by the owner (2026-11-22): no, only
   a non-empty reason; that way a PR that only removes text can also close (edge case "only removes a rule file").
 - **OV-2** — Does the job also test the six run lines and whether their counts match the evidence line? Point 5 prescribes one

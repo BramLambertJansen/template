@@ -13,7 +13,7 @@ becomes a full lesson with a mandatory, fixed justification and a measurement as
 
 **Check against framework §1.** Trigger: request of the owner of 5 November 2026. Baseline on main `19592eb`: 0 of 40
 lessons propose removing or simplifying; the template has no option for it; `leerpunt-bewijs` knows no closing evidence
-without a test that fails on the base, except `geen test:` for three rungs.
+without a test that fails on the base, except `geen test:` for three text steps.
 
 This is critical work (ADR, `.github/`, skills, agent instructions; R-WORK-05): this decision PR holds the ADR and the
 spec; the build follows in its own PR once this one is on main.
@@ -72,7 +72,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 ## Acceptance criteria
 
 - **leerlus-herzien/AC-1** — `leerpunt.yml` has `Schrappen of vereenvoudigen` as the first option in `Voorstel voor de plek`,
-  followed by the six rungs unchanged; `LADDER` stays six rungs, `PLEK_SCHRAPPEN` is its own constant. After `Voorstel voor de
+  followed by the six steps unchanged; `LADDER` stays six steps, `PLEK_SCHRAPPEN` is its own constant. After `Voorstel voor de
   plek` comes the field `onderbouwing` (textarea, label `Onderbouwing`, not mandatory) with the description from "Reuse and
   UX". The tests of leerlus/AC-1 and AC-2 (`VELDEN`, "exactly the seven fields") go to eight fields; the safeguard stays: any
   other extra field makes the test fail, and the description of `onderbouwing` excludes app code, app data and secrets.
@@ -86,9 +86,9 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 - **leerlus-herzien/AC-3** — `leesLeerpuntSectie` reads `bewijs meting: <tekst>` as a measurement. For
   `trede Schrappen of vereenvoudigen`, `regelFout` gives null only if the evidence is a measurement of the shape `<voor> → <na> (<bron>)` (also
   `->`), where `<voor>` and `<na>` each start with a digit and `<bron>` is not empty; `onbekend`, a test path or
-  `geen test:` for this rung is red, and so is a measurement for another rung. Besides the labels, the preparatory step of
+  `geen test:` for this step is red, and so is a measurement for another step. Besides the labels, the preparatory workflow step of
   the job also fetches the body of each closed lesson; if `Voorstel voor de plek` of the issue does not say
-  `Schrappen of vereenvoudigen`, a line with this rung is red (`#<nr>: het issue heeft een andere plek`). The job runs
+  `Schrappen of vereenvoudigen`, a line with this step is red (`#<nr>: het issue heeft een andere plek`). The job runs
   no test for a measurement. Table test per case. Test: `test/scripts/leerlus-herzien.test.ts`
 - **leerlus-herzien/AC-4** — A line with `bewijs meting:` gives agent merge `nee` with reason `leerpunt zonder test`, in the
   diff guard and in `pr-merge.mjs` when merging (the same parser, as in leerlus-bewijs AC-4); `bewijsPlan` then also sets
@@ -157,4 +157,4 @@ label and the error appear; then complete it and see that the label goes away.
 - **OV-3 ✅ decided** — Threshold for the CI signal: more than 20 percent growth of the median job duration, week over week; lower
   gives noise from varying runners.
 - **OV-4 ✅ decided** — In the issue `onbekend` with a reason is allowed; the closing evidence demands two numbers and a source. The job
-  checks that the place of the issue matches the rung (spec review, 5 November 2026).
+  checks that the place of the issue matches the step (spec review, 5 November 2026).
