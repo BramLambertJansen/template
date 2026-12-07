@@ -253,7 +253,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
 - [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
 - [x] Deel N: specs from `template-release.md` to the end (`test/docs/english-docs-specs-n.test.ts`).
-- [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
+- [x] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`
+      (`test/docs/english-docs-operations-o.test.ts`).
 - [x] Deel P: the other `docs/operations/*.md` (`test/docs/english-docs-operations-p.test.ts`).
 - [x] Deel Q: UI docs (`test/docs/english-docs-ui.test.ts`).
 - [x] Deel R: `docs/roadmap.md` (`test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`).

@@ -6,15 +6,16 @@ const DOC = 'docs/operations/review-checklists.md';
 const REVIEWER = '.claude/agents/reviewer.md';
 const doc = existsSync(DOC) ? readFileSync(DOC, 'utf8') : '';
 
+// CHANGED (english-conversion-docs/AC-16): the doc is English, so are its eight headings, in the same order.
 const KOPPEN = [
-  'Werkwijze',
-  'Rolhek en hooks',
+  'Way of working',
+  'Role gate and hooks',
   'Tests',
-  'Tekstchecks',
-  'Schaal en scripts',
-  'API en data',
-  'App-logica',
-  'Docs en instructies',
+  'Text checks',
+  'Scale and scripts',
+  'API and data',
+  'App logic',
+  'Docs and instructions',
 ];
 
 /** Secties per ##-kop: kop en tekst tot de volgende ##-kop. */
@@ -63,15 +64,17 @@ describe('review-checklists', () => {
   });
 
   // GEWIJZIGD: "beschermd pad" is sinds WP2 geen term meer (framework R-REPO-03); de Werkwijze noemt nu een gate-pad.
+  // CHANGED (english-conversion-docs/AC-16): the section is "Way of working" and the key words are English; the code
+  // span `git diff <vorige-sha>..HEAD` stays verbatim (D13).
   test('review-checklists AC-4: Werkwijze eist één volledige review, git diff <vorige-sha>..HEAD en herbeoordeling bij nieuw bestand, gate-pad of rail', () => {
     expect(existsSync(DOC), `${DOC} ontbreekt`).toBe(true);
-    const werkwijze = secties(doc).find((s) => s.kop === 'Werkwijze')?.body ?? '';
-    expect(werkwijze).toContain('één volledige review');
+    const werkwijze = secties(doc).find((s) => s.kop === 'Way of working')?.body ?? '';
+    expect(werkwijze).toContain('one full review');
     expect(werkwijze).toContain('git diff <vorige-sha>..HEAD');
-    expect(werkwijze).toMatch(/nieuw bestand/i);
-    expect(werkwijze).toMatch(/gate-pad/i);
+    expect(werkwijze).toMatch(/new file/i);
+    expect(werkwijze).toMatch(/gate path/i);
     expect(werkwijze).toMatch(/rail/i);
-    expect(werkwijze).toMatch(/opnieuw een volledige review/i);
+    expect(werkwijze).toMatch(/a full review\b.*\bagain\b|\bagain\b.*\ba full review/i);
   });
 
   test('review-checklists AC-5: het doc is bereikbaar vanuit doorloop, framework of opleveren-skill', () => {

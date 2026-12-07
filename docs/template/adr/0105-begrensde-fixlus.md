@@ -59,7 +59,7 @@ telt de rondes al.
   de fixlus. Framework §8: R-WORK-11 (blokkerend opgelost, klein in de PR-lijst) en R-WORK-20 (poging = fixronde, verwijzing
   naar 0105). `.claude/agents/reviewer.md`: per bevinding `blokkerend` of `klein` volgens punt 1, plus een modus fixdiff met
   `opgelost`/`niet opgelost`. `.claude/agents/developer.md`: de verse ronde-3-opdracht. `.claude/skills/opleveren/SKILL.md`
-  stap 4: fixdiff en lus. `docs/operations/review-checklists.md` "Werkwijze".
+  stap 4: fixdiff en lus. `docs/operations/review-checklists.md` "Way of working".
 - R-DOC-02: twee roadmap-items. (a) De SubagentStop-hook (`rails/hooks/lib/werkstraat.mjs`, `reviewerStop`) eist per bevinding
   `blokkerend` of `klein`, en in de fixdiff-modus per bevinding `opgelost` of `niet opgelost`. (b) `pnpm meting` zegt
   "let op" boven drie reviewrondes per branch. Een harde stop bij ronde 4 is niet afdwingbaar, want de rondetelling is lokaal.

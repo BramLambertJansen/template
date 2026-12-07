@@ -1,56 +1,56 @@
-# Review-checklists per risicoklasse
+# Review checklists per risk class
 
-De reviewer loopt alleen de lijsten van de klassen van de diff af. Elke regel is een eerder doorgegleden patroon; een nummer is het leerpunt, zonder nummer de PR-review. Nieuwe patronen komen via een leerpunt.
+The reviewer walks only the lists of the classes in the diff. Each line is a pattern that slipped through before; a number is the lesson, no number the PR review. New patterns come in via a lesson.
 
-## Werkwijze
+## Way of working
 
-- Doe één volledige review met alle klassen van de diff; daarna alleen `git diff <vorige-sha>..HEAD` op de fixes (0105). De hoofdsessie geeft de vorige `## Bevindingen` mee; de delta toetst elke bevinding en de lijsten van klassen die de fixes openen.
-- Raakt een fix een nieuw bestand, een gate-pad of een rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), dan opnieuw een volledige review van dat deel, evenals als de vorige sha geen voorouder van HEAD is (rebase, amend of force-push). Lees de aanroepers van een gewijzigde export.
-- Kritiek werk (R-WORK-05) in een app: spec eerst in een besluit-PR; een statusovergang naast een kritiek pad (padtabel: `besluit-pr`, `altijdVragen`) is daar een bevinding, zonder check (ADR 0089 punt 8).
+- Do one full review with all classes of the diff; then only `git diff <vorige-sha>..HEAD` on the fixes (0105). The main session passes the previous `## Bevindingen`; the delta checks each finding and the lists of classes the fixes open.
+- If a fix touches a new file, a gate path or a rail (`rails/**`, `scripts/kit/**`, `test/rails/**`), then a full review of that part again, as also when the previous sha is no ancestor of HEAD (rebase, amend or force-push). Read the callers of a changed export.
+- Critical work (R-WORK-05) in an app: spec first in a decision PR; a status transition next to a critical path (path table: `besluit-pr`, `altijdVragen`) is a finding there, without a check (ADR 0089 point 8).
 
-## Rolhek en hooks
+## Role gate and hooks
 
-- gh lees je met `ghCommandWords`, niet op positie van groep en actie (#399).
-- Opties per programma: afkortingen, `--optie=waarde` en schrijfopties zoals `git diff --output`, `sort -o`, `find -delete` (#395, #409).
-- Elke schrijfvorm van elk toegelaten programma telt als schrijfdoel; de aanvalstests blijven ongewijzigd groen.
-- Een weigering moet een echte aanval stoppen én een vals-positieve test hebben.
-- Werking en gaten: `feiten.mjs hoofdstuk 13`.
+- Read gh with `ghCommandWords`, not by the position of group and action (#399).
+- Options per program: abbreviations, `--optie=waarde` and write options such as `git diff --output`, `sort -o`, `find -delete` (#395, #409).
+- Every write form of every admitted program counts as a write target; the attack tests stay green unchanged.
+- A refusal must stop a real attack and have a false-positive test.
+- How it works and its gaps: `feiten.mjs hoofdstuk 13`.
 
 ## Tests
 
-- Een negatieve tabel loopt via `expectNegativeTable` (`rails/negatieve-tabel`, #401); een lus (`for … of`, `forEach`), een verwachtingskolom (`toBe(want)`), `null`, `[]`, `!x` of `assert` valt erbuiten: toets die zelf op een ware basis, en draai hem tegen de oude code.
-- `testChangeRisk` (#424, #410, `rails/hooks/lib/testvoorwaarde.mjs`): skip-modifiers en meer voorwaardelijke tests tellen als skip. Zelf als skip zien: `test.extend`-alias, lus, netto gelijk aantal, `${…}`/JSX, voorwaardelijk aangeroepen helper, `describe.each(ok ? rows : [])`.
-- Tests ruimen hun tmp-mappen op (#396); geen absolute ms, wel een verhouding of ruime marge.
-- Een test op code leest de AST (`test/rails/kooi-voorwaarde.test.ts`), geen regex over de bron (R-CODE-01, #835).
+- A negative table runs via `expectNegativeTable` (`rails/negatieve-tabel`, #401); a loop (`for … of`, `forEach`), an expectation column (`toBe(want)`), `null`, `[]`, `!x` or `assert` falls outside it: test it yourself on a true base, and run it against the old code.
+- `testChangeRisk` (#424, #410, `rails/hooks/lib/testvoorwaarde.mjs`): skip modifiers and more conditional tests count as a skip. Spot as a skip yourself: `test.extend` alias, loop, net equal count, `${…}`/JSX, conditionally called helper, `describe.each(ok ? rows : [])`.
+- Tests clean up their tmp directories (#396); no absolute ms, but a ratio or a wide margin.
+- A test on code reads the AST (`test/rails/kooi-voorwaarde.test.ts`), no regex over the source (R-CODE-01, #835).
 
-## Tekstchecks
+## Text checks
 
-- Een afwezigheidstest loopt via `expectAbsent` (`rails/afwezigheid`, #402); kijk of `recognizes` elke vorm en taalvariant uit de bron noemt, ook het Nederlandse woord ("mandaat").
-- Elke geschrapte norm houdt een R-id of een reden; normwoorden onder "Hoe (geen norm)" weigert `check-docs` (regel 12, #393).
+- An absence test runs via `expectAbsent` (`rails/afwezigheid`, #402); check that `recognizes` names every form and language variant from the source, also the Dutch word ("mandaat").
+- Every dropped norm keeps an R-id or a reason; `check-docs` refuses norm words under "How (not a norm)" (rule 12, #393).
 
-## Schaal en scripts
+## Scale and scripts
 
-- Geen `[...lijst, x]` in een lus en geen `Math.max(...lijst)` over onbegrensde invoer (#412).
-- Een lege optiewaarde aan een externe CLI schakelt diens filter uit: weiger haar (`--branch=`).
-- Opslag bevat alleen tellingen en sleutels, nooit prompts, commando-argumenten of bestandsinhoud.
+- No `[...lijst, x]` in a loop and no `Math.max(...lijst)` over unbounded input (#412).
+- An empty option value to an external CLI switches off its filter: refuse it (`--branch=`).
+- Storage holds only counts and keys, never prompts, command arguments or file contents.
 
-## API en data
+## API and data
 
-- Geeft een route een waarde terug die zij als invoer accepteert (cursor), dan moet de uitvoer door het eigen invoerschema (#411).
-- Voor RLS, secdef, CSRF en foutuitvoer: skill `security-review`.
+- If a route returns a value that it accepts as input (cursor), the output must pass its own input schema (#411).
+- For RLS, secdef, CSRF and error output: skill `security-review`.
 
-## App-logica
+## App logic
 
-Uit `docs/reviews/2026-10-19-review-regressions.md` (R2, R3, R5, R9): doorgegleden app-logica.
+From `docs/reviews/2026-10-19-review-regressions.md` (R2, R3, R5, R9): app logic that slipped through.
 
-- Transactiegrens: één `withUser`-transactie per request (R-DB-03); een bijwerking buiten de database (mail, tokenopslag, sessies intrekken) volgt na de commit via `ctx.afterCommit` (`docs/gouden-pad.md`) en een fout daarin laat een herstelbare toestand achter.
-- Uniekheid, geld of statusovergang: een racetest: van twee gelijktijdige requests slaagt er precies één, de audit schrijft één regel (R-TEST-03).
-- Cache: een mutatie invalideert de eigen resource en wat de spec onder "Raakt ook" noemt (R-WEB-02); uitloggen en een 401 wissen de cache vóór de navigatie.
-- Eigenaarscontrole in elke gewijzigde handler: de actor komt uit `ctx.actor`, niet uit de invoer; toegang tot een resource uit de invoer loopt via RLS (R-DB-04).
+- Transaction boundary: one `withUser` transaction per request (R-DB-03); a side effect outside the database (mail, token storage, revoking sessions) follows after the commit via `ctx.afterCommit` (`docs/gouden-pad.md`) and an error in it leaves a recoverable state.
+- Uniqueness, money or status transition: a race test: of two concurrent requests exactly one succeeds, the audit writes one row (R-TEST-03).
+- Cache: a mutation invalidates its own resource and what the spec names under "Also affects" (R-WEB-02); logging out and a 401 clear the cache before navigation.
+- Ownership check in every changed handler: the actor comes from `ctx.actor`, not from the input; access to a resource from the input goes through RLS (R-DB-04).
 
-## Docs en instructies
+## Docs and instructions
 
-- Gedrag, API of conventies gewijzigd: doc in de PR (R-WORK-15).
-- Een omgezette test noemt reden en regel in de PR; verwijderen of skippen vraagt eigenaarakkoord.
-- Wijzigt of verdwijnt een definitie `- **R-…**`: is de norm niet uitgehold, staat een verplaatste norm inhoudelijk bij de nieuwe R-id, is de schrapreden aanvaardbaar (`docs/normen-vervallen.md`, ADR 0067)? Mist er een norm zonder R-id? Die vangt geen check.
-- Agents lezen `Wijzigt`/`Changes`, `Herziet`/`Revises`, `Vervangt`/`Supersedes` (ADR-kop) en `Besloten, nog niet gebouwd`/`Decided, not yet built` (padregel) in beide vormen.
+- Behavior, API or conventions changed: doc in the PR (R-WORK-15).
+- A converted test names reason and rule in the PR; deleting or skipping needs owner approval.
+- If a definition `- **R-…**` changes or disappears: is the norm not hollowed out, is a moved norm in substance at the new R-id, is the drop reason acceptable (`docs/normen-vervallen.md`, ADR 0067)? Is a norm without an R-id missing? No check catches that.
+- Agents read `Wijzigt`/`Changes`, `Herziet`/`Revises`, `Vervangt`/`Supersedes` (ADR header) and `Besloten, nog niet gebouwd`/`Decided, not yet built` (path rule) in both forms.
