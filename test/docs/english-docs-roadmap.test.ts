@@ -3,8 +3,10 @@
 // same items with the same phases as before, `check:roadmap` reports nothing against the base, every Parked item has the
 // field `back when:` (and `trigger:` replaces `aanleiding:`), and a verbatim file lists the Dutch units that remain.
 //
-// The base is the merge-base with origin/main, read with `git show`. The red proof of each translation check runs on a
-// frozen Dutch sample inside this test, so it stays valid after the translation has merged (the base is then English).
+// The red proof of each translation check runs on a frozen Dutch sample inside this test, so it stays valid after the
+// translation has merged. The `feiten fase` equality is a frozen pair (fixture phases.json): the phase view of the Dutch
+// roadmap before the translation and of the English roadmap as translated. Comparing against the live base or head would
+// freeze the roadmap, so a later PR that adds, completes or moves an item would fail without any translation fault.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -21,6 +23,7 @@ const ROADMAP = 'docs/roadmap.md';
 const VERBATIM = path.join(REPO, 'test/scripts/fixtures/english-conversion/rulebook/verbatim/docs__roadmap.md.json');
 const ENGLISH_HEADINGS = ['## Now', '## Next', '## Parked', '## Decisions', '## Built'];
 
+const PHASES = path.join(REPO, 'test/scripts/fixtures/english-conversion/docs/deel-r/phases.json');
 const head = (): string => readFileSync(path.join(REPO, ROADMAP), 'utf8');
 
 function baseText(): string {
@@ -150,6 +153,8 @@ describe('english-conversion-docs/AC-19: the checks hold on frozen samples', () 
     expect([...ids(ENGLISH_SAMPLE, PHASE_PART_ID)].sort()).toEqual(['3e', '6']);
     expect(phaseView(ENGLISH_SAMPLE).phases).toEqual(['Nu: fase 1 (stuk 3e)']);
     expect(phaseView(DUTCH_SAMPLE).phases).toEqual(['Nu: fase 1 (stuk 3e)']);
+    const wrongPhase = ENGLISH_SAMPLE.replace('phase 1, part 3e', 'phase 2, part 3e');
+    expect(phaseView(wrongPhase).phases).not.toEqual(phaseView(DUTCH_SAMPLE).phases);
     expect(withoutField(ENGLISH_SAMPLE)).toEqual([]);
     expect(withoutField(DUTCH_SAMPLE.replace('terug als:', 'note:'))).toHaveLength(1);
   });
@@ -173,12 +178,16 @@ describe('english-conversion-docs/AC-19: docs/roadmap.md', () => {
     ).toEqual([]);
   });
 
-  test('english-conversion-docs/AC-19: feiten fase shows the same items with the same phases as the base', () => {
-    const before = phaseView(baseText());
-    const after = phaseView(head());
-    expect(before.count).toBeGreaterThan(0);
-    expect(after.count).toBe(before.count);
-    expect(after.phases).toEqual(before.phases);
+  test('english-conversion-docs/AC-19: feiten fase shows the same items with the same phases as before the translation', () => {
+    const frozen = unsafeCast<{ dutchBase: PhaseView; englishAtTranslation: PhaseView }>(
+      JSON.parse(readFileSync(PHASES, 'utf8')),
+      'fixture written from phaseView',
+    );
+    expect(frozen.dutchBase.count).toBeGreaterThan(0);
+    expect(frozen.englishAtTranslation.count).toBe(frozen.dutchBase.count);
+    expect(frozen.englishAtTranslation.phases).toEqual(frozen.dutchBase.phases);
+    // The live roadmap is still read by the phase reader; its items may change later, so only a floor is asserted.
+    expect(phaseView(head()).count).toBeGreaterThan(0);
   });
 
   test('english-conversion-docs/AC-19: check:roadmap reports nothing against the base', () => {
