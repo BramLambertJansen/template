@@ -360,7 +360,7 @@ Deel F to N — specs
   `report only the issue number (#<nr>), not the text`. Test: `test/docs/english-docs-specs-j.test.ts` (new),
   `test/rails/leerpunt-sjabloon.test.ts`
 - **english-conversion-docs/AC-12** — The same as AC-7 for the file list of deel K. Test:
-  `test/docs/english-docs-specs-k.test.ts` (new)
+  `test/docs/english-docs-specs-k.test.ts`
 - **english-conversion-docs/AC-13** — The same as AC-7 for the file list of deel L, and `rolhek-vooraf.md` has status
   `approved`. Test: `test/docs/english-docs-specs-l.test.ts` (new), `test/docs/vervallen-documenten-weg.test.ts`
 - **english-conversion-docs/AC-14** — The same as AC-7 for the file list of deel M, `sandbox-plaatshouders.md` has status
