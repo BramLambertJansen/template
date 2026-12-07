@@ -1,4 +1,4 @@
 # Changelog
 
-Dit bestand is van de app: `pnpm app:init` schrijft het opnieuw en de app houdt hier haar eigen wijzigingen bij. De wijzigingen van
-de template staan in [docs/template-changelog.md](docs/template-changelog.md).
+This file belongs to the app: `pnpm app:init` rewrites it and the app keeps track of its own changes here. The changes
+of the template are in [docs/template-changelog.md](docs/template-changelog.md).
