@@ -648,6 +648,71 @@
       "file": "db/tests/pin.sql",
       "old": ["select 'a  ", "b';"],
       "new": ["select 'a", "b';"]
+    },
+    {
+      "ac": "AC-1",
+      "name": "a block comment moved inside an identifier",
+      "file": "db/tests/pin.sql",
+      "old": ["SELECT foo/* reason */bar FROM t;"],
+      "new": ["SELECT foobar/* reason */ FROM t;"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed body line of a `<<123` here-document",
+      "file": "scripts/pin.sh",
+      "old": ["cat <<123", "# old", "123"],
+      "new": ["cat <<123", "# new", "123"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed body line of a `<<'END TEXT'` here-document",
+      "file": "scripts/pin.sh",
+      "old": ["cat <<'END TEXT'", "# old", "END TEXT"],
+      "new": ["cat <<'END TEXT'", "# new", "END TEXT"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a comment after a normal `<<EOF` here-document, translated",
+      "file": "scripts/pin.sh",
+      "green": true,
+      "old": ["cat <<EOF", "text", "EOF", "# schrijf daarna het verslag van de stap"],
+      "new": ["cat <<EOF", "text", "EOF", "# write the report of the step afterwards"]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` line inside a multi-line basic string with an escaped quote",
+      "file": "pin.toml",
+      "old": ["x = \"\"\"before \\\"\"\"", "# old", "after\"\"\""],
+      "new": ["x = \"\"\"before \\\"\"\"", "# new", "after\"\"\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` inside a default value with nested quotes",
+      "file": "scripts/pin.sh",
+      "old": ["y=\"${x:-\"a # b\"}\""],
+      "new": ["y=\"${x:-\"a # c\"}\""]
+    },
+    {
+      "ac": "AC-2",
+      "name": "a changed `#` inside a `case` in a command substitution",
+      "file": "scripts/pin.sh",
+      "old": ["y=\"$(case $a in a) echo \"x # y\";; esac)\""],
+      "new": ["y=\"$(case $a in a) echo \"x # z\";; esac)\""]
+    },
+    {
+      "ac": "AC-29",
+      "name": "a changed `/*` inside an attribute value of `<style>`",
+      "file": "src/web/pin.html",
+      "old": ["<style data-note=\">/* old */\">body {color:red}</style>"],
+      "new": ["<style data-note=\">/* new */\">body {color:red}</style>"]
+    },
+    {
+      "ac": "AC-29",
+      "name": "a CSS comment inside a normal `<style>` body, translated",
+      "file": "src/web/pin.html",
+      "green": true,
+      "old": ["<style>/* kleur van de tekst op de pagina */ body {color:red}</style>"],
+      "new": ["<style>/* color of the text on the page */ body {color:red}</style>"]
     }
   ]
 }

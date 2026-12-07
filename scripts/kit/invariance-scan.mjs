@@ -167,6 +167,7 @@ function afterHeredocs(text, i, pending) {
  * patterns end in an unbalanced `)` (fail closed).
  * @param {string} text
  * @param {{ start: number, open: string, close: string }} group
+ * @returns {number}
  */
 function closeGroup(text, { start, open, close }) {
   let depth = 1;
@@ -188,6 +189,7 @@ function closeGroup(text, { start, open, close }) {
  * it is skipped whole, so its own quotes do not close the string; -1 when it does not close.
  * @param {string} text
  * @param {number} i
+ * @returns {number}
  */
 function closeDouble(text, i) {
   for (let j = i; j < text.length; j += 1) {
@@ -211,6 +213,7 @@ function closeDouble(text, i) {
  * `i` when none starts there, -1 when it does not close.
  * @param {string} text
  * @param {number} i
+ * @returns {number}
  */
 function shellSkip(text, i) {
   const c = text.charAt(i);

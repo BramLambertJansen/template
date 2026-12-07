@@ -156,6 +156,19 @@ describe('english-conversion-comments/AC-3: A4 directives in code', () => {
     );
     expect(differences.some((line) => /^directive changed: ".*jsdom.*" -> ".*node.*"$/.test(line))).toBe(true);
   });
+
+  test('english-conversion-comments/AC-3: a `@jsxImportSource` inside a `prettier-ignore` block changed with `references` is `directive changed`', async () => {
+    const checks = await loadChecks();
+    const source = (from: string) =>
+      `/* prettier-ignore\n * @jsxImportSource ${from}\n */\nexport const x = <div />;\n`;
+    const differences = checks.tokenCompare(source('react'), source('preact'), {
+      file: 'src/web/a.tsx',
+      references: true,
+    });
+    const changed = differences.filter((line) => line.startsWith('directive changed: '));
+    expect(changed.length, `differences: ${JSON.stringify(differences)}`).toBeGreaterThan(0);
+    expect(changed.some((line) => line.includes('preact'))).toBe(true);
+  });
 });
 
 describe('english-conversion-comments/AC-28: the reason of an eslint directive is free, its rule list is not', () => {

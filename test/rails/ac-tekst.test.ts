@@ -217,6 +217,24 @@ describe('english-conversion-comments/AC-6: a translated change-marker line is t
     expect(keys).toEqual([key(1)]);
   });
 
+  test.each([
+    ['after', false],
+    ['before', true],
+  ])(
+    'english-conversion-comments/AC-6: the Dutch base marker kept and an English one added %s it is a new marker',
+    (_order, englishFirst) => {
+      const dutchLine = `// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`;
+      const englishLine = `// CHANGED (xn/AC-1): ${reasons.english}`;
+      const head = englishFirst ? [englishLine, dutchLine] : [dutchLine, englishLine];
+      const keys = acTekstViolations({
+        basis: boom({ [SPEC]: specText, [TEST]: markerFile(dutchLine) }),
+        nu: boom({ [SPEC]: specText, [TEST]: markerFile(head.join('\n')) }),
+        hernoemd: {},
+      }).map((violation) => violation.key);
+      expect(keys).toEqual([key(1)]);
+    },
+  );
+
   test('english-conversion-comments/AC-6: an English reason turned Dutch is a new marker', () => {
     const keys = translatedKeys(`// CHANGED (xn/AC-1): ${reasons.english}`, `// GEWIJZIGD (xn/AC-1): ${reasons.dutch}`);
     expect(keys).toEqual([key(1)]);
