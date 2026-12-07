@@ -243,7 +243,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
       (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
 - [x] Deel C: ADRs `0039` to `0063` (`test/docs/english-docs-adr-c.test.ts`).
 - [x] Deel D: ADRs `0064` to `0092` (`test/docs/english-docs-adr-d.test.ts`).
-- [ ] Deel E: ADRs from `0093` to the end.
+- [x] Deel E: ADRs from `0093` to the end (`test/docs/english-docs-adr-e.test.ts`).
 - [ ] Deel F: specs `ac-toets.md` to `app-padtabel.md`.
 - [x] Deel G: specs `app-thema.md` to `ci-log.md` (`test/docs/english-docs-specs-g.test.ts`).
 - [ ] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md`.

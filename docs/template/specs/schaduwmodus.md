@@ -220,7 +220,7 @@ schaduw). Treffers van andere machines verzamelen (ADR 0106, aanvaard risico).
 
 Eerst de tests, en elke test faalt op de code van vóór de bouw (R-PRIN-04). Gebruik tijdelijke git-repo's met
 `GIT_COMMITTER_DATE` en een eigen `.claude/gates.json` met en zonder `onderhoud`, zoals `test/rails/ac-toets.test.ts`. Na de
-bouw draai je `pnpm ratchet`, dat `schaduw-termijn` in `strikt` toont; het bewijs gaat in de PR (ADR 0106, "Klaar als").
+bouw draai je `pnpm ratchet`, dat `schaduw-termijn` in `strikt` toont; het bewijs gaat in de PR (ADR 0106, "Done when").
 AC-14 breidt `test/scripts/ratchet-modules-los.test.ts` uit met `schaduw` (geen verzwakking; reden in de PR, R-TEST-02).
 
 ## Open vragen

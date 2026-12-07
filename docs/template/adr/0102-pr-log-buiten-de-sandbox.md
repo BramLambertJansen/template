@@ -1,56 +1,58 @@
-# 0102 — De hoofdsessie leest de log van een rode CI-job met een eigen script, buiten de sandbox
+# 0102 — The main session reads the log of a red CI job with its own script, outside the sandbox
 
-Status: geaccepteerd
+Status: accepted
 
-Wijzigt [0061](0061-claude-sandbox-werkstraat.md) punt 5 (één commando erbij buiten de sandbox) en
-[0069](0069-agent-merge-niet-kritiek.md) punt 4 (de ankertoets geldt ook voor dit script, zonder de modus). Drempel: A3 (een
-nieuw commando buiten de sandbox) en A4. Uitwerking: [spec](../specs/ci-log.md). Besluit van de eigenaar, 2026-11-21:
-ankertoets, net als `pr:merge` en `pr:resolve`.
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
+Changes [0061](0061-claude-sandbox-werkstraat.md) point 5 (one more command outside the sandbox) and
+[0069](0069-agent-merge-niet-kritiek.md) point 4 (the anchor check also applies to this script, without the mode). Threshold: A3 (a
+new command outside the sandbox) and A4. Elaboration: [spec](../specs/ci-log.md). Decision of the owner, 2026-11-21:
+anchor check, just like `pr:merge` and `pr:resolve`.
 
 ## Context
 
-Bij een rode CI-run haalt de agent de log van de rode job op. `gh run view --log-failed` werkt binnen de sandbox niet
-(leerpunt #679) en `gh pr …` gaat in de cloud via GraphQL, dat de proxy weigert. Sinds spec `agent-recepten` staat de route in
-de receptenkaart: drie losse `gh api`-aanroepen (runs van de commit, rode jobs, log). Een log is tientallen kilobytes groot
-(gemeten: 54 KB voor één job); de agent leest het opgeslagen bestand en zoekt zelf naar `##[error]`. Dat kost elke CI-ronde
-meerdere beurten en veel context. `gh` bereikt de token-proxy alleen buiten de sandbox (`sandbox.excludedCommands`); `gh api *`
-mag daar al (R-TOOL-02), dus de extra blootstelling is één script dat alleen leest.
+On a red CI run the agent fetches the log of the red job. `gh run view --log-failed` does not work inside the sandbox
+(lesson #679) and `gh pr …` goes via GraphQL in the cloud, which the proxy refuses. Since spec `agent-recepten` the route is in
+the recipe card: three separate `gh api` calls (runs of the commit, red jobs, log). A log is tens of kilobytes in size
+(measured: 54 KB for one job); the agent reads the saved file and searches for `##[error]` itself. That costs every CI round
+several turns and a lot of context. `gh` reaches the token proxy only outside the sandbox (`sandbox.excludedCommands`); `gh api *`
+is already allowed there (R-TOOL-02), so the extra exposure is one script that only reads.
 
-## Besluit
+## Decision
 
-1. **Eén eigen script.** `pnpm pr:log <nummer>` leest bij GitHub de kop van de PR, de runs op die commit, de rode jobs en
-   hun log, en toont per rode job alleen de regels rond elke `##[error]`, begrensd. Het schrijft niets: geen commentaar,
-   geen status, geen bestand. Elke aanroep is `gh api <endpoint>` zonder schrijvende optie, met `node_modules/.bin` uit het
-   PATH (zoals het mergescript).
-2. **Buiten de sandbox, onder een ankertoets.** `pnpm pr:log *` komt in `sandbox.excludedCommands` en in `permissions.ask`, zoals
-   `pr:merge` en `pr:resolve`.
-   Het rolhek geeft alleen precies `pnpm pr:log <nummer>` zonder prompt vrij, alleen voor de hoofdsessie, vanuit de repo-root, met
-   scripts, rails en hostbestanden gelijk aan het anker en geen `gh`, `git` of `node` in `node_modules/.bin` (de toets van
-   0069 punt 4, zonder de modus: lezen hangt niet af van wie samenvoegt). Elke andere vorm die het script herkenbaar start,
-   weigert het voor elke rol.
-3. **Subagents niet.** Een subagent krijgt een weigering; de hoofdsessie levert de uitslag aan, zoals bij `pr:verify`.
+1. **One own script.** `pnpm pr:log <nummer>` reads from GitHub the head of the PR, the runs on that commit, the red jobs and
+   their log, and shows per red job only the lines around each `##[error]`, bounded. It writes nothing: no comment,
+   no status, no file. Every call is `gh api <endpoint>` without a writing option, with `node_modules/.bin` removed from the
+   PATH (like the merge script).
+2. **Outside the sandbox, under an anchor check.** `pnpm pr:log *` goes into `sandbox.excludedCommands` and into `permissions.ask`, like
+   `pr:merge` and `pr:resolve`.
+   The role gate lets only exactly `pnpm pr:log <nummer>` through without a prompt, only for the main session, from the repo root, with
+   scripts, rails and host files equal to the anchor and no `gh`, `git` or `node` in `node_modules/.bin` (the check of
+   0069 point 4, without the mode: reading does not depend on who merges). Every other form that recognisably starts the script,
+   it refuses for every role.
+3. **Not subagents.** A subagent gets a refusal; the main session supplies the result, as with `pr:verify`.
 
-## Alternatieven
+## Alternatives
 
-- **Alleen de recepten uit de kaart:** werkt, maar kost per CI-ronde drie aanroepen en een log van tientallen kilobytes in
-  de context.
-- **Zonder ankertoets, zoals `pr:verify`:** kleiner, maar dan draait een script dat op de eigen branch is gewijzigd buiten de
-  sandbox; de eigenaar koos de ankertoets.
-- **De modus `niet-kritiek` ook eisen:** koppelt een leesactie aan de keuze wie samenvoegt; in een app met modus `eigenaar`
-  zou de agent zijn eigen CI-log niet meer kunnen lezen.
-- **De reviewer het script laten draaien (#898):** een subagent die code buiten de sandbox start, is een nieuwe grens; dat
-  vraagt een eigen besluit.
+- **Only the recipes from the card:** works, but costs three calls per CI round and a log of tens of kilobytes in
+  the context.
+- **Without an anchor check, like `pr:verify`:** smaller, but then a script changed on the own branch runs outside the
+  sandbox; the owner chose the anchor check.
+- **Also requiring the mode `niet-kritiek`:** ties a read action to the choice of who merges; in an app with mode `eigenaar`
+  the agent could no longer read its own CI log.
+- **Letting the reviewer run the script (#898):** a subagent that starts code outside the sandbox is a new boundary; that
+  requires its own decision.
 
-## Gevolgen
+## Consequences
 
-- Een rode CI-run kost de hoofdsessie één aanroep en een begrensde uitvoer in plaats van drie aanroepen en een volledige log.
-- Aanvaard risico: het script leest via `gh` in een eigen proces buiten het zicht van het rolhek, net als het merge- en het
-  sluitscript. De grens is de ankertoets: een script dat op de eigen branch is gewijzigd, krijgt geen recht.
-- Aanvaard risico: via een interpreter of een eigen script kan elke rol `gh` aanroepen zonder ankertoets; het rolhek ziet dat
-  niet (R-ROLE-10).
-- Venster: tot een sessie een anker heeft met deze wijziging, kent het rolhek `pnpm pr:log` niet, terwijl de
-  `settings.json` uit de werkmap het al buiten de sandbox zet. De regel in `ask` geeft dan een prompt: die is de grens tot
-  het anker de wijziging heeft. In de bouw-PR draait de agent het script één keer, na die prompt (besluit van de eigenaar,
-  2026-11-21; aanvaard risico: die keer draait de branchcode buiten de sandbox zonder ankertoets). Dat geldt voor elk nieuw commando buiten de sandbox: de regel in het
-  rolhek komt pas met het anker.
-- R-TOOL-02 noemt het commando; R-DOC-09 is van toepassing: de nieuwe uitzondering krijgt een tabeltest.
+- A red CI run costs the main session one call and a bounded output instead of three calls and a full log.
+- Accepted risk: the script reads via `gh` in its own process out of sight of the role gate, just like the merge script and the
+  close script. The boundary is the anchor check: a script changed on the own branch gets no right.
+- Accepted risk: via an interpreter or its own script any role can call `gh` without an anchor check; the role gate does not see that
+  (R-ROLE-10).
+- Window: until a session has an anchor with this change, the role gate does not know `pnpm pr:log`, while the
+  `settings.json` from the worktree already puts it outside the sandbox. The rule in `ask` then gives a prompt: that is the boundary until
+  the anchor has the change. In the build PR the agent runs the script once, after that prompt (decision of the owner,
+  2026-11-21; accepted risk: that one time the branch code runs outside the sandbox without an anchor check). That applies to every new command outside the sandbox: the rule in the
+  role gate only comes with the anchor.
+- R-TOOL-02 names the command; R-DOC-09 applies: the new exception gets a table test.
