@@ -7,7 +7,7 @@ import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
 import { APP_PAYMENTS, optioneel, type Optioneel } from '../rails/app-padtabel-kit';
 import { nieuw } from '../rails/padtabel-kit';
 
-// Spec app-padtabel (Ontwerp, "Afwezig of vervalst"; AC-7, AC-8): buiten een hook onderscheidt `readOptional` van het basisobject
+// Spec app-padtabel (Design, "Absent or forged"; AC-7, AC-8): buiten een hook onderscheidt `readOptional` van het basisobject
 // echte afwezigheid (`{ afwezig: true }`, de enige uitkomst die "geen app-rijen" mag betekenen) van een basisobject dat er wel
 // is maar niet gelezen kan worden: een ontbrekend of kapot blob- of tree-object, een gitlink of een symlink op het pad gooit.
 const APP = '.claude/gates.app.json';
