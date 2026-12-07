@@ -83,6 +83,9 @@ export function jsdocTags(body) {
     });
 }
 const TEST_CALLS = new Set(['describe', 'it', 'test', 'suite']);
+// Leaves that are no token: the end of the file, and the prose of a JSDoc block (a block without tags is one leaf, a
+// description beside a `{@link}` is JSDocText); tag types, names and link targets stay tokens.
+const SKIPPED_LEAVES = new Set([ts.SyntaxKind.EndOfFileToken, ts.SyntaxKind.JSDoc, ts.SyntaxKind.JSDocText]);
 
 /** @param {string} file */
 function scriptKind(file) {
@@ -229,7 +232,7 @@ function lex(text, { file, testNames = false }) {
       return;
     }
     if (!ts.isJsxText(node)) comments(node.pos);
-    if (node.kind === ts.SyntaxKind.EndOfFileToken) return;
+    if (SKIPPED_LEAVES.has(node.kind)) return;
     const value = ts.isJsxText(node) ? jsxText(node.text) : node.getText(source);
     if (value === '') return;
     const identifier = ts.isIdentifier(node);
