@@ -1,114 +1,120 @@
-# Gegevensweergave en navigatie
+# Data display and navigation
 
-Deze componenten horen bij [de spec](template/specs/ui-data-display.md) en staan met werkende voorbeelden op de bestaande
-adminpagina `/design-system`. Importeer componenten en types uit de app-barrel `src/web/ui/index.ts`.
-Geen nieuwe dependency, netwerklaag, token of autorisatie is nodig.
-De lokale voorbeeldafbeeldingen staan in `src/web/public/`, onder de Vite-root (`vite.config.ts:95`). Ze laden daardoor
-via dezelfde origin in development en de productiebuild, zonder aanvullende configuratie.
+These components belong to [the spec](template/specs/ui-data-display.md) and are on the existing admin page
+`/design-system` with working examples. Import components and types from the app barrel `src/web/ui/index.ts`.
+No new dependency, network layer, token or authorisation is needed.
+The local example images are in `src/web/public/`, under the Vite root (`vite.config.ts:95`). As a result they load
+via the same origin in development and in the production build, without extra configuration.
 
-## ID's en invoer
+## IDs and input
 
-Gebruik niet-lege, unieke ID's voor de rijen en kolommen van `DataTable` en voor de items van `Tabs` en `Gallery`.
-De rij-ID komt uit `getRowId`; kolommen en items hebben een eigen `id`. Een `DataTable` heeft minstens één kolom nodig.
-De componenten weigeren invoer die hier niet aan voldoet; een lege lijst met rijen of items is wel toegestaan.
+Use non-empty, unique IDs for the rows and columns of `DataTable` and for the items of `Tabs` and `Gallery`.
+The row ID comes from `getRowId`; columns and items have their own `id`. A `DataTable` needs at least one column.
+The components refuse input that does not meet this; an empty list of rows or items is allowed.
 
 ## DataTable
 
-Geef rows, getRowId, columns en een label. Een kolom heeft id, header en cell(row); sortable maakt de header bedienbaar
-wanneer ook sort/onSortChange zijn opgegeven. DataTable sorteert zelf geen data: de ouder verwerkt sortering lokaal of
-in de query. Zonder sortprops blijft de tabel statisch. Gebruik AsyncView buiten de tabel voor laden/fout/leeg bij queries.
+Give rows, getRowId, columns and a label. A column has id, header and cell(row); sortable makes the header operable
+when sort/onSortChange are given too. DataTable does not sort data itself: the parent handles sorting locally or
+in the query. Without sort props the table stays static. Use AsyncView outside the table for loading/error/empty with
+queries.
 
-`selection` is optioneel en wordt door de ouder beheerd. Geef daarin `selectedIds`, `onSelectionChange`,
-`selectionLabel` en `selectAllLabel` mee: de laatste twee benoemen de selectievakjes voor schermlezers.
-`selectedIds` bevat stabiele ids, ook van andere pagina's. Select-all raakt uitsluitend de aangeleverde rijen;
-bij geen rijen is het disabled en bij deels geselecteerd native indeterminate. De ouder beslist wanneer selectie reset
-bij filteren. `rowActions` met `actionsLabel` blijft een aparte kolom; geef eigen acties disabled wanneer `busy`.
-`busy` blokkeert sorteren, selecteren en meer laden en zet aria-busy. Het tabelvoorbeeld gebruikt lokale data.
+`selection` is optional and managed by the parent. Pass `selectedIds`, `onSelectionChange`,
+`selectionLabel` and `selectAllLabel` in it: the last two name the checkboxes for screen readers.
+`selectedIds` holds stable ids, also from other pages. Select-all touches exclusively the supplied rows;
+with no rows it is disabled and when partly selected it is native indeterminate. The parent decides when the selection
+resets on filtering. `rowActions` with `actionsLabel` stays a separate column; make your own actions disabled when
+`busy`.
+`busy` blocks sorting, selecting and loading more and sets aria-busy. The table example uses local data.
 
-`loadMore` ontvangt hasMore/loading/onLoadMore/label/loadingLabel; de ouder beheert cursor/data en laadstatus.
-Een lijst met "Meer laden" is altijd `DataTable` met `loadMore` binnen `AsyncView` met `refresh`, met rijen via `uniqueById`
-(`docs/gouden-pad.md`, stap 9; spec `resource-generator`).
-Geen paginanummers of totaal worden verzonnen. Zet loading zodra laden start om herhaalde acties te blokkeren.
-De bestaande benoemde Table-regio scrolt intern op mobiel en blijft met het toetsenbord bereikbaar.
+`loadMore` receives hasMore/loading/onLoadMore/label/loadingLabel; the parent manages cursor/data and loading state.
+A list with "Meer laden" is always `DataTable` with `loadMore` inside `AsyncView` with `refresh`, with rows via
+`uniqueById` (`docs/gouden-pad.md`, step 9; spec `resource-generator`).
+No page numbers or totals are made up. Set loading as soon as loading starts, to block repeated actions.
+The existing named Table region scrolls internally on mobile and stays reachable with the keyboard.
 
-De exacte props en hun samenhang staan in [DataTableProps](../src/core/web/ui/data-table.tsx).
+The exact props and how they fit together are in [DataTableProps](../src/core/web/ui/data-table.tsx).
 
-## CSV-export
+## CSV export
 
-Spec [csv-export](template/specs/csv-export.md). `ExportCsvButton` downloadt de rijen die je meegeeft als CSV-bestand,
-volledig in de browser: geen route, permissie of dependency. Voorbeeld: de DataTable-sectie op `/design-system`.
+Spec [csv-export](template/specs/csv-export.md). `ExportCsvButton` downloads the rows you pass as a CSV file,
+entirely in the browser: no route, permission or dependency. Example: the DataTable section on `/design-system`.
 
-- API: `rows`, `columns` (`CsvColumn<Row>`: `header` en `value(row)`), `filename` (getrimd, `.csv` erbij als het
-  ontbreekt), optioneel `label`, `doneLabel`, `errorLabel` en `disabled`. `toCsv(rows, columns)` geeft dezelfde tekst
-  zonder download (`src/core/web/ui/csv.ts`).
-- Excel-formaat: UTF-8 met BOM, puntkomma als scheidingsteken en CRLF tussen regels, zodat Nederlandse Excel het bestand
-  direct goed opent. Een cel met `;`, `"` of een regeleinde komt tussen aanhalingstekens.
-- Formule-neutralisatie: een cel of kop die begint met `=`, `+`, `-`, `@`, tab of CR krijgt een apostrof vooraan, zodat
-  Excel hem niet als formule uitvoert. Een negatief getal wordt daardoor tekst.
-- Alleen geladen rijen: de knop exporteert precies de meegegeven `rows`, in die volgorde. Bij "Meer laden" of een cursor
-  bevat een export van een deels geladen lijst alleen de geladen rijen; er komt geen totaal- of aantalregel bij.
-- Formatteren: `value` geeft altijd een string. Formatteer getallen, bedragen en datums zelf via
-  `src/core/web/lib/format.ts`, zodat het Nederlandse formaat in het bestand staat.
-- Zet `disabled` zolang de lijst laadt. Lege `filename`, lege `columns` of een lege kop gooit tijdens render
-  (ErrorBoundary); een fout bij het opbouwen of downloaden toont de foutregel onder de knop.
+- API: `rows`, `columns` (`CsvColumn<Row>`: `header` and `value(row)`), `filename` (trimmed, `.csv` appended when
+  missing), optionally `label`, `doneLabel`, `errorLabel` and `disabled`. `toCsv(rows, columns)` returns the same text
+  without a download (`src/core/web/ui/csv.ts`).
+- Excel format: UTF-8 with BOM, semicolon as separator and CRLF between lines, so Dutch Excel opens the file
+  correctly right away. A cell with `;`, `"` or a line break goes between quotes.
+- Formula neutralisation: a cell or header that starts with `=`, `+`, `-`, `@`, tab or CR gets a leading apostrophe,
+  so Excel does not run it as a formula. A negative number therefore becomes text.
+- Loaded rows only: the button exports exactly the passed `rows`, in that order. With "Meer laden" or a cursor,
+  an export of a partly loaded list holds only the loaded rows; no total or count line is added.
+- Formatting: `value` always returns a string. Format numbers, amounts and dates yourself via
+  `src/core/web/lib/format.ts`, so the Dutch format is in the file.
+- Set `disabled` while the list is loading. An empty `filename`, empty `columns` or an empty header throws during render
+  (ErrorBoundary); an error while building or downloading shows the error line below the button.
 
 ## Tabs
 
-Tabs ontvangt label en items met id/label/content/disabled. Gebruik value/onValueChange voor controlled gedrag of
-optioneel defaultValue. Left/Right/Home/End verplaatsen focus; Enter/Space activeert. Inactieve panelen blijven gemount
-maar hidden, zodat invoer bewaard blijft. Een paneel met eigen focusbare inhoud krijgt geen extra Tab-stop.
-Onbekende expliciete waarden worden niet vervangen; de eerste enabled tab blijft bereikbaar. Verdwijnt een actieve
-uncontrolled tab, dan herstelt de eerste enabled tab zonder wijzigingscallback. Focusherstel steelt geen externe focus.
-Ook als tabs later geladen worden of na een lege/volledig uitgeschakelde tussenstand terugkomen, wordt de eerste enabled
-tab actief. Die keuze blijft daarna bij herschikken behouden. Een onbekende expliciete waarde wordt ook dan niet vervangen
+Tabs receives a label and items with id/label/content/disabled. Use value/onValueChange for controlled behaviour or
+optionally defaultValue. Left/Right/Home/End move focus; Enter/Space activates. Inactive panels stay mounted
+but hidden, so input is kept. A panel with focusable content of its own gets no extra Tab stop.
+Unknown explicit values are not replaced; the first enabled tab stays reachable. If an active
+uncontrolled tab disappears, the first enabled tab takes over without a change callback. Focus recovery steals no
+external focus.
+Also when tabs are loaded later or come back after an empty or fully disabled state in between, the first enabled
+tab becomes active. That choice is then kept when reordering. An unknown explicit value is not replaced then either
 (`src/core/web/ui/tabs-empty-recovery.test.tsx`).
-Na bewust verlaten van een zichtbaar, bereikbaar veld wordt ook een blur zonder volgend focusdoel gerespecteerd
-(`src/core/web/ui/tabs.tsx:87`); een latere ouderwissel trekt focus dan niet terug.
+After deliberately leaving a visible, reachable field, a blur without a next focus target is respected too
+(`src/core/web/ui/tabs.tsx:87`); a later change by the parent then does not pull focus back.
 
 ## Gallery
 
-Gallery-items bevatten id/src/alt en optioneel caption/description. Benoem de lijst met label en geef unavailableText.
-Afbeeldingen laden lazy. Een fout toont een placeholder; een andere src wordt opnieuw geprobeerd. Voor decoratieve beelden
-mag alt leeg zijn. Geef voor de preview `preview.previewLabel` en `preview.closeLabel` mee; beide horen bij het
-optionele `preview`-object ([GalleryProps](../src/core/web/ui/gallery.tsx)). Een caption wordt de
-Dialogtitel, anders de previewlabel. De bestaande Dialog bewaakt focus/Escape; verwijderen van de geopende kaart sluit
-preview en focust de gallerycontainer. De previewinhoud heeft interne verticale scrolling. Geen remote voorbeeldmedia.
-Previewknoppen breken lange labels binnen de kaart af (`src/core/web/ui/gallery.tsx:87`), zodat ze de pagina niet verbreden.
+Gallery items hold id/src/alt and optionally caption/description. Name the list with label and give unavailableText.
+Images load lazily. An error shows a placeholder; a different src is tried again. For decorative images
+alt may be empty. For the preview, pass `preview.previewLabel` and `preview.closeLabel`; both belong to the
+optional `preview` object ([GalleryProps](../src/core/web/ui/gallery.tsx)). A caption becomes the
+Dialog title, otherwise the preview label. The existing Dialog guards focus/Escape; removing the open card closes the
+preview and focuses the gallery container. The preview content has internal vertical scrolling. No remote example
+media.
+Preview buttons wrap long labels inside the card (`src/core/web/ui/gallery.tsx:87`), so they do not widen the page.
 
 ## ListToolbar
 
-Bestaande Select-filters en props blijven bruikbaar. `searchable` op een filter gebruikt Combobox; een lege Select-optie
-wordt de placeholder en wordt niet aan Combobox doorgegeven. De wisactie kiest de lege waarde. Disabled opties zijn
-alleen actief in searchable-modus; het Select-contract verandert niet.
+Existing Select filters and props stay usable. `searchable` on a filter uses Combobox; an empty Select option
+becomes the placeholder and is not passed to Combobox. The clear action picks the empty value. Disabled options are
+only active in searchable mode; the Select contract does not change.
 
-`showActiveFilters` toont verwijderbare chips voor committed zoekterm en filterwaarden. Filterchip wissen verandert één
-filter en focust dat veld; zoekchip/alles wissen annuleert de pending zoekdebounce. De ouder beheert URL/query/sortering.
-Filter-id's krijgen een eigen prefix, ook wanneer hun waarde zoeken of sorteren is. Geen chips voor sortering.
-Een lopende zoekdebounce gebruikt bij afloop de actuele `onQueryChange`, ook als de ouder intussen een filter of sortering
-wijzigt. Alleen een nieuwe callback herstart de wachttijd niet en verstuurt geen extra zoekopdracht.
+`showActiveFilters` shows removable chips for the committed search term and filter values. Clearing a filter chip
+changes one filter and focuses that field; clearing the search chip or everything cancels the pending search debounce.
+The parent manages URL/query/sorting.
+Filter IDs get their own prefix, also when their value is search or sort. No chips for sorting.
+A running search debounce uses the current `onQueryChange` when it ends, also if the parent changes a filter or the
+sorting in the meantime. A new callback alone does not restart the wait and sends no extra search.
 
 ## Carousel
 
-Vervallen uit deze tranche op verzoek van de eigenaar (2026-10-15): de touchregressie (tik op een dia-actie na een swipe)
-bleef in `gate:slow` falen. Component, voorbeeld en tests zijn verwijderd; AC-7 vervalt door
-[ADR 0114](template/adr/0114-carousel-uit-ui-data-display.md). Een Carousel komt alleen terug met een nieuwe spec.
+Withdrawn from this batch at the request of the owner (2026-10-15): the touch regression (tap on a slide action after a
+swipe) kept failing in `gate:slow`. Component, example and tests were removed; AC-7 is withdrawn by
+[ADR 0114](template/adr/0114-carousel-uit-ui-data-display.md). A Carousel only comes back with a new spec.
 
-## Acceptatiebewijs
+## Acceptance evidence
 
-| Criterium | Tests |
+| Criterion | Tests |
 | --- | --- |
-| AC-1 exports/types/defaultcompatibiliteit | `src/web/ui/data-display-barrel.test.tsx`, typecheck, check:catalogus |
-| AC-2 tabel/sortering/ids | `src/core/web/ui/data-table.test.tsx`, `e2e/ui-data-display.spec.ts` |
-| AC-3 selectie/busy/leeg/meer laden | `src/core/web/ui/data-table.test.tsx`, `e2e/ui-data-display.spec.ts` |
-| AC-4 tabs/keyboard/staat/focus | `src/core/web/ui/tabs.test.tsx`, `src/core/web/ui/tabs-blur.test.tsx`, `src/core/web/ui/tabs-empty-recovery.test.tsx`, `e2e/ui-data-display.spec.ts` |
-| AC-5 gallery/fout/preview | `src/core/web/ui/gallery.test.tsx`, `e2e/ui-data-display.spec.ts` |
-| AC-6 toolbar/adaptatie/chips/debounce | `src/core/web/ui/list-toolbar-filters.test.tsx`, `e2e/ui-data-display.spec.ts` |
-| AC-7 carousel/controlled/swipe | vervallen door [ADR 0114](template/adr/0114-carousel-uit-ui-data-display.md) |
-| AC-8 structurele wijzigingen/id-fouten | `src/core/web/ui/data-table.test.tsx`, `src/core/web/ui/tabs.test.tsx`, `src/core/web/ui/tabs-empty-recovery.test.tsx`, `src/core/web/ui/gallery.test.tsx`, `src/core/web/ui/list-toolbar-filters.test.tsx` |
-| AC-9 bronindex en voorbeelden | `e2e/design-system-coverage.spec.ts`, `e2e/ui-data-display.spec.ts`, check:catalogus |
-| AC-10 responsive/touch/axe/CSP/thema/reduced motion | `e2e/ui-data-display.spec.ts` |
+| AC-1 exports/types/default compatibility | `src/web/ui/data-display-barrel.test.tsx`, typecheck, check:catalogus |
+| AC-2 table/sorting/ids | `src/core/web/ui/data-table.test.tsx`, `e2e/ui-data-display.spec.ts` |
+| AC-3 selection/busy/empty/load more | `src/core/web/ui/data-table.test.tsx`, `e2e/ui-data-display.spec.ts` |
+| AC-4 tabs/keyboard/state/focus | `src/core/web/ui/tabs.test.tsx`, `src/core/web/ui/tabs-blur.test.tsx`, `src/core/web/ui/tabs-empty-recovery.test.tsx`, `e2e/ui-data-display.spec.ts` |
+| AC-5 gallery/error/preview | `src/core/web/ui/gallery.test.tsx`, `e2e/ui-data-display.spec.ts` |
+| AC-6 toolbar/adaptation/chips/debounce | `src/core/web/ui/list-toolbar-filters.test.tsx`, `e2e/ui-data-display.spec.ts` |
+| AC-7 carousel/controlled/swipe | withdrawn by [ADR 0114](template/adr/0114-carousel-uit-ui-data-display.md) |
+| AC-8 structural changes/id errors | `src/core/web/ui/data-table.test.tsx`, `src/core/web/ui/tabs.test.tsx`, `src/core/web/ui/tabs-empty-recovery.test.tsx`, `src/core/web/ui/gallery.test.tsx`, `src/core/web/ui/list-toolbar-filters.test.tsx` |
+| AC-9 source index and examples | `e2e/design-system-coverage.spec.ts`, `e2e/ui-data-display.spec.ts`, check:catalogus |
+| AC-10 responsive/touch/axe/CSP/theme/reduced motion | `e2e/ui-data-display.spec.ts` |
 
-Elk testbestand noemt het criterium als `ui-data-display/AC-n` boven de test die het toetst.
+Every test file names the criterion as `ui-data-display/AC-n` above the test that checks it.
 
-Testbestanden staan naast corecomponenten; de browserflows gebruiken echte login/API op 375 en 1280 px. Bestaande tests
-kregen alleen het AC-commentaar; geen gate, timeout of runnerinstelling wordt aangepast. De tabel-/filter-/gallerycombinatie heeft uitsluitend lokale data.
+Test files are next to the core components; the browser flows use real login/API at 375 and 1280 px. Existing tests
+only got the AC comment; no gate, timeout or runner setting is changed. The table/filter/gallery combination has
+exclusively local data.

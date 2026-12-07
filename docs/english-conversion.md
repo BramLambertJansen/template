@@ -255,7 +255,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel N: specs from `template-release.md` to the end.
 - [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
 - [ ] Deel P: the other `docs/operations/*.md`.
-- [ ] Deel Q: UI docs.
+- [x] Deel Q: UI docs (`test/docs/english-docs-ui.test.ts`).
 - [ ] Deel R: `docs/roadmap.md`.
 - [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
       (`test/docs/english-docs-history.test.ts`).
@@ -263,7 +263,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`
       (`test/docs/english-docs-guides-u.test.ts`).
 - [ ] Deel V: `docs/ENVIRONMENT.md`.
-- [ ] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md`.
+- [x] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md` (`test/docs/english-docs-setup.test.ts`).
 
 ### Phase 5 — comments
 

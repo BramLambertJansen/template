@@ -75,7 +75,8 @@ function planVan(dir: string, opties: Parameters<typeof planAppInit>[1]): { pad:
   }
 }
 
-const herkomst = (repository: string) => `Gebouwd op [${repository}](https://github.com/${repository}).`;
+// CHANGED (english-conversion-docs/AC-24): app:init writes the English origin sentence; was `Gebouwd op […]`.
+const herkomst = (repository: string) => `Built on [${repository}](https://github.com/${repository}).`;
 
 describe('template-repo/AC-9: planAppInit volgt template.repository', () => {
   test('template-repo/AC-9: de template-regel blijft, de onderhoud-regel met dezelfde repo gaat weg, de rest is byte voor byte gelijk', () => {

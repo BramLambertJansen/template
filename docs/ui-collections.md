@@ -1,59 +1,62 @@
-# Collecties en doorzoekbare keuzevelden
+# Collections and searchable select fields
 
-Importeer uit `src/web/ui/index.ts`. De admincatalogus toont Combobox, FormComboboxField, Accordion, List/ListItem en
-DescriptionList. Iedere rij in de componentenindex heeft een voorbeeldknop; interne popup- en accordiononderdelen zijn
-alleen via hun oudercomponent te gebruiken.
+Import from `src/web/ui/index.ts`. The admin catalogue shows Combobox, FormComboboxField, Accordion, List/ListItem and
+DescriptionList. Every row in the component index has an example button; internal popup and accordion parts can only be
+used through their parent component.
 
 ## Combobox
 
-Combobox kiest één string uit lokale `options: { value, label, disabled? }[]`. Zoektekst is tijdelijk: alleen kiezen en
-wissen veranderen de waarde. Gebruik `value` en `onValueChange`; geef een naam met Field/id of aria-label.
-`placeholder` en `emptyText` kunnen door de app worden aangeleverd. Zonder emptyText wordt de bestaande lege melding gebruikt.
-`clearable` vereist een toegankelijke `clearLabel`. Labels en waarden blijven van de app; het component kent geen rollen.
+Combobox picks one string from local `options: { value, label, disabled? }[]`. The search text is temporary: only
+picking and clearing change the value. Use `value` and `onValueChange`; give it a name with Field/id or aria-label.
+`placeholder` and `emptyText` can be supplied by the app. Without emptyText the existing empty message is used.
+`clearable` requires an accessible `clearLabel`. Labels and values belong to the app; the component knows no roles.
 
-Focus opent de keuzelijst, ook bij `autoFocus` of focus tijdens het mounten. Dat kiest of wijzigt nog geen waarde.
-ArrowDown/ArrowUp navigeren langs enabled opties, Enter kiest, Escape annuleert en Tab kiest niets stilzwijgend.
-DOM-focus blijft op de tekstinput; de actieve optie wordt met aria-activedescendant aangekondigd en in beeld gescrold.
-Tekstbewerking en IME blijven native. De popup blijft in dezelfde DOM-compositie en werkt binnen Dialog.
-Een gekozen waarde die uit options verdwijnt wordt niet vervangen: de placeholder verschijnt tot de ouder een waarde herstelt.
-Optionvalues zijn uniek en niet leeg; programmeerfouten worden expliciet geweigerd.
+Focus opens the listbox, also with `autoFocus` or focus during mounting. That does not yet pick or change a value.
+ArrowDown/ArrowUp navigate along enabled options, Enter picks, Escape cancels and Tab does not silently pick anything.
+DOM focus stays on the text input; the active option is announced with aria-activedescendant and scrolled into view.
+Text editing and IME stay native. The popup stays in the same DOM composition and works inside Dialog.
+A chosen value that disappears from options is not replaced: the placeholder appears until the parent restores a value.
+Option values are unique and not empty; programming errors are refused explicitly.
 
-Voor echte formulieren gebruik je FormComboboxField met form, name, label en options. Het veld accepteert alleen stringpaden
-en vereist een stringdefault. De adapter gebruikt dezelfde Field/RHF-structuur voor hulptekst, touched, foutfocus en
-serverveldfouten. Hij geeft een resetKey door aan Combobox, zodat form.reset ook een zoekactie wist wanneer de waarde gelijk
-blijft. De native input blijft daarbij gemount. In het catalogusvoorbeeld staat Annuleren boven de velden, zodat een geopende keuzelijst de resetbediening niet bedekt. Een losse ouder kan dezelfde optionele resetKey gebruiken voor zo'n reset.
-Geen netwerkzoekactie, vrije invoer of multiselect in deze versie.
+For real forms you use FormComboboxField with form, name, label and options. The field accepts only string paths
+and requires a string default. The adapter uses the same Field/RHF structure for help text, touched, error focus and
+server field errors. It passes a resetKey to Combobox, so form.reset also clears a search when the value stays
+the same. The native input stays mounted. In the catalogue example Annuleren is above the fields, so an open listbox
+does not cover the reset control. A standalone parent can use the same optional resetKey for such a reset.
+No network search, free input or multiselect in this version.
 
 ## Accordion
 
-Geef items met stabiele id, title, content en optioneel disabled. Mode single (standaard) heeft maximaal één open id;
-multiple kan meerdere items openhouden. Gebruik defaultValue voor lokale state, of value/onValueChange voor een
-controlled instantie. Open ids zijn readonly stringarrays; onbekende ids openen geen ander item.
-headingLevel is 2, 3 of 4, standaard 3. Triggers zijn bestaande Buttons. Panelen blijven gemount wanneer ze hidden zijn,
-zodat inhoud behouden blijft; gesloten inhoud is niet met Tab bereikbaar. Als de ouder een paneel sluit terwijl focus erin
-staat, gaat focus terug naar de trigger. Disabled triggers gebruiken aria-disabled en voeren geen toggle uit; ze blijven focusbaar voor herstel uit een door de ouder gesloten paneel. Er worden geen extra region-landmarks toegevoegd.
+Give items with a stable id, title, content and optionally disabled. Mode single (default) has at most one open id;
+multiple can keep several items open. Use defaultValue for local state, or value/onValueChange for a
+controlled instance. Open ids are readonly string arrays; unknown ids open no other item.
+headingLevel is 2, 3 or 4, default 3. Triggers are existing Buttons. Panels stay mounted when they are hidden,
+so content is kept; closed content cannot be reached with Tab. If the parent closes a panel while focus is
+inside it, focus returns to the trigger. Disabled triggers use aria-disabled and do not toggle; they stay focusable
+for recovery from a panel the parent closed. No extra region landmarks are added.
 
-## Lijsten en metadata
+## Lists and metadata
 
-List/ListItem gebruiken ul/li. ListItem ontvangt title en optioneel description, leading en actions. Leading is decoratief;
-plaats interactieve bediening in title of actions. Een hele rij is geen omvattende button. Geef onderscheidbare actienamen
-wanneer meerdere rijen dezelfde actie hebben.
-DescriptionList gebruikt dl/dt/dd met items { id, term, value }. Op mobiel staan termen boven waarden, vanaf md ernaast.
-Beide patronen laten lege inhoud aan de ouder; gebruik zo nodig EmptyState/AsyncView. Geen eigen query- of laadmechanisme.
+List/ListItem use ul/li. ListItem receives title and optionally description, leading and actions. Leading is decorative;
+put interactive controls in title or actions. A whole row is not an enclosing button. Give distinguishable action names
+when several rows have the same action.
+DescriptionList uses dl/dt/dd with items { id, term, value }. On mobile, terms are above values, from md beside them.
+Both patterns leave empty content to the parent; use EmptyState/AsyncView where needed. No query or loading mechanism
+of their own.
 
-## Verificatie per criterium
+## Verification per criterion
 
-| Criteria | Bewijs |
+| Criteria | Evidence |
 | --- | --- |
-| AC-1 exports en bestaand gebruik | typecheck, check:catalogus en bestaande featuretests |
-| AC-2/3/4 keuze, filter, annuleren, IME, disabled, ids | combobox.test.tsx en ui-collections.spec.ts |
-| AC-5 stringtype, touched, reset en serverfout | form-combobox-field.test.tsx en ui-collections.spec.ts |
-| AC-6 accordionstate en sluitfocus | accordion.test.tsx en ui-collections.spec.ts |
-| AC-7 semantiek en zelfstandige acties | collections.test.tsx en ui-collections.spec.ts |
-| AC-8 index en echte voorbeelden | check:catalogus en bestaande design-system-coverage.spec.ts |
-| AC-9 browser, touch, Dialog, CSP, axe, thema en overflow | ui-collections.spec.ts op 375/1280 px |
-| AC-10 alleen lokale data | bestaande design-system.spec.ts controleert API-aanroepen; demo's gebruiken lokale state |
+| AC-1 exports and existing use | typecheck, check:catalogus and existing feature tests |
+| AC-2/3/4 choice, filter, cancel, IME, disabled, ids | combobox.test.tsx and ui-collections.spec.ts |
+| AC-5 string type, touched, reset and server error | form-combobox-field.test.tsx and ui-collections.spec.ts |
+| AC-6 accordion state and close focus | accordion.test.tsx and ui-collections.spec.ts |
+| AC-7 semantics and standalone actions | collections.test.tsx and ui-collections.spec.ts |
+| AC-8 index and real examples | check:catalogus and existing design-system-coverage.spec.ts |
+| AC-9 browser, touch, Dialog, CSP, axe, theme and overflow | ui-collections.spec.ts at 375/1280 px |
+| AC-10 local data only | existing design-system.spec.ts checks API calls; demos use local state |
 
-Nieuwe componenttests staan naast de corecomponenten; de echte-stack-browsertest staat onder e2e/. Bestaande tests en
-limieten blijven intact. DataTable en Gallery zijn later gebouwd: zie [gegevensweergave](ui-data-display.md);
-Carousel is daar weer geschrapt (ADR 0114).
+New component tests are next to the core components; the real-stack browser test is under e2e/. Existing tests and
+limits stay intact. DataTable and Gallery were built later: see [data display](ui-data-display.md);
+Carousel was dropped again there (ADR 0114).
