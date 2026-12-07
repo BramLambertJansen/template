@@ -1,10 +1,10 @@
 # 0116 — English is the language of the repository; the conversation follows the user
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-12-03: thresholds and consequences: until phase 9 the language rule is not strict to 0; `check:language` runs in shadow from phase 1 and its `hard` decision (ADR 0106) makes it a per-directory, only-down ratchet (owner, spec `english-conversion-tools`, OV-1)
-Herzien: 2026-12-03: decision 12: the release is 0.4.0, not 0.3.1, because the fragment has update steps (ADR 0094 point 3; #1132)
-Herzien: 2026-12-06: criterion A behaviour: the test inventory may grow; `check:invariance` reports only a loss as red and growth as a note (owner, spec `english-conversion-tools`, AC-33, AC-34)
+Revised: 2026-12-03: thresholds and consequences: until phase 9 the language rule is not strict to 0; `check:language` runs in shadow from phase 1 and its `hard` decision (ADR 0106) makes it a per-directory, only-down ratchet (owner, spec `english-conversion-tools`, OV-1)
+Revised: 2026-12-03: decision 12: the release is 0.4.0, not 0.3.1, because the fragment has update steps (ADR 0094 point 3; #1132)
+Revised: 2026-12-06: criterion A behaviour: the test inventory may grow; `check:invariance` reports only a loss as red and growth as a note (owner, spec `english-conversion-tools`, AC-33, AC-34)
 Revised: 2026-12-06: phases and criterion D: phase 4 also translates every doc no other phase owns, the ADR, design and PR templates move to phase 6, and the rows of `docs/normen-vervallen.md` join the closed list of exceptions (owner, spec `english-conversion-docs`, D2, D3)
 Revised: 2026-12-06: by [0117](0117-english-names-and-messages-in-the-database.md) point 2 and 3: decision 8: the column is renamed in place in the expand migration, the old function name `has_counted_beheer` stays as a wrapper and `p_beheer` is renamed in the contract migration (owner, spec `english-conversion-database`)
 

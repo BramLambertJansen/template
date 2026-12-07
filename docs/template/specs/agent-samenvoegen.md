@@ -222,7 +222,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
 ## Buiten scope
 
 - `gebouwd` afleiden uit de merge (overnameplan punt 4a): eigen PR daarna.
-- Auto-merge van GitHub en een melding achteraf (ADR 0093, Alternatieven).
+- Auto-merge van GitHub en een melding achteraf (ADR 0093, Alternatives).
 - Een machineaccount of de review van een code-eigenaar terug voor een app met echte gebruikers: eigen app-ADR.
 - `CODEOWNERS` en `scripts/kit/codeowners.mjs` verwijderen; het rolhek wijzigen; een lichtere reviewroute voor docs.
 - De App `bram-template-agent` van de repo halen: dat doet de eigenaar op GitHub.

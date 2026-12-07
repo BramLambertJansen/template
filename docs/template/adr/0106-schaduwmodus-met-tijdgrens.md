@@ -1,80 +1,82 @@
-# 0106 — Een nieuwe controle draait eerst in schaduw, met een vooraf genoemde drempel en een verplicht besluit
+# 0106 — A new check first runs in shadow, with a threshold named in advance and a mandatory decision
 
-Status: geaccepteerd
+Status: accepted
 
-Wijzigt [0091](0091-effecttoets-vervalt.md) (het bezwaar tegen alleen loggen onder Alternatieven) en
-[0071](0071-rolhek-vooraf-vaste-lijst.md) punt 6; de effecttoets zelf komt niet terug. Drempel: A4 (wijzigt twee
-geaccepteerde ADR's) en A3 (een nieuwe controle blokkeert tijdens haar schaduwperiode nog niet). Randvoorwaarde: R-PRIN-09
-en R-PRIN-10, geen bestaande controle wordt zachter. Golf 4c van het overnameplan (review 2026-11-18, §6). De merge door de
-eigenaar is het besluit.
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
+Changes [0091](0091-effecttoets-vervalt.md) (the objection to only logging under Alternatives) and
+[0071](0071-rolhek-vooraf-vaste-lijst.md) point 6; the effect check itself does not come back. Threshold: A4 (changes two
+accepted ADRs) and A3 (a new check does not yet block during its shadow period). Precondition: R-PRIN-09
+and R-PRIN-10, no existing check becomes softer. Wave 4c of the adoption plan (review 2026-11-18, §6). The merge by the
+owner is the decision.
 
 ## Context
 
-Meer dan 22.000 regels werkstraat zijn gebouwd en later weer verwijderd. De effecttoets gaf op 12 november 2026 ruim 340
-meldingen in één sessie, geen ervan een overtreding, en blokkeerde de Stop-hook, `pnpm pr:verify` en `pnpm pr:merge` (0091).
-ADR 0071 punt 6 had een schaduwmodus met meetreeks; die verviel met de effecttoets. ADR 0091 wees "alleen loggen" af omdat
-niemand het log leest tot het misgaat. Dat bezwaar geldt voor een log zonder einde, niet voor een log met een vaste einddatum
-en een besluit dat niet kan uitblijven.
+More than 22,000 lines of workflow were built and later removed again. On 12 November 2026 the effect check gave well over 340
+reports in one session, none of them a violation, and blocked the Stop hook, `pnpm pr:verify` and `pnpm pr:merge` (0091).
+ADR 0071 point 6 had a shadow mode with a measurement series; it was dropped with the effect check. ADR 0091 rejected "only logging" because
+nobody reads the log until it goes wrong. That objection applies to a log without an end, not to a log with a fixed end date
+and a decision that cannot fail to come.
 
-De bouwstenen bestaan: de meetopslag per sessie (`rails/hooks/lib/meting.mjs`, buiten git in `<git common dir>/agent-meting`,
-alleen tellingen en sleutels, overzicht `pnpm meting`) en de ratchet met de kanalen `meldingen` ("let op", nooit een andere
-exitcode) en `strikt` (altijd rood, nooit in de baseline) (0065). In CI is elke overgeslagen test rood (0088 punt 3).
+The building blocks exist: the metrics store per session (`rails/hooks/lib/meting.mjs`, outside git in `<git common dir>/agent-meting`,
+only counts and keys, overview `pnpm meting`) and the ratchet with the channels `meldingen` ("let op", never a different
+exit code) and `strikt` (always red, never in the baseline) (0065). In CI every skipped test is red (0088 point 3).
 
-## Besluit
+## Decision
 
-1. **Wat in schaduw mag.** Een nieuwe hook in `rails/hooks/`, een nieuwe check in `scripts/kit/` of een gate, of een eigen
-   lintregel mag eerst alleen loggen. Dat geldt ook voor het nieuwe deel van een aangescherpte controle; het bestaande deel
-   blijft hard. De spec kiest schaduw, het is geen plicht. Een controle die al hard is, gaat nooit terug naar schaduw (R-PRIN-09).
-2. **Altijd meteen hard:** auth en sessies (R-AUTH), permissies en `can()` (R-CODE-03, R-TEST-03), RLS, grants, rollen en
-   `security definer` (R-DB-01, R-DB-05, R-DB-09, R-CODE-08), geheimen en env (R-SEC-05, R-LAYER-08), foutlek, CSRF,
-   headers en rate limit (R-SEC-01 t/m R-SEC-04, R-SEC-08), dependencies en supply chain (R-SEC-06), het rolhek voor `.git`,
-   zelfladende paden, GitHub-schrijfacties, identiteit en tests skippen of verwijderen (0071 punt 1 en 2, R-ROLE-03), skippen in
-   CI (0088 punt 3), ruleset en vereiste checks (R-CI-01, R-CI-07, R-REPO-02), negatieve securitytests (R-TEST-04), en een
-   rail-fix na een fout die doorglipte (R-PRIN-04). Bij twijfel: hard.
-3. **Register met een drempel vooraf.** Elke controle in schaduw staat in `.kit/schaduw.json` (beschermd) met naam, spec, de
-   R-id's die ze dient, startdatum, einddatum (hoogstens 14 dagen na de start) en de drempel: welke uitslag "hard" betekent
-   (standaard: hoogstens één valse treffer op tien, en ten minste één terechte), welke "aanpassen" en welke "verwijderen".
-   Zonder drempel en einddatum geen schaduw.
-4. **Waar treffers landen.** Een hook schrijft een meetregel `Schaduw` met controle en sleutel in de meetopslag, nooit inhoud.
-   Een check in CI meldt via het kanaal `meldingen` met het voorvoegsel `schaduw:`; de exitcode verandert niet. Een controle in
-   schaduw draait volledig, nooit als skip.
-5. **De tijdgrens dwingt het besluit af.** De check `schaduw-termijn` meldt in het kanaal `strikt` (rood) zodra de
-   commitdatum van HEAD na de einddatum ligt en de controle nog in het register staat; drie dagen eerder meldt hij in
-   `meldingen` ("let op", exit 0). De commitdatum telt, niet de klok, zodat dezelfde commit dezelfde uitslag geeft; dat die
-   datum instelbaar is, is aanvaard (R-PRIN-09 verbiedt het omzeilen). Verlengen met dezelfde controle en drempel kan niet.
-6. **Het besluit.** Vóór de einddatum legt de hoofdsessie een PR voor met de tellingen (`pnpm meting --schaduw` en de
-   meldingen uit CI), de drempel en één uitkomst: **hard** (de controle blokkeert en verdwijnt uit het register),
-   **aangepast** (één keer, alleen met een gewijzigde controle of drempel, een nieuwe periode van hoogstens 14 dagen) of
-   **verwijderd** (code en registerregel weg). De merge
-   door de eigenaar is het besluit.
-7. **R-PRIN-10 blijft heel.** Een controle in schaduw blokkeert niets en telt dus niet als controle. Haar verwijderen haalt
-   niets weg wat blokkeerde. Het regelboek noemt haar pas als ze hard wordt (R-DOC-10); tot dan staat ze in het register en
-   in haar spec.
-8. **Alleen in de template.** Het register en `schaduw-termijn` gelden alleen waar `.claude/gates.json` `onderhoud` heeft (de
-   template); in een app slaat de check over. `pnpm template:release` weigert zolang het register een controle bevat, zodat
-   een app nooit een controle in schaduw of een verlopen termijn binnenkrijgt.
+1. **What may run in shadow.** A new hook in `rails/hooks/`, a new check in `scripts/kit/` or a gate, or an own
+   lint rule may at first only log. That also applies to the new part of a tightened check; the existing part
+   stays hard. The spec chooses shadow, it is not an obligation. A check that is already hard never goes back to shadow (R-PRIN-09).
+2. **Always hard at once:** auth and sessions (R-AUTH), permissions and `can()` (R-CODE-03, R-TEST-03), RLS, grants, roles and
+   `security definer` (R-DB-01, R-DB-05, R-DB-09, R-CODE-08), secrets and env (R-SEC-05, R-LAYER-08), error leaks, CSRF,
+   headers and rate limit (R-SEC-01 to R-SEC-04, R-SEC-08), dependencies and supply chain (R-SEC-06), the role gate for `.git`,
+   self-loading paths, GitHub write actions, identity and skipping or deleting tests (0071 points 1 and 2, R-ROLE-03), skipping in
+   CI (0088 point 3), ruleset and required checks (R-CI-01, R-CI-07, R-REPO-02), negative security tests (R-TEST-04), and a
+   rail fix after an error that slipped through (R-PRIN-04). When in doubt: hard.
+3. **Registry with a threshold in advance.** Every check in shadow is in `.kit/schaduw.json` (protected) with name, spec, the
+   R-ids it serves, start date, end date (at most 14 days after the start) and the threshold: which result means "hard"
+   (default: at most one false hit in ten, and at least one correct one), which "adjust" and which "remove".
+   Without a threshold and an end date, no shadow.
+4. **Where hits land.** A hook writes a metrics line `Schaduw` with check and key to the metrics store, never content.
+   A check in CI reports via the channel `meldingen` with the prefix `schaduw:`; the exit code does not change. A check in
+   shadow runs in full, never as a skip.
+5. **The time limit enforces the decision.** The check `schaduw-termijn` reports in the channel `strikt` (red) as soon as the
+   commit date of HEAD is after the end date and the check is still in the registry; three days earlier it reports in
+   `meldingen` ("let op", exit 0). The commit date counts, not the clock, so that the same commit gives the same result; that this
+   date can be set is accepted (R-PRIN-09 forbids getting around it). Extending with the same check and threshold is not possible.
+6. **The decision.** Before the end date the main session submits a PR with the counts (`pnpm meting --schaduw` and the
+   reports from CI), the threshold and one outcome: **hard** (the check blocks and disappears from the registry),
+   **adjusted** (once, only with a changed check or threshold, a new period of at most 14 days) or
+   **removed** (code and registry line gone). The merge
+   by the owner is the decision.
+7. **R-PRIN-10 stays whole.** A check in shadow blocks nothing and therefore does not count as a check. Removing it takes
+   away nothing that blocked. The rulebook names it only when it becomes hard (R-DOC-10); until then it is in the registry and
+   in its spec.
+8. **Only in the template.** The registry and `schaduw-termijn` apply only where `.claude/gates.json` has `onderhoud` (the
+   template); in an app the check skips. `pnpm template:release` refuses as long as the registry contains a check, so that
+   an app never receives a check in shadow or an expired term.
 
-## Alternatieven
+## Alternatives
 
-- **Elke nieuwe controle meteen hard (nu):** de bouw- en sloopkosten en wrijving zoals bij de effecttoets blijven.
-- **Een log zonder einde (de oude schaduwmodus van 0071 punt 6):** het bezwaar uit 0091 geldt, niemand leest het.
-- **Een grens in aantal PR's of treffers:** zegt bij weinig verkeer niets en eindigt dan nooit; het aantal treffers telt mee
-  in de drempel, niet in de grens.
-- **Een roadmap-item met datum:** de roadmap houdt geen status in een datum bij (`docs/roadmap.md`) en er wordt niets rood.
-- **De klokdatum in de check:** een oude commit wordt achteraf rood, en dezelfde run geeft dan niet altijd dezelfde uitslag.
+- **Every new check hard at once (now):** the build and demolition costs and friction as with the effect check remain.
+- **A log without an end (the old shadow mode of 0071 point 6):** the objection from 0091 applies, nobody reads it.
+- **A limit in number of PRs or hits:** says nothing with little traffic and then never ends; the number of hits counts
+  in the threshold, not in the limit.
+- **A roadmap item with a date:** the roadmap keeps no status in a date (`docs/roadmap.md`) and nothing turns red.
+- **The clock date in the check:** an old commit turns red afterwards, and the same run then does not always give the same result.
 
-## Gevolgen
+## Consequences
 
-- Bouw-PR (volledige route, tests eerst): het register met schemacheck; `schaduw-termijn` in `strikt` en `meldingen`, met de
-  overslag in een app en de weigering in `template:release`; het voorvoegsel
-  `schaduw:` in `meldingen`; de meetregel `Schaduw` in `rails/hooks/lib/meting.mjs` met `pnpm meting --schaduw`; de norm in het
-  regelboek (§4 of een nieuwe R-id onder R-PRINC); `docs/` bijgewerkt.
-- Falende fixtures (R-PRIN-04): een registerregel zonder drempel of einddatum; een einddatum later dan 14 dagen na de start;
-  een R-id uit de lijst van punt 2; een tweede aanpassing; HEAD na de einddatum geeft rood, drie dagen ervoor "let op" met
-  exit 0; een schaduwcheck die skipt; een app met een registerregel blijft groen; een release met een registerregel wordt
-  geweigerd.
-- Na de einddatum is in de template elke PR rood tot het besluit gemerged is, ook een PR die er niets mee te maken heeft, en
-  de CI op `main` ook. Dat is de bedoeling; de besluit-PR wijzigt het register en wordt zelf groen.
-- De meetopslag is lokaal. Treffers van hooks op een andere machine of in de cloud ontbreken; dat risico is aanvaard.
-- Klaar als: de fixtures falen op de code van vóór de bouw-PR en zijn groen erna, en `pnpm ratchet` toont `schaduw-termijn`
+- Build PR (full route, tests first): the registry with a schema check; `schaduw-termijn` in `strikt` and `meldingen`, with the
+  skip in an app and the refusal in `template:release`; the prefix
+  `schaduw:` in `meldingen`; the metrics line `Schaduw` in `rails/hooks/lib/meting.mjs` with `pnpm meting --schaduw`; the norm in the
+  rulebook (§4 or a new R-id under R-PRINC); `docs/` updated.
+- Failing fixtures (R-PRIN-04): a registry line without a threshold or end date; an end date later than 14 days after the start;
+  an R-id from the list of point 2; a second adjustment; HEAD after the end date gives red, three days before "let op" with
+  exit 0; a shadow check that skips; an app with a registry line stays green; a release with a registry line is
+  refused.
+- After the end date every PR in the template is red until the decision is merged, also a PR that has nothing to do with it, and
+  the CI on `main` too. That is the intent; the decision PR changes the registry and itself turns green.
+- The metrics store is local. Hits of hooks on another machine or in the cloud are missing; that risk is accepted.
+- Done when: the fixtures fail on the code from before the build PR and are green after it, and `pnpm ratchet` shows `schaduw-termijn`
   in `strikt`.

@@ -1,75 +1,79 @@
-# 0095 — `gebouwd` zonder PR-nummer in de bouw-PR; `docs:status` vervalt
+# 0095 — `gebouwd` without a PR number in the build PR; `docs:status` is withdrawn
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-19: punt 6: het AC-id blijft staan zolang de spec leeft; vervalt een hele template-spec, dan verhuizen haar levende AC's naar een levende spec en verdwijnt het document (R-CI-06)
-Herzien: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1 tot en met 7, punt 1, 3 en 7: geen `status: gebouwd` meer, door niemand; punt 2: de checks gaan af op de afgeleide stand tegenover de merge-base; punt 4: bestaande regels gelden als `goedgekeurd` en worden in de template omgezet; punt 5: het merkteken vervalt; geldt vanaf de bouw-PR
+Revised: 2026-11-19: punt 6: het AC-id blijft staan zolang de spec leeft; vervalt een hele template-spec, dan verhuizen haar levende AC's naar een levende spec en verdwijnt het document (R-CI-06)
+Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1 tot en met 7, punt 1, 3 en 7: geen `status: gebouwd` meer, door niemand; punt 2: de checks gaan af op de afgeleide stand tegenover de merge-base; punt 4: bestaande regels gelden als `goedgekeurd` en worden in de template omgezet; punt 5: het merkteken vervalt; geldt vanaf de bouw-PR
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0054](0054-gebouwd-in-de-bouw-pr.md) punt 1 en 5, [0080](0080-specarchief-en-bouwvorm.md) punt 4, 5, 6 en 8,
-[0062](0062-spec-en-bouw-in-een-pr.md) punt 4, [0046](0046-werkstraat-en-beslisroute.md) punt 6 en 10,
-[0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) punt 5 (alleen: "de developer `gebouwd` via `docs:status`") en
-[0068](0068-samenhang-checks-en-rollen.md) punt 4 (alleen de uitzondering "een statusregel met geldig bewijs") en het eerste
-Gevolgen-punt (het `gebouwd`-bewijs van `docs:status`). Drempel: A3 (een check vervalt: de bewijstoets van `pnpm docs:status`
-en de eis van een PR-nummer in `check-roadmap`) en A4. Uitwerking: [spec](../specs/gebouwd-zonder-nummer.md). Besluiten van de
-eigenaar, 2026-11-18.
+Changes [0054](0054-gebouwd-in-de-bouw-pr.md) points 1 and 5, [0080](0080-specarchief-en-bouwvorm.md) points 4, 5, 6 and
+8, [0062](0062-spec-en-bouw-in-een-pr.md) point 4, [0046](0046-werkstraat-en-beslisroute.md) points 6 and 10,
+[0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 5 (only: "the developer `gebouwd` via `docs:status`")
+and [0068](0068-samenhang-checks-en-rollen.md) point 4 (only the exception "a status line with valid evidence") and the
+first Consequences point (the `gebouwd` evidence of `docs:status`). Threshold: A3 (a check is withdrawn: the evidence
+check of `pnpm docs:status` and the requirement of a PR number in `check-roadmap`) and A4. Elaboration:
+[spec](../specs/gebouwd-zonder-nummer.md). Decisions of the owner, 2026-11-18.
 
 ## Context
 
-Een spec gaat naar `gebouwd` met de regel `status: gebouwd # #<PR>`. Het nummer bestaat pas als de PR open is, dus kost elke
-gebouwde spec een extra commit na het openen ("set PR number"), of een aparte status-PR na de merge via `pnpm docs:status`.
-Sinds 25 oktober 2026 zijn 34 van de 799 commits op `main` (zonder mergecommits) een `docs(spec): mark … built`; het
-overnameplan (PR #794, punt 4a) telt met de PR-nummers in herzieningsregels ongeveer 10%.
+A spec goes to `gebouwd` with the line `status: gebouwd # #<PR>`. The number exists only once the PR is open, so every
+built spec costs an extra commit after opening ("set PR number"), or a separate status PR after the merge via
+`pnpm docs:status`. Since 25 October 2026, 34 of the 799 commits on `main` (without merge commits) are a
+`docs(spec): mark … built`; the adoption plan (PR #794, point 4a) counts about 10% with the PR numbers in revision lines.
 
-Status-PR #800 kostte drie omwegen. `docs:status` weigert in een sandbox-werkmap (het eist een schone werkmap en leest PR en
-check-runs bij GitHub), dus moest het in een schone kloon draaien. `check:roadmap` werd rood omdat de spec een roadmap-id noemde
-(leerpunt #791). `check-docs` werd rood op een dood pad omdat het merkteken "(vervallen)" op de volgende regel stond. Die twee
-checks gaan pas af bij `gebouwd`; staat `gebouwd` niet in de bouw-PR, dan ziet de bouwer ze nooit.
+The status PR #800 cost three detours. `docs:status` refuses in a sandbox worktree (it requires a clean worktree and reads PR
+and check runs at GitHub), so it had to run in a clean clone. `check:roadmap` went red because the spec named a roadmap id
+(lesson #791). `check-docs` went red on a dead path because the marker "(vervallen)" was on the next line. Those two
+checks only fire at `gebouwd`; if `gebouwd` is not in the build PR, the builder never sees them.
 
-Het nummer voegt weinig toe: de ruleset laat een merge alleen toe met groene verplichte checks, de AC-dekking van `check-docs`
-eist een test per AC zodra de spec `gebouwd` is, en de bouw-PR is in git terug te vinden. Sinds ADR 0089 punt 8 is `gebouwd`
-in de bouw-PR al een afspraak, geen guardtoets.
+The number adds little: the ruleset allows a merge only with green mandatory checks, the AC coverage of `check-docs`
+requires a test per AC as soon as the spec is `gebouwd`, and the build PR can be found in git. Since ADR 0089 point 8,
+`gebouwd` in the build PR is already a convention, not a guard check.
 
-## Besluit
+## Decision
 
-1. **Eén vorm: `status: gebouwd`, zonder PR-nummer.** De hoofdsessie of de architect zet die regel in een gewone commit van de
-   bouw-PR, ook vóór het openen van de PR; er komt geen commit na het openen voor het nummer. Een roadmapvinkje van dezelfde PR
-   verwijst naar een testpad of checknaam (dat mocht al), zodat ook daar geen nummer nodig is.
-2. **De checks op een gebouwde spec draaien in de bouw-PR:** de AC-dekking, de dood-padcheck en de roadmap-id-regel van
-   `check-roadmap` blijven zoals ze zijn. `check-roadmap` eist geen PR-nummer meer in de statusregel.
-3. **`pnpm docs:status` vervalt helemaal**, met de route na de merge, de status-PR en spec `gebouwd-na-merge`. Vergeet een
-   bouw-PR de status, dan zet een latere PR de regel met de hand; de AC-dekking toetst die PR zoals elke andere.
-4. **Bestaande regels `gebouwd # #<n>` blijven staan.** Het nummer is commentaar; niemand zet ze om. De oude vorm met
-   `; gevalideerd: <sha>` blijft in `check-docs` geweigerd.
-5. **Vervolgbouw** (0080 punt 4): de bouw-PR haalt het merkteken `(nog niet gebouwd)` weg en laat de statusregel staan.
-   Een gebouwde spec blijft gebouwd: het commentaar achter de status telt niet meer; nieuwe inhoud is een besluit, een
-   weggehaald merkteken is bouw, en een nieuwe `; gevalideerd: <sha>` blijft geweigerd.
-6. **Een vervallen AC** krijgt de vorm `**<ns>/AC-n** — Vervallen door ADR <nummer> … Was: …`. De AC-dekking slaat haar
-   alleen over als dat ADR in de ADR-map naast de specmap bestaat en `geaccepteerd` is; de reviewer legt elke nieuwe
-   vervallen-AC naast dat ADR. Het AC-id blijft staan (0080 punt 3) zolang de spec leeft; vervalt een hele template-spec,
-   dan verhuizen haar levende AC's naar een levende spec en verdwijnt het document (R-CI-06).
-7. **Alleen hoofdsessie en architect zetten `gebouwd`.** De developer had alleen de route via `docs:status`; die verdwijnt
-   en komt niet terug als Edit (R-WORK-08).
+1. **One form: `status: gebouwd`, without a PR number.** The main session or the architect sets that line in an ordinary
+   commit of the build PR, also before opening the PR; there is no commit after opening for the number. A roadmap tick
+   of the same PR refers to a test path or check name (that was already allowed), so no number is needed there either.
+2. **The checks on a built spec run in the build PR:** the AC coverage, the dead-path check and the roadmap-id rule of
+   `check-roadmap` stay as they are. `check-roadmap` no longer requires a PR number in the status line.
+3. **`pnpm docs:status` is withdrawn entirely**, with the route after the merge, the status PR and spec
+   `gebouwd-na-merge`. If a build PR forgets the status, a later PR sets the line by hand; the AC coverage checks that PR
+   like any other.
+4. **Existing lines `gebouwd # #<n>` stay.** The number is a comment; no one converts them. The old form with
+   `; gevalideerd: <sha>` stays refused in `check-docs`.
+5. **Follow-up build** (0080 point 4): the build PR removes the marker `(nog niet gebouwd)` and leaves the status line.
+   A built spec stays built: the comment behind the status no longer counts; new content is a decision, a removed marker
+   is build, and a new `; gevalideerd: <sha>` stays refused.
+6. **A withdrawn AC** gets the form `**<ns>/AC-n** — Vervallen door ADR <nummer> … Was: …`. The AC coverage skips it only
+   if that ADR exists in the ADR folder next to the spec folder and is `geaccepteerd`; the reviewer holds every new
+   withdrawn AC against that ADR. The AC id stays (0080 point 3) as long as the spec lives; if a whole template spec is
+   withdrawn, its living ACs move to a living spec and the document disappears (R-CI-06).
+7. **Only the main session and the architect set `gebouwd`.** The developer had only the route via `docs:status`; it
+   disappears and does not come back as an Edit (R-WORK-08).
 
-## Alternatieven
+## Alternatives
 
-- **Afleiden uit git** (de spec blijft `goedgekeurd`; feiten en checks berekenen "gebouwd" uit mergecommits of een trailer): in
-  de bouw-PR staat de spec nog niet op `main`, dus de AC-dekking en de dood-padcheck gaan pas op `main` af. "Code geraakt" is
-  geen "af" bij deelbouw of vervolgbouw, en elke lezer krijgt een git-walk te onderhouden (zie ook 0054, Alternatieven).
-- **De checks op een gebouwde spec al vanaf `goedgekeurd` laten gelden:** vóór de bouw bestaan de genoemde paden en tests nog
-  niet; elke nieuwe spec wordt rood of vol merktekens. Met punt 2 is het niet nodig.
-- **De route na de merge houden** (`docs:status` alleen voor achteraf): houdt een script met GitHub-toegang, een schone
-  werkmap en twee testbestanden in stand voor een geval dat met punt 1 zelden voorkomt en dat de AC-dekking ook dekt.
+- **Derive from git** (the spec stays `goedgekeurd`; facts and checks compute "built" from merge commits or a trailer): in
+  the build PR the spec is not yet on `main`, so the AC coverage and the dead-path check only fire on `main`. "Code
+  touched" is not "done" for a partial build or follow-up build, and every reader gets a git walk to maintain (see also
+  0054, Alternatives).
+- **Let the checks on a built spec apply from `goedgekeurd` already:** before the build the named paths and tests do not
+  exist yet; every new spec goes red or full of markers. With point 2 it is not needed.
+- **Keep the route after the merge** (`docs:status` only for afterwards): keeps a script with GitHub access, a clean
+  worktree and two test files alive for a case that rarely happens with point 1 and that the AC coverage also covers.
 
-## Gevolgen
+## Consequences
 
-- Aanvaard risico: een latere PR die alleen de statusregel zet, toetst niet meer bij GitHub of de bouw-PR gemerged was met
-  groene checks. Wat blijft: de AC-dekking in die PR, de ruleset (alleen via een PR met groene verplichte checks) en de review.
-  Op een branch blijft `gebouwd` een claim; sluit de eigenaar de PR, dan komt de claim niet op `main` (0054, Gevolgen).
-- Aanvaard risico, tweede geval: bij vervolgbouw haalt een PR zonder code het merkteken `(nog niet gebouwd)` weg. Staat er al
-  een test die het AC-id noemt, dan ziet geen check het; alleen de review.
-- Aanvaard risico: een AC in de vervallen-vorm met een bestaand, geaccepteerd ADR dat haar niet echt laat vervallen, ziet geen
-  check; de reviewer legt haar naast dat ADR.
-- Eén commit minder per gebouwde spec, en geen status-PR; meten zoals 0046 punt 36.
-- Geen GitHub-aanroep en geen schone werkmap meer nodig om een status te zetten, dus ook niet in een sandbox of de cloud.
-- De bouw-PR waarin een spec `gebouwd` werd, vind je met `git log --first-parent -S 'status: gebouwd' -- <spec>`.
-- Buiten dit besluit: de PR-nummers in `Herzien:`-regels van ADR's, een apart voorstel.
+- Accepted risk: a later PR that only sets the status line no longer checks at GitHub whether the build PR was merged
+  with green checks. What stays: the AC coverage in that PR, the ruleset (only via a PR with green mandatory checks) and
+  the review. On a branch `gebouwd` stays a claim; if the owner closes the PR, the claim does not reach `main` (0054,
+  Consequences).
+- Accepted risk, second case: in a follow-up build a PR without code removes the marker `(nog niet gebouwd)`. If there is
+  already a test that names the AC id, no check sees it; only the review.
+- Accepted risk: an AC in the withdrawn form with an existing, accepted ADR that does not really withdraw it is seen by no
+  check; the reviewer holds it against that ADR.
+- One commit fewer per built spec, and no status PR; measure as in 0046 point 36.
+- No GitHub call and no clean worktree needed any more to set a status, so not in a sandbox or the cloud either.
+- You find the build PR in which a spec became `gebouwd` with `git log --first-parent -S 'status: gebouwd' -- <spec>`.
+- Outside this decision: the PR numbers in `Herzien:` lines of ADRs, a separate proposal.
