@@ -225,15 +225,18 @@ The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-
 Spec: `docs/template/specs/english-conversion-docs.md` (deel A to W, one PR each). No part is built before the R-id
 rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order.
 
-- [ ] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
-      become `Revised:`.
-- [ ] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`, and every other doc no phase owns
+- [x] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
+      become `Revised:` (deel C to E, `test/docs/english-docs-adr-c.test.ts`, `test/docs/english-docs-adr-d.test.ts`,
+      `test/docs/english-docs-adr-e.test.ts`).
+- [x] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`, and every other doc no phase owns
       (`docs/gouden-pad.md`, `docs/ENVIRONMENT.md`, `docs/nieuwe-app.md`, `docs/app-naslag.md`, `docs/README.md`,
       `README.md`, `START-NIEUWE-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md`,
       `docs/template-changelog.d/README.md`, the intro of `docs/normen-vervallen.md`); not the templates
       (`docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`,
-      `.github/pull_request_template.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes `phase 1, part <n>`.
-- [ ] `docs/reviews/` and `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top.
+      `.github/pull_request_template.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes `phase 1, part <n>`
+      (deel F to R and T to W, the part tests listed below, guard `test/docs/rulebook-english.test.ts`).
+- [x] `docs/reviews/` and `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top
+      (deel S, `test/docs/english-docs-history.test.ts`).
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase boxes.
 
