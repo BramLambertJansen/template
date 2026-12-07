@@ -9,6 +9,7 @@ Revised: 2026-11-03 (#469): gewijzigd door [0058](0058-beperkte-fixroute-en-voll
 Revised: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 10, punt 5, de GitHub App komt eerst op de template-repo, met review van code-eigenaren in de ruleset; punt 6, de veilige status in de bouw-PR vervalt als check met `check-document-status`
 Revised: 2026-11-12 (#703): aparte tester alleen bij risicowerk en bij een lichte gedragsfix (ADR 0090 punt 3)
 Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes the fixed role order from framework §8 and [0046](0046-werkstraat-en-beslisroute.md), the organization condition
 from [0039](0039-stack-provider-neutraal-en-toolchain.md) point 8 and the activation of [0054](0054-gebouwd-in-de-bouw-pr.md).

@@ -18,6 +18,7 @@ Revised: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.
 zonder PR-nummer; de toets van `docs:status` na de merge vervalt, en daarmee de eerste regel hierboven
 Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
 Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2 en 7, punt 4: de spec gaat niet meer met de hand naar `gebouwd`; ze is gebouwd zodra elk levend AC een test op `main` heeft; geldt vanaf de bouw-PR
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) points 5, 10, 12, 14 and 15. Threshold: A3 (the lane check in
 `check-document-status` allows more) and A4 (agreements from an accepted ADR). Elaboration: [spec gebouwd-zonder-nummer](../specs/gebouwd-zonder-nummer.md), gebouwd-zonder-nummer/AC-13 and gebouwd-zonder-nummer/AC-14.

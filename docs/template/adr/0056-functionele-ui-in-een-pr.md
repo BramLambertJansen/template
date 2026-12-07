@@ -7,6 +7,7 @@ Revised: 2026-10-30 (#385): in punt 5 vervalt de zin over het broncodemandaat, d
 Revised: 2026-11-03 (#469): gewijzigd door [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (de
 mini-specplicht, alleen voor de lichte route)
 Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) points 8–9 and 12–15 for functional UI changes in the template.
 Threshold: A3 (relaxing the existing lane exclusion and the prior source code mandate) and A4 (changing 0046).

@@ -24,6 +24,7 @@ Revised: 2026-11-19: punt 6, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.
 Revised: 2026-11-19: punt 2: een vervallen of vervangen ADR wijzigt in een app niet; in de template verdwijnt het en `check-docs` weigert het (R-CI-05, R-CI-06, spec vervallen-documenten-weg)
 Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 2, 5 en 7, punt 5 en 6: `gebouwd` is geen status meer die iemand schrijft; punt 10: een spec is gebouwd zodra elk levend AC een test op `main` heeft; geldt vanaf de bouw-PR
 Revised: 2026-11-23 (#927): punt 20, het rolhek kijkt in de tip van `origin/main` of het anker, niet in de merge-base met HEAD, want een agent kan HEAD verzetten; `check:migrations` in CI blijft de merge-base gebruiken
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0025, 0027, 0030 and 0038; takes over the parts of 0029 that still applied through 0038 point 8. Threshold: A4.
 

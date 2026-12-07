@@ -5,6 +5,7 @@ Status: accepted
 Revised: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 2 tot 5, punt 4: de admin met
 MFA ziet ook een overzicht van de outbox-rijen (zonder adres, link of token) en van de taakrondes, en kan een vastgelopen
 mail of taak opnieuw starten (0115 punt 5)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0020 and 0036. Threshold: A4. Consolidation with the
 corrections from 0036 point 1–3 worked in (owner decision 2026-10-21, 0038 Consequences). The corrections from

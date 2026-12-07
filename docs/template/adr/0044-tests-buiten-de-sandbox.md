@@ -3,6 +3,7 @@
 Status: accepted
 Revised: 2026-11-20: punt 5, de uitzondering op "Overige opdrachten buiten de sandbox houden hun prompt" voor drie
 commando's uit [0061](0061-claude-sandbox-werkstraat.md) punt 5 (spec [cloud-pr-route](../specs/cloud-pr-route.md))
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0009, with the corrections from 0025 point 4 and
 0027 point 6. Threshold: A4. Consolidation without a change in substance

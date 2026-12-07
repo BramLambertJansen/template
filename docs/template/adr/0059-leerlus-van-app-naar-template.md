@@ -11,6 +11,7 @@ Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn onge
 Revised: 2026-11-18 (#801): gewijzigd door [0094](0094-templaterelease-als-eenheid-van-een-update.md) punt 1, in punt 5: verspreiden via de merge van de volgende `template-v`-releasetag, niet via `git merge template/main`
 Revised: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) punt 1–4, in punt 4: een les die op Skill, Padregel of AGENTS.md landt, bewijst het gedrag met een baseline van drie runs zonder en drie met de wijziging
 Revised: 2026-11-22: gewijzigd door [0105](0105-begrensde-fixlus.md) punt 6, in punt 1: een "mislukte correctiepoging" is een fix na een blokkerende reviewbevinding (de fix na ronde 1 en die van de verse developer), geen reviewronde
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Threshold: A3 (the agent gets a new write permission outside its own repo: creating an issue in the template repo).
 Owner decision 2026-10-27; the merge by the owner makes it binding. Elaboration: [spec leerlus](../specs/leerlus.md).

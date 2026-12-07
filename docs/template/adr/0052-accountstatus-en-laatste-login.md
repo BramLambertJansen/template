@@ -6,6 +6,7 @@ Revised: 2026-11-15 (#715): door ADR 0092 punt 5, punt 6: de laatste beheerder h
 
 Revised: 2026-10-30 (#385): in Gevolgen vervalt het taakmandaat; de bronbestanden blijven als scope
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 ## Context
 

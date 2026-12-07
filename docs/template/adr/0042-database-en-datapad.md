@@ -2,6 +2,8 @@
 
 Status: accepted
 
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
 Supersedes 0004 and 0012. Threshold: A4. Consolidation without a change in substance
 (owner decision 2026-10-21, 0038 Consequences). The proof and the measurement of the data path are in 0012.
 

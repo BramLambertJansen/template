@@ -15,6 +15,7 @@ Revised: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0089 en 0091; een 
 Revised: 2026-11-15 (#728): punt 22 verwijst niet meer naar `statusregelOvertreding`, die functie is weg; de afspraak blijft
 Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 1, punt 19 vervalt: er is geen GitHub App; de agent werkt onder het account van de eigenaar
 Revised: 2026-11-25 (#996): punt 3, ook de werkstraat in `post-edit`, `stop` en `subagent-stop` maakt van een crash (exit 1, bijvoorbeeld een laadfout) een 2; eerder liet Claude Code die poort dan door (eigenaarbesluit, leerpunt #995)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0011, 0017, 0031,
 0032, 0033 and

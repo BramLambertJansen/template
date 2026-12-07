@@ -3,6 +3,7 @@
 Status: accepted
 
 Revised: 2026-11-12 (#696): door ADR 0089 punt 6, in punt 1 wordt "ADR (`0100`+)" een app-ADR in `docs/adr/` van de app; de nummerreeks vervalt
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Threshold: A1 (a new contract between core and app: an app registers a storage adapter, [0040](0040-template-app-en-grens-core-app.md))
 and A3 (the browser gets contact with an origin outside the app through a short-lived signed URL and a wider `connect-src`; a dev route

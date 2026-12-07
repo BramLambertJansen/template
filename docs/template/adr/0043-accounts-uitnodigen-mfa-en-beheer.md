@@ -8,6 +8,7 @@ Revised: 2026-11-15 (#715): door ADR 0092 punt 3, 4 en 5, punt 13, 15 en 16: de 
 
 Revised: 2026-11-03 (#469): gewijzigd door [0075](0075-eenmalige-codes-en-geen-sessietoken-in-json.md) (drie punten
 onder Gevolgen)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0013, 0014,
 0024 and 0026. Threshold: A4. Consolidation without

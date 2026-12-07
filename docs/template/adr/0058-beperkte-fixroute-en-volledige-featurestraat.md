@@ -8,6 +8,7 @@ Revised: 2026-11-12 (#703): punt 2, in de volledige route schrijft de developer 
 Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
 Revised: 2026-12-01: punt 3 en Aanleiding, een aparte tester alleen bij risicowerk; anders schrijft de developer de falende regressietest
 (besluit B3 van de eigenaar in de review van 2026-12-01, ADR 0090 punt 3)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0057](0057-risicogestuurde-werkstraat.md) points 1 and 4 and the mini spec duty from
 [0056](0056-functionele-ui-in-een-pr.md) for exclusively the light route below.

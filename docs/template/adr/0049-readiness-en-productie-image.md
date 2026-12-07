@@ -5,6 +5,7 @@ Status: accepted
 Revised: 2026-11-15 (#724): punt 1: `GET /api/health` toont ook de templateversie en de build-SHA (eigenaarbesluit 2026-11-15, spec release-versie)
 
 Revised: 2026-11-14 (#712): punt 3 herschreven (eigenaarbesluit 2026-11-11): readiness hangt niet aan de jobs-verbinding
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0018 and 0019. Threshold: A4. Consolidation without a change in substance
 (owner decision 2026-10-21, 0038 Consequences).

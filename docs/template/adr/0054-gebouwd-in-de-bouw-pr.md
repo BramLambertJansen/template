@@ -10,6 +10,7 @@ Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn onge
 Revised: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 1 en 3, `status: gebouwd` zonder
 PR-nummer in de bouw-PR; `pnpm docs:status` en de route achteraf vervallen
 Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2, 5 en 7, punt 1 en 5: niemand schrijft `status: gebouwd`, ook niet achteraf; punt 3: het bouwbewijs blijft de merge, gelezen als de test per AC op `main`; geldt vanaf de bouw-PR
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) point 10, and points 5 and 6 where they name `gebouwd`.
 Threshold: A4 (replacing a point of an accepted ADR) and A3 (the guard accepts `gebouwd` without checking the checks itself).

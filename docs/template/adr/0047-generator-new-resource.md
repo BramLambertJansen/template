@@ -5,6 +5,7 @@ Revised: 2026-11-03 (#477): punt 9 volgt [0073](0073-een-proefkopie-per-pr.md): 
 in dezelfde kopie, één suite voor beide
 
 Revised: 2026-11-03 (#469): gewijzigd door [0073](0073-een-proefkopie-per-pr.md) punt 9
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0016.
 Threshold: A4. Consolidation without a change in substance (owner decision 2026-10-21, 0038 Consequences).

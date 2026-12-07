@@ -13,33 +13,6 @@ const VERBATIM = path.join(FIXTURES, 'rulebook/verbatim');
 const ADR_DIR = 'docs/template/adr';
 const AC = 'english-conversion-docs/AC-4';
 
-const FILES: readonly string[] = [
-  '0039-stack-provider-neutraal-en-toolchain.md',
-  '0040-template-app-en-grens-core-app.md',
-  '0041-auth-in-de-api.md',
-  '0042-database-en-datapad.md',
-  '0043-accounts-uitnodigen-mfa-en-beheer.md',
-  '0044-tests-buiten-de-sandbox.md',
-  '0045-railwerk.md',
-  '0046-werkstraat-en-beslisroute.md',
-  '0047-generator-new-resource.md',
-  '0048-ui-catalogus.md',
-  '0049-readiness-en-productie-image.md',
-  '0050-achtergrondtaken-en-mail-outbox.md',
-  '0051-audit-log-en-avg.md',
-  '0052-accountstatus-en-laatste-login.md',
-  '0053-adr-archief.md',
-  '0054-gebouwd-in-de-bouw-pr.md',
-  '0056-functionele-ui-in-een-pr.md',
-  '0057-risicogestuurde-werkstraat.md',
-  '0058-beperkte-fixroute-en-volledige-featurestraat.md',
-  '0059-leerlus-van-app-naar-template.md',
-  '0060-bestandsopslag-als-poort.md',
-  '0061-claude-sandbox-werkstraat.md',
-  '0062-spec-en-bouw-in-een-pr.md',
-  '0063-compacte-kennisbasis-en-lichtere-werkstraat.md',
-];
-
 interface BaseEntry {
   file: string;
   title: string;
@@ -52,6 +25,10 @@ const ENTRIES = unsafeCast<BaseEntry[]>(
   JSON.parse(readFileSync(path.join(FIXTURES, 'docs/deel-c/adrs.json'), 'utf8')),
   'fixture is a JSON array of this shape',
 );
+
+// The file list of deel C (D7), fixed at the part's base: ADRs 0039 to 0063 of docs/template/adr/ in byte order. The
+// Dutch file names live in the fixture, so this test file holds no Dutch unit (D19).
+const FILES: readonly string[] = ENTRIES.map((entry) => entry.file);
 
 const STATUS = /^Status: (accepted|proposed|withdrawn|superseded by \d{4})$/;
 const TRANSLATED = /^Revised: \d{4}-\d{2}-\d{2}: translated to English \(ADR 0116, phase 4\); no change in decision$/;
@@ -76,9 +53,13 @@ function problems(name: string, text: string, entry: BaseEntry): string[] {
 const adrText = (name: string): string => readFileSync(path.join(ROOT, ADR_DIR, name), 'utf8');
 
 describe(`${AC}: the fixture`, () => {
-  test(`${AC}: the fixture names exactly the 24 files of the list, in order`, () => {
+  test(`${AC}: the fixture names exactly the 24 files from 0039 to 0063, in byte order`, () => {
     expect(FILES).toHaveLength(24);
-    expect(ENTRIES.map((entry) => entry.file)).toEqual([...FILES]);
+    expect(FILES[0]?.startsWith('0039-')).toBe(true);
+    expect(FILES.at(-1)?.startsWith('0063-')).toBe(true);
+    expect(FILES.some((name) => name.startsWith('0055-'))).toBe(false);
+    expect(FILES.every((name) => name.endsWith('.md'))).toBe(true);
+    expect(FILES.every((name, index) => index === 0 || (FILES[index - 1] ?? '') < name)).toBe(true);
   });
 });
 

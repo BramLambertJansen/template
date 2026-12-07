@@ -17,6 +17,7 @@ Revised: 2026-11-21: gewijzigd door [0102](0102-pr-log-buiten-de-sandbox.md) pun
 de sandbox, in `ask`, en het rolhek geeft alleen precies `pnpm pr:log <nr>` onder de ankertoets vrij
 Revised: 2026-11-23 (#899): punt 5, ook `pnpm meting *` draait buiten de sandbox, zodat `pnpm meting --trend` in de cloud
 PR's en CI-runs via `gh` ophaalt; niet in `allow`, dus volgens de permissieregels (eigenaar)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Threshold: A3, making agent permissions explicit and widening them in a targeted way. Elaboration: [spec](../specs/claude-sandbox-werkstraat.md).
 

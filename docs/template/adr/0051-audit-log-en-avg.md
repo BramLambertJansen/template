@@ -4,6 +4,7 @@ Status: accepted
 
 Revised: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 1 en 2, punt 7: wel een
 `/admin/audit`-scherm in de template, met een eigen spec (roadmap ST-22)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0021 and 0022. Threshold: A4. Consolidation with the corrections to 0021 and 0022 from
 0036 point 4–5 (owner decision 2026-10-21, 0038 Consequences).

@@ -1,0 +1,6 @@
+{
+  "units": [
+    "Revised: 2026-11-15 (#724): punt 1: `GET /api/health` toont ook de templateversie en de build-SHA (eigenaarbesluit 2026-11-15, spec release-versie)",
+    "0049 readiness en productie image"
+  ]
+}
