@@ -969,7 +969,7 @@ and relevant limitations. The daily commands and the procedure for a template up
 >
 > **Bringing in template updates:** see "Een template-update binnenhalen" below. Always **Create a merge commit**, never squash.
 >
-> **Turn on later:** a machine account with review by a code owner on the critical paths, when a merge to `main` rolls out automatically to real users (own app ADR, ADR 0093 Gevolgen).
+> **Turn on later:** a machine account with review by a code owner on the critical paths, when a merge to `main` rolls out automatically to real users (own app ADR, ADR 0093 Consequences).
 > CodeQL: <availability and both required checks checked, or setup still blocked at Phase 6.1>.
 >
 > **Findings:** <notes from the progress file, or "none">

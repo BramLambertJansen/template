@@ -1,39 +1,42 @@
-# 0097 — De herzieningsregel heeft geen PR-nummer meer
+# 0097 — The revision line no longer has a PR number
 
-Status: geaccepteerd
+Status: accepted
 
-Wijzigt [0074](0074-herziene-adr-punten-gemarkeerd.md) punt 2 (de vorm van de regel). Drempel: A4 (afspraak over
-geaccepteerde ADR's). Besluiten van de eigenaar, 2026-11-18.
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
+Changes [0074](0074-herziene-adr-punten-gemarkeerd.md) point 2 (the form of the line). Threshold: A4 (convention about
+accepted ADRs). Decisions of the owner, 2026-11-18.
 
 ## Context
 
-Een herschreven of door een later ADR gewijzigd ADR krijgt bovenin `Herzien: JJJJ-MM-DD (#NNN): wat`, met het nummer van de
-eigen PR (R-CI-05, 0074 punt 2). Dat nummer bestaat pas na het openen van de PR. De agent raadt het, opent de PR en doet een
-extra commit en push als het niet klopt; issues en PR's delen één teller, dus raden mislukt geregeld (#804 werd #805 op
-2026-11-18). In de git-log staan zo'n tien commits die alleen dat nummer zetten.
+A rewritten ADR, or one changed by a later ADR, gets `Herzien: JJJJ-MM-DD (#NNN): wat` at the top, with the number of its
+own PR (R-CI-05, 0074 point 2). That number exists only after opening the PR. The agent guesses it, opens the PR and
+makes an extra commit and push if it is wrong; issues and PRs share one counter, so guessing fails regularly (#804 became
+#805 on 2026-11-18). The git log holds about ten commits that only set that number.
 
-Geen check gebruikt het nummer. Het rolhek eist de vorm alleen om een herschrijving `herzien` te noemen in plaats van `a4`, en
-behandelt die twee gelijk; de herzieningscheck in `check-docs` verdween met 0089 punt 5. Wie de PR zoekt, vindt hem via de
-commit op main, die het nummer draagt (`git log --first-parent -S '<regel>' -- <adr>` of `git blame`).
+No check uses the number. The role gate requires the form only to call a rewrite `herzien` instead of `a4`, and treats the
+two the same; the revision check in `check-docs` disappeared with 0089 point 5. Whoever looks for the PR finds it via the
+commit on main, which carries the number (`git log --first-parent -S '<regel>' -- <adr>` or `git blame`).
 
-## Besluit
+## Decision
 
-1. **Vorm:** `Herzien: JJJJ-MM-DD: wat`. Wijzigt een later ADR het punt, dan noemt de regel dat ADR en de punten
-   (`gewijzigd door <link naar B> punt N, M`), zoals 0074 punt 2 al vraagt; dat maakt een regel uniek, ook naast een andere
-   regel op dezelfde datum.
-2. **Een PR-nummer mag nog** (`Herzien: JJJJ-MM-DD (#NNN): wat`), ook in een nieuwe regel, maar hoeft niet; bestaande
-   regels blijven geldig en niemand zet ze om.
-3. **Bron van de PR** is de git-geschiedenis: de commit op main die de regel toevoegde.
+1. **Form:** `Herzien: JJJJ-MM-DD: wat`. If a later ADR changes the point, the line names that ADR and the points
+   (`gewijzigd door <link naar B> punt N, M`), as 0074 point 2 already asks; that makes a line unique, also next to
+   another line on the same date.
+2. **A PR number is still allowed** (`Herzien: JJJJ-MM-DD (#NNN): wat`), also in a new line, but is not required;
+   existing lines stay valid and no one converts them.
+3. **Source of the PR** is the git history: the commit on main that added the line.
 
-## Alternatieven
+## Alternatives
 
-- **Het nummer verbieden in nieuwe regels:** vraagt een check die het verschil tussen oud en nieuw ziet, voor geen winst.
-- **De branchnaam in plaats van het nummer:** zelfde werk, minder waarde; een branch verdwijnt na de merge.
-- **Een plaatshouder die CI invult:** CI mag niet naar main pushen; invullen vóór de merge geeft weer een commit en een
-  nieuwe CI-run.
+- **Forbid the number in new lines:** requires a check that sees the difference between old and new, for no gain.
+- **The branch name instead of the number:** same work, less value; a branch disappears after the merge.
+- **A placeholder that CI fills in:** CI may not push to main; filling it in before the merge again gives a commit and a
+  new CI run.
 
-## Gevolgen
+## Consequences
 
-- Geen commit meer na het openen van de PR om een nummer te zetten.
-- Op GitHub staat de PR niet meer direct in de regel; `git blame` of `git log -S` vindt hem.
-- R-CI-05, de meldtekst in `rails/hooks/lib/document-state.mjs` en `docs/operations/agent-doorloop.md` noemen de nieuwe vorm.
+- No more commit after opening the PR to set a number.
+- On GitHub the PR is no longer directly in the line; `git blame` or `git log -S` finds it.
+- R-CI-05, the message text in `rails/hooks/lib/document-state.mjs` and `docs/operations/agent-doorloop.md` name the new
+  form.

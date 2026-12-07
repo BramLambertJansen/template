@@ -1,0 +1,7 @@
+{
+  "units": [
+    "--- status: approved # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104) namespace: schaduwmodus ---",
+    "# Schaduwmodus met tijdgrens",
+    "## Follow-up after the build (#918, small findings; owner 2026-11-23: \"pak de laatste openstaande dingetjes op\")"
+  ]
+}

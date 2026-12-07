@@ -1,57 +1,62 @@
-# 0113 — Herstelcodes voor TOTP
+# 0113 — Recovery codes for TOTP
 
-Status: geaccepteerd
+Status: accepted
 
-Herziet [0043](0043-accounts-uitnodigen-mfa-en-beheer.md) punt 3 (twee van de drie backup-code-paden gaan open) en punt 5
-(wie zijn TOTP kwijt is, heeft eerst zijn herstelcodes). Drempel: A2 (auth) en A4 (0043 wijzigen). Aanleiding: roadmap
-ST-02. Uitwerking: [spec accountbeheer-uitbreiding](../specs/accountbeheer-uitbreiding.md), OV-3.
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
+Revises [0043](0043-accounts-uitnodigen-mfa-en-beheer.md) point 3 (two of the three backup-code paths open up) and point
+5 (whoever has lost their TOTP first has their recovery codes). Threshold: A2 (auth) and A4 (changes 0043). Trigger:
+roadmap ST-02. Elaboration: [spec accountbeheer-uitbreiding](../specs/accountbeheer-uitbreiding.md), OV-3.
 
 ## Context
 
-Een admin heeft altijd TOTP (0043 punt 4). Raakt hij zijn telefoon kwijt, dan is `pnpm admin:create` op de server nu de enige
-weg terug: werk voor de beheerder van de host, en bij de laatste admin een stilstand. De plugin two-factor van Better Auth
-heeft herstelcodes (10 codes, versleuteld in `twoFactor.backupCodes`), maar 0043 zette alle drie de paden dicht, omdat ze
-anoniem zijn, de eigen `trustDevice`- en sessieregels omzeilen en codes naar de browser sturen.
+An admin always has TOTP (0043 point 4). If he loses his phone, `pnpm admin:create` on the server is now the only way
+back: work for the administrator of the host, and with the last admin a standstill. The two-factor plugin of Better Auth
+has recovery codes (10 codes, encrypted in `twoFactor.backupCodes`), but 0043 closed all three paths, because they are
+anonymous, bypass the own `trustDevice` and session rules and send codes to the browser.
 
-## Besluit
+## Decision
 
-1. **`/two-factor/verify-backup-code` en `/two-factor/generate-backup-codes` gaan uit `disabledPaths`.**
-   `/two-factor/view-backup-codes` blijft dicht (een gestolen sessie mag de codes niet lezen); er is geen route die het aantal
-   resterende codes toont.
-2. **Codes zie je één keer**: in het antwoord van `/two-factor/enable` (het inschrijfscherm toont ze na de eerste juiste
-   TOTP-code) en van `/two-factor/generate-backup-codes`. Nergens anders gaan ze naar de browser.
-3. **Inloggen met een herstelcode volgt dezelfde regels als inloggen met TOTP**: geen `trustDevice` en geen
-   `disableSession`, alleen half ingelogd (met een volledige sessie; alle drie `VALIDATION`, terwijl `/verify-totp`
-   `TRUST_DEVICE_DISABLED` houdt), dezelfde loginregels van 0052 (snapshot van `session_version`, gedeactiveerd, laatste
-   login, geblokkeerd via `session.create.before`), en de nieuwe sessie krijgt sterkte `mfa`.
-4. **Een herstelcode werkt één keer, ook bij twee gelijktijdige verzoeken**: blijvend door de compare-and-swap van de plugin
-   op `backupCodes`; de race beslist een claim van gebruiker plus code via `app.claim_one_time_use` met een eigen prefix
-   (0075, laatste gevolg), vóór de controle door de plugin, met TTL `TOTP_REUSE_BLOCK_SECONDS`. Een geclaimde code geeft
-   hetzelfde antwoord als een foute (`INVALID_BACKUP_CODE`).
-5. **Nieuwe codes maken vraagt wachtwoord én een `mfa`-sessie** (`MFA_REQUIRED`), net als wachtwoord en e-mail wijzigen
-   (0043 punt 8); de oude codes vervallen.
-6. Punt 5 van 0043 wordt: wie zijn TOTP kwijt is, logt in met een herstelcode; zonder codes blijft `pnpm admin:create`.
+1. **`/two-factor/verify-backup-code` and `/two-factor/generate-backup-codes` leave `disabledPaths`.**
+   `/two-factor/view-backup-codes` stays closed (a stolen session may not read the codes); there is no route that shows
+   the number of remaining codes.
+2. **You see codes once**: in the response of `/two-factor/enable` (the enrolment screen shows them after the first
+   correct TOTP code) and of `/two-factor/generate-backup-codes`. Nowhere else do they go to the browser.
+3. **Logging in with a recovery code follows the same rules as logging in with TOTP**: no `trustDevice` and no
+   `disableSession`, only half logged in (with a full session; all three `VALIDATION`, while `/verify-totp` keeps
+   `TRUST_DEVICE_DISABLED`), the same login rules of 0052 (snapshot of `session_version`, deactivated, last login,
+   blocked via `session.create.before`), and the new session gets strength `mfa`.
+4. **A recovery code works once, also with two simultaneous requests**: permanently through the compare-and-swap of the
+   plugin on `backupCodes`; the race is decided by a claim of user plus code via `app.claim_one_time_use` with its own
+   prefix (0075, last consequence), before the check by the plugin, with TTL `TOTP_REUSE_BLOCK_SECONDS`. A claimed code
+   gives the same response as a wrong one (`INVALID_BACKUP_CODE`).
+5. **Making new codes needs the password and an `mfa` session** (`MFA_REQUIRED`), just like changing password and email
+   (0043 point 8); the old codes expire.
+6. Point 5 of 0043 becomes: whoever has lost their TOTP logs in with a recovery code; without codes `pnpm admin:create`
+   remains.
 
-## Alternatieven
+## Alternatives
 
-- **Paden dicht laten** (0043): houdt de afhankelijkheid van de hostbeheerder; afgewezen in OV-3 van de spec.
-- **Eigen routes via `defineRoute`** in plaats van de plugin-endpoints: dubbel werk naast de versleutelde opslag en de
-  poginglimiet van de plugin, zonder extra controle.
-- **`/view-backup-codes` openen** om codes later te tonen: een gestolen `mfa`-sessie kan dan alle codes lezen.
+- **Keep the paths closed** (0043): keeps the dependency on the host administrator; rejected in OV-3 of the spec.
+- **Own routes via `defineRoute`** instead of the plugin endpoints: double work next to the encrypted storage and the
+  attempt limit of the plugin, without extra control.
+- **Opening `/view-backup-codes`** to show codes later: a stolen `mfa` session can then read all codes.
 
-## Gevolgen
+## Consequences
 
-- Een herstelcode is, net als het wachtwoord plus TOTP, genoeg om een `mfa`-sessie te krijgen. Wie wachtwoord en een code
-  heeft, komt binnen zonder telefoon. Aanvaard: dat is het doel; de codes zie je één keer en elke code werkt één keer.
-- De poginglimiet komt van de plugin (5 per uitdaging; daarnaast blokkeert de plugin het account 15 minuten na 10 foute
-  pogingen, TOTP en herstelcode samen) en van Better Auth (3 per 10 s per IP op `/two-factor/*`).
-- Faalt een verzoek na de claim zonder dat de plugin de code verbruikt (bijvoorbeeld de poginglimiet), dan is die geldige
-  code tot het einde van de TTL onbruikbaar. Aanvaard: kort, en de andere codes werken.
-- De plugin verbruikt een juiste code vóór de loginregels van 0052 de sessie weigeren. Wordt het account tussen de
-  wachtwoordstap en de code geblokkeerd of gedeactiveerd, of stijgt `session_version`, dan is die code weg zonder sessie,
-  en de web toont "klopt niet of is al gebruikt". Aanvaard (eigenaar, 26 november 2026): hooguit één code per uitdaging,
-  en zo'n account kan op dat moment toch niet inloggen.
-- Nieuwe herstelcodes maken is geen wijziging van de tweestapsverificatie in de zin van R-AUTH-02: het TOTP-geheim blijft
-  gelijk, dus andere sessies blijven bestaan.
-- `app.one_time_use` krijgt per geprobeerde herstelcode een rij, zoals bij TOTP (0075).
-- De lijst in 0043 punt 3 noemt voortaan één backup-code-pad (`/view-backup-codes`); de test per pad volgt mee (R-TEST-02).
+- A recovery code is, just like the password plus TOTP, enough to get an `mfa` session. Whoever has the password and a
+  code gets in without a phone. Accepted: that is the goal; you see the codes once and each code works once.
+- The attempt limit comes from the plugin (5 per challenge; in addition the plugin blocks the account for 15 minutes
+  after 10 wrong attempts, TOTP and recovery code together) and from Better Auth (3 per 10 s per IP on
+  `/two-factor/*`).
+- If a request fails after the claim without the plugin consuming the code (for example the attempt limit), that valid
+  code is unusable until the end of the TTL. Accepted: short, and the other codes work.
+- The plugin consumes a correct code before the login rules of 0052 refuse the session. If the account is blocked or
+  deactivated between the password step and the code, or `session_version` rises, that code is gone without a session,
+  and the web shows "klopt niet of is al gebruikt". Accepted (owner, 26 November 2026): at most one code per challenge,
+  and such an account cannot log in at that moment anyway.
+- Making new recovery codes is no change of the two-step verification in the sense of R-AUTH-02: the TOTP secret stays
+  the same, so other sessions remain.
+- `app.one_time_use` gets a row per tried recovery code, as with TOTP (0075).
+- The list in 0043 point 3 from now on names one backup-code path (`/view-backup-codes`); the test per path follows along
+  (R-TEST-02).
