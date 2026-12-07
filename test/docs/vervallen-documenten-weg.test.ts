@@ -203,13 +203,13 @@ describe('vervallen-documenten-weg/AC-3 verwijderen', () => {
   });
 
   test('vervallen-documenten-weg/AC-3: geen document in docs/template met status vervallen of vervangen door', () => {
-    // CHANGED (english-conversion-docs/AC-3): bilingual pattern (Dutch and English), one constant for the grep and the sample proof
-    const uit = gitGrep(['-i', '-E', '-e', STATUS_VERVALLEN.source], ['docs/template']);
-    const tekst = uit.map((regel) => regel.replace(/^[^:]*:\d+:/, '')).join('\n');
-    expectAbsent(tekst, STATUS_VERVALLEN, {
+    // CHANGED (english-conversion-docs/AC-3): bilingual pattern (Dutch and English), one constant for the grep and the sample
+    // proof; the proof runs first (the empty text has no hit), so a hit fails on `treffers` with its path and line.
+    expectAbsent('', STATUS_VERVALLEN, {
       recognizes: ['status: withdrawn', 'Status: superseded by 0099', 'Status: vervangen door 0099', 'status: vervallen'],
       allows: ['status: approved', 'Status: accepted', 'Status: geaccepteerd', 'text status: withdrawn'],
     });
+    const uit = gitGrep(['-i', '-E', '-e', STATUS_VERVALLEN.source], ['docs/template']);
     expect(treffers(uit)).toEqual([]);
   });
 });
@@ -248,6 +248,7 @@ describe('vervallen-documenten-weg/AC-4 verwijzingen', () => {
     expect(treffers(gitGrep(['-F', ...args], ['.', ...UITZONDERINGEN]))).toEqual([]);
   });
 
+  // CHANGED (english-conversion-docs/AC-3): the title names the English label `Revised:` next to `Herzien:`
   test('vervallen-documenten-weg/AC-4 (b): een vermelding "spec <naam>" van een verwijderde spec staat alleen in een Herzien:- of Revised:-regel', () => {
     const kandidaten = new Set<string>();
     for (const naam of SPECS) {

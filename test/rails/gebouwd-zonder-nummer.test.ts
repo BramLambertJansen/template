@@ -454,11 +454,15 @@ describe('gebouwd-zonder-nummer/AC-27: de melding vergeten-gebouwd, regel 18 en 
     const bestanden = bestandenOnder('docs/template/specs').filter((bestand) => bestand.endsWith('.md'));
     expect(bestanden.length, 'de specmap is gelezen').toBeGreaterThan(50);
     // CHANGED (english-conversion-docs/AC-3): bilingual status pattern (gebouwd | built), case-sensitive: spec front matter is lowercase
+    const statusGebouwd = /^status: (gebouwd|built)/m;
+    // CHANGED (english-conversion-docs/AC-3): the pattern is proven once on the samples before the loop (the empty text has
+    // no hit); each file then fails on its own, with its path and the line it found.
+    expectAbsent('', statusGebouwd, {
+      recognizes: ['status: gebouwd', 'status: built', 'status: built # #12'],
+      allows: ['status: approved', 'status: goedgekeurd', '- status: built'],
+    });
     for (const bestand of bestanden) {
-      expectAbsent(lees(bestand), /^status: (gebouwd|built)/m, {
-        recognizes: ['status: gebouwd', 'status: built', 'status: built # #12'],
-        allows: ['status: approved', 'status: goedgekeurd', '- status: built'],
-      });
+      expect(statusGebouwd.exec(lees(bestand))?.[0], bestand).toBeUndefined();
     }
   });
 
