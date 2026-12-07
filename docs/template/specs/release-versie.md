@@ -49,7 +49,7 @@ n.v.t. — geen externe dienst.
 
 ## Hergebruik en UX
 
-Geen nieuwe schermen. Addendum (eigenaarbesluit 2026-11-26, roadmap stuk 3f): versie en build staan ook onderaan in de app.
+Geen nieuwe schermen. Addendum (eigenaarbesluit 2026-11-26, roadmap fase 1, stuk 3f): versie en build staan ook onderaan in de app.
 
 - **Voet in het frame.** `ShellFrame` (`src/core/web/ui/shell-frame.tsx`) krijgt de optionele prop `buildInfo`
   (`{ version: string; build?: string }`) en rendert hem onder `main` als `<footer>` met kleine, gedempte tekst:
@@ -105,7 +105,7 @@ De build-arg in de CI-job (vervolg-PR van de eigenaar); de update-procedure in `
 
 ## Testplan
 
-n.v.t. — elke AC noemt zijn testbestand achter `Toets:`; de voorwaarde voor de bestaande tests staat bovenaan de Acceptatiecriteria.
+n.v.t. — elke AC noemt zijn testbestand achter `Test:`; de voorwaarde voor de bestaande tests staat bovenaan de Acceptatiecriteria.
 
 ## Open vragen
 

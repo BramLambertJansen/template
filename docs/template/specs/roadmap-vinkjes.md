@@ -15,7 +15,7 @@ Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de
 
 Een blokkerende check in `gate:fast` meldt elk nieuw of gewijzigd `[x]` in `docs/roadmap.md` zonder verwijzing naar bewijs, en elke spec die
 naar `gebouwd` gaat zonder bewijs (ook een spec zonder roadmap-item, OV-10); noemt de spec een roadmap-item, dan ook als de roadmap niet meewijzigt. Zo wordt de regel uit `docs/framework.md` §8 ("Docs horen bij de
-wijziging") en `docs/dod.md` (Always, vierde punt) een check (roadmap stuk 4, item "Roadmap-vinkjes afdwingen").
+wijziging") en `docs/dod.md` (Always, vierde punt) een check (roadmap fase 1, stuk 4, item "Roadmap-vinkjes afdwingen").
 
 ## Rollen en wie wat ziet
 
@@ -259,7 +259,7 @@ diff-guard; de hoofdsessie schrijft ze alleen na `ask`):
 | `docs/framework.md` §8 ("Docs horen bij de wijziging") | gate | naast `check:docs-drift` (waarschuwt) noemen dat `check:roadmap` in `gate:fast` blokkeert |
 | `docs/framework.md:111` (Feedbacklus, inhoud van `gate:fast`) | gate | `check-roadmap` toevoegen aan de opsomming |
 | `docs/dod.md` (Always, vierde punt) | gate | verwijzen naar `pnpm check:roadmap` |
-| `docs/roadmap.md` stuk 4 | gate | het item afvinken met bewijs (`test/rails/check-roadmap.test.ts`, PR-nummer), in dezelfde PR |
+| `docs/roadmap.md` fase 1, stuk 4 | gate | het item afvinken met bewijs (`test/rails/check-roadmap.test.ts`, PR-nummer), in dezelfde PR |
 
 Niet geraakt: `.github/workflows/ci.yml` (de check draait via `pnpm gate:fast`, dat er al staat), `.claude/gates.json` (alle paden vallen al
 onder bestaande gates), `.kit/baseline.json` (de check zit niet in de ratchet), CODEOWNERS en `ask` (geen nieuwe gate), `vitest.config.ts`
@@ -345,7 +345,7 @@ op de branch die `roadmap:bewijs` geeft; `git mv` van een gebouwde spec geeft ge
 
 **Echte repo** (AC-16, aparte test in hetzelfde bestand, geen git-diff nodig): de parser op de echte `docs/roadmap.md` geeft evenveel items
 als er regels zijn die matchen op `^\s*- \[[ xX]\] `, en de tekst van elk item onder `## Agenttaken uit de starter-beoordeling` bevat
-`Klaar als:`. Daarnaast draait `pnpm check:roadmap` via `gate:fast` in CI op elke push; op `main` en op de bouw-PR (die het item in stuk 4
+`Klaar als:`. Daarnaast draait `pnpm check:roadmap` via `gate:fast` in CI op elke push; op `main` en op de bouw-PR (die het item in fase 1, stuk 4
 afvinkt met `test/rails/check-roadmap.test.ts`) moet die groen zijn, met de uitslag in de PR.
 
 Na de bouw: `pnpm gate:fast` groen; uitslag in de PR.

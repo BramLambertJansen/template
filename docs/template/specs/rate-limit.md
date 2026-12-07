@@ -13,7 +13,7 @@ Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de
 ## Doel
 
 Elke route die via `defineRoute` ontstaat, heeft vanzelf een rate limit per gebruiker, opgeslagen in Postgres, met grenzen uit `limits.ts` en
-foutcode `RATE_LIMITED`, zodat een app er geen kan vergeten (framework §6, Verharding; roadmap stuk 3f).
+foutcode `RATE_LIMITED`, zodat een app er geen kan vergeten (framework §6, Verharding; roadmap fase 1, stuk 3f).
 
 ## Rollen en wie wat ziet
 
