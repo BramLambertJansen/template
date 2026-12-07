@@ -1159,7 +1159,7 @@ const APP_TEMPLATE =
   'bestaat in de template zelf (onderhoud.repository staat in .claude/gates.json); app-rijen horen in een app';
 
 /**
- * Het app-bestand (spec app-padtabel, Ontwerp "check-docs, nieuwe regels"): alleen `$comment` en `paden`, `paden` een object,
+ * Het app-bestand (spec app-padtabel, Design "check-docs, new rules"): alleen `$comment` en `paden`, `paden` een object,
  * dezelfde rijregels als gates.json, geen altijdVragen, geen besluit agent, geen glob die gates.json al heeft, en niet in de
  * template zelf. Sleutel `docs:gates-app:<…>`.
  * @param {string} gatesTekst @param {string | null} appTekst @returns {Violation[]}

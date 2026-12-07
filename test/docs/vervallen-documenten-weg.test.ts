@@ -162,8 +162,9 @@ function baselineSleutels(): string[] {
 describe('vervallen-documenten-weg/AC-2 status', () => {
   // GEWIJZIGD (gebouwd-zonder-nummer/AC-27, ADR 0104): alle `status: gebouwd` zijn omgezet naar `goedgekeurd`; "gebouwd" volgt uit de AC-dekking.
   // CHANGED (english-conversion-docs/AC-14): one expected status word per row; deel M translates sandbox-plaatshouders (approved)
+  // CHANGED (english-conversion-docs/AC-13): deel L translates rolhek-vooraf (approved)
   test.each([
-    ['rolhek-vooraf', /^goedgekeurd\b/],
+    ['rolhek-vooraf', /^approved\b/],
     ['sandbox-plaatshouders', /^approved\b/],
   ])('vervallen-documenten-weg/AC-2: %s has the expected status word', (naam, verwacht) => {
     expect(statusVan(naam)).toMatch(verwacht);

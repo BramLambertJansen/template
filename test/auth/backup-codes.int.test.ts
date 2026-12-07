@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createAccountTestApp, json, PASSWORD } from '../api/account-harness.ts';
 import { Browser, freshTotp } from './harness.ts';
 
-// Spec accountbeheer-uitbreiding, alinea "Herstelcodes" (ADR 0113): inloggen met een herstelcode en nieuwe codes maken.
+// Spec accountbeheer-uitbreiding, alinea "Recovery codes" (ADR 0113): inloggen met een herstelcode en nieuwe codes maken.
 // Echte database en Better Auth (`pnpm test:db`), niets gemockt. Elke browser heeft een eigen IP voor de rate limit van
 // Better Auth (3 per 10 s per IP en pad op /two-factor/*); een test houdt zich per browser en pad aan dat maximum.
 const t = createAccountTestApp();

@@ -29,7 +29,7 @@ function netwerkvormen(): string[] {
 const ctx = {
   root: '/repo',
   cwd: '/repo',
-  // In een app ook `.claude/gates.app.json`, zoals het echte rolhek (spec agent-recepten, Ontwerp punt 5).
+  // In een app ook `.claude/gates.app.json`, zoals het echte rolhek (spec agent-recepten, "3. The check: `docs:recept-rolhek`" point 5).
   config: loadConfig(
     readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'),
     existsSync(path.join(ROOT, '.claude/gates.app.json'))

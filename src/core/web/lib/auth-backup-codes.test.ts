@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { authErrorCode } from './auth.ts';
 
-// Stappen voor herstelcodes (spec accountbeheer-uitbreiding, alinea Herstelcodes, ADR 0113). De stappen bestaan nog niet in
+// Stappen voor herstelcodes (spec accountbeheer-uitbreiding, alinea "Recovery codes", ADR 0113). De stappen bestaan nog niet in
 // het type `Step`; de test leest ze als dat type, zodat hij compileert en op de assertie faalt.
 type Step = Parameters<typeof authErrorCode>[0];
 const verifyBackupCode = unsafeCast<Step>('verifyBackupCode', 'stap bestaat pas na de bouw van accounts/AC-17');

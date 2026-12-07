@@ -1,71 +1,75 @@
 ---
-status: goedgekeurd # #428
+status: approved # #428
 namespace: reviewer-opties
 ---
 
-# Rolhek: vaste opties voor alle reviewer-commando's
+# Role gate: fixed options for all reviewer commands
 
-## Doel
+## Goal
 
-Ook de reviewer-commando's buiten de leeslijst van [rolhek-lezen](rolhek-lezen.md) krijgen een vaste optielijst, zodat de reviewer niet via een optie schrijft of andere code laadt. De review van main op 2 november 2026 vond dat bij `pnpm check|test|gate`, `git diff|log|show|status`, `gh pr view|diff|checks` en `feiten.mjs` alleen de kop werd getoetst. Daardoor schreef `pnpm test:unit --outputFile=<pad>` een bestand, herschreef `-u` snapshots, laadde `--config` andere code en toonde `gh pr view --jq env` tokens uit de omgeving. Deze spec vervangt voor die commando's de zin "blijven zoals nu" uit rolhek-lezen/AC-3; de rest van rolhek-lezen blijft gelden.
+The reviewer commands outside the read list of [rolhek-lezen](rolhek-lezen.md) also get a fixed option list, so that the reviewer does not write or load other code through an option. The review of main on 2 November 2026 found that for `pnpm check|test|gate`, `git diff|log|show|status`, `gh pr view|diff|checks` and `feiten.mjs` only the head was checked. As a result `pnpm test:unit --outputFile=<pad>` wrote a file, `-u` rewrote snapshots, `--config` loaded other code and `gh pr view --jq env` showed tokens from the environment. For those commands this spec replaces the sentence "stay as they are" from rolhek-lezen/AC-3; the rest of rolhek-lezen still applies.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — het rolhek (`rails/hooks/lib/rolhek.mjs`), rol reviewer; geen app-gebruikers.
+n/a — the role gate (`rails/hooks/lib/rolhek.mjs`), role reviewer; no app users.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen routes.
+n/a — no routes.
 
-## Kopieer de vorm van
+## Integration
 
-- `rails/hooks/lib/rolhek.mjs` — `REVIEWER_READS` en `readArgsAllowed` (de leeslijst van rolhek-lezen/AC-1)
+n/a — no external service.
 
-## Hergebruik en UX
+## Copy the shape of
 
-n.v.t. — geen UI. De weigermelding noemt de toegestane opties, zoals bij rolhek-lezen/AC-3.
+- `rails/hooks/lib/rolhek.mjs` — `REVIEWER_READS` and `readArgsAllowed` (the read list of rolhek-lezen/AC-1)
 
-## Acceptatiecriteria
+## Reuse and UX
 
-- **reviewer-opties/AC-1** — Voor de reviewer gelden de regels van rolhek-lezen/AC-1 (een optie met waarde neemt het volgende woord; elk ander woord met `-` vooraan dat niet in de lijst staat, ook vastgeplakt of in een cluster, wordt geweigerd; een waarde bestaat uit `[A-Za-z0-9_./,:-]`) ook voor:
-  - `pnpm check:<naam>`, `pnpm test:unit|db|e2e`, `pnpm gate:fast|slow`: geen opties; losse woorden zijn testfilters of paden (`pnpm test` blijft ook toegestaan: een bestaande test legt dat vast; het script bestaat niet, dus pnpm faalt zelf);
-  - `git diff`: vlaggen `--stat --shortstat --numstat --name-only --name-status --no-color -w --ignore-all-space --cached --staged --merge-base`;
-  - `git log`: dezelfde diffvlaggen plus `--oneline -p --patch --no-merges --merges --first-parent --reverse --graph --decorate --follow` en `-<n>`, met waarde `-n --max-count --since --until --author --grep`;
-  - `git show`: de diffvlaggen plus `--oneline --no-patch -s`;
+n/a — no UI. The refusal message names the allowed options, as in rolhek-lezen/AC-3.
+
+## Acceptance criteria
+
+- **reviewer-opties/AC-1** — For the reviewer the rules of rolhek-lezen/AC-1 (an option with a value takes the next word; every other word with a leading `-` that is not in the list, also attached or in a cluster, is refused; a value consists of `[A-Za-z0-9_./,:-]`) also apply to:
+  - `pnpm check:<naam>`, `pnpm test:unit|db|e2e`, `pnpm gate:fast|slow`: no options; loose words are test filters or paths (`pnpm test` also stays allowed: an existing test asserts that; the script does not exist, so pnpm fails by itself);
+  - `git diff`: flags `--stat --shortstat --numstat --name-only --name-status --no-color -w --ignore-all-space --cached --staged --merge-base`;
+  - `git log`: the same diff flags plus `--oneline -p --patch --no-merges --merges --first-parent --reverse --graph --decorate --follow` and `-<n>`, with a value `-n --max-count --since --until --author --grep`;
+  - `git show`: the diff flags plus `--oneline --no-patch -s`;
   - `git status`: `--short -s --porcelain -b --branch`;
-  - `gh pr view [<nr>]`: vlag `--comments`, met waarde `--json --jq`; `gh pr diff [<nr>]`: `--name-only --patch`; `gh pr checks [<nr>]`: vlag `--required`, met waarde `--json --jq`; het nummer is optioneel; `--jq` alleen met paden (`.title`, `.a.b,.c`), geen jq-functies zoals `env`;
-  - `node scripts/kit/feiten.mjs`: secties als losse woorden, vlaggen `--alle --json`.
-- **reviewer-opties/AC-2** — Bij de pnpm- en git-commando's van AC-1 en bij `git ls-files` staan na `--` alleen paden: een woord met `-` vooraan wordt geweigerd, omdat pnpm het aan het script doorgeeft en dat het als optie kan lezen (`pnpm test:unit -- --outputFile x`, `pnpm check:new-resource -- --bewaar`).
-- **reviewer-opties/AC-3** — Een los woord van de reviewer (ref, pad, PR-nummer, sectie; ook bij de leeslijst van rolhek-lezen/AC-1) mag naast de tekens van een waarde ook `~` en `^` bevatten (`HEAD~1`, `HEAD^:pad`), maar begint niet met `/` of `~` en heeft geen padsegment `..`. Zo blijft elk pad binnen de repository, ook na `--`: `git diff /dev/null .env` en `git diff ~/.config/gh/hosts.yml /dev/null` (impliciet `--no-index`) worden geweigerd, omdat ze bestanden buiten de leesregels tonen.
-- **reviewer-opties/AC-4** — De gewone review blijft zonder weigering: `git diff origin/main...HEAD` (ook met `--stat` en `--name-only … -- <pad>`), `git log --oneline -n 20`, `git log -5`, `git show HEAD:<pad>`, `git status --short`, `gh pr view <nr> --json body --jq .body`, `gh pr view <nr> --comments`, `gh pr diff <nr> --name-only`, `gh pr checks <nr>` en `node scripts/kit/feiten.mjs gates specs fase|hoofdstuk <n>|adr --alle`. Alle bestaande rolhek-tests blijven ongewijzigd groen, ook de vals-positieve tests (`pnpm test`, `gh pr view` zonder nummer, `git log <branch>`).
-- **reviewer-opties/AC-5** — Een geweigerd commando uit AC-1 geeft een melding die de toegestane opties noemt, zoals rolhek-lezen/AC-3.
+  - `gh pr view [<nr>]`: flag `--comments`, with a value `--json --jq`; `gh pr diff [<nr>]`: `--name-only --patch`; `gh pr checks [<nr>]`: flag `--required`, with a value `--json --jq`; the number is optional; `--jq` only with paths (`.title`, `.a.b,.c`), no jq functions such as `env`;
+  - `node scripts/kit/feiten.mjs`: sections as loose words, flags `--alle --json`. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-2** — For the pnpm and git commands of AC-1 and for `git ls-files`, only paths come after `--`: a word with a leading `-` is refused, because pnpm passes it to the script and the script can read it as an option (`pnpm test:unit -- --outputFile x`, `pnpm check:new-resource -- --bewaar`). Test: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-3** — A loose word of the reviewer (ref, path, PR number, section; also for the read list of rolhek-lezen/AC-1) may contain `~` and `^` next to the characters of a value (`HEAD~1`, `HEAD^:pad`), but does not start with `/` or `~` and has no path segment `..`. That keeps every path inside the repository, also after `--`: `git diff /dev/null .env` and `git diff ~/.config/gh/hosts.yml /dev/null` (implicitly `--no-index`) are refused, because they show files outside the read rules. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-4** — The normal review stays without a refusal: `git diff origin/main...HEAD` (also with `--stat` and `--name-only … -- <pad>`), `git log --oneline -n 20`, `git log -5`, `git show HEAD:<pad>`, `git status --short`, `gh pr view <nr> --json body --jq .body`, `gh pr view <nr> --comments`, `gh pr diff <nr> --name-only`, `gh pr checks <nr>` and `node scripts/kit/feiten.mjs gates specs fase|hoofdstuk <n>|adr --alle`. All existing role gate tests stay green unchanged, also the false-positive tests (`pnpm test`, `gh pr view` without a number, `git log <branch>`). Test: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-5** — A refused command from AC-1 gives a message that names the allowed options, as in rolhek-lezen/AC-3. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| `pnpm test:unit --outputFile=<pad>`, `-u`, `--update-snapshots`, `--config <x>`, `pnpm check:<naam> --fix` | geweigerd | n.v.t. |
-| `git diff --ext-diff`, `git show --textconv`, `git log --format=…` | geweigerd (niet in de lijst; `%` is geen geldig teken) | n.v.t. |
-| `gh pr view <nr> --web`, `-R <repo>`, `--jq env` | geweigerd | n.v.t. |
-| `pnpm testx` of een ander onbekend script | geweigerd | n.v.t. |
-| `git diff /pad/a /pad/b`, `git diff /dev/null .env`, `git show HEAD:../x` | geweigerd (AC-3: pad buiten de repository) | n.v.t. |
+| `pnpm test:unit --outputFile=<pad>`, `-u`, `--update-snapshots`, `--config <x>`, `pnpm check:<naam> --fix` | refused | n/a |
+| `git diff --ext-diff`, `git show --textconv`, `git log --format=…` | refused (not in the list; `%` is not a valid character) | n/a |
+| `gh pr view <nr> --web`, `-R <repo>`, `--jq env` | refused | n/a |
+| `pnpm testx` or another unknown script | refused | n/a |
+| `git diff /pad/a /pad/b`, `git diff /dev/null .env`, `git show HEAD:../x` | refused (AC-3: path outside the repository) | n/a |
 
-## Raakt ook
+## Also affects
 
-`rails/hooks/lib/rolhek.mjs` (`REVIEWER_COMMANDS`, `readArgsAllowed`), `test/hooks/rolhek-reviewer-opties.test.ts` (nieuw), framework R-ROLE-04, [rolhek-lezen](rolhek-lezen.md) AC-3.
+`rails/hooks/lib/rolhek.mjs` (`REVIEWER_COMMANDS`, `readArgsAllowed`), `test/hooks/rolhek-reviewer-opties.test.ts` (new), framework R-ROLE-04, [rolhek-lezen](rolhek-lezen.md) AC-3.
 
-## Buiten scope
+## Out of scope
 
-Hoofdsessie, developer en tester; de commando's en opties van de leeslijst van rolhek-lezen/AC-1 (alleen de tekenregel van AC-3 en AC-2 bij `git ls-files` gelden ook daar); `git grep`, `git blame`, `pnpm lint`, `pnpm ratchet` en pipes voor de reviewer.
+Main session, developer and tester; the commands and options of the read list of rolhek-lezen/AC-1 (only the character rule of AC-3 and AC-2 for `git ls-files` also apply there); `git grep`, `git blame`, `pnpm lint`, `pnpm ratchet` and pipes for the reviewer.
 
-## Testplan
+## Test plan
 
-Tabeltests per commando: de weigeringen uit de randgevallen en AC-2, en de gewone review uit AC-4. Elke negatieve test faalt op de huidige code (R-PRIN-04).
+Table tests per command: the refusals from the edge cases and AC-2, and the normal review from AC-4. Every negative test fails on the current code (R-PRIN-04).
 
-## Open vragen
+## Open questions
 
-Geen. Aanleiding (ADR 0064 punt 7): bevinding R1 van de review van main op 2 november 2026, door de eigenaar in de projectthread aangenomen; geen apart leerpunt. Rolhek-lezen blijft ongewijzigd (een gebouwde spec wijzigt alleen in een PR met code, en die is hier kritiek); deze spec gaat voor bij de commando's van AC-1.
+None. Trigger (ADR 0064 point 7): finding R1 of the review of main on 2 November 2026, accepted by the owner in the project thread; no separate lesson. Rolhek-lezen stays unchanged (a built spec changes only in a PR with code, and that is critical here); for the commands of AC-1 this spec takes precedence.
