@@ -23,7 +23,7 @@ Owner decisions (2026-12-06):
   `docs/template-changelog.md` byte for byte with the merge-base, so no translation of a released section can pass.
   Deel A changes the check: a released section may change only when its version heading stays byte-equal, its B1
   multiset and B2 structure equal the base, and every text unit it changes is a translation out of Dutch (the unit
-  that went is Dutch, the unit that came is not; "Check rule" under Reuse and UX). A Dutch-to-Dutch edit and any edit
+  that went is Dutch, the unit that came is English; "Check rule" under Reuse and UX). A Dutch-to-Dutch edit and any edit
   of an English unit stay red, so the relaxation closes itself once the file is English. ADR 0116 point 7 (the
   changelog is translated, with no exception) stays as it is.
 - D2 scope: phase 4 translates every `.md` document that no other phase owns: the areas the plan names and also
@@ -270,7 +270,7 @@ n/a — no external service.
 - All visible text verbatim (English), deel A, check `changelog-behoud`; the key stays `docs:changelog-behoud:<version>`:
   - a released section that vanished: `docs/template-changelog.md: the released section [<version>] is gone; restore it and put the change in a fragment in docs/template-changelog.d/`
   - a changed version heading: `docs/template-changelog.md: the heading of the released section [<version>] changed; restore it and put the change in a fragment in docs/template-changelog.d/`
-  - any other change: `docs/template-changelog.md: the released section [<version>] changed beyond a translation (<reason>); restore it and put the change in a fragment in docs/template-changelog.d/`, with `<reason>` the first line of `bucketCompare`, else of `structureCompare`, else `not a translation from Dutch: "<the first 60 characters of the first offending unit>"`
+  - any other change: `docs/template-changelog.md: the released section [<version>] changed beyond a translation (<reason>); restore it and put the change in a fragment in docs/template-changelog.d/`, with `<reason>` the first line of `bucketCompare`, else of `structureCompare`, else `structure: text units: <old> -> <new>`, else `not a translation from Dutch: "<the first 60 characters of the first offending unit>"`
 - Focus order and keyboard: n/a — no UI.
 
 Check rule (deel A): for each released section `v` of the merge-base (`releaseTeksten`), the head has a section `v`;
@@ -280,11 +280,16 @@ whitespace (today's rule), or all three hold:
 - `bucketCompare(base, head, prefixes)` is empty, where `prefixes` are the `rid-prefix` entries of
   `.kit/rename-map.json` in state `both` or `new-only`;
 - `structureCompare(base, head)` is empty;
-- with the units of both sections from `extractUnits` (`scripts/kit/check-language.mjs:185`) compared as multisets of
-  their text, every unit of the base that the head no longer holds is Dutch and every unit of the head that the base
-  did not hold is not Dutch, both by `isDutch` with the parser keywords of the repository
-  (`scripts/kit/language-detector.mjs:134`, `:61`). The first offending unit is the first such unit in document order,
-  base units before head units.
+- the Markdown text units of both sections (one per paragraph, `markdownUnits` in `scripts/kit/markdown-units.mjs`,
+  the units `check:language` uses) are equal in number, else the reason is `structure: text units: <old> -> <new>`
+  (B2 does not count paragraphs, so a purely added or dropped paragraph would pass); and, paired by position, each
+  pair is equal or its base unit is Dutch (`isDutch`) and its head unit English (`isEnglish`, the mirror of `isDutch`:
+  "not Dutch" would let a short Dutch edit such as `- aangepast` pass), both with the parser keywords of the repository
+  (`scripts/kit/language-detector.mjs`). Pairing by position also refuses reordered paragraphs. A heading unit whose
+  text is a word of the word-table concepts `updateHeading` or `fragmentKind` (capitalized) counts in its Dutch form,
+  so `### When updating` equals `### Bij een update` (AC-21) and `### Added` equals `### Toegevoegd`. The first
+  offending unit is from the first unequal pair in document order: its base unit when that is not Dutch, else its head
+  unit.
 
 A new section is still allowed; without a merge-base or without the file on the base the check still reports nothing
 (unchanged).
@@ -391,7 +396,7 @@ Deel O to W — the other docs
   `## Now`, `## Next`, `## Parked`, `## Decisions`, every former bare `stuk <n>` reads `phase 1, part <n>`, `feiten fase`
   shows the same items with the same phases as on the base, `check:roadmap` reports nothing against the base, and the
   leespad test replaces the English `## Next` heading; the heading assertion is red on the Dutch base. Test:
-  `test/docs/english-docs-roadmap.test.ts` (new), `test/rails/meting-stuurt-leespad.test.ts`
+  `test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`
 - **english-conversion-docs/AC-20** — Given each file of `docs/reviews/` and `docs/roadmap-archief.md` at the head,
   when the part test runs, then a section `## Summary (English)` of at most 15 lines follows the title, the detector
   classes none of its units as Dutch, the rest of the file is byte-equal to the base, and the summary of the archive
@@ -415,7 +420,7 @@ Deel O to W — the other docs
 - **english-conversion-docs/AC-23** — Given `docs/ENVIRONMENT.md` at the head, when the tests run, then the headings of
   D14 stay Dutch, the other headings tests read are English (what the script does, minimum Claude Code version), the
   phrase assertions read English key words, the script messages it quotes stay byte-equal, and it has a verbatim file;
-  each changed assertion is red on the Dutch base. Test: `test/docs/english-docs-environment.test.ts` (new),
+  each changed assertion is red on the Dutch base. Test: `test/docs/english-docs-environment.test.ts`,
   `test/docs/cloud-pr-route.test.ts`, `test/docs/cloud-toolchain-zelfherstel.test.ts`,
   `test/docs/cloud-zelfinstallatie.test.ts`, `test/docs/rolhek-dicht-docs.test.ts`
 - **english-conversion-docs/AC-24** — Given `docs/nieuwe-app.md`, `README.md` and `START-NIEUWE-APP.md` at the head,

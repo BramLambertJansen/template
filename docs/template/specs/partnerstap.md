@@ -202,7 +202,7 @@ Testroutes gebruiken een testpermissie alleen voor `admin` en een testkoppeling 
 - `AGENTS.md`, sectie API (hoofdsessie): "Route alleen via `defineRoute({ method, path, input, output, permission, handler })`"
   wordt "Route alleen via `defineRoute({ method, path, input, output, permission, handler })` of `definePartnerRoute`"; de rest
   blijft (budget: nu 8252 van 9216 bytes, dit voegt ongeveer 25 bytes toe).
-- `docs/roadmap.md` ST-15: "Gebouwd:" krijgt "partnerstap (spec partnerstap)"; uit "Eisen uit het regelboek" gaan de foutvolgorde
+- `docs/roadmap.md` ST-15: "Gebouwd:" krijgt "partnerstap (spec partnerstap)"; uit "Rulebook requirements" gaan de foutvolgorde
   van de partnerstap en `rateLimit: 'duur'`; niet afvinken.
 - `docs/gouden-pad.md`, "Padparameters en foutvolgorde": één zin dat een partnerstap de volgorde van deze spec volgt, met
   `src/core/api/http/partner-route.ts` als bron, en dat bestaan en eigenaar van een resource uit de input in `load` getoetst

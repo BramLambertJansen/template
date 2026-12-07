@@ -312,7 +312,7 @@ describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (stre
 });
 
 // Cloudsessie: `scripts/cloud-setup.sh` (TERUGVAL) installeert tools in `~/.local/share/mise-terugval/<tool>-<versie>` en
-// registreert ze met `mise link` (docs/ENVIRONMENT.md, "Voor mise onzichtbaar"). De installs onder `~/.local/share/mise` zijn dan
+// registreert ze met `mise link` (docs/ENVIRONMENT.md, "Invisible to mise"). De installs onder `~/.local/share/mise` zijn dan
 // symlinks naar die map; zonder eigen alleen-lezen bind wijzen ze in de strenge kooi naar een lege plek. `os.homedir()` volgt
 // `HOME`, dus de thuismap is hier te injecteren zonder wijziging van `bwrapArgs`.
 describe('kooi: mise-terugval', () => {

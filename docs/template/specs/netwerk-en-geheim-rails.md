@@ -123,7 +123,7 @@ PORT: z.number().default(1), TOKEN_TTL: z.number(), tokenTtl: z.number() }));` o
 - `docs/framework.md` R-SEC-05: na "met `secret(ctx, opties)`" komt "(`rails/geheim` weigert daar een sleutel op `SECRET`,
   `TOKEN`, `PASSWORD`, `PASSPHRASE`, `API_KEY`, `PRIVATE_KEY`, `SIGNING_KEY`, `SECRET_KEY` of `ACCESS_KEY` zonder
   `secret(…)`, een eigen `secret` en imports buiten `zod` en core-env)".
-- `docs/roadmap.md` ST-15: niet afvinken; uit "Eisen uit het regelboek" gaat "een lintregel weigert netwerk buiten de
+- `docs/roadmap.md` ST-15: niet afvinken; uit "Rulebook requirements" gaat "een lintregel weigert netwerk buiten de
   uitgaande client (R-CODE-12) en een geheim van een koppeling buiten `secret()` (R-SEC-05); " (R-DOC-10); de eis voor
   `withJob` blijft.
 - `pnpm lint`, `pnpm test:unit`, `pnpm ratchet`, `pnpm check:docs-drift`.

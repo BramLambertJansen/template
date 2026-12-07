@@ -71,8 +71,12 @@ const PLAYBOOK_HEADINGS = [
   '### 9.2 Temporary test session, then close it',
   '### Browser and login check (every runtime)',
   '## Phase 10 — Cut-off point: setup done, continue in a clean session',
+  // The pointer headings to docs/app-naslag.md carry the English headings of that file (deel U).
+  '## Reference: daily work',
+  "## The app's own agent instructions",
+  '## A protected path of your own',
 ];
-// Kept byte for byte: cited by a non-.md file (D14) or mirrored by docs/app-naslag.md (deel U), plus the fenced template.
+// Kept byte for byte: cited by a non-.md file (D14), plus the fenced template.
 // The Dutch headings live in the fixture, so this test file adds no Dutch unit (check:language).
 const FIXTURE = 'test/scripts/fixtures/english-conversion/docs/deel-w/fixture.json';
 const PLAYBOOK_KEEP = unsafeCast<{ playbookKeep: string[] }>(

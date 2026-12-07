@@ -51,9 +51,10 @@
 //     (R-CI-06, spec vervallen-documenten-weg AC-6, sleutel `docs:<pad>:vervallen-in-template`); niet in docs/specs/ of docs/adr/.
 //  17. Geen gewijzigd changelogfragment dat al op de merge-base met origin/main staat (leerpunt #877, sleutel
 //     `docs:fragment-behoud:<bestand>`); in `docsKrimp`, dus strikt en nooit in de baseline.
-//  19. Geen gewijzigde of verdwenen uitgebrachte sectie `## [x.y.z]` van docs/template-changelog.md tegenover de merge-base
-//     met origin/main (leerpunt #837, sleutel `docs:changelog-behoud:<versie>`); in `docsKrimp`, dus strikt en nooit in de
-//     baseline. Een nieuwe sectie toevoegen (`template:release`) mag.
+//  19. No released section `## [x.y.z]` of docs/template-changelog.md that vanished, got another heading line or changed
+//     beyond a translation out of Dutch against the merge-base with origin/main (lesson #837, spec english-conversion-docs
+//     D1, key `docs:changelog-behoud:<version>`); in `docsKrimp`, so strict and never in the baseline. Adding a new
+//     section (`template:release`) is allowed.
 //  20. Een nieuwe regel `GEWIJZIGD (… <ns>/AC-n …)` in een testbestand tegenover de merge-base met origin/main, terwijl het
 //      AC daar al gebouwd was en zijn lijstitem in de spec gelijk is aan dat op de basis: de AC-tekst volgt de test niet (leerpunt #940,
 //      R-WORK-15, sleutel `docs:ac-tekst:<spec>:<AC-n>`, scripts/kit/ac-tekst.mjs). Klopt de tekst nog, dan staat
@@ -86,7 +87,7 @@ import {
 } from '../../rails/hooks/lib/padtabel.mjs';
 import { onderhoudVan, templateVan } from '../../rails/hooks/lib/rolhek.mjs';
 import { acIds } from '../../rails/hooks/lib/document-state.mjs';
-import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
+import { alternation, canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { bothNames, eitherName, selectDutch } from '../../rails/hooks/lib/document-words.mjs';
 import {
   acDekking,
@@ -118,6 +119,9 @@ import { receptRolhekViolations } from './recept-rolhek.mjs';
 import { foutcodeStatusViolations } from './foutcode-status.mjs';
 import { mapindelingViolations } from './mapindeling.mjs';
 import { activeRidPrefixes, dutchRid, otherRid } from './rename-map.mjs';
+import { markdownUnits } from './markdown-units.mjs';
+import { bucketCompare, structureCompare } from './invariance-markdown.mjs';
+import { isDutch, isEnglish, readParserKeywords } from './language-detector.mjs';
 import { specKoppenViolations } from './spec-koppen.mjs';
 
 export { normViolations } from './normen.mjs';
@@ -332,11 +336,63 @@ function acVerlies({ basis, nu, hernoemd }, nuBoom) {
   });
 }
 
+/** The word-table concepts whose headings a released section may carry in either language. */
+const CHANGELOG_HEADING_CONCEPTS = ['updateHeading', 'fragmentKind'];
+
 /**
- * Regel 19 (leerpunt #837): een uitgebrachte sectie van docs/template-changelog.md die op de merge-base met origin/main
- * staat, wijzigt niet en verdwijnt niet (ook ongecommit in de werkmap). `template:release` neemt alleen fragmenten mee,
- * dus een regel in een uitgebrachte sectie viel buiten elke release. Een nieuwe sectie toevoegen mag; zonder merge-base
- * of zonder het bestand op de basis toetst dit niets.
+ * A heading unit whose text is a word of a changelog heading concept, written in its Dutch form (`### When updating` is
+ * `### Bij een update`, `### Added` is `### Toegevoegd`); any other unit unchanged. The detector masks these parsed
+ * headings, so without this a translated heading would read as a non-Dutch unit that went.
+ * @param {string} text
+ */
+function canonicalChangelogUnit(text) {
+  const match = /^(#{1,6} )(.+?)[ \t]*$/.exec(text);
+  if (match === null) return text;
+  const [, marker = '', word = ''] = match;
+  const lower = word.charAt(0).toLowerCase() + word.slice(1);
+  for (const name of CHANGELOG_HEADING_CONCEPTS) {
+    const exact = canonical(name, word);
+    if (exact !== undefined) return `${marker}${exact}`;
+    const capital = word === lower ? undefined : canonical(name, lower);
+    if (capital !== undefined) return `${marker}${capital.charAt(0).toUpperCase()}${capital.slice(1)}`;
+  }
+  return text;
+}
+
+/** The text units of one changelog section, headings canonical. @param {string} section */
+const changelogUnits = (section) => markdownUnits(section).map((unit) => canonicalChangelogUnit(unit.text));
+
+/**
+ * Why a changed released section is no translation out of Dutch, or null when it is one (spec
+ * english-conversion-docs, D1): B1 and B2 equal to the base, the same number of text units, and each unit paired by
+ * position either equal or Dutch on the base and English on the head (`isEnglish`; "not Dutch" would let a short
+ * Dutch edit such as `- aangepast` pass). Pairing by position also refuses an added or dropped paragraph, which B2
+ * does not count, and a reordering.
+ * @param {string} before
+ * @param {string} after
+ * @param {{ prefixes: readonly import('./rename-map.mjs').Entry[], keywords: readonly string[] }} context
+ * @returns {string | null}
+ */
+function notATranslation(before, after, { prefixes, keywords }) {
+  const shape = bucketCompare(before, after, prefixes)[0] ?? structureCompare(before, after)[0];
+  if (shape !== undefined) return shape;
+  const [old, next] = [changelogUnits(before), changelogUnits(after)];
+  if (old.length !== next.length) return `structure: text units: ${old.length} -> ${next.length}`;
+  for (const [index, unit] of old.entries()) {
+    const head = next[index] ?? '';
+    if (unit === head) continue;
+    const offending = !isDutch(unit, keywords) ? unit : !isEnglish(head, keywords) ? head : undefined;
+    if (offending !== undefined) return `not a translation from Dutch: "${offending.slice(0, 60)}"`;
+  }
+  return null;
+}
+
+/**
+ * Rule 19 (lesson #837, spec english-conversion-docs D1): a released section of docs/template-changelog.md on the
+ * merge-base with origin/main stays, keeps its heading line byte for byte, and changes only by a translation out of
+ * Dutch (also uncommitted in the working tree). `template:release` takes only fragments, so any other edit of a released
+ * section falls outside every release. A new section is allowed; without a merge-base or without the file on the base
+ * nothing is checked.
  * @param {string} root
  * @returns {Violation[]}
  */
@@ -347,12 +403,24 @@ function changelogBehoud(root) {
   if (oud.status !== 0) return [];
   const pad = path.join(root, CHANGELOG);
   const nu = releaseTeksten(existsSync(pad) ? readFileSync(pad, 'utf8') : '');
-  return [...releaseTeksten(oud.stdout)]
-    .filter(([versie, sectie]) => nu.get(versie) !== sectie)
-    .map(([versie]) => ({
-      key: `docs:changelog-behoud:${versie}`,
-      message: `${CHANGELOG}: de uitgebrachte sectie [${versie}] is gewijzigd of verdwenen; zet haar terug en zet de wijziging als fragment in ${FRAGMENT_MAP}/`,
-    }));
+  const context = { prefixes: activeRidPrefixes(root) ?? [], keywords: readParserKeywords(root) };
+  const fix = `restore it and put the change in a fragment in ${FRAGMENT_MAP}/`;
+  return [...releaseTeksten(oud.stdout)].flatMap(([versie, sectie]) => {
+    const head = nu.get(versie);
+    const key = `docs:changelog-behoud:${versie}`;
+    if (head === sectie) return [];
+    if (head === undefined) return [{ key, message: `${CHANGELOG}: the released section [${versie}] is gone; ${fix}` }];
+    if (head.split('\n')[0] !== sectie.split('\n')[0])
+      return [{ key, message: `${CHANGELOG}: the heading of the released section [${versie}] changed; ${fix}` }];
+    const reden = notATranslation(sectie, head, context);
+    if (reden === null) return [];
+    return [
+      {
+        key,
+        message: `${CHANGELOG}: the released section [${versie}] changed beyond a translation (${reden}); ${fix}`,
+      },
+    ];
+  });
 }
 
 /**

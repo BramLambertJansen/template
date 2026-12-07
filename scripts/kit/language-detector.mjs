@@ -137,6 +137,17 @@ export function isDutch(text, keywords) {
 }
 
 /**
+ * Whether one text unit is English: the mirror of isDutch. A unit can be neither (too short, only code or names).
+ * @param {string} text
+ * @param {readonly string[]} keywords the parsed keywords (readParserKeywords)
+ * @returns {boolean}
+ */
+export function isEnglish(text, keywords) {
+  const { dutch, english } = score(mask(stripKeyword(text, keywords)));
+  return english >= 1 && english > dutch;
+}
+
+/**
  * The 1-based numbers of the Dutch lines of a text, each line one unit.
  * @param {string} text
  * @param {readonly string[]} keywords

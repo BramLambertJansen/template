@@ -100,6 +100,18 @@ cache `node_modules` bevat en of de cache over repo's gedeeld wordt (M6). M4 hoo
 Geen app-gebruikers. De eigenaar ziet op het startscherm of het setup-script slaagde; de sessie ziet de uitslag via
 `node scripts/kit/feiten.mjs`.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — no table and no migration; the change is a setup script and docs.
+
+## Routes en foutcodes
+
+n.v.t. — no API route, permission or error code.
+
+## Koppeling
+
+n.v.t. — no external service of the app; the setup fetches tools from fixed hosts (see Ontwerp).
+
 ## Kopieer de vorm van
 
 - `test/scripts/cloud-setup.test.ts` — het script met stubs voor `mise`, `curl` en `apt-get` op `PATH`, zonder netwerk
@@ -199,7 +211,7 @@ installatie gelijk is aan `main` ([ADR 0112](../adr/0112-cloud-toolchain-herstel
   Faalt op de huidige opzet (F1). Toets: `test/scripts/cloud-omgeving.test.ts`
 - **cloud-zelfinstallatie/AC-7** — `docs/ENVIRONMENT.md` noemt onder "Opzetten" het bestand `scripts/cloud-omgeving.sh` als
   inhoud van het veld, één omgeving voor alle repo's uit de template, en nergens meer `bash scripts/cloud-setup.sh` als
-  tekst voor dat veld. De tabel "Wat het script doet" noemt de drie routes naar `PATH`. De regel en het probleem over
+  tekst voor dat veld. De tabel "What the script does" noemt de drie routes naar `PATH`. De regel en het probleem over
   `Sandbox required but unavailable` zijn vervangen door de startmelding uit F5, en "Problemen" noemt exit 127 met de
   oorzaak uit F1. `README.md` (Cloud) en de kopcommentaar van `scripts/cloud-setup.sh` zeggen hetzelfde.
   Toets: `test/docs/cloud-zelfinstallatie.test.ts`

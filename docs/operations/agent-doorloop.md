@@ -88,7 +88,7 @@ Wanneer een meting "let op" zegt (ADR 0070, spec `meting-stuurt`):
   voorschrijven: injecties en de stap "Start with the facts" (`scripts/kit/leespad-feiten.mjs`); bij `nieuwe-feature` ook de
   padregels `api.md`, `web.md` en `database.md` (`PADREGELS`). Een nieuwe aanroep in een agentbestand telt dus vanzelf.
 - **Plafonds in `feiten.mjs`.** `specs` toont open specs, `adr` de voorgestelde en de tien nieuwste geaccepteerde, `fase` alles
-  onder "Nu" en vijf onder "Volgende", elk met een telregel (`scripts/kit/feiten-tekst.mjs`); `--alle` toont alles.
+  onder "Now" en vijf onder "Next", elk met een telregel (`scripts/kit/feiten-tekst.mjs`); `--alle` toont alles.
 - **Op de PR.** `ratchet` en `leespad` schrijven naar de samenvatting van de CI-job (`scripts/kit/samenvatting.mjs`); de
   skill `opleveren` zet de "let op"-regels in de PR-beschrijving.
 - **Herijken.** Sluit een PR een fase, dan eist `check:roadmap` onder `### Fase <n>` in `docs/roadmap-archief.md` een regel
@@ -557,7 +557,7 @@ Geeft de pnpm-versiecontrole een SQLite-waarschuwing en daarna een andere versie
 
 1. **Bash-terminal in dezelfde sandbox, vanuit de repositoryroot.** Controleer de projectselectie. Verwacht de exacte
    versie uit `packageManager`. Ontbreekt die, volg dan de
-   [toolchain-setup](../ENVIRONMENT.md#dagelijks-werken-binnen-de-claude-code-sandbox).
+   [toolchain-setup](../ENVIRONMENT.md#daily-work-inside-the-claude-code-sandbox).
 
    ```sh
    mise exec -- pnpm --version
