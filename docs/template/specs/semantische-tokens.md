@@ -1,69 +1,69 @@
 ---
-status: goedgekeurd # #353
+status: approved # #353
 namespace: semantische-tokens
 ---
 
-# Semantische tokens: typografie, dichtheid, status, lagen en beweging
+# Semantic tokens: typography, density, status, layers and motion
 
-## Doel
+## Goal
 
-Breid de drie tokenlagen in `src/core/web/styles` uit met typografie, dichtheid, statuskleuren, z-index-lagen en
-beweging, zodat elke app haar eigen uitstraling alleen via `src/web/styles/theme.css` en componentvarianten krijgt, en
-maak de tokens vindbaar via `node scripts/kit/feiten.mjs tokens` en `/design-system`.
+Extend the three token layers in `src/core/web/styles` with typography, density, status colours, z-index layers and
+motion, so that every app gets its own look only via `src/web/styles/theme.css` and component variants, and
+make the tokens discoverable via `node scripts/kit/feiten.mjs tokens` and `/design-system`.
 
-Aanleiding: stap 3 van het goedgekeurde plan om UI-werk rond een tokengebaseerde componentenbibliotheek te versterken
-(stap 1: `docs/template/specs/typografie-en-layout.md`, stap 2: `docs/template/specs/klassenrail.md`). De eigenaar (Bram) besloot op
-2026-10-28 in de projectthread:
+Trigger: step 3 of the approved plan to strengthen UI work around a token-based component library
+(step 1: `docs/template/specs/typografie-en-layout.md`, step 2: `docs/template/specs/klassenrail.md`). The owner (Bram) decided on
+2026-10-28 in the project thread:
 
-- de tokens zijn breed: kleur, typografie, dichtheid, status, z-index en beweging;
-- lettertypen staan in de app zelf (woff2 met `@font-face` in het app-thema). CSP blijft `'self'` en er komt geen
-  Google Fonts-CDN. Een licentiecheck hoort erbij;
-- elke app krijgt haar eigen uitstraling, maar alleen via thematokens in `src/web/styles/theme.css` en componentvarianten.
-  Features stylen nooit los; dat dwingt `rails/klassen` al af.
+- the tokens are broad: colour, typography, density, status, z-index and motion;
+- fonts live in the app itself (woff2 with `@font-face` in the app theme). CSP stays `'self'` and there is no
+  Google Fonts CDN. A licence check belongs with it;
+- every app gets its own look, but only via theme tokens in `src/web/styles/theme.css` and component variants.
+  Features never style on their own; `rails/klassen` already enforces that.
 
-Huidige stand, bij het schrijven van deze spec in de code nagelopen:
+Current state, checked in the code when this spec was written:
 
-- `@theme` in `src/core/web/styles/index.css` reset alleen kleur, radius en schaduw. Lettertype, tekstgrootte en gewicht
-  zijn Tailwind-standaarden (`text-sm` … `text-2xl`, `font-medium`, `font-semibold`); `font-bold`, `text-xs` en `text-3xl`
-  en groter bestaan wel, maar niemand gebruikt ze.
-- `--control-h` (44 px) staat in de componentlaag (`components.css`) en een app kan hem niet via de semantische laag
-  aanpassen. De afstandsbasis is de Tailwind-standaard `--spacing`.
-- Er zijn geen statuskleuren voor succes of waarschuwing. `StatusBadge` heeft de tonen `neutral`, `accent` en
-  `destructive`, en `Notice` heeft `info` en `error`.
-- Er staan vaste z-index-waarden in `combobox.tsx` (`z-50`), `dropdown-menu.tsx` (`z-50`), `toast.tsx` (`z-50`) en
-  `app-shell.tsx` (`focus:z-50`, de skiplink), en in `src/web/dev/role-switcher.tsx` (`z-40`, `z-50`).
-- Er staan vaste duren in `dialog.tsx` (`duration-200 ease-out`, `backdrop:duration-200`) en in `role-switcher.tsx`
-  (`duration-200`). `button-recipe.ts` gebruikt `transition-colors` met de Tailwind-standaardduur.
-- `prefers-reduced-motion` wordt al globaal afgedwongen in `index.css`: elke animatie en overgang duurt dan 0,01 ms
+- `@theme` in `src/core/web/styles/index.css` resets only colour, radius and shadow. Font family, text size and weight
+  are Tailwind defaults (`text-sm` … `text-2xl`, `font-medium`, `font-semibold`); `font-bold`, `text-xs` and `text-3xl`
+  and larger do exist, but nobody uses them.
+- `--control-h` (44 px) is in the component layer (`components.css`) and an app cannot adjust it via the semantic
+  layer. The spacing base is the Tailwind default `--spacing`.
+- There are no status colours for success or warning. `StatusBadge` has the tones `neutral`, `accent` and
+  `destructive`, and `Notice` has `info` and `error`.
+- There are fixed z-index values in `combobox.tsx` (`z-50`), `dropdown-menu.tsx` (`z-50`), `toast.tsx` (`z-50`) and
+  `app-shell.tsx` (`focus:z-50`, the skip link), and in `src/web/dev/role-switcher.tsx` (`z-40`, `z-50`).
+- There are fixed durations in `dialog.tsx` (`duration-200 ease-out`, `backdrop:duration-200`) and in `role-switcher.tsx`
+  (`duration-200`). `button-recipe.ts` uses `transition-colors` with the Tailwind default duration.
+- `prefers-reduced-motion` is already enforced globally in `index.css`: every animation and transition then lasts 0,01 ms
   (`!important`).
-- De CSP (`src/core/api/http/security-headers.ts`) heeft geen `font-src`, dus geldt `default-src 'self'`. Een lettertype
-  uit de eigen build laadt, een externe of `data:`-bron niet.
-- `test/ui/contrast.test.ts` leest `primitives.css`, `semantic.css` en `theme.css`. De test eist precies drie
-  StatusBadge-tonen en dekt de tonen van `Notice` niet.
+- The CSP (`src/core/api/http/security-headers.ts`) has no `font-src`, so `default-src 'self'` applies. A font
+  from the own build loads, an external or `data:` source does not.
+- `test/ui/contrast.test.ts` reads `primitives.css`, `semantic.css` and `theme.css`. The test requires exactly three
+  StatusBadge tones and does not cover the tones of `Notice`.
 
-## Werkstraat, lane en mandaat
+## Workflow, lane and mandate
 
-**Route: volledig** (framework §8). Het werk voegt tokens, componentvarianten (een component-API), een feiten-sectie en een
-catalogusonderdeel toe. Dat valt buiten de lichte grens.
+**Route: full** (framework §8). The work adds tokens, component variants (a component API), a facts section and a
+catalogue part. That falls outside the light boundary.
 
-**Geen mini-spec met `scope: functionele-ui`.** Die uitzondering dekt alleen `src/core/web/ui` en `src/core/web/copy`
-(`isCoreUiSource` in `rails/hooks/lib/functional-ui.mjs`) plus app-UI in `src/web/{ui,copy,features,routes}`. De
-volgende paden vallen erbuiten:
+**No mini spec with `scope: functionele-ui`.** That exception covers only `src/core/web/ui` and `src/core/web/copy`
+(`isCoreUiSource` in `rails/hooks/lib/functional-ui.mjs`) plus app UI in `src/web/{ui,copy,features,routes}`. The
+following paths fall outside it:
 
-| Pad | Soort | Gevolg |
+| Path | Kind | Consequence |
 |---|---|---|
-| `src/core/web/styles/*.css` | overige core (gate `src/core/**`) | broncodemandaat (`--path`) nodig |
-| `src/core/web/ui/*.tsx` | core-UI (gate) | mag onder hetzelfde mandaat |
-| `src/web/styles/theme.css`, `src/web/dev/role-switcher.tsx` | app-code, geen gate, geen UI-bron in de zin van ADR 0056 | vrij in een bouw-PR, niet in de functionele-UI-lane |
-| `scripts/kit/feiten.mjs`, `docs/framework.md`, `.claude/rules/web.md` | bewaking en agentinstructie (`voorReview`) | **niet** onder een mandaat: `verifyScopedFile` in `scripts/kit/check-document-status.mjs` weigert elk gate-pad dat geen `protectedSource` is ("bewaking blijft beschermd") |
-| `test/ui/contrast.test.ts` (bestaand) | testpad (gate) | wijzigen mag, omdat deze spec het geteste gedrag verandert. De tester doet het en de PR noemt het; de diff-guard vraagt eigenaarreview |
+| `src/core/web/styles/*.css` | other core (gate `src/core/**`) | source mandate (`--path`) needed |
+| `src/core/web/ui/*.tsx` | core UI (gate) | allowed under the same mandate |
+| `src/web/styles/theme.css`, `src/web/dev/role-switcher.tsx` | app code, no gate, no UI source in the sense of ADR 0056 | free in a build PR, not in the functional UI lane |
+| `scripts/kit/feiten.mjs`, `docs/framework.md`, `.claude/rules/web.md` | safeguards and agent instruction (`voorReview`) | **not** under a mandate: `verifyScopedFile` in `scripts/kit/check-document-status.mjs` refuses every gate path that is not a `protectedSource` ("bewaking blijft beschermd") |
+| `test/ui/contrast.test.ts` (existing) | test path (gate) | changing it is allowed, because this spec changes the tested behaviour. The tester does it and the PR names it; the diff guard asks for owner review |
 
-Er is geen ADR nodig. De drie lagen en de zone-indeling (ADR 0040) blijven, en er wordt niets afgezwakt (framework §1).
+No ADR is needed. The three layers and the zone division (ADR 0040) stay, and nothing is weakened (framework §1).
 
-**Volgorde:**
+**Order:**
 
-1. **Besluit-PR**: deze spec met status `goedgekeurd` en twee records in
-   `.claude/decisions.json`. De hoofdsessie maakt die records:
+1. **Decision PR**: this spec with status `goedgekeurd` and two records in
+   `.claude/decisions.json`. The main session makes those records:
 
    ```sh
    pnpm docs:decision docs/specs/semantische-tokens.md goedgekeurd --branch claude/tokens-typography-density \
@@ -76,347 +76,355 @@ Er is geen ADR nodig. De drie lagen en de zone-indeling (ADR 0040) blijven, en e
      --path src/core/web/ui/dialog.tsx
    ```
 
-   Wijzigt de inhoud van deze spec na de merge, dan vervalt het mandaat en zijn nieuwe records nodig (ADR 0046 punt 7).
-2. **3a — typografie en dichtheid** (`claude/tokens-typography-density`, mandaat hierboven): AC-1 t/m AC-8.
-3. **3b — status, lagen en beweging** (`claude/tokens-status-layers-motion`, mandaat hierboven): AC-9 t/m AC-17.
-4. **3c — vindbaarheid** (`claude/tokens-discoverability`, **zonder** mandaat): AC-18 t/m AC-22. Deze PR bevat
-   `scripts/kit/feiten.mjs` (en zo nodig `scripts/kit/feiten-tekst.mjs`), `docs/framework.md` §7 en
-   `.claude/rules/web.md`. Het is railwerk in onderhoudsmodus: het rolhek meldt "noem het in de PR", en de diff-guard
-   vraagt het label `gate-wijziging` met eigenaarreview. Er staat geen `src/core/**` in deze PR. In deze PR, terwijl hij
-   nog open is, zet de hoofdsessie de spec op `gebouwd` (`pnpm docs:status`, met bouwbewijs).
+   If the content of this spec changes after the merge, the mandate lapses and new records are needed (ADR 0046 point 7).
+2. **3a — typography and density** (`claude/tokens-typography-density`, mandate above): AC-1 to AC-8.
+3. **3b — status, layers and motion** (`claude/tokens-status-layers-motion`, mandate above): AC-9 to AC-17.
+4. **3c — discoverability** (`claude/tokens-discoverability`, **without** a mandate): AC-18 to AC-22. This PR contains
+   `scripts/kit/feiten.mjs` (and if needed `scripts/kit/feiten-tekst.mjs`), `docs/framework.md` §7 and
+   `.claude/rules/web.md`. It is rail work in maintenance mode: the role gate reports "noem het in de PR", and the diff guard
+   asks for the label `gate-wijziging` with owner review. There is no `src/core/**` in this PR. In this PR, while it is
+   still open, the main session sets the spec to `gebouwd` (`pnpm docs:status`, with build evidence).
 
-Een split is nodig. Eén PR kan niet zowel core onder mandaat als `scripts/**` bevatten. 3a en 3b zijn elk afzonderlijk
-reviewbaar, en 3b bouwt voort op de `@theme`-structuur uit 3a.
+A split is needed. One PR cannot contain both core under a mandate and `scripts/**`. 3a and 3b are each separately
+reviewable, and 3b builds on the `@theme` structure from 3a.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Er verandert niets aan autorisatie. Tokens en componenten zijn presentatie. De bestaande guard van `/design-system`
-(alleen admins, ADR 0048) blijft gelden, en de nieuwe voorbeelden doen geen API-aanroep.
+Nothing changes in authorization. Tokens and components are presentation. The existing guard of `/design-system`
+(admins only, ADR 0048) stays in force, and the new examples make no API call.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-N.v.t. — er komt geen tabel, migratie, rol of policy.
+n/a — there is no table, migration, role or policy.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 
-N.v.t. — geen route, contract, permissie of foutcode. Ook de CSP verandert niet.
+n/a — no route, contract, permission or error code. The CSP does not change either.
 
-## Ontwerp
+## Integration
 
-### Laag 2 — semantisch (`semantic.css`; een app overschrijft in `theme.css`)
+n/a — no external service.
 
-De semantische namen vermijden de Tailwind-namespaces (`--font-*`, `--text-*`, `--font-weight-*`). Anders verwijst
-`@theme inline` naar zichzelf.
+## Design
 
-| Groep | Token (standaard; licht / donker waar dat verschilt) |
+### Layer 2 — semantic (`semantic.css`; an app overrides in `theme.css`)
+
+The semantic names avoid the Tailwind namespaces (`--font-*`, `--text-*`, `--font-weight-*`). Otherwise
+`@theme inline` refers to itself.
+
+| Group | Token (default; light / dark where they differ) |
 |---|---|
-| Lettertype | `--font-family-sans`: `ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`; `--font-family-mono`: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace` |
-| Tekstschaal | `--type-sm` `0.875rem` / `--type-sm-leading` `1.25rem`; `--type-base` `1rem` / `1.5rem`; `--type-lg` `1.125rem` / `1.75rem`; `--type-xl` `1.25rem` / `1.75rem`; `--type-2xl` `1.5rem` / `2rem` (gelijk aan de huidige Tailwind-waarden: geen visuele wijziging) |
-| Gewicht | `--weight-normal` `400`, `--weight-medium` `500`, `--weight-semibold` `600` |
-| Dichtheid | `--density-control` `2.75rem` (hoogte van bedieningselementen), `--density-space` `0.25rem` (afstandsbasis) |
+| Font family | `--font-family-sans`: `ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'`; `--font-family-mono`: `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace` |
+| Text scale | `--type-sm` `0.875rem` / `--type-sm-leading` `1.25rem`; `--type-base` `1rem` / `1.5rem`; `--type-lg` `1.125rem` / `1.75rem`; `--type-xl` `1.25rem` / `1.75rem`; `--type-2xl` `1.5rem` / `2rem` (equal to the current Tailwind values: no visual change) |
+| Weight | `--weight-normal` `400`, `--weight-medium` `500`, `--weight-semibold` `600` |
+| Density | `--density-control` `2.75rem` (height of controls), `--density-space` `0.25rem` (spacing base) |
 | Status | `--success` `var(--p-green-700)` / `var(--p-green-300)`; `--success-foreground` `var(--p-white)` / `var(--p-zinc-950)`; `--warning` `var(--p-amber-700)` / `var(--p-amber-300)`; `--warning-foreground` `var(--p-white)` / `var(--p-zinc-950)` (OV-2) |
-| Beweging | `--motion-fast` `150ms`, `--motion-normal` `200ms`, `--motion-ease-standard` `cubic-bezier(0.4, 0, 0.2, 1)`, `--motion-ease-out` `cubic-bezier(0, 0, 0.2, 1)` |
+| Motion | `--motion-fast` `150ms`, `--motion-normal` `200ms`, `--motion-ease-standard` `cubic-bezier(0.4, 0, 0.2, 1)`, `--motion-ease-out` `cubic-bezier(0, 0, 0.2, 1)` |
 
-### Laag 1 — primitief (`primitives.css`)
+### Layer 1 — primitive (`primitives.css`)
 
-Nieuw zijn `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.527 0.154 150.069)`, `--p-amber-300`
-`oklch(0.879 0.169 91.605)` en `--p-amber-700` `oklch(0.555 0.163 48.998)` (Tailwind v4-palet, OV-2).
+New are `--p-green-300` `oklch(0.871 0.15 154.449)`, `--p-green-700` `oklch(0.527 0.154 150.069)`, `--p-amber-300`
+`oklch(0.879 0.169 91.605)` and `--p-amber-700` `oklch(0.555 0.163 48.998)` (Tailwind v4 palette, OV-2).
 
-### Laag 3 — component (`components.css`)
+### Layer 3 — component (`components.css`)
 
-- `--control-h: max(var(--density-control), 2.75rem)`. Een app kan de bediening groter maken, maar nooit kleiner dan het
-  aanraakdoel van 44 px (framework §7; OV-4).
-- Lagen: `--layer-sticky` `10`, `--layer-dropdown` `20`, `--layer-overlay` `30`, `--layer-modal` `40`, `--layer-toast`
-  `50` (OV-5). `<dialog>` gebruikt de top layer van de browser en heeft geen z-index nodig.
+- `--control-h: max(var(--density-control), 2.75rem)`. An app can make controls larger, but never smaller than the
+  touch target of 44 px (framework §7; OV-4).
+- Layers: `--layer-sticky` `10`, `--layer-dropdown` `20`, `--layer-overlay` `30`, `--layer-modal` `40`, `--layer-toast`
+  `50` (OV-5). `<dialog>` uses the browser's top layer and needs no z-index.
 
 ### `@theme inline` (`index.css`)
 
 - Extra resets: `--font-*: initial`, `--font-weight-*: initial`, `--text-*: initial`, `--ease-*: initial`.
-- Toewijzingen:
-  - `--font-sans`/`--font-mono` → `--font-family-*`; `--default-font-family` en `--default-mono-font-family` ook;
-  - `--text-{sm,base,lg,xl,2xl}` en `--text-*--line-height` → `--type-*`;
+- Assignments:
+  - `--font-sans`/`--font-mono` → `--font-family-*`; `--default-font-family` and `--default-mono-font-family` too;
+  - `--text-{sm,base,lg,xl,2xl}` and `--text-*--line-height` → `--type-*`;
   - `--font-weight-{normal,medium,semibold}` → `--weight-*`;
   - `--spacing` → `--density-space`;
   - `--color-success`, `--color-success-foreground`, `--color-warning`, `--color-warning-foreground`;
   - `--z-index-{sticky,dropdown,overlay,modal,toast}` → `--layer-*`;
   - `--transition-duration-{fast,normal}` → `--motion-*`;
   - `--ease-{standard,out}` → `--motion-ease-*`;
-  - `--default-transition-duration` → `--motion-fast` en `--default-transition-timing-function` →
+  - `--default-transition-duration` → `--motion-fast` and `--default-transition-timing-function` →
     `--motion-ease-standard`.
-- De bestaande globale regel voor `prefers-reduced-motion` blijft de enige garantie. Met `!important` wint hij ook van een
-  app die in `theme.css` langere duren zet. De tokens voegen geen tweede mechanisme toe.
-- Tailwind vangt kale getallen (`z-50`, `duration-200`) niet op met een reset, want die waarden komen niet uit het thema.
-  Daarom bewaakt een brontest (AC-15) dat ze niet meer in de kit staan.
+- The existing global rule for `prefers-reduced-motion` stays the only guarantee. With `!important` it also wins over an
+  app that sets longer durations in `theme.css`. The tokens add no second mechanism.
+- Tailwind does not catch bare numbers (`z-50`, `duration-200`) with a reset, because those values do not come from the theme.
+  That is why a source test (AC-15) guards that they are no longer in the kit.
 
-### Componenten (3b)
+### Components (3b)
 
-- `StatusBadge`: de tonen `success` (`bg-success text-success-foreground`) en `warning`
-  (`bg-warning text-warning-foreground`) komen ná `destructive`.
-- `Notice`: de tonen `success` (`border-success bg-background font-medium text-success`) en `warning`
-  (`border-warning bg-background font-medium text-warning`) komen erbij, beide met `role="status"`. `error` blijft
-  `role="alert"` en `info` blijft ongewijzigd (OV-7).
-- Overstap op tokens: `combobox.tsx` en `dropdown-menu.tsx` gaan van `z-50` naar `z-dropdown`, `toast.tsx` van `z-50`
-  naar `z-toast`, en `app-shell.tsx` van `focus:z-50` naar `focus:z-toast`. In `dialog.tsx` worden `duration-200` en
-  `backdrop:duration-200` respectievelijk `duration-normal` en `backdrop:duration-normal`. In `role-switcher.tsx` worden
-  `z-40` → `z-overlay`, `z-50` → `z-modal` en `duration-200` → `duration-normal`.
-- `cn()` (`tailwind-merge`) blijft ongewijzigd. Blijkt een samenvoegconflict met de nieuwe namen een
-  `extendTailwindMerge`-configuratie te vragen, dan is dat een scopewijziging: dan stopt de bouwer en vraagt hij het.
+- `StatusBadge`: the tones `success` (`bg-success text-success-foreground`) and `warning`
+  (`bg-warning text-warning-foreground`) come after `destructive`.
+- `Notice`: the tones `success` (`border-success bg-background font-medium text-success`) and `warning`
+  (`border-warning bg-background font-medium text-warning`) are added, both with `role="status"`. `error` stays
+  `role="alert"` and `info` stays unchanged (OV-7).
+- Switch to tokens: `combobox.tsx` and `dropdown-menu.tsx` go from `z-50` to `z-dropdown`, `toast.tsx` from `z-50`
+  to `z-toast`, and `app-shell.tsx` from `focus:z-50` to `focus:z-toast`. In `dialog.tsx`, `duration-200` and
+  `backdrop:duration-200` become `duration-normal` and `backdrop:duration-normal` respectively. In `role-switcher.tsx`,
+  `z-40` → `z-overlay`, `z-50` → `z-modal` and `duration-200` → `duration-normal`.
+- `cn()` (`tailwind-merge`) stays unchanged. If a merge conflict with the new names turns out to require an
+  `extendTailwindMerge` configuration, that is a scope change: the builder then stops and asks.
 
-### Lettertypen in de app (3a)
+### Fonts in the app (3a)
 
-- Standaard levert de template geen lettertypebestand: de systeemstack hierboven geldt (OV-1).
-- Een app zet woff2-bestanden in `src/web/styles/fonts/`, met `@font-face` in `theme.css` (relatieve `url()`,
-  `font-display: swap`). Ze overschrijft `--font-family-sans` en/of `--font-family-mono` met de eigen familie vóór de
-  systeemstack. Vite neemt het bestand op onder `/assets/` (met een hash en `immutable` cache, `src/core/api/http/web.ts`).
-- Licentie: alleen een lettertype waarvan de licentie zelf hosten en inbedden op het web toestaat (bijvoorbeeld SIL OFL
-  1.1 of Apache 2.0). Het licentiebestand (`LICENSE*` of `OFL*`) staat in dezelfde map als het woff2-bestand, en de PR
-  noemt lettertype, versie en licentie. AC-7 toetst dat.
+- By default the template ships no font file: the system stack above applies (OV-1).
+- An app puts woff2 files in `src/web/styles/fonts/`, with `@font-face` in `theme.css` (relative `url()`,
+  `font-display: swap`). It overrides `--font-family-sans` and/or `--font-family-mono` with its own family before the
+  system stack. Vite includes the file under `/assets/` (with a hash and `immutable` cache, `src/core/api/http/web.ts`).
+- Licence: only a font whose licence allows self-hosting and embedding on the web (for example SIL OFL
+  1.1 or Apache 2.0). The licence file (`LICENSE*` or `OFL*`) is in the same folder as the woff2 file, and the PR
+  names the font, version and licence. AC-7 tests that.
 
-### Vindbaarheid (3c)
+### Discoverability (3c)
 
-- `node scripts/kit/feiten.mjs tokens`, naast `componenten`. De sectie toont per groep (kleur, typografie, dichtheid,
-  lagen, beweging) elk token met:
-  - de Tailwind-klasse(n);
-  - de standaard (licht/donker);
-  - de override uit `theme.css`, als die er is;
-  - de bron als `bestand:regel`.
+- `node scripts/kit/feiten.mjs tokens`, next to `componenten`. The section shows per group (colour, typography, density,
+  layers, motion) every token with:
+  - the Tailwind class(es);
+  - the default (light/dark);
+  - the override from `theme.css`, if there is one;
+  - the source as `bestand:regel`.
 
-  Een token in `theme.css` dat niet in `semantic.css` staat, komt onder `onbekend`. `--json` geeft dezelfde gegevens. De
-  sectie leest alleen de CSS-bestanden: geen Tailwind- of TypeScript-import (zoals `test/scripts/feiten-lazy.test.ts`).
-- Op `/design-system` komt een sectie "Tokens" (`id="example-tokens"`). Twee nieuwe presentatiecomponenten in
-  `src/web/ui`, geëxporteerd via `src/web/ui/index.ts`:
-  - `TokenSwatch` (`color`: unie van alle `--color-*`-namen uit `@theme` behalve `transparent` en `current`) rendert een
-    vlak met `aria-hidden="true"` en de tokennaam als zichtbare tekst. Elke `color` heeft een letterlijk voorbeeld, wat
-    `check:catalogus` eist;
+  A token in `theme.css` that is not in `semantic.css` goes under `onbekend`. `--json` gives the same data. The
+  section reads only the CSS files: no Tailwind or TypeScript import (like `test/scripts/feiten-lazy.test.ts`).
+- On `/design-system` there is a section "Tokens" (`id="example-tokens"`). Two new presentation components in
+  `src/web/ui`, exported via `src/web/ui/index.ts`:
+  - `TokenSwatch` (`color`: union of all `--color-*` names from `@theme` except `transparent` and `current`) renders a
+    swatch with `aria-hidden="true"` and the token name as visible text. Every `color` has a literal example, which
+    `check:catalogus` requires;
   - `TypeSample` (`size`: `sm` \| `base` \| `lg` \| `xl` \| `2xl`; `weight`: `normal` \| `medium` \| `semibold`;
-    `family`: `sans` \| `mono`) toont een tekstvoorbeeld.
+    `family`: `sans` \| `mono`) shows a text sample.
 
-  Dichtheid, lagen en beweging staan in een `DescriptionList` (term = klasse, waarde = token en standaard).
-- Docs: `docs/framework.md` §7 noemt de nieuwe resets, de tokens per laag en `feiten.mjs tokens`, en
-  `.claude/rules/web.md` krijgt één regel: "tokens: `node scripts/kit/feiten.mjs tokens`".
+  Density, layers and motion are in a `DescriptionList` (term = class, value = token and default).
+- Docs: `docs/framework.md` §7 names the new resets, the tokens per layer and `feiten.mjs tokens`, and
+  `.claude/rules/web.md` gets one line: "tokens: `node scripts/kit/feiten.mjs tokens`".
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/web/styles/index.css` — de bestaande `@theme inline`-reset (`--color-*: initial`) en de toewijzing
-  `--color-x: var(--x)`, nu ook voor tekst, gewicht, lagen en beweging.
-- `src/core/web/styles/semantic.css` — `:root` plus `[data-theme='dark']` per kleurtoken; standaard via `var(--p-…)`.
-- `test/ui/contrast.test.ts` — paren lezen uit de CSS en uit de recepttekst. Zo faalt een nieuwe toon zonder voldoende
-  contrast, en een bewijs dat een bekende foute kleur faalt.
-- `test/ui/typografie-en-layout.test.ts` — brontest voor eisen die de DOM niet kan bewijzen (klassen in bronbestanden).
-- `test/ui/bundle.test.ts` — productiebuild in het geheugen (voor CSS-uitvoer en assets).
-- `src/core/web/ui/status-badge.tsx` — CVA-recept met `tone` en `defaultVariants`.
-- `src/core/web/ui/notice.tsx` — eindige `tone` met een rol per soort.
-- `src/web/features/design-system/ui-basics-examples.tsx` — voorbeeld per toon in de sectie `example-badges`.
-- `src/web/features/design-system/example-targets.ts` — vindplaats en uitleg per kitonderdeel.
-- `src/web/features/design-system/typography-examples.tsx` — voorbeelden met `Section`, `Heading`, `Stack` en `Text`.
-- `scripts/kit/feiten.mjs` — sectie `componenten` (lazy import, eigen tekstvorm, `--json`).
-- `test/scripts/feiten.test.ts` — vorm van een test op een feiten-sectie.
-- `src/web/features/accounts/accounts-page.tsx` — gouden pad (`docs/gouden-pad.md`, scherm). Hier alleen als referentie
-  dat features geen token-klassen gebruiken: ongewijzigd.
+- `src/core/web/styles/index.css` — the existing `@theme inline` reset (`--color-*: initial`) and the assignment
+  `--color-x: var(--x)`, now also for text, weight, layers and motion.
+- `src/core/web/styles/semantic.css` — `:root` plus `[data-theme='dark']` per colour token; default via `var(--p-…)`.
+- `test/ui/contrast.test.ts` — reading pairs from the CSS and from the recipe text. That way a new tone without enough
+  contrast fails, and a proof that a known wrong colour fails.
+- `test/ui/typografie-en-layout.test.ts` — source test for requirements the DOM cannot prove (classes in source files).
+- `test/ui/bundle.test.ts` — production build in memory (for CSS output and assets).
+- `src/core/web/ui/status-badge.tsx` — CVA recipe with `tone` and `defaultVariants`.
+- `src/core/web/ui/notice.tsx` — finite `tone` with a role per kind.
+- `src/web/features/design-system/ui-basics-examples.tsx` — example per tone in the section `example-badges`.
+- `src/web/features/design-system/example-targets.ts` — location and explanation per kit part.
+- `src/web/features/design-system/typography-examples.tsx` — examples with `Section`, `Heading`, `Stack` and `Text`.
+- `scripts/kit/feiten.mjs` — section `componenten` (lazy import, own text form, `--json`).
+- `test/scripts/feiten.test.ts` — shape of a test on a facts section.
+- `src/web/features/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`, screen). Here only as a reference
+  that features use no token classes: unchanged.
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: `StatusBadge` en `Notice` krijgen varianten. Er komt geen nieuw statuscomponent ernaast. Verder
-  `Section`, `Heading`, `Stack`, `Inline`, `Text`, `Card` en `DescriptionList` voor de tokenoverzichten. Alleen
-  `TokenSwatch` en `TypeSample` zijn nieuw, omdat kleurvlakken en tekstgroottes in features niet mogen (`rails/klassen`).
-- Staten per scherm: n.v.t. Dit is presentatie zonder laden, leeg, fout of bezig. Het gedrag van de bestaande schermen
-  verandert niet. De visuele standaard blijft gelijk, omdat de standaardwaarden gelijk zijn aan de huidige
-  Tailwind-waarden.
-- Zichtbare tekst, letterlijk:
-  - StatusBadge-voorbeelden: "Voltooid" (`success`) en "Verloopt binnenkort" (`warning`), naast de bestaande "Uitgenodigd",
-    "Actief" en "Geblokkeerd". De uitleg in `example-targets.ts` wordt "Alle vijf toonvarianten naast elkaar.";
-  - Notice-voorbeelden in "PageHeader en Notice": "Wijzigingen opgeslagen." (`success`) en "Je sessie verloopt over 5
+- Existing components: `StatusBadge` and `Notice` get variants. No new status component is added next to them. Further
+  `Section`, `Heading`, `Stack`, `Inline`, `Text`, `Card` and `DescriptionList` for the token overviews. Only
+  `TokenSwatch` and `TypeSample` are new, because colour swatches and text sizes are not allowed in features (`rails/klassen`).
+- States per screen: n/a. This is presentation without loading, empty, error or busy. The behaviour of the existing screens
+  does not change. The visual default stays the same, because the default values are equal to the current
+  Tailwind values.
+- Visible text, verbatim:
+  - StatusBadge examples: "Voltooid" (`success`) and "Verloopt binnenkort" (`warning`), next to the existing "Uitgenodigd",
+    "Actief" and "Geblokkeerd". The explanation in `example-targets.ts` becomes "Alle vijf toonvarianten naast elkaar.";
+  - Notice examples in "PageHeader en Notice": "Wijzigingen opgeslagen." (`success`) and "Je sessie verloopt over 5
     minuten." (`warning`);
-  - Tokens-sectie: de titel is "Tokens", met de uitleg "Kleur, typografie, dichtheid, lagen en beweging uit de tokens; een
-    app past ze aan in src/web/styles/theme.css.". De subkoppen (`Heading level={3}`) zijn "Kleur", "Typografie",
-    "Dichtheid", "Lagen" en "Beweging". Labels van `TokenSwatch` zijn de tokennaam (bijvoorbeeld "primary"). De tekst
-    van `TypeSample` is "Tekst {size} · {weight}" of "Code {size}" bij `family="mono"`;
-  - in de app verandert geen copy; er komt niets nieuws in `src/web/copy`.
-- Focusvolgorde en toetsenbord: n.v.t. De nieuwe onderdelen zijn niet interactief en voegen geen tabstop toe. De skiplink
-  blijft bij focus boven alles staan (`focus:z-toast`).
+  - Tokens section: the title is "Tokens", with the explanation "Kleur, typografie, dichtheid, lagen en beweging uit de tokens; een
+    app past ze aan in src/web/styles/theme.css.". The subheadings (`Heading level={3}`) are "Kleur", "Typografie",
+    "Dichtheid", "Lagen" and "Beweging". Labels of `TokenSwatch` are the token name (for example "primary"). The text
+    of `TypeSample` is "Tekst {size} · {weight}" or "Code {size}" with `family="mono"`;
+  - no copy changes in the app; nothing new goes into `src/web/copy`.
+- Focus order and keyboard: n/a. The new parts are not interactive and add no tab stop. The skip link
+  stays above everything on focus (`focus:z-toast`).
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Met "Tailwind-compilatie" bedoelen we: `src/web/styles/app.css` compileren met `compile()` uit `tailwindcss` (een
-bestaande dependency) en de genoemde kandidaten, of een productiebuild in het geheugen zoals in `test/ui/bundle.test.ts`.
-Elk AC-id staat in de testnaam.
+By "Tailwind compilation" we mean: compiling `src/web/styles/app.css` with `compile()` from `tailwindcss` (an
+existing dependency) and the named candidates, or a production build in memory as in `test/ui/bundle.test.ts`.
+Every AC id is in the test name.
 
-**3a — typografie en dichtheid**
+**3a — typography and density**
 
-- **semantische-tokens/AC-1** — De Tailwind-compilatie met `font-sans font-mono text-sm text-base text-lg text-xl
-  text-2xl font-normal font-medium font-semibold` geeft voor elke klasse een regel. Die regel verwijst naar respectievelijk
-  `--font-family-sans`, `--font-family-mono`, `--type-*` (met de line-height `--type-*-leading`) en `--weight-*`.
-- **semantische-tokens/AC-2** — Dezelfde compilatie met `text-xs text-3xl text-9xl font-bold font-light font-thin
-  font-serif` geeft voor geen van die klassen een regel. `index.css` bevat `--font-*: initial`,
-  `--font-weight-*: initial` en `--text-*: initial` binnen `@theme`.
-- **semantische-tokens/AC-3** — `semantic.css` definieert in `:root` elk token uit de tabel "Laag 2" voor lettertype,
-  tekstschaal, gewicht en dichtheid, met precies de standaardwaarde uit die tabel.
-- **semantische-tokens/AC-4** — `src/web/styles/app.css` importeert `./theme.css` ná de core-index. Een compilatie met een
-  fixture-thema `:root { --font-family-sans: 'Voorbeeld', sans-serif; --type-base: 1.0625rem; }` zet die declaraties in de
-  uitvoer ná die uit `semantic.css`, dus de app-waarde wint.
-- **semantische-tokens/AC-5** — De compilatie met `p-4 gap-2 min-h-control` geeft voor `p-4` en `gap-2` een waarde op
-  basis van `--density-space` (bijvoorbeeld `calc(var(--density-space) * 4)`), en voor `min-h-control` `var(--control-h)`.
-  `components.css` definieert `--control-h: max(var(--density-control), 2.75rem)`.
-- **semantische-tokens/AC-6** — Op `/design-system`, met `theme.css` zonder override, is de berekende `min-height` van een
-  `Button` 44 px en is de berekende `font-size` van `body` 16 px. Dat geldt in licht en donker (Playwright).
-- **semantische-tokens/AC-7** — De lettertypeguard (in de test als pure functie, toegepast op `src/**/*.css` en
+- **semantische-tokens/AC-1** — The Tailwind compilation with `font-sans font-mono text-sm text-base text-lg text-xl
+  text-2xl font-normal font-medium font-semibold` gives a rule for every class. That rule refers to, respectively,
+  `--font-family-sans`, `--font-family-mono`, `--type-*` (with the line-height `--type-*-leading`) and `--weight-*`. Test: `test/ui/semantische-tokens.test.ts`
+- **semantische-tokens/AC-2** — The same compilation with `text-xs text-3xl text-9xl font-bold font-light font-thin
+  font-serif` gives a rule for none of those classes. `index.css` contains `--font-*: initial`,
+  `--font-weight-*: initial` and `--text-*: initial` inside `@theme`. Test: `test/ui/semantische-tokens.test.ts`
+- **semantische-tokens/AC-3** — `semantic.css` defines in `:root` every token from the table "Layer 2" for font family,
+  text scale, weight and density, with exactly the default value from that table. Test: `test/ui/semantische-tokens.test.ts`
+- **semantische-tokens/AC-4** — `src/web/styles/app.css` imports `./theme.css` after the core index. A compilation with a
+  fixture theme `:root { --font-family-sans: 'Voorbeeld', sans-serif; --type-base: 1.0625rem; }` puts those declarations in the
+  output after those from `semantic.css`, so the app value wins. Test: `test/ui/semantische-tokens.test.ts`
+- **semantische-tokens/AC-5** — The compilation with `p-4 gap-2 min-h-control` gives for `p-4` and `gap-2` a value based on
+  `--density-space` (for example `calc(var(--density-space) * 4)`), and for `min-h-control` `var(--control-h)`.
+  `components.css` defines `--control-h: max(var(--density-control), 2.75rem)`. Test: `test/ui/semantische-tokens.test.ts`
+- **semantische-tokens/AC-6** — On `/design-system`, with `theme.css` without an override, the computed `min-height` of a
+  `Button` is 44 px and the computed `font-size` of `body` is 16 px. That holds in light and dark (Playwright). Test: `e2e/semantische-tokens.spec.ts`
+- **semantische-tokens/AC-7** — The font guard (in the test as a pure function, applied to `src/**/*.css` and
   `src/web/styles/fonts/`):
-  - geen CSS-bestand bevat `@import url(` of een `url(` met `http:`, `https:` of `//`;
-  - elke `src`-`url()` in een `@font-face` is relatief en eindigt op `.woff2`;
-  - elk `.woff2`-bestand onder `src/web/styles/fonts/` heeft in dezelfde map een bestand dat met `LICENSE` of `OFL` begint.
+  - no CSS file contains `@import url(` or a `url(` with `http:`, `https:` or `//`;
+  - every `src` `url()` in a `@font-face` is relative and ends in `.woff2`;
+  - every `.woff2` file under `src/web/styles/fonts/` has in the same folder a file that starts with `LICENSE` or `OFL`. Test: `test/ui/semantische-tokens.test.ts`
 
-  Dezelfde functie faalt op drie fixtures: een `@font-face` met `https://fonts.gstatic.com/…`, een `@import url(…)` en
-  een `.woff2` zonder licentiebestand. `contentSecurityPolicy()` blijft ongewijzigd; de bestaande tests blijven
-  ongewijzigd groen.
-- **semantische-tokens/AC-8** — `pnpm ui:check` (axe en screenshots, licht en donker) is groen zonder nieuwe of gewijzigde
-  screenshot-baselines in 3a.
+  The same function fails on three fixtures: a `@font-face` with `https://fonts.gstatic.com/…`, an `@import url(…)` and
+  a `.woff2` without a licence file. `contentSecurityPolicy()` stays unchanged; the existing tests stay unchanged
+  and green.
+- **semantische-tokens/AC-8** — `pnpm ui:check` (axe and screenshots, light and dark) is green without new or changed
+  screenshot baselines in 3a. Test: `e2e/semantische-tokens.spec.ts`
 
-**3b — status, lagen en beweging**
+**3b — status, layers and motion**
 
-- **semantische-tokens/AC-9** — `semantic.css` definieert `--success`, `--success-foreground`, `--warning` en
-  `--warning-foreground` in `:root` en in `[data-theme='dark']`, elk als `var(--p-…)`. De Tailwind-compilatie met
+- **semantische-tokens/AC-9** — `semantic.css` defines `--success`, `--success-foreground`, `--warning` and
+  `--warning-foreground` in `:root` and in `[data-theme='dark']`, each as `var(--p-…)`. The Tailwind compilation with
   `bg-success text-success text-success-foreground border-success bg-warning text-warning text-warning-foreground
-  border-warning` geeft voor elke klasse een regel.
-- **semantische-tokens/AC-10** — `test/ui/contrast.test.ts` toetst in licht en donker:
-  - `--success` en `--warning` op `--background` en op `--card` ≥ 4,5:1;
-  - `--success-foreground` op `--success` en `--warning-foreground` op `--warning` ≥ 4,5:1.
+  border-warning` gives a rule for every class. Test: `test/ui/semantische-tokens-3b.test.ts`
+- **semantische-tokens/AC-10** — `test/ui/contrast.test.ts` tests in light and dark:
+  - `--success` and `--warning` on `--background` and on `--card` ≥ 4,5:1;
+  - `--success-foreground` on `--success` and `--warning-foreground` on `--warning` ≥ 4,5:1. Test: `test/ui/contrast-status.test.ts`
 
-  Een extra controle bewijst dat de test kan falen: `--p-amber-300` op `--p-white` haalt 4,5:1 niet.
-- **semantische-tokens/AC-11** — `StatusBadge` met `tone="success"` heeft `bg-success text-success-foreground`, met
-  `tone="warning"` `bg-warning text-warning-foreground`. De badgetest in `contrast.test.ts` vindt de tonen `['neutral',
-  'accent', 'destructive', 'success', 'warning']` in die volgorde, en elk paar haalt ≥ 4,5:1 in licht en donker. (De
-  bestaande assertie op drie tonen wordt gewijzigd; de PR noemt de reden.)
-- **semantische-tokens/AC-12** — `Notice` met `tone="success"` rendert `role="status"` met `border-success` en
-  `text-success`, met `tone="warning"` `role="status"` met `border-warning` en `text-warning`. `tone="error"` blijft
-  `role="alert"`, en zonder `tone` blijven de klassen van `info` ongewijzigd. `contrast.test.ts` leest de tekst-/vlakparen
-  van elke Notice-toon uit `notice.tsx` (zoals bij StatusBadge) en eist ≥ 4,5:1 in licht en donker. Een nieuwe toon
-  zonder paar laat de test falen.
-- **semantische-tokens/AC-13** — `components.css` definieert de vijf `--layer-*`-tokens met de waarden uit het ontwerp,
-  strikt oplopend: sticky < dropdown < overlay < modal < toast. De compilatie met `z-sticky z-dropdown z-overlay z-modal
-  z-toast` geeft voor elke klasse een `z-index` uit het bijbehorende token.
-- **semantische-tokens/AC-14** — De compilatie met `duration-fast duration-normal ease-standard ease-out transition-colors`
-  geeft duren en easing uit `--motion-*`. `transition-colors` gebruikt `--motion-fast` en `--motion-ease-standard`, en de
-  compilatie met `ease-in ease-in-out` geeft geen regel (`--ease-*: initial`).
-- **semantische-tokens/AC-15** — Een brontest op de niet-testbestanden in `src/core/web/ui`, `src/web/ui` en
-  `src/web/dev` vindt geen klasse die past op `z-\d+`, `z-\[`, `duration-\d+`, `duration-\[`, `ease-\[` of `delay-\d+`,
-  ook niet met een prefix als `focus:` of `backdrop:`. Hij vindt wel:
-  - `z-dropdown` in `combobox.tsx` en `dropdown-menu.tsx`;
-  - `z-toast` in `toast.tsx` en `focus:z-toast` in `app-shell.tsx`;
-  - `duration-normal` en `backdrop:duration-normal` in `dialog.tsx`;
-  - `z-overlay`, `z-modal` en `duration-normal` in `role-switcher.tsx`.
-- **semantische-tokens/AC-16** — Op `/design-system` duurt de overgang van de open sheet-dialoog (berekende
-  `transition-duration`) 0,2 s. Met `reducedMotion: 'reduce'` (Playwright `emulateMedia`) is die duur ≤ 0,01 ms.
-- **semantische-tokens/AC-17** — Op `/design-system` staan StatusBadge "Voltooid" (`success`) en "Verloopt binnenkort"
-  (`warning`), en Notice "Wijzigingen opgeslagen." (`success`) en "Je sessie verloopt over 5 minuten." (`warning`).
-  `pnpm check:catalogus` en `pnpm ui:check` (axe, licht en donker) zijn groen. Alleen de screenshots van de secties
-  `example-badges` en "PageHeader en Notice" veranderen.
+  An extra check proves that the test can fail: `--p-amber-300` on `--p-white` does not reach 4,5:1.
+- **semantische-tokens/AC-11** — `StatusBadge` with `tone="success"` has `bg-success text-success-foreground`, with
+  `tone="warning"` `bg-warning text-warning-foreground`. The badge test in `contrast.test.ts` finds the tones `['neutral',
+  'accent', 'destructive', 'success', 'warning']` in that order, and every pair reaches ≥ 4,5:1 in light and dark. (The
+  existing assertion on three tones is changed; the PR names the reason.) Test: `test/ui/contrast.test.ts`
+- **semantische-tokens/AC-12** — `Notice` with `tone="success"` renders `role="status"` with `border-success` and
+  `text-success`, with `tone="warning"` `role="status"` with `border-warning` and `text-warning`. `tone="error"` stays
+  `role="alert"`, and without `tone` the classes of `info` stay unchanged. `contrast.test.ts` reads the text/surface pairs
+  of every Notice tone from `notice.tsx` (as for StatusBadge) and requires ≥ 4,5:1 in light and dark. A new tone
+  without a pair makes the test fail. Test: `test/ui/contrast-status.test.ts`
+- **semantische-tokens/AC-13** — `components.css` defines the five `--layer-*` tokens with the values from the design,
+  strictly ascending: sticky < dropdown < overlay < modal < toast. The compilation with `z-sticky z-dropdown z-overlay z-modal
+  z-toast` gives for every class a `z-index` from the matching token. Test: `test/ui/semantische-tokens-3b.test.ts`
+- **semantische-tokens/AC-14** — The compilation with `duration-fast duration-normal ease-standard ease-out transition-colors`
+  gives durations and easing from `--motion-*`. `transition-colors` uses `--motion-fast` and `--motion-ease-standard`, and the
+  compilation with `ease-in ease-in-out` gives no rule (`--ease-*: initial`). Test: `test/ui/semantische-tokens-3b.test.ts`
+- **semantische-tokens/AC-15** — A source test on the non-test files in `src/core/web/ui`, `src/web/ui` and
+  `src/web/dev` finds no class that matches `z-\d+`, `z-\[`, `duration-\d+`, `duration-\[`, `ease-\[` or `delay-\d+`,
+  not even with a prefix like `focus:` or `backdrop:`. It does find:
+  - `z-dropdown` in `combobox.tsx` and `dropdown-menu.tsx`;
+  - `z-toast` in `toast.tsx` and `focus:z-toast` in `app-shell.tsx`;
+  - `duration-normal` and `backdrop:duration-normal` in `dialog.tsx`;
+  - `z-overlay`, `z-modal` and `duration-normal` in `role-switcher.tsx`. Test: `test/ui/semantische-tokens-3b.test.ts`
+- **semantische-tokens/AC-16** — On `/design-system` the transition of the open sheet dialog (computed
+  `transition-duration`) lasts 0,2 s. With `reducedMotion: 'reduce'` (Playwright `emulateMedia`) that duration is ≤ 0,01 ms. Test: `e2e/semantische-tokens-beweging.spec.ts`
+- **semantische-tokens/AC-17** — On `/design-system` there are StatusBadge "Voltooid" (`success`) and "Verloopt binnenkort"
+  (`warning`), and Notice "Wijzigingen opgeslagen." (`success`) and "Je sessie verloopt over 5 minuten." (`warning`).
+  `pnpm check:catalogus` and `pnpm ui:check` (axe, light and dark) are green. Only the screenshots of the sections
+  `example-badges` and "PageHeader en Notice" change. Test: `e2e/semantische-tokens.spec.ts`
 
-**3c — vindbaarheid**
+**3c — discoverability**
 
-- **semantische-tokens/AC-18** — `node scripts/kit/feiten.mjs tokens` geeft de groepen `kleur`, `typografie`,
-  `dichtheid`, `lagen` en `beweging`. Elk token uit "Laag 2" en de `--layer-*`-tokens staan erin, met de klasse, de
-  standaard (licht/donker) en de bron als `bestand:regel`, bijvoorbeeld `--success` met `bg-success`/`text-success` en
-  `--layer-dropdown` met `z-dropdown`. `--json` bevat dezelfde tokens. Een onbekende sectie noemt `tokens` in "Kies uit".
-- **semantische-tokens/AC-19** — Met een fixture-root waarin `theme.css` `--primary` en `--density-control` overschrijft en
-  ook `--primairy` bevat, toont `tokens` de app-waarde bij `--primary` en `--density-control`, en staat `--primairy` onder
-  `onbekend`. De sectie importeert geen `tailwindcss`, `typescript` of `catalogus.mjs` (zoals in
-  `test/scripts/feiten-lazy.test.ts`).
-- **semantische-tokens/AC-20** — De sectie "Tokens" op `/design-system` heeft:
-  - een `TokenSwatch` voor elke `--color-*`-naam uit `@theme` (behalve `transparent` en `current`): een test vergelijkt
-    die verzameling met de `color`-unie en met de voorbeelden;
-  - een `TypeSample` voor elke `size`, elke `weight` en `family="mono"`;
-  - een `DescriptionList` met de klassen `min-h-control`, `z-sticky` … `z-toast`, `duration-fast`, `duration-normal`,
-    `ease-standard` en `ease-out`.
+- **semantische-tokens/AC-18** — `node scripts/kit/feiten.mjs tokens` gives the groups `kleur`, `typografie`,
+  `dichtheid`, `lagen` and `beweging`. Every token from "Layer 2" and the `--layer-*` tokens are in it, with the class, the
+  default (light/dark) and the source as `bestand:regel`, for example `--success` with `bg-success`/`text-success` and
+  `--layer-dropdown` with `z-dropdown`. `--json` contains the same tokens. An unknown section names `tokens` in "Kies uit". Test: `test/scripts/feiten-tokens.test.ts`
+- **semantische-tokens/AC-19** — With a fixture root in which `theme.css` overrides `--primary` and `--density-control` and
+  also contains `--primairy`, `tokens` shows the app value for `--primary` and `--density-control`, and `--primairy` is under
+  `onbekend`. The section imports no `tailwindcss`, `typescript` or `catalogus.mjs` (as in
+  `test/scripts/feiten-lazy.test.ts`). Test: `test/scripts/feiten-tokens.test.ts`
+- **semantische-tokens/AC-20** — The section "Tokens" on `/design-system` has:
+  - a `TokenSwatch` for every `--color-*` name from `@theme` (except `transparent` and `current`): a test compares
+    that set with the `color` union and with the examples;
+  - a `TypeSample` for every `size`, every `weight` and `family="mono"`;
+  - a `DescriptionList` with the classes `min-h-control`, `z-sticky` … `z-toast`, `duration-fast`, `duration-normal`,
+    `ease-standard` and `ease-out`. Test: `test/ui/tokens-catalogus.test.ts`
 
-  `pnpm check:catalogus` is groen.
-- **semantische-tokens/AC-21** — `TokenSwatch` en `TypeSample` staan in `src/web/ui/index.ts`. Het vlak van `TokenSwatch`
-  heeft `aria-hidden="true"` en de tokennaam is zichtbare tekst. `TypeSample` met `family="mono"` heeft `font-mono`, en
-  met `size`/`weight` precies de klassen `text-{size}` en `font-{weight}`. `pnpm ui:check` (axe, licht en donker) is
-  groen.
-- **semantische-tokens/AC-22** — `pnpm lint` (incl. `rails/klassen`), `pnpm typecheck`, `pnpm test:unit` en
-  `pnpm ratchet` zijn groen. Features en routes gebruiken geen `TokenSwatch`/`TypeSample` buiten
-  `src/web/features/design-system`; een brontest bewijst dat.
+  `pnpm check:catalogus` is green.
+- **semantische-tokens/AC-21** — `TokenSwatch` and `TypeSample` are in `src/web/ui/index.ts`. The swatch of `TokenSwatch`
+  has `aria-hidden="true"` and the token name is visible text. `TypeSample` with `family="mono"` has `font-mono`, and
+  with `size`/`weight` exactly the classes `text-{size}` and `font-{weight}`. `pnpm ui:check` (axe, light and dark) is
+  green. Test: `src/web/ui/token-swatch.test.tsx`
+- **semantische-tokens/AC-22** — `pnpm lint` (incl. `rails/klassen`), `pnpm typecheck`, `pnpm test:unit` and
+  `pnpm ratchet` are green. Features and routes use no `TokenSwatch`/`TypeSample` outside
+  `src/web/features/design-system`; a source test proves that. Test: `src/web/features/design-system/token-components-usage.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| App zet `--density-control: 2rem` in `theme.css` | `--control-h` blijft 2,75 rem (`max()`); het aanraakdoel blijft 44 px | n.v.t. |
-| App zet `--density-space: 0.2rem` | alle afstanden en spacingmaten schalen mee; contrast en aanraakdoel veranderen niet | n.v.t. |
-| App zet `--motion-normal: 600ms` | normaal langzamer. Bij `prefers-reduced-motion` start geen overgang (0 s, dus ≤ 0,01 ms) en duurt een animatie 0,01 ms (globale `!important`-regel) | n.v.t. |
-| App kiest een eigen `--success`/`--warning` met te weinig contrast | `test/ui/contrast.test.ts` faalt (hij leest `theme.css`) | n.v.t. |
-| woff2 kleiner dan 4 KB | Vite zou het als `data:` inlinen en de CSP blokkeert dat. In de praktijk is een woff2 groter; de docs noemen de grens. `vite.config.ts` verandert niet | n.v.t. |
-| Lettertype laadt niet (netwerk) | `font-display: swap` en de systeemstack als terugval | n.v.t. |
-| Externe lettertype-URL of CDN-`@import` | AC-7 faalt | n.v.t. |
-| Iemand gebruikt `z-50` of `duration-300` in de kit | AC-15 faalt (een reset kan kale getallen niet weren) | n.v.t. |
-| Gebruik van `text-xs`/`font-bold` | geen CSS-regel: de klasse doet niets. Er is nu geen gebruik (gecontroleerd) | n.v.t. |
-| `tracking-tight`, `leading-none` | blijven Tailwind-standaard (buiten scope, OV-8) | n.v.t. |
+| App sets `--density-control: 2rem` in `theme.css` | `--control-h` stays 2,75 rem (`max()`); the touch target stays 44 px | n/a |
+| App sets `--density-space: 0.2rem` | all spacings and spacing sizes scale along; contrast and touch target do not change | n/a |
+| App sets `--motion-normal: 600ms` | normal becomes slower. With `prefers-reduced-motion` no transition starts (0 s, so ≤ 0,01 ms) and an animation lasts 0,01 ms (global `!important` rule) | n/a |
+| App chooses its own `--success`/`--warning` with too little contrast | `test/ui/contrast.test.ts` fails (it reads `theme.css`) | n/a |
+| woff2 smaller than 4 KB | Vite would inline it as `data:` and the CSP blocks that. In practice a woff2 is larger; the docs name the limit. `vite.config.ts` does not change | n/a |
+| Font does not load (network) | `font-display: swap` and the system stack as fallback | n/a |
+| External font URL or CDN `@import` | AC-7 fails | n/a |
+| Someone uses `z-50` or `duration-300` in the kit | AC-15 fails (a reset cannot keep bare numbers out) | n/a |
+| Use of `text-xs`/`font-bold` | no CSS rule: the class does nothing. There is no use now (checked) | n/a |
+| `tracking-tight`, `leading-none` | stay Tailwind defaults (out of scope, OV-8) | n/a |
 
-## Raakt ook
+## Also affects
 
-- `test/ui/contrast.test.ts` (bestaande test gewijzigd in 3b, met reden in de PR). Verder `pnpm check:catalogus`,
-  `pnpm ui:check` (axe en screenshots), `pnpm typecheck`, `pnpm lint` (`rails/klassen`), `pnpm test:unit`, `pnpm ratchet`
-  en `pnpm check:docs-drift`. De docs gaan in dezelfde PR mee.
-- Docs: in 3a en 3b `docs/ui-kit-basics.md`, met een sectie "Theme and tokens": welke tokens een app overschrijft, hoe je
-  lettertypen zelf host en de licentie-eis, verwijzingen als `bestand:regel`. In 3c `docs/framework.md` §7 en
-  `.claude/rules/web.md`. Elke PR krijgt een regel onder Unreleased in `CHANGELOG.md`.
-- Bewaking: `scripts/kit/feiten.mjs` (3c, zonder mandaat, diff-guard en eigenaarreview).
-- Niet geraakt: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permissietests en
-  de CSP-tests. Er is geen tabel, route, permissie of headerwijziging.
+- `test/ui/contrast.test.ts` (existing test changed in 3b, with the reason in the PR). Further `pnpm check:catalogus`,
+  `pnpm ui:check` (axe and screenshots), `pnpm typecheck`, `pnpm lint` (`rails/klassen`), `pnpm test:unit`, `pnpm ratchet`
+  and `pnpm check:docs-drift`. The docs go along in the same PR.
+- Docs: in 3a and 3b `docs/ui-kit-basics.md`, with a section "Theme and tokens": which tokens an app overrides, how to
+  self-host fonts and the licence requirement, references as `bestand:regel`. In 3c `docs/framework.md` §7 and
+  `.claude/rules/web.md`. Every PR gets a line under Unreleased in `CHANGELOG.md`.
+- Safeguards: `scripts/kit/feiten.mjs` (3c, without a mandate, diff guard and owner review).
+- Not affected: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permission tests and
+  the CSP tests. There is no table, route, permission or header change.
 
-## Buiten scope
+## Out of scope
 
-- Een lintrail die kale `z-*`/`duration-*` in de kit verbiedt (in deze spec doet de brontest AC-15 dat; een rail is
-  een aparte PR).
-- Tokens voor `leading-*`/`tracking-*`, breekpunten, containerbreedtes, schaduwen (al gereset) en animaties
+- A lint rail that forbids bare `z-*`/`duration-*` in the kit (in this spec the source test AC-15 does that; a rail is
+  a separate PR).
+- Tokens for `leading-*`/`tracking-*`, breakpoints, container widths, shadows (already reset) and animations
   (`animate-*`).
-- Nieuwe `Text`-varianten (`success`/`warning`-toon, grotere maten, mono). `TypeSample` is alleen voor de catalogus.
-- Een meegeleverd lettertypebestand in de template (OV-1) en wijzigingen aan `vite.config.ts` of de CSP.
-- Wijzigingen aan `AGENTS.md` en `CLAUDE.md`.
+- New `Text` variants (`success`/`warning` tone, larger sizes, mono). `TypeSample` is only for the catalogue.
+- A font file shipped in the template (OV-1) and changes to `vite.config.ts` or the CSP.
+- Changes to `AGENTS.md` and `CLAUDE.md`.
 
-## Testplan
+## Test plan
 
-- **Tester (vóór elke bouw-PR, alleen testpaden):**
-  - 3a: `test/ui/semantische-tokens.test.ts` voor AC-1 t/m AC-5 en AC-7 (Tailwind-compilatie en bronlezing, met de
-    fixtures), en een e2e-test in `e2e/semantische-tokens.spec.ts` voor AC-6;
-  - 3b: aanvullingen in `test/ui/contrast.test.ts` (AC-10, AC-11, AC-12; de gewijzigde badge-assertie staat met reden in
-    de PR) en in `test/ui/semantische-tokens.test.ts` (AC-9, AC-13 t/m AC-15). Componenttests naast `status-badge.tsx` en
-    `notice.tsx` (AC-11, AC-12) en e2e voor AC-16 en AC-17;
-  - 3c: `test/scripts/feiten-tokens.test.ts` (AC-18, AC-19), een componenttest naast `src/web/ui/token-swatch.tsx` en
-    `src/web/ui/type-sample.tsx` (AC-21), en een test in `src/web/features/design-system/` (AC-20, AC-22).
-- Tests compileren en falen vóór de bouw op hun asserties. AC-8, AC-17 en AC-21 bewijzen `pnpm ui:check` en
-  `pnpm check:catalogus` in de bouw-PR.
-- Reviewer per PR op `git diff origin/main...HEAD`. De eigenaar merget.
+- **Tester (before every build PR, test paths only):**
+  - 3a: `test/ui/semantische-tokens.test.ts` for AC-1 to AC-5 and AC-7 (Tailwind compilation and source reading, with the
+    fixtures), and an e2e test in `e2e/semantische-tokens.spec.ts` for AC-6;
+  - 3b: additions in `test/ui/contrast.test.ts` (AC-10, AC-11, AC-12; the changed badge assertion is named with its reason
+    in the PR) and in `test/ui/semantische-tokens.test.ts` (AC-9, AC-13 to AC-15). Component tests next to `status-badge.tsx` and
+    `notice.tsx` (AC-11, AC-12) and e2e for AC-16 and AC-17;
+  - 3c: `test/scripts/feiten-tokens.test.ts` (AC-18, AC-19), a component test next to `src/web/ui/token-swatch.tsx` and
+    `src/web/ui/type-sample.tsx` (AC-21), and a test in `src/web/features/design-system/` (AC-20, AC-22).
+- Tests compile and fail on their assertions before the build. AC-8, AC-17 and AC-21 prove `pnpm ui:check` and
+  `pnpm check:catalogus` in the build PR.
+- Reviewer per PR on `git diff origin/main...HEAD`. The owner merges.
 
-## Besluiten
+## Decisions
 
-De eigenaar heeft op 2026-10-28 alle aanbevelingen hieronder overgenomen (OV-1 t/m OV-9). De gekozen optie is steeds
-de aanbeveling.
+The owner adopted all recommendations below on 2026-10-28 (OV-1 to OV-9). The chosen option is always
+the recommendation.
 
-- **OV-1** — Welk lettertype geldt standaard in de template? Opties: (a) de systeemstack zonder fontbestand, (b) een
-  meegeleverd OFL-lettertype (bijvoorbeeld Inter en JetBrains Mono als woff2 in `src/web/styles/fonts/`).
-  Aanbeveling: (a). Dat geeft geen binaire bestanden, geen licentiebeheer in de template en geen groei van het
-  CSS-budget; elke app kiest haar eigen lettertype, zoals besloten.
-- **OV-2** — Concrete statuskleuren. Aanbeveling: `--success` green-700 (licht) / green-300 (donker) en `--warning`
-  amber-700 / amber-300, met als voorgrond wit (licht) / zinc-950 (donker). Uit sRGB berekend: ca. 5,0:1 als tekst op wit
-  en als wit op het vlak; in donker ruim boven 10:1. Zo werkt hetzelfde token als tekst (Notice) en als vlak (StatusBadge).
-- **OV-3** — Tekstschaal en gewichten. Aanbeveling: alleen wat nu gebruikt wordt (`sm`, `base`, `lg`, `xl`, `2xl`;
-  `normal`, `medium`, `semibold`), met de huidige Tailwind-waarden. `text-xs`, `text-3xl` en groter, en `font-bold`
-  verdwijnen. Een app die meer nodig heeft, stelt een variant voor.
-- **OV-4** — Mag dichtheid de bediening kleiner maken dan 44 px? Aanbeveling: nee. Framework §7 eist een aanraakdoel van
-  44 px, en `max()` borgt dat in CSS. "Compact" kan via `--density-space`.
-- **OV-5** — Waarden en namen van de lagen, en de skiplink. Aanbeveling: sticky 10, dropdown 20, overlay 30, modal 40,
-  toast 50, en de skiplink op `z-toast` (de hoogste laag). Een aparte laag `skip-link` kan ook, maar heeft nu geen tweede
-  gebruiker. `sticky` heeft nog geen gebruiker in de kit; hij blijft voor apps (vaste tabelkoppen).
-- **OV-6** — Duren en easing. Aanbeveling: `fast` 150 ms (de huidige standaard van `transition-colors`) en `normal`
-  200 ms (dialoog, rolwisselaar). `standard` = `cubic-bezier(0.4, 0, 0.2, 1)` en `out` = `cubic-bezier(0, 0, 0.2, 1)`
-  (de huidige `ease-out`). Geen `slow` zonder gebruiker.
-- **OV-7** — Welke rol krijgt `Notice` bij `warning`? Aanbeveling: `role="status"`. Alleen `error` onderbreekt de
-  schermlezer (`alert`); een waarschuwing vraagt geen directe onderbreking.
-- **OV-8** — Moeten ook `leading-*` en `tracking-*` gereset worden? Aanbeveling: nu niet. `leading-none` en
-  `tracking-tight` blijven Tailwind-standaard; een volgende stap kan ze als tokens toevoegen als een app dat nodig heeft.
-- **OV-9** — Split en branchnamen. Aanbeveling: besluit-PR, daarna 3a, 3b en 3c zoals in "Werkstraat, lane en mandaat",
-  met de branchnamen zoals de records ze binden. Een andere branchnaam vraagt een nieuw record.
+- **OV-1** — Which font applies by default in the template? Options: (a) the system stack without a font file, (b) a
+  shipped OFL font (for example Inter and JetBrains Mono as woff2 in `src/web/styles/fonts/`).
+  Recommendation: (a). That gives no binary files, no licence management in the template and no growth of the
+  CSS budget; every app chooses its own font, as decided.
+- **OV-2** — Concrete status colours. Recommendation: `--success` green-700 (light) / green-300 (dark) and `--warning`
+  amber-700 / amber-300, with white (light) / zinc-950 (dark) as foreground. Computed from sRGB: approx. 5,0:1 as text on white
+  and as white on the surface; in dark well above 10:1. That way the same token works as text (Notice) and as surface (StatusBadge).
+- **OV-3** — Text scale and weights. Recommendation: only what is used now (`sm`, `base`, `lg`, `xl`, `2xl`;
+  `normal`, `medium`, `semibold`), with the current Tailwind values. `text-xs`, `text-3xl` and larger, and `font-bold`
+  disappear. An app that needs more proposes a variant.
+- **OV-4** — May density make controls smaller than 44 px? Recommendation: no. Framework §7 requires a touch target of
+  44 px, and `max()` secures that in CSS. "Compact" is possible via `--density-space`.
+- **OV-5** — Values and names of the layers, and the skip link. Recommendation: sticky 10, dropdown 20, overlay 30, modal 40,
+  toast 50, and the skip link on `z-toast` (the highest layer). A separate layer `skip-link` is also possible, but has no second
+  user now. `sticky` has no user in the kit yet; it stays for apps (fixed table headers).
+- **OV-6** — Durations and easing. Recommendation: `fast` 150 ms (the current default of `transition-colors`) and `normal`
+  200 ms (dialog, role switcher). `standard` = `cubic-bezier(0.4, 0, 0.2, 1)` and `out` = `cubic-bezier(0, 0, 0.2, 1)`
+  (the current `ease-out`). No `slow` without a user.
+- **OV-7** — Which role does `Notice` get for `warning`? Recommendation: `role="status"`. Only `error` interrupts the
+  screen reader (`alert`); a warning does not call for an immediate interruption.
+- **OV-8** — Should `leading-*` and `tracking-*` also be reset? Recommendation: not now. `leading-none` and
+  `tracking-tight` stay Tailwind defaults; a next step can add them as tokens if an app needs that.
+- **OV-9** — Split and branch names. Recommendation: decision PR, then 3a, 3b and 3c as in "Workflow, lane and mandate",
+  with the branch names as the records bind them. A different branch name requires a new record.
+
+## Open questions
+
+n/a — no open questions; OV-1 to OV-9 are decided, see Decisions.

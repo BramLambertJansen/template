@@ -1,69 +1,70 @@
-# 0105 — Begrensde fixlus: kleine bevindingen erbuiten, hooguit twee fixrondes, dan beslist de eigenaar
+# 0105 — Bounded fix loop: small findings outside it, at most two fix rounds, then the owner decides
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-12-06: reference to the translated heading "Stop and ask" updated; no change in decision
+Revised: 2026-12-06: reference to the translated heading "Stop and ask" updated; no change in decision
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Een ADR omdat het een controle lichter maakt (A3): een kleine reviewbevinding hoeft niet meer verwerkt te zijn vóór
-oplevering (R-WORK-11). Het maakt de stopregel concreet voor reviewbevindingen (R-WORK-20, CLAUDE.md "Stop and ask")
-en verandert de werkwijze in `docs/operations/review-checklists.md`. Wijzigt [0059](0059-leerlus-van-app-naar-template.md)
-punt 1: wat een "mislukte correctiepoging" is (punt 6). ADR 0046 punt 25 (fixes na de review ziet de reviewer opnieuw) en de
-CI-lus blijven. Drempel: A3 en A4. Golf 4b van het overnameplan
-(`docs/reviews/2026-11-18-overnameplan-agentic.md` §6). Voorstel van de hoofdsessie; de merge door de eigenaar is het besluit.
+An ADR because it makes a check lighter (A3): a small review finding no longer has to be resolved before delivery
+(R-WORK-11). It makes the stop rule concrete for review findings (R-WORK-20, CLAUDE.md "Stop and ask") and changes the
+way of working in `docs/operations/review-checklists.md`. Changes [0059](0059-leerlus-van-app-naar-template.md)
+point 1: what a "failed correction attempt" is (point 6). ADR 0046 point 25 (the reviewer sees fixes after the review
+again) and the CI loop stay. Threshold: A3 and A4. Wave 4b of the adoption plan
+(`docs/reviews/2026-11-18-overnameplan-agentic.md` §6). Proposal of the main session; the merge by the owner is the decision.
 
 ## Context
 
-PR #596 liep acht reviewrondes. De stopregel "na twee mislukte correctiepogingen" maakt geen onderscheid tussen een
-reviewronde en een mislukte fix. Elke ronde toetst de hele delta opnieuw, en elke bevinding, ook een kleine, start een nieuwe
-fix en dus een nieuwe ronde. De reviewer noemt een bevinding in de codereview nu "blokkerend of niet"; alleen de spec-review
-en de UX-modus kennen blokkerend, belangrijk en klein. Het meetdoel van het plan is hooguit drie reviewrondes per PR (§8). `pnpm meting --pr-tabel`
-telt de rondes al.
+PR #596 ran eight review rounds. The stop rule "after two failed correction attempts" does not distinguish between a
+review round and a failed fix. Every round checks the whole delta again, and every finding, even a small one, starts a
+new fix and thus a new round. The reviewer now calls a finding in the code review "blocking or not"; only the spec review
+and the UX mode know blocking, important and small. The target of the plan is at most three review rounds per PR (§8). `pnpm meting --pr-tabel`
+already counts the rounds.
 
-## Besluit
+## Decision
 
-1. **Blokkerend of klein.** Blokkerend is een bevinding die een AC, de spec, een R-regel of `docs/dod.md` breekt, een
-   ontbrekende of schijnbare test per AC, een doc die door de diff onwaar wordt (R-WORK-15), en elke bevinding in de klasse
-   security, auth, autorisatie, RLS of gegevensisolatie, rolhek of hooks. Die laatste is nooit klein. Al het andere is klein,
-   ook "belangrijk". Bij twijfel is een bevinding blokkerend.
-2. **Kleine bevindingen gaan nooit in de lus.** Ze starten geen fix en geen ronde. De hoofdsessie zet ze als één lijst onder
-   `## Kleine bevindingen` in de PR-beschrijving, met `bestand:regel`. Een generieke les gaat via de leerlus (ADR 0059).
-3. **Ronde 1** is één volledige review van de diff (zoals nu).
-4. **Ronde 2 toetst alleen de fixdiff.** Ze krijgt de blokkerende bevindingen uit ronde 1 en `git diff <reviewer-sha>..HEAD`.
-   Per bevinding is het oordeel `opgelost` of `niet opgelost`. Een nieuwe bevinding mag alleen als de fixdiff zelf een
-   blokkerende fout veroorzaakt. De uitzonderingen voor een volledige deelreview blijven: een nieuw bestand, een beschermd pad
-   of rail, of een vorige sha die geen voorouder van HEAD is. Ook daar telt alleen blokkerend.
-5. **Ronde 3 gaat naar een verse developer.** Dat is een nieuwe developer-subagent die alleen krijgt: de open bevindingen
-   (`bestand:regel`, pad van invoer naar fout), de spec en de AC's, en de branch. Hij krijgt niet het eerdere gesprek of de
-   eerdere fixpogingen. Daarna volgt een fixdiff-review zoals in punt 4.
-6. **Daarna één gebundeld besluit van de eigenaar.** Is na ronde 3 iets niet opgelost, dan stopt de hoofdsessie. Ze legt in
-   één vraag (R-WORK-21) per open bevinding voor: de bevinding, beide pogingen in één regel, de opties (eigenaar wijst de fix,
-   spec of AC aanpassen, aanvaarden met roadmap-item of leerpunt, PR sluiten) en een aanbeveling. De lijst kleine bevindingen
-   gaat mee. Dit is de "tweede mislukte correctiepoging" van R-WORK-20 en ADR 0059 punt 1: de fix na ronde 1 en de fix van de
-   verse developer zijn de twee pogingen; een reviewronde is geen poging.
-7. **CI-lus en spec-review.** De CI-lus van `opleveren` blijft zonder vast aantal rondes, met haar eigen stopgronden
-   (R-WORK-12). Een CI-fix na de review krijgt een fixdiff-review. Een blokkerende bevinding daarin gaat de lus in op de
-   stand waar die staat. Voor de spec-review geldt dezelfde lus; daar fixt de architect of de hoofdsessie.
+1. **Blocking or small.** Blocking is a finding that breaks an AC, the spec, an R-rule or `docs/dod.md`, a missing or
+   sham test per AC, a doc that the diff makes untrue (R-WORK-15), and every finding in the class security, auth,
+   authorisation, RLS or data isolation, role gate or hooks. That last class is never small. Everything else is small,
+   including "important". When in doubt a finding is blocking.
+2. **Small findings never go into the loop.** They start no fix and no round. The main session puts them as one list under
+   `## Kleine bevindingen` in the PR description, with `bestand:regel`. A generic lesson goes via the learning loop (ADR 0059).
+3. **Round 1** is one full review of the diff (as now).
+4. **Round 2 checks only the fix diff.** It gets the blocking findings from round 1 and `git diff <reviewer-sha>..HEAD`.
+   Per finding the verdict is `opgelost` or `niet opgelost`. A new finding is allowed only if the fix diff itself causes a
+   blocking error. The exceptions for a full partial review stay: a new file, a protected path or rail, or a previous sha
+   that is not an ancestor of HEAD. There too only blocking counts.
+5. **Round 3 goes to a fresh developer.** That is a new developer subagent that gets only: the open findings
+   (`bestand:regel`, path from input to error), the spec and the ACs, and the branch. It does not get the earlier
+   conversation or the earlier fix attempts. Then follows a fix-diff review as in point 4.
+6. **Then one bundled decision by the owner.** If something is not resolved after round 3, the main session stops. In one
+   question (R-WORK-21) it puts per open finding: the finding, both attempts in one line, the options (owner points out the
+   fix, adjust spec or AC, accept with roadmap item or lesson, close PR) and a recommendation. The list of small findings
+   goes along. This is the "second failed correction attempt" of R-WORK-20 and ADR 0059 point 1: the fix after round 1 and
+   the fix by the fresh developer are the two attempts; a review round is not an attempt.
+7. **CI loop and spec review.** The CI loop of `opleveren` stays without a fixed number of rounds, with its own reasons to
+   stop (R-WORK-12). A CI fix after the review gets a fix-diff review. A blocking finding in it enters the loop at the
+   state where it stands. The same loop applies to the spec review; there the architect or the main session fixes.
 
-## Alternatieven
+## Alternatives
 
-- **Alles in de lus, zoals nu:** onbegrensd (#596). Kleine bevindingen kosten even veel rondes als blokkers.
-- **Een harde grens van drie rondes zonder verse developer:** dezelfde context herhaalt dezelfde fout.
-- **Kleine bevindingen in de volgende push meenemen:** elke push brengt een fixdiff-review mee, dus ze komen via de achterdeur
-  terug in de lus.
-- **Een verificateur per blokker, of de zekerheid die het model zelf opgeeft:** verworpen in plan §7. Een extra overdracht
-  (ADR 0090), slecht gekalibreerd.
+- **Everything in the loop, as now:** unbounded (#596). Small findings cost as many rounds as blockers.
+- **A hard limit of three rounds without a fresh developer:** the same context repeats the same error.
+- **Taking small findings along in the next push:** every push brings a fix-diff review, so they come back into the loop
+  through the back door.
+- **A verifier per blocker, or the confidence the model states itself:** rejected in plan §7. An extra handover
+  (ADR 0090), poorly calibrated.
 
-## Gevolgen
+## Consequences
 
-- Bouw-PR (hoofdsessie, met akkoord van de eigenaar op `.claude/**`). CLAUDE.md "Stop and ask": de pogingsregel noemt
-  de fixlus. Framework §8: R-WORK-11 (blokkerend opgelost, klein in de PR-lijst) en R-WORK-20 (poging = fixronde, verwijzing
-  naar 0105). `.claude/agents/reviewer.md`: per bevinding `blokkerend` of `klein` volgens punt 1, plus een modus fixdiff met
-  `opgelost`/`niet opgelost`. `.claude/agents/developer.md`: de verse ronde-3-opdracht. `.claude/skills/opleveren/SKILL.md`
-  stap 4: fixdiff en lus. `docs/operations/review-checklists.md` "Way of working".
-- R-DOC-02: twee roadmap-items. (a) De SubagentStop-hook (`rails/hooks/lib/werkstraat.mjs`, `reviewerStop`) eist per bevinding
-  `blokkerend` of `klein`, en in de fixdiff-modus per bevinding `opgelost` of `niet opgelost`. (b) `pnpm meting` zegt
-  "let op" boven drie reviewrondes per branch. Een harde stop bij ronde 4 is niet afdwingbaar, want de rondetelling is lokaal.
-- Aanvaard risico: een kleine bevinding blijft open tot de eigenaar haar oppakt. Daar staat tegenover dat security nooit klein
-  is en dat bij twijfel blokkerend geldt.
-- Klaar als: de bouw-PR de genoemde teksten wijzigt en de twee roadmap-items bestaan; meten volgens plan §8 over de volgende
-  tien PR's.
+- Build PR (main session, with approval of the owner on `.claude/**`). CLAUDE.md "Stop and ask": the attempt rule names
+  the fix loop. Framework §8: R-WORK-11 (blocking resolved, small in the PR list) and R-WORK-20 (attempt = fix round,
+  reference to 0105). `.claude/agents/reviewer.md`: per finding `blokkerend` or `klein` according to point 1, plus a mode fix diff with
+  `opgelost`/`niet opgelost`. `.claude/agents/developer.md`: the fresh round-3 assignment. `.claude/skills/opleveren/SKILL.md`
+  step 4: fix diff and loop. `docs/operations/review-checklists.md` "Way of working".
+- R-DOC-02: two roadmap items. (a) The SubagentStop hook (`rails/hooks/lib/werkstraat.mjs`, `reviewerStop`) requires per
+  finding `blokkerend` or `klein`, and in the fix-diff mode per finding `opgelost` or `niet opgelost`. (b) `pnpm meting` says
+  "let op" above three review rounds per branch. A hard stop at round 4 cannot be enforced, because the round count is local.
+- Accepted risk: a small finding stays open until the owner picks it up. Against that, security is never small and when
+  in doubt blocking applies.
+- Done when: the build PR changes the named texts and the two roadmap items exist; measure according to plan §8 over the
+  next ten PRs.

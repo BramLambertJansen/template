@@ -337,7 +337,7 @@ Deel C to E — ADRs
 - **english-conversion-docs/AC-6** — The same as AC-4 for the file list of deel E, except an ADR the test names as
   already English at the part's base (ADR 0116, D11): it gets no translated line, and its four revision lines of
   `main` at this spec keep their text byte for byte, each with the label `Revised:`. Test:
-  `test/docs/english-docs-adr-e.test.ts` (new)
+  `test/docs/english-docs-adr-e.test.ts`
 
 Deel F to N — specs
 
@@ -353,7 +353,7 @@ Deel F to N — specs
 - **english-conversion-docs/AC-8** — The same as AC-7 for the file list of deel G. Test:
   `test/docs/english-docs-specs-g.test.ts`
 - **english-conversion-docs/AC-9** — The same as AC-7 for the file list of deel H. Test:
-  `test/docs/english-docs-specs-h.test.ts` (new)
+  `test/docs/english-docs-specs-h.test.ts`
 - **english-conversion-docs/AC-10** — The same as AC-7 for the file list of deel I. Test:
   `test/docs/english-docs-specs-i.test.ts` (new)
 - **english-conversion-docs/AC-11** — The same as AC-7 for the file list of deel J, and `leerlus.md` keeps
@@ -365,7 +365,7 @@ Deel F to N — specs
   `approved`. Test: `test/docs/english-docs-specs-l.test.ts` (new), `test/docs/vervallen-documenten-weg.test.ts`
 - **english-conversion-docs/AC-14** — The same as AC-7 for the file list of deel M, `sandbox-plaatshouders.md` has status
   `approved`, and `specarchief-en-bouwvorm/AC-10` keeps the withdrawal form as `— Withdrawn by ADR 0095 … Was: `.
-  Test: `test/docs/english-docs-specs-m.test.ts` (new), `test/rails/gebouwd-zonder-nummer.test.ts`
+  Test: `test/docs/english-docs-specs-m.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
 - **english-conversion-docs/AC-15** — The same as AC-7 for the file list of deel N, `template-repo/AC-5` keeps the
   withdrawal form as `— Withdrawn by ADR 0095 … Was: `, and the `templateregime` AC-1, AC-6, AC-7 and AC-14 blocks
   still pin ADR 0093 with English key words (`withdrawn`, `content check`). Test:

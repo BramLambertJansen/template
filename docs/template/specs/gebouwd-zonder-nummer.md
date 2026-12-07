@@ -21,7 +21,7 @@ door ADR 0104 vervalt, staat hieronder in de vervallen-vorm. AC-16 en verder zij
 - **Hoofdsessie en architect:** schrijven alleen eigenaarstatussen (`voorstel`, `goedgekeurd`, `vervallen`) in het voorstel
   (R-WORK-08). Ook zij schrijven geen `status: gebouwd`; het rolhek weigert het elke rol (AC-20).
 - **Reviewer:** leest de stand per spec uit `feiten specs` of de AC-tabel; toetst zoals nu of een test die een AC-id noemt
-  het gedrag ook toetst (aanvaard risico, ADR 0104 Gevolgen), en legt elke nieuwe AC in de vorm `Vervallen door ADR <nummer>`
+  het gedrag ook toetst (aanvaard risico, ADR 0104 Consequences), en legt elke nieuwe AC in de vorm `Vervallen door ADR <nummer>`
   naast dat ADR.
 - **Eigenaar:** de merge is het besluit, zoals nu. Een app zet haar oude `gebouwd`-regels om wanneer ze wil.
 - **CI:** `check:docs` (via `pnpm ratchet`) en `check:roadmap` in `gate:fast` toetsen de PR die de stand verandert.
@@ -389,7 +389,7 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
 
 ## Buiten scope
 
-- `gebouwd` afleiden uit de git-historie, een trailer of de PR-beschrijving (ADR 0104, Alternatieven).
+- `gebouwd` afleiden uit de git-historie, een trailer of de PR-beschrijving (ADR 0104, Alternatives).
 - De omzetting van `docs/specs/` in een app.
 - Toetsen of een test het gedrag van zijn AC echt toetst (blijft bij de reviewer).
 - De regels van `check-roadmap` voor vinkjes.
@@ -404,11 +404,11 @@ Teksten, letterlijk (`<id>` is `namespace` of anders de bestandsnaam zonder `.md
 - `check-roadmap`: `test/rails/check-roadmap-dekking.test.ts` (nieuw), met `roadmapMeldingen` en bronnen in het geheugen: AC-24.
 - Rolhek: `test/hooks/rolhek-gebouwd-afgeleid.test.ts` (nieuw), per rol en per stand van de vertrouwde basis: AC-20.
 - Bestandstoetsen: `test/rails/gebouwd-zonder-nummer.test.ts`: AC-27 en AC-28; AC-10 tot en met AC-12 en AC-14 blijven.
-- Elke rode fixture uit ADR 0104 Gevolgen heeft een geval: AC verliest zijn test (AC-18), nieuwe `status: gebouwd`
+- Elke rode fixture uit ADR 0104 Consequences heeft een geval: AC verliest zijn test (AC-18), nieuwe `status: gebouwd`
   (AC-19), nieuw merkteken (AC-21), volledig gebouwd met roadmap-id zonder roadmapwijziging (AC-24), dood pad buiten een
   AC-item van een deels gebouwde spec (AC-22); groene: vervallen AC zonder test (AC-5, AC-18), dood pad in een niet-gebouwd
   AC-item (AC-22), oude `gebouwd # #<n>` (AC-17, AC-19).
-- Gates: `pnpm ratchet`, `pnpm check:roadmap`, `pnpm test` en `pnpm gate:fast` groen; "Klaar als" van ADR 0104 via AC-25
+- Gates: `pnpm ratchet`, `pnpm check:roadmap`, `pnpm test` en `pnpm gate:fast` groen; "Done when" van ADR 0104 via AC-25
   en AC-27.
 
 ## Open vragen

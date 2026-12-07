@@ -1,80 +1,87 @@
 ---
-status: goedgekeurd # #513
+status: approved # #513
 namespace: e-maillengte
-sjabloon: mini
+template: mini
 model: opus
 ---
 
-# Maximale lengte van het nieuwe e-mailadres bij een e-mailwijziging
+# Maximum length of the new email address on an email change
 
-Lichte fixes zonder mini-spec; deze raakt `src/core/api/auth/` en is dus kritiek (R-WORK-05): eerst dit besluit, dan de bouw.
+Light fixes go without a mini spec; this one touches `src/core/api/auth/` and is therefore critical (R-WORK-05): first this decision, then the build.
 
-## Doel
+## Goal
 
-`POST /api/auth/change-email` weigert een nieuw e-mailadres langer dan `MAX_EMAIL_LENGTH` (254 tekens, RFC 5321), zoals het
-formulier al doet. Nu controleert alleen de SPA de lengte; een directe aanroeper kan een langer adres laten opslaan
-(leerpunt #487 punt 1, Codex-bevinding uit PR #93).
+`POST /api/auth/change-email` refuses a new email address longer than `MAX_EMAIL_LENGTH` (254 characters, RFC 5321), as the
+form already does. Now only the SPA checks the length; a direct caller can get a longer address stored
+(lesson #487 point 1, Codex finding from PR #93).
 
-Buiten scope: punt 2 van #487 (race bij gelijktijdig blokkeren/deblokkeren). Dat is op `main` al opgelost:
-`db/migrations/20261019070000_account_audit_idempotency.sql` neemt de advisory lock vóór het lezen van `blocked_at`, en
-`test/api/account-audit-race.int.test.ts` bewijst dat twee gelijktijdige verzoeken samen één auditregel schrijven.
+Out of scope: point 2 of #487 (race on simultaneous blocking/unblocking). That is already fixed on `main`:
+`db/migrations/20261019070000_account_audit_idempotency.sql` takes the advisory lock before reading `blocked_at`, and
+`test/api/account-audit-race.int.test.ts` proves that two simultaneous requests together write one audit row.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Ongewijzigd: elke ingelogde gebruiker mag zijn eigen e-mailadres wijzigen (spec eigen-account). Alleen de invoergrens komt erbij.
+Unchanged: every signed-in user may change their own email address (spec eigen-account). Only the input limit is added.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| POST | `/api/auth/change-email` | eigen sessie (Better Auth) | bestaand, plus 400 `VALIDATION` bij een te lang adres |
+| POST | `/api/auth/change-email` | own session (Better Auth) | existing, plus 400 `VALIDATION` for an address that is too long |
 
-Volgorde in de before-hook (`createHooks` in `src/core/api/auth/hooks.ts`): een geweigerde sessie (`dropRejectedSession`, 401) en
-de levensloopregels (`lifecycle.beforeEndpoint`, geblokkeerd of gedeactiveerd) gaan voor; daarna geen sessie (401 van het
-endpoint), MFA-eis (403 `MFA_REQUIRED`), verse sessie (403 `SESSION_NOT_FRESH`), dan de lengte (400 `VALIDATION`), dan het
-bezet-adres-antwoord (OV-9 van eigen-account). De hook weigert alleen als `newEmail` een string is die langer is dan
-`MAX_EMAIL_LENGTH`, gemeten op de ruwe invoer; een ontbrekende, niet-string of ongeldige `newEmail` gaat door naar het endpoint,
-dat zelf 400 geeft. De hook gebruikt `safeParse` of een typecontrole, nooit `parse` (een ZodError zou een 500 worden).
-Geen nieuwe foutcode of tekst: de SPA zet elke 400 al om in `VALIDATION` (`changeEmailCode` in `src/core/web/lib/auth.ts`).
+Order in the before hook (`createHooks` in `src/core/api/auth/hooks.ts`): a rejected session (`dropRejectedSession`, 401) and
+the lifecycle rules (`lifecycle.beforeEndpoint`, blocked or deactivated) go first; then no session (401 from the
+endpoint), MFA requirement (403 `MFA_REQUIRED`), fresh session (403 `SESSION_NOT_FRESH`), then the length (400 `VALIDATION`), then the
+taken-address answer (OV-9 of eigen-account). The hook refuses only when `newEmail` is a string longer than
+`MAX_EMAIL_LENGTH`, measured on the raw input; a missing, non-string or invalid `newEmail` passes on to the endpoint,
+which gives 400 itself. The hook uses `safeParse` or a type check, never `parse` (a ZodError would become a 500).
+No new error code or text: the SPA already turns every 400 into `VALIDATION` (`changeEmailCode` in `src/core/web/lib/auth.ts`).
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/api/auth/hooks.ts` — `requireFreshSession` en `fail()` voor een weigering in de before-hook.
-- `src/shared/limits.ts` — het doorgeven van `MAX_PAGE_SIZE` uit core voor `MAX_EMAIL_LENGTH`.
+- `src/core/api/auth/hooks.ts` — `requireFreshSession` and `fail()` for a refusal in the before hook.
+- `src/shared/limits.ts` — passing on `MAX_PAGE_SIZE` from core, for `MAX_EMAIL_LENGTH`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Een "te lang adres" in deze criteria is een geldig adres van 255 tekens: lokaal deel van hooguit 64 tekens en domeinlabels van
-hooguit 63, zodat alleen de totale lengte de grens overschrijdt en `z.email()` van Better Auth het verder accepteert. "Geen mail"
-meet de test zoals `test/api/eigen-account-deel2.int.test.ts` (`mailCountNow`/`countMails`, oude en nieuwe adres).
+A "too long address" in these criteria is a valid address of 255 characters: a local part of at most 64 characters and domain labels of
+at most 63, so that only the total length exceeds the limit and Better Auth's `z.email()` otherwise accepts it. "No mail"
+is measured by the test like `test/api/eigen-account-deel2.int.test.ts` (`mailCountNow`/`countMails`, old and new address).
 
-- **e-maillengte/AC-1** — Gegeven een ingelogde gebruiker met een verse sessie, wanneer hij `/api/auth/change-email` aanroept met
-  een te lang adres, dan antwoordt de server 400 met code `VALIDATION`, gaat er geen mail uit (niet naar het oude en niet naar
-  het nieuwe adres) en blijft zijn e-mailadres ongewijzigd.
-- **e-maillengte/AC-2** — Gegeven dezelfde gebruiker, wanneer het nieuwe adres op dezelfde manier precies 254 tekens telt, dan is
-  het gedrag gelijk aan nu: 200 en de bevestigingsmail naar het oude adres (eigen-account).
-- **e-maillengte/AC-3** — Een te lang adres dat al bij een ander account hoort, geeft 400 `VALIDATION` en geen neutrale mail
-  (OV-9 van eigen-account): de lengte gaat vóór het bezet-adres-antwoord.
-- **e-maillengte/AC-4** — Een te lang adres met een sessie die niet vers is, geeft 403 `SESSION_NOT_FRESH`; met TOTP en een
-  sessie met sterkte `password` 403 `MFA_REQUIRED`; zonder sessie 401. De lengte komt na de sessie-eisen.
-- **e-maillengte/AC-5** — `MAX_EMAIL_LENGTH` (254) staat als harde grens in `src/core/shared/limits.ts`; `src/shared/limits.ts`
-  geeft die waarde door en definieert geen eigen getal. Hook en `changeEmailInput` (`src/shared/schemas/auth.ts`) leggen dezelfde
-  grens: 254 tekens door, 255 geweigerd (unittest op het schema, integratietest op de hook).
+- **e-maillengte/AC-1** — Given a signed-in user with a fresh session, when they call `/api/auth/change-email` with
+  a too long address, then the server answers 400 with code `VALIDATION`, no mail goes out (not to the old and not to
+  the new address) and their email address stays unchanged. Test: `test/api/e-maillengte.int.test.ts`
+- **e-maillengte/AC-2** — Given the same user, when the new address, built the same way, counts exactly 254 characters, then
+  the behaviour is the same as now: 200 and the confirmation mail to the old address (eigen-account).
+  Test: `test/api/e-maillengte.int.test.ts`
+- **e-maillengte/AC-3** — A too long address that already belongs to another account gives 400 `VALIDATION` and no neutral mail
+  (OV-9 of eigen-account): the length goes before the taken-address answer. Test: `test/api/e-maillengte.int.test.ts`
+- **e-maillengte/AC-4** — A too long address with a session that is not fresh gives 403 `SESSION_NOT_FRESH`; with TOTP and a
+  session of strength `password` 403 `MFA_REQUIRED`; without a session 401. The length comes after the session requirements.
+  Test: `test/api/e-maillengte.int.test.ts`
+- **e-maillengte/AC-5** — `MAX_EMAIL_LENGTH` (254) is a hard limit in `src/core/shared/limits.ts`; `src/shared/limits.ts`
+  passes that value on and defines no number of its own. Hook and `changeEmailInput` (`src/shared/schemas/auth.ts`) set the same
+  limit: 254 characters pass, 255 are refused (unit test on the schema, integration test on the hook).
+  Test: `src/shared/email-length.test.ts`
 
-## Buiten scope
+## Out of scope
 
-- `scripts/admin-create.mjs` heeft geen lengtegrens; alleen een operator draait het.
-- `better_auth."user".email` is `text` zonder CHECK. Een CHECK vraagt een migratie op bestaande rijen (A2) en een eigen besluit.
-- Andere schrijfpaden zijn al dicht of begrensd: `/update-user` en `/sign-up/email` staan uit (`src/core/api/auth/options.ts`),
-  uitnodigen heeft `.max` in het contract.
-- Docs in de bouw-PR: het commentaar bij `answerTakenAddress` in `hooks.ts` en de routetabel en OV-9 in `docs/template/specs/eigen-account.md`.
+- `scripts/admin-create.mjs` has no length limit; only an operator runs it.
+- `better_auth."user".email` is `text` without a CHECK. A CHECK requires a migration on existing rows (A2) and its own decision.
+- Other write paths are already closed or limited: `/update-user` and `/sign-up/email` are off (`src/core/api/auth/options.ts`),
+  inviting has `.max` in the contract.
+- Docs in the build PR: the comment at `answerTakenAddress` in `hooks.ts` and the route table and OV-9 in `docs/template/specs/eigen-account.md`.
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI-wijziging; het formulier (`changeEmailInput` in `src/shared/schemas/auth.ts`) weigert al client-side met
+n/a — no UI change; the form (`changeEmailInput` in `src/shared/schemas/auth.ts`) already refuses client-side with
 "Hooguit 254 tekens.".
 
-## Open vragen
+## Data changes (with grants)
 
-- **OV-1 ✅ besloten** — Waar woont de grens? In core (`src/core/shared/limits.ts`), want de hook staat in core en core importeert
-  geen app-code (R-LAYER-02); RFC 5321 is een template-grens. De app geeft hem door, zodat bestaande importeurs blijven werken.
+n/a — no table, migration or constraint; a CHECK on `better_auth."user".email` is outside this spec (Out of scope).
+
+## Open questions
+
+- **OV-1 ✅ decided** — Where does the limit live? In core (`src/core/shared/limits.ts`), because the hook is in core and core imports
+  no app code (R-LAYER-02); RFC 5321 is a template limit. The app passes it on, so that existing importers keep working.

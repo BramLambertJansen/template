@@ -1,166 +1,167 @@
 ---
-status: goedgekeurd # #544
+status: approved # #544
 namespace: specarchief-en-bouwvorm
 model: opus
-modelreden: wijzigt de guard over besluiten en bouwbewijs, het rolhek en `docs:status` (ADR 0046 punt 18)
+modelreden: changes the guard over decisions and build evidence, the role gate and `docs:status` (ADR 0046 point 18)
 ---
 
-# Specarchief, levende spec en één vorm voor gebouwd
+# Spec archive, living spec and one form for built
 
-## Doel
+## Goal
 
-Vervallen specs naar `docs/specs/archief/`, één levende spec per mechanisme, en één vorm `gebouwd # #<PR>`
+Withdrawn specs to `docs/specs/archief/`, one living spec per mechanism, and one form `gebouwd # #<PR>`
 ([ADR 0080](../adr/0080-specarchief-en-bouwvorm.md)).
 
-**Toets aan framework §1.** Aanleiding: "Framework versimpelen", bevinding C en D. Geen dependency. Kritiek (guard, rolhek),
-dus eerst deze besluit-PR.
+**Check against framework §1.** Trigger: "Framework versimpelen", findings C and D. No dependency. Critical (guard, role
+gate), so this decision PR first.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Doet | Mag niet |
+| Role | Does | May not |
 |---|---|---|
-| architect | werkt de levende spec bij met nieuwe AC's | een AC-id weghalen; in het archief schrijven |
-| hoofdsessie | `git mv` naar het archief; `gebouwd` volgt uit de AC-dekking (ADR 0104) | een SHA in een statusregel; `status: gebouwd` schrijven (ADR 0104) |
-| eigenaar | merget de drie PR's | — |
+| architect | updates the living spec with new ACs | remove an AC id; write in the archive |
+| main session | `git mv` to the archive; `gebouwd` follows from the AC coverage (ADR 0104) | a SHA in a status line; write `status: gebouwd` (ADR 0104) |
+| owner | merges the three PRs | — |
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t.: geen migratie.
+n/a — no migration.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t.: geen API-route.
+n/a — no API route.
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 
-## Koppeling
+## Integration
 
-n.v.t.: geen externe dienst; GitHub lezen zoals nu.
+n/a — no external service; reading GitHub as now.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/check-document-status.mjs`: `verhuisBron` en `verifyVerhuizingen` (het ADR-archief).
+- `scripts/kit/check-document-status.mjs`: `verhuisBron` and `verifyVerhuizingen` (the ADR archive).
 - `rails/hooks/lib/rolhek.mjs`: `archiefViaBash`; `rails/hooks/lib/effect.mjs`: `verhuizingen`.
 - `scripts/kit/check-docs.mjs`: `linkDoelen`.
 - `rails/hooks/lib/built-evidence.mjs`: `mergedRefusal`.
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Hergebruikt: `documentKind`, `isArchief`, `beslisOvergang`, `builtReference` (leest beide vormen), `mergedEvidence`.
-  Componenten, staten, focus: n.v.t., geen UI.
-- Alle zichtbare tekst letterlijk:
-  - rolhek: "het archief is onwijzigbaar; via Bash alleen `git mv docs/adr/<naam> docs/adr/archief/` of
+- Reused: `documentKind`, `isArchief`, `beslisOvergang`, `builtReference` (reads both forms), `mergedEvidence`.
+  Components, states, focus: n/a, no UI.
+- All visible text verbatim:
+  - role gate: "het archief is onwijzigbaar; via Bash alleen `git mv docs/adr/<naam> docs/adr/archief/` of
     `git mv docs/specs/<naam> docs/specs/archief/` met dezelfde naam (framework §10, R-CI-06)"
   - check-document-status: `<pad>: alleen een vervallen spec verhuist naar het archief (status <s>)`;
     `<spec>: <ns>/AC-n verdwijnt; een AC houdt zijn id (ADR 0080)`;
     `<spec>: een spec met eigenaarstatus verlaat docs/specs/ alleen via vervallen naar het archief (ADR 0080)`;
-    de meldingen over `gebouwd # #<n>` met een gemarkeerde AC of een ongemergede PR zijn vervallen door ADR 0104.
+    the messages about `gebouwd # #<n>` with a marked AC or an unmerged PR are withdrawn by ADR 0104.
   - check-docs: `<spec>: statusregel met gevalideerd: <sha>; schrijf status: gebouwd # #<PR> (ADR 0080)`;
     `<spec>: de naam staat ook in docs/specs/archief/; een naam komt niet terug (ADR 0080)`.
-  - check-roadmap en `docs:status`: hun meldingen over het bouwbewijs zijn vervallen door ADR 0095.
+  - check-roadmap and `docs:status`: their messages about the build evidence are withdrawn by ADR 0095.
 
-### Werking (bindend)
+### How it works (binding)
 
-1. **Archief** zoals het ADR-archief: onwijzigbaar (`a4`); binnen alleen via byte-gelijke rename van een op main vervallen
-   spec (AC-1 t/m AC-3). Links: vanuit het archief alsof in `docs/specs/`; een doel `docs/specs/<naam>.md` lost vanuit
-   `docs/adr/**` en `docs/specs/**` ook op naar het archief; elders het letterlijke pad.
-2. **Levende spec** (AC-7, AC-8). `beslisOvergang`: zelfde eigenaarstatus, andere digest is `besluit`; een oude regel
-   `status: gebouwd` leest als `goedgekeurd` (ADR 0104). Een nieuwe AC krijgt alleen een nieuw id, zonder merkteken; tot haar
-   test er is, is de spec `deels` (ADR 0104). De digest telt zonder markeringen: alleen weghalen is geen inhoudswijziging. In `check-document-status`
-   (tegen de stand op main): een id `<ns>/AC-n` (`ns` = namespace, anders de naam) verdwijnt bij geen overgang. Een verhuizing
-   gaat alleen naar `docs/specs/archief/` (`docs/template/specs/` uit `verhuisBron`); een andere rename is rood.
-3. *(vervallen door ADR 0095 en 0104: `docs:status` bestaat niet meer; `gebouwd` volgt uit de AC-dekking)*
-4. **Guard.** *(vervallen door ADR 0095, behalve:)* bij gelijke digest is alleen het commentaar achter de status wijzigen
-   `vrij` (AC-12); een nieuwe `; gevalideerd: <sha>` weigert check-docs (AC-11) en een nieuwe `status: gebouwd` het rolhek
+1. **Archive** like the ADR archive: immutable (`a4`); entry only via a byte-equal rename of a spec withdrawn on main
+   (AC-1 to AC-3). Links: from the archive as if in `docs/specs/`; a target `docs/specs/<naam>.md` from
+   `docs/adr/**` and `docs/specs/**` also resolves to the archive; elsewhere the literal path.
+2. **Living spec** (AC-7, AC-8). `beslisOvergang`: same owner status, different digest is `besluit`; an old line
+   `status: gebouwd` reads as `goedgekeurd` (ADR 0104). A new AC only gets a new id, without a mark; until its
+   test exists, the spec is `deels` (ADR 0104). The digest counts without markings: only removing them is no change of
+   content. In `check-document-status`
+   (against the state on main): an id `<ns>/AC-n` (`ns` = namespace, otherwise the name) disappears in no transition. A
+   move goes only to `docs/specs/archief/` (`docs/template/specs/` out of `verhuisBron`); any other rename is red.
+3. *(withdrawn by ADR 0095 and 0104: `docs:status` no longer exists; `gebouwd` follows from the AC coverage)*
+4. **Guard.** *(withdrawn by ADR 0095, except:)* with an equal digest, changing only the comment after the status is
+   `vrij` (AC-12); check-docs refuses a new `; gevalideerd: <sha>` (AC-11) and the role gate a new `status: gebouwd`
    (ADR 0104).
-5. **Omzetten.** De bouw-PR haalt `; gevalideerd: <sha>` weg uit elke statusregel in `docs/specs/` (17 op 781fcd6).
+5. **Conversion.** The build PR removes `; gevalideerd: <sha>` from every status line in `docs/specs/` (17 at 781fcd6).
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **specarchief-en-bouwvorm/AC-1** — `documentKind` geeft `spec` en `isArchief` waar voor `docs/specs/archief/a.md`; niet voor
-  `docs/specs/archief/_a.md` of `docs/specs/archief/x/a.md`.
-- **specarchief-en-bouwvorm/AC-2** — Vervallen door ADR 0089 (punt 1 en 5: template-specs staan zonder archief en `check-document-status` met de archiefroute is weg). Was: Byte-gelijke `git mv` van een op main vervallen spec naar `docs/specs/archief/`, alleen
-  met `docs/`-wijzigingen: groen. Rood: andere status op main; inhoud anders; andere naam; terug; nieuw, gewijzigd of
-  verwijderd bestand in het archief; een bestand buiten `docs/` ernaast.
-- **specarchief-en-bouwvorm/AC-3** — Het rolhek weigert elke rol elke schrijfactie in `docs/specs/archief/` met de melding
-  uit Hergebruik en UX, behalve `git mv docs/specs/<naam> docs/specs/archief/` (zelfde naam); de toets op effect ook.
-- **specarchief-en-bouwvorm/AC-4** — Een link `../adr/<adr>.md` in een gearchiveerde spec en een link `a.md` in een gebouwde
-  spec naar een gearchiveerde `a.md`: check-docs groen. Een link naar die `a.md` vanuit `docs/operations/` of `README.md`: rood.
-- **specarchief-en-bouwvorm/AC-5** — `docs/specs/a.md` en `docs/specs/archief/a.md` samen: check-docs rood.
-- **specarchief-en-bouwvorm/AC-6** — `feiten.mjs specs` en `pnpm leespad` tellen geen bestand in het archief, ook niet in
-  een geneste map eronder (bewaakt tegen terugval; nu al groen).
-- **specarchief-en-bouwvorm/AC-7** — Levende spec (ADR 0104): een nieuwe AC zonder test, zonder markering: check-docs
-  groen; alleen een AC die op main een test had en die verliest, is rood (regel 6, `AC-n was gebouwd op main`). De digest telt
-  zonder markering `(nog niet gebouwd)`, alleen bij een spec: de markering weghalen is `vrij`, geen bouwbewijs; dezelfde
-  eigenaarstatus met nieuwe inhoud is `besluit`. Toets: `test/rails/specarchief-check-docs.test.ts`,
+- **specarchief-en-bouwvorm/AC-1** — `documentKind` returns `spec` and `isArchief` true for `docs/specs/archief/a.md`; not for
+  `docs/specs/archief/_a.md` or `docs/specs/archief/x/a.md`. Test: `test/rails/specarchief-document-state.test.ts`
+- **specarchief-en-bouwvorm/AC-2** — Withdrawn by ADR 0089 (points 1 and 5: template specs have no archive and `check-document-status` with the archive route is gone). Was: Byte-equal `git mv` of a spec withdrawn on main to `docs/specs/archief/`, only
+  with `docs/` changes: green. Red: other status on main; different content; different name; back; new, changed or
+  deleted file in the archive; a file outside `docs/` alongside.
+- **specarchief-en-bouwvorm/AC-3** — The role gate refuses every role every write action in `docs/specs/archief/` with the message
+  from Reuse and UX, except `git mv docs/specs/<naam> docs/specs/archief/` (same name); the check on effect too. Test: `test/hooks/rolhek-specarchief.test.ts`
+- **specarchief-en-bouwvorm/AC-4** — A link `../adr/<adr>.md` in an archived spec and a link `a.md` in a built
+  spec to an archived `a.md`: check-docs green. A link to that `a.md` from `docs/operations/` or `README.md`: red. Test: `test/rails/specarchief-check-docs.test.ts`
+- **specarchief-en-bouwvorm/AC-5** — `docs/specs/a.md` and `docs/specs/archief/a.md` together: check-docs red. Test: `test/rails/specarchief-check-docs.test.ts`
+- **specarchief-en-bouwvorm/AC-6** — `feiten.mjs specs` and `pnpm leespad` count no file in the archive, not even in
+  a nested folder below it (guards against regression; already green now). Test: `test/rails/specarchief-document-state.test.ts`
+- **specarchief-en-bouwvorm/AC-7** — Living spec (ADR 0104): a new AC without a test, without a marking: check-docs
+  green; only an AC that had a test on main and loses it is red (rule 6, `AC-n was gebouwd op main`). The digest counts
+  without the marking `(nog niet gebouwd)`, only for a spec: removing the marking is `vrij`, no build evidence; the same
+  owner status with new content is `besluit`. Test: `test/rails/specarchief-check-docs.test.ts`,
   `test/rails/specarchief-document-state.test.ts`, `test/rails/bouwvorm-review.test.ts`
-- **specarchief-en-bouwvorm/AC-8** — Vervallen door ADR 0089 (punt 5 en 8: `check-document-status` is weg; dat een AC-id blijft, is een afspraak die de reviewer toetst, R-WORK-07). Was: Spec met eigenaarstatus op main, rood: `<ns>/AC-3` weg; naar `voorstel` of `vervallen`
-  zonder `AC-3`; andere namespace; bestand verwijderd; rename binnen `docs/specs/` of naar `docs/template/specs/`. Groen: naar
-  `vervallen` met gelijke inhoud; verhuizing (AC-2).
-- **specarchief-en-bouwvorm/AC-9** — Vervallen door ADR 0095 (`pnpm docs:status` bestaat niet meer). Was: `docs:status <spec> gebouwd --pr N`, PR N open op de branch met code: schrijft
-  `status: gebouwd # #N`, ook als er geen check-runs zijn. Rood en niets geschreven: PR N gesloten of op een andere branch,
-  of geen code buiten `docs/` en `CHANGELOG.md`.
-- **specarchief-en-bouwvorm/AC-10** — Vervallen door ADR 0095 (de route na de merge en de status-PR bestaan niet meer). Was: Kernscenario: spec goedgekeurd op main, PR N met code gemerged (squash en merge),
-  checks groen op de head. `docs:status` schrijft `status: gebouwd # #N`; de guard op de status-PR (ander of geen `PR_NUMBER`)
-  is groen. Rood: een check rood; geen bouwpad; spec in de mergecommit anders; een ander bestand; PR N niet gemerged.
-- **specarchief-en-bouwvorm/AC-11** — check-docs weigert `gebouwd # #N; gevalideerd: <sha>` in een statusregel met de melding
-  uit Hergebruik en UX; `gebouwd # #N` zonder SHA geeft geen melding (het deel over de guard is vervallen door ADR 0095).
-- **specarchief-en-bouwvorm/AC-12** — Een oude regel `status: gebouwd` (leest als `goedgekeurd`, ADR 0104): alleen het
-  commentaar achter de status anders (`; gevalideerd: <sha>` weg, een ander PR-nummer) bij gelijke inhoud: `vrij`; nieuwe
-  inhoud: `besluit`. Toets: `test/rails/specarchief-document-state.test.ts`
-- **specarchief-en-bouwvorm/AC-13** — Geen spec in `docs/specs/` of `docs/template/specs/` heeft `gevalideerd:` in de
-  statusregel (het deel over `changeStatus` is vervallen door ADR 0095).
+- **specarchief-en-bouwvorm/AC-8** — Withdrawn by ADR 0089 (points 5 and 8: `check-document-status` is gone; that an AC id stays is a convention the reviewer checks, R-WORK-07). Was: Spec with owner status on main, red: `<ns>/AC-3` gone; to `voorstel` or `vervallen`
+  without `AC-3`; other namespace; file deleted; rename within `docs/specs/` or to `docs/template/specs/`. Green: to
+  `vervallen` with equal content; move (AC-2).
+- **specarchief-en-bouwvorm/AC-9** — Withdrawn by ADR 0095 (`pnpm docs:status` no longer exists). Was: `docs:status <spec> gebouwd --pr N`, PR N open on the branch with code: writes
+  `status: gebouwd # #N`, also when there are no check runs. Red and nothing written: PR N closed or on another branch,
+  or no code outside `docs/` and `CHANGELOG.md`.
+- **specarchief-en-bouwvorm/AC-10** — Withdrawn by ADR 0095 (the route after the merge and the status PR no longer exist). Was: Core scenario: spec approved on main, PR N with code merged (squash and merge),
+  checks green on the head. `docs:status` writes `status: gebouwd # #N`; the guard on the status PR (other or no `PR_NUMBER`)
+  is green. Red: a check red; no build path; spec in the merge commit different; another file; PR N not merged.
+- **specarchief-en-bouwvorm/AC-11** — check-docs refuses `gebouwd # #N; gevalideerd: <sha>` in a status line with the message
+  from Reuse and UX; `gebouwd # #N` without a SHA gives no message (the part about the guard is withdrawn by ADR 0095). Test: `test/rails/specarchief-check-docs.test.ts`
+- **specarchief-en-bouwvorm/AC-12** — An old line `status: gebouwd` (reads as `goedgekeurd`, ADR 0104): only the
+  comment after the status different (`; gevalideerd: <sha>` gone, another PR number) with equal content: `vrij`; new
+  content: `besluit`. Test: `test/rails/specarchief-document-state.test.ts`
+- **specarchief-en-bouwvorm/AC-13** — No spec in `docs/specs/` or `docs/template/specs/` has `gevalideerd:` in the
+  status line (the part about `changeStatus` is withdrawn by ADR 0095). Test: `test/rails/specarchief-document-state.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Nieuwe AC op main, bouw-PR nog niet gemerged | spec is `deels n/m`; alleen die AC zonder dekking (ADR 0104) | n.v.t. |
-| App met eigen SHA-regels | check-docs rood; omzetten mag zonder bewijs (Werking 4) | n.v.t. |
-| `docs/template/specs/` | blijft herkend (ADR 0063 punt 4), geen archief | n.v.t. |
+| New AC on main, build PR not yet merged | spec is `deels n/m`; only that AC without coverage (ADR 0104) | n/a |
+| App with its own SHA lines | check-docs red; conversion may happen without evidence (How it works 4) | n/a |
+| `docs/template/specs/` | stays recognized (ADR 0063 point 4), no archive | n/a |
 
-## Raakt ook
+## Also affects
 
 - Code in `rails/hooks/lib/`: `document-state.mjs`, `built-evidence.mjs`, `rolhek.mjs`, `effect.mjs`; in `scripts/kit/`:
-  `document-status.mjs` (vervallen), `check-document-status.mjs`, `check-docs.mjs`, `check-roadmap.mjs`, `gates.mjs` (tekst).
-- `scripts/kit/status-git.mjs` (`mergedEvidence`, als de gemergde route zonder SHA dat vraagt).
-- Spec `compacte-kennisbasis-rails` AC-5: het deel "verhuizing naar `docs/template/specs/`" vervalt (bijwerken in de bouw-PR).
-- Docs: framework R-WORK-07 (levende spec), R-WORK-08 (één vorm; de stap terug naar `voorstel` houdt de AC-id's), R-CI-06
-  (`docs/specs/archief/`), R-ROLE-08, R-DOC-10 (noemt `docs/template/specs/` als voorbeeld); `docs/dod.md` (twee vormen),
-  `docs/specs/_template.md`, `docs/operations/agent-doorloop.md`, `CHANGELOG.md`; de 17 statusregels.
-- Herzien-markering (R-CI-05): ADR 0046, 0054, 0062, 0063 (deze PR).
-- Verhuis-PR daarna: `agent-merge.md`, `taakmandaat-frameworkwerk.md`, `taakmandaat-vervolg.md`.
+  `document-status.mjs` (withdrawn), `check-document-status.mjs`, `check-docs.mjs`, `check-roadmap.mjs`, `gates.mjs` (text).
+- `scripts/kit/status-git.mjs` (`mergedEvidence`, if the merged route without a SHA asks for it).
+- Spec `compacte-kennisbasis-rails` AC-5: the part "move to `docs/template/specs/`" is dropped (update in the build PR).
+- Docs: framework R-WORK-07 (living spec), R-WORK-08 (one form; the step back to `voorstel` keeps the AC ids), R-CI-06
+  (`docs/specs/archief/`), R-ROLE-08, R-DOC-10 (names `docs/template/specs/` as an example); `docs/dod.md` (two forms),
+  `docs/specs/_template.md`, `docs/operations/agent-doorloop.md`, `CHANGELOG.md`; the 17 status lines.
+- Revised marking (R-CI-05): ADR 0046, 0054, 0062, 0063 (this PR).
+- Move PR afterwards: `agent-merge.md`, `taakmandaat-frameworkwerk.md`, `taakmandaat-vervolg.md`.
 
-## Buiten scope
+## Out of scope
 
-- Vervolg: specs van agent-merge en rolhek samenvoegen (na de rolhek-krimp, ADR 0071); de SHA-controle voor een open PR weg.
+- Follow-up: merge the specs of agent-merge and role gate (after the role gate shrink, ADR 0071); drop the SHA check for an open PR.
 
-## Testplan
+## Test plan
 
-- Unit: AC-1, AC-6, AC-13. Fixture-repo's met de gh-stub van `test/hooks/follow-up-kit.ts`: AC-2, AC-7 t/m AC-12;
-  rolhek: AC-3; check-docs: AC-4, AC-5, AC-11.
-- Negatief bewijs: tijdelijk geen checkcontrole in de gemergde route, met de rode AC-10 als link.
-- **Vangnet**: (1) spec-vóór-code, AC-dekking en bouwbewijs blijven; AC-id-behoud, markering, archief-guard en
-  toetsen van een gewijzigde verwijzing komen erbij; (2) bewijs: AC-10, AC-11 en de tests uit OV-1 (i) met gelijke uitkomst; (3) meting vóór en
-  na met `pnpm leespad` en `pnpm meting --trend`; vóór (781fcd6): specs 67, 42 boven 10 KB; na de verhuis-PR verwacht 65 en
-  40; (4) terugval: ADR 0080 punt 8, revert van de bouw-PR, de eigenaar beslist.
+- Unit: AC-1, AC-6, AC-13. Fixture repos with the gh stub of `test/hooks/follow-up-kit.ts`: AC-2, AC-7 to AC-12;
+  role gate: AC-3; check-docs: AC-4, AC-5, AC-11.
+- Negative evidence: temporarily no check control in the merged route, with the red AC-10 as the link.
+- **Safety net**: (1) spec before code, AC coverage and build evidence stay; AC id retention, marking, archive guard and
+  checking a changed reference are added; (2) evidence: AC-10, AC-11 and the tests from OV-1 (i) with the same outcome; (3) metrics before and
+  after with `pnpm leespad` and `pnpm meting --trend`; before (781fcd6): specs 67, 42 above 10 KB; after the move PR expected 65 and
+  40; (4) fallback: ADR 0080 point 8, revert of the build PR, the owner decides.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Deze tests veranderen in de bouw-PR, elk met reden (R-TEST-02); de merge van deze besluit-PR is het
-  eigenaarakkoord voor precies deze lijst (781fcd6). Elke afwijking vraagt vooraf apart akkoord.
-  - **(i) Pad of tekst, uitkomst gelijk:** `test/docs/agent-merge-docs.test.ts` (vervallen) (leest `docs/specs/agent-merge.md`: wordt
-    het pad dat bestaat, archief of oud); `test/rails/mandate-follow-up-docs.test.ts` (vervallen) (idem `taakmandaat-frameworkwerk.md`,
-    en de letterlijke teksten van `_template.md`, `gates.mjs` en `agent-doorloop.md`);
-    `test/rails/check-roadmap.test.ts` en `test/rails/check-roadmap-bewijsvorm.test.ts` (melding zonder SHA);
-    `test/rails/gebouwd-na-merge-git.test.ts` (vervallen) AC-1, eerste test van AC-8 en AC-9 (verwachte regel `gebouwd # #<n>`).
-  - **(ii) Nieuwe uitkomst:** `test/hooks/authority.test.ts` (`changeStatus` zonder SHA; weigeringen om de SHA vervallen); `test/hooks/mandate-follow-up-status.test.ts` (vervallen) ("schrijft alleen statusregel en vinkje":
-    regel zonder SHA, guard met `PR_NUMBER=130`; "de verplichte checks ontbreken": docs:status schrijft nu);
-    `test/rails/functional-ui-status.test.ts` ("docs:status en de guard aanvaarden": regel zonder SHA, guard met
-    `PR_NUMBER`; "ontbrekend CI-bewijs blijft rood": docs:status schrijft nu, ADR 0054 punt 1);
-    `test/rails/archief-guard.test.ts` (r. 208, "een spec met status %s verhuist byte-gelijk: groen"): voor goedgekeurd,
-    gebouwd en vervallen nu rood, `docs/template/specs/` is geen verhuisdoel meer; voorstel blijft groen.
-  - **Blijft ongewijzigd:** `test/hooks/follow-up-kit.ts` en elke andere test met een met de hand geschreven SHA-regel (ook
-    de naam van de spec-en-bouw-test voor AC-11), de andere `archief-*`-tests, fixtures, en commentaar met een oud specpad. Wordt een test rood door de AC-id- of verwijderregel, dan is dat een afwijking: eerst apart akkoord.
-- **OV-2 ✅ besloten (ADR 0080)** — `docs/specs/archief/`, niet `docs/template/specs/`; omzetten in de bouw-PR (punt 6).
+- **OV-1 ✅ decided** — These tests change in the build PR, each with a reason (R-TEST-02); the merge of this decision PR is the
+  owner approval for exactly this list (781fcd6). Every deviation needs separate approval in advance.
+  - **(i) Path or text, outcome equal:** `test/docs/agent-merge-docs.test.ts` (withdrawn) (reads `docs/specs/agent-merge.md`: becomes
+    the path that exists, archive or old); `test/rails/mandate-follow-up-docs.test.ts` (withdrawn) (same for `taakmandaat-frameworkwerk.md`,
+    and the literal texts of `_template.md`, `gates.mjs` and `agent-doorloop.md`);
+    `test/rails/check-roadmap.test.ts` and `test/rails/check-roadmap-bewijsvorm.test.ts` (message without a SHA);
+    `test/rails/gebouwd-na-merge-git.test.ts` (withdrawn) AC-1, first test of AC-8 and AC-9 (expected line `gebouwd # #<n>`).
+  - **(ii) New outcome:** `test/hooks/authority.test.ts` (`changeStatus` without a SHA; refusals over the SHA dropped); `test/hooks/mandate-follow-up-status.test.ts` (withdrawn) ("schrijft alleen statusregel en vinkje":
+    line without a SHA, guard with `PR_NUMBER=130`; "de verplichte checks ontbreken": docs:status now writes);
+    `test/rails/functional-ui-status.test.ts` ("docs:status en de guard aanvaarden": line without a SHA, guard with
+    `PR_NUMBER`; "ontbrekend CI-bewijs blijft rood": docs:status now writes, ADR 0054 point 1);
+    `test/rails/archief-guard.test.ts` (l. 208, "een spec met status %s verhuist byte-gelijk: groen"): for goedgekeurd,
+    gebouwd and vervallen now red, `docs/template/specs/` is no longer a move target; voorstel stays green.
+  - **Stays unchanged:** `test/hooks/follow-up-kit.ts` and every other test with a hand-written SHA line (also
+    the name of the spec-and-build test for AC-11), the other `archief-*` tests, fixtures, and comments with an old spec path. If a test turns red because of the AC id or deletion rule, that is a deviation: separate approval first.
+- **OV-2 ✅ decided (ADR 0080)** — `docs/specs/archief/`, not `docs/template/specs/`; conversion in the build PR (point 6).

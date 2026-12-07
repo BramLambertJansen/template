@@ -1,55 +1,57 @@
-# 0111 — Een toolchain-major gaat via de majorchecklist, zonder ADR
+# 0111 — A toolchain major goes via the major checklist, without an ADR
 
-Status: voorgesteld
+Status: proposed
 
-Een ADR omdat het een regel lichter maakt (A3): R-PROV-04 vroeg voor elke major van Node, pnpm of TypeScript een ADR.
-Wijzigt [0039](0039-stack-provider-neutraal-en-toolchain.md) punten 5, 6 en 7 en de gevolgregel "Een andere major-versie
-van Node, pnpm of TypeScript vraagt een nieuw ADR". Opdracht van de eigenaar (24-11-2026, plan "toolchain bijwerken en
-bijhouden", PR 2). Voorstel van de hoofdsessie; de merge door de eigenaar is het besluit.
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
+An ADR because it makes a rule lighter (A3): R-PROV-04 asked for an ADR for every major of Node, pnpm or TypeScript.
+Changes [0039](0039-stack-provider-neutraal-en-toolchain.md) points 5, 6 and 7 and the consequence line "Another major
+version of Node, pnpm or TypeScript needs a new ADR". Assignment from the owner (24-11-2026, plan "update and keep up the
+toolchain", PR 2). Proposal by the main session; the merge by the owner is the decision.
 
 ## Context
 
-ADR 0039 legde de majors vast als tekst: "Node 26", "pnpm 11", "TypeScript 6.0". Daardoor vroeg elke major een ADR, ook als
-alleen het versienummer veranderde. En elke versie stond op drie plekken: `mise.toml` of `package.json`, ADR 0039 en
-`AGENTS.md`. Die liepen uit elkaar. Bij pnpm 12 (ADR 0110, PR #984) bleek wat een major echt vraagt: de changelog lezen, de volle CI
-plus `gate:slow`, de cloud-setup en `app:init`, de versie overal gelijk, en weten hoe je terugdraait. Dat is een vaste lijst.
-Wat een major aan code of configuratie vraagt, staat in de PR en de review; een ADR voegt daar niets aan toe (eigenaarbesluit
-25-11-2026).
+ADR 0039 recorded the majors as text: "Node 26", "pnpm 11", "TypeScript 6.0". As a result every major asked for an ADR,
+even if only the version number changed. And every version was in three places: `mise.toml` or `package.json`, ADR 0039
+and `AGENTS.md`. Those drifted apart. With pnpm 12 (ADR 0110, PR #984) it became clear what a major really needs:
+reading the changelog, the full CI plus `gate:slow`, the cloud setup and `app:init`, the version the same everywhere,
+and knowing how to roll back. That is a fixed list. What a major needs in code or configuration is in the PR and the
+review; an ADR adds nothing to that (owner decision 25-11-2026).
 
-## Besluit
+## Decision
 
-1. **Beleid: hoogste binnen de vertrouwde major.**
+1. **Policy: highest within the trusted major.**
 
-   | Tool | Regel |
+   | Tool | Rule |
    |---|---|
-   | Node | Nieuwste patch van de huidige LTS-lijn. De volgende major pas als die LTS is. |
-   | pnpm | Nieuwste versie van de huidige major die minstens 7 dagen oud is (`minimumReleaseAge`). |
-   | TypeScript | Nieuwste versie binnen de `peerDependencies` van de gepinde typescript-eslint. |
+   | Node | Newest patch of the current LTS line. The next major only once it is LTS. |
+   | pnpm | Newest version of the current major that is at least 7 days old (`minimumReleaseAge`). |
+   | TypeScript | Newest version within the `peerDependencies` of the pinned typescript-eslint. |
 
-2. **Een major gaat via de majorchecklist** in de PR-beschrijving. De checklist staat op één plek:
-   `.github/pull_request_template.md`, sectie "Majorchecklist".
-3. **Geen ADR voor een toolchain-major**, ook niet als code of configuratie meeverandert; de checklist en de review
-   dekken dat. De algemene ADR-regels van het framework blijven gelden.
-4. **De bron van de versie** is `mise.toml` (Node) en `package.json` (pnpm in `packageManager`, TypeScript). Regels en
-   ADR's noemen geen versie: ADR 0039 punten 5–7 en `AGENTS.md` verwijzen naar die bestanden. Afgeleide pins (de
-   Node-images in de Dockerfile en `compose.yaml`) blijven gelijk aan de bron; checklistpunt 4 en
-   `test/scripts/dockerfile.test.ts` bewaken dat.
-5. Ongewijzigd: geen Corepack, `package.json` is de enige bron voor de pnpm-versie, Renovate verbergt geen major maar opent
-   hem als eigen PR met label `major`, en Postgres 18 pas als alle beoogde providers het bieden. Een Postgres-major valt
-   niet onder de checklist en vraagt nog een ADR ([0042](0042-database-en-datapad.md)).
+2. **A major goes via the major checklist** in the PR description. The checklist is in one place:
+   `.github/pull_request_template.md`, section "Majorchecklist".
+3. **No ADR for a toolchain major**, not even if code or configuration changes along with it; the checklist and the
+   review cover that. The general ADR rules of the framework still apply.
+4. **The source of the version** is `mise.toml` (Node) and `package.json` (pnpm in `packageManager`, TypeScript). Rules
+   and ADRs name no version: ADR 0039 points 5–7 and `AGENTS.md` refer to those files. Derived pins (the Node images in
+   the Dockerfile and `compose.yaml`) stay equal to the source; checklist item 4 and `test/scripts/dockerfile.test.ts`
+   guard that.
+5. Unchanged: no Corepack, `package.json` is the only source for the pnpm version, Renovate hides no major but opens it
+   as its own PR with label `major`, and Postgres 18 only once all intended providers offer it. A Postgres major does not
+   fall under the checklist and still needs an ADR ([0042](0042-database-en-datapad.md)).
 
-## Alternatieven
+## Alternatives
 
-- **Een ADR per major houden:** veel tekst voor een versienummer, en drie plekken die uit elkaar lopen.
-- **De checklist in de skill `opleveren`:** die leest alleen Claude Code; het PR-sjabloon ziet elke runtime en de eigenaar.
-- **Geen checklist, alleen CI:** CI dekt de cloud-setup en de changelog niet.
+- **Keep an ADR per major:** a lot of text for a version number, and three places that drift apart.
+- **The checklist in the skill `opleveren`:** only Claude Code reads it; every runtime and the owner see the PR template.
+- **No checklist, only CI:** CI does not cover the cloud setup and the changelog.
 
-## Gevolgen
+## Consequences
 
-- `docs/framework.md` R-PROV-04 krijgt de nieuwe tekst en verwijst naar de checklist.
-- `AGENTS.md` noemt geen versies meer.
-- In `renovate.json` verwijzen de beschrijvingen naar de checklist in plaats van "mergen pas na een ADR".
-- Wat de checklist niet afdwingt (punt 2) is een afspraak. Achterstand en een klaarstaande volgende major bewaakt
+- `docs/framework.md` R-PROV-04 gets the new text and refers to the checklist.
+- `AGENTS.md` no longer names versions.
+- In `renovate.json` the descriptions refer to the checklist instead of "mergen pas na een ADR".
+- What the checklist does not enforce (point 2) is a convention. Backlog and a ready next major are guarded by
   `pnpm check:toolchain` (plan PR 4).
-- Klaar als: R-PROV-04, ADR 0039 (via deze ADR) en `AGENTS.md` geen vaste versie meer noemen en de checklist op één plek
-  staat.
+- Done when: R-PROV-04, ADR 0039 (via this ADR) and `AGENTS.md` no longer name a fixed version and the checklist is in
+  one place.
