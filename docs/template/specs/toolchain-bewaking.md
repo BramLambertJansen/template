@@ -31,6 +31,19 @@ Bewaking en `.github/**` zijn kritiek werk (R-WORK-05). Spec, code en tests gaan
 | `pnpm check:toolchain` (lokaal, iedere rol) | leest dezelfde bronnen en print de meldingen | schrijven: zonder `--issue` alleen `GET` |
 | eigenaar | krijgt een notificatie bij een nieuw issue of een nieuwe comment; werkt de pin bij, repareert de Renovate-PR of start een major via de majorchecklist | — |
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de check houdt zijn staat in één GitHub-issue.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode; `pnpm check:toolchain` meldt via uitvoer en exitcode.
+
+## Koppeling
+
+n.v.t. — geen koppeling van de app; de workflow leest de npm-registry en de Node-releases en schrijft één issue met
+het token van de workflow, als railwerk (zie Rollen en wie wat ziet).
+
 ## Kopieer de vorm van
 
 Geen resource uit `docs/gouden-pad.md`. Railwerk volgt bestaande vormen:

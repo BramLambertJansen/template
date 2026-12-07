@@ -58,10 +58,11 @@ n.v.t. — geen UI. Letterlijke teksten (`<…>` wordt ingevuld):
   Eén module `test/setup/vermogen.ts` kent één vermogen, `kooi`: afwezig alleen bij `start-niet`; bij `schermt-niet-af` is het
   aanwezig en falen de tests. Geen variabele, omgevingsnaam of optie schakelt overslaan rechtstreeks; de proef meet de omgeving.
   De proef draait één keer per vitest-run als globale setup van de projecten `unit` en `web` (niet `int`), ná
-  `test/setup/tmp-root.ts`, en geeft de uitslag door via `provide`/`inject`.
+  `test/setup/tmp-root.ts`, en geeft de uitslag door via `provide`/`inject`. Toets: `test/scripts/kooi-soort.test.ts`
 - **tests-naar-vermogen/AC-2** — Dicht vallen in de setup: gooit de proef zelf een uitzondering, dan faalt de run met die fout
   (geen overslaan). De helper `vermogen('kooi')` geeft `{ ontbreekt, melding }`; levert `inject` niets op (een project zonder
   deze globale setup), dan gooit `vermogen()` een fout met de projectnaam, nooit `ontbreekt: true`.
+  Toets: `test/setup/vermogen.test.ts`
 - **tests-naar-vermogen/AC-3** — Een testbestand zet de voorwaarde in één van drie vormen, met waarden alleen uit
   `vermogen('kooi')`: (a) één zichtbare `ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)` in een `beforeEach` van
   het kleinste bestaande `describe`-blok of in de test zelf; (b) bij een top-level `test.each`, waarvan de callback geen
@@ -71,6 +72,7 @@ n.v.t. — geen UI. Letterlijke teksten (`<…>` wordt ingevuld):
   De voorwaarde staat altijd in het testbestand zelf en de teller in `rails/hooks/lib/testteller.mjs` ziet haar als skip
   (`.skip(` met een aanroep op elke ontvanger, en `skipIf`); een skip in een gedeelde helper onder `test/setup/` is verboden
   (ADR 0088, Alternatieven). De reporter (AC-6) telt de overgeslagen tests van alle drie vormen.
+  Toets: `test/rails/kooi-voorwaarde.test.ts`
 - **tests-naar-vermogen/AC-4** — De voorwaarde `kooi` komt in tien bestanden (vijf daarvan vervallen): `test/hooks/rolhek-padcorpus.test.ts` (vervallen),
   `test/hooks/rolhek-effect.test.ts` (vervallen), `test/hooks/rolhek-effect-hoofdsessie.test.ts` (vervallen),
   `test/hooks/rolhek-specarchief-effect.test.ts` (vervallen),
@@ -81,9 +83,10 @@ n.v.t. — geen UI. Letterlijke teksten (`<…>` wordt ingevuld):
   `test/scripts/cloud-setup.test.ts` en in de kooi/AC-3-test "zonder bubblewrap" krijgt het kindproces `TMPDIR: tmpdir()` mee,
   zonder voorwaarde. Geen assertie, testnaam of aantal testgevallen verandert. De PR noemt per bestand het aantal overgeslagen
   tests in de sandbox naast het aantal dat nu faalt; meer overgeslagen dan faalt heeft een reden per bestand.
+  Toets: `test/rails/kooi-voorwaarde.test.ts`
 - **tests-naar-vermogen/AC-5** — In de sandbox van Claude Code (zonder `GITHUB_ACTIONS` en `CI`) eindigt `pnpm test:unit` met
   exitcode 0, slagen `cloud-setup.test.ts` en de test "zonder bubblewrap", en drukt de run precies één regel `⚠ overgeslagen: …`
-  af.
+  af. Toets: `test/rails/vermogen-reporter.test.ts`
 - **tests-naar-vermogen/AC-6** — CI is `GITHUB_ACTIONS` of `CI` met een niet-lege waarde anders dan `false` of `0`. Een reporter in
   `test/setup/` (in `vitest.config.ts` naast de standaardreporter) telt na elke run de overgeslagen en `todo`-tests, alleen
   in de projecten `unit` en `web` (net als de globale setup in AC-1; `int` telt niet mee); in CI met minstens één zo'n test is
@@ -92,8 +95,8 @@ n.v.t. — geen UI. Letterlijke teksten (`<…>` wordt ingevuld):
   regel `✗ overgeslagen in CI:` bevat. De bouw bevestigt dat elke CI-aanroep van `test:unit` via `gate-fast.mjs` loopt, ook die
   van `pnpm check:new-resource --deel`; loopt een aanroep er niet via, dan dekt de terugval ook dat pad. Buiten CI drukt de
   reporter bij minstens één zo'n test één `⚠ overgeslagen`-regel af: met de reden uit de setup als `kooi` ontbreekt, zonder het
-  deel "want de kooi kan hier niet starten (…)" als `kooi` aanwezig is.
-- **tests-naar-vermogen/AC-7** — In CI met een ontbrekende kooi faalt de globale setup met de CI-melding en draait geen test.
+  deel "want de kooi kan hier niet starten (…)" als `kooi` aanwezig is. Toets: `test/setup/vermogen.test.ts`
+- **tests-naar-vermogen/AC-7** — In CI met een ontbrekende kooi faalt de globale setup met de CI-melding en draait geen test. Toets: `test/setup/vermogen.test.ts`
 - **tests-naar-vermogen/AC-8** — Changed by spec schaduwmodus (AC-21): under every green gate, `gate:fast` shows the output
   lines that start with `⚠` and a space, or with `schaduw: `, before the list; a green gate without such lines shows nothing
   extra. Was: only the lines that start with `⚠` and a space. Toets: `test/rails/gate-fast-waarschuwing.test.ts`

@@ -17,6 +17,18 @@ namespace: zonder-prompt
 - **Reviewer:** hoeft zo'n claim niet meer met de hand tegen `allow` te leggen; wat Buiten scope staat, toetst hij nog zelf.
 - **Eigenaar:** niets nieuws te doen.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de check leest documenten en `.claude/settings.json`.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode; `check-docs` meldt met een sleutel (zie Hergebruik en UX).
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/check-docs.mjs` — `docsViolations` voegt per deelcheck een lijst `{ key, message }` toe; `CODESPAN` en `HEK`
@@ -82,6 +94,11 @@ Zonder getrackt `.claude/settings.json` geeft de check niets; onleesbare JSON ge
 |---|---|---|
 | Claim met wildcard tegen een smallere deny (`gh api *` tegen `gh api *merge*`) | Letterlijke toets: geen melding | — |
 | "zonder prompt" in een codespan | Telt niet | — |
+
+## Raakt ook
+
+n.v.t. — het enige geraakte bestaande bestand is `scripts/kit/check-docs.mjs` (`docsViolations` roept de nieuwe
+check aan), beschreven onder Hergebruik en UX; `.claude/settings.json` wordt alleen gelezen.
 
 ## Buiten scope
 

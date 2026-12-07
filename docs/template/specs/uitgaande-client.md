@@ -113,6 +113,12 @@ antwoord zonder body (HEAD, 204) telt de `Content-Length` niet.
 **Foutcodes:** `coreErrorCodes` (`src/core/shared/errors.ts`), `ErrorStatus` en `STATUS` (`src/core/api/errors.ts`), teksten in
 `src/core/web/copy/errors.ts`. Een onbekende app-code blijft 409, een niet-geregistreerde code `INTERNAL_ERROR`.
 
+## Koppeling
+
+n.v.t. — deze spec bouwt het generieke mechanisme voor uitgaande aanroepen, geen koppeling met een specifieke
+externe dienst; elke koppeling die de client gebruikt, krijgt deze sectie in haar eigen spec (spec
+[koppelingsregister](koppelingsregister.md)). Getest tegen een lokale nep-partner.
+
 ## Kopieer de vorm van
 
 - `src/core/api/obs/request-log.ts` — logtype en standaardschrijver.
@@ -135,41 +141,48 @@ in `coreErrorTexts`, letterlijk:
 Tegen de nep-partner; "geen aanroep" betekent dat zijn teller 0 blijft.
 
 - **uitgaande-client/AC-1** — Gegeven een GET met `timeoutMs` 300, `maxAttempts` 1 en 2 s vertraging, dan `UPSTREAM_TIMEOUT` na ten
-  minste 300 en binnen 1000 ms, na 1 aanroep.
+  minste 300 en binnen 1000 ms, na 1 aanroep. Toets: `test/outbound/timing.int.test.ts`
 - **uitgaande-client/AC-2** — Gegeven elke 503 met `delayMs` 900, `timeoutMs` 1000, `budgetMs` 1500 en `maxAttempts` 3, dan hooguit 2
   aanroepen, klaar binnen 1800 ms, met `UPSTREAM_TIMEOUT` (de tweede poging krijgt hooguit 600 ms en breekt op haar signaal af).
+  Toets: `test/outbound/timing.int.test.ts`
 - **uitgaande-client/AC-3** — Gegeven een POST zonder sleutel, dan 1 aanroep bij een 503 en bij een verbroken verbinding, beide
-  `UPSTREAM_UNAVAILABLE`.
+  `UPSTREAM_UNAVAILABLE`. Toets: `src/core/api/outbound/index.test.ts`
 - **uitgaande-client/AC-4** — Gegeven een POST met sleutel, eerst 503 (en apart: eerst een time-out) en dan 201, dan slaagt hij na 2
-  aanroepen met dezelfde `Idempotency-Key`.
+  aanroepen met dezelfde `Idempotency-Key`. Toets: `src/core/api/outbound/index.test.ts`
 - **uitgaande-client/AC-5** — Gegeven een GET, eerst 429 met `Retry-After: 1`, dan 200, dan slaagt hij en start de tweede aanroep ten
   minste 1000 ms na het eerste antwoord; met een HTTP-datum 2 s vooruit ook ten minste 1000 ms; met `Retry-After: soon` geldt de backoff.
+  Toets: `test/outbound/timing.int.test.ts`
 - **uitgaande-client/AC-6** — Gegeven 429 met `Retry-After: 30` en budget 8 s, dan `UPSTREAM_UNAVAILABLE` binnen 500 ms na 1 aanroep,
-  en een spion op `cancel` van de body ziet één aanroep (unit-assertie).
+  en een spion op `cancel` van de body ziet één aanroep (unit-assertie). Toets: `src/core/api/outbound/index.test.ts`
 - **uitgaande-client/AC-7** — Gegeven een GET met 400, 404 of 500, dan 1 aanroep; altijd 503 met `maxAttempts` 3, dan 3 en een spion
   op `cancel` ziet elke ongelezen body afgebroken; eerst een verbroken verbinding en dan 200, dan slaagt hij na 2.
+  Toets: `src/core/api/outbound/index.test.ts`
 - **uitgaande-client/AC-8** — Opstartfouten: gegeven een host buiten `hosts`; `hosts` met `*`, poort of schema; een ongeldige `name`;
   `Host` of `Idempotency-Key` in `headers`; `http:`, `127.0.0.1` of `localhost` met `appEnv` `staging` of `production`; een grens boven
   de harde grens, 0, of `timeoutMs > budgetMs`; dan een `OutboundConfigError`. Met `local` of `test` mogen `http:` en `127.0.0.1`.
-- **uitgaande-client/AC-9** — Gegeven een 302 naar een tweede nep-partner, dan `UPSTREAM_INVALID`; de eerste telt 1, de tweede 0.
+  Toets: `src/core/api/outbound/config.test.ts`
+- **uitgaande-client/AC-9** — Gegeven een 302 naar een tweede nep-partner, dan `UPSTREAM_INVALID`; de eerste telt 1, de tweede 0. Toets: `src/core/api/outbound/index.test.ts`
 - **uitgaande-client/AC-10** — Gegeven parameter `a/b?c`, dan ziet de nep-partner `/items/a%2Fb%3Fc`. Gegeven `..`, een sjabloon met
   `?`, `#`, `//` of een volledige URL, een ontbrekende of extra parameter, een body bij GET of een sleutel met een spatie, dan een
   `OutboundUsageError` zonder aanroep, waarvan de melding de parameterwaarde niet bevat.
+  Toets: `src/core/api/outbound/usage.test.ts`
 - **uitgaande-client/AC-11** — Gegeven een 200 die niet bij het schema past of geen JSON is, dan `UPSTREAM_INVALID`; een 204 of lege
   200 geeft het schema `undefined`. Een route van `createApp` die die fout teruggeeft, antwoordt 502 met precies `{ code, requestId }`,
-  zonder `partner-geheim` uit de partnerbody.
+  zonder `partner-geheim` uit de partnerbody. Toets: `src/core/api/outbound/index.test.ts`
 - **uitgaande-client/AC-12** — Gegeven een 404 zonder `expect`, dan `UPSTREAM_INVALID`; met `expect: [404]` `{ ok: false, status: 404 }`
   en een spion op `cancel` ziet de body afgebroken; met `expect: [429]` of `[500]` een `OutboundUsageError` zonder aanroep.
-- **uitgaande-client/AC-13** — Gegeven een antwoord boven `maxResponseBytes`, met en zonder `Content-Length`, dan `UPSTREAM_INVALID`.
+  Toets: `src/core/api/outbound/index.test.ts`
+- **uitgaande-client/AC-13** — Gegeven een antwoord boven `maxResponseBytes`, met en zonder `Content-Length`, dan `UPSTREAM_INVALID`. Toets: `src/core/api/outbound/index.test.ts`
 - **uitgaande-client/AC-14** — Gegeven query `token=q-geheim`, header `Authorization: Bearer h-geheim`, body met `b-geheim` en parameter
   `p-geheim`, dan heeft elke logregel precies de velden uit deze spec, `path` `/items/:id`, en nergens `geheim`; een gooiende
-  logschrijver laat de aanroep slagen.
+  logschrijver laat de aanroep slagen. Toets: `src/core/api/outbound/log.test.ts`
 - **uitgaande-client/AC-15** — Gegeven een echte `withUser` zonder `guardWithUser`: een route van `createApp` waarvan de handler
   of een `afterCommit`-effect de client aanroept, geeft 500 `INTERNAL_ERROR`, en een `void client.call()` in een handler geeft een
   afgewezen belofte met `OutboundForbiddenError`. Met `guardWithUser` geeft ook een `withUser` buiten een route die afgewezen belofte.
   Telkens geen aanroep. Een `afterRollback`-cleanup en dezelfde client buiten `withUser` slagen.
+  Toets: `test/outbound/route-guard.int.test.ts`
 - **uitgaande-client/AC-16** — `statusFor` geeft 502, 503 en 504 volgens de tabel, `coreErrorTexts` de teksten hierboven;
-  `statusFor('LAST_ADMIN')` blijft 409.
+  `statusFor('LAST_ADMIN')` blijft 409. Toets: `src/core/api/errors.test.ts`
 
 ## Randgevallen
 

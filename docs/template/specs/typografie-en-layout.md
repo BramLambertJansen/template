@@ -81,38 +81,42 @@ Unit- en componenttests naast de code (`*.test.tsx`), met het AC-id in de testna
 
 - **typografie-en-layout/AC-1** — Gegeven `Text` zonder props, dan rendert het een `p` met `text-base`, `text-foreground`
   en `font-normal`. Met `as="span"` en `as="div"` rendert het precies dat element (geen `p`).
+  Toets: `src/core/web/ui/text.test.tsx`
 - **typografie-en-layout/AC-2** — Gegeven `Text`, dan levert elke variant precies haar klasse: `size="sm"` → `text-sm`
   (en geen `text-base`), `tone="muted"` → `text-muted-foreground` (en geen `text-foreground`), `weight="medium"` →
-  `font-medium` (en geen `font-normal`).
+  `font-medium` (en geen `font-normal`). Toets: `src/core/web/ui/text.test.tsx`
 - **typografie-en-layout/AC-3** — Gegeven `Text` met `aria-live="polite"`, `id` en `className`, dan staan `aria-live` en
   `id` op het gerenderde element en is `className` toegevoegd naast de receptklassen.
+  Toets: `src/core/web/ui/text.test.tsx`
 - **typografie-en-layout/AC-4** — Gegeven `Heading` met `level` 2, 3 en 4, dan rendert het respectievelijk `h2`, `h3`, `h4`
   (rol `heading` met `level` 2/3/4), met `text-xl`/`text-lg`/`text-base` en steeds `font-semibold`; een opgegeven `id`
   staat op het kopelement. `level={1}` en een ontbrekend `level` zijn een typefout (`pnpm typecheck`; een
-  `// @ts-expect-error`-regel in de test bewijst dat).
+  `// @ts-expect-error`-regel in de test bewijst dat). Toets: `src/core/web/ui/heading.test.tsx`
 - **typografie-en-layout/AC-5** — Gegeven `Stack` zonder props, dan rendert het een `div` met `flex flex-col gap-4`; elke
   `gap` (xs, sm, md, lg, xl) geeft `gap-1`/`gap-2`/`gap-4`/`gap-6`/`gap-8`; `as="section"`, `"ul"` en `"ol"` renderen dat
-  element; native props (bv. `aria-label`) gaan door.
+  element; native props (bv. `aria-label`) gaan door. Toets: `src/core/web/ui/stack.test.tsx`
 - **typografie-en-layout/AC-6** — Gegeven `Inline` zonder props, dan rendert het een `div` met `flex flex-row flex-wrap
   gap-2 items-center justify-start`; elke `gap`, `align` (start, center, baseline) en `justify` (start, between, end)
-  geeft de klasse uit de ontwerptabel en niet die van de standaard.
+  geeft de klasse uit de ontwerptabel en niet die van de standaard. Toets: `src/core/web/ui/inline.test.tsx`
 - **typografie-en-layout/AC-7** — Gegeven `Section title="Dialog"`, dan is er een `h2` met tekst "Dialog" en klassen
   `text-xl font-semibold`, is de region op naam "Dialog" vindbaar en verwijst `aria-labelledby` naar het `id` van die
   `h2`; met `landmark={false}` ontbreekt `aria-labelledby` (zoals nu). De bestaande `section.test.tsx` blijft ongewijzigd groen.
+  Toets: `src/web/ui/section-heading.test.tsx`
 - **typografie-en-layout/AC-8** — Gegeven de sessietabel met een huidige sessie, dan toont de rij de apparaatnaam en
   "Dit apparaat" als afzonderlijke tekst, en bevat de JSX van `sessions-section.tsx` geen `font-*`, `text-*` of `ml-*`
   klasse meer; de bestaande tests op "Dit apparaat" (`account-deel2.test.tsx`, `e2e/eigen-account-deel2.spec.ts`)
-  blijven ongewijzigd groen.
+  blijven ongewijzigd groen. Toets: `src/web/features/account/sessions-typografie.test.tsx`
 - **typografie-en-layout/AC-9** — Gegeven de accountlijst met resultaten, dan heeft de statusregel nog steeds
   `aria-live="polite"` en de tekst "Bezig met laden…" of "N accounts getoond." (met " Er zijn er meer." bij een volgende
   pagina), en staat er in `accounts-page.tsx` geen `text-sm` of `text-muted-foreground` meer.
+  Toets: `src/web/features/accounts/accounts-status-line.test.tsx`
 - **typografie-en-layout/AC-10** — `Text`, `Heading`, `Stack` en `Inline` staan in `src/web/ui/index.ts`, hebben elk een
   bereikbaar voorbeeld op `/design-system` met elke eindige stringvariant, en `pnpm check:catalogus` is groen. `Heading`
   toont alle drie niveaus (numerieke variant; niet door de catalogus afgedwongen, wel door de componentindex-test of een
-  voorbeeldtest).
+  voorbeeldtest). Toets: `src/web/features/design-system/typografie-examples.test.tsx`
 - **typografie-en-layout/AC-11** — `pnpm ui:check` (axe op `/design-system`, licht en donker) is groen met de nieuwe
   voorbeelden. `test/ui/contrast.test.ts` dekt `--muted-foreground` op `--background` en op `--card` al; er komt geen
-  nieuwe contrastrij, omdat `Text` geen nieuw kleurpaar introduceert.
+  nieuwe contrastrij, omdat `Text` geen nieuw kleurpaar introduceert. Toets: `e2e/typografie-en-layout.spec.ts`
 
 ## Hergebruik en UX
 
@@ -145,6 +149,10 @@ Unit- en componenttests naast de code (`*.test.tsx`), met het AC-id in de testna
   `pnpm check:docs-drift` (docs in dezelfde PR).
 - Niet geraakt: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permissietests —
   geen tabel, route of permissie.
+
+## Datawijzigingen (met grants)
+
+N.v.t. — geen tabel of migratie; alleen kitcomponenten, twee bestaande schermen en de catalogus.
 
 ## Open vragen
 

@@ -92,6 +92,10 @@ N.v.t. — bestaande componenten en schermen, geen nieuwe API, permissie of fout
   pad, eigenaarbesluit.
 - Busy-idioom en het keuzepatroon voor lijsten (WP15, B6).
 
+## Datawijzigingen (met grants)
+
+N.v.t. — geen tabel of migratie; alleen bestaande componenten en schermen.
+
 ## Open vragen
 
 Geen — de eigenaar heeft WP14 als functionele UI opgedragen (R-WORK-18). De merge beoordeelt dit voorstel.

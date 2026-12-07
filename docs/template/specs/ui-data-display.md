@@ -25,6 +25,15 @@ N.v.t. — geen opslag, migratie, upload, provider of databasewijziging.
 
 N.v.t. — geen nieuwe route, API, permissie of foutcode. Queries houden AsyncView voor laden/fout/leeg.
 
+## Koppeling
+
+N.v.t. — geen externe dienst; de componenten en voorbeelden gebruiken alleen lokale data.
+
+## Kopieer de vorm van
+
+N.v.t. — presentatiecomponenten zonder resource, route of formulierpad van accountbeheer uit `docs/gouden-pad.md`;
+de basis is de bestaande kit onder Hergebruik en UX.
+
 ## Hergebruik en UX
 
 Bestaande Table-primitieven, Button, Checkbox, Combobox, Select, Input, Field, EmptyState, Dialog, ListToolbar en tokens
@@ -126,25 +135,29 @@ Geen kunstmatige netwerklaag in core; querytoestanden via bestaand AsyncView-pat
 ## Acceptatiecriteria
 
 - **ui-data-display/AC-1** — Publieke componenten/types via app-barrel; bestaande imports/defaultgedrag blijven werken;
-  geen nieuwe dependencies, tokens of gates.
-- **ui-data-display/AC-2** — DataTable heeft native semantiek, stabiele ids, controlled sort/aria-sort; ouder bepaalt rijvolgorde.
+  geen nieuwe dependencies, tokens of gates. Toets: `src/web/ui/data-display-barrel.test.tsx`
+- **ui-data-display/AC-2** — DataTable heeft native semantiek, stabiele ids, controlled sort/aria-sort; ouder bepaalt rijvolgorde. Toets: `e2e/ui-data-display.spec.ts`
 - **ui-data-display/AC-3** — Select-all/indeterminate/behoud andere pagina-id's, onafhankelijke acties, busy en loadMore werken;
   geen dubbele acties of fictieve cursor/totalen, lege cel met juiste colspan.
+  Toets: `src/core/web/ui/data-table.test.tsx`
 - **ui-data-display/AC-4** — Tabs keyboard/handmatige activatie, roving focus, disabled, controlled/default en unieke relaties
-  werken; verborgen inhoud behoudt staat zonder verborgen focus.
+  werken; verborgen inhoud behoudt staat zonder verborgen focus. Toets: `e2e/ui-data-display.spec.ts`
 - **ui-data-display/AC-5** — Gallery heeft responsive semantiek, alt/captions, leeg/fout/src-herstel en Dialogpreview met
-  Escape/focusherstel, ook bij verwijderd item.
+  Escape/focusherstel, ook bij verwijderd item. Toets: `src/core/web/ui/gallery.test.tsx`
 - **ui-data-display/AC-6** — ListToolbar blijft compatibel, ondersteunt Combobox/chips, afzonderlijk/alles wissen met focus;
-  gewiste zoekterm keert niet terug door pending debounce.
+  gewiste zoekterm keert niet terug door pending debounce. Toets: `src/core/web/ui/list-toolbar-filters.test.tsx`
 - **ui-data-display/AC-7** — Vervallen door ADR 0114 (Carousel uit deze tranche). Was: Carousel buttons/direct
   kiezen/swipes respecteren grenzen, verticale scroll en interactieve inhoud; geen autoplay, verborgen focus of foutieve
   positiebroadcasts.
 - **ui-data-display/AC-8** — Meerdere instanties/dynamisch verwijderde items houden geldige ids/focus; dubbel/lege ids assert;
   onbekende controlled waarden veroorzaken geen vervangende keuze of callback.
+  Toets: `src/core/web/ui/tabs-empty-recovery.test.tsx`
 - **ui-data-display/AC-9** — Alle bronindexcomponenten en eindige varianten hebben bereikbare werkende voorbeelden;
   check:catalogus en bestaande index-naar-voorbeeldtest blijven groen zonder uitzonderingen.
+  Toets: `e2e/design-system-coverage.spec.ts`
 - **ui-data-display/AC-10** — Voorbeelden werken op 375/1280 px, touch, licht/donker, CSP, reduced motion en axe zonder
   pagina-overflow; interne scrolling bereikbaar. Gebruiksdocumentatie koppelt AC's aan inhoudelijke tests.
+  Toets: `e2e/ui-data-display.spec.ts`
 
 ## Randgevallen
 
@@ -195,3 +208,7 @@ AC-dekking (ADR 0104).
   preview zonder caption/alt, hoge preview op mobiel en focusherstel na swipe uit interactieve slideinhoud.
   Overige gate:fast-checks; volledige gate:slow inclusief ui:check/snapshot en verplichte CI op juiste SHA.
 - Specstatus alleen via bewijsgebonden helper na voltooiing, niet als inhoudelijke zelfgoedkeuring.
+
+## Open vragen
+
+N.v.t. — geen open vragen; de keuzes staan onder Hergebruik en UX, de Carousel-keuze onder Buiten scope.

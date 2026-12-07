@@ -226,6 +226,10 @@ Gallery-gedrag en `gallery.tsx`; Topbar-markup; avatar-groepen/stapels, statusbo
 van een profielfoto; `srcset`/responsive bronnen, zoom of lightbox voor Image; grafieken, sparklines, skeleton of laadstaat
 in StatTile, een aparte grid-component; nieuwe tokens, copybestanden, dependencies, routes, API of database; roadmapstatus.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; alleen weergavecomponenten met voorbeelden in de catalogus.
+
 ## Open vragen
 
 - **OV-1 ✅ besloten** — Kleur van de trend in StatTile: de richting zegt niet of het goed of slecht is (meer kosten is

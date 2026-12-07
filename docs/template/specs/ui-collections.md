@@ -29,6 +29,15 @@ N.v.t. — geen migratie, opslag, provider, databaseverbinding of datamodelwijzi
 
 N.v.t. — geen nieuwe route, permissie of API-foutcode. Formulierfouten blijven Zod/RHF en bestaande serverfoutkoppeling.
 
+## Koppeling
+
+N.v.t. — geen externe dienst; de componenten en voorbeelden gebruiken alleen lokale data.
+
+## Kopieer de vorm van
+
+N.v.t. — presentatiecomponenten zonder resource, route of formulierpad van accountbeheer uit `docs/gouden-pad.md`;
+de basis is de bestaande kit onder Hergebruik en UX.
+
 ## Hergebruik en UX
 
 De bestaande Button, Input/inputBase, Field, Form/useZodForm, tokens, cn, Dialog en catalogus blijven de basis.
@@ -132,24 +141,34 @@ De bestaande AsyncView-, busy-, toast- en tabelvoorbeelden blijven behouden.
 
 - **ui-collections/AC-1** — Alle nieuwe publieke componenten en hun publieke types zijn via de app-barrel beschikbaar;
   bestaande componenten en importnamen blijven werken. Geen dependency of gate verandert.
+  Toets: `test/ui/barrel.test.ts`
 - **ui-collections/AC-2** — Een Combobox filtert lokale labels volgens de beschreven regels, met gekozen waarde los van
   zoektekst; typen en sluiten veranderen geen formulierwaarde, expliciet kiezen en wissen wel.
+  Toets: `src/core/web/ui/combobox.test.tsx`
 - **ui-collections/AC-3** — Pointer/touch en toetsenbord kiezen dezelfde optionvalue. Disabled opties worden nooit gekozen;
   Enter tijdens IME selecteert niet, Enter bij kiezen submit niet, Escape annuleert en Tab behoudt de vorige keuze.
+  Toets: `src/core/web/ui/combobox.test.tsx`
 - **ui-collections/AC-4** — ARIA-label, popup, actieve/geselecteerde optie en ids zijn correct, ook met twee instanties,
   geen opties/matches en na optionwijziging. Geen dangling active-descendant naar verborgen/verwijderde opties.
+  Toets: `src/core/web/ui/combobox.test.tsx`
 - **ui-collections/AC-5** — FormComboboxField bewaart stringwaarden, touched, ref/foutfocus, reset, hulp/foutkoppeling en
   serverveldfout. Ongeschikte veldtypes falen bij typecheck; een ontbrekende stringdefault wordt niet stil leeg gemaakt.
+  Toets: `src/core/web/ui/form-combobox-field.test.tsx`
 - **ui-collections/AC-6** — Accordion single/multiple, controlled/default, disabled en sluiten werken zoals gespecificeerd;
   verborgen inhoud ontvangt geen Tab-focus en programmatisch sluiten herstelt zo nodig triggerfocus.
+  Toets: `src/core/web/ui/accordion.test.tsx`
 - **ui-collections/AC-7** — List/ListItem en DescriptionList hebben native lijst-/termsemantiek, afzonderlijke acties,
   stabiele keys en bruikbare wrapping zonder geneste interactieve controls.
+  Toets: `src/core/web/ui/collections.test.tsx`
 - **ui-collections/AC-8** — Alle onderdelen hebben echte, bedienbare catalogusvoorbeelden en een werkende voorbeeldknop
   vanuit de bronindex. Check:catalogus blijft zonder uitzonderingen groen, met alle nieuwe eindige varianten.
+  Toets: `e2e/ui-collections.spec.ts`
 - **ui-collections/AC-9** — De voorbeelden werken op 375/1280 px, in licht/donker, met CSP, axe, reduced motion en
   zonder horizontale pagina-overflow; Combobox werkt ook binnen bestaande Dialog met correcte Escape/focus.
+  Toets: `e2e/ui-collections.spec.ts`
 - **ui-collections/AC-10** — Alle nieuwe voorbeelden gebruiken uitsluitend lokale data; geen nieuwe API-aanroep,
   queryconventie, rol of accountmutatie. Documentatie bevat gebruik en een AC-naar-testoverzicht.
+  Toets: `e2e/ui-collections.spec.ts`
 
 ## Randgevallen
 
@@ -196,3 +215,7 @@ Geen herimplementatie van bestaande Select, DropdownMenu, Dialog, Form of foutaf
   axe licht/donker, CSP, reduced motion en overflow. De index-naar-voorbeeldtest moet nieuwe componenten meenemen.
 - Bestaande format, lint, types, ratchet/check-docs, check:catalogus en overige gate:fast-checks; volledige gate:slow en
   verplichte CI op de juiste SHA. Geen bestaande test wijzigen zonder veranderde eis en expliciete reden in de bouw-PR.
+
+## Open vragen
+
+N.v.t. — geen open vragen; de keuzes staan onder Hergebruik en UX, de merge door de eigenaar is het besluit.

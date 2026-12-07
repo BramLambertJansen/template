@@ -20,6 +20,18 @@ zijn levende acceptatiecriteria naar een levende spec zijn verhuisd, en `check-d
 - **Eigenaar:** de merge is het besluit; beide PR's raken beschermde paden (`rails/hooks/`, `scripts/kit/`,
   `docs/framework.md`, ADR's, tests), dus de eigenaar voegt samen.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de spec raakt documenten, `check-docs` en het rolhek.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode; `check-docs` meldt met een sleutel (zie Hergebruik en UX).
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `scripts/kit/check-docs.mjs` — `statusViolations` (een melding per document met sleutel `docs:<pad>:<soort>`)
@@ -134,14 +146,16 @@ spec blijft `goedgekeurd` tot PR 2 en gaat daar naar `gebouwd`.
   doel-id als AC-regel (`- **<doel-id>**`) in zijn doelspec, bevat elk testbestand uit de derde kolom het doel-id van zijn rij
   als heel woord (de verwachtingen ongewijzigd), en geeft `git grep -n -e 'rolhek-vooraf-krimp/AC' -e 'rolhek-effect/AC' -e
   'agent-merge-niet-kritiek/AC' -e 'spec-en-bouw/AC' -- test rails scripts ':!test/docs/vervallen-documenten-weg.test.ts'`
-  niets.
+  niets. Toets: `test/docs/vervallen-documenten-weg.test.ts`
 - **vervallen-documenten-weg/AC-2** — Status (PR 1). `rolhek-vooraf` en `sandbox-plaatshouders` hebben `status: gebouwd`; in
   `agent-samenvoegen` en `gebouwd-zonder-nummer` staat geen AC-regel met `(nog niet gebouwd)` direct achter het id; `docsViolations` op de repo
   geeft geen sleutel `docs:ac:` voor een van die vier specs, en `.kit/baseline.json` heeft er geen.
+  Toets: `test/docs/vervallen-documenten-weg.test.ts`
 - **vervallen-documenten-weg/AC-3** — Verwijderen (PR 1). `docs/template/specs/` adr-herzien-markering, agent-merge-bytegrens,
   agent-merge-niet-kritiek, agent-token, document-status-lokaal, rolhek-effect, rolhek-vooraf-krimp, spec-en-bouw-in-een-pr en
   specplicht (elk `.md`), en `docs/template/adr/0066-schrijfgrens-op-effect.md`, bestaan niet; `git grep -n -i -e
   '^status: vervallen' -e '^status: vervangen door' -- docs/template` geeft niets.
+  Toets: `test/docs/vervallen-documenten-weg.test.ts`
 - **vervallen-documenten-weg/AC-4** — Verwijzingen (PR 1). Buiten `docs/template-changelog.md` (historie),
   `docs/template/specs/vervallen-documenten-weg.md` en `test/docs/vervallen-documenten-weg.test.ts`:
   - (a) `git grep -n` met per verwijderde spec `-e 'specs/<naam>.md'` (de negen namen uit AC-3), per namespace
@@ -152,6 +166,7 @@ spec blijft `goedgekeurd` tot PR 2 en gaat daar naar `gebouwd`.
     niet gevolgd door een letter, cijfer of `-`) staat alleen nog in historie: op een regel die met `Herzien:` begint (ook
     de vervolgregels van zo'n regel), in `docs/template-changelog.md` of in deze spec.
   - (c) `check-docs` geeft geen sleutel `link` naar een verwijderd bestand (via AC-7).
+  Toets: `test/docs/vervallen-documenten-weg.test.ts`
 
   Per groep, letterlijk naar de vorm uit Werking:
   - ADR's: in de kop ("Wijzigt", "Uitwerking:") de opvolger met link en doel-id, of de verwijzing weg (0062, 0069, 0071,
@@ -183,15 +198,18 @@ spec blijft `goedgekeurd` tot PR 2 en gaat daar naar `gebouwd`.
 - **vervallen-documenten-weg/AC-5** — Meldingen (PR 1). De test die in de `ask`-melding `AC-3` eist
   (`test/hooks/rolhek-gh-allowlist.test.ts:752-756`) slaagt met ongewijzigde verwachtingen tegen de nieuwe meldingen van
   `zelfladend.mjs`, en `rails/hooks/lib/zelfladend.mjs` bevat precies zes keer `(spec rolhek-vooraf AC-3)`.
+  Toets: `test/docs/vervallen-documenten-weg.test.ts`
 - **vervallen-documenten-weg/AC-6** — Check (PR 2). Gegeven een document in `docs/template/specs/` met `status: vervallen`, of
   in `docs/template/adr/` met `Status: vervallen` of `Status: vervangen door NNNN`, wanneer `check-docs` draait, dan meldt het
   `docs:<pad>:vervallen-in-template` met de tekst uit Hergebruik en UX. Geen melding voor `voorstel`, `goedgekeurd` en
   `gebouwd` (specs), `voorgesteld` en `geaccepteerd` (ADR's), en voor elke status in `docs/specs/` en `docs/adr/`. Fixtures in
   `test/rails/adr-per-map.test.ts`: per verboden status in elke templatemap één rood geval (faalt op de huidige code), per
   toegestane status een groen geval, en `vervallen` in `docs/specs/` en `docs/adr/` groen.
+  Toets: `test/rails/adr-per-map.test.ts`
 - **vervallen-documenten-weg/AC-7** — Groen (PR 1 en PR 2). `docsViolations` op de repo geeft geen sleutel buiten
   `.kit/baseline.json`, en geen baselinesleutel bevat `specs/<naam>.md` van een verwijderde spec, `0066-schrijfgrens` of
   `docs:ac:<naam>:` van een verwijderde spec; `pnpm ratchet`, `pnpm lint`, `pnpm typecheck` en `pnpm test:unit` zijn groen.
+  Toets: `test/docs/vervallen-documenten-weg.test.ts`
 
 ## Randgevallen
 

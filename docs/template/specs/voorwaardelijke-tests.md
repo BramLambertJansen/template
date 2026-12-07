@@ -29,6 +29,10 @@ n.v.t. — geen database.
 
 n.v.t. — geen routes.
 
+## Koppeling
+
+n.v.t. — geen externe dienst; de teller leest alleen testbestanden in de repo.
+
 ## Kopieer de vorm van
 
 - `rails/hooks/lib/testteller.mjs` — de bestaande lexer en ketenpass; de nieuwe telling is een extra pass over dezelfde tokens
@@ -50,24 +54,24 @@ n.v.t. — geen UI. Bestaande meldingen blijven: het rolhek geeft `een test skip
   of `throw` staat in dezelfde of een omsluitende functie, zolang die `return`/`throw` niet in een geneste functie zit die al
   gesloten is. Een functiegrens is elke `{` die niet volgt op een van de controlevormen uit (a), op `try`, `finally` of een
   lus; zo is ook `function f(): number { return 1 }` een eigen functie. De pass gebruikt `haakjesParen` en terugkijken op de
-  tokens, niet alleen `naControle` (dat kent `switch` en `catch` niet).
+  tokens, niet alleen `naControle` (dat kent `switch` en `catch` niet). Toets: `test/hooks/testteller.test.ts`
 - **voorwaardelijke-tests/AC-2** — `test`, `it`, `describe` of `suite` als waarde telt als één `voorwaardelijk` per plek:
   niet gevolgd door `.`, `(`, `<…>(` of een getagde template, en niet na `.` (eigenschap). Uitgesloten, elk met een eigen test:
   een naam direct na `const`, `let`, `var`, `function`, `typeof`, `export`, `import`, `as`, `of`, `in` of in een
   importlijst; een naam gevolgd door `=>` of `=` (niet `==`/`===`); een naam gevolgd door `:` als het token ervóór `(`, `,` of `{`
   is (parameterannotatie of objectsleutel; na `?` telt hij wel); en een naam binnen de parameterlijst van een arrow-functie
   (`(it) => it.id`). Zo valt `const t = ok ? test : test.skip` en `[test, it].forEach(…)` eronder, maar
-  `for (const test of rows)` en `export const test = base.extend(…)` niet.
+  `for (const test of rows)` en `export const test = base.extend(…)` niet. Toets: `test/hooks/testteller.test.ts`
 - **voorwaardelijke-tests/AC-3** — `testChangeRisk(before, after, file)` geeft `'skip'` als `voorwaardelijk` in `after`
   groter is dan in `before`, met dezelfde voorrang als nu: eerst skips, dan voorwaardelijk, dan `removed`. Alleen een stijging
   telt, en alleen als `before` al minstens één geval had (`cases > 0`): bestaande voorwaardelijke tests blijven ongemoeid
   zolang hun aantal niet stijgt, en een nieuw testbestand (`before` leeg, zoals `functional-ui-status.mjs` een toegevoegde
-  UI-test toetst) valt er nooit onder.
+  UI-test toetst) valt er nooit onder. Toets: `test/hooks/testteller.test.ts`
 - **voorwaardelijke-tests/AC-4** — Een `if` die alleen binnen een testlichaam staat (`test('a', () => { if (x) expect(…) })`)
   registreert geen test en verandert niets. Een `describe` of `test` binnen een voorwaardelijk blok telt elk geval erbinnen
-  als voorwaardelijk, ook als de binnenste aanroepen zelf onvoorwaardelijk zijn.
+  als voorwaardelijk, ook als de binnenste aanroepen zelf onvoorwaardelijk zijn. Toets: `test/hooks/testteller.test.ts`
 - **voorwaardelijke-tests/AC-5** — Niet-scriptbestanden (pgTAP) behouden de bestaande heuristiek (`SQL_SKIP`/`SQL_CASES`);
-  `voorwaardelijk` is daar 0.
+  `voorwaardelijk` is daar 0. Toets: `test/hooks/testteller.test.ts`
 
 ## Randgevallen
 

@@ -85,6 +85,11 @@ naar `/uitnodiging`), met is het herstel.
 **Grenzen** in `src/core/shared/limits.ts`: `PASSWORD_RESET_TTL_SECONDS = 3600`, `PASSWORD_RESET_MAX_PER_HOUR = 3` (per adres),
 `PASSWORD_RESET_IP_MAX = 10` per `PASSWORD_RESET_IP_WINDOW_SECONDS = 3600` (OV-4). `INVITATION_TTL_SECONDS` blijft 7 dagen.
 
+## Koppeling
+
+n.v.t. — geen nieuwe externe dienst; de mails gaan via de bestaande mailweg (spec [mail-outbox](mail-outbox.md),
+`createSmtpMailer` in `src/core/api/mail/smtp.ts`), ongewijzigd.
+
 ## Kopieer de vorm van
 
 - `src/core/api/auth/options.ts` — `disabledPaths`, `sendResetPassword` en de tokengeldigheid.

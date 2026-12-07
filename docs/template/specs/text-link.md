@@ -61,6 +61,10 @@ N.v.t. — geen API-route, permissie, foutcode, migratie, provider of dependency
   NavLink alleen in de navigatie. Deze regel komt in `docs/ui-kit-basics.md`; een fragment in
   `docs/template-changelog.d/`.
 
+## Datawijzigingen (met grants)
+
+N.v.t. — geen tabel of migratie; alleen een webcomponent.
+
 ## Open vragen
 
 - **OV-1 ✅ besloten** — Nieuwe component of `link`-variant van Button? Besluit eigenaar (B6, 1 december 2026): een

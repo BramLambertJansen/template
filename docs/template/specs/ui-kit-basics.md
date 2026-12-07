@@ -37,6 +37,15 @@ N.v.t. — geen migratie, databaseverbinding, opslag of datamodelwijziging.
 
 N.v.t. — bestaande componentcatalogus uitbreiden; geen API-route, permissie of foutcode toevoegen.
 
+## Koppeling
+
+N.v.t. — geen externe dienst; de controls en voorbeelden gebruiken alleen lokale data.
+
+## Kopieer de vorm van
+
+N.v.t. — presentatiecomponenten zonder resource of route van accountbeheer uit `docs/gouden-pad.md`; de basis is
+de bestaande kit onder Hergebruik en UX.
+
 ## Hergebruik en UX
 
 De bestaande UI-kit, het Form/RHF-pad en de beveiligde catalogus blijven de basis voor deze uitbreiding.
@@ -115,24 +124,33 @@ groepsanker. Afgewezen submit houdt invoer beschikbaar.
 
 - **ui-kit-basics/AC-1** — Bestaande Input-/Select-formulieren behouden waarde, touched-validatie, submitpayload,
   reset en serverveldfoutgedrag; bestaande acceptatietests blijven inhoudelijk ongewijzigd.
+  Toets: `src/core/web/ui/form-controls.test.tsx`
 - **ui-kit-basics/AC-2** — Textarea is gekoppeld aan label/hulp/fout, ondersteunt tekst en reset via FormField
-  en focust correct na een serverveldfout.
+  en focust correct na een serverveldfout. Toets: `src/core/web/ui/form-controls.test.tsx`
 - **ui-kit-basics/AC-3** — Checkbox toggelt met labelklik en toetsenbord; submit/reset gebruiken booleanwaarden,
   een disabled control verandert niet, en schema-/serverfouten volgen de bestaande formulierwerkwijze.
+  Toets: `src/core/web/ui/form-controls.test.tsx`
 - **ui-kit-basics/AC-4** — RadioGroup heeft één geselecteerde optie, passende native toetsenbediening, een
   groepsnaam en foutkoppeling; default/reset en submitwaarde zijn inhoudelijk getest.
+  Toets: `src/core/web/ui/form-controls.test.tsx`
 - **ui-kit-basics/AC-5** — Ongeschikte veldtypen worden niet stil naar een lege string omgezet. Een typecheck
   bewijst het afgesproken string-/booleancontract zonder any, casts of nieuwe wrapperuitzondering.
+  Toets: `src/core/web/ui/form-controls.test.tsx`
 - **ui-kit-basics/AC-6** — StatusBadge toont begrijpelijke tekst in alle afgesproken tonen, in licht/donker met
   bestaande tokens en toepasselijk contrast; appstatussen worden niet in core vastgelegd.
+  Toets: `e2e/ui-kit-basics.spec.ts`
 - **ui-kit-basics/AC-7** — AsyncView behoudt de bestaande lege tekstfallback en kan de afgesproken EmptyState
   renderen. Loading/error/retry blijven op het bestaande pad; de actie volgt de autorisatie van de app.
+  Toets: `src/core/web/ui/empty-state.test.tsx`
 - **ui-kit-basics/AC-8** — Busy Button/menuactie toont de afgesproken naam/toestand, voorkomt dubbele activering
   en heeft aantoonbaar focus-/herstelgedrag. Na een fout kan dezelfde actie opnieuw worden geprobeerd.
+  Toets: `src/core/web/ui/button-busy.test.tsx`
 - **ui-kit-basics/AC-9** — Alle publieke onderdelen zijn via de app-barrel herbruikbaar en alle eigen eindige
   varianten/toepasselijke states hebben bereikbare catalogusvoorbeelden; geen baseline-/catalogusuitzondering.
+  Toets: `test/ui/barrel.test.ts`
 - **ui-kit-basics/AC-10** — De formuliercontrols en samengestelde voorbeelden werken met de echte lokale stack,
   CSP aan, axe zonder uitzonderingen op 375/1280 px en de bestaande licht/donker-dekking.
+  Toets: `e2e/ui-kit-basics.spec.ts`
 
 ## Randgevallen
 
@@ -201,3 +219,7 @@ Branch aangemaakt vanaf `24edbba` op 2026-10-13. Broncode is nog niet gewijzigd.
 door TypeScript-resolutie; de beschikbare Node is 24.15.0 terwijl Node 26 vereist is. Voor implementatie moeten
 inhoudelijke keuzes en het exacte broncodemandaat volgens ADR 0027 op main staan. De reviewoverdracht staat
 nog als afzonderlijk lokaal bestand in de werkmap.
+
+## Open vragen
+
+N.v.t. — geen open vragen; de keuzes staan onder "Vastgelegde keuzes bij het eigenaarakkoord".

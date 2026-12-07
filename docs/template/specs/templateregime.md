@@ -51,12 +51,14 @@ Stap 2 = bouw van ADR 0089 punt 2 en 3 met activering; stap 3 = weghalen van pun
   is `bypass_actors` leeg; de eigenaar gebruikt die optie pas na AC-6. De test is rood bij een ontbrekende of extra check, bij
   een bypass zonder de optie, als de App erin staat en bij een andere `bypass_mode` dan `pull_request`.
   Bewijs na activering: de eigenaar leest de ruleset met `gh api` en zet de uitvoer in de PR.
+  Toets: `test/scripts/github-ruleset-templateregime.test.ts`
 - **templateregime/AC-3** — Stap 2, `CODEOWNERS`: eerst `* @<eigenaar>`, dan elke glob met besluit `agent` zonder eigenaar
   (nu `/src/`, `/docs/` en `/CHANGELOG.md`), dan elke glob met een besluit anders dan `agent`, met `/` vooraan bij een glob zonder `**/`. De padtabel heeft rijen
   met besluit `eigenaar` voor `docs/template/**`, `**/CLAUDE*.md`, `**/AGENTS*.md`, `**/.*`, `**/.*/**`, `**/*.config.*`,
   `**/package.json` en `**/tsconfig*.json`. De test rekent met "laatste passende patroon wint" over alle getrackte paden plus
   `db/migrations/x.sql` (voorbeeld), `docs/template/adr/x.md` en `src/x/CLAUDE.md` (voorbeeld), en is rood als een pad een andere eigenaar krijgt dan
   het besluit in de padtabel. Bij de activering meldt GitHub geen fouten in `CODEOWNERS` (bewijs: eigenaar, in de PR).
+  Toets: `test/rails/codeowners-templateregime.test.ts`
 - **templateregime/AC-4** — Vervallen door ADR 0103 (procesbewijs; de App is weg door ADR 0093). Was: Proef, pad van een code-eigenaar: geleverd op 2026-11-12. PR #695 van de App
   (`scripts/proef-app-beschermd.md` (vervallen)) was geblokkeerd met alle checks groen, mergebaar na goedkeuring van de eigenaar, en weer
   geblokkeerd na een nieuwe commit van de App. Na stap 2 herhaald met de echte `CODEOWNERS` op `docs/template/adr/`.
@@ -71,6 +73,7 @@ Stap 2 = bouw van ADR 0089 punt 2 en 3 met activering; stap 3 = weghalen van pun
   `agent-merge` en `document-status`; `document-status` staat niet meer in `requiredChecks` en de eigenaar werkt de ruleset
   direct na de merge bij; de scripts uit "Raakt ook" zijn weg, en wat ADR 0095 schrapt; `pnpm pr:merge` verliest de inhoudstoets (dit deel is
   vervallen door ADR 0093 punt 3: de padtoets is terug, spec agent-samenvoegen) en houdt head-SHA, groene checks en de modus `merge` uit `.claude/gates.json` tot ADR 0089 punt 9 (de effecttoets is weg, ADR 0091).
+  Toets: `test/scripts/schrap-documentbewaking-templateregime.test.ts`
 
   | Onderdeel | Overgenomen door |
   |---|---|
@@ -84,7 +87,7 @@ Stap 2 = bouw van ADR 0089 punt 2 en 3 met activering; stap 3 = weghalen van pun
 
 - **templateregime/AC-8** — `check-core` bewaakt `src/core` en `docs/template` elk als zone (`coreTree`, `coreBron`,
   `oudereCore`, `commitFout` en meldingen per zone): een app-PR die `docs/template/` buiten een vertrouwde template-merge
-  wijzigt, faalt met de zone in de melding.
+  wijzigt, faalt met de zone in de melding. Toets: `test/rails/check-core-zones.test.ts`
 - **templateregime/AC-9** — `check-docs` toetst in `docs/adr/`, `docs/specs/`, `docs/template/adr/` en `docs/template/specs/`:
   links, statuswoorden, unieke nummers per map, kopnummer gelijk aan bestandsnummer, AC→test en de kopcontroles voor specs
   en in de twee templatemappen geen document met status `vervallen` of `vervangen door NNNN` (spec vervallen-documenten-weg).
@@ -93,9 +96,10 @@ Stap 2 = bouw van ADR 0089 punt 2 en 3 met activering; stap 3 = weghalen van pun
 - **templateregime/AC-10** — Stap 2, rolhek: het schrijfrecht van de architect omvat `docs/template/adr/**` en
   `docs/template/specs/**` (ook in `SCHRIJFRECHT_VRIJ`); `check-docs` is groen op de samenhang met de padtabel. De A4- en
   identiteitsregels van het rolhek blijven tot ADR 0089 punt 9.
+  Toets: `test/rails/check-docs-schrijfrecht-template.test.ts`
 - **templateregime/AC-11** — Stap 4: onder `docs/adr/` staat alleen `_template.md`, onder `docs/specs/` alleen `_template.md` en `_mini.md`; geen
   `archief/`; elk verplaatst document staat onder dezelfde naam in `docs/template/`; `check-docs` is groen; `feiten.mjs adr` en
-  `specs` tonen twee lijsten met een kop per map, app eerst.
+  `specs` tonen twee lijsten met een kop per map, app eerst. Toets: `test/scripts/feiten-per-map.test.ts`
 - **templateregime/AC-12** — Vervallen door ADR 0103 (procesbewijs; App en review van een code-eigenaar weg door ADR 0093 punt 1 en 2). Was: Docs, reviewpunt per plek: `docs/framework.md` (opening, §8 met de kop "Afgedwongen door", §10,
   R-PROV-01, R-WORK-05 tot en met R-WORK-09, R-WORK-12, R-WORK-23, R-WORK-24, R-CI-01, R-CI-04 tot en met R-CI-08, R-REPO-01,
   R-REPO-02 met de bypass, R-REPO-05, R-ROLE-10, R-ARCH-07), `AGENTS.md`, `CLAUDE.md`, `docs/operations/agent-doorloop.md`, de
@@ -105,6 +109,7 @@ Stap 2 = bouw van ADR 0089 punt 2 en 3 met activering; stap 3 = weghalen van pun
   privé-repo.
 - **templateregime/AC-13** — Stap 3 verwijdert de tests uit "Raakt ook" die alleen verdwenen code toetsen, en uit de gemengde
   tests alleen die gevallen; de lijst met reden staat in de PR (eigenaarakkoord via deze spec, R-TEST-02).
+  Toets: `test/scripts/schrap-documentbewaking-templateregime.test.ts`
 - **templateregime/AC-14** — Vervallen door ADR 0093 punt 5 (de grenscontrole is weg; het mergescript beslist op de
   padtabel, spec agent-samenvoegen). Was: Het mergescript van de hoofdsessie (`scripts/kit/pr-merge.mjs`, `beoordeelMerge`) merget alleen als
   GitHub de grens van ADR 0089 punt 2 echt bewaakt voor wie het script draait. Na de modustoets (de modus `eigenaar` stopt nog
