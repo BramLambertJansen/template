@@ -85,6 +85,22 @@ alleen de eerste regel met die naam; `schaduw-register` meldt de dubbele naam al
 the CI log and not only in the job summary (`waarschuwingen` in `scripts/kit/gate-fast.mjs`, AC-21). The
 `schaduw-termijn` notices stay out of it.
 
+`pnpm pr:verify <nr>` (also with `--watch` and `--zonder-werkmap`) reads those lines from the log, so an agent sees the
+hits without opening the CI log (B-13, AC-22). Only after green CI on the checked head SHA, and after the head check of
+that round, it takes from the check runs it already read the parts of `gate:fast`: per name `gate:fast (<deel>)` with
+that head SHA and the GitHub Actions app, the latest completed run (highest id), sorted by name. Per part it reads
+`repos/<repo>/actions/jobs/<id>/logs` (for GitHub Actions the check-run id is the job id) with `gh api`, drops a BOM and
+the timestamp in front of each line (`^\S+Z `, as `pnpm pr:log`) and keeps every line that starts with `schaduw: `, in log
+order, without duplicates. It then prints, after the check lines, literally:
+- each hit line as it is (`schaduw: <naam>: <treffer>`);
+- without hits: `No shadow hits in the gate:fast log.`;
+- without a part on the head SHA: `Shadow hits unknown: no gate:fast part on <sha>.`;
+- with an unreadable log: `Shadow hits unknown: the log of <job> is not readable.` (the hits of the readable parts still
+  print).
+
+The exit code stays 0: a shadow check is never red (ADR 0106 point 4), and an unreadable log only makes the hits unknown,
+which the output says. Red or pending CI reads no log; the red jobs are for `pnpm pr:log` (spec ci-log).
+
 De groene regel van `pnpm ratchet` noemt voortaan ook de strikte modules:
 `✓ ratchet: geen nieuwe of opgeloste overtredingen (<checks>); strikt: <namen uit strikt>`.
 
@@ -165,6 +181,7 @@ geen nieuwe bibliotheken.
 - **schaduwmodus/AC-19** — Gegeven twee registerregels met dezelfde naam `a`, de eerste met `eind` binnen 3 dagen na de commitdatum en de tweede met een verlopen `eind`, en een uitvoerder `a` die `{ treffers: ["x"] }` teruggeeft, wanneer de ratchet draait, dan staat `schaduw-termijn: a loopt af op <eind van de eerste>` precies één keer en `schaduw: a: x` precies één keer in de meldingen, geeft `schaduw-termijn` geen "liep af"-overtreding, en meldt `schaduw-register` wel `a: staat twee keer in het register`. Toets: `test/rails/schaduw-termijn.test.ts`
 - **schaduwmodus/AC-20** — Gegeven de rol reviewer, wanneer hij `pnpm meting --schaduw` (ook met `--json` of `--branch <naam>`) draait, dan laat het rolhek het door. Toets: `test/hooks/rolhek-lezen.test.ts`
 - **schaduwmodus/AC-21** — Given a green ratchet whose output holds the line `schaduw: <naam>: <treffer>`, when `gate:fast` reports, then that line appears once, before the list, the gate stays green, and other notices of the green gate (including `schaduw-termijn: …`) stay out; a red ratchet shows the line once, in its own output. Toets: `test/rails/gate-fast-waarschuwing.test.ts`
+- **schaduwmodus/AC-22** — Given green CI on the head SHA with the parts `gate:fast (checks)` (two runs, the latest with a log holding a timestamp, a BOM and twice `schaduw: a: x`), `gate:fast (test-1)` (log without hits) and a `gate:fast (test-2)` run on another SHA or from another app, when `pnpm pr:verify <nr>` runs, then it reads only the logs of the latest `checks` run and of `test-1`, prints `schaduw: a: x` once after the check lines and exits 0; without hits it prints `No shadow hits in the gate:fast log.`, without a part `Shadow hits unknown: no gate:fast part on <sha>.`, and with an unreadable log `Shadow hits unknown: the log of <job> is not readable.`, each with exit code 0; with red or pending CI it reads no log. Toets: `test/scripts/pr-verify-schaduw.test.ts`
 
 ## Randgevallen
 
@@ -185,6 +202,11 @@ regel en kopcommentaar), `scripts/kit/gates.mjs` (beschrijving van `ratchet`), `
 `rails/hooks/lib/meting.mjs`, `scripts/kit/meting.mjs` (vlag en help), `docs/framework.md` (R-PRIN-13), een changelogfragment
 en de docs die de ratchetkanalen en `pnpm meting` beschrijven. `check:migrations`, `check:secdef`, `test:db`,
 `test/security/resources.ts` en permissietests worden niet geraakt: er is geen database, route of permissie.
+
+B-13 (AC-22) touches `scripts/kit/pr-verify.mjs` (the shadow lines after green CI), `scripts/kit/github-evidence.mjs` (a
+job log as text via `gh api`), `.kit/parser-keywords.json` (the literal `schaduw: ` for `pr-verify.mjs`),
+`docs/operations/agent-doorloop.md` ("PR en statussen afronden") and a changelog fragment. No change to the role gate,
+`.claude/settings.json` or a flag: `pnpm pr:verify *` already runs outside the sandbox and keeps its arguments.
 
 ## Buiten scope
 
@@ -219,3 +241,4 @@ n.v.t. — reden: every question is decided; see Besluiten.
 - **B-10** — Een dubbele naam geeft geen dubbele meldingen; de eerste regel telt (AC-19).
 - **B-11** — De reviewer mag `pnpm meting --schaduw` draaien, want het besluit na de termijn vraagt die uitvoer (AC-20).
 - **B-12** — The shadow hits are in the CI log of `gate:fast`, not only in the job summary; agents and `pnpm pr:verify` read the log, not the summary (owner 2026-12-06, AC-21).
+- **B-13** — Shadow hits must be readable by agents: `pnpm pr:verify` prints the `schaduw: ` lines of the `gate:fast` parts on the PR head SHA after green CI, so B-12 holds without opening the log by hand; not a flag on `pnpm pr:log`, because that script reads only red jobs and the role gate allows it only as exactly `pnpm pr:log <nummer>`. The end date of the shadow period (2026-12-17) stays (owner 2026-12-07, AC-22).
