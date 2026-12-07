@@ -1,11 +1,11 @@
 ---
-status: voorstel
+status: proposed
 namespace: english-conversion-tools
 ---
 
 # English conversion, phase 1: tools
 
-## Doel
+## Goal
 
 Build the checks that phase 2 to 9 of the English conversion (ADR 0116, plan `docs/english-conversion.md`) lean on, so
 that every later translation PR is proven by machine (P3) and the language rule gets a measured baseline; no text is
@@ -19,7 +19,7 @@ The spec is split into six parts. Each part is one PR, owner-merged. The deel A 
 an earlier commit of that PR than the deel A build (R-WORK-07: spec and build in one PR). The main session sets the
 status in that PR, and the owner's merge of it is the decision (R-WORK-08). Deel B to F each build ACs of this spec in
 their own PR; they add no new AC unless it gets a new id here. Each part's PR removes the `(nieuw)` marker from the
-Toets of its own ACs when it adds the test file (`scripts/kit/ac-toets.mjs`). Every AC has exactly one Toets path, in
+Test of its own ACs when it adds the test file (`scripts/kit/ac-toets.mjs`). Every AC has exactly one Test path, in
 the test file of the part that builds it.
 
 | Part | Tool | Acceptance ids (plan) | Depends on |
@@ -103,16 +103,16 @@ Path facts (`node scripts/kit/feiten.mjs pad <pad>`, as found by the scout on `1
 
 Whoever writes a new path runs `feiten.mjs pad` for it first; a different result goes to the owner.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — developer tooling; no app role, no data visible to users. Agents and the owner run the commands locally; the
+n/a — developer tooling; no app role, no data visible to users. Agents and the owner run the commands locally; the
 reviewer gets read-only `pnpm check:language` and `pnpm check:invariance <base>..<head>` with `--require-trailer` and
 `--one-kind` (the role gate must allow them as reading forms, test in deel B and C; `rails/hooks/lib/rolhek.mjs`,
 `REVIEWER_READS`).
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — no database, no migration. New repository files only:
+n/a — no database, no migration. New repository files only:
 
 - `.kit/rename-map.json` (deel A; location owner, 2026-12-03: `voorReview`, owner-decided, readable without install):
   `{ "version": 1, "entries": [ { "kind", "old", "new", "scope"?, "state" } ] }`.
@@ -144,15 +144,15 @@ n.v.t. — no database, no migration. New repository files only:
   (`.git-blame-ignore-revs: missing`), because a `blame.ignoreRevsFile` setting fails without it; a line that is not
   hex is red as `not a full lowercase SHA`.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — no API route, permission or error code.
+n/a — no API route, permission or error code.
 
-## Koppeling
+## Integration
 
-n.v.t. — no external service; all tools read the local git repository only.
+n/a — no external service; all tools read the local git repository only.
 
-## Kopieer de vorm van
+## Copy the shape of
 
 - `scripts/kit/onderdrukkingen.mjs` — comparison against the merge-base without a baseline file, renames carried via
   `leesHernoemingen` (line 161); the shape of the deel B ratchet after the shadow decision.
@@ -164,12 +164,12 @@ n.v.t. — no external service; all tools read the local git repository only.
 - `test/support/absence.ts` — recognises/allows pairs per pattern (lesson #402) for the corpus of deel B.
 - `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of every new ratchet module.
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: n.v.t. — no UI. Reused modules: `scripts/kit/markdown.mjs`, `scripts/kit/normen.mjs`,
+- Existing components: n/a — no UI. Reused modules: `scripts/kit/markdown.mjs`, `scripts/kit/normen.mjs`,
   `scripts/kit/ratchet.mjs`, `scripts/kit/schaduw.mjs`, `scripts/kit/onderdrukkingen.mjs`, `typescript`.
-- Staten per scherm: n.v.t. — no screen. CLI exit codes: 0 green, 1 differences found, 2 usage error.
-- Alle zichtbare tekst letterlijk (English, R-CODE-10):
+- States per screen: n/a — no screen. CLI exit codes: 0 green, 1 differences found, 2 usage error.
+- All visible text verbatim (English, R-CODE-10):
   - `check:language` (CLI, full count): `<dir>: <base> -> <head> (Dutch units)` per directory that rose;
     `check:language: no base, run against origin/main` when no merge-base exists.
   - shadow runner `check-language`: `<dir>: +<n> (Dutch units in changed files)`; without a merge-base
@@ -188,151 +188,151 @@ n.v.t. — no external service; all tools read the local git repository only.
   - parser scan: `<file>: Dutch parser literal "<literal>" is not in .kit/parser-keywords.json`, and `… listed but no
     longer in <file>`.
   - each ratchet module run on its own: `<name>: run through pnpm ratchet`.
-- Focusvolgorde en toetsenbord: n.v.t. — no UI.
+- Focus order and keyboard: n/a — no UI.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
 Deel A — rename map (C1) and R-id aliases
 
 - **english-conversion-tools/AC-1** — Given a rename map with an unknown kind, an unknown state, a duplicate `old`, an
   entry with `old` equal to `new`, a cycle, or an `identifier` entry without `scope`, when the `rename-map` strict channel
-  runs, then each case is red with its own message, and the committed map is green. Toets:
+  runs, then each case is red with its own message, and the committed map is green. Test:
   `test/scripts/rename-map.test.ts`
 - **english-conversion-tools/AC-2** — Given the `rid-prefix` entries, when `aliasLines(ids)` runs on a list of defined
   R-ids, then it returns exactly one `- R-<OLD>-<n> → R-<NEW>-<n>` line per id with a renamed prefix and none for an id
-  whose prefix is not in the map (for example `R-CODE-10`). Toets: `test/scripts/rename-map.test.ts`
+  whose prefix is not in the map (for example `R-CODE-10`). Test: `test/scripts/rename-map.test.ts`
 - **english-conversion-tools/AC-23** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) and has no `.kit/rename-map.json`, when the `rename-map` strict channel runs, then it
-  returns no hit and throws no error. Toets: `test/scripts/rename-map.test.ts`
+  returns no hit and throws no error. Test: `test/scripts/rename-map.test.ts`
 
 Deel B — `check:language` (D1, D3) and the parser keyword list
 
 - **english-conversion-tools/AC-3** — Given the corpus `test/scripts/fixtures/english-conversion/language/`, when the
   detector classifies each text unit, then every unit in `dutch/` is Dutch, every unit in `english/` is not, and each
-  line in `mixed/` is found once with its own line number. Toets: `test/scripts/language-detector.test.ts`
+  line in `mixed/` is found once with its own line number. Test: `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-4** — Given a concept in both language variants from the pair fixture
   `test/scripts/fixtures/english-conversion/language/pairs.json` (lesson #402: a compound, a conjugation, capitals,
   Dutch with and without diacritics), when the detector runs, then the Dutch variant is found and the English variant
-  passes, for every pair. Toets: `test/scripts/language-detector.test.ts`
+  passes, for every pair. Test: `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-5** — Given an English sentence with Dutch only inside a code span, a path, an
   identifier, an R-id, a URL or a parsed keyword at its anchored position (such as `Toets:` at the start of an AC), when
   the detector runs, then the unit is not Dutch; and given a Dutch sentence placed around the same keyword, it is Dutch.
-  Toets: `test/scripts/language-detector.test.ts`
+  Test: `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-19** — Given a `.kit/parser-keywords.json` fixture, when the detector masks parsed
   keywords, then it reads them from that file and holds no keyword list of its own: a keyword added to the fixture is
   masked and a keyword removed from it is no longer masked; and the `.kit/parser-keywords.json` that deel B commits equals the frozen fixture copy of the hand list in risk map
   item 1 (`test/scripts/fixtures/english-conversion/parser-keywords-hand-list.json`); later parts may add and remove
-  entries. Toets:
+  entries. Test:
   `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-20** — Given the frozen hand-labelled sample of 200 real units from `src/`, `scripts/`,
   `docs/` and `.github/` (`test/scripts/fixtures/english-conversion/language/labelled-sample.json`), when the detector
   classifies every unit, then precision is at least 0.98 and recall at least 0.95, and the test prints both values.
-  Toets: `test/scripts/language-detector.test.ts`
+  Test: `test/scripts/language-detector.test.ts`
 - **english-conversion-tools/AC-6** — Given a Markdown paragraph, a comment block, a string literal, a test name and a
   file name segment, each Dutch, when the unit extractor runs, then each one is reported with its kind (`prose`,
-  `comment`, `string`, `testName`, `path`). Toets: `test/scripts/check-language.test.ts`
+  `comment`, `string`, `testName`, `path`). Test: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-7** — Given, for each entry of the closed exception list, a Dutch file inside the entry
   and the same file just outside it, when `perDirectory` counts, then only the file outside is counted; a Dutch string
-  inline in a `test/scripts/*.test.ts` is counted; and the list equals the frozen array named in "Randgevallen", entry by
-  entry, with no entry read from configuration. Toets: `test/scripts/check-language.test.ts`
+  inline in a `test/scripts/*.test.ts` is counted; and the list equals the frozen array named in "Edge cases", entry by
+  entry, with no entry read from configuration. Test: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-8** — Given a merge-base and a head that adds one Dutch line in `src/web`, when the
   shadow runner `check-language` runs, then it returns `{ treffers: ['src/web: +1 (Dutch units in changed files)'] }`; a
   renamed file carries its count, a drop gives no hit, and without a merge-base it returns a hit, never
-  `{ overgeslagen }` and never an exception. Toets: `test/scripts/check-language.test.ts`
+  `{ overgeslagen }` and never an exception. Test: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-24** — Given a range in which 3 of the tracked files change, when the shadow runner
   `check-language` runs with an injected blob reader, then it reads exactly the changed paths of
   `git diff -M --name-status <base>...HEAD` (on both sides, the old name at the base for a rename) and no other file;
-  `check-language-cli.mjs` still counts every tracked file. Toets: `test/scripts/check-language.test.ts`
+  `check-language-cli.mjs` still counts every tracked file. Test: `test/scripts/check-language.test.ts`
 - **english-conversion-tools/AC-25** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) and a head that adds Dutch lines, when the shadow runner `check-language` runs, then it
-  returns no hit and throws no error. Toets: `test/scripts/check-language.test.ts`
+  returns no hit and throws no error. Test: `test/scripts/check-language.test.ts`
 
 Deel C — invariance CLI (A2, A4, A5, B1, B2)
 
 - **english-conversion-tools/AC-9** — Given a test file pair where an `it` is removed, an `it` becomes `it.skip`, a
   `test.todo` is added, a `describe` is flattened or an `expect` is removed, when A2 runs, then each is red, and `expect`
-  inside a comment or string is not counted. Toets: `test/scripts/invariance-test-inventory.test.ts`
+  inside a comment or string is not counted. Test: `test/scripts/invariance-test-inventory.test.ts`
 - **english-conversion-tools/AC-10** — Given a commit that translates a comment and also changes a token, a string
   literal, JSX text, a regex containing `//`, or removes a directive comment (`@ts-expect-error`, `eslint-disable`,
-  `prettier-ignore`), when A4 runs, then each is red, and a pure comment translation is green. Toets:
+  `prettier-ignore`), when A4 runs, then each is red, and a pure comment translation is green. Test:
   `test/scripts/invariance-tokens.test.ts`
 - **english-conversion-tools/AC-11** — Given a rename map, when A5 compares two TypeScript files, then a mapped rename is
   green, and an unmapped identifier change, a mapped identifier left unchanged in scope, a property rename under an
   `identifier`-only entry, and a mapped rename combined with any other token change (for example a changed number
-  literal) are red. Toets: `test/scripts/invariance-rename.test.ts`
+  literal) are red. Test: `test/scripts/invariance-rename.test.ts`
 - **english-conversion-tools/AC-12** — Given a translated Markdown file, when B1 runs, then a changed number
   (`90 %` becomes `80 %`), a dropped R-id, a translated code span, an altered URL, a renumbered AC id or ADR number, or a
   changed path is red with the bucket and its multiset difference; and a faithful translation with reordered words,
   `0,98` becoming `0.98`, `1.000` becoming `1,000`, a spelled-out number and a changed link anchor (`#…`) are green.
-  Toets: `test/scripts/invariance-docs.test.ts`
+  Test: `test/scripts/invariance-docs.test.ts`
 - **english-conversion-tools/AC-13** — Given a translated Markdown file, when B2 runs, then two merged list items, a
-  changed heading level, a dropped table row or a ticked checkbox is red. Toets: `test/scripts/invariance-docs.test.ts`
+  changed heading level, a dropped table row or a ticked checkbox is red. Test: `test/scripts/invariance-docs.test.ts`
 - **english-conversion-tools/AC-14** — Given a temporary repo with commits carrying `Invariance: comments`, an unknown
   kind, or no trailer, when `node scripts/kit/invariance.mjs <base>..<head> --require-trailer` runs, then it exits 0, 2
-  and 1 respectively, and A2 runs on every commit that touches a test file whatever the trailer says. Toets:
+  and 1 respectively, and A2 runs on every commit that touches a test file whatever the trailer says. Test:
   `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-21** — Given a temporary repo, when the CLI runs on one commit at a time, then an
   `Invariance: comments` commit that also changes a token exits 1 naming A4; an `Invariance: docs` commit that drops an
   R-id exits 1 naming B1; an `Invariance: rename` commit that also changes a number literal exits 1 naming A5; and a
-  trailer naming two kinds (`Invariance: comments, rename: …`) exits 2 with `one invariance kind per commit`. Toets:
+  trailer naming two kinds (`Invariance: comments, rename: …`) exits 2 with `one invariance kind per commit`. Test:
   `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-22** — Given an `Invariance: comments` commit that changes a `.yml`, `.sh` or `.sql`
   file, and an `Invariance: docs` commit that changes a `.ts` file, when the CLI runs, then each exits 1 with
-  `<sha> <file> <kind>: no check for this file type`, never 0. Toets: `test/scripts/invariance-cli.test.ts`
+  `<sha> <file> <kind>: no check for this file type`, never 0. Test: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-29** — Given a temporary repo with a rename map, when the CLI runs on one commit at a
   time, then an `Invariance: paths` commit with a rename below 100 % similarity, or with a rename that is not a `file`
   entry of the map, exits 1 with `<sha> <file> paths: not a pure mapped rename`; an `Invariance: paths` commit that is a
   pure rename of a mapped `.yml` file exits 0; an `Invariance: test-names` commit that changes a token outside the first
   argument of `describe`/`it`/`test` exits 1 naming A4; and an `Invariance: test-names` commit that only translates test
-  names exits 0. Toets: `test/scripts/invariance-cli.test.ts`
+  names exits 0. Test: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-30** — Given a temporary repo with a commit range, when the CLI runs with `--one-kind`,
   then a range whose trailers name two different kinds exits 1 with `one invariance kind per PR: <kind>, <kind>`, a range
   with one kind (plus commits with `Invariance: none`) exits 0, and without `--one-kind` the same mixed range exits 0
-  (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts`
+  (owner, 2026-12-03). Test: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-31** — Given a temporary repo whose branch brings in its base with a merge commit, when
   the CLI runs on `<base>..<head>`, then it follows only the first-parent line, so no commit of the base is checked; a
   merge commit needs no trailer, also with `--require-trailer`; a merge that only combines its parents exits 0, also when
   both sides changed one file in different hunks; and a merge with a hunk that matches no parent (a conflict
   resolution: its `git diff-tree --cc` patch is not empty) exits 1 with
-  `<sha>: merge commit changes files beyond its parents` (owner, 2026-12-03). Toets: `test/scripts/invariance-cli.test.ts`
+  `<sha>: merge commit changes files beyond its parents` (owner, 2026-12-03). Test: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-32** — Given a temporary repo, when the CLI runs, then a test file with a non-ASCII path
   that loses an `it` under `Invariance: none` exits 1 naming A2; an unknown option (`--require-trailers`), a second
-  positional word, or a commit in the range whose parent cannot be read exits 2. Toets:
+  positional word, or a commit in the range whose parent cannot be read exits 2. Test:
   `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-33** — Given a test file pair where an `it`, a `describe` or an `expect` is added, or an
   `it.skip` becomes `it`, when A2 runs, then `testInventory` reports no difference and `testInventoryGrowth` reports
   `<metric>: <old> -> <new>` for each grown metric; and when a pair both adds an `it` and removes an `expect`, then
   `testInventory` reports only `expects` and `testInventoryGrowth` only `tests`; and when an `it.skip` is deleted, then
-  `testInventory` reports `skips: 1 -> 0` and `testInventoryGrowth` nothing (owner, 2026-12-06). Toets:
+  `testInventory` reports `skips: 1 -> 0` and `testInventoryGrowth` nothing (owner, 2026-12-06). Test:
   `test/scripts/invariance-test-inventory.test.ts`
 - **english-conversion-tools/AC-34** — Given a temporary repo, when the CLI runs on one commit at a time, then a commit
   that only adds tests, describes or expects to an existing test file exits 0 and prints
   `<sha> <file> A2 note: <metric>: <old> -> <new>`; a commit that adds an `it` to one test file and removes one from
   another exits 1 naming A2 for the second file; and a test file renamed out of test discovery still exits 1 (owner,
-  2026-12-06). Toets: `test/scripts/invariance-cli.test.ts`
+  2026-12-06). Test: `test/scripts/invariance-cli.test.ts`
 
 Deel D — `.git-blame-ignore-revs`
 
 - **english-conversion-tools/AC-15** — Given a blame-ignore file with a short SHA, a duplicate SHA, a SHA without a
   preceding `# #<PR> <kind>` comment, or a SHA that is not reachable from the comparison base, when the
-  `blame-ignore-revs` strict channel runs, then each is red, and the committed file is green. Toets:
+  `blame-ignore-revs` strict channel runs, then each is red, and the committed file is green. Test:
   `test/scripts/blame-ignore-revs.test.ts`
 - **english-conversion-tools/AC-26** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) with an unreachable SHA in `.git-blame-ignore-revs`, when the `blame-ignore-revs` strict
-  channel runs, then it returns no hit and throws no error. Toets: `test/scripts/blame-ignore-revs.test.ts`
+  channel runs, then it returns no hit and throws no error. Test: `test/scripts/blame-ignore-revs.test.ts`
 
 Deel E — glossary check (B4)
 
 - **english-conversion-tools/AC-16** — Given a glossary with one Dutch term mapped to two English terms, when the
   `glossary` strict channel runs, then it is red; and given a `token` entry in the rename map without a glossary row, it
-  is red. Toets: `test/scripts/glossary.test.ts`
+  is red. Test: `test/scripts/glossary.test.ts`
 - **english-conversion-tools/AC-17** — Given an added line against the merge-base that uses a rejected translation from
   the glossary's optional third column "Avoid" outside a code span, when the channel runs, then it is red with the
-  frozen term; the same word in an unchanged line, in `docs/glossary.md` or in a code span is not reported. Toets:
+  frozen term; the same word in an unchanged line, in `docs/glossary.md` or in a code span is not reported. Test:
   `test/scripts/glossary.test.ts`
 - **english-conversion-tools/AC-27** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) with a rejected glossary term in an added line, or without `docs/glossary.md`, when the
-  `glossary` strict channel runs, then it returns no hit and throws no error. Toets: `test/scripts/glossary.test.ts`
+  `glossary` strict channel runs, then it returns no hit and throws no error. Test: `test/scripts/glossary.test.ts`
 
 Deel F — parser keyword scan
 
@@ -345,46 +345,46 @@ Deel F — parser keyword scan
   until it is listed for that file too, and an invalid entry, an unknown class or a missing word list is red; and the
   committed file covers every keyword of the frozen independent audit
   (`test/scripts/fixtures/english-conversion/parser-keywords-recall.json`), where every audit word is a word of the
-  lists or on a named exception list of words that are also English or common in code. Toets:
+  lists or on a named exception list of words that are also English or common in code. Test:
   `test/scripts/parser-keywords.test.ts`
 - **english-conversion-tools/AC-28** — Given a repository that is not the template (the `inTemplate` test of
   `scripts/kit/schaduw.mjs`) with a Dutch parser literal missing from `.kit/parser-keywords.json`, when the
-  `parser-keywords` strict channel runs, then it returns no hit and throws no error. Toets:
+  `parser-keywords` strict channel runs, then it returns no hit and throws no error. Test:
   `test/scripts/parser-keywords.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n.v.t. |
-| Parser literal and Dutch in deel F (owner, 2026-12-03) | Scanned forms as in AC-18; a string of more than six space-separated parts is a message and skipped (regexes and `new RegExp` excepted); arguments of `console.*`, `write`, `push`, `fail`, `exit` and the message helpers `fout`, `geweigerd`, `meld`, `waarschuw` are messages. A template counts per text part around `${…}`. Property names written as identifiers are code, renamed by the rename map in phase 2. A literal is Dutch when the deel B detector says so or one of its words (camelCase split) is a glossary term or in `.kit/parser-dutch-words.json` | n.v.t. |
-| Words rule of deel F (owner, 2026-12-03) | A found literal is listed when it is listed verbatim for its file, or when every Dutch word in it (glossary term or frozen word) is a word of a literal listed for that file; so `/^Toets:\s*(\S+)/` is covered by `Toets:` and a new Dutch word beside it is red. A literal that is Dutch only by the detector must be listed verbatim | n.v.t. |
-| Shared literal in deel F (owner, 2026-12-03, after review) | The words rule lets a listed message cover a keyword's words, so a code made in one parser and read in another (`INSTELLINGEN_ONLEESBAAR`) could be listed on one side only. A listed literal that another scanned file holds as a whole string, template or regex, in any position, must be listed verbatim for that file too; `--write` adds it with the class of the listed entry | n.v.t. |
-| Directory granularity of D1 (owner, 2026-12-03) | A directory is the first two path segments (`src/web`, `scripts/kit`, `docs/template`); a file at the root counts under `.` | n.v.t. |
-| Invariance trailer (owner, 2026-12-03) | `Invariance: comments\|rename\|docs\|test-names\|paths\|none: <reason>`, one kind per commit (P2); a missing trailer is red only with `--require-trailer` | n.v.t. |
-| Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the text of the first argument of `describe`/`suite`/`it`/`test` treated as a comment (the `${…}` expressions of a template literal stay tokens, each within its own boundaries; a tagged `test.each` table stays tokens); `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind; only a loss is red (fewer tests, describes or expects, more skips, or fewer skips without as many new cases, so a deleted skipped test stays red), growth is a note that does not change the exit code (owner, 2026-12-06; AC-33, AC-34); a test file renamed to a name outside `*.test.*`/`*.spec.*` is red as `A2: renamed out of test discovery (<old>)`. | n.v.t. |
-| What A4 and A5 compare (Codex review of #1139) | A4: every leaf token; JSX text as React renders it (a text without a line break is kept whole, whitespace included; across line breaks indentation and empty lines drop out), so re-indenting is green and a dropped space is red; every directive comment is tied to the token after it, so moving one to other code is red. A5: a shorthand (`{ aantal }`, `const { aantal } = o`) is a property key and a binding or reference at once, so a mapped shorthand is red whether it is renamed or left: it is first expanded to `aantal: aantal` in a commit of its own (`Invariance: none`), so the `rename` commit only changes the value side. A rest element (`...aantal`) is a binding only. | n.v.t. |
-| File types per check | A4 and A5: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`. A2: `*.test.*` and `*.spec.*` with those extensions. B1 and B2: `.md`. Fail closed applies only to the kinds with a content check (`comments`, `rename`, `docs`, `test-names`): a file with another extension under one of them is red (AC-22). `paths` and `none` accept every extension. | n.v.t. |
-| pgTAP and non-JS comments (owner, 2026-12-03) | pgTAP tests in `db/tests/` (phase 6) and comments in `.sh`, `.yml`, `.yaml` and `.sql` (phase 5) are out of phase 1 and fail closed under a kind with a content check until then; a later AC in this spec adds a `#`/`--` line-comment mode to the lexer and a pgTAP `plan(n)` and assertion count to A2 before phase 5 starts | n.v.t. |
-| Numbers in B1 | Only digit sequences count; spelled-out numbers count on neither side. A separator followed by exactly three digits within a digit group (`1.000`, `1,000`) is a thousands separator and is removed; any other `,` or `.` between digits is a decimal point (`0,98` equals `0.98`). Spacing around `%` and units is ignored. | n.v.t. |
-| Link anchors in B1 | The `#…` fragment of a link is excluded from the URL bucket, because translated headings change it; checking anchors is B3 (phase 9) | n.v.t. |
-| Repository is an app | Every new channel and the shadow runner return nothing (`inTemplate` guard as in `scripts/kit/schaduw.mjs:64`): template SHAs are not in an app's history, and an app need not have `docs/glossary.md` or `.kit/rename-map.json` (AC-23, AC-25 to AC-28) | n.v.t. |
-| Cost of the shadow runner in `pnpm ratchet` | Reclassifies only the files changed in `git diff -M <base>...HEAD`; an unchanged file adds the same count on both sides. The full per-directory count runs only in `pnpm check:language` (AC-24). A rename carries its count to the directory of its new name, so a rename across directories is no hit in the runner, while the CLI shows the new directory as risen and the old one as dropped (AC-8); a rename out of an exception entry counts its old side as 0, as the full count does | n.v.t. |
-| No merge-base (shallow clone) | Shadow runner and strict channels report a hit, never a skip (`schaduw.mjs` turns a skip red) | n.v.t. |
-| Cleanup in one file hides new Dutch in another of the same directory | Accepted by D1; the shadow threshold notes it | n.v.t. |
-| Dutch identifiers until phase 7 | Masked; file name segments are counted as kind `path` (C3) | n.v.t. |
-| Squash merge by `pr:merge` (`scripts/kit/pr-merge.mjs:280`) drops per-commit trailers and SHAs (owner, 2026-12-03) | Squash stays. A mechanical conversion PR has one invariance kind; the invariance CLI checks each commit of the PR range before the merge; the squash SHA is added to `.git-blame-ignore-revs` in a follow-up PR. A PR merged with a merge commit instead keeps its branch commits on main, and `git blame` follows them, not the merge commit: then the follow-up PR lists the mechanical branch commits (`docs`, `comments`), not the merge SHA or a `none` commit (#1186) | n.v.t. |
-| Blame-ignore scope (owner, 2026-12-03) | List R-id and identifier rename commits and A4 comment-only commits; not pure file renames, which `git blame -M` follows | n.v.t. |
-| Alias line `- R-WERK-07 → R-WORK-07` while `R-WORK-07` is not yet defined | Refused by `doelProbleem` (`scripts/kit/normen.mjs:161`), so the lines land in the R-id rename PR, generated by AC-2 | n.v.t. |
-| A rename of `R-ROL-*` would leave `ALTIJD_HARD` (`scripts/kit/schaduw.mjs:36`) blind | Out of phase 1; phase 2 makes it alias-aware before the rename PR | n.v.t. |
-| `.kit/schaduw.json` not empty | `template:release` refuses; release 0.4.0 (#1132) goes out before deel B merges (ADR 0116 decision 12) | n.v.t. |
-| Shadow end date passes without a decision PR | Every PR is red (ADR 0106); the decision PR is scheduled before `eind` | n.v.t. |
+| Closed exception list of `check:language` (D2) | Frozen array in `scripts/kit/check-language.mjs`, exactly these entries: `docs/reviews/`, `docs/roadmap-archief.md`, `docs/glossary.md`, `test/scripts/fixtures/english-conversion/` (every fixture of this spec: corpus, pairs, labelled sample, invariance, glossary and parser fixtures), `.kit/rename-map.json`, `.kit/parser-keywords.json`, `.kit/language-words.json`, `db/migrations/` files present on the merge-base, `docs/template-changelog.d/` fragments present on the merge-base. Test files themselves are not excepted. The Dutch UI language set is added by the UI language spec when it is built. | n/a |
+| Parser literal and Dutch in deel F (owner, 2026-12-03) | Scanned forms as in AC-18; a string of more than six space-separated parts is a message and skipped (regexes and `new RegExp` excepted); arguments of `console.*`, `write`, `push`, `fail`, `exit` and the message helpers `fout`, `geweigerd`, `meld`, `waarschuw` are messages. A template counts per text part around `${…}`. Property names written as identifiers are code, renamed by the rename map in phase 2. A literal is Dutch when the deel B detector says so or one of its words (camelCase split) is a glossary term or in `.kit/parser-dutch-words.json` | n/a |
+| Words rule of deel F (owner, 2026-12-03) | A found literal is listed when it is listed verbatim for its file, or when every Dutch word in it (glossary term or frozen word) is a word of a literal listed for that file; so `/^Toets:\s*(\S+)/` is covered by `Toets:` and a new Dutch word beside it is red. A literal that is Dutch only by the detector must be listed verbatim | n/a |
+| Shared literal in deel F (owner, 2026-12-03, after review) | The words rule lets a listed message cover a keyword's words, so a code made in one parser and read in another (`INSTELLINGEN_ONLEESBAAR`) could be listed on one side only. A listed literal that another scanned file holds as a whole string, template or regex, in any position, must be listed verbatim for that file too; `--write` adds it with the class of the listed entry | n/a |
+| Directory granularity of D1 (owner, 2026-12-03) | A directory is the first two path segments (`src/web`, `scripts/kit`, `docs/template`); a file at the root counts under `.` | n/a |
+| Invariance trailer (owner, 2026-12-03) | `Invariance: comments\|rename\|docs\|test-names\|paths\|none: <reason>`, one kind per commit (P2); a missing trailer is red only with `--require-trailer` | n/a |
+| Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the text of the first argument of `describe`/`suite`/`it`/`test` treated as a comment (the `${…}` expressions of a template literal stay tokens, each within its own boundaries; a tagged `test.each` table stays tokens); `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind; only a loss is red (fewer tests, describes or expects, more skips, or fewer skips without as many new cases, so a deleted skipped test stays red), growth is a note that does not change the exit code (owner, 2026-12-06; AC-33, AC-34); a test file renamed to a name outside `*.test.*`/`*.spec.*` is red as `A2: renamed out of test discovery (<old>)`. | n/a |
+| What A4 and A5 compare (Codex review of #1139) | A4: every leaf token; JSX text as React renders it (a text without a line break is kept whole, whitespace included; across line breaks indentation and empty lines drop out), so re-indenting is green and a dropped space is red; every directive comment is tied to the token after it, so moving one to other code is red. A5: a shorthand (`{ aantal }`, `const { aantal } = o`) is a property key and a binding or reference at once, so a mapped shorthand is red whether it is renamed or left: it is first expanded to `aantal: aantal` in a commit of its own (`Invariance: none`), so the `rename` commit only changes the value side. A rest element (`...aantal`) is a binding only. | n/a |
+| File types per check | A4 and A5: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`. A2: `*.test.*` and `*.spec.*` with those extensions. B1 and B2: `.md`. Fail closed applies only to the kinds with a content check (`comments`, `rename`, `docs`, `test-names`): a file with another extension under one of them is red (AC-22). `paths` and `none` accept every extension. | n/a |
+| pgTAP and non-JS comments (owner, 2026-12-03) | pgTAP tests in `db/tests/` (phase 6) and comments in `.sh`, `.yml`, `.yaml` and `.sql` (phase 5) are out of phase 1 and fail closed under a kind with a content check until then; a later AC in this spec adds a `#`/`--` line-comment mode to the lexer and a pgTAP `plan(n)` and assertion count to A2 before phase 5 starts | n/a |
+| Numbers in B1 | Only digit sequences count; spelled-out numbers count on neither side. A separator followed by exactly three digits within a digit group (`1.000`, `1,000`) is a thousands separator and is removed; any other `,` or `.` between digits is a decimal point (`0,98` equals `0.98`). Spacing around `%` and units is ignored. | n/a |
+| Link anchors in B1 | The `#…` fragment of a link is excluded from the URL bucket, because translated headings change it; checking anchors is B3 (phase 9) | n/a |
+| Repository is an app | Every new channel and the shadow runner return nothing (`inTemplate` guard as in `scripts/kit/schaduw.mjs:64`): template SHAs are not in an app's history, and an app need not have `docs/glossary.md` or `.kit/rename-map.json` (AC-23, AC-25 to AC-28) | n/a |
+| Cost of the shadow runner in `pnpm ratchet` | Reclassifies only the files changed in `git diff -M <base>...HEAD`; an unchanged file adds the same count on both sides. The full per-directory count runs only in `pnpm check:language` (AC-24). A rename carries its count to the directory of its new name, so a rename across directories is no hit in the runner, while the CLI shows the new directory as risen and the old one as dropped (AC-8); a rename out of an exception entry counts its old side as 0, as the full count does | n/a |
+| No merge-base (shallow clone) | Shadow runner and strict channels report a hit, never a skip (`schaduw.mjs` turns a skip red) | n/a |
+| Cleanup in one file hides new Dutch in another of the same directory | Accepted by D1; the shadow threshold notes it | n/a |
+| Dutch identifiers until phase 7 | Masked; file name segments are counted as kind `path` (C3) | n/a |
+| Squash merge by `pr:merge` (`scripts/kit/pr-merge.mjs:280`) drops per-commit trailers and SHAs (owner, 2026-12-03) | Squash stays. A mechanical conversion PR has one invariance kind; the invariance CLI checks each commit of the PR range before the merge; the squash SHA is added to `.git-blame-ignore-revs` in a follow-up PR. A PR merged with a merge commit instead keeps its branch commits on main, and `git blame` follows them, not the merge commit: then the follow-up PR lists the mechanical branch commits (`docs`, `comments`), not the merge SHA or a `none` commit (#1186) | n/a |
+| Blame-ignore scope (owner, 2026-12-03) | List R-id and identifier rename commits and A4 comment-only commits; not pure file renames, which `git blame -M` follows | n/a |
+| Alias line `- <old id> → <new id>` while `<new id>` is not yet defined | Refused by `doelProbleem` (`scripts/kit/normen.mjs:161`), so the lines land in the R-id rename PR, generated by AC-2 | n/a |
+| A rename of `R-ROL-*` would leave `ALTIJD_HARD` (`scripts/kit/schaduw.mjs:36`) blind | Out of phase 1; phase 2 makes it alias-aware before the rename PR | n/a |
+| `.kit/schaduw.json` not empty | `template:release` refuses; release 0.4.0 (#1132) goes out before deel B merges (ADR 0116 decision 12) | n/a |
+| Shadow end date passes without a decision PR | Every PR is red (ADR 0106); the decision PR is scheduled before `eind` | n/a |
 
-## Raakt ook
+## Also affects
 
 - Route: full route and risk work for every part, critical work for deel B and C; see "Route and classification" under
-  Doel. Separate tester per part (R-WORK-04); the main session builds the gate-path modules (R-ROLE-02).
-- ADR 0116: clarified in the deel A PR on the language rule before phase 9 (see Doel); written by the main session.
+  Goal. Separate tester per part (R-WORK-04); the main session builds the gate-path modules (R-ROLE-02).
+- ADR 0116: clarified in the deel A PR on the language rule before phase 9 (see Goal); written by the main session.
 - `pnpm ratchet`: new strict channels `rename-map` (deel A), `blame-ignore-revs` (deel D), `glossary` (deel E),
   `parser-keywords` (deel F); shadow runner `check-language` (deel B); each of these five modules gets a line in
   `test/scripts/ratchet-modules-los.test.ts`.
@@ -400,7 +400,7 @@ Deel F — parser keyword scan
   counting the six-part limit per text part of a template, such as `stack uit: ` and `let op: `) and
   moves a hand-list entry listed under the wrong file to the file whose parser literal holds it. It drops the five hand-list literals that no parser holds as written (`Was:`, `Prompt:`, `Beginstand:`,
   `Criterium:`, `zonder <a>/3, met <b>/3`: comments, or labels built from parts). What counts as a parser literal and
-  as Dutch: Randgevallen.
+  as Dutch: Edge cases.
 - `.kit/parser-dutch-words.json` (deel F): new, 195 words: 191 from the audit plus `onleesbaar`, `methoden`, `rechten` and `onbekend`
   from the shared result codes of `ruleset-controle.mjs` (owner, 2026-12-03).
 - `docs/english-conversion.md`: tick the phase 1 boxes with evidence; deel B replaces risk map item 1 by a pointer to
@@ -408,10 +408,10 @@ Deel F — parser keyword scan
 - `docs/glossary.md` (deel E, owner, 2026-12-03): an optional third column "Avoid" with rejected translations; B4 is red
   on an avoid term in an added line.
 - Not touched: `scripts/kit/gates.mjs`, `.github/**`, `.claude/**`, `rails/hooks/**`, `scripts/kit/pr-merge.mjs`.
-- `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`, permission tests: n.v.t. — no database
+- `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`, permission tests: n/a — no database
   or route.
 
-## Buiten scope
+## Out of scope
 
 - Translating any text, renaming any file, identifier, script, label or R-id (phases 2 to 9).
 - Bilingual parsers, alias-aware `ALTIJD_HARD` and `check-docs`, double CI names (phase 2).
@@ -422,12 +422,12 @@ Deel F — parser keyword scan
 - Invariance for pgTAP plan and assertion counts and for comments in `.sh`, `.yml`, `.yaml` and `.sql`; until then such
   files fail closed under a kind with a content check.
 
-## Testplan
+## Test plan
 
 - Per part: the tester's red tests first against stubs, then the main session's module; `pnpm test:unit`,
   `pnpm ratchet`, `pnpm lint` green.
 - Deel A: this spec is an earlier commit of the same PR (R-WORK-07); `pnpm ratchet` shows AC-1, AC-2 and AC-23 built
-  and no `(nieuw)` left on their Toets.
+  and no `(nieuw)` left on their Test.
 - Deel B: AC-20 prints precision and recall on the labelled sample; 100 % on `dutch/` and `english/` (AC-3). The PR body
   lists the per-directory counts of `pnpm check:language` on `main` (D4 reading round starts from them) and the time
   `pnpm ratchet` takes with and without the shadow runner. The shadow starts with the detector reading
@@ -436,7 +436,7 @@ Deel F — parser keyword scan
 - Deel D: `pnpm ratchet` on the committed empty file.
 - Each PR after the first: fixdiff review after bringing in `origin/main` (R-WORK-11).
 
-## Open vragen
+## Open questions
 
-n.v.t. — the owner decided OV-1 to OV-11 on 2026-12-03; each decision is recorded where it applies (Doel, Datawijzigingen,
-Randgevallen, Raakt ook, Buiten scope).
+n/a — the owner decided OV-1 to OV-11 on 2026-12-03; each decision is recorded where it applies (Goal, Data changes,
+Edge cases, Also affects, Out of scope).
