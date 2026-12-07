@@ -285,7 +285,13 @@ describe('leerlus-bewijs/AC-9 en AC-10 voorsortering, meting en status', () => {
     expectAbsent(tekst, /uitbreiding(s)?stop/i, {
       recognizes: ['uitbreidingsstop', 'Uitbreidingstop', 'UITBREIDINGSSTOP'],
     });
-    const bak = tekst.split('\n').find((regel) => regel.includes('**Sjabloon of bewijs ontbreekt**')) ?? '';
+    // CHANGED (english-conversion-docs/AC-17): English equivalent of the absence assertion above.
+    expectAbsent(tekst, /\b(?:expansion|extension) (?:stop|freeze)\b/i, {
+      recognizes: ['expansion stop', 'Extension freeze', 'EXPANSION FREEZE'],
+      allows: ['expansion of the template', 'stop the extension work'],
+    });
+    // CHANGED (english-conversion-docs/AC-17): the bin name is English; was '**Sjabloon of bewijs ontbreekt**'.
+    const bak = tekst.split('\n').find((regel) => regel.includes('**Template or evidence missing**')) ?? '';
     expect(bak).toContain('`leerpunt-onvolledig`');
     expect(tekst).toContain('`leerpunt-zonder-bewijs`');
   });
@@ -295,6 +301,7 @@ describe('leerlus-bewijs/AC-9 en AC-10 voorsortering, meting en status', () => {
     // De spec noemt #312; document-status eist het nummer van de bouw-PR (ADR 0062), dus #538.
     expect(read('docs/template/specs/leerlus.md')).toMatch(/^status: goedgekeurd # #538$/m);
     const protocol = read('docs/operations/st-09-praktijkproef.md').replace(/\s+/g, ' ');
-    expect(protocol).toMatch(/opgepakte leerpunten \(gesloten met sluitbewijs of als achterhaald/);
+    // CHANGED (english-conversion-docs/AC-17): English key words; was /opgepakte leerpunten \(gesloten met sluitbewijs of als achterhaald/.
+    expect(protocol).toMatch(/lessons picked up \(closed with closing evidence or as outdated/);
   });
 });

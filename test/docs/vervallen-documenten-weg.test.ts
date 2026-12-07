@@ -232,7 +232,9 @@ function vermeldingen(tekst: string): { naam: string; historie: boolean }[] {
   for (const regel of regels) {
     if (regel.trim() === '') open = false;
     else if (/^(Herzien|Revised):/.test(regel)) open = true; // CHANGED (english-conversion-docs/AC-3): both labels
-    inHerzien.push(open);
+    // CHANGED (english-conversion-docs/AC-5, D16): a verbatim file holds a revision paragraph as one JSON string on
+    // one line; only that line is history, the next string is not.
+    inHerzien.push(open || /^\s*"(Status: \w+ )?(Herzien|Revised):/.test(regel));
   }
   return [...tekst.matchAll(patroon)].map((m) => ({
     naam: m[1] ?? '',
@@ -276,6 +278,16 @@ describe('vervallen-documenten-weg/AC-4 verwijzingen', () => {
       { naam: 'specplicht', historie: false },
     ]);
     expect(vermeldingen('see spec agent-token (revised: later)')).toEqual([{ naam: 'agent-token', historie: false }]);
+    // CHANGED (english-conversion-docs/AC-5): a revision paragraph as one JSON string of a verbatim file is history, only
+    // on its own line; another string, also the next line, is not
+    expect(vermeldingen('  "Revised: 2026-11-19: see spec agent-token",\n  "spec specplicht"')).toEqual([
+      { naam: 'agent-token', historie: true },
+      { naam: 'specplicht', historie: false },
+    ]);
+    expect(vermeldingen('  "Status: accepted Revised: 2026-11-19: spec agent-token"')).toEqual([
+      { naam: 'agent-token', historie: true },
+    ]);
+    expect(vermeldingen('  "see spec agent-token, Revised: later"')).toEqual([{ naam: 'agent-token', historie: false }]);
     expect(vermeldingen('zie Spec Agent-Token')).toHaveLength(1);
     expect(vermeldingen('zie spec agent-token-extra')).toEqual([]);
     expect(vermeldingen('zie spec specplichtig')).toEqual([]);

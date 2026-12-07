@@ -2,7 +2,7 @@
 
 Plan for [ADR 0116](template/adr/0116-english-as-repository-language.md): everything in git becomes English; the agent
 replies in the language the user writes in. Terms: [glossary](glossary.md). Roadmap item: "R-CODE-10 consequent" under
-`## Nu`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
+`## Now`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
 ticked; the phase line then names the PR that closed it.
 
 ## Rules for every conversion PR
@@ -241,22 +241,22 @@ Each PR ticks its own line with the test file that proves it; the last part also
       (`test/rails/changelog-behoud.test.ts`).
 - [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
       (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
-- [ ] Deel C: ADRs `0039` to `0063`.
-- [ ] Deel D: ADRs `0064` to `0092`.
+- [x] Deel C: ADRs `0039` to `0063` (`test/docs/english-docs-adr-c.test.ts`).
+- [x] Deel D: ADRs `0064` to `0092` (`test/docs/english-docs-adr-d.test.ts`).
 - [ ] Deel E: ADRs from `0093` to the end.
 - [ ] Deel F: specs `ac-toets.md` to `app-padtabel.md`.
-- [ ] Deel G: specs `app-thema.md` to `ci-log.md`.
+- [x] Deel G: specs `app-thema.md` to `ci-log.md` (`test/docs/english-docs-specs-g.test.ts`).
 - [ ] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md`.
 - [ ] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
 - [ ] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md`.
-- [ ] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md`.
+- [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md` (`test/docs/english-docs-specs-k.test.ts`).
 - [ ] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
 - [ ] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md`.
-- [ ] Deel N: specs from `template-release.md` to the end.
+- [x] Deel N: specs from `template-release.md` to the end (`test/docs/english-docs-specs-n.test.ts`).
 - [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
-- [ ] Deel P: the other `docs/operations/*.md`.
+- [x] Deel P: the other `docs/operations/*.md` (`test/docs/english-docs-operations-p.test.ts`).
 - [x] Deel Q: UI docs (`test/docs/english-docs-ui.test.ts`).
-- [ ] Deel R: `docs/roadmap.md`.
+- [x] Deel R: `docs/roadmap.md` (`test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`).
 - [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
       (`test/docs/english-docs-history.test.ts`).
 - [ ] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.

@@ -493,15 +493,17 @@ describe('agent-samenvoegen/AC-6 vervallen onderdelen', () => {
       return begin === -1 ? '' : spec.slice(begin, volgende === -1 ? undefined : volgende);
     }
 
+    // CHANGED (english-conversion-docs/AC-15): deel N translated templateregime.md, so the blocks pin ADR 0093 with the
+    // English key words `withdrawn` and `content check`; both patterns are red on the Dutch base of the spec.
     test.each([1, 6, 7, 14])(
       'agent-samenvoegen/AC-6: templateregime/AC-%i verwijst naar ADR 0093 als vervallen',
       (nummer) => {
-        expect(blok(nummer)).toMatch(/vervallen[^.]{0,80}ADR 0093|ADR 0093[^.]{0,80}vervallen/i);
+        expect(blok(nummer)).toMatch(/withdrawn[^.]{0,80}ADR 0093|ADR 0093[^.]{0,80}withdrawn/i); // CHANGED (english-conversion-docs/AC-15)
       },
     );
 
     test('agent-samenvoegen/AC-6: bij templateregime/AC-7 staat de markering bij het deel over de inhoudstoets', () => {
-      expect(blok(7)).toMatch(/inhoudstoets[\s\S]{0,400}ADR 0093|ADR 0093[\s\S]{0,400}inhoudstoets/i);
+      expect(blok(7)).toMatch(/content check[\s\S]{0,400}ADR 0093|ADR 0093[\s\S]{0,400}content check/i); // CHANGED (english-conversion-docs/AC-15)
     });
   });
 });

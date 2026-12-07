@@ -1,229 +1,234 @@
 ---
-status: voorstel # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
 namespace: wachtwoordherstel
 ---
 
-# Wachtwoord vergeten: zelf herstellen, per app in te schakelen
+# Forgotten password: self-service reset, to be enabled per app
 
-[ADR 0043](../adr/0043-accounts-uitnodigen-mfa-en-beheer.md) houdt "wachtwoord vergeten" dicht (`/request-password-reset` geeft
-404, R-AUTH-04) en noemt het als later werk: "een pad uit `disabledPaths` plus een scherm, met een eigen tokengeldigheid". Dat
-past bij een app met een handvol accounts die een beheerder kent. Aanleiding voor deze spec: verzoek van de eigenaar
-(2026-11-23), app-behoefte: een app met veel gewone gebruikers kan niet elk vergeten wachtwoord via een beheerder laten lopen.
-De resetlink door een beheerder (spec [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md), ST-02) blijft daarnaast bestaan.
+[ADR 0043](../adr/0043-accounts-uitnodigen-mfa-en-beheer.md) keeps "wachtwoord vergeten" closed (`/request-password-reset` returns
+404, R-AUTH-04) and names it as later work: "een pad uit `disabledPaths` plus een scherm, met een eigen tokengeldigheid". That
+fits an app with a handful of accounts that an administrator knows. Trigger for this spec: request of the owner
+(2026-11-23), app need: an app with many ordinary users cannot route every forgotten password through an administrator.
+The reset link by an administrator (spec [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md), ST-02) continues to exist alongside it.
 
-**Vraagt eerst een besluit-PR**: herziening van ADR 0043 punt 3 en van R-AUTH-04 en R-EXC-03 (twee schermen zonder
-`can()`-guard erbij). Dit is auth in core: risicowerk met een aparte tester (R-WORK-04).
+**Requires a decision PR first**: revision of ADR 0043 point 3 and of R-AUTH-04 and R-EXC-03 (two more screens without a
+`can()` guard). This is auth in core: risk work with a separate tester (R-WORK-04).
 
-**Standaard uit.** Een app zet het aan in haar compositie-root; een app die niets doet, gedraagt zich exact als nu.
+**Off by default.** An app turns it on in its composition root; an app that does nothing behaves exactly as now.
 
-## Doel
+## Goal
 
-Een gebruiker met een actief account die zijn wachtwoord kwijt is, stelt zonder hulp van een beheerder een nieuw wachtwoord in
-via een eenmalige link naar zijn e-mailadres, zonder dat de app daarbij prijsgeeft of een adres een account heeft.
+A user with an active account who has lost their password sets a new password without the help of an administrator
+via a one-time link to their email address, without the app revealing whether an address has an account.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Wie | Aanvragen | Nieuw wachtwoord instellen |
+| Who | Request | Set a new password |
 |---|---|---|
-| anoniem, adres van een actief account (met credential, niet geblokkeerd, niet gedeactiveerd) | altijd dezelfde bevestiging; er gaat één mail uit | met een geldige link: ja; daarna inloggen, geen sessie uit de link |
-| anoniem, onbekend adres of een uitgenodigd, geblokkeerd of gedeactiveerd account | dezelfde bevestiging, in dezelfde tijd; er gaat geen mail uit | niet van toepassing |
-| account met een beheerrol | als een actief account (OV-1) | ja; de tweede factor blijft staan, dus het nieuwe wachtwoord alleen geeft geen beheersessie |
-| ingelogde gebruiker | de schermen sturen door naar de startpagina; wachtwoord wijzigen gaat via het eigen account | |
+| anonymous, address of an active account (with credential, not blocked, not deactivated) | always the same confirmation; one mail goes out | with a valid link: yes; then log in, no session from the link |
+| anonymous, unknown address or an invited, blocked or deactivated account | the same confirmation, in the same time; no mail goes out | not applicable |
+| account with an admin role | like an active account (OV-1) | yes; the second factor stays, so the new password alone gives no admin session |
+| logged-in user | the screens redirect to the start page; changing the password goes via the own account | |
 
-Met de schakelaar uit: beide schermen bestaan niet (de router kent ze niet) en `/api/auth/request-password-reset` geeft 404.
+With the switch off: neither screen exists (the router does not know them) and `/api/auth/request-password-reset` returns 404.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-Geen nieuwe tabel. Eén nieuwe migratie voor de limiet per adres (hieronder) en twee soorten in `app.claim_one_time_use`:
+No new table. One new migration for the limit per address (below) and two kinds in `app.claim_one_time_use`:
 
-- **`app.consume_reset_request(p_email_hash text)`** → `boolean`, klasse `auth` (`execute` alleen aan `auth_service`),
-  `security definer`, eigenaar `app_definer`, `set search_path = ''`: telt in de bestaande rate-limittabel een venster per
-  gehasht adres en geeft `false` boven `PASSWORD_RESET_MAX_PER_HOUR`. Het adres zelf komt niet in de tabel. Regel in
+- **`app.consume_reset_request(p_email_hash text)`** → `boolean`, class `auth` (`execute` only to `auth_service`),
+  `security definer`, owner `app_definer`, `set search_path = ''`: counts in the existing rate limit table a window per
+  hashed address and returns `false` above `PASSWORD_RESET_MAX_PER_HOUR`. The address itself is not stored. Line in
   `db/tests/functies.sql`.
-- De herstellink is eenmalig via de bestaande `app.claim_one_time_use` (spec inloggat-dichten); als die functie een vaste
-  lijst soorten heeft, komt `password-reset` erbij in dezelfde migratie.
+- The reset link is one-time via the existing `app.claim_one_time_use` (spec inloggat-dichten); if that function has a fixed
+  list of kinds, `password-reset` is added in the same migration.
 
-De tokens zelf staan in `better_auth.verification`, zoals die van een uitnodiging (R-DB-13: geen directe toegang uit app-code).
+The tokens themselves are in `better_auth.verification`, like those of an invitation (R-DB-13: no direct access from app code).
 
-## Routes en foutcodes
+## Routes and error codes
 
-Geen route via `defineRoute`: beide paden zijn van Better Auth onder `/api/auth/*` (uitzondering R-EXC-02).
+No route via `defineRoute`: both paths belong to Better Auth under `/api/auth/*` (exception R-EXC-02).
 
-| Methode | Pad | Wie | Uitkomst |
+| Method | Path | Who | Outcome |
 |---|---|---|---|
-| POST | `/api/auth/request-password-reset` — `{ email }` | anoniem | schakelaar uit: 404. Aan: altijd 200 `{ ok: true }`, ook bij een onbekend adres of boven de limiet per adres; `RATE_LIMITED` alleen op de limiet per IP; `VALIDATION` bij een ongeldige body |
-| POST | `/api/auth/reset-password` — `{ token, newPassword }` | anoniem | bestaand pad (uitnodigingen). Met een hersteltoken: zet het wachtwoord, trekt alle sessies van het account in, geeft geen sessie en geen token terug |
+| POST | `/api/auth/request-password-reset` — `{ email }` | anonymous | switch off: 404. On: always 200 `{ ok: true }`, also for an unknown address or above the limit per address; `RATE_LIMITED` only on the limit per IP; `VALIDATION` on an invalid body |
+| POST | `/api/auth/reset-password` — `{ token, newPassword }` | anonymous | existing path (invitations). With a reset token: sets the password, revokes all sessions of the account, returns no session and no token |
 
-**Nieuwe foutcode** in de app-laag (`src/shared/errors.ts`, tekst in `src/web/copy/errors.ts`, zoals `INVITATION_INVALID`):
-`RESET_LINK_INVALID` (400) voor een verlopen, gebruikte, ingetrokken of onbekende herstellink. Een zwak of gelekt wachtwoord
-geeft de bestaande codes van het instellen bij een uitnodiging.
+**New error code** in the app layer (`src/shared/errors.ts`, text in `src/web/copy/errors.ts`, like `INVITATION_INVALID`):
+`RESET_LINK_INVALID` (400) for an expired, used, revoked or unknown reset link. A weak or leaked password
+gives the existing codes of setting a password on an invitation.
 
-**Schakelaar**: `passwordReset: true` in de auth-configuratie die `src/api/server.ts` aan `createAuth` geeft. Aan betekent:
-`/request-password-reset` gaat uit `disabledPaths`, en de web-kant krijgt dezelfde waarde als publieke buildwaarde zodat de
-schermroutes en de link op `/login` alleen dan bestaan. `createAuth` weigert de schakelaar bij `APP_ENV=staging` of
-`production` zolang de voorwaarde van OV-3 niet vervuld is.
+**Switch**: `passwordReset: true` in the auth configuration that `src/api/server.ts` passes to `createAuth`. On means:
+`/request-password-reset` leaves `disabledPaths`, and the web side gets the same value as a public build value so that the
+screen routes and the link on `/login` only exist then. `createAuth` refuses the switch at `APP_ENV=staging` or
+`production` as long as the condition of OV-3 is not met.
 
-**Verloop van een aanvraag** (hook in `src/core/api/auth`):
+**Flow of a request** (hook in `src/core/api/auth`):
 
-1. limiet per IP via de bestaande rate limit van Better Auth, met een eigen regel voor dit pad (`PASSWORD_RESET_IP_MAX` per
+1. limit per IP via the existing rate limit of Better Auth, with its own rule for this path (`PASSWORD_RESET_IP_MAX` per
    `PASSWORD_RESET_IP_WINDOW_SECONDS`);
-2. het adres wordt genormaliseerd zoals bij inloggen; onbekend, zonder credential-account, geblokkeerd of gedeactiveerd: geen
-   token, geen mail;
-3. limiet per adres via `app.consume_reset_request`; erboven: geen token, geen mail;
-4. open hersteltokens van het account vervallen, er komt één nieuw token met geldigheid `PASSWORD_RESET_TTL_SECONDS`;
-5. de mail gaat de wachtrij in (OV-2) met een link naar `${APP_ORIGIN}/wachtwoord-herstellen?token=…`;
-6. het antwoord is in alle gevallen `{ ok: true }`. Stappen 2 t/m 5 lopen na het antwoord of in constante tijd: de
-   antwoordtijd mag niet verraden of het adres bestaat.
+2. the address is normalized as at login; unknown, without a credential account, blocked or deactivated: no
+   token, no mail;
+3. limit per address via `app.consume_reset_request`; above it: no token, no mail;
+4. open reset tokens of the account expire, one new token is created with validity `PASSWORD_RESET_TTL_SECONDS`;
+5. the mail goes into the queue (OV-2) with a link to `${APP_ORIGIN}/wachtwoord-herstellen?token=…`;
+6. the response is `{ ok: true }` in all cases. Steps 2 to 5 run after the response or in constant time: the
+   response time must not reveal whether the address exists.
 
-**Verloop van het instellen**: het token wordt geclaimd met `app.claim_one_time_use` (twee gelijktijdige pogingen: één
-slaagt); het account is intussen niet geblokkeerd of gedeactiveerd (anders `RESET_LINK_INVALID`); het wachtwoord voldoet aan
-`MIN_PASSWORD_LENGTH`, `MAX_PASSWORD_LENGTH` en de controle op gelekte wachtwoorden; `session_version` gaat omhoog zodat elke
-bestaande sessie vervalt (R-AUTH-08); er gaat een bevestigingsmail naar het adres. De tweede factor en de rol veranderen niet.
-`sendResetPassword` kiest de mail op het bestaan van een credential-account: zonder is het een uitnodiging (ongewijzigd, link
-naar `/uitnodiging`), met is het herstel.
+**Flow of setting the password**: the token is claimed with `app.claim_one_time_use` (two simultaneous attempts: one
+succeeds); the account has not been blocked or deactivated in the meantime (otherwise `RESET_LINK_INVALID`); the password meets
+`MIN_PASSWORD_LENGTH`, `MAX_PASSWORD_LENGTH` and the check for leaked passwords; `session_version` goes up so that every
+existing session expires (R-AUTH-08); a confirmation mail goes to the address. The second factor and the role do not change.
+`sendResetPassword` chooses the mail on the existence of a credential account: without one it is an invitation (unchanged, link
+to `/uitnodiging`), with one it is a reset.
 
-**Grenzen** in `src/core/shared/limits.ts`: `PASSWORD_RESET_TTL_SECONDS = 3600`, `PASSWORD_RESET_MAX_PER_HOUR = 3` (per adres),
-`PASSWORD_RESET_IP_MAX = 10` per `PASSWORD_RESET_IP_WINDOW_SECONDS = 3600` (OV-4). `INVITATION_TTL_SECONDS` blijft 7 dagen.
+**Limits** in `src/core/shared/limits.ts`: `PASSWORD_RESET_TTL_SECONDS = 3600`, `PASSWORD_RESET_MAX_PER_HOUR = 3` (per address),
+`PASSWORD_RESET_IP_MAX = 10` per `PASSWORD_RESET_IP_WINDOW_SECONDS = 3600` (OV-4). `INVITATION_TTL_SECONDS` stays 7 days.
 
-## Kopieer de vorm van
+## Integration
 
-- `src/core/api/auth/options.ts` — `disabledPaths`, `sendResetPassword` en de tokengeldigheid.
-- `src/core/api/auth/invitations.ts` — open tokens laten vervallen vóór een nieuw token.
-- `src/core/api/auth/one-time-use.ts` — eenmalig claimen van een link.
-- `src/core/api/auth/mailing.ts` — een mail per soort op het basissjabloon `src/core/api/mail/layout.ts`.
-- `db/migrations/20261103160000_one_time_use.sql` — functie van klasse `auth`, alleen voor `auth_service`.
-- `test/auth/eenmalig.int.test.ts` — eenmalig gebruik, ook bij twee gelijktijdige pogingen.
-- `src/web/features/invitation/invitation-page.tsx` — scherm met token uit de URL, wachtwoordveld en doorsturen naar `/login`.
-- `src/web/features/login/login-page.tsx` — `CenteredCard` met formulier zonder AppShell.
-- `src/web/routes/uitnodiging.tsx` — schermroute zonder `can()`-guard, met ErrorBoundary.
-- `e2e/account-lifecycle.spec.ts` — e2e met Mailpit: mail openen, link volgen, inloggen.
+n/a — no new external service; the mails go via the existing mail path (spec [mail-outbox](mail-outbox.md),
+`createSmtpMailer` in `src/core/api/mail/smtp.ts`), unchanged.
 
-## Hergebruik en UX
+## Copy the shape of
 
-- **Bestaande componenten**: `CenteredCard`, `Form`, `FormField`, `FormErrorSummary`, `Input`, `PasswordInput`, `Button`
-  (`busy`), `Notice`, `NavLink`. Geen nieuw component.
-- **Schermen** (beide zonder AppShell, zoals `/login`):
-  - `/wachtwoord-vergeten`: één veld voor het e-mailadres. Na verzenden vervangt de bevestiging het formulier.
-  - `/wachtwoord-herstellen?token=…`: nieuw wachtwoord en herhaling. Zonder token of met een ongeldig token: de melding van
-    `RESET_LINK_INVALID` met een link naar `/wachtwoord-vergeten`. Na succes door naar `/login` met de bevestiging.
-  - `/login` krijgt onder het formulier de link "Wachtwoord vergeten?", alleen met de schakelaar aan.
-- **Staten per scherm**: laden (geen: er is geen data vooraf), leeg (het lege formulier), fout (veldfout of `Notice`), bezig
-  (`busy` op de knop, velden niet te wijzigen), gelukt (bevestiging), verouderd (een link die intussen gebruikt of verlopen is:
+- `src/core/api/auth/options.ts` — `disabledPaths`, `sendResetPassword` and the token validity.
+- `src/core/api/auth/invitations.ts` — letting open tokens expire before a new token.
+- `src/core/api/auth/one-time-use.ts` — one-time claiming of a link.
+- `src/core/api/auth/mailing.ts` — one mail per kind on the base template `src/core/api/mail/layout.ts`.
+- `db/migrations/20261103160000_one_time_use.sql` — function of class `auth`, only for `auth_service`.
+- `test/auth/eenmalig.int.test.ts` — one-time use, also with two simultaneous attempts.
+- `src/web/features/invitation/invitation-page.tsx` — screen with a token from the URL, password field and redirect to `/login`.
+- `src/web/features/login/login-page.tsx` — `CenteredCard` with a form without AppShell.
+- `src/web/routes/uitnodiging.tsx` — screen route without a `can()` guard, with ErrorBoundary.
+- `e2e/account-lifecycle.spec.ts` — e2e with Mailpit: open mail, follow link, log in.
+
+## Reuse and UX
+
+- **Existing components**: `CenteredCard`, `Form`, `FormField`, `FormErrorSummary`, `Input`, `PasswordInput`, `Button`
+  (`busy`), `Notice`, `NavLink`. No new component.
+- **Screens** (both without AppShell, like `/login`):
+  - `/wachtwoord-vergeten`: one field for the email address. After submitting, the confirmation replaces the form.
+  - `/wachtwoord-herstellen?token=…`: new password and repetition. Without a token or with an invalid token: the message of
+    `RESET_LINK_INVALID` with a link to `/wachtwoord-vergeten`. After success on to `/login` with the confirmation.
+  - `/login` gets the link "Wachtwoord vergeten?" below the form, only with the switch on.
+- **States per screen**: loading (none: there is no data beforehand), empty (the empty form), error (field error or `Notice`), busy
+  (`busy` on the button, fields cannot be changed), success (confirmation), stale (a link that has been used or has expired in the meantime:
   `RESET_LINK_INVALID`).
-- **Alle zichtbare tekst letterlijk** (`src/web/copy/ui.ts` en `src/web/copy/errors.ts`):
+- **All visible text verbatim** (`src/web/copy/ui.ts` and `src/web/copy/errors.ts`):
 
-  | Plek | Tekst |
+  | Place | Text |
   |---|---|
-  | Link op `/login` | "Wachtwoord vergeten?" |
-  | Titel `/wachtwoord-vergeten` | "Wachtwoord vergeten" |
-  | Uitleg | "Vul je e-mailadres in. Je krijgt een link om een nieuw wachtwoord in te stellen." |
-  | Veldlabel / knop | "E-mailadres" / "Link versturen" |
-  | Bevestiging | "Als dit adres bij een account hoort, staat er binnen enkele minuten een mail in je inbox. De link werkt één uur." |
-  | Link terug | "Terug naar inloggen" |
-  | Titel `/wachtwoord-herstellen` | "Nieuw wachtwoord instellen" |
-  | Veldlabels / knop | "Nieuw wachtwoord" / "Nieuw wachtwoord herhalen" / "Wachtwoord instellen" |
-  | Bevestiging op `/login` | "Je wachtwoord is gewijzigd. Log in met je nieuwe wachtwoord." |
+  | Link on `/login` | "Wachtwoord vergeten?" |
+  | Title `/wachtwoord-vergeten` | "Wachtwoord vergeten" |
+  | Explanation | "Vul je e-mailadres in. Je krijgt een link om een nieuw wachtwoord in te stellen." |
+  | Field label / button | "E-mailadres" / "Link versturen" |
+  | Confirmation | "Als dit adres bij een account hoort, staat er binnen enkele minuten een mail in je inbox. De link werkt één uur." |
+  | Link back | "Terug naar inloggen" |
+  | Title `/wachtwoord-herstellen` | "Nieuw wachtwoord instellen" |
+  | Field labels / button | "Nieuw wachtwoord" / "Nieuw wachtwoord herhalen" / "Wachtwoord instellen" |
+  | Confirmation on `/login` | "Je wachtwoord is gewijzigd. Log in met je nieuwe wachtwoord." |
   | `RESET_LINK_INVALID` | "Deze link is verlopen of al gebruikt. Vraag een nieuwe aan." |
-  | Mail herstel, onderwerp | "Nieuw wachtwoord instellen" |
-  | Mail herstel, tekst | "Je hebt gevraagd om een nieuw wachtwoord. Stel het in via de knop hieronder. De link werkt één uur en één keer. Heb je dit niet gevraagd? Dan hoef je niets te doen; je wachtwoord blijft hetzelfde." |
-  | Mail herstel, knop | "Wachtwoord instellen" |
-  | Mail bevestiging, onderwerp | "Je wachtwoord is gewijzigd" |
-  | Mail bevestiging, tekst | "Het wachtwoord van je account is zojuist gewijzigd. Was jij dit niet? Neem dan contact op met de beheerder." |
+  | Reset mail, subject | "Nieuw wachtwoord instellen" |
+  | Reset mail, text | "Je hebt gevraagd om een nieuw wachtwoord. Stel het in via de knop hieronder. De link werkt één uur en één keer. Heb je dit niet gevraagd? Dan hoef je niets te doen; je wachtwoord blijft hetzelfde." |
+  | Reset mail, button | "Wachtwoord instellen" |
+  | Confirmation mail, subject | "Je wachtwoord is gewijzigd" |
+  | Confirmation mail, text | "Het wachtwoord van je account is zojuist gewijzigd. Was jij dit niet? Neem dan contact op met de beheerder." |
 
-  "Eén uur" in de teksten volgt `PASSWORD_RESET_TTL_SECONDS` via `format`; een test houdt tekst en grens gelijk.
-- **Focusvolgorde en toetsenbord**: focus op het eerste veld bij openen; na verzenden op `/wachtwoord-vergeten` gaat de focus
-  naar de bevestiging (`role="status"`); bij een fout naar `FormErrorSummary`. Alles werkt met Tab en Enter.
+  "Eén uur" in the texts follows `PASSWORD_RESET_TTL_SECONDS` via `format`; a test keeps text and limit equal.
+- **Focus order and keyboard**: focus on the first field on opening; after submitting on `/wachtwoord-vergeten` the focus goes
+  to the confirmation (`role="status"`); on an error to `FormErrorSummary`. Everything works with Tab and Enter.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **wachtwoordherstel/AC-1** — Gegeven de schakelaar uit, dan geeft `POST /api/auth/request-password-reset` 404, kent de router
-  `/wachtwoord-vergeten` en `/wachtwoord-herstellen` niet en staat de link niet op `/login`; de bestaande test per pad uit
-  `disabledPaths` blijft groen. Toets: `test/auth/wachtwoordherstel-uit.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-2** — Gegeven de schakelaar aan en een actief account, wanneer het adres wordt aangevraagd, dan komt
-  er precies één mail in Mailpit met een link naar `/wachtwoord-herstellen?token=…` en is het antwoord `{ ok: true }`. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-3** — Gegeven een onbekend adres en een uitgenodigd, een geblokkeerd en een gedeactiveerd account, dan
-  is het antwoord byte voor byte gelijk aan dat van AC-2, komt er geen mail en geen token. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-4** — Gegeven honderd aanvragen voor een bestaand en honderd voor een onbekend adres, dan gebeurt het
-  werk van stap 2 t/m 5 niet vóór het antwoord (de test telt: bij het antwoord is er nog geen token geschreven en geen mail
-  aangeboden) of loopt het voor beide door hetzelfde pad. Toets: `test/auth/wachtwoordherstel-timing.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-5** — Gegeven `PASSWORD_RESET_MAX_PER_HOUR` aanvragen voor één adres binnen het venster, dan geeft de
-  volgende nog steeds `{ ok: true }` en komt er geen mail bij; na het venster weer wel. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-6** — Gegeven `PASSWORD_RESET_IP_MAX` aanvragen vanaf één IP binnen het venster, dan geeft de volgende
-  `RATE_LIMITED`, ongeacht het adres. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-7** — Gegeven twee aanvragen na elkaar voor hetzelfde account, dan werkt alleen de link uit de laatste
-  mail; de eerste geeft `RESET_LINK_INVALID`. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-8** — Gegeven een geldige link, wanneer het nieuwe wachtwoord wordt ingesteld, dan logt het oude
-  wachtwoord niet meer in en het nieuwe wel, zijn alle eerdere sessies van het account ongeldig, bevat het antwoord geen
-  `token` en zet het geen sessiecookie. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-9** — Gegeven een geldige link, wanneer hij twee keer tegelijk wordt gebruikt, dan slaagt precies één
-  poging en geeft de andere `RESET_LINK_INVALID`; na `PASSWORD_RESET_TTL_SECONDS` geeft elke poging `RESET_LINK_INVALID`. Toets: `test/auth/wachtwoordherstel-eenmalig.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-10** — Gegeven een link, wanneer het account daarna geblokkeerd of gedeactiveerd wordt, dan geeft
-  instellen `RESET_LINK_INVALID` en blijft het wachtwoord ongewijzigd. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-11** — Gegeven een account met een beheerrol en TOTP, wanneer het wachtwoord is hersteld, dan vraagt
-  inloggen nog steeds de tweede factor en is het TOTP-geheim ongewijzigd; zonder code geeft een beheerroute `MFA_REQUIRED`. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-12** — Gegeven een wachtwoord korter dan `MIN_PASSWORD_LENGTH`, langer dan `MAX_PASSWORD_LENGTH` of
-  bekend als gelekt, dan dezelfde code als bij het accepteren van een uitnodiging, blijft de link bruikbaar en verandert het
-  wachtwoord niet. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-13** — Gegeven een uitgenodigd account, dan gaat de uitnodigingsmail nog steeds naar `/uitnodiging`
-  met geldigheid `INVITATION_TTL_SECONDS`, en heeft een herstellink nooit die geldigheid. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-14** — Gegeven een geslaagd herstel, dan komt er één bevestigingsmail met het letterlijke onderwerp, en
-  bevat geen van beide mails het wachtwoord of een sessietoken. Toets: `test/auth/wachtwoordherstel.int.test.ts` (nieuw)
-- **wachtwoordherstel/AC-15** — Gegeven `APP_ENV=staging` of `production` zonder de voorwaarde van OV-3, wanneer de API start
-  met de schakelaar aan, dan weigert `createAuth` met een melding die de schakelaar noemt. Toets: `src/core/api/auth/options-password-reset.test.ts` (nieuw)
-- **wachtwoordherstel/AC-16** — Gegeven de schakelaar aan, wanneer een gebruiker via `/login` → "Wachtwoord vergeten?" de hele
-  flow doorloopt tegen de echte stack, dan ziet hij elke tekst letterlijk, logt hij in met het nieuwe wachtwoord, en vindt axe op
-  beide schermen op 375 en 1280 px geen overtredingen. Toets: `e2e/wachtwoordherstel.spec.ts` (nieuw)
-- **wachtwoordherstel/AC-17** — Gegeven een ingelogde gebruiker, wanneer hij een van beide schermen opent, dan komt hij op de
-  startpagina. Toets: `e2e/wachtwoordherstel.spec.ts` (nieuw)
+- **wachtwoordherstel/AC-1** — Given the switch off, then `POST /api/auth/request-password-reset` returns 404, the router does not know
+  `/wachtwoord-vergeten` and `/wachtwoord-herstellen` and the link is not on `/login`; the existing test per path from
+  `disabledPaths` stays green. Test: `test/auth/wachtwoordherstel-uit.int.test.ts` (new)
+- **wachtwoordherstel/AC-2** — Given the switch on and an active account, when the address is requested, then
+  exactly one mail arrives in Mailpit with a link to `/wachtwoord-herstellen?token=…` and the response is `{ ok: true }`. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-3** — Given an unknown address and an invited, a blocked and a deactivated account, then
+  the response is byte for byte equal to that of AC-2, and no mail and no token are created. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-4** — Given a hundred requests for an existing and a hundred for an unknown address, then the
+  work of steps 2 to 5 does not happen before the response (the test counts: at the response no token has been written yet and no mail
+  offered) or it runs through the same path for both. Test: `test/auth/wachtwoordherstel-timing.int.test.ts` (new)
+- **wachtwoordherstel/AC-5** — Given `PASSWORD_RESET_MAX_PER_HOUR` requests for one address within the window, then the
+  next one still returns `{ ok: true }` and no further mail arrives; after the window it does again. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-6** — Given `PASSWORD_RESET_IP_MAX` requests from one IP within the window, then the next one returns
+  `RATE_LIMITED`, regardless of the address. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-7** — Given two requests in a row for the same account, then only the link from the last
+  mail works; the first returns `RESET_LINK_INVALID`. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-8** — Given a valid link, when the new password is set, then the old
+  password no longer logs in and the new one does, all earlier sessions of the account are invalid, the response has no
+  `token` and it sets no session cookie. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-9** — Given a valid link, when it is used twice at the same time, then exactly one
+  attempt succeeds and the other returns `RESET_LINK_INVALID`; after `PASSWORD_RESET_TTL_SECONDS` every attempt returns `RESET_LINK_INVALID`. Test: `test/auth/wachtwoordherstel-eenmalig.int.test.ts` (new)
+- **wachtwoordherstel/AC-10** — Given a link, when the account is blocked or deactivated afterwards, then
+  setting the password returns `RESET_LINK_INVALID` and the password stays unchanged. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-11** — Given an account with an admin role and TOTP, when the password has been reset, then
+  login still asks for the second factor and the TOTP secret is unchanged; without a code an admin route returns `MFA_REQUIRED`. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-12** — Given a password shorter than `MIN_PASSWORD_LENGTH`, longer than `MAX_PASSWORD_LENGTH` or
+  known as leaked, then the same code as when accepting an invitation, the link stays usable and the
+  password does not change. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-13** — Given an invited account, then the invitation mail still goes to `/uitnodiging`
+  with validity `INVITATION_TTL_SECONDS`, and a reset link never has that validity. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-14** — Given a successful reset, then one confirmation mail arrives with the verbatim subject, and
+  neither mail contains the password or a session token. Test: `test/auth/wachtwoordherstel.int.test.ts` (new)
+- **wachtwoordherstel/AC-15** — Given `APP_ENV=staging` or `production` without the condition of OV-3, when the API starts
+  with the switch on, then `createAuth` refuses with a message that names the switch. Test: `src/core/api/auth/options-password-reset.test.ts` (new)
+- **wachtwoordherstel/AC-16** — Given the switch on, when a user goes through the whole flow via `/login` → "Wachtwoord vergeten?"
+  against the real stack, then they see every text verbatim, log in with the new password, and axe finds no violations on
+  both screens at 375 and 1280 px. Test: `e2e/wachtwoordherstel.spec.ts` (new)
+- **wachtwoordherstel/AC-17** — Given a logged-in user, when they open either screen, then they land on the
+  start page. Test: `e2e/wachtwoordherstel.spec.ts` (new)
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behavior | Error code |
 |---|---|---|
-| Adres met andere hoofdletters of spaties eromheen | genormaliseerd zoals bij inloggen | |
-| De link wordt geopend door een mailscanner (GET) | een GET verandert niets; alleen de POST met het wachtwoord claimt het token (R-AUTH-05) | |
-| Het e-mailadres van het account wijzigt na de aanvraag | de link vervalt | `RESET_LINK_INVALID` |
-| Uitnodiging en herstel door elkaar | een uitnodigingstoken werkt alleen op `/uitnodiging`-gedrag (credential aanmaken); een hersteltoken nooit voor een account zonder credential | `RESET_LINK_INVALID` |
-| De mail kan niet verzonden worden | de aanvrager merkt niets; de wachtrij herhaalt (OV-2) | |
-| Body met een extra veld | geweigerd | `VALIDATION` |
+| Address with different capitals or spaces around it | normalized as at login | |
+| The link is opened by a mail scanner (GET) | a GET changes nothing; only the POST with the password claims the token (R-AUTH-05) | |
+| The email address of the account changes after the request | the link expires | `RESET_LINK_INVALID` |
+| Invitation and reset mixed up | an invitation token only works for `/uitnodiging` behavior (creating a credential); a reset token never for an account without a credential | `RESET_LINK_INVALID` |
+| The mail cannot be sent | the requester notices nothing; the queue retries (OV-2) | |
+| Body with an extra field | refused | `VALIDATION` |
 
-## Raakt ook
+## Also affects
 
-- `docs/framework.md`: R-AUTH-04 (pad open met de schakelaar), R-EXC-03 (twee schermen), R-AUTH-05 (tokengeldigheid herstel).
-- ADR 0043 punt 3 (besluit-PR) en de test per pad uit `disabledPaths`.
-- `check:secdef`, `db/tests/functies.sql`, `db/tests/rate_limits.sql`; `e2e/rate-limit.spec.ts` blijft groen.
-- De securitysuite: het pad is anoniem en komt in de lijst van paden zonder login met zijn eigen negatieve gevallen.
-- `docs/operations/eerste-admin.md`: een beheerder die ook zijn tweede factor kwijt is, gebruikt nog steeds het runbook.
-- Audit: een auditregel voor zelfherstel vraagt een eigen writer voor Better Auth-acties zonder admin (`app.audit_account_action`
-  eist `app.is_mfa_admin()`, ADR 0051 punt 2) en een eigen besluit; tot die er is, geen regel. ST-04 (gearchiveerd) dekte alleen admin-acties.
+- `docs/framework.md`: R-AUTH-04 (path open with the switch), R-EXC-03 (two screens), R-AUTH-05 (token validity of the reset).
+- ADR 0043 point 3 (decision PR) and the test per path from `disabledPaths`.
+- `check:secdef`, `db/tests/functies.sql`, `db/tests/rate_limits.sql`; `e2e/rate-limit.spec.ts` stays green.
+- The security suite: the path is anonymous and goes into the list of paths without login with its own negative cases.
+- `docs/operations/eerste-admin.md`: an administrator who has also lost their second factor still uses the runbook.
+- Audit: an audit line for self-service reset needs its own writer for Better Auth actions without admin (`app.audit_account_action`
+  requires `app.is_mfa_admin()`, ADR 0051 point 2) and its own decision; until that exists, no line. ST-04 (archived) only covered admin actions.
 
-## Buiten scope
+## Out of scope
 
-- Zelf registreren; herstel van een verloren tweede factor (backupcodes: ST-02).
-- Inloggen met een magic link als vervanging van het wachtwoord.
-- Herstel via sms of beveiligingsvragen.
-- CAPTCHA zelf (ST-10); deze spec legt alleen de afhankelijkheid vast (OV-3).
+- Self-registration; recovery of a lost second factor (backup codes: ST-02).
+- Logging in with a magic link as a replacement for the password.
+- Recovery via SMS or security questions.
+- CAPTCHA itself (ST-10); this spec only records the dependency (OV-3).
 
-## Testplan
+## Test plan
 
-- Integratietests tegen de echte stack met Mailpit, met de schakelaar aan en uit (twee app-instanties in de test).
-- pgTAP voor de nieuwe functie; racetest op twee verbindingen voor het eenmalige gebruik.
-- e2e op 375 en 1280 px met axe en CSP aan.
-- De bestaande auth-integratietests draaien ongewijzigd groen (R-AUTH-09); een gewijzigde bestaande test staat met reden in de PR.
+- Integration tests against the real stack with Mailpit, with the switch on and off (two app instances in the test).
+- pgTAP for the new function; race test on two connections for the one-time use.
+- e2e at 375 and 1280 px with axe and CSP on.
+- The existing auth integration tests run green unchanged (R-AUTH-09); a changed existing test is listed with its reason in the PR.
 
-## Open vragen
+## Open questions
 
-Een vraag zonder aanbeveling (de eigenaar kiest) blokkeert `goedgekeurd`; een vraag met aanbeveling mag blijven staan. `check-docs` telt elke regel in deze sectie met het waarschuwingsteken en "open" (ook met U+FE0F of hoofdletter, ook zonder opsommingsteken).
+A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a question with a recommendation may stay. `check-docs` counts every line in this section with the warning sign and "open" (also with U+FE0F or a capital letter, also without a bullet).
 
-- **OV-1** — Mag een account met een beheerrol zelf herstellen. Aanbeveling: ja; de tweede factor blijft verplicht, dus een
-  gekaapte mailbox alleen geeft geen beheersessie. Het alternatief (beheerrollen alleen via de resetlink van een andere
-  beheerder) sluit de laatste beheerder buiten.
-- **OV-2** — Bouwen vóór of na de mail-outbox (ST-03). Aanbeveling: erna. De roadmap vraagt bij ST-02 geen synchroon mailpad te
-  kopiëren als de outbox de geldende route wordt, en in de wachtrij zetten kost voor elk adres even veel tijd (AC-4).
-- **OV-3** — Voorwaarde om de schakelaar in staging en productie aan te mogen zetten. Aanbeveling: CAPTCHA op het aanvraagpad
-  (R-AUTH-05; komt met ST-10); tot die er is weigert `createAuth` de schakelaar buiten `local` en `test`.
-- **OV-4** — De vier grenswaarden. Aanbeveling: link één uur geldig, drie mails per adres per uur, tien aanvragen per IP per uur.
-- **OV-5** — Een aanvraag voor een uitgenodigd account dat nog geen wachtwoord heeft. Aanbeveling: geen mail; opnieuw uitnodigen
-  blijft bij de beheerder, anders kan iedereen een uitnodiging laten verlengen.
-- **OV-6** — De bevestigingsmail na een geslaagd herstel. Aanbeveling: ja, altijd; het is het enige signaal voor de eigenaar
-  van het account als iemand anders de link gebruikte.
+- **OV-1** — May an account with an admin role reset its own password. Recommendation: yes; the second factor stays mandatory, so a
+  hijacked mailbox alone gives no admin session. The alternative (admin roles only via the reset link of another
+  administrator) locks out the last administrator.
+- **OV-2** — Build before or after the mail outbox (ST-03). Recommendation: after it. At ST-02 the roadmap asks not to copy a synchronous mail path
+  if the outbox becomes the applicable route, and putting it in the queue costs the same time for every address (AC-4).
+- **OV-3** — Condition for being allowed to turn the switch on in staging and production. Recommendation: CAPTCHA on the request path
+  (R-AUTH-05; comes with ST-10); until that exists `createAuth` refuses the switch outside `local` and `test`.
+- **OV-4** — The four limit values. Recommendation: link valid for one hour, three mails per address per hour, ten requests per IP per hour.
+- **OV-5** — A request for an invited account that has no password yet. Recommendation: no mail; inviting again
+  stays with the administrator, otherwise anyone can get an invitation extended.
+- **OV-6** — The confirmation mail after a successful reset. Recommendation: yes, always; it is the only signal for the owner
+  of the account if someone else used the link.

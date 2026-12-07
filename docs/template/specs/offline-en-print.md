@@ -1,168 +1,172 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: offline-en-print
-sjabloon: mini
+template: mini
 scope: functionele-ui
 ---
 
-# Offline-melding en printstijlen in de AppShell
+# Offline notice and print styles in the AppShell
 
-## Doel
+## Goal
 
-Elke nieuwe app uit de template meldt zonder eigen code dat het netwerk wegvalt en weer terug is, en drukt een scherm af
-zonder navigatie, topbalk en meldingen, met de inhoud op volle breedte in lichte kleuren.
+Every new app from the template reports, without code of its own, that the network drops and comes back, and prints a
+screen without navigation, top bar and notifications, with the content at full width in light colours.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Alle ingelogde gebruikers op een scherm met de AppShell, ongeacht rol; geen nieuwe rol, permissie of `can()`-wijziging.
-Schermen zonder AppShell (`/login`, `/uitnodiging`, CenteredCard) tonen de melding niet; een app kan daar zelf
-`OfflineNotice` plaatsen (zie "Hergebruik en UX").
+All signed-in users on a screen with the AppShell, whatever their role; no new role, permission or `can()` change.
+Screens without the AppShell (`/login`, `/uitnodiging`, CenteredCard) do not show the notice; an app can place
+`OfflineNotice` there itself (see "Reuse and UX").
 
-## Routes en foutcodes
+## Routes and error codes
 
-N.v.t. — alleen bestaande UI-componenten in `src/core/web/ui` en vaste teksten in `src/core/web/copy`; geen route, API,
-permissie, foutcode, migratie, provider of dependency. De melding leest alleen `navigator.onLine` en de events `online` en
-`offline` van `window`; geen netwerkverzoek (geen ping), geen `matchMedia` of `userAgent` (R-WEB-01), geen globale store.
+n/a — only existing UI components in `src/core/web/ui` and fixed texts in `src/core/web/copy`; no route, API, permission,
+error code, migration, provider or dependency. The notice reads only `navigator.onLine` and the `online` and `offline`
+events of `window`; no network request (no ping), no `matchMedia` or `userAgent` (R-WEB-01), no global store.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/web/ui/toast.tsx` — statusmelding met `role="status"` zonder aria-live-container eromheen, timer van 5000 ms
-  zoals `SUCCESS_MS`, timers opruimen bij unmount; teksten uit `uiTexts`.
-- `src/core/web/ui/notice.tsx` — de kleurklassen per toon (`warning`, `success`) in één CVA-recept.
-- `src/core/web/ui/app-shell.tsx` — plaats in de schil, skip-link, effect met opruimfunctie.
-- `src/core/web/ui/notice.test.tsx` — vorm van een componenttest op rol en tekst.
-- `e2e/shell.spec.ts` — inloggen als admin en de schil testen tegen de echte stack.
+- `src/core/web/ui/toast.tsx` — status message with `role="status"` without an aria-live container around it, a timer of
+  5000 ms like `SUCCESS_MS`, timers cleaned up on unmount; texts from `uiTexts`.
+- `src/core/web/ui/notice.tsx` — the colour classes per tone (`warning`, `success`) in one CVA recipe.
+- `src/core/web/ui/app-shell.tsx` — place in the shell, skip link, effect with a cleanup function.
+- `src/core/web/ui/notice.test.tsx` — shape of a component test on role and text.
+- `e2e/shell.spec.ts` — signing in as admin and testing the shell against the real stack.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Offline-melding (`OfflineNotice`, eenheidstests met nagebootste `navigator.onLine` en `window`-events, nep-timers):
+Offline notice (`OfflineNotice`, unit tests with simulated `navigator.onLine` and `window` events, fake timers):
 
-- **offline-en-print/AC-1** — Gegeven `navigator.onLine` is `true` bij het mounten, dan rendert `OfflineNotice` niets: geen
-  element met `role="status"`, geen tekst "Je bent offline." en geen tekst "Weer online.".
-  Toets: `src/core/web/ui/offline-notice.test.tsx`
-- **offline-en-print/AC-2** — Gegeven online, wanneer `window` een `offline`-event krijgt (met `navigator.onLine` `false`), dan
-  staat er precies één element met `role="status"` met de tekst "Je bent offline. Wijzigingen worden niet opgeslagen tot de
-  verbinding terug is." en is `document.activeElement` onveranderd. Toets: `src/core/web/ui/offline-notice.test.tsx`
-- **offline-en-print/AC-3** — Gegeven `navigator.onLine` is `false` bij het mounten, dan staat de offline-tekst er direct (zonder
-  event) en verschijnt "Weer online." niet. Toets: `src/core/web/ui/offline-notice.test.tsx`
-- **offline-en-print/AC-4** — Gegeven offline, wanneer een `online`-event komt, dan vervangt "Weer online." de offline-tekst in
-  hetzelfde soort `role="status"`-element; na 4999 ms staat die tekst er nog, na 5000 ms rendert `OfflineNotice` niets meer.
-  Toets: `src/core/web/ui/offline-notice.test.tsx`
-- **offline-en-print/AC-5** — Gegeven online zonder voorafgaande offline-staat, wanneer een `online`-event komt (ook twee keer
-  achter elkaar), dan verschijnt "Weer online." niet. Toets: `src/core/web/ui/offline-notice.test.tsx`
-- **offline-en-print/AC-6** — Gegeven "Weer online." staat er, wanneer binnen 5000 ms een `offline`-event komt, dan staat de
-  offline-tekst er direct en staat zij er ook na nog eens 5000 ms (de oude timer verwijdert haar niet). Een volgend
-  `online`-event start een nieuwe periode van 5000 ms. Toets: `src/core/web/ui/offline-notice.test.tsx`
-- **offline-en-print/AC-7** — Twee `offline`-events achter elkaar geven één element en de offline-tekst één keer.
-  Toets: `src/core/web/ui/offline-notice.test.tsx`
-- **offline-en-print/AC-8** — Na unmount zijn de listeners voor `online` en `offline` verwijderd (spy op
-  `removeEventListener` met dezelfde handler) en loopt er geen timer meer (`vi.getTimerCount()` is 0); events daarna geven
-  geen React-waarschuwing. Toets: `src/core/web/ui/offline-notice.test.tsx`
-- **offline-en-print/AC-9** — De melding bevat geen knop, link of `tabindex`; de offline-staat heeft de klassen
-  `border-warning` en `text-warning`, de herstelstaat `border-success` en `text-success` (gelijk aan Notice `warning` en
-  `success`), en beide de klasse `print:hidden`. Toets: `src/core/web/ui/offline-notice.test.tsx`
+- **offline-en-print/AC-1** — Given `navigator.onLine` is `true` on mount, then `OfflineNotice` renders nothing: no element
+  with `role="status"`, no text "Je bent offline." and no text "Weer online.".
+  Test: `src/core/web/ui/offline-notice.test.tsx`
+- **offline-en-print/AC-2** — Given online, when `window` receives an `offline` event (with `navigator.onLine` `false`), then
+  there is exactly one element with `role="status"` with the text "Je bent offline. Wijzigingen worden niet opgeslagen tot de
+  verbinding terug is." and `document.activeElement` is unchanged. Test: `src/core/web/ui/offline-notice.test.tsx`
+- **offline-en-print/AC-3** — Given `navigator.onLine` is `false` on mount, then the offline text is there at once (without
+  an event) and "Weer online." does not appear. Test: `src/core/web/ui/offline-notice.test.tsx`
+- **offline-en-print/AC-4** — Given offline, when an `online` event arrives, then "Weer online." replaces the offline text in
+  the same kind of `role="status"` element; after 4999 ms that text is still there, after 5000 ms `OfflineNotice` renders
+  nothing any more. Test: `src/core/web/ui/offline-notice.test.tsx`
+- **offline-en-print/AC-5** — Given online without a preceding offline state, when an `online` event arrives (also twice in
+  a row), then "Weer online." does not appear. Test: `src/core/web/ui/offline-notice.test.tsx`
+- **offline-en-print/AC-6** — Given "Weer online." is shown, when an `offline` event arrives within 5000 ms, then the offline
+  text is there at once and is still there after another 5000 ms (the old timer does not remove it). A following `online`
+  event starts a new period of 5000 ms. Test: `src/core/web/ui/offline-notice.test.tsx`
+- **offline-en-print/AC-7** — Two `offline` events in a row give one element and the offline text once.
+  Test: `src/core/web/ui/offline-notice.test.tsx`
+- **offline-en-print/AC-8** — After unmount the listeners for `online` and `offline` are removed (spy on
+  `removeEventListener` with the same handler) and no timer is running any more (`vi.getTimerCount()` is 0); events after
+  that give no React warning. Test: `src/core/web/ui/offline-notice.test.tsx`
+- **offline-en-print/AC-9** — The notice contains no button, link or `tabindex`; the offline state has the classes
+  `border-warning` and `text-warning`, the recovered state `border-success` and `text-success` (equal to Notice `warning`
+  and `success`), and both have the class `print:hidden`. Test: `src/core/web/ui/offline-notice.test.tsx`
 
-AppShell en printstijlen (componenttests op klassen, e2e op berekende stijl):
+AppShell and print styles (component tests on classes, e2e on computed style):
 
-- **offline-en-print/AC-10** — Gegeven de AppShell en een `offline`-event, dan staat de melding precies één keer in de DOM,
-  na de `header` van de Topbar en vóór `main`; de skip-link "Naar de inhoud" blijft de eerste Tab-stop en de melding is geen
-  Tab-stop. Online rendert de AppShell geen extra element met `role="status"`.
-  Toets: `src/core/web/ui/app-shell-print.test.tsx`
-- **offline-en-print/AC-11** — In de AppShell hebben de skip-link, de `aside` met de Sidebar en de melding de klasse
-  `print:hidden`; de buitenste container heeft `print:block` en `main` heeft `print:p-0`. Afzonderlijk gerenderd hebben de
-  `header` van `Topbar`, de `nav` van `Sidebar` en de buitenste container van `Toaster` de klasse `print:hidden`.
-  Toets: `src/core/web/ui/app-shell-print.test.tsx`
-- **offline-en-print/AC-12** — Gegeven `data-theme="dark"` op `<html>` en de AppShell gemount, wanneer `window` een
-  `beforeprint`-event krijgt, dan is `data-theme` `light`; na `afterprint` is het weer `dark`. De localStorage-sleutel `thema`
-  verandert in beide stappen niet. Toets: `src/core/web/ui/app-shell-print.test.tsx`
-- **offline-en-print/AC-13** — Gegeven `data-theme="light"`, dan laten `beforeprint` en `afterprint` `data-theme` op `light`.
-  Een `afterprint` zonder voorafgaande `beforeprint` verandert niets. Unmount tussen `beforeprint` en `afterprint` zet het
-  oorspronkelijke thema terug en verwijdert beide listeners. Toets: `src/core/web/ui/app-shell-print.test.tsx`
-- **offline-en-print/AC-14** — E2e tegen de echte stack, ingelogd als admin op een scherm met AppShell (1280 px): na
-  `context.setOffline(true)` is de offline-tekst zichtbaar met rol `status`; na `context.setOffline(false)` verschijnt
-  "Weer online.". Met `page.emulateMedia({ media: 'print' })` en offline hebben de skip-link, `aside`, de Topbar-`header`, de
-  melding en de toastcontainer berekende `display: none`, en is de breedte van `main` gelijk aan de breedte van `body`
-  (marge 1 px). Terug naar `media: 'screen'` is de Topbar weer zichtbaar. Op 375 px geldt dezelfde printcontrole.
-  Toets: `e2e/offline-en-print.spec.ts`
-- **offline-en-print/AC-15** — `OfflineNotice` is te importeren uit `src/web/ui/index.ts` en staat in
-  `example-targets.ts` in het voorbeelddoel `example-layout`. Toets: `src/web/ui/offline-notice-index.test.ts`
+- **offline-en-print/AC-10** — Given the AppShell and an `offline` event, then the notice is in the DOM exactly once, after
+  the `header` of the Topbar and before `main`; the skip link "Naar de inhoud" stays the first Tab stop and the notice is no
+  Tab stop. Online, the AppShell renders no extra element with `role="status"`.
+  Test: `src/core/web/ui/app-shell-print.test.tsx`
+- **offline-en-print/AC-11** — In the AppShell the skip link, the `aside` with the Sidebar and the notice have the class
+  `print:hidden`; the outer container has `print:block` and `main` has `print:p-0`. Rendered separately, the `header` of
+  `Topbar`, the `nav` of `Sidebar` and the outer container of `Toaster` have the class `print:hidden`.
+  Test: `src/core/web/ui/app-shell-print.test.tsx`
+- **offline-en-print/AC-12** — Given `data-theme="dark"` on `<html>` and the AppShell mounted, when `window` receives a
+  `beforeprint` event, then `data-theme` is `light`; after `afterprint` it is `dark` again. The localStorage key `thema` does
+  not change in either step. Test: `src/core/web/ui/app-shell-print.test.tsx`
+- **offline-en-print/AC-13** — Given `data-theme="light"`, then `beforeprint` and `afterprint` leave `data-theme` at
+  `light`. An `afterprint` without a preceding `beforeprint` changes nothing. Unmount between `beforeprint` and `afterprint`
+  restores the original theme and removes both listeners. Test: `src/core/web/ui/app-shell-print.test.tsx`
+- **offline-en-print/AC-14** — E2e against the real stack, signed in as admin on a screen with the AppShell (1280 px): after
+  `context.setOffline(true)` the offline text is visible with role `status`; after `context.setOffline(false)` "Weer online."
+  appears. With `page.emulateMedia({ media: 'print' })` and offline, the skip link, `aside`, the Topbar `header`, the notice
+  and the toast container have computed `display: none`, and the width of `main` equals the width of `body` (margin 1 px).
+  Back to `media: 'screen'` the Topbar is visible again. At 375 px the same print check applies.
+  Test: `e2e/offline-en-print.spec.ts`
+- **offline-en-print/AC-15** — `OfflineNotice` can be imported from `src/web/ui/index.ts` and is in `example-targets.ts` in
+  the example target `example-layout`. Test: `src/web/ui/offline-notice-index.test.ts`
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: AppShell, Topbar, Sidebar, Toaster (`src/core/web/ui`); het CVA-recept van Notice levert de
-  kleurklassen (`notice.tsx` exporteert daarvoor `noticeVariants`; het gedrag van `Notice` verandert niet). Nieuw publiek
-  component `OfflineNotice` in `src/core/web/ui/offline-notice.tsx`, zonder props; het online-hookje erin wordt niet
-  geëxporteerd. Geen `Notice` binnen `OfflineNotice` (dat zou een tweede `role="status"` nesten).
-- Plaats: de AppShell rendert `OfflineNotice` één keer in de inhoudskolom, tussen Topbar en `main`, in de normale flow
-  (niet `fixed`, niet `sticky`): de melding schuift de inhoud omlaag en dekt niets af. Een app rendert `OfflineNotice` alleen
-  zelf op schermen zonder AppShell; binnen de AppShell niet (dan staat hij er twee keer). Dat staat in de gebruiksdoc.
-- Staten van de melding: online (niets gerenderd), offline (waarschuwing, blijft tot herstel, niet te sluiten), hersteld
-  (succes, 5000 ms, dan weg; geen pauze bij hover, het is alleen informatie). Laden, leeg, fout, bezig en verouderd: n.v.t. —
-  de melding haalt niets op.
-- Print: skip-link, sidebar, topbalk, toasts en melding verdwijnen; de buitenste grid wordt `block`, `main` zonder padding, dus
-  de inhoud krijgt de volle paginabreedte. Lichte kleuren: de AppShell zet bij `beforeprint` `data-theme` tijdelijk op `light`
-  en zet bij `afterprint` het vorige thema terug, zonder `setTheme` (de bewaarde keuze blijft). Alle print-klassen staan in
-  `src/core/web/ui`, niet in `features/` (R-UI-04). Een geopende mobiele menusheet tijdens afdrukken: buiten scope.
-- Alle zichtbare tekst letterlijk (nieuw in `uiTexts` in `src/core/web/copy/ui.ts`):
+- Existing components: AppShell, Topbar, Sidebar, Toaster (`src/core/web/ui`); the CVA recipe of Notice supplies the colour
+  classes (`notice.tsx` exports `noticeVariants` for that; the behaviour of `Notice` does not change). New public component
+  `OfflineNotice` in `src/core/web/ui/offline-notice.tsx`, without props; the online hook inside it is not exported. No
+  `Notice` inside `OfflineNotice` (that would nest a second `role="status"`).
+- Place: the AppShell renders `OfflineNotice` once in the content column, between Topbar and `main`, in the normal flow (not
+  `fixed`, not `sticky`): the notice pushes the content down and covers nothing. An app renders `OfflineNotice` itself only
+  on screens without the AppShell; not inside the AppShell (it would then appear twice). The user doc says so.
+- States of the notice: online (nothing rendered), offline (warning, stays until recovery, cannot be closed), recovered
+  (success, 5000 ms, then gone; no pause on hover, it is only information). Loading, empty, error, busy and stale: n/a — the
+  notice fetches nothing.
+- Print: skip link, sidebar, top bar, toasts and notice disappear; the outer grid becomes `block`, `main` without padding, so
+  the content gets the full page width. Light colours: on `beforeprint` the AppShell temporarily sets `data-theme` to `light`
+  and on `afterprint` restores the previous theme, without `setTheme` (the stored choice stays). All print classes are in
+  `src/core/web/ui`, not in `features/` (R-UI-04). An open mobile menu sheet while printing: out of scope.
+- All visible text verbatim (new in `uiTexts` in `src/core/web/copy/ui.ts`):
   - `offline`: "Je bent offline. Wijzigingen worden niet opgeslagen tot de verbinding terug is."
   - `backOnline`: "Weer online."
-  - Catalogustekst voor `example-layout` wordt: "Bekijk de echte navigatie en topbalk rondom deze pagina; open op mobiel het
+  - Catalogue text for `example-layout` becomes: "Bekijk de echte navigatie en topbalk rondom deze pagina; open op mobiel het
     hoofdmenu. Zet het netwerk uit (ontwikkelhulpmiddelen, Offline) voor de offlinemelding, of druk af voor de printweergave."
-- Focusvolgorde en toetsenbord: de melding is geen Tab-stop en verplaatst de focus niet; de schermlezer leest haar beleefd
-  voor via `role="status"`. Skip-link blijft de eerste Tab-stop. Afdrukken via Ctrl+P / Cmd+P of het browsermenu; geen eigen
-  printknop.
+- Focus order and keyboard: the notice is no Tab stop and does not move the focus; the screen reader announces it politely
+  through `role="status"`. The skip link stays the first Tab stop. Printing through Ctrl+P / Cmd+P or the browser menu; no
+  print button of its own.
 
-## Raakt ook
+## Data changes (with grants)
 
-Bron (kit en tekst):
+n/a — no migration, table or grant (see "Routes and error codes").
 
-- `src/core/web/ui/offline-notice.tsx` (nieuw: `OfflineNotice`)
-- `src/core/web/ui/app-shell.tsx` (melding plaatsen, print-klassen, `beforeprint`/`afterprint`)
-- `src/core/web/ui/topbar.tsx`, `src/core/web/ui/sidebar.tsx`, `src/core/web/ui/toast.tsx` (alleen `print:hidden`)
-- `src/core/web/ui/notice.tsx` (alleen export van `noticeVariants`)
+## Also affects
+
+Source (kit and text):
+
+- `src/core/web/ui/offline-notice.tsx` (new: `OfflineNotice`)
+- `src/core/web/ui/app-shell.tsx` (placing the notice, print classes, `beforeprint`/`afterprint`)
+- `src/core/web/ui/topbar.tsx`, `src/core/web/ui/sidebar.tsx`, `src/core/web/ui/toast.tsx` (only `print:hidden`)
+- `src/core/web/ui/notice.tsx` (only the export of `noticeVariants`)
 - `src/core/web/copy/ui.ts` (`offline`, `backOnline`)
 
-Barrel en catalogus:
+Barrel and catalogue:
 
 - `src/web/ui/index.ts` (export `OfflineNotice`)
-- `src/web/features/design-system/example-targets.ts` (`OfflineNotice` bij `example-layout`, tekst hierboven)
+- `src/web/features/design-system/example-targets.ts` (`OfflineNotice` at `example-layout`, text above)
 
-Tests (nieuw; bestaande tests niet wijzigen of skippen):
+Tests (new; do not change or skip existing tests):
 
-- `src/core/web/ui/offline-notice.test.tsx` (AC-1 t/m AC-9)
-- `src/core/web/ui/offline-notice-sync.test.tsx` (regressie bij AC-3/AC-4: `navigator.onLine` opnieuw lezen na het
-  koppelen van de listeners)
-- `src/core/web/ui/app-shell-print.test.tsx` (AC-10 t/m AC-13)
+- `src/core/web/ui/offline-notice.test.tsx` (AC-1 to AC-9)
+- `src/core/web/ui/offline-notice-sync.test.tsx` (regression for AC-3/AC-4: read `navigator.onLine` again after attaching
+  the listeners)
+- `src/core/web/ui/app-shell-print.test.tsx` (AC-10 to AC-13)
 - `e2e/offline-en-print.spec.ts` (AC-14)
 - `src/web/ui/offline-notice-index.test.ts` (AC-15)
 
-Buiten de AC's, als bewijs in de PR: `pnpm check:catalogus` groen, bestaande tests (o.a. `app-shell.test.tsx`,
-`toast.test.tsx`) ongewijzigd groen, geen nieuwe dependency, token of stylesheetwijziging.
+Outside the ACs, as evidence in the PR: `pnpm check:catalogus` green, existing tests (including `app-shell.test.tsx`,
+`toast.test.tsx`) unchanged and green, no new dependency, token or stylesheet change.
 
-Gebruiksdoc: `docs/offline-en-print.md` (wat de melding doet, waar je hem zelf plaatst, hoe afdrukken werkt, AC's naar tests).
+User doc: `docs/offline-en-print.md` (what the notice does, where you place it yourself, how printing works, ACs to tests).
 
-Checks: `pnpm check:catalogus`, `check-docs` (AC-traceerbaarheid na `gebouwd`), `pnpm ui:check` (375/1280, axe licht en
-donker), lint/typecheck/format. Niet geraakt: `check:migrations`, `check:secdef`, `test:db`/policies,
-`test/security/resources.ts`, permissietests (geen resource, route of permissie).
+Checks: `pnpm check:catalogus`, `check-docs` (AC traceability after `gebouwd`), `pnpm ui:check` (375/1280, axe light and
+dark), lint/typecheck/format. Not affected: `check:migrations`, `check:secdef`, `test:db`/policies,
+`test/security/resources.ts`, permission tests (no resource, route or permission).
 
-Kan een bestaande test niet ongewijzigd groen blijven, of vraagt de bouw een ander pad (stylesheets in
-`src/core/web/styles`, tokens, `src/core/web/lib/theme.ts`), dan stopt de bouwer en meldt het; geen omweg via app-code.
+If an existing test cannot stay green unchanged, or the build needs another path (stylesheets in `src/core/web/styles`,
+tokens, `src/core/web/lib/theme.ts`), the builder stops and reports it; no detour through app code.
 
-## Buiten scope
+## Out of scope
 
-Echte verbindingscontrole (ping naar de API), wachtrij of opnieuw versturen van mislukte wijzigingen, service worker of
-offline-cache, de melding door de template plaatsen op schermen zonder AppShell, printknop, printkop/-voettekst, paginaeinden per component, printstijlen
-voor Dialog, DataTable-scrollregio's of de menusheet, wijzigingen aan tokens of `src/core/web/styles`. Geen roadmap-item
-wordt hiermee afgevinkt.
+Real connection checking (a ping to the API), a queue or resending of failed changes, a service worker or offline cache,
+the template placing the notice on screens without the AppShell, a print button, a print header/footer, page breaks per
+component, print styles for Dialog, DataTable scroll regions or the menu sheet, changes to tokens or `src/core/web/styles`.
+No roadmap item is ticked off by this.
 
-## Open vragen
+## Open questions
 
-- **OV-1** — Lichte kleuren bij afdrukken in donker thema: (a) `data-theme` tijdelijk op `light` via `beforeprint`/`afterprint`
-  in de AppShell, (b) een `@media print`-blok in `src/core/web/styles/semantic.css` (buiten de UI-scope van deze mini-spec),
-  (c) niets doen (lichte tekst op wit papier). Aanbeveling: (a); blijft binnen `src/core/web/ui`, raakt de bewaarde keuze
-  niet en werkt met Ctrl+P. Nadeel: een printvoorbeeld met `emulateMedia` vuurt geen `beforeprint`, daarom toetst AC-12 de
-  events en AC-14 alleen layout.
-- **OV-2** — Plaats van de melding: (a) in de flow onder de Topbar, (b) `sticky` bovenaan, (c) `fixed` onderaan zoals toasts.
-  Aanbeveling: (a); dekt geen inhoud af en vraagt geen nieuwe z-laag. Wie ver gescrold is, hoort de melding wel via
-  `role="status"` maar ziet haar pas bovenaan.
-- **OV-3** — Duur van "Weer online.": Aanbeveling: 5000 ms, gelijk aan een succes-toast.
+- **OV-1** — Light colours when printing in the dark theme: (a) `data-theme` temporarily on `light` through
+  `beforeprint`/`afterprint` in the AppShell, (b) an `@media print` block in `src/core/web/styles/semantic.css` (outside the
+  UI scope of this mini spec), (c) do nothing (light text on white paper). Recommendation: (a); it stays within
+  `src/core/web/ui`, does not touch the stored choice and works with Ctrl+P. Drawback: a print preview with `emulateMedia`
+  fires no `beforeprint`, so AC-12 tests the events and AC-14 only the layout.
+- **OV-2** — Place of the notice: (a) in the flow below the Topbar, (b) `sticky` at the top, (c) `fixed` at the bottom like
+  toasts. Recommendation: (a); it covers no content and needs no new z-layer. Someone who has scrolled far does hear the notice
+  through `role="status"` but only sees it at the top.
+- **OV-3** — Duration of "Weer online.": Recommendation: 5000 ms, equal to a success toast.

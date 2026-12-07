@@ -259,7 +259,7 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
 | Issue zonder label `leerpunt` | Workflow en job doen niets | n.v.t. |
 | Issue in een app-repo (via template-merge) | Workflow draait alleen als `github.repository` gelijk is aan `onderhoud.repository` | n.v.t. |
 | Body door GitHub-formulier ingevuld | Zelfde koppen; `_No response_` bij `eerder` is goed | n.v.t. |
-| Leerpunt gesloten vóór de bouw | Niet opnieuw beoordeeld (ADR 0078, Gevolgen) | n.v.t. |
+| Leerpunt gesloten vóór de bouw | Niet opnieuw beoordeeld (ADR 0078, Consequences) | n.v.t. |
 | Fork-PR of ontbrekend token | Job rood met "geen toegang tot issuelabels"; de eigenaar beoordeelt | n.v.t. |
 | `gh issue edit <nr>` met een nummer dat een PR is | Rolhek ziet het verschil niet; de doelcheck (ADR 0101 punt 4) is de rem; labels blijven deny | n.v.t. |
 | Duplicaat verwijst naar een gesloten leerpunt | Telt; het doel moet een leerpunt zijn, open of dicht | n.v.t. |

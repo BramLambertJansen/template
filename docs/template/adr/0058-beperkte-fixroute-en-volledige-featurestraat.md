@@ -1,59 +1,60 @@
-# 0058 — Beperkte fixroute en volledige featurestraat
+# 0058 — Limited fix route and full feature workflow
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-10-30 (#385): in punt 6 vervalt "broncodemandaat"
+Revised: 2026-10-30 (#385): in punt 6 vervalt "broncodemandaat"
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
-Herzien: 2026-11-12 (#703): punt 2, in de volledige route schrijft de developer buiten risicowerk de tests eerst; architect in de template op verzoek (ADR 0090 punt 1 en 3)
-Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-12-01: punt 3 en Aanleiding, een aparte tester alleen bij risicowerk; anders schrijft de developer de falende regressietest
+Revised: 2026-11-12 (#703): punt 2, in de volledige route schrijft de developer buiten risicowerk de tests eerst; architect in de template op verzoek (ADR 0090 punt 1 en 3)
+Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-12-01: punt 3 en Aanleiding, een aparte tester alleen bij risicowerk; anders schrijft de developer de falende regressietest
 (besluit B3 van de eigenaar in de review van 2026-12-01, ADR 0090 punt 3)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0057](0057-risicogestuurde-werkstraat.md) punt 1 en 4 en de mini-specplicht uit
-[0056](0056-functionele-ui-in-een-pr.md) voor uitsluitend de lichte route hieronder.
-Drempel: A3 (review zonder verplichte technische rolscheiding bij beperkte fixes), A4 (bestaande werkstraatafspraken).
+Changes [0057](0057-risicogestuurde-werkstraat.md) points 1 and 4 and the mini spec duty from
+[0056](0056-functionele-ui-in-een-pr.md) for exclusively the light route below.
+Threshold: A3 (review without mandatory technical role separation for limited fixes), A4 (existing workflow agreements).
 
-## Aanleiding
+## Trigger
 
-De eigenaar wil geen groei van ADR's en specs door kleine fixes. Op 26 oktober 2026 beperkte hij de lichte route tot
-bugs en heel kleine UI- of functionaliteitsaanpassingen aan bestaand gedrag. Nieuwe features, pagina's en interacties
-moeten de volledige straat krijgen. In de lichte route komt een falende test vooraf alleen bij gedragswijzigingen terug.
+The owner does not want ADRs and specs to grow because of small fixes. On 26 October 2026 he limited the light route to
+bugs and very small UI or functionality changes to existing behavior. New features, pages and interactions
+must get the full workflow. In the light route a failing test up front comes back only for changes in behavior.
 
-## Besluit
+## Decision
 
-1. **Licht is beperkt.** Alleen een afgebakende bugfix of heel kleine aanpassing binnen een bestaande functionaliteit
-   en bestaande interactie kan licht zijn. Voorbeelden: een lokale fout in bestaande validatie herstellen, een label
-   corrigeren of bestaande layout/focus herstellen. Geen nieuwe feature, pagina, interactie, publiek contract,
-   component-API, route, permissie, migratie of dependency. Auth, gegevensisolatie, het RLS-/rollenmodel,
-   vertrouwensgrenzen, moeilijk herstel en A2/A3/A4 zijn altijd volledig. Twijfel of scopegroei gaat naar volledig.
-2. **Volledige featurestraat.** Nieuwe features, pagina's en interacties krijgen altijd een spec (architect: 0090 punt 1),
-   contract waar van toepassing, tests vóór implementatie (tester: 0090 punt 3), bouwer, onafhankelijke review, volledige
-   CI en eigenaarmerge. Dat geldt ook als de code kort of omkeerbaar is. Een passende bestaande feature-spec kan worden
-   hergebruikt; de bestaande besluitroute voor wijzigingen van bindende specs blijft gelden.
-3. **Eerst een falende test wanneer gedrag verandert.** Licht werk dat functioneel gedrag verandert of herstelt krijgt
-   eerst een test: van een aparte tester vóór de bouwer bij risicowerk, anders van de developer zelf (0090 punt 3). Die
-   test is een inhoudelijke regressie tegen de bedoelde uitkomst, eerst rood op een
-   assertie. Zuivere tekst-, opmaak- of documentcorrecties zonder functioneel of toegankelijkheidsgedrag hoeven
-   geen falende test vooraf. Toepasselijke bestaande controles blijven; in de volledige straat geldt 0090 punt 3.
-4. **Geen document per kleine fix.** Licht werk krijgt geen nieuwe ADR, spec of mini-spec en geen apart
-   goedkeuringsrecord. Verwacht gedrag, begrensde scope en bewijs staan kort in de opdracht/PR; bestaande
-   feature-specs blijven bindend. Werk relevante bestaande gebruiksdocs mee bij. Dit geldt ook voor beperkte fixes
-   aan bestaande core-UI in de template, binnen de UI-paden van 0056; een app wijzigt core nog steeds niet.
-   Nieuwe functionaliteit krijgt een feature-spec, niet automatisch een ADR. De ADR-drempels blijven ongewijzigd.
-5. **Reviewagent bij licht werk.** Een aparte reviewagent krijgt schone, taakgerichte context, alleen leesopdrachten,
-   de diff, verwachte uitkomst en testbewijs. De bouwer reviewt zichzelf niet. Gebruik technische rolbeperking waar
-   beschikbaar; ontbreken daarvan alleen verplicht bij licht werk geen menselijke of externe reviewer. Claim dan
-   geen technisch afgedwongen onafhankelijkheid. De tester schrijft alleen tests. Ontbreekt een aparte reviewagent
-   geheel, dan reviewt de eigenaar. Voor volledig werk blijven technische rolscheiding en eigenaar-terugval gelden.
-6. **Controles en rechten blijven.** De classificatie geeft geen extra schrijfrechten en omzeilt geen beschermd pad,
-   RLS, testregel of bestaande bindende beslissing. Geen test verwijderen, skippen of afzwakken op
-   grond van de lichte route. Volledige pre-push en CI blijven voor iedere PR; geen oude groene uitslag hergebruiken.
-   De eigenaar blijft beslissen over merge. Er komt geen extra label, triageregister of documentcontrole per fix.
-7. **Eén implementatie van deze afspraak.** Framework, agentprofielen, skills en gebruiksdocs volgen dezelfde twee routes.
+1. **Light is limited.** Only a bounded bug fix or a very small change within an existing functionality
+   and an existing interaction can be light. Examples: fixing a local error in existing validation, correcting a
+   label or restoring an existing layout/focus. No new feature, page, interaction, public contract,
+   component API, route, permission, migration or dependency. Auth, data isolation, the RLS/roles model,
+   limits of trust, hard recovery and A2/A3/A4 are always full. Doubt or scope growth goes to full.
+2. **Full feature workflow.** New features, pages and interactions always get a spec (architect: 0090 point 1),
+   a contract where it applies, tests before the implementation (tester: 0090 point 3), a builder, independent review, full
+   CI and the owner merge. That also applies when the code is short or reversible. A fitting existing feature spec can be
+   reused; the existing decision route for changes to binding specs still applies.
+3. **First a failing test when behavior changes.** Light work that changes or restores functional behavior gets
+   a test first: from a separate tester before the builder for risk work, otherwise from the developer (0090 point 3). That
+   test is a substantive regression against the intended outcome, first red on an
+   assertion. Pure text, formatting or document corrections without functional or accessibility behavior need
+   no failing test up front. Applicable existing checks stay; in the full workflow 0090 point 3 applies.
+4. **No document per small fix.** Light work gets no new ADR, spec or mini spec and no separate
+   approval record. Expected behavior, bounded scope and evidence are stated briefly in the task/PR; existing
+   feature specs stay binding. Update relevant existing user docs along with it. This also applies to limited fixes
+   to existing core UI in the template, within the UI paths of 0056; an app still does not change core.
+   New functionality gets a feature spec, not automatically an ADR. The ADR thresholds stay unchanged.
+5. **Review agent for light work.** A separate review agent gets a clean, task-focused context, only read tasks,
+   the diff, the expected outcome and the test evidence. The builder does not review himself. Use technical role restriction where
+   available; its absence alone does not make a human or external reviewer mandatory for light work. Then do not claim
+   technically enforced independence. The tester only writes tests. If a separate review agent is missing
+   entirely, the owner reviews. For full work, technical role separation and the owner as the backstop still apply.
+6. **Checks and permissions stay.** The classification gives no extra write permissions and bypasses no protected path,
+   RLS, test rule or existing binding decision. Do not delete, skip or weaken a test on
+   the grounds of the light route. Full pre-push and CI stay for every PR; do not reuse an old green result.
+   The owner keeps deciding on the merge. There is no extra label, triage registry or document check per fix.
+7. **One implementation of this agreement.** The framework, agent profiles, skills and user docs follow the same two routes.
 
-## Gevolgen
+## Consequences
 
-Een bug in een bestaand formulier kan via bouwer (eerst een falende test) en reviewagent worden afgehandeld zonder nieuwe spec.
-Een nieuwe knop met een nieuwe actie, een nieuwe pagina of een uitbreiding van het rechtenmodel gaat volledig.
-De routekeuze is een inhoudelijk oordeel van hoofdsessie en reviewer; alleen het woord "bug" of een kleine diff
-bewijst geen laag risico. Vergelijk rolwissels en doorlooptijd via de bestaande meting, zonder tokenwinst te verzinnen.
+A bug in an existing form can be handled through a builder (first a failing test) and a review agent without a new spec.
+A new button with a new action, a new page or an extension of the permission model goes full.
+The choice of route is a substantive judgement of the main session and the reviewer; the word "bug" or a small diff alone
+proves no low risk. Compare role switches and lead time through the existing metrics, without inventing token gains.

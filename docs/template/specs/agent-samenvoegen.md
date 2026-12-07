@@ -185,7 +185,7 @@ steekproefregel), bij een reden exit 1 met `Geen merge (ADR 0069):` en per reden
   over wie samenvoegt); `.claude/skills/opleveren/SKILL.md` (hoofdsessie met Edit, akkoord eigenaar);
   `docs/operations/agent-doorloop.md`. R-WORK-12 wijzigt niet.
 - `docs/nieuwe-app.md`: 4.1 (de let-op over de App), 6.2 (ruleset zonder review van een code-eigenaar, geen App, geen token),
-  fase 10 (wat er nog niet is, en de regel "Later aanzetten" over `--bypass-beheerder`), "Een eigen beschermd pad" (in een app
+  fase 10 (wat er nog niet is, en de regel "Later aanzetten" over `--bypass-beheerder`), "A protected path of your own" (in een app
   beschermt `besluit-pr` of `voorReview`).
 - `docs/template/specs/templateregime.md` (templateregime/AC-1, -2, -6, -7, -14 en de randgevallen daarbij),
   `docs/template/specs/app-padtabel.md` en `docs/template/specs/leerlus-bewijs.md` (elk één zin over de code-eigenaar of de App),

@@ -1,85 +1,87 @@
-# 0072 — Destructieve en overgenomen commando's alleen in de kooi
+# 0072 — Destructive and adopted commands only in the cage
 
-Status: geaccepteerd
-Herzien: 2026-11-03 (#466): punt 2 (de proef schrijft in een alleen-lezen systeemmap; uitwerking en `/proc/sys` alleen-lezen in de
+Status: accepted
+Revised: 2026-11-03 (#466): punt 2 (de proef schrijft in een alleen-lezen systeemmap; uitwerking en `/proc/sys` alleen-lezen in de
 spec)
-Herzien: 2026-11-10 (#672): gewijzigd door [0088](0088-tests-naar-vermogen.md) punt 2 (een kooitest slaat over waar de kooi
+Revised: 2026-11-10 (#672): gewijzigd door [0088](0088-tests-naar-vermogen.md) punt 2 (een kooitest slaat over waar de kooi
 niet kan starten, nooit in CI) en het gevolg dat `gate:fast` zonder bubblewrap rood is
-Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Vult [0045](0045-railwerk.md) aan. Drempel: A4 (nieuwe bewaking). Uitwerking:
-[spec](../specs/kooi.md). Aanleiding: het incident van 3 november 2026, leerpunten #461 en #462.
+Supplements [0045](0045-railwerk.md). Threshold: A4 (new safeguards). Worked out in:
+[spec](../specs/kooi.md). Trigger: the incident of 3 November 2026, lessons #461 and #462.
 
 ## Context
 
-Op 3 november 2026 bouwde een cloudsessie een prototype dat de vastgelegde rolhek-testgevallen als echte commando's uitvoerde,
-elk in een eigen tijdelijke repository. Daar zitten bewust destructieve commando's tussen (`rm -rf`, `find … -delete`). De
-enige afscherming was de werkmap: `cwd` stond op de tijdelijke map. Minstens één commando liep daarbuiten, en de container
-draaide als root. Daardoor verdwenen onder andere `/etc`, de werkbestanden van de sessie en de lokale geheugenmap van het
-project. De repository op GitHub bleef heel, want er was nog niets gecommit.
+On 3 November 2026 a cloud session built a prototype that ran the recorded role gate test cases as real commands,
+each in its own temporary repository. Among them are deliberately destructive commands (`rm -rf`, `find … -delete`). The
+only shielding was the worktree: `cwd` was set to the temporary directory. At least one command ran outside it, and the
+container ran as root. As a result `/etc`, the session's working files and the project's local memory directory, among
+others, disappeared. The repository on GitHub stayed intact, because nothing had been committed yet.
 
-Drie dingen maakten dat mogelijk:
+Three things made that possible:
 
-- **Een werkmap is geen grens.** Een absoluut pad, `..`, `cd /`, `$HOME`, een glob of een link gaat er zonder moeite uit.
-- **In een cloudsessie ontbreekt de lokale grens.** Lokaal draait elk Bash-commando in de sandbox van Claude Code
-  (bubblewrap): schrijven buiten de projectmap faalt in de kernel, wat het commando ook is. In de cloudsessie van dit
-  incident, en in die van dit besluit, was er geen bubblewrap en draaiden de projecthooks niet: geen `.git/agent-meting`,
-  geen `.claude/hooks/.cache`, en schrijven in `/root` lukte. Het rolhek en de sandbox waren daar dus allebei afwezig.
-- **Niets in de repository dwingt af hoe een test of script een shellcommando uit data uitvoert.** Vandaag starten vier
-  tests een shell met een commandotekst: drie op een tekst die niet letterlijk in de test staat
-  (`test/hooks/rolhek-effect.test.ts`, `test/scripts/runner-trusted-base.test.ts` met een fragment uit `compose.yaml`,
-  `test/rails/ci-scan.test.ts` met een fragment uit `ci.yml`) en één letterlijk (`test/hooks/statusregel.test.ts`). Het
-  corpus van 0071 zou er honderden toevoegen.
+- **A worktree is no boundary.** An absolute path, `..`, `cd /`, `$HOME`, a glob or a link gets out of it without effort.
+- **In a cloud session the local boundary is missing.** Locally every Bash command runs in the Claude Code sandbox
+  (bubblewrap): writing outside the project directory fails in the kernel, whatever the command is. In the cloud session of
+  this incident, and in that of this decision, there was no bubblewrap and the project hooks did not run: no
+  `.git/agent-meting`, no `.claude/hooks/.cache`, and writing in `/root` succeeded. So the role gate and the sandbox were
+  both absent there.
+- **Nothing in the repository enforces how a test or script runs a shell command from data.** Today four
+  tests start a shell with a command text: three on a text that is not literally in the test
+  (`test/hooks/rolhek-effect.test.ts`, `test/scripts/runner-trusted-base.test.ts` with a fragment from `compose.yaml`,
+  `test/rails/ci-scan.test.ts` with a fragment from `ci.yml`) and one literally (`test/hooks/statusregel.test.ts`). The
+  corpus of 0071 would add hundreds.
 
-## Besluit
+## Decision
 
-1. **Eén kooi.** Een commando dat iets kan verwijderen of overschrijven buiten zijn werkmap en dat niet letterlijk voor dit
-   moment is geschreven (een rij uit een corpus, een stuk uit een configbestand, gegenereerd), of een destructief experiment,
-   draait alleen via `scripts/kit/kooi.mjs`. De kooi start het commando met bubblewrap: het hele bestandssysteem alleen-lezen,
-   één schrijfbare werkmap onder de tijdelijke map van het systeem, een lege `/tmp`, lege `/run` en `/var/run` (geen
-   socketbestanden van docker, Postgres of een ssh-agent, want verbinden met een socket lukt ook op een alleen-lezen mount),
-   een lege thuismap met alleen de toolchain alleen-lezen erin (geen inloggegevens van `gh`, Claude of de proxy), geen
-   netwerk, geen capabilities (ook niet als root), eigen proces- en sessienamespace, en het commando stopt als de aanroeper
-   stopt of de tijd op is. De grens ligt in de kernel, niet in een analyse van de commandotekst: wat er ook in de rij staat,
-   buiten de werkmap kan het niets veranderen en niets bereiken.
-2. **De kooi valt dicht.** Ontbreekt bubblewrap, of lukt de proef niet, dan draait het commando niet en geeft de kooi een fout
-   met de oplossing. De proef draait één keer per proces vóór het eerste commando: schrijven binnen de werkmap moet lukken,
-   schrijven in een systeemmap moet falen omdat die alleen-lezen is. Een werkmap die geen echte submap van de tijdelijke map is
-   (de root van de repository, de thuismap, `/`, een link), weigert de kooi. Een kooitest slaat alleen over waar de kooi niet
-   kan starten, nooit in CI ([0088](0088-tests-naar-vermogen.md)).
-3. **Een lintregel houdt shell-uit-data in de kooi.** Buiten `scripts/kit/kooi.mjs` weigert ESLint in code en tests: een
-   shell starten met een commandotekst (`bash`, `sh`, `zsh`, `dash` met `-c`, ook via een pad zoals `/bin/sh`), `shell: true`
-   (elke waarde behalve een letterlijke `false`) in een `child_process`-aanroep, en `exec`/`execSync` uit `child_process`. Er
-   komt geen uitzonderingslijst.
-4. **Een regel voor de sessie zelf.** Wat een sessie buiten de repository ad hoc draait (een prototype in de scratchpad), ziet
-   geen lintregel. Daarvoor komt een regel in het regelboek (§11) en één zin in `AGENTS.md`, het enige bestand dat elke
-   runtime laadt, ook een cloudsessie zonder hooks: zo'n commando gaat via de kooi (`node scripts/kit/kooi.mjs`); een werkmap
-   als afscherming telt niet.
-5. **Overal dezelfde kooi.** Lokaal is bubblewrap er al (`scripts/bootstrap.sh`, de sandbox van Claude Code). De cloud krijgt
-   het via `scripts/cloud-setup.sh`, dat het al installeert. CI installeert het in de job van `gate:fast`, met een
-   AppArmor-profiel dat alleen `/usr/bin/bwrap` een user-namespace geeft (Ubuntu 24.04 beperkt die standaard); daar draait de
-   proef van punt 2 mee, zodat een kooi die niet afschermt CI rood maakt. `scripts/doctor.sh` draait dezelfde proef.
-6. *(vervallen: uitgevoerd, leerpunt #462)*
+1. **One cage.** A command that can delete or overwrite something outside its worktree and that was not written literally
+   for this moment (a row from a corpus, a piece of a config file, generated), or a destructive experiment, runs only via
+   `scripts/kit/kooi.mjs`. The cage starts the command with bubblewrap: the whole file system read-only,
+   one writable worktree under the system's temporary directory, an empty `/tmp`, empty `/run` and `/var/run` (no
+   socket files of docker, Postgres or an ssh agent, because connecting to a socket also works on a read-only mount),
+   an empty home directory with only the toolchain read-only in it (no credentials of `gh`, Claude or the proxy), no
+   network, no capabilities (not even as root), its own process and session namespace, and the command stops when the
+   caller stops or the time is up. The boundary lies in the kernel, not in an analysis of the command text: whatever is in
+   the row, outside the worktree it can change nothing and reach nothing.
+2. **The cage fails closed.** If bubblewrap is missing, or the trial does not succeed, the command does not run and the cage
+   gives an error with the fix. The trial runs once per process before the first command: writing inside the worktree must
+   succeed, writing in a system directory must fail because it is read-only. A worktree that is not a real subdirectory of
+   the temporary directory (the root of the repository, the home directory, `/`, a link), the cage refuses. A cage test skips
+   only where the cage cannot start, never in CI ([0088](0088-tests-naar-vermogen.md)).
+3. **A lint rule keeps shell-from-data in the cage.** Outside `scripts/kit/kooi.mjs` ESLint refuses in code and tests:
+   starting a shell with a command text (`bash`, `sh`, `zsh`, `dash` with `-c`, also via a path such as `/bin/sh`),
+   `shell: true` (any value except a literal `false`) in a `child_process` call, and `exec`/`execSync` from
+   `child_process`. There will be no exception list.
+4. **A rule for the session itself.** What a session runs ad hoc outside the repository (a prototype in the scratchpad), no
+   lint rule sees. For that a rule goes into the rulebook (§11) and one sentence into `AGENTS.md`, the only file that every
+   runtime loads, also a cloud session without hooks: such a command goes via the cage (`node scripts/kit/kooi.mjs`); a
+   worktree as shielding does not count.
+5. **The same cage everywhere.** Locally bubblewrap is already there (`scripts/bootstrap.sh`, the Claude Code sandbox). The
+   cloud gets it via `scripts/cloud-setup.sh`, which already installs it. CI installs it in the job of `gate:fast`, with an
+   AppArmor profile that gives only `/usr/bin/bwrap` a user namespace (Ubuntu 24.04 restricts that by default); there the
+   trial of point 2 runs along, so that a cage that does not shield turns CI red. `scripts/doctor.sh` runs the same trial.
+6. *(withdrawn: carried out, lesson #462)*
 
-## Alternatieven
+## Alternatives
 
-- **Elke corpusrij vooraf toetsen op paden buiten de tijdelijke repository.** Dat is dezelfde tekstanalyse die 0071 juist
-  afbouwt omdat ze gaten houdt (globs, links, `node -e`, `find -exec`). Een gemiste vorm is hier geen vals negatief in een
-  rapport, maar een gewiste machine.
-- **`unshare` met een alleen-lezen remount.** Werkt als root, maar zonder root vraagt het een user-namespace die Ubuntu 24.04
-  via AppArmor beperkt, en een recursieve alleen-lezen-mount moet je dan zelf goed krijgen. Bubblewrap doet precies dat, is al
-  overal aanwezig en is wat de sandbox van Claude Code zelf gebruikt.
-- **Een container (`docker run --read-only`).** `docker` is voor agents uitgesloten (R-TOOL-02) en is in de cloud niet
-  aanwezig.
-- **Alleen een regel in het regelboek.** Het incident gebeurde terwijl de sessie wist dat de commando's destructief waren.
-  Een regel zonder grens in de kernel en zonder lintregel had het niet tegengehouden.
+- **Test every corpus row in advance for paths outside the temporary repository.** That is the same text analysis that 0071
+  is phasing out precisely because it keeps gaps (globs, links, `node -e`, `find -exec`). A missed form here is not a false
+  negative in a report, but a wiped machine.
+- **`unshare` with a read-only remount.** Works as root, but without root it needs a user namespace that Ubuntu 24.04
+  restricts via AppArmor, and you then have to get a recursive read-only mount right yourself. Bubblewrap does exactly
+  that, is already present everywhere and is what the Claude Code sandbox itself uses.
+- **A container (`docker run --read-only`).** `docker` is excluded for agents (R-TOOL-02) and is not present in the
+  cloud.
+- **Only a rule in the rulebook.** The incident happened while the session knew that the commands were destructive.
+  A rule without a boundary in the kernel and without a lint rule would not have stopped it.
 
-## Gevolgen
+## Consequences
 
-- Een kooi-aanroep kost een extra proces (enkele milliseconden op deze repository), de proef één keer per testproces. Het
-  groeit met het aantal uitgevoerde commando's, niet met de repository.
-- Een machine zonder bubblewrap kan geen kooitests draaien. Lokaal vereist de sandbox van Claude Code bubblewrap al.
-- Een opzettelijke omweg (een shell onder een andere naam, `spawn` met een berekende programmanaam) ziet de lintregel niet. De
-  regel vangt het ongeluk, niet de tegenstander; de tegenstander houden sandbox, CI en eigenaarmerge tegen.
-- Een socketbestand buiten `/run`, `/var/run` en de thuismap (bijvoorbeeld in de repository) blijft bereikbaar; de
-  template en de lokale stack leggen daar geen sockets neer.
+- A cage call costs an extra process (a few milliseconds on this repository), the trial once per test process. It
+  grows with the number of commands run, not with the repository.
+- A machine without bubblewrap cannot run cage tests. Locally the Claude Code sandbox already requires bubblewrap.
+- A deliberate detour (a shell under another name, `spawn` with a computed program name) the lint rule does not see. The
+  rule catches the accident, not the adversary; the adversary is stopped by the sandbox, CI and the owner merge.
+- A socket file outside `/run`, `/var/run` and the home directory (for example in the repository) stays reachable; the
+  template and the local stack put no sockets there.

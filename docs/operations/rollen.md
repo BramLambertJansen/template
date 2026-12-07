@@ -1,31 +1,31 @@
-# Databaserollen per omgeving
+# Database roles per environment
 
-Runbook bij framework §6 (R-DB-01) en ADR 0042 en 0050 punt 5. Lokaal en in de runner maakt `db/init/01-roles.sql` de rollen
-met demo-wachtwoorden bij de eerste start van een lege container. In elke andere omgeving (staging, productie, een beheerde
-provider) maakt de beheerder dezelfde rollen met de hand, **vóór de eerste migratie**, met echte geheimen uit de geheimbeheerder
-van de host. Migraties maken nooit rollen (R-DB-07); een migratie die een rol nodig heeft (zoals `…_app_jobs.sql`) faalt zonder.
+Runbook for framework §6 (R-DB-01) and ADR 0042 and 0050 point 5. Locally and in the runner `db/init/01-roles.sql` creates the roles
+with demo passwords on the first start of an empty container. In every other environment (staging, production, a managed
+provider) the administrator creates the same roles by hand, **before the first migration**, with real secrets from the secret manager
+of the host. Migrations never create roles (R-DB-07); a migration that needs a role (such as `…_app_jobs.sql`) fails without it.
 
-`test/docs/rollen-runbook.test.ts` houdt deze tabel gelijk aan `db/init/01-roles.sql`.
+`test/docs/rollen-runbook.test.ts` keeps this table equal to `db/init/01-roles.sql`.
 
-## Overzicht
+## Overview
 
-| Rol | Attributen | Lid van | Instellingen (`alter role … set`) | `connect` op de database | Env-variabele |
+| Role | Attributes | Member of | Settings (`alter role … set`) | `connect` on the database | Env variable |
 |---|---|---|---|---|---|
-| `app_migrator` | `login`, geen superuser | — (krijgt `app_definer`) | `lock_timeout = 5s` | ja, en eigenaar van de database | `MIGRATOR_DATABASE_URL` (alleen migraties, scripts en tests) |
-| `app_authenticated` | `nologin`, `noinherit` | — | — | nee | — |
-| `api_user` | `login`, `noinherit` | in role `app_authenticated` | `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s` | ja | `DATABASE_URL` |
-| `auth_service` | `login` | — | `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s`, `search_path = better_auth` | ja | `AUTH_DATABASE_URL` |
-| `app_definer` | `nologin` | — | — | nee | — |
-| `app_jobs` | `login`, `noinherit` | — | `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s` | ja | `JOBS_DATABASE_URL` |
+| `app_migrator` | `login`, no superuser | — (gets `app_definer`) | `lock_timeout = 5s` | yes, and owner of the database | `MIGRATOR_DATABASE_URL` (only migrations, scripts and tests) |
+| `app_authenticated` | `nologin`, `noinherit` | — | — | no | — |
+| `api_user` | `login`, `noinherit` | in role `app_authenticated` | `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s` | yes | `DATABASE_URL` |
+| `auth_service` | `login` | — | `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s`, `search_path = better_auth` | yes | `AUTH_DATABASE_URL` |
+| `app_definer` | `nologin` | — | — | no | — |
+| `app_jobs` | `login`, `noinherit` | — | `statement_timeout = 5s`, `idle_in_transaction_session_timeout = 10s` | yes | `JOBS_DATABASE_URL` |
 
-Geen rol is superuser of heeft `createrole`, `createdb` of `bypassrls`; `db/tests/rolattributen.sql` en
-`db/tests/invarianten.sql` toetsen dat lokaal en in CI. In een andere omgeving bewaakt alleen dit runbook het: de opstartcontrole
-van de server (ADR 0049 punt 3) kijkt alleen of de verbinding als `app_jobs` inlogt, niet naar de attributen van die rol.
+No role is a superuser or has `createrole`, `createdb` or `bypassrls`; `db/tests/rolattributen.sql` and
+`db/tests/invarianten.sql` test that locally and in CI. In another environment only this runbook guards it: the startup check
+of the server (ADR 0049 point 3) only checks whether the connection logs in as `app_jobs`, not the attributes of that role.
 
-## Rollen aanmaken in een nieuwe omgeving
+## Creating roles in a new environment
 
-Als beheerder (de superuser of de beheerrol van de provider), in de database van de app. Vervang elk `<…>` door een eigen,
-lang geheim (minstens 24 tekens, nooit de rolnaam of een demo-waarde: `env()` weigert die buiten `local` en `test`).
+As administrator (the superuser or the provider's admin role), in the app's database. Replace each `<…>` with an own,
+long secret (at least 24 characters, never the role name or a demo value: `env()` refuses those outside `local` and `test`).
 
 ```sql
 create role app_migrator login password '<geheim-migrator>';
@@ -50,19 +50,19 @@ alter database app owner to app_migrator;
 grant app_definer to app_migrator;
 ```
 
-Daarna de vier URL's in de geheimbeheerder van de host zetten (`DATABASE_URL`, `AUTH_DATABASE_URL`, `JOBS_DATABASE_URL`,
-en `MIGRATOR_DATABASE_URL` alleen voor de migratiestap) en dan pas migreren. Een beheerde provider met een pooler: `api_user`
-mag via de pooler in transaction mode (ADR 0042); `app_jobs` gebruikt alleen transactie-advisory-locks en mag dat ook.
+Then put the four URLs in the host's secret manager (`DATABASE_URL`, `AUTH_DATABASE_URL`, `JOBS_DATABASE_URL`,
+and `MIGRATOR_DATABASE_URL` only for the migration step) and only then migrate. A managed provider with a pooler: `api_user`
+may go through the pooler in transaction mode (ADR 0042); `app_jobs` uses only transaction advisory locks and may do so too.
 
-## Een rol toevoegen aan een bestaande omgeving (bijv. `app_jobs`)
+## Adding a role to an existing environment (e.g. `app_jobs`)
 
-Een bestaande omgeving zonder `app_jobs` (gemaakt vóór ST-03): eerst de regels voor `app_jobs` hierboven (`create role`, de
-twee `alter role`-regels en `grant connect`), dan `JOBS_DATABASE_URL` zetten, dan de nieuwe versie uitrollen (de migratie
-`20261126120000_app_jobs.sql` en de opstartcontrole van de server hebben de rol nodig). Lokaal: het databasevolume opnieuw
-maken (`docker compose down -v`, daarna opnieuw starten) of dezelfde regels met de hand als `postgres` draaien.
+An existing environment without `app_jobs` (created before ST-03): first the lines for `app_jobs` above (`create role`, the
+two `alter role` lines and `grant connect`), then set `JOBS_DATABASE_URL`, then roll out the new version (the migration
+`20261126120000_app_jobs.sql` and the server's startup check need the role). Locally: recreate the database volume
+(`docker compose down -v`, then start again) or run the same lines by hand as `postgres`.
 
-## Een geheim roteren
+## Rotating a secret
 
-`alter role <rol> password '<nieuw>';`, dan de URL in de geheimbeheerder bijwerken en de app opnieuw uitrollen. Bestaande
-verbindingen blijven tot hun einde werken. Voor `app_jobs`: een instantie met het oude wachtwoord kan na een herstart niet meer
-starten (opstartcontrole, ADR 0049 punt 3); rol de nieuwe URL dus uit vóór of direct na het wijzigen.
+`alter role <rol> password '<nieuw>';`, then update the URL in the secret manager and roll out the app again. Existing
+connections keep working until they end. For `app_jobs`: an instance with the old password cannot
+start after a restart (startup check, ADR 0049 point 3); so roll out the new URL before or right after the change.

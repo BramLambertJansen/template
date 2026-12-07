@@ -150,7 +150,7 @@ n.v.t. — geen UI. De weigermelding noemt de regel en de toegestane opties.
 
 `test/hooks/rolhek*.test.ts` (nieuwe tabeltests), leerpunt #409, `docs/operations/review-checklists.md`, `.claude/agents/reviewer.md` (de leeslijst), framework §8 R-ROLE-04 en R-ROLE-08.
 
-Voor AC-6 tot AC-10 (bouw-PR; `rails/hooks/**` is `besluit-pr`): `rails/hooks/lib/rolhek.mjs` (`REVIEWER_READS`, `reviewerRefusal`, `readArgsAllowed`; `PR_MERGE_GIT` krijgt `ls-files` en `grep`, voor elke rol; `reviewerBash` krijgt `patterns`, `expanded` en de werkmap van het segment). `test/hooks/rolhek-lezen.test.ts` wijzigt bestaande tests omdat deze spec het gedrag verandert; de merge van deze besluit-PR is het eigenaarakkoord voor het vervangen van deze testgevallen (R-TEST-02, vgl. ADR 0080 Gevolgen):
+Voor AC-6 tot AC-10 (bouw-PR; `rails/hooks/**` is `besluit-pr`): `rails/hooks/lib/rolhek.mjs` (`REVIEWER_READS`, `reviewerRefusal`, `readArgsAllowed`; `PR_MERGE_GIT` krijgt `ls-files` en `grep`, voor elke rol; `reviewerBash` krijgt `patterns`, `expanded` en de werkmap van het segment). `test/hooks/rolhek-lezen.test.ts` wijzigt bestaande tests omdat deze spec het gedrag verandert; de merge van deze besluit-PR is het eigenaarakkoord voor het vervangen van deze testgevallen (R-TEST-02, vgl. ADR 0080 Consequences):
 
 - de Randgevallen-test met `git grep foo`, `git blame …`, `wc -l …` en `git log | head` (`test.each` rond regel 164): `git grep foo` gaat naar de positieve tabel van AC-6, en de verwachte tekst uit #609 wordt de sjabloontoets uit AC-10;
 - de test "de route die de weigering noemt is zelf toegestaan voor de reviewer (#609)" (rond regel 176) wordt de route-test uit AC-10;

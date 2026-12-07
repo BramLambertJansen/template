@@ -1,74 +1,109 @@
 ---
-status: goedgekeurd # #459
+status: approved # #459
 namespace: onderdrukkingen-ratchet
 ---
 
-# Ratchet op ESLint-onderdrukkingen
+# Ratchet on ESLint suppressions
 
-## Doel
+## Goal
 
-`eslint-suppressions.json` mag alleen kleiner worden, en elke PR ziet hoeveel er nog staat en welke onderdrukkingen hij kan opruimen. Aanleiding: bevinding P5 van de review van 3 november 2026 (123 onderdrukkingen, een dag later 174, zonder doel of grens); het waarom van de ratchet staat in R-CI-02.
+`eslint-suppressions.json` may only shrink, and every PR sees how many are left and which suppressions it can clean up.
+Background: finding P5 of the review of 3 November 2026 (123 suppressions, a day later 174, without a target or limit);
+the why of the ratchet is in R-CI-02.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — `pnpm ratchet` lokaal en in CI; geen app-gebruikers.
+n/a — `pnpm ratchet` locally and in CI; no app users.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen routes.
+n/a — no routes.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/leesbudget.mjs` — vergelijken met `git merge-base origin/main HEAD` en het gedrag zonder basis (`zonderBasis`)
-- `scripts/kit/ratchet.mjs` — de kanalen `strikt` (nooit in de baseline) en `meldingen` (nooit een andere exitcode)
+- `scripts/kit/leesbudget.mjs` — comparing with `git merge-base origin/main HEAD` and the behaviour without a base
+  (`zonderBasis`)
+- `scripts/kit/ratchet.mjs` — the channels `strikt` (never in the baseline) and `meldingen` (never a different exit code)
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI. Een overtreding noemt de lintregel, het aantal op de basis en nu, en wat de agent kan doen.
+n/a — no UI. A violation names the lint rule, the count on the base and now, and what the agent can do.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **onderdrukkingen-ratchet/AC-1** — `pnpm ratchet` vergelijkt elk paar (bestand, lintregel) in `eslint-suppressions.json` in de werkmap met hetzelfde paar op `git merge-base origin/main HEAD`. Is `count` nu groter, dan is `pnpm ratchet` rood met per paar één overtreding in het kanaal `strikt` (nooit in `.kit/baseline.json`). Gelijk of kleiner is groen. Een bestand dat `git diff -M --name-status <basis>` als rename (`R`) toont, neemt de aantallen van zijn oude pad mee; een kopie (`C`) niet. De stand per lintregel (som over alle bestanden) is alleen een melding (AC-4).
-- **onderdrukkingen-ratchet/AC-2** — Een paar dat op de basis ontbreekt of 0 is, valt onder AC-1, ook als de lintregel op de basis nergens onderdrukt was (`--suppress-rule` op een regel uit een preset, of opnieuw onderdrukken na `pnpm lint:prune` tot nul). Enige uitzondering: deze PR voert de lintregel in, dat wil zeggen dat de naam tussen aanhalingstekens (`'x'` voor `rails/x`, anders de volle naam) nu in `eslint.config.js` staat en op de basis niet. Dan geeft `pnpm ratchet` een melding met het aantal in plaats van een overtreding.
-- **onderdrukkingen-ratchet/AC-3** — Zonder basis (geen `origin/main` of een ondiepe checkout) vergelijkt `pnpm ratchet` niet en is hij lokaal en in CI rood (`onderdrukkingen:geen-basis`, spec gate-basis). Met een ongeldig `eslint-suppressions.json` op de basis vergelijkt hij evenmin: in CI is dat rood (`GITHUB_ACTIONS=true`), lokaal een melding, zonder andere exitcode. Ontbreekt `eslint.config.js` op de basis, dan telt geen lintregel als ingevoerd (AC-2). Een ongeldig bestand in de werkmap (geen JSON, geen object, of een `count` dat geen geheel getal ≥ 0 is) is altijd rood. Ontbreekt het bestand in de werkmap, dan is elk aantal 0; ontbreekt het op de basis, dan is elk paar nieuw (AC-2). Toets: `test/rails/onderdrukkingen-ratchet.test.ts`
-- **onderdrukkingen-ratchet/AC-4** — `pnpm ratchet` meldt (zonder overtreding) per lintregel de som nu en op de basis, en voor elk bestand dat de werkmap tegenover de basis wijzigt en dat onderdrukkingen heeft: het bestand, de lintregel en het aantal. Zo ziet de agent welke onderdrukkingen in zijn PR opgeruimd kunnen worden (het dalende doel per lintregel staat in `docs/roadmap.md`).
+- **onderdrukkingen-ratchet/AC-1** — `pnpm ratchet` compares every pair (file, lint rule) in `eslint-suppressions.json`
+  in the worktree with the same pair on `git merge-base origin/main HEAD`. If `count` is now larger, `pnpm ratchet` is red
+  with one violation per pair in the channel `strikt` (never in `.kit/baseline.json`). Equal or smaller is green. A file
+  that `git diff -M --name-status <basis>` shows as a rename (`R`) carries over the counts of its old path; a copy (`C`)
+  does not. The state per lint rule (sum over all files) is only a notice (AC-4).
+  Test: `test/rails/onderdrukkingen-ratchet.test.ts`
+- **onderdrukkingen-ratchet/AC-2** — A pair that is missing or 0 on the base falls under AC-1, also when the lint rule was
+  suppressed nowhere on the base (`--suppress-rule` on a rule from a preset, or suppressing again after `pnpm lint:prune`
+  down to zero). The only exception: this PR introduces the lint rule, that is, the name in quotes (`'x'` for `rails/x`,
+  otherwise the full name) is now in `eslint.config.js` and was not on the base. Then `pnpm ratchet` gives a notice with
+  the count instead of a violation. Test: `test/rails/onderdrukkingen-ratchet.test.ts`
+- **onderdrukkingen-ratchet/AC-3** — Without a base (no `origin/main` or a shallow checkout) `pnpm ratchet` does not
+  compare and is red locally and in CI (`onderdrukkingen:geen-basis`, spec gate-basis). With an invalid
+  `eslint-suppressions.json` on the base it does not compare either: in CI that is red (`GITHUB_ACTIONS=true`), locally a
+  notice, without a different exit code. If `eslint.config.js` is missing on the base, no lint rule counts as introduced
+  (AC-2). An invalid file in the worktree (no JSON, no object, or a `count` that is not a whole number ≥ 0) is always red.
+  If the file is missing in the worktree, every count is 0; if it is missing on the base, every pair is new (AC-2).
+  Test: `test/rails/onderdrukkingen-ratchet.test.ts`
+- **onderdrukkingen-ratchet/AC-4** — `pnpm ratchet` reports (without a violation) per lint rule the sum now and on the
+  base, and for every file that the worktree changes compared with the base and that has suppressions: the file, the lint
+  rule and the count. That way the agent sees which suppressions can be cleaned up in its PR (the falling target per lint
+  rule is in `docs/roadmap.md`). Test: `test/rails/onderdrukkingen-ratchet.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| `pnpm lint:prune` haalt opgeloste onderdrukkingen weg | daling: groen, melding met het nieuwe aantal (AC-1, AC-4) | n.v.t. |
-| `eslint --suppress-all` of `--suppress-rule` voor nieuwe overtredingen | rood per paar (AC-1, AC-2) | n.v.t. |
-| Opruimen in bestand A, nieuwe onderdrukking in bestand B onder dezelfde regel | rood voor B (AC-1) | n.v.t. |
-| `git mv` van een bestand met onderdrukkingen | groen (AC-1); een `mv` die git niet als rename ziet (te veel gewijzigd, of niet gestaged) is rood | n.v.t. |
-| Eén lintregel daalt, een andere stijgt evenveel | rood voor de stijgende (AC-1) | n.v.t. |
-| Nieuwe rail in `eslint.config.js` met onderdrukte bestaande gevallen | melding (AC-2) | n.v.t. |
-| Lintregel hernoemd in `eslint.config.js` | de nieuwe naam geldt als ingevoerd: melding (AC-2); grens is de eigenaarreview van `eslint.config.js` (Buiten scope) | n.v.t. |
-| Lintregel met een sleutel zonder aanhalingstekens (`complexity: …`) | nooit ingevoerd: elke stijging rood (AC-2) | n.v.t. |
-| Ondiepe checkout of ongeldige basis in CI | rood (AC-3) | n.v.t. |
-| Nieuw bestand dat nog niet in git staat | AC-4 noemt het niet (`git diff` ziet alleen getrackte bestanden); AC-1 telt het wel | n.v.t. |
-| `count: 1.5`, `count: -1` of kapotte JSON in de werkmap | rood (AC-3) | n.v.t. |
+| `pnpm lint:prune` removes resolved suppressions | decrease: green, notice with the new count (AC-1, AC-4) | n/a |
+| `eslint --suppress-all` or `--suppress-rule` for new violations | red per pair (AC-1, AC-2) | n/a |
+| Cleanup in file A, new suppression in file B under the same rule | red for B (AC-1) | n/a |
+| `git mv` of a file with suppressions | green (AC-1); a `mv` that git does not see as a rename (too much changed, or not staged) is red | n/a |
+| One lint rule falls, another rises by the same amount | red for the rising one (AC-1) | n/a |
+| New rail in `eslint.config.js` with suppressed existing cases | notice (AC-2) | n/a |
+| Lint rule renamed in `eslint.config.js` | the new name counts as introduced: notice (AC-2); the limit is the owner review of `eslint.config.js` (Out of scope) | n/a |
+| Lint rule with a key without quotes (`complexity: …`) | never introduced: every increase red (AC-2) | n/a |
+| Shallow checkout or invalid base in CI | red (AC-3) | n/a |
+| New file that is not yet in git | AC-4 does not name it (`git diff` sees only tracked files); AC-1 does count it | n/a |
+| `count: 1.5`, `count: -1` or broken JSON in the worktree | red (AC-3) | n/a |
 
-## Raakt ook
+## Also affects
 
-`scripts/kit/ratchet.mjs` (registratie in `strikt` en `meldingen`), `scripts/kit/gates.mjs` (beschrijving), `docs/framework.md` R-CI-02, `docs/roadmap.md` (één item met per onderdrukte lintregel het aantal en het doel). De reviewer toetst bij een melding van AC-2 of de PR de onderdrukkingen per bestand noemt.
+`scripts/kit/ratchet.mjs` (registration in `strikt` and `meldingen`), `scripts/kit/gates.mjs` (description),
+`docs/framework.md` R-CI-02, `docs/roadmap.md` (one item with the count and the target per suppressed lint rule). On a
+notice from AC-2 the reviewer checks whether the PR names the suppressions per file.
 
-## Buiten scope
+## Out of scope
 
-Een rode check voor een PR die een bestand met onderdrukkingen raakt zonder ze op te ruimen (AC-4 meldt alleen; een kleine fix in `rails/hooks/lib/rolhek.mjs` met 10 onderdrukkingen blijft klein). Een lintregel uitzetten, hernoemen of bestanden uitsluiten in `eslint.config.js` (`off`, `files`, `ignores`): daarna haalt `pnpm lint:prune` de onderdrukkingen weg en daalt het aantal; die wijziging toetst deze check niet. De grens daar is dat `eslint.config.*` een gate-pad is (`.claude/gates.json`) met eigenaarreview. Binnen één paar ziet de check alleen het aantal: een overtreding oplossen en een andere toevoegen in hetzelfde bestand onder dezelfde regel blijft onzichtbaar (dat geldt ook voor ESLint zelf). `.kit/baseline.json`: die heeft al een eigen ratchet (R-CI-02).
+A red check for a PR that touches a file with suppressions without cleaning them up (AC-4 only reports; a small fix in
+`rails/hooks/lib/rolhek.mjs` with 10 suppressions stays small). Turning off or renaming a lint rule, or excluding files in
+`eslint.config.js` (`off`, `files`, `ignores`): after that `pnpm lint:prune` removes the suppressions and the count falls;
+this check does not test that change. The limit there is that `eslint.config.*` is a gate path (`.claude/gates.json`) with
+owner review. Within one pair the check sees only the count: fixing one violation and adding another in the same file
+under the same rule stays invisible (that also holds for ESLint itself). `.kit/baseline.json`: it already has its own
+ratchet (R-CI-02).
 
-## Testplan
+## Test plan
 
-Tabeltests in `test/rails/onderdrukkingen-ratchet.test.ts` voor de pure functies (AC-1 tot en met AC-4 en elk randgeval) en één test tegen een tijdelijke git-repo met `origin/main` voor de koppeling met git. Elke negatieve test faalt op de huidige code (R-PRIN-04).
+Table tests in `test/rails/onderdrukkingen-ratchet.test.ts` for the pure functions (AC-1 to AC-4 and every edge case) and
+one test against a temporary git repo with `origin/main` for the link with git. Every negative test fails on the current
+code (R-PRIN-04).
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Per paar (bestand, lintregel) in plaats van een som per lintregel: met een som koopt opruimen in het ene bestand een nieuwe onderdrukking in een ander. Hernoemen blijft groen via de rename-detectie van git. Alleen een lintregel die deze PR zelf in `eslint.config.js` invoert, is een melding: een nieuwe rail maakt de code strenger, en de config is een gate-pad met eigenaarreview. Elke andere regel zonder onderdrukking op de basis (een preset-regel, of een regel die al tot nul was opgeruimd) is gewoon strikt.
+- **OV-1 ✅ decided** — Per pair (file, lint rule) instead of a sum per lint rule: with a sum, cleaning up in one file buys
+  a new suppression in another. Renaming stays green through the rename detection of git. Only a lint rule that this PR
+  itself introduces in `eslint.config.js` is a notice: a new rail makes the code stricter, and the config is a gate path
+  with owner review. Every other rule without a suppression on the base (a preset rule, or a rule that had already been
+  cleaned up to zero) is simply strict.

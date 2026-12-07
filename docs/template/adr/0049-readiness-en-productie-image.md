@@ -1,79 +1,80 @@
-# 0049 — Productie: readiness en productie-image op één origin
+# 0049 — Production: readiness and production image on one origin
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-15 (#724): punt 1: `GET /api/health` toont ook de templateversie en de build-SHA (eigenaarbesluit 2026-11-15, spec release-versie)
+Revised: 2026-11-15 (#724): punt 1: `GET /api/health` toont ook de templateversie en de build-SHA (eigenaarbesluit 2026-11-15, spec release-versie)
 
-Herzien: 2026-11-14 (#712): punt 3 herschreven (eigenaarbesluit 2026-11-11): readiness hangt niet aan de jobs-verbinding
+Revised: 2026-11-14 (#712): punt 3 herschreven (eigenaarbesluit 2026-11-11): readiness hangt niet aan de jobs-verbinding
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Vervangt 0018 en 0019. Drempel: A4. Consolidatie zonder inhoudelijke wijziging
-(eigenaarbesluit 2026-10-21, 0038 Gevolgen).
+Supersedes 0018 and 0019. Threshold: A4. Consolidation without a change in substance
+(owner decision 2026-10-21, 0038 Consequences).
 
 ## Context
 
-0018 en 0019 zijn op 2026-10-10 door de agent geaccepteerd onder mandaat van de eigenaar, ter herziening; de eigenaar koos
-"zelfde besluiten, compact". Een containerhost of load balancer moet weten of een instantie verkeer kan verwerken, zonder dat
-een databasestoring het proces laat herstarten. De app moet in productie op één origin draaien: de sessie-cookie is `__Host-`,
-de CSRF-controle vergelijkt `Origin` met `APP_ORIGIN` (ADR 0007) en de CSP staat alleen `connect-src 'self'` toe. Een
-containerhost heeft geen statische host die de SPA-headers zet.
+0018 and 0019 were accepted on 2026-10-10 by the agent under the owner's mandate, subject to revision; the owner chose
+"same decisions, compact". A container host or load balancer must know whether an instance can handle traffic, without
+a database outage making the process restart. In production the app must run on one origin: the session cookie is `__Host-`,
+the CSRF check compares `Origin` with `APP_ORIGIN` (ADR 0007) and the CSP only allows `connect-src 'self'`. A
+container host has no static host that sets the SPA headers.
 
-## Besluit
+## Decision
 
 **Readiness**
 
-1. **Twee routes** (was 0018 punt 1). `GET /api/health` is liveness en hangt van niets af; het antwoord is
-   `{ ok: true, version, build? }` met de templateversie en, als `BUILD_SHA` gezet is, de build. Aanvaard risico: het adres is
-   openbaar, dus een buitenstaander ziet welke versie een host draait. `GET /api/ready` geeft 200
-   `{ ok: true }` of 503 `{ ok: false }`, zonder verdere data; `createApp({ ready })` registreert hem, zonder `ready` bestaat hij
-   niet. Beide zijn een uitzondering in framework §3 (publiek, geen spec vooraf).
-2. **Controle op een eigen verbinding** (was 0018 punt 2). `pingDatabase()` uit `src/core/api/db` doet `select 1` als
-   `api_user`, zonder `withUser()`, over een eigen pool met max 1, niet de pool van `withUser()`. Verbinden en de query zijn elk
-   begrensd op 900 ms. Na een fout wordt de verbinding weggegooid; een idle verbinding die wegvalt, stopt het proces niet.
-3. **Opstartcontrole in plaats van een jobs-ping** (vervangt het voorwaardelijke punt, eigenaarbesluit 2026-11-11). Readiness hangt niet aan de jobs-verbinding: een storing die alleen `app_jobs`
-   raakt, zou alle instanties uit de rotatie halen, ook voor routes die geen taak nodig hebben. In plaats daarvan
-   (spec achtergrondtaken OV-C4, optie (b) en (c)): bij het opstarten, vóór `startServer`, één verbinding als `app_jobs` via
-   `src/core/api/db`; faalt die, dan stopt het proces. Een latere mislukte ronde geeft een logregel.
-4. **Cache en single-flight** (was 0018 punt 3). `createReadiness` bewaart de uitkomst 1 s (monotone klok), laat hooguit één
-   controle tegelijk lopen en telt na 2 s een controle als mislukt.
-5. **Geen rate limit** op health en ready (was 0018 punt 4): health doet niets, ready raakt de database hooguit één keer per
-   seconde.
+1. **Two routes** (was 0018 point 1). `GET /api/health` is liveness and depends on nothing; the response is
+   `{ ok: true, version, build? }` with the template version and, if `BUILD_SHA` is set, the build. Accepted risk: the address is
+   public, so an outsider sees which version a host runs. `GET /api/ready` returns 200
+   `{ ok: true }` or 503 `{ ok: false }`, with no further data; `createApp({ ready })` registers it, and without `ready` it does
+   not exist. Both are an exception in framework §3 (public, no spec beforehand).
+2. **Check on a separate connection** (was 0018 point 2). `pingDatabase()` from `src/core/api/db` runs `select 1` as
+   `api_user`, without `withUser()`, over its own pool with max 1, not the pool of `withUser()`. Connecting and the query are each
+   limited to 900 ms. After an error the connection is discarded; an idle connection that drops does not stop the process.
+3. **Startup check instead of a jobs ping** (replaces the conditional point, owner decision 2026-11-11). Readiness does not depend on the jobs connection: an outage that only affects `app_jobs`
+   would take all instances out of rotation, also for routes that need no job. Instead
+   (spec achtergrondtaken OV-C4, option (b) and (c)): at startup, before `startServer`, one connection as `app_jobs` through
+   `src/core/api/db`; if it fails, the process stops. A later failed round gives a log line.
+4. **Cache and single-flight** (was 0018 point 3). `createReadiness` keeps the outcome for 1 s (monotonic clock), lets at most one
+   check run at a time and counts a check as failed after 2 s.
+5. **No rate limit** on health and ready (was 0018 point 4): health does nothing, ready hits the database at most once per
+   second.
 
-**Productie-image**
+**Production image**
 
-6. **Eén proces, één origin** (was 0019 punt 1). Met `WEB_DIR` gezet serveert `src/api/server.ts` via `createWebApp` naast `/api`
-   de build van de SPA. `/api` en `/api/*` gaan ongewijzigd naar de API-app; een bestand uit de build krijgt de SPA-headers; een
-   schermroute zonder bestand krijgt `index.html`; een ontbrekend bestand met extensie blijft 404. `/assets/*` mag onbeperkt in de
-   cache, de rest `no-cache`. Geen verborgen bestanden (behalve `/.well-known/`), geen symlink naar buiten `WEB_DIR`. Lokaal blijft
-   `WEB_DIR` leeg en serveert Vite.
-7. **Headers uit één bron** (was 0019 punt 2). `src/core/api/http/security-headers.ts` levert CSP, HSTS, nosniff en
-   Referrer-Policy aan Vite dev, `vite preview` en `createWebApp`; voor `/api` blijft `secureHeaders()` in `createApp`.
-8. **Geen buildstap voor de API** (was 0019 punt 3). Node draait de TypeScript direct (type stripping, afgedwongen met
-   `erasableSyntaxOnly`); `pnpm start` = `node src/api/server.ts`, met de omgeving van de host, geen `.env`-bestand.
-9. **Image** (was 0019 punt 4). Basisimage op digest (gelijk aan de runner in `compose.yaml`), pnpm-versie gelijk aan
-   `packageManager`, `vite build` in een buildstage, in de runtime alleen productie-dependencies en de serverkant van `src/`,
-   `USER node`, `API_HOST=0.0.0.0`, poort 8080, `HEALTHCHECK` op `/api/health`, `STOPSIGNAL SIGTERM`. `.dockerignore` houdt `.env*`, `.git` en
-   `.claude` buiten de context. Migraties draaien niet in de image, maar als aparte stap met dbmate.
-10. **Bewijs in CI** (was 0019 punt 5): job `image` bouwt de image en controleert hem met `scripts/check-image.sh`.
+6. **One process, one origin** (was 0019 point 1). With `WEB_DIR` set, `src/api/server.ts` serves the SPA build through `createWebApp` next to `/api`.
+   `/api` and `/api/*` go unchanged to the API app; a file from the build gets the SPA headers; a
+   screen route without a file gets `index.html`; a missing file with an extension stays 404. `/assets/*` may be cached without
+   limit, the rest is `no-cache`. No hidden files (except `/.well-known/`), no symlink to outside `WEB_DIR`. Locally
+   `WEB_DIR` stays empty and Vite serves.
+7. **Headers from one source** (was 0019 point 2). `src/core/api/http/security-headers.ts` supplies CSP, HSTS, nosniff and
+   Referrer-Policy to Vite dev, `vite preview` and `createWebApp`; for `/api`, `secureHeaders()` in `createApp` stays.
+8. **No build step for the API** (was 0019 point 3). Node runs the TypeScript directly (type stripping, enforced with
+   `erasableSyntaxOnly`); `pnpm start` = `node src/api/server.ts`, with the host's environment, no `.env` file.
+9. **Image** (was 0019 point 4). Base image pinned by digest (the same as the runner in `compose.yaml`), pnpm version equal to
+   `packageManager`, `vite build` in a build stage, in the runtime only production dependencies and the server side of `src/`,
+   `USER node`, `API_HOST=0.0.0.0`, port 8080, `HEALTHCHECK` on `/api/health`, `STOPSIGNAL SIGTERM`. `.dockerignore` keeps `.env*`, `.git` and
+   `.claude` out of the context. Migrations do not run in the image, but as a separate step with dbmate.
+10. **Evidence in CI** (was 0019 point 5): job `image` builds the image and checks it with `scripts/check-image.sh`.
 
-## Alternatieven
+## Alternatives
 
-- **Ping via de pool van `withUser()`** (was 0018): onder piekbelasting gaan instanties uit de rotatie (cascade), en een hangende
-  ping houdt een plek in de pool vast.
-- **Readiness in `/api/health`** (was 0018): een host die health als liveness gebruikt, herstart dan bij elke databasestoring.
-- **Geen cache of single-flight** (was 0018): elke probe opent dan een databaseverbinding.
-- **SPA op een aparte statische host of CDN** (was 0019): twee hosts moeten samen één origin vormen en de CSP staat op een plek
-  die de template niet test. Kan per app nog via `deploy/<host>/`, met `WEB_DIR` leeg.
-- **Reverse proxy in de image** (was 0019): een tweede proces met eigen configuratie en CVE's; dezelfde CSP op twee plekken.
-- **API compileren met `tsc` of een bundler** (was 0019): een extra buildstap terwijl Node de bestanden direct draait.
+- **Ping through the pool of `withUser()`** (was 0018): under peak load instances drop out of rotation (cascade), and a hanging
+  ping holds a slot in the pool.
+- **Readiness in `/api/health`** (was 0018): a host that uses health as liveness then restarts on every database outage.
+- **No cache or single-flight** (was 0018): every probe then opens a database connection.
+- **SPA on a separate static host or CDN** (was 0019): two hosts must together form one origin, and the CSP sits in a place
+  the template does not test. Still possible per app through `deploy/<host>/`, with `WEB_DIR` empty.
+- **Reverse proxy in the image** (was 0019): a second process with its own configuration and CVEs; the same CSP in two places.
+- **Compiling the API with `tsc` or a bundler** (was 0019): an extra build step while Node runs the files directly.
 
-## Gevolgen
+## Consequences
 
-- Elke API-instantie heeft één extra databaseverbinding, alleen in gebruik tijdens een probe; `closeDatabase()` sluit hem ook
-  (was 0018 Gevolgen).
-- Een host-adapter of runbook gebruikt `/api/health` voor liveness en `/api/ready` voor readiness (was 0018).
-- De image bevat de broncode van de serverkant, geen geheimen; `AUTH_SECRET` en de database-URL's komen altijd van de host
+- Every API instance has one extra database connection, in use only during a probe; `closeDatabase()` closes it too
+  (was 0018 Consequences).
+- A host adapter or runbook uses `/api/health` for liveness and `/api/ready` for readiness (was 0018).
+- The image contains the source code of the server side, no secrets; `AUTH_SECRET` and the database URLs always come from the host
   (was 0019).
-- Een app die de SPA via een CDN serveert, zet in `deploy/<host>/` dezelfde headers uit `security-headers.ts` (was 0019).
-- pnpm komt in de buildstages via `npm install --global` met een vaste versie; `minimumReleaseAge` en `trustPolicy` gelden alleen
-  voor de lockfile. pnpm zit niet in de runtime-image (was 0019).
-- De job `image` is pas een harde grens als de eigenaar hem verplicht maakt in de ruleset (was 0019).
+- An app that serves the SPA through a CDN sets the same headers from `security-headers.ts` in `deploy/<host>/` (was 0019).
+- pnpm gets into the build stages through `npm install --global` with a fixed version; `minimumReleaseAge` and `trustPolicy` only apply
+  to the lockfile. pnpm is not in the runtime image (was 0019).
+- The job `image` is only a hard boundary once the owner makes it mandatory in the ruleset (was 0019).
