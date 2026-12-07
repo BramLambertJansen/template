@@ -351,7 +351,7 @@ Deel F to N — specs
   for the end state only), and the coverage assertion is red on a copy without the test that names one listed id.
   Test: `test/docs/english-docs-specs-f.test.ts` (new)
 - **english-conversion-docs/AC-8** — The same as AC-7 for the file list of deel G. Test:
-  `test/docs/english-docs-specs-g.test.ts` (new)
+  `test/docs/english-docs-specs-g.test.ts`
 - **english-conversion-docs/AC-9** — The same as AC-7 for the file list of deel H. Test:
   `test/docs/english-docs-specs-h.test.ts` (new)
 - **english-conversion-docs/AC-10** — The same as AC-7 for the file list of deel I. Test:
