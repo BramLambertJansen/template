@@ -36,6 +36,18 @@ PR-head als de werkmap daar niet op kan staan. Zo is geen ronde nodig met de eig
 
 Alleen de hoofdsessie en de eigenaar; er zijn geen gebruikersrollen. Het rolhek verandert niet.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de wijziging zit in `scripts/kit/worktree-install.mjs` en `scripts/kit/pr-verify.mjs`.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route of foutcode; de zichtbare meldingen van de scripts staan letterlijk in Hergebruik en UX.
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app; het CI-bewijs via `pnpm pr:verify` is werkstraattooling (Hergebruik en UX).
+
 ## Kopieer de vorm van
 
 - `scripts/kit/worktree-install.mjs`: de pure kern `worktreeInstallBesluit` en `worktreeInstallCommando`, met de feiten apart.

@@ -144,6 +144,18 @@ niet (F14), en in auto-modus weigert de classifier hem eerst (F13).
      `docs/operations/recepten.md` (bovenaan). De bestaande check `docs:recept-rolhek` blijft gelijk en kent de markering
      niet: in een `SKILL.md` helpt hij dus niet. Een app toetst met `.claude/gates.app.json` als dat bestand er is.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de wijziging zit in het rolhek, de skill opleveren en de startmelding.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route of foutcode; de weigeringsredenen van het rolhek staan in Ontwerp punt 2, 3 en 5.
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app; de `gh api`-aanroep om een remote branch op te ruimen is werkstraattooling (Ontwerp punt 5).
+
 ## Kopieer de vorm van
 
 - `rails/hooks/lib/rolhek.mjs` — `decideKitScript`: precies deze vorm, anders een weigering met de vorm in de reden

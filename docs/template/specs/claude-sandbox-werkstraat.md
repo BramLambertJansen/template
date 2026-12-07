@@ -30,6 +30,10 @@ n.v.t. — geen databasewijziging, grants of migratie.
 
 n.v.t. — geen API-contract, route, app-permissie of foutcode.
 
+## Koppeling
+
+n.v.t. — geen externe dienst van de app; push, PR-aanmaak en CI-bewijs via Git en `gh` zijn werkstraattooling (zie Hergebruik en UX).
+
 ## Kopieer de vorm van
 
 Geen functioneel accountbeheerpad uit `docs/gouden-pad.md` past: dit betreft de bestaande werkstraat, zonder product-UI.
@@ -88,40 +92,48 @@ is de auth-methode uit `GIT_CONFIG_PARAMETERS`, die de runner wist. Het advies `
 
 - **claude-sandbox-werkstraat/AC-1** — De geldige exacte `packageManager`-pin bepaalt de mise-selectie; zowel de lokale
   mise-versie als de bestaande cloudpin selecteren dezelfde versie, zonder tweede versieliteral of mise-upgrade.
+  Toets: `test/scripts/mise-pnpm-selection.test.ts`
 - **claude-sandbox-werkstraat/AC-2** — Na bestaande setup gebruiken een nieuwe shell en de echte Git-hooks de exacte
   pin. Een ongeldige, ontbrekende of verkeerde installatie stopt met diagnose; exitcode 0 met een andere versie faalt.
+  Toets: `test/scripts/toolchain-pnpm-runtime.test.ts`
 - **claude-sandbox-werkstraat/AC-3** — In native Claude Code slagen een bestaande snelle pnpm-check en een normale
   commit met werkelijk uitgevoerde opmaak-, lint-, Betterleaks- en commit-msgcontrole, zonder nieuwe eigenaarstaak.
+  Toets: `test/rails/claude-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-4** — Vanuit een featurebranch slaagt `git push origin HEAD`, met de echte
   pre-push en `gate:fast`; daarna slagen PR-aanmaak met expliciete head/bodyfile en het ophalen van werkelijke CI.
+  Toets: `test/rails/claude-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-5** — De native proef van AC-3/4 werkt in hoofdcheckout en gekoppelde worktree zonder
   `.git`-allowWrite; upstreamvarianten krijgen geen nieuwe automatische toestemming.
+  Toets: `test/rails/claude-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-6** — Negatieve tests blijven `main`-push, ook via HEAD, main-verwijdering, force,
   `--all`, `--mirror`, hookoverslaan, PR-merge via gh/API, zelfreview en directe Docker weigeren. Lokale
   `git merge origin/main`, fast-forward en bestaande veilige taakbranchopruiming blijven toegestaan, zonder nieuwe
-  beperkingen. Subagents blijven push en PR-aanmaak weigeren.
+  beperkingen. Subagents blijven push en PR-aanmaak weigeren. Toets: `test/hooks/rolhek-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-7** — Sandbox verplicht, fail-closed en zonder ontsnappingsmogelijkheid; bestaande
   `ask`/`deny`, runneruitzonderingen, netwerkdomeinen en `allowRead` blijven behouden. Alleen bewezen noodzakelijk
   `~/.cache/gh`-schrijfrecht is toegestaan; pnpm-opslag, mise-installaties en credentials blijven onschrijfbaar.
+  Toets: `test/rails/claude-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-8** — Supplychaininstellingen en `verifyDepsBeforeRun: error` blijven intact; een
   afwijkende dependency-installatie stopt nog steeds vóór run/exec. Geen installatiereparatie via lokaal `CI=true`.
+  Toets: `test/rails/claude-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-9** — Vergelijkbare native Claude-metingen vóór/na noemen runtime/toolchainversies,
   checkoutvorm, opdracht, exitcode, promptaantal en hook-/CI-bewijs. Onuitgevoerde stappen blijven expliciet onbewezen.
+  Toets: `test/rails/meting-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-10** — `node scripts/kit/worktree-install.mjs` ([ADR 0085](../adr/0085-worktree-installatie-in-de-sandbox.md))
   draait in een gekoppelde worktree zonder `node_modules`, binnen de sandbox, `pnpm install --frozen-lockfile` met store,
   cache en state onder `os.tmpdir()`; daarna slagen `node scripts/kit/feiten.mjs` en `pnpm typecheck` met
   `verifyDepsBeforeRun: error`. Een bestaande, ook lege of halve `node_modules`-map weigert het niet: de frozen install maakt die af. Het weigert met een
   melding en zonder install in de hoofdcheckout, vanuit een submap, als `node_modules` een symlink is, en als
   `pnpm-lock.yaml`, `package.json`, `pnpm-workspace.yaml`, `.npmrc`, `.pnpmfile.cjs` of `.pnpmfile.mjs` afwijkt van HEAD
-  (inhoud, verwijderd of untracked); de lockfile verandert niet.
+  (inhoud, verwijderd of untracked); de lockfile verandert niet. Toets: `test/scripts/worktree-install.test.ts`
 - **claude-sandbox-werkstraat/AC-11** — `.claude/settings.json` staat `node scripts/kit/worktree-install.mjs`
   letterlijk toe; `pnpm install *`, `pnpm i *` en de andere installatievormen blijven op `ask`, en geen globale pnpm-map komt
-  in `allowWrite`.
+  in `allowWrite`. Toets: `test/rails/claude-sandbox-werkstraat.test.ts`
 - **claude-sandbox-werkstraat/AC-12** — De melding van `scripts/kit/toolchain.mjs` noemt per probleem
   apart het herstel. Ontbreekt `node_modules` in een gekoppelde worktree, dan is dat herstel letterlijk
   `node scripts/kit/worktree-install.mjs` en niet `scripts/bootstrap.sh`; een afwijkende Node- of pnpm-versie blijft ook
   in een worktree naar `scripts/bootstrap.sh` wijzen, ook als `node_modules` tegelijk ontbreekt (dan staan beide er). In de
-  hoofdcheckout blijft elk herstel `scripts/bootstrap.sh`.
+  hoofdcheckout blijft elk herstel `scripts/bootstrap.sh`. Toets: `test/scripts/toolchain.test.ts`
 - **claude-sandbox-werkstraat/AC-13** — Faalt in `scripts/runner.sh` de lezing
   `git ls-remote origin refs/heads/main` (exit ≠ 0, ook bij een timeout van die lezing), dan stopt de runner met exit 1 en
   zet op stderr de bestaande regel ongewijzigd
@@ -131,12 +143,13 @@ is de auth-methode uit `GIT_CONFIG_PARAMETERS`, die de runner wist. Het advies `
   De stderr van git blijft weggegooid. Toets 1: origin `https://127.0.0.1:<poort>/repo.git` in `.git/config`, waarbij de test
   de poort neemt door te binden en weer te sluiten. Toets 2 (timeout): een `timeout`-stub vooraan op `PATH` (de runner zoekt
   `timeout` met `command -v`) die meteen met exit 124 stopt; dezelfde twee regels, zonder 30 s te wachten. Zonder de
-  aanvulling falen beide.
+  aanvulling falen beide. Toets: `test/scripts/runner-remote-melding.test.ts`
 - **claude-sandbox-werkstraat/AC-14** — Regressiepin, op de huidige code al groen (geen rode test
   vereist): een aanroeper met `GIT_CONFIG_PARAMETERS="'remote.origin.url=<andere bare>'"` krijgt dezelfde exitcode en basis
   als zonder, zoals in `test/scripts/runner-trusted-base-bypass.test.ts`; en een vaste toets stelt vast dat `scripts/runner.sh`
   geen toewijzing aan `GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_*` of `GIT_CONFIG_VALUE_*` bevat (ook
   niet als tijdelijke toewijzing vóór een commando), geen `git -c` en geen `--config-env`; `GIT_CONFIG_NOSYSTEM=1` blijft. De bestaande runnertests blijven ongewijzigd groen.
+  Toets: `test/scripts/runner-remote-melding.test.ts`
 
 ## Randgevallen
 

@@ -28,6 +28,18 @@ Kritiek werk (`.github/**`, bewaking; R-WORK-05): spec, code en tests in één P
 | eigenaar | ziet een rode run in Actions; GitHub mailt hem bij een mislukte run als zijn notificatie-instellingen dat toestaan; merget, repareert of sluit de PR met reden | — |
 | hoofdsessie | draait het script lokaal op verzoek (`node scripts/kit/dependency-achterstand.mjs` met `GITHUB_TOKEN` en `GITHUB_REPOSITORY`) | — |
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de check leest alleen de GitHub-API en schrijft niets.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route of foutcode van de app; de exitcodes en foutmeldingen van het script staan in Hergebruik en UX en Acceptatiecriteria.
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app; het lezen van de GitHub-API door een CI-workflow is template-bewaking (bronnen onder Acceptatiecriteria, rechten onder Rollen en wie wat ziet).
+
 ## Kopieer de vorm van
 
 Geen resource uit `docs/gouden-pad.md`. Railwerk volgt bestaande vormen:

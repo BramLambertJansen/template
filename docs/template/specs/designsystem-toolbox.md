@@ -31,15 +31,15 @@ N.v.t. — geen API-route of foutcode. De schermroute `src/web/routes/_app/desig
 
 ## Acceptatiecriteria
 
-- **designsystem-toolbox/AC-1** — Gegeven een admin met MFA op `/design-system`, dan ziet hij in deze volgorde: kop "Design system", de inleiding, de sectie "Componentenindex" met dichte lijst, en tabbladen "Onderdelen per soort" in de volgorde Basis, Acties, Formulieren, Meldingen en status, Gegevens tonen, Navigatie en layout, Patronen.
-- **designsystem-toolbox/AC-2** — Gegeven `?vak=formulieren`, dan is Formulieren actief en zijn de andere panelen `hidden`; gegeven `?vak=onbekend` of geen `vak`, dan is Basis actief. Een ander tabblad kiezen zet `vak` in de URL.
-- **designsystem-toolbox/AC-3** — Gegeven elke rij van de index, wanneer de admin op "Toon {naam}" klikt, dan is het tabblad van dat voorbeeld actief, staat `vak` in de URL als nieuwe history-stap, blijft `q` gelijk en heeft de sectie van het voorbeeld de focus.
-- **designsystem-toolbox/AC-4** — Gegeven een niet-lege `q` (bij openen of tijdens typen), dan is het Accordion-item "Lijst met alle componenten" open; met lege `q` bij openen is het dicht.
-- **designsystem-toolbox/AC-5** — Elke sectie uit de tabel hieronder toont haar gebruikszin letterlijk onder de titel, met het voorbeeld in een omlijst vlak (`framed`).
-- **designsystem-toolbox/AC-6** — Per tabblad op 375 en 1280 px, licht en donker: `scanAxe` zonder fouten, geen horizontaal scrollen, geen CSP-schending; design-system/AC-5 blijft.
-- **designsystem-toolbox/AC-7** — `pnpm check:catalogus` en `test/ui/bundle-budget.test.ts` blijven ongewijzigd groen; `scripts/kit/` wijzigt niet.
-- **designsystem-toolbox/AC-8** — Openen, tabblad wisselen en "Toon" doen geen extra `/api/`-aanroep (design-system/AC-10 blijft).
-- **designsystem-toolbox/AC-9** — De lijst met alle componenten heeft de kolommen Component, Tabblad, Varianten en Voorbeeld; bronpad (`src/…/x.tsx`) en importnaam staan nergens op de pagina, en zoeken op een bronpad vindt niets (B3).
+- **designsystem-toolbox/AC-1** — Gegeven een admin met MFA op `/design-system`, dan ziet hij in deze volgorde: kop "Design system", de inleiding, de sectie "Componentenindex" met dichte lijst, en tabbladen "Onderdelen per soort" in de volgorde Basis, Acties, Formulieren, Meldingen en status, Gegevens tonen, Navigatie en layout, Patronen. Toets: `src/web/features/design-system/toolbox.test.tsx`
+- **designsystem-toolbox/AC-2** — Gegeven `?vak=formulieren`, dan is Formulieren actief en zijn de andere panelen `hidden`; gegeven `?vak=onbekend` of geen `vak`, dan is Basis actief. Een ander tabblad kiezen zet `vak` in de URL. Toets: `src/web/features/design-system/toolbox.test.tsx`
+- **designsystem-toolbox/AC-3** — Gegeven elke rij van de index, wanneer de admin op "Toon {naam}" klikt, dan is het tabblad van dat voorbeeld actief, staat `vak` in de URL als nieuwe history-stap, blijft `q` gelijk en heeft de sectie van het voorbeeld de focus. Toets: `src/web/features/design-system/toolbox.test.tsx`
+- **designsystem-toolbox/AC-4** — Gegeven een niet-lege `q` (bij openen of tijdens typen), dan is het Accordion-item "Lijst met alle componenten" open; met lege `q` bij openen is het dicht. Toets: `src/web/features/design-system/toolbox.test.tsx`
+- **designsystem-toolbox/AC-5** — Elke sectie uit de tabel hieronder toont haar gebruikszin letterlijk onder de titel, met het voorbeeld in een omlijst vlak (`framed`). Toets: `src/web/features/design-system/toolbox.test.tsx`
+- **designsystem-toolbox/AC-6** — Per tabblad op 375 en 1280 px, licht en donker: `scanAxe` zonder fouten, geen horizontaal scrollen, geen CSP-schending; design-system/AC-5 blijft. Toets: `e2e/design-system.spec.ts`
+- **designsystem-toolbox/AC-7** — `pnpm check:catalogus` en `test/ui/bundle-budget.test.ts` blijven ongewijzigd groen; `scripts/kit/` wijzigt niet. Toets: `src/web/features/design-system/toolbox.test.tsx`
+- **designsystem-toolbox/AC-8** — Openen, tabblad wisselen en "Toon" doen geen extra `/api/`-aanroep (design-system/AC-10 blijft). Toets: `e2e/design-system.spec.ts`
+- **designsystem-toolbox/AC-9** — De lijst met alle componenten heeft de kolommen Component, Tabblad, Varianten en Voorbeeld; bronpad (`src/…/x.tsx`) en importnaam staan nergens op de pagina, en zoeken op een bronpad vindt niets (B3). Toets: `src/web/features/design-system/component-index.test.tsx`
 
 ## Hergebruik en UX
 
@@ -86,6 +86,10 @@ Gebruikszinnen in de broncode of in `feiten.mjs` (latere stap); nieuwe component
 - **Unit:** `src/web/features/design-system/*.test.tsx` (AC-1 t/m AC-5: volgorde, `vak`-fallback, Toon zet tabblad en focus, accordion bij `q`, gebruikszin per sectie) en `src/web/ui/section.test.tsx` (`description`, `framed`, standaard ongewijzigd).
 - **E2E:** `e2e/design-system*.spec.ts` (AC-1–AC-3, AC-6, AC-8). Gewijzigde bestaande tests: `e2e/design-system.spec.ts`, `e2e/design-system-coverage.spec.ts`, `e2e/typografie-en-layout.spec.ts`, `e2e/ui-collections.spec.ts`, `e2e/ui-data-display.spec.ts`, `e2e/ui-kit-basics.spec.ts`, `e2e/ui-ux-patterns.spec.ts`, `e2e/input-utilities.spec.ts`, `e2e/semantische-tokens.spec.ts`, `e2e/compound-input-controls.spec.ts` openen, waar ze een sectie buiten Basis bekijken, eerst het juiste tabblad via `?vak=`. Reden: tabbladen verbergen secties buiten het actieve tabblad (deze spec); de asserties blijven, behalve dat de URL-controle in `e2e/ui-ux-patterns.spec.ts` nu ook `vak=patronen` verwacht. Voor AC-9 (B3) controleren `component-index.test.tsx`, `typografie-examples.test.tsx` en `e2e/design-system.spec.ts` niet langer bronpad en importnaam op de pagina, maar dat die ontbreken en dat het tabblad klopt.
 - **Rails:** `pnpm check:catalogus` en `test/ui/bundle-budget.test.ts` ongewijzigd (AC-7).
+
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de pagina toont alleen voorbeelddata (Raakt ook).
 
 ## Open vragen
 

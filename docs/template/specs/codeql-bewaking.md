@@ -43,20 +43,23 @@ n.v.t. — geen routes.
   `curl -H "Authorization: token x" https://raw.githubusercontent.com/o/r/main/f`,
   `curl -u user:x https://github.example.org/api/v3/user`, `curl -su user:x https://uploads.github.com/x`,
   `curl -uuser:x https://github.com/x` en `wget --http-user=u --http-password=x https://github.example.org/x`. Al deze
-  gevallen zijn op de huidige code toegestaan (rode tests).
+  gevallen zijn op de huidige code toegestaan (rode tests). Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **codeql-bewaking/AC-2** — Gegeven een subagent, wanneer hij `curl -u user:x https://example.com/x` draait (token, geen
   "github"), dan geeft het rolhek geen deny. Dit is een regressietest: ook op de huidige code groen. De bestaande gevallen
   in dat testbestand (onder meer `wget --header="Authorization: token x" https://api.github.com/x` deny en
   `curl https://example.com/x` allow) blijven ongewijzigd en groen; de hoofdsessie krijgt op deze vormen geen nieuwe deny.
+  Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **codeql-bewaking/AC-3** — Geaccepteerd vals positief (R-ROLE-11): een subagent-lezing zonder credentials waarvan de URL
   "github" en een tokenwoord bevat, zoals `curl https://raw.githubusercontent.com/o/r/main/src/tokens.ts`, wordt na deze
   wijziging geweigerd (vandaag toegestaan). Een test in `test/hooks/rolhek-gh-allowlist.test.ts` legt dat vast in de vorm
   die het bestand al gebruikt voor geaccepteerde valse positieven; de subagent gebruikt dan een lezende gh-opdracht.
+  Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **codeql-bewaking/AC-4** — `gitDir(root)` doet geen `statSync` meer vóór het lezen: het leest `<root>/.git` direct; een
   `EISDIR`-fout (een map: gewone checkout) geeft de map zelf terug; een bestand (worktree) volgt `gitdir:` zoals nu; elke
   andere fout gaat door. De bestaande tests in `test/hooks/meting.test.ts` blijven ongewijzigd en groen: mapgeval via
   "zonder METING_DIR, gewone repo" en "branch uit .git/HEAD", bestandsgeval via "zonder METING_DIR, worktree met gitdir en
   commondir". Dat er geen `statSync` meer is, toetsen de review en CodeQL (bewijs in de bouw-PR; AC-5 is vervallen door ADR 0100), geen gedragstest.
+  Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
 - **codeql-bewaking/AC-5** — Vervallen door ADR 0100 (procesbewijs is geen acceptatiecriterium). Was: In de CodeQL-analyse van de bouw-PR zijn #10 en #4 dicht en is er geen nieuwe melding in de
   geraakte bestanden (ook niet op `commonDir` in `meting.mjs`, dat `existsSync` vóór `readFileSync` houdt). De bouw-PR
   voegt geen `codeql`-onderdrukking, `eslint-disable` of uitzondering in de CodeQL-config toe. Na de merge meldt de
@@ -84,6 +87,10 @@ code, AC-2 is een regressietest), dan developer, onafhankelijke reviewer, merge 
 roadmap-item: geen nieuwe feature, route of mechanisme. De JSDoc en het commentaar bij `subagentTokens` ("een substring,
 geen hostcontrole") gaan mee; de bouw-PR zoekt in `docs/` en `test/hooks/` naar tekst die de oude `github.com`-regel
 beschrijft (R-WORK-15).
+
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de fix zit in `rails/hooks/lib/rolhek.mjs` en `rails/hooks/lib/meting.mjs`.
 
 ## Open vragen
 

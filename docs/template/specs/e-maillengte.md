@@ -50,16 +50,19 @@ meet de test zoals `test/api/eigen-account-deel2.int.test.ts` (`mailCountNow`/`c
 
 - **e-maillengte/AC-1** — Gegeven een ingelogde gebruiker met een verse sessie, wanneer hij `/api/auth/change-email` aanroept met
   een te lang adres, dan antwoordt de server 400 met code `VALIDATION`, gaat er geen mail uit (niet naar het oude en niet naar
-  het nieuwe adres) en blijft zijn e-mailadres ongewijzigd.
+  het nieuwe adres) en blijft zijn e-mailadres ongewijzigd. Toets: `test/api/e-maillengte.int.test.ts`
 - **e-maillengte/AC-2** — Gegeven dezelfde gebruiker, wanneer het nieuwe adres op dezelfde manier precies 254 tekens telt, dan is
   het gedrag gelijk aan nu: 200 en de bevestigingsmail naar het oude adres (eigen-account).
+  Toets: `test/api/e-maillengte.int.test.ts`
 - **e-maillengte/AC-3** — Een te lang adres dat al bij een ander account hoort, geeft 400 `VALIDATION` en geen neutrale mail
-  (OV-9 van eigen-account): de lengte gaat vóór het bezet-adres-antwoord.
+  (OV-9 van eigen-account): de lengte gaat vóór het bezet-adres-antwoord. Toets: `test/api/e-maillengte.int.test.ts`
 - **e-maillengte/AC-4** — Een te lang adres met een sessie die niet vers is, geeft 403 `SESSION_NOT_FRESH`; met TOTP en een
   sessie met sterkte `password` 403 `MFA_REQUIRED`; zonder sessie 401. De lengte komt na de sessie-eisen.
+  Toets: `test/api/e-maillengte.int.test.ts`
 - **e-maillengte/AC-5** — `MAX_EMAIL_LENGTH` (254) staat als harde grens in `src/core/shared/limits.ts`; `src/shared/limits.ts`
   geeft die waarde door en definieert geen eigen getal. Hook en `changeEmailInput` (`src/shared/schemas/auth.ts`) leggen dezelfde
   grens: 254 tekens door, 255 geweigerd (unittest op het schema, integratietest op de hook).
+  Toets: `src/shared/email-length.test.ts`
 
 ## Buiten scope
 
@@ -73,6 +76,10 @@ meet de test zoals `test/api/eigen-account-deel2.int.test.ts` (`mailCountNow`/`c
 
 n.v.t. — geen UI-wijziging; het formulier (`changeEmailInput` in `src/shared/schemas/auth.ts`) weigert al client-side met
 "Hooguit 254 tekens.".
+
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel, migratie of constraint; een CHECK op `better_auth."user".email` valt buiten deze spec (Buiten scope).
 
 ## Open vragen
 

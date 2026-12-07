@@ -52,6 +52,18 @@ Geen app-gebruikers. De sessie (agent en eigenaar) ziet één regel in de contex
 niets deed om een reden die herstel vraagt, of faalde; de volledige uitvoer van het script staat in een logbestand buiten
 de repo.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de wijziging zit in een SessionStart-hook, de lader en de meldingstekst van `feiten.mjs`.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route of foutcode; de zichtbare meldingen staan letterlijk in Hergebruik en UX.
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app; de installatie van Node en pnpm loopt via het bestaande `scripts/cloud-setup.sh` (Ontwerp).
+
 ## Kopieer de vorm van
 
 - `rails/hooks/lib/werkstraat.mjs` — `sessionStart(deps)`: een hook met geïnjecteerde `deps` (`run`, `env`) zodat de test
@@ -169,20 +181,20 @@ Zichtbare tekst, letterlijk (één regel, `<…>` ingevuld):
 
 - **cloud-toolchain-zelfherstel/AC-1** — Gegeven `CLAUDE_CODE_REMOTE` niet `true`, of `source` anders dan `startup`, wanneer
   `toolchain-herstel` draait, dan start het geen proces, geeft het geen uitvoer en eindigt het met exit 0, ook als de pins
-  afwijken. Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+  afwijken. Toets: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-2** — Gegeven cloud en `startup`, een Node die `passend` is, een `pnpm --version` gelijk aan
   `packageManager` en alle markeerbestanden aanwezig, wanneer de hook draait, dan is de enige gestarte opdracht
-  `pnpm --version` met `cwd` `$HOME`, is er geen uitvoer en geen logbestand, en exit 0. Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+  `pnpm --version` met `cwd` `$HOME`, is er geen uitvoer en geen logbestand, en exit 0. Toets: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-3** — Voor een tabel van Node-versies, `mise.toml` met en zonder Node-pin,
   `packageManager`-waarden (geldig, ontbrekend, ongeldig) en aan- of afwezige markeerbestanden, met een `pnpm`-stub op
   `PATH` die een vaste versie geeft ongeacht zijn `cwd`, en de Node-versie aan beide kanten ingespoten op dezelfde manier,
   geeft de detectie van de hook "klopt" precies dan als `toolchainProbleemIn` `null` geeft; dat de hook `pnpm` in `$HOME`
   start en `toolchainProbleemIn` in de projectroot, verandert de uitkomst niet. Een stub die niet antwoordt binnen de
   timeout geeft in de hook de regel `! toolchain niet hersteld: pnpm --version gaf binnen` en geen installatie.
-  Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+  Toets: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-4** — Elke module in de importboom van `rails/hooks/werkstraat.mjs` (statische en
   dynamische imports, recursief) importeert alleen `node:`-modules en modules onder `rails/hooks/`, niets onder `scripts/`,
-  `src/` of `node_modules`. Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+  `src/` of `node_modules`. Toets: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-5** — De lijst `INVOER` dekt: elk pad onder de repo dat `scripts/cloud-setup.sh` noemt,
   de volledige importboom van `scripts/kit/pnpm-installeer.mjs` en `scripts/kit/toolchain.mjs`, en elke configuratienaam
   die de documentatie van de gepinde versies noemt. De test zet die namen letterlijk in een tabel, per naam met de bron, en
@@ -196,7 +208,7 @@ Zichtbare tekst, letterlijk (één regel, `<…>` ingevuld):
     `.tool-versions`, `.nvmrc`, `.node-version`, `mise.lock`, `mise.<env>.lock`, `.mise.lock`, `miserc.toml`,
     `.miserc.toml`, `.config/miserc.toml`;
   - pnpm: `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `.pnpmfile.cjs`, `.pnpmfile.mjs`, `patches/`. Een naam die de bouwer in die
-    documentatie vindt en die hier ontbreekt, komt in de tabel én in `INVOER`. Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+    documentatie vindt en die hier ontbreekt, komt in de tabel én in `INVOER`. Toets: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-6** — Gegeven een tijdelijke repo met een anker-commit, een afwijkende pin en elk van:
   een gewijzigd `pnpm-workspace.yaml`, een gewijzigd bestand onder `scripts/kit/`, een ongetrackte `.npmrc`, een genegeerde
   `mise.local.toml`, wanneer de hook draait, dan start hij het script niet en geeft hij precies één regel die begint met
@@ -208,21 +220,21 @@ Zichtbare tekst, letterlijk (één regel, `<…>` ingevuld):
   gewijzigd bestand buiten `INVOER` (bijvoorbeeld onder `src/`) houdt het herstel niet tegen. Elke git-aanroep van de
   vergelijking bevat `-c core.fsmonitor=` en `-c diff.external=`; een werkmap met `core.fsmonitor`, of met een clean-filter
   (`filter.<naam>.clean` of `.process`) op alle bestanden, naar een script dat een markeerbestand schrijft, laat dat
-  bestand na de hook afwezig. Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+  bestand na de hook afwezig. Toets: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-7** — Gegeven een afwijkende Node- en pnpm-pin, invoer gelijk aan het anker en een stub voor
   `scripts/cloud-setup.sh` die exit 0 geeft, wanneer de hook draait, dan start hij `bash scripts/cloud-setup.sh` met `cwd`
   de projectroot, schrijft hij de uitvoer van het script in het logbestand en niet naar stdout, en is zijn stdout precies
   één regel die begint met `✓ toolchain hersteld in` en `Node <gevonden> → <pin>` en `pnpm <gevonden> → <pin>` bevat.
   Met een stub die exit 3 geeft, is de stdout precies één regel die begint met
   `✗ toolchain niet hersteld (scripts/cloud-setup.sh exit 3,` en het logpad noemt, en eindigt de hook met exit 0.
-  Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+  Toets: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-8** — Gegeven een stub die een kindproces start dat blijft draaien, en een deadline die
   de test klein zet, wanneer de deadline verstrijkt, dan leeft na de hook geen proces uit die procesgroep meer, ook het
-  kleinkind niet, en is de stdout één regel die begint met `✗ toolchain niet hersteld: na`. Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+  kleinkind niet, en is de stdout één regel die begint met `✗ toolchain niet hersteld: na`. Toets: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-9** — `.claude/settings.json` heeft onder `SessionStart` een entry met matcher precies
   `startup`, `timeout` 600 en het commando `node "$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs" toolchain-herstel`; de
   bestaande entry voor `session-start` is ongewijzigd (matcher en `timeout: 30`). De deadline in de hookcode is kleiner dan
-  die 600 s. Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+  die 600 s. Toets: `test/hooks/toolchain-herstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-10** — De lader: (a) twee parallelle runs van `werkstraat toolchain-herstel` en
   `werkstraat session-start` op een lege cache, twintig keer herhaald, eindigen elk met de uitvoer en exitcode van het
   script, en na afloop is de map van de tree intact; (b) `uitpakken` met een al intacte doelmap wist en herschrijft niets,
@@ -230,23 +242,23 @@ Zichtbare tekst, letterlijk (één regel, `<…>` ingevuld):
   een intacte nieuwe versie; (c) zonder anker ververst `toolchain-herstel` het anker, en `ruimOp` draait na
   `toolchain-herstel` niet; (d) een laderfout bij `toolchain-herstel` geeft exit 0 en stdout
   `! toolchain-herstel niet gestart (ADR 0045):`, zonder "faalt dicht"; (e) met een geplant `.git/commondir` geeft
-  `toolchain-herstel` exit 0 en de melding op stdout, zoals `session-start`. Toets: `test/hooks/laden-parallel.test.ts` (nieuw)
+  `toolchain-herstel` exit 0 en de melding op stdout, zoals `session-start`. Toets: `test/hooks/laden-parallel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-11** — `toolchainProbleem` zonder de parameter `cloud` geeft voor elke invoer dezelfde
   tekst als vóór deze spec. Met `cloud: true` en een afwijkende Node- of pnpm-versie eindigt de melding met
   `→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md`
   (leerpunt #1087), staat er geen andere herstelroute in (geen `scripts/bootstrap.sh`, geen `bash scripts/cloud-setup.sh`), en ontbreekt
   alleen `node_modules`, dan is de tekst gelijk aan die zonder `cloud`. `feiten.mjs` geeft `cloud` alleen mee als
-  `CLAUDE_CODE_REMOTE=true`. Toets: `test/scripts/toolchain-cloudoorzaak.test.ts` (nieuw)
+  `CLAUDE_CODE_REMOTE=true`. Toets: `test/scripts/toolchain-cloudoorzaak.test.ts`
 - **cloud-toolchain-zelfherstel/AC-12** — `docs/ENVIRONMENT.md` zegt onder "Opzetten" dat de cache niet vervalt bij een
   pin-bump en dat de startup-hook dan herstelt als de invoer gelijk is aan `main`, en "Problemen" heeft een kop voor
   `✗ toolchain ontbreekt` in de cloud met de oorzaak (cache van vóór een pin-bump), de regels van de hook en het herstel
   (nieuwe sessie; blijvend: het veld "Setup script" wijzigen). `docs/framework.md` noemt bij R-TOOL-01 ADR 0112.
-  Toets: `test/docs/cloud-toolchain-zelfherstel.test.ts` (nieuw)
+  Toets: `test/docs/cloud-toolchain-zelfherstel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-13** — Gegeven een fout die de hook niet verwacht (bijvoorbeeld een `deps.run` die een
   uitzondering gooit), wanneer `werkstraat toolchain-herstel` draait, dan is de stdout precies één regel die begint met
   `✗ toolchain-herstel faalde:`, is de exitcode 0, en staat de melding niet alleen op stderr (anders dan de huidige
   `catch` in `rails/hooks/werkstraat.mjs`, die voor andere events dan `stop` en `subagent-stop` alleen naar stderr schrijft).
-  Toets: `test/hooks/toolchain-herstel.test.ts` (nieuw)
+  Toets: `test/hooks/toolchain-herstel.test.ts`
 
 ## Randgevallen
 

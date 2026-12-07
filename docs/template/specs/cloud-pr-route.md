@@ -91,6 +91,18 @@ PR-recht (R-ROLE-12, ongewijzigd). De eigenaar ziet één prompt per geopende PR
 netwerk-allowlist. Daar is het rolhek de enige grens: alleen GET, alleen lezende opties, geen `--hostname` en geen GraphQL
 (R10). Committen en pushen weigert het rolhek een subagent al (R-ROLE-12).
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de wijziging zit in `.claude/settings.json`, de ADR's en de documentatie.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route of foutcode; de spec wijzigt alleen welke werkstraatcommando's buiten de sandbox draaien.
+
+## Koppeling
+
+n.v.t. — geen externe dienst van de app; GitHub via `gh api`, `pnpm pr:verify` en de MCP-tool is werkstraattooling (Ontwerp punt 3 en 4).
+
 ## Kopieer de vorm van
 
 - `test/scripts/cloud-setup.test.ts` — het setup-script met stubs op `PATH`, zonder netwerk
@@ -151,10 +163,10 @@ Geen UI en geen nieuwe zichtbare tekst.
   `git push *`, `gh *`, `pnpm *` of `pnpm run *`). Toets: `test/rails/claude-sandbox-werkstraat.test.ts`
 - **cloud-pr-route/AC-3** — `docs/ENVIRONMENT.md` noemt onder "Problemen" de 401 van `gh` binnen de sandbox en de 403 op
   GraphQL met hun letterlijke tekst, beschrijft de route voor commit, push, PR en bewijs in de cloud, en bevat de zin
-  "Geen nieuwe runneruitzondering" niet meer. Toets: `test/docs/cloud-pr-route.test.ts` (nieuw)
+  "Geen nieuwe runneruitzondering" niet meer. Toets: `test/docs/cloud-pr-route.test.ts`
 - **cloud-pr-route/AC-4** — `docs/operations/agent-doorloop.md` noemt `mcp__github__create_pull_request` als cloudroute
   voor een PR, en R-SEC-09 en R-ROLE-12 in `docs/framework.md` noemen het aanmaken van een PR in de cloud naast het
-  leerpunt-issue. Toets: `test/docs/cloud-pr-route.test.ts` (nieuw)
+  leerpunt-issue. Toets: `test/docs/cloud-pr-route.test.ts`
 
 Dat `deny`, `ask` en de sandboxvlaggen ongewijzigd blijven, toetst `test/rails/claude-sandbox-werkstraat.test.ts` al
 (claude-sandbox-werkstraat/AC-7). De herzieningen van ADR 0044, 0061, 0078 en 0084 zijn procesbewijs (ADR 0100): de

@@ -169,6 +169,10 @@ rijlimiet, automatisch getal- of datumformatteren in `toCsv`, en het toevoegen v
 - Catalogus (`csv-export-example.test.tsx`): barrel-exports en het voorbeeld binnen `#example-data-table` (AC-11).
 - Procesbewijs (geen AC): format, lint, typecheck, ratchet, `check:catalogus` en de bestaande tests ongewijzigd groen.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de export draait volledig in de browser (Routes en foutcodes).
+
 ## Open vragen
 
 - **OV-1 ✅ besloten (aanbeveling gevolgd; de eigenaar kan bij de merge anders beslissen)** — Standaardteksten van de knop en meldingen: "CSV exporteren", "CSV-bestand aangemaakt." en

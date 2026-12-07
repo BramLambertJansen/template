@@ -135,6 +135,10 @@ berekend. Dit onderbouwt het onderscheid tussen beide bronnen, zonder willekeuri
 N.v.t. — alleen tests; geen route, permissie, publiek contract of foutcode. Diagnostiek noemt minimaal check (`I`/`D`),
 `schema.tabel`, rol en ontbrekende kolom of policysoort. Fouten bij probe-uitvoering noemen ook de handeling.
 
+## Koppeling
+
+n.v.t. — geen externe dienst; de checks draaien als pgTAP tegen de lokale gemigreerde database.
+
 ## Kopieer de vorm van
 
 - `db/tests/user_roles.sql` — pgTAP tegen echte rollen en policies, genoemd in `docs/gouden-pad.md:102`.
@@ -153,38 +157,44 @@ N.v.t. — alleen tests; geen route, permissie, publiek contract of foutcode. Di
 - **database-checks/AC-1** — Een tabel waarop een betrokken rol INSERT heeft, met een NOT NULL-kolom zonder insertrecht,
   default, identity of generated bron, maakt I rood met tabel, rol en kolom; een nullable kolom en een tabel zonder
   insertrecht leveren deze fout niet op. UPDATE-recht op die kolom herstelt de fout niet.
+  Toets: `db/tests/schrijfbaarheid.sql`
 - **database-checks/AC-2** — Dezelfde casus met respectievelijk effectief kolomrecht, tabelrecht, default, identity en
   generated bron passeert I. Probes bewijzen `PUBLIC` en geërfde rechten; een alleen met SET beschikbaar lidmaatschap
   levert geen vals positief recht op. Gebruik daarvoor de helpers met de bestaande lidmaatschappen van app_migrator
-  en api_user; geen nieuwe clusterrollen of lidmaatschappen.
+  en api_user; geen nieuwe clusterrollen of lidmaatschappen. Toets: `db/tests/schrijfbaarheid.sql`
 - **database-checks/AC-3** — Een BEFORE INSERT ROW-trigger zonder registratie maakt de ontbrekende bron niet groen;
   een geregistreerde insert die precies één rij met de verplichte waarde maakt wel. Verwijder de toekenning uit de
   trigger, zet de trigger uit of laat hem de rij overslaan: de bijbehorende controle wordt rood. Alleen een reden of
-  verwijzing toevoegen kan de fout niet opheffen.
+  verwijzing toevoegen kan de fout niet opheffen. Toets: `db/tests/schrijfbaarheid.sql`
 - **database-checks/AC-4** — De filevormige probe slaagt als de database id en sleutel maakt, status standaard pending
   is en de bevoegde statusupdate één ready-rij oplevert. Zonder statusdefault faalt I én de echte insert; met
   ontbrekend updategrant faalt de statusupdate; een verkeerde sleutelafleiding faalt op de opgeslagen sleutel.
   Een default die NULL oplevert wordt niet als geldige uitvoering gepresenteerd: de echte insert faalt.
+  Toets: `db/tests/schrijfbaarheid.sql`
 - **database-checks/AC-5** — Een FORCE-RLS-tabel met toepasselijke permissieve DELETE-policy en effectief deletegrant
   voor app_definer maar zonder toepasselijke permissieve SELECT/ALL-policy maakt D rood. Een SELECT-grant alleen of
   alleen een restrictieve SELECT-policy verandert die uitkomst niet. Goede SELECT- en ALL-varianten passeren de structuurcheck.
+  Toets: `db/tests/schrijfbaarheid.sql`
 - **database-checks/AC-6** — D herkent policies voor PUBLIC en werkelijk geërfde rollen; een policy alleen voor een
   niet-toepasselijke rol telt niet. Alle proefrijen voldoen aan dezelfde door de helper gemaakte WHERE; de echte
   delete onder app_definer met FORCE raakt precies het geregistreerde positieve aantal. Observatie als eigenaar
   bewijst per rij de verwachte afwezigheid of ongewijzigde aanwezigheid, ook als een SELECT-policy ze voor
   app_definer verbergt. FORCE is vóór de delete en na iedere observatie hersteld. SELECT-grant op een gelezen
-  filterkolom ontbreekt: rood op het recht.
+  filterkolom ontbreekt: rood op het recht. Toets: `db/tests/schrijfbaarheid.sql`
 - **database-checks/AC-7** — Met aanwezige SELECT-policy die de positieve rij verbergt, of een restrictieve policy die
   dit doet, blijft de structurele check groen maar wordt de verplichte gedragsprobe rood op nul verwijderde rijen.
   De bestaande app.audit_log-casus en de specifieke regressieprobe bevatten altijd een verlopen en een beschermde
   rij die beide de WHERE matchen: rowcount één, verlopen rij weg, beschermde rij ongewijzigd. Ontbrekende probe is rood.
+  Toets: `db/tests/schrijfbaarheid.sql`
 - **database-checks/AC-8** — Elke nieuwe catalogusquery heeft in hetzelfde bestand een opzettelijk foute en een goede
   probe, plus bewijs dat opruimen de beginsituatie herstelt. Alle nieuwe tests draaien via het bestaande pnpm test:db;
   geen gemockte database/API, skip, todo, wijziging van bestaande tests of nieuwe dependency.
+  Toets: `db/tests/schrijfbaarheid.sql`
 - **database-checks/AC-9** — Een geldige permissieve ALL-policy met `using (true)` voor app_definer passeert D met een
   echte probe: twee proefrijen matchen de WHERE en zijn beide als te verwijderen geregistreerd; rowcount twee en
   observatie bevestigt dat beide weg zijn. Er wordt geen beschermde rij geëist die het goedgekeurde domeinbeleid niet
   kent. Een aanvullende restrictieve SELECT-policy met `using (false)` blokkeert deze uitvoering en maakt de probe rood.
+  Toets: `db/tests/schrijfbaarheid.sql`
 
 ## Randgevallen
 
