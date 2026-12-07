@@ -151,7 +151,7 @@ version stays an installation error, not a reason to turn off the sandbox.
 current feature branch with `git push origin HEAD`. This form writes no upstream setting into the
 shielded Git config. When creating a PR, the main session names the work branch with `--head` and uses `--body-file`,
 so that gh does not need to ask for an extra push choice. The full pre-commit, commit-msg and pre-push hooks keep running.
-The [agent workflow](operations/agent-doorloop.md#ontwikkelen-en-runnerchecks) describes the handover to CI.
+The [agent workflow](operations/agent-doorloop.md#development-and-runner-checks) describes the handover to CI.
 
 `ask`, `deny`, the role gate from main and the required GitHub checks stay leading. Subagents get no push or
 PR write rights; main push, force, skipping hooks, PR merge and self-review stay refused. The existing local
