@@ -54,7 +54,7 @@ melding van de sessie van de eigenaar, 20 november 2026.
 | R5 | `pnpm pr:verify` leest GitHub met `gh api <endpoint>` en draait code uit de werkmap (`scripts/`). | `scripts/kit/github-evidence.mjs:29` |
 | R6 | `Bash(gh api *merge*)` staat in `deny`; het rolhek weigert het woord `merge` naast `gh` of `/pulls/` ook (bewuste valse melding). Een commando met het woord "mergen" in de PR-tekst werd geweigerd met `Permission to use Bash with command … has been denied`, zonder regel of reden. Welke van de twee het was, is niet gemeld. | `.claude/settings.json`; `docs/operations/agent-doorloop.md`, "Gewone commits, pushes en PR-aanmaak"; melding van de sessie |
 | R7 | De zeven bestaande runneruitzonderingen staan alle in `ask`; R-TOOL-02 en ADR 0044 punt 5 laten alleen die buiten de sandbox draaien, "elk na goedkeuring". `git commit *`, `git push origin HEAD` en `pnpm pr:verify *` staan in `allow`. | `docs/framework.md` (R-TOOL-02), ADR 0044 punt 5, `.claude/settings.json` |
-| R8 | ADR 0084 wijst "`pr:verify` in `sandbox.excludedCommands`" af: dan draait code uit de werkmap buiten de sandbox. Een excludedCommand beschermt alleen het rolhek vooraf (ADR 0082 punt 4). | ADR 0084, Alternatieven; ADR 0082 punt 4 |
+| R8 | ADR 0084 wijst "`pr:verify` in `sandbox.excludedCommands`" af: dan draait code uit de werkmap buiten de sandbox. Een excludedCommand beschermt alleen het rolhek vooraf (ADR 0082 punt 4). | ADR 0084, Alternatives; ADR 0082 punt 4 |
 | R9 | MCP-schrijfacties zijn verboden, op één uitzondering na: het leerpunt-issue in de cloud. | ADR 0078 punt 4; R-SEC-09, R-ROLE-12 |
 | R10 | Een subagent mag `gh api` alleen als GET op een leesbaar REST-endpoint, met `--jq`, `--paginate`, `--include`, `--silent` of een Accept-header; geen `--hostname`, geen GraphQL. | `rails/hooks/lib/rolhek.mjs` (`apiReads`) |
 
@@ -120,7 +120,7 @@ Geen UI en geen nieuwe zichtbare tekst.
      token-proxy van het platform niet (F1, F2). Gevolgen: het restrisico uit punt 1 van dit ontwerp.
    - ADR 0044 punt 5: "Overige opdrachten buiten de sandbox houden hun prompt" krijgt de uitzondering voor
      `git commit`, `git push origin HEAD` en `pnpm pr:verify` uit ADR 0061.
-   - ADR 0084, Alternatieven: het afgewezen alternatief "`pr:verify` in `sandbox.excludedCommands`" is herzien door
+   - ADR 0084, Alternatives: het afgewezen alternatief "`pr:verify` in `sandbox.excludedCommands`" is herzien door
      ADR 0061 (cloud); het restrisico staat daar.
    - ADR 0078 punt 4 (spec-review B2): naast de issuetool mag de hoofdsessie in de cloud één MCP-schrijfactie meer:
      `mcp__github__create_pull_request`, alleen voor een PR van de eigen werkbranch; in Claude Code blijft het rolhek vragen.

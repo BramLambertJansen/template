@@ -542,6 +542,9 @@ SHA tellen; een mislukte rerun maakt eerder groen ongeldig. Zonder `--watch` vol
 Bij CodeQL telt ook de aparte `CodeQL`-resultaatcheck van GitHub Advanced Security mee: een geslaagde analysejob kan
 bevindingen hebben. Een rode, lopende of nog ontbrekende resultaatcheck geeft geen groen oplever- of bouwbewijs.
 Met `--watch` maximaal 30 minuten wachten; een deadline is onvoltooid, daarna controleert de agent opnieuw.
+After green CI, `pr:verify` also prints the shadow hits (`schaduw: <naam>: <treffer>`) from the logs of the `gate:fast`
+parts on the head SHA, or why they are unknown; the exit code stays 0 (spec schaduwmodus/AC-22,
+`scripts/kit/pr-verify.mjs:219`).
 Een veranderende PR of werkmap vraagt nieuwe verificatie. Als bewijs telt alleen de uitvoer van `pr:verify` die de hoofdsessie
 zelf draaide, niet die van een subagent (ADR 0084 punt 5); dat is een procesregel die geen check
 afdwingt (R-ROLE-05).
