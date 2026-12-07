@@ -278,7 +278,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 - [ ] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
       `check:language`.
-- [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
+- [ ] Part B: `src/web` (pilot).
 - [ ] Part C: `src/core/web`, `src/core/shared`.
 - [ ] Part D: `src/shared`, `src/api`.
 - [ ] Part E: `src/core/api/auth`, `src/core/api/db`.

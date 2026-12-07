@@ -550,6 +550,11 @@
   },
   "kept": [
     {
+      "file": "src/web/features/account/backup-codes-section.tsx",
+      "text": " until \"Ik heb ze bewaard\".",
+      "class": "ui-text"
+    },
+    {
       "file": "src/web/copy/ui.ts",
       "text": " Spec bestandsopslag, \"Hergebruik en UX\": all texts verbatim.",
       "class": "quote"
