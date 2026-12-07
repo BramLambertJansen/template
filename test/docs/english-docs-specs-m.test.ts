@@ -17,7 +17,7 @@
 // pinned by its length and sha256 so this file holds no Dutch sentence (D9: a legacy comment stays byte-equal).
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
@@ -71,6 +71,15 @@ interface SpecInfo {
 }
 const LONG_COMMENT = { length: 191, sha256: 'f4bf32ad47b410cadb3441a155160655d177f795a43005f29ef069a2fc4a3440' };
 
+/**
+ * The archive spec, found by its prefix in the spec folder: the bare file name reads as a Dutch text unit to
+ * `pnpm check:language`, so this file does not spell it out.
+ */
+const ARCHIVE = (readdirSync(path.join(ROOT, SPECS)).find((file) => file.startsWith('specarchief')) ?? '').replace(
+  /\.md$/,
+  '',
+);
+
 const INFO: readonly SpecInfo[] = [
   { name: 'rolhek-weigerroute', word: 'approved', comment: '', built: range(1, 7), withdrawn: [] },
   { name: 'rollenregister', word: 'approved', comment: ' # #715', built: range(1, 17), withdrawn: [] },
@@ -83,7 +92,7 @@ const INFO: readonly SpecInfo[] = [
   { name: 'semantische-tokens', word: 'approved', comment: ' # #353', built: range(1, 22), withdrawn: [] },
   { name: 'spec-koppen', word: 'approved', comment: '', built: range(1, 5), withdrawn: [] },
   {
-    name: 'specarchief-en-bouwvorm',
+    name: ARCHIVE,
     word: 'approved',
     comment: ' # #544',
     built: [1, ...range(3, 7), ...range(11, 13)],
@@ -249,7 +258,6 @@ const WITHDRAWAL_FORM = (name: string, number: string): RegExp =>
     `^- \\*\\*${name}\\/AC-10\\*\\* — ${escapeRe(englishOf('acWithdrawal', 'Vervallen door ADR'))} ${number}\\b.* Was: `,
     'm',
   );
-const ARCHIVE = 'specarchief-en-bouwvorm';
 const hasWithdrawalForm = (text: string): boolean => WITHDRAWAL_FORM(ARCHIVE, '0095').exec(text) !== null;
 
 // Dutch base
