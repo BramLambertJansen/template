@@ -1,0 +1,6 @@
+{
+  "units": [
+    "--- status: approved # architect; de merge door de eigenaar is het besluit (ADR 0046); OV-1 t/m OV-7 besloten 2026-11-18, OV-8 en OV-9 2026-11-26 namespace: nieuwe-app-script ---",
+    "nieuwe app script"
+  ]
+}

@@ -1,64 +1,68 @@
 ---
-status: goedgekeurd # #406
+status: approved # #406
 namespace: meting-kerncijfers
 ---
 
-# Meting: kerncijfers per PR
+# Metrics: key figures per PR
 
-## Doel
+## Goal
 
-Per PR vijf kerncijfers meetbaar maken, zodat blijkt of de compacte kennisbasis tokens en doorlooptijd bespaart (roadmap: "Vervolg compacte kennisbasis", V2).
+Make five key figures measurable per PR, so that it shows whether the compact knowledge base saves tokens and lead time (roadmap: "Follow-up compact knowledge base", V2).
 
-De nulmeting van het leespad gebeurt met `pnpm leespad --ref <sha>` (vóór #385: nieuwe feature 124232 B, lichte fix 14163 B, review 100352 B); het doel (nieuwe feature ≤ 25 KB) is geen acceptatiecriterium van deze spec.
+The baseline of the reading-path is taken with `pnpm leespad --ref <sha>` (before #385: new feature 124232 B, light fix 14163 B, review 100352 B); the target (new feature ≤ 25 KB) is not an acceptance criterion of this spec.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — lokaal hulpmiddel voor de eigenaar en de hoofdsessie; leest alleen `<git common dir>/agent-meting` en `gh run list`.
+n/a — local tool for the owner and the main session; it only reads `<git common dir>/agent-meting` and `gh run list`.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen routes.
+n/a — no routes.
 
-## Kopieer de vorm van
+## Integration
 
-n.v.t. — geen app-code; breidt `scripts/kit/meting.mjs` en `rails/hooks/lib/meting.mjs` uit.
+n/a — no external service of the app; `gh run list` is a local CLI call of the metrics tool.
 
-## Hergebruik en UX
+## Copy the shape of
 
-n.v.t. — geen UI. De tabel is markdown voor de PR-beschrijving.
+n/a — no app code; it extends `scripts/kit/meting.mjs` and `rails/hooks/lib/meting.mjs`.
 
-## Acceptatiecriteria
+## Reuse and UX
 
-- **meting-kerncijfers/AC-1** — Gegeven een `Agent`- of `Task`-aanroep, wanneer de hook de sleutel bepaalt, dan is die `agent <type>` voor een `subagent_type` van een letter gevolgd door hoogstens 63 kleine letters, cijfers of streepjes, anders `agent`; prompt, beschrijving en andere velden komen nooit in de meetregel. `EVENTS` blijft ongewijzigd (compacte-kennisbasis-rails/AC-13).
-- **meting-kerncijfers/AC-2** — Gegeven `pnpm meting --pr-tabel --branch <b>`, dan staat er een markdowntabel met doorlooptijd (laatste min eerste eventtijd), reviewrondes (aanroepen van `agent reviewer`, ontdubbeld op ID), CI-rood (gh-runs met conclusion failure; onbekend bij een gh-fout, nooit 0) en weigeringen (als bovengrens); `--json` geeft dezelfde velden onder `prTabel`. Een `PreToolUse` van de tool `Agent` of `Task` zonder Post telt niet als weigering (een commando of pad dat `agent` heet wel); zonder `--branch` geeft het een foutmelding en exit 1.
-- **meting-kerncijfers/AC-3** — Gegeven `pnpm leespad [--json] [--ref <ref>]`, dan staan per scenario (nieuwe-feature, lichte-fix, review) de bytes van het verplichte leespad en de ontbrekende bestanden (die tellen 0); met `--ref` leest het via `git show`; een ongeldige ref of een ref die met `-` begint geeft een foutmelding en exit 1 zonder git-argumentinjectie.
-- **meting-kerncijfers/AC-4** — `package.json` bevat het script `leespad`.
+n/a — no UI. The table is markdown for the PR description.
 
-## Randgevallen
+## Acceptance criteria
 
-| Situatie | Gedrag | Foutcode |
+- **meting-kerncijfers/AC-1** — Given an `Agent` or `Task` call, when the hook determines the key, then it is `agent <type>` for a `subagent_type` of a letter followed by at most 63 lowercase letters, digits or hyphens, otherwise `agent`; prompt, description and other fields never end up in the metrics record. `EVENTS` stays unchanged (compacte-kennisbasis-rails/AC-13). Test: `test/rails/meting-kerncijfers-sleutel.test.ts`
+- **meting-kerncijfers/AC-2** — Given `pnpm meting --pr-tabel --branch <b>`, then there is a markdown table with lead time (last minus first event time), review rounds (calls of `agent reviewer`, deduplicated by ID), CI red (gh runs with conclusion failure; unknown on a gh error, never 0) and refusals (as an upper bound); `--json` gives the same fields under `prTabel`. A `PreToolUse` of the tool `Agent` or `Task` without a Post does not count as a refusal (a command or path named `agent` does); without `--branch` it gives an error message and exit 1. Test: `test/rails/meting-kerncijfers-pr-tabel.test.ts`
+- **meting-kerncijfers/AC-3** — Given `pnpm leespad [--json] [--ref <ref>]`, then per scenario (nieuwe-feature, lichte-fix, review) it shows the bytes of the mandatory reading-path and the missing files (which count as 0); with `--ref` it reads through `git show`; an invalid ref or a ref starting with `-` gives an error message and exit 1 without git argument injection. Test: `test/rails/meting-kerncijfers-leespad.test.ts`
+- **meting-kerncijfers/AC-4** — `package.json` contains the script `leespad`. Test: `test/rails/meting-kerncijfers-leespad.test.ts`
+
+## Edge cases
+
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Branch zonder events | doorlooptijd `onbekend`, tellers 0 | n.v.t. |
-| gh faalt of time-out | CI-rood `onbekend` | n.v.t. |
-| Bestand ontbreekt bij een ref | telt 0, staat in `ontbreekt` | n.v.t. |
-| Ongeldige of `-`-ref | foutmelding, exit 1 | n.v.t. |
+| Branch without events | lead time `onbekend`, counters 0 | n/a |
+| gh fails or times out | CI red `onbekend` | n/a |
+| File missing at a ref | counts 0, listed in `ontbreekt` | n/a |
+| Invalid or `-` ref | error message, exit 1 | n/a |
 
-## Raakt ook
+## Also affects
 
 `docs/operations/agent-doorloop.md` ("Metingen lezen").
 
-## Buiten scope
+## Out of scope
 
-Een gate op de cijfers, een nieuwe hookregistratie in `settings.json` en het onderscheid tussen valse en terechte weigeringen.
+A gate on the figures, a new hook registration in `settings.json` and the distinction between false and justified refusals.
 
-## Testplan
+## Test plan
 
-`test/rails/meting-kerncijfers-sleutel.test.ts`, `-pr-tabel.test.ts`, `-leespad.test.ts` en `-review.test.ts`.
+`test/rails/meting-kerncijfers-sleutel.test.ts`, `-pr-tabel.test.ts`, `-leespad.test.ts` and `-review.test.ts`.
 
-## Open vragen
+## Open questions
 
-Geen.
+None.
