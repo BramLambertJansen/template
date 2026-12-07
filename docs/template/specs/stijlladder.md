@@ -29,6 +29,18 @@ layouts terechtkomt en een uitzondering een bewuste keuze is.
 | developer | bouwt op de gekozen trede; mag geen hogere trede nemen dan het register toestaat |
 | reviewer | toetst of een lagere trede had volstaan en of het register klopt met de diff |
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; het stijlregister is een repobestand (`docs/ontwerp/register.md`), zie Hergebruik en UX.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## De ladder
 
 Eerst de laagste trede proberen; pas omhoog als die aantoonbaar niet volstaat.

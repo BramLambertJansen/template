@@ -46,9 +46,17 @@ Type en uitvoering van punt 4:
 
 Vóór de tests zet de developer deze signaturen neer (stub) in `context.ts`, `kit.ts` en `partner.ts`. Zo faalt een test op een assertie, niet op een import- of typefout.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie; de spec raakt alleen de routekit.
+
 ## Routes en foutcodes
 
 n.v.t. — geen route of foutcode verandert; de nieuwe weigeringen zijn opstart- en laadfouten (`Error`), geen antwoorden aan een client.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
 
 ## Kopieer de vorm van
 

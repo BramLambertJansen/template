@@ -37,6 +37,10 @@ Eén migratie (expand en contract samen: oude code schrijft alleen `user`/`admin
 
 Geen nieuwe. `POST /api/dev/login-as`, `GET /api/me`, accountcontracten: `z.enum(roles.names)`.
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `src/shared/permissions.ts`: registreren in `src/shared` met een `define…`-functie uit core.
@@ -51,23 +55,27 @@ Geen nieuwe. `POST /api/dev/login-as`, `GET /api/me`, accountcontracten: `z.enum
 
 Testregister: `planner` (geen beheer), `eigenaar` (beheer) en `toezicht` (beheer). Testtabel: `eigenaar` heeft `accounts:read` en `accounts:manage`, `toezicht` `me:read`, `planner` `me:read`. Racetests committen hun rollen en ruimen ze idempotent op in `beforeAll` en in `finally` (dragers van testrollen naar `user`, dan `app.unregister_role`). De vier bestaande racetests (`test/auth/roles.int.test.ts`, `test/api/account-blocking.int.test.ts`, `account-lifecycle.int.test.ts`, `accounts-audit.int.test.ts`) blijven ongewijzigd.
 
-- **rollenregister/AC-1**: Standaardregister: alle bestaande tests groen; alleen die onder "Raakt ook" wijzigen.
-- **rollenregister/AC-2**: Routes via de testkit (`asUser('planner')`), zonder core-wijziging: `app.use` en `me:read` slagen, de rest `FORBIDDEN`.
-- **rollenregister/AC-3**: `eigenaar` met `password`: toegestane routes `MFA_REQUIRED`, `app.is_mfa_admin()` false.
-- **rollenregister/AC-4**: `eigenaar` met `mfa`: `app.assign_role` en `app.set_account_blocked` slagen, `app.audit_log` leesbaar.
-- **rollenregister/AC-5**: `planner` met `mfa`: `42501` op de drie accountfuncties, niets in `app.accounts` en `app.audit_log`.
-- **rollenregister/AC-6**: Inloggen als `eigenaar` eist MFA; `actorFromMe` geeft `mfa`, `homeFor` `/admin`, de guard van `/admin` laat door. `toezicht` (beheer, zonder `accounts:read`) en `planner`: `homeFor` `/`. `isBeheer('baas')` false, `parse('baas')` null.
-- **rollenregister/AC-7**: Laatste telbare beheerder (`eigenaar`) blokkeren, deactiveren, naar `user` degraderen of verwijderen: `LAST_ADMIN`, teruggedraaid, geen auditregel; geblokkeerde, gedeactiveerde, uitgenodigde tellen niet. `eigenaar` → `admin` slaagt.
-- **rollenregister/AC-8**: `app.register_role('eigenaar', false)` als alleen `eigenaar` telbare dragers heeft: `LAST_ADMIN`, `beheer` blijft true; met een telbare `admin` erbij: slaagt.
-- **rollenregister/AC-9**: Zonder accounts slagen `register_role('planner', false)`, `register_role('eigenaar', true)`, daarna `register_role('eigenaar', false)` en `unregister_role('eigenaar')`; `planner` registreren slaagt ook naast telbare beheerders.
-- **rollenregister/AC-10**: Gelijktijdig (a) twee beheerders met verschillende beheerrollen degraderen of blokkeren elkaar; (b) `register_role('eigenaar', false)` tegen blokkeren van de laatste `admin`; (c) T1 `register_role('eigenaar', false)` zonder dragers, open; T2 `assign_role(X, 'eigenaar')` voor een telbaar account; T3 degradeert de laatste `admin`. Bij (a) en (b) slaagt precies één, de ander geeft `LAST_ADMIN`; bij (c) geeft `has_counted_beheer()` na afloop true, en elke geweigerde transactie geeft `LAST_ADMIN` (met T1 eerst: T3 geweigerd).
-- **rollenregister/AC-11**: `register_role`/`unregister_role` als `app_authenticated` (ook `admin` met MFA): `42501`; met `'user'`/`'admin'`: `22023`; `Baas` of 33 tekens: CHECK. Als `app_migrator` direct `update app.roles set beheer = false where name = 'admin'`: CHECK; `delete` van `admin` raakt 0 rijen.
-- **rollenregister/AC-12**: `assign_role(id, 'baas')` zonder `baas` in `app.roles`: `23503`; `unregister_role` met dragers: `23503`. Rol in `app.roles` maar niet in het register: `FORBIDDEN` op elke route, ook `app.use`.
-- **rollenregister/AC-13**: `compareRoles` meldt rol alleen in register, alleen in rijen, ander `beheer` (unit per richting); `test/auth/roles-register.int.test.ts` faalt bij verschil.
-- **rollenregister/AC-14**: `defineRoles` gooit bij `user`/`admin` als extra, ongeldige naam, 33 tekens; een test houdt `ROLE_NAME_MAX_LENGTH` gelijk aan het CHECK (R-CODE-07).
-- **rollenregister/AC-15**: Rolwisselaar toont elke rol; dev-login als beheerrol `mfa`, anders `password`; onbekende rol `400 VALIDATION`; rol in register zonder rij in `app.roles` faalt in de seed (`23503`), de dev-login geeft `INTERNAL_ERROR`.
-- **rollenregister/AC-16**: Krijgt een rol `beheer`, dan geven toegestane routes voor een `password`-sessie `MFA_REQUIRED`; verliest hij het, dan houdt een `mfa`-sessie alleen de permissies van de rol en weigert de database accountbeheer.
-- **rollenregister/AC-17**: In een transactie die terugdraait (pgTAP): `user_roles_role_fkey` weghalen, een rij met rol `baas` toevoegen, `app.assert_roles_registered()` aanroepen → `P0001` "registreer eerst rol baas". Zonder zo'n rij slaagt de aanroep. Dat bestaande rijen bewaard blijven, toetst alleen de review: de migratie wijzigt en verwijdert geen rijen in `public.user_roles`.
+- **rollenregister/AC-1**: Standaardregister: alle bestaande tests groen; alleen die onder "Raakt ook" wijzigen. Toets: `src/shared/roles.test.ts`
+- **rollenregister/AC-2**: Routes via de testkit (`asUser('planner')`), zonder core-wijziging: `app.use` en `me:read` slagen, de rest `FORBIDDEN`. Toets: `test/auth/roles-routes.int.test.ts`
+- **rollenregister/AC-3**: `eigenaar` met `password`: toegestane routes `MFA_REQUIRED`, `app.is_mfa_admin()` false. Toets: `test/auth/roles-routes.int.test.ts`
+- **rollenregister/AC-4**: `eigenaar` met `mfa`: `app.assign_role` en `app.set_account_blocked` slagen, `app.audit_log` leesbaar. Toets: `test/auth/roles-routes.int.test.ts`
+- **rollenregister/AC-5**: `planner` met `mfa`: `42501` op de drie accountfuncties, niets in `app.accounts` en `app.audit_log`. Toets: `test/auth/roles-routes.int.test.ts`
+- **rollenregister/AC-6**: Inloggen als `eigenaar` eist MFA; `actorFromMe` geeft `mfa`, `homeFor` `/admin`, de guard van `/admin` laat door. `toezicht` (beheer, zonder `accounts:read`) en `planner`: `homeFor` `/`. `isBeheer('baas')` false, `parse('baas')` null. Toets: `src/web/lib/session-roles.test.ts`
+- **rollenregister/AC-7**: Laatste telbare beheerder (`eigenaar`) blokkeren, deactiveren, naar `user` degraderen of verwijderen: `LAST_ADMIN`, teruggedraaid, geen auditregel; geblokkeerde, gedeactiveerde, uitgenodigde tellen niet. `eigenaar` → `admin` slaagt. Toets: `db/tests/roles.sql`
+- **rollenregister/AC-8**: `app.register_role('eigenaar', false)` als alleen `eigenaar` telbare dragers heeft: `LAST_ADMIN`, `beheer` blijft true; met een telbare `admin` erbij: slaagt. Toets: `db/tests/roles.sql`
+- **rollenregister/AC-9**: Zonder accounts slagen `register_role('planner', false)`, `register_role('eigenaar', true)`, daarna `register_role('eigenaar', false)` en `unregister_role('eigenaar')`; `planner` registreren slaagt ook naast telbare beheerders. Toets: `db/tests/roles.sql`
+- **rollenregister/AC-10**: Gelijktijdig (a) twee beheerders met verschillende beheerrollen degraderen of blokkeren elkaar; (b) `register_role('eigenaar', false)` tegen blokkeren van de laatste `admin`; (c) T1 `register_role('eigenaar', false)` zonder dragers, open; T2 `assign_role(X, 'eigenaar')` voor een telbaar account; T3 degradeert de laatste `admin`. Bij (a) en (b) slaagt precies één, de ander geeft `LAST_ADMIN`; bij (c) geeft `has_counted_beheer()` na afloop true, en elke geweigerde transactie geeft `LAST_ADMIN` (met T1 eerst: T3 geweigerd). Toets: `test/auth/roles-races.int.test.ts`
+- **rollenregister/AC-11**: `register_role`/`unregister_role` als `app_authenticated` (ook `admin` met MFA): `42501`; met `'user'`/`'admin'`: `22023`; `Baas` of 33 tekens: CHECK. Als `app_migrator` direct `update app.roles set beheer = false where name = 'admin'`: CHECK; `delete` van `admin` raakt 0 rijen. Toets: `db/tests/roles.sql`
+- **rollenregister/AC-12**: `assign_role(id, 'baas')` zonder `baas` in `app.roles`: `23503`; `unregister_role` met dragers: `23503`. Rol in `app.roles` maar niet in het register: `FORBIDDEN` op elke route, ook `app.use`. Toets: `test/auth/roles-routes.int.test.ts`
+- **rollenregister/AC-13**: `compareRoles` meldt rol alleen in register, alleen in rijen, ander `beheer` (unit per richting); `test/auth/roles-register.int.test.ts` faalt bij verschil. Toets: `src/core/shared/compare-roles.test.ts`
+- **rollenregister/AC-14**: `defineRoles` gooit bij `user`/`admin` als extra, ongeldige naam, 33 tekens; een test houdt `ROLE_NAME_MAX_LENGTH` gelijk aan het CHECK (R-CODE-07). Toets: `src/core/shared/roles.test.ts`
+- **rollenregister/AC-15**: Rolwisselaar toont elke rol; dev-login als beheerrol `mfa`, anders `password`; onbekende rol `400 VALIDATION`; rol in register zonder rij in `app.roles` faalt in de seed (`23503`), de dev-login geeft `INTERNAL_ERROR`. Toets: `src/web/dev/role-switcher-roles.test.tsx`
+- **rollenregister/AC-16**: Krijgt een rol `beheer`, dan geven toegestane routes voor een `password`-sessie `MFA_REQUIRED`; verliest hij het, dan houdt een `mfa`-sessie alleen de permissies van de rol en weigert de database accountbeheer. Toets: `test/auth/roles-routes.int.test.ts`
+- **rollenregister/AC-17**: In een transactie die terugdraait (pgTAP): `user_roles_role_fkey` weghalen, een rij met rol `baas` toevoegen, `app.assert_roles_registered()` aanroepen → `P0001` "registreer eerst rol baas". Zonder zo'n rij slaagt de aanroep. Dat bestaande rijen bewaard blijven, toetst alleen de review: de migratie wijzigt en verwijdert geen rijen in `public.user_roles`. Toets: `db/tests/roles.sql`
+
+## Randgevallen
+
+n.v.t. — de randgevallen staan als criteria onder Acceptatiecriteria (AC-7 tot en met AC-12, AC-15 tot en met AC-17) en onder Ontwerp, "Uiteenlopen" en "Laatste beheerder".
 
 ## Raakt ook
 
@@ -85,6 +93,10 @@ Testregister: `planner` (geen beheer), `eigenaar` (beheer) en `toezicht` (beheer
 ## Buiten scope
 
 Meer rollen per account; hernoemen; opstartcontrole; ST-17.
+
+## Testplan
+
+n.v.t. — elk criterium noemt zijn testbestand achter Toets:; de gewijzigde tests en de checks staan onder Raakt ook.
 
 ## Open vragen
 

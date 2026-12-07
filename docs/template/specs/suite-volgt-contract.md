@@ -48,6 +48,22 @@ Met ontwerp 7 komen de actorsoorten uit het register: per rol buiten `MFA_ROLLEN
 `<rol>Mfa` en `<rol>ZonderMfa` (`adminMfa`, `adminZonderMfa`), plus `zonderRol` en `geenSessie`. In de template zijn dat precies
 de vijf soorten van nu.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen migratie of tabel in `db/migrations/`; de probe-resource in generatorvorm bestaat alleen in de test, zie Ontwerp.
+
+## Routes en foutcodes
+
+n.v.t. — geen nieuwe route, permissie of foutcode; `pageSize` in `defineListSearch` staat onder Ontwerp.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
+## Kopieer de vorm van
+
+n.v.t. — de vorm die deze spec overneemt staat onder Hergebruik en UX, "Techniek die we hergebruiken".
+
 ## Ontwerp
 
 ### 1. `pageSize` in het lijstcontract (#656, core)
@@ -220,47 +236,47 @@ vragen, staat met de hand in de suite (geen afleiding uit `permissions.ts`, `che
 - **suitecontract/AC-1** — Gegeven `defineListSearch` met `pageSize: n`, wanneer de API-input wordt gevalideerd, dan wordt `limit`
   als tekst of getal van 1 t/m `n` geaccepteerd, is het zonder `limit` gelijk aan `n`, en geven `0`, `n + 1`, `1.5` en `'abc'`
   een fout; het webschema kent geen `limit` en `ListSearch.pageSize` is `n`. Zonder `pageSize` is `limit` een onbekend veld
-  (fout), zoals nu, en is `ListSearch.pageSize` `undefined`.
+  (fout), zoals nu, en is `ListSearch.pageSize` `undefined`. Toets: `src/core/shared/list-search-page-size.test.ts`
 - **suitecontract/AC-2** — Gegeven een `pageSize` die geen geheel getal van 1 t/m `MAX_PAGE_SIZE` is, of een filter met de naam
-  `limit`, wanneer `defineListSearch` wordt aangeroepen, dan gooit het met een melding die de oorzaak noemt.
+  `limit`, wanneer `defineListSearch` wordt aangeroepen, dan gooit het met een melding die de oorzaak noemt. Toets: `src/core/shared/list-search-page-size.test.ts`
 - **suitecontract/AC-3** — Gegeven `pnpm new:resource <naam>`, wanneer het gegenereerde contract wordt geladen, dan accepteert de
   lijstroute `limit` tot en met `<NAAM>_PAGE_SIZE` en weigert ze `<NAAM>_PAGE_SIZE + 1`, en noemt de gegenereerde route
-  `input.limit`.
+  `input.limit`. Toets: `test/rails/new-resource-contract-limit.test.ts`
 - **suitecontract/AC-4** — Gegeven `pnpm new:resource <naam> --rollen <rollen>` in een kopie met `test/security/fixtures.ts`,
   wanneer het plan wordt gemaakt, dan bevat `plan().declaratie` een uniek toepasbare wijziging voor `test/security/fixtures.ts` die
   `'<naam>:read'` en `'<naam>:write'` met die rollen aan `PERMISSIE_ORACLE` toevoegt, en zijn na het toepassen daarvan en het
   schrijven van `permissions.ts` de sleutels van de oracle gelijk aan die van de permissietabel. Het script schrijft
-  `fixtures.ts` niet; zonder `fixtures.ts` in de kopie bevat het plan er geen wijziging voor.
+  `fixtures.ts` niet; zonder `fixtures.ts` in de kopie bevat het plan er geen wijziging voor. Toets: `test/rails/new-resource-oracle.test.ts`
 - **suitecontract/AC-5** — Gegeven een resource waarvan het lijstcontract `limit` accepteert, wanneer de suite de lijst van B
   controleert, dan stuurt ze `limit: 1` en is het een probleem als B met meer dan één rij geen tweede pagina krijgt. Gegeven een
   lijstcontract zonder `limit` (ook als het een ander verplicht veld heeft), dan stuurt de suite geen `limit` en bevat het verslag
   het probleem
   `<naam>: het lijstcontract '<GET /pad>' kent geen limit; geef defineListSearch een pageSize (spec suite-volgt-contract)` en
-  geen "controle afgebroken". Gegeven een opzet zonder contract voor de lijstroute, dan is dat een probleem met het label.
+  geen "controle afgebroken". Gegeven een opzet zonder contract voor de lijstroute, dan is dat een probleem met het label. Toets: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-6** — Gegeven een lijstcontract met `q`, wanneer de suite de lijst van B controleert, dan draait de
   q-variant; weigert `input.shape.q` de zoekterm uit de sample, dan is dat een probleem met de naam van de resource. Gegeven een
-  lijstcontract zonder `q`, dan stuurt de suite geen `q`.
+  lijstcontract zonder `q`, dan stuurt de suite geen `q`. Toets: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-7** — Gegeven een owner-tabel met UPDATE-recht voor de app-rol, wanneer `tabelEigenaarVerslag` draait, dan
   komt de kolom uit `sample.updateRij` of anders `sample.update`; ontbreken beide, dan is dat een probleem en lopen de select- en
-  delete-proef van B en de vergelijking van de rij van A toch (een gebroken select-policy staat in hetzelfde verslag).
+  delete-proef van B en de vergelijking van de rij van A toch (een gebroken select-policy staat in hetzelfde verslag). Toets: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-8** — Gegeven een owner-tabel zonder UPDATE-recht voor de app-rol, wanneer `tabelEigenaarVerslag` draait,
   dan is `sample.update` niet nodig, is er geen probleem over updaterecht, bevat `meldingen` een melding met de tabelnaam dat de
   update-proef is overgeslagen, en faalt `update <tabel> set id = id` als A en als B met `42501`; select en delete door B raken
-  0 rijen. `tabelEigenaarProblemen` geeft dezelfde problemen als het verslag.
+  0 rijen. `tabelEigenaarProblemen` geeft dezelfde problemen als het verslag. Toets: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-9** — Gegeven een catalogusantwoord over updaterecht dat een fout is, geen rij heeft, `null` is of geen
   boolean, wanneer `updaterechtUit(tabel, poging)` het leest, dan is de uitkomst `onbekend` met het probleem
-  `<tabel>: updaterecht niet vast te stellen: <reden>`; `true` geeft `recht` en `false` `geen-recht`.
+  `<tabel>: updaterecht niet vast te stellen: <reden>`; `true` geeft `recht` en `false` `geen-recht`. Toets: `test/security/updaterecht.test.ts`
 - **suitecontract/AC-10** — Gegeven de probe in generatorvorm (`openGeneratorProbe`: sjabloontabel met alleen
   `grant insert (label)`, lijst uit `defineListSearch` met `pageSize`, create en delete, geen `PATCH` en geen `GET /:id`), wanneer
   `tabelEigenaarVerslag`, `spoofDbProblemen`, `eigenaarApiProblemen`, `spoofApiProblemen` en de classificatiecontrole erop draaien,
-  dan zijn er geen problemen en bevat `meldingen` de overgeslagen update-proef met de tabelnaam.
+  dan zijn er geen problemen en bevat `meldingen` de overgeslagen update-proef met de tabelnaam. Toets: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-11** — Gegeven het antwoord van `adminMfa` op een admin-GET, wanneer `mfaDoorgangProbleem` het beoordeelt,
   dan is alleen `200` of `404` met code `NOT_FOUND` goed; `400 VALIDATION`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`,
   `403 MFA_REQUIRED`, `404` zonder code `NOT_FOUND`, `429 RATE_LIMITED`, `500` en `501` geven een melding met status en code.
-  AC-5 van spec `security-suite` gebruikt die functie.
+  AC-5 van spec `security-suite` gebruikt die functie. Toets: `test/security/mfa-doorgang.test.ts`
 - **suitecontract/AC-12** — Gegeven een samples-map met een regel voor een route, wanneer `sampleVoor(route, samples)` wordt
   aangeroepen, dan geeft het die regel; zonder regel de afgeleide sample. `test/security/routes.int.test.ts` importeert
-  `sampleFor` niet en haalt elke sample via `sampleVoor`.
+  `sampleFor` niet en haalt elke sample via `sampleVoor`. Toets: `test/security/sample-voor.test.ts`
 - **suitecontract/AC-13** — Gegeven het nep-register `defineRoles({ planner: { beheer: false }, eigenaar:
   { beheer: true } })` met `mfaRollen` `['admin', 'eigenaar']`, wanneer `actorSoorten` die bron leest, dan zijn de soorten
   precies, in deze volgorde, `geenSessie`,
@@ -268,7 +284,7 @@ vragen, staat met de hand in de suite (geen afleiding uit `permissions.ts`, `che
   ontwerp 7. Gegeven de bevroren template-bron (een kopie in de test van het register `user`, `admin` met beheer,
   `mfaRollen` `['admin']` en de oracle zoals de template ze levert; niet de live `roles` en `MFA_ROLLEN`, zodat een app met
   een extra rol deze test niet hoeft te wijzigen), dan zijn het precies `geenSessie`, `zonderRol`, `user`, `adminMfa`,
-  `adminZonderMfa`. Met de live bron heeft elke rol uit `roles.names` minstens één soort.
+  `adminZonderMfa`. Met de live bron heeft elke rol uit `roles.names` minstens één soort. Toets: `test/security/actorsoorten.test.ts`
 - **suitecontract/AC-14** — Gegeven dat nep-register en die `mfaRollen` en de nep-oracle
   `{ 'app.use': ['user', 'admin', 'planner', 'eigenaar'], 'plan:read': ['planner'], 'eigen:beheer': ['eigenaar'] }`, wanneer
   `verwachteUitkomst` oordeelt, dan is `planner` op `plan:read` toegestaan, `user` op `plan:read` `403 FORBIDDEN`,
@@ -277,7 +293,7 @@ vragen, staat met de hand in de suite (geen afleiding uit `permissions.ts`, `che
   permissie buiten de oracle gooien met de melding uit ontwerp 7 respectievelijk de bestaande melding. Gegeven de bevroren template-bron
   (AC-13), dan is de uitkomst voor elke permissie en elk van de vijf soorten gelijk aan een tabel die de test met de
   hand bevat: `geenSessie` overal `401 UNAUTHENTICATED`, `zonderRol` overal `403 FORBIDDEN`, `user` toegestaan op `app.use`,
-  `me:read` en `me:update` en verder `403 FORBIDDEN`, `adminMfa` overal toegestaan, `adminZonderMfa` overal `403 MFA_REQUIRED`.
+  `me:read` en `me:update` en verder `403 FORBIDDEN`, `adminMfa` overal toegestaan, `adminZonderMfa` overal `403 MFA_REQUIRED`. Toets: `test/security/actorsoorten.test.ts`
 - **suitecontract/AC-15** — Gegeven vier nep-routes (`POST` met `app.use`, `GET` met `plan:read`, `GET` en
   `POST` met `eigen:beheer`) en de nep-bron van AC-14, wanneer `ac4Gevallen` en `ac5Gevallen` draaien, dan bevat, vergeleken als
   gesorteerde verzamelingen van `(soort, routeLabel)`, `ac4Gevallen` precies deze paren, elk met `403 FORBIDDEN`: `zonderRol` op alle vier; op `plan:read` `user`, `adminMfa`,
@@ -289,20 +305,20 @@ vragen, staat met de hand in de suite (geen afleiding uit `permissions.ts`, `che
   staat, dan zijn de paren (ook als gesorteerde
   verzamelingen) gelijk aan wat `routes.int.test.ts` op `1113a2a5` draait: AC-4 (`user`, elke route waarvan
   de oracle `user` niet noemt) en (`zonderRol`, elke route); AC-5 `adminZonderMfa` op elke route waarvan de oracle `admin` noemt
-  en `adminMfa` op de `GET`-routes daarvan.
+  en `adminMfa` op de `GET`-routes daarvan. Toets: `test/security/actorsoorten.test.ts`
 - **suitecontract/AC-16** — Gegeven het nep-register van AC-13 en een oracle waarin `app.use` `planner` mist,
   wanneer `appUseVerschil` draait, dan is de uitkomst `['planner']`; met `planner` en `eigenaar` erin `[]`. Met `eigenaar` als
   beheerrol in het register maar niet in `MFA_ROLLEN` is `beheerVerschil` `['eigenaar']`; met `mfaRollen`
   `['admin', 'eigenaar', 'planner']` `['planner']`; met `['admin', 'eigenaar']` `[]`. Met de echte bron zijn beide `[]`.
   `test/security/routes.int.test.ts` bevat `['admin', 'user']` en `['user', 'zonderRol']` niet meer; AC-4 en AC-5 itereren over
-  `ac4Gevallen` en `ac5Gevallen`.
+  `ac4Gevallen` en `ac5Gevallen`. Toets: `test/security/actorsoorten.test.ts`
 - **suitecontract/AC-17** — Gegeven de testrollen `suitetest_planner` (geen beheer) en `suitetest_beheer`
   (beheer), gecommit via `app.register_role`, en een nep-bron met dezelfde vlaggen en `mfaRollen` `['admin',
   'suitetest_beheer']`, wanneer `createSecurityFixtures(bron)` actoren maakt, dan heeft `actor('suitetest_planner', 'lezen')` een account met rol `suitetest_planner` in `public.user_roles` en
   een sessie met `session_strength = 'password'`, `A('suitetest_beheer')` en `B('suitetest_beheer')` twee verschillende accounts
   met rol `suitetest_beheer` en `session_strength = 'mfa'`, en `actor('suitetest_beheerZonderMfa', 'lezen')` rol
   `suitetest_beheer` met `password`. `A('baas')` gooit met de rolnaam. Na afloop (`cleanupTestRoles` in `finally`) staan de testrollen niet meer in
-  `app.roles`.
+  `app.roles`. Toets: `test/security/actorsoorten.int.test.ts`
 - **suitecontract/AC-18** — Gegeven een lijstcontract met `q` en een `sample.create` zonder tekstwaarde,
   wanneer de suite de lijst controleert, dan bevat het verslag een probleem dat begint met `<naam>: `, `sample.create` en
   "geen tekstwaarde" noemt, en geen "controle afgebroken"; een `sample.create` waarvan de enige tekst alleen witruimte is, geeft

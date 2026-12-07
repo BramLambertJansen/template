@@ -33,6 +33,18 @@ dezelfde toegankelijkheid en hetzelfde gedrag als de bestaande schil.
 Een schil toont navigatie die de app al per rol filtert (`visibleNavItems` met `can()`); de schil zelf autoriseert niets. De
 voorbeelden op `/design-system` staan achter `guard('design-system:read')`.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route; de schillen zijn alleen frontend.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Hergebruik en UX
 
 **Deel A**

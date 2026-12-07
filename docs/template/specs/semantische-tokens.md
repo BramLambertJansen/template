@@ -104,6 +104,10 @@ N.v.t. — er komt geen tabel, migratie, rol of policy.
 
 N.v.t. — geen route, contract, permissie of foutcode. Ook de CSP verandert niet.
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Ontwerp
 
 ### Laag 2 — semantisch (`semantic.css`; een app overschrijft in `theme.css`)
@@ -248,97 +252,97 @@ Elk AC-id staat in de testnaam.
 
 - **semantische-tokens/AC-1** — De Tailwind-compilatie met `font-sans font-mono text-sm text-base text-lg text-xl
   text-2xl font-normal font-medium font-semibold` geeft voor elke klasse een regel. Die regel verwijst naar respectievelijk
-  `--font-family-sans`, `--font-family-mono`, `--type-*` (met de line-height `--type-*-leading`) en `--weight-*`.
+  `--font-family-sans`, `--font-family-mono`, `--type-*` (met de line-height `--type-*-leading`) en `--weight-*`. Toets: `test/ui/semantische-tokens.test.ts`
 - **semantische-tokens/AC-2** — Dezelfde compilatie met `text-xs text-3xl text-9xl font-bold font-light font-thin
   font-serif` geeft voor geen van die klassen een regel. `index.css` bevat `--font-*: initial`,
-  `--font-weight-*: initial` en `--text-*: initial` binnen `@theme`.
+  `--font-weight-*: initial` en `--text-*: initial` binnen `@theme`. Toets: `test/ui/semantische-tokens.test.ts`
 - **semantische-tokens/AC-3** — `semantic.css` definieert in `:root` elk token uit de tabel "Laag 2" voor lettertype,
-  tekstschaal, gewicht en dichtheid, met precies de standaardwaarde uit die tabel.
+  tekstschaal, gewicht en dichtheid, met precies de standaardwaarde uit die tabel. Toets: `test/ui/semantische-tokens.test.ts`
 - **semantische-tokens/AC-4** — `src/web/styles/app.css` importeert `./theme.css` ná de core-index. Een compilatie met een
   fixture-thema `:root { --font-family-sans: 'Voorbeeld', sans-serif; --type-base: 1.0625rem; }` zet die declaraties in de
-  uitvoer ná die uit `semantic.css`, dus de app-waarde wint.
+  uitvoer ná die uit `semantic.css`, dus de app-waarde wint. Toets: `test/ui/semantische-tokens.test.ts`
 - **semantische-tokens/AC-5** — De compilatie met `p-4 gap-2 min-h-control` geeft voor `p-4` en `gap-2` een waarde op
   basis van `--density-space` (bijvoorbeeld `calc(var(--density-space) * 4)`), en voor `min-h-control` `var(--control-h)`.
-  `components.css` definieert `--control-h: max(var(--density-control), 2.75rem)`.
+  `components.css` definieert `--control-h: max(var(--density-control), 2.75rem)`. Toets: `test/ui/semantische-tokens.test.ts`
 - **semantische-tokens/AC-6** — Op `/design-system`, met `theme.css` zonder override, is de berekende `min-height` van een
-  `Button` 44 px en is de berekende `font-size` van `body` 16 px. Dat geldt in licht en donker (Playwright).
+  `Button` 44 px en is de berekende `font-size` van `body` 16 px. Dat geldt in licht en donker (Playwright). Toets: `e2e/semantische-tokens.spec.ts`
 - **semantische-tokens/AC-7** — De lettertypeguard (in de test als pure functie, toegepast op `src/**/*.css` en
   `src/web/styles/fonts/`):
   - geen CSS-bestand bevat `@import url(` of een `url(` met `http:`, `https:` of `//`;
   - elke `src`-`url()` in een `@font-face` is relatief en eindigt op `.woff2`;
-  - elk `.woff2`-bestand onder `src/web/styles/fonts/` heeft in dezelfde map een bestand dat met `LICENSE` of `OFL` begint.
+  - elk `.woff2`-bestand onder `src/web/styles/fonts/` heeft in dezelfde map een bestand dat met `LICENSE` of `OFL` begint. Toets: `test/ui/semantische-tokens.test.ts`
 
   Dezelfde functie faalt op drie fixtures: een `@font-face` met `https://fonts.gstatic.com/…`, een `@import url(…)` en
   een `.woff2` zonder licentiebestand. `contentSecurityPolicy()` blijft ongewijzigd; de bestaande tests blijven
   ongewijzigd groen.
 - **semantische-tokens/AC-8** — `pnpm ui:check` (axe en screenshots, licht en donker) is groen zonder nieuwe of gewijzigde
-  screenshot-baselines in 3a.
+  screenshot-baselines in 3a. Toets: `e2e/semantische-tokens.spec.ts`
 
 **3b — status, lagen en beweging**
 
 - **semantische-tokens/AC-9** — `semantic.css` definieert `--success`, `--success-foreground`, `--warning` en
   `--warning-foreground` in `:root` en in `[data-theme='dark']`, elk als `var(--p-…)`. De Tailwind-compilatie met
   `bg-success text-success text-success-foreground border-success bg-warning text-warning text-warning-foreground
-  border-warning` geeft voor elke klasse een regel.
+  border-warning` geeft voor elke klasse een regel. Toets: `test/ui/semantische-tokens-3b.test.ts`
 - **semantische-tokens/AC-10** — `test/ui/contrast.test.ts` toetst in licht en donker:
   - `--success` en `--warning` op `--background` en op `--card` ≥ 4,5:1;
-  - `--success-foreground` op `--success` en `--warning-foreground` op `--warning` ≥ 4,5:1.
+  - `--success-foreground` op `--success` en `--warning-foreground` op `--warning` ≥ 4,5:1. Toets: `test/ui/contrast-status.test.ts`
 
   Een extra controle bewijst dat de test kan falen: `--p-amber-300` op `--p-white` haalt 4,5:1 niet.
 - **semantische-tokens/AC-11** — `StatusBadge` met `tone="success"` heeft `bg-success text-success-foreground`, met
   `tone="warning"` `bg-warning text-warning-foreground`. De badgetest in `contrast.test.ts` vindt de tonen `['neutral',
   'accent', 'destructive', 'success', 'warning']` in die volgorde, en elk paar haalt ≥ 4,5:1 in licht en donker. (De
-  bestaande assertie op drie tonen wordt gewijzigd; de PR noemt de reden.)
+  bestaande assertie op drie tonen wordt gewijzigd; de PR noemt de reden.) Toets: `test/ui/contrast.test.ts`
 - **semantische-tokens/AC-12** — `Notice` met `tone="success"` rendert `role="status"` met `border-success` en
   `text-success`, met `tone="warning"` `role="status"` met `border-warning` en `text-warning`. `tone="error"` blijft
   `role="alert"`, en zonder `tone` blijven de klassen van `info` ongewijzigd. `contrast.test.ts` leest de tekst-/vlakparen
   van elke Notice-toon uit `notice.tsx` (zoals bij StatusBadge) en eist ≥ 4,5:1 in licht en donker. Een nieuwe toon
-  zonder paar laat de test falen.
+  zonder paar laat de test falen. Toets: `test/ui/contrast-status.test.ts`
 - **semantische-tokens/AC-13** — `components.css` definieert de vijf `--layer-*`-tokens met de waarden uit het ontwerp,
   strikt oplopend: sticky < dropdown < overlay < modal < toast. De compilatie met `z-sticky z-dropdown z-overlay z-modal
-  z-toast` geeft voor elke klasse een `z-index` uit het bijbehorende token.
+  z-toast` geeft voor elke klasse een `z-index` uit het bijbehorende token. Toets: `test/ui/semantische-tokens-3b.test.ts`
 - **semantische-tokens/AC-14** — De compilatie met `duration-fast duration-normal ease-standard ease-out transition-colors`
   geeft duren en easing uit `--motion-*`. `transition-colors` gebruikt `--motion-fast` en `--motion-ease-standard`, en de
-  compilatie met `ease-in ease-in-out` geeft geen regel (`--ease-*: initial`).
+  compilatie met `ease-in ease-in-out` geeft geen regel (`--ease-*: initial`). Toets: `test/ui/semantische-tokens-3b.test.ts`
 - **semantische-tokens/AC-15** — Een brontest op de niet-testbestanden in `src/core/web/ui`, `src/web/ui` en
   `src/web/dev` vindt geen klasse die past op `z-\d+`, `z-\[`, `duration-\d+`, `duration-\[`, `ease-\[` of `delay-\d+`,
   ook niet met een prefix als `focus:` of `backdrop:`. Hij vindt wel:
   - `z-dropdown` in `combobox.tsx` en `dropdown-menu.tsx`;
   - `z-toast` in `toast.tsx` en `focus:z-toast` in `app-shell.tsx`;
   - `duration-normal` en `backdrop:duration-normal` in `dialog.tsx`;
-  - `z-overlay`, `z-modal` en `duration-normal` in `role-switcher.tsx`.
+  - `z-overlay`, `z-modal` en `duration-normal` in `role-switcher.tsx`. Toets: `test/ui/semantische-tokens-3b.test.ts`
 - **semantische-tokens/AC-16** — Op `/design-system` duurt de overgang van de open sheet-dialoog (berekende
-  `transition-duration`) 0,2 s. Met `reducedMotion: 'reduce'` (Playwright `emulateMedia`) is die duur ≤ 0,01 ms.
+  `transition-duration`) 0,2 s. Met `reducedMotion: 'reduce'` (Playwright `emulateMedia`) is die duur ≤ 0,01 ms. Toets: `e2e/semantische-tokens-beweging.spec.ts`
 - **semantische-tokens/AC-17** — Op `/design-system` staan StatusBadge "Voltooid" (`success`) en "Verloopt binnenkort"
   (`warning`), en Notice "Wijzigingen opgeslagen." (`success`) en "Je sessie verloopt over 5 minuten." (`warning`).
   `pnpm check:catalogus` en `pnpm ui:check` (axe, licht en donker) zijn groen. Alleen de screenshots van de secties
-  `example-badges` en "PageHeader en Notice" veranderen.
+  `example-badges` en "PageHeader en Notice" veranderen. Toets: `e2e/semantische-tokens.spec.ts`
 
 **3c — vindbaarheid**
 
 - **semantische-tokens/AC-18** — `node scripts/kit/feiten.mjs tokens` geeft de groepen `kleur`, `typografie`,
   `dichtheid`, `lagen` en `beweging`. Elk token uit "Laag 2" en de `--layer-*`-tokens staan erin, met de klasse, de
   standaard (licht/donker) en de bron als `bestand:regel`, bijvoorbeeld `--success` met `bg-success`/`text-success` en
-  `--layer-dropdown` met `z-dropdown`. `--json` bevat dezelfde tokens. Een onbekende sectie noemt `tokens` in "Kies uit".
+  `--layer-dropdown` met `z-dropdown`. `--json` bevat dezelfde tokens. Een onbekende sectie noemt `tokens` in "Kies uit". Toets: `test/scripts/feiten-tokens.test.ts`
 - **semantische-tokens/AC-19** — Met een fixture-root waarin `theme.css` `--primary` en `--density-control` overschrijft en
   ook `--primairy` bevat, toont `tokens` de app-waarde bij `--primary` en `--density-control`, en staat `--primairy` onder
   `onbekend`. De sectie importeert geen `tailwindcss`, `typescript` of `catalogus.mjs` (zoals in
-  `test/scripts/feiten-lazy.test.ts`).
+  `test/scripts/feiten-lazy.test.ts`). Toets: `test/scripts/feiten-tokens.test.ts`
 - **semantische-tokens/AC-20** — De sectie "Tokens" op `/design-system` heeft:
   - een `TokenSwatch` voor elke `--color-*`-naam uit `@theme` (behalve `transparent` en `current`): een test vergelijkt
     die verzameling met de `color`-unie en met de voorbeelden;
   - een `TypeSample` voor elke `size`, elke `weight` en `family="mono"`;
   - een `DescriptionList` met de klassen `min-h-control`, `z-sticky` … `z-toast`, `duration-fast`, `duration-normal`,
-    `ease-standard` en `ease-out`.
+    `ease-standard` en `ease-out`. Toets: `test/ui/tokens-catalogus.test.ts`
 
   `pnpm check:catalogus` is groen.
 - **semantische-tokens/AC-21** — `TokenSwatch` en `TypeSample` staan in `src/web/ui/index.ts`. Het vlak van `TokenSwatch`
   heeft `aria-hidden="true"` en de tokennaam is zichtbare tekst. `TypeSample` met `family="mono"` heeft `font-mono`, en
   met `size`/`weight` precies de klassen `text-{size}` en `font-{weight}`. `pnpm ui:check` (axe, licht en donker) is
-  groen.
+  groen. Toets: `src/web/ui/token-swatch.test.tsx`
 - **semantische-tokens/AC-22** — `pnpm lint` (incl. `rails/klassen`), `pnpm typecheck`, `pnpm test:unit` en
   `pnpm ratchet` zijn groen. Features en routes gebruiken geen `TokenSwatch`/`TypeSample` buiten
-  `src/web/features/design-system`; een brontest bewijst dat.
+  `src/web/features/design-system`; een brontest bewijst dat. Toets: `src/web/features/design-system/token-components-usage.test.ts`
 
 ## Randgevallen
 
@@ -420,3 +424,7 @@ de aanbeveling.
   `tracking-tight` blijven Tailwind-standaard; een volgende stap kan ze als tokens toevoegen als een app dat nodig heeft.
 - **OV-9** — Split en branchnamen. Aanbeveling: besluit-PR, daarna 3a, 3b en 3c zoals in "Werkstraat, lane en mandaat",
   met de branchnamen zoals de records ze binden. Een andere branchnaam vraagt een nieuw record.
+
+## Open vragen
+
+n.v.t. — geen open vragen; OV-1 tot en met OV-9 zijn besloten, zie Besluiten.

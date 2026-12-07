@@ -147,6 +147,14 @@ export const resources = {
 - `pnpm new:resource` schrijft dit bestand niet (zie "Beslissing"), maar drukt de regels voor beide structuren af naast de andere
   testwijzigingen die hij al afdrukt (`permissions.test.ts`, menutest).
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
+## Kopieer de vorm van
+
+n.v.t. — de vorm die de suite overneemt staat onder Hergebruik en UX, "Techniek die we hergebruiken".
+
 ## Hergebruik en UX
 
 n.v.t. — geen scherm, geen component en geen tekst voor gebruikers. Hergebruik elders:
@@ -162,19 +170,19 @@ n.v.t. — geen scherm, geen component en geen tekst voor gebruikers. Hergebruik
 
 Bestanden: `test/security/*.int.test.ts` (draaien in `pnpm test:db`, dus in `gate:slow`; `vitest.config.ts` pakt `test/**/*.int.test.ts` al op, geen configwijziging), `db/tests/security.sql`.
 
-- **security/AC-1** — Gegeven het routeregister, wanneer de suite draait, dan wordt elke route uit `routes` geïtereerd en faalt de suite als het aantal iteraties niet gelijk is aan `routes.length`; een nieuwe `defineRoute` in `src/api/app.ts` doet zonder wijziging in de suite mee.
-- **security/AC-2** — Gegeven geen sessie (geen cookie), wanneer elke route wordt aangeroepen, dan is het antwoord `401 UNAUTHENTICATED` met precies `{ code, requestId }`.
-- **security/AC-3** — Gegeven een sessie die absoluut (> 7 dagen, `ageSession`) of idle (`expiresAt` verstreken, `expireSession`) is verlopen, wanneer elke route wordt aangeroepen, dan is het antwoord `401 UNAUTHENTICATED` en is er niets gewijzigd.
-- **security/AC-4** — Gegeven elke route, wanneer een actor wordt gebruikt die volgens de permissietabel niet is toegestaan (elke soort uit het register voor een permissie die de rol niet heeft, bijvoorbeeld `user` voor een admin-permissie, en `zonderRol` voor elke route; `ac4Gevallen`), dan is het antwoord `403 FORBIDDEN` en is de handler niet uitgevoerd.
-- **security/AC-5** — Gegeven elke route waarvan de permissie aan een beheerrol (een rol uit `MFA_ROLLEN`, in de template `admin`) is toegekend, wanneer `<rol>ZonderMfa` haar aanroept, dan is het antwoord `403 MFA_REQUIRED`; met `<rol>Mfa` is het antwoord op zo'n route met `GET` `200` of `404 NOT_FOUND` en anders rood met status en code (`ac5Gevallen`; spec `suite-volgt-contract`, AC-11 en ontwerp 7).
-- **security/AC-6** — Gegeven elke route met input, wanneer een onbekend veld, een ontbrekend verplicht veld, een verkeerd type per veld, kapotte JSON of een arraybody wordt gestuurd, dan is het antwoord `400 VALIDATION` en is de handler niet uitgevoerd; een body boven `MAX_BODY_BYTES` geeft `413 PAYLOAD_TOO_LARGE`.
-- **security/AC-7** — Gegeven elk foutantwoord uit AC-2 t/m AC-6 en elk databasefoutpad uit de probe-app (23505, 23503, 42501 en een onverwachte uitzondering), dan is de body precies `{ code, requestId }`, is `requestId` gelijk aan de `X-Request-Id`-header, is `code` een publieke code, en bevat het antwoord geen stacktrace, SQL, tabel- of constraintnaam.
-- **security/AC-8** — Gegeven elke owner-tabel in de catalogus (C1), wanneer `A` een rij maakt en `B` onder dezelfde app-rol `select`, `update` en `delete` probeert, dan raakt `B` 0 rijen, en is de rij van `A` ongewijzigd. De kolom voor de update-proef komt uit `sample.updateRij`, anders uit `sample.update`. Heeft de app-rol op geen enkele kolom UPDATE-recht, dan vervalt de update-proef met een melding en geeft een update door `A` en `B` `42501`; een niet vast te stellen recht is rood (spec `suite-volgt-contract`, AC-7 t/m AC-9).
-- **security/AC-9** — Gegeven elke route met `scope: 'eigenaar'`, wanneer `B` het id van `A` gebruikt voor lezen, wijzigen en verwijderen, dan is het antwoord `404 NOT_FOUND` (zelfde antwoord als voor een onbekend id, geen enumeratie), bevat de lijst van `B` niets van `A` (ook met paginering via cursor, `limit: 1`, als het lijstcontract `limit` kent, en met `q` als het contract `q` heeft; zonder `limit` is de suite rood met een melding, spec `suite-volgt-contract`), en is de rij van `A` ongewijzigd.
-- **security/AC-10** — Gegeven een insert of update met `owner_id` van `B` door `A` (direct op de database en via de API-input), wanneer dat wordt geprobeerd, dan faalt het (`42501` direct; `400 VALIDATION` via de API omdat de input `.strict()` is) en verandert er niets; ook `id` en `created_at` zijn voor `A` niet te kiezen.
-- **security/AC-11** — Gegeven een route die niet in `routeClassificatie` staat, een `eigenaar`-route zonder `resources`-regel of een owner-tabel zonder `resources`-regel, wanneer de suite draait, dan is ze rood met de naam van het ontbrekende item (fail-closed, nooit overslaan).
-- **security/AC-12** — Gegeven `db/tests/security.sql`, wanneer de catalogus een overtreding van C1, C2 of C3 bevat, dan faalt de test met de naam van tabel of policy; voor elke invariant is bewezen met een probe dat hij een opzettelijke fout vangt en de goede variant doorlaat.
-- **security/AC-13** — Gegeven de probe-resource uit de generatorsjabloon, wanneer ze door de volledige suite gaat, dan is ze groen; met een bewust gebroken variant (policy weg, kolomrecht op `owner_id`, `using (true)`, route zonder strict input) is de suite rood op de bijbehorende AC.
+- **security/AC-1** — Gegeven het routeregister, wanneer de suite draait, dan wordt elke route uit `routes` geïtereerd en faalt de suite als het aantal iteraties niet gelijk is aan `routes.length`; een nieuwe `defineRoute` in `src/api/app.ts` doet zonder wijziging in de suite mee. Toets: `test/security/routes.int.test.ts`
+- **security/AC-2** — Gegeven geen sessie (geen cookie), wanneer elke route wordt aangeroepen, dan is het antwoord `401 UNAUTHENTICATED` met precies `{ code, requestId }`. Toets: `test/security/routes.int.test.ts`
+- **security/AC-3** — Gegeven een sessie die absoluut (> 7 dagen, `ageSession`) of idle (`expiresAt` verstreken, `expireSession`) is verlopen, wanneer elke route wordt aangeroepen, dan is het antwoord `401 UNAUTHENTICATED` en is er niets gewijzigd. Toets: `test/security/routes.int.test.ts`
+- **security/AC-4** — Gegeven elke route, wanneer een actor wordt gebruikt die volgens de permissietabel niet is toegestaan (elke soort uit het register voor een permissie die de rol niet heeft, bijvoorbeeld `user` voor een admin-permissie, en `zonderRol` voor elke route; `ac4Gevallen`), dan is het antwoord `403 FORBIDDEN` en is de handler niet uitgevoerd. Toets: `test/security/routes.int.test.ts`
+- **security/AC-5** — Gegeven elke route waarvan de permissie aan een beheerrol (een rol uit `MFA_ROLLEN`, in de template `admin`) is toegekend, wanneer `<rol>ZonderMfa` haar aanroept, dan is het antwoord `403 MFA_REQUIRED`; met `<rol>Mfa` is het antwoord op zo'n route met `GET` `200` of `404 NOT_FOUND` en anders rood met status en code (`ac5Gevallen`; spec `suite-volgt-contract`, AC-11 en ontwerp 7). Toets: `test/security/routes.int.test.ts`
+- **security/AC-6** — Gegeven elke route met input, wanneer een onbekend veld, een ontbrekend verplicht veld, een verkeerd type per veld, kapotte JSON of een arraybody wordt gestuurd, dan is het antwoord `400 VALIDATION` en is de handler niet uitgevoerd; een body boven `MAX_BODY_BYTES` geeft `413 PAYLOAD_TOO_LARGE`. Toets: `test/security/routes.int.test.ts`
+- **security/AC-7** — Gegeven elk foutantwoord uit AC-2 t/m AC-6 en elk databasefoutpad uit de probe-app (23505, 23503, 42501 en een onverwachte uitzondering), dan is de body precies `{ code, requestId }`, is `requestId` gelijk aan de `X-Request-Id`-header, is `code` een publieke code, en bevat het antwoord geen stacktrace, SQL, tabel- of constraintnaam. Toets: `test/security/routes.int.test.ts`
+- **security/AC-8** — Gegeven elke owner-tabel in de catalogus (C1), wanneer `A` een rij maakt en `B` onder dezelfde app-rol `select`, `update` en `delete` probeert, dan raakt `B` 0 rijen, en is de rij van `A` ongewijzigd. De kolom voor de update-proef komt uit `sample.updateRij`, anders uit `sample.update`. Heeft de app-rol op geen enkele kolom UPDATE-recht, dan vervalt de update-proef met een melding en geeft een update door `A` en `B` `42501`; een niet vast te stellen recht is rood (spec `suite-volgt-contract`, AC-7 t/m AC-9). Toets: `test/security/ownership.int.test.ts`
+- **security/AC-9** — Gegeven elke route met `scope: 'eigenaar'`, wanneer `B` het id van `A` gebruikt voor lezen, wijzigen en verwijderen, dan is het antwoord `404 NOT_FOUND` (zelfde antwoord als voor een onbekend id, geen enumeratie), bevat de lijst van `B` niets van `A` (ook met paginering via cursor, `limit: 1`, als het lijstcontract `limit` kent, en met `q` als het contract `q` heeft; zonder `limit` is de suite rood met een melding, spec `suite-volgt-contract`), en is de rij van `A` ongewijzigd. Toets: `test/security/ownership.int.test.ts`
+- **security/AC-10** — Gegeven een insert of update met `owner_id` van `B` door `A` (direct op de database en via de API-input), wanneer dat wordt geprobeerd, dan faalt het (`42501` direct; `400 VALIDATION` via de API omdat de input `.strict()` is) en verandert er niets; ook `id` en `created_at` zijn voor `A` niet te kiezen. Toets: `test/security/ownership.int.test.ts`
+- **security/AC-11** — Gegeven een route die niet in `routeClassificatie` staat, een `eigenaar`-route zonder `resources`-regel of een owner-tabel zonder `resources`-regel, wanneer de suite draait, dan is ze rood met de naam van het ontbrekende item (fail-closed, nooit overslaan). Toets: `test/security/ownership.int.test.ts`
+- **security/AC-12** — Gegeven `db/tests/security.sql`, wanneer de catalogus een overtreding van C1, C2 of C3 bevat, dan faalt de test met de naam van tabel of policy; voor elke invariant is bewezen met een probe dat hij een opzettelijke fout vangt en de goede variant doorlaat. Toets: `db/tests/security.sql`
+- **security/AC-13** — Gegeven de probe-resource uit de generatorsjabloon, wanneer ze door de volledige suite gaat, dan is ze groen; met een bewust gebroken variant (policy weg, kolomrecht op `owner_id`, `using (true)`, route zonder strict input) is de suite rood op de bijbehorende AC. Toets: `test/security/self.int.test.ts`
 - **security/AC-14** — De suite in `test/security/` draait tegen de echte lokale stack (Postgres, Better Auth, Mailpit), zonder gemockte API of database, zonder `skip` of `todo`; de enige afwijking is de sessie van de probe-app via de test-gateway van `asUser` (zie "Datawijzigingen"). Procesdeel vervallen door ADR 0103. Was: "Gegeven `pnpm gate:slow`, wanneer de suite draait, dan …, en valt ze binnen de bestaande runner (ADR 0044)." Toets: `test/rails/security-suite-echt.test.ts`
 - **security/AC-15** — Vervallen door ADR 0103 (procesbewijs is geen acceptatiecriterium). Was: Gegeven de PR, wanneer ze klaar is, dan staan de relevante docs erin bijgewerkt met `bestand:regel` (framework §4 Tests en §8, `docs/gouden-pad.md`, `docs/dod.md` Beveiliging, één regel in `AGENTS.md`, `CHANGELOG.md`).
 - **security/AC-16** — Gegeven een eigenaar-resource met `q` in het lijstcontract, dan vraagt de suite als A de lijst afzonderlijk
@@ -266,7 +274,7 @@ of tabel doet mee zonder iets te doen, en wat niet af te leiden is, laat de suit
 
 Docs gaan per PR mee met de code die ze beschrijft; PR 1 bevat alleen de spec en het besluitrecord.
 
-## Open vragen voor de eigenaar
+## Open vragen
 
 Beantwoord door de eigenaar op 2026-10-20 (aanbevelingen overgenomen):
 

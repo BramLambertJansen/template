@@ -79,17 +79,17 @@ n.v.t.: geen externe dienst; GitHub lezen zoals nu.
 ## Acceptatiecriteria
 
 - **specarchief-en-bouwvorm/AC-1** — `documentKind` geeft `spec` en `isArchief` waar voor `docs/specs/archief/a.md`; niet voor
-  `docs/specs/archief/_a.md` of `docs/specs/archief/x/a.md`.
+  `docs/specs/archief/_a.md` of `docs/specs/archief/x/a.md`. Toets: `test/rails/specarchief-document-state.test.ts`
 - **specarchief-en-bouwvorm/AC-2** — Vervallen door ADR 0089 (punt 1 en 5: template-specs staan zonder archief en `check-document-status` met de archiefroute is weg). Was: Byte-gelijke `git mv` van een op main vervallen spec naar `docs/specs/archief/`, alleen
   met `docs/`-wijzigingen: groen. Rood: andere status op main; inhoud anders; andere naam; terug; nieuw, gewijzigd of
   verwijderd bestand in het archief; een bestand buiten `docs/` ernaast.
 - **specarchief-en-bouwvorm/AC-3** — Het rolhek weigert elke rol elke schrijfactie in `docs/specs/archief/` met de melding
-  uit Hergebruik en UX, behalve `git mv docs/specs/<naam> docs/specs/archief/` (zelfde naam); de toets op effect ook.
+  uit Hergebruik en UX, behalve `git mv docs/specs/<naam> docs/specs/archief/` (zelfde naam); de toets op effect ook. Toets: `test/hooks/rolhek-specarchief.test.ts`
 - **specarchief-en-bouwvorm/AC-4** — Een link `../adr/<adr>.md` in een gearchiveerde spec en een link `a.md` in een gebouwde
-  spec naar een gearchiveerde `a.md`: check-docs groen. Een link naar die `a.md` vanuit `docs/operations/` of `README.md`: rood.
-- **specarchief-en-bouwvorm/AC-5** — `docs/specs/a.md` en `docs/specs/archief/a.md` samen: check-docs rood.
+  spec naar een gearchiveerde `a.md`: check-docs groen. Een link naar die `a.md` vanuit `docs/operations/` of `README.md`: rood. Toets: `test/rails/specarchief-check-docs.test.ts`
+- **specarchief-en-bouwvorm/AC-5** — `docs/specs/a.md` en `docs/specs/archief/a.md` samen: check-docs rood. Toets: `test/rails/specarchief-check-docs.test.ts`
 - **specarchief-en-bouwvorm/AC-6** — `feiten.mjs specs` en `pnpm leespad` tellen geen bestand in het archief, ook niet in
-  een geneste map eronder (bewaakt tegen terugval; nu al groen).
+  een geneste map eronder (bewaakt tegen terugval; nu al groen). Toets: `test/rails/specarchief-document-state.test.ts`
 - **specarchief-en-bouwvorm/AC-7** — Levende spec (ADR 0104): een nieuwe AC zonder test, zonder markering: check-docs
   groen; alleen een AC die op main een test had en die verliest, is rood (regel 6, `AC-n was gebouwd op main`). De digest telt
   zonder markering `(nog niet gebouwd)`, alleen bij een spec: de markering weghalen is `vrij`, geen bouwbewijs; dezelfde
@@ -105,12 +105,12 @@ n.v.t.: geen externe dienst; GitHub lezen zoals nu.
   checks groen op de head. `docs:status` schrijft `status: gebouwd # #N`; de guard op de status-PR (ander of geen `PR_NUMBER`)
   is groen. Rood: een check rood; geen bouwpad; spec in de mergecommit anders; een ander bestand; PR N niet gemerged.
 - **specarchief-en-bouwvorm/AC-11** — check-docs weigert `gebouwd # #N; gevalideerd: <sha>` in een statusregel met de melding
-  uit Hergebruik en UX; `gebouwd # #N` zonder SHA geeft geen melding (het deel over de guard is vervallen door ADR 0095).
+  uit Hergebruik en UX; `gebouwd # #N` zonder SHA geeft geen melding (het deel over de guard is vervallen door ADR 0095). Toets: `test/rails/specarchief-check-docs.test.ts`
 - **specarchief-en-bouwvorm/AC-12** — Een oude regel `status: gebouwd` (leest als `goedgekeurd`, ADR 0104): alleen het
   commentaar achter de status anders (`; gevalideerd: <sha>` weg, een ander PR-nummer) bij gelijke inhoud: `vrij`; nieuwe
   inhoud: `besluit`. Toets: `test/rails/specarchief-document-state.test.ts`
 - **specarchief-en-bouwvorm/AC-13** — Geen spec in `docs/specs/` of `docs/template/specs/` heeft `gevalideerd:` in de
-  statusregel (het deel over `changeStatus` is vervallen door ADR 0095).
+  statusregel (het deel over `changeStatus` is vervallen door ADR 0095). Toets: `test/rails/specarchief-document-state.test.ts`
 
 ## Randgevallen
 
