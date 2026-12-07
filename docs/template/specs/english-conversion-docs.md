@@ -387,7 +387,7 @@ Deel O to W — the other docs
   protocol keeps its `### 5.` final-report section and the lesson chain with English key words, the pre-sort guide
   keeps `## Prompt` and the label code spans, `` | `<app-tabel>` `` and `<!-- terminal: eigenaar -->` are unchanged,
   and each file has a verbatim file; each changed assertion is red on the Dutch base. Test:
-  `test/docs/english-docs-operations-p.test.ts` (new), `test/docs/mail-outbox-runbook.test.ts`,
+  `test/docs/english-docs-operations-p.test.ts`, `test/docs/mail-outbox-runbook.test.ts`,
   `test/rails/leerpunt-sjabloon.test.ts`, `test/rails/opleveren-skill.test.ts`
 - **english-conversion-docs/AC-18** — Given the UI docs at the head, when the part test runs, then each has a verbatim
   file that lists only UI strings and quoted Dutch names, and its headings are English. Test:
@@ -396,7 +396,7 @@ Deel O to W — the other docs
   `## Now`, `## Next`, `## Parked`, `## Decisions`, every former bare `stuk <n>` reads `phase 1, part <n>`, `feiten fase`
   shows the same items with the same phases as on the base, `check:roadmap` reports nothing against the base, and the
   leespad test replaces the English `## Next` heading; the heading assertion is red on the Dutch base. Test:
-  `test/docs/english-docs-roadmap.test.ts` (new), `test/rails/meting-stuurt-leespad.test.ts`
+  `test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`
 - **english-conversion-docs/AC-20** — Given each file of `docs/reviews/` and `docs/roadmap-archief.md` at the head,
   when the part test runs, then a section `## Summary (English)` of at most 15 lines follows the title, the detector
   classes none of its units as Dutch, the rest of the file is byte-equal to the base, and the summary of the archive
