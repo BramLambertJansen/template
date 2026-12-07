@@ -292,3 +292,25 @@ describe('english-conversion-tools/AC-20: labelled sample', () => {
     expect(recall, `recall; mistakes:\n${wrong.join('\n')}`).toBeGreaterThanOrEqual(0.95);
   });
 });
+
+describe('english-conversion-docs/AC-2: isEnglish mirrors isDutch', () => {
+  const pairs = unsafeCast<Pair[]>(languageJson('pairs.json'), 'fixture shape');
+
+  // english-conversion-docs/AC-2
+  test('the English variant of every pair is English and the Dutch variant is not', async () => {
+    const keywords = await handListKeywords();
+    const { isEnglish } = await import('../../scripts/kit/language-detector.mjs');
+    expect(pairs.filter((pair) => !isEnglish(pair.english, keywords)).map((pair) => pair.english)).toEqual([]);
+    expect(pairs.filter((pair) => isEnglish(pair.dutch, keywords)).map((pair) => pair.dutch)).toEqual([]);
+  });
+
+  // english-conversion-docs/AC-2
+  test('an English sentence is English; a bare code span, a one-word unit and a unit with neither language are not', async () => {
+    const keywords = await handListKeywords();
+    const { isEnglish } = await import('../../scripts/kit/language-detector.mjs');
+    expect(isEnglish('The gate now checks every change in the folder.', keywords)).toBe(true);
+    expect(isEnglish('`docs/`', keywords)).toBe(false);
+    expect(isEnglish('Changelog', keywords)).toBe(false);
+    expect(isEnglish('- aangepast', keywords)).toBe(false);
+  });
+});

@@ -31,7 +31,7 @@ Huidige stand, bij het schrijven nagelopen:
 
 - De lettertypeguard is een pure functie in een test (`fontGuard` in `test/ui/semantische-tokens.test.ts`, AC-7 van
   semantische-tokens): geen externe `url(`/`@import url(`, alleen relatieve `.woff2` in `@font-face`, en naast elk woff2 een
-  `LICENSE*`/`OFL*`. De docs staan in `docs/ui-kit-basics.md`, sectie "Thema en tokens".
+  `LICENSE*`/`OFL*`. De docs staan in `docs/ui-kit-basics.md`, sectie "Theme and tokens".
 - `test/ui/contrast.test.ts` en `test/ui/contrast-status.test.ts` lezen `theme.css`: een app-kleur met te weinig contrast
   laat `pnpm test:unit` falen.
 - `@playwright/test` is een bestaande devDependency. Chromium staat in de gepinde runner-image van `pnpm ui:check`
@@ -122,7 +122,7 @@ componenten`. Stappen:
 5. **Componenten.** Per element uit de referentie: welk component en welke variant uit `feiten.mjs componenten`. Past er
    geen, stop dan en stel een variant voor via de skill `nieuw-component` (afleiden in `src/web/ui`, niet forken). Nooit
    losse klassen in `features/` of `routes/`.
-6. **Lettertypen.** Volg "Thema en tokens" in `docs/ui-kit-basics.md`: woff2 met `LICENSE*`/`OFL*` in
+6. **Lettertypen.** Volg "Theme and tokens" in `docs/ui-kit-basics.md`: woff2 met `LICENSE*`/`OFL*` in
    `src/web/styles/fonts/`, `@font-face` met relatieve `url()` en `font-display: swap`. Alleen gebruikte gewichten. Geen
    `<link>`, geen `@import url(` en geen CDN-URL. OFL 1.1 en Apache 2.0 mogen; elke andere licentie: stop en vraag de
    eigenaar (OV-3). Herkomst: OV-4.
@@ -186,7 +186,7 @@ Nieuwe sectie `## UX mode` in `.claude/agents/reviewer.md`, na "Spec review mode
 
 ### Docs
 
-- 5a: `docs/ui-kit-basics.md` "Thema en tokens" krijgt een alinea over de skill en `docs/ontwerp/`. `docs/framework.md` §7
+- 5a: `docs/ui-kit-basics.md` "Theme and tokens" krijgt een alinea over de skill en `docs/ontwerp/`. `docs/framework.md` §7
   krijgt één regel (skill, meetscript, mappingdocument). `docs/README.md` noemt `docs/ontwerp/`. Plus `CHANGELOG.md`.
 - 5b: `docs/framework.md` §8 (rol reviewer: UX-modus, alleen lezen) en `CHANGELOG.md`.
 

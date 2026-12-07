@@ -135,7 +135,7 @@ Unit- en componenttests naast de code (`*.test.tsx`), met het AC-id in de testna
     per justify, met labels "Uitlijning start/center/baseline" en "Verdeling start/between/end".
 - Focusvolgorde en toetsenbord: n.v.t. — de componenten zijn niet interactief, voegen geen tabstop toe en wijzigen de
   bestaande focusvolgorde van beide schermen niet.
-- Gebruiksdocumentatie: korte sectie "Typografie en layout" in `docs/ui-kit-basics.md` (wanneer `Text`/`Heading`/
+- Gebruiksdocumentatie: korte sectie "Typography and layout" in `docs/ui-kit-basics.md` (wanneer `Text`/`Heading`/
   `Stack`/`Inline`, verwijzing naar de bron in plaats van gekopieerde code, `h1` alleen via `PageTitle`) en een regel
   onder Unreleased in `CHANGELOG.md`.
 

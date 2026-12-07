@@ -1,17 +1,19 @@
-# Eén main, fouten in een bevestiging en een mislukte volgende pagina
+# One main, errors in a confirmation and a failed next page
 
-De uitbreiding volgt [de spec](template/specs/web-kit-correctheid.md). Importeer via `src/web/ui/index.ts`.
+The extension follows [the spec](template/specs/web-kit-correctheid.md). Import via `src/web/ui/index.ts`.
 
-## Eén main binnen een schil
+## One main inside a shell
 
-Het ShellFrame rendert de enige `<main>`. RouteError, NotFound en CenteredCard zien met `useInsideFrame()` dat ze in een
-schil staan en renderen dan een `div` (`src/core/web/ui/route-error.tsx`, `src/core/web/ui/centered-card.tsx`). Een eigen
-scherm dat buiten en binnen een schil kan staan, doet hetzelfde: `const Container = useInsideFrame() ? 'div' : 'main'`.
-CenteredCard binnen een schil (zoals `/email-bevestigen`) heeft geen schermvullende hoogte of eigen achtergrond.
+The ShellFrame renders the only `<main>`. RouteError, NotFound and CenteredCard see with `useInsideFrame()` that they
+are inside a shell and then render a `div` (`src/core/web/ui/route-error.tsx`, `src/core/web/ui/centered-card.tsx`).
+A custom screen that can be outside and inside a shell does the same:
+`const Container = useInsideFrame() ? 'div' : 'main'`.
+CenteredCard inside a shell (such as `/email-bevestigen`) has no full-screen height or background of its own.
 
-## Fout bij een bevestiging
+## Error in a confirmation
 
-Geef de fout van de mutatie door aan ConfirmDialog; de dialoog toont hem zelf, met de foutreferentie bij een serverfout:
+Pass the error of the mutation to ConfirmDialog; the dialog shows it itself, with the error reference on a server
+error:
 
 ```tsx
 <ConfirmDialog
@@ -28,21 +30,21 @@ Geef de fout van de mutatie door aan ConfirmDialog; de dialoog toont hem zelf, m
 />
 ```
 
-- Geen `<Notice>` als children en geen `reset()` bij sluiten: na sluiten telt de oude fout niet meer, ook als de dialoog
-  daarna voor een ander item opent.
-- Een verwachte code met een eigen tekst: `errorMessage={(error) => error instanceof ApiError && error.code === 'X' ?
+- No `<Notice>` as children and no `reset()` on close: after closing, the old error no longer counts, also when the
+  dialog then opens for another item.
+- An expected code with its own text: `errorMessage={(error) => error instanceof ApiError && error.code === 'X' ?
   copy.… : undefined}` (`src/web/features/accounts/revoke-invitation-dialog.tsx`).
-- Zet een fout nooit in een melding op de pagina zolang de dialoog open staat: onder `showModal()` is die pagina inert.
+- Never put an error in a notice on the page while the dialog is open: under `showModal()` that page is inert.
 
-## Een volgende pagina die faalt
+## A next page that fails
 
-AsyncView houdt bij een oneindige query (`useInfiniteQuery`) de geladen rijen vast als alleen de volgende pagina faalt.
-Onder de inhoud verschijnt "Meer laden is niet gelukt." met de fouttekst, de foutreferentie en "Opnieuw proberen", dat
-alleen die pagina ophaalt (`src/core/web/ui/async-view.tsx`). Met `refresh` staat de fout in de verouderd-melding van
-`refresh`, en ook die "Opnieuw proberen" haalt alleen de volgende pagina op. De feature hoeft niets te doen. Een mislukte
-achtergrondverversing volgt nog steeds `refresh` (`docs/ui-ux-patterns.md`).
+With an infinite query (`useInfiniteQuery`), AsyncView keeps the loaded rows when only the next page fails.
+Below the content, "Meer laden is niet gelukt." appears with the error text, the error reference and
+"Opnieuw proberen", which fetches only that page (`src/core/web/ui/async-view.tsx`). With `refresh` the error is in the
+stale notice of `refresh`, and that "Opnieuw proberen" too fetches only the next page. The feature has to do nothing. A
+failed background refresh still follows `refresh` (`docs/ui-ux-patterns.md`).
 
-## Standaardteksten
+## Default texts
 
-Standaardteksten van de kit staan in `src/core/web/copy/ui.ts`: `uiTexts.noResults` (lege DataTable en Gallery),
-`uiTexts.close` (Dialog, Gallery-preview), `uiTexts.clearFilters` (ListToolbar), `uiTexts.loadMoreFailed` (AsyncView).
+Default texts of the kit are in `src/core/web/copy/ui.ts`: `uiTexts.noResults` (empty DataTable and Gallery),
+`uiTexts.close` (Dialog, Gallery preview), `uiTexts.clearFilters` (ListToolbar), `uiTexts.loadMoreFailed` (AsyncView).

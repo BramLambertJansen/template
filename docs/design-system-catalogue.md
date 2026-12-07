@@ -1,80 +1,87 @@
-# De UI-catalogus gebruiken
+# Using the UI catalogue
 
-De adminpagina `/design-system` is de gereedschapskist van de app: dezelfde UI-kit als de app, met live voorbeelden in
-het echte thema ([spec designsystem-toolbox](template/specs/designsystem-toolbox.md)). Bovenaan staat de **Componentenindex**:
-zoeken op naam of variant, met de zoekparameter `q`. De lijst met alle componenten (ook interne onderdelen, met tabblad,
-varianten en een knop Toon) staat dicht en gaat open zodra je zoekt. Bronpad en importnaam staan niet op de pagina; die
-vraag je op met `node scripts/kit/feiten.mjs componenten` ([ADR 0048](template/adr/0048-ui-catalogus.md)).
+The admin page `/design-system` is the toolbox of the app: the same UI kit as the app, with live examples in the real
+theme ([spec designsystem-toolbox](template/specs/designsystem-toolbox.md)). At the top is the **Componentenindex**:
+search by name or variant, with the search parameter `q`. The list of all components (internal parts too, with tab,
+variants and a Toon button) is collapsed and opens as soon as you search. Source path and import name are not on the
+page; you look them up with `node scripts/kit/feiten.mjs componenten` ([ADR 0048](template/adr/0048-ui-catalogus.md)).
 
-Onder de index staan de voorbeelden, verdeeld over tabbladen. De zoekparameter `vak` opent het bijbehorende tabblad. Op `/design-system?vak=schillen` vergelijk je bijvoorbeeld
-navigatie in een zijbalk en in de bovenbalk. Wil je zo'n indeling aan je app toevoegen, volg dan [Een tweede schil](gouden-pad.md#een-tweede-schil).
-De tabbladnamen en hun URL-waarden staan in [vakken.ts](../src/web/features/design-system/vakken.ts). Een onbekende waarde opent Basis.
-Elk voorbeeld heeft een titel, één gebruikszin en een omlijst voorbeeldvlak ([Section](../src/web/ui/section.tsx) met `description` en `framed`).
+Below the index are the examples, spread over tabs. The search parameter `vak` opens the matching tab. On
+`/design-system?vak=schillen`, for example, you compare navigation in a sidebar and in the top bar. To add such a layout
+to your app, follow [Een tweede schil](gouden-pad.md#een-tweede-schil).
+The tab names and their URL values are in [vakken.ts](../src/web/features/design-system/vakken.ts). An unknown value
+opens Basis.
+Every example has a title, one sentence on its use and a framed example area
+([Section](../src/web/ui/section.tsx) with `description` and `framed`).
 
-Het tabblad Basis toont de tokens: de sectie "Tokens" (kleur, typografie, dichtheid, lagen, beweging) en de sectie
-"Componenttokens" met per token component, standaard en de berekende waarde in het huidige thema
-([componenttokens](ui-kit-basics.md#componenttokens), `src/web/features/design-system/component-tokens.ts`).
+The Basis tab shows the tokens: the section "Tokens" (colour, typography, density, layers, motion) and the section
+"Componenttokens" with, per token, the component, the default and the computed value in the current theme
+([component tokens](ui-kit-basics.md#component-tokens), `src/web/features/design-system/component-tokens.ts`).
 
-Boven de tabbladen staat de kiezer "Thema" ("Standaard" plus elk thema uit `src/web/styles/themes.ts`): de voorbeelden
-staan dan in een `ThemeScope` met dat thema; meldingen en `<html>` volgen het thema van het document en de keuze wordt niet
-bewaard ([app-thema's](ui-kit-basics.md#app-themas), `src/web/features/design-system/theme-picker.tsx`). Zonder thema's in
-het register is er geen kiezer. De kolom "Waarde" van "Componenttokens" toont de waarde op `<html>`, niet die in de scope.
+Above the tabs is the picker "Thema" ("Standaard" plus every theme from `src/web/styles/themes.ts`): the examples are
+then in a `ThemeScope` with that theme; notifications and `<html>` follow the theme of the document and the choice is
+not stored ([app themes](ui-kit-basics.md#app-themes), `src/web/features/design-system/theme-picker.tsx`). Without
+themes in the registry there is no picker. The column "Waarde" of "Componenttokens" shows the value on `<html>`, not
+the one in the scope.
 
-Bij de voorbeelden horen de volgende gebruiksrecepten.
+The examples come with the following usage recipes.
 
-| Je bouwt | Recept |
+| You are building | Recipe |
 |---|---|
-| Een tabel, tabbladen, galerij of filters | [Gegevensweergave en navigatie](ui-data-display.md) |
-| Een doorzoekbaar keuzeveld, accordion of lijst | [Combobox en collecties](ui-collections.md) |
-| Een datumveld, wachtwoordveld, kruimelpad of kopieerknop | [Invoer en hulpfuncties](ui-input-utilities.md) |
-| Een bewerkbaar detail, een formulier met onbewaarde wijzigingen of een bulkactie | [Formulier- en lijstpatronen](ui-ux-patterns.md) |
-| Een formulier in stappen, zoals op het tabblad Patronen | [Stappenformulier](ui-stappenformulier.md) |
-| Een avatar, afbeelding of kengetal | [Avatar, Image en StatTile](ui-weergave-basis.md) |
+| A table, tabs, gallery or filters | [Data display and navigation](ui-data-display.md) |
+| A searchable select field, accordion or list | [Combobox and collections](ui-collections.md) |
+| A date field, password field, breadcrumb trail or copy button | [Input and utilities](ui-input-utilities.md) |
+| An editable detail, a form with unsaved changes or a bulk action | [Form and list patterns](ui-ux-patterns.md) |
+| A form in steps, as on the Patronen tab | [Step form](ui-stappenformulier.md) |
+| An avatar, image or key figure | [Avatar, Image and StatTile](ui-weergave-basis.md) |
 
-Bij iedere indexrij staat **Toon [component]**. Die knop opent het tabblad van het voorbeeld, scrollt ernaartoe en
-verplaatst de toetsenbordfocus naar de benoemde sectie. De zoekopdracht blijft behouden. Onderdelen zoals CardHeader en
-TableCell worden in hun compositie getoond. De vindplaatstekst legt uit wanneer je een menu moet openen of een knop moet
-bedienen. Layoutcomponenten werken in de echte navigatie en topbalk; providers worden via hun zichtbare resultaten
-gedemonstreerd.
+Every index row has **Toon [component]**. That button opens the tab of the example, scrolls to it and moves the
+keyboard focus to the named section. The search is kept. Parts such as CardHeader and TableCell are shown in their
+composition. The location text explains when you have to open a menu or operate a button. Layout components work in
+the real navigation and top bar; providers are demonstrated through their visible results.
 
-## Voorbeeldtoestanden
+## Example states
 
-- **ConfirmDialog:** "Bevestiging laten mislukken" toont na bevestigen de fout met referentie in de dialoog; na Annuleren
-  en opnieuw openen is hij weg.
-- **Mislukte volgende pagina:** Meer laden faalt de eerste keer; de rijen blijven staan en Opnieuw proberen haalt de rest.
-- **AsyncView:** kies resultaat, laden, fout of leeg. Laden blijft staan; Opnieuw proberen herstelt de lokale fout.
-  Iedere nieuwe keuze voor fout begint weer met een fout. Leeg toont de standaardtekst; het andere EmptyState-voorbeeld
-  demonstreert de eigen lege inhoud met beschrijving en actie.
-- **Formulier: toestanden:** verstuur leeg voor fouten op Input, Select, FormCheckboxField en FormRadioGroupField.
-  Vul Naam, Rol, Meldingen en Voorkeur in om een uitkomst te proberen. Serverfout toont de formuliermelding;
-  Serverfout bij Naam koppelt de bestaande ALREADY_EXISTS-code aan Naam en zet daar focus.
-  Bij Blijft bezig tot Afronden blijft de verzendknop uitgeschakeld totdat je Afronden kiest.
-  Velden uitschakelen demonstreert disabled invoervelden en beide formulieradapters.
-- **Input en Select: disabled en invalid:** blijvend inspecteerbare basisvoorbeelden met labels en gekoppelde fouttekst.
-- **RouteError en NotFound:** generieke fout, verboden toegang en niet gevonden als previews, zonder extra main/h1 of
-  echte sessiefout. Bestaande dialoog-, toast-, busy- en validatievoorbeelden blijven beschikbaar.
-- **ErrorReference:** eigen sectie met een fictieve serverfout als RouteError-preview en los: "Referentie: <id>" met
-  **Referentie kopiëren**; zie [Foutreferentie](ui-error-reference.md).
+- **ConfirmDialog:** "Bevestiging laten mislukken" shows, after confirming, the error with a reference in the dialog;
+  after Annuleren and opening again it is gone.
+- **Mislukte volgende pagina:** Meer laden fails the first time; the rows stay and Opnieuw proberen fetches the rest.
+- **AsyncView:** choose Resultaat, Laden, Fout met opnieuw proberen or Leeg: standaardtekst. Laden stays; Opnieuw
+  proberen recovers from the local error. Every new choice of Fout met opnieuw proberen starts with an error again.
+  Leeg: standaardtekst shows the default text; the other EmptyState example demonstrates custom empty content with a
+  description and an action.
+- **Formulier: toestanden:** submit empty for errors on Input, Select, FormCheckboxField and FormRadioGroupField.
+  Fill in Naam, Rol, Meldingen and Voorkeur to try an outcome. Serverfout shows the form message;
+  Serverfout bij Naam links the existing ALREADY_EXISTS code to Naam and puts the focus there.
+  With Blijft bezig tot Afronden the submit button stays disabled until you choose Afronden.
+  Velden uitschakelen demonstrates disabled input fields and both form adapters.
+- **Input en Select: disabled en invalid:** permanently inspectable basic examples with labels and linked error text.
+- **RouteError en NotFound:** generic error, forbidden access and not found as previews, without an extra main/h1 or a
+  real session error. The existing dialog, toast, busy and validation examples remain available.
+- **ErrorReference:** its own section with a fictitious server error as a RouteError preview and on its own:
+  "Referentie: <id>" with **Referentie kopiëren**; see [Error reference](ui-error-reference.md).
 
-De query- en submituitkomsten zijn lokale voorbeelddata. Ze doen geen API-aanroep en wijzigen geen accounts.
-[queries.ts](../src/web/features/design-system/queries.ts) bevat de lokale queries; Form en de adapters voeren de werkelijke validatie en foutafhandeling uit.
+The query and submit outcomes are local example data. They make no API call and change no accounts.
+[queries.ts](../src/web/features/design-system/queries.ts) holds the local queries; Form and the adapters carry out the
+actual validation and error handling.
 
-## Uitbreiden en controleren
+## Extending and checking
 
-Bij een nieuw UI-onderdeel blijven bronindex, barrel-export en bereikbaar voorbeeld verplicht (ADR 0048).
-Voeg daarnaast in [example-targets.ts](../src/web/features/design-system/example-targets.ts) de vindplaats, het tabblad
-(`vak`) en een korte bedieningsinstructie toe, en zet de sectie in het juiste tabblad in
-[vak-panels.tsx](../src/web/features/design-system/vak-panels.tsx), met `description` en `framed`. Het doel is het `id`
-van een Section; die wordt alleen met een expliciet id programmatisch focusbaar. Nieuwe Section-aanroepen zonder id
-veranderen niet. In e2e-tests open je een tabblad met een lokale `openVak`-helper (klik het tabblad in de lijst "Onderdelen per soort") of direct
-via `?vak=`.
+For a new UI part, the source index, barrel export and a reachable example remain mandatory (ADR 0048).
+In addition, add the location, the tab (`vak`) and a short operating instruction in
+[example-targets.ts](../src/web/features/design-system/example-targets.ts), and put the section in the right tab in
+[vak-panels.tsx](../src/web/features/design-system/vak-panels.tsx), with `description` and `framed`. The target is the
+`id` of a Section; it only becomes programmatically focusable with an explicit id. New Section calls without an id do
+not change. In e2e tests you open a tab with a local `openVak` helper (click the tab in the list "Onderdelen per soort")
+or directly via `?vak=`.
 
-`pnpm check:catalogus` controleert bronbereikbaarheid en eindige stringvarianten. De e2e-test
-[design-system-coverage.spec.ts](../e2e/design-system-coverage.spec.ts) bedient voor iedere indexrij de voorbeeldknop en controleert het bestaande focusdoel, ook in een ander tabblad.
-Dezelfde test controleert lokale toestanden, formulierfouten, mobiele overflow, CSP en axe in licht/donker.
-[catalogue-states.test.tsx](../src/web/features/design-system/catalogue-states.test.tsx) test de query- en formulierinteracties zonder netwerk.
+`pnpm check:catalogus` checks source reachability and finite string variants. The e2e test
+[design-system-coverage.spec.ts](../e2e/design-system-coverage.spec.ts) operates the example button for every index row
+and checks the existing focus target, also in another tab.
+The same test checks local states, form errors, mobile overflow, CSP and axe in light/dark.
+[catalogue-states.test.tsx](../src/web/features/design-system/catalogue-states.test.tsx) tests the query and form
+interactions without a network.
 
-Een groene broncheck bewijst niet dat een lokale server dezelfde versie draait. Controleer eerst de werkdirectory en
-commit van de server. Werk nooit een andere developerbranch met lokale wijzigingen stilzwijgend bij: gebruik een actuele
-checkout en volg de bestaande dev-werkstraat. De audit van 14 oktober vond een oude server in `/home/bmj/template`;
-het bijwerken van GitHub main verandert die server niet vanzelf.
+A green source check does not prove that a local server runs the same version. First check the working directory and
+commit of the server. Never silently update another developer branch with local changes: use an up-to-date checkout
+and follow the existing dev workflow. The audit of 14 October found an old server in `/home/bmj/template`; updating
+GitHub main does not change that server by itself.

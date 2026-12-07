@@ -1,55 +1,61 @@
-# PasswordInput, Breadcrumbs, CopyButton en DateInput
+# PasswordInput, Breadcrumbs, CopyButton and DateInput
 
-De vier componenten zijn via `src/web/ui/index.ts` beschikbaar. De bereikbare voorbeelden en zoekdoelen staan op
-`/design-system`. Deze uitbreiding voegt geen dependency, API-route, permissie of migratie toe.
+The four components are available via `src/web/ui/index.ts`. The reachable examples and search targets are on
+`/design-system`. This extension adds no dependency, API route, permission or migration.
 
-`PasswordInput` en `DateInput` combineren een invoerveld met rechts een losse icoonknop: beide 44 px hoog, met 8 px
-tussenruimte. Het invoerveld vult de resterende breedte; de knop behoudt zijn aanraakdoel, ook op smalle schermen.
+`PasswordInput` and `DateInput` combine an input field with a separate icon button on the right: both 44 px high, with
+8 px spacing. The input field fills the remaining width; the button keeps its touch target, also on narrow screens.
 
-- `PasswordInput` bouwt op Input en Button. Het veld begint afgeschermd; een vaste knopnaam en `aria-pressed` geven de
-  zichtbaarheid aan. `id`, ref, waarde, autocomplete, blur en foutattributen blijven op hetzelfde invoerelement staan.
-  De oogknop krijgt zijn toegankelijke naam via verborgen tekst, zodat het wachtwoordlabel alleen het veld aanwijst.
-  `visibilityLabel` kan de standaardtekst “Wachtwoord tonen” vervangen. Disabled schakelt ook de toggle uit.
-  De zichtbaarheid is lokaal en verdwijnt bij unmount; formulierreset wist de waarde via RHF. Het inlogscherm gebruikt
-  deze component met behoud van het bestaande gedrag (`src/web/features/login/login-page.tsx`).
-- `DateInput` gebruikt Input met `type="date"`. De browser verzorgt de datumweergave en kalender; formulierwaarden zijn
-  `YYYY-MM-DD` of een lege string. Er is geen omzetting naar Date, UTC of Europe/Amsterdam. Geef `min`, `max`, `step`,
-  disabled en readOnly waar nodig door. Validatie in Form blijft van het zod-schema; native grenzen vervangen die niet.
-  De extra kalenderknop gebruikt `showPicker()` als de functie beschikbaar is; het ingebouwde kalendericoon is dan verborgen.
-  Ontbreekt de functie of weigert de aanroep, dan blijft de native kalenderbediening zichtbaar en het veld handmatig invulbaar. Disabled en readOnly schakelen de
-  kalenderknop uit. `pickerLabel` kan de toegankelijke standaardnaam “Kalender openen” vervangen.
-- `Breadcrumbs` ontvangt voorouders als `items` met stabiele `id`, `label` en interne `href`, plus `currentPage`.
-  NavLink verzorgt de routernavigatie en native modifierklikken. Alleen de huidige pagina heeft `aria-current="page"`
-  en is tekst. Zonder voorouders blijft alleen die pagina over. `label` benoemt de navigatie (standaard “Kruimelpad”).
-  De accountlink in het catalogusvoorbeeld opent de bestaande accountpagina op `/admin/accounts`.
-- `CopyButton` schrijft uitsluitend na activering `value` via de Clipboard API. Tijdens het wachten weigert de knop
-  dubbele acties en behoudt hij focus. “Gekopieerd.” verschijnt pas na succes, via een live status. Bij weigering of een
-  ontbrekende API volgt een alert: “Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf.” De app houdt de brontekst
-  zichtbaar; er is geen automatische retry, verouderde succesmelding voor een gewijzigde waarde of verborgen fallback.
-  `label`, `copiedLabel` en `errorLabel` zijn aanpasbaar. De browser vereist een veilige context en klembordtoestemming.
+- `PasswordInput` builds on Input and Button. The field starts masked; a fixed button name and `aria-pressed` indicate
+  the visibility. `id`, ref, value, autocomplete, blur and error attributes stay on the same input element.
+  The eye button gets its accessible name via hidden text, so the password label points only at the field.
+  `visibilityLabel` can replace the default text “Wachtwoord tonen”. Disabled also disables the toggle.
+  The visibility is local and disappears on unmount; a form reset clears the value via RHF. The sign-in screen uses
+  this component while keeping the existing behaviour (`src/web/features/login/login-page.tsx`).
+- `DateInput` uses Input with `type="date"`. The browser takes care of the date display and calendar; form values are
+  `YYYY-MM-DD` or an empty string. There is no conversion to Date, UTC or Europe/Amsterdam. Pass `min`, `max`, `step`,
+  disabled and readOnly where needed. Validation in Form stays with the zod schema; native limits do not replace it.
+  The extra calendar button uses `showPicker()` when the function is available; the built-in calendar icon is then
+  hidden.
+  If the function is missing or the call is refused, the native calendar control stays visible and the field can be
+  filled in by hand. Disabled and readOnly disable the
+  calendar button. `pickerLabel` can replace the accessible default name “Kalender openen”.
+- `Breadcrumbs` receives ancestors as `items` with a stable `id`, `label` and internal `href`, plus `currentPage`.
+  NavLink takes care of router navigation and native modifier clicks. Only the current page has `aria-current="page"`
+  and is text. Without ancestors only that page remains. `label` names the navigation (default “Kruimelpad”).
+  The account link in the catalogue example opens the existing account page at `/admin/accounts`.
+- `CopyButton` writes `value` via the Clipboard API exclusively after activation. While waiting, the button refuses
+  double actions and keeps focus. “Gekopieerd.” only appears after success, via a live status. On refusal or a
+  missing API an alert follows: “Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf.” The app keeps the source
+  text visible; there is no automatic retry, stale success message for a changed value or hidden fallback.
+  `label`, `copiedLabel` and `errorLabel` can be changed. The browser requires a secure context and clipboard
+  permission.
 
-Gebruik beide invoervelden binnen de bestaande Form/FormField-binding. Nieuwe recepten zijn niet nodig: focusring,
-aanraakdoelen en kleuren volgen Input, Button en NavLink. Bronnen: `src/core/web/ui/password-input.tsx`,
-`date-input.tsx`, `breadcrumbs.tsx`, `copy-button.tsx`; teksten in `src/core/web/copy/ui.ts`.
+Use both input fields inside the existing Form/FormField binding. No new recipes are needed: focus ring,
+touch targets and colours follow Input, Button and NavLink. Sources: `src/core/web/ui/password-input.tsx`,
+`date-input.tsx`, `breadcrumbs.tsx`, `copy-button.tsx`; texts in `src/core/web/copy/ui.ts`.
 
-Gedragstests staan naast de componenten; `input-utilities-form.test.tsx` controleert de echte RHF-binding, payload,
-validatie, foutfocus en reset. `e2e/input-utilities.spec.ts` controleert de echte stack op 375/1280 px, licht/donker,
-native invoer, klembord, routernavigatie, CSP en axe. De bestaande `e2e/login-password-visibility.spec.ts` blijft
-ongewijzigd als regressiecontrole. `compound-input-controls.test.tsx` dekt de wachtwoordselectie, kalenderknop, vergrendeling en terugval;
-`e2e/compound-input-controls.spec.ts` meet hoogte, uitlijning en tussenruimte op beide schermbreedtes en in beide thema's.
-Testdekking is geen geslaagde checkuitslag; die staat in de oplevering.
+Behaviour tests are next to the components; `input-utilities-form.test.tsx` checks the real RHF binding, payload,
+validation, error focus and reset. `e2e/input-utilities.spec.ts` checks the real stack at 375/1280 px, light/dark,
+native input, clipboard, router navigation, CSP and axe. The existing `e2e/login-password-visibility.spec.ts` stays
+unchanged as a regression check. `compound-input-controls.test.tsx` covers the password selection, calendar button,
+locking and fallback;
+`e2e/compound-input-controls.spec.ts` measures height, alignment and spacing at both screen widths and in both themes.
+Test coverage is not a passing check result; that is reported when the work is shipped.
 
-## Wachtwoord tonen bij inloggen
+## Showing the password at sign-in
 
-Op `/login` maakt **Wachtwoord tonen** het ingevulde wachtwoord tijdelijk zichtbaar; nogmaals activeren schermt het weer af.
-Het veld begint afgeschermd en behoudt bij wisselen zijn waarde en autocomplete-instelling. Automatische hoofdletters,
-autocorrectie en spellingcontrole staan voor dit veld uit, ook bij zichtbare invoer.
+On `/login`, **Wachtwoord tonen** temporarily makes the entered password visible; activating it again masks it again.
+The field starts masked and keeps its value and autocomplete setting when switching. Automatic capitalisation,
+autocorrect and spell check are off for this field, also with visible input.
 
-De Button is een toggle met een vaste naam, `aria-pressed` voor de toestand en `aria-controls` naar het veld; deze combinatie
-zit in `PasswordInput` (`src/core/web/ui/password-input.tsx`). De actieve variant maakt de toestand ook visueel herkenbaar. De
-knop werkt met muis, Enter en Spatie en verstuurt het formulier niet; Enter in het veld blijft inloggen, ook bij zichtbare tekens.
+The Button is a toggle with a fixed name, `aria-pressed` for the state and `aria-controls` pointing to the field; this
+combination is in `PasswordInput` (`src/core/web/ui/password-input.tsx`). The active variant also makes the state
+visually recognisable. The button works with mouse, Enter and Space and does not submit the form; Enter in the field
+still signs in, also with visible characters.
 
-De zichtbaarheid blijft alleen in het geheugen van het inlogformulier; na opnieuw laden begint het formulier weer afgeschermd. Dit wijzigt geen authenticatie-, validatie- of MFA-regels
-en introduceert geen route, permissie of opslag. `e2e/login-password-visibility.spec.ts` controleert tegen de echte stack op
-375 en 1280 px: standaard afschermen, tonen/verbergen met behoud van invoer, toetsenbordbediening zonder submit, toegankelijke
-toggle, geen horizontale overflow, axe, opnieuw laden en één geslaagde login via Enter met een zichtbaar wachtwoord.
+The visibility stays only in the memory of the sign-in form; after a reload the form starts masked again. This changes
+no authentication, validation or MFA rules
+and introduces no route, permission or storage. `e2e/login-password-visibility.spec.ts` checks against the real stack at
+375 and 1280 px: masked by default, show/hide while keeping input, keyboard operation without submit, accessible
+toggle, no horizontal overflow, axe, reload and one successful sign-in via Enter with a visible password.

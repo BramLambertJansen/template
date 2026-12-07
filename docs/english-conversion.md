@@ -2,7 +2,7 @@
 
 Plan for [ADR 0116](template/adr/0116-english-as-repository-language.md): everything in git becomes English; the agent
 replies in the language the user writes in. Terms: [glossary](glossary.md). Roadmap item: "R-CODE-10 consequent" under
-`## Now`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
+`## Nu`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
 ticked; the phase line then names the PR that closed it.
 
 ## Rules for every conversion PR
@@ -237,7 +237,7 @@ rename PR is merged on `main`; deel A merges before deel T, deel B before deel C
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase boxes.
 
-- [ ] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
+- [x] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
       (`test/rails/changelog-behoud.test.ts`).
 - [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
       (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
@@ -255,8 +255,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel N: specs from `template-release.md` to the end.
 - [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
 - [ ] Deel P: the other `docs/operations/*.md`.
-- [ ] Deel Q: UI docs.
-- [x] Deel R: `docs/roadmap.md` (`test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`).
+- [x] Deel Q: UI docs (`test/docs/english-docs-ui.test.ts`).
+- [ ] Deel R: `docs/roadmap.md`.
 - [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
       (`test/docs/english-docs-history.test.ts`).
 - [ ] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
