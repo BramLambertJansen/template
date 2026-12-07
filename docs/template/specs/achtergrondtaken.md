@@ -512,7 +512,7 @@ of the choice. This decision gives no approval for the protected paths from "Als
   `app.retention`; ADR 0020 point 4 gives `app_jobs` only `execute` on functions of class `job`. (a) a function
   `app.retention_targets() returns setof regclass` (class `job`: tables with `purger = 'app'` and `keep` not null); (b) `select` on
   `app.retention` to `app_jobs` with a policy. Recommendation: (a), because `app_jobs` then keeps no table right at all; ADR 0022 point 5 then gets a
-  correction (procedure "Correctie aan een geaccepteerd ADR", `docs/operations/agent-doorloop.md`).
+  correction (procedure "Correcting an accepted ADR", `docs/operations/agent-doorloop.md`).
 - **OV-B1 — `JOBS_DATABASE_URL` mandatory or optional.** Mandatory (like `DATABASE_URL`; no startup without it) or optional (without it no
   runner runs). Recommendation: mandatory; otherwise an API without purging and without mail goes unnoticed.
 - **OV-B2 — Scope of the runbook.** Framework §6 (`:182`) refers to "het runbook" for the roles per environment, but it does not exist.

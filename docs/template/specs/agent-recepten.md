@@ -96,7 +96,7 @@ Below the table:
 - A subagent does not write to GitHub. Other subagents read with `SUBAGENT_GH` and `gh api` (GET), the reviewer with its
   own read list (`rails/hooks/lib/rolhek.mjs`); in the cloud the `gh pr`, `gh run` and `gh issue` forms do not work. Since rolhek-lezen/AC-21 the reviewer reads there with the `gh api` read recipes.
 - Syncing `main` fails in the sandbox if `main` changes something under `.claude/skills` or `.claude/agents` (#789); then follow
-  "Branchwissels in een sandbox" in `docs/operations/agent-doorloop.md`.
+  "Branch switches in a sandbox" in `docs/operations/agent-doorloop.md`.
 
 ### 2. `node scripts/kit/feiten.mjs recepten`
 
@@ -164,16 +164,16 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
 - Cleanup step 6 and Merging step 3: the endpoint in quotes.
 - The final step names `template.repository` instead of `onderhoud.repository` (#807), also in the cloud sentence; the sentence about
   `app:init` and the fixed upstream is dropped.
-- `AGENTS.md` (Working agreements, the rule about task-relevant facts), `docs/operations/agent-doorloop.md` ("Gewone commits,
-  pushes en PR-aanmaak in Claude Code") and `docs/ENVIRONMENT.md` ("Cloud: commit, push, PR en bewijs") refer to
+- `AGENTS.md` (Working agreements, the rule about task-relevant facts), `docs/operations/agent-doorloop.md` ("Ordinary commits,
+  pushes and PR creation in Claude Code") and `docs/ENVIRONMENT.md` ("Cloud: commit, push, PR en bewijs") refer to
   `node scripts/kit/feiten.mjs recepten`; `docs/ENVIRONMENT.md` puts the endpoint in quotes.
 
 ## Acceptance criteria
 
 - **agent-recepten/AC-1** — Given the tracked files of the template itself, when `receptRolhekViolations` runs,
-  then no message, and `receptRijen` on `docs/operations/recepten.md` gives at least the tasks "Commit", "Push", "PR openen",
-  "Log van een job", "Is de PR gemerged" and "Leerpunt indienen"; the rows "Is de PR gemerged", "Reviewopmerkingen" and
-  "Open PR's" contain `--paginate`. Test: `test/rails/check-docs-recept-rolhek.test.ts`
+  then no message, and `receptRijen` on `docs/operations/recepten.md` gives at least the tasks "Commit", "Push", "Open a PR",
+  "Log of a job", "Is the PR merged" and "File a lesson"; the rows "Is the PR merged", "Review comments" and
+  "Open PRs" contain `--paginate`. Test: `test/rails/check-docs-recept-rolhek.test.ts`
 - **agent-recepten/AC-2** — Given `.claude/skills/x/SKILL.md` (example) with the sentence "Push met `git push -u origin HEAD`." and
   `.claude/agents/y.md` (example) with a code block with the line `git push -u origin HEAD`, when `check-docs` runs, then two messages
   with key `docs:recept-rolhek:<bestand>:git push -u origin HEAD` and "weigert het rolhek: Netwerkvorm"; with
