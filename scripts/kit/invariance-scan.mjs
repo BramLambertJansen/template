@@ -136,7 +136,9 @@ function sqlRanges(text) {
 
 // --- shell --------------------------------------------------------------------------------------------------------------
 
-const HEREDOC = /^<<(-?)[ \t]*\\?(['"]?)([A-Za-z_][\w-]*)\2/;
+// A here-document opener: `<<WORD`, `<<-WORD`, `<<\WORD`, `<<'any text'` or `<<"any text"`. Any other `<<` (not `<<<`)
+// ends the scan, so a body can never pass as comments (fail closed).
+const HEREDOC = /^<<(-?)[ \t]*(?:\\?([\w-]+)|'([^'\n]*)'|"([^"\n]*)")/;
 
 /**
  * The offset after the here-document bodies that start on the line after `i` (the `\n` of the line that opened them),
@@ -160,20 +162,22 @@ function afterHeredocs(text, i, pending) {
 }
 
 /**
- * The offset after a command substitution `$(…)` whose body starts at `i`, with nested quotes, substitutions and
- * parentheses; -1 when it does not close. Its content counts as code.
+ * The offset after a `$(…)` or `${…}` group whose body starts at `start`, with nested quotes, substitutions and
+ * brackets; -1 when it does not close. Its content counts as code. A `case` inside `$(…)` ends the scan, because its
+ * patterns end in an unbalanced `)` (fail closed).
  * @param {string} text
- * @param {number} i
+ * @param {{ start: number, open: string, close: string }} group
  */
-function closeSubstitution(text, i) {
+function closeGroup(text, { start, open, close }) {
   let depth = 1;
-  for (let j = i; j < text.length; j += 1) {
+  for (let j = start; j < text.length; j += 1) {
     const c = text.charAt(j);
-    const skip = c === '(' || c === ')' ? j : shellSkip(text, j);
+    if (open === '(' && /^case\b/.test(text.slice(j, j + 5)) && !/[\w$-]/.test(text.charAt(j - 1))) return -1;
+    const skip = c === open || c === close ? j : shellSkip(text, j);
     if (skip === -1) return -1;
     if (skip !== j) j = skip - 1;
-    else if (c === '(') depth += 1;
-    else if (c === ')') depth -= 1;
+    else if (c === open) depth += 1;
+    else if (c === close) depth -= 1;
     if (depth === 0) return j + 1;
   }
   return -1;
@@ -190,7 +194,10 @@ function closeDouble(text, i) {
     const c = text.charAt(j);
     let next = j;
     if (c === '\\') next = j + 1;
-    else if (c === '$' && text.charAt(j + 1) === '(') next = closeSubstitution(text, j + 2) - 1;
+    else if (c === '$' && text.charAt(j + 1) === '(')
+      next = closeGroup(text, { start: j + 2, open: '(', close: ')' }) - 1;
+    else if (c === '$' && text.charAt(j + 1) === '{')
+      next = closeGroup(text, { start: j + 2, open: '{', close: '}' }) - 1;
     else if (c === '`') next = text.indexOf('`', j + 1);
     else if (c === '"') return j + 1;
     if (next < 0) return -1;
@@ -214,8 +221,25 @@ function shellSkip(text, i) {
   if (c !== '$') return i;
   if (next === "'") return closeQuote(text, i + 2, { close: "'", escape: true, doubled: false });
   if (next === '#') return i + 2;
-  if (next === '{') return closeQuote(text, i + 2, { close: '}', escape: true, doubled: false });
+  if (next === '{') return closeGroup(text, { start: i + 2, open: '{', close: '}' });
   return i;
+}
+
+/**
+ * The here-document opener at `i`: its delimiter and length, null when no `<<` (or a `<<<`) starts there, `stop` for a
+ * `<<` of a form the scanner does not know.
+ * @param {string} text
+ * @param {number} i
+ * @returns {{ pending: { strip: boolean, word: string }, length: number } | 'stop' | null}
+ */
+function heredocAt(text, i) {
+  if (!text.startsWith('<<', i) || text.charAt(i + 2) === '<' || text.charAt(i - 1) === '<') return null;
+  const match = HEREDOC.exec(text.slice(i));
+  if (match === null) return 'stop';
+  return {
+    pending: { strip: match[1] === '-', word: match[2] ?? match[3] ?? match[4] ?? '' },
+    length: match[0].length,
+  };
 }
 
 /** The shell comment at `i`. @param {string} text @param {number} i @param {boolean} shebang @returns {Range} */
@@ -240,13 +264,14 @@ function shellRanges(text, { shebang }) {
   let i = 0;
   while (i < text.length) {
     const c = text.charAt(i);
-    const heredoc = c === '<' ? HEREDOC.exec(text.slice(i)) : null;
+    const heredoc = heredocAt(text, i);
+    if (heredoc === 'stop') return ranges;
     if (c === '#' && wordStart(text, i)) {
       ranges.push(shellComment(text, i, shebang));
       i = ranges.at(-1)?.end ?? text.length;
-    } else if (heredoc !== null && text.charAt(i - 1) !== '<') {
-      pending.push({ strip: heredoc[1] === '-', word: heredoc[3] ?? '' });
-      i += heredoc[0].length;
+    } else if (heredoc !== null) {
+      pending.push(heredoc.pending);
+      i += heredoc.length;
     } else if (c === '\n' && pending.length > 0) {
       i = afterHeredocs(text, i, pending.splice(0));
       if (i === -1) return ranges;
@@ -353,11 +378,20 @@ function yamlRanges(text) {
 
 // --- TOML, Dockerfile, line files ---------------------------------------------------------------------------------------
 
+/** The offset after a multi-line basic string whose body starts at `i`: `\\` escapes the next character. @param {string} text @param {number} i */
+function closeTripleBasic(text, i) {
+  for (let j = i; j < text.length; j += 1) {
+    if (text.charAt(j) === '\\') j += 1;
+    else if (text.startsWith('"""', j)) return j + 3;
+  }
+  return -1;
+}
+
 /** The offset after a TOML string at `i`, `i` when none opens there, -1 when it does not close. @param {string} text @param {number} i */
 function tomlStringEnd(text, i) {
-  for (const quote of ['"""', "'''"]) {
-    if (!text.startsWith(quote, i)) continue;
-    const end = text.indexOf(quote, i + 3);
+  if (text.startsWith('"""', i)) return closeTripleBasic(text, i + 3);
+  if (text.startsWith("'''", i)) {
+    const end = text.indexOf("'''", i + 3);
     return end === -1 ? -1 : end + 3;
   }
   const c = text.charAt(i);
@@ -475,9 +509,11 @@ function jsRanges(text) {
  * @returns {{ ranges: Range[], next: number } | null}
  */
 function embedded(text, { open, tag }) {
-  const bodyStart = text.indexOf('>', open) + 1;
+  // The body starts after the quote-aware end of the opening tag: a `>` in an attribute value does not end it.
+  const bodyStart = tagEnd(text, open + 1);
+  if (bodyStart === -1) return null;
   const close = text.toLowerCase().indexOf(`</${tag}`, bodyStart);
-  if (bodyStart === 0 || close === -1) return null;
+  if (close === -1) return null;
   const body = text.slice(bodyStart, close);
   /** @type {Record<string, (body: string) => Range[]>} */
   const scanners = { script: jsRanges, style: cssRanges };

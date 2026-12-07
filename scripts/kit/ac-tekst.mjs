@@ -99,6 +99,21 @@ function isTranslation(basisBlok, nuBlok) {
   );
 }
 
+/**
+ * The base marker blocks a translated head marker may claim: every base marker whose line the head keeps unchanged is
+ * reserved first (one-to-one), so a kept Dutch marker cannot also cover a new English one.
+ * @param {{ kop: string, blok: string }[]} basisMarkeringen
+ * @param {{ kop: string, blok: string }[]} nuMarkeringen
+ */
+function vertaalbaar(basisMarkeringen, nuMarkeringen) {
+  const vrij = [...basisMarkeringen];
+  for (const { kop } of nuMarkeringen) {
+    const index = vrij.findIndex((markering) => markering.kop === kop);
+    if (index !== -1) vrij.splice(index, 1);
+  }
+  return vrij.map((markering) => markering.blok);
+}
+
 /** Alle GEWIJZIGD-koppen in de testbestanden van een boom, zodat een verhuisd testbestand niets nieuws meldt. @param {Boom} boom */
 function koppenIn(boom) {
   return new Set(
@@ -146,8 +161,9 @@ export function acTekstViolations({ basis, nu, hernoemd }) {
   /** @type {Map<string, { test: string, voor: string, ac: string }>} */
   const geraakt = new Map();
   for (const test of nu.bestanden.filter((pad) => TESTBESTAND.test(pad))) {
-    const basisBlokken = markeringen(basis.lees(hernoemd[test] ?? test) ?? '').map((markering) => markering.blok);
-    for (const { kop, blok } of markeringen(nu.lees(test) ?? '')) {
+    const nuMarkeringen = markeringen(nu.lees(test) ?? '');
+    const basisBlokken = vertaalbaar(markeringen(basis.lees(hernoemd[test] ?? test) ?? ''), nuMarkeringen);
+    for (const { kop, blok } of nuMarkeringen) {
       if (oud.has(kop) || blok.includes(VRIJSTELLING) || blok.includes(EXEMPTION)) continue;
       // Each base marker covers one translation only (one-to-one).
       const vertaald = basisBlokken.findIndex((basisBlok) => isTranslation(basisBlok, blok));

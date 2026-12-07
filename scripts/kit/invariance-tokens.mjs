@@ -34,18 +34,18 @@ const NAMED_TAGS = new Set(['param', 'arg', 'argument', 'property', 'prop', 'typ
  * @returns {{ key: string, raw: string }[]}
  */
 function directivesIn(body, raw) {
-  const reference = REFERENCE.exec(body);
-  if (reference !== null) return [{ key: reference[0].trim(), raw: raw.trim() }];
-  const match = DIRECTIVE.exec(body);
-  if (match !== null) {
-    const rules = match[1]?.startsWith('eslint') === true ? ((match[2] ?? '').split('--')[0]?.trim() ?? '') : '';
-    return [{ key: `${match[1] ?? ''}${rules === '' ? '' : ` ${rules}`}`, raw: raw.trim() }];
-  }
-  return body.split('\n').flatMap((line) => {
+  // Pragmas count on every line, also in a comment that opens with another directive (`/* prettier-ignore` …).
+  const pragmas = body.split('\n').flatMap((line) => {
     const pragma = PRAGMA.exec(line);
     const text = pragma?.[0].replace(/^\s*\*?\s*/, '').trim();
     return text === undefined ? [] : [{ key: text, raw: text }];
   });
+  const reference = REFERENCE.exec(body);
+  if (reference !== null) return [{ key: reference[0].trim(), raw: raw.trim() }];
+  const match = DIRECTIVE.exec(body);
+  if (match === null) return pragmas;
+  const rules = match[1]?.startsWith('eslint') === true ? ((match[2] ?? '').split('--')[0]?.trim() ?? '') : '';
+  return [{ key: `${match[1] ?? ''}${rules === '' ? '' : ` ${rules}`}`, raw: raw.trim() }, ...pragmas];
 }
 
 /** The balanced `{…}` or `[…]` group at the start of `text`, or ''. @param {string} text */

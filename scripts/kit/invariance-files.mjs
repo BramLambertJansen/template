@@ -44,7 +44,9 @@ function codeLines(text, ranges) {
     for (let at = start; at < end;) {
       const range = ranges[index];
       if (range !== undefined && range.end <= at) index += 1;
-      else if (range !== undefined && range.start <= at) [at, touched] = [Math.min(range.end, end), true];
+      // A comment between code keeps a token boundary: `foo/* x */bar` is two tokens, not `foobar`.
+      else if (range !== undefined && range.start <= at)
+        [at, touched, code] = [Math.min(range.end, end), true, range.end < end ? `${code} ` : code];
       else code += text.charAt(at++);
     }
     if (!(touched && code.trim() === '') && !(end === text.length && start === end))
