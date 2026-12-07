@@ -124,7 +124,7 @@ That way `gate:fast` tests an installation that wants to write outside the workt
 ## Out of scope
 
 Making project hooks and the sandbox work in a cloud session (own lesson, ADR 0072 point 6); a text analysis of
-commands beforehand (ADR 0072 Alternatieven); network in the cage.
+commands beforehand (ADR 0072 Alternatives); network in the cage.
 
 ## Test plan
 

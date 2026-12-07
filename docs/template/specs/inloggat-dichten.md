@@ -205,7 +205,7 @@ n/a — no new external service; the spec only changes the check of existing TOT
 ## Out of scope
 
 Recovery codes (own spec in ST-02, later use the same claim function), stricter TOTP check on time step (ADR 0075,
-Alternatieven), revoking a pending email change, the bearer plugin, cleaning up expired rows (ST-03).
+Alternatives), revoking a pending email change, the bearer plugin, cleaning up expired rows (ST-03).
 
 ## Test plan
 
