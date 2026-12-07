@@ -5,7 +5,7 @@ Light only for limited fixes within existing behavior; otherwise full — framew
 For other functional UI changes to existing components in the template, the mini spec with
 `scope: functionele-ui` may go together with code, tests and user documentation in one PR (ADR 0056). The mini spec shortens the
 document, not the roles: architect, tester and independent review stay as framework §8 requires them. The
-[agent procedure](operations/agent-doorloop.md#routes-en-mini-spec-adr-0046) describes scope and build evidence.
+[agent procedure](operations/agent-doorloop.md#routes-and-mini-spec-adr-0046) describes scope and build evidence.
 The existing toast API is `useToast().success/error`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
 `/login` and `/uitnodiging` and across a shell switch (spec schillen). A separate `<Toaster />` no longer exists.
 A success message disappears after five seconds of active time, even when a screen creates it from a mount effect.

@@ -65,7 +65,7 @@ the partner's test environment and the pattern of a live key.
 
 Section "Koppeling" from `docs/specs/_template.md`: per call the method, path template (the path after the base URL of the
 app ADR), timeout (without a figure from the partner the client's default, and note that), retryable, schema and
-error code. The route follows "Foutvolgorde" in [partnerstap](../../../docs/template/specs/partnerstap.md); a switched-off integration and
+error code. The route follows "Error order" in [partnerstap](../../../docs/template/specs/partnerstap.md); a switched-off integration and
 a 429 from the partner count as in [uitgaande-client](../../../docs/template/specs/uitgaande-client.md).
 
 ## 7. Building

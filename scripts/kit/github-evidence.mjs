@@ -61,6 +61,24 @@ export function parsePullRequest(raw) {
   };
 }
 
+/**
+ * The log of a GitHub Actions job as text (spec schaduwmodus/AC-22); for Actions the check-run id is the job id.
+ * @param {string} repository @param {number} jobId @returns {string}
+ */
+export function jobLog(repository, jobId) {
+  if (!Number.isSafeInteger(jobId) || jobId <= 0) throw new Error('Invalid job id');
+  const endpoint = `${repoPath(repository)}/actions/jobs/${String(jobId)}/logs`;
+  try {
+    return execFileSync('gh', ['api', endpoint], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
+    });
+  } catch {
+    throw new Error(`GitHub log is not readable: ${endpoint}`);
+  }
+}
+
 /** @param {string} repository @param {number} number */
 export function pullRequest(repository, number) {
   if (!Number.isSafeInteger(number) || number <= 0) throw new Error('Ongeldig PR-nummer');

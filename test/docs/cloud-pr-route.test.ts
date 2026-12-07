@@ -61,11 +61,12 @@ describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-
   });
 
   test('cloud-pr-route/AC-4: de doorloop noemt de MCP-tool als cloudroute voor een PR', () => {
-    // De alinea "In een cloudsessie" tot de volgende lege regel.
-    const alinea = doorloop.split('**In een cloudsessie**')[1]?.split(/\n\n/)[0] ?? '';
+    // CHANGED (english-conversion-docs/AC-16): the doc is English; the paragraph "In a cloud session" up to the next
+    // blank line, with the English key words of the PR route.
+    const alinea = doorloop.split('**In a cloud session**')[1]?.split(/\n\n/)[0] ?? '';
 
     expect(alinea).toContain(`\`${MCP_PR}\``);
-    expect(alinea).toMatch(/open de PR daar met/);
+    expect(alinea).toMatch(/open the PR there with/);
   });
 
   test('cloud-pr-route/AC-4: R-SEC-09 en R-ROL-12 noemen een PR aanmaken in de cloud naast het leerpunt-issue', () => {

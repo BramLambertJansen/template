@@ -1,40 +1,46 @@
 ---
-status: goedgekeurd # #297
+status: approved # #297
 namespace: latere-serverveldfouten
-sjabloon: mini
+template: mini
 scope: functionele-ui
 ---
 
-# Focus bij later ontvangen serverveldfouten
+# Focus on server field errors received later
 
-## Doel
+## Goal
 
-Maak het bestaande foutenoverzicht bruikbaar wanneer een serverveldfout na de clientvalidatie binnenkomt.
+Make the existing error summary usable when a server field error arrives after client validation.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Alle bestaande formuliergebruikers; geen wijziging in rechten.
+All existing form users; no change in permissions.
 
-## Routes en foutcodes
+## Routes and error codes
 
-N.v.t. — bestaande React Hook Form-veldfouten, geen nieuwe API of foutcode.
+n/a — existing React Hook Form field errors, no new API or error code.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/web/ui/form-error-summary.tsx` — behoud het bestaande overzicht met titel en veldknoppen.
+- `src/core/web/ui/form-error-summary.tsx` — keep the existing summary with its title and field buttons.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **latere-serverveldfouten/AC-1** — Een later ontvangen serverveldfout na geldige clientvalidatie focust het overzicht.
-- **latere-serverveldfouten/AC-2** — Gewone veldcorrecties en handmatige niet-serverfouten stelen de focus niet.
+- **latere-serverveldfouten/AC-1** — A server field error received later, after valid client validation, focuses the summary.
+  Test: `src/core/web/ui/form-summary-late-errors.test.tsx`
+- **latere-serverveldfouten/AC-2** — Ordinary field corrections and manual non-server errors do not steal the focus.
+  Test: `src/core/web/ui/form-summary-late-errors.test.tsx`
 
-## Hergebruik en UX
+## Reuse and UX
 
-Hergebruik FormErrorSummary, Form en Button. Titel, veldteksten en presentatie blijven door de bestaande caller bepaald.
-Een nieuwe verzendpoging of nieuwe serverfouten geven de bestaande uitgestelde focus, na de veldfocus van RHF.
-Correcties tijdens invoer krijgen geen nieuwe automatische overzichtsfocus.
-De bestaande formulier- en focustests blijven clientfouten bij verzenden en serverfouten tijdens de normale cyclus bewaken.
+Reuse FormErrorSummary, Form and Button. Title, field texts and presentation stay determined by the existing caller.
+A new submit attempt or new server errors give the existing deferred focus, after RHF's field focus.
+Corrections during input get no new automatic summary focus.
+The existing form and focus tests keep guarding client errors on submit and server errors during the normal cycle.
 
-## Open vragen
+## Data changes (with grants)
 
-Geen — dit herstelt het toegankelijkheidscontract uit de goedgekeurde hardeningopdracht. De eigenaar beoordeelt de merge.
+n/a — no table and no migration; only the existing error summary in the UI changes.
+
+## Open questions
+
+None — this restores the accessibility contract from the approved hardening assignment. The owner assesses the merge.

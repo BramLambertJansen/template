@@ -1,58 +1,58 @@
-# Achtergrondtaken: werking en herstel
+# Background jobs: operation and recovery
 
-Runbook bij ADR 0050 en de spec [achtergrondtaken](../template/specs/achtergrondtaken.md). De runner draait in het API-proces
-(`startJobs`, `src/core/api/jobs/`); elke batch is één transactie met een advisory lock (`JOB_LOCK_NAMESPACE`, taaknummer),
-dus met meer instanties draait een batch van een taak er hooguit één tegelijk. Core-taken (`CORE_JOB_KEYS`,
-`src/core/api/jobs/lock.ts`): `core.purge_auth` (nummer 1, `purgeExpired()` als `auth_service`) en `core.purge` (nummer 2,
-`app.purge_expired` als `app_jobs`), elke minuut (`JOBS_INTERVAL_SECONDS`), de eerste ronde direct na de start; en
-`core.mail` (nummer 3, de mail-outbox als `app_jobs`, elke 5 s (`MAIL_JOBS_INTERVAL_SECONDS`); runbook [mail-outbox](mail-outbox.md)). Taken van de app
-hebben een nummer vanaf 100 en heten bij voorkeur `app.<naam>`; hoe je er een toevoegt staat in het gouden pad,
+Runbook for ADR 0050 and the spec [achtergrondtaken](../template/specs/achtergrondtaken.md). The runner runs in the API process
+(`startJobs`, `src/core/api/jobs/`); each batch is one transaction with an advisory lock (`JOB_LOCK_NAMESPACE`, job number),
+so with more instances at most one batch of a job runs at a time. Core jobs (`CORE_JOB_KEYS`,
+`src/core/api/jobs/lock.ts`): `core.purge_auth` (number 1, `purgeExpired()` as `auth_service`) and `core.purge` (number 2,
+`app.purge_expired` as `app_jobs`), every minute (`JOBS_INTERVAL_SECONDS`), the first round right after the start; and
+`core.mail` (number 3, the mail outbox as `app_jobs`, every 5 s (`MAIL_JOBS_INTERVAL_SECONDS`); runbook [mail-outbox](mail-outbox.md)). Jobs of the app
+have a number from 100 up and are preferably named `app.<naam>`; how to add one is in the golden path,
 "Adding a background job" (`docs/gouden-pad.md`).
 
-Taken van de app (nummers vanaf 100) geeft `src/api/server.ts` als `jobs` aan `runServer`: een lijst, of een functie die
-`{ files }` krijgt (de `FileService` van `composeFiles`, dezelfde als `buildApp`; `src/core/api/server/compose.ts`,
-`ServerConfig.jobs`). De template registreert `files.delete-blobs` (nummer 100, `src/api/jobs/files.ts`) alleen als
-`files.available`: hij claimt per batch hooguit `FILE_DELETION_BATCH` sleutels uit `app.file_deletions` die minstens
-`FILE_LIMITS.uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS` in de wachtrij staan (`app.claim_file_deletions`; de som uit
-`deletionMinAgeSeconds`, bij opstart hooguit `MAX_FILE_URL_TTL_SECONDS`, files/AC-32), verwijdert de objecten buiten de transactie
-en rondt elke geslaagde delete af met `app.finish_file_deletion` (`db/migrations/20261202120000_file_deletion_jobs.sql`).
+`src/api/server.ts` passes the app's jobs (numbers from 100 up) as `jobs` to `runServer`: a list, or a function that
+receives `{ files }` (the `FileService` of `composeFiles`, the same as `buildApp`; `src/core/api/server/compose.ts`,
+`ServerConfig.jobs`). The template registers `files.delete-blobs` (number 100, `src/api/jobs/files.ts`) only if
+`files.available`: per batch it claims at most `FILE_DELETION_BATCH` keys from `app.file_deletions` that have been in the queue for at least
+`FILE_LIMITS.uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS` (`app.claim_file_deletions`; the sum from
+`deletionMinAgeSeconds`, at startup at most `MAX_FILE_URL_TTL_SECONDS`, files/AC-32), deletes the objects outside the transaction
+and finishes each successful delete with `app.finish_file_deletion` (`db/migrations/20261202120000_file_deletion_jobs.sql`).
 
-## Wat de log laat zien
+## What the log shows
 
-Bij een geslaagde ronde logt de runner zelf niets. Taken kunnen eigen gebeurtenissen loggen. Bij een mislukte ronde
-probeert de runner één JSON-regel op stdout te schrijven:
-`{"time":"…","job":"core.purge","outcome":"error","durationMs":12,"errorClass":"DatabaseError:57014"}`. `errorClass` is de
-klasse van de fout en bij een databasefout de SQLSTATE. Foutmeldingen, SQL en adressen ontbreken. De runner vangt
-logfouten van de runner en de taken af en wacht niet op de logschrijver (`src/core/api/jobs/runner.ts:44`).
+On a successful round the runner itself logs nothing. Jobs may log their own events. On a failed round
+the runner tries to write one JSON line to stdout:
+`{"time":"…","job":"core.purge","outcome":"error","durationMs":12,"errorClass":"DatabaseError:57014"}`. `errorClass` is the
+class of the error and, for a database error, the SQLSTATE. Error messages, SQL and addresses are left out. The runner catches
+log errors of the runner and the jobs and does not wait for the log writer (`src/core/api/jobs/runner.ts:44`).
 
-| `errorClass` | Betekenis | Herstel |
+| `errorClass` | Meaning | Recovery |
 |---|---|---|
-| `DatabaseError:28P01` of een verbindingsfout | `app_jobs` (of `auth_service` voor `core.purge_auth`) kan niet inloggen | wachtwoord en `JOBS_DATABASE_URL` vergelijken (`docs/operations/rollen.md`, "Een geheim roteren") |
-| `DatabaseError:57014` | een batch liep langer dan `statement_timeout` (5 s) | rolt terug; de volgende ronde probeert opnieuw. Blijft het: tabel meten, index overwegen (spec OV-D2) |
-| `DatabaseError:42501` | rechten ontbreken (bijv. `execute` op een `job`-functie) | migraties gedraaid? `pnpm test:db` lokaal: functiecatalogus en invarianten |
-| `DatabaseError:22023` | `app.purge_expired` weigert de tabel (geen of verkeerde rij in `app.retention`) | rij in de bewaarcatalogus herstellen met een migratie |
-| `AppError` bij `files.delete-blobs` | een delete bij de opslag faalde (`STORAGE_UNAVAILABLE`) | de rij blijft; na de lease (`FILE_DELETION_CLAIM_SECONDS`, 10 min) volgt een nieuwe poging. `attempts` in `app.file_deletions` telt de pogingen; blijft hij stijgen: bereikbaarheid en rechten van de bucket controleren |
-| `DatabaseError:42883` | een functie bestaat niet (migraties niet gedraaid) | migreren |
+| `DatabaseError:28P01` or a connection error | `app_jobs` (or `auth_service` for `core.purge_auth`) cannot log in | compare the password and `JOBS_DATABASE_URL` (`docs/operations/rollen.md`, "Rotating a secret") |
+| `DatabaseError:57014` | a batch ran longer than `statement_timeout` (5 s) | rolls back; the next round tries again. If it persists: measure the table, consider an index (spec OV-D2) |
+| `DatabaseError:42501` | privileges are missing (e.g. `execute` on a `job` function) | migrations run? `pnpm test:db` locally: function catalogue and invariants |
+| `DatabaseError:22023` | `app.purge_expired` refuses the table (no or wrong row in `app.retention`) | repair the row in the retention list with a migration |
+| `AppError` at `files.delete-blobs` | a delete at the storage failed (`STORAGE_UNAVAILABLE`) | the row stays; after the lease (`FILE_DELETION_CLAIM_SECONDS`, 10 min) a new attempt follows. `attempts` in `app.file_deletions` counts the attempts; if it keeps rising: check the reachability and permissions of the bucket |
+| `DatabaseError:42883` | a function does not exist (migrations not run) | migrate |
 
-## Herstel per situatie
+## Recovery per situation
 
-- **Proces stopt of crasht midden in een batch.** De transactie rolt terug en de lock vervalt met de verbinding. De volgende
-  ronde (op deze of een andere instantie) doet de batch opnieuw; opruimen is idempotent. Niets te doen.
-- **SIGTERM tijdens een batch.** De runner stopt tegelijk met de drain van lopende requests: hij start geen nieuwe ronde of
-  batch en wacht op de lopende. Daarna sluiten de pools. Alles samen valt binnen één `SHUTDOWN_TIMEOUT_MS`
-  (`src/core/api/http/serve.ts`, `stopOnce`); hangt de batch tot de deadline, dan sluiten de pools toch, faalt het stoppen
-  met `bronnen niet gesloten binnen <n> ms` en rolt de batch terug als het proces eindigt (zie hierboven).
-- **De server start niet: opstartcontrole faalt.** De server verbindt vóór het starten één keer als `app_jobs` (ADR 0049
-  punt 3). Controleer of de rol bestaat, `connect` heeft en of `JOBS_DATABASE_URL` de gegevens van `app_jobs` heeft (niet van
-  een andere rol). Readiness (`GET /api/ready`) hangt hier niet van af. Faalt deze controle of het openen van de luisterpoort,
-  dan probeert de server zowel de reguliere databasepools als de auth-pool te sluiten. Een fout bij het sluiten verschijnt
-  apart in de log. Het proces geeft de eerdere opstartfout door.
-- **Eén tabel faalt in `core.purge`.** De andere tabellen worden in dezelfde ronde nog opgeruimd; daarna logt de runner de
-  eerste fout. Herstel volgens de tabel hierboven.
-- **Opruimen loopt achter** (meer dan `MAX_PURGE_BATCHES_PER_ROUND` × `MAX_PURGE_BATCH` verlopen rijen per tabel). Elke ronde
-  ruimt hooguit 100 × 1000 rijen per tabel op; de rest volgt vanzelf in de volgende rondes.
-- **Een lock blijft bezet.** Een advisory lock in transactievorm leeft alleen zolang de transactie: zoek in `pg_locks`
-  (`locktype = 'advisory'`, `classid = 1785684595`) de backend en beëindig die alleen als die echt hangt
-  (`pg_terminate_backend`); de taak gaat in de volgende ronde verder.
-- **Host die naar nul schaalt.** De runner draait dan niet. Een adapter in `deploy/<host>/` roept op de cron van de host
-  `runJobsOnce()` aan (ADR 0050 punt 7, buiten de template).
+- **The process stops or crashes in the middle of a batch.** The transaction rolls back and the lock is released with the connection. The next
+  round (on this or another instance) does the batch again; purging is idempotent. Nothing to do.
+- **SIGTERM during a batch.** The runner stops together with the drain of running requests: it starts no new round or
+  batch and waits for the running one. Then the pools close. All of it falls within one `SHUTDOWN_TIMEOUT_MS`
+  (`src/core/api/http/serve.ts`, `stopOnce`); if the batch hangs until the deadline, the pools close anyway, stopping fails
+  with `bronnen niet gesloten binnen <n> ms` and the batch rolls back when the process ends (see above).
+- **The server does not start: the startup check fails.** Before starting, the server connects once as `app_jobs` (ADR 0049
+  point 3). Check that the role exists, has `connect` and that `JOBS_DATABASE_URL` holds the credentials of `app_jobs` (not of
+  another role). Readiness (`GET /api/ready`) does not depend on this. If this check or opening the listening port fails,
+  the server tries to close both the regular database pools and the auth pool. An error while closing appears
+  separately in the log. The process passes on the earlier startup error.
+- **One table fails in `core.purge`.** The other tables are still purged in the same round; then the runner logs the
+  first error. Recover according to the table above.
+- **Purging falls behind** (more than `MAX_PURGE_BATCHES_PER_ROUND` × `MAX_PURGE_BATCH` expired rows per table). Each round
+  purges at most 100 × 1000 rows per table; the rest follows by itself in the next rounds.
+- **A lock stays held.** A transaction-level advisory lock lives only as long as the transaction: find the backend in `pg_locks`
+  (`locktype = 'advisory'`, `classid = 1785684595`) and terminate it only if it really hangs
+  (`pg_terminate_backend`); the job continues in the next round.
+- **A host that scales to zero.** The runner does not run then. An adapter in `deploy/<host>/` calls
+  `runJobsOnce()` on the host's cron (ADR 0050 point 7, outside the template).

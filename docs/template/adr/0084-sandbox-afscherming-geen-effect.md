@@ -1,51 +1,52 @@
-# 0084 — Afscherming door de sandbox telt niet als effect
+# 0084 — Shielding by the sandbox does not count as an effect
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-12 (#705): alleen de plaatshouders voor `pr:verify` blijven; de afscherming voor de effecttoets vervalt (ADR 0091 punt 2)
-Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
-Herzien: 2026-11-20: Alternatieven, `pr:verify` staat nu wel in `sandbox.excludedCommands`, besloten in
+Revised: 2026-11-12 (#705): alleen de plaatshouders voor `pr:verify` blijven; de afscherming voor de effecttoets vervalt (ADR 0091 punt 2)
+Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-11-20: Alternatieven, `pr:verify` staat nu wel in `sandbox.excludedCommands`, besloten in
 [0061](0061-claude-sandbox-werkstraat.md) punt 5 voor de cloud; het restrisico staat daar (spec cloud-pr-route)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0083](0083-bewaking-met-minder-wrijving.md) punt 2. Drempel: A3
-(een vangnet wordt smaller) en A4. Aanleiding: leerpunt #567 en meting #591 (6 november 2026), eerder #582. Uitwerking:
+Changes [0083](0083-bewaking-met-minder-wrijving.md) point 2. Threshold: A3
+(a safety net becomes narrower) and A4. Trigger: lesson #567 and measurement #591 (6 November 2026), earlier #582. Worked out in:
 [spec sandbox-plaatshouders](../specs/sandbox-plaatshouders.md).
 
 ## Context
 
-De sandbox legt op afgeschermde paden een plaatshouder neer. Gemeten op 6 november 2026 (Claude Code 2.1.318) zijn dat twee
-vormen: een alleen-lezen koppeling van `/dev/null`, een tekenapparaat 1,3 van `nobody` (leesweigering, zoals `.env`; ook voor
-schrijfpaden zoals `.bashrc`), en een leeg gewoon bestand dat Claude Code op de host aanmaakt voor een schrijfgeweigerd pad dat
-niet bestond (`.bashrc`, `.mcp.json`, `.claude/commands`). De werkmapcontrole van `pr:verify` weigerde op die plaatshouders.
+The sandbox puts a placeholder on shielded paths. Measured on 6 November 2026 (Claude Code 2.1.318) these take two
+forms: a read-only bind mount of `/dev/null`, a character device 1,3 owned by `nobody` (read refusal, as for `.env`; also for
+write paths such as `.bashrc`), and an empty regular file that Claude Code creates on the host for a write-refused path that
+did not exist (`.bashrc`, `.mcp.json`, `.claude/commands`). The worktree check of `pr:verify` refused on those placeholders.
 
-## Besluit
+## Decision
 
-1. *(vervallen, zie 0091)*
-2. **Plaatshouders op een vaste lijst tellen niet.** Voor een ongetrackt pad op de vaste lijst plaatshouders van Claude Code
-   (`rails/hooks/lib/sandbox-plaatshouders.mjs`) gelden leeg zonder uitvoerbit en tekenapparaat 1,3 als afwezig in de
-   werkmapcontrole van `pr:verify`. Inhoud, een uitvoerbit of een pad buiten de lijst telt als wijziging. Een nieuwe
-   plaatshouder in een nieuwe versie geeft een valse melding en een leerpunt; de lijst groeit alleen met eigenaarakkoord.
-3. **Bij twijfel telt het pad.** Een getrackt pad of een herkenning die een fout geeft, valt dicht.
-4. *(vervallen, zie 0091)*
-5. **Alleen `pr:verify` van de hoofdsessie telt als bewijs** bij oplevering.
+1. *(withdrawn, see 0091)*
+2. **Placeholders on a fixed list do not count.** For an untracked path on the fixed list of Claude Code placeholders
+   (`rails/hooks/lib/sandbox-plaatshouders.mjs`), empty without an execute bit and character device 1,3 count as absent in the
+   worktree check of `pr:verify`. Content, an execute bit or a path outside the list counts as a change. A new
+   placeholder in a new version gives a false report and a lesson; the list grows only with owner approval.
+3. **When in doubt, the path counts.** A tracked path or a detection that raises an error fails closed.
+4. *(withdrawn, see 0091)*
+5. **Only `pr:verify` of the main session counts as evidence** when shipping.
 
-## Restrisico, aanvaard
+## Residual risk, accepted
 
-`pr:verify` ziet geen wijziging aan een pad op de lijst die de vorm van een plaatshouder heeft (een tekenapparaat 1,3 of een
-leeg bestand zonder uitvoerbit). In de sandbox kan zo'n pad niet geschreven worden; CI, de ruleset en de eigenaarmerge blijven de grens.
+`pr:verify` does not see a change to a path on the list that has the shape of a placeholder (a character device 1,3 or an
+empty file without an execute bit). In the sandbox such a path cannot be written; CI, the ruleset and the owner merge remain the boundary.
 
-## Alternatieven
+## Alternatives
 
-- **`pr:verify` in `sandbox.excludedCommands`.** Het draait dan code uit de werkmap (`scripts/`, `rails/`) buiten de sandbox;
-  wat een subagent daar wijzigt, draait de hoofdsessie zonder grens (0082 punt 4). Later toch gekozen, omdat `gh` in een
-  cloudsessie binnen de sandbox de token-proxy niet bereikt; het restrisico is aanvaard in
-  [0061](0061-claude-sandbox-werkstraat.md) punt 5. Deze ADR (de plaatshouders) blijft gelden.
-- **De lijsten uit `.claude/settings.json`.** De schrijfplaatshouders zijn ingebouwd in Claude Code en staan daar niet.
-- **Eigenaar `nobody` en een mtime van vóór de sessie als kenmerk.** Hangt af van de uid-mapping en de versie; het lege
-  bestand heeft juist een verse mtime.
-- **`werkmapNegeer` uitbreiden.** Alleen voor `.claude/`, en het verbergt ook echte wijzigingen.
+- **`pr:verify` in `sandbox.excludedCommands`.** It then runs code from the worktree (`scripts/`, `rails/`) outside the sandbox;
+  what a subagent changes there, the main session runs without a boundary (0082 point 4). Chosen later after all, because `gh` in a
+  cloud session inside the sandbox does not reach the token proxy; the residual risk is accepted in
+  [0061](0061-claude-sandbox-werkstraat.md) point 5. This ADR (the placeholders) remains in force.
+- **The lists from `.claude/settings.json`.** The write placeholders are built into Claude Code and are not listed there.
+- **Owner `nobody` and an mtime from before the session as a marker.** Depends on the uid mapping and the version; the empty
+  file in fact has a fresh mtime.
+- **Extending `werkmapNegeer`.** Only for `.claude/`, and it also hides real changes.
 
-## Gevolgen
+## Consequences
 
-- `docs/operations/agent-doorloop.md` beschrijft de werkmapcontrole met de plaatshouders.
+- `docs/operations/agent-doorloop.md` describes the worktree check with the placeholders.

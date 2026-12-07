@@ -1,235 +1,239 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: ui-weergave-basis
-sjabloon: mini
+template: mini
 scope: functionele-ui
 ---
 
-# Avatar, Image en StatTile
+# Avatar, Image and StatTile
 
-## Doel
+## Goal
 
-Geef elke nieuwe app drie weergave-basiscomponenten in de kit: een Avatar (foto of initialen), een losse Image met vaste
-beeldverhouding en fout-fallback, en een StatTile (KPI-tegel) voor dashboards, met voorbeelden op `/design-system`.
+Give every new app three basic display components in the kit: an Avatar (photo or initials), a standalone Image with a fixed
+aspect ratio and an error fallback, and a StatTile (KPI tile) for dashboards, with examples on `/design-system`.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen nieuwe rollen of rechten. De componenten kennen geen accounts of sessie; de app geeft naam, bron, tekst en link als
-props. De voorbeelden staan op de bestaande route `/design-system` achter de bestaande guard `design-system:read`, met
-alleen lokale voorbeelddata (R-WEB-08).
+No new roles or rights. The components know no accounts or session; the app passes name, source, text and link as
+props. The examples are on the existing route `/design-system` behind the existing guard `design-system:read`, with
+only local example data (R-WEB-08).
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 
-N.v.t. — uitsluitend UI-componenten in de kit; geen route, API, contract, permissie of foutcode.
+n/a — exclusively UI components in the kit; no route, API, contract, permission or error code.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/web/ui/gallery.tsx` — de afbeeldingsfout via state met de mislukte `src` (nieuwe `src` probeert opnieuw, geen
-  retryloop), `loading="lazy"`, `object-cover`, `rounded-lg` en de fallback `<p role="status">` met aangeleverde tekst.
-- `src/core/web/ui/topbar.tsx` — de initialen-functie `initials()` en de ronde vorm met `bg-secondary`/`text-secondary-foreground`.
-- `src/core/web/ui/status-badge.tsx` — één CVA-recept met eindige stringvarianten en `cn()` voor `className`.
-- `src/core/web/ui/breadcrumbs.tsx` — een interne link via `NavLink` met `aria-current={undefined}` en lucide-icoon met `aria-hidden`.
-- `src/core/web/ui/description-list.tsx` — `assert()` op ongeldige invoer in plaats van stil leeg renderen.
-- `src/web/features/design-system/data-display-examples.tsx` — catalogusvoorbeelden in een `Section` met `id`, `description` en `framed`.
+- `src/core/web/ui/gallery.tsx` — the image error via state with the failed `src` (a new `src` tries again, no
+  retry loop), `loading="lazy"`, `object-cover`, `rounded-lg` and the fallback `<p role="status">` with supplied text.
+- `src/core/web/ui/topbar.tsx` — the initials function `initials()` and the round shape with `bg-secondary`/`text-secondary-foreground`.
+- `src/core/web/ui/status-badge.tsx` — one CVA recipe with finite string variants and `cn()` for `className`.
+- `src/core/web/ui/breadcrumbs.tsx` — an internal link via `NavLink` with `aria-current={undefined}` and a lucide icon with `aria-hidden`.
+- `src/core/web/ui/description-list.tsx` — `assert()` on invalid input instead of silently rendering empty.
+- `src/web/features/design-system/data-display-examples.tsx` — catalogue examples in a `Section` with `id`, `description` and `framed`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Randgevallen zijn ook criteria. Alle componenten komen uit de app-barrel `src/web/ui/index.ts`.
+Edge cases are criteria too. All components come from the app barrel `src/web/ui/index.ts`.
 
 **Avatar**
 
-- **ui-weergave-basis/AC-1** — Gegeven `<Avatar name="Anna de Vries" />` zonder `src`, dan staat er één element met
-  `role="img"` en toegankelijke naam "Anna de Vries", met zichtbare tekst "AV" die zelf `aria-hidden="true"` is; er is
-  geen `<img>` in de DOM. Een lege `src` (`""`) gedraagt zich gelijk aan geen `src`. Toets: `src/core/web/ui/avatar.test.tsx`
-- **ui-weergave-basis/AC-2** — Gegeven `src="/a.svg"` en `name="Anna de Vries"`, dan rendert een `<img>` met
-  `src="/a.svg"` en `alt="Anna de Vries"`, zonder initialen in de DOM. Na een `error`-event op de `<img>` verdwijnt de
-  `<img>` en verschijnt de initialen-fallback uit AC-1; na een rerender met `src="/b.svg"` staat er weer een `<img>` met
-  de nieuwe bron. Na een `error` rendert geen nieuwe `<img>` zolang `src` gelijk blijft (rerender met dezelfde `src`
-  toont de initialen; geen retryloop). Toets: `src/core/web/ui/avatar.test.tsx`
-- **ui-weergave-basis/AC-3** — Gegeven `decorative`, dan heeft de Avatar geen toegankelijke naam: met afbeelding
-  `alt=""`, zonder afbeelding of na een fout heeft de wortel `aria-hidden="true"` en geen `role="img"`. Toets: `src/core/web/ui/avatar.test.tsx`
-- **ui-weergave-basis/AC-4** — `size` is `sm`, `md` (standaard) of `lg` en geeft respectievelijk `size-6`, `size-9` en
-  `size-12`; elke maat is rond (`rounded-full`). Initialen volgen `initials()`: "  ada   van   dijk " geeft "AD",
-  "Élodie" geeft "É". Een lege naam `""` en een naam van alleen spaties `"   "` falen zonder `decorative` allebei met een
-  assertion; met `decorative` tonen ze allebei "?". Toets: `src/core/web/ui/avatar.test.tsx`
-- **ui-weergave-basis/AC-5** — `initials()` woont in `src/core/web/ui/avatar.tsx` en `topbar.tsx` her-exporteert hem:
-  het bestaande `src/core/web/ui/topbar-initials.test.ts` blijft ongewijzigd groen, en de profielknop van Topbar rendert
-  dezelfde DOM als vóór deze wijziging (bestaande `app-shell.test.tsx` en `e2e/shell.spec.ts` ongewijzigd groen). Toets: `src/core/web/ui/avatar.test.tsx`
+- **ui-weergave-basis/AC-1** — Given `<Avatar name="Anna de Vries" />` without `src`, then there is one element with
+  `role="img"` and accessible name "Anna de Vries", with visible text "AV" that is itself `aria-hidden="true"`; there is
+  no `<img>` in the DOM. An empty `src` (`""`) behaves the same as no `src`. Test: `src/core/web/ui/avatar.test.tsx`
+- **ui-weergave-basis/AC-2** — Given `src="/a.svg"` and `name="Anna de Vries"`, then an `<img>` renders with
+  `src="/a.svg"` and `alt="Anna de Vries"`, without initials in the DOM. After an `error` event on the `<img>` the
+  `<img>` disappears and the initials fallback from AC-1 appears; after a rerender with `src="/b.svg"` there is again an `<img>` with
+  the new source. After an `error` no new `<img>` renders as long as `src` stays the same (a rerender with the same `src`
+  shows the initials; no retry loop). Test: `src/core/web/ui/avatar.test.tsx`
+- **ui-weergave-basis/AC-3** — Given `decorative`, then the Avatar has no accessible name: with an image
+  `alt=""`, without an image or after an error the root has `aria-hidden="true"` and no `role="img"`. Test: `src/core/web/ui/avatar.test.tsx`
+- **ui-weergave-basis/AC-4** — `size` is `sm`, `md` (default) or `lg` and gives `size-6`, `size-9` and
+  `size-12` respectively; every size is round (`rounded-full`). Initials follow `initials()`: "  ada   van   dijk " gives "AD",
+  "Élodie" gives "É". An empty name `""` and a name of only spaces `"   "` both fail with an
+  assertion without `decorative`; with `decorative` they both show "?". Test: `src/core/web/ui/avatar.test.tsx`
+- **ui-weergave-basis/AC-5** — `initials()` lives in `src/core/web/ui/avatar.tsx` and `topbar.tsx` re-exports it:
+  the existing `src/core/web/ui/topbar-initials.test.ts` stays unchanged and green, and the profile button of Topbar renders
+  the same DOM as before this change (existing `app-shell.test.tsx` and `e2e/shell.spec.ts` unchanged and green). Test: `src/core/web/ui/avatar.test.tsx`
 
 **Image**
 
-- **ui-weergave-basis/AC-6** — Gegeven `<Image src="/a.svg" alt="Groene bergen" unavailableText="Afbeelding niet beschikbaar." />`,
-  dan rendert één `<img>` met `alt="Groene bergen"`, `loading="lazy"`, `w-full`, `object-cover` en `aspect-video`
-  (standaardverhouding). Toets: `src/core/web/ui/image.test.tsx`
-- **ui-weergave-basis/AC-7** — `ratio="square"` geeft `aspect-square`, `ratio="video"` `aspect-video` en
-  `ratio="portrait"` `aspect-3/4`; de fallback krijgt dezelfde aspect-klasse als de `<img>`, zodat de ruimte bij een
-  fout niet verspringt. Toets: `src/core/web/ui/image.test.tsx`
-- **ui-weergave-basis/AC-8** — Na een `error`-event toont Image `<p role="status">` met de tekst "Afbeelding niet beschikbaar."
-  (de aangeleverde `unavailableText`) en geen `<img>`; een rerender met een andere `src` toont weer een `<img>`. Een lege
-  `src` toont direct de fallback zonder `<img>`. Toets: `src/core/web/ui/image.test.tsx`
-- **ui-weergave-basis/AC-9** — Een lege of alleen-spaties `alt` zonder `decorative` faalt met een assertion; `decorative`
-  met een niet-lege `alt` faalt ook. Met `decorative` en `alt=""` rendert `<img alt="">`; de fallback heeft dan
-  `aria-hidden="true"` en geen `role="status"`. Deze controle is alleen runtime (assertion); het type dwingt haar niet af,
-  omdat `''` gewoon een `string` is. Toets: `src/core/web/ui/image.test.tsx`
-- **ui-weergave-basis/AC-10** — `src/core/web/ui/gallery.tsx` en `src/core/web/ui/gallery.test.tsx` blijven ongewijzigd;
-  Gallery gedraagt zich als voorheen (bestaande Gallery-tests en `e2e/ui-data-display.spec.ts` ongewijzigd groen). Toets: `src/core/web/ui/image.test.tsx`
+- **ui-weergave-basis/AC-6** — Given `<Image src="/a.svg" alt="Groene bergen" unavailableText="Afbeelding niet beschikbaar." />`,
+  then one `<img>` renders with `alt="Groene bergen"`, `loading="lazy"`, `w-full`, `object-cover` and `aspect-video`
+  (default ratio). Test: `src/core/web/ui/image.test.tsx`
+- **ui-weergave-basis/AC-7** — `ratio="square"` gives `aspect-square`, `ratio="video"` `aspect-video` and
+  `ratio="portrait"` `aspect-3/4`; the fallback gets the same aspect class as the `<img>`, so that the space does not
+  jump on an error. Test: `src/core/web/ui/image.test.tsx`
+- **ui-weergave-basis/AC-8** — After an `error` event Image shows `<p role="status">` with the text "Afbeelding niet beschikbaar."
+  (the supplied `unavailableText`) and no `<img>`; a rerender with another `src` shows an `<img>` again. An empty
+  `src` shows the fallback directly without an `<img>`. Test: `src/core/web/ui/image.test.tsx`
+- **ui-weergave-basis/AC-9** — An empty or spaces-only `alt` without `decorative` fails with an assertion; `decorative`
+  with a non-empty `alt` fails too. With `decorative` and `alt=""` `<img alt="">` renders; the fallback then has
+  `aria-hidden="true"` and no `role="status"`. This check is runtime only (assertion); the type does not enforce it,
+  because `''` is just a `string`. Test: `src/core/web/ui/image.test.tsx`
+- **ui-weergave-basis/AC-10** — `src/core/web/ui/gallery.tsx` and `src/core/web/ui/gallery.test.tsx` stay unchanged;
+  Gallery behaves as before (existing Gallery tests and `e2e/ui-data-display.spec.ts` unchanged and green). Test: `src/core/web/ui/image.test.tsx`
 
 **StatTile**
 
-- **ui-weergave-basis/AC-11** — Gegeven `<StatTile label="Actieve accounts" value="1.234" />`, dan is er een `role="group"`
-  met toegankelijke naam "Actieve accounts" (via `aria-labelledby` naar het zichtbare label), met daarin de zichtbare
-  tekst "Actieve accounts" vóór "1.234" in de DOM-volgorde; zonder `description`, `trend` of `link` rendert geen leeg
-  element ervoor. Toets: `src/core/web/ui/stat-tile.test.tsx`
-- **ui-weergave-basis/AC-12** — Met `trend={{ direction: 'up', label: '12% meer dan vorige maand' }}` staat de tekst
-  "12% meer dan vorige maand" zichtbaar met een icoon met `aria-hidden="true"`: `up` een pijl omhoog, `down` een pijl
-  omlaag, `flat` een liggend streepje (drie verschillende iconen). De trendtekst heeft voor alle drie richtingen dezelfde
-  kleurklasse (`text-muted-foreground`); de richting wordt dus nooit alleen met kleur overgebracht. Toets: `src/core/web/ui/stat-tile.test.tsx`
-- **ui-weergave-basis/AC-13** — Met `description="Taken zonder eigenaar tellen niet mee."` staat die tekst zichtbaar na de waarde. Toets: `src/core/web/ui/stat-tile.test.tsx`
-- **ui-weergave-basis/AC-14** — Met `link={{ href: '/admin/accounts', label: 'Bekijk accounts' }}` is er precies één link
-  met naam "Bekijk accounts" en `href="/admin/accounts"`, zonder `aria-current`; een gewone klik navigeert via de router
-  (NavLink), en de tegel zelf is geen link of knop. De link heeft de klassen `text-card-foreground`, `underline`,
-  `underline-offset-4`, `hover:bg-transparent`, `hover:text-card-foreground`, `aria-[current=page]:bg-transparent` en
-  `aria-[current=page]:text-card-foreground`, en na `cn()` blijft geen enkele klasse met `sidebar` over, ook niet met een
-  variantprefix (`hover:`, `aria-[current=page]:`), ook als de huidige route `/admin/accounts` is. Toets: `src/core/web/ui/stat-tile.test.tsx`
-- **ui-weergave-basis/AC-15** — Een lege of alleen-spaties `label`, `value`, `trend.label` of `link.label`, of een lege of
-  alleen-spaties `link.href`, faalt met een assertion. Een waarde van 40 tekens zonder spatie breekt af binnen de tegel (`break-words`,
-  `min-w-0` op de waarde). Dat de tegel geen horizontale overflow geeft op 375 px, toetst de e2e (AC-18). Toets: `src/core/web/ui/stat-tile.test.tsx`
+- **ui-weergave-basis/AC-11** — Given `<StatTile label="Actieve accounts" value="1.234" />`, then there is a `role="group"`
+  with accessible name "Actieve accounts" (via `aria-labelledby` to the visible label), containing the visible
+  text "Actieve accounts" before "1.234" in DOM order; without `description`, `trend` or `link` no empty
+  element renders for them. Test: `src/core/web/ui/stat-tile.test.tsx`
+- **ui-weergave-basis/AC-12** — With `trend={{ direction: 'up', label: '12% meer dan vorige maand' }}` the text
+  "12% meer dan vorige maand" is visible with an icon with `aria-hidden="true"`: `up` an arrow up, `down` an arrow
+  down, `flat` a horizontal dash (three different icons). The trend text has the same color class for all three directions
+  (`text-muted-foreground`); so the direction is never conveyed by color alone. Test: `src/core/web/ui/stat-tile.test.tsx`
+- **ui-weergave-basis/AC-13** — With `description="Taken zonder eigenaar tellen niet mee."` that text is visible after the value. Test: `src/core/web/ui/stat-tile.test.tsx`
+- **ui-weergave-basis/AC-14** — With `link={{ href: '/admin/accounts', label: 'Bekijk accounts' }}` there is exactly one link
+  with name "Bekijk accounts" and `href="/admin/accounts"`, without `aria-current`; an ordinary click navigates via the router
+  (NavLink), and the tile itself is not a link or button. The link has the classes `text-card-foreground`, `underline`,
+  `underline-offset-4`, `hover:bg-transparent`, `hover:text-card-foreground`, `aria-[current=page]:bg-transparent` and
+  `aria-[current=page]:text-card-foreground`, and after `cn()` not a single class with `sidebar` remains, not even with a
+  variant prefix (`hover:`, `aria-[current=page]:`), also when the current route is `/admin/accounts`. Test: `src/core/web/ui/stat-tile.test.tsx`
+- **ui-weergave-basis/AC-15** — An empty or spaces-only `label`, `value`, `trend.label` or `link.label`, or an empty or
+  spaces-only `link.href`, fails with an assertion. A value of 40 characters without a space breaks within the tile (`break-words`,
+  `min-w-0` on the value). That the tile gives no horizontal overflow at 375 px is tested by the e2e (AC-18). Test: `src/core/web/ui/stat-tile.test.tsx`
 
-**Catalogus en kwaliteit**
+**Catalogue and quality**
 
-- **ui-weergave-basis/AC-16** — `Avatar`, `Image` en `StatTile` met de types `AvatarProps`, `ImageProps`, `StatTileProps`,
-  `StatTileTrend` en `StatTileLink` staan in `src/web/ui/index.ts`;
-  `node scripts/kit/feiten.mjs componenten` toont ze als publiek, met `size=lg|md|sm` voor Avatar en `ratio=portrait|square|video`
-  voor Image; `pnpm check:catalogus` is groen zonder uitzondering. Toets: `test/scripts/feiten-weergave-basis.test.ts`
-- **ui-weergave-basis/AC-17** — Op `/design-system?vak=gegevens` staan de secties "Avatar", "Image" en "StatTile" met de
-  voorbeelden uit "Hergebruik en UX"; de knop "Toon Avatar", "Toon Image" en "Toon StatTile" in de Componentenindex opent
-  dat tabblad en zet de focus op de sectie (bestaande `e2e/design-system-coverage.spec.ts` ongewijzigd groen). Toets: `e2e/ui-weergave-basis.spec.ts`
-- **ui-weergave-basis/AC-18** — De nieuwe e2e op 375 en 1280 px: geen pagina-overflow op het tabblad Gegevens tonen,
-  `scanAxe(page)` zonder bevindingen in licht en donker, binnen `#example-image` (eerst in beeld gescrold met
-  `scrollIntoViewIfNeeded()`, omdat Image lazy laadt, zoals bij het Gallery-voorbeeld) toont het foutvoorbeeld van Image
-  "Afbeelding niet beschikbaar.", binnen `#example-avatar` toont het foutvoorbeeld van Avatar "BJ" (tekstcontroles alleen
-  binnen de eigen sectie: het Gallery-voorbeeld op hetzelfde tabblad gebruikt ook `/gallery-missing.svg`), binnen
-  `#example-stat-tile` toont tegel 2 de waarde `€\u00a012.345,67` (harde spatie), geen tegel geeft horizontale overflow
-  op 375 px, en het grid toont vier tegels in één kolom op 375 px en vier kolommen op 1280 px. Toets: `e2e/ui-weergave-basis.spec.ts`
+- **ui-weergave-basis/AC-16** — `Avatar`, `Image` and `StatTile` with the types `AvatarProps`, `ImageProps`, `StatTileProps`,
+  `StatTileTrend` and `StatTileLink` are in `src/web/ui/index.ts`;
+  `node scripts/kit/feiten.mjs componenten` shows them as public, with `size=lg|md|sm` for Avatar and `ratio=portrait|square|video`
+  for Image; `pnpm check:catalogus` is green without exception. Test: `test/scripts/feiten-weergave-basis.test.ts`
+- **ui-weergave-basis/AC-17** — On `/design-system?vak=gegevens` there are the sections "Avatar", "Image" and "StatTile" with the
+  examples from "Reuse and UX"; the button "Toon Avatar", "Toon Image" and "Toon StatTile" in the Componentenindex opens
+  that tab and puts the focus on the section (existing `e2e/design-system-coverage.spec.ts` unchanged and green). Test: `e2e/ui-weergave-basis.spec.ts`
+- **ui-weergave-basis/AC-18** — The new e2e at 375 and 1280 px: no page overflow on the tab Gegevens tonen,
+  `scanAxe(page)` without findings in light and dark, within `#example-image` (first scrolled into view with
+  `scrollIntoViewIfNeeded()`, because Image loads lazily, as in the Gallery example) the error example of Image shows
+  "Afbeelding niet beschikbaar.", within `#example-avatar` the error example of Avatar shows "BJ" (text checks only
+  within the own section: the Gallery example on the same tab also uses `/gallery-missing.svg`), within
+  `#example-stat-tile` tile 2 shows the value `€\u00a012.345,67` (non-breaking space), no tile gives horizontal overflow
+  at 375 px, and the grid shows four tiles in one column at 375 px and four columns at 1280 px. Test: `e2e/ui-weergave-basis.spec.ts`
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: `NavLink` (link in StatTile), `Section`, `Stack`, `Inline`, `Text` (voorbeelden),
-  `cn()` en `class-variance-authority` (recepten), lucide-iconen `ArrowUp`, `ArrowDown` en `Minus` (al een dependency),
-  `assert()` uit `#core/shared/assert.ts`. Geen nieuwe tokens of dependency. Kleuren alleen bestaande paren:
-  Avatar-initialen `bg-secondary`/`text-secondary-foreground` (zoals Topbar), Image-fallback `bg-muted`/`text-muted-foreground`
-  (zoals Gallery), StatTile `bg-card`/`text-card-foreground` met rand en `shadow-sm` (zoals Card), label en trend
-  `text-muted-foreground` (paar muted-foreground op card), link `text-card-foreground` (paar card-foreground op card).
-  De link overschrijft de sidebar-kleuren van NavLink (zie StatTile hieronder); er ontstaat geen nieuw kleurpaar.
-- Hergebruik Gallery: niet zonder gedragswijziging. Gallery accepteert elke `alt` (ook spaties) en heeft een vergrote
-  modus met `object-contain`; laten we GalleryImage op Image leunen, dan verandert de assertion op `alt` het gedrag. Daarom
-  blijft `gallery.tsx` ongewijzigd en neemt Image het patroon over (AC-10). Hergebruik Topbar: alleen `initials()` verhuist;
-  de profielknop houdt zijn eigen markup (AC-5).
+- Existing components: `NavLink` (link in StatTile), `Section`, `Stack`, `Inline`, `Text` (examples),
+  `cn()` and `class-variance-authority` (recipes), lucide icons `ArrowUp`, `ArrowDown` and `Minus` (already a dependency),
+  `assert()` from `#core/shared/assert.ts`. No new tokens or dependency. Colors only existing pairs:
+  Avatar initials `bg-secondary`/`text-secondary-foreground` (as Topbar), Image fallback `bg-muted`/`text-muted-foreground`
+  (as Gallery), StatTile `bg-card`/`text-card-foreground` with a border and `shadow-sm` (as Card), label and trend
+  `text-muted-foreground` (pair muted-foreground on card), link `text-card-foreground` (pair card-foreground on card).
+  The link overrides the sidebar colors of NavLink (see StatTile below); no new color pair arises.
+- Reusing Gallery: not without a behavior change. Gallery accepts any `alt` (also spaces) and has an enlarged
+  mode with `object-contain`; if we let GalleryImage lean on Image, the assertion on `alt` changes the behavior. Therefore
+  `gallery.tsx` stays unchanged and Image takes over the pattern (AC-10). Reusing Topbar: only `initials()` moves;
+  the profile button keeps its own markup (AC-5).
 - API (props):
   - `Avatar`: `name: string`, `src?: string`, `size?: 'sm' | 'md' | 'lg'`, `decorative?: boolean`, `className?: string`.
-    Afbeelding `object-cover`, geen `loading`-attribuut (standaard eager: avatars staan vaak boven de vouw).
-    Initialen-tekst: `sm` `text-xs`, `md` `text-sm`, `lg` `text-base`, `font-semibold`.
-  - `Image`: `src: string`, `unavailableText: string`, `ratio?: 'square' | 'video' | 'portrait'` (standaard `video`),
-    `className?: string`, `alt: string`, `decorative?: boolean`. Zonder `decorative` moet `alt` niet leeg zijn, met
-    `decorative` moet `alt` `''` zijn; beide alleen via `assert()` (AC-9), geen type-union. Altijd `rounded-lg`.
-  - `StatTile`: `label: string`, `value: string` (de app maakt de waarde op met `format.number` of `format.cents`),
+    Image `object-cover`, no `loading` attribute (default eager: avatars are often above the fold).
+    Initials text: `sm` `text-xs`, `md` `text-sm`, `lg` `text-base`, `font-semibold`.
+  - `Image`: `src: string`, `unavailableText: string`, `ratio?: 'square' | 'video' | 'portrait'` (default `video`),
+    `className?: string`, `alt: string`, `decorative?: boolean`. Without `decorative` `alt` must not be empty, with
+    `decorative` `alt` must be `''`; both only via `assert()` (AC-9), no type union. Always `rounded-lg`.
+  - `StatTile`: `label: string`, `value: string` (the app formats the value with `format.number` or `format.cents`),
     `description?: string`, `trend?: { direction: 'up' | 'down' | 'flat'; label: string }`,
-    `link?: { href: string; label: string }`. Geen eigen grid-component: het raster is layout in de feature
+    `link?: { href: string; label: string }`. No own grid component: the grid is layout in the feature
     (`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4`).
-    Vorm: wortel `flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-6 text-card-foreground shadow-sm`. Label
-    `text-sm font-medium text-muted-foreground`; waarde `text-2xl font-semibold min-w-0 break-words`; toelichting en
-    trend `text-sm text-muted-foreground`, trend als `flex items-center gap-1` met icoon `size-4`. Link als laatste
-    element: NavLink met `className="self-start px-0 text-card-foreground underline underline-offset-4 hover:bg-transparent hover:text-card-foreground aria-[current=page]:bg-transparent aria-[current=page]:text-card-foreground"`
-    en `aria-current={undefined}` (zoals Breadcrumbs, maar met het card-paar); `nav-link.tsx` zet sidebar-kleuren voor
-    zowel `hover:` als `aria-[current=page]:`, dus elke variant krijgt een eigen overschrijving; bij hover blijven tekstkleur, onderstreping
-    en achtergrond gelijk, alleen de cursor verandert (standaard voor een link). `cn()` (tailwind-merge) laat deze klassen
-    winnen van de sidebar-klassen van NavLink.
-- Staten per scherm: Avatar — afbeelding, initialen (geen `src`), fout (initialen), nieuwe `src` na fout. Image — geladen
-  (browser), fout/lege `src` (fallback met tekst), decoratief. StatTile — basis, met trend (drie richtingen), met
-  toelichting, met link, lange waarde. Laden, leeg en fout van data blijven in `AsyncView` buiten de componenten; er is
-  geen eigen laadstaat (geen skeleton).
-- Alle zichtbare tekst letterlijk. De componenten hebben geen eigen vaste tekst; alles komt als prop. Geen wijziging in
-  `src/core/web/copy/ui.ts`. Teksten van de catalogusvoorbeelden (tabblad Gegevens tonen):
-  - Sectie "Avatar", beschrijving "Profielfoto of initialen, in drie maten." Voorbeelden: "Anna de Vries" in `sm`, `md` en
-    `lg` zonder afbeelding (initialen "AV"); "Élodie" (initialen "É"); "Anna de Vries" met afbeelding `/gallery-architecture.svg`;
-    "Bert Jansen" met de ontbrekende afbeelding `/gallery-missing.svg` (fallback "BJ"); een decoratieve Avatar van
-    "Anna de Vries" in een `Inline` naast de tekst "Anna de Vries".
-  - Sectie "Image", beschrijving "Losse afbeelding met vaste beeldverhouding." Drie afbeeldingen `/gallery-landscape.svg`
-    met alt "Groene bergen met een gele zon" en daaronder de tekst "Vierkant", "Breed (16:9)" en "Staand (3:4)";
-    een foutvoorbeeld `/gallery-missing.svg` met alt "Ontbrekend voorbeeld" en `unavailableText` "Afbeelding niet beschikbaar.";
-    een decoratieve `/gallery-architecture.svg` met daaronder de tekst "Decoratief (lege alt)".
-  - Sectie "StatTile", beschrijving "KPI-tegels voor een dashboard, in een raster." Vier tegels:
-    1. label "Actieve accounts", waarde `format.number(1234)` ("1.234"), trend `up` "12% meer dan vorige maand",
-       link "Bekijk accounts" naar `/admin/accounts`;
-    2. label "Omzet deze maand", waarde `format.cents(cents(1234567))` met `cents()` uit `#core/shared/money.ts`
-       ("€ 12.345,67", met een harde spatie U+00A0 na het euroteken; een test vergelijkt met `'€\u00a012.345,67'`),
+    Shape: root `flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-6 text-card-foreground shadow-sm`. Label
+    `text-sm font-medium text-muted-foreground`; value `text-2xl font-semibold min-w-0 break-words`; description and
+    trend `text-sm text-muted-foreground`, trend as `flex items-center gap-1` with icon `size-4`. Link as the last
+    element: NavLink with `className="self-start px-0 text-card-foreground underline underline-offset-4 hover:bg-transparent hover:text-card-foreground aria-[current=page]:bg-transparent aria-[current=page]:text-card-foreground"`
+    and `aria-current={undefined}` (as Breadcrumbs, but with the card pair); `nav-link.tsx` sets sidebar colors for
+    both `hover:` and `aria-[current=page]:`, so each variant gets its own override; on hover text color, underline
+    and background stay the same, only the cursor changes (default for a link). `cn()` (tailwind-merge) lets these classes
+    win over the sidebar classes of NavLink.
+- States per screen: Avatar — image, initials (no `src`), error (initials), new `src` after an error. Image — loaded
+  (browser), error/empty `src` (fallback with text), decorative. StatTile — basic, with trend (three directions), with
+  description, with link, long value. Loading, empty and error of data stay in `AsyncView` outside the components; there is
+  no own loading state (no skeleton).
+- All visible text verbatim. The components have no own fixed text; everything comes as a prop. No change in
+  `src/core/web/copy/ui.ts`. Texts of the catalogue examples (tab Gegevens tonen):
+  - Section "Avatar", description "Profielfoto of initialen, in drie maten." Examples: "Anna de Vries" in `sm`, `md` and
+    `lg` without an image (initials "AV"); "Élodie" (initials "É"); "Anna de Vries" with image `/gallery-architecture.svg`;
+    "Bert Jansen" with the missing image `/gallery-missing.svg` (fallback "BJ"); a decorative Avatar of
+    "Anna de Vries" in an `Inline` next to the text "Anna de Vries".
+  - Section "Image", description "Losse afbeelding met vaste beeldverhouding." Three images `/gallery-landscape.svg`
+    with alt "Groene bergen met een gele zon" and below them the text "Vierkant", "Breed (16:9)" and "Staand (3:4)";
+    an error example `/gallery-missing.svg` with alt "Ontbrekend voorbeeld" and `unavailableText` "Afbeelding niet beschikbaar.";
+    a decorative `/gallery-architecture.svg` with below it the text "Decoratief (lege alt)".
+  - Section "StatTile", description "KPI-tegels voor een dashboard, in een raster." Four tiles:
+    1. label "Actieve accounts", value `format.number(1234)` ("1.234"), trend `up` "12% meer dan vorige maand",
+       link "Bekijk accounts" to `/admin/accounts`;
+    2. label "Omzet deze maand", value `format.cents(cents(1234567))` with `cents()` from `#core/shared/money.ts`
+       ("€ 12.345,67", with a non-breaking space U+00A0 after the euro sign; a test compares with `'€\u00a012.345,67'`),
        trend `flat` "Gelijk aan vorige maand";
-    3. label "Openstaande taken", waarde `format.number(8)` ("8"), trend `down` "3 minder dan vorige week", toelichting
+    3. label "Openstaande taken", value `format.number(8)` ("8"), trend `down` "3 minder dan vorige week", description
        "Taken zonder eigenaar tellen niet mee.";
-    4. label "Langste wachtrij", waarde "Klantenservice-Noordoost-Nederland" (lange waarde zonder spatie), zonder trend.
-  - Vindplaatsteksten in `example-targets.ts`: Avatar "Initialen in drie maten, een foto en een mislukte foto.";
+    4. label "Langste wachtrij", value "Klantenservice-Noordoost-Nederland" (a long value without a space), without trend.
+  - Locator texts in `example-targets.ts`: Avatar "Initialen in drie maten, een foto en een mislukte foto.";
     Image "Drie beeldverhoudingen, een ontbrekende en een decoratieve afbeelding."; StatTile "Vier KPI-tegels met trend,
     toelichting en link; versmal het venster voor één kolom."
-- Focusvolgorde en toetsenbord: Avatar en Image zijn niet focusbaar (geen `tabIndex`). In StatTile is alleen de link
-  focusbaar, met de focusring en het aanraakdoel van NavLink (`min-h-control`, 44 px); Tab gaat in DOM-volgorde door de
-  links van het grid. Enter op de link navigeert. Geen eigen toetsenafhandeling.
-- Responsief: geen `matchMedia`; maten via klassen. Afbeeldingen zijn `w-full` binnen hun container en houden de verhouding.
-  Reduced motion: geen animatie of transitie.
+- Focus order and keyboard: Avatar and Image are not focusable (no `tabIndex`). In StatTile only the link is
+  focusable, with the focus ring and the touch target of NavLink (`min-h-control`, 44 px); Tab goes in DOM order through the
+  links of the grid. Enter on the link navigates. No own key handling.
+- Responsive: no `matchMedia`; sizes via classes. Images are `w-full` within their container and keep the ratio.
+  Reduced motion: no animation or transition.
 
-## Raakt ook
+## Also affects
 
-Bron (nieuw):
+Source (new):
 
-- `src/core/web/ui/avatar.tsx` — `Avatar`, `AvatarProps`, en `initials()` (verplaatst uit `topbar.tsx`).
+- `src/core/web/ui/avatar.tsx` — `Avatar`, `AvatarProps`, and `initials()` (moved from `topbar.tsx`).
 - `src/core/web/ui/image.tsx` — `Image`, `ImageProps`.
 - `src/core/web/ui/stat-tile.tsx` — `StatTile`, `StatTileProps`, `StatTileTrend`, `StatTileLink`.
 
-Bron (gewijzigd):
+Source (changed):
 
-- `src/core/web/ui/topbar.tsx` — alleen: de definitie van `initials()` vervangen door import plus her-export uit `./avatar.tsx`.
-- `src/web/ui/index.ts` — exports van de drie componenten en de types `AvatarProps`, `ImageProps`, `StatTileProps`,
-  `StatTileTrend` en `StatTileLink`.
-- `src/web/features/design-system/example-targets.ts` — drie vindplaatsen (`example-avatar`, `example-image`,
-  `example-stat-tile`, vak `gegevens`) met de teksten hierboven.
-- `src/web/features/design-system/vak-panels.tsx` — de drie secties in het tabblad Gegevens tonen.
-- `src/web/features/design-system/display-basics-examples.tsx` (nieuw) — de drie voorbeeldsecties.
+- `src/core/web/ui/topbar.tsx` — only: the definition of `initials()` replaced by an import plus a re-export from `./avatar.tsx`.
+- `src/web/ui/index.ts` — exports of the three components and the types `AvatarProps`, `ImageProps`, `StatTileProps`,
+  `StatTileTrend` and `StatTileLink`.
+- `src/web/features/design-system/example-targets.ts` — three locators (`example-avatar`, `example-image`,
+  `example-stat-tile`, panel `gegevens`) with the texts above.
+- `src/web/features/design-system/vak-panels.tsx` — the three sections in the tab Gegevens tonen.
+- `src/web/features/design-system/display-basics-examples.tsx` (new) — the three example sections.
 
-Tests (nieuw; elk noemt de AC-id's die het dekt):
+Tests (new; each names the AC ids it covers):
 
-- `src/core/web/ui/avatar.test.tsx` (AC-1 t/m AC-5), `src/core/web/ui/image.test.tsx` (AC-6 t/m AC-10),
-  `src/core/web/ui/stat-tile.test.tsx` (AC-11 t/m AC-15), `test/scripts/feiten-weergave-basis.test.ts` (AC-16),
-  `e2e/ui-weergave-basis.spec.ts` (AC-16 t/m AC-18).
-- Bestaande tests worden niet gewijzigd of overgeslagen, ook niet `topbar-initials.test.ts`, `gallery.test.tsx`,
-  `component-index.test.tsx` en `e2e/design-system-coverage.spec.ts`. Vraagt een bestaande test toch een wijziging:
-  stoppen en de eigenaar voorleggen (R-TEST-02).
+- `src/core/web/ui/avatar.test.tsx` (AC-1 to AC-5), `src/core/web/ui/image.test.tsx` (AC-6 to AC-10),
+  `src/core/web/ui/stat-tile.test.tsx` (AC-11 to AC-15), `test/scripts/feiten-weergave-basis.test.ts` (AC-16),
+  `e2e/ui-weergave-basis.spec.ts` (AC-16 to AC-18).
+- Existing tests are not changed or skipped, also not `topbar-initials.test.ts`, `gallery.test.tsx`,
+  `component-index.test.tsx` and `e2e/design-system-coverage.spec.ts`. If an existing test still requires a change:
+  stop and put it to the owner (R-TEST-02).
 
-Gebruiksdocumentatie:
+User documentation:
 
-- `docs/ui-weergave-basis.md` (nieuw) — gebruik van de drie componenten met `bestand:regel`-verwijzingen, wanneer
-  `decorative`, en dat de app de waarde van StatTile met `format` opmaakt; link naar deze spec.
-- `docs/design-system-catalogue.md` — één zin met link naar `docs/ui-weergave-basis.md`, naast de bestaande link naar
-  Gegevensweergave en navigatie.
+- `docs/ui-weergave-basis.md` (new) — use of the three components with `bestand:regel` references, when
+  `decorative`, and that the app formats the value of StatTile with `format`; link to this spec.
+- `docs/design-system-catalogue.md` — one sentence with a link to `docs/ui-weergave-basis.md`, next to the existing link to
+  Data display and navigation.
 
-Checks: `pnpm check:catalogus`, `pnpm ratchet` (met check-docs), lint/typecheck/format, `pnpm test:unit` (web-project), `pnpm test:e2e`,
-`pnpm ui:check` (375/1280 px, axe), `test/ui/contrast.test.ts` ongewijzigd (alleen bestaande kleurparen: secondary-foreground
-op secondary, muted-foreground op muted en op card, card-foreground op card; de StatTile-link gebruikt bewust geen
-sidebar-paar, AC-14). Datawijzigingen: geen (kop weggelaten volgens het mini-sjabloon). Niet geraakt:
-`check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts` en permissietests (geen tabel,
-route of permissie).
+Checks: `pnpm check:catalogus`, `pnpm ratchet` (with check-docs), lint/typecheck/format, `pnpm test:unit` (web project), `pnpm test:e2e`,
+`pnpm ui:check` (375/1280 px, axe), `test/ui/contrast.test.ts` unchanged (only existing color pairs: secondary-foreground
+on secondary, muted-foreground on muted and on card, card-foreground on card; the StatTile link deliberately uses no
+sidebar pair, AC-14). Data changes: none (see Data changes (with grants)). Not touched:
+`check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts` and permission tests (no table,
+route or permission).
 
-## Buiten scope
+## Out of scope
 
-Gallery-gedrag en `gallery.tsx`; Topbar-markup; avatar-groepen/stapels, statusbolletje op de avatar, upload of bijsnijden
-van een profielfoto; `srcset`/responsive bronnen, zoom of lightbox voor Image; grafieken, sparklines, skeleton of laadstaat
-in StatTile, een aparte grid-component; nieuwe tokens, copybestanden, dependencies, routes, API of database; roadmapstatus.
+Gallery behavior and `gallery.tsx`; Topbar markup; avatar groups/stacks, a status dot on the avatar, upload or cropping
+of a profile photo; `srcset`/responsive sources, zoom or lightbox for Image; charts, sparklines, skeleton or loading state
+in StatTile, a separate grid component; new tokens, copy files, dependencies, routes, API or database; roadmap status.
 
-## Open vragen
+## Data changes (with grants)
 
-- **OV-1 ✅ besloten** — Kleur van de trend in StatTile: de richting zegt niet of het goed of slecht is (meer kosten is
-  dalend gewenst). Daarom één neutrale kleur voor alle richtingen, met icoon en tekst (AC-12); een `tone`-prop is een
-  latere uitbreiding als een app erom vraagt.
-- **OV-2 ✅ besloten** — Componentnaam `Image`, zoals in de opdracht van de eigenaar. Botst de naam bij de bouw met een
-  lintregel (globale `Image`; de bouwer controleert dat met `pnpm lint`), dan stopt de bouw en legt de eigenaar een andere naam voor; geen lint-uitzondering.
+n/a — no table or migration; only display components with examples in the catalogue.
+
+## Open questions
+
+- **OV-1 ✅ decided** — Color of the trend in StatTile: the direction does not say whether it is good or bad (for costs,
+  falling is good). Therefore one neutral color for all directions, with icon and text (AC-12); a `tone` prop is a
+  later extension if an app asks for it.
+- **OV-2 ✅ decided** — Component name `Image`, as in the owner's assignment. If the name clashes during the build with a
+  lint rule (global `Image`; the builder checks that with `pnpm lint`), the build stops and the builder proposes another name to the owner; no lint exception.
