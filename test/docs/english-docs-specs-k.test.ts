@@ -113,7 +113,9 @@ const [TEST_NL, TEST_EN] = pairOf('testField', 'Toets:');
 const [NA_NL, NA_EN] = pairOf('notApplicable', 'n.v.t.');
 const HEADING_PAIRS: readonly Pair[] = pairsOf('specHeading').pairs;
 const DUTCH_MARKERS: readonly string[] = pairsOf('pathMarker').pairs.map(([dutch]) => dutch);
-const DUTCH_KEYWORDS = new RegExp([TEST_NL, ...DUTCH_MARKERS, NA_NL].map(esc).join('|'), 'g');
+// A sentence-initial `N.v.t.` counts too: the bare-word keyword in its capitalized form.
+const NA_NL_CAPITAL = `${NA_NL.charAt(0).toUpperCase()}${NA_NL.slice(1)}`;
+const DUTCH_KEYWORDS = new RegExp([TEST_NL, ...DUTCH_MARKERS, NA_NL, NA_NL_CAPITAL].map(esc).join('|'), 'g');
 const headingLine = (dutch: string): string => `## ${pairOf('specHeading', dutch)[1]}`;
 
 /** The lines of a text outside fenced code, trailing whitespace dropped. */
@@ -301,6 +303,7 @@ describe('english-conversion-docs/AC-12: red cases on the checks', () => {
   test('english-conversion-docs/AC-12: a Dutch keyword in prose is red and the same keyword in a code span is not', () => {
     const text = sampleOf(SAMPLE, SAMPLE_COMMENT);
     expect(keywordProblems(SAMPLE, `${text}\nSee ${NA_NL} here.\n`)).toHaveLength(1);
+    expect(keywordProblems(SAMPLE, `${text}\n${NA_NL_CAPITAL} here.\n`)).toHaveLength(1);
     expect(keywordProblems(SAMPLE, `${text}\nSee \`${NA_NL}\` and \`${TEST_NL}\` here.\n`)).toEqual([]);
     expect(keywordProblems(SAMPLE, `${text}\n\`\`\`\n${DUTCH_MARKERS.join(' ')}\n\`\`\`\n`)).toEqual([]);
   });

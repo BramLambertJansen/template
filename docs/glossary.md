@@ -86,6 +86,10 @@ Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-1
 | update note `eerst in een eigen PR` | `first in its own PR` |
 | recipe card columns `Taak`, `Lokaal`, cell `idem` | `Task`, `Local`, cell `same` |
 | README headings `Wat de app is`, `Rollen`, `Provider en host`, `Nieuwe app starten`, `Fundering`, `Eigen commando's en valkuilen` | `What the app is`, `Roles`, `Provider and host`, `Starting a new app`, `Foundation`, `Own commands and pitfalls` |
+| vangnet | safety net |
+| plaatshouder | placeholder |
+| partnerstap | partner step |
+| bewaarcatalogus | retention catalogue |
 
 ## Proposed terms
 
@@ -148,8 +152,8 @@ confirms them with the merge. A term that is still open when its phase starts go
 | lesson kinds `Doorgeglipte fout`, `Herhaald handwerk`, `Onduidelijke instructie`, `Ontbrekend component`, `Wrijving in de werkstraat`, `Valkuil zonder check`, `Efficiëntie van de code`, `Kracht van de coding agent`, `Tokenefficiëntie` | `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency` |
 | lesson places `Schrappen of vereenvoudigen`, `Gouden pad of generator` | `Remove or simplify`, `Golden path or generator` |
 | rationale parts `Overname:`, `Terugval:` | `Takeover:`, `Fallback:` |
-| vangnet, vertrouwensgrens | safety net, trust boundary |
+| vertrouwensgrens | trust boundary |
 | afspraak (an unenforced convention) | convention |
-| anker, plaatshouder, overdracht | anchor, placeholder, handover |
-| partnerstap, beheerrol, bewaarcatalogus | partner step, admin role, retention catalogue |
+| anker, overdracht | anchor, handover |
+| beheerrol | admin role |
 | opleveren (in prose) | ship |
