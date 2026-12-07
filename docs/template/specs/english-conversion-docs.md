@@ -357,7 +357,7 @@ Deel F to N — specs
 - **english-conversion-docs/AC-10** — The same as AC-7 for the file list of deel I. Test:
   `test/docs/english-docs-specs-i.test.ts` (new)
 - **english-conversion-docs/AC-11** — The same as AC-7 for the file list of deel J, and `leerlus.md` keeps
-  `report only the issue number (#<nr>), not the text`. Test: `test/docs/english-docs-specs-j.test.ts` (new),
+  `report only the issue number (#<nr>), not the text`. Test: `test/docs/english-docs-specs-j.test.ts`,
   `test/rails/leerpunt-sjabloon.test.ts`
 - **english-conversion-docs/AC-12** — The same as AC-7 for the file list of deel K. Test:
   `test/docs/english-docs-specs-k.test.ts` (new)
