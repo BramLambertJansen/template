@@ -122,7 +122,7 @@ Zo toetst `gate:fast` een installatie die buiten de werkmap wil schrijven. Zonde
 ## Buiten scope
 
 Projecthooks en sandbox in een cloudsessie laten werken (eigen leerpunt, ADR 0072 punt 6); een tekstanalyse van
-commando's vooraf (ADR 0072 Alternatieven); netwerk in de kooi.
+commando's vooraf (ADR 0072 Alternatives); netwerk in de kooi.
 
 ## Testplan
 

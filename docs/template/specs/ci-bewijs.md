@@ -1,164 +1,176 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: ci-bewijs
 ---
 
-# CI- en runnerbewijs: leerpunten-bundel C (#683, #758, #961)
+# CI and runner evidence: lesson bundle C (#683, #758, #961)
 
-## Doel
+## Goal
 
-Minder fouten die richting productie doorglippen. Een review van werk dat `db/`, `test/security/` of `e2e/` raakt,
-komt niet meer op "goedgekeurd" uit zonder runnerbewijs of voorbehoud (#683, met precies die paden). De hook toetst de
-vorm van het bewijs en de sha, niet of de check echt groen draaide: het is een prikkel tot bewijs, geen afgedwongen
-bewijs. CI draait `gate:slow` op elke PR, en die is het echte bewijs. De secrets-job op `main` wordt niet rood door andermans branch (#758). Een rode
-`gate:slow` toont met `pnpm pr:log <nr>` ook de falende test (#961).
+Fewer errors that slip through towards production. A review of work that touches `db/`, `test/security/` or `e2e/`
+no longer ends on "approved" without runner evidence or a reservation (#683, with exactly those paths). The hook tests the
+form of the evidence and the sha, not whether the check really ran green: it is an incentive to give evidence, not enforced
+evidence. CI runs `gate:slow` on every PR, and that is the real evidence. The secrets job on `main` no longer turns red because of someone else's branch (#758). A red
+`gate:slow` also shows the failing test with `pnpm pr:log <nr>` (#961).
 
-Gemeten op `d25dbf8`:
+Measured on `d25dbf8`:
 
-- `reviewerStop` in `rails/hooks/lib/werkstraat.mjs` toetst alleen de kop `## Bevindingen`. Een rapport
-  "Geen blokkerende bevindingen" op een diff in `db/` gaat door, ook zonder dat iemand `pnpm test:db` draaide.
-- De job `secrets` in `.github/workflows/ci.yml` draait bij elk event behalve `pull_request` `betterleaks git` zonder
-  `--log-opts`, dus over alle gefetchte refs (`fetch-depth: 0`). Een achtergebleven branch met een afgekeurde commit
-  maakte `main` op 15 november vier keer rood (#758).
-- `pnpm pr:log 967` haalt in de cloud de logs van de rode jobs op, ook van `gate:slow (ui:check 1/2)`. Het kernprobleem
-  van #961 is dus opgelost door ADR 0102. Het uittreksel toont 15 regels vóór elke `##[error]`. Bij vitest staat de
-  falende test daar niet in (alleen `1 failed`), en bij `ui:check` alleen uitvoer van compose. `pnpm pr:verify` noemt
-  bij rood `pnpm pr:log` niet.
+- `reviewerStop` in `rails/hooks/lib/werkstraat.mjs` only tests the heading `## Bevindingen`. A report
+  "Geen blokkerende bevindingen" on a diff in `db/` passes, even without anyone having run `pnpm test:db`.
+- The job `secrets` in `.github/workflows/ci.yml` runs `betterleaks git` without `--log-opts` on every event except
+  `pull_request`, so over all fetched refs (`fetch-depth: 0`). A leftover branch with a rejected commit
+  turned `main` red four times on 15 November (#758).
+- `pnpm pr:log 967` fetches the logs of the red jobs in the cloud, also of `gate:slow (ui:check 1/2)`. The core problem
+  of #961 is therefore solved by ADR 0102. The excerpt shows 15 lines before every `##[error]`. For vitest the
+  failing test is not in there (only `1 failed`), and for `ui:check` only output from compose. `pnpm pr:verify` does not
+  mention `pnpm pr:log` on red.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-- **Reviewer-subagent:** krijgt de blokkade uit AC-1 als hij een rapport afsluit op een diff die `db/`, `test/security/`
-  of `e2e/` raakt, zonder runnerbewijs of voorbehoud. De runnerchecks draait hij niet: hij leest alleen.
-- **Hoofdsessie:** geeft de reviewer de runneruitvoer of het CI-bewijs op de head mee, of zet het voorbehoud met het
-  terminalblok in de PR. Bij rode CI wijst `pnpm pr:verify` naar `pnpm pr:log <nr>` (AC-7).
-- **Eigenaar:** draait bij een voorbehoud het terminalblok. Hij keurt deze PR goed en merget hem. Het is kritiek werk:
-  `rails/hooks/**`, `.github/**` en `scripts/kit/pr-log.mjs` hebben `besluit-pr`.
-- **Tester:** schrijft vóór de bouw de tests van AC-1 tot en met AC-7. Het is risicowerk, want het raakt de bewaking zelf.
+- **Reviewer subagent:** gets the block from AC-1 when it closes a report on a diff that touches `db/`, `test/security/`
+  or `e2e/`, without runner evidence or a reservation. It does not run the runner checks: it only reads.
+- **Main session:** gives the reviewer the runner output or the CI evidence on the head, or puts the reservation with the
+  terminal block in the PR. On red CI `pnpm pr:verify` points to `pnpm pr:log <nr>` (AC-7).
+- **Owner:** runs the terminal block in case of a reservation. They approve this PR and merge it. It is critical work:
+  `rails/hooks/**`, `.github/**` and `scripts/kit/pr-log.mjs` have `besluit-pr`.
+- **Tester:** writes the tests of AC-1 through AC-7 before the build. It is risk work, because it touches the safeguards themselves.
 
-## Kopieer de vorm van
+## Data changes (with grants)
 
-- `test/hooks/werkstraat.test.ts`: `fakeDeps` en de reviewertest rond `subagentStop`.
-- `test/rails/ci-scan.test.ts`: `runBlock()` en `scan(event)` voor de job `secrets`.
-- `test/scripts/ci-loguittreksel.test.ts`: `log()` en `bereik()` voor `foutUittreksel`.
+n/a — no table and no migration; the changes are in a hook, the CI workflow and scripts (see "Reuse and UX").
 
-## Hergebruik en UX
+## Routes and error codes
 
-Geen UI. Wijzigingen:
+n/a — no API route; the messages of hook and scripts are in "Reuse and UX".
 
-1. **`rails/hooks/lib/werkstraat.mjs`:** `reviewerStop(payload, deps)`. `subagentStop` geeft `deps` door.
-   - Runnerpaden: elk bestand uit `deps.changed()` dat begint met `db/` of `test/security/` vraagt `pnpm test:db`. Elk
-     bestand dat begint met `e2e/` vraagt `pnpm ui:check`. Volgorde in meldingen: `pnpm test:db`, dan `pnpm ui:check`.
-   - Zonder `## Bevindingen` blijft de bestaande blokkade. Met de kop en zonder gevraagde check: `{}`, zoals nu.
-   - Met de kop en een gevraagde check gaat het rapport door als één van twee vormen erin staat:
-     - **Runnerbewijs:** per gevraagde check een regel die voldoet aan
-       `^\s*(?:[-*]\s+)?Runnerbewijs: (pnpm (?:test:db|ui:check)) groen op ([0-9a-f]{7,40})\b` (vlag `m`). De sha
-       begint de uitvoer van `git rev-parse HEAD` (via `deps.run`). Faalt `git rev-parse`, dan telt geen enkele
-       bewijsregel.
-     - **Voorbehoud:** de tekst `goedgekeurd onder voorbehoud van runnerchecks`, en elke gevraagde check staat letterlijk
-       binnen een codeblok (tussen twee regels die met drie backticks beginnen) in het rapport: het terminalblok voor
-       de eigenaar.
-   - Anders volgt een blokkade met letterlijk deze reden, `<checks>` met `, ` gescheiden:
+## Integration
+
+n/a — no external service of the app: `pnpm pr:verify` and `pnpm pr:log` read GitHub via the `gh` CLI of the development environment (R-SEC-09), outside the integration pattern of ADR 0077; the calls are in "Reuse and UX".
+
+## Copy the shape of
+
+- `test/hooks/werkstraat.test.ts`: `fakeDeps` and the reviewer test around `subagentStop`.
+- `test/rails/ci-scan.test.ts`: `runBlock()` and `scan(event)` for the job `secrets`.
+- `test/scripts/ci-loguittreksel.test.ts`: `log()` and `bereik()` for `foutUittreksel`.
+
+## Reuse and UX
+
+No UI. Changes:
+
+1. **`rails/hooks/lib/werkstraat.mjs`:** `reviewerStop(payload, deps)`. `subagentStop` passes `deps` on.
+   - Runner paths: every file from `deps.changed()` that starts with `db/` or `test/security/` asks for `pnpm test:db`. Every
+     file that starts with `e2e/` asks for `pnpm ui:check`. Order in messages: `pnpm test:db`, then `pnpm ui:check`.
+   - Without `## Bevindingen` the existing block stays. With the heading and without a requested check: `{}`, as now.
+   - With the heading and a requested check the report passes if one of two forms is in it:
+     - **Runner evidence:** per requested check a line that matches
+       `^\s*(?:[-*]\s+)?Runnerbewijs: (pnpm (?:test:db|ui:check)) groen op ([0-9a-f]{7,40})\b` (flag `m`). The sha
+       starts the output of `git rev-parse HEAD` (via `deps.run`). If `git rev-parse` fails, no evidence line
+       counts at all.
+     - **Reservation:** the text `goedgekeurd onder voorbehoud van runnerchecks`, and every requested check is literally
+       inside a code block (between two lines that start with three backticks) in the report: the terminal block for
+       the owner.
+   - Otherwise a block follows with literally this reason, `<checks>` separated by `, `:
      `Reviewer: de diff raakt db/, test/security/ of e2e/ en het rapport heeft geen runnerbewijs (leerpunt #683). Zet per check een regel "Runnerbewijs: <check> groen op <sha van HEAD>" (uitvoer of CI-bewijs van de hoofdsessie), of schrijf "goedgekeurd onder voorbehoud van runnerchecks" met de checks in een codeblok: het terminalblok voor de eigenaar. Gevraagd: <checks>.`
-2. **`.github/workflows/ci.yml`**, job `secrets`: de tak voor elk event behalve `pull_request` krijgt
-   `--log-opts "HEAD"`. Dan scant die tak alleen de geschiedenis van de uitgecheckte commit, op `main` dus `main`. De
-   PR-tak blijft `origin/main..HEAD`. De commentaren in de job en bovenaan het bestand volgen, en ook de kop van
+2. **`.github/workflows/ci.yml`**, job `secrets`: the branch for every event except `pull_request` gets
+   `--log-opts "HEAD"`. Then that branch only scans the history of the checked-out commit, so on `main` it scans `main`. The
+   PR branch stays `origin/main..HEAD`. The comments in the job and at the top of the file follow, and so does the header of
    `test/rails/ci-scan.test.ts`.
-3. **`scripts/kit/pr-log.mjs`**, `foutUittreksel`: foutmarkeringen.
-   - Een foutmarkering is een regel die, zonder tijdstempel en zonder ANSI-kleurcodes (`/\x1b\[[0-9;]*m/g`), voldoet aan
-     `^\s*(?:FAIL\s|×\s|✘\s|not ok \d|\d+\) \[[^\]]+\] › )`. Zo herkent hij vitest (`FAIL`, `×`), Playwright (`✘`,
-     `1) [chromium] › …`) en TAP (`not ok 3`).
-   - De markeringen die niet in een venster van een `##[error]` vallen, komen vooraan, in de volgorde van de log, als
-     hun regel zonder tijdstempel; de ANSI-codes blijven staan. Het zijn er hooguit 20. "In een venster" betekent in
-     een venster vóór het afkappen op 120 regels.
-   - Na de markeringen volgt een regel `…`, en daarna het bestaande uittreksel: de vensters, of zonder `##[error]` de
-     laatste 30 regels. Een markering die in die laatste 30 regels valt, komt niet vooraan.
-   - De grens van 120 regels en de telregel gelden voor het geheel. Zonder markering blijft de uitvoer gelijk aan nu.
-4. **`scripts/kit/pr-verify.mjs`**: nieuwe export `roodMelding(nummer)` geeft
+3. **`scripts/kit/pr-log.mjs`**, `foutUittreksel`: error markers.
+   - An error marker is a line that, without timestamp and without ANSI color codes (`/\x1b\[[0-9;]*m/g`), matches
+     `^\s*(?:FAIL\s|×\s|✘\s|not ok \d|\d+\) \[[^\]]+\] › )`. That way it recognizes vitest (`FAIL`, `×`), Playwright (`✘`,
+     `1) [chromium] › …`) and TAP (`not ok 3`).
+   - The markers that do not fall in a window of a `##[error]` come first, in the order of the log, as
+     their line without timestamp; the ANSI codes stay. There are at most 20 of them. "In a window" means in
+     a window before the cutoff at 120 lines.
+   - After the markers follows a line `…`, and then the existing excerpt: the windows, or without `##[error]` the
+     last 30 lines. A marker that falls within those last 30 lines does not come first.
+   - The limit of 120 lines and the count line apply to the whole. Without a marker the output stays the same as now.
+4. **`scripts/kit/pr-verify.mjs`**: new export `roodMelding(nummer)` returns
    `CI is rood; herstel de oorzaak en controleer de nieuwe commit (fouten per rode job: pnpm pr:log <nummer>)`.
-   `volgChecks` krijgt het PR-nummer en gooit die melding bij rood.
+   `volgChecks` gets the PR number and throws that message on red.
 5. **Docs:**
-   - `docs/operations/agent-doorloop.md`, bij het reviewpakket: welk runnerbewijs de hoofdsessie meegeeft en wat de hook
-     toetst. Niet in `docs/operations/review-checklists.md`: dat doc zit op zijn grens van 4600 bytes.
-   - `docs/template/specs/ci-log.md`, punt 7: een verwijzing naar ci-bewijs/AC-5 en AC-6.
-   - `docs/operations/recepten.md`: geen wijziging, want de rij `pnpm pr:log <nr>` staat er al.
-   - Een changelogfragment.
+   - `docs/operations/agent-doorloop.md`, at the review package: which runner evidence the main session passes along and what the hook
+     tests. Not in `docs/operations/review-checklists.md`: that doc is at its limit of 4600 bytes.
+   - `docs/template/specs/ci-log.md`, point 7: a reference to ci-bewijs/AC-5 and AC-6.
+   - `docs/operations/recepten.md`: no change, because the row `pnpm pr:log <nr>` is already there.
+   - A changelog fragment.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Nieuw gedrag faalt op `main` op een `expect`, niet bij het laden. Een nieuwe export laad je dynamisch als `unknown`
-en lees je met `Reflect.get`, zoals in `test/hooks/meting.test.ts`; de test begint met
+New behavior fails on `main` on an `expect`, not at load time. You load a new export dynamically as `unknown`
+and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test starts with
 `expect(typeof <export>).toBe('function')`.
 
-- **ci-bewijs/AC-1** — Gegeven een reviewer-rapport met `## Bevindingen` en `Geen blokkerende bevindingen`, en een
-  diff met `db/migrations/x.sql` (voorbeeld), wanneer `subagentStop` draait, dan blokkeert het met de reden uit "Hergebruik en UX"
-  punt 1 en `Gevraagd: pnpm test:db`. Met `e2e/a.spec.ts` (voorbeeld) erbij eindigt de reden op `Gevraagd: pnpm test:db, pnpm ui:check`.
-  Met alleen `test/security/resources.ts` is het `Gevraagd: pnpm test:db`. Toets: `test/hooks/werkstraat-runnerbewijs.test.ts`
-- **ci-bewijs/AC-2** — Gegeven dezelfde diff met `db/` en HEAD `abcdef1234…`, wanneer het rapport
-  `Runnerbewijs: pnpm test:db groen op abcdef1` bevat, dan `{}`. Met een andere sha, een sha van 6 tekens, of een
-  falende `git rev-parse`, blokkeert het. Met `db/` en `e2e/` en alleen een bewijsregel voor `pnpm test:db` blokkeert
-  het ook. De bewijsregel als opsommingspunt (`- Runnerbewijs: …`) telt; midden in een zin niet. Toets: `test/hooks/werkstraat-runnerbewijs.test.ts`
-- **ci-bewijs/AC-3** — Gegeven een diff met `db/` en `e2e/`, wanneer het rapport `goedgekeurd onder voorbehoud van
-  runnerchecks` en een codeblok met `pnpm test:db` en `pnpm ui:check` bevat, dan `{}`. Ontbreekt `pnpm ui:check` in
-  het codeblok (ook als het erbuiten staat), dan blokkeert het. Gegeven alleen `src/a.ts` (voorbeeld), dan `{}` met alleen de kop,
-  zonder `git rev-parse HEAD` via `deps.run`. Toets:
+- **ci-bewijs/AC-1** — Given a reviewer report with `## Bevindingen` and `Geen blokkerende bevindingen`, and a
+  diff with `db/migrations/x.sql` (example), when `subagentStop` runs, then it blocks with the reason from "Reuse and UX"
+  point 1 and `Gevraagd: pnpm test:db`. With `e2e/a.spec.ts` (example) added the reason ends in `Gevraagd: pnpm test:db, pnpm ui:check`.
+  With only `test/security/resources.ts` it is `Gevraagd: pnpm test:db`. Test: `test/hooks/werkstraat-runnerbewijs.test.ts`
+- **ci-bewijs/AC-2** — Given the same diff with `db/` and HEAD `abcdef1234…`, when the report contains
+  `Runnerbewijs: pnpm test:db groen op abcdef1`, then `{}`. With a different sha, a sha of 6 characters, or a
+  failing `git rev-parse`, it blocks. With `db/` and `e2e/` and only an evidence line for `pnpm test:db` it blocks
+  as well. The evidence line as a bullet (`- Runnerbewijs: …`) counts; in the middle of a sentence it does not. Test: `test/hooks/werkstraat-runnerbewijs.test.ts`
+- **ci-bewijs/AC-3** — Given a diff with `db/` and `e2e/`, when the report contains `goedgekeurd onder voorbehoud van
+  runnerchecks` and a code block with `pnpm test:db` and `pnpm ui:check`, then `{}`. If `pnpm ui:check` is missing from
+  the code block (even if it is outside it), it blocks. Given only `src/a.ts` (example), then `{}` with only the heading,
+  without `git rev-parse HEAD` via `deps.run`. Test:
   `test/hooks/werkstraat-runnerbewijs.test.ts`
-- **ci-bewijs/AC-4** — Gegeven het `run`-blok van de job `secrets`, wanneer het draait met `EVENT` `push`,
-  `merge_group` of `workflow_dispatch`, dan krijgt betterleaks `--log-opts HEAD`. Elke regel met `betterleaks git` in de job
-  heeft `--log-opts`. Toets: `test/rails/ci-scan.test.ts`
-- **ci-bewijs/AC-5** — Gegeven een log met `FAIL  test/a.test.ts > x` (met ANSI-kleurcodes en tijdstempel) op regel 10
-  en een `##[error]` op regel 80, wanneer `foutUittreksel` draait, dan eerst de regel `FAIL  …` zonder tijdstempel, dan
-  `…`, dan het venster van regel 65 tot en met 80; de ANSI-codes in de regel vooraan blijven. Een markering binnen het
-  venster komt niet vooraan. Zonder markering blijft het resultaat gelijk aan ci-log/AC-3 en ci-log/AC-4. Toets: `test/scripts/ci-loguittreksel.test.ts`
-- **ci-bewijs/AC-6** — Gegeven 30 markeringsregels ver vóór één `##[error]`, wanneer `foutUittreksel` draait, dan de
-  eerste 20, `…` en het venster. Gegeven een log zonder `##[error]` met `  1) [chromium] › e2e/a.spec.ts:3:1 › t` op
-  regel 5 en `not ok 2 - x` op regel 90 van 100, dan die eerste regel, `…` en de laatste 30 regels. Toets:
+- **ci-bewijs/AC-4** — Given the `run` block of the job `secrets`, when it runs with `EVENT` `push`,
+  `merge_group` or `workflow_dispatch`, then betterleaks gets `--log-opts HEAD`. Every line with `betterleaks git` in the job
+  has `--log-opts`. Test: `test/rails/ci-scan.test.ts`
+- **ci-bewijs/AC-5** — Given a log with `FAIL  test/a.test.ts > x` (with ANSI color codes and timestamp) on line 10
+  and a `##[error]` on line 80, when `foutUittreksel` runs, then first the line `FAIL  …` without timestamp, then
+  `…`, then the window from line 65 through 80; the ANSI codes in the line at the front stay. A marker inside the
+  window does not come first. Without a marker the result stays the same as ci-log/AC-3 and ci-log/AC-4. Test: `test/scripts/ci-loguittreksel.test.ts`
+- **ci-bewijs/AC-6** — Given 30 marker lines far before a single `##[error]`, when `foutUittreksel` runs, then the
+  first 20, `…` and the window. Given a log without `##[error]` with `  1) [chromium] › e2e/a.spec.ts:3:1 › t` on
+  line 5 and `not ok 2 - x` on line 90 of 100, then that first line, `…` and the last 30 lines. Test:
   `test/scripts/ci-loguittreksel.test.ts`
-- **ci-bewijs/AC-7** — `roodMelding(12)` geeft letterlijk
-  `CI is rood; herstel de oorzaak en controleer de nieuwe commit (fouten per rode job: pnpm pr:log 12)`. Toets:
+- **ci-bewijs/AC-7** — `roodMelding(12)` returns literally
+  `CI is rood; herstel de oorzaak en controleer de nieuwe commit (fouten per rode job: pnpm pr:log 12)`. Test:
   `test/scripts/pr-verify-rood.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Reviewer in spec-review-modus op een PR die alleen een spec onder `docs/` raakt | Geen runnerpad, dus alleen de kop | — |
-| Werkmap met een verwijderd bestand onder `db/` | `deps.changed()` laat verwijderde bestanden weg, dus geen eis | — |
-| Bewijsregel met hoofdletters in de sha | Telt niet: alleen kleine hextekens, zoals `git rev-parse` ze geeft | — |
-| Een geheim op een branch zonder PR | Niet meer in CI gemeld. De pre-commit-scan blijft, en R-SEC-06 eist secret scanning met push protection | — |
-| Ongecommitte wijziging onder `db/` met een bewijsregel op de sha van HEAD | Gaat door: het bewijs geldt voor HEAD, niet voor de werkmap. De review toetst de gecommitte stand | — |
-| Markering in een venster dat door de grens van 120 regels wegvalt | Komt niet vooraan; de telregel meldt het weglaten | — |
+| Reviewer in spec review mode on a PR that only touches a spec under `docs/` | No runner path, so only the heading | — |
+| Worktree with a deleted file under `db/` | `deps.changed()` leaves out deleted files, so no requirement | — |
+| Evidence line with uppercase letters in the sha | Does not count: only lowercase hex characters, as `git rev-parse` gives them | — |
+| A secret on a branch without a PR | No longer reported in CI. The pre-commit scan stays, and R-SEC-06 requires secret scanning with push protection | — |
+| Uncommitted change under `db/` with an evidence line on the sha of HEAD | Passes: the evidence applies to HEAD, not to the worktree. The review tests the committed state | — |
+| Marker in a window that drops out because of the limit of 120 lines | Does not come first; the count line reports the omission | — |
 
-## Raakt ook
+## Also affects
 
-- `test/rails/ci-scan.test.ts`: de test "bij %s alle gefetchte refs, zonder beperking" verandert van verwachting
-  (R-TEST-02, reden: besluit van de eigenaar bij #758).
-- De hooks draaien van `main` (`.claude/hooks/`, anker). AC-1 tot en met AC-3 werken pas na de merge.
-- Beschermde paden: `rails/**` en `scripts/**` (voorReview), `.github/**` (altijdVragen; de hoofdsessie bewerkt het met
-  akkoord van de eigenaar). Kritiek werk, dus de eigenaar keurt goed en merget.
-- Renovate-PR #967 wijzigt dezelfde job `secrets` op de regels van `mise-action`. Renovate zet die PR zelf opnieuw op bij
-  een conflict.
+- `test/rails/ci-scan.test.ts`: the test "bij %s alle gefetchte refs, zonder beperking" changes its expectation
+  (R-TEST-02, reason: decision of the owner at #758).
+- The hooks run from `main` (`.claude/hooks/`, anchor). AC-1 through AC-3 only work after the merge.
+- Protected paths: `rails/**` and `scripts/**` (voorReview), `.github/**` (altijdVragen; the main session edits it with
+  approval of the owner). Critical work, so the owner approves and merges.
+- Renovate PR #967 changes the same job `secrets` on the lines of `mise-action`. Renovate rebuilds that PR itself on
+  a conflict.
 
-## Buiten scope
+## Out of scope
 
-- De reviewer zelf runnerchecks laten draaien. Hij leest alleen (R-ROLE-02).
-- Een CI-check op de PR-sectie Bewijs. Daar besloot de eigenaar tegen (OV-1): CI draait `gate:slow` zelf al.
-- ANSI-kleurcodes uit het hele uittreksel halen.
-- Runnerbewijs eisen bij andere paden, zoals `src/web/`, `src/api/` of `*.int.test.ts`. #683 noemt alleen `db/`,
-  `test/security/` en `e2e/`; een bredere set is een nieuw leerpunt.
-- `.claude/agents/reviewer.md` en `docs/operations/review-checklists.md` (beide op hun bytegrens): de melding van de hook
-  geeft de reviewer de route.
+- Letting the reviewer run runner checks itself. It only reads (R-ROLE-02).
+- A CI check on the PR section Bewijs. The owner decided against it (OV-1): CI already runs `gate:slow` itself.
+- Removing ANSI color codes from the whole excerpt.
+- Requiring runner evidence for other paths, such as `src/web/`, `src/api/` or `*.int.test.ts`. #683 only names `db/`,
+  `test/security/` and `e2e/`; a broader set is a new lesson.
+- `.claude/agents/reviewer.md` and `docs/operations/review-checklists.md` (both at their byte limit): the message of the hook
+  gives the reviewer the route.
 
-## Testplan
+## Test plan
 
-Unit-tests zonder netwerk en zonder database. AC-4 draait het `run`-blok in de kooi, zoals de bestaande test. De
-regel "elke `betterleaks git` heeft `--log-opts`" heeft geen kooi nodig. Daarnaast `pnpm gate:fast` lokaal groen, en
-de CI-uitslag op de head van de PR.
+Unit tests without network and without database. AC-4 runs the `run` block in the cage, like the existing test. The
+rule "every `betterleaks git` has `--log-opts`" needs no cage. In addition `pnpm gate:fast` green locally, and
+the CI result on the head of the PR.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — #683: een reviewer-stophook met runnerbewijs of voorbehoud. Geen CI-check op de PR-sectie
-  Bewijs (eigenaar, 24 november 2026).
-- **OV-2 ✅ besloten** — #758: buiten een PR scant de job alleen de geschiedenis van HEAD. Er komt geen aparte scan van
-  alle branches (eigenaar, 24 november 2026).
-- **OV-3 ✅ besloten** — #961: kleine aanvulling. `pnpm pr:verify` verwijst bij rood naar `pnpm pr:log <nr>`, en het
-  uittreksel neemt foutmarkeringen op (eigenaar, 24 november 2026).
+- **OV-1 ✅ decided** — #683: a reviewer stop hook with runner evidence or a reservation. No CI check on the PR section
+  Bewijs (owner, 24 November 2026).
+- **OV-2 ✅ decided** — #758: outside a PR the job only scans the history of HEAD. There will be no separate scan of
+  all branches (owner, 24 November 2026).
+- **OV-3 ✅ decided** — #961: small addition. `pnpm pr:verify` points to `pnpm pr:log <nr>` on red, and the
+  excerpt includes error markers (owner, 24 November 2026).

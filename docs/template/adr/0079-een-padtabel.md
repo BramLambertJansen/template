@@ -1,64 +1,65 @@
-# 0079 — Eén padtabel voor schrijfniveau en besluit
+# 0079 — One path table for write level and decision
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-12 (#692): door ADR 0089 punt 3, in de template deels: punt 4, "elk ADR is `besluit-pr`" betekent daar eigenaarmerge, geen aparte PR; blijft: de padtabel als enige definitie van kritiek
-Herzien: 2026-11-12 (#696): door ADR 0089 punt 3 en 5, de vorige regel vervalt: punt 3, `CODEOWNERS` wordt afgeleid uit elk pad met een besluit anders dan `agent`, niet uit `schrijven`; punt 4, "elk ADR is `besluit-pr`" wordt: elk ADR heeft de eigenaar als code-eigenaar; `docs/template/**` krijgt besluit `eigenaar`
-Herzien: 2026-11-16 (#748): punt 1 en 3, in een app vult het optionele `.claude/gates.app.json` de tabel aan (alleen toevoegen of aanscherpen, geen `altijdVragen` en geen `agent`, geen glob uit `gates.json`); de lezers voegen samen met strengste-wint; de vloer telt acht paden, met `.claude/gates.app.json`
+Revised: 2026-11-12 (#692): door ADR 0089 punt 3, in de template deels: punt 4, "elk ADR is `besluit-pr`" betekent daar eigenaarmerge, geen aparte PR; blijft: de padtabel als enige definitie van kritiek
+Revised: 2026-11-12 (#696): door ADR 0089 punt 3 en 5, de vorige regel vervalt: punt 3, `CODEOWNERS` wordt afgeleid uit elk pad met een besluit anders dan `agent`, niet uit `schrijven`; punt 4, "elk ADR is `besluit-pr`" wordt: elk ADR heeft de eigenaar als code-eigenaar; `docs/template/**` krijgt besluit `eigenaar`
+Revised: 2026-11-16 (#748): punt 1 en 3, in een app vult het optionele `.claude/gates.app.json` de tabel aan (alleen toevoegen of aanscherpen, geen `altijdVragen` en geen `agent`, geen glob uit `gates.json`); de lezers voegen samen met strengste-wint; de vloer telt acht paden, met `.claude/gates.app.json`
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0045](0045-railwerk.md) punt 1, 7 en 9 (de lijsten worden kolommen, de terugval bij een ontbrekende lijst
-vervalt), [0046](0046-werkstraat-en-beslisroute.md) punt 27 en 28 (`voorReview` en de bron van CODEOWNERS komen uit de
-padtabel), [0062](0062-spec-en-bouw-in-een-pr.md) punt 2 (de kritieke paden komen uit de padtabel) en
-[0069](0069-agent-merge-niet-kritiek.md) punt 1 (`agentMerge.toegestaan` en `agentMerge.kritiek` worden de kolom `besluit`).
-Drempel: A4. Uitwerking: [spec](../specs/padtabel.md). Aanleiding: vraag van de eigenaar op 4 november 2026 ("Staan er zaken
-in het framework die te complex zijn opgezet?"), bevinding A en B.
+Changes [0045](0045-railwerk.md) points 1, 7 and 9 (the lists become columns, the fallback for a missing list
+lapses), [0046](0046-werkstraat-en-beslisroute.md) points 27 and 28 (`voorReview` and the source of CODEOWNERS come from the
+path table), [0062](0062-spec-en-bouw-in-een-pr.md) point 2 (the critical paths come from the path table) and
+[0069](0069-agent-merge-niet-kritiek.md) point 1 (`agentMerge.toegestaan` and `agentMerge.kritiek` become the column `besluit`).
+Threshold: A4. Worked out in: [spec](../specs/padtabel.md). Trigger: question from the owner on 4 November 2026 ("Staan er zaken
+in het framework die te complex zijn opgezet?"), finding A and B.
 
 ## Context
 
-Hoe zwaar een pad beschermd is, staat op zes plekken: in `.claude/gates.json` `gates`, `voorReview`, `altijdVragen`,
-`agentMerge.toegestaan` en `agentMerge.kritiek`, en in code de lijst `KRITIEK` in `scripts/kit/lane.mjs`. Een agent moet zes
-lijsten afwegen voor één pad; `check-docs` houdt ze met spiegelregels bij elkaar. Er zijn drie definities van "kritiek":
-R-WORK-05 en `lane.mjs` (besluit-PR) en `agentMerge.kritiek` (alleen: de eigenaar merget).
+How heavily a path is protected is stated in six places: in `.claude/gates.json` `gates`, `voorReview`, `altijdVragen`,
+`agentMerge.toegestaan` and `agentMerge.kritiek`, and in code the list `KRITIEK` in `scripts/kit/lane.mjs`. An agent must weigh six
+lists for one path; `check-docs` keeps them together with mirror rules. There are three definitions of "critical":
+R-WORK-05 and `lane.mjs` (decision PR) and `agentMerge.kritiek` (only: the owner merges).
 
-Bevinding B: `.claude/decisions.json` bevat naast `requiredChecks` 26 records die sinds ADR 0063 punt 5 niets geven (R-WORK-24).
+Finding B: `.claude/decisions.json` holds besides `requiredChecks` 26 records that since ADR 0063 point 5 give nothing (R-WORK-24).
 
-## Besluit
+## Decision
 
-1. **Eén tabel.** `.claude/gates.json` krijgt `paden`: per glob `schrijven` (`gate`, `voorReview`, `altijdVragen`;
-   ontbrekend = vrij) en `besluit` (`agent`, `eigenaar`, `besluit-pr`; ontbrekend = eigenaar). Per kolom wint de strengste
-   waarde over alle passende globs; de volgorde doet er niet toe. Een pad zonder passende glob is vrij en eigenaar.
-2. **Alles wordt afgeleid**, door één functie in `rails/hooks/lib/`, voor rolhek, diff-guard, lane, agent-merge, `pr:merge`
-   en `check-docs`. Kritiek is `besluit-pr` of `schrijven: altijdVragen`; agent-mergebaar (padgedeelte) is alleen strengste
-   besluit `agent` met schrijven vrij. `KRITIEK` verdwijnt uit `lane.mjs`. In de nieuwe vorm bestaat geen terugval bij een
-   ontbrekende lijst meer: een lege lijst is leeg. De structurele vangnetten in code blijven.
-3. **Samenhang in plaats van spiegeling.** `check-docs` eist: `altijdVragen` ⇒ `besluit-pr`; schrijven ≥ `gate` ⇒ besluit niet
-   `agent`; een vaste vloer (onder meer `.claude/gates.json` zelf is `altijdVragen` en `besluit-pr`); geen dubbele of onbekende
-   sleutel en geen onbekende waarde. De spiegels naar CODEOWNERS en de Edit-`ask` blijven, en het schrijfrecht van de rollen
-   wordt tegen de afgeleide gates getoetst. Bij het lezen telt een onleesbare rij als strengste niveau.
-4. **Eén definitie van kritiek.** R-WORK-05 verwijst naar de padtabel plus de inhoudsregels uit 0062 punt 2 die geen pad zijn
-   (migraties). "Alleen de eigenaar merget" heet `besluit: eigenaar`. Elk ADR is `besluit-pr`. De modus
-   `merge: "niet-kritiek"` blijft bestaan en betekent: de hoofdsessie mag mergen wat volgens de padtabel `agent` is.
-5. **Niets wordt losser.** Een blijvende test eist per pad dat de tabel minstens zo streng is als de vastgelegde lijsten van
-   main 30cc352 met de oude `KRITIEK`.
-6. **Overgang.** Lezers in hooks en scripts accepteren de oude vorm (zonder `paden`) en de nieuwe; beide tegelijk faalt dicht.
-   `check-docs` meldt de oude vorm als rood, met een migratiemelding.
-7. **Het niveau lezen, niet afwegen:** `node scripts/kit/feiten.mjs pad <pad>`.
-8. **Register zonder dode records (B).** `.claude/decisions.json` houdt alleen `version` en `requiredChecks`; de lezer
-   accepteert ook een oud register met records.
-9. **Terugval.** Blijkt één pad losser beoordeeld dan vóór de bouw-PR, dan gaat de bouw-PR terug. De eigenaar beslist.
+1. **One table.** `.claude/gates.json` gets `paden`: per glob `schrijven` (`gate`, `voorReview`, `altijdVragen`;
+   missing = free) and `besluit` (`agent`, `eigenaar`, `besluit-pr`; missing = owner). Per column the strictest
+   value over all matching globs wins; the order does not matter. A path without a matching glob is free and owner.
+2. **Everything is derived**, by one function in `rails/hooks/lib/`, for role gate, diff-guard, lane, agent-merge, `pr:merge`
+   and `check-docs`. Critical is `besluit-pr` or `schrijven: altijdVragen`; agent-mergeable (path part) is only strictest
+   decision `agent` with write free. `KRITIEK` disappears from `lane.mjs`. In the new form no fallback for a
+   missing list exists any more: an empty list is empty. The structural safety nets in code stay.
+3. **Coherence instead of mirror.** `check-docs` demands: `altijdVragen` ⇒ `besluit-pr`; write ≥ `gate` ⇒ decision not
+   `agent`; a fixed floor (among others `.claude/gates.json` itself is `altijdVragen` and `besluit-pr`); no duplicate or unknown
+   key and no unknown value. The mirrors to CODEOWNERS and the Edit `ask` stay, and the write access of the roles
+   is tested against the derived gates. On reading an unreadable row counts as the strictest level.
+4. **One definition of critical.** R-WORK-05 refers to the path table plus the content rules from 0062 point 2 that are not a path
+   (migrations). "Only the owner merges" is called `besluit: eigenaar`. Every ADR is `besluit-pr`. The mode
+   `merge: "niet-kritiek"` keeps existing and means: the main session may merge what is `agent` according to the path table.
+5. **Nothing gets looser.** A permanent test demands per path that the table is at least as strict as the recorded lists of
+   main 30cc352 with the old `KRITIEK`.
+6. **Transition.** Readers in hooks and scripts accept the old form (without `paden`) and the new one; both at once fails closed.
+   `check-docs` reports the old form as red, with a migration message.
+7. **Read the level, do not weigh it:** `node scripts/kit/feiten.mjs pad <pad>`.
+8. **Registry without dead records (B).** `.claude/decisions.json` keeps only `version` and `requiredChecks`; the reader
+   also accepts an old registry with records.
+9. **Fallback.** If one path turns out to be judged more loosely than before the build PR, the build PR goes back. The owner decides.
 
-## Alternatieven
+## Alternatives
 
-- **Spiegelregels aanscherpen.** Houdt zes plekken en drie betekenissen van kritiek.
-- **Geordende regels, eerste treffer wint.** Een verschoven regel maakt een pad stil losser; strengste-wint niet.
-- **`KRITIEK` in code houden.** Een tweede bron die een app niet ziet of aanvult.
-- **Oude lijsten als gegenereerde kopie laten staan.** Brengt de dubbele bron terug.
+- **Tightening mirror rules.** Keeps six places and three meanings of critical.
+- **Ordered rules, first match wins.** A moved rule silently makes a path looser; strictest-wins does not.
+- **Keeping `KRITIEK` in code.** A second source that an app does not see or extend.
+- **Leaving old lists as a generated copy.** Brings back the double source.
 
-## Gevolgen
+## Consequences
 
-- Eén plek per pad; een nieuw beschermd pad is één rij. De spiegelregels tussen de lijsten vervallen.
-- Oude code die na de merge `gates.json` of `decisions.json` uit main leest, faalt dicht (oude lezers gooien zonder `gates` of
-  `decisions`) tot de branch op main is gebaseerd.
-- Bestaande tests die de ruwe vorm lezen of samenstellen, of een vervallen regel toetsen, veranderen; de lijst staat in de
-  spec. De merge van deze besluit-PR is het eigenaarakkoord daarvoor (R-TEST-02).
-- `docs/adr/**` wordt ook voor lane en agent-merge expliciet `besluit-pr`; ADR's waren daar al dicht.
+- One place per path; a new protected path is one row. The mirror rules between the lists lapse.
+- Old code that reads `gates.json` or `decisions.json` from main after the merge fails closed (old readers throw without `gates` or
+  `decisions`) until the branch is based on main.
+- Existing tests that read or compose the raw form, or test a lapsed rule, change; the list is in the
+  spec. The merge of this decision PR is the owner approval for that (R-TEST-02).
+- `docs/adr/**` also becomes explicitly `besluit-pr` for lane and agent-merge; ADRs were already closed there.

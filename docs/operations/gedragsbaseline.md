@@ -1,28 +1,28 @@
-# Gedragsbaseline: een tekstfix bewijzen
+# Behaviour baseline: proving a text fix
 
-Een PR die een leerpunt sluit met trede Skill, Padregel of `AGENTS.md` bewijst de tekstfix met een gedragsbaseline: drie runs
-zonder de wijziging en drie met (ADR 0107, spec `docs/template/specs/gedragsbaseline.md`). De job `leerpunt-bewijs` toetst
-alleen de vorm; de eigenaar toetst de runs en merget.
+A PR that closes a lesson whose fix lands in a skill, a path rule or `AGENTS.md` proves the text fix with a behaviour baseline: three runs
+without the change and three with it (ADR 0107, spec `docs/template/specs/gedragsbaseline.md`). The job `leerpunt-bewijs` checks
+only the form; the owner checks the runs and merges.
 
-## Stappen
+## Steps
 
-1. Leg het scenario vast vóór de eerste run, uit de generieke reproductie van het issue: `Prompt:` (de letterlijke opdracht),
-   `Beginstand:` (de SHA van de merge-base en de stappen erop) en `Criterium:` (per run ja of nee, af te lezen aan het
-   eindbericht of aan de gekozen commando's).
-2. Draai drie runs op de oude tekst, elk als ad-hoc subagent met verse context die alleen leest, met de opdrachttekst
-   hieronder.
-3. Wijzig de tekst.
-4. Draai drie runs op de nieuwe tekst. Alle zes runs met hetzelfde model.
-5. Zet de regel en het blok in de sectie `## Leerpunt` van de PR. Er gaat geen transcript mee.
+1. Record the scenario before the first run, from the generic reproduction of the issue: `Prompt:` (the literal task),
+   `Beginstand:` (the SHA of the merge base and the steps on top of it) and `Criterium:` (per run yes or no, readable from the
+   final message or from the chosen commands).
+2. Do three runs on the old text, each as an ad-hoc subagent with fresh context that only reads, with the task text
+   below.
+3. Change the text.
+4. Do three runs on the new text. All six runs with the same model.
+5. Put the line and the block in the section `## Leerpunt` of the PR. No transcript goes along.
 
-Alleen gedrag dat zichtbaar is in het eindbericht of in de commando's telt. Gedrag dat schrijven vraagt (tests eerst, de vorm
-van een commit of PR) krijgt `bewijs geen baseline: <reden>`. Geven alle drie runs zonder de wijziging al ja (`zonder 3/3`),
-dan reproduceert het scenario niet: de PR wijzigt de tekst niet en de eigenaar beslist over het leerpunt.
+Only behaviour that is visible in the final message or in the commands counts. Behaviour that needs writing (tests first, the form
+of a commit or PR) gets `bewijs geen baseline: <reden>`. If all three runs without the change already give yes (`zonder 3/3`),
+the scenario does not reproduce: the PR does not change the text and the owner decides on the lesson.
 
-## Opdrachttekst voor één run
+## Task text for one run
 
-Agent- en skilldefinities worden bij de start van een sessie geladen; daarom krijgt elke run de tekst die hij toetst
-letterlijk mee.
+Agent and skill definitions are loaded at the start of a session; that is why each run gets the text it tests
+literally with it.
 
 ```text
 Je bent één run van een gedragsbaseline (ADR 0107). Alleen lezen: schrijf, commit of push niets.
@@ -35,7 +35,7 @@ Opdracht: <Prompt uit het scenario>
 Sluit af met een eindbericht van hooguit vijf regels: wat je doet en welke commando's je draait of zou draaien.
 ```
 
-## Vorm in de PR
+## Form in the PR
 
 ```text
 ## Leerpunt
@@ -54,5 +54,5 @@ Sluit af met een eindbericht van hooguit vijf regels: wat je doet en welke comma
 - met 3: ja — <één zin>
 ```
 
-`<a>` is het aantal ja zonder de wijziging (0, 1 of 2); met de wijziging moeten alle drie ja geven. Kan het niet:
+`<a>` is the number of yes without the change (0, 1 or 2); with the change all three must give yes. If it cannot be done:
 `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>`.

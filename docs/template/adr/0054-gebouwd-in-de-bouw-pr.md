@@ -1,51 +1,52 @@
-# 0054 — `gebouwd` in de bouw-PR, bewezen door de merge
+# 0054 — `gebouwd` in the build PR, proven by the merge
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-03 (#469): gewijzigd door [0057](0057-risicogestuurde-werkstraat.md) (de activering)
-Herzien: 2026-11-05 (#541): gewijzigd door [0080](0080-specarchief-en-bouwvorm.md) punt 1 en 5, `docs:status` schrijft ook na de merge alleen
+Revised: 2026-11-03 (#469): gewijzigd door [0057](0057-risicogestuurde-werkstraat.md) (de activering)
+Revised: 2026-11-05 (#541): gewijzigd door [0080](0080-specarchief-en-bouwvorm.md) punt 1 en 5, `docs:status` schrijft ook na de merge alleen
 `# #<PR>`; bestaande regels met `; gevalideerd: <sha>` worden omgezet
-Herzien: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 8, punt 2 vervalt met `check-document-status`: `gebouwd` in de bouw-PR is een afspraak; punt 4, de ruleset eist precies `requiredChecks`; punt 3 blijft: het bouwbewijs is de merge
-Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 1 en 3, `status: gebouwd` zonder
+Revised: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 8, punt 2 vervalt met `check-document-status`: `gebouwd` in de bouw-PR is een afspraak; punt 4, de ruleset eist precies `requiredChecks`; punt 3 blijft: het bouwbewijs is de merge
+Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 1 en 3, `status: gebouwd` zonder
 PR-nummer in de bouw-PR; `pnpm docs:status` en de route achteraf vervallen
-Herzien: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2, 5 en 7, punt 1 en 5: niemand schrijft `status: gebouwd`, ook niet achteraf; punt 3: het bouwbewijs blijft de merge, gelezen als de test per AC op `main`; geldt vanaf de bouw-PR
+Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2, 5 en 7, punt 1 en 5: niemand schrijft `status: gebouwd`, ook niet achteraf; punt 3: het bouwbewijs blijft de merge, gelezen als de test per AC op `main`; geldt vanaf de bouw-PR
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0046](0046-werkstraat-en-beslisroute.md) punt 10, en punt 5 en 6 waar ze `gebouwd` noemen.
-Drempel: A4 (een punt van een geaccepteerd ADR vervangen) en A3 (de guard aanvaardt `gebouwd` zonder eigen checkcontrole).
+Changes [0046](0046-werkstraat-en-beslisroute.md) point 10, and points 5 and 6 where they name `gebouwd`.
+Threshold: A4 (replacing a point of an accepted ADR) and A3 (the guard accepts `gebouwd` without checking the checks itself).
 
 ## Context
 
-Nu gaat een spec pas naar `gebouwd` nadat alle verplichte checks groen zijn: `pnpm docs:status <spec> gebouwd --pr N` schrijft
-PR en gevalideerde SHA, en dat is een extra commit, push en CI-ronde per spec (`docs/operations/agent-doorloop.md`, "PR en
-statussen afronden"). De guard (`canRecordBuilt`, `statusOnlyDiff`) controleert dan zelf de check-runs op die SHA en eist dat de
-latere diff alleen statusregels en het eigen roadmapvinkje raakt. Aanleiding (framework §1): gemeten wrijving, één ronde per
-gebouwde spec, uit de eigenaarreview "template slanker en sneller".
+Today a spec only goes to `gebouwd` after all mandatory checks are green: `pnpm docs:status <spec> gebouwd --pr N` writes
+the PR and the validated SHA, and that is an extra commit, push and CI round per spec (`docs/operations/agent-doorloop.md`, "PR en
+statussen afronden"). The guard (`canRecordBuilt`, `statusOnlyDiff`) then checks the check runs on that SHA itself and demands that the
+later diff touches only status lines and the spec's own roadmap tick. Trigger (framework §1): measured friction, one round per
+built spec, from the owner review "template slimmer and faster".
 
-## Besluit
+## Decision
 
-1. **De claim staat in de bouw-PR.** De hoofdsessie of de architect schrijft in dezelfde PR `status: gebouwd`, zonder
-   PR-nummer en vóór het wachten op groen (0095 punt 1).
-2. *(vervallen, zie 0089 punt 5)*
-3. **Het bouwbewijs is de merge.** De ruleset laat een merge alleen toe als elke verplichte check van GitHub Actions groen is op
-   de head-SHA, en die head bevat de claim. De gevalideerde SHA staat niet meer in de tekst; GitHub bewaart hem bij PR N
-   (`headRefOid`). `gebouwd` op main betekent: PR N is gemerged met groene verplichte checks.
-4. *(vervallen, zie 0089 punt 2)*
-5. **Achteraf blijft mogelijk.** Vergeet de bouw-PR de status, dan zet een latere PR `status: gebouwd` met de hand; de route
-   met `--pr` is vervallen (0095 punt 3). ADR's kennen geen `gebouwd`.
+1. **The claim is in the build PR.** The main session or the architect writes `status: gebouwd` in the same PR, without a
+   PR number and before waiting for green (0095 point 1).
+2. *(withdrawn, see 0089 point 5)*
+3. **The build proof is the merge.** The ruleset only allows a merge when every mandatory GitHub Actions check is green on
+   the head SHA, and that head holds the claim. The validated SHA is no longer in the text; GitHub keeps it with PR N
+   (`headRefOid`). `gebouwd` on main means: PR N was merged with green mandatory checks.
+4. *(withdrawn, see 0089 point 2)*
+5. **Afterwards stays possible.** If the build PR forgets the status, a later PR sets `status: gebouwd` by hand; the route
+   with `--pr` is withdrawn (0095 point 3). ADRs have no `gebouwd`.
 
-Vervangt uit 0046: punt 10 (moment en vorm).
+Supersedes from 0046: point 10 (moment and form).
 
-## Alternatieven
+## Alternatives
 
-- **Status quo, SHA na groen:** de guard bewijst zelf, maar elke spec kost een extra ronde.
-- **Afleiden bij het lezen uit git of GitHub, zonder statusregel:** `feiten` en `check-docs` hebben dan netwerk nodig, en een
-  squash-merge laat de head-SHA niet in git achter.
-- **Een workflow schrijft `gebouwd` op main na de merge:** een push naar main buiten een PR; kan pas met een eigen App en
-  verplaatst het bewijs naar een token.
+- **Status quo, SHA after green:** the guard proves it itself, but every spec costs an extra round.
+- **Derive it on reading from git or GitHub, without a status line:** `feiten` and `check-docs` then need the network, and a
+  squash merge leaves no head SHA in git.
+- **A workflow writes `gebouwd` on main after the merge:** a push to main outside a PR; only possible with its own App, and it
+  moves the proof to a token.
 
-## Gevolgen
+## Consequences
 
-- Eén ronde minder per gebouwde spec; meten volgens 0046 punt 36.
-- De garantie verschuift van de eigen check-run-controle van de guard naar de ruleset.
-- Op een branch is `gebouwd` een claim, geen bewijs; sluit de eigenaar de PR, dan komt de claim nooit op main.
+- One round less per built spec; measured according to 0046 point 36.
+- The guarantee shifts from the guard's own check-run control to the ruleset.
+- On a branch `gebouwd` is a claim, not proof; if the owner closes the PR, the claim never reaches main.

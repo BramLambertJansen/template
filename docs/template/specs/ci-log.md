@@ -1,179 +1,191 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: ci-log
 ---
 
-# De log van een rode CI-job in één aanroep: `pnpm pr:log <nummer>`
+# The log of a red CI job in one call: `pnpm pr:log <nummer>`
 
-## Doel
+## Goal
 
-De hoofdsessie ziet met één commando, lokaal en in de cloud, per rode CI-job van een PR alleen de regels rond elke fout,
-zonder de volledige log in de context (ADR 0102, leerpunt #679).
+With one command, locally and in the cloud, the main session sees for each red CI job of a PR only the lines around each
+error, without the full log in the context (ADR 0102, lesson #679).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-- **Hoofdsessie:** draait `pnpm pr:log <nummer>` na een rode `pnpm pr:verify`, pas als het anker deze wijziging heeft (na de
-  merge); de skill `opleveren` en de receptenkaart noemen het.
-- **Subagents:** krijgen een weigering van het rolhek; de hoofdsessie levert de uitslag aan.
-- **Tester:** schrijft vóór de bouw de tabeltest van het rolhek (risicowerk, R-WORK-04: een vertrouwensgrens, drempel A3).
-- **Eigenaar:** besluit via ADR 0102 en de merge; keurt in de PR de prompt voor de enige proef goed (zie Testplan, OV-3).
+- **Main session:** runs `pnpm pr:log <nummer>` after a red `pnpm pr:verify`, only once the anchor has this change (after
+  the merge); the skill `opleveren` and the recipe card name it.
+- **Subagents:** get a refusal from the role gate; the main session provides the result.
+- **Tester:** writes the table test of the role gate before the build (risk work, R-WORK-04: a trust boundary, threshold A3).
+- **Owner:** decides through ADR 0102 and the merge; approves in the PR the prompt for the single trial (see Test plan, OV-3).
 
-## Kopieer de vorm van
+## Data changes (with grants)
 
-- `scripts/kit/pr-verify.mjs` — de vertrouwde basis (origin/main), `readAuthority` voor de repository, het argumentformaat en
-  de foutafhandeling in `main()`.
-- `scripts/kit/pr-merge.mjs` — `ZONDER_BIN`: `gh` draait zonder de bin-map van node_modules in het PATH.
-- `scripts/kit/github-evidence.mjs` — `parsePullRequest` voor de kop van de PR (ook de weigering van een fork).
-- `scripts/kit/pr-resolve.mjs` — een kitscript onder de ankertoets, met de regel in `KIT_SCRIPTS` van
+n/a — no table and no migration; a script and a rule in the role gate (see "Reuse and UX").
+
+## Routes and error codes
+
+n/a — no API route; the output and exit codes of the script are in "Reuse and UX", "The script".
+
+## Integration
+
+n/a — no external service of the app: the script reads the jobs and logs of GitHub Actions through the `gh` CLI of the development environment (R-SEC-09), outside the integration pattern of ADR 0077; the calls are in "Reuse and UX".
+
+## Copy the shape of
+
+- `scripts/kit/pr-verify.mjs` — the trusted base (origin/main), `readAuthority` for the repository, the argument format and
+  the error handling in `main()`.
+- `scripts/kit/pr-merge.mjs` — `ZONDER_BIN`: `gh` runs without the bin directory of node_modules in the PATH.
+- `scripts/kit/github-evidence.mjs` — `parsePullRequest` for the head of the PR (also the refusal of a fork).
+- `scripts/kit/pr-resolve.mjs` — a kit script under the anchor check, with the rule in `KIT_SCRIPTS` of
   `rails/hooks/lib/rolhek.mjs`.
-- `test/hooks/rolhek-gesprekken-sluiten.test.ts` — de tabeltest van het rolhek voor een kitscript.
+- `test/hooks/rolhek-gesprekken-sluiten.test.ts` — the table test of the role gate for a kit script.
 
-## Hergebruik en UX
+## Reuse and UX
 
-Geen UI. Nieuw bestand `scripts/kit/pr-log.mjs`; scriptregel `"pr:log": "node scripts/kit/pr-log.mjs"` in `package.json`. Het
-script importeert alleen `node:`-modules en bestanden uit `scripts/` en `rails/` (die de ankertoets dekt).
+No UI. New file `scripts/kit/pr-log.mjs`; script line `"pr:log": "node scripts/kit/pr-log.mjs"` in `package.json`. The
+script imports only `node:` modules and files from `scripts/` and `rails/` (which the anchor check covers).
 
-### Het script
+### The script
 
-1. **Argumenten** (`argumenten(args)`): precies één, een positief geheel getal (`^[1-9]\d*$`). Anders stderr
-   `Gebruik: pnpm pr:log <nummer>` en exitcode 1.
-2. **GitHub:** elke aanroep is `gh api <endpoint>` (`ghArgs(endpoint)` geeft precies `['api', endpoint]`: geen `-X`, `-f`,
-   `-F`, `--method` of `--input`), met `env: ZONDER_BIN`. JSON-antwoorden en de log (tekst) lopen via een `Api`-object
-   (`{ json, tekst }`), zodat de stroom zonder netwerk te testen is. `maakApi(exec)` bouwt dat object op een `exec`
-   (standaard `gh` via `execFileSync`): elke fout en onleesbare JSON wordt `GitHub is niet leesbaar: <endpoint>`.
-3. **Bron:** basis `origin/main`, repository uit `readAuthority`, de kop uit `parsePullRequest(api.json('repos/<repo>/pulls/<nr>'))`.
-   Zonder leesbare basis: `Geen leesbare vertrouwde basis` en exitcode 1. Een PR uit een fork geeft de melding van
-   `parsePullRequest`. Een kop die geen sha van 40 hextekens is, komt niet in een endpoint: dan
+1. **Arguments** (`argumenten(args)`): exactly one, a positive integer (`^[1-9]\d*$`). Otherwise stderr
+   `Gebruik: pnpm pr:log <nummer>` and exit code 1.
+2. **GitHub:** every call is `gh api <endpoint>` (`ghArgs(endpoint)` returns exactly `['api', endpoint]`: no `-X`, `-f`,
+   `-F`, `--method` or `--input`), with `env: ZONDER_BIN`. JSON responses and the log (text) go through an `Api` object
+   (`{ json, tekst }`), so that the flow can be tested without a network. `maakApi(exec)` builds that object on an `exec`
+   (by default `gh` through `execFileSync`): every error and unreadable JSON becomes `GitHub is niet leesbaar: <endpoint>`.
+3. **Source:** base `origin/main`, repository from `readAuthority`, the head from `parsePullRequest(api.json('repos/<repo>/pulls/<nr>'))`.
+   Without a readable base: `Geen leesbare vertrouwde basis` and exit code 1. A PR from a fork gives the message of
+   `parsePullRequest`. A head that is not a sha of 40 hex characters does not go into an endpoint: then
    `GitHub is niet leesbaar: <endpoint van de PR>`.
-4. **Runs** (`rodeRuns(antwoord)`, puur): uit `repos/<repo>/actions/runs?head_sha=<sha>&per_page=100` de runs met `conclusion`
-   `failure` of `timed_out`, plus elke run met `status` anders dan `completed` (die kan al een rode job hebben); en het aantal
-   runs dat nog loopt.
-5. **Rode jobs** (`rodeJobs(antwoord)`, puur): uit `repos/<repo>/actions/runs/<id>/jobs?per_page=100` de jobs met `conclusion`
-   `failure` of `timed_out`.
-6. **Log:** per rode job `repos/<repo>/actions/jobs/<id>/logs` als tekst (GitHub stuurt door naar blobopslag; in een cloudsessie
-   op 21 november 2026 gemeten met `gh api`: werkt).
-7. **Uittreksel** (`foutUittreksel(log)`, puur, per job): een BOM vooraan en de tijdstempel vooraan elke regel (`^\S+Z `) vallen
-   weg. Per regel met `##[error]` een venster van de 15 regels ervóór tot en met die regel; vensters die overlappen of direct
-   aansluiten, worden één blok; blokken gescheiden door een regel `…`. Hooguit 120 regels per job, de `…`-regels meegeteld;
-   daarboven de eerste 120 en dan `… (<n> regels weggelaten)`. Zonder `##[error]` de laatste 30 regels.
-   Foutmarkeringen van falende tests buiten die regels komen vooraan, gevolgd door `…` (ci-bewijs/AC-5 en AC-6).
-8. **Uitvoer** (`verslag(uitslag)`, puur), letterlijk:
-   - eerste regel `PR #<nummer> · <sha>`;
-   - per rode job een lege regel, `## <runnaam> / <jobnaam> (<conclusion>)` en het uittreksel;
-   - zonder rode job `Geen rode jobs op <sha>.`;
-   - lopen er runs: als laatste regel `Nog bezig: <n> run(s)`.
-   Exitcode 0, ook met rode jobs (de uitslag geeft `pnpm pr:verify`).
-9. **Fouten:** een onleesbaar antwoord, of een antwoord met een verkeerde vorm, geeft
-   `GitHub is niet leesbaar: <endpoint>` en exitcode 1. Het script schrijft niets
-   naar GitHub of de schijf.
+4. **Runs** (`rodeRuns(antwoord)`, pure): from `repos/<repo>/actions/runs?head_sha=<sha>&per_page=100` the runs with `conclusion`
+   `failure` or `timed_out`, plus every run with a `status` other than `completed` (it may already have a red job); and the
+   number of runs still in progress.
+5. **Red jobs** (`rodeJobs(antwoord)`, pure): from `repos/<repo>/actions/runs/<id>/jobs?per_page=100` the jobs with `conclusion`
+   `failure` or `timed_out`.
+6. **Log:** per red job `repos/<repo>/actions/jobs/<id>/logs` as text (GitHub redirects to blob storage; measured in a cloud
+   session on 21 November 2026 with `gh api`: works).
+7. **Excerpt** (`foutUittreksel(log)`, pure, per job): a leading BOM and the timestamp at the start of each line (`^\S+Z `) are
+   dropped. For each line with `##[error]` a window from the 15 lines before it up to and including that line; windows that
+   overlap or directly adjoin become one block; blocks separated by a line `…`. At most 120 lines per job, the `…` lines
+   included; above that the first 120 and then `… (<n> regels weggelaten)`. Without `##[error]` the last 30 lines.
+   Error markers of failing tests outside those lines come first, followed by `…` (ci-bewijs/AC-5 and AC-6).
+8. **Output** (`verslag(uitslag)`, pure), verbatim:
+   - first line `PR #<nummer> · <sha>`;
+   - per red job an empty line, `## <runnaam> / <jobnaam> (<conclusion>)` and the excerpt;
+   - without a red job `Geen rode jobs op <sha>.`;
+   - if runs are in progress: as the last line `Nog bezig: <n> run(s)`.
+   Exit code 0, also with red jobs (`pnpm pr:verify` gives the verdict).
+9. **Errors:** an unreadable response, or a response with the wrong shape, gives
+   `GitHub is niet leesbaar: <endpoint>` and exit code 1. The script writes nothing
+   to GitHub or the disk.
 
-### Het rolhek
+### The role gate
 
-- `KIT_SCRIPTS` krijgt `log`. `kitScript` krijgt twee velden erbij:
-  - `vertrouwd`: `'merge'` (`pr:merge`, `pr:resolve`: `ctx.mergeTrusted`) of `'kit'` (`pr:log`: `ctx.kitTrusted`);
-    `decideKitScript` kiest daarop.
-  - de basismelding volgt `vertrouwd`: voor `'kit'` zonder modus,
+- `KIT_SCRIPTS` gets `log`. `kitScript` gets two more fields:
+  - `vertrouwd`: `'merge'` (`pr:merge`, `pr:resolve`: `ctx.mergeTrusted`) or `'kit'` (`pr:log`: `ctx.kitTrusted`);
+    `decideKitScript` chooses on that.
+  - the base message follows `vertrouwd`: for `'kit'` without a mode,
     `pnpm pr:log alleen vanuit de repo-root, met scripts, rails en hostbestanden (package.json, .npmrc, …) gelijk aan het anker (ADR 0102)`.
-  De subagentmelding is `De CI-log via pnpm pr:log leest alleen de hoofdsessie (ADR 0102)`, de vormmelding
-  ``Het logscript draait alleen als precies `pnpm pr:log <nummer>` (ADR 0102)``. De bestandsnaam telt alleen als hele naam:
-  `pr-log(?![\w-])`, zodat `pr-login` niet raakt; voor `pr:merge` en `pr:resolve` verandert het patroon niet.
-- `NETWERK_EIGEN_REGEL` krijgt `pnpm pr:log`: de netwerkvorm en `decideKitScript` weigeren niet dubbel.
-- `runner-authority.mjs`: `trustedKitScript(root, basis)` geeft nee zonder basis, en anders: geen programma uit `MERGE_BIN` in
-  `node_modules/.bin` en `MERGE_FILES` gelijk aan het anker. `trustedMerge` wordt `basis !== null && mergeMode(…) &&
-  trustedKitScript(root, basis)`; het gedrag van `pr:merge` en `pr:resolve` verandert niet.
-- `rolhekContext` vult `kitTrusted` lui, zoals `mergeTrusted`; het `Ctx`-typedef krijgt `kitTrusted`.
-- Tests die de lijst kitscripts kennen: de aanvalscorpus (`test/hooks/rolhek-aanvalscorpus.ts`: `REGELS`, `FRAGMENT` met
-  `'(ADR 0102)'`, een basisrij `node scripts/kit/pr-log.mjs 5`) en de AC-17-tabel in `test/hooks/rolhek-pr-merge.test.ts`
-  (`SCRIPTS_17`, `KIT_REDENEN`) krijgen `log` erbij (R-TEST-02: de lijst kitscripts groeit door ADR 0102).
+  The subagent message is `De CI-log via pnpm pr:log leest alleen de hoofdsessie (ADR 0102)`, the shape message
+  ``Het logscript draait alleen als precies `pnpm pr:log <nummer>` (ADR 0102)``. The file name only counts as a whole name:
+  `pr-log(?![\w-])`, so that `pr-login` does not match; for `pr:merge` and `pr:resolve` the pattern does not change.
+- `NETWERK_EIGEN_REGEL` gets `pnpm pr:log`: the network shape and `decideKitScript` do not refuse twice.
+- `runner-authority.mjs`: `trustedKitScript(root, basis)` returns no without a base, and otherwise: no program from `MERGE_BIN` in
+  `node_modules/.bin` and `MERGE_FILES` equal to the anchor. `trustedMerge` becomes `basis !== null && mergeMode(…) &&
+  trustedKitScript(root, basis)`; the behaviour of `pr:merge` and `pr:resolve` does not change.
+- `rolhekContext` fills `kitTrusted` lazily, like `mergeTrusted`; the `Ctx` typedef gets `kitTrusted`.
+- Tests that know the list of kit scripts: the attack corpus (`test/hooks/rolhek-aanvalscorpus.ts`: `REGELS`, `FRAGMENT` with
+  `'(ADR 0102)'`, a base row `node scripts/kit/pr-log.mjs 5`) and the AC-17 table in `test/hooks/rolhek-pr-merge.test.ts`
+  (`SCRIPTS_17`, `KIT_REDENEN`) get `log` added (R-TEST-02: the list of kit scripts grows through ADR 0102).
 
-### Configuratie en documenten
+### Configuration and documents
 
-- `.claude/settings.json`: `Bash(pnpm pr:log *)` in `permissions.ask` (direct na `pr:resolve`, zoals de andere kitscripts:
-  het rolhek geeft het zonder prompt vrij als de ankertoets klopt; tot het anker de regel kent, is de prompt de grens),
-  `pnpm pr:log *` in `sandbox.excludedCommands`;
-  `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` en `RUNNER` in `test/rails/claude-sandbox-werkstraat.test.ts`
-  volgen.
-- `.claude/gates.json`: `scripts/kit/pr-log.mjs` met besluit `besluit-pr` (zoals `pr-merge.mjs` en `pr-resolve.mjs`);
-  `.github/CODEOWNERS` opnieuw gegenereerd (`node scripts/kit/codeowners.mjs --schrijf`).
-- De receptenkaart krijgt de rij "Samenvatting van de rode jobs" met `pnpm pr:log <nr>`; de skill `opleveren` noemt het in
-  CI loop until green stap 3 vóór de `gh api`-vormen.
-- ADR 0061 en 0069 krijgen een herzieningsregel; R-TOOL-02 in `docs/framework.md`, `docs/ENVIRONMENT.md` en de commentaren
-  in `runner-authority.mjs` en `check-docs.mjs` noemen het script; een changelogfragment.
+- `.claude/settings.json`: `Bash(pnpm pr:log *)` in `permissions.ask` (directly after `pr:resolve`, like the other kit
+  scripts: the role gate allows it without a prompt if the anchor check holds; until the anchor knows the rule, the prompt
+  is the boundary), `pnpm pr:log *` in `sandbox.excludedCommands`;
+  `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` and `RUNNER` in `test/rails/claude-sandbox-werkstraat.test.ts`
+  follow.
+- `.claude/gates.json`: `scripts/kit/pr-log.mjs` with decision `besluit-pr` (like `pr-merge.mjs` and `pr-resolve.mjs`);
+  `.github/CODEOWNERS` regenerated (`node scripts/kit/codeowners.mjs --schrijf`).
+- The recipe card gets the row "Samenvatting van de rode jobs" with `pnpm pr:log <nr>`; the skill `opleveren` names it in
+  CI loop until green step 3 before the `gh api` forms.
+- ADR 0061 and 0069 get a revision line; R-TOOL-02 in `docs/framework.md`, `docs/ENVIRONMENT.md` and the comments
+  in `runner-authority.mjs` and `check-docs.mjs` name the script; a changelog fragment.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **ci-log/AC-1** — Gegeven de argumenten `[]`, `['0']`, `['12', 'x']`, `['abc']` of `['-1']`, wanneer `argumenten` draait, dan
-  gooit het `Gebruik: pnpm pr:log <nummer>`; `['12']` geeft `12`. Toets: `test/scripts/ci-loguittreksel.test.ts`
-- **ci-log/AC-2** — Gegeven een jobs-antwoord met de uitslagen `success`, `failure`, `timed_out`, `cancelled` en `null`, wanneer
-  `rodeJobs` draait, dan blijven alleen `failure` en `timed_out` over; gegeven runs met `failure`, `success`, `cancelled` en
-  één met `status` `in_progress`, wanneer `rodeRuns` draait, dan de rode en de lopende run, en `bezig` 1. Toets:
+- **ci-log/AC-1** — Given the arguments `[]`, `['0']`, `['12', 'x']`, `['abc']` or `['-1']`, when `argumenten` runs,
+  it throws `Gebruik: pnpm pr:log <nummer>`; `['12']` gives `12`. Test: `test/scripts/ci-loguittreksel.test.ts`
+- **ci-log/AC-2** — Given a jobs response with the conclusions `success`, `failure`, `timed_out`, `cancelled` and `null`, when
+  `rodeJobs` runs, only `failure` and `timed_out` remain; given runs with `failure`, `success`, `cancelled` and
+  one with `status` `in_progress`, when `rodeRuns` runs, then the red and the running run, and `bezig` 1. Test:
   `test/scripts/ci-loguittreksel.test.ts`
-- **ci-log/AC-3** — Gegeven een log met tijdstempels, een BOM en twee `##[error]`-regels die 5 regels uit elkaar staan, wanneer
-  `foutUittreksel` draait, dan één blok zonder tijdstempels en BOM van 15 regels vóór de eerste fout tot en met de tweede; twee
-  fouten die 40 regels uit elkaar staan, geven twee blokken met `…` ertussen. Toets: `test/scripts/ci-loguittreksel.test.ts`
+- **ci-log/AC-3** — Given a log with timestamps, a BOM and two `##[error]` lines 5 lines apart, when
+  `foutUittreksel` runs, then one block without timestamps and BOM from 15 lines before the first error up to and including
+  the second; two errors 40 lines apart give two blocks with `…` between them. Test: `test/scripts/ci-loguittreksel.test.ts`
  
-- **ci-log/AC-4** — Gegeven een log met 30 fouten ver uit elkaar, wanneer `foutUittreksel` draait, dan precies 120 regels en
-  daarna `… (<n> regels weggelaten)`, met `<n>` het aantal weggelaten regels van het uittreksel, `…`-regels meegeteld; zonder `##[error]` de laatste 30 regels. Toets:
+- **ci-log/AC-4** — Given a log with 30 errors far apart, when `foutUittreksel` runs, then exactly 120 lines and
+  after that `… (<n> regels weggelaten)`, with `<n>` the number of omitted lines of the excerpt, `…` lines included; without `##[error]` the last 30 lines. Test:
   `test/scripts/ci-loguittreksel.test.ts`
-- **ci-log/AC-5** — Gegeven twee rode jobs en een lopende run, en gegeven geen rode jobs, wanneer `verslag` draait, dan de
-  letterlijke uitvoer uit "Het script" punt 8. Toets: `test/scripts/ci-loguittreksel.test.ts`
-- **ci-log/AC-6** — Gegeven een nep-`Api` met een PR, een rode en een lopende run met elk een rode job, wanneer `leesPr` draait,
-  dan het verslag met beide jobs en `Nog bezig: 1 run(s)`, en elk gevraagd endpoint begint met `repos/<repo>/`; `ghArgs(x)` is
-  precies `['api', x]`; `maakApi` met een `exec` die gooit of geen JSON geeft, runs met een verkeerde vorm en een kop die
-  geen sha is, geven `GitHub is niet leesbaar: <endpoint>` (de kop: zonder verder endpoint). Toets:
+- **ci-log/AC-5** — Given two red jobs and a running run, and given no red jobs, when `verslag` runs, then the
+  verbatim output from "The script" point 8. Test: `test/scripts/ci-loguittreksel.test.ts`
+- **ci-log/AC-6** — Given a fake `Api` with a PR, a red and a running run each with a red job, when `leesPr` runs,
+  then the report with both jobs and `Nog bezig: 1 run(s)`, and every requested endpoint starts with `repos/<repo>/`; `ghArgs(x)` is
+  exactly `['api', x]`; `maakApi` with an `exec` that throws or returns no JSON, runs with the wrong shape and a head that
+  is not a sha give `GitHub is niet leesbaar: <endpoint>` (the head: without a further endpoint). Test:
   `test/scripts/ci-loguittreksel.test.ts`
-- **ci-log/AC-7** — Rolhek: `pnpm pr:log 12` als hoofdsessie vanuit de repo-root met `kitTrusted` waar geeft allow, ook met
-  `mergeTrusted` onwaar; met `kitTrusted` onwaar of buiten de repo-root deny met de basismelding; elke subagent deny met de
-  subagentmelding; `pnpm pr:log`, `pnpm pr:log 12 --x`, `pnpm pr:log 12 && ls`, `pnpm pr:log 12; ls`,
-  `node scripts/kit/pr-log.mjs 12` en `pnpm run pr:log 12` deny met de vormmelding (hoofdsessie); `cat scripts/kit/pr-log.mjs`
-  en `git add test/scripts/pr-login.ts` niet; `pnpm pr:merge 12` met `mergeTrusted` onwaar en `kitTrusted` waar blijft deny;
-  met `netwerkvormen` `['pnpm pr:log *']` geeft `pnpm pr:log 12 --x` precies één deny, de vormmelding (`NETWERK_EIGEN_REGEL`).
-  Toets: `test/hooks/rolhek-logscript.test.ts`
-- **ci-log/AC-8** — `trustedKitScript` is nee zonder basis; `trustedMerge` is nee bij een andere modus, ook als
-  `trustedKitScript` ja is. Toets: `test/hooks/rolhek-logscript.test.ts`
-- **ci-log/AC-9** — `.claude/settings.json` heeft `Bash(pnpm pr:log *)` in `ask` en niet in `allow`, en `pnpm pr:log *` in
+- **ci-log/AC-7** — Role gate: `pnpm pr:log 12` as main session from the repo root with `kitTrusted` true gives allow, also with
+  `mergeTrusted` false; with `kitTrusted` false or outside the repo root deny with the base message; every subagent deny with the
+  subagent message; `pnpm pr:log`, `pnpm pr:log 12 --x`, `pnpm pr:log 12 && ls`, `pnpm pr:log 12; ls`,
+  `node scripts/kit/pr-log.mjs 12` and `pnpm run pr:log 12` deny with the shape message (main session); `cat scripts/kit/pr-log.mjs`
+  and `git add test/scripts/pr-login.ts` not; `pnpm pr:merge 12` with `mergeTrusted` false and `kitTrusted` true stays deny;
+  with `netwerkvormen` `['pnpm pr:log *']` `pnpm pr:log 12 --x` gives exactly one deny, the shape message (`NETWERK_EIGEN_REGEL`).
+  Test: `test/hooks/rolhek-logscript.test.ts`
+- **ci-log/AC-8** — `trustedKitScript` is no without a base; `trustedMerge` is no with another mode, even if
+  `trustedKitScript` is yes. Test: `test/hooks/rolhek-logscript.test.ts`
+- **ci-log/AC-9** — `.claude/settings.json` has `Bash(pnpm pr:log *)` in `ask` and not in `allow`, and `pnpm pr:log *` in
   `excludedCommands`;
-  `package.json` heeft het script; `.claude/gates.json` geeft `scripts/kit/pr-log.mjs` besluit `besluit-pr`. Toets:
+  `package.json` has the script; `.claude/gates.json` gives `scripts/kit/pr-log.mjs` decision `besluit-pr`. Test:
   `test/hooks/rolhek-logscript.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| PR zonder runs op de kop | `Geen rode jobs op <sha>.` | — |
-| Log niet (meer) beschikbaar (GitHub bewaart logs beperkt) | `GitHub is niet leesbaar: <endpoint>`, exitcode 1 | — |
-| PR uit een fork | Melding van `parsePullRequest`, exitcode 1 | — |
-| Meer dan 100 runs of jobs | Alleen de eerste 100 per lijst (één pagina); bewust geen paginering | — |
+| PR without runs on the head | `Geen rode jobs op <sha>.` | — |
+| Log not (or no longer) available (GitHub keeps logs for a limited time) | `GitHub is niet leesbaar: <endpoint>`, exit code 1 | — |
+| PR from a fork | Message of `parsePullRequest`, exit code 1 | — |
+| More than 100 runs or jobs | Only the first 100 per list (one page); deliberately no pagination | — |
 
-## Raakt ook
+## Also affects
 
-- Het rolhek (`rails/hooks/lib/rolhek.mjs`, `runner-authority.mjs`, `rolhek-context.mjs`), de aanvalscorpus, de AC-17-tabel
-  en de nieuwe tabeltest (R-DOC-09).
-- `test/rails/claude-sandbox-werkstraat.test.ts` en zijn fixture, `test/hooks/rolhek-aanvalscorpus.ts` en
-  `test/hooks/rolhek-pr-merge.test.ts`: één kitscript erbij (R-TEST-02, reden: ADR 0102).
-- Beschermde paden: `.claude/settings.json`, `.claude/gates.json`, `.github/CODEOWNERS`, `rails/**`, `scripts/**`,
-  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, ADR's 0061, 0069 en 0102. Kritiek werk (R-WORK-05) en risicowerk
-  (R-WORK-04): tester vóór de bouw, spec, ADR, code en tests in één PR; de eigenaar keurt goed en merget.
+- The role gate (`rails/hooks/lib/rolhek.mjs`, `runner-authority.mjs`, `rolhek-context.mjs`), the attack corpus, the AC-17 table
+  and the new table test (R-DOC-09).
+- `test/rails/claude-sandbox-werkstraat.test.ts` and its fixture, `test/hooks/rolhek-aanvalscorpus.ts` and
+  `test/hooks/rolhek-pr-merge.test.ts`: one more kit script (R-TEST-02, reason: ADR 0102).
+- Protected paths: `.claude/settings.json`, `.claude/gates.json`, `.github/CODEOWNERS`, `rails/**`, `scripts/**`,
+  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, ADRs 0061, 0069 and 0102. Critical work (R-WORK-05) and risk work
+  (R-WORK-04): tester before the build, spec, ADR, code and tests in one PR; the owner approves and merges.
 
-## Buiten scope
+## Out of scope
 
-- `pnpm pr:bijwerken` (#789): dat script pusht; eigen spec en besluit.
-- De reviewer laten lezen in de cloud (#898).
-- De bestandsnaamgrens voor `pr-merge` en `pr-resolve` (bekend vals positief, #736).
+- `pnpm pr:bijwerken` (#789): that script pushes; its own spec and decision.
+- Letting the reviewer read in the cloud (#898).
+- The file name boundary for `pr-merge` and `pr-resolve` (known false positive, #736).
 
-## Testplan
+## Test plan
 
-De namespace heet `ci-log` en niet `pr-log`: het rolhek herkent `pr-log` als bestandsnaam van het script (vals positief op
-een testfilter of branchnaam, zoals #736). Unit-tests zonder netwerk in `test/scripts/ci-loguittreksel.test.ts`; de tabeltest van het rolhek in
-`test/hooks/rolhek-logscript.test.ts`, door de tester vóór de bouw; `pnpm gate:fast` groen. In de PR kent het
-rolhek uit het anker het script nog niet, en de werkmap-`settings.json` zet het al buiten de sandbox (ADR 0102 "Venster"); de
-regel in `ask` geeft dan een prompt. De agent draait na goedkeuring van de eigenaar één keer `pnpm pr:log <nr>` op een PR met
-een rode job en zet de uitvoer in de PR (OV-3).
+The namespace is called `ci-log` and not `pr-log`: the role gate recognizes `pr-log` as the file name of the script (false
+positive on a test filter or branch name, like #736). Unit tests without a network in `test/scripts/ci-loguittreksel.test.ts`; the table test of the role gate in
+`test/hooks/rolhek-logscript.test.ts`, by the tester before the build; `pnpm gate:fast` green. In the PR the role gate
+from the anchor does not know the script yet, and the worktree `settings.json` already puts it outside the sandbox (ADR 0102 "Venster"); the
+rule in `ask` then gives a prompt. After the owner's approval the agent runs `pnpm pr:log <nr>` once on a PR with
+a red job and puts the output in the PR (OV-3).
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Ankertoets zoals `pr:merge` en `pr:resolve` (eigenaar, 2026-11-21).
-- **OV-2 ✅ besloten** — De ankertoets eist de modus `niet-kritiek` niet: lezen hangt niet af van wie samenvoegt
-  (eigenaar, 2026-11-21; ADR 0102 Alternatieven).
-- **OV-3 ✅ besloten** — De agent draait in de PR één proef, na een prompt die de eigenaar goedkeurt; aanvaard risico: die ene
-  keer draait de branchcode buiten de sandbox zonder ankertoets (eigenaar, 2026-11-21; ADR 0102 "Venster").
+- **OV-1 ✅ decided** — Anchor check like `pr:merge` and `pr:resolve` (owner, 2026-11-21).
+- **OV-2 ✅ decided** — The anchor check does not demand the mode `niet-kritiek`: reading does not depend on who merges
+  (owner, 2026-11-21; ADR 0102 Alternatieven).
+- **OV-3 ✅ decided** — The agent runs one trial in the PR, after a prompt that the owner approves; accepted risk: that one
+  time the branch code runs outside the sandbox without an anchor check (owner, 2026-11-21; ADR 0102 "Venster").

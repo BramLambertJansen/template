@@ -88,7 +88,7 @@ Wanneer een meting "let op" zegt (ADR 0070, spec `meting-stuurt`):
   voorschrijven: injecties en de stap "Start with the facts" (`scripts/kit/leespad-feiten.mjs`); bij `nieuwe-feature` ook de
   padregels `api.md`, `web.md` en `database.md` (`PADREGELS`). Een nieuwe aanroep in een agentbestand telt dus vanzelf.
 - **Plafonds in `feiten.mjs`.** `specs` toont open specs, `adr` de voorgestelde en de tien nieuwste geaccepteerde, `fase` alles
-  onder "Nu" en vijf onder "Volgende", elk met een telregel (`scripts/kit/feiten-tekst.mjs`); `--alle` toont alles.
+  onder "Now" en vijf onder "Next", elk met een telregel (`scripts/kit/feiten-tekst.mjs`); `--alle` toont alles.
 - **Op de PR.** `ratchet` en `leespad` schrijven naar de samenvatting van de CI-job (`scripts/kit/samenvatting.mjs`); de
   skill `opleveren` zet de "let op"-regels in de PR-beschrijving.
 - **Herijken.** Sluit een PR een fase, dan eist `check:roadmap` onder `### Fase <n>` in `docs/roadmap-archief.md` een regel
@@ -542,6 +542,9 @@ SHA tellen; een mislukte rerun maakt eerder groen ongeldig. Zonder `--watch` vol
 Bij CodeQL telt ook de aparte `CodeQL`-resultaatcheck van GitHub Advanced Security mee: een geslaagde analysejob kan
 bevindingen hebben. Een rode, lopende of nog ontbrekende resultaatcheck geeft geen groen oplever- of bouwbewijs.
 Met `--watch` maximaal 30 minuten wachten; een deadline is onvoltooid, daarna controleert de agent opnieuw.
+After green CI, `pr:verify` also prints the shadow hits (`schaduw: <naam>: <treffer>`) from the logs of the `gate:fast`
+parts on the head SHA, or why they are unknown; the exit code stays 0 (spec schaduwmodus/AC-22,
+`scripts/kit/pr-verify.mjs:219`).
 Een veranderende PR of werkmap vraagt nieuwe verificatie. Als bewijs telt alleen de uitvoer van `pr:verify` die de hoofdsessie
 zelf draaide, niet die van een subagent (ADR 0084 punt 5); dat is een procesregel die geen check
 afdwingt (R-ROLE-05).
