@@ -148,7 +148,7 @@ n/a — no external service.
   also a change under R-TEST-02 with the reason in the PR.
 - Text that the build makes untrue and that changes along: the Leerpunt section of `.github/pull_request_template.md` and step 8
   of `opleveren` ("Bij Skill, Padregel, AGENTS.md …: `bewijs geen test: <reden>`"); in spec `leerlus-bewijs` the line shape
-  with `geen test:` at the three steps and leerlus-bewijs/AC-4, which the build PR marks as `Gewijzigd door ADR 0107 … Was:`;
+  with `geen test:` at the three text steps and leerlus-bewijs/AC-4, which the build PR marks as `Gewijzigd door ADR 0107 … Was:`;
   the comment in `scripts/kit/pr-merge.mjs` (l. 9: the owner merges with `geen test:` or `meting:`) also names
   `baseline:` and `geen baseline:`.
 - No migration, route, permission or resource: `check:migrations`, `check:secdef`, `test:db` and `test/security/resources.ts`
