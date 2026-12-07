@@ -88,15 +88,15 @@ the CI log and not only in the job summary (`waarschuwingen` in `scripts/kit/gat
 `pnpm pr:verify <nr>` (also with `--watch` and `--zonder-werkmap`) reads those lines from the log, so an agent sees the
 hits without opening the CI log (B-13, AC-22). Only after green CI on the checked head SHA, and after the head check of
 that round, it takes from the check runs it already read the parts of `gate:fast`: per name `gate:fast (<deel>)` with
-that head SHA and the GitHub Actions app, the latest completed run (highest id), sorted by name. Per part it reads
+that head SHA and the GitHub Actions app, the completed run with the highest id, sorted by name. It reads every part, not
+only `checks` where the ratchet runs today, so a later split of the work across parts cannot hide hits. Per part it reads
 `repos/<repo>/actions/jobs/<id>/logs` (for GitHub Actions the check-run id is the job id) with `gh api`, drops a BOM and
-the timestamp in front of each line (`^\S+Z `, as `pnpm pr:log`) and keeps every line that starts with `schaduw: `, in log
-order, without duplicates. It then prints, after the check lines, literally:
-- each hit line as it is (`schaduw: <naam>: <treffer>`);
-- without hits: `No shadow hits in the gate:fast log.`;
-- without a part on the head SHA: `Shadow hits unknown: no gate:fast part on <sha>.`;
-- with an unreadable log: `Shadow hits unknown: the log of <job> is not readable.` (the hits of the readable parts still
-  print).
+the timestamp in front of each line (`^\S+Z `, as `pnpm pr:log`) and keeps every line that starts with `schaduw: `, in
+part order and then log order, without duplicates across all parts. It then prints, after the check lines, literally:
+- first each hit line as it is (`schaduw: <naam>: <treffer>`);
+- then per unreadable log, in part order: `Shadow hits unknown: the log of <job> is not readable.`;
+- `No shadow hits in the gate:fast log.` only when every part's log was read and none has a hit;
+- without a part on the head SHA only: `Shadow hits unknown: no gate:fast part on <sha>.`.
 
 The exit code stays 0: a shadow check is never red (ADR 0106 point 4), and an unreadable log only makes the hits unknown,
 which the output says. Red or pending CI reads no log; the red jobs are for `pnpm pr:log` (spec ci-log).
@@ -181,7 +181,7 @@ geen nieuwe bibliotheken.
 - **schaduwmodus/AC-19** — Gegeven twee registerregels met dezelfde naam `a`, de eerste met `eind` binnen 3 dagen na de commitdatum en de tweede met een verlopen `eind`, en een uitvoerder `a` die `{ treffers: ["x"] }` teruggeeft, wanneer de ratchet draait, dan staat `schaduw-termijn: a loopt af op <eind van de eerste>` precies één keer en `schaduw: a: x` precies één keer in de meldingen, geeft `schaduw-termijn` geen "liep af"-overtreding, en meldt `schaduw-register` wel `a: staat twee keer in het register`. Toets: `test/rails/schaduw-termijn.test.ts`
 - **schaduwmodus/AC-20** — Gegeven de rol reviewer, wanneer hij `pnpm meting --schaduw` (ook met `--json` of `--branch <naam>`) draait, dan laat het rolhek het door. Toets: `test/hooks/rolhek-lezen.test.ts`
 - **schaduwmodus/AC-21** — Given a green ratchet whose output holds the line `schaduw: <naam>: <treffer>`, when `gate:fast` reports, then that line appears once, before the list, the gate stays green, and other notices of the green gate (including `schaduw-termijn: …`) stay out; a red ratchet shows the line once, in its own output. Toets: `test/rails/gate-fast-waarschuwing.test.ts`
-- **schaduwmodus/AC-22** — Given green CI on the head SHA with the parts `gate:fast (checks)` (two runs, the latest with a log holding a timestamp, a BOM and twice `schaduw: a: x`), `gate:fast (test-1)` (log without hits) and a `gate:fast (test-2)` run on another SHA or from another app, when `pnpm pr:verify <nr>` runs, then it reads only the logs of the latest `checks` run and of `test-1`, prints `schaduw: a: x` once after the check lines and exits 0; without hits it prints `No shadow hits in the gate:fast log.`, without a part `Shadow hits unknown: no gate:fast part on <sha>.`, and with an unreadable log `Shadow hits unknown: the log of <job> is not readable.`, each with exit code 0; with red or pending CI it reads no log. Toets: `test/scripts/pr-verify-schaduw.test.ts`
+- **schaduwmodus/AC-22** — Given green CI on the head SHA with the parts `gate:fast (test-1)` (log with `schaduw: a: x` and `schaduw: b: y`), `gate:fast (checks)` (two runs, the one with the highest id with a log holding a timestamp, a BOM and twice `schaduw: a: x`) and two `gate:fast (test-2)` runs, one on another SHA and one from another app, when `pnpm pr:verify <nr>` runs, then it reads only the logs of the latest `checks` run and of `test-1`, prints after the check lines `schaduw: a: x` once and then `schaduw: b: y`, and exits 0; without hits it prints `No shadow hits in the gate:fast log.`, without a part `Shadow hits unknown: no gate:fast part on <sha>.`, and with one unreadable log first the hits of the other part, then `Shadow hits unknown: the log of <job> is not readable.` and no `No shadow hits` line, each with exit code 0; with red or pending CI it reads no log. Toets: `test/scripts/pr-verify-schaduw.test.ts`
 
 ## Randgevallen
 
@@ -194,6 +194,9 @@ geen nieuwe bibliotheken.
 | `spec` wijst naar `docs/specs/` | schemafout: het register geldt alleen in de template |
 | PR-CI met de merge-commit van GitHub als HEAD | de datum is die van die merge-commit en schuift mee met elke run; een rerun na `eind` wordt rood zonder nieuwe commit. "Dezelfde commit, dezelfde uitslag" geldt lokaal en op `main` |
 | regel verwijderd en later onder dezelfde naam terug, of hernoemd met een later `eind` | de check ziet alleen de merge-base en meldt niets; de reviewer toetst het (aanvaard) |
+| `pr:verify` after green CI without a `gate:fast` part on the head SHA | `Shadow hits unknown: no gate:fast part on <sha>.`, exit 0 (AC-22) |
+| a part log is unreadable or expired (GitHub keeps logs for a limited time) | `Shadow hits unknown: the log of <job> is not readable.`, the other parts still print, exit 0 (AC-22) |
+| a part was re-run on the same SHA | only the completed run with the highest id counts (AC-22) |
 
 ## Raakt ook
 
