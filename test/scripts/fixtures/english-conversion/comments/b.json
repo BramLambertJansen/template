@@ -548,6 +548,17 @@
       }
     ]
   },
-  "kept": [],
+  "kept": [
+    {
+      "file": "src/web/copy/ui.ts",
+      "text": " Spec bestandsopslag, \"Hergebruik en UX\": all texts verbatim.",
+      "class": "quote"
+    },
+    {
+      "file": "src/web/copy/ui.ts",
+      "text": " Spec eigen-account: /account, verbatim from the table \"Alle zichtbare tekst\".",
+      "class": "quote"
+    }
+  ],
   "awaitingExtractor": ["src/web/index.html", "src/web/styles/app.css", "src/web/styles/theme.css"]
 }
