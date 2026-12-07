@@ -79,7 +79,7 @@ comes after it.
 Authorization does not change: no route, permission or data. Division of work:
 
 - the main session (or developer) runs the skill, runs the measuring script and writes `theme.css` and the mapping document;
-- a new or changed component API goes through the skill `nieuw-component` (full workflow);
+- a new or changed component API goes through the skill `nieuw-component` (full route);
 - the tester writes the e2e with UX screenshots; the reviewer reads the screenshots and writes nothing.
 
 ## Data changes (with grants)
@@ -125,7 +125,7 @@ componenten`. Steps:
    classes in `features/` or `routes/`.
 6. **Fonts.** Follow "Theme and tokens" in `docs/ui-kit-basics.md`: woff2 with `LICENSE*`/`OFL*` in
    `src/web/styles/fonts/`, `@font-face` with a relative `url()` and `font-display: swap`. Only the weights in use. No
-   `<link>`, no `@import url(` and no CDN URL. OFL 1.1 and Apache 2.0 are allowed; any other licence: stop and ask the
+   `<link>`, no `@import url(` and no CDN URL. OFL 1.1 and Apache 2.0 may be used; any other licence: stop and ask the
    owner (OV-3). Origin: OV-4.
 7. **Mapping document** `docs/ontwerp/<bron>.md` following `docs/ontwerp/_template.md`.
 8. **Evidence.** `pnpm test:unit` (contrast and font guard read `theme.css`), `pnpm lint`, `pnpm ui:check`, and then the
@@ -342,7 +342,7 @@ recommendation.
 - **OV-1** — Where do screenshots and measuring output go? Options: (a) not in the repo: `.runner-output/ontwerp/<naam>/`
   and `.runner-output/test-results/`, with only origin and date in the mapping document; (b) committed under
   `docs/ontwerp/`. Recommendation: (a). No binary growth, no copyright or privacy risk from third-party references, and
-  the script refuses a tracked folder. A reference image that belongs to the owner himself he may commit in `designs/`.
+  the script refuses a tracked folder. The owner may commit a reference image of his own in `designs/`.
 - **OV-2** — Is URL research allowed, given the network and the CSP? The CSP only affects the built app (nothing from the
   reference is hotlinked). The sandbox network does not allow most hosts. Recommendation: yes, read only, with JavaScript
   off by default, in an environment that reaches the host (e.g. the owner's device). Otherwise the owner saves the page

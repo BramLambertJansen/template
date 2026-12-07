@@ -7,7 +7,7 @@ namespace: meting-kerncijfers
 
 ## Goal
 
-Make five key figures measurable per PR, so that it shows whether the compact knowledge base saves tokens and lead time (roadmap: "Vervolg compacte kennisbasis", V2).
+Make five key figures measurable per PR, so that it shows whether the compact knowledge base saves tokens and lead time (roadmap: "Follow-up compact knowledge base", V2).
 
 The baseline of the reading-path is taken with `pnpm leespad --ref <sha>` (before #385: new feature 124232 B, light fix 14163 B, review 100352 B); the target (new feature ≤ 25 KB) is not an acceptance criterion of this spec.
 
