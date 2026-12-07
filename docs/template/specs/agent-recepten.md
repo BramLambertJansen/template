@@ -46,14 +46,14 @@ No UI. Three parts.
 
 ### 1. The card: `docs/operations/recepten.md`
 
-One table with the header `| Taak | Lokaal | Cloud |`. A cell holds code spans and plain text; `idem` in the column Cloud means
-"equal to Lokaal". A code span that starts with `git `, `gh `, `pnpm ` or `node ` is a command; other code spans (an
+One table with the header `| Task | Local | Cloud |` (formerly `| Taak | Lokaal | Cloud |`). A cell holds code spans and plain
+text; `same` (formerly `idem`) in the column Cloud means "equal to Local". A code span that starts with `git `, `gh `, `pnpm ` or `node ` is a command; other code spans (an
 MCP tool name, a placeholder) are text. Placeholders are between `<` and `>`. As in GFM, `\|` in a cell is a
 literal `|`, also inside a code span; only a `|` without a `\` before it separates cells. Each command is one Bash call;
 if a cell holds more than one, they run in that order.
 
 Rows (every reading `gh api` form was run in a cloud session on 21 November 2026, with `--paginate` where it is a list;
-the writing ones were not):
+the writing ones were not), in the card's Dutch form of that date:
 
 | Taak | Lokaal | Cloud |
 |---|---|---|
