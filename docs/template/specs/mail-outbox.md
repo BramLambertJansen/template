@@ -463,7 +463,7 @@ Protected paths (owner approval separately, per part; this spec does not give th
   `git grep -n -e 'inviteUser(' -e 'reinviteUser(' -- test e2e`). Whoever invites via the route (`test/api/accounts.int.test.ts`,
   `test/api/accounts-audit.int.test.ts`, `test/api/review-transactions.int.test.ts`, `test/api/account-revoke.int.test.ts`,
   `e2e/accounts.spec.ts` with `invitationLink` from `e2e/support/accounts.ts`) first runs a round of the worker (`runJobsOnce()`) or
-  waits for it. `docs/framework.md` §6 (outbox, at-least-once, no token; the requirements from ST-03 "Eisen uit het regelboek" back into the
+  waits for it. `docs/framework.md` §6 (outbox, at-least-once, no token; the requirements from ST-03 "Rulebook requirements" back into the
   rulebook, R-DOC-10); `.claude/rules/api.md` (inviting via the outbox).
 - **Part C:** `e2e/` (new or changed spec).
 - **Part D:** `src/core/api/auth/invitations.ts` (`sendResetLink`) and `core-mail.ts` (branch `core.password_reset`); OV-15 (a) chose no
@@ -476,8 +476,8 @@ Protected paths (owner approval separately, per part; this spec does not give th
   uit"): "dan staat de resetmail in Mailpit" becomes "dan staat er een `core.password_reset`-rij in `app.mail_outbox` en na een ronde van de
   worker de resetmail in Mailpit"; "de tokenrij verloopt uiterlijk na `RESET_LINK_TTL_SECONDS`, ook direct nadat de mail binnen is" stays,
   counted from sending; the edge case "Resetmail kan niet uit" (route 200, UI says "verstuurd") is dropped for SMTP errors (they become
-  `SMTP_ERROR` with new attempts, AC-43). Reason: decision OV-14 takes the reset mail out of the synchronous path (roadmap ST-02: "kopieer geen
-  synchroon mailpad als de outbox de geldende route wordt"); the AC would otherwise describe behaviour that no longer exists. The change goes
+  `SMTP_ERROR` with new attempts, AC-43). Reason: decision OV-14 takes the reset mail out of the synchronous path (roadmap ST-02: "do not copy a
+  synchronous mail path once the outbox becomes the valid route"); the AC would otherwise describe behaviour that no longer exists. The change goes
   into the PR of part D, with the Test paths of accounts/AC-16 unchanged.
 
 Not protected, but included: `src/api/routes/accounts.ts`, `src/api/services.ts`, `src/shared/contracts/accounts.ts`, `src/web/features/accounts/`
@@ -555,8 +555,8 @@ Both questions belonged to part D and were decided by the owner on 2026-12-01: O
 - **OV-14 — Reset link by an admin via the outbox?** Asked on 2026-11-29, decided on 2026-11-29: (b). `POST /api/accounts/:id/reset-link` (`resetLinkRoute`,
   `src/api/routes/accounts.ts:170`) now sends synchronously after commit: `sendResetLink` (`src/core/api/auth/invitations.ts:95`) deletes the
   tokens via `afterCommit` and calls `requestPasswordReset`; an SMTP error stays invisible (route 200, notice "Resetlink verstuurd naar
-  {email}.", accepted in accountbeheer-uitbreiding, edge case "Resetmail kan niet uit"). Roadmap ST-02 says "kopieer geen synchroon mailpad
-  als de outbox de geldende route wordt"; no ADR or spec decides whether this path falls under this spec (the previous version of this spec
+  {email}.", accepted in accountbeheer-uitbreiding, edge case "Resetmail kan niet uit"). Roadmap ST-02 says "do not copy a synchronous mail path
+  once the outbox becomes the valid route"; no ADR or spec decides whether this path falls under this spec (the previous version of this spec
   passed it on to accountbeheer-uitbreiding, which built it synchronously). Revoking sends no mail and does not fall under it.
   - (a) In this spec, part B: `resetLinkRoute` calls `app.enqueue_mail('core.password_reset', id)` (already in the allowlist, OV-5);
     `sendResetLink` deletes the tokens before the commit, like `reinviteUser`; `sendCoreMail` sends for `core.password_reset` only for an

@@ -81,7 +81,7 @@ agent's own check from the playbook, not instead of it.
    `gh-login` (logged in with scope `workflow`), `template` (`is_template` true for `template.repository`; outside a repo the repo from the
    raw URL in `START-NIEUWE-APP.md` next to the script or in `~/setup`, without a literal repo in the script so that a fork
    only adjusts those two places; unknown is an error), `plan` (only with `private`: `gh api user --jq .plan.name`; `null` is
-   the error "unknown"), `slug` (valid as in `app-init.mjs`, `~/code/<slug>` and `<login>/<slug>` do not exist; if they exist and
+   the error "onbekend"), `slug` (valid as in `app-init.mjs`, `~/code/<slug>` and `<login>/<slug>` do not exist; if they exist and
    the `origin` of `~/code/<slug>` equals `<login>/<slug>`, then skipped with `hervatting: controleer
    SETUP-PROGRESS.md`), `poorten` (the five default ports free according to the free rule of How it works item 6; taken is skipped
    with the message that `poorten` shifts).
@@ -113,7 +113,7 @@ agent's own check from the playbook, not instead of it.
    `--controleer` does not look at that shape. **Shape of `main`:** one call `gh api repos/<repo>/commits/main` (number of
    parents and the sha of the first parent), then `gh api repos/<repo>/commits/<sha van de eerste ouder>` (number of parents);
    correct is 1 and 2, no `main~1`. A 404 on `main` is the wrong shape (the push first); any other `gh` error on either
-   of the two is "main on GitHub cannot be read" (Reuse and UX), without a writing call.
+   of the two is "main op GitHub niet te lezen" (Reuse and UX), without a writing call.
    **`--beschrijving`** is at most 350 characters; longer is exit code 2 with the usage error from Reuse and UX. It is passed as
    one argument `--description=<tekst>`.
    **Writing:** three steps in this order, exactly what `MERGE_METHODEN`, `WORKFLOW_RECHTEN` and `ACTIONS` below

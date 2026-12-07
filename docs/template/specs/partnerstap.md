@@ -196,7 +196,7 @@ on, unless stated otherwise.
   permission tests per forbidden role (no new route or permission in the template; the test permission lives only in the
   test).
 - `docs/framework.md`, proposal (main session; `voorReview`, not critical; the owner merge is the approval), partly from
-  the "Eisen uit het regelboek" of ST-15 (R-DOC-10):
+  the "Rulebook requirements" of ST-15 (R-DOC-10):
   - R-WORK-09: "Route alleen via `defineRoute({ method, path, input, output, permission, handler })`" becomes "Route alleen via
     `defineRoute({ method, path, input, output, permission, handler })` of `definePartnerRoute`"; the rest stays.
   - R-EXC-02: "Route via `defineRoute` en met login" becomes "Route via `defineRoute` of `definePartnerRoute` en met login"; the rest stays.

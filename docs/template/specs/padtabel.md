@@ -25,14 +25,14 @@ Affects the role gate, lane and agent merge (critical), hence this decision PR f
 
 ## Data changes (with grants)
 
-n/a: no migration, table or policy. There is a config shape, though:
+n/a — no migration, table or policy. There is a config shape, though:
 `"paden": { "<glob>": { "schrijven"?: "gate"|"voorReview"|"altijdVragen", "besluit"?: "agent"|"eigenaar"|"besluit-pr" } }`.
 Dropped: `gates`, `voorReview`, `altijdVragen`, `agentMerge.toegestaan` and `agentMerge.kritiek` (the "old lists"); the rest
 stays, including `merge`, `jsonGates` and `agentMerge.codex`/`maxRegels`/`maxBytes`.
 
 ## Routes and error codes
 
-n/a: no API route, permission or error code.
+n/a — no API route, permission or error code.
 
 | Method | Path | Permission | Error codes |
 |---|---|---|---|
@@ -154,7 +154,7 @@ n/a — no external service.
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Unreadable row, `{}`, duplicate key, old shape, both shapes | see How it works 4–6 and AC-4, AC-5, AC-9, AC-11 | n/a |
-| Path in `jsonGates` (`package.json`) | no gate for the role gate (keys guarded as now); it is voorReview, altijdVragen, kritiek | n/a |
+| Path in `jsonGates` (`package.json`) | no gate for the role gate (keys guarded as now), though it is in voorReview, altijdVragen and kritiek | n/a |
 | Path without a matching glob | vrij and eigenaar: no agent merge | n/a |
 | App adds its own rows | in `.claude/gates.app.json`, not in `gates.json` (spec `app-padtabel`): only add or tighten, the floor also applies in the app | n/a |
 | Old code reads the new `gates.json` or `decisions.json` from main | old readers throw or fall back to `['**']`: closed until a rebase | n/a |

@@ -13,7 +13,7 @@ policy name in a comment, a search_path list or an unqualified name after a comm
 `docs/reviews/2026-12-01-solidificeren.md` (WP4 and WP5), cross-checked findings with file and line.
 
 This is a stricter check (risk work: RLS and data isolation, R-WORK-04); under R-PRIN-09 and ADR 0046 point 4 that needs
-no ADR. Full workflow: this spec with spec review, a separate tester before the developer, independent review,
+no ADR. Full route: this spec with spec review, a separate tester before the developer, independent review,
 owner merge. All checks are hard right away (R-PRIN-13: when in doubt, hard; no shadow).
 
 ## Roles and who sees what
