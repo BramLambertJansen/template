@@ -1,997 +1,1001 @@
 {
-  "headerWords": { "Wijzigt": "Changes", "Herziet": "Revises", "Vervangt": "Supersedes" },
+  "headerWords": {
+    "Wijzigt": "Changes",
+    "Herziet": "Revises",
+    "Vervangt": "Supersedes"
+  },
   "adrs": [
-  {
-    "name": "0064-leesbudget-per-laag.md",
-    "title": "# 0064 — Leesbudget per laag en minder wrijving",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-02 (#418): punt 1 en 3 volgen [0065](0065-grenzen-als-meting.md)",
-      "Herzien: 2026-11-03 (#469): gewijzigd door [0069](0069-agent-merge-niet-kritiek.md) (\"zodra de GitHub App er is\");",
-      "Herzien: 2026-11-10 (#668): gewijzigd door [0087](0087-reviewer-zoekt-met-git-grep.md) punt 5 (`git grep` en glob-pathspec voor de reviewer)",
-      "Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-17 (#772): punt 3, de meting telt geen bevindingen van een externe reviewdienst meer (eigenaarbesluit)",
-      "Herzien: 2026-11-19: punt 5, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): de leeslijst van de reviewer groeit met een leerpunt en een tabeltest, pipes tussen lezers inbegrepen"
-    ],
-    "headerWords": [
-      "Herziet"
-    ],
-    "headings": [
-      [
-        1,
-        "0064 — Leesbudget per laag en minder wrijving"
+    {
+      "name": "0064-leesbudget-per-laag.md",
+      "title": "# 0064 — Leesbudget per laag en minder wrijving",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Herziet"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0064 — Leesbudget per laag en minder wrijving"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "91f3569ad4b9249a8c23d74155e6a16e2e741dd54fbb4ef35161ccb9f2774cda",
+        "499d17f8bea9f91090ba60c81c51e49d0af0d9c7e354c491ae509d31353393ee",
+        "2821466304e7bd2f6e93ce786d84f29dba819cfe02740a7fc78e19c88b14fe64",
+        "e1edec35019361476556e97293f2b2148cdcbc9bb1d38f4560ff1c7abe5569e6",
+        "313c405849c1f0a8487cb7604b7e59b1806ea484dc9efcc8163c5890bf067507",
+        "a940d1ad061882f9356abc8cf9f6f40c6debfe7392512fd45ca0c0492596652b"
       ]
-    ]
-  },
-  {
-    "name": "0065-grenzen-als-meting.md",
-    "title": "# 0065 — Harde grenzen alleen op wat elke sessie laadt",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-03 (#469): gewijzigd door [0067](0067-krimp-op-normen.md) punt 6; [0070](0070-meting-die-stuurt.md)",
-      "Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-17 (#772): punt 4, de trend telt geen bevindingen van een externe reviewdienst meer (eigenaarbesluit)"
-    ],
-    "headerWords": [
-      "Herziet"
-    ],
-    "headings": [
-      [
-        1,
-        "0065 — Harde grenzen alleen op wat elke sessie laadt"
+    },
+    {
+      "name": "0065-grenzen-als-meting.md",
+      "title": "# 0065 — Harde grenzen alleen op wat elke sessie laadt",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Herziet"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0065 — Harde grenzen alleen op wat elke sessie laadt"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "c4af21940fba55cbf45a368e48c36aa357c5c5a7b7a24aea80f66c44ada07a56",
+        "e1edec35019361476556e97293f2b2148cdcbc9bb1d38f4560ff1c7abe5569e6",
+        "b9b5ab0a7bb50cc49026079ad62085b22a1eff5c2fafe000dfc7d5a8d3e2b899"
       ]
-    ]
-  },
-  {
-    "name": "0067-krimp-op-normen.md",
-    "title": "# 0067 — Krimpcontrole op normen in plaats van bytes",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git"
-    ],
-    "headerWords": [
-      "Vervangt"
-    ],
-    "headings": [
-      [
-        1,
-        "0067 — Krimpcontrole op normen in plaats van bytes"
+    },
+    {
+      "name": "0067-krimp-op-normen.md",
+      "title": "# 0067 — Krimpcontrole op normen in plaats van bytes",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Vervangt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0067 — Krimpcontrole op normen in plaats van bytes"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "e1edec35019361476556e97293f2b2148cdcbc9bb1d38f4560ff1c7abe5569e6"
       ]
-    ]
-  },
-  {
-    "name": "0068-samenhang-checks-en-rollen.md",
-    "title": "# 0068 — Eén lijst verplichte checks, handhaving die bestaat, rollen zonder tegenspraak",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-03 (#469): gewijzigd door [0069](0069-agent-merge-niet-kritiek.md) punt 3",
-      "Herzien: 2026-11-12 (#696): door ADR 0089 punt 2 en 5, punt 1, de ruleset eist precies de checks uit `requiredChecks`; punt 3, de diff-guard verdwijnt in plaats van verplicht te worden",
-      "Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 3 en 7, punt 4: de uitzondering",
-      "Herzien: 2026-12-01: punt 5, alleen de agent `reviewer` telt als review, een ad-hoc subagent niet (besluit B4 van de eigenaar"
-    ],
-    "headerWords": [],
-    "headings": [
-      [
-        1,
-        "0068 — Eén lijst verplichte checks, handhaving die bestaat, rollen zonder tegenspraak"
+    },
+    {
+      "name": "0068-samenhang-checks-en-rollen.md",
+      "title": "# 0068 — Eén lijst verplichte checks, handhaving die bestaat, rollen zonder tegenspraak",
+      "status": "Status: geaccepteerd",
+      "headerWords": [],
+      "headings": [
+        [
+          1,
+          "0068 — Eén lijst verplichte checks, handhaving die bestaat, rollen zonder tegenspraak"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Context"
-      ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "acc8944e01554fe09eb774175bf6e56a59ab9ef65ba09d311f3010a5ec893574",
+        "c103179e1551874f23e1be885e063c106fc38c23a08e7dec2c79170276180482",
+        "e1edec35019361476556e97293f2b2148cdcbc9bb1d38f4560ff1c7abe5569e6",
+        "33b218fe1562f6ec87c3a515626e9be0fb18d2a84b721ecedb9fcc54e6e57f0e",
+        "5e22509ebbccf87227875b2ab4e4c89af27cf37c1d887b508d9320168dbf84cb"
       ]
-    ]
-  },
-  {
-    "name": "0069-agent-merge-niet-kritiek.md",
-    "title": "# 0069 — De hoofdsessie merget niet-kritiek werk zelf",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-03 (#456): punt 3 (Codex-voorwaarde drieledig, omvanggrens `agentMerge.maxRegels`), punt 5",
-      "Herzien: 2026-11-03 (#468): punt 3 (een 👀 van Codex of een review die nog bezig is, telt als spoor en houdt de merge tegen),",
-      "Herzien: 2026-11-03 (#473): punt 3, bytegrens `agentMerge.maxBytes` naast `maxRegels`; verscherpt de omvanggrens;",
-      "Herzien: 2026-11-04 (#535): gewijzigd door [0079](0079-een-padtabel.md) punt 1, `agentMerge.toegestaan` en",
-      "Herzien: 2026-11-05 (#568): punt 3 en 5, Alternatieven, Gevolgen en Meten; versoepelt de Codex-voorwaarde: ze vervalt,",
-      "Herzien: 2026-11-12 (#696): door ADR 0089 punt 2, 3 en 5, punt 1, 2 en 3 worden: geen pad van een code-eigenaar geraakt en checks groen; de lijst uit de padtabel wordt `CODEOWNERS`, de job `agent-merge` en de inhoudstoets van `pnpm pr:merge` verdwijnen, de omvanggrens en het reviewcommentaar op de head vervallen als check (de review blijft een werkafspraak)",
-      "Herzien: 2026-11-14 (#713): ingekort tot wat nog geldt na ADR 0089; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-18 (#781): punt 3, het script merget alleen als op `main` een ruleset met review van een code-eigenaar actief is die wie het draait niet kan passeren, en `CODEOWNERS` geen fouten heeft; verscherpt (spec templateregime AC-14)",
-      "Herzien: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 2, 3 en 5, punt 1, 2 en 3 worden: de PR raakt geen beschermd pad volgens de padtabel op `main` (de padtoets van het script) en de checks zijn groen; de controle op de ruleset en `CODEOWNERS` uit de vorige regel vervalt; punt 4 en 5 vervallen niet meer met ADR 0089 punt 9",
-      "Herzien: 2026-11-18: aangevuld door [0098](0098-botgesprekken-sluiten.md) punt 4 en 7, punt 4: dezelfde ankertoets laat de hoofdsessie ook `pnpm pr:resolve <nr>` draaien (botgesprekken sluiten, geen merge-route); `pnpm pr:merge` blijft de enige route om samen te voegen",
-      "Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)",
-      "Herzien: 2026-11-21: gewijzigd door [0102](0102-pr-log-buiten-de-sandbox.md) punt 2, punt 4: de ankertoets zonder de modus laat de hoofdsessie ook `pnpm pr:log <nr>` draaien (alleen lezen, geen merge-route)"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0069 — De hoofdsessie merget niet-kritiek werk zelf"
+    },
+    {
+      "name": "0069-agent-merge-niet-kritiek.md",
+      "title": "# 0069 — De hoofdsessie merget niet-kritiek werk zelf",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0069 — De hoofdsessie merget niet-kritiek werk zelf"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "0a96bdb566a827877276bceb2fb889f7f72f1467d084659d1518ce05ed5ac6fd",
+        "90b239582da411d885921031967d2367830753d11096f695ec9d84f80e84a0e3",
+        "cead9f2161df8246247a85cc3663cde6cbd6b28149ba15eac01d8142c9711936",
+        "f5f7c9f5ec14137e840377d2d40fb88676025790fe8e4d49fede7cfa1e6c367d",
+        "a6de48617b31897a75baa27922c03dcc4d42b96208ac85230829275c788f8e47",
+        "8a8a19ddd92ebed3f2e3b51c65875696b291ef5c2f8ca5ac93264356dd22c767",
+        "c2fe93027d47a08b9aa666463c7eaea5ec02b2e7635e819af3e812b9c8625c9b",
+        "fc4733047755c7d3ac24d78608e7afe7d624c297766f2397fe826de82ea89da7",
+        "48a7ab42bb6fcd1e150eaab6cbec88e05cd38584df9324fc9a3723369ca4305a",
+        "d1b63e365f1f7c948b30e619e18fdf6d5c9194c71d869e41bfe15b7c14f72e61",
+        "a75148c6a1feddb2ba4c5b962f7b6593142d94e36309f2a7126b968623f5ea83",
+        "b45b45db184322ef577566f192e696ef2e826bb7c373c471d996e7be31899589"
       ]
-    ]
-  },
-  {
-    "name": "0070-meting-die-stuurt.md",
-    "title": "# 0070 — Meting die stuurt: verschil met de basis, echt leespad, herijken met trigger",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0070 — Meting die stuurt: verschil met de basis, echt leespad, herijken met trigger"
+    },
+    {
+      "name": "0070-meting-die-stuurt.md",
+      "title": "# 0070 — Meting die stuurt: verschil met de basis, echt leespad, herijken met trigger",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0070 — Meting die stuurt: verschil met de basis, echt leespad, herijken met trigger"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "68749e06376a469db3ec2c01cd2838e795ba9e4e6be8f2258ac0036ce0796790"
       ]
-    ]
-  },
-  {
-    "name": "0071-rolhek-vooraf-vaste-lijst.md",
-    "title": "# 0071 — Rolhek vooraf alleen voor wat de toets op effect niet ziet",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-04 (#555): punt 2, zelfladende paden: wat code laadt in de sandbox (`denyWrite`), vooraf een leeslijst",
-      "Herzien: 2026-11-12 (#705): punt 3, 4 en 6: de toets vooraf wordt niet verder uitgekleed, want de toets op effect is weg (ADR 0091 punt 3)",
-      "Herzien: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0091; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)",
-      "Herzien: 2026-11-22: gewijzigd door [0106](0106-schaduwmodus-met-tijdgrens.md) punt 1 tot en met 8, punt 6: schaduw is weer een vorm voor een nieuwe controle, met register, drempel vooraf, tijdgrens en verplicht besluit; de schaduwmodus en meetreeks van de toets op effect blijven weg"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0071 — Rolhek vooraf alleen voor wat de toets op effect niet ziet"
+    },
+    {
+      "name": "0071-rolhek-vooraf-vaste-lijst.md",
+      "title": "# 0071 — Rolhek vooraf alleen voor wat de toets op effect niet ziet",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0071 — Rolhek vooraf alleen voor wat de toets op effect niet ziet"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "f77e7f2e6a152f3dc4054f533aff678e243c31f026e4a5994ffb0991925bf024",
+        "4215e1275dbcadbdae7aa9f9316b872e143b13bf02ae004bf1fb315b30e88f89",
+        "e3dc61f71d7ab85df298c0c4b45b8cf6b8d8f29fba02eba9a064c8e09d8223dd",
+        "a75148c6a1feddb2ba4c5b962f7b6593142d94e36309f2a7126b968623f5ea83",
+        "a6293466c36afb6a32dec5738cb426f235762ea065126a4096f327fff9363d1f"
       ]
-    ]
-  },
-  {
-    "name": "0072-destructief-alleen-in-de-kooi.md",
-    "title": "# 0072 — Destructieve en overgenomen commando's alleen in de kooi",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-03 (#466): punt 2 (de proef schrijft in een alleen-lezen systeemmap; uitwerking en `/proc/sys` alleen-lezen in de",
-      "Herzien: 2026-11-10 (#672): gewijzigd door [0088](0088-tests-naar-vermogen.md) punt 2 (een kooitest slaat over waar de kooi",
-      "Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git"
-    ],
-    "headerWords": [],
-    "headings": [
-      [
-        1,
-        "0072 — Destructieve en overgenomen commando's alleen in de kooi"
+    },
+    {
+      "name": "0072-destructief-alleen-in-de-kooi.md",
+      "title": "# 0072 — Destructieve en overgenomen commando's alleen in de kooi",
+      "status": "Status: geaccepteerd",
+      "headerWords": [],
+      "headings": [
+        [
+          1,
+          "0072 — Destructieve en overgenomen commando's alleen in de kooi"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Context"
-      ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "edd7b411eaa97eb40622ef5d53e6f7185ec81b6d968267575959e001f611713b",
+        "b09c9ed87579b6974cacf30be673f693d56a1117fa81df9592bc226e38d8437f",
+        "68749e06376a469db3ec2c01cd2838e795ba9e4e6be8f2258ac0036ce0796790"
       ]
-    ]
-  },
-  {
-    "name": "0073-een-proefkopie-per-pr.md",
-    "title": "# 0073 — Eén proefkopie per PR voor app:init en de generator",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-03 (#499): gewijzigd door [0076](0076-ci-in-delen.md) punt 1 (één kopie per deel van de check; de suite draait",
-      "Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0073 — Eén proefkopie per PR voor app:init en de generator"
+    },
+    {
+      "name": "0073-een-proefkopie-per-pr.md",
+      "title": "# 0073 — Eén proefkopie per PR voor app:init en de generator",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0073 — Eén proefkopie per PR voor app:init en de generator"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "54a5b5b7d8d98659172d5e3c349f6d741110552e896771ef7df1f0e67c8dcf1f",
+        "68749e06376a469db3ec2c01cd2838e795ba9e4e6be8f2258ac0036ce0796790"
       ]
-    ]
-  },
-  {
-    "name": "0074-herziene-adr-punten-gemarkeerd.md",
-    "title": "# 0074 — Een gewijzigd ADR zegt zelf door welk ADR",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-12 (#692): door ADR 0089 punt 2 en 6, in de template deels: punt 2 en 4, vervalt: de herzieningsregel en de check daarop; blijft in een app: de check voor een wijzigend app-ADR (0100 en hoger)",
-      "Herzien: 2026-11-12 (#696): door ADR 0089 punt 4, 5 en 8, de vorige regel vervalt: punt 2 en 4 vervallen als check (`adrHerzienViolations` hoort niet bij wat in `check-docs` blijft); een herzieningsregel blijft een werkafspraak; de grens \"vanaf 0100\" vervalt",
-      "Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-18: gewijzigd door [0097](0097-herzieningsregel-zonder-pr-nummer.md) punt 1 en 2: in punt 2 heeft de regel geen PR-nummer meer nodig (`Herzien: JJJJ-MM-DD: wat`); een nummer mag nog",
-      "Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0074 — Een gewijzigd ADR zegt zelf door welk ADR"
+    },
+    {
+      "name": "0074-herziene-adr-punten-gemarkeerd.md",
+      "title": "# 0074 — Een gewijzigd ADR zegt zelf door welk ADR",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0074 — Een gewijzigd ADR zegt zelf door welk ADR"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "7e10d2aacb3cdad7ee99ab0795b16a5c5ef059b5bcb222998c2a78a63a67a9d2",
+        "973fda0a4b44e098a8c9a45e808c59986798b037972f9aea7e7d4d156134e7ec",
+        "e1edec35019361476556e97293f2b2148cdcbc9bb1d38f4560ff1c7abe5569e6",
+        "caff4394e20a931839c6c3407dc075d30ad372208fdf97d0c65878976a5836ac",
+        "a75148c6a1feddb2ba4c5b962f7b6593142d94e36309f2a7126b968623f5ea83"
       ]
-    ]
-  },
-  {
-    "name": "0075-eenmalige-codes-en-geen-sessietoken-in-json.md",
-    "title": "# 0075 — Eenmalige TOTP-codes en e-maillinks, geen sessietoken in JSON",
-    "status": "Status: geaccepteerd",
-    "revisions": [],
-    "headerWords": [
-      "Herziet"
-    ],
-    "headings": [
-      [
-        1,
-        "0075 — Eenmalige TOTP-codes en e-maillinks, geen sessietoken in JSON"
+    },
+    {
+      "name": "0075-eenmalige-codes-en-geen-sessietoken-in-json.md",
+      "title": "# 0075 — Eenmalige TOTP-codes en e-maillinks, geen sessietoken in JSON",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Herziet"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0075 — Eenmalige TOTP-codes en e-maillinks, geen sessietoken in JSON"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
+      "revisionHashes": []
+    },
+    {
+      "name": "0076-ci-in-delen.md",
+      "title": "# 0076 — De trage CI-jobs in delen, zonder iets over te slaan",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Alternatieven"
+      "headings": [
+        [
+          1,
+          "0076 — De trage CI-jobs in delen, zonder iets over te slaan"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "b35845c10fb870fac08a0d784626df74d12e5a32ba0fcf9695ab982142bdf58d",
+        "331f9f6cb063adc24c808f0fd97ed796c194a1113f6e8c3bb624b8100517ae79",
+        "227dd6651c59e4695da1c4839757889dedb6357a601ea361d3f3759dfb46640a"
       ]
-    ]
-  },
-  {
-    "name": "0076-ci-in-delen.md",
-    "title": "# 0076 — De trage CI-jobs in delen, zonder iets over te slaan",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-18 (#818): gewijzigd door [0096](0096-pnpm-store-in-de-ci-cache.md) punt 1 tot en met 3, in punt 1 vervalt \"geen cache\": de pnpm-store mag uit een cache, uitslagen en builds nooit",
-      "Herzien: 2026-12-03: point 4 becomes `ui:check` in three parts and `test:db` in two parts (pgTAP in one part), point 6 and Gevolgen follow; owner's request, measurement and details in the [spec](../specs/ci-in-delen.md), Werking 4",
-      "Herzien: 2026-12-03: the revision above is withdrawn (owner decision): point 4 is `ui:check` in two parts and `test:db` in one again, point 6 and Gevolgen follow; measured gain nil, see the [spec](../specs/ci-in-delen.md), withdrawal note"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0076 — De trage CI-jobs in delen, zonder iets over te slaan"
+    },
+    {
+      "name": "0077-externe-koppelingen-via-poorten.md",
+      "title": "# 0077 — Externe koppelingen via één vast patroon met poorten",
+      "status": "Status: geaccepteerd",
+      "headerWords": [],
+      "headings": [
+        [
+          1,
+          "0077 — Externe koppelingen via één vast patroon met poorten"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Context"
-      ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "3f67628c053378ad2151ab40be127bdd083dfcb9ac34ce2653fddebecfece912"
       ]
-    ]
-  },
-  {
-    "name": "0077-externe-koppelingen-via-poorten.md",
-    "title": "# 0077 — Externe koppelingen via één vast patroon met poorten",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-12 (#696): door ADR 0089 punt 6, in punt 8 wordt \"app-ADR (`0100`+)\" een app-ADR in `docs/adr/` van de app; de nummerreeks vervalt"
-    ],
-    "headerWords": [],
-    "headings": [
-      [
-        1,
-        "0077 — Externe koppelingen via één vast patroon met poorten"
+    },
+    {
+      "name": "0078-leerlus-met-bewijs.md",
+      "title": "# 0078 — Leerlus met bewijs: sluitbewijs, issue-check en het kanaal zoals het werkt",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0078 — Leerlus met bewijs: sluitbewijs, issue-check en het kanaal zoals het werkt"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "f2db86740d7d902be12319d85370d3fb781a8ee7d3237da9013aa00a0a0b0474",
+        "be95a951a8d043db7f3a670c2a40f15f70ad8fa7960d6f5e326b187f0e71786d",
+        "e1edec35019361476556e97293f2b2148cdcbc9bb1d38f4560ff1c7abe5569e6",
+        "ce06f40dc6f53ca636781b249459c90f865fa67deda20864d058455b62e720f9",
+        "53d87f9e01d490c052a5540551eb224f460459e49c2454a4e3fee57962fe3a7d",
+        "340d97c2f4cfd4bdd2dd6fa2ff8bf05ec400869865526f269e8fa99ed0da91ee",
+        "6be3c028c06bee0d678197c8667bf06c4a977542a03bc239f017e41c3d8c2391",
+        "c392905af6b9bd2fd798ace9e82f1d85e64a8fb024305b4230acf20c1201520a"
       ]
-    ]
-  },
-  {
-    "name": "0078-leerlus-met-bewijs.md",
-    "title": "# 0078 — Leerlus met bewijs: sluitbewijs, issue-check en het kanaal zoals het werkt",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-05 (#543): gewijzigd door [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) punt 1, 2, 3 en 8 (trede Schrappen of vereenvoudigen met meting als sluitbewijs, onderbouwing in de issue-check, eigen bak in de voorsortering)",
-      "Herzien: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 1, de job `leerpunt-bewijs` blijft; dat `pnpm pr:merge` de beschrijving leest, vervalt als grens; punt 2, \"niet agent-mergebaar\" bij `geen test:` wordt een afspraak (de eigenaar merget), geen check meer",
-      "Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-20: punt 4, een tweede uitzondering op \"MCP alleen lezend\": de hoofdsessie opent in de cloud een PR met",
-      "Herzien: 2026-11-22: punt 4, \"in de cloud draait geen rolhek\" klopte niet: spec cloud-netwerkvorm (F9–F12) toont dat het",
-      "Herzien: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) punt 5–7, in punt 2: bij Skill, Padregel en AGENTS.md wordt het bewijs \"baseline: zonder <a>/3, met 3/3 (<model>)\" of \"geen baseline: <reden>\"; \"geen test:\" blijft voor een integratie- of e2e-test",
-      "Herzien: 2026-11-23: gewijzigd door [0101](0101-leerpunt-bijwerken-en-sluiten.md) punt 1, 2, 5 en 6, in punt 4 en 5: de hoofdsessie mag een leerpunt ook bijwerken (comment, titel, body; labels alleen via MCP in de cloud) en sluiten als duplicaat met `duplicaat van #<nr>`, die de issue-check als bewijs erkent",
-      "Herzien: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 3 en 5: de hoofdsessie mag een leerpunt ook sluiten als completed met een comment `opgelost: <verwijzing>` naar bewijs op main"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0078 — Leerlus met bewijs: sluitbewijs, issue-check en het kanaal zoals het werkt"
+    },
+    {
+      "name": "0079-een-padtabel.md",
+      "title": "# 0079 — Eén padtabel voor schrijfniveau en besluit",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0079 — Eén padtabel voor schrijfniveau en besluit"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "c85309894537c955a318b3112ed251b6b767bee5bec461e767e4695ffc37c741",
+        "b471d1db5ddb491574a77a8ef8b2f377ebbc670f6ec9482d1be7c0783ba03677",
+        "d2ac3d356b30b458a74407abfea9db6d110f38a29084fc8c03e76438b98d11c3"
       ]
-    ]
-  },
-  {
-    "name": "0079-een-padtabel.md",
-    "title": "# 0079 — Eén padtabel voor schrijfniveau en besluit",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-12 (#692): door ADR 0089 punt 3, in de template deels: punt 4, \"elk ADR is `besluit-pr`\" betekent daar eigenaarmerge, geen aparte PR; blijft: de padtabel als enige definitie van kritiek",
-      "Herzien: 2026-11-12 (#696): door ADR 0089 punt 3 en 5, de vorige regel vervalt: punt 3, `CODEOWNERS` wordt afgeleid uit elk pad met een besluit anders dan `agent`, niet uit `schrijven`; punt 4, \"elk ADR is `besluit-pr`\" wordt: elk ADR heeft de eigenaar als code-eigenaar; `docs/template/**` krijgt besluit `eigenaar`",
-      "Herzien: 2026-11-16 (#748): punt 1 en 3, in een app vult het optionele `.claude/gates.app.json` de tabel aan (alleen toevoegen of aanscherpen, geen `altijdVragen` en geen `agent`, geen glob uit `gates.json`); de lezers voegen samen met strengste-wint; de vloer telt acht paden, met `.claude/gates.app.json`"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0079 — Eén padtabel voor schrijfniveau en besluit"
+    },
+    {
+      "name": "0080-specarchief-en-bouwvorm.md",
+      "title": "# 0080 — Eén levende spec per mechanisme en één vorm voor `gebouwd`",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0080 — Eén levende spec per mechanisme en één vorm voor `gebouwd`"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "c27b8b03ea0f5096e8a9a5ef854ba54d74e96663aba0b2a7e3a41944c9f780b6",
+        "83f5718b62c3b1b139a8284d2a49f2057676df7d5da96dc65134d5167a6dd594",
+        "f5f0641d7e36362cb96a5a602a3572a3d64cc981a8b87e36dfb8c8a1c98f3300",
+        "e1edec35019361476556e97293f2b2148cdcbc9bb1d38f4560ff1c7abe5569e6",
+        "a111f6a1c348608cd19e7c740ebbacdf7d99be13c72d8e6799943a3b5760137b",
+        "99e823f7ff4e453761bfc634977b3616f429c13f1686a305f3ecd6d12aaeffb5",
+        "9512da843963f74d66df7efe6279b19497ef003f2c51b199e76cf18464586c49"
       ]
-    ]
-  },
-  {
-    "name": "0080-specarchief-en-bouwvorm.md",
-    "title": "# 0080 — Eén levende spec per mechanisme en één vorm voor `gebouwd`",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-05 (#542): punt 4 en 7 aangescherpt na de spec-review: de markering alleen op een nieuw AC-id, de digest zonder markering, een rename alleen naar `docs/specs/archief/`; de route via `voorstel` is een bestaand gat",
-      "Herzien: 2026-11-12 (#692): door ADR 0089 punt 2, in de template deels: punt 1, vervalt: het archief verandert niet, een archiefnaam komt niet terug; blijft: verhuizen onder dezelfde naam; punt 3 en 4, vervalt: AC-id's blijven, een spec verdwijnt niet; blijft: één levende spec per mechanisme, inhoud van een goedgekeurde spec wijzigen is een besluit",
-      "Herzien: 2026-11-12 (#696): door ADR 0089 punt 1, 5, 7 en 8, de vorige regel vervalt: punt 1, het specarchief verdwijnt bij de verhuizing en `docs/template/specs/` heeft geen archief; punt 3 en 4, AC-id's die blijven en een spec die niet verdwijnt zijn afspraken, geen guardtoets meer; punt 5, `gebouwd # #<PR>` blijft de vorm (`check:roadmap`), het bouwbewijs is de merge",
-      "Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 1, 3, 4 en 5, punt 4: de bouw-PR",
-      "Herzien: 2026-11-19: punt 3: het AC-id blijft staan zolang de spec leeft; vervalt een hele template-spec, dan verhuizen haar levende AC's naar een levende spec en verdwijnt het document (R-WORK-07, R-CI-06, spec vervallen-documenten-weg)",
-      "Herzien: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 2, 4, 5 en 7, punt 4: een nieuw AC in een gebouwde spec krijgt geen merkteken, de test is de bouw; punt 5: `gebouwd` heeft geen vorm meer, het wordt afgeleid; punt 6: bestaande regels gelden als `goedgekeurd` en worden in de template omgezet; geldt vanaf de bouw-PR"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0080 — Eén levende spec per mechanisme en één vorm voor `gebouwd`"
+    },
+    {
+      "name": "0081-leerlus-schrappen-en-vereenvoudigen.md",
+      "title": "# 0081 — Leerlus ook voor schrappen, vereenvoudigen en versnellen",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0081 — Leerlus ook voor schrappen, vereenvoudigen en versnellen"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "9d9109547f2f0d25cf3d22d12fc647906f8966fff3bd7188d67bc27db9868851",
+        "e1edec35019361476556e97293f2b2148cdcbc9bb1d38f4560ff1c7abe5569e6"
       ]
-    ]
-  },
-  {
-    "name": "0081-leerlus-schrappen-en-vereenvoudigen.md",
-    "title": "# 0081 — Leerlus ook voor schrappen, vereenvoudigen en versnellen",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 3, `leerpunt-bewijs` blijft de vorm toetsen; \"de PR is niet agent-mergebaar\" wordt een afspraak (de eigenaar merget), geen check meer",
-      "Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0081 — Leerlus ook voor schrappen, vereenvoudigen en versnellen"
+    },
+    {
+      "name": "0082-zelfladend-sandbox-en-leeslijst.md",
+      "title": "# 0082 — Zelfladende paden: afscherming door de sandbox, vooraf een leeslijst",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0082 — Zelfladende paden: afscherming door de sandbox, vooraf een leeslijst"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "023e357eaf4a19dcf5b405c37647144732888ad2fc81a59e6c496cc8d0838824",
+        "f0a4a7bbe2a1a5bc0f09a8d8b5fe417c616ff932cb4d9775efad665862f738d3",
+        "56729186f5545fe5235a4b5ff9e4e77e1d349a73345cc29d9c097d2ca5c4cfd9",
+        "68749e06376a469db3ec2c01cd2838e795ba9e4e6be8f2258ac0036ce0796790",
+        "21192e267523f7acd4baaabfdc672d11b4994a12952480df50034745b634d403",
+        "a75148c6a1feddb2ba4c5b962f7b6593142d94e36309f2a7126b968623f5ea83"
       ]
-    ]
-  },
-  {
-    "name": "0082-zelfladend-sandbox-en-leeslijst.md",
-    "title": "# 0082 — Zelfladende paden: afscherming door de sandbox, vooraf een leeslijst",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-05 (#566): punt 2, `./.git/commondir` blijft in `denyWrite`; S0 vervalt na meting M0 deel 2.",
-      "Herzien: 2026-11-05 (#584): punt 2, een echt `.git/commondir` helpt niet; een agentsessie werkt in een worktree.",
-      "Herzien: 2026-11-05 (#588): punt 2 en 4, gewijzigd door [0083](0083-bewaking-met-minder-wrijving.md): `./.git/commondir` gaat uit `denyWrite`, elke hook valt dicht bij een geplant bestand; de worktree is een keuze.",
-      "Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-17 (#774): punt 1 vervalt, de lijst in `denyWrite` is nooit gebouwd (eigenaarbesluit)",
-      "Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0082 — Zelfladende paden: afscherming door de sandbox, vooraf een leeslijst"
+    },
+    {
+      "name": "0083-bewaking-met-minder-wrijving.md",
+      "title": "# 0083 — Bewaking met minder wrijving: commondir uit de sandbox, nacontrole begrensd, vangnetten per segment",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0083 — Bewaking met minder wrijving: commondir uit de sandbox, nacontrole begrensd, vangnetten per segment"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "42abbfba43e5d6676a042ea405f73bf2f0282616a38af09f552d21022a83d750",
+        "dda4bacf5e8842fc60de8a1ebe2bcea3d5137f2b21248fce4fca9fc70d4c2ffd",
+        "961a59e936ac3b49c8da28fde69c537951383d3332a00fc2c5a9e371db52a37f",
+        "e3dc61f71d7ab85df298c0c4b45b8cf6b8d8f29fba02eba9a064c8e09d8223dd",
+        "a75148c6a1feddb2ba4c5b962f7b6593142d94e36309f2a7126b968623f5ea83"
       ]
-    ]
-  },
-  {
-    "name": "0083-bewaking-met-minder-wrijving.md",
-    "title": "# 0083 — Bewaking met minder wrijving: commondir uit de sandbox, nacontrole begrensd, vangnetten per segment",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-06 (#608): punt 2, gewijzigd door [0084](0084-sandbox-afscherming-geen-effect.md): een nacontrole telt een plaatshouder van de sandbox niet, en `pr:verify` slaat een bevestigd afgeschermd pad over.",
-      "Herzien: 2026-11-09 (#634): punt 3, gewijzigd door [0086](0086-aangehaalde-heredoc-is-geen-substitutie.md): de tekst van een aangehaalde heredoc is geen substitutie voor het vangnet.",
-      "Herzien: 2026-11-12 (#705): punt 2: de effecttoets is weg (ADR 0091 punt 1)",
-      "Herzien: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0091; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0083 — Bewaking met minder wrijving: commondir uit de sandbox, nacontrole begrensd, vangnetten per segment"
+    },
+    {
+      "name": "0084-sandbox-afscherming-geen-effect.md",
+      "title": "# 0084 — Afscherming door de sandbox telt niet als effect",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0084 — Afscherming door de sandbox telt niet als effect"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Restrisico, aanvaard"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "49da70642101486366a8479fa002b1f638562abf06a96f7d8086465991d9581c",
+        "68749e06376a469db3ec2c01cd2838e795ba9e4e6be8f2258ac0036ce0796790",
+        "a75148c6a1feddb2ba4c5b962f7b6593142d94e36309f2a7126b968623f5ea83",
+        "00731867f27d38d6ca2b8d3b0b13beea0480941fd6e18ea1be3b827404406e73"
       ]
-    ]
-  },
-  {
-    "name": "0084-sandbox-afscherming-geen-effect.md",
-    "title": "# 0084 — Afscherming door de sandbox telt niet als effect",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-12 (#705): alleen de plaatshouders voor `pr:verify` blijven; de afscherming voor de effecttoets vervalt (ADR 0091 punt 2)",
-      "Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git",
-      "Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)",
-      "Herzien: 2026-11-20: Alternatieven, `pr:verify` staat nu wel in `sandbox.excludedCommands`, besloten in"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0084 — Afscherming door de sandbox telt niet als effect"
+    },
+    {
+      "name": "0085-worktree-installatie-in-de-sandbox.md",
+      "title": "# 0085 — Dependencies in een worktree installeert de agent, binnen de sandbox",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Herziet"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0085 — Dependencies in een worktree installeert de agent, binnen de sandbox"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Restrisico, aanvaard"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "8f891cfd744cd954dbce0b8d3743fda455d290709600962df23babc4a1b8b705",
+        "b83a37ccf917b65dd4fdefb02d07683e003623dd7619043c5be898e142450217",
+        "d85de50b886c8404e7aa0858c2fa9742f2b24dad08524469f0ea7a68d14177a9"
       ]
-    ]
-  },
-  {
-    "name": "0085-worktree-installatie-in-de-sandbox.md",
-    "title": "# 0085 — Dependencies in een worktree installeert de agent, binnen de sandbox",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-10 (#672): gewijzigd door [0088](0088-tests-naar-vermogen.md): het gevolg over de unit-tests die in de sandbox",
-      "Herzien: 2026-11-24 (leerpunt #944): punt 1, in een cloudsessie (`CLAUDE_CODE_REMOTE=true`) installeert de agent ook in de",
-      "Herzien: 2026-11-25: alternatief \"Installeren vanuit een SessionStart-hook buiten de sandbox\", in de cloud alleen bij"
-    ],
-    "headerWords": [
-      "Herziet"
-    ],
-    "headings": [
-      [
-        1,
-        "0085 — Dependencies in een worktree installeert de agent, binnen de sandbox"
+    },
+    {
+      "name": "0086-aangehaalde-heredoc-is-geen-substitutie.md",
+      "title": "# 0086 — De tekst van een aangehaalde heredoc is geen substitutie",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0086 — De tekst van een aangehaalde heredoc is geen substitutie"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "a75148c6a1feddb2ba4c5b962f7b6593142d94e36309f2a7126b968623f5ea83"
       ]
-    ]
-  },
-  {
-    "name": "0086-aangehaalde-heredoc-is-geen-substitutie.md",
-    "title": "# 0086 — De tekst van een aangehaalde heredoc is geen substitutie",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0086 — De tekst van een aangehaalde heredoc is geen substitutie"
+    },
+    {
+      "name": "0087-reviewer-zoekt-met-git-grep.md",
+      "title": "# 0087 — De reviewer zoekt met `git grep`",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Herziet"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0087 — De reviewer zoekt met `git grep`"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "7cad4b83e6569597ac596c53edeaf3f3909a0ebf469fab5db279bf08d9d604ae"
       ]
-    ]
-  },
-  {
-    "name": "0087-reviewer-zoekt-met-git-grep.md",
-    "title": "# 0087 — De reviewer zoekt met `git grep`",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-19: punt 5, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): `wc`, `head`, `tail`, `sed -n` en pipes tussen lezers komen er voor de reviewer bij; `grep`, `rg` en `git blame` blijven buiten de lijst"
-    ],
-    "headerWords": [
-      "Herziet"
-    ],
-    "headings": [
-      [
-        1,
-        "0087 — De reviewer zoekt met `git grep`"
+    },
+    {
+      "name": "0088-tests-naar-vermogen.md",
+      "title": "# 0088 — Tests naar vermogen: overslaan waar de kooi niet kan starten, nooit in CI",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0088 — Tests naar vermogen: overslaan waar de kooi niet kan starten, nooit in CI"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "a7d3d13d6deadd13491efb1baa7f6bdbd553728e90ba77b040592ba574acc1d8"
       ]
-    ]
-  },
-  {
-    "name": "0088-tests-naar-vermogen.md",
-    "title": "# 0088 — Tests naar vermogen: overslaan waar de kooi niet kan starten, nooit in CI",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-17 (#778): Gevolgen, de effecttests zijn vervallen met ADR 0091"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0088 — Tests naar vermogen: overslaan waar de kooi niet kan starten, nooit in CI"
+    },
+    {
+      "name": "0089-templateregime.md",
+      "title": "# 0089 — GitHub bewaakt wie beslist; de eigen documentbewaking verdwijnt",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0089 — GitHub bewaakt wie beslist; de eigen documentbewaking verdwijnt"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "324dde40834bb9d34239f07be3198326d33c9de9a2601a2e61732c96b0eb1d70",
+        "caa1ed44d8998f9d22447cf028935d13a37d07fb60c1c2d6ecfcc726f8c45e6c",
+        "6de68b54653daa89bdb271766979cf1e7f6760b3da07889c626e14a9427e2fbd",
+        "fd529f22823e1759ef32212b1dbaaf501a6235015e9bf0c334028ee617159dae",
+        "2efb9547b8b73fffa0693cdea8484cf41cd11ad2fdb8bc309a2862e5cfe6021f",
+        "a75148c6a1feddb2ba4c5b962f7b6593142d94e36309f2a7126b968623f5ea83",
+        "bcb5c9241feb37a5a5424d450a6e8a7ebc19fe17fd4fcd96c68b71cf0834a31b"
       ]
-    ]
-  },
-  {
-    "name": "0089-templateregime.md",
-    "title": "# 0089 — GitHub bewaakt wie beslist; de eigen documentbewaking verdwijnt",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-12 (#696): geen templateregime meer; de agent krijgt een GitHub App, `CODEOWNERS` en de ruleset bewaken de",
-      "Herzien: 2026-11-12 (#698): het weghalen uit punt 5 wacht niet op het bewijs van de identiteit, en er komt geen tokenscript in de repo (punt 2, 5, 9 en 10; eigenaarbesluiten 2026-11-12)",
-      "Herzien: 2026-11-12 (#705): punt 9 en 10: de effecttoets wacht niet op de identiteit en is weg; de identiteitsregels en de bypass wachten wel (ADR 0091 punt 5)",
-      "Herzien: 2026-11-17 (#776): punt 2: een tokenscript zonder ververs-proces staat in de repo (`scripts/kit/agent-token.mjs`, spec agent-token (vervallen)), omdat een script buiten de repo bij een herstart verdween (leerpunt #754); de eigenaar draait het buiten de sandbox vanaf `main`, nooit uit een werkmap van de agent (eigenaarbesluit 2026-11-17)",
-      "Herzien: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 1 tot en met 6: punt 2 vervalt voor de App, het token, de review van een code-eigenaar in de ruleset en de bypass (de agent werkt onder het account van de eigenaar; de ruleset eist een PR en groene checks); punt 5, de inhoudstoets van `pnpm pr:merge` is terug als padtoets; punt 9 en 10, de identiteitsregels van het rolhek blijven; Gevolgen: `pnpm pr:merge` blijft de enige route en de noodschakelaar `merge: eigenaar` blijft, en een app heeft geen App of installatie nodig",
-      "Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)",
-      "Herzien: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2 en 7, punt 8: \"`gebouwd` in de bouw-PR\" vervalt als afspraak; de test per AC op `main` is de bouw; geldt vanaf de bouw-PR"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0089 — GitHub bewaakt wie beslist; de eigen documentbewaking verdwijnt"
+    },
+    {
+      "name": "0090-lichtere-werkstraat.md",
+      "title": "# 0090 — Lichtere werkstraat: architect op verzoek, tester bij risicowerk, geen besluit-PR in de template",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0090 — Lichtere werkstraat: architect op verzoek, tester bij risicowerk, geen besluit-PR in de template"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "2df1b6fc46881c01781b13dcaefd37db1a4601b025032ec9747d2abb0e218d71"
       ]
-    ]
-  },
-  {
-    "name": "0090-lichtere-werkstraat.md",
-    "title": "# 0090 — Lichtere werkstraat: architect op verzoek, tester bij risicowerk, geen besluit-PR in de template",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-12-01: punt 3, ook een lichte gedragsfix krijgt buiten risicowerk geen aparte tester; de developer schrijft eerst"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0090 — Lichtere werkstraat: architect op verzoek, tester bij risicowerk, geen besluit-PR in de template"
+    },
+    {
+      "name": "0091-effecttoets-vervalt.md",
+      "title": "# 0091 — De effecttoets vervalt; de toets vooraf en de review van code-eigenaren blijven",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0091 — De effecttoets vervalt; de toets vooraf en de review van code-eigenaren blijven"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
+      "revisionHashes": [
+        "ff952e1e4243182ede780f8e12f4f3a00a29e297bef7d5a1fb9df4b0ed16b052",
+        "01ad5a452a484f084f5717c568bbf9bcc01448f792538b9b8aa7669bdfe5e6c9",
+        "6d3bbcef3bc5186d3ec69bae39bff72cc7e97a4881e499ee378f1ef9f0a3aa2b",
+        "fcaa669e040d4e57fcbfa817f612d6ab7cea26a410fe8f148d299a2a05696dfa"
       ]
-    ]
-  },
-  {
-    "name": "0091-effecttoets-vervalt.md",
-    "title": "# 0091 — De effecttoets vervalt; de toets vooraf en de review van code-eigenaren blijven",
-    "status": "Status: geaccepteerd",
-    "revisions": [
-      "Herzien: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 2 en 6, punt 5 vervalt: de identiteitsregels van het rolhek blijven en er komt geen bypass; in Context en Gevolgen is de review van een code-eigenaar geen grens meer, het mergescript houdt een beschermd pad tegen (vangnet)",
-      "Herzien: 2026-11-19: punt 3, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): voor lezen wordt de toets vooraf ruimer (de leeslijst van de reviewer, en de vangnetten op de mergescriptnaam en op `gh` in tekst wijken voor een zeker gelezen lezer); voor schrijven geldt punt 3, behalve dat architect en hoofdsessie de inhoud van een vervallen spec mogen wijzigen (0099 punt 4, OV-2)",
-      "Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg); punt 3: de spec is verwijderd in plaats van naar `vervallen` gezet",
-      "Herzien: 2026-11-22: gewijzigd door [0106](0106-schaduwmodus-met-tijdgrens.md) punt 3, 5 en 7: het bezwaar onder Alternatieven tegen alleen loggen geldt niet voor een nieuwe controle met een vooraf genoemde drempel, een tijdgrens en een verplicht besluit; punt 1 blijft voor de effecttoets, die niet terugkomt"
-    ],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0091 — De effecttoets vervalt; de toets vooraf en de review van code-eigenaren blijven"
+    },
+    {
+      "name": "0092-rollen-als-register.md",
+      "title": "# 0092 — Rollen als register van de app",
+      "status": "Status: geaccepteerd",
+      "headerWords": [
+        "Wijzigt"
       ],
-      [
-        2,
-        "Context"
+      "headings": [
+        [
+          1,
+          "0092 — Rollen als register van de app"
+        ],
+        [
+          2,
+          "Context"
+        ],
+        [
+          2,
+          "Besluit"
+        ],
+        [
+          2,
+          "Alternatieven"
+        ],
+        [
+          2,
+          "Gevolgen"
+        ]
       ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
-      ]
-    ]
-  },
-  {
-    "name": "0092-rollen-als-register.md",
-    "title": "# 0092 — Rollen als register van de app",
-    "status": "Status: geaccepteerd",
-    "revisions": [],
-    "headerWords": [
-      "Wijzigt"
-    ],
-    "headings": [
-      [
-        1,
-        "0092 — Rollen als register van de app"
-      ],
-      [
-        2,
-        "Context"
-      ],
-      [
-        2,
-        "Besluit"
-      ],
-      [
-        2,
-        "Alternatieven"
-      ],
-      [
-        2,
-        "Gevolgen"
-      ]
-    ]
-  }
+      "revisionHashes": []
+    }
   ]
 }

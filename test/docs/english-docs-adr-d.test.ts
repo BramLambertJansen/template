@@ -6,9 +6,11 @@
 // that starts with the Dutch label, (e) the title shape `# NNNN — `, (f) a verbatim file, (g) the English section
 // headings at the base levels, none Dutch by the detector, (h) the English ADR header word (the frozen glossary terms)
 // where the base had one. The base fixture test/scripts/fixtures/english-conversion/docs/deel-d/base.json holds, per
-// ADR at the base, the title, status line, revision lines, header words and headings. The red cases run the same check
+// ADR at the base, the title, status line, the sha256 of the text after the label of each revision line (not the text),
+// header words and headings. The red cases run the same check
 // on a text rebuilt from that fixture (the Dutch base) and on synthetic breaks of a green text. No Dutch prose is quoted
 // here: Dutch words come from the fixture and from the bilingual word table (see english-docs-ui.test.ts).
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -21,44 +23,13 @@ const ADR_DIR = 'docs/template/adr';
 const BASE_FIXTURE = path.join(ROOT, 'test/scripts/fixtures/english-conversion/docs/deel-d/base.json');
 const VERBATIM = path.join(ROOT, 'test/scripts/fixtures/english-conversion/rulebook/verbatim');
 
-/** The file list of deel D (D7): 0064 to 0092 in byte order; 0066 does not exist. */
-const NAMES: readonly string[] = [
-  '0064-leesbudget-per-laag.md',
-  '0065-grenzen-als-meting.md',
-  '0067-krimp-op-normen.md',
-  '0068-samenhang-checks-en-rollen.md',
-  '0069-agent-merge-niet-kritiek.md',
-  '0070-meting-die-stuurt.md',
-  '0071-rolhek-vooraf-vaste-lijst.md',
-  '0072-destructief-alleen-in-de-kooi.md',
-  '0073-een-proefkopie-per-pr.md',
-  '0074-herziene-adr-punten-gemarkeerd.md',
-  '0075-eenmalige-codes-en-geen-sessietoken-in-json.md',
-  '0076-ci-in-delen.md',
-  '0077-externe-koppelingen-via-poorten.md',
-  '0078-leerlus-met-bewijs.md',
-  '0079-een-padtabel.md',
-  '0080-specarchief-en-bouwvorm.md',
-  '0081-leerlus-schrappen-en-vereenvoudigen.md',
-  '0082-zelfladend-sandbox-en-leeslijst.md',
-  '0083-bewaking-met-minder-wrijving.md',
-  '0084-sandbox-afscherming-geen-effect.md',
-  '0085-worktree-installatie-in-de-sandbox.md',
-  '0086-aangehaalde-heredoc-is-geen-substitutie.md',
-  '0087-reviewer-zoekt-met-git-grep.md',
-  '0088-tests-naar-vermogen.md',
-  '0089-templateregime.md',
-  '0090-lichtere-werkstraat.md',
-  '0091-effecttoets-vervalt.md',
-  '0092-rollen-als-register.md',
-];
 
 type Heading = readonly [level: number, text: string];
 interface BaseAdr {
   name: string;
   title: string;
   status: string;
-  revisions: string[];
+  revisionHashes: string[];
   headerWords: string[];
   headings: Heading[];
 }
@@ -78,6 +49,12 @@ const KEYWORDS: readonly string[] = keywordsOf(ROOT);
 const read = (file: string): string => readFileSync(file, 'utf8');
 const FIXTURE = unsafeCast<BaseFixture>(JSON.parse(read(BASE_FIXTURE)), 'base.json is { headerWords, adrs }');
 const BASES: readonly BaseAdr[] = FIXTURE.adrs;
+/**
+ * The file list of deel D (D7): every ADR from 0064 to 0092 at the base, in byte order (0066 does not exist). The names
+ * are pinned in the fixture, outside this file, because the Dutch file names count as Dutch units (D19).
+ */
+const NAMES: readonly string[] = BASES.map((base) => base.name);
+const [FIRST_NUMBER, LAST_NUMBER] = ['0064', '0092'];
 const [DUTCH_LABEL = '', ENGLISH_LABEL = ''] = concept('revisionLabel').pairs[0] ?? [];
 const REVISED_RE = /^Revised: \d{4}-\d{2}-\d{2}: translated to English \(ADR 0116, phase 4\); no change in decision$/;
 const NEW_LINE = 'Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision';
@@ -91,6 +68,12 @@ const verbatimPath = (name: string): string => path.join(VERBATIM, `docs__templa
 const numberOf = (name: string): string => name.slice(0, 4);
 const expectedHeadings = (name: string): readonly string[] => (name.startsWith('0084-') ? WITH_RISK : STANDARD);
 const cutLabel = (line: string): string => line.slice(DUTCH_LABEL.length);
+const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
+const isTranslation = (line: string): boolean => REVISED_RE.test(line);
+
+/** The old revision lines (English label, not the translation line) of an ADR text, in order. */
+const oldRevisions = (lines: readonly string[]): string[] =>
+  lines.filter((line) => line.startsWith(ENGLISH_LABEL) && !isTranslation(line));
 
 /** The English status line for a base status line: the English word of the same ADR status concept. */
 function englishStatus(base: BaseAdr): string {
@@ -127,11 +110,13 @@ function statusProblems(base: BaseAdr, lines: readonly string[]): string[] {
 }
 
 function revisionProblems(base: BaseAdr, lines: readonly string[]): string[] {
-  const translated = lines.filter((line) => REVISED_RE.test(line)).length;
+  const translated = lines.filter(isTranslation).length;
   const found = translated === 1 ? [] : [`${String(translated)} translation revision lines, expected 1`];
-  for (const old of base.revisions) {
-    const kept = `${ENGLISH_LABEL}${cutLabel(old)}`;
-    if (!lines.includes(kept)) found.push(`base revision line not kept behind the English label: ${old}`);
+  const kept = new Set(
+    lines.filter((line) => line.startsWith(ENGLISH_LABEL)).map((line) => sha(line.slice(ENGLISH_LABEL.length))),
+  );
+  for (const hash of base.revisionHashes) {
+    if (!kept.has(hash)) found.push(`base revision line not kept behind the English label: sha256 ${hash}`);
   }
   for (const line of lines.filter((line) => line.startsWith(DUTCH_LABEL))) found.push(`Dutch label left: ${line}`);
   return found;
@@ -176,18 +161,26 @@ function problems(base: BaseAdr, text: string): string[] {
   ];
 }
 
-/** The head of an ADR as the base fixture holds it (the Dutch base): same checks, nothing translated. */
+/** The head's own old revision lines of an ADR, read from its file. */
+const headRevisions = (name: string): string[] => oldRevisions(read(path.join(ROOT, adrPath(name))).split('\n'));
+
+/** The Dutch base revision lines: the head's old revision lines relabelled with the Dutch label. */
+const baseRevisions = (name: string): string[] =>
+  headRevisions(name).map((line) => `${DUTCH_LABEL}${line.slice(ENGLISH_LABEL.length)}`);
+
+/** The head of an ADR as the base is reconstructed (the Dutch base): same checks, nothing translated. */
 function baseText(base: BaseAdr): string {
+  const revisions = baseRevisions(base.name);
   const words = base.headerWords.map((word) => `${word} [0001](0001.md) point 1.`);
   const sections = base.headings.filter(([level]) => level === 2).flatMap(([, title]) => [`## ${title}`, '', 'Text.', '']);
-  return [base.title, '', base.status, ...base.revisions, '', ...words, '', ...sections].join('\n');
+  return [base.title, '', base.status, ...revisions, '', ...words, '', ...sections].join('\n');
 }
 
 /** A green text: the base with the English status, labels, one translation line, header words and headings. */
 function greenText(base: BaseAdr): string {
   const words = base.headerWords.map((word) => `${FIXTURE.headerWords[word] ?? '?'} [0001](0001.md) point 1.`);
   const sections = expectedHeadings(base.name).flatMap((title) => [`## ${title}`, '', 'Text.', '']);
-  const revisions = base.revisions.map((line) => `${ENGLISH_LABEL}${cutLabel(line)}`);
+  const revisions = headRevisions(base.name);
   const title = `# ${numberOf(base.name)} — English title`;
   return [title, '', englishStatus(base), ...revisions, NEW_LINE, '', ...words, '', ...sections].join('\n');
 }
@@ -207,7 +200,11 @@ describe('english-conversion-docs/AC-5 (D7): the file list and the base fixture'
     expect(NAMES).toHaveLength(28);
     expect([...NAMES].sort()).toEqual([...NAMES]);
     expect(NAMES.map(numberOf)).not.toContain('0066');
-    expect(readdirSync(path.join(ROOT, ADR_DIR)).filter((name) => NAMES.includes(name))).toEqual([...NAMES]);
+    expect(NAMES.map(numberOf).at(0)).toBe(FIRST_NUMBER);
+    expect(NAMES.map(numberOf).at(-1)).toBe(LAST_NUMBER);
+    const inRange = (name: string): boolean =>
+      name.endsWith('.md') && numberOf(name) >= FIRST_NUMBER && numberOf(name) <= LAST_NUMBER;
+    expect(readdirSync(path.join(ROOT, ADR_DIR)).filter(inRange).sort()).toEqual([...NAMES]);
   });
 
   test('english-conversion-docs/AC-5: the base fixture holds exactly the pinned names, each with its base header parts', () => {
@@ -217,7 +214,7 @@ describe('english-conversion-docs/AC-5 (D7): the file list and the base fixture'
       expect(base.headings.length, base.name).toBe(expectedHeadings(base.name).length + 1);
       expect(base.headings[0]?.[0], base.name).toBe(1);
     }
-    expect(BASES.filter((base) => base.revisions.length === 0).map((base) => numberOf(base.name))).toEqual([
+    expect(BASES.filter((base) => base.revisionHashes.length === 0).map((base) => numberOf(base.name))).toEqual([
       '0075',
       '0092',
     ]);
@@ -248,10 +245,11 @@ describe('english-conversion-docs/AC-5: red on the Dutch base of each listed ADR
   test.each(NAMES)('english-conversion-docs/AC-5: the base of %s is red on status, revisions and headings', (name) => {
     const base = baseOf(name);
     const found = problems(base, baseText(base)).join('\n');
+    expect(baseRevisions(name).map((line) => sha(cutLabel(line)))).toEqual(base.revisionHashes);
     expect(found).toContain('status is not an English ADR status');
     expect(found).toContain('translation revision lines, expected 1');
     expect(found).toContain('section headings differ');
-    if (base.revisions.length > 0) expect(found).toContain('Dutch label left');
+    if (base.revisionHashes.length > 0) expect(found).toContain('Dutch label left');
     if (base.headerWords.length > 0) expect(found).toContain('Dutch header word left');
   });
 
@@ -279,7 +277,7 @@ describe('english-conversion-docs/AC-5: synthetic red cases', () => {
   });
 
   test('english-conversion-docs/AC-5: a changed byte in an old revision line is red', () => {
-    const old = `${ENGLISH_LABEL}${cutLabel(FIRST.revisions[0] ?? '')}`;
+    const old = headRevisions(FIRST.name)[0] ?? '';
     const found = problems(FIRST, green.replace(old, old.replace('2026', '2025')));
     expect(found).toHaveLength(1);
     expect(found[0]).toContain('base revision line not kept');

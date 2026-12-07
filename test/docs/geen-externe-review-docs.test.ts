@@ -46,10 +46,16 @@ const GEEN_UITZONDERING = [
 ];
 type Treffer = { bestand: string; regel: number; tekst: string };
 
+// CHANGED (english-conversion-docs/AC-5, D16): a verbatim file of a doc under docs/template/ is a byte-for-byte copy of
+// that doc's frozen history (its revision lines); docs/template/ is outside the command, so its copy is too. A verbatim
+// file of any other source stays a hit.
+const VERBATIM_HISTORY = /^test\/scripts\/fixtures\/english-conversion\/rulebook\/verbatim\/docs__template__[^/]+\.json$/;
+
 /** Alle treffers buiten de uitzonderingen. */
 function buitenUitzonderingen(treffers: Treffer[]): Treffer[] {
   return treffers.filter((t) => {
     if (t.bestand === ZICHZELF) return false;
+    if (VERBATIM_HISTORY.test(t.bestand)) return false; // CHANGED (english-conversion-docs/AC-5)
     if (UITZ5_TESTS.has(t.bestand)) return !BOT_REGEL.test(t.tekst);
     return true;
   });
@@ -94,6 +100,17 @@ describe('agent-samenvoegen/AC-11 de uitzonderingen per regel', () => {
       ander,
       andereTest,
     ]);
+  });
+
+  // CHANGED (english-conversion-docs/AC-5): the verbatim copy of a docs/template doc is history, any other file is not.
+  test('english-conversion-docs/AC-5: a verbatim copy of a docs/template doc is free, a verbatim file of another source is a hit', () => {
+    const dir = 'test/scripts/fixtures/english-conversion/rulebook/verbatim';
+    const adr = T(`${dir}/docs__template__adr__0069-agent-merge-niet-kritiek.md.json`, 3, WOORD);
+    const spec = T(`${dir}/docs__template__specs__x.md.json`, 3, WOORD);
+    const operations = T(`${dir}/docs__operations__agent-doorloop.md.json`, 3, WOORD);
+    const nested = T(`${dir}/docs__template__adr__x/y.json`, 3, WOORD);
+    const elsewhere = T('test/scripts/fixtures/english-conversion/docs/deel-d/base.json', 3, WOORD);
+    expect(buitenUitzonderingen([adr, spec, operations, nested, elsewhere])).toEqual([operations, nested, elsewhere]);
   });
 
   test('uitzondering 4: dit bestand sluit zichzelf uit', () => {
