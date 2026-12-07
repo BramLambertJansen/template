@@ -380,22 +380,37 @@ describe('gebouwd-zonder-nummer/AC-11: docs:status staat niet meer in de regelbo
 // --- AC-12: check:docs op de repo zelf -------------------------------------------------------------------------------------------
 
 describe('gebouwd-zonder-nummer/AC-12: check:docs is groen zonder de spec gebouwd-na-merge', () => {
-  const VERVALLEN: [spec: string, ac: string][] = [
-    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-9'],
-    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-10'],
-    ['docs/template/specs/template-repo.md', 'template-repo/AC-5'],
+  // CHANGED (english-conversion-docs/AC-15): each row carries its own expected withdrawal form; deel N translated
+  // template-repo.md, so its row reads the English form `— Withdrawn by ADR 0095 … Was: `.
+  const NL_VORM = /^- \*\*[^*]+\*\* — Vervallen door ADR 0095\b.* Was: /;
+  const EN_VORM = /^- \*\*[^*]+\*\* — Withdrawn by ADR 0095\b.* Was: /;
+  const VERVALLEN: [spec: string, ac: string, vorm: RegExp][] = [
+    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-9', NL_VORM],
+    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-10', NL_VORM],
+    ['docs/template/specs/template-repo.md', 'template-repo/AC-5', EN_VORM], // CHANGED (english-conversion-docs/AC-15)
   ];
 
   test('gebouwd-zonder-nummer/AC-12: docs/template/specs/gebouwd-na-merge.md bestaat niet', () => {
     expect(existsSync(path.join(REPO, 'docs/template/specs/gebouwd-na-merge.md'))).toBe(false);
   });
 
-  test.each(VERVALLEN)('gebouwd-zonder-nummer/AC-12: %s heeft %s in de vorm uit AC-5', (spec, ac) => {
+  test.each(VERVALLEN)('gebouwd-zonder-nummer/AC-12: %s heeft %s in de vorm uit AC-5', (spec, ac, vorm) => {
     const regel = lees(spec)
       .split('\n')
       .find((tekst) => tekst.startsWith(`- **${ac}** `));
     expect(regel, `${ac} in ${spec}`).toBeDefined();
-    expect(regel).toMatch(/^- \*\*[^*]+\*\* — Vervallen door ADR 0095\b.* Was: /);
+    expect(regel).toMatch(vorm); // CHANGED (english-conversion-docs/AC-15)
+  });
+
+  // CHANGED (english-conversion-docs/AC-15): the English form is red on the Dutch withdrawal line and on an English line
+  // without ` Was: `, so the translated row still pins the AC-5 form.
+  test('gebouwd-zonder-nummer/AC-12: the English withdrawal form refuses the Dutch form and a line without Was:', () => {
+    const lines = [
+      VERVALLEN_AC,
+      '- **demo/AC-2** — Withdrawn by ADR 0095 (reason). Given more.',
+      '- **demo/AC-2** — Withdrawn by ADR 0095 (reason). Was: Given more.',
+    ];
+    expect(lines.map((line) => EN_VORM.test(line))).toStrictEqual([false, false, true]);
   });
 
   test("gebouwd-zonder-nummer/AC-12: check:docs geeft geen overtreding buiten de baseline, en geen AC-melding voor de vervallen AC's", async () => {
