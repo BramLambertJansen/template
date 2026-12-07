@@ -179,7 +179,7 @@ already disappears through the cascade (R-DB-14); an eraser is only for data wit
 ## Adding a background job
 
 A periodic job of the app (for example sending reminders) runs in the core runner, without changing `src/core`
-(spec [achtergrondtaken](template/specs/achtergrondtaken.md), "Uitbreidingsplek"; ADR 0050; runbook
+(spec [achtergrondtaken](template/specs/achtergrondtaken.md), "Extension point"; ADR 0050; runbook
 `docs/operations/achtergrondtaken.md`).
 
 1. **Definition**: a `JobDefinition` (`src/core/api/jobs/runner.ts`) with `name` (without data, for example

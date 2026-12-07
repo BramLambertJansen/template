@@ -349,7 +349,7 @@ Deel F to N — specs
   (`acDekking`; an AC built later is no change); the heading and keyword assertions are red on the Dutch base of each
   listed spec that held Dutch headings there (a spec already English at the base, named so in the test, is checked
   for the end state only), and the coverage assertion is red on a copy without the test that names one listed id.
-  Test: `test/docs/english-docs-specs-f.test.ts` (new)
+  Test: `test/docs/english-docs-specs-f.test.ts`
 - **english-conversion-docs/AC-8** — The same as AC-7 for the file list of deel G. Test:
   `test/docs/english-docs-specs-g.test.ts`
 - **english-conversion-docs/AC-9** — The same as AC-7 for the file list of deel H. Test:
