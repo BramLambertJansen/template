@@ -6,15 +6,82 @@
 //   A5 renameCompare  every token equal except identifiers renamed exactly as the `identifier` entries of the rename
 //                     map with `scope` equal to the file say, and every mapped identifier renamed (property names
 //                     never: an identifier-only entry renames bindings and references)
+//   With `references` (kind `comments`, spec english-conversion-comments, Check rules 3 and 4) A4 also compares the
+//   references in all comment text (B1 buckets) and the JSDoc tags with their type and name, in order.
 import ts from 'typescript';
+import { directiveChanges, referenceChanges } from './invariance-files.mjs';
 import { dutchRid } from './rename-map.mjs';
 
 /** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
 /** @typedef {{ text: string, line: number, identifier: boolean, property: boolean, shorthand: boolean }} Token */
+/** @typedef {import('./invariance-files.mjs').Directive} Directive */
 
 /** Directive comments: their removal or change is never a translation. */
 const DIRECTIVE =
   /^\s*\*?\s*(@ts-expect-error|@ts-ignore|@ts-nocheck|@ts-check|eslint-disable[\w-]*|eslint-enable[\w-]*|prettier-ignore|(?:istanbul|c8|v8) ignore[\w -]*)([^\n]*)/;
+/** Pragmas on any line of a comment; the whole line stays byte-equal (Check rule 3). */
+const PRAGMA = /^\s*\*?\s*(@vitest-environment|@jsxImportSource|@jsx)(?![\w-])[^\n]*/;
+/** A triple-slash directive: the body of `/// <reference … />` after the first two slashes. */
+const REFERENCE = /^\/\s*<reference\b[^\n]*/;
+/** JSDoc tags whose name after the type is part of the tag (D10). */
+const NAMED_TAGS = new Set(['param', 'arg', 'argument', 'property', 'prop', 'typedef', 'callback', 'template']);
+
+/**
+ * The directives of one comment body: an eslint directive keeps its rule list (the reason after `--` may change), a
+ * ts or tool directive its word (the text after it may change), a pragma or reference its whole line.
+ * @param {string} body
+ * @param {string} raw
+ * @returns {{ key: string, raw: string }[]}
+ */
+function directivesIn(body, raw) {
+  const reference = REFERENCE.exec(body);
+  if (reference !== null) return [{ key: reference[0].trim(), raw: raw.trim() }];
+  const match = DIRECTIVE.exec(body);
+  if (match !== null) {
+    const rules = match[1]?.startsWith('eslint') === true ? ((match[2] ?? '').split('--')[0]?.trim() ?? '') : '';
+    return [{ key: `${match[1] ?? ''}${rules === '' ? '' : ` ${rules}`}`, raw: raw.trim() }];
+  }
+  return body.split('\n').flatMap((line) => {
+    const pragma = PRAGMA.exec(line);
+    const text = pragma?.[0].replace(/^\s*\*?\s*/, '').trim();
+    return text === undefined ? [] : [{ key: text, raw: text }];
+  });
+}
+
+/** The balanced `{…}` or `[…]` group at the start of `text`, or ''. @param {string} text */
+function group(text) {
+  const open = text.charAt(0);
+  const close = open === '{' ? '}' : open === '[' ? ']' : '';
+  if (close === '') return '';
+  let depth = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text.charAt(i) === open) depth += 1;
+    else if (text.charAt(i) === close) depth -= 1;
+    if (depth === 0) return text.slice(0, i + 1);
+  }
+  return text;
+}
+
+/**
+ * The JSDoc tags of a `/** *\/` body, each with its `{type}` and, for a named tag, its name (D10).
+ * @param {string} body the comment without `/*` and `*\/`
+ * @returns {string[]}
+ */
+export function jsdocTags(body) {
+  if (!body.startsWith('*')) return [];
+  return body
+    .slice(1)
+    .split('\n')
+    .flatMap((line) => {
+      const tag = /^\s*\*?\s*@([\w-]+)/.exec(line);
+      if (tag === null) return [];
+      let rest = line.slice(tag[0].length).trimStart();
+      const type = group(rest);
+      rest = rest.slice(type.length).trimStart();
+      const name = NAMED_TAGS.has(tag[1] ?? '') ? group(rest) || (/^[^\s*]+/.exec(rest)?.[0] ?? '') : '';
+      return [[`@${tag[1] ?? ''}`, type, name].filter(Boolean).join(' ')];
+    });
+}
 const TEST_CALLS = new Set(['describe', 'it', 'test', 'suite']);
 
 /** @param {string} file */
@@ -110,8 +177,14 @@ function lex(text, { file, testNames = false }) {
   const lineOf = (/** @type {number} */ pos) => source.getLineAndCharacterOfPosition(pos).line + 1;
   /** @type {Token[]} */
   const tokens = [];
+  // A shebang is no comment to TypeScript; it stays byte-equal before the first token (Check rule 3).
+  const shebang = /^#![^\n]*/.exec(text)?.[0].trimEnd();
+  /** @type {Directive[]} */
+  const directives = shebang === undefined ? [] : [{ key: `${shebang} before token 0`, raw: shebang }];
   /** @type {string[]} */
-  const directives = [];
+  const commentTexts = [];
+  /** @type {string[]} */
+  const tags = [];
   /** @type {Set<number>} */
   const seen = new Set();
   /**
@@ -128,11 +201,10 @@ function lex(text, { file, testNames = false }) {
       seen.add(range.pos);
       const raw = text.slice(range.pos, range.end);
       const body = raw.startsWith('//') ? raw.slice(2) : raw.slice(2, -2);
-      const match = DIRECTIVE.exec(body);
-      if (match === null) continue;
-      // An eslint directive keeps its rule list; the reason after `--` and the text after a ts directive may change.
-      const rules = match[1]?.startsWith('eslint') === true ? ((match[2] ?? '').split('--')[0]?.trim() ?? '') : '';
-      directives.push(`${match[1] ?? ''}${rules === '' ? '' : ` ${rules}`} before token ${String(tokens.length)}`);
+      commentTexts.push(body);
+      if (raw.startsWith('/**')) tags.push(...jsdocTags(body));
+      for (const directive of directivesIn(body, raw))
+        directives.push({ key: `${directive.key} before token ${String(tokens.length)}`, raw: directive.raw });
     }
   };
   /** A boundary marker of a template expression in a test name. @param {string} text @param {number} pos */
@@ -170,7 +242,7 @@ function lex(text, { file, testNames = false }) {
     });
   };
   visit(source);
-  return { tokens, directives };
+  return { tokens, directives, commentTexts, tags };
 }
 
 /** @param {readonly Token[]} before @param {readonly Token[]} after @param {string} prefix */
@@ -182,32 +254,18 @@ function lengthDifference(before, after, prefix) {
   return `${prefix}: ${String(before.length)} -> ${String(after.length)} tokens; first change at line ${String(old?.line ?? next?.line ?? 0)}: ${JSON.stringify(old?.text ?? '')} -> ${JSON.stringify(next?.text ?? '')}`;
 }
 
-/** @param {readonly string[]} before @param {readonly string[]} after */
-function directiveDifferences(before, after) {
-  const left = [...after];
-  /** @type {string[]} */
-  const removed = [];
-  for (const directive of before) {
-    const index = left.indexOf(directive);
-    if (index === -1) removed.push(directive);
-    else left.splice(index, 1);
-  }
-  return [
-    ...removed.map((d) => `directive: removed or changed ${JSON.stringify(d)}`),
-    ...left.map((d) => `directive: added ${JSON.stringify(d)}`),
-  ];
-}
-
 /** A whole R-id inside a token (string, template, regex or JSX text; an identifier holds no hyphen). */
 const RID = /(?<![\w-])R-[A-Z]+-\d+[a-z]?(?![\w-])/g;
 
 /**
- * A4: `tokens: …` for a changed token stream, `directive: …` for a removed, changed or added directive comment. With
+ * A4: `tokens: …` for a changed token stream, `directive changed: …` for a changed or moved directive comment and
+ * `directive: …` for one removed or added without a counterpart. With `references`, also `comment references: …` and
+ * `JSDoc tag changed: …` (spec english-conversion-comments, Check rule 4). With
  * `prefixes` (the `rid-prefix` entries in state `both` or `new-only`) an R-id is compared under its Dutch name, so
  * the code part of the R-id rename PR passes.
  * @param {string} oldText
  * @param {string} newText
- * @param {{ file: string, testNames?: boolean, prefixes?: readonly Entry[] }} options
+ * @param {{ file: string, testNames?: boolean, prefixes?: readonly Entry[], references?: boolean }} options
  * @returns {string[]}
  */
 export function tokenCompare(oldText, newText, options) {
@@ -231,7 +289,24 @@ export function tokenCompare(oldText, newText, options) {
           `tokens: line ${String(next.line)}: ${JSON.stringify(token.text)} -> ${JSON.stringify(next.text)}`,
         );
     });
-  return [...differences, ...directiveDifferences(before.directives, after.directives)];
+  const checks = [...differences, ...directiveChanges(before.directives, after.directives)];
+  if (options.references !== true) return checks;
+  return [
+    ...checks,
+    ...referenceChanges(before.commentTexts, after.commentTexts, prefixes),
+    ...tagChanges(before.tags, after.tags),
+  ];
+}
+
+/**
+ * `JSDoc tag changed: "<old>" -> "<new>"` per position where the tag lists differ, in order.
+ * @param {readonly string[]} before
+ * @param {readonly string[]} after
+ */
+function tagChanges(before, after) {
+  return Array.from({ length: Math.max(before.length, after.length) }, (_, i) => [before[i] ?? '', after[i] ?? ''])
+    .filter(([old, next]) => old !== next)
+    .map(([old, next]) => `JSDoc tag changed: ${JSON.stringify(old)} -> ${JSON.stringify(next)}`);
 }
 
 /**

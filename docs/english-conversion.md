@@ -276,8 +276,8 @@ translation part; part B is the pilot on Sonnet, and the other translation parts
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
 
-- [ ] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
-      `check:language`.
+- [x] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
+      `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
 - [ ] Part B: `src/web` (pilot).
 - [ ] Part C: `src/core/web`, `src/core/shared`.
 - [ ] Part D: `src/shared`, `src/api`.
