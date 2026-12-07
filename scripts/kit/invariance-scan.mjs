@@ -28,6 +28,8 @@ const LINE_FILES = new Set([
   '.env.example',
   '.git-blame-ignore-revs',
 ]);
+/** Pattern files where only a `#` in the first column starts a comment. */
+const COLUMN0_FILES = new Set(['.gitignore', '.gitattributes', '.dockerignore', '.prettierignore']);
 
 /**
  * The comment syntax of a file by its path, or null for a type without a comment scanner (code files have their own).
@@ -134,7 +136,7 @@ function sqlRanges(text) {
 
 // --- shell --------------------------------------------------------------------------------------------------------------
 
-const HEREDOC = /^<<(-?)[ \t]*(['"]?)([A-Za-z_][\w-]*)\2/;
+const HEREDOC = /^<<(-?)[ \t]*\\?(['"]?)([A-Za-z_][\w-]*)\2/;
 
 /**
  * The offset after the here-document bodies that start on the line after `i` (the `\n` of the line that opened them),
@@ -158,6 +160,46 @@ function afterHeredocs(text, i, pending) {
 }
 
 /**
+ * The offset after a command substitution `$(…)` whose body starts at `i`, with nested quotes, substitutions and
+ * parentheses; -1 when it does not close. Its content counts as code.
+ * @param {string} text
+ * @param {number} i
+ */
+function closeSubstitution(text, i) {
+  let depth = 1;
+  for (let j = i; j < text.length; j += 1) {
+    const c = text.charAt(j);
+    const skip = c === '(' || c === ')' ? j : shellSkip(text, j);
+    if (skip === -1) return -1;
+    if (skip !== j) j = skip - 1;
+    else if (c === '(') depth += 1;
+    else if (c === ')') depth -= 1;
+    if (depth === 0) return j + 1;
+  }
+  return -1;
+}
+
+/**
+ * The offset after a double-quoted shell string whose body starts at `i`: `\` escapes, and a `$(…)` or `` `…` `` inside
+ * it is skipped whole, so its own quotes do not close the string; -1 when it does not close.
+ * @param {string} text
+ * @param {number} i
+ */
+function closeDouble(text, i) {
+  for (let j = i; j < text.length; j += 1) {
+    const c = text.charAt(j);
+    let next = j;
+    if (c === '\\') next = j + 1;
+    else if (c === '$' && text.charAt(j + 1) === '(') next = closeSubstitution(text, j + 2) - 1;
+    else if (c === '`') next = text.indexOf('`', j + 1);
+    else if (c === '"') return j + 1;
+    if (next < 0) return -1;
+    j = next;
+  }
+  return -1;
+}
+
+/**
  * The offset after a shell construct at `i` whose content is no comment: an escape, a quote, `$'…'`, `$#` or `${…}`;
  * `i` when none starts there, -1 when it does not close.
  * @param {string} text
@@ -168,7 +210,7 @@ function shellSkip(text, i) {
   const next = text.charAt(i + 1);
   if (c === '\\') return i + 2;
   if (c === "'") return closeQuote(text, i + 1, { close: "'", escape: false, doubled: false });
-  if (c === '"') return closeQuote(text, i + 1, { close: '"', escape: true, doubled: false });
+  if (c === '"') return closeDouble(text, i + 1);
   if (c !== '$') return i;
   if (next === "'") return closeQuote(text, i + 2, { close: "'", escape: true, doubled: false });
   if (next === '#') return i + 2;
@@ -242,6 +284,16 @@ function ownerColumn(line) {
 }
 
 /**
+ * Whether a quote after `before` (the line up to it) opens a quoted scalar: at the start of a value, also after a tag
+ * (`!!str`) or an anchor (`&x`), never inside a plain scalar (`rock 'n roll`).
+ * @param {string} before
+ */
+function opensScalar(before) {
+  const rest = before.replace(/(?:(?:^|\s)[!&]\S*)+\s*$/, '').trimEnd();
+  return rest === '' || /[:\-[{,?]$/.test(rest);
+}
+
+/**
  * Scans one YAML line outside a block scalar: pushes its comment, keeps the quote state across lines, and returns the
  * code part of the line (before the comment).
  * @param {{ text: string, start: number, end: number }} line
@@ -258,8 +310,7 @@ function yamlLine({ text, start, end }, state, ranges) {
     } else if (c === '#' && wordStart(text, i)) {
       ranges.push({ start: i, end, block: false, directive: /^#\s*yaml-language-server:/.test(text.slice(i, end)) });
       return text.slice(start, i);
-    } else if ((c === "'" || c === '"') && /(?:^|[\s:\-[{,?])$/.test(text.slice(start, i).trimEnd().slice(-1)))
-      state.quote = c;
+    } else if ((c === "'" || c === '"') && opensScalar(text.slice(start, i))) state.quote = c;
   }
   return text.slice(start, end);
 }
@@ -335,13 +386,14 @@ function tomlRanges(text) {
 }
 
 /**
- * Whole-line comments: a line whose first non-blank character is one of `marks`. In a Dockerfile `# syntax=` and
- * `# escape=` lines before any other line are directives.
+ * Whole-line comments: a line whose first non-blank character is one of `marks`; with `column0` only a mark in the
+ * first column (git and docker read an indented `#` as a pattern). In a Dockerfile the `# syntax=`, `# escape=` and
+ * `# check=` lines before any other line are directives, and a here-document (`<<`) ends the scan (fail closed).
  * @param {string} text
- * @param {{ marks: string, dockerfile: boolean }} options
+ * @param {{ marks: string, dockerfile: boolean, column0: boolean }} options
  * @returns {Range[]}
  */
-function lineRanges(text, { marks, dockerfile }) {
+function lineRanges(text, { marks, dockerfile, column0 }) {
   /** @type {Range[]} */
   const ranges = [];
   let top = dockerfile;
@@ -349,9 +401,10 @@ function lineRanges(text, { marks, dockerfile }) {
   while (start < text.length) {
     const end = lineEnd(text, start);
     const line = text.slice(start, end);
-    const first = start + indentOf(line);
+    const first = start + (column0 ? 0 : indentOf(line));
     const comment = first < end && marks.includes(text.charAt(first));
-    const directive = top && comment && /^#\s*(?:syntax|escape)\s*=/i.test(line.trim());
+    if (dockerfile && !comment && line.includes('<<')) return ranges;
+    const directive = top && comment && /^#\s*(?:syntax|escape|check)\s*=/i.test(line.trim());
     top = directive;
     if (comment) ranges.push({ start: first, end, block: false, directive });
     start = end + 1;
@@ -426,12 +479,27 @@ function embedded(text, { open, tag }) {
   const close = text.toLowerCase().indexOf(`</${tag}`, bodyStart);
   if (bodyStart === 0 || close === -1) return null;
   const body = text.slice(bodyStart, close);
-  const ranges = (tag === 'script' ? jsRanges(body) : cssRanges(body)).map((r) => ({
+  /** @type {Record<string, (body: string) => Range[]>} */
+  const scanners = { script: jsRanges, style: cssRanges };
+  // A `<textarea>` or `<title>` body is text (RCDATA): it holds no comment.
+  const ranges = (scanners[tag]?.(body) ?? []).map((r) => ({
     ...r,
     start: r.start + bodyStart,
     end: r.end + bodyStart,
   }));
   return { ranges, next: close + tag.length + 2 };
+}
+
+/** The offset after the `>` of a tag whose name starts at `i`, skipping quoted attribute values; -1 when open. @param {string} text @param {number} i */
+function tagEnd(text, i) {
+  for (let j = i; j < text.length; j += 1) {
+    const c = text.charAt(j);
+    if (c === '>') return j + 1;
+    if (c !== '"' && c !== "'") continue;
+    j = text.indexOf(c, j + 1);
+    if (j === -1) return -1;
+  }
+  return -1;
 }
 
 /** @param {string} text @returns {Range[]} */
@@ -440,7 +508,7 @@ function htmlRanges(text) {
   const ranges = [];
   let i = 0;
   while (i < text.length) {
-    const element = /^<(script|style)[\s>]/i.exec(text.slice(i, i + 8));
+    const element = /^<(script|style|textarea|title)[\s>]/i.exec(text.slice(i, i + 10));
     if (text.startsWith('<!--', i)) {
       const end = text.indexOf('-->', i + 4);
       if (end === -1) return ranges;
@@ -451,6 +519,11 @@ function htmlRanges(text) {
       if (body === null) return ranges;
       ranges.push(...body.ranges);
       i = body.next;
+    } else if (/^<[A-Za-z/!]/.test(text.slice(i, i + 2))) {
+      // A tag with its attributes is markup: a `<!--` in an attribute value is no comment.
+      const end = tagEnd(text, i + 1);
+      if (end === -1) return ranges;
+      i = end;
     } else i += 1;
   }
   return ranges;
@@ -480,6 +553,7 @@ function rangesOf(type, text, file) {
   if (type === 'toml') return tomlRanges(text);
   if (type === 'css') return cssRanges(text);
   if (type === 'html') return htmlRanges(text);
-  const marks = path.posix.basename(file) === '.editorconfig' ? '#;' : '#';
-  return lineRanges(text, { marks, dockerfile: type === 'dockerfile' });
+  const base = path.posix.basename(file);
+  const marks = base === '.editorconfig' ? '#;' : '#';
+  return lineRanges(text, { marks, dockerfile: type === 'dockerfile', column0: COLUMN0_FILES.has(base) });
 }

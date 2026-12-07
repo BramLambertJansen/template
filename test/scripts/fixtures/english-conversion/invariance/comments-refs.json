@@ -121,5 +121,62 @@
     },
     { "name": "a dropped R-id", "from": " and R-WERK-07", "to": "", "line": "comment references: r-ids: -R-WERK-07" }
   ],
-  "prefix": { "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "both" }
+  "prefix": { "kind": "rid-prefix", "old": "WERK", "new": "WORK", "state": "both" },
+  "jsdocProse": {
+    "file": "src/core/api/notes.ts",
+    "green": [
+      {
+        "name": "a tag-less JSDoc block above a declaration",
+        "old": ["/** Geeft het aantal notities van de gebruiker terug. */", "export const count = 1;"],
+        "new": ["/** Returns the number of notes of the user. */", "export const count = 1;"]
+      },
+      {
+        "name": "a JSDoc description with a kept `{@link}`",
+        "old": [
+          "/** Leest de notities zoals {@link readNotes} ze teruggeeft, zonder de verwijderde. */",
+          "export const count = 1;"
+        ],
+        "new": [
+          "/** Reads the notes as {@link readNotes} returns them, without the deleted ones. */",
+          "export const count = 1;"
+        ]
+      },
+      {
+        "name": "a multi-line JSDoc with a description and `@returns {number}`",
+        "old": [
+          "/**",
+          " * Telt de notities van de gebruiker",
+          " * en slaat de verwijderde over.",
+          " * @returns {number} het aantal notities",
+          " */",
+          "export function count(): number {",
+          "  return 1;",
+          "}"
+        ],
+        "new": [
+          "/**",
+          " * Counts the notes of the user",
+          " * and skips the deleted ones.",
+          " * @returns {number} the number of notes",
+          " */",
+          "export function count(): number {",
+          "  return 1;",
+          "}"
+        ]
+      }
+    ],
+    "red": [
+      {
+        "name": "a translated JSDoc description whose `{@link}` target changed",
+        "old": [
+          "/** Leest de notities zoals {@link readNotes} ze teruggeeft, zonder de verwijderde. */",
+          "export const count = 1;"
+        ],
+        "new": [
+          "/** Reads the notes as {@link readOther} returns them, without the deleted ones. */",
+          "export const count = 1;"
+        ]
+      }
+    ]
+  }
 }

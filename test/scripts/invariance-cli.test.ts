@@ -188,9 +188,9 @@ describe('english-conversion-tools/AC-21: the kind selects the check, one commit
 
 describe('english-conversion-tools/AC-22: fail closed on a file type without a check', () => {
   const cases = [
-    // CHANGED (english-conversion-comments/AC-2): .yml, .sh and .sql now have an A4 check under `comments` (spec
-    // english-conversion-comments, Check rules 1 and 2); they moved to the test below, and .json and .txt, which still
-    // have no check, take their place here.
+    // CHANGED (english-conversion-tools/AC-22, english-conversion-comments/AC-2): .yml, .sh and .sql now have an A4
+    // check under `comments` (spec english-conversion-comments, Check rules 1 and 2); they moved to the test below,
+    // and .json and .txt, which still have no check, take their place here.
     { name: 'a .json file', scenario: 'jsonUnderComments', kind: 'comments' },
     { name: 'a .txt file', scenario: 'txtUnderComments', kind: 'comments' },
     { name: 'a .md file', scenario: 'mdUnderComments', kind: 'comments' },
@@ -205,8 +205,8 @@ describe('english-conversion-tools/AC-22: fail closed on a file type without a c
     );
   });
 
-  // CHANGED (english-conversion-comments/AC-2): the .yml, .sh and .sql cases of the test above; a comment-only change
-  // of these types is now checked by A4 and green.
+  // CHANGED (english-conversion-tools/AC-22, english-conversion-comments/AC-2): the .yml, .sh and .sql cases of the
+  // test above; a comment-only change of these types is now checked by A4 and green.
   test.each([
     { name: 'a .yml file', scenario: 'ymlComment' },
     { name: 'a .sh file', scenario: 'shComment' },

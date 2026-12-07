@@ -48,7 +48,8 @@ function codeLines(text, ranges) {
       else code += text.charAt(at++);
     }
     if (!(touched && code.trim() === '') && !(end === text.length && start === end))
-      lines.push({ text: code.trimEnd(), line });
+      // Only a line a comment touched loses its line-end whitespace: elsewhere it may be inside a string or body.
+      lines.push({ text: touched ? code.trimEnd() : code, line });
     start = end + 1;
     line += 1;
   }

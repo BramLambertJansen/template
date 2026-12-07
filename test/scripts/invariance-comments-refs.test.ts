@@ -37,6 +37,12 @@ interface Fixture {
   sql: Source;
   sqlReferences: Variant[];
   prefix: RenameEntry;
+  jsdocProse: { file: string; green: ProsePair[]; red: ProsePair[] };
+}
+interface ProsePair {
+  name: string;
+  old: string[];
+  new: string[];
 }
 const f = unsafeCast<Fixture>(fixture('comments-refs.json'), 'fixture file shape is fixed');
 const TRAILER = 'Invariance: comments: translate the comments';
@@ -107,6 +113,33 @@ describe('english-conversion-comments/AC-4: comment references in code files', (
       const added = differences.filter((line) => /^(?:comment references|JSDoc tag changed): /.test(line));
       expect(added).toEqual([]);
     }
+  });
+});
+
+describe('english-conversion-comments/AC-4: JSDoc prose is free text, not a token', () => {
+  const prose = f.jsdocProse;
+  const compare = async (pair: ProsePair, references: boolean) => {
+    const checks = await loadChecks();
+    return checks.tokenCompare(text(pair.old), text(pair.new), { file: prose.file, references });
+  };
+
+  test.each(prose.green)('english-conversion-comments/AC-4: $name translated is green', async (pair) => {
+    expect(await compare(pair, true)).toEqual([]);
+  });
+
+  test.each(prose.red)('english-conversion-comments/AC-4: $name is red', async (pair) => {
+    const differences = await compare(pair, true);
+    expect(differences.length, 'a changed link target is a change, not a translation').toBeGreaterThan(0);
+  });
+
+  test('english-conversion-comments/AC-4: a translated tag-less JSDoc block is green without `references` too', async () => {
+    const pair = prose.green.find((item) => item.name === 'a tag-less JSDoc block above a declaration');
+    expect(pair).toBeDefined();
+    const checks = await loadChecks();
+    const old = text(pair?.old ?? []);
+    const next = text(pair?.new ?? []);
+    expect(checks.tokenCompare(old, next, { file: prose.file })).toEqual([]);
+    expect(checks.tokenCompare(old, next, { file: prose.file, testNames: true })).toEqual([]);
   });
 });
 

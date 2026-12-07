@@ -149,7 +149,12 @@ export function acTekstViolations({ basis, nu, hernoemd }) {
     const basisBlokken = markeringen(basis.lees(hernoemd[test] ?? test) ?? '').map((markering) => markering.blok);
     for (const { kop, blok } of markeringen(nu.lees(test) ?? '')) {
       if (oud.has(kop) || blok.includes(VRIJSTELLING) || blok.includes(EXEMPTION)) continue;
-      if (basisBlokken.some((basisBlok) => isTranslation(basisBlok, blok))) continue;
+      // Each base marker covers one translation only (one-to-one).
+      const vertaald = basisBlokken.findIndex((basisBlok) => isTranslation(basisBlok, blok));
+      if (vertaald !== -1) {
+        basisBlokken.splice(vertaald, 1);
+        continue;
+      }
       for (const [, voor = '', ac = ''] of kop.matchAll(ID)) geraakt.set(`${voor}/${ac}`, { test, voor, ac });
     }
   }
