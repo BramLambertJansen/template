@@ -1,195 +1,195 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: pnpm-sandbox
 ---
 
-# Eén installatiepad voor pnpm, getoetst in een strenge kooi
+# One installation path for pnpm, tested in a strict cage
 
-## Doel
+## Goal
 
-Een nieuwe versie van pnpm of Node die buiten de werkmap wil schrijven, valt op in `gate:fast` van de PR die de versie
-ophoogt. Dat gebeurt niet pas in een cloudsessie. Daarvoor installeren `worktree-install.mjs`, `cloud-setup.sh` en
-`bootstrap.sh` via één module.
+A new version of pnpm or Node that wants to write outside the worktree shows up in `gate:fast` of the PR that bumps the
+version, not only later in a cloud session. To get there, `worktree-install.mjs`, `cloud-setup.sh` and `bootstrap.sh`
+install through one module.
 
-## Aanleiding
+## Background
 
-- pnpm 12 (#984) legt zijn store-vergrendeling in `$XDG_RUNTIME_DIR`, en zonder die variabele in `/tmp` (ADR 0110).
-  `worktree-install.mjs` kreeg daarvoor een eigen `XDG_RUNTIME_DIR`. `cloud-setup.sh` kreeg die niet, en faalde binnen de
-  sandbox van een cloudsessie met `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` (hersteld in #997).
-- De majorchecklist (`.github/pull_request_template.md`, punt 3) vroeg om `cloud-setup.sh` in een verse cloudsessie.
-  Dat ving dit niet, want bij de containerstart draait het script buiten de sandbox. Een regel in proza is geen check
+- pnpm 12 (#984) puts its store lock in `$XDG_RUNTIME_DIR`, and without that variable in `/tmp` (ADR 0110).
+  `worktree-install.mjs` got its own `XDG_RUNTIME_DIR` for that. `cloud-setup.sh` did not, and failed inside the
+  sandbox of a cloud session with `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` (fixed in #997).
+- The major checklist (`.github/pull_request_template.md`, item 3) asked for `cloud-setup.sh` in a fresh cloud session.
+  That did not catch this, because at container start the script runs outside the sandbox. A rule in prose is not a check
   (R-DOC-02).
-- `cloud-setup.sh` meldde de vergrendelfout als "waarschijnlijk geen netwerk". Die melding stuurde de diagnose de verkeerde
-  kant op.
-- De bestaande kooi (`scripts/kit/kooi.mjs:76`, `:83`) maakt `/tmp`, `/run`, `/var/run` en de thuismap een schrijfbare tmpfs
-  en zet `TMPDIR=/tmp` (`:94`). Een test in die kooi ziet schrijven naar die plekken dus niet (spec-review, B1).
+- `cloud-setup.sh` reported the lock error as "waarschijnlijk geen netwerk". That message sent the diagnosis in the wrong
+  direction.
+- The existing cage (`scripts/kit/kooi.mjs:76`, `:83`) makes `/tmp`, `/run`, `/var/run` and the home directory a writable
+  tmpfs and sets `TMPDIR=/tmp` (`:94`). A test in that cage therefore does not see writes to those places (spec review, B1).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Alleen ontwikkelomgeving en CI; geen app-rollen. De eigenaar ziet het resultaat als rode of groene `gate:fast` op een PR.
+Only the development environment and CI; no app roles. The owner sees the result as a red or green `gate:fast` on a PR.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database, migratie of grant.
+n/a — no database, migration or grant.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen API-route, permissie of foutcode.
+n/a — no API route, permission or error code.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst van de app; pnpm haalt pakketten uit het register als ontwikkelhulpmiddel.
+n/a — no external service of the app; pnpm fetches packages from the registry as a development tool.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/worktree-install.mjs`: de pure kern `worktreeInstallCommando` (pnpm-argumenten en XDG-mappen onder één
-  basismap), het aanmaken van `XDG_RUNTIME_DIR` (0700) vóór de start van pnpm en de melding als pnpm niet start.
-- `scripts/kit/kooi.mjs`: `bwrapArgs` en `inKooi`, uitgebreid met een optie in plaats van een tweede kooi.
-- `test/rails/ci-scan.test.ts`: een kooitest met `ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)`. Lokaal
-  zonder bubblewrap wordt hij overgeslagen; in CI is overslaan rood (ADR 0088).
-- `test/support/absence.ts`: `expectAbsent` met `AbsenceExamples` (`recognizes`, `allows`) voor de tekstregel van AC-5.
+- `scripts/kit/worktree-install.mjs`: the pure core `worktreeInstallCommando` (pnpm arguments and XDG directories under one
+  base directory), creating `XDG_RUNTIME_DIR` (0700) before pnpm starts, and the message when pnpm does not start.
+- `scripts/kit/kooi.mjs`: `bwrapArgs` and `inKooi`, extended with an option instead of a second cage.
+- `test/rails/ci-scan.test.ts`: a cage test with `ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)`. Locally
+  without bubblewrap it is skipped; in CI skipping is red (ADR 0088).
+- `test/support/absence.ts`: `expectAbsent` with `AbsenceExamples` (`recognizes`, `allows`) for the text rule of AC-5.
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Geen UI. Bestaande scripts: `scripts/kit/worktree-install.mjs`, `scripts/cloud-setup.sh`, `scripts/bootstrap.sh`,
+- No UI. Existing scripts: `scripts/kit/worktree-install.mjs`, `scripts/cloud-setup.sh`, `scripts/bootstrap.sh`,
   `scripts/kit/kooi.mjs`.
-- **Kooi.** `inKooi(commando, { werkmap, env, timeout, streng })`. Met `streng: true` worden `/tmp`, `/run`, `/var/run`, de
-  thuismap en `XDG_RUNTIME_DIR` een lege map die alleen-lezen is. Volgorde van de argumenten: eerst alle `--tmpfs <map>`, dan
-  de toolchain-binds, dan de bind van de werkmap, en als laatste alle `--remount-ro <map>` (geneste mappen zoals `/run` en
-  `/run/user/<uid>` en koppelpunten onder de thuismap hebben de tmpfs nog schrijfbaar nodig). Zo blijven de thuismap en sockets onder `/run` onzichtbaar (kooi/AC-4 blijft gelden), en faalt schrijven in
-  die mappen. Buiten de werkmap blijft alleen het vluchtige `/dev` (met `/dev/shm`) schrijfbaar, zoals nu in de kooi;
-  `TMPDIR` is `<werkmap>/tmp` (aangemaakt).
-  Zonder `streng` blijft het gedrag precies zoals nu. CLI: `--streng` vóór `--werkmap`.
-- **Installatiemodule.** Nieuw: `scripts/kit/pnpm-installeer.mjs`, zonder dependencies. De pure kern
-  `pnpmInstallCommando(basis, { modus, cloud })` geeft `{ command: 'pnpm', args, env }`:
-  - `modus: 'werkmap'`: argumenten `install --frozen-lockfile --package-import-method=copy --store-dir=<basis>/store --cache-dir=<basis>/cache`,
-    omgeving `XDG_DATA_HOME=<basis>/data`, `XDG_CACHE_HOME=<basis>/xdg-cache`, `XDG_STATE_HOME=<basis>/xdg-state`,
-    `XDG_RUNTIME_DIR=<basis>/xdg-run`. Dat zijn precies de waarden van `worktreeInstallCommando` (`worktree-install.mjs:63-79`).
-  - `modus: 'setup'` (hoofdcheckout en cloudcontainer): argumenten `install --frozen-lockfile`, omgeving alleen
-    `XDG_RUNTIME_DIR=<basis>/xdg-run`. De gewone store, cache en state blijven (besluit eigenaar, OV-1).
-  - `cloud: true` voegt als laatste argument `--config.confirm-modules-purge=false` toe.
-- De module exporteert ook `installeer({ modus, cloud })`, de enige plek die pnpm voor een installatie start. Die functie
-  maakt de basismap en de mappen aan (`xdg-run` met 0700), schoont de omgeving op (verwijdert `npm_config_*`,
-  `pnpm_config_*` en `NODE_OPTIONS`, zoals nu `pnpmOmgeving`), start pnpm in de huidige map (`process.cwd()`), stuurt de uitvoer door, deelt een
-  fout in en geeft de exitcode van pnpm terug. `veiligeBasismap`, `pnpmOmgeving` en `miseMappen` verhuizen van
-  `worktree-install.mjs` naar de module; `worktree-install.mjs` importeert de module, nooit andersom. De basismap is
-  `veiligeBasismap()` voor `werkmap`, en een nieuwe `mkdtemp` onder `os.tmpdir()` voor `setup`, die na afloop wordt opgeruimd.
-- CLI `node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]` roept `installeer` aan.
-- `worktree-install.mjs` houdt zijn weigeringen en roept daarna `installeer({ modus: 'werkmap', cloud })` aan. `cloud-setup.sh`
-  roept `mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup --cloud` aan, zonder de wrapper `netwerk` eromheen;
-  `bootstrap.sh` roept `mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup` aan. De `export XDG_RUNTIME_DIR` en
-  `trap` uit #997 vervallen in `cloud-setup.sh`.
-- Meldingen van `installeer`, letterlijk:
-  - netwerkfout (uitvoer bevat `ERR_PNPM_FETCH_`, `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` of `EAI_AGAIN`):
-    `✗ pnpm install mislukt (exit <n>): waarschijnlijk geen netwerk → docs/ENVIRONMENT.md, Problemen.`; met `cloud` volgt een
-    tweede regel, ingesprongen met twee spaties: `→ staat netwerktoegang van de omgeving op Trusted (claude.ai/code)? Is de proxy bereikbaar?`
-  - anders: `✗ pnpm install mislukt (exit <n>): zie de pnpm-fout hierboven → docs/ENVIRONMENT.md, Problemen.`
-  - basismap niet aan te maken: `✗ pnpm-installeer: <map> niet aan te maken (<reden>); controleer TMPDIR`, exit 1.
-  - gestopt door een signaal: `✗ pnpm install gestopt door <SIGNAAL>`, exit 128 plus het signaalnummer.
-- **Terminal.** Is stdout van het proces een terminal, dan krijgt pnpm stdin, stdout en stderr van die terminal
-  (voortgangsbalk en kleur, zoals vóór deze module); de module kan de uitvoer dan niet indelen en meldt bij een fout altijd
-  "zie de pnpm-fout hierboven". Zonder terminal (cloud, CI, tests) loopt de uitvoer via de module, die hem doorstuurt en indeelt.
-- **Signalen.** SIGINT, SIGTERM en SIGHUP aan de module gaan door naar pnpm. De module wacht tot pnpm stopt, ruimt de
-  basismap van `setup` op en stopt met de melding hierboven.
+- **Cage.** `inKooi(commando, { werkmap, env, timeout, streng })`. With `streng: true`, `/tmp`, `/run`, `/var/run`, the
+  home directory and `XDG_RUNTIME_DIR` become an empty, read-only directory. Order of the arguments: first all `--tmpfs <map>`,
+  then the toolchain binds, then the bind of the worktree, and last all `--remount-ro <map>` (nested directories such as `/run` and
+  `/run/user/<uid>` and mount points under the home directory still need the tmpfs writable). That way the home directory and sockets under `/run` stay invisible (kooi/AC-4 keeps applying), and writing in
+  those directories fails. Outside the worktree only the volatile `/dev` (with `/dev/shm`) stays writable, as in the cage now;
+  `TMPDIR` is `<werkmap>/tmp` (created).
+  Without `streng` the behaviour stays exactly as it is now. CLI: `--streng` before `--werkmap`.
+- **Installation module.** New: `scripts/kit/pnpm-installeer.mjs`, without dependencies. The pure core
+  `pnpmInstallCommando(basis, { modus, cloud })` returns `{ command: 'pnpm', args, env }`:
+  - `modus: 'werkmap'`: arguments `install --frozen-lockfile --package-import-method=copy --store-dir=<basis>/store --cache-dir=<basis>/cache`,
+    environment `XDG_DATA_HOME=<basis>/data`, `XDG_CACHE_HOME=<basis>/xdg-cache`, `XDG_STATE_HOME=<basis>/xdg-state`,
+    `XDG_RUNTIME_DIR=<basis>/xdg-run`. Those are exactly the values of `worktreeInstallCommando` (`worktree-install.mjs:63-79`).
+  - `modus: 'setup'` (main checkout and cloud container): arguments `install --frozen-lockfile`, environment only
+    `XDG_RUNTIME_DIR=<basis>/xdg-run`. The usual store, cache and state stay (owner decision, OV-1).
+  - `cloud: true` adds `--config.confirm-modules-purge=false` as the last argument.
+- The module also exports `installeer({ modus, cloud })`, the only place that starts pnpm for an installation. That function
+  creates the base directory and the directories (`xdg-run` with 0700), cleans the environment (removes `npm_config_*`,
+  `pnpm_config_*` and `NODE_OPTIONS`, as `pnpmOmgeving` does now), starts pnpm in the current directory (`process.cwd()`), passes the output on, classifies an
+  error and returns the exit code of pnpm. `veiligeBasismap`, `pnpmOmgeving` and `miseMappen` move from
+  `worktree-install.mjs` to the module; `worktree-install.mjs` imports the module, never the other way round. The base directory is
+  `veiligeBasismap()` for `werkmap`, and a new `mkdtemp` under `os.tmpdir()` for `setup`, which is cleaned up afterwards.
+- CLI `node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]` calls `installeer`.
+- `worktree-install.mjs` keeps its refusals and then calls `installeer({ modus: 'werkmap', cloud })`. `cloud-setup.sh`
+  calls `mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup --cloud`, without the `netwerk` wrapper around it;
+  `bootstrap.sh` calls `mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup`. The `export XDG_RUNTIME_DIR` and
+  `trap` from #997 are dropped from `cloud-setup.sh`.
+- Messages of `installeer`, verbatim:
+  - network error (output contains `ERR_PNPM_FETCH_`, `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` or `EAI_AGAIN`):
+    `✗ pnpm install mislukt (exit <n>): waarschijnlijk geen netwerk → docs/ENVIRONMENT.md, Problemen.`; with `cloud` a
+    second line follows, indented by two spaces: `→ staat netwerktoegang van de omgeving op Trusted (claude.ai/code)? Is de proxy bereikbaar?`
+  - otherwise: `✗ pnpm install mislukt (exit <n>): zie de pnpm-fout hierboven → docs/ENVIRONMENT.md, Problemen.`
+  - base directory cannot be created: `✗ pnpm-installeer: <map> niet aan te maken (<reden>); controleer TMPDIR`, exit 1.
+  - stopped by a signal: `✗ pnpm install gestopt door <SIGNAAL>`, exit 128 plus the signal number.
+- **Terminal.** If stdout of the process is a terminal, pnpm gets stdin, stdout and stderr of that terminal
+  (progress bar and colour, as before this module); the module then cannot classify the output and on an error always reports
+  "zie de pnpm-fout hierboven". Without a terminal (cloud, CI, tests) the output runs through the module, which passes it on and classifies it.
+- **Signals.** SIGINT, SIGTERM and SIGHUP sent to the module are passed on to pnpm. The module waits until pnpm stops, cleans up
+  the base directory of `setup` and stops with the message above.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **pnpm-sandbox/AC-1** — Gegeven `inKooi` met `streng: true`, dan faalt `: > /tmp/x`, faalt schrijven in `/run` en in de
-  thuismap, is een bestand dat de test vooraf in de echte thuismap van de aanroeper zet niet leesbaar, is een unix-socket niet
-  bereikbaar die de test vooraf opent in een eigen tijdelijke map onder `/var/tmp` (buiten `/tmp`, de thuismap en de werkmap,
-  dus alleen verborgen via de tak voor `XDG_RUNTIME_DIR`), die hij als `XDG_RUNTIME_DIR` zet, slaagt schrijven in de werkmap, en is `$TMPDIR` gelijk aan
-  `<werkmap>/tmp`. Zonder `streng` slaagt `: > /tmp/x` zoals nu. Toets: `test/scripts/kooi.test.ts`
-- **pnpm-sandbox/AC-2** — Gegeven een fixtureproject in de werkmap met de `packageManager`-pin van de repo, nul dependencies en
-  een `pnpm-lock.yaml`, wanneer `pnpm-installeer.mjs --modus werkmap` vanuit die projectmap het project in de strenge kooi installeert (timeout 120 s), dan is de
-  status 0 en bestaat `node_modules/.modules.yaml`. De test zoekt buiten de kooi de echte pnpm-binary (`mise which pnpm`, anders
-  `which pnpm` na realpath), zet die map vooraan in `PATH` en is rood, niet overgeslagen, als `pnpm --version` afwijkt van de pin.
-  Toets: `test/scripts/pnpm-installeer.test.ts`
-- **pnpm-sandbox/AC-3** — Gegeven hetzelfde project in de strenge kooi, wanneer `pnpm install` start met de omgeving van
-  `modus: 'werkmap'` maar zonder `XDG_RUNTIME_DIR`, dan is de status niet 0 en noemt de uitvoer
-  `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`, `Read-only file system` of `EROFS`. Dat bewijst dat de kooi het gedrag uit ADR 0110
-  naspeelt. Herstelt een latere pnpm de terugval naar `/tmp`, dan vervalt deze AC via de besluitroute; AC-1 blijft het bewijs voor de kooi.
-  Toets: `test/scripts/pnpm-installeer.test.ts`
-- **pnpm-sandbox/AC-4** — `pnpmInstallCommando` geeft voor `werkmap`, `setup` en elk van beide met `cloud: true` precies de
-  argumenten en omgeving uit "Hergebruik en UX". Toets: `test/scripts/pnpm-installeer.test.ts`
-- **pnpm-sandbox/AC-5** — In `scripts/` start alleen `scripts/kit/pnpm-installeer.mjs` een pnpm-installatie, en
-  `scripts/kit/worktree-install.mjs` importeert `installeer` uit die module. Als aanroep telt:
-  - in een `.sh`-bestand: na het weghalen van commentaar (`#` tot regeleinde, buiten aanhalingstekens) en van tekst tussen
-    aanhalingstekens, een commandowoord `pnpm` met als volgend woord `install`. Een commandowoord is het eerste woord aan het
-    begin van de regel, na `;`, `&&`, `||`, `|`, `then`, `do` of na `mise exec --`;
-  - in een `.mjs`- of `.ts`-bestand: de tekst `'pnpm'` of `"pnpm"` met binnen 200 tekens `'install'` of `"install"`.
-  Herkend: `mise exec -- pnpm install --frozen-lockfile`, `cd x && pnpm install` en `command: 'pnpm', args: ['install']`.
-  Toegestaan: `# pnpm install`, `printf '✗ pnpm install mislukt'`, `'pnpm install --frozen-lockfile'` (stapnaam in
-  `scripts/bootstrap.sh`) en `fail "draai eerst pnpm install"` (`scripts/check-image.sh`). De test draait de regel ook op de
-  huidige `scripts/` en verwacht als enige treffer `scripts/kit/pnpm-installeer.mjs`. Toets: `test/scripts/pnpm-installeer.test.ts`
-- **pnpm-sandbox/AC-6** — Gegeven een pnpm-stub op `PATH` die `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` schrijft en met 1 stopt,
-  wanneer de CLI draait, dan is de exitcode 1 en staat de melding "zie de pnpm-fout hierboven" op stderr, zonder "waarschijnlijk geen
-  netwerk". Met `ERR_PNPM_FETCH_404` staat er "waarschijnlijk geen netwerk", en met `--cloud` ook de tweede regel over Trusted en de proxy. Toets: `test/scripts/pnpm-installeer.test.ts`
-- **pnpm-sandbox/AC-7** — Gegeven een `TMPDIR` onder een map die niet te schrijven is (bijvoorbeeld `/proc/nee`), wanneer de
-  CLI start met `--modus werkmap` en ook met `--modus setup`, dan is de exitcode telkens 1 met de basismapmelding en is pnpm niet gestart. Toets: `test/scripts/pnpm-installeer.test.ts`
-- **pnpm-sandbox/AC-8** — `stdioVoor(terminal)` geeft `['inherit', 'inherit', 'inherit']` als `terminal` waar is en
-  `['inherit', 'pipe', 'pipe']` anders; `installeer` gebruikt `stdioVoor(process.stdout.isTTY === true)`. Gegeven een
-  pnpm-stub die naar stdout schrijft of zijn stdout een terminal is (`test -t 1`), wanneer de CLI onder `script -qec` draait
-  (een pseudo-terminal), dan meldt de stub een terminal; zonder `script` niet. Toets: `test/scripts/pnpm-installeer.test.ts`
-- **pnpm-sandbox/AC-9** — Gegeven een pnpm-stub die zijn pid wegschrijft en daarna 60 s slaapt, wanneer de CLI met
-  `--modus setup` draait en na de start van de stub SIGTERM krijgt, dan stopt de CLI binnen 5 s met exitcode 143 en
-  `✗ pnpm install gestopt door SIGTERM` op stderr, bestaat het stubproces niet meer en staat er onder `TMPDIR` geen
-  `pnpm-setup-`-map meer. Hetzelfde met SIGINT geeft exitcode 130. Toets: `test/scripts/pnpm-installeer.test.ts`
+- **pnpm-sandbox/AC-1** — Given `inKooi` with `streng: true`, then `: > /tmp/x` fails, writing in `/run` and in the
+  home directory fails, a file that the test puts beforehand in the real home directory of the caller is not readable, a unix socket is not
+  reachable that the test opens beforehand in its own temporary directory under `/var/tmp` (outside `/tmp`, the home directory and the worktree,
+  so hidden only via the branch for `XDG_RUNTIME_DIR`) and sets as `XDG_RUNTIME_DIR`, writing in the worktree succeeds, and `$TMPDIR` equals
+  `<werkmap>/tmp`. Without `streng`, `: > /tmp/x` succeeds as it does now. Test: `test/scripts/kooi.test.ts`
+- **pnpm-sandbox/AC-2** — Given a fixture project in the worktree with the `packageManager` pin of the repo, zero dependencies and
+  a `pnpm-lock.yaml`, when `pnpm-installeer.mjs --modus werkmap` installs the project from that project directory in the strict cage (timeout 120 s), then the
+  status is 0 and `node_modules/.modules.yaml` exists. Outside the cage the test looks up the real pnpm binary (`mise which pnpm`, otherwise
+  `which pnpm` after realpath), puts that directory at the front of `PATH` and is red, not skipped, if `pnpm --version` differs from the pin.
+  Test: `test/scripts/pnpm-installeer.test.ts`
+- **pnpm-sandbox/AC-3** — Given the same project in the strict cage, when `pnpm install` starts with the environment of
+  `modus: 'werkmap'` but without `XDG_RUNTIME_DIR`, then the status is not 0 and the output mentions
+  `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`, `Read-only file system` or `EROFS`. That proves the cage reproduces the behaviour
+  from ADR 0110. If a later pnpm restores the fallback to `/tmp`, this AC is withdrawn via the decision route; AC-1 stays the evidence for the cage.
+  Test: `test/scripts/pnpm-installeer.test.ts`
+- **pnpm-sandbox/AC-4** — `pnpmInstallCommando` returns for `werkmap`, `setup` and each of both with `cloud: true` exactly the
+  arguments and environment from "Reuse and UX". Test: `test/scripts/pnpm-installeer.test.ts`
+- **pnpm-sandbox/AC-5** — In `scripts/` only `scripts/kit/pnpm-installeer.mjs` starts a pnpm installation, and
+  `scripts/kit/worktree-install.mjs` imports `installeer` from that module. What counts as a call:
+  - in a `.sh` file: after removing comments (`#` to the end of the line, outside quotes) and text between
+    quotes, a command word `pnpm` followed by the word `install`. A command word is the first word at the
+    start of the line, after `;`, `&&`, `||`, `|`, `then`, `do` or after `mise exec --`;
+  - in a `.mjs` or `.ts` file: the text `'pnpm'` or `"pnpm"` with `'install'` or `"install"` within 200 characters.
+  Recognized: `mise exec -- pnpm install --frozen-lockfile`, `cd x && pnpm install` and `command: 'pnpm', args: ['install']`.
+  Allowed: `# pnpm install`, `printf '✗ pnpm install mislukt'`, `'pnpm install --frozen-lockfile'` (step name in
+  `scripts/bootstrap.sh`) and `fail "draai eerst pnpm install"` (`scripts/check-image.sh`). The test also runs the rule on the
+  current `scripts/` and expects `scripts/kit/pnpm-installeer.mjs` as the only hit. Test: `test/scripts/pnpm-installeer.test.ts`
+- **pnpm-sandbox/AC-6** — Given a pnpm stub on `PATH` that writes `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` and exits with 1,
+  when the CLI runs, then the exit code is 1 and the message "zie de pnpm-fout hierboven" is on stderr, without "waarschijnlijk geen
+  netwerk". With `ERR_PNPM_FETCH_404` it says "waarschijnlijk geen netwerk", and with `--cloud` also the second line about Trusted and the proxy. Test: `test/scripts/pnpm-installeer.test.ts`
+- **pnpm-sandbox/AC-7** — Given a `TMPDIR` under a directory that is not writable (for example `/proc/nee`), when the
+  CLI starts with `--modus werkmap` and also with `--modus setup`, then the exit code is 1 each time with the base directory message and pnpm has not started. Test: `test/scripts/pnpm-installeer.test.ts`
+- **pnpm-sandbox/AC-8** — `stdioVoor(terminal)` returns `['inherit', 'inherit', 'inherit']` if `terminal` is true and
+  `['inherit', 'pipe', 'pipe']` otherwise; `installeer` uses `stdioVoor(process.stdout.isTTY === true)`. Given a
+  pnpm stub that writes to stdout whether its stdout is a terminal (`test -t 1`), when the CLI runs under `script -qec`
+  (a pseudo-terminal), then the stub reports a terminal; without `script` it does not. Test: `test/scripts/pnpm-installeer.test.ts`
+- **pnpm-sandbox/AC-9** — Given a pnpm stub that writes its pid and then sleeps 60 s, when the CLI runs with
+  `--modus setup` and receives SIGTERM after the stub has started, then the CLI stops within 5 s with exit code 143 and
+  `✗ pnpm install gestopt door SIGTERM` on stderr, the stub process no longer exists and there is no
+  `pnpm-setup-` directory left under `TMPDIR`. The same with SIGINT gives exit code 130. Test: `test/scripts/pnpm-installeer.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag |
+| Situation | Behaviour |
 |---|---|
-| Lokaal zonder bubblewrap, of binnen de Claude Code-sandbox (geen geneste namespace) | AC-1 tot en met AC-3 worden overgeslagen met de melding van `vermogen('kooi')`; CI draait ze (ADR 0088). |
-| De pin in `package.json` wijzigt (Renovate, major) | De kooitest gebruikt de pin van de head; een nieuwe pnpm die buiten de werkmap schrijft, maakt `gate:fast` rood op die PR. |
-| pnpm op `PATH` wijkt af van de pin | AC-2 is rood met de gevonden en de verwachte versie; in de kooi zou pnpm zonder netwerk een andere versie willen ophalen. |
-| `cloud-setup.sh` bij de containerstart als root, `TMPDIR` leeg | `setup` maakt `mkdtemp` onder `/tmp`, alleen voor de vergrendeling; de store blijft de gewone, dus de sessie gebruikt dezelfde store. |
-| `XDG_RUNTIME_DIR` bestaat al in de omgeving | De CLI overschrijft hem met zijn eigen map, net als `worktree-install.mjs` nu. |
-| Een installatie via `pnpm i`, `pnpm add` of een commando uit een variabele | AC-5 ziet dat niet (restrisico); de importeis in AC-5 dekt de bekende tweede plek, `worktree-install.mjs`. |
-| pnpm ontbreekt op `PATH` | Dezelfde melding als nu in `worktree-install.mjs` (`pnpm ontbreekt of start niet … zie scripts/bootstrap.sh`), exit 1. |
+| Locally without bubblewrap, or inside the Claude Code sandbox (no nested namespace) | AC-1 to AC-3 are skipped with the message of `vermogen('kooi')`; CI runs them (ADR 0088). |
+| The pin in `package.json` changes (Renovate, major) | The cage test uses the pin of the head; a new pnpm that writes outside the worktree makes `gate:fast` red on that PR. |
+| pnpm on `PATH` differs from the pin | AC-2 is red with the found and the expected version; in the cage pnpm would want to fetch another version without a network. |
+| `cloud-setup.sh` at container start as root, `TMPDIR` empty | `setup` creates `mkdtemp` under `/tmp`, only for the lock; the store stays the usual one, so the session uses the same store. |
+| `XDG_RUNTIME_DIR` already exists in the environment | The CLI overrides it with its own directory, as `worktree-install.mjs` does now. |
+| An installation via `pnpm i`, `pnpm add` or a command from a variable | AC-5 does not see that (residual risk); the import requirement in AC-5 covers the known second place, `worktree-install.mjs`. |
+| pnpm is missing from `PATH` | The same message as now in `worktree-install.mjs` (`pnpm ontbreekt of start niet … zie scripts/bootstrap.sh`), exit 1. |
 
-## Raakt ook
+## Also affects
 
-- Risicowerk (installatiepad van dependencies, kooi als grens; R-WORK-04): de tester schrijft de tests na de spec-review.
-- De bestaande afschermtests van kooi/AC-4 in `test/scripts/kooi.test.ts` draaien ook met `streng: true`.
-- Beschermd, `voorReview`, eigenaarreview: `scripts/kit/kooi.mjs`, `scripts/kit/worktree-install.mjs`, `scripts/kit/pnpm-installeer.mjs`,
+- Risk work (installation path of dependencies, cage as a boundary; R-WORK-04): the tester writes the tests after the spec review.
+- The existing shielding tests of kooi/AC-4 in `test/scripts/kooi.test.ts` also run with `streng: true`.
+- Protected, `voorReview`, owner review: `scripts/kit/kooi.mjs`, `scripts/kit/worktree-install.mjs`, `scripts/kit/pnpm-installeer.mjs`,
   `scripts/cloud-setup.sh`, `scripts/bootstrap.sh`.
-- Bestaande tests die veranderen (reden: het installatiepad en de melding verhuizen naar de module):
-  `test/scripts/worktree-install.test.ts` (import van de kern), `test/docs/cloud-zelfinstallatie.test.ts` (de ADR 0110-test uit #997
-  toetst nu de aanroep van de module), `test/scripts/cloud-setup.test.ts` (de `mise`-stub ziet `node … pnpm-installeer.mjs`; de
-  verwachting "melding met Trusted" bij elke mislukte install op `:309` en de verwachtingen op `:145`, `:271` en `:295` volgen de nieuwe
-  meldingen), `test/scripts/cloud-zelfinstallatie.test.ts` (stub-`PATH`).
-- Docs: `docs/ENVIRONMENT.md` (tabel "What the script does", Problemen), `docs/operations/agent-doorloop.md` (worktree-install),
-  ADR 0110 (gevolg: één pad, getoetst in de strenge kooi), `docs/template/specs/kooi.md` (de optie `streng`). Majorchecklist punt 3 in
-  `.github/pull_request_template.md` blijft ongewijzigd (`.github/` vraagt een besluit-PR); `gate:fast` toetst het sandboxgedrag nu zelf.
-- Geen migratie, route, permissie of `test/security/resources.ts`; geen wijziging in `.github/workflows/`.
+- Existing tests that change (reason: the installation path and the message move to the module):
+  `test/scripts/worktree-install.test.ts` (import of the core), `test/docs/cloud-zelfinstallatie.test.ts` (the ADR 0110 test from #997
+  now checks the call of the module), `test/scripts/cloud-setup.test.ts` (the `mise` stub sees `node … pnpm-installeer.mjs`; the
+  expectation "melding met Trusted" on every failed install at `:309` and the expectations at `:145`, `:271` and `:295` follow the new
+  messages), `test/scripts/cloud-zelfinstallatie.test.ts` (stub `PATH`).
+- Docs: `docs/ENVIRONMENT.md` (table "What the script does", Problemen), `docs/operations/agent-doorloop.md` (worktree-install),
+  ADR 0110 (consequence: one path, tested in the strict cage), `docs/template/specs/kooi.md` (the option `streng`). Major checklist item 3 in
+  `.github/pull_request_template.md` stays unchanged (`.github/` requires a decision PR); `gate:fast` now tests the sandbox behaviour itself.
+- No migration, route, permission or `test/security/resources.ts`; no change in `.github/workflows/`.
 
-## Buiten scope
+## Out of scope
 
-- Dat een lokale terminal een nieuwe Node-pin van `main` niet volgt (gezien bij #997: Node 26.11.1 lokaal, 26.13.0 op main).
-  De voorcontrole meldt dat al met de oplossing (`mise install`, `scripts/bootstrap.sh`).
-- Timeouts van `gate:fast` onder belasting: leerpunt #1000.
-- Een sandbox-uitzondering voor `cloud-setup.sh` in `.claude/settings.json`: de eigenaar koos daar niet voor.
-- `cloud-setup.sh` met de hand binnen de sandbox van een sessie: daar is `~/.local` alleen-lezen, dus de gewone store ook. Het herstel
-  in een sessie blijft `node scripts/kit/worktree-install.mjs` (modus `werkmap`), dat AC-2 toetst.
+- That a local terminal does not follow a new Node pin of `main` (seen at #997: Node 26.11.1 locally, 26.13.0 on main).
+  The preflight check already reports that, with the fix (`mise install`, `scripts/bootstrap.sh`).
+- Timeouts of `gate:fast` under load: lesson #1000.
+- A sandbox exception for `cloud-setup.sh` in `.claude/settings.json`: the owner did not choose that.
+- `cloud-setup.sh` run by hand inside the sandbox of a session: there `~/.local` is read-only, and so is the usual store. The repair
+  in a session stays `node scripts/kit/worktree-install.mjs` (mode `werkmap`), which AC-2 tests.
 
-## Testplan
+## Test plan
 
-- Na de spec-review zet de developer de stub `scripts/kit/pnpm-installeer.mjs` en de optie `streng` met de definitieve signaturen
-  neer; de tester schrijft de tests (rood op een assertie); daarna de bouw.
-- Lokaal: `pnpm exec vitest run test/scripts/pnpm-installeer.test.ts test/scripts/kooi.test.ts test/scripts/cloud-setup.test.ts test/scripts/worktree-install.test.ts`;
-  de kooitests worden binnen de sandbox overgeslagen en draaien buiten de sandbox of in CI.
-- CI: `gate:fast` groen met de kooitests uitgevoerd, niet overgeslagen (bewijs via `pnpm pr:verify`). Of `jdx/mise-action` pnpm als
-  shim of als binary op `PATH` zet, blijkt uit AC-2 in CI; een shim lost de test op via `mise which pnpm`.
-- In de PR: een meting buiten de sandbox op de lokale machine van AC-1 tot en met AC-3.
+- After the spec review the developer puts down the stub `scripts/kit/pnpm-installeer.mjs` and the option `streng` with the final signatures;
+  the tester writes the tests (red on an assertion); then the build.
+- Locally: `pnpm exec vitest run test/scripts/pnpm-installeer.test.ts test/scripts/kooi.test.ts test/scripts/cloud-setup.test.ts test/scripts/worktree-install.test.ts`;
+  the cage tests are skipped inside the sandbox and run outside the sandbox or in CI.
+- CI: `gate:fast` green with the cage tests run, not skipped (evidence via `pnpm pr:verify`). Whether `jdx/mise-action` puts pnpm on `PATH` as a
+  shim or as a binary shows in AC-2 in CI; for a shim the test resolves it via `mise which pnpm`.
+- In the PR: a measurement of AC-1 to AC-3 outside the sandbox on the local machine.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — De cloud houdt zijn gewone store; alleen de vergrendeling (`XDG_RUNTIME_DIR`) komt uit de module. Reden:
-  containerstart (root, geen `TMPDIR`) en sessie (andere `TMPDIR`) zouden anders een andere store hebben (eigenaar, 2026-11-25).
-- **OV-2 ✅ besloten** — Een test in `gate:fast`, geen aparte CI-job. CI installeert bubblewrap daar al voor de kooi
+- **OV-1 ✅ decided** — The cloud keeps its usual store; only the lock (`XDG_RUNTIME_DIR`) comes from the module. Reason:
+  container start (root, no `TMPDIR`) and session (another `TMPDIR`) would otherwise have a different store (owner, 2026-11-25).
+- **OV-2 ✅ decided** — A test in `gate:fast`, no separate CI job. CI already installs bubblewrap there for the cage
   (`.github/workflows/ci.yml`).
-- **OV-3 ✅ besloten** — De kooi krijgt een optie `streng` in `inKooi`, geen tweede functie (eigenaar, 2026-11-25).
-- **OV-4 ✅ besloten** — `bootstrap.sh` installeert ook via de module (`modus: 'setup'`), zonder uitzondering in AC-5 (eigenaar, 2026-11-25).
-- **OV-5 ✅ besloten** — In `streng` worden de afgeschermde mappen leeg en alleen-lezen (`--tmpfs` plus `--remount-ro`), niet
-  zichtbaar via `--ro-bind /`. Reden: kooi/AC-4 (thuismap onleesbaar, geen sockets) blijft zo ook in `streng` gelden; het
-  alternatief zou die eis laten vervallen (spec-review N1).
+- **OV-3 ✅ decided** — The cage gets an option `streng` in `inKooi`, not a second function (owner, 2026-11-25).
+- **OV-4 ✅ decided** — `bootstrap.sh` also installs via the module (`modus: 'setup'`), without an exception in AC-5 (owner, 2026-11-25).
+- **OV-5 ✅ decided** — In `streng` the shielded directories become empty and read-only (`--tmpfs` plus `--remount-ro`), not
+  visible via `--ro-bind /`. Reason: kooi/AC-4 (home directory unreadable, no sockets) thus also keeps applying in `streng`; the
+  alternative would drop that requirement (spec review N1).
