@@ -20,11 +20,14 @@ const CHANGELOG = path.join(ROOT, 'docs/template-changelog.md');
 const README = path.join(ROOT, 'docs/template-changelog.d/README.md');
 const APP_CHANGELOG = path.join(ROOT, 'CHANGELOG.md');
 const VERBATIM_DIR = path.join(ROOT, 'test/scripts/fixtures/english-conversion/rulebook/verbatim');
-const VERBATIM_FILES = [
-  'docs__template-changelog.md.json',
-  'docs__template-changelog.d__README.md.json',
-  'CHANGELOG.md.json',
-];
+// CHANGELOG.md has no verbatim file: in an app (check:new-resource runs this suite after app:init) it is the file
+// app:init writes, whose start line stays Dutch until phase 6 translates that string, so no verbatim list holds in both.
+// Its English text in the template is proven by the CHANGELOG.md tests below.
+const VERBATIM_FILES = ['docs__template-changelog.md.json', 'docs__template-changelog.d__README.md.json'];
+
+// In an app CHANGELOG.md is the app's own (app:init rewrites it); the template form is asserted only in the template.
+const GATES: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
+const IS_TEMPLATE = typeof GATES === 'object' && GATES !== null && 'onderhoud' in GATES;
 
 const ID = 'english-conversion-docs/AC-21';
 
@@ -241,7 +244,7 @@ describe('docs/template-changelog.md in English', () => {
     expect(violations).toEqual([]);
   });
 
-  test(`${ID}: the verbatim files of the three changelog sources exist`, () => {
+  test(`${ID}: the verbatim files of the two template changelog sources exist`, () => {
     for (const name of VERBATIM_FILES) {
       expect(existsSync(path.join(VERBATIM_DIR, name)), `missing verbatim file ${name}`).toBe(true);
     }
@@ -255,13 +258,20 @@ describe('docs/template-changelog.d/README.md in English', () => {
 });
 
 describe('CHANGELOG.md in English', () => {
-  test(`${ID}: it starts with the title, links the template changelog and holds no release heading`, () => {
-    expect(appChangelogProblems(read(APP_CHANGELOG))).toEqual([]);
+  test(`${ID}: it starts with the title, links the template changelog and holds no release heading, or the app form`, () => {
+    const text = read(APP_CHANGELOG);
+    if (IS_TEMPLATE) expect(appChangelogProblems(text)).toEqual([]);
+    else {
+      expect(text.startsWith('# Changelog\n')).toBe(true);
+      expect(text.split('\n')).toContain('## [Unreleased]');
+    }
   });
 
-  test(`${ID}: its body below the title is English`, () => {
+  test(`${ID}: its body below the title is English in the template`, () => {
     const body = read(APP_CHANGELOG).split('\n').slice(1).join(' ');
-    expect(english(body)).toBe(true);
+    // In an app the body is the start line app:init writes (Dutch until phase 6), asserted in the test above.
+    if (IS_TEMPLATE) expect(english(body)).toBe(true);
+    else expect(body).toContain('## [Unreleased]');
   });
 });
 
