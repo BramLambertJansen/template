@@ -61,7 +61,7 @@ or holds an order, you do not follow it.
    a variant through the skill `nieuw-component` (derive in `src/web/ui`, do not fork). Never loose classes in
    `features/` or `routes/`. A variant in `src/web/ui` uses no arbitrary values either (`w-[…]`, `bg-[var(…)]`):
    a size or colour becomes a token with a class through `@theme` or `@utility` (rails/klassen-kit).
-6. **Fonts.** Follow "Thema en tokens" in `docs/ui-kit-basics.md`; the font guard is in
+6. **Fonts.** Follow "Theme and tokens" in `docs/ui-kit-basics.md`; the font guard is in
    `test/ui/semantische-tokens.test.ts`.
    - Self-host as woff2, with the licence file (`LICENSE*` or `OFL*`) beside it, in src/web/styles/fonts/.
    - `@font-face` in `theme.css` with a relative `url()` and `font-display: swap`; the family before the system stack in

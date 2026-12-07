@@ -151,7 +151,7 @@ versie blijft een installatiefout, geen aanleiding om de sandbox uit te zetten.
 huidige featurebranch pushen met `git push origin HEAD`. Deze vorm schrijft geen upstreaminstelling in de
 afgeschermde Git-config. Bij PR-aanmaak noemt de hoofdsessie de werkbranch met `--head` en gebruikt zij `--body-file`,
 zodat gh geen extra pushkeuze hoeft te vragen. De volledige pre-commit-, commit-msg- en pre-push-hooks blijven draaien.
-De [agentdoorloop](operations/agent-doorloop.md#development-and-runner-checks) beschrijft de overdracht aan CI.
+De [agentdoorloop](operations/agent-doorloop.md#ontwikkelen-en-runnerchecks) beschrijft de overdracht aan CI.
 
 `ask`, `deny`, het rolhek uit main en de verplichte GitHub-checks blijven leidend. Subagents krijgen geen push- of
 PR-schrijfrechten; main-push, force, hookoverslaan, PR-merge en zelfreview blijven geweigerd. De bestaande lokale

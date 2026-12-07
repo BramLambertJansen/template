@@ -557,7 +557,7 @@ Does the pnpm version check give a SQLite warning and then a version other than 
 
 1. **Bash terminal in the same sandbox, from the repository root.** Check the project selection. Expect the exact
    version from `packageManager`. If it is missing, follow the
-   [toolchain setup](../ENVIRONMENT.md#dagelijks-werken-binnen-de-claude-code-sandbox).
+   [toolchain setup](../ENVIRONMENT.md#daily-work-inside-the-claude-code-sandbox).
 
    ```sh
    mise exec -- pnpm --version
