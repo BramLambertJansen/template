@@ -245,7 +245,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel D: ADRs `0064` to `0092`.
 - [ ] Deel E: ADRs from `0093` to the end.
 - [ ] Deel F: specs `ac-toets.md` to `app-padtabel.md`.
-- [ ] Deel G: specs `app-thema.md` to `ci-log.md`.
+- [x] Deel G: specs `app-thema.md` to `ci-log.md` (`test/docs/english-docs-specs-g.test.ts`).
 - [ ] Deel H: specs `claude-sandbox-werkstraat.md` to `een-proefkopie.md`.
 - [ ] Deel I: specs `eigen-account.md` to `gebouwd-zonder-nummer.md`.
 - [ ] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md`.
