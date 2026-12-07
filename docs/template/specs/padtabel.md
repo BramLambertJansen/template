@@ -212,6 +212,6 @@ n.v.t.: geen API-route, permissie of foutcode.
     `test/scripts/app-init-template.test.ts` (`toHaveProperty('gates')` wordt `toHaveProperty('paden')`).
   - **Blijft ongewijzigd:** fixtures in oude vorm voor de lezers en tests die alleen `loadConfig`/`leesConfig` op de echte
     `gates.json` gebruiken; de afgeleide vorm is gelijk.
-- **OV-2 ✅ besloten** — Strengste-wint in plaats van eerste-treffer (ADR 0079, Alternatieven).
+- **OV-2 ✅ besloten** — Strengste-wint in plaats van eerste-treffer (ADR 0079, Alternatives).
 - **OV-3 ✅ besloten (ADR 0079 punt 6)** — De oude vorm is rood in check-docs; anders blijft een app na een template-merge
   stil op twee vormen staan. Hooks en scripts accepteren hem wel, voor de overgang en oude commits.

@@ -1,71 +1,72 @@
-# 0076 — De trage CI-jobs in delen, zonder iets over te slaan
+# 0076 — The slow CI jobs in parts, without skipping anything
 
-Status: geaccepteerd
-Herzien: 2026-11-18 (#818): gewijzigd door [0096](0096-pnpm-store-in-de-ci-cache.md) punt 1 tot en met 3, in punt 1 vervalt "geen cache": de pnpm-store mag uit een cache, uitslagen en builds nooit
-Herzien: 2026-12-03: point 4 becomes `ui:check` in three parts and `test:db` in two parts (pgTAP in one part), point 6 and Gevolgen follow; owner's request, measurement and details in the [spec](../specs/ci-in-delen.md), Werking 4
-Herzien: 2026-12-03: the revision above is withdrawn (owner decision): point 4 is `ui:check` in two parts and `test:db` in one again, point 6 and Gevolgen follow; measured gain nil, see the [spec](../specs/ci-in-delen.md), withdrawal note
+Status: accepted
+Revised: 2026-11-18 (#818): gewijzigd door [0096](0096-pnpm-store-in-de-ci-cache.md) punt 1 tot en met 3, in punt 1 vervalt "geen cache": de pnpm-store mag uit een cache, uitslagen en builds nooit
+Revised: 2026-12-03: point 4 becomes `ui:check` in three parts and `test:db` in two parts (pgTAP in one part), point 6 and Gevolgen follow; owner's request, measurement and details in the [spec](../specs/ci-in-delen.md), Werking 4
+Revised: 2026-12-03: the revision above is withdrawn (owner decision): point 4 is `ui:check` in two parts and `test:db` in one again, point 6 and Gevolgen follow; measured gain nil, see the [spec](../specs/ci-in-delen.md), withdrawal note
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0073](0073-een-proefkopie-per-pr.md) punt 1 (één kopie per deel van de check in plaats van één kopie per check;
-de suite draait nog steeds één keer). Drempel: A4 (vorm van verplichte checks in `.github/workflows/ci.yml`). Uitwerking:
-[spec](../specs/ci-in-delen.md). Aanleiding: vraag van de eigenaar op 3 november 2026 ("de CI doet er erg lang over") en de
-meting in de opschoningsronde van die dag.
+Changes [0073](0073-een-proefkopie-per-pr.md) point 1 (one copy per part of the check instead of one copy per check;
+the suite still runs once). Threshold: A4 (shape of mandatory checks in `.github/workflows/ci.yml`). Worked out in:
+[spec](../specs/ci-in-delen.md). Trigger: question from the owner on 3 November 2026 ("the CI takes very long") and the
+metrics in the clean-up round of that day.
 
 ## Context
 
-Een PR-run duurt 5 min 40 s (run van #486, 3 november 2026). Drie jobs van elk ongeveer 5 minuten bepalen dat samen:
-`check:new-resource` (5 min 39 s), `gate:fast` (5 min 05 s) en `gate:slow (ui:check)` (5 min 04 s). Versnel je er één, dan
-wacht de PR nog steeds op de andere twee.
+A PR run takes 5 min 40 s (run of #486, 3 November 2026). Three jobs of about 5 minutes each determine that together:
+`check:new-resource` (5 min 39 s), `gate:fast` (5 min 05 s) and `gate:slow (ui:check)` (5 min 04 s). Speed up one, and
+the PR still waits for the other two.
 
-- In `gate:fast` duurt `test:unit` 4 min 46 s, omdat hij de vier cores van de runner deelt met ESLint (1 min 54 s). Lokaal
-  op 4 cores, zonder ESLint ernaast, duren de twee helften van `vitest --shard` 1 min 50 s en 2 min 13 s.
-- In `check:new-resource` gaan ongeveer 90 s naar kopie, `app:init`, generator en de checks vóór de tests; de tests in de
-  kopie duren 210 s.
-- In `ui:check` gaan ongeveer 70 s naar het opbouwen van de stack; de 91 e2e-tests duren 3,5 minuut met twee workers.
+- In `gate:fast`, `test:unit` takes 4 min 46 s, because it shares the four cores of the runner with ESLint (1 min 54 s).
+  Locally on 4 cores, without ESLint alongside, the two halves of `vitest --shard` take 1 min 50 s and 2 min 13 s.
+- In `check:new-resource` about 90 s go to the copy, `app:init`, the generator and the checks before the tests; the tests in
+  the copy take 210 s.
+- In `ui:check` about 70 s go to building the stack; the 91 e2e tests take 3.5 minutes with two workers.
 
-90 % van de unittesttijd (643 van 713 s opgeteld) zit in de tests van de harness (`test/rails`, `test/hooks`,
-`test/scripts`). Die tests overslaan in de kopie heeft de eigenaar al afgewezen (0073 punt 3).
+90 % of the unit test time (643 of 713 s summed) is in the tests of the harness (`test/rails`, `test/hooks`,
+`test/scripts`). Skipping those tests in the copy the owner has already rejected (0073 point 3).
 
-## Besluit
+## Decision
 
-1. **Delen, niet overslaan.** `gate:fast`, `check:new-resource` en `ui:check` draaien in CI elk in delen, als matrixjobs
-   naast elkaar. Samen draaien de delen precies dezelfde gates en tests als nu. R-CI-08 verandert niet: geen cache, geen
-   overslaan op grond van de diff.
-2. **De verplichte namen blijven.** Per check houdt een samenvattende job de naam uit `requiredChecks` (`gate:fast`,
-   `check:new-resource`, `gate:slow`), zoals `gate:slow` dat al doet: groen alleen als elk deel geslaagd is, ook bij een
-   overgeslagen of geannuleerd deel rood. `requiredChecks`, de ruleset en `pr:verify` veranderen niet.
-3. **Drie delen voor de snelle suite.** Deel `checks` draait alle snelle gates behalve `test:unit`, in de bestaande banen;
-   deel `test-1` en `test-2` draaien elk de helft van `test:unit` (`vitest --shard`). Dezelfde verdeling geldt in de kopie
-   van `check:new-resource`: elk deel maakt een eigen kopie, draait `app:init` (in de template) en de generator, en daarna
-   zijn deel van de suite.
+1. **Split, do not skip.** `gate:fast`, `check:new-resource` and `ui:check` each run in parts in CI, as matrix jobs
+   side by side. Together the parts run exactly the same gates and tests as now. R-CI-08 does not change: no cache, no
+   skipping on the basis of the diff.
+2. **The mandatory names stay.** Per check a summarising job keeps the name from `requiredChecks` (`gate:fast`,
+   `check:new-resource`, `gate:slow`), as `gate:slow` already does: green only if every part has passed, red also on a
+   skipped or cancelled part. `requiredChecks`, the ruleset and `pr:verify` do not change.
+3. **Three parts for the fast suite.** Part `checks` runs all fast gates except `test:unit`, in the existing lanes;
+   parts `test-1` and `test-2` each run half of `test:unit` (`vitest --shard`). The same split applies in the copy
+   of `check:new-resource`: each part makes its own copy, runs `app:init` (in the template) and the generator, and then
+   its part of the suite.
 4. **`ui:check` in two parts**, each with its own fresh stack, through Playwright `--shard`; `test:db` in one part
    (three e2e parts and two `test:db` parts were tried on 2026-12-03 and withdrawn the same day).
-5. **Lokaal verandert niets.** Zonder deelkeuze draaien `pnpm gate:fast`, `pnpm check:new-resource` en `pnpm ui:check` alles,
-   zoals nu; ook de pre-push-hook.
-6. **Bewijs dat niets wegvalt.** Een test eist dat de delen samen precies de snelle gates uit het register dekken en dat de
-   twee testhelften samen precies alle testbestanden bevatten, zonder overlap. The same holds for the two e2e parts of
+5. **Locally nothing changes.** Without a choice of part, `pnpm gate:fast`, `pnpm check:new-resource` and `pnpm ui:check`
+   run everything, as now; so does the pre-push hook.
+6. **Evidence that nothing drops out.** A test requires that the parts together cover exactly the fast gates from the registry
+   and that the two test halves together contain exactly all test files, without overlap. The same holds for the two e2e parts of
    point 4 (spec AC-7).
-7. **Terugval.** Wordt een deel flaky, of dekken de delen samen minder dan het geheel, dan gaat die check terug naar één
-   job. De eigenaar beslist.
+7. **Fallback.** If a part becomes flaky, or the parts together cover less than the whole, that check goes back to one
+   job. The owner decides.
 
-## Alternatieven
+## Alternatives
 
-- **Alleen `gate:fast` delen.** Goedkoper in runnerminuten, maar de run blijft 5,6 minuut door de andere twee jobs.
-- **Harness-tests overslaan in de kopie.** Scheelt het meest, maar dat heeft de eigenaar in 0073 afgewezen.
-- **Een grotere runner (8 of 16 cores).** Eén regel, maar kost geld per minuut en maakt de template afhankelijk van een
-  betaald runnertype; elke app erft die eis.
-- **De traagste tests sneller maken.** Blijft zinvol en vult dit aan, maar wijzigt bestaande tests (R-TEST-02) en levert per
-  bestand winst op; het lost de CPU-strijd tussen ESLint en Vitest niet op.
-- **Laten zoals het is.** Geen risico, maar elke PR wacht 5,6 minuut en de tijd groeit met elke nieuwe test.
+- **Split only `gate:fast`.** Cheaper in runner minutes, but the run stays 5.6 minutes because of the other two jobs.
+- **Skip harness tests in the copy.** Saves the most, but the owner rejected that in 0073.
+- **A bigger runner (8 or 16 cores).** One line, but costs money per minute and makes the template dependent on a
+  paid runner type; every app inherits that requirement.
+- **Make the slowest tests faster.** Stays worthwhile and complements this, but changes existing tests (R-TEST-02) and yields
+  gains per file; it does not solve the CPU contention between ESLint and Vitest.
+- **Leave it as it is.** No risk, but every PR waits 5.6 minutes and the time grows with every new test.
 
-## Gevolgen
+## Consequences
 
-- Verwachte wandklok per PR: ongeveer 4 minuten in plaats van 5,6 (schatting uit de meting hierboven; `test:db` met 3 min
-  20 s en de delen van `check:new-resource` met ongeveer 3,5 minuut worden het langst).
-- Meer runnerminuten: elk extra deel installeert opnieuw (ongeveer 30 s) en elke extra kopie draait `app:init` en de
-  generator opnieuw. Geschat 4 tot 6 minuten runnertijd per PR meer.
-- Een rode uitslag staat in het deel waar hij optrad; de samenvatting noemt welk deel rood is.
+- Expected wall-clock time per PR: about 4 minutes instead of 5.6 (estimate from the metrics above; `test:db` with 3 min
+  20 s and the parts of `check:new-resource` with about 3.5 minutes become the longest).
+- More runner minutes: every extra part installs again (about 30 s) and every extra copy runs `app:init` and the
+  generator again. Estimated 4 to 6 minutes more runner time per PR.
+- A red result is in the part where it occurred; the summary names which part is red.
 - Revision 2026-12-03, withdrawn the same day: three e2e parts and two `test:db` parts did not shorten the PR wait (whole
   run 294 s before, 259–370 s after) and cost about 140 s more runner time per run; each e2e part is bound by the CPU of
   the runner. Faster tests, not more parts, are the way to a shorter run.
-- `samenhang-checks-rollen/AC-1` noemt nu alleen de delen van `gate:slow` als uitzondering; die uitzondering geldt voortaan
-  voor de delen van elke verplichte check met een samenvattende job.
+- `samenhang-checks-rollen/AC-1` now names only the parts of `gate:slow` as an exception; from now on that exception applies
+  to the parts of every mandatory check with a summarising job.

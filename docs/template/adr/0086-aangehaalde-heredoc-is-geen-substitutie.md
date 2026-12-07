@@ -1,47 +1,48 @@
-# 0086 — De tekst van een aangehaalde heredoc is geen substitutie
+# 0086 — The text of a quoted heredoc is not a substitution
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0083](0083-bewaking-met-minder-wrijving.md) punt 3 (vangnetten per segment) voor één vorm. Drempel: A3 (een
-vangnet wordt smaller) en A4. Aanleiding: leerpunt #619 (PR #616, 7 november 2026), eerder #587. Uitwerking:
+Changes [0083](0083-bewaking-met-minder-wrijving.md) point 3 (safety nets per segment) for one form. Threshold: A3 (a
+safety net becomes narrower) and A4. Trigger: lesson #619 (PR #616, 7 November 2026), earlier #587. Worked out in:
 [spec rolhek-vooraf](../specs/rolhek-vooraf.md) rolhek-vooraf/AC-4.
 
 ## Context
 
-`decideBash` in `rails/hooks/lib/rolhek.mjs` zoekt substituties (`$(…)` en backtick-paren) op de ruwe commandotekst en toetst
-de inhoud als eigen commando. Die ruwe tekst bevat ook de body van een heredoc. De tokenizer in `rails/hooks/lib/shell.mjs`
-slaat die body al over, maar `substitutions()` niet. Gevolg, gereproduceerd op main `d7de2dd`: `cat > f <<'EOF'` met in de body
-tekst als `` `g*.md` `` of `` `lefthook.ym[]l]` `` wordt geweigerd met "een commandowoord dat niet letterlijk is", voor elke
-rol. Bash voert in een heredoc met aangehaalde delimiter niets uit: geen substitutie, geen expansie. Dit raakt elke
-commitboodschap met Markdown-code (`git commit -F - <<'EOF'`); de omweg (Write naar een bestand, dan `-F`) kost elke keer een
-extra stap.
+`decideBash` in `rails/hooks/lib/rolhek.mjs` looks for substitutions (`$(…)` and backtick pairs) in the raw command text and checks
+the content as a command of its own. That raw text also contains the body of a heredoc. The tokenizer in `rails/hooks/lib/shell.mjs`
+already skips that body, but `substitutions()` does not. Result, reproduced on main `d7de2dd`: `cat > f <<'EOF'` with in the body
+text such as `` `g*.md` `` or `` `lefthook.ym[]l]` `` is refused with "een commandowoord dat niet letterlijk is", for every
+role. Bash executes nothing in a heredoc with a quoted delimiter: no substitution, no expansion. This affects every
+commit message with Markdown code (`git commit -F - <<'EOF'`); the workaround (Write to a file, then `-F`) costs an
+extra step every time.
 
-## Besluit
+## Decision
 
-1. **De body van een heredoc met een aangehaalde delimiter is letterlijk voor `substitutions()`.** Aangehaald is
-   `<<'EOF'`, `<<"EOF"`, `<<\EOF` en dezelfde vormen met `<<-`. Bij een onaangehaalde delimiter, een delimiter die niet
-   letterlijk te lezen is (`<<$x`) of een body zonder sluitregel blijft alles zoals nu: de body wordt toetsend gelezen.
-2. **De grens komt van de tokenizer, niet van een tweede lezer.** Alleen een `<<`-operator op commandoniveau die `tokenize`
-   zelf als operator leest, opent een body; een `<<` binnen `(( … ))` of `[[ … ]]` is een rekenkundige shift en opent niets
-   (bash voert daar de regels erna wel uit; gemeten met bash 5.2). `tokenize` geeft daarvoor de bodybereiken terug, met of
-   de body aangehaald en gesloten is; een ongesloten body valt dicht. `<<'EOF'` in een string, commentaar of `$'…'` doet dat niet, zodat tekst na een
-   schijn-heredoc niet aan het zicht onttrokken wordt (de les van #603: een tweede bash-model laat telkens een sluiproute open).
-3. **Alleen de substitutiezoeker verandert.** De rest van de regel met de operator blijft volledig gelezen (`cat <<'E'; $(x)`).
-   De ruwe vangnetten (`RAW_*`, `SHELL_TRICKS`) blijven de heredoc-tekst bekijken (eigenaarsbesluit 26 oktober 2026): een
-   body die `gh pr merge` bevat, blijft verdacht.
+1. **The body of a heredoc with a quoted delimiter is literal for `substitutions()`.** Quoted means
+   `<<'EOF'`, `<<"EOF"`, `<<\EOF` and the same forms with `<<-`. With an unquoted delimiter, a delimiter that cannot be
+   read literally (`<<$x`) or a body without a closing line, everything stays as it is now: the body is read and checked.
+2. **The boundary comes from the tokenizer, not from a second reader.** Only a `<<` operator at command level that `tokenize`
+   itself reads as an operator opens a body; a `<<` inside `(( … ))` or `[[ … ]]` is an arithmetic shift and opens nothing
+   (bash does execute the lines after it there; measured with bash 5.2). For that, `tokenize` returns the body ranges, with whether
+   the body is quoted and closed; an unclosed body fails closed. `<<'EOF'` in a string, comment or `$'…'` does not do that, so that text after a
+   fake heredoc is not hidden from view (the lesson of #603: a second bash model leaves a loophole open every time).
+3. **Only the substitution finder changes.** The rest of the line with the operator is still read in full (`cat <<'E'; $(x)`).
+   The raw safety nets (`RAW_*`, `SHELL_TRICKS`) keep looking at the heredoc text (owner decision 26 October 2026): a
+   body that contains `gh pr merge` stays suspect.
 
-## Alternatieven
+## Alternatives
 
-- **Alle heredoc-tekst letterlijk, ook onaangehaald.** Bash voert daar `$(…)` en backticks wel uit; dat is een sluiproute.
-- **Een eigen heredoc-detectie met een regex in `substitutions()`.** Een tweede lezer die van bash en van `tokenize`
-  afwijkt, is precies wat #603 liet lekken (`echo "<<'EOF'"` gevolgd door een regel met een backtick).
-- **Niets doen, de omweg via Write.** Kost bij elke commit een extra stap en leert agents om rolhekmeldingen te omzeilen.
+- **All heredoc text literal, unquoted too.** Bash does execute `$(…)` and backticks there; that is a loophole.
+- **A heredoc detection of its own with a regex in `substitutions()`.** A second reader that deviates from bash and from `tokenize`
+  is exactly what let #603 leak (`echo "<<'EOF'"` followed by a line with a backtick).
+- **Doing nothing, the workaround via Write.** Costs an extra step on every commit and teaches agents to get around role gate messages.
 
-## Gevolgen
+## Consequences
 
-- Een commitboodschap of notitie met code tussen backticks gaat in één Bash-aanroep door, in een heredoc met aangehaalde
+- A commit message or note with code between backticks goes through in one Bash call, in a heredoc with a quoted
   delimiter.
-- Een nieuwe heredoc-vorm die `tokenize` niet kent, valt terug op het huidige gedrag (toetsen), dus dicht.
-- Het regelboek verandert niet; R-ROLE-11 noemt dit niet.
+- A new heredoc form that `tokenize` does not know falls back to the current behaviour (checking), so closed.
+- The rulebook does not change; R-ROLE-11 does not mention this.

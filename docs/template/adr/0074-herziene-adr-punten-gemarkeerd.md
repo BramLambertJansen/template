@@ -1,59 +1,60 @@
-# 0074 — Een gewijzigd ADR zegt zelf door welk ADR
+# 0074 — A changed ADR itself says by which ADR
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-12 (#692): door ADR 0089 punt 2 en 6, in de template deels: punt 2 en 4, vervalt: de herzieningsregel en de check daarop; blijft in een app: de check voor een wijzigend app-ADR (0100 en hoger)
-Herzien: 2026-11-12 (#696): door ADR 0089 punt 4, 5 en 8, de vorige regel vervalt: punt 2 en 4 vervallen als check (`adrHerzienViolations` hoort niet bij wat in `check-docs` blijft); een herzieningsregel blijft een werkafspraak; de grens "vanaf 0100" vervalt
-Herzien: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-11-18: gewijzigd door [0097](0097-herzieningsregel-zonder-pr-nummer.md) punt 1 en 2: in punt 2 heeft de regel geen PR-nummer meer nodig (`Herzien: JJJJ-MM-DD: wat`); een nummer mag nog
-Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-11-12 (#692): door ADR 0089 punt 2 en 6, in de template deels: punt 2 en 4, vervalt: de herzieningsregel en de check daarop; blijft in een app: de check voor een wijzigend app-ADR (0100 en hoger)
+Revised: 2026-11-12 (#696): door ADR 0089 punt 4, 5 en 8, de vorige regel vervalt: punt 2 en 4 vervallen als check (`adrHerzienViolations` hoort niet bij wat in `check-docs` blijft); een herzieningsregel blijft een werkafspraak; de grens "vanaf 0100" vervalt
+Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-18: gewijzigd door [0097](0097-herzieningsregel-zonder-pr-nummer.md) punt 1 en 2: in punt 2 heeft de regel geen PR-nummer meer nodig (`Herzien: JJJJ-MM-DD: wat`); een nummer mag nog
+Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0046](0046-werkstraat-en-beslisroute.md) punt 2 (een herzieningsregel is voortaan ook verplicht als een later ADR een
-punt wijzigt zonder de tekst te herschrijven); vult [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) punt 1 (het
-regelboek is bindend) aan. Drempel: A4 (afspraak over geaccepteerde ADR's) en een nieuwe check in `check-docs`. Uitwerking:
-R-CI-05 in `docs/framework.md` (de check verviel met ADR 0089 punt 5). Aanleiding: review van 3 november 2026, bevinding P8b.
+Changes [0046](0046-werkstraat-en-beslisroute.md) point 2 (a revision line is from now on also mandatory when a later ADR
+changes a point without rewriting the text); supplements [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) point 1
+(the rulebook is binding). Threshold: A4 (convention about accepted ADRs) and a new check in `check-docs`. Worked out in:
+R-CI-05 in `docs/framework.md` (the check lapsed with ADR 0089 point 5). Trigger: review of 3 November 2026, finding P8b.
 
 ## Context
 
-Een nieuw ADR wijzigt vaak een punt van een ouder ADR zonder dat oudere ADR aan te raken. De kopregel van het nieuwe ADR zegt
-het ("Wijzigt 0046 punt 30, 31 …"), het oude ADR zegt het niet. Twaalf geaccepteerde ADR's wijzigen op die manier een
-ander geaccepteerd ADR. ADR 0046 telt 194 regels, waarvan een deel door 0054, 0056, 0057, 0062, 0063 en 0069 is gewijzigd;
-alleen de wijziging door 0063 staat in 0046 zelf, als herzieningsregel. Wie 0046 opent, ziet niet welke punten nog gelden.
+A new ADR often changes a point of an older ADR without touching that older ADR. The header line of the new ADR says
+so ("Changes 0046 points 30, 31 …"), the old ADR does not. Twelve accepted ADRs change another accepted ADR in that
+way. ADR 0046 counts 194 lines, part of which has been changed by 0054, 0056, 0057, 0062, 0063 and 0069;
+only the change by 0063 is in 0046 itself, as a revision line. Whoever opens 0046 does not see which points still apply.
 
-Het regelboek is bindend (R-DOC-03), dus een agent die alleen `docs/framework.md` volgt, gaat niet fout. Maar het waarom staat
-in de ADR's, en wie een ADR opent om dat waarom te lezen, leest een punt dat niet meer geldt als geldend. Dat kost leestijd en
-levert verkeerde conclusies op, en het wordt erger met elk nieuw ADR.
+The rulebook is binding (R-DOC-03), so an agent that only follows `docs/framework.md` does not go wrong. But the why is
+in the ADRs, and whoever opens an ADR to read that why reads a point that no longer applies as applying. That costs reading
+time and leads to wrong conclusions, and it gets worse with every new ADR.
 
-Het mechanisme om dat te zeggen bestaat al: de herzieningsregel `Herzien: JJJJ-MM-DD (#NNN): wat` (R-CI-05), die
-`check-document-status` en het rolhek kennen en die alleen in een besluit-PR mag. Wat ontbreekt, is de plicht om hem te
-schrijven als een later ADR het punt wijzigt, en een check die dat afdwingt.
+The mechanism to say so already exists: the revision line `Herzien: JJJJ-MM-DD (#NNN): wat` (R-CI-05), which
+`check-document-status` and the role gate know and which is allowed only in a decision PR. What is missing is the duty to
+write it when a later ADR changes the point, and a check that enforces that.
 
-## Besluit
+## Decision
 
-1. **Bron is de kopregel van het nieuwe ADR.** Een geaccepteerd ADR B dat een ander geaccepteerd ADR A wijzigt, noemt dat in de
-   kop (vóór de eerste `## `-kop) met de bestaande vorm: `Wijzigt`, `Herziet` of `Vervangt`, een link naar A en, waar het om
-   punten gaat, de puntnummers. `Vult … aan` wijzigt niets: de tekst van A blijft geldig.
-2. **A krijgt een herzieningsregel die B noemt.** In dezelfde PR als B krijgt A een regel
-   `Herzien: JJJJ-MM-DD: gewijzigd door <link naar B> punt N, M` (vorm volgens 0097) (zonder puntnummer: wat B wijzigt, in een paar woorden). Een
-   bestaande herzieningsregel in A die B noemt, telt ook (zoals de regels die 0063 in acht ADR's zette). De tekst van de
-   punten zelf verandert niet; een markering midden in de tekst is niet nodig.
-3. **Geen nieuwe uitzondering.** Dit is een herschrijving volgens R-CI-05. Een vervangen of vervallen ADR krijgt geen regel.
-4. *(vervallen, zie 0089 punt 5)*
-5. *(vervallen: uitgevoerd)*
+1. **The source is the header line of the new ADR.** An accepted ADR B that changes another accepted ADR A names that in
+   the header (before the first `## ` heading) with the existing form: `Wijzigt`, `Herziet` or `Vervangt`, a link to A and,
+   where points are concerned, the point numbers. `Vult … aan` changes nothing: the text of A stays valid.
+2. **A gets a revision line that names B.** In the same PR as B, A gets a line
+   `Herzien: JJJJ-MM-DD: gewijzigd door <link naar B> punt N, M` (form according to 0097) (without a point number: what B changes, in a few words). An
+   existing revision line in A that names B also counts (like the lines that 0063 put in eight ADRs). The text of the
+   points themselves does not change; a marking in the middle of the text is not needed.
+3. **No new exception.** This is a rewrite according to R-CI-05. A superseded or withdrawn ADR gets no line.
+4. *(withdrawn, see 0089 point 5)*
+5. *(withdrawn: carried out)*
 
-## Alternatieven
+## Alternatives
 
-- **Een markering `(herzien door NNNN)` bij het punt zelf** (het voorstel uit de review). Preciezer voor de lezer, maar de guard
-  ziet elke markering als herschrijving, dus er moet toch een herzieningsregel bij, of de guard moet een uitzondering krijgen
-  (A3, op een beschermd pad, in een eigen PR vooraf). Twee mechanismen voor één doel; de herzieningsregel noemt de punten al.
-- **Alleen afleiden, niets in het oude ADR.** `feiten.mjs adr` zou per punt kunnen tonen dat het gewijzigd is. Goedkoop, maar
-  wie het ADR met Read of op GitHub opent, ziet het niet, en dat is precies de lezer die hier fout gaat.
-- **Oude ADR's periodiek consolideren** (zoals 0039–0051 deden). Ruimt eenmalig op, maar zonder check groeit het gat daarna
-  weer. Kan later naast dit besluit.
-- **Niets doen; het regelboek wint toch.** Klopt voor het gedrag, niet voor de leestijd en de uitleg aan de eigenaar.
+- **A marking `(herzien door NNNN)` at the point itself** (the proposal from the review). More precise for the reader, but the guard
+  sees every marking as a rewrite, so a revision line is needed anyway, or the guard must get an exception
+  (A3, on a protected path, in its own PR beforehand). Two mechanisms for one goal; the revision line already names the points.
+- **Only derive, nothing in the old ADR.** `feiten.mjs adr` could show per point that it has been changed. Cheap, but
+  whoever opens the ADR with Read or on GitHub does not see it, and that is exactly the reader who goes wrong here.
+- **Periodically consolidate old ADRs** (as 0039–0051 did). Cleans up once, but without a check the gap grows again
+  afterwards. Can come later alongside this decision.
+- **Do nothing; the rulebook wins anyway.** True for the behaviour, not for the reading time and the explanation to the owner.
 
-## Gevolgen
+## Consequences
 
-- Elke PR met een nieuw ADR dat een ouder ADR wijzigt, raakt ook dat oudere ADR (één herzieningsregel); de reviewer ziet zo in
-  de diff welk punt vervalt.
-- Een vrije formulering in een kopregel ("de vaste rolvolgorde") blijft mogelijk; de herzieningsregel zegt dan in woorden wat.
+- Every PR with a new ADR that changes an older ADR also touches that older ADR (one revision line); the reviewer thus sees
+  in the diff which point lapses.
+- A free wording in a header line ("the fixed role order") stays possible; the revision line then says in words what.
