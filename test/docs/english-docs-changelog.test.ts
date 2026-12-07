@@ -6,6 +6,7 @@
 //   - the kind headings per release, mapped one to one through the pairs of the word table,
 //   - the release facts `releasesUit` reads (versions, dates, number of update notes) and the `changelog-behoud` check.
 // The helpers are pure functions over a string so a sample that breaks the rule is fed to the same assertion logic (D15).
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -73,18 +74,10 @@ const BASE_RELEASES = [
 // The headings of the fragment README, in order (the planned English names).
 const README_HEADINGS = ['# Changelog fragments', '## Name', '## Shape'];
 
-// The example fragment of the README, byte-equal to the base: the release writes these forms until phase 6.
-const BASE_EXAMPLE = [
-  '---',
-  'soort: toegevoegd',
-  '---',
-  '',
-  '- <wat verandert, met spec en pad>',
-  '',
-  '### Bij een update',
-  '',
-  '- <wat een app moet doen, zelfstandig leesbaar>',
-].join('\n');
+// The example fragment of the README stays byte-equal to the base (D13: fenced blocks verbatim; the release writes these
+// forms until phase 6). Pinned as the SHA-256 of the lines inside the fence, so this file holds no Dutch copy of it (D19).
+const BASE_EXAMPLE_SHA256 = 'ab94e06f8bda47bdab2912da48e9fc0b364ad96bdeb745ca7803fbfd695cb1f4';
+const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
 
 const UNRELEASED_PATH = 'docs/template-changelog.d/';
 
@@ -183,7 +176,7 @@ function readmeProblems(text: string): string[] {
   const headings = headingsOf(text);
   if (headings.length !== README_HEADINGS.length || !headings.every((line, index) => line === README_HEADINGS[index]))
     problems.push(`headings are ${JSON.stringify(headings)}, expected ${JSON.stringify(README_HEADINGS)}`);
-  if (firstFence(text) !== BASE_EXAMPLE) problems.push('the example fragment block is not byte-equal to the base block');
+  if (sha256(firstFence(text) ?? '') !== BASE_EXAMPLE_SHA256) problems.push('the example fragment block is not byte-equal to the base block');
   return problems;
 }
 
@@ -278,8 +271,8 @@ describe('the changelog assertions reject a sample that breaks the rule', () => 
   });
 
   test(`${ID}: the Unreleased check rejects a line that is not English or does not name the folder`, () => {
-    const german = '## [Unreleased]\n\nNoch nicht veröffentlichte Änderungen stehen als Fragmente in `docs/template-changelog.d/`.\n';
-    expect(unreleasedProblems(german, english).join('\n')).toContain('is not English');
+    const notEnglish = '## [Unreleased]\n\n`docs/template-changelog.d/` 0.4.0 → 0.5.0.\n';
+    expect(unreleasedProblems(notEnglish, english).join('\n')).toContain('is not English');
     const nameless = '## [Unreleased]\n\nChanges not yet released are kept as fragments elsewhere.\n';
     expect(unreleasedProblems(nameless, english)).toEqual([`the Unreleased line does not name ${UNRELEASED_PATH}`]);
   });
@@ -316,7 +309,8 @@ describe('the changelog assertions reject a sample that breaks the rule', () => 
   });
 
   test(`${ID}: the README check rejects other headings and a changed example block`, () => {
-    const good = ['# Changelog fragments', '', '## Name', '', '## Shape', '', '```markdown', BASE_EXAMPLE, '```'].join('\n');
+    const block = firstFence(read(README)) ?? '';
+    const good = ['# Changelog fragments', '', '## Name', '', '## Shape', '', '```markdown', block, '```'].join('\n');
     expect(readmeProblems(good)).toEqual([]);
     const renamed = good.replace('## Shape', '## Form');
     expect(readmeProblems(renamed)).toHaveLength(1);
