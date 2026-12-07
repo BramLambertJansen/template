@@ -351,7 +351,7 @@ Deel F to N — specs
   for the end state only), and the coverage assertion is red on a copy without the test that names one listed id.
   Test: `test/docs/english-docs-specs-f.test.ts` (new)
 - **english-conversion-docs/AC-8** — The same as AC-7 for the file list of deel G. Test:
-  `test/docs/english-docs-specs-g.test.ts` (new)
+  `test/docs/english-docs-specs-g.test.ts`
 - **english-conversion-docs/AC-9** — The same as AC-7 for the file list of deel H. Test:
   `test/docs/english-docs-specs-h.test.ts` (new)
 - **english-conversion-docs/AC-10** — The same as AC-7 for the file list of deel I. Test:
@@ -360,7 +360,7 @@ Deel F to N — specs
   `report only the issue number (#<nr>), not the text`. Test: `test/docs/english-docs-specs-j.test.ts`,
   `test/rails/leerpunt-sjabloon.test.ts`
 - **english-conversion-docs/AC-12** — The same as AC-7 for the file list of deel K. Test:
-  `test/docs/english-docs-specs-k.test.ts` (new)
+  `test/docs/english-docs-specs-k.test.ts`
 - **english-conversion-docs/AC-13** — The same as AC-7 for the file list of deel L, and `rolhek-vooraf.md` has status
   `approved`. Test: `test/docs/english-docs-specs-l.test.ts` (new), `test/docs/vervallen-documenten-weg.test.ts`
 - **english-conversion-docs/AC-14** — The same as AC-7 for the file list of deel M, `sandbox-plaatshouders.md` has status
