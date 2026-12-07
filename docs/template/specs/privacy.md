@@ -138,6 +138,10 @@ export interface PrivacyContext {
 De template registreert één exporter in `src/api/privacy.ts` (lijst `privacy.exporters`, via `buildApp` in `src/api/app.ts`): `bestanden` (uit `public.files`: `naam`, `type`, `grootte`, `status`,
 `aangemaakt`, met `where owner_id = userId`). Geen verwijderaar: elke template-tabel heeft een foreign key met cascade.
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `src/api/routes/accounts.ts` — route met `tx`, databasefunctie die P0001-codes geeft (deactivate, regel 207)

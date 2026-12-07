@@ -64,6 +64,14 @@ foutcode `RATE_LIMITED`, zodat een app er geen kan vergeten (framework §6, Verh
   is voor routes zonder actor, zoals de clientfouten-route (framework §3); die bouwt deze spec niet, maar de functie krijgt er in die spec een variant bij (OV-5).
 - `AppError('RATE_LIMITED', { retryAfter })`; `onError` zet `Retry-After` en geeft alleen `{ code, requestId }` terug.
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
+## Kopieer de vorm van
+
+n.v.t. — de bestaande vormen die deze spec volgt, staan in "Routes en foutcodes" (de grens in `limits.ts` zoals `MAX_PAGE_SIZE`, `AppError` en `onError`) en in "Hergebruik en UX".
+
 ## Hergebruik en UX
 
 - **Bestaande componenten:** geen nieuw scherm. De bestaande foutweergave (`AsyncView` bij laden, `Notice` of veldfout bij een mutatie) toont de
@@ -81,17 +89,17 @@ foutcode `RATE_LIMITED`, zodat een app er geen kan vergeten (framework §6, Verh
 ## Acceptatiecriteria
 
 - **rate-limit/AC-1** — Gegeven een `user` die binnen één venster het maximum van `schrijven` aan POST-verzoeken heeft gedaan, wanneer hij er nog één
-  doet, dan krijgt hij 429 met `{ code: 'RATE_LIMITED', requestId }` en een header `Retry-After` met een geheel getal tussen 1 en 60.
-- **rate-limit/AC-2** — Gegeven die geblokkeerde `user`, wanneer een andere gebruiker dezelfde route aanroept, dan slaagt die.
-- **rate-limit/AC-3** — Gegeven een afgelopen venster, wanneer de `user` opnieuw een verzoek doet, dan slaagt het en begint de telling op 1.
+  doet, dan krijgt hij 429 met `{ code: 'RATE_LIMITED', requestId }` en een header `Retry-After` met een geheel getal tussen 1 en 60. Toets: `src/core/api/http/rate-limit.test.ts`
+- **rate-limit/AC-2** — Gegeven die geblokkeerde `user`, wanneer een andere gebruiker dezelfde route aanroept, dan slaagt die. Toets: `test/api/rate-limit.int.test.ts`
+- **rate-limit/AC-3** — Gegeven een afgelopen venster, wanneer de `user` opnieuw een verzoek doet, dan slaagt het en begint de telling op 1. Toets: `test/api/rate-limit.int.test.ts`
 - **rate-limit/AC-4** — Gegeven een route die faalt (`VALIDATION` door zod of ongeldige JSON, `FORBIDDEN`, of een fout in de handler), wanneer een
-  gebruiker hem herhaalt, dan telt elke poging mee.
+  gebruiker hem herhaalt, dan telt elke poging mee. Toets: `src/core/api/http/rate-limit.test.ts`
 - **rate-limit/AC-5** — Gegeven een GET-route, wanneer de grens van `lezen` bereikt is, dan geeft de volgende GET `RATE_LIMITED`, terwijl de route
-  zelf nog steeds read only draait.
+  zelf nog steeds read only draait. Toets: `test/api/rate-limit.int.test.ts`
 - **rate-limit/AC-6** — Gegeven een admin op `/admin/accounts` en een uitgenodigd account, wanneer hij binnen één venster 11 keer "Opnieuw
   uitnodigen" kiest (grens `duur` 10), dan ziet hij na de 11e keer "Te veel pogingen. Probeer het over een paar minuten opnieuw." en staan er
-  precies 10 uitnodigingen in Mailpit.
-- **rate-limit/AC-7** — Gegeven een app-grens in `src/shared/limits.ts` boven de harde grens uit core, dan faalt `limits.test.ts`.
+  precies 10 uitnodigingen in Mailpit. Toets: `e2e/rate-limit.spec.ts`
+- **rate-limit/AC-7** — Gegeven een app-grens in `src/shared/limits.ts` boven de harde grens uit core, dan faalt `limits.test.ts`. Toets: `src/shared/limits.test.ts`
 
 ## Randgevallen
 
@@ -136,7 +144,7 @@ opruimen van oude rijen (ADR 0020), headers `RateLimit-*` naast `Retry-After`, d
 - **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-6 met de echte grens (11 klikken, geen testknop of aparte e2e-grens; telling van de mails in
   Mailpit); axe op 375 en 1280 px voor `/admin/accounts` met de melding van `RATE_LIMITED` zichtbaar.
 
-## Open vragen voor de eigenaar
+## Open vragen
 
 - **OV-1** — Grenzen: venster 60 s; `lezen` 300, `schrijven` 60, `duur` 10 per gebruiker per venster? Aanbeveling: deze waarden; ruim genoeg voor
   normaal gebruik met meerdere tabbladen, laag genoeg tegen een script.

@@ -22,6 +22,18 @@ Elke uitzondering staat zichtbaar op een aanvaard-lijst. Een nieuwe regel valt e
 - **Reviewer:** spec-review vóór de bouw, en review van de bouw.
 - **Eigenaar:** de PR raakt `rails/hooks/**`; dat is kritiek werk. De eigenaar keurt goed en merget.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `test/hooks/rolhek-padcorpus.ts`: een getypt databestand met rijen en een `bron` per rij.

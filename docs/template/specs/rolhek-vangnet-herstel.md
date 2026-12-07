@@ -32,6 +32,18 @@ een PR-titel of -body is volgens R-ROLE-11 een bewuste valse melding (R-ROLE-10 
   eigenaar (`gate`).
 - Elke rol: de commentaargrens uit AC-4 tot AC-6.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `test/hooks/shell-glob-klasse-bash.test.ts` — differentieel tegen echte bash met `bashOmgeving` en een versiecheck

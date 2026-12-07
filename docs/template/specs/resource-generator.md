@@ -25,6 +25,10 @@ Risicowerk (R-WORK-04, spec-review): de diff legt de validatie van padparameters
 De aparte tester schrijft daarom eerst de tests. Kritiek werk is het niet: de eigenaar merget, want `docs/template/**` en `src/core/**`
 zijn beschermd.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie.
+
 ## Routes en foutcodes
 
 Geen nieuwe route in de template. Wel verandert het contract dat de generator maakt (`scripts/kit/templates/contract.ts.tmpl`):
@@ -40,6 +44,10 @@ Padparameter `:id`: vorm UUID (de kolom is `id uuid`, `scripts/kit/templates/mig
 Ongeldige vorm geeft `VALIDATION` vóór de handler, dus vóór de database. Nu komt `abc` bij Postgres aan. Postgres antwoordt dan met
 22P02, en die code vertaalt `translateDatabaseError` niet (`src/core/api/errors.ts:76-81`), dus de client krijgt een 500. `brandedId` uit `src/core/shared/ids.ts` toetst alleen lengte en blijft
 ongewijzigd. Het item en de output van POST houden `<Naam>Id`: die komen uit de database, niet van de client.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
 
 ## Kopieer de vorm van
 

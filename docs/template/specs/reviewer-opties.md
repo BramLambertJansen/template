@@ -21,6 +21,10 @@ n.v.t. — geen database.
 
 n.v.t. — geen routes.
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `rails/hooks/lib/rolhek.mjs` — `REVIEWER_READS` en `readArgsAllowed` (de leeslijst van rolhek-lezen/AC-1)
@@ -38,11 +42,11 @@ n.v.t. — geen UI. De weigermelding noemt de toegestane opties, zoals bij rolhe
   - `git show`: de diffvlaggen plus `--oneline --no-patch -s`;
   - `git status`: `--short -s --porcelain -b --branch`;
   - `gh pr view [<nr>]`: vlag `--comments`, met waarde `--json --jq`; `gh pr diff [<nr>]`: `--name-only --patch`; `gh pr checks [<nr>]`: vlag `--required`, met waarde `--json --jq`; het nummer is optioneel; `--jq` alleen met paden (`.title`, `.a.b,.c`), geen jq-functies zoals `env`;
-  - `node scripts/kit/feiten.mjs`: secties als losse woorden, vlaggen `--alle --json`.
-- **reviewer-opties/AC-2** — Bij de pnpm- en git-commando's van AC-1 en bij `git ls-files` staan na `--` alleen paden: een woord met `-` vooraan wordt geweigerd, omdat pnpm het aan het script doorgeeft en dat het als optie kan lezen (`pnpm test:unit -- --outputFile x`, `pnpm check:new-resource -- --bewaar`).
-- **reviewer-opties/AC-3** — Een los woord van de reviewer (ref, pad, PR-nummer, sectie; ook bij de leeslijst van rolhek-lezen/AC-1) mag naast de tekens van een waarde ook `~` en `^` bevatten (`HEAD~1`, `HEAD^:pad`), maar begint niet met `/` of `~` en heeft geen padsegment `..`. Zo blijft elk pad binnen de repository, ook na `--`: `git diff /dev/null .env` en `git diff ~/.config/gh/hosts.yml /dev/null` (impliciet `--no-index`) worden geweigerd, omdat ze bestanden buiten de leesregels tonen.
-- **reviewer-opties/AC-4** — De gewone review blijft zonder weigering: `git diff origin/main...HEAD` (ook met `--stat` en `--name-only … -- <pad>`), `git log --oneline -n 20`, `git log -5`, `git show HEAD:<pad>`, `git status --short`, `gh pr view <nr> --json body --jq .body`, `gh pr view <nr> --comments`, `gh pr diff <nr> --name-only`, `gh pr checks <nr>` en `node scripts/kit/feiten.mjs gates specs fase|hoofdstuk <n>|adr --alle`. Alle bestaande rolhek-tests blijven ongewijzigd groen, ook de vals-positieve tests (`pnpm test`, `gh pr view` zonder nummer, `git log <branch>`).
-- **reviewer-opties/AC-5** — Een geweigerd commando uit AC-1 geeft een melding die de toegestane opties noemt, zoals rolhek-lezen/AC-3.
+  - `node scripts/kit/feiten.mjs`: secties als losse woorden, vlaggen `--alle --json`. Toets: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-2** — Bij de pnpm- en git-commando's van AC-1 en bij `git ls-files` staan na `--` alleen paden: een woord met `-` vooraan wordt geweigerd, omdat pnpm het aan het script doorgeeft en dat het als optie kan lezen (`pnpm test:unit -- --outputFile x`, `pnpm check:new-resource -- --bewaar`). Toets: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-3** — Een los woord van de reviewer (ref, pad, PR-nummer, sectie; ook bij de leeslijst van rolhek-lezen/AC-1) mag naast de tekens van een waarde ook `~` en `^` bevatten (`HEAD~1`, `HEAD^:pad`), maar begint niet met `/` of `~` en heeft geen padsegment `..`. Zo blijft elk pad binnen de repository, ook na `--`: `git diff /dev/null .env` en `git diff ~/.config/gh/hosts.yml /dev/null` (impliciet `--no-index`) worden geweigerd, omdat ze bestanden buiten de leesregels tonen. Toets: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-4** — De gewone review blijft zonder weigering: `git diff origin/main...HEAD` (ook met `--stat` en `--name-only … -- <pad>`), `git log --oneline -n 20`, `git log -5`, `git show HEAD:<pad>`, `git status --short`, `gh pr view <nr> --json body --jq .body`, `gh pr view <nr> --comments`, `gh pr diff <nr> --name-only`, `gh pr checks <nr>` en `node scripts/kit/feiten.mjs gates specs fase|hoofdstuk <n>|adr --alle`. Alle bestaande rolhek-tests blijven ongewijzigd groen, ook de vals-positieve tests (`pnpm test`, `gh pr view` zonder nummer, `git log <branch>`). Toets: `test/hooks/rolhek-reviewer-opties.test.ts`
+- **reviewer-opties/AC-5** — Een geweigerd commando uit AC-1 geeft een melding die de toegestane opties noemt, zoals rolhek-lezen/AC-3. Toets: `test/hooks/rolhek-reviewer-opties.test.ts`
 
 ## Randgevallen
 

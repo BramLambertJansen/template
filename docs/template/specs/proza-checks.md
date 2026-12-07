@@ -14,6 +14,18 @@ ratchetcheck de vorm van pgTAP-tests uit R-TEST-05 (reviewbevindingen G-01 en G-
 
 Lintregels en een check voor ontwikkelaars; geen gedrag in de app.
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `eslint.config.js` — rails `fetch` en `kooi`: `restrict()`, naam in `ruleNames`, `fromModule` voor imports, `WEB` en
@@ -51,49 +63,49 @@ Lintfixtures in `test/rails/eslint-route.test.ts`; per fixture is de verzameling
 - **proza-checks/AC-1** — Gegeven `createFileRoute('/_app/x')({ component: X })`, of met
   `beforeLoad: async () => {}`, `beforeLoad: guard(p)` (geen tekstliteral), `beforeLoad: guard()`,
   `beforeLoad: guard('a', 'b')`, `beforeLoad: other('a')`, `beforeLoad: async () => can('a')`, of de opties als variabele
-  (`createFileRoute('/_app/x')(opts)`), dan meldt `rails/route-guard`.
+  (`createFileRoute('/_app/x')(opts)`), dan meldt `rails/route-guard`. Toets: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-2** — Gegeven een eigen guard (`const guard = (p: string) => async () => {}`,
   `function guard() {}`), `import { guard } from '#web/lib/other.ts'`, `import { guard } from '../../lib/session.ts'` of
-  `import { other as guard } from '#web/lib/session.ts'`, dan meldt `rails/route-guard`.
+  `import { other as guard } from '#web/lib/session.ts'`, dan meldt `rails/route-guard`. Toets: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-3** — Gegeven de inhoud van `src/web/routes/uitnodiging.tsx` (zonder guard) in
   `src/web/routes/_app/x.tsx` (voorbeeld), `src/web/routes/login/index.tsx` (voorbeeld) of `src/web/routes/uitnodiging-nieuw.tsx` (voorbeeld), dan meldt
   `rails/route-guard`; in `src/web/routes/login.tsx` en `src/web/routes/uitnodiging.tsx` meldt hij niets.
   `src/web/routes/__root.tsx` zoals hij nu is en `src/web/routes/-delen/x.tsx` (voorbeeld) met alleen een component (geen
-  `createFileRoute`) zwijgen; de selectors haken aan op een `createFileRoute`-aanroep.
+  `createFileRoute`) zwijgen; de selectors haken aan op een `createFileRoute`-aanroep. Toets: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-4** — Gegeven `import { guard } from '#web/lib/session.ts'; export const Route =
-  createFileRoute('/_app/x')({ beforeLoad: guard('accounts:read'), component: X });`, of dezelfde code met `validateSearch` en `loaderDeps` erbij, dan meldt geen rail iets.
+  createFileRoute('/_app/x')({ beforeLoad: guard('accounts:read'), component: X });`, of dezelfde code met `validateSearch` en `loaderDeps` erbij, dan meldt geen rail iets. Toets: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-5** — Gegeven in `src/web/lib/x.ts` (voorbeeld) `createRouter({ routeTree })`,
   `createRouter({ routeTree, defaultErrorComponent: undefined })` of `createRouter(opts)` (opties als variabele), of een route met `errorComponent: false`, `null` of `undefined`, dan meldt `rails/router`;
-  `src/web/lib/router.ts` zoals hij nu is en `createRouter({ routeTree })` in `src/web/lib/x.test.tsx` (voorbeeld) zwijgen.
+  `src/web/lib/router.ts` zoals hij nu is en `createRouter({ routeTree })` in `src/web/lib/x.test.tsx` (voorbeeld) zwijgen. Toets: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-6** — Gegeven in `src/web/features/a/x.tsx` (voorbeeld) of `src/core/web/ui/x.tsx` (voorbeeld) een import van
   `createRoute`, `createLazyRoute` of `createLazyFileRoute` uit `'@tanstack/react-router'` (ook als namespace-import met
   `rr.createRoute(…)`), dan meldt `rails/router`; in een `*.test.tsx` zwijgt hij (`createFileRoute` buiten
-  `src/web/routes` neemt de routerplugin niet op).
+  `src/web/routes` neemt de routerplugin niet op). Toets: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-7** — Gegeven in `src/web/features/a/x.tsx` (voorbeeld), `src/core/web/ui/x.tsx` (voorbeeld) of `src/web/features/a/x.test.tsx` (voorbeeld)
   `window.matchMedia('(min-width: 1px)')`, `matchMedia('x')`, `window['matchMedia']('(min-width: 1px)')`, `navigator.userAgent`,
   `window.navigator.userAgent`, `navigator['userAgent']`, `navigator.userAgentData`, `const { userAgent } = navigator;`,
-  `const isMobile = true;`, `useIsMobile()` of `{ isMobileDevice: 1 }`, dan meldt `rails/web-globaal`.
+  `const isMobile = true;`, `useIsMobile()` of `{ isMobileDevice: 1 }`, dan meldt `rails/web-globaal`. Toets: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-8** — Gegeven in `src/web/features/a/x.tsx` (voorbeeld) een import (statisch, `export … from` of `import()`) uit
   `zustand`, `zustand/middleware`, `jotai`, `valtio`, `recoil`, `mobx`, `mobx-react-lite`, `redux`, `react-redux`,
   `@reduxjs/toolkit`, `nanostores`, `@nanostores/react`, `effector`, `@tanstack/store` of `@tanstack/react-store`, dan
-  meldt `rails/web-globaal`.
+  meldt `rails/web-globaal`. Toets: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-9** — Gegeven `const css = '@media (min-width: 640px)';`, `const userAgentLabel = 'x';`,
   `const thisMobile = 1;`, `session.userAgent` (ander object dan `navigator`/`window.navigator`) of
   `import { useQuery } from '@tanstack/react-query'` in `src/web/features/a/queries.ts` (voorbeeld), en `navigator.userAgent` in
-  `src/api/x.ts` (voorbeeld), dan meldt `rails/web-globaal` niets.
+  `src/api/x.ts` (voorbeeld), dan meldt `rails/web-globaal` niets. Toets: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-10** — Gegeven een pgTAP-fixture in `test/rails/fixtures/pgtap-vorm/`, dan geeft de check precies de
   genoemde reden: `goed.sql` (psql-metaregels `\set …`, commentaar, `begin;`, `set search_path = tap, public;`,
   `select plan(3);`, `set local role app_authenticated;`) geen; `zonder-begin.sql` (zonder `begin;`, verder goed) geen;
   `search-path-ontbreekt.sql`, `search-path-anders.sql` (`set search_path = public, tap;`) en `search-path-later.sql`
   (eerst een `insert`) `search_path`; `plan-ontbreekt.sql` `plan ontbreekt`; `plan-na-rol.sql` en `plan-na-definer.sql`
   (`set local role app_definer;` vóór de plan) `plan na set local role`; `no-plan.sql` (`select no_plan();`) `no_plan`.
-  Hoofdletters en extra spaties (`SET search_path=tap,public;`) tellen als goed.
-- **proza-checks/AC-11** — Gegeven een fixture-root zonder map `db/tests`, dan geeft de check geen overtreding en geen fout.
+  Hoofdletters en extra spaties (`SET search_path=tap,public;`) tellen als goed. Toets: `test/rails/pgtap-vorm.test.ts`
+- **proza-checks/AC-11** — Gegeven een fixture-root zonder map `db/tests`, dan geeft de check geen overtreding en geen fout. Toets: `test/rails/pgtap-vorm.test.ts`
 - **proza-checks/AC-12** — Gegeven een pgTAP-overtreding in `db/tests/`, dan is `pnpm ratchet` rood met de melding van
-  `pgtap-vorm` en komt de sleutel niet in `.kit/baseline.json`, ook niet met `pnpm ratchet:update`.
+  `pgtap-vorm` en komt de sleutel niet in `.kit/baseline.json`, ook niet met `pnpm ratchet:update`. Toets: `test/rails/pgtap-vorm.test.ts`
 - **proza-checks/AC-13** — Gegeven de huidige repo, dan zijn `pnpm lint` en `pnpm ratchet` groen zonder nieuwe regels in
   `eslint-suppressions.json` of `.kit/baseline.json`: alle bestanden in `db/tests/` en alle routes onder
-  `src/web/routes/_app*` voldoen nu.
+  `src/web/routes/_app*` voldoen nu. Toets: `test/rails/eslint-route.test.ts`
 
 ## Randgevallen
 

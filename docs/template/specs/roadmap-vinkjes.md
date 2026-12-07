@@ -38,6 +38,14 @@ n.v.t. — geen route, permissie of foutcode; het is een script in `scripts/kit/
 |---|---|---|---|
 | — | — | — | — |
 
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
+## Kopieer de vorm van
+
+n.v.t. — de hergebruikte code en het afsplitspuntpatroon dat deze check volgt, staan in "Hergebruik en UX".
+
 ## Ontwerp van de check
 
 ### Plek: nieuw script, geen uitbreiding van een bestaand
@@ -167,45 +175,45 @@ volgt geen melding (hernoemen of bewerken van een gebouwde spec is geen overgang
 ## Acceptatiecriteria
 
 - **roadmap/AC-1** — Gegeven een item dat in de basis `[ ]` is, wanneer de PR het op `[x]` zet zonder PR-nummer, testpad of checknaam, dan
-  meldt de check `roadmap:bewijs:<regel>`.
+  meldt de check `roadmap:bewijs:<regel>`. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-2** — Gegeven een item dat de PR op `[x]` zet met `(#123)`, of met een bestaand testpad (`db/tests/rls.sql`, of een map als
-  `test/rails/` met een bestand erin), of met `` `pnpm check:migrations` `` of `` `gate:fast` ``, dan meldt de check niets voor dat item.
+  `test/rails/` met een bestand erin), of met `` `pnpm check:migrations` `` of `` `gate:fast` ``, dan meldt de check niets voor dat item. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-3** — Gegeven een nieuw afgevinkt item waarvan het enige "bewijs" een testpad is dat niet bestaat, dan meldt de check zowel
   `roadmap:bewijs:<regel>` als `roadmap:pad:<regel>:<pad>`; ook als een bestand elders in de repo op dat pad eindigt (bijv. onder
-  `test/rails/fixtures/`).
+  `test/rails/fixtures/`). Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-4** — Gegeven een nieuw afgevinkt item met een checknaam die geen script is (`` `pnpm check:bestaat-niet` ``) of een script dat
-  geen check is (`` `pnpm dev` ``), dan telt die niet als bewijs: zonder ander bewijs `roadmap:bewijs:<regel>`.
+  geen check is (`` `pnpm dev` ``), dan telt die niet als bewijs: zonder ander bewijs `roadmap:bewijs:<regel>`. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-5** (OV-9) — Gegeven een nieuw afgevinkt item met bewijs dat een bestand noemt dat in `head` niet bestaat
   (`` `src/api/weg.ts` ``), dan meldt de check `roadmap:pad:<regel>:src/api/weg.ts`; een glob (`` `eslint.config.*` ``), een URL-pad
   (`` `/design-system` ``), een bestaande kale naam (`` `mise.toml` ``) en een bestaande map met afsluitende `/`
-  (`` `scripts/kit/templates/` ``) geven geen melding.
+  (`` `scripts/kit/templates/` ``) geven geen melding. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-6** — Gegeven een `[x]`-item dat in de basis al zo stond (zelfde vergeleken tekst), ook zonder bewijs, dan meldt de check niets;
-  ook niet als alleen de regelafbreking of inspringing verandert, of `[x]` in `[X]`.
+  ook niet als alleen de regelafbreking of inspringing verandert, of `[x]` in `[X]`. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-7** — Gegeven een `[x]`-item waarvan de PR de tekst wijzigt en daarbij geen bewijs heeft, dan meldt de check
-  `roadmap:bewijs:<regel>`.
+  `roadmap:bewijs:<regel>`. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-8** — Gegeven een nieuw item over meer regels waarvan het bewijs alleen op een vervolgregel staat, dan meldt de check niets;
-  staat het bewijs alleen in het volgende item, na een lege regel of na een `**…**`-regel in kolom 0, dan wel.
+  staat het bewijs alleen in het volgende item, na een lege regel of na een `**…**`-regel in kolom 0, dan wel. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-9** — Gegeven een nieuw vervallen item `- [x] ~~…~~ — vervallen: …`, dan is `ADR NNNN` met een bestaand ADR-bestand of een
-  PR-nummer bewijs; een niet-bestaand ADR-nummer niet; paden tussen `~~` worden niet op bestaan gecontroleerd.
+  PR-nummer bewijs; een niet-bestaand ADR-nummer niet; paden tussen `~~` worden niet op bestaan gecontroleerd. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-10** — Vervallen door ADR 0095 (de eis van een PR-nummer in `check-roadmap` en de melding `spec:bewijs` bestaan niet meer). Was: (OV-10: spec zonder roadmap-verwijzing) Gegeven een spec die van `goedgekeurd` naar `gebouwd` gaat, zonder roadmap-verwijzing,
   zonder nieuw afgevinkt item en zonder bewijs achter de status, dan meldt de check `spec:bewijs:<bestand>`; met
   `status: gebouwd # gebouwd in PR #51` niets.
 - **roadmap/AC-11** — Gegeven een spec die naar `gebouwd` gaat en "roadmap stuk 3f" noemt, terwijl `docs/roadmap.md` niet wijzigt, dan meldt de
-  check `spec:roadmap:<bestand>` (ook als het statuscommentaar bewijs heeft); wijzigt de roadmap en vinkt hij een item af met bewijs, dan niets.
+  check `spec:roadmap:<bestand>` (ook als het statuscommentaar bewijs heeft); wijzigt de roadmap en vinkt hij een item af met bewijs, dan niets. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-12** — Gegeven een spec die al `gebouwd` was in de basis (ook na `git mv` naar een nieuwe naam),
-  of een nieuwe spec met status `voorstel`, of `_template.md`, dan meldt de check niets over specs.
+  of een nieuwe spec met status `voorstel`, of `_template.md`, dan meldt de check niets over specs. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-13** (voor een spec zonder roadmap-verwijzing: OV-10) — Gegeven een nieuwe spec (niet in de basis, niet
-  hernoemd) die meteen `gebouwd` is, dan geldt hij als overgang naar `gebouwd` (AC-10, AC-11).
+  hernoemd) die meteen `gebouwd` is, dan geldt hij als overgang naar `gebouwd` (AC-10, AC-11). Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-14** — Gegeven een branch die achterloopt op `main` (op `main` is na het afsplitsen een item afgevinkt), dan meldt de check dat
-  item niet: hij vergelijkt met het afsplitspunt, niet met de kop van `main`.
+  item niet: hij vergelijkt met het afsplitspunt, niet met de kop van `main`. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-15** — Gegeven het script als commando: zonder meldingen exit 0 en de ✓-tekst op stdout; met een melding exit 1 en
   `✗ check:roadmap: docs/roadmap.md:<regel>: vinkje zonder bewijs; …` op stderr, met `GITHUB_ACTIONS=true` in plaats daarvan
   `::error::docs/roadmap.md:<regel>: …`; bij een onleesbare base exit 1 met `✗ check:roadmap: origin/main is niet te lezen; …`
-  (in CI `::error::origin/main is niet te lezen; …`).
+  (in CI `::error::origin/main is niet te lezen; …`). Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-16** — Gegeven de echte `docs/roadmap.md`, dan herkent de parser evenveel items als er regels `- [ ]`/`- [x]` zijn, en elk
-  ST-item loopt door tot en met zijn `**Klaar als:**`-regel(s); en `pnpm check:roadmap` is groen op `main` (geen diff met het afsplitspunt).
+  ST-item loopt door tot en met zijn `**Klaar als:**`-regel(s); en `pnpm check:roadmap` is groen op `main` (geen diff met het afsplitspunt). Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-17** — Gegeven een nieuw afgevinkt item waarvan het enige "bewijs" een anker van een genummerde kop is (`(#4-rails-afronden)`),
-  dan meldt de check `roadmap:bewijs:<regel>`.
+  dan meldt de check `roadmap:bewijs:<regel>`. Toets: `test/rails/check-roadmap.test.ts`
 - **roadmap/AC-18** (leerpunt #1076) — Gegeven een niet of deels gebouwde spec die een roadmap-id noemt (herkend met `VERWIJZING`
   uit `scripts/kit/check-roadmap.mjs`, geen tweede regex), wanneer `node scripts/kit/feiten.mjs specs` draait, dan staat het id achter
   die spec en volgt één regel `roadmap:` dat `docs/roadmap.md` (beschermd) mee moet in het akkoordverzoek als de PR de spec volledig
@@ -372,3 +380,7 @@ OV-1 t/m OV-8 gegeven in het gesprek met de eigenaar ("volg alle aanbevelingen")
   vraagt al het label `gate-wijziging` en de goedkeuring van de eigenaar.
 - **OV-9 Genoemde bestanden — besluit: erin** (AC-5). Een `[x]`-item dat een bestand tussen backticks noemt dat niet bestaat, wordt gemeld; de uitweg voor een bewust verwijderd of hernoemd bestand is `~~…~~` of het pad zonder backticks. Besluit eigenaar op 2026-10-13, volgens de aanbeveling.
 - **OV-10 R3 voor een spec zonder roadmap-verwijzing — besluit: erin** (AC-10, AC-13). Ook zo'n spec heeft bij de overgang naar `gebouwd` een PR-nummer of testpad nodig, in het statuscommentaar of als nieuw vinkje met bewijs. Besluit eigenaar op 2026-10-13, volgens de aanbeveling.
+
+## Open vragen
+
+n.v.t. — alle open vragen zijn beslist; zie "Besluiten eigenaar (2026-10-12 en 2026-10-13)".

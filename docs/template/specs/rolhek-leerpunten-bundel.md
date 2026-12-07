@@ -73,6 +73,18 @@ Code-sessie: dan komt er geen tekst en geen melding (R-WORK-23).
 - Eigenaar: merget de besluit-PR en beide bouw-PR's, geeft het akkoord voor de beschermde paden, en werkt de
   `.claude/settings.json` van zijn hoofdcheckout bij (zie Raakt ook).
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie.
+
+## Routes en foutcodes
+
+n.v.t. — geen API-route, permissie of foutcode.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
+
 ## Kopieer de vorm van
 
 - `test/hooks/shell-glob-klasse-bash.test.ts`: alleen de versievergelijking. Een onleesbare main-ref van de remote

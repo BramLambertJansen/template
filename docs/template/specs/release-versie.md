@@ -25,6 +25,10 @@ De template heeft een versie die een app kan noemen en een draaiende server kan 
 - **De image-check.** `scripts/check-image.sh` leest `version` en vergelijkt hem met `TEMPLATE_VERSION` uit het bronbestand. Met de omgevingsvariabele `EXPECT_BUILD_SHA` eist het script `build` gelijk aan die waarde; zonder eist het dat `build` ontbreekt. De job `image` blijft in deze PR zonder build-arg en is dus groen; de build-arg en `EXPECT_BUILD_SHA` in `.github/workflows/ci.yml` komen in een kleine vervolg-PR die de eigenaar pusht (de App mag geen workflow pushen), met `github.event.pull_request.head.sha || github.sha`.
 - **De tag.** `v0.1.0` zet de eigenaar na de merge op de merge-commit; de agent tagt niet (R-REL-01).
 
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie.
+
 ## Routes en foutcodes
 
 | Methode | Pad | Permissie | Foutcodes |
@@ -32,6 +36,10 @@ De template heeft een versie die een app kan noemen en een draaiende server kan 
 | GET | `/api/health` | geen (openbaar) | geen |
 
 Antwoord: `200 { ok: true, version: string, build?: string }`. Geen invoer, geen padparameters.
+
+## Koppeling
+
+n.v.t. — geen externe dienst.
 
 ## Kopieer de vorm van
 
@@ -60,20 +68,24 @@ Geen nieuwe schermen. Addendum (eigenaarbesluit 2026-11-26, roadmap stuk 3f): ve
 
 Bestaande tests blijven groen; alleen de onder "Raakt ook" genoemde tests wijzigen (een voorwaarde voor de hele wijziging, geen eigen testbaar criterium).
 
-- **release-versie/AC-1**: `TEMPLATE_VERSION` is een semver-tekst en gelijk aan de nieuwste kop `## [x.y.z] - JJJJ-MM-DD` in `docs/template-changelog.md`; een test faalt bij verschil, bij een releasekop zonder datum en als `## [Unreleased]` ontbreekt of niet de eerste kop is.
-- **release-versie/AC-2**: `docs/template-changelog.md` bevat `## [Unreleased]` en `## [0.1.0] - 2026-11-15`. Dat elke regel die onder `[Unreleased]` in `CHANGELOG.md` stond nu onder `[0.1.0]` staat, is eenmalig bewijs in de PR (de verplaatsing in de diff, door de reviewer getoetst), geen blijvende test.
-- **release-versie/AC-3**: `CHANGELOG.md` in de hoofdmap van de template bevat alleen een kop en een verwijzing naar `docs/template-changelog.md` (de test legt vast dat er geen releasekop van de template in staat; hij geldt ook in een app, waar het bestand van de app is, en wordt nergens overgeslagen).
-- **release-versie/AC-4**: `pnpm app:init` schrijft `CHANGELOG.md` met `## [Unreleased]` en de regel `- Gestart vanaf template v<TEMPLATE_VERSION> (<sha>).`, en wijzigt `docs/template-changelog.md` niet. Ontbreekt `src/core/shared/template-version.ts`, dan stopt het script met een melding die het bestand noemt.
-- **release-versie/AC-5**: De compatibiliteitstest van `app:init` (`test/scripts/app-init-template.test.ts`, leest in een app de invoer uit de git-historie) blijft groen voor een app die met een oudere template is gestart, waar `template-version.ts` en `docs/template-changelog.md` niet in die historie staan.
-- **release-versie/AC-6**: `GET /api/health` zonder `build` in de config geeft `200 { ok: true, version: TEMPLATE_VERSION }` zonder sleutel `build`; met `build: 'abc1234'` geeft het ook `build: 'abc1234'`. Zonder sessie, zonder databaseaanroep. `GET /api/ready` blijft `{ ok }`.
-- **release-versie/AC-7**: `BUILD_SHA` ontbreekt of is leeg: geldig, `buildSha` is `undefined`. Zeven en veertig kleine hexadecimale tekens: geldig. Zes tekens, 41 tekens, een hoofdletter of een ander teken: de omgeving wordt geweigerd met de naam `BUILD_SHA` in de melding en zonder de waarde.
-- **release-versie/AC-8**: `composeServer` geeft `build` in `deps` aan `buildApp` als `env.buildSha` gezet is, en laat de sleutel anders weg; `buildApp` van de app geeft hem door aan `createApp` (een test op `src/api/app.ts` met `build: 'abc1234'` ziet hem terug op `/api/health`).
-- **release-versie/AC-9**: `scripts/check-image.sh` met de nagebootste docker en curl: slaagt bij `{"ok":true,"version":"<TEMPLATE_VERSION>"}` zonder `EXPECT_BUILD_SHA`; faalt bij een andere of ontbrekende `version`; faalt als `build` aanwezig is zonder `EXPECT_BUILD_SHA`; met `EXPECT_BUILD_SHA=abc1234` slaagt het alleen bij `"build":"abc1234"`. Dat de echte image met `--build-arg BUILD_SHA=<sha>` die waarde toont, is alleen in CI of bij de eigenaar te bewijzen en hoort bij de vervolg-PR.
-- **release-versie/AC-10**: Een PR die code wijzigt en `docs/template-changelog.md` bijwerkt, geeft geen docs-drift-waarschuwing (`test/rails/check-docs-drift-template-changelog.test.ts`; `check-docs-drift` zelf verandert niet, het telt alles onder `docs/` al als docs).
+- **release-versie/AC-1**: `TEMPLATE_VERSION` is een semver-tekst en gelijk aan de nieuwste kop `## [x.y.z] - JJJJ-MM-DD` in `docs/template-changelog.md`; een test faalt bij verschil, bij een releasekop zonder datum en als `## [Unreleased]` ontbreekt of niet de eerste kop is. Toets: `src/core/api/http/health-build.test.ts`
+- **release-versie/AC-2**: `docs/template-changelog.md` bevat `## [Unreleased]` en `## [0.1.0] - 2026-11-15`. Dat elke regel die onder `[Unreleased]` in `CHANGELOG.md` stond nu onder `[0.1.0]` staat, is eenmalig bewijs in de PR (de verplaatsing in de diff, door de reviewer getoetst), geen blijvende test. Toets: `test/scripts/template-version.test.ts`
+- **release-versie/AC-3**: `CHANGELOG.md` in de hoofdmap van de template bevat alleen een kop en een verwijzing naar `docs/template-changelog.md` (de test legt vast dat er geen releasekop van de template in staat; hij geldt ook in een app, waar het bestand van de app is, en wordt nergens overgeslagen). Toets: `test/scripts/template-version.test.ts`
+- **release-versie/AC-4**: `pnpm app:init` schrijft `CHANGELOG.md` met `## [Unreleased]` en de regel `- Gestart vanaf template v<TEMPLATE_VERSION> (<sha>).`, en wijzigt `docs/template-changelog.md` niet. Ontbreekt `src/core/shared/template-version.ts`, dan stopt het script met een melding die het bestand noemt. Toets: `test/scripts/app-init-changelog.test.ts`
+- **release-versie/AC-5**: De compatibiliteitstest van `app:init` (`test/scripts/app-init-template.test.ts`, leest in een app de invoer uit de git-historie) blijft groen voor een app die met een oudere template is gestart, waar `template-version.ts` en `docs/template-changelog.md` niet in die historie staan. Toets: `test/scripts/app-init-changelog.test.ts`
+- **release-versie/AC-6**: `GET /api/health` zonder `build` in de config geeft `200 { ok: true, version: TEMPLATE_VERSION }` zonder sleutel `build`; met `build: 'abc1234'` geeft het ook `build: 'abc1234'`. Zonder sessie, zonder databaseaanroep. `GET /api/ready` blijft `{ ok }`. Toets: `src/core/api/http/health-build.test.ts`
+- **release-versie/AC-7**: `BUILD_SHA` ontbreekt of is leeg: geldig, `buildSha` is `undefined`. Zeven en veertig kleine hexadecimale tekens: geldig. Zes tekens, 41 tekens, een hoofdletter of een ander teken: de omgeving wordt geweigerd met de naam `BUILD_SHA` in de melding en zonder de waarde. Toets: `src/core/api/env-build-sha-vorm.test.ts`
+- **release-versie/AC-8**: `composeServer` geeft `build` in `deps` aan `buildApp` als `env.buildSha` gezet is, en laat de sleutel anders weg; `buildApp` van de app geeft hem door aan `createApp` (een test op `src/api/app.ts` met `build: 'abc1234'` ziet hem terug op `/api/health`). Toets: `src/api/app-health-build.test.ts`
+- **release-versie/AC-9**: `scripts/check-image.sh` met de nagebootste docker en curl: slaagt bij `{"ok":true,"version":"<TEMPLATE_VERSION>"}` zonder `EXPECT_BUILD_SHA`; faalt bij een andere of ontbrekende `version`; faalt als `build` aanwezig is zonder `EXPECT_BUILD_SHA`; met `EXPECT_BUILD_SHA=abc1234` slaagt het alleen bij `"build":"abc1234"`. Dat de echte image met `--build-arg BUILD_SHA=<sha>` die waarde toont, is alleen in CI of bij de eigenaar te bewijzen en hoort bij de vervolg-PR. Toets: `test/scripts/check-image-versie.test.ts`
+- **release-versie/AC-10**: Een PR die code wijzigt en `docs/template-changelog.md` bijwerkt, geeft geen docs-drift-waarschuwing (`test/rails/check-docs-drift-template-changelog.test.ts`; `check-docs-drift` zelf verandert niet, het telt alles onder `docs/` al als docs). Toets: `test/rails/check-docs-drift-fragment.test.ts`
 - **release-versie/AC-11**: `ShellFrame` met `buildInfo={{ version: '0.2.0', build: '<40 hextekens>' }}` toont in een `contentinfo` de tekst `Versie 0.2.0 · build <eerste 7 tekens>`; met alleen `version` `Versie 0.2.0` zonder het woord build; zonder `buildInfo` is er geen `contentinfo`. De voet staat buiten `main` en is verborgen bij afdrukken. `SidebarShell` en `TopbarShell` geven `buildInfo` door, en `shellContract` laat een schil falen die hem niet doorgeeft. Toets: `src/core/web/ui/shell-build-info.test.tsx`, `src/core/web/ui/shell-contract.test.tsx`.
 - **release-versie/AC-12**: `buildInfo()` van de API-client geeft bij een 2xx-status met `{ ok, version, build }` het object `{ version, build }`, met `{ ok, version }` alleen `{ version }`, met een `build` die geen tekst is ook alleen `{ version }`, en `null` bij een status buiten 2xx, een netwerkfout, een antwoord dat geen JSON is of een `version` die geen niet-lege tekst is; het gooit nooit. Toets: `src/core/web/lib/api-client-build-info.test.ts`.
 - **release-versie/AC-13**: Tegen de echte stack staat onder een ingelogd scherm in de voet precies `Versie <version>`, met ` · build <eerste 7 tekens>` alleen als `GET /api/health` een `build` geeft (beide uit dat antwoord), en axe vindt in die staat geen overtreding. Toets: `e2e/shell.spec.ts`.
 - **release-versie/AC-14**: Op `/design-system` (ook met een slash erachter) haalt `AppLayout` geen buildInfo op en staat er geen voet, zodat de pagina geen aanroep buiten `/api/me` doet (design-system/AC-10 en designsystem-toolbox/AC-8 blijven ongewijzigd, R-WEB-08); op elk ander pad wel. Toets: `src/web/features/layout/build-info-pad.test.ts`, `e2e/design-system.spec.ts`.
+
+## Randgevallen
+
+n.v.t. — de randgevallen staan in "Ontwerp" (een lege of anders gevormde `BUILD_SHA`, een ontbrekend `src/core/shared/template-version.ts`, health zonder `build`) en in de Acceptatiecriteria.
 
 ## Raakt ook
 
@@ -90,6 +102,10 @@ Bestaande tests blijven groen; alleen de onder "Raakt ook" genoemde tests wijzig
 ## Buiten scope
 
 De build-arg in de CI-job (vervolg-PR van de eigenaar); de update-procedure in `docs/nieuwe-app.md` en de check op migratievolgorde (volgende PR); app-configuratie naast templateconfiguratie; een release-workflow; versie en build op schermen zonder schil (`CenteredCard`).
+
+## Testplan
+
+n.v.t. — elke AC noemt zijn testbestand achter `Toets:`; de voorwaarde voor de bestaande tests staat bovenaan de Acceptatiecriteria.
 
 ## Open vragen
 

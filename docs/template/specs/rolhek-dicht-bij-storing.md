@@ -33,31 +33,35 @@ n.v.t. — geen routes.
 
 - **rolhek-dicht/AC-1** — Gegeven `.claude/settings.json`, dan staat `"onFailure": "block"` op het hook-object
   (`hooks[0].onFailure`) van de PreToolUse-entry die `.claude/hooks/rolhek.mjs` start. Geen enkel ander hook-object, onder
-  welk event ook, heeft de sleutel. Test leest alle events en entries.
+  welk event ook, heeft de sleutel. Test leest alle events en entries. Toets: `test/hooks/rolhek-dicht-settings.test.ts`
 - **rolhek-dicht/AC-2** — De timeout van het rolhek blijft 10 seconden. De bouw-PR meet de hele keten, `node
   .claude/hooks/rolhek.mjs` met een echt anker (stub, lader, hashcontrole), met warme cache en met koude cache (eerste
   aanroep na een nieuw anker), en zet mediaan en maximum met de machine in de PR-beschrijving. Is het maximum hoger dan
-  2 seconden, dan stopt de bouw en komt er eerst een nieuwe besluit-PR.
+  2 seconden, dan stopt de bouw en komt er eerst een nieuwe besluit-PR. Toets: `test/docs/rolhek-dicht-docs.test.ts`
 - **rolhek-dicht/AC-3** — Versiecontrole op Claude Code 2.1.295 of nieuwer (de versie waarin `onFailure` kwam):
   `scripts/doctor.sh` volledig en met `--machine` geeft exit 1 bij een oudere of onleesbare versie, met
   `✗ Claude Code <versie> is te oud: het rolhek valt pas vanaf 2.1.295 dicht bij storing` en daaronder
   `  → werk Claude Code bij`. Zonder `claude` op het pad (CI) slaat de doctor de controle over met een regel die dat zegt.
   `werkstraat session-start` zet bij een te oude of onleesbare versie dezelfde melding in de context. Een tabeltest dekt
   ouder, gelijk, nieuwer, onleesbaar en afwezig. De bouw-PR legt in de beschrijving vast wat een versie onder 2.1.295 met
-  de onbekende sleutel doet; verwerpt die de hook of het hele bestand, dan stopt de bouw en komt er eerst een besluit-PR.
+  de onbekende sleutel doet; verwerpt die de hook of het hele bestand, dan stopt de bouw en komt er eerst een besluit-PR. Toets: `test/hooks/claude-versie.test.ts`
 - **rolhek-dicht/AC-4** — Met `block` is ongeldige uitvoer ook een storing. Een test draait elke uitvoervorm van het rolhek
   als proces (deny, ask, allow, alleen context, leeg) en eist: exitcode 0 of 2, en stdout leeg of één JSON-object met alleen
   de veldnamen uit de Claude Code-docs voor PreToolUse (`hookSpecificOutput.hookEventName`, `permissionDecision`,
-  `permissionDecisionReason`, `additionalContext`).
+  `permissionDecisionReason`, `additionalContext`). Toets: `test/hooks/rolhek-uitvoer.test.ts`
 - **rolhek-dicht/AC-5** — Docs die na de bouw onwaar zouden zijn, gaan mee: R-ROLE-09 in `docs/framework.md` (rolhek dicht bij
   elke storing; werkstraat en effect open bij timeout; meethook, melding, statusregel altijd open), het commentaar in
   `.claude/hooks/laden.mjs` ("timeout … fail-open"), `docs/ENVIRONMENT.md` (minimale versie en waarom). Het regelboek groeit
   netto niet: bytes van `docs/framework.md` vóór en na in de PR. Historische plekken (ADR 0046, spec `agent-merge`) blijven
-  zoals ze zijn; deze herziening van 0045 gaat voor.
+  zoals ze zijn; deze herziening van 0045 gaat voor. Toets: `test/docs/rolhek-dicht-docs.test.ts`
 
 ## Hergebruik en UX
 
 n.v.t. — geen UI. Melding van de doctor letterlijk zoals in AC-3.
+
+## Datawijzigingen (met grants)
+
+n.v.t. — geen tabel of migratie.
 
 ## Open vragen
 
