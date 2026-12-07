@@ -165,7 +165,7 @@ describe('vervallen-documenten-weg/AC-2 status', () => {
   test.each([
     ['rolhek-vooraf', /^goedgekeurd\b/],
     ['sandbox-plaatshouders', /^approved\b/],
-  ])('vervallen-documenten-weg/AC-2: %s heeft status goedgekeurd (approved once translated)', (naam, verwacht) => {
+  ])('vervallen-documenten-weg/AC-2: %s has the expected status word', (naam, verwacht) => {
     expect(statusVan(naam)).toMatch(verwacht);
   });
 
