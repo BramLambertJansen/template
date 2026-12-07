@@ -1,63 +1,63 @@
 ---
-status: goedgekeurd # #538
+status: approved # #538
 namespace: leerlus-bewijs
 ---
 
-# Leerlus met bewijs (stap 2)
+# Learning loop with evidence (step 2)
 
-## Doel
+## Goal
 
-Een leerpunt gaat pas dicht met bewijs dat de les blijft hangen, en elk leerpunt-issue klopt met het sjabloon, wie of wat het
-ook aanmaakte. Besluit: [ADR 0078](../adr/0078-leerlus-met-bewijs.md); stap 1 is [leerlus](leerlus.md).
+A lesson only closes with evidence that the lesson sticks, and every lesson issue matches the template, whoever or whatever
+created it. Decision: [ADR 0078](../adr/0078-leerlus-met-bewijs.md); step 1 is [leerlus](leerlus.md).
 
-**Toets aan framework §1.** Aanleiding: herbeoordeling van 4 november 2026. Nulmeting op main `30cc352`: 34 gesloten
-leerpunten, 0 met getoetst sluitbewijs; 4 van 40 issues zonder sjabloon; 16 van 40 aangemaakt buiten het rolhek (MCP en Codex);
-fixes die zelf een nieuw leerpunt opleverden: #424 → #432, #411 → #444, #317 → #334.
+**Test against framework §1.** Trigger: reassessment of 4 November 2026. Baseline on main `30cc352`: 34 closed
+lessons, 0 with tested closing evidence; 4 of 40 issues without the template; 16 of 40 created outside the role gate (MCP and Codex);
+fixes that themselves produced a new lesson: #424 → #432, #411 → #444, #317 → #334.
 
-Dit is kritiek werk (elk ADR, `.github/`, skills; R-WORK-05): deze besluit-PR bevat ADR en spec; de bouw volgt in een eigen PR
-zodra deze op main staat.
+This is critical work (every ADR, `.github/`, skills; R-WORK-05): this decision PR contains the ADR and the spec; the build follows in its own PR
+once this one is on main.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Doet | Mag niet |
+| Role | Does | May not |
 |---|---|---|
-| hoofdsessie | schrijft de sectie `## Leerpunt` in een PR die een leerpunt sluit; dient leerpunten in via `gh` of, in de cloud, via de MCP-tool voor issues | via MCP iets anders schrijven dan een leerpunt-issue in de template-repo |
-| reviewer | toetst bij `geen test: <reden>` of de reden klopt, en meldt dat als bevinding | iets indienen of sluiten (ongewijzigd) |
-| CI-job `leerpunt-bewijs` (eigen workflow `leerpunt-bewijs.yml`, `pull_request`) | draait het bewijsbestand tegen basis en head, zonder token voor de PR-code | iets schrijven; code uit de PR draaien met token of geheimen |
-| workflow `leerpunt-check` | zet of haalt de labels `leerpunt-onvolledig` en `leerpunt-zonder-bewijs` weg, met één comment | sluiten, heropenen, de body bewerken |
-| eigenaar | maakt de twee labels aan, merget een wijziging van het workflowbestand (`.github/**` is een beschermd pad; er is geen GitHub App meer, ADR 0093), merget PR's met `geen test` | — |
+| main session | writes the section `## Leerpunt` in a PR that closes a lesson; files lessons via `gh` or, in the cloud, via the MCP tool for issues | write anything via MCP other than a lesson issue in the template repo |
+| reviewer | checks for `geen test: <reden>` whether the reason holds, and reports that as a finding | file or close anything (unchanged) |
+| CI job `leerpunt-bewijs` (own workflow `leerpunt-bewijs.yml`, `pull_request`) | runs the evidence file against base and head, without a token for the PR code | write anything; run code from the PR with a token or secrets |
+| workflow `leerpunt-check` | sets or removes the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs`, with one comment | close, reopen, edit the body |
+| owner | creates the two labels, merges a change to the workflow file (`.github/**` is a protected path; there is no GitHub App any more, ADR 0093), merges PRs with `geen test` | — |
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen HTTP-route.
+n/a — no HTTP route.
 
-## Koppeling
+## Integration
 
-n.v.t. — no external service.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vormen:
+n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
 
-- `.github/workflows/ci.yml` — vorm van een workflow onder `pull_request` met `permissions: read-all`. De bewijsjob krijgt een eigen
-  workflow leerpunt-bewijs (types opened, synchronize, reopened, edited; eigen concurrency-groep), zodat een bewerkte
-  beschrijving niet de hele CI afbreekt of verplichte checks op `skipped` zet. Het script komt via een aparte checkout van main.
-  Een PR die dat workflowbestand wijzigt, draait onder `pull_request` zijn eigen versie; dat vangen alleen de diff-guard (die
-  het oordeel `agent-merge` dan op nee zet) en de eigenaarreview
-- `test/rails/leerpunt-sjabloon.test.ts` — sjabloon regelgebaseerd lezen zonder YAML-dependency; de nieuwe body-parser hergebruikt die lezer
-- `scripts/kit/kooi.mjs` — draait het script buiten CI (een agent of pre-push), dan lopen beide bewijsruns via `inKooi`
-  (R-TOOL-03: een werkmap is geen grens). In CI is de wegwerp-runner de grens, zoals voor elke test uit een PR; de
-  basiskopie staat in een eigen tijdelijke map
+- `.github/workflows/ci.yml` — shape of a workflow under `pull_request` with `permissions: read-all`. The evidence job gets its own
+  workflow leerpunt-bewijs (types opened, synchronize, reopened, edited; own concurrency group), so that an edited
+  description does not abort the whole CI or set mandatory checks to `skipped`. The script comes via a separate checkout of main.
+  A PR that changes that workflow file runs its own version under `pull_request`; only the diff guard (which then sets
+  the verdict `agent-merge` to no) and the owner review catch that
+- `test/rails/leerpunt-sjabloon.test.ts` — reads the template rule-based without a YAML dependency; the new body parser reuses that reader
+- `scripts/kit/kooi.mjs` — if the script runs outside CI (an agent or pre-push), both evidence runs go through `inKooi`
+  (R-TOOL-03: a worktree is no boundary). In CI the throwaway runner is the boundary, as for every test from a PR; the
+  base copy lives in its own temporary folder
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande onderdelen: issue form `leerpunt.yml` als enige bron van koppen en keuzes; `gh` in CI met `GITHUB_TOKEN`; vitest.
-  Geen nieuwe dependency.
-- Sectie in de PR-beschrijving, letterlijk, één blok per gesloten leerpunt:
+- Existing parts: issue form `leerpunt.yml` as the only source of headings and choices; `gh` in CI with `GITHUB_TOKEN`; vitest.
+  No new dependency.
+- Section in the PR description, verbatim, one block per closed lesson:
 
   ```text
   ## Leerpunt
@@ -68,287 +68,289 @@ n.v.t. voor `docs/gouden-pad.md` (geen resource); railwerk volgt bestaande vorme
   - #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs geen baseline: <reden>
   ```
 
-  De twee laatste vormen en het blok `### Scenario #<nr>` staan in spec [gedragsbaseline](gedragsbaseline.md) (ADR 0107).
+  The last two forms and the block `### Scenario #<nr>` are in spec [gedragsbaseline](gedragsbaseline.md) (ADR 0107).
 
-- Comment van de workflow bij `leerpunt-onvolledig`, letterlijk de eerste regel: `Dit leerpunt volgt het sjabloon niet:`,
-  daarna per fout één regel (`ontbreekt: <kop>`, `leeg: <kop>`, `onbekende waarde bij <kop>: <waarde>`, `volgorde: <kop>`),
-  en per keuzeveld met een onbekende waarde één regel `Kies bij <kop> precies één van: <opties>; zet toelichting onder Bron
-  of Onderbouwing, niet achter de waarde.` (leerpunt #759).
-- Comment bij `leerpunt-zonder-bewijs`, letterlijk: `Gesloten zonder sluitbewijs (ADR 0078): geen gemergde PR met een sectie Leerpunt voor dit issue en geen comment "achterhaald: <reden>".`
-- De workflow schrijft per issue hooguit één comment per soort; bij een volgende fout werkt hij die comment bij.
-- Focusvolgorde en toetsenbord: n.v.t. — geen eigen UI.
+- Comment from the workflow with `leerpunt-onvolledig`, verbatim the first line: `Dit leerpunt volgt het sjabloon niet:`,
+  then one line per error (`ontbreekt: <kop>`, `leeg: <kop>`, `onbekende waarde bij <kop>: <waarde>`, `volgorde: <kop>`),
+  and per choice field with an unknown value one line `Kies bij <kop> precies één van: <opties>; zet toelichting onder Bron
+  of Onderbouwing, niet achter de waarde.` (lesson #759).
+- Comment with `leerpunt-zonder-bewijs`, verbatim: `Gesloten zonder sluitbewijs (ADR 0078): geen gemergde PR met een sectie Leerpunt voor dit issue en geen comment "achterhaald: <reden>".`
+- The workflow writes at most one comment per kind per issue; on a later error it updates that comment.
+- Focus order and keyboard: n/a — no own UI.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **leerlus-bewijs/AC-1** — Welke issues een PR sluit, komt uit GitHub zelf (GraphQL `closingIssuesReferences`), dus elk
-  sluitwoord dat GitHub kent (close, closes, closed, fix, fixes, fixed, resolve, resolves, resolved, met of zonder dubbele
-  punt) en een handmatige koppeling tellen. Een PR die zo een issue met label `leerpunt` sluit, zonder regel `- #n:` in de sectie `## Leerpunt`, maakt de job `leerpunt-bewijs` rood met de melding welk nummer
-  ontbreekt. Een PR zonder zo'n verwijzing en zonder regel in `## Leerpunt` laat de job slagen zonder iets te draaien; een
-  regel voor een issue dat de PR niet sluit, maakt de job rood met de uitweg `Closes #<nr>` (leerpunt #717). Toets:
-  `test/scripts/leerpunt-koppeling.test.ts`
-- **leerlus-bewijs/AC-2** — Bij `bewijs <testpad>`: het pad moet in de diff van de PR staan als toegevoegd of gewijzigd
-  `*.test.ts(x)`-bestand buiten `*.int.test.ts` en `e2e/`, of bij trede Type als `*.test-d.ts`. Anders rood.
-- **leerlus-bewijs/AC-3** — Het bewijsbestand draait in een tijdelijke kopie van de basis (merge-base) met alleen dat bestand
-  uit de head en moet daar op minstens één assertie falen (vitest-uitslag `failed` met een assertiefout, geen laad- of
-  importfout); het draait op de head en moet slagen. Bij trede Type: `vitest --typecheck` op het `*.test-d.ts`-bestand faalt
-  op de basis en slaagt op de head. Slaagt het op de basis, faalt het daar alleen op laden, of faalt het op de head, dan rood
-  met beide uitslagen. De PR-code draait zonder token: een voorbereidende stap met alleen-lezend token haalt de gesloten
-  issues met hun labels op en zet die, met de beschrijving uit de event-payload, in een bestand; daarna geen `GH_TOKEN`,
-  `GITHUB_TOKEN` of geheim in de env van workflow, job of bewijsstap, en geen `with: token` bij checkout
-  (`persist-credentials: false`). Het token staat alleen in de env van die voorbereidende stap. De basisrun installeert uit de lockfile van de basis, de headrun uit die van de head, beide met
-  `--ignore-scripts`. Een test leest het workflowbestand en faalt op een token in de env van workflow, job of een bewijsstap, of in `with: token`. Fixtures: een test die ook op de basis slaagt, en een test die op de basis
-  alleen op een import faalt, maken de job allebei rood.
-- **leerlus-bewijs/AC-4** — Gewijzigd door ADR 0107 (spec gedragsbaseline AC-5): `geen test: <reden>` is alleen geldig bij een
-  integratie- of e2e-test uit de diff, met een niet-lege reden; bij trede Skill, Padregel of AGENTS.md is het bewijs
-  `baseline:` of `geen baseline: <reden>` en is `geen test:` rood. Was: "`geen test: <reden>` is alleen geldig bij trede
-  Skill, Padregel of AGENTS.md, of bij een integratie- of e2e-test, met een niet-lege reden". Verder ongewijzigd: met een niet-lege reden; dan slaagt de job en geeft het agent-merge-oordeel (`diff-guard.mjs`,
-  gelezen door `pr-merge.mjs`) `nee` met reden `leerpunt zonder test`. Bij een andere trede of lege reden: rood. De job draait
-  ook op `pull_request` type `edited`. Omdat de diff-guard niet op `edited` draait, leest `pr-merge.mjs` de beschrijving zelf op
-  het moment van mergen met dezelfde parser van `## Leerpunt` als `leerpunt-bewijs.mjs`, en weigert bij `geen test:`, ook als
-  het oordeel eerder `ja` was. Het omgekeerde (later `bewijs <pad>`) houdt het oordeel op `nee` tot de volgende push: veilig. Test: beschrijving na het oordeel
-  gewijzigd van `bewijs <pad>` naar `geen test: …` geeft een weigering.
-  Vervallen voor de diff-guard en het mergescript door ADR 0089 punt 5 (ADR 0078 Herzien #696): de eigenaar merget volgens
-  afspraak; de job blijft zoals hierboven. Toets: `test/scripts/leerpunt-bewijs.test.ts`
-- **leerlus-bewijs/AC-5** — De workflow `leerpunt-check` op `issues` (opened, edited, labeled, reopened) toetst een issue met label
-  `leerpunt` tegen `leerpunt.yml`: elke kop aanwezig en in volgorde, verplichte velden niet leeg (`_No response_` telt als leeg),
-  `Soort` en `Voorstel voor de plek` exact een optie. Bij fouten: label `leerpunt-onvolledig` en de comment uit "Hergebruik en UX";
-  zonder fouten: label weg. Tabeltest per fout met echte bodies, ook #424, #487, #500 en #504 als vorm.
-- **leerlus-bewijs/AC-6** — Bij `closed` op een leerpunt: zonder gemergde PR die het issue sluit (GraphQL
-  `closedByPullRequestsReferences`) en een sectie `## Leerpunt` met dat nummer heeft, en zonder comment die begint met
-  `achterhaald:` van een eigenaaraccount (AC-22), zet de workflow
-  `leerpunt-zonder-bewijs` met de comment. Bij `reopened`, of bij een geldige `achterhaald:`-comment na het sluiten
-  (`issue_comment`), haalt hij het label weg. Een `achterhaald:` van een andere auteur telt niet. Gewijzigd door ADR 0101
-  (Herzien 2026-11-24): was "van een auteur met `author_association` OWNER, MEMBER of COLLABORATOR". Toets:
-  `test/scripts/leerpunt-check.test.ts`, `test/scripts/leerpunt-eigenaar.test.ts` (nieuw)
-- **leerlus-bewijs/AC-7** — De workflow heeft `permissions: issues: write` en verder niets; de job `leerpunt-bewijs` heeft
-  `contents: read`, `pull-requests: read` en `issues: read`. Een test leest beide bestanden en faalt bij elk ander recht, bij
-  elke aanroep die sluit, heropent of de body bewerkt, en bij elke `${{ github.event.* }}` in een `run:`-regel (issuebody en
-  PR-beschrijving alleen via `env` of een bestand).
-- **leerlus-bewijs/AC-8** — De skill `opleveren` stap 8 noemt de MCP-schrijfweg voor de cloud (aanmaken met label
-  `leerpunt` en dezelfde body, alleen template-repo; sinds ADR 0101 ook bijwerken, sluiten als duplicaat en labels volgens
-  AC-14; was "alleen aanmaken") en de sectie `## Leerpunt`; `.github/pull_request_template.md` heeft de
-  sectie `## Leerpunt` met de regelvorm. `docs/framework.md` R-SEC-09, R-ROLE-12 en R-WORK-13, `AGENTS.md` (regel over externe
-  diensten) en `CLAUDE.md` ("MCP alleen read-only") noemen de uitzondering met ADR 0078. Het rolhek blijft op de MCP-issuetool
-  vragen (ask); `mcpLezen` in `.claude/gates.json` verandert niet. Toets: `test/rails/opleveren-skill.test.ts`
-- **leerlus-bewijs/AC-9** — De voorsortering staat als prompt in `docs/operations/leerpunten-voorsorteren.md`, zonder
-  verwijzing naar een uitbreidingsstop, en noemt de labels `leerpunt-onvolledig` en `leerpunt-zonder-bewijs` als eigen bak.
-- **leerlus-bewijs/AC-10** — Spec `leerlus.md` krijgt `status: gebouwd # #312`; het ST-09-protocol telt "opgepakt" als
-  gesloten met sluitbewijs of achterhaald (ADR 0078 punt 6).
-- **leerlus-bewijs/AC-11** — Gewijzigd door ADR 0109 (AC-16): `gh issue close <nr>` mag ook met precies één `--reason
-  completed` in plaats van `--duplicate-of`; elke andere waarde van `--reason`/`-r` blijft ask. Verder ongewijzigd:
-  Bijwerken en sluiten in het rolhek (ADR 0101 punt 5). Geldige vormen van de hoofdsessie, waarop
-  het rolhek geen ask en geen deny geeft: `gh issue comment <nr>` met alleen `--body-file`/`-F <pad>`; `gh issue edit <nr>`
-  met alleen `--title`/`-t` en `--body-file`/`-F` (minstens één); `gh issue close <nr>` met alleen `--duplicate-of <getal>`.
-  In alle drie staat `--repo`/`-R` precies één keer, gelijk aan `template.repository` (hoofdletterongevoelig), en precies
-  één positioneel getal als nummer. De toets loopt over alle ruwe woorden na `gh`, ook vóór `issue`; ook `--opt=waarde` en
-  geclusterde korte vormen (`-Ff.md`, `-tTitel`) tellen. Ask bij: een andere of ontbrekende repo, `GH_REPO`/`GH_HOST` in het
-  commando, commandosubstitutie, `--body`/`-b`, `--editor`/`-e`, `--web`/`-w`, `--reason`/`-r`, `--comment`/`-c`,
-  `--edit-last`, `--delete-last`, `--create-if-none`, `--body-file -` (stdin), een URL als nummer of als waarde van
-  `--duplicate-of` (gh volgt dan de repo uit de URL), `--`, een ontbrekend of tweede nummer, of elke andere optie; ontbreekt
-  `template.repository`, dan ask. `reopen`, `delete`, `transfer`, `lock`, `unlock`, `pin`, `unpin` en `develop` zijn voor de
-  hoofdsessie ask. Een label-optie bij `edit` blijft voor elke rol deny (R-ROLE-08, ongewijzigd). Een subagent blijft deny op
-  elke schrijvende `gh issue` (R-ROLE-07, ongewijzigd). Het rolhek geeft zelf geen allow: zonder prompt gaat alleen de vorm
-  uit AC-12. Wijzigt leerlus/AC-7 voor de hoofdsessie (zie Raakt ook). Tabeltest per vorm. Toets:
-  `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (nieuw)
-- **leerlus-bewijs/AC-12** — `.claude/settings.json` heeft onder `permissions.allow` precies deze drie regels naast de
-  bestaande voor `gh issue create`: `Bash(gh issue comment --repo <template.repository> *)`,
-  `Bash(gh issue edit --repo <template.repository> *)` en `Bash(gh issue close --repo <template.repository> *)`, met de repo
-  uit `.claude/gates.json`. De te gebruiken vorm is dus `gh issue <actie> --repo <repo> <nr> …`; met `-R`, een andere repo of
-  zonder repo dekt geen allow-regel het commando. Een test leest beide bestanden en faalt bij een andere repo, een ontbrekende
-  regel, of een regel die `-R`, een andere repo of een commando zonder repo dekt. Toets:
-  `test/rails/leerpunt-bijwerken-settings.test.ts` (nieuw)
-- **leerlus-bewijs/AC-13** — Sluiten als duplicaat telt als bewijs (ADR 0101 punt 2). De sluitreden komt uit de payload
-  (`issue.state_reason`, ook bij `issue_comment`). Bij reden `duplicate` en een comment die begint met `duplicaat van #<nr>`,
-  van een eigenaaraccount (AC-22; was: `author_association` OWNER, MEMBER of COLLABORATOR), waarbij `#<nr>` een ander issue (geen PR) met label
-  `leerpunt` is, geldt de sluiting als bewijs, net als een geldige `achterhaald:`: de workflow zet geen
-  `leerpunt-zonder-bewijs` en haalt het weg als het er al stond (ook op `issue_comment` na het sluiten). Het doel komt uit
-  REST `repos/<repo>/issues/<nr>` (labels en het veld `pull_request`); een fout 404, of 410 voor een verwijderd issue, telt als "bestaat niet". Telt niet: een
-  andere sluitreden, een comment van een andere auteur, een verwijzing naar zichzelf, een doel zonder label `leerpunt`, een
-  doel dat een PR is of niet bestaat; dan blijft het label zoals in AC-6, zonder dat de job crasht. Tabeltest. Toets:
-  `test/scripts/leerpunt-duplicaat.test.ts` (nieuw), `test/scripts/leerpunt-doel-ontbreekt.test.ts` (nieuw)
-- **leerlus-bewijs/AC-14** — De skill `opleveren` stap 8 noemt vóór het indienen de zoektocht naar geraakte open leerpunten
-  (`gh issue list … --label leerpunt --state open --search`) en per geraakt leerpunt de drie uitkomsten `opgelost` (via
-  `Closes #<nr>` en `## Leerpunt`, al in de PR), `deels` en `zelfde les opnieuw`, met de slotregel "no open lesson touched"; de
-  doelcheck vóór elke schrijfactie (`gh issue view <nr> … --json labels`); de drie gh-vormen in de vorm uit AC-12; bij een
-  duplicaat eerst `gh issue comment` met `duplicaat van #<nr>` en daarna `gh issue close --duplicate-of`; en in de cloud de
-  MCP-issuetool voor dezelfde acties plus labels, nooit `leerpunt`, `leerpunt-onvolledig` of `leerpunt-zonder-bewijs`. Omdat
-  stap 8 na de merge draait, noemt ook CI loop until green stap 1 de zoektocht vóór het openen van de PR, met `Closes #<nr>` en
-  `## Leerpunt` voor een opgelost leerpunt, alleen in de template: in een app nooit een sluitwoord (`#<nr>` wijst daar
-  naar een app-issue), de uitkomst is `deels` of een comment (ADR 0101 punt 6, Herzien). Toets: `test/rails/leerpunt-bijwerken-docs.test.ts`
-- **leerlus-bewijs/AC-15** — Gewijzigd door ADR 0109 (AC-21): in `AGENTS.md` staat "sluiten" in plaats van "sluiten als
-  duplicaat"; de verwijzing naar 0101 blijft. Verder ongewijzigd: `docs/framework.md` R-WORK-13, R-ROLE-07, R-ROLE-12 en R-SEC-09 en `AGENTS.md` (regel over externe
-  diensten) noemen bijwerken en sluiten als duplicaat met ADR 0101; `docs/nieuwe-app.md` noemt de drie nieuwe allow-regels
-  bij de fork. Een test zoekt in elk bestand de verwijzing naar 0101. Toets: `test/rails/leerpunt-bijwerken-docs.test.ts`
-  (nieuw)
-- **leerlus-bewijs/AC-16** — Sluiten als opgelost in het rolhek (ADR 0109 punt 3). `gh issue close <nr>` met precies één
-  `--reason completed` (ook `--reason=completed`, `-r completed`, `-rcompleted`, `-r=completed`) en verder alleen
-  `--repo`/`-R` is voor de hoofdsessie een geldige vorm (geen ask, geen deny), met dezelfde eisen als AC-11: `--repo`/`-R`
-  precies één keer gelijk aan `template.repository` (hoofdletterongevoelig), precies één positioneel getal, toets over alle
-  ruwe woorden na `gh`, geen `GH_REPO`/`GH_HOST`, geen commandosubstitutie, geen `--`. Ask bij: `--reason` met een andere
-  waarde (`"not planned"`, `not_planned`, `Completed`, leeg), `--reason` twee keer, `--reason` samen met `--duplicate-of`,
-  `--comment`/`-c` (ook naast `--reason completed`), een URL of tweede nummer, een andere of ontbrekende repo, en elke andere
-  optie. `reopen` blijft ask; een subagent blijft deny (R-ROLE-07). De bestaande rijen van AC-11 blijven gelden, behalve de
-  rij `close: -r` (`-r completed`), die van ask naar geldig gaat; de rijen `close: zonder --duplicate-of` en `close:
-  --reason` (`"not planned"`) blijven ask. Voor de bouwer: `-r` moet in `GH_KORT` als `--reason`. Toets:
+- **leerlus-bewijs/AC-1** — Which issues a PR closes comes from GitHub itself (GraphQL `closingIssuesReferences`), so every
+  closing keyword GitHub knows (close, closes, closed, fix, fixes, fixed, resolve, resolves, resolved, with or without a
+  colon) and a manual link count. A PR that closes an issue with label `leerpunt` this way, without a line `- #n:` in the section `## Leerpunt`, turns the job `leerpunt-bewijs` red with a message naming the missing
+  number. A PR without such a reference and without a line in `## Leerpunt` lets the job pass without running anything; a
+  line for an issue the PR does not close turns the job red with the way out `Closes #<nr>` (lesson #717). Test:
+  `test/scripts/leerpunt-bewijs.test.ts`
+- **leerlus-bewijs/AC-2** — With `bewijs <testpad>`: the path must be in the PR's diff as an added or changed
+  `*.test.ts(x)` file outside `*.int.test.ts` and `e2e/`, or for rung Type as `*.test-d.ts`. Otherwise red.
+  Test: `test/scripts/leerpunt-bewijs.test.ts`
+- **leerlus-bewijs/AC-3** — The evidence file runs in a temporary copy of the base (merge base) with only that file
+  from the head and must fail there on at least one assertion (vitest result `failed` with an assertion error, not a load or
+  import error); it runs on the head and must pass. For rung Type: `vitest --typecheck` on the `*.test-d.ts` file fails
+  on the base and passes on the head. If it passes on the base, fails there only on loading, or fails on the head: red
+  with both results. The PR code runs without a token: a preparatory step with a read-only token fetches the closed
+  issues with their labels and puts them, with the description from the event payload, in a file; after that no `GH_TOKEN`,
+  `GITHUB_TOKEN` or secret in the env of workflow, job or evidence step, and no `with: token` on checkout
+  (`persist-credentials: false`). The token is only in the env of that preparatory step. The base run installs from the base's lockfile, the head run from the head's, both with
+  `--ignore-scripts`. A test reads the workflow file and fails on a token in the env of workflow, job or an evidence step, or in `with: token`. Fixtures: a test that also passes on the base, and a test that fails on the base
+  only on an import, both turn the job red. Test: `test/scripts/leerpunt-bewijs.test.ts`
+- **leerlus-bewijs/AC-4** — Changed by ADR 0107 (spec gedragsbaseline AC-5): `geen test: <reden>` is only valid with an
+  integration or e2e test from the diff, with a non-empty reason; for rung Skill, Padregel or AGENTS.md the evidence is
+  `baseline:` or `geen baseline: <reden>` and `geen test:` is red. Was: "`geen test: <reden>` is only valid for rung
+  Skill, Padregel or AGENTS.md, or with an integration or e2e test, with a non-empty reason". Otherwise unchanged: with a non-empty reason; then the job passes and the agent-merge verdict (`diff-guard.mjs`,
+  read by `pr-merge.mjs`) gives `nee` with reason `leerpunt zonder test`. With another rung or an empty reason: red. The job also
+  runs on `pull_request` type `edited`. Because the diff guard does not run on `edited`, `pr-merge.mjs` reads the description itself at
+  the moment of merging with the same parser of `## Leerpunt` as `leerpunt-bewijs.mjs`, and refuses on `geen test:`, even if
+  the verdict was `ja` before. The reverse (later `bewijs <pad>`) keeps the verdict at `nee` until the next push: safe. Test: description changed after the verdict
+  from `bewijs <pad>` to `geen test: …` gives a refusal.
+  Withdrawn for the diff guard and the merge script by ADR 0089 point 5 (ADR 0078 Revised #696): the owner merges as
+  agreed; the job stays as above. Test: `test/scripts/leerpunt-bewijs.test.ts`
+- **leerlus-bewijs/AC-5** — The workflow `leerpunt-check` on `issues` (opened, edited, labeled, reopened) checks an issue with label
+  `leerpunt` against `leerpunt.yml`: every heading present and in order, mandatory fields not empty (`_No response_` counts as empty),
+  `Soort` and `Voorstel voor de plek` exactly one option. On errors: label `leerpunt-onvolledig` and the comment from "Reuse and UX";
+  without errors: label removed. Table test per error with real bodies, also #424, #487, #500 and #504 as shape.
+  Test: `test/scripts/leerpunt-check.test.ts`
+- **leerlus-bewijs/AC-6** — On `closed` of a lesson: without a merged PR that closes the issue (GraphQL
+  `closedByPullRequestsReferences`) and has a section `## Leerpunt` with that number, and without a comment starting with
+  `achterhaald:` from an owner account (AC-22), the workflow sets
+  `leerpunt-zonder-bewijs` with the comment. On `reopened`, or on a valid `achterhaald:` comment after closing
+  (`issue_comment`), it removes the label. An `achterhaald:` from another author does not count. Changed by ADR 0101
+  (Revised 2026-11-24): was "from an author with `author_association` OWNER, MEMBER or COLLABORATOR". Test:
+  `test/scripts/leerpunt-check.test.ts`, `test/scripts/leerpunt-eigenaar.test.ts`
+- **leerlus-bewijs/AC-7** — The workflow has `permissions: issues: write` and nothing else; the job `leerpunt-bewijs` has
+  `contents: read`, `pull-requests: read` and `issues: read`. A test reads both files and fails on any other permission, on
+  any call that closes, reopens or edits the body, and on any `${{ github.event.* }}` in a `run:` line (issue body and
+  PR description only via `env` or a file). Test: `test/rails/leerpunt-workflow.test.ts`
+- **leerlus-bewijs/AC-8** — The skill `opleveren` step 8 names the MCP write path for the cloud (creating with label
+  `leerpunt` and the same body, template repo only; since ADR 0101 also updating, closing as duplicate and labels according to
+  AC-14; was "creating only") and the section `## Leerpunt`; `.github/pull_request_template.md` has the
+  section `## Leerpunt` with the line form. `docs/framework.md` R-SEC-09, R-ROLE-12 and R-WORK-13, `AGENTS.md` (rule on external
+  services) and `CLAUDE.md` ("MCP alleen read-only") name the exception with ADR 0078. The role gate keeps asking on the MCP issue tool
+  (ask); `mcpLezen` in `.claude/gates.json` does not change. Test: `test/rails/opleveren-skill.test.ts`
+- **leerlus-bewijs/AC-9** — The pre-sorting is a prompt in `docs/operations/leerpunten-voorsorteren.md`, without
+  a reference to an expansion stop, and names the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` as their own bin.
+  Test: `test/rails/leerpunt-sjabloon.test.ts`
+- **leerlus-bewijs/AC-10** — Spec `leerlus.md` gets `status: gebouwd # #312`; the ST-09 protocol counts "opgepakt" as
+  closed with closing evidence or obsolete (ADR 0078 point 6). Test: `test/rails/leerpunt-sjabloon.test.ts`
+- **leerlus-bewijs/AC-11** — Changed by ADR 0109 (AC-16): `gh issue close <nr>` may also have exactly one `--reason
+  completed` instead of `--duplicate-of`; every other value of `--reason`/`-r` stays ask. Otherwise unchanged:
+  Updating and closing in the role gate (ADR 0101 point 5). Valid forms for the main session, on which
+  the role gate gives no ask and no deny: `gh issue comment <nr>` with only `--body-file`/`-F <pad>`; `gh issue edit <nr>`
+  with only `--title`/`-t` and `--body-file`/`-F` (at least one); `gh issue close <nr>` with only `--duplicate-of <getal>`.
+  In all three `--repo`/`-R` appears exactly once, equal to `template.repository` (case-insensitive), and exactly
+  one positional number as the number. The check runs over all raw words after `gh`, also before `issue`; `--opt=waarde` and
+  clustered short forms (`-Ff.md`, `-tTitel`) count too. Ask on: another or missing repo, `GH_REPO`/`GH_HOST` in the
+  command, command substitution, `--body`/`-b`, `--editor`/`-e`, `--web`/`-w`, `--reason`/`-r`, `--comment`/`-c`,
+  `--edit-last`, `--delete-last`, `--create-if-none`, `--body-file -` (stdin), a URL as the number or as the value of
+  `--duplicate-of` (gh then follows the repo from the URL), `--`, a missing or second number, or any other option; if
+  `template.repository` is missing, ask. `reopen`, `delete`, `transfer`, `lock`, `unlock`, `pin`, `unpin` and `develop` are ask for the
+  main session. A label option on `edit` stays deny for every role (R-ROLE-08, unchanged). A subagent stays deny on
+  every writing `gh issue` (R-ROLE-07, unchanged). The role gate itself gives no allow: only the form
+  from AC-12 goes through without a prompt. Changes leerlus/AC-7 for the main session (see Also affects). Table test per form. Test:
   `test/hooks/rolhek-leerpunt-bijwerken.test.ts`
-- **leerlus-bewijs/AC-17** — Cloud (ADR 0109 punt 3). Het rolhek blijft op `mcp__github__issue_write` en
-  `mcp__github__add_issue_comment` vragen (ask) voor de hoofdsessie en weigeren voor een subagent; `mcpLezen` in
-  `.claude/gates.json` verandert niet. De skill `opleveren` stap 8 noemt dat de hoofdsessie met de MCP-issuetool op een
-  leerpunt de staat `closed` alleen zet met `state_reason` `completed` (na de comment uit AC-18) of `duplicate`, en nooit
-  `not_planned` of heropenen (`state` `open`), en dat in de cloud elke MCP-schrijfactie (comment, sluiten) een
-  toestemmingsprompt voor de eigenaar is: zonder iemand die meekijkt staat deze route stil (zoals OV-4). Toets: `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (ask en deny),
-  `test/rails/leerpunt-bijwerken-docs.test.ts` (skilltekst)
-- **leerlus-bewijs/AC-18** — Volgorde en tekst (ADR 0109 punt 1 en 2). De skill `opleveren` stap 8 noemt de uitkomst
-  "opgelost op main" met, in deze volgorde: de doelcheck `gh issue view <nr> --repo <repo> --json labels,state,url` (label
-  `leerpunt`, anders stop), dan `gh issue comment --repo <repo> <nr> --body-file <pad>` met een tekst die begint met
-  `opgelost: ` en daarna een door komma's gescheiden lijst van één of meer verwijzingen in de vormen uit AC-20 (`#<nr>` van
-  een gemergde PR naar `main`, een commit-SHA op `main`, `ADR <nnnn>` van een geaccepteerd ADR op `main`), dan `gh issue
-  close --repo <repo> <nr> --reason completed`. Elke verwijzing in de lijst moet geldig zijn; is er één ongeldig of staat
-  er één nog niet op `main`, dan geen sluiting maar `deels`. Ze noemt ook dat not planned, achterhaald en heropenen bij de eigenaar blijven.
-  `docs/framework.md` R-ROLE-12, R-SEC-09 en R-WORK-13 noemen sluiten als opgelost met verwijzing en ADR 0109. Een test zoekt
-  in de skill de drie commando's in die volgorde en `opgelost: `, en in elke regel de verwijzing naar 0109. Toets:
+- **leerlus-bewijs/AC-12** — `.claude/settings.json` has under `permissions.allow` exactly these three rules next to the
+  existing one for `gh issue create`: `Bash(gh issue comment --repo <template.repository> *)`,
+  `Bash(gh issue edit --repo <template.repository> *)` and `Bash(gh issue close --repo <template.repository> *)`, with the repo
+  from `.claude/gates.json`. The form to use is therefore `gh issue <actie> --repo <repo> <nr> …`; with `-R`, another repo or
+  without a repo no allow rule covers the command. A test reads both files and fails on another repo, a missing
+  rule, or a rule that covers `-R`, another repo or a command without a repo. Test:
+  `test/rails/leerpunt-bijwerken-settings.test.ts`
+- **leerlus-bewijs/AC-13** — Closing as duplicate counts as evidence (ADR 0101 point 2). The close reason comes from the payload
+  (`issue.state_reason`, also on `issue_comment`). With reason `duplicate` and a comment starting with `duplicaat van #<nr>`,
+  from an owner account (AC-22; was: `author_association` OWNER, MEMBER or COLLABORATOR), where `#<nr>` is another issue (not a PR) with label
+  `leerpunt`, the closing counts as evidence, just like a valid `achterhaald:`: the workflow does not set
+  `leerpunt-zonder-bewijs` and removes it if it was already there (also on `issue_comment` after closing). The target comes from
+  REST `repos/<repo>/issues/<nr>` (labels and the field `pull_request`); an error 404, or 410 for a deleted issue, counts as "does not exist". Does not count: another
+  close reason, a comment from another author, a reference to itself, a target without label `leerpunt`, a
+  target that is a PR or does not exist; then the label stays as in AC-6, without the job crashing. Table test. Test:
+  `test/scripts/leerpunt-duplicaat.test.ts`, `test/scripts/leerpunt-doel-ontbreekt.test.ts`
+- **leerlus-bewijs/AC-14** — The skill `opleveren` step 8 names, before filing, the search for affected open lessons
+  (`gh issue list … --label leerpunt --state open --search`) and per affected lesson the three outcomes `opgelost` (via
+  `Closes #<nr>` and `## Leerpunt`, already in the PR), `deels` and `zelfde les opnieuw`, with the closing line "no open lesson touched"; the
+  target check before every write action (`gh issue view <nr> … --json labels`); the three gh forms in the form from AC-12; for a
+  duplicate first `gh issue comment` with `duplicaat van #<nr>` and then `gh issue close --duplicate-of`; and in the cloud the
+  MCP issue tool for the same actions plus labels, never `leerpunt`, `leerpunt-onvolledig` or `leerpunt-zonder-bewijs`. Because
+  step 8 runs after the merge, CI loop until green step 1 also names the search before opening the PR, with `Closes #<nr>` and
+  `## Leerpunt` for a resolved lesson, only in the template: in an app never a closing keyword (`#<nr>` points there
+  to an app issue), the outcome is `deels` or a comment (ADR 0101 point 6, Revised). Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
+- **leerlus-bewijs/AC-15** — Changed by ADR 0109 (AC-21): `AGENTS.md` says "sluiten" instead of "sluiten als
+  duplicaat"; the reference to 0101 stays. Otherwise unchanged: `docs/framework.md` R-WORK-13, R-ROLE-07, R-ROLE-12 and R-SEC-09 and `AGENTS.md` (rule on external
+  services) name updating and closing as duplicate with ADR 0101; `docs/nieuwe-app.md` names the three new allow rules
+  at the fork. A test looks for the reference to 0101 in each file. Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
+- **leerlus-bewijs/AC-16** — Closing as resolved in the role gate (ADR 0109 point 3). `gh issue close <nr>` with exactly one
+  `--reason completed` (also `--reason=completed`, `-r completed`, `-rcompleted`, `-r=completed`) and otherwise only
+  `--repo`/`-R` is a valid form for the main session (no ask, no deny), with the same requirements as AC-11: `--repo`/`-R`
+  exactly once equal to `template.repository` (case-insensitive), exactly one positional number, check over all
+  raw words after `gh`, no `GH_REPO`/`GH_HOST`, no command substitution, no `--`. Ask on: `--reason` with another
+  value (`"not planned"`, `not_planned`, `Completed`, empty), `--reason` twice, `--reason` together with `--duplicate-of`,
+  `--comment`/`-c` (also next to `--reason completed`), a URL or second number, another or missing repo, and any other
+  option. `reopen` stays ask; a subagent stays deny (R-ROLE-07). The existing rows of AC-11 keep applying, except the
+  row `close: -r` (`-r completed`), which goes from ask to valid; the rows `close: zonder --duplicate-of` and `close:
+  --reason` (`"not planned"`) stay ask. For the builder: `-r` must be in `GH_KORT` as `--reason`. Test:
+  `test/hooks/rolhek-leerpunt-bijwerken.test.ts`
+- **leerlus-bewijs/AC-17** — Cloud (ADR 0109 point 3). The role gate keeps asking (ask) on `mcp__github__issue_write` and
+  `mcp__github__add_issue_comment` for the main session and refusing for a subagent; `mcpLezen` in
+  `.claude/gates.json` does not change. The skill `opleveren` step 8 says that the main session, with the MCP issue tool, sets the state `closed` on a
+  lesson only with `state_reason` `completed` (after the comment from AC-18) or `duplicate`, and never
+  `not_planned` or reopening (`state` `open`), and that in the cloud every MCP write action (comment, closing) is a
+  permission prompt for the owner: without someone watching, this route stands still (like OV-4). Test: `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (ask and deny),
+  `test/rails/leerpunt-bijwerken-docs.test.ts` (skill text)
+- **leerlus-bewijs/AC-18** — Order and text (ADR 0109 points 1 and 2). The skill `opleveren` step 8 names the outcome
+  "opgelost op main" with, in this order: the target check `gh issue view <nr> --repo <repo> --json labels,state,url` (label
+  `leerpunt`, otherwise stop), then `gh issue comment --repo <repo> <nr> --body-file <pad>` with a text starting with
+  `opgelost: ` followed by a comma-separated list of one or more references in the forms from AC-20 (`#<nr>` of
+  a merged PR to `main`, a commit SHA on `main`, `ADR <nnnn>` of an accepted ADR on `main`), then `gh issue
+  close --repo <repo> <nr> --reason completed`. Every reference in the list must be valid; if one is invalid or one is
+  not yet on `main`, no closing but `deels`. It also says that not planned, obsolete and reopening stay with the owner.
+  `docs/framework.md` R-ROLE-12, R-SEC-09 and R-WORK-13 name closing as resolved with a reference and ADR 0109. A test looks
+  in the skill for the three commands in that order and `opgelost: `, and in each rule for the reference to 0109. Test:
   `test/rails/leerpunt-bijwerken-docs.test.ts`
-- **leerlus-bewijs/AC-19** — Settings (ADR 0109 punt 3). De bestaande allow-regel `Bash(gh issue close --repo
-  <template.repository> *)` uit AC-12 dekt de vorm `gh issue close --repo <repo> <nr> --reason completed`; `.claude/settings.json`
-  verandert niet en houdt precies vier `gh issue`-regels. De test krijgt een rij die dat voor deze vorm vastlegt, naast de
-  rij voor `--duplicate-of`. Toets: `test/rails/leerpunt-bijwerken-settings.test.ts`
-- **leerlus-bewijs/AC-20** — Issue-check (ADR 0109 Gevolgen, OV-5). Een eigen tak in `scripts/kit/leerpunt-check.mjs`, die
-  alleen draait bij `issue.state_reason` `completed` en na `sluitOordeel`; AC-6 en AC-13 blijven ongewijzigd, op het auteurfilter na (AC-22). De tak leest
-  de huidige comments en zoekt een comment die past op `opgelost:` hoofdletterongevoelig met witruimte vooraan toegestaan
-  (zoals `DUPLICAAT`), van een eigenaaraccount (AC-22; was: `author_association` OWNER, MEMBER of COLLABORATOR). Na `opgelost:` volgt een door
-  komma's gescheiden lijst van één of meer verwijzingen, elk precies één van: `#<cijfers>` (PR), 7 tot 40 kleine
-  hexadecimale tekens (commit), `ADR <4 cijfers>` (ADR); elke andere vorm is ongeldig. Witruimte rond een komma en aan het
-  einde mag; andere tekst na de lijst (`opgelost: #834 (fix rolhek)`) maakt de comment ongeldig. De sluiting geldt als bewijs, net als
-  een geldige `achterhaald:` (AC-6), alleen als **alle** verwijzingen geldig zijn: een `#<nr>` via REST
-  `repos/<repo>/pulls/<nr>` gemergd (`merged` waar) met als basis de standaardbranch van de repo; commit en ADR toetst de
-  check alleen op vorm. Dan zet de workflow geen `leerpunt-zonder-bewijs` en haalt het weg als het er al stond (ook op
-  `issue_comment` na het sluiten). Telt niet: een andere sluitreden, een andere auteur (ook een bot met NONE), een lege
-  lijst, één ongeldige verwijzing in de lijst, een `#<nr>` dat niet gemergd is, een andere basis heeft, een issue is of niet
-  bestaat (404/410); dan blijft het label zoals in AC-6, zonder dat de job crasht. Tabeltest. Toets: `test/scripts/leerpunt-opgelost.test.ts` (nieuw)
-- **leerlus-bewijs/AC-21** — `AGENTS.md` (ADR 0109, OV-6). In de regel over externe diensten luidt de uitzondering voor
-  leerpunten letterlijk "een leerpunt-issue (aanmaken, bijwerken, sluiten)"; "sluiten als duplicaat" komt in `AGENTS.md` niet
-  meer voor, en de verwijzing naar ADR 0101 blijft. Een test leest `AGENTS.md` en faalt op de oude tekst of als de nieuwe
-  ontbreekt. Toets: `test/rails/leerpunt-bijwerken-docs.test.ts`
-- **leerlus-bewijs/AC-22** — Alleen eigenaaraccounts (ADR 0101, Herzien 2026-11-24; eigenaar, 24 november 2026).
-  `.claude/gates.json` heeft een eigen sleutel op het hoogste niveau, `leerpunt.accounts`: een lijst van
-  `{ "id": <getal>, "login": "<naam>" }`, in de template `[{ "id": 282014853, "login": "BramLambertJansen" },
-  { "id": 194213038, "login": "Jan-Bramsen" }]`. Het vaste GitHub-id beslist; de login is alleen leeshulp (een login kan
-  hernoemd en opnieuw geclaimd worden). `onderhoud` houdt precies één sleutel. Een comment `achterhaald:` (AC-6),
-  `duplicaat van #<nr>` (AC-13) of `opgelost:` (AC-20) telt alleen als `user.id` van de comment in die lijst staat;
-  `author_association` beslist niet meer (een COLLABORATOR, MEMBER of OWNER buiten de lijst telt niet, ook niet met een
-  login uit de lijst maar een ander id). `sluitBron` neemt `user.id` mee; alleen `main()` leest de lijst uit
-  `.claude/gates.json`, naast `onderhoudRepo`, en geeft hem als veld van de bron door aan de pure functies. Ontbreekt de lijst,
-  is hij leeg of is een element geen object met een positief geheel getal als `id`, dan telt geen enkele comment (fail
-  closed): het label blijft zoals in AC-6, zonder dat de job crasht. `check-docs` toetst de vorm van `leerpunt.accounts` als
-  hij bestaat; `pnpm app:init` laat de sleutel staan (in een app draait de check niet). Tabeltest per soort comment met een id
-  in de lijst, een ander id met COLLABORATOR, een login uit de lijst met een ander id, een ontbrekend `user.id`, en een
-  ontbrekende, lege of ongeldige lijst, plus rijen voor de vormregel van `check-docs` (geldige lijst groen; geen lijst,
-  element zonder geheel getal als `id` of met een andere sleutel rood). Toets: `test/scripts/leerpunt-eigenaar.test.ts` (nieuw)
+- **leerlus-bewijs/AC-19** — Settings (ADR 0109 point 3). The existing allow rule `Bash(gh issue close --repo
+  <template.repository> *)` from AC-12 covers the form `gh issue close --repo <repo> <nr> --reason completed`; `.claude/settings.json`
+  does not change and keeps exactly four `gh issue` rules. The test gets a row that records this for this form, next to the
+  row for `--duplicate-of`. Test: `test/rails/leerpunt-bijwerken-settings.test.ts`
+- **leerlus-bewijs/AC-20** — Issue check (ADR 0109 Consequences, OV-5). An own branch in `scripts/kit/leerpunt-check.mjs`, which
+  only runs with `issue.state_reason` `completed` and after `sluitOordeel`; AC-6 and AC-13 stay unchanged, except for the author filter (AC-22). The branch reads
+  the current comments and looks for a comment matching `opgelost:` case-insensitively with leading whitespace allowed
+  (like `DUPLICAAT`), from an owner account (AC-22; was: `author_association` OWNER, MEMBER or COLLABORATOR). After `opgelost:` follows a
+  comma-separated list of one or more references, each exactly one of: `#<cijfers>` (PR), 7 to 40 lowercase
+  hexadecimal characters (commit), `ADR <4 cijfers>` (ADR); any other form is invalid. Whitespace around a comma and at the
+  end is allowed; other text after the list (`opgelost: #834 (fix rolhek)`) makes the comment invalid. The closing counts as evidence, just like
+  a valid `achterhaald:` (AC-6), only if **all** references are valid: a `#<nr>` merged via REST
+  `repos/<repo>/pulls/<nr>` (`merged` true) with the repo's default branch as base; commit and ADR the
+  check tests on form only. Then the workflow does not set `leerpunt-zonder-bewijs` and removes it if it was already there (also on
+  `issue_comment` after closing). Does not count: another close reason, another author (also a bot with NONE), an empty
+  list, one invalid reference in the list, a `#<nr>` that is not merged, has another base, is an issue or does not
+  exist (404/410); then the label stays as in AC-6, without the job crashing. Table test. Test: `test/scripts/leerpunt-opgelost.test.ts`
+- **leerlus-bewijs/AC-21** — `AGENTS.md` (ADR 0109, OV-6). In the rule on external services the exception for
+  lessons reads verbatim "een leerpunt-issue (aanmaken, bijwerken, sluiten)"; "sluiten als duplicaat" no longer appears in `AGENTS.md`,
+  and the reference to ADR 0101 stays. A test reads `AGENTS.md` and fails on the old text or if the new one
+  is missing. Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
+- **leerlus-bewijs/AC-22** — Owner accounts only (ADR 0101, Revised 2026-11-24; owner, 24 November 2026).
+  `.claude/gates.json` has its own top-level key, `leerpunt.accounts`: a list of
+  `{ "id": <getal>, "login": "<naam>" }`, in the template `[{ "id": 282014853, "login": "BramLambertJansen" },
+  { "id": 194213038, "login": "Jan-Bramsen" }]`. The fixed GitHub id decides; the login is only a reading aid (a login can be
+  renamed and claimed again). `onderhoud` keeps exactly one key. A comment `achterhaald:` (AC-6),
+  `duplicaat van #<nr>` (AC-13) or `opgelost:` (AC-20) only counts if the comment's `user.id` is in that list;
+  `author_association` no longer decides (a COLLABORATOR, MEMBER or OWNER outside the list does not count, not even with a
+  login from the list but another id). `sluitBron` carries `user.id`; only `main()` reads the list from
+  `.claude/gates.json`, next to `onderhoudRepo`, and passes it as a field of the source to the pure functions. If the list is missing,
+  empty, or an element is not an object with a positive integer as `id`, no comment counts (fail
+  closed): the label stays as in AC-6, without the job crashing. `check-docs` checks the form of `leerpunt.accounts` if
+  it exists; `pnpm app:init` leaves the key in place (in an app the check does not run). Table test per kind of comment with an id
+  in the list, another id with COLLABORATOR, a login from the list with another id, a missing `user.id`, and a
+  missing, empty or invalid list, plus rows for the form rule of `check-docs` (valid list green; no list,
+  element without an integer as `id` or with another key red). Test: `test/scripts/leerpunt-eigenaar.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| PR sluit twee leerpunten | Twee regels in `## Leerpunt`; elk bewijs apart getoetst | n.v.t. |
-| Regel in `## Leerpunt` voor een issue dat de PR niet sluit (geen sluitwoord of koppeling) | De job is rood met het nummer en de uitweg `Closes #<nr>`; zonder die fout draaide geen proef en bleef het issue open (leerpunt #717, `bewijsPlan` in `scripts/kit/leerpunt.mjs`) | n.v.t. |
-| Eén test bewijst twee leerpunten | Hetzelfde pad op twee regels mag | n.v.t. |
-| Bewijstest heeft een nieuwe helper nodig die op de basis niet bestaat | Laadfout op de basis telt niet: de job is rood met de melding "faalt op laden, niet op een assertie"; de helper hoort in de test zelf of de bouwer kiest een test die de bestaande code aanroept; de melding zegt dat ook (leerpunt #892) | n.v.t. |
-| Typetest: `tsc` start niet, geeft geen `error TS`-diagnose of alleen een configuratiefout (TS5058, TS5083, TS18003) | Laadfout, geen rood bewijs (leerpunt #814, `typeUitslag` in `scripts/kit/leerpunt.mjs`) | n.v.t. |
-| Basis kan het testbestand niet laden door een gewijzigde configuratie | Rood met de uitvoer; de eigenaar kan dan `geen test: <reden>` met eigenaarmerge laten gelden | n.v.t. |
-| Leerpunt gesloten via een commit op main zonder PR | Geen sluitbewijs: label `leerpunt-zonder-bewijs` | n.v.t. |
-| Issue zonder label `leerpunt` | Workflow en job doen niets | n.v.t. |
-| Issue in een app-repo (via template-merge) | Workflow draait alleen als `github.repository` gelijk is aan `onderhoud.repository` | n.v.t. |
-| Body door GitHub-formulier ingevuld | Zelfde koppen; `_No response_` bij `eerder` is goed | n.v.t. |
-| Leerpunt gesloten vóór de bouw | Niet opnieuw beoordeeld (ADR 0078, Consequences) | n.v.t. |
-| Fork-PR of ontbrekend token | Job rood met "geen toegang tot issuelabels"; de eigenaar beoordeelt | n.v.t. |
-| `gh issue edit <nr>` met een nummer dat een PR is | Rolhek ziet het verschil niet; de doelcheck (ADR 0101 punt 4) is de rem; labels blijven deny | n.v.t. |
-| Duplicaat verwijst naar een gesloten leerpunt | Telt; het doel moet een leerpunt zijn, open of dicht | n.v.t. |
-| Duplicaat-comment vóór het sluiten geplaatst | Telt; de check leest alle comments bij `closed` | n.v.t. |
-| Duplicaat-comment verwijst naar een PR of een niet-bestaand nummer | Telt niet; label zoals AC-6, de job blijft groen | n.v.t. |
-| Duplicaat gesloten via MCP in de cloud | Telt alleen als de comment-auteur OWNER, MEMBER of COLLABORATOR is; na de merge één proef (ADR 0101) | n.v.t. |
-| Leerpunt opgelost door een ADR of PR op main zonder `Closes #<nr>` (#830: ADR 0100 en #834) | Comment `opgelost: ADR 0100, #834`, daarna `--reason completed` (ADR 0109); telt alleen als beide verwijzingen geldig zijn (AC-20) | n.v.t. |
-| `opgelost:`-comment zonder verwijzing, met één ongeldige verwijzing in de lijst, of een verwijzing die nog niet op main staat | Niet sluiten; comment `deels` (ADR 0101 punt 6); gebeurt het toch, dan telt het niet als bewijs (AC-20); het rolhek ziet de inhoud niet | n.v.t. |
-| Gesloten als completed zonder `opgelost:`-comment | Label `leerpunt-zonder-bewijs` (AC-6) | n.v.t. |
-| `opgelost:`-comment achteraf bewerkt of verwijderd | De check leest de huidige comments bij de volgende run (`closed`, `issue_comment`); is er geen geldige meer, dan blijft of komt het label zoals AC-6 | n.v.t. |
-| `opgelost: #<nr>` waarbij `#<nr>` een issue is, geen PR | REST `pulls/<nr>` geeft 404: telt niet | n.v.t. |
-| `opgelost:`-comment van een bot (`author_association` NONE) | Telt niet | n.v.t. |
-| `gh issue close <nr> --reason completed` op een nummer dat een PR is | Rolhek ziet het verschil niet; de doelcheck is de rem (ADR 0101 punt 4) | n.v.t. |
-| Gesloten met `opgelost:` maar de reden is `not planned` | Telt niet als bewijs; label zoals AC-6 | n.v.t. |
+| PR closes two lessons | Two lines in `## Leerpunt`; each piece of evidence tested separately | n/a |
+| Line in `## Leerpunt` for an issue the PR does not close (no closing keyword or link) | The job is red with the number and the way out `Closes #<nr>`; without that error no trial ran and the issue stayed open (lesson #717, `bewijsPlan` in `scripts/kit/leerpunt.mjs`) | n/a |
+| One test proves two lessons | The same path on two lines is allowed | n/a |
+| Evidence test needs a new helper that does not exist on the base | A load error on the base does not count: the job is red with the message "faalt op laden, niet op een assertie"; the helper belongs in the test itself or the builder picks a test that calls the existing code; the message says so too (lesson #892) | n/a |
+| Type test: `tsc` does not start, gives no `error TS` diagnostic or only a configuration error (TS5058, TS5083, TS18003) | Load error, no red evidence (lesson #814, `typeUitslag` in `scripts/kit/leerpunt.mjs`) | n/a |
+| Base cannot load the test file because of a changed configuration | Red with the output; the owner can then let `geen test: <reden>` apply with an owner merge | n/a |
+| Lesson closed via a commit on main without a PR | No closing evidence: label `leerpunt-zonder-bewijs` | n/a |
+| Issue without label `leerpunt` | Workflow and job do nothing | n/a |
+| Issue in an app repo (via template merge) | Workflow only runs if `github.repository` equals `onderhoud.repository` | n/a |
+| Body filled in by the GitHub form | Same headings; `_No response_` for `eerder` is fine | n/a |
+| Lesson closed before the build | Not reassessed (ADR 0078, Consequences) | n/a |
+| Fork PR or missing token | Job red with "geen toegang tot issuelabels"; the owner assesses | n/a |
+| `gh issue edit <nr>` with a number that is a PR | The role gate does not see the difference; the target check (ADR 0101 point 4) is the brake; labels stay deny | n/a |
+| Duplicate refers to a closed lesson | Counts; the target must be a lesson, open or closed | n/a |
+| Duplicate comment placed before closing | Counts; the check reads all comments on `closed` | n/a |
+| Duplicate comment refers to a PR or a non-existent number | Does not count; label as in AC-6, the job stays green | n/a |
+| Duplicate closed via MCP in the cloud | Counts only if the comment author is OWNER, MEMBER or COLLABORATOR; after the merge one trial (ADR 0101) | n/a |
+| Lesson resolved by an ADR or PR on main without `Closes #<nr>` (#830: ADR 0100 and #834) | Comment `opgelost: ADR 0100, #834`, then `--reason completed` (ADR 0109); counts only if both references are valid (AC-20) | n/a |
+| `opgelost:` comment without a reference, with one invalid reference in the list, or a reference not yet on main | Do not close; comment `deels` (ADR 0101 point 6); if it happens anyway, it does not count as evidence (AC-20); the role gate does not see the content | n/a |
+| Closed as completed without an `opgelost:` comment | Label `leerpunt-zonder-bewijs` (AC-6) | n/a |
+| `opgelost:` comment edited or deleted afterwards | The check reads the current comments on the next run (`closed`, `issue_comment`); if no valid one remains, the label stays or comes as in AC-6 | n/a |
+| `opgelost: #<nr>` where `#<nr>` is an issue, not a PR | REST `pulls/<nr>` gives 404: does not count | n/a |
+| `opgelost:` comment from a bot (`author_association` NONE) | Does not count | n/a |
+| `gh issue close <nr> --reason completed` on a number that is a PR | The role gate does not see the difference; the target check is the brake (ADR 0101 point 4) | n/a |
+| Closed with `opgelost:` but the reason is `not planned` | Does not count as evidence; label as in AC-6 | n/a |
 
-## Raakt ook
+## Also affects
 
-- AC-22 (eigenaaraccounts): `.claude/gates.json` (sleutel `leerpunt.accounts`), `scripts/kit/leerpunt-check.mjs`,
-  `scripts/kit/leerpunt.mjs` (`sluitOordeel`), `scripts/kit/check-docs.mjs` (vorm van de sleutel). Bestaande tests die mee
-  veranderen omdat de auteur nu op id telt in plaats van op `author_association` (R-TEST-02, reden in de PR):
+- AC-22 (owner accounts): `.claude/gates.json` (key `leerpunt.accounts`), `scripts/kit/leerpunt-check.mjs`,
+  `scripts/kit/leerpunt.mjs` (`sluitOordeel`), `scripts/kit/check-docs.mjs` (form of the key). Existing tests that change
+  along because the author now counts by id instead of by `author_association` (R-TEST-02, reason in the PR):
   `test/scripts/leerpunt-check.test.ts`, `test/scripts/leerpunt-duplicaat.test.ts`, `test/scripts/leerpunt-opgelost.test.ts`;
-  een rij waarin een COLLABORATOR telde, draait om of krijgt een id uit de lijst.
-- Nieuw: `scripts/kit/leerpunt-bewijs.mjs`, `scripts/kit/leerpunt-check.mjs` (gedeelde sjabloonlezer), job in
-  eigen workflow `leerpunt-bewijs.yml`, workflow `.github/workflows/leerpunt.yml`, `docs/operations/leerpunten-voorsorteren.md`.
-- Gewijzigd: `.claude/skills/opleveren/SKILL.md`, `.github/pull_request_template.md`, `docs/framework.md` (R-SEC-09, R-ROLE-12,
-  R-WORK-13), `AGENTS.md`, `CLAUDE.md`, `docs/operations/st-09-praktijkproef.md`, `scripts/kit/diff-guard.mjs` en
-  `scripts/kit/pr-merge.mjs` (AC-4), `docs/template/specs/leerlus.md`, `docs/nieuwe-app.md` (rulesetlijst) en
-  `test/scripts/github-ruleset.test.ts`: `leerpunt-bewijs` erbij, en de job van `leerpunt.yml` (op `issues`, geen PR-check) als
-  uitzondering op "elke workflowjob staat in requiredChecks"; dat wijzigt een bestaande test, met reden in de bouw-PR.
-- AC-11 tot en met AC-15 (ADR 0101): `rails/hooks/lib/rolhek.mjs`, `.claude/settings.json`, `scripts/kit/leerpunt-check.mjs`,
-  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, `AGENTS.md`, `docs/nieuwe-app.md`. AC-11 wijzigt het gedrag
-  dat `docs/template/specs/leerlus.md` AC-7 en `test/hooks/rolhek-leerpunt.test.ts` (de rij "voor de hoofdsessie verandert
-  niets" bij comment, edit, close en de andere schrijfacties) vastleggen: die bestaande test wijzigt mee, met reden in de PR
-  (R-TEST-02), en leerlus/AC-7 verwijst naar AC-11. Om dezelfde reden wijzigen `test/hooks/rolhek-label.test.ts` (een edit
-  zonder label toetst nu met `--repo`) en `test/rails/opleveren-skill.test.ts` (leerlus-bewijs/AC-8: de MCP-tool doet meer dan
-  alleen aanmaken).
-- AC-16 tot en met AC-21 (ADR 0109): `rails/hooks/lib/rolhek.mjs`, `scripts/kit/leerpunt-check.mjs`,
-  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, `AGENTS.md`; `.claude/settings.json` niet (AC-19). AC-21
-  wijzigt de AGENTS.md-toets van AC-15 in `test/rails/leerpunt-bijwerken-docs.test.ts` (de verwachting `/duplicaat/i` op de
-  AGENTS-regel): die wijzigt mee, met reden in de PR (R-TEST-02). AC-16 wijzigt de rij `close: -r` (`-r completed`) in
-  `test/hooks/rolhek-leerpunt-bijwerken.test.ts` van ask naar geldig, met reden in de PR (R-TEST-02). AC-6 en AC-13 blijven
-  ongewijzigd.
-- Verplichte check: `leerpunt-bewijs` in de ruleset (`scripts/github-ruleset.sh`) en `requiredChecks` in `.claude/decisions.json`.
-- Na de merge: de routine "Leerpunten voorsorteren" verwijst naar het bestand uit AC-9.
+  a row in which a COLLABORATOR counted flips or gets an id from the list.
+- New: `scripts/kit/leerpunt-bewijs.mjs`, `scripts/kit/leerpunt-check.mjs` (shared template reader), job in
+  own workflow `leerpunt-bewijs.yml`, workflow `.github/workflows/leerpunt.yml`, `docs/operations/leerpunten-voorsorteren.md`.
+- Changed: `.claude/skills/opleveren/SKILL.md`, `.github/pull_request_template.md`, `docs/framework.md` (R-SEC-09, R-ROLE-12,
+  R-WORK-13), `AGENTS.md`, `CLAUDE.md`, `docs/operations/st-09-praktijkproef.md`, `scripts/kit/diff-guard.mjs` and
+  `scripts/kit/pr-merge.mjs` (AC-4), `docs/template/specs/leerlus.md`, `docs/nieuwe-app.md` (ruleset list) and
+  `test/scripts/github-ruleset.test.ts`: `leerpunt-bewijs` added, and the job of `leerpunt.yml` (on `issues`, not a PR check) as
+  an exception to "every workflow job is in requiredChecks"; that changes an existing test, with the reason in the build PR.
+- AC-11 to AC-15 (ADR 0101): `rails/hooks/lib/rolhek.mjs`, `.claude/settings.json`, `scripts/kit/leerpunt-check.mjs`,
+  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, `AGENTS.md`, `docs/nieuwe-app.md`. AC-11 changes the behaviour
+  that `docs/template/specs/leerlus.md` AC-7 and `test/hooks/rolhek-leerpunt.test.ts` (the row "voor de hoofdsessie verandert
+  niets" for comment, edit, close and the other write actions) record: that existing test changes along, with the reason in the PR
+  (R-TEST-02), and leerlus/AC-7 refers to AC-11. For the same reason `test/hooks/rolhek-label.test.ts` (an edit
+  without a label now tests with `--repo`) and `test/rails/opleveren-skill.test.ts` change (leerlus-bewijs/AC-8: the MCP tool does more than
+  creating only).
+- AC-16 to AC-21 (ADR 0109): `rails/hooks/lib/rolhek.mjs`, `scripts/kit/leerpunt-check.mjs`,
+  `.claude/skills/opleveren/SKILL.md`, `docs/framework.md`, `AGENTS.md`; not `.claude/settings.json` (AC-19). AC-21
+  changes the AGENTS.md check of AC-15 in `test/rails/leerpunt-bijwerken-docs.test.ts` (the expectation `/duplicaat/i` on the
+  AGENTS line): it changes along, with the reason in the PR (R-TEST-02). AC-16 changes the row `close: -r` (`-r completed`) in
+  `test/hooks/rolhek-leerpunt-bijwerken.test.ts` from ask to valid, with the reason in the PR (R-TEST-02). AC-6 and AC-13 stay
+  unchanged.
+- Mandatory check: `leerpunt-bewijs` in the ruleset (`scripts/github-ruleset.sh`) and `requiredChecks` in `.claude/decisions.json`.
+- After the merge: the routine "Leerpunten voorsorteren" refers to the file from AC-9.
 
-## Buiten scope
+## Out of scope
 
-Herhalingen en clusters in de voorsortering (voorstel V3) en meting uit GitHub voor kosten (V4): later, apart. Bestaande
-gesloten leerpunten opnieuw beoordelen. De workflow laten sluiten of heropenen. Een privé kanaal voor railgaten (ADR 0078 punt 7).
+Repetitions and clusters in the pre-sorting (proposal V3) and measurement from GitHub for costs (V4): later, separately. Reassessing existing
+closed lessons. Letting the workflow close or reopen. A private channel for rail gaps (ADR 0078 point 7).
 
-## Testplan
+## Test plan
 
-Fase 1. De tester schrijft vóór de bouw, rood op asserties:
+Phase 1. The tester writes before the build, red on assertions:
 
-- `test/scripts/leerpunt-bewijs.test.ts` — AC-1 t/m AC-4 met PR-beschrijvingen en diffs als tabel; AC-3 met een fixture-repo
-  in een tijdelijke map: één test die op de basis faalt (geldig), één die op beide slaagt (rood).
-- `test/scripts/leerpunt-check.test.ts` — AC-5 en AC-6 met echte issuebodies als tabel.
+- `test/scripts/leerpunt-bewijs.test.ts` — AC-1 to AC-4 with PR descriptions and diffs as a table; AC-3 with a fixture repo
+  in a temporary folder: one test that fails on the base (valid), one that passes on both (red).
+- `test/scripts/leerpunt-check.test.ts` — AC-5 and AC-6 with real issue bodies as a table.
 - `test/rails/leerpunt-workflow.test.ts` — AC-7.
-- `test/rails/opleveren-skill.test.ts` en `test/rails/leerpunt-sjabloon.test.ts` uitbreiden (toevoegen) — AC-8 t/m AC-10.
+- Extend (add to) `test/rails/opleveren-skill.test.ts` and `test/rails/leerpunt-sjabloon.test.ts` — AC-8 to AC-10.
 
-ADR 0101, risicowerk (rolhek): de tester schrijft vóór de bouw, rood op asserties, in nieuwe bestanden:
+ADR 0101, risk work (role gate): the tester writes before the build, red on assertions, in new files:
 
-- `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (nieuw) — AC-11, tabel per vorm, rol en reden.
-- `test/rails/leerpunt-bijwerken-settings.test.ts` (nieuw) — AC-12, met negatieve rijen.
-- `test/scripts/leerpunt-duplicaat.test.ts` (nieuw) — AC-13, tabel met issues, comments, sluitredenen en doelen.
-- `test/rails/leerpunt-bijwerken-docs.test.ts` — AC-14 en AC-15.
+- `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (new) — AC-11, table per form, role and reason.
+- `test/rails/leerpunt-bijwerken-settings.test.ts` (new) — AC-12, with negative rows.
+- `test/scripts/leerpunt-duplicaat.test.ts` (new) — AC-13, table with issues, comments, close reasons and targets.
+- `test/rails/leerpunt-bijwerken-docs.test.ts` — AC-14 and AC-15.
 
-ADR 0109, risicowerk (rolhek): de tester schrijft vóór de bouw, rood op asserties:
+ADR 0109, risk work (role gate): the tester writes before the build, red on assertions:
 
-- `test/hooks/rolhek-leerpunt-bijwerken.test.ts` uitbreiden — AC-16 en AC-17, tabel per vorm, rol en reden.
-- `test/rails/leerpunt-bijwerken-settings.test.ts` uitbreiden — AC-19.
-- `test/rails/leerpunt-bijwerken-docs.test.ts` uitbreiden — AC-17 (skilltekst), AC-18 en AC-21.
-- `test/scripts/leerpunt-opgelost.test.ts` (nieuw) — AC-20, tabel met sluitredenen, auteurs, verwijzingen en PR-doelen.
+- Extend `test/hooks/rolhek-leerpunt-bijwerken.test.ts` — AC-16 and AC-17, table per form, role and reason.
+- Extend `test/rails/leerpunt-bijwerken-settings.test.ts` — AC-19.
+- Extend `test/rails/leerpunt-bijwerken-docs.test.ts` — AC-17 (skill text), AC-18 and AC-21.
+- `test/scripts/leerpunt-opgelost.test.ts` (new) — AC-20, table with close reasons, authors, references and PR targets.
 
-Handmatig na de merge: één proefleerpunt met een lege kop indienen en zien dat het label en de comment komen; daarna sluiten
-als achterhaald.
+Manually after the merge: file one trial lesson with an empty heading and see that the label and the comment come; then close it
+as obsolete.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — V1, V2 en V5 samen; openbare leerpunten zijn prima (eigenaar, 4 november 2026).
-- **OV-2** — Waar draait het bewijs? Opties: een job in `guard.yml` (`pull_request_target`), een job in `ci.yml`
-  (`pull_request`), een eigen workflow. Aanbeveling: een eigen workflow onder `pull_request` met `edited` en een eigen
-  concurrency-groep, het script van main en geen token voor de PR-code. Onder `pull_request_target` zou code uit de PR met de
-  rechten van de basis draaien; in `ci.yml` zou `edited` de hele CI herstarten (spec-reviews, 4 november 2026).
-- **OV-3** — Wie mag `achterhaald:` schrijven? Aanbeveling: alleen auteurs met schrijfrecht (OWNER, MEMBER, COLLABORATOR),
-  dus de eigenaar en de hoofdsessie via zijn token, met verwijzing naar het bestand of de PR die het leerpunt overbodig maakte;
-  de voorsortering toont deze sluitingen.
-- **OV-4** — Mag het rolhek de MCP-issuetool doorlaten? Aanbeveling: nee, ask blijven tot een eigen besluit met tabeltest.
-- **OV-5 ✅ besloten** — De issue-check erkent een sluiting met `opgelost: <verwijzing>` als bewijs, zoals AC-20: een gemergde
-  PR via REST getoetst, SHA en ADR op vorm (eigenaar, 24 november 2026).
-- **OV-6 ✅ besloten** — `AGENTS.md` (regel over externe diensten): "sluiten als duplicaat" wordt "sluiten" (AC-21; eigenaar,
-  24 november 2026).
+- **OV-1 ✅ decided** — V1, V2 and V5 together; public lessons are fine (owner, 4 November 2026).
+- **OV-2** — Where does the evidence run? Options: a job in `guard.yml` (`pull_request_target`), a job in `ci.yml`
+  (`pull_request`), an own workflow. Recommendation: an own workflow under `pull_request` with `edited` and an own
+  concurrency group, the script from main and no token for the PR code. Under `pull_request_target` code from the PR would run with the
+  permissions of the base; in `ci.yml` `edited` would restart the whole CI (spec reviews, 4 November 2026).
+- **OV-3** — Who may write `achterhaald:`? Recommendation: only authors with write access (OWNER, MEMBER, COLLABORATOR),
+  so the owner and the main session via its token, with a reference to the file or the PR that made the lesson redundant;
+  the pre-sorting shows these closings.
+- **OV-4** — May the role gate let the MCP issue tool through? Recommendation: no, stay ask until a separate decision with a table test.
+- **OV-5 ✅ decided** — The issue check accepts a closing with `opgelost: <verwijzing>` as evidence, as in AC-20: a merged
+  PR tested via REST, SHA and ADR on form (owner, 24 November 2026).
+- **OV-6 ✅ decided** — `AGENTS.md` (rule on external services): "sluiten als duplicaat" becomes "sluiten" (AC-21; owner,
+  24 November 2026).
