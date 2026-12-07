@@ -11,8 +11,8 @@ const empty = { huidig: '' };
 const currentField = 'huidig';
 
 // Spec accountbeheer-uitbreiding, accounts/AC-18 and AC-21 (ADR 0113): new recovery codes with the password; the server
-// requires an MFA session. The new codes live only in the state of this component and replace the form until
-// the user presses the button labelled "Ik heb ze bewaard".
+// requires an MFA session. The new codes live only in the state of this component and replace the form
+// until "Ik heb ze bewaard".
 export function BackupCodesSection() {
   const generate = useGenerateBackupCodes();
   const [codes, setCodes] = useState<readonly string[] | null>(null);

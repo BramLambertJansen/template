@@ -25,8 +25,7 @@ function ErrorExamples() {
   );
 }
 
-// Own section: CopyButton always renders an (empty) status, which does not belong in
-// the region "RouteError en NotFound".
+// Own section: CopyButton always renders an (empty) status, which does not belong in the region "RouteError en NotFound".
 function ErrorReferenceExamples() {
   return (
     <div className="flex flex-col gap-4">
