@@ -6,7 +6,7 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersTekst } from '../../scripts/kit/codeowners.mjs';
 import { NIEUW_ALTIJD_VRAGEN, nieuw, nieuwePaden, object, repo } from './padtabel-kit';
 
-// check-docs op het app-bestand (spec app-padtabel, Ontwerp "check-docs, nieuwe regels"): sleutel `docs:gates-app:<…>`, tekst
+// check-docs op het app-bestand (spec app-padtabel, Design "check-docs, new rules"): sleutel `docs:gates-app:<…>`, tekst
 // na `.claude/gates.app.json: `. Alleen een getrackt app-bestand telt; de spiegels (CODEOWNERS en de Edit-ask) en het
 // schrijfrecht draaien op het samengevoegde object.
 const APP = '.claude/gates.app.json';

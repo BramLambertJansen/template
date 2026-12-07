@@ -1,0 +1,6 @@
+{
+  "units": [
+    "| Stap | Skill | |---|---| | migratie, policy of grants | `migratie` | | API-route, contract, permissie of foutcode | `nieuw-route` | | nieuwe pagina of route in de frontend | `nieuw-scherm` | | nieuw component of variant | `nieuw-component` | | koppeling met een externe dienst | `nieuwe-koppeling` | | ontwerp, huisstijl of thema overnemen | `ontwerp-overnemen` |",
+    "Point 5 (\"Regels uit AGENTS.md: …\") becomes `5. Nooit pushen, mergen of rebasen; dat doet de hoofdsessie.`"
+  ]
+}

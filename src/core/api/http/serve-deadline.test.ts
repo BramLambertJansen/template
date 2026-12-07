@@ -2,7 +2,7 @@ import { request as httpRequest } from 'node:http';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { type RunningServer, type ServeOptions, startServer } from './serve.ts';
 
-// Eén stopdeadline (spec achtergrondtaken, deel C "Stoppen"; jobs/AC-46, AC-47): echte poort op 127.0.0.1, echte timers.
+// Eén stopdeadline (spec achtergrondtaken, part C "Stopping"; jobs/AC-46, AC-47): echte poort op 127.0.0.1, echte timers.
 // T is minstens 200 ms; de marge op de deadline is 100 ms.
 
 const T = 300;

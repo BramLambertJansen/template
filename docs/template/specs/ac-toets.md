@@ -1,142 +1,142 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: ac-toets
 ---
 
-# Elke nieuwe of gewijzigde AC noemt zijn testbestand
+# Every new or changed AC names its test file
 
-## Doel
+## Goal
 
-Een acceptatiecriterium dat in een PR nieuw is of verandert, noemt achter `Toets:` het testbestand dat het toetst; zonder
-dat veld is de ratchet rood, zodat een AC zonder test al bij de spec opvalt en niet pas bij `gebouwd` (leerpunt #793, #834).
+An acceptance criterion that is new or changes in a PR names, after `Toets:`, the test file that tests it; without
+that field the ratchet is red, so that an AC without a test stands out at the spec already and not only at `gebouwd` (lesson #793, #834).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen gebruikersrollen: een check in `pnpm ratchet` (lokaal, pre-push via `gate:fast`, CI). Wie een spec schrijft (architect
-in een app, hoofdsessie in de template) ziet de melding met spec, AC-id en de vorm die ontbreekt.
+No user roles: a check in `pnpm ratchet` (local, pre-push through `gate:fast`, CI). Whoever writes a spec (the architect
+in an app, the main session in the template) sees the message with the spec, the AC id and the form that is missing.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen route of permissie.
+n/a — no route or permission.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/leesbudget.mjs` — `basisVan`, `toen` en `zonderBasis`: vergelijken met `git merge-base origin/main HEAD`,
-  de werkmap als nieuwe stand; zonder basis lokaal en in CI rood (spec gate-basis).
-- `scripts/kit/ratchet.mjs` — registratie in `strikt`: nooit in `.kit/baseline.json`, ook niet met `--update`.
-- `scripts/kit/onderdrukkingen.mjs` — hernoemen herkennen met `git diff -M` tussen merge-base en werkmap.
-- `scripts/kit/check-docs.mjs` — `SPEC_BESTAND` (welke bestanden), de grens van een item zoals in `NIEUWE_AC`, `TESTBESTAND`
-  (wat een testpad is) en `VERVALLEN_AC` met `vervallenAcs` (wanneer een AC vervallen is); exporteren en hergebruiken,
-  geen derde parser.
-- `scripts/kit/ac-dekking.mjs` — `dekkingTegenBasis`: de gebouwde AC's in de werkmap en op de merge-base, de bomen en de
-  hernoemingen (AC-7, AC-8); `dekt` uit `rails/hooks/lib/ac-dekking.mjs` voor "het bestand noemt het id".
+- `scripts/kit/leesbudget.mjs` — `basisVan`, `toen` and `zonderBasis`: compare with `git merge-base origin/main HEAD`,
+  the worktree as the new state; without a base red locally and in CI (spec gate-basis).
+- `scripts/kit/ratchet.mjs` — registration in `strikt`: never in `.kit/baseline.json`, not even with `--update`.
+- `scripts/kit/onderdrukkingen.mjs` — recognise renames with `git diff -M` between the merge-base and the worktree.
+- `scripts/kit/check-docs.mjs` — `SPEC_BESTAND` (which files), the boundary of an item as in `NIEUWE_AC`, `TESTBESTAND`
+  (what a test path is) and `VERVALLEN_AC` with `vervallenAcs` (when an AC is withdrawn); export and reuse,
+  no third parser.
+- `scripts/kit/ac-dekking.mjs` — `dekkingTegenBasis`: the built ACs in the worktree and on the merge-base, the trees and the
+  renames (AC-7, AC-8); `dekt` from `rails/hooks/lib/ac-dekking.mjs` for "the file names the id".
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI; de melding volgt de vorm van de andere ratchetmeldingen (`✗ <check>: <sleutel>` en een regel uitleg).
+n/a — no UI; the message follows the form of the other ratchet messages (`✗ <check>: <sleutel>` and one line of explanation).
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Een AC-item is een regel `- **<ns>/AC-<n>** …` in kolom 0, met `<ns>` gelijk aan de bestandsnaam of de `namespace` van de
-spec, plus de vervolgregels tot een regel die met `-` of `#` begint of leeg is (zoals `NIEUWE_AC`). Alleen bestanden direct in
-`docs/specs/` of `docs/template/specs/` tellen (`SPEC_BESTAND`: niet `archief/`, niet `_template.md`, `_mini.md` of een ander
-`_`-bestand), en alleen getrackte bestanden zoals ze in de werkmap staan, ook als ze nog niet gecommit zijn; een niet-getrackt
-bestand telt pas na `git add`, zoals bij `check-docs`. Een `Toets:` telt als er een pad tussen backticks op volgt dat een
-testbestand is volgens `TESTBESTAND`, eindigt op een bestandsnaam met extensie en geen `<` bevat (een plaatshouder); een
-AC-item mag meer `Toets:`-velden hebben, één geldige volstaat. Vergelijken gebeurt op het hele item, id inbegrepen, na
-normaliseren: elke reeks witruimte (ook regeleinden en inspringing) wordt één spatie, en de merktekens `(vervallen)`,
-`(nieuw)` en `(voorbeeld)` vallen weg (besluit eigenaar 2026-11-19).
+An AC item is a line `- **<ns>/AC-<n>** …` in column 0, with `<ns>` equal to the file name or the `namespace` of the
+spec, plus the continuation lines up to a line that starts with `-` or `#` or is empty (as `NIEUWE_AC`). Only files directly in
+`docs/specs/` or `docs/template/specs/` count (`SPEC_BESTAND`: not `archief/`, not `_template.md`, `_mini.md` or another
+`_` file), and only tracked files as they are in the worktree, also when they are not committed yet; an untracked
+file counts only after `git add`, as with `check-docs`. A `Toets:` counts when it is followed by a path in backticks that is a
+test file according to `TESTBESTAND`, ends in a file name with an extension and holds no `<` (a placeholder); an
+AC item may have more `Toets:` fields, one valid one is enough. The comparison is on the whole item, id included, after
+normalising: every run of whitespace (also line ends and indentation) becomes one space, and the markers `(vervallen)`,
+`(nieuw)` and `(voorbeeld)` are dropped (owner decision 2026-11-19).
 
-- **ac-toets/AC-1** — Gegeven een spec met een AC-item dat op de merge-base ontbreekt en geen `Toets:` met een pad tussen
-  backticks dat een testbestand is, wanneer `pnpm ratchet` draait, dan is de uitslag rood met sleutel
-  `docs:ac-toets:<bestand>:<regel>:<AC-n>` en een melding die bestand, regel en de vereiste vorm noemt; met een geldig
-  testpad, ook met `(nieuw)` erachter, geen melding. Rood blijft het met alleen een plaatshouder (`<testbestand>`), een
-  commando (`pnpm test:unit`), een kale map (`test/`) of een pad dat geen testbestand is (`src/x.ts` (voorbeeld)).
-  Toets: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-2** — Gegeven een AC-item dat in hetzelfde bestand op de merge-base een gelijk genormaliseerd item heeft, dan
-  geen melding, ook zonder `Toets:`; dat geldt ook als alleen witruimte, regelafbreking of een merkteken `(vervallen)`,
-  `(nieuw)` of `(voorbeeld)` verschilt. Is de tekst verder anders, dan geldt AC-1.
-  Toets: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-3** — Gegeven een spec die op de merge-base niet bestaat, dan telt elk AC-item als nieuw; herkent git het
-  bestand als hernoemd (`git diff -M` tussen merge-base en werkmap), dan wordt vergeleken met het oude bestand en geldt AC-2
-  (besluit eigenaar 2026-11-19). Toets: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-4** — Geen melding voor een AC-item dat vervallen is zoals regel 6 van `check-docs` het telt (`VERVALLEN_AC`
-  met een geaccepteerd ADR in de ADR-map naast de specmap), voor een spec met `status: vervallen` en voor bestanden buiten
-  `SPEC_BESTAND`; een AC met `Vervallen door ADR 9999` (onbekend) zonder geldige `Toets:` is wel rood.
-  Toets: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-5** — Zonder basis (geen `origin/main` of een ondiepe checkout; de basis komt uit `vergelijkingsbasis`,
-  spec gate-basis) toetst de check niets en is hij lokaal en in CI rood met de strikte overtreding
-  `docs:ac-toets:geen-basis` en de tekst uit gate-basis; de ratchet heeft daarvoor geen "let op"-regel meer.
-  Toets: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-6** — De check staat in `strikt` van `scripts/kit/ratchet.mjs`: een overtreding is altijd rood en
-  `pnpm ratchet:update` neemt haar niet op in `.kit/baseline.json`. Toets: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-7** — Gegeven een eigen AC dat in de werkmap gebouwd is (het staat in `gebouwd` van de AC-dekking van
-  ADR 0104: een testbestand noemt `<ns>/AC-n`, ook bij status `voorstel`) en dat tegenover de merge-base nieuw of gewijzigd is zoals AC-2 en AC-3 het bepalen, of daar nog niet
-  gebouwd was, dan toetst de check elk `Toets:`-pad van dat item dat de vorm van AC-1 heeft en niet direct (na witruimte
-  met hooguit één regeleinde) door `(vervallen)` of `(voorbeeld)` gevolgd wordt: staat er `(nieuw)` achter, dan rood met
-  sleutel `docs:ac-toets:<bestand>:<AC-n>:nieuw:<pad>`; bestaat het pad niet in de werkmap (getrackt), dan rood met
-  `docs:ac-toets:<bestand>:<AC-n>:bestaat-niet:<pad>`; noemt dat bestand `<naam>/AC-n` of `<namespace>/AC-n` niet als heel
-  woord (`dekt`), dan rood met `docs:ac-toets:<bestand>:<AC-n>:noemt-niet:<pad>`. Elke melding noemt bestand, AC en pad.
-  Toets: `test/rails/ac-toets.test.ts`
-- **ac-toets/AC-8** — Geen melding van AC-7 voor een AC dat in de werkmap niet gebouwd is (`(nieuw)` mag dan blijven staan),
-  voor een AC dat op de merge-base al gebouwd was en waarvan het item gelijk genormaliseerd is (bestaande specs: geen
-  massawijziging), voor een vervallen AC (AC-4) en voor een spec met `status: vervallen`. Een AC-item zonder `Toets:`
-  valt onder AC-1, niet onder AC-7. Toets: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-1** — Given a spec with an AC item that is missing on the merge-base and has no `Toets:` with a path in
+  backticks that is a test file, when `pnpm ratchet` runs, then the result is red with key
+  `docs:ac-toets:<bestand>:<regel>:<AC-n>` and a message that names the file, the line and the required form; with a valid
+  test path, also with `(nieuw)` after it, no message. It stays red with only a placeholder (`<testbestand>`), a
+  command (`pnpm test:unit`), a bare directory (`test/`) or a path that is not a test file (`src/x.ts` (example)).
+  Test: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-2** — Given an AC item that has an equally normalised item in the same file on the merge-base, then
+  no message, also without `Toets:`; that also holds when only whitespace, line breaking or a marker `(vervallen)`,
+  `(nieuw)` or `(voorbeeld)` differs. If the text differs otherwise, AC-1 applies.
+  Test: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-3** — Given a spec that does not exist on the merge-base, then every AC item counts as new; if git recognises the
+  file as renamed (`git diff -M` between the merge-base and the worktree), then it is compared with the old file and AC-2 applies
+  (owner decision 2026-11-19). Test: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-4** — No message for an AC item that is withdrawn as rule 6 of `check-docs` counts it (`VERVALLEN_AC`
+  with an accepted ADR in the ADR directory next to the spec directory), for a spec with `status: vervallen` and for files outside
+  `SPEC_BESTAND`; an AC with `Vervallen door ADR 9999` (unknown) without a valid `Toets:` is red.
+  Test: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-5** — Without a base (no `origin/main` or a shallow checkout; the base comes from `vergelijkingsbasis`,
+  spec gate-basis) the check tests nothing and is red locally and in CI with the strict violation
+  `docs:ac-toets:geen-basis` and the text from gate-basis; the ratchet no longer has a "note" line for it.
+  Test: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-6** — The check is in `strikt` of `scripts/kit/ratchet.mjs`: a violation is always red and
+  `pnpm ratchet:update` does not take it into `.kit/baseline.json`. Test: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-7** — Given an own AC that is built in the worktree (it is in `gebouwd` of the AC coverage of
+  ADR 0104: a test file names `<ns>/AC-n`, also with status `voorstel`) and that is new or changed against the merge-base as AC-2 and AC-3 determine it, or was not yet
+  built there, then the check tests every `Toets:` path of that item that has the form of AC-1 and is not directly (after whitespace
+  with at most one line end) followed by `(vervallen)` or `(voorbeeld)`: if `(nieuw)` follows it, red with
+  key `docs:ac-toets:<bestand>:<AC-n>:nieuw:<pad>`; if the path does not exist in the worktree (tracked), red with
+  `docs:ac-toets:<bestand>:<AC-n>:bestaat-niet:<pad>`; if that file does not name `<naam>/AC-n` or `<namespace>/AC-n` as a whole
+  word (`dekt`), red with `docs:ac-toets:<bestand>:<AC-n>:noemt-niet:<pad>`. Every message names the file, the AC and the path.
+  Test: `test/rails/ac-toets.test.ts`
+- **ac-toets/AC-8** — No message of AC-7 for an AC that is not built in the worktree (`(nieuw)` may then stay),
+  for an AC that was already built on the merge-base and whose item is equally normalised (existing specs: no
+  mass change), for a withdrawn AC (AC-4) and for a spec with `status: vervallen`. An AC item without `Toets:`
+  falls under AC-1, not under AC-7. Test: `test/rails/ac-toets.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Bestaande gebouwde spec, AC ongewijzigd | geen melding (AC-2) | n.v.t. |
-| Bestaande AC krijgt alleen `(vervallen)` achter een pad | geen melding (AC-2) | n.v.t. |
-| AC wordt `Vervallen door ADR …` met geaccepteerd ADR | geen melding (AC-4) | n.v.t. |
-| Nieuwe AC in een gebouwde spec (zonder merkteken, ADR 0104) | nieuw: `Toets:` nodig (AC-1) | n.v.t. |
-| Een oude AC verliest alleen `(nog niet gebouwd)` | tekst gewijzigd (geen merkteken): `Toets:` nodig (AC-1) | n.v.t. |
-| `Toets:` zonder backticks, met een leeg pad of een plaatshouder | telt niet (AC-1) | n.v.t. |
-| Spec hernoemd zonder inhoudelijke wijziging | geen melding (AC-3) | n.v.t. |
-| Zelfde AC-id twee keer in een spec | elk item apart getoetst; de regel in de sleutel onderscheidt ze | n.v.t. |
-| Spec getrackt maar niet gecommit | de werkmap telt als nieuwe stand | n.v.t. |
-| Spec niet getrackt | telt pas na `git add` | n.v.t. |
-| Bouw-PR laat `(nieuw)` achter het pad staan | rood (AC-7) | n.v.t. |
-| Ander testbestand noemt het id, het `Toets:`-pad niet | rood (AC-7): het pad wijst naar de echte test | n.v.t. |
-| Spec in een besluit-PR, bouw in een volgende PR (app) | de bouw-PR maakt het AC gebouwd, dus AC-7 toetst het daar | n.v.t. |
-| Gebouwd AC met twee `Toets:`-paden (unit en e2e) | elk pad moet bestaan en het id noemen (AC-7), bewust strenger dan AC-1 | n.v.t. |
-| Nieuw gebouwd AC met een niet-bestaand pad zonder merkteken | AC-7 `bestaat-niet` (strikt) én regel 14 `dood-pad` (baseline) | n.v.t. |
-| Gebouwd AC, ongewijzigd, testbestand later hernoemd | geen melding van AC-7; regel 14 van `check-docs` (dood pad, baseline) | n.v.t. |
+| Existing built spec, AC unchanged | no message (AC-2) | n/a |
+| Existing AC only gets `(vervallen)` after a path | no message (AC-2) | n/a |
+| AC becomes `Vervallen door ADR …` with an accepted ADR | no message (AC-4) | n/a |
+| New AC in a built spec (without a marker, ADR 0104) | new: `Toets:` needed (AC-1) | n/a |
+| An old AC only loses `(nog niet gebouwd)` | text changed (not a marker): `Toets:` needed (AC-1) | n/a |
+| `Toets:` without backticks, with an empty path or a placeholder | does not count (AC-1) | n/a |
+| Spec renamed without a change in content | no message (AC-3) | n/a |
+| Same AC id twice in a spec | each item tested separately; the line in the key tells them apart | n/a |
+| Spec tracked but not committed | the worktree counts as the new state | n/a |
+| Spec not tracked | counts only after `git add` | n/a |
+| Build PR leaves `(nieuw)` after the path | red (AC-7) | n/a |
+| Another test file names the id, the `Toets:` path does not | red (AC-7): the path points to the real test | n/a |
+| Spec in a decision PR, build in a following PR (app) | the build PR makes the AC built, so AC-7 tests it there | n/a |
+| Built AC with two `Toets:` paths (unit and e2e) | each path must exist and name the id (AC-7), deliberately stricter than AC-1 | n/a |
+| Newly built AC with a non-existent path without a marker | AC-7 `bestaat-niet` (strict) and rule 14 `dood-pad` (baseline) | n/a |
+| Built AC, unchanged, test file renamed later | no message of AC-7; rule 14 of `check-docs` (dead path, baseline) | n/a |
 
-## Raakt ook
+## Also affects
 
-`scripts/kit/ac-toets.mjs`, `scripts/kit/ratchet.mjs` (strikt, meldingen en kopcommentaar),
-`scripts/kit/check-docs.mjs` (exports voor hergebruik), `scripts/kit/ac-dekking.mjs` (AC-7, AC-8),
-`scripts/kit/gates.mjs` (beschrijving van `pnpm ratchet`),
-`test/rails/ac-toets.test.ts`, `test/scripts/ratchet-modules-los.test.ts` (de nieuwe module, leerpunt #752),
-`docs/specs/_template.md`, `docs/specs/_mini.md` en `scripts/kit/templates/spec.md.tmpl` (de zin over wat de checks
-toetsen), skill `spec` stap 2 en 6, een changelogfragment. `check:migrations`, `check:secdef`, `test:db`/policies,
-`test/security/resources.ts` en permissietests: n.v.t. (geen database, route of permissie).
+`scripts/kit/ac-toets.mjs`, `scripts/kit/ratchet.mjs` (strict, messages and header comment),
+`scripts/kit/check-docs.mjs` (exports for reuse), `scripts/kit/ac-dekking.mjs` (AC-7, AC-8),
+`scripts/kit/gates.mjs` (description of `pnpm ratchet`),
+`test/rails/ac-toets.test.ts`, `test/scripts/ratchet-modules-los.test.ts` (the new module, lesson #752),
+`docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` (the sentence about what the checks
+test), skill `spec` steps 2 and 6, a changelog fragment. `check:migrations`, `check:secdef`, `test:db`/policies,
+`test/security/resources.ts` and permission tests: n/a (no database, route or permission).
 
-## Buiten scope
+## Out of scope
 
-Bestaande specs aanvullen met `Toets:` (besluit eigenaar 2026-11-19); een `Toets:`-pad van een AC dat op de merge-base al
-gebouwd was en ongewijzigd is (regel 14 van `check-docs` meldt een dood pad daar in de baseline).
+Adding `Toets:` to existing specs (owner decision 2026-11-19); a `Toets:` path of an AC that was already built on the
+merge-base and is unchanged (rule 14 of `check-docs` reports a dead path there in the baseline).
 
-## Testplan
+## Test plan
 
-`test/rails/ac-toets.test.ts`: per AC een tijdelijke git-repository met een `origin/main` (basis) en een werkmap (head),
-zoals `test/rails/leesbudget.test.ts` de krimpcontrole toetst; de pure vergelijking van AC-items daarnaast als unit-test.
-Per AC minstens één fout geval dat rood moet zijn (R-PRIN-04).
+`test/rails/ac-toets.test.ts`: per AC a temporary git repository with an `origin/main` (base) and a worktree (head),
+as `test/rails/leesbudget.test.ts` tests the shrink check; the pure comparison of AC items beside it as a unit test.
+Per AC at least one wrong case that must be red (R-PRIN-04).
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Alleen nieuwe of gewijzigde AC's, geen bestaande specs (eigenaar 2026-11-19).
-- **OV-2 ✅ besloten** — Hernoemen herkennen met `git diff -M` (eigenaar 2026-11-19).
-- **OV-3 ✅ besloten** — Merktekens `(vervallen)`, `(nieuw)`, `(voorbeeld)` tellen niet als wijziging (eigenaar 2026-11-19).
-- **OV-4 ✅ besloten** — De belofte in het spec-sjabloon wordt waargemaakt: een gebouwd AC heeft een bestaand `Toets:`-pad
-  zonder `(nieuw)` dat het id noemt, in het strikte kanaal (opdracht WP13, bevinding `toets-claim-not-enforced`, 2026-12-01).
+- **OV-1 ✅ decided** — Only new or changed ACs, no existing specs (owner 2026-11-19).
+- **OV-2 ✅ decided** — Recognise renames with `git diff -M` (owner 2026-11-19).
+- **OV-3 ✅ decided** — Markers `(vervallen)`, `(nieuw)`, `(voorbeeld)` do not count as a change (owner 2026-11-19).
+- **OV-4 ✅ decided** — The promise in the spec template is kept: a built AC has an existing `Toets:` path
+  without `(nieuw)` that names the id, in the strict channel (assignment WP13, finding `toets-claim-not-enforced`, 2026-12-01).

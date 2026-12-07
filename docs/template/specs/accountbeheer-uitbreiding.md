@@ -1,282 +1,289 @@
 ---
-status: goedgekeurd # door de agent onder mandaat van de eigenaar (2026-10-11), open vragen volgens de aanbeveling; bevestigd door de eigenaar (2026-11-23)
+status: approved # door de agent onder mandaat van de eigenaar (2026-10-11), open vragen volgens de aanbeveling; bevestigd door de eigenaar (2026-11-23)
 namespace: accounts
 ---
 
-# Accountbeheer, uitbreiding: blokkeren, uitnodiging intrekken, resetlink en herstelcodes
+# Account management, extension: blocking, revoking an invitation, reset link and recovery codes
 
-> Goedgekeurd door de agent onder mandaat van de eigenaar (2026-10-11). Elke open vraag is besloten volgens de aanbeveling
-> erbij; zie `docs/reviews/2026-10-11-keuzes-agent.md`. De eigenaar heeft dit bevestigd (2026-11-23).
+> Approved by the agent under the owner's mandate (2026-10-11). Every open question is decided according to the recommendation
+> with it; see `docs/reviews/2026-10-11-keuzes-agent.md`. The owner has confirmed this (2026-11-23).
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Leave out no heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-Een admin met MFA blokkeert en deblokkeert accounts, trekt een openstaande uitnodiging in en stuurt een resetlink; een gebruiker met TOTP
-heeft herstelcodes, zodat een verloren telefoon niet alleen via `pnpm admin:create` op te lossen is (roadmap stuk 3e). Bouwt op spec
-[accountbeheer](accountbeheer.md); de AC-nummers lopen daarom door vanaf AC-11.
+An admin with MFA blocks and unblocks accounts, revokes an open invitation and sends a reset link; a user with TOTP
+has recovery codes, so that a lost phone can be solved not only through `pnpm admin:create` (roadmap phase 1, part 3e). Builds on spec
+[accountbeheer](accountbeheer.md); the AC numbers therefore continue from AC-11.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Ziet | Mag |
+| Role | Sees | May |
 |---|---|---|
-| `user` | niets nieuws; met TOTP: sectie "Herstelcodes" op `/account` (spec [eigen-account](eigen-account.md)) | eigen herstelcodes maken en gebruiken |
-| `admin` (MFA) | in `/admin/accounts` per rij het menu "Acties"; status "Geblokkeerd" | blokkeren, deblokkeren, uitnodiging intrekken, resetlink sturen; eigen herstelcodes |
-| geblokkeerd account | `/login` met de gewone inlogfout "E-mailadres of wachtwoord klopt niet." (OV-5) | niets |
+| `user` | nothing new; with TOTP: section "Herstelcodes" on `/account` (spec [eigen-account](eigen-account.md)) | create and use own recovery codes |
+| `admin` (MFA) | in `/admin/accounts` per row the menu "Acties"; status "Geblokkeerd" | block, unblock, revoke an invitation, send a reset link; own recovery codes |
+| blocked account | `/login` with the ordinary login error "E-mailadres of wachtwoord klopt niet." (OV-5) | nothing |
 
-- Een admin kan zichzelf niet blokkeren; de laatste actieve, niet-geblokkeerde admin kan niet geblokkeerd of gedegradeerd worden (`LAST_ADMIN`, OV-7).
-- Blokkeren werkt direct: `authGateway.getSession` weigert elke sessie van een geblokkeerd account, ook een sessie die tijdens het blokkeren ontstond.
+- An admin cannot block himself; the last active, unblocked admin cannot be blocked or demoted (`LAST_ADMIN`, OV-7).
+- Blocking works immediately: `authGateway.getSession` refuses every session of a blocked account, also a session that came into being during the blocking.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-Volgens de aanbeveling bij OV-1 (één nieuwe migratie; beschermde-padwijzigingen onder "Raakt ook"):
+According to the recommendation of OV-1 (one new migration; protected-path changes under "Also affects"):
 
-- **`better_auth."user".blocked_at timestamptz null`** via Better Auth `user.additionalFields` (`input: false`, kolomnaam `blocked_at`),
-  door `auth generate` in de migratie. Better Auth leest het veld mee bij elke sessie-opvraging; schrijven doet alleen de functie hieronder.
-- **Grants aan `app_definer`** (allowlist in `db/tests/invarianten.sql` erbij): `select (blocked_at)` en `update (blocked_at)` op `better_auth."user"`.
-  Geen grant op `better_auth.session`: sessies intrekken loopt via Better Auth (ADR 0043 sluit sessies voor `app_definer` uit).
-- **`app.set_account_blocked(p_user_id text, p_blocked boolean) returns void`** — `security definer`, eigenaar `app_definer`, `search_path = ''`,
-  execute aan `app_authenticated`, klasse `client` in de functiecatalogus. Eist `app.is_mfa_admin()` (anders 42501), weigert `p_user_id =
-  app.current_user_id()` (`OWN_ACCOUNT`) en een account zonder credential (`ACCOUNT_INVITED`), neemt de advisory lock van de laatste-admin-regel,
-  faalt met `LAST_ADMIN` als er geen actieve, niet-geblokkeerde admin overblijft, en zet `blocked_at`.
-- **`app.user_roles_keep_one_admin()`** (nieuwe migratie, `create or replace`): telt alleen admins met een credential-account en `blocked_at is null`
-  (nu telt een uitgenodigde admin mee, die niet kan inloggen; OV-7).
-- **`app.accounts`** (`create or replace view`): status `blocked` als `blocked_at` gezet is, vóór `active`/`invited`.
-- **Herstelcodes**: kolom `backupCodes` bestaat al (tabel `twoFactor`, plugin two-factor); 10 codes, versleuteld opgeslagen (standaard van de plugin).
+- **`better_auth."user".blocked_at timestamptz null`** via Better Auth `user.additionalFields` (`input: false`, column name `blocked_at`),
+  by `auth generate` in the migration. Better Auth reads the field along with every session lookup; only the function below writes it.
+- **Grants to `app_definer`** (allowlist in `db/tests/invarianten.sql` added): `select (blocked_at)` and `update (blocked_at)` on `better_auth."user"`.
+  No grant on `better_auth.session`: revoking sessions goes through Better Auth (ADR 0043 excludes sessions for `app_definer`).
+- **`app.set_account_blocked(p_user_id text, p_blocked boolean) returns void`** — `security definer`, owner `app_definer`, `search_path = ''`,
+  execute to `app_authenticated`, class `client` in the function catalogue. Requires `app.is_mfa_admin()` (otherwise 42501), refuses `p_user_id =
+  app.current_user_id()` (`OWN_ACCOUNT`) and an account without a credential (`ACCOUNT_INVITED`), takes the advisory lock of the last-admin rule,
+  fails with `LAST_ADMIN` when no active, unblocked admin remains, and sets `blocked_at`.
+- **`app.user_roles_keep_one_admin()`** (new migration, `create or replace`): counts only admins with a credential account and `blocked_at is null`
+  (now an invited admin counts, who cannot log in; OV-7).
+- **`app.accounts`** (`create or replace view`): status `blocked` when `blocked_at` is set, before `active`/`invited`.
+- **Recovery codes**: column `backupCodes` already exists (table `twoFactor`, plugin two-factor); 10 codes, stored encrypted (the plugin's default).
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 | POST | `/api/accounts/:id/block` → `null` | `accounts:manage` | `NOT_FOUND`, `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `LAST_ADMIN`, `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/accounts/:id/unblock` → `null` | `accounts:manage` | `NOT_FOUND`, `FORBIDDEN`, `MFA_REQUIRED` |
 | DELETE | `/api/accounts/:id/invitation` → `null` | `accounts:invite` | `NOT_FOUND`, `ALREADY_ACTIVE`, `FORBIDDEN`, `MFA_REQUIRED` |
-| POST | `/api/accounts/:id/reset-link` → `null` | `accounts:manage`, `rateLimit: 'duur'` (verstuurt mail) | `NOT_FOUND`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `ACCOUNT_DEACTIVATED`, `VALIDATION`, `RATE_LIMITED`, `FORBIDDEN`, `MFA_REQUIRED` |
-| POST | `/api/auth/two-factor/generate-backup-codes` `{ password }` (Better Auth) | ingelogd met TOTP, sessie `mfa` | `WRONG_PASSWORD`, `MFA_REQUIRED`, `RATE_LIMITED` |
-| POST | `/api/auth/two-factor/verify-backup-code` `{ code }` (Better Auth) | half ingelogd (geen sessie) | `INVALID_BACKUP_CODE`, `VALIDATION`, `RATE_LIMITED`; van de plugin ook `INVALID_TWO_FACTOR_COOKIE`, `TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE`, `ACCOUNT_TEMPORARILY_LOCKED`, `CONFLICT`; van ADR 0052 `ACCOUNT_DEACTIVATED`, `UNAUTHENTICATED` (web: zie Herstelcodes) |
-| POST | `/api/auth/sign-in/email`, `/two-factor/verify-totp`, `/two-factor/verify-backup-code` (bestaand en nieuw) | — | erbij: `ACCOUNT_BLOCKED` (server; web toont bij inloggen `INVALID_CREDENTIALS`, bij een herstelcode `INVALID_BACKUP_CODE`) |
+| POST | `/api/accounts/:id/reset-link` → `null` | `accounts:manage`, `rateLimit: 'duur'` (sends mail) | `NOT_FOUND`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `ACCOUNT_DEACTIVATED`, `VALIDATION`, `RATE_LIMITED`, `FORBIDDEN`, `MFA_REQUIRED` |
+| POST | `/api/auth/two-factor/generate-backup-codes` `{ password }` (Better Auth) | logged in with TOTP, session `mfa` | `WRONG_PASSWORD`, `MFA_REQUIRED`, `RATE_LIMITED` |
+| POST | `/api/auth/two-factor/verify-backup-code` `{ code }` (Better Auth) | half logged in (no session) | `INVALID_BACKUP_CODE`, `VALIDATION`, `RATE_LIMITED`; from the plugin also `INVALID_TWO_FACTOR_COOKIE`, `TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE`, `ACCOUNT_TEMPORARILY_LOCKED`, `CONFLICT`; from ADR 0052 `ACCOUNT_DEACTIVATED`, `UNAUTHENTICATED` (web: see Recovery codes) |
+| POST | `/api/auth/sign-in/email`, `/two-factor/verify-totp`, `/two-factor/verify-backup-code` (existing and new) | — | added: `ACCOUNT_BLOCKED` (server; at login the web shows `INVALID_CREDENTIALS`, for a recovery code `INVALID_BACKUP_CODE`) |
 
-- **Blokkeren zonder admin-plugin** (ADR 0043 verwierp die; OV-1): (1) `app.set_account_blocked` in de transactie van de route; (2) daarna
-  `ctx.services.sessions.revokeAll` (`internalAdapter.deleteUserSessions`), opruimen; (3) de garantie: `authGateway.getSession` ziet
-  `user.blockedAt` (additional field, komt mee met de sessie, geen extra query), verwijdert de sessie en geeft geen sessie, zoals bij de absolute
-  7 dagen. Een login tussen (1) en (2) is zo ook dood. `databaseHooks.session.create.before` weigert nieuwe sessies (inloggen, TOTP, herstelcode,
-  uitnodiging, dev-login) met `new APIError('FORBIDDEN', { code: 'ACCOUNT_BLOCKED' })`; een gewone `Error` in een database-hook wordt een 500.
-- **Uitnodiging intrekken** via `ctx.services.invitations.revoke`, in één transactie op de pool van `auth_service` (`src/core/api/auth`, dezelfde
-  uitzondering als Better Auth zelf): eerst open `reset-password:*`-tokens weg, dan `select … for update` op de user-rij (dezelfde
-  slotvolgorde als accepteren; omgekeerd gaf een deadlock via een tweede poolverbinding die Postgres niet ziet), credential aanwezig →
-  `ALREADY_ACTIVE`, anders de user verwijderen (cascade op `user_roles`). Gelijktijdig accepteren: credential eerst → `ALREADY_ACTIVE`;
-  intrekken eerst → `INVITATION_INVALID` (token weg, `USER_NOT_FOUND`, of de nieuwe `databaseHooks.account.create.before`, alleen bij
-  `providerId = 'credential'`, leest de user met `select 1 from better_auth."user" where id = $1 for key share` op de pool van `auth_service`:
-  die read wacht op een open intrekking en vindt de user daarna niet → `APIError` `BAD_REQUEST` `INVALID_TOKEN`, ook als het intrekken tijdens
-  het hashen begon). Alleen een intrekking die tussen het einde van die read en de insert lockt én commit, geeft nog een 23503 (500); aanvaard.
-  Bouw: de pool zit in de closure van `createAuth`; `createAuth` hangt `revokeInvitation` aan `Auth`, zoals `claimOnce`
-  (`src/core/api/auth/auth.ts`); `invitations.ts` en `src/api/services.ts` roepen die aan. De hook-read bouwt `createAuthOptions` uit zijn
-  `database`-parameter in de database-hooks, zoals `createClaimOnce(database)`. Dezelfde pool, geen tweede.
-  `:id` via `accountIdInput` (contract, min 1, max `MAX_ID_LENGTH`), gevalideerd door `defineRoute` vóór de handler; ongeldig → `VALIDATION`.
-  Volgorde in de route, zoals `reinviteRoute`: eerst de auditregel `core.account.revoke` in de route-transactie, dan de service. Faalt de
-  route-commit na de service, dan is het account weg zonder auditregel (bekend gat, zoals bij uitnodigen; ADR 0051, R-DB-15).
-- **Resetlink** via `ctx.services.invitations.sendResetLink`: oude `reset-password:*`-tokens weg (zoals `reinviteUser`), dan
-  `auth.api.requestPasswordReset` server-side (`/request-password-reset` blijft dicht, ADR 0043). Better Auth maakt de rij met 7 dagen en wacht op
-  `sendResetPassword` vóór het antwoord; de TTL zet daarom `sendResetPassword` zelf, vóór de mail. `sendResetPassword` leest op de pool van
-  `auth_service` (de `database`-parameter van `createAuthOptions`, zoals `createInviteeGuard`) of er een credential-account is
-  (`select 1 from better_auth.account where "userId" = $1 and "providerId" = 'credential'`). Zo ja: `update better_auth.verification set
-  "expiresAt" = least("expiresAt", now() + RESET_LINK_TTL_SECONDS) where identifier = 'reset-password:' || token`; geeft dat geen rij, dan geen
-  mail en een fout (fail-closed); daarna de resetmail naar `/uitnodiging?token=…&soort=reset`. Zo nee: de uitnodiging (7 dagen) zoals nu.
-  Resetmail in core naast de mails van e-mailwijziging (`src/core/api/mail/`, via `createMailing` met `appName`); zonder `sendMail` geeft de tak
-  met credential een fout, geen terugval op de uitnodiging. Bij gebruik trekt `revokeSessionsOnPasswordReset` de sessies in, en een after-hook op
-  `/reset-password` voor een account dat al een credential had, hoogt `session_version` op met een update op de pool van `auth_service`
-  (zoals intrekken; Better Auth-rijen vallen onder `src/core/api/auth`, R-LAYER-05; geen migratie) (eigenaar, 26 november 2026), zodat een inlogpoging die met het oude wachtwoord begon (snapshot van ADR 0052) vervalt. Een reset wijzigt alleen het
-  wachtwoord: TOTP en herstelcodes blijven, inloggen vraagt daarna nog steeds de tweede stap.
-  Volgorde in de route zoals `reinviteRoute`: status uit `app.accounts`, auditregel `core.account.reset_link` in de route-transactie, dan
-  `services.invitations.sendResetLink(id)`: tokens weg vóór de commit; daarna `app.enqueue_mail('core.password_reset', id)` en de worker maakt de link en verstuurt (mail-outbox, deel D). `:id` via `accountIdInput`.
-- **RLS-vangnet:** intrekken en resetlink draaien als `auth_service`, buiten RLS. De route leest eerst in zijn transactie de rij uit `app.accounts`
-  (alleen voor een admin met MFA): geen rij → `NOT_FOUND`. Intrekken: `invited` → de service (die met `for update` opnieuw op credential
-  toetst); `active`, `blocked`, `deactivated` → `ALREADY_ACTIVE`. Resetlink: `invited` → `ACCOUNT_INVITED`, `blocked` → `ACCOUNT_BLOCKED`,
-  `active` → de service; `deactivated` → `ACCOUNT_DEACTIVATED` (eigenaar, 26 november 2026: eerst activeren, dan de link).
-- **Herstelcodes**: `/two-factor/verify-backup-code` en `/two-factor/generate-backup-codes` uit `disabledPaths`; `/view-backup-codes` blijft dicht.
-  `/two-factor/enable` geeft al 10 codes terug: het inschrijfscherm toont ze. Hooks (test per regel): before `generate-backup-codes`: een eigen
-  regel, niet via `MFA_PATHS` (die eist `revokeOtherSessions`): sessie aanwezig en met TOTP niet `mfa` → `MFA_REQUIRED` (Better Auth eist alleen
-  sessie en wachtwoord); before `verify-backup-code`: een volledige sessie (dan telt de plugin geen pogingen), of `disableSession` of
-  `trustDevice` aanwezig en niet `false` → `VALIDATION` (anders dan `/verify-totp`, dat `TRUST_DEVICE_DISABLED` houdt); after: `mfa`, zoals
-  `/verify-totp`. Besluit: [ADR 0113](../adr/0113-herstelcodes-voor-totp.md).
-  Inloggen met een herstelcode is een login zoals `/verify-totp`: de loginregels van ADR 0052 (`src/core/api/auth/account-lifecycle.ts`:
-  `prepareChallenge` met de snapshot van `session_version` uit `/sign-in/email`, `completeLogin` met `last_login_at`) gelden ook voor
+- **Blocking without the admin plugin** (ADR 0043 rejected it; OV-1): (1) `app.set_account_blocked` in the transaction of the route; (2) then
+  `ctx.services.sessions.revokeAll` (`internalAdapter.deleteUserSessions`), cleaning up; (3) the guarantee: `authGateway.getSession` sees
+  `user.blockedAt` (additional field, comes along with the session, no extra query), deletes the session and returns no session, as with the absolute
+  7 days. A login between (1) and (2) is dead this way too. `databaseHooks.session.create.before` refuses new sessions (login, TOTP, recovery code,
+  invitation, dev login) with `new APIError('FORBIDDEN', { code: 'ACCOUNT_BLOCKED' })`; an ordinary `Error` in a database hook becomes a 500.
+- **Revoking an invitation** through `ctx.services.invitations.revoke`, in one transaction on the pool of `auth_service` (`src/core/api/auth`, the same
+  exception as Better Auth itself): first open `reset-password:*` tokens gone, then `select … for update` on the user row (the same
+  lock order as accepting; the reverse gave a deadlock through a second pool connection that Postgres does not see), credential present →
+  `ALREADY_ACTIVE`, otherwise delete the user (cascade on `user_roles`). Accepting at the same time: credential first → `ALREADY_ACTIVE`;
+  revoking first → `INVITATION_INVALID` (token gone, `USER_NOT_FOUND`, or the new `databaseHooks.account.create.before`, only for
+  `providerId = 'credential'`, reads the user with `select 1 from better_auth."user" where id = $1 for key share` on the pool of `auth_service`:
+  that read waits for an open revocation and then does not find the user → `APIError` `BAD_REQUEST` `INVALID_TOKEN`, also when the revoking began
+  during the hashing). Only a revocation that locks and commits between the end of that read and the insert still gives a 23503 (500); accepted.
+  Build: the pool is in the closure of `createAuth`; `createAuth` hangs `revokeInvitation` on `Auth`, like `claimOnce`
+  (`src/core/api/auth/auth.ts`); `invitations.ts` and `src/api/services.ts` call it. The hook read builds `createAuthOptions` from its
+  `database` parameter in the database hooks, like `createClaimOnce(database)`. The same pool, not a second one.
+  `:id` via `accountIdInput` (contract, min 1, max `MAX_ID_LENGTH`), validated by `defineRoute` before the handler; invalid → `VALIDATION`.
+  Order in the route, like `reinviteRoute`: first the audit row `core.account.revoke` in the route transaction, then the service. If the
+  route commit fails after the service, the account is gone without an audit row (known gap, as with inviting; ADR 0051, R-DB-15).
+- **Reset link** through `ctx.services.invitations.sendResetLink`: old `reset-password:*` tokens gone (like `reinviteUser`), then
+  `auth.api.requestPasswordReset` server-side (`/request-password-reset` stays closed, ADR 0043). Better Auth creates the row with 7 days and waits for
+  `sendResetPassword` before the answer; so `sendResetPassword` itself sets the TTL, before the mail. `sendResetPassword` reads on the pool of
+  `auth_service` (the `database` parameter of `createAuthOptions`, like `createInviteeGuard`) whether there is a credential account
+  (`select 1 from better_auth.account where "userId" = $1 and "providerId" = 'credential'`). If so: `update better_auth.verification set
+  "expiresAt" = least("expiresAt", now() + RESET_LINK_TTL_SECONDS) where identifier = 'reset-password:' || token`; if that gives no row, then no
+  mail and an error (fail-closed); then the reset mail to `/uitnodiging?token=…&soort=reset`. If not: the invitation (7 days) as now.
+  Reset mail in core next to the mails of the email change (`src/core/api/mail/`, through `createMailing` with `appName`); without `sendMail` the branch
+  with a credential gives an error, no fallback to the invitation. On use `revokeSessionsOnPasswordReset` revokes the sessions, and an after hook on
+  `/reset-password` for an account that already had a credential raises `session_version` with an update on the pool of `auth_service`
+  (like revoking; Better Auth rows fall under `src/core/api/auth`, R-LAYER-05; no migration) (owner, 26 November 2026), so that a login attempt that began with the old password (snapshot of ADR 0052) lapses. A reset changes only the
+  password: TOTP and recovery codes stay, and logging in still asks for the second step afterwards.
+  Order in the route like `reinviteRoute`: status from `app.accounts`, audit row `core.account.reset_link` in the route transaction, then
+  `services.invitations.sendResetLink(id)`: tokens gone before the commit; then `app.enqueue_mail('core.password_reset', id)` and the worker creates the link and sends it (mail-outbox, part D). `:id` via `accountIdInput`.
+- **RLS safety net:** revoking and reset link run as `auth_service`, outside RLS. The route first reads in its transaction the row from `app.accounts`
+  (only for an admin with MFA): no row → `NOT_FOUND`. Revoking: `invited` → the service (which tests again for a credential with `for update`);
+  `active`, `blocked`, `deactivated` → `ALREADY_ACTIVE`. Reset link: `invited` → `ACCOUNT_INVITED`, `blocked` → `ACCOUNT_BLOCKED`,
+  `active` → the service; `deactivated` → `ACCOUNT_DEACTIVATED` (owner, 26 November 2026: activate first, then the link).
+- **Recovery codes**: `/two-factor/verify-backup-code` and `/two-factor/generate-backup-codes` out of `disabledPaths`; `/view-backup-codes` stays closed.
+  `/two-factor/enable` already returns 10 codes: the enrolment screen shows them. Hooks (a test per rule): before `generate-backup-codes`: an own
+  rule, not through `MFA_PATHS` (which requires `revokeOtherSessions`): session present and with TOTP not `mfa` → `MFA_REQUIRED` (Better Auth only requires
+  a session and a password); before `verify-backup-code`: a full session (then the plugin counts no attempts), or `disableSession` or
+  `trustDevice` present and not `false` → `VALIDATION` (unlike `/verify-totp`, which keeps `TRUST_DEVICE_DISABLED`); after: `mfa`, like
+  `/verify-totp`. Decision: [ADR 0113](../adr/0113-herstelcodes-voor-totp.md).
+  Logging in with a recovery code is a login like `/verify-totp`: the login rules of ADR 0052 (`src/core/api/auth/account-lifecycle.ts`:
+  `prepareChallenge` with the snapshot of `session_version` from `/sign-in/email`, `completeLogin` with `last_login_at`) also apply to
   `/two-factor/verify-backup-code`.
-  Eenmalig ook bij twee gelijktijdige verzoeken: de blijvende eenmaligheid komt van de plugin (compare-and-swap op `backupCodes`); een claim
-  beslist alleen de race. De claim (`backup-code:` plus sha256 van gebruiker en code, alleen als de code de vorm `^[A-Za-z0-9]{5}-[A-Za-z0-9]{5}$`
-  heeft, anders geen claim en weigert de plugin) loopt na de controles op sessie, `trustDevice` en `disableSession`, alleen bij een HTTP-verzoek
-  met een geldige challenge (zoals `attemptUserId` in `totp-claim.ts`), met TTL `TOTP_REUSE_BLOCK_SECONDS`, ook bij een foute code. Een geclaimde
-  code geeft `INVALID_BACKUP_CODE`, hetzelfde antwoord als een foute. Faalt het verzoek na de claim zonder dat de plugin de code verbruikt
-  (bijvoorbeeld de poginglimiet), dan is die geldige code tot het einde van de TTL onbruikbaar (aanvaard).
-  Web: `enableTotp` geeft `{ totpURI, backupCodes }`; de codes staan alleen in de state van het component (geen opslag) tot na de eerste juiste
-  TOTP-code; dan het scherm "Herstelcodes"; "Ik heb ze bewaard" roept de bestaande afronding aan (doorgaan naar de app). `GET /api/me`
-  krijgt het veld `twoFactor` (boolean, uit `twoFactorEnabled` van de sessiegebruiker); de sectie "Herstelcodes" op `/account` staat er
-  alleen bij `twoFactor: true`, ongeacht de rol (eigenaar, 26 november 2026). Op `/account`
-  vervangt de lijst na "Nieuwe herstelcodes maken" het formulier in de sectie; na "Ik heb ze bewaard" komt het formulier terug. `authErrorCode`
-  stap `verifyBackupCode`, zoals `verifyTotp`: `INVALID_TWO_FACTOR_COOKIE` → `UNAUTHENTICATED` (terug naar inloggen), elke andere fout →
-  `INVALID_BACKUP_CODE`; stap `generateBackupCodes`: `INVALID_PASSWORD` → `WRONG_PASSWORD`, `MFA_REQUIRED` blijft.
+  Single-use also with two simultaneous requests: the lasting single use comes from the plugin (compare-and-swap on `backupCodes`); a claim
+  only decides the race. The claim (`backup-code:` plus sha256 of user and code, only when the code has the form `^[A-Za-z0-9]{5}-[A-Za-z0-9]{5}$`,
+  otherwise no claim and the plugin refuses) runs after the checks on the session, `trustDevice` and `disableSession`, only for an HTTP request
+  with a valid challenge (like `attemptUserId` in `totp-claim.ts`), with TTL `TOTP_REUSE_BLOCK_SECONDS`, also for a wrong code. A claimed
+  code gives `INVALID_BACKUP_CODE`, the same answer as a wrong one. If the request fails after the claim without the plugin using up the code
+  (for example the attempt limit), that valid code is unusable until the end of the TTL (accepted).
+  Web: `enableTotp` returns `{ totpURI, backupCodes }`; the codes are only in the state of the component (no storage) until after the first correct
+  TOTP code; then the screen "Herstelcodes"; "Ik heb ze bewaard" calls the existing completion (continue to the app). `GET /api/me`
+  gets the field `twoFactor` (boolean, from `twoFactorEnabled` of the session user); the section "Herstelcodes" on `/account` is shown
+  only with `twoFactor: true`, whatever the role (owner, 26 November 2026). On `/account`
+  the list after "Nieuwe herstelcodes maken" replaces the form in the section; after "Ik heb ze bewaard" the form comes back. `authErrorCode`
+  step `verifyBackupCode`, like `verifyTotp`: `INVALID_TWO_FACTOR_COOKIE` → `UNAUTHENTICATED` (back to login), every other error →
+  `INVALID_BACKUP_CODE`; step `generateBackupCodes`: `INVALID_PASSWORD` → `WRONG_PASSWORD`, `MFA_REQUIRED` stays.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst; alleen Better Auth binnen de eigen API.
+n/a — no external service; only Better Auth within the own API.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-n.v.t. — gebouwd vóór deze kop in het sjabloon; de vorm volgt `docs/gouden-pad.md` (accountbeheer).
+n/a — built before this heading was in the template; the shape follows `docs/gouden-pad.md` (accountbeheer).
 
-## Hergebruik en UX
+## Reuse and UX
 
-- **Bestaande componenten:** `Table`, `DropdownMenu` (menu "Acties" per rij), `ConfirmDialog` (blokkeren, uitnodiging intrekken, resetlink),
-  `Notice`, `Form`/`FormField`, `Input`, `Button`, `Section`, `CenteredCard`; het resetscherm is de uitnodigingspagina zelf: `/uitnodiging?token=…&soort=reset` (eigenaar, 26 november 2026: geen nieuwe
-  publieke route, R-EXC-03 blijft ongewijzigd). Het search-schema van `/uitnodiging` krijgt `soort: 'uitnodiging' | 'reset'` (standaard
-  `uitnodiging`); titel, foutcode en melding na gelukt volgen `soort`, ook bij een ontbrekend token. Een token van de ene soort werkt technisch op
-  het andere scherm (hetzelfde Better Auth-token); alleen tekst en foutcode verschillen.
-- **Staten per scherm:** acties: dialoog open, bezig (`busy`, sluiten geblokkeerd), gelukt (dialoog dicht, `Notice` boven de tabel), fout (`Notice` in de dialoog).
-  Herstelcodes: tonen eenmalig na maken; bezig; fout per veld. Herstelcode bij inloggen: zoals het TOTP-scherm. Laden/leeg: ongewijzigd. Verouderd: n.v.t.
-- **Alle zichtbare tekst letterlijk:**
+- **Existing components:** `Table`, `DropdownMenu` (menu "Acties" per row), `ConfirmDialog` (block, revoke an invitation, reset link),
+  `Notice`, `Form`/`FormField`, `Input`, `Button`, `Section`, `CenteredCard`; the reset screen is the invitation page itself: `/uitnodiging?token=…&soort=reset` (owner, 26 November 2026: no new
+  public route, R-EXC-03 stays unchanged). The search schema of `/uitnodiging` gets `soort: 'uitnodiging' | 'reset'` (default
+  `uitnodiging`); title, error code and message after success follow `soort`, also with a missing token. A token of the one kind technically works on
+  the other screen (the same Better Auth token); only the text and the error code differ.
+- **States per screen:** actions: dialog open, busy (`busy`, closing blocked), success (dialog closed, `Notice` above the table), error (`Notice` in the dialog).
+  Recovery codes: shown once after creating; busy; error per field. Recovery code at login: like the TOTP screen. Loading/empty: unchanged. Stale: n/a.
+- **All visible text verbatim:**
 
-| Plek | Tekst |
+| Place | Text |
 |---|---|
-| Accounts | status "Geblokkeerd"; menuknop per rij met toegankelijke naam "Acties voor {naam}"; items: actief "Resetlink sturen", "Blokkeren", "Deactiveren" (in die volgorde); geblokkeerd "Deblokkeren"; uitgenodigd "Opnieuw uitnodigen", "Uitnodiging intrekken" (eigen rij: geen "Blokkeren" en geen "Resetlink sturen"; eigen wachtwoord via `/account`; de API staat een resetlink voor het eigen account wel toe, eigenaar 26 november 2026) |
-| Blokkeren (ConfirmDialog) | titel "{naam} blokkeren?"; tekst "{naam} wordt direct overal uitgelogd en kan niet meer inloggen tot je het account deblokkeert."; knoppen "Blokkeren", "Annuleren"; gelukt "{naam} is geblokkeerd." |
-| Deblokkeren (direct, geen dialoog) | gelukt "{naam} is gedeblokkeerd." |
-| Uitnodiging intrekken (ConfirmDialog) | titel "Uitnodiging intrekken?"; tekst "De link aan {email} werkt niet meer en het account verdwijnt uit de lijst."; knoppen "Intrekken", "Annuleren"; gelukt "De uitnodiging aan {email} is ingetrokken."; fout `ALREADY_ACTIVE` in de dialoog "Dit account is inmiddels actief; de uitnodiging is al gebruikt." (eigen tekst, `copy.accounts.revokeDialog`; de algemene tekst blijft voor opnieuw uitnodigen) |
-| Resetlink (ConfirmDialog, niet rood) | titel "Resetlink sturen?"; tekst "{naam} krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan."; knoppen "Link sturen", "Annuleren"; gelukt "Resetlink voor {email} staat klaar om te versturen." (mail-outbox/OV-16); fout `ACCOUNT_DEACTIVATED` in de dialoog "Dit account is gedeactiveerd. Activeer het eerst." (eigen tekst, de algemene blijft de inlogfout) |
-| Resetmail | onderwerp "Nieuw wachtwoord instellen voor {appnaam}"; tekst "Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen. De link is 1 uur geldig."; knop "Wachtwoord instellen" |
-| `/uitnodiging?soort=reset` | titel "Nieuw wachtwoord instellen"; velden en knop zoals `/uitnodiging`; na gelukt naar `/login?gewijzigd=true`, en `/login` toont dan in de bestaande `Notice` "Je wachtwoord is gewijzigd. Log in om verder te gaan." |
-| Herstelcodes tonen (na inschrijven of opnieuw maken) | kop "Herstelcodes"; uitleg "Bewaar deze codes op een veilige plek. Elke code werkt één keer, als je je authenticator-app niet bij de hand hebt. Je ziet ze maar één keer."; knop "Ik heb ze bewaard" |
-| Herstelcodes op `/account` | sectiekop "Herstelcodes"; uitleg "Nieuwe codes maken maakt de oude ongeldig."; veld "Wachtwoord"; knop "Nieuwe herstelcodes maken" |
-| TOTP-scherm | link "Gebruik een herstelcode"; titel "Herstelcode"; uitleg "Voer een van je herstelcodes in."; veld "Herstelcode"; knop "Bevestigen"; terug "Gebruik je authenticator-app" |
-| Foutteksten | `OWN_ACCOUNT` "Dit kan niet bij je eigen account."; `ACCOUNT_INVITED` "Dit account is nog niet actief. Nodig opnieuw uit of trek de uitnodiging in."; `ACCOUNT_BLOCKED` (alleen in de beheerlijst) "Dit account is geblokkeerd. Deblokkeer het eerst."; `RESET_LINK_INVALID` "Deze link is verlopen of al gebruikt. Vraag een beheerder om een nieuwe."; `INVALID_BACKUP_CODE` "Deze herstelcode klopt niet of is al gebruikt."; `WRONG_PASSWORD` uit spec eigen-account |
+| Accounts | status "Geblokkeerd"; menu button per row with accessible name "Acties voor {naam}"; items: active "Resetlink sturen", "Blokkeren", "Deactiveren" (in that order); blocked "Deblokkeren"; invited "Opnieuw uitnodigen", "Uitnodiging intrekken" (own row: no "Blokkeren" and no "Resetlink sturen"; own password through `/account`; the API does allow a reset link for the own account, owner 26 November 2026) |
+| Block (ConfirmDialog) | title "{naam} blokkeren?"; text "{naam} wordt direct overal uitgelogd en kan niet meer inloggen tot je het account deblokkeert."; buttons "Blokkeren", "Annuleren"; success "{naam} is geblokkeerd." |
+| Unblock (directly, no dialog) | success "{naam} is gedeblokkeerd." |
+| Revoke an invitation (ConfirmDialog) | title "Uitnodiging intrekken?"; text "De link aan {email} werkt niet meer en het account verdwijnt uit de lijst."; buttons "Intrekken", "Annuleren"; success "De uitnodiging aan {email} is ingetrokken."; error `ALREADY_ACTIVE` in the dialog "Dit account is inmiddels actief; de uitnodiging is al gebruikt." (own text, `copy.accounts.revokeDialog`; the general text stays for re-inviting) |
+| Reset link (ConfirmDialog, not red) | title "Resetlink sturen?"; text "{naam} krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan."; buttons "Link sturen", "Annuleren"; success "Resetlink voor {email} staat klaar om te versturen." (mail-outbox/OV-16); error `ACCOUNT_DEACTIVATED` in the dialog "Dit account is gedeactiveerd. Activeer het eerst." (own text, the general one stays the login error) |
+| Reset mail | subject "Nieuw wachtwoord instellen voor {appnaam}"; text "Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen. De link is 1 uur geldig."; button "Wachtwoord instellen" |
+| `/uitnodiging?soort=reset` | title "Nieuw wachtwoord instellen"; fields and button as `/uitnodiging`; after success to `/login?gewijzigd=true`, and `/login` then shows in the existing `Notice` "Je wachtwoord is gewijzigd. Log in om verder te gaan." |
+| Show recovery codes (after enrolling or creating again) | heading "Herstelcodes"; explanation "Bewaar deze codes op een veilige plek. Elke code werkt één keer, als je je authenticator-app niet bij de hand hebt. Je ziet ze maar één keer."; button "Ik heb ze bewaard" |
+| Recovery codes on `/account` | section heading "Herstelcodes"; explanation "Nieuwe codes maken maakt de oude ongeldig."; field "Wachtwoord"; button "Nieuwe herstelcodes maken" |
+| TOTP screen | link "Gebruik een herstelcode"; title "Herstelcode"; explanation "Voer een van je herstelcodes in."; field "Herstelcode"; button "Bevestigen"; back "Gebruik je authenticator-app" |
+| Error texts | `OWN_ACCOUNT` "Dit kan niet bij je eigen account."; `ACCOUNT_INVITED` "Dit account is nog niet actief. Nodig opnieuw uit of trek de uitnodiging in."; `ACCOUNT_BLOCKED` (only in the admin list) "Dit account is geblokkeerd. Deblokkeer het eerst."; `RESET_LINK_INVALID` "Deze link is verlopen of al gebruikt. Vraag een beheerder om een nieuwe."; `INVALID_BACKUP_CODE` "Deze herstelcode klopt niet of is al gebruikt."; `WRONG_PASSWORD` from spec eigen-account |
 
-- **Focusvolgorde en toetsenbord:** menu "Acties" met pijltjes, Esc sluit (focus terug op de knop); `ConfirmDialog` start op "Annuleren", na sluiten
-  terug op de menuknop van de rij (of op de tabel, de focusbare region "Accounts", als de rij weg is; is de lijst daarna leeg, dan op de knop
-  "Account uitnodigen"); de dialoog en zijn foutstatus hangen niet aan de rij, ook niet als een statusfilter de rij na de refetch weghaalt; herstelcodes als lijst, de knop "Ik heb ze bewaard" krijgt de focus pas na de lijst.
+- **Focus order and keyboard:** menu "Acties" with the arrow keys, Esc closes (focus back on the button); `ConfirmDialog` starts on "Annuleren", after closing
+  back on the menu button of the row (or on the table, the focusable region "Accounts", when the row is gone; if the list is empty after that, on the button
+  "Account uitnodigen"); the dialog and its error state do not hang on the row, also not when a status filter removes the row after the refetch; recovery codes as a list, the button "Ik heb ze bewaard" gets the focus only after the list.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **accounts/AC-11** — Gegeven een admin met MFA en een actieve `user` met twee sessies, wanneer de admin "Blokkeren" bevestigt, dan geven beide sessies
-  bij de volgende request 401, staat de status op "Geblokkeerd" en ziet de `user` bij inloggen "E-mailadres of wachtwoord klopt niet.".
-- **accounts/AC-12** — Gegeven dat geblokkeerde account, wanneer de admin "Deblokkeren" kiest, dan kan de `user` weer inloggen en is de status "Actief".
-- **accounts/AC-13** — Gegeven twee admins waarvan één geblokkeerd, wanneer iets de ander blokkeert of degradeert, dan faalt dat met `LAST_ADMIN`.
-- **accounts/AC-14** — Gegeven een admin, wanneer hij zijn eigen rij bekijkt, dan staat "Blokkeren" niet in het menu, en de API weigert met `OWN_ACCOUNT`.
-- **accounts/AC-15** — Gegeven een uitnodiging, wanneer de admin "Intrekken" bevestigt, dan verdwijnt het account uit de lijst, geeft de link
-  `INVITATION_INVALID` en kan hetzelfde adres opnieuw uitgenodigd worden. Toets: `test/api/account-revoke.int.test.ts` (nieuw),
-  `e2e/account-revoke.spec.ts` (nieuw), `src/web/features/accounts/account-revoke.test.tsx` (nieuw)
-- **accounts/AC-16** — Gegeven een actieve `user`, wanneer de admin een resetlink stuurt, dan staat er een `core.password_reset`-rij in `app.mail_outbox` en na een
-  ronde van de worker de resetmail in Mailpit (een eerdere link werkt niet meer; mail-outbox/AC-39); na het instellen van een nieuw wachtwoord zijn de oude sessies weg en werkt alleen het nieuwe wachtwoord; de tokenrij verloopt
-  uiterlijk na `RESET_LINK_TTL_SECONDS`, ook direct nadat de mail binnen is; een inlogpoging die vóór de reset met het oude wachtwoord begon,
-  geeft na de reset geen sessie. Toets: `test/api/account-reset-link.int.test.ts` (nieuw), `e2e/account-reset-link.spec.ts` (nieuw),
-  `src/web/features/accounts/account-reset-link.test.tsx` (nieuw)
-- **accounts/AC-17** — Gegeven een admin die TOTP instelt, wanneer de code klopt, dan ziet hij 10 herstelcodes; met één daarvan (in plaats van TOTP)
-  krijgt hij een MFA-sessie, en dezelfde code werkt daarna niet meer (`INVALID_BACKUP_CODE`). Toets: `e2e/backup-codes.spec.ts` (nieuw),
-  `test/auth/backup-codes.int.test.ts` (nieuw)
-- **accounts/AC-18** — Gegeven een gebruiker met TOTP op `/account`, wanneer hij met zijn wachtwoord nieuwe herstelcodes maakt, dan werken de oude niet meer.
-  Toets: `e2e/backup-codes.spec.ts` (nieuw, met een admin: `/account` heeft nog geen TOTP-inschrijving), `test/auth/backup-codes.int.test.ts` (nieuw)
-- **accounts/AC-19** — Gegeven een `user` of een admin zonder MFA, wanneer hij een van de vier nieuwe accountroutes aanroept, dan `FORBIDDEN` / `MFA_REQUIRED`.
-  Toets: `test/api/account-blocking.int.test.ts` (blokkeren, deblokkeren), `test/api/account-revoke.int.test.ts` (nieuw) (intrekken),
-  `test/api/account-reset-link.int.test.ts` (nieuw) (resetlink)
-- **accounts/AC-20** — Gegeven een half ingelogde gebruiker, wanneer hij een herstelcode stuurt met `trustDevice: true` of `disableSession: true`,
-  dan `VALIDATION`, geen sessie en geen trust-device-cookie; met een volledige sessie wordt `verify-backup-code` ook geweigerd.
-  Toets: `test/auth/backup-codes.int.test.ts` (nieuw)
-- **accounts/AC-21** — Gegeven een TOTP-gebruiker met een sessie van sterkte `password`, wanneer hij `generate-backup-codes` aanroept, dan
-  `MFA_REQUIRED` en blijven de oude codes geldig. Toets: `test/auth/backup-codes.int.test.ts` (nieuw)
-- **accounts/AC-22** — Gegeven een geblokkeerd account met een sessie die na het blokkeren is ontstaan (in de test rechtstreeks via
-  `internalAdapter.createSession`), wanneer die sessie een request doet, dan 401 en is de sessierij weg.
-- **accounts/AC-23** — Gegeven een geblokkeerd account, wanneer het met het juiste wachtwoord inlogt, dan antwoordt Better Auth met een 4xx en
-  code `ACCOUNT_BLOCKED` (geen 500), en toont de web de gewone inlogfout.
-- **accounts/AC-24** — Gegeven één actieve admin en een uitgenodigde admin, wanneer iets de actieve admin degradeert of blokkeert, dan `LAST_ADMIN`.
-- **accounts/AC-25** — Gegeven een half ingelogde gebruiker met herstelcodes, wanneer twee verzoeken tegelijk dezelfde geldige herstelcode naar
-  `verify-backup-code` sturen, dan krijgt precies één een sessie en de ander `INVALID_BACKUP_CODE`. Toets: `test/auth/backup-codes.int.test.ts` (nieuw)
-- **accounts/AC-26** — Gegeven een gebruiker met herstelcodes, wanneer hij met een herstelcode inlogt, dan is `last_login_at` bijgewerkt zoals na
-  TOTP; is zijn `session_version` na de wachtwoordstap verhoogd, dan `UNAUTHENTICATED` en geen sessie; is zijn account na de wachtwoordstap
-  gedeactiveerd, dan `ACCOUNT_DEACTIVATED` en geen sessie (ADR 0052). Toets: `test/auth/backup-codes.int.test.ts` (nieuw)
-- **accounts/AC-27** — Gegeven een ingelogde gebruiker, wanneer hij `GET /api/me` opvraagt, dan is `twoFactor` `true` met TOTP en `false` zonder,
-  ook voor een `user` zonder beheerrol; en `/account` toont de sectie "Herstelcodes" alleen bij `twoFactor: true`.
-  Toets: `test/api/me-tweestap.int.test.ts`, `src/web/account-herstelcodes.test.tsx`
+- **accounts/AC-11** — Given an admin with MFA and an active `user` with two sessions, when the admin confirms "Blokkeren", then both sessions
+  give 401 on the next request, the status is "Geblokkeerd" and the `user` sees "E-mailadres of wachtwoord klopt niet." at login.
+  Test: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
+- **accounts/AC-12** — Given that blocked account, when the admin chooses "Deblokkeren", then the `user` can log in again and the status is "Actief".
+  Test: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
+- **accounts/AC-13** — Given two admins of which one is blocked, when something blocks or demotes the other, then that fails with `LAST_ADMIN`.
+  Test: `db/tests/account_blocking.sql`
+- **accounts/AC-14** — Given an admin, when he views his own row, then "Blokkeren" is not in the menu, and the API refuses with `OWN_ACCOUNT`.
+  Test: `test/api/account-blocking.int.test.ts`, `e2e/account-blocking.spec.ts`
+- **accounts/AC-15** — Given an invitation, when the admin confirms "Intrekken", then the account disappears from the list, the link gives
+  `INVITATION_INVALID` and the same address can be invited again. Test: `test/api/account-revoke.int.test.ts`,
+  `e2e/account-revoke.spec.ts`, `src/web/features/accounts/account-revoke.test.tsx`
+- **accounts/AC-16** — Given an active `user`, when the admin sends a reset link, then there is a `core.password_reset` row in `app.mail_outbox` and after a
+  round of the worker the reset mail in Mailpit (an earlier link no longer works; mail-outbox/AC-39); after setting a new password the old sessions are gone and only the new password works; the token row expires
+  at the latest after `RESET_LINK_TTL_SECONDS`, also right after the mail has arrived; a login attempt that began with the old password before the reset
+  gives no session after the reset. Test: `test/api/account-reset-link.int.test.ts`, `e2e/account-reset-link.spec.ts`,
+  `src/web/features/accounts/account-reset-link.test.tsx`
+- **accounts/AC-17** — Given an admin who sets up TOTP, when the code is correct, then he sees 10 recovery codes; with one of them (instead of TOTP)
+  he gets an MFA session, and the same code no longer works after that (`INVALID_BACKUP_CODE`). Test: `e2e/backup-codes.spec.ts`,
+  `test/auth/backup-codes.int.test.ts`
+- **accounts/AC-18** — Given a user with TOTP on `/account`, when he creates new recovery codes with his password, then the old ones no longer work.
+  Test: `e2e/backup-codes.spec.ts` (with an admin: `/account` has no TOTP enrolment yet), `test/auth/backup-codes.int.test.ts`
+- **accounts/AC-19** — Given a `user` or an admin without MFA, when he calls one of the four new account routes, then `FORBIDDEN` / `MFA_REQUIRED`.
+  Test: `test/api/account-blocking.int.test.ts` (block, unblock), `test/api/account-revoke.int.test.ts` (revoke),
+  `test/api/account-reset-link.int.test.ts` (reset link)
+- **accounts/AC-20** — Given a half logged-in user, when he sends a recovery code with `trustDevice: true` or `disableSession: true`,
+  then `VALIDATION`, no session and no trust-device cookie; with a full session `verify-backup-code` is refused too.
+  Test: `test/auth/backup-codes.int.test.ts`
+- **accounts/AC-21** — Given a TOTP user with a session of strength `password`, when he calls `generate-backup-codes`, then
+  `MFA_REQUIRED` and the old codes stay valid. Test: `test/auth/backup-codes.int.test.ts`
+- **accounts/AC-22** — Given a blocked account with a session that came into being after the blocking (in the test directly through
+  `internalAdapter.createSession`), when that session makes a request, then 401 and the session row is gone.
+  Test: `test/api/account-blocking.int.test.ts`
+- **accounts/AC-23** — Given a blocked account, when it logs in with the correct password, then Better Auth answers with a 4xx and
+  code `ACCOUNT_BLOCKED` (not a 500), and the web shows the ordinary login error. Test: `test/api/account-blocking.int.test.ts`,
+  `e2e/account-blocking.spec.ts`
+- **accounts/AC-24** — Given one active admin and an invited admin, when something demotes or blocks the active admin, then `LAST_ADMIN`.
+  Test: `db/tests/account_blocking.sql`
+- **accounts/AC-25** — Given a half logged-in user with recovery codes, when two requests send the same valid recovery code to
+  `verify-backup-code` at the same time, then exactly one gets a session and the other `INVALID_BACKUP_CODE`. Test: `test/auth/backup-codes.int.test.ts`
+- **accounts/AC-26** — Given a user with recovery codes, when he logs in with a recovery code, then `last_login_at` is updated as after
+  TOTP; if his `session_version` was raised after the password step, then `UNAUTHENTICATED` and no session; if his account was deactivated after the password step,
+  then `ACCOUNT_DEACTIVATED` and no session (ADR 0052). Test: `test/auth/backup-codes.int.test.ts`
+- **accounts/AC-27** — Given a logged-in user, when he requests `GET /api/me`, then `twoFactor` is `true` with TOTP and `false` without,
+  also for a `user` without an admin role; and `/account` shows the section "Herstelcodes" only with `twoFactor: true`.
+  Test: `test/api/me-tweestap.int.test.ts`, `src/web/account-herstelcodes.test.tsx`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Blokkeren van een al geblokkeerd account, deblokkeren van een actief | geen fout, niets verandert (idempotent) | — |
-| Blokkeren of resetlink voor een uitgenodigd account | geweigerd; intrekken of opnieuw uitnodigen | `ACCOUNT_INVITED` |
-| Resetlink voor een geblokkeerd account | geweigerd | `ACCOUNT_BLOCKED` |
-| Laatste twee niet-geblokkeerde admins blokkeren elkaar tegelijk | precies één slaagt | `LAST_ADMIN` |
-| Inloggen tijdens het blokkeren | de sessie ontstaat misschien, maar de volgende request geeft 401 | `UNAUTHENTICATED` |
-| Intrekken terwijl de genodigde tegelijk accepteert | precies één slaagt (zie Routes; rest-venster: 500) | `ALREADY_ACTIVE` of `INVITATION_INVALID` |
-| Intrekken van een account dat inmiddels actief, geblokkeerd of gedeactiveerd is | geweigerd | `ALREADY_ACTIVE` |
-| Opnieuw uitnodigen en intrekken tegelijk | er kan nog een mail met een dode link aankomen; de tokenrij (geen FK) verloopt vanzelf | `INVITATION_INVALID` |
-| Intrekken: service commit, route-commit faalt | account weg zonder auditregel `core.account.revoke`; bekend gat zoals bij uitnodigen (ADR 0051) | `INTERNAL_ERROR` |
-| Onbekend of al verwijderd account | geweigerd | `NOT_FOUND` |
-| Geblokkeerd of gedeactiveerd account met een open uitnodigings- of resetlink (ook als het tussen de statuscheck en de mail gebeurde) | wachtwoord instellen lukt, inloggen niet | `ACCOUNT_BLOCKED` / `ACCOUNT_DEACTIVATED` |
-| Resetlink ouder dan `RESET_LINK_TTL_SECONDS` of al gebruikt | melding op `/uitnodiging?soort=reset` | `RESET_LINK_INVALID` |
-| Twee resetlinks tegelijk aangevraagd | geen enkele tokenrij verloopt later dan nu + `RESET_LINK_TTL_SECONDS`; er komen één of twee mails, en bij twee kunnen beide links werken (zoals bij opnieuw uitnodigen); aanvaard | — |
-| Resetmail kan niet uit (geen `sendMail`, of de tokenrij is al weg) | geen mail (fail-closed); de worker legt de fout vast (SMTP-fouten: `SMTP_ERROR` met nieuwe pogingen, mail-outbox/AC-43); de route geeft 200 en de UI meldt "staat klaar om te versturen" (mail-outbox/OV-16); herstel is opnieuw een resetlink sturen | — |
-| Herstelcode met spaties of kleine letters | spaties weg; hoofdlettergevoelig zoals de plugin | `INVALID_BACKUP_CODE` |
-| Alle herstelcodes op en telefoon kwijt | `pnpm admin:create` (runbook) | — |
-| Te veel pogingen met herstelcodes | plugin: 5 per uitdaging; Better Auth: 3 per 10 s per IP op `/two-factor/*` | `RATE_LIMITED` |
+| Blocking an account that is already blocked, unblocking an active one | no error, nothing changes (idempotent) | — |
+| Blocking or a reset link for an invited account | refused; revoke or re-invite | `ACCOUNT_INVITED` |
+| Reset link for a blocked account | refused | `ACCOUNT_BLOCKED` |
+| The last two unblocked admins block each other at the same time | exactly one succeeds | `LAST_ADMIN` |
+| Logging in during the blocking | the session may come into being, but the next request gives 401 | `UNAUTHENTICATED` |
+| Revoking while the invitee accepts at the same time | exactly one succeeds (see Routes; remaining window: 500) | `ALREADY_ACTIVE` or `INVITATION_INVALID` |
+| Revoking an account that has meanwhile become active, blocked or deactivated | refused | `ALREADY_ACTIVE` |
+| Re-inviting and revoking at the same time | a mail with a dead link may still arrive; the token row (no FK) expires by itself | `INVITATION_INVALID` |
+| Revoking: the service commits, the route commit fails | account gone without the audit row `core.account.revoke`; known gap as with inviting (ADR 0051) | `INTERNAL_ERROR` |
+| Unknown or already deleted account | refused | `NOT_FOUND` |
+| Blocked or deactivated account with an open invitation or reset link (also when it happened between the status check and the mail) | setting the password succeeds, logging in does not | `ACCOUNT_BLOCKED` / `ACCOUNT_DEACTIVATED` |
+| Reset link older than `RESET_LINK_TTL_SECONDS` or already used | message on `/uitnodiging?soort=reset` | `RESET_LINK_INVALID` |
+| Two reset links requested at the same time | no token row expires later than now + `RESET_LINK_TTL_SECONDS`; one or two mails arrive, and with two both links may work (as with re-inviting); accepted | — |
+| Reset mail cannot go out (no `sendMail`, or the token row is already gone) | no mail (fail-closed); the worker records the error (SMTP errors: `SMTP_ERROR` with new attempts, mail-outbox/AC-43); the route gives 200 and the UI reports "staat klaar om te versturen" (mail-outbox/OV-16); recovery is sending a reset link again | — |
+| Recovery code with spaces or lower case | spaces removed; case-sensitive like the plugin | `INVALID_BACKUP_CODE` |
+| All recovery codes used up and phone lost | `pnpm admin:create` (runbook) | — |
+| Too many attempts with recovery codes | plugin: 5 per challenge; Better Auth: 3 per 10 s per IP on `/two-factor/*` | `RATE_LIMITED` |
 
-## Raakt ook
+## Also affects
 
-- `src/shared/permissions.ts`: `accounts:manage` (OV-2); foutcodes `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `RESET_LINK_INVALID`,
-  `INVALID_BACKUP_CODE` met teksten; `RESET_LINK_TTL_SECONDS` in `src/core/shared/limits.ts`; contract `meOutput` krijgt `twoFactor` (AC-27); contract `accountItem.status` krijgt `geblokkeerd`
-  (raakt spec [lijstpagina](lijstpagina.md), filter "Status").
-- `src/core/api/auth` (options, `auth.ts`: `getSession` controleert `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/api/services.ts`
-  (vertaling van de nieuwe fouten), resetmail in `src/core/api/mail/` (snapshot van de layout-test), search-schema van `/uitnodiging` (`soort`) en
-  van `/login` (`gewijzigd`), de after-hook op `/reset-password` die `session_version` ophoogt.
-  `src/core/web/lib/auth.ts`: `authErrorCode` zet bij inloggen nu elke 4xx om in `INVALID_CREDENTIALS`; dat blijft (OV-5), erbij komen herstelcode en
-  de stap `resetPassword` (zelfde aanroep als `setPassword`): `PASSWORD_TOO_SHORT`/`PASSWORD_TOO_LONG` → `VALIDATION`, elke andere 4xx →
-  `RESET_LINK_INVALID`; `setPassword` blijft `INVITATION_INVALID`. De nieuwe mutaties (`useRevokeInvitation`, later die van de resetlink)
-  invalideren `accounts` in `onSettled` (zoals `useInvite` en `useBlock`): ook na een fout de werkelijke lijst. De bestaande hooks blijven zoals ze zijn.
-  De dialoog van een actie blijft open tot de gebruiker hem sluit, ook als de status van de rij na de refetch verandert (anders verdwijnt de fout).
-- De losse knop "Opnieuw uitnodigen" van een uitgenodigde rij (`src/web/features/accounts/row-actions.tsx`) wordt een item in het menu
-  "Acties voor {naam}". Gedragswijziging in bestaande tests (reden in de PR, R-TEST-02): `e2e/rate-limit.spec.ts` opent per poging het menu en
-  kiest het item "Opnieuw uitnodigen"; `src/web/features/accounts/account-lifecycle.test.tsx` verwacht voor `uitgenodigd` de items
-  "Opnieuw uitnodigen" en "Uitnodiging intrekken". Een fout bij opnieuw uitnodigen (zonder dialoog) blijft in de `Notice` boven de tabel (`role=alert`).
-- **Beschermde paden** (nieuwe ADR via `feiten.mjs`): ADR 0043 (backupcodes dicht, herzien door ADR 0113; admin-plugin verworpen); ADR 0043 (allowlist; "geen sessies"
-  blijft); framework §6 en ADR 0041 (`better_auth` dicht behalve `auth_service`, nu `update (blocked_at)` voor `app_definer`); `db/tests/invarianten.sql`.
-- **Audit log:** besloten in [ADR 0051](../adr/0051-audit-log-en-avg.md), uitgewerkt in spec [audit-log](audit-log.md): blokkeren, deblokkeren, rol, invite en
-  reinvite schrijven een regel. Intrekken (`core.account.revoke`) en resetlink (`core.account.reset_link`) krijgen hun regel bij de bouw van die routes (audit-log OV-C1).
+- `src/shared/permissions.ts`: `accounts:manage` (OV-2); error codes `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `RESET_LINK_INVALID`,
+  `INVALID_BACKUP_CODE` with texts; `RESET_LINK_TTL_SECONDS` in `src/core/shared/limits.ts`; contract `meOutput` gets `twoFactor` (AC-27); contract `accountItem.status` gets `geblokkeerd`
+  (affects spec [lijstpagina](lijstpagina.md), filter "Status").
+- `src/core/api/auth` (options, `auth.ts`: `getSession` checks `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/api/services.ts`
+  (translation of the new errors), reset mail in `src/core/api/mail/` (snapshot of the layout test), search schema of `/uitnodiging` (`soort`) and
+  of `/login` (`gewijzigd`), the after hook on `/reset-password` that raises `session_version`.
+  `src/core/web/lib/auth.ts`: `authErrorCode` now turns every 4xx at login into `INVALID_CREDENTIALS`; that stays (OV-5), added are the recovery code and
+  the step `resetPassword` (the same call as `setPassword`): `PASSWORD_TOO_SHORT`/`PASSWORD_TOO_LONG` → `VALIDATION`, every other 4xx →
+  `RESET_LINK_INVALID`; `setPassword` stays `INVITATION_INVALID`. The new mutations (`useRevokeInvitation`, later the one of the reset link)
+  invalidate `accounts` in `onSettled` (like `useInvite` and `useBlock`): also after an error the actual list. The existing hooks stay as they are.
+  The dialog of an action stays open until the user closes it, also when the status of the row changes after the refetch (otherwise the error disappears).
+- The separate button "Opnieuw uitnodigen" of an invited row (`src/web/features/accounts/row-actions.tsx`) becomes an item in the menu
+  "Acties voor {naam}". Behaviour change in existing tests (reason in the PR, R-TEST-02): `e2e/rate-limit.spec.ts` opens the menu per attempt and
+  chooses the item "Opnieuw uitnodigen"; `src/web/features/accounts/account-lifecycle.test.tsx` expects for `uitgenodigd` the items
+  "Opnieuw uitnodigen" and "Uitnodiging intrekken". An error on re-inviting (without a dialog) stays in the `Notice` above the table (`role=alert`).
+- **Protected paths** (new ADR through `feiten.mjs`): ADR 0043 (backup codes closed, revised by ADR 0113; admin plugin rejected); ADR 0043 (allowlist; "no sessions"
+  stays); framework §6 and ADR 0041 (`better_auth` closed except `auth_service`, now `update (blocked_at)` for `app_definer`); `db/tests/invarianten.sql`.
+- **Audit log:** decided in [ADR 0051](../adr/0051-audit-log-en-avg.md), worked out in spec [audit-log](audit-log.md): blocking, unblocking, role, invite and
+  reinvite write a row. Revoking (`core.account.revoke`) and reset link (`core.account.reset_link`) get their row when those routes are built (audit-log OV-C1).
 
-## Buiten scope
+## Out of scope
 
-Rol wijzigen en accounts verwijderen via de UI, blokkeren met einddatum of reden, de admin-plugin van Better Auth, "wachtwoord vergeten",
-aantal resterende herstelcodes tonen (`/view-backup-codes` is alleen server-side), herstelcodes downloaden of afdrukken.
+Changing a role and deleting accounts through the UI, blocking with an end date or a reason, the admin plugin of Better Auth, "forgot password",
+showing the number of remaining recovery codes (`/view-backup-codes` is server-side only), downloading or printing recovery codes.
 
-## Testplan
+## Test plan
 
-- **Unit:** `can()` voor `accounts:manage` × rol × sessiesterkte; contractschema's; keuze resetmail of uitnodiging in `sendResetPassword`;
-  `authErrorCode` (ook `ACCOUNT_BLOCKED` → `INVALID_CREDENTIALS`); `getSession` met `blockedAt`; copy.
-- **pgTAP:** `app.set_account_blocked`: admin met MFA ja, `user` en admin zonder MFA 42501, eigen account, uitgenodigd account, `LAST_ADMIN`;
-  `user_roles_keep_one_admin` met een geblokkeerde en met een uitgenodigde admin (AC-24); `app.accounts` status `blocked`; functiecatalogus
-  (klasse `client`); allowlist-invariant met de nieuwe kolommen en zonder grant op `better_auth.session`.
-- **Integratie (`pnpm test:db`):** per nieuwe route een test per verboden rol (`user` → `FORBIDDEN`, admin zonder MFA → `MFA_REQUIRED`) en ongeldige
-  input; racetest "laatste twee admins"; intrekken tegen accepteren in beide volgordes (credential eerst → `ALREADY_ACTIVE`; user weg vóór
-  `createAccount` → `INVITATION_INVALID`, geen 500). Uitgewerkt: (a) credential eerst → `ALREADY_ACTIVE`; (b) intrekken eerst →
-  `INVITATION_INVALID` (token weg); (c) `USER_NOT_FOUND`: verification-rij laten staan, user verwijderen, dan reset-password; (d) hook: een
-  testverbinding houdt `select … for update` op de user-rij en doet `delete`; reset-password start en wacht in de hook; commit; verwacht 400
-  `INVALID_TOKEN`, geen 500; (e) slotvolgorde: een testverbinding houdt de `reset-password:*`-rij vast zoals accepteren; het intrekken
-  wacht daarop zonder de user-rij al te vergrendelen (`for key share nowait` lukt), daarna 200; AC-20 t/m AC-23; `session.create.before` bij inloggen, TOTP, herstelcode en dev-login;
-  resetlink: oude token ongeldig, nieuwe verloopt na de TTL; `/view-backup-codes` 404; `verify-backup-code` geeft `mfa`; AC-25 (twee
-  gelijktijdige verzoeken) en AC-26 (loginregels van ADR 0052).
-- **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-11 t/m AC-18, mails uit Mailpit; axe op 375 en 1280 px voor accounts (met open menu en elke
-  `ConfirmDialog`), herstelcodes tonen, `/account` sectie Herstelcodes, `/uitnodiging?soort=reset` en het herstelcodescherm bij inloggen.
+- **Unit:** `can()` for `accounts:manage` × role × session strength; contract schemas; the choice of reset mail or invitation in `sendResetPassword`;
+  `authErrorCode` (also `ACCOUNT_BLOCKED` → `INVALID_CREDENTIALS`); `getSession` with `blockedAt`; copy.
+- **pgTAP:** `app.set_account_blocked`: admin with MFA yes, `user` and admin without MFA 42501, own account, invited account, `LAST_ADMIN`;
+  `user_roles_keep_one_admin` with a blocked and with an invited admin (AC-24); `app.accounts` status `blocked`; function catalogue
+  (class `client`); allowlist invariant with the new columns and without a grant on `better_auth.session`.
+- **Integration (`pnpm test:db`):** per new route a test per forbidden role (`user` → `FORBIDDEN`, admin without MFA → `MFA_REQUIRED`) and invalid
+  input; race test "last two admins"; revoking against accepting in both orders (credential first → `ALREADY_ACTIVE`; user gone before
+  `createAccount` → `INVITATION_INVALID`, not a 500). Worked out: (a) credential first → `ALREADY_ACTIVE`; (b) revoking first →
+  `INVITATION_INVALID` (token gone); (c) `USER_NOT_FOUND`: leave the verification row, delete the user, then reset-password; (d) hook: a
+  test connection holds `select … for update` on the user row and does `delete`; reset-password starts and waits in the hook; commit; expect 400
+  `INVALID_TOKEN`, not a 500; (e) lock order: a test connection holds the `reset-password:*` row as accepting does; the revoking
+  waits for it without locking the user row yet (`for key share nowait` succeeds), then 200; AC-20 to AC-23; `session.create.before` at login, TOTP, recovery code and dev login;
+  reset link: old token invalid, new one expires after the TTL; `/view-backup-codes` 404; `verify-backup-code` gives `mfa`; AC-25 (two
+  simultaneous requests) and AC-26 (login rules of ADR 0052).
+- **E2E (`pnpm ui:check`, real stack, CSP on):** AC-11 to AC-18, mails from Mailpit; axe at 375 and 1280 px for accounts (with the menu open and every
+  `ConfirmDialog`), showing recovery codes, `/account` section Herstelcodes, `/uitnodiging?soort=reset` and the recovery code screen at login.
 
-## Open vragen
+## Open questions
 
-Alle zeven besloten volgens de aanbeveling (eigenaar, 23 november 2026); OV-1, OV-5, OV-6, OV-7 en het blokkeerdeel van OV-2 (`accounts:manage`) zijn al gebouwd.
+All seven decided according to the recommendation (owner, 23 November 2026); OV-1, OV-5, OV-6, OV-7 and the blocking part of OV-2 (`accounts:manage`) are already built.
 
-- **OV-1** — Waar staat "geblokkeerd"? Aanbeveling: `better_auth."user".blocked_at`, geschreven door een functie van `app_definer` (atomair met de
-  laatste-admin-regel), gelezen door Better Auth bij elke sessie. Vraagt een grant buiten ADR 0043 en schrijven in `better_auth` (ADR 0041), dus een
-  ADR. Alternatieven: kolom in `public.user_roles` (Better Auth kan hem niet lezen) of de admin-plugin (ADR 0043 verwierp hem; ADR nodig).
-- **OV-2** — Eén permissie `accounts:manage` voor blokkeren en resetlink, intrekken onder `accounts:invite`? Aanbeveling: ja; aparte permissies pas als een app rollen anders verdeelt.
-- **OV-3** — Herstelcodes ook voor `user` (zodra die TOTP kan instellen) of alleen voor admins? Aanbeveling: voor iedereen met TOTP; het kost niets extra.
-- **OV-4** — Geldigheid resetlink? Aanbeveling: 1 uur (`RESET_LINK_TTL_SECONDS`, `expiresAt` verkort in `sendResetPassword` vóór de mail), uitnodiging blijft 7 dagen:
-  een resetlink geeft een actief account over (gevolg in ADR 0043).
-- **OV-5** — Ziet een geblokkeerd account (na een juist wachtwoord) "Dit account is geblokkeerd." of de gewone inlogfout? Aanbeveling: de gewone
-  inlogfout (OWASP). Een eigen melding bevestigt een aanvaller dat het wachtwoord klopt (orakel voor gelekte wachtwoorden); de prijs: de
-  gebruiker hoort het van de beheerder.
-- **OV-6** — Deblokkeren zonder bevestiging? Aanbeveling: ja, het is niet destructief en direct terug te draaien.
-- **OV-7** — Telt de laatste-admin-regel alleen actieve, niet-geblokkeerde admins, of laten we uitgenodigde admins meetellen (buiten scope)?
-  Aanbeveling: alleen actieve en niet-geblokkeerde; een uitgenodigde admin kan niet inloggen, dus anders kan de laatste bruikbare admin weg.
+- **OV-1** — Where is "blocked" stored? Recommendation: `better_auth."user".blocked_at`, written by a function of `app_definer` (atomic with the
+  last-admin rule), read by Better Auth at every session. Needs a grant outside ADR 0043 and writing in `better_auth` (ADR 0041), so an
+  ADR. Alternatives: a column in `public.user_roles` (Better Auth cannot read it) or the admin plugin (ADR 0043 rejected it; ADR needed).
+- **OV-2** — One permission `accounts:manage` for blocking and reset link, revoking under `accounts:invite`? Recommendation: yes; separate permissions only when an app divides roles differently.
+- **OV-3** — Recovery codes also for `user` (as soon as that role can set up TOTP) or only for admins? Recommendation: for everyone with TOTP; it costs nothing extra.
+- **OV-4** — Validity of the reset link? Recommendation: 1 hour (`RESET_LINK_TTL_SECONDS`, `expiresAt` shortened in `sendResetPassword` before the mail), the invitation stays 7 days:
+  a reset link hands over an active account (consequence in ADR 0043).
+- **OV-5** — Does a blocked account (after a correct password) see "Dit account is geblokkeerd." or the ordinary login error? Recommendation: the ordinary
+  login error (OWASP). An own message confirms to an attacker that the password is correct (an oracle for leaked passwords); the price: the
+  user hears it from the administrator.
+- **OV-6** — Unblocking without confirmation? Recommendation: yes, it is not destructive and can be undone right away.
+- **OV-7** — Does the last-admin rule count only active, unblocked admins, or do we let invited admins count (out of scope)?
+  Recommendation: only active and unblocked ones; an invited admin cannot log in, so otherwise the last usable admin can go.

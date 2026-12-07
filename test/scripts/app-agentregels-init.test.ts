@@ -6,7 +6,7 @@ import { ROOT, draai, git, nieuweMap, schrijf } from './app-padtabel-fixture';
 import { STUB, TEMPLATE_BESTANDEN, skelet } from './app-agentregels-kit';
 
 // app-agentregels/AC-1 (docs/template/specs/app-agentregels.md): `planAppInit` op een templatekopie levert een rij voor
-// `docs/app.md` met precies het skelet uit het Ontwerp en de opgegeven naam in de kop; `--dry-run` noemt het pad en schrijft
+// `docs/app.md` met precies het skelet uit de "Design" en de opgegeven naam in de kop; `--dry-run` noemt het pad en schrijft
 // niets.
 const dirs: string[] = [];
 const options = { slug: 'urenregistratie', name: 'Urenregistratie', sha: 'abc1234' };

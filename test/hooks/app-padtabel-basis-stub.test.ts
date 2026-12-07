@@ -7,7 +7,7 @@ import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { APP_PAYMENTS } from '../rails/app-padtabel-kit';
 import { nieuw } from '../rails/padtabel-kit';
 
-// Spec app-padtabel, Ontwerp "Lezers": een basisobject zonder `readOptional` (oudere aanroepers, teststubs) telt buiten een hook als
+// Spec app-padtabel, Design "Readers": een basisobject zonder `readOptional` (oudere aanroepers, teststubs) telt buiten een hook als
 // "geen app-bestand"; in een hook valt het rolhek dicht met `geen gecontroleerde .claude/gates.app.json in het anker (ADR 0045)`.
 // Hier levert `trustedBase` een basisobject zonder `readOptional`.
 vi.mock('../../rails/hooks/lib/authority-context.mjs', async (importOriginal) => {

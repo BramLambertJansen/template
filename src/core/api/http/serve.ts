@@ -10,7 +10,7 @@ interface Fetchable {
 export interface ServeOptions {
   readonly host: string;
   readonly port: number;
-  // Eén deadline voor het hele stoppen (spec achtergrondtaken, deel C "Stoppen"): drain, onStopping en onStopped samen. Op de
+  // Eén deadline voor het hele stoppen (spec achtergrondtaken, part C "Stopping"): drain, onStopping en onStopped samen. Op de
   // deadline worden lopende verbindingen verbroken.
   readonly shutdownTimeoutMs: number;
   // Start bij stop(), tegelijk met de drain (bijv. de runner van achtergrondtaken laten afronden); optioneel.
@@ -108,7 +108,7 @@ function startDeadline(timeoutMs: number, onReached: () => void): Deadline {
   };
 }
 
-// Eén deadline (spec achtergrondtaken, deel C "Stoppen"): drain en onStopping tegelijk; onStopped zodra beide afgerond zijn of
+// Eén deadline (spec achtergrondtaken, part C "Stopping"): drain en onStopping tegelijk; onStopped zodra beide afgerond zijn of
 // uiterlijk op de deadline. Foutvoorrang: onStopping, dan de deadline (onStopping of het sluiten niet op tijd), dan onStopped.
 async function stopOnce(server: Server, options: ServeOptions): Promise<void> {
   const timeoutMs = options.shutdownTimeoutMs;
