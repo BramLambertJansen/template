@@ -379,22 +379,22 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   1, 3 and 5; 0080 points 4, 5 and 6; 0062 point 4; 0095 points 1–5 and 7; 0046 points 5, 6 and 10; 0089 point 8. ADR 0104 itself does
   not change.
 
-**Not affected and protected**
+**Niet geraakt en beschermd**
 
-- No migration, route, permission or resource, so not `check:migrations`, `check:secdef`, `test:db` or
+- Geen migratie, route, permissie of resource, dus niet `check:migrations`, `check:secdef`, `test:db` of
   `test/security/resources.ts`.
-- Protected paths: `rails/hooks/`, `.claude/`, `scripts/kit/` and `.kit/` need the owner's approval (level per path:
-  `node scripts/kit/feiten.mjs pad <pad>`). The sandbox cannot write `.claude/skills/` (Edit in the main session with
-  approval). If the two new modules get a path row, `.github/CODEOWNERS` (generated) follows.
+- Beschermde paden: `rails/hooks/`, `.claude/`, `scripts/kit/` en `.kit/` vragen het akkoord van de eigenaar (niveau per pad:
+  `node scripts/kit/feiten.mjs pad <pad>`). `.claude/skills/` kan de sandbox niet schrijven (Edit in de hoofdsessie met
+  akkoord). Krijgen de twee nieuwe modules een padrij, dan volgt `.github/CODEOWNERS` (gegenereerd).
 
-## Out of scope
+## Buiten scope
 
 - `gebouwd` afleiden uit de git-historie, een trailer of de PR-beschrijving (ADR 0104, Alternatieven).
 - De omzetting van `docs/specs/` in een app.
 - Toetsen of een test het gedrag van zijn AC echt toetst (blijft bij de reviewer).
 - De regels van `check-roadmap` voor vinkjes.
 
-## Test plan
+## Testplan
 
 - Unit, puur: `test/rails/ac-dekking.test.ts` (nieuw), met een boom in het geheugen per geval: AC-5, AC-6, AC-16, AC-17,
   AC-22, AC-23 en AC-25 (via `specs(lezer, map)` met een lezer in het geheugen). Daarnaast een importtoets: de
@@ -411,19 +411,19 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 - Gates: `pnpm ratchet`, `pnpm check:roadmap`, `pnpm test` en `pnpm gate:fast` groen; "Klaar als" van ADR 0104 via AC-25
   en AC-27.
 
-## Open questions
+## Open vragen
 
-- **OV-1 ✅ decided** — Form: `status: gebouwd` without a number (owner, 2026-11-18). Revised by ADR 0104: nobody
-  writes `gebouwd` any more.
-- **OV-2 ✅ decided** — `pnpm docs:status` is removed entirely (owner, 2026-11-18).
-- **OV-3 ✅ decided** — One PR with ADR, checks and removals (owner, 2026-11-18).
-- **OV-4 ✅ decided** — The withdrawn form `Vervallen door ADR <nummer> … Was: …`, only with an accepted ADR (owner,
+- **OV-1 ✅ besloten** — Vorm: `status: gebouwd` zonder nummer (eigenaar, 2026-11-18). Herzien door ADR 0104: niemand
+  schrijft nog `gebouwd`.
+- **OV-2 ✅ besloten** — `pnpm docs:status` vervalt helemaal (eigenaar, 2026-11-18).
+- **OV-3 ✅ besloten** — Eén PR met ADR, checks en schrappen (eigenaar, 2026-11-18).
+- **OV-4 ✅ besloten** — De vervallen-vorm `Vervallen door ADR <nummer> … Was: …`, alleen met een geaccepteerd ADR (eigenaar,
   2026-11-18).
-- **OV-5 ✅ decided** — Revised by ADR 0104: the role gate refuses `status: gebouwd` to every role (AC-20).
-- **OV-6 ✅ decided** — Test list of the build of ADR 0095 (owner, 2026-11-18).
-- **OV-7 ✅ decided** — Existing tests may be changed or removed where `status: gebouwd` or `vergeten-gebouwd`
-  is removed, with the reason per file and case in the PR (R-TEST-02; owner, 2026-11-23).
-- **OV-8 ✅ decided** — If a PR deletes a spec or sets it to `vervallen`, the tests of its built ACs may
-  go without AC-18 turning red; an AC from a live spec without the withdrawn form stays red (owner, 2026-11-23).
-- **OV-9 ✅ decided** — A `goedgekeurde` spec without a live own AC has state `niet`, as a departure from the letter of
-  ADR 0104 point 1 (owner, 2026-11-23); AC-16 tests it.
+- **OV-5 ✅ besloten** — Herzien door ADR 0104: het rolhek weigert `status: gebouwd` elke rol (AC-20).
+- **OV-6 ✅ besloten** — Testlijst van de bouw van ADR 0095 (eigenaar, 2026-11-18).
+- **OV-7 ✅ besloten** — Bestaande tests mogen gewijzigd of geschrapt worden waar `status: gebouwd` of `vergeten-gebouwd`
+  vervalt, met de reden per bestand en geval in de PR (R-TEST-02; eigenaar, 2026-11-23).
+- **OV-8 ✅ besloten** — Verwijdert een PR een spec of zet ze haar op `vervallen`, dan mogen de tests van haar gebouwde AC's
+  weg zonder dat AC-18 rood wordt; een AC uit een levende spec zonder vervallen-vorm blijft rood (eigenaar, 2026-11-23).
+- **OV-9 ✅ besloten** — Een `goedgekeurde` spec zonder levend eigen AC heeft stand `niet`, als afwijking van de letter van
+  ADR 0104 punt 1 (eigenaar, 2026-11-23); AC-16 toetst het.
