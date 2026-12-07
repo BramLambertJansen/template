@@ -1,39 +1,39 @@
 ---
-status: voorstel # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
 namespace: backup
 ---
 
-# Back-up en herstel
+# Backup and restore
 
-Uitwerking van [ADR 0108](../adr/0108-back-up-en-herstel.md) (voorgesteld); roadmap-item ST-10a. Kan pas `goedgekeurd`
-worden na de merge van dat ADR.
+Elaboration of [ADR 0108](../adr/0108-back-up-en-herstel.md) (proposed); roadmap item ST-10a. Can only become
+`goedgekeurd` after the merge of that ADR.
 
-| Deel | Inhoud | Wacht op | AC's |
+| Part | Content | Waits for | ACs |
 |---|---|---|---|
-| **A — back-up, alarm, oefening, herstel** | rol `app_backup`, `deploy/backup.env`, image en service in `deploy/backup/`, opruimworkflow, nazorg-SQL, runbook, sjabloon herstelblad | ADR 0108 | AC-1 t/m AC-16 |
-| **B — release** | export vóór elke release, poort op markeerbestand en herstelblad | A, en de release-workflow van ST-10 | AC-17 t/m AC-19 |
+| **A — backup, alarm, drill, restore** | role `app_backup`, `deploy/backup.env`, image and service in `deploy/backup/`, prune workflow, post-restore SQL, runbook, recovery sheet template | ADR 0108 | AC-1 to AC-16 |
+| **B — release** | export before every release, gate on marker file and recovery sheet | A, and the release workflow of ST-10 | AC-17 to AC-19 |
 
-## Doel
+## Goal
 
-Elke app uit de template zet elke nacht een versleutelde export in een map die ze zelf kiest, merkt het binnen een dag als
-dat stopt, bewijst elke week dat de export terug te zetten is, en kan na een ramp door iemand anders dan de bouwer worden
-hersteld.
+Every app from the template puts an encrypted export every night in a folder it chooses itself, notices within a day when
+that stops, proves every week that the export can be restored, and can be restored after a disaster by someone other than
+the builder.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Wie | Mag |
+| Who | May |
 |---|---|
-| `app_backup` (databaserol) | alles lezen, inclusief `better_auth`; geen enkel schrijfrecht |
-| back-uptaak op de host | exporteren, versleutelen met de publieke sleutel, toevoegen aan de map en opsommen; niet wissen |
-| oefening op de host | de privésleutel en een identiteit die de map mag lezen (aanvaard risico, ADR 0108 punt 6) |
-| opruimtaak (geplande workflow in een beschermde environment) | opsommen en oude exports wissen; kent geen databasegeheim en geen privésleutel |
-| `app_migrator` | terugzetten en de nazorg-SQL uitvoeren; eigenaar van de tabellen |
-| houders van het herstelblad (twee mensen, in het app-ADR) | privésleutel, toegang tot de map, `AUTH_SECRET` en de andere productiegeheimen |
-| elke rol in de app | niets; de app kent back-ups niet |
+| `app_backup` (database role) | read everything, including `better_auth`; no write privilege at all |
+| backup job on the host | export, encrypt with the public key, add to the folder and list; not delete |
+| drill on the host | the private key and an identity that may read the folder (accepted risk, ADR 0108 point 6) |
+| prune job (scheduled workflow in a protected environment) | list and delete old exports; knows no database secret and no private key |
+| `app_migrator` | restore and run the post-restore SQL; owner of the tables |
+| holders of the recovery sheet (two people, in the app ADR) | private key, access to the folder, `AUTH_SECRET` and the other production secrets |
+| every role in the app | nothing; the app does not know about backups |
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-Geen migratie. Eén rol in `db/init/01-roles.sql` en in het runbook voor beheerde databases (R-DB-01):
+No migration. One role in `db/init/01-roles.sql` and in the runbook for managed databases (R-DB-01):
 
 ```sql
 create role app_backup login bypassrls;
@@ -42,39 +42,39 @@ alter role app_backup set statement_timeout = '30min';
 grant connect on database app to app_backup;
 ```
 
-Nergens eigenaar van, geen lid van een andere rol dan `pg_read_all_data`. `db/tests/rolattributen.sql` krijgt erbij: van
-de vijf rollen van de template plus `app_backup` heeft alleen `app_backup` `BYPASSRLS` en geen van hen `superuser`;
-`pg_read_all_data` heeft precies één lid (`app_backup`) en `pg_write_all_data` geen; `app_backup` heeft een
-`statement_timeout` (R-DB-02; `pg_dump` zet die zelf op 0, dus de export begrenst hij niet); volgens `has_table_privilege`, `has_schema_privilege` en `has_function_privilege` heeft
-`app_backup` geen `insert`, `update`, `delete`, `truncate`, `create` of `execute` op een functie van klasse `client` of
-`auth`; en ook na `set transaction read write` faalt een insert met 42501.
+Owner of nothing, member of no role other than `pg_read_all_data`. `db/tests/rolattributen.sql` gains: of the five
+roles of the template plus `app_backup`, only `app_backup` has `BYPASSRLS` and none of them `superuser`;
+`pg_read_all_data` has exactly one member (`app_backup`) and `pg_write_all_data` none; `app_backup` has a
+`statement_timeout` (R-DB-02; `pg_dump` sets it to 0 itself, so it does not limit the export); according to `has_table_privilege`, `has_schema_privilege` and `has_function_privilege`
+`app_backup` has no `insert`, `update`, `delete`, `truncate`, `create` or `execute` on a function of class `client` or
+`auth`; and even after `set transaction read write` an insert fails with 42501.
 
-De nazorg na herstel is geen databasefunctie maar een SQL-bestand in de image (`db/backup/after-restore.sql`) dat als
-`app_migrator` draait. `app_migrator` is eigenaar van de tabellen in `better_auth` en lid van `app_definer` (de insert-policy
-op `app.audit_log`). Er komen geen rechten bij; R-DB-14 en de allowlist in `db/tests/invarianten.sql` blijven gelijk.
+The post-restore step is not a database function but an SQL file in the image (`db/backup/after-restore.sql`) that runs
+as `app_migrator`. `app_migrator` owns the tables in `better_auth` and is a member of `app_definer` (the insert policy
+on `app.audit_log`). No privileges are added; R-DB-14 and the allowlist in `db/tests/invarianten.sql` stay the same.
 
-## Routes en foutcodes
+## Routes and error codes
 
-Geen route. De scripts eindigen met een vaste code op de foutuitvoer en exitcode 1:
+No route. The scripts end with a fixed code on the error output and exit code 1:
 
-| Code | Wanneer |
+| Code | When |
 |---|---|
-| `CONFIG_INVALID` | `deploy/backup.env` mist een verplichte sleutel of heeft een ongeldige waarde |
-| `VERSION_MISMATCH` | `pg_dump` heeft een andere major dan de server |
-| `ALREADY_RUNNING` | een andere run houdt het lock (`flock`) langer dan 10 minuten vast |
-| `UPLOAD_FAILED` | na drie pogingen niet in de map, of grootte of hash klopt niet |
-| `RESTORE_FAILED` | `pg_restore` of de migratie faalt |
-| `CHECK_FAILED:<code>` | een pgTAP-bestand of herstelcontrole faalt; `<code>` is die van de controle |
-| `TARGET_NOT_EMPTY` | het doel van `herstel naar` heeft al een schema `app` of een tabel `public.schema_migrations` |
-| `NO_RECENT_DRILL` | geen markeerbestand van een geslaagde oefening in de laatste acht dagen |
-| `NO_RECOVERY_SHEET` | `BACKUP_RECOVERY_SHEET_CONFIRMED` ontbreekt of is ouder dan twaalf maanden |
+| `CONFIG_INVALID` | `deploy/backup.env` lacks a mandatory key or has an invalid value |
+| `VERSION_MISMATCH` | `pg_dump` has a different major than the server |
+| `ALREADY_RUNNING` | another run holds the lock (`flock`) for longer than 10 minutes |
+| `UPLOAD_FAILED` | not in the folder after three attempts, or size or hash does not match |
+| `RESTORE_FAILED` | `pg_restore` or the migration fails |
+| `CHECK_FAILED:<code>` | a pgTAP file or restore check fails; `<code>` is that of the check |
+| `TARGET_NOT_EMPTY` | the target of `herstel naar` already has a schema `app` or a table `public.schema_migrations` |
+| `NO_RECENT_DRILL` | no marker file of a successful drill in the last eight days |
+| `NO_RECOVERY_SHEET` | `BACKUP_RECOVERY_SHEET_CONFIRMED` is missing or older than twelve months |
 
-## Instellen: `deploy/backup.env`
+## Setup: `deploy/backup.env`
 
-Eén bestand per app, in git, geen geheimen. Gewone `SLEUTEL=waarde`-regels, zodat de shellscripts het zonder extra tool
-lezen. Een zod-schema in `scripts/` valideert het in `gate:fast`; de scripts toetsen bij de start alleen of de verplichte
-sleutels er zijn. Verplicht: `BACKUP_FOLDER`, `BACKUP_PUBLIC_KEY`, `BACKUP_KEEP_DAYS`. Optioneel:
-`BACKUP_RECOVERY_SHEET_CONFIRMED`; back-ups lopen ook zonder, alleen de productiepoort eist hem.
+One file per app, in git, no secrets. Plain `SLEUTEL=waarde` lines, so the shell scripts read it without an extra tool.
+A zod schema in `scripts/` validates it in `gate:fast`; at start the scripts only check that the mandatory keys are
+present. Mandatory: `BACKUP_FOLDER`, `BACKUP_PUBLIC_KEY`, `BACKUP_KEEP_DAYS`. Optional:
+`BACKUP_RECOVERY_SHEET_CONFIRMED`; backups also run without it, only the production gate demands it.
 
 ```sh
 BACKUP_FOLDER=verenigingsdrive:Back-ups/ABAS
@@ -83,238 +83,242 @@ BACKUP_KEEP_DAYS=30
 BACKUP_RECOVERY_SHEET_CONFIRMED=2026-12-01
 ```
 
-- `BACKUP_FOLDER` is een rclone-adres: standaard een gedeelde Drive of SharePoint; ook een Storage Box of S3-achtige opslag.
-  Het app-ADR legt de keuze vast, hoe de schrijver niet kan wissen, en of de app het overschrijfrisico (ADR 0108 punt 6)
-  met andere opslag afdekt.
-- `BACKUP_KEEP_DAYS` is minstens 7. Er blijven altijd minstens zeven exports staan.
-- `BACKUP_RECOVERY_SHEET_CONFIRMED` zet de eigenaar via een PR, op de dag dat het herstelblad compleet is bij twee mensen, en
-  opnieuw na elke wissel van een geheim en minstens eens per jaar.
+- `BACKUP_FOLDER` is an rclone address: by default a shared Drive or SharePoint; also a Storage Box or S3-like storage.
+  The app ADR records the choice, how the writer cannot delete, and whether the app covers the overwrite risk (ADR 0108
+  point 6) with other storage.
+- `BACKUP_KEEP_DAYS` is at least 7. At least seven exports always remain.
+- The owner sets `BACKUP_RECOVERY_SHEET_CONFIRMED` via a PR, on the day the recovery sheet is complete with two people,
+  and again after every change of a secret and at least once a year.
 
-De planning staat niet in dit bestand maar in de planner van de host (cron of een systemd-timer; runbook "Planner instellen").
+The schedule is not in this file but in the scheduler of the host (cron or a systemd timer; runbook "Planner instellen").
 
-**Geheimen per plek**
+**Secrets per place**
 
-| Plek | Geheimen |
+| Place | Secrets |
 |---|---|
-| host, back-uptaak | `BACKUP_DATABASE_URL` (als `app_backup`), rclone-configuratie van de schrijver, `SMTP_URL` met afzender en ontvanger van de foutmail, `BACKUP_HEARTBEAT_URL` |
-| host, oefening | daarnaast de privésleutel, de wachtwoorden van de rollen voor de wegwerpdatabase en `BACKUP_DRILL_HEARTBEAT_URL` |
-| opruimtaak | alleen de rclone-configuratie van de opruimer, in een beschermde GitHub-environment |
-| release-workflow (deel B) | draait de release op de host: de schrijver; anders een identiteit die de map alleen mag lezen, in een beschermde environment |
+| host, backup job | `BACKUP_DATABASE_URL` (as `app_backup`), rclone configuration of the writer, `SMTP_URL` with sender and recipient of the failure mail, `BACKUP_HEARTBEAT_URL` |
+| host, drill | in addition the private key, the passwords of the roles for the throwaway database and `BACKUP_DRILL_HEARTBEAT_URL` |
+| prune job | only the rclone configuration of the pruner, in a protected GitHub environment |
+| release workflow (part B) | if the release runs on the host: the writer; otherwise an identity that may only read the folder, in a protected environment |
 
-## Image en uitvoeren
+## Image and running
 
-`db/backup/Dockerfile` bouwt op `db/docker/Dockerfile` (Postgres 17 met pgTAP en de clienttools, gelijke versie) en voegt
-`age`, `rclone`, `curl` en `dbmate` toe, elk op versie en checksum gepind (`dbmate` op dezelfde versie als in `compose.yaml`).
-De herstelcontroles en `after-restore.sql` komen bij de build in de image; de migraties niet (R-DEPLOY-03): de service
-mount `db/migrations/` en `db/restore-checks/` alleen-lezen uit de checkout van de huidige release. De scripts zijn bash
-met `set -euo pipefail` in `db/backup/`. De productieservice staat in `deploy/backup/compose.yaml`; de `compose.yaml` van de lokale stack krijgt alleen
-een testvariant onder profiel `test`. De opruimtaak draait als `.github/workflows/backup-prune.yml` in de environment
-`backup`, die alleen vanaf `main` start.
+`db/backup/Dockerfile` builds on `db/docker/Dockerfile` (Postgres 17 with pgTAP and the client tools, same version) and adds
+`age`, `rclone`, `curl` and `dbmate`, each pinned on version and checksum (`dbmate` on the same version as in `compose.yaml`).
+The restore checks and `after-restore.sql` go into the image at build time; the migrations do not (R-DEPLOY-03): the service
+mounts `db/migrations/` and `db/restore-checks/` read-only from the checkout of the current release. The scripts are bash
+with `set -euo pipefail` in `db/backup/`. The production service is in `deploy/backup/compose.yaml`; the `compose.yaml` of the local stack only gets
+a test variant under profile `test`. The prune job runs as `.github/workflows/backup-prune.yml` in the environment
+`backup`, which only starts from `main`.
 
 **`backup run [--release]`**
 
-1. Lees `deploy/backup.env`; ontbreekt een verplichte sleutel, `CONFIG_INVALID`. Pak het lock met `flock` op een bestand in
-   een volume van de host (vrij zodra het proces stopt; elke container ziet hetzelfde bestand), anders na 10 minuten
-   `ALREADY_RUNNING`.
-2. Major van `pg_dump` gelijk aan die van de server, anders `VERSION_MISMATCH`.
-3. `pg_dump --format=custom --exclude-schema=tap --exclude-extension=pgtap --lock-wait-timeout=5min` als `app_backup`,
-   direct door `age` met de publieke sleutel, naar een tijdelijk bestand. Er komt nooit een onversleutelde export op schijf.
-   Met `pipefail` maakt een `pg_dump` die halverwege stopt de hele stap mislukt, ook als `age` netjes eindigt.
-4. Uploaden als `<app>-<UTC-tijd>[-release].dump.age`, hooguit drie pogingen; een naam wordt nooit hergebruikt. Daarna
-   vergelijkt `rclone` grootte en, waar de opslag een hash kent, de hash; wijkt iets af, `UPLOAD_FAILED`. Tijdelijk bestand weg.
-5. Is de export kleiner dan de helft van de mediaan van de vorige zeven gewone exports (zonder `-release`), dan een
-   waarschuwingsmail. De run slaagt wel.
-6. Melden bij `BACKUP_HEARTBEAT_URL`.
+1. Read `deploy/backup.env`; if a mandatory key is missing, `CONFIG_INVALID`. Take the lock with `flock` on a file in
+   a volume of the host (released as soon as the process stops; every container sees the same file), otherwise after 10
+   minutes `ALREADY_RUNNING`.
+2. Major of `pg_dump` equal to that of the server, otherwise `VERSION_MISMATCH`.
+3. `pg_dump --format=custom --exclude-schema=tap --exclude-extension=pgtap --lock-wait-timeout=5min` as `app_backup`,
+   straight through `age` with the public key, to a temporary file. An unencrypted export never lands on disk.
+   With `pipefail`, a `pg_dump` that stops halfway makes the whole step fail, even if `age` ends cleanly.
+4. Upload as `<app>-<UTC-tijd>[-release].dump.age`, at most three attempts; a name is never reused. Then `rclone`
+   compares size and, where the storage knows a hash, the hash; if anything differs, `UPLOAD_FAILED`. Temporary file removed.
+5. If the export is smaller than half the median of the previous seven regular exports (without `-release`), a warning
+   mail. The run still succeeds.
+6. Report to `BACKUP_HEARTBEAT_URL`.
 
-Bij een fout in elke stap: tijdelijk bestand weg, foutmail, geen melding.
+On a failure in any step: temporary file removed, failure mail, no report.
 
-**Opruimen** (opruimtaak, dagelijks): wist exports waarvan de tijd in de naam meer dan `BACKUP_KEEP_DAYS` × 24 uur vóór het
-opruimen ligt, behalve de nieuwste zeven gewone exports, en wist niets als de nieuwste ouder is dan 26 uur. Release-exports
-volgen dezelfde termijn maar tellen niet mee voor de zeven. Markeerbestanden: de nieuwste tien blijven. Een fout of een
-overslag laat de workflow falen, zodat GitHub de eigenaar mailt; de opruimtaak heeft geen SMTP.
+**Pruning** (prune job, daily): deletes exports whose time in the name is more than `BACKUP_KEEP_DAYS` × 24 hours before
+the pruning, except the newest seven regular exports, and deletes nothing if the newest is older than 26 hours. Release
+exports follow the same term but do not count towards the seven. Marker files: the newest ten remain. A failure or a
+skip makes the workflow fail, so GitHub mails the owner; the prune job has no SMTP.
 
-**`herstel oefening`** (wekelijks, op de host)
+**`herstel oefening`** (weekly, on the host)
 
-1. Nieuwste export ophalen en ontsleutelen naar een tijdelijke map met rechten `0700`.
-2. Een lege Postgres starten in dezelfde container (eigen datamap in de tijdelijke map, alleen op een unix-socket),
-   `db/init/` toepassen. Dat mag hier: de database is wegwerp en niet bereikbaar.
-3. Terugzetten als `app_migrator` met `db/backup/restore.sh`: `pg_restore -l` naar een lijst, de ACL-regels van de schema's
-   direct na het aanmaken van die schema's zetten, en `pg_restore -L <lijst> --exit-on-error`. Zo heeft `app_definer` zijn
-   rechten op `app` voordat een object aan hem wordt overgedragen. Dan `dbmate up` naar de gemounte migraties. Daarna
-   controleert het script dat elke `security definer`-functie en de view `app.accounts` eigenaar `app_definer` hebben.
-4. `db/tests/invarianten.sql` en `security.sql`: policies, grants en invarianten in de herstelde database zijn gelijk. Rollen
-   zelf zitten niet in een export; die toetst de oefening niet.
-5. De herstelcontroles van de app: SQL-bestanden in `db/restore-checks/*.sql`, elk met één rij `ok boolean` en een vaste
-   `code`. De template levert er één: elke gebruiker met een rol heeft een rij in `user_roles`.
-6. Postgres stoppen, tijdelijke map weg. Een markeerbestand `drill-ok-<UTC-datum>.txt` met alleen de naam van de geteste
-   export in de map zetten, en melden bij `BACKUP_DRILL_HEARTBEAT_URL` (venster bij die dienst: acht dagen).
+1. Fetch the newest export and decrypt it to a temporary folder with permissions `0700`.
+2. Start an empty Postgres in the same container (own data directory in the temporary folder, only on a unix socket),
+   apply `db/init/`. That is allowed here: the database is throwaway and not reachable.
+3. Restore as `app_migrator` with `db/backup/restore.sh`: `pg_restore -l` to a list, set the ACL entries of the schemas
+   right after those schemas are created, and `pg_restore -L <lijst> --exit-on-error`. That way `app_definer` has its
+   privileges on `app` before an object is handed over to it. Then `dbmate up` to the mounted migrations. After that
+   the script checks that every `security definer` function and the view `app.accounts` have owner `app_definer`.
+4. `db/tests/invarianten.sql` and `security.sql`: policies, grants and invariants in the restored database are equal.
+   Roles themselves are not in an export; the drill does not test them.
+5. The restore checks of the app: SQL files in `db/restore-checks/*.sql`, each with one row `ok boolean` and a fixed
+   `code`. The template ships one: every user with a role has a row in `user_roles`.
+6. Stop Postgres, remove the temporary folder. Put a marker file `drill-ok-<UTC-datum>.txt` with only the name of the
+   tested export in the folder, and report to `BACKUP_DRILL_HEARTBEAT_URL` (window at that service: eight days).
 
-**`herstel naar <doel-url> [<bestand>]`** (alleen via het runbook)
+**`herstel naar <doel-url> [<bestand>]`** (only via the runbook)
 
-1. Eis: de doel-database is nieuw en leeg, de rollen en de rechten op databaseniveau bestaan al (runbook "Nieuwe server":
-   rollen, `create database … owner app_migrator`, `revoke all on database … from public`, `grant connect` aan `api_user`,
-   `auth_service` en `app_backup`; ook als de database niet `app` heet). Het script past `db/init/` niet toe en installeert
-   geen pgTAP. Heeft het doel al een schema `app` of een tabel `public.schema_migrations`, dan `TARGET_NOT_EMPTY`, vóór het
-   iets schrijft. Zo kan het nooit over de draaiende database heen, hoe die ook genoemd wordt.
-2. Toont welke export, van wanneer, en wat er sindsdien verloren gaat; bevestigen met de naam van de app.
-3. Ophalen, ontsleutelen, terugzetten met `db/backup/restore.sh` zoals in de oefening, `dbmate up`.
-4. De herstelcontroles uit `db/restore-checks/` (alleen-lezen SQL).
-5. `db/backup/after-restore.sql` als `app_migrator`, in één transactie: alle rijen uit `better_auth.session` en
-   `better_auth.verification` weg, `session_version` van elke rij in `better_auth."user"` plus één, en één regel in
-   `app.audit_log` met actie `core.restore`, `target_type` `backup` en als `target_id` de bestandsnaam van de export (die
-   bevat de tijd); `details` blijft leeg (R-DB-15).
-6. Toont de volgende stappen uit het runbook: de app tijdelijk tegen de nieuwe database starten en als beheerder met de
-   tweede factor inloggen (dat bewijst `AUTH_SECRET`); pas overschakelen als de oude app minstens een uur geen links meer
-   uitgeeft (getekende links voor een e-mailwijziging verlopen na `EMAIL_CHANGE_TTL_SECONDS`; ze staan niet in de database
-   en hun eenmalige claim kan na herstel ontbreken); achtergrondtaken uit laten (zodra die bestaan); uitnodigingen opnieuw
-   versturen; verwijderverzoeken sinds de exportdatum nalopen.
+1. Requirement: the target database is new and empty, the roles and the database-level privileges already exist (runbook
+   "Nieuwe server": roles, `create database … owner app_migrator`, `revoke all on database … from public`, `grant connect`
+   to `api_user`, `auth_service` and `app_backup`; also if the database is not called `app`). The script does not apply
+   `db/init/` and installs no pgTAP. If the target already has a schema `app` or a table `public.schema_migrations`, then
+   `TARGET_NOT_EMPTY`, before it writes anything. That way it can never overwrite the running database, whatever its name.
+2. Shows which export, from when, and what is lost since then; confirm with the name of the app.
+3. Fetch, decrypt, restore with `db/backup/restore.sh` as in the drill, `dbmate up`.
+4. The restore checks from `db/restore-checks/` (read-only SQL).
+5. `db/backup/after-restore.sql` as `app_migrator`, in one transaction: all rows from `better_auth.session` and
+   `better_auth.verification` removed, `session_version` of every row in `better_auth."user"` plus one, and one entry in
+   `app.audit_log` with action `core.restore`, `target_type` `backup` and as `target_id` the file name of the export (which
+   contains the time); `details` stays empty (R-DB-15).
+6. Shows the next steps from the runbook: start the app temporarily against the new database and log in as administrator
+   with the second factor (that proves `AUTH_SECRET`); only switch over once the old app has not handed out links for at
+   least an hour (signed links for an email change expire after `EMAIL_CHANGE_TTL_SECONDS`; they are not in the database
+   and their single-use claim can be missing after a restore); keep background jobs off (once they exist); send
+   invitations again; go through deletion requests since the export date.
 
-Eén rij terughalen gaat door terugzetten naast productie en overnemen via een gereviewde migratie of definer-functie
-(R-DB-08).
+Recovering one row is done by restoring next to production and copying it over via a reviewed migration or definer
+function (R-DB-08).
 
-## De map instellen, eenmalig
+## Setting up the folder, once
 
-Het runbook beschrijft per soort map hoe de schrijver niet kan wissen. Bij een gedeelde Google Drive: de schrijver is
-Bijdrager (kan uploaden, niet wissen), de opruimer is Inhoudsbeheerder. Een Bijdrager kan wel overschrijven en oude versies
-weghalen; dat is het aanvaarde risico uit ADR 0108 punt 6, en het runbook noemt het. Bij elke andere soort noemt het app-ADR
-hoe. Bij het instellen probeert de beheerder één keer met de inloggegevens van de schrijver een proefbestand te wissen; dat
-moet mislukken. Ook controleert hij dat de host de inloggegevens van de opruimer niet heeft.
+The runbook describes per kind of folder how the writer cannot delete. With a shared Google Drive: the writer is
+Contributor (can upload, not delete), the pruner is Content manager. A Contributor can still overwrite and remove old
+versions; that is the accepted risk from ADR 0108 point 6, and the runbook names it. For every other kind the app ADR
+states how. During setup the administrator tries once to delete a test file with the credentials of the writer; that
+must fail. He also checks that the host does not have the credentials of the pruner.
 
-## Kopieer de vorm van
+## Integration
 
-- `db/init/01-roles.sql` — rollen met hun instellingen, buiten de migraties.
-- `db/tests/rolattributen.sql` — de toets op rolattributen die één benoemde uitzondering krijgt.
-- `db/migrations/20261021120000_account_lifecycle.sql` — SQL die `session_version` verhoogt en een auditregel schrijft.
-- `db/docker/Dockerfile` — een op versie en digest gepinde image; de image `backup` bouwt erop voort.
-- `compose.yaml` — een service onder een eigen profiel, voor de testvariant.
-- `docs/operations/eerste-admin.md` — een runbook dat een ander dan de bouwer kan volgen.
+n/a — the app calls no external service ("Roles and who sees what": the app does not know about backups). The backup job on the host writes with rclone to the folder from the app ADR and reports to a heartbeat URL; that is host tooling outside the integration pattern of ADR 0077 and is in "Setup: `deploy/backup.env`".
 
-## Hergebruik en UX
+## Copy the shape of
 
-Geen scherm. Teksten voor mensen staan in de mails en het runbook.
+- `db/init/01-roles.sql` — roles with their settings, outside the migrations.
+- `db/tests/rolattributen.sql` — the test on role attributes that gets one named exception.
+- `db/migrations/20261021120000_account_lifecycle.sql` — SQL that raises `session_version` and writes an audit entry.
+- `db/docker/Dockerfile` — an image pinned on version and digest; the image `backup` builds on it.
+- `compose.yaml` — a service under its own profile, for the test variant.
+- `docs/operations/eerste-admin.md` — a runbook that someone other than the builder can follow.
+
+## Reuse and UX
+
+No screen. Texts for people are in the mails and the runbook.
 
 - "Back-up van {app} mislukt": "De back-up van {tijd} is mislukt ({code}). De laatste geslaagde is van {laatste}. Volg
   docs/operations/back-up-en-herstel.md, sectie 'Back-up mislukt'."
 - "Back-up van {app} veel kleiner dan normaal": "De export van {tijd} is {grootte}, normaal rond {mediaan}. Controleer of er
   data is verdwenen."
-- "Hersteltest van {app} mislukt": code en de sectie "Hersteltest mislukt".
+- "Hersteltest van {app} mislukt": code and the section "Hersteltest mislukt".
 - "Back-ups van {app} niet opgeruimd": "De nieuwste back-up is van {laatste}; er is niets gewist."
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-**Deel A**
+**Part A**
 
-- **backup/AC-1** — Gegeven de vijf rollen van de template en `app_backup`, dan heeft alleen `app_backup` `BYPASSRLS` en
-  geen van hen `superuser`; `pg_read_all_data` heeft alleen `app_backup` als lid en `pg_write_all_data` geen; `app_backup`
-  heeft een `statement_timeout`, volgens de rechtenfuncties geen schrijf-, aanmaak- of uitvoerrecht uit de spec, en ook na
-  `set transaction read write` faalt een insert in elke tabel van `public`, `app` en `better_auth` met 42501. Toets: `db/tests/rolattributen.sql`
-- **backup/AC-2** — Gegeven rijen in elke tabel van `public`, `app` en `better_auth` op de lokale stack (met pgTAP), dan bevat
-  een export als `app_backup` elke rij en geen `pgtap`; als `app_migrator` faalt hij met een fout over row security en komt er
-  geen bestand. Toets: `test/backup/export.int.test.ts` (nieuw)
-- **backup/AC-3** — Gegeven een `pg_dump` met een andere major dan de server, dan stopt `backup run` vóór het exporteren met
-  `VERSION_MISMATCH`. Toets: `test/backup/run.int.test.ts` (nieuw)
-- **backup/AC-4** — Gegeven een geslaagde run, dan staat er één nieuw bestand in de map, is het alleen met de privésleutel te
-  lezen, staat er geen onversleuteld bestand op schijf en krijgt `BACKUP_HEARTBEAT_URL` één aanvraag. Toets: `test/backup/run.int.test.ts` (nieuw)
-- **backup/AC-5** — Gegeven een map die drie keer weigert, of een geüpload bestand met een andere grootte of hash, dan eindigt
-  de run met `UPLOAD_FAILED`; gegeven een `pg_dump` die na een deel van de data stopt, dan eindigt de run met een fout en
-  komt er geen upload. In beide gevallen is het tijdelijke bestand weg, gaat er een foutmail uit en geen melding. Toets: `test/backup/run.int.test.ts` (nieuw)
-- **backup/AC-6** — Gegeven een export kleiner dan de helft van de mediaan van de vorige zeven, dan slaagt de run en gaat er
-  één waarschuwingsmail uit. Toets: `test/backup/run.int.test.ts` (nieuw)
-- **backup/AC-7** — Gegeven `deploy/backup.env` met een ontbrekende verplichte sleutel, een onbekende sleutel,
-  `BACKUP_KEEP_DAYS` onder 7 of een waarde die op een privésleutel lijkt (`AGE-SECRET-KEY-`), dan faalt de validatie in
-  `gate:fast` met de naam van de sleutel en eindigt `backup run` met `CONFIG_INVALID`; zonder
-  `BACKUP_RECOVERY_SHEET_CONFIRMED` slaagt de validatie en loopt `backup run`. Toets: `test/backup/config.test.ts` (nieuw)
-- **backup/AC-8** — Gegeven een run die het lock vasthoudt, dan wacht een tweede run in een andere container en eindigt na
-  10 minuten met `ALREADY_RUNNING`; wordt de eerste gedood, dan krijgt de volgende het lock meteen. Toets: `test/backup/run.int.test.ts` (nieuw)
-- **backup/AC-9** — Gegeven 40 dagelijkse exports, één per 24 uur met de nieuwste 1 uur oud, en `BACKUP_KEEP_DAYS` 30, dan
-  wist opruimen precies de tien die meer dan 720 uur oud zijn; gegeven dat de
-  nieuwste ouder is dan 26 uur, of minder dan zeven exports, dan wist het niets. Toets: `test/backup/opruimen.int.test.ts` (nieuw)
-- **backup/AC-10** — Gegeven de inloggegevens van de schrijver op een map zonder wisrecht, dan faalt een wis-poging en
-  slaagt `backup run` toch (hij hoeft niets te wissen). Toets: `test/backup/opruimen.int.test.ts` (nieuw)
-- **backup/AC-11** — Gegeven `.github/workflows/backup-prune.yml` en elke andere workflow die een `BACKUP_`-geheim leest, dan
-  heeft elke job daarin `environment: backup`; een fixture zonder environment laat de check falen. Toets: `test/rails/backup-workflows.test.ts` (nieuw)
-- **backup/AC-12** — Gegeven een geslaagde export, dan slaagt `herstel oefening` met terugzetten als `app_migrator`, zonder
-  `AUTH_SECRET` in zijn omgeving: migreren, de twee pgTAP-bestanden en de herstelcontroles groen, een markeerbestand in de
-  map en één aanvraag naar `BACKUP_DRILL_HEARTBEAT_URL`. Dit draait op een export van een echte template-database met alle
-  migraties, en daarna heeft elke `security definer`-functie en de view `app.accounts` eigenaar `app_definer`. Toets: `test/backup/oefening.int.test.ts` (nieuw)
-- **backup/AC-13** — Gegeven een export van een oudere migratiestand, dan zet de oefening hem terug en migreert hij hem zonder
-  fout. Toets: `test/backup/oefening.int.test.ts` (nieuw)
-- **backup/AC-14** — Gegeven een herstelcontrole met `ok = false` of een beschadigd bestand, dan faalt de oefening met
-  `CHECK_FAILED:<code>` of `RESTORE_FAILED`, zonder markeerbestand en zonder melding. Toets: `test/backup/oefening.int.test.ts` (nieuw)
-- **backup/AC-15** — Gegeven een doel met een schema `app` of een tabel `public.schema_migrations`, dan eindigt
-  `herstel naar` met `TARGET_NOT_EMPTY` vóór het iets schrijft; gegeven een leeg doel met bestaande rollen, dan past het
-  `db/init/` niet toe, installeert het geen pgTAP, bestaan na afloop de sessie- en verification-rijen uit de export niet
-  meer, is `session_version` van elke gebruiker met één verhoogd en staat er één auditregel `core.restore` met de
-  bestandsnaam als `target_id` en lege `details`. Toets: `test/backup/herstel.int.test.ts` (nieuw)
-- **backup/AC-16** — Gegeven het runbook en het sjabloon herstelblad, dan hebben ze de secties "Map instellen", "Planner
-  instellen", "Back-up mislukt", "Hersteltest mislukt", "Nieuwe server", "Volledig herstel", "Eén rij terughalen" en
-  "Sleutel of geheim kwijt", en vraagt het herstelblad om de vergelijking van `age-keygen -y` met `BACKUP_PUBLIC_KEY`
-  (structuurtest). Toets: `test/docs/back-up-runbook.test.ts` (nieuw)
+- **backup/AC-1** — Given the five roles of the template and `app_backup`, then only `app_backup` has `BYPASSRLS` and
+  none of them `superuser`; `pg_read_all_data` has only `app_backup` as member and `pg_write_all_data` none; `app_backup`
+  has a `statement_timeout`, according to the privilege functions no write, create or execute privilege from the spec, and
+  even after `set transaction read write` an insert into every table of `public`, `app` and `better_auth` fails with 42501. Test: `db/tests/rolattributen.sql`
+- **backup/AC-2** — Given rows in every table of `public`, `app` and `better_auth` on the local stack (with pgTAP), then an
+  export as `app_backup` contains every row and no `pgtap`; as `app_migrator` it fails with an error about row security and
+  no file is produced. Test: `test/backup/export.int.test.ts` (new)
+- **backup/AC-3** — Given a `pg_dump` with a different major than the server, then `backup run` stops before exporting with
+  `VERSION_MISMATCH`. Test: `test/backup/run.int.test.ts` (new)
+- **backup/AC-4** — Given a successful run, then there is one new file in the folder, it can only be read with the private
+  key, there is no unencrypted file on disk and `BACKUP_HEARTBEAT_URL` gets one request. Test: `test/backup/run.int.test.ts` (new)
+- **backup/AC-5** — Given a folder that refuses three times, or an uploaded file with a different size or hash, then the
+  run ends with `UPLOAD_FAILED`; given a `pg_dump` that stops after part of the data, then the run ends with an error and
+  no upload happens. In both cases the temporary file is gone, a failure mail goes out and no report. Test: `test/backup/run.int.test.ts` (new)
+- **backup/AC-6** — Given an export smaller than half the median of the previous seven, then the run succeeds and one
+  warning mail goes out. Test: `test/backup/run.int.test.ts` (new)
+- **backup/AC-7** — Given `deploy/backup.env` with a missing mandatory key, an unknown key, `BACKUP_KEEP_DAYS` below 7
+  or a value that looks like a private key (`AGE-SECRET-KEY-`), then the validation in `gate:fast` fails with the name of
+  the key and `backup run` ends with `CONFIG_INVALID`; without `BACKUP_RECOVERY_SHEET_CONFIRMED` the validation succeeds
+  and `backup run` runs. Test: `test/backup/config.test.ts` (new)
+- **backup/AC-8** — Given a run that holds the lock, then a second run in another container waits and ends after
+  10 minutes with `ALREADY_RUNNING`; if the first is killed, the next one gets the lock immediately. Test: `test/backup/run.int.test.ts` (new)
+- **backup/AC-9** — Given 40 daily exports, one per 24 hours with the newest 1 hour old, and `BACKUP_KEEP_DAYS` 30, then
+  pruning deletes exactly the ten that are more than 720 hours old; given that the
+  newest is older than 26 hours, or fewer than seven exports, then it deletes nothing. Test: `test/backup/opruimen.int.test.ts` (new)
+- **backup/AC-10** — Given the credentials of the writer on a folder without delete permission, then a delete attempt fails
+  and `backup run` still succeeds (it does not need to delete anything). Test: `test/backup/opruimen.int.test.ts` (new)
+- **backup/AC-11** — Given `.github/workflows/backup-prune.yml` and every other workflow that reads a `BACKUP_` secret, then
+  every job in it has `environment: backup`; a fixture without environment makes the check fail. Test: `test/rails/backup-workflows.test.ts` (new)
+- **backup/AC-12** — Given a successful export, then `herstel oefening` succeeds with restoring as `app_migrator`, without
+  `AUTH_SECRET` in its environment: migrating, the two pgTAP files and the restore checks green, a marker file in the
+  folder and one request to `BACKUP_DRILL_HEARTBEAT_URL`. This runs on an export of a real template database with all
+  migrations, and afterwards every `security definer` function and the view `app.accounts` have owner `app_definer`. Test: `test/backup/oefening.int.test.ts` (new)
+- **backup/AC-13** — Given an export of an older migration state, then the drill restores it and migrates it without
+  error. Test: `test/backup/oefening.int.test.ts` (new)
+- **backup/AC-14** — Given a restore check with `ok = false` or a damaged file, then the drill fails with
+  `CHECK_FAILED:<code>` or `RESTORE_FAILED`, without a marker file and without a report. Test: `test/backup/oefening.int.test.ts` (new)
+- **backup/AC-15** — Given a target with a schema `app` or a table `public.schema_migrations`, then `herstel naar` ends
+  with `TARGET_NOT_EMPTY` before it writes anything; given an empty target with existing roles, then it does not apply
+  `db/init/`, installs no pgTAP, afterwards the session and verification rows from the export no longer exist, the
+  `session_version` of every user is raised by one and there is one audit entry `core.restore` with the file name as
+  `target_id` and empty `details`. Test: `test/backup/herstel.int.test.ts` (new)
+- **backup/AC-16** — Given the runbook and the recovery sheet template, then they have the sections "Map instellen", "Planner
+  instellen", "Back-up mislukt", "Hersteltest mislukt", "Nieuwe server", "Volledig herstel", "Eén rij terughalen" and
+  "Sleutel of geheim kwijt", and the recovery sheet asks for the comparison of `age-keygen -y` with `BACKUP_PUBLIC_KEY`
+  (structure test). Test: `test/docs/back-up-runbook.test.ts` (new)
 
-**Deel B**
+**Part B**
 
-- **backup/AC-17** — Gegeven een release, dan draait `backup run --release` als eerste stap, vóór `dbmate up` en vóór de
-  nieuwe code live gaat; faalt die, dan gaat er niets live. Toets: `test/backup/release.int.test.ts` (nieuw)
-- **backup/AC-18** — Gegeven geen markeerbestand `drill-ok-*` van de laatste acht dagen in de map, dan weigert de poort met
-  `NO_RECENT_DRILL`. Toets: `test/backup/poort.int.test.ts` (nieuw)
-- **backup/AC-19** — Gegeven `deploy/backup.env` zonder `BACKUP_RECOVERY_SHEET_CONFIRMED`, of met een datum ouder dan twaalf
-  maanden, dan weigert de poort met `NO_RECOVERY_SHEET`. Toets: `test/backup/poort.int.test.ts` (nieuw)
+- **backup/AC-17** — Given a release, then `backup run --release` runs as the first step, before `dbmate up` and before the
+  new code goes live; if it fails, nothing goes live. Test: `test/backup/release.int.test.ts` (new)
+- **backup/AC-18** — Given no marker file `drill-ok-*` from the last eight days in the folder, then the gate refuses with
+  `NO_RECENT_DRILL`. Test: `test/backup/poort.int.test.ts` (new)
+- **backup/AC-19** — Given `deploy/backup.env` without `BACKUP_RECOVERY_SHEET_CONFIRMED`, or with a date older than twelve
+  months, then the gate refuses with `NO_RECOVERY_SHEET`. Test: `test/backup/poort.int.test.ts` (new)
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag |
+| Situation | Behaviour |
 |---|---|
-| Opruimtaak valt uit (ook: GitHub zet de workflow na 60 dagen stil) | de map groeit; veilig |
-| Gekaapte host overschrijft exports in een Drive | de oefening faalt binnen een week en alarmeert; aanvaard risico (ADR 0108 punt 6) |
-| Gekaapte host maakt een vals markeerbestand | de poort laat de release door; aanvaard risico, de poort houdt vergissingen tegen |
-| Privésleutel kwijt | oude exports zijn onbruikbaar; nieuw sleutelpaar, `BACKUP_PUBLIC_KEY` via PR, herstelblad opnieuw bevestigen |
-| `AUTH_SECRET` op het herstelblad klopt niet | merkt de beheerder bij het inloggen vóór het overschakelen; de tweede factor opnieuw instellen via het beheerdersrunbook |
-| Herstel op een beheerde database zonder `pg_read_all_data` of `BYPASSRLS` | het app-ADR noemt de rol die de export maakt; de oefening bewijst dat hij werkt |
-| Lopende uitnodigingen na herstel | ongeldig; runbook: opnieuw uitnodigen |
-| Een lid vroeg na de export om verwijdering | runbook: verwijderverzoeken sinds de exportdatum nalopen, voor zover nog bekend; bij een ramp aanvaard risico (ADR 0108) |
+| Prune job stops working (also: GitHub disables the workflow after 60 days) | the folder grows; safe |
+| Compromised host overwrites exports in a Drive | the drill fails within a week and raises an alarm; accepted risk (ADR 0108 point 6) |
+| Compromised host creates a fake marker file | the gate lets the release through; accepted risk, the gate stops mistakes |
+| Private key lost | old exports are unusable; new key pair, `BACKUP_PUBLIC_KEY` via PR, confirm the recovery sheet again |
+| `AUTH_SECRET` on the recovery sheet is wrong | the administrator notices when logging in before the switchover; set up the second factor again via the administrator runbook |
+| Restore on a managed database without `pg_read_all_data` or `BYPASSRLS` | the app ADR names the role that makes the export; the drill proves that it works |
+| Pending invitations after a restore | invalid; runbook: invite again |
+| A member asked for deletion after the export | runbook: go through deletion requests since the export date, as far as still known; in a disaster accepted risk (ADR 0108) |
 
-## Raakt ook
+## Also affects
 
-- `db/init/01-roles.sql` en `db/tests/rolattributen.sql` (bestaande test, nieuw gedrag: de tester past hem aan, de PR noemt
-  het, R-TEST-02).
-- `docs/framework.md`: R-DB-01 (de rol, en de enige met `BYPASSRLS`), R-DB-13 (uitzondering voor de nazorg-SQL), R-ARCH-05 en
-  R-ARCH-10 (nieuwe mappen), R-PROV-06, R-SEC-06. R-DEPLOY-03 en R-DB-15 blijven waar. ADR 0039 en 0043 wijzigen op de
-  punten van ADR 0108.
-- `compose.yaml` (testvariant), `deploy/backup/`, `.github/workflows/backup-prune.yml` en de GitHub-environment `backup`:
-  gate-paden en een instelling die de eigenaar zet.
-- `test:db`; `gate:fast` krijgt de validatie van `deploy/backup.env` en de check op workflows (AC-11).
-- `docs/nieuwe-app.md` noemt de productiepoort; `docs/operations/back-up-en-herstel.md` is nieuw.
-- Spec [achtergrondtaken](achtergrondtaken.md): een schakelaar waarmee taken bij de start uit blijven, voor na een herstel.
+- `db/init/01-roles.sql` and `db/tests/rolattributen.sql` (existing test, new behavior: the tester adapts it, the PR names
+  it, R-TEST-02).
+- `docs/framework.md`: R-DB-01 (the role, and the only one with `BYPASSRLS`), R-DB-13 (exception for the post-restore SQL), R-ARCH-05 and
+  R-ARCH-10 (new folders), R-PROV-06, R-SEC-06. R-DEPLOY-03 and R-DB-15 remain true. ADR 0039 and 0043 change on the
+  points of ADR 0108.
+- `compose.yaml` (test variant), `deploy/backup/`, `.github/workflows/backup-prune.yml` and the GitHub environment `backup`:
+  gate paths and a setting the owner sets.
+- `test:db`; `gate:fast` gets the validation of `deploy/backup.env` and the check on workflows (AC-11).
+- `docs/nieuwe-app.md` names the production gate; `docs/operations/back-up-en-herstel.md` is new.
+- Spec [achtergrondtaken](achtergrondtaken.md): a switch that keeps jobs off at start, for after a restore.
 
-## Buiten scope
+## Out of scope
 
-- restic of een ander back-upprogramma; een tweede bestemming (kan per app-ADR); doorlopend archiveren.
-- Back-up op hosting zonder planner (per app-ADR).
-- Een statuspagina en een leesbare export voor het bestuur: eigen specs, na deze.
-- Een knop in de app die iets start, wijzigt of terugzet.
+- restic or another backup program; a second destination (possible per app ADR); continuous archiving.
+- Backup on hosting without a scheduler (per app ADR).
+- A status page and a readable export for the board: separate specs, after this one.
+- A button in the app that starts, changes or restores anything.
 
-## Testplan
+## Test plan
 
-- Integratietests tegen de echte stack met een lokale map als bestemming (één met en één zonder wisrecht), een
-  nep-dodemansknop en Mailpit voor de mails.
-- Bij oplevering van deel A: één volledig herstel volgens het runbook door iemand anders dan de bouwer, met de gemeten tijd
-  in de PR. Daarna jaarlijks als advies in het runbook.
-- `pnpm gate:fast`, `pnpm gate:slow` en `pnpm ratchet` groen; uitslag in de PR.
+- Integration tests against the real stack with a local folder as destination (one with and one without delete
+  permission), a fake dead man's switch and Mailpit for the mails.
+- On delivery of part A: one full restore following the runbook by someone other than the builder, with the measured time
+  in the PR. After that yearly as advice in the runbook.
+- `pnpm gate:fast`, `pnpm gate:slow` and `pnpm ratchet` green; result in the PR.
 
-## Open vragen
+## Open questions
 
-Een vraag zonder aanbeveling (de eigenaar kiest) blokkeert `goedgekeurd`; een vraag met aanbeveling mag blijven staan. `check-docs` telt elke regel in deze sectie met het waarschuwingsteken en "open" (ook met U+FE0F of hoofdletter, ook zonder opsommingsteken).
+A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a question with a recommendation may remain. `check-docs` counts every line in this section with the warning sign and "open" (also with U+FE0F or a capital letter, also without a bullet).
 
-- **OV-1** — Versleutelen met `age` (publieke sleutel) of met `gpg` en een wachtwoord. Aanbeveling: `age`; de back-uptaak heeft
-  dan nooit een geheim om te lezen, en een app die de oefening elders laat draaien, houdt de host helemaal blind.
-- **OV-2** — Standaard bewaartermijn. Aanbeveling: 30 dagen, altijd minstens zeven exports.
-- **OV-3 ✅ besloten** — De oefening draait standaard op de host; een gekaapte host kan dan oude exports lezen (eigenaar, 2026-11-23).
-- **OV-4 ✅ besloten** — Een gedeelde Drive of SharePoint mag de standaardmap zijn, met het overschrijfrisico benoemd (eigenaar, 2026-11-23).
-- **OV-5 ✅ besloten** — De nazorg is een SQL-stap als `app_migrator`, geen definer-functie (eigenaar, 2026-11-23).
-- **OV-6 ✅ besloten** — Productie vraagt een server met planner; hosting zonder planner regelt het per app-ADR (eigenaar, 2026-11-23).
-- **OV-7** — Welke dodemansknop. Aanbeveling: de template noemt geen dienst; elke URL die een gemiste melding alarmeert werkt.
-- **OV-8** — Verwijderverzoeken na een ramp. Aanbeveling: het risico aanvaarden in de template; een app met gevoelige
-  ledendata kiest in haar ADR een klein logboek buiten de database.
-- **OV-9 ✅ besloten** — De migraties komen bij het draaien uit de checkout van de release, niet uit de image (eigenaar, 2026-11-23).
-- **OV-10 ✅ besloten** — Na deze fixronde geen nieuwe reviewronde op papier; de bouw-PR bewijst het terugzetten als
-  `app_migrator` op een echte template-database (AC-12) (eigenaar, 2026-11-23).
+- **OV-1** — Encrypt with `age` (public key) or with `gpg` and a password. Recommendation: `age`; the backup job then
+  never has a secret to read, and an app that runs the drill elsewhere keeps the host completely blind.
+- **OV-2** — Default retention period. Recommendation: 30 days, always at least seven exports.
+- **OV-3 ✅ decided** — The drill runs on the host by default; a compromised host can then read old exports (owner, 2026-11-23).
+- **OV-4 ✅ decided** — A shared Drive or SharePoint may be the default folder, with the overwrite risk named (owner, 2026-11-23).
+- **OV-5 ✅ decided** — The post-restore step is an SQL step as `app_migrator`, not a definer function (owner, 2026-11-23).
+- **OV-6 ✅ decided** — Production requires a server with a scheduler; hosting without a scheduler handles it per app ADR (owner, 2026-11-23).
+- **OV-7** — Which dead man's switch. Recommendation: the template names no service; any URL that alarms on a missed report works.
+- **OV-8** — Deletion requests after a disaster. Recommendation: accept the risk in the template; an app with sensitive
+  member data chooses in its ADR a small log outside the database.
+- **OV-9 ✅ decided** — At run time the migrations come from the checkout of the release, not from the image (owner, 2026-11-23).
+- **OV-10 ✅ decided** — After this fix round no new review round on paper; the build PR proves the restore as
+  `app_migrator` on a real template database (AC-12) (owner, 2026-11-23).

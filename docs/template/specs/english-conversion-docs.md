@@ -19,7 +19,7 @@ file, and after it `old-rids` refuses an old id in every line a translation adds
 
 Owner decisions (2026-12-06):
 
-- D1 changelog: `changelog-behoud` (`scripts/kit/check-docs.mjs:343-356`) compares every released section of
+- D1 changelog: `changelog-behoud` (`scripts/kit/check-docs.mjs:399-424`) compares every released section of
   `docs/template-changelog.md` byte for byte with the merge-base, so no translation of a released section can pass.
   Deel A changes the check: a released section may change only when its version heading stays byte-equal, its B1
   multiset and B2 structure equal the base, and every text unit it changes is a translation out of Dutch (the unit
@@ -252,9 +252,9 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-docs.mjs` — `changelogBehoud` (:343-356), the check deel A changes; its key and message shape stay.
-- `scripts/kit/invariance-checks.mjs` — `bucketCompare` (:80) and `structureCompare` (:139), the B1 and B2 comparisons
-  deel A reuses per released section.
+- `scripts/kit/check-docs.mjs` — `changelogBehoud` (:399-424), the check deel A changes; its key and message shape stay.
+- `scripts/kit/invariance-markdown.mjs` — `bucketCompare` (:72) and `structureCompare` (:131), re-exported by
+  `scripts/kit/invariance-checks.mjs:14`, the B1 and B2 comparisons deel A reuses per released section.
 - `test/rails/changelog-behoud.test.ts` — temporary repositories with a merge-base, the cases deel A extends.
 - `test/docs/rulebook-english.test.ts` — the verbatim guard every translation part feeds (D16) and the shape of a part
   test (heading assertions with a red case on the Dutch base).
@@ -331,9 +331,9 @@ Deel C to E — ADRs
   `^Revised: \d{4}-\d{2}-\d{2}: translated to English \(ADR 0116, phase 4\); no change in decision$`, every revision
   line of the base is still there with its text byte for byte behind `Revised:`, no line starts with `Herzien:`, its
   title keeps `# NNNN — `, and it has a verbatim file; the test is red on the Dutch base of each listed ADR. Test:
-  `test/docs/english-docs-adr-c.test.ts` (new)
+  `test/docs/english-docs-adr-c.test.ts`
 - **english-conversion-docs/AC-5** — The same as AC-4 for the file list of deel D. Test:
-  `test/docs/english-docs-adr-d.test.ts` (new)
+  `test/docs/english-docs-adr-d.test.ts`
 - **english-conversion-docs/AC-6** — The same as AC-4 for the file list of deel E, except an ADR the test names as
   already English at the part's base (ADR 0116, D11): it gets no translated line, and its four revision lines of
   `main` at this spec keep their text byte for byte, each with the label `Revised:`. Test:
@@ -351,16 +351,16 @@ Deel F to N — specs
   for the end state only), and the coverage assertion is red on a copy without the test that names one listed id.
   Test: `test/docs/english-docs-specs-f.test.ts` (new)
 - **english-conversion-docs/AC-8** — The same as AC-7 for the file list of deel G. Test:
-  `test/docs/english-docs-specs-g.test.ts` (new)
+  `test/docs/english-docs-specs-g.test.ts`
 - **english-conversion-docs/AC-9** — The same as AC-7 for the file list of deel H. Test:
   `test/docs/english-docs-specs-h.test.ts` (new)
 - **english-conversion-docs/AC-10** — The same as AC-7 for the file list of deel I. Test:
   `test/docs/english-docs-specs-i.test.ts` (new)
 - **english-conversion-docs/AC-11** — The same as AC-7 for the file list of deel J, and `leerlus.md` keeps
-  `report only the issue number (#<nr>), not the text`. Test: `test/docs/english-docs-specs-j.test.ts` (new),
+  `report only the issue number (#<nr>), not the text`. Test: `test/docs/english-docs-specs-j.test.ts`,
   `test/rails/leerpunt-sjabloon.test.ts`
 - **english-conversion-docs/AC-12** — The same as AC-7 for the file list of deel K. Test:
-  `test/docs/english-docs-specs-k.test.ts` (new)
+  `test/docs/english-docs-specs-k.test.ts`
 - **english-conversion-docs/AC-13** — The same as AC-7 for the file list of deel L, and `rolhek-vooraf.md` has status
   `approved`. Test: `test/docs/english-docs-specs-l.test.ts` (new), `test/docs/vervallen-documenten-weg.test.ts`
 - **english-conversion-docs/AC-14** — The same as AC-7 for the file list of deel M, `sandbox-plaatshouders.md` has status
@@ -369,7 +369,7 @@ Deel F to N — specs
 - **english-conversion-docs/AC-15** — The same as AC-7 for the file list of deel N, `template-repo/AC-5` keeps the
   withdrawal form as `— Withdrawn by ADR 0095 … Was: `, and the `templateregime` AC-1, AC-6, AC-7 and AC-14 blocks
   still pin ADR 0093 with English key words (`withdrawn`, `content check`). Test:
-  `test/docs/english-docs-specs-n.test.ts` (new), `test/scripts/pr-merge-samenvoegen.test.ts`
+  `test/docs/english-docs-specs-n.test.ts`, `test/scripts/pr-merge-samenvoegen.test.ts`
 
 Deel O to W — the other docs
 
@@ -379,7 +379,7 @@ Deel O to W — the other docs
   with the English task cells and its commands and placeholders (`<nr>`, `<run-id>`, `<job-id>`, `<volledige-sha>`,
   `<zoekwoord>`) unchanged, the cloud paragraph still names `mcp__github__create_pull_request`, the headings
   "Migratie in de cloud" and "Metingen lezen" stay Dutch (D14), and each file has a verbatim file; each changed heading
-  or key-word assertion is red on the Dutch base. Test: `test/docs/english-docs-operations-o.test.ts` (new),
+  or key-word assertion is red on the Dutch base. Test: `test/docs/english-docs-operations-o.test.ts`,
   `test/rails/review-checklists.test.ts`, `test/rails/check-docs-recept-rolhek.test.ts`,
   `test/docs/cloud-pr-route.test.ts`
 - **english-conversion-docs/AC-17** — Given the other `docs/operations/*.md` at the head, when the tests run, then the
@@ -387,7 +387,7 @@ Deel O to W — the other docs
   protocol keeps its `### 5.` final-report section and the lesson chain with English key words, the pre-sort guide
   keeps `## Prompt` and the label code spans, `` | `<app-tabel>` `` and `<!-- terminal: eigenaar -->` are unchanged,
   and each file has a verbatim file; each changed assertion is red on the Dutch base. Test:
-  `test/docs/english-docs-operations-p.test.ts` (new), `test/docs/mail-outbox-runbook.test.ts`,
+  `test/docs/english-docs-operations-p.test.ts`, `test/docs/mail-outbox-runbook.test.ts`,
   `test/rails/leerpunt-sjabloon.test.ts`, `test/rails/opleveren-skill.test.ts`
 - **english-conversion-docs/AC-18** — Given the UI docs at the head, when the part test runs, then each has a verbatim
   file that lists only UI strings and quoted Dutch names, and its headings are English. Test:
@@ -396,7 +396,7 @@ Deel O to W — the other docs
   `## Now`, `## Next`, `## Parked`, `## Decisions`, every former bare `stuk <n>` reads `phase 1, part <n>`, `feiten fase`
   shows the same items with the same phases as on the base, `check:roadmap` reports nothing against the base, and the
   leespad test replaces the English `## Next` heading; the heading assertion is red on the Dutch base. Test:
-  `test/docs/english-docs-roadmap.test.ts` (new), `test/rails/meting-stuurt-leespad.test.ts`
+  `test/docs/english-docs-roadmap.test.ts`, `test/rails/meting-stuurt-leespad.test.ts`
 - **english-conversion-docs/AC-20** — Given each file of `docs/reviews/` and `docs/roadmap-archief.md` at the head,
   when the part test runs, then a section `## Summary (English)` of at most 15 lines follows the title, the detector
   classes none of its units as Dutch, the rest of the file is byte-equal to the base, and the summary of the archive

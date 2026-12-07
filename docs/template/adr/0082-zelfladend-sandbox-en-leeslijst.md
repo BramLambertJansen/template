@@ -1,81 +1,82 @@
-# 0082 — Zelfladende paden: afscherming door de sandbox, vooraf een leeslijst
+# 0082 — Self-loading paths: shielding by the sandbox, a read list beforehand
 
-Status: geaccepteerd
-Herzien: 2026-11-05 (#566): punt 2, `./.git/commondir` blijft in `denyWrite`; S0 vervalt na meting M0 deel 2.
-Herzien: 2026-11-05 (#584): punt 2, een echt `.git/commondir` helpt niet; een agentsessie werkt in een worktree.
-Herzien: 2026-11-05 (#588): punt 2 en 4, gewijzigd door [0083](0083-bewaking-met-minder-wrijving.md): `./.git/commondir` gaat uit `denyWrite`, elke hook valt dicht bij een geplant bestand; de worktree is een keuze.
-Herzien: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-11-17 (#774): punt 1 vervalt, de lijst in `denyWrite` is nooit gebouwd (eigenaarbesluit)
-Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Status: accepted
+Revised: 2026-11-05 (#566): punt 2, `./.git/commondir` blijft in `denyWrite`; S0 vervalt na meting M0 deel 2.
+Revised: 2026-11-05 (#584): punt 2, een echt `.git/commondir` helpt niet; een agentsessie werkt in een worktree.
+Revised: 2026-11-05 (#588): punt 2 en 4, gewijzigd door [0083](0083-bewaking-met-minder-wrijving.md): `./.git/commondir` gaat uit `denyWrite`, elke hook valt dicht bij een geplant bestand; de worktree is een keuze.
+Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-17 (#774): punt 1 vervalt, de lijst in `denyWrite` is nooit gebouwd (eigenaarbesluit)
+Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Wijzigt [0071](0071-rolhek-vooraf-vaste-lijst.md) punt 2 en [0061](0061-claude-sandbox-werkstraat.md) punt 3. Drempel: A3
-(een grens verschuift van tekst naar het besturingssysteem). Aanleiding: leerpunt #500 (PR #494, drie reviewrondes met
-telkens nieuwe omwegen). Uitwerking: [spec rolhek-vooraf](../specs/rolhek-vooraf.md)
+Changes [0071](0071-rolhek-vooraf-vaste-lijst.md) point 2 and [0061](0061-claude-sandbox-werkstraat.md) point 3. Threshold: A3
+(a boundary shifts from text to the operating system). Trigger: lesson #500 (PR #494, three review rounds with
+new workarounds each time). Worked out in: [spec rolhek-vooraf](../specs/rolhek-vooraf.md)
 rolhek-vooraf/AC-3.
 
 ## Context
 
-0071 punt 2 is al een leeslijst, maar alleen voor woorden die letterlijk een zelfladend pad noemen. Voor wat een pad niet
-letterlijk noemt (een map erboven, het impliciete doel van een uitpakker, een doeloptie), somt de code programma's en vormen
-op: kopiëren, uitpakken en wissen in `rails/hooks/lib/zelfladend.mjs`. Elke reviewronde vond er een die ontbrak. Onzichtbaar
-blijven `rm -rf "$PWD"`, `chmod -R 000 .claude` en `node -e` met een samengesteld pad.
+0071 point 2 is already a read list, but only for words that literally name a self-loading path. For what a path does not
+name literally (a folder above it, the implicit target of an extractor, a target option), the code enumerates programs and forms:
+copying, extracting and deleting in `rails/hooks/lib/zelfladend.mjs`. Every review round found one that was missing. Invisible
+remain `rm -rf "$PWD"`, `chmod -R 000 .claude` and `node -e` with a composed path.
 
-Wat er is, gemeten op 4 november 2026 in de hoofdcheckout, via `/proc/self/mountinfo` vanuit Bash:
+What there is, measured on 4 November 2026 in the main checkout, through `/proc/self/mountinfo` from Bash:
 
-- Claude Code zelf koppelt alleen-lezen: `.claude/settings.json`, `.claude/settings.local.json`, `.claude/hooks`
-  (met `.cache`), `.claude/skills`, `.claude/agents`, `.git/hooks`, `.git/config` en per worktree `config.worktree` en
-  `commondir`. `.mcp.json` maskeert het. Dat is ingebouwd en hangt af van de versie.
-- Schrijfbaar zijn `lefthook.yml`, `node_modules` (de git-hookstub valt terug op de lefthook daarin), `.git/refs`,
-  `packed-refs`, `HEAD`, `index`, `info` en `objects`.
-- De afscherming geldt voor de hele sessie en voor elke rol (een subagent krijgt dezelfde mounts), maar alleen voor Bash.
-  Hooks draaien buiten de sandbox, net als de `sandbox.excludedCommands`.
-- Git werkt er niet omheen: `git switch` en `git merge --ff-only` breken af op een afgeschermd `settings.json` (review
-  2026-10-12 punt 9).
+- Claude Code itself mounts read-only: `.claude/settings.json`, `.claude/settings.local.json`, `.claude/hooks`
+  (with `.cache`), `.claude/skills`, `.claude/agents`, `.git/hooks`, `.git/config` and per worktree `config.worktree` and
+  `commondir`. `.mcp.json` it masks. That is built in and depends on the version.
+- Writable are `lefthook.yml`, `node_modules` (the git hook stub falls back on the lefthook in it), `.git/refs`,
+  `packed-refs`, `HEAD`, `index`, `info` and `objects`.
+- The shielding applies to the whole session and to every role (a subagent gets the same mounts), but only to Bash.
+  Hooks run outside the sandbox, as do the `sandbox.excludedCommands`.
+- Git does not get around it: `git switch` and `git merge --ff-only` abort on a shielded `settings.json` (review
+  2026-10-12 point 9).
 
-0071 wees `denyWrite` op zelfladende bestanden af, omdat git dan halverwege faalt en zelf in `.git` schrijft. Dit besluit
-draait dat deels om. Voor `settings.json` en de stubs geldt het falen van git al, door Claude Code zelf. Nieuw is alleen
-`lefthook.yml`. Heel `.git` blijft buiten `denyWrite`.
+0071 rejected `denyWrite` on self-loading files, because git then fails halfway and itself writes in `.git`. This decision
+partly reverses that. For `settings.json` and the stubs the failing of git already applies, through Claude Code itself. New is only
+`lefthook.yml`. All of `.git` stays outside `denyWrite`.
 
-## Besluit
+## Decision
 
-1. *(vervallen: de lijst in `denyWrite` is nooit gebouwd; de uitvoering verviel met 0091
-   punt 3. Wat blijft is de toets vooraf van punt 3 en wat Claude Code zelf afschermt, zie Context.)*
-2. *(vervallen, zie 0083)*
-3. **Vooraf een leeslijst, ook voor wat geen pad letterlijk noemt.** Een woord kan naar een zelfladend pad wijzen:
-   letterlijk, als glob, als map erboven, of als niet-herleidbare expansie. Een commando met zo'n woord gaat alleen door
-   bij een programma van een vaste leeslijst, of bij git volgens de bestaande git-regels. Elk ander programma valt dicht.
-   Het impliciete doel van uitpakkers en van `find` zonder startpad blijft een regel. Voor een niet-herleidbare expansie
-   (`rm -rf "$PWD"`) is dat niet gebouwd; die stap vervalt met 0091 punt 3.
-4. **De grens wordt benoemd, niet gedicht.** Wat buiten de grens valt:
-   - een programma dat zelf een pad samenstelt; geen tekstregel ziet dat, ook niet bij git zelf (`git update-ref`,
+1. *(withdrawn: the list in `denyWrite` was never built; the implementation lapsed with 0091
+   point 3. What remains is the check in advance of point 3 and what Claude Code shields itself, see Context.)*
+2. *(withdrawn, see 0083)*
+3. **A read list beforehand, also for what no path names literally.** A word can point to a self-loading path:
+   literally, as a glob, as a folder above it, or as an irreducible expansion. A command with such a word goes through only
+   for a program from a fixed read list, or for git according to the existing git rules. Every other program fails closed.
+   The implicit target of extractors and of `find` without a start path stays a rule. For an irreducible expansion
+   (`rm -rf "$PWD"`) that has not been built; that step lapses with 0091 point 3.
+4. **The boundary is named, not closed.** What falls outside the boundary:
+   - a program that composes a path itself; no text rule sees that, not even for git itself (`git update-ref`,
      `git push . HEAD:refs/remotes/origin/main`);
-   - refs, `HEAD` en `index`; die laden geen code. Ze worden gezien door de stub-lader (die leest zijn anker) en de remote;
+   - refs, `HEAD` and `index`; those load no code. They are seen by the stub loader (which reads its anchor) and the remote;
    - `node_modules`;
-   - `settings.local.json` en `.mcp.json`, die Claude Code laadt maar git niet volgt. Ze komen in `zelfladend` en krijgen
-     dus de regel vooraf, maar niet in `denyWrite`;
-   - een `.git` die een agent zelf plant (`x/.git` met `core.fsmonitor`, dan `cd x`). De statusregel draait daar buiten
-     de sandbox `git status`, omdat de hookroot bewust de cwd volgt (voor worktrees). Dat is een bestaand restrisico. Het
-     gaat dicht als elke hook git start met veilige opties (`-c core.fsmonitor=false` en dergelijke); dat is een eigen
-     leerpunt;
-   - het git dat Claude Code zelf buiten de sandbox draait, zonder hook ertussen (de `gitStatus`-context bij start,
-     hervatten of compacteren). Gemeten (M0 deel 2, alleen in `claude -p`): het leest de config uit een nieuw
-     `.git/commondir` en zet op elke aanroep `core.fsmonitor=`, `core.hooksPath=/dev/null` en `hook.*.enabled=false`. Dat
-     is gedrag van die versie, niet iets wat de repo afdwingt; zie 0083 punt 1;
-   - wat een excludedCommand buiten de sandbox doet, ook git. Die commando's beschermt alleen het rolhek vooraf.
-     Schrijft er een een zelfladend pad, dan draait de vervangen stub de toets zelf. Er staat dan geen toets meer
-     tussen, alleen de vraag aan de eigenaar vooraf (`permissions.ask`).
+   - `settings.local.json` and `.mcp.json`, which Claude Code loads but git does not track. They go into `zelfladend` and so get
+     the rule beforehand, but not into `denyWrite`;
+   - a `.git` that an agent plants itself (`x/.git` with `core.fsmonitor`, then `cd x`). The status line runs `git status` there outside
+     the sandbox, because the hook root deliberately follows the cwd (for worktrees). That is an existing residual risk. It
+     gets closed when every hook starts git with safe options (`-c core.fsmonitor=false` and the like); that is a separate
+     lesson;
+   - the git that Claude Code itself runs outside the sandbox, without a hook in between (the `gitStatus` context at start,
+     resume or compaction). Measured (M0 part 2, only in `claude -p`): it reads the config from a new
+     `.git/commondir` and sets on every call `core.fsmonitor=`, `core.hooksPath=/dev/null` and `hook.*.enabled=false`. That
+     is behaviour of that version, not something the repo enforces; see 0083 point 1;
+   - what an excludedCommand does outside the sandbox, git included. Those commands are protected only by the role gate beforehand.
+     If one of them writes a self-loading path, the replaced stub runs the check itself. Then no check stands
+     in between any more, only the question to the owner beforehand (`permissions.ask`).
 
-## Alternatieven
+## Alternatives
 
-- **De opsomming blijven dichten.** Elke ronde een nieuwe vorm, en `node -e` gaat nooit dicht.
-- **Heel `.git`, of `node_modules`, in `denyWrite`.** Dan falen `commit`, `fetch` en `pnpm install`.
-- **`./.git/commondir` beschermen met S0 of een echt bestand.** Vervallen na meting; zie 0083.
-- **Alleen de sandbox, geen regel vooraf.** Dan blijft voor `.git/refs` alleen een toets achteraf, en die ziet ze niet.
-- **Bash van subagents helemaal beperken tot de leeslijst.** Dan kunnen developer en tester geen tests meer draaien.
-- **Een sandbox per rol.** Die kent Claude Code niet.
+- **Keep closing the enumeration.** Every round a new form, and `node -e` never gets closed.
+- **All of `.git`, or `node_modules`, in `denyWrite`.** Then `commit`, `fetch` and `pnpm install` fail.
+- **Protecting `./.git/commondir` with S0 or a real file.** Withdrawn after measurement; see 0083.
+- **Only the sandbox, no rule beforehand.** Then for `.git/refs` only a check afterwards remains, and that does not see them.
+- **Restricting Bash of subagents entirely to the read list.** Then developer and tester can no longer run tests.
+- **A sandbox per role.** Claude Code does not know that.
 
-## Gevolgen
+## Consequences
 
-- `git merge origin/main`, `pull` en `checkout` falen in de sandbox als ze `.claude/settings.json` of de stubs meenemen:
-  Claude Code schermt die af (zie Context). Dat beperkt 0061 punt 3, spec claude-sandbox-werkstraat AC-6 en de conflictroute
-  van R-WORK-12.
+- `git merge origin/main`, `pull` and `checkout` fail in the sandbox if they take `.claude/settings.json` or the stubs along:
+  Claude Code shields those (see Context). That restricts 0061 point 3, spec claude-sandbox-werkstraat AC-6 and the conflict route
+  of R-WORK-12.

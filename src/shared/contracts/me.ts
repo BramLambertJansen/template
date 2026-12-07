@@ -4,8 +4,8 @@ import { MAX_NAME_LENGTH } from '../limits.ts';
 import { roles } from '../roles.ts';
 import { defineContract } from './kit.ts';
 
-// GET /api/me (spec accountbeheer): wie ben ik, met de rol uit de database (`role`). `twoFactor`: TOTP ingesteld (spec
-// accountbeheer-uitbreiding, AC-27). Engelse veldnamen zonder alias voor de oude (spec eigen-account, AC-15).
+// GET /api/me (spec accountbeheer): who am I, with the role from the database (`role`). `twoFactor`: TOTP set up (spec
+// accountbeheer-uitbreiding, AC-27). English field names without an alias for the old ones (spec eigen-account, AC-15).
 export const meOutput = z
   .object({ id: z.string(), name: z.string(), email: z.string(), role: z.enum(roles.names), twoFactor: z.boolean() })
   .strict();

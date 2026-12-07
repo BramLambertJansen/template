@@ -1,35 +1,35 @@
 ---
-status: goedgekeurd # #515
+status: approved # #515
 namespace: uitgaande-client
 ---
 
-# Uitgaande client en foutcodes voor partners
+# Outbound client and error codes for partners
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Do not omit a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-Core levert één uitgaande client in `src/core/api/outbound/` en de foutcodes `UPSTREAM_INVALID`, `UPSTREAM_UNAVAILABLE` en
-`UPSTREAM_TIMEOUT` (ADR 0077 punt 2, 3 en 10; de eerste twee werkstappen van ST-15). Ze gaan samen in één PR, omdat de client zonder
-de codes niets kan gooien.
+Core provides one outbound client in `src/core/api/outbound/` and the error codes `UPSTREAM_INVALID`, `UPSTREAM_UNAVAILABLE` and
+`UPSTREAM_TIMEOUT` (ADR 0077 points 2, 3 and 10; the first two work steps of ST-15). They go together in one PR, because the client
+cannot throw anything without the codes.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Een gebruiker ziet bij een partnerfout alleen de tekst van de `UPSTREAM_*`-code. De app maakt per koppeling één client, via het register (`integrations.client`, spec [koppelingsregister](koppelingsregister.md)), en mag grenzen
-lager zetten, nooit hoger. De partner ziet methode, URL, body, de vaste `headers` van de app, de headers die
-de client zet (`Accept`, `Content-Type`, `Idempotency-Key`) en de standaardheaders van `fetch` (`User-Agent`, `Accept-Encoding`).
+On a partner error a user sees only the text of the `UPSTREAM_*` code. The app creates one client per integration, via the registry (`integrations.client`, spec [koppelingsregister](koppelingsregister.md)), and may set limits
+lower, never higher. The partner sees method, URL, body, the fixed `headers` of the app, the headers that
+the client sets (`Accept`, `Content-Type`, `Idempotency-Key`) and the default headers of `fetch` (`User-Agent`, `Accept-Encoding`).
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen migratie, tabel of functie.
+n/a — no migration, table or function.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| — | geen nieuwe route | — | nieuw: `UPSTREAM_INVALID` 502, `UPSTREAM_UNAVAILABLE` 503, `UPSTREAM_TIMEOUT` 504 |
+| — | no new route | — | new: `UPSTREAM_INVALID` 502, `UPSTREAM_UNAVAILABLE` 503, `UPSTREAM_TIMEOUT` 504 |
 
-**API** (`src/core/api/outbound/index.ts`; geen `any`, ≤ 3 parameters per functie):
+**API** (`src/core/api/outbound/index.ts`; no `any`, ≤ 3 parameters per function):
 
 ```ts
 createOutboundClient(config: {
@@ -54,172 +54,186 @@ client.call<S extends z.ZodType, const E extends number = never>(request: {
 guardWithUser(withUser: WithUser): WithUser; // work-callback onder de markering
 ```
 
-**Vertaling.** Een `UPSTREAM_*` is een `AppError` zonder `cause`, tekst, status of body van de partner.
+**Translation.** An `UPSTREAM_*` is an `AppError` without `cause`, text, status or body of the partner.
 
-| Uitkomst van de laatste poging | Herhaald | Uitkomst |
+| Outcome of the last attempt | Retried | Outcome |
 |---|---|---|
-| 2xx en `schema.safeParse` slaagt (204 of lege body: schema krijgt `undefined`) | — | `ok: true` |
-| 2xx met ongeldige JSON, schemafout of te groot; 3xx (nooit gevolgd); andere 4xx | nee | `UPSTREAM_INVALID` |
-| status in `expect` (alleen 400–499 behalve 429) | nee | `ok: false` |
-| 429, 502, 503, 504, netwerkfout | ja | `UPSTREAM_UNAVAILABLE` |
-| andere 5xx | nee | `UPSTREAM_UNAVAILABLE` |
-| poging afgebroken op haar eigen signaal | ja | `UPSTREAM_TIMEOUT` |
+| 2xx and `schema.safeParse` succeeds (204 or empty body: schema gets `undefined`) | — | `ok: true` |
+| 2xx with invalid JSON, schema error or too large; 3xx (never followed); other 4xx | no | `UPSTREAM_INVALID` |
+| status in `expect` (only 400–499 except 429) | no | `ok: false` |
+| 429, 502, 503, 504, network error | yes | `UPSTREAM_UNAVAILABLE` |
+| other 5xx | no | `UPSTREAM_UNAVAILABLE` |
+| attempt aborted on its own signal | yes | `UPSTREAM_TIMEOUT` |
 
-Een body die de client niet leest (`expect`, 3xx, herhaalde 429 of 5xx, te grote `Content-Length`), sluit hij met
+A body the client does not read (`expect`, 3xx, retried 429 or 5xx, too large `Content-Length`) it closes with
 `response.body?.cancel()`.
 
-**Herhalen** alleen bij `GET`, `HEAD` of met `idempotencyKey` (header `Idempotency-Key`, bij elke poging dezelfde; 1 t/m
-`MAX_ID_LENGTH` zichtbare ASCII-tekens). Wachten: willekeurig tussen 0 en `min(OUTBOUND_BACKOFF_MAX_MS, OUTBOUND_BACKOFF_BASE_MS ×
-2^(n−1))`, of precies `Retry-After` (gehele seconden, of HTTP-datum naar boven afgerond op seconden; ongeldig telt als afwezig). Past de
-wachttijd plus een minimale poging (`min(timeoutMs, 250 ms)`) niet in het restbudget, dan stopt de client met de uitkomst van de
-laatste poging, zonder te wachten. Elke poging krijgt `AbortSignal.timeout(min(timeoutMs, restbudget))`, ook voor de body;
+**Retry** only on `GET`, `HEAD` or with `idempotencyKey` (header `Idempotency-Key`, the same on every attempt; 1 to
+`MAX_ID_LENGTH` visible ASCII characters). Wait: random between 0 and `min(OUTBOUND_BACKOFF_MAX_MS, OUTBOUND_BACKOFF_BASE_MS ×
+2^(n−1))`, or exactly `Retry-After` (whole seconds, or HTTP date rounded up to seconds; invalid counts as absent). If the
+wait plus a minimal attempt (`min(timeoutMs, 250 ms)`) does not fit in the remaining budget, the client stops with the outcome of the
+last attempt, without waiting. Every attempt gets `AbortSignal.timeout(min(timeoutMs, restbudget))`, also for the body;
 `redirect: 'manual'`.
 
-**URL.** Tekenreeks `baseUrl` (zonder slot-`/`) plus sjabloon, dan `new URL`; nooit `new URL(path, base)`. Het sjabloon bevat alleen
-`[A-Za-z0-9\-._~/:]`, begint met `/`, zonder `//` of `..`-segment. Parameters door `encodeURIComponent`, query door
-`URLSearchParams`. Daarna moeten origin gelijk zijn en het pad op een segmentgrens met het padprefix van `baseUrl` beginnen.
+**URL.** String `baseUrl` (without trailing `/`) plus template, then `new URL`; never `new URL(path, base)`. The template contains only
+`[A-Za-z0-9\-._~/:]`, starts with `/`, without a `//` or `..` segment. Parameters through `encodeURIComponent`, query through
+`URLSearchParams`. Then the origins must be equal and the path must start with the path prefix of `baseUrl`
+on a segment boundary.
 
-**Foutklassen** (gewone `Error`, in een route dus `INTERNAL_ERROR`; melding noemt nooit een parameterwaarde, query of header):
-`OutboundConfigError` bij opstart, `OutboundUsageError` bij een verkeerde aanroep, `OutboundForbiddenError` onder de markering. De
-laatste twee gaan zonder netwerkaanroep.
+**Error classes** (plain `Error`, so `INTERNAL_ERROR` in a route; the message never names a parameter value, query or header):
+`OutboundConfigError` at startup, `OutboundUsageError` on a wrong call, `OutboundForbiddenError` under the marker. The
+last two go without a network call.
 
-- **Opstart** (`OutboundConfigError`): `name` ongeldig; `hosts` leeg, met schema, poort of `*`; host van `baseUrl` niet in `hosts`
-  (beide genormaliseerd met `new URL('https://' + h).hostname`); `http:`, een IP-literal of `localhost` buiten `local` en `test`;
-  in `headers` een van `Idempotency-Key`, `Content-Type`, `Content-Length`, `Host` of een hop-by-hop-header (RFC 9110
-  §7.6.1, plus `Transfer-Encoding` en `Proxy-*`); een grens < 1 of boven
-  de harde grens; `timeoutMs > budgetMs`.
-- **Aanroep** (`OutboundUsageError`): sjabloon buiten de regels hierboven (ook `?` of `#`); `:naam` en `params` passen niet precies;
-  parameter leeg, `.` of `..`; body bij `GET`, `HEAD`, `DELETE`; `expect` buiten 400–499 of met 429; ongeldige sleutel; URL-controle faalt.
+- **Startup** (`OutboundConfigError`): `name` invalid; `hosts` empty, with scheme, port or `*`; host of `baseUrl` not in `hosts`
+  (both normalized with `new URL('https://' + h).hostname`); `http:`, an IP literal or `localhost` outside `local` and `test`;
+  in `headers` one of `Idempotency-Key`, `Content-Type`, `Content-Length`, `Host` or a hop-by-hop header (RFC 9110
+  §7.6.1, plus `Transfer-Encoding` and `Proxy-*`); a limit < 1 or above
+  the hard limit; `timeoutMs > budgetMs`.
+- **Call** (`OutboundUsageError`): template outside the rules above (also `?` or `#`); `:naam` and `params` do not match exactly;
+  parameter empty, `.` or `..`; body on `GET`, `HEAD`, `DELETE`; `expect` outside 400–499 or with 429; invalid key; URL check fails.
 
-**Markering.** Een `AsyncLocalStorage` (`node:async_hooks`). `routeHandler` in `createApp` zet de markering zelf om de
-withUser-callback, zonder dat de app iets hoeft te doen: elke route is gedekt, ook als een app `guardWithUser` vergeet. Voor
-`withUser` buiten een route (de login-policy, later app-code) wikkelt `guardWithUser` de work-callback erin; `src/api/server.ts` past
-het één keer toe. Geen opstartcontrole op een gemarkeerde `withUser`: die zou elke bestaande test met een eigen `withUser` raken,
-terwijl de routes al onvoorwaardelijk gedekt zijn; de lintregel van ST-15 sluit de rest. `createRouteEffects` (`src/core/api/http/route-effects.ts`)
-zet de markering om de `afterCommit`-effecten (OV-3) en draait `afterRollback`-cleanup met `exit` buiten de markering, ook als die
-vanuit de handler wordt geregistreerd. `src/core/api/db` verandert niet: dat is een kritiek pad (R-WORK-05).
+**Marker.** An `AsyncLocalStorage` (`node:async_hooks`). `routeHandler` in `createApp` sets the marker itself around the
+withUser callback, without the app having to do anything: every route is covered, even if an app forgets `guardWithUser`. For
+`withUser` outside a route (the login policy, later app code) `guardWithUser` wraps the work callback in it; `src/api/server.ts` applies
+it once. No startup check for a marked `withUser`: it would affect every existing test with its own `withUser`,
+while the routes are already covered unconditionally; the lint rule of ST-15 closes the rest. `createRouteEffects` (`src/core/api/http/route-effects.ts`)
+sets the marker around the `afterCommit` effects (OV-3) and runs `afterRollback` cleanup with `exit` outside the marker, even when it
+is registered from the handler. `src/core/api/db` does not change: that is a critical path (R-WORK-05).
 
-**Log**, één regel per poging, zoals `src/core/api/obs/request-log.ts`: `time`, `requestId`, `outbound` (de `name`), `method`, `path`
-(het sjabloon), `status` (`null` zonder antwoord), `durationMs`, `attempt` (vanaf 1; 0 bij `outcome: 'DISABLED'`, de schakelaar staat uit en er was geen poging), `outcome` (`OK`, `EXPECTED` of de
-`UPSTREAM_*`-code) en `retry` (boolean: er volgt nog een poging). Nooit headers, body, query of geheimen. De `requestId` komt per
-aanroep mee; de partnerstap (ADR 0077 punt 7) geeft `c.get('requestId')` door. Een gooiende logschrijver stopt de aanroep niet.
+**Log**, one line per attempt, like `src/core/api/obs/request-log.ts`: `time`, `requestId`, `outbound` (the `name`), `method`, `path`
+(the template), `status` (`null` without a response), `durationMs`, `attempt` (from 1; 0 at `outcome: 'DISABLED'`, the switch is off and there was no attempt), `outcome` (`OK`, `EXPECTED` or the
+`UPSTREAM_*` code) and `retry` (boolean: another attempt follows). Never headers, body, query or secrets. The `requestId` comes along per
+call; the partner step (ADR 0077 point 7) passes on `c.get('requestId')`. A throwing log writer does not stop the call.
 
-**Grenzen** in `src/core/shared/limits.ts`, standaard en hard: `OUTBOUND_TIMEOUT_MS` 3 000 en `OUTBOUND_TIMEOUT_MAX_MS` 10 000;
-`OUTBOUND_BUDGET_MS` 8 000 en `OUTBOUND_BUDGET_MAX_MS` 20 000; `OUTBOUND_MAX_ATTEMPTS` 3 en `OUTBOUND_MAX_ATTEMPTS_MAX` 5;
-`OUTBOUND_BACKOFF_BASE_MS` 200, `OUTBOUND_BACKOFF_MAX_MS` 2 000; `OUTBOUND_MAX_RESPONSE_BYTES` 1 048 576, geteld op gedecodeerde
-bytes. Een `Content-Length` boven de grens zonder `Content-Encoding` wordt niet gelezen; anders stopt het lezen bij de grens. Een
-antwoord zonder body (HEAD, 204) telt de `Content-Length` niet.
+**Limits** in `src/core/shared/limits.ts`, default and hard: `OUTBOUND_TIMEOUT_MS` 3 000 and `OUTBOUND_TIMEOUT_MAX_MS` 10 000;
+`OUTBOUND_BUDGET_MS` 8 000 and `OUTBOUND_BUDGET_MAX_MS` 20 000; `OUTBOUND_MAX_ATTEMPTS` 3 and `OUTBOUND_MAX_ATTEMPTS_MAX` 5;
+`OUTBOUND_BACKOFF_BASE_MS` 200, `OUTBOUND_BACKOFF_MAX_MS` 2 000; `OUTBOUND_MAX_RESPONSE_BYTES` 1 048 576, counted in decoded
+bytes. A `Content-Length` above the limit without `Content-Encoding` is not read; otherwise reading stops at the limit. A
+response without a body (HEAD, 204) does not count the `Content-Length`.
 
-**Foutcodes:** `coreErrorCodes` (`src/core/shared/errors.ts`), `ErrorStatus` en `STATUS` (`src/core/api/errors.ts`), teksten in
-`src/core/web/copy/errors.ts`. Een onbekende app-code blijft 409, een niet-geregistreerde code `INTERNAL_ERROR`.
+**Error codes:** `coreErrorCodes` (`src/core/shared/errors.ts`), `ErrorStatus` and `STATUS` (`src/core/api/errors.ts`), texts in
+`src/core/web/copy/errors.ts`. An unknown app code stays 409, an unregistered code `INTERNAL_ERROR`.
 
-## Kopieer de vorm van
+## Integration
 
-- `src/core/api/obs/request-log.ts` — logtype en standaardschrijver.
-- `src/core/shared/limits.ts` — grens met `invalidRateLimits`.
-- `src/core/api/db/testing.ts` — testhulp alleen voor tests.
+n/a — this spec builds the generic mechanism for outbound calls, not an integration with a specific
+external service; every integration that uses the client gets this section in its own spec (spec
+[koppelingsregister](koppelingsregister.md)). Tested against a local fake partner.
 
-## Hergebruik en UX
+## Copy the shape of
 
-Geen nieuw scherm: `AsyncView` en `Notice` tonen de tekst; alleen de staat "fout" kan erbij; focus en toetsenbord ongewijzigd. Teksten
-in `coreErrorTexts`, letterlijk:
+- `src/core/api/obs/request-log.ts` — log type and default writer.
+- `src/core/shared/limits.ts` — limit with `invalidRateLimits`.
+- `src/core/api/db/testing.ts` — test helper for tests only.
 
-| Code | Tekst |
+## Reuse and UX
+
+No new screen: `AsyncView` and `Notice` show the text; only the "error" state may be added; focus and keyboard unchanged. Texts
+in `coreErrorTexts`, verbatim:
+
+| Code | Text |
 |---|---|
 | `UPSTREAM_INVALID` | "Een externe dienst gaf een onverwacht antwoord. Probeer het later opnieuw." |
 | `UPSTREAM_UNAVAILABLE` | "Een externe dienst is nu niet bereikbaar. Probeer het later opnieuw." |
 | `UPSTREAM_TIMEOUT` | "Een externe dienst reageerde niet op tijd. Probeer het later opnieuw." |
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Tegen de nep-partner; "geen aanroep" betekent dat zijn teller 0 blijft.
+Against the fake partner; "no call" means that its counter stays 0.
 
-- **uitgaande-client/AC-1** — Gegeven een GET met `timeoutMs` 300, `maxAttempts` 1 en 2 s vertraging, dan `UPSTREAM_TIMEOUT` na ten
-  minste 300 en binnen 1000 ms, na 1 aanroep.
-- **uitgaande-client/AC-2** — Gegeven elke 503 met `delayMs` 900, `timeoutMs` 1000, `budgetMs` 1500 en `maxAttempts` 3, dan hooguit 2
-  aanroepen, klaar binnen 1800 ms, met `UPSTREAM_TIMEOUT` (de tweede poging krijgt hooguit 600 ms en breekt op haar signaal af).
-- **uitgaande-client/AC-3** — Gegeven een POST zonder sleutel, dan 1 aanroep bij een 503 en bij een verbroken verbinding, beide
-  `UPSTREAM_UNAVAILABLE`.
-- **uitgaande-client/AC-4** — Gegeven een POST met sleutel, eerst 503 (en apart: eerst een time-out) en dan 201, dan slaagt hij na 2
-  aanroepen met dezelfde `Idempotency-Key`.
-- **uitgaande-client/AC-5** — Gegeven een GET, eerst 429 met `Retry-After: 1`, dan 200, dan slaagt hij en start de tweede aanroep ten
-  minste 1000 ms na het eerste antwoord; met een HTTP-datum 2 s vooruit ook ten minste 1000 ms; met `Retry-After: soon` geldt de backoff.
-- **uitgaande-client/AC-6** — Gegeven 429 met `Retry-After: 30` en budget 8 s, dan `UPSTREAM_UNAVAILABLE` binnen 500 ms na 1 aanroep,
-  en een spion op `cancel` van de body ziet één aanroep (unit-assertie).
-- **uitgaande-client/AC-7** — Gegeven een GET met 400, 404 of 500, dan 1 aanroep; altijd 503 met `maxAttempts` 3, dan 3 en een spion
-  op `cancel` ziet elke ongelezen body afgebroken; eerst een verbroken verbinding en dan 200, dan slaagt hij na 2.
-- **uitgaande-client/AC-8** — Opstartfouten: gegeven een host buiten `hosts`; `hosts` met `*`, poort of schema; een ongeldige `name`;
-  `Host` of `Idempotency-Key` in `headers`; `http:`, `127.0.0.1` of `localhost` met `appEnv` `staging` of `production`; een grens boven
-  de harde grens, 0, of `timeoutMs > budgetMs`; dan een `OutboundConfigError`. Met `local` of `test` mogen `http:` en `127.0.0.1`.
-- **uitgaande-client/AC-9** — Gegeven een 302 naar een tweede nep-partner, dan `UPSTREAM_INVALID`; de eerste telt 1, de tweede 0.
-- **uitgaande-client/AC-10** — Gegeven parameter `a/b?c`, dan ziet de nep-partner `/items/a%2Fb%3Fc`. Gegeven `..`, een sjabloon met
-  `?`, `#`, `//` of een volledige URL, een ontbrekende of extra parameter, een body bij GET of een sleutel met een spatie, dan een
-  `OutboundUsageError` zonder aanroep, waarvan de melding de parameterwaarde niet bevat.
-- **uitgaande-client/AC-11** — Gegeven een 200 die niet bij het schema past of geen JSON is, dan `UPSTREAM_INVALID`; een 204 of lege
-  200 geeft het schema `undefined`. Een route van `createApp` die die fout teruggeeft, antwoordt 502 met precies `{ code, requestId }`,
-  zonder `partner-geheim` uit de partnerbody.
-- **uitgaande-client/AC-12** — Gegeven een 404 zonder `expect`, dan `UPSTREAM_INVALID`; met `expect: [404]` `{ ok: false, status: 404 }`
-  en een spion op `cancel` ziet de body afgebroken; met `expect: [429]` of `[500]` een `OutboundUsageError` zonder aanroep.
-- **uitgaande-client/AC-13** — Gegeven een antwoord boven `maxResponseBytes`, met en zonder `Content-Length`, dan `UPSTREAM_INVALID`.
-- **uitgaande-client/AC-14** — Gegeven query `token=q-geheim`, header `Authorization: Bearer h-geheim`, body met `b-geheim` en parameter
-  `p-geheim`, dan heeft elke logregel precies de velden uit deze spec, `path` `/items/:id`, en nergens `geheim`; een gooiende
-  logschrijver laat de aanroep slagen.
-- **uitgaande-client/AC-15** — Gegeven een echte `withUser` zonder `guardWithUser`: een route van `createApp` waarvan de handler
-  of een `afterCommit`-effect de client aanroept, geeft 500 `INTERNAL_ERROR`, en een `void client.call()` in een handler geeft een
-  afgewezen belofte met `OutboundForbiddenError`. Met `guardWithUser` geeft ook een `withUser` buiten een route die afgewezen belofte.
-  Telkens geen aanroep. Een `afterRollback`-cleanup en dezelfde client buiten `withUser` slagen.
-- **uitgaande-client/AC-16** — `statusFor` geeft 502, 503 en 504 volgens de tabel, `coreErrorTexts` de teksten hierboven;
-  `statusFor('LAST_ADMIN')` blijft 409.
+- **uitgaande-client/AC-1** — Given a GET with `timeoutMs` 300, `maxAttempts` 1 and 2 s delay, then `UPSTREAM_TIMEOUT` after at
+  least 300 and within 1000 ms, after 1 call. Test: `test/outbound/timing.int.test.ts`
+- **uitgaande-client/AC-2** — Given a 503 every time with `delayMs` 900, `timeoutMs` 1000, `budgetMs` 1500 and `maxAttempts` 3, then at most 2
+  calls, done within 1800 ms, with `UPSTREAM_TIMEOUT` (the second attempt gets at most 600 ms and aborts on its signal).
+  Test: `test/outbound/timing.int.test.ts`
+- **uitgaande-client/AC-3** — Given a POST without a key, then 1 call on a 503 and on a dropped connection, both
+  `UPSTREAM_UNAVAILABLE`. Test: `src/core/api/outbound/index.test.ts`
+- **uitgaande-client/AC-4** — Given a POST with a key, first 503 (and separately: first a timeout) and then 201, then it succeeds after 2
+  calls with the same `Idempotency-Key`. Test: `src/core/api/outbound/index.test.ts`
+- **uitgaande-client/AC-5** — Given a GET, first 429 with `Retry-After: 1`, then 200, then it succeeds and the second call starts at
+  least 1000 ms after the first response; with an HTTP date 2 s ahead also at least 1000 ms; with `Retry-After: soon` the backoff applies.
+  Test: `test/outbound/timing.int.test.ts`
+- **uitgaande-client/AC-6** — Given 429 with `Retry-After: 30` and budget 8 s, then `UPSTREAM_UNAVAILABLE` within 500 ms after 1 call,
+  and a spy on `cancel` of the body sees one call (unit assertion). Test: `src/core/api/outbound/index.test.ts`
+- **uitgaande-client/AC-7** — Given a GET with 400, 404 or 500, then 1 call; always 503 with `maxAttempts` 3, then 3 and a spy
+  on `cancel` sees every unread body aborted; first a dropped connection and then 200, then it succeeds after 2.
+  Test: `src/core/api/outbound/index.test.ts`
+- **uitgaande-client/AC-8** — Startup errors: given a host outside `hosts`; `hosts` with `*`, port or scheme; an invalid `name`;
+  `Host` or `Idempotency-Key` in `headers`; `http:`, `127.0.0.1` or `localhost` with `appEnv` `staging` or `production`; a limit above
+  the hard limit, 0, or `timeoutMs > budgetMs`; then an `OutboundConfigError`. With `local` or `test`, `http:` and `127.0.0.1` are allowed.
+  Test: `src/core/api/outbound/config.test.ts`
+- **uitgaande-client/AC-9** — Given a 302 to a second fake partner, then `UPSTREAM_INVALID`; the first counts 1, the second 0. Test: `src/core/api/outbound/index.test.ts`
+- **uitgaande-client/AC-10** — Given parameter `a/b?c`, then the fake partner sees `/items/a%2Fb%3Fc`. Given `..`, a template with
+  `?`, `#`, `//` or a full URL, a missing or extra parameter, a body on GET or a key with a space, then an
+  `OutboundUsageError` without a call, whose message does not contain the parameter value.
+  Test: `src/core/api/outbound/usage.test.ts`
+- **uitgaande-client/AC-11** — Given a 200 that does not match the schema or is not JSON, then `UPSTREAM_INVALID`; a 204 or empty
+  200 gives the schema `undefined`. A route of `createApp` that returns that error responds 502 with exactly `{ code, requestId }`,
+  without `partner-geheim` from the partner body. Test: `src/core/api/outbound/index.test.ts`
+- **uitgaande-client/AC-12** — Given a 404 without `expect`, then `UPSTREAM_INVALID`; with `expect: [404]` `{ ok: false, status: 404 }`
+  and a spy on `cancel` sees the body aborted; with `expect: [429]` or `[500]` an `OutboundUsageError` without a call.
+  Test: `src/core/api/outbound/index.test.ts`
+- **uitgaande-client/AC-13** — Given a response above `maxResponseBytes`, with and without `Content-Length`, then `UPSTREAM_INVALID`. Test: `src/core/api/outbound/index.test.ts`
+- **uitgaande-client/AC-14** — Given query `token=q-geheim`, header `Authorization: Bearer h-geheim`, a body with `b-geheim` and parameter
+  `p-geheim`, then every log line has exactly the fields from this spec, `path` `/items/:id`, and `geheim` nowhere; a throwing
+  log writer lets the call succeed. Test: `src/core/api/outbound/log.test.ts`
+- **uitgaande-client/AC-15** — Given a real `withUser` without `guardWithUser`: a route of `createApp` whose handler
+  or an `afterCommit` effect calls the client returns 500 `INTERNAL_ERROR`, and a `void client.call()` in a handler gives a
+  rejected promise with `OutboundForbiddenError`. With `guardWithUser` a `withUser` outside a route also gives that rejected promise.
+  No call in each case. An `afterRollback` cleanup and the same client outside `withUser` succeed.
+  Test: `test/outbound/route-guard.int.test.ts`
+- **uitgaande-client/AC-16** — `statusFor` returns 502, 503 and 504 according to the table, `coreErrorTexts` the texts above;
+  `statusFor('LAST_ADMIN')` stays 409. Test: `src/core/api/errors.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behavior | Error code |
 |---|---|---|
-| Partner geeft zelf 504 | partnerstatus, geen eigen time-out | `UPSTREAM_UNAVAILABLE` |
-| `Retry-After` in het verleden | wachttijd 0 | — |
+| Partner itself returns 504 | partner status, no own timeout | `UPSTREAM_UNAVAILABLE` |
+| `Retry-After` in the past | wait 0 | — |
 
-## Raakt ook
+## Also affects
 
-- Nieuw: `src/core/api/outbound/` met `testing.ts`. Gewijzigd: `src/core/shared/errors.ts`, `src/core/api/errors.ts`,
-  `src/core/web/copy/errors.ts`, `src/core/shared/limits.ts`, `src/core/api/http/route-effects.ts`, `src/core/api/http/create-app.ts` (markering om de withUser-callback), `src/api/server.ts`
-  (`guardWithUser`). Tests op de codelijst of statussen (`src/core/api/errors.test.ts`) veranderen mee; reden: deze spec.
-- **Nep-partner** `startFakePartner(routes)`: `node:http` op `127.0.0.1`, poort 0; per `'METHODE /pad'` een antwoord of een reeks
-  (de laatste herhaalt) met `status`, `headers`, `json` of ruwe `body`, `delayMs`, `bodyDelayMs` en `destroy`; `calls(key)`, `requests` (methode,
-  pad met query, headers, body, aankomsttijd `at`) en `close()`. `.dependency-cruiser.mjs`: `testing-alleen-in-tests` dekt ook dit bestand (hoofdsessie).
-- `docs/framework.md`, voorstel (de eigenaarmerge van de PR is het akkoord):
-  - §3 Uitzonderingen: "**R-EXC-07** Een integratietest mag een lokale nep-partner gebruiken (`startFakePartner` uit
-    `src/core/api/outbound/testing.ts`: echte HTTP-server in de test, vastgelegde antwoorden); eigen code en database blijven echt.
-    Elke koppeling krijgt daarnaast één handmatige run tegen de testomgeving van de partner, met commando en uitkomst in de PR (0077)"
-  - §4 R-TEST-01: na "nooit gemockt" komt "(uitzondering R-EXC-07)".
-  - §4: "**R-CODE-12** Netwerk naar een externe dienst vanuit `src/api` en `src/core/api` alleen via `src/core/api/outbound`
-    (uitgezonderd `src/core/api/mail/smtp.ts`, een opslagadapter die een ADR toestaat en `deploy/<host>/`); de client weigert een aanroep in de `withUser` van een route of via `guardWithUser`, en in `afterCommit` (0077)"
-  - §6: "**R-SEC-10** Partnerfouten gaan naar buiten alleen als `UPSTREAM_INVALID` (502), `UPSTREAM_UNAVAILABLE` (503) of
-    `UPSTREAM_TIMEOUT` (504); nooit tekst, status of body van de partner in het antwoord; in de log alleen de HTTP-status, nooit
-    tekst of body (0077)"
-- `docs/gouden-pad.md`, "Transaction boundary in the spec": één zin dat de client weigert in de `withUser` van een route of via `guardWithUser`, en in `afterCommit`.
-- `docs/roadmap.md` ST-15: niet afvinken; uit "Eisen uit het regelboek" gaan foutcodes, nep-partner en het verbod voor `withUser`
-  en `afterCommit` (R-DOC-10); de lintregels tegen netwerk buiten de client en `withJob` blijven.
-- ST-03: de runner wikkelt `withJob` op dezelfde manier en geeft zijn run-ID als `requestId`.
-- Niet geraakt: `check:migrations`, `check:secdef`, policies, `test/security/resources.ts`, permissietests.
+- New: `src/core/api/outbound/` with `testing.ts`. Changed: `src/core/shared/errors.ts`, `src/core/api/errors.ts`,
+  `src/core/web/copy/errors.ts`, `src/core/shared/limits.ts`, `src/core/api/http/route-effects.ts`, `src/core/api/http/create-app.ts` (marker around the withUser callback), `src/api/server.ts`
+  (`guardWithUser`). Tests on the code list or statuses (`src/core/api/errors.test.ts`) change along; reason: this spec.
+- **Fake partner** `startFakePartner(routes)`: `node:http` on `127.0.0.1`, port 0; per `'METHODE /pad'` one response or a sequence
+  (the last one repeats) with `status`, `headers`, `json` or raw `body`, `delayMs`, `bodyDelayMs` and `destroy`; `calls(key)`, `requests` (method,
+  path with query, headers, body, arrival time `at`) and `close()`. `.dependency-cruiser.mjs`: `testing-alleen-in-tests` also covers this file (main session).
+- `docs/framework.md`, proposal (the owner merge of the PR is the approval):
+  - §3 Exceptions: "**R-EXC-07** An integration test may use a local fake partner (`startFakePartner` from
+    `src/core/api/outbound/testing.ts`: real HTTP server in the test, recorded responses); own code and database stay real.
+    Each integration also gets one manual run against the partner's test environment, with command and outcome in the PR (0077)"
+  - §4 R-TEST-01: after "never mocked" comes "(exception R-EXC-07)".
+  - §4: "**R-CODE-12** Network to an external service from `src/api` and `src/core/api` only via `src/core/api/outbound`
+    (except `src/core/api/mail/smtp.ts`, a storage adapter that an ADR allows and `deploy/<host>/`); the client refuses a call in the `withUser` of a route or via `guardWithUser`, and in `afterCommit` (0077)"
+  - §6: "**R-SEC-10** Partner errors go outside only as `UPSTREAM_INVALID` (502), `UPSTREAM_UNAVAILABLE` (503) or
+    `UPSTREAM_TIMEOUT` (504); never text, status or body of the partner in the response; in the log only the HTTP status, never
+    text or body (0077)"
+- `docs/gouden-pad.md`, "Transaction boundary in the spec": one sentence that the client refuses in the `withUser` of a route or via `guardWithUser`, and in `afterCommit`.
+- `docs/roadmap.md` ST-15: do not tick off; from "Rulebook requirements" go error codes, fake partner and the ban for `withUser`
+  and `afterCommit` (R-DOC-10); the lint rules against network outside the client and `withJob` stay.
+- ST-03: the runner wraps `withJob` the same way and passes its run ID as `requestId`.
+- Not affected: `check:migrations`, `check:secdef`, policies, `test/security/resources.ts`, permission tests.
 
-## Buiten scope
+## Out of scope
 
-De latere werkstappen van ST-15 (ADR 0077 punt 10): register en schakelaar, `secret()`, lintregels, partnerstap, vaste vorm met
-contracttest, tokens per gebruiker. Ook later: een toegestane SDK krijgt de `fetch` van de client. Niet gepland: streaming of
-binaire antwoorden, uitgaande proxy, circuit breaker.
+The later work steps of ST-15 (ADR 0077 point 10): registry and switch, `secret()`, lint rules, partner step, fixed shape with
+contract test, tokens per user. Also later: an allowed SDK gets the client's `fetch`. Not planned: streaming or
+binary responses, outbound proxy, circuit breaker.
 
-## Testplan
+## Test plan
 
-- **Unit** (`src/core/api/outbound/*.test.ts`, nep-partner): de AC's zonder wachttijd, de spionnen op `cancel`, de
-  `Retry-After`-parser en de jitter; AC-16 in `src/core/api/errors.test.ts`.
-- **Integratie** (`*.int.test.ts`, `pnpm test:db`): de AC's met echte wachttijden, AC-15 met echte `createApp` en `withUser`, en het
-  routedeel van AC-11.
+- **Unit** (`src/core/api/outbound/*.test.ts`, fake partner): the ACs without wait time, the spies on `cancel`, the
+  `Retry-After` parser and the jitter; AC-16 in `src/core/api/errors.test.ts`.
+- **Integration** (`*.int.test.ts`, `pnpm test:db`): the ACs with real wait times, AC-15 with real `createApp` and `withUser`, and the
+  route part of AC-11.
 
-## Open vragen
+## Open questions
 
-- **OV-2 ✅ besloten** — Andere 4xx dan 429: `UPSTREAM_INVALID`, status alleen in de log; een app vangt een verwachte status met
-  `expect` en maakt er een eigen uitkomst van (bijv. 404 → `NOT_FOUND`), zonder body van de partner.
-- **OV-3 ✅ besloten** — Ook `afterCommit` markeren: ja; ADR 0077 punt 3 verbiedt het, de markering maakt het onmogelijk (R-PRIN-01).
-- **OV-4 ✅ besloten** — Grenzen zoals hierboven; `appEnv` als config, niet `env()` in de client.
-- **OV-5 ✅ besloten** — `shouldRetry` herhaalt een 5xx bij een query tot 2 keer, dus tot 9 partneraanroepen: nu niet wijzigen;
-  de spec van de partnerstap beslist, met `rateLimit: 'duur'`.
+- **OV-2 ✅ decided** — Other 4xx than 429: `UPSTREAM_INVALID`, status only in the log; an app catches an expected status with
+  `expect` and turns it into its own outcome (e.g. 404 → `NOT_FOUND`), without the partner's body.
+- **OV-3 ✅ decided** — Mark `afterCommit` too: yes; ADR 0077 point 3 forbids it, the marker makes it impossible (R-PRIN-01).
+- **OV-4 ✅ decided** — Limits as above; `appEnv` as config, not `env()` in the client.
+- **OV-5 ✅ decided** — `shouldRetry` retries a 5xx on a query up to 2 times, so up to 9 partner calls: do not change now;
+  the spec of the partner step decides, with `rateLimit: 'duur'`.

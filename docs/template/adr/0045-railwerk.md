@@ -1,158 +1,159 @@
-# 0045 — Railwerk: rolhek, hooks uit main, ratchet, diff-guard en onderhoudsmodus
+# 0045 — Rails work: role gate, hooks from main, ratchet, diff guard and maintenance mode
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-10-30 (#385): het label `gate-wijziging` en het taakmandaat vervallen ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md));
+Revised: 2026-10-30 (#385): het label `gate-wijziging` en het taakmandaat vervallen ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md));
 geschrapt in punt 5, 7, 10, 15, 17 en 18.
-Herzien: 2026-11-03 (#472): punt 3, het rolhek valt ook dicht bij timeout en crash (`onFailure: "block"`), Gevolgen;
+Revised: 2026-11-03 (#472): punt 3, het rolhek valt ook dicht bij timeout en crash (`onFailure: "block"`), Gevolgen;
 verscherpt de bewaking; uitwerking in [spec](../specs/rolhek-dicht-bij-storing.md).
-Herzien: 2026-11-04 (#535): gewijzigd door [0079](0079-een-padtabel.md) punt 1, 7 en 9, de lijsten in `.claude/gates.json`
+Revised: 2026-11-04 (#535): gewijzigd door [0079](0079-een-padtabel.md) punt 1, 7 en 9, de lijsten in `.claude/gates.json`
 worden de padtabel `paden`, de terugval bij een ontbrekende `voorReview` geldt alleen nog voor de oude vorm, en `ask` volgt
 de afgeleide `altijdVragen`
-Herzien: 2026-11-12 (#692): door ADR 0089 punt 1 en 2, in de template deels: punt 10, de onderhoudsmodus versoepelt de statusregels wel (A4, archief, besluit-PR); blijft: de overige regels van punt 10; punt 21 vervalt in de template: een geaccepteerd ADR wordt ter plekke herschreven; blijft in een app
-Herzien: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 8, de vorige regel vervalt: geen licht regime; zodra de GitHub App bewezen is, verdwijnen de diff-guard en `check-document-status`, en daarmee punt 16, 17, 18, 19, 20 en 24 vervallen; punt 21, een correctie aan een ADR is een afspraak die de eigenaar met zijn goedkeuring beslist; punt 22, de strikte statusregel vervalt als guardtoets; punt 10 noemt die twee checks niet meer
-Herzien: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0089 en 0091; een ingehaald punt is één regel met de plek waar het nu staat, de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Herzien: 2026-11-15 (#728): punt 22 verwijst niet meer naar `statusregelOvertreding`, die functie is weg; de afspraak blijft
-Herzien: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 1, punt 19 vervalt: er is geen GitHub App; de agent werkt onder het account van de eigenaar
-Herzien: 2026-11-25 (#996): punt 3, ook de werkstraat in `post-edit`, `stop` en `subagent-stop` maakt van een crash (exit 1, bijvoorbeeld een laadfout) een 2; eerder liet Claude Code die poort dan door (eigenaarbesluit, leerpunt #995)
+Revised: 2026-11-12 (#692): door ADR 0089 punt 1 en 2, in de template deels: punt 10, de onderhoudsmodus versoepelt de statusregels wel (A4, archief, besluit-PR); blijft: de overige regels van punt 10; punt 21 vervalt in de template: een geaccepteerd ADR wordt ter plekke herschreven; blijft in een app
+Revised: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 8, de vorige regel vervalt: geen licht regime; zodra de GitHub App bewezen is, verdwijnen de diff-guard en `check-document-status`, en daarmee punt 16, 17, 18, 19, 20 en 24 vervallen; punt 21, een correctie aan een ADR is een afspraak die de eigenaar met zijn goedkeuring beslist; punt 22, de strikte statusregel vervalt als guardtoets; punt 10 noemt die twee checks niet meer
+Revised: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0089 en 0091; een ingehaald punt is één regel met de plek waar het nu staat, de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-15 (#728): punt 22 verwijst niet meer naar `statusregelOvertreding`, die functie is weg; de afspraak blijft
+Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 1, punt 19 vervalt: er is geen GitHub App; de agent werkt onder het account van de eigenaar
+Revised: 2026-11-25 (#996): punt 3, ook de werkstraat in `post-edit`, `stop` en `subagent-stop` maakt van een crash (exit 1, bijvoorbeeld een laadfout) een 2; eerder liet Claude Code die poort dan door (eigenaarbesluit, leerpunt #995)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Vervangt 0011, 0017, 0031,
-0032, 0033 en
-0034. Drempel: A4. Consolidatie zonder inhoudelijke wijziging (eigenaarbesluit
-2026-10-21, 0038 Gevolgen).
+Supersedes 0011, 0017, 0031,
+0032, 0033 and
+0034. Threshold: A4. Consolidation without a change in substance (owner decision
+2026-10-21, 0038 Consequences).
 
 ## Context
 
-Railwerk faalt voor agents op voorspelbare plekken: een ongeteste hook laat een omweg door, een agent keurt via `gh` zijn eigen
-werk goed, een lijst op drie plekken loopt uit elkaar, een regel na de code wordt nooit ingevoerd, een agent bouwt op verouderde
-proza. Daarbij is de agent tot de GitHub App bestaat zelf de eigenaar: hij pusht met het account dat ook de enige goedkeurder
-is, en GitHub laat een auteur zijn eigen PR niet goedkeuren. In de template bouwt de agent bovendien de rails zelf, en bijna al
-dat werk valt onder `voorReview` (0029 punt 8, behouden door 0038 punt 8). Een hook die de agent
-op zijn branch wijzigt, werkt direct in de lopende sessie; die grens moet blijven, maar niet via een prompt per bestand.
+Rails work fails for agents in predictable places: an untested hook lets a detour through, an agent approves its own
+work via `gh`, a list in three places drifts apart, a rule added after the code is never put into effect, an agent builds on outdated
+prose. On top of that, until the GitHub App exists the agent is itself the owner: it pushes with the account that is also the only approver,
+and GitHub does not let an author approve their own PR. In the template the agent also builds the rails itself, and nearly all
+of that work falls under `voorReview` (0029 point 8, kept by 0038 point 8). A hook that the agent
+changes on its branch takes effect at once in the running session; that boundary must stay, but not via a prompt per file.
 
-De uitbreiding naar zeven rollen (0023) is niet gebouwd en verviel met 0029. Hoe een besluit
-tot stand komt (merge is acceptatie, drempel, taakmandaat, CI-lus, merge- en force-pushverbod voor de hoofdsessie) staat in
-0025, 0027, 0030 en 0038, niet hier.
+The extension to seven roles (0023) was not built and lapsed with 0029. How a decision
+comes about (merge is acceptance, threshold, task mandate, CI loop, merge and force-push ban for the main session) is in
+0025, 0027, 0030 and 0038, not here.
 
-## Besluit
+## Decision
 
-**Rolhek en hooks**
+**Role gate and hooks**
 
-1. **Eén rolhek** (was 0011 punt 1). `.claude/gates.json` is de enige bron voor beschermde paden, testpaden, `jsonGates`
-   (`package.json` → `scripts`), goedkeurders en schrijfrecht per rol (de padtabel, 0079). `check-docs` vergelijkt `CODEOWNERS` en `ask` ermee (0089 punt 3).
-2. **Hooks zijn gates** (was 0011 punt 2 en 11). Elke hook heeft een tabeltest met echte stdin-payloads en verwachte exitcode,
-   inclusief bekende omzeilingen. Een rail-fix begint met een test die op de oude code faalt.
-3. **Hooks draaien van `main`** (was 0033 punt 1; correctie op de plek uit 0011). De broncode staat in `rails/hooks/`;
-   `.claude/hooks/` bevat alleen stubs die de versie van `main` uitpakken en starten. Het anker is de SHA van `main` op de
-   remote, niet de lokale `origin/main`. De lader controleert zelf de hashes van commit, trees en bestanden; een vervalst object
-   geeft een dichte hook, geen andere code. Het rolhek gebruikt geen netwerk. Rolhek en werkstraat falen dicht (exit 2) als het
-   anker of de hook op `main` ontbreekt. Het rolhek, en de werkstraat in `post-edit`, `stop` en `subagent-stop`, maken van elke
-   andere exitcode dan 0 of 2 een 2 (herzien 2026-11-25). Het rolhek valt ook
-   dicht als de stub niet start, crasht, zijn timeout haalt of ongeldige uitvoer geeft: `onFailure: "block"` op het
-   hook-object van zijn PreToolUse-entry (Claude Code 2.1.295 of nieuwer; de versiecontrole is besloten, nog niet gebouwd,
-   spec AC-3). De werkstraat-hook valt dicht bij een fout in de lader, via zijn eigen catch-all en bij een crash van het
-   script in die drie events; `session-start` laat een fout bewust door. Hij valt open
-   bij een timeout of kill: Claude Code kent `onFailure` niet op Stop en SubagentStop. Meethook, melding en statusregel falen altijd open. *Waarom (herzien 2026-11-03):* een vangnet dat bij
-   elke storing openstaat, vangt juist dan niets; de harde grens blijft CI, de ruleset en de eigenaarmerge (R-PRIN-02,
-   R-ROLE-10). Een hookwijziging werkt pas na de merge, in de volgende
-   sessie; tests importeren de branchversie. `rails/**` is een gate-pad en `voorReview`.
-4. **Groen vóór klaar** (was 0011 punt 3). SubagentStop voor de developer blokkeert tot `gate:fast` groen is, ook bij een
-   schone werkmap.
-5. **Geen zelfreview** (was 0011 punt 4). Lokaal geblokkeerd en in CI zonder effect: reviews,
-   statussen en check-runs via `gh`.
-6. **Rollen** (was 0011 punt 8, gewijzigd in #94). Architect (spec en ADR), developer, tester, reviewer en een optionele docs-rol. Docs gaan
-   mee in de PR van de code; een vaste docs-stap na de merge bestaat niet.
-7. **Developer volgt de hoofdsessie** (was 0032). Op gate-paden buiten `voorReview` krijgt ook de developer-subagent geen deny
-   en geen prompt, wel de melding dat het pad eigenaarreview in de PR vraagt. Ongewijzigd: een onbekende subagent krijgt de
-   strengste rol (deny op elk gate-pad); het schrijfrecht van de andere rollen; migraties, gegenereerde bestanden en bestaande
-   tests; `jsonGates`; op `voorReview` deny. Ontbreekt `voorReview`, dan telt elke gate als `voorReview`.
+1. **One role gate** (was 0011 point 1). `.claude/gates.json` is the only source for protected paths, test paths, `jsonGates`
+   (`package.json` → `scripts`), approvers and write access per role (the path table, 0079). `check-docs` compares `CODEOWNERS` and `ask` with it (0089 point 3).
+2. **Hooks are gates** (was 0011 points 2 and 11). Every hook has a table test with real stdin payloads and the expected exit code,
+   including known bypasses. A rail fix starts with a test that fails on the old code.
+3. **Hooks run from `main`** (was 0033 point 1; correction of the place from 0011). The source code is in `rails/hooks/`;
+   `.claude/hooks/` holds only stubs that unpack and start the version of `main`. The reference point is the SHA of `main` on the
+   remote, not the local `origin/main`. The loader itself checks the hashes of commit, trees and files; a forged object
+   gives a closed hook, not other code. The role gate uses no network. Role gate and workflow fail closed (exit 2) if the
+   reference point or the hook on `main` is missing. The role gate, and the workflow in `post-edit`, `stop` and `subagent-stop`, turn any
+   exit code other than 0 or 2 into a 2 (revised 2026-11-25). The role gate also
+   fails closed if the stub does not start, crashes, hits its timeout or gives invalid output: `onFailure: "block"` on the
+   hook object of its PreToolUse entry (Claude Code 2.1.295 or newer; the version check is decided, not yet built,
+   spec AC-3). The workflow hook fails closed on an error in the loader, via its own catch-all and on a crash of the
+   script in those three events; `session-start` lets an error through on purpose. It fails open
+   on a timeout or kill: Claude Code does not support `onFailure` on Stop and SubagentStop. The metrics hook, notification and status line always fail open. *Why (revised 2026-11-03):* a backstop that is open at
+   every failure catches nothing exactly then; the hard boundary stays CI, the ruleset and the owner merge (R-PRIN-02,
+   R-ROLE-10). A hook change takes effect only after the merge, in the next
+   session; tests import the branch version. `rails/**` is a gate path and `voorReview`.
+4. **Green before done** (was 0011 point 3). SubagentStop for the developer blocks until `gate:fast` is green, also with a
+   clean worktree.
+5. **No self-review** (was 0011 point 4). Blocked locally and without effect in CI: reviews,
+   statuses and check runs via `gh`.
+6. **Roles** (was 0011 point 8, changed in #94). Architect (spec and ADR), developer, tester, reviewer and an optional docs role. Docs go
+   along in the PR of the code; a fixed docs step after the merge does not exist.
+7. **Developer follows the main session** (was 0032). On gate paths outside `voorReview` the developer subagent also gets no deny
+   and no prompt, but does get the notice that the path needs owner review in the PR. Unchanged: an unknown subagent gets the
+   strictest role (deny on every gate path); the write access of the other roles; migrations, generated files and existing
+   tests; `jsonGates`; deny on `voorReview`. If `voorReview` is missing, every gate counts as `voorReview`.
 
-**Onderhoudsmodus en instellingen**
+**Maintenance mode and settings**
 
-8. **Modus `onderhoud`, gebonden aan de template-repo** (was 0033 punt 2). Sleutel `onderhoud.repository` in `.claude/gates.json`,
-   gelezen uit `main`, nooit uit de werkmap. De modus staat alleen aan als `origin` die repository is (hoofdletterongevoelig);
-   een app uit de template heeft een andere origin en dus geen modus. Onleesbaar is uit.
-9. **In `onderhoud`** (was 0033 punt 3–4) is `voorReview` voor hoofdsessie en developer een melding, zoals de overige
-   gate-paden, behalve de lijst `altijdVragen` (`.github/**`, de hook-stubs, `settings.json`, `gates.json`, `decisions.json`,
-   `package.json` en de lockfile): daar blijft ask voor de hoofdsessie en deny voor een subagent. De Edit-regels in `ask` van
-   `.claude/settings.json` zijn gelijk aan `altijdVragen`; buiten de modus vraagt het rolhek zelf en faalt het dicht.
-10. **Ongewijzigd, ook in `onderhoud`** (was 0033 punt 5): deny-regels en verboden git- en `gh`-acties (push naar `main`,
-    force-push, `--no-verify`, mergen, reviews, check-statussen, `docker`), bestaande tests,
-    gecommitte migraties, gegenereerde bestanden, `.env*`, `jsonGates`, het schrijfrecht van de andere rollen en de merge door
-    de eigenaar.
-11. **Gedeelde Claude Code-permissies** (was 0034, wijzigt 0033 punt 6). `acceptEdits` als standaardmodus en `allow` voor snelle
-    checks, pushen naar een featurebranch, PR's aanmaken en lezend `gh`-werk staan in de gedeelde `.claude/settings.json`, niet
-    alleen lokaal. Een `allow` heft geen `deny` of `ask` op; sandbox en hooks van `main` blijven gelden.
+8. **Mode `onderhoud`, bound to the template repo** (was 0033 point 2). Key `onderhoud.repository` in `.claude/gates.json`,
+   read from `main`, never from the worktree. The mode is on only if `origin` is that repository (case-insensitive);
+   an app from the template has a different origin and so no mode. Unreadable means off.
+9. **In `onderhoud`** (was 0033 points 3–4) `voorReview` is a notice for the main session and developer, like the other
+   gate paths, except the list `altijdVragen` (`.github/**`, the hook stubs, `settings.json`, `gates.json`, `decisions.json`,
+   `package.json` and the lockfile): there ask stays for the main session and deny for a subagent. The Edit rules in `ask` of
+   `.claude/settings.json` equal `altijdVragen`; outside the mode the role gate asks itself and fails closed.
+10. **Unchanged, also in `onderhoud`** (was 0033 point 5): deny rules and forbidden git and `gh` actions (push to `main`,
+    force push, `--no-verify`, merging, reviews, check statuses, `docker`), existing tests,
+    committed migrations, generated files, `.env*`, `jsonGates`, the write access of the other roles and the merge by
+    the owner.
+11. **Shared Claude Code permissions** (was 0034, changes 0033 point 6). `acceptEdits` as the default mode and `allow` for fast
+    checks, pushing to a feature branch, creating PRs and read-only `gh` work are in the shared `.claude/settings.json`, not
+    only locally. An `allow` does not lift a `deny` or `ask`; the sandbox and the hooks from `main` keep applying.
 
-**Ratchet en feiten**
+**Ratchet and facts**
 
-12. **Ratchet** (was 0011 punt 5). `.kit/baseline.json` plus ESLint bulk-suppressions: een nieuwe overtreding faalt, een
-    opgeloste die nog in de baseline staat ook. De baseline laten groeien is een gate-wijziging.
-13. **Gate-register** (was 0011 punt 6). `scripts/kit/gates.mjs` is de enige gate-tabel en gelijk aan `gate:fast`/`gate:slow`.
-14. **Live feiten** (was 0011 punt 7). `scripts/kit/feiten.mjs` levert de feiten waarmee elke rol begint; proza die ze
-    tegenspreekt, telt niet.
+12. **Ratchet** (was 0011 point 5). `.kit/baseline.json` plus ESLint bulk suppressions: a new violation fails, and so does a
+    fixed one that is still in the baseline. Letting the baseline grow is a gate change.
+13. **Gate registry** (was 0011 point 6). `scripts/kit/gates.mjs` is the only gate table and equal to `gate:fast`/`gate:slow`.
+14. **Live facts** (was 0011 point 7). `scripts/kit/feiten.mjs` supplies the facts every role starts with; prose that
+    contradicts them does not count.
 
-**Review op beschermde paden en statusregel**
+**Review on protected paths and status line**
 
-15. *(vervallen, zie 0089 punt 2, 3 en 5)* De diff-guard bestaat niet meer. Een PR die een beschermd pad of een testbestand
-    raakt, vraagt de review van de code-eigenaar; een nieuwe push trekt een goedkeuring in.
-16. *(vervallen, zie 0089 punt 5)*
-17. *(vervallen, zie 0089 punt 2)* De agent pusht als GitHub App.
-18. *(vervallen, zie 0089 punt 5)*
-19. **De GitHub App.** Geen `workflows`-, `administration`- of `secrets`-recht; een goedkeuring door de App telt niet; de
-    sleutel staat buiten de repo en is nooit leesbaar in de sandbox. De rechten staan in 0089 punt 2.
-20. *(vervallen, zie 0089 punt 5)*
-21. *(vervallen, zie R-CI-05)* De link achter de statuswaarde staat in punt 22.
-22. **Strikte statusregel** (was 0031 besluit 4). Is de statusregel van een ADR nieuw of gewijzigd, dan staat achter de
-    statuswaarde alleen een datum `(JJJJ-MM-DD)`, PR-nummers `#<nr>` en links naar bestaande ADR's met alleen het nummer als
-    tekst, gescheiden door `, ` of ` — `. Ongewijzigde statusregels blijven geldig. Specs vallen erbuiten. Dit is een
-    afspraak die de reviewer toetst (0089 punt 8); geen hook of check toetst de vorm.
-23. **`pr:verify` in een agent-worktree** (was 0031 besluit 5). Alleen ongetrackte bestanden onder `werkmapNegeer` (exacte paden
-    of mapvoorvoegsels onder `.claude/`, gelezen uit `main`) tellen niet als vuile werkmap; een getrackte wijziging blijft
-    weigeren. `.mcp.json` en `.claude/commands/` staan er niet in: dat beslist de app.
-24. *(vervallen, zie 0089 punt 5)*
+15. *(withdrawn, see 0089 points 2, 3 and 5)* The diff guard no longer exists. A PR that touches a protected path or a test file
+    needs the review of the code owner; a new push withdraws an approval.
+16. *(withdrawn, see 0089 point 5)*
+17. *(withdrawn, see 0089 point 2)* The agent pushes as a GitHub App.
+18. *(withdrawn, see 0089 point 5)*
+19. **The GitHub App.** No `workflows`, `administration` or `secrets` permission; an approval by the App does not count; the
+    key is outside the repo and is never readable in the sandbox. The permissions are in 0089 point 2.
+20. *(withdrawn, see 0089 point 5)*
+21. *(withdrawn, see R-CI-05)* The link behind the status value is in point 22.
+22. **Strict status line** (was 0031 decision 4). If the status line of an ADR is new or changed, then behind the
+    status value there is only a date `(JJJJ-MM-DD)`, PR numbers `#<nr>` and links to existing ADRs with only the number as
+    text, separated by `, ` or ` — `. Unchanged status lines stay valid. Specs fall outside it. This is an
+    agreement that the reviewer checks (0089 point 8); no hook or check tests the form.
+23. **`pr:verify` in an agent worktree** (was 0031 decision 5). Only untracked files under `werkmapNegeer` (exact paths
+    or directory prefixes under `.claude/`, read from `main`) do not count as a dirty worktree; a tracked change still
+    refuses. `.mcp.json` and `.claude/commands/` are not in it: the app decides that.
+24. *(withdrawn, see 0089 point 5)*
 
-**Database en uitrol**
+**Database and rollout**
 
-25. **Functiecatalogus in pgTAP** (was 0011 punt 10). Elke functie in `public` en `app` is `client` of `intern`; grants passen
-    bij de klasse; elke client-functie controleert de actor; elke `security definer` heeft `search_path = ''`.
-26. **Inrichting en supply chain** (was 0011 punt 12). `check-github` eist verplichte checks van GitHub Actions, `enforce_admins`
-    en conversation resolution; scanner-uitzonderingen hebben een reden en een einddatum; secret scanning met Betterleaks;
-    image op digest.
-27. **Release dubbel bewaakt** (was 0011 punt 13). `check-release-ci` vóór en na de build; `check-deployment-schema` faalt dicht
-    en weigert een preview tegen de productiedatabase.
-28. **Patronen** (was 0011 punt 14). Idempotente mutaties (request-UUID vóór het netwerk, bonnetabel met payload-hash, advisory
-    lock, tombstone) en clientfouten (allowlist-velden, geen PII, 5 minuten dedupe, build-SHA).
+25. **Function catalog in pgTAP** (was 0011 point 10). Every function in `public` and `app` is `client` or `intern`; grants fit
+    the class; every client function checks the actor; every `security definer` has `search_path = ''`.
+26. **Setup and supply chain** (was 0011 point 12). `check-github` requires mandatory checks from GitHub Actions, `enforce_admins`
+    and conversation resolution; scanner exceptions have a reason and an end date; secret scanning with Betterleaks;
+    image on digest.
+27. **Release guarded twice** (was 0011 point 13). `check-release-ci` before and after the build; `check-deployment-schema` fails closed
+    and refuses a preview against the production database.
+28. **Patterns** (was 0011 point 14). Idempotent mutations (request UUID before the network, receipt table with payload hash, advisory
+    lock, tombstone) and client errors (allowlist fields, no PII, 5-minute dedupe, build SHA).
 
-Bewust niet (was 0011): checks op SQL met regex (de template leest de catalogus) en de volledige testset bij elke stop.
+Deliberately not (was 0011): checks on SQL with regex (the template reads the catalog) and the full test set at every stop.
 
-## Alternatieven
+## Alternatives
 
-- **Losse hooks per rol met eigen lijsten** (was 0011): lijsten lopen uit elkaar, omzeilingen per hook opnieuw gevonden.
-- **Alleen CI als bewaker** (was 0011): de agent hoort pas na een push dat hij een grens raakte.
-- **Een eigen diff-guard naast `CODEOWNERS`** (was 0017): gebouwd en weer weggehaald; met de App dwingt GitHub de review af (0089).
-- **Een label als akkoord** (was 0017): de agent zet het label met hetzelfde token zelf.
-- **`pr:verify` met `--untracked-files=no`** (was 0031): een vergeten nieuw bestand valt weg, ook een test.
-- **Alleen `settings.local.json`, hooks uitzetten, of `voorReview` inkorten voor iedereen** (was 0033): een lokale `allow`
-  heft een project-`ask` niet op; zonder hooks vallen ook de deny's weg; in een app moeten `.claude/**` en `scripts/**` dicht.
-- **Rails als eigen pakket** (was 0033): zuiverder, maar te vroeg zolang de rails dagelijks veranderen.
-- **Developer houdt deny buiten `voorReview`, of ook onbekende subagents verruimen** (was 0032): schuift werk naar de
-  hoofdsessie zonder extra bescherming; een verkeerd benoemde agent zou het rolhek omzeilen.
+- **Separate hooks per role with their own lists** (was 0011): lists drift apart, bypasses found again per hook.
+- **Only CI as the guard** (was 0011): the agent learns only after a push that it hit a boundary.
+- **An own diff guard next to `CODEOWNERS`** (was 0017): built and removed again; with the App, GitHub enforces the review (0089).
+- **A label as approval** (was 0017): the agent sets the label itself with the same token.
+- **`pr:verify` with `--untracked-files=no`** (was 0031): a forgotten new file drops out, a test too.
+- **Only `settings.local.json`, turning hooks off, or shortening `voorReview` for everyone** (was 0033): a local `allow`
+  does not lift a project `ask`; without hooks the denies go away too; in an app `.claude/**` and `scripts/**` must be closed.
+- **Rails as a separate package** (was 0033): cleaner, but too early while the rails change daily.
+- **Developer keeps deny outside `voorReview`, or also loosening unknown subagents** (was 0032): shifts work to the
+  main session without extra protection; a wrongly named agent would bypass the role gate.
 
-## Gevolgen
+## Consequences
 
-- De echte grens is de review van de code-eigenaar op GitHub plus zijn merge (0089). Een developer-subagent kan zonder prompt
-  `src/core/**` en `deploy/**` wijzigen; daar beschermen `CODEOWNERS` en de review (was 0032).
-- Een ongetrackt bestand onder een genegeerd pad valt in `pr:verify` niet op; een ongetrackte `.mcp.json` of
-  `.claude/commands/` laat hem weigeren tot de app kiest (was 0031).
-- In andere runtimes werken de hooks niet; daar zijn CI en GitHub de enige grens (was 0033).
-- Een rolhek dat hapert, houdt elke Edit-, Write-, MultiEdit-, NotebookEdit-, Bash- en MCP-aanroep tegen, ook in subagents
-  en ook `git status` en de alleen-lezen MCP-tools uit `mcpLezen`, tot het weer werkt (herzien 2026-11-03). Lezen (Read,
-  Grep, Glob), een subagent starten en de eigenaar vragen blijven werken. Gemeten in de ontwikkelcontainer op 3 november
-  2026, het script direct: mediaan 0,2 s en maximum 0,3 s tegen een timeout van 10 s; de bouw-PR meet de hele keten via de
-  stub (spec AC-2). De sessie meldt een blokkade door storing als leerpunt en vraagt de eigenaar; de hook uitzetten om door
-  te kunnen mag niet (R-PRIN-09). Terugval: bij het derde leerpunt over een blokkade door storing beslist de eigenaar. Terug
-  naar `"continue"` is een afzwakking: kritiek werk, altijd eigenaarmerge. De `ask`-regel `Bash(gh pr merge*)` blijft als
-  extra laag. In een cloudsessie zonder projecthooks draait het rolhek helemaal niet (#462, [0072](0072-destructief-alleen-in-de-kooi.md)
-  punt 6); dit besluit verandert daar niets.
-- `check-github`, `check-release-ci` en `check-deployment-schema` (punt 26–27) zijn besloten, maar nog niet gebouwd.
+- The real boundary is the review of the code owner on GitHub plus their merge (0089). A developer subagent can change
+  `src/core/**` and `deploy/**` without a prompt; there `CODEOWNERS` and the review protect (was 0032).
+- An untracked file under an ignored path goes unnoticed in `pr:verify`; an untracked `.mcp.json` or
+  `.claude/commands/` makes it refuse until the app decides (was 0031).
+- In other runtimes the hooks do not work; there CI and GitHub are the only boundary (was 0033).
+- A role gate that falters stops every Edit, Write, MultiEdit, NotebookEdit, Bash and MCP call, also in subagents
+  and also `git status` and the read-only MCP tools from `mcpLezen`, until it works again (revised 2026-11-03). Reading (Read,
+  Grep, Glob), starting a subagent and asking the owner keep working. Measured in the development container on 3 November
+  2026, the script directly: median 0,2 s and maximum 0,3 s against a timeout of 10 s; the build PR measures the whole chain via the
+  stub (spec AC-2). The session reports a block caused by a failure as a lesson and asks the owner; turning the hook off to be able to continue
+  is not allowed (R-PRIN-09). Fallback: at the third lesson about a block caused by a failure, the owner decides. Going back
+  to `"continue"` is a weakening: critical work, always an owner merge. The `ask` rule `Bash(gh pr merge*)` stays as an
+  extra layer. In a cloud session without project hooks the role gate does not run at all (#462, [0072](0072-destructief-alleen-in-de-kooi.md)
+  point 6); this decision changes nothing there.
+- `check-github`, `check-release-ci` and `check-deployment-schema` (points 26–27) are decided, but not yet built.

@@ -1,77 +1,82 @@
 ---
-status: goedgekeurd # #439
+status: approved # #439
 namespace: krimp-op-normen
 ---
 
-# Krimpcontrole op normen
+# Shrink check on norms
 
-## Doel
+## Goal
 
-Geen norm verdwijnt ongemerkt uit het regelboek, ook niet in een kleine PR of met een inventaris die leeg te vullen is ([ADR 0067](../adr/0067-krimp-op-normen.md)). Aanleiding: bevindingen L1, L2 en L3 van de review van main op 2 november 2026. Deze spec vervangt [leesbudget](leesbudget.md)/AC-6; de rest van leesbudget blijft gelden.
+No norm disappears from the rulebook unnoticed, not even in a small PR or with an inventory that can be filled with nothing ([ADR 0067](../adr/0067-krimp-op-normen.md)). Trigger: findings L1, L2 and L3 of the review of main on 2 November 2026. This spec replaces [leesbudget](leesbudget.md)/AC-6; the rest of leesbudget still applies.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — `check-docs` en de reviewer-agent; geen app-gebruikers.
+n/a — `check-docs` and the reviewer agent; no app users.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen routes.
+n/a — no routes.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/leesbudget.mjs` — `krimpViolations` en `regelProblemen` (de huidige krimpcontrole)
-- `scripts/kit/check-docs.mjs` — overtredingen die nooit in de baseline komen
+- `scripts/kit/leesbudget.mjs` — `krimpViolations` and `regelProblemen` (the current shrink check)
+- `scripts/kit/check-docs.mjs` — violations that never enter the baseline
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI. Een overtreding noemt per R-id of document wat ontbreekt of fout is en verwijst naar `docs/normen-vervallen.md`.
+n/a — no UI. A violation names per R-id or document what is missing or wrong and refers to `docs/normen-vervallen.md`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **krimp-op-normen/AC-1** — Een R-id is gedefinieerd in `docs/framework.md` als een regel buiten een codeblok en buiten een HTML-commentaar exact begint met `- **R-<GROEP>-<n>**` of `- **R-<GROEP>-<n><letter>**` (één patroon, gedeeld door `check-docs` en de krimpcontrole). Een regel die op een definitie lijkt (`- **R-` of `* **R-`) maar niet aan het patroon voldoet, of een R-id die twee keer gedefinieerd is, maakt `check-docs` rood; een definitie beslaat één regel, en een ingesprongen vervolgregel direct onder een definitie is ook rood. Elke R-id die op `git merge-base origin/main HEAD` gedefinieerd is en in de werkmap niet meer, staat in `docs/normen-vervallen.md` onder `## docs/framework.md` als lijstregel `R-id → R-id` of `R-id → geschrapt: <reden>`. Anders is `check-docs` rood, ongeacht hoeveel bytes het regelboek krimpt, met per ontbrekende R-id een overtreding.
-- **krimp-op-normen/AC-2** — Een doel is geldig als het `geschrapt: <reden>` is met een reden van minstens drie woorden, of een R-id die in de werkmap gedefinieerd is, of een R-id die zelf links op de lijst staat en via die keten op een gedefinieerde R-id of een geschrapte uitkomt (`R-DOC-07 → R-DOC-12` en later `R-DOC-12 → geschrapt: …`). Een overtreding is: een ongeldig doel; een R-id links die in de werkmap nog gedefinieerd is; dezelfde R-id twee keer links; een kringverwijzing.
-- **krimp-op-normen/AC-3** — Krimpt `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, een bestand in `.claude/rules/` of `docs/dod.md` meer dan 20 % en minstens 1 KB ten opzichte van de merge-base, dan is `check-docs` rood, tenzij de diff in `docs/normen-vervallen.md` onder `## <pad>` minstens één nieuwe lijstregel `<oude norm> → R-id` of `<oude norm> → geschrapt: <reden>` toevoegt, met de doelregels van AC-2; de kop mag al bestaan. Bij `docs/framework.md` tellen de regels uit AC-1 hiervoor mee. Een kop `Normeninventaris` in een ander bestand telt niet meer.
-- **krimp-op-normen/AC-4** — `docs/normen-vervallen.md` begint met een uitleg: alles vóór de eerste `## `-kop, zonder lijstregels, codeblokken of HTML-commentaar. Daarna bevat hij alleen koppen `## <pad>`, lijstregels `- <oud> → <doel>` en lege regels; een codeblok (```` ``` ```` of `~~~`), een HTML-commentaar, een ingesprongen regel of andere tekst is een overtreding. Hij krimpt nooit: een regel of kop die op de merge-base stond en nu ontbreekt of anders luidt, is een overtreding. Het pad staat in `.claude/gates.json` in `gates` en `voorReview`, net als `docs/framework.md`, en in `.github/CODEOWNERS`.
-- **krimp-op-normen/AC-5** — Overtredingen uit AC-1 tot en met AC-4 komen nooit in de baseline. Een ontbrekende merge-base of `origin/main` is lokaal en in CI rood (`docs:normen:geen-basis`, spec gate-basis), met de hint `git fetch origin main`. Met een actuele `origin/main` zijn lokaal en CI gelijk. Toets: `test/rails/krimp-op-normen.test.ts`
-- **krimp-op-normen/AC-6** — `check-docs` meldt (zonder overtreding) elke R-id waarvan de definitieregel in `docs/framework.md` ten opzichte van de merge-base veranderde; dat is een extra signaal. `docs/operations/review-checklists.md` en `.claude/agents/reviewer.md` vragen, als de diff een definitieregel in `docs/framework.md` wijzigt of `docs/normen-vervallen.md` raakt: is de gewijzigde norm niet uitgehold, staat een verplaatste norm inhoudelijk bij de nieuwe R-id, is de reden van schrappen aanvaardbaar, en mist er geen norm die alleen in de tekst (zonder R-id) stond. Het PR-sjabloon vraagt onder Bewijs welke R-id's vervielen of veranderden. De bytegrenzen van `test/rails/review-checklists.test.ts` blijven gelden.
+- **krimp-op-normen/AC-1** — An R-id is defined in `docs/framework.md` when a line outside a code block and outside an HTML comment starts exactly with `- **R-<GROEP>-<n>**` or `- **R-<GROEP>-<n><letter>**` (one pattern, shared by `check-docs` and the shrink check). A line that looks like a definition (`- **R-` or `* **R-`) but does not match the pattern, or an R-id defined twice, makes `check-docs` red; a definition takes one line, and an indented continuation line directly below a definition is red as well. Every R-id that is defined at `git merge-base origin/main HEAD` and no longer in the worktree is listed in `docs/normen-vervallen.md` under `## docs/framework.md` as a list line `R-id → R-id` or `R-id → geschrapt: <reden>`. Otherwise `check-docs` is red, however many bytes the rulebook shrinks, with one violation per missing R-id.
+  Test: `test/rails/krimp-op-normen.test.ts`
+- **krimp-op-normen/AC-2** — A target is valid if it is `geschrapt: <reden>` with a reason of at least three words, or an R-id that is defined in the worktree, or an R-id that itself stands on the left of the list and through that chain ends at a defined R-id or a dropped one (`R-DOC-07 → R-DOC-12` and later `R-DOC-12 → geschrapt: …`). A violation is: an invalid target; an R-id on the left that is still defined in the worktree; the same R-id twice on the left; a circular reference.
+  Test: `test/rails/krimp-op-normen.test.ts`
+- **krimp-op-normen/AC-3** — If `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, a file in `.claude/rules/` or `docs/dod.md` shrinks by more than 20 % and at least 1 KB compared with the merge-base, `check-docs` is red, unless the diff adds to `docs/normen-vervallen.md` under `## <pad>` at least one new list line `<oude norm> → R-id` or `<oude norm> → geschrapt: <reden>`, with the target rules of AC-2; the heading may already exist. For `docs/framework.md` the lines from AC-1 count towards this. A heading `Normeninventaris` in another file no longer counts.
+  Test: `test/rails/krimp-op-normen.test.ts`
+- **krimp-op-normen/AC-4** — `docs/normen-vervallen.md` starts with an explanation: everything before the first `## ` heading, without list lines, code blocks or HTML comments. After that it holds only headings `## <pad>`, list lines `- <oud> → <doel>` and empty lines; a code block (```` ``` ```` or `~~~`), an HTML comment, an indented line or other text is a violation. It never shrinks: a line or heading that was at the merge-base and is now missing or reads differently is a violation. The path is in `.claude/gates.json` in `gates` and `voorReview`, just like `docs/framework.md`, and in `.github/CODEOWNERS`.
+  Test: `test/rails/krimp-op-normen.test.ts`
+- **krimp-op-normen/AC-5** — Violations from AC-1 to AC-4 inclusive never enter the baseline. A missing merge-base or `origin/main` is red locally and in CI (`docs:normen:geen-basis`, spec gate-basis), with the hint `git fetch origin main`. With an up-to-date `origin/main` local and CI are equal. Test: `test/rails/krimp-op-normen.test.ts`
+- **krimp-op-normen/AC-6** — `check-docs` reports (without a violation) every R-id whose definition line in `docs/framework.md` changed compared with the merge-base; that is an extra signal. `docs/operations/review-checklists.md` and `.claude/agents/reviewer.md` ask, when the diff changes a definition line in `docs/framework.md` or touches `docs/normen-vervallen.md`: is the changed norm not hollowed out, does a moved norm sit in substance with the new R-id, is the reason for dropping acceptable, and is no norm missing that stood only in the text (without an R-id). The PR template asks under "Bewijs" which R-ids were withdrawn or changed. The byte limits of `test/rails/review-checklists.test.ts` still apply.
+  Test: `test/rails/krimp-op-normen.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Eén R-id geschrapt in een PR die het regelboek laat groeien | rood zonder regel op de lijst (AC-1) | n.v.t. |
-| R-id hernummerd (`R-DOC-07` wordt `R-DOC-12`), later `R-DOC-12` geschrapt | `R-DOC-07 → R-DOC-12`, daarna `R-DOC-12 → geschrapt: …`; de oude regel blijft geldig via de keten (AC-2) | n.v.t. |
-| Twee normen samengevoegd | beide oude R-id's naar de nieuwe | n.v.t. |
-| `alles → geschrapt: .`, een regel voor een R-id die nog bestaat, een reden van één woord | rood (AC-2) | n.v.t. |
-| Kop `Normeninventaris` in een kladje, of een lijstregel in een codeblok of commentaar | telt niet; in `normen-vervallen.md` rood (AC-3, AC-4) | n.v.t. |
-| Definitie in een HTML-commentaar of codeblok in `framework.md` | telt niet als gedefinieerd (AC-1) | n.v.t. |
-| `* **R-DOC-07**` of `- **R-DOC-07 **` | rood: lijkt op een definitie maar voldoet niet (AC-1) | n.v.t. |
-| Tekst van een R-id uitgehold, de R-id blijft | melding (AC-6); de reviewer toetst het | n.v.t. |
-| `docs/framework.md` verwijderd of hernoemd | elke R-id is verdwenen; elk staat op de lijst | n.v.t. |
-| R-id verdwijnt en komt in dezelfde PR elders in `framework.md` terug | geen verdwenen R-id; wel een melding als de tekst veranderde (AC-6) | n.v.t. |
-| Tweede krimp van `AGENTS.md` in een latere PR | nieuwe regels onder de bestaande kop `## AGENTS.md` (AC-3) | n.v.t. |
-| Ondiepe checkout in CI | rood (AC-5) | n.v.t. |
+| One R-id dropped in a PR that makes the rulebook grow | red without a line on the list (AC-1) | n/a |
+| R-id renumbered (`R-DOC-07` becomes `R-DOC-12`), later `R-DOC-12` dropped | `R-DOC-07 → R-DOC-12`, then `R-DOC-12 → geschrapt: …`; the old line stays valid through the chain (AC-2) | n/a |
+| Two norms merged | both old R-ids to the new one | n/a |
+| `alles → geschrapt: .`, a line for an R-id that still exists, a reason of one word | red (AC-2) | n/a |
+| Heading `Normeninventaris` in a scratch file, or a list line in a code block or comment | does not count; in `normen-vervallen.md` red (AC-3, AC-4) | n/a |
+| Definition in an HTML comment or code block in `framework.md` | does not count as defined (AC-1) | n/a |
+| `* **R-DOC-07**` or `- **R-DOC-07 **` | red: looks like a definition but does not match (AC-1) | n/a |
+| Text of an R-id hollowed out, the R-id stays | report (AC-6); the reviewer assesses it | n/a |
+| `docs/framework.md` deleted or renamed | every R-id has disappeared; each is on the list | n/a |
+| R-id disappears and comes back elsewhere in `framework.md` in the same PR | no disappeared R-id; but a report if the text changed (AC-6) | n/a |
+| Second shrink of `AGENTS.md` in a later PR | new lines under the existing heading `## AGENTS.md` (AC-3) | n/a |
+| Shallow checkout in CI | red (AC-5) | n/a |
 
-## Raakt ook
+## Also affects
 
-`scripts/kit/leesbudget.mjs` (`krimpViolations`, `inventarissen`, `regelProblemen`), `scripts/kit/check-docs.mjs` (de R-id-controle en `docsKrimp` delen het patroon van AC-1), `test/rails/leesbudget.test.ts` (krimpgevallen van leesbudget/AC-6 worden gevallen van deze spec; geen gevallen weg zonder vervanging, met reden in de PR), `test/rails/leesbudget-instructies.test.ts` (leesbudget/AC-8 noemt nu "Normeninventaris" in een R-DOC-regel; wijzigt met reden in de PR), `.claude/gates.json` en `.github/CODEOWNERS` (beschermd pad), `docs/framework.md` R-DOC-07, `docs/template/specs/leesbudget.md`, `.github/pull_request_template.md`, `docs/operations/review-checklists.md`, `.claude/agents/reviewer.md`.
+`scripts/kit/leesbudget.mjs` (`krimpViolations`, `inventarissen`, `regelProblemen`), `scripts/kit/check-docs.mjs` (the R-id check and `docsKrimp` share the pattern of AC-1), `test/rails/leesbudget.test.ts` (shrink cases of leesbudget/AC-6 become cases of this spec; no cases removed without replacement, with the reason in the PR), `test/rails/leesbudget-instructies.test.ts` (leesbudget/AC-8 now names "Normeninventaris" in an R-DOC line; changes with the reason in the PR), `.claude/gates.json` and `.github/CODEOWNERS` (protected path), `docs/framework.md` R-DOC-07, `docs/template/specs/leesbudget.md`, `.github/pull_request_template.md`, `docs/operations/review-checklists.md`, `.claude/agents/reviewer.md`.
 
-## Buiten scope
+## Out of scope
 
-Krimp in stappen onder 20 % bij de documenten van AC-3 (blijft het bestaande roadmap-item); R-id's die alleen in andere documenten genoemd worden; een historische lijst van normen die vóór deze spec vervielen.
+Shrinking in steps below 20 % for the documents of AC-3 (stays the existing roadmap item); R-ids that are only named in other documents; a historical list of norms that were withdrawn before this spec.
 
-## Testplan
+## Test plan
 
-Tabeltests in `test/rails/krimp-op-normen.test.ts` met fixtures voor AC-1 tot en met AC-5, de melding van AC-6 en elk randgeval. Elke negatieve test faalt op de huidige code (R-PRIN-04).
+Table tests in `test/rails/krimp-op-normen.test.ts` with fixtures for AC-1 to AC-5 inclusive, the report of AC-6 and every edge case. Every negative test fails on the current code (R-PRIN-04).
 
-## Open vragen
+## Open questions
 
-Geen. De keuze voor een vaste lijst in plaats van de PR-tekst staat in ADR 0067 (alternatieven).
+None. The choice for a fixed list instead of the PR text is in ADR 0067 (alternatives).

@@ -1,125 +1,125 @@
 ---
-status: goedgekeurd # #526
+status: approved # #526
 namespace: bewaking-zichtbaar
 ---
 
-# Bewaking zichtbaar als ze niet draait
+# Safeguards visible when they are not running
 
-## Doel
+## Goal
 
-`node scripts/kit/feiten.mjs`, waarmee elke rol begint (R-WORK-01), meldt in een Claude Code-sessie als de projecthooks uit
-`.claude/settings.json` niet draaien of de Bash-sandbox niet afschermt. Dan houden rolhek, toets op effect, meting en
-werkstraat-hooks niets tegen, terwijl regelboek en PR-teksten daarop leunen. Aanleiding: leerpunt #462 (in twee cloudsessies
-van 3 november 2026 ontbraken hooks en sandbox, en niets meldde dat; het replay-incident kon daardoor buiten de werkmap
-schrijven). Het lost niet op dat de hooks ontbreken, het maakt zichtbaar dat ze ontbreken (R-WORK-23: claim nooit een
-instelling die je niet kunt lezen).
+`node scripts/kit/feiten.mjs`, which every role starts with (R-WORK-01), reports in a Claude Code session when the project hooks from
+`.claude/settings.json` are not running or the Bash sandbox does not isolate. Then the role gate, the effect test, metrics and
+workflow hooks stop nothing, while the rulebook and PR texts rely on them. Trigger: lesson #462 (in two cloud sessions
+of 3 November 2026 hooks and sandbox were missing, and nothing reported it; the replay incident could therefore write outside the
+worktree). It does not fix that the hooks are missing, it makes visible that they are missing (R-WORK-23: never claim a
+setting you cannot read).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — een melding op stderr van `feiten.mjs` voor elke sessie in Claude Code; geen app-gebruikers.
+n/a — a message on stderr from `feiten.mjs` for every session in Claude Code; no app users.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen routes.
+n/a — no routes.
 
-## Koppeling
+## Integration
 
-n.v.t. — no external service; the check reads local files only.
+n/a — no external service; the check reads local files only.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/toolchain.mjs` — pure beslisfunctie plus een `…In(root)`-variant die de feiten verzamelt, zonder dependencies
-- `test/scripts/toolchain.test.ts` — tabeltests op de pure functie en een echte tijdelijke map
+- `scripts/kit/toolchain.mjs` — pure decision function plus an `…In(root)` variant that gathers the facts, without dependencies
+- `test/scripts/toolchain.test.ts` — table tests on the pure function and a real temporary folder
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI. De melding is één regel die begint met `⚠ bewaking niet actief in deze sessie:`.
+n/a — no UI. The message is one line that starts with `⚠ bewaking niet actief in deze sessie:`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **bewaking-zichtbaar/AC-1** — `scripts/kit/bewaking.mjs` exporteert een pure `bewakingMelding({ inClaudeCode, recenteMeting,
-  buitenWerkmapSchrijfbaar, map, ouder })`. Zonder `inClaudeCode` geeft hij `null` (CI, een terminal, een git-hook). Anders
-  geeft hij `null` als `recenteMeting` waar is en `buitenWerkmapSchrijfbaar` onwaar, en in elk ander geval één regel die
-  begint met `⚠ bewaking niet actief in deze sessie:`, per gevonden probleem een deel noemt (`projecthooks uit
-  .claude/settings.json draaien niet (geen recente meting in <map>)` en/of `de Bash-sandbox schermt niet af
-  (<ouder> is schrijfbaar)`) en eindigt met de gevolgen: rolhek, toets op effect en werkstraat-hooks houden niets tegen, claim
-  ze niet (R-WORK-23), destructieve of overgenomen commando's alleen in de kooi (R-TOOL-03), zie `docs/ENVIRONMENT.md`.
-- **bewaking-zichtbaar/AC-2** — `bewakingMeldingIn(root, env, nu)` verzamelt de feiten: `inClaudeCode` is `env.CLAUDECODE ===
-  '1'`; `map` is `opslagmap(root, env)` uit `rails/hooks/lib/meting.mjs` (dezelfde map waar de meethook bij elke
-  tool-aanroep in schrijft, bij PreToolUse dus ook vóór de Bash-aanroep die `feiten.mjs` start). Met
-  `env.CLAUDE_CODE_SESSION_ID` is `recenteMeting` waar als het bestand van die sessie (`bestand({ session_id, cwd: root },
-  env)` uit dezelfde module) een wijzigingstijd van hooguit 120 s vóór `nu` heeft; een andere sessie die dezelfde (gedeelde)
-  map vult, telt dan niet. Zonder sessie-id telt elk `*.jsonl` in de map, met een venster van hooguit 10 s. `ouder` is de map
-  boven `root` en `buitenWerkmapSchrijfbaar` is waar als `access(ouder, W_OK)` slaagt.
-- **bewaking-zichtbaar/AC-3** — Ontbrekende of onleesbare invoer valt dicht, dus mét melding: geen opslagmap (`opslagmap` geeft
-  `null`), een map die niet bestaat, een lege map, een map die niet te lezen is, een `*.jsonl` waarvan `stat` faalt, of alleen
-  oudere bestanden: `recenteMeting` is onwaar. Een `access` die faalt telt als niet schrijfbaar. Elke tak heeft een eigen test
-  (leerpunt #504).
-- **bewaking-zichtbaar/AC-4** — `scripts/kit/feiten.mjs` schrijft de melding, als die er is, op stderr vóór de
-  toolchaincontrole (een verse cloudsessie zonder setup faalt juist daar, #462) en vóór elke sectie, ook bij `hoofdstuk` en
-  `--json`. `bewaking.mjs` en wat hij laadt gebruiken alleen ingebouwde Node-modules. Stdout en exitcode veranderen niet: de melding
-  blokkeert geen werk, `--json` blijft geldige JSON. Een fout in `bewaking.mjs` zelf laat `feiten.mjs` niet falen; dan meldt
-  hij `⚠ bewaking niet te controleren: <fout>` op stderr.
-- **bewaking-zichtbaar/AC-5** — `docs/ENVIRONMENT.md` noemt bij de cloudalinea over #462 en in de tabel "Check first in a
-  session" dat `feiten.mjs` deze melding geeft en wat de sessie dan doet; `CHANGELOG.md` noemt de check.
-  Toets: `test/scripts/bewaking.test.ts`
-- **bewaking-zichtbaar/AC-6** — De gedeelde Git-detectie (`rails/hooks/lib/meting.mjs:31`) zoekt vanaf de werkmap omhoog.
-  Een `.git` telt als de Git-map zelf, of als geldige `gitdir:`-verwijzing naar een Git-map, wanneer die map een leesbare
-  `HEAD` met symbolische ref of commit-ID heeft. Een lege `.git`-map zoals in de Codex-sandbox, een ongeldig verwijsbestand
-  of een verwijzing zonder bruikbare `HEAD` slaat de detectie over. Ze kiest dan de eerstvolgende geldige bovenliggende repo,
-  of geeft zonder zo'n repo `null` voor de opslagmap. Een echte checkout en een gekoppelde worktree gebruiken nog steeds
-  hun Git common dir. Een expliciete `METING_DIR` blijft voorrang krijgen. Toets: `test/scripts/bewaking-git-root.test.ts`
+- **bewaking-zichtbaar/AC-1** — `scripts/kit/bewaking.mjs` exports a pure `bewakingMelding({ inClaudeCode, recenteMeting,
+  buitenWerkmapSchrijfbaar, map, ouder })`. Without `inClaudeCode` it returns `null` (CI, a terminal, a git hook). Otherwise
+  it returns `null` if `recenteMeting` is true and `buitenWerkmapSchrijfbaar` false, and in every other case one line that
+  starts with `⚠ bewaking niet actief in deze sessie:`, names one part per problem found (`projecthooks uit
+  .claude/settings.json draaien niet (geen recente meting in <map>)` and/or `de Bash-sandbox schermt niet af
+  (<ouder> is schrijfbaar)`) and ends with the consequences: the role gate, the effect test and the workflow hooks stop nothing, do not claim
+  them (R-WORK-23), destructive or copied commands only in the cage (R-TOOL-03), see `docs/ENVIRONMENT.md`. Test: `test/scripts/bewaking.test.ts`
+- **bewaking-zichtbaar/AC-2** — `bewakingMeldingIn(root, env, nu)` gathers the facts: `inClaudeCode` is `env.CLAUDECODE ===
+  '1'`; `map` is `opslagmap(root, env)` from `rails/hooks/lib/meting.mjs` (the same folder the metrics hook writes to on every
+  tool call, so with PreToolUse also before the Bash call that starts `feiten.mjs`). With
+  `env.CLAUDE_CODE_SESSION_ID`, `recenteMeting` is true if the file of that session (`bestand({ session_id, cwd: root },
+  env)` from the same module) has a modification time of at most 120 s before `nu`; another session that fills the same (shared)
+  folder then does not count. Without a session id every `*.jsonl` in the folder counts, with a window of at most 10 s. `ouder` is the folder
+  above `root` and `buitenWerkmapSchrijfbaar` is true if `access(ouder, W_OK)` succeeds. Test: `test/scripts/bewaking.test.ts`
+- **bewaking-zichtbaar/AC-3** — Missing or unreadable input fails closed, so with a message: no storage folder (`opslagmap` returns
+  `null`), a folder that does not exist, an empty folder, a folder that cannot be read, a `*.jsonl` whose `stat` fails, or only
+  older files: `recenteMeting` is false. An `access` that fails counts as not writable. Every branch has its own test
+  (lesson #504). Test: `test/scripts/bewaking.test.ts`
+- **bewaking-zichtbaar/AC-4** — `scripts/kit/feiten.mjs` writes the message, if there is one, on stderr before the
+  toolchain check (a fresh cloud session without setup fails precisely there, #462) and before every section, also with `hoofdstuk` and
+  `--json`. `bewaking.mjs` and what it loads use only built-in Node modules. Stdout and exit code do not change: the message
+  blocks no work, `--json` stays valid JSON. An error in `bewaking.mjs` itself does not make `feiten.mjs` fail; it then reports
+  `⚠ bewaking niet te controleren: <fout>` on stderr. Test: `test/scripts/bewaking.test.ts`
+- **bewaking-zichtbaar/AC-5** — `docs/ENVIRONMENT.md` states, at the cloud paragraph about #462 and in the table "Check first in a
+  session", that `feiten.mjs` gives this message and what the session then does; `CHANGELOG.md` names the check.
+  Test: `test/scripts/bewaking.test.ts`
+- **bewaking-zichtbaar/AC-6** — The shared Git detection (`rails/hooks/lib/meting.mjs:31`) searches upward from the worktree.
+  A `.git` counts as the Git folder itself, or as a valid `gitdir:` reference to a Git folder, when that folder has a readable
+  `HEAD` with a symbolic ref or commit ID. An empty `.git` folder as in the Codex sandbox, an invalid reference file
+  or a reference without a usable `HEAD` makes the detection skip it. It then picks the next valid parent repo,
+  or without such a repo returns `null` for the storage folder. A real checkout and a linked worktree still use
+  their Git common dir. An explicit `METING_DIR` keeps taking precedence. Test: `test/scripts/bewaking-git-root.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Cloudsessie zonder projecthooks en sandbox (#462, deze sessie op 4 november 2026) | melding met beide delen | n.v.t. |
-| Lokale sessie met hooks en sandbox | geen melding | n.v.t. |
-| Lokale sessie met hooks, sandbox uitgezet | melding met alleen het sandboxdeel | n.v.t. |
-| `feiten.mjs` in een terminal of CI (`CLAUDECODE` niet `1`) | geen melding | n.v.t. |
-| Git-hook of testproces gestart vanuit een Claude Code-sessie (erft `CLAUDECODE=1`) | melding volgens dezelfde regels; alleen stderr | n.v.t. |
-| Sessie-id van de omgeving wijkt af van die in de hookpayload | melding over hooks (valt dicht); dan klopt de aanname van AC-2 niet en is een bijstelling nodig | n.v.t. |
-| Parallelle sessie met hooks in dezelfde repository, zonder sessie-id | binnen 10 s kan haar meting de melding maskeren (vals negatief, klein venster) | n.v.t. |
-| Map boven de repository niet schrijfbaar voor de gebruiker, zonder sandbox | geen sandboxdeel (vals negatief): `access` ziet alleen rechten, niet de oorzaak | n.v.t. |
-| macOS (seatbelt-sandbox) | niet gemeten of `access` de sandbox ziet; een niet-afschermende uitslag geeft hooguit een valse waarschuwing | n.v.t. |
-| `METING_DIR` gezet | die map telt (zelfde als de meethook) | n.v.t. |
-| Meethook faalt stil (fail-open) terwijl rolhek wel draait | melding over hooks: liever een valse waarschuwing dan een valse geruststelling | n.v.t. |
-| Sessie gestart in de map boven de repository | sandboxdeel klopt: die map is dan schrijfbaar | n.v.t. |
+| Cloud session without project hooks and sandbox (#462, this session on 4 November 2026) | message with both parts | n/a |
+| Local session with hooks and sandbox | no message | n/a |
+| Local session with hooks, sandbox turned off | message with only the sandbox part | n/a |
+| `feiten.mjs` in a terminal or CI (`CLAUDECODE` not `1`) | no message | n/a |
+| Git hook or test process started from a Claude Code session (inherits `CLAUDECODE=1`) | message by the same rules; stderr only | n/a |
+| Session id of the environment differs from the one in the hook payload | message about hooks (fails closed); then the assumption of AC-2 does not hold and an adjustment is needed | n/a |
+| Parallel session with hooks in the same repository, without a session id | within 10 s its metrics can mask the message (false negative, small window) | n/a |
+| Folder above the repository not writable for the user, without a sandbox | no sandbox part (false negative): `access` sees only permissions, not the cause | n/a |
+| macOS (seatbelt sandbox) | not measured whether `access` sees the sandbox; a non-isolating result gives at most a false warning | n/a |
+| `METING_DIR` set | that folder counts (same as the metrics hook) | n/a |
+| Metrics hook fails silently (fail-open) while the role gate does run | message about hooks: rather a false warning than false reassurance | n/a |
+| Session started in the folder above the repository | sandbox part is correct: that folder is then writable | n/a |
 
-## Raakt ook
+## Also affects
 
-Voor AC-1 t/m AC-5: nieuw `scripts/kit/bewaking.mjs`, `test/scripts/bewaking.test.ts`. Gewijzigd: `scripts/kit/feiten.mjs` (aanroep),
-`docs/ENVIRONMENT.md`, `CHANGELOG.md`. Alleen gelezen: `rails/hooks/lib/meting.mjs` (`opslagmap`, `bestand`). Geen
-`altijdVragen`-pad en geen hook verandert; `scripts/**` en `test/**` zijn wel gate-paden (eigenaarmerge, geen agent-merge).
+For AC-1 to AC-5: new `scripts/kit/bewaking.mjs`, `test/scripts/bewaking.test.ts`. Changed: `scripts/kit/feiten.mjs` (call),
+`docs/ENVIRONMENT.md`, `CHANGELOG.md`. Only read: `rails/hooks/lib/meting.mjs` (`opslagmap`, `bestand`). No
+`altijdVragen` path and no hook changes; `scripts/**` and `test/**` are gate paths (owner merge, no agent merge).
 
-Voor AC-6 verandert alleen de repoherkenning in de gedeelde meethulp `rails/hooks/lib/meting.mjs`. Dit raakt een kritiek pad
-(R-WORK-05). De bestaande overzichtstest in `test/rails/meting-overzicht.test.ts` gebruikt een `.git`-fixture zonder `HEAD`.
-Die fixture krijgt een geldige `HEAD`, zodat de bestaande asserties nog steeds het lezen uit een repo toetsen.
+For AC-6 only the repo detection in the shared metrics helper `rails/hooks/lib/meting.mjs` changes. This touches a critical path
+(R-WORK-05). The existing overview test in `test/rails/meting-overzicht.test.ts` uses a `.git` fixture without `HEAD`.
+That fixture gets a valid `HEAD`, so that the existing assertions still test reading from a repo.
 
-## Buiten scope
+## Out of scope
 
-De hooks in een cloudsessie wél laten draaien: dat hangt af van hoe de cloudomgeving Claude Code start, niet van de repository.
-`feiten.mjs` laten falen bij de melding: dan zou een cloudsessie niets meer kunnen, ook niet veilig lezen. Dezelfde controle in
-`scripts/doctor.sh` of de SessionStart-hook (die draait juist niet als de hooks ontbreken).
+Making the hooks run in a cloud session after all: that depends on how the cloud environment starts Claude Code, not on the repository.
+Making `feiten.mjs` fail on the message: then a cloud session could no longer do anything, not even read safely. The same check in
+`scripts/doctor.sh` or the SessionStart hook (which precisely does not run when the hooks are missing).
 
-## Testplan
+## Test plan
 
-Tabeltests in `test/scripts/bewaking.test.ts` voor `bewakingMelding` (AC-1, elke combinatie) en voor `bewakingMeldingIn` met een
-echte tijdelijke map en `METING_DIR` (AC-2, AC-3: elke tak met ontbrekende invoer apart, ook een `*.jsonl` die een kapotte
-symlink is), en een test die `feiten.mjs` als kindproces draait met `CLAUDECODE=1` en een lege `METING_DIR`: melding op
-stderr, `--json` geldig, exitcode 0 (AC-4); en zonder `CLAUDECODE` geen melding. Elke test zet `CLAUDECODE`,
-`CLAUDE_CODE_SESSION_ID` en `METING_DIR` expliciet, zodat de uitslag niet van de sessie afhangt die de tests draait. Een
-docstest op `docs/ENVIRONMENT.md` en `CHANGELOG.md` in hetzelfde testbestand (AC-5). Elke negatieve test faalt op de
-huidige code (R-PRIN-04).
+Table tests in `test/scripts/bewaking.test.ts` for `bewakingMelding` (AC-1, every combination) and for `bewakingMeldingIn` with a
+real temporary folder and `METING_DIR` (AC-2, AC-3: every branch with missing input separately, also a `*.jsonl` that is a broken
+symlink), and a test that runs `feiten.mjs` as a child process with `CLAUDECODE=1` and an empty `METING_DIR`: message on
+stderr, `--json` valid, exit code 0 (AC-4); and without `CLAUDECODE` no message. Every test sets `CLAUDECODE`,
+`CLAUDE_CODE_SESSION_ID` and `METING_DIR` explicitly, so that the result does not depend on the session that runs the tests. A
+docs test on `docs/ENVIRONMENT.md` and `CHANGELOG.md` in the same test file (AC-5). Every negative test fails on the
+current code (R-PRIN-04).
 
-`test/scripts/bewaking-git-root.test.ts` toetst AC-6 met tijdelijke Git-markers. Een onbruikbare `HEAD` laat de
-detectie doorzoeken naar de bovenliggende checkout. Geldige symbolische refs en detached worktrees leveren hun opslagmap op.
+`test/scripts/bewaking-git-root.test.ts` tests AC-6 with temporary Git markers. An unusable `HEAD` makes the
+detection keep searching to the parent checkout. Valid symbolic refs and detached worktrees yield their storage folder.
 
-## Open vragen
+## Open questions
 
-Geen.
+None.
