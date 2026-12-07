@@ -1,155 +1,155 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: resource-generator
 ---
 
-# Resource-generator: UUID-id, anker per lijst, één lijstpatroon
+# Resource generator: UUID id, anchor per list, one list pattern
 
-Werkpakket WP7 uit de [review van 1 december 2026](../../reviews/2026-12-01-solidificeren.md), bevindingen
-`generator-id-geen-uuid`, `generator-anker-laatste-lijst`, `kopieer-vorm-alleen-accounts`, `two-list-table-patterns` en het
-sjabloondeel van `infinite-list-error-wipes-table`. Besluit B6 (DataTable als standaardlijst) legde de eigenaar op 1 december 2026 bij
-de hoofdsessie ("doe wat het beste is voor de template, stabiliteit eerst"); de merge van deze PR is het besluit.
+Work package WP7 from the [review of 1 December 2026](../../reviews/2026-12-01-solidificeren.md), findings
+`generator-id-geen-uuid`, `generator-anker-laatste-lijst`, `kopieer-vorm-alleen-accounts`, `two-list-table-patterns` and the
+template part of `infinite-list-error-wipes-table`. On 1 December 2026 the owner left decision B6 (DataTable as the default list) to
+the main session ("doe wat het beste is voor de template, stabiliteit eerst"); the merge of this PR is the decision.
 
-## Doel
+## Goal
 
-Wat `pnpm new:resource` maakt, erft elke nieuwe resource. Daarom valideert de uitvoer `:id` als UUID, zet de generator het menu-item
-en de teksten altijd in de juiste lijst, wijzen de sjablonen naar het voorbeeld voor wijzigen en verwijderen van een eigen rij, en
-heeft de gegenereerde lijst één patroon dat een mislukte "Meer laden" overleeft.
+Every new resource inherits what `pnpm new:resource` creates. Therefore the output validates `:id` as a UUID, the generator always puts
+the menu item and the texts in the right list, the templates point to the example for updating and deleting an own row, and
+the generated list has one pattern that survives a failed "Meer laden".
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen nieuwe rol of permissie. De generator maakt nog steeds `<naam>:read` en `<naam>:write` voor de rollen uit `--rollen`
-(`permissieEnApp` in `scripts/kit/new-resource.mjs`). Alleen de hoofdsessie draait de generator (`docs/gouden-pad.md:20-21`).
+No new role or permission. The generator still creates `<naam>:read` and `<naam>:write` for the roles from `--rollen`
+(`permissieEnApp` in `scripts/kit/new-resource.mjs`). Only the main session runs the generator (`docs/gouden-pad.md:20-21`).
 
-Risicowerk (R-WORK-04, spec-review): de diff legt de validatie van padparameters vóór de database vast in elke gegenereerde resource.
-De aparte tester schrijft daarom eerst de tests. Kritiek werk is het niet: de eigenaar merget, want `docs/template/**` en `src/core/**`
-zijn beschermd.
+Risk work (R-WORK-04, spec review): the diff fixes the validation of path parameters before the database in every generated resource.
+The separate tester therefore writes the tests first. It is not critical work: the owner merges, because `docs/template/**` and `src/core/**`
+are protected.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen tabel of migratie.
+n/a — no table or migration.
 
-## Routes en foutcodes
+## Routes and error codes
 
-Geen nieuwe route in de template. Wel verandert het contract dat de generator maakt (`scripts/kit/templates/contract.ts.tmpl`):
+No new route in the template. The contract that the generator creates does change (`scripts/kit/templates/contract.ts.tmpl`):
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 | PATCH | /api/<naam>/:id | <naam>:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 | DELETE | /api/<naam>/:id | <naam>:write | UNAUTHENTICATED, FORBIDDEN, MFA_REQUIRED, VALIDATION, NOT_FOUND |
 
-Padparameter `:id`: vorm UUID (de kolom is `id uuid`, `scripts/kit/templates/migratie.sql.tmpl`). Contractschema:
-`z.uuid().pipe(<Naam>Id)`. `z.uuid()` toetst de vorm; de pipe naar de branded id uit `src/shared/ids.ts` houdt het type
-`<Naam>Id` in de handler. Het schema staat één keer in het contract, als `<naamCamel>IdParam`, en de invoer van PATCH en DELETE gebruikt het.
-Ongeldige vorm geeft `VALIDATION` vóór de handler, dus vóór de database. Nu komt `abc` bij Postgres aan. Postgres antwoordt dan met
-22P02, en die code vertaalt `translateDatabaseError` niet (`src/core/api/errors.ts:76-81`), dus de client krijgt een 500. `brandedId` uit `src/core/shared/ids.ts` toetst alleen lengte en blijft
-ongewijzigd. Het item en de output van POST houden `<Naam>Id`: die komen uit de database, niet van de client.
+Path parameter `:id`: form UUID (the column is `id uuid`, `scripts/kit/templates/migratie.sql.tmpl`). Contract schema:
+`z.uuid().pipe(<Naam>Id)`. `z.uuid()` checks the form; the pipe to the branded id from `src/shared/ids.ts` keeps the type
+`<Naam>Id` in the handler. The schema is in the contract once, as `<naamCamel>IdParam`, and the input of PATCH and DELETE uses it.
+An invalid form gives `VALIDATION` before the handler, so before the database. Now `abc` reaches Postgres. Postgres then answers with
+22P02, and `translateDatabaseError` does not translate that code (`src/core/api/errors.ts:76-81`), so the client gets a 500. `brandedId` from `src/core/shared/ids.ts` checks only the length and stays
+unchanged. The item and the output of POST keep `<Naam>Id`: they come from the database, not from the client.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/web/features/files/files-page.tsx` — `DataTable` met `loadMore` binnen `AsyncView` (het lijstpatroon dat het sjabloon overneemt)
-- `src/api/routes/files.ts` — eigen rij verwijderen onder RLS met `.returning()`, 0 rijen is `NOT_FOUND` (de pointer die de sjablonen krijgen)
-- `src/shared/contracts/files.ts` — `id: z.uuid()` voor een UUID-padparameter. Het sjabloon voegt daar bewust `.pipe(<Naam>Id)` aan
-  toe, zodat het type de brand houdt. Let op: `src/web/features/files/files-page.tsx` geeft de rijen zonder `uniqueById` door. Het sjabloon houdt
-  `uniqueById`, omdat `DataTable` bij dubbele ids een fout gooit (`src/core/web/ui/data-table.tsx:114`).
+- `src/web/features/files/files-page.tsx` — `DataTable` with `loadMore` inside `AsyncView` (the list pattern that the template adopts)
+- `src/api/routes/files.ts` — delete an own row under RLS with `.returning()`, 0 rows is `NOT_FOUND` (the pointer the templates get)
+- `src/shared/contracts/files.ts` — `id: z.uuid()` for a UUID path parameter. The template deliberately adds `.pipe(<Naam>Id)` to it,
+  so that the type keeps the brand. Note: `src/web/features/files/files-page.tsx` passes the rows on without `uniqueById`. The template keeps
+  `uniqueById`, because `DataTable` throws an error on duplicate ids (`src/core/web/ui/data-table.tsx:114`).
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: `AsyncView` (met de bestaande optie `refresh`), `DataTable` met `loadMore`, `ListToolbar`, `PageHeader`,
-  `Text`. Geen nieuw component; `src/core` wijzigt niet.
-- Staten per scherm (gegenereerde lijst):
-  - laden: de tekst uit AsyncView;
-  - leeg: `empty` of `emptyFiltered`;
-  - fout bij de eerste pagina: de foutweergave van AsyncView;
-  - bezig met meer laden: de knop van DataTable toont `loadingMore` en heeft `aria-busy`;
-  - verouderd: een serverfout (5xx) of een netwerkfout (geen `ApiError`) bij "Meer laden" of bij een herhaalde ophaling laat de
-    geladen rijen staan, met de
-    melding `stale` en "Opnieuw proberen" (AsyncView `refresh`, `src/core/web/ui/async-view.tsx:36-66`);
-  - tijdens een ophaling staat `refreshing` in een `role="status"` (van AsyncView). Bij een zoekwijziging staat daarnaast `loading`
-    in de bestaande `aria-live`-regel van de pagina; de knop zelf wisselt alleen van label (`loadingMore`). Twee aankondigingen bij een
-    zoekwijziging nemen we bewust voor lief: het bundelen ervan hoort bij AsyncView (WP14), niet bij het sjabloon.
-- Alle zichtbare tekst letterlijk, in het copy-blok dat de generator maakt (de app vervangt ze door die uit de spec):
+- Existing components: `AsyncView` (with the existing option `refresh`), `DataTable` with `loadMore`, `ListToolbar`, `PageHeader`,
+  `Text`. No new component; `src/core` does not change.
+- States per screen (generated list):
+  - loading: the text from AsyncView;
+  - empty: `empty` or `emptyFiltered`;
+  - error on the first page: the error view of AsyncView;
+  - loading more: the DataTable button shows `loadingMore` and has `aria-busy`;
+  - stale: a server error (5xx) or a network error (no `ApiError`) on "Meer laden" or on a repeated fetch keeps the
+    loaded rows, with the
+    notice `stale` and "Opnieuw proberen" (AsyncView `refresh`, `src/core/web/ui/async-view.tsx:36-66`);
+  - during a fetch `refreshing` is in a `role="status"` (from AsyncView). On a search change `loading` is also
+    in the page's existing `aria-live` line; the button itself only changes its label (`loadingMore`). We deliberately accept two
+    announcements on a search change: bundling them belongs to AsyncView (WP14), not to the template.
+- All visible text verbatim, in the copy block that the generator creates (the app replaces them with those from the spec):
   - `loadingMore`: "Meer laden…"
   - `refreshing`: "Lijst bijwerken…"
   - `stale`: "De lijst is mogelijk niet bijgewerkt."
-  - de bestaande teksten blijven: `more`: "Meer laden", `loading`: "Bezig met laden…", `created`: "Aangemaakt".
-- Focusvolgorde en toetsenbord: zoekveld, sortering, tabel, "Meer laden". Bij een fout bij "Meer laden" blijven de tabel en
-  de knop staan.
+  - the existing texts stay: `more`: "Meer laden", `loading`: "Bezig met laden…", `created`: "Aangemaakt".
+- Focus order and keyboard: search field, sort, table, "Meer laden". On an error on "Meer laden" the table and
+  the button stay.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **resource-generator/AC-1** — Gegeven `pnpm new:resource notities`, wanneer de gegenereerde `notitiesUpdateInput` en de input van
-  `notitiesDeleteContract` `{ id: 'abc' }` of `{ id: '..%2F..%2Fx' }` parsen, dan faalt de parse. Een geldige UUID
-  (`'3f2c1a9e-8b7d-4c6e-9f1a-2b3c4d5e6f70'`) slaagt bij beide. Toets: `test/rails/new-resource-id.test.ts`
-- **resource-generator/AC-2** — Gegeven een `src/web/lib/nav.ts` met na `navItems` een tweede geëxporteerde lijst (`export const
-  portalItems = [ … ];`, zoals het gouden pad bij een tweede schil voorschrijft), wanneer de generator het plan maakt, dan staat het
-  menu-item van de resource in `navItems`, en is `portalItems` letterlijk ongewijzigd. Toets: `test/rails/new-resource-anker.test.ts`
-- **resource-generator/AC-3** — Gegeven een `src/web/copy/ui.ts` met na het object `copy` nog een object op topniveau dat eindigt
-  op `\n} as const;`, wanneer de generator het plan maakt, dan staat het tekstblok van de resource in `copy`, en is het andere object
-  letterlijk ongewijzigd. Toets: `test/rails/new-resource-anker.test.ts`
-- **resource-generator/AC-4** — Gegeven een `nav.ts` zonder `export const navItems` of een `ui.ts` zonder `export const copy = {`,
-  wanneer de generator het plan maakt, dan gooit hij `NewResourceError` met het pad en de gezochte declaratie in de melding, en
-  schrijft hij niets. Toets: `test/rails/new-resource-anker.test.ts`
-- **resource-generator/AC-5** — Gegeven `pnpm new:resource notities`, dan rendert de pagina de lijst met `DataTable` en
-  `loadMore`: `hasMore` uit `hasNextPage`, `loading` uit `isFetchingNextPage`, en `onLoadMore` roept `fetchNextPage` aan. `rows`
-  komt uit `uniqueById(data.pages.flatMap(…))`, `busy` is `query.isPlaceholderData`, en de regel met `aria-live` en `loading` of
-  `shown` blijft. De pagina
-  importeert geen `Table`, `TableRow` of `Button`. `AsyncView` krijgt de optie `refresh` met de teksten `refreshing` en `stale`, en het
-  copy-blok heeft `loadingMore`, `refreshing` en `stale`. Toets: `test/rails/new-resource-lijstvorm.test.ts`
-- **resource-generator/AC-6** — Gegeven `AsyncView` met `refresh` en een `useInfiniteQuery` waarvan de eerste pagina geladen is,
-  wanneer `fetchNextPage` faalt met HTTP 500, dan staan de rijen van de eerste pagina er nog en toont een `role="alert"` de melding
-  `stale` met "Opnieuw proberen". Dit is een beschermtest van bestaand gedrag, waar het sjabloon nu op leunt.
-  Toets: `src/core/web/ui/async-view-meer-laden.test.tsx`
-- **resource-generator/AC-7** — Gegeven `pnpm new:resource notities` zonder spec, dan noemt het specskelet onder "Kopieer de vorm
-  van" `src/api/routes/files.ts` met `.returning()` en `NOT_FOUND`, en onder "Hergebruik en UX" `DataTable`. Onder "Routes en
-  foutcodes" zegt het dat het contract de UUID-vorm controleert, en niet langer dat alleen de lengte gecontroleerd wordt. Met een
-  goedgekeurde spec noemt de gegenereerde route `src/api/routes/files.ts` boven de update- en delete-route.
-  Toets: `test/rails/new-resource-lijstvorm.test.ts`
+- **resource-generator/AC-1** — Given `pnpm new:resource notities`, when the generated `notitiesUpdateInput` and the input of
+  `notitiesDeleteContract` parse `{ id: 'abc' }` or `{ id: '..%2F..%2Fx' }`, then the parse fails. A valid UUID
+  (`'3f2c1a9e-8b7d-4c6e-9f1a-2b3c4d5e6f70'`) succeeds for both. Test: `test/rails/new-resource-id.test.ts`
+- **resource-generator/AC-2** — Given a `src/web/lib/nav.ts` with a second exported list after `navItems` (`export const
+  portalItems = [ … ];`, as the golden path prescribes for a second shell), when the generator makes the plan, then the
+  resource's menu item is in `navItems`, and `portalItems` is literally unchanged. Test: `test/rails/new-resource-anker.test.ts`
+- **resource-generator/AC-3** — Given a `src/web/copy/ui.ts` with, after the object `copy`, another top-level object that ends
+  with `\n} as const;`, when the generator makes the plan, then the resource's text block is in `copy`, and the other object is
+  literally unchanged. Test: `test/rails/new-resource-anker.test.ts`
+- **resource-generator/AC-4** — Given a `nav.ts` without `export const navItems` or a `ui.ts` without `export const copy = {`,
+  when the generator makes the plan, then it throws `NewResourceError` with the path and the declaration it looked for in the message, and
+  it writes nothing. Test: `test/rails/new-resource-anker.test.ts`
+- **resource-generator/AC-5** — Given `pnpm new:resource notities`, then the page renders the list with `DataTable` and
+  `loadMore`: `hasMore` from `hasNextPage`, `loading` from `isFetchingNextPage`, and `onLoadMore` calls `fetchNextPage`. `rows`
+  comes from `uniqueById(data.pages.flatMap(…))`, `busy` is `query.isPlaceholderData`, and the line with `aria-live` and `loading` or
+  `shown` stays. The page
+  imports no `Table`, `TableRow` or `Button`. `AsyncView` gets the option `refresh` with the texts `refreshing` and `stale`, and the
+  copy block has `loadingMore`, `refreshing` and `stale`. Test: `test/rails/new-resource-lijstvorm.test.ts`
+- **resource-generator/AC-6** — Given `AsyncView` with `refresh` and a `useInfiniteQuery` whose first page is loaded,
+  when `fetchNextPage` fails with HTTP 500, then the rows of the first page are still there and a `role="alert"` shows the notice
+  `stale` with "Opnieuw proberen". This is a protection test of existing behaviour that the template now relies on.
+  Test: `src/core/web/ui/async-view-meer-laden.test.tsx`
+- **resource-generator/AC-7** — Given `pnpm new:resource notities` without a spec, then the spec skeleton names under "Kopieer de vorm
+  van" `src/api/routes/files.ts` with `.returning()` and `NOT_FOUND`, and under "Hergebruik en UX" `DataTable`. Under "Routes en
+  foutcodes" it says that the contract checks the UUID form, and no longer that only the length is checked. With an
+  approved spec the generated route names `src/api/routes/files.ts` above the update and delete route.
+  Test: `test/rails/new-resource-lijstvorm.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| `PATCH /api/<naam>/abc` op een gegenereerde, gebouwde route | contract weigert vóór de handler | `VALIDATION` |
-| Hoofdletter-UUID | `z.uuid()` accepteert hem; Postgres ook | — |
-| Fout bij "Meer laden" met 4xx (bijv. 429) | AsyncView houdt data alleen bij 5xx vast: de lijst wijkt nog voor de foutweergave. Dit is de kitbeperking uit WP14, buiten scope | — |
-| `nav.ts` met meerdere lijsten vóór `navItems` | het anker zoekt pas vanaf `export const navItems`: geen effect | — |
+| `PATCH /api/<naam>/abc` on a generated, built route | the contract refuses before the handler | `VALIDATION` |
+| Uppercase UUID | `z.uuid()` accepts it; so does Postgres | — |
+| Error on "Meer laden" with 4xx (e.g. 429) | AsyncView keeps data only on 5xx: the list still gives way to the error view. This is the kit limitation from WP14, out of scope | — |
+| `nav.ts` with several lists before `navItems` | the anchor searches only from `export const navItems`: no effect | — |
 
-## Raakt ook
+## Also affects
 
-- `pnpm check:new-resource` (CI) maakt een resource uit de nieuwe sjablonen en bewijst dat de uitvoer `gate:fast` haalt
+- `pnpm check:new-resource` (CI) creates a resource from the new templates and proves that the output passes `gate:fast`
   (`scripts/kit/check-new-resource.mjs`).
 - `docs/gouden-pad.md`:
-  - stap 9 krijgt de zin over het lijstpatroon;
-  - het generatordeel noemt naast `accounts.ts` ook `src/api/routes/files.ts` voor een eigen rij;
-  - de zin dat `brandedId` alleen lengte controleert, blijft staan: hij gaat over core.
-- Bestaande tests blijven ongewijzigd. `test/rails/new-resource-lijst.test.ts` leest het copy-blok en de pagina (`uniqueById`), en
-  beide blijven gelden. Geen migratie, permissie of securitydeclaratie: `check:migrations`, `test/security/resources.ts` en de
-  permissietests zijn niet geraakt.
+  - step 9 gets the sentence about the list pattern;
+  - the generator part names `src/api/routes/files.ts` for an own row next to `accounts.ts`;
+  - the sentence that `brandedId` checks only the length stays: it is about core.
+- Existing tests stay unchanged. `test/rails/new-resource-lijst.test.ts` reads the copy block and the page (`uniqueById`), and
+  both still hold. No migration, permission or security declaration: `check:migrations`, `test/security/resources.ts` and the
+  permission tests are not affected.
 
-## Buiten scope
+## Out of scope
 
-- AsyncView zelf (`isFetchNextPageError`, retry met `fetchNextPage` naast de knop, 4xx bij de volgende pagina): WP14, core.
-- `src/web/features/accounts/accounts-page.tsx` naar DataTable ombouwen: het blijft een werkend voorbeeld met selectie. Het gouden pad
-  wijst voor een nieuwe lijst naar DataTable.
-- TextLink (de tweede helft van B6), en `busy` of native `disabled` op de knop "Meer laden" van DataTable
-  (`src/core/web/ui/data-table.tsx:167`, bevinding `busy-pattern-inconsistent`): WP15.
+- AsyncView itself (`isFetchNextPageError`, retry with `fetchNextPage` next to the button, 4xx on the next page): WP14, core.
+- Rebuilding `src/web/features/accounts/accounts-page.tsx` to DataTable: it stays a working example with selection. The golden path
+  points to DataTable for a new list.
+- TextLink (the second half of B6), and `busy` or native `disabled` on the DataTable button "Meer laden"
+  (`src/core/web/ui/data-table.tsx:167`, finding `busy-pattern-inconsistent`): WP15.
 
-## Testplan
+## Test plan
 
-- Rail-tests (unit), die de tester eerst schrijft:
-  - `test/rails/new-resource-id.test.ts` laadt het gegenereerde contract echt, zoals `test/rails/new-resource-lijst.test.ts` doet (AC-1);
-  - `test/rails/new-resource-anker.test.ts` met eigen fixtures voor `nav.ts` en `ui.ts` (AC-2 t/m AC-4);
-  - `test/rails/new-resource-lijstvorm.test.ts` op de gegenereerde tekst (AC-5, AC-7).
-- Componenttest `src/core/web/ui/async-view-meer-laden.test.tsx` in het project `web` (AC-6).
-- `pnpm check:new-resource` in CI: de uitvoer compileert, lint en haalt unit.
+- Rail tests (unit), which the tester writes first:
+  - `test/rails/new-resource-id.test.ts` really loads the generated contract, as `test/rails/new-resource-lijst.test.ts` does (AC-1);
+  - `test/rails/new-resource-anker.test.ts` with its own fixtures for `nav.ts` and `ui.ts` (AC-2 to AC-4);
+  - `test/rails/new-resource-lijstvorm.test.ts` on the generated text (AC-5, AC-7).
+- Component test `src/core/web/ui/async-view-meer-laden.test.tsx` in the project `web` (AC-6).
+- `pnpm check:new-resource` in CI: the output compiles, lints and passes unit.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — B6: wordt DataTable met `loadMore` het standaardlijstpatroon? De eigenaar legde de keuze bij de hoofdsessie,
-  met stabiliteit voorop. Besluit: ja. Eén patroon met de borging van de kit (unieke ids, colspan, busy), en een fix in de kit geldt
-  dan voor elke lijst.
+- **OV-1 ✅ decided** — B6: does DataTable with `loadMore` become the default list pattern? The owner left the choice to the main session,
+  with stability first. Decision: yes. One pattern with the kit's safeguards (unique ids, colspan, busy), and a fix in the kit then
+  applies to every list.

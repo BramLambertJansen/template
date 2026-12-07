@@ -1,386 +1,386 @@
 ---
-status: goedgekeurd # test/rails/check-roadmap.test.ts | voorstel | goedgekeurd | gebouwd | vervallen — alleen de eigenaar zet goedgekeurd
+status: approved # test/rails/check-roadmap.test.ts | voorstel | goedgekeurd | gebouwd | vervallen — alleen de eigenaar zet goedgekeurd
 namespace: roadmap
 ---
 
-# Roadmap-vinkjes afdwingen: `check:roadmap`
+# Enforcing roadmap ticks: `check:roadmap`
 
-> Deels vervallen door taakmandaat-vervolg (B2): roadmap/AC-10 voor zover vrij commentaar
-> achter `status: gebouwd` als bewijs telt, en de route "vink het roadmap-item af" als vervanging van statusbewijs. De
-> enige vorm is nu `status: gebouwd # #<PR>; gevalideerd: <sha>`.
+> Partly withdrawn by taakmandaat-vervolg (B2): roadmap/AC-10 insofar as free comment
+> after `status: gebouwd` counts as evidence, and the route "tick the roadmap item" as a replacement for status evidence. The
+> only form is now `status: gebouwd # #<PR>; gevalideerd: <sha>`.
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Do not omit a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-Een blokkerende check in `gate:fast` meldt elk nieuw of gewijzigd `[x]` in `docs/roadmap.md` zonder verwijzing naar bewijs, en elke spec die
-naar `gebouwd` gaat zonder bewijs (ook een spec zonder roadmap-item, OV-10); noemt de spec een roadmap-item, dan ook als de roadmap niet meewijzigt. Zo wordt de regel uit `docs/framework.md` §8 ("Docs horen bij de
-wijziging") en `docs/dod.md` (Always, vierde punt) een check (roadmap fase 1, stuk 4, item "Roadmap-vinkjes afdwingen").
+A blocking check in `gate:fast` reports every new or changed `[x]` in `docs/roadmap.md` without a reference to evidence, and every spec that
+goes to `gebouwd` without evidence (also a spec without a roadmap item, OV-10); if the spec names a roadmap item, also when the roadmap does not change along. That turns the rule from `docs/framework.md` §8 (docs belong with the
+change) and `docs/dod.md` (Always, fourth point) into a check (roadmap phase 1, part 4, item "Roadmap-vinkjes afdwingen").
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Ziet | Mag |
+| Role | Sees | May |
 |---|---|---|
-| developer / hoofdsessie | de meldingen lokaal (`pnpm check:roadmap`, `pnpm gate:fast`, pre-push via lefthook) en in CI | vinkjes en statussen voorstellen; `docs/roadmap.md` en `docs/specs/` zijn gate-paden, dus alleen met akkoord van de eigenaar |
-| reviewer | de uitslag als bewijs bij `docs/dod.md` Always | alleen lezen en de check draaien (`pnpm check:*`, `pnpm gate:*`) |
-| eigenaar | de meldingen in de PR | vinkt af of heropent |
-| CI (`ci.yml`, job `gate:fast`) | draait de check via `pnpm gate:fast` met `fetch-depth: 0` (staat er al voor `check:migrations`) | — |
+| developer / main session | the messages locally (`pnpm check:roadmap`, `pnpm gate:fast`, pre-push via lefthook) and in CI | propose ticks and statuses; `docs/roadmap.md` and `docs/specs/` are gate paths, so only with owner approval |
+| reviewer | the result as evidence for `docs/dod.md` Always | only read and run the check (`pnpm check:*`, `pnpm gate:*`) |
+| owner | the messages in the PR | ticks off or reopens |
+| CI (`ci.yml`, job `gate:fast`) | runs the check via `pnpm gate:fast` with `fetch-depth: 0` (already there for `check:migrations`) | — |
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen migratie, tabel of rol; de check leest alleen git en bestanden.
+n/a — no migration, table or role; the check only reads git and files.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen route, permissie of foutcode; het is een script in `scripts/kit/`.
+n/a — no route, permission or error code; it is a script in `scripts/kit/`.
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 | — | — | — | — |
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-n.v.t. — de hergebruikte code en het afsplitspuntpatroon dat deze check volgt, staan in "Hergebruik en UX".
+n/a — the reused code and the fork-point pattern that this check follows are in "Reuse and UX".
 
-## Ontwerp van de check
+## Design of the check
 
-### Plek: nieuw script, geen uitbreiding van een bestaand
+### Place: a new script, not an extension of an existing one
 
-`scripts/kit/check-roadmap.mjs`, met package-script `check:roadmap`, als snelle gate in `scripts/kit/gates.mjs` en in `gate:fast` (besluit OV-1).
-Afgewogen:
+`scripts/kit/check-roadmap.mjs`, with package script `check:roadmap`, as a fast gate in `scripts/kit/gates.mjs` and in `gate:fast` (decision OV-1).
+Weighed:
 
-- **Niet in `check-docs.mjs`**: die check kijkt naar de toestand van de repo (via de ratchet, tegen `.kit/baseline.json`), zonder base.
-  "Nieuw vinkje" en "naar `gebouwd`" zijn overgangen en vragen een vergelijking met het afsplitspunt. Bovendien staan er 91 bestaande `[x]`-items,
-  waarvan een deel zonder verwijzing (bijv. `docs/roadmap.md:82`); een toestandscheck zou die allemaal in de baseline zetten.
-- **Niet in `check-docs-drift.mjs`**: die is per ontwerp nooit een blokkade (kop van het script: "Nooit een blokkade (exit 0)") en kijkt alleen
-  naar gewijzigde paden, niet naar inhoud. Deze check leest de inhoud op twee revisies en blokkeert (OV-1).
-- **Hergebruik** (geen nieuwe dependency):
-  - afsplitspunt: hetzelfde patroon als `driftVanRepo` in `scripts/kit/check-docs-drift.mjs` en `check-migrations.mjs`
-    (`git merge-base origin/main HEAD`, daarna `git show <afsplitsing>:<pad>`);
-  - padherkenning: `looksLikePath` en `pathExists` uit `scripts/kit/check-docs.mjs` (nu niet geëxporteerd; de PR exporteert ze zonder
-    gedragswijziging), plus de normalisatie van `target` uit `pathExists` (`scripts/kit/check-docs.mjs:101`–`104`: aliasstap
-    `#core/…` → `src/core/…` én de afsluitende `/` weghalen) als eigen export `doelPad`, die `pathExists` zelf ook gebruikt (geen
-    gedragswijziging);
-  - scripts uit `package.json`: `packageScripts` uit `check-docs.mjs` (zelfde export);
-  - specstatus: de regex `SPEC_STATUS` uit `check-docs.mjs` (zelfde export);
-  - testpaden: `testpaden` uit `.claude/gates.json` (gelezen naast het script, `import.meta.dirname`, zoals `scripts/kit/diff-guard.mjs`) met
-    `globMatch` uit `.claude/hooks/lib/rolhek.mjs`;
-  - het gate-register `scripts/kit/gates.mjs` voor de checknamen (zie Bewijs).
+- **Not in `check-docs.mjs`**: that check looks at the state of the repo (via the ratchet, against `.kit/baseline.json`), without a base.
+  "New tick" and "to `gebouwd`" are transitions and need a comparison with the fork point. Moreover there are 91 existing `[x]` items,
+  part of them without a reference (e.g. `docs/roadmap.md:82`); a state check would put all of them in the baseline.
+- **Not in `check-docs-drift.mjs`**: by design that one is never a block (head of the script: "Nooit een blokkade (exit 0)") and looks only
+  at changed paths, not at content. This check reads the content at two revisions and blocks (OV-1).
+- **Reuse** (no new dependency):
+  - fork point: the same pattern as `driftVanRepo` in `scripts/kit/check-docs-drift.mjs` and `check-migrations.mjs`
+    (`git merge-base origin/main HEAD`, then `git show <afsplitsing>:<pad>`);
+  - path recognition: `looksLikePath` and `pathExists` from `scripts/kit/check-docs.mjs` (not exported now; the PR exports them without
+    a behaviour change), plus the normalisation of `target` from `pathExists` (`scripts/kit/check-docs.mjs:101`–`104`: alias step
+    `#core/…` → `src/core/…` and removing the trailing `/`) as its own export `doelPad`, which `pathExists` itself also uses (no
+    behaviour change);
+  - scripts from `package.json`: `packageScripts` from `check-docs.mjs` (same export);
+  - spec status: the regex `SPEC_STATUS` from `check-docs.mjs` (same export);
+  - test paths: `testpaden` from `.claude/gates.json` (read next to the script, `import.meta.dirname`, like `scripts/kit/diff-guard.mjs`) with
+    `globMatch` from `.claude/hooks/lib/rolhek.mjs`;
+  - the gate registry `scripts/kit/gates.mjs` for the check names (see Evidence).
 
-De kern is een pure functie (geen git, geen fs) zodat de fixtures haar direct voeden:
-`roadmapMeldingen({ basis, head, scripts, testpaden })` → `{ key, message }[]` (zelfde vorm als `Violation` in `check-docs.mjs`), waarbij
-`basis` en `head` elk `{ lees(pad): string | null, bestanden: string[] }` zijn en `head` daarnaast `hernoemd: Record<nieuwPad, oudPad>` heeft
-(voor specs, zie "Spec naar `gebouwd`"). Een dunne laag `roadmapVanRepo(root, base)` vult die uit git:
-`head.bestanden` = `git ls-files` met inhoud van schijf (zoals `check-docs`), `basis` via `git show <afsplitsing>:<pad>` en `git ls-tree`,
-`hernoemd` uit `git diff -M --name-status -z <afsplitsing>` (NUL-gesplitst, zoals `check-migrations`, `check-docs-drift` en de diff-guard;
-records `R<score>`, oud pad, nieuw pad). `scripts` = `packageScripts(lees('package.json'))` in een
-`try/catch` bij de aanroeper: ontbreekt `package.json` of is het geen geldige JSON (`JSON.parse` gooit), dan is `scripts` leeg.
+The core is a pure function (no git, no fs) so that the fixtures feed it directly:
+`roadmapMeldingen({ basis, head, scripts, testpaden })` → `{ key, message }[]` (same shape as `Violation` in `check-docs.mjs`), where
+`basis` and `head` are each `{ lees(pad): string | null, bestanden: string[] }` and `head` also has `hernoemd: Record<nieuwPad, oudPad>`
+(for specs, see "Spec to `gebouwd`"). A thin layer `roadmapVanRepo(root, base)` fills it from git:
+`head.bestanden` = `git ls-files` with content from disk (like `check-docs`), `basis` via `git show <afsplitsing>:<pad>` and `git ls-tree`,
+`hernoemd` from `git diff -M --name-status -z <afsplitsing>` (NUL-split, like `check-migrations`, `check-docs-drift` and the diff guard;
+records `R<score>`, old path, new path). `scripts` = `packageScripts(lees('package.json'))` in a
+`try/catch` at the caller: if `package.json` is missing or is not valid JSON (`JSON.parse` throws), `scripts` is empty.
 
-### Een item
+### An item
 
-- Een item begint met een regel `- [x] ` of `- [ ] ` (ook `[X]`; voorloopspaties toegestaan) in `docs/roadmap.md`.
-- Het loopt door over de volgende regels die verder ingesprongen zijn dan het streepje, tot een lege regel, een kop (`#`), een nieuw streepje op
-  dezelfde of een lagere inspringing, of een regel die **in kolom 0** met `**` begint (zoals `**Klaar als:**` en `**3a. Backend-kern**`).
-  Een ingesprongen `**…**`-regel hoort bij het item: de ST-items hebben vervolgregels als `  **Doel:**`, `  **Klaar als:**` en
-  `  **Stand 2026-10-12:**` (`docs/roadmap.md:335`–`348`) en worden dus niet afgekapt.
-- De **vergeleken tekst** van een item: alles na het vakje (`[x] `, `[X] ` of `[ ] `) op de beginregel plus de vervolgregels, met elke reeks
-  witruimte (ook regelafbrekingen en inspringing) samengevoegd tot één spatie en de randen getrimd. Het streepje, het vakje (en dus `x`
-  tegenover `X`) en de inspringing van het item horen er niet bij.
-- Een item is **nieuw afgevinkt** als het in `head` `[x]` of `[X]` is en er in `basis` geen afgevinkt item met dezelfde vergeleken tekst is.
-  Dat dekt `[ ]` → `[x]`, een nieuw item dat meteen `[x]` is, en een bestaand `[x]`-item waarvan de tekst wijzigt (OV-2).
-  Alleen een andere regelafbreking of inspringing is geen wijziging (de witruimte is samengevoegd); elke andere tekstwijziging, ook een
-  tikfout herstellen in een oud item zonder bewijs, maakt het item nieuw afgevinkt: dat is de prijs van OV-2.
-- Alleen nieuw afgevinkte items worden gecontroleerd; bestaande `[x]`-items die niet wijzigen nooit.
-- Het regelnummer van een melding is dat van de beginregel van het item in `head`.
+- An item starts with a line `- [x] ` or `- [ ] ` (also `[X]`; leading spaces allowed) in `docs/roadmap.md`.
+- It continues over the following lines that are indented further than the dash, up to an empty line, a heading (`#`), a new dash at
+  the same or a lower indentation, or a line that starts with `**` **in column 0** (like `**Klaar als:**` and `**3a. Backend-kern**`).
+  An indented `**…**` line belongs to the item: the ST items have continuation lines such as `  **Doel:**`, `  **Klaar als:**` and
+  `  **Stand 2026-10-12:**` (`docs/roadmap.md:335`–`348`) and are therefore not cut off.
+- The **compared text** of an item: everything after the box (`[x] `, `[X] ` or `[ ] `) on the start line plus the continuation lines, with every run of
+  whitespace (also line breaks and indentation) collapsed into one space and the edges trimmed. The dash, the box (and so `x`
+  versus `X`) and the item's indentation are not part of it.
+- An item is **newly ticked** if it is `[x]` or `[X]` in `head` and there is no ticked item with the same compared text in `basis`.
+  That covers `[ ]` → `[x]`, a new item that is `[x]` straight away, and an existing `[x]` item whose text changes (OV-2).
+  Only a different line break or indentation is no change (the whitespace is collapsed); every other text change, also
+  fixing a typo in an old item without evidence, makes the item newly ticked: that is the price of OV-2.
+- Only newly ticked items are checked; existing `[x]` items that do not change never.
+- The line number of a message is that of the item's start line in `head`.
 
-### Bewijs
+### Evidence
 
-Een nieuw afgevinkt item heeft bewijs als zijn tekst (buiten `~~…~~`) minstens één van deze bevat:
+A newly ticked item has evidence if its text (outside `~~…~~`) contains at least one of these:
 
-| Soort | Herkend als | Voorwaarde |
+| Kind | Recognized as | Condition |
 |---|---|---|
-| PR-nummer | regex `(?<!\w)#\d+(?![\w-])`: `#`, cijfers, niet direct na een woordteken en niet gevolgd door een woordteken of `-` (`#9`, `(#34)`, `#9: `, `#60);`) | alleen de vorm (OV-7). Een anker van een genummerde kop, zoals `(#4-rails-afronden)`, telt dus niet |
-| testpad | een token tussen backticks dat matcht op een glob uit `testpaden` in `.claude/gates.json` (een afsluitende `/` wordt weggehaald en telt als map) | bestaat in `head` volgens "Bestaan" hieronder; een map telt als er minstens één bestand in git onder staat |
-| checknaam | een token tussen backticks `pnpm <naam>` of `<naam>` | `<naam>` is een script in `package.json` (`scripts`) én valt in een van deze groepen: staat in het gate-register (`scripts/kit/gates.mjs`), is `gate:fast` of `gate:slow`, of begint met `check:` of `test:` (OV-6). Een naam die alleen het patroon heeft maar geen script is (`check:bestaat-niet`), telt niet |
+| PR number | regex `(?<!\w)#\d+(?![\w-])`: `#`, digits, not directly after a word character and not followed by a word character or `-` (`#9`, `(#34)`, `#9: `, `#60);`) | only the form (OV-7). So an anchor of a numbered heading, like `(#4-rails-afronden)`, does not count |
+| test path | a token in backticks that matches a glob from `testpaden` in `.claude/gates.json` (a trailing `/` is removed and counts as a folder) | exists in `head` according to "Existence" below; a folder counts if at least one file in git is under it |
+| check name | a token in backticks `pnpm <naam>` or `<naam>` | `<naam>` is a script in `package.json` (`scripts`) and falls into one of these groups: is in the gate registry (`scripts/kit/gates.mjs`), is `gate:fast` or `gate:slow`, or starts with `check:` or `test:` (OV-6). A name that only has the pattern but is not a script (`check:bestaat-niet`) does not count |
 
-Een **vervallen** item (tekst na het vakje begint met `~~`) heeft bewijs als het een PR-nummer bevat of `ADR NNNN` waarvoor
-`docs/adr/NNNN-*.md` in `head` bestaat (OV-5).
+A **withdrawn** item (the text after the box starts with `~~`) has evidence if it contains a PR number or `ADR NNNN` for which
+`docs/adr/NNNN-*.md` exists in `head` (OV-5).
 
-### Bestaan
+### Existence
 
-- Een token **met** `/` wordt eerst genormaliseerd met `doelPad` (aliasstap en afsluitende `/` weg, dus `scripts/kit/templates/` →
-  `scripts/kit/templates`). Het bestaat als een bestand in `head.bestanden` precies dat pad is, of ermee begint gevolgd door `/` (een map,
-  zoals `scripts/kit/templates/` in `docs/roadmap.md:173`–`174`). Geen achtervoegsel-match: anders maakt `test/rails/fixtures/roadmap/<geval>/head/db/tests/weg.sql` in de echte
-  repo het niet-bestaande `db/tests/weg.sql` "bestaand".
-- Een token **zonder** `/` (een kale naam als `mise.toml` of `excluded-commands.test.ts`) gebruikt `pathExists` zoals in `check-docs`
-  (een bestand in git eindigt erop). Kale namen blijven dus vatbaar voor een match in de fixtures; dat is de bewuste prijs van gelijk gedrag
-  met `check-docs`.
-- Niet gekozen: `test/rails/fixtures/**` uitsluiten van `head.bestanden`. De roadmap verwijst zelf naar fixturemappen als bewijs
-  (`test/rails/fixtures/secdef/` en `test/rails/fixtures/secdef-views/`, `docs/roadmap.md:210` en `:214`); die zouden dan niet bestaan.
-- `pathExists` in `check-docs.mjs` verandert niet.
+- A token **with** `/` is first normalised with `doelPad` (alias step and trailing `/` removed, so `scripts/kit/templates/` →
+  `scripts/kit/templates`). It exists if a file in `head.bestanden` is exactly that path, or starts with it followed by `/` (a folder,
+  like `scripts/kit/templates/` in `docs/roadmap.md:173`–`174`). No suffix match: otherwise `test/rails/fixtures/roadmap/<geval>/head/db/tests/weg.sql` in the real
+  repo makes the non-existent `db/tests/weg.sql` "existing".
+- A token **without** `/` (a bare name like `mise.toml` or `excluded-commands.test.ts`) uses `pathExists` as in `check-docs`
+  (a file in git ends with it). Bare names therefore stay open to a match in the fixtures; that is the deliberate price of the same behaviour
+  as `check-docs`.
+- Not chosen: excluding `test/rails/fixtures/**` from `head.bestanden`. The roadmap itself refers to fixture folders as evidence
+  (`test/rails/fixtures/secdef/` and `test/rails/fixtures/secdef-views/`, `docs/roadmap.md:210` and `:214`); those would then not exist.
+- `pathExists` in `check-docs.mjs` does not change.
 
-### Genoemde bestanden (OV-9)
+### Named files (OV-9)
 
-Elk token tussen backticks in een nieuw afgevinkt item (buiten `~~…~~`) waarvoor `looksLikePath` waar is, moet in `head` bestaan volgens
-"Bestaan". Globs (`*`), `<…>` en URL-paden (`/route`) vallen er al buiten via `looksLikePath`.
+Every token in backticks in a newly ticked item (outside `~~…~~`) for which `looksLikePath` is true must exist in `head` according to
+"Existence". Globs (`*`), `<…>` and URL paths (`/route`) already fall outside it via `looksLikePath`.
 
-### Spec naar `gebouwd`
+### Spec to `gebouwd`
 
-Voor elk bestand `docs/specs/<naam>.md` (niet `_template.md`) met in `head` status `gebouwd`. De status in `basis` wordt gelezen op het oude
-pad als het bestand hernoemd is (`hernoemd`, rename-detectie met `git diff -M`), anders op hetzelfde pad. Is die status ook `gebouwd`, dan
-volgt geen melding (hernoemen of bewerken van een gebouwde spec is geen overgang). Anders (andere status, of geen bestand in `basis`):
+For every file `docs/specs/<naam>.md` (not `_template.md`) with status `gebouwd` in `head`. The status in `basis` is read at the old
+path if the file was renamed (`hernoemd`, rename detection with `git diff -M`), otherwise at the same path. If that status is also `gebouwd`,
+no message follows (renaming or editing a built spec is no transition). Otherwise (another status, or no file in `basis`):
 
-- **R4 — roadmap mee**: noemt de spec een roadmap-item (tekst `roadmap stuk <n>` of `ST-<nn>`, hoofdletterongevoelig), dan moet
-  `docs/roadmap.md` in deze PR wijzigen (de tekst in `basis` en `head` verschilt). Een spec zonder zo'n verwijzing is de bewuste uitzondering.
-- **R3 — bewijs** (spec mét roadmap-verwijzing: OV-4; spec zonder roadmap-verwijzing: OV-10): goed als (a) deze PR minstens één nieuw afgevinkt roadmap-item met bewijs bevat, of
-  (b) het commentaar achter de status (`status: gebouwd # …`, precedent `docs/specs/design-system.md:2` "gebouwd in PR #51") bewijs bevat
-  volgens de tabel hierboven (OV-3). Bij een spec met roadmap-verwijzing gelden R3 en R4 allebei (OV-4).
-- **Bewuste grens van R3(a)**: de check koppelt het nieuwe vinkje niet aan de spec. Elk nieuw afgevinkt item met bewijs in dezelfde PR telt,
-  ook een item over iets anders. Of het juiste item is afgevinkt, blijft een oordeel van de reviewer (`docs/dod.md`, Always).
+- **R4 — roadmap along**: if the spec names a roadmap item (text `roadmap stuk <n>` or `ST-<nn>`, case-insensitive),
+  `docs/roadmap.md` must change in this PR (the text in `basis` and `head` differs). A spec without such a reference is the deliberate exception.
+- **R3 — evidence** (spec with a roadmap reference: OV-4; spec without a roadmap reference: OV-10): fine if (a) this PR contains at least one newly ticked roadmap item with evidence, or
+  (b) the comment after the status (`status: gebouwd # …`, precedent `docs/specs/design-system.md:2` "gebouwd in PR #51") contains evidence
+  according to the table above (OV-3). For a spec with a roadmap reference R3 and R4 both apply (OV-4).
+- **Deliberate limit of R3(a)**: the check does not link the new tick to the spec. Every newly ticked item with evidence in the same PR counts,
+  also an item about something else. Whether the right item is ticked stays a judgement of the reviewer (`docs/dod.md`, Always).
 
-### Uitvoer en exitcode (besluit OV-1: blokkeren)
+### Output and exit code (decision OV-1: block)
 
-- Geen meldingen: exit 0, op stdout `✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs`.
-- Meldingen: exit 1; elke melding op een eigen regel op stderr, lokaal met `✗ check:roadmap: ` ervoor, in CI (`GITHUB_ACTIONS=true`) met
-  `::error::` ervoor.
-- `origin/main` niet te lezen: exit 1 met de tekst hieronder, met dezelfde voorvoegsels (onleesbaar telt als fout, zoals `check:migrations`).
-- Er is geen waarschuwende variant (`⚠`, `::warning::`); die is met OV-1 vervallen.
+- No messages: exit 0, on stdout `✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs`.
+- Messages: exit 1; every message on its own line on stderr, locally prefixed with `✗ check:roadmap: `, in CI (`GITHUB_ACTIONS=true`) with
+  `::error::`.
+- `origin/main` not readable: exit 1 with the text below, with the same prefixes (unreadable counts as an error, like `check:migrations`).
+- There is no warning variant (`⚠`, `::warning::`); it was withdrawn with OV-1.
 
-## Hergebruik en UX
+## Reuse and UX
 
-- **Bestaande componenten:** n.v.t. — geen scherm. Hergebruikte code: `looksLikePath`, `pathExists`, `packageScripts`, `SPEC_STATUS` en de
-  aliasstap (`doelPad`) uit `scripts/kit/check-docs.mjs`, `globMatch` (`.claude/hooks/lib/rolhek.mjs`), het gate-register
-  (`scripts/kit/gates.mjs`), het afsplitspuntpatroon van `scripts/kit/check-docs-drift.mjs` en `scripts/kit/check-migrations.mjs`, en de
-  fixture-opzet onder `test/rails/fixtures/` (bestanden als data, buiten Vitest, ESLint en `tsc`).
-- **Staten per scherm:** n.v.t. — geen scherm; de uitkomsten van de check zijn: niets te melden, meldingen, base onleesbaar.
-- **Alle zichtbare tekst letterlijk** (`<regel>` = regelnummer van de beginregel van het item in `head`; `<…>` wordt ingevuld; de
-  backticks in de tweede rij horen bij de tekst):
+- **Existing components:** n/a — no screen. Reused code: `looksLikePath`, `pathExists`, `packageScripts`, `SPEC_STATUS` and the
+  alias step (`doelPad`) from `scripts/kit/check-docs.mjs`, `globMatch` (`.claude/hooks/lib/rolhek.mjs`), the gate registry
+  (`scripts/kit/gates.mjs`), the fork-point pattern of `scripts/kit/check-docs-drift.mjs` and `scripts/kit/check-migrations.mjs`, and the
+  fixture setup under `test/rails/fixtures/` (files as data, outside Vitest, ESLint and `tsc`).
+- **States per screen:** n/a — no screen; the outcomes of the check are: nothing to report, messages, base unreadable.
+- **All visible text verbatim** (`<regel>` = line number of the item's start line in `head`; `<…>` is filled in; the
+  backticks in the second row belong to the text):
 
-| Key | Tekst |
+| Key | Text |
 |---|---|
 | `roadmap:bewijs:<regel>` | `docs/roadmap.md:<regel>: vinkje zonder bewijs; zet er een testpad, checknaam (pnpm …) of PR-nummer (#…) achter` |
 | `roadmap:pad:<regel>:<pad>` | `` docs/roadmap.md:<regel>: vinkje noemt `<pad>`, dat niet bestaat `` |
 | `spec:bewijs:<bestand>` | `<bestand>: naar gebouwd zonder bewijs; vink het roadmap-item af met bewijs, of zet bewijs achter de status (status: gebouwd # #<PR> of een testpad)` |
 | `spec:roadmap:<bestand>` | `<bestand>: naar gebouwd en noemt <verwijzing>, maar docs/roadmap.md wijzigt niet in deze PR` |
-| (base onleesbaar) | `origin/main is niet te lezen; roadmap-vinkjes niet gecontroleerd (git fetch origin main of fetch-depth: 0)` |
-| (niets te melden) | `✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs` |
+| (base unreadable) | `origin/main is niet te lezen; roadmap-vinkjes niet gecontroleerd (git fetch origin main of fetch-depth: 0)` |
+| (nothing to report) | `✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs` |
 
-  Voor elke melding en voor de tekst bij een onleesbare base: lokaal `✗ check:roadmap: `, in CI `::error::`.
-- **Focusvolgorde en toetsenbord:** n.v.t. — geen scherm.
+  For every message and for the text on an unreadable base: locally `✗ check:roadmap: `, in CI `::error::`.
+- **Focus order and keyboard:** n/a — no screen.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **roadmap/AC-1** — Gegeven een item dat in de basis `[ ]` is, wanneer de PR het op `[x]` zet zonder PR-nummer, testpad of checknaam, dan
-  meldt de check `roadmap:bewijs:<regel>`. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-2** — Gegeven een item dat de PR op `[x]` zet met `(#123)`, of met een bestaand testpad (`db/tests/rls.sql`, of een map als
-  `test/rails/` met een bestand erin), of met `` `pnpm check:migrations` `` of `` `gate:fast` ``, dan meldt de check niets voor dat item. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-3** — Gegeven een nieuw afgevinkt item waarvan het enige "bewijs" een testpad is dat niet bestaat, dan meldt de check zowel
-  `roadmap:bewijs:<regel>` als `roadmap:pad:<regel>:<pad>`; ook als een bestand elders in de repo op dat pad eindigt (bijv. onder
-  `test/rails/fixtures/`). Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-4** — Gegeven een nieuw afgevinkt item met een checknaam die geen script is (`` `pnpm check:bestaat-niet` ``) of een script dat
-  geen check is (`` `pnpm dev` ``), dan telt die niet als bewijs: zonder ander bewijs `roadmap:bewijs:<regel>`. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-5** (OV-9) — Gegeven een nieuw afgevinkt item met bewijs dat een bestand noemt dat in `head` niet bestaat
-  (`` `src/api/weg.ts` ``), dan meldt de check `roadmap:pad:<regel>:src/api/weg.ts`; een glob (`` `eslint.config.*` ``), een URL-pad
-  (`` `/design-system` ``), een bestaande kale naam (`` `mise.toml` ``) en een bestaande map met afsluitende `/`
-  (`` `scripts/kit/templates/` ``) geven geen melding. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-6** — Gegeven een `[x]`-item dat in de basis al zo stond (zelfde vergeleken tekst), ook zonder bewijs, dan meldt de check niets;
-  ook niet als alleen de regelafbreking of inspringing verandert, of `[x]` in `[X]`. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-7** — Gegeven een `[x]`-item waarvan de PR de tekst wijzigt en daarbij geen bewijs heeft, dan meldt de check
-  `roadmap:bewijs:<regel>`. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-8** — Gegeven een nieuw item over meer regels waarvan het bewijs alleen op een vervolgregel staat, dan meldt de check niets;
-  staat het bewijs alleen in het volgende item, na een lege regel of na een `**…**`-regel in kolom 0, dan wel. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-9** — Gegeven een nieuw vervallen item `- [x] ~~…~~ — vervallen: …`, dan is `ADR NNNN` met een bestaand ADR-bestand of een
-  PR-nummer bewijs; een niet-bestaand ADR-nummer niet; paden tussen `~~` worden niet op bestaan gecontroleerd. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-10** — Vervallen door ADR 0095 (de eis van een PR-nummer in `check-roadmap` en de melding `spec:bewijs` bestaan niet meer). Was: (OV-10: spec zonder roadmap-verwijzing) Gegeven een spec die van `goedgekeurd` naar `gebouwd` gaat, zonder roadmap-verwijzing,
-  zonder nieuw afgevinkt item en zonder bewijs achter de status, dan meldt de check `spec:bewijs:<bestand>`; met
-  `status: gebouwd # gebouwd in PR #51` niets.
-- **roadmap/AC-11** — Gegeven een spec die naar `gebouwd` gaat en "roadmap stuk 3f" noemt, terwijl `docs/roadmap.md` niet wijzigt, dan meldt de
-  check `spec:roadmap:<bestand>` (ook als het statuscommentaar bewijs heeft); wijzigt de roadmap en vinkt hij een item af met bewijs, dan niets. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-12** — Gegeven een spec die al `gebouwd` was in de basis (ook na `git mv` naar een nieuwe naam),
-  of een nieuwe spec met status `voorstel`, of `_template.md`, dan meldt de check niets over specs. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-13** (voor een spec zonder roadmap-verwijzing: OV-10) — Gegeven een nieuwe spec (niet in de basis, niet
-  hernoemd) die meteen `gebouwd` is, dan geldt hij als overgang naar `gebouwd` (AC-10, AC-11). Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-14** — Gegeven een branch die achterloopt op `main` (op `main` is na het afsplitsen een item afgevinkt), dan meldt de check dat
-  item niet: hij vergelijkt met het afsplitspunt, niet met de kop van `main`. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-15** — Gegeven het script als commando: zonder meldingen exit 0 en de ✓-tekst op stdout; met een melding exit 1 en
-  `✗ check:roadmap: docs/roadmap.md:<regel>: vinkje zonder bewijs; …` op stderr, met `GITHUB_ACTIONS=true` in plaats daarvan
-  `::error::docs/roadmap.md:<regel>: …`; bij een onleesbare base exit 1 met `✗ check:roadmap: origin/main is niet te lezen; …`
-  (in CI `::error::origin/main is niet te lezen; …`). Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-16** — Gegeven de echte `docs/roadmap.md`, dan herkent de parser evenveel items als er regels `- [ ]`/`- [x]` zijn, en elk
-  ST-item loopt door tot en met zijn `**Klaar als:**`-regel(s); en `pnpm check:roadmap` is groen op `main` (geen diff met het afsplitspunt). Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-17** — Gegeven een nieuw afgevinkt item waarvan het enige "bewijs" een anker van een genummerde kop is (`(#4-rails-afronden)`),
-  dan meldt de check `roadmap:bewijs:<regel>`. Toets: `test/rails/check-roadmap.test.ts`
-- **roadmap/AC-18** (leerpunt #1076) — Gegeven een niet of deels gebouwde spec die een roadmap-id noemt (herkend met `VERWIJZING`
-  uit `scripts/kit/check-roadmap.mjs`, geen tweede regex), wanneer `node scripts/kit/feiten.mjs specs` draait, dan staat het id achter
-  die spec en volgt één regel `roadmap:` dat `docs/roadmap.md` (beschermd) mee moet in het akkoordverzoek als de PR de spec volledig
-  bouwt; een gebouwde spec of een spec zonder id geeft geen id en, zonder open id, geen regel. Toets: `test/rails/feiten-specs-roadmap.test.ts`
+- **roadmap/AC-1** — Given an item that is `[ ]` in the base, when the PR sets it to `[x]` without a PR number, test path or check name, then
+  the check reports `roadmap:bewijs:<regel>`. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-2** — Given an item that the PR sets to `[x]` with `(#123)`, or with an existing test path (`db/tests/rls.sql`, or a folder like
+  `test/rails/` with a file in it), or with `` `pnpm check:migrations` `` or `` `gate:fast` ``, then the check reports nothing for that item. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-3** — Given a newly ticked item whose only "evidence" is a test path that does not exist, then the check reports both
+  `roadmap:bewijs:<regel>` and `roadmap:pad:<regel>:<pad>`; also if a file elsewhere in the repo ends with that path (e.g. under
+  `test/rails/fixtures/`). Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-4** — Given a newly ticked item with a check name that is not a script (`` `pnpm check:bestaat-niet` ``) or a script that
+  is not a check (`` `pnpm dev` ``), then that does not count as evidence: without other evidence `roadmap:bewijs:<regel>`. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-5** (OV-9) — Given a newly ticked item with evidence that names a file that does not exist in `head`
+  (`` `src/api/weg.ts` ``), then the check reports `roadmap:pad:<regel>:src/api/weg.ts`; a glob (`` `eslint.config.*` ``), a URL path
+  (`` `/design-system` ``), an existing bare name (`` `mise.toml` ``) and an existing folder with a trailing `/`
+  (`` `scripts/kit/templates/` ``) give no message. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-6** — Given an `[x]` item that was already like that in the base (same compared text), also without evidence, then the check reports nothing;
+  also not if only the line break or indentation changes, or `[x]` into `[X]`. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-7** — Given an `[x]` item whose text the PR changes without evidence, then the check reports
+  `roadmap:bewijs:<regel>`. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-8** — Given a new item over several lines whose evidence is only on a continuation line, then the check reports nothing;
+  if the evidence is only in the next item, after an empty line or after a `**…**` line in column 0, it does. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-9** — Given a new withdrawn item `- [x] ~~…~~ — vervallen: …`, then `ADR NNNN` with an existing ADR file or a
+  PR number is evidence; a non-existent ADR number is not; paths between `~~` are not checked for existence. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-10** — Withdrawn by ADR 0095 (the requirement of a PR number in `check-roadmap` and the message `spec:bewijs` no longer exist). Was: (OV-10: spec without a roadmap reference) Given a spec that goes from `goedgekeurd` to `gebouwd`, without a roadmap reference,
+  without a newly ticked item and without evidence after the status, then the check reports `spec:bewijs:<bestand>`; with
+  `status: gebouwd # gebouwd in PR #51` nothing.
+- **roadmap/AC-11** — Given a spec that goes to `gebouwd` and names "roadmap stuk 3f", while `docs/roadmap.md` does not change, then the
+  check reports `spec:roadmap:<bestand>` (also if the status comment has evidence); if the roadmap changes and ticks an item with evidence, nothing. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-12** — Given a spec that was already `gebouwd` in the base (also after `git mv` to a new name),
+  or a new spec with status `voorstel`, or `_template.md`, then the check reports nothing about specs. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-13** (for a spec without a roadmap reference: OV-10) — Given a new spec (not in the base, not
+  renamed) that is `gebouwd` straight away, then it counts as a transition to `gebouwd` (AC-10, AC-11). Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-14** — Given a branch that is behind `main` (on `main` an item was ticked after the fork), then the check does not report that
+  item: it compares with the fork point, not with the head of `main`. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-15** — Given the script as a command: without messages exit 0 and the ✓ text on stdout; with a message exit 1 and
+  `✗ check:roadmap: docs/roadmap.md:<regel>: vinkje zonder bewijs; …` on stderr, with `GITHUB_ACTIONS=true` instead
+  `::error::docs/roadmap.md:<regel>: …`; on an unreadable base exit 1 with `✗ check:roadmap: origin/main is niet te lezen; …`
+  (in CI `::error::origin/main is niet te lezen; …`). Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-16** — Given the real `docs/roadmap.md`, then the parser recognizes as many items as there are lines `- [ ]`/`- [x]`, and every
+  ST item continues up to and including its `**Klaar als:**` line(s); and `pnpm check:roadmap` is green on `main` (no diff with the fork point). Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-17** — Given a newly ticked item whose only "evidence" is an anchor of a numbered heading (`(#4-rails-afronden)`),
+  then the check reports `roadmap:bewijs:<regel>`. Test: `test/rails/check-roadmap.test.ts`
+- **roadmap/AC-18** (lesson #1076) — Given a spec that is not or partly built and names a roadmap id (recognized with `VERWIJZING`
+  from `scripts/kit/check-roadmap.mjs`, no second regex), when `node scripts/kit/feiten.mjs specs` runs, then the id is after
+  that spec and one line `roadmap:` follows saying that `docs/roadmap.md` (protected) must go along in the approval request if the PR fully
+  builds the spec; a built spec or a spec without an id gives no id and, without an open id, no line. Test: `test/rails/feiten-specs-roadmap.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| `[x]` → `[ ]` (heropenen) | geen melding van deze check; de diff-guard eist al akkoord van de eigenaar voor `docs/roadmap.md` (gate-pad) | n.v.t. |
-| item verwijderd | geen melding | n.v.t. |
-| item alleen verplaatst (zelfde tekst, andere regel of sectie) | geen melding (vergelijking op tekst, niet op regel) | n.v.t. |
-| item alleen anders afgebroken of ingesprongen | geen melding (witruimte samengevoegd) | n.v.t. |
-| twee identieke `[x]`-items in head, één in basis | geen melding (de tekst bestond al als afgevinkt) | n.v.t. |
-| `[X]` hoofdletter | telt als afgevinkt; `[x]` ↔ `[X]` is geen wijziging | n.v.t. |
-| anker van een kop, `(#agenttaken-uit-de-starter-beoordeling-2026-10-11)` of `(#4-rails-afronden)`; `§10` | geen PR-nummer: na `#` volgt een letter, of na de cijfers een `-`; `§` is geen `#` | n.v.t. |
-| PR-nummer dat niet bestaat (`#99999`) | telt als bewijs; alleen de vorm wordt gecontroleerd (OV-7) | n.v.t. |
-| testpad met `/` dat alleen als achtervoegsel bestaat (onder `test/rails/fixtures/`) | bestaat niet (zie "Bestaan") | n.v.t. |
-| kale bestandsnaam (`excluded-commands.test.ts`) | `pathExists` zoals in `check-docs` | n.v.t. |
-| ST-item met ingesprongen `  **Stand …:**`-regels | hoort bij het item; alleen `**` in kolom 0 sluit het af | n.v.t. |
-| `docs/roadmap.md` bestaat niet in basis of head (app zonder roadmap) | geen roadmap-meldingen; R3 kan alleen via het statuscommentaar; R4 meldt zodra een spec naar de roadmap verwijst | n.v.t. |
-| gebouwde spec hernoemd (`git mv`), status blijft `gebouwd` | geen melding (rename-detectie, `git diff -M`) | n.v.t. |
-| spec hernoemd én naar `gebouwd` | overgang; status in `basis` gelezen op het oude pad | n.v.t. |
-| spec gekopieerd onder nieuwe naam (geen rename) en `gebouwd` | geldt als nieuwe spec (AC-13) | n.v.t. |
-| spec naar `vervallen` | geen melding | n.v.t. |
-| werkmap met niet-gecommitte wijzigingen | head = de bestanden die git volgt (`git ls-files`) met de inhoud van schijf, zoals `check-docs`; lokaal telt de werkmap dus mee, in CI is die gelijk aan `HEAD` | n.v.t. |
-| `package.json` ontbreekt of is geen geldige JSON | `packageScripts` gooit; de aanroeper vangt dat en gebruikt geen checknamen; PR-nummer en testpad werken nog | n.v.t. |
-| lokaal pre-push (lefthook, `gate:fast`) zonder leesbare `origin/main` | faalt met de tekst "origin/main is niet te lezen; …" (zoals `check:migrations`); oplossing `git fetch origin main` | n.v.t. |
+| `[x]` → `[ ]` (reopening) | no message from this check; the diff guard already requires owner approval for `docs/roadmap.md` (gate path) | n/a |
+| item removed | no message | n/a |
+| item only moved (same text, another line or section) | no message (comparison on text, not on line) | n/a |
+| item only broken or indented differently | no message (whitespace collapsed) | n/a |
+| two identical `[x]` items in head, one in the base | no message (the text already existed as ticked) | n/a |
+| `[X]` uppercase | counts as ticked; `[x]` ↔ `[X]` is no change | n/a |
+| anchor of a heading, `(#agenttaken-uit-de-starter-beoordeling-2026-10-11)` or `(#4-rails-afronden)`; `§10` | no PR number: a letter follows `#`, or a `-` follows the digits; `§` is not `#` | n/a |
+| PR number that does not exist (`#99999`) | counts as evidence; only the form is checked (OV-7) | n/a |
+| test path with `/` that exists only as a suffix (under `test/rails/fixtures/`) | does not exist (see "Existence") | n/a |
+| bare file name (`excluded-commands.test.ts`) | `pathExists` as in `check-docs` | n/a |
+| ST item with indented `  **Stand …:**` lines | belongs to the item; only `**` in column 0 closes it | n/a |
+| `docs/roadmap.md` does not exist in the base or head (app without a roadmap) | no roadmap messages; R3 can only pass via the status comment; R4 reports as soon as a spec refers to the roadmap | n/a |
+| built spec renamed (`git mv`), status stays `gebouwd` | no message (rename detection, `git diff -M`) | n/a |
+| spec renamed and to `gebouwd` | transition; status in `basis` read at the old path | n/a |
+| spec copied under a new name (no rename) and `gebouwd` | counts as a new spec (AC-13) | n/a |
+| spec to `vervallen` | no message | n/a |
+| worktree with uncommitted changes | head = the files that git tracks (`git ls-files`) with the content from disk, like `check-docs`; locally the worktree therefore counts, in CI it equals `HEAD` | n/a |
+| `package.json` is missing or is not valid JSON | `packageScripts` throws; the caller catches that and uses no check names; PR number and test path still work | n/a |
+| local pre-push (lefthook, `gate:fast`) without a readable `origin/main` | fails with the text "origin/main is niet te lezen; …" (like `check:migrations`); fix `git fetch origin main` | n/a |
 
-## Raakt ook
+## Also affects
 
-Gate-paden uit `.claude/gates.json` die de bouw-PR raakt (dus label `gate-wijziging` en goedkeuring van de eigenaar op de head-SHA via de
-diff-guard; de hoofdsessie schrijft ze alleen na `ask`):
+Gate paths from `.claude/gates.json` that the build PR touches (so label `gate-wijziging` and owner approval on the head SHA via the
+diff guard; the main session writes them only after `ask`):
 
-| Pad | Gate | Wijziging |
+| Path | Gate | Change |
 |---|---|---|
-| `scripts/kit/check-roadmap.mjs` (nieuw) | `scripts/**` | de check |
-| `scripts/kit/check-docs.mjs` | `scripts/**` | `looksLikePath`, `pathExists`, `packageScripts`, `SPEC_STATUS` exporteren en de aliasstap als `doelPad`; geen gedragswijziging |
-| `scripts/kit/gates.mjs` | `scripts/**` | `check:roadmap` als snelle gate; `feiten.mjs` toont hem dan vanzelf |
-| `package.json` → `scripts` | `jsonGates` | `check:roadmap`, en in `gate:fast` (`test/rails/gates.test.ts` eist dat `gate:fast` precies de snelle gates uit het register draait) |
-| `test/rails/check-roadmap.test.ts` (nieuw) | `test/**`, `**/*.test.*` | de tests (tester) |
-| `test/rails/fixtures/roadmap/**` (nieuw) | `test/**` | de fixtures (tester); toevoegen mag, later wijzigen meldt het rolhek |
-| `docs/framework.md` §8 ("Docs horen bij de wijziging") | gate | naast `check:docs-drift` (waarschuwt) noemen dat `check:roadmap` in `gate:fast` blokkeert |
-| `docs/framework.md:111` (Feedbacklus, inhoud van `gate:fast`) | gate | `check-roadmap` toevoegen aan de opsomming |
-| `docs/dod.md` (Always, vierde punt) | gate | verwijzen naar `pnpm check:roadmap` |
-| `docs/roadmap.md` fase 1, stuk 4 | gate | het item afvinken met bewijs (`test/rails/check-roadmap.test.ts`, PR-nummer), in dezelfde PR |
+| `scripts/kit/check-roadmap.mjs` (new) | `scripts/**` | the check |
+| `scripts/kit/check-docs.mjs` | `scripts/**` | export `looksLikePath`, `pathExists`, `packageScripts`, `SPEC_STATUS` and the alias step as `doelPad`; no behaviour change |
+| `scripts/kit/gates.mjs` | `scripts/**` | `check:roadmap` as a fast gate; `feiten.mjs` then shows it by itself |
+| `package.json` → `scripts` | `jsonGates` | `check:roadmap`, and in `gate:fast` (`test/rails/gates.test.ts` requires that `gate:fast` runs exactly the fast gates from the registry) |
+| `test/rails/check-roadmap.test.ts` (new) | `test/**`, `**/*.test.*` | the tests (tester) |
+| `test/rails/fixtures/roadmap/**` (new) | `test/**` | the fixtures (tester); adding is allowed, a later change is reported by the role gate |
+| `docs/framework.md` §8 (docs belong with the change) | gate | next to `check:docs-drift` (warns), state that `check:roadmap` in `gate:fast` blocks |
+| `docs/framework.md:111` (Feedback loop, content of `gate:fast`) | gate | add `check-roadmap` to the list |
+| `docs/dod.md` (Always, fourth point) | gate | refer to `pnpm check:roadmap` |
+| `docs/roadmap.md` phase 1, part 4 | gate | tick the item with evidence (`test/rails/check-roadmap.test.ts`, PR number), in the same PR |
 
-Niet geraakt: `.github/workflows/ci.yml` (de check draait via `pnpm gate:fast`, dat er al staat), `.claude/gates.json` (alle paden vallen al
-onder bestaande gates), `.kit/baseline.json` (de check zit niet in de ratchet), CODEOWNERS en `ask` (geen nieuwe gate), `vitest.config.ts`
-(sluit `test/rails/fixtures/**` al uit, `vitest.config.ts:19`). `CHANGELOG.md` krijgt een regel.
+Not affected: `.github/workflows/ci.yml` (the check runs via `pnpm gate:fast`, which is already there), `.claude/gates.json` (all paths already fall
+under existing gates), `.kit/baseline.json` (the check is not in the ratchet), CODEOWNERS and `ask` (no new gate), `vitest.config.ts`
+(already excludes `test/rails/fixtures/**`, `vitest.config.ts:19`). `CHANGELOG.md` gets a line.
 
-## Buiten scope
+## Out of scope
 
-- Controleren of een PR-nummer bestaat of gemerged is (vraagt de GitHub API; `gate:fast` draait zonder netwerk) (OV-7).
-- Controleren of het genoemde bewijs groen is: de uitslag staat in de PR (`docs/dod.md`); de check ziet alleen de verwijzing.
-- Inhoudelijk oordelen of een item echt af is, of het juiste item is afgevinkt (R3(a)), of of een open item afgevinkt had moeten worden:
-  blijft een bevinding van de reviewer (`docs/dod.md`, Always).
-- Heropenen (`[x]` → `[ ]`) melden: de diff-guard eist al akkoord van de eigenaar voor elke wijziging van `docs/roadmap.md`.
-- Bestaande `[x]`-items zonder bewijs achteraf aanvullen.
-- Vinkjes in andere bestanden (`docs/dod.md`, `docs/operations/…`).
-- Draaien in `guard.yml` (de versie van `main`): niet nodig, want de check zelf staat in `scripts/**`, een gate-pad (OV-8).
-- Een waarschuwende variant (`⚠`, `::warning::`): vervallen met OV-1.
+- Checking whether a PR number exists or is merged (needs the GitHub API; `gate:fast` runs without a network) (OV-7).
+- Checking whether the named evidence is green: the result is in the PR (`docs/dod.md`); the check sees only the reference.
+- Judging on content whether an item is really done, whether the right item is ticked (R3(a)), or whether an open item should have been ticked:
+  stays a finding of the reviewer (`docs/dod.md`, Always).
+- Reporting a reopening (`[x]` → `[ ]`): the diff guard already requires owner approval for every change of `docs/roadmap.md`.
+- Adding evidence afterwards to existing `[x]` items without evidence.
+- Ticks in other files (`docs/dod.md`, `docs/operations/…`).
+- Running in `guard.yml` (the version of `main`): not needed, because the check itself is in `scripts/**`, a gate path (OV-8).
+- A warning variant (`⚠`, `::warning::`): withdrawn with OV-1.
 
-## Testplan
+## Test plan
 
-Unit (`test/rails/check-roadmap.test.ts`, Vitest-project `unit`, dus in `test:unit` en `gate:fast`).
+Unit (`test/rails/check-roadmap.test.ts`, Vitest project `unit`, so in `test:unit` and `gate:fast`).
 
-**Fixtures** in `test/rails/fixtures/roadmap/<geval>/`, per geval een eigen map `basis/` en `head/` (anders dan `fixtures/depcruise/`, dat één
-gedeelde mini-repo is): `docs/roadmap.md`, waar nodig `docs/specs/*.md`, `docs/adr/*.md`, `package.json`, `db/tests/*.sql`, `test/rails/x/*`,
-en bij een hernoeming `hernoemd.json` (`{ "nieuw": "oud" }`). De test leest beide mappen in als `basis` en `head` voor `roadmapMeldingen` en
-geeft vaste `testpaden` (die uit `.claude/gates.json`) mee. Vitest, ESLint en `tsc` slaan `test/rails/fixtures/**` al over
-(`vitest.config.ts:19`, `eslint.config.js:213`, `tsconfig.node.json:20`). Toch heet geen fixturebestand `*.test.*` of `*.spec.*`: zo'n naam
-matcht op `testpaden` (`**/*.test.*`), dus de diff-guard en het rolhek zouden hem als test behandelen. Testpaden in fixtures zijn daarom
-`db/tests/*.sql` of een map. `*.md` staat in `.prettierignore`.
+**Fixtures** in `test/rails/fixtures/roadmap/<geval>/`, per case its own folders `basis/` and `head/` (unlike `fixtures/depcruise/`, which is one
+shared mini repo): `docs/roadmap.md`, where needed `docs/specs/*.md`, `docs/adr/*.md`, `package.json`, `db/tests/*.sql`, `test/rails/x/*`,
+and for a rename `hernoemd.json` (`{ "nieuw": "oud" }`). The test reads both folders as `basis` and `head` for `roadmapMeldingen` and
+passes fixed `testpaden` (those from `.claude/gates.json`). Vitest, ESLint and `tsc` already skip `test/rails/fixtures/**`
+(`vitest.config.ts:19`, `eslint.config.js:213`, `tsconfig.node.json:20`). Still, no fixture file is named `*.test.*` or `*.spec.*`: such a name
+matches `testpaden` (`**/*.test.*`), so the diff guard and the role gate would treat it as a test. Test paths in fixtures are therefore
+`db/tests/*.sql` or a folder. `*.md` is in `.prettierignore`.
 
-**Bewijsmatrix** (één test per rij; verwachte keys exact met `toStrictEqual`):
+**Evidence matrix** (one test per row; expected keys exactly with `toStrictEqual`):
 
-| Geval (map) | AC | Verwacht |
+| Case (folder) | AC | Expected |
 |---|---|---|
-| `schoon` (basis = head) | AC-6 | `[]` |
-| `oud-vinkje-zonder-bewijs` (bestaand `[x]` zonder bewijs, ongewijzigd) | AC-6 | `[]` |
-| `alleen-herafgebroken` (zelfde tekst, andere regelafbreking en inspringing, `[x]` → `[X]`) | AC-6 | `[]` |
+| `schoon` (base = head) | AC-6 | `[]` |
+| `oud-vinkje-zonder-bewijs` (existing `[x]` without evidence, unchanged) | AC-6 | `[]` |
+| `alleen-herafgebroken` (same text, different line break and indentation, `[x]` → `[X]`) | AC-6 | `[]` |
 | `vinkje-zonder-bewijs` | AC-1 | `['roadmap:bewijs:<r>']` |
 | `vinkje-met-pr` | AC-2 | `[]` |
-| `vinkje-met-testpad` (`db/tests/rls.sql` bestaat) | AC-2 | `[]` |
-| `vinkje-met-testmap` (`test/rails/` met een bestand) | AC-2 | `[]` |
-| `vinkje-met-checknaam` (`pnpm check:migrations` en kaal `gate:fast`) | AC-2 | `[]` |
+| `vinkje-met-testpad` (`db/tests/rls.sql` exists) | AC-2 | `[]` |
+| `vinkje-met-testmap` (`test/rails/` with a file) | AC-2 | `[]` |
+| `vinkje-met-checknaam` (`pnpm check:migrations` and bare `gate:fast`) | AC-2 | `[]` |
 | `vinkje-testpad-bestaat-niet` | AC-3 | `['roadmap:bewijs:<r>', 'roadmap:pad:<r>:db/tests/weg.sql']` |
-| `testpad-alleen-als-achtervoegsel` (head heeft `elders/db/tests/weg.sql`, item noemt `db/tests/weg.sql`) | AC-3 | `['roadmap:bewijs:<r>', 'roadmap:pad:<r>:db/tests/weg.sql']` |
+| `testpad-alleen-als-achtervoegsel` (head has `elders/db/tests/weg.sql`, the item names `db/tests/weg.sql`) | AC-3 | `['roadmap:bewijs:<r>', 'roadmap:pad:<r>:db/tests/weg.sql']` |
 | `vinkje-onbekend-script` (`pnpm check:bestaat-niet`) | AC-4 | `['roadmap:bewijs:<r>']` |
 | `vinkje-geen-check` (`pnpm dev`) | AC-4 | `['roadmap:bewijs:<r>']` |
-| `vinkje-pad-bestaat-niet` (`#12` en `src/api/weg.ts`) | AC-5 | `['roadmap:pad:<r>:src/api/weg.ts']` |
+| `vinkje-pad-bestaat-niet` (`#12` and `src/api/weg.ts`) | AC-5 | `['roadmap:pad:<r>:src/api/weg.ts']` |
 | `vinkje-glob-url-kale-naam` | AC-5 | `[]` |
-| `vinkje-map-met-slash` (`#12` en `scripts/kit/templates/`, head heeft `scripts/kit/templates/a.ts.tpl`) | AC-5 | `[]` |
-| `nieuw-item-afgevinkt` (nieuwe regel, meteen `[x]`, zonder bewijs) | AC-1 | `['roadmap:bewijs:<r>']` |
-| `vinkje-tekst-gewijzigd` (bestaand `[x]`, tekst anders, geen bewijs) | AC-7 | `['roadmap:bewijs:<r>']` |
+| `vinkje-map-met-slash` (`#12` and `scripts/kit/templates/`, head has `scripts/kit/templates/a.ts.tpl`) | AC-5 | `[]` |
+| `nieuw-item-afgevinkt` (new line, `[x]` straight away, without evidence) | AC-1 | `['roadmap:bewijs:<r>']` |
+| `vinkje-tekst-gewijzigd` (existing `[x]`, different text, no evidence) | AC-7 | `['roadmap:bewijs:<r>']` |
 | `bewijs-op-vervolgregel` | AC-8 | `[]` |
 | `bewijs-na-lege-regel` | AC-8 | `['roadmap:bewijs:<r>']` |
-| `bewijs-na-kop-in-kolom-0` (`**Klaar als:** … (#12)` in kolom 0 na het item) | AC-8 | `['roadmap:bewijs:<r>']` |
-| `st-item` (ST-item `[ ]` → `[x]`, bewijs alleen in `  **Stand …:** (#93)` na `  **Klaar als:**`) | AC-8, AC-16 | `[]` |
-| `anker-is-geen-pr` (`(#agenttaken-…)` en `§10` als enige "bewijs") | AC-1 | `['roadmap:bewijs:<r>']` |
-| `anker-genummerde-kop` (`(#4-rails-afronden)` als enige "bewijs") | AC-17 | `['roadmap:bewijs:<r>']` |
-| `vervallen-met-adr` (ADR bestaat; pad tussen `~~` bestaat niet) | AC-9 | `[]` |
+| `bewijs-na-kop-in-kolom-0` (`**Klaar als:** … (#12)` in column 0 after the item) | AC-8 | `['roadmap:bewijs:<r>']` |
+| `st-item` (ST item `[ ]` → `[x]`, evidence only in `  **Stand …:** (#93)` after `  **Klaar als:**`) | AC-8, AC-16 | `[]` |
+| `anker-is-geen-pr` (`(#agenttaken-…)` and `§10` as the only "evidence") | AC-1 | `['roadmap:bewijs:<r>']` |
+| `anker-genummerde-kop` (`(#4-rails-afronden)` as the only "evidence") | AC-17 | `['roadmap:bewijs:<r>']` |
+| `vervallen-met-adr` (ADR exists; path between `~~` does not exist) | AC-9 | `[]` |
 | `vervallen-adr-bestaat-niet` | AC-9 | `['roadmap:bewijs:<r>']` |
-| `verplaatst` (zelfde `[x]`-tekst, andere sectie) | randgeval | `[]` |
-| `heropend` (`[x]` → `[ ]`) | randgeval | `[]` |
-| `package-json-ongeldig` (`pnpm check:migrations` als enige bewijs, `package.json` geen JSON) | randgeval | `['roadmap:bewijs:<r>']` |
+| `verplaatst` (same `[x]` text, another section) | edge case | `[]` |
+| `heropend` (`[x]` → `[ ]`) | edge case | `[]` |
+| `package-json-ongeldig` (`pnpm check:migrations` as the only evidence, `package.json` not JSON) | edge case | `['roadmap:bewijs:<r>']` |
 | `spec-gebouwd-zonder-bewijs` | AC-10 | `['spec:bewijs:docs/specs/a.md']` |
 | `spec-gebouwd-bewijs-in-status` | AC-10 | `[]` |
-| `spec-gebouwd-met-roadmapvinkje` (roadmap wijzigt, vinkje met bewijs) | AC-11 | `[]` |
-| `spec-roadmapverwijzing-roadmap-ongewijzigd` (bewijs in status) | AC-11 | `['spec:roadmap:docs/specs/a.md']` |
+| `spec-gebouwd-met-roadmapvinkje` (roadmap changes, tick with evidence) | AC-11 | `[]` |
+| `spec-roadmapverwijzing-roadmap-ongewijzigd` (evidence in the status) | AC-11 | `['spec:roadmap:docs/specs/a.md']` |
 | `spec-al-gebouwd` / `spec-nieuw-voorstel` / `template` | AC-12 | `[]` |
-| `spec-gebouwd-hernoemd` (`hernoemd.json`: `b.md` ← `a.md`, beide `gebouwd`) | AC-12 | `[]` |
-| `spec-nieuw-gebouwd` (geen basis, geen bewijs) | AC-13 | `['spec:bewijs:docs/specs/a.md']` |
+| `spec-gebouwd-hernoemd` (`hernoemd.json`: `b.md` ← `a.md`, both `gebouwd`) | AC-12 | `[]` |
+| `spec-nieuw-gebouwd` (no base, no evidence) | AC-13 | `['spec:bewijs:docs/specs/a.md']` |
 
-**Git-laag** (tijdelijke repo zoals `test/rails/check-migrations.test.ts`, met `origin/main` via `git update-ref refs/remotes/origin/main`):
-AC-14 (branch achter `main`); `roadmapVanRepo('.', 'bestaat-niet-ref')` bevat "niet te lezen"; één doorloop van `[ ]` → `[x]` in een commit
-op de branch die `roadmap:bewijs` geeft; `git mv` van een gebouwde spec geeft geen melding (rename-detectie echt via git).
+**Git layer** (temporary repo like `test/rails/check-migrations.test.ts`, with `origin/main` via `git update-ref refs/remotes/origin/main`):
+AC-14 (branch behind `main`); `roadmapVanRepo('.', 'bestaat-niet-ref')` contains "niet te lezen"; one run from `[ ]` → `[x]` in a commit
+on the branch that gives `roadmap:bewijs`; `git mv` of a built spec gives no message (rename detection really via git).
 
-**CLI** (AC-15; `node scripts/kit/check-roadmap.mjs` als child process met `cwd` = een tijdelijke repo, exitcode, stdout en stderr):
+**CLI** (AC-15; `node scripts/kit/check-roadmap.mjs` as a child process with `cwd` = a temporary repo, exit code, stdout and stderr):
 
-| Geval | Omgeving | Exit | Uitvoer |
+| Case | Environment | Exit | Output |
 |---|---|---|---|
-| geen meldingen | lokaal | 0 | stdout `✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs` |
-| vinkje zonder bewijs | lokaal | 1 | stderr `✗ check:roadmap: docs/roadmap.md:<r>: vinkje zonder bewijs; …` |
-| vinkje zonder bewijs | `GITHUB_ACTIONS=true` | 1 | stderr `::error::docs/roadmap.md:<r>: vinkje zonder bewijs; …` |
-| geen `origin/main` | lokaal | 1 | stderr `✗ check:roadmap: origin/main is niet te lezen; …` |
-| geen `origin/main` | `GITHUB_ACTIONS=true` | 1 | stderr `::error::origin/main is niet te lezen; …` |
+| no messages | local | 0 | stdout `✓ check:roadmap: elk nieuw vinkje en elke gebouwde spec verwijst naar bewijs` |
+| tick without evidence | local | 1 | stderr `✗ check:roadmap: docs/roadmap.md:<r>: vinkje zonder bewijs; …` |
+| tick without evidence | `GITHUB_ACTIONS=true` | 1 | stderr `::error::docs/roadmap.md:<r>: vinkje zonder bewijs; …` |
+| no `origin/main` | local | 1 | stderr `✗ check:roadmap: origin/main is niet te lezen; …` |
+| no `origin/main` | `GITHUB_ACTIONS=true` | 1 | stderr `::error::origin/main is niet te lezen; …` |
 
-**Echte repo** (AC-16, aparte test in hetzelfde bestand, geen git-diff nodig): de parser op de echte `docs/roadmap.md` geeft evenveel items
-als er regels zijn die matchen op `^\s*- \[[ xX]\] `, en de tekst van elk item onder `## Agenttaken uit de starter-beoordeling` bevat
-`Klaar als:`. Daarnaast draait `pnpm check:roadmap` via `gate:fast` in CI op elke push; op `main` en op de bouw-PR (die het item in fase 1, stuk 4
-afvinkt met `test/rails/check-roadmap.test.ts`) moet die groen zijn, met de uitslag in de PR.
+**Real repo** (AC-16, a separate test in the same file, no git diff needed): the parser on the real `docs/roadmap.md` gives as many items
+as there are lines that match `^\s*- \[[ xX]\] `, and the text of every item under `## Agenttaken uit de starter-beoordeling` contains
+`Klaar als:`. In addition `pnpm check:roadmap` runs via `gate:fast` in CI on every push; on `main` and on the build PR (which ticks the item in phase 1, part 4
+with `test/rails/check-roadmap.test.ts`) it must be green, with the result in the PR.
 
-Na de bouw: `pnpm gate:fast` groen; uitslag in de PR.
+After the build: `pnpm gate:fast` green; result in the PR.
 
-## Besluiten eigenaar (2026-10-12 en 2026-10-13)
+## Owner decisions (2026-10-12 and 2026-10-13)
 
-OV-1 t/m OV-8 gegeven in het gesprek met de eigenaar ("volg alle aanbevelingen"), OV-9 en OV-10 op 2026-10-13 ("akkoord"). De status van de spec zet de eigenaar zelf.
+OV-1 to OV-8 given in the conversation with the owner ("volg alle aanbevelingen"), OV-9 and OV-10 on 2026-10-13 ("akkoord"). The owner sets the status of the spec.
 
-- **OV-1 Blokkeren of waarschuwen — besluit: blokkeren**, exit 1, als snelle gate in `gate:fast` en `scripts/kit/gates.mjs`; een
-  onleesbare base is een fout (zoals `check:migrations`). Afweging, voor later:
-  - *Voor blokkeren*: de vraag is objectief (staat er een verwijzing, bestaat het pad), anders dan bij `check:docs-drift` ("raakt dit
-    gedrag?" is een oordeel); de check kijkt alleen naar nieuwe of gewijzigde vinkjes, dus de oude achterstand blokkeert niets; een
-    waarschuwing in CI wordt makkelijk gemist, en een vinkje zonder bewijs is volgens `docs/dod.md` al een bevinding.
-  - *Tegen blokkeren*: vals alarm kost een extra commit. Bij R4 is dat een wijziging van `docs/roadmap.md`, een gate-pad, dus label
-    `gate-wijziging` en goedkeuring van de eigenaar; R4 herkent een roadmap-verwijzing op een tekstpatroon (`roadmap stuk <n>`, `ST-<nn>`),
-    dus een spec die de roadmap alleen terloops noemt, moet de roadmap toch laten meewijzigen of de verwijzing herformuleren.
-    Lokaal faalt pre-push (lefthook draait `gate:fast`) zonder leesbare `origin/main`, net als nu bij `check:migrations`.
-  - *Voor waarschuwen* (niet gekozen): geen vals alarm dat werk tegenhoudt; past bij `check:docs-drift`. *Tegen*: een waarschuwing dwingt
-    niets af, en de regel staat dan feitelijk nog steeds alleen in proza.
-- **OV-2 Gewijzigd, al afgevinkt item — besluit: telt als nieuw vinkje** (AC-7). Prijs: elke tekstwijziging aan een oud `[x]`-item zonder
-  bewijs vraagt nu bewijs; alleen herafbreken en inspringen niet (witruimte samengevoegd).
-- **OV-3 Bewijs in een spec — besluit: in het commentaar achter `status: gebouwd # …`** (precedent `docs/template/specs/design-system.md`). De hele spec
-  kan niet: het Testplan noemt altijd `pnpm test:db` en testpaden. Het commentaar in `docs/specs/_template.md` krijgt de aanwijzing
-  ("gebouwd: # PR-nummer of testpad") in de bouw-PR.
-- **OV-4 Spec met roadmap-verwijzing — besluit: R3 én R4**: noemt de spec een roadmap-item, dan wijzigt de roadmap mee (afvinken, of een regel
-  "Deels gebouwd: …"); het bewijs mag in de roadmap of in de spec staan.
-- **OV-5 Vervallen items — besluit: bewijs is een bestaand ADR-nummer of een PR-nummer** (AC-9); "besluit eigenaar JJJJ-MM-DD" telt niet.
-- **OV-6 Checknamen — besluit**: een script dat in `package.json` bestaat én in het gate-register staat, `gate:fast`/`gate:slow` is, of met
-  `check:` of `test:` begint; niet `dev`, `build`, `db:*`, `new:resource`; workflow-jobnamen (CodeQL, osv-scanner, `secrets`) niet.
-- **OV-7 PR-nummer — besluit: alleen op vorm.** Bestaan of gemerged zijn vraagt de GitHub API en hoort, als dat ooit komt, in `guard.yml`.
-- **OV-8 Plek in CI — besluit: alleen via `gate:fast`, niet in `guard.yml`**: het script staat onder `scripts/**`, dus een PR die het afzwakt,
-  vraagt al het label `gate-wijziging` en de goedkeuring van de eigenaar.
-- **OV-9 Genoemde bestanden — besluit: erin** (AC-5). Een `[x]`-item dat een bestand tussen backticks noemt dat niet bestaat, wordt gemeld; de uitweg voor een bewust verwijderd of hernoemd bestand is `~~…~~` of het pad zonder backticks. Besluit eigenaar op 2026-10-13, volgens de aanbeveling.
-- **OV-10 R3 voor een spec zonder roadmap-verwijzing — besluit: erin** (AC-10, AC-13). Ook zo'n spec heeft bij de overgang naar `gebouwd` een PR-nummer of testpad nodig, in het statuscommentaar of als nieuw vinkje met bewijs. Besluit eigenaar op 2026-10-13, volgens de aanbeveling.
+- **OV-1 Block or warn — decision: block**, exit 1, as a fast gate in `gate:fast` and `scripts/kit/gates.mjs`; an
+  unreadable base is an error (like `check:migrations`). Trade-off, for later:
+  - *For blocking*: the question is objective (is there a reference, does the path exist), unlike `check:docs-drift` ("does this touch
+    behaviour?" is a judgement); the check looks only at new or changed ticks, so the old backlog blocks nothing; a
+    warning in CI is easily missed, and a tick without evidence is already a finding according to `docs/dod.md`.
+  - *Against blocking*: a false alarm costs an extra commit. For R4 that is a change of `docs/roadmap.md`, a gate path, so label
+    `gate-wijziging` and owner approval; R4 recognizes a roadmap reference by a text pattern (`roadmap stuk <n>`, `ST-<nn>`),
+    so a spec that names the roadmap only in passing must still have the roadmap change along or rephrase the reference.
+    Locally pre-push (lefthook runs `gate:fast`) fails without a readable `origin/main`, just as now for `check:migrations`.
+  - *For warning* (not chosen): no false alarm that holds up work; fits `check:docs-drift`. *Against*: a warning enforces
+    nothing, and the rule then in fact still lives only in prose.
+- **OV-2 Changed, already ticked item — decision: counts as a new tick** (AC-7). Price: every text change to an old `[x]` item without
+  evidence now needs evidence; only re-breaking and indenting do not (whitespace collapsed).
+- **OV-3 Evidence in a spec — decision: in the comment after `status: gebouwd # …`** (precedent `docs/template/specs/design-system.md`). The whole spec
+  cannot: the Test plan always names `pnpm test:db` and test paths. The comment in `docs/specs/_template.md` gets the hint
+  ("gebouwd: # PR-nummer of testpad") in the build PR.
+- **OV-4 Spec with a roadmap reference — decision: R3 and R4**: if the spec names a roadmap item, the roadmap changes along (ticking, or a line
+  "Deels gebouwd: …"); the evidence may be in the roadmap or in the spec.
+- **OV-5 Withdrawn items — decision: evidence is an existing ADR number or a PR number** (AC-9); "besluit eigenaar JJJJ-MM-DD" does not count.
+- **OV-6 Check names — decision**: a script that exists in `package.json` and is in the gate registry, is `gate:fast`/`gate:slow`, or starts with
+  `check:` or `test:`; not `dev`, `build`, `db:*`, `new:resource`; workflow job names (CodeQL, osv-scanner, `secrets`) not.
+- **OV-7 PR number — decision: only on form.** Existence or being merged needs the GitHub API and belongs, if that ever comes, in `guard.yml`.
+- **OV-8 Place in CI — decision: only via `gate:fast`, not in `guard.yml`**: the script is under `scripts/**`, so a PR that weakens it
+  already needs the label `gate-wijziging` and the owner's approval.
+- **OV-9 Named files — decision: in** (AC-5). An `[x]` item that names a file in backticks that does not exist is reported; the way out for a deliberately removed or renamed file is `~~…~~` or the path without backticks. Owner decision on 2026-10-13, following the recommendation.
+- **OV-10 R3 for a spec without a roadmap reference — decision: in** (AC-10, AC-13). Such a spec also needs a PR number or test path at the transition to `gebouwd`, in the status comment or as a new tick with evidence. Owner decision on 2026-10-13, following the recommendation.
 
-## Open vragen
+## Open questions
 
-n.v.t. — alle open vragen zijn beslist; zie "Besluiten eigenaar (2026-10-12 en 2026-10-13)".
+n/a — all open questions are decided; see "Owner decisions (2026-10-12 and 2026-10-13)".

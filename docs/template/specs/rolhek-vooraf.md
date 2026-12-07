@@ -1,122 +1,122 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: rolhek-vooraf
 ---
 
-# Rolhek vooraf: corpus, vangnetten per segment, zelfladende paden
+# Role gate up front: corpus, safety nets per segment, self-loading paths
 
-## Doel
+## Goal
 
-De levende toets vooraf van het rolhek op Bash-commando's in één spec (ADR 0071, 0082, 0083, 0086, 0091 punt 2 en 3). Het gedrag bestaat al; deze spec verandert
-het niet.
+The live up-front test of the role gate on Bash commands in one spec (ADR 0071, 0082, 0083, 0086, 0091 point 2 and 3). The behaviour already exists; this spec does not change
+it.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Het rolhek, voor de hoofdsessie en de subagents developer, tester, reviewer, architect, docs en een onbekende subagent (telt
-als reviewer, R-ROLE-02). Geen app-gebruikers.
+The role gate, for the main session and the subagents developer, tester, reviewer, architect, docs and an unknown subagent (counts
+as reviewer, R-ROLE-02). No app users.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen tabel of migratie.
+n/a — no table or migration.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen API-route, permissie of foutcode.
+n/a — no API route, permission or error code.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `rails/hooks/lib/zelfladend.mjs` — de vaste lijst en de weigering per rol
-- `test/hooks/rolhek-padcorpus.ts` — het corpus van padbeslissingen
+- `rails/hooks/lib/zelfladend.mjs` — the fixed list and the refusal per role
+- `test/hooks/rolhek-padcorpus.ts` — the corpus of path decisions
 
-## Hergebruik en UX
+## Reuse and UX
 
-Geen UI. De meldingen van `rails/hooks/lib/zelfladend.mjs` blijven letterlijk zoals nu, alleen de specverwijzing wordt
+No UI. The messages of `rails/hooks/lib/zelfladend.mjs` stay verbatim as they are now; only the spec reference becomes
 `(spec rolhek-vooraf AC-3)`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **rolhek-vooraf/AC-1** — Corpus. Elke padbeslissing van het rolhek over een Bash-commando staat als rij in
-  `test/hooks/rolhek-padcorpus.ts` (commando, rol, beginstand, uitkomst `deny`, `ask`, melding of doorlaten); `decide`
-  (PreToolUse) geeft voor elke rij de vastgelegde uitkomst. De velden `achteraf`, `reden` en `alsVeranderd` tellen niet (de
-  toets achteraf is weg, ADR 0091). Bewijs nu: `test/hooks/rolhek-padcorpus-vooraf.test.ts:44`. Toets: `test/hooks/rolhek-padcorpus-vooraf.test.ts`
-- **rolhek-vooraf/AC-2** — Vangnetten per segment (ADR 0083 punt 3; leerpunten #583, #587). `globForGh`, `SHELL_EXPANSION`,
-  `GH_SUBCOMMAND` naast een geëxpandeerd argument en `hiddenCommandWord` in `rails/hooks/lib/rolhek.mjs` toetsen per segment
-  van `parseCommands`, alleen woorden die de shell echt expandeert: (a) het gh-subcommando telt alleen in hetzelfde segment
-  als het geëxpandeerde argument; na `cd $TMPDIR` is de werkmap onbekend, de hoofdsessie krijgt dan hooguit een `ask` met de
-  melding van AC-3, geen `deny`; een subagent houdt de weigering `subagent: gh, de GitHub-API of git credential alleen als één
-  direct gh-leescommando zonder shell-trucs`; (b) een woord tussen aanhalingstekens is geen glob, brace-expansie of
-  POSIX-klasse, in een commando zonder `#`, `${`, `$'`, `$(`, `((`, backtick, `\` of newline; (c) een patroon zonder geldige
-  tekenklasse (`[z-a]`, een `[` zonder sluitende `]`) is letterlijk en geeft geen interne fout; een `]` direct na `[`, `[!` of
-  `[^` hoort bij de klasse; een negatie is hoofdlettergevoelig; (d) een woord dat begint met `$TMPDIR/`, `"$TMPDIR/` of
-  `"$TMPDIR"/`, of dat precies `$TMPDIR`, `${TMPDIR}` of `"$TMPDIR"` is, is letterlijk als `TMPDIR` nergens anders in het
-  commando staat (`TMPDIR_VOORAAN` in `rails/hooks/lib/shell.mjs`); (e) een `for`-lus waarvan elk segment een programma uit
-  `EXPANSION_SAFE` of git met een lezend subcommando start, gaat door. Blijven weigeren: `$G pr merge`, `${x}h`,
-  `$(echo gh)`, `g[h]`, `{g,x}h`, `[[:alpha:]]h`, `env -S`. Bewijs nu: `test/hooks/rolhek-gh-allowlist.test.ts:735`, `:1209`,
-  `:1222`, `:1246`, `:1264`; `test/hooks/rolhek-zelfladend.test.ts:244`, `:330`. Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
-- **rolhek-vooraf/AC-3** — Zelfladende paden (ADR 0071 punt 2, ADR 0082). `zelfladend` in `.claude/gates.json` is precies
-  `.git/**`, `.claude/hooks/**`, `!.claude/hooks/.cache/**`, `.claude/settings.json`, `lefthook.yml`, `.pnpmfile.cjs`. Een
-  redirectdoel of schrijfwoord (alle argumenten, behalve bij `cat`, `head`, `tail`, `ls`, `stat`, `wc`, `diff`, `grep`, `rg`,
-  `jq`, `sed` zonder schrijfvorm, en bij een lezend git-subcommando alleen de waarden van `-o`/`--output`) dat letterlijk, als
-  glob volgens bash zonder `dotglob` (ook POSIX-, equivalentie- en collatieklassen; een klasse met een benoemd deel of een
-  escape valt dicht) of via git-pathspec-magie naar zo'n pad wijst: onder `.git/**` `deny` voor elke rol (R-ROLE-03), anders
-  `deny` voor een subagent en `ask` voor de hoofdsessie. Hetzelfde voor kopiëren (recursief of een risiconaam), verplaatsen,
-  wissen, uitpakken of `find -delete`/`-exec` naar of op een map boven zelfladende paden (`.`, `.claude`, de root, `..`), voor
-  `git rm`/`git mv` daarboven, `git sparse-checkout`, git met `--work-tree`/`--git-dir`, en een schrijvend commando na een `cd`
-  naar een onbekende map. Git dat de werkmap schrijft (`checkout`, `switch`, `restore`, `reset`, `stash`, `apply`, `am`,
-  `cherry-pick`, `merge`, `pull`, `rebase`, `revert`, `read-tree`, `checkout-index`): voor een subagent alleen met expliciete
-  paden buiten de lijst of als branchwissel zonder paden, anders `deny`; voor de hoofdsessie `ask` bij een map erboven of een
-  glob. `git rm --cached` en `git restore --staged` zonder `--worktree` gaan door. Elke melding noemt
-  `(spec rolhek-vooraf AC-3)`. Bewijs nu: `test/hooks/rolhek-zelfladend.test.ts:41`, `:80`, `:213`, `:269`, `:359`, `:378`,
-  `:390`, `:402`, `:423`, `:454`, `:526`; `test/hooks/shell-glob-klasse-bash.test.ts` (de describes rond `:315` en `:392`). Toets: `test/hooks/rolhek-zelfladend.test.ts`
-- **rolhek-vooraf/AC-4** — Aangehaalde heredoc (ADR 0086; leerpunt #619). `substitutions()` slaat de body over van een heredoc
-  met aangehaalde delimiter (`<<'E'`, `<<"E"`, `<<\E`, ook `<<-`), op de bodybereiken die `tokenize` in
-  `rails/hooks/lib/shell.mjs` teruggeeft (`{start, end, gesloten, aangehaald}`); zonder sluitregel telt de body als
-  niet-letterlijk, en alleen een `<<` op commandoniveau opent een body (niet in `(( … ))` of `[[ … ]]`). Doorgelaten voor elke
-  rol: `cat > f <<'EOF'` met `` `g*.md` `` of `$(rm -rf x)` in de body, `git commit -F - <<'EOF'` met Markdown-code. Blijft
-  toetsen: onaangehaalde delimiter, `<<$x`, body zonder sluitregel, sluitregel met spatie of `\r`, `<<<`, de rest van de
-  operatorregel, `<<'E'` binnen aanhalingstekens of commentaar, een commando ná de sluitregel; een body met `gh pr merge` blijft
-  geweigerd. De differentiële test draait de vormen in echte bash. Bewijs nu: `test/hooks/rolhek-gh-allowlist.test.ts:1285`. Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
-- **rolhek-vooraf/AC-5** — Geplant `.git/commondir` (ADR 0083 punt 1; leerpunt #553). De stub-lader (`.claude/hooks/laden.mjs`)
-  controleert vóór de eerste git-aanroep: is `.git` een map en bestaat `.git/commondir` (ook als symlink of map), of geeft
-  `lstat` een andere fout dan ENOENT, dan doet de hook geen git-aanroep, hernoemt hij het pad naar
-  `.git/commondir.geplant-<tijd>` en meldt dat; PreToolUse, PostToolUse, Stop en SubagentStop geven `decision: block`,
-  SessionStart en Notification melden alleen. Zonder `.git`-map, in een gekoppelde worktree of zonder `commondir` hernoemt hij
-  niets. Bewijs nu: `test/hooks/laden-commondir.test.ts:163`. Toets: `test/hooks/laden-commondir.test.ts`
-- **rolhek-vooraf/AC-6** — Startvorm. `git fetch origin main && git switch --no-track -c <naam> origin/main` gaat voor elke rol
-  door; `VERSE_MAIN_MELDING` in `rails/hooks/lib/verse-main.mjs` en `sessionStart` bij `Branch: main` noemen alleen die vorm,
-  zonder `checkout -b`, `git branch` of `worktree add`; het rolhek laat die varianten wel toe. Bewijs nu:
-  `test/hooks/rolhek-verse-main.test.ts:210`; de test "session-start op main" in `test/hooks/werkstraat.test.ts`. Toets: `test/hooks/rolhek-verse-main.test.ts`
+- **rolhek-vooraf/AC-1** — Corpus. Every path decision of the role gate on a Bash command is a row in
+  `test/hooks/rolhek-padcorpus.ts` (command, role, start state, outcome `deny`, `ask`, message or pass); `decide`
+  (PreToolUse) gives the recorded outcome for each row. The fields `achteraf`, `reden` and `alsVeranderd` do not count (the
+  after-the-fact test is gone, ADR 0091). Evidence now: `test/hooks/rolhek-padcorpus-vooraf.test.ts:44`. Test: `test/hooks/rolhek-padcorpus-vooraf.test.ts`
+- **rolhek-vooraf/AC-2** — Safety nets per segment (ADR 0083 point 3; lessons #583, #587). `globForGh`, `SHELL_EXPANSION`,
+  `GH_SUBCOMMAND` next to an expanded argument and `hiddenCommandWord` in `rails/hooks/lib/rolhek.mjs` test per segment
+  of `parseCommands`, only words the shell really expands: (a) the gh subcommand counts only in the same segment
+  as the expanded argument; after `cd $TMPDIR` the worktree is unknown, the main session then gets at most an `ask` with the
+  message of AC-3, no `deny`; a subagent keeps the refusal `subagent: gh, de GitHub-API of git credential alleen als één
+  direct gh-leescommando zonder shell-trucs`; (b) a word in quotes is no glob, brace expansion or
+  POSIX class, in a command without `#`, `${`, `$'`, `$(`, `((`, backtick, `\` or newline; (c) a pattern without a valid
+  character class (`[z-a]`, a `[` without a closing `]`) is literal and gives no internal error; a `]` directly after `[`, `[!` or
+  `[^` belongs to the class; a negation is case-sensitive; (d) a word that starts with `$TMPDIR/`, `"$TMPDIR/` or
+  `"$TMPDIR"/`, or that is exactly `$TMPDIR`, `${TMPDIR}` or `"$TMPDIR"`, is literal if `TMPDIR` appears nowhere else in the
+  command (`TMPDIR_VOORAAN` in `rails/hooks/lib/shell.mjs`); (e) a `for` loop whose every segment starts a program from
+  `EXPANSION_SAFE` or git with a reading subcommand passes. Still refused: `$G pr merge`, `${x}h`,
+  `$(echo gh)`, `g[h]`, `{g,x}h`, `[[:alpha:]]h`, `env -S`. Evidence now: `test/hooks/rolhek-gh-allowlist.test.ts:735`, `:1209`,
+  `:1222`, `:1246`, `:1264`; `test/hooks/rolhek-zelfladend.test.ts:244`, `:330`. Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **rolhek-vooraf/AC-3** — Self-loading paths (ADR 0071 point 2, ADR 0082). `zelfladend` in `.claude/gates.json` is exactly
+  `.git/**`, `.claude/hooks/**`, `!.claude/hooks/.cache/**`, `.claude/settings.json`, `lefthook.yml`, `.pnpmfile.cjs`. A
+  redirect target or write word (all arguments, except for `cat`, `head`, `tail`, `ls`, `stat`, `wc`, `diff`, `grep`, `rg`,
+  `jq`, `sed` without a write form, and for a reading git subcommand only the values of `-o`/`--output`) that points to such a
+  path literally, as a glob as bash reads it without `dotglob` (also POSIX, equivalence and collation classes; a class with a
+  named part or an escape fails closed) or through git pathspec magic: under `.git/**` `deny` for every role (R-ROLE-03), otherwise
+  `deny` for a subagent and `ask` for the main session. The same for copying (recursive or a risk name), moving,
+  deleting, unpacking or `find -delete`/`-exec` to or on a directory above self-loading paths (`.`, `.claude`, the root, `..`), for
+  `git rm`/`git mv` above them, `git sparse-checkout`, git with `--work-tree`/`--git-dir`, and a writing command after a `cd`
+  to an unknown directory. Git that writes the worktree (`checkout`, `switch`, `restore`, `reset`, `stash`, `apply`, `am`,
+  `cherry-pick`, `merge`, `pull`, `rebase`, `revert`, `read-tree`, `checkout-index`): for a subagent only with explicit
+  paths outside the list or as a branch switch without paths, otherwise `deny`; for the main session `ask` for a directory above or a
+  glob. `git rm --cached` and `git restore --staged` without `--worktree` pass. Every message names
+  `(spec rolhek-vooraf AC-3)`. Evidence now: `test/hooks/rolhek-zelfladend.test.ts:41`, `:80`, `:213`, `:269`, `:359`, `:378`,
+  `:390`, `:402`, `:423`, `:454`, `:526`; `test/hooks/shell-glob-klasse-bash.test.ts` (the describes around `:315` and `:392`). Test: `test/hooks/rolhek-zelfladend.test.ts`
+- **rolhek-vooraf/AC-4** — Quoted heredoc (ADR 0086; lesson #619). `substitutions()` skips the body of a heredoc
+  with a quoted delimiter (`<<'E'`, `<<"E"`, `<<\E`, also `<<-`), on the body ranges that `tokenize` in
+  `rails/hooks/lib/shell.mjs` returns (`{start, end, gesloten, aangehaald}`); without a closing line the body counts as
+  non-literal, and only a `<<` at command level opens a body (not in `(( … ))` or `[[ … ]]`). Passed for every
+  role: `cat > f <<'EOF'` with `` `g*.md` `` or `$(rm -rf x)` in the body, `git commit -F - <<'EOF'` with Markdown code. Still
+  tested: unquoted delimiter, `<<$x`, body without a closing line, closing line with a space or `\r`, `<<<`, the rest of the
+  operator line, `<<'E'` inside quotes or a comment, a command after the closing line; a body with `gh pr merge` stays
+  refused. The differential test runs the forms in real bash. Evidence now: `test/hooks/rolhek-gh-allowlist.test.ts:1285`. Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **rolhek-vooraf/AC-5** — Planted `.git/commondir` (ADR 0083 point 1; lesson #553). The stub loader (`.claude/hooks/laden.mjs`)
+  checks before the first git call: if `.git` is a directory and `.git/commondir` exists (also as a symlink or directory), or
+  `lstat` gives an error other than ENOENT, the hook makes no git call, renames the path to
+  `.git/commondir.geplant-<tijd>` and reports it; PreToolUse, PostToolUse, Stop and SubagentStop give `decision: block`,
+  SessionStart and Notification only report. Without a `.git` directory, in a linked worktree or without `commondir` it renames
+  nothing. Evidence now: `test/hooks/laden-commondir.test.ts:163`. Test: `test/hooks/laden-commondir.test.ts`
+- **rolhek-vooraf/AC-6** — Start form. `git fetch origin main && git switch --no-track -c <naam> origin/main` passes for every role;
+  `VERSE_MAIN_MELDING` in `rails/hooks/lib/verse-main.mjs` and `sessionStart` on `Branch: main` name only that form,
+  without `checkout -b`, `git branch` or `worktree add`; the role gate does allow those variants. Evidence now:
+  `test/hooks/rolhek-verse-main.test.ts:210`; the test "session-start op main" in `test/hooks/werkstraat.test.ts`. Test: `test/hooks/rolhek-verse-main.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| `cd $TMPDIR && gh issue list` (hoofdsessie) | geen `deny`; een `ask` alleen met de melding van AC-3 (AC-2 a) | n.v.t. |
-| `echo x > .gi[t]/config` | `deny` voor elke rol (AC-3) | n.v.t. |
-| `rm -rf .claude` (hoofdsessie) | `ask` (AC-3) | n.v.t. |
+| `cd $TMPDIR && gh issue list` (main session) | no `deny`; an `ask` only with the message of AC-3 (AC-2 a) | n/a |
+| `echo x > .gi[t]/config` | `deny` for every role (AC-3) | n/a |
+| `rm -rf .claude` (main session) | `ask` (AC-3) | n/a |
 
-## Raakt ook
+## Also affects
 
-Niets aan gedrag. De bouw hernoemt describes en testnamen naar deze AC-id's en zet de specverwijzingen in
-`rails/hooks/lib/zelfladend.mjs`, `rails/hooks/lib/shell.mjs` en `rails/hooks/lib/rolhek.mjs` om (spec
-vervallen-documenten-weg, PR 1). Geen migratie, route, permissie of resource: niet `check:migrations`, `check:secdef`,
+No behaviour. The build renames describes and test names to these AC ids and points the spec references in
+`rails/hooks/lib/zelfladend.mjs`, `rails/hooks/lib/shell.mjs` and `rails/hooks/lib/rolhek.mjs` here (spec
+vervallen-documenten-weg, PR 1). No migration, route, permission or resource: not `check:migrations`, `check:secdef`,
 `test:db`, `test/security/resources.ts`.
 
-## Buiten scope
+## Out of scope
 
-De leeslijst in schaduw of aan (S2, S3), `denyWrite` en de metingen: vervallen door
-ADR 0082 (Herzien 2026-11-17) en ADR 0091 punt 3.
+The read list in shadow mode or on (S2, S3), `denyWrite` and the metrics: withdrawn by
+ADR 0082 (revised 2026-11-17) and ADR 0091 point 3.
 
-## Testplan
+## Test plan
 
-Geen nieuwe tests: de bestaande tests per AC dragen het nieuwe AC-id (R-TEST-02: alleen naam en commentaar wijzigen, de
-verwachtingen niet).
+No new tests: the existing tests per AC carry the new AC id (R-TEST-02: only name and comment change, not the
+expectations).
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** (eigenaar 2026-11-19: de aanbeveling) — Volgen de AC-nummers de oude? Aanbeveling: nee, eigen nummering; de oude AC-3 blijft AC-3, zodat de meldingen en
-  de test die `AC-3` in de melding eist (`test/hooks/rolhek-gh-allowlist.test.ts:756`) ongewijzigd blijven.
+- **OV-1 ✅ decided** (owner 2026-11-19: the recommendation) — Do the AC numbers follow the old ones? Recommendation: no, own numbering; the old AC-3 stays AC-3, so the messages and
+  the test that requires `AC-3` in the message (`test/hooks/rolhek-gh-allowlist.test.ts:756`) stay unchanged.
