@@ -93,7 +93,7 @@ if (endpoint === 'repos/${REPOSITORY}/pulls/329') {
 }
 
 function fixture(): Fixture {
-  const temp = mkdtempSync(path.join(tmpdir(), 'pr-verify-schaduw-'));
+  const temp = mkdtempSync(path.join(tmpdir(), 'pr-verify-shadow-'));
   ROOTS.push(temp);
   const root = path.join(temp, 'repo');
   mkdirSync(root);
