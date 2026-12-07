@@ -1,124 +1,126 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: spec-koppen
 ---
 
-# Elke kop van het spec-sjabloon staat erin
+# Every heading of the spec template is present
 
-## Doel
+## Goal
 
-Een nieuwe of gewijzigde spec heeft elke kop van haar sjabloon, met inhoud; een kop die niet van toepassing is, blijft staan
-met "n.v.t. — reden" (besluit eigenaar B2, review 2026-12-01, bevinding `spec-skeleton-omit-heads`), zodat een spec-auteur
-niet hoeft te gokken en de spec-review niet over de vorm discussieert.
+A new or changed spec has every heading of its template, with content; a heading that does not apply stays in place
+with "n/a — reason" (owner decision B2, review 2026-12-01, finding `spec-skeleton-omit-heads`), so that a spec author
+does not have to guess and the spec review does not argue about the form.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen gebruikersrollen: een check in `pnpm ratchet` (lokaal, pre-push via `gate:fast`, CI). Wie een spec schrijft (architect
-in een app, hoofdsessie in de template) ziet de melding met spec, kop en wat ontbreekt.
+No user roles: a check in `pnpm ratchet` (local, pre-push via `gate:fast`, CI). Whoever writes a spec (architect in an
+app, main session in the template) sees the message with the spec, the heading and what is missing.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen database.
+n/a — no database.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen route of permissie.
+n/a — no route or permission.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `scripts/kit/check-docs.mjs` — `dekkingKrimp`: per spec in de werkmap de tekst op de merge-base (met hernoemingen) uit
-  `dekkingTegenBasis`, strikt via `docsKrimp`; `sjabloonViolations` voor de mini-marker. Niet `sectie`: die escapet de
-  kop niet en matcht met `\b`; een kop wordt hier ge-escapet en verankerd vergeleken (`^## <kop>\s*$`).
-- `scripts/kit/ac-toets.mjs` — `acItems` en `normaliseer`: wanneer een AC-item nieuw of gewijzigd is (AC-3).
+- `scripts/kit/check-docs.mjs` — `dekkingKrimp`: per spec in the worktree the text at the merge base (with renames) from
+  `dekkingTegenBasis`, strict via `docsKrimp`; `sjabloonViolations` for the mini marker. Not `sectie`: it does not
+  escape the heading and matches with `\b`; here a heading is escaped and compared anchored (`^## <kop>\s*$`).
+- `scripts/kit/ac-toets.mjs` — `acItems` and `normaliseer`: when an AC item is new or changed (AC-3).
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI; de melding volgt de vorm van de andere ratchetmeldingen (`✗ <check>: <sleutel>` en een regel uitleg).
+n/a — no UI; the message follows the shape of the other ratchet messages (`✗ <check>: <sleutel>` and one line of
+explanation).
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Het volledige sjabloon heeft de koppen Doel, Rollen en wie wat ziet, Datawijzigingen (met grants), Routes en foutcodes,
-Koppeling, Kopieer de vorm van, Hergebruik en UX, Acceptatiecriteria, Randgevallen, Raakt ook, Buiten scope, Testplan en
-Open vragen. Het mini-sjabloon (`sjabloon: mini` in de frontmatter) heeft Doel, Rollen en wie wat ziet, Routes en
-foutcodes, Kopieer de vorm van, Acceptatiecriteria, Hergebruik en UX, Datawijzigingen (met grants) en Open vragen. Een kop
-telt als hij als regel `## <kop>` voorkomt, eventueel met witruimte erachter (`## Doel en scope` is niet de kop Doel); de
-volgorde telt niet. Een spec is een bestand
-volgens `SPEC_BESTAND` dat getrackt is, zoals het in de werkmap staat.
+The full template has the headings Doel, Rollen en wie wat ziet, Datawijzigingen (met grants), Routes en foutcodes,
+Koppeling, Kopieer de vorm van, Hergebruik en UX, Acceptatiecriteria, Randgevallen, Raakt ook, Buiten scope, Testplan and
+Open vragen. The mini template (`sjabloon: mini` in the front matter) has Doel, Rollen en wie wat ziet, Routes en
+foutcodes, Kopieer de vorm van, Acceptatiecriteria, Hergebruik en UX, Datawijzigingen (met grants) and Open vragen. A
+heading counts when it occurs as a line `## <kop>`, optionally with whitespace after it (`## Doel en scope` is not the
+heading Doel); the order does not count. A spec is a file
+matching `SPEC_BESTAND` that is tracked, as it stands in the worktree.
 
-- **spec-koppen/AC-1** — Gegeven een spec die op de merge-base met origin/main niet bestaat en een kop van haar sjabloon
-  mist, wanneer `pnpm ratchet` draait, dan is de uitslag rood met sleutel `docs:<spec>:kop-ontbreekt:<kop>` en een melding
-  die spec en kop noemt en zegt dat een kop die niet van toepassing is blijft staan met "n.v.t. — reden"; een mini-spec
-  wordt getoetst tegen de mini-koppen, en een kop die alleen in het volledige sjabloon staat, mag in een mini-spec ontbreken.
-  Toets: `test/rails/spec-koppen.test.ts`
-- **spec-koppen/AC-2** — Gegeven zo'n spec met een kop van haar sjabloon waaronder tot de volgende `## `-kop alleen
-  witruimte of HTML-commentaar staat, of alleen "n.v.t." zonder reden (ook "n.v.t" of "N.v.t." met alleen leestekens of
-  streepjes erachter), dan is de uitslag rood met sleutel `docs:<spec>:kop-leeg:<kop>`. Tekst onder een `### `-subkop telt
-  als inhoud; "n.v.t. — geen database." telt als inhoud. Toets: `test/rails/spec-koppen.test.ts`
-- **spec-koppen/AC-3** — AC-1 en AC-2 gelden ook voor een spec die op de merge-base bestaat en gewijzigd is: ze heeft een
-  eigen AC-item dat daar niet gelijk genormaliseerd voorkomt (zoals ac-toets/AC-2 het bepaalt), of haar verzameling
-  `## `-regels verschilt van die op de merge-base; herkent git het bestand als hernoemd (`git diff -M`), dan wordt
-  vergeleken met het oude pad. Geen melding voor een spec die alleen elders in de tekst verandert (een link, een pad, een
-  zin buiten de AC-items), die alleen hernoemd is, voor een spec met
-  `status: vervallen` en voor bestanden buiten `SPEC_BESTAND` (zoals `_template.md`, `_mini.md` en `archief/`). Zonder
-  merge-base toetst de regel niets; de melding daarvan geeft de bestaande `zonderBasis`.
-  Toets: `test/rails/spec-koppen.test.ts`
-- **spec-koppen/AC-4** — De regel draait in `docsKrimp` van `scripts/kit/check-docs.mjs`: een overtreding is altijd rood en
-  `pnpm ratchet:update` neemt haar niet op in `.kit/baseline.json`. Toets: `test/rails/spec-koppen.test.ts`
-- **spec-koppen/AC-5** — De lijsten `KOPPEN_VOL` en `KOPPEN_MINI` die `scripts/kit/check-docs.mjs` exporteert, zijn precies
-  de `## `-koppen van `docs/specs/_template.md` en `scripts/kit/templates/spec.md.tmpl` (vol) en van `docs/specs/_mini.md`
-  (mini), als verzameling (de volgorde mag verschillen); geen van die drie sjablonen bevat het woord "weglaten" of een
-  zin met "laat" gevolgd door "weg", en elk noemt "n.v.t. — reden". Ook `.claude/agents/architect.md` (Engels,
-  english-conversion-rulebook/AC-14) en `.claude/skills/spec/SKILL.md` (Engels, english-conversion-rulebook/AC-16), die
-  de regel herhalen, noemen "n/a — reason", bevatten "omit" alleen als "never omit" en geen zin met "leave" gevolgd door
-  "out". Toets: `test/rails/spec-koppen.test.ts`
+- **spec-koppen/AC-1** — Given a spec that does not exist at the merge base with origin/main and misses a heading of its
+  template, when `pnpm ratchet` runs, then the result is red with key `docs:<spec>:kop-ontbreekt:<kop>` and a message
+  that names the spec and the heading and says that a heading that does not apply stays in place with "n.v.t. — reden";
+  a mini spec is checked against the mini headings, and a heading that is only in the full template may be missing in a
+  mini spec.
+  Test: `test/rails/spec-koppen.test.ts`
+- **spec-koppen/AC-2** — Given such a spec with a heading of its template under which, up to the next `## ` heading, only
+  whitespace or an HTML comment stands, or only "n.v.t." without a reason (also "n.v.t" or "N.v.t." with only punctuation
+  or dashes after it), then the result is red with key `docs:<spec>:kop-leeg:<kop>`. Text under a `### ` subheading
+  counts as content; "n.v.t. — geen database." counts as content. Test: `test/rails/spec-koppen.test.ts`
+- **spec-koppen/AC-3** — AC-1 and AC-2 also apply to a spec that exists at the merge base and is changed: it has an own
+  AC item that does not occur there equal after normalization (as ac-toets/AC-2 determines it), or its set of `## `
+  lines differs from the one at the merge base; if git recognizes the file as renamed (`git diff -M`), the comparison is
+  with the old path. No message for a spec that only changes elsewhere in the text (a link, a path, a sentence outside
+  the AC items), that is only renamed, for a spec with
+  `status: vervallen` and for files outside `SPEC_BESTAND` (such as `_template.md`, `_mini.md` and `archief/`). Without a
+  merge base the rule checks nothing; the existing `zonderBasis` gives the message for that.
+  Test: `test/rails/spec-koppen.test.ts`
+- **spec-koppen/AC-4** — The rule runs in `docsKrimp` of `scripts/kit/check-docs.mjs`: a violation is always red and
+  `pnpm ratchet:update` does not take it into `.kit/baseline.json`. Test: `test/rails/spec-koppen.test.ts`
+- **spec-koppen/AC-5** — The lists `KOPPEN_VOL` and `KOPPEN_MINI` that `scripts/kit/check-docs.mjs` exports are exactly
+  the `## ` headings of `docs/specs/_template.md` and `scripts/kit/templates/spec.md.tmpl` (full) and of
+  `docs/specs/_mini.md` (mini), as a set (the order may differ); none of those three templates contains the word
+  "weglaten" or a sentence with "laat" followed by "weg", and each names "n.v.t. — reden". Also `.claude/agents/architect.md`
+  (English, english-conversion-rulebook/AC-14) and `.claude/skills/spec/SKILL.md` (English, english-conversion-rulebook/AC-16),
+  which repeat the rule, name "n/a — reason", contain "omit" only as "never omit" and no sentence with "leave" followed by
+  "out". Test: `test/rails/spec-koppen.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Bestaande spec, ongewijzigd, mist koppen | geen melding (AC-3; geen massawijziging) | n.v.t. |
-| Bestaande spec, één AC gewijzigd, mist koppen | rood (AC-3): de auteur vult de koppen aan | n.v.t. |
-| Bestaande spec, alleen een link of pad aangepast | geen melding (AC-3) | n.v.t. |
-| Bestaande spec krijgt een kop erbij | kopset gewijzigd: rood als er dan nog een kop ontbreekt (AC-3) | n.v.t. |
-| Spec alleen hernoemd | geen melding (AC-3) | n.v.t. |
-| Kop met andere hoofdletters of extra tekst (`## Doel en scope`) | telt niet als die kop (AC-1) | n.v.t. |
-| Extra kop die niet in het sjabloon staat | mag | n.v.t. |
-| Kop alleen met een tabelkop of plaatshouder (`<één zin>`) | telt als inhoud; de spec-review vangt een vergeten plaatshouder | n.v.t. |
-| Het skelet van `pnpm new:resource` | heeft elke kop met inhoud, zodat een vers skelet niet rood is | n.v.t. |
-| Spec niet getrackt | telt pas na `git add`, zoals bij `check-docs` | n.v.t. |
-| `## `-regel in een fenced codeblok | telt als kop (zoals `sectie` in check-docs); vermijd zo'n regel in een spec | n.v.t. |
-| Hernoemde spec zonder `namespace:` | de namen van het oude en het nieuwe pad tellen als eigen, in beide teksten (AC-3) | n.v.t. |
+| Existing spec, unchanged, misses headings | no message (AC-3; no mass change) | n/a |
+| Existing spec, one AC changed, misses headings | red (AC-3): the author adds the headings | n/a |
+| Existing spec, only a link or path adjusted | no message (AC-3) | n/a |
+| Existing spec gets an extra heading | heading set changed: red if a heading is then still missing (AC-3) | n/a |
+| Spec only renamed | no message (AC-3) | n/a |
+| Heading with other capitals or extra text (`## Doel en scope`) | does not count as that heading (AC-1) | n/a |
+| Extra heading that is not in the template | allowed | n/a |
+| Heading with only a table header or placeholder (`<één zin>`) | counts as content; the spec review catches a forgotten placeholder | n/a |
+| The skeleton of `pnpm new:resource` | has every heading with content, so that a fresh skeleton is not red | n/a |
+| Spec not tracked | counts only after `git add`, as with `check-docs` | n/a |
+| `## ` line in a fenced code block | counts as a heading (like `sectie` in check-docs); avoid such a line in a spec | n/a |
+| Renamed spec without `namespace:` | the names of the old and the new path count as own, in both texts (AC-3) | n/a |
 
-## Raakt ook
+## Also affects
 
-`scripts/kit/check-docs.mjs` (regel 23 in het kopcommentaar, `docsKrimp`, de exports), `docs/specs/_template.md`,
-`docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`, skill `spec` stap 1 en 2, R-WORK-07 en R-WORK-18 in
-`docs/framework.md`, `scripts/kit/gates.mjs` (beschrijving van `pnpm ratchet`), `test/rails/new-resource-spec-vorm.test.ts`
-als die het skelet toetst, een changelogfragment. De teksten die de regel noemen landen in dezelfde PR als de bouw.
-`MINI_KOPPEN` (regel 3, vijf koppen, alle mini-specs) blijft ongewijzigd naast `KOPPEN_MINI` (alleen nieuw of gewijzigd),
-zodat bestaande mini-specs niet rood worden. `check:migrations`, `check:secdef`, `test:db`/policies,
-`test/security/resources.ts` en permissietests: n.v.t. (geen database, route of permissie).
+`scripts/kit/check-docs.mjs` (line 23 in the header comment, `docsKrimp`, the exports), `docs/specs/_template.md`,
+`docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`, skill `spec` steps 1 and 2, R-WORK-07 and R-WORK-18 in
+`docs/framework.md`, `scripts/kit/gates.mjs` (description of `pnpm ratchet`), `test/rails/new-resource-spec-vorm.test.ts`
+if it checks the skeleton, a changelog fragment. The texts that name the rule land in the same PR as the build.
+`MINI_KOPPEN` (line 3, five headings, all mini specs) stays unchanged next to `KOPPEN_MINI` (only new or changed),
+so that existing mini specs do not turn red. `check:migrations`, `check:secdef`, `test:db`/policies,
+`test/security/resources.ts` and permission tests: n/a (no database, route or permission).
 
-## Buiten scope
+## Out of scope
 
-Bestaande specs aanvullen (opdracht WP13: geen massawijziging); de volgorde van de koppen; toetsen of een plaatshouder is
-ingevuld.
+Completing existing specs (assignment WP13: no mass change); the order of the headings; checking whether a placeholder is
+filled in.
 
-## Testplan
+## Test plan
 
-`test/rails/spec-koppen.test.ts`: per AC een tijdelijke git-repository met een `origin/main` (basis) en een werkmap (head),
-zoals `test/rails/ac-toets.test.ts`, en `docsKrimp` als ingang; AC-5 leest de drie sjablonen uit de repo. Per AC minstens
-één fout geval dat rood moet zijn (R-PRIN-04).
+`test/rails/spec-koppen.test.ts`: per AC a temporary git repository with an `origin/main` (base) and a worktree (head),
+like `test/rails/ac-toets.test.ts`, and `docsKrimp` as entry point; AC-5 reads the three templates from the repo. Per AC at
+least one failing case that must be red (R-PRIN-04).
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Een kop die niet van toepassing is, blijft staan met "n.v.t. — reden" (eigenaar B2, 2026-12-01).
-- **OV-2 ✅ besloten** — De regel geldt voor nieuwe en gewijzigde specs, bestaande specs blijven zoals ze zijn (opdracht
+- **OV-1 ✅ decided** — A heading that does not apply stays in place with "n/a — reason" (owner B2, 2026-12-01).
+- **OV-2 ✅ decided** — The rule applies to new and changed specs; existing specs stay as they are (assignment
   WP13, 2026-12-01).
-- **OV-3 ✅ besloten** — "Gewijzigd" is een nieuw of gewijzigd AC-item of een gewijzigde kopset, niet elke tekstwijziging,
-  zodat een linkfix of padhernoeming over veel specs geen koppen afdwingt (eigenaar liet de keuze aan de hoofdsessie,
-  stabiliteit voorop, 2026-12-01).
+- **OV-3 ✅ decided** — "Changed" is a new or changed AC item or a changed heading set, not every text change,
+  so that a link fix or path rename across many specs does not force headings (the owner left the choice to the main
+  session, stability first, 2026-12-01).

@@ -1,185 +1,189 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: csv-export
-sjabloon: mini
+template: mini
 scope: functionele-ui
 ---
 
-# CSV-export van een lijst
+# CSV export of a list
 
-## Doel
+## Goal
 
-Elke app kan de rijen die een lijst op dat moment toont, zonder route of server, downloaden als CSV-bestand dat
-Nederlandse Excel direct goed opent.
+Every app can download the rows a list shows at that moment, without a route or server, as a CSV file that
+Dutch Excel opens correctly right away.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen nieuwe rollen of rechten. De export bevat uitsluitend de rijen en kolommen die de aanroeper meegeeft; wie de lijst
-mag zien, mag dezelfde rijen exporteren. De catalogus toont het voorbeeld op de bestaande adminroute `/design-system`,
-achter de bestaande guard, met de lokale voorbeeldgegevens van het DataTable-voorbeeld (R-WEB-08).
+No new roles or permissions. The export holds exclusively the rows and columns the caller passes in; whoever may see
+the list may export the same rows. The catalogue shows the example on the existing admin route `/design-system`,
+behind the existing guard, with the local sample data of the DataTable example (R-WEB-08).
 
-## Routes en foutcodes
+## Routes and error codes
 
-N.v.t. — de export draait volledig in de browser: geen route, permissie, foutcode, migratie, provider of dependency.
+n/a — the export runs entirely in the browser: no route, permission, error code, migration, provider or dependency.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/web/ui/copy-button.tsx` — vorm van een actieknop in de kit: `Button variant="outline"`, labels als props met
-  defaults uit `uiTexts`, altijd aanwezige `role="status"`- en `role="alert"`-regel, fout opvangen zonder te gooien.
-- `src/core/web/ui/data-table.tsx` — generiek `<Row>`-type met readonly rijen en een kolomtype met `id`/`header`, en
-  `assert()` op ongeldige invoer tijdens render.
-- `src/web/features/design-system/data-display-examples.tsx` — plek en data van het catalogusvoorbeeld (DataTable-sectie).
+- `src/core/web/ui/copy-button.tsx` — shape of an action button in the kit: `Button variant="outline"`, labels as props with
+  defaults from `uiTexts`, an always present `role="status"` and `role="alert"` line, catching an error without throwing.
+- `src/core/web/ui/data-table.tsx` — a generic `<Row>` type with readonly rows and a column type with `id`/`header`, and
+  `assert()` on invalid input during render.
+- `src/web/features/design-system/data-display-examples.tsx` — place and data of the catalogue example (DataTable section).
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Notatie: `﻿` is de BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Voorbeeldkolommen: `Naam` (`row.name`) en
+Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample columns: `Naam` (`row.name`) and
 `Rol` (`row.roleLabel`).
 
-- **csv-export/AC-1** — Gegeven rijen Anna de Vries/Gebruiker en Bert Jansen/Beheerder, wanneer `toCsv(rows, columns)`
-  draait, dan is de uitvoer exact `﻿Naam;Rol\r\nAnna de Vries;Gebruiker\r\nBert Jansen;Beheerder`: BOM vooraan,
-  koppen in kolomvolgorde, puntkomma als scheidingsteken, CRLF tussen regels en geen afsluitende CRLF. Toets: `src/core/web/ui/csv.test.ts`
-- **csv-export/AC-2** — Gegeven een cel met `;`, `"`, `\r` of `\n`, dan staat de cel tussen dubbele aanhalingstekens en is
-  elk `"` verdubbeld; regeleinden binnen de cel blijven ongewijzigd. Exact: `a;b` → `"a;b"`, `Zeg "hoi"` →
-  `"Zeg ""hoi"""`, `regel1\nregel2` → `"regel1\nregel2"`, `a\r\nb` → `"a\r\nb"`. Een cel zonder die tekens krijgt geen
-  aanhalingstekens (`Anna de Vries` → `Anna de Vries`). Toets: `src/core/web/ui/csv.test.ts`
-- **csv-export/AC-3** — Gegeven een cel waarvan het eerste teken `=`, `+`, `-`, `@`, `\t` of `\r` is, dan krijgt die cel
-  een apostrof vooraan, vóór het quoten. Exact: `=SOM(A1)` → `'=SOM(A1)`, `+31 6` → `'+31 6`, `-5` → `'-5`, `@x` → `'@x`,
-  `\tx` → `'\tx`, `\rx` → `"'\rx"`, `=a;b` → `"'=a;b"`. Alleen het eerste teken telt: ` =1` (spatie eerst), `a=1` en
-  `'x` blijven ongewijzigd; een lege cel blijft leeg. Koppen volgen dezelfde regels als cellen. Toets: `src/core/web/ui/csv.test.ts`
-- **csv-export/AC-4** — Gegeven nul rijen, dan is de uitvoer exact `﻿` plus de koprij (`﻿Naam;Rol`). Gegeven
-  nul kolommen of een kop die na trimmen leeg is, dan gooit `toCsv` via `assert()`; dubbele koppen zijn toegestaan. Toets: `src/core/web/ui/csv.test.ts`
-- **csv-export/AC-5** — Gegeven een cel met `é`, `ë`, `€` en een emoji, dan begint de UTF-8-codering (`TextEncoder`) van
-  de uitvoer van `toCsv` met de bytes `EF BB BF` en bevat ze die tekens ongewijzigd; er wordt niets vervangen of
-  weggelaten. De bytes van het gedownloade bestand toetst AC-12. Toets: `src/core/web/ui/csv.test.ts`
-- **csv-export/AC-6** — Gegeven `ExportCsvButton` met rows, columns en `filename="voorbeeldgegevens"`, wanneer de
-  gebruiker klikt, dan ontstaat precies één `Blob` met type `text/csv;charset=utf-8` en inhoud gelijk aan
-  `toCsv(rows, columns)`, wordt één ankerelement met `download="voorbeeldgegevens.csv"` en de object-URL als `href`
-  aangeklikt, staat dat anker daarna niet meer in het document en wordt dezelfde object-URL uiterlijk in de volgende
-  macrotaak met `URL.revokeObjectURL` vrijgegeven. Toets: `src/core/web/ui/export-csv-button.test.tsx`
-- **csv-export/AC-7** — Bestandsnaam: `filename` wordt getrimd; eindigt hij niet op `.csv` (hoofdletterongevoelig), dan
-  wordt `.csv` toegevoegd. Exact: `rapport` → `rapport.csv`, ` rapport.csv ` → `rapport.csv`, `Rapport.CSV` →
-  `Rapport.CSV`. Een `filename` die na trimmen leeg is, een lege `columns` of een kolom waarvan de `header` na trimmen
-  leeg is, gooit via `assert()` tijdens render, zodat die programmeerfouten de ErrorBoundary bereiken; met geldige props
-  kan `toCsv` in de klikhandler niet op die asserts falen. Toets: `src/core/web/ui/export-csv-button.test.tsx`
-- **csv-export/AC-8** — Gegeven het DataTable-voorbeeld op `/design-system` met twee getoonde rijen, wanneer de gebruiker
-  "CSV exporteren" kiest, dan bevat het bestand de koprij plus exact die twee rijen in de getoonde volgorde (filter en
-  sortering toegepast), zonder totaalregel, aantalregel of rijen die niet geladen zijn; na "Meer laden" bevat een nieuwe
-  export drie rijen. Toets: `e2e/csv-export.spec.ts`
-- **csv-export/AC-9** — Na een geslaagde export toont de `role="status"`-regel "CSV-bestand aangemaakt." en is de
-  `role="alert"`-regel leeg. Gooit het opbouwen (bijvoorbeeld een `value`-functie) of het downloaden (bijvoorbeeld
-  `URL.createObjectURL`), dan toont de alert "Exporteren is niet gelukt. Probeer het opnieuw.", blijft de status leeg,
-  wordt geen anker aangeklikt en bereikt de fout geen ErrorBoundary. De uitkomst van een klik vervangt de vorige
-  melding: na een fout gevolgd door een geslaagde export is de alert leeg en staat de status er; na een geslaagde export
-  gevolgd door een fout is de status leeg en staat de alert er.
-  Eigen `label`, `doneLabel` en `errorLabel` vervangen de drie standaardteksten. Toets: `src/core/web/ui/export-csv-button.test.tsx`
-- **csv-export/AC-10** — Met `disabled` is de knop native disabled en ontstaat bij klikken geen Blob en geen download.
-  Enter en Spatie op de gefocuste knop starten de export; na de export blijft de focus op de knop. Toets: `src/core/web/ui/export-csv-button.test.tsx` en `e2e/csv-export.spec.ts` (Enter en Spatie, die jsdom niet native activeert)
-- **csv-export/AC-11** — `ExportCsvButton`, `ExportCsvButtonProps`, `toCsv` en `CsvColumn` zijn te importeren uit
-  `src/web/ui/index.ts`; het catalogusvoorbeeld staat binnen `#example-data-table`. Toets: `src/web/features/design-system/csv-export-example.test.tsx`
-- **csv-export/AC-12** — Op de echte lokale stack levert de knop in het DataTable-voorbeeld een download met de naam
-  `voorbeeldgegevens.csv` waarvan de bytes met `EF BB BF` beginnen en waarvan de eerste regel na de BOM `Naam;Rol` is; `scanAxe`
-  op 375 en 1280 px meldt geen overtredingen, licht en donker, zonder pagina-overflow. Toets: `e2e/csv-export.spec.ts`
+- **csv-export/AC-1** — Given rows Anna de Vries/Gebruiker and Bert Jansen/Beheerder, when `toCsv(rows, columns)`
+  runs, then the output is exactly `﻿Naam;Rol\r\nAnna de Vries;Gebruiker\r\nBert Jansen;Beheerder`: BOM in front,
+  headers in column order, semicolon as the separator, CRLF between lines and no trailing CRLF. Test: `src/core/web/ui/csv.test.ts`
+- **csv-export/AC-2** — Given a cell with `;`, `"`, `\r` or `\n`, then the cell is between double quotes and
+  every `"` is doubled; line breaks inside the cell stay unchanged. Exactly: `a;b` → `"a;b"`, `Zeg "hoi"` →
+  `"Zeg ""hoi"""`, `regel1\nregel2` → `"regel1\nregel2"`, `a\r\nb` → `"a\r\nb"`. A cell without those characters gets no
+  quotes (`Anna de Vries` → `Anna de Vries`). Test: `src/core/web/ui/csv.test.ts`
+- **csv-export/AC-3** — Given a cell whose first character is `=`, `+`, `-`, `@`, `\t` or `\r`, then that cell gets
+  an apostrophe in front, before quoting. Exactly: `=SOM(A1)` → `'=SOM(A1)`, `+31 6` → `'+31 6`, `-5` → `'-5`, `@x` → `'@x`,
+  `\tx` → `'\tx`, `\rx` → `"'\rx"`, `=a;b` → `"'=a;b"`. Only the first character counts: ` =1` (space first), `a=1` and
+  `'x` stay unchanged; an empty cell stays empty. Headers follow the same rules as cells. Test: `src/core/web/ui/csv.test.ts`
+- **csv-export/AC-4** — Given zero rows, then the output is exactly `﻿` plus the header row (`﻿Naam;Rol`). Given
+  zero columns or a header that is empty after trimming, then `toCsv` throws via `assert()`; duplicate headers are allowed. Test: `src/core/web/ui/csv.test.ts`
+- **csv-export/AC-5** — Given a cell with `é`, `ë`, `€` and an emoji, then the UTF-8 encoding (`TextEncoder`) of
+  the output of `toCsv` starts with the bytes `EF BB BF` and holds those characters unchanged; nothing is replaced or
+  dropped. AC-12 tests the bytes of the downloaded file. Test: `src/core/web/ui/csv.test.ts`
+- **csv-export/AC-6** — Given `ExportCsvButton` with rows, columns and `filename="voorbeeldgegevens"`, when the
+  user clicks, then exactly one `Blob` is created with type `text/csv;charset=utf-8` and content equal to
+  `toCsv(rows, columns)`, one anchor element with `download="voorbeeldgegevens.csv"` and the object URL as `href`
+  is clicked, that anchor is no longer in the document afterwards, and the same object URL is released with
+  `URL.revokeObjectURL` in the next macrotask at the latest. Test: `src/core/web/ui/export-csv-button.test.tsx`
+- **csv-export/AC-7** — File name: `filename` is trimmed; if it does not end in `.csv` (case-insensitive), then
+  `.csv` is added. Exactly: `rapport` → `rapport.csv`, ` rapport.csv ` → `rapport.csv`, `Rapport.CSV` →
+  `Rapport.CSV`. A `filename` that is empty after trimming, an empty `columns` or a column whose `header` is empty after trimming
+  throws via `assert()` during render, so that those programming errors reach the ErrorBoundary; with valid props
+  `toCsv` in the click handler cannot fail on those asserts. Test: `src/core/web/ui/export-csv-button.test.tsx`
+- **csv-export/AC-8** — Given the DataTable example on `/design-system` with two shown rows, when the user
+  chooses "CSV exporteren", then the file holds the header row plus exactly those two rows in the shown order (filter and
+  sort applied), without a total line, count line or rows that are not loaded; after "Meer laden" a new
+  export holds three rows. Test: `e2e/csv-export.spec.ts`
+- **csv-export/AC-9** — After a successful export the `role="status"` line shows "CSV-bestand aangemaakt." and the
+  `role="alert"` line is empty. If building (for example a `value` function) or downloading (for example
+  `URL.createObjectURL`) throws, then the alert shows "Exporteren is niet gelukt. Probeer het opnieuw.", the status stays empty,
+  no anchor is clicked and the error reaches no ErrorBoundary. The outcome of a click replaces the previous
+  message: after an error followed by a successful export the alert is empty and the status is shown; after a successful export
+  followed by an error the status is empty and the alert is shown.
+  Own `label`, `doneLabel` and `errorLabel` replace the three default texts. Test: `src/core/web/ui/export-csv-button.test.tsx`
+- **csv-export/AC-10** — With `disabled` the button is natively disabled and a click creates no Blob and no download.
+  Enter and Space on the focused button start the export; after the export the focus stays on the button. Test: `src/core/web/ui/export-csv-button.test.tsx` and `e2e/csv-export.spec.ts` (Enter and Space, which jsdom does not activate natively)
+- **csv-export/AC-11** — `ExportCsvButton`, `ExportCsvButtonProps`, `toCsv` and `CsvColumn` can be imported from
+  `src/web/ui/index.ts`; the catalogue example is inside `#example-data-table`. Test: `src/web/features/design-system/csv-export-example.test.tsx`
+- **csv-export/AC-12** — On the real local stack the button in the DataTable example gives a download named
+  `voorbeeldgegevens.csv` whose bytes start with `EF BB BF` and whose first line after the BOM is `Naam;Rol`; `scanAxe`
+  at 375 and 1280 px reports no violations, light and dark, without page overflow. Test: `e2e/csv-export.spec.ts`
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: `Button` (variant `outline`) voor de knop, `assert()` uit `src/core/shared` voor ongeldige
-  invoer, `uiTexts` uit `src/core/web/copy/ui.ts` voor de standaardteksten; in het voorbeeld `DataTable`, `ListToolbar`
-  en `Section`. Geen nieuw token, geen nieuwe variant, geen rauwe elementen in JSX; het downloadanker wordt alleen
-  programmatisch gemaakt (`document.createElement('a')`) en nooit gerenderd.
-- API (bron `src/core/web/ui/csv.ts` en `src/core/web/ui/export-csv-button.tsx`):
-  - `interface CsvColumn<Row> { readonly header: string; readonly value: (row: Row) => string }` — de waarde is altijd
-    een string: getallen, bedragen en datums formatteert de aanroeper zelf via `src/core/web/lib/format.ts` (import
-    `#core/web/lib/format.ts`, R-CODE-07), zodat het
-    Nederlandse formaat (komma als decimaalteken) in het bestand staat.
-  - `toCsv<Row>(rows: readonly Row[], columns: readonly CsvColumn<Row>[]): string` — puur, zonder DOM.
-  - `ExportCsvButton<Row>` met props `rows`, `columns`, `filename`, optioneel `label`, `doneLabel`, `errorLabel`,
+- Existing components: `Button` (variant `outline`) for the button, `assert()` from `src/core/shared` for invalid
+  input, `uiTexts` from `src/core/web/copy/ui.ts` for the default texts; in the example `DataTable`, `ListToolbar`
+  and `Section`. No new token, no new variant, no raw elements in JSX; the download anchor is only created
+  programmatically (`document.createElement('a')`) and never rendered.
+- API (source `src/core/web/ui/csv.ts` and `src/core/web/ui/export-csv-button.tsx`):
+  - `interface CsvColumn<Row> { readonly header: string; readonly value: (row: Row) => string }` — the value is always
+    a string: the caller formats numbers, amounts and dates itself via `src/core/web/lib/format.ts` (import
+    `#core/web/lib/format.ts`, R-CODE-07), so that the
+    Dutch format (comma as the decimal separator) is in the file.
+  - `toCsv<Row>(rows: readonly Row[], columns: readonly CsvColumn<Row>[]): string` — pure, without a DOM.
+  - `ExportCsvButton<Row>` with props `rows`, `columns`, `filename`, optionally `label`, `doneLabel`, `errorLabel`,
     `disabled`.
-- Wat er geëxporteerd wordt: precies de meegegeven `rows`, in die volgorde. De component haalt niets op, voegt geen
-  totaal-, aantal- of samenvattingsregel toe en verzint geen rijen die (nog) niet geladen zijn. Bij "Meer laden" of een
-  cursor bepaalt de ouder welke rijen hij meegeeft; de gebruiksdoc zegt dat een export van een deels geladen lijst
-  alleen de geladen rijen bevat.
-- Staten:
-  - laden: n.v.t. in de component; de ouder zet `disabled` zolang de lijst laadt of `busy` is.
-  - leeg: knop blijft bruikbaar; het bestand bevat alleen de koprij (AC-4).
-  - bezig: n.v.t. — opbouwen en downloaden zijn synchroon in één klik, er is geen busy-staat.
-  - gelukt: status "CSV-bestand aangemaakt." (AC-9).
-  - fout: alert "Exporteren is niet gelukt. Probeer het opnieuw." (AC-9).
-  - verouderd: n.v.t. — elke klik exporteert de rijen van dat moment; een oude melding blijft staan tot de volgende klik.
-- Alle zichtbare tekst letterlijk:
-  - standaardlabel knop: "CSV exporteren" (`uiTexts.exportCsv`)
-  - gelukt: "CSV-bestand aangemaakt." (`uiTexts.exportCsvDone`)
-  - fout: "Exporteren is niet gelukt. Probeer het opnieuw." (`uiTexts.exportCsvFailed`)
-  - catalogus, DataTable-sectie: knop met het standaardlabel, `filename="voorbeeldgegevens"`, en de bestaande
-    kolomkoppen "Naam" en "Rol"; catalogusinstructie (`example-targets.ts`) wordt: "Zoek, filter, sorteer, selecteer en
+- What is exported: exactly the passed `rows`, in that order. The component fetches nothing, adds no
+  total, count or summary line and invents no rows that are not (yet) loaded. With "Meer laden" or a
+  cursor the parent decides which rows it passes; the user doc says that an export of a partly loaded list
+  holds only the loaded rows.
+- States:
+  - loading: n/a in the component; the parent sets `disabled` as long as the list loads or is `busy`.
+  - empty: the button stays usable; the file holds only the header row (AC-4).
+  - busy: n/a — building and downloading are synchronous in one click, there is no busy state.
+  - succeeded: status "CSV-bestand aangemaakt." (AC-9).
+  - error: alert "Exporteren is niet gelukt. Probeer het opnieuw." (AC-9).
+  - stale: n/a — every click exports the rows of that moment; an old message stays until the next click.
+- All visible text, literally:
+  - default button label: "CSV exporteren" (`uiTexts.exportCsv`)
+  - succeeded: "CSV-bestand aangemaakt." (`uiTexts.exportCsvDone`)
+  - error: "Exporteren is niet gelukt. Probeer het opnieuw." (`uiTexts.exportCsvFailed`)
+  - catalogue, DataTable section: a button with the default label, `filename="voorbeeldgegevens"`, and the existing
+    column headers "Naam" and "Rol"; the catalogue instruction (`example-targets.ts`) becomes: "Zoek, filter, sorteer, selecteer en
     laad lokale rijen; exporteer de getoonde rijen als CSV."
-- Focusvolgorde en toetsenbord: de knop is één Tab-stop, in het voorbeeld direct na de ListToolbar en vóór de tabel.
-  Enter en Spatie activeren (native knop); de focus blijft na de export op de knop; de status- en alertregel nemen
-  geen focus. Geen extra sneltoets.
+- Focus order and keyboard: the button is one Tab stop, in the example directly after the ListToolbar and before the table.
+  Enter and Space activate it (native button); the focus stays on the button after the export; the status and alert lines take
+  no focus. No extra shortcut.
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 | --- | --- | --- |
-| Nul rijen | Alleen BOM + koprij | n.v.t. |
-| Nul kolommen, lege kop of lege bestandsnaam | `ExportCsvButton`: `assert()` gooit tijdens render (ErrorBoundary); `toCsv` los aangeroepen: `assert()` gooit naar de aanroeper | n.v.t. |
-| Cel begint met `=` `+` `-` `@` tab of CR | Apostrof vooraan, daarna quoten indien nodig | n.v.t. |
-| Negatief getal als tekst (`-5`) | Wordt `'-5` (tekst in Excel); veiligheid boven rekenbaarheid | n.v.t. |
-| `value` gooit of `createObjectURL` faalt | Alertmelding, geen download, geen ErrorBoundary | n.v.t. |
-| Deels geladen lijst | Alleen de meegegeven rijen; geen totaal | n.v.t. |
-| Dubbel klikken | Elke klik is een eigen, volledige download | n.v.t. |
+| Zero rows | Only BOM + header row | n/a |
+| Zero columns, empty header or empty file name | `ExportCsvButton`: `assert()` throws during render (ErrorBoundary); `toCsv` called on its own: `assert()` throws to the caller | n/a |
+| Cell starts with `=` `+` `-` `@` tab or CR | Apostrophe in front, then quoting if needed | n/a |
+| Negative number as text (`-5`) | Becomes `'-5` (text in Excel); safety above calculability | n/a |
+| `value` throws or `createObjectURL` fails | Alert message, no download, no ErrorBoundary | n/a |
+| Partly loaded list | Only the passed rows; no total | n/a |
+| Double click | Every click is its own, complete download | n/a |
 
-## Raakt ook
+## Also affects
 
-Bouw-PR (functionele UI in de template, R-WORK-18), exact deze bestanden:
+Build PR (functional UI in the template, R-WORK-18), exactly these files:
 
-- bron: `src/core/web/ui/csv.ts` (nieuw: `CsvColumn`, `toCsv`), `src/core/web/ui/export-csv-button.tsx` (nieuw:
-  `ExportCsvButton`, `ExportCsvButtonProps`), `src/core/web/copy/ui.ts` (drie nieuwe sleutels `exportCsv`,
-  `exportCsvDone`, `exportCsvFailed`; bestaande sleutels ongewijzigd);
-- tests (nieuw): `src/core/web/ui/csv.test.ts` en `src/core/web/ui/csv-security.test.ts` (AC-1 t/m AC-5, de laatste van een aparte tester),
+- source: `src/core/web/ui/csv.ts` (new: `CsvColumn`, `toCsv`), `src/core/web/ui/export-csv-button.tsx` (new:
+  `ExportCsvButton`, `ExportCsvButtonProps`), `src/core/web/copy/ui.ts` (three new keys `exportCsv`,
+  `exportCsvDone`, `exportCsvFailed`; existing keys unchanged);
+- tests (new): `src/core/web/ui/csv.test.ts` and `src/core/web/ui/csv-security.test.ts` (AC-1 to AC-5, the latter from a separate tester),
   `src/core/web/ui/export-csv-button.test.tsx` (AC-6, AC-7, AC-9, AC-10), `src/web/features/design-system/csv-export-example.test.tsx` (AC-11), `e2e/csv-export.spec.ts`
-  (AC-8, AC-10 voor Enter en Spatie, AC-12);
-- barrel: `src/web/ui/index.ts` (exports van AC-11);
-- catalogus: `src/web/features/design-system/data-display-examples.tsx` (knop in de DataTable-sectie met de getoonde
-  rijen) en `src/web/features/design-system/example-targets.ts` (`ExportCsvButton` in de groep `example-data-table`,
-  tekst zoals hierboven);
-- gebruiksdoc: `docs/ui-data-display.md` (sectie "CSV export": API, Excel-formaat, formule-neutralisatie, alleen
-  geladen rijen, formatteren via `src/core/web/lib/format.ts`).
+  (AC-8, AC-10 for Enter and Space, AC-12);
+- barrel: `src/web/ui/index.ts` (exports of AC-11);
+- catalogue: `src/web/features/design-system/data-display-examples.tsx` (button in the DataTable section with the shown
+  rows) and `src/web/features/design-system/example-targets.ts` (`ExportCsvButton` in the group `example-data-table`,
+  text as above);
+- user doc: `docs/ui-data-display.md` (section "CSV export": API, Excel format, formula neutralization, only
+  loaded rows, formatting via `src/core/web/lib/format.ts`).
 
-Checks die dit raakt: `pnpm check:catalogus`, `src/web/copy/woordenlijst.test.ts` (nieuwe teksten), de bestaande
-index-naar-voorbeeldtest, `check-docs` (AC-traceerbaarheid naar tests) en `pnpm ui:check`. N.v.t.: `check:migrations`,
-`check:secdef`, `test:db`/policies, `test/security/resources.ts` en permissietests — geen tabel, route of permissie.
+Checks this touches: `pnpm check:catalogus`, `src/web/copy/woordenlijst.test.ts` (new texts), the existing
+index-to-example test, `check-docs` (AC traceability to tests) and `pnpm ui:check`. n/a: `check:migrations`,
+`check:secdef`, `test:db`/policies, `test/security/resources.ts` and permission tests — no table, route or permission.
 
-## Buiten scope
+## Out of scope
 
-Server-side export of een exportroute, het ophalen van alle pagina's vóór export, totalen of samenvattingsregels,
-XLSX of andere formaten, een keuze voor scheidingsteken of encoding, kolomkeuze door de gebruiker, streaming of een
-rijlimiet, automatisch getal- of datumformatteren in `toCsv`, en het toevoegen van exports aan bestaande schermen
-(accountbeheer). Geen nieuwe dependency, token, variant, gate, regel of wijziging van bestaande tests.
+Server-side export or an export route, fetching all pages before export, totals or summary lines,
+XLSX or other formats, a choice of separator or encoding, column choice by the user, streaming or a
+row limit, automatic number or date formatting in `toCsv`, and adding exports to existing screens
+(accountbeheer). No new dependency, token, variant, gate, rule or change of existing tests.
 
-## Testplan
+## Test plan
 
-- Unit (`csv.test.ts`): exacte strings van AC-1 t/m AC-4, inclusief alle voorbeelden uit AC-2 en AC-3; de
-  `TextEncoder`-bytes van de uitvoer voor AC-5.
-- Component (`export-csv-button.test.tsx`, jsdom): `URL.createObjectURL`/`revokeObjectURL` en de ankerklik bespied;
-  Blob-type en -inhoud, `download`-naam per AC-7-voorbeeld, anker weg uit het document, revoke na timers, status- en
-  alerttekst, eigen labels, disabled, Enter/Spatie en focusbehoud, assert tijdens render bij lege bestandsnaam, lege
-  kolommen of lege kop.
-- E2e (`e2e/csv-export.spec.ts`, echte lokale stack): Playwright-download op `/design-system`, naam en bytes, export
-  vóór en na "Meer laden", `scanAxe` op 375 en 1280 px.
-- Catalogus (`csv-export-example.test.tsx`): barrel-exports en het voorbeeld binnen `#example-data-table` (AC-11).
-- Procesbewijs (geen AC): format, lint, typecheck, ratchet, `check:catalogus` en de bestaande tests ongewijzigd groen.
+- Unit (`csv.test.ts`): exact strings of AC-1 to AC-4, including all examples from AC-2 and AC-3; the
+  `TextEncoder` bytes of the output for AC-5.
+- Component (`export-csv-button.test.tsx`, jsdom): `URL.createObjectURL`/`revokeObjectURL` and the anchor click spied on;
+  Blob type and content, `download` name per AC-7 example, anchor gone from the document, revoke after timers, status and
+  alert text, own labels, disabled, Enter/Space and focus retention, assert during render on an empty file name, empty
+  columns or an empty header.
+- E2e (`e2e/csv-export.spec.ts`, real local stack): Playwright download on `/design-system`, name and bytes, export
+  before and after "Meer laden", `scanAxe` at 375 and 1280 px.
+- Catalogue (`csv-export-example.test.tsx`): barrel exports and the example inside `#example-data-table` (AC-11).
+- Process evidence (no AC): format, lint, typecheck, ratchet, `check:catalogus` and the existing tests unchanged and green.
 
-## Open vragen
+## Data changes (with grants)
 
-- **OV-1 ✅ besloten (aanbeveling gevolgd; de eigenaar kan bij de merge anders beslissen)** — Standaardteksten van de knop en meldingen: "CSV exporteren", "CSV-bestand aangemaakt." en
-  "Exporteren is niet gelukt. Probeer het opnieuw." (infinitief volgens de woordenlijst; de browser meldt de download
-  zelf, dus "gedownload" zou niet te controleren zijn).
-- **OV-2 ✅ besloten** — Een cel die met `-` begint, zoals een negatief getal, wordt tekst in Excel: zo laten, zoals de
-  eigenaar vroeg; neutraliseren van formule-injectie weegt zwaarder dan rekenen met negatieve getallen in de export.
-- **OV-3 ✅ besloten (aanbeveling gevolgd; de eigenaar kan bij de merge anders beslissen)** — Gedrag bij nul rijen: knop blijft bruikbaar en levert alleen de koprij; een disabled knop
-  zonder uitleg is onduidelijker, en de ouder kan `disabled` zelf zetten.
-- **OV-4 ✅ besloten** — Alleen meegegeven/geladen rijen, geen fictieve totalen; volledig in de browser, in
-  `src/core/web/ui`, voorbeeld bij de DataTable-voorbeelden (opdracht eigenaar 2026-11-13).
-- **OV-5 ✅ besloten** — Rolverdeling: het neutraliseren van formule-injectie is security, dus risicowerk (R-WORK-04);
-  een aparte tester schrijft de tests vóór de developer. Uitvoering: de developer schreef de eerste tests zelf; een aparte
-  tester toetste ze achteraf aan de spec en voegde `csv-security.test.ts` toe (besluit eigenaar, 2026-11-23).
+n/a — no table or migration; the export runs entirely in the browser (Routes and error codes).
+
+## Open questions
+
+- **OV-1 ✅ decided (recommendation followed; the owner can decide otherwise at the merge)** — Default texts of the button and messages: "CSV exporteren", "CSV-bestand aangemaakt." and
+  "Exporteren is niet gelukt. Probeer het opnieuw." (infinitive per the word list; the browser reports the download
+  itself, so "gedownload" could not be verified).
+- **OV-2 ✅ decided** — A cell that starts with `-`, such as a negative number, becomes text in Excel: leave it so, as the
+  owner asked; neutralizing formula injection weighs more than calculating with negative numbers in the export.
+- **OV-3 ✅ decided (recommendation followed; the owner can decide otherwise at the merge)** — Behaviour at zero rows: the button stays usable and gives only the header row; a disabled button
+  without explanation is less clear, and the parent can set `disabled` itself.
+- **OV-4 ✅ decided** — Only passed/loaded rows, no fictitious totals; entirely in the browser, in
+  `src/core/web/ui`, example with the DataTable examples (owner assignment 2026-11-13).
+- **OV-5 ✅ decided** — Division of roles: neutralizing formula injection is security, so risk work (R-WORK-04);
+  a separate tester writes the tests before the developer. Execution: the developer wrote the first tests themselves; a separate
+  tester checked them afterwards against the spec and added `csv-security.test.ts` (owner decision, 2026-11-23).

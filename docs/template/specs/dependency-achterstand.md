@@ -1,137 +1,149 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: dependency-achterstand
 ---
 
-# Achterstand in dependency-updates
+# Dependency updates falling behind
 
-## Doel
+## Goal
 
-Een update die blijft hangen, valt uiterlijk een week na zijn grens op: een wekelijkse check op `main` wordt rood als een
-Renovate-PR te lang openstaat of rode CI heeft (AC-9), of als Renovate een update niet als PR kan openen of een fout meldt.
+An update that gets stuck is noticed at most a week after its limit: a weekly check on `main` turns red when a
+Renovate PR stays open too long or has red CI (AC-9), or when Renovate cannot open an update as a PR or reports an error.
 
-**Aanleiding.** PR #967 (alle niet-majors van een week) was rood omdat één pakket (lefthook 2.2.2) door pnpm geweigerd werd;
-29 andere updates wachtten mee en niets waarschuwde. Majors waren deels verborgen (`allowedVersions`). Eigenaarbesluit
-2026-11-24: elke update wordt getest en wie achterloopt, merkt dat. Het Renovate-deel (majors als eigen PR met label `major`,
-geen verborgen versies behalve één release die pnpm's `trustPolicy` weigert, zoals lefthook 2.2.2, geen limiet op het
-aantal PR's) staat in `renovate.json` en R-PROV-04 (branch
-`fix/renovate-lockfile-ranges`); deze spec is de bewaking erop en wordt pas na die PR gemerged, want de labels `major` en
-`security` komen daarvandaan.
+**Trigger.** PR #967 (all non-majors of one week) was red because pnpm refused one package (lefthook 2.2.2);
+29 other updates waited along with it and nothing warned. Majors were partly hidden (`allowedVersions`). Owner decision
+2026-11-24: every update is tested and whoever falls behind notices it. The Renovate part (majors as their own PR with label `major`,
+no hidden versions except a release that pnpm's `trustPolicy` refuses, such as lefthook 2.2.2, no limit on the
+number of PRs) is in `renovate.json` and R-PROV-04 (branch
+`fix/renovate-lockfile-ranges`); this spec is the safeguards on top of it and is only merged after that PR, because the labels `major` and
+`security` come from there.
 
-Kritiek werk (`.github/**`, bewaking; R-WORK-05): spec, code en tests in één PR, de eigenaar merget.
+Critical work (`.github/**`, safeguards; R-WORK-05): spec, code and tests in one PR, the owner merges.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Doet | Mag niet |
+| Role | Does | May not |
 |---|---|---|
-| workflow `dependency-achterstand` (wekelijks en handmatig, op `main`) | leest open PR's, issues en de check-runs op de head van een update-PR via de GitHub-API, wordt rood met een lijst | iets schrijven: geen label, comment, issue of status |
-| eigenaar | ziet een rode run in Actions; GitHub mailt hem bij een mislukte run als zijn notificatie-instellingen dat toestaan; merget, repareert of sluit de PR met reden | — |
-| hoofdsessie | draait het script lokaal op verzoek (`node scripts/kit/dependency-achterstand.mjs` met `GITHUB_TOKEN` en `GITHUB_REPOSITORY`) | — |
+| workflow `dependency-achterstand` (weekly and manual, on `main`) | reads open PRs, issues and the check runs on the head of an update PR through the GitHub API, turns red with a list | write anything: no label, comment, issue or status |
+| owner | sees a red run in Actions; GitHub emails them on a failed run if their notification settings allow it; merges, repairs or closes the PR with a reason | — |
+| main session | runs the script locally on request (`node scripts/kit/dependency-achterstand.mjs` with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`) | — |
 
-## Kopieer de vorm van
+## Data changes (with grants)
 
-Geen resource uit `docs/gouden-pad.md`. Railwerk volgt bestaande vormen:
+n/a — no table or migration; the check only reads the GitHub API and writes nothing.
 
-- `scripts/kit/leerpunt-check.mjs` — `api()` met `fetch` naar `api.github.com`, alleen `node:`-imports, `import.meta.main`
-- `.github/workflows/osv.yml` — wekelijkse job met `permissions: read-all`, runner, `timeout-minutes`, checkout zonder
-  credentials, mise voor node
-- `test/rails/leerpunt-workflow.test.ts` — workflowtoetsen op tekst
+## Routes and error codes
 
-## Hergebruik en UX
+n/a — no API route or error code of the app; the exit codes and error messages of the script are in Reuse and UX and Acceptance criteria.
 
-Geen scherm. Uitvoer in de job-log, Nederlands, één regel per bevinding:
+## Integration
 
-- PR: `#<nr> <titel>: <d> dagen open, grens <g> (<soort>)` met soort `niet-major`, `beveiliging` of `major`.
-- Renovate-fout: `Renovate meldt een fout: <issuetitel> (#<nr>)`.
-- Dashboard: `Dependency Dashboard (#<nr>): sectie <kop> (<n> regel(s))`, met de kop zoals in het issue.
-- Rood sluit af met: `Achterstand in dependency-updates: <n> bevinding(en). Merge, repareer of sluit de PR met een reden.`
-- Groen: `Geen achterstand: <n> open update-PR(’s), alle binnen de grens.` (ook bij 0 en 1 letterlijk zo)
-- Fout: `GitHub-API: <pad>: HTTP <status>`, `GitHub-API: <pad>: <foutmelding>` of `<NAAM> ontbreekt`.
+n/a — no external service of the app; a CI workflow reading the GitHub API is template safeguards (sources under Acceptance criteria, permissions under Roles and who sees what).
 
-## Acceptatiecriteria
+## Copy the shape of
 
-Bronnen: `GET repos/<repo>/pulls?state=open&per_page=100&page=<p>` en `GET repos/<repo>/issues?state=open&per_page=100&page=<p>`
-(elementen met een veld `pull_request` overgeslagen), per bron hooguit 10 pagina's; per update-PR ook
-`GET repos/<repo>/commits/<head.sha>/check-runs?per_page=100&page=<p>` (de standaardfilter `latest`: per check alleen de
-laatste run; het veld `check_runs`, hooguit 10 pagina's). Een update-PR is een open PR waarvan de
-head-branch met `renovate/` begint en die uit `GITHUB_REPOSITORY` zelf komt (`head.repo.full_name`). Een Renovate-issue heeft
-auteur `renovate[bot]`. Leeftijd: `floor((nu − created_at) / 86 400 000)` in hele dagen, UTC; melden als leeftijd > grens.
-Grens: 7 met label `security`, anders 60 met label `major`, anders 14. Exitcodes: 0 groen, 1 rood (bevindingen), 2 fout.
+No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
 
-- **dependency-achterstand/AC-1** — Gegeven een update-PR zonder label `security` of `major` van 15 dagen en een tweede van
-  14 dagen, wanneer de check draait, dan meldt hij alleen de eerste als `niet-major` met grens 14 en eindigt hij met
-  exitcode 1. Toets: `test/scripts/dependency-achterstand.test.ts`
-- **dependency-achterstand/AC-2** — Gegeven een update-PR met label `security` van 8 dagen, wanneer de check draait, dan
-  meldt hij hem als `beveiliging` met grens 7; ook als de PR daarnaast label `major` heeft. Toets:
+- `scripts/kit/leerpunt-check.mjs` — `api()` with `fetch` to `api.github.com`, only `node:` imports, `import.meta.main`
+- `.github/workflows/osv.yml` — weekly job with `permissions: read-all`, runner, `timeout-minutes`, checkout without
+  credentials, mise for node
+- `test/rails/leerpunt-workflow.test.ts` — workflow tests on text
+
+## Reuse and UX
+
+No screen. Output in the job log, in Dutch, one line per finding:
+
+- PR: `#<nr> <titel>: <d> dagen open, grens <g> (<soort>)` with kind `niet-major`, `beveiliging` or `major`.
+- Renovate error: `Renovate meldt een fout: <issuetitel> (#<nr>)`.
+- Dashboard: `Dependency Dashboard (#<nr>): sectie <kop> (<n> regel(s))`, with the heading as in the issue.
+- Red ends with: `Achterstand in dependency-updates: <n> bevinding(en). Merge, repareer of sluit de PR met een reden.`
+- Green: `Geen achterstand: <n> open update-PR(’s), alle binnen de grens.` (literally so for 0 and 1 too)
+- Error: `GitHub-API: <pad>: HTTP <status>`, `GitHub-API: <pad>: <foutmelding>` or `<NAAM> ontbreekt`.
+
+## Acceptance criteria
+
+Sources: `GET repos/<repo>/pulls?state=open&per_page=100&page=<p>` and `GET repos/<repo>/issues?state=open&per_page=100&page=<p>`
+(elements with a field `pull_request` skipped), at most 10 pages per source; per update PR also
+`GET repos/<repo>/commits/<head.sha>/check-runs?per_page=100&page=<p>` (the default filter `latest`: per check only the
+last run; the field `check_runs`, at most 10 pages). An update PR is an open PR whose
+head branch starts with `renovate/` and that comes from `GITHUB_REPOSITORY` itself (`head.repo.full_name`). A Renovate issue has
+author `renovate[bot]`. Age: `floor((nu − created_at) / 86 400 000)` in whole days, UTC; report when age > limit.
+Limit: 7 with label `security`, otherwise 60 with label `major`, otherwise 14. Exit codes: 0 green, 1 red (findings), 2 error.
+
+- **dependency-achterstand/AC-1** — Given an update PR without label `security` or `major` of 15 days and a second one of
+  14 days, when the check runs, then it reports only the first as `niet-major` with limit 14 and ends with
+  exit code 1. Test: `test/scripts/dependency-achterstand.test.ts`
+- **dependency-achterstand/AC-2** — Given an update PR with label `security` of 8 days, when the check runs, then it
+  reports it as `beveiliging` with limit 7; also when the PR has label `major` as well. Test:
   `test/scripts/dependency-achterstand.test.ts`
-- **dependency-achterstand/AC-3** — Gegeven een update-PR met label `major` van 61 dagen en een tweede van 60 dagen, wanneer
-  de check draait, dan meldt hij alleen de eerste als `major` met grens 60. Toets:
+- **dependency-achterstand/AC-3** — Given an update PR with label `major` of 61 days and a second one of 60 days, when
+  the check runs, then it reports only the first as `major` with limit 60. Test:
   `test/scripts/dependency-achterstand.test.ts`
-- **dependency-achterstand/AC-4** — Gegeven een open Renovate-issue met een titel die met `Action Required` begint, wanneer de
-  check draait, dan meldt hij een Renovate-fout en eindigt met exitcode 1; hetzelfde issue van een andere auteur telt niet.
-  Toets: `test/scripts/dependency-achterstand.test.ts`
-- **dependency-achterstand/AC-5** — Gegeven het Renovate-issue `Dependency Dashboard` met een kop `## Errored`,
-  `## Rate-Limited`, `## Pending Approval` of `## Repository Problems` (hoofdletters vrij), wanneer de check draait, dan meldt
-  hij per kop een bevinding met het aantal lijstregels (beginnend met `-`, ook `- [ ]` en `- WARN: …`) eronder; koppen als `## Awaiting Schedule`, `## Open` en
-  `## PR Edited (Blocked)` tellen niet. Toets: `test/scripts/dependency-achterstand.test.ts`
-- **dependency-achterstand/AC-6** — Gegeven alleen update-PR's binnen hun grens, PR's van een andere branch of uit een fork
-  met head-branch `renovate/x` (ongeacht leeftijd) en geen Renovate-bevinding, wanneer de check draait, dan eindigt hij met
-  exitcode 0 en de groene regel met het aantal update-PR's. Toets: `test/scripts/dependency-achterstand.test.ts`
-- **dependency-achterstand/AC-7** — Gegeven een antwoord dat niet 2xx is, een `fetch` die gooit, een antwoord dat geen
-  geldige JSON-lijst is, een ontbrekende `GITHUB_TOKEN` of `GITHUB_REPOSITORY`, of een tiende pagina met precies 100
-  elementen (meer dan 10 pagina's, zoals `alleComments` in `scripts/kit/leerpunt-check.mjs`), wanneer de check
-  draait, dan eindigt hij met exitcode 2 en de foutregel; hij wordt nooit groen zonder gelezen data. Toets:
+- **dependency-achterstand/AC-4** — Given an open Renovate issue with a title that starts with `Action Required`, when the
+  check runs, then it reports a Renovate error and ends with exit code 1; the same issue from another author does not count.
+  Test: `test/scripts/dependency-achterstand.test.ts`
+- **dependency-achterstand/AC-5** — Given the Renovate issue `Dependency Dashboard` with a heading `## Errored`,
+  `## Rate-Limited`, `## Pending Approval` or `## Repository Problems` (case-insensitive), when the check runs, then it reports
+  one finding per heading with the number of list lines (starting with `-`, also `- [ ]` and `- WARN: …`) below it; headings such as `## Awaiting Schedule`, `## Open` and
+  `## PR Edited (Blocked)` do not count. Test: `test/scripts/dependency-achterstand.test.ts`
+- **dependency-achterstand/AC-6** — Given only update PRs within their limit, PRs from another branch or from a fork
+  with head branch `renovate/x` (regardless of age) and no Renovate finding, when the check runs, then it ends with
+  exit code 0 and the green line with the number of update PRs. Test: `test/scripts/dependency-achterstand.test.ts`
+- **dependency-achterstand/AC-7** — Given a response that is not 2xx, a `fetch` that throws, a response that is not a
+  valid JSON list, a missing `GITHUB_TOKEN` or `GITHUB_REPOSITORY`, or a tenth page with exactly 100
+  elements (more than 10 pages, like `alleComments` in `scripts/kit/leerpunt-check.mjs`), when the check
+  runs, then it ends with exit code 2 and the error line; it never turns green without data it has read. Test:
   `test/scripts/dependency-achterstand.test.ts`
-- **dependency-achterstand/AC-8** — De workflow draait alleen op `schedule` (dinsdag 06:23 UTC, na de Renovate-run van
-  maandagochtend) en `workflow_dispatch`, niet op PR of push; heeft `permissions: read-all` en geen rechten per job; checkout
-  met `persist-credentials: false`; het token staat expliciet alleen in de stap die het script draait; het script doet alleen `GET`. Toets:
+- **dependency-achterstand/AC-8** — The workflow runs only on `schedule` (Tuesday 06:23 UTC, after the Renovate run of
+  Monday morning) and `workflow_dispatch`, not on PR or push; has `permissions: read-all` and no permissions per job; checkout
+  with `persist-credentials: false`; the token is explicitly only in the step that runs the script; the script does only `GET`. Test:
   `test/rails/dependency-achterstand-workflow.test.ts`
-- **dependency-achterstand/AC-9** — Gegeven een update-PR (binnen of buiten zijn grens) met op de head-commit een
-  check-run met `conclusion` `failure`, `timed_out`, `cancelled` of `action_required`, wanneer de check draait, dan meldt
-  hij `#<nr> <titel>: CI rood (<checknaam>)` met de alfabetisch eerste rode check, naast een eventuele leeftijdsmelding
-  (dus twee regels voor een PR die te oud én rood is), en eindigt hij met exitcode 1; een PR met alleen geslaagde,
-  overgeslagen, neutrale of lopende checks geeft geen CI-melding; een niet-2xx antwoord op de check-runs is exitcode 2
-  (AC-7). Toegevoegd door spec `toolchain-bewaking` (eigenaarbesluit 2026-11-25). Toets:
+- **dependency-achterstand/AC-9** — Given an update PR (within or beyond its limit) with, on the head commit, a
+  check run with `conclusion` `failure`, `timed_out`, `cancelled` or `action_required`, when the check runs, then it
+  reports `#<nr> <titel>: CI rood (<checknaam>)` with the alphabetically first red check, next to any age report
+  (so two lines for a PR that is too old and red), and ends with exit code 1; a PR with only successful,
+  skipped, neutral or running checks gives no CI report; a non-2xx response on the check runs is exit code 2
+  (AC-7). Added by spec `toolchain-bewaking` (owner decision 2026-11-25). Test:
   `test/scripts/dependency-achterstand.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| PR met label `security` en `major` | grens 7 (beveiliging gaat voor) | — |
-| Renovate-PR die de eigenaar handmatig bewerkte | telt als update-PR op leeftijd | — |
-| Bewust overgeslagen versie | de eigenaar sluit de PR met reden; gesloten PR's tellen niet | — |
-| Repo zonder Renovate | groen, 0 update-PR's | — |
-| Update-PR met rode CI | gemeld als `CI rood`, ook binnen de grens (AC-9; was: alleen op leeftijd) | — |
+| PR with label `security` and `major` | limit 7 (security takes precedence) | — |
+| Renovate PR that the owner edited by hand | counts as an update PR by age | — |
+| Deliberately skipped version | the owner closes the PR with a reason; closed PRs do not count | — |
+| Repo without Renovate | green, 0 update PRs | — |
+| Update PR with red CI | reported as `CI rood`, also within the limit (AC-9; was: only by age) | — |
 
-## Raakt ook
+## Also affects
 
-- `renovate.json` (andere PR): `prConcurrentLimit: 0` en `prHourlyLimit: 0`, zodat majors die openstaan nooit een andere
-  update tegenhouden; AC-5 is het vangnet.
-- `docs/framework.md` R-SEC-06: de wekelijkse achterstandscheck naast CodeQL en osv-scanner.
-- Geen vereiste check (R-CI-01): draait niet op PR's. `test/scripts/github-ruleset.test.ts` (`NIET_VERPLICHT`) krijgt de
-  job `dependency-achterstand`, met reden in de PR (R-TEST-02).
+- `renovate.json` (other PR): `prConcurrentLimit: 0` and `prHourlyLimit: 0`, so that open majors never hold back another
+  update; AC-5 is the safety net.
+- `docs/framework.md` R-SEC-06: the weekly backlog check next to CodeQL and osv-scanner.
+- No required check (R-CI-01): does not run on PRs. `test/scripts/github-ruleset.test.ts` (`NIET_VERPLICHT`) gets the
+  job `dependency-achterstand`, with the reason in the PR (R-TEST-02).
 
-## Buiten scope
+## Out of scope
 
-- Zelf een issue of label schrijven (vraagt schrijfrechten).
-- Leeftijd van een release meten tegenover de registry (Renovate doet dat met `minimumReleaseAge`).
-- pnpm 12 (#970): eigen besluit.
-- De runnertekst `ubuntu-24.04` in R-CI-01 tegenover `ubuntu-26.04` in de workflows (#969): apart.
+- Writing an issue or label itself (requires write permissions).
+- Measuring the age of a release against the registry (Renovate does that with `minimumReleaseAge`).
+- pnpm 12 (#970): its own decision.
+- The runner text `ubuntu-24.04` in R-CI-01 versus `ubuntu-26.04` in the workflows (#969): separate.
 
-## Testplan
+## Test plan
 
-- Unit: de beoordeling is een pure functie over PR's, issues en `nu`; de API-laag krijgt een nep-`fetch`.
-- Rails: workflowtekst zoals `test/rails/leerpunt-workflow.test.ts`.
-- Na de merge: de eigenaar start de workflow eenmaal met `workflow_dispatch`, ziet de uitslag en controleert of GitHub hem bij
-  een rode run mailt (Settings → Notifications → Actions). GitHub schakelt geplande workflows in een publieke repo uit na 60
-  dagen zonder activiteit in de repo; bij deze repo niet aan de orde.
+- Unit: the assessment is a pure function over PRs, issues and `nu`; the API layer gets a fake `fetch`.
+- Rails: workflow text like `test/rails/leerpunt-workflow.test.ts`.
+- After the merge: the owner starts the workflow once with `workflow_dispatch`, sees the result and checks whether GitHub emails them on
+  a red run (Settings → Notifications → Actions). GitHub disables scheduled workflows in a public repo after 60
+  days without activity in the repo; not an issue for this repo.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Signaal via een rode geplande run in plaats van een issue: alleen-lezen past bij R-SEC-06
-  (`permissions: read-all`); eigenaar koos 2026-11-24 voor de wekelijkse check.
-- **OV-2 ✅ besloten** — Grenzen 14 / 7 / 60 dagen: voorstel aan de eigenaar 2026-11-24, akkoord ("werk uit").
-- **OV-3 ✅ besloten** — Updates die Renovate niet als PR opent (limiet, wachten op goedkeuring): limieten uit in
-  `renovate.json` en de dashboardkoppen als vangnet (spec-review B1), binnen het eigenaarbesluit "niets mag ongemerkt
+- **OV-1 ✅ decided** — Signal through a red scheduled run instead of an issue: read-only fits R-SEC-06
+  (`permissions: read-all`); the owner chose the weekly check on 2026-11-24.
+- **OV-2 ✅ decided** — Limits 14 / 7 / 60 days: proposed to the owner 2026-11-24, approval ("werk uit").
+- **OV-3 ✅ decided** — Updates that Renovate does not open as a PR (limit, waiting for approval): limits off in
+  `renovate.json` and the dashboard headings as a safety net (spec review B1), within the owner decision "niets mag ongemerkt
   blijven hangen".

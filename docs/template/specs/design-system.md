@@ -1,173 +1,189 @@
 ---
-status: goedgekeurd # gebouwd in PR #51
+status: approved # gebouwd in PR #51
 namespace: design-system
 ---
 
-# Design system: de componentcatalogus als beveiligde pagina in de app
+# Design system: the component catalogue as a protected page in the app
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Do not omit a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-De componentcatalogus `/design-system` (nu alleen in dev) wordt een echte pagina in de app: ook in de productiebundel, binnen de
-AppShell, achter `guard('design-system:read')` (alleen admin), zonder axe-fouten en binnen het bundelbudget. Architectuurbesluit:
+The component catalogue `/design-system` (now only in dev) becomes a real page in the app: also in the production bundle, inside the
+AppShell, behind `guard('design-system:read')` (admin only), without axe errors and within the bundle budget. Architecture decision:
 ADR 0015 (`voorgesteld`).
 
-## Huidige stand (feiten, 2026-10-10)
+## Current state (facts, 2026-10-10)
 
-- Route `src/web/routes/design-system.tsx`: buiten de layout `_app`, zonder guard; `beforeLoad` gooit `notFound()` buiten dev; de pagina
-  komt lazy uit `src/web/dev/design-system-page.tsx`.
-- `devOnlyModules()` in `vite.config.ts` maakt bij `build` van elke module uit `src/web/dev/` een lege module. Zolang de pagina daar
-  staat, bestaat zij niet in productie, wat er ook aan de route verandert.
-- Het admin-dashboard toont lokaal de link "Design system" via `src/web/dev/dashboard-links.tsx` (PR #39; spec accountbeheer, rij Dashboard).
-- `check:catalogus` (`scripts/kit/catalogus.mjs`) leest de catalogus uit het vaste pad `src/web/dev/design-system-page.tsx`.
-- De catalogus toont een volledige demo-`AppShell` (eigen `<main>`, `<aside>`, `<header>`, navigatie "Hoofdmenu", knoppen "Menu openen" en
-  "Profielmenu …"). Dat gaat nu goed omdat de pagina zelf niet in een AppShell staat.
-- Framework §3 (uitzondering op de `can()`-guard), §6 ("`/design-system` en `/design` bestaan alleen in dev-builds") en §7 ("alleen in dev")
-  leggen de dev-only-regel vast; roadmap stuk 3c ook.
-- Bundelbudget: `test/ui/bundle-budget.test.ts` (JS totaal 260 kB, grootste chunk 115 kB, CSS 15 kB gzip; bij invoering 209,8 / 91,7 / 5,1 kB).
-  Die test draait in het Vitest-project `unit`, dus in `test:unit` en daarmee in `gate:fast` (roadmap stuk 4, #38), niet in `gate:slow`.
-- Dev-only-bewijs: `test/ui/bundle.test.ts`, test "bevat de catalogus en de rolwisselaar uit src/web/dev niet (spec accounts/AC-8)".
+- Route `src/web/routes/design-system.tsx`: outside the layout `_app`, without a guard; `beforeLoad` throws `notFound()` outside dev; the page
+  comes lazily from `src/web/dev/design-system-page.tsx`.
+- `devOnlyModules()` in `vite.config.ts` turns every module from `src/web/dev/` into an empty module on `build`. As long as the page lives
+  there, it does not exist in production, whatever changes in the route.
+- The admin dashboard shows the link "Design system" locally through `src/web/dev/dashboard-links.tsx` (PR #39; spec accountbeheer, row Dashboard).
+- `check:catalogus` (`scripts/kit/catalogus.mjs`) reads the catalogue from the fixed path `src/web/dev/design-system-page.tsx`.
+- The catalogue shows a full demo `AppShell` (own `<main>`, `<aside>`, `<header>`, navigation "Hoofdmenu", buttons "Menu openen" and
+  "Profielmenu …"). That works now because the page itself is not inside an AppShell.
+- Framework §3 (exception to the `can()` guard), §6 ("`/design-system` en `/design` bestaan alleen in dev-builds") and §7 ("alleen in dev")
+  lay down the dev-only rule; so does roadmap phase 1, part 3c.
+- Bundle budget: `test/ui/bundle-budget.test.ts` (JS total 260 kB, largest chunk 115 kB, CSS 15 kB gzip; at introduction 209,8 / 91,7 / 5,1 kB).
+  That test runs in the Vitest project `unit`, so in `test:unit` and with it in `gate:fast` (roadmap phase 1, part 4, #38), not in `gate:slow`.
+- Dev-only evidence: `test/ui/bundle.test.ts`, test "bevat de catalogus en de rolwisselaar uit src/web/dev niet (spec accounts/AC-8)".
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | `/design-system` | Link "Design system" op het dashboard |
+| Role | `/design-system` | Link "Design system" on the dashboard |
 |---|---|---|
-| anoniem | naar `/login` (guard) | — (geen dashboard) |
-| `user` | "Je hebt geen toegang tot deze pagina." | — (geen dashboard) |
-| `admin` zonder MFA-sessie | naar inloggen (`MFA_REQUIRED`), zoals `/admin` | — |
-| `admin` met MFA | de catalogus, binnen de AppShell | zichtbaar (`can(actor, 'design-system:read')`) |
+| anonymous | to `/login` (guard) | — (no dashboard) |
+| `user` | "Je hebt geen toegang tot deze pagina." | — (no dashboard) |
+| `admin` without an MFA session | to sign-in (`MFA_REQUIRED`), like `/admin` | — |
+| `admin` with MFA | the catalogue, inside the AppShell | visible (`can(actor, 'design-system:read')`) |
 
-- Nieuwe permissie `design-system:read` met rollen `['admin']`; core eist MFA voor elke admin-permissie.
-- De guard verbergt de pagina; hij beschermt geen geheim. De catalogus komt in de statische productiebundel en die kan iedereen
-  downloaden. De pagina toont daarom alleen voorbeelddata, nooit echte data of API-aanroepen (AC-10).
-- De dev-rolwisselaar blijft alleen lokaal (ADR 0014); deze spec raakt hem niet.
+- New permission `design-system:read` with roles `['admin']`; core requires MFA for every admin permission.
+- The guard hides the page; it protects no secret. The catalogue goes into the static production bundle and anyone can
+  download that. The page therefore shows only example data, never real data or API calls (AC-10).
+- The dev role switcher stays local only (ADR 0014); this spec does not touch it.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen migratie, tabel, policy of grant; de pagina toont geen data en roept geen API aan.
+n/a — no migration, table, policy or grant; the page shows no data and calls no API.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| — (schermroute, geen API) | `/design-system` (kindroute van `_app`: `src/web/routes/_app/design-system.tsx`) | `design-system:read` | geen API-route; de guard toont bij `FORBIDDEN` "Je hebt geen toegang tot deze pagina." en stuurt bij `UNAUTHENTICATED`/`MFA_REQUIRED` naar `/login` |
+| — (screen route, no API) | `/design-system` (child route of `_app`: `src/web/routes/_app/design-system.tsx`) | `design-system:read` | no API route; on `FORBIDDEN` the guard shows "Je hebt geen toegang tot deze pagina." and on `UNAUTHENTICATED`/`MFA_REQUIRED` sends to `/login` |
 
-- Geen nieuwe API-route en geen nieuwe foutcode. De permissie komt in `src/shared/permissions.ts` (beschermd pad) en daarmee in de
-  tabeltest per verboden rol (`src/shared/permissions.test.ts`).
+- No new API route and no new error code. The permission goes into `src/shared/permissions.ts` (protected path) and with it into the
+  table test per forbidden role (`src/shared/permissions.test.ts`).
 
-## Hergebruik en UX
+## Integration
 
-- **Bestaande componenten** (uit `node scripts/kit/feiten.mjs`): de catalogus toont Button, Card*, CenteredCard, Dialog, DropdownMenu,
-  Field, Form, FormField, Input, Notice, PageHeader, QrCode, Select, Table* en ThemeToggle. `AppShell` toont hij niet meer los: de pagina
-  staat zelf in de echte AppShell (uitzondering in `scripts/kit/catalogus.mjs`). De pagina gebruikt `PageHeader` voor de titel (in plaats
-  van de eigen `<h1>` met `ThemeToggle`: de themaschakelaar staat al in de topbalk) en op het dashboard `Button asChild` met `Link`, zoals
-  "Accounts". Geen sidebar-item en geen nieuw component.
-- **Staten per scherm:** laden: de lazy chunk laadt (router-pending, zoals de andere lazy routes); leeg, bezig, gelukt, verouderd:
-  n.v.t. (geen data); fout: de ErrorBoundary van de route (`RouteError`), en "Je hebt geen toegang tot deze pagina." bij `FORBIDDEN`.
-  De voorbeelden in de catalogus (formulier, dialoog) houden hun eigen demo-staten.
-- **Alle zichtbare tekst letterlijk:**
+n/a — no external service; the page shows only local example data and calls no API (AC-10).
 
-| Plek | Tekst |
+## Copy the shape of
+
+n/a — no new path from `docs/gouden-pad.md`; the existing catalogue moves, see Current state, Decisions (OV-2, OV-8) and Also affects.
+
+## Reuse and UX
+
+- **Existing components** (from `node scripts/kit/feiten.mjs`): the catalogue shows Button, Card*, CenteredCard, Dialog, DropdownMenu,
+  Field, Form, FormField, Input, Notice, PageHeader, QrCode, Select, Table* and ThemeToggle. It no longer shows `AppShell` separately: the page
+  itself is inside the real AppShell (exception in `scripts/kit/catalogus.mjs`). The page uses `PageHeader` for the title (instead
+  of its own `<h1>` with `ThemeToggle`: the theme switch is already in the top bar) and on the dashboard `Button asChild` with `Link`, like
+  "Accounts". No sidebar item and no new component.
+- **States per screen:** loading: the lazy chunk loads (router pending, like the other lazy routes); empty, busy, succeeded, stale:
+  n/a (no data); error: the ErrorBoundary of the route (`RouteError`), and "Je hebt geen toegang tot deze pagina." on `FORBIDDEN`.
+  The examples in the catalogue (form, dialog) keep their own demo states.
+- **All visible text verbatim:**
+
+| Place | Text |
 |---|---|
-| Pagina | titel "Design system" (bestaand), uit `src/web/copy/ui.ts` |
-| Dashboard | link "Design system" (bestaand), uit `src/web/copy/ui.ts`; zichtbaar voor wie `design-system:read` heeft in plaats van "alleen lokaal" |
-| Sectietitels en voorbeelden | ongewijzigd ten opzichte van `src/web/dev/design-system-page.tsx`, bij de catalogus (voorbeelden, geen app-teksten); de sectie "AppShell" vervalt |
-| Sectie Button | de variantnamen (`default`, `outline`, …) blijven als code-namen zichtbaar (besluit eigenaar) |
+| Page | title "Design system" (existing), from `src/web/copy/ui.ts` |
+| Dashboard | link "Design system" (existing), from `src/web/copy/ui.ts`; visible to whoever has `design-system:read` instead of "alleen lokaal" |
+| Section titles and examples | unchanged compared to `src/web/dev/design-system-page.tsx`, with the catalogue (examples, no app texts); the section "AppShell" is dropped |
+| Section Button | the variant names (`default`, `outline`, …) stay visible as code names (owner decision) |
 
-  Een nieuwe zichtbare tekst die de developer nodig blijkt te hebben, staat hier niet en vraagt eerst akkoord van de eigenaar.
-- **Focusvolgorde en toetsenbord:** zoals elke pagina binnen de AppShell: menuknop (smal), topbalk, inhoud. Binnen de inhoud de
-  secties van boven naar beneden; dialoog en menu: Esc sluit en de focus gaat terug naar de knop (bestaande e2e-afspraken).
-  Er is precies één `main`, één navigatie "Hoofdmenu" en één profielknop (naam begint met "Profielmenu", spec accountbeheer) op de pagina.
+  A new visible text that the developer turns out to need is not here and first requires the owner's approval.
+- **Focus order and keyboard:** like every page inside the AppShell: menu button (narrow), top bar, content. Within the content the
+  sections from top to bottom; dialog and menu: Esc closes and focus returns to the button (existing e2e conventions).
+  There is exactly one `main`, one navigation "Hoofdmenu" and one profile button (name starts with "Profielmenu", spec accountbeheer) on the page.
 
-## Besluiten
+## Decisions
 
-Besluiten van de eigenaar (2026-10-10, doorgegeven via de coördinator): bij elke vraag de aanbeveling van de architect.
+Decisions of the owner (2026-10-10, passed on by the coordinator): for every question the architect's recommendation.
 
-| Vraag | Besluit | Verworpen |
+| Question | Decision | Rejected |
 |---|---|---|
-| OV-1 Rol | Nieuwe permissie `design-system:read`, rollen `['admin']`; één regel erbij in de tabeltest `src/shared/permissions.test.ts` | ook `user`; bestaande `accounts:read` of `app.use` |
-| OV-2 Pad | `/design-system`, kindroute van `_app` | `/admin/design-system` (raakt verwijzingen in `scripts/`, `.claude/`, framework) |
-| OV-3 Menu-item | Geen sidebar-item; de bestaande dashboardlink krijgt de voorwaarde `can(actor, 'design-system:read')` in plaats van `isDev` | sidebar-item; geen link |
-| OV-4 Teksten | Paginatitel en dashboardlink in `src/web/copy/ui.ts`; voorbeeldteksten bij de catalogus; Engelse variantnamen blijven als code-namen | alles in copy; alles bij de catalogus |
-| OV-5 Geneste AppShell | De demo-AppShell vervalt; `AppShell` krijgt een uitzondering met reden in `scripts/kit/catalogus.mjs` ("de catalogus staat zelf in de AppShell") | `preview`-variant in core; iframe (CSP `frame-ancestors 'none'`); route buiten `_app` |
-| OV-6 Bundelbudget | Lazy chunk; budget blijft 260 / 115 / 15 kB; nieuwe test: de catalogus zit niet in de entry-chunk. Overschrijdt de meting het budget, dan stopt de developer en vraagt de eigenaar | budget verhogen; lazy chunks buiten het totaal |
-| OV-7 Bundeltest | `test/ui/bundle.test.ts`: de asserties op 'Design system' en 'Dialoog openen' eruit, testnaam "bevat de rolwisselaar uit src/web/dev niet (spec accounts/AC-8)" | de test geheel vervangen |
-| OV-8 Plek | `src/web/features/design-system/`, eigen klassen vervangen door `PageHeader` en bestaande componenten; lukt dat niet, dan stopt de developer en stelt een variant voor | `src/web/ui/design-system/` |
-| OV-9 ADR | ADR 0015, status bij het besluit `voorgesteld`, inmiddels `geaccepteerd` | alleen de spec |
+| OV-1 Role | New permission `design-system:read`, roles `['admin']`; one line added to the table test `src/shared/permissions.test.ts` | also `user`; existing `accounts:read` or `app.use` |
+| OV-2 Path | `/design-system`, child route of `_app` | `/admin/design-system` (touches references in `scripts/`, `.claude/`, framework) |
+| OV-3 Menu item | No sidebar item; the existing dashboard link gets the condition `can(actor, 'design-system:read')` instead of `isDev` | sidebar item; no link |
+| OV-4 Texts | Page title and dashboard link in `src/web/copy/ui.ts`; example texts with the catalogue; English variant names stay as code names | everything in copy; everything with the catalogue |
+| OV-5 Nested AppShell | The demo AppShell is dropped; `AppShell` gets an exception with a reason in `scripts/kit/catalogus.mjs` ("de catalogus staat zelf in de AppShell") | `preview` variant in core; iframe (CSP `frame-ancestors 'none'`); route outside `_app` |
+| OV-6 Bundle budget | Lazy chunk; budget stays 260 / 115 / 15 kB; new test: the catalogue is not in the entry chunk. If the measurement exceeds the budget, the developer stops and asks the owner | raise the budget; lazy chunks outside the total |
+| OV-7 Bundle test | `test/ui/bundle.test.ts`: the assertions on 'Design system' and 'Dialoog openen' removed, test name "bevat de rolwisselaar uit src/web/dev niet (spec accounts/AC-8)" | replace the test entirely |
+| OV-8 Place | `src/web/features/design-system/`, own classes replaced by `PageHeader` and existing components; if that fails, the developer stops and proposes a variant | `src/web/ui/design-system/` |
+| OV-9 ADR | ADR 0015, status at the decision `voorgesteld`, since then `geaccepteerd` | only the spec |
 
-**Gewijzigde bestaande tests** (elk met reden in de PR, label `gate-wijziging`, akkoord van de eigenaar):
-- `test/ui/bundle.test.ts` — reden: "spec design-system: de catalogus hoort nu in de productiebundel; het dev-only-bewijs blijft voor de rolwisselaar".
-- `e2e/design-system.spec.ts` — logt eerst in als admin met MFA; de test "profielmenu … toont de initialen AV" verandert, want de demo-shell met "Anna de Vries" vervalt.
-- `e2e/accounts.spec.ts`, test "themaschakelaar in de topbalk … lokaal een link naar het design system" — "lokaal" vervalt in naam en gedrag.
-- `src/web/dev/design-system-page.test.tsx` — verhuist naar `src/web/features/design-system/`; inhoud gelijk.
-- `src/shared/permissions.test.ts` — één regel `'design-system:read': ['admin']` in `expected`.
-- `test/rails/catalogus.test.ts` — alleen als die het pad van de catalogus of de uitzonderingenlijst vastlegt.
+**Changed existing tests** (each with a reason in the PR, label `gate-wijziging`, owner approval):
+- `test/ui/bundle.test.ts` — reason: "spec design-system: de catalogus hoort nu in de productiebundel; het dev-only-bewijs blijft voor de rolwisselaar".
+- `e2e/design-system.spec.ts` — signs in as admin with MFA first; the test "profielmenu … toont de initialen AV" changes, because the demo shell with "Anna de Vries" is dropped.
+- `e2e/accounts.spec.ts`, test "themaschakelaar in de topbalk … lokaal een link naar het design system" — "lokaal" is dropped in name and behaviour.
+- `src/web/dev/design-system-page.test.tsx` — moves to `src/web/features/design-system/`; content the same.
+- `src/shared/permissions.test.ts` — one line `'design-system:read': ['admin']` in `expected`.
+- `test/rails/catalogus.test.ts` — only if it pins the path of the catalogue or the exception list.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Aanvulling eigenaar 2026-10-13 (ADR 0028): de uitzonderingen uit OV-5 en de oorspronkelijke
-AC-9 vervallen. Broninventarisatie, hergebruik via de barrel en bereikbare voorbeelden gelden voor de hele UI-kit. Dezelfde bronindex
-staat zoekbaar op de pagina (zoekparameter `q`) en in de agentfeiten; `AsyncView` gebruikt uitsluitend lokale voorbeelddata. De
-schermvoorbeelden gebruiken `preview` om geen extra landmarks of documenttitels te maken. Guard, permissie, lazy chunk en bundelbudget blijven gelijk.
+Addition by the owner 2026-10-13 (ADR 0028): the exceptions from OV-5 and the original
+AC-9 are dropped. Source inventory, reuse through the barrel and reachable examples apply to the whole UI kit. The same source index
+is searchable on the page (search parameter `q`) and in the agent facts; `AsyncView` uses exclusively local example data. The
+screen examples use `preview` so as not to create extra landmarks or document titles. Guard, permission, lazy chunk and bundle budget stay the same.
 
-- **design-system/AC-1** — Gegeven een anonieme bezoeker, wanneer hij `/design-system` opent, dan komt hij op `/login` (met `redirect` naar `/design-system`).
-- **design-system/AC-2** — Gegeven een `user`, wanneer hij `/design-system` opent, dan ziet hij "Je hebt geen toegang tot deze pagina.".
-- **design-system/AC-3** — Gegeven een admin met MFA, wanneer hij `/design-system` opent, dan ziet hij de kop "Design system" binnen de AppShell
-  van de app; de route bestaat ook in een productiebuild (bewijs: AC-6).
-- **design-system/AC-4** — Gegeven een admin zonder MFA-sessie, wanneer hij `/design-system` opent, dan wordt hij naar inloggen gestuurd
-  (`MFA_REQUIRED`), zoals bij `/admin`.
-- **design-system/AC-5** — Gegeven een admin met MFA op `/design-system`, wanneer de pagina op 375 en 1280 px, licht en donker, wordt gescand,
-  dan geeft `scanAxe` geen fouten, is er geen CSP-schending en geen horizontaal scrollen, en heeft de pagina precies één `main`, één
-  navigatie "Hoofdmenu" en één profielknop (naam begint met "Profielmenu"). Toets: `e2e/design-system.spec.ts`
-- **design-system/AC-6** — Gegeven de productiebundel, dan staat "Dialoog openen" in een andere chunk dan de entry-chunk, en bevat de bundel
-  "Lokaal inloggen als" en "Rol wisselen (alleen lokaal)" niet (accounts/AC-8 blijft).
-- **design-system/AC-7** — Gegeven de productiebundel, dan blijft `test/ui/bundle-budget.test.ts` ongewijzigd groen (260 / 115 / 15 kB gzip).
-- **design-system/AC-8** — Gegeven een admin met MFA op het dashboard, wanneer hij op "Design system" klikt, dan opent `/design-system`;
-  gegeven een actor zonder `design-system:read`, dan rendert het dashboard de link niet (`can()`), en er is geen sidebar-item "Design system".
-- **design-system/AC-9** — Gegeven `pnpm check:catalogus`, dan ontdekt hij alle componenten in beide UI-mappen, eist publieke barrel-exports
-  en bereikbare voorbeelden met eindige stringvarianten op `src/web/features/design-system/`, zonder uitzonderingen. De bestaande AppShell
-  en providers tellen via hun renderpad; een titel, import of ongebruikt voorbeeld telt niet.
-- **design-system/AC-10** — Gegeven `/design-system` geopend door een admin met MFA, dan doet de pagina geen enkele aanroep naar `/api/`
-  buiten wat de AppShell zelf al doet (`/api/me`).
+- **design-system/AC-1** — Given an anonymous visitor, when they open `/design-system`, then they land on `/login` (with `redirect` to `/design-system`).
+  Test: `e2e/design-system.spec.ts`
+- **design-system/AC-2** — Given a `user`, when they open `/design-system`, then they see "Je hebt geen toegang tot deze pagina.".
+  Test: `e2e/design-system.spec.ts`
+- **design-system/AC-3** — Given an admin with MFA, when they open `/design-system`, then they see the heading "Design system" inside the AppShell
+  of the app; the route also exists in a production build (evidence: AC-6). Test: `e2e/design-system.spec.ts`
+- **design-system/AC-4** — Given an admin without an MFA session, when they open `/design-system`, then they are sent to sign-in
+  (`MFA_REQUIRED`), as with `/admin`. Test: `src/web/routes.test.tsx`
+- **design-system/AC-5** — Given an admin with MFA on `/design-system`, when the page is scanned at 375 and 1280 px, light and dark,
+  then `scanAxe` gives no errors, there is no CSP violation and no horizontal scrolling, and the page has exactly one `main`, one
+  navigation "Hoofdmenu" and one profile button (name starts with "Profielmenu"). Test: `e2e/design-system.spec.ts`
+- **design-system/AC-6** — Given the production bundle, then "Dialoog openen" is in a chunk other than the entry chunk, and the bundle does not contain
+  "Lokaal inloggen als" and "Rol wisselen (alleen lokaal)" (accounts/AC-8 stays). Test: `test/ui/bundle.test.ts`
+- **design-system/AC-7** — Given the production bundle, then `test/ui/bundle-budget.test.ts` stays green unchanged (260 / 115 / 15 kB gzip).
+  Test: `test/ui/bundle-budget.test.ts`
+- **design-system/AC-8** — Given an admin with MFA on the dashboard, when they click "Design system", then `/design-system` opens;
+  given an actor without `design-system:read`, then the dashboard does not render the link (`can()`), and there is no sidebar item "Design system".
+  Test: `src/web/routes.test.tsx`
+- **design-system/AC-9** — Given `pnpm check:catalogus`, then it discovers all components in both UI folders, requires public barrel exports
+  and reachable examples with finite string variants on `src/web/features/design-system/`, without exceptions. The existing AppShell
+  and providers count through their render path; a title, import or unused example does not count. Test: `test/rails/catalogus.test.ts`
+- **design-system/AC-10** — Given `/design-system` opened by an admin with MFA, then the page makes no call at all to `/api/`
+  beyond what the AppShell itself already does (`/api/me`). Test: `e2e/design-system.spec.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Sessie verloopt terwijl de catalogus open is | Pas bij de volgende navigatie of guard naar `/login` met "Je sessie is verlopen. Log opnieuw in."; de pagina zelf vraagt niets op | `UNAUTHENTICATED` |
-| Lazy chunk kan niet laden (netwerk, nieuwe deploy) | ErrorBoundary van de route (`RouteError`) | — |
-| Iemand opent de JS-chunk van de catalogus direct zonder in te loggen | Kan; statische bundel. Daarom alleen voorbeelddata (AC-10, ADR 0015) | — |
-| Een component of variant komt erbij | `check:catalogus` faalt tot hij in de catalogus staat (ongewijzigd) | — |
-| Voorbeeldformulier versturen | Doet niets buiten de pagina (`Promise.resolve()`), geen API | — |
-| Admin wordt gedegradeerd terwijl de pagina open is | Pas bij de volgende guard (navigatie) "Je hebt geen toegang tot deze pagina." | `FORBIDDEN` |
+| Session expires while the catalogue is open | Only at the next navigation or guard to `/login` with "Je sessie is verlopen. Log opnieuw in."; the page itself requests nothing | `UNAUTHENTICATED` |
+| Lazy chunk cannot load (network, new deploy) | ErrorBoundary of the route (`RouteError`) | — |
+| Someone opens the JS chunk of the catalogue directly without signing in | Possible; static bundle. Hence only example data (AC-10, ADR 0015) | — |
+| A component or variant is added | `check:catalogus` fails until it is in the catalogue (unchanged) | — |
+| Submitting the example form | Does nothing outside the page (`Promise.resolve()`), no API | — |
+| Admin is demoted while the page is open | Only at the next guard (navigation) "Je hebt geen toegang tot deze pagina." | `FORBIDDEN` |
 
-## Raakt ook
+## Also affects
 
-- `vite.config.ts` (`devOnlyModules`: "catalogus" uit het commentaar; de plugin blijft voor de rolwisselaar); `src/web/routes/design-system.tsx`
-  wordt `src/web/routes/_app/design-system.tsx` met guard; `src/web/routeTree.gen.ts` (gegenereerd); `src/web/dev/dashboard-links.tsx` vervalt
-  en `src/web/features/dashboard/dashboard-page.tsx` toont de link via `can()`; `src/web/copy/ui.ts` krijgt de paginatitel en de linktekst.
-- Beschermde paden, alleen met akkoord van de eigenaar en label `gate-wijziging`: `src/shared/permissions.ts`, `scripts/kit/catalogus.mjs`
-  (pad en uitzondering `AppShell`), `docs/framework.md` §3, §6, §7, `docs/roadmap.md` stuk 3c, `.claude/rules/web.md` ("`/design-system`
+- `vite.config.ts` (`devOnlyModules`: "catalogus" out of the comment; the plugin stays for the role switcher); `src/web/routes/design-system.tsx`
+  becomes `src/web/routes/_app/design-system.tsx` with a guard; `src/web/routeTree.gen.ts` (generated); `src/web/dev/dashboard-links.tsx` is dropped
+  and `src/web/features/dashboard/dashboard-page.tsx` shows the link through `can()`; `src/web/copy/ui.ts` gets the page title and the link text.
+- Protected paths, only with owner approval and label `gate-wijziging`: `src/shared/permissions.ts`, `scripts/kit/catalogus.mjs`
+  (path and exception `AppShell`), `docs/framework.md` §3, §6, §7, `docs/roadmap.md` phase 1, part 3c, `.claude/rules/web.md` ("`/design-system`
   alleen in dev").
-- Spec accountbeheer, rij Dashboard: "alleen lokaal ook link Design system" klopt na de bouw niet meer. Die goedgekeurde spec past alleen
-  de eigenaar aan; deze spec wijzigt hem niet.
-- Geen query-invalidatie, geen foutcode, geen limiet.
+- Spec accountbeheer, row Dashboard: "alleen lokaal ook link Design system" no longer holds after the build. Only the owner amends that approved
+  spec; this spec does not change it.
+- No query invalidation, no error code, no limit.
 
-## Buiten scope
+## Out of scope
 
-`/design` (prototypes uit `designs/`) blijft alleen in dev. Screenshot-baselines van de catalogus (roadmap stuk 3c, open). Nieuwe
-componenten of varianten buiten de aanvulling van ADR 0028. De dev-rolwisselaar. Een sidebar-item. Live-voorbeelden met echte data.
+`/design` (prototypes from `designs/`) stays dev only. Screenshot baselines of the catalogue (roadmap phase 1, part 3c, open). New
+components or variants beyond the addition of ADR 0028. The dev role switcher. A sidebar item. Live examples with real data.
 
-## Testplan
+## Test plan
 
-- **Unit:** `src/shared/permissions.test.ts` (één regel; de tabel test `user` → `FORBIDDEN` en admin zonder MFA → `MFA_REQUIRED`);
-  `src/web/routes.test.tsx` krijgt tests voor AC-1, AC-2, AC-4 en de zichtbaarheid van de dashboardlink (AC-8); de sectietest verhuist mee.
-- **Bundel (unit-project):** `test/ui/bundle.test.ts` gewijzigd volgens OV-7; nieuwe test voor AC-6 (eigen chunk, niet de entry-chunk);
-  `test/ui/bundle-budget.test.ts` ongewijzigd (AC-7).
+- **Unit:** `src/shared/permissions.test.ts` (one line; the table tests `user` → `FORBIDDEN` and admin without MFA → `MFA_REQUIRED`);
+  `src/web/routes.test.tsx` gets tests for AC-1, AC-2, AC-4 and the visibility of the dashboard link (AC-8); the section test moves along.
+- **Bundle (unit project):** `test/ui/bundle.test.ts` changed according to OV-7; new test for AC-6 (own chunk, not the entry chunk);
+  `test/ui/bundle-budget.test.ts` unchanged (AC-7).
 - **Rails:** `pnpm check:catalogus` (AC-9).
-- **E2E (`pnpm ui:check`, echte stack, CSP aan):** `e2e/design-system.spec.ts` logt eerst in als admin met MFA, daarna axe op 375 en 1280 px
-  in licht en donker, CSP, geen horizontaal scrollen, één `main` (AC-3, AC-5), dialoog- en menutoetsenbord (bestaand), geen extra
-  `/api/`-aanroep (AC-10); een `user` ziet de geen-toegang-melding (AC-2); `e2e/accounts.spec.ts` dashboardlink (AC-8).
-- **Productiebuild:** de e2e draait tegen de Vite-devserver (`playwright.config.ts`); dat de pagina in productie bestaat, bewijst de
-  bundeltest (AC-6). Een e2e tegen `vite preview` bestaat niet en valt buiten deze spec.
+- **E2E (`pnpm ui:check`, real stack, CSP on):** `e2e/design-system.spec.ts` signs in as admin with MFA first, then axe at 375 and 1280 px
+  in light and dark, CSP, no horizontal scrolling, one `main` (AC-3, AC-5), dialog and menu keyboard (existing), no extra
+  `/api/` call (AC-10); a `user` sees the no-access message (AC-2); `e2e/accounts.spec.ts` dashboard link (AC-8).
+- **Production build:** the e2e runs against the Vite dev server (`playwright.config.ts`); that the page exists in production is proven by the
+  bundle test (AC-6). An e2e against `vite preview` does not exist and is out of scope for this spec.
+
+## Open questions
+
+n/a — the owner decided OV-1 up to and including OV-9 on 2026-10-10, see Decisions.

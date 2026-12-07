@@ -1,0 +1,5 @@
+{
+  "units": [
+    "--- status: approved # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104) namespace: schillen ---"
+  ]
+}
