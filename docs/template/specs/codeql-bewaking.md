@@ -1,99 +1,99 @@
 ---
-status: goedgekeurd # #663
+status: approved # #663
 namespace: codeql-bewaking
-sjabloon: mini
+template: mini
 ---
 
-# CodeQL-meldingen in de hooks dichten
+# Closing the CodeQL alerts in the hooks
 
-## Doel
+## Goal
 
-De twee open CodeQL-meldingen in de bewaking verdwijnen door een echte fix, niet door onderdrukking: #10
-(`js/incomplete-url-substring-sanitization`, `subagentTokens` in `rails/hooks/lib/rolhek.mjs`) en #4
-(`js/file-system-race`, `gitDir` in `rails/hooks/lib/meting.mjs`). Opdracht eigenaar 2026-11-06; de merge van deze
-besluit-PR is het besluit.
+The two open CodeQL alerts in the safeguards disappear through a real fix, not through suppression: #10
+(`js/incomplete-url-substring-sanitization`, `subagentTokens` in `rails/hooks/lib/rolhek.mjs`) and #4
+(`js/file-system-race`, `gitDir` in `rails/hooks/lib/meting.mjs`). Assignment by the owner 2026-11-06; the merge of this
+decision PR is the decision.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-n.v.t. — tooling voor de hoofdsessie en subagents in Claude Code; geen app-gebruikers.
+n/a — tooling for the main session and subagents in Claude Code; no app users.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 
-n.v.t. — geen routes.
+n/a — no routes.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `test/hooks/rolhek-gh-allowlist.test.ts` — de tabel `SUB` in "review-omzeilingen" (deny per subagentrol) en de losse
-  allow-test "subagent mag een letterlijke URL zonder token of config ophalen"
-- `test/hooks/meting.test.ts` — de tests "zonder METING_DIR, gewone repo" en "zonder METING_DIR, worktree met gitdir en
-  commondir" (repo of worktree in een tijdelijke map, het script als proces)
+- `test/hooks/rolhek-gh-allowlist.test.ts` — the table `SUB` in "review-omzeilingen" (deny per subagent role) and the
+  separate allow test "subagent mag een letterlijke URL zonder token of config ophalen"
+- `test/hooks/meting.test.ts` — the tests "zonder METING_DIR, gewone repo" and "zonder METING_DIR, worktree met gitdir en
+  commondir" (repo or worktree in a temporary directory, the script as a process)
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **codeql-bewaking/AC-1** — Gegeven een subagent die curl of wget draait, wanneer de argumenten ergens "github" bevatten
-  (hoofdletterongevoelig, geen hostparsing: elke vorm telt) en een tokenvorm, dan weigert het rolhek met de bestaande
-  melding `subagent: GitHub-API met een token via curl/wget omzeilt de gh-allowlist; gebruik een lezende gh-opdracht`. De
-  substringtest op `github.com` verdwijnt. Tokenvormen: de bestaande woorden (`authorization`, `bearer`, `token`, `--user`,
-  `-u`), plus `-u` in een cluster van korte opties (`-su`, `-uuser:x`) en de wget-vormen `--http-user`, `--http-password`
-  en `--password` (besluit eigenaar 2026-11-06, na de spec-review). Tests in `test/hooks/rolhek-gh-allowlist.test.ts`, per
-  subagentrol deny; de test controleert de melding letterlijk (`toContain`), niet alleen dat er een deny is:
+- **codeql-bewaking/AC-1** — Given a subagent that runs curl or wget, when the arguments contain "github" anywhere
+  (case-insensitive, no host parsing: every form counts) and a token form, then the role gate refuses with the existing
+  message `subagent: GitHub-API met een token via curl/wget omzeilt de gh-allowlist; gebruik een lezende gh-opdracht`. The
+  substring test on `github.com` disappears. Token forms: the existing words (`authorization`, `bearer`, `token`, `--user`,
+  `-u`), plus `-u` in a cluster of short options (`-su`, `-uuser:x`) and the wget forms `--http-user`, `--http-password`
+  and `--password` (owner decision 2026-11-06, after the spec review). Tests in `test/hooks/rolhek-gh-allowlist.test.ts`,
+  deny per subagent role; the test checks the message literally (`toContain`), not only that there is a deny:
   `curl -H "Authorization: token x" https://raw.githubusercontent.com/o/r/main/f`,
   `curl -u user:x https://github.example.org/api/v3/user`, `curl -su user:x https://uploads.github.com/x`,
-  `curl -uuser:x https://github.com/x` en `wget --http-user=u --http-password=x https://github.example.org/x`. Al deze
-  gevallen zijn op de huidige code toegestaan (rode tests). Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
-- **codeql-bewaking/AC-2** — Gegeven een subagent, wanneer hij `curl -u user:x https://example.com/x` draait (token, geen
-  "github"), dan geeft het rolhek geen deny. Dit is een regressietest: ook op de huidige code groen. De bestaande gevallen
-  in dat testbestand (onder meer `wget --header="Authorization: token x" https://api.github.com/x` deny en
-  `curl https://example.com/x` allow) blijven ongewijzigd en groen; de hoofdsessie krijgt op deze vormen geen nieuwe deny.
-  Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
-- **codeql-bewaking/AC-3** — Geaccepteerd vals positief (R-ROLE-11): een subagent-lezing zonder credentials waarvan de URL
-  "github" en een tokenwoord bevat, zoals `curl https://raw.githubusercontent.com/o/r/main/src/tokens.ts`, wordt na deze
-  wijziging geweigerd (vandaag toegestaan). Een test in `test/hooks/rolhek-gh-allowlist.test.ts` legt dat vast in de vorm
-  die het bestand al gebruikt voor geaccepteerde valse positieven; de subagent gebruikt dan een lezende gh-opdracht.
-  Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
-- **codeql-bewaking/AC-4** — `gitDir(root)` doet geen `statSync` meer vóór het lezen: het leest `<root>/.git` direct; een
-  `EISDIR`-fout (een map: gewone checkout) geeft de map zelf terug; een bestand (worktree) volgt `gitdir:` zoals nu; elke
-  andere fout gaat door. De bestaande tests in `test/hooks/meting.test.ts` blijven ongewijzigd en groen: mapgeval via
-  "zonder METING_DIR, gewone repo" en "branch uit .git/HEAD", bestandsgeval via "zonder METING_DIR, worktree met gitdir en
-  commondir". Dat er geen `statSync` meer is, toetsen de review en CodeQL (bewijs in de bouw-PR; AC-5 is vervallen door ADR 0100), geen gedragstest.
-  Toets: `test/hooks/rolhek-gh-allowlist.test.ts`
-- **codeql-bewaking/AC-5** — Vervallen door ADR 0100 (procesbewijs is geen acceptatiecriterium). Was: In de CodeQL-analyse van de bouw-PR zijn #10 en #4 dicht en is er geen nieuwe melding in de
-  geraakte bestanden (ook niet op `commonDir` in `meting.mjs`, dat `existsSync` vóór `readFileSync` houdt). De bouw-PR
-  voegt geen `codeql`-onderdrukking, `eslint-disable` of uitzondering in de CodeQL-config toe. Na de merge meldt de
-  hoofdsessie dat #10 en #4 op `main` op `fixed` staan (niet `dismissed`).
+  `curl -uuser:x https://github.com/x` and `wget --http-user=u --http-password=x https://github.example.org/x`. All these
+  cases are allowed on the current code (red tests). Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **codeql-bewaking/AC-2** — Given a subagent, when it runs `curl -u user:x https://example.com/x` (token, no
+  "github"), then the role gate gives no deny. This is a regression test: green on the current code too. The existing cases
+  in that test file (among them `wget --header="Authorization: token x" https://api.github.com/x` deny and
+  `curl https://example.com/x` allow) stay unchanged and green; the main session gets no new deny on these forms.
+  Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **codeql-bewaking/AC-3** — Accepted false positive (R-ROLE-11): a subagent read without credentials whose URL
+  contains "github" and a token word, such as `curl https://raw.githubusercontent.com/o/r/main/src/tokens.ts`, is refused
+  after this change (allowed today). A test in `test/hooks/rolhek-gh-allowlist.test.ts` records that in the form
+  the file already uses for accepted false positives; the subagent then uses a reading gh command.
+  Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **codeql-bewaking/AC-4** — `gitDir(root)` no longer does a `statSync` before reading: it reads `<root>/.git` directly; an
+  `EISDIR` error (a directory: ordinary checkout) returns the directory itself; a file (worktree) follows `gitdir:` as now; every
+  other error propagates. The existing tests in `test/hooks/meting.test.ts` stay unchanged and green: the directory case via
+  "zonder METING_DIR, gewone repo" and "branch uit .git/HEAD", the file case via "zonder METING_DIR, worktree met gitdir en
+  commondir". That there is no `statSync` any more is checked by the review and CodeQL (evidence in the build PR; AC-5 is withdrawn by ADR 0100), not by a behaviour test.
+  Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+- **codeql-bewaking/AC-5** — Withdrawn by ADR 0100 (process evidence is no acceptance criterion). Was: In the CodeQL analysis of the build PR, #10 and #4 are closed and there is no new alert in the
+  touched files (not on `commonDir` in `meting.mjs` either, which keeps `existsSync` before `readFileSync`). The build PR
+  adds no `codeql` suppression, `eslint-disable` or exception in the CodeQL config. After the merge the
+  main session reports that #10 and #4 are `fixed` on `main` (not `dismissed`).
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen UI. De weigermelding van AC-1 is de bestaande tekst, letterlijk.
+n/a — no UI. The refusal message of AC-1 is the existing text, literally.
 
-## Buiten scope
+## Out of scope
 
-- Geen andere wijziging in `rails/hooks/lib/rolhek.mjs` dan de voorwaarde in `subagentTokens`. De open PR #596 wijzigt
-  hetzelfde bestand elders (`decideBash`, `rawForbidden`, vangnetten), niet `subagentTokens`; wie later merget, lost een
-  eventueel conflict op zonder een van beide te wijzigen.
-- api.github.com via raw-toegang en `$`-expansie in curl/wget zijn al elders afgedekt in het rolhek; die regels blijven.
-- Melding #1 (`test/ui/contrast.test.ts`) is een aparte lichte PR, buiten deze spec.
-- Bekend gat, aparte kleine PR: curl `-n` (netrc) staat niet in `CURL_CONFIG` (`rails/hooks/lib/rolhek.mjs`, buiten
-  `subagentTokens`); curl leest dan een credential uit een bestand dat de agent niet ziet.
+- No other change in `rails/hooks/lib/rolhek.mjs` than the condition in `subagentTokens`. The open PR #596 changes
+  the same file elsewhere (`decideBash`, `rawForbidden`, safety nets), not `subagentTokens`; whoever merges later resolves
+  any conflict without changing either of them.
+- api.github.com via raw access and `$` expansion in curl/wget are already covered elsewhere in the role gate; those rules stay.
+- Alert #1 (`test/ui/contrast.test.ts`) is a separate light PR, outside this spec.
+- Known gap, separate small PR: curl `-n` (netrc) is not in `CURL_CONFIG` (`rails/hooks/lib/rolhek.mjs`, outside
+  `subagentTokens`); curl then reads a credential from a file the agent does not see.
 
 ## Route
 
-Kritiek werk (R-WORK-05): beide bestanden zijn `rails/hooks/**`, niveau `besluit-pr`. Eerst deze besluit-PR (alleen
-`docs/specs/`), merge door de eigenaar. Daarna één bouw-PR in `rails/`: tester eerst (AC-1 en AC-3 falen op de huidige
-code, AC-2 is een regressietest), dan developer, onafhankelijke reviewer, merge door de eigenaar; geen `agent-merge`. Geen
-roadmap-item: geen nieuwe feature, route of mechanisme. De JSDoc en het commentaar bij `subagentTokens` ("een substring,
-geen hostcontrole") gaan mee; de bouw-PR zoekt in `docs/` en `test/hooks/` naar tekst die de oude `github.com`-regel
-beschrijft (R-WORK-15).
+Critical work (R-WORK-05): both files are `rails/hooks/**`, level `besluit-pr`. First this decision PR (only
+`docs/specs/`), merged by the owner. Then one build PR in `rails/`: tester first (AC-1 and AC-3 fail on the current
+code, AC-2 is a regression test), then developer, independent reviewer, merge by the owner; no `agent-merge`. No
+roadmap item: no new feature, route or mechanism. The JSDoc and the comment at `subagentTokens` ("een substring,
+geen hostcontrole") go along; the build PR searches `docs/` and `test/hooks/` for text that describes the old `github.com` rule
+(R-WORK-15).
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen tabel of migratie; de fix zit in `rails/hooks/lib/rolhek.mjs` en `rails/hooks/lib/meting.mjs`.
+n/a — no table or migration; the fix is in `rails/hooks/lib/rolhek.mjs` and `rails/hooks/lib/meting.mjs`.
 
-## Open vragen
+## Open questions
 
-- **OV-1** — Hostparsing of brede match? Aanbeveling: brede match op "github" (deny-kant): een host parsen uit vrije
-  curl-argumenten is zelf een bron van omzeiling; vals-positief alleen bij subagent-curl/wget met "github" én een tokenwoord.
-  De merge van deze besluit-PR legt de keuze vast.
+- **OV-1** — Host parsing or a broad match? Recommendation: a broad match on "github" (deny side): parsing a host from free
+  curl arguments is itself a source of circumvention; a false positive only for subagent curl/wget with "github" and a token word.
+  The merge of this decision PR records the choice.

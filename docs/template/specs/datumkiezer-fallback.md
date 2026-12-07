@@ -1,47 +1,47 @@
 ---
-status: goedgekeurd # #296
+status: approved # #296
 namespace: datumkiezer-fallback
-sjabloon: mini
+template: mini
 scope: functionele-ui
 ---
 
-# Native fallback van de datumkiezer
+# Native fallback of the date picker
 
-## Doel
+## Goal
 
-Behoud een bruikbare native datumkiezer wanneer programmatisch openen ontbreekt of wordt geweigerd.
+Keep a usable native date picker when programmatic opening is missing or refused.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Alle bestaande gebruikers van DateInput; geen wijziging in rechten.
+All existing users of DateInput; no change in permissions.
 
-## Routes en foutcodes
+## Routes and error codes
 
-N.v.t. — uitsluitend het bestaande UI-component, zonder API- of datawijziging.
+n/a — exclusively the existing UI component, without an API or data change.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/web/ui/date-input.tsx` — behoud Input, Button, ref, datumstring en toegankelijkheidsattributen.
+- `src/core/web/ui/date-input.tsx` — keep Input, Button, ref, date string and accessibility attributes.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **datumkiezer-fallback/AC-1** — Zonder showPicker blijft de native indicator beschikbaar en ontbreekt een loze extra knop.
-  Toets: `src/core/web/ui/date-input-fallback.test.tsx`
-- **datumkiezer-fallback/AC-2** — Bij een geweigerde aanroep herstelt native bediening zonder verlies van waarde of focus.
-  Toets: `src/core/web/ui/date-input-fallback.test.tsx`
-- **datumkiezer-fallback/AC-3** — Ondersteund openen, disabled/readonly, grenzen en formuliergedrag blijven werken.
-  Toets: `src/core/web/ui/compound-input-controls.test.tsx`
+- **datumkiezer-fallback/AC-1** — Without showPicker the native indicator stays available and there is no empty extra button.
+  Test: `src/core/web/ui/date-input-fallback.test.tsx`
+- **datumkiezer-fallback/AC-2** — On a refused call the native control recovers without loss of value or focus.
+  Test: `src/core/web/ui/date-input-fallback.test.tsx`
+- **datumkiezer-fallback/AC-3** — Supported opening, disabled/readonly, bounds and form behaviour keep working.
+  Test: `src/core/web/ui/compound-input-controls.test.tsx`
 
-## Hergebruik en UX
+## Reuse and UX
 
-Hergebruik DateInput, Input en Button. De bestaande tekst "Kalender openen" blijft gelijk waar de extra knop werkt.
-Native bediening volgt de browser en blijft gekoppeld aan het veldlabel. Geen browserdetectie of nieuw component.
-De aangepaste bestaande compound-input-tests modelleren expliciet een ondersteunde browser; hun gedragsasserties blijven.
+Reuse DateInput, Input and Button. The existing text "Kalender openen" stays the same where the extra button works.
+The native control follows the browser and stays linked to the field label. No browser detection or new component.
+The adjusted existing compound input tests explicitly model a supported browser; their behaviour assertions stay.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen tabel of migratie; alleen het bestaande UI-component DateInput verandert.
+n/a — no table or migration; only the existing UI component DateInput changes.
 
-## Open vragen
+## Open questions
 
-Geen — de eigenaar heeft herstel van deze fallback in de hardeningopdracht toegestaan. De merge beoordeelt dit voorstel.
+None — the owner allowed the repair of this fallback in the hardening assignment. The merge judges this proposal.
