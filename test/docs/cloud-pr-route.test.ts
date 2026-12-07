@@ -53,6 +53,11 @@ describe('docs van de cloudroute voor commit, push, PR en bewijs (spec cloud-pr-
     };
 
     expectAbsent(environment, /Geen nieuwe runneruitzondering/, voorbeelden);
+    // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English, so the ban also reads the English sentence
+    expectAbsent(environment, /No new runner exception/i, {
+      recognizes: ['No new runner exception, Git allowWrite', 'no new runner exception'],
+      allows: ['four runner exceptions for the cloud route'],
+    });
   });
 
   test('cloud-pr-route/AC-4: de doorloop noemt de MCP-tool als cloudroute voor een PR', () => {

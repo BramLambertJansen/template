@@ -3,7 +3,8 @@ import { expect, test } from 'vitest';
 import { STANDAARD_POORTEN } from '../../scripts/kit/nieuwe-app.mjs';
 
 const document = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.url), 'utf8');
-const portsSection = document.split('### 7.1 Poorten en `.env.local`')[1]?.split('### 7.2')[0] ?? '';
+// CHANGED (english-conversion-docs/AC-24): the heading was '### 7.1 Poorten en `.env.local`'.
+const portsSection = document.split('### 7.1 Ports and `.env.local`')[1]?.split('### 7.2')[0] ?? '';
 
 // Sinds spec nieuwe-app-script (AC-15) doet het setupscript de poortcontrole en niet meer een grep in het playbook: het
 // playbook verwijst naar `poorten`, en het script bewaakt database, mail (twee poorten), API en web.

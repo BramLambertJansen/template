@@ -237,7 +237,7 @@ rename PR is merged on `main`; deel A merges before deel T, deel B before deel C
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase boxes.
 
-- [ ] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
+- [x] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
       (`test/rails/changelog-behoud.test.ts`).
 - [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
       (`test/docs/vervallen-documenten-weg.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`).
@@ -255,15 +255,15 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Deel N: specs from `template-release.md` to the end.
 - [ ] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
 - [ ] Deel P: the other `docs/operations/*.md`.
-- [ ] Deel Q: UI docs.
+- [x] Deel Q: UI docs (`test/docs/english-docs-ui.test.ts`).
 - [ ] Deel R: `docs/roadmap.md`.
 - [x] Deel S: English summaries of `docs/reviews/` and `docs/roadmap-archief.md`
       (`test/docs/english-docs-history.test.ts`).
 - [ ] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
 - [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`
       (`test/docs/english-docs-guides-u.test.ts`).
-- [ ] Deel V: `docs/ENVIRONMENT.md`.
-- [ ] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md`.
+- [x] Deel V: `docs/ENVIRONMENT.md` (`test/docs/english-docs-environment.test.ts`).
+- [x] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md` (`test/docs/english-docs-setup.test.ts`).
 
 ### Phase 5 — comments
 

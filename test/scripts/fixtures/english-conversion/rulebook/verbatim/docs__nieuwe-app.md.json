@@ -1,0 +1,15 @@
+{
+  "units": [
+    "| Phase | Name for the user | |---|---| | 1 | Je app een naam geven | | 2 | Windows voorbereiden (alleen bij WSL) | | 3 | Je computer klaarmaken | | 4 | Je project op GitHub zetten | | 5 | Je project aan de template koppelen en jouw naam geven | | 6 | Je project beveiligen | | 7 | De app voor het eerst starten | | 8 | De database controleren | | 9 | Alles testen | | 10 | Klaar: aan de slag met je eerste functie |",
+    "| Term | Say | |---|---| | template | Een kant-en-klare basis die je kopieert, zodat je niet bij nul begint. | | repository (repo) | De map van je project op GitHub, met de hele geschiedenis van wijzigingen. | | commit | Een opgeslagen stap in die geschiedenis, met een korte omschrijving. | | merge-commit | Een stap die twee lijnen van wijzigingen samenvoegt; hier verbindt hij je project met de template. | | push | Je wijzigingen vanaf je computer naar GitHub sturen. | | pull request (PR) | Een voorstel om een wijziging in de hoofdversie op te nemen, dat eerst gecontroleerd wordt. | | ruleset | Een slot op de hoofdversie van je code: wijzigingen komen er alleen in via een gecontroleerd voorstel. | | WSL, Ubuntu | Een Linux-onderdeel binnen Windows waarin de bouwgereedschappen draaien. | | Docker | Het programma dat de database en de testmailbox in een afgesloten doosje draait. | | sandbox | Een afgesloten werkruimte voor Claude, zodat hij alleen bij mag wat nodig is. | | migratie | Een stap die de database aanpast, bijvoorbeeld een tabel toevoegen. |",
+    "## Harde regels",
+    "## Standaardwaarden (niet vragen)",
+    "## Fase 3 — Ubuntu: gereedschap en Docker Engine",
+    "## Fase 8 — Migraties en databasebewijs",
+    "## Eigen agentinstructies van de app",
+    "## Een eigen beschermd pad",
+    "## Een template-update binnenhalen",
+    "## Fout → oorzaak",
+    "nieuwe app"
+  ]
+}

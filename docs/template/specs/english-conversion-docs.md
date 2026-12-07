@@ -23,7 +23,7 @@ Owner decisions (2026-12-06):
   `docs/template-changelog.md` byte for byte with the merge-base, so no translation of a released section can pass.
   Deel A changes the check: a released section may change only when its version heading stays byte-equal, its B1
   multiset and B2 structure equal the base, and every text unit it changes is a translation out of Dutch (the unit
-  that went is Dutch, the unit that came is not; "Check rule" under Reuse and UX). A Dutch-to-Dutch edit and any edit
+  that went is Dutch, the unit that came is English; "Check rule" under Reuse and UX). A Dutch-to-Dutch edit and any edit
   of an English unit stay red, so the relaxation closes itself once the file is English. ADR 0116 point 7 (the
   changelog is translated, with no exception) stays as it is.
 - D2 scope: phase 4 translates every `.md` document that no other phase owns: the areas the plan names and also
@@ -270,7 +270,7 @@ n/a — no external service.
 - All visible text verbatim (English), deel A, check `changelog-behoud`; the key stays `docs:changelog-behoud:<version>`:
   - a released section that vanished: `docs/template-changelog.md: the released section [<version>] is gone; restore it and put the change in a fragment in docs/template-changelog.d/`
   - a changed version heading: `docs/template-changelog.md: the heading of the released section [<version>] changed; restore it and put the change in a fragment in docs/template-changelog.d/`
-  - any other change: `docs/template-changelog.md: the released section [<version>] changed beyond a translation (<reason>); restore it and put the change in a fragment in docs/template-changelog.d/`, with `<reason>` the first line of `bucketCompare`, else of `structureCompare`, else `not a translation from Dutch: "<the first 60 characters of the first offending unit>"`
+  - any other change: `docs/template-changelog.md: the released section [<version>] changed beyond a translation (<reason>); restore it and put the change in a fragment in docs/template-changelog.d/`, with `<reason>` the first line of `bucketCompare`, else of `structureCompare`, else `structure: text units: <old> -> <new>`, else `not a translation from Dutch: "<the first 60 characters of the first offending unit>"`
 - Focus order and keyboard: n/a — no UI.
 
 Check rule (deel A): for each released section `v` of the merge-base (`releaseTeksten`), the head has a section `v`;
@@ -280,11 +280,16 @@ whitespace (today's rule), or all three hold:
 - `bucketCompare(base, head, prefixes)` is empty, where `prefixes` are the `rid-prefix` entries of
   `.kit/rename-map.json` in state `both` or `new-only`;
 - `structureCompare(base, head)` is empty;
-- with the units of both sections from `extractUnits` (`scripts/kit/check-language.mjs:185`) compared as multisets of
-  their text, every unit of the base that the head no longer holds is Dutch and every unit of the head that the base
-  did not hold is not Dutch, both by `isDutch` with the parser keywords of the repository
-  (`scripts/kit/language-detector.mjs:134`, `:61`). The first offending unit is the first such unit in document order,
-  base units before head units.
+- the Markdown text units of both sections (one per paragraph, `markdownUnits` in `scripts/kit/markdown-units.mjs`,
+  the units `check:language` uses) are equal in number, else the reason is `structure: text units: <old> -> <new>`
+  (B2 does not count paragraphs, so a purely added or dropped paragraph would pass); and, paired by position, each
+  pair is equal or its base unit is Dutch (`isDutch`) and its head unit English (`isEnglish`, the mirror of `isDutch`:
+  "not Dutch" would let a short Dutch edit such as `- aangepast` pass), both with the parser keywords of the repository
+  (`scripts/kit/language-detector.mjs`). Pairing by position also refuses reordered paragraphs. A heading unit whose
+  text is a word of the word-table concepts `updateHeading` or `fragmentKind` (capitalized) counts in its Dutch form,
+  so `### When updating` equals `### Bij een update` (AC-21) and `### Added` equals `### Toegevoegd`. The first
+  offending unit is from the first unequal pair in document order: its base unit when that is not Dutch, else its head
+  unit.
 
 A new section is still allowed; without a merge-base or without the file on the base the check still reports nothing
 (unchanged).
@@ -386,7 +391,7 @@ Deel O to W — the other docs
   `test/rails/leerpunt-sjabloon.test.ts`, `test/rails/opleveren-skill.test.ts`
 - **english-conversion-docs/AC-18** — Given the UI docs at the head, when the part test runs, then each has a verbatim
   file that lists only UI strings and quoted Dutch names, and its headings are English. Test:
-  `test/docs/english-docs-ui.test.ts` (new)
+  `test/docs/english-docs-ui.test.ts`
 - **english-conversion-docs/AC-19** — Given `docs/roadmap.md` at the head, when the tests run, then its headings are
   `## Now`, `## Next`, `## Parked`, `## Decisions`, every former bare `stuk <n>` reads `phase 1, part <n>`, `feiten fase`
   shows the same items with the same phases as on the base, `check:roadmap` reports nothing against the base, and the
@@ -415,18 +420,20 @@ Deel O to W — the other docs
 - **english-conversion-docs/AC-23** — Given `docs/ENVIRONMENT.md` at the head, when the tests run, then the headings of
   D14 stay Dutch, the other headings tests read are English (what the script does, minimum Claude Code version), the
   phrase assertions read English key words, the script messages it quotes stay byte-equal, and it has a verbatim file;
-  each changed assertion is red on the Dutch base. Test: `test/docs/english-docs-environment.test.ts` (new),
+  each changed assertion is red on the Dutch base. Test: `test/docs/english-docs-environment.test.ts`,
   `test/docs/cloud-pr-route.test.ts`, `test/docs/cloud-toolchain-zelfherstel.test.ts`,
   `test/docs/cloud-zelfinstallatie.test.ts`, `test/docs/rolhek-dicht-docs.test.ts`
 - **english-conversion-docs/AC-24** — Given `docs/nieuwe-app.md`, `README.md` and `START-NIEUWE-APP.md` at the head,
   when the tests run, then `README.md` starts with `# App-template` and a `Foundation` line and `app:init` still removes
-  its setup section, the README link into `START-NIEUWE-APP.md` resolves to the English heading of the supported
+  its setup section and writes the English origin line `Built on [` (in an app copy the README tests assert that app
+  form), the README link into `START-NIEUWE-APP.md` resolves to the English heading of the supported
   operating systems, the setup step 6 of `START-NIEUWE-APP.md` still runs its bash block, the headings of
   `docs/nieuwe-app.md` that tests split on are found in English, the sentence assertions on the workflow push read
   English key words, and each file has a verbatim file; each changed assertion is red on the Dutch base. Test:
-  `test/docs/english-docs-setup.test.ts` (new), `test/docs/nieuwe-app-script-docs.test.ts`,
+  `test/docs/english-docs-setup.test.ts`, `test/docs/nieuwe-app-script-docs.test.ts`,
   `test/docs/workflow-push-docs.test.ts`, `test/docs/setup-platforms.test.ts`, `test/docs/start-nieuwe-app.test.ts`,
-  `test/scripts/app-start-docs.test.ts`, `test/scripts/github-ruleset.test.ts`, `test/scripts/app-init-template.test.ts`
+  `test/scripts/app-start-docs.test.ts`, `test/scripts/github-ruleset.test.ts`, `test/scripts/app-init-template.test.ts`,
+  `test/scripts/app-init.test.ts`, `test/scripts/template-repo-app-init.test.ts`, `test/scripts/expand-kit.test.ts`
 
 ## Edge cases
 
@@ -496,7 +503,10 @@ Deel O to W — the other docs
   - deel W: `test/docs/nieuwe-app-script-docs.test.ts` (:30-98, :109-132), `test/docs/workflow-push-docs.test.ts`
     (:11-19), `test/docs/setup-platforms.test.ts`, `test/docs/start-nieuwe-app.test.ts` (:15-16),
     `test/scripts/app-start-docs.test.ts` (:6-11), `test/scripts/github-ruleset.test.ts` (:103-115),
-    `test/docs/cloud-zelfinstallatie.test.ts` (:63-69), `test/scripts/app-init-template.test.ts` (:34-127). Must hold:
+    `test/docs/cloud-zelfinstallatie.test.ts` (:63-69), `test/scripts/app-init-template.test.ts` (:34-127; unchanged,
+    app:init reads both forms). For the origin-line exception (Out of scope): `test/scripts/app-init.test.ts` (:112-113),
+    `test/scripts/template-repo-app-init.test.ts` (:78-79), `test/scripts/expand-kit.test.ts` (:393-395, golden
+    `appInit` in `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json`). Must hold:
     `test/rails/leerpunt-bijwerken-docs.test.ts:152-168`.
 - Files edited by several parts: `docs/english-conversion.md` (each part's line), `docs/glossary.md` (proposed rows),
   `test/docs/cloud-pr-route.test.ts` (O and V, separate blocks), `test/docs/nieuwe-app-script-docs.test.ts` (U and W,
@@ -515,7 +525,10 @@ Deel O to W — the other docs
 
 - The R-id rename (its own PR, before every part), the rulebook (phase 3), comments (phase 5), the templates and every
   string in code, including the messages that cite a Dutch heading (phase 6), file names (phase 8), the UI language
-  set and UI texts.
+  set and UI texts. One exception, owner decision 2026-12-06 (deel W): `app:init` writes the English origin line
+  `Built on [<repo>](https://github.com/<repo>).` into an app's `README.md` (`scripts/kit/app-init.mjs`), because
+  `check:new-resource` runs the verbatim guard of `README.md` in an app copy after `app:init`, where a Dutch origin
+  line has no place in that list; english-conversion-expand/AC-27 names the same exception.
 - Translating the Dutch body of `docs/reviews/` and `docs/roadmap-archief.md`, or the rows of
   `docs/normen-vervallen.md` (D3, D17).
 - A machine translation without review, and a back-translation (G3 is for the rulebook only).

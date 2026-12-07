@@ -26,6 +26,10 @@ Een uitgebrachte sectie `## [x.y.z]` in `docs/template-changelog.md` wijzigt eve
 fragmenten mee, dus een regel daar valt buiten elke release. `pnpm ratchet` weigert een gewijzigde of verdwenen uitgebrachte
 sectie tegenover de merge-base (`docs:changelog-behoud:<versie>`, leerpunt #837); zet de wijziging als fragment hier.
 
+The one exception is a translation out of Dutch: the heading line stays byte-equal, the B1 buckets and B2 structure stay
+equal, and every changed text unit goes from Dutch to English (spec english-conversion-docs D1,
+`scripts/kit/check-docs.mjs` rule 19).
+
 ## Vorm
 
 ```markdown
