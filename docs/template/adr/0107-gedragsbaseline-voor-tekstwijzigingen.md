@@ -70,7 +70,7 @@ many runs and several models, is large (L) and waits for the measurement basis o
   `geen baseline: <reden>`.
 - Build PR (after the merge): spec `gedragsbaseline` with ACs; `scripts/kit/leerpunt.mjs` reads and tests `baseline:`,
   `geen baseline:` and the scenario block, and `sluitOordeel` counts a baseline as evidence, with tests; the section
-  Lesson in `.github/pull_request_template.md`; the closing sentence in `opleveren` step 8 (Edit by the main session with
+  Leerpunt in `.github/pull_request_template.md`; the closing sentence in `opleveren` step 8 (Edit by the main session with
   approval of the owner); a recipe in `docs/operations/` with the instruction text for a run; R-WORK-13 in the rulebook.
 - Done when: the job `leerpunt-bewijs` approves a correct baseline line and refuses with an error message: `baseline:`
   with step Check, `met 2/3`, `zonder 3/3`, a missing scenario block, and a diff without a path from point 1.

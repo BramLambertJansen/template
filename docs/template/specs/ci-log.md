@@ -178,7 +178,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 The namespace is called `ci-log` and not `pr-log`: the role gate recognizes `pr-log` as the file name of the script (false
 positive on a test filter or branch name, like #736). Unit tests without a network in `test/scripts/ci-loguittreksel.test.ts`; the table test of the role gate in
 `test/hooks/rolhek-logscript.test.ts`, by the tester before the build; `pnpm gate:fast` green. In the PR the role gate
-from the anchor does not know the script yet, and the worktree `settings.json` already puts it outside the sandbox (ADR 0102 "Venster"); the
+from the anchor does not know the script yet, and the worktree `settings.json` already puts it outside the sandbox (ADR 0102 "Window"); the
 rule in `ask` then gives a prompt. After the owner's approval the agent runs `pnpm pr:log <nr>` once on a PR with
 a red job and puts the output in the PR (OV-3).
 
@@ -188,4 +188,4 @@ a red job and puts the output in the PR (OV-3).
 - **OV-2 ✅ decided** — The anchor check does not demand the mode `niet-kritiek`: reading does not depend on who merges
   (owner, 2026-11-21; ADR 0102 Alternatives).
 - **OV-3 ✅ decided** — The agent runs one trial in the PR, after a prompt that the owner approves; accepted risk: that one
-  time the branch code runs outside the sandbox without an anchor check (owner, 2026-11-21; ADR 0102 "Venster").
+  time the branch code runs outside the sandbox without an anchor check (owner, 2026-11-21; ADR 0102 "Window").

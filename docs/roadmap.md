@@ -332,7 +332,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§6; owner question 2026-11-18)
 - [x] **Build ADR 0104: `gebouwd` follows from the AC coverage.** Per the "Consequences" of the ADR: one shared derivation for
   `check-docs`, `check-roadmap`, `feiten` and the role gate; rule 6 as a ratchet; `vergeten-gebouwd` gone; the conversion of
-  existing `status: gebouwd`; R-WORK-07, R-WORK-08 and R-DOC-10. **Done when:** the "Klaar als" of ADR 0104 holds.
+  existing `status: gebouwd`; R-WORK-07, R-WORK-08 and R-DOC-10. **Done when:** the "Done when" of ADR 0104 holds.
   Evidence: `test/rails/ac-dekking.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/check-roadmap-dekking.test.ts`,
   `test/hooks/rolhek-gebouwd-afgeleid.test.ts`.
   trigger: `docs/template/adr/0104-gebouwd-uit-ac-dekking.md` (Consequences)
@@ -343,7 +343,7 @@ Open work that is not parked, roughly in order. Whatever still needs a spec or a
   trigger: `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` (Consequences)
 - [x] **Build ADR 0107: behaviour baseline.** Spec `gedragsbaseline`; `scripts/kit/leerpunt.mjs` checks `baseline:`,
   `geen baseline:` and the scenario block; the PR template, the closing sentence in `opleveren`, a recipe and R-WORK-13.
-  **Done when:** the "Klaar als" of ADR 0107 holds. Merged: #914.
+  **Done when:** the "Done when" of ADR 0107 holds. Merged: #914.
   trigger: `docs/template/adr/0107-gedragsbaseline-voor-tekstwijzigingen.md` (Consequences)
 - [ ] **Enforce the fix loop (ADR 0105, R-DOC-02).** (a) The SubagentStop hook (`reviewerStop` in `rails/hooks/lib/werkstraat.mjs`)
   requires per finding `blokkerend` or `klein`, and in fixdiff mode per finding `opgelost` or `niet opgelost`; (b)
