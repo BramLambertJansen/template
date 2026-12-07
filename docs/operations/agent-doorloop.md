@@ -88,7 +88,7 @@ When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
   prescribe counts: injections and the step "Start with the facts" (`scripts/kit/leespad-feiten.mjs`); for `nieuwe-feature` also the
   path rules `api.md`, `web.md` and `database.md` (`PADREGELS`). A new call in an agent file therefore counts by itself.
 - **Ceilings in `feiten.mjs`.** `specs` shows open specs, `adr` the proposed and the ten newest accepted, `fase` everything
-  under "Now" and five under "Next", each with a count line (`scripts/kit/feiten-tekst.mjs`); `--alle` shows everything.
+  under "Nu" and five under "Volgende", each with a count line (`scripts/kit/feiten-tekst.mjs`); `--alle` shows everything.
 - **On the PR.** `ratchet` and `leespad` write to the summary of the CI job (`scripts/kit/samenvatting.mjs`); the
   skill `opleveren` puts the "let op" lines in the PR description.
 - **Recalibrate.** If a PR closes a phase, `check:roadmap` demands under `### Fase <n>` in `docs/roadmap-archief.md` a line
@@ -339,7 +339,7 @@ the reviewer checks.
   quoted object names, expressions and other SQL forms are critical work (ADR 0062 point 2, R-WORK-05): in an app first a decision PR. The fixed
   reference to `better_auth."user" (id)` stays allowed. A retention registration has exactly the order
   NO FORCE → one row for the new table → FORCE; separate or repeated toggles are refused. The mini spec has the heading
-  "Data changes (with grants)". A nested `CLAUDE.md` or `AGENTS.md` falls outside. An unknown path outside `gates` and outside `src/`, `docs/` and `db/` (such as `.vscode/` or `.mcp.json`) falls outside. The path check of the merge script
+  "Datawijzigingen (met grants)". A nested `CLAUDE.md` or `AGENTS.md` falls outside. An unknown path outside `gates` and outside `src/`, `docs/` and `db/` (such as `.vscode/` or `.mcp.json`) falls outside. The path check of the merge script
   keeps applying to every owner path in the PR. The scope follows ADR 0062.
 - **Decision PR:** one or more ADRs and specs that get an owner status (also `vervangen door NNNN` or `vervallen`, or new content of an approved spec), without `.claude/decisions.json`, code or other files: only documents in `docs/adr/` and `docs/specs/` that themselves get a decision, also no index or other document. Building follows in a next PR. In an app this is the route for critical work (ADR 0062 point 2); in the template only for those who want to submit a decision separately (ADR 0090 point 4).
 - If the PR fits neither, that is a finding of the reviewer; a decision record no longer exists (ADR 0063).

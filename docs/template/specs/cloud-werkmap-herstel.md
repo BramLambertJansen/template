@@ -122,8 +122,8 @@ Teksten letterlijk:
   0085): de Stop-hooks draaien daar `pnpm exec` op een `node_modules` die de agent kan beschrijven.
 - `docs/ENVIRONMENT.md` (toolchain-melding). Alleen de doc verandert, `scripts/kit/toolchain.mjs` niet:
   `test/scripts/toolchain.test.ts` eist dat de herstelmelding in de hoofdcheckout het worktree-script niet noemt.
-- `docs/operations/agent-doorloop.md`: nieuw werk beginnen op de vaste cloudbranch, en "Als pr:verify niet start of de
-  werkmap weigert": wanneer `--zonder-werkmap` als opleverbewijs telt.
+- `docs/operations/agent-doorloop.md`: nieuw werk beginnen op de vaste cloudbranch, en "When pr:verify does not start or the
+  worktree refuses": wanneer `--zonder-werkmap` als opleverbewijs telt.
 - `.claude/skills/opleveren/SKILL.md` stap 2, dezelfde regel als bewijs. Beschermd pad: Edit in de hoofdsessie met akkoord van
   de eigenaar.
 - `docs/operations/recepten.md`, twee rijen:
