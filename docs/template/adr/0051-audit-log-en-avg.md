@@ -67,7 +67,7 @@ per app.
 12. **Every reference chooses** (was 0022 point 3): an invariant requires `on delete cascade` or `set null` (on a nullable column) for
     every foreign key to `better_auth."user"`.
 13. **Audit log after deletion** (was 0022 point 4): rows stay with the old ID until their retention period ends; they are not rewritten.
-14. **Retention catalogue `app.retention`** (was 0022 point 5, corrected by 0036 point 4). Per table a time column, retention period (null =
+14. **Catalogue of retention periods `app.retention`** (was 0022 point 5, corrected by 0036 point 4). Per table a time column, retention period (null =
     as long as the account exists), cleaner (`app` or `auth`) and reason. An invariant requires a row for every table in `public` and
     `app` (except `public.schema_migrations`). Only `app_definer` reads the table; `app_jobs` gets the tables it must clean up through
     `app.retention_targets()` (class `job`). `app.retention_cutoff(regclass)` gives the cutoff

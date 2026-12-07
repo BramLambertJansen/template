@@ -31,7 +31,7 @@ diff guard is in `overgang`. Trigger (P1): measured friction and the owner revie
 1. **One binding rulebook:** `docs/framework.md`, which opens with: *"These rules always apply. Deviate only after a question and
    an explicit approval from the owner. The approval is in the PR (template) or in an app ADR (app). Fixed
    exceptions are listed as a closed list in §3."* Every norm is one rule with a unique R-id and origin (`R-DB-03 … (0042)`). The
-   anchors §1–§12 (with §11a) stay. `.claude/rules/*` holds the rules literally with the same R-id; `check-docs` checks that.
+   reference points §1–§12 (with §11a) stay. `.claude/rules/*` holds the rules literally with the same R-id; `check-docs` checks that.
    ADRs only record the why and are not mandatory reading.
 2. **Record first, then remove.** A norm gets an R-id before its source shrinks or moves; text about a check only goes
    away when that check fully enforces the rule. Known gaps and accepted false positives stay as a rule.

@@ -38,7 +38,7 @@ the automatic exclusion of all core UI makes that distinction useless for ordina
 4. **Existing tests may follow changed behavior.** A related existing UI test may be updated in the same PR
    when the task and the mini spec change exactly the tested behavior, or when the existing render setup must be
    adjusted because of that change. The PR names every changed test file with its reason and the replacing evidence.
-   Deleting, skipping or weakening a test to get green stays not allowed without separate owner approval; a test that
+   Deleting, skipping or weakening a test to get green is still not allowed without separate owner approval; a test that
    seems wrong without a change in behavior is put to the owner. Test configuration, shared fixtures and setup get
    no wider permissions. All other exclusions for existing tests and migrations still apply.
 5. **Core stays with the template.** This exception applies exclusively in the template repository. A derived app

@@ -13,8 +13,8 @@ corrections from 0036 point 1–3 worked in (owner decision 2026-10-21, 0038 Con
 
 ## Context
 
-0020 was accepted on 2026-10-11 by the agent under the owner's mandate, subject to revision; the owner chose "zelfde
-besluiten, compact". The corrections of 0036 point 1–3 follow from owner decisions of 2026-10-19.
+0020 was accepted on 2026-10-11 by the agent under the owner's mandate, subject to revision; the owner chose "same
+decisions, compact". The corrections of 0036 point 1–3 follow from owner decisions of 2026-10-19.
 
 Better Auth only cleans up expired sessions, verifications and rate limit rows when it comes across them; an unused session
 stays with `ipAddress` and `userAgent`, and `rateLimit` grows without traffic. A mail sent within the request fails for the
@@ -43,7 +43,7 @@ is settled that only `src/core/api/db` and `src/core/api/auth` make database con
    constant in `limits.ts`, apart from `AUTH_RATE_LIMIT_WINDOW_SECONDS` (10 s, set explicitly as `rateLimit.window`). A
    version test forces a new assessment on every update of Better Auth; if that value changes, that is a new ADR.
    If a rule longer than 60 s turns up during the build, the developer stops and asks. The terms come from `limits.ts` and
-   are also a row in the retention catalogue (0051); an integration test proves that they are equal.
+   are also a row in the catalogue of retention periods (0051); an integration test proves that they are equal.
 4. **Mail outbox `app.mail_outbox`, without a token** (was 0020 point 3). RLS enabled and forced. Columns for kind, `user_id` with
    foreign key `on delete cascade`, an optional `recipient` (only for app mail to an address that is not an account),
    scheduling, attempts, lease, outcome and an error code without addresses; no payload with a link or token.
@@ -55,7 +55,7 @@ is settled that only `src/core/api/db` and `src/core/api/auth` make database con
      attempts `failed_at`. If a worker drops out after sending, the mail can go twice, never zero times.
    - **A core mail creates the link only when sending**: the worker deletes the user's old reset tokens and calls
      `auth.api.requestPasswordReset`. Only the newest link works, also after a duplicate send.
-   - After sending or failing for good, `recipient` is emptied; the row stays until its term in the retention catalogue (0051).
+   - After sending or failing for good, `recipient` is emptied; the row stays until its term in the catalogue of retention periods (0051).
    - The admin sees the status of the last invitation in `app.accounts`, through a select policy `to app_definer`; no policy
      for `app_authenticated`.
 5. **A separate role `app_jobs`** (was 0020 point 4 and OV-1). Login, `noinherit`, `connect` and `usage` on schema `app`, the same

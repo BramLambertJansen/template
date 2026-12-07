@@ -48,7 +48,7 @@ proves too little; the daily form avoids registering an upstream.
    `ask`, `deny`, the role gate, hooks from `main`, CI and GitHub still apply. Subagents get no push or PR write permission.
 3. The daily push form is `git push origin HEAD` from a feature branch. PR creation uses an explicit `--head`
    with the work branch and `--body-file`. A push from `main`, deleting main, force, `--all`, `--mirror`,
-   skipping hooks, a PR merge through gh/API and self-review stay not allowed. A local `git merge origin/main`, fast-forward and
+   skipping hooks, a PR merge through gh/API and self-review are still not allowed. A local `git merge origin/main`, fast-forward and
    the existing safe cleanup of task branches stay allowed. If they bring along a path that the sandbox shields, they fail
    in the sandbox ([0082](0082-zelfladend-sandbox-en-leeslijst.md)). Setting an upstream gets no new automatic
    permission.

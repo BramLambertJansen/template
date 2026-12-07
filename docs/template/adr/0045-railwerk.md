@@ -44,16 +44,16 @@ comes about (merge is acceptance, threshold, task mandate, CI loop, merge and fo
 2. **Hooks are gates** (was 0011 points 2 and 11). Every hook has a table test with real stdin payloads and the expected exit code,
    including known bypasses. A rail fix starts with a test that fails on the old code.
 3. **Hooks run from `main`** (was 0033 point 1; correction of the place from 0011). The source code is in `rails/hooks/`;
-   `.claude/hooks/` holds only stubs that unpack and start the version of `main`. The anchor is the SHA of `main` on the
+   `.claude/hooks/` holds only stubs that unpack and start the version of `main`. The reference point is the SHA of `main` on the
    remote, not the local `origin/main`. The loader itself checks the hashes of commit, trees and files; a forged object
    gives a closed hook, not other code. The role gate uses no network. Role gate and workflow fail closed (exit 2) if the
-   anchor or the hook on `main` is missing. The role gate, and the workflow in `post-edit`, `stop` and `subagent-stop`, turn any
+   reference point or the hook on `main` is missing. The role gate, and the workflow in `post-edit`, `stop` and `subagent-stop`, turn any
    exit code other than 0 or 2 into a 2 (revised 2026-11-25). The role gate also
    fails closed if the stub does not start, crashes, hits its timeout or gives invalid output: `onFailure: "block"` on the
    hook object of its PreToolUse entry (Claude Code 2.1.295 or newer; the version check is decided, not yet built,
    spec AC-3). The workflow hook fails closed on an error in the loader, via its own catch-all and on a crash of the
    script in those three events; `session-start` lets an error through on purpose. It fails open
-   on a timeout or kill: Claude Code does not support `onFailure` on Stop and SubagentStop. The metrics hook, notification and status line always fail open. *Why (revised 2026-11-03):* a safety net that is open at
+   on a timeout or kill: Claude Code does not support `onFailure` on Stop and SubagentStop. The metrics hook, notification and status line always fail open. *Why (revised 2026-11-03):* a backstop that is open at
    every failure catches nothing exactly then; the hard boundary stays CI, the ruleset and the owner merge (R-PRIN-02,
    R-ROLE-10). A hook change takes effect only after the merge, in the next
    session; tests import the branch version. `rails/**` is a gate path and `voorReview`.

@@ -31,7 +31,7 @@ Supersedes 0025, 0027, 0030 and 0038; takes over the parts of 0029 that still ap
 ## Context
 
 The workflow (framework §8) ran from architect to reviewer; after that, push, PR, CI and status bookkeeping lay with the owner,
-who only wants to merge. Each decision cost two or three PRs (proposal, status step, record), while the only real anchor is the
+who only wants to merge. Each decision cost two or three PRs (proposal, status step, record), while the only real reference point is the
 merge by the owner. This ADR bundles the workflow up to the merge, the CI loop and the decision route. Since 0089, GitHub guards
 who decides (review by code owners, ruleset), and the template no longer has its own document safeguards, lanes or decision PR.
 
@@ -67,10 +67,10 @@ who decides (review by code owners, ruleset), and the template no longer has its
 5. **Status transitions.** Allowed: a new document with an owner status; `voorstel`/`voorgesteld` to an owner status; an ADR
    from `geaccepteerd` to `vervangen door NNNN` or `vervallen`; a spec from `goedgekeurd` or `gebouwd`
    to `vervallen`; a spec back to `voorstel` (R-WORK-08). The role gate checks this per role; `check-document-status` no longer
-   exists (0089 point 5), so in CI it is a convention the owner decides with their approval.
+   exists (0089 point 5), so in CI it is an agreement the owner decides with their approval.
 6. **Role gate.** Only the architect and main session write an owner status or change the content of an approved spec; other
    roles do not, and they do not write `gebouwd` either (0095 point 7).
-7. **Anchor.** Commit order, content after the status and committer do not matter; the anchor is the code owner's review on
+7. **Reference point.** Commit order, content after the status and committer do not matter; the reference point is the code owner's review on
    GitHub, with a separate identity for the agent (0089 point 2 and 3).
 
 **Task mandate**
@@ -93,7 +93,7 @@ who decides (review by code owners, ruleset), and the template no longer has its
 
 **Workflow up to the merge**
 
-16. **Ship step.** Between reviewer and owner, only by the main session: push the branch, open the PR, CI loop, resolve
+16. **Delivery step.** Between reviewer and owner, only by the main session: push the branch, open the PR, CI loop, resolve
     conflicts, final report. Pushing to `main` and force-pushing stay forbidden.
 17. **Conflicts through `git merge origin/main`**, never rebase.
 18. *(withdrawn, see 0090 point 5)*
@@ -146,12 +146,12 @@ who decides (review by code owners, ruleset), and the template no longer has its
     median is > 1 PR or the lead time is not below the baseline; at once on one unintended status on main; and if prompts do
     not fall or refusals, blocking findings or corrections rise.
 
-**Trust boundary.** Main rests on the code owner's review and the ruleset on GitHub (0089). A role name is no independent
+**Limit of trust.** Main rests on the code owner's review and the ruleset on GitHub (0089). A role name is no independent
 evidence of review. The Claude hooks are runtime-specific; CI and GitHub stay the boundary for other runtimes.
 
 ## Alternatives
 
-- **Status step in the web editor or session approval (0029, 0035):** an extra round or machinery without a stronger anchor.
+- **Status step in the web editor or session approval (0029, 0035):** an extra round or machinery without a stronger reference point.
 - **Auto-merge after green, or approval through a label or comment:** no moment at which the owner sees the head; the agent can
   set a label or comment itself.
 - **Rebase with force-push; a fixed maximum of CI rounds; `gh pr checks --watch`:** rejected.
@@ -161,5 +161,5 @@ evidence of review. The Claude hooks are runtime-specific; CI and GitHub stay th
 ## Consequences
 
 - Work instructions (commands, cleanup steps) are in `docs/operations/agent-doorloop.md` and the skill `opleveren`.
-- Residual risks: the reviewer approval is a session artefact; the role gate fails closed on a fault but is a safety net, not a boundary (R-ROLE-09, R-ROLE-10); the owner's token is still in the
+- Residual risks: the reviewer approval is a session artefact; the role gate fails closed on a fault but is a backstop, not a boundary (R-ROLE-09, R-ROLE-10); the owner's token is still in the
   agent environment (0089 point 2 and 9).
