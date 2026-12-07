@@ -1,5 +1,5 @@
 // Part test for the three changelog files (spec english-conversion-docs, deel T, AC-21, D13, D15, D16, D19):
-//   docs/template-changelog.md, docs/template-changelog.d/README.md and CHANGELOG.md.
+//   docs/template-changelog.md, docs/template-changelog.d/README.md and CHANGELOG.md (no verbatim file, see below).
 //
 // The files are translated to English, released sections included. What must survive the translation unchanged:
 //   - every release heading of the base, byte-equal and in the same order (newer releases above them stay allowed; until
@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { docsKrimp } from '../../scripts/kit/check-docs.mjs';
-import { isEnglish, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
+import { dutchLines, isEnglish, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 import { releasesUit } from '../../scripts/kit/template-release.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -22,7 +22,7 @@ const APP_CHANGELOG = path.join(ROOT, 'CHANGELOG.md');
 const VERBATIM_DIR = path.join(ROOT, 'test/scripts/fixtures/english-conversion/rulebook/verbatim');
 // CHANGELOG.md has no verbatim file: in an app (check:new-resource runs this suite after app:init) it is the file
 // app:init writes, whose start line stays Dutch until phase 6 translates that string, so no verbatim list holds in both.
-// Its English text in the template is proven by the CHANGELOG.md tests below.
+// In the template the CHANGELOG.md tests below hold it to no Dutch line (`dutchLines`, per line like the verbatim guard).
 const VERBATIM_FILES = ['docs__template-changelog.md.json', 'docs__template-changelog.d__README.md.json'];
 
 // In an app CHANGELOG.md is the app's own (app:init rewrites it); the template form is asserted only in the template.
@@ -267,11 +267,12 @@ describe('CHANGELOG.md in English', () => {
     }
   });
 
-  test(`${ID}: its body below the title is English in the template`, () => {
-    const body = read(APP_CHANGELOG).split('\n').slice(1).join(' ');
-    // In an app the body is the start line app:init writes (Dutch until phase 6), asserted in the test above.
-    if (IS_TEMPLATE) expect(english(body)).toBe(true);
-    else expect(body).toContain('## [Unreleased]');
+  test(`${ID}: in the template its body is English and holds no Dutch line`, () => {
+    const text = read(APP_CHANGELOG);
+    // In an app the body is the start line app:init writes (Dutch until phase 6); its form is asserted in the test above.
+    if (!IS_TEMPLATE) return;
+    expect(english(text.split('\n').slice(1).join(' '))).toBe(true);
+    expect(dutchLines(text, readParserKeywords(ROOT))).toEqual([]);
   });
 });
 
