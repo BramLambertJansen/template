@@ -29,6 +29,8 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const SPEC_DIR = 'docs/template/specs';
+/** The part's base on `main` (D7): the Dutch text of every listed spec. */
+const BASE = '1b1df40b8008448fbd2daffe19217b9876d90067';
 const VERBATIM = path.join(ROOT, 'test/scripts/fixtures/english-conversion/rulebook/verbatim');
 
 type Pair = readonly [string, string];
@@ -338,6 +340,14 @@ describe('english-conversion-docs/AC-8: red cases', () => {
     expect(headingProblems(name, back)).not.toEqual([]);
     expect(acProblems(spec, back)).not.toEqual([]);
     expect(residueProblems(name, back)).not.toEqual([]);
+  });
+
+  // The real Dutch base of each listed spec (AC-7: the heading and keyword assertions are red on it), read from git.
+  test.each(NAMES)('english-conversion-docs/AC-8: %s at the Dutch base fails the status, heading and keyword assertions', (name) => {
+    const base = execFileSync('git', ['show', `${BASE}:${fileOf(name)}`], { cwd: ROOT, encoding: 'utf8' });
+    expect(statusProblems(specOf(name), base)).not.toEqual([]);
+    expect(headingProblems(name, base)).not.toEqual([]);
+    expect(residueProblems(name, base)).not.toEqual([]);
   });
 
   test.each(WITH_IDS.map((spec) => spec.name))('english-conversion-docs/AC-8: %s without its covering test is red', (name) => {
