@@ -1,142 +1,146 @@
 ---
-status: goedgekeurd # #486
+status: approved # #486
 namespace: een-proefkopie
 ---
 
-# Eén proefkopie voor app:init en de generator
+# One trial copy for app:init and the generator
 
-## Doel
+## Goal
 
-Per PR draait de snelle suite nog maar één keer in een tijdelijke kopie. In de template gebeurt dat na `app:init` en
-`new:resource`, in een app na `new:resource`. Er wordt niets overgeslagen en R-CI-08 blijft gelijk
-([ADR 0073](../adr/0073-een-proefkopie-per-pr.md)). Aanleiding: bevinding P4 uit de review van main op 3 november 2026
-(drie suites per PR, kosten groeien per generator, R-DOC-09).
+Per PR the fast suite now runs only once in a temporary copy. In the template that happens after `app:init` and
+`new:resource`, in an app after `new:resource`. Nothing is skipped and R-CI-08 stays the same
+([ADR 0073](../adr/0073-een-proefkopie-per-pr.md)). Trigger: finding P4 from the review of main on 3 November 2026
+(three suites per PR, cost grows per generator, R-DOC-09).
 
-**Toets aan framework §1.** Er is aanleiding (P4, gemeten op run #460: 5,0 en 4,8 minuten runnertijd voor de twee proeven).
-Geen nieuwe dependency. Een verplichte check verdwijnt, maar zijn bescherming gaat op in de andere. Daarom gaat dit via
-ADR 0073 (A4) en een besluit-PR.
+**Check against framework §1.** There is a trigger (P4, measured on run #460: 5,0 and 4,8 minutes of runner time for the two trials).
+No new dependency. A required check disappears, but its protection is absorbed into the other. That is why this goes through
+ADR 0073 (A4) and a decision PR.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Doet | Mag niet |
+| Role | Does | May not |
 |---|---|---|
-| CI (job `check:new-resource`) | draait `pnpm check:new-resource` op elke PR en elke push naar `main`, altijd volledig | stappen overslaan op grond van de diff |
-| developer / hoofdsessie | draait `pnpm check:new-resource` lokaal; `--bewaar` om de kopie te bekijken | de check overslaan of een rode uitslag als groen melden |
-| eigenaar | merget bouw-PR 1, past daarna de ruleset toe (`scripts/github-ruleset.sh`) en merget dan bouw-PR 2; in een app draait hij de ruleset opnieuw bij de template-update | — |
+| CI (job `check:new-resource`) | runs `pnpm check:new-resource` on every PR and every push to `main`, always in full | skip steps based on the diff |
+| developer / main session | runs `pnpm check:new-resource` locally; `--bewaar` to inspect the copy | skip the check or report a red result as green |
+| owner | merges build PR 1, then applies the ruleset (`scripts/github-ruleset.sh`) and then merges build PR 2; in an app they run the ruleset again at the template update | — |
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t.: geen migratie, tabel of policy.
+n/a — no migration, table or policy.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t.: geen API-route, permissie of foutcode.
+n/a — no API route, permission or error code.
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
 
-## Kopieer de vorm van
+## Integration
 
-- `scripts/kit/check-app-init.mjs`: `draaiProef(bron, scripts, opties)` met `isTemplate()`, `initialiseer()` en opruimen in `finally`.
-- `scripts/kit/check-new-resource.mjs`: `genereer(root)` (fase 1 en 2 van de generator, gate-wijzigingen zetten).
-- `scripts/kit/proef-kopie.mjs`: `kopie()`, `script()`, `bijSignaal()`, `ruimOp()`; alleen `CHECKNAMEN` en de terugvalnaam in `ruimOp()` volgen het ene prefix.
+n/a — no external service of the app; the trial runs in a temporary copy and the ruleset (`scripts/github-ruleset.sh`) is workflow tooling of the owner (Roles and who sees what).
 
-## Hergebruik en UX
+## Copy the shape of
 
-- Hergebruikt: `scripts/kit/app-init.mjs` en `scripts/kit/new-resource.mjs` als CLI, `snelleGates()`, de module `proef-kopie.mjs`.
-- Alle zichtbare tekst letterlijk:
-  - geslaagd in de template: `check:new-resource: time-entries haalt gate:fast na app:init`
-  - geslaagd in een app: `check:new-resource: time-entries haalt gate:fast`
-  - init mislukt: `✗ check:new-resource: app:init faalde in de kopie`
-  - generator mislukt: `✗ check:new-resource: <commando> faalde`
-  - gate rood: eerst de foutmelding van `script()` (zoals nu in `check-app-init.mjs`), dan `✗ check:new-resource: <script> faalt na <stappen>`, met `<stappen>` = `app:init en new:resource (zie leerpunt #334)` in de template en `new:resource` in een app
-  - geen node_modules: `✗ check:new-resource: node_modules ontbreekt; draai eerst pnpm install`
-  - geen `.claude/gates.json`: `✗ check:new-resource: .claude/gates.json ontbreekt`
-  - bewaard: `check:new-resource: kopie bewaard in <pad>`
-- Focusvolgorde en toetsenbord: n.v.t., geen UI.
+- `scripts/kit/check-app-init.mjs`: `draaiProef(bron, scripts, opties)` with `isTemplate()`, `initialiseer()` and cleanup in `finally`.
+- `scripts/kit/check-new-resource.mjs`: `genereer(root)` (phase 1 and 2 of the generator, setting gate changes).
+- `scripts/kit/proef-kopie.mjs`: `kopie()`, `script()`, `bijSignaal()`, `ruimOp()`; only `CHECKNAMEN` and the fallback name in `ruimOp()` follow the single prefix.
 
-### Werking (bindend)
+## Reuse and UX
 
-1. **Kopie.** Eén kopie via `kopie(bron, 'new-resource-')` uit `scripts/kit/proef-kopie.mjs`: een map via
-   `mkdtempSync(path.join(os.tmpdir(), 'new-resource-'))` (respecteert `TMPDIR`) met de bestanden uit
-   `git ls-files -z --cached --others --exclude-standard` van de bron, een symlink naar `node_modules` van de bron, en
-   daarin `git init -b main` met commit `basis` (de stand van de bron) en `refs/remotes/template/main` op die commit.
-   Ontbreekt `node_modules` of `.claude/gates.json` in de bron, dan stopt de check vóór het kopiëren.
-2. **Init, alleen in de template.** Heeft `.claude/gates.json` een `onderhoud`, dan draait
-   `node scripts/kit/app-init.mjs proef-app "Proef-app" --owner proef-eigenaar` in de kopie (de CLI, niet `planAppInit`;
-   met `--owner`, zodat ook `.github/CODEOWNERS` wijzigt). Daarna commit `chore: rename to proef-app` en
-   `refs/remotes/origin/main` op die commit; `template/main` blijft op `basis`. In een app wordt deze stap overgeslagen.
-3. **Generator.** Daarna draait `genereer()` (fase 1, spec op goedgekeurd, fase 2, gate-wijzigingen) in dezelfde kopie.
-4. **Suite.** Daarna één keer elk script uit `snelleGates()` via `script()`. De eerste rode gate stopt de check.
-5. **Volgende generator.** Een nieuwe generator krijgt een stap tussen 3 en 4, geen eigen job en geen eigen suite (ADR 0073 punt 4).
-6. **Vorm.** `scripts/kit/draai-proef.mjs` (in bouw-PR 1 nog `check-app-init.mjs`) exporteert `draaiProef(bron, scripts, { bewaar, genereer })`, met `genereer`
-   als de generatorstap (`(root) => Promise<void>`), zodat een fixture zonder echte generator draait. `check-new-resource.mjs`
-   roept hem aan met de echte `genereer()`.
-7. **Overgang in twee bouw-PR's.** `pnpm pr:verify` en `pnpm pr:merge` lezen `requiredChecks` van `main`. Daarom haalt
-   bouw-PR 1 `check:app-init` alleen uit `requiredChecks`, de ruleset en `docs/nieuwe-app.md`, en laat hij de job en het
-   script `check:app-init` ongewijzigd draaien. Na die merge past de eigenaar de ruleset toe. Bouw-PR 2 (opruimen)
-   verwijdert daarna de job, het script en de CLI van `check-app-init.mjs`. Er draait dus nergens een lege job die groen
-   meldt zonder te toetsen.
-8. **Niet:** geen overslaan op grond van de diff of een eerdere uitslag, geen cache van uitslagen (de pnpm-store van de job mag: ADR 0096), geen `pnpm` in de kopie, geen netwerk,
-   geen Docker, geen schrijfactie in de bron.
-9. **Opruimen en isolatie.** In `finally` en bij `SIGINT`/`SIGTERM` (exit 130/143, via `bijSignaal()`) verwijdert
-   `ruimOp()` de kopie, maar alleen als het pad direct onder `os.tmpdir()` ligt en met het eigen prefix begint; anders
-   weigert hij met `✗ check:new-resource: weigert <pad> te verwijderen: niet de eigen tijdelijke map`. `rmSync` volgt de
-   `node_modules`-link niet. `--bewaar` slaat het opruimen over en meldt het pad. Elk kindproces krijgt de omgeving zonder
-   de repovariabelen van git (`git rev-parse --local-env-vars`, o.a. `GIT_DIR` en `GIT_INDEX_FILE`), zodat een git-hook
-   de kopie niet naar de bron laat wijzen.
+- Reused: `scripts/kit/app-init.mjs` and `scripts/kit/new-resource.mjs` as CLI, `snelleGates()`, the module `proef-kopie.mjs`.
+- All visible text verbatim:
+  - succeeded in the template: `check:new-resource: time-entries haalt gate:fast na app:init`
+  - succeeded in an app: `check:new-resource: time-entries haalt gate:fast`
+  - init failed: `✗ check:new-resource: app:init faalde in de kopie`
+  - generator failed: `✗ check:new-resource: <commando> faalde`
+  - gate red: first the error message of `script()` (as now in `check-app-init.mjs`), then `✗ check:new-resource: <script> faalt na <stappen>`, with `<stappen>` = `app:init en new:resource (zie leerpunt #334)` in the template and `new:resource` in an app
+  - no node_modules: `✗ check:new-resource: node_modules ontbreekt; draai eerst pnpm install`
+  - no `.claude/gates.json`: `✗ check:new-resource: .claude/gates.json ontbreekt`
+  - kept: `check:new-resource: kopie bewaard in <pad>`
+- Focus order and keyboard: n/a, no UI.
 
-## Acceptatiecriteria
+### Operation (binding)
 
-- **een-proefkopie/AC-1**: Gegeven een schone checkout van de template, wanneer `pnpm check:new-resource` draait, dan eindigt hij met exitcode 0 en als laatste regel `check:new-resource: time-entries haalt gate:fast na app:init`.
-- **een-proefkopie/AC-2**: Gegeven een fixture-repo met de `app:init`-invoer (vorm van `test/scripts/app-init.test.ts`) en een snel script dat faalt zodra `.claude/gates.json` geen `onderhoud` meer heeft, wanneer de check daarop draait, dan is de exitcode ≠ 0 en staat `✗ check:new-resource: <script> faalt na app:init en new:resource (zie leerpunt #334)` in de uitvoer, na de foutmelding van `script()`. Zonder die afhankelijkheid slaagt dezelfde fixture. Toets: `test/scripts/een-proefkopie.test.ts`, `test/scripts/check-app-init.test.ts`
-- **een-proefkopie/AC-3**: Gegeven een fixture waarin de generatorstap een bestand schrijft dat een snel script rood maakt, dan is de exitcode ≠ 0 met dezelfde regel, ook als `app:init` slaagt.
-- **een-proefkopie/AC-4**: Gegeven een fixture waarin `app:init` faalt, dan is de exitcode ≠ 0 met `✗ check:new-resource: app:init faalde in de kopie` en draaien er geen generatorstap en geen gate.
-- **een-proefkopie/AC-5**: Gegeven een bron zonder `onderhoud` (een app), dan draait geen `app:init`, wel de generatorstap en de suite, en de laatste regel is `check:new-resource: time-entries haalt gate:fast`.
-- **een-proefkopie/AC-6**: Gegeven een fixture met een eigen `TMPDIR` en een generatorstap die vastlegt wat hij ziet, dan ziet die stap een `.claude/gates.json` zonder `onderhoud` en een `package.json` met naam `proef-app` (init vóór generator), draait de suite daarna één keer, en heeft er precies één map met prefix `new-resource-` bestaan.
-- **een-proefkopie/AC-7**: Gegeven een generatorstap die faalt, dan is de exitcode ≠ 0 met `✗ check:new-resource: <commando> faalde` en draait er geen gate; met `--bewaar` staat `check:new-resource: kopie bewaard in <pad>` in de uitvoer en bestaat de map nog.
-- **een-proefkopie/AC-8**: De waarborgen van stap 1 en 9 gelden met `check:new-resource` als naam in de meldingen en `new-resource-` als enige prefix: (a) na een geslaagde én een gefaalde run bestaat de tijdelijke map niet meer, met `--bewaar` wel en staat het pad in de uitvoer; (b) een run die tijdens een gate met `SIGINT` of `SIGTERM` wordt afgebroken, ruimt op en eindigt met exit 130 of 143; (c) de opruimguard verwijdert niets buiten `os.tmpdir()` of zonder het prefix (ook niet het oude prefix `app-init-proef-`) en meldt de weigering; (d) na een run zijn `git status --porcelain`, `git rev-parse HEAD` en `node_modules/.bin` van de bron gelijk, ook met `GIT_DIR` en `GIT_INDEX_FILE` naar de bron, en ook bij `kopie(bron, 'new-resource-')` alleen; (e) nep-uitvoerbare `pnpm`, `npm` en `docker` vooraan in `PATH` worden nooit aangeroepen; (f) zonder `node_modules` of zonder `.claude/gates.json` in de bron is de exitcode ≠ 0 met `✗ check:new-resource: node_modules ontbreekt; draai eerst pnpm install` of `✗ check:new-resource: .claude/gates.json ontbreekt`, en er wordt geen tijdelijke map gemaakt. Toets: `test/scripts/check-app-init.test.ts`, `test/scripts/proef-kopie.test.ts`, `test/scripts/een-proefkopie.test.ts`
-- **een-proefkopie/AC-9** (bouw-PR 1): Gegeven `.claude/decisions.json`, `scripts/github-ruleset.sh` en `docs/nieuwe-app.md`, dan staat `check:new-resource` in elk ervan en `check:app-init` in geen ervan; de job `check:app-init` in `ci.yml` en het script in `package.json` bestaan nog.
-- **een-proefkopie/AC-10** (bouw-PR 2): Gegeven `.github/workflows/ci.yml`, dan bestaat er geen job `check:app-init` meer. De job `check:new-resource` draait op `pull_request` en push naar `main`, zonder `if:` en zonder `paths`-filter, en voert `pnpm check:new-resource` uit. `package.json` heeft geen script `check:app-init`.
-- **een-proefkopie/AC-11**: Gegeven een fixture met een snel script dat `planAppInit` zonder guard aanroept, wanneer de check draait, dan faalt hij (exitcode ≠ 0); hetzelfde script in de bron zonder init slaagt. Toets: `test/scripts/check-app-init.test.ts`
-- **een-proefkopie/AC-12**: Gegeven de kopie na stap 2, dan heet `package.json` `proef-app`, bevat `.claude/gates.json` geen `onderhoud`, staat `@proef-eigenaar` in `.github/CODEOWNERS`, wijst `origin/main` naar de rename-commit en `template/main` naar `basis`. Toets: `test/scripts/check-app-init.test.ts`
-- **een-proefkopie/AC-13**: Gegeven `scripts/kit/proef-kopie.mjs`, dan importeert `scripts/kit/draai-proef.mjs` `kopie()` en `script()` daaruit, gebruikt `scripts/kit/check-new-resource.mjs` `draaiProef` uit `draai-proef.mjs`, en definieert geen van beide `kopie()` of `script()` zelf; importeren van `proef-kopie.mjs` of `draai-proef.mjs` start geen proces en maakt geen map. Toets: `test/scripts/proef-kopie.test.ts`, `test/scripts/check-app-init.test.ts`
+1. **Copy.** One copy through `kopie(bron, 'new-resource-')` from `scripts/kit/proef-kopie.mjs`: a folder through
+   `mkdtempSync(path.join(os.tmpdir(), 'new-resource-'))` (respects `TMPDIR`) with the files from
+   `git ls-files -z --cached --others --exclude-standard` of the source, a symlink to `node_modules` of the source, and
+   in it `git init -b main` with commit `basis` (the state of the source) and `refs/remotes/template/main` on that commit.
+   If `node_modules` or `.claude/gates.json` is missing in the source, the check stops before copying.
+2. **Init, only in the template.** If `.claude/gates.json` has an `onderhoud`, then
+   `node scripts/kit/app-init.mjs proef-app "Proef-app" --owner proef-eigenaar` runs in the copy (the CLI, not `planAppInit`;
+   with `--owner`, so that `.github/CODEOWNERS` changes too). Then commit `chore: rename to proef-app` and
+   `refs/remotes/origin/main` on that commit; `template/main` stays on `basis`. In an app this step is skipped.
+3. **Generator.** Then `genereer()` runs (phase 1, spec set to approved, phase 2, gate changes) in the same copy.
+4. **Suite.** Then each script from `snelleGates()` once through `script()`. The first red gate stops the check.
+5. **Next generator.** A new generator gets a step between 3 and 4, no job of its own and no suite of its own (ADR 0073 point 4).
+6. **Shape.** `scripts/kit/draai-proef.mjs` (in build PR 1 still `check-app-init.mjs`) exports `draaiProef(bron, scripts, { bewaar, genereer })`, with `genereer`
+   as the generator step (`(root) => Promise<void>`), so that a fixture runs without a real generator. `check-new-resource.mjs`
+   calls it with the real `genereer()`.
+7. **Transition in two build PRs.** `pnpm pr:verify` and `pnpm pr:merge` read `requiredChecks` from `main`. That is why
+   build PR 1 removes `check:app-init` only from `requiredChecks`, the ruleset and `docs/nieuwe-app.md`, and leaves the job and the
+   script `check:app-init` running unchanged. After that merge the owner applies the ruleset. Build PR 2 (cleanup)
+   then removes the job, the script and the CLI of `check-app-init.mjs`. So nowhere does an empty job run that reports green
+   without testing.
+8. **Not:** no skipping based on the diff or an earlier result, no cache of results (the pnpm store of the job is allowed: ADR 0096), no `pnpm` in the copy, no network,
+   no Docker, no write action in the source.
+9. **Cleanup and isolation.** In `finally` and on `SIGINT`/`SIGTERM` (exit 130/143, through `bijSignaal()`) `ruimOp()`
+   removes the copy, but only if the path lies directly under `os.tmpdir()` and starts with its own prefix; otherwise
+   it refuses with `✗ check:new-resource: weigert <pad> te verwijderen: niet de eigen tijdelijke map`. `rmSync` does not follow the
+   `node_modules` link. `--bewaar` skips the cleanup and reports the path. Every child process gets the environment without
+   git's repo variables (`git rev-parse --local-env-vars`, among others `GIT_DIR` and `GIT_INDEX_FILE`), so that a git hook
+   does not make the copy point to the source.
 
-## Randgevallen
+## Acceptance criteria
 
-| Situatie | Gedrag | Foutcode |
+- **een-proefkopie/AC-1**: Given a clean checkout of the template, when `pnpm check:new-resource` runs, then it ends with exit code 0 and as its last line `check:new-resource: time-entries haalt gate:fast na app:init`. Test: `test/scripts/een-proefkopie.test.ts`
+- **een-proefkopie/AC-2**: Given a fixture repo with the `app:init` input (shape of `test/scripts/app-init.test.ts`) and a fast script that fails as soon as `.claude/gates.json` no longer has an `onderhoud`, when the check runs on it, then the exit code is ≠ 0 and `✗ check:new-resource: <script> faalt na app:init en new:resource (zie leerpunt #334)` is in the output, after the error message of `script()`. Without that dependency the same fixture succeeds. Test: `test/scripts/een-proefkopie.test.ts`, `test/scripts/check-app-init.test.ts`
+- **een-proefkopie/AC-3**: Given a fixture in which the generator step writes a file that turns a fast script red, then the exit code is ≠ 0 with the same line, also when `app:init` succeeds. Test: `test/scripts/een-proefkopie.test.ts`
+- **een-proefkopie/AC-4**: Given a fixture in which `app:init` fails, then the exit code is ≠ 0 with `✗ check:new-resource: app:init faalde in de kopie` and neither a generator step nor a gate runs. Test: `test/scripts/een-proefkopie.test.ts`
+- **een-proefkopie/AC-5**: Given a source without `onderhoud` (an app), then no `app:init` runs, but the generator step and the suite do, and the last line is `check:new-resource: time-entries haalt gate:fast`. Test: `test/scripts/een-proefkopie.test.ts`
+- **een-proefkopie/AC-6**: Given a fixture with its own `TMPDIR` and a generator step that records what it sees, then that step sees a `.claude/gates.json` without `onderhoud` and a `package.json` with name `proef-app` (init before generator), the suite then runs once, and exactly one folder with prefix `new-resource-` has existed. Test: `test/scripts/een-proefkopie.test.ts`
+- **een-proefkopie/AC-7**: Given a generator step that fails, then the exit code is ≠ 0 with `✗ check:new-resource: <commando> faalde` and no gate runs; with `--bewaar`, `check:new-resource: kopie bewaard in <pad>` is in the output and the folder still exists. Test: `test/scripts/een-proefkopie.test.ts`
+- **een-proefkopie/AC-8**: The safeguards of step 1 and 9 hold with `check:new-resource` as the name in the messages and `new-resource-` as the only prefix: (a) after a successful and a failed run the temporary folder no longer exists, with `--bewaar` it does and the path is in the output; (b) a run that is aborted with `SIGINT` or `SIGTERM` during a gate cleans up and ends with exit 130 or 143; (c) the cleanup guard removes nothing outside `os.tmpdir()` or without the prefix (not the old prefix `app-init-proef-` either) and reports the refusal; (d) after a run, `git status --porcelain`, `git rev-parse HEAD` and `node_modules/.bin` of the source are the same, also with `GIT_DIR` and `GIT_INDEX_FILE` pointing to the source, and also with `kopie(bron, 'new-resource-')` alone; (e) fake executables `pnpm`, `npm` and `docker` at the front of `PATH` are never called; (f) without `node_modules` or without `.claude/gates.json` in the source the exit code is ≠ 0 with `✗ check:new-resource: node_modules ontbreekt; draai eerst pnpm install` or `✗ check:new-resource: .claude/gates.json ontbreekt`, and no temporary folder is created. Test: `test/scripts/check-app-init.test.ts`, `test/scripts/proef-kopie.test.ts`, `test/scripts/een-proefkopie.test.ts`
+- **een-proefkopie/AC-9** (build PR 1): Given `.claude/decisions.json`, `scripts/github-ruleset.sh` and `docs/nieuwe-app.md`, then `check:new-resource` is in each of them and `check:app-init` in none of them; the job `check:app-init` in `ci.yml` and the script in `package.json` still exist. Test: `test/scripts/een-proefkopie.test.ts`
+- **een-proefkopie/AC-10** (build PR 2): Given `.github/workflows/ci.yml`, then there is no job `check:app-init` any more. The job `check:new-resource` runs on `pull_request` and push to `main`, without `if:` and without a `paths` filter, and runs `pnpm check:new-resource`. `package.json` has no script `check:app-init`. Test: `test/scripts/een-proefkopie.test.ts`
+- **een-proefkopie/AC-11**: Given a fixture with a fast script that calls `planAppInit` without a guard, when the check runs, then it fails (exit code ≠ 0); the same script in the source without init succeeds. Test: `test/scripts/check-app-init.test.ts`
+- **een-proefkopie/AC-12**: Given the copy after step 2, then `package.json` is named `proef-app`, `.claude/gates.json` contains no `onderhoud`, `@proef-eigenaar` is in `.github/CODEOWNERS`, `origin/main` points to the rename commit and `template/main` to `basis`. Test: `test/scripts/check-app-init.test.ts`
+- **een-proefkopie/AC-13**: Given `scripts/kit/proef-kopie.mjs`, then `scripts/kit/draai-proef.mjs` imports `kopie()` and `script()` from it, `scripts/kit/check-new-resource.mjs` uses `draaiProef` from `draai-proef.mjs`, and neither of them defines `kopie()` or `script()` itself; importing `proef-kopie.mjs` or `draai-proef.mjs` starts no process and creates no folder. Test: `test/scripts/proef-kopie.test.ts`, `test/scripts/check-app-init.test.ts`
+
+## Edge cases
+
+| Situation | Behaviour | Error code |
 |---|---|---|
-| De PR raakt alleen `docs/` | volledige run, net als nu | n.v.t. |
-| Gate rood en het is onduidelijk welke stap het veroorzaakt | melding noemt de stappen; `--bewaar` laat de kopie staan | n.v.t. |
-| Een open PR van vóór bouw-PR 1 | draait `check:app-init` nog uit zijn eigen `ci.yml`; na de rulesetronde is die niet meer verplicht. In dat venster is hij op andere PR's niet verplicht, maar draait hij wel | n.v.t. |
-| `pnpm pr:verify` op bouw-PR 1 | leest `requiredChecks` van `main` en vindt `check:app-init` groen, want de job draait nog (stap 7) | n.v.t. |
-| De check in een app | faalt nu bij een ontbrekende `node_modules` of `.claude/gates.json`; `check:new-resource` deed dat niet. Gewenst: een verplichte check slaagt niet stil | n.v.t. |
-| Een template-update in een app die `check:app-init` schrapt | de eigenaar draait `scripts/github-ruleset.sh` opnieuw (stap in `docs/nieuwe-app.md`) | n.v.t. |
-| Gate in de kopie hangt | `timeout-minutes: 20` van de job; opruimen via de signaalhandler | n.v.t. |
+| The PR touches only `docs/` | full run, just as now | n/a |
+| Gate red and it is unclear which step causes it | the message names the steps; `--bewaar` keeps the copy | n/a |
+| An open PR from before build PR 1 | still runs `check:app-init` from its own `ci.yml`; after the ruleset round it is no longer required. In that window it is not required on other PRs, but it does run | n/a |
+| `pnpm pr:verify` on build PR 1 | reads `requiredChecks` from `main` and finds `check:app-init` green, because the job still runs (step 7) | n/a |
+| The check in an app | now fails on a missing `node_modules` or `.claude/gates.json`; `check:new-resource` did not do that. Desired: a required check does not pass silently | n/a |
+| A template update in an app that drops `check:app-init` | the owner runs `scripts/github-ruleset.sh` again (step in `docs/nieuwe-app.md`) | n/a |
+| Gate in the copy hangs | `timeout-minutes: 20` of the job; cleanup through the signal handler | n/a |
 
-## Raakt ook
+## Also affects
 
-- Bouw-PR 1: `scripts/kit/check-new-resource.mjs` (init-stap in de template, meldingen), `scripts/kit/check-app-init.mjs` (`draaiProef` met `genereer`), `scripts/kit/proef-kopie.mjs` (`CHECKNAMEN`, terugvalnaam), `.claude/decisions.json` en `scripts/github-ruleset.sh` (`check:app-init` weg), `docs/nieuwe-app.md` (twee opsommingen, plus de stap "draai de ruleset opnieuw als een template-update een verplichte check schrapt"), `.github/workflows/ci.yml` (commentaar in regel 1 en bij de job `new-resource`).
-- Bouw-PR 2: job `app-init` uit `ci.yml`, script `check:app-init` uit `package.json`, de CLI-ingang van `check-app-init.mjs`.
-- Tests (bestaande gewijzigd omdat deze spec het gedrag verandert, met reden in de PR): `test/scripts/check-app-init.test.ts` (meldingen; de criteria over job en verplichte check worden AC-9 en AC-10 hier), `test/scripts/proef-fixture.ts` (`CHECK`), `test/scripts/github-ruleset.test.ts`, `test/scripts/proef-kopie.test.ts` (één prefix). Wordt `check-app-init.test.ts` hernoemd, dan verhuist zijn sleutel in `eslint-suppressions.json` mee (aantal gelijk).
-- Herzien-markering (R-CI-05): ADR 0047 punt 9, en in spec app-init-proef stap 0, 1, 3 en 7, OV-4 en OV-5, en de criteria `app-init-proef/AC-1`, `-2`, `-5`, `-8`, `-12`, `-13`, `-15`, `-16` en `-17`. Spec app-init-proef is daarna verwijderd (R-CI-06); zijn criteria die nog gelden, staan hier als AC-2, AC-8 en AC-11 t/m AC-13.
-- Docs: `docs/gouden-pad.md` (regel over `pnpm check:new-resource`: ook `app:init` in de template), `docs/operations/agent-doorloop.md` (de alinea over `check:app-init`), `CHANGELOG.md`.
+- Build PR 1: `scripts/kit/check-new-resource.mjs` (init step in the template, messages), `scripts/kit/check-app-init.mjs` (`draaiProef` with `genereer`), `scripts/kit/proef-kopie.mjs` (`CHECKNAMEN`, fallback name), `.claude/decisions.json` and `scripts/github-ruleset.sh` (`check:app-init` removed), `docs/nieuwe-app.md` (two enumerations, plus the step "draai de ruleset opnieuw als een template-update een verplichte check schrapt"), `.github/workflows/ci.yml` (comment in line 1 and at the job `new-resource`).
+- Build PR 2: job `app-init` out of `ci.yml`, script `check:app-init` out of `package.json`, the CLI entry of `check-app-init.mjs`.
+- Tests (existing ones changed because this spec changes the behaviour, with the reason in the PR): `test/scripts/check-app-init.test.ts` (messages; the criteria on job and required check become AC-9 and AC-10 here), `test/scripts/proef-fixture.ts` (`CHECK`), `test/scripts/github-ruleset.test.ts`, `test/scripts/proef-kopie.test.ts` (one prefix). If `check-app-init.test.ts` is renamed, its key in `eslint-suppressions.json` moves along (same count).
+- Revision marking (R-CI-05): ADR 0047 point 9, and in spec app-init-proef step 0, 1, 3 and 7, OV-4 and OV-5, and the criteria `app-init-proef/AC-1`, `-2`, `-5`, `-8`, `-12`, `-13`, `-15`, `-16` and `-17`. Spec app-init-proef was deleted afterwards (R-CI-06); its criteria that still apply are here as AC-2, AC-8 and AC-11 to AC-13.
+- Docs: `docs/gouden-pad.md` (line about `pnpm check:new-resource`: also `app:init` in the template), `docs/operations/agent-doorloop.md` (the paragraph about `check:app-init`), `CHANGELOG.md`.
 
-## Buiten scope
+## Out of scope
 
-- De suite in de kopie in banen draaien zoals `gate:fast`. Dat kan later, op aanleiding.
-- Overslaan op grond van de diff (ADR 0073, alternatief 1).
-- `test:db`, `ui:check` of `check:snapshot` in de kopie.
+- Running the suite in the copy in lanes like `gate:fast`. That can come later, given a trigger.
+- Skipping based on the diff (ADR 0073, alternative 1).
+- `test:db`, `ui:check` or `check:snapshot` in the copy.
 
-## Testplan
+## Test plan
 
-- Unit (fixture-repo, seconden): AC-2 t/m AC-8, AC-11 en AC-12 in `test/scripts/check-app-init.test.ts` (of de opvolger), met de generatorstap als parameter, zodat de fixture geen echte generator nodig heeft.
-- AC-13: `test/scripts/proef-kopie.test.ts` leest de imports van beide scripts en importeert `proef-kopie.mjs` zonder bijwerking; `test/scripts/check-app-init.test.ts` doet dat voor `draai-proef.mjs`.
-- AC-9 en AC-10: tests die `ci.yml`, `package.json`, `decisions.json`, `github-ruleset.sh` en `nieuwe-app.md` lezen.
-- AC-1: uitslag van `pnpm check:new-resource` lokaal en de CI-job op de PR-SHA (`pnpm pr:verify`), met de gemeten duur van de job tegenover run #460.
-- Negatief bewijs in de PR: een tijdelijke commit met een test die `onderhoud` eist, met de rode `check:new-resource`-run als link. Daarna terugdraaien.
+- Unit (fixture repo, seconds): AC-2 to AC-8, AC-11 and AC-12 in `test/scripts/check-app-init.test.ts` (or its successor), with the generator step as a parameter, so that the fixture needs no real generator.
+- AC-13: `test/scripts/proef-kopie.test.ts` reads the imports of both scripts and imports `proef-kopie.mjs` without side effects; `test/scripts/check-app-init.test.ts` does that for `draai-proef.mjs`.
+- AC-9 and AC-10: tests that read `ci.yml`, `package.json`, `decisions.json`, `github-ruleset.sh` and `nieuwe-app.md`.
+- AC-1: result of `pnpm check:new-resource` locally and the CI job on the PR SHA (`pnpm pr:verify`), with the measured duration of the job compared with run #460.
+- Negative evidence in the PR: a temporary commit with a test that requires `onderhoud`, with the red `check:new-resource` run as a link. Then revert it.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten**: samenvoegen in één kopie, niet overslaan als de invoer gelijk is (eigenaar, 2026-11-03, keuze in de
-  projectthread; ADR 0073).
+- **OV-1 ✅ decided**: merge into one copy, do not skip when the input is the same (owner, 2026-11-03, choice in the
+  project thread; ADR 0073).
