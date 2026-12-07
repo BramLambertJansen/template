@@ -1,59 +1,62 @@
-# 0099 — De leeslijst van het rolhek wordt ruimer; schrijven blijft even streng, op een vervallen spec na
+# 0099 — The read list of the role gate gets wider; writing stays as strict, except for a withdrawn spec
 
-Status: geaccepteerd
+Status: accepted
 
-Herzien: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
-Herziet [0087](0087-reviewer-zoekt-met-git-grep.md) punt 5, [0064](0064-leesbudget-per-laag.md) punt 5 (de zin "pipes en
-`git grep` komen er niet bij") en [0091](0091-effecttoets-vervalt.md) punt 3 ("de toets vooraf wordt niet verder
-uitgekleed"), voor lezen en voor de inhoud van een vervallen spec (punt 4); en [0046](0046-werkstraat-en-beslisroute.md) punt 6 voor de inhoud van een vervallen spec.
-De zin in R-ROLE-10 die hierdoor een uitzondering krijgt, heeft twee bronnen: "geen nieuwe regel per programma meer" komt uit
-een verwijderd ADR, "niet verder uitgekleed" uit 0091 punt 3. Drempel: A3 (het
-rolhek wordt ruimer) en A4. Eigenaarbesluit 18 november 2026; de open vragen OV-2 tot OV-6 besloot de eigenaar op
-19 november 2026. Aanleiding: leerpunten #736, #753 en #757. Uitwerking: [spec rolhek-lezen](../specs/rolhek-lezen.md) AC-11
-tot AC-20.
+Revises [0087](0087-reviewer-zoekt-met-git-grep.md) point 5, [0064](0064-leesbudget-per-laag.md) point 5 (the sentence
+"pipes and `git grep` are not added") and [0091](0091-effecttoets-vervalt.md) point 3 ("the check in advance is not
+stripped down further"), for reading and for the content of a withdrawn spec (point 4); and
+[0046](0046-werkstraat-en-beslisroute.md) point 6 for the content of a withdrawn spec. The sentence in R-ROLE-10 that
+gets an exception through this has two sources: "no new rule per program any more" comes from a deleted ADR, "not
+stripped further" from 0091 point 3. Threshold: A3 (the role gate gets wider) and A4. Owner decision 18 November 2026;
+the owner decided the open questions OV-2 to OV-6 on 19 November 2026. Trigger: lessons #736, #753 and #757.
+Elaboration: [spec rolhek-lezen](../specs/rolhek-lezen.md) AC-11 to AC-20.
 
 ## Context
 
-Een reviewer en een ad-hoc leessubagent (een onbekende subagent telt als reviewer) kregen onschuldig leeswerk geweigerd:
-`wc`, `head`, `sed -n`, `ls`, `git worktree list`, `git branch -r`, `git tag --list`, `git ls-tree`, `git cat-file -s`,
-`git rev-parse`, `git -C <werkmap>`, `gh pr list`, `gh issue list --search` en pipes tussen lezers. Een triage bleef daardoor
-onvolledig, of de hoofdsessie moest vooraf alles aanleveren. Voor elke rol weigert het rolhek elke tekst met de naam van het
-mergescript, ook in een zoekpatroon, `git add`, een commitbericht of een branchglob. Een subagent kreeg een zoekpatroon met
-`gh pr list` geweigerd. Voor de andere rollen laat het rolhek de leescommando's uit #753 al door. #757 bleek een juiste
-weigering met een verkeerde melding: het ging om een vervallen spec, niet om een gebouwde.
+A reviewer and an ad-hoc read subagent (an unknown subagent counts as a reviewer) got harmless read work refused: `wc`,
+`head`, `sed -n`, `ls`, `git worktree list`, `git branch -r`, `git tag --list`, `git ls-tree`, `git cat-file -s`,
+`git rev-parse`, `git -C <werkmap>`, `gh pr list`, `gh issue list --search` and pipes between readers. A triage therefore
+stayed incomplete, or the main session had to supply everything in advance. For every role the role gate refuses every
+text with the name of the merge script, also in a search pattern, `git add`, a commit message or a branch glob. A
+subagent got a search pattern with `gh pr list` refused. For the other roles the role gate already lets the read
+commands from #753 through. #757 turned out to be a correct refusal with a wrong message: it was about a withdrawn spec,
+not a built one.
 
-## Besluit
+## Decision
 
-1. **De reviewer krijgt meer leesvormen, elk met een vaste optielijst en met de gevaarlijke buren uitdrukkelijk dicht.** Het
-   gaat om bestandslezers (`wc`, `head`, `tail`, `sed -n '<a>,<b>p'`, `ls`) die alleen bestanden lezen die git volgt en
-   waarvan het echte pad in de werkmap ligt, om pipes tussen lezers zonder redirect, om leesvormen van `git worktree`,
-   `branch`, `tag`, `ls-tree`, `cat-file` en `rev-parse`, om `git -C` naar de root van de repo of van een eigen werkmap, en om
-   `gh pr list` en `--search`. Een leesvorm komt erbij met een leerpunt en een tabeltest; dat is geen regel per programma
-   voor schrijven.
-2. **Het vangnet op de mergescriptnaam weigert alleen een segment dat iets kan starten.** Een naam als pad, patroon of
-   berichttekst in een lezer of in `git add|commit|…` telt niet. Een lezer telt alleen in de vorm die de reviewer mag, voor
-   elke rol dezelfde toets. Een naam telt wel in een segment met een uitvoerredirect, of in een lezer die zijn uitvoer via
-   een pipe doorgeeft aan iets dat start. Bij een substitutie of een onzekere lezing blijft de regel van nu gelden.
-3. **Het subagentvangnet op `gh` in tekst wijkt alleen voor zeker gelezen lezers** die binnen de repo lezen, zodat
-   `~/.config/gh` dicht blijft. Het vangnet op mergen en goedkeuren (WS-04) blijft voor elke rol.
-4. **Schrijven blijft even streng, met één uitzondering.** Geen schrijfregel vervalt. Architect en hoofdsessie mogen de
-   inhoud van een vervallen spec wijzigen (OV-2; de merge door de eigenaar beslist); een vervallen ADR blijft onwijzigbaar
-   (A4). Een weigering bij een documentovergang noemt de echte regel.
+1. **The reviewer gets more read forms, each with a fixed option list and with the dangerous neighbours explicitly
+   closed.** These are file readers (`wc`, `head`, `tail`, `sed -n '<a>,<b>p'`, `ls`) that only read files that git
+   tracks and whose real path is in the worktree, pipes between readers without a redirect, read forms of
+   `git worktree`, `branch`, `tag`, `ls-tree`, `cat-file` and `rev-parse`, `git -C` to the root of the repo or of a
+   worktree of its own, and `gh pr list` and `--search`. A read form is added with a lesson and a table test; that is
+   not a rule per program for writing.
+2. **The safety net on the merge script name refuses only a segment that can start something.** A name as a path,
+   pattern or message text in a reader or in `git add|commit|…` does not count. A reader counts only in the form the
+   reviewer may use, the same check for every role. A name does count in a segment with an output redirect, or in a
+   reader that passes its output through a pipe to something that starts. With a substitution or an uncertain reading
+   the current rule stays in force.
+3. **The subagent safety net on `gh` in text gives way only for readers read with certainty** that read within the
+   repo, so that `~/.config/gh` stays closed. The safety net on merging and approving (WS-04) stays for every role.
+4. **Writing stays as strict, with one exception.** No write rule is withdrawn. The architect and the main session may
+   change the content of a withdrawn spec (OV-2; the merge by the owner decides); a withdrawn ADR stays unchangeable
+   (A4). A refusal at a document transition names the real rule.
 
-## Alternatieven
+## Alternatives
 
-- **Alles wat leest toestaan, zonder lijst:** `sed`, `sort` en `uniq` schrijven, `find`, `awk` en `sed e` starten iets; zonder
-  lijst ziet het rolhek dat verschil niet.
-- **De naamweigering voor het mergescript schrappen:** dan opent een pipe naar `node` of `xargs` het mergescript buiten de
-  ankertoets (ADR 0069).
-- **Niets doen:** dan blijven triage en review afhankelijk van wat de hoofdsessie aanlevert, en dat ondermijnt de
-  onafhankelijkheid (R-ROLE-05).
+- **Allow everything that reads, without a list:** `sed`, `sort` and `uniq` write, `find`, `awk` and `sed e` start
+  something; without a list the role gate does not see that difference.
+- **Drop the name refusal for the merge script:** then a pipe to `node` or `xargs` opens the merge script outside the
+  anchor check (ADR 0069).
+- **Do nothing:** then triage and review stay dependent on what the main session supplies, and that undermines the
+  independence (R-ROLE-05).
 
-## Gevolgen
+## Consequences
 
-- R-ROLE-10 krijgt de uitzondering "behalve leesvormen volgens rolhek-lezen (0099)", en R-ROLE-11 krijgt
-  `gh pr list --search "merge"` als vals-positief.
-- `git ls-files -- 'scripts/kit/pr-mer*' | xargs node` gaat nu ook voor de hoofdsessie dicht; tot nu toe ging het door.
-- Het `w`- en `e`-commando van `sed` blijft voor de andere rollen een bekend gat (zelfde klasse als `node -e`); het komt op de
+- R-ROLE-10 gets the exception "except read forms according to rolhek-lezen (0099)", and R-ROLE-11 gets
+  `gh pr list --search "merge"` as a false positive.
+- `git ls-files -- 'scripts/kit/pr-mer*' | xargs node` now also closes for the main session; until now it went through.
+- The `w` and `e` commands of `sed` stay a known gap for the other roles (same class as `node -e`); it goes on the
   roadmap.

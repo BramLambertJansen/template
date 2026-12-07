@@ -1,74 +1,76 @@
-# 0107 — Gedragsbaseline voor tekstwijzigingen
+# 0107 — Behaviour baseline for text changes
 
-Status: geaccepteerd
+Status: accepted
 
-Wijzigt [0059](0059-leerlus-van-app-naar-template.md) punt 4 en [0078](0078-leerlus-met-bewijs.md) punt 2. Drempel: A4 (twee
-geaccepteerde ADR's wijzigen). Aanleiding: [overnameplan](../../reviews/2026-11-18-overnameplan-agentic.md) §6, rij 4d.
-Voorstel van de architect op verzoek van de hoofdsessie (2026-11-22); de merge door de eigenaar is het besluit.
+Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+
+Changes [0059](0059-leerlus-van-app-naar-template.md) point 4 and [0078](0078-leerlus-met-bewijs.md) point 2. Threshold: A4
+(changes two accepted ADRs). Trigger: [takeover plan](../../reviews/2026-11-18-overnameplan-agentic.md) §6, row 4d.
+Proposal by the architect at the request of the main session (2026-11-22); the merge by the owner is the decision.
 
 ## Context
 
-De ladder van 0059 punt 4 eist voor Type en Check een fixture die op de oude code faalt, en de job `leerpunt-bewijs` toetst
-dat (0078 punt 1). Voor de treden Skill, Padregel en `AGENTS.md` is het bewijs `geen test: <reden>` (0078 punt 2). Een
-tekstfix voor agentgedrag is daardoor een aanname: niemand laat zien dat het gedrag zonder de fix misgaat en met de fix niet.
-De generieke reproductie staat al in elk leerpunt-issue. Een volledig evalharnas, met betaalde runs in CI, veel runs en
-meerdere modellen, is groot (L) en wacht op de meetgrond van ST-09.
+The ladder of 0059 point 4 demands for Type and Check a fixture that fails on the old code, and the job `leerpunt-bewijs`
+tests that (0078 point 1). For the steps Skill, Path rule and `AGENTS.md` the evidence is `geen test: <reden>` (0078 point
+2). A text fix for agent behaviour is therefore an assumption: nobody shows that the behaviour goes wrong without the fix
+and not with it. The generic reproduction is already in every lesson issue. A full eval harness, with paid runs in CI,
+many runs and several models, is large (L) and waits for the measurement basis of ST-09.
 
-## Besluit
+## Decision
 
-1. **Bereik.** Een PR die een leerpunt sluit met trede Skill, Padregel of `AGENTS.md` heeft als bewijs een gedragsbaseline.
-   Die trede is de definitie van een gedragsleerpunt. De PR wijzigt tekst onder `.claude/agents/`, `.claude/skills/`,
-   `.claude/rules/`, `AGENTS.md` of `CLAUDE.md`. Een tekstwijziging zonder leerpunt valt er niet onder.
-2. **Scenario.** Het scenario wordt vastgelegd vóór de eerste run, uit de generieke reproductie van het issue. Het heeft drie
-   regels:
-   - `Prompt:` de letterlijke opdracht;
-   - `Beginstand:` de SHA van de merge-base en de stappen erop;
-   - `Criterium:` per run een ja of nee, af te lezen aan het eindbericht of aan de gevraagde commando's.
-3. **Runs.** Drie runs zonder de wijziging en drie met. De hoofdsessie draait elke run als ad-hoc subagent: verse context,
-   alleen lezen (R-ROLE-02), hetzelfde model voor alle zes runs. Eerst draaien de runs op de ongewijzigde tekst, daarna wordt
-   de tekst gewijzigd, en daarna volgen de runs met. Zo begint ook dit bewijs met een fixture die op het oude faalt.
-   Een run geeft de tekst die hij toetst (oud of nieuw) letterlijk in zijn opdracht mee, omdat agent- en skilldefinities bij
-   de start van een sessie geladen worden. Alleen gedrag dat in het eindbericht of in de gekozen commando's zichtbaar is, past;
-   gedrag dat schrijven vraagt (tests eerst, commit- of PR-vorm) krijgt `geen baseline: <reden>` (punt 6).
-4. **Geslaagd.** Ten minste één nee bij de runs zonder, en drie keer ja bij de runs met. Geven alle runs zonder al ja, dan
-   reproduceert het scenario niet. Dan wijzigt de PR de tekst niet, en de eigenaar beslist over het leerpunt.
-5. **Vastleggen.** De vastlegging staat in de PR-beschrijving, sectie `## Leerpunt`, met deze regel:
-   `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)`. Daaronder komt een blok
-   `### Scenario #<nr>` met de drie regels uit punt 2 en per run één regel: uitslag en wat er gebeurde, in één zin.
-   Transcripten gaan niet in de repo en niet in de meetopslag; `pnpm meting` telt de runs al als subagent-aanroepen.
-6. **Kosten.** Alleen runs in de sessie zelf: geen API-sleutel, geen headless runs in CI, geen nieuw secret, geen nieuwe
-   workflow of dependency. Hooguit zes runs per leerpunt. Past het scenario daar niet in, of hangt het af van de eigenaar of
-   van schrijven, dan wordt het bewijs `bewijs geen baseline: <reden>`.
-7. **Toets.** De job `leerpunt-bewijs` toetst alleen de vorm:
-   - `baseline:` alleen bij de treden uit punt 1;
-   - de tellingen uit punt 4;
-   - een pad uit punt 1 in de diff;
-   - het blok `### Scenario #<nr>` met de drie regels niet leeg.
-   Of de runs echt gedraaid zijn, toetst de eigenaar. Hij merget, net als bij `geen test:` en `meting:`.
-8. **Later.** Een evalharnas met betaalde runs vraagt een eigen ADR na ST-09, met de cijfers van ST-09.
+1. **Scope.** A PR that closes a lesson with step Skill, Path rule or `AGENTS.md` has a behaviour baseline as its
+   evidence. That step is the definition of a behaviour lesson. The PR changes text under `.claude/agents/`,
+   `.claude/skills/`, `.claude/rules/`, `AGENTS.md` or `CLAUDE.md`. A text change without a lesson does not fall under it.
+2. **Scenario.** The scenario is recorded before the first run, from the generic reproduction of the issue. It has three
+   lines:
+   - `Prompt:` the literal instruction;
+   - `Beginstand:` the SHA of the merge base and the steps on top of it;
+   - `Criterium:` per run a yes or no, readable from the final message or from the commands asked for.
+3. **Runs.** Three runs without the change and three with. The main session runs each run as an ad-hoc subagent: fresh
+   context, read only (R-ROLE-02), the same model for all six runs. First the runs on the unchanged text, then the text is
+   changed, and then the runs with it follow. So this evidence too starts with a fixture that fails on the old.
+   A run passes the text it tests (old or new) literally in its instruction, because agent and skill definitions are
+   loaded at the start of a session. Only behaviour visible in the final message or in the chosen commands fits;
+   behaviour that needs writing (tests first, commit or PR form) gets `geen baseline: <reden>` (point 6).
+4. **Passed.** At least one no in the runs without, and three times yes in the runs with. If all runs without already
+   give yes, the scenario does not reproduce. Then the PR does not change the text, and the owner decides on the lesson.
+5. **Recording.** The record is in the PR description, section `## Leerpunt`, with this line:
+   `- #<nr>: trede <Skill|Padregel|AGENTS.md>; bewijs baseline: zonder <a>/3, met 3/3 (<model>)`. Below it comes a block
+   `### Scenario #<nr>` with the three lines from point 2 and per run one line: outcome and what happened, in one sentence.
+   Transcripts do not go into the repo or into the metrics store; `pnpm meting` already counts the runs as subagent calls.
+6. **Cost.** Only runs in the session itself: no API key, no headless runs in CI, no new secret, no new workflow or
+   dependency. At most six runs per lesson. If the scenario does not fit in that, or depends on the owner or on writing,
+   the evidence becomes `bewijs geen baseline: <reden>`.
+7. **Test.** The job `leerpunt-bewijs` tests only the form:
+   - `baseline:` only with the steps from point 1;
+   - the counts from point 4;
+   - a path from point 1 in the diff;
+   - the block `### Scenario #<nr>` with the three lines not empty.
+   Whether the runs were really run, the owner checks. He merges, just as with `geen test:` and `meting:`.
+8. **Later.** An eval harness with paid runs needs its own ADR after ST-09, with the figures of ST-09.
 
-## Alternatieven
+## Alternatives
 
-- **Elke gedragsrelevante tekstwijziging, ook zonder leerpunt:** de grens is niet toetsbaar, en elke kleine tekstfix kost
-  zes runs.
-- **Alleen `.claude/agents/` en `.claude/skills/`, zoals het overnameplan noemt:** een padregel of `AGENTS.md` stuurt hetzelfde
-  gedrag en zou een aanname blijven.
-- **Vijf plus vijf runs:** sterker bewijs, maar bijna twee keer zo duur. Dat is pas zinvol als ST-09 laat zien hoe sterk de
-  runs uiteenlopen.
-- **Transcripten als bestand in de PR of in de meetopslag:** de repo groeit mee (R-DOC-09) en appdata kan meelekken; de
-  regel per run volstaat voor de toets van de eigenaar.
-- **Nu meteen een harnas in CI:** betaalde runs en een secret vóór de meetgrond; het overnameplan stelt dat uit.
+- **Every behaviour-relevant text change, also without a lesson:** the boundary is not testable, and every small text fix
+  costs six runs.
+- **Only `.claude/agents/` and `.claude/skills/`, as the takeover plan names:** a path rule or `AGENTS.md` steers the same
+  behaviour and would stay an assumption.
+- **Five plus five runs:** stronger evidence, but almost twice as expensive. That only makes sense once ST-09 shows how
+  much the runs diverge.
+- **Transcripts as a file in the PR or in the metrics store:** the repo grows with them (R-DOC-09) and app data can leak
+  along; the line per run is enough for the owner's check.
+- **A harness in CI right now:** paid runs and a secret before the measurement basis; the takeover plan postpones that.
 
-## Gevolgen
+## Consequences
 
-- Een gedragsleerpunt kost zes subagent-runs in de sessie en een blok in de PR. Een PR zonder leerpunt merkt niets.
-- Aanvaard risico: de hoofdsessie schrijft fix, scenario en oordeel zelf; dat is geen onafhankelijk bewijs (R-ROLE-05). De
-  eigenaar toetst het bij de merge, zoals bij `geen test:` en `meting:`.
-- `geen test:` blijft voor een integratie- of e2e-test (0078 punt 2). Voor de drie teksttreden wordt het `baseline:` of
+- A behaviour lesson costs six subagent runs in the session and a block in the PR. A PR without a lesson notices nothing.
+- Accepted risk: the main session writes fix, scenario and verdict itself; that is no independent evidence (R-ROLE-05).
+  The owner checks it at the merge, as with `geen test:` and `meting:`.
+- `geen test:` stays for an integration or e2e test (0078 point 2). For the three text steps it becomes `baseline:` or
   `geen baseline: <reden>`.
-- Bouw-PR (na de merge): spec `gedragsbaseline` met AC's; `scripts/kit/leerpunt.mjs` leest en toetst `baseline:`,
-  `geen baseline:` en het scenarioblok, en `sluitOordeel` telt een baseline als bewijs, met tests; de sectie Leerpunt in
-  `.github/pull_request_template.md`; de sluitzin in `opleveren` stap 8 (Edit door de hoofdsessie met akkoord van de
-  eigenaar); een recept in `docs/operations/` met de opdrachttekst voor een run; R-WORK-13 in het regelboek.
-- Klaar als: de job `leerpunt-bewijs` keurt een correcte baseline-regel goed en weigert met een foutmelding: `baseline:` bij
-  trede Check, `met 2/3`, `zonder 3/3`, een ontbrekend scenarioblok, en een diff zonder pad uit punt 1.
+- Build PR (after the merge): spec `gedragsbaseline` with ACs; `scripts/kit/leerpunt.mjs` reads and tests `baseline:`,
+  `geen baseline:` and the scenario block, and `sluitOordeel` counts a baseline as evidence, with tests; the section
+  Leerpunt in `.github/pull_request_template.md`; the closing sentence in `opleveren` step 8 (Edit by the main session with
+  approval of the owner); a recipe in `docs/operations/` with the instruction text for a run; R-WORK-13 in the rulebook.
+- Done when: the job `leerpunt-bewijs` approves a correct baseline line and refuses with an error message: `baseline:`
+  with step Check, `met 2/3`, `zonder 3/3`, a missing scenario block, and a diff without a path from point 1.

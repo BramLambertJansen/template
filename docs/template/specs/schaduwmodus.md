@@ -223,7 +223,7 @@ Collecting hits from other machines (ADR 0106, accepted risk).
 Tests first, and every test fails on the code from before the build (R-PRIN-04). Use temporary git repos with
 `GIT_COMMITTER_DATE` and an own `.claude/gates.json` with and without `onderhoud`, like `test/rails/ac-toets.test.ts`.
 After the build you run `pnpm ratchet`, which shows `schaduw-termijn` in `strikt`; the evidence goes in the PR (ADR 0106,
-"Klaar als"). AC-14 extends `test/scripts/ratchet-modules-los.test.ts` with `schaduw` (no weakening; reason in the PR,
+"Done when"). AC-14 extends `test/scripts/ratchet-modules-los.test.ts` with `schaduw` (no weakening; reason in the PR,
 R-TEST-02).
 
 ## Open questions
