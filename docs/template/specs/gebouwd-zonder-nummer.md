@@ -17,14 +17,14 @@ ADR 0104 withdraws is below in the withdrawn form. AC-16 and later are the build
 
 ## Roles and who sees what
 
-- **Developer:** bouwt een AC af door zijn test te schrijven; de merge beslist. Schrijft geen statusregel.
-- **Hoofdsessie en architect:** schrijven alleen eigenaarstatussen (`voorstel`, `goedgekeurd`, `vervallen`) in het voorstel
-  (R-WORK-08). Ook zij schrijven geen `status: gebouwd`; het rolhek weigert het elke rol (AC-20).
-- **Reviewer:** leest de stand per spec uit `feiten specs` of de AC-tabel; toetst zoals nu of een test die een AC-id noemt
-  het gedrag ook toetst (aanvaard risico, ADR 0104 Consequences), en legt elke nieuwe AC in de vorm `Vervallen door ADR <nummer>`
-  naast dat ADR.
-- **Eigenaar:** de merge is het besluit, zoals nu. Een app zet haar oude `gebouwd`-regels om wanneer ze wil.
-- **CI:** `check:docs` (via `pnpm ratchet`) en `check:roadmap` in `gate:fast` toetsen de PR die de stand verandert.
+- **Developer:** completes an AC by writing its test; the merge decides. Writes no status line.
+- **Main session and architect:** write only owner statuses (`voorstel`, `goedgekeurd`, `vervallen`) in the proposal
+  (R-WORK-08). They too write no `status: gebouwd`; the role gate refuses it to every role (AC-20).
+- **Reviewer:** reads the state per spec from `feiten specs` or the AC table; checks as now whether a test that names an AC id
+  also tests the behaviour (accepted risk, ADR 0104 Consequences), and holds every new AC in the form `Vervallen door ADR <nummer>`
+  against that ADR.
+- **Owner:** the merge is the decision, as now. An app converts its old `gebouwd` lines whenever it wants.
+- **CI:** `check:docs` (via `pnpm ratchet`) and `check:roadmap` in `gate:fast` check the PR that changes the state.
 
 ## Data changes (with grants)
 
@@ -379,51 +379,51 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   1, 3 and 5; 0080 points 4, 5 and 6; 0062 point 4; 0095 points 1–5 and 7; 0046 points 5, 6 and 10; 0089 point 8. ADR 0104 itself does
   not change.
 
-**Niet geraakt en beschermd**
+**Not affected and protected**
 
-- Geen migratie, route, permissie of resource, dus niet `check:migrations`, `check:secdef`, `test:db` of
+- No migration, route, permission or resource, so not `check:migrations`, `check:secdef`, `test:db` or
   `test/security/resources.ts`.
-- Beschermde paden: `rails/hooks/`, `.claude/`, `scripts/kit/` en `.kit/` vragen het akkoord van de eigenaar (niveau per pad:
-  `node scripts/kit/feiten.mjs pad <pad>`). `.claude/skills/` kan de sandbox niet schrijven (Edit in de hoofdsessie met
-  akkoord). Krijgen de twee nieuwe modules een padrij, dan volgt `.github/CODEOWNERS` (gegenereerd).
+- Protected paths: `rails/hooks/`, `.claude/`, `scripts/kit/` and `.kit/` need the owner's approval (level per path:
+  `node scripts/kit/feiten.mjs pad <pad>`). The sandbox cannot write `.claude/skills/` (Edit in the main session with
+  approval). If the two new modules get a path row, `.github/CODEOWNERS` (generated) follows.
 
-## Buiten scope
+## Out of scope
 
-- `gebouwd` afleiden uit de git-historie, een trailer of de PR-beschrijving (ADR 0104, Alternatives).
-- De omzetting van `docs/specs/` in een app.
-- Toetsen of een test het gedrag van zijn AC echt toetst (blijft bij de reviewer).
-- De regels van `check-roadmap` voor vinkjes.
+- Deriving `gebouwd` from the git history, a trailer or the PR description (ADR 0104, Alternatives).
+- The conversion of `docs/specs/` in an app.
+- Checking whether a test really tests the behaviour of its AC (stays with the reviewer).
+- The rules of `check-roadmap` for ticks.
 
-## Testplan
+## Test plan
 
-- Unit, puur: `test/rails/ac-dekking.test.ts` (nieuw), met een boom in het geheugen per geval: AC-5, AC-6, AC-16, AC-17,
-  AC-22, AC-23 en AC-25 (via `specs(lezer, map)` met een lezer in het geheugen). Daarnaast een importtoets: de
-  importspecificaties van `rails/hooks/lib/ac-dekking.mjs` (nieuw) bevatten geen `node:fs`, `node:child_process` of `scripts/kit`.
-- Tegenover de merge-base: `test/rails/ac-dekking-basis.test.ts` (nieuw), een tijdelijke git-repo met `origin/main` per
-  geval: AC-18, AC-19, AC-21, AC-26 en AC-29; per geval ook dat `.kit/baseline.json` na `ratchet:update` geen nieuwe sleutel heeft.
-- `check-roadmap`: `test/rails/check-roadmap-dekking.test.ts` (nieuw), met `roadmapMeldingen` en bronnen in het geheugen: AC-24.
-- Rolhek: `test/hooks/rolhek-gebouwd-afgeleid.test.ts` (nieuw), per rol en per stand van de vertrouwde basis: AC-20.
-- Bestandstoetsen: `test/rails/gebouwd-zonder-nummer.test.ts`: AC-27 en AC-28; AC-10 tot en met AC-12 en AC-14 blijven.
-- Elke rode fixture uit ADR 0104 Consequences heeft een geval: AC verliest zijn test (AC-18), nieuwe `status: gebouwd`
-  (AC-19), nieuw merkteken (AC-21), volledig gebouwd met roadmap-id zonder roadmapwijziging (AC-24), dood pad buiten een
-  AC-item van een deels gebouwde spec (AC-22); groene: vervallen AC zonder test (AC-5, AC-18), dood pad in een niet-gebouwd
-  AC-item (AC-22), oude `gebouwd # #<n>` (AC-17, AC-19).
-- Gates: `pnpm ratchet`, `pnpm check:roadmap`, `pnpm test` en `pnpm gate:fast` groen; "Done when" van ADR 0104 via AC-25
-  en AC-27.
+- Unit, pure: `test/rails/ac-dekking.test.ts` (new), with an in-memory tree per case: AC-5, AC-6, AC-16, AC-17,
+  AC-22, AC-23 and AC-25 (via `specs(lezer, map)` with an in-memory reader). In addition an import test: the
+  import specifiers of `rails/hooks/lib/ac-dekking.mjs` (new) contain no `node:fs`, `node:child_process` or `scripts/kit`.
+- Against the merge-base: `test/rails/ac-dekking-basis.test.ts` (new), a temporary git repo with `origin/main` per
+  case: AC-18, AC-19, AC-21, AC-26 and AC-29; per case also that `.kit/baseline.json` has no new key after `ratchet:update`.
+- `check-roadmap`: `test/rails/check-roadmap-dekking.test.ts` (new), with `roadmapMeldingen` and in-memory sources: AC-24.
+- Role gate: `test/hooks/rolhek-gebouwd-afgeleid.test.ts` (new), per role and per state of the trusted base: AC-20.
+- File tests: `test/rails/gebouwd-zonder-nummer.test.ts`: AC-27 and AC-28; AC-10 to AC-12 and AC-14 stay.
+- Every red fixture from ADR 0104 Consequences has a case: AC loses its test (AC-18), new `status: gebouwd`
+  (AC-19), new marker (AC-21), fully built with a roadmap id without a roadmap change (AC-24), dead path outside an
+  AC item of a partly built spec (AC-22); green ones: withdrawn AC without a test (AC-5, AC-18), dead path in a non-built
+  AC item (AC-22), old `gebouwd # #<n>` (AC-17, AC-19).
+- Gates: `pnpm ratchet`, `pnpm check:roadmap`, `pnpm test` and `pnpm gate:fast` green; "Done when" of ADR 0104 via AC-25
+  and AC-27.
 
-## Open vragen
+## Open questions
 
-- **OV-1 ✅ besloten** — Vorm: `status: gebouwd` zonder nummer (eigenaar, 2026-11-18). Herzien door ADR 0104: niemand
-  schrijft nog `gebouwd`.
-- **OV-2 ✅ besloten** — `pnpm docs:status` vervalt helemaal (eigenaar, 2026-11-18).
-- **OV-3 ✅ besloten** — Eén PR met ADR, checks en schrappen (eigenaar, 2026-11-18).
-- **OV-4 ✅ besloten** — De vervallen-vorm `Vervallen door ADR <nummer> … Was: …`, alleen met een geaccepteerd ADR (eigenaar,
+- **OV-1 ✅ decided** — Form: `status: gebouwd` without a number (owner, 2026-11-18). Revised by ADR 0104: nobody
+  writes `gebouwd` any more.
+- **OV-2 ✅ decided** — `pnpm docs:status` is removed entirely (owner, 2026-11-18).
+- **OV-3 ✅ decided** — One PR with ADR, checks and removals (owner, 2026-11-18).
+- **OV-4 ✅ decided** — The withdrawn form `Vervallen door ADR <nummer> … Was: …`, only with an accepted ADR (owner,
   2026-11-18).
-- **OV-5 ✅ besloten** — Herzien door ADR 0104: het rolhek weigert `status: gebouwd` elke rol (AC-20).
-- **OV-6 ✅ besloten** — Testlijst van de bouw van ADR 0095 (eigenaar, 2026-11-18).
-- **OV-7 ✅ besloten** — Bestaande tests mogen gewijzigd of geschrapt worden waar `status: gebouwd` of `vergeten-gebouwd`
-  vervalt, met de reden per bestand en geval in de PR (R-TEST-02; eigenaar, 2026-11-23).
-- **OV-8 ✅ besloten** — Verwijdert een PR een spec of zet ze haar op `vervallen`, dan mogen de tests van haar gebouwde AC's
-  weg zonder dat AC-18 rood wordt; een AC uit een levende spec zonder vervallen-vorm blijft rood (eigenaar, 2026-11-23).
-- **OV-9 ✅ besloten** — Een `goedgekeurde` spec zonder levend eigen AC heeft stand `niet`, als afwijking van de letter van
-  ADR 0104 punt 1 (eigenaar, 2026-11-23); AC-16 toetst het.
+- **OV-5 ✅ decided** — Revised by ADR 0104: the role gate refuses `status: gebouwd` to every role (AC-20).
+- **OV-6 ✅ decided** — Test list of the build of ADR 0095 (owner, 2026-11-18).
+- **OV-7 ✅ decided** — Existing tests may be changed or removed where `status: gebouwd` or `vergeten-gebouwd`
+  is removed, with the reason per file and case in the PR (R-TEST-02; owner, 2026-11-23).
+- **OV-8 ✅ decided** — If a PR deletes a spec or sets it to `vervallen`, the tests of its built ACs may
+  go without AC-18 turning red; an AC from a live spec without the withdrawn form stays red (owner, 2026-11-23).
+- **OV-9 ✅ decided** — A `goedgekeurde` spec without a live own AC has state `niet`, as a departure from the letter of
+  ADR 0104 point 1 (owner, 2026-11-23); AC-16 tests it.
