@@ -1,0 +1,20 @@
+{
+  "dutchHeadings": [
+    "Doel",
+    "Rollen en wie wat ziet",
+    "Datawijzigingen (met grants)",
+    "Routes en foutcodes",
+    "Koppeling",
+    "Kopieer de vorm van",
+    "Hergebruik en UX",
+    "Acceptatiecriteria",
+    "Randgevallen",
+    "Raakt ook",
+    "Buiten scope",
+    "Testplan",
+    "Open vragen"
+  ],
+  "dutchKeywords": ["Toets:", "(nieuw)", "(voorbeeld)", "(vervallen)", "n.v.t."],
+  "dutchStatusWords": ["goedgekeurd", "voorstel", "vervallen", "gebouwd"],
+  "dutchFrontKey": "sjabloon:"
+}
