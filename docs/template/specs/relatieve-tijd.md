@@ -1,65 +1,65 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: relatieve-tijd
 ---
 
-# Relatieve tijd: `format.relative` en `RelativeTime`
+# Relative time: `format.relative` and `RelativeTime`
 
-## Doel
+## Goal
 
-Elke app uit de template toont een tijdstip ten opzichte van nu ("3 minuten geleden", "gisteren", "over 2 dagen") met
-één formatter in `src/core/web/lib/format.ts` en één kitcomponent `RelativeTime`, zonder dependency en deterministisch
-testbaar door een expliciet referentietijdstip.
+Every app from the template shows a moment relative to now ("3 minuten geleden", "gisteren", "over 2 dagen") with
+one formatter in `src/core/web/lib/format.ts` and one kit component `RelativeTime`, without a dependency and deterministically
+testable through an explicit reference moment.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Geen nieuwe rol, permissie of zichtbaarheidsregel. De formatter en het component kennen geen accounts; ze tonen alleen
-het tijdstip dat de aanroeper doorgeeft. Het catalogusvoorbeeld staat op de bestaande route `/design-system` achter de
-bestaande guard `design-system:read`, met alleen vaste voorbeelddata (R-WEB-08).
+No new role, permission or visibility rule. The formatter and the component know no accounts; they only show
+the moment the caller passes. The catalogue example is on the existing route `/design-system` behind the
+existing guard `design-system:read`, with only fixed example data (R-WEB-08).
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen migratie, tabel, grant of opslag; tijd blijft een ISO-string uit de API (R-CODE-07).
+n/a — no migration, table, grant or storage; time stays an ISO string from the API (R-CODE-07).
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| n.v.t. | n.v.t. | n.v.t. | n.v.t. |
+| n/a | n/a | n/a | n/a |
 
-n.v.t. — geen route, permissie of foutcode; alles draait in de browser.
+n/a — no route, permission or error code; everything runs in the browser.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst; `Intl.RelativeTimeFormat` en `Intl.DateTimeFormat` zijn ingebouwd in browser en Node.
+n/a — no external service; `Intl.RelativeTimeFormat` and `Intl.DateTimeFormat` are built into browser and Node.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/web/lib/format.ts` — één formatter per soort waarde, gedeelde `LOCALE`, `parse()` die hard faalt op een ongeldige ISO-tijd.
-- `src/core/web/lib/format.test.ts` — Nederlandse uitvoer letterlijk vergelijken; de nieuwe test komt in een nieuw bestand ernaast.
-- `src/web/features/accounts/account-row.tsx` — hoe een scherm een ISO-tijd uit de API via `format` toont.
-- `src/core/web/ui/copy-button.tsx` — vorm van een klein publiek kitcomponent met `readonly` props-interface.
-- `src/web/features/design-system/input-utilities-examples.tsx` — catalogussectie met `Section` (id, titel, gebruikszin, `framed`).
-- `src/web/features/design-system/example-targets.ts` — vindplaats van het voorbeeld per component en tabblad.
-- `docs/ui-input-utilities.md` — vorm van de gebruiksdoc.
+- `src/core/web/lib/format.ts` — one formatter per kind of value, shared `LOCALE`, `parse()` that fails hard on an invalid ISO time.
+- `src/core/web/lib/format.test.ts` — compare Dutch output literally; the new test goes into a new file next to it.
+- `src/web/features/accounts/account-row.tsx` — how a screen shows an ISO time from the API via `format`.
+- `src/core/web/ui/copy-button.tsx` — shape of a small public kit component with a `readonly` props interface.
+- `src/web/features/design-system/input-utilities-examples.tsx` — catalogue section with `Section` (id, title, usage sentence, `framed`).
+- `src/web/features/design-system/example-targets.ts` — location of the example per component and tab.
+- `docs/ui-input-utilities.md` — shape of the usage doc.
 
-## Hergebruik en UX
+## Reuse and UX
 
-Hergebruikt `Intl.RelativeTimeFormat` binnen `src/core/web/lib/format.ts` en `format.dateTime` voor de volledige datum; geen nieuw component buiten de kit.
+Reuses `Intl.RelativeTimeFormat` within `src/core/web/lib/format.ts` and `format.dateTime` for the full date; no new component outside the kit.
 
 ### `format.relative(iso, now)`
 
-- Signatuur: `relative: (iso: string, now: Date): string`, als vijfde sleutel naast `date`, `dateTime`, `cents` en `number`.
-- Eén module-constante `new Intl.RelativeTimeFormat('nl-NL', { numeric: 'auto' })` met de bestaande `LOCALE`.
-- `iso` gaat door de bestaande `parse()`: een ongeldige ISO-tijd gooit `format: geen geldige ISO-tijd: '<iso>'`.
-  Een `now` met ongeldige tijd (`Number.isNaN(now.getTime())`) gooit `format: geen geldig referentietijdstip`.
-- Verschil `d = (tijd(iso) − now) / 1000` in seconden, negatief = verleden. `a = |d|`. Vaste grenzen (geen kalenderrekening,
-  geen tijdzone: een maand is 30 dagen, een jaar 365 dagen). Waarde = `Math.trunc(d / eenheid)` (afkappen richting nul,
-  nooit naar boven afronden):
+- Signature: `relative: (iso: string, now: Date): string`, as the fifth key next to `date`, `dateTime`, `cents` and `number`.
+- One module constant `new Intl.RelativeTimeFormat('nl-NL', { numeric: 'auto' })` with the existing `LOCALE`.
+- `iso` goes through the existing `parse()`: an invalid ISO time throws `format: geen geldige ISO-tijd: '<iso>'`.
+  A `now` with an invalid time (`Number.isNaN(now.getTime())`) throws `format: geen geldig referentietijdstip`.
+- Difference `d = (tijd(iso) − now) / 1000` in seconds, negative = past. `a = |d|`. Fixed bounds (no calendar arithmetic,
+  no time zone: a month is 30 days, a year 365 days). Value = `Math.trunc(d / eenheid)` (truncate towards zero,
+  never round up):
 
-| Bereik van `a` | Eenheid voor Intl | Waarde |
+| Range of `a` | Unit for Intl | Value |
 |---|---|---|
-| `a < 60` | `second` | altijd `0` (dus "nu", ook in de toekomst) |
+| `a < 60` | `second` | always `0` (so "nu", also in the future) |
 | `60 ≤ a < 3600` | `minute` | `trunc(d / 60)` |
 | `3600 ≤ a < 86400` | `hour` | `trunc(d / 3600)` |
 | `86400 ≤ a < 604800` | `day` | `trunc(d / 86400)` |
@@ -67,163 +67,163 @@ Hergebruikt `Intl.RelativeTimeFormat` binnen `src/core/web/lib/format.ts` en `fo
 | `2592000 ≤ a < 31536000` | `month` | `trunc(d / 2592000)` |
 | `a ≥ 31536000` | `year` | `trunc(d / 31536000)` |
 
-- De functie leest nooit zelf de klok; `now` is altijd een argument.
+- The function never reads the clock itself; `now` is always an argument.
 
 ### `<RelativeTime iso now? />`
 
-- Nieuw publiek kitcomponent `src/core/web/ui/relative-time.tsx`, export `RelativeTime` en `type RelativeTimeProps`
-  via `src/web/ui/index.ts`. Props: `readonly iso: string`, `readonly now?: Date` (standaard `new Date()` op het moment van renderen).
-- Rendert precies `<time dateTime={iso} title={format.dateTime(iso)}>{format.relative(iso, now)}<span className="sr-only"> ({format.dateTime(iso)})</span></time>`.
-  Zo leest een schermlezer de volledige datum mee (`title` alleen is niet toegankelijk), ziet een muisgebruiker hem als
-  tooltip, en blijft de zichtbare tekst kort. Geen eigen klassen voor kleur of typografie: het component erft van de ouder (`Text`, `TableCell`, `DescriptionList`).
-- Statisch bij render: geen timer, interval of live-verversing. Rendert de ouder opnieuw (bijv. een query-refetch), dan
-  rekent het opnieuw met een nieuwe `now`. Reden: geen timers in de kit houdt tests deterministisch en voorkomt
-  onnodige renders in lange lijsten; een app die live tekst wil, geeft zelf een `now` door.
-- Geen nieuwe dependency, token, variant of copytekst: alle zichtbare tekst komt uit `Intl` via `format`.
-- Bestaande componenten: `DescriptionList`, `Section`, `Stack`, `Text` (catalogus); `format.dateTime` (volledige datum).
+- New public kit component `src/core/web/ui/relative-time.tsx`, export `RelativeTime` and `type RelativeTimeProps`
+  via `src/web/ui/index.ts`. Props: `readonly iso: string`, `readonly now?: Date` (default `new Date()` at the moment of rendering).
+- Renders exactly `<time dateTime={iso} title={format.dateTime(iso)}>{format.relative(iso, now)}<span className="sr-only"> ({format.dateTime(iso)})</span></time>`.
+  This way a screen reader also reads the full date (`title` alone is not accessible), a mouse user sees it as a
+  tooltip, and the visible text stays short. No own classes for colour or typography: the component inherits from the parent (`Text`, `TableCell`, `DescriptionList`).
+- Static at render: no timer, interval or live refresh. If the parent renders again (e.g. a query refetch), it
+  recalculates with a new `now`. Reason: no timers in the kit keeps tests deterministic and prevents
+  needless renders in long lists; an app that wants live text passes its own `now`.
+- No new dependency, token, variant or copy text: all visible text comes from `Intl` via `format`.
+- Existing components: `DescriptionList`, `Section`, `Stack`, `Text` (catalogue); `format.dateTime` (full date).
 
-### Staten
+### States
 
-| Staat | Gedrag |
+| State | Behaviour |
 |---|---|
-| laden, leeg, fout, bezig, gelukt | n.v.t. — geen data ophalen; de ouder regelt die staten met `AsyncView`. |
-| ongeldige `iso` | Gooit dezelfde fout als `format.dateTime`; de bestaande ErrorBoundary van de route vangt hem (geen "Invalid Date"). |
-| verouderd | Tekst kan verouderen zolang de pagina open staat zonder nieuwe render; geaccepteerd (zie "Statisch bij render"). |
+| loading, empty, error, busy, success | n/a — no data fetching; the parent handles those states with `AsyncView`. |
+| invalid `iso` | Throws the same error as `format.dateTime`; the route's existing ErrorBoundary catches it (no "Invalid Date"). |
+| stale | Text can go stale as long as the page stays open without a new render; accepted (see "Static at render"). |
 
-### Alle zichtbare tekst letterlijk
+### All visible text verbatim
 
-Uitvoer van `format.relative` (vastgesteld met Node `Intl`, `nl-NL`, `numeric: 'auto'`):
+Output of `format.relative` (established with Node `Intl`, `nl-NL`, `numeric: 'auto'`):
 
-| `d` | Tekst |
+| `d` | Text |
 |---|---|
-| `0` t/m `±59` s | `nu` |
+| `0` to `±59` s | `nu` |
 | −60 s | `1 minuut geleden` |
 | −180 s | `3 minuten geleden` |
 | +300 s | `over 5 minuten` |
 | −3600 s | `1 uur geleden` |
-| −23 u 59 min | `23 uur geleden` |
-| +2 u | `over 2 uur` |
-| −1 dag | `gisteren` |
-| +1 dag | `morgen` |
-| −2 dagen | `eergisteren` |
-| +2 dagen | `overmorgen` |
-| +3 dagen | `over 3 dagen` |
-| −6 dagen | `6 dagen geleden` |
-| −7 dagen | `vorige week` |
-| +7 dagen | `volgende week` |
-| +14 dagen | `over 2 weken` |
-| −29 dagen | `4 weken geleden` |
-| −30 dagen | `vorige maand` |
-| +30 dagen | `volgende maand` |
-| −364 dagen | `12 maanden geleden` |
-| −365 dagen | `vorig jaar` |
-| +365 dagen | `volgend jaar` |
-| −3 × 365 dagen | `3 jaar geleden` |
+| −23 h 59 min | `23 uur geleden` |
+| +2 h | `over 2 uur` |
+| −1 day | `gisteren` |
+| +1 day | `morgen` |
+| −2 days | `eergisteren` |
+| +2 days | `overmorgen` |
+| +3 days | `over 3 dagen` |
+| −6 days | `6 dagen geleden` |
+| −7 days | `vorige week` |
+| +7 days | `volgende week` |
+| +14 days | `over 2 weken` |
+| −29 days | `4 weken geleden` |
+| −30 days | `vorige maand` |
+| +30 days | `volgende maand` |
+| −364 days | `12 maanden geleden` |
+| −365 days | `vorig jaar` |
+| +365 days | `volgend jaar` |
+| −3 × 365 days | `3 jaar geleden` |
 
-Schermlezertekst achter de relatieve tekst: ` (<format.dateTime(iso)>)`, bijv. ` (13 november 2026 om 11:00)`.
+Screen reader text after the relative text: ` (<format.dateTime(iso)>)`, e.g. ` (13 november 2026 om 11:00)`.
 
-Catalogus, tabblad "Gegevens tonen", sectie:
+Catalogue, tab "Gegevens tonen", section:
 
-- id `example-relative-time`, titel `RelativeTime`, gebruikszin `Een tijdstip ten opzichte van nu, met de volledige datum voor schermlezers en als tooltip.`
-- Een `DescriptionList` met vaste `now` = `2026-11-13T10:00:00Z` en deze termen en tijden:
+- id `example-relative-time`, title `RelativeTime`, usage sentence `Een tijdstip ten opzichte van nu, met de volledige datum voor schermlezers en als tooltip.`
+- A `DescriptionList` with fixed `now` = `2026-11-13T10:00:00Z` and these terms and times:
   `Zojuist` → `2026-11-13T09:59:30Z`; `Minuten geleden` → `2026-11-13T09:57:00Z`; `Vandaag` → `2026-11-13T07:00:00Z`;
   `Gisteren` → `2026-11-12T09:00:00Z`; `Vorige week` → `2026-11-05T10:00:00Z`; `Maanden geleden` → `2026-08-13T10:00:00Z`;
   `Jaren geleden` → `2023-11-13T10:00:00Z`; `Morgen` → `2026-11-14T10:00:00Z`; `Over 2 weken` → `2026-11-27T10:00:00Z`.
-- Zoekdoeltekst in `example-targets.ts`: `Bekijk tijdstippen in het verleden en de toekomst; de volledige datum staat in de tooltip.`
+- Search target text in `example-targets.ts`: `Bekijk tijdstippen in het verleden en de toekomst; de volledige datum staat in de tooltip.`
 
-### Focusvolgorde en toetsenbord
+### Focus order and keyboard
 
-`RelativeTime` is geen interactief element: geen `tabIndex`, geen rol, geen eigen toetsenbordbediening; het staat niet
-in de tabvolgorde. De volledige datum bereikt een schermlezer via de `sr-only`-tekst; een toetsenbordgebruiker die de
-exacte datum nodig heeft, krijgt die van het scherm via `format.dateTime` (keuze van de feature, niet van dit component).
+`RelativeTime` is not an interactive element: no `tabIndex`, no role, no own keyboard handling; it is not
+in the tab order. The full date reaches a screen reader via the `sr-only` text; a keyboard user who needs the
+exact date gets it from the screen via `format.dateTime` (a choice of the feature, not of this component).
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **relatieve-tijd/AC-1** — Gegeven `now = 2026-11-13T10:00:00Z`, wanneer `format.relative` wordt aangeroepen met elke
-  `d` uit de tabel "Alle zichtbare tekst letterlijk", dan is de uitvoer exact de bijbehorende tekst. Toets: `src/core/web/lib/format-relative.test.ts`
-- **relatieve-tijd/AC-2** — Gegeven dezelfde `now`, wanneer `d` precies op een grens ligt (59 s, 60 s, 3599 s, 3600 s,
-  86399 s, 86400 s, 604799 s, 604800 s, 2591999 s, 2592000 s, 31535999 s, 31536000 s, zowel verleden als toekomst), dan
-  kiest de functie de eenheid uit de grenzentabel (bijv. −59 s → `nu`, −60 s → `1 minuut geleden`, −3599 s → `59 minuten geleden`,
-  −86399 s → `23 uur geleden`, −604799 s → `6 dagen geleden`, −2591999 s → `4 weken geleden`, −31535999 s → `12 maanden geleden`). Toets: `src/core/web/lib/format-relative.test.ts`
-- **relatieve-tijd/AC-3** — Gegeven `d = −89 min`, dan is de uitvoer `1 uur geleden` (afkappen, niet `2 uur geleden`);
-  gegeven `d = −47 u`, dan `gisteren`; gegeven `d = −13 dagen`, dan `vorige week`. Toets: `src/core/web/lib/format-relative.test.ts`
-- **relatieve-tijd/AC-4** — Wanneer `iso` gelijk is aan `now`, of `now` een paar seconden vóór `iso` ligt, dan is de uitvoer `nu` (nooit `over 0 seconden` of `-0`). Toets: `src/core/web/lib/format-relative.test.ts`
-- **relatieve-tijd/AC-5** — Wanneer `iso` `'gisteren'` is, dan gooit `format.relative` `format: geen geldige ISO-tijd: 'gisteren'`;
-  wanneer `now` `new Date('x')` is, dan gooit hij `format: geen geldig referentietijdstip`. Toets: `src/core/web/lib/format-relative.test.ts`
-- **relatieve-tijd/AC-6** — Wanneer `format.relative` twee keer met dezelfde argumenten wordt aangeroepen onder een andere
-  systeemklok (`vi.setSystemTime`), dan is de uitvoer gelijk: de functie leest de klok niet. Toets: `src/core/web/lib/format-relative.test.ts`
-- **relatieve-tijd/AC-7** — Gegeven `<RelativeTime iso="2026-11-13T09:57:00Z" now={new Date('2026-11-13T10:00:00Z')} />`,
-  dan rendert één `time`-element met `dateTime="2026-11-13T09:57:00Z"`, `title="13 november 2026 om 10:57"`, zichtbare tekst
-  `3 minuten geleden` en `textContent` `3 minuten geleden (13 november 2026 om 10:57)`. Toets: `src/core/web/ui/relative-time.test.tsx`
-- **relatieve-tijd/AC-8** — Gegeven `<RelativeTime>` zonder `now` en een systeemklok op `2026-11-13T10:00:00Z` (`vi.setSystemTime`),
-  wanneer `iso` `2026-11-12T09:00:00Z` is, dan is de zichtbare tekst `gisteren`; na `vi.advanceTimersByTime` van een uur zonder
-  nieuwe render is de tekst ongewijzigd en staat er geen timer open (`vi.getTimerCount() === 0`). Toets: `src/core/web/ui/relative-time.test.tsx`
-- **relatieve-tijd/AC-9** — Het `time`-element heeft geen `tabIndex` en geen `role`; `RelativeTime` en `RelativeTimeProps` worden geëxporteerd uit `src/web/ui/index.ts`. Toets: `src/core/web/ui/relative-time.test.tsx`
-- **relatieve-tijd/AC-10** — Op `/design-system?vak=gegevens` staat de sectie `RelativeTime` met de gebruikszin uit deze spec en
-  de negen voorbeeldtermen met hun teksten (`nu`, `3 minuten geleden`, `3 uur geleden`, `gisteren`, `vorige week`, `3 maanden geleden`,
-  `3 jaar geleden`, `morgen`, `over 2 weken`); `pnpm check:catalogus` slaagt zonder uitzondering. Toets: `src/web/features/design-system/relative-time-examples.test.tsx`
-- **relatieve-tijd/AC-11** — De catalogussectie heeft geen axe-schendingen (een `scanAxe(page)` per breedte en thema) en geen pagina-overflow op 375 en 1280 px, licht en donker. Toets: `e2e/relative-time.spec.ts`
+- **relatieve-tijd/AC-1** — Given `now = 2026-11-13T10:00:00Z`, when `format.relative` is called with every
+  `d` from the table "All visible text verbatim", then the output is exactly the matching text. Test: `src/core/web/lib/format-relative.test.ts`
+- **relatieve-tijd/AC-2** — Given the same `now`, when `d` lies exactly on a bound (59 s, 60 s, 3599 s, 3600 s,
+  86399 s, 86400 s, 604799 s, 604800 s, 2591999 s, 2592000 s, 31535999 s, 31536000 s, both past and future), then
+  the function chooses the unit from the bounds table (e.g. −59 s → `nu`, −60 s → `1 minuut geleden`, −3599 s → `59 minuten geleden`,
+  −86399 s → `23 uur geleden`, −604799 s → `6 dagen geleden`, −2591999 s → `4 weken geleden`, −31535999 s → `12 maanden geleden`). Test: `src/core/web/lib/format-relative.test.ts`
+- **relatieve-tijd/AC-3** — Given `d = −89 min`, then the output is `1 uur geleden` (truncate, not `2 uur geleden`);
+  given `d = −47 u`, then `gisteren`; given `d = −13 dagen`, then `vorige week`. Test: `src/core/web/lib/format-relative.test.ts`
+- **relatieve-tijd/AC-4** — When `iso` equals `now`, or `now` is a few seconds before `iso`, then the output is `nu` (never `over 0 seconden` or `-0`). Test: `src/core/web/lib/format-relative.test.ts`
+- **relatieve-tijd/AC-5** — When `iso` is `'gisteren'`, then `format.relative` throws `format: geen geldige ISO-tijd: 'gisteren'`;
+  when `now` is `new Date('x')`, then it throws `format: geen geldig referentietijdstip`. Test: `src/core/web/lib/format-relative.test.ts`
+- **relatieve-tijd/AC-6** — When `format.relative` is called twice with the same arguments under a different
+  system clock (`vi.setSystemTime`), then the output is equal: the function does not read the clock. Test: `src/core/web/lib/format-relative.test.ts`
+- **relatieve-tijd/AC-7** — Given `<RelativeTime iso="2026-11-13T09:57:00Z" now={new Date('2026-11-13T10:00:00Z')} />`,
+  then one `time` element renders with `dateTime="2026-11-13T09:57:00Z"`, `title="13 november 2026 om 10:57"`, visible text
+  `3 minuten geleden` and `textContent` `3 minuten geleden (13 november 2026 om 10:57)`. Test: `src/core/web/ui/relative-time.test.tsx`
+- **relatieve-tijd/AC-8** — Given `<RelativeTime>` without `now` and a system clock at `2026-11-13T10:00:00Z` (`vi.setSystemTime`),
+  when `iso` is `2026-11-12T09:00:00Z`, then the visible text is `gisteren`; after `vi.advanceTimersByTime` of one hour without
+  a new render the text is unchanged and no timer is open (`vi.getTimerCount() === 0`). Test: `src/core/web/ui/relative-time.test.tsx`
+- **relatieve-tijd/AC-9** — The `time` element has no `tabIndex` and no `role`; `RelativeTime` and `RelativeTimeProps` are exported from `src/web/ui/index.ts`. Test: `src/core/web/ui/relative-time.test.tsx`
+- **relatieve-tijd/AC-10** — On `/design-system?vak=gegevens` there is the section `RelativeTime` with the usage sentence from this spec and
+  the nine example terms with their texts (`nu`, `3 minuten geleden`, `3 uur geleden`, `gisteren`, `vorige week`, `3 maanden geleden`,
+  `3 jaar geleden`, `morgen`, `over 2 weken`); `pnpm check:catalogus` passes without an exception. Test: `src/web/features/design-system/relative-time-examples.test.tsx`
+- **relatieve-tijd/AC-11** — The catalogue section has no axe violations (one `scanAxe(page)` per width and theme) and no page overflow at 375 and 1280 px, light and dark. Test: `e2e/relative-time.spec.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| `iso` gelijk aan `now` of binnen 59 s ervoor of erna | `nu` | n.v.t. |
-| Afkappen bij 1 u 29 min of 47 u | `1 uur geleden`, `gisteren`; nooit naar boven afronden | n.v.t. |
-| 23 u geleden maar op de vorige kalenderdag (Europe/Amsterdam) | `23 uur geleden`; geen kalenderrekening | n.v.t. |
-| 26 u geleden, kalendermatig eergisteren | `gisteren` (verstreken tijd telt, niet de kalender) | n.v.t. |
-| Zomer-/wintertijdovergang tussen `iso` en `now` | Verstreken seconden tellen; geen correctie | n.v.t. |
-| 7–13 dagen | `vorige week` / `volgende week` (Intl-tekst bij waarde ±1) | n.v.t. |
-| 30–59 dagen | `vorige maand` / `volgende maand` | n.v.t. |
-| ISO met andere offset (`+02:00`) of milliseconden | Zelfde verschil in seconden; `dateTime`-attribuut is de invoer letterlijk | n.v.t. |
-| Ongeldige `iso` | Gooit; ErrorBoundary van de route vangt het | n.v.t. |
-| Ongeldige `now` | Gooit `format: geen geldig referentietijdstip` | n.v.t. |
-| Pagina lang open zonder nieuwe render | Tekst verouderd; geen live-verversing (bewust) | n.v.t. |
+| `iso` equal to `now` or within 59 s before or after it | `nu` | n/a |
+| Truncating at 1 h 29 min or 47 h | `1 uur geleden`, `gisteren`; never round up | n/a |
+| 23 h ago but on the previous calendar day (Europe/Amsterdam) | `23 uur geleden`; no calendar arithmetic | n/a |
+| 26 h ago, by the calendar the day before yesterday | `gisteren` (elapsed time counts, not the calendar) | n/a |
+| Summer/winter time change between `iso` and `now` | Elapsed seconds count; no correction | n/a |
+| 7–13 days | `vorige week` / `volgende week` (Intl text at value ±1) | n/a |
+| 30–59 days | `vorige maand` / `volgende maand` | n/a |
+| ISO with another offset (`+02:00`) or milliseconds | Same difference in seconds; the `dateTime` attribute is the input verbatim | n/a |
+| Invalid `iso` | Throws; the route's ErrorBoundary catches it | n/a |
+| Invalid `now` | Throws `format: geen geldig referentietijdstip` | n/a |
+| Page open for a long time without a new render | Text stale; no live refresh (deliberate) | n/a |
 
-## Raakt ook
+## Also affects
 
-Beschermde core-paden (eigenaarakkoord via deze spec, R-REPO-03):
+Protected core paths (owner approval via this spec, R-REPO-03):
 
-- `src/core/web/lib/format.ts` — `relative` toegevoegd; bestaande sleutels ongewijzigd.
-- `src/core/web/ui/relative-time.tsx` — nieuw component.
+- `src/core/web/lib/format.ts` — `relative` added; existing keys unchanged.
+- `src/core/web/ui/relative-time.tsx` — new component.
 
-Overige bestanden van de bouw-PR:
+Other files of the build PR:
 
-- nieuw `src/core/web/lib/format-relative.test.ts` — AC-1 t/m AC-6 (het bestaande `format.test.ts` blijft ongewijzigd).
-- nieuw `src/core/web/ui/relative-time.test.tsx` — AC-7 t/m AC-9 (Vitest-project `web`, jsdom).
+- new `src/core/web/lib/format-relative.test.ts` — AC-1 to AC-6 (the existing `format.test.ts` stays unchanged).
+- new `src/core/web/ui/relative-time.test.tsx` — AC-7 to AC-9 (Vitest project `web`, jsdom).
 - `src/web/ui/index.ts` — export `RelativeTime`, `type RelativeTimeProps`.
-- nieuw `src/web/features/design-system/relative-time-examples.tsx` — `RelativeTimeSection`.
-- `src/web/features/design-system/vak-panels.tsx` — sectie in het paneel `gegevens`.
-- `src/web/features/design-system/example-targets.ts` — vindplaats `example-relative-time` in vak `gegevens`.
-- nieuw `src/web/features/design-system/relative-time-examples.test.tsx` — AC-10 (sectie, gebruikszin, teksten).
-- nieuw `e2e/relative-time.spec.ts` — AC-11 (375/1280 px, licht/donker, `scanAxe`, geen overflow).
-- nieuw `docs/ui-relative-time.md` — gebruiksdoc: signatuur, grenzentabel, statisch gedrag, wanneer `format.dateTime` wel.
+- new `src/web/features/design-system/relative-time-examples.tsx` — `RelativeTimeSection`.
+- `src/web/features/design-system/vak-panels.tsx` — section in the panel `gegevens`.
+- `src/web/features/design-system/example-targets.ts` — location `example-relative-time` in tab `gegevens`.
+- new `src/web/features/design-system/relative-time-examples.test.tsx` — AC-10 (section, usage sentence, texts).
+- new `e2e/relative-time.spec.ts` — AC-11 (375/1280 px, light/dark, `scanAxe`, no overflow).
+- new `docs/ui-relative-time.md` — usage doc: signature, bounds table, static behaviour, when to use `format.dateTime` instead.
 
-Checks die de bouw raakt: `pnpm check:catalogus` (nieuw publiek component + voorbeeld), `pnpm ui:check` (375/1280, axe),
-`pnpm ratchet` (o.a. docs-controle), lint/typecheck/format. Niet geraakt: `check:migrations`, `check:secdef`,
-`test:db`/policies, `test/security/resources.ts` en permissietests (geen tabel, route of permissie).
+Checks the build touches: `pnpm check:catalogus` (new public component + example), `pnpm ui:check` (375/1280, axe),
+`pnpm ratchet` (among others the docs check), lint/typecheck/format. Not touched: `check:migrations`, `check:secdef`,
+`test:db`/policies, `test/security/resources.ts` and permission tests (no table, route or permission).
 
-## Buiten scope
+## Out of scope
 
-- Live-verversing (timer, interval, `useNow`-hook) en een gedeelde klokprovider.
-- Kalenderrekening voor "gisteren"/"vorige week" in Europe/Amsterdam.
-- Andere talen dan `nl-NL`, `numeric: 'always'`, korte stijl (`3 min. geleden`).
-- Bestaande schermen (accounts, sessies) ombouwen naar `RelativeTime`; dat is een aparte, eigen keuze per scherm.
-- Wijzigingen aan `src/core/web/copy`, tokens, recepten, dependencies, scripts, regels of bestaande tests.
+- Live refresh (timer, interval, `useNow` hook) and a shared clock provider.
+- Calendar arithmetic for "gisteren"/"vorige week" in Europe/Amsterdam.
+- Languages other than `nl-NL`, `numeric: 'always'`, short style (`3 min. geleden`).
+- Converting existing screens (accounts, sessions) to `RelativeTime`; that is a separate choice per screen.
+- Changes to `src/core/web/copy`, tokens, recipes, dependencies, scripts, rules or existing tests.
 
-## Testplan
+## Test plan
 
-- Unit (`format-relative.test.ts`): tabel uit "Alle zichtbare tekst letterlijk" als `test.each`; grenzen uit AC-2 in beide
-  richtingen; afkappen (AC-3); `nu` en geen `-0` (AC-4); beide foutmeldingen (AC-5); klokonafhankelijkheid met `vi.setSystemTime` (AC-6).
-- Component (`relative-time.test.tsx`): attributen, zichtbare en volledige tekst (AC-7); standaard-`now`, geen timers met
-  fake timers (AC-8); geen `tabIndex`/`role` en barrel-export (AC-9).
-- Catalogus (`relative-time-examples.test.tsx`): sectie op `?vak=gegevens`, gebruikszin en negen teksten (AC-10); `pnpm check:catalogus`.
-- E2e (`e2e/relative-time.spec.ts`) tegen de echte lokale stack: 375/1280 px, licht/donker, `scanAxe`, geen overflow (AC-11).
-- Procesbewijs (geen AC): `git diff --stat origin/main -- package.json pnpm-lock.yaml` leeg en de volledige bestaande testsuite groen.
-- Risico: de teksten komen uit de ICU-data van de runtime. Zijn ze in een browser anders dan in Node, dan faalt AC-10 of AC-11 zichtbaar; meld dat en pas niets aan de grenzen aan zonder de eigenaar.
+- Unit (`format-relative.test.ts`): table from "All visible text verbatim" as `test.each`; bounds from AC-2 in both
+  directions; truncating (AC-3); `nu` and no `-0` (AC-4); both error messages (AC-5); clock independence with `vi.setSystemTime` (AC-6).
+- Component (`relative-time.test.tsx`): attributes, visible and full text (AC-7); default `now`, no timers with
+  fake timers (AC-8); no `tabIndex`/`role` and barrel export (AC-9).
+- Catalogue (`relative-time-examples.test.tsx`): section on `?vak=gegevens`, usage sentence and nine texts (AC-10); `pnpm check:catalogus`.
+- E2e (`e2e/relative-time.spec.ts`) against the real local stack: 375/1280 px, light/dark, `scanAxe`, no overflow (AC-11).
+- Process evidence (no AC): `git diff --stat origin/main -- package.json pnpm-lock.yaml` empty and the full existing test suite green.
+- Risk: the texts come from the ICU data of the runtime. If they differ in a browser from Node, AC-10 or AC-11 fails visibly; report that and change nothing in the bounds without the owner.
 
-## Open vragen
+## Open questions
 
-- **OV-1** — Tekst onder 60 s: `nu` (Intl, `format(0, 'second')`) of `zojuist`. Aanbeveling: `nu` — komt uit Intl zonder eigen copytekst in core, en klopt ook voor een tijdstip net in de toekomst; `zojuist` zou een tekst in `src/core/web/copy` en een aparte toekomstvariant vragen.
-- **OV-2** — "Gisteren" op verstreken tijd (24–48 u) of op kalenderdag in Europe/Amsterdam. Aanbeveling: verstreken tijd — deterministisch, tijdzone-onafhankelijk en eenvoudig te testen; de afwijking (26 u geleden is "gisteren", ook als het kalendermatig eergisteren was) staat in "Randgevallen".
-- **OV-3** — Live-verversing. Aanbeveling: niet in de kit; statisch bij render (zie "Hergebruik en UX"); een app die het nodig heeft, vraagt later een eigen spec.
+- **OV-1** — Text below 60 s: `nu` (Intl, `format(0, 'second')`) or `zojuist`. Recommendation: `nu` — comes from Intl without own copy text in core, and is also right for a moment just in the future; `zojuist` would need a text in `src/core/web/copy` and a separate future variant.
+- **OV-2** — "Gisteren" on elapsed time (24–48 h) or on calendar day in Europe/Amsterdam. Recommendation: elapsed time — deterministic, independent of time zone and simple to test; the deviation (26 h ago is "gisteren", even if by the calendar it was the day before yesterday) is in "Edge cases".
+- **OV-3** — Live refresh. Recommendation: not in the kit; static at render (see "Reuse and UX"); an app that needs it asks for its own spec later.

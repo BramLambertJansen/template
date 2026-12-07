@@ -1,150 +1,158 @@
 ---
-status: goedgekeurd # door de agent onder mandaat van de eigenaar (2026-10-11), open vragen volgens de aanbeveling; bevestigd door de eigenaar (2026-11-23)
+status: approved # door de agent onder mandaat van de eigenaar (2026-10-11), open vragen volgens de aanbeveling; bevestigd door de eigenaar (2026-11-23)
 namespace: rate-limit
 ---
 
-# Rate limit voor app-routes in `defineRoute`
+# Rate limit for app routes in `defineRoute`
 
-> Goedgekeurd door de agent onder mandaat van de eigenaar (2026-10-11). Elke open vraag is besloten volgens de aanbeveling
-> erbij; zie `docs/reviews/2026-10-11-keuzes-agent.md`. De eigenaar heeft dit bevestigd (2026-11-23).
+> Approved by the agent under the owner's mandate (2026-10-11). Each open question is decided following the recommendation
+> with it; see `docs/reviews/2026-10-11-keuzes-agent.md`. The owner has confirmed this (2026-11-23).
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Do not omit a heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-Elke route die via `defineRoute` ontstaat, heeft vanzelf een rate limit per gebruiker, opgeslagen in Postgres, met grenzen uit `limits.ts` en
-foutcode `RATE_LIMITED`, zodat een app er geen kan vergeten (framework §6, Verharding; roadmap stuk 3f).
+Every route created via `defineRoute` automatically has a rate limit per user, stored in Postgres, with limits from `limits.ts` and
+error code `RATE_LIMITED`, so an app cannot forget one (framework §6, Hardening; roadmap phase 1, part 3f).
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-| Rol | Ziet | Mag |
+| Role | Sees | May |
 |---|---|---|
-| anoniem | n.v.t.: een route van `defineRoute` eist login (401 vóór de rate limit) | — |
-| `user`, `admin` | bij overschrijding de tekst van `RATE_LIMITED` | binnen de grens elke route die zijn permissie toelaat |
-| ontwikkelaar van de app | kiest per contract een categorie (`lezen`, `schrijven`, `duur`) of de standaard per methode | grenzen alleen via `src/shared/limits.ts`, nooit boven de harde grens uit core |
+| anonymous | n/a: a route from `defineRoute` demands login (401 before the rate limit) | — |
+| `user`, `admin` | on exceeding, the text of `RATE_LIMITED` | within the limit, every route their permission allows |
+| app developer | chooses a category per contract (`lezen`, `schrijven`, `duur`) or the default per method | limits only via `src/shared/limits.ts`, never above the hard limit from core |
 
-- De teller is per gebruiker (`app.current_user_id()`), niet per sessie: meer tabbladen of apparaten delen dezelfde grens.
-- Better Auth (`/api/auth/*`) houdt zijn eigen rate limit (`better_auth."rateLimit"`, ADR 0013); deze spec verandert daar niets aan.
+- The counter is per user (`app.current_user_id()`), not per session: more tabs or devices share the same limit.
+- Better Auth (`/api/auth/*`) keeps its own rate limit (`better_auth."rateLimit"`, ADR 0013); this spec changes nothing there.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
 - **`app.rate_limits`** (`key text primary key`, `window_start timestamptz not null`, `hits integer not null check (hits > 0)`); `unlogged` (OV-3).
-  RLS aan en geforceerd. Grants: geen aan `app_authenticated`; `select, insert, update, delete` aan `app_definer`.
-  Policy `rate_limits_definer_all` (`for all to app_definer using (true) with check (true)`); geen andere policy.
-- **`app.consume_rate_limit(p_bucket text, p_window_seconds integer, p_max integer) returns integer`** — `security definer`, eigenaar `app_definer`,
-  `search_path = ''`, volledig gekwalificeerd; execute aan `app_authenticated`; klasse `client` in de functiecatalogus. Actorcontrole: zonder
-  `app.current_user_id()` 42501. Sleutel `p_bucket || ':' || app.current_user_id()` (de aanroeper kiest dus nooit de gebruiker). Eén statement
-  `insert … on conflict (key) do update`: een verlopen venster begint opnieuw op 1, anders `hits + 1`. Geeft 0 (toegestaan) of het aantal seconden tot
-  het venster afloopt, naar boven afgerond en minstens 1 (`greatest(1, ceil(…))`; nooit `Retry-After: 0`). Vast venster, zoals Better Auth (OV-4).
-  `p_window_seconds` en `p_max` > 0, anders 22023.
-- **Opruimen:** een rij per gebruiker per categorie; een verlopen rij wordt bij de volgende request hergebruikt, dus de tabel groeit hooguit tot
-  gebruikers × categorieën. Periodiek opruimen van rijen van inactieve gebruikers hangt af van ADR 0020 (achtergrondtaken, `voorgesteld`, PR #69); tot dat besluit niet.
-- Geen nieuwe rol. De pgTAP-invariant (RLS geforceerd, geen TRUNCATE/REFERENCES/TRIGGER) dekt de tabel vanzelf.
+  RLS enabled and forced. Grants: none to `app_authenticated`; `select, insert, update, delete` to `app_definer`.
+  Policy `rate_limits_definer_all` (`for all to app_definer using (true) with check (true)`); no other policy.
+- **`app.consume_rate_limit(p_bucket text, p_window_seconds integer, p_max integer) returns integer`** — `security definer`, owner `app_definer`,
+  `search_path = ''`, fully qualified; execute to `app_authenticated`; class `client` in the function catalogue. Actor check: without
+  `app.current_user_id()` 42501. Key `p_bucket || ':' || app.current_user_id()` (so the caller never chooses the user). One statement
+  `insert … on conflict (key) do update`: an expired window starts again at 1, otherwise `hits + 1`. Returns 0 (allowed) or the number of seconds until
+  the window ends, rounded up and at least 1 (`greatest(1, ceil(…))`; never `Retry-After: 0`). Fixed window, like Better Auth (OV-4).
+  `p_window_seconds` and `p_max` > 0, otherwise 22023.
+- **Cleanup:** one row per user per category; an expired row is reused on the next request, so the table grows at most to
+  users × categories. Periodic cleanup of rows of inactive users depends on ADR 0020 (background jobs, `voorgesteld`, PR #69); not until that decision.
+- No new role. The pgTAP invariant (RLS forced, no TRUNCATE/REFERENCES/TRIGGER) covers the table automatically.
 
-## Routes en foutcodes
+## Routes and error codes
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| alle | elke route uit `defineRoute` (nu `/api/me`, `/api/accounts*`) | ongewijzigd | erbij: `RATE_LIMITED` (HTTP 429, header `Retry-After` in seconden) |
+| all | every route from `defineRoute` (now `/api/me`, `/api/accounts*`) | unchanged | added: `RATE_LIMITED` (HTTP 429, header `Retry-After` in seconds) |
 
-- **Plek:** `createApp` roept `withUser(actor, …, { rateLimit })` aan; `withUser` doet de telling in een **eigen korte transactie**
-  (zelfde verbinding, `begin; enterActor; select app.consume_rate_limit(…); commit`) en pas daarna de transactie van de route. Twee redenen:
-  een GET draait `read only` (geen insert mogelijk), en een route die faalt en terugrolt, moet toch meetellen. `withUser` blijft de enige ingang;
-  er komt geen nieuwe export uit `src/core/api/db` (OV-2).
-- **Telling direct na `getSession`, vóór de inputvalidatie.** Nu valideert `routeHandler` de input vóór `withUser`, dus een `VALIDATION` zou niet
-  tellen en een script met ongeldige input zou de grens omzeilen. Daarom leest `routeHandler` de body nog vóór de telling (geen verbinding vast
-  tijdens het lezen), maar draaien JSON-parse en zod pas in de callback van `withUser`, als eerste stap vóór de rolcontrole (de volgorde
-  `VALIDATION` vóór `FORBIDDEN` blijft). Prijs: een ongeldig verzoek opent nu ook de routetransactie. Alleen 401, CSRF en een te grote body
-  tellen niet (die komen vóór de actor).
-- **Categorie per contract:** `defineContract({ …, rateLimit?: 'lezen' | 'schrijven' | 'duur' })`; zonder veld: GET → `lezen`, anders `schrijven`.
-  `inviteContract`, `reinviteContract` en (spec accountbeheer-uitbreiding) `reset-link` krijgen `duur` (ze versturen mail). Uitzetten kan niet.
-- **Grenzen** (OV-1): harde grens in `src/core/shared/limits.ts` (`RATE_LIMIT_WINDOW_SECONDS = 60`; per categorie het maximum per venster:
-  `lezen` 300, `schrijven` 60, `duur` 10); een app mag in `src/shared/limits.ts` lager, nooit hoger (test in `limits.test.ts`, zoals `MAX_PAGE_SIZE`).
-- **IP:** routes uit `defineRoute` hebben altijd een actor, dus de sleutel is de gebruiker. Een IP-sleutel (alleen uit `CLIENT_IP_HEADER`, ADR 0013)
-  is voor routes zonder actor, zoals de clientfouten-route (framework §3); die bouwt deze spec niet, maar de functie krijgt er in die spec een variant bij (OV-5).
-- `AppError('RATE_LIMITED', { retryAfter })`; `onError` zet `Retry-After` en geeft alleen `{ code, requestId }` terug.
+- **Place:** `createApp` calls `withUser(actor, …, { rateLimit })`; `withUser` does the count in its **own short transaction**
+  (same connection, `begin; enterActor; select app.consume_rate_limit(…); commit`) and only after that the route's transaction. Two reasons:
+  a GET runs `read only` (no insert possible), and a route that fails and rolls back must still count. `withUser` stays the only entry;
+  there is no new export from `src/core/api/db` (OV-2).
+- **Count directly after `getSession`, before input validation.** Now `routeHandler` validates the input before `withUser`, so a `VALIDATION` would not
+  count and a script with invalid input would bypass the limit. Therefore `routeHandler` still reads the body before the count (no connection held
+  while reading), but JSON parse and zod run only in the callback of `withUser`, as the first step before the role check (the order
+  `VALIDATION` before `FORBIDDEN` stays). Price: an invalid request now also opens the route transaction. Only 401, CSRF and a too large body
+  do not count (they come before the actor).
+- **Category per contract:** `defineContract({ …, rateLimit?: 'lezen' | 'schrijven' | 'duur' })`; without the field: GET → `lezen`, otherwise `schrijven`.
+  `inviteContract`, `reinviteContract` and (spec accountbeheer-uitbreiding) `reset-link` get `duur` (they send mail). Switching it off is not possible.
+- **Limits** (OV-1): hard limit in `src/core/shared/limits.ts` (`RATE_LIMIT_WINDOW_SECONDS = 60`; per category the maximum per window:
+  `lezen` 300, `schrijven` 60, `duur` 10); an app may go lower in `src/shared/limits.ts`, never higher (test in `limits.test.ts`, like `MAX_PAGE_SIZE`).
+- **IP:** routes from `defineRoute` always have an actor, so the key is the user. An IP key (only from `CLIENT_IP_HEADER`, ADR 0013)
+  is for routes without an actor, such as the client error route (framework §3); this spec does not build it, but the function gets a variant for it in that spec (OV-5).
+- `AppError('RATE_LIMITED', { retryAfter })`; `onError` sets `Retry-After` and returns only `{ code, requestId }`.
 
-## Hergebruik en UX
+## Integration
 
-- **Bestaande componenten:** geen nieuw scherm. De bestaande foutweergave (`AsyncView` bij laden, `Notice` of veldfout bij een mutatie) toont de
-  tekst uit `src/core/web/copy/errors.ts`. Opnieuw proberen gebeurt al niet: `shouldRetry` in `src/core/web/lib/query.ts` herhaalt geen 4xx en
-  mutaties hebben `retry: false` (bestaand gedrag, geen wijziging).
-- **Staten per scherm:** alleen "fout" komt erbij; na `Retry-After` werkt de volgende handeling weer. Laden, leeg, bezig, gelukt, verouderd: ongewijzigd.
-- **Alle zichtbare tekst letterlijk:**
+n/a — no external service.
 
-| Plek | Tekst |
+## Copy the shape of
+
+n/a — the existing shapes this spec follows are in "Routes and error codes" (the limit in `limits.ts` like `MAX_PAGE_SIZE`, `AppError` and `onError`) and in "Reuse and UX".
+
+## Reuse and UX
+
+- **Existing components:** no new screen. The existing error display (`AsyncView` when loading, `Notice` or field error on a mutation) shows the
+  text from `src/core/web/copy/errors.ts`. Retrying already does not happen: `shouldRetry` in `src/core/web/lib/query.ts` does not repeat a 4xx and
+  mutations have `retry: false` (existing behaviour, no change).
+- **States per screen:** only "error" is added; after `Retry-After` the next action works again. Loading, empty, busy, success, stale: unchanged.
+- **All visible text verbatim:**
+
+| Place | Text |
 |---|---|
-| Elke foutmelding bij `RATE_LIMITED` | "Te veel pogingen. Probeer het over een paar minuten opnieuw." (bestaande tekst; geen nieuwe) |
+| Every error message on `RATE_LIMITED` | "Te veel pogingen. Probeer het over een paar minuten opnieuw." (existing text; no new one) |
 
-- **Focusvolgorde en toetsenbord:** ongewijzigd; de melding heeft `role="alert"` en krijgt de focus, zoals elke foutmelding.
+- **Focus order and keyboard:** unchanged; the message has `role="alert"` and gets the focus, like every error message.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **rate-limit/AC-1** — Gegeven een `user` die binnen één venster het maximum van `schrijven` aan POST-verzoeken heeft gedaan, wanneer hij er nog één
-  doet, dan krijgt hij 429 met `{ code: 'RATE_LIMITED', requestId }` en een header `Retry-After` met een geheel getal tussen 1 en 60.
-- **rate-limit/AC-2** — Gegeven die geblokkeerde `user`, wanneer een andere gebruiker dezelfde route aanroept, dan slaagt die.
-- **rate-limit/AC-3** — Gegeven een afgelopen venster, wanneer de `user` opnieuw een verzoek doet, dan slaagt het en begint de telling op 1.
-- **rate-limit/AC-4** — Gegeven een route die faalt (`VALIDATION` door zod of ongeldige JSON, `FORBIDDEN`, of een fout in de handler), wanneer een
-  gebruiker hem herhaalt, dan telt elke poging mee.
-- **rate-limit/AC-5** — Gegeven een GET-route, wanneer de grens van `lezen` bereikt is, dan geeft de volgende GET `RATE_LIMITED`, terwijl de route
-  zelf nog steeds read only draait.
-- **rate-limit/AC-6** — Gegeven een admin op `/admin/accounts` en een uitgenodigd account, wanneer hij binnen één venster 11 keer "Opnieuw
-  uitnodigen" kiest (grens `duur` 10), dan ziet hij na de 11e keer "Te veel pogingen. Probeer het over een paar minuten opnieuw." en staan er
-  precies 10 uitnodigingen in Mailpit.
-- **rate-limit/AC-7** — Gegeven een app-grens in `src/shared/limits.ts` boven de harde grens uit core, dan faalt `limits.test.ts`.
+- **rate-limit/AC-1** — Given a `user` who has made the `schrijven` maximum of POST requests within one window, when he makes one
+  more, then he gets 429 with `{ code: 'RATE_LIMITED', requestId }` and a header `Retry-After` with an integer between 1 and 60. Test: `src/core/api/http/rate-limit.test.ts`
+- **rate-limit/AC-2** — Given that blocked `user`, when another user calls the same route, then it succeeds. Test: `test/api/rate-limit.int.test.ts`
+- **rate-limit/AC-3** — Given an ended window, when the `user` makes a request again, then it succeeds and the count starts at 1. Test: `test/api/rate-limit.int.test.ts`
+- **rate-limit/AC-4** — Given a route that fails (`VALIDATION` by zod or invalid JSON, `FORBIDDEN`, or an error in the handler), when a
+  user repeats it, then every attempt counts. Test: `src/core/api/http/rate-limit.test.ts`
+- **rate-limit/AC-5** — Given a GET route, when the `lezen` limit is reached, then the next GET gives `RATE_LIMITED`, while the route
+  itself still runs read only. Test: `test/api/rate-limit.int.test.ts`
+- **rate-limit/AC-6** — Given an admin on `/admin/accounts` and an invited account, when he chooses "Opnieuw
+  uitnodigen" 11 times within one window (limit `duur` 10), then after the 11th time he sees "Te veel pogingen. Probeer het over een paar minuten opnieuw." and there are
+  exactly 10 invitations in Mailpit. Test: `e2e/rate-limit.spec.ts`
+- **rate-limit/AC-7** — Given an app limit in `src/shared/limits.ts` above the hard limit from core, then `limits.test.ts` fails. Test: `src/shared/limits.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Twee gelijktijdige verzoeken op de laatste vrije plek | precies één slaagt (rijvergrendeling van de upsert) | `RATE_LIMITED` |
-| Verzoek zonder sessie | 401 vóór de telling; telt niet, maar kost wel een sessie-query (geen limiet; Better Auth en CSRF ervoor) | `UNAUTHENTICATED` |
-| Verzoek met ongeldige JSON of input | telt mee (telling vóór de validatie) | `VALIDATION` |
-| CSRF of te grote body | geweigerd vóór de telling; telt niet | `CSRF_REJECTED`, `PAYLOAD_TOO_LARGE` |
-| Database onbereikbaar tijdens de telling | verzoek faalt, geen doorlaten zonder telling (fail closed) | `INTERNAL_ERROR` |
-| Klok van de API wijkt af | geen effect: het venster gebruikt `pg_catalog.now()` van de database | — |
-| Directe aanroep van de functie met een negatief of nul maximum | geweigerd | — (22023) |
-| Directe `select` op `app.rate_limits` als `app_authenticated` | geweigerd (geen grant) | — (42501) |
-| Crash of failover van de database | tellers kwijt (`unlogged`); grens begint opnieuw | — |
-| Dev-login lokaal | valt buiten `defineRoute`, geen telling | — |
+| Two concurrent requests on the last free slot | exactly one succeeds (row lock of the upsert) | `RATE_LIMITED` |
+| Request without a session | 401 before the count; does not count, but does cost a session query (no limit; Better Auth and CSRF before it) | `UNAUTHENTICATED` |
+| Request with invalid JSON or input | counts (count before the validation) | `VALIDATION` |
+| CSRF or too large body | refused before the count; does not count | `CSRF_REJECTED`, `PAYLOAD_TOO_LARGE` |
+| Database unreachable during the count | request fails, no passing without a count (fail closed) | `INTERNAL_ERROR` |
+| Clock of the API is off | no effect: the window uses `pg_catalog.now()` of the database | — |
+| Direct call of the function with a negative or zero maximum | refused | — (22023) |
+| Direct `select` on `app.rate_limits` as `app_authenticated` | refused (no grant) | — (42501) |
+| Crash or failover of the database | counters lost (`unlogged`); the limit starts again | — |
+| Dev login locally | outside `defineRoute`, no count | — |
 
-## Raakt ook
+## Also affects
 
-- `src/core/api/db` (`WithUserOptions.rateLimit`, tweede transactie), `src/core/api/http/create-app.ts`, `src/core/api/route/kit.ts` en
-  `src/shared/contracts/kit.ts` (veld `rateLimit`), `src/core/api/errors.ts` (`retryAfter`, header in `onError`), `src/core/shared/limits.ts`, `src/shared/limits.ts`.
-- `src/core/api/http/create-app.ts`: inputvalidatie verhuist naar binnen de `withUser`-callback. Request-log telt `RATE_LIMITED` mee (bestaand veld `code`).
-- **Bekend gat (vervolg):** `/api/auth/change-password`, `/change-email` (spec eigen-account) en `/two-factor/generate-backup-codes` (spec
-  accountbeheer-uitbreiding) vallen buiten `defineRoute` en hebben alleen de limiet van Better Auth (3 per 10 s per IP en pad), niet per gebruiker.
-- Framework §6 (Verharding) noemt de rate limit van app-routes en de tweede transactie; `.claude/rules/api.md` noemt het contractveld.
-- De generator (`scripts/kit/templates/contract.ts.tmpl`) laat `rateLimit` weg (standaard per methode); dat is een opmerking in het sjabloon.
+- `src/core/api/db` (`WithUserOptions.rateLimit`, second transaction), `src/core/api/http/create-app.ts`, `src/core/api/route/kit.ts` and
+  `src/shared/contracts/kit.ts` (field `rateLimit`), `src/core/api/errors.ts` (`retryAfter`, header in `onError`), `src/core/shared/limits.ts`, `src/shared/limits.ts`.
+- `src/core/api/http/create-app.ts`: input validation moves into the `withUser` callback. The request log counts `RATE_LIMITED` (existing field `code`).
+- **Known gap (follow-up):** `/api/auth/change-password`, `/change-email` (spec eigen-account) and `/two-factor/generate-backup-codes` (spec
+  accountbeheer-uitbreiding) fall outside `defineRoute` and have only the limit of Better Auth (3 per 10 s per IP and path), not per user.
+- Framework §6 (Hardening) names the rate limit of app routes and the second transaction; `.claude/rules/api.md` names the contract field.
+- The generator (`scripts/kit/templates/contract.ts.tmpl`) omits `rateLimit` (default per method); that is a comment in the template.
 
-## Buiten scope
+## Out of scope
 
-Rate limit per IP voor routes zonder actor (clientfouten-route, eigen spec), CAPTCHA, schuivend venster of token bucket, een externe opslag (Redis),
-opruimen van oude rijen (ADR 0020), headers `RateLimit-*` naast `Retry-After`, de grenzen van Better Auth.
+Rate limit per IP for routes without an actor (client error route, own spec), CAPTCHA, sliding window or token bucket, an external store (Redis),
+cleanup of old rows (ADR 0020), headers `RateLimit-*` next to `Retry-After`, the limits of Better Auth.
 
-## Testplan
+## Test plan
 
-- **Unit:** standaardcategorie per methode; `limits.ts`: elke app-grens ≤ harde grens; `onError` zet `Retry-After` en lekt niets; de bestaande
-  test van `shouldRetry` (geen retry op 4xx) blijft groen.
-- **pgTAP:** policy `rate_limits_definer_all` op naam; geen grant aan `app_authenticated` op de tabel; `app.consume_rate_limit`: zonder actor 42501,
-  telt per gebruiker, venster verloopt, grens exact (max toegestaan, max + 1 niet), restduur naar boven afgerond en ≥ 1, ongeldige parameters 22023; functiecatalogus (`client`, reden: actor uit
-  `app.current_user_id()`); invarianten (RLS geforceerd).
-- **Integratie (`pnpm test:db`):** AC-1 t/m AC-5 met een verlaagde testgrens (grens als parameter van `createApp` in de testkit, niet via env);
-  racetest "twee verzoeken op de laatste plek"; een gefaalde route telt mee, ook `VALIDATION` en ongeldige JSON; GET blijft read only; per verboden
-  rol telt de geweigerde request mee (`user` op `/api/accounts` → `FORBIDDEN`, daarna `RATE_LIMITED`).
-- **E2E (`pnpm ui:check`, echte stack, CSP aan):** AC-6 met de echte grens (11 klikken, geen testknop of aparte e2e-grens; telling van de mails in
-  Mailpit); axe op 375 en 1280 px voor `/admin/accounts` met de melding van `RATE_LIMITED` zichtbaar.
+- **Unit:** default category per method; `limits.ts`: every app limit ≤ hard limit; `onError` sets `Retry-After` and leaks nothing; the existing
+  test of `shouldRetry` (no retry on 4xx) stays green.
+- **pgTAP:** policy `rate_limits_definer_all` by name; no grant to `app_authenticated` on the table; `app.consume_rate_limit`: without an actor 42501,
+  counts per user, window expires, limit exact (max allowed, max + 1 not), remaining duration rounded up and ≥ 1, invalid parameters 22023; function catalogue (`client`, reason: actor from
+  `app.current_user_id()`); invariants (RLS forced).
+- **Integration (`pnpm test:db`):** AC-1 to AC-5 with a lowered test limit (limit as a parameter of `createApp` in the test kit, not via env);
+  race test "two requests on the last slot"; a failed route counts, also `VALIDATION` and invalid JSON; GET stays read only; per forbidden
+  role the refused request counts (`user` on `/api/accounts` → `FORBIDDEN`, then `RATE_LIMITED`).
+- **E2E (`pnpm ui:check`, real stack, CSP on):** AC-6 with the real limit (11 clicks, no test button or separate e2e limit; count of the mails in
+  Mailpit); axe at 375 and 1280 px for `/admin/accounts` with the message of `RATE_LIMITED` visible.
 
-## Open vragen voor de eigenaar
+## Open questions
 
-- **OV-1** — Grenzen: venster 60 s; `lezen` 300, `schrijven` 60, `duur` 10 per gebruiker per venster? Aanbeveling: deze waarden; ruim genoeg voor
-  normaal gebruik met meerdere tabbladen, laag genoeg tegen een script.
-- **OV-2** — Telling in `withUser` (eigen transactie, geen nieuwe export) of een aparte export `consumeRateLimit()` uit `src/core/api/db`? Aanbeveling:
-  in `withUser`; de exportlijst in AGENTS.md en framework §2 blijft dan gelijk. Kosten in beide gevallen: twee transacties per request (extra
-  round-trips) en één hete rij per gebruiker per categorie (gelijktijdige verzoeken van één gebruiker wachten kort op elkaars rijvergrendeling).
-- **OV-3** — Tabel `unlogged` (geen WAL per request; tellers weg na crash en niet op een replica) of gewoon? Aanbeveling: `unlogged`; een verloren
-  teller kost hooguit één extra venster. Controleer bij de providerkeuze (ADR per app) dat `unlogged` daar mag.
-- **OV-4** — Vast venster (zoals Better Auth) of schuivend? Aanbeveling: vast; eenvoudig, één rij, en aan de rand hooguit twee keer de grens.
-- **OV-5** — Ook per IP tellen voor ingelogde routes? Aanbeveling: nee; met een actor is de gebruiker de betere sleutel, en achter een NAT delen veel
-  gebruikers één IP. IP alleen voor routes zonder actor, in hun eigen spec.
+- **OV-1** — Limits: window 60 s; `lezen` 300, `schrijven` 60, `duur` 10 per user per window? Recommendation: these values; wide enough for
+  normal use with several tabs, low enough against a script.
+- **OV-2** — Count in `withUser` (own transaction, no new export) or a separate export `consumeRateLimit()` from `src/core/api/db`? Recommendation:
+  in `withUser`; the export list in AGENTS.md and framework §2 then stays the same. Costs in both cases: two transactions per request (extra
+  round trips) and one hot row per user per category (concurrent requests of one user briefly wait for each other's row lock).
+- **OV-3** — Table `unlogged` (no WAL per request; counters gone after a crash and not on a replica) or regular? Recommendation: `unlogged`; a lost
+  counter costs at most one extra window. Check at the provider choice (ADR per app) that `unlogged` is allowed there.
+- **OV-4** — Fixed window (like Better Auth) or sliding? Recommendation: fixed; simple, one row, and at the edge at most twice the limit.
+- **OV-5** — Also count per IP for logged-in routes? Recommendation: no; with an actor the user is the better key, and behind a NAT many
+  users share one IP. IP only for routes without an actor, in their own spec.
