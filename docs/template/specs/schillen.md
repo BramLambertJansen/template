@@ -1,342 +1,342 @@
 ---
-status: goedgekeurd # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: approved # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
 namespace: schillen
 ---
 
-# Schillen: sidebar en topbalk, meerdere per app, en eigen layouts
+# Shells: sidebar and top bar, several per app, and own layouts
 
-Tweede van drie specs voor "Designsystem → Appstyling" (besluiten van de eigenaar, 2026-11-15: de template levert twee schillen,
-sidebar en topbalk; layouts kunnen per app worden aangepast of nieuw gemaakt). Zie ook [app-thema](app-thema.md) en
+Second of three specs for "Designsystem → Appstyling" (owner decisions, 2026-11-15: the template delivers two shells,
+sidebar and top bar; layouts can be adapted or newly made per app). See also [app-thema](app-thema.md) and
 [stijlladder](stijlladder.md).
 
-Stand nu: één schil, `AppShell` in `src/core/web/ui/app-shell.tsx` (sidebar met topbalk), die de app in
-`src/web/features/layout/app-layout.tsx` vult. Een app die een andere indeling wil, kan alleen core wijzigen (verboden,
-R-ARCH-07) of de schil overslaan en daarmee skip-link, focus na navigatie, offline-melding, toasts en printstijl opnieuw bouwen.
+Current state: one shell, `AppShell` in `src/core/web/ui/app-shell.tsx` (sidebar with top bar), which the app fills in
+`src/web/features/layout/app-layout.tsx`. An app that wants a different layout can only change core (forbidden,
+R-ARCH-07) or skip the shell and thereby rebuild skip link, focus after navigation, offline notice, toasts and print style.
 
-Deel A is functionele UI in core (R-WORK-18): spec, code, tests en gebruiksdocs in één PR. Deel A raakt daarnaast twee
-gate-paden voor de contracttest (`.dependency-cruiser.mjs`, `eslint.config.js`); dat akkoord geeft de eigenaar met deze spec.
-Deel B voegt een check aan `gate:fast` toe en raakt de skill `nieuw-scherm`: beschermde paden, risicowerk met een aparte
+Part A is functional UI in core (R-WORK-18): spec, code, tests and user docs in one PR. Part A also touches two
+gate paths for the contract test (`.dependency-cruiser.mjs`, `eslint.config.js`); the owner gives that approval with this spec.
+Part B adds a check to `gate:fast` and touches the skill `nieuw-scherm`: protected paths, risk work with a separate
 tester (R-WORK-04).
 
-| Deel | Inhoud | AC's |
+| Part | Content | ACs |
 |---|---|---|
-| **A — frame en twee schillen** | `ShellFrame` met de vaste garanties, `SidebarShell` (de huidige schil op het frame) en `TopbarShell`, schiltokens, de contracttest, één meldingenplek, voorbeelden op `/design-system` | AC-1 t/m AC-9, AC-15 t/m AC-19 |
-| **B — eigen schillen en meerdere per app** | de check die elke schil aan de contracttest koppelt, het patroon voor een tweede layoutroute, sectie in het gouden pad | AC-10 t/m AC-14 |
+| **A — frame and two shells** | `ShellFrame` with the fixed guarantees, `SidebarShell` (the current shell on the frame) and `TopbarShell`, shell tokens, the contract test, one notification place, examples on `/design-system` | AC-1 to AC-9, AC-15 to AC-19 |
+| **B — own shells and several per app** | the check that ties every shell to the contract test, the pattern for a second layout route, section in the golden path | AC-10 to AC-14 |
 
-## Doel
+## Goal
 
-Een app kiest per deel van de app een schil (sidebar, topbalk of een eigen layout) en houdt daarbij zonder eigen code
-dezelfde toegankelijkheid en hetzelfde gedrag als de bestaande schil.
+An app chooses a shell per part of the app (sidebar, top bar or an own layout) and keeps, without its own code,
+the same accessibility and the same behaviour as the existing shell.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-Een schil toont navigatie die de app al per rol filtert (`visibleNavItems` met `can()`); de schil zelf autoriseert niets. De
-voorbeelden op `/design-system` staan achter `guard('design-system:read')`.
+A shell shows navigation that the app already filters per role (`visibleNavItems` with `can()`); the shell itself
+authorises nothing. The examples on `/design-system` are behind `guard('design-system:read')`.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-n.v.t. — geen tabel of migratie.
+n/a — no table or migration.
 
-## Routes en foutcodes
+## Routes and error codes
 
-n.v.t. — geen API-route; de schillen zijn alleen frontend.
+n/a — no API route; the shells are frontend only.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Hergebruik en UX
+## Reuse and UX
 
-**Deel A**
+**Part A**
 
-- **`ShellFrame`** (nieuw, `src/core/web/ui/shell-frame.tsx`) bevat alles wat elke schil gemeen heeft en wat nu in `AppShell`
-  zit: de skip-link als eerste Tab-stop, precies één `main` met het doel van de skip-link, focus naar de `h1` na een
-  routewissel (`routeKey`), `OfflineNotice` precies één keer boven `main`, het lichte thema bij afdrukken en de
-  `print:`-regels. Het frame heeft benoemde plekken: `header`, `nav`, `aside` (optioneel), `children`. Het frame bepaalt geen
-  indeling: dat doet de schil met layout-klassen.
-- **Focus bij een schilwissel**: één regel. Het frame zet bij zijn mount de focus op de `h1`, behalve bij de eerste
-  weergave van het document; daarnaast, zoals nu, bij elke wissel van `routeKey`. Zo krijgt ook "inloggen → app" en
-  "portaal → beheer" de focus op de `h1`, en blijft hij bij het laden van de pagina waar de browser hem zet. Nu gaat die
-  focus verloren, omdat `useFocusOnRouteChange` in `src/core/web/ui/app-shell.tsx` alleen op een wijziging binnen één mount
-  reageert.
-- **Mechanisme**: `ShellSessionProvider` (core, `src/core/web/ui/shell-frame.tsx`; in `src/web/main.tsx` om de router)
-  houdt een ref "er is al een scherm getoond". Niet de provider zet die, maar het eerste scherm zelf: `ShellFrame` en
-  `CenteredCard` roepen `useMarkScreenShown()` aan. `ShellFrame` geeft een context "binnen een frame" door; binnen een frame,
-  bij `CenteredCard preview` en zonder provider doet `useMarkScreenShown` niets. Zo kan een `CenteredCard` in een schil
-  (zoals `src/web/features/account/email-confirm-page.tsx` onder `/_app`) de ref niet zetten voordat het frame hem leest:
-  effecten van kinderen lopen vóór die van de ouder. Zo telt pas de commit van het eerste echte scherm als eerste weergave,
-  ook als dat later komt dan de provider (de guard laadt de sessie async en `AppLayout` rendert `null` zolang die ontbreekt,
-  `src/web/features/layout/app-layout.tsx`). Het frame leest de ref bij zijn eerste effect-run en legt de beslissing
-  ("focus" of "niet") vast in een eigen ref, en zet daarna de gedeelde ref. Elke effect-run voert die vastgelegde
-  beslissing uit met een eigen cleanup; zo verplaatst de extra run van `StrictMode` de focus bij het eerste scherm niet,
-  en gaat de focus bij een latere mount niet verloren doordat de cleanup van de eerste run hem annuleert. Geen
-  router-staat in core-UI, geen modulevariabele. Zonder provider gedraagt het frame zich als nu: alleen focus bij een
-  wissel van `routeKey`.
-- **Eén meldingenplek** (eigenaar, 2026-11-24): `ToastProvider` rendert de meldingen zelf, één keer voor de hele app, na
-  zijn kinderen, zodat een melding een schilwissel overleeft. De lijst krijgt `data-toaster`, zodat tests hem kunnen tellen
-  zonder een rol of `aria-live` die de dubbele aankondiging uit `src/core/web/ui/toast.tsx` zou veroorzaken. `Toaster` is daarna intern: geen export meer uit
-  `src/core/web/ui/toast.tsx` en `src/web/ui/index.ts`. Een app die hem toch importeert, faalt bij de typecheck in plaats
-  van stil dubbele meldingen te tonen. De acht tests die nu `<ToastProvider>` plus `<Toaster />` renderen, laten die tweede
-  regel vallen (reden in de PR, R-TEST-02): `src/core/web/ui/toast.test.tsx`, `src/core/web/ui/toast-effect-timers.test.tsx`,
-  `src/core/web/ui/app-shell-print.test.tsx` en vijf tests in `src/web/features/design-system/`. Het toastvoorbeeld op
-  `/design-system` blijft. Gevolg: ook `/login` en `/uitnodiging` tonen nu meldingen. Meldingen volgen altijd het thema
-  van het document, ook binnen een deel met een eigen `ThemeScope` (eigenaar, 2026-11-24).
-- **`SidebarShell`**: de huidige `AppShell`, gebouwd op het frame, zelfde props en hetzelfde gedrag. `AppShell` blijft als
-  export bestaan en verwijst ernaar, zodat bestaande apps niets hoeven te wijzigen.
-- **`TopbarShell`** (nieuw): geen sidebar. Vanaf `md`, zodra de balk minstens 48rem breed is, staat de navigatie
-  horizontaal in de topbalk, links de items, rechts `topbarActions` en het profielmenu. Past het aantal items niet (meer
-  dan `TOPBAR_INLINE_ITEMS`, OV-1), dan staan de eerste items in de balk en de rest in een menu "Meer". Onder `md`, of
-  zolang de balk smaller is dan 48rem, toont de balk de menuknop met dezelfde sheet als de `SidebarShell`. Props gelijk
-  aan `SidebarShell` (`nav`, `userName`, `menuItems`, `topbarActions`, `routeKey`, `children`).
-- **Breakpoints in CSS**, geen `matchMedia` of breedtemeting in script (R-WEB-01); het aantal items in de balk is daarom een
-  vast getal en geen gemeten breedte. Daarnaast heeft de balk een container query met een drempel in `rem`: is de balk
-  smaller dan die drempel, dan toont hij de menuknop in plaats van de items. Een drempel in `rem` schaalt mee met de
-  tekstgrootte, zodat de balk bij 200 % tekst niet overloopt.
-- **Schiltokens** (componenttokens via het mechanisme van de spec app-thema deel A, hooguit zes): `--shell-sidebar-width`, `--shell-topbar-height`,
-  `--shell-content-max`, `--shell-content-padding`, `--shell-nav-gap`, `--shell-border-width`. De vaste maat
-  `md:grid-cols-[16rem_1fr]` verdwijnt. Standaardwaarden gelijk aan nu: `--shell-sidebar-width: 16rem`,
-  `--shell-topbar-height: 3.5rem` (nu `min-h-14`), `--shell-content-max: none`.
-- **Inhoudsbreedte**: `main` krijgt `--shell-content-max` als maximale breedte, gecentreerd; de standaard is geen maximum, zodat
-  de huidige schermen niet veranderen.
-- **Bestaande componenten**: `Sidebar`, `Topbar`, `NavLink`, `DropdownMenu` (voor "Meer" en het profielmenu), `Dialog` in
-  de vorm `sheet`, `OfflineNotice`, `Avatar`. Nieuw: `ShellFrame` en `TopbarShell` (reden: de garanties en de tweede
-  indeling bestaan nog nergens).
-- **Voorbeelden** (eigenaar, 2026-11-24: echt wisselen): een schil binnen een schil kan niet (twee `main`, twee skip-links,
-  axe faalt). Daarom toont `/design-system` geen verkleinde schillen, maar wisselt de hele pagina van schil. Het tabblad
-  "Schillen" heeft een keuze "Sidebar" / "Topbalk" en een keuze "3 items" / "9 items", beide in de URL
-  (`?schil=topbalk&items=9`, R-WEB-01); `src/web/routes/_app/design-system.tsx` valideert ze naast `q` en `vak`, met `.catch`
-  naar de standaard. `AppLayout` rendert op `/design-system` met `schil=topbalk` de `TopbarShell` in plaats van
-  `SidebarShell`, alleen als de actor `design-system:read` heeft; elders, of zonder dat recht, negeert hij de parameter.
-  De voorbeeldnavigatie staat in `src/web/features/layout/schil-voorbeeld.ts` (niet in `features/design-system`, zodat de
-  catalogus lazy blijft), met teksten in `src/web/copy/ui.ts`. Elk item wijst naar een vak en houdt de keuze vast
-  (`/design-system?schil=topbalk&items=9&vak=formulieren`); de vak-ids staan er letterlijk, en een test vergelijkt ze met
-  `src/web/features/design-system/vakken.ts`, zodat de layout niet uit de catalogus importeert. In `topbarActions` staat
-  de link "Gewone navigatie" (naar `/design-system` zonder `schil`), niet als navigatie-item. Dit is voorbeelddata
-  (R-WEB-08) en geen tweede schil van de app: een gevolg van het besluit "echt wisselen". `SidebarShell` en `ShellFrame`
-  zijn zo ook bereikbaar via `AppLayout` (R-UI-07). `TopbarShell` en `SidebarShell` worden letterlijk in
-  `src/web/features/layout/app-layout.tsx` gerenderd, want de catalogusdekking volgt dat bestand; `schil-voorbeeld.ts`
-  bevat alleen data.
-- **`NavLink` met zoekparameters**: heeft `href` een query, dan is de link actief als het pad gelijk is en elke parameter uit
-  `href` dezelfde waarde in de URL heeft; zonder query blijft het gedrag zoals nu (pad of subpad). Zo is in de
-  voorbeeldnavigatie precies het gekozen vak actief, ook als het in "Meer" staat.
-- **Staten**: een schil heeft geen laden, leeg of fout van zichzelf; zonder `nav`-items toont hij geen lege balk of sheet maar
-  laat de navigatie weg.
-- **Alle zichtbare tekst letterlijk**: in `src/core/web/copy/ui.ts` menu "Meer" en de toegankelijke naam van de
-  horizontale navigatie "Hoofdnavigatie"; in `src/web/features/design-system/vakken.ts` het vak "Schillen"; in
-  `src/web/copy/ui.ts` de keuzes "Sidebar", "Topbalk", "3 items", "9 items", de link "Gewone navigatie" en de namen van
-  de voorbeelditems. De bestaande teksten van skip-link en menuknop blijven.
-- **Contracttest** (in deel A, omdat AC-5 en AC-16 hem gebruiken): core levert `shellContract(Schil, opties)` voor Vitest
-  (zoals `fileStorageContract` in de spec bestandsopslag) in `src/core/web/ui/testing.tsx`, volgens de bestaande conventie
-  `<map>/testing.ts`. Het eerste argument is het schilcomponent als identifier, zodat `check:schillen` statisch ziet welke
-  schil een suite toetst; `opties` geeft de props en of er een `ShellSessionProvider` met een eerder weergegeven document
-  omheen staat. Het bestand importeert Vitest en Testing Library en exporteert geen componenten (fixtures staan in
-  `*.test.tsx`), dus de catalogus vraagt er niets voor. Het staat niet in de barrel; de regel `testing-alleen-in-tests` in
-  `.dependency-cruiser.mjs` en de bijbehorende lijst in `eslint.config.js` krijgen dit pad erbij, zodat alleen testbestanden
-  het importeren. Hij eist: één `main`; de skip-link is de eerste Tab-stop en verplaatst de focus naar `main`; na een wissel
-  van `routeKey`, en bij een mount nadat het document al is weergegeven, staat de focus op de `h1`; bij de eerste weergave
-  verplaatst de schil de focus niet, ook niet onder `StrictMode`; `OfflineNotice` staat er precies één keer; de schil
-  rendert geen meldingen (geen `[data-toaster]` binnen de schil); bij `print` zijn navigatie en balk verborgen.
-- **Focusvolgorde en toetsenbord**: skip-link → navigatie (in `TopbarShell`: items van links naar rechts, dan "Meer") →
-  `topbarActions` → profielmenu → `main`. "Meer" is een gewone `DropdownMenu` (pijltjes, Escape, focus terug op de knop). Het
-  actieve item heeft `aria-current="page"`, ook als het in "Meer" staat; dan heeft de knop "Meer" de actieve stijl.
+- **`ShellFrame`** (new, `src/core/web/ui/shell-frame.tsx`) holds everything every shell has in common and that is now in
+  `AppShell`: the skip link as the first Tab stop, exactly one `main` with the target of the skip link, focus to the `h1`
+  after a route change (`routeKey`), `OfflineNotice` exactly once above `main`, the light theme when printing and the
+  `print:` rules. The frame has named slots: `header`, `nav`, `aside` (optional), `children`. The frame decides no
+  layout: the shell does that with layout classes.
+- **Focus on a shell change**: one rule. On mount the frame puts the focus on the `h1`, except at the first
+  render of the document; in addition, as now, on every change of `routeKey`. This way "login → app" and
+  "portal → admin" also get the focus on the `h1`, and on page load it stays where the browser puts it. Today that
+  focus is lost, because `useFocusOnRouteChange` in `src/core/web/ui/app-shell.tsx` only reacts to a change within one
+  mount.
+- **Mechanism**: `ShellSessionProvider` (core, `src/core/web/ui/shell-frame.tsx`; in `src/web/main.tsx` around the router)
+  keeps a ref "a screen has already been shown". Not the provider sets it, but the first screen itself: `ShellFrame` and
+  `CenteredCard` call `useMarkScreenShown()`. `ShellFrame` passes down an "inside a frame" context; inside a frame,
+  with `CenteredCard preview` and without a provider `useMarkScreenShown` does nothing. This way a `CenteredCard` in a shell
+  (such as `src/web/features/account/email-confirm-page.tsx` under `/_app`) cannot set the ref before the frame reads it:
+  effects of children run before those of the parent. So only the commit of the first real screen counts as first render,
+  even if that comes later than the provider (the guard loads the session async and `AppLayout` renders `null` while it is
+  missing, `src/web/features/layout/app-layout.tsx`). The frame reads the ref on its first effect run and records the
+  decision ("focus" or "not") in a ref of its own, and then sets the shared ref. Every effect run carries out that recorded
+  decision with its own cleanup; this way the extra run of `StrictMode` does not move the focus on the first screen,
+  and on a later mount the focus is not lost because the cleanup of the first run cancels it. No
+  router state in core UI, no module variable. Without a provider the frame behaves as now: focus only on a
+  change of `routeKey`.
+- **One notification place** (owner, 2026-11-24): `ToastProvider` renders the notifications itself, once for the whole app,
+  after its children, so a notification survives a shell change. The list gets `data-toaster`, so tests can count it
+  without a role or `aria-live` that would cause the double announcement from `src/core/web/ui/toast.tsx`. `Toaster` is then internal: no longer exported from
+  `src/core/web/ui/toast.tsx` and `src/web/ui/index.ts`. An app that still imports it fails at the typecheck instead
+  of silently showing double notifications. The eight tests that now render `<ToastProvider>` plus `<Toaster />` drop that
+  second line (reason in the PR, R-TEST-02): `src/core/web/ui/toast.test.tsx`, `src/core/web/ui/toast-effect-timers.test.tsx`,
+  `src/core/web/ui/app-shell-print.test.tsx` and five tests in `src/web/features/design-system/`. The toast example on
+  `/design-system` stays. Consequence: `/login` and `/uitnodiging` now also show notifications. Notifications always follow
+  the theme of the document, also inside a part with its own `ThemeScope` (owner, 2026-11-24).
+- **`SidebarShell`**: the current `AppShell`, built on the frame, same props and same behaviour. `AppShell` stays as an
+  export and points to it, so existing apps need not change anything.
+- **`TopbarShell`** (new): no sidebar. From `md`, once the bar is at least 48rem wide, the navigation sits
+  horizontally in the top bar, the items on the left, `topbarActions` and the profile menu on the right. If the number of
+  items does not fit (more than `TOPBAR_INLINE_ITEMS`, OV-1), the first items are in the bar and the rest in a "Meer" menu.
+  Below `md`, or while the bar is narrower than 48rem, the bar shows the menu button with the same sheet as the
+  `SidebarShell`. Props equal to `SidebarShell` (`nav`, `userName`, `menuItems`, `topbarActions`, `routeKey`, `children`).
+- **Breakpoints in CSS**, no `matchMedia` or width measurement in script (R-WEB-01); the number of items in the bar is
+  therefore a fixed number and not a measured width. In addition the bar has a container query with a threshold in `rem`:
+  if the bar is narrower than that threshold, it shows the menu button instead of the items. A threshold in `rem` scales
+  with the text size, so the bar does not overflow at 200 % text.
+- **Shell tokens** (component tokens via the mechanism of the spec app-thema part A, at most six): `--shell-sidebar-width`, `--shell-topbar-height`,
+  `--shell-content-max`, `--shell-content-padding`, `--shell-nav-gap`, `--shell-border-width`. The fixed size
+  `md:grid-cols-[16rem_1fr]` goes away. Default values equal to now: `--shell-sidebar-width: 16rem`,
+  `--shell-topbar-height: 3.5rem` (now `min-h-14`), `--shell-content-max: none`.
+- **Content width**: `main` gets `--shell-content-max` as its maximum width, centred; the default is no maximum, so
+  the current screens do not change.
+- **Existing components**: `Sidebar`, `Topbar`, `NavLink`, `DropdownMenu` (for "Meer" and the profile menu), `Dialog` in
+  the shape `sheet`, `OfflineNotice`, `Avatar`. New: `ShellFrame` and `TopbarShell` (reason: the guarantees and the second
+  layout do not exist anywhere yet).
+- **Examples** (owner, 2026-11-24: real switching): a shell inside a shell is not possible (two `main`, two skip links,
+  axe fails). That is why `/design-system` does not show scaled-down shells; instead the whole page switches shell. The tab
+  "Schillen" has a choice "Sidebar" / "Topbalk" and a choice "3 items" / "9 items", both in the URL
+  (`?schil=topbalk&items=9`, R-WEB-01); `src/web/routes/_app/design-system.tsx` validates them next to `q` and `vak`, with `.catch`
+  to the default. On `/design-system` with `schil=topbalk`, `AppLayout` renders the `TopbarShell` instead of
+  `SidebarShell`, only if the actor has `design-system:read`; elsewhere, or without that permission, it ignores the parameter.
+  The example navigation is in `src/web/features/layout/schil-voorbeeld.ts` (not in `features/design-system`, so the
+  catalogue stays lazy), with texts in `src/web/copy/ui.ts`. Every item points to a section and keeps the choice
+  (`/design-system?schil=topbalk&items=9&vak=formulieren`); the section ids are written out literally, and a test compares
+  them with `src/web/features/design-system/vakken.ts`, so the layout does not import from the catalogue. In `topbarActions`
+  is the link "Gewone navigatie" (to `/design-system` without `schil`), not as a navigation item. This is example data
+  (R-WEB-08) and not a second shell of the app: a consequence of the decision "real switching". `SidebarShell` and `ShellFrame`
+  are thus also reachable via `AppLayout` (R-UI-07). `TopbarShell` and `SidebarShell` are rendered literally in
+  `src/web/features/layout/app-layout.tsx`, because the catalogue coverage follows that file; `schil-voorbeeld.ts`
+  holds only data.
+- **`NavLink` with search parameters**: if `href` has a query, the link is active when the path is equal and every parameter
+  from `href` has the same value in the URL; without a query the behaviour stays as now (path or subpath). This way exactly
+  the chosen section is active in the example navigation, even if it is in "Meer".
+- **States**: a shell has no loading, empty or error state of its own; without `nav` items it shows no empty bar or sheet
+  but leaves out the navigation.
+- **All visible text verbatim**: in `src/core/web/copy/ui.ts` the menu "Meer" and the accessible name of the
+  horizontal navigation "Hoofdnavigatie"; in `src/web/features/design-system/vakken.ts` the section "Schillen"; in
+  `src/web/copy/ui.ts` the choices "Sidebar", "Topbalk", "3 items", "9 items", the link "Gewone navigatie" and the names of
+  the example items. The existing texts of skip link and menu button stay.
+- **Contract test** (in part A, because AC-5 and AC-16 use it): core provides `shellContract(Schil, opties)` for Vitest
+  (like `fileStorageContract` in the spec bestandsopslag) in `src/core/web/ui/testing.tsx`, following the existing convention
+  `<map>/testing.ts`. The first argument is the shell component as an identifier, so `check:schillen` sees statically which
+  shell a suite tests; `opties` gives the props and whether a `ShellSessionProvider` with a previously rendered document
+  surrounds it. The file imports Vitest and Testing Library and exports no components (fixtures are in
+  `*.test.tsx`), so the catalogue asks nothing for it. It is not in the barrel; the rule `testing-alleen-in-tests` in
+  `.dependency-cruiser.mjs` and the matching list in `eslint.config.js` get this path added, so only test files
+  import it. It requires: one `main`; the skip link is the first Tab stop and moves the focus to `main`; after a change
+  of `routeKey`, and on a mount after the document has already been rendered, the focus is on the `h1`; at the first render
+  the shell does not move the focus, not under `StrictMode` either; `OfflineNotice` is there exactly once; the shell
+  renders no notifications (no `[data-toaster]` inside the shell); on `print` navigation and bar are hidden.
+- **Focus order and keyboard**: skip link → navigation (in `TopbarShell`: items from left to right, then "Meer") →
+  `topbarActions` → profile menu → `main`. "Meer" is a regular `DropdownMenu` (arrow keys, Escape, focus back on the button). The
+  active item has `aria-current="page"`, also when it is in "Meer"; then the "Meer" button has the active style.
 
-**Deel B**
+**Part B**
 
-- **Eigen schil**: een app bouwt een eigen layout in `src/web/ui/` op `ShellFrame` (bijvoorbeeld een volledig scherm zonder
-  navigatie voor een vast opgesteld apparaat, of een schil met een tabbalk onderaan). De app vult de plekken en kiest de
-  indeling met layout-klassen en schiltokens; de garanties komen uit het frame. Een eigen schil is de vijfde trede van de
-  [stijlladder](stijlladder.md) en vraagt dus een akkoord van de eigenaar.
-- **Begrippen voor de check**: een *layoutroute* is een routebestand in `src/web/routes/` waarvan het route-id precies één
-  segment heeft dat met `_` begint (`/_app`, `/_portaal`); kindroutes zoals `/_app/account` en de root-route (`__root.tsx`)
-  zijn geen layoutroute. Geneste layouts zonder pad (`/_app/_stap`) vallen bewust buiten de check: ze horen binnen de schil
-  van hun ouder en renderen geen eigen frame. Een
-  *geregistreerde schil* is `SidebarShell`, `TopbarShell`, de export `AppShell`, of een component in `src/web/ui/` dat
-  `ShellFrame` rendert en waarop een test `shellContract` draait.
-- **Check**: `pnpm check:schillen` (in `gate:fast`) faalt als:
-  1. een component in een niet-testbestand in `src/core/web/ui/` of `src/web/ui/` `ShellFrame` rendert zonder een test die
-     `shellContract` op dat component draait;
-  2. het component van een layoutroute, of het layoutcomponent dat het rendert, geen geregistreerde schil rendert;
-  3. `ShellFrame` wordt gerenderd buiten `src/core/web/ui/`, `src/web/ui/` en testbestanden.
-  Elke melding noemt het bestand en verwijst naar de sectie "Een tweede schil" in het gouden pad. Falende fixtures: een schil
-  zonder suite, een suite op een andere schil, een layoutroute met een rauwe `main`, een feature die `ShellFrame` rendert.
-  Groene fixture: de bestaande kindroutes onder `/_app` laten de check niet falen.
-- **`ShellFrame` in de catalogus** (eigenaar, 2026-11-24): het frame staat zoals elk UI-component in `src/web/ui/index.ts` en
-  is bereikbaar via `AppLayout` (R-UI-07, geen uitzondering). Dat een feature het frame niet als schil gebruikt, bewaakt
-  punt 3 van de check, niet de importgrens.
-- **Meerdere schillen in één app**: elke schil hoort bij een eigen layoutroute (`src/web/routes/_app.tsx` is de bestaande; een
-  tweede is bijvoorbeeld `_portaal.tsx`), met een eigen layoutcomponent in `src/web/features/layout/`, een eigen guard en
-  desgewenst een `ThemeScope` (spec app-thema, deel C). Een app zet de navigatie per schil als eigen export in
-  `src/web/lib/nav.ts`; de template houdt daar één lijst (`navItems`). De template levert zelf geen tweede layoutroute,
-  schil, navigatielijst of permissie in de app: hij maakt het mogelijk, bewijst het met een fixture in een testpad, en
-  beschrijft hoe een app het bouwt.
-- **Fixture "twee schillen"**: `src/web/features/layout/twee-schillen.test.tsx` (nieuw), in de app-laag zodat ze dezelfde bouwstenen
-  gebruikt als het recept (`guard`, `visibleNavItems`, `navItems` uit `#web/lib/nav` voor de eerste schil). De navigatielijst
-  van de tweede schil staat in de test zelf. Ze bouwt twee layoutroutes in code met `createRootRoute` en `createRoute` in een
-  geheugenrouter (vorm: `src/web/features/design-system/account-links.test.tsx`), dus `routeTree`, de catalogus en
-  `check:schillen` zien haar niet. De tweede route gebruikt een bestaande permissie (`accounts:read`), en de thema's zijn
-  twee fixturethema's uit de test zelf, niet de voorbeeldthema's van de app (een app mag die weghalen, leerpunt #983).
-- **Recept "Een tweede schil"** (nieuwe sectie in `docs/gouden-pad.md`): een app die vanuit de template start, kan zonder
-  uitzoekwerk aansluiten. De sectie noemt in volgorde:
-  1. de keuze: `SidebarShell`, `TopbarShell` of een eigen schil op `ShellFrame` in `src/web/ui/` (dan eerst akkoord van de
-     eigenaar, trede vijf van de stijlladder);
-  2. bij een eigen schil: een test met `shellContract(MijnSchil, …)`;
-  3. de layoutroute in `src/web/routes/` met een id van één segment dat met `_` begint en een `guard()` in `beforeLoad`
-     (de guard bewaakt de lintregel `route-guard`, R-WEB-01; dat de route een geregistreerde schil rendert, bewaakt regel 2
-     van `check:schillen`; de fixture bouwt routes in code en bewijst deze stap niet);
-  4. de permissie in `src/shared/permissions.ts` met een test per verboden rol (R-TEST-03), of een bestaande permissie;
-  5. het layoutcomponent in `src/web/features/layout/` dat de schil vult, met desgewenst een `ThemeScope`;
-  6. een eigen navigatielijst als export in `src/web/lib/nav.ts`, gefilterd met `visibleNavItems`;
-  7. een e2e-spec met axe op 375 en 1280 px naar de vorm van `e2e/shell.spec.ts`; `ui:check` draait die spec mee, maar
-     ontdekt een nieuwe layoutroute niet zelf.
-  Bij elke stap staat het bestand uit de template waarvan de app de vorm kopieert, en de fixture als compleet voorbeeld.
-  Voorbeeldnamen die de app zelf kiest, schrijft het recept met een plaatshouder (`src/web/routes/_<naam>.tsx`). Het recept
-  blijft kloppen doordat de test van AC-13 elk pad in de sectie tegen de repo toetst, en `check:schillen` en
-  `shellContract` dezelfde eisen afdwingen die het recept noemt.
-- **Vindbaar op het moment dat het nodig is**: de foutmelding van `check:schillen` verwijst naar de sectie in het gouden pad,
-  en de skill `nieuw-scherm` vraagt bij een nieuw scherm in welke layoutroute het hoort en verwijst voor een nieuwe
-  layoutroute naar dezelfde sectie.
+- **Own shell**: an app builds its own layout in `src/web/ui/` on `ShellFrame` (for example a full screen without
+  navigation for a fixed-mounted device, or a shell with a tab bar at the bottom). The app fills the slots and chooses the
+  layout with layout classes and shell tokens; the guarantees come from the frame. An own shell is the fifth step of the
+  [stijlladder](stijlladder.md) and therefore needs the owner's approval.
+- **Terms for the check**: a *layout route* is a route file in `src/web/routes/` whose route id has exactly one
+  segment that starts with `_` (`/_app`, `/_portaal`); child routes such as `/_app/account` and the root route (`__root.tsx`)
+  are not layout routes. Nested layouts without a path (`/_app/_stap`) deliberately fall outside the check: they belong inside
+  the shell of their parent and render no frame of their own. A
+  *registered shell* is `SidebarShell`, `TopbarShell`, the export `AppShell`, or a component in `src/web/ui/` that
+  renders `ShellFrame` and on which a test runs `shellContract`.
+- **Check**: `pnpm check:schillen` (in `gate:fast`) fails if:
+  1. a component in a non-test file in `src/core/web/ui/` or `src/web/ui/` renders `ShellFrame` without a test that
+     runs `shellContract` on that component;
+  2. the component of a layout route, or the layout component it renders, renders no registered shell;
+  3. `ShellFrame` is rendered outside `src/core/web/ui/`, `src/web/ui/` and test files.
+  Every message names the file and points to the section "Een tweede schil" in the golden path. Failing fixtures: a shell
+  without a suite, a suite on another shell, a layout route with a raw `main`, a feature that renders `ShellFrame`.
+  Green fixture: the existing child routes under `/_app` do not make the check fail.
+- **`ShellFrame` in the catalogue** (owner, 2026-11-24): like every UI component the frame is in `src/web/ui/index.ts` and
+  is reachable via `AppLayout` (R-UI-07, no exception). That a feature does not use the frame as a shell is guarded by
+  point 3 of the check, not by the import boundary.
+- **Several shells in one app**: every shell belongs to its own layout route (`src/web/routes/_app.tsx` is the existing one; a
+  second is for example `_portaal.tsx`), with its own layout component in `src/web/features/layout/`, its own guard and
+  optionally a `ThemeScope` (spec app-thema, part C). An app puts the navigation per shell as its own export in
+  `src/web/lib/nav.ts`; the template keeps one list there (`navItems`). The template itself delivers no second layout route,
+  shell, navigation list or permission in the app: it makes it possible, proves it with a fixture in a test path, and
+  describes how an app builds it.
+- **Fixture "two shells"**: `src/web/features/layout/twee-schillen.test.tsx` (new), in the app layer so that it uses the same
+  building blocks as the recipe (`guard`, `visibleNavItems`, `navItems` from `#web/lib/nav` for the first shell). The navigation
+  list of the second shell is in the test itself. It builds two layout routes in code with `createRootRoute` and `createRoute` in a
+  memory router (shape: `src/web/features/design-system/account-links.test.tsx`), so `routeTree`, the catalogue and
+  `check:schillen` do not see it. The second route uses an existing permission (`accounts:read`), and the themes are
+  two fixture themes from the test itself, not the example themes of the app (an app may remove those, lesson #983).
+- **Recipe "Een tweede schil"** (new section in `docs/gouden-pad.md`): an app that starts from the template can connect
+  without research. The section names in order:
+  1. the choice: `SidebarShell`, `TopbarShell` or an own shell on `ShellFrame` in `src/web/ui/` (then first the owner's
+     approval, step five of the stijlladder);
+  2. for an own shell: a test with `shellContract(MijnSchil, …)`;
+  3. the layout route in `src/web/routes/` with an id of one segment that starts with `_` and a `guard()` in `beforeLoad`
+     (the guard is guarded by the lint rule `route-guard`, R-WEB-01; that the route renders a registered shell is guarded by
+     rule 2 of `check:schillen`; the fixture builds routes in code and does not prove this step);
+  4. the permission in `src/shared/permissions.ts` with a test per forbidden role (R-TEST-03), or an existing permission;
+  5. the layout component in `src/web/features/layout/` that fills the shell, optionally with a `ThemeScope`;
+  6. an own navigation list as an export in `src/web/lib/nav.ts`, filtered with `visibleNavItems`;
+  7. an e2e spec with axe at 375 and 1280 px in the shape of `e2e/shell.spec.ts`; `ui:check` runs that spec as well, but
+     does not discover a new layout route by itself.
+  Each step names the template file whose shape the app copies, and the fixture as a complete example.
+  Example names that the app chooses itself are written in the recipe with a placeholder (`src/web/routes/_<naam>.tsx`). The
+  recipe stays correct because the test of AC-13 checks every path in the section against the repo, and `check:schillen` and
+  `shellContract` enforce the same requirements the recipe names.
+- **Findable at the moment it is needed**: the error message of `check:schillen` points to the section in the golden path,
+  and the skill `nieuw-scherm` asks, for a new screen, which layout route it belongs in and points to the same section for a
+  new layout route.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-- `src/core/web/ui/app-shell.tsx` — de huidige schil: skip-link, focus naar de `h1`, sheet, `usePrintInLightTheme`.
-- `src/core/web/ui/app-shell.test.tsx` en `src/core/web/ui/app-shell-print.test.tsx` — de tests die de contracttest generaliseert.
-- `src/core/web/ui/sidebar.tsx` en `src/core/web/ui/topbar.tsx` — navigatie en balk als losse delen.
-- `src/web/features/layout/app-layout.tsx` — de app vult de schil met navigatie per rol en het profielmenu.
-- `src/web/routes/_app.tsx` — layoutroute met guard.
-- `src/web/lib/nav.ts` — de navigatielijst van de app.
-- `e2e/shell.spec.ts` — e2e van de schil op 375 en 1280 px.
+- `src/core/web/ui/app-shell.tsx` — the current shell: skip link, focus to the `h1`, sheet, `usePrintInLightTheme`.
+- `src/core/web/ui/app-shell.test.tsx` and `src/core/web/ui/app-shell-print.test.tsx` — the tests that the contract test generalises.
+- `src/core/web/ui/sidebar.tsx` and `src/core/web/ui/topbar.tsx` — navigation and bar as separate parts.
+- `src/web/features/layout/app-layout.tsx` — the app fills the shell with navigation per role and the profile menu.
+- `src/web/routes/_app.tsx` — layout route with guard.
+- `src/web/lib/nav.ts` — the navigation list of the app.
+- `e2e/shell.spec.ts` — e2e of the shell at 375 and 1280 px.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-**Deel A**
+**Part A**
 
-- **schillen/AC-1** — Gegeven de bestaande tests van `AppShell`, dan slagen ze zonder gedragswijziging (alleen het
-  commentaar dat de schil de `Toaster` rendert, gaat mee), en is de export `AppShell` hetzelfde component als
-  `SidebarShell`. Toets: `src/core/web/ui/app-shell.test.tsx`
-- **schillen/AC-2** — Gegeven `TopbarShell` op 1280 px met drie items, dan staan alle drie in een `nav` met de naam
-  "Hoofdnavigatie" in de balk, is er geen sidebar en geen knop "Meer"; een item met een lange naam heeft die volledige naam als
-  toegankelijke naam. Toets: `src/core/web/ui/topbar-shell.test.tsx`
-- **schillen/AC-3** — Gegeven `TopbarShell` met meer dan `TOPBAR_INLINE_ITEMS` items, dan staan de eerste
-  `TOPBAR_INLINE_ITEMS` in de balk en de rest in "Meer", in dezelfde volgorde; is het actieve item er een uit "Meer", dan heeft
-  dat item `aria-current="page"`. Toets: `src/core/web/ui/topbar-shell.test.tsx`
-- **schillen/AC-4** — Gegeven `TopbarShell` op 375 px, dan toont de balk de menuknop en opent die een sheet met alle items; een
-  klik op een item sluit de sheet. Toets: `e2e/schillen.spec.ts`
-- **schillen/AC-5** — Gegeven beide schillen, dan slaagt `shellContract` op elk. Toets: `src/core/web/ui/shell-contract.test.tsx`
-- **schillen/AC-6** — Gegeven `--shell-sidebar-width`, `--shell-topbar-height` en `--shell-content-max` in `theme.css`, dan
-  hebben sidebar, balk en `main` die berekende maten; met de standaardwaarden is de sidebar 256 px breed, de balk minstens
-  56 px hoog en heeft `main` geen maximale breedte. Toets: `e2e/schillen.spec.ts`
-- **schillen/AC-7** — Gegeven een schil zonder `nav`-items, dan staat er geen `nav`, geen menuknop en geen lege sheet. Toets: `src/core/web/ui/topbar-shell.test.tsx`
-- **schillen/AC-8** — Gegeven beide schillen op 375 en 1280 px, licht en donker, dan is er geen horizontale scroll, vindt axe
-  niets, en is elk item in de balk minstens 44 px hoog; op 1280 px met `html { font-size: 200% }` (als fixture-stylesheet van dezelfde origin, zoals in de spec app-thema)
-  toont `TopbarShell` met negen items de menuknop en is er geen horizontale scroll. Toets: `e2e/schillen.spec.ts`
-- **schillen/AC-9** — Gegeven `/design-system?schil=topbalk&items=9`, dan staat de pagina in `TopbarShell` met negen
-  voorbeelditems, precies één `main` en één skip-link, en vindt axe niets; gegeven `?schil=sidebar&items=3`, dan in
-  `SidebarShell` met drie; op een andere route verandert `schil` niets; na een
-  klik op een voorbeelditem blijven `schil` en `items` staan en heeft precies dat item `aria-current="page"`. Toets: `e2e/schillen.spec.ts`
-- **schillen/AC-17** — Gegeven de productiebuild, dan bevat de entry-chunk de catalogus van `/design-system` niet en past de
-  bundel binnen `src/web/bundle-budget.ts`. Toets: `test/ui/bundle.test.ts`
-- **schillen/AC-18** — Gegeven een `NavLink` met `href` `/design-system?vak=formulieren`, dan is hij actief bij
-  `/design-system?vak=formulieren&schil=topbalk` en niet bij `/design-system?vak=basis`; zonder query in `href` is het gedrag
-  gelijk aan nu. Toets: `src/core/web/ui/nav-link.test.tsx`
-- **schillen/AC-19** — Gegeven de vak-ids in `src/web/features/layout/schil-voorbeeld.ts`, dan bestaat elk als vak in
-  `src/web/features/design-system/vakken.ts`. Toets: `src/web/features/layout/schil-voorbeeld.test.ts`
-- **schillen/AC-15** — Gegeven `ToastProvider` met een kind dat na een toast wisselt van `SidebarShell` naar `TopbarShell`,
-  dan staat de toast na de wissel nog in beeld en is er precies één `[data-toaster]`; `Toaster` is geen export van
-  `src/core/web/ui/toast.tsx` of `src/web/ui/index.ts` meer. Toets: `src/core/web/ui/toast.test.tsx`
-- **schillen/AC-16** — Gegeven `ShellSessionProvider` onder `StrictMode`: mount de schil in een latere commit dan de
-  provider (zoals na een async guard), ook met een `CenteredCard` als kind in dezelfde commit, dan blijft de focus op
-  `body`; gegeven een `CenteredCard` en daarna een schil, of een
-  schil die een andere vervangt, dan staat de focus op de `h1`; zonder provider alleen bij een wissel van `routeKey`. Toets: `src/core/web/ui/shell-contract.test.tsx`
+- **schillen/AC-1** — Given the existing tests of `AppShell`, then they pass without a change in behaviour (only the
+  comment that the shell renders the `Toaster` goes along), and the export `AppShell` is the same component as
+  `SidebarShell`. Test: `src/core/web/ui/app-shell.test.tsx`
+- **schillen/AC-2** — Given `TopbarShell` at 1280 px with three items, then all three are in a `nav` named
+  "Hoofdnavigatie" in the bar, and there is no sidebar and no "Meer" button; an item with a long name has that full name as
+  its accessible name. Test: `src/core/web/ui/topbar-shell.test.tsx`
+- **schillen/AC-3** — Given `TopbarShell` with more than `TOPBAR_INLINE_ITEMS` items, then the first
+  `TOPBAR_INLINE_ITEMS` are in the bar and the rest in "Meer", in the same order; if the active item is one from "Meer", then
+  that item has `aria-current="page"`. Test: `src/core/web/ui/topbar-shell.test.tsx`
+- **schillen/AC-4** — Given `TopbarShell` at 375 px, then the bar shows the menu button and it opens a sheet with all items; a
+  click on an item closes the sheet. Test: `e2e/schillen.spec.ts`
+- **schillen/AC-5** — Given both shells, then `shellContract` passes on each. Test: `src/core/web/ui/shell-contract.test.tsx`
+- **schillen/AC-6** — Given `--shell-sidebar-width`, `--shell-topbar-height` and `--shell-content-max` in `theme.css`, then
+  sidebar, bar and `main` have those computed sizes; with the default values the sidebar is 256 px wide, the bar at least
+  56 px high and `main` has no maximum width. Test: `e2e/schillen.spec.ts`
+- **schillen/AC-7** — Given a shell without `nav` items, then there is no `nav`, no menu button and no empty sheet. Test: `src/core/web/ui/topbar-shell.test.tsx`
+- **schillen/AC-8** — Given both shells at 375 and 1280 px, light and dark, then there is no horizontal scroll, axe finds
+  nothing, and every item in the bar is at least 44 px high; at 1280 px with `html { font-size: 200% }` (as a fixture stylesheet of the same origin, as in the spec app-thema)
+  `TopbarShell` with nine items shows the menu button and there is no horizontal scroll. Test: `e2e/schillen.spec.ts`
+- **schillen/AC-9** — Given `/design-system?schil=topbalk&items=9`, then the page is in `TopbarShell` with nine
+  example items, exactly one `main` and one skip link, and axe finds nothing; given `?schil=sidebar&items=3`, then in
+  `SidebarShell` with three; on another route `schil` changes nothing; after a
+  click on an example item `schil` and `items` stay and exactly that item has `aria-current="page"`. Test: `e2e/schillen.spec.ts`
+- **schillen/AC-17** — Given the production build, then the entry chunk does not contain the catalogue of `/design-system` and
+  the bundle fits within `src/web/bundle-budget.ts`. Test: `test/ui/bundle.test.ts`
+- **schillen/AC-18** — Given a `NavLink` with `href` `/design-system?vak=formulieren`, then it is active at
+  `/design-system?vak=formulieren&schil=topbalk` and not at `/design-system?vak=basis`; without a query in `href` the behaviour
+  is the same as now. Test: `src/core/web/ui/nav-link.test.tsx`
+- **schillen/AC-19** — Given the section ids in `src/web/features/layout/schil-voorbeeld.ts`, then each exists as a section in
+  `src/web/features/design-system/vakken.ts`. Test: `src/web/features/layout/schil-voorbeeld.test.ts`
+- **schillen/AC-15** — Given `ToastProvider` with a child that switches from `SidebarShell` to `TopbarShell` after a toast,
+  then the toast is still visible after the switch and there is exactly one `[data-toaster]`; `Toaster` is no longer an export of
+  `src/core/web/ui/toast.tsx` or `src/web/ui/index.ts`. Test: `src/core/web/ui/toast.test.tsx`
+- **schillen/AC-16** — Given `ShellSessionProvider` under `StrictMode`: if the shell mounts in a later commit than the
+  provider (as after an async guard), also with a `CenteredCard` as a child in the same commit, then the focus stays on
+  `body`; given a `CenteredCard` and then a shell, or a
+  shell that replaces another, then the focus is on the `h1`; without a provider only on a change of `routeKey`. Test: `src/core/web/ui/shell-contract.test.tsx`
 
-**Deel B**
+**Part B**
 
-- **schillen/AC-10** — Gegeven een eigen schil op `ShellFrame` in een fixture, dan slaagt `shellContract`; een fixture die de
-  skip-link weglaat, een tweede `main` rendert of `OfflineNotice` zelf nog eens plaatst, laat de suite falen. Toets: `src/core/web/ui/shell-contract.test.tsx`
-- **schillen/AC-11** — Gegeven een component met `ShellFrame` zonder test met `shellContract`, een suite op een andere schil,
-  of een layoutroute met een rauwe `main`, dan faalt `pnpm check:schillen`, noemt hij het bestand en verwijst hij naar de
-  sectie "Een tweede schil" in het gouden pad; gegeven de bestaande kindroutes onder `/_app`, dan slaagt hij. Toets: `test/rails/check-schillen.test.ts`
-- **schillen/AC-12** — Gegeven de fixture `src/web/features/layout/twee-schillen.test.tsx` (nieuw) met twee layoutroutes in een
-  geheugenrouter, elk met een eigen schil, navigatielijst en `ThemeScope` met een fixturethema, wanneer de test van de ene
-  naar de andere route navigeert, dan wisselen de schil en `data-app-theme` op de wrapper, staat de focus op de `h1` en staat
-  er steeds precies één `main`, één `OfflineNotice` en één `[data-toaster]`; en een rol zonder `accounts:read` wordt door de guard van de tweede route geweigerd en ziet
-  in de eerste schil geen link ernaartoe. De template-app krijgt geen tweede route of permissie. Toets: `src/web/features/layout/twee-schillen.test.tsx`
-- **schillen/AC-13** — Gegeven de sectie "Een tweede schil" in `docs/gouden-pad.md`, dan noemt die `ShellFrame`,
-  `shellContract`, `src/shared/permissions.ts`, `src/web/features/layout/`, `src/web/lib/nav.ts`, `e2e/shell.spec.ts` en de
-  fixture uit AC-12, bestaat elk pad in backticks in die sectie (tekst die begint met `src/`, `e2e/`, `test/`, `docs/` of
-  `.claude/` en geen `<` bevat), en verwijst de skill `nieuw-scherm` ernaar; ontbreekt een
-  verwijzing of pad, dan faalt de test. Toets: `test/rails/check-schillen.test.ts`
-- **schillen/AC-14** — Gegeven een bestand buiten `src/core/web/ui/`, `src/web/ui/` en testbestanden dat `ShellFrame`
-  rendert, dan faalt `pnpm check:schillen`. Toets: `test/rails/check-schillen.test.ts`
+- **schillen/AC-10** — Given an own shell on `ShellFrame` in a fixture, then `shellContract` passes; a fixture that
+  leaves out the skip link, renders a second `main` or places `OfflineNotice` once more itself makes the suite fail. Test: `src/core/web/ui/shell-contract.test.tsx`
+- **schillen/AC-11** — Given a component with `ShellFrame` without a test with `shellContract`, a suite on another shell,
+  or a layout route with a raw `main`, then `pnpm check:schillen` fails, names the file and points to the
+  section "Een tweede schil" in the golden path; given the existing child routes under `/_app`, then it passes. Test: `test/rails/check-schillen.test.ts`
+- **schillen/AC-12** — Given the fixture `src/web/features/layout/twee-schillen.test.tsx` (new) with two layout routes in a
+  memory router, each with its own shell, navigation list and `ThemeScope` with a fixture theme, when the test navigates from one
+  route to the other, then the shell and `data-app-theme` on the wrapper change, the focus is on the `h1` and there is
+  always exactly one `main`, one `OfflineNotice` and one `[data-toaster]`; and a role without `accounts:read` is refused by the guard of the second route and sees
+  no link to it in the first shell. The template app gets no second route or permission. Test: `src/web/features/layout/twee-schillen.test.tsx`
+- **schillen/AC-13** — Given the section "Een tweede schil" in `docs/gouden-pad.md`, then it names `ShellFrame`,
+  `shellContract`, `src/shared/permissions.ts`, `src/web/features/layout/`, `src/web/lib/nav.ts`, `e2e/shell.spec.ts` and the
+  fixture from AC-12, every path in backticks in that section exists (text that starts with `src/`, `e2e/`, `test/`, `docs/` or
+  `.claude/` and contains no `<`), and the skill `nieuw-scherm` points to it; if a
+  reference or path is missing, the test fails. Test: `test/rails/check-schillen.test.ts`
+- **schillen/AC-14** — Given a file outside `src/core/web/ui/`, `src/web/ui/` and test files that renders `ShellFrame`,
+  then `pnpm check:schillen` fails. Test: `test/rails/check-schillen.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag |
+| Situation | Behaviour |
 |---|---|
-| Lange itemnaam in de topbalk | breekt niet af en verdringt geen acties: de naam kort af met een ellips, de volledige naam blijft de toegankelijke naam |
-| Tekst op 200 % op 1280 px | de container query (drempel in `rem`) toont de menuknop zodra de items niet meer passen (AC-8) |
-| Een schil binnen een schil | de contracttest faalt op twee `main`-elementen |
-| Afdrukken vanuit `TopbarShell` | balk en navigatie verborgen, inhoud op volle breedte, licht thema |
-| Schermen zonder schil (`/login`, `/uitnodiging`) | ongewijzigd: `CenteredCard`, geen frame; meldingen verschijnen er nu ook, via `ToastProvider` |
-| Melding vlak voor een schilwissel | blijft staan: `ToastProvider` rendert de meldingen boven alle schillen (AC-15) |
-| Inloggen en dan de app | focus op de `h1` van het eerste scherm in de app (AC-16) |
-| Eerste scherm na laden, ook onder `StrictMode` en met een `CenteredCard` in de schil | de schil verplaatst de focus niet (AC-16) |
-| Melding binnen een deel met een eigen `ThemeScope` | volgt het thema van het document, niet dat van het deel |
-| Wissel naar een andere layoutroute | focus op de `h1` van het nieuwe scherm (AC-16) |
+| Long item name in the top bar | does not break and does not push actions aside: the name is cut off with an ellipsis, the full name stays the accessible name |
+| Text at 200 % at 1280 px | the container query (threshold in `rem`) shows the menu button as soon as the items no longer fit (AC-8) |
+| A shell inside a shell | the contract test fails on two `main` elements |
+| Printing from `TopbarShell` | bar and navigation hidden, content at full width, light theme |
+| Screens without a shell (`/login`, `/uitnodiging`) | unchanged: `CenteredCard`, no frame; notifications now appear there too, via `ToastProvider` |
+| Notification just before a shell change | stays: `ToastProvider` renders the notifications above all shells (AC-15) |
+| Logging in and then the app | focus on the `h1` of the first screen in the app (AC-16) |
+| First screen after loading, also under `StrictMode` and with a `CenteredCard` in the shell | the shell does not move the focus (AC-16) |
+| Notification inside a part with its own `ThemeScope` | follows the theme of the document, not that of the part |
+| Change to another layout route | focus on the `h1` of the new screen (AC-16) |
 
-## Raakt ook
+## Also affects
 
-- `docs/framework.md` §7 (schillen en frame bij R-UI-02), R-WEB-01 (elke layoutroute een guard); `docs/gouden-pad.md`;
-  `docs/ui-ux-patterns.md`; `docs/offline-en-print.md` (de melding zit in het frame, niet meer in `AppShell`).
-- `scripts/kit/gates.mjs` (nieuwe check in `gate:fast`: gate-pad, eigenaarakkoord), `pnpm check:catalogus`, `pnpm ui:check`.
-- `src/web/bundle-budget.ts`: `TopbarShell` zit in de startbundel, omdat `AppLayout` hem voor het catalogusvoorbeeld kan
-  renderen (keuze eigenaar: echt wisselen); de toename moet binnen het bestaande budget passen.
-- `src/web/features/layout/app-layout.tsx` (keuze van de schil op `/design-system`), `src/web/routes/_app/design-system.tsx`
-  (zoekparameters `schil` en `items`), `src/web/features/design-system/vakken.ts` (vak "Schillen"),
-  `src/core/web/ui/nav-link.tsx` (actief met zoekparameters), `src/web/main.tsx` (`ShellSessionProvider`),
+- `docs/framework.md` §7 (shells and frame at R-UI-02), R-WEB-01 (every layout route a guard); `docs/gouden-pad.md`;
+  `docs/ui-ux-patterns.md`; `docs/offline-en-print.md` (the notice sits in the frame, no longer in `AppShell`).
+- `scripts/kit/gates.mjs` (new check in `gate:fast`: gate path, owner approval), `pnpm check:catalogus`, `pnpm ui:check`.
+- `src/web/bundle-budget.ts`: `TopbarShell` is in the start bundle, because `AppLayout` can render it for the catalogue
+  example (owner's choice: real switching); the increase must fit within the existing budget.
+- `src/web/features/layout/app-layout.tsx` (choice of the shell on `/design-system`), `src/web/routes/_app/design-system.tsx`
+  (search parameters `schil` and `items`), `src/web/features/design-system/vakken.ts` (section "Schillen"),
+  `src/core/web/ui/nav-link.tsx` (active with search parameters), `src/web/main.tsx` (`ShellSessionProvider`),
   `test/ui/bundle.test.ts` (AC-17).
-- Meldingen: `src/core/web/ui/toast.tsx` (provider rendert de meldingen, `Toaster` intern, commentaar bovenin),
-  `src/web/ui/index.ts` (export weg), de acht tests met `<Toaster />` (reden in de PR), `docs/gouden-pad.md` regel 9,
-  `.claude/rules/web.md` ("plaatsing van `Toaster`"), `docs/template-changelog.md` (nieuwe regel: "`Toaster` is geen export
-  meer; verwijder een eigen `<Toaster />`"), `docs/roadmap.md` (toastitem noemt de AppShell).
-- `.dependency-cruiser.mjs` en `eslint.config.js`: `src/core/web/ui/testing.tsx` bij de testing-regels (gate-paden,
-  eigenaarakkoord met deze spec).
-- De spec [app-thema](app-thema.md), randgeval over de `Toaster`: meldingen volgen het documentthema; wordt in deze PR
-  aangepast (al gedaan).
-- `package.json` (script `check:schillen`), `src/web/ui/index.ts` (export van `ShellFrame`, `SidebarShell`, `TopbarShell`,
+- Notifications: `src/core/web/ui/toast.tsx` (provider renders the notifications, `Toaster` internal, comment at the top),
+  `src/web/ui/index.ts` (export removed), the eight tests with `<Toaster />` (reason in the PR), `docs/gouden-pad.md` line 9,
+  `.claude/rules/web.md` ("plaatsing van `Toaster`"), `docs/template-changelog.md` (new line: "`Toaster` is geen export
+  meer; verwijder een eigen `<Toaster />`"), `docs/roadmap.md` (toast item names the AppShell).
+- `.dependency-cruiser.mjs` and `eslint.config.js`: `src/core/web/ui/testing.tsx` at the testing rules (gate paths,
+  owner approval with this spec).
+- The spec [app-thema](app-thema.md), edge case about the `Toaster`: notifications follow the document theme; is
+  adjusted in this PR (already done).
+- `package.json` (script `check:schillen`), `src/web/ui/index.ts` (export of `ShellFrame`, `SidebarShell`, `TopbarShell`,
   `ShellSessionProvider`), `src/core/web/ui/centered-card.tsx` (`useMarkScreenShown`),
-  `src/web/features/design-system/example-targets.ts` (vak layout noemt `ShellSessionProvider`),
-  `src/core/web/copy/ui.ts` (teksten "Meer", "Hoofdnavigatie"), `src/web/copy/ui.ts` (keuzes en voorbeelditems).
-- De skill `nieuw-scherm` noemt de keuze van de layoutroute en verwijst naar het recept (beschermd pad; `.claude/skills/` is
-  niet schrijfbaar vanuit de Bash-sandbox: Edit in de hoofdsessie met akkoord van de eigenaar).
-- Volgorde: deel A na app-thema deel A (het mechanisme voor componenttokens); deel B na app-thema deel C, omdat AC-12
-  `ThemeScope` gebruikt.
+  `src/web/features/design-system/example-targets.ts` (section layout names `ShellSessionProvider`),
+  `src/core/web/copy/ui.ts` (texts "Meer", "Hoofdnavigatie"), `src/web/copy/ui.ts` (choices and example items).
+- The skill `nieuw-scherm` names the choice of the layout route and points to the recipe (protected path; `.claude/skills/` is
+  not writable from the Bash sandbox: Edit in the main session with the owner's approval).
+- Order: part A after app-thema part A (the mechanism for component tokens); part B after app-thema part C, because AC-12
+  uses `ThemeScope`.
 
-## Buiten scope
+## Out of scope
 
-- Een schil met navigatie onderaan, een schil voor een vast opgesteld apparaat of een schil met twee kolommen in de inhoud: dat
-  zijn eigen schillen van een app op het frame, geen deel van de template tot twee apps dezelfde nodig hebben (leerpunt).
-- Breadcrumbs en paginakoppen (bestaande componenten binnen `main`).
-- Een instelling waarmee een eindgebruiker de schil kiest.
+- A shell with navigation at the bottom, a shell for a fixed-mounted device or a shell with two columns in the content: those
+  are an app's own shells on the frame, not part of the template until two apps need the same one (lesson).
+- Breadcrumbs and page headers (existing components inside `main`).
+- A setting with which an end user chooses the shell.
 
-## Testplan
+## Test plan
 
-- Deel A: de bestaande tests van `AppShell` ongewijzigd groen; de acht toasttests zonder eigen `<Toaster />` groen; de
-  focus bij een mount, ook onder `StrictMode`; `NavLink` met zoekparameters; eenheidstests voor `TopbarShell`; de
-  contracttest op beide; de bundeltest; e2e met de tekstvergroting.
-- Deel B: falende en groene fixtures voor de check (R-PRIN-04); de fixture "twee schillen" als componenttest in een
-  geheugenrouter, zodat de template-app geen tweede route of permissie meedraagt; de railstest op het recept.
-- `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalogus` en `pnpm ratchet` groen; uitslag in de PR.
+- Part A: the existing tests of `AppShell` green unchanged; the eight toast tests without their own `<Toaster />` green; the
+  focus on a mount, also under `StrictMode`; `NavLink` with search parameters; unit tests for `TopbarShell`; the
+  contract test on both; the bundle test; e2e with the text enlargement.
+- Part B: failing and green fixtures for the check (R-PRIN-04); the "two shells" fixture as a component test in a
+  memory router, so the template app carries no second route or permission; the rails test on the recipe.
+- `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalogus` and `pnpm ratchet` green; result in the PR.
 
-## Open vragen
+## Open questions
 
-Een vraag zonder aanbeveling (de eigenaar kiest) blokkeert `goedgekeurd`; een vraag met aanbeveling mag blijven staan. `check-docs` telt elke regel in deze sectie met het waarschuwingsteken en "open" (ook met U+FE0F of hoofdletter, ook zonder opsommingsteken).
+A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a question with a recommendation may stay. `check-docs` counts every line in this section with the warning sign and "open" (also with U+FE0F or a capital letter, also without a bullet).
 
-- **OV-1** — `TOPBAR_INLINE_ITEMS`, het aantal items in de balk vóór "Meer". Aanbeveling: vijf; meer past op 1280 px niet
-  betrouwbaar naast acties en profielmenu, en een app met veel items kiest de sidebar.
-- **OV-2 ✅ besloten** — De template levert twee schillen: sidebar en topbalk (eigenaar, 2026-11-15).
-- **OV-3** — `AppShell` als naam laten bestaan naast `SidebarShell`. Aanbeveling: ja, als export die doorverwijst; een
-  hernoeming dwingt elke bestaande app tot een wijziging bij de template-update zonder winst.
-- **OV-4** — Of een eigen schil altijd een eigenaarakkoord vraagt. Aanbeveling: ja (trede vijf van de stijlladder); een schil
-  raakt elke pagina eronder.
-- **OV-5** — Standaard van `--shell-content-max`. Aanbeveling: geen maximum, zodat bestaande schermen gelijk blijven; een app
-  zet hem in haar thema.
+- **OV-1** — `TOPBAR_INLINE_ITEMS`, the number of items in the bar before "Meer". Recommendation: five; more does not fit
+  reliably at 1280 px next to actions and profile menu, and an app with many items chooses the sidebar.
+- **OV-2 ✅ decided** — The template delivers two shells: sidebar and top bar (owner, 2026-11-15).
+- **OV-3** — Keep `AppShell` as a name next to `SidebarShell`. Recommendation: yes, as an export that points through; a
+  rename forces every existing app into a change at the template update without gain.
+- **OV-4** — Whether an own shell always needs owner approval. Recommendation: yes (step five of the stijlladder); a shell
+  touches every page below it.
+- **OV-5** — Default of `--shell-content-max`. Recommendation: no maximum, so existing screens stay the same; an app
+  sets it in its theme.

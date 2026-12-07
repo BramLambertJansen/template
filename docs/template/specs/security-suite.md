@@ -1,125 +1,125 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: security
 ---
 
 # Generieke securitysuite
 
-Geen kop weglaten; "n.v.t. — reden" mag. Ontbreekt een antwoord, dan vraagt de agent het.
+Omit no heading; "n/a — reason" is allowed. If an answer is missing, the agent asks for it.
 
-## Doel
+## Goal
 
-Elke route in het register (`routes` in `src/api/app.ts`) en elke tabel in de databasecatalogus krijgt vanzelf securitytests voor sessie,
-rechten, MFA, input, foutvorm en eigenaarschap, zodat een app uit deze template geen nieuwe resource kan toevoegen zonder dat die
-tests mee gaan lopen (voorbereiding ST-09, `docs/roadmap.md`).
+Every route in the registry (`routes` in `src/api/app.ts`) and every table in the database catalogue automatically gets security tests for session,
+permissions, MFA, input, error shape and ownership, so that an app built from this template cannot add a new resource without those
+tests running along (preparation for ST-09, `docs/roadmap.md`).
 
-### Uitgangssituatie: de zes dreigingen tegen wat er al is
+### Starting point: the six threats against what already exists
 
-Peildatum: `main` op `0b348e2`. Alleen gelezen, niet gedraaid (zie "Testplan").
+Reference point: `main` at `0b348e2`. Only read, not run (see "Test plan").
 
-| Dreiging | Status | Wat er is (bestand:regel) | Wat ontbreekt |
+| Threat | Status | What exists (file:line) | What is missing |
 |---|---|---|---|
-| **H1** A leest, lijst, wijzigt of verwijdert data van B, via de API | **niet gedekt** voor een resource | Alleen het eigen account: sessie van een ander account → 404 (`test/api/eigen-account-deel2.int.test.ts:151`, `:163`); rate limit per gebruiker (`test/api/rate-limit.int.test.ts:118`). | De template heeft geen owner-resource, dus er is niets om tegen te testen; een app krijgt geen A-tegen-B-test via `new:resource` (ADR 0047 punt 1). |
-| **H2** A leest, wijzigt of verwijdert data van B, direct op de database onder de app-rol | **deels** | Alleen structuur: `db/tests/invarianten.sql:89-131` (`eigenaartabellen`: geen kolomrecht op `id`/`owner_id`/`created_at`, vier policies, index); gedrag alleen voor `user_roles` (`db/tests/user_roles.sql:25-32`). | Gedrag van de policies van een owner-tabel (B ziet 0 rijen). De structuurcheck leest geen predicaat en kijkt alleen naar `public.*` met een kolom precies `owner_id`; een tabel in `app` of met `user_id` valt erbuiten. |
-| **H3** A spooft de owner bij insert of update | **deels** | Kolomrechten sluiten `owner_id` uit (zelfde invariant, `invarianten.sql:94-103`); de `with check` van het sjabloon (`scripts/kit/templates/migratie.sql.tmpl`). | Geen gedragstest: een insert/update met `owner_id = B` is nergens geprobeerd. |
-| **V** Rol zonder permissie roept route aan | **deels** | `src/shared/permissions.test.ts:7-44`: elke permissie × rol × sterkte via `check()`, automatisch voor nieuwe permissies (unit). HTTP: een handgeschreven routelijst in `test/api/accounts.int.test.ts:57-64`, `me.int.test.ts:52-56`, `eigen-account.int.test.ts`. | Een nieuwe route staat niet in die lijsten; geen test dat elke route in het register zijn permissie afdwingt. |
-| **S** Geen sessie / verlopen sessie op een route | **deels** | Geen sessie: alleen `/api/me` (`me.int.test.ts:46`) en `/api/me` PATCH (`eigen-account.int.test.ts:22`). Verlopen: op Better Auth-niveau (`test/auth/session-policy.int.test.ts:59`, `:70`) en bij de sessielijst (`test/api/review-transactions.int.test.ts:83`). | Geen test per route in het register, geen verlopen sessie (absoluut én idle) op een `defineRoute`-route. |
-| **M** Admin zonder MFA op routes die MFA eisen | **deels** | `can()` generiek (`permissions.test.ts:33-44`); HTTP voor `accounts*` (`accounts.int.test.ts:57-64`), `/api/me` (`me.int.test.ts:59`), eigen account (`eigen-account.int.test.ts:28`); RLS-helper voor `user_roles` (`user_roles.sql:31-32`). | Per-route-dekking is handwerk; een nieuwe admin-route zit er niet automatisch in. |
-| **I** Onbekende velden en ongeldige payloads; foutvorm `{ code, requestId }` | **deels** | `defineContract` weigert een niet-strict schema bij opstart (`src/core/shared/contract.ts:40`); `createApp`-foutvorm met een nepmodule (`src/core/api/http/hardening.test.ts:12`); `VALIDATION` voor `accounts*` (`accounts.int.test.ts:104`, `:143`) en één eigen-account-route (`eigen-account.int.test.ts:42`, `:116`). | Geen test over alle routes op onbekend veld, verkeerd type, kapotte JSON of arraybody; geen controle dat elke foutresponse precies `{ code, requestId }` is, met een `requestId` gelijk aan `X-Request-Id`. |
-| **D1** RLS aan en geforceerd op elke tabel in `public` en `app` | **gedekt** | `db/tests/invarianten.sql:245` (`zonder_rls`), met probe die de invariant bewijst (`:298`). | `better_auth` heeft bewust geen RLS (alleen `auth_service`, `:247`). |
-| **D2** Geen brede grants | **deels** | PUBLIC, TRUNCATE/REFERENCES/TRIGGER, `better_auth` dicht, kolomrechten van owner-tabellen (`invarianten.sql:246-249`). | Een tabelbrede `insert`/`update`/`delete`-grant aan `app_authenticated` of `api_user` op een niet-owner-tabel wordt niet gezien; geen allowlist van grants per tabel. |
-| **D3** Elke policy heeft een pgTAP-test | **deels** | `test/datapad/policies.int.test.ts:12-20` + `scripts/kit/check-policies.mjs:11-13`: de policynaam komt als `'<naam>: '` voor in een `db/tests/*.sql`. | De check bewijst de naam, niet dat de assert gedrag test. Niets controleert het predicaat: `(select app.current_user_id())` in plaats van kaal of `auth.uid()` (AGENTS.md, nu alleen proza), en geen permissieve `using (true)` voor een API-rol. |
+| **H1** A reads, lists, changes or deletes data of B, via the API | **not covered** for a resource | Only the own account: session of another account → 404 (`test/api/eigen-account-deel2.int.test.ts:151`, `:163`); rate limit per user (`test/api/rate-limit.int.test.ts:118`). | The template has no owner resource, so there is nothing to test against; an app gets no A-against-B test via `new:resource` (ADR 0047 point 1). |
+| **H2** A reads, changes or deletes data of B, directly on the database under the app role | **partly** | Structure only: `db/tests/invarianten.sql:89-131` (`eigenaartabellen`: no column privilege on `id`/`owner_id`/`created_at`, four policies, index); behaviour only for `user_roles` (`db/tests/user_roles.sql:25-32`). | Behaviour of the policies of an owner table (B sees 0 rows). The structure check reads no predicate and looks only at `public.*` with a column named exactly `owner_id`; a table in `app` or with `user_id` falls outside it. |
+| **H3** A spoofs the owner on insert or update | **partly** | Column privileges exclude `owner_id` (same invariant, `invarianten.sql:94-103`); the `with check` of the template (`scripts/kit/templates/migratie.sql.tmpl`). | No behaviour test: an insert/update with `owner_id = B` is tried nowhere. |
+| **V** Role without permission calls a route | **partly** | `src/shared/permissions.test.ts:7-44`: every permission × role × strength via `check()`, automatically for new permissions (unit). HTTP: a handwritten route list in `test/api/accounts.int.test.ts:57-64`, `me.int.test.ts:52-56`, `eigen-account.int.test.ts`. | A new route is not in those lists; no test that every route in the registry enforces its permission. |
+| **S** No session / expired session on a route | **partly** | No session: only `/api/me` (`me.int.test.ts:46`) and `/api/me` PATCH (`eigen-account.int.test.ts:22`). Expired: at Better Auth level (`test/auth/session-policy.int.test.ts:59`, `:70`) and for the session list (`test/api/review-transactions.int.test.ts:83`). | No test per route in the registry, no expired session (absolute and idle) on a `defineRoute` route. |
+| **M** Admin without MFA on routes that require MFA | **partly** | `can()` generic (`permissions.test.ts:33-44`); HTTP for `accounts*` (`accounts.int.test.ts:57-64`), `/api/me` (`me.int.test.ts:59`), own account (`eigen-account.int.test.ts:28`); RLS helper for `user_roles` (`user_roles.sql:31-32`). | Per-route coverage is manual work; a new admin route is not in it automatically. |
+| **I** Unknown fields and invalid payloads; error shape `{ code, requestId }` | **partly** | `defineContract` refuses a non-strict schema at startup (`src/core/shared/contract.ts:40`); `createApp` error shape with a fake module (`src/core/api/http/hardening.test.ts:12`); `VALIDATION` for `accounts*` (`accounts.int.test.ts:104`, `:143`) and one own-account route (`eigen-account.int.test.ts:42`, `:116`). | No test across all routes for an unknown field, wrong type, broken JSON or array body; no check that every error response is exactly `{ code, requestId }`, with a `requestId` equal to `X-Request-Id`. |
+| **D1** RLS enabled and forced on every table in `public` and `app` | **covered** | `db/tests/invarianten.sql:245` (`zonder_rls`), with a probe that proves the invariant (`:298`). | `better_auth` deliberately has no RLS (only `auth_service`, `:247`). |
+| **D2** No broad grants | **partly** | PUBLIC, TRUNCATE/REFERENCES/TRIGGER, `better_auth` closed, column privileges of owner tables (`invarianten.sql:246-249`). | A table-wide `insert`/`update`/`delete` grant to `app_authenticated` or `api_user` on a non-owner table is not seen; no allowlist of grants per table. |
+| **D3** Every policy has a pgTAP test | **partly** | `test/datapad/policies.int.test.ts:12-20` + `scripts/kit/check-policies.mjs:11-13`: the policy name occurs as `'<naam>: '` in a `db/tests/*.sql`. | The check proves the name, not that the assert tests behaviour. Nothing checks the predicate: `(select app.current_user_id())` instead of bare or `auth.uid()` (AGENTS.md, now only prose), and no permissive `using (true)` for an API role. |
 
-Samengevat: structuur en `can()` zijn goed gedekt; het ontbrekende deel is **gedrag over het hele register en de hele catalogus
-heen**, en het eigenaarschap van A tegen B.
+In short: structure and `can()` are well covered; the missing part is **behaviour across the whole registry and the whole catalogue**,
+and the ownership of A against B.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-De suite ziet alleen testgebruikers; ze toont niets aan eindgebruikers.
+The suite sees only test users; it shows nothing to end users.
 
-| Fixture | Betekenis | Hoe gemaakt |
+| Fixture | Meaning | How it is made |
 |---|---|---|
-| `A` | gebruiker met rol `user` (standaard), sessiesterkte `password`; `A(rol)` voor een andere rol uit het register, met MFA als de rol in `MFA_ROLLEN` staat | `account('user')` uit `test/api/account-harness.ts` (echte uitnodiging, Better Auth, Mailpit) |
-| `B` | tweede gebruiker met dezelfde rol, ander account | idem |
-| `<rol>` | per rol uit `roles.names` buiten `MFA_ROLLEN` (in de template `user`), alleen wachtwoord | `account('<rol>')` |
-| `<rol>Mfa` | per rol uit `MFA_ROLLEN` (in de template `adminMfa`), na TOTP-verificatie (`session_strength = mfa`) | `account('<rol>')` + `enableTotp()` |
-| `<rol>ZonderMfa` | per rol uit `MFA_ROLLEN` (in de template `adminZonderMfa`), alleen wachtwoord | `account('<rol>')` |
-| `zonderRol` | ingelogd, geen rij in `user_roles` | `inviteUser` zonder `app.assign_role` |
-| `verlopen` | twee varianten: absoluut verlopen (`createdAt` > 7 dagen terug) en idle verlopen (`expiresAt` in het verleden) | absoluut: `ageSession()` uit dezelfde harness; idle: nieuwe helper `expireSession(token)` in `test/security/fixtures.ts` die `expiresAt` in het verleden zet. `ageSession()` verschuift alleen `createdAt`/`updatedAt` (`test/api/account-harness.ts:91-95`), terwijl Better Auth de idle-termijn afdwingt via `expiresAt` (`expiresIn`, `src/core/api/auth/options.ts:156-159`); de harness blijft ongewijzigd |
-| `geenSessie` | request zonder cookie | geen cookie |
+| `A` | user with role `user` (default), session strength `password`; `A(rol)` for another role from the registry, with MFA if the role is in `MFA_ROLLEN` | `account('user')` from `test/api/account-harness.ts` (real invitation, Better Auth, Mailpit) |
+| `B` | second user with the same role, different account | same |
+| `<rol>` | per role from `roles.names` outside `MFA_ROLLEN` (in the template `user`), password only | `account('<rol>')` |
+| `<rol>Mfa` | per role from `MFA_ROLLEN` (in the template `adminMfa`), after TOTP verification (`session_strength = mfa`) | `account('<rol>')` + `enableTotp()` |
+| `<rol>ZonderMfa` | per role from `MFA_ROLLEN` (in the template `adminZonderMfa`), password only | `account('<rol>')` |
+| `zonderRol` | signed in, no row in `user_roles` | `inviteUser` without `app.assign_role` |
+| `verlopen` | two variants: absolutely expired (`createdAt` > 7 days ago) and idle expired (`expiresAt` in the past) | absolute: `ageSession()` from the same harness; idle: new helper `expireSession(token)` in `test/security/fixtures.ts` that sets `expiresAt` in the past. `ageSession()` only shifts `createdAt`/`updatedAt` (`test/api/account-harness.ts:91-95`), while Better Auth enforces the idle period via `expiresAt` (`expiresIn`, `src/core/api/auth/options.ts:156-159`); the harness stays unchanged |
+| `geenSessie` | request without a cookie | no cookie |
 
-- Voor databasetests op rijniveau (H2, H3): `asUser('user')` en `asUser('admin')` uit `src/core/api/db/testing.ts`
-  (testkit, één transactie die terugdraait). Dat is dezelfde rol- en actorroute als `withUser`, zonder API ertussen.
-- Een fixture-gebruiker is per verzoekfamilie vers of blijft onder de rate limit (`RATE_LIMIT_MAX`: `lezen` 300, `schrijven` 60, `duur` 10 per
-  minuut, `src/core/shared/limits.ts:30`); ook een geweigerd verzoek telt mee (de telling gaat vóór de validatie, spec `rate-limit`).
+- For database tests at row level (H2, H3): `asUser('user')` and `asUser('admin')` from `src/core/api/db/testing.ts`
+  (test kit, one transaction that rolls back). That is the same role and actor route as `withUser`, without the API in between.
+- A fixture user is fresh per request family or stays under the rate limit (`RATE_LIMIT_MAX`: `lezen` 300, `schrijven` 60, `duur` 10 per
+  minute, `src/core/shared/limits.ts:30`); a refused request counts too (the count comes before validation, spec `rate-limit`).
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-Geen migratie en geen nieuwe tabel in `public`, `app` of `better_auth`.
+No migration and no new table in `public`, `app` or `better_auth`.
 
-Wel tijdelijk, binnen een testtransactie die terugdraait: een **probe-resource** die de suite zelf opbouwt uit
-`scripts/kit/templates/migratie.sql.tmpl` (naam `security_probes`), zodat de suite iets heeft om op te bijten en het generatorpatroon
-zelf onder de suite valt. Het sjabloon geeft bewust alleen `select, delete` en stelt de insert/update-grants uit tot de velden uit de
-spec (`migratie.sql.tmpl:15-18`). De probe voegt daarom, zoals een vervolgmigratie van een app, één veld toe met kolomgrants:
-`label text not null`, `grant insert (label), update (label) on public.security_probes to app_authenticated`. Zo kan `A` legitiem een rij
-maken, terwijl `id`, `owner_id` en `created_at` zonder kolomrecht blijven.
+Temporarily, though, inside a test transaction that rolls back: a **probe resource** that the suite builds itself from
+`scripts/kit/templates/migratie.sql.tmpl` (name `security_probes`), so that the suite has something to bite on and the generator pattern
+itself falls under the suite. The template deliberately grants only `select, delete` and postpones the insert/update grants until the fields from the
+spec (`migratie.sql.tmpl:15-18`). The probe therefore adds, like a follow-up migration of an app, one field with column grants:
+`label text not null`, `grant insert (label), update (label) on public.security_probes to app_authenticated`. That way `A` can legitimately create a row,
+while `id`, `owner_id` and `created_at` stay without a column privilege.
 
-Voor de API-laag een **probe-app** in de testcode: `createApp` met routes uit `defineRoute` op de probetabel, echte database en RLS.
-De probetabel bestaat alleen binnen de testtransactie die terugdraait, dus een verbinding van Better Auth of van de echte `withUser`-pool
-ziet haar niet. De probe-app gebruikt daarom voor de sessie de test-gateway van `asUser(...).auth` (`gatewayFor`,
-`src/core/api/db/test-transaction.ts:90-95`): een vaste sessie, geen Better Auth. Dat is het enige deel van de suite zonder Better Auth,
-en het is afgebakend: het sessie- en authpad zelf (geen, verlopen, ontbrekende rol of MFA) bewijst AC-2 t/m AC-5 over het echte register
-met echte Better Auth-sessies. Heeft een app eigen `eigenaar`-routes in `routes`, dan draait AC-9 daarop met echte accounts en cookies
-uit `test/api/account-harness.ts`. Database en RLS worden nergens gemockt; de probe-routes zijn testfixtures, geen app-code.
+For the API layer a **probe app** in the test code: `createApp` with routes from `defineRoute` on the probe table, real database and RLS.
+The probe table exists only inside the test transaction that rolls back, so a connection from Better Auth or from the real `withUser` pool
+does not see it. The probe app therefore uses the test gateway of `asUser(...).auth` (`gatewayFor`,
+`src/core/api/db/test-transaction.ts:90-95`) for the session: a fixed session, no Better Auth. That is the only part of the suite without Better Auth,
+and it is bounded: the session and auth path itself (none, expired, missing role or MFA) is proven by AC-2 to AC-5 over the real registry
+with real Better Auth sessions. If an app has its own `eigenaar` routes in `routes`, AC-9 runs on them with real accounts and cookies
+from `test/api/account-harness.ts`. Database and RLS are mocked nowhere; the probe routes are test fixtures, not app code.
 
-Nieuw pgTAP-bestand `db/tests/security.sql` (geen wijziging in `invarianten.sql`, zodat geen bestaande test verandert) met extra
-catalogusinvarianten, elk met een probe die bewijst dat hij vangt (zoals `invarianten.sql:295-391`):
+New pgTAP file `db/tests/security.sql` (no change in `invarianten.sql`, so that no existing test changes) with extra
+catalogue invariants, each with a probe that proves it catches (like `invarianten.sql:295-391`):
 
-- **C1 owner-tabel breder gedetecteerd.** Een tabel in `public` of `app` is kandidaat-owner-tabel als ze een kolom heeft die naar
-  `better_auth."user"(id)` verwijst, óf een eigenaarvormige kolom (`owner_id`, `user_id`, of een naam op `_user_id`), ook zonder foreign key.
-  Elke kandidaat is owner-tabel of staat op een uitzonderingenlijst met reden (`user_roles`, `app.audit_log`, ...). Een eigenaarvormige
-  kolom zonder foreign key naar `better_auth."user"(id)` is zelf een overtreding met de naam van tabel en kolom. Zo valt een tabel met
-  `user_id`, in `app`, of met een vergeten foreign key er niet buiten.
-- **C2 predicaat.** Een policy `to app_authenticated` heeft `app.current_user_id()` alleen als `(select app.current_user_id())`; geen
-  `auth.uid()`, geen `using (true)` of `with check (true)` voor een API-rol, tenzij op een uitzonderingenlijst met reden.
-- **C3 grants.** Elke grant aan `app_authenticated`, `api_user` of `auth_service` op een tabel in `public` of `app` staat op een allowlist
-  per tabel en recht; een tabelbrede `insert`/`update` op een owner-tabel is een overtreding (kolomrechten zijn de regel).
+- **C1 owner table detected more broadly.** A table in `public` or `app` is a candidate owner table if it has a column that refers to
+  `better_auth."user"(id)`, or an owner-shaped column (`owner_id`, `user_id`, or a name ending in `_user_id`), also without a foreign key.
+  Every candidate is an owner table or is on an exception list with a reason (`user_roles`, `app.audit_log`, ...). An owner-shaped
+  column without a foreign key to `better_auth."user"(id)` is itself a violation, reported with the name of table and column. That way a table with
+  `user_id`, in `app`, or with a forgotten foreign key does not fall outside it.
+- **C2 predicate.** A policy `to app_authenticated` has `app.current_user_id()` only as `(select app.current_user_id())`; no
+  `auth.uid()`, no `using (true)` or `with check (true)` for an API role, unless on an exception list with a reason.
+- **C3 grants.** Every grant to `app_authenticated`, `api_user` or `auth_service` on a table in `public` or `app` is on an allowlist
+  per table and privilege; a table-wide `insert`/`update` on an owner table is a violation (column privileges are the rule).
 
-De allowlists staan in `db/tests/security.sql` zelf (testpad), niet in app-code, zodat een developer ze niet kan verruimen zonder
-diff-guard (`test/**` en `db/tests/**` zijn gate-paden).
+The allowlists are in `db/tests/security.sql` itself (test path), not in app code, so that a developer cannot widen them without
+the diff guard (`test/**` and `db/tests/**` are gate paths).
 
-## Routes en foutcodes
+## Routes and error codes
 
-Geen nieuwe route, geen nieuwe permissie, geen nieuwe foutcode. De suite gebruikt `UNAUTHENTICATED` (401), `FORBIDDEN` (403),
-`MFA_REQUIRED` (403), `VALIDATION` (400), `PAYLOAD_TOO_LARGE` (413), `NOT_FOUND` (404) en `RATE_LIMITED` (429) zoals ze nu zijn.
+No new route, no new permission, no new error code. The suite uses `UNAUTHENTICATED` (401), `FORBIDDEN` (403),
+`MFA_REQUIRED` (403), `VALIDATION` (400), `PAYLOAD_TOO_LARGE` (413), `NOT_FOUND` (404) and `RATE_LIMITED` (429) as they are now.
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| n.v.t. | de suite itereert alle routes uit `routes` (`src/api/app.ts`) | per route uit het contract | zie hierboven |
+| n/a | the suite iterates all routes from `routes` (`src/api/app.ts`) | per route from the contract | see above |
 
-### Hoe de suite routes en tabellen vindt (data-gedreven)
+### How the suite finds routes and tables (data-driven)
 
-- **Routes:** `routes` uit `src/api/app.ts` (de enige weg, want `createApp` weigert alles buiten `defineRoute`, `create-app.ts`). Per route
-  komen `method`, `path`, `input` (zod), `permission` en `rateLimit` uit `route.contract`. De suite telt mee: `iteraties === routes.length`.
-- **Tabellen:** `pg_class`/`pg_attribute`/`pg_policy` van de gemigreerde database, zoals `invarianten.sql`.
-- **Verwachte uitkomst per route en actor:** uit een eigen, handgeschreven oracle in `test/security/fixtures.ts` (per permissie de
-  toegestane rollen, letterlijk uit de specs) plus de MFA-regel uit framework §6 (`admin` ⇒ `mfa`), **niet** door `check()` aan te roepen:
-  anders test de suite de implementatie met zichzelf. `Permissions` geeft alleen `names`, `check` en `can` (`src/core/shared/can.ts:25-29`),
-  dus de rollen zijn niet uit de implementatie te lezen; de tabel in `permissions.test.ts:7-15` is lokaal en blijft ongewijzigd. De suite
-  is rood als de sleutels van de oracle niet gelijk zijn aan `permissions.names`, zodat een nieuwe permissie er niet buiten valt. De
-  dubbeling met `permissions.test.ts` is bewust: twee onafhankelijke verwachtingen, beide in testpaden.
-- **Alleen weigeringen worden aangeroepen.** Een toegestane aanroep zou de handler uitvoeren (mail, Better Auth); dat is de
-  acceptatietest van de resource zelf. Elke generieke aanroep eindigt vóór de handler: 401, 403, 400 of 413. Eén uitzondering:
-  AC-5 roept met `adminMfa` de admin-routes met `GET` aan (alleen-lezen transactie), omdat een doorgang langs de MFA-controle
-  niet zonder handler te bewijzen is (`VALIDATION` komt ervóór); goed is alleen `200` of `404 NOT_FOUND` (spec
+- **Routes:** `routes` from `src/api/app.ts` (the only way, because `createApp` refuses everything outside `defineRoute`, `create-app.ts`). Per route
+  `method`, `path`, `input` (zod), `permission` and `rateLimit` come from `route.contract`. The suite counts along: `iteraties === routes.length`.
+- **Tables:** `pg_class`/`pg_attribute`/`pg_policy` of the migrated database, like `invarianten.sql`.
+- **Expected outcome per route and actor:** from its own handwritten oracle in `test/security/fixtures.ts` (per permission the
+  allowed roles, literally from the specs) plus the MFA rule from framework §6 (`admin` ⇒ `mfa`), **not** by calling `check()`:
+  otherwise the suite tests the implementation against itself. `Permissions` exposes only `names`, `check` and `can` (`src/core/shared/can.ts:25-29`),
+  so the roles cannot be read from the implementation; the table in `permissions.test.ts:7-15` is local and stays unchanged. The suite
+  is red if the keys of the oracle are not equal to `permissions.names`, so that a new permission does not fall outside it. The
+  duplication with `permissions.test.ts` is deliberate: two independent expectations, both in test paths.
+- **Only refusals are called.** An allowed call would run the handler (mail, Better Auth); that is the
+  acceptance test of the resource itself. Every generic call ends before the handler: 401, 403, 400 or 413. One exception:
+  AC-5 calls the admin routes with `GET` as `adminMfa` (read-only transaction), because passing the MFA check
+  cannot be proven without a handler (`VALIDATION` comes before it); only `200` or `404 NOT_FOUND` is correct (spec
   `suite-volgt-contract`).
-- **Geldige voorbeeldinput** (nodig, want `VALIDATION` komt vóór `FORBIDDEN`): afgeleid uit het zod-schema (string met `min`, enum eerste waarde,
-  uuid, getal binnen grenzen, optionele velden weggelaten). Lukt dat niet, dan is de test rood met de boodschap `voeg sample toe aan test/security/resources.ts` (nooit stil overslaan).
+- **Valid sample input** (needed, because `VALIDATION` comes before `FORBIDDEN`): derived from the zod schema (string with `min`, enum first value,
+  uuid, number within bounds, optional fields left out). If that fails, the test is red with the message `voeg sample toe aan test/security/resources.ts` (never skip silently).
 
 ### Wat niet generiek kan, en hoe een resource het declareert
 
-Twee dingen weet alleen de spec: **welke routes bij welke tabel horen, en wie de eigenaar is**. Elke resource declareert dat in
-**één bestand** met één regel per resource en per route: `test/security/resources.ts` (testpad, dus beschermd en niet door de developer te verruimen).
+Two things only the spec knows: **which routes belong to which table, and who the owner is**. Every resource declares that in
+**one file** with one line per resource and per route: `test/security/resources.ts` (test path, so protected and not widenable by the developer).
 
 ```ts
 // Alleen gegevens, geen asserties. Eén regel per route in het register; ontbreekt er een, dan is de suite rood.
@@ -136,151 +136,151 @@ export const resources = {
 } as const;
 ```
 
-- `scope` is `eigen-account` (altijd het account uit de sessie), `admin` (alleen admin met MFA) of `eigenaar` (rijen met `owner_id`).
-  Een route met `scope: 'eigenaar'` krijgt automatisch de A-tegen-B-tests (AC-9). Een admin- of eigen-account-route krijgt ze niet; de
-  classificatie met reden is een reviewpunt.
-- De suite is rood als: een route in het register niet geclassificeerd is; een `eigenaar`-route naar een niet-gedeclareerde resource wijst; een
-  owner-tabel (C1) geen `resources`-regel heeft.
-- Heeft de lijst `q`, zet dan het doorzochte veld als eerste niet-lege tekstwaarde in `sample.create` en `sample.createTweede`.
-  Gebruik in die waarde van de eerste rij geen `%` of `_` en in die van de tweede rij beide tekens. De twee rijen die de
-  suite voor paginering maakt, zijn ook de controle voor letterlijk zoeken (`test/security/controles.ts:521`).
-- `pnpm new:resource` schrijft dit bestand niet (zie "Beslissing"), maar drukt de regels voor beide structuren af naast de andere
-  testwijzigingen die hij al afdrukt (`permissions.test.ts`, menutest).
+- `scope` is `eigen-account` (always the account from the session), `admin` (only admin with MFA) or `eigenaar` (rows with `owner_id`).
+  A route with `scope: 'eigenaar'` automatically gets the A-against-B tests (AC-9). An admin or own-account route does not get them; the
+  classification with a reason is a review point.
+- The suite is red if: a route in the registry is not classified; an `eigenaar` route points to an undeclared resource; an
+  owner table (C1) has no `resources` line.
+- If the list has `q`, put the searched field as the first non-empty text value in `sample.create` and `sample.createTweede`.
+  Use no `%` or `_` in that value of the first row and both characters in that of the second row. The two rows that the
+  suite creates for pagination are also the check for literal search (`test/security/controles.ts:521`).
+- `pnpm new:resource` does not write this file (see "Beslissing"), but prints the lines for both structures next to the other
+  test changes it already prints (`permissions.test.ts`, menu test).
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst.
+n/a — no external service.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-n.v.t. — de vorm die de suite overneemt staat onder Hergebruik en UX, "Techniek die we hergebruiken".
+n/a — the shape the suite adopts is under Reuse and UX, "Technique we reuse".
 
-## Hergebruik en UX
+## Reuse and UX
 
-n.v.t. — geen scherm, geen component en geen tekst voor gebruikers. Hergebruik elders:
+n/a — no screen, no component and no text for users. Reuse elsewhere:
 
-- Bestaande componenten: geen.
-- Staten per scherm: n.v.t.
-- Alle zichtbare tekst letterlijk: n.v.t. De suite toont alleen testuitvoer; foutboodschappen van de suite (bijv. `voeg sample toe aan test/security/resources.ts`) zijn Nederlands zoals de rest van de testcode.
-- Focusvolgorde en toetsenbord: n.v.t.
-- Techniek die we hergebruiken: `test/api/account-harness.ts` (fixtures, `ageSession`, `enableTotp`), `test/auth/harness.ts` (`Browser`, CSRF-headers),
-  `src/core/api/db/testing.ts` (`beginTestDb`, `asUser`), de catalogusfuncties uit `db/tests/invarianten.sql` (patroon: `pg_temp`-functie die overtredingen teruggeeft, plus probe), `roles` uit `src/shared/roles.ts`.
+- Existing components: none.
+- States per screen: n/a.
+- All visible text verbatim: n/a. The suite shows only test output; error messages of the suite (e.g. `voeg sample toe aan test/security/resources.ts`) are Dutch like the rest of the test code.
+- Focus order and keyboard: n/a.
+- Technique we reuse: `test/api/account-harness.ts` (fixtures, `ageSession`, `enableTotp`), `test/auth/harness.ts` (`Browser`, CSRF headers),
+  `src/core/api/db/testing.ts` (`beginTestDb`, `asUser`), the catalogue functions from `db/tests/invarianten.sql` (pattern: `pg_temp` function that returns violations, plus probe), `roles` from `src/shared/roles.ts`.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-Bestanden: `test/security/*.int.test.ts` (draaien in `pnpm test:db`, dus in `gate:slow`; `vitest.config.ts` pakt `test/**/*.int.test.ts` al op, geen configwijziging), `db/tests/security.sql`.
+Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; `vitest.config.ts` already picks up `test/**/*.int.test.ts`, no config change), `db/tests/security.sql`.
 
-- **security/AC-1** — Gegeven het routeregister, wanneer de suite draait, dan wordt elke route uit `routes` geïtereerd en faalt de suite als het aantal iteraties niet gelijk is aan `routes.length`; een nieuwe `defineRoute` in `src/api/app.ts` doet zonder wijziging in de suite mee. Toets: `test/security/routes.int.test.ts`
-- **security/AC-2** — Gegeven geen sessie (geen cookie), wanneer elke route wordt aangeroepen, dan is het antwoord `401 UNAUTHENTICATED` met precies `{ code, requestId }`. Toets: `test/security/routes.int.test.ts`
-- **security/AC-3** — Gegeven een sessie die absoluut (> 7 dagen, `ageSession`) of idle (`expiresAt` verstreken, `expireSession`) is verlopen, wanneer elke route wordt aangeroepen, dan is het antwoord `401 UNAUTHENTICATED` en is er niets gewijzigd. Toets: `test/security/routes.int.test.ts`
-- **security/AC-4** — Gegeven elke route, wanneer een actor wordt gebruikt die volgens de permissietabel niet is toegestaan (elke soort uit het register voor een permissie die de rol niet heeft, bijvoorbeeld `user` voor een admin-permissie, en `zonderRol` voor elke route; `ac4Gevallen`), dan is het antwoord `403 FORBIDDEN` en is de handler niet uitgevoerd. Toets: `test/security/routes.int.test.ts`
-- **security/AC-5** — Gegeven elke route waarvan de permissie aan een beheerrol (een rol uit `MFA_ROLLEN`, in de template `admin`) is toegekend, wanneer `<rol>ZonderMfa` haar aanroept, dan is het antwoord `403 MFA_REQUIRED`; met `<rol>Mfa` is het antwoord op zo'n route met `GET` `200` of `404 NOT_FOUND` en anders rood met status en code (`ac5Gevallen`; spec `suite-volgt-contract`, AC-11 en ontwerp 7). Toets: `test/security/routes.int.test.ts`
-- **security/AC-6** — Gegeven elke route met input, wanneer een onbekend veld, een ontbrekend verplicht veld, een verkeerd type per veld, kapotte JSON of een arraybody wordt gestuurd, dan is het antwoord `400 VALIDATION` en is de handler niet uitgevoerd; een body boven `MAX_BODY_BYTES` geeft `413 PAYLOAD_TOO_LARGE`. Toets: `test/security/routes.int.test.ts`
-- **security/AC-7** — Gegeven elk foutantwoord uit AC-2 t/m AC-6 en elk databasefoutpad uit de probe-app (23505, 23503, 42501 en een onverwachte uitzondering), dan is de body precies `{ code, requestId }`, is `requestId` gelijk aan de `X-Request-Id`-header, is `code` een publieke code, en bevat het antwoord geen stacktrace, SQL, tabel- of constraintnaam. Toets: `test/security/routes.int.test.ts`
-- **security/AC-8** — Gegeven elke owner-tabel in de catalogus (C1), wanneer `A` een rij maakt en `B` onder dezelfde app-rol `select`, `update` en `delete` probeert, dan raakt `B` 0 rijen, en is de rij van `A` ongewijzigd. De kolom voor de update-proef komt uit `sample.updateRij`, anders uit `sample.update`. Heeft de app-rol op geen enkele kolom UPDATE-recht, dan vervalt de update-proef met een melding en geeft een update door `A` en `B` `42501`; een niet vast te stellen recht is rood (spec `suite-volgt-contract`, AC-7 t/m AC-9). Toets: `test/security/ownership.int.test.ts`
-- **security/AC-9** — Gegeven elke route met `scope: 'eigenaar'`, wanneer `B` het id van `A` gebruikt voor lezen, wijzigen en verwijderen, dan is het antwoord `404 NOT_FOUND` (zelfde antwoord als voor een onbekend id, geen enumeratie), bevat de lijst van `B` niets van `A` (ook met paginering via cursor, `limit: 1`, als het lijstcontract `limit` kent, en met `q` als het contract `q` heeft; zonder `limit` is de suite rood met een melding, spec `suite-volgt-contract`), en is de rij van `A` ongewijzigd. Toets: `test/security/ownership.int.test.ts`
-- **security/AC-10** — Gegeven een insert of update met `owner_id` van `B` door `A` (direct op de database en via de API-input), wanneer dat wordt geprobeerd, dan faalt het (`42501` direct; `400 VALIDATION` via de API omdat de input `.strict()` is) en verandert er niets; ook `id` en `created_at` zijn voor `A` niet te kiezen. Toets: `test/security/ownership.int.test.ts`
-- **security/AC-11** — Gegeven een route die niet in `routeClassificatie` staat, een `eigenaar`-route zonder `resources`-regel of een owner-tabel zonder `resources`-regel, wanneer de suite draait, dan is ze rood met de naam van het ontbrekende item (fail-closed, nooit overslaan). Toets: `test/security/ownership.int.test.ts`
-- **security/AC-12** — Gegeven `db/tests/security.sql`, wanneer de catalogus een overtreding van C1, C2 of C3 bevat, dan faalt de test met de naam van tabel of policy; voor elke invariant is bewezen met een probe dat hij een opzettelijke fout vangt en de goede variant doorlaat. Toets: `db/tests/security.sql`
-- **security/AC-13** — Gegeven de probe-resource uit de generatorsjabloon, wanneer ze door de volledige suite gaat, dan is ze groen; met een bewust gebroken variant (policy weg, kolomrecht op `owner_id`, `using (true)`, route zonder strict input) is de suite rood op de bijbehorende AC. Toets: `test/security/self.int.test.ts`
-- **security/AC-14** — De suite in `test/security/` draait tegen de echte lokale stack (Postgres, Better Auth, Mailpit), zonder gemockte API of database, zonder `skip` of `todo`; de enige afwijking is de sessie van de probe-app via de test-gateway van `asUser` (zie "Datawijzigingen"). Procesdeel vervallen door ADR 0103. Was: "Gegeven `pnpm gate:slow`, wanneer de suite draait, dan …, en valt ze binnen de bestaande runner (ADR 0044)." Toets: `test/rails/security-suite-echt.test.ts`
-- **security/AC-15** — Vervallen door ADR 0103 (procesbewijs is geen acceptatiecriterium). Was: Gegeven de PR, wanneer ze klaar is, dan staan de relevante docs erin bijgewerkt met `bestand:regel` (framework §4 Tests en §8, `docs/gouden-pad.md`, `docs/dod.md` Beveiliging, één regel in `AGENTS.md`, `CHANGELOG.md`).
-- **security/AC-16** — Gegeven een eigenaar-resource met `q` in het lijstcontract, dan vraagt de suite als A de lijst afzonderlijk
-  op met `q=%` en `q=_`. Over alle pagina's geeft elk verzoek alleen het id van A's tweede rij, precies één keer. Elke andere
-  uitkomst is een suiteprobleem met de resourcenaam en de betreffende zoekterm. Als de twee samples niet aan de fixtureafspraak
-  voldoen of het lijstcontract een van de twee termen weigert, geeft de suite een probleem met de resourcenaam en de reden.
-  Een lijst zonder `q` krijgt deze twee zoekverzoeken niet. Toets: `test/security/search-literals.int.test.ts`.
+- **security/AC-1** — Given the route registry, when the suite runs, then every route from `routes` is iterated and the suite fails if the number of iterations is not equal to `routes.length`; a new `defineRoute` in `src/api/app.ts` takes part without a change in the suite. Test: `test/security/routes.int.test.ts`
+- **security/AC-2** — Given no session (no cookie), when every route is called, then the response is `401 UNAUTHENTICATED` with exactly `{ code, requestId }`. Test: `test/security/routes.int.test.ts`
+- **security/AC-3** — Given a session that has expired absolutely (> 7 days, `ageSession`) or idle (`expiresAt` passed, `expireSession`), when every route is called, then the response is `401 UNAUTHENTICATED` and nothing has changed. Test: `test/security/routes.int.test.ts`
+- **security/AC-4** — Given every route, when an actor is used that is not allowed according to the permission table (every kind from the registry for a permission the role does not have, for example `user` for an admin permission, and `zonderRol` for every route; `ac4Gevallen`), then the response is `403 FORBIDDEN` and the handler has not run. Test: `test/security/routes.int.test.ts`
+- **security/AC-5** — Given every route whose permission is granted to an admin role (a role from `MFA_ROLLEN`, in the template `admin`), when `<rol>ZonderMfa` calls it, then the response is `403 MFA_REQUIRED`; with `<rol>Mfa` the response on such a route with `GET` is `200` or `404 NOT_FOUND`, and otherwise red with status and code (`ac5Gevallen`; spec `suite-volgt-contract`, AC-11 and design 7). Test: `test/security/routes.int.test.ts`
+- **security/AC-6** — Given every route with input, when an unknown field, a missing required field, a wrong type per field, broken JSON or an array body is sent, then the response is `400 VALIDATION` and the handler has not run; a body above `MAX_BODY_BYTES` gives `413 PAYLOAD_TOO_LARGE`. Test: `test/security/routes.int.test.ts`
+- **security/AC-7** — Given every error response from AC-2 to AC-6 and every database error path from the probe app (23505, 23503, 42501 and an unexpected exception), then the body is exactly `{ code, requestId }`, `requestId` is equal to the `X-Request-Id` header, `code` is a public code, and the response contains no stack trace, SQL, table or constraint name. Test: `test/security/routes.int.test.ts`
+- **security/AC-8** — Given every owner table in the catalogue (C1), when `A` creates a row and `B` tries `select`, `update` and `delete` under the same app role, then `B` touches 0 rows, and the row of `A` is unchanged. The column for the update probe comes from `sample.updateRij`, otherwise from `sample.update`. If the app role has UPDATE privilege on no column at all, the update probe is dropped with a notice and an update by `A` and `B` gives `42501`; a privilege that cannot be determined is red (spec `suite-volgt-contract`, AC-7 to AC-9). Test: `test/security/ownership.int.test.ts`
+- **security/AC-9** — Given every route with `scope: 'eigenaar'`, when `B` uses the id of `A` for reading, changing and deleting, then the response is `404 NOT_FOUND` (same response as for an unknown id, no enumeration), the list of `B` contains nothing of `A` (also with cursor pagination, `limit: 1`, if the list contract has `limit`, and with `q` if the contract has `q`; without `limit` the suite is red with a notice, spec `suite-volgt-contract`), and the row of `A` is unchanged. Test: `test/security/ownership.int.test.ts`
+- **security/AC-10** — Given an insert or update with the `owner_id` of `B` by `A` (directly on the database and via the API input), when that is attempted, then it fails (`42501` directly; `400 VALIDATION` via the API because the input is `.strict()`) and nothing changes; `id` and `created_at` cannot be chosen by `A` either. Test: `test/security/ownership.int.test.ts`
+- **security/AC-11** — Given a route that is not in `routeClassificatie`, an `eigenaar` route without a `resources` line or an owner table without a `resources` line, when the suite runs, then it is red with the name of the missing item (fail-closed, never skip). Test: `test/security/ownership.int.test.ts`
+- **security/AC-12** — Given `db/tests/security.sql`, when the catalogue contains a violation of C1, C2 or C3, then the test fails with the name of the table or policy; for every invariant a probe proves that it catches a deliberate error and lets the correct variant through. Test: `db/tests/security.sql`
+- **security/AC-13** — Given the probe resource from the generator template, when it goes through the full suite, then it is green; with a deliberately broken variant (policy removed, column privilege on `owner_id`, `using (true)`, route without strict input) the suite is red on the matching AC. Test: `test/security/self.int.test.ts`
+- **security/AC-14** — The suite in `test/security/` runs against the real local stack (Postgres, Better Auth, Mailpit), without a mocked API or database, without `skip` or `todo`; the only deviation is the session of the probe app via the test gateway of `asUser` (see "Data changes"). Process part withdrawn by ADR 0103. Was: "Given `pnpm gate:slow`, when the suite runs, then …, and it fits within the existing runner (ADR 0044)." Test: `test/rails/security-suite-echt.test.ts`
+- **security/AC-15** — Withdrawn by ADR 0103 (process evidence is not an acceptance criterion). Was: Given the PR, when it is done, then the relevant docs in it are updated with `bestand:regel` (framework §4 Tests and §8, `docs/gouden-pad.md`, `docs/dod.md` Security, one line in `AGENTS.md`, `CHANGELOG.md`).
+- **security/AC-16** — Given an owner resource with `q` in the list contract, then the suite, as A, requests the list separately
+  with `q=%` and `q=_`. Across all pages each request returns only the id of A's second row, exactly once. Any other
+  outcome is a suite problem with the resource name and the search term concerned. If the two samples do not meet the fixture
+  agreement or the list contract refuses one of the two terms, the suite reports a problem with the resource name and the reason.
+  A list without `q` does not get these two search requests. Test: `test/security/search-literals.int.test.ts`.
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Route met pad-parameter (`/accounts/:id/block`) | Parameterwaarde komt uit het schema (geldig voorbeeld) of uit `sample`; 401/403 komen vóór het zoeken | n.v.t. |
-| `GET`/`DELETE` | input uit de querystring, niet uit een body; ongeldige query is dezelfde `VALIDATION` | `VALIDATION` |
-| Rate limit raakt de suite | Fixture-gebruikers worden niet voor alle routes hergebruikt; per routefamilie een verse gebruiker of een telbudget onder `RATE_LIMIT_MAX` | `RATE_LIMITED` (429) alleen als de suite zelf fout rekent: dan rood |
-| `duur`-routes (mail) | Alleen weigeringen worden aangeroepen; er gaat geen mail uit | n.v.t. |
-| AC-5 met `<rol>Mfa` (in de template `adminMfa`) | Alleen op routes met `GET` (alleen-lezen transactie); goed is `200` of `404 NOT_FOUND`, elk ander antwoord (ook `400` of `429`, die vóór de MFA-controle komen) is rood; de positieve flow van schrijfroutes is de acceptatietest van de resource | n.v.t. |
-| Sample niet af te leiden uit het zod-schema | Suite rood met aanwijzing; geen stille skip | n.v.t. |
-| Route die buiten `routes` bestaat (Better Auth `/api/auth/*`, `/api/health`, `/api/ready`, `/api/dev/login-as`) | Buiten deze suite: Better Auth heeft eigen tests (`test/auth/`); de publieke uitzonderingen zijn limitatief (framework §3) | n.v.t. |
-| Nieuwe rol (`roles` uit `src/shared/roles.ts`) | De actorsoorten komen uit `roles.names` (`actorSoorten` in `test/security/fixtures.ts`); met de hand staat de rol in `PERMISSIE_ORACLE` bij `app.use` en bij elke permissie die hij krijgt, en een beheerrol in `MFA_ROLLEN`; `appUseVerschil` en `beheerVerschil` zijn rood met de rolnaam tot dat klopt (spec `suite-volgt-contract`, ontwerp 7) | n.v.t. |
-| Een tabel zonder eigenaar-kolom (`app.rate_limits`, `app.retention`) | Valt niet onder C1; wel onder C2 en C3 en de bestaande invarianten | n.v.t. |
-| Bewuste uitzondering (bijv. `app.audit_log` heeft eigen policies) | Op de uitzonderingenlijst in `db/tests/security.sql` met reden; ontbrekende reden is rood | n.v.t. |
+| Route with a path parameter (`/accounts/:id/block`) | Parameter value comes from the schema (valid sample) or from `sample`; 401/403 come before the lookup | n/a |
+| `GET`/`DELETE` | input from the query string, not from a body; an invalid query is the same `VALIDATION` | `VALIDATION` |
+| Rate limit hits the suite | Fixture users are not reused for all routes; per route family a fresh user or a count budget under `RATE_LIMIT_MAX` | `RATE_LIMITED` (429) only if the suite itself counts wrong: then red |
+| `duur` routes (mail) | Only refusals are called; no mail goes out | n/a |
+| AC-5 with `<rol>Mfa` (in the template `adminMfa`) | Only on routes with `GET` (read-only transaction); only `200` or `404 NOT_FOUND` is correct, any other response (also `400` or `429`, which come before the MFA check) is red; the positive flow of write routes is the acceptance test of the resource | n/a |
+| Sample cannot be derived from the zod schema | Suite red with a hint; no silent skip | n/a |
+| Route that exists outside `routes` (Better Auth `/api/auth/*`, `/api/health`, `/api/ready`, `/api/dev/login-as`) | Outside this suite: Better Auth has its own tests (`test/auth/`); the public exceptions are a closed list (framework §3) | n/a |
+| New role (`roles` from `src/shared/roles.ts`) | The actor kinds come from `roles.names` (`actorSoorten` in `test/security/fixtures.ts`); by hand the role goes into `PERMISSIE_ORACLE` at `app.use` and at every permission it gets, and an admin role into `MFA_ROLLEN`; `appUseVerschil` and `beheerVerschil` are red with the role name until that holds (spec `suite-volgt-contract`, design 7) | n/a |
+| A table without an owner column (`app.rate_limits`, `app.retention`) | Does not fall under C1; does fall under C2 and C3 and the existing invariants | n/a |
+| Deliberate exception (e.g. `app.audit_log` has its own policies) | On the exception list in `db/tests/security.sql` with a reason; a missing reason is red | n/a |
 
-## Raakt ook
+## Also affects
 
-- `docs/framework.md` §4 (Tests), §6 (autorisatie, MFA, grants) en §8 (stap 3: de tester declareert in `resources.ts`) — beschermd, eigenaarakkoord.
-- `docs/gouden-pad.md` (stap voor de tester), `docs/dod.md` sectie Security and data, `AGENTS.md` regel onder **Tests** (één regel; geen budgetoverschrijding, framework §9).
-- `scripts/kit/new-resource.mjs` en zijn sjablonen: alleen het afdrukken van de declaratieregels (optie a, zie "Beslissing").
-- Zoek-escape (AC-16): `test/security/controles.ts`, de sampleafspraak in `test/security/resources.ts` en een nieuwe
-  integratietest. De bestaande AC-9-tests draaien dezelfde controle voor het echte register (inclusief `/files`) en de
-  gewone probe. De accountsroute is een admin-lijst en heeft haar eigen databasetest in
-  `test/api/accounts-search-escape.int.test.ts` (lijstpagina/AC-18). Zie het gelijknamige item in `docs/roadmap.md`.
-- `docs/roadmap.md`: geen nieuw item; de suite hoort bij ST-09 (besluit eigenaar, zie "Open vragen").
-- ADR 0047 (punt 1: "geen tests"): blijft staan, want de eigenaar koos optie (a).
+- `docs/framework.md` §4 (Tests), §6 (authorization, MFA, grants) and §8 (step 3: the tester declares in `resources.ts`) — protected, owner approval.
+- `docs/gouden-pad.md` (step for the tester), `docs/dod.md` section Security and data, `AGENTS.md` line under **Tests** (one line; no budget overrun, framework §9).
+- `scripts/kit/new-resource.mjs` and its templates: only printing the declaration lines (option a, see "Beslissing").
+- Search escape (AC-16): `test/security/controles.ts`, the sample agreement in `test/security/resources.ts` and a new
+  integration test. The existing AC-9 tests run the same check for the real registry (including `/files`) and the
+  ordinary probe. The accounts route is an admin list and has its own database test in
+  `test/api/accounts-search-escape.int.test.ts` (lijstpagina/AC-18). See the item of the same name in `docs/roadmap.md`.
+- `docs/roadmap.md`: no new item; the suite belongs to ST-09 (owner decision, see "Open questions").
+- ADR 0047 (point 1: "no tests"): stays, because the owner chose option (a).
 
-## Buiten scope
+## Out of scope
 
-- Better Auth-routes (`/api/auth/*`), CSRF-matrix (ADR 0041), rate limit-gedrag zelf (spec `rate-limit`), e2e en UI-toegankelijkheid.
-- Of de **gekozen** permissie bij een route de juiste is (spec-intentie, review), en het positieve gedrag van een resource (acceptatietests van de tester per spec).
-- Het aanscherpen van `check-policies` zodat de assert gedrag moet testen i.p.v. alleen de naam te noemen: gewenst, maar het wijzigt een bestaande check; apart voorleggen.
-- De mutatiecheck als herhaalbare job (stap 3 van de opdracht): pas na akkoord.
-- Dynamische scans (ZAP, fuzzing), externe pentest, dependency-scanning (bestaat al: osv-scanner, CodeQL).
+- Better Auth routes (`/api/auth/*`), CSRF matrix (ADR 0041), rate limit behaviour itself (spec `rate-limit`), e2e and UI accessibility.
+- Whether the **chosen** permission for a route is the right one (spec intent, review), and the positive behaviour of a resource (acceptance tests of the tester per spec).
+- Tightening `check-policies` so that the assert must test behaviour instead of only naming the name: desirable, but it changes an existing check; to be put forward separately.
+- The mutation check as a repeatable job (step 3 of the assignment): only after approval.
+- Dynamic scans (ZAP, fuzzing), external pentest, dependency scanning (already exists: osv-scanner, CodeQL).
 
-## Testplan
+## Test plan
 
-1. `test/security/fixtures.ts` — de zeven fixtures, bovenop `account-harness.ts` en `testing.ts`.
-2. `test/security/routes.int.test.ts` — AC-1 t/m AC-7: één `test.each` per dreiging over het register.
-3. `test/security/ownership.int.test.ts` — AC-8 t/m AC-11 tegen de probe-resource en probe-app.
-4. `db/tests/security.sql` — AC-12 (C1 t/m C3) met probes.
-5. `test/security/self.int.test.ts` — AC-13: groen met de goede probe, rood met de gebroken varianten.
-6. Draaien: `pnpm gate:fast` lokaal en `pnpm gate:slow` via `pnpm pr:verify <nr> --watch` (CI-bewijs). De sessie waarin deze spec
-   is vastgelegd heeft Node 26.11.1 en `node_modules`, maar geen bereikbare Postgres, Mailpit of API (`feiten`); de spec is dus alleen
-   door lezen opgesteld en er is nog geen uitslag.
-7. Mutatieverslag (stap 3 van de opdracht): in wegwerpbranches per categorie bewust iets stukmaken — H: een policy droppen of `using (true)` zetten, kolomrecht op `owner_id` geven; V: de permissiecheck in `routeHandler` omzeilen; S: de sessiecontrole uitzetten of de verlooptermijn oprekken; M: de MFA-regel in `can()` uitzetten; I: een contract niet strict maken, een stacktrace in `onError` lekken; D: RLS niet forceren, een brede grant zetten. Per mutatie: welke test rood werd, of niet (dat is een gat).
+1. `test/security/fixtures.ts` — the seven fixtures, on top of `account-harness.ts` and `testing.ts`.
+2. `test/security/routes.int.test.ts` — AC-1 to AC-7: one `test.each` per threat over the registry.
+3. `test/security/ownership.int.test.ts` — AC-8 to AC-11 against the probe resource and probe app.
+4. `db/tests/security.sql` — AC-12 (C1 to C3) with probes.
+5. `test/security/self.int.test.ts` — AC-13: green with the correct probe, red with the broken variants.
+6. Running: `pnpm gate:fast` locally and `pnpm gate:slow` via `pnpm pr:verify <nr> --watch` (CI evidence). The session in which this spec
+   was recorded has Node 26.11.1 and `node_modules`, but no reachable Postgres, Mailpit or API (`feiten`); the spec was therefore drawn up
+   by reading only and there is no result yet.
+7. Mutation report (step 3 of the assignment): in throwaway branches, deliberately break something per category — H: drop a policy or set `using (true)`, grant a column privilege on `owner_id`; V: bypass the permission check in `routeHandler`; S: switch off the session check or stretch the expiry period; M: switch off the MFA rule in `can()`; I: make a contract non-strict, leak a stack trace in `onError`; D: do not force RLS, set a broad grant. Per mutation: which test went red, or not (that is a gap).
 
 ## Beslissing voor de eigenaar: wie maakt de resource-specifieke tests?
 
-**Besluit eigenaar (2026-10-20): optie (a).** De tester schrijft de resource-specifieke tests; `pnpm new:resource` drukt alleen de
-declaratieregels voor `test/security/resources.ts` af en schrijft geen testbestand.
+**Owner decision (2026-10-20): option (a).** The tester writes the resource-specific tests; `pnpm new:resource` only prints the
+declaration lines for `test/security/resources.ts` and writes no test file.
 
-`new:resource` schrijft nu bewust geen tests (ADR 0047 punt 1; framework §8 stap 3 geeft ze aan de tester).
+`new:resource` now deliberately writes no tests (ADR 0047 point 1; framework §8 step 3 gives them to the tester).
 
-| Optie | Voor | Tegen |
+| Option | For | Against |
 |---|---|---|
-| **(a) De tester, plus een door `new:resource` afgedrukte declaratieregel** (gekozen) | Houdt onafhankelijkheid: de bouwer schrijft niet de tests tegen zijn eigen werk (framework §8). `resources.ts` staat in een testpad, dus de developer kan er geen uitzondering in zetten (rolhek, diff-guard). Geen wijziging aan ADR 0047. De generieke tests dekken de standaardlaag; de tester schrijft alleen wat uit de spec komt (domeinregels, ACs, velden). Vergeet de tester de regel, dan is de suite rood (AC-11). | Eén handmatige stap per resource (de regel overnemen en `sample` invullen); gedekt door een rode suite, niet door discipline. |
-| (b) `new:resource` schrijft de tests | Geen handwerk; bouwagent hoeft nergens aan te denken. | De generator kent de velden en regels niet (OV-5: geen velden), dus schrijft hij óf lege óf generieke tests; de tester is niet meer onafhankelijk; een testbestand door een script is voor het rolhek onzichtbaar (ADR 0047 Context, alleen de diff-guard vangt het); ADR 0047 punt 1 moet worden aangepast. |
+| **(a) The tester, plus a declaration line printed by `new:resource`** (chosen) | Keeps independence: the builder does not write the tests against their own work (framework §8). `resources.ts` is in a test path, so the developer cannot put an exception in it (role gate, diff guard). No change to ADR 0047. The generic tests cover the standard layer; the tester writes only what comes from the spec (domain rules, ACs, fields). If the tester forgets the line, the suite is red (AC-11). | One manual step per resource (copying the line and filling in `sample`); covered by a red suite, not by discipline. |
+| (b) `new:resource` writes the tests | No manual work; the build agent need not think of anything. | The generator does not know the fields and rules (OV-5: no fields), so it writes either empty or generic tests; the tester is no longer independent; a test file written by a script is invisible to the role gate (ADR 0047 Context, only the diff guard catches it); ADR 0047 point 1 has to be changed. |
 
-De "automatisch" zit in de suite zelf (register en catalogus), niet in het schrijven van testbestanden: een nieuwe route
-of tabel doet mee zonder iets te doen, en wat niet af te leiden is, laat de suite **rood** worden in plaats van stil over te slaan.
+The "automatic" lies in the suite itself (registry and catalogue), not in writing test files: a new route
+or table takes part without anyone doing anything, and what cannot be derived turns the suite **red** instead of skipping silently.
 
-## Beschermde paden, dependencies en PR-indeling
+## Protected paths, dependencies and PR split
 
-**Beschermde paden (framework §10)**
+**Protected paths (framework §10)**
 
-- Toevoegen mag en raakt geen bestaand bestand: `docs/template/specs/security-suite.md`, `test/security/**`, `db/tests/security.sql`.
-- Raakt wel (eigenaarakkoord, `voorReview` of gate): `docs/framework.md`, `docs/dod.md`, `AGENTS.md` (een regel), `scripts/kit/new-resource.mjs` met sjablonen (`scripts/**`, `voorReview`), eventueel `package.json` alleen als de eigenaar een apart `test:security`-script wil (voorstel: niet nodig; de suite loopt in `pnpm test:db`).
-- Geen wijziging in: `src/core/**`, `vitest.config.ts`, `db/migrations/**`, `.github/**`, `.claude/**` (behalve het besluitrecord in `.claude/decisions.json` in PR 1). De permissie-oracle staat in `test/security/fixtures.ts`; `permissions.test.ts` en `test/api/account-harness.ts` blijven ongewijzigd (zie Routes en Rollen).
-- Geen bestaande test wordt gewijzigd.
+- Adding is allowed and touches no existing file: `docs/template/specs/security-suite.md`, `test/security/**`, `db/tests/security.sql`.
+- Does touch (owner approval, `voorReview` or gate): `docs/framework.md`, `docs/dod.md`, `AGENTS.md` (one line), `scripts/kit/new-resource.mjs` with templates (`scripts/**`, `voorReview`), possibly `package.json` only if the owner wants a separate `test:security` script (proposal: not needed; the suite runs in `pnpm test:db`).
+- No change in: `src/core/**`, `vitest.config.ts`, `db/migrations/**`, `.github/**`, `.claude/**` (except the decision record in `.claude/decisions.json` in PR 1). The permission oracle is in `test/security/fixtures.ts`; `permissions.test.ts` and `test/api/account-harness.ts` stay unchanged (see Routes and Roles).
+- No existing test is changed.
 
-**Nieuwe dependencies:** geen. Bestaand en genoeg: `vitest`, `pg`, `zod` (v4-introspectie zoals `contract.ts:40`), `drizzle-orm` (probe-handlers met `sql`).
+**New dependencies:** none. Existing and sufficient: `vitest`, `pg`, `zod` (v4 introspection like `contract.ts:40`), `drizzle-orm` (probe handlers with `sql`).
 
-**PR's (één onderwerp per PR, in deze volgorde)**
+**PRs (one topic per PR, in this order)**
 
-1. `docs(specs): generic security suite (proposal)` — deze spec en het besluitrecord per bouwbranch. Stap 1.
-2. `test(security): route-register suite` — fixtures, AC-1 t/m AC-7 (en de probe-app). Alleen testpaden + docs; tester-rol.
-3. `test(security): ownership and catalogue invariants` — AC-8 t/m AC-13, `db/tests/security.sql`, `resources.ts`; tester-rol.
-4. `feat(generator): print security declaration from new:resource` — `scripts/**`, dus eigenaarakkoord; bevat de bijbehorende docs-wijzigingen (framework, gouden pad, dod, AGENTS.md).
-5. Na akkoord, stap 3: mutatieverslag (geen code in `main`) en daarna een voorstel voor een herhaalbare mutatiejob.
+1. `docs(specs): generic security suite (proposal)` — this spec and the decision record per build branch. Step 1.
+2. `test(security): route-register suite` — fixtures, AC-1 to AC-7 (and the probe app). Only test paths + docs; tester role.
+3. `test(security): ownership and catalogue invariants` — AC-8 to AC-13, `db/tests/security.sql`, `resources.ts`; tester role.
+4. `feat(generator): print security declaration from new:resource` — `scripts/**`, so owner approval; contains the matching docs changes (framework, golden path, dod, AGENTS.md).
+5. After approval, step 3: mutation report (no code in `main`) and then a proposal for a repeatable mutation job.
 
-Docs gaan per PR mee met de code die ze beschrijft; PR 1 bevat alleen de spec en het besluitrecord.
+Docs go along per PR with the code they describe; PR 1 contains only the spec and the decision record.
 
-## Open vragen
+## Open questions
 
-Beantwoord door de eigenaar op 2026-10-20 (aanbevelingen overgenomen):
+Answered by the owner on 2026-10-20 (recommendations adopted):
 
-1. Optie (a) of (b) voor de resource-specifieke tests? **(a)**, zie "Beslissing".
-2. Eigen roadmap-item, of onder ST-09? **Onder ST-09**; geen nieuw roadmap-item (framework §1: aanleiding is ST-09).
-3. Mag de suite `scripts/kit/templates/migratie.sql.tmpl` rechtstreeks lezen om de probe-resource te bouwen? **Ja.** Een sjabloonwijziging
-   wordt daardoor zichtbaar rood; dat is gewenst.
-4. Mag C2/C3 meteen alle bestaande tabellen aan allowlists binden, met als eerste run een lijst uitzonderingen die de eigenaar beoordeelt?
-   **Ja.** De uitzonderingen met reden staan in PR 3 ter beoordeling.
+1. Option (a) or (b) for the resource-specific tests? **(a)**, see "Beslissing".
+2. Own roadmap item, or under ST-09? **Under ST-09**; no new roadmap item (framework §1: the trigger is ST-09).
+3. May the suite read `scripts/kit/templates/migratie.sql.tmpl` directly to build the probe resource? **Yes.** A template change
+   thereby shows up as red; that is desired.
+4. May C2/C3 bind all existing tables to allowlists right away, with as first run a list of exceptions that the owner assesses?
+   **Yes.** The exceptions with reasons are in PR 3 for assessment.
