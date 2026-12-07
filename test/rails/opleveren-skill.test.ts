@@ -169,26 +169,33 @@ describe('leerlus: framework en ST-09-protocol', () => {
   });
 
   test.each(['ST09-08', 'ST09-09', 'ST09-11'])('leerlus/AC-9: het protocol noemt bij %s het label leerpunt', (id) => {
-    expect(units(protocol).some((unit) => unit.includes(id) && unit.includes('leerpunt'))).toBe(true);
+    // CHANGED (english-conversion-docs/AC-17): the ST09-09 row names the label as "lesson issue" in English prose; the
+    // label `leerpunt` stays in the rows of ST09-08 and ST09-11 (units() drops the backticks).
+    const label = id === 'ST09-09' ? 'lesson issue' : 'leerpunt';
+    expect(units(protocol).some((unit) => unit.includes(id) && unit.includes(label))).toBe(true);
   });
 
   test('leerlus/AC-9: het protocol linkt naar ADR 0059 en noemt leerpunt in het eindrapport', () => {
     expect(protocol).toContain(`../${ADR_0059}`);
-    expect(flat(section(protocol, /^### 5\. Eindrapport/m, /^#{2,3} /m))).toContain('leerpunt');
+    // CHANGED (english-conversion-docs/AC-17): the heading is English; was /^### 5\. Eindrapport/m.
+    expect(flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m))).toContain('leerpunt');
   });
 
   test('leerlus/AC-9: bij ST09-09 is het bewijs de keten leerpunt-issue → roadmap-item → template-PR met merge-commit', () => {
-    const keten = /leerpunt-issue.*roadmap-item.*aanleiding.*template-PR.*merge-commit/;
+    // CHANGED (english-conversion-docs/AC-17): English key words; was /leerpunt-issue.*roadmap-item.*aanleiding.*template-PR.*merge-commit/.
+    const keten = /lesson issue.*roadmap item.*trigger.*template PR.*merge commit/;
     expect(units(protocol).some((unit) => unit.includes('ST09-09') && keten.test(unit))).toBe(true);
   });
 
   test('leerlus/AC-10: het eindrapport vraagt totaal, opgepakt en herhalingen met het commando en nulmeting 0', () => {
-    const rapport = flat(section(protocol, /^### 5\. Eindrapport/m, /^#{2,3} /m));
+    // CHANGED (english-conversion-docs/AC-17): English heading and key words; was /^### 5\. Eindrapport/m, /totaal/i,
+    // /opgepakt/i, /herhaling/i and /nulmeting\D{0,30}\b(?:0|nul)\b/i.
+    const rapport = flat(section(protocol, /^### 5\. Final report/m, /^#{2,3} /m));
     expect(rapport).toContain('gh issue list --label leerpunt --state all');
-    expect(rapport).toMatch(/totaal/i);
-    expect(rapport).toMatch(/opgepakt/i);
-    expect(rapport).toMatch(/herhaling/i);
-    expect(rapport).toMatch(/nulmeting\D{0,30}\b(?:0|nul)\b/i);
+    expect(rapport).toMatch(/total/i);
+    expect(rapport).toMatch(/picked up/i);
+    expect(rapport).toMatch(/repeat/i);
+    expect(rapport).toMatch(/baseline count\D{0,30}\b(?:0|zero)\b/i);
   });
 });
 

@@ -1,601 +1,607 @@
 # Roadmap
 
-Uitwerking van [framework.md](framework.md) §12: wat open staat, in welke volgorde en wat klaar is. De status staat in het
-vinkje, de specstatus en het PR-nummer, nooit in een datum of in proza. Vink alleen af met bewijs (PR-nummer, testpad of checknaam;
-`pnpm check:roadmap` dwingt het af). Eén plek per item: `ST-nn` is het label van een agenttaak uit de starter-beoordeling
-(P0 noodzakelijk voor een veilige basis, P1 voor een herbruikbare en bewezen starter, P2 optioneel op aanleiding).
-Indeling en volgorde volgen ADR 0046 en [de inventaris](reviews/2026-10-15-principes-inventaris.md).
-Fase 0 en 1 horen in de template; fase 2 levert verbeteringen terug aan de template; fase 3 is per app.
-Reviews: [2026-10-09 fundering](reviews/2026-10-09-fundering.md), [2026-10-09 framework](reviews/2026-10-09-framework.md).
+Elaboration of [framework.md](framework.md) §12: what is open, in which order and what is done. The status lives in the
+checkbox, the spec status and the PR number, never in a date or in prose. Only tick a box with evidence (PR number, test path or check name;
+`pnpm check:roadmap` enforces it). One place per item: `ST-nn` is the label of an agent task from the starter assessment
+(P0 necessary for a safe base, P1 for a reusable and proven starter, P2 optional on a trigger).
+Structure and order follow ADR 0046 and [the inventory](reviews/2026-10-15-principes-inventaris.md).
+Phases 0 and 1 belong in the template; phase 2 feeds improvements back to the template; phase 3 is per app.
+Reviews: [2026-10-09 foundation](reviews/2026-10-09-fundering.md), [2026-10-09 framework](reviews/2026-10-09-framework.md).
 
-**Werkwijze per item:** lees AGENTS.md, de relevante ADR's en specs en begin met de feiten (`node scripts/kit/feiten.mjs`);
-volg [de DoD](dod.md) en de werkstraat uit [het framework](framework.md) §8. Zoek eerst bestaande implementaties en open PR's: breid uit,
-bouw geen tweede mechanisme. Nieuwe route, permissie of migratie: eerst een spec ([sjabloon](specs/_template.md)) met eigenaargoedkeuring.
-Deze roadmap is geen goedgekeurde spec en geeft geen toestemming voor dependencies of providerkeuzes. Verander geen vinkjes of
-ADR-statussen op basis van deze lijst; meld onbesliste waarden aan de eigenaar. Houd de core klein: SaaS, PWA, storage en notificaties
-zijn optioneel. Een bestaand script of ADR bewijst niet dat de capability compleet of actief is.
+**Way of working per item:** read AGENTS.md, the relevant ADRs and specs and begin with the facts (`node scripts/kit/feiten.mjs`);
+follow [the DoD](dod.md) and the workflow from [the framework](framework.md) §8. First look for existing implementations and open PRs: extend,
+do not build a second mechanism. New route, permission or migration: first a spec ([template](specs/_template.md)) with owner approval.
+This roadmap is not an approved spec and gives no permission for dependencies or provider choices. Do not change checkboxes or
+ADR statuses based on this list; report undecided values to the owner. Keep the core small: SaaS, PWA, storage and notifications
+are optional. An existing script or ADR does not prove that the capability is complete or active.
 
-## Nu
+## Now
 
-Hooguit drie open items (`check:roadmap`); nummer 1 is bewijs vóór uitbreiding (P1); tot de omzetting naar Engels klaar is, gaat die vóór (ADR 0116).
+At most three open items (`check:roadmap`); number 1 is evidence before extension (P1); until the conversion to English is done, it goes first (ADR 0116).
 
-- [ ] **R-CODE-10 consequent: English conversion** (fase 1; conversion phases 0–9 in the plan; [ADR 0116](template/adr/0116-english-as-repository-language.md); was #407).
+- [ ] **R-CODE-10 consequent: English conversion** (phase 1; conversion phases 0–9 in the plan; [ADR 0116](template/adr/0116-english-as-repository-language.md); was #407).
   Everything in git becomes English; the agent replies in the language the user writes in. Phases, acceptance criteria and
   evidence per phase: [the conversion plan](english-conversion.md); terms: [the glossary](glossary.md). Other work is frozen
   until phase 9, apart from emergency fixes; ST-09 and ST-14 are parked until then.
-  aanleiding: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
-- [x] **ST-11 storage (P1) — bestandsopslag als poort** (spec `bestandsopslag`, goedgekeurd; [ADR 0060](template/adr/0060-bestandsopslag-als-poort.md)).
-  **Werk:** de drie delen van de spec, elk een eigen PR: A (poort, route kit met `prepare`, lokale adapter, `check:storage-adapters`),
-  B (migratie `public.files`, routes, `/bestanden`), C (opruimen via de runner). Risicowerk met een aparte tester.
-  **Afhankelijkheden:** B na A; C na B en na deel C en D van de spec achtergrondtaken (ST-03). Productie pas na deel C (R-STOR-04).
-  Drie verschillen met het oude "Klaar als" van ST-11: de template voegt tabellen, routes en een scherm toe die zonder adapter inert zijn
-  (`STORAGE_UNAVAILABLE`); provider-ADR en dependencygoedkeuring horen bij de app; opruimen dekt objecten met een rij, geen afstemming van objecten zonder rij.
-  **Klaar als:** de AC's van de spec hebben een test.
-  **Stand:** gebouwd in drie PR's: deel A (#1028), deel B (#1036) en deel C (opruimen via de runner, taak `files.delete-blobs`).
-  Bewijs per AC in `test/api/files.int.test.ts`, `db/tests/files.sql`, `e2e/files.spec.ts`, `test/jobs/files-delete-blobs.int.test.ts`,
-  `db/tests/file_deletions.sql` en `src/core/api/server/compose-jobs.test.ts`.
-  aanleiding: `docs/template/specs/afbeeldingen.md` (verzoek van de eigenaar, 2026-11-23; ST-19 vraagt bestandsopslag deel A en B)
+  trigger: owner decision on the English conversion, worked out in `docs/english-conversion.md` and ADR 0116
+- [x] **ST-11 storage (P1) — file storage as a port** (spec `bestandsopslag`, approved; [ADR 0060](template/adr/0060-bestandsopslag-als-poort.md)).
+  **Work:** the three parts of the spec, each its own PR: A (port, route kit with `prepare`, local adapter, `check:storage-adapters`),
+  B (migration `public.files`, routes, `/bestanden`), C (cleanup via the runner). Risk work with a separate tester.
+  **Dependencies:** B after A; C after B and after parts C and D of the spec achtergrondtaken (ST-03). Production only after part C (R-STOR-04).
+  Three differences from the old "Done when" of ST-11: the template adds tables, routes and a screen that are inert without an adapter
+  (`STORAGE_UNAVAILABLE`); provider ADR and dependency approval belong to the app; cleanup covers objects with a row, no reconciliation of objects without a row.
+  **Done when:** the spec's ACs have a test.
+  **State:** built in three PRs: part A (#1028), part B (#1036) and part C (cleanup via the runner, job `files.delete-blobs`).
+  Evidence per AC in `test/api/files.int.test.ts`, `db/tests/files.sql`, `e2e/files.spec.ts`, `test/jobs/files-delete-blobs.int.test.ts`,
+  `db/tests/file_deletions.sql` and `src/core/api/server/compose-jobs.test.ts`.
+  trigger: `docs/template/specs/afbeeldingen.md` (owner request, 2026-11-23; ST-19 needs file storage parts A and B)
 
-## Volgende
+## Next
 
-Open werk dat niet geparkeerd is, grofweg in volgorde. Wat nog een spec of eigenaarbesluit nodig heeft, zegt het item.
+Open work that is not parked, roughly in order. Whatever still needs a spec or an owner decision, the item says so.
 
-- [ ] **Bestandsopslag: time-out op `delete`** (spec `bestandsopslag`; core). `createFileService` begrenst alleen `stat` met een time-out
-  (`src/core/api/storage/service.ts`). Een hangende `delete` houdt de taak `files.delete-blobs` op die instantie vast, tot een andere instantie
-  de sleutel na `FILE_DELETION_CLAIM_SECONDS` overneemt. **Werk:** een time-out op `delete` in de service, met een grens in `limits.ts`
-  en een specregel. Raakt core, dus eigenaarakkoord vooraf. **Klaar als:** een hangende `delete` geeft binnen de grens `STORAGE_UNAVAILABLE`
-  en de ronde gaat door (test).
-  aanleiding: review van #1110 (bestandsopslag deel C), eigenaarbesluit 2026-12-02
+- [ ] **File storage: timeout on `delete`** (spec `bestandsopslag`; core). `createFileService` only bounds `stat` with a timeout
+  (`src/core/api/storage/service.ts`). A hanging `delete` holds the job `files.delete-blobs` on that instance, until another instance
+  takes over the key after `FILE_DELETION_CLAIM_SECONDS`. **Work:** a timeout on `delete` in the service, with a limit in `limits.ts`
+  and a spec line. Touches core, so owner approval beforehand. **Done when:** a hanging `delete` returns `STORAGE_UNAVAILABLE` within the limit
+  and the round continues (test).
+  trigger: review of #1110 (file storage part C), owner decision 2026-12-02
 
-- [x] **Focus naar de h1 na een routewissel naar een lazy route** (`/design-system`). De huidige `AppShell` (`routeKey` uit
-  `resolvedLocation`, wachten op een zichtbare h1 met een MutationObserver, terugzetten als de focus verloren gaat) zet de focus op de h1;
-  de e2e controleert het nu (bewijs `e2e/shell.spec.ts`, stuk 3f). De oorzaak van de eerdere `body`-focus is niet gevonden;
-  wordt de controle flaky, dan gaat dit item weer open.
-  aanleiding: `src/core/web/ui/app-shell.test.tsx` (bekende fout, geen capability)
-- [x] **ST-02 (P0) — accountbeheer en herstel afmaken** (stuk 3e; bestaande accountbeheer-specs). Spec
-  `docs/template/specs/accountbeheer-uitbreiding.md` volledig gebouwd ("wachtwoord vergeten" blijft dicht, ADR 0043). Blokkeren en
-  deblokkeren (AC-11 t/m AC-14, AC-22 t/m AC-24; bewijs `test/api/account-blocking.int.test.ts`, `db/tests/account_blocking.sql`,
-  `e2e/account-blocking.spec.ts`). Herstelcodes ([ADR 0113](template/adr/0113-herstelcodes-voor-totp.md); AC-17, AC-18, AC-20, AC-21,
-  AC-25, AC-26, AC-27; bewijs `test/auth/backup-codes.int.test.ts`, `test/api/me-tweestap.int.test.ts`, `e2e/backup-codes.spec.ts`).
-  Uitnodiging intrekken (AC-15; bewijs `test/api/account-revoke.int.test.ts`, `e2e/account-revoke.spec.ts`). Resetlink door een admin
-  (AC-16; bewijs `test/api/account-reset-link.int.test.ts`, `e2e/account-reset-link.spec.ts`). Verboden rollen voor alle vier de routes
-  (AC-19) in die integratietests.
-  Gedaan: eenmalige TOTP-code en e-maillink, geen sessietoken in JSON (spec `inloggat-dichten`, ADR 0075; bewijs `test/auth/eenmalig.int.test.ts`, `db/tests/one_time_use.sql`).
-  **Werk:** specificeer herauthenticatie, sessie-intrekking, tokenverval, oude/nieuwe adresbevestiging en herstel zonder rolpromotie;
-  schrijf audit via het bestaande pad (ST-04, gearchiveerd), koppel mail aan ST-03 en kopieer geen synchroon mailpad als de outbox de geldende route wordt.
-  **Afhankelijkheden:** ADR 0043; audit voor admin-acties; relevante stappen uit ADR 0050.
-  **Klaar als:** echte-stack e2e per flow; verboden rol en admin zonder MFA geweigerd; laatste-admin-racetest; herstelcode eenmalig, ook bij
-  parallel gebruik; ingetrokken of verlopen links werken niet. Elk deel krijgt afzonderlijk bewijs.
-  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
-- [x] **ST-03 (P0) — achtergrondtaken: runner, opruimen en mail-outbox** (stuk 7; [ADR 0050](template/adr/0050-achtergrondtaken-en-mail-outbox.md): runner in het API-proces,
-  eigen rol `app_jobs`, outbox zonder token; besluiten door de eigenaar bevestigd). Opruimen van verlopen sessies, uitnodigingen en
-  rate-limit-rijen, en mail via een outbox, elk met een integratietest.
-  **Werk:** volg de bouwvolgorde van de spec [achtergrondtaken](template/specs/achtergrondtaken.md) letterlijk (audit, bewaarcatalogus, jobrol, runner, outbox). Verbindingen blijven in de
-  bestaande db/auth-laag en worden aan de runner geïnjecteerd. Batches, locks, leases, begrensde retries, definitieve foutstatus en herstel na een
-  procescrash. Geen uitnodigingstoken in de outbox; verzendstatus zichtbaar voor de admin; herstelrunbook. Een naar nul schalende host krijgt later
-  een eigen adapter; kies nu geen queue-provider.
-  **Afhankelijkheden:** ST-04 en ST-05 volgens de ADR-bouwvolgorde; akkoord voor beschermde rol- of env-wijzigingen.
-  **Klaar als:** twee runners claimen dezelfde rij niet tegelijk; crash, lease-verval en SMTP-uitval getest; definitief mislukte mail blijft
-  herstelbaar; alleen verlopen rijen verdwijnen; stoppen wacht op de lopende batch vóór het sluiten van pools. Documenteer at-least-once-verzending
-  (geen exactly-once-claim).
-  **Stand:** runner, rol `app_jobs` en opruimen zijn gebouwd (spec [achtergrondtaken](template/specs/achtergrondtaken.md), deel A–D;
-  bewijs per AC in `test/jobs/*.int.test.ts`, `db/tests/app_jobs.sql`, `db/tests/purge_expired.sql`, `src/core/api/jobs/*.test.ts`);
-  de eisen R-JOB-04 (was R-JOB-01), R-JOB-02 en de opstartcontrole (R-DEPLOY-01) staan nu in het regelboek. Mail-outbox (spec
-  [mail-outbox](template/specs/mail-outbox.md)): deel A (tabel, `app.enqueue_mail`, claim/markeer-functies, kolom `invitation`) en
-  deel B (taak `core.mail` met lease en begrensde pogingen, uitnodigen via de outbox, herstelrunbook `docs/operations/mail-outbox.md`)
-  zijn gebouwd; de eisen staan als R-JOB-05 (was R-JOB-03) in het regelboek. Ook deel C (status in de accountlijst) en deel D
-  (resetlink via de outbox; bewijs `test/api/mail-outbox-reset.int.test.ts`) zijn gebouwd.
-  **Bewijs "Klaar als":** twee runners claimen niet dezelfde rij: `test/jobs/mail-claim.int.test.ts`, `test/jobs/mail-lease-race.int.test.ts`,
-  `test/jobs/with-job.int.test.ts`; crash, lease-verval en SMTP-uitval: `test/api/mail-outbox.int.test.ts`, `test/jobs/mail-lease-race.int.test.ts`,
-  `db/tests/mail_outbox.sql`; definitief mislukte mail herstelbaar (opnieuw uitnodigen of resetlink sturen): `test/api/mail-outbox.int.test.ts`
-  (outbox/AC-17), `test/jobs/mail-claim.int.test.ts`; alleen verlopen rijen verdwijnen: `db/tests/purge_expired.sql`,
-  `test/jobs/purge-auth.int.test.ts`, `test/jobs/purge.int.test.ts`; stoppen wacht op de lopende batch: `test/jobs/shutdown.int.test.ts` en
-  `src/core/api/server/compose-jobs.test.ts` (de volgorde jobs vóór pools alleen met mocks, geen integratietest met echte pools);
-  at-least-once: `docs/operations/mail-outbox.md`, getoetst door `test/docs/mail-outbox-runbook.test.ts`.
-  aanleiding: `docs/template/adr/0050-achtergrondtaken-en-mail-outbox.md`
-- [x] **ST-05 (P0) — AVG: privacymechanisme, export en verwijderen** ([ADR 0051](template/adr/0051-audit-log-en-avg.md); spec [privacy](template/specs/privacy.md), delen A–C). Mechanisme in core, inhoud per app.
-  **Werk:** bewaarcatalogus, FK-invarianten, eigen export, admin-verwijdering en app-registratie van exporters en erasers, in de volgorde van
-  de spec [achtergrondtaken](template/specs/achtergrondtaken.md). Accountverwijdering en audit blijven in één transactie (geen tweede verbinding op dezelfde laatste-admin-lock). Exporters filteren
-  expliciet op eigenaar, ook als RLS gedeelde data toelaat. Valideer bewaartermijnen en retention-kolommen; catalogusregistratie ook in de
-  generator; lever het privacyregister-sjabloon (juridische inhoud en back-uptermijnen blijven per app).
-  **Afhankelijkheden:** audit, bewaarcatalogus en outbox (ADR 0050); goedgekeurde export- en verwijderspecs.
-  **Klaar als:** gedeelde data van anderen ontbreekt in de export; accountverwijdering ruimt ook tokens en outbox op; laatste-admin en
-  eigen-admin-verwijdering geweigerd; terugrollen herstelt actie en audit samen; negatieve pgTAP-fixtures voor cascades, nullable SET NULL en
-  catalogusregistratie; een app-exporter en -eraser werkt zonder core-aanpassing. Retention is techniek, geen claim van AVG-conformiteit.
-  **Eisen uit het regelboek** staan in het regelboek (R-PRIV-02, R-PRIV-04, R-DB-14).
-  **Stand:** spec [privacy](template/specs/privacy.md) delen A–C gebouwd (#1066, #1075, #1084). Bewijs: FK-invariant en negatieve
-  fixtures `db/tests/invarianten.sql`; registersjabloon `test/rails/privacyregister.test.ts`; export `test/api/me-export.int.test.ts`,
-  `db/tests/export_me.sql`, `src/core/api/privacy/privacy.test.ts`, `e2e/me-export.spec.ts`; verwijderen (tokens, outbox, laatste en
-  eigen admin, terugrollen met audit, app-eraser) `test/api/account-delete.int.test.ts`, `db/tests/delete_account.sql`,
+- [x] **Focus to the h1 after a route change to a lazy route** (`/design-system`). The current `AppShell` (`routeKey` from
+  `resolvedLocation`, waiting for a visible h1 with a MutationObserver, restoring it when the focus is lost) puts the focus on the h1;
+  the e2e now checks it (evidence `e2e/shell.spec.ts`, phase 1, part 3f). The cause of the earlier `body` focus has not been found;
+  if the check becomes flaky, this item reopens.
+  trigger: `src/core/web/ui/app-shell.test.tsx` (known bug, no capability)
+- [x] **ST-02 (P0) — finish account management and recovery** (phase 1, part 3e; existing account management specs). Spec
+  `docs/template/specs/accountbeheer-uitbreiding.md` fully built ("wachtwoord vergeten" stays closed, ADR 0043). Blocking and
+  unblocking (AC-11 to AC-14, AC-22 to AC-24; evidence `test/api/account-blocking.int.test.ts`, `db/tests/account_blocking.sql`,
+  `e2e/account-blocking.spec.ts`). Backup codes ([ADR 0113](template/adr/0113-herstelcodes-voor-totp.md); AC-17, AC-18, AC-20, AC-21,
+  AC-25, AC-26, AC-27; evidence `test/auth/backup-codes.int.test.ts`, `test/api/me-tweestap.int.test.ts`, `e2e/backup-codes.spec.ts`).
+  Revoking an invitation (AC-15; evidence `test/api/account-revoke.int.test.ts`, `e2e/account-revoke.spec.ts`). Reset link by an admin
+  (AC-16; evidence `test/api/account-reset-link.int.test.ts`, `e2e/account-reset-link.spec.ts`). Forbidden roles for all four routes
+  (AC-19) in those integration tests.
+  Done: one-time TOTP code and email link, no session token in JSON (spec `inloggat-dichten`, ADR 0075; evidence `test/auth/eenmalig.int.test.ts`, `db/tests/one_time_use.sql`).
+  **Work:** specify reauthentication, session revocation, token expiry, old/new address confirmation and recovery without role promotion;
+  write audit via the existing path (ST-04, archived), connect mail to ST-03 and do not copy a synchronous mail path once the outbox becomes the valid route.
+  **Dependencies:** ADR 0043; audit for admin actions; relevant steps from ADR 0050.
+  **Done when:** real-stack e2e per flow; forbidden role and admin without MFA refused; last-admin race test; backup code single-use, also under
+  parallel use; revoked or expired links do not work. Each part gets separate evidence.
+  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
+- [x] **ST-03 (P0) — background jobs: runner, cleanup and mail outbox** (phase 1, part 7; [ADR 0050](template/adr/0050-achtergrondtaken-en-mail-outbox.md): runner in the API process,
+  own role `app_jobs`, outbox without token; decisions confirmed by the owner). Cleanup of expired sessions, invitations and
+  rate-limit rows, and mail via an outbox, each with an integration test.
+  **Work:** follow the build order of the spec [achtergrondtaken](template/specs/achtergrondtaken.md) literally (audit, retention list, job role, runner, outbox). Connections stay in the
+  existing db/auth layer and are injected into the runner. Batches, locks, leases, bounded retries, final error status and recovery after a
+  process crash. No invitation token in the outbox; send status visible to the admin; recovery runbook. A host that scales to zero gets its own
+  adapter later; choose no queue provider now.
+  **Dependencies:** ST-04 and ST-05 per the ADR build order; approval for protected role or env changes.
+  **Done when:** two runners do not claim the same row at the same time; crash, lease expiry and SMTP outage tested; permanently failed mail stays
+  recoverable; only expired rows disappear; stopping waits for the running batch before closing pools. Document at-least-once delivery
+  (no exactly-once claim).
+  **State:** runner, role `app_jobs` and cleanup are built (spec [achtergrondtaken](template/specs/achtergrondtaken.md), parts A–D;
+  evidence per AC in `test/jobs/*.int.test.ts`, `db/tests/app_jobs.sql`, `db/tests/purge_expired.sql`, `src/core/api/jobs/*.test.ts`);
+  the requirements R-JOB-04 (was R-JOB-01), R-JOB-02 and the startup check (R-DEPLOY-01) are now in the rulebook. Mail outbox (spec
+  [mail-outbox](template/specs/mail-outbox.md)): part A (table, `app.enqueue_mail`, claim/mark functions, column `invitation`) and
+  part B (job `core.mail` with lease and bounded attempts, inviting via the outbox, recovery runbook `docs/operations/mail-outbox.md`)
+  are built; the requirements are in the rulebook as R-JOB-05 (was R-JOB-03). Part C (status in the account list) and part D
+  (reset link via the outbox; evidence `test/api/mail-outbox-reset.int.test.ts`) are built too.
+  **Evidence "Done when":** two runners do not claim the same row: `test/jobs/mail-claim.int.test.ts`, `test/jobs/mail-lease-race.int.test.ts`,
+  `test/jobs/with-job.int.test.ts`; crash, lease expiry and SMTP outage: `test/api/mail-outbox.int.test.ts`, `test/jobs/mail-lease-race.int.test.ts`,
+  `db/tests/mail_outbox.sql`; permanently failed mail recoverable (invite again or send a reset link): `test/api/mail-outbox.int.test.ts`
+  (outbox/AC-17), `test/jobs/mail-claim.int.test.ts`; only expired rows disappear: `db/tests/purge_expired.sql`,
+  `test/jobs/purge-auth.int.test.ts`, `test/jobs/purge.int.test.ts`; stopping waits for the running batch: `test/jobs/shutdown.int.test.ts` and
+  `src/core/api/server/compose-jobs.test.ts` (the order jobs before pools only with mocks, no integration test with real pools);
+  at-least-once: `docs/operations/mail-outbox.md`, tested by `test/docs/mail-outbox-runbook.test.ts`.
+  trigger: `docs/template/adr/0050-achtergrondtaken-en-mail-outbox.md`
+- [x] **ST-05 (P0) — GDPR: privacy mechanism, export and deletion** ([ADR 0051](template/adr/0051-audit-log-en-avg.md); spec [privacy](template/specs/privacy.md), parts A–C). Mechanism in core, content per app.
+  **Work:** retention list, FK invariants, own export, admin deletion and app registration of exporters and erasers, in the order of
+  the spec [achtergrondtaken](template/specs/achtergrondtaken.md). Account deletion and audit stay in one transaction (no second connection on the same last-admin lock). Exporters filter
+  explicitly on owner, even when RLS allows shared data. Validate retention periods and retention columns; registration in the retention list also in the
+  generator; deliver the privacy register template (legal content and backup periods stay per app).
+  **Dependencies:** audit, retention list and outbox (ADR 0050); approved export and deletion specs.
+  **Done when:** shared data of others is missing from the export; account deletion also cleans up tokens and outbox; last-admin and
+  own-admin deletion refused; rolling back restores action and audit together; negative pgTAP fixtures for cascades, nullable SET NULL and
+  registration in the retention list; an app exporter and eraser works without a core change. Retention is technique, no claim of GDPR compliance.
+  **Rulebook requirements** are in the rulebook (R-PRIV-02, R-PRIV-04, R-DB-14).
+  **State:** spec [privacy](template/specs/privacy.md) parts A–C built (#1066, #1075, #1084). Evidence: FK invariant and negative
+  fixtures `db/tests/invarianten.sql`; register template `test/rails/privacyregister.test.ts`; export `test/api/me-export.int.test.ts`,
+  `db/tests/export_me.sql`, `src/core/api/privacy/privacy.test.ts`, `e2e/me-export.spec.ts`; deletion (tokens, outbox, last and
+  own admin, rollback with audit, app eraser) `test/api/account-delete.int.test.ts`, `db/tests/delete_account.sql`,
   `e2e/account-delete.spec.ts`.
-  aanleiding: `docs/template/adr/0051-audit-log-en-avg.md`
-- [ ] **ST-15 (P1) — externe koppelingen via één vast patroon** ([ADR 0077](template/adr/0077-externe-koppelingen-via-poorten.md)). Elke koppeling
-  met een externe dienst volgt hetzelfde patroon: indelen op zes kenmerken (machtiging, richting, ritme, gevoeligheid, kosten en quota, bron van
-  waarheid), elke waarde wijst naar een bouwsteen in core. Leverancierneutraal: template-code en -docs noemen geen bestaande dienst.
-  **Werk, in deze volgorde (één onderwerp per PR):** uitgaande client op de ingebouwde `fetch` (verplichte time-out, begrensd herhalen, host-allowlist,
-  schemacontrole, log zonder geheimen, weigert een aanroep in een transactie) met een lokale nep-partner als testhulp; foutcodes
-  `UPSTREAM_UNAVAILABLE`, `UPSTREAM_TIMEOUT`, `UPSTREAM_INVALID` met teksten; `secret()`-schema voor geheimen in env; lintregels tegen netwerk
-  buiten de client; register en schakelaar per koppeling (migratie: eigen besluit-PR); partnerstap in de route kit; vaste vorm per koppeling met
-  contracttestsuite en check; skill `nieuwe-koppeling`, paragraaf "Koppeling" in het spec-template, hoofdstuk in het gouden pad en een sectie in de
-  feiten. Na ST-03, elk met eigen besluit-PR: outbox en sync, machineroute en inbox, tokenkluis per gebruiker, beheerschermen.
-  Gebouwd: uitgaande client, nep-partner en foutcodes (#515), `secret()` (#519), lintregels `rails/netwerk-api` en `rails/geheim` (#522, #523), register en schakelaar (spec koppelingsregister), partnerstap (spec partnerstap), vaste vorm met contracttest en check (spec koppelingsvorm), agentlaag (spec koppeling-agentlaag).
-  Daarmee is de eerste reeks af; **open** is alleen het deel na ST-03 (zie boven).
-  **Afhankelijkheden:** ADR 0077; ST-03 voor schrijven, sync, terugbellen en tokens. Elke app-koppeling krijgt daarnaast één handmatige run tegen
-  de testomgeving van de partner (ADR 0077 punt 6).
-  **Klaar als:** een agent met alleen de skill deelt een fictieve partner in en schrijft een spec waarin elk kenmerk naar een bestaande bouwsteen
-  wijst; een gebruiker zonder permissie of een admin zonder MFA bereikt de partner niet (nep-partner telt 0 aanroepen) en krijgt `FORBIDDEN` of
-  `MFA_REQUIRED`, nooit een `UPSTREAM_*`-code; time-out, 5xx en een ongeldig antwoord geven een vaste `UPSTREAM_*`-code zonder tekst van de partner
-  (de spec legt per status de code vast); een partner-time-out houdt geen databaseverbinding vast; `fetch`, `node:http(s)`, `undici` en `net`
-  buiten de client falen in de lint, ook via `globalThis.fetch` en een dynamische import; een uitgezette koppeling doet geen aanroep.
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): de client weigert ook in een transactie van `withJob` (aanvulling R-CODE-12); de machineroute
-  zonder login onder één vast prefix met verifier, tijdvenster, groottegrens, rate limit per IP en inbox, en een check die elke route buiten
-  `defineRoute` en buiten de lijst van §3 laat falen (uitzondering naast R-EXC-02, §3).
-  aanleiding: `docs/template/adr/0077-externe-koppelingen-via-poorten.md` (verzoek van de eigenaar, 3 en 4 november 2026)
-- [ ] **ST-17 (P1) — accountbeheer als module van de template** (na ST-16). Nu bezit elke app de routes, contracten en schermen van accountbeheer en
-  eigen account als startcode, zodat elke template-verbetering daaraan bij een template-update conflicteert.
-  **Werk:** één module in core met lagen api, shared en web, door de template onderhouden; de app registreert routes, services, permissies en schermen in
-  haar compositie-roots en kiest pad en navigatie. Core krijgt een eigen gegenereerd schema uit de core-migraties en importeert niets uit
-  `src/api/db/schema.ts`. Eerst de accountlijst (contract, permissie, query via `tx`, RLS, API-client, scherm), dan de overige flows.
-  De beheeroverzichten van ST-22 (ook het auditscherm, ADR 0115) gaan als startcode mee in deze module.
-  **Afhankelijkheden:** ST-16; besluit-PR met ADR (A1: contract tussen zones) dat R-LAYER-01, R-DB-12 met ADR 0042 en R-WEB-05 herziet, daarna spec en bouw.
-  **Klaar als:** HTTP-paden, contracten, foutcodes en teksten ongewijzigd; bestaande contract- en integratietests groen; core importeert geen app-code;
-  de browserbundel bevat geen API-code; een template-update in de proef-app conflicteert niet in accountbestanden.
-  aanleiding: `docs/reviews/2026-11-06-herbouw.md` (§4.3, besluit eigenaar 2026-11-06)
-- [ ] **ST-01 (P0) — GitHub-bescherming daadwerkelijk activeren** (stuk 6). GitHub laat op `main` alleen werk toe via een PR
-  met groene verplichte checks. Gebouwd: `scripts/github-ruleset.sh` met `test/scripts/github-ruleset.test.ts` (#104), `guard.yml` met alleen de job
-  `check-core` (R-CI-07; de diff-guard is weg, ADR 0089 punt 5) en CODEOWNERS (gegenereerd uit de padtabel) en PR-template.
-  De spec `templateregime` staat op `gebouwd`; haar proeven met de App zijn vervallen door ADR 0103 (bewijs `test/rails/codeowners-templateregime.test.ts`).
-  Stand volgens ADR 0093: de agent werkt onder het account van de eigenaar; er komt geen GitHub App, token of machineaccount en geen
-  `denyRead` op `~/.config/gh`; de ruleset eist geen review van een code-eigenaar en heeft geen bypass; wie een PR met een beschermd pad
-  samenvoegt, beslist `pnpm pr:merge` op de padtabel (vangnet, geen grens; spec `docs/template/specs/agent-samenvoegen.md`).
-  Open: organisatie, org-ruleset via custom property en Actions-instellingen (private repo's vragen Pro/Team); `.github/settings/` met `scripts/check-github.mjs` (alleen-lezend, een onleesbare instelling is een fout; hergebruikt `scripts/kit/ruleset-controle.mjs` uit nieuwe-app-script bouwstap 2, met eigen teksten;
-  ook `app_id` van verplichte checks, `enforce_admins`, conversation resolution) en `check-spec-approval`; `docs/operations/rails-checklist.md` met
-  per stuk bewijs. Een machineaccount met review van een code-eigenaar blijft de weg voor een app met echte gebruikers (eigen app-ADR). De eigenaar
-  activeert organisatie en instellingen.
-  **Afhankelijkheden:** ADR 0039, 0040, 0045 en 0093; beschikbaarheid van de vereiste CI-checks.
-  **Klaar als:** negatieve fixtures voor ontbrekende of bypassbare instellingen; bewijs dat een directe push naar main wordt geweigerd en een
-  PR met een rode verplichte check niet mergebaar is. Geen actieve bescherming claimen op basis van alleen JSON-bestanden. Voorwaarde voor ADR 0030 PR 2.
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): `.github/settings/main-protection.json` en `scripts/check-github.mjs` volgen de ruleset van R-REPO-02 (was in R-REPO-02).
-  aanleiding: `scripts/github-ruleset.sh`
-- [x] **Versie en build-SHA onderaan in de app** (stuk 3f; publieke buildmetadata, geen secrets). `GET /api/health` geeft ze
-  (spec release-versie, #724, #729); de voet van elke schil toont ze (addendum release-versie, AC-11 tot AC-14; bewijs
-  `src/core/web/ui/shell-build-info.test.tsx`, `src/core/web/lib/api-client-build-info.test.ts`, `src/web/features/layout/build-info-pad.test.ts`, `e2e/shell.spec.ts`). De
-  versiestrategie zelf hoort bij ST-12 (Geparkeerd).
-  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
-- [ ] **`/.well-known/security.txt` en `LICENSE`** (eigendom, geen open-source-licentie): beide wachten op een waarde van de eigenaar
-  (contactadres per app; licentietekst).
-  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
-- [ ] **`gate:fast` definitief** (stuk 4): vastleggen welke checks de definitieve `gate:fast` bevat (nu een groeiende lijst in `scripts/kit/gates.mjs`); `gate:slow` is gebouwd (#38), squawk staat onder Geparkeerd.
-  aanleiding: `scripts/kit/gates.mjs`
-- [ ] **Fout die in een app doorglipt wordt eerst een check of regel in de template** (met fixture), daarna gerepareerd in de app (fase 2; doorlopend, P5).
-  aanleiding: `docs/template/adr/0046-werkstraat-en-beslisroute.md` (P5)
-- [ ] **ST-10 (P1) — staging, release en aantoonbaar herstel** (fase 3, per app). Na een provider-ADR (app-ADR: hosting en beheerde Postgres met eigen
-  rollen) een adapter in `deploy/<host>/`, gescheiden omgevingen, lektest via de pooler, rollen per omgeving via runbook, `check-deployment-schema` (faalt dicht, weigert preview
-  tegen productie), `check-release-ci` vóór én na de build, beschermde production-approval, release-workflows en smoketest na deploy; headers/CSP op
-  de host, CAPTCHA, PWA-manifest. Runbooks in `docs/operations/` (platform; back-up en herstel volgen uit ST-10a en wachten niet op het providerbesluit); beschrijf code-rollback,
-  vooruitmigratie en verwijderde gegevens in back-ups. De eigenaar kiest beschikbaarheidsdoelen, RPO/RTO, regio en bewaartermijnen. **Afhankelijkheden:**
-  providerbesluit, ST-01, ST-08, privacyregister. **Klaar als:** preview tegen productie faalt; vereiste CI en staging horen bij exact het
-  releasecommit; de smoketest bewijst login, lezen en gesloten browser-datatoegang; een back-up is in een aparte omgeving teruggezet met gemeten
-  dataverlies en hersteltijd. Productiegoedkeuring blijft bij de eigenaar.
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): `check-release-ci` vóór én na de build: commit is kop van `main` met groene CI, productie ook staging; `check-deployment-schema`: productieschema dekt code; beide falen dicht (was in R-REL-02). Met CAPTCHA krijgen `script-src` en `frame-src` het CAPTCHA-domein (was in R-SEC-04).
-  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (B-6: niet geparkeerd besloten)
-- [ ] **ST-10a (P1) — back-up en herstel als vaste bouwsteen** ([ADR 0108](template/adr/0108-back-up-en-herstel.md),
-  spec `back-up-en-herstel`, beide voorgesteld). Het deel "back-up en herstel" van ST-10, los te bouwen vóór een provider-ADR.
-  **Werk:** deel A (rol `app_backup`, nazorg-SQL na herstel, `deploy/backup.env`, image en service in `deploy/backup/`
-  zonder Node, opruimtaak in een beschermde environment, nachtelijke export, dodemansknop, wekelijkse oefening, herstel naar
-  een nieuwe database, runbook en herstelblad),
-  daarna deel B (export vóór elke release, poort op een recente oefening en een bevestigd herstelblad).
-  **Afhankelijkheden:** merge van ADR 0108; deel B wacht op de release-workflow van ST-10; de schakelaar voor
-  achtergrondtaken na herstel komt met ST-03.
-  **Klaar als:** de AC's van de spec hebben een test; één volledig herstel volgens het runbook door iemand anders dan de
-  bouwer, met de gemeten tijd in de PR.
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): R-DB-01 krijgt
-  de rol `app_backup` (`LOGIN`, `BYPASSRLS`, lid van `pg_read_all_data`, geen schrijfrecht) en als enige rol met `BYPASSRLS`;
-  R-DB-13 een uitzondering voor de nazorg-SQL na herstel (als `app_migrator`); R-ARCH-05 en R-ARCH-10 de mappen
-  `db/backup/`, `db/restore-checks/` en `deploy/backup/` en het bestand `deploy/backup.env`; R-PROV-06 de back-up als vaste
-  template-stap; R-SEC-06: back-upgeheimen in GitHub alleen in de environment `backup`.
-  aanleiding: `docs/template/adr/0108-back-up-en-herstel.md` (verzoek van de eigenaar, 2026-11-23; eerste app met geld)
-- [ ] **ST-18 (P1) — idempotente mutaties als bouwsteen** (spec `idempotente-mutaties`, voorgesteld; R-CODE-11, ADR 0045 punt 28).
-  **Werk:** deel A (bonnetabel `app.request_receipts`, contractoptie `idempotent` in de route kit, sleutel in de API-client,
-  `useRequestKey`, dekkingstest, gouden pad), daarna deel B (tombstone na de termijn). Route kit is core en gate-pad: risicowerk
-  met een aparte tester. **Afhankelijkheden:** spec goedgekeurd; deel B wacht op de runner van ST-03.
-  **Klaar als:** de AC's van de spec hebben een test; elke geld- of voorraadroute van een app gebruikt de bouwsteen (dekkingstest).
-  aanleiding: `docs/template/specs/idempotente-mutaties.md` (verzoek van de eigenaar, 2026-11-23; app met saldo's en verkoop)
-- [ ] **ST-19 (P1) — afbeeldingen tonen bij een resource** (spec `afbeeldingen`, voorgesteld; uitbreiding op spec `bestandsopslag`).
-  **Werk:** eerst een besluit-PR die ADR 0060 punt 2 en R-STOR-02 herziet (weergave-URL voor een vaste lijst rastertypen); dan
-  deel A (`createViewUrl` op de poort, `img-src` in de CSP, veld `view`) en deel B (koppelpatroon bestand bij een rij, check, gouden pad).
-  **Afhankelijkheden:** besluit-PR; bestandsopslag deel A en B gebouwd (ST-11 storage, onder Nu);
-  productie pas na bestandsopslag deel C (R-STOR-04).
-  **Klaar als:** de AC's van de spec hebben een test.
-  aanleiding: `docs/template/specs/afbeeldingen.md` (verzoek van de eigenaar, 2026-11-23; afbeelding bij een artikel)
-- [ ] **ST-20 (P1) — wachtwoord vergeten, per app in te schakelen** (spec `wachtwoordherstel`, voorgesteld; standaard uit).
-  **Werk:** eerst een besluit-PR die ADR 0043 punt 3, R-AUTH-04 en R-EXC-03 herziet; dan het pad, twee schermen en de mail.
-  Auth in core: risicowerk met een aparte tester. **Afhankelijkheden:** besluit-PR; mail-outbox van ST-03 (OV-2); buiten
-  `local` en `test` pas met de CAPTCHA van ST-10 (OV-3).
-  **Klaar als:** de AC's van de spec hebben een test; de bestaande auth-integratietests blijven ongewijzigd groen.
-  aanleiding: `docs/template/specs/wachtwoordherstel.md` (verzoek van de eigenaar, 2026-11-23; app met veel gewone gebruikers)
-- [ ] **ST-21 (P1) — appstyling: thema, schillen en stijlladder** (specs `app-thema` en `schillen` gebouwd, `stijlladder` voorgesteld;
-  besluiten van de eigenaar 2026-11-15). Gebouwd: app-thema deel A–C en schillen deel A–B (bewijs: AC-dekking van beide specs,
-  `pnpm check:schillen`). **Open:** stijlladder (treden, register en `check:stijl`).
-  Beschermde paden met eigenaarakkoord in alle drie: app-thema B (lintregel in `eslint.config.js`, `.claude/rules/web.md`, skill
-  `ontwerp-overnemen`), schillen B (nieuwe check in `scripts/kit/gates.mjs`, skill `nieuw-scherm`) en stijlladder
-  (agentinstructies, skill, gate). Delen met een rail of check zijn risicowerk met een aparte tester, niet R-WORK-18.
-  Raakt het geparkeerde ST-07 alleen bij het titel- en focusgedrag van `AppShell`, dat voor `ShellFrame` gaat gelden.
-  **Afhankelijkheden:** app-thema A vóór schillen A; stijlladder na beide.
-  **Klaar als:** de AC's van de drie specs hebben een test; een app krijgt een eigen uitstraling zonder `src/core` te wijzigen.
-  aanleiding: `docs/template/specs/app-thema.md` (verzoek van de eigenaar, 2026-11-23; appstyling voor een eerste echte app)
-- [ ] **ST-22 (P1) — beheeroverzichten: audit log, mail-outbox en achtergrondtaken** ([ADR 0115](template/adr/0115-beheeroverzichten-in-de-template.md)).
-  Drie overzichten met een grid in het beheerdeel, alleen voor een admin met MFA; een vastgelopen mail of taak kan de admin opnieuw
-  starten; applicatielogs blijven bij de host.
-  **Spec:** [beheeroverzichten](template/specs/beheeroverzichten.md) (`goedgekeurd`, deel A–C, namespace `beheer`).
-  **Werk:** één spec met een deel per overzicht: (A) audit log uit `app.audit_log`; (B) taakrondes: nieuwe tabel, schrijven door
-  `app_jobs`, rij in de bewaarcatalogus; (C) mail-outbox: soort, account, toestand, pogingen, foutcode, nooit adres, link of token.
-  Per deel permissie, contract, route, view of functie met policy `to app_definer`, scherm met tabel en filterbalk. In B en C
-  een actie "opnieuw starten" met eigen permissie, auditregel en rate limit (mail: nieuwe rij via `app.enqueue_mail`; taak:
-  verzoek dat de runner oppakt onder dezelfde lock). Risicowerk
-  (rollen en RLS): aparte tester.
-  **Afhankelijkheden:** spec met eigenaargoedkeuring; deel C na deel B van spec mail-outbox (ST-03); namen van verwijderde accounts
-  zoals ADR 0051 punt 7 (tot ST-05 "verwijderd account").
-  **Klaar als:** per overzicht een test per verboden rol (`user`, admin zonder MFA); pgTAP per policy; geen adres, link, token of
-  SMTP-tekst in contract of scherm; opnieuw starten geeft geen dubbele mail of gelijktijdige taakronde en weigert een gelukte rij
-  (racetest); e2e met axe op elk overzicht; een app-auditactie en een app-mailsoort verschijnen zonder core-wijziging.
-  aanleiding: `docs/template/adr/0115-beheeroverzichten-in-de-template.md` (verzoek van de eigenaar, 2026-11-30)
-- [ ] **Omhulsels met opties en xargs-optiewaarden in het rolhek.** `splitCommand` (`rails/hooks/lib/shell.mjs`) stopt bij de eerste optie van een
-  omhulsel en kent `setsid`, `timeout` en `stdbuf` niet, zodat `env -i gh …`, `nice -n 1 gh …` en `timeout 9 gh …` voor de hoofdsessie de regels voor
-  het label, `@file`/`--input` en `gh alias` ontlopen; `xargsCall` (`rails/hooks/lib/rolhek.mjs`) leest bij een long option of een cluster met waarde
-  (`--arg-file F`, `-0a F`, `-rn 1`) de optiewaarde als commandowoord. Opties van omhulsels overslaan en die xargs-vormen lezen, met tests per vorm;
-  `coreutils --coreutils-prog=env` hoort bij dezelfde klasse, net als een gh-vlag tussen `pr` en `review` (`gh pr -b x review 1 --comment`): `ghForbidden` leest groep en actie positioneel in plaats van via `ghCommandWords`.
-  aanleiding: `rails/hooks/lib/rolhek.mjs` (delta-review ronde 2 van fix/rolhek-gh-allowlist)
-- [ ] **Rolhek weigert een toewijzing `CLAUDE_CODE_REMOTE=`.** `worktree-install` en `pr:verify --zonder-werkmap` gedragen
-  zich anders in de cloud en herkennen die aan deze variabele; een agent kan hem lokaal zelf zetten. Net als bij `CI=` een
-  weigering in het rolhek (kritiek, eigen PR).
-  aanleiding: `docs/template/specs/cloud-werkmap-herstel.md` (OV-4, #944)
-- [ ] **Bekende gaten in het rolhek (R-ROLE-10: vangnet, geen grens).** Het rolhek ziet niet: scripts in de repo, `node -e` en andere
-  interpreters; voor de hoofdsessie `curl -K`, een kopie van `gh` onder een andere naam en `node_modules/.bin`; `find -exec`/`-execdir`/`-ok`; `sed -n` met het `w`- of
-  `e`-commando voor elke rol behalve de reviewer (spec rolhek-lezen, OV-5);
-  `SHELL_TRICKS` leest geen aanhalingstekens en weigert voor elke subagent een aangehaald jq-filter met ` . `
-  (`select(. != null)` bij `gh api`, spec rolhek-lezen/AC-21, vals-positief);
-  globs in paden (`rm src/api/routes/*.test.ts`, `sed -i … docs/adr/archief/0*.md`); symlinks en hardlinks (`ln -s test t && rm -rf t/`, `cp -l`);
-  `git checkout <ref> <pad>` zonder `--`; `git -c core.pager=<cmd>` en andere `-c`-instellingen die een programma starten; `git -C <map>` en `cd x && …` binnen één commando (paden tellen vanaf de cwd van de payload); awk met `-f`, een variabel doel, `system()` of
-  `| "cmd"`, afgekorte lange gawk-opties (`--sour=`, `--fi=`, `--incl=`; één helper voor afkortingen van lange opties in `shell.mjs`) en
-  awk-uitvoer via opties (`-o`/`--pretty-print=f`, `-d`/`--dump-variables=f`); `git restore <map>` en `git checkout -- <map>` voor een
-  lokaal ontbrekende map (de map-regel kijkt naar `isDir`, niet naar getrackte bestanden eronder); omhulsels en interpreters
-  die de toets per segment niet kent (`timeout 5 b`, `stdbuf -o0 b`, `setsid b`, `eval 'b'`, `bash -c 'b'`, `bash <<<'b'`;
-  de aanvaard-lijst van spec rolhek-aanvalscorpus, AC-5). Het schrijfdeel van deze gaten (interpreters,
-  scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk-uitvoer) viel voor subagents onder de toets op effect; die is vervallen (ADR 0091:
-  aanvaard risico, op een beschermd pad de padtoets van het mergescript, ADR 0093), dus dit item geldt weer voor elke rol. Omhulsels met opties en xargs-optiewaarden staan in het item hierboven. Per gat kiezen tussen weigeren en melden, met tests.
-  aanleiding: `rails/hooks/lib/shell.mjs` (review van PR 6a `fix/rolhek-gaten`; eigenaarbesluit 2026-11-01: de lijst bekende gaten uit R-ROLE-10 naar de roadmap)
-- [ ] **Vervolg compacte kennisbasis (V1–V5 en restpunten).** Het regelboek, de instructies, het rolhek, de afschaffing van taakmandaat en
-  gate-label en het ADR-archief zijn gebouwd (#385–#404); wat resteert, elk als eigen kleine PR met eigenaarreview:
-  (V1) Vervalt bewust: pnpm `run`/`exec` werken in de sandbox; alleen commando's die de store-index openen (`install`, `list`, `why`) falen, en een schrijfbare globale store is verboden (ADR 0061 punt 4, bewaakt door `test/rails/claude-sandbox-werkstraat.test.ts`: de store hardlinkt naar alle projecten). De eigenaar draait een zeldzame `pnpm install` buiten de sandbox.
-  (V2–V4) Gebouwd: kerncijfers per PR met `pnpm meting --pr-tabel` en de bytes van het leespad met `pnpm leespad` (#406, #414), SessionStart zonder specslijst (#413) en de
-  checklists per risicoklasse met de werkwijze één volledige review plus verschil in `docs/operations/review-checklists.md`. (V5) Niet uitgevoerd (besluit na onderzoek):
-  het specsjabloon is ~2 KB en tests pinnen het (regel 2, de koppen van het skelet van `pnpm new:resource`), dus een herschrijving levert te weinig op. Het doel voor het
-  leespad van een nieuwe feature blijft ≤ 25 KB; nu is het 74 KB met het hele `docs/framework.md` (40 KB), effectief ~46 KB als een agent alleen §8 (~11 KB) leest.
-  Verder omlaag kan met `docs/gouden-pad.md` (11 KB) en `docs/dod.md` (7 KB) per onderdeel laden.
-  Restpunten: een hint "werk de branch bij" bij `trusted`/`working` in `rails/hooks/lib/werkstraat.mjs`; de RegExp buiten de lus in
-  `scripts/kit/check-roadmap.mjs` (rond regel 105); `docs/operations/agent-doorloop.md` inkorten (nu ~60 KB, doel ≤ 12 KB, overgangs- en
-  correctieprocedures naar `docs/template/`); `check-docs` laten toetsen dat de R-regels in `.claude/rules/*` woordelijk gelijk zijn aan `docs/framework.md`;
-  de fasekeuze voor Fase 0/1 uit `docs/dod.md` halen (bouwfasen van de template). Vervallen: de links in `achtergrondtaken` en
-  `mail-outbox` naar het archief (er is geen specarchief meer, ADR 0089 punt 7) en de leerpunten #393–#411 (alle gesloten).
-  Voor de eigenaar zelf (beschermde bestanden): `.claude/decisions.json` leegmaken (`decisions: []`), in `.claude/settings.json` de labelregel
-  (`--add-label*gate-wijziging*`), de bewerkweigering op `decisions.json` en de verouderde allow voor `chore/mandate-adr-statusregel` weghalen,
-  `gateMarker` uit `.claude/gates.json`, en de release-reset bij v1.0 (#384).
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): alleen-templatedocs komen in `docs/template/` (was in R-CI-06).
-  aanleiding: #404 (laatste PR van het traject; plan en eigenaarbesluiten staan in #385, #394 en #400)
-- [ ] **Geclaimde checks die niet bestaan** (R-DOC-02). Het regelboek eiste ze, maar geen check dwingt ze af: het verschil in aantal
-  `unsafeCast` op de PR ("CI zet het verschil in aantal op de PR", was in R-CODE-04, tot de bouw alleen hier; nu alleen een vinkje in `.github/pull_request_template.md`), en de lintregels op `.isLoading`/`.isError` in `features/` (R-WEB-04; het oude framework noemde ze als
-  afgedwongen, `eslint.config.js` heeft ze niet). Per check bouwen met falende fixtures, of de regel met eigenaarakkoord als proza laten staan.
-  aanleiding: verliescontrole van het regelboek na #385–#404 (eigenaarvraag 2026-11-02; herstel-PR van de normen)
-- [ ] **Bewaartermijn van gemeten data** (ADR 0064 punt 7). De meetbestanden in `<git common dir>/agent-meting/` groeien zonder grens en
-  `pnpm meting` leest ze allemaal (ook `--trend`, voor de reviewrondes); een bewaartermijn en een lees-actie die alleen de gevraagde
-  sessies of branches leest, met een volumetest zoals `test/rails/meting-volume.test.ts`.
-  aanleiding: `docs/template/adr/0064-leesbudget-per-laag.md` punt 7 en `docs/template/specs/leesbudget.md` AC-8 ("zonder de bewaartermijn van metingen: een roadmap-item")
-- [ ] **Krimp van bindende documenten in stappen onder 20 %** (R-DOC-02). `check-docs` vangt krimp boven 20 % en 1 KB per PR tegen
-  `git merge-base origin/main HEAD` (`scripts/kit/leesbudget.mjs`); een reeks PR's die elk minder krimpt, valt erdoorheen. Bijvoorbeeld een
-  cumulatieve meting over de laatste twintig gemergde PR's naast `pnpm meting --trend`, of een norm-telling (R-id's) in plaats van bytes.
-  aanleiding: `docs/template/specs/leesbudget.md`, randgeval "Krimp in stappen onder 20 %" (bekend gat, ADR 0067 punt 3)
-- [ ] **Regelboek zonder niet-gebouwde onderdelen als check** (R-DOC-10). `check-docs` regel 9 laat achter een niet-bestaand pad
-  `(nog niet gebouwd)` toe; daarmee kan een clausule over een niet-gebouwd onderdeel terugkomen. Aanscherping: de markering alleen voor een
-  doelmap die een gebouwde check al kent (nu alleen `docs/template/specs/` in R-CI-06), elders rood; plus een melding voor een functie of
-  tabel in backticks die in `src/`, `db/` en `scripts/` niet voorkomt. Eerst een spec (de AC's van `compacte-kennisbasis-rails` pinnen regel 9).
-  aanleiding: `scripts/kit/check-docs.mjs` (regel 9; review 2026-11-03, bevinding P5: 17 regels bonden iets dat niet bestond)
-- [ ] **ESLint-onderdrukkingen afbouwen tot nul** (R-CI-02, spec onderdrukkingen-ratchet). Geen paar (bestand, lintregel) mag stijgen (`pnpm ratchet`,
-  strikt) en `pnpm ratchet` meldt per PR de stand en de onderdrukkingen in de bestanden die de PR raakt. Stand bij de bouw en doel per lintregel:
-  `rails/afwezigheid` 89 in 46 bestanden → 0 en `rails/negatieve-tabel` 51 in 29 bestanden → 0, elk in een eigen PR per testmap (`test/rails`,
-  `test/scripts`, `test/hooks`, de rest), want het herschrijven is mechanisch; `complexity` 30 in 16 bestanden → 0, per bestand in de PR die het
-  raakt, `rails/hooks/lib/rolhek.mjs` (10) samen met het krimpen van het rolhek; `max-params` 3 en
-  `@typescript-eslint/no-unnecessary-type-parameters` 1 → 0 in één kleine PR. Een onderdrukking die echt nodig blijft, krijgt een eigen
-  eigenaarbesluit met reden. **Klaar als:** `eslint-suppressions.json` is leeg en `pnpm lint:prune` verandert niets.
-  aanleiding: `eslint-suppressions.json` (review 2026-11-03, bevinding P5: 123 onderdrukkingen zonder doel, een dag later 174)
+  trigger: `docs/template/adr/0051-audit-log-en-avg.md`
+- [ ] **ST-15 (P1) — external integrations via one fixed pattern** ([ADR 0077](template/adr/0077-externe-koppelingen-via-poorten.md)). Every integration
+  with an external service follows the same pattern: classify on six properties (authorization, direction, rhythm, sensitivity, cost and quota, source of
+  truth), each value points to a building block in core. Vendor-neutral: template code and docs name no existing service.
+  **Work, in this order (one topic per PR):** outgoing client on the built-in `fetch` (mandatory timeout, bounded retry, host allowlist,
+  schema check, log without secrets, refuses a call inside a transaction) with a local fake partner as a test aid; error codes
+  `UPSTREAM_UNAVAILABLE`, `UPSTREAM_TIMEOUT`, `UPSTREAM_INVALID` with texts; `secret()` schema for secrets in env; lint rules against network access
+  outside the client; registry and switch per integration (migration: its own decision PR); a step for partner calls in the route kit; fixed shape per integration with
+  contract test suite and check; skill `nieuwe-koppeling`, section "Koppeling" in the spec template, chapter in the golden path and a section in the
+  facts. After ST-03, each with its own decision PR: outbox and sync, machine route and inbox, token vault per user, admin screens.
+  Built: outgoing client, fake partner and error codes (#515), `secret()` (#519), lint rules `rails/netwerk-api` and `rails/geheim` (#522, #523), registry and switch (spec koppelingsregister), step for partner calls (spec partnerstap), fixed shape with contract test and check (spec koppelingsvorm), agent layer (spec koppeling-agentlaag).
+  With that the first series is done; **open** is only the part after ST-03 (see above).
+  **Dependencies:** ADR 0077; ST-03 for writing, sync, callbacks and tokens. Each app integration also gets one manual run against
+  the partner's test environment (ADR 0077 point 6).
+  **Done when:** an agent with only the skill classifies a fictional partner and writes a spec in which every property points to an existing building block;
+  a user without permission or an admin without MFA does not reach the partner (fake partner counts 0 calls) and gets `FORBIDDEN` or
+  `MFA_REQUIRED`, never an `UPSTREAM_*` code; timeout, 5xx and an invalid response give a fixed `UPSTREAM_*` code without text from the partner
+  (the spec fixes the code per status); a partner timeout holds no database connection; `fetch`, `node:http(s)`, `undici` and `net`
+  outside the client fail in lint, also via `globalThis.fetch` and a dynamic import; a switched-off integration makes no call.
+  **Rulebook requirements** (R-DOC-10: until the build they are here; the build PR puts them back in the rulebook): the client also refuses inside a `withJob` transaction (addition to R-CODE-12); the machine route
+  without login under one fixed prefix with verifier, time window, size limit, rate limit per IP and inbox, and a check that fails every route outside
+  `defineRoute` and outside the list of §3 (exception next to R-EXC-02, §3).
+  trigger: `docs/template/adr/0077-externe-koppelingen-via-poorten.md` (owner request, 3 and 4 November 2026)
+- [ ] **ST-17 (P1) — account management as a template module** (after ST-16). Now every app owns the routes, contracts and screens of account management and
+  own account as starter code, so every template improvement to them conflicts on a template update.
+  **Work:** one module in core with layers api, shared and web, maintained by the template; the app registers routes, services, permissions and screens in
+  its composition roots and chooses path and navigation. Core gets its own generated schema from the core migrations and imports nothing from
+  `src/api/db/schema.ts`. First the account list (contract, permission, query via `tx`, RLS, API client, screen), then the other flows.
+  The admin overviews of ST-22 (also the audit screen, ADR 0115) go along as starter code in this module.
+  **Dependencies:** ST-16; decision PR with ADR (A1: contract between zones) that revises R-LAYER-01, R-DB-12 with ADR 0042 and R-WEB-05, then spec and build.
+  **Done when:** HTTP paths, contracts, error codes and texts unchanged; existing contract and integration tests green; core imports no app code;
+  the browser bundle contains no API code; a template update in the trial app does not conflict in account files.
+  trigger: `docs/reviews/2026-11-06-herbouw.md` (§4.3, owner decision 2026-11-06)
+- [ ] **ST-01 (P0) — actually activate GitHub protection** (phase 1, part 6). GitHub only allows work on `main` via a PR
+  with green required checks. Built: `scripts/github-ruleset.sh` with `test/scripts/github-ruleset.test.ts` (#104), `guard.yml` with only the job
+  `check-core` (R-CI-07; the diff guard is gone, ADR 0089 point 5) and CODEOWNERS (generated from the path table) and PR template.
+  The spec `templateregime` is at `gebouwd`; its trials with the App were withdrawn by ADR 0103 (evidence `test/rails/codeowners-templateregime.test.ts`).
+  State per ADR 0093: the agent works under the owner's account; there will be no GitHub App, token or machine account and no
+  `denyRead` on `~/.config/gh`; the ruleset requires no review by a code owner and has no bypass; who may merge a PR with a protected path
+  is decided by `pnpm pr:merge` from the path table (a backstop, not a boundary; spec `docs/template/specs/agent-samenvoegen.md`).
+  Open: organisation, org ruleset via custom property and Actions settings (private repos need Pro/Team); `.github/settings/` with `scripts/check-github.mjs` (read-only, an unreadable setting is an error; reuses `scripts/kit/ruleset-controle.mjs` from new-app script build step 2, with its own texts;
+  also `app_id` of required checks, `enforce_admins`, conversation resolution) and `check-spec-approval`; `docs/operations/rails-checklist.md` with
+  evidence per item. A machine account with review by a code owner remains the way for an app with real users (own app ADR). The owner
+  activates organisation and settings.
+  **Dependencies:** ADR 0039, 0040, 0045 and 0093; availability of the required CI checks.
+  **Done when:** negative fixtures for missing or bypassable settings; evidence that a direct push to main is refused and a
+  PR with a red required check cannot be merged. Do not claim active protection on the basis of JSON files alone. Precondition for ADR 0030 PR 2.
+  **Rulebook requirements** (R-DOC-10: until the build they are here; the build PR puts them back in the rulebook): `.github/settings/main-protection.json` and `scripts/check-github.mjs` follow the ruleset of R-REPO-02 (was in R-REPO-02).
+  trigger: `scripts/github-ruleset.sh`
+- [x] **Version and build SHA at the bottom of the app** (phase 1, part 3f; public build metadata, no secrets). `GET /api/health` returns them
+  (spec release-versie, #724, #729); the footer of every shell shows them (addendum release-versie, AC-11 to AC-14; evidence
+  `src/core/web/ui/shell-build-info.test.tsx`, `src/core/web/lib/api-client-build-info.test.ts`, `src/web/features/layout/build-info-pad.test.ts`, `e2e/shell.spec.ts`). The
+  version strategy itself belongs to ST-12 (Parked).
+  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
+- [ ] **`/.well-known/security.txt` and `LICENSE`** (proprietary, no open-source licence): both wait for a value from the owner
+  (contact address per app; licence text).
+  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (B-11)
+- [ ] **`gate:fast` final** (phase 1, part 4): settle which checks the final `gate:fast` contains (now a growing list in `scripts/kit/gates.mjs`); `gate:slow` is built (#38), squawk is under Parked.
+  trigger: `scripts/kit/gates.mjs`
+- [ ] **A bug that slips through in an app first becomes a check or rule in the template** (with fixture), then gets fixed in the app (phase 2; ongoing, P5).
+  trigger: `docs/template/adr/0046-werkstraat-en-beslisroute.md` (P5)
+- [ ] **ST-10 (P1) — staging, release and demonstrable recovery** (phase 3, per app). After a provider ADR (app ADR: hosting and managed Postgres with own
+  roles) an adapter in `deploy/<host>/`, separate environments, leak test via the pooler, roles per environment via runbook, `check-deployment-schema` (fails closed, refuses preview
+  against production), `check-release-ci` before and after the build, protected production approval, release workflows and smoke test after deploy; headers/CSP on
+  the host, CAPTCHA, PWA manifest. Runbooks in `docs/operations/` (platform; backup and recovery follow from ST-10a and do not wait for the provider decision); describe code rollback,
+  forward migration and deleted data in backups. The owner chooses availability targets, RPO/RTO, region and retention periods. **Dependencies:**
+  provider decision, ST-01, ST-08, privacy register. **Done when:** preview against production fails; required CI and staging belong to exactly the
+  release commit; the smoke test proves login, reading and closed browser data access; a backup has been restored in a separate environment with measured
+  data loss and recovery time. Production approval stays with the owner.
+  **Rulebook requirements** (R-DOC-10: until the build they are here; the build PR puts them back in the rulebook): `check-release-ci` before and after the build: commit is the head of `main` with green CI, production also staging; `check-deployment-schema`: production schema covers code; both fail closed (was in R-REL-02). With CAPTCHA, `script-src` and `frame-src` get the CAPTCHA domain (was in R-SEC-04).
+  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (B-6: decided not to park)
+- [ ] **ST-10a (P1) — backup and recovery as a fixed building block** ([ADR 0108](template/adr/0108-back-up-en-herstel.md),
+  spec `back-up-en-herstel`, both proposed). The "backup and recovery" part of ST-10, to be built separately before a provider ADR.
+  **Work:** part A (role `app_backup`, follow-up SQL after recovery, `deploy/backup.env`, image and service in `deploy/backup/`
+  without Node, cleanup job in a protected environment, nightly export, dead man's switch, weekly drill, recovery to
+  a new database, runbook and recovery sheet),
+  then part B (export before every release, gate on a recent drill and a confirmed recovery sheet).
+  **Dependencies:** merge of ADR 0108; part B waits for the release workflow of ST-10; the switch for
+  background jobs after recovery comes with ST-03.
+  **Done when:** the spec's ACs have a test; one full recovery per the runbook by someone other than the
+  builder, with the measured time in the PR.
+  **Rulebook requirements** (R-DOC-10: until the build they are here; the build PR puts them back in the rulebook): R-DB-01 gets
+  the role `app_backup` (`LOGIN`, `BYPASSRLS`, member of `pg_read_all_data`, no write access) and as the only role with `BYPASSRLS`;
+  R-DB-13 an exception for the follow-up SQL after recovery (as `app_migrator`); R-ARCH-05 and R-ARCH-10 the folders
+  `db/backup/`, `db/restore-checks/` and `deploy/backup/` and the file `deploy/backup.env`; R-PROV-06 the backup as a fixed
+  template step; R-SEC-06: backup secrets in GitHub only in the environment `backup`.
+  trigger: `docs/template/adr/0108-back-up-en-herstel.md` (owner request, 2026-11-23; first app with money)
+- [ ] **ST-18 (P1) — idempotent mutations as a building block** (spec `idempotente-mutaties`, proposed; R-CODE-11, ADR 0045 point 28).
+  **Work:** part A (receipt table `app.request_receipts`, contract option `idempotent` in the route kit, key in the API client,
+  `useRequestKey`, coverage test, golden path), then part B (tombstone after the term). The route kit is core and a gate path: risk work
+  with a separate tester. **Dependencies:** spec approved; part B waits for the runner of ST-03.
+  **Done when:** the spec's ACs have a test; every money or stock route of an app uses the building block (coverage test).
+  trigger: `docs/template/specs/idempotente-mutaties.md` (owner request, 2026-11-23; app with balances and sales)
+- [ ] **ST-19 (P1) — showing images with a resource** (spec `afbeeldingen`, proposed; extension of spec `bestandsopslag`).
+  **Work:** first a decision PR that revises ADR 0060 point 2 and R-STOR-02 (view URL for a fixed list of raster types); then
+  part A (`createViewUrl` on the port, `img-src` in the CSP, field `view`) and part B (pattern for linking a file to a row, check, golden path).
+  **Dependencies:** decision PR; file storage parts A and B built (ST-11 storage, under Now);
+  production only after file storage part C (R-STOR-04).
+  **Done when:** the spec's ACs have a test.
+  trigger: `docs/template/specs/afbeeldingen.md` (owner request, 2026-11-23; image with an article)
+- [ ] **ST-20 (P1) — forgot password, to be enabled per app** (spec `wachtwoordherstel`, proposed; off by default).
+  **Work:** first a decision PR that revises ADR 0043 point 3, R-AUTH-04 and R-EXC-03; then the path, two screens and the mail.
+  Auth in core: risk work with a separate tester. **Dependencies:** decision PR; mail outbox of ST-03 (OV-2); outside
+  `local` and `test` only with the CAPTCHA of ST-10 (OV-3).
+  **Done when:** the spec's ACs have a test; the existing auth integration tests stay green unchanged.
+  trigger: `docs/template/specs/wachtwoordherstel.md` (owner request, 2026-11-23; app with many ordinary users)
+- [ ] **ST-21 (P1) — app styling: theme, shells and style ladder** (specs `app-thema` and `schillen` built, `stijlladder` proposed;
+  owner decisions 2026-11-15). Built: app-thema parts A–C and schillen parts A–B (evidence: AC coverage of both specs,
+  `pnpm check:schillen`). **Open:** stijlladder (rungs, register and `check:stijl`).
+  Protected paths with owner approval in all three: app-thema B (lint rule in `eslint.config.js`, `.claude/rules/web.md`, skill
+  `ontwerp-overnemen`), schillen B (new check in `scripts/kit/gates.mjs`, skill `nieuw-scherm`) and stijlladder
+  (agent instructions, skill, gate). Parts with a rail or check are risk work with a separate tester, not R-WORK-18.
+  Touches the parked ST-07 only in the title and focus behaviour of `AppShell`, which will apply to `ShellFrame`.
+  **Dependencies:** app-thema A before schillen A; stijlladder after both.
+  **Done when:** the ACs of the three specs have a test; an app gets its own look without changing `src/core`.
+  trigger: `docs/template/specs/app-thema.md` (owner request, 2026-11-23; app styling for a first real app)
+- [ ] **ST-22 (P1) — admin overviews: audit log, mail outbox and background jobs** ([ADR 0115](template/adr/0115-beheeroverzichten-in-de-template.md)).
+  Three overviews with a grid in the admin area, only for an admin with MFA; the admin can restart a stuck mail or job;
+  application logs stay with the host.
+  **Spec:** [beheeroverzichten](template/specs/beheeroverzichten.md) (`goedgekeurd`, parts A–C, namespace `beheer`).
+  **Work:** one spec with one part per overview: (A) audit log from `app.audit_log`; (B) job rounds: new table, written by
+  `app_jobs`, row in the retention list; (C) mail outbox: kind, account, state, attempts, error code, never address, link or token.
+  Per part permission, contract, route, view or function with policy `to app_definer`, screen with table and filter bar. In B and C
+  an action "opnieuw starten" with its own permission, audit line and rate limit (mail: new row via `app.enqueue_mail`; job:
+  a request that the runner picks up under the same lock). Risk work
+  (roles and RLS): separate tester.
+  **Dependencies:** spec with owner approval; part C after part B of spec mail-outbox (ST-03); names of deleted accounts
+  as in ADR 0051 point 7 (until ST-05 "verwijderd account").
+  **Done when:** per overview a test per forbidden role (`user`, admin without MFA); pgTAP per policy; no address, link, token or
+  SMTP text in contract or screen; restarting gives no duplicate mail or concurrent job round and refuses a succeeded row
+  (race test); e2e with axe on every overview; an app audit action and an app mail kind appear without a core change.
+  trigger: `docs/template/adr/0115-beheeroverzichten-in-de-template.md` (owner request, 2026-11-30)
+- [ ] **Wrappers with options and xargs option values in the role gate.** `splitCommand` (`rails/hooks/lib/shell.mjs`) stops at the first option of a
+  wrapper and does not know `setsid`, `timeout` and `stdbuf`, so `env -i gh …`, `nice -n 1 gh …` and `timeout 9 gh …` escape, for the main session, the rules for
+  the label, `@file`/`--input` and `gh alias`; `xargsCall` (`rails/hooks/lib/rolhek.mjs`) reads, for a long option or a cluster with a value
+  (`--arg-file F`, `-0a F`, `-rn 1`), the option value as the command word. Skip options of wrappers and read those xargs forms, with tests per form;
+  `coreutils --coreutils-prog=env` belongs to the same class, as does a gh flag between `pr` and `review` (`gh pr -b x review 1 --comment`): `ghForbidden` reads group and action by position instead of via `ghCommandWords`.
+  trigger: `rails/hooks/lib/rolhek.mjs` (delta review round 2 of fix/rolhek-gh-allowlist)
+- [ ] **Role gate refuses an assignment `CLAUDE_CODE_REMOTE=`.** `worktree-install` and `pr:verify --zonder-werkmap` behave
+  differently in the cloud and recognise it by this variable; an agent can set it locally itself. As with `CI=`, a
+  refusal in the role gate (critical, own PR).
+  trigger: `docs/template/specs/cloud-werkmap-herstel.md` (OV-4, #944)
+- [ ] **Known gaps in the role gate (R-ROLE-10: a backstop, not a boundary).** The role gate does not see: scripts in the repo, `node -e` and other
+  interpreters; for the main session `curl -K`, a copy of `gh` under another name and `node_modules/.bin`; `find -exec`/`-execdir`/`-ok`; `sed -n` with the `w` or
+  `e` command for every role except the reviewer (spec rolhek-lezen, OV-5);
+  `SHELL_TRICKS` reads no quotes and refuses, for every subagent, a quoted jq filter with ` . `
+  (`select(. != null)` with `gh api`, spec rolhek-lezen/AC-21, false positive);
+  globs in paths (`rm src/api/routes/*.test.ts`, `sed -i … docs/adr/archief/0*.md`); symlinks and hardlinks (`ln -s test t && rm -rf t/`, `cp -l`);
+  `git checkout <ref> <pad>` without `--`; `git -c core.pager=<cmd>` and other `-c` settings that start a program; `git -C <map>` and `cd x && …` within one command (paths count from the cwd of the payload); awk with `-f`, a variable target, `system()` or
+  `| "cmd"`, abbreviated long gawk options (`--sour=`, `--fi=`, `--incl=`; one helper for abbreviations of long options in `shell.mjs`) and
+  awk output via options (`-o`/`--pretty-print=f`, `-d`/`--dump-variables=f`); `git restore <map>` and `git checkout -- <map>` for a
+  locally missing folder (the folder rule looks at `isDir`, not at tracked files below it); wrappers and interpreters
+  that the per-segment test does not know (`timeout 5 b`, `stdbuf -o0 b`, `setsid b`, `eval 'b'`, `bash -c 'b'`, `bash <<<'b'`;
+  the accepted list of spec rolhek-aanvalscorpus, AC-5). The write side of these gaps (interpreters,
+  scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk output) fell for subagents under the effect test; that has been withdrawn (ADR 0091:
+  accepted risk, on a protected path the path test of the merge script, ADR 0093), so this item applies to every role again. Wrappers with options and xargs option values are in the item above. Per gap choose between refusing and reporting, with tests.
+  trigger: `rails/hooks/lib/shell.mjs` (review of PR 6a `fix/rolhek-gaten`; owner decision 2026-11-01: the list of known gaps from R-ROLE-10 to the roadmap)
+- [ ] **Follow-up compact knowledge base (V1–V5 and remaining points).** The rulebook, the instructions, the role gate, the abolition of task mandate and
+  gate label and the ADR archive are built (#385–#404); what remains, each as its own small PR with owner review:
+  (V1) Deliberately not done: pnpm `run`/`exec` work in the sandbox; only commands that open the store index (`install`, `list`, `why`) fail, and a writable global store is forbidden (ADR 0061 point 4, guarded by `test/rails/claude-sandbox-werkstraat.test.ts`: the store hardlinks to all projects). The owner runs a rare `pnpm install` outside the sandbox.
+  (V2–V4) Built: key figures per PR with `pnpm meting --pr-tabel` and the bytes of the reading-path with `pnpm leespad` (#406, #414), SessionStart without a spec list (#413) and the
+  checklists per risk class with the way of working one full review plus the difference in `docs/operations/review-checklists.md`. (V5) Not done (decision after research):
+  the spec template is ~2 KB and tests pin it (line 2, the headings of the skeleton of `pnpm new:resource`), so a rewrite yields too little. The target for the
+  reading-path of a new feature stays ≤ 25 KB; now it is 74 KB with the whole `docs/framework.md` (40 KB), effectively ~46 KB when an agent reads only §8 (~11 KB).
+  It can go further down by loading `docs/gouden-pad.md` (11 KB) and `docs/dod.md` (7 KB) per section.
+  Remaining points: a hint "update the branch" at `trusted`/`working` in `rails/hooks/lib/werkstraat.mjs`; the RegExp outside the loop in
+  `scripts/kit/check-roadmap.mjs` (around line 105); shorten `docs/operations/agent-doorloop.md` (now ~60 KB, target ≤ 12 KB, transition and
+  correction procedures to `docs/template/`); have `check-docs` test that the R-rules in `.claude/rules/*` are word for word equal to `docs/framework.md`;
+  take the phase choice for Phase 0/1 out of `docs/dod.md` (build phases of the template). No longer needed: the links in `achtergrondtaken` and
+  `mail-outbox` to the archive (there is no spec archive anymore, ADR 0089 point 7) and the lessons #393–#411 (all closed).
+  For the owner personally (protected files): empty `.claude/decisions.json` (`decisions: []`), remove from `.claude/settings.json` the label rule
+  (`--add-label*gate-wijziging*`), the edit refusal on `decisions.json` and the outdated allow for `chore/mandate-adr-statusregel`,
+  `gateMarker` from `.claude/gates.json`, and the release reset at v1.0 (#384).
+  **Rulebook requirements** (R-DOC-10: until the build they are here; the build PR puts them back in the rulebook): template-only docs go in `docs/template/` (was in R-CI-06).
+  trigger: #404 (last PR of the track; plan and owner decisions are in #385, #394 and #400)
+- [ ] **Claimed checks that do not exist** (R-DOC-02). The rulebook required them, but no check enforces them: the difference in the number of
+  `unsafeCast` on the PR ("CI zet het verschil in aantal op de PR", was in R-CODE-04, until the build only here; now only a checkbox in `.github/pull_request_template.md`), and the lint rules on `.isLoading`/`.isError` in `features/` (R-WEB-04; the old framework named them as
+  enforced, `eslint.config.js` does not have them). Build per check with failing fixtures, or leave the rule as prose with owner approval.
+  trigger: loss check of the rulebook after #385–#404 (owner question 2026-11-02; repair PR of the norms)
+- [ ] **Retention period of measured data** (ADR 0064 point 7). The metrics files in `<git common dir>/agent-meting/` grow without limit and
+  `pnpm meting` reads them all (also `--trend`, for the review rounds); a retention period and a read action that reads only the requested
+  sessions or branches, with a volume test like `test/rails/meting-volume.test.ts`.
+  trigger: `docs/template/adr/0064-leesbudget-per-laag.md` point 7 and `docs/template/specs/leesbudget.md` AC-8 ("zonder de bewaartermijn van metingen: een roadmap-item")
+- [ ] **Shrinking of binding documents in steps under 20 %** (R-DOC-02). `check-docs` catches shrinkage above 20 % and 1 KB per PR against
+  `git merge-base origin/main HEAD` (`scripts/kit/leesbudget.mjs`); a series of PRs that each shrink less slips through. For example a
+  cumulative measurement over the last twenty merged PRs next to `pnpm meting --trend`, or a norm count (R-ids) instead of bytes.
+  trigger: `docs/template/specs/leesbudget.md`, edge case "Krimp in stappen onder 20 %" (known gap, ADR 0067 point 3)
+- [ ] **Rulebook without unbuilt components as a check** (R-DOC-10). `check-docs` rule 9 allows, after a non-existing path,
+  `(nog niet gebouwd)`; that lets a clause about an unbuilt component come back. Tightening: the marker only for a
+  target folder that a built check already knows (now only `docs/template/specs/` in R-CI-06), red elsewhere; plus a report for a function or
+  table in backticks that does not occur in `src/`, `db/` and `scripts/`. First a spec (the ACs of `compacte-kennisbasis-rails` pin rule 9).
+  trigger: `scripts/kit/check-docs.mjs` (rule 9; review 2026-11-03, finding P5: 17 rules bound something that did not exist)
+- [ ] **Reduce ESLint suppressions to zero** (R-CI-02, spec onderdrukkingen-ratchet). No pair (file, lint rule) may rise (`pnpm ratchet`,
+  strict) and `pnpm ratchet` reports per PR the count and the suppressions in the files the PR touches. Count at the build and target per lint rule:
+  `rails/afwezigheid` 89 in 46 files → 0 and `rails/negatieve-tabel` 51 in 29 files → 0, each in its own PR per test folder (`test/rails`,
+  `test/scripts`, `test/hooks`, the rest), because the rewrite is mechanical; `complexity` 30 in 16 files → 0, per file in the PR that
+  touches it, `rails/hooks/lib/rolhek.mjs` (10) together with shrinking the role gate; `max-params` 3 and
+  `@typescript-eslint/no-unnecessary-type-parameters` 1 → 0 in one small PR. A suppression that really stays needed gets its own
+  owner decision with a reason. **Done when:** `eslint-suppressions.json` is empty and `pnpm lint:prune` changes nothing.
+  trigger: `eslint-suppressions.json` (review 2026-11-03, finding P5: 123 suppressions without a target, a day later 174)
 
-- [ ] **Tokens per rol in de meting-store.** De Agent-payload van `PostToolUse` telt alleen de laatste aanvraag van een
-  subagent (`totalTokens`) en een start op de achtergrond heeft geen totalen. Een `SubagentStop`-hook telt de tokens uit het
-  transcript van de subagent op en schrijft ze per rol weg; dat raakt `.claude/settings.json` (`altijdVragen`), dus eerst een
-  besluit-PR. **Klaar als:** `pnpm meting` toont tokens per rol, ook voor achtergrondruns, zodat het doel uit §8 van het plan
-  (< 120k tokens per review) meetbaar is.
-  aanleiding: `docs/template/specs/agents-leveren.md` (OV-2, eigenaarbesluit 2026-11-19: splitsen)
-- [ ] **Overnameplan golf 2: vaste vorm voor overdracht en review.** [Overnameplan](reviews/2026-11-18-overnameplan-agentic.md) §4:
-  een statuscontract voor alle vijf agents, afgedwongen door de SubagentStop-hook (ook voor architect en docs), het reviewrapport als schema
-  met AC-tabel, `Niet getoetst:` en ruisfilter, en de security-review in dezelfde vorm. **Klaar als:** de hook weigert een eindbericht zonder
-  status, en reviewerStop eist de AC-tabel.
-  aanleiding: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§4; leerpunten #683, #688; PR #596)
-- [ ] **Overnameplan golf 3: groen betekent iets.** [Overnameplan](reviews/2026-11-18-overnameplan-agentic.md) §5: een bewijsregel per AC
-  met exacte testtitel in check-docs, trigger en uitkomst per nieuwe AC, BASE_ROOD/IN_BRANCH in `pr:verify`, en een melding
-  "0 tests geraakt" in de Stop-hook. **Klaar als:** elk punt heeft een check met falende fixtures.
-  aanleiding: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§5; leerpunten #793, #678, #758)
-- [x] **Overnameplan golf 4: besluit-PR's die ADR's herzien.** [Overnameplan](reviews/2026-11-18-overnameplan-agentic.md) §6:
-  `gebouwd` afleiden uit merge-feiten (ADR 0054, ADR 0080, ADR 0062, R-WORK-08), een begrensde fixlus (stopregel in CLAUDE.md,
-  framework §8), schaduwmodus met een vooraf genoemde drempel (ADR 0091, ADR 0071 punt 6) en een gedragsbaseline voor
-  tekstwijzigingen aan agents en skills (ADR 0059). Elk punt eerst als besluit-PR; de bouw volgt na de merge door de eigenaar. **Klaar als:** elk van 4a–4d heeft een gemergde of gesloten besluit-PR.
-  Gemerged: #906 (ADR 0104, 4a), #907 (ADR 0105, 4b), #908 (ADR 0106, 4c) en #909 (ADR 0107, 4d); de bouw staat in de items hieronder.
-  aanleiding: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§6; eigenaarvraag 2026-11-18)
-- [x] **Bouw ADR 0104: `gebouwd` volgt uit de AC-dekking.** Volgens de Gevolgen van het ADR: één gedeelde afleiding voor
-  `check-docs`, `check-roadmap`, `feiten` en het rolhek; regel 6 als ratchet; `vergeten-gebouwd` weg; de omzetting van
-  bestaande `status: gebouwd`; R-WORK-07, R-WORK-08 en R-DOC-10. **Klaar als:** de "Klaar als" van ADR 0104 klopt.
-  Bewijs: `test/rails/ac-dekking.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/check-roadmap-dekking.test.ts`,
+- [ ] **Tokens per role in the metrics store.** The Agent payload of `PostToolUse` counts only the last request of a
+  subagent (`totalTokens`) and a background start has no totals. A `SubagentStop` hook adds up the tokens from the
+  subagent's transcript and writes them per role; that touches `.claude/settings.json` (`altijdVragen`), so first a
+  decision PR. **Done when:** `pnpm meting` shows tokens per role, also for background runs, so that the target from §8 of the plan
+  (< 120k tokens per review) is measurable.
+  trigger: `docs/template/specs/agents-leveren.md` (OV-2, owner decision 2026-11-19: split)
+- [ ] **Takeover plan wave 2: fixed shape for hand-off and review.** [Takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §4:
+  a status contract for all five agents, enforced by the SubagentStop hook (also for architect and docs), the review report as a schema
+  with AC table, `Niet getoetst:` and noise filter, and the security review in the same shape. **Done when:** the hook refuses a final message without
+  status, and reviewerStop requires the AC table.
+  trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§4; lessons #683, #688; PR #596)
+- [ ] **Takeover plan wave 3: green means something.** [Takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §5: an evidence line per AC
+  with the exact test title in check-docs, trigger and outcome per new AC, BASE_ROOD/IN_BRANCH in `pr:verify`, and a report
+  "0 tests touched" in the Stop hook. **Done when:** every point has a check with failing fixtures.
+  trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§5; lessons #793, #678, #758)
+- [x] **Takeover plan wave 4: decision PRs that revise ADRs.** [Takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §6:
+  deriving `gebouwd` from merge facts (ADR 0054, ADR 0080, ADR 0062, R-WORK-08), a bounded fix loop (stop rule in CLAUDE.md,
+  framework §8), shadow mode with a threshold named in advance (ADR 0091, ADR 0071 point 6) and a behaviour baseline for
+  text changes to agents and skills (ADR 0059). Each point first as a decision PR; the build follows after the merge by the owner. **Done when:** each of 4a–4d has a merged or closed decision PR.
+  Merged: #906 (ADR 0104, 4a), #907 (ADR 0105, 4b), #908 (ADR 0106, 4c) and #909 (ADR 0107, 4d); the build is in the items below.
+  trigger: `docs/reviews/2026-11-18-overnameplan-agentic.md` (§6; owner question 2026-11-18)
+- [x] **Build ADR 0104: `gebouwd` follows from the AC coverage.** Per the "Gevolgen" of the ADR: one shared derivation for
+  `check-docs`, `check-roadmap`, `feiten` and the role gate; rule 6 as a ratchet; `vergeten-gebouwd` gone; the conversion of
+  existing `status: gebouwd`; R-WORK-07, R-WORK-08 and R-DOC-10. **Done when:** the "Klaar als" of ADR 0104 holds.
+  Evidence: `test/rails/ac-dekking.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/check-roadmap-dekking.test.ts`,
   `test/hooks/rolhek-gebouwd-afgeleid.test.ts`.
-  aanleiding: `docs/template/adr/0104-gebouwd-uit-ac-dekking.md` (Gevolgen)
-- [x] **Bouw ADR 0106: schaduwmodus met tijdgrens.** Register `.kit/schaduw.json` met schemacheck, `schaduw-termijn` in
-  `strikt` en `meldingen` (voorvoegsel `schaduw:`), overslag in een app, weigering in `template:release`, meetregel `Schaduw` met `pnpm meting --schaduw` en de norm in het
-  regelboek. **Klaar als:** de falende fixtures uit de Gevolgen van ADR 0106 staan groen.
-  Bewijs: `test/rails/schaduw-register.test.ts`, `test/rails/schaduw-termijn.test.ts`, checks `schaduw-register` en `schaduw-termijn`.
-  aanleiding: `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` (Gevolgen)
-- [x] **Bouw ADR 0107: gedragsbaseline.** Spec `gedragsbaseline`; `scripts/kit/leerpunt.mjs` toetst `baseline:`,
-  `geen baseline:` en het scenarioblok; het PR-sjabloon, de sluitzin in `opleveren`, een recept en R-WORK-13.
-  **Klaar als:** de "Klaar als" van ADR 0107 klopt. Gemerged: #914.
-  aanleiding: `docs/template/adr/0107-gedragsbaseline-voor-tekstwijzigingen.md` (Gevolgen)
-- [ ] **Fixlus afdwingen (ADR 0105, R-DOC-02).** (a) De SubagentStop-hook (`reviewerStop` in `rails/hooks/lib/werkstraat.mjs`)
-  eist per bevinding `blokkerend` of `klein`, en in de modus fixdiff per bevinding `opgelost` of `niet opgelost`; (b)
-  `pnpm meting` meldt "let op" boven drie reviewrondes per branch. **Klaar als:** beide
-  hebben een test met een fixture die op de huidige code faalt.
-  aanleiding: `docs/template/adr/0105-begrensde-fixlus.md` (Gevolgen)
-- [x] **Nieuwe-app-script bouwstap 2: `repo-instellingen`.** Bouwstap 1 is gebouwd (`scripts/kit/nieuwe-app.mjs`,
-  `test/scripts/nieuwe-app.test.ts`); bouwstap 2 is gebouwd in #1018 (bewijs `test/scripts/nieuwe-app-repo-instellingen.test.ts`,
-  `test/scripts/ruleset-controle.test.ts`, `test/docs/nieuwe-app-script-docs.test.ts`). De spec is herzien (OV-8, OV-9):
-  `--controleer` toetst ruleset en instellingen met de nieuwe alleen-lezende module `scripts/kit/ruleset-controle.mjs`, niet meer met
-  `scripts/kit/pr-merge.mjs`. Kritiek werk (R-WORK-05): spec-review van de herziening, aparte tester en goedkeuring van de eigenaar
-  op de PR. **Klaar als:** AC-9, AC-10, AC-19 en de bouwstap-2-delen van AC-1, AC-5 en AC-15 zijn groen en `scripts/kit/nieuwe-app.mjs` meldt niet meer dat
-  `repo-instellingen` niet bestaat.
-  aanleiding: `docs/template/specs/nieuwe-app-script.md` (bouwstap 2, werking 7)
-- [x] **Cloud-netwerkvorm: vervolg op de review van de bouw.** Uit #890, niet opgevolgd: (N-1) de main-regel decodeert alleen `%2F`,
-  niet elke procent-escape (het endpoint branches/main/rename en GraphQL `deleteRef` vielen erbuiten; de ruleset blijft de grens); (N-3) de
-  MCP-regel herkent alleen de servernaam `github`; (N-5) de dubbele melding bij `git push origin main` wordt één melding; (B-3) een
-  corpustoets op codeblokken uit `docs/**` en `.claude/skills/**` die vangt dat docs of skills een commandovorm voorschrijven die het
-  rolhek weigert. Plus het open deel van de meting na de merge: of `gh api -X DELETE …/git/refs/heads/<branch>` een branch echt
-  verwijdert (meting (e) is onvolledig, F12), terwijl de skill `opleveren` die route al voorschrijft (dat het hookproces
-  `CLAUDE_CODE_REMOTE` ziet, is gemeten: F8). **Klaar als:** N-1, N-3, N-5 en B-3 hebben elk een test of een besluit "aanvaard", en de
-  meting staat in de spec.
-  Afgerond op 26 november 2026: N-1, N-3 en N-5 gefixt met tests (cloud-netwerkvorm/AC-14 t/m AC-16,
-  `test/hooks/rolhek-netwerkvorm.test.ts`), GraphQL `deleteRef` aanvaard (OV-9); B-3 als corpustoets (AC-17,
-  `test/rails/docs-codeblok-rolhek.test.ts`); meting (e) in F13 en F14 van de spec: in de cloud geeft de DELETE HTTP 403.
-  aanleiding: `docs/template/specs/cloud-netwerkvorm.md` (#890 "Vervolg, buiten deze PR"; #900, meting (e) onvolledig)
-- [x] **Cloud: toolchain herstelt zichzelf na een pin-bump** ([spec cloud-toolchain-zelfherstel](template/specs/cloud-toolchain-zelfherstel.md),
-  [ADR 0112](template/adr/0112-cloud-toolchain-herstel-bij-startup.md)). Een SessionStart-hook herstelt in een nieuwe
-  cloudsessie Node, pnpm en `node_modules` als de omgevingscache van vóór een pin-bump is, alleen als de installatie-invoer
-  gelijk is aan `main`. **Klaar als:** de AC's van de spec gedekt zijn en stap 3 van het Testplan in de PR staat.
-  Gebouwd in #1008 (bewijs `test/hooks/toolchain-herstel.test.ts`, `test/hooks/laden-parallel.test.ts`); stap 3a en 3b
-  gemeten op 26 november 2026, 3c niet gemeten (besluit van de eigenaar), zie het Testplan van de spec.
-  aanleiding: `docs/template/specs/cloud-toolchain-zelfherstel.md` (incident van 25 november 2026: cloudsessies met Node 26.11.1 en pnpm 11.28.2 na de bumps naar 26.13.0 en 12.21.0)
-- [ ] **Sandbox-probes `Read(/*secret*)` en de `.claude`-regels per submap uitvoeren.** Sinds 2026-10-23 "nog niet geprobeerd":
-  verankert de sandbox `/*secret*` aan de projectroot of leest hij het absoluut? Leest hij het absoluut, dan is de root onbeschermd en volgt direct een herstel. Aanwijzing
-  (geen meting): de sandboxinstellingen van een cloudsessie op 2026-11-22 tonen `/home/user/template/*secret*` als leesweigering, dus
-  verankerd aan de root. **Klaar als:** de probes uit `docs/operations/sandbox-bewijs.md` zijn gedraaid en de uitslag staat daar.
-  aanleiding: `docs/operations/sandbox-bewijs.md` (`Read(/*secret*)`, open sinds 2026-10-23)
-- [x] **Securitysuite toetst de zoek-escape.** Voor elke eigenaarslijst met `q` toetst de suite dat `%` en `_` elk precies de
-  rij met het letterlijke teken opleveren. De adminlijst heeft een eigen zoektest (lijstpagina/AC-18).
-  bewijs: `test/security/search-literals.int.test.ts` (security/AC-16)
-  aanleiding: `docs/template/specs/lijstpagina.md` (OV-6, leerpunt #662)
-- [x] **Pools sluiten bij een mislukte start.** Faalt de jobsdatabasecontrole of het openen van de luisterpoort, dan probeert
-  de server de databasepools en de auth-pool te sluiten en geeft hij de opstartfout door.
-  bewijs: `src/core/api/server/compose-start-failure.test.ts`
-  aanleiding: `docs/template/specs/create-server.md` (OV-2, besluit eigenaar 2026-11-15: "een eigen PR")
-- [ ] **Kleine restpunten uit reviews.** Elk klein en zonder eigen spec, als beperkte fix: `REVIEW_COMMENT_API`
-  (`rails/hooks/lib/rolhek.mjs`) vangt geen endpoint met dot-segmenten zoals `pulls/./comments/1` (#822); `t.close()` in de
-  `afterAll` van `test/security/actorsoorten.int.test.ts` gooit als `beforeAll` faalde en wordt `t?.close()` (#825);
-  `test/scripts/nieuwe-app-poorten.test.ts` is rood als op de host een stack op +10 draait, op te lossen met
-  `NIEUWE_APP_BEZETTE_POORTEN` (#862); ongeveer twintig testbestanden bouwen nog een eigen `GIT_ENV` (#785); de markeringen
-  `(vervallen)`, `(nieuw)` en `(voorbeeld)` die `scripts/kit/ac-toets.mjs` kent, staan niet in R-WORK-07 of R-DOC-10 (#742,
-  beschermd: eigenaarakkoord); `docs/operations/agent-doorloop.md` belooft een leerpunt over de schrijfbare `.git` in een worktree en
-  meldt dat een merge in een worktree nog niet gemeten is. **Klaar als:** elk punt is gedaan of met reden geschrapt.
-  aanleiding: #822, #825, #862, #785 en #742 (reviewopmerkingen "later" of "niet in deze PR")
-- [ ] **Migraties zonder dynamische SQL in een `do`-blok.** `check:migrations` vangt RLS uitzetten ook in `execute '…'` en
-  `format(…)`, maar niet een zin die uit stukken wordt samengevoegd (`'disable row ' || 'level security'`, `chr()`, escapes).
-  Dicht het fail-closed: elke `execute` in een `do`-blok van een migratie geweigerd, met een eigen spec (uitbreiding van spec
-  `migratiepoorten`, "Bekende grenzen"). Tot dan bewaakt de runtime-invariant de eindtoestand (RLS aan en geforceerd).
-  **Klaar als:** een migratie met `do $$ begin execute …; end $$;` faalt in `check:migrations` met bestand, regel en toegestane vorm.
-  aanleiding: `docs/reviews/2026-12-01-solidificeren.md` (WP5), reviewbevinding B1 in #1077 en besluit eigenaar 2026-12-01 ("nu niet, roadmap-item")
+  trigger: `docs/template/adr/0104-gebouwd-uit-ac-dekking.md` (Gevolgen)
+- [x] **Build ADR 0106: shadow mode with a time limit.** Registry `.kit/schaduw.json` with schema check, `schaduw-termijn` in
+  `strikt` and `meldingen` (prefix `schaduw:`), skip in an app, refusal in `template:release`, metrics record `Schaduw` with `pnpm meting --schaduw` and the norm in the
+  rulebook. **Done when:** the failing fixtures from the "Gevolgen" of ADR 0106 are green.
+  Evidence: `test/rails/schaduw-register.test.ts`, `test/rails/schaduw-termijn.test.ts`, checks `schaduw-register` and `schaduw-termijn`.
+  trigger: `docs/template/adr/0106-schaduwmodus-met-tijdgrens.md` (Gevolgen)
+- [x] **Build ADR 0107: behaviour baseline.** Spec `gedragsbaseline`; `scripts/kit/leerpunt.mjs` checks `baseline:`,
+  `geen baseline:` and the scenario block; the PR template, the closing sentence in `opleveren`, a recipe and R-WORK-13.
+  **Done when:** the "Klaar als" of ADR 0107 holds. Merged: #914.
+  trigger: `docs/template/adr/0107-gedragsbaseline-voor-tekstwijzigingen.md` (Gevolgen)
+- [ ] **Enforce the fix loop (ADR 0105, R-DOC-02).** (a) The SubagentStop hook (`reviewerStop` in `rails/hooks/lib/werkstraat.mjs`)
+  requires per finding `blokkerend` or `klein`, and in fixdiff mode per finding `opgelost` or `niet opgelost`; (b)
+  `pnpm meting` reports "let op" above three review rounds per branch. **Done when:** both
+  have a test with a fixture that fails on the current code.
+  trigger: `docs/template/adr/0105-begrensde-fixlus.md` (Gevolgen)
+- [x] **New-app script build step 2: `repo-instellingen`.** Build step 1 is built (`scripts/kit/nieuwe-app.mjs`,
+  `test/scripts/nieuwe-app.test.ts`); build step 2 is built in #1018 (evidence `test/scripts/nieuwe-app-repo-instellingen.test.ts`,
+  `test/scripts/ruleset-controle.test.ts`, `test/docs/nieuwe-app-script-docs.test.ts`). The spec has been revised (OV-8, OV-9):
+  `--controleer` checks ruleset and settings with the new read-only module `scripts/kit/ruleset-controle.mjs`, no longer with
+  `scripts/kit/pr-merge.mjs`. Critical work (R-WORK-05): spec review of the revision, separate tester and owner approval
+  on the PR. **Done when:** AC-9, AC-10, AC-19 and the build-step-2 parts of AC-1, AC-5 and AC-15 are green and `scripts/kit/nieuwe-app.mjs` no longer reports that
+  `repo-instellingen` does not exist.
+  trigger: `docs/template/specs/nieuwe-app-script.md` (build step 2, behaviour 7)
+- [x] **Cloud network shape: follow-up to the review of the build.** From #890, not followed up: (N-1) the main rule decodes only `%2F`,
+  not every percent escape (the endpoint branches/main/rename and GraphQL `deleteRef` fell outside it; the ruleset stays the boundary); (N-3) the
+  MCP rule recognises only the server name `github`; (N-5) the double report on `git push origin main` becomes one report; (B-3) a
+  corpus test on code blocks from `docs/**` and `.claude/skills/**` that catches docs or skills prescribing a command form that the
+  role gate refuses. Plus the open part of the measurement after the merge: whether `gh api -X DELETE …/git/refs/heads/<branch>` really
+  deletes a branch (measurement (e) is incomplete, F12), while the skill `opleveren` already prescribes that route (that the hook process
+  sees `CLAUDE_CODE_REMOTE` has been measured: F8). **Done when:** N-1, N-3, N-5 and B-3 each have a test or a decision "accepted", and the
+  measurement is in the spec.
+  Completed on 26 November 2026: N-1, N-3 and N-5 fixed with tests (cloud-netwerkvorm/AC-14 to AC-16,
+  `test/hooks/rolhek-netwerkvorm.test.ts`), GraphQL `deleteRef` accepted (OV-9); B-3 as a corpus test (AC-17,
+  `test/rails/docs-codeblok-rolhek.test.ts`); measurement (e) in F13 and F14 of the spec: in the cloud the DELETE returns HTTP 403.
+  trigger: `docs/template/specs/cloud-netwerkvorm.md` (#890 "Vervolg, buiten deze PR"; #900, measurement (e) incomplete)
+- [x] **Cloud: toolchain repairs itself after a pin bump** ([spec cloud-toolchain-zelfherstel](template/specs/cloud-toolchain-zelfherstel.md),
+  [ADR 0112](template/adr/0112-cloud-toolchain-herstel-bij-startup.md)). A SessionStart hook repairs, in a new
+  cloud session, Node, pnpm and `node_modules` when the environment cache is from before a pin bump, only if the installation input
+  equals `main`. **Done when:** the spec's ACs are covered and step 3 of the Testplan is in the PR.
+  Built in #1008 (evidence `test/hooks/toolchain-herstel.test.ts`, `test/hooks/laden-parallel.test.ts`); steps 3a and 3b
+  measured on 26 November 2026, 3c not measured (owner decision), see the Testplan of the spec.
+  trigger: `docs/template/specs/cloud-toolchain-zelfherstel.md` (incident of 25 November 2026: cloud sessions with Node 26.11.1 and pnpm 11.28.2 after the bumps to 26.13.0 and 12.21.0)
+- [ ] **Run the sandbox probes `Read(/*secret*)` and the `.claude` rules per subfolder.** Since 2026-10-23 "nog niet geprobeerd":
+  does the sandbox tie `/*secret*` to the project root or does it read it as absolute? If it reads it as absolute, the root is unprotected and a fix follows at once. Indication
+  (not a measurement): the sandbox settings of a cloud session on 2026-11-22 show `/home/user/template/*secret*` as a read denial, so
+  tied to the root. **Done when:** the probes from `docs/operations/sandbox-bewijs.md` have been run and the result is recorded there.
+  trigger: `docs/operations/sandbox-bewijs.md` (`Read(/*secret*)`, open since 2026-10-23)
+- [x] **Security suite tests the search escape.** For every owner list with `q` the suite tests that `%` and `_` each return exactly the
+  row with the literal character. The admin list has its own search test (lijstpagina/AC-18).
+  evidence: `test/security/search-literals.int.test.ts` (security/AC-16)
+  trigger: `docs/template/specs/lijstpagina.md` (OV-6, lesson #662)
+- [x] **Close pools on a failed start.** If the jobs database check or opening the listening port fails, the
+  server tries to close the database pools and the auth pool and passes on the startup error.
+  evidence: `src/core/api/server/compose-start-failure.test.ts`
+  trigger: `docs/template/specs/create-server.md` (OV-2, owner decision 2026-11-15: "een eigen PR")
+- [ ] **Small remaining points from reviews.** Each small and without its own spec, as a limited fix: `REVIEW_COMMENT_API`
+  (`rails/hooks/lib/rolhek.mjs`) does not catch an endpoint with dot segments such as `pulls/./comments/1` (#822); `t.close()` in the
+  `afterAll` of `test/security/actorsoorten.int.test.ts` throws when `beforeAll` failed and becomes `t?.close()` (#825);
+  `test/scripts/nieuwe-app-poorten.test.ts` is red when a stack runs on +10 on the host, to be solved with
+  `NIEUWE_APP_BEZETTE_POORTEN` (#862); about twenty test files still build their own `GIT_ENV` (#785); the markers
+  `(vervallen)`, `(nieuw)` and `(voorbeeld)` that `scripts/kit/ac-toets.mjs` knows are not in R-WORK-07 or R-DOC-10 (#742,
+  protected: owner approval); `docs/operations/agent-doorloop.md` promises a lesson about the writable `.git` in a worktree and
+  says that a merge in a worktree has not been measured yet. **Done when:** every point is done or dropped with a reason.
+  trigger: #822, #825, #862, #785 and #742 (review comments "later" or "niet in deze PR")
+- [ ] **Migrations without dynamic SQL in a `do` block.** `check:migrations` also catches disabling RLS in `execute '…'` and
+  `format(…)`, but not a sentence assembled from pieces (`'disable row ' || 'level security'`, `chr()`, escapes).
+  Close it fail-closed: refuse every `execute` in a `do` block of a migration, with its own spec (extension of spec
+  `migratiepoorten`, "Bekende grenzen"). Until then the runtime invariant guards the end state (RLS on and forced).
+  **Done when:** a migration with `do $$ begin execute …; end $$;` fails in `check:migrations` with file, line and allowed form.
+  trigger: `docs/reviews/2026-12-01-solidificeren.md` (WP5), review finding B1 in #1077 and owner decision 2026-12-01 ("nu niet, roadmap-item")
 
-## Geparkeerd
+## Parked
 
-Bewust nog niet, tot de genoemde aanleiding er is (P1). Niets verdwijnt: elk item staat er met zijn scope.
+Deliberately not yet, until the named trigger is there (P1). Nothing disappears: every item is listed with its scope.
 
-- [ ] **Toasts: overige opvolging.** Bereikbaar onder een open modale `Dialog` (inert: niet voorgelezen, sluitknop onbereikbaar); de meldingen op
-  `CenteredCard`-schermen zijn er sinds de spec schillen (`ToastProvider` rendert ze); toonklassen in een CVA-recept in plaats van gekopieerd uit `Notice`, zodat de
-  contrasttest ze dekt; bestaande `Notice`-meldingen na een mutatie omzetten (`name-section.tsx`, `sessions-section.tsx`, `row-actions.tsx`) met
-  bijgewerkte tests, waarna `.claude/rules/web.md` en `docs/gouden-pad.md` Toast noemen (beschermd pad: akkoord eigenaar).
-  terug als: de proef-app toasts gebruikt
-- [ ] **Screenshot-baselines van de catalogus** in de Playwright-image (uit fase 2).
-  terug als: een visuele regressie doorglipt
-- [ ] **ST-06 (P1) — generator tot complete CRUD-flow.** De generator levert bewust 501-handlers; zoeken en sorteren in de lijst zijn gebouwd
-  (#111, #113). **Werk:** ontwerp na de proef-app een uitbreiding voor eenvoudige owner-scoped resources: migratie en RLS-tests, strict
-  contracten, permissies, lijst/detail/aanmaken/wijzigen/verwijderen, query-hooks, formulieren en ConfirmDialog, met het gedeelde lijstpatroon
-  en het cursor-contract. Documenteer welke relaties en bijzondere mutaties handwerk vragen; behoud spec-eerst, dry-run, weigering om te
-  overschrijven en rollback bij mislukte generatie. **Afhankelijkheden:** ST-09, lijstpatroon, ADR 0047, retention uit ST-05.
-  **Klaar als:** een gegenereerde fixture-resource werkt door alle lagen tegen de echte stack; isolatie, verboden rollen, validatie, paginering
-  en destructieve acties getest; generatie haalt gates en build; dry-run toont alle schrijfdoelen, ook de route-tree; een mislukking laat geen
-  half gegenereerde resource achter.
-  terug als: ST-09 klaar is
-- [ ] **Overnameplan: vervolg op de meting van ST-09.** Uit [het overnameplan](reviews/2026-11-18-overnameplan-agentic.md) §6 (na de
-  tabel): detectie van verzwakte tests (eerst in schaduwmodus), een stille testreporter, een lokaal frictierapport uit de transcripten
-  en eventueel leesrollen zonder Bash (ADR 0087). De cijfers van ST-09 bepalen welke van de vier een eigen item worden.
-  Daar hoort ook een evalharnas met betaalde runs bij, als opvolger van de gedragsbaseline in de sessie (ADR 0107 punt 8,
-  spec `gedragsbaseline`); dat vraagt een eigen ADR.
-  terug als: ST-09 klaar is
-- [ ] **Herbouw: lokale bewaking afbouwen waar een hard equivalent bestaat** ([herbouw](reviews/2026-11-06-herbouw.md) §5, stap 2–4).
-  Stap 1 (een eigen GitHub App) vervalt door ADR 0093 en de effecttoets door ADR 0091. Daarmee vervalt ook de voorwaarde van de
-  afbouw: de agent werkt blijvend onder het eigenaaraccount en het rolhek blijft (ADR 0093 punt 6), dus rolhekregels zonder hard
-  equivalent (mergen of reviewen als eigenaar, tests verwijderen) blijven lokaal. Open: een ADR dat alleen de lokale controles uit
-  §4.1 afbouwt die wel een hard equivalent hebben, per controle dat equivalent en een fixture die de omzeiling vangt, en de controles
-  één voor één weg (eigenaarmerge per gate-pad). Het krimpen van regelboek en instructies (§4.2) loopt via "Vervolg compacte
-  kennisbasis" en "Krimp van bindende documenten" hierboven; hier blijft alleen de ADR-set terugbrengen. Volgorde gekozen door de
-  hoofdsessie op mandaat van de eigenaar ("doe wat goed is"): na ST-09, omdat die de meetgrond levert (`pnpm meting`, weigeringen per
-  taak); de review adviseerde ervóór, zodat ST-09 de template meet en niet de bewaking, maar dat advies leunde op stap 1.
-  terug als: ST-09 klaar is
-- [ ] **ST-07 (P1) — schermpatronen en design-system, rest.** Lijstpatroon (#92, #114) en toasts (#129) zijn gebouwd. **Werk:** leg herbruikbare
-  recepten vast voor lijst/detail/formulier, empty/loading/error/forbidden, bevestigen en succes-/foutfeedback; inventariseer ontbrekende
-  componentvarianten uit de proef-app (kandidaten uit `docs/reviews/2026-10-14-ui-expansion-review.md`, "Andere gaten": progress en
-  skeleton naast `AsyncView`, tooltip alleen als aanvulling en bestandsinvoer); behoud documenttitel- en focusgedrag bij nieuwe AppShell-mounts. **Afhankelijkheden:** ConfirmDialog;
-  concrete behoeften uit ST-09. **Klaar als:** patronen in catalogus en voorbeelden; keyboard, focus en aria-live inhoudelijk getest; axe op 375
-  en 1280 px zonder uitzonderingen; geen dubbele mutatie bij busy-state; ConfirmDialog documenteert retries na fouten; app-varianten vragen geen
-  core-wijziging.
-  terug als: ST-09 ontbrekende patronen heeft vastgelegd
-- [ ] **ST-08 (P1) — monitoring en foutdiagnose** (fase 2: clientfouten naar een eigen tabel met allowlist-velden, geen PII, 5 min dedupe en
-  build-SHA, framework §6). **Werk:** verbind serverfouten, clientfouten, build-SHA en request-ID; definieer signalen voor readiness-uitval,
-  foutpercentage, jobachterstand en mislukte verzending, met per signaal drempel, verantwoordelijke en herstelactie in het app-runbook na
-  eigenaarbesluit. Core levert contracten en uitbreidingspunten; de app kiest bij release monitor en alarmering. **Afhankelijkheden:** ST-03 en
-  ST-05 voor jobstatus en retention, ST-12 voor buildidentiteit; spec voor clientfouten. **Klaar als:** een geforceerde fout is traceerbaar zonder
-  PII, tokens, body of query; dedupe en opruimen getest; een alert en herstel zijn in staging bewezen. Geen telemetry-provider verplicht in core.
-  **Eisen uit het regelboek** (R-DOC-10: tot de bouw staan ze hier; de bouw-PR zet ze terug in het regelboek): fouttracking standaard in een eigen tabel via `reportClientError()`, externe dienst optioneel (was in R-PROV-01). De clientfouten-route wordt een data-route zonder login (naast de machineroute van ST-15): maximale grootte per melding, limiet per IP per minuut, geen onnodige vrije tekst; de bouw-PR zet hem als uitzondering terug in R-EXC-02 (was in R-EXC-02). `assert()` meldt in productie aan de fouttracking (was in R-CODE-04).
-  terug als: de eerste app naar staging gaat
-- [ ] **ST-11 (P2) — notificaties (optioneel).** Registratiecontract voor berichtsoorten, ontvangers en autorisatie,
-  voorkeuren en kanalen, met hergebruik van mail-layout en outbox; in-app inbox en push vragen eigen specs. Het storage-deel staat onder Nu
-  (ST-11 storage). **Afhankelijkheden:** concrete appbeslissing; ST-03, ST-05.
-  **Klaar als:** ontvangstrechten en voorkeuren getest; herhaalde jobs veroorzaken geen dubbele inboxregels. Zonder activering voegt het
-  geen service of runtimeverplichting toe.
-  terug als: een concrete app notificaties nodig heeft
-- [ ] **ST-12 (P2) — templateversies en upgradecontrole** (stuk 6 template-versie; ADR 0040). Nu: `docs/template-changelog.md` met "Bij een update"-notities, `TEMPLATE_VERSION` en de versie in `GET /api/health` (spec release-versie) en
-  `scripts/kit/app-init.mjs` die de template-SHA vastlegt; het versieschema is semver `0.x` en een update volgt een releasetag `template-v<x.y.z>`, met de adviserende `pnpm template:status` (spec `template-release`, ADR 0094). **Werk:** onderscheid releaseversie, opgenomen
-  templatecommit en app-build-SHA; leg herkomst vast bij app-init en update; upgrade-notities bij breaking changes, migraties, instellingen en
-  handstappen; een adviserende controle op core/app-grens en ontbrekende stappen die niets automatisch wijzigt en de mergeprocedure niet vervangt.
-  **Afhankelijkheden:** ST-09; eigenaarbesluit over versieschema. **Klaar als:** app-init legt de juiste herkomst vast;
-  een update wijzigt die controleerbaar; een fixture detecteert een ontbrekende upgradevoorwaarde; buildmetadata komt overeen met het gebouwde
-  commit; een app kan een template-update reviewen zonder core-code te kopiëren.
-  terug als: de eerste template-update (ST-09) gedaan is
-- [ ] **ST-13 (P2) — SaaS- en PWA-pakketten (optioneel).** Documenteer activeringsgrenzen en een aparte ADR of spec per pakket. SaaS: workspace of
-  tenant, lidmaatschap en rollen; abonnement of betaling alleen bij concrete behoefte. PWA: manifest, installatie, veilige updateflow en alleen
-  afgesproken offlinegedrag; push apart van installatie. Kies geen billing-, push- of hostingprovider. **Klaar als:** het pakket is weglaatbaar
-  en voegt zonder activatie geen tabellen, dependencies of externe dienst toe; SaaS-tests bewijzen tenant-isolatie over API én database;
-  PWA-tests bewijzen updates en uitloggen zonder achterblijvende privé-cache.
-  terug als: de eigenaar een concrete app en pakket kiest
-- [ ] **E-mailconnector en e-mailtemplates.** Nu heeft elke mail een eigen bestand op het basissjabloon (`src/core/api/mail/layout.ts`) en
-  verstuurt core alleen via SMTP (`src/core/api/mail/smtp.ts`). **Werk:** een provider-neutrale poort voor uitgaande mail met SMTP als standaard
-  en een adapter voor een HTTP-maildienst per app-ADR (bezorgbaarheid, bounces); een registratie van mailsoorten (onderwerp, variabelen,
-  Nederlandse tekst) op het basissjabloon, met voorbeeldweergave in Mailpit en een snapshottest per mailsoort. **Afhankelijkheden:** ST-03
-  (verzenden alleen via de outbox, ADR 0050); het algemene plan voor externe koppelingen (uitgaande client met rail, machineroute en inbox
-  voor bounce- en klachtmeldingen, app-brede sleutel in env): de adapter bouwt geen eigen HTTP- of geheimenpad; provider-ADR en dependencyakkoord
-  (R-PROV-01, R-SEC-06). Mailsoorten met een inloglink raken auth (R-AUTH-05, R-AUTH-06) en gaan via een besluit-PR.
-  terug als: ST-03 gebouwd en het koppelingsplan besloten is, of een app meer dan de basismails nodig heeft
-- [ ] **SSO-module.** Inloggen via een externe identiteitsprovider (OIDC eerst, SAML alleen op aanleiding), per organisatie in te schakelen;
-  koppelen aan een bestaand account alleen op geverifieerd e-mailadres; rol-, MFA- en sessieregels blijven gelijk (R-AUTH-02, R-AUTH-03,
-  R-AUTH-08); intrekken bij de provider sluit de toegang. **Afhankelijkheden:** kritiek pad, eerst besluit-PR met ADR: R-AUTH-01 staat nu
-  alleen de plugins two-factor en magic link toe en ADR 0041 wees een externe OIDC-provider als standaard af; tenantmodel uit ST-13 als SSO per
-  organisatie gaat; het clientgeheim van de provider in env via het koppelingsplan, niet in de database; dependencyakkoord (R-SEC-06); integratietests tegen een
-  lokale provider (R-TEST-01). Bouwt een app het eerder, dan gaat dat als `leerpunt` naar de template en wordt het hier algemeen herbouwd
+- [ ] **Toasts: other follow-up.** Reachable under an open modal `Dialog` (inert: not read aloud, close button unreachable); the messages on
+  `CenteredCard` screens exist since the spec schillen (`ToastProvider` renders them); tone classes in a CVA recipe instead of copied from `Notice`, so that the
+  contrast test covers them; convert existing `Notice` messages after a mutation (`name-section.tsx`, `sessions-section.tsx`, `row-actions.tsx`) with
+  updated tests, after which `.claude/rules/web.md` and `docs/gouden-pad.md` name Toast (protected path: owner approval).
+  back when: the trial app uses toasts
+- [ ] **Screenshot baselines of the catalogue** in the Playwright image (from phase 2).
+  back when: a visual regression slips through
+- [ ] **ST-06 (P1) — generator up to a complete CRUD flow.** The generator deliberately delivers 501 handlers; search and sort in the list are built
+  (#111, #113). **Work:** after the trial app, design an extension for simple owner-scoped resources: migration and RLS tests, strict
+  contracts, permissions, list/detail/create/edit/delete, query hooks, forms and ConfirmDialog, with the shared list pattern
+  and the cursor contract. Document which relations and special mutations need manual work; keep spec-first, dry run, refusal to
+  overwrite and rollback on failed generation. **Dependencies:** ST-09, list pattern, ADR 0047, retention from ST-05.
+  **Done when:** a generated fixture resource works through all layers against the real stack; isolation, forbidden roles, validation, pagination
+  and destructive actions tested; generation passes gates and build; dry run shows all write targets, including the route tree; a failure leaves no
+  half-generated resource behind.
+  back when: ST-09 is done
+- [ ] **Takeover plan: follow-up on the measurement of ST-09.** From [the takeover plan](reviews/2026-11-18-overnameplan-agentic.md) §6 (after the
+  table): detection of weakened tests (first in shadow mode), a silent test reporter, a local friction report from the transcripts
+  and possibly read roles without Bash (ADR 0087). The figures of ST-09 decide which of the four become an item of their own.
+  An eval harness with paid runs belongs there too, as a successor to the behaviour baseline in the session (ADR 0107 point 8,
+  spec `gedragsbaseline`); that needs its own ADR.
+  back when: ST-09 is done
+- [ ] **Rebuild: reduce local safeguards where a hard equivalent exists** ([rebuild](reviews/2026-11-06-herbouw.md) §5, steps 2–4).
+  Step 1 (a GitHub App of its own) lapses through ADR 0093 and the effect test through ADR 0091. With that the precondition of the
+  reduction lapses too: the agent works permanently under the owner account and the role gate stays (ADR 0093 point 6), so role gate rules without a hard
+  equivalent (merging or reviewing as owner, deleting tests) stay local. Open: an ADR that reduces only the local controls from
+  §4.1 that do have a hard equivalent, per control that equivalent and a fixture that catches the circumvention, and the controls
+  removed one by one (owner merge per gate path). Shrinking the rulebook and instructions (§4.2) runs via "Follow-up compact
+  knowledge base" and "Shrinking of binding documents" above; here only reducing the ADR set remains. Order chosen by the
+  main session on the owner's mandate ("doe wat goed is"): after ST-09, because that provides the measurement basis (`pnpm meting`, refusals per
+  task); the review advised doing it before, so that ST-09 measures the template and not the safeguards, but that advice relied on step 1.
+  back when: ST-09 is done
+- [ ] **ST-07 (P1) — screen patterns and design system, rest.** List pattern (#92, #114) and toasts (#129) are built. **Work:** record reusable
+  recipes for list/detail/form, empty/loading/error/forbidden, confirming and success/error feedback; inventory missing
+  component variants from the trial app (candidates from `docs/reviews/2026-10-14-ui-expansion-review.md`, "Andere gaten": progress and
+  skeleton next to `AsyncView`, tooltip only as a supplement and file input); keep document title and focus behaviour on new AppShell mounts. **Dependencies:** ConfirmDialog;
+  concrete needs from ST-09. **Done when:** patterns in catalogue and examples; keyboard, focus and aria-live tested in substance; axe at 375
+  and 1280 px without exceptions; no double mutation in busy state; ConfirmDialog documents retries after errors; app variants need no
+  core change.
+  back when: ST-09 has recorded missing patterns
+- [ ] **ST-08 (P1) — monitoring and error diagnosis** (phase 2: client errors to a table of its own with allowlist fields, no PII, 5 min dedupe and
+  build SHA, framework §6). **Work:** connect server errors, client errors, build SHA and request ID; define signals for readiness outage,
+  error rate, job backlog and failed delivery, with per signal a threshold, a responsible person and a recovery action in the app runbook after an
+  owner decision. Core provides contracts and extension points; the app chooses monitor and alerting at release. **Dependencies:** ST-03 and
+  ST-05 for job status and retention, ST-12 for build identity; spec for client errors. **Done when:** a forced error is traceable without
+  PII, tokens, body or query; dedupe and cleanup tested; an alert and recovery have been proven in staging. No telemetry provider mandatory in core.
+  **Rulebook requirements** (R-DOC-10: until the build they are here; the build PR puts them back in the rulebook): error tracking by default in a table of its own via `reportClientError()`, external service optional (was in R-PROV-01). The client error route becomes a data route without login (next to the machine route of ST-15): maximum size per report, limit per IP per minute, no unnecessary free text; the build PR puts it back as an exception in R-EXC-02 (was in R-EXC-02). `assert()` reports to error tracking in production (was in R-CODE-04).
+  back when: the first app goes to staging
+- [ ] **ST-11 (P2) — notifications (optional).** Registration contract for message kinds, recipients and authorization,
+  preferences and channels, reusing mail layout and outbox; in-app inbox and push need their own specs. The storage part is under Now
+  (ST-11 storage). **Dependencies:** concrete app decision; ST-03, ST-05.
+  **Done when:** receive rights and preferences tested; repeated jobs cause no duplicate inbox lines. Without activation it adds
+  no service or runtime obligation.
+  back when: a concrete app needs notifications
+- [ ] **ST-12 (P2) — template versions and upgrade check** (phase 1, part 6 template version; ADR 0040). Now: `docs/template-changelog.md` with "Bij een update" notes, `TEMPLATE_VERSION` and the version in `GET /api/health` (spec release-versie) and
+  `scripts/kit/app-init.mjs` that records the template SHA; the version scheme is semver `0.x` and an update follows a release tag `template-v<x.y.z>`, with the advisory `pnpm template:status` (spec `template-release`, ADR 0094). **Work:** distinguish release version, included
+  template commit and app build SHA; record provenance at app-init and update; upgrade notes for breaking changes, migrations, settings and
+  manual steps; an advisory check on the core/app boundary and missing steps that changes nothing automatically and does not replace the merge procedure.
+  **Dependencies:** ST-09; owner decision on the version scheme. **Done when:** app-init records the right provenance;
+  an update changes it verifiably; a fixture detects a missing upgrade precondition; build metadata matches the built
+  commit; an app can review a template update without copying core code.
+  back when: the first template update (ST-09) is done
+- [ ] **ST-13 (P2) — SaaS and PWA packages (optional).** Document activation boundaries and a separate ADR or spec per package. SaaS: workspace or
+  tenant, membership and roles; subscription or payment only on concrete need. PWA: manifest, installation, safe update flow and only
+  agreed offline behaviour; push separate from installation. Choose no billing, push or hosting provider. **Done when:** the package can be left out
+  and adds no tables, dependencies or external service without activation; SaaS tests prove tenant isolation across API and database;
+  PWA tests prove updates and logout without a lingering private cache.
+  back when: the owner chooses a concrete app and package
+- [ ] **Email connector and email templates.** Now every mail has its own file on the base template (`src/core/api/mail/layout.ts`) and
+  core sends only via SMTP (`src/core/api/mail/smtp.ts`). **Work:** a provider-neutral port for outgoing mail with SMTP as default
+  and an adapter for an HTTP mail service per app ADR (deliverability, bounces); a registration of mail kinds (subject, variables,
+  Dutch text) on the base template, with a preview in Mailpit and a snapshot test per mail kind. **Dependencies:** ST-03
+  (sending only via the outbox, ADR 0050); the general plan for external integrations (outgoing client with rail, machine route and inbox
+  for bounce and complaint reports, app-wide key in env): the adapter builds no HTTP or secrets path of its own; provider ADR and dependency approval
+  (R-PROV-01, R-SEC-06). Mail kinds with a login link touch auth (R-AUTH-05, R-AUTH-06) and go via a decision PR.
+  back when: ST-03 is built and the integration plan is decided, or an app needs more than the basic mails
+- [ ] **SSO module.** Logging in via an external identity provider (OIDC first, SAML only on a trigger), to be enabled per organisation;
+  linking to an existing account only on a verified email address; role, MFA and session rules stay the same (R-AUTH-02, R-AUTH-03,
+  R-AUTH-08); revoking at the provider closes access. **Dependencies:** critical path, first a decision PR with ADR: R-AUTH-01 now
+  only allows the plugins two-factor and magic link and ADR 0041 rejected an external OIDC provider as default; tenant model from ST-13 if SSO goes per
+  organisation; the provider's client secret in env via the integration plan, not in the database; dependency approval (R-SEC-06); integration tests against a
+  local provider (R-TEST-01). If an app builds it earlier, it goes to the template as a `leerpunt` and is rebuilt here in general form
   (R-WORK-13).
-  terug als: een concrete app zakelijke klanten met een eigen identiteitsprovider heeft
-- [ ] **Feature flags, onderhoudsmodus en waarschuwing bij niet-opgeslagen formulieren.** Niet in de basis (besluit eigenaar 2026-10-10).
-  terug als: een app het nodig heeft
-- [ ] **sonarjs, better-tailwindcss en squawk** (stuk 4): de eerste twee vragen een nieuwe dependency, squawk een nieuwe tool (voor `gate:slow`).
-  terug als: een fout die deze tool had gevangen doorglipt, of de proef-app toont dat ze nodig zijn
-- [ ] **Uitbreidingen op aanleiding** (voorheen R-FASE-02; R-FASE-01), elk met zijn aanleiding:
-  - bestanden (signed URL's) of realtime, met eigen ADR; terug als: de app ze nodig heeft
-  - screenshot-regressie en axe in CI; terug als: een visuele of toegankelijkheidsfout doorglipt
-  - jscpd, knip, ast-grep; terug als: review herhaaldelijk kopieën, dode code of een fout patroon vindt
-  - mutation testing; terug als: er kritieke reken- of geldlogica is
-  - Renovate automatisch mergen en OpenTelemetry; terug als: de basis stabiel draait
-  - devcontainer of agent-sandbox in Docker; terug als: iemand meewerkt of agents zonder toestemmingsprompts draaien
-  aanleiding: `docs/framework.md` §12 (R-PHASE-01; één plek per norm, R-DOC-06)
-- [ ] **ADR 0030 PR 2: algemene agent-merge**. Voor niet-kritiek werk vervangen door ADR 0069
-  (`docs/template/specs/agent-samenvoegen.md`); dit item gaat alleen nog over agent-merge van kritiek werk. Zie `.claude/skills/opleveren/SKILL.md`
-  en `docs/operations/agent-doorloop.md`.
-  terug als: er ≥ 10 feature-PR's zijn zonder gevolgfout, de AC→test-check en het risico-overzicht actief zijn en ST-01 is besloten
-- [ ] **ST-09 (P1) — proef-app met template-update** (fase 1, stuk 6). Doel: bewijzen dat de template als basis voor een app werkt, vóór verdere uitbreiding.
-  **Uitvoeringsopdracht:** begin met [de agentstartinstructie](../START-NIEUWE-APP.md) en vervolg met het generieke [ST-09-protocol](operations/st-09-praktijkproef.md). Appkeuze, scope, appdata en resultaten horen in de aparte app-repo, niet in deze template.
-  **Werk:** kies met de eigenaar één kleine echte app met een owner-scoped resource en een adminactie. Start via `docs/nieuwe-app.md`, bouw een
-  complete verticale flow en registreer elke handmatige stap, onduidelijke instructie, ontbrekende component en core-aanpassing; houd het
-  app-domein buiten deze template. Neem daarna één echte template-update over (de merge van een `template-v<x.y.z>`-tag) via een PR (ADR 0040, ADR 0094).
-  Wat terugkomt wordt een regel of script in de template; elk leerpunt gaat als `leerpunt`-issue naar de template ([leerlus](template/specs/leerlus.md), ADR 0059).
-  **Gedaan:** de release is de eenheid van een update (tag `template-v<x.y.z>`, versieschema semver `0.x` besloten), met de adviserende
-  `pnpm template:status` en changelogfragmenten (spec `template-release`, ADR 0094; eerste release `0.2.0`).
-  **Afhankelijkheden:** bestaande runtime, auth en generator; de eigenaar levert de lokale stack en de appkeuze.
-  **Klaar als:** een nieuwe gebruiker en admin doorlopen de flow tegen de echte stack; verboden toegang is getest; de update behoudt app-code
-  en instellingen, met conflicten alleen in vooraf als verwacht vastgelegde bestanden; rapport met exacte checks, handwerk en verbeter-PR's
-  terug naar de template. Een demo in deze repo alleen telt niet.
-  Voorbereid: de securitysuite die met de proef-app mee gaat lopen (spec `security-suite`, `gebouwd`; bewijs `test/rails/security-suite-echt.test.ts`).
-  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (P1, besluit 1)
-  aanleiding: #321 (reproduceerbare nulmeting van leerpunten in het ST-09-protocol)
-  aanleiding: #319 (playbooklijst van verplichte checks gelijk aan de rulesetpayload)
-  aanleiding: #338 (controle vóór branchwissels die beschermde sandboxpaden kunnen raken)
-  aanleiding: #329 (diagnose van pnpm-startproblemen en blokkerende werkmapbestanden; dependencycontrole vóór run/exec)
-  aanleiding: #327 (padparameters, voor-stappen en gecombineerde foutgevallen expliciet in specs en spec-review)
-  aanleiding: #320 (meetdefinities voor permissievragen, modi en voorlopige weigeringstellingen)
-  aanleiding: #534 ("opgepakt" in het eindrapport is gesloten met sluitbewijs of als achterhaald, ADR 0078 punt 6)
-  terug als: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
-- [ ] **ST-14 (P1) — documentatie en bouwresten opruimen** (opdracht stap 5). Doel: een repo waarmee mensen en agents apps bouwen zonder het
-  bouwproces van het framework te reconstrueren; helder Nederlands over de huidige werking; bouwen met agents blijft het uitgangspunt.
-  **Gedaan:** README, changelog, leeswijzer en de eerste inventaris (docs en roadmap, `docs/reviews/2026-10-15-principes-inventaris.md`).
-  **Open:** categorie C van die inventaris (D-3 t/m D-16: framework regel 4, §10 Meten, AGENTS.md-status, DoD, `.claude/rules/web.md`,
-  agent-doorloop, CHANGELOG, README), plus codecommentaar, gebruikers- en mailteksten, scripts, agentinstructies en GitHub-templates.
-  Elke wijziging op een beschermd pad vraagt een eigen eigenaarakkoord. GitHub: vul een korte beschrijving en topics in en controleer de
-  template-instelling; voorstel: "Template om webapps met code-agents te bouwen. React, Hono en Postgres, met agentinstructies,
-  UI-componenten en ontwikkelcontroles." (de controle vond geen beschrijving of topics en een uitgeschakelde template-instelling).
-  **Behoud:** verwijder niets dat agents helpt (instructies, skills, hooks, voorbeelden, specs, ontwerpcontext, valkuilen, herstelstappen,
-  overdracht, bewijs); bij twijfel blijft het staan. Een bouwverslag verdwijnt pas als geen mens of agent hem nodig heeft; verplaats unieke
-  informatie eerst naar een vindbare plek en controleer de verwijzingen. Git of een oude PR vervangt geen agentinformatie. Verwijder geen
-  tests, fixtures, migraties, gates, veiligheidsregels of goedkeuringshistorie en herschrijf geen Git-geschiedenis; ADR's verlopen
-  (`vervallen`, `vervangen door NNNN`) maar verdwijnen niet; een spec mag alleen weg met apart eigenaarakkoord.
-  **Redactie:** weg met gesprekstaal, zelfbeoordelingen, opgeblazen formuleringen, lege herhaling en verouderde statusclaims; behoud herhaling
-  die afzonderlijk geladen agentcontext nodig heeft. Besliste open vragen worden besluiten (datum, herkomst, alternatieven); open werk is
-  een roadmaptaak, keuzes zijn ADR's, appwijzigingen staan in de changelog. Menselijke leesroute: README, leeswijzer, gebruik of ontwikkeling.
-  **Klaar als:** elk bestand in de inventaris heeft een onderbouwde bestemming; verwijzingen zijn aangepast en een zoekronde vindt geen
-  verwijzing naar verwijderde bestanden; docs kloppen met code en commando's; `pnpm ratchet` en toepasselijke gates groen; `app:init` werkt;
-  de agentprocedure voor een nieuwe app en een feature is nog bereikbaar vanuit de startpunten. De eigenaar leest de instappagina's en een
-  steekproef; een woordfilter bewijst geen goede redactie. Ook: overbodige bouwresten zijn verwijderd; de inventaris toont waar alle bruikbare
-  agentinformatie behouden is; een menselijke lezer kan de app starten en de bouwafspraken vinden zonder reviewlogs te lezen.
-  **Vangrails:** leg per verwijdervoorstel vast waarom geen instructie, ontwerpcontext of leerpunt verloren gaat; bewijs voor een open taak blijft
-  bereikbaar totdat die taak is afgerond; raakt opruimen tests, fixtures, migraties, gates, veiligheidsregels of goedkeuringshistorie, leg de
-  wijziging dan apart aan de eigenaar voor. **Afhankelijkheden:** eigenaarreview van de opruiminventaris; geldende besluiten en bewijscriteria;
-  `app:init` dat README en changelog gebruikt.
-  **Opruimronde 2026-11-09 (gedaan):** vervallen agent-merge-specs naar `archief/` (#640); README-sectie Cloud ingekort, login-wachtwoorddoc
-  in `docs/ui-input-utilities.md` opgenomen en een dode verwijzing in `money.ts` weg (#641); `eigen-account-deel2.test.ts` in
-  `eigen-account.test.ts` samengevoegd met gelijke testnamen (#643). Onderzocht en bewust gelaten: het kopje "Besloten, nog niet gebouwd"
-  (R-DOC-02 schrijft het voor), de git-testkits (geen kopieën van één helper), de "GEWIJZIGD"-markeringen (sporen van testwijzigingen met reden).
-  **Open uit die ronde, voor netheid en vóór de eerste productierelease (eigenaar, 2026-11-09; ook als netheidspunt zonder meetbare winst):** (1) CHANGELOG netjes indelen: nu één `[Unreleased]` van ca. 88 KB; hou
-  alles wat een app bij een update moet doen of waar een conflict kan ontstaan, snij eerst een gedateerde release of bouw de
-  changelogfragmenten (ontwerp en eigenaarkeuzes 2026-10-23) en lees daarna per sectie na (gedaan in de bouw-PR van spec
-  `template-release`: `[Unreleased]` geknipt als release `0.2.0` en de fragmenten gebouwd; het nalezen per sectie blijft open); (2) `docs/operations/agent-doorloop.md` (~60 KB) herindelen:
-  negen testbestanden, de skills `opleveren` en `spec` en `meting.mjs` pinnen tekst of kopjes, dus alleen met eigenaarakkoord per test
-  (R-TEST-02); idem `docs/nieuwe-app.md` (980 regels) en `START-NIEUWE-APP.md`, met bewijs dat de start van een nieuwe app blijft werken; (3) `docs/reviews/` (12 bestanden) een
-  bestemming per ST-14-inventaris; (4) dubbele blokken in `.github/workflows` (mise-versie op 11 plekken, bubblewrap op 2, het SHA-controleblok in `guard.yml` drie keer;
-  de mise-blokken verschillen in `install_args`, `if` en `working_directory`, dus de composite action krijgt parameters) via een composite action,
-  met verplichte checknamen ongewijzigd; elke wijziging in `.github/workflows` gaat apart aan de eigenaar (gate-pad) en `guard.yml` alleen via
-  besluit-PR; (5) lange regels in `docs/framework.md` en `docs/dod.md` inkorten binnen de grens van de R-DOC-07-krimpcheck; (6) leerpunten uit de ronde, zie #642; (7) verouderde verwijzingen, elk met eigenaarakkoord: (a) testcommentaar dat naar
-  `docs/specs/taakmandaat-vervolg.md` wijst (nu taakmandaat-vervolg (verwijderd met het archief); R-TEST-02): `test/hooks/follow-up-kit.ts:7`,
-  `test/rails/check-roadmap-bewijsvorm.test.ts:6`, `test/rails/check-roadmap.test.ts:443` en
-  `test/scripts/runner-host-files.test.ts:7` (de vastgelegde fixture `test/rails/fixtures/padtabel/decisions-30cc352.json` blijft ongewijzigd);
-  (b) zes overbodige `.gitkeep`-bestanden in mappen met andere getrackte bestanden, alle in beschermde paden (`.claude/agents`, `.claude/hooks`,
-  `.claude/skills`, `.github/workflows`, `scripts`, `src/core/web/ui`); de plaatshouders in `.github/settings`, `deploy`, `designs` en
-  `src/api/domain` blijven.
-  aanleiding: `docs/reviews/2026-10-15-principes-inventaris.md` (categorie C, besluit 1)
-  terug als: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+  back when: a concrete app has business customers with their own identity provider
+- [ ] **Feature flags, maintenance mode and a warning on unsaved forms.** Not in the base (owner decision 2026-10-10).
+  back when: an app needs it
+- [ ] **sonarjs, better-tailwindcss and squawk** (phase 1, part 4): the first two need a new dependency, squawk a new tool (for `gate:slow`).
+  back when: a bug that this tool would have caught slips through, or the trial app shows that they are needed
+- [ ] **Extensions on a trigger** (formerly R-PHASE-02; R-PHASE-01), each with its own trigger:
+  - files (signed URLs) or realtime, with its own ADR;
+    back when: the app needs them
+  - screenshot regression and axe in CI;
+    back when: a visual or accessibility bug slips through
+  - jscpd, knip, ast-grep;
+    back when: review repeatedly finds copies, dead code or a wrong pattern
+  - mutation testing;
+    back when: there is critical calculation or money logic
+  - automatic merging by Renovate and OpenTelemetry;
+    back when: the base runs stably
+  - devcontainer or agent sandbox in Docker;
+    back when: someone collaborates or agents run without permission prompts
+  trigger: `docs/framework.md` §12 (R-PHASE-01; one place per norm, R-DOC-06)
+- [ ] **ADR 0030 PR 2: general agent merge**. For non-critical work superseded by ADR 0069
+  (`docs/template/specs/agent-samenvoegen.md`); this item now only covers agent merge of critical work. See `.claude/skills/opleveren/SKILL.md`
+  and `docs/operations/agent-doorloop.md`.
+  back when: there are ≥ 10 feature PRs without a follow-up error, the AC→test check and the risk overview are active and ST-01 is decided
+- [ ] **ST-09 (P1) — trial app with template update** (phase 1, part 6). Goal: prove that the template works as a base for an app, before further extension.
+  **Assignment:** start with [the agent start instruction](../START-NIEUWE-APP.md) and continue with the generic [ST-09 protocol](operations/st-09-praktijkproef.md). App choice, scope, app data and results belong in the separate app repo, not in this template.
+  **Work:** choose with the owner one small real app with an owner-scoped resource and an admin action. Start via `docs/nieuwe-app.md`, build a
+  complete vertical flow and record every manual step, unclear instruction, missing component and core change; keep the
+  app domain out of this template. Then take over one real template update (the merge of a `template-v<x.y.z>` tag) via a PR (ADR 0040, ADR 0094).
+  What comes back becomes a rule or script in the template; every lesson goes to the template as a `leerpunt` issue ([leerlus](template/specs/leerlus.md), ADR 0059).
+  **Done:** the release is the unit of an update (tag `template-v<x.y.z>`, version scheme semver `0.x` decided), with the advisory
+  `pnpm template:status` and changelog fragments (spec `template-release`, ADR 0094; first release `0.2.0`).
+  **Dependencies:** existing runtime, auth and generator; the owner provides the local stack and the app choice.
+  **Done when:** a new user and admin go through the flow against the real stack; forbidden access is tested; the update keeps app code
+  and settings, with conflicts only in files recorded in advance as expected; a report with exact checks, manual work and improvement PRs
+  back to the template. A demo in this repo alone does not count.
+  Prepared: the security suite that will run along with the trial app (spec `security-suite`, `gebouwd`; evidence `test/rails/security-suite-echt.test.ts`).
+  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (P1, decision 1)
+  trigger: #321 (reproducible initial measurement of lessons in the ST-09 protocol)
+  trigger: #319 (playbook list of required checks equal to the ruleset payload)
+  trigger: #338 (check before branch switches that can touch protected sandbox paths)
+  trigger: #329 (diagnosis of pnpm start problems and blocking worktree files; dependency check before run/exec)
+  trigger: #327 (path parameters, pre-steps and combined error cases explicit in specs and spec review)
+  trigger: #320 (measurement definitions for permission requests, modes and provisional refusal counts)
+  trigger: #534 ("opgepakt" in the final report is closed with closing evidence or as obsolete, ADR 0078 point 6)
+  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
+- [ ] **ST-14 (P1) — clean up documentation and build remnants** (assignment step 5). Goal: a repo with which people and agents build apps without
+  reconstructing the framework's build process; clear Dutch about how things work now; building with agents stays the starting point.
+  **Done:** README, changelog, reading guide and the first inventory (docs and roadmap, `docs/reviews/2026-10-15-principes-inventaris.md`).
+  **Open:** category C of that inventory (D-3 to D-16: framework line 4, §10 Meten, AGENTS.md status, DoD, `.claude/rules/web.md`,
+  agent-doorloop, CHANGELOG, README), plus code comments, user and mail texts, scripts, agent instructions and GitHub templates.
+  Every change on a protected path needs its own owner approval. GitHub: fill in a short description and topics and check the
+  template setting; proposal: "Template om webapps met code-agents te bouwen. React, Hono en Postgres, met agentinstructies,
+  UI-componenten en ontwikkelcontroles." (the check found no description or topics and a disabled template setting).
+  **Keep:** remove nothing that helps agents (instructions, skills, hooks, examples, specs, design context, pitfalls, recovery steps,
+  hand-off, evidence); when in doubt it stays. A build report only disappears when no human or agent needs it; move unique
+  information to a findable place first and check the references. Git or an old PR does not replace agent information. Do not delete
+  tests, fixtures, migrations, gates, safety rules or approval history and do not rewrite Git history; ADRs expire
+  (`vervallen`, `vervangen door NNNN`) but do not disappear; a spec may only go with separate owner approval.
+  **Editing:** away with conversational language, self-assessments, inflated phrasing, empty repetition and outdated status claims; keep repetition
+  that separately loaded agent context needs. Decided open questions become decisions (date, origin, alternatives); open work is
+  a roadmap task, choices are ADRs, app changes are in the changelog. Human reading route: README, reading guide, usage or development.
+  **Done when:** every file in the inventory has a reasoned destination; references are updated and a search finds no
+  reference to deleted files; docs match code and commands; `pnpm ratchet` and applicable gates green; `app:init` works;
+  the agent procedure for a new app and a feature is still reachable from the entry points. The owner reads the entry pages and a
+  sample; a word filter does not prove good editing. Also: superfluous build remnants are removed; the inventory shows where all useful
+  agent information is kept; a human reader can start the app and find the build rules without reading review logs.
+  **Guardrails:** record per removal proposal why no instruction, design context or lesson is lost; evidence for an open task stays
+  reachable until that task is finished; if cleanup touches tests, fixtures, migrations, gates, safety rules or approval history, present the
+  change separately to the owner. **Dependencies:** owner review of the cleanup inventory; valid decisions and evidence criteria;
+  `app:init` that uses README and changelog.
+  **Cleanup round 2026-11-09 (done):** withdrawn agent-merge specs to `archief/` (#640); README section Cloud shortened, login password doc
+  included in `docs/ui-input-utilities.md` and a dead reference in `money.ts` removed (#641); `eigen-account-deel2.test.ts` merged into
+  `eigen-account.test.ts` with the same test names (#643). Investigated and deliberately left: the heading "Decided, not yet built"
+  (R-DOC-02 prescribes it), the git test kits (no copies of one helper), the "GEWIJZIGD" markers (traces of test changes with a reason).
+  **Open from that round, for tidiness and before the first production release (owner, 2026-11-09; also as a tidiness point without measurable gain):** (1) organise the CHANGELOG properly: now one `[Unreleased]` of about 88 KB; keep
+  everything an app must do on an update or where a conflict can arise, first cut a dated release or build the
+  changelog fragments (design and owner choices 2026-10-23) and then reread per section (done in the build PR of spec
+  `template-release`: `[Unreleased]` cut as release `0.2.0` and the fragments built; rereading per section stays open); (2) reorganise `docs/operations/agent-doorloop.md` (~60 KB):
+  nine test files, the skills `opleveren` and `spec` and `meting.mjs` pin text or headings, so only with owner approval per test
+  (R-TEST-02); likewise `docs/nieuwe-app.md` (980 lines) and `START-NIEUWE-APP.md`, with evidence that starting a new app keeps working; (3) `docs/reviews/` (12 files) a
+  destination per ST-14 inventory; (4) duplicate blocks in `.github/workflows` (mise version in 11 places, bubblewrap in 2, the SHA check block in `guard.yml` three times;
+  the mise blocks differ in `install_args`, `if` and `working_directory`, so the composite action gets parameters) via a composite action,
+  with required check names unchanged; every change in `.github/workflows` goes to the owner separately (gate path) and `guard.yml` only via a
+  decision PR; (5) shorten long lines in `docs/framework.md` and `docs/dod.md` within the limit of the R-DOC-07 shrink check; (6) lessons from the round, see #642; (7) outdated references, each with owner approval: (a) test comments that point to
+  `docs/specs/taakmandaat-vervolg.md` (now taakmandaat-vervolg (deleted with the archive); R-TEST-02): `test/hooks/follow-up-kit.ts:7`,
+  `test/rails/check-roadmap-bewijsvorm.test.ts:6`, `test/rails/check-roadmap.test.ts:443` and
+  `test/scripts/runner-host-files.test.ts:7` (the recorded fixture `test/rails/fixtures/padtabel/decisions-30cc352.json` stays unchanged);
+  (b) six superfluous `.gitkeep` files in folders with other tracked files, all in protected paths (`.claude/agents`, `.claude/hooks`,
+  `.claude/skills`, `.github/workflows`, `scripts`, `src/core/web/ui`); the empty-folder markers in `.github/settings`, `deploy`, `designs` and
+  `src/api/domain` stay.
+  trigger: `docs/reviews/2026-10-15-principes-inventaris.md` (category C, decision 1)
+  back when: the English conversion is done (ADR 0116, phase 9 of `docs/english-conversion.md`)
 
-## Besluiten
+## Decisions
 
-Een ADR met status `voorgesteld` is geen besluit; afvinken gebeurt pas als de eigenaar hem accepteert.
-Geldende ADR-besluiten staan in `node scripts/kit/feiten.mjs adr`; afgevinkte besluititems, ook eigenaarbesluiten zonder ADR, staan in [het archief](roadmap-archief.md).
+An ADR with status `voorgesteld` is not a decision; it is ticked off only when the owner accepts it.
+Valid ADR decisions are in `node scripts/kit/feiten.mjs adr`; ticked decision items, including owner decisions without an ADR, are in [the archive](roadmap-archief.md).
 
-- [ ] ST-01 (GitHub-bescherming) besluiten: voorwaarde voor ADR 0030 PR 2; zie Volgende.
+- [ ] ST-01 (GitHub protection) decisions: precondition for ADR 0030 PR 2; see Next.
 
-## Gebouwd
+## Built
 
-Afgevinkte items per fase en stuk, met hun bewijs en de **Klaar als**-criteria: [roadmap-archief.md](roadmap-archief.md).
-Nog open uit een stuk dat verder gebouwd is (3c en 3e):
+Ticked items per phase and part, with their evidence and the **Done when** criteria: [roadmap-archief.md](roadmap-archief.md).
+Still open from a part that has been built further (3c and 3e):
 
-- [x] UI-kit: tabel, tabs, galerij en filterbalk (#156, spec `docs/template/specs/ui-data-display.md`); in `check:catalogus` en op `/design-system`.
-      De carousel is op 2026-10-15 uit de spec gehaald; AC-7 vervalt door ADR 0114. Bewijs `e2e/ui-data-display.spec.ts`,
+- [x] UI kit: table, tabs, gallery and filter bar (#156, spec `docs/template/specs/ui-data-display.md`); in `check:catalogus` and on `/design-system`.
+      The carousel was taken out of the spec on 2026-10-15; AC-7 is withdrawn by ADR 0114. Evidence `e2e/ui-data-display.spec.ts`,
       `src/core/web/ui/data-table.test.tsx`, `src/core/web/ui/tabs.test.tsx`, `src/core/web/ui/gallery.test.tsx`,
-      `src/core/web/ui/list-toolbar-filters.test.tsx` en `src/web/ui/data-display-barrel.test.tsx`
-- [x] Laatste geslaagde login en afzonderlijke deactivatie met herstel, naast blokkeren
-      (spec `accountstatus-en-laatste-login`, ADR 0052); bewijs `test/api/account-lifecycle.int.test.ts`,
-      `test/auth/login-tracking.int.test.ts` en `e2e/account-lifecycle.spec.ts`
+      `src/core/web/ui/list-toolbar-filters.test.tsx` and `src/web/ui/data-display-barrel.test.tsx`
+- [x] Last successful login and separate deactivation with recovery, next to blocking
+      (spec `accountstatus-en-laatste-login`, ADR 0052); evidence `test/api/account-lifecycle.int.test.ts`,
+      `test/auth/login-tracking.int.test.ts` and `e2e/account-lifecycle.spec.ts`

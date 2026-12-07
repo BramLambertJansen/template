@@ -269,7 +269,7 @@ Enforced by: check-docs for the layers under `src/` from R-ARCH-10, in the templ
 
 ## 12. Phasing
 
-- **R-PHASE-01** Phase 0 and 1 in the template; phase 2 (first features) and phase 3 (first release, provider choice per ADR) per app; what slips through in an app first becomes a template check; extensions only on a trigger, with the list in `docs/roadmap.md` §Geparkeerd (fw)
+- **R-PHASE-01** Phase 0 and 1 in the template; phase 2 (first features) and phase 3 (first release, provider choice per ADR) per app; what slips through in an app first becomes a template check; extensions only on a trigger, with the list in `docs/roadmap.md` §Parked (fw)
 
 ## 13. Safeguards: how they work and known gaps
 
