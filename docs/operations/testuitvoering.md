@@ -1,90 +1,90 @@
-# Begrensde testparallelisatie
+# Bounded test parallelisation
 
-`vitest.config.ts:18` begrenst het aantal workers voor de hele run op het kleinste van vier en de beschikbare
-CPU-paralleliteit. Unitbestanden draaien parallel (`vitest.config.ts:31`); Vitest behoudt zijn bestaande isolatie.
-De databasegroep `int` houdt `fileParallelism: false` (`vitest.config.ts:50`): die tests delen een database.
-Selectie, asserties, retries en timeouts zijn niet aangepast.
+`vitest.config.ts:18` bounds the number of workers for the whole run to the smaller of four and the available
+CPU parallelism. Unit files run in parallel (`vitest.config.ts:31`); Vitest keeps its existing isolation.
+The database group `int` keeps `fileParallelism: false` (`vitest.config.ts:50`): those tests share a database.
+Selection, assertions, retries and timeouts have not been changed.
 
-De eerdere seriële unitgroep verwees in zijn commentaar naar database-isolatie, terwijl integratietests al in
-het aparte `int`-project staan en uit `unit` worden uitgesloten. Unitfixtures maken eigen tijdelijke mappen;
-de lintfixtures werken in het geheugen en de bundeltest schrijft geen bundel naar de projectmap.
+The earlier serial unit group referred in its comment to database isolation, while integration tests are already in
+the separate `int` project and are excluded from `unit`. Unit fixtures make their own temporary directories;
+the lint fixtures work in memory and the bundle test writes no bundle to the project directory.
 
-## In CI: de suite in delen
+## In CI: the suite in shards
 
-In CI draaien `gate:fast`, `check:new-resource` en `ui:check` in delen naast elkaar (ADR 0076, spec `ci-in-delen`).
-`pnpm gate:fast --deel checks` draait alles behalve `test:unit`; `--deel test-1` en `test-2` draaien elk de helft van
-`test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --deel <naam>` doet
-hetzelfde in een eigen kopie. `UI_DEEL=1/2` of `2/2` geeft `ui:check` de helft van de e2e-suite (`playwright.config.ts`,
-`shard`). Zonder deelkeuze draait alles, zoals lokaal en in de pre-push-hook. `test/rails/ci-in-delen.test.ts` bewijst dat de
-delen samen precies het geheel dekken, zonder overlap. Een rood deel speel je lokaal na met dezelfde `--deel` of `UI_DEEL`.
+In CI `gate:fast`, `check:new-resource` and `ui:check` run in shards side by side (ADR 0076, spec `ci-in-delen`).
+`pnpm gate:fast --deel checks` runs everything except `test:unit`; `--deel test-1` and `test-2` each run half of
+`test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --deel <naam>` does
+the same in its own copy. `UI_DEEL=1/2` or `2/2` gives `ui:check` half of the e2e suite (`playwright.config.ts`,
+`shard`). Without a shard choice everything runs, as locally and in the pre-push hook. `test/rails/ci-in-delen.test.ts` proves that the
+shards together cover exactly the whole, without overlap. You replay a red shard locally with the same `--deel` or `UI_DEEL`.
 
-## test:db: alle rode diensten in één ronde
+## test:db: all red services in one round
 
-`pnpm test:db` draait in de runner eerst pgTAP (`test-pgtap`) en daarna de integratietests (`runner`). Is een dienst rood,
-dan toont `scripts/runner.sh` zijn logs en draait de volgende toch; aan het eind volgt status 1 met `✗ rood: <diensten>`
-(`scripts/runner.sh:277`, leerpunt #1080). Dat kan omdat pgTAP elke test terugdraait. `gen`, `gen-volgorde` en `ui` blijven
-bij de eerste rode dienst stoppen. Binnen de diensten stopt niets vroeg: `pg_prove --failures` draait alle bestanden
-(`compose.yaml:198`) en het project `int` heeft geen `bail`. Alleen een SQL-fout binnen één pgTAP-bestand breekt de rest van
-dat bestand af; zet een query die kan crashen in `lives_ok()` of `throws_ok()`.
+`pnpm test:db` runs in the runner first pgTAP (`test-pgtap`) and then the integration tests (`runner`). If a service is red,
+`scripts/runner.sh` shows its logs and runs the next one anyway; at the end follows status 1 with `✗ rood: <diensten>`
+(`scripts/runner.sh:277`, lesson #1080). That is possible because pgTAP rolls back each test. `gen`, `gen-volgorde` and `ui` still
+stop at the first red service. Within the services nothing stops early: `pg_prove --failures` runs all files
+(`compose.yaml:198`) and the project `int` has no `bail`. Only an SQL error within one pgTAP file aborts the rest of
+that file; put a query that can crash in `lives_ok()` or `throws_ok()`.
 
 Integration tests hash passwords with the cheap `testPasswordHashing` (`src/core/api/auth/testing.ts`, passed in
 `test/auth/harness.ts`; spec `test-password-hashing`); the real Better Auth cost is covered by AC-1 in
 `test/auth/password-hashing.int.test.ts`.
 
-## Tijdelijke mappen per run
+## Temporary directories per run
 
-Elke Vitest-run krijgt één eigen hoofdmap `vitest-run-*` onder de tmpdir van de aanroeper (`vitest.config.ts:20`,
-`test/setup/tmp-root.ts`). De globalSetup zet `TMPDIR` daarop vóór de workers starten, dus `mkdtempSync(path.join(tmpdir(), …))`
-in een test of kindproces landt daaronder. Na de run verwijdert de teardown alleen die hoofdmap, ook als tests falen of een test
-zijn eigen map niet opruimt; de rest van `/tmp` blijft onaangeroerd (leerpunt #396). Ruim in een test toch zelf op wanneer
-de map binnen de run groot wordt of vaak terugkomt: de hoofdmap groeit tot het einde van de run (in watch-modus tot het
-afsluiten). Wordt Vitest hard gestopt (SIGKILL), dan blijft die ene `vitest-run-*`-map staan. Op native Windows leest
-`os.tmpdir()` `TEMP`/`TMP` in plaats van `TMPDIR`; daar werkt dit niet, maar dat platform valt buiten het ondersteunde pad (WSL2 wel).
+Each Vitest run gets one own root directory `vitest-run-*` under the caller's tmpdir (`vitest.config.ts:20`,
+`test/setup/tmp-root.ts`). The globalSetup sets `TMPDIR` to it before the workers start, so `mkdtempSync(path.join(tmpdir(), …))`
+in a test or child process lands under it. After the run the teardown removes only that root directory, also if tests fail or a test
+does not clean up its own directory; the rest of `/tmp` stays untouched (lesson #396). Still clean up yourself in a test when
+the directory grows large within the run or comes back often: the root directory grows until the end of the run (in watch mode until
+exit). If Vitest is stopped hard (SIGKILL), that one `vitest-run-*` directory stays. On native Windows
+`os.tmpdir()` reads `TEMP`/`TMP` instead of `TMPDIR`; this does not work there, but that platform is outside the supported path (WSL2 is inside it).
 
-## Tests naar vermogen: de kooi
+## Tests by capability: the cage
 
-Een test die de kooi (`scripts/kit/kooi.mjs`, ADR 0072) start, slaat over waar de kooi niet kan starten, en nergens anders
-(ADR 0088, spec `tests-naar-vermogen`). De globale setup van de projecten `unit` en `web` (`vitest.config.ts:38`, `:47`) draait
-de proef één keer per run (`test/setup/vermogen.ts:24`); `vermogen('kooi')` geeft `{ ontbreekt, melding }`
-(`test/setup/vermogen.ts:44`). Geen variabele schakelt overslaan: de proef meet de omgeving. Een kooi die start maar niet
-afschermt, is geen reden om over te slaan: die test faalt. Een project zonder deze setup laat `vermogen()` gooien.
+A test that starts the cage (`scripts/kit/kooi.mjs`, ADR 0072) skips where the cage cannot start, and nowhere else
+(ADR 0088, spec `tests-naar-vermogen`). The global setup of the projects `unit` and `web` (`vitest.config.ts:38`, `:47`) runs
+the probe once per run (`test/setup/vermogen.ts:24`); `vermogen('kooi')` gives `{ ontbreekt, melding }`
+(`test/setup/vermogen.ts:44`). No variable switches skipping on: the probe measures the environment. A cage that starts but does not
+shield is no reason to skip: that test fails. A project without this setup makes `vermogen()` throw.
 
-- **Melding lokaal:** precies één regel na de run, `⚠ overgeslagen: <n> tests, want de kooi kan hier niet starten (<reden>);
-  ze draaien in CI, waar overslaan rood is (ADR 0088)` (`test/setup/skip-reporter.ts:44`). `gate:fast` toont regels die met
-  `⚠ ` beginnen ook onder een groene gate (`scripts/kit/gate-fast.mjs:85`). Is `test:unit` rood, dan eindigt de uitvoer
-  met `Falende tests:` en één regel per falende test, hooguit 20 (`scripts/kit/gate-fast.mjs:142`, leerpunt #957). Bij een
-  rode gate staan de regel `✗ gate:fast rood: …` en dat blok ook bovenaan, zodat een afgekapte uitvoer (de pre-push in de
-  cloud) de oorzaak toch toont (`scripts/kit/gate-fast.mjs:134`, leerpunt #1000). Under a green gate, `gate:fast` also
+- **Message locally:** exactly one line after the run, `⚠ overgeslagen: <n> tests, want de kooi kan hier niet starten (<reden>);
+  ze draaien in CI, waar overslaan rood is (ADR 0088)` (`test/setup/skip-reporter.ts:44`). `gate:fast` shows lines that start with
+  `⚠ ` also under a green gate (`scripts/kit/gate-fast.mjs:85`). If `test:unit` is red, the output ends
+  with `Falende tests:` and one line per failing test, at most 20 (`scripts/kit/gate-fast.mjs:142`, lesson #957). With a
+  red gate the line `✗ gate:fast rood: …` and that block are also at the top, so that a truncated output (the pre-push in the
+  cloud) still shows the cause (`scripts/kit/gate-fast.mjs:134`, lesson #1000). Under a green gate, `gate:fast` also
   shows the shadow hits (`schaduw: <naam>: <treffer>`, ADR 0106) of the ratchet, next to the `⚠ ` lines (spec
   schaduwmodus, AC-21).
-- **Rood in CI** (`GITHUB_ACTIONS` of `CI` met een niet-lege waarde anders dan `false` of `0`, `test/setup/vermogen.ts:17`):
-  kan de kooi niet starten, dan faalt de setup en draait geen test (`test/setup/vermogen.ts:29`); elke overgeslagen of
-  todo-test in `unit` en `web` geeft `✗ overgeslagen in CI: <bestand> > <naam>; in CI slaat geen test over (ADR 0088)` en een
-  exitcode die niet 0 is (`test/setup/skip-reporter.ts:36`). Het project `int` telt niet mee.
-- **Nieuwe kooitest:** zet de voorwaarde zichtbaar in het testbestand zelf, met waarden alleen uit `vermogen('kooi')`:
-  `ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)` in de test of een `beforeEach`
-  (`test/scripts/runner-trusted-base.test.ts:176`), `test.skipIf(…)` bij `test.each` (`test/rails/ci-scan.test.ts:52`), of
-  dezelfde skip-regel in de lokale hulpfunctie die de kooi start.
+- **Red in CI** (`GITHUB_ACTIONS` or `CI` with a non-empty value other than `false` or `0`, `test/setup/vermogen.ts:17`):
+  if the cage cannot start, the setup fails and no test runs (`test/setup/vermogen.ts:29`); each skipped or
+  todo test in `unit` and `web` gives `✗ overgeslagen in CI: <bestand> > <naam>; in CI slaat geen test over (ADR 0088)` and an
+  exit code that is not 0 (`test/setup/skip-reporter.ts:36`). The project `int` does not count.
+- **New cage test:** put the condition visibly in the test file itself, with values only from `vermogen('kooi')`:
+  `ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)` in the test or a `beforeEach`
+  (`test/scripts/runner-trusted-base.test.ts:176`), `test.skipIf(…)` with `test.each` (`test/rails/ci-scan.test.ts:52`), or
+  the same skip line in the local helper function that starts the cage.
 
-Lokaal groen met de `⚠`-regel is dus geen bewijs voor de kooi- en rolhektests; dat is alleen CI (`pnpm pr:verify`).
-Meting in de Claude Code-sandbox: `docs/operations/sandbox-bewijs.md` (Beperkingen).
+Locally green with the `⚠` line is therefore no evidence for the cage and role gate tests; only CI is (`pnpm pr:verify`).
+Measured in the Claude Code sandbox: `docs/operations/sandbox-bewijs.md` (Limitations).
 
-## Lokale meting (21 oktober 2026)
+## Local metrics (21 October 2026)
 
-De gewone volledige `pnpm gate:fast` is vóór en na de configuratiewijziging uitgevoerd in dezelfde werkmap op
-main `542e300`, met dezelfde documentatie en toolchain. De machine heeft 16 beschikbare CPU's en 8 GB geheugen.
+The ordinary full `pnpm gate:fast` was run before and after the configuration change in the same worktree on
+main `542e300`, with the same documentation and toolchain. The machine has 16 available CPUs and 8 GB of memory.
 
-| Uitvoering                       | Totale duur | Vitest-duur | Uitslag                   |
-| -------------------------------- | ----------: | ----------: | ------------------------- |
-| Bestaande configuratie           |   229,769 s |    151,77 s | 3.269 geslaagd            |
-| Bestaand, herhaling (warme tools) |   288,651 s |    205,58 s | 3.259 geslaagd, 10 fouten |
-| Begrensd, unit parallel          |   163,048 s |     77,86 s | 3.269 geslaagd            |
+| Run                           | Total duration | Vitest duration | Result                  |
+| ----------------------------- | -------------: | --------------: | ----------------------- |
+| Existing configuration        |      229,769 s |        151,77 s | 3.269 passed            |
+| Existing, repeat (warm tools) |      288,651 s |        205,58 s | 3.259 passed, 10 errors |
+| Bounded, unit in parallel     |      163,048 s |         77,86 s | 3.269 passed            |
 
-De groene vergelijking bespaart 66,721 seconden (29,0%) voor de hele gate. De rode nulmeting had bestaande
-UI-time-outs en telt niet mee als snelheidswinst. Dit zijn losse metingen op één machine, geen garantie voor
-andere hardware of bewijs dat alle sporadische time-outs verholpen zijn. Alle 210 testbestanden blijven actief.
+The green comparison saves 66,721 seconds (29,0%) for the whole gate. The red baseline had existing
+UI timeouts and does not count as a speed gain. These are single measurements on one machine, no guarantee for
+other hardware or evidence that all sporadic timeouts are fixed. All 210 test files stay active.
 
-Een eerdere diagnostische proef met dezelfde 3.300 tests op bron `80a3e3b` was groen met twee én vier workers
-(Vitest 101,99 respectievelijk 60,47 seconden); beide hadden exact dezelfde testnamen en nul overgeslagen tests.
-De volledige gate hierboven gebruikt de gewone opdracht, zonder extra Vitest-opties of runneroverride.
-Database-, browser- en snapshotbewijs komt uit de bestaande CI; de PR vermeldt de werkelijk gecontroleerde SHA.
+An earlier diagnostic trial with the same 3.300 tests on source `80a3e3b` was green with two and with four workers
+(Vitest 101,99 and 60,47 seconds respectively); both had exactly the same test names and zero skipped tests.
+The full gate above uses the ordinary command, without extra Vitest options or a runner override.
+Database, browser and snapshot evidence comes from the existing CI; the PR states the actually verified SHA.

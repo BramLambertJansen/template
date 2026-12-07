@@ -1,147 +1,147 @@
-# ST-09 — Generiek protocol voor de praktijkproef
+# ST-09 — Generic protocol for the field trial
 
-Dit protocol hoort bij [ST-09](../roadmap.md). Het bevat geen gekozen app, domeinschema, seeddata of ingevulde
-testresultaten. De eigenaar kiest een kleine echte app; appnaam, beschrijving, scope, fixtures en resultaten horen
-alleen in de aparte app-repo. Een werkende setup is het eerste checkpoint, niet het bewijs dat ST-09 klaar is.
+This protocol belongs to [ST-09](../roadmap.md). It holds no chosen app, domain schema, seed data or filled-in
+test results. The owner chooses a small real app; app name, description, scope, fixtures and results belong
+only in the separate app repo. A working setup is the first checkpoint, not the evidence that ST-09 is done.
 
-## Voorbereiden
+## Preparing
 
-1. Begin met [de startinstructie](../../START-NIEUWE-APP.md) en het actuele [setup-playbook](../nieuwe-app.md).
-   Lees de app-instructies en de bestaande [werkstraat](../framework.md#8-workflow), [DoD](../dod.md),
-   [agentdoorloop](agent-doorloop.md), [ADR 0040](../template/adr/0040-template-app-en-grens-core-app.md) en
-   [ADR 0046](../template/adr/0046-werkstraat-en-beslisroute.md). Controleer feiten, code en open PR's; beschreven is niet bewezen.
-2. Vraag alleen ontbrekende appnaam en korte beschrijving. De gekozen app moet een kleine verticale flow met een
-   owner-scoped resource en een adminactie kunnen bewijzen. Bespreek concrete velden, rechten en gedrag pas bij de
-   featurespec in de app-repo; dit protocol is geen goedgekeurde app-featurespec of providerbesluit.
-3. Begin vóór de eerste setupstap een voortgangs- en interventielog in de setupmap. Leg bron-SHA, omgeving, starttijd,
-   meetdefinities en ontbrekende voorwaarden vast, zonder geheimen. Zet de blijvende rapportage na repo-creatie in de app.
-   Leg daarbij de nulmeting van leerpunten vast volgens de volgende sectie; wacht daarmee niet tot de template-update.
-4. Controleer template-instelling, GitHub-rechten, private branchbescherming en de beschikbaarheid van de lokale stack.
-   Een onhaalbare bescherming is een expliciete beperking waarover de eigenaar beslist, geen werkende garantie.
+1. Start with [the start instruction](../../START-NIEUWE-APP.md) and the current [setup playbook](../nieuwe-app.md).
+   Read the app instructions and the existing [workflow](../framework.md#8-workflow), [DoD](../dod.md),
+   [agent loop](agent-doorloop.md), [ADR 0040](../template/adr/0040-template-app-en-grens-core-app.md) and
+   [ADR 0046](../template/adr/0046-werkstraat-en-beslisroute.md). Check facts, code and open PRs; described is not proven.
+2. Ask only for a missing app name and short description. The chosen app must be able to prove a small vertical flow with an
+   owner-scoped resource and an admin action. Discuss concrete fields, permissions and behaviour only at the
+   feature spec in the app repo; this protocol is no approved app feature spec or provider decision.
+3. Before the first setup step, start a progress and intervention log in the setup directory. Record the source SHA, environment, start time,
+   metric definitions and missing prerequisites, without secrets. After the repo is created, put the lasting reporting in the app.
+   Record with it the baseline count of lessons according to the next section; do not wait for the template update.
+4. Check the template setting, GitHub permissions, private branch protection and the availability of the local stack.
+   A protection that cannot be achieved is an explicit limitation the owner decides on, not a working guarantee.
 
-## Nulmeting van leerpunten
+## Baseline count of lessons
 
-Bevries vóór de setup in het interventielog de template-repository, het peilmoment (ISO-tijdstip met tijdzone),
-de bestaande leerpunt-issues en hun hoogste issuenummer N (0 als er geen zijn). Haal daarvoor alle pagina's op,
-inclusief gesloten issues. Vervang `<template-repo>` door de repository uit de setup, in de vorm `owner/repo`:
+Before the setup, freeze in the intervention log the template repository, the reference moment (ISO time with time zone),
+the existing lesson issues and their highest issue number N (0 if there are none). Fetch all pages for it,
+including closed issues. Replace `<template-repo>` with the repository from the setup, in the form `owner/repo`:
 
 ```sh
 gh api --paginate 'repos/<template-repo>/issues?state=all&labels=leerpunt&per_page=100' \
   --jq '.[] | select(.pull_request == null) | {number, created_at, html_url, body}'
 ```
 
-Bewaar de uitvoer met het peilmoment als meetbewijs bij het log. Dat is een bevroren momentopname, geen tweede
-register voor issueafhandeling. Een mislukte of onvolledige opvraag bewijst geen nul. Bestaande leerpunten kunnen
-uit de bouw van de leerlus of een andere app komen; het totale aantal hoeft bij proefstart dus niet nul te zijn.
-De nulmeting 0 geldt voor **nieuwe proefbevindingen** na deze grens, niet voor alle ooit ingediende leerpunten.
+Keep the output with the reference moment as measurement evidence with the log. It is a frozen snapshot, not a second
+register for handling issues. A failed or incomplete query proves no zero. Existing lessons can
+come from building the learning loop or from another app; so the total does not have to be zero at the start of the trial.
+The baseline count 0 applies to **new trial findings** after this boundary, not to all lessons ever filed.
 
-Gebruik in alle checkpoints dezelfde N en hetzelfde peilmoment. Ontbreekt bij een al gestarte proef de momentopname,
-reconstrueer de grens alleen met gedateerd setup- en issuebewijs en vermeld die reconstructie. Lukt dat niet, noteer
-de nulmeting als onbekend; een latere telling wordt niet stilzwijgend de beginsituatie.
+Use the same N and the same reference moment in all checkpoints. If the snapshot is missing for a trial that has already started,
+reconstruct the boundary only with dated setup and issue evidence and state that reconstruction. If that fails, record
+the baseline count as unknown; a later count does not silently become the starting situation.
 
-## Bewijsmatrix
+## Evidence matrix
 
-Gebruik deze IDs in de app-spec, testmatrix en checkpointverslagen. Vul ze met werkelijke scenario's en uitslagen in
-de app-repo, niet met voorbeeldgegevens in de template. De bestaande eisen aan tests en onafhankelijke rollen blijven gelden.
+Use these IDs in the app spec, test matrix and checkpoint reports. Fill them with actual scenarios and results in
+the app repo, not with sample data in the template. The existing requirements for tests and independent roles still apply.
 
-| ID | Bewijsdoel | Controle |
+| ID | Evidence goal | Check |
 | --- | --- | --- |
-| ST09-01 | Nieuwe repo, bronhistorie, bescherming en gecontroleerde setup | Setup-log, template-SHA, doctor, database- en browser/logincontrole |
-| ST09-02 | Een gebruiker doorloopt de gekozen verticale flow | Echte-stack e2e en API-/integratietests volgens app-spec |
-| ST09-03 | Adminactie werkt alleen met vereiste rechten en MFA | Toegestane en verboden browser- en API-acties |
-| ST09-04 | Gegevens van een andere gebruiker blijven afgeschermd | Horizontale autorisatietests via directe API en pgTAP per RLS-policy |
-| ST09-05 | Ongeldige invoer en ontbrekende/verlopen authenticatie veranderen geen data | Negatieve integratietests met relevante foutcodes |
-| ST09-06 | App en templatechecks blijven groen | Exacte SHA, vereiste gates, build en werkelijke CI-uitvoer |
-| ST09-07 | Mobiel, desktop, toetsenbord en toegankelijkheid | Playwright/axe op 375 en 1280 px, handmatige focus-/toetsenbordcontrole en beperkingen |
-| ST09-08 | Frictie is vanaf setup zichtbaar | Doorlopend log van eigenaarstaken, fouten, herstel en gemeten tijd; generieke frictie als issue met label `leerpunt` |
-| ST09-09 | Een echte templateverbetering is teruggebracht en overgenomen | De keten leerpunt-issue → roadmap-item met dat issue als aanleiding → template-PR met merge-commit; vooraf verwachte en feitelijke conflicten |
-| ST09-10 | De update behoudt appfunctionaliteit, gegevensafspraken en instellingen | Dezelfde regressiematrix vóór en na de update op twee exacte SHA's |
-| ST09-11 | Bewijs en opvolging blijven terugvindbaar | Checkpointverslagen in de app-repo, CI-links en templatebevindingen als issues met label `leerpunt` |
+| ST09-01 | New repo, source history, protection and a verified setup | Setup log, template SHA, doctor, database and browser/login check |
+| ST09-02 | A user goes through the chosen vertical flow | Real-stack e2e and API/integration tests according to the app spec |
+| ST09-03 | The admin action works only with the required permissions and MFA | Allowed and forbidden browser and API actions |
+| ST09-04 | Data of another user stays shielded | Horizontal authorization tests via the direct API and pgTAP per RLS policy |
+| ST09-05 | Invalid input and missing or expired authentication change no data | Negative integration tests with relevant error codes |
+| ST09-06 | App and template checks stay green | Exact SHA, required gates, build and actual CI output |
+| ST09-07 | Mobile, desktop, keyboard and accessibility | Playwright/axe at 375 and 1280 px, manual focus and keyboard check, and limitations |
+| ST09-08 | Friction is visible from the setup on | Ongoing log of owner tasks, errors, recovery and measured time; generic friction as an issue with label `leerpunt` |
+| ST09-09 | A real template improvement has been brought back and taken over | The chain lesson issue → roadmap item with that issue as its trigger → template PR with a merge commit; conflicts expected beforehand and the actual conflicts |
+| ST09-10 | The update keeps app functionality, data conventions and settings | The same regression matrix before and after the update on two exact SHAs |
+| ST09-11 | Evidence and follow-up stay findable | Checkpoint reports in the app repo, CI links and template findings as issues with label `leerpunt` |
 
-Test minimaal twee onafhankelijke gebruikers en een beheerder, inclusief ontbrekende vereiste MFA. Test horizontale én
-verticale autorisatie via de directe API en RLS, niet alleen verborgen knoppen. Gebruik geïsoleerde fixtures in de app,
-stabiele role-/label-selectors en de bestaande teststack. E2E en integratie gebruiken de echte API en database, geen mocks
-van de eigen backend. Voeg geen reporters of andere infrastructuur toe zonder aantoonbare behoefte en het vereiste akkoord.
+Test at least two independent users and an administrator, including missing required MFA. Test horizontal and
+vertical authorization via the direct API and RLS, not only hidden buttons. Use isolated fixtures in the app,
+stable role and label selectors and the existing test stack. E2E and integration use the real API and database, no mocks
+of your own backend. Add no reporters or other infrastructure without a demonstrable need and the required approval.
 
-## Doorlopende registratie in de app-repo
+## Ongoing recording in the app repo
 
-Maak daar `docs/validation/st-09/` met een leeswijzer, testmatrix, resultatenindex, bevindingenregister en checkpointverslagen.
-Een checkpointverslag bevat uitvoerder/controleur, run-ID, doel, tijdstip en gemeten duur, volledige app- en template-SHA,
-omgeving/toolversies, exacte opdrachten en CI-links, uitslagen per criterium, handmatige waarnemingen, interventies,
-open bevindingen en conclusie met beperkingen. Registreer geen persoonsgegevens, tokens, wachtwoorden, sessiecookies of
-lokale omgevingswaarden in Git of rapportages. Bewaar app-testdata uitsluitend waar de app-tests ze nodig hebben.
+Create `docs/validation/st-09/` there with a reading guide, test matrix, results index, findings register and checkpoint reports.
+A checkpoint report holds executor/verifier, run ID, goal, time and measured duration, full app and template SHA,
+environment/tool versions, exact commands and CI links, results per criterion, manual observations, interventions,
+open findings and a conclusion with limitations. Record no personal data, tokens, passwords, session cookies or
+local environment values in Git or reports. Keep app test data exclusively where the app tests need it.
 
-- Gebruik per meting een unieke run-ID en SHA; behoud oude checkpointverslagen en schrijf bij herhaling een nieuw verslag.
-- Onderscheid geslaagd, mislukt, geblokkeerd en niet uitgevoerd. Een onmeetbare waarde is onbekend, geen geschatte uitslag.
-- Leg vooraf vast hoe je setuptijd, eigenaarsoverdrachten, herstelpogingen, onverwachte core-aanpassingen en nieuwe
-  templatebevindingen meet. Gebruik dezelfde definities vóór en na de update; bedenk geen grens zonder baseline.
-- Neem testaantallen alleen over uit werkelijke machineleesbare uitvoer. Een verwachte weigering is een geslaagd negatief
-  scenario, niet een rode test. Laat rapportage nooit de exitstatus van een falende check maskeren.
-- Hergebruik Vitest, pgTAP, Playwright en GitHub Actions. Bewaar beschikbare machineleesbare resultaten, traces en
-  screenshots als CI-artefacten; die zijn tijdelijk. De blijvende samenvatting en links naar de exacte runs staan in de app-repo.
-  Alleen bij een bewezen tekort een kleine adapter, met tests op ontbrekende, gedeeltelijke en falende uitvoer.
-- Houd één resultatenindex bij die naar de afzonderlijke runs verwijst, en één bevindingenregister met ID, ernst,
-  reproductie, eerste run en issue/PR. GitHub blijft de bron voor actuele issueafhandeling; kopieer geen discussies.
-- CI schrijft niet naar main. De agent verwerkt bewijs via een gewone app-PR. Geheimen en gevoelige testdata horen niet in logs.
+- Use a unique run ID and SHA per measurement; keep old checkpoint reports and write a new report on a repeat.
+- Distinguish passed, failed, blocked and not run. A value that cannot be measured is unknown, not an estimated result.
+- Record beforehand how you measure setup time, owner handovers, recovery attempts, unexpected core changes and new
+  template findings. Use the same definitions before and after the update; invent no threshold without a baseline.
+- Take test counts only from actual machine-readable output. An expected refusal is a passed negative
+  scenario, not a red test. Never let reporting mask the exit status of a failing check.
+- Reuse Vitest, pgTAP, Playwright and GitHub Actions. Keep available machine-readable results, traces and
+  screenshots as CI artifacts; they are temporary. The lasting summary and links to the exact runs are in the app repo.
+  Only with a proven shortfall a small adapter, with tests on missing, partial and failing output.
+- Keep one results index that points to the separate runs, and one findings register with ID, severity,
+  reproduction, first run and issue/PR. GitHub stays the source for current issue handling; copy no discussions.
+- CI does not write to main. The agent processes evidence through an ordinary app PR. Secrets and sensitive test data do not belong in logs.
 
-## Uitvoering
+## Execution
 
-### 1. Setup en overdracht
+### 1. Setup and handover
 
-Volg het playbook voor de door de eigenaar gekozen app. Noteer handwerk en fouten tijdens de uitvoering, niet achteraf.
-Controleer bron-tree en historie, werkelijke bescherming, stack, migraties en browser/login. Vermeld ontbrekende
-runtimegrenzen; een agent met dezelfde rechten is geen afgedwongen onafhankelijke reviewer. De setup stopt met een
-overdracht en een vraag naar de volgende opdracht, niet met stilzwijgend featurewerk.
+Follow the playbook for the app the owner chose. Note manual work and errors during execution, not afterwards.
+Check the source tree and history, actual protection, stack, migrations and browser/login. State missing
+runtime boundaries; an agent with the same permissions is no enforced independent reviewer. The setup ends with a
+handover and a question for the next task, not with silent feature work.
 
-### 2. Verticale flow
+### 2. Vertical flow
 
-Na een vervolgopdracht leg je de eerste gebruikersflow en adminactie vast in de vereiste app-spec volgens ADR 0046.
-Gebruik de bestaande generator en UI-componenten waar ze passen; bouw geen tweede auth-mechanisme. Scope-uitbreiding,
-providers en dependencies vragen hun bestaande besluiten. Een ontbrekend corecomponent gaat terug naar de template;
-wijzig `src/core` niet in de app. Verzamel per app-PR bewijs en bevindingen; bouw niet verborgen andere roadmap-items af.
+After a follow-up task you record the first user flow and admin action in the required app spec according to ADR 0046.
+Use the existing generator and UI components where they fit; build no second auth mechanism. Scope growth,
+providers and dependencies need their existing decisions. A missing core component goes back to the template;
+do not change `src/core` in the app. Collect evidence and findings per app PR; do not secretly finish other roadmap items.
 
-### 3. Bevroren nulmeting
+### 3. Frozen baseline
 
-Kies een groene, reviewbare app-commit en leg alle criteria, bron-SHA en open risico's vast. Noteer vóór de update welke
-werkelijk app-specifiek gewijzigde bestanden waarschijnlijk conflicteren (ADR 0040). Ga niet verder zonder een
-reproduceerbare baseline. Een groen label zonder controle van de juiste SHA telt niet.
+Choose a green, reviewable app commit and record all criteria, the source SHA and open risks. Note before the update which
+actually app-specific changed files will probably conflict (ADR 0040). Do not continue without a
+reproducible baseline. A green label without a check of the right SHA does not count.
 
-### 4. Echte template-update
+### 4. Real template update
 
-Kies een daadwerkelijk gevonden herbruikbare tekortkoming. Breng de generieke verbetering met regressiebewijs via een
-afzonderlijke template-PR terug, met de vereiste goedkeuringen, review en checks. Geen appcode, appdata of cosmetische
-dummywijziging om een update af te vinken. Na de merge door de eigenaar neem je de wijziging in een app-branch over via de
-eerstvolgende releasetag van de template (`git merge --no-edit template-v<x.y.z>`, ADR 0094), niet via `template/main`;
-volg "Een template-update binnenhalen" in `docs/nieuwe-app.md`. Een app op `0.1.0` heeft `pnpm template:status` nog niet en
-leest de notities met `git show template-v<x.y.z>:docs/template-changelog.md` (stap 2 daar). Behoud de merge-ouder, nooit
-squashen. De eigenaar merget de app-PR als merge-commit.
+Choose a reusable shortcoming that was actually found. Bring the generic improvement back with regression evidence through a
+separate template PR, with the required approvals, review and checks. No app code, app data or cosmetic
+dummy change to tick off an update. After the merge by the owner you take the change over in an app branch through the
+next release tag of the template (`git merge --no-edit template-v<x.y.z>`, ADR 0094), not through `template/main`;
+follow "Een template-update binnenhalen" in `docs/nieuwe-app.md`. An app on `0.1.0` does not have `pnpm template:status` yet and
+reads the notes with `git show template-v<x.y.z>:docs/template-changelog.md` (step 2 there). Keep the merge parent, never
+squash. The owner merges the app PR as a merge commit.
 
-Leg verwachte en feitelijke conflicten, herstelstappen en de nieuwe SHA vast. Draai dezelfde baselinecontroles en gerichte
-regressietests en controleer dat appcode, data-afspraken, instellingen en gebruikers-/adminflows behouden blijven.
-Onverwachte conflicten of regressies blijven bevindingen totdat herstel en hertoetsing bewezen zijn.
+Record expected and actual conflicts, recovery steps and the new SHA. Run the same baseline checks and targeted
+regression tests and check that app code, data conventions, settings and user and admin flows are kept.
+Unexpected conflicts or regressions stay findings until recovery and retesting are proven.
 
-### 5. Eindrapport
+### 5. Final report
 
-Bewaar het rapport in de app: kon de agent de app starten en een owner-scoped flow bouwen, welke eigenaarstappen waren
-nodig, werkten autorisatie en RLS, bleef de app werken na de update en welke generieke verbetering leverde aantoonbaar
-winst? Koppel templateproblemen aan een template-issue of PR met reproductie en bewijs. Appfouten blijven in de app.
-Behoud ook bewust niet-uitgevoerde verbeteringen met reden.
+Keep the report in the app: could the agent start the app and build an owner-scoped flow, which owner steps were
+needed, did authorization and RLS work, did the app keep working after the update and which generic improvement gave demonstrable
+gain? Link template problems to a template issue or PR with reproduction and evidence. App errors stay in the app.
+Also keep improvements deliberately not carried out, with the reason.
 
-In de template komt hoogstens een beknopte, niet-appspecifieke bewijsverwijzing naar app-commit, relevante runs en de
-verbeter-PR, zonder appdata of een tweede resultatenregister. Vink ST-09 alleen af met het vereiste bewijs en eigenaarakkoord.
-Alleen een werkende demo, setup of mocktest is onvoldoende. Ontbreekt een voorwaarde, noteer geblokkeerd met reden;
-verlaag geen gate en claim geen groen voor controles die niet draaiden.
+At most a brief, non-app-specific evidence reference to the app commit, relevant runs and the
+improvement PR goes into the template, without app data or a second results register. Tick off ST-09 only with the required evidence and owner approval.
+Only a working demo, setup or mock test is not enough. If a prerequisite is missing, record blocked with the reason;
+lower no gate and claim no green for checks that did not run.
 
-Templatebevindingen gaan alleen als issue met label `leerpunt` naar de template-repo ([ADR 0059](../template/adr/0059-leerlus-van-app-naar-template.md),
-skill `opleveren`, Cleanup stap 8); geen tweede register in de app. Het eindrapport telt met
-`gh issue list --label leerpunt --state all` op de template-repo als overzicht; voor de telling haal je alle pagina's op
-met het commando uit "Nulmeting van leerpunten". De standaardlimiet van `gh issue list` bewijst geen volledig totaal.
-Bewaar ook het eindpeilmoment en de uitvoer. Selecteer issues met nummer groter dan N, aangemaakt na het startpeilmoment
-en met bronbewijs uit deze proef; bevindingen uit gelijktijdige andere apps tellen niet mee.
+Template findings go to the template repo only as an issue with label `leerpunt` ([ADR 0059](../template/adr/0059-leerlus-van-app-naar-template.md),
+skill `opleveren`, Cleanup step 8); no second register in the app. The final report counts with
+`gh issue list --label leerpunt --state all` on the template repo as an overview; for the count you fetch all pages
+with the command from "Baseline count of lessons". The default limit of `gh issue list` proves no complete total.
+Also keep the end reference moment and the output. Select issues with a number greater than N, created after the start reference moment
+and with source evidence from this trial; findings from other apps at the same time do not count.
 
-Rapporteer binnen die selectie het totaal, het aantal opgepakte leerpunten (gesloten met sluitbewijs of als achterhaald,
-[ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) punt 6; een label `leerpunt-zonder-bewijs` telt niet als opgepakt) en het aantal herhalingen (met `eerder:`). Vergelijk deze drie tellingen met de nulmeting 0 nieuwe
-proefbevindingen. Een gesloten issue blijft meetellen; een herhaling mag naar een issue van vóór de grens verwijzen,
-maar alleen het nieuwe issue telt als herhaling. Vermeld N, start- en eindpeilmoment en de geselecteerde issuenummers,
-zodat de selectie controleerbaar is. Het totale aantal leerpunten in de repository mag apart als context staan en is
-geen uitkomst van deze proef.
+Within that selection, report the total, the number of lessons picked up (closed with closing evidence or as outdated,
+[ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) point 6; a label `leerpunt-zonder-bewijs` does not count as picked up) and the number of repeats (with `eerder:`). Compare these three counts with the baseline count 0 new
+trial findings. A closed issue keeps counting; a repeat may point to an issue from before the boundary,
+but only the new issue counts as a repeat. State N, the start and end reference moments and the selected issue numbers,
+so that the selection can be checked. The total number of lessons in the repository may be given separately as context and is
+no outcome of this trial.

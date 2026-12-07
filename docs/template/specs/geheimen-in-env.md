@@ -128,7 +128,7 @@ Fixtures via `vi.stubEnv` en `readEnv((ctx) => z.object({ PARTNER_API_KEY: secre
   buiten `local`/`test` ten minste 32 bytes (per geheim hoger) zonder demo-waarde, buiten `production` niet passend op het live-patroon en
   in `production` niet passend op het testpatroon uit het app-ADR; de lengte- en demoregel gelden ook voor `AUTH_SECRET`; de melding noemt sleutel en
   regel, nooit de waarde (0077)".
-- `docs/roadmap.md` ST-15: niet afvinken; uit "Eisen uit het regelboek" gaat "geheimen alleen in env via `secret()`: buiten
+- `docs/roadmap.md` ST-15: niet afvinken; uit "Rulebook requirements" gaat "geheimen alleen in env via `secret()`: buiten
   `local`/`test` geen lege, korte of demowaarde, buiten `production` geen live-sleutel (aanvulling R-SEC-05)" (R-DOC-10).
 - `docs/gouden-pad.md`: n.v.t. — nog geen hoofdstuk over koppelingen; dat komt met de skill `nieuwe-koppeling`.
 - `.env.example`: niet in deze PR; een app-koppeling zet er met eigenaarakkoord een demo-waarde in voor de nep-partner.
