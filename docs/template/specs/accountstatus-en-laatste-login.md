@@ -1,189 +1,189 @@
 ---
-status: goedgekeurd
+status: approved
 namespace: account-lifecycle
 ---
 
-# Accountstatus en laatste login als standaardvoorziening
+# Account status and last login as a standard feature
 
-## Doel
+## Goal
 
-Elke app uit de template registreert de laatste geslaagde login en laat beheerders accounts deactiveren,
-activeren, blokkeren en deblokkeren met behoud van gegevens.
+Every app from the template records the last successful login and lets admins deactivate,
+activate, block and unblock accounts while keeping their data.
 
-Dit voorstel volgt de eigenaarvraag van 2026-10-21. De eigenaar heeft op 2026-10-21 bevestigd dat deactiveren en
-blokkeren afzonderlijke maatregelen zijn, en dat alleen een volledig geslaagde login telt, inclusief vereiste MFA.
-Alleen beheerders zien de laatste login; ontbrekende historische gegevens tonen "Onbekend". Daarna gaf de eigenaar
-op 2026-10-21 akkoord op de overige randgevallen, schermteksten en het technische ontwerp. Met "Dat gaan we veranderen,
-bouw het" gaf de eigenaar vervolgens opdracht vóór de voorafgaande besluitmerge te bouwen. Die uitzondering geldt voor
-deze taak en de bijbehorende beschermde bronbestanden; checks, review en de merge door de eigenaar blijven gelden.
-Het inhoudelijke akkoord is geen bouwbewijs.
-Op 2026-10-22 koos de eigenaar expliciet voor één implementatie-PR met documentatie in plaats van een aparte
-besluit-PR: "Trouwens, laat de besluit spec, ik wil het er gewoon doorheen duwen en documenteren". Deze
-taakuitzondering wordt in PR #261 vastgelegd; de bestaande CI-bewaking blijft intact en een rode check blijft rood.
-Blokkeren en deblokkeren bestaan al: [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) en
-ADR 0026. Dit voorstel bouwt daarop voort.
+This proposal follows the owner's question of 2026-10-21. On 2026-10-21 the owner confirmed that deactivating and
+blocking are separate measures, and that only a fully successful login counts, including required MFA.
+Only admins see the last login; missing historical data shows "Onbekend". Then, on 2026-10-21, the owner gave
+approval for the remaining edge cases, screen texts and the technical design. With "Dat gaan we veranderen,
+bouw het" the owner then instructed to build before the preceding decision merge. That exception applies to
+this task and the protected source files that go with it; checks, review and the merge by the owner still apply.
+The substantive approval is no build evidence.
+On 2026-10-22 the owner explicitly chose one implementation PR with documentation instead of a separate
+decision PR: "Trouwens, laat de besluit spec, ik wil het er gewoon doorheen duwen en documenteren". This
+task exception is recorded in PR #261; the existing CI safeguards stay intact and a red check stays red.
+Blocking and unblocking already exist: [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) and
+ADR 0026. This proposal builds on them.
 
-## Rollen en wie wat ziet
+## Roles and who sees what
 
-- Alleen een beheerder met MFA ziet de laatste login in de accountlijst en beheert de accountstatus.
-- Deactiveren betekent administratief buiten gebruik; blokkeren is een afzonderlijke beveiligingsmaatregel.
-  Beide verhinderen toegang direct en kunnen tegelijk gelden. Activeren verwijdert uitsluitend de deactivatie;
-  deblokkeren verwijdert uitsluitend de blokkade. Gegevens, rol en loginhistorie blijven bewaard.
-- Eigen account deactiveren blijft verboden, zoals zichzelf blokkeren. De laatste bruikbare beheerder
-  mag niet verdwijnen door deactiveren, blokkeren, rolwijziging of verwijdering, ook niet bij gelijktijdige acties.
-- Uitgenodigde accounts blijven onder het bestaande uitnodigingsbeheer vallen.
+- Only an admin with MFA sees the last login in the account list and manages the account status.
+- Deactivating means administratively out of use; blocking is a separate security measure.
+  Both prevent access immediately and can apply at the same time. Activating removes exclusively the deactivation;
+  unblocking removes exclusively the block. Data, role and login history are kept.
+- Deactivating one's own account stays forbidden, like blocking oneself. The last usable admin
+  may not disappear through deactivation, blocking, a role change or deletion, not even with concurrent actions.
+- Invited accounts stay under the existing invitation management.
 
-## Datawijzigingen (met grants)
+## Data changes (with grants)
 
-- Voeg nullable tijdstippen voor laatste geslaagde login en deactivatie toe aan de Better Auth-user,
-  naast de bestaande blokkade. Tijdstippen zijn servergestuurde `timestamptz`-waarden en niet door de gebruiker
-  instelbaar. Bestaande accounts krijgen geen verzonnen historische login: de waarde blijft onbekend tot de volgende login.
-- Breid de beheerview en het gedeelde accountcontract uit met de laatste login en beide onafhankelijke maatregelen.
-  Een enkele statuswaarde mag de tweede maatregel niet verbergen; de filters moeten beide kunnen vinden.
-- Schrijven van de laatste login gebeurt binnen auth; deactiveren en activeren via een gecontroleerde
-  databasefunctie, met dezelfde transactie, MFA-controle, advisory lock en auditgaranties als blokkeren.
-- De bestaande laatste-admin-controle telt alleen accounts met credentials zonder blokkade én zonder deactivatie.
-- De technische aanvulling op ADR 0026 staat in
-  [ADR 0052](../adr/0052-accountstatus-en-laatste-login.md): exacte kolommen, functies, schrijvers, minimale
-  kolomgrants en de allowlist in de database-invarianten. Geen brede toegang tot het auth-schema of sessietokens.
-  Elke gewijzigde policy krijgt een pgTAP-test; bestaande migraties blijven ongewijzigd.
+- Add nullable timestamps for the last successful login and for deactivation to the Better Auth user,
+  next to the existing block. Timestamps are server-controlled `timestamptz` values and cannot be set by the
+  user. Existing accounts get no invented historical login: the value stays unknown until the next login.
+- Extend the admin view and the shared account contract with the last login and both independent measures.
+  A single status value may not hide the second measure; the filters must be able to find both.
+- Writing the last login happens inside auth; deactivating and activating through a controlled
+  database function, with the same transaction, MFA check, advisory lock and audit guarantees as blocking.
+- The existing last-admin check counts only accounts with credentials without a block and without a deactivation.
+- The technical addition to ADR 0026 is in
+  [ADR 0052](../adr/0052-accountstatus-en-laatste-login.md): exact columns, functions, writers, minimal
+  column grants and the allowlist in the database invariants. No broad access to the auth schema or session tokens.
+  Every changed policy gets a pgTAP test; existing migrations stay unchanged.
 
-## Routes en foutcodes
+## Routes and error codes
 
-De twee nieuwe mutaties gebruiken het bestaande recht voor accountbeheer.
+The two new mutations use the existing permission for account management.
 
-| Methode | Pad | Permissie | Foutcodes |
+| Method | Path | Permission | Error codes |
 |---|---|---|---|
-| GET | `/api/accounts` (bestaand) | `accounts:read` | bestaande foutcodes |
-| POST | `/api/accounts/:id/deactivate` (nieuw) | `accounts:manage` | `NOT_FOUND`, `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `LAST_ADMIN`, `FORBIDDEN`, `MFA_REQUIRED` |
-| POST | `/api/accounts/:id/activate` (nieuw) | `accounts:manage` | `NOT_FOUND`, `ACCOUNT_INVITED`, `FORBIDDEN`, `MFA_REQUIRED` |
+| GET | `/api/accounts` (existing) | `accounts:read` | existing error codes |
+| POST | `/api/accounts/:id/deactivate` (new) | `accounts:manage` | `NOT_FOUND`, `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `LAST_ADMIN`, `FORBIDDEN`, `MFA_REQUIRED` |
+| POST | `/api/accounts/:id/activate` (new) | `accounts:manage` | `NOT_FOUND`, `ACCOUNT_INVITED`, `FORBIDDEN`, `MFA_REQUIRED` |
 
-De bestaande block/unblock-routes blijven beide maatregelen afzonderlijk behandelen. Mutaties zijn idempotent;
-alleen een werkelijke wijziging schrijft een auditregel. Nieuwe routes volgen het bestaande strikte routecontract.
-Een geweigerde login blijft de bestaande algemene inlogfout tonen.
-Auth gebruikt intern `ACCOUNT_DEACTIVATED` bij een gedeactiveerd account; de zichtbare fout blijft
-"E-mailadres of wachtwoord klopt niet." zoals bij blokkeren.
+The existing block/unblock routes keep treating both measures separately. Mutations are idempotent;
+only an actual change writes an audit row. New routes follow the existing strict route contract.
+A refused login keeps showing the existing general login error.
+Auth uses `ACCOUNT_DEACTIVATED` internally for a deactivated account; the visible error stays
+"E-mailadres of wachtwoord klopt niet." as with blocking.
 
-## Koppeling
+## Integration
 
-n.v.t. — geen externe dienst; alleen Better Auth binnen de eigen API.
+n/a — no external service; only Better Auth inside the own API.
 
-## Kopieer de vorm van
+## Copy the shape of
 
-n.v.t. — de vorm staat al onder Doel en Datawijzigingen: deactiveren en activeren volgen blokkeren en deblokkeren uit
-[accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) en ADR 0026.
+n/a — the shape is already under Goal and Data changes: deactivating and activating follow blocking and unblocking from
+[accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) and ADR 0026.
 
-## Hergebruik en UX
+## Reuse and UX
 
-- Bestaande componenten: `Table`, `ListToolbar`, `DropdownMenu`, `ConfirmDialog`, `AsyncView`, `Notice` en `Button`;
-  datums via de bestaande formatter in Europe/Amsterdam. Geen nieuwe componenten voorzien.
-- Staten per scherm: bestaande laad-, leeg- en foutweergave; tijdens muteren zijn acties geblokkeerd;
-  succes ververst de accountlijst, een fout verschijnt in de dialoog of melding. Verouderde gegevens worden
-  serverzijdig opnieuw getoetst; een mislukte mutatie toont geen successtatus.
-- Teksten: kolom "Laatst ingelogd"; ontbrekende registratie "Onbekend"; afzonderlijke aanduidingen
-  "Gedeactiveerd" en "Geblokkeerd"; menuacties "Deactiveren", "Activeren", "Blokkeren" en "Deblokkeren".
-- Deactivatiedialoog: "{naam} deactiveren?", "Dit account krijgt direct geen toegang meer. De gegevens blijven
-  bewaard. Activeren heft een eventuele blokkade niet op."; knoppen "Deactiveren" en "Annuleren".
-  Succes: "{naam} is gedeactiveerd." of "{naam} is geactiveerd. Een eventuele blokkade blijft gelden."
-- Focusvolgorde en toetsenbord: bestaand rijmenu en dialooggedrag; focus begint op Annuleren en keert terug
-  naar de menuknop. Activeren direct, zoals deblokkeren.
+- Existing components: `Table`, `ListToolbar`, `DropdownMenu`, `ConfirmDialog`, `AsyncView`, `Notice` and `Button`;
+  dates through the existing formatter in Europe/Amsterdam. No new components planned.
+- States per screen: existing loading, empty and error views; while mutating, actions are disabled;
+  success refreshes the account list, an error appears in the dialog or notice. Stale data is
+  checked again on the server; a failed mutation shows no success state.
+- Texts: column "Laatst ingelogd"; missing record "Onbekend"; separate labels
+  "Gedeactiveerd" and "Geblokkeerd"; menu actions "Deactiveren", "Activeren", "Blokkeren" and "Deblokkeren".
+- Deactivation dialog: "{naam} deactiveren?", "Dit account krijgt direct geen toegang meer. De gegevens blijven
+  bewaard. Activeren heft een eventuele blokkade niet op."; buttons "Deactiveren" and "Annuleren".
+  Success: "{naam} is gedeactiveerd." or "{naam} is geactiveerd. Een eventuele blokkade blijft gelden."
+- Focus order and keyboard: existing row menu and dialog behaviour; focus starts on Annuleren and returns
+  to the menu button. Activating happens directly, like unblocking.
 
-## Acceptatiecriteria
+## Acceptance criteria
 
-- **account-lifecycle/AC-1** — Een geslaagde login zonder vereiste MFA registreert een servertijdstip dat een
-  beheerder met MFA in de accountlijst ziet. Gewone gebruikers krijgen deze beheerdata niet via de API. Toets: `test/auth/login-tracking.int.test.ts`
-- **account-lifecycle/AC-2** — Bij vereiste MFA verandert het tijdstip pas na de volledige geslaagde login;
-  een mislukt wachtwoord, onvoltooide of mislukte MFA, sessieverversing en wachtwoordwijziging tellen niet. Toets: `test/auth/login-tracking.int.test.ts`
-- **account-lifecycle/AC-3** — Een onbekende historische login blijft null en toont "Onbekend".
-  Uitloggen, deactiveren en blokkeren wissen het laatst geregistreerde tijdstip niet. Toets: `test/auth/login-tracking.int.test.ts`
-- **account-lifecycle/AC-4** — Een beheerder met MFA kan een ander actief account deactiveren. Vanaf de commit
-  worden nieuwe logins en bestaande sessies geweigerd, ook bij rechtstreekse auth-aanroepen en een loginrace. Toets: `test/api/account-lifecycle.int.test.ts`
-- **account-lifecycle/AC-5** — Activeren laat opnieuw inloggen toe als het account niet geblokkeerd is.
-  Oude ingetrokken sessies worden door geen van beide herstelacties opnieuw bruikbaar. Toets: `test/api/account-lifecycle.int.test.ts`
-- **account-lifecycle/AC-6** — De vier combinaties van blokkade en deactivatie werken onafhankelijk;
-  beide zijn zichtbaar en vindbaar. Toegang bestaat uitsluitend als beide maatregelen ontbreken. Toets: `test/api/account-lifecycle.int.test.ts`
-- **account-lifecycle/AC-7** — Eigen deactivatie, de laatste bruikbare beheerder uitschakelen en statusmutaties
-  door een gewone gebruiker of beheerder zonder MFA worden geweigerd, ook rechtstreeks op databaseniveau. Toets: `test/api/account-lifecycle.int.test.ts`
-- **account-lifecycle/AC-8** — Twee beheerders die elkaar gelijktijdig uitschakelen laten minstens één bruikbare
-  beheerder over; dit geldt ook voor combinaties van deactiveren, blokkeren en degraderen. Toets: `test/api/account-lifecycle.int.test.ts`
-- **account-lifecycle/AC-9** — Herhaalde identieke mutaties wijzigen het oorspronkelijke tijdstip niet en voegen
-  geen auditregels toe. Een echte wijziging registreert actor, doel, actie en request in dezelfde transactie. Toets: `test/api/account-lifecycle.int.test.ts`
-- **account-lifecycle/AC-10** — Gelijktijdige geslaagde logins laten de laatste login nooit achteruit gaan.
-  Zelfbewerkbare profielvelden kunnen geen van deze tijdstippen veranderen. Toets: `test/auth/login-tracking.int.test.ts`
+- **account-lifecycle/AC-1** — A successful login without required MFA records a server timestamp that an
+  admin with MFA sees in the account list. Ordinary users do not get this admin data through the API. Test: `test/auth/login-tracking.int.test.ts`
+- **account-lifecycle/AC-2** — With required MFA the timestamp changes only after the full successful login;
+  a failed password, incomplete or failed MFA, session refresh and password change do not count. Test: `test/auth/login-tracking.int.test.ts`
+- **account-lifecycle/AC-3** — An unknown historical login stays null and shows "Onbekend".
+  Logging out, deactivating and blocking do not erase the last recorded timestamp. Test: `test/auth/login-tracking.int.test.ts`
+- **account-lifecycle/AC-4** — An admin with MFA can deactivate another active account. From the commit
+  on, new logins and existing sessions are refused, also with direct auth calls and a login race. Test: `test/api/account-lifecycle.int.test.ts`
+- **account-lifecycle/AC-5** — Activating allows logging in again if the account is not blocked.
+  Old revoked sessions do not become usable again through either restore action. Test: `test/api/account-lifecycle.int.test.ts`
+- **account-lifecycle/AC-6** — The four combinations of block and deactivation work independently;
+  both are visible and findable. Access exists exclusively when both measures are absent. Test: `test/api/account-lifecycle.int.test.ts`
+- **account-lifecycle/AC-7** — Own deactivation, disabling the last usable admin and status mutations
+  by an ordinary user or an admin without MFA are refused, also directly at database level. Test: `test/api/account-lifecycle.int.test.ts`
+- **account-lifecycle/AC-8** — Two admins who disable each other at the same time leave at least one usable
+  admin; this also holds for combinations of deactivating, blocking and demoting. Test: `test/api/account-lifecycle.int.test.ts`
+- **account-lifecycle/AC-9** — Repeated identical mutations do not change the original timestamp and add
+  no audit rows. A real change records actor, target, action and request in the same transaction. Test: `test/api/account-lifecycle.int.test.ts`
+- **account-lifecycle/AC-10** — Concurrent successful logins never make the last login go backwards.
+  Self-editable profile fields cannot change any of these timestamps. Test: `test/auth/login-tracking.int.test.ts`
 
-## Randgevallen
+## Edge cases
 
-| Situatie | Gedrag | Foutcode |
+| Situation | Behaviour | Error code |
 |---|---|---|
-| Geblokkeerd én gedeactiveerd | Beide zichtbaar; beide afzonderlijk opheffen vóór toegang | algemene inlogfout |
-| Dezelfde maatregel opnieuw toepassen of opheffen | Geen wijziging, geen extra auditregel | geen |
-| Uitgenodigd account | Bestaand uitnodigingsbeheer gebruiken | `ACCOUNT_INVITED` |
-| Eigen account deactiveren | Weigeren | `OWN_ACCOUNT` |
-| Laatste bruikbare beheerder | Weigeren; transactie terugdraaien | `LAST_ADMIN` |
-| Sessie-intrekking faalt of overlapt met login | Statuscontrole blijft toegang weigeren; herstel mag oude sessies niet herstellen | algemene inlogfout |
+| Blocked and deactivated | Both visible; both lifted separately before access | general login error |
+| Applying or lifting the same measure again | No change, no extra audit row | none |
+| Invited account | Use the existing invitation management | `ACCOUNT_INVITED` |
+| Deactivating one's own account | Refuse | `OWN_ACCOUNT` |
+| Last usable admin | Refuse; roll back the transaction | `LAST_ADMIN` |
+| Session revocation fails or overlaps with a login | The status check keeps refusing access; a restore may not restore old sessions | general login error |
 
-## Raakt ook
+## Also affects
 
-Auth-hooks en sessiecontrole, laatste-admin-regel, beheerview, accountcontracten en routes, lijstfilters,
-rijacties, query-invalidatie, Nederlandse teksten, auditacties en database-invarianten.
-De eigenaar heeft voor deze taak de voorafgaande mandaatmerge uit
-ADR 0027 uitgezonderd, zoals hierboven vastgelegd.
-Nieuw roadmap-item bij fase 1, stuk 3e, inhoudelijk akkoord op 2026-10-21: "Laatste geslaagde login en afzonderlijke
-deactivatie met herstel, naast blokkeren (spec `accountstatus-en-laatste-login`)". Het item blijft open tot bouwbewijs;
-bestaande items voor blokkeren zijn geen bouwbewijs voor deze uitbreiding.
+Auth hooks and session check, last-admin rule, admin view, account contracts and routes, list filters,
+row actions, query invalidation, Dutch texts, audit actions and database invariants.
+For this task the owner has exempted the preceding mandate merge from
+ADR 0027, as recorded above.
+New roadmap item at phase 1, part 3e, substantive approval on 2026-10-21: "Laatste geslaagde login en afzonderlijke
+deactivatie met herstel, naast blokkeren (spec `accountstatus-en-laatste-login`)". The item stays open until build evidence;
+existing items for blocking are no build evidence for this extension.
 
-## Buiten scope
+## Out of scope
 
-Automatische deactivatie wegens inactiviteit, verwijderen van accounts, volledige inloghistorie,
-tijdelijke blokkades, redenen vastleggen, nieuwe authproviders en extra dependencies.
+Automatic deactivation because of inactivity, deleting accounts, full login history,
+temporary blocks, recording reasons, new auth providers and extra dependencies.
 
-## Testplan
+## Test plan
 
-Unit-tests voor contracten, statuscombinaties en rijacties; integratietests tegen de echte lokale stack voor
-geslaagde/onvoltooide logins, authenticatiecontrole, idempotentie, audit, racetests en ongeldige profielupdates;
-pgTAP voor grants, functies, policies en laatste-admin-regel. E2E voor beheeracties, filters, datumweergave en
-opnieuw inloggen na herstel, op 375 en 1280 px met axe via de bestaande UI-check.
-Bij implementatie gelden de bestaande vereiste gates uit [Definition of Done](../../dod.md).
+Unit tests for contracts, status combinations and row actions; integration tests against the real local stack for
+successful/incomplete logins, authentication check, idempotency, audit, race tests and invalid profile updates;
+pgTAP for grants, functions, policies and the last-admin rule. E2E for admin actions, filters, date display and
+logging in again after a restore, at 375 and 1280 px with axe through the existing UI check.
+On implementation the existing required gates from [Definition of Done](../../dod.md) apply.
 
-## Open vragen
+## Open questions
 
-n.v.t. — geen open vragen; de besluiten van de eigenaar staan onder Doel en Besluit en vervolg.
+n/a — no open questions; the owner's decisions are under Goal and Decision and follow-up.
 
-## Besluit en vervolg
+## Decision and follow-up
 
-De inhoudelijke beslissingen zijn bevestigd door de eigenaar op 2026-10-21. De bouw volgt op diens expliciete
-taakuitzondering. De gewone registratie naar gebouwd vraagt nog de bestaande PR- en CI-bewijzen; een lokale
-implementatie of chatakkoord vervangt die niet.
+The substantive decisions were confirmed by the owner on 2026-10-21. The build follows the owner's explicit
+task exception. The normal registration as built still requires the existing PR and CI evidence; a local
+implementation or chat approval does not replace it.
 
-Gewijzigde bestaande tests: de accountfixture in het contracttestbestand krijgt de drie verplichte responsevelden;
-de auth-testharness registreert dezelfde verplichte-MFA-policy als de echte server. De pgTAP-functiecatalogus en
-grant-allowlist krijgen uitsluitend de nieuw overeengekomen functie en kolomrechten. Testgedrag wordt niet afgezwakt.
-De bestaande security-definer-test krijgt de nieuwe migratie in zijn verwachte functie- en view-inventaris;
-zijn negatieve controle blijft alle verwijderde eigenaars detecteren.
-Bij overname op actuele main blijven de bestaande sessiepolicy-tests en fixes voor idle-verval en na-commit-effecten
-behouden. De generieke securitysuite krijgt uitsluitend de twee nieuwe admin-routes in haar classificatieregister
-(`test/security/resources.ts`). De oorspronkelijke tests en hun asserties blijven intact.
-De fixture in `session-expiry.test.ts` biedt de vereiste gebruikerslookup en een oude sessiegeneratie;
-de oorspronkelijke assertions voor idle- en absoluut verval blijven intact. Een mislukte na-commit-opruiming
-blijft zoals op main een foutantwoord geven zonder de blokkade terug te draaien.
-De herlogin in de nieuwe lifecycle-browsertest gebruikt een nieuw apparaat met de bestaande per-client-fixture:
-zo raakt deze niet de limiet voor vier snelle logins van hetzelfde apparaat. De oude cookie wordt nog steeds
-na herstel geweigerd; zowel succesvolle herlogin als CSP-controle blijven vereist. Er is geen limiet verruimd.
+Changed existing tests: the account fixture in the contract test file gets the three mandatory response fields;
+the auth test harness registers the same required-MFA policy as the real server. The pgTAP function catalogue and
+grant allowlist get exclusively the newly agreed function and column permissions. Test behaviour is not weakened.
+The existing security definer test gets the new migration in its expected function and view inventory;
+its negative check keeps detecting all removed owners.
+On takeover onto the current main the existing session policy tests and fixes for idle expiry and post-commit effects
+are kept. The generic security suite gets exclusively the two new admin routes in its classification registry
+(`test/security/resources.ts`). The original tests and their assertions stay intact.
+The fixture in `session-expiry.test.ts` provides the required user lookup and an old session generation;
+the original assertions for idle and absolute expiry stay intact. A failed post-commit cleanup
+keeps returning an error response as on main without rolling back the block.
+The re-login in the new lifecycle browser test uses a new device with the existing per-client fixture:
+that way it does not hit the limit of four quick logins from the same device. The old cookie is still
+refused after a restore; both a successful re-login and the CSP check stay required. No limit was relaxed.
 
-## Lokale verificatie (2026-10-22)
+## Local verification (2026-10-22)
 
-- Typecheck, lint, opmaak, productiebuild, ratchet (inclusief `check-docs`), catalogus, migratie-, security-definer-
-  en roadmapcontrole slagen. De snapshotcontrole bevestigt beide gegenereerde schemabestanden.
-- Alle 2.006 unit/componenttests, 264 integratietests en 266 pgTAP-asserties slagen, inclusief login- en statusraces.
-  Na time-outs op de Windows-mount zijn de volledige unit- en databaseruns ongewijzigd herhaald vanuit een
-  Linux-kopie; alle 760 repositorybestanden zijn vooraf bytegelijk gecontroleerd.
-- De volledige browsercheck is niet groen: 40 geslaagd, 20 mislukt met time-outs, ook de nieuwe lifecycle-test
-  tijdens het laden van de accountlijst. Tijdens deze run raakte de lokale swap vrijwel vol. Dit is geen bewijs
-  dat de volledige browserflow of toegankelijkheid van deze uitbreiding slaagt; tests en tijdslimieten blijven intact.
-- Definitief bouwbewijs, CI (inclusief CodeQL en OSV) en eigenaarreview ontbraken toen; de spec bleef goedgekeurd.
+- Typecheck, lint, formatting, production build, ratchet (including `check-docs`), catalogue, migration, security definer
+  and roadmap checks pass. The snapshot check confirms both generated schema files.
+- All 2.006 unit/component tests, 264 integration tests and 266 pgTAP assertions pass, including login and status races.
+  After timeouts on the Windows mount the full unit and database runs were repeated unchanged from a
+  Linux copy; all 760 repository files were checked byte for byte beforehand.
+- The full browser check is not green: 40 passed, 20 failed with timeouts, including the new lifecycle test
+  while loading the account list. During this run the local swap got nearly full. This is no evidence
+  that the full browser flow or accessibility of this extension passes; tests and time limits stay intact.
+- Final build evidence, CI (including CodeQL and OSV) and owner review were missing at the time; the spec stayed approved.
 
-## Bouwbewijs (2026-11-22)
+## Build evidence (2026-11-22)
 
-De status `gebouwd` komt met de PR die de volledige AC-id's in de tests zet (ADR 0103, Gevolgen): haar CI-run, met
-`gate:slow` (inclusief de browsercheck met `e2e/account-lifecycle.spec.ts`), CodeQL en OSV groen, en de merge door de
-eigenaar zijn het bewijs. Is die run niet groen, dan gaat de status in die PR terug naar `goedgekeurd`.
+The status `gebouwd` comes with the PR that puts the full AC ids in the tests (ADR 0103, Gevolgen): its CI run, with
+`gate:slow` (including the browser check with `e2e/account-lifecycle.spec.ts`), CodeQL and OSV green, and the merge by the
+owner are the evidence. If that run is not green, the status goes back to `goedgekeurd` in that PR.
