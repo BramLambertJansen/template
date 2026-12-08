@@ -1382,5 +1382,51 @@
       }
     ]
   },
-  "kept": []
+  "kept": [
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": " 'een leerpunt-issue (aanmaken, bijwerken, sluiten)'",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/leerpunt-bijwerken-docs.test.ts",
+      "text": " /vóór het openen van de PR/i.",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/leerpunt-sjabloon.test.ts",
+      "text": "   description: <tekst>",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/rails/leerpunt-sjabloon.test.ts",
+      "text": " CHANGED (english-conversion-docs/AC-17): English key words; was /opgepakte leerpunten \\(gesloten met sluitbewijs of als achterhaald/.",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/leesbudget.test.ts",
+      "text": "   docsMeldingen(root): Promise<string[]> | string[] with \"let op: <eenheid> op <n> % van de grens; verplaats naar een",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/leesbudget.test.ts",
+      "text": "   { streefwaarde, eenheid, aantal, boven, grootste: { naam, waarde }[] (max 5, descending) }; CLI --json also gives",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/rails/opleveren-leerpunt-melding.test.ts",
+      "text": " MELDING take the English sentences (were 'Werkstraat schoon; begin een nieuwe sessie voor nieuw werk.' and 'meld",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/opleveren-skill.test.ts",
+      "text": " test/hooks/agents.test.ts), `--json merged`, \"modus eigenaar\" (tested in test/scripts/pr-merge.test.ts), framework §8",
+      "class": "quote"
+    },
+    {
+      "file": "test/rails/specarchief-check-docs.test.ts",
+      "text": "* The link messages (\"wijst naar niets\") about `file`. ",
+      "class": "quote"
+    }
+  ]
 }

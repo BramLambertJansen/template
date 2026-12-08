@@ -302,7 +302,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/rolhek-logscript.test.ts` of part M.
 - [x] Part O: `test/rails`, first half, up to and including the boundary `test/rails/eslint.test.ts`, 87 files, 632
       units (`test/scripts/english-comments-o.test.ts`).
-- [ ] Part P: `test/rails`, second half, the files after the boundary `test/rails/eslint.test.ts` of part O.
+- [x] Part P: `test/rails`, second half, the files after the boundary `test/rails/eslint.test.ts` of part O, 87 files,
+      613 units (`test/scripts/english-comments-p.test.ts`).
 - [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,
       598 units (`test/scripts/english-comments-q.test.ts`).
 - [x] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q, 49
