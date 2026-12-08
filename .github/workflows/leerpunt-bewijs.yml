@@ -1,8 +1,8 @@
-# Sluitbewijs voor een PR die een leerpunt sluit (ADR 0078 punt 1, spec leerlus-bewijs AC-1 t/m AC-4, AC-7). Eigen workflow
-# met eigen concurrency, zodat `edited` (een bewerkte beschrijving) niet de hele CI herstart. Onder `pull_request`, nooit
-# `pull_request_target`: code uit de PR draait zonder token of geheim. Het script komt van de basis (main, map `kit`); alleen
-# de stap "voorbereiden" heeft een token, alleen-lezend. Een PR die dit bestand wijzigt, draait zijn eigen versie: zo'n PR
-# voegt de eigenaar samen (`.github/**` is een beschermd pad: het mergescript weigert, R-REPO-01, ADR 0093).
+# Closing evidence for a PR that closes a lesson (ADR 0078 point 1, spec leerlus-bewijs AC-1 to AC-4, AC-7). Its own CI
+# workflow with its own concurrency, so that `edited` (an edited description) does not restart all of CI. Under `pull_request`, never
+# `pull_request_target`: code from the PR runs without a token or secret. The script comes from the base (main, directory `kit`); only
+# the step "voorbereiden" has a token, read-only. A PR that changes this file runs its own version: the owner merges such
+# a PR (`.github/**` is a protected path: the merge script refuses, R-REPO-01, ADR 0093).
 name: leerpunt-bewijs
 
 on:
@@ -35,7 +35,7 @@ jobs:
           path: head
           persist-credentials: false
           fetch-depth: 0
-      # Alleen de bouw-PR van ADR 0078 zelf: dan staat het script nog niet op de basis. Een PR kan het niet van de basis halen.
+      # Only the build PR of ADR 0078 itself: then the script is not yet on the base. A PR cannot fetch it from the base.
       - name: kit
         id: kit
         run: |
@@ -72,8 +72,8 @@ jobs:
         run: |
           (cd head && pnpm install --frozen-lockfile --ignore-scripts)
           (cd "$RUNNER_TEMP/basis" && pnpm install --frozen-lockfile --ignore-scripts)
-      # De kooi zoals in ci.yml (ADR 0072, spec kooi AC-7): de testsetup weigert in CI zonder kooi (ADR 0088), dus de
-      # bewijstests van een leerpunt draaien alleen met bubblewrap en een user-namespace voor /usr/bin/bwrap.
+      # The cage as in ci.yml (ADR 0072, spec kooi AC-7): the test setup refuses in CI without a cage (ADR 0088), so the
+      # evidence tests of a lesson run only with bubblewrap and a user namespace for /usr/bin/bwrap.
       - name: kooi
         if: steps.basis.outputs.runs == 'true'
         run: |

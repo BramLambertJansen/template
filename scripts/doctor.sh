@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Controleert de machine (framework §11). Zonder vlag ook de stack; --machine controleert alleen installatie en git-hooks.
-# --quick: alleen de status van de lokale stack, voor de SessionStart-hook (nooit Docker, nooit netwerk buiten 127.0.0.1).
-# Exit 1 bij een fout in de volledige of machine-modus; --quick meldt alleen en eindigt altijd met 0.
-# De volledige en de machine-modus schrijven hun uitslag naar .template/doctor-<full|machine>.json (spec nieuwe-app-script,
-# werking 9): bij de start weg, aan het eind geschreven, ook bij een afbreking (trap op EXIT). --quick schrijft en verwijdert niets.
+# Checks the machine (framework §11). Without a flag also the stack; --machine checks only the installation and git hooks.
+# --quick: only the status of the local stack, for the SessionStart hook (never Docker, never network outside 127.0.0.1).
+# Exit 1 on an error in the full or machine mode; --quick only reports and always ends with 0.
+# The full and the machine mode write their result to .template/doctor-<full|machine>.json (spec nieuwe-app-script,
+# behavior 9): removed at the start, written at the end, also on an abort (trap on EXIT). --quick writes and removes nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -30,7 +30,7 @@ json_escape() {
   printf '%s' "$s"
 }
 
-# Een stap voor het resultaatbestand: record <ok|fout|overgeslagen> <melding> [herstel].
+# A step for the result file: record <ok|fout|overgeslagen> <melding> [herstel].
 record() {
   local herstel=null
   steps=$((steps + 1))
@@ -52,7 +52,7 @@ skip() {
   record overgeslagen "$1"
 }
 
-# Schrijft het resultaatbestand met printf (geen Node of jq: die kunnen ontbreken). Uitslag fout bij een exitcode ≠ 0.
+# Writes the result file with printf (no Node or jq: they can be missing). Result fout on an exit code ≠ 0.
 write_result() {
   local code="$1" head uitslag=ok
   if ((code != 0)); then uitslag=fout; fi
@@ -66,7 +66,7 @@ write_result() {
     "$result_name" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$head" "$uitslag" "$steps_json" >".template/doctor-$result_name.json" 2>/dev/null || true
 }
 
-# Poort uit .env.local (zonder het bestand uit te voeren), anders de standaard uit .env.example.
+# Port from .env.local (without running the file), otherwise the default from .env.example.
 port() {
   local value=""
   [[ -f .env.local ]] && value="$(grep -E "^$1=[0-9]+$" .env.local | tail -1 | cut -d= -f2 || true)"
@@ -94,9 +94,9 @@ if [[ "$mode" == --machine ]]; then result_name=machine; fi
 rm -f ".template/doctor-$result_name.json"
 trap 'write_result $?' EXIT
 
-# Samenhang van de poorten in .env.local (spec nieuwe-app-script, werking 9): de poort in elke URL hoort bij zijn poortsleutel,
-# dezelfde sleutels als `nieuwe-app.mjs poorten`. Alleen sleutelnamen tonen, nooit een waarde. Een URL-sleutel die ontbreekt,
-# kan niet afwijken.
+# Consistency of the ports in .env.local (spec nieuwe-app-script, behavior 9): the port in every URL belongs to its port key,
+# the same keys as `nieuwe-app.mjs poorten`. Show only key names, never a value. A URL key that is missing
+# cannot deviate.
 url_port() { sed -nE "s|^$1=[a-zA-Z][a-zA-Z0-9+.-]*://([^@/]*@)?[^:/?#]*:([0-9]+).*|\2|p" .env.local 2>/dev/null | tail -1 || true; }
 check_env_ports() {
   local pair key port_key default mismatches=0
@@ -129,7 +129,7 @@ expect_version() {
   fi
 }
 
-# Ondersteunde Ubuntu-versies (framework §11). Gelezen, niet uitgevoerd; DOCTOR_OS_RELEASE alleen voor test/scripts/doctor.test.ts.
+# Supported Ubuntu versions (framework §11). Read, not run; DOCTOR_OS_RELEASE only for test/scripts/doctor.test.ts.
 os_release="${DOCTOR_OS_RELEASE:-/etc/os-release}"
 os_field() { sed -nE "s/^$1=[\"']?([^\"']*)[\"']?$/\1/p" "$os_release" 2>/dev/null | head -1 || true; }
 os_id="$(os_field ID)"
@@ -141,7 +141,7 @@ else
     "stop en vraag de eigenaar (docs/nieuwe-app.md, Standaardwaarden)"
 fi
 
-# Niet op een Windows-schijf (R-WORK-25): via 9p is alles veel trager en werkt file-watching niet. DOCTOR_REPO_PATH alleen voor test/scripts/doctor.test.ts.
+# Not on a Windows drive (R-WORK-25): via 9p everything is much slower and file watching does not work. DOCTOR_REPO_PATH only for test/scripts/doctor.test.ts.
 repo_path="${DOCTOR_REPO_PATH:-$(pwd -P)}"
 if [[ "$repo_path" == /mnt/[a-zA-Z] || "$repo_path" == /mnt/[a-zA-Z]/* ]]; then
   fail "de repo staat op een Windows-schijf ($repo_path)" "kloon naar ext4, bijvoorbeeld ~/code/<slug> (docs/nieuwe-app.md, Fout → oorzaak)"
@@ -170,15 +170,15 @@ elif bwrap --ro-bind / / --unshare-all true 2>/dev/null; then
 else
   fail "bubblewrap start geen sandbox" "docs/nieuwe-app.md, probleemtabel"
 fi
-# De kooi voor destructieve en overgenomen commando's (ADR 0072): dezelfde proef als vóór elk kooicommando.
+# The cage for destructive and adopted commands (ADR 0072): the same trial as before every cage command.
 if mise exec -- node scripts/kit/kooi.mjs --proef >/dev/null 2>&1; then
   ok "de kooi schermt af (node scripts/kit/kooi.mjs --proef)"
 else
   fail "de kooi schermt niet af" "node scripts/kit/kooi.mjs --proef toont de oorzaak (docs/ENVIRONMENT.md)"
 fi
 
-# Minimale Claude Code-versie (ADR 0045 punt 3): vanaf daar valt het rolhek dicht bij storing (`onFailure: "block"`). Dezelfde
-# grens staat als MIN_CLAUDE_VERSIE in rails/hooks/lib/claude-versie.mjs (test/scripts/doctor-claude-versie.test.ts).
+# Minimum Claude Code version (ADR 0045 point 3): from there the role gate fails closed on a fault (`onFailure: "block"`). The same
+# limit is MIN_CLAUDE_VERSIE in rails/hooks/lib/claude-versie.mjs (test/scripts/doctor-claude-versie.test.ts).
 min_claude=2.1.295
 if ! command -v claude >/dev/null; then
   skip "Claude Code niet gevonden: versiecontrole overgeslagen"

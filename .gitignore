@@ -11,20 +11,20 @@ test-results/
 !.env.example
 .DS_Store
 .claude/settings.local.json
-# Worktrees van subagents (Claude Code); elk een eigen kopie van de repo.
+# Worktrees of subagents (Claude Code); each its own copy of the repo.
 .claude/worktrees/
 .claude/hooks/.cache/
 mise.local.toml
 blob-report/
 .runner-output/
 .runner-canary.*
-# Resultaatbestanden van nieuwe-app.mjs, doctor en bootstrap (spec nieuwe-app-script).
+# Result files of nieuwe-app.mjs, doctor and bootstrap (spec nieuwe-app-script).
 .template/
-# Reviewpakketten van scripts/kit/reviewpakket.mjs (spec agents-leveren, OV-4).
+# Review packages of scripts/kit/reviewpakket.mjs (spec agents-leveren, OV-4).
 .reviewpakket/
 *.log
-# Fixture-pakketten voor dependency-cruiser (test/rails/depcruise.test.ts).
+# Fixture packages for dependency-cruiser (test/rails/depcruise.test.ts).
 !test/rails/fixtures/depcruise/node_modules/
 
-# Tijdelijke uitvoer van de rails-tests
+# Temporary output of the rails tests
 test/rails/.tmp-*

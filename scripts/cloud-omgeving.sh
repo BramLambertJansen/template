@@ -1,10 +1,10 @@
 #!/bin/sh
-# Inhoud voor het veld "Setup script" van een cloudomgeving van Claude Code (docs/ENVIRONMENT.md, Opzetten). Het veld
-# draait in de map boven de clone, dus dit script zoekt scripts/cloud-setup.sh onder de startmap: in de map zelf (gestart
-# in de root van een repo) en één niveau dieper (<naam>/scripts/), niet in node_modules. Elk gevonden script draait, in
-# vaste volgorde (LC_ALL=C). Exitcode: die van het eerste script dat faalt, anders 0; niets gevonden is exit 1.
-# Er staat geen repo-naam in: één omgeving dient elke repo die dit script meebrengt. POSIX-sh: niet gemeten is of het
-# veld zijn tekst met bash of met sh draait.
+# Content for the field "Setup script" of a cloud environment of Claude Code (docs/ENVIRONMENT.md, Opzetten). The field
+# runs in the directory above the clone, so this script looks for scripts/cloud-setup.sh below the start directory:
+# in the directory itself (started in the root of a repo) and one level deeper (<naam>/scripts/), not in node_modules.
+# Every script found runs, in fixed order (LC_ALL=C). Exit code: that of the first script that fails, otherwise 0;
+# nothing found is exit 1. It holds no repo name: one environment serves every repo that brings this script. POSIX sh:
+# it was not measured whether the field runs its text with bash or with sh.
 set -u
 start="$PWD"
 status=0
@@ -14,7 +14,7 @@ while IFS= read -r script; do
   [ -n "$script" ] || continue
   gevonden=1
   printf '→ %s\n' "$script"
-  # stdin van /dev/null: een stap van het script (apt-get, pnpm) leest anders de rest van de lijst hieronder op.
+  # stdin from /dev/null: a step of the script (apt-get, pnpm) otherwise reads up the rest of the list below.
   bash "$script" </dev/null
   code=$?
   if [ "$code" -ne 0 ] && [ "$status" -eq 0 ]; then status=$code; fi

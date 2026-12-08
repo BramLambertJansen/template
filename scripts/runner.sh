@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Draait door de agent geschreven tests en configs in de runner-container (ADR 0044): beperkte read-only invoer, geen
-# capabilities, alleen op het interne netwerk test-net met een eigen, verse test-database.
-# Gebruik: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]   (via pnpm test:db, pnpm ui:check,
-# pnpm db:generate en pnpm check:snapshot)
+# Runs tests and configs written by the agent in the runner container (ADR 0044): limited read-only input, no
+# capabilities, only on the internal network test-net with its own fresh test database.
+# Usage: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]   (via pnpm test:db, pnpm ui:check,
+# pnpm db:generate and pnpm check:snapshot)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Zelfverdediging, vóór elke git-aanroep: de aanroeper bepaalt niet welke repository, config of objecten git gebruikt.
-# Weg met elke GIT_*-variabele (GIT_DIR, GIT_CONFIG_COUNT/KEY/VALUE, GIT_CONFIG_GLOBAL, ...); geen vervangende objecten
-# (git replace), geen systeemconfig en nooit een wachtwoordprompt.
+# Self-defense, before every git call: the caller does not decide which repository, config or objects git uses.
+# Away with every GIT_* variable (GIT_DIR, GIT_CONFIG_COUNT/KEY/VALUE, GIT_CONFIG_GLOBAL, ...); no replacement objects
+# (git replace), no system config and never a password prompt.
 while IFS= read -r name; do unset "$name"; done < <(compgen -e | grep '^GIT_' || true)
 export GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1
 
-# De globale git-config (core.sshCommand, http.proxy, ...) komt alleen uit de echte home van de gebruiker, niet uit een
-# door de aanroeper gekozen HOME of XDG_CONFIG_HOME. De home komt uit de gebruikersdatabase (getent, op macOS dscl).
+# The global git config (core.sshCommand, http.proxy, ...) comes only from the real home of the user, not from a
+# HOME or XDG_CONFIG_HOME chosen by the caller. The home comes from the user database (getent, on macOS dscl).
 unset XDG_CONFIG_HOME
 account_home=""
 if command -v getent >/dev/null 2>&1; then
@@ -28,32 +28,32 @@ if [[ -z "$account_home" ]]; then
 fi
 export HOME="$account_home"
 
-# Wat de host vóór de container uitvoert of leest, moet gelijk zijn aan wat al op main staat (ADR 0044 punt 3–4):
-# lokaal aan de merge-base met de echte main bij de remote (git ls-remote, zoals .claude/hooks/laden.mjs), niet met de
-# lokale ref origin/main die een agent kan verleggen; zo draait ook een gecommitte wijziging niet ongelezen op de host. In
-# CI (ondiepe checkout, wegwerp-runner) aan HEAD. Alleen de eigenaar mag dat met --sta-wijzigingen-toe overslaan, na het
-# lezen van de wijziging.
-# 'compose.*.yaml' staat gequote: git leest het als pathspec, bash expandeert het niet naar de bestanden die nu bestaan
-# (een verwijderd compose.<x>.yaml viel dan uit de vergelijking). De hook (rails/hooks/lib/runner-authority.mjs)
-# heeft dezelfde lijst; test/scripts/runner-host-files.test.ts houdt ze gelijk.
+# What the host runs or reads before the container must equal what is already on main (ADR 0044 point 3–4):
+# locally the merge-base with the real main at the remote (git ls-remote, like .claude/hooks/laden.mjs), not the
+# local ref origin/main that an agent can move; so even a committed change does not run unread on the host. In
+# CI (shallow checkout, throwaway runner) HEAD. Only the owner may skip that with --sta-wijzigingen-toe, after
+# reading the change.
+# 'compose.*.yaml' is quoted: git reads it as a pathspec, bash does not expand it to the files that exist now
+# (a removed compose.<x>.yaml would then drop out of the comparison). The hook (rails/hooks/lib/runner-authority.mjs)
+# has the same list; test/scripts/runner-host-files.test.ts keeps them equal.
 HOST_FILES=(scripts package.json pnpm-workspace.yaml .npmrc .pnpmfile.cjs mise.toml compose.yaml 'compose.*.yaml'
   compose.override.yaml db/test.env db/docker vitest.config.ts playwright.config.ts vite.config.ts)
 
 suite="${1:-}"
-# Het Engelse woord wordt vóór elke vergelijking het Nederlandse, dus uitvoer en meldingen blijven gelijk (spec
-# english-conversion-expand, D2 en D22); test/scripts/expand-cli.test.ts houdt de paren gelijk aan bilingual.mjs.
+# The English word becomes the Dutch one before every comparison, so output and messages stay the same (spec
+# english-conversion-expand, D2 and D22); test/scripts/expand-cli.test.ts keeps the pairs equal to bilingual.mjs.
 case "$suite" in
   gen-volgorde|gen-order) suite=gen-volgorde ;;
 esac
 case "$suite" in
-  # pgTAP eerst: die tests draaien in een teruggedraaide transactie en verwachten de verse database na de migraties.
-  # Ook na een rode pgTAP draait runner (de integratietests); de suite faalt daarna met een overzicht (zie de lus onderaan).
+  # pgTAP first: those tests run in a rolled-back transaction and expect the fresh database after the migrations.
+  # Even after a red pgTAP, runner runs (the integration tests); the suite then fails with an overview (see the loop at the bottom).
   db) services=(test-pgtap runner) ;;
   ui) services=(ui-runner) ;;
-  # Uitvoer naar .runner-output/gen; scripts/db-generate.sh zet die op zijn plek.
-  # gen-volgorde (scripts/check-snapshot.sh): dezelfde SQL-bouw, met de toegevoegde migraties in de tijdelijke invoermap
-  # hernoemd naar een latere versie (rename_arrival_order hieronder). Alleen gen-snapshot: scripts/check-snapshot.sh
-  # vergelijkt na die bouw alleen de SQL-dump; schema.ts controleert de eerste bouw al (leerpunt #812).
+  # Output to .runner-output/gen; scripts/db-generate.sh puts it in place.
+  # gen-volgorde (scripts/check-snapshot.sh): the same SQL build, with the added migrations in the temporary input directory
+  # renamed to a later version (rename_arrival_order below). Only gen-snapshot: scripts/check-snapshot.sh
+  # compares only the SQL dump after that build; the first build already checks schema.ts (lesson #812).
   gen) services=(gen-snapshot gen-schema) ;;
   gen-volgorde) services=(gen-snapshot) ;;
   *) echo "Gebruik: scripts/runner.sh db|ui|gen|gen-volgorde [--sta-wijzigingen-toe]" >&2; exit 2 ;;
@@ -65,13 +65,13 @@ unsafe_host_path() {
   exit 1
 }
 
-# Een veilig hostpad: vaste tekenset, geen . of .. en zelf noch een map erin een symlink (net als safeRepositoryPath in de
-# hook). Bestaat een voorvoegsel niet, dan valt er voor dat pad niets te controleren. Draait vóór de git-status-controle,
-# lokaal en in CI.
+# A safe host path: fixed character set, no . or .. and neither itself nor a directory in it a symlink (like safeRepositoryPath in the
+# hook). If a prefix does not exist, there is nothing to check for that path. Runs before the git status check,
+# locally and in CI.
 check_host_paths() {
   local ignored hostpath prefix part
   local -a parts
-  local LC_ALL=C # de tekenreeksen [A-Za-z] hangen anders van de locale af
+  local LC_ALL=C # otherwise the character ranges [A-Za-z] depend on the locale
   ignored="$(git ls-files --others --ignored --exclude-standard -- "${HOST_FILES[@]}")"
   if [[ -n "$ignored" ]]; then
     printf '✗ Genegeerde bestanden in hostpaden; de host zou ze ongezien gebruiken:\n%s\n' "$ignored" >&2
@@ -98,9 +98,9 @@ origin_untrusted() {
   exit 1
 }
 
-# Herkomst van origin: precies één remote.origin.url, uit de config van de repo zelf (niet uit ~/.gitconfig, XDG of een
-# include-bestand), en git gebruikt die url ongewijzigd (geen url.<x>.insteadOf die hem omlegt). Andere insteadOf- of
-# include-regels mogen blijven.
+# Origin of origin: exactly one remote.origin.url, from the config of the repo itself (not from ~/.gitconfig, XDG or an
+# include file), and git uses that url unchanged (no url.<x>.insteadOf that redirects it). Other insteadOf or
+# include lines may stay.
 check_origin_url() {
   local origins count file url expected used
   origins="$(git config --show-origin --get-all remote.origin.url || true)"
@@ -116,8 +116,8 @@ check_origin_url() {
   [[ "$used" == "$url" ]] || origin_untrusted "git gebruikt $used in plaats van $url (insteadOf legt origin om)"
 }
 
-# De merge-base van HEAD met main zoals de remote die nu meldt. Ontbreekt die commit lokaal, dan dicht falen: alleen een
-# fetch haalt hem op, en de lokale origin/main is geen vervanging.
+# The merge-base of HEAD with main as the remote reports it now. If that commit is missing locally, fail closed: only a
+# fetch gets it, and the local origin/main is no substitute.
 trusted_base() {
   local remote sha base
   local -a limit=()
@@ -128,7 +128,7 @@ trusted_base() {
     printf '  → Agent in Claude Code: draai het runnercommando kaal, als enige commando in de aanroep, vanuit de wortel, zonder cd, &&, pipe, omleiding of omhulsel; anders blijft het in de sandbox.\n' >&2
     exit 1
   fi
-  # Exact refs/heads/main: ls-remote matcht op het staartstuk, dus ook bijvoorbeeld refs/heads/fix/refs/heads/main.
+  # Exactly refs/heads/main: ls-remote matches on the tail, so also for example refs/heads/fix/refs/heads/main.
   sha="$(awk -F'\t' '$2=="refs/heads/main"{print $1}' <<<"$remote")"
   if [[ ! "$sha" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || ! git cat-file -e "$sha^{commit}" 2>/dev/null ||
     ! base="$(git merge-base "$sha" HEAD 2>/dev/null)"; then
@@ -163,8 +163,8 @@ case "${2:-}" in
 esac
 if ! $allow_changes; then check_host_files; fi
 
-# Alleen benodigde bronpaden; nooit .git, persoonlijke instellingen of losse bestanden uit de werkmap.
-# Git selecteert getrackte en nieuwe niet-genegeerde bestanden. Een gewijzigde test blijft dus gewoon meedraaien.
+# Only the needed source paths; never .git, personal settings or loose files from the worktree.
+# Git selects tracked and new non-ignored files. So a changed test simply keeps running along.
 RUNNER_INPUTS=(src test e2e public scripts rails db package.json pnpm-workspace.yaml
   tsconfig.base.json tsconfig.json tsconfig.node.json tsconfig.web.json
   vitest.config.ts playwright.config.ts vite.config.ts .prettierrc.json index.html)
@@ -179,7 +179,7 @@ check_input_path() {
   return 0
 }
 
-# Ook bij een eigenaaroverride blijven mountbronnen en de uitvoermap echte mappen, geen symlinks naar hostbestanden.
+# Even with an owner override, mount sources and the output directory stay real directories, no symlinks to host files.
 for input in "${RUNNER_INPUTS[@]}" node_modules .runner-output; do check_input_path "$input"; done
 
 export RUNNER_INPUT_DIR RUNNER_PRIVATE_CANARY RUNNER_PRIVATE_CANARY_NAME
@@ -190,13 +190,13 @@ cleanup_inputs() { rm -rf -- "$RUNNER_INPUT_DIR"; rm -f -- "$RUNNER_PRIVATE_CANA
 trap cleanup_inputs EXIT
 printf 'synthetische leesgrenscontrole\n' > "$RUNNER_PRIVATE_CANARY"
 
-# Een niet-getrackt bestand met meer dan één hardlink kan dezelfde inhoud hebben als een bestand buiten de repo (een
-# sleutel, een privébestand); git ziet dat niet en cp zou het meekopiëren. Getrackte bestanden blijven toegestaan.
+# An untracked file with more than one hardlink can have the same content as a file outside the repo (a
+# key, a private file); git does not see that and cp would copy it along. Tracked files stay allowed.
 check_untracked_links() {
   local input linked
   while IFS= read -r -d '' input; do
     [[ -f "$input" && ! -L "$input" ]] || continue
-    # find is draagbaar (geen GNU-stat nodig); faalt find, dan telt het bestand als hardlink.
+    # find is portable (no GNU stat needed); if find fails, the file counts as a hardlink.
     linked="$(find "./$input" -maxdepth 0 -links +1 -print 2>/dev/null || echo fout)"
     if [[ -n "$linked" ]]; then
       printf '✗ Niet-getrackt invoerbestand is een hardlink (linkcount > 1): %s\n' "$input" >&2
@@ -211,7 +211,7 @@ git ls-files --cached --others --exclude-standard -z -- "${RUNNER_INPUTS[@]}" > 
 while IFS= read -r -d '' input; do
   case "/$input/" in */.env/*|*/.env.*/*) continue ;; esac
   check_input_path "$input"
-  [[ -e "$input" ]] || continue # lokaal verwijderd bestand
+  [[ -e "$input" ]] || continue # file removed locally
   [[ -f "$input" ]] || unsafe_host_path "$input"
   cp --parents --no-dereference -- "$input" "$RUNNER_INPUT_DIR/"
 done < "$RUNNER_INPUT_DIR/files"
@@ -224,17 +224,17 @@ arrival_order_failed() {
   exit 1
 }
 
-# gen-volgorde (spec template-update, AC-7): de bouw op volgorde van binnenkomst. scripts/kit/migratie-volgorde.mjs noemt
-# per toegevoegde migratie één regel `<naam> <nieuwe naam>`, zodra er een is die niet later is dan de nieuwste bestaande (alle
-# toegevoegde, want productie past ze na de bestaande toe op versievolgorde); die bestanden
-# krijgen alleen in de kopie ($RUNNER_INPUT_DIR), nooit in de werkmap, de latere versie. Het hulpscript is hostcode onder
-# scripts (HOST_FILES) en draait met een lege omgeving: geen NODE_OPTIONS of andere variabele van de aanroeper. Zijn
-# uitvoer komt uit namen in de werkmap en is dus invoer: elke regel moet precies twee kale bestandsnamen van de vaste vorm
-# zijn (geen pad), de bron een gewoon bestand in de kopie en het doel vrij; anders stopt de runner.
+# gen-volgorde (spec template-update, AC-7): the build in order of arrival. scripts/kit/migratie-volgorde.mjs names
+# per added migration one line `<naam> <nieuwe naam>`, as soon as there is one that is not later than the newest existing one (all
+# added ones, because production applies them after the existing ones in version order); those files
+# get the later version only in the copy ($RUNNER_INPUT_DIR), never in the worktree. The helper script is host code under
+# scripts (HOST_FILES) and runs with an empty environment: no NODE_OPTIONS or other variable of the caller. Its
+# output comes from names in the worktree and is therefore input: every line must be exactly two bare file names of the fixed form
+# (no path), the source a regular file in the copy and the target free; otherwise the runner stops.
 rename_arrival_order() {
   local lines line from to dir="$RUNNER_INPUT_DIR/db/migrations"
   local form='^([0-9]{14}_[a-z0-9_]+\.sql) ([0-9]{14}_[a-z0-9_]+\.sql)$'
-  local LC_ALL=C # de tekenreeksen [a-z] hangen anders van de locale af
+  local LC_ALL=C # otherwise the character ranges [a-z] depend on the locale
   command -v node >/dev/null 2>&1 || arrival_order_failed "node ontbreekt op de host"
   lines="$(env -i PATH="$PATH" HOME="$HOME" GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 \
     node scripts/kit/migratie-volgorde.mjs)" || arrival_order_failed "scripts/kit/migratie-volgorde.mjs faalde"
@@ -251,7 +251,7 @@ rename_arrival_order() {
 }
 if [[ "$suite" == "gen-volgorde" ]]; then rename_arrival_order; fi
 
-# Geen invloed van de shell op compose: vaste bestanden, eigen projectnaam, nooit .env of .env.local.
+# No influence of the shell on compose: fixed files, own project name, never .env or .env.local.
 while IFS= read -r name; do unset "$name"; done < <(compgen -e | grep '^COMPOSE_' || true)
 export RUNNER_UID RUNNER_GID
 RUNNER_UID="$(id -u)"
@@ -260,8 +260,8 @@ project="template-test-$(printf '%s' "$PWD" | sha256sum | cut -c1-12)"
 COMPOSE=(docker compose -f compose.yaml --project-directory . --project-name "$project" --env-file db/test.env --profile test)
 compose() { "${COMPOSE[@]}" "$@"; }
 
-# Images eerst binnenhalen, elke poging begrensd: een hangende pull (gezien op mcr.microsoft.com) at anders de hele
-# time-out van gate:slow op en eindigde als "cancelled" zonder oorzaak. Een gezonde pull duurt in CI ruim onder een minuut.
+# Pull images first, every attempt bounded: a hanging pull (seen on mcr.microsoft.com) otherwise ate the whole
+# timeout of gate:slow and ended as "cancelled" without a cause. A healthy pull takes well under a minute in CI.
 pull_images() {
   local attempt
   for attempt in 1 2 3; do
@@ -280,13 +280,13 @@ cleanup() {
 trap cleanup EXIT
 compose down --volumes --remove-orphans >/dev/null 2>&1 || true
 pull_images
-# db draait door na een rode dienst (leerpunt #1080): pgTAP rolt elke test terug, dus de integratietests krijgen dezelfde
-# verse database en één CI-ronde toont alle fouten. gen, gen-volgorde en ui blijven fail-fast (gen-schema volgt op
+# db keeps running after a red service (lesson #1080): pgTAP rolls back every test, so the integration tests get the same
+# fresh database and one CI round shows all errors. gen, gen-volgorde and ui stay fail-fast (gen-schema follows
 # gen-snapshot).
 red=()
 for service in "${services[@]}"; do
   if ! compose run --rm --build "$service"; then
-    # Eerst laten zien waarom (migraties, pooler, Mailpit), dan pas opruimen via de trap.
+    # First show why (migrations, pooler, Mailpit), only then clean up via the trap.
     printf '\n✗ %s faalde. Logs van de testdiensten:\n' "$service" >&2
     compose logs --no-color --tail=60 test-db test-migrate test-pooler test-mailpit >&2 || true
     [[ "$suite" == "db" ]] || exit 1

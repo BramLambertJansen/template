@@ -1,10 +1,11 @@
--- Alleen lokaal en in CI: pgTAP in een eigen schema, buiten het schema-snapshot (pg_dump -N tap).
+-- Local and in CI only: pgTAP in its own schema, outside the schema snapshot (pg_dump -N tap).
 create schema tap;
 create extension pgtap schema tap;
 grant usage on schema tap to app_authenticated, app_migrator;
 grant execute on all functions in schema tap to app_authenticated, app_migrator;
--- pgTAP-tests wisselen als app_migrator naar app_authenticated om policies te testen (alleen lokaal en in CI;
--- inherit false: app_migrator krijgt geen rechten van die rol, alleen SET ROLE).
+-- pgTAP tests switch as app_migrator to app_authenticated to test policies (local and in CI only;
+-- inherit false: app_migrator gets no rights of that role, only SET ROLE).
 grant app_authenticated to app_migrator with inherit false, set true;
--- Idem voor app_jobs (spec achtergrondtaken): pgTAP toetst de rechten van de jobrol en app.purge_expired als die rol.
+-- Likewise for app_jobs (spec achtergrondtaken): pgTAP tests the rights of the job role and app.purge_expired as
+-- that role.
 grant app_jobs to app_migrator with inherit false, set true;

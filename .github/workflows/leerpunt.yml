@@ -1,7 +1,7 @@
-# Issue-check voor leerpunten (ADR 0078 punt 3, spec leerlus-bewijs AC-5 t/m AC-7): toetst elk issue met label `leerpunt`
-# aan het sjabloon en het sluitbewijs, en zet of haalt de labels `leerpunt-onvolledig` en `leerpunt-zonder-bewijs` weg met één
-# comment per soort. Sluit, heropent of bewerkt niets (triage blijft bij de eigenaar). Geen PR-check: draait op `issues` en
-# `issue_comment`, vanaf de default branch; alleen in de template-repo (`onderhoud.repository`, het script toetst dat).
+# Issue check for lessons (ADR 0078 point 3, spec leerlus-bewijs AC-5 to AC-7): checks every issue with label `leerpunt`
+# against the template and the closing evidence, and sets or removes the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` with one
+# comment per kind. Closes, reopens or edits nothing (triage stays with the owner). No PR check: runs on `issues` and
+# `issue_comment`, from the default branch; only in the template repo (`onderhoud.repository`, the script checks that).
 name: leerpunt
 
 on:

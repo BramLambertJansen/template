@@ -1,13 +1,13 @@
-// Zet de catalogus van de database om in src/api/db/schema.ts (Drizzle, met branded IDs). Puur: de introspectie
-// staat in scripts/db-introspect.mjs, de tests in test/scripts/schema-source.test.ts. Alleen kolomtypes: foreign keys,
-// checks en policies bewaakt de database zelf (pgTAP), niet het TypeScript-schema.
+// Turns the catalog of the database into src/api/db/schema.ts (Drizzle, with branded IDs). Pure: the introspection
+// is in scripts/db-introspect.mjs, the tests in test/scripts/schema-source.test.ts. Only column types: foreign keys,
+// checks and policies are guarded by the database itself (pgTAP), not by the TypeScript schema.
 
 /**
  * @typedef {object} Column
  * @property {string} schema
  * @property {string} table
  * @property {string} name
- * @property {string} udt        udt_name uit information_schema (bij een array zonder de `_`)
+ * @property {string} udt        udt_name from information_schema (for an array without the `_`)
  * @property {boolean} isArray
  * @property {boolean} nullable
  * @property {string | null} defaultExpr
@@ -16,7 +16,7 @@
  * @property {number | null} length
  * @property {number | null} precision
  * @property {number | null} scale
- * @property {boolean} [isView]  kolom van een view: alleen-lezen, zonder primary key of default
+ * @property {boolean} [isView]  column of a view: read-only, without a primary key or default
  */
 
 /**
@@ -28,13 +28,13 @@
 /**
  * @typedef {object} Catalog
  * @property {Column[]} columns
- * @property {Record<string, string[]>} primaryKeys  `schema.tabel` → kolommen
+ * @property {Record<string, string[]>} primaryKeys  `schema.tabel` → columns
  * @property {ForeignKey[]} foreignKeys
  */
 
-// IDs die core definieert (src/core/shared/ids.ts); de rest komt uit src/shared/ids.ts van de app.
+// IDs that core defines (src/core/shared/ids.ts); the rest comes from src/shared/ids.ts of the app.
 const CORE_BRANDS = new Set(['UserId']);
-// Better Auth is van core: zijn gebruikers-id is altijd een UserId. Een kolom die ernaar verwijst, erft dat.
+// Better Auth belongs to core: its user id is always a UserId. A column that references it inherits that.
 const BUILT_IN = { 'better_auth.user.id': 'UserId' };
 
 /** @param {string} name */
@@ -68,7 +68,7 @@ function baseType(column) {
       return ['smallint', `smallint(${name})`];
     case 'int4':
       return ['integer', `integer(${name})`];
-    // Centen en tellers passen in een JS-number tot 2^53 (framework §6: geld als gehele centen).
+    // Cents and counters fit in a JS number up to 2^53 (framework §6: money as whole cents).
     case 'int8':
       return ['bigint', `bigint(${name}, { mode: 'number' })`];
     case 'numeric':
@@ -86,13 +86,13 @@ function baseType(column) {
       return ['uuid', `uuid(${name})`];
     case 'jsonb':
       return ['jsonb', `jsonb(${name})`];
-    // Tijd als ISO-string (framework §6), alleen timestamptz.
+    // Time as an ISO string (framework §6), only timestamptz.
     case 'timestamptz':
       return ['timestamp', `timestamp(${name}, { withTimezone: true, mode: 'string' })`];
     case 'date':
       return ['date', `date(${name}, { mode: 'string' })`];
-    // regclass (bijv. app.retention.table_name) is een tabelverwijzing; Drizzle kent het niet, tekst volstaat.
-    // De tekstvorm volgt de search_path ('app.retention' of 'retention'): vergelijk in SQL, niet in TypeScript.
+    // regclass (e.g. app.retention.table_name) is a table reference; Drizzle does not know it, text suffices.
+    // The text form follows the search_path ('app.retention' or 'retention'): compare in SQL, not in TypeScript.
     case 'regclass':
       return ['text', `text(${name})`];
     case 'interval':
@@ -107,8 +107,8 @@ function baseType(column) {
 }
 
 /**
- * Brands per kolom: uit db/ids.json, plus alles wat via een foreign key naar een gebrande kolom verwijst. Een kolom `id`
- * of `*_id` zonder brand en zonder expliciete `null` in db/ids.json is een fout: een nieuwe tabel dwingt die keuze af.
+ * Brands per column: from db/ids.json, plus everything that references a branded column via a foreign key. A column `id`
+ * or `*_id` without a brand and without an explicit `null` in db/ids.json is an error: a new table forces that choice.
  * @param {Catalog} catalog
  * @param {Record<string, string | null>} declared
  */
@@ -168,7 +168,7 @@ function exportName(schema, table) {
 
 /**
  * @param {Catalog} catalog
- * @param {Record<string, string | null>} declared  inhoud van db/ids.json (`brands`)
+ * @param {Record<string, string | null>} declared  content of db/ids.json (`brands`)
  * @returns {string}
  */
 export function renderSchema(catalog, declared) {
@@ -197,7 +197,7 @@ export function renderSchema(catalog, declared) {
           ? `, (table) => [primaryKey({ columns: [${primaryKey.map((c) => `table.${camel(c)}`).join(', ')}] })]`
           : '';
       if (composite !== '') imports.add('primaryKey');
-      // Een view (bijv. app.accounts) wordt een bestaande Drizzle-view: alleen-lezen, de database levert de definitie.
+      // A view (e.g. app.accounts) becomes an existing Drizzle view: read-only, the database supplies the definition.
       const isView = columns[0]?.isView === true;
       const kind = isView ? 'view' : 'table';
       const factory = schema === 'public' ? (isView ? 'pgView' : 'pgTable') : `${camel(schema)}Schema.${kind}`;

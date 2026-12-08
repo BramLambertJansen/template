@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Eenmalig na het clonen, door de eigenaar (framework §8: de toolchain installeert de eigenaar, niet de agent).
-# Vooraf: de machine uit docs/nieuwe-app.md (Ubuntu 24.04 of 26.04, native of WSL2, Docker Engine, mise, gh, bubblewrap, socat).
-# Schrijft de uitslag per stap naar .template/bootstrap.json (spec nieuwe-app-script, werking 9), ook bij een fout (trap op
-# EXIT): de falende stap `fout`, de stappen erna `overgeslagen`. Met printf, zonder Node of jq: bij een falende
-# `mise install` is er geen Node. Bij de start gaan het eigen oude bestand en dat van de machinecontrole weg.
+# Once after cloning, by the owner (framework §8: the owner installs the toolchain, not the agent).
+# Beforehand: the machine from docs/nieuwe-app.md (Ubuntu 24.04 or 26.04, native or WSL2, Docker Engine, mise, gh, bubblewrap, socat).
+# Writes the result per step to .template/bootstrap.json (spec nieuwe-app-script, behavior 9), also on an error (trap on
+# EXIT): the failing step `fout`, the steps after it `overgeslagen`. With printf, without Node or jq: with a failing
+# `mise install` there is no Node. At the start our own old file and that of the machine check are removed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -52,10 +52,10 @@ mise trust
 done_steps=1
 mise install
 done_steps=2
-# Eén installatiepad voor pnpm (spec pnpm-sandbox-installatie): de module zet de store-vergrendeling (ADR 0110) en de melding.
+# One installation path for pnpm (spec pnpm-sandbox-installatie): the module sets the store lock (ADR 0110) and the message.
 mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup
 done_steps=3
-# lefthook heeft geen postinstall (pnpm-workspace.yaml: allowBuilds); de hooks komen alleen hier.
+# lefthook has no postinstall (pnpm-workspace.yaml: allowBuilds); the hooks come only from here.
 mise exec -- pnpm exec lefthook install
 done_steps=4
 scripts/doctor.sh --machine
