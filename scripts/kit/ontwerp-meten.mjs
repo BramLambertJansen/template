@@ -337,7 +337,7 @@ export function chromiumArgs(bron) {
 }
 
 /**
- * An https request with the whole redirect chain under our control (Playwright does not intercept a followed redirect):
+ * An https request with the whole redirect chain under its own control (Playwright does not intercept a followed redirect):
  * every step via `route.fetch` without redirect, and only the last response goes to the browser.
  * @param {import('@playwright/test').Route} route
  * @param {string} bron
