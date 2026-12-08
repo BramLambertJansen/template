@@ -1,9 +1,9 @@
-// Herijken krijgt een trigger (ADR 0070 punt 5, meting-stuurt/AC-7, R-DOC-08): sluit een PR een roadmap-fase, dan eist
-// check:roadmap een herijkingsregel in docs/roadmap-archief.md. Een fase sluit als ze op de basis minstens één open item had
-// (`- [ ]` onder `## Nu` of `## Volgende`, fase uit de eerste regel via `faseVan`) en in de werkmap geen meer (afgevinkt,
-// geparkeerd of verhuisd). De regel staat onder de kop `### Fase <n>`, begint met `Herijking fase <n>:` en noemt een ISO-datum,
-// `leespad` met een getal in KB en `trend`; hij is nieuw tegenover de basis. Items zonder fase tellen niet.
-// Pure kern zonder git of fs; check-roadmap.mjs levert de teksten.
+// Recalibration gets a trigger (ADR 0070 point 5, meting-stuurt/AC-7, R-DOC-08): when a PR closes a roadmap phase,
+// check:roadmap demands a recalibration line in docs/roadmap-archief.md. A phase closes when it had at least one open item
+// on the base (`- [ ]` under `## Nu` or `## Volgende`, phase from the first line via `faseVan`) and none left in the
+// worktree (ticked, parked or moved). The line sits under the heading `### Fase <n>`, starts with `Herijking fase <n>:` and
+// names an ISO date, `leespad` with a number in KB and `trend`; it is new against the base. Items without a phase do not count.
+// Pure core without git or fs; check-roadmap.mjs supplies the texts.
 import { faseVan } from './feiten-tekst.mjs';
 import { roadmapSection } from './roadmap-words.mjs';
 
@@ -12,7 +12,7 @@ const OPEN = /^- \[ \] (.*)$/;
 const KOP2 = /^## (.+?)\s*$/;
 
 /**
- * Per fasenummer het aantal open items onder `## Nu` en `## Volgende`.
+ * Per phase number the count of open items under `## Nu` and `## Volgende`.
  * @param {string | null} roadmap
  * @returns {Map<number, number>}
  */
@@ -33,7 +33,7 @@ export function openPerFase(roadmap) {
 }
 
 /**
- * De regels onder `### Fase <n>` (gevolgd door een spatie of het einde van de regel), tot de volgende `## `- of `### `-kop.
+ * The lines under `### Fase <n>` (followed by a space or the end of the line), up to the next `## ` or `### ` heading.
  * @param {string | null} archief @param {number} n
  */
 function onderFase(archief, n) {
@@ -57,7 +57,7 @@ function isHerijking(regel, n) {
 }
 
 /**
- * Meldingen voor elke fase die deze PR sluit zonder nieuwe herijkingsregel.
+ * Notices for every phase this PR closes without a new recalibration line.
  * @param {{ basisRoadmap: string | null, roadmap: string | null, basisArchief: string | null, archief: string | null }} teksten
  * @returns {{ key: string, message: string }[]}
  */

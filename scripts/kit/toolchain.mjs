@@ -1,12 +1,12 @@
-// Preflight van de toolchain (docs/ENVIRONMENT.md): vóór een script modules met dependencies laadt, één leesbare regel in
-// plaats van een stacktrace als Node niet de versie uit mise.toml is of node_modules ontbreekt of onvolledig is (verse cloudsessie zonder setup, onderbroken install).
-// Zonder dependencies, zodat het ook op een kale Node draait.
+// Preflight of the toolchain (docs/ENVIRONMENT.md): before a script loads modules with dependencies, one readable line
+// instead of a stack trace when Node is not the version from mise.toml or node_modules is missing or incomplete (fresh cloud session without setup, interrupted install).
+// Without dependencies, so that it also runs on a bare Node.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 /**
- * Zelfde major en minstens de versie uit mise.toml; dat valt binnen `engines` in package.json (`>=26.11 <27`).
+ * Same major and at least the version from mise.toml; that falls within `engines` in package.json (`>=26.11 <27`).
  * @param {string} node
  * @param {string} verwacht
  */
@@ -23,20 +23,20 @@ function passend(node, verwacht) {
 }
 
 const BOOTSTRAP = '`scripts/bootstrap.sh`';
-// Spec cloud-toolchain-zelfherstel/AC-11: in de cloud is een afwijkende versie vrijwel altijd een omgevingscache van vóór een
-// pin-bump; één herstelroute in plaats van een route per segment. Leerpunt #1087: brengt de branch zelf de hogere pin, dan
-// helpt een nieuwe sessie niet (de startup-hook installeert geen pin die afwijkt van main); `mise exec --` kiest de pin
-// van de branch, zoals de pre-push in lefthook.yml.
+// Spec cloud-toolchain-zelfherstel/AC-11: in the cloud a deviating version is almost always an environment cache from before
+// a pin bump; one repair route instead of a route per segment. Lesson #1087: when the branch itself brings the higher pin, a
+// new session does not help (the startup hook installs no pin that differs from main); `mise exec --` picks the pin
+// of the branch, like the pre-push in lefthook.yml.
 const CLOUD_OORZAAK =
   '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md';
 const WORKTREE_INSTALL = '`node scripts/kit/worktree-install.mjs`';
 
 /**
- * Per probleem het herstel (spec claude-sandbox-werkstraat AC-12): één regel, segmenten gescheiden door '; ', elk segment
- * "probleem → herstel". In de hoofdcheckout is elk herstel de bootstrap. In een gekoppelde worktree is een ontbrekende
- * node_modules iets wat de agent zelf herstelt; Node en pnpm blijven bij de eigenaar. Een probleem met eigen `herstel`
- * (een trage pnpm, waar de bootstrap niet helpt) noemt dat herstel.
- * Met `cloud` en een afwijkende Node- of pnpm-versie (`versie`): alle redenen en één herstelroute, de cloudoorzaak.
+ * Per problem the repair (spec claude-sandbox-werkstraat AC-12): one line, segments separated by '; ', each segment
+ * "problem → repair". In the main checkout every repair is the bootstrap. In a linked worktree a missing
+ * node_modules is something the agent repairs itself; Node and pnpm stay with the owner. A problem with its own `herstel`
+ * (a slow pnpm, where the bootstrap does not help) names that repair.
+ * With `cloud` and a deviating Node or pnpm version (`versie`): all reasons and one repair route, the cloud cause.
  * @param {Probleem[]} problemen
  * @param {{ worktree: boolean, cloud: boolean }} plek
  */
@@ -72,7 +72,7 @@ function nodeProblemen({ node, miseToml, nodeModules }) {
 
 /**
  * @param {{ node: string, miseToml: string, nodeModules: boolean, worktree?: boolean, cloud?: boolean }} feiten
- *   `worktree`: gekoppelde worktree (`.git` is een bestand); weggelaten = hoofdcheckout. `cloud`: sessie op claude.ai/code.
+ *   `worktree`: linked worktree (`.git` is a file); left out = main checkout. `cloud`: session on claude.ai/code.
  * @returns {string | null}
  */
 export function toolchainProbleem({ node, miseToml, nodeModules, worktree = false, cloud = false }) {
@@ -94,9 +94,9 @@ function pnpmPin(root) {
 }
 
 /**
- * Limiet voor `pnpm --version`. In rust ~2 s; onder een volle testsuite met veel parallelle feiten.mjs-processen liep de
- * oude limiet van 5 s af en meldde de voorcontrole ten onrechte een ontbrekende pnpm. Een ontbrekende of falende pnpm
- * faalt nog steeds direct; alleen een hangende pnpm wacht de limiet af.
+ * Limit for `pnpm --version`. At rest ~2 s; under a full test suite with many parallel feiten.mjs processes the
+ * old limit of 5 s ran out and the preflight wrongly reported a missing pnpm. A missing or failing pnpm
+ * still fails at once; only a hanging pnpm waits out the limit.
  */
 export const PNPM_TIMEOUT_MS = 20_000;
 
@@ -128,12 +128,12 @@ function pnpmProbleem(root, timeoutMs) {
     : { reden: `pnpm ${werkelijk}, verwacht exact ${verwacht} (packageManager)`, versie: true };
 }
 
-// Snelle aanwezigheidscontrole: deze bestanden bewijzen geen synchronisatie met lockfile of workspace.
-// Voor run/exec controleert pnpm dat zelf met verifyDepsBeforeRun: error (pnpm-workspace.yaml).
+// Quick presence check: these files prove no sync with the lockfile or workspace.
+// For run/exec pnpm checks that itself with verifyDepsBeforeRun: error (pnpm-workspace.yaml).
 const INSTALLATIE = ['.modules.yaml', 'typescript/package.json'];
 
 /**
- * Gekoppelde worktree: `.git` is een bestand (in de hoofdcheckout een map).
+ * Linked worktree: `.git` is a file (in the main checkout a directory).
  * @param {string} root
  */
 function isWorktree(root) {
@@ -146,8 +146,8 @@ function isWorktree(root) {
 
 /**
  * @param {string} root
- * @param {{ pnpmTimeoutMs?: number, cloud?: boolean }} [opties] `pnpmTimeoutMs`: alleen voor tests; standaard PNPM_TIMEOUT_MS.
- *   `cloud`: de ingang geeft hem mee (feiten.mjs uit `CLAUDE_CODE_REMOTE`); kiest de cloudoorzaak.
+ * @param {{ pnpmTimeoutMs?: number, cloud?: boolean }} [opties] `pnpmTimeoutMs`: only for tests; default PNPM_TIMEOUT_MS.
+ *   `cloud`: the entry point passes it (feiten.mjs from `CLAUDE_CODE_REMOTE`); picks the cloud cause.
  */
 export function toolchainProbleemIn(root, { pnpmTimeoutMs = PNPM_TIMEOUT_MS, cloud = false } = {}) {
   const worktree = isWorktree(root);
@@ -157,8 +157,8 @@ export function toolchainProbleemIn(root, { pnpmTimeoutMs = PNPM_TIMEOUT_MS, clo
     miseToml: existsSync(mise) ? readFileSync(mise, 'utf8') : '',
     nodeModules: INSTALLATIE.every((rel) => existsSync(path.join(root, 'node_modules', rel))),
   });
-  // pnpm wordt ook gecontroleerd als node_modules ontbreekt: beide staan dan in één regel, elk met eigen herstel.
-  // Ook een ontbrekende of ongeldige packageManager-pin staat erbij, met herstel scripts/bootstrap.sh.
+  // pnpm is also checked when node_modules is missing: both are then on one line, each with its own repair.
+  // A missing or invalid packageManager pin is listed too, with the repair scripts/bootstrap.sh.
   const pnpm = pnpmProbleem(root, pnpmTimeoutMs);
   if (pnpm !== null) problemen.push(pnpm);
   return problemen.length === 0 ? null : setupProbleem(problemen, { worktree, cloud });

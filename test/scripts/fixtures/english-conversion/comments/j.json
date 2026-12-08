@@ -1,0 +1,295 @@
+{
+  "part": "j",
+  "area": "scripts/kit",
+  "base": "eed26b95b4e9f10c73d10d0ced995e4358acc8d9",
+  "files": [
+    "scripts/kit/new-resource.mjs",
+    "scripts/kit/nieuwe-app.mjs",
+    "scripts/kit/normen.mjs",
+    "scripts/kit/onderdrukkingen.mjs",
+    "scripts/kit/ontwerp-meten.mjs",
+    "scripts/kit/pnpm-installeer.mjs",
+    "scripts/kit/pr-log.mjs",
+    "scripts/kit/pr-merge.mjs",
+    "scripts/kit/pr-resolve.mjs",
+    "scripts/kit/pr-verify.mjs",
+    "scripts/kit/proef-kopie.mjs",
+    "scripts/kit/ratchet.mjs",
+    "scripts/kit/recept-rolhek.mjs",
+    "scripts/kit/recepten.mjs",
+    "scripts/kit/reviewpakket.mjs",
+    "scripts/kit/roadmap-herijking.mjs",
+    "scripts/kit/ruleset-controle.mjs",
+    "scripts/kit/samenvatting.mjs",
+    "scripts/kit/schaduw.mjs",
+    "scripts/kit/snapshot-van-ci.mjs",
+    "scripts/kit/spec-koppen.mjs",
+    "scripts/kit/status-git.mjs",
+    "scripts/kit/template-release.mjs",
+    "scripts/kit/template-status.mjs",
+    "scripts/kit/toolchain.mjs",
+    "scripts/kit/worktree-install.mjs",
+    "scripts/kit/zonder-prompt.mjs"
+  ],
+  "acIds": {
+    "scripts/kit/new-resource.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 8
+      },
+      {
+        "ns": "privacy",
+        "ac": 2
+      },
+      {
+        "ns": "security",
+        "ac": 4
+      }
+    ],
+    "scripts/kit/normen.mjs": [
+      {
+        "ns": "krimp-op-normen",
+        "ac": 1
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 6
+      }
+    ],
+    "scripts/kit/onderdrukkingen.mjs": [
+      {
+        "ns": "onderdrukkingen-ratchet",
+        "ac": 2
+      },
+      {
+        "ns": "onderdrukkingen-ratchet",
+        "ac": 3
+      }
+    ],
+    "scripts/kit/pnpm-installeer.mjs": [
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 4
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 5
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 8
+      }
+    ],
+    "scripts/kit/pr-log.mjs": [
+      {
+        "ns": "ci-bewijs",
+        "ac": 5
+      }
+    ],
+    "scripts/kit/pr-verify.mjs": [
+      {
+        "ns": "ci-bewijs",
+        "ac": 7
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 22
+      }
+    ],
+    "scripts/kit/ratchet.mjs": [
+      {
+        "ns": "leesbudget",
+        "ac": 2
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 6
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 3
+      }
+    ],
+    "scripts/kit/roadmap-herijking.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 14
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 7
+      }
+    ],
+    "scripts/kit/samenvatting.mjs": [
+      {
+        "ns": "meting-stuurt",
+        "ac": 3
+      }
+    ],
+    "scripts/kit/schaduw.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 7
+      }
+    ],
+    "scripts/kit/spec-koppen.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 10
+      },
+      {
+        "ns": "spec-koppen",
+        "ac": 1
+      },
+      {
+        "ns": "spec-koppen",
+        "ac": 5
+      }
+    ],
+    "scripts/kit/template-release.mjs": [
+      {
+        "ns": "release-versie",
+        "ac": 1
+      }
+    ],
+    "scripts/kit/toolchain.mjs": [
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 11
+      }
+    ],
+    "scripts/kit/zonder-prompt.mjs": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 8
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "scripts/kit/new-resource.mjs",
+      "text": "*\n * @param {string} tekst\n * @param {GateWijziging} wijziging\n ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @param {unknown} fout @param {string} naam ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @param {string} tekst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @type {Stap[]} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @param {Stap} stap @param {boolean} schrijvend ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "*\n * @typedef {{ id: string, wie: 'migrator' | 'api', sql: string[], melding: string, klopt: (waarde: string, r: Uitvoer) => boolean }} Bewering\n ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/nieuwe-app.mjs",
+      "text": "* @param {string} bestand ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @typedef {{ oud: string, doel: string }} Regel ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @typedef {{ intro: string[], secties: Map<string, Regel[]>, fouten: string[] }} Lijst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @type {Lijst} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @type {Regel[] | null} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/normen.mjs",
+      "text": "* @param {string} regel @param {{ sectie: Regel[], nr: number, fouten: string[] }} waar ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/onderdrukkingen.mjs",
+      "text": "* @param {string} bestand @param {string} regel ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/ontwerp-meten.mjs",
+      "text": " Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]",
+      "class": "quote"
+    },
+    {
+      "file": "scripts/kit/pnpm-installeer.mjs",
+      "text": "*\n * @typedef {{ status: number, uitvoer: string } | { signaal: NodeJS.Signals } | { fout: Error }} PnpmUitslag\n ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/pr-resolve.mjs",
+      "text": "* @typedef {{ uit: string[], fout: string[], code: number }} Uitkomst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/recept-rolhek.mjs",
+      "text": "* @typedef {{ commando: string, regel: number, uitzondering: boolean, span: boolean }} Kandidaat ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/reviewpakket.mjs",
+      "text": "* @param {string} tekst @param {string} taal ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/roadmap-herijking.mjs",
+      "text": "* @param {string} regel @param {number} n ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/schaduw.mjs",
+      "text": "* @param {unknown} regel @param {number} index ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/schaduw.mjs",
+      "text": "* @param {Uitvoerders} uitvoerders @param {string} naam ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/schaduw.mjs",
+      "text": "* @param {Uitvoerders} uitvoerders @param {Regel} regel @returns {Promise<Violation[]>} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "text": "* @param {string} tekst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/snapshot-van-ci.mjs",
+      "text": "* @type {Bestanden} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/zonder-prompt.mjs",
+      "text": "* @param {string} tekst @returns {Regels | null} ",
+      "class": "commented-code"
+    }
+  ]
+}

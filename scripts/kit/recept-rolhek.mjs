@@ -1,6 +1,6 @@
-// Spec agent-recepten (leerpunt #893): een commando dat een agentinstructie of de receptenkaart voorschrijft, komt door het
-// rolhek (`decide`) en door `permissions.deny`, en een `gh api`-endpoint met {owner} of {repo} staat tussen aanhalingstekens.
-// Aangeroepen vanuit `docsViolations` (check-docs.mjs).
+// Spec agent-recepten (lesson #893): a command that an agent instruction or the recipe card prescribes passes the
+// role gate (`decide`) and `permissions.deny`, and a `gh api` endpoint with {owner} or {repo} is in quotes.
+// Called from `docsViolations` (check-docs.mjs).
 
 import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
@@ -11,7 +11,7 @@ import { dekt } from './zonder-prompt.mjs';
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {import('../../rails/hooks/lib/rolhek.mjs').Config} Config */
 /** @typedef {{ config: Config, netwerkvormen: string[], deny: string[] }} Regels */
-/** `span`: uit een codespan buiten de kaart (alleen daar geldt de uitzondering voor een kale `pnpm <script>`). */
+/** `span`: from a code span outside the card (only there the exception for a bare `pnpm <script>` applies). */
 /** @typedef {{ commando: string, regel: number, uitzondering: boolean, span: boolean }} Kandidaat */
 
 const GATES = '.claude/gates.json';
@@ -27,7 +27,7 @@ const PROGRAMMA = /^(?:git|gh|pnpm|node) /;
 const AFGEKORT = /[*…]|\.\.\./;
 // A refusal word in Dutch or English from the shared word table (spec english-conversion-expand, deel J).
 const AFWIJZING = new RegExp(`(?<![\\p{L}\\p{N}_-])${alternation('refusalWord')}(?![\\p{L}\\p{N}_-])`, 'iu');
-// Een zin eindigt bij `;`, een zinseinde, een witregel, een `|` zonder `\` ervoor, of een regeleinde vóór `|` of een lijstmarker.
+// A sentence ends at `;`, a sentence end, a blank line, a `|` without a `\` before it, or a line end before `|` or a list marker.
 const ZINSGRENS = /;|[.!?](?=\s)|\n[ \t]*\n|(?<!\\)\||\n(?=[ \t]*(?:\||[-*][ \t]|\d+\.[ \t]))/g;
 const ENDPOINT = /\{(?:owner|repo)\}/g;
 
@@ -54,8 +54,8 @@ function geldigeJson(tekst) {
 }
 
 /**
- * De regels uit gates.json (met het app-bestand) en settings.json, een melding bij ongeldige JSON, of null als het rolhek
- * de configuratie niet laadt.
+ * The rules from gates.json (with the app file) and settings.json, a notice on invalid JSON, or null when the role gate
+ * does not load the configuration.
  * @param {string[]} files @param {(file: string) => string} read @returns {Regels | Violation | null}
  */
 function leesRegels(files, read) {
@@ -71,12 +71,12 @@ function leesRegels(files, read) {
     );
     return { config, netwerkvormen: teksten(veld(veld(settings, 'sandbox'), 'excludedCommands')), deny };
   } catch {
-    // Een gates.json die het rolhek niet laadt: de vorm bewaken andere deelchecks (docs:paden), het rolhek faalt dan dicht.
+    // A gates.json the role gate does not load: other sub-checks guard the shape (docs:paden), the role gate then fails closed.
     return null;
   }
 }
 
-/** De weigering van het rolhek voor de hoofdsessie, of null. @param {Regels} regels @param {string} commando */
+/** The refusal of the role gate for the main session, or null. @param {Regels} regels @param {string} commando */
 function rolhekReden(regels, commando) {
   const ctx = {
     root: '/repo',
@@ -94,7 +94,7 @@ function rolhekReden(regels, commando) {
   return decide({ tool_name: 'Bash', tool_input: { command: commando } }, ctx).deny[0] ?? null;
 }
 
-/** Staat `{owner}` of `{repo}` ergens buiten aanhalingstekens? @param {string} commando */
+/** Whether `{owner}` or `{repo}` is anywhere outside quotes. @param {string} commando */
 function kaalEndpoint(commando) {
   if (!/^gh\s+api\s/.test(commando)) return false;
   for (const treffer of commando.matchAll(ENDPOINT)) {
@@ -106,7 +106,7 @@ function kaalEndpoint(commando) {
   return false;
 }
 
-/** De reden van een melding, of null. @param {Regels} regels @param {string} commando */
+/** The reason of a notice, or null. @param {Regels} regels @param {string} commando */
 function reden(regels, commando) {
   const ingevuld = commando.replace(/<[^>]+>/g, '1');
   const rolhek = rolhekReden(regels, ingevuld);
@@ -117,7 +117,7 @@ function reden(regels, commando) {
   return null;
 }
 
-/** De inhoud van een codespan, als hij op een commando lijkt. @param {string} span @returns {string | null} */
+/** The content of a code span, when it looks like a command. @param {string} span @returns {string | null} */
 function alsCommando(span) {
   const inhoud = span
     .replace(/^`+|`+$/g, '')
@@ -127,7 +127,7 @@ function alsCommando(span) {
   return PROGRAMMA.test(inhoud) && !AFGEKORT.test(inhoud) ? inhoud : null;
 }
 
-/** De regels van codeblokken als kandidaat; de tekst erbuiten met lege regels op hun plek. @param {string} ruw */
+/** The lines of code blocks as candidates; the text outside them with empty lines in their place. @param {string} ruw */
 function splitsBlokken(ruw) {
   /** @type {Kandidaat[]} */
   const blokregels = [];
@@ -148,7 +148,7 @@ function splitsBlokken(ruw) {
   return { tekst: tekst.join('\n'), blokregels };
 }
 
-/** De zin rond `index`, zonder codespans. @param {string} tekst @param {{ start: number, eind: number }[]} spans @param {number} index */
+/** The sentence around `index`, without code spans. @param {string} tekst @param {{ start: number, eind: number }[]} spans @param {number} index */
 function zinRond(tekst, spans, index) {
   const binnen = (/** @type {number} */ i) => spans.some((span) => i >= span.start && i < span.eind);
   let begin = 0;
@@ -192,13 +192,13 @@ function kaartKandidaten(ruw) {
   );
 }
 
-/** Een kale `pnpm <script>` die met een nummer wel door het rolhek komt, is een verwijzing. @param {Regels} regels @param {string} commando */
+/** A bare `pnpm <script>` that does pass the role gate with a number is a reference. @param {Regels} regels @param {string} commando */
 function verwijzing(regels, commando) {
   return /^pnpm [\w:-]+$/.test(commando) && rolhekReden(regels, `${commando} 1`) === null;
 }
 
 /**
- * Spec agent-recepten: de voorgeschreven commando's in de agentinstructies en de kaart.
+ * Spec agent-recepten: the prescribed commands in the agent instructions and the card.
  * @param {string[]} files @param {(file: string) => string} read @returns {Violation[]}
  */
 export function receptRolhekViolations(files, read) {

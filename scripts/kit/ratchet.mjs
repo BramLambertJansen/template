@@ -1,15 +1,15 @@
-// Ratchet (framework §4, ADR 0045): bestaande overtredingen staan in .kit/baseline.json. Een nieuwe overtreding faalt;
-// een opgeloste die nog in de baseline staat ook, tot `pnpm ratchet:update` hem weghaalt. Zo daalt schuld alleen.
-// De baseline laten groeien is een gate-wijziging (.kit/ is beschermd). ESLint heeft een eigen ratchet:
-// eslint-suppressions.json met `pnpm lint:prune`, waarin geen paar (bestand, lintregel) mag stijgen (strikt,
-// spec onderdrukkingen-ratchet). Twee kanalen naast de baseline (ADR 0065): `meldingen` ("let op",
-// stdout en de samenvatting van de CI-job, nooit een andere exitcode) en `strikt` (altijd rood, komt nooit in de baseline, ook niet met --update).
-// Strikt zijn onder meer de krimpcontrole, de onderdrukkingen-ratchet, `ac-toets` (een nieuwe of gewijzigde AC noemt
-// zijn testbestand achter `Toets:`) en de schaduwmodus (ADR 0106, scripts/kit/schaduw.mjs): `schaduw-register` (het schema
-// van .kit/schaduw.json) en `schaduw-termijn` (einddatum tegen de commitdatum van HEAD, uitvoerders). Een controle in
-// schaduw heeft een uitvoerder in de map `schaduw` hieronder; die draait één keer per run en meldt zijn treffers in
-// `meldingen` als `schaduw: <naam>: <treffer>`. De groene regel noemt ook de strikte modules. Zonder vergelijkingsbasis
-// (geen origin/main) is elke strikte check die met main vergelijkt rood, lokaal en in CI (scripts/kit/basis.mjs, spec gate-basis).
+// Ratchet (framework §4, ADR 0045): existing violations are in .kit/baseline.json. A new violation fails;
+// so does a fixed one that is still in the baseline, until `pnpm ratchet:update` removes it. So debt only goes down.
+// Letting the baseline grow is a gate change (.kit/ is protected). ESLint has its own ratchet:
+// eslint-suppressions.json with `pnpm lint:prune`, in which no pair (file, lint rule) may rise (strict,
+// spec onderdrukkingen-ratchet). Two channels next to the baseline (ADR 0065): `meldingen` ("let op",
+// stdout and the summary of the CI job, never another exit code) and `strikt` (always red, never goes into the baseline, not even with --update).
+// Strict are among others the shrink check, the suppressions ratchet, `ac-toets` (a new or changed AC names
+// its test file after `Toets:`) and shadow mode (ADR 0106, scripts/kit/schaduw.mjs): `schaduw-register` (the schema
+// of .kit/schaduw.json) and `schaduw-termijn` (end date against the commit date of HEAD, runners). A check in
+// shadow has a runner in the map `schaduw` below; it runs once per run and reports its hits in
+// `meldingen` as `schaduw: <naam>: <treffer>`. The green line also names the strict modules. Without a comparison base
+// (no origin/main) every strict check that compares with main is red, locally and in CI (scripts/kit/basis.mjs, spec gate-basis).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { format, resolveConfig } from 'prettier';
 import { ongetracktMelding } from './ac-dekking.mjs';
@@ -35,8 +35,8 @@ const BASELINE = '.kit/baseline.json';
 /** @typedef {{ key: string, message: string }} Violation */
 
 /**
- * Uitvoerders van controles in schaduw (spec schaduwmodus): sleutel = `naam` in .kit/schaduw.json. Leeg zolang het register
- * leeg is; een uitvoerder geeft precies `{ treffers: string[] }`, al het andere is een skip en strikt rood.
+ * Runners of checks in shadow (spec schaduwmodus): key = `naam` in .kit/schaduw.json. Empty as long as the registry
+ * is empty; a runner returns exactly `{ treffers: string[] }`, anything else is a skip and strictly red.
  * @type {Record<string, () => Promise<{ treffers: string[] }>>}
  */
 export const schaduw = {
@@ -50,21 +50,21 @@ export const checks = {
   'check-docs': () => docsViolations(process.cwd()),
 };
 
-/** Overtredingen die nooit in de baseline komen (leesbudget/AC-6). @type {Record<string, () => Promise<Violation[]>>} */
+/** Violations that never go into the baseline (leesbudget/AC-6). @type {Record<string, () => Promise<Violation[]>>} */
 export const strikt = {
   'check-docs (krimp)': () => docsKrimp(process.cwd()),
-  // Geen onderdrukking in eslint-suppressions.json stijgt (spec onderdrukkingen-ratchet).
+  // No suppression in eslint-suppressions.json rises (spec onderdrukkingen-ratchet).
   'eslint-onderdrukkingen': () =>
     Promise.resolve(onderdrukkingenUitGit(process.cwd(), process.env['GITHUB_ACTIONS'] === 'true')),
-  // Geen conflictmarker in een getrackt tekstbestand (leerpunt #495).
+  // No conflict marker in a tracked text file (lesson #495).
   conflictmarkers: () => Promise.resolve(conflictMarkerViolations(process.cwd())),
-  // pgTAP-bestanden in de vorm van R-TEST-05 (spec proza-checks).
+  // pgTAP files in the shape of R-TEST-05 (spec proza-checks).
   'pgtap-vorm': () => Promise.resolve(pgTapVormViolations(process.cwd())),
-  // Een nieuwe of gewijzigde AC noemt zijn testbestand (spec ac-toets).
+  // A new or changed AC names its test file (spec ac-toets).
   'ac-toets': () => Promise.resolve(acToetsUitGit(process.cwd())),
-  // Het schaduwregister heeft de vorm uit de spec en wordt niet verlengd (spec schaduwmodus).
+  // The shadow registry has the shape from the spec and is not extended (spec schaduwmodus).
   'schaduw-register': () => Promise.resolve(registerViolations(process.cwd())),
-  // Geen controle in schaduw na haar einddatum of zonder volledige uitvoerder (spec schaduwmodus).
+  // No check in shadow after its end date or without a complete runner (spec schaduwmodus).
   'schaduw-termijn': () => termijnViolations(process.cwd(), schaduw),
   // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
   'rename-map': () => Promise.resolve(renameMapViolations(process.cwd())),
@@ -85,7 +85,7 @@ export const strikt = {
   'doc-refs': () => Promise.resolve(docRefsViolations(process.cwd())),
 };
 
-/** Meldingen zonder overtreding (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */
+/** Notices without a violation (leesbudget/AC-2). @type {Record<string, () => Promise<string[]>>} */
 export const meldingen = {
   'check-docs': () => docsMeldingen(process.cwd()),
   'eslint-onderdrukkingen': () => Promise.resolve(onderdrukkingMeldingenUitGit(process.cwd())),
@@ -127,13 +127,13 @@ async function update() {
   const baseline = {};
   for (const [name, run] of Object.entries(checks))
     baseline[name] = (await run()).map((violation) => violation.key).sort();
-  // Via Prettier: anders keurt format:check de baseline af zodra hij een lange lijst bevat.
+  // Via Prettier: otherwise format:check rejects the baseline as soon as it holds a long list.
   const options = (await resolveConfig(BASELINE)) ?? {};
   writeFileSync(BASELINE, await format(JSON.stringify(baseline), { ...options, filepath: BASELINE }));
   console.info(`${BASELINE} bijgewerkt. Groeit hij, dan is dit een gate-wijziging (akkoord eigenaar).`);
 }
 
-/** Drukt de meldingen af op stdout en in de samenvatting van de CI-job (meting-stuurt/AC-3); de exitcode blijft. */
+/** Prints the notices on stdout and in the summary of the CI job (meting-stuurt/AC-3); the exit code stays. */
 async function meld() {
   /** @type {string[]} */
   const regels = [];
@@ -143,7 +143,7 @@ async function meld() {
   naarSamenvatting('ratchet: meldingen', regels);
 }
 
-/** Strikte overtredingen; true als er één is. */
+/** Strict violations; true when there is one. */
 async function striktRood() {
   let rood = false;
   for (const [name, run] of Object.entries(strikt))

@@ -366,9 +366,9 @@ Part B to V — translations
 - **english-conversion-comments/AC-14** — The same as AC-7 for part I. Test:
   `test/scripts/english-comments-i.test.ts` (new)
 - **english-conversion-comments/AC-15** — The same as AC-7 for part J. Test:
-  `test/scripts/english-comments-j.test.ts` (new)
+  `test/scripts/english-comments-j.test.ts`
 - **english-conversion-comments/AC-16** — The same as AC-7 for part K. Test:
-  `test/scripts/english-comments-k.test.ts`
+  `test/scripts/english-comments-k.test.ts` (new)
 - **english-conversion-comments/AC-17** — The same as AC-7 for part L, and the docs test of the role gate still finds
   the JSDoc block of `.claude/hooks/laden.mjs` by an English key word and its `onFailure: "block"` code span (D11).
   Test: `test/scripts/english-comments-l.test.ts` (new), `test/docs/rolhek-dicht-docs.test.ts`

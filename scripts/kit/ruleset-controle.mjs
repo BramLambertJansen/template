@@ -1,11 +1,11 @@
-// Alleen-lezende controle van de ruleset `main` en de repo-instellingen op GitHub (spec
-// docs/template/specs/nieuwe-app-script.md, werking 7, OV-8): het begin van scripts/check-github.mjs uit roadmap ST-01.
-// `controleerRuleset` toetst tegen de payload van scripts/github-ruleset.sh (ADR 0093 punt 2), `controleerInstellingen`
-// tegen playbook 6.2 (docs/nieuwe-app.md). Beide geven een lijst `{ code, details }` (leeg = gelijk); `details` zijn namen
-// (veld, regeltype, checknaam of endpoint), nooit een waarde uit een antwoord. Geen eigen teksten: de aanroeper maakt die.
-// `gh` is geïnjecteerd met de vorm van `voer()` in scripts/kit/nieuwe-app.mjs, `(args) => { ok, stdout, stderr }`, en wordt
-// alleen aangeroepen als `api <endpoint>`; nooit een exceptie bij een gh-fout of ongeldige JSON. Alleen `node:`-modules
-// (hier geen), zodat scripts/kit/nieuwe-app.mjs het los kan laden. Getest in test/scripts/ruleset-controle.test.ts.
+// Read-only check of the ruleset `main` and the repo settings on GitHub (spec
+// docs/template/specs/nieuwe-app-script.md, behaviour 7, OV-8): the start of scripts/check-github.mjs from roadmap ST-01.
+// `controleerRuleset` checks against the payload of scripts/github-ruleset.sh (ADR 0093 point 2), `controleerInstellingen`
+// against playbook 6.2 (docs/nieuwe-app.md). Both return a list `{ code, details }` (empty = equal); `details` are names
+// (field, rule type, check name or endpoint), never a value from a response. No own texts: the caller makes those.
+// `gh` is injected with the shape of `voer()` in scripts/kit/nieuwe-app.mjs, `(args) => { ok, stdout, stderr }`, and is
+// only called as `api <endpoint>`; never an exception on a gh error or invalid JSON. Only `node:` modules
+// (none here), so that scripts/kit/nieuwe-app.mjs can load it on its own. Tested in test/scripts/ruleset-controle.test.ts.
 
 /**
  * @typedef {{ ok: boolean, stdout: string, stderr: string }} GhUitvoer
@@ -17,7 +17,7 @@
 
 const GITHUB_ACTIONS = 15368;
 const REGELTYPES = ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'];
-/** De parameters van de regel `pull_request` zoals scripts/github-ruleset.sh ze zet; `allowed_merge_methods` apart. */
+/** The parameters of the rule `pull_request` as scripts/github-ruleset.sh sets them; `allowed_merge_methods` separately. */
 const PULL_REQUEST = /** @type {const} */ ([
   ['required_approving_review_count', 0],
   ['dismiss_stale_reviews_on_push', true],
@@ -41,7 +41,7 @@ const ACTIONS_INSTELLINGEN = /** @type {const} */ ([
   ['allowed_actions', 'all'],
 ]);
 
-// --- hulpjes ---------------------------------------------------------------------------------------------------------------
+// --- helpers ---------------------------------------------------------------------------------------------------------------
 
 /** @param {unknown} waarde @returns {waarde is Obj} */
 function isObj(waarde) {
@@ -54,7 +54,7 @@ function heeft(o, naam) {
 }
 
 /**
- * `gh api <endpoint>` als JSON; `undefined` bij een gh-fout of geen JSON.
+ * `gh api <endpoint>` as JSON; `undefined` on a gh error or no JSON.
  * @param {Gh} gh @param {string} endpoint @returns {{ json: unknown, uit: GhUitvoer }}
  */
 function haal(gh, endpoint) {
@@ -79,8 +79,8 @@ function leeg() {
 }
 
 /**
- * Vergelijk vaste velden van een object; een ontbrekend veld telt als onleesbaar, niet als afwijking.
- * @param {Obj} o @param {ReadonlyArray<readonly [string, unknown]>} verwacht @param {string} [voor] voorvoegsel van de naam
+ * Compare fixed fields of an object; a missing field counts as unreadable, not as a deviation.
+ * @param {Obj} o @param {ReadonlyArray<readonly [string, unknown]>} verwacht @param {string} [voor] prefix of the name
  * @returns {Toets}
  */
 function velden(o, verwacht, voor = '') {
@@ -92,7 +92,7 @@ function velden(o, verwacht, voor = '') {
   return toets;
 }
 
-/** @param {unknown} waarde @param {readonly string[]} verwacht precies deze tekst, als verzameling */
+/** @param {unknown} waarde @param {readonly string[]} verwacht exactly this text, as a set */
 function zelfdeVerzameling(waarde, verwacht) {
   if (!Array.isArray(waarde) || waarde.length !== verwacht.length) return false;
   return verwacht.every((naam) => waarde.includes(naam));
@@ -104,7 +104,7 @@ function bevinding(code, details) {
 }
 
 /**
- * Bevindingen per code plus één `…_ONLEESBAAR` voor alle ontbrekende velden.
+ * Findings per code plus one `…_ONLEESBAAR` for all missing fields.
  * @param {ReadonlyArray<readonly [string, Toets]>} toetsen @param {string} onleesbaar @returns {Bevinding[]}
  */
 function verzamel(toetsen, onleesbaar) {
@@ -118,10 +118,10 @@ function verzamel(toetsen, onleesbaar) {
   ];
 }
 
-// --- ruleset: de lijst en het detail ---------------------------------------------------------------------------------------
+// --- ruleset: the list and the detail ---------------------------------------------------------------------------------------
 
 /**
- * Het id van de repo-ruleset `main` uit de lijst, of een bevinding. Org-rulesets tellen niet.
+ * The id of the repo ruleset `main` from the list, or a finding. Org rulesets do not count.
  * @param {Gh} gh @param {string} repo @returns {{ id: unknown } | { bevindingen: Bevinding[] }}
  */
 function zoekRuleset(gh, repo) {
@@ -168,7 +168,7 @@ function toetsBypass(detail) {
 }
 
 /**
- * De regels per type; `undefined` als `rules` ontbreekt of geen lijst van regels is.
+ * The rules per type; `undefined` when `rules` is missing or not a list of rules.
  * @param {Obj} detail @returns {Map<string, Obj> | undefined}
  */
 function regels(detail) {
@@ -178,7 +178,7 @@ function regels(detail) {
 }
 
 /**
- * De parameters van een regel; een ontbrekend `parameters` staat in `toets.ontbreekt`.
+ * The parameters of a rule; a missing `parameters` goes into `toets.ontbreekt`.
  * @param {Obj} regel @param {string} type @param {Toets} toets @returns {Obj | undefined}
  */
 function parametersVan(regel, type, toets) {
@@ -206,8 +206,8 @@ function toetsRegels(perType) {
 }
 
 /**
- * De checknamen die ontbreken, extra zijn of een ander `integration_id` hebben. Een check zonder `context` of zonder
- * `integration_id` is onleesbaar (`required_status_checks.<veld>`), geen afwijking.
+ * The check names that are missing, extra or have another `integration_id`. A check without `context` or without
+ * `integration_id` is unreadable (`required_status_checks.<veld>`), no deviation.
  * @param {unknown[]} checks @param {readonly string[]} requiredChecks @returns {Toets}
  */
 function toetsCheckNamen(checks, requiredChecks) {
@@ -253,7 +253,7 @@ function toetsChecks(perType, requiredChecks) {
 }
 
 /**
- * Bevindingen uit het detail van de ruleset (`repos/<repo>/rulesets/<id>`).
+ * Findings from the detail of the ruleset (`repos/<repo>/rulesets/<id>`).
  * @param {Obj} detail @param {readonly string[]} requiredChecks @returns {Bevinding[]}
  */
 function toetsDetail(detail, requiredChecks) {
@@ -269,7 +269,7 @@ function toetsDetail(detail, requiredChecks) {
 }
 
 /**
- * De ruleset `main` van de repo tegen de payload van scripts/github-ruleset.sh.
+ * The ruleset `main` of the repo against the payload of scripts/github-ruleset.sh.
  * @param {Gh} gh @param {{ repo: string, requiredChecks: readonly string[] }} opties @returns {Bevinding[]}
  */
 export function controleerRuleset(gh, { repo, requiredChecks }) {
@@ -281,9 +281,9 @@ export function controleerRuleset(gh, { repo, requiredChecks }) {
   return toetsDetail(json, requiredChecks);
 }
 
-// --- instellingen (playbook 6.2) -------------------------------------------------------------------------------------------
+// --- settings (playbook 6.2) -------------------------------------------------------------------------------------------
 
-/** ACTIONS; een ontbrekend `sha_pinning_required` is SHA_PINNING_ONBEKEND, geen afwijking. @param {Obj} actions @returns {Toets} */
+/** ACTIONS; a missing `sha_pinning_required` is SHA_PINNING_ONBEKEND, no deviation. @param {Obj} actions @returns {Toets} */
 function toetsActions(actions) {
   const toets = velden(actions, ACTIONS_INSTELLINGEN);
   if (heeft(actions, 'sha_pinning_required') && actions['sha_pinning_required'] !== true)
@@ -292,7 +292,7 @@ function toetsActions(actions) {
 }
 
 /**
- * De repo-instellingen tegen playbook 6.2: merge-methoden, workflow-rechten en Actions.
+ * The repo settings against playbook 6.2: merge methods, workflow permissions and Actions.
  * @param {Gh} gh @param {{ repo: string }} opties @returns {Bevinding[]}
  */
 export function controleerInstellingen(gh, { repo }) {
