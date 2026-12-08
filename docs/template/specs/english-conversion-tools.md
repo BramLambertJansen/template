@@ -296,7 +296,8 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
 - **english-conversion-tools/AC-31** — Given a temporary repo whose branch brings in its base with a merge commit, when
   the CLI runs on `<base>..<head>`, then it follows only the first-parent line, so no commit of the base is checked; a
   merge commit needs no trailer, also with `--require-trailer`; a merge that only combines its parents exits 0, also when
-  both sides changed one file in different hunks, and also when they changed adjacent lines (lesson #1183); a merge is
+  both sides changed one file in different hunks, and also when they changed nearby lines that git merges without a
+  conflict, although `git diff-tree --cc` prints a combined hunk for them (lesson #1183); a merge is
   green exactly when git merges its two parents without conflict and the merge commit's tree equals the tree
   `git merge-tree --write-tree <p1> <p2>` gives; every other merge exits 1 with
   `<sha>: merge commit changes files beyond its parents`, also a conflict resolved by taking one side of a file whole
@@ -340,7 +341,8 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
   `~~~` fence, and a fence that never closes runs to the end of the file), and in the rest an
   unmatched backtick run ends at its paragraph end (a blank line, a heading, a table row or a list item), as CommonMark
   does, so no code span crosses a paragraph and B1 reports no difference; a real changed code span in the same file is
-  still red, and changed text inside a fenced block that holds a blank line is still red under B1 (lesson #1251). Test:
+  still red, and changed text inside a fenced block that holds a blank line is still red under B1 (lesson #1251). The A4
+  comment-reference buckets reuse the B1 buckets, so the same paragraph rule holds over comment text. Test:
   `test/scripts/invariance-docs.test.ts`
 
 Deel D — `.git-blame-ignore-revs`

@@ -201,13 +201,14 @@ function combinedGreen(entries) {
  */
 function commitReport(sha, { requireTrailer, entries }, notes) {
   const short = sha.slice(0, 7);
-  const base = { sha, short, kind: null, files: [], touched: [] };
+  // A commit with a usage error still counts as touching its files, so no fix-forward pair is made across it.
+  const base = { sha, short, kind: null, files: [], touched: touchedFiles(sha) };
   const parents = parentsOf(sha);
   if (parents.length > 1) {
     const evil = mergeChangesFiles(sha, parents);
     if (evil === null) return { ...base, lines: [`check:invariance: cannot read the merge ${short}`], usage: true };
     const lines = evil ? [`${short}: merge commit changes files beyond its parents`] : [];
-    return { ...base, touched: touchedFiles(sha), lines, usage: false };
+    return { ...base, lines, usage: false };
   }
   const kind = trailerKind(git(['log', '-1', '--format=%B', sha]).out);
   if (kind !== null && typeof kind === 'object') return { ...base, lines: [`${short}: ${kind.error}`], usage: true };

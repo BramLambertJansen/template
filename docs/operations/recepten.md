@@ -84,7 +84,7 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
   Edit and `git commit -F <bestand>`, again `Invariance: none`. A merge commit may not change files beyond its parents
   (`pnpm check:invariance`: `merge commit changes files beyond its parents`): it is green only when it equals the clean
   merge `git merge-tree --write-tree` gives for its parents, so any conflict resolution is red, taking one side whole
-  included, while a clean merge of adjacent lines is green (english-conversion-tools AC-31). A conflict also stops
+  included, while a merge of nearby lines that git merges without a conflict is green (english-conversion-tools AC-31). A conflict also stops
   `bijhalen.mjs main`, so the same first step comes before it. `git checkout --theirs` is no substitute: it does nothing
   for a file that git merged without a conflict.
 - A slip in a `comments` or `docs` commit that `pnpm check:invariance` reports as a multiset item (`+<item>` or
