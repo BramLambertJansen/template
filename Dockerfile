@@ -1,19 +1,19 @@
-# Productie-image (ADR 0049): één proces serveert /api en de gebouwde SPA op één origin. Provider-neutraal: elke containerhost
-# die een poort en env-variabelen geeft, kan hem draaien. Migraties draaien niet hier, maar apart met dbmate als app_migrator
-# (framework §6). Bouwen: `docker build -t <app> .`; controleren: scripts/check-image.sh <image> (ook in CI).
-# Basisimage op digest, gelijk aan de runner in compose.yaml; Renovate werkt beide bij.
+# Production image (ADR 0049): one process serves /api and the built SPA on one origin. Provider-neutral: any container host
+# that provides a port and env variables can run it. Migrations do not run here, but separately with dbmate as app_migrator
+# (framework §6). Build: `docker build -t <app> .`; check: scripts/check-image.sh <image> (also in CI).
+# Base image on digest, equal to the runner in compose.yaml; Renovate updates both.
 ARG NODE_IMAGE=node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
 
 FROM ${NODE_IMAGE} AS pnpm
 WORKDIR /app
-# Dezelfde pnpm als packageManager in package.json (test/scripts/dockerfile.test.ts bewaakt dat, net als Node en de digest).
+# The same pnpm as packageManager in package.json (test/scripts/dockerfile.test.ts guards that, as it does Node and the digest).
 RUN npm install --global --no-fund --no-audit pnpm@12.23.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 FROM pnpm AS build
 RUN pnpm install --frozen-lockfile
 COPY . .
-# Alleen de SPA; typecheck, lint en tests draaien in CI vóór de image.
+# Only the SPA; typecheck, lint and tests run in CI before the image.
 RUN pnpm exec vite build
 
 FROM pnpm AS prod-deps
@@ -27,17 +27,17 @@ ENV NODE_ENV=production \
 WORKDIR /app
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY package.json ./
-# Node draait de TypeScript direct (type stripping, zoals pnpm dev); alleen de serverkant, geen tests of web.
+# Node runs the TypeScript directly (type stripping, like pnpm dev); only the server side, no tests or web.
 COPY src/api ./src/api
 COPY src/core/api ./src/core/api
 COPY src/core/shared ./src/core/shared
 COPY src/shared ./src/shared
 COPY --from=build /app/dist/web ./dist/web
-# De commit van de build (spec release-versie): `docker build --build-arg BUILD_SHA=<sha>`; GET /api/health toont hem. Na de
-# COPY-stappen, zodat een andere SHA de lagen erboven niet ongeldig maakt. Zonder build-arg leeg: dan toont health geen build.
+# The commit of the build (spec release-versie): `docker build --build-arg BUILD_SHA=<sha>`; GET /api/health shows it. After the
+# COPY steps, so that another SHA does not invalidate the layers above. Empty without build-arg: then health shows no build.
 ARG BUILD_SHA
 ENV BUILD_SHA=${BUILD_SHA}
-# Niet als root (framework §6); de bestanden blijven van root, dus de app kan zichzelf niet wijzigen.
+# Not as root (framework §6); the files stay owned by root, so the app cannot change itself.
 USER node
 EXPOSE 8080
 STOPSIGNAL SIGTERM

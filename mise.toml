@@ -1,10 +1,10 @@
 [tools]
 node = "26.13.1"
-# Selecteer de exacte projectpin vooraf; geen pnpm-versiewissel met globale cachewrites tijdens dagelijks werk (ADR 0061).
+# Select the exact project pin in advance; no pnpm version switch with global cache writes during daily work (ADR 0061).
 pnpm = '''{{ read_file(path='package.json') | split(pat='"packageManager"') | last | split(pat='"') | nth(n=1) | split(pat='@') | last }}'''
-# Migraties (ADR 0042); alleen via scripts/db-migrate.sh.
+# Migrations (ADR 0042); only via scripts/db-migrate.sh.
 dbmate = "2.38.2"
-# Secret scanning (framework §6) in pre-commit en CI, altijd met -c scripts/kit/betterleaks.toml.
+# Secret scanning (framework §6) in pre-commit and CI, always with -c scripts/kit/betterleaks.toml.
 betterleaks = "1.10.1"
-# Bekende kwetsbaarheden in pnpm-lock.yaml (framework §6), lokaal en in .github/workflows/osv.yml, altijd met osv-scanner.toml.
+# Known vulnerabilities in pnpm-lock.yaml (framework §6), locally and in .github/workflows/osv.yml, always with osv-scanner.toml.
 osv-scanner = "2.7.1"

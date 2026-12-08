@@ -309,7 +309,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Part T: the other `test/` directories.
 - [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units
       (`test/scripts/english-comments-u.test.ts`).
-- [ ] Part V: config, CI and shell scripts.
+- [x] Part V: config, CI and shell scripts, 44 files, 332 units (`test/scripts/english-comments-v.test.ts`).
+- [ ] Part V2: `.env.example` (protected), deferred from part V.
 
 ### Phase 6 — strings and tests
 

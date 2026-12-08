@@ -1,16 +1,16 @@
-// Lagen en zones (framework §2, ADR 0040). Elke regel heeft fixtures in test/rails/depcruise.test.ts, ook voor
-// bekende omzeilingen (alias, re-export). Draait via de ratchet (scripts/kit/ratchet.mjs), zodat een app een nieuwe
-// regel kan invoeren zonder eerst alles te repareren.
+// Layers and zones (framework §2, ADR 0040). Each rule has fixtures in test/rails/depcruise.test.ts, also for
+// known workarounds (alias, re-export). Runs via the ratchet (scripts/kit/ratchet.mjs), so that an app can introduce
+// a new rule without first repairing everything.
 const WEB = '^src/(core/)?web/';
 const API = '^src/(core/)?api/';
 const SHARED = '^src/(core/)?shared/';
-// De querybouwer van Drizzle zonder driver: de hoofdingang en pg-core (ook als fixture-stub met pg-core.js).
+// The query builder of Drizzle without a driver: the main entry and pg-core (also as a fixture stub with pg-core.js).
 const QUERY_BUILDER = 'node_modules/drizzle-orm/(index|pg-core/index|pg-core)\\.(d\\.)?[cm]?[jt]s$';
 const DATABASE =
   '(^|node_modules/)(pg|pg-[^/]+|postgres|drizzle-orm|kysely|@prisma/[^/]+|@supabase/[^/]+|@neondatabase/[^/]+)(/|$)';
 
-// De testmodules in core (spec koppelingsvorm, spec schillen): alleen vanuit tests, en de fabriek mag de nep-partner
-// gebruiken.
+// The test modules in core (spec koppelingsvorm, spec schillen): only from tests, and the factory may use the fake
+// partner.
 const TESTING = '^src/core/(api/(auth|db|outbound|integrations)/testing\\.ts|web/ui/testing\\.tsx)$';
 const TESTING_VAN = `\\.test\\.tsx?$|${TESTING}`;
 

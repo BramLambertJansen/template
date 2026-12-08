@@ -1,5 +1,5 @@
-# Bekende kwetsbaarheden in de dependencies (framework §6): op elke PR, op main en wekelijks, want een nieuwe advisory
-# raakt ook code die niet verandert. Uitzonderingen alleen in osv-scanner.toml, met reden en ignoreUntil.
+# Known vulnerabilities in the dependencies (framework §6): on every PR, on main and weekly, because a new advisory
+# also hits code that does not change. Exceptions only in osv-scanner.toml, with a reason and ignoreUntil.
 name: osv-scanner
 
 on:
@@ -12,8 +12,8 @@ on:
 
 permissions: read-all
 
-# Het event hoort in de groep: anders breekt een push naar main de wekelijkse scan af (of andersom) en draait die week geen
-# volledige scan.
+# The event belongs in the group: otherwise a push to main cancels the weekly scan (or vice versa) and that week no
+# full scan runs.
 concurrency:
   group: osv-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true

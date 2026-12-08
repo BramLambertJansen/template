@@ -7,11 +7,11 @@ import pkg from './package.json' with { type: 'json' };
 import { securityHeaders } from './src/core/api/http/security-headers.ts';
 import { catalogusIndex } from './scripts/kit/catalogus-index.ts';
 
-// Vaste nonce alleen voor de dev-server: Vite en de React-preamble zetten inline tags. De build en `vite preview`
-// gebruiken exact de CSP uit framework §6, zonder nonce (src/core/api/http/security-headers.ts, ook voor de productieserver).
+// Fixed nonce only for the dev server: Vite and the React preamble set inline tags. The build and `vite preview`
+// use exactly the CSP from framework §6, without a nonce (src/core/api/http/security-headers.ts, also for the production server).
 const DEV_NONCE = 'dev-only-nonce';
 
-// Eén bron: browserslist in package.json ("safari >= 16.4") → build.target ("safari16.4").
+// One source: browserslist in package.json ("safari >= 16.4") → build.target ("safari16.4").
 function buildTarget(queries: readonly string[]): string[] {
   return queries.map((query) => {
     const match = /^(\w+) >= ([\d.]+)$/.exec(query);
@@ -22,8 +22,8 @@ function buildTarget(queries: readonly string[]): string[] {
   });
 }
 
-// src/web/dev/ (rolwisselaar) bestaat alleen in dev (framework §6): bij build wordt elke module daaruit een lege
-// module. Gebruik ze daarom alleen via een dynamische import achter isDev; test/ui/bundle.test.ts bewijst het.
+// src/web/dev/ (role switcher) exists only in dev (framework §6): at build every module from it becomes an empty
+// module. So use them only via a dynamic import behind isDev; test/ui/bundle.test.ts proves it.
 const DEV_ONLY_DIR = path.join(import.meta.dirname, 'src/web/dev') + path.sep;
 const DEV_ONLY_ID = '\0dev-only';
 
@@ -42,9 +42,9 @@ export function devOnlyModules(): Plugin {
   };
 }
 
-// Lokaal moet de pagina op APP_ORIGIN openen: vanaf een ander adres (de 127.0.0.1-link die Vite zelf toont, een netwerk-IP)
-// weigeren de CSRF-controle en Better Auth elke POST ("je verzoek is geweigerd"). Een GET op een ander adres gaat daarom
-// met een redirect naar APP_ORIGIN; de terminal toont die link erbij.
+// Locally the page must open on APP_ORIGIN: from another address (the 127.0.0.1 link Vite itself shows, a network IP)
+// the CSRF check and Better Auth refuse every POST ("je verzoek is geweigerd"). A GET on another address therefore goes
+// with a redirect to APP_ORIGIN; the terminal shows that link alongside.
 export function redirectToAppOrigin(
   request: {
     readonly method?: string | undefined;
@@ -88,14 +88,14 @@ export default defineConfig(({ command, mode }) => {
   const proxy = { '/api': { target: apiTarget } };
   const isDev = command === 'serve' && mode === 'development';
 
-  // In de runner (ADR 0044) is de repo read-only: de cache gaat dan naar RUNNER_CACHE_DIR.
+  // In the runner (ADR 0044) the repo is read-only: the cache then goes to RUNNER_CACHE_DIR.
   const runnerCache = env['RUNNER_CACHE_DIR'];
 
   return {
     root: 'src/web',
     ...(runnerCache === undefined ? {} : { cacheDir: runnerCache }),
     envDir: import.meta.dirname,
-    // Bestandsroutes (framework §5): de plugin schrijft src/web/routeTree.gen.ts (gegenereerd, wel gecommit voor typecheck).
+    // File routes (framework §5): the plugin writes src/web/routeTree.gen.ts (generated, but committed for typecheck).
     plugins: [
       catalogusIndex(import.meta.dirname),
       devOnlyModules(),
@@ -107,7 +107,7 @@ export default defineConfig(({ command, mode }) => {
         autoCodeSplitting: true,
       }),
       react(),
-      // Tokens en utilities uit src/web/styles/app.css (framework §7).
+      // Tokens and utilities from src/web/styles/app.css (framework §7).
       tailwindcss(),
     ],
     html: isDev ? { cspNonce: DEV_NONCE } : {},
