@@ -1010,5 +1010,16 @@
       }
     ]
   },
-  "kept": []
+  "kept": [
+    {
+      "file": "test/setup/vermogen.test.ts",
+      "text": "   export default function setup(project: { provide(sleutel: 'kooi', waarde: Kooi): void }, proef?: () => Proef)",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/setup/vermogen.test.ts",
+      "text": "   export function vermogen(naam: 'kooi', lees?: (sleutel: string) => unknown): { ontbreekt: boolean; melding: string }",
+      "class": "commented-code"
+    }
+  ]
 }
