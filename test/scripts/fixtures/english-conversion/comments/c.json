@@ -664,11 +664,6 @@
       "file": "src/core/web/lib/guard.ts",
       "text": " route's ErrorBoundary shows (\"Je hebt geen toegang tot deze pagina.\").",
       "class": "ui-text"
-    },
-    {
-      "file": "src/core/web/ui/list-toolbar.test.tsx",
-      "text": " Spec lijstpagina, \"Hergebruik en UX\": labels, help text, \"Filters wissen\", focus, 300 ms debounce.",
-      "class": "quote"
     }
   ]
 }
