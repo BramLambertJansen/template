@@ -1,19 +1,19 @@
-// Installeert de dependencies in een gekoppelde worktree (ADR 0085, spec claude-sandbox-werkstraat AC-10):
-// `pnpm install --frozen-lockfile` met store (`--store-dir`) en cache (`--cache-dir`) als vlag en state (XDG_STATE_HOME)
-// onder os.tmpdir(), zodat het binnen de Claude Code-sandbox slaagt zonder globale pnpm-map. Weigert in de hoofdcheckout,
-// bij een symlink als node_modules en bij wijzigingen ten opzichte van HEAD in de beheerde bestanden. In een cloudsessie
-// (CLAUDE_CODE_REMOTE=true; ADR 0085 herzien, spec cloud-werkmap-herstel) gelden in de hoofdcheckout dezelfde regels als in
-// een worktree, en gaat `--config.confirm-modules-purge=false` mee zodat pnpm een bestaande node_modules zonder TTY-vraag
-// vervangt. Een bestaande map node_modules (ook leeg of half) wordt gewoon afgemaakt:
-// een frozen install is idempotent. De installatie zelf (basismap, omgeving, pnpm starten, melding) loopt via
-// pnpm-installeer.mjs in modus `werkmap` (spec pnpm-sandbox-installatie). Zonder dependencies, zodat het op een kale Node
-// draait (zoals toolchain.mjs).
+// Installs the dependencies in a linked worktree (ADR 0085, spec claude-sandbox-werkstraat AC-10):
+// `pnpm install --frozen-lockfile` with store (`--store-dir`) and cache (`--cache-dir`) as flags and state (XDG_STATE_HOME)
+// under os.tmpdir(), so that it succeeds inside the Claude Code sandbox without a global pnpm directory. Refuses in the main
+// checkout, with a symlink as node_modules and with changes against HEAD in the managed files. In a cloud session
+// (CLAUDE_CODE_REMOTE=true; ADR 0085 revised, spec cloud-werkmap-herstel) the same rules apply in the main checkout as in
+// a worktree, and `--config.confirm-modules-purge=false` goes along so that pnpm replaces an existing node_modules without a
+// TTY question. An existing node_modules directory (also empty or half) is simply completed:
+// a frozen install is idempotent. The installation itself (base directory, environment, starting pnpm, notice) runs via
+// pnpm-installeer.mjs in mode `werkmap` (spec pnpm-sandbox-installatie). Without dependencies, so that it runs on a bare Node
+// (like toolchain.mjs).
 import { lstatSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { installeer, omgevingZonder, pnpmInstallCommando } from './pnpm-installeer.mjs';
 
-// Bestanden die bepalen wat pnpm installeert en uitvoert (lockfile, manifest, workspace, registry- en hook-configuratie).
+// Files that decide what pnpm installs and runs (lockfile, manifest, workspace, registry and hook configuration).
 const BEHEERD = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs'];
 
 /**
@@ -30,7 +30,7 @@ function weiger(reden) {
 }
 
 /**
- * Pure kern: mag er geïnstalleerd worden?
+ * Pure core: may it install?
  * @param {InstallFeiten} feiten
  * @returns {InstallBesluit}
  */
@@ -47,10 +47,10 @@ export function worktreeInstallBesluit({ worktree, nodeModules, gewijzigd, cloud
 }
 
 /**
- * Het pnpm-commando van modus `werkmap` met alle schrijfbare mappen onder `tmp`; een doorgave naar de pure kern in
- * pnpm-installeer.mjs (spec pnpm-sandbox-installatie), die de metingen achter elke map noemt.
+ * The pnpm command of mode `werkmap` with all writable directories under `tmp`; a pass-through to the pure core in
+ * pnpm-installeer.mjs (spec pnpm-sandbox-installatie), which names the measurements behind each directory.
  * @param {string} tmp
- * @param {boolean} [cloud] cloudsessie
+ * @param {boolean} [cloud] cloud session
  */
 export function worktreeInstallCommando(tmp, cloud = false) {
   return pnpmInstallCommando(tmp, { modus: 'werkmap', cloud });
@@ -66,11 +66,11 @@ function lstatOfNull(pad) {
 }
 
 /**
- * Voert git uit zonder GIT_*-variabelen van de aanroeper (GIT_DIR, GIT_INDEX_FILE …): die kunnen de vergelijking met HEAD
- * omleiden. Een niet-nul status buiten `toegestaan` is een fout met een korte melding, zonder stacktrace.
+ * Runs git without the caller's GIT_* variables (GIT_DIR, GIT_INDEX_FILE …): those can redirect the comparison with HEAD.
+ * A non-zero status outside `toegestaan` is an error with a short notice, without a stack trace.
  * @param {string} root
  * @param {string[]} args
- * @param {number[]} [toegestaan] extra statuscodes die geen fout zijn
+ * @param {number[]} [toegestaan] extra status codes that are no error
  * @returns {{ status: number, stdout: string }}
  */
 function git(root, args, toegestaan = []) {
@@ -83,8 +83,8 @@ function git(root, args, toegestaan = []) {
 }
 
 /**
- * Inhoudshash van een beheerd bestand in de werkmap: null als het ontbreekt, 'symlink' als het een symlink is (nooit gelijk
- * aan een hash in HEAD).
+ * Content hash of a managed file in the worktree: null when it is missing, 'symlink' when it is a symlink (never equal
+ * to a hash in HEAD).
  * @param {string} root
  * @param {string} naam
  * @returns {string | null}
@@ -97,7 +97,7 @@ function werkmapHash(root, naam) {
 }
 
 /**
- * Hash van het bestand in een commit (`HEAD` of `MERGE_HEAD`): null als het daar niet in staat (status 1 met -q).
+ * Hash of the file in a commit (`HEAD` or `MERGE_HEAD`): null when it is not in it (status 1 with -q).
  * @param {string} root
  * @param {string} ref
  * @param {string} naam
@@ -109,7 +109,7 @@ function refHash(root, ref, naam) {
 }
 
 /**
- * Loopt er een merge (`MERGE_HEAD` bestaat)?
+ * Whether a merge is in progress (`MERGE_HEAD` exists).
  * @param {string} root
  * @returns {boolean}
  */
@@ -118,16 +118,16 @@ function lopendeMerge(root) {
 }
 
 /**
- * Beheerde bestanden die in de werkmap afwijken van HEAD, op inhoud: gewijzigd, verwijderd of untracked (ook genegeerd,
- * pnpm leest ze toch). De index telt niet mee, dus `--assume-unchanged` en `--skip-worktree` verbergen niets, en een
- * gestagede wijziging die in de werkmap is teruggezet telt niet. In de cloud tijdens een lopende merge telt een bestand
- * dat op inhoud gelijk is aan `MERGE_HEAD` niet als gewijzigd, ook als het untracked is (spec cloud-werkmap-herstel AC-9).
+ * Managed files that differ from HEAD in the worktree, by content: changed, deleted or untracked (also ignored,
+ * pnpm reads them anyway). The index does not count, so `--assume-unchanged` and `--skip-worktree` hide nothing, and a
+ * staged change that was reverted in the worktree does not count. In the cloud during a merge in progress a file
+ * that equals `MERGE_HEAD` by content does not count as changed, also when it is untracked (spec cloud-werkmap-herstel AC-9).
  * @param {string} root
  * @param {boolean} cloud
  * @returns {string[]}
  */
 function gewijzigdeBestanden(root, cloud) {
-  // Ook als gezondheidscontrole van de repository: faalt bij een kapotte index.
+  // Also as a health check of the repository: fails on a broken index.
   const untracked = git(root, ['ls-files', '--others', '--', ...BEHEERD]).stdout.split('\n');
   const merge = cloud && lopendeMerge(root);
   return BEHEERD.filter((naam) => {
@@ -138,12 +138,12 @@ function gewijzigdeBestanden(root, cloud) {
 }
 
 /**
- * De feiten uit het echte bestandssysteem en git. Buiten een gekoppelde worktree (`.git` is geen bestand) en buiten de
- * cloud wordt git niet aangeroepen: de weigering is dan altijd de hoofdcheckout-weigering, hoe de git-staat ook is. In de
- * cloud worden de beheerde bestanden ook in de hoofdcheckout getoetst, en telt tijdens een lopende merge een bestand dat
- * gelijk is aan `MERGE_HEAD` niet als gewijzigd (spec cloud-werkmap-herstel AC-9); buiten de cloud alleen HEAD.
+ * The facts from the real file system and git. Outside a linked worktree (`.git` is not a file) and outside the
+ * cloud git is not called: the refusal is then always the main-checkout refusal, whatever the git state. In the
+ * cloud the managed files are also checked in the main checkout, and during a merge in progress a file that
+ * equals `MERGE_HEAD` does not count as changed (spec cloud-werkmap-herstel AC-9); outside the cloud only HEAD.
  * @param {string} root
- * @param {boolean} [cloud] cloudsessie
+ * @param {boolean} [cloud] cloud session
  * @returns {InstallFeiten}
  */
 export function worktreeInstallFeiten(root, cloud = false) {
@@ -155,7 +155,7 @@ export function worktreeInstallFeiten(root, cloud = false) {
 
 /** @returns {Promise<number>} */
 async function uitvoeren() {
-  // De controle loopt op de werkmap-root: in een submap is er geen `.git`, en dan is "hoofdcheckout" een misleidende melding.
+  // The check runs on the worktree root: in a subdirectory there is no `.git`, and then "hoofdcheckout" is a misleading notice.
   if (lstatOfNull(path.join(process.cwd(), '.git')) === null) {
     console.error('✗ worktree-install geweigerd: hier staat geen .git; draai het vanuit de worktree-root');
     return 1;

@@ -5,10 +5,10 @@ import { afterEach, expect, test } from 'vitest';
 import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { DesignSystemPage } from './design-system-page.tsx';
 
-// semantische-tokens/AC-20 (3c): de sectie "Tokens" op /design-system. CSS is in vitest leeg (ook met ?raw), dus de
-// kleurnamen komen uit de letterlijke voorbeelden (`<TokenSwatch color="…"`) in de catalogusbron; dat die precies de
-// --color-*-namen uit @theme en de color-unie zijn, bewijst test/ui/tokens-catalogus.test.ts. Bronnen als tekst via
-// import.meta.glob (?raw): zonder voorbeelden faalt een assertie, niet een import.
+// semantische-tokens/AC-20 (3c): the "Tokens" section on /design-system. CSS is empty in vitest (also with ?raw), so
+// the colour names come from the literal examples (`<TokenSwatch color="…"`) in the catalogue source; that these are
+// exactly the --color-* names from @theme and the color union is proven by test/ui/tokens-catalogus.test.ts. Sources as
+// text via import.meta.glob (?raw): without examples an assertion fails, not an import.
 afterEach(cleanup);
 
 const EXAMPLES = Object.entries(
@@ -69,7 +69,7 @@ test('semantische-tokens/AC-20: een TokenSwatch per --color-*-naam, met de naam 
   expect(SWATCH_COLORS.length, 'letterlijke TokenSwatch-voorbeelden').toBeGreaterThan(20);
   expect(new Set(SWATCH_COLORS).size).toBe(SWATCH_COLORS.length);
   for (const name of SWATCH_COLORS) expect(view.getAllByText(name, { exact: true }), name).toHaveLength(1);
-  // Elk vlak is aria-hidden; precies één per kleur, dus geen extra of ontbrekend voorbeeld.
+  // Each swatch is aria-hidden; exactly one per colour, so no extra or missing example.
   expect(region.querySelectorAll('[aria-hidden="true"]')).toHaveLength(SWATCH_COLORS.length);
 });
 

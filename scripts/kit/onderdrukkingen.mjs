@@ -1,24 +1,24 @@
-// Ratchet op ESLint-onderdrukkingen (spec onderdrukkingen-ratchet): `eslint-suppressions.json` mag alleen kleiner worden
-// tegenover `git merge-base origin/main HEAD`. ESLint bewaakt bij `pnpm lint` alleen het aantal per bestand en alleen zolang
-// niemand het JSON-bestand wijzigt; deze check vangt de wijziging van dat bestand zelf (`--suppress-all`, `--suppress-rule`).
-//  - Per paar (bestand, lintregel), niet per som (AC-1): opruimen in bestand A koopt geen nieuwe onderdrukking in B. Een
-//    hernoeming die git als rename ziet, neemt het aantal van het oude pad mee.
-//  - Een lintregel zonder onderdrukking op de basis is net zo streng (AC-2), behalve als deze PR de regel zelf invoert: de
-//    naam staat dan in `eslint.config.js` en stond daar op de basis niet. Dan een melding.
-//  - Zonder basis of met een ongeldige basis rood in CI, lokaal een melding (AC-3). Meldingen tonen stand en opruimwerk (AC-4).
+// Ratchet on ESLint suppressions (spec onderdrukkingen-ratchet): `eslint-suppressions.json` may only get smaller
+// against `git merge-base origin/main HEAD`. On `pnpm lint` ESLint guards only the count per file and only as long as
+// nobody changes the JSON file; this check catches the change of that file itself (`--suppress-all`, `--suppress-rule`).
+//  - Per pair (file, lint rule), not per sum (AC-1): cleaning up in file A buys no new suppression in B. A
+//    rename that git sees as a rename carries the count of the old path along.
+//  - A lint rule without suppressions on the base is just as strict (AC-2), unless this PR introduces the rule itself: the
+//    name is then in `eslint.config.js` and was not there on the base. Then a notice.
+//  - Without a base or with an invalid base red in CI, locally a notice (AC-3). Notices show the state and cleanup work (AC-4).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
-/** @typedef {Map<string, Map<string, number>>} Onderdrukkingen bestand → lintregel → aantal */
+/** @typedef {Map<string, Map<string, number>>} Onderdrukkingen file → lint rule → count */
 
 export const BESTAND = 'eslint-suppressions.json';
 const SPEC = 'spec onderdrukkingen-ratchet';
 
 /**
- * Leest `eslint-suppressions.json` (AC-3): null-tekst is een leeg bestand; anders een fout per ongeldige plek.
+ * Reads `eslint-suppressions.json` (AC-3): null text is an empty file; otherwise an error per invalid place.
  * @param {string | null} tekst @returns {{ onderdrukkingen: Onderdrukkingen, fouten: string[] }}
  */
 export function leesOnderdrukkingen(tekst) {
@@ -55,7 +55,7 @@ export function leesOnderdrukkingen(tekst) {
 /** @param {unknown} waarde @returns {waarde is Record<string, unknown>} */
 const isObject = (waarde) => typeof waarde === 'object' && waarde !== null && !Array.isArray(waarde);
 
-/** Som per lintregel over alle bestanden (AC-1). @param {Onderdrukkingen} onderdrukkingen */
+/** Sum per lint rule over all files (AC-1). @param {Onderdrukkingen} onderdrukkingen */
 export function somPerRegel(onderdrukkingen) {
   /** @type {Map<string, number>} */
   const som = new Map();
@@ -64,23 +64,23 @@ export function somPerRegel(onderdrukkingen) {
   return som;
 }
 
-/** Is de basis ongeldig (AC-3)? @param {string | null | undefined} basis */
+/** Whether the base is invalid (AC-3). @param {string | null | undefined} basis */
 const basisOngeldig = (basis) => typeof basis === 'string' && leesOnderdrukkingen(basis).fouten.length > 0;
 
 /** @param {string} detail @param {string} message @returns {Violation} */
 const fout = (detail, message) => ({ key: `onderdrukkingen:${detail}`, message: `${message} (${SPEC})` });
 
-// Bekende grens (delta-review van #457): de naam telt overal in de tekst, ook in commentaar of een melding. Een naam die
-// alleen zo nieuw opduikt, maakt van de onderdrukkingen van die regel een melding; de grens daar is de eigenaarreview van
-// eslint.config.js (gate-pad). Een naam die op de basis al als tekst voorkwam, telt nooit als ingevoerd: dat faalt veilig.
-/** Staat de lintregel in de config? `rails/x` als `'x'`, andere met hun volle naam. @param {string} regel @param {string} config */
+// Known limit (delta review of #457): the name counts anywhere in the text, also in a comment or a notice. A name that
+// only turns up new that way turns the suppressions of that rule into a notice; the limit there is the owner review of
+// eslint.config.js (gate path). A name that already occurred as text on the base never counts as introduced: that fails safe.
+/** Whether the lint rule is in the config. `rails/x` as `'x'`, others with their full name. @param {string} regel @param {string} config */
 function inConfig(regel, config) {
   const naam = regel.startsWith('rails/') ? regel.slice('rails/'.length) : regel;
   return [`'${naam}'`, `"${naam}"`, `\`${naam}\``].some((vorm) => config.includes(vorm));
 }
 
 /**
- * Voert deze PR de lintregel in (AC-2)? Zijn naam staat nu in de config en op de basis niet.
+ * Whether this PR introduces the lint rule (AC-2): its name is in the config now and not on the base.
  * @param {string} regel @param {{ basis: string, nu: string }} config
  */
 export const ingevoerd = (regel, config) => inConfig(regel, config.nu) && !inConfig(regel, config.basis);
@@ -88,17 +88,17 @@ export const ingevoerd = (regel, config) => inConfig(regel, config.nu) && !inCon
 /**
  * @typedef {{ basis: string | null | undefined, nu: string | null, hernoemd?: ReadonlyMap<string, string>,
  *   config?: { basis: string, nu: string } }} Invoer
- * `basis` undefined: geen merge-base; null: het bestand ontbrak daar. `hernoemd`: nieuw pad → oud pad volgens git.
+ * `basis` undefined: no merge-base; null: the file was missing there. `hernoemd`: new path → old path according to git.
  */
 
 /**
- * Overtredingen (AC-1, AC-2, AC-3): een ongeldig bestand in de werkmap, of een paar (bestand, lintregel) dat stijgt.
+ * Violations (AC-1, AC-2, AC-3): an invalid file in the worktree, or a pair (file, lint rule) that rises.
  * @param {Invoer} invoer @returns {Violation[]}
  */
 export function onderdrukkingViolations({ basis, nu, hernoemd = new Map(), config = { basis: '', nu: '' } }) {
   const huidig = leesOnderdrukkingen(nu);
   const vorm = huidig.fouten.map((tekst) => fout(`vorm:${tekst}`, `${BESTAND}: ${tekst}`));
-  // Zonder of met een ongeldige basis vergelijkt hij niet (AC-3); in CI maakt `onderdrukkingenUitGit` dat rood.
+  // Without a base or with an invalid one it does not compare (AC-3); in CI `onderdrukkingenUitGit` makes that red.
   if (basis === undefined || basisOngeldig(basis)) return vorm;
   const toen = leesOnderdrukkingen(basis).onderdrukkingen;
   /** @param {string} bestand @param {string} regel */
@@ -118,7 +118,7 @@ export function onderdrukkingViolations({ basis, nu, hernoemd = new Map(), confi
 }
 
 /**
- * Meldingen (AC-2, AC-4): ingevoerde lintregels, de stand per lintregel en de onderdrukkingen in gewijzigde bestanden.
+ * Notices (AC-2, AC-4): introduced lint rules, the state per lint rule and the suppressions in changed files.
  * @param {{ basis: string | null, nu: string | null, gewijzigd: readonly string[], config?: { basis: string, nu: string } }} invoer
  * @returns {string[]}
  */
@@ -157,7 +157,7 @@ function git(root, args) {
 
 const CONFIG = 'eslint.config.js';
 
-/** Hernoemingen volgens `git diff -M --name-status -z`: nieuw pad → oud pad. @param {string} uit */
+/** Renames according to `git diff -M --name-status -z`: new path → old path. @param {string} uit */
 export function leesHernoemingen(uit) {
   /** @type {Map<string, string>} */
   const hernoemd = new Map();
@@ -176,8 +176,8 @@ export function leesHernoemingen(uit) {
 const lees = (root, file) => (existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), 'utf8') : null);
 
 /**
- * De stand uit git: de tekst op de merge-base (undefined zonder merge-base, null als het bestand daar ontbrak), in de
- * werkmap, de hernoemingen en de gewijzigde bestanden tegenover de basis, en de config op beide plekken.
+ * The state from git: the text on the merge-base (undefined without a merge-base, null when the file was missing there), in
+ * the worktree, the renames and the changed files against the base, and the config in both places.
  * @param {string} root
  */
 function uitGit(root) {
@@ -188,19 +188,19 @@ function uitGit(root) {
     return { basis: undefined, fout, nu, gewijzigd: [], hernoemd: new Map(), config: { basis: '', nu: configNu } };
   const gewijzigd = (git(root, ['diff', '--name-only', '-z', basis]) ?? '').split('\0').filter((f) => f !== '');
   const hernoemd = leesHernoemingen(git(root, ['diff', '-M', '--name-status', '-z', basis]) ?? '');
-  // Geen config op de basis: dan telt niets als ingevoerd (AC-2), anders zou elke regel een melding worden.
+  // No config on the base: then nothing counts as introduced (AC-2), otherwise every rule would become a notice.
   const config = { basis: git(root, ['show', `${basis}:${CONFIG}`]) ?? configNu, nu: configNu };
   return { basis: git(root, ['show', `${basis}:${BESTAND}`]), fout, nu, gewijzigd, hernoemd, config };
 }
 
 /**
- * Strikt kanaal van `pnpm ratchet` (AC-1 t/m AC-3); zonder basis rood, lokaal en in CI (spec gate-basis); met een
- * ongeldige basis alleen in CI rood (`GITHUB_ACTIONS`).
+ * Strict channel of `pnpm ratchet` (AC-1 to AC-3); without a base red, locally and in CI (spec gate-basis); with an
+ * invalid base red only in CI (`GITHUB_ACTIONS`).
  * @param {string} root @param {boolean} inCi @returns {Violation[]}
  */
 export function onderdrukkingenUitGit(root, inCi) {
   const stand = uitGit(root);
-  // Zonder basis lokaal en in CI rood (spec gate-basis); een ongeldig bestand op de basis alleen in CI (AC-3).
+  // Without a base red locally and in CI (spec gate-basis); an invalid file on the base only in CI (AC-3).
   const geenBasis = stand.fout === null ? [] : [fout('geen-basis', `de ratchet op ${BESTAND}: ${stand.fout}`)];
   const ongeldig = basisOngeldig(stand.basis)
     ? [fout('ongeldige-basis', `${BESTAND} op de merge-base is ongeldig; de ratchet toetst niets`)]
@@ -208,7 +208,7 @@ export function onderdrukkingenUitGit(root, inCi) {
   return [...geenBasis, ...(inCi ? ongeldig : []), ...onderdrukkingViolations(stand)];
 }
 
-/** Meldingen voor `pnpm ratchet` (AC-2, AC-3, AC-4). @param {string} root @returns {string[]} */
+/** Notices for `pnpm ratchet` (AC-2, AC-3, AC-4). @param {string} root @returns {string[]} */
 export function onderdrukkingMeldingenUitGit(root) {
   const stand = uitGit(root);
   if (stand.basis === undefined) return [];
@@ -220,8 +220,8 @@ export function onderdrukkingMeldingenUitGit(root) {
   ];
 }
 
-// Los gedraaid zou dit bestand niets melden en met 0 eindigen; alleen de ratchet roept de check aan (leerpunt #752).
-// Daarom geen stil groen: verwijs naar de gate, zoals check-docs.mjs.
+// Run on its own this file would report nothing and end with 0; only the ratchet calls the check (lesson #752).
+// So no silent green: point to the gate, like check-docs.mjs.
 if (import.meta.main) {
   console.error('✗ onderdrukkingen draait alleen via de ratchet: gebruik `pnpm ratchet`.');
   process.exitCode = 1;

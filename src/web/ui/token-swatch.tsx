@@ -1,7 +1,8 @@
 import { cn } from '#core/web/ui/cn.ts';
 
-// Kleurtokens voor de catalogus (spec semantische-tokens, 3c): elke --color-*-naam uit @theme in index.css, behalve
-// transparent en current. Een nieuw kleurtoken komt hier en als voorbeeld op /design-system (test/ui/tokens-catalogus.test.ts).
+// Colour tokens for the catalogue (spec semantische-tokens, 3c): every --color-*-name from @theme in index.css, except
+// transparent and current. A new colour token comes here and as an example on /design-system
+// (test/ui/tokens-catalogus.test.ts).
 export type TokenColor =
   | 'background'
   | 'foreground'
@@ -31,7 +32,7 @@ export type TokenColor =
   | 'sidebar-accent'
   | 'sidebar-accent-foreground';
 
-// Letterlijke klassen, zodat Tailwind ze in de bron vindt.
+// Literal classes, so Tailwind finds them in the source.
 const SURFACE: Record<TokenColor, string> = {
   background: 'bg-background',
   foreground: 'bg-foreground',
@@ -66,7 +67,7 @@ export interface TokenSwatchProps {
   readonly color: TokenColor;
 }
 
-// Een kleurvlak (decoratief, aria-hidden) met de tokennaam als zichtbare tekst; alleen voor de catalogus.
+// A colour swatch (decorative, aria-hidden) with the token name as visible text; for the catalogue only.
 export function TokenSwatch({ color }: TokenSwatchProps) {
   return (
     <div className="flex min-w-0 items-center gap-3">

@@ -1,11 +1,11 @@
 import { coreErrorTexts } from '#core/web/copy/errors.ts';
 import type { ErrorCode } from '#shared/errors.ts';
 
-// Losse constante: Betterleaks (generic-password) leest `WRONG_PASSWORD: '…'` als een geheim.
+// Standalone constant: Betterleaks (generic-password) reads `WRONG_PASSWORD: '…'` as a secret.
 const wrongCurrentPasswordText = 'Je huidige wachtwoord klopt niet.';
 
-// Tekst per foutcode (framework §5): TypeScript eist er één voor elke code uit src/shared/errors.ts. Letterlijk uit de spec
-// accountbeheer waar die een tekst geeft.
+// Text per error code (framework §5): TypeScript requires one for every code from src/shared/errors.ts. Verbatim from
+// the spec accountbeheer where it gives a text.
 export const errorTexts = {
   ...coreErrorTexts,
   INVALID_CREDENTIALS: 'E-mailadres of wachtwoord klopt niet.',

@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 const USAGE = 'Een tijdstip ten opzichte van nu, met de volledige datum voor schermlezers en als tooltip.';
 
-// Spec relatieve-tijd: de sectie staat in het tabblad Gegevens tonen.
+// Spec relatieve-tijd: the section is in the Gegevens tonen tab.
 function setup() {
   const route = createRootRoute({ component: DesignSystemPage });
   const router = createRouter({

@@ -1,16 +1,16 @@
-// Eén installatiepad voor pnpm (spec pnpm-sandbox-installatie): de enige plek die pnpm voor een installatie start.
-// `worktree-install.mjs` (modus `werkmap`), `cloud-setup.sh` en `bootstrap.sh` (modus `setup`) roepen deze module aan; deze
-// module importeert worktree-install.mjs nooit. Getoetst in de strenge kooi (test/scripts/pnpm-installeer.test.ts), zodat
-// een nieuwe pnpm die buiten de werkmap schrijft in gate:fast opvalt. Zonder dependencies, zodat het op een kale Node draait.
+// One install path for pnpm (spec pnpm-sandbox-installatie): the only place that starts pnpm for an installation.
+// `worktree-install.mjs` (mode `werkmap`), `cloud-setup.sh` and `bootstrap.sh` (mode `setup`) call this module; this
+// module never imports worktree-install.mjs. Checked in the strict cage (test/scripts/pnpm-installeer.test.ts), so that
+// a new pnpm that writes outside the worktree stands out in gate:fast. Without dependencies, so that it runs on a bare Node.
 import { spawn } from 'node:child_process';
 import { lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { constants, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Codes in de uitvoer van pnpm die op een netwerkprobleem wijzen (spec pnpm-sandbox-installatie, "Meldingen").
+// Codes in the output of pnpm that point to a network problem (spec pnpm-sandbox-installatie, "Meldingen").
 const NETWERKFOUT = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
-// Zoveel tekens van het einde van stdout en stderr bewaart `installeer` om de fout in te delen.
+// This many characters of the end of stdout and stderr `installeer` keeps to classify the error.
 const STAART = 64 * 1024;
 const GEBRUIK = 'gebruik: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]';
 
@@ -21,16 +21,16 @@ const GEBRUIK = 'gebruik: node scripts/kit/pnpm-installeer.mjs --modus werkmap|s
  */
 
 /**
- * Pure kern: het pnpm-commando met alle schrijfbare mappen onder `basis` (pnpm-sandbox/AC-4).
- * - `werkmap`: store (`--store-dir`) en cache (`--cache-dir`) als vlag, data, cache, state en runtime via XDG onder `basis`.
- *   Gemeten met pnpm 11.28.2 en 11.28.5: `pnpm install` accepteert `--cache-dir` (niet in `pnpm help install`) en
- *   `--state-dir` geeft `Unknown option`. Een CLI-vlag gaat voor op een globale pnpm-config en een XDG-variabele niet;
- *   state heeft geen vlag en loopt via XDG_STATE_HOME.
- * - `setup`: de gewone store, cache en state (spec OV-1); alleen de store-vergrendeling onder `basis`.
- * - In beide: pnpm 12 neemt bij `install` een store-vergrendeling in `$XDG_RUNTIME_DIR/pnpm-store-operation-locks-<uid>`, en
- *   zonder die variabele hard in `/tmp` (ADR 0110, pnpm#16390). `installeer` maakt de map vooraf aan (gemeten met 12.21.0).
- * - `cloud`: `--config.confirm-modules-purge=false` als laatste argument, zodat pnpm zonder TTY een bestaande node_modules
- *   vervangt in plaats van af te breken (spec cloud-werkmap-herstel AC-3).
+ * Pure core: the pnpm command with all writable directories under `basis` (pnpm-sandbox/AC-4).
+ * - `werkmap`: store (`--store-dir`) and cache (`--cache-dir`) as flags, data, cache, state and runtime via XDG under `basis`.
+ *   Measured with pnpm 11.28.2 and 11.28.5: `pnpm install` accepts `--cache-dir` (not in `pnpm help install`) and
+ *   `--state-dir` gives `Unknown option`. A CLI flag wins over a global pnpm config and an XDG variable does not;
+ *   state has no flag and runs via XDG_STATE_HOME.
+ * - `setup`: the normal store, cache and state (spec OV-1); only the store lock under `basis`.
+ * - In both: on `install` pnpm 12 takes a store lock in `$XDG_RUNTIME_DIR/pnpm-store-operation-locks-<uid>`, and
+ *   without that variable hard-coded in `/tmp` (ADR 0110, pnpm#16390). `installeer` creates the directory beforehand (measured with 12.21.0).
+ * - `cloud`: `--config.confirm-modules-purge=false` as the last argument, so that pnpm without a TTY replaces an existing
+ *   node_modules instead of aborting (spec cloud-werkmap-herstel AC-3).
  * @param {string} basis
  * @param {InstallOpties} opties
  * @returns {InstallCommando}
@@ -68,7 +68,7 @@ function lstatOfNull(pad) {
   }
 }
 
-/** Fout bij het aanmaken van de basismap: `map` en `reden` komen letterlijk in de melding. */
+/** Error when creating the base directory: `map` and `reden` go literally into the notice. */
 class BasismapFout extends Error {
   /** @param {string} map @param {string} reden */
   constructor(map, reden) {
@@ -76,16 +76,16 @@ class BasismapFout extends Error {
   }
 }
 
-/** @param {unknown} fout @returns {string} de reden zonder het pad dat de melding al noemt */
+/** @param {unknown} fout @returns {string} the reason without the path the notice already names */
 function reden(fout) {
   if (!(fout instanceof Error)) return String(fout);
   return fout.message.split(',')[0] ?? fout.message;
 }
 
 /**
- * Eigen basismap onder os.tmpdir() voor modus `werkmap`, alleen voor deze gebruiker en hergebruikt tussen installaties (de
- * store blijft staan): aangemaakt met mode 0700 en bij hergebruik gecontroleerd (echte map, geen symlink, eigen uid, niet
- * voor anderen toegankelijk), zodat niemand de store kan voorbereiden.
+ * Own base directory under os.tmpdir() for mode `werkmap`, only for this user and reused between installations (the
+ * store stays): created with mode 0700 and checked on reuse (real directory, no symlink, own uid, not
+ * accessible to others), so that nobody can prepare the store.
  * @returns {string}
  */
 export function veiligeBasismap() {
@@ -104,8 +104,8 @@ export function veiligeBasismap() {
 }
 
 /**
- * De basismap per modus, met de opruimactie: `werkmap` hergebruikt `veiligeBasismap()`, `setup` krijgt een nieuwe
- * `mkdtemp` onder os.tmpdir() die na afloop weg gaat (alleen de vergrendeling staat erin).
+ * The base directory per mode, with the cleanup action: `werkmap` reuses `veiligeBasismap()`, `setup` gets a new
+ * `mkdtemp` under os.tmpdir() that goes away afterwards (only the lock is in it).
  * @param {InstallModus} modus
  * @returns {{ basis: string, opruimen: () => void }}
  */
@@ -121,7 +121,7 @@ function basismap(modus) {
 }
 
 /**
- * De omgeving van de aanroeper zonder de variabelen die `uit` noemt.
+ * The caller's environment without the variables that `uit` names.
  * @param {RegExp} uit
  * @returns {Record<string, string>}
  */
@@ -134,7 +134,7 @@ export function omgevingZonder(uit) {
 }
 
 /**
- * Waarde van een omgevingsvariabele van de aanroeper, alleen als die een absoluut pad is; leeg of relatief telt als niet gezet.
+ * Value of an environment variable of the caller, only when it is an absolute path; empty or relative counts as not set.
  * @param {string} naam
  * @returns {string | undefined}
  */
@@ -144,8 +144,8 @@ function absoluut(naam) {
 }
 
 /**
- * mise bewaart zijn installaties onder een data- en state-map. XDG_* kan naar de basismap wijzen, dus houdt mise zijn
- * eigen mappen vast: de waarde van de aanroeper, anders afgeleid van de oorspronkelijke XDG_*-variabele, anders onder $HOME.
+ * mise keeps its installations under a data and a state directory. XDG_* can point to the base directory, so mise keeps
+ * its own directories: the caller's value, else derived from the original XDG_* variable, else under $HOME.
  * @returns {Record<string, string>}
  */
 export function miseMappen() {
@@ -159,8 +159,8 @@ export function miseMappen() {
 }
 
 /**
- * De omgeving voor pnpm zonder NODE_OPTIONS en de variabelen npm_config_ en pnpm_config_ van de aanroeper (die kunnen
- * store, registry of scripts omleiden of code voorladen). `extra` gaat voor, ook op een bestaande XDG_RUNTIME_DIR.
+ * The environment for pnpm without NODE_OPTIONS and the caller's npm_config_ and pnpm_config_ variables (those can
+ * redirect the store, registry or scripts or preload code). `extra` wins, also over an existing XDG_RUNTIME_DIR.
  * @param {Record<string, string>} extra
  * @returns {Record<string, string>}
  */
@@ -169,9 +169,9 @@ export function pnpmOmgeving(extra) {
 }
 
 /**
- * De meldingsregels na een mislukte installatie (spec pnpm-sandbox-installatie, "Meldingen", letterlijk).
+ * The notice lines after a failed installation (spec pnpm-sandbox-installatie, "Meldingen", verbatim).
  * @param {number} status
- * @param {string} uitvoer de staart van stdout en stderr van pnpm
+ * @param {string} uitvoer the tail of stdout and stderr of pnpm
  * @param {boolean} cloud
  * @returns {string[]}
  */
@@ -185,8 +185,8 @@ export function foutmelding(status, uitvoer, cloud) {
 }
 
 /**
- * De stdio voor pnpm: met een terminal erft pnpm hem (voortgangsbalk en kleur), anders lopen stdout en stderr via de module,
- * die ze doorstuurt en de staart bewaart om de fout in te delen (pnpm-sandbox/AC-8).
+ * The stdio for pnpm: with a terminal pnpm inherits it (progress bar and colour), otherwise stdout and stderr run via the module,
+ * which forwards them and keeps the tail to classify the error (pnpm-sandbox/AC-8).
  * @param {boolean} terminal
  * @returns {['inherit', 'inherit' | 'pipe', 'inherit' | 'pipe']}
  */
@@ -194,13 +194,13 @@ export function stdioVoor(terminal) {
   return terminal ? ['inherit', 'inherit', 'inherit'] : ['inherit', 'pipe', 'pipe'];
 }
 
-/** Signalen die de module tijdens de run vangt en aan pnpm doorgeeft (spec pnpm-sandbox-installatie, "Signalen"). */
+/** Signals the module catches during the run and passes to pnpm (spec pnpm-sandbox-installatie, "Signalen"). */
 /** @type {NodeJS.Signals[]} */
 const DOORGEGEVEN = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
 /**
- * Vangt SIGINT, SIGTERM en SIGHUP zolang pnpm draait en stuurt ze door naar `kind`; `stop()` haalt de handlers weg en
- * geeft het eerst gevangen signaal terug (of null).
+ * Catches SIGINT, SIGTERM and SIGHUP while pnpm runs and forwards them to `kind`; `stop()` removes the handlers and
+ * returns the first caught signal (or null).
  * @param {import('node:child_process').ChildProcess} kind
  * @returns {{ stop: () => NodeJS.Signals | null }}
  */
@@ -226,9 +226,9 @@ function stuurSignalenDoor(kind) {
  */
 
 /**
- * Start pnpm in `process.cwd()`. Zonder terminal stuurt de module stdout en stderr meteen door en bewaart van beide de staart;
- * met een terminal erft pnpm hem en blijft de staart leeg. Stopt pnpm door een signaal, of ving de module er een, dan is
- * de uitslag dat signaal.
+ * Starts pnpm in `process.cwd()`. Without a terminal the module forwards stdout and stderr at once and keeps the tail of both;
+ * with a terminal pnpm inherits it and the tail stays empty. When pnpm stops by a signal, or the module caught one, the
+ * result is that signal.
  * @param {InstallCommando} commando
  * @returns {Promise<PnpmUitslag>}
  */
@@ -260,7 +260,7 @@ function draaiPnpm({ command, args, env }) {
 }
 
 /**
- * De exitcode voor een signaal: 128 plus het signaalnummer (spec pnpm-sandbox-installatie, "Meldingen").
+ * The exit code for a signal: 128 plus the signal number (spec pnpm-sandbox-installatie, "Meldingen").
  * @param {NodeJS.Signals} signaal
  * @returns {number}
  */
@@ -269,8 +269,8 @@ export function signaalExitcode(signaal) {
 }
 
 /**
- * Installeert met pnpm in `process.cwd()` en geeft de exitcode van pnpm terug; 1 als de basismap niet aan te maken is of
- * pnpm niet start (dan is pnpm niet gestart); 128 plus het signaalnummer als pnpm of de module een signaal kreeg. De enige plek die pnpm voor een installatie start (pnpm-sandbox/AC-5).
+ * Installs with pnpm in `process.cwd()` and returns the exit code of pnpm; 1 when the base directory cannot be created or
+ * pnpm does not start (then pnpm did not start); 128 plus the signal number when pnpm or the module got a signal. The only place that starts pnpm for an installation (pnpm-sandbox/AC-5).
  * @param {InstallOpties} opties
  * @returns {Promise<number>}
  */
@@ -286,7 +286,7 @@ export async function installeer({ modus, cloud = false }) {
     const commando = pnpmInstallCommando(map.basis, { modus, cloud });
     const runtime = commando.env['XDG_RUNTIME_DIR'] ?? path.join(map.basis, 'xdg-run');
     try {
-      // pnpm maakt XDG_RUNTIME_DIR niet zelf aan en valt dan terug op /tmp; 0700 zoals een echte runtime-map.
+      // pnpm does not create XDG_RUNTIME_DIR itself and then falls back to /tmp; 0700 like a real runtime directory.
       mkdirSync(runtime, { recursive: true, mode: 0o700 });
     } catch (fout) {
       console.error(`✗ pnpm-installeer: ${runtime} niet aan te maken (${reden(fout)}); controleer TMPDIR`);
@@ -312,9 +312,9 @@ export async function installeer({ modus, cloud = false }) {
 const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
 
 /**
- * De woordtabel (rails/hooks/lib/bilingual.mjs), dynamisch geladen zoals in feiten.mjs: worktree-install.mjs importeert
- * deze module, en een kopie van alleen scripts/kit/ zonder rails/ (de worktree-install-tests) moet blijven werken.
- * Ontbreekt de module, dan null en gelden alleen de Nederlandse woorden; elke andere fout gooit.
+ * The word table (rails/hooks/lib/bilingual.mjs), loaded dynamically as in feiten.mjs: worktree-install.mjs imports
+ * this module, and a copy of only scripts/kit/ without rails/ (the worktree-install tests) must keep working.
+ * When the module is missing, null and only the Dutch words apply; every other error throws.
  * @returns {Promise<typeof import('../../rails/hooks/lib/bilingual.mjs') | null>}
  */
 async function woordtabel() {
@@ -335,8 +335,8 @@ async function woordtabel() {
 const TABEL = await woordtabel();
 
 /**
- * De opties uit de argumenten van de CLI, of null bij een ongeldige aanroep. `--mode` en `worktree` lezen als `--modus`
- * en `werkmap` (spec english-conversion-expand, AC-19 en AC-36); beide vlagnamen samen gooit een Error (AC-35).
+ * The options from the CLI arguments, or null on an invalid call. `--mode` and `worktree` read as `--modus`
+ * and `werkmap` (spec english-conversion-expand, AC-19 and AC-36); both flag names together throw an Error (AC-35).
  * @param {string[]} argv
  * @returns {InstallOpties | null}
  */

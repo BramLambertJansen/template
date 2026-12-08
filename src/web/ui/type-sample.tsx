@@ -1,8 +1,8 @@
 import { cva } from 'class-variance-authority';
 import { cn } from '#core/web/ui/cn.ts';
 
-// Tekstvoorbeeld per typografietoken voor de catalogus (spec semantische-tokens, 3c): precies text-{size} en
-// font-{weight}, of font-mono. De tekst noemt de variant, zodat de catalogus zonder extra uitleg leesbaar is.
+// Text sample per typography token for the catalogue (spec semantische-tokens, 3c): exactly text-{size} and
+// font-{weight}, or font-mono. The text names the variant, so the catalogue is readable without extra explanation.
 const typeSampleVariants = cva('text-foreground', {
   variants: {
     size: { sm: 'text-sm', base: 'text-base', lg: 'text-lg', xl: 'text-xl', '2xl': 'text-2xl' },

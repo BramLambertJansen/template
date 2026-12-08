@@ -3,14 +3,14 @@ import { uiTexts } from '#core/web/copy/ui.ts';
 import { Section, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#web/ui/index.ts';
 import { COMPONENT_TOKENS } from './component-tokens.ts';
 
-// Spec app-thema (AC-7): de sectie "Componenttokens" met token, component, standaard en de berekende waarde.
+// Spec app-thema (AC-7): the section "Componenttokens" with token, component, default and the computed value.
 
-// De berekende waarde op <html>; leeg in een omgeving zonder CSS (vitest).
+// The computed value on <html>; empty in an environment without CSS (vitest).
 function computedValue(token: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
 }
 
-// Opnieuw renderen als licht/donker of het app-thema op <html> wisselt, zodat de waarde meeloopt.
+// Render again when light/dark or the app theme on <html> changes, so the value follows.
 function subscribe(onChange: () => void): () => void {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-app-theme'] });

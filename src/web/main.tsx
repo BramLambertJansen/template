@@ -14,10 +14,10 @@ import { expireSession } from '#web/lib/session.ts';
 import { themes } from './styles/themes.ts';
 import './styles/app.css';
 
-// Compositie-root van de frontend (ADR 0040): query-client, router, foutteksten, meldingen (ToastProvider rendert ze).
+// Composition root of the frontend (ADR 0040): query client, router, error texts, notices (ToastProvider renders them).
 const queryClient = createQueryClient({
-  // 401 uit een query of mutatie → inloggen met de terugweg (framework §5). Alleen als er in dit tabblad een sessie was:
-  // dan is hij verlopen (spec: "Je sessie is verlopen."); bij een eerste bezoek stuurt de guard al door.
+  // 401 from a query or mutation → log in with the return path (framework §5). Only if there was a session in this tab:
+  // then it has expired (spec: "Je sessie is verlopen."); on a first visit the guard already redirects.
   onUnauthenticated: () => {
     if (!expireSession(queryClient)) return;
     void router.navigate({ to: '/login', search: { redirect: router.state.location.href, sessie: 'verlopen' } });
@@ -25,7 +25,8 @@ const queryClient = createQueryClient({
 });
 const router = createAppRouter(queryClient);
 
-// Het bewaarde thema (licht/donker en het app-thema uit het register) vóór de eerste render, zodat er geen licht scherm flitst.
+// The stored theme (light/dark and the app theme from the registry) before the first render, so no light screen
+// flashes.
 applyStoredTheme(themes);
 
 const root = document.getElementById('root');
@@ -36,7 +37,7 @@ createRoot(root).render(
     <ErrorTextsProvider texts={errorTexts}>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
-          {/* Onthoudt of er al een scherm is getoond: een schil die later mount, zet de focus op de h1 (spec schillen). */}
+          {/* Remembers whether a screen was already shown: a shell mounting later focuses the h1 (spec schillen). */}
           <ShellSessionProvider>
             <RouterProvider router={router} />
           </ShellSessionProvider>

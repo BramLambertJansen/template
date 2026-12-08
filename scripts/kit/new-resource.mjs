@@ -1,15 +1,15 @@
-// pnpm new:resource <naam> (ADR 0047; OV-n hieronder is 0016 OV-n): een resource volgens het gouden pad, in twee fasen (OV-2).
-//  - Zonder docs/specs/<naam>.md: alleen het spec-skelet (status voorstel). Bij status voorstel: weigeren.
-//  - Bij een goedgekeurde spec (met --rollen): werkstraat-stap 2 (framework §8, OV-1b): contract, handlers die 501 geven,
-//    migratie met het tabelpatroon (docs/reviews/2026-10-10-tabelpatroon.md), branded ID, queries, scherm, route, menu-item
-//    en teksten. Geen tests: die schrijft de tester.
-// Bestaande tests (permissions.test.ts, de menutest) schrijft hij niet: hij drukt de exacte wijziging af en de hoofdsessie
-// zet die met Edit en noemt ze met reden in de PR (OV-4). permissions.ts en app.ts schrijft hij wel: ze zijn
-// geen gate meer (ADR 0046 punt 32); een nieuwe permissie of route toetst de reviewer (R-WORK-09, ADR 0089 punt 8). Bestaat een doel al, dan schrijft hij niets (OV-5).
-// test/security/resources.ts (spec security-suite, PR 4) schrijft hij evenmin: hij drukt de declaratie af (routeClassificatie en
-// resources, samples als INVULLEN) en de tester neemt die over en vult de samples. Hetzelfde geldt voor de regels van
-// PERMISSIE_ORACLE in test/security/fixtures.ts (spec suite-volgt-contract): afgedrukt, niet geschreven.
-// Templates in scripts/kit/templates/; check:new-resource bewijst dat de uitvoer gate:fast haalt (OV-7).
+// pnpm new:resource <naam> (ADR 0047; OV-n below is 0016 OV-n): a resource along the golden path, in two phases (OV-2).
+//  - Without docs/specs/<naam>.md: only the spec skeleton (status voorstel). With status voorstel: refuse.
+//  - With an approved spec (with --rollen): workflow step 2 (framework §8, OV-1b): contract, handlers that return 501,
+//    migration with the table pattern (docs/reviews/2026-10-10-tabelpatroon.md), branded ID, queries, screen, route, menu item
+//    and texts. No tests: the tester writes those.
+// It does not write existing tests (permissions.test.ts, the menu test): it prints the exact change and the main session
+// applies it with Edit and names it with a reason in the PR (OV-4). It does write permissions.ts and app.ts: they are
+// no gate any more (ADR 0046 point 32); the reviewer checks a new permission or route (R-WORK-09, ADR 0089 point 8). When a target already exists, it writes nothing (OV-5).
+// Neither does it write test/security/resources.ts (spec security-suite, PR 4): it prints the declaration (routeClassificatie and
+// resources, samples as INVULLEN) and the tester takes it over and fills in the samples. The same holds for the lines of
+// PERMISSIE_ORACLE in test/security/fixtures.ts (spec suite-volgt-contract): printed, not written.
+// Templates in scripts/kit/templates/; check:new-resource proves that the output passes gate:fast (OV-7).
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -20,10 +20,10 @@ import { roles } from '../../src/shared/roles.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const TEMPLATES = path.join(import.meta.dirname, 'templates');
-// Meervoud, kebab-case, Engels, zonder verbuiging (OV-5); de tabelnaam met achtervoegsels blijft onder 63 tekens.
+// Plural, kebab-case, English, without inflection (OV-5); the table name with suffixes stays under 63 characters.
 const NAAM = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_NAAM = 40;
-// Paden onder /api die core al gebruikt.
+// Paths under /api that core already uses.
 const GERESERVEERD = new Set(['api', 'auth', 'dev']);
 const PAGE_SIZE = 25;
 
@@ -55,7 +55,7 @@ export function controleerNaam(naam) {
 }
 
 /**
- * Fase uit de spec (OV-2). De status is alleen lokaal gelezen; dat de eigenaar hem zette, bewijst pas check-spec-approval.
+ * Phase from the spec (OV-2). The status is only read locally; that the owner set it is proven only by check-spec-approval.
  * @param {string | null} spec
  * @param {string} naam
  * @returns {'skelet' | 'bouw'}
@@ -76,7 +76,7 @@ export function fase(spec, naam) {
 }
 
 /**
- * @param {string | undefined} rollen  bijv. `user,admin`
+ * @param {string | undefined} rollen  e.g. `user,admin`
  * @returns {string[]}
  */
 export function parseRollen(rollen) {
@@ -87,7 +87,7 @@ export function parseRollen(rollen) {
   if (onbekend.length > 0)
     throw new NewResourceError(`onbekende rol: ${onbekend.join(', ')} (rollen: ${roles.names.join(', ')})`);
   if (new Set(lijst).size !== lijst.length) throw new NewResourceError(`--rollen noemt een rol twee keer`);
-  // Volgorde van het register (src/shared/roles.ts), zodat de permissietabel niet afhangt van de volgorde op de commandoregel.
+  // Order of the registry (src/shared/roles.ts), so that the permission table does not depend on the order on the command line.
   return roles.names.filter((rol) => lijst.includes(rol));
 }
 
@@ -112,7 +112,7 @@ function leesAls(root, pad) {
 }
 
 /**
- * Wat er al is en botst; leeg als de naam vrij is.
+ * What already exists and clashes; empty when the name is free.
  * @param {string} root
  * @param {Namen} n
  * @returns {string[]}
@@ -138,7 +138,7 @@ export function botsingen(root, n) {
 }
 
 /**
- * Een tijdstempel na de laatste migratie (dbmate, UTC).
+ * A timestamp after the last migration (dbmate, UTC).
  * @param {string} root
  * @param {Date} nu
  */
@@ -153,9 +153,9 @@ export function migratieVersie(root, nu) {
 }
 
 /**
- * Voeg `invoeging` in vóór de laatste `anker` vóór `tot` (of in het hele bestand). Met `vanaf` vóór de eerste `anker` na
- * die declaratie: zo landt een invoeging in die ene lijst, ook als er later in het bestand nog een lijst staat (spec
- * resource-generator, AC-2 en AC-3).
+ * Insert `invoeging` before the last `anker` before `tot` (or in the whole file). With `vanaf` before the first `anker` after
+ * that declaration: so an insertion lands in that one list, also when another list follows later in the file (spec
+ * resource-generator, AC-2 and AC-3).
  * @param {{ tekst: string, pad: string }} bestand
  * @param {{ anker: string, tot?: string, vanaf?: string }} plek
  * @param {string} invoeging
@@ -180,9 +180,9 @@ function voegIn(bestand, plek, invoeging) {
 }
 
 /**
- * Vervang de inhoud van een lijst `<begin>[ … ]<eind>` door de inhoud plus `extra`.
+ * Replace the content of a list `<begin>[ … ]<eind>` with the content plus `extra`.
  * @param {{ tekst: string, pad: string }} bestand
- * @param {RegExp} lijst  met één groep: de inhoud tussen de haken
+ * @param {RegExp} lijst  with one group: the content between the brackets
  * @param {string} extra
  */
 function breidLijstUit(bestand, lijst, extra) {
@@ -262,8 +262,8 @@ function copyUi(root, n) {
 }
 
 /**
- * Het privacyregister (spec privacy, privacy/AC-2): een regel voor de nieuwe tabel, gelijk aan zijn rij in app.retention uit
- * migratie.sql.tmpl, vóór de plaatshouder `<app-tabel>`. Zonder register (een testkopie met alleen de bronbestanden) niets.
+ * The privacy register (spec privacy, privacy/AC-2): a line for the new table, equal to its row in app.retention from
+ * migratie.sql.tmpl, before the placeholder `<app-tabel>`. Without a register (a test copy with only the source files) nothing.
  * @param {string} root @param {Namen} n
  * @returns {Record<string, { inhoud: string, nieuw: boolean }>}
  */
@@ -295,11 +295,11 @@ function nav(root, n) {
 }
 
 /**
- * permissions.ts en app.ts, die het script zelf schrijft (ADR 0046 punt 32).
+ * permissions.ts and app.ts, which the script writes itself (ADR 0046 point 32).
  * @param {string} root
  * @param {Namen} n
  * @param {readonly string[]} rollen
- * @returns {Record<string, string>} pad → nieuwe inhoud
+ * @returns {Record<string, string>} path → new content
  */
 function permissieEnApp(root, n, rollen) {
   const regels = `\n  // ${n.naam} (spec docs/specs/${n.naam}.md, pnpm new:resource).\n  '${n.naam}:read': { roles: [${rollen.map((rol) => `'${rol}'`).join(', ')}] },\n  '${n.naam}:write': { roles: [${rollen.map((rol) => `'${rol}'`).join(', ')}] },`;
@@ -318,7 +318,7 @@ function permissieEnApp(root, n, rollen) {
  * @param {string} root
  * @param {Namen} n
  * @param {readonly string[]} rollen
- * @returns {Record<string, string>} pad → nieuwe inhoud
+ * @returns {Record<string, string>} path → new content
  */
 function gateInhoud(root, n, rollen) {
   const testRegels = `\n  '${n.naam}:read': [${rollen.map((rol) => `'${rol}'`).join(', ')}],\n  '${n.naam}:write': [${rollen.map((rol) => `'${rol}'`).join(', ')}],`;
@@ -342,8 +342,8 @@ function app(root, n) {
 }
 
 /**
- * De menutest (spec accountbeheer, AC-2/AC-3) noemt de links per rol letterlijk; het nieuwe menu-item komt erbij voor elke
- * rol uit --rollen. De rol van een verwachting is die van de laatste `show(…, <rol>)` ervoor.
+ * The menu test (spec accountbeheer, AC-2/AC-3) names the links per role literally; the new menu item is added for every
+ * role from --rollen. The role of an expectation is that of the last `show(…, <rol>)` before it.
  * @param {string} root
  * @param {Namen} n
  * @param {readonly string[]} rollen
@@ -361,7 +361,7 @@ function menuTest(root, n, rollen) {
 }
 
 const RESOURCES = 'test/security/resources.ts';
-// De routes uit scripts/kit/templates/contract.ts.tmpl, met de actie die de suite erbij verwacht.
+// The routes from scripts/kit/templates/contract.ts.tmpl, with the action the suite expects with them.
 const ACTIES = [
   { methode: 'GET', achter: '', actie: 'list' },
   { methode: 'POST', achter: '', actie: 'create' },
@@ -370,13 +370,13 @@ const ACTIES = [
 ];
 
 /**
- * De declaratie voor de securitysuite (spec security-suite, "Wat niet generiek kan"): één regel per route in
- * routeClassificatie en één regel in resources. Elke structuur is een aparte inhoud ten opzichte van het origineel, zodat elke
- * wijziging los op het huidige bestand past. Leeg als het bestand er niet is.
+ * The declaration for the security suite (spec security-suite, "Wat niet generiek kan"): one line per route in
+ * routeClassificatie and one line in resources. Every structure is a separate content against the original, so that every
+ * change fits the current file on its own. Empty when the file is not there.
  * @param {string} root
  * @param {Namen} n
  * @param {readonly string[]} rollen
- * @returns {Record<string, string>[]} per wijziging: pad → nieuwe inhoud
+ * @returns {Record<string, string>[]} per change: path → new content
  */
 function declaratieInhoud(root, n, rollen) {
   const tekst = leesAls(root, RESOURCES);
@@ -412,12 +412,12 @@ function declaratieInhoud(root, n, rollen) {
 const FIXTURES = 'test/security/fixtures.ts';
 
 /**
- * De regels voor PERMISSIE_ORACLE (spec suite-volgt-contract, ontwerp 2): zonder `<naam>:read` en `<naam>:write` in de oracle is
- * security/AC-4 rood zodra permissions.ts ze heeft. Los van resources.ts; leeg als fixtures.ts er niet is.
+ * The lines for PERMISSIE_ORACLE (spec suite-volgt-contract, design 2): without `<naam>:read` and `<naam>:write` in the oracle
+ * security/AC-4 is red as soon as permissions.ts has them. Separate from resources.ts; empty when fixtures.ts is not there.
  * @param {string} root
  * @param {Namen} n
  * @param {readonly string[]} rollen
- * @returns {Record<string, string>[]} per wijziging: pad → nieuwe inhoud
+ * @returns {Record<string, string>[]} per change: path → new content
  */
 function oracleInhoud(root, n, rollen) {
   const tekst = leesAls(root, FIXTURES);
@@ -429,7 +429,7 @@ function oracleInhoud(root, n, rollen) {
 }
 
 /**
- * Kleinste vervanging van hele regels die `oud` in `nieuw` verandert en precies één keer in `oud` staat (voor Edit).
+ * Smallest replacement of whole lines that turns `oud` into `nieuw` and occurs exactly once in `oud` (for Edit).
  * @param {string} pad
  * @param {string} oud
  * @param {string} nieuw
@@ -471,9 +471,9 @@ async function opgemaakt(root, pad, inhoud) {
 }
 
 /**
- * Welke bestanden fase 2 maakt, wijzigt en als gate-wijziging afdrukt (OV-3b: docs/gouden-pad.md noemt ze allemaal).
+ * Which files phase 2 creates, changes and prints as a gate change (OV-3b: docs/gouden-pad.md names them all).
  * @param {Namen} n
- * @param {string} versie  tijdstempel van de migratie
+ * @param {string} versie  timestamp of the migration
  */
 export function bestandsplan(n, versie) {
   return {
@@ -531,7 +531,7 @@ function bouwBestanden(root, n, nu) {
 }
 
 /**
- * Het plan, zonder iets te schrijven (ook de basis van --dry-run).
+ * The plan, without writing anything (also the basis of --dry-run).
  * @param {string} root
  * @param {string} naam
  * @param {Opties} [opties]
@@ -577,13 +577,13 @@ export async function plan(root, naam, opties = {}) {
 }
 
 /**
- * src/web/routeTree.gen.ts opnieuw, met de generator van de al geïnstalleerde router-plugin, zonder Vite (OV-6). Dezelfde
- * opties als in vite.config.ts; test/rails/new-resource.test.ts bewijst dat de uitvoer gelijk is aan de gecommitte.
+ * src/web/routeTree.gen.ts again, with the generator of the already installed router plugin, without Vite (OV-6). The same
+ * options as in vite.config.ts; test/rails/new-resource.test.ts proves that the output equals the committed one.
  * @param {string} root
  * @param {string} [uit]
  */
 export async function routeTree(root, uit = path.join(root, 'src/web/routeTree.gen.ts')) {
-  // De generator schrijft via een tijdelijk bestand en hernoemt dat; dat kan alleen binnen één bestandssysteem.
+  // The generator writes via a temporary file and renames it; that only works within one file system.
   const tmpDir = mkdtempSync(path.join(path.dirname(uit), '.route-tree-'));
   try {
     const plugins = unpluginRouterGeneratorFactory(
@@ -618,7 +618,7 @@ export async function schrijf(root, p) {
     .filter((id) => id !== undefined);
   if (routes.length === 0) return;
   await routeTree(root);
-  // De generator vangt zijn eigen fouten af (console.error); zonder de nieuwe route is de boom niet bijgewerkt.
+  // The generator catches its own errors (console.error); without the new route the tree is not updated.
   const boom = lees(root, 'src/web/routeTree.gen.ts');
   const ontbreekt = routes.filter((id) => !boom.includes(`'/${id}'`));
   if (ontbreekt.length > 0)

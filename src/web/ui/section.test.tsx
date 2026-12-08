@@ -4,7 +4,7 @@ import { Section } from './section.tsx';
 
 afterEach(cleanup);
 
-// Elke sectie van de catalogus heet naar haar titel, ook met spaties en komma's in de titel.
+// Every section of the catalogue is named after its title, also with spaces and commas in the title.
 test('een sectie krijgt haar titel als toegankelijke naam', () => {
   render(
     <>
@@ -25,7 +25,7 @@ test('een sectie krijgt haar titel als toegankelijke naam', () => {
   expect(screen.getByRole('region', { name: 'Dialog' })).toBeDefined();
 });
 
-// Spec designsystem-toolbox: description en framed zijn optioneel; zonder beide blijft de sectie zoals ze was.
+// Spec designsystem-toolbox: description and framed are optional; without both the section stays as it was.
 test('zonder description en framed staat de kop direct in de sectie en de inhoud zonder vlak', () => {
   render(
     <Section title="Gewoon" id="gewoon">

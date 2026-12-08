@@ -3,8 +3,8 @@ import { afterEach, expect, test } from 'vitest';
 import { TokenSwatch, type TokenColor } from './index.ts';
 import * as sourceModule from './token-swatch.tsx';
 
-// semantische-tokens/AC-21 (3c). Statische import uit de barrel, zodat de echte props-types gecontroleerd worden; de
-// glob toetst alleen dat het bronbestand precies src/web/ui/token-swatch.tsx is.
+// semantische-tokens/AC-21 (3c). Static import from the barrel, so the real props types are checked; the glob only
+// tests that the source file is exactly src/web/ui/token-swatch.tsx.
 const source = import.meta.glob('./token-swatch.tsx');
 
 afterEach(cleanup);

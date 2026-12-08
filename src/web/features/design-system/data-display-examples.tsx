@@ -249,7 +249,7 @@ function GalleryExamples() {
   );
 }
 
-// Alleen voorbeelddata (R-WEB-08): de knop laadt een vaste waarde en downloadt die als JSON.
+// Sample data only (R-WEB-08): the button loads a fixed value and downloads it as JSON.
 function DownloadJsonExample() {
   return (
     <Section

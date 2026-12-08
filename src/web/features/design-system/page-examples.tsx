@@ -32,8 +32,8 @@ import {
   useZodForm,
 } from '#web/ui/index.ts';
 
-// Voorbeeldsecties die geen eigen bestand hebben; het tabblad waar ze staan, kiest vak-panels.tsx (spec designsystem-toolbox).
-// Alleen voorbeelddata en geen API-aanroepen (spec design-system/AC-10).
+// Example sections that have no file of their own; the tab where they are is chosen by vak-panels.tsx (spec
+// designsystem-toolbox). Sample data only and no API calls (spec design-system/AC-10).
 
 const voorbeeld = z.object({
   naam: z.string().min(1, 'Vul een naam in.'),
@@ -66,10 +66,11 @@ function FormExample() {
   );
 }
 
-// Voorbeeld met een actie die even duurt (zoals een mutatie): tijdens "Bezig…" sluit de dialoog niet, daarna een status.
+// Example with an action that takes a moment (like a mutation): during "Bezig…" the dialog does not close, afterwards a
+// status.
 const EXAMPLE_ACTION_MS = 1500;
 
-// "Mislukt" toont de fout in de dialoog (prop error, met foutreferentie); na Annuleren en opnieuw openen is hij weg.
+// "Mislukt" shows the error in the dialog (prop error, with error reference); after Annuleren and reopening it is gone.
 function ConfirmDialogExample() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -137,7 +138,7 @@ const EXAMPLE_SORTS = [
   { value: 'name-desc', label: 'Naam Z–A' },
 ];
 
-// Lokale state in plaats van search params: de catalogus heeft geen lijst en geen API. Op een echte pagina staat dit in useListSearch.
+// Local state instead of search params: the catalogue has no list and no API. On a real page this is in useListSearch.
 function ListToolbarExample() {
   const [query, setQuery] = useState('');
   const [role, setRole] = useState('');

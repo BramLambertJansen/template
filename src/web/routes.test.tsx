@@ -8,8 +8,9 @@ import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
-// De bestandsroutes van de app (routeTree.gen.ts) met dezelfde router als main.tsx; de API is hier nagebootst (de echte
-// flows staan in e2e/accounts.spec.ts). Spec accountbeheer: AC-1, AC-2, AC-3 (deels), AC-7; spec design-system: AC-1, AC-2, AC-4, AC-8.
+// The app's file routes (routeTree.gen.ts) with the same router as main.tsx; the API is mocked here (the real flows are
+// in e2e/accounts.spec.ts). Spec accountbeheer: AC-1, AC-2, AC-3 (partly), AC-7; spec design-system: AC-1, AC-2, AC-4,
+// AC-8.
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -66,7 +67,8 @@ describe('routes van de app', () => {
 
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Home');
     const nav = screen.getAllByRole('navigation', { name: 'Hoofdmenu' })[0];
-    // Spec bestandsopslag (files/AC-7): sinds deel B ziet elke ingelogde gebruiker ook "Bestanden", achteraan in src/web/lib/nav.ts.
+    // Spec bestandsopslag (files/AC-7): since part B every logged-in user also sees "Bestanden", last in
+    // src/web/lib/nav.ts.
     expect(
       within(nav ?? document.body)
         .getAllByRole('link')

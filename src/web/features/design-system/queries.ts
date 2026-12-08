@@ -3,7 +3,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { ApiError } from '#core/web/lib/api-client.ts';
 
-// Handmatig afronden maakt refetchtoestanden bereikbaar zonder timers of netwerkmocks.
+// Finishing by hand makes refetch states reachable without timers or network mocks.
 export function useRefreshExampleQuery() {
   const instance = useId();
   const release = useRef<{ resolve: (data: string[]) => void; reject: (error: Error) => void } | null>(null);
@@ -33,7 +33,7 @@ export function useRefreshExampleQuery() {
   return { query, finish };
 }
 
-// Spec web-kit-correctheid: een oneindige lijst waarvan de tweede pagina de eerste keer faalt; lokaal, geen API.
+// Spec web-kit-correctheid: an infinite list whose second page fails the first time; local, no API.
 const NEXT_PAGE_EXAMPLE = [
   { items: ['Anna', 'Bert'], next: 1 },
   { items: ['Cor', 'Dirk'], next: null },
@@ -60,12 +60,12 @@ export function useNextPageExampleQuery() {
   });
 }
 
-// Alleen lokale voorbeelddata; deze queries doen geen API-aanroep (design-system/AC-10).
+// Local sample data only; these queries make no API call (design-system/AC-10).
 export function useEmptyExampleQuery() {
   return useQuery({ queryKey: ['design-system', 'empty'], queryFn: () => Promise.resolve<string[]>([]) });
 }
 
-// Iedere instantie/keuze heeft een eigen lokale query; laden blijft staan, de eerste fout kan met retry herstellen.
+// Every instance/choice has its own local query; loading stays, the first error can recover with retry.
 export function useStateExampleQuery(mode: string, run: number) {
   const instance = useId();
   const failedRun = useRef<number | null>(null);

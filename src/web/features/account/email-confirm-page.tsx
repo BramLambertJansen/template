@@ -7,8 +7,9 @@ import { useConfirmEmail } from './queries.ts';
 type Outcome =
   { readonly kind: 'done'; readonly step: 'oud' | 'nieuw' } | { readonly kind: 'error'; readonly text: string };
 
-// Spec eigen-account, AC-8 en AC-11: de link uit de mail opent dit scherm; bevestigen is een POST op een klik (framework §6:
-// een GET-link bevestigt niets). Stap 1 (oud adres) stuurt de link naar het nieuwe adres, stap 2 wijzigt het adres.
+// Spec eigen-account, AC-8 and AC-11: the link from the mail opens this screen; confirming is a POST on a click
+// (framework §6: a GET link confirms nothing). Step 1 (old address) sends the link to the new address, step 2 changes
+// the address.
 export function EmailConfirmPage({ token }: { readonly token: string | undefined }) {
   const confirm = useConfirmEmail();
   const errorText = useErrorText();

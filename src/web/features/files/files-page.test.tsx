@@ -8,8 +8,8 @@ import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
-// Spec web-kit-correctheid: /bestanden met een nagebootste API (de echte flow staat in e2e). jsdom kent showModal en close
-// niet; de stubs openen en sluiten alleen.
+// Spec web-kit-correctheid: /bestanden with a mocked API (the real flow is in e2e). jsdom does not know showModal and
+// close; the stubs only open and close.
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -45,7 +45,7 @@ function reply(status: number, body: unknown): Promise<Response> {
   return Promise.resolve(new Response(JSON.stringify(body), { status }));
 }
 
-// failNextPage: de tweede pagina faalt één keer met een serverfout die de client niet herhaalt (UPSTREAM_*).
+// failNextPage: the second page fails once with a server error that the client does not retry (UPSTREAM_*).
 function show({ failNextPage = false } = {}) {
   const calls: string[] = [];
   let nextFails = failNextPage;

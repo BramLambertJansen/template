@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '#web/lib/api.ts';
 
-// Versie en build van de server voor de voet van de schil (spec release-versie, addendum): één keer per sessie, geen
-// herhaalpoging. buildInfo() gooit nooit; null betekent geen voet.
-// enabled=false (op /design-system): geen aanroep.
+// Version and build of the server for the footer of the shell (spec release-versie, addendum): once per session, no
+// retry. buildInfo() never throws; null means no footer.
+// enabled=false (on /design-system): no call.
 export function useBuildInfo(enabled: boolean) {
   return useQuery({
     enabled,

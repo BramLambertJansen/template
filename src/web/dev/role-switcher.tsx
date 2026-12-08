@@ -8,13 +8,13 @@ import { Button, cn, Notice, useErrorText } from '#web/ui/index.ts';
 import { useCurrentRole } from './queries.ts';
 import { switchRole } from './switch-role.ts';
 
-// Dev-rolwisselaar (spec accounts/AC-8, besluit eigenaar 2026-10-10): op elk scherm, ook ingelogd, een tabje rechts; een
-// klik schuift een paneel in met een knop per rol uit het register (src/shared/roles.ts). Een nieuwe rol staat er dus vanzelf bij (seed-account en naam
-// zijn Record<Role, …>). Alleen lokaal: src/web/dev is leeg in de productiebundel. De teksten staan daarom hier en niet
-// in src/web/copy.
+// Dev role switcher (spec accounts/AC-8, owner decision 2026-10-10): on every screen, also when logged in, a small tab
+// on the right; a click slides in a panel with a button per role from the registry (src/shared/roles.ts). A new role is
+// therefore there automatically (seed account and name are Record<Role, …>). Local only: src/web/dev is empty in the
+// production bundle. The texts are therefore here and not in src/web/copy.
 
 const PANEL_ID = 'dev-rolwisselaar';
-// roleLabels is Record<Role, …>; hier op naam gelezen, want het register geeft zijn namen als tekst.
+// roleLabels is Record<Role, …>; read here by name, because the registry gives its names as text.
 const labels: Readonly<Record<string, string>> = roleLabels;
 
 export function DevRoleSwitcher() {
@@ -27,7 +27,7 @@ export function DevRoleSwitcher() {
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
 
-  // Open: focus naar de eerste rol. Esc sluit en zet de focus terug op het tabje.
+  // Open: focus goes to the first role. Esc closes and puts the focus back on the tab.
   useEffect(() => {
     if (!open) return;
     panel.current?.querySelector<HTMLButtonElement>('button[aria-pressed]')?.focus();

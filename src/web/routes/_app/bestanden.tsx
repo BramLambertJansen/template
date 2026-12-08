@@ -2,5 +2,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { FilesPage } from '#web/features/files/files-page.tsx';
 import { guard } from '#web/lib/session.ts';
 
-// Bestanden (spec bestandsopslag): eigen documenten voor iedereen met files:read; RouteError als ErrorBoundary via de router.
+// Bestanden (spec bestandsopslag): own documents for everyone with files:read; RouteError as ErrorBoundary through the
+// router.
 export const Route = createFileRoute('/_app/bestanden')({ beforeLoad: guard('files:read'), component: FilesPage });

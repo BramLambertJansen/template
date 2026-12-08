@@ -4,11 +4,11 @@ import { uiTexts } from '#core/web/copy/ui.ts';
 import { errorTexts } from './errors.ts';
 import { copy, roleLabels } from './ui.ts';
 
-// Woordenlijst (framework §7, .claude/rules/web.md): alle zichtbare tekst is Nederlands en volgt dezelfde woorden.
-// Een label is een infinitief ("Annuleren", niet "Annuleer"); geen Engelse woorden in de interface.
-// Een nieuw woord hoort in deze lijst, met het goede alternatief.
+// Woordenlijst (framework §7, .claude/rules/web.md): all visible text is Dutch and follows the same words.
+// A label is an infinitive ("Annuleren", not "Annuleer"); no English words in the interface.
+// A new word belongs in this list, with the right alternative.
 
-// Een hele tekst die precies zo luidt (knoppen en menu-items), en wat er moet staan.
+// A whole text that reads exactly so (buttons and menu items), and what it must say instead.
 const LABELS: Readonly<Record<string, string>> = {
   Annuleer: 'Annuleren',
   'Sla op': 'Opslaan',
@@ -22,8 +22,8 @@ const LABELS: Readonly<Record<string, string>> = {
   Bevestig: 'Bevestigen',
 };
 
-// Een woord dat nergens mag staan (hoofdletterongevoelig, heel woord), en wat er moet staan.
-// Als paren, niet als object: `password: '…'` ziet de secret-scanner (Betterleaks) aan voor een wachtwoord.
+// A word that may appear nowhere (case-insensitive, whole word), and what it must say instead.
+// As pairs, not as an object: the secret scanner (Betterleaks) takes `password: '…'` for a password.
 const WORDS: readonly (readonly [string, string])[] = [
   ['login', 'Inloggen'],
   ['logout', 'Uitloggen'],
@@ -35,7 +35,7 @@ const WORDS: readonly (readonly [string, string])[] = [
   ['username', 'E-mailadres'],
 ];
 
-/** Alle teksten in een copy-object, met hun pad; functies (teksten met een waarde) worden met een voorbeeldwaarde aangeroepen. */
+/** All texts in a copy object, with their path; functions (texts with a value) are called with a sample value. */
 function texts(value: unknown, path: string): [string, string][] {
   if (typeof value === 'string') return [[path, value]];
   if (typeof value === 'function') {
