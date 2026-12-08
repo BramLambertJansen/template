@@ -317,6 +317,10 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 ### Phase 6 — strings and tests
 
+Spec: `docs/template/specs/english-conversion-strings.md` (part A to Z, one PR each). Part A merges before every
+translation part; parts B, C and U start after deel D of spec `ui-language`; parts Y and Z need the owner's approval of
+the templates.
+
 - [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
 - [ ] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
       together with the three tests that pin their headings, in one PR with owner approval.
@@ -326,6 +330,37 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
       name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
       submission from the English form. The file name and applied GitHub label move in phase 8.
+
+Each PR ticks its own line with the test file that proves it; part Y ticks the spec-template box, part Z the boxes of
+the other templates and the issue form, and the last translation part ticks the first box.
+
+- [ ] Part A: invariance kind `strings`, runs of same-kind commits, clean merges, string units for `#` files and
+      templates, `check:language --units`, the shared part helper.
+- [ ] Part B: `src/web` outside the UI text.
+- [ ] Part C: `src/core/web`, `src/core/shared` outside the UI text.
+- [ ] Part D: `src/shared`, `src/api` outside the UI text.
+- [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
+- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
+- [ ] Part G: the other `src/core/api` directories.
+- [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`.
+- [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates.
+- [ ] Part K: the role gate in `rails/hooks/lib` (A6).
+- [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
+- [ ] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`.
+- [ ] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`.
+- [ ] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`.
+- [ ] Part P: `test/rails` after `test/rails/eslint.test.ts`.
+- [ ] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`.
+- [ ] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`.
+- [ ] Part S: `test/security`, `test/api`.
+- [ ] Part T: the other `test/` directories.
+- [ ] Part U: `e2e`.
+- [ ] Part V: config, CI and shell scripts.
+- [ ] Part W: `db/tests`.
+- [ ] Part X: `test/rails/fixtures/`.
+- [ ] Part Y: the spec templates (owner approval).
+- [ ] Part Z: the ADR, design and PR templates and the lesson issue form (owner approval).
 
 ### Phase 7 — identifiers
 
