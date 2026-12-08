@@ -1,9 +1,9 @@
-// Local development environment (framework §11): Docker check, port check (API_PORT and WEB_PORT free), .env.local from
-// .env.example when it is missing, the stack (Postgres + Mailpit) via compose, migrations, then Hono (API) and Vite (web)
-// side by side; stops both when one stops. The port check comes before the copy: if .env.local is missing, all
-// five default ports must be free (also Postgres and Mailpit: the stack of another app keeps running after its pnpm dev).
-// If one is taken, .env.local stays absent, so that `node scripts/kit/nieuwe-app.mjs poorten --env` can choose another set
-// instead of taking over the occupied ports (spec nieuwe-app-script).
+// Local development environment (framework §11): Docker check, port check (API_PORT and WEB_PORT free), .env.local
+// from .env.example when it is missing, the stack (Postgres + Mailpit) via compose, migrations, then Hono (API) and
+// Vite (web) side by side; stops both when one stops. The port check comes before the copy: if .env.local is missing,
+// all five default ports must be free (also Postgres and Mailpit: the stack of another app keeps running after its
+// pnpm dev). If one is taken, .env.local stays absent, so that `node scripts/kit/nieuwe-app.mjs poorten --env` can
+// choose another set instead of taking over the occupied ports (spec nieuwe-app-script).
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { STANDAARD_POORTEN, isVrij, testBind } from './kit/nieuwe-app.mjs';

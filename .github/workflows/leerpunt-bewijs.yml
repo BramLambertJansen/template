@@ -1,4 +1,4 @@
-# Closing evidence for a PR that closes a lesson (ADR 0078 point 1, spec leerlus-bewijs AC-1 to AC-4, AC-7). Its own CI
+# Closing evidence for a PR that closes a lesson (ADR 0078 point 1, spec leerlus-bewijs AC-1 to AC-4, AC-7). Its own
 # workflow with its own concurrency, so that `edited` (an edited description) does not restart all of CI. Under `pull_request`, never
 # `pull_request_target`: code from the PR runs without a token or secret. The script comes from the base (main, directory `kit`); only
 # the step "voorbereiden" has a token, read-only. A PR that changes this file runs its own version: the owner merges such

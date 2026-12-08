@@ -22,7 +22,7 @@ secret="$(head -c 48 /dev/urandom | base64 | tr -d '\n/+=')"
 dbpass="$(head -c 24 /dev/urandom | base64 | tr -d '\n/+=')"
 jobspass="$(head -c 24 /dev/urandom | base64 | tr -d '\n/+=')"
 # Own Postgres for the role app_jobs (spec achtergrondtaken, AC-17): otherwise the startup check (ADR 0049 point 3)
-# does not let the image start. A regular bridge (not --internal), so that the port of the app stays reachable on the host.
+# does not let the image start. A regular bridge (not --internal), so that the app port stays reachable on the host.
 dbname="${name}-jobs-db"
 dbnet="${name}-jobs-net"
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -177,7 +177,7 @@ if [[ "${SMOKE_BROWSER:-}" == "1" ]]; then
   [[ -d "$repo/node_modules/@playwright/test" ]] || fail "SMOKE_BROWSER=1 zonder node_modules: draai eerst pnpm install"
   pw_image="$(sed -n 's/^ *image: \(mcr\.microsoft\.com\/playwright:[^ ]*\)$/\1/p' "$repo/compose.yaml")"
   [[ -n "$pw_image" && "$pw_image" != *$'\n'* ]] || fail "geen eenduidig Playwright-image in compose.yaml"
-  # Every pull bounded (like scripts/runner.sh): a hanging registry otherwise ate the timeout of the job.
+  # Every pull bounded (like scripts/runner.sh): a hanging registry would otherwise eat up the job timeout.
   pulled=""
   for attempt in 1 2 3; do
     if timeout --kill-after=10s 300 docker pull --quiet "$pw_image" >/dev/null; then pulled=1 && break; fi

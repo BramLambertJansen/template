@@ -5,7 +5,7 @@
 # one environment for all repos from the template. By hand in a session: bash scripts/cloud-setup.sh.
 # Idempotent, holds nothing confidential. Network only via the default allowlist of the environment ("Trusted"): mise from github.com,
 # then what mise install and pnpm install fetch. mise.run is not on that allowlist, hence the release binary. If
-# the proxy refuses the GitHub API (mise install), a fallback per tool fetches exactly the same version with a checksum check.
+# the proxy refuses the GitHub API (mise install), a fallback per tool fetches the exact same version with a checksum.
 # Node and pnpm get on PATH via three routes, none of them fatal on its own: links in ~/.local/bin (the only one that also
 # reaches hooks and git hooks), a line in CLAUDE_ENV_FILE and the same line in ~/.bashrc. bubblewrap and socat (for the
 # cage) are not fatal: the session also starts without them. See docs/ENVIRONMENT.md.

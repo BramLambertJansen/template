@@ -51,7 +51,7 @@ case "$suite" in
   db) services=(test-pgtap runner) ;;
   ui) services=(ui-runner) ;;
   # Output to .runner-output/gen; scripts/db-generate.sh puts it in place.
-  # gen-volgorde (scripts/check-snapshot.sh): the same SQL build, with the added migrations in the temporary input directory
+  # gen-volgorde (scripts/check-snapshot.sh): the same SQL build, with the added migrations in the temporary input dir
   # renamed to a later version (rename_arrival_order below). Only gen-snapshot: scripts/check-snapshot.sh
   # compares only the SQL dump after that build; the first build already checks schema.ts (lesson #812).
   gen) services=(gen-snapshot gen-schema) ;;
@@ -98,7 +98,7 @@ origin_untrusted() {
   exit 1
 }
 
-# Origin of origin: exactly one remote.origin.url, from the config of the repo itself (not from ~/.gitconfig, XDG or an
+# Provenance of origin: exactly one remote.origin.url, from the config of the repo itself (not from ~/.gitconfig, XDG or an
 # include file), and git uses that url unchanged (no url.<x>.insteadOf that redirects it). Other insteadOf or
 # include lines may stay.
 check_origin_url() {
@@ -260,7 +260,7 @@ project="template-test-$(printf '%s' "$PWD" | sha256sum | cut -c1-12)"
 COMPOSE=(docker compose -f compose.yaml --project-directory . --project-name "$project" --env-file db/test.env --profile test)
 compose() { "${COMPOSE[@]}" "$@"; }
 
-# Pull images first, every attempt bounded: a hanging pull (seen on mcr.microsoft.com) otherwise ate the whole
+# Pull images first, every attempt bounded: a hanging pull (seen on mcr.microsoft.com) otherwise ate up the whole
 # timeout of gate:slow and ended as "cancelled" without a cause. A healthy pull takes well under a minute in CI.
 pull_images() {
   local attempt

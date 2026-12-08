@@ -3,7 +3,7 @@
 # --quick: only the status of the local stack, for the SessionStart hook (never Docker, never network outside 127.0.0.1).
 # Exit 1 on an error in the full or machine mode; --quick only reports and always ends with 0.
 # The full and the machine mode write their result to .template/doctor-<full|machine>.json (spec nieuwe-app-script,
-# behavior 9): removed at the start, written at the end, also on an abort (trap on EXIT). --quick writes and removes nothing.
+# item 9): removed at the start, written at the end, also on an abort (trap on EXIT). --quick writes and removes nothing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -94,7 +94,7 @@ if [[ "$mode" == --machine ]]; then result_name=machine; fi
 rm -f ".template/doctor-$result_name.json"
 trap 'write_result $?' EXIT
 
-# Consistency of the ports in .env.local (spec nieuwe-app-script, behavior 9): the port in every URL belongs to its port key,
+# Consistency of the ports in .env.local (spec nieuwe-app-script, item 9): the port in every URL belongs to its port key,
 # the same keys as `nieuwe-app.mjs poorten`. Show only key names, never a value. A URL key that is missing
 # cannot deviate.
 url_port() { sed -nE "s|^$1=[a-zA-Z][a-zA-Z0-9+.-]*://([^@/]*@)?[^:/?#]*:([0-9]+).*|\2|p" .env.local 2>/dev/null | tail -1 || true; }
