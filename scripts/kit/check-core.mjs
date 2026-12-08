@@ -1,19 +1,20 @@
-// check-core (ADR 0040 "Afdwingen", ADR 0089, .claude/rules/core.md): een PR in een app wijzigt de zones `src/core/` en
-// `docs/template/` niet; updates komen alleen via de merge van een `template-v<x.y.z>`-tag (ADR 0094). Draait in guard.yml met de scripts van main.
-// Per commit in de PR (head zonder wat al op main of template/main staat) en per zone (ZONES), elk apart beoordeeld:
-// een gewone commit laat de zone gelijk aan zijn ouder; een merge die de zone verandert, telt alleen als zijn tweede
-// ouder P2 een voorouder is van `template/main` (opgehaald van `templateUrl`: `template.repository` in de `.claude/gates.json`
-// van main, spec template-repo) of al op main staat (een `git merge origin/main`
-// in de branch), en de zone in de merge gelijk is aan die in P2 (geen eigen wijziging in de merge zelf).
-// Een commit zonder ouder (orphan) faalt altijd. Elke melding noemt de zone.
-// In de template zelf staat de check uit: daar staat `onderhoud.repository` in de vertrouwde `.claude/gates.json` (ADR 0045;
-// `pnpm app:init` haalt die regel in een app weg). Onleesbare geschiedenis of template telt als fout.
+// check-core (ADR 0040 "Afdwingen", ADR 0089, .claude/rules/core.md): a PR in an app does not change the zones
+// `src/core/` and `docs/template/`; updates come only through the merge of a `template-v<x.y.z>` tag (ADR 0094). Runs in
+// guard.yml with the scripts of main.
+// Per commit in the PR (head without what is already on main or template/main) and per zone (ZONES), each judged
+// separately: a plain commit leaves the zone equal to its parent; a merge that changes the zone counts only when its
+// second parent P2 is an ancestor of `template/main` (fetched from `templateUrl`: `template.repository` in the
+// `.claude/gates.json` of main, spec template-repo) or is already on main (a `git merge origin/main`
+// in the branch), and the zone in the merge equals the one in P2 (no own change in the merge itself).
+// A commit without a parent (orphan) always fails. Every message names the zone.
+// In the template itself the check is off: there `onderhoud.repository` is in the trusted `.claude/gates.json` (ADR 0045;
+// `pnpm app:init` removes that line in an app). Unreadable history or template counts as an error.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { nederlandseGates, templateUitGates } from '../../rails/hooks/lib/padtabel.mjs';
 
-/** @typedef {{ pad: string, naam: string }} Zone `naam` staat in de melding over een oudere versie. */
+/** @typedef {{ pad: string, naam: string }} Zone `naam` is in the message about an older version. */
 /** @type {readonly Zone[]} */
 const ZONES = [
   { pad: 'src/core', naam: 'core' },
@@ -23,7 +24,7 @@ const ZONE_PADEN = ZONES.map((zone) => `${zone.pad}/`).join(' en ');
 const TEMPLATE_REF = 'refs/guard/template';
 
 /**
- * De fetch-URL van de template uit `template.repository` (spec template-repo AC-7); zonder geldige sleutel gooit hij.
+ * The fetch URL of the template from `template.repository` (spec template-repo AC-7); without a valid key it throws.
  * @param {string} gatesJson
  */
 export function templateUrl(gatesJson) {
@@ -41,7 +42,7 @@ function git(root, args) {
 }
 
 /**
- * De tree-hash van een zone in een commit ('' als de map ontbreekt).
+ * The tree hash of a zone in a commit ('' when the directory is missing).
  * @param {string} root
  * @param {string} commit
  * @param {Zone} zone
@@ -68,12 +69,12 @@ function isVoorouder(root, voorouder, commit) {
   }
 }
 
-/** De al geïmporteerde templategeschiedenis per ouder, ook bij meerdere merge-bases. @param {string} root @param {string} parent @param {string} template */
+/** The already imported template history per parent, also with several merge-bases. @param {string} root @param {string} parent @param {string} template */
 function templateBases(root, parent, template) {
   try {
     return git(root, ['merge-base', '--all', parent, template]).split('\n').filter(Boolean);
   } catch (error) {
-    // Geen gedeelde geschiedenis kan voorkomen bij de eenmalige app-koppeling. Andere leesfouten falen dicht.
+    // No shared history can occur at the one-time app connection. Other read errors fail closed.
     if (typeof error === 'object' && error !== null && 'status' in error && error.status === 1) return [];
     throw error;
   }
@@ -87,9 +88,9 @@ function coreBron(root, base, zone) {
   return bron;
 }
 
-/** Een gekozen zoneversie moet alle reeds geïmporteerde templateversies omvatten; geen nieuw versieregister. @param {string} root @param {{ parents: string[], template: string, tree: string, zone: Zone }} merge */
+/** A chosen zone version must include all already imported template versions; no new version register. @param {string} root @param {{ parents: string[], template: string, tree: string, zone: Zone }} merge */
 function oudereCore(root, merge) {
-  // Zijtakken die de zone niet raken dragen geen nieuwe versie. Vergelijk de laatste echte wijziging van de zone, niet hun tip.
+  // Side branches that do not touch the zone carry no new version. Compare the last real change of the zone, not their tip.
   const gedeeld = merge.parents.flatMap((parent) => templateBases(root, parent, merge.template));
   const bases = [...new Set(gedeeld.map((base) => coreBron(root, base, merge.zone)))];
   const bronnen = bases.filter((base) => coreTree(root, base, merge.zone) === merge.tree);
@@ -97,8 +98,8 @@ function oudereCore(root, merge) {
 }
 
 /**
- * Staat de onderhoudsmodus voor deze repository in de (vertrouwde) gates.json, onder `onderhoud` of `maintenance`, dan is dit
- * de template zelf. Beide namen gooit (D8).
+ * When the maintenance mode for this repository is in the (trusted) gates.json, under `onderhoud` or `maintenance`, this
+ * is the template itself. Both names throws (D8).
  * @param {string} gatesJson
  * @param {string} repository
  */
@@ -112,7 +113,8 @@ export function isTemplateRepo(gatesJson, repository) {
 }
 
 /**
- * Oordeel over één zone in één commit met minstens één ouder: undefined als hij mag, anders de reden (met de zone erin).
+ * Verdict on one zone in one commit with at least one parent: undefined when allowed, otherwise the reason (with the
+ * zone in it).
  * @param {string} root
  * @param {{ base: string, template: string }} refs
  * @param {{ commit: string, ouders: string[], zone: Zone }} geval
@@ -140,7 +142,7 @@ function zoneFout(root, refs, { commit, ouders, zone }) {
 }
 
 /**
- * Oordeel over één commit: per zone hooguit één reden; leeg als hij mag.
+ * Verdict on one commit: at most one reason per zone; empty when allowed.
  * @param {string} root
  * @param {{ base: string, template: string }} refs
  * @param {string} commit
@@ -148,7 +150,7 @@ function zoneFout(root, refs, { commit, ouders, zone }) {
  */
 function commitFout(root, refs, commit) {
   const ouders = git(root, ['rev-list', '--parents', '-n', '1', commit]).split(' ').slice(1);
-  // Een root-commit (orphan) in de PR heeft geen ouder om mee te vergelijken; die hoort nooit in een app-PR.
+  // A root commit (orphan) in the PR has no parent to compare with; it never belongs in an app PR.
   if (ouders.length === 0)
     return [`${commit.slice(0, 12)} is een commit zonder ouder (orphan); die kan ${ZONE_PADEN} ongezien vervangen`];
   return ZONES.map((zone) => zoneFout(root, refs, { commit, ouders, zone })).filter((fout) => fout !== undefined);
@@ -156,7 +158,7 @@ function commitFout(root, refs, commit) {
 
 /**
  * @param {string} root
- * @param {{ base: string, head: string, template: string }} refs base en head van de PR, template = template/main
+ * @param {{ base: string, head: string, template: string }} refs base and head of the PR, template = template/main
  * @returns {string[]}
  */
 export function coreFouten(root, refs) {
@@ -165,8 +167,8 @@ export function coreFouten(root, refs) {
   } catch {
     return [`base, head of template/main (${refs.template}) is niet te lezen; haal de geschiedenis volledig op`];
   }
-  // Alleen wat de app toevoegt: niet wat al op main staat (ook bij meerdere merge-bases) en niet de commits van de
-  // template zelf, die met een template-merge meekomen.
+  // Only what the app adds: not what is already on main (also with several merge-bases) and not the commits of the
+  // template itself, which come along with a template merge.
   const commits = git(root, ['rev-list', '--reverse', refs.head, `^${refs.base}`, `^${refs.template}`])
     .split('\n')
     .filter(Boolean);
@@ -187,7 +189,7 @@ function meld(tekst) {
   if (summary !== undefined) appendFileSync(summary, `${tekst}\n`);
 }
 
-/** De template-URL, of `null` na een rode melding (spec template-repo AC-7). @param {string} gates */
+/** The template URL, or `null` after a red message (spec template-repo AC-7). @param {string} gates */
 function urlOfFout(gates) {
   try {
     return templateUrl(gates);
@@ -204,7 +206,7 @@ function haalTemplate(url) {
     git('.', ['fetch', '--no-tags', '--quiet', url, `+refs/heads/main:${TEMPLATE_REF}`]);
     return true;
   } catch {
-    // Faalt dicht: zonder template/main is geen merge te beoordelen. De template moet zonder credentials op te halen zijn.
+    // Fails closed: without template/main no merge can be judged. The template must be fetchable without credentials.
     meld(`✗ check-core: ${url} is niet op te halen (privé of onbereikbaar); zonder template/main faalt de check`);
     console.log(`::error title=check-core::${url} is niet op te halen`);
     return false;
@@ -222,7 +224,7 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  // De workflow haalt de PR en main op als refs/guard/{head,base} en controleert ze (guard.yml).
+  // The workflow fetches the PR and main as refs/guard/{head,base} and checks them (guard.yml).
   const fouten = coreFouten('.', { base: 'refs/guard/base', head: 'refs/guard/head', template: TEMPLATE_REF });
   if (fouten.length === 0) {
     meld(`✓ check-core: ${ZONE_PADEN} alleen gewijzigd via template-merges`);

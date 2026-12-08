@@ -3,7 +3,7 @@ import type { Plugin } from 'vite';
 import { componenten } from './catalogus.mjs';
 import { isUiFile, relativeFile } from './catalogus-source.ts';
 
-// Buildtijd: de browser krijgt uitsluitend de compacte index, nooit TypeScript of scripts/ meegebundeld.
+// Build time: the browser gets exclusively the compact index, never TypeScript or scripts/ bundled along.
 export function catalogusIndex(root: string): Plugin {
   const source = path.join(root, 'src/web/ui/component-metadata.ts');
   return {

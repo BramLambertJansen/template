@@ -1,15 +1,15 @@
-// Bewaking van de toolchain (spec toolchain-bewaking, R-PROV-04, ADR 0111): meldt als Node, pnpm of TypeScript achterloopt op
-// het beleid "hoogste binnen de vertrouwde major", of als de volgende major klaar is. Leest de Node-releases en de
-// npm-registry (alleen `GET`); met `--issue` houdt het één issue bij (workflow `.github/workflows/toolchain.yml`).
-// Alleen `node:`- en relatieve imports, zonder install. Exitcodes: 0 bij (of alleen een volgende major, of met `--issue` een
-// gelukt issue), 1 achterstand, 2 fout (nooit groen zonder gelezen data, AC-8).
+// Safeguards of the toolchain (spec toolchain-bewaking, R-PROV-04, ADR 0111): reports when Node, pnpm or TypeScript lags
+// behind the policy "hoogste binnen de vertrouwde major", or when the next major is ready. Reads the Node releases and
+// the npm registry (only `GET`); with `--issue` it keeps one issue up to date (workflow `.github/workflows/toolchain.yml`).
+// Only `node:` and relative imports, without install. Exit codes: 0 when current (or only a next major, or with
+// `--issue` a successful issue), 1 backlog, 2 error (never green without read data, AC-8).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { veld } from './leerpunt.mjs';
 
 const DAG = 86_400_000;
-/** Een release is oud genoeg vanaf 7 dagen; achterstand telt pas na 14 dagen daarna. */
+/** A release is old enough from 7 days; backlog counts only 14 days after that. */
 const WACHT = 7;
 const GRENS = 14;
 export const NODE_URL = 'https://nodejs.org/dist/index.json';
@@ -36,7 +36,7 @@ const VERGELIJKING = /^(>=|<=|>|<|=|\^|~)?(\d+\.\d+\.\d+)$/;
 /** @typedef {{ achterstand: Achterstand[], volgendeMajor: VolgendeMajor[] }} Oordeel */
 /** @typedef {{ op: string, versie: number[] }} Vergelijking */
 
-/** Een fout met een regel uit de spec ("Fouten"); elke fout wordt exitcode 2. */
+/** An error with a line from the spec ("Fouten"); every error becomes exit code 2. */
 export class Fout extends Error {}
 
 /** @param {unknown} fout */
@@ -44,9 +44,9 @@ function bericht(fout) {
   return fout instanceof Error ? fout.message : String(fout);
 }
 
-// --- versies en bereiken ------------------------------------------------------------------------------------------------------
+// --- versions and ranges ------------------------------------------------------------------------------------------------------
 
-/** De delen van een stabiele versie `x.y.z`, of `null`. @param {string} tekst @returns {number[] | null} */
+/** The parts of a stable version `x.y.z`, or `null`. @param {string} tekst @returns {number[] | null} */
 export function stabiel(tekst) {
   const delen = STABIEL.exec(tekst);
   return delen === null ? null : [Number(delen[1]), Number(delen[2]), Number(delen[3])];
@@ -58,7 +58,7 @@ function vergelijkDelen(a, b) {
   return 0;
 }
 
-/** Vergelijkt twee stabiele versies. @param {string} a @param {string} b */
+/** Compares two stable versions. @param {string} a @param {string} b */
 export function vergelijk(a, b) {
   return vergelijkDelen(stabiel(a) ?? [], stabiel(b) ?? []);
 }
@@ -68,7 +68,7 @@ function major(versie) {
   return stabiel(versie)?.[0] ?? -1;
 }
 
-/** `^` en `~` met de semver-betekenis, als twee vergelijkingen. @param {string} op @param {number[]} v @returns {Vergelijking[]} */
+/** `^` and `~` with the semver meaning, as two comparisons. @param {string} op @param {number[]} v @returns {Vergelijking[]} */
 function uitgeschreven(op, v) {
   const [x = 0, y = 0, z = 0] = v;
   if (op === '~')
@@ -85,8 +85,8 @@ function uitgeschreven(op, v) {
 }
 
 /**
- * Een bereik in de toegestane vorm (spec, "Bereiken"): alternatieven met `||`, binnen een alternatief vergelijkingen met één
- * spatie als "en". Elke andere vorm gooit `onbekende waarde: <bereik>`.
+ * A range in the allowed form (spec, "Bereiken"): alternatives with `||`, within an alternative comparisons with one
+ * space as "and". Every other form throws `onbekende waarde: <bereik>`.
  * @param {string} bereik @returns {Vergelijking[][]}
  */
 export function leesBereik(bereik) {
@@ -112,15 +112,15 @@ function voldoet(v, { op, versie }) {
   return verschil === 0;
 }
 
-/** Valt de stabiele versie binnen het bereik? @param {string} versie @param {Vergelijking[][]} bereik */
+/** Does the stable version fall within the range? @param {string} versie @param {Vergelijking[][]} bereik */
 export function binnen(versie, bereik) {
   const v = stabiel(versie);
   return v !== null && bereik.some((alternatief) => alternatief.every((deel) => voldoet(v, deel)));
 }
 
-// --- dagen ------------------------------------------------------------------------------------------------------------------
+// --- days -------------------------------------------------------------------------------------------------------------------
 
-/** @param {string} dag `JJJJ-MM-DD` @returns {number} dagnummer sinds 1970-01-01, UTC */
+/** @param {string} dag `JJJJ-MM-DD` @returns {number} day number since 1970-01-01, UTC */
 function dagnummer(dag) {
   return Date.parse(`${dag}T00:00:00Z`) / DAG;
 }
@@ -166,9 +166,9 @@ function zonderAanhalingstekens(regel) {
 const LOCKPAD = ['importers', '.', 'devDependencies', 'typescript'];
 
 /**
- * De opgeloste TypeScript-versie in `pnpm-lock.yaml`: `version:` onder `importers:` › `.:` › `devDependencies:` ›
- * `typescript:`. Een vaste, kleine lezer op inspringing (twee spaties per niveau), zonder YAML-dependency; `null` als hij
- * ontbreekt. Een lockfile met meer documenten (`---`) telt het eerste document dat hem heeft.
+ * The resolved TypeScript version in `pnpm-lock.yaml`: `version:` under `importers:` › `.:` › `devDependencies:` ›
+ * `typescript:`. A fixed, small reader on indentation (two spaces per level), without a YAML dependency; `null` when it
+ * is missing. A lockfile with several documents (`---`) counts the first document that has it.
  * @param {string} tekst @returns {string | null}
  */
 export function lockTypescript(tekst) {
@@ -219,7 +219,7 @@ export function leesPins(lees) {
   };
 }
 
-// --- bronnen ----------------------------------------------------------------------------------------------------------------
+// --- sources ----------------------------------------------------------------------------------------------------------------
 
 /** @param {string} url @param {typeof globalThis.fetch} fetch @returns {Promise<unknown>} */
 async function haalJson(url, fetch) {
@@ -238,7 +238,7 @@ async function haalJson(url, fetch) {
   }
 }
 
-/** De Node-releases uit `index.json` (de `v` valt weg). @param {unknown} data @returns {NodeRelease[]} */
+/** The Node releases from `index.json` (the `v` drops). @param {unknown} data @returns {NodeRelease[]} */
 export function leesNode(data) {
   if (!Array.isArray(data)) throw new Fout(`Bron: ${NODE_URL}: antwoord is geen lijst`);
   return data.map((release) => {
@@ -252,7 +252,7 @@ export function leesNode(data) {
   });
 }
 
-/** Een npm-pakket: de stabiele versies met hun releasedag uit `time`, en `dist-tags.latest`. @param {unknown} data @param {string} url @returns {NpmPakket} */
+/** An npm package: the stable versions with their release day from `time`, and `dist-tags.latest`. @param {unknown} data @param {string} url @returns {NpmPakket} */
 export function leesNpm(data, url) {
   const time = veld(data, 'time');
   const latest = veld(veld(data, 'dist-tags'), 'latest');
@@ -268,7 +268,7 @@ export function leesNpm(data, url) {
   return { releases, latest };
 }
 
-/** `versions.<v>.peerDependencies.typescript` van typescript-eslint. @param {unknown} data @param {string} url @param {string} versie */
+/** `versions.<v>.peerDependencies.typescript` of typescript-eslint. @param {unknown} data @param {string} url @param {string} versie */
 function peer(data, url, versie) {
   const bereik = veld(veld(veld(veld(data, 'versions'), versie), 'peerDependencies'), 'typescript');
   if (typeof bereik !== 'string' || bereik === '')
@@ -288,16 +288,16 @@ export async function haalBronnen(fetch, pins) {
   return { node, pnpm, typescript, eslint };
 }
 
-// --- beoordeling (puur) -----------------------------------------------------------------------------------------------------
+// --- assessment (pure) ------------------------------------------------------------------------------------------------------
 
-/** Een waarde in de uitvoer moet een stabiele versie zijn (spec, "Waarden in de uitvoer"). @param {string} versie */
+/** A value in the output must be a stable version (spec, "Waarden in de uitvoer"). @param {string} versie */
 function uitvoerVersie(versie) {
   if (stabiel(versie) === null) throw new Fout(`onbekende waarde: ${versie}`);
   return versie;
 }
 
 /**
- * Achterstand van één tool: de opvolgers zijn de stabiele versies in de major van de pin, nieuwer dan de pin en oud genoeg.
+ * Backlog of one tool: the successors are the stable versions in the major of the pin, newer than the pin and old enough.
  * @param {{ tool: string, gepind: string, releases: Release[] }} tool @param {number} vandaag @returns {Achterstand[]}
  */
 function achterstandVan({ tool, gepind, releases }, vandaag) {
@@ -314,7 +314,7 @@ function achterstandVan({ tool, gepind, releases }, vandaag) {
   return [{ tool, gepind, toegestaan: uitvoerVersie(nieuwste.versie), sinds: dagtekst(sinds), dagen }];
 }
 
-/** Node: de hoogste major boven de pin met een LTS-release. @param {string} gepind @param {NodeRelease[]} releases @returns {VolgendeMajor[]} */
+/** Node: the highest major above the pin with an LTS release. @param {string} gepind @param {NodeRelease[]} releases @returns {VolgendeMajor[]} */
 function nodeMajor(gepind, releases) {
   const top = releases
     .filter(({ versie, lts }) => lts !== false && stabiel(versie) !== null && major(versie) > major(gepind))
@@ -324,14 +324,14 @@ function nodeMajor(gepind, releases) {
   return [{ tool: 'Node', major: major(top.versie), reden: `LTS ${top.lts}` }];
 }
 
-/** pnpm: de major van `latest` is hoger dan die van de pin. @param {string} gepind @param {NpmPakket} pnpm @returns {VolgendeMajor[]} */
+/** pnpm: the major of `latest` is higher than that of the pin. @param {string} gepind @param {NpmPakket} pnpm @returns {VolgendeMajor[]} */
 function pnpmMajor(gepind, pnpm) {
   const latest = uitvoerVersie(pnpm.latest);
   if (major(latest) <= major(gepind)) return [];
   return [{ tool: 'pnpm', major: major(latest), reden: `latest is ${latest}` }];
 }
 
-/** TypeScript: de nieuwste typescript-eslint staat `<major+1>.0.0` toe en die major heeft een stabiele versie. @param {string} gepind @param {Bronnen} bronnen @returns {VolgendeMajor[]} */
+/** TypeScript: the newest typescript-eslint allows `<major+1>.0.0` and that major has a stable version. @param {string} gepind @param {Bronnen} bronnen @returns {VolgendeMajor[]} */
 function typescriptMajor(gepind, { typescript, eslint }) {
   const volgende = major(gepind) + 1;
   const latest = uitvoerVersie(eslint.latest);
@@ -347,7 +347,7 @@ function typescriptMajor(gepind, { typescript, eslint }) {
 }
 
 /**
- * De beoordeling (puur) over de pins, de bronnen en `nu`.
+ * The assessment (pure) over the pins, the sources and `nu`.
  * @param {{ pins: Pins, bronnen: Bronnen, nu: number }} invoer @returns {Oordeel}
  */
 export function beoordeel({ pins, bronnen, nu }) {
@@ -373,7 +373,7 @@ export function beoordeel({ pins, bronnen, nu }) {
   };
 }
 
-/** De meldingen, één regel elk: eerst achterstand, dan de volgende major. @param {Oordeel} oordeel @returns {string[]} */
+/** The messages, one line each: first backlog, then the next major. @param {Oordeel} oordeel @returns {string[]} */
 export function meldingen({ achterstand, volgendeMajor }) {
   return [
     ...achterstand.map(
@@ -384,7 +384,7 @@ export function meldingen({ achterstand, volgendeMajor }) {
   ];
 }
 
-/** De meldingen met de afsluitregel en de exitcode zonder `--issue`. @param {Oordeel} oordeel @param {Pins} pins @returns {Uitslag} */
+/** The messages with the closing line and the exit code without `--issue`. @param {Oordeel} oordeel @param {Pins} pins @returns {Uitslag} */
 export function rapport(oordeel, pins) {
   const regels = meldingen(oordeel);
   const n = String(regels.length);
@@ -414,7 +414,7 @@ export function issueBody(regels, dag) {
   return [...regels.map((regel) => `- ${regel}`), '', `Bijgewerkt door de workflow toolchain op ${dag}.`].join('\n');
 }
 
-/** De meldingen in een issuebody (de lijstregels). @param {string} body */
+/** The messages in an issue body (the list lines). @param {string} body */
 export function meldingenIn(body) {
   return body
     .split(/\r?\n/)
@@ -425,7 +425,7 @@ export function meldingenIn(body) {
 /** @typedef {{ token: string, repo: string, fetch: typeof globalThis.fetch }} GitHub */
 
 /**
- * Eén aanroep naar de GitHub-API; elke fout gooit `GitHub-API: <pad>: …`.
+ * One call to the GitHub API; every error throws `GitHub-API: <pad>: …`.
  * @param {string} pad @param {GitHub} github @param {{ method?: string, body?: unknown }} [opties] @returns {Promise<unknown>}
  */
 async function api(pad, { token, fetch }, opties = {}) {
@@ -448,7 +448,7 @@ async function api(pad, { token, fetch }, opties = {}) {
  */
 const isTitel = (title) => typeof title === 'string' && canonical('toolchainIssueTitle', title) === TITEL;
 
-/** Het oudste open issue van de workflow met de vaste titel, hooguit 10 pagina's van 100. @param {GitHub} github */
+/** The oldest open issue of the workflow with the fixed title, at most 10 pages of 100. @param {GitHub} github */
 async function openIssue(github) {
   const pad = `repos/${github.repo}/issues?state=open&creator=${encodeURIComponent(BOT)}`;
   /** @type {unknown[]} */
@@ -468,8 +468,8 @@ async function openIssue(github) {
 }
 
 /**
- * Houdt het ene issue bij (AC-9) en geeft de regel over het issue terug.
- * @param {string[]} regels de meldingen @param {string} dag @param {GitHub} github @returns {Promise<string>}
+ * Keeps the one issue up to date (AC-9) and returns the line about the issue.
+ * @param {string[]} regels the messages @param {string} dag @param {GitHub} github @returns {Promise<string>}
  */
 export async function schrijfIssue(regels, dag, github) {
   const issues = `repos/${github.repo}/issues`;
@@ -495,7 +495,7 @@ export async function schrijfIssue(regels, dag, github) {
   return `Issue #${String(open.nummer)} bijgewerkt.`;
 }
 
-// --- de hele check ----------------------------------------------------------------------------------------------------------
+// --- the whole check --------------------------------------------------------------------------------------------------------
 
 /** @param {string[]} args */
 function leesOpties(args) {
@@ -512,8 +512,8 @@ function githubEnv(env) {
 }
 
 /**
- * De hele check: pins lezen, bronnen ophalen, beoordelen en met `--issue` het issue bijhouden. Elke fout is exitcode 2,
- * met `--json` als `{ "fout": … }`.
+ * The whole check: read the pins, fetch the sources, assess and with `--issue` keep the issue up to date. Every error is
+ * exit code 2, with `--json` as `{ "fout": … }`.
  * @param {{ args: string[], env: Record<string, string | undefined>, fetch: typeof globalThis.fetch, nu: number, lees: Lezer }} omgeving
  * @returns {Promise<Uitslag>}
  */
@@ -533,7 +533,7 @@ export async function draai({ args, env, fetch, nu, lees }) {
     });
     return { code: 0, tekst: json ? tekst : `${tekst}\n${regel}` };
   } catch (fout) {
-    // Elke fout is exitcode 2, ook een onverwachte: nooit groen en nooit verward met achterstand (AC-8).
+    // Every error is exit code 2, also an unexpected one: never green and never confused with backlog (AC-8).
     return { code: 2, tekst: json ? JSON.stringify({ fout: bericht(fout) }) : bericht(fout) };
   }
 }

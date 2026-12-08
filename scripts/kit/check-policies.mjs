@@ -1,15 +1,15 @@
-// check-policies (AGENTS.md "elke policy een pgTAP-test op naam", framework §6): elke RLS-policy in de database heeft in
-// db/tests/*.sql een assert waarvan de beschrijving met de policynaam begint ('<naam>: …'). De lijst policies komt uit
-// pg_policies van de gemigreerde test-database (test/datapad/policies.int.test.ts, in pnpm test:db).
+// check-policies (AGENTS.md "per policy a pgTAP test by name", framework §6): every RLS policy in the database has in
+// db/tests/*.sql an assert whose description starts with the policy name ('<naam>: …'). The list of policies comes from
+// pg_policies of the migrated test database (test/datapad/policies.int.test.ts, in pnpm test:db).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { statements, zonderBodies } from './check-secdef.mjs';
 
-// Spec migratiepoorten, regel 10: alleen een stringliteral in een echte assert telt. Een statement dat een van deze functies
-// aanroept, telt niet (een vaste uitsluitingslijst; elke andere aanroep telt wel).
+// Spec migratiepoorten, rule 10: only a string literal in a real assert counts. A statement that calls one of these
+// functions does not count (a fixed exclusion list; every other call does count).
 const GEEN_ASSERT = /\b(?:pass|skip|todo|diag)\s*\(/i;
 /**
- * De statements van een pgTAP-bron die als assert tellen: zonder commentaar, zonder bodies, en niet pass/skip/todo/diag.
+ * The statements of a pgTAP source that count as an assert: without comments, without bodies, and not pass/skip/todo/diag.
  * @param {string} bron
  * @returns {string[]}
  */
@@ -20,9 +20,9 @@ function assertTekst(bron) {
 }
 
 /**
- * Policies zonder assert die hun naam noemt.
+ * Policies without an assert that names them.
  * @param {readonly string[]} policies
- * @param {readonly string[]} testSources de tekst van de pgTAP-bestanden
+ * @param {readonly string[]} testSources the text of the pgTAP files
  * @returns {string[]}
  */
 export function policiesZonderTest(policies, testSources) {
@@ -31,7 +31,7 @@ export function policiesZonderTest(policies, testSources) {
 }
 
 /**
- * De pgTAP-bestanden met hun naam.
+ * The pgTAP files with their name.
  * @param {string} [root]
  * @returns {{ naam: string, tekst: string }[]}
  */
@@ -47,10 +47,10 @@ export function pgTapBronnen(root = '.') {
   return pgTapBestanden(root).map(({ tekst }) => tekst);
 }
 
-// pgTAP-vorm (R-TEST-05, spec proza-checks AC-10 tot AC-12): na `begin;` en psql-metaregels eerst de search_path, en de
-// plan vóór de eerste `set local role`. Alleen regels die in code beginnen tellen (niet in tekst, dollar-quote of
-// commentaar); een `plan(` of rol midden in een regel (format, execute) telt niet. Strikt in `pnpm ratchet`: komt nooit in
-// de baseline.
+// pgTAP form (R-TEST-05, spec proza-checks AC-10 to AC-12): after `begin;` and psql meta lines first the search_path, and
+// the plan before the first `set local role`. Only lines that start in code count (not in text, dollar quote or
+// comment); a `plan(` or role in the middle of a line (format, execute) does not count. Strict in `pnpm ratchet`: never
+// goes into the baseline.
 const PGTAP_MELDING =
   'pgTAP-vorm (R-TEST-05): na `begin;` eerst `set search_path = tap, public;`, en `select plan(<n>);` vóór de eerste `set local role`; geen no_plan().';
 const SEARCH_PATH = /^set\s+search_path\s*=\s*tap\s*,\s*public\s*;/i;
@@ -58,10 +58,10 @@ const PLAN = /^select\s+plan\s*\(/i;
 const NO_PLAN = /^select\s+no_plan\s*\(/i;
 const ROL = /^set\s+local\s+role\b/i;
 
-// Een kleine SQL-scanner volgens de tokenisatie van Postgres, met status die over regels doorloopt: `--`-commentaar (rest
-// van de regel), `/* … */` (genest), tekst '…' met '', E'…' met \' en \\, een naam "…" met "", en dollar-quotes
-// `$tag$ … $tag$` (tag leeg of een identifier; sluit alleen met dezelfde tag). Binnen tekst, naam, dollar-quote of
-// commentaar is alles tekst. Een `$` of `E` direct na een identifierteken hoort bij die identifier (`a$$`, `somE'`).
+// A small SQL scanner after the tokenization of Postgres, with state that runs on across lines: `--` comment (rest of
+// the line), `/* … */` (nested), text '…' with '', E'…' with \' and \\, a name "…" with "", and dollar quotes
+// `$tag$ … $tag$` (tag empty or an identifier; closes only with the same tag). Inside text, name, dollar quote or
+// comment everything is text. A `$` or `E` directly after an identifier character belongs to that identifier (`a$$`, `somE'`).
 /** @typedef {'code' | 'tekst' | 'etekst' | 'naam' | 'dollar' | 'blok'} ScanModus */
 /** @typedef {{ modus: ScanModus, tag: string, diepte: number }} ScanStatus */
 
@@ -69,7 +69,7 @@ const IDENT_TEKEN = /[\p{L}\p{N}_$]/u;
 const DOLLAR_TAG = /^\$(?:[\p{L}_][\p{L}\p{N}_]*)?\$/u;
 
 /**
- * Of positie `i` los staat van een voorafgaande identifier.
+ * Whether position `i` stands apart from a preceding identifier.
  * @param {string} regel
  * @param {number} i
  */
@@ -78,11 +78,11 @@ function losstaand(regel, i) {
 }
 
 /**
- * Een stap in code: opent commentaar, tekst, naam of dollar-quote, of schuift één teken op.
+ * A step in code: opens a comment, text, name or dollar quote, or moves one character on.
  * @param {string} regel
  * @param {number} i
  * @param {ScanStatus} s
- * @returns {number} de volgende positie
+ * @returns {number} the next position
  */
 function stapCode(regel, i, s) {
   const teken = regel.charAt(i);
@@ -102,7 +102,7 @@ function stapCode(regel, i, s) {
 }
 
 /**
- * Opent een dollar-quote als op `i` een `$tag$` staat.
+ * Opens a dollar quote when a `$tag$` is at `i`.
  * @param {string} regel
  * @param {number} i
  * @param {ScanStatus} s
@@ -117,8 +117,8 @@ function opentDollar(regel, i, s) {
 }
 
 /**
- * Een stap in tekst, E-tekst of naam: een verdubbeld afsluitteken blijft erin, een enkel sluit; in E-tekst slaat `\` het
- * volgende teken over (ook een regeleinde).
+ * A step in text, E-text or name: a doubled closing character stays in, a single one closes; in E-text `\` skips the
+ * next character (also a line break).
  * @param {string} regel
  * @param {number} i
  * @param {ScanStatus} s
@@ -135,7 +135,7 @@ function stapQuote(regel, i, s) {
 }
 
 /**
- * Een stap in een dollar-quote: alleen dezelfde tag sluit.
+ * A step in a dollar quote: only the same tag closes.
  * @param {string} regel
  * @param {number} i
  * @param {ScanStatus} s
@@ -149,7 +149,7 @@ function stapDollar(regel, i, s) {
 }
 
 /**
- * Een stap in `/* … *\/`-commentaar, genest zoals in Postgres.
+ * A step in a `/* … *\/` comment, nested as in Postgres.
  * @param {string} regel
  * @param {number} i
  * @param {ScanStatus} s
@@ -174,7 +174,7 @@ const STAPPEN = {
 };
 
 /**
- * Scant één regel en werkt de status bij.
+ * Scans one line and updates the state.
  * @param {string} regel
  * @param {ScanStatus} s
  */
@@ -184,7 +184,7 @@ function scanRegel(regel, s) {
 }
 
 /**
- * Of een regel die in code begint als statement telt: niet leeg, geen commentaar, geen psql-metaregel, geen `begin;`.
+ * Whether a line that starts in code counts as a statement: not empty, no comment, no psql meta line, no `begin;`.
  * @param {string} regel
  */
 function isStatementRegel(regel) {
@@ -198,9 +198,9 @@ function isStatementRegel(regel) {
 }
 
 /**
- * De regels van een pgTAP-bestand die als statement tellen: regels die (na witruimte) in code beginnen, dus niet in
- * tekst, een naam, een dollar-quote of commentaar, zonder lege regels, commentaarregels, psql-metaregels en `begin;`.
- * Een psql-metaregel (`\set …`) leest psql zelf tot het regeleinde; de scanner slaat hem over.
+ * The lines of a pgTAP file that count as a statement: lines that start (after whitespace) in code, so not in text, a
+ * name, a dollar quote or a comment, without empty lines, comment lines, psql meta lines and `begin;`.
+ * psql itself reads a psql meta line (`\set …`) up to the line end; the scanner skips it.
  * @param {string} tekst
  * @returns {string[]}
  */
@@ -219,7 +219,7 @@ function pgTapStatements(tekst) {
 }
 
 /**
- * De eerste reden waarom een pgTAP-bestand niet de vorm van R-TEST-05 heeft, of null.
+ * The first reason why a pgTAP file does not have the form of R-TEST-05, or null.
  * @param {string} tekst
  * @returns {string | null}
  */
@@ -234,7 +234,7 @@ function pgTapVormReden(tekst) {
 }
 
 /**
- * Overtredingen van de pgTAP-vorm in `<root>/db/tests/*.sql`; zonder die map geen.
+ * Violations of the pgTAP form in `<root>/db/tests/*.sql`; none without that directory.
  * @param {string} root
  * @returns {{ key: string, message: string }[]}
  */

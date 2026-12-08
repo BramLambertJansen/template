@@ -1,7 +1,7 @@
-// check-koppelingsvorm (spec koppelingsvorm, Check; ADR 0077 punt 2): elke koppeling staat in src/api/integrations/<naam>/
-// met precies port.ts, adapter.ts, schemas.ts, contract.test.ts en fixtures/, en elke map hoort bij een naam in het register.
-// Pure functies zoals check-policies.mjs; test/rails/koppelingsvorm.test.ts roept ze aan met integrations.names, zodat dit
-// script zelf geen .ts laadt. Namen die met `.` beginnen telt de check nergens mee.
+// check-koppelingsvorm (spec koppelingsvorm, Check; ADR 0077 point 2): every integration lives in
+// src/api/integrations/<naam>/ with exactly port.ts, adapter.ts, schemas.ts, contract.test.ts and fixtures/, and every
+// directory belongs to a name in the registry. Pure functions like check-policies.mjs; test/rails/koppelingsvorm.test.ts
+// calls them with integrations.names, so this script itself loads no .ts. The check never counts names that start with `.`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -21,10 +21,10 @@ const ONDERDELEN = {
  * @typedef {object} Item
  * @property {string} naam
  * @property {Soort} soort
- * @property {{ naam: string, soort: Soort }[]} onderdelen eerste niveau, zonder verborgen namen
- * @property {string[]} symlinks paden (relatief aan de map) van elke symlink eronder
- * @property {number} fixtures aantal bestanden in fixtures/, recursief, zonder verborgen namen en symlinks
- * @property {string | null} contract tekst van contract.test.ts, of null
+ * @property {{ naam: string, soort: Soort }[]} onderdelen first level, without hidden names
+ * @property {string[]} symlinks paths (relative to the directory) of every symlink below it
+ * @property {number} fixtures number of files in fixtures/, recursive, without hidden names and symlinks
+ * @property {string | null} contract text of contract.test.ts, or null
  */
 
 /** @param {import('node:fs').Dirent} entry @returns {Soort} */
@@ -34,7 +34,7 @@ const soortVan = (entry) => (entry.isSymbolicLink() ? 'symlink' : entry.isDirect
 const zichtbaar = (dir) => readdirSync(dir, { withFileTypes: true }).filter((entry) => !entry.name.startsWith('.'));
 
 /**
- * Loopt een map recursief af (volgt geen symlinks).
+ * Walks a directory recursively (follows no symlinks).
  * @param {string} dir @param {string} rel @returns {{ symlinks: string[], bestanden: number }}
  */
 function loop(dir, rel) {
@@ -69,7 +69,7 @@ function mapItem(dir, naam) {
 }
 
 /**
- * Alles onder src/api/integrations behalve index.ts en verborgen namen; ontbreekt de map, dan [].
+ * Everything under src/api/integrations except index.ts and hidden names; when the directory is missing, [].
  * @param {string} [root] @returns {Item[]}
  */
 export function koppelingsmappen(root = '.') {
@@ -118,8 +118,8 @@ function contractFouten(item, map) {
 }
 
 /**
- * Een fout per afwijking van de vaste vorm.
- * @param {{ items: readonly Item[], names: readonly string[] }} input names: de geregistreerde namen
+ * One error per deviation from the fixed shape.
+ * @param {{ items: readonly Item[], names: readonly string[] }} input names: the registered names
  * @returns {string[]}
  */
 export function koppelingsvormFouten({ items, names }) {

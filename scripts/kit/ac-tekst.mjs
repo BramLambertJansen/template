@@ -1,9 +1,9 @@
-// Regel 20 van check-docs (leerpunt #940): een testwijziging voor een AC laat de AC-tekst niet ongemerkt onwaar staan.
-// Een nieuwe regel `GEWIJZIGD (… <ns>/AC-n …)` in een testbestand, tegenover de merge-base met origin/main, voor een AC
-// dat daar al gebouwd was (ADR 0104), betekent dat de test voor dat AC veranderde (R-TEST-02). Staat het lijstitem van dat AC in de spec dan letterlijk zoals op de basis, dan
-// belooft de spec mogelijk iets anders dan test en code (R-WORK-15). Klopt de tekst nog (alleen een testnaam of opzet
-// veranderde), dan zegt het commentaar dat met `AC-tekst klopt`. Puur: geen fs en geen git; de bomen komen uit
-// scripts/kit/ac-dekking.mjs.
+// Rule 20 of check-docs (lesson #940): a test change for an AC does not leave the AC text silently untrue.
+// A new line `GEWIJZIGD (… <ns>/AC-n …)` in a test file, against the merge-base with origin/main, for an AC that was
+// already built there (ADR 0104), means that the test for that AC changed (R-TEST-02). When the list item of that AC in
+// the spec is then literally as on the base, the spec may promise something other than test and code (R-WORK-15). When
+// the text still holds (only a test name or setup changed), the comment says so with `AC-tekst klopt`. Pure: no fs and
+// no git; the trees come from scripts/kit/ac-dekking.mjs.
 import { dekkingVanSpec, SPEC_BESTAND, specNamen, TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { escape } from '../../rails/hooks/lib/bilingual.mjs';
 import { namesOf } from '../../rails/hooks/lib/document-words.mjs';
@@ -20,7 +20,7 @@ const ID = /(?<![\w/.-])([\w.-]+)\/(AC-\d+)(?![\w-])/g;
 const ONE_ID = new RegExp(ID.source);
 // The English word is common, so it is a marker only as a whole word followed by parentheses with an AC id (decision D9).
 const ENGLISH_MARKER = new RegExp(`(?<![\\p{L}\\p{N}_])${escape(MARKER_EN)}(?= \\(([^)\\n]*)\\))`, 'u');
-// Een vervolgregel van hetzelfde commentaar: `//`, `*`, `#` of `--` (pgTAP) na inspringing, zonder nieuwe GEWIJZIGD-markering.
+// A continuation line of the same comment: `//`, `*`, `#` or `--` (pgTAP) after indentation, without a new GEWIJZIGD marker.
 const VERVOLG = /^\s*(?:\/\/|\*|#|--)/;
 
 /** The English marker of a line, or null. @param {string} regel */
@@ -42,7 +42,7 @@ function canonicalKop(regel) {
   return kop.trim();
 }
 
-/** De regels met `GEWIJZIGD` of `CHANGED`, elk met de vervolgregels van hetzelfde commentaar. @param {string} tekst */
+/** The lines with `GEWIJZIGD` or `CHANGED`, each with the continuation lines of the same comment. @param {string} tekst */
 function markeringen(tekst) {
   const regels = tekst.replaceAll('\r\n', '\n').split('\n');
   return regels.flatMap((regel, index) => {
@@ -114,7 +114,7 @@ function vertaalbaar(basisMarkeringen, nuMarkeringen) {
   return vrij.map((markering) => markering.blok);
 }
 
-/** Alle GEWIJZIGD-koppen in de testbestanden van een boom, zodat een verhuisd testbestand niets nieuws meldt. @param {Boom} boom */
+/** All GEWIJZIGD headers in the test files of a tree, so a moved test file reports nothing new. @param {Boom} boom */
 function koppenIn(boom) {
   return new Set(
     boom.bestanden
@@ -124,7 +124,7 @@ function koppenIn(boom) {
 }
 
 /**
- * Het lijstitem van een AC: de regel `- **<voor>/AC-n**` en de ingesprongen vervolgregels, of null.
+ * The list item of an AC: the line `- **<voor>/AC-n**` and the indented continuation lines, or null.
  * @param {string} tekst @param {string} id `<voor>/AC-n`
  */
 export function acItem(tekst, id) {
@@ -136,8 +136,8 @@ export function acItem(tekst, id) {
 }
 
 /**
- * De spec in de boom met deze naam of namespace als voorvoegsel, of undefined. @param {Boom} boom @param {string} voor
- * `namen` zijn de voorvoegsels waaronder het lijstitem van een eigen AC kan staan (naam en namespace).
+ * The spec in the tree with this name or namespace as prefix, or undefined. @param {Boom} boom @param {string} voor
+ * `namen` are the prefixes under which the list item of an own AC can stand (name and namespace).
  * @returns {{ file: string, naam: string, namen: string[] } | undefined}
  */
 function specVan(boom, voor) {
@@ -150,9 +150,9 @@ function specVan(boom, voor) {
 }
 
 /**
- * Regel 20: per AC met een nieuwe GEWIJZIGD-regel zonder `AC-tekst klopt`, waarvan het lijstitem in de spec gelijk is aan
- * dat op de basis en dat op de basis gebouwd was, één overtreding `docs:ac-tekst:<spec>:<AC-n>`. Een spec of AC die op de
- * basis niet bestond of niet gebouwd was, telt niet.
+ * Rule 20: per AC with a new GEWIJZIGD line without `AC-tekst klopt`, whose list item in the spec equals the one on the
+ * base and that was built on the base, one violation `docs:ac-tekst:<spec>:<AC-n>`. A spec or AC that did not exist or
+ * was not built on the base does not count.
  * @param {{ basis: Boom, nu: Boom, hernoemd: Readonly<Record<string, string>> }} stand
  * @returns {Violation[]}
  */
@@ -179,14 +179,14 @@ export function acTekstViolations({ basis, nu, hernoemd }) {
     if (spec === undefined) return [];
     const oudPad = hernoemd[spec.file] ?? spec.file;
     const oudeTekst = basis.lees(oudPad) ?? '';
-    // Het lijstitem kan onder de naam of de namespace staan, net als de dekking beide telt.
+    // The list item can stand under the name or the namespace, just as the coverage counts both.
     const zoek = (/** @type {string} */ tekst) =>
       spec.namen.map((naam) => acItem(tekst, `${naam}/${ac}`)).find((gevonden) => gevonden !== null) ?? null;
     const item = zoek(nu.lees(spec.file) ?? '');
     const vorig = zoek(oudeTekst);
     // Equal with every English word in its Dutch form, so a relabel alone is no text change (decision D2, AC-31).
     if (item === null || vorig === null || nederlandseWoorden(item) !== nederlandseWoorden(vorig)) return [];
-    // Alleen een AC dat op main al gebouwd was: bij de bouw noemt een GEWIJZIGD-regel het AC als reden, en klopt de tekst al.
+    // Only an AC that was already built on main: at the build a GEWIJZIGD line names the AC as reason, and the text holds.
     if (!dekkingVanSpec({ file: oudPad, text: oudeTekst }, basis).gebouwd.includes(ac)) return [];
     return [
       {
