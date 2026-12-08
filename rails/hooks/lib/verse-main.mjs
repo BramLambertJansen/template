@@ -75,8 +75,8 @@ function createOperands(rest, { short, long }) {
 }
 
 /**
- * `git worktree add [-b|-B <naam>] <pad> [start]`. Without `-b`/`-B`/`--detach` and without a start, git creates a
- * branch named after the path itself, from HEAD; `--orphan` creates one without history.
+ * `git worktree add [-b|-B <naam>] <pad> [start]`. Without `-b`/`-B`/`--detach` and without a start, git itself
+ * creates a branch named after the path, from HEAD; `--orphan` creates one without history.
  * @param {readonly string[]} args the words after `add`
  * @returns {string | null}
  */

@@ -2,8 +2,9 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// app-agentregels/AC-6 (docs/template/specs/app-agentregels.md): `docs/app.md` valt onder `docs/**` in de padtabel, dus elke
-// rol schrijft het en de hoofdsessie merget een PR die alleen zulke paden raakt (R-REPO-01). Op de echte .claude/gates.json.
+// app-agentregels/AC-6 (docs/template/specs/app-agentregels.md): `docs/app.md` falls under `docs/**` in the path table, so
+// every role writes it and the main session merges a PR that touches only such paths (R-REPO-01). On the real
+// .claude/gates.json.
 const REPO = path.join(import.meta.dirname, '../..');
 
 describe('app-agentregels/AC-6 feiten.mjs pad docs/app.md', () => {

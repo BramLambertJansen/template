@@ -36,7 +36,7 @@ import {
   tijdelijkeMap,
 } from './template-release-kit';
 
-// Spec english-conversion-expand, deel J (generators and the rest of the kit): AC-26 the readers of the kit accept the
+// Spec english-conversion-expand, part J (generators and the rest of the kit): AC-26 the readers of the kit accept the
 // English forms (here: `normen` `dropped:` and `template-release` `kind:`, `### When updating`, the fragment kinds), AC-27
 // the generators stay byte-equal. The Dutch and English test data lives in the fixture files of
 // test/scripts/fixtures/english-conversion/expand/deel-j/; this file holds none.
@@ -257,7 +257,7 @@ describe('template-release: English fragment words', () => {
 
 // --- AC-27: the generators stay byte-equal -------------------------------------------------------------------------------
 
-// The hashes below were taken on main before phase 2 deel J; generator output switches in phase 6.
+// The hashes below were taken on main before phase 2 part J; generator output switches in phase 6.
 const GOLDEN = unsafeCast<Record<string, string>>(json('golden.json'), 'fixture golden.json maps names to hashes');
 interface GoldenInputs {
   release: { versie: string; datum: string };
@@ -326,7 +326,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
   });
 
   test('english-conversion-expand/AC-27: the spec template is unchanged', () => {
-    // GEWIJZIGD (english-conversion-expand/AC-27): the R-id rename may rename the one R-id in the template; everything else stays byte-equal
+    // CHANGED (english-conversion-expand/AC-27): the R-id rename may rename the one R-id in the template; everything else stays byte-equal
     const specTemplate = readFileSync(path.join(ROOT, 'docs/specs/_template.md'), 'utf8').replaceAll(
       ruleId('R-WERK-04'),
       'R-WERK-04',
@@ -341,7 +341,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
     expect(sha256(readFileSync(path.join(ROOT, 'docs/specs/_mini.md'), 'utf8'))).toBe(GOLDEN['specMini']);
   });
 
-  // The golden values of the next tests come from the code of b56db7f, the commit before the deel A merge (#1150).
+  // The golden values of the next tests come from the code of b56db7f, the commit before the part A merge (#1150).
   test('english-conversion-expand/AC-27: template-release writes the same release section', () => {
     const fragments = GOLDEN_INPUTS.fragments.map(({ naam, tekst }) => {
       expect(fragmentFout(naam, tekst), naam).toBeNull();
@@ -391,7 +391,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
     }
     const written = planAppInit(root, { slug: 'golden-app', name: 'Golden App', sha: 'abc1234', owner: 'owner-login' });
     // CHANGED (english-conversion-docs/AC-24): golden `appInit` follows the English origin line `Built on […]` that app:init
-    // writes since deel W (owner decision 2026-12-06); was dfd20370…607d. Every other byte of the output is unchanged.
+    // writes since part W (owner decision 2026-12-06); was dfd20370…607d. Every other byte of the output is unchanged.
     expect(hashOf(written)).toBe(GOLDEN['appInit']);
     expect(sha256(APP_STUB + appAgentregels('Golden App'))).toBe(GOLDEN['appAgentRules']);
   });
@@ -558,7 +558,7 @@ describe('recept-rolhek: refusal words and the card in English', () => {
   });
 });
 
-// --- AC-26: zonder-prompt (noPrompt) ---------------------------------------------------------------------------------------
+// --- AC-26: the zonder-prompt module (noPrompt) ----------------------------------------------------------------------
 
 interface SettingsFixture {
   excluded: string[];
@@ -780,7 +780,7 @@ describe('check-schillen: the shell heading in English', () => {
     },
   );
 
-  // GEWIJZIGD (english-conversion-expand/AC-26): the assertion `length > 0` becomes the exact D23 message (Dutch heading
+  // CHANGED (english-conversion-expand/AC-26): the assertion `length > 0` becomes the exact D23 message (Dutch heading
   // first, whichever comes first in the file), so a wrong or reordered message is red; the added test below covers the
   // English-first order.
   test('english-conversion-expand/AC-26: the Dutch and the English heading both present is an error, no heading wins', () => {
@@ -991,7 +991,7 @@ describe('app-init: the README headings in English', () => {
   });
 });
 
-// --- Deel L (gaps of the phase 2 audit): AC-43 the skill pointer of check-schillen, AC-44 the environment names, AC-45 the
+// --- Part L (gaps of the phase 2 audit): AC-43 the skill pointer of check-schillen, AC-44 the environment names, AC-45 the
 // facts line of leespad-feiten. The test data lives in test/scripts/fixtures/english-conversion/expand/deel-l/.
 
 const FIXTURES_L = path.resolve(import.meta.dirname, 'fixtures/english-conversion/expand/deel-l');
@@ -1288,7 +1288,7 @@ describe('meting.mjs: METRICS_DIR, METRICS_GH and METRICS_GH_TIMEOUT_MS beside t
     dirs.push(dir);
     const file = path.join(dir, 'gh');
     const runs = ENV_NAMES.ciRuns.map((createdAt, databaseId) => ({ databaseId, createdAt }));
-    // GEWIJZIGD (english-conversion-expand/AC-44): CodeQL js/bad-code-sanitization, no data inside generated code
+    // CHANGED (english-conversion-expand/AC-44): CodeQL js/bad-code-sanitization, no data inside generated code
     writeFileSync(path.join(dir, 'runs.json'), JSON.stringify(runs));
     const body = `const fs = require('node:fs'), p = require('node:path'); setTimeout(() => process.stdout.write(fs.readFileSync(p.join(p.dirname(process.argv[1]), 'runs.json'), 'utf8')), ${String(delayMs)});`;
     writeFileSync(file, `#!/usr/bin/env node\n${body}\n`);

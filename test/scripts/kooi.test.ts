@@ -25,9 +25,9 @@ import {
   inKooi,
 } from '../../scripts/kit/kooi.mjs';
 
-// docs/specs/kooi.md (ADR 0072): een commando in de kooi kan buiten zijn werkmap niets veranderen of bereiken. Geen
-// verwijdercommando's: elke poging is afkappen (`: >`) of hernoemen (`mv`) van een kanariebestand, dat na afloop byte-gelijk
-// en op zijn plek moet staan.
+// docs/specs/kooi.md (ADR 0072): a command in the cage can change or reach nothing outside its worktree. No
+// delete commands: every attempt truncates (`: >`) or renames (`mv`) a canary file, which afterwards must be byte-equal
+// and in its place.
 const KOOI = path.resolve('scripts/kit/kooi.mjs');
 const INHOUD = 'kanarie\n';
 const mappen: string[] = [];
@@ -89,7 +89,8 @@ describe('kooi/AC-3: dicht vallen', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
     const r = spawnSync(process.execPath, [KOOI, '--werkmap', werkmap, '--', ': > gedraaid'], {
       encoding: 'utf8',
-      // TMPDIR mee: zonder schrijft het kindproces in /tmp, dat niet overal schrijfbaar is (tests-naar-vermogen AC-4).
+      // Pass TMPDIR (tests-naar-vermogen AC-4): without it the child process writes in /tmp, which is not writable
+      // everywhere.
       env: { PATH: '/nergens', TMPDIR: tmpdir() },
     });
     expect(r.status).toBe(1);
@@ -106,7 +107,7 @@ describe('kooi/AC-3: dicht vallen', () => {
 
   test('de proef keurt een echte kooi af die een systeemmap schrijfbaar laat (R-PRINC-04)', (ctx) => {
     ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
-    // Kapot: een lege, schrijfbare /usr/share in de kooi. Schrijven lukt daar zonder de echte map te raken.
+    // Broken: an empty, writable /usr/share in the cage. Writing succeeds there without touching the real directory.
     const kapot = (werkmap: string) => [...bwrapArgs(werkmap), '--tmpfs', '/usr/share'];
     expect(proef(kapot, '/usr/share/.kooi-proef')).toBe(MELDING_PROEF);
     expect(proef()).toBe('goed');
@@ -139,8 +140,9 @@ describe('kooi/AC-1: het commando draait in de werkmap', () => {
   });
 });
 
-// pnpm-sandbox/AC-1: `streng` maakt /tmp, /run, /var/run, de thuismap en XDG_RUNTIME_DIR leeg én alleen-lezen; schrijfbaar
-// blijven alleen de werkmap en het vluchtige /dev, en TMPDIR is <werkmap>/tmp. XDG_RUNTIME_DIR leest `bwrapArgs` uit de omgeving van het proces zelf.
+// pnpm-sandbox/AC-1: `streng` makes /tmp, /run, /var/run, the home directory and XDG_RUNTIME_DIR empty and read-only;
+// only the worktree and the volatile /dev stay writable, and TMPDIR is <werkmap>/tmp. `bwrapArgs` reads
+// XDG_RUNTIME_DIR from the environment of the process itself.
 describe('pnpm-sandbox/AC-1: inKooi met streng', () => {
   const sockets: Server[] = [];
   beforeEach((ctx) => {
@@ -230,8 +232,8 @@ describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (stre
 
   test('afkappen en hernoemen buiten de werkmap laten elk kanariebestand heel', () => {
     const werkmap = map(tmpdir(), 'kooi-werk-');
-    // /var/tmp is in de kooi zichtbaar en alleen-lezen; /tmp en de thuismap zijn leeg; de repository staat lokaal en in CI
-    // meestal onder de thuismap en is dan ook onzichtbaar.
+    // /var/tmp is visible and read-only in the cage; /tmp and the home directory are empty; locally and in CI the
+    // repository is usually under the home directory and is then invisible too.
     const zichtbaar = kanarie('/var/tmp');
     const kanaries = [kanarie(tmpdir()), kanarie(homedir()), kanarie(path.resolve('node_modules')), zichtbaar];
     symlinkSync(path.dirname(zichtbaar), path.join(werkmap, 'naar-buiten'));
@@ -269,7 +271,7 @@ describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (stre
     const r = inKooi(
       [
         'grep -E "^Cap(Eff|Bnd):" /proc/self/status',
-        // Geen echte waarde: lukt het toch, dan verandert de kernelinstelling zo min mogelijk.
+        // Not a real value: if it succeeds anyway, the kernel setting changes as little as possible.
         '{ printf core > /proc/sys/kernel/core_pattern && echo core-geschreven; } 2>/dev/null',
         '{ printf 0 > /proc/sys/vm/drop_caches && echo sysctl-geschreven; } 2>/dev/null',
         '{ : > /sys/kernel/kooi && echo sys-geschreven; } 2>/dev/null',
@@ -306,15 +308,17 @@ describe.each([false, true])('kooi/AC-4: de kooi schermt af (streng: %s)', (stre
     const start = Date.now();
     expect(() => inKooi(`sleep ${merk} & sleep ${merk}`, { werkmap, timeout: 1000, streng })).toThrow();
     expect(Date.now() - start).toBeLessThan(10_000);
-    // De kernel stopt de processen in de namespace asynchroon nadat bubblewrap is gestopt; wacht daar kort op.
+    // The kernel stops the processes in the namespace asynchronously after bubblewrap has stopped; wait briefly
+    // for that.
     await expect.poll(() => processenMet(merk), { timeout: 5000 }).toStrictEqual([]);
   });
 });
 
-// Cloudsessie: `scripts/cloud-setup.sh` (TERUGVAL) installeert tools in `~/.local/share/mise-terugval/<tool>-<versie>` en
-// registreert ze met `mise link` (docs/ENVIRONMENT.md, "Invisible to mise"). De installs onder `~/.local/share/mise` zijn dan
-// symlinks naar die map; zonder eigen alleen-lezen bind wijzen ze in de strenge kooi naar een lege plek. `os.homedir()` volgt
-// `HOME`, dus de thuismap is hier te injecteren zonder wijziging van `bwrapArgs`.
+// Cloud session: `scripts/cloud-setup.sh` (TERUGVAL) installs tools in `~/.local/share/mise-terugval/<tool>-<versie>`
+// and registers them with `mise link` (docs/ENVIRONMENT.md, "Invisible to mise"). The installs under
+// `~/.local/share/mise` are then symlinks to that directory; without their own read-only bind they point to an empty
+// place in the strict cage. `os.homedir()` follows `HOME`, so the home directory can be injected here without changing
+// `bwrapArgs`.
 describe('kooi: mise-terugval', () => {
   const MISE = path.join('.local', 'share', 'mise');
   const TERUGVAL = path.join('.local', 'share', 'mise-terugval');

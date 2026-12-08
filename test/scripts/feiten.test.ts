@@ -3,7 +3,8 @@ import path from 'node:path';
 import { adrOverzicht, componentenTekst, faseOverzicht, toText } from '../../scripts/kit/feiten-tekst.mjs';
 import { describe, expect, test } from 'vitest';
 
-// scripts/kit/feiten.mjs en feiten-tekst.mjs: leesbare componenten, ADR-filter met --alle, volgende nummer en de fase-sectie.
+// scripts/kit/feiten.mjs and feiten-tekst.mjs: readable components, ADR filter with --alle, next number and the fase
+// section.
 const REPO = path.join(import.meta.dirname, '../..');
 
 function feiten(...args: string[]) {
@@ -63,7 +64,7 @@ describe('adr', () => {
     const overzicht = adrOverzicht(ADRS, false);
 
     expect(overzicht.lijst.map((adr) => adr.titel)).toStrictEqual(['Stack', 'Geparkeerd', 'Kapot']);
-    // GEWIJZIGD (meting-stuurt/AC-5): de telregel telt ook de oudere geaccepteerde ADR's buiten de tien nieuwste.
+    // CHANGED (meting-stuurt/AC-5): the count line also counts the older accepted ADRs outside the ten newest.
     expect(overzicht).toHaveProperty(
       'overig',
       '0 oudere geaccepteerd, 2 vervangen/vervallen (feiten adr --alle, ook voor een geldig ADR buiten de tien)',
@@ -77,8 +78,8 @@ describe('adr', () => {
     expect(overzicht).not.toHaveProperty('overig');
   });
 
-  // GEWIJZIGD (templateregime AC-11, ADR 0089 punt 6): de twee tests op het volgende nummer (reeks 0099/0100) en op `--alle` in de echte repo staan in de
-  // nieuwe vorm in test/scripts/feiten-per-map.test.ts.
+  // CHANGED (templateregime AC-11, ADR 0089 point 6): the two tests on the next number (series 0099/0100) and on
+  // `--alle` in the real repo are in the new form in test/scripts/feiten-per-map.test.ts.
 });
 
 const ROADMAP = [

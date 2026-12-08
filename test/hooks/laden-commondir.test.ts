@@ -15,10 +15,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// ADR 0083 punt 1 (leerpunt #553), rolhek-vooraf/AC-5: een geplant `.git/commondir` (in de hoofdcheckout bestaat het
-// niet, de sandbox maskeert het pad dan met /dev/null) breekt elke git-aanroep. De lader controleert dat vóór zijn eerste
-// git-aanroep: hij hernoemt het pad naar `commondir.geplant-<tijd>`, roept geen git aan en meldt of blokkeert per event.
-// Een nep-`git` vooraan in PATH bewijst "geen git-aanroep": hij schrijft een markerbestand en geeft exit 0.
+// ADR 0083 point 1 (lesson #553), rolhek-vooraf/AC-5: a planted `.git/commondir` (in the main checkout it does not
+// exist, the sandbox then masks the path with /dev/null) breaks every git call. The loader checks that before its
+// first git call: it renames the path to `commondir.geplant-<tijd>`, calls no git and reports or blocks per event.
+// A fake `git` at the front of PATH proves "geen git-aanroep": it writes a marker file and returns exit 0.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
 const STUBS = ['rolhek', 'effect', 'werkstraat', 'meting', 'melding', 'statusregel', 'laden'];
 const GEPLANT = /^commondir\.geplant-\d+$/;
@@ -52,7 +52,7 @@ function kopieerStubs(root: string): void {
     copyFileSync(path.join(STUB_SOURCE, `${naam}.mjs`), path.join(root, '.claude/hooks', `${naam}.mjs`));
 }
 
-/** Een anker (willekeurige geldige oid) zodat elke hook, ook het rolhek en de statusregel, zonder netwerk bij git uitkomt. */
+/** An anchor (any valid oid) so every hook, also the role gate and the status line, reaches git without network. */
 function zetAnker(root: string): void {
   mkdirSync(path.join(root, '.claude/hooks/.cache'), { recursive: true });
   writeFileSync(path.join(root, '.claude/hooks/.cache/main'), 'a'.repeat(40) + '\n');
@@ -66,7 +66,7 @@ function nieuweRepo(): string {
   return root;
 }
 
-/** Een uitvoerbare nep-git die elke aanroep in het markerbestand vastlegt. */
+/** An executable fake git that records every call in the marker file. */
 function shim(): string {
   const dir = tmp('laden-cd-shim-');
   writeFileSync(path.join(dir, 'git'), '#!/bin/sh\necho "$@" >> "$GIT_MARKER"\nexit 0\n', { mode: 0o755 });
@@ -115,7 +115,7 @@ afterEach(() => {
     try {
       chmodSync(pad, 0o755);
     } catch {
-      // al opgeruimd
+      // already cleaned up
     }
   }
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -141,7 +141,7 @@ const EVENTS: { naam: string; args: string[]; soort: Soort }[] = [
   { naam: 'statusregel', args: [], soort: 'zwijgt' },
 ];
 
-/** Controleert de uitkomst van één event op een geplant commondir dat hernoemd kon worden. */
+/** Checks the outcome of one event on a planted commondir that could be renamed. */
 function verwachtHernoemd(root: string, uitkomst: Uitkomst, soort: Soort): void {
   const nieuw = geplant(root);
 

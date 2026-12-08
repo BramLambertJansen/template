@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { receptenSectie, receptRijen } from '../../scripts/kit/recepten.mjs';
 
-// Spec agent-recepten, AC-7: de kaart docs/operations/recepten.md als feitensectie `recepten` (scripts/kit/recepten.mjs).
+// Spec agent-recepten, AC-7: the card docs/operations/recepten.md as facts section `recepten`
+// (scripts/kit/recepten.mjs).
 const KAART = [
   '# Recepten',
   '',

@@ -7,7 +7,7 @@ import { expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// Het echte entry-script (rails/hooks/meting.mjs) via stdin; observeert alleen (ADR 0046).
+// The real entry script (rails/hooks/meting.mjs) via stdin; only observes (ADR 0046).
 const root = process.cwd();
 const SESSIE = 'sess-1';
 
@@ -358,7 +358,7 @@ test.each(['__proto__', 'constructor'])('branchnaam %s in .git/HEAD: gewoon gelo
   expect(regels(dir)).toMatchObject([{ b: naam }]);
 });
 
-// Meting per modus: `m` = permission_mode uit de payload, alleen letters; anders weggelaten.
+// Metrics per mode: `m` = permission_mode from the payload, letters only; otherwise left out.
 test.each(['default', 'auto', 'acceptEdits', 'plan', 'bypassPermissions'])('permission_mode %s wordt m', (modus) => {
   const dir = tmp('meting-dir-');
 

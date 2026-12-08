@@ -37,7 +37,7 @@ n/a — no external service of the app: the script reads and resolves review con
 
 - `scripts/kit/pr-merge.mjs` — pure functions that return reasons, the API as a parameter, every call caught, write
   actions only at the end, reasons on stderr and closing lines on stdout. Reuse `leesModus`, `padRedenen`,
-  `bestandOp`, `gh` and `ZONDER_BIN` (exporting is allowed; `beschermdPad` uses `padRedenen` itself). `nummerUit(args, script =
+  `bestandOp`, `gh` and `ZONDER_BIN` (now from `github-evidence.mjs`; exporting is allowed; `beschermdPad` uses `padRedenen` itself). `nummerUit(args, script =
   'pr:merge')` gets a second parameter for the usage line (`Gebruik: pnpm <script> <nummer>`); without that parameter
   the message stays the same.
 - `test/scripts/pr-merge-samenvoegen.test.ts` — unit tests with a fake API; per reason no write action.

@@ -5,8 +5,8 @@
 // like `feiten.mjs hoofdstuk 8`); without §8 the whole file. Per scenario the facts output that the scenario files
 // prescribe (leespad-feiten.mjs) counts too and, for `nieuwe-feature`, the path rules of an app feature (meting-stuurt/AC-4).
 // "Let op" comes only from the difference with the base (ADR 0070 point 1, meting-stuurt/AC-1): by default
-// `git merge-base origin/main <ref|HEAD>`, measured with this code on the files of the base. A scenario reports at least
-// 1 KB growth; a kind when a unit newly goes over the target value or grows above it by at least 1 KB (5 lines).
+// `git merge-base origin/main <ref|HEAD>`, measured with this code on the files of the base. A scenario reports from
+// 1 KB of growth; a kind when a unit newly goes over the target value or grows above it by at least 1 KB (5 lines).
 // Target and threshold are shown without "let op". Never a violation; exit 1 only on an invalid --ref or --basis
 // (English `--base`) or on `--basis` and `--base` together.
 // With $GITHUB_STEP_SUMMARY it also writes the output to the summary of the CI job (meting-stuurt/AC-3).

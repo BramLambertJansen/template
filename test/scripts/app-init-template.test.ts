@@ -11,7 +11,7 @@ const files = [
   'package.json',
   'README.md',
   'CHANGELOG.md',
-  // GEWIJZIGD (spec app-agentregels, R-TEST-02): `app:init` herschrijft de stub `docs/app.md`.
+  // CHANGED (spec app-agentregels, R-TEST-02): `app:init` rewrites the stub `docs/app.md`.
   'docs/app.md',
   'src/shared/app.ts',
   'src/web/index.html',
@@ -34,9 +34,10 @@ function git(cwd: string, args: string[]) {
 function templateInputs(cwd: string): Record<string, string> {
   const local = Object.fromEntries(files.map((file) => [file, readFileSync(path.join(cwd, file), 'utf8')]));
   if (!local['CHANGELOG.md']?.includes('- Gestart vanaf template ')) return local;
-  // Na app:init blijft de echte template-invoer in de gekoppelde Git-geschiedenis, ook in CI (fetch-depth: 0).
-  // GEWIJZIGD (spec template-repo, R-TEST-02): elke commit, niet alleen die package.json wijzigden; anders is de invoer de
-  // template van vóór een latere wijziging aan gates.json (zoals template.repository) en faalt app:init op verouderde invoer.
+  // After app:init the real template input stays in the linked Git history, also in CI (fetch-depth: 0).
+  // CHANGED (spec template-repo, R-TEST-02): every commit, not only those that changed package.json; otherwise the input
+  // is the template from before a later change to gates.json (such as template.repository) and app:init fails on
+  // outdated input.
   const commits = git(cwd, ['log', 'HEAD', '--format=%H']).split('\n');
   for (const sha of commits) {
     const pkg = git(cwd, ['show', `${sha}:package.json`]);
@@ -79,15 +80,15 @@ test('app:init verwerkt alle actuele templatebestanden en bewaart de overige con
   expect(owners).toContain('@example/beheer');
   const gates: unknown = JSON.parse(readFileSync(path.join(dir, '.claude/gates.json'), 'utf8'));
   expect(gates).not.toHaveProperty('onderhoud');
-  // In de app-kopie van check:new-resource komt de invoer uit de laatste templatecommit die package.json wijzigde; die kan
-  // nog de oude vorm hebben (ADR 0079 punt 5: beide vormen blijven leesbaar). app:init bewaart de vorm van de invoer.
+  // In the app copy of check:new-resource the input comes from the last template commit that changed package.json; it
+  // may still have the old form (ADR 0079 point 5: both forms stay readable). app:init keeps the form of the input.
   const vorm = /"paden"\s*:/.test(inputs['.claude/gates.json'] ?? '') ? 'paden' : 'gates';
   expect(gates).toHaveProperty(vorm);
   expect(gates).toHaveProperty('schrijfrecht');
 });
 
-// Nieuw (templateregime, ADR 0089 punt 3): de CODEOWNERS die app:init --owner genereert is gelijk aan de afleiding die
-// check-docs eist, dus geen `docs:spiegel:codeowners` op de kopie.
+// New (templateregime, ADR 0089 point 3): the CODEOWNERS that app:init --owner generates equals the derivation that
+// check-docs demands, so no `docs:spiegel:codeowners` on the copy.
 test('na app:init --owner geeft check-docs geen docs:spiegel:codeowners', async () => {
   const dir = copy();
   initialize(dir);
@@ -111,9 +112,9 @@ test('dezelfde compatibiliteitscontrole blijft bruikbaar nadat deze checkout al 
   expect(recovered).toStrictEqual(inputs);
 });
 
-// GEWIJZIGD (templateregime, ADR 0089 punt 3): CODEOWNERS is geen invoer van planAppInit meer (gegenereerd uit de padtabel en
-// `goedkeurders`); de rij met een gemuteerde handle in CODEOWNERS is een mutatie van `goedkeurders` in gates.json, die
-// de controle nu wel laat gooien (`"goedkeurders"` niet meer te vinden).
+// CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS is no longer an input of planAppInit (generated from the path
+// table and `goedkeurders`); the row with a mutated handle in CODEOWNERS is a mutation of `goedkeurders` in gates.json,
+// which now does make the check throw (`"goedkeurders"` no longer found).
 test.each([
   ['README.md', '# App-template', '# Gewijzigde template'],
   ['.claude/gates.json', '"goedkeurders":', '"beslissers":'],

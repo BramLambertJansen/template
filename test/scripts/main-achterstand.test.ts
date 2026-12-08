@@ -5,10 +5,10 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { achterstand, achterstandMelding } from '../../scripts/kit/main-achterstand.mjs';
 
-// Ontwikkelgemak 5: pre-push waarschuwt (nooit blokkeren) als de branch achterloopt op origin/main.
+// Developer convenience 5: pre-push warns (never blocks) when the branch is behind origin/main.
 
 const FETCH = ['fetch', '--quiet', '--no-tags', 'origin', '+refs/heads/main:refs/remotes/origin/main'];
-// De volle refnaam (leerpunt #934): de korte `origin/main` kan een lokale branch schaduwen.
+// The full ref name (lesson #934): the short `origin/main` can shadow a local branch.
 const REV_LIST = ['rev-list', '--count', 'HEAD..refs/remotes/origin/main'];
 
 interface Opties {
@@ -79,7 +79,7 @@ describe('achterstand', () => {
   });
 });
 
-// Het echte script tegen echte git: een lokale "origin" die verder is dan de clone.
+// The real script against real git: a local "origin" that is ahead of the clone.
 const root = process.cwd();
 const dirs: string[] = [];
 afterEach(() => {

@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 
-// Gedeelde onderdelen voor de acceptatietests van docs/specs/taakmandaat-vervolg.md (mandate-follow-up/AC-1 t/m AC-25).
-// Echte tijdelijke Git-repositories; GitHub-gegevens komen van een `gh`-stub (geen netwerk), zoals de spec voorschrijft.
+// Shared parts for the acceptance tests of docs/specs/taakmandaat-vervolg.md (mandate-follow-up/AC-1 to AC-25).
+// Real temporary Git repositories; GitHub data comes from a `gh` stub (no network), as the spec prescribes.
 
 export const REPOSITORY = 'BramLambertJansen/template';
 export const BRANCH = 'feat/example';
@@ -70,12 +70,12 @@ export function doneItem(spec: string, bewijs = ` (#${String(PR)})`, tekst = 'Ta
   return `- [x] ${tekst} \`${spec}\`${bewijs}`;
 }
 
-/** De standaard roadmap: items van S1 en S2 (regel 5 en 6), een oud afgevinkt item en een toelichting. */
+/** The default roadmap: items of S1 and S2 (lines 5 and 6), an old checked item and an explanation. */
 export function basisRoadmap(): string[] {
   return [openItem(S1), openItem(S2), '- [x] Oud werk (#5)', '', 'Toelichting.'];
 }
 
-/** Het bestand `.claude/decisions.json` voor de gegeven specs (mandaten); `branch` is de branch van het besluit. */
+/** The file `.claude/decisions.json` for the given specs (mandates); `branch` is the branch of the decision. */
 function decisions(mandated: string[], branch: string): string {
   return JSON.stringify({
     version: 1,
@@ -92,13 +92,13 @@ function decisions(mandated: string[], branch: string): string {
 }
 
 export interface Opties {
-  /** Specs die op main `goedgekeurd` zijn; de rest van deze lijst heeft een mandaat als `mandaat` ze noemt. */
+  /** Specs that are `goedgekeurd` on main; the rest of this list has a mandate when `mandaat` names them. */
   specs: string[];
   mandaat: string[];
   roadmap: string[];
-  /** Geen `.claude/decisions.json` (AC-7). */
+  /** No `.claude/decisions.json` (AC-7). */
   zonderRegister?: boolean;
-  /** Branch in het besluit; afwijkend van `BRANCH` betekent: geen actief mandaat op deze branch. */
+  /** Branch in the decision; different from `BRANCH` means: no active mandate on this branch. */
   besluitBranch?: string;
 }
 
@@ -107,7 +107,7 @@ export interface Fixture {
   base: string;
 }
 
-/** main (= origin/main) met specs, roadmap, gates en register; daarna de branch `feat/example`. */
+/** main (= origin/main) with specs, roadmap, gates and registry; then the branch `feat/example`. */
 export function maakRepo(opties: Opties): Fixture {
   const root = tempDir('mandate-follow-up-');
   git(root, ['init', '-q', '-b', 'main']);
@@ -127,10 +127,10 @@ export function maakRepo(opties: Opties): Fixture {
   return { root, base };
 }
 
-// GEWIJZIGD (spec gebouwd-zonder-nummer, ADR 0095): de hulpen voor `pnpm docs:status` (`bouw`, `ghStub`, `draaiDocsStatus`,
-// `maakSymlink`, `builtLine`, `statusOnly`) zijn weg met het script en de tests die ze gebruikten.
+// CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the helpers for `pnpm docs:status` (`bouw`, `ghStub`,
+// `draaiDocsStatus`, `maakSymlink`, `builtLine`, `statusOnly`) are gone with the script and the tests that used them.
 
-// --- modules laden zonder statische import (de nieuwe exports bestaan nog niet; zie check-roadmap.test.ts) ---------
+// --- loading modules without a static import (the new exports do not exist yet; see check-roadmap.test.ts) -------
 
 export async function exportVan(module: string, naam: string): Promise<unknown> {
   const geladen: unknown = await import(/* @vite-ignore */ module);
@@ -157,7 +157,7 @@ export function testpaden(): string[] {
   return lijst.map(String);
 }
 
-/** De sleutels van `roadmapVanRepo(root, 'origin/main')`. */
+/** The keys of `roadmapVanRepo(root, 'origin/main')`. */
 export async function roadmapSleutels(root: string): Promise<string[]> {
   const resultaat = await roep(CHECK_ROADMAP, 'roadmapVanRepo', root, 'origin/main');
   if (!Array.isArray(resultaat)) throw new Error('geen lijst van meldingen');

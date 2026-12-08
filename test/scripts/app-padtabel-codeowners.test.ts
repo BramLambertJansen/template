@@ -6,8 +6,9 @@ import { APP_PAYMENTS } from '../rails/app-padtabel-kit';
 import { nieuw, object } from '../rails/padtabel-kit';
 import { draai, kopieerKit, nieuweMap, schrijf } from './app-padtabel-fixture';
 
-// app-padtabel/AC-11 (en AC-5 voor de CLI): `node scripts/kit/codeowners.mjs [--schrijf]` leest `.claude/gates.json` en, als het
-// bestaat, `.claude/gates.app.json` uit zijn eigen repo-map. De CLI draait daarom in een kopie van de kit in een fixture-map.
+// app-padtabel/AC-11 (and AC-5 for the CLI): `node scripts/kit/codeowners.mjs [--schrijf]` reads `.claude/gates.json` and,
+// if it exists, `.claude/gates.app.json` from its own repo directory. The CLI therefore runs in a copy of the kit in a
+// fixture directory.
 const dirs: string[] = [];
 const EIGENAAR = 'bram';
 
@@ -29,7 +30,7 @@ function fixture(app?: string | object): string {
 const cli = (dir: string, ...args: string[]) => draai(dir, [process.execPath, 'scripts/kit/codeowners.mjs', ...args]);
 const lees = (dir: string) => readFileSync(path.join(dir, '.github/CODEOWNERS'), 'utf8');
 
-/** Wat de CODEOWNERS moet zijn: de gates.json met de app-rijen na de templaterijen (onafhankelijk van `samengevoegd`). */
+/** What the CODEOWNERS must be: the gates.json with the app rows after the template rows (independent of `samengevoegd`). */
 function verwacht(app: { paden: object }): string {
   const samen = { ...gates(), paden: { ...object(gates()['paden']), ...app.paden } };
   return codeownersTekst(samen, EIGENAAR);
@@ -57,7 +58,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf met een app-bestand', () =
     const index = regels.findIndex((regel) => /^\/payments\/\s+@bram$/.test(regel));
 
     expect(index).toBeGreaterThan(-1);
-    expect(index).toBe(regels.length - 2); // laatste rij vóór de eindregel
+    expect(index).toBe(regels.length - 2); // last row before the trailing empty line
   });
 
   test('app-padtabel/AC-11: de kop noemt .claude/gates.app.json, met en zonder app-bestand', () => {

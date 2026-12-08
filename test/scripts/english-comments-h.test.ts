@@ -8,35 +8,30 @@
 //   b. every kept entry has a class of D9 and is still a `comment` unit of its file (no stale entry),
 //   c. every AC id stored for a file is still named in it (the AC coverage reads any word, comments included),
 //   d. the listed files equal the area computed at the base, when the base commit is in the clone.
-// The red cases take their Dutch sentence from an existing fixture, so this file holds no Dutch prose.
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+// The red cases take their Dutch sentence from an existing fixture, so this file holds no Dutch prose. The extractor,
+// detector, readers and git call are shared with the other part tests (`test/scripts/helpers/english-comments-part.ts`).
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { AC_ID } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { extractUnits } from '../../scripts/kit/check-language.mjs';
-import { isDutch, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import {
+  byteOrder,
+  CLASSES,
+  commentUnits,
+  dutch,
+  dutchSample,
+  git,
+  headText as head,
+  type Kept,
+  KEYWORDS,
+  namedAcIds,
+  readPart,
+} from './helpers/english-comments-part.ts';
 
-const ROOT = path.resolve(import.meta.dirname, '../..');
-const FIXTURE = path.join(ROOT, 'test/scripts/fixtures/english-conversion/comments/h.json');
-const DUTCH_SAMPLE = path.join(ROOT, 'test/scripts/fixtures/english-conversion/language/dutch/comments.txt');
 const AREA = 'scripts/kit';
 const EXCLUDED = 'scripts/kit/templates/';
 const FIRST = 'ac-dekking.mjs';
 const LAST = 'conflictmarkers.mjs';
-const CLASSES: readonly string[] = ['ui-text', 'quote', 'dutch-on-purpose', 'commented-code'];
 
-interface Unit {
-  kind: string;
-  text: string;
-  line: number;
-}
-interface Kept {
-  file: string;
-  text: string;
-  class: string;
-}
 interface PartFixture {
   part: string;
   base: string;
@@ -45,19 +40,7 @@ interface PartFixture {
   kept: Kept[];
 }
 
-const units = unsafeCast<(file: string, text: string) => Unit[]>(extractUnits, 'JS module without types');
-const dutch = unsafeCast<(text: string, keywords: readonly string[]) => boolean>(isDutch, 'JS module without types');
-const keywordsOf = unsafeCast<(root: string) => string[]>(readParserKeywords, 'JS module without types');
-const KEYWORDS: readonly string[] = keywordsOf(ROOT);
-
-const read = (file: string): string => readFileSync(file, 'utf8');
-const fixture = unsafeCast<PartFixture>(JSON.parse(read(FIXTURE)), 'part fixture shape is fixed (D9)');
-const head = (file: string): string => read(path.join(ROOT, file));
-
-const byteOrder = (a: string, b: string): number => Buffer.compare(Buffer.from(a), Buffer.from(b));
-
-const commentUnits = (file: string, text: string): Unit[] =>
-  units(file, text).filter((unit) => unit.kind === 'comment');
+const fixture = unsafeCast<PartFixture>(readPart('h').fixture, 'part fixture shape is fixed (D9)');
 
 // D10 keeps JSDoc tags with their type and name verbatim (identifiers move in phase 7), so those parts are no prose:
 // the tag word, an optional balanced `{...}` type and, for the named tags, the name are removed before the detector
@@ -114,19 +97,11 @@ function keptProblems(entry: Kept, files: readonly string[], text: string): stri
   ];
 }
 
-/** The AC ids, as the AC coverage matches them, that a text names. */
-const namedAcIds = (text: string): Set<string> => new Set([...text.matchAll(AC_ID)].map((match) => match[0]));
-
 /** The stored AC ids that a text no longer names. */
 const missingAcIds = (text: string, ids: readonly string[]): string[] => {
   const named = namedAcIds(text);
   return ids.filter((id) => !named.has(id));
 };
-
-function git(args: readonly string[]): { status: number | null; stdout: string } {
-  const result = spawnSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  return { status: result.status, stdout: result.stdout };
-}
 
 const baseAvailable = (base: string): boolean => git(['cat-file', '-e', `${base}^{commit}`]).status === 0;
 
@@ -153,7 +128,7 @@ function filesAtBase(base: string): string[] {
 
 /** A Dutch sentence taken from an existing fixture, so this test file holds none. */
 const dutchSentence = (): string => {
-  const first = read(DUTCH_SAMPLE).split('\n')[0] ?? '';
+  const first = dutchSample();
   expect(dutch(first, KEYWORDS), 'the Dutch sample fixture starts with a Dutch sentence').toBe(true);
   return first;
 };

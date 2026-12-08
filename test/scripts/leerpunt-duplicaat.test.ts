@@ -3,21 +3,24 @@ import * as check from '../../scripts/kit/leerpunt-check.mjs';
 import { LABEL_ZONDER_BEWIJS, leesGebeurtenis, stappen, teToetsen } from '../../scripts/kit/leerpunt-check.mjs';
 import { exported } from '../rails/template-repo-kit';
 
-// Spec leerlus-bewijs AC-13, ADR 0101 punt 2: sluiten als duplicaat telt als bewijs. De tester neemt deze uitbreiding van de
-// bestaande API aan (de developer bouwt hem; zie het rapport):
+// Spec leerlus-bewijs AC-13, ADR 0101 point 2: closing as a duplicate counts as evidence. The tester assumes this
+// extension of the existing API (the developer builds it; see the report):
 //
-//   leesGebeurtenis(...).reden            — `issue.state_reason` uit de payload (ook bij `issue_comment`), anders ''.
+//   leesGebeurtenis(...).reden            — `issue.state_reason` from the payload (also with `issue_comment`), else ''.
 //   beoordeelSluiting(nummer, bron, haalDoel): Promise<'bewijs' | 'achterhaald' | 'duplicaat' | 'zonder-bewijs'>
-//     bron   = { prs, comments, reden } (prs en comments als bij `sluitOordeel` uit leerpunt.mjs, reden = state_reason)
-//     haalDoel(doelnummer) = Promise van de REST-body van `repos/<repo>/issues/<doelnummer>` (`labels: [{ name }]`, optioneel
-//              `pull_request`), of `null` bij een fout 404. Geen netwerk in de test; de workflow geeft hier de echte fetch.
-//     Bewijs en achterhaald gaan voor (zoals `sluitOordeel`); `stappen({ oordeel: 'duplicaat' })` haalt het label weg.
+//     bron   = { prs, comments, reden } (prs and comments as with `sluitOordeel` from leerpunt.mjs,
+//              reden = state_reason)
+//     haalDoel(doelnummer) = Promise of the REST body of `repos/<repo>/issues/<doelnummer>` (`labels: [{ name }]`,
+//              optional `pull_request`), or `null` on a 404 error. No network in the test; the workflow passes the
+//              real fetch here.
+//     Evidence and achterhaald take precedence (like `sluitOordeel`); `stappen({ oordeel: 'duplicaat' })` removes
+//     the label.
 const beoordeelSluiting = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
 
 const NR = 9;
 const LEERPUNT = { number: 7, labels: [{ name: 'leerpunt' }, { name: 'leerpunt-onvolledig' }] };
-// GEWIJZIGD (leerlus-bewijs/AC-22, ADR 0101 Herzien 2026-11-24): een duplicaat-comment telt alleen van een id uit
-// leerpunt.accounts, niet meer op author_association; comments krijgen een id en de bron krijgt de lijst.
+// CHANGED (leerlus-bewijs/AC-22, ADR 0101 Revised 2026-11-24): a duplicate comment counts only from an id in
+// leerpunt.accounts, no longer on author_association; comments get an id and the source gets the list.
 const ID_PRIVE = 282014853;
 const ID_WERK = 194213038;
 const ACCOUNTS = [
@@ -26,7 +29,7 @@ const ACCOUNTS = [
 ];
 const OWNER = { body: 'duplicaat van #7', association: 'OWNER', id: ID_PRIVE };
 
-/** Een doelopvraag zonder netwerk: nummer → REST-body of null (404); onbekend nummer is een 404. */
+/** A target lookup without network: number → REST body or null (404); an unknown number is a 404. */
 function doelen(tabel: Record<number, unknown>) {
   const aangevraagd: number[] = [];
   const haalDoel = (nummer: number): Promise<unknown> => {

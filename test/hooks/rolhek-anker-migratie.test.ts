@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 
-// ADR 0045: een migratie is ook "gecommit" als hij op de tip van het anker staat, niet alleen op de lokale origin/main (#927).
-// Een agent kan die ref terugzetten (`git update-ref`); het anker kan hij niet verleggen. Echte tijdelijke repo's.
+// ADR 0045: a migration is also "committed" when it is on the tip of the anchor, not only on the local origin/main
+// (#927). An agent can reset that ref (`git update-ref`); it cannot move the anchor. Real temporary repos.
 const hook = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
 const gates = path.join(process.cwd(), '.claude/gates.json');
 const MIGRATION = 'db/migrations/20261012000000_x.sql';
@@ -26,7 +26,7 @@ function git(cwd: string, ...args: string[]): string {
   return result.stdout.trim();
 }
 
-/** Een repo waarin de migratie gecommit is, met een lokale origin/main die er een commit voor staat. Geeft de map en de SHA met migratie. */
+/** A repo with the migration committed and a local origin/main one commit before it. Returns dir and migration SHA. */
 function makeRepo(): { dir: string; anker: string } {
   const dir = mkdtempSync(path.join(tmpdir(), 'rolhek-anker-'));
   dirs.push(dir);

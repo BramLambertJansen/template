@@ -282,7 +282,8 @@ A handover contains only goal, applicable spec/contract or expected outcome from
 open choices and real check results. Who reviews and when the owner takes that over: framework §8 (requirements for the roles).
 
 Before every review the main session runs `node scripts/kit/reviewpakket.mjs` and passes the path from stdout to the
-reviewer; the reviewer reads the package with Read instead of separate `git log`/`git diff` calls. For a re-review:
+reviewer; the reviewer reads the package with Read instead of separate `git log`/`git diff` calls and does not run
+the script (the role gate refuses it for the reviewer, R-WORK-11). For a re-review:
 `--sinds <laatst gereviewde sha>`, then it contains only the fix commits. Further `--basis <ref>` (default `origin/main`) and
 `--spec <pad>`. The package is in `.reviewpakket/` (ignored); generated files appear only in Stat; an
 uncommitted change is not in it and gives a warning (`scripts/kit/reviewpakket.mjs:1`, spec `agents-leveren` point 1d).
@@ -405,7 +406,7 @@ a full fetch. This guards core; it does not replace the substantive review of ap
 
 The role gate reserves PR creation and every writing gh command for the main session; subagents get only a
 read list (`gh pr view/diff/checks`, `gh run view`, REST GET via `gh api`) and no GraphQL, not even a read query
-(`docs/framework.md`, row "PreToolUse role gate (Bash)"). Searching for that text a subagent may do, if every segment is a
+(R-ROLE-12 in `docs/framework.md`; the binding list is `test/hooks/rolhek-gh-allowlist.test.ts`). Searching for that text a subagent may do, if every segment is a
 reader with arguments inside the repo (`git grep -n -F -e 'gh pr list' -- docs`; `zekerGelezen` in
 `rails/hooks/lib/rolhek.mjs`, spec rolhek-lezen/AC-18), and the name of a kit script the role gate does not refuse for any role
 if every segment of the command is a reader or `git add|commit|…` without output redirect, without group, compound, substitution,

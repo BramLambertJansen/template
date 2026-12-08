@@ -36,7 +36,7 @@ function stub(dir: string, name: string, content: string) {
 }
 
 function dockerStub(dir: string) {
-  // Alleen dit synthetische script ziet de Docker-aanroepen. Het start geen containers.
+  // Only this synthetic script sees the Docker calls. It starts no containers.
   stub(
     dir,
     'docker',
@@ -100,7 +100,7 @@ function fixture() {
   write(dir, 'e2e/prod-spa.smoke.spec.ts', '// baseline smoke');
   write(dir, 'db/docker/Dockerfile', dbDockerfile);
   write(dir, 'compose.yaml', 'services:\n  ui-runner:\n    image: mcr.microsoft.com/playwright:v1.63.0-noble\n');
-  // Het script leest de verwachte versie uit het bronbestand (spec release-versie, AC-9).
+  // The script reads the expected version from the source file (spec release-versie, AC-9).
   write(
     dir,
     'src/core/shared/template-version.ts',
@@ -149,7 +149,7 @@ function run(dir: string, options: { browserExit?: number; scriptPath?: string; 
     },
   });
   const snapshotFile = path.join(dir, 'stubs/snapshot');
-  // Ook bij een falende opruimassertie blijft er geen tijdelijke testprojectie achter.
+  // Even with a failing cleanup assertion no temporary test projection stays behind.
   if (existsSync(snapshotFile)) dirs.push(readFileSync(snapshotFile, 'utf8').trim());
   return result;
 }
@@ -247,7 +247,7 @@ test('weigert een repository die via een symlink wordt aangesproken', () => {
   expect(existsSync(path.join(dir, 'stubs/browser-started'))).toBe(false);
 });
 
-// jobs/AC-17: de jobs-verbinding van de image (opstartcontrole, jobs/AC-44). De stub logt elke docker-aanroep.
+// jobs/AC-17: the jobs connection of the image (startup check, jobs/AC-44). The stub logs every docker call.
 function dockerCalls(dir: string): string[][] {
   return readFileSync(path.join(dir, 'stubs/docker.log'), 'utf8')
     .split('\n')
@@ -304,7 +304,7 @@ test('jobs/AC-17: daarna start een Postgres-sidecar met het image uit db/docker/
   expect(password).toBeTruthy();
   expect(password).not.toBe('app_jobs');
 
-  // De image wordt binnengehaald (via timeout) en de sidecar hangt aan een niet-interne bridge.
+  // The image is pulled (via timeout) and the sidecar hangs on a non-internal bridge.
   const pull = calls.findIndex((args) => args[0] === 'pull' && args.includes(dockerfileImage));
   expect(pull).toBeGreaterThanOrEqual(0);
   expect(pull).toBeLessThan(sidecar);
@@ -314,7 +314,7 @@ test('jobs/AC-17: daarna start een Postgres-sidecar met het image uit db/docker/
   expect(network).toBeGreaterThanOrEqual(0);
   expect(network).toBeLessThan(sidecar);
 
-  // De app start na de sidecar; haar JOBS_DATABASE_URL gebruikt app_jobs met het wachtwoord van de sidecar.
+  // The app starts after the sidecar; its JOBS_DATABASE_URL uses app_jobs with the password of the sidecar.
   const app = appIndex(calls, sidecar);
   expect(app).toBeGreaterThan(sidecar);
   const url = jobsUrl(calls[app] ?? []);

@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { COMMENT_ONVOLLEDIG, commentOnvolledig, leesSjabloon, toetsBody } from '../../scripts/kit/leerpunt.mjs';
 import { stappen } from '../../scripts/kit/leerpunt-check.mjs';
 
-// Leerpunt #759: bij een onbekende keuzewaarde noemt de comment welke waarden wel mogen.
+// Lesson #759: on an unknown choice value the comment names which values are allowed.
 const velden = leesSjabloon(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8'));
 
 const WAARDEN: Record<string, string> = {

@@ -3,21 +3,26 @@ import * as check from '../../scripts/kit/leerpunt-check.mjs';
 import { LABEL_ZONDER_BEWIJS, stappen } from '../../scripts/kit/leerpunt-check.mjs';
 import { exported } from '../rails/template-repo-kit';
 
-// Spec leerlus-bewijs AC-20, ADR 0109 (Gevolgen, OV-5): een sluiting met reden `completed` en een geldige `opgelost:`-comment
-// telt als bewijs. De tester legt de volgende uitbreiding van scripts/kit/leerpunt-check.mjs vast (de developer bouwt hem):
+// Spec leerlus-bewijs AC-20, ADR 0109 (Gevolgen, OV-5): a closing with reason `completed` and a valid `opgelost:`
+// comment counts as evidence. The tester fixes the following extension of scripts/kit/leerpunt-check.mjs (the
+// developer builds it):
 //
 //   leesOpgelost(body: string): { soort: 'pr' | 'commit' | 'adr', waarde: string }[] | null
-//     Puur. `null` als de comment niet past op `^\s*opgelost:\s*<lijst>\s*$` (hoofdletterongevoelig voor `opgelost:`); anders
-//     de verwijzingen in volgorde: `#834` → { pr, '834' }, 7 tot 40 kleine hex → { commit, <sha> }, `ADR 0100` → { adr, '0100' }.
-//     Elke andere vorm, een lege lijst of een leeg element (`#1,,#2`, `#1,`) maakt de hele comment ongeldig (`null`).
+//     Pure. `null` if the comment does not match `^\s*opgelost:\s*<lijst>\s*$` (case-insensitive for `opgelost:`);
+//     else the references in order: `#834` → { pr, '834' }, 7 to 40 lowercase hex → { commit, <sha> },
+//     `ADR 0100` → { adr, '0100' }.
+//     Any other shape, an empty list or an empty element (`#1,,#2`, `#1,`) makes the whole comment invalid (`null`).
 //   beoordeelOpgelost(nummer, bron, haalPr): Promise<'opgelost' | 'zonder-bewijs'>
-//     bron   = { reden, comments, standaardBranch, accounts } (comments als bij `beoordeelSluiting`: { body, association, id })
-//     haalPr(prnummer) = Promise van de REST-body van `repos/<repo>/pulls/<prnummer>` (`merged`, `base.ref`), of `null` bij
-//              404/410 (het nummer is een issue of bestaat niet). Geen netwerk in de test.
-//     'opgelost' alleen bij reden `completed` en minstens één comment van OWNER/MEMBER/COLLABORATOR waarvan ALLE verwijzingen
-//     geldig zijn: elke `#<nr>` is gemerged (`merged === true`) met `base.ref === standaardBranch`; commit en ADR alleen op vorm.
-//     Bij een andere reden roept hij `haalPr` niet aan. Gooit nooit bij `null`. De aanroeper (main) roept hem alleen aan als
-//     `beoordeelSluiting` 'zonder-bewijs' gaf (bewijs en achterhaald gaan voor); `stappen` zet het label uit bij 'opgelost'.
+//     bron   = { reden, comments, standaardBranch, accounts } (comments as with `beoordeelSluiting`:
+//              { body, association, id })
+//     haalPr(prnummer) = Promise of the REST body of `repos/<repo>/pulls/<prnummer>` (`merged`, `base.ref`), or
+//              `null` on 404/410 (the number is an issue or does not exist). No network in the test.
+//     'opgelost' only with reason `completed` and at least one comment from OWNER/MEMBER/COLLABORATOR of which ALL
+//     references are valid: every `#<nr>` is merged (`merged === true`) with `base.ref === standaardBranch`; commit
+//     and ADR only on shape.
+//     With another reason it does not call `haalPr`. Never throws on `null`. The caller (main) calls it only when
+//     `beoordeelSluiting` gave 'zonder-bewijs' (evidence and achterhaald take precedence); `stappen` turns the label
+//     off on 'opgelost'.
 const leesOpgelost = (...args: unknown[]) => exported(check, 'leesOpgelost')(...args);
 const beoordeelOpgelost = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelOpgelost')(...args));
 const beoordeelSluiting = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
@@ -30,7 +35,7 @@ const pr = (nr: string) => ({ soort: 'pr', waarde: nr });
 const commit = (sha: string) => ({ soort: 'commit', waarde: sha });
 const adr = (nnnn: string) => ({ soort: 'adr', waarde: nnnn });
 
-/** Een PR-opvraag zonder netwerk: nummer → REST-body of null (404). */
+/** A PR lookup without network: number → REST body or null (404). */
 function prs(tabel: Record<number, unknown>) {
   const aangevraagd: number[] = [];
   const haalPr = (nummer: number): Promise<unknown> => {
@@ -40,8 +45,8 @@ function prs(tabel: Record<number, unknown>) {
   return { haalPr, aangevraagd };
 }
 
-// GEWIJZIGD (leerlus-bewijs/AC-22, ADR 0101 Herzien 2026-11-24): een opgelost-comment telt alleen van een id uit
-// leerpunt.accounts, niet meer op author_association; comments krijgen een id en de bron krijgt de lijst.
+// CHANGED (leerlus-bewijs/AC-22, ADR 0101 Revised 2026-11-24): an opgelost comment counts only from an id in
+// leerpunt.accounts, no longer on author_association; comments get an id and the source gets the list.
 const ID_PRIVE = 282014853;
 const ID_WERK = 194213038;
 const ACCOUNTS = [

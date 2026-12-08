@@ -180,8 +180,8 @@ export function commentOnvolledig(fouten, velden = []) {
 }
 
 /**
- * Per choice field with an unknown value one hint with the allowed options (lesson #759): agents put an explanation
- * after the value or chose a place value as Soort, and the error line alone did not say what is allowed.
+ * Per choice field with an unknown value one hint with the allowed options (lesson #759): agents added an explanation
+ * after the value or chose a place value as Soort, and the error line alone did not say what was allowed.
  * @param {string[]} fouten @param {Veld[]} velden @returns {string[]}
  */
 function keuzeHints(fouten, velden) {

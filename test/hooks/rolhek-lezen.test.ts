@@ -16,8 +16,8 @@ import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { receptRijen } from '../../scripts/kit/recepten.mjs';
 
-// docs/specs/rolhek-lezen.md: de reviewer leest met een kleine lijst commando's en opties (AC-1, AC-3, AC-4); `git diff
-// --output` en `git grep -O` zijn voor elke rol dicht (AC-2); de andere rollen veranderen verder niet (AC-5).
+// docs/specs/rolhek-lezen.md: the reviewer reads with a small list of commands and options (AC-1, AC-3, AC-4); `git diff
+// --output` and `git grep -O` are closed for every role (AC-2); other roles do not change otherwise (AC-5).
 const ctx = {
   root: '/repo',
   cwd: '/repo',
@@ -48,39 +48,39 @@ const REVIEWER = 'reviewer';
 
 describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
   test.each([
-    // git ls-files: vlag-loos, paden na `--`
+    // git ls-files: flagless, paths after `--`
     'git ls-files',
     'git ls-files -- src/api/server.ts',
     'git ls-files -- src docs',
-    // gh issue view <nr>: vlag --comments, met waarde --json, --jq
+    // gh issue view <nr>: flag --comments, with value --json, --jq
     'gh issue view 5',
     'gh issue view 5 --comments',
     'gh issue view 5 --json title,body',
     'gh issue view 5 --jq .title',
     'gh issue view 5 --comments --json body --jq .body',
-    // gh issue list: met waarde --label --state --limit --json --jq
+    // gh issue list: with value --label --state --limit --json --jq
     'gh issue list',
     'gh issue list --label bug --state open --limit 10',
     'gh issue list --json number,title --jq .title',
-    // een optie met waarde neemt altijd het volgende woord als waarde, ook als dat met `-` begint (pflag)
+    // an option with a value always takes the next word as its value, also when it starts with `-` (pflag)
     'gh issue list --label --web',
     'gh issue view 5 --json -x',
-    // gh run view <id>: vlaggen --log --log-failed, met waarde --json --jq --job
+    // gh run view <id>: flags --log --log-failed, with value --json --jq --job
     'gh run view 123',
     'gh run view 123 --log',
     'gh run view 123 --log-failed',
     'gh run view 123 --job 456',
     'gh run view 123 --json jobs --jq .jobs',
-    // gh run list: met waarde --branch --workflow --limit --json --jq
+    // gh run list: with value --branch --workflow --limit --json --jq
     'gh run list',
     'gh run list --branch main --workflow ci.yml --limit 5',
     'gh run list --json databaseId,status --jq .status',
-    // pnpm leespad: vlag --json, met waarde --ref
+    // pnpm leespad: flag --json, with value --ref
     'pnpm leespad',
     'pnpm leespad --json',
     'pnpm leespad --ref origin/main',
     'pnpm leespad --json --ref origin/main',
-    // pnpm meting: vlaggen --json --pr-tabel --trend --schaduw --help, met waarde --branch --sessie
+    // pnpm meting: flags --json --pr-tabel --trend --schaduw --help, with value --branch --sessie
     'pnpm meting',
     'pnpm meting --json',
     'pnpm meting --pr-tabel',
@@ -88,7 +88,7 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     'pnpm meting --help',
     'pnpm meting --branch feat/x',
     'pnpm meting --sessie abc-123',
-    // schaduwmodus/AC-20: --schaduw sinds spec schaduwmodus B-11
+    // schaduwmodus/AC-20: --schaduw since spec schaduwmodus B-11
     'pnpm meting --schaduw',
     'pnpm meting --schaduw --json',
     'pnpm meting --schaduw --branch feat/x',
@@ -128,9 +128,9 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
       expect(verdict(command, REVIEWER), command).toBe('deny');
   });
 
-  // Elk geval heeft een basis uit de tabel hierboven die zonder de afwijking slaagt.
+  // Every case has a base from the table above that passes without the deviation.
   test.each([
-    // --web, -R/--repo en gh api blijven dicht
+    // --web, -R/--repo and gh api stay closed
     { name: 'issue view --web', command: 'gh issue view 5 --web', basis: 'gh issue view 5' },
     { name: 'issue view -w', command: 'gh issue view 5 -w', basis: 'gh issue view 5' },
     {
@@ -149,18 +149,18 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     { name: 'run list --repo', command: 'gh run list --repo o/r', basis: 'gh run list' },
     { name: 'gh api (lezen)', command: 'gh api repos/o/r/issues/5', basis: 'gh issue view 5' },
     { name: 'gh api (runs)', command: 'gh api repos/o/r/actions/runs/1', basis: 'gh run view 1' },
-    // andere acties van dezelfde groepen
+    // other actions of the same groups
     { name: 'issue create', command: 'gh issue create --title x', basis: 'gh issue list' },
     { name: 'issue comment', command: 'gh issue comment 5', basis: 'gh issue view 5' },
     { name: 'issue close', command: 'gh issue close 5', basis: 'gh issue view 5' },
     { name: 'run rerun', command: 'gh run rerun 1', basis: 'gh run view 1' },
     { name: 'run download', command: 'gh run download 1', basis: 'gh run view 1' },
     { name: 'run watch', command: 'gh run watch 1', basis: 'gh run view 1' },
-    // --jq alleen met paden: geen jq-functies zoals env (tokens uit de omgeving)
+    // --jq only with paths: no jq functions such as env (tokens from the environment)
     { name: '--jq env', command: 'gh issue view 5 --jq env', basis: 'gh issue view 5 --jq .title' },
     { name: '--jq .x,env', command: 'gh run view 1 --jq .x,env', basis: 'gh run view 1 --jq .x,.y' },
     { name: '--jq zonder punt', command: 'gh issue list --jq length', basis: 'gh issue list --jq .title' },
-    // vastgeplakte waarden en clusters staan niet in de lijst
+    // attached values and clusters are not in the list
     { name: '--json=…', command: 'gh issue view 5 --json=title', basis: 'gh issue view 5 --json title' },
     { name: '--limit=…', command: 'gh issue list --limit=5', basis: 'gh issue list --limit 5' },
     { name: 'korte -L5', command: 'gh issue list -L5', basis: 'gh issue list --limit 5' },
@@ -170,7 +170,7 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     { name: 'run view -v', command: 'gh run view 1 -v', basis: 'gh run view 1' },
     { name: 'run view --exit-status', command: 'gh run view 1 --exit-status', basis: 'gh run view 1' },
     { name: 'run view --attempt', command: 'gh run view 1 --attempt 2', basis: 'gh run view 1' },
-    // `--search` staat sinds AC-16 in de lijst; een geëxpandeerde waarde blijft dicht.
+    // `--search` is in the list since AC-16; an expanded value stays closed.
     {
       name: 'issue list --search met geëxpandeerde waarde',
       command: 'gh issue list --search "$X"',
@@ -183,7 +183,7 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     { name: 'meting cluster', command: 'pnpm meting -jh', basis: 'pnpm meting --json' },
     { name: 'pnpm-optie vóór het script', command: 'pnpm -s meting --json', basis: 'pnpm meting --json' },
     { name: 'pnpm run meting', command: 'pnpm run meting --json', basis: 'pnpm meting --json' },
-    // git ls-files is vlag-loos
+    // git ls-files is flagless
     { name: 'ls-files -o', command: 'git ls-files -o', basis: 'git ls-files' },
     { name: 'ls-files --others', command: 'git ls-files --others', basis: 'git ls-files' },
     { name: 'ls-files -z', command: 'git ls-files -z', basis: 'git ls-files' },
@@ -192,7 +192,7 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     { name: 'ls-files -efoo', command: 'git ls-files -efoo', basis: 'git ls-files' },
     { name: 'ls-files -nOvim', command: 'git ls-files -nOvim', basis: 'git ls-files' },
     { name: 'git-optie vóór ls-files', command: 'git -C /tmp ls-files', basis: 'git ls-files' },
-    // waarden met tekens waarmee de shell van pnpm iets kan uitvoeren
+    // values with characters with which the shell of pnpm can run something
     { name: 'waarde met $', command: "pnpm meting --branch '$(touch x)'", basis: 'pnpm meting --branch x' },
     { name: 'waarde met backtick', command: "pnpm meting --sessie '`id`'", basis: 'pnpm meting --sessie x' },
     { name: 'waarde met ;', command: "pnpm meting --branch 'a;touch x'", basis: 'pnpm meting --branch x' },
@@ -205,7 +205,7 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     { name: 'waarde met dubbel aanhalingsteken', command: `pnpm leespad --ref 'a"b'`, basis: 'pnpm leespad --ref x' },
     { name: 'gh-waarde met spatie', command: "gh issue list --label 'a b'", basis: 'gh issue list --label x' },
     { name: 'gh-waarde met $', command: "gh run view 1 --jq '$x'", basis: 'gh run view 1 --jq .x' },
-    // een tweede commando of een omleiding
+    // a second command or a redirection
     { name: 'tweede commando', command: 'gh issue view 5; touch a', basis: 'gh issue view 5' },
     { name: 'omleiding', command: 'gh run view 1 --log > log.txt', basis: 'gh run view 1 --log' },
     { name: 'pipe naar een niet-lezer', command: 'gh run view 1 --log | node', basis: 'gh run view 1 --log' },
@@ -214,7 +214,7 @@ describe('rolhek-lezen/AC-1: de leeslijst van de reviewer', () => {
     expect(verdict(command, REVIEWER)).toBe('deny');
   });
 
-  // Randgevallen: de weigering van git blame, wc en pipes wijst naar een route die werkt (AC-10, onderaan).
+  // Edge cases: the refusal of git blame, wc and pipes points to a route that works (AC-10, at the bottom).
 
   test('git show <ref>:<pad> blijft toegestaan', () => {
     expect(verdict('git show HEAD:src/api/server.ts', REVIEWER)).toBe('allow');
@@ -265,7 +265,7 @@ describe('rolhek-lezen/AC-2: git diff|log|show --output en git grep -O voor elke
     'git grep --open-files-in-pager=vim foo',
     'git grep --open foo',
   ];
-  // Dezelfde familie schrijft met --output; format-patch met -o/--output-directory/--output.
+  // The same family writes with --output; format-patch with -o/--output-directory/--output.
   const FAMILIE = [
     'git diff-tree --output=out.txt HEAD',
     'git diff-index --output=out.txt HEAD',
@@ -280,14 +280,14 @@ describe('rolhek-lezen/AC-2: git diff|log|show --output en git grep -O voor elke
     'git format-patch --output-directory out HEAD~1',
     'git format-patch --output=x.patch HEAD~1',
   ];
-  // Vals-positieven: deze mogen niet geweigerd worden door AC-2.
+  // False positives: AC-2 may not refuse these.
   const GEEN_SCHRIJFOPTIE = [
     'git log --oneline',
     'git diff --output-indicator-new=x',
-    // geen schrijfoptie; voor de reviewer geweigerd als vastgeplakte waarde (AC-6, eigen negatief geval hieronder)
+    // no write option; refused for the reviewer as an attached value (AC-6, own negative case below)
     'git grep -eFOO',
   ];
-  // AC-6: `-e <patroon>` is voor elke rol toegestaan, ook voor de reviewer; `-e -O` zoekt de tekst `-O`.
+  // AC-6: `-e <patroon>` is allowed for every role, also for the reviewer; `-e -O` searches the text `-O`.
   const GREP_PATROON = ['git grep -e FOO', 'git grep -e -O'];
 
   describe.each(ALLE_ROLLEN.map((role) => ({ role, naam: rolNaam(role) })))('$naam', ({ role }) => {
@@ -301,7 +301,7 @@ describe('rolhek-lezen/AC-2: git diff|log|show --output en git grep -O voor elke
     test.each(GREP_PATROON)('%s → niet geweigerd', (command) => {
       expect(verdict(command, role)).not.toBe('deny');
     });
-    // `-eFOO` is geen schrijfoptie, maar de reviewer staat geen vastgeplakte waarde toe (AC-6): eigen negatief geval.
+    // `-eFOO` is no write option, but the reviewer allows no attached value (AC-6): own negative case.
     test('git grep -eFOO → deny voor de reviewer, basis -e FOO slaagt', () => {
       if (role === REVIEWER) {
         expect(verdict('git grep -e FOO', role)).toBe('allow');
@@ -349,7 +349,7 @@ describe('rolhek-lezen/AC-3: weigermelding en ongewijzigde leescommando’s', ()
     'gh pr diff 1',
     'gh pr checks 1',
     'node scripts/kit/feiten.mjs gates specs fase',
-    // leesbudget/AC-9: reviewer.md schrijft `feiten.mjs hoofdstuk` voor, ADR 0064 punt 2.
+    // leesbudget/AC-9: reviewer.md prescribes `feiten.mjs hoofdstuk`, ADR 0064 point 2.
     'node scripts/kit/feiten.mjs hoofdstuk 9',
   ])('blijft toegestaan voor de reviewer: %s', (command) => {
     expect(verdict(command, REVIEWER)).toBe('allow');
@@ -417,7 +417,8 @@ describe('rolhek-lezen/AC-5: hoofdsessie, developer en tester ongewijzigd buiten
   );
 });
 
-// docs/specs/rolhek-lezen.md AC-6 tot AC-10 (ADR 0087): de reviewer zoekt met `git grep` en `git ls-files` met een glob.
+// docs/specs/rolhek-lezen.md AC-6 to AC-10 (ADR 0087): the reviewer searches with `git grep` and `git ls-files` with
+// a glob.
 function decideIn(command: string, cwd: string, role = REVIEWER) {
   return decide({ tool_name: 'Bash', tool_input: { command }, agent_type: role }, { ...ctx, cwd });
 }
@@ -430,11 +431,11 @@ const melding = (command: string) => run(command, REVIEWER).deny.join('\n');
 
 describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', () => {
   test.each([
-    // elke vlag los
+    // every flag separately
     ...['-n', '-i', '-w', '-v', '-l', '-L', '-c', '--count', '-h', '-F', '-E', '-I'].map((v) => `git grep ${v} foo`),
     'git grep foo',
     'git grep -n -i -w -F foo',
-    // waarde-opties
+    // value options
     'git grep -e foo',
     'git grep -e foo -e bar',
     'git grep -n -e foo -e bar -- src',
@@ -442,12 +443,12 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
     'git grep -A 3 foo',
     'git grep -B 999 foo',
     'git grep -n -C 0 -A 1 -B 2 -e foo',
-    // refs en paden
+    // refs and paths
     'git grep -n foo origin/main -- docs',
     'git grep -n foo HEAD',
     'git grep -n -e foo HEAD~1 -- src docs',
     'git grep -n foo -- src/api/server.ts',
-    // AC-7: patronen
+    // AC-7: patterns
     "git grep -n -F -e '7 dagen'",
     "git grep -n '7 dagen'",
     'git grep -n -e "foo(bar)"',
@@ -464,7 +465,7 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
     expect(verdict(command, REVIEWER)).toBe('allow');
   });
 
-  // Elk geval heeft de basis `git grep -n -e x`, die slaagt.
+  // Every case has the base `git grep -n -e x`, which passes.
   test.each([
     { name: '-O', command: 'git grep -n -e x -O' },
     { name: '--textconv', command: 'git grep -n -e x --textconv' },
@@ -507,21 +508,22 @@ describe('rolhek-lezen/AC-6 en rolhek-lezen/AC-7: git grep voor de reviewer', ()
     expect(tekst).toContain('stuurteken');
   });
 
-  // AC-7: een onaangehaalde glob- of brace-teken in een patroon of los woord wordt geweigerd; basis met aanhalingstekens slaagt.
+  // AC-7: an unquoted glob or brace character in a pattern or separate word is refused; the base with quotes passes.
   test.each(['git grep x*', 'git grep -e a?', 'git grep {a,b}', 'git grep -n -e x[ab]'])('%s → deny', (command) => {
     expect(verdict("git grep 'x*'", REVIEWER)).toBe('allow');
     expect(verdict(command, REVIEWER)).toBe('deny');
     expect(melding(command)).toContain('alleen tussen enkele aanhalingstekens');
   });
 
-  // Voor de andere rollen verandert git grep niet.
+  // For the other roles git grep does not change.
   test.each([undefined, 'developer', 'tester'])('%s: git grep blijft zoals nu', (role) => {
     expect(verdict('git grep -n -e x', role)).not.toBe('deny');
     expect(verdict('git grep --no-index -e x', role)).not.toBe('deny');
   });
 
-  // Het vangnet op een merge-commando van gh als patroon blijft gelden, met een omweg-basis die slaagt. Vanaf AC-18 gaan
-  // `git grep -e gh`, `-F -e 'api.github.com'` en `-F -e 'git credential'` door (zie het blok van AC-18 onderaan).
+  // The safety net on a gh merge command as a pattern still applies, with a workaround base that passes. From AC-18
+  // on, `git grep -e gh`, `-F -e 'api.github.com'` and `-F -e 'git credential'` go through (see the AC-18 block at the
+  // bottom).
   test.each([{ command: "git grep -F -e 'gh pr merge'", basis: "git grep -F -e 'merge'" }])(
     'vangnet: $command → deny',
     ({ command, basis }) => {
@@ -605,11 +607,12 @@ describe('rolhek-lezen/AC-9: git grep alleen met de werkmap in de repo', () => {
 });
 
 describe('rolhek-lezen/AC-10: de weigering wijst naar een route die werkt', () => {
-  // Vanaf AC-11 mogen `wc -l x` en `git log | head`; de sjabloontoets neemt `git blame x` en `cat x` (spec "Raakt ook" voor AC-11 tot AC-20).
+  // From AC-11 on `wc -l x` and `git log | head` are allowed; the template check takes `git blame x` and `cat x` (spec
+  // "Also affects" for AC-11 to AC-20).
   const GEWEIGERD = ['git blame x', 'cat x'];
   const COMMANDO = /^reviewer: alleen lezen \(`([^`]*)` mag niet; framework §8\)/;
 
-  // Het sjabloon is de echte weigertekst met alleen het geweigerde commando vervangen door `<commando>`.
+  // The template is the real refusal text with only the refused command replaced by `<commando>`.
   const sjabloon = (command: string) => {
     const tekst = run(command, REVIEWER).deny[0] ?? '';
     const gevonden = COMMANDO.exec(tekst)?.[1];
@@ -638,10 +641,11 @@ describe('rolhek-lezen/AC-10: de weigering wijst naar een route die werkt', () =
   });
 });
 
-// docs/template/specs/rolhek-lezen.md AC-11 tot AC-20 (ADR 0099): de leeslijst van de reviewer (en dus van elke onbekende
-// subagent) wordt ruimer, schrijven blijft dicht. `ctx.gevolgd(paden)` (AC-11) en `ctx.werkmappen()` (AC-15) komen van de
-// hook-ingang; hier zijn het stubs die hun aanroepen tellen. Aanname over de vorm (de spec noemt hem niet): `gevolgd`
-// geeft een Set met de doorgegeven paden die als gevolgd gewoon bestand tellen; `werkmappen` geeft de roots als lijst.
+// docs/template/specs/rolhek-lezen.md AC-11 to AC-20 (ADR 0099): the read list of the reviewer (and so of every unknown
+// subagent) gets wider, writing stays closed. `ctx.gevolgd(paden)` (AC-11) and `ctx.werkmappen()` (AC-15) come from the
+// hook entry; here they are stubs that count their calls. Assumption about the shape (the spec does not name it):
+// `gevolgd` gives a Set with the passed paths that count as a tracked regular file; `werkmappen` gives the roots as a
+// list.
 const GEVOLGD = ['docs/framework.md', 'docs/a.md', 'docs/b.md', 'docs/gh', 'scripts/kit/pr-merge.mjs'];
 const WERKMAPPEN = (): string[] => ['/repo', '/wt/ander'];
 const relatief = (pad: string) => (pad.startsWith('/repo/') ? pad.slice('/repo/'.length) : pad);
@@ -674,7 +678,7 @@ function uitslagVan(decision: ReturnType<typeof decide>): Verdict {
   return decision.context.length > 0 ? 'context' : 'allow';
 }
 
-// Een gooiende `decide` is een eigen uitslag, zodat een ontbrekende voorziening als assertie faalt.
+// A throwing `decide` is an outcome of its own, so that a missing provision fails as an assertion.
 function verdictLees(command: string, role: string | undefined, lees: LeesContext = leesContext()): Verdict | 'fout' {
   const payload = { tool_name: 'Bash', tool_input: { command }, ...(role === undefined ? {} : { agent_type: role }) };
   try {
@@ -693,7 +697,7 @@ interface Afwijzing {
   werkmappen?: (() => string[]) | undefined;
 }
 
-// Elk negatief geval heeft een basis die eerst slaagt en verschilt er één woord, optie of teken van.
+// Every negative case has a base that passes first and differs from it by one word, option or character.
 function afwijzing(basis: string, command: string, { role, werkmappen }: Afwijzing) {
   expect(verdictLees(basis, role, leesContext(werkmappen)), `basis: ${basis}`).toBe('allow');
   expect(verdictLees(command, role, leesContext(werkmappen)), command).toBe('deny');
@@ -724,7 +728,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
     'ls -lhtr docs src',
     'ls -1aAlhdrtSRF docs',
     'ls -la -- docs',
-    // als filter achter een pipe (zonder pad)
+    // as a filter after a pipe (without a path)
     'git log | head -n 5',
     'git log | tail -n 5',
     'git ls-files | wc -l',
@@ -734,7 +738,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
   });
 
   test.each([
-    // sed: alleen `sed -n '<a>p'` of `sed -n '<a>,<b>p'`
+    // sed: only `sed -n '<a>p'` or `sed -n '<a>,<b>p'`
     { command: "sed -i '1p' docs/framework.md", basis: "sed -n '1p' docs/framework.md" },
     { command: "sed --in-place '1p' docs/framework.md", basis: "sed -n '1p' docs/framework.md" },
     { command: "sed -ni '1p' docs/framework.md", basis: "sed -n '1p' docs/framework.md" },
@@ -780,7 +784,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
     { command: 'ls -la docs -x', basis: 'ls -la docs' },
     { command: "ls -la '*.md'", basis: 'ls -la docs' },
     { command: 'ls -la *.md', basis: 'ls -la docs' },
-    // een pad dat git niet volgt, of dat een glob of geëxpandeerd woord is
+    // a path that git does not track, or that is a glob or an expanded word
     { command: 'head -n 5 .env', basis: 'head -n 5 docs/framework.md' },
     { command: 'wc -l .env.local', basis: 'wc -l docs/framework.md' },
     { command: 'head -n 5 docs/onbekend.md', basis: 'head -n 5 docs/framework.md' },
@@ -791,7 +795,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
     { command: "head 'docs/*.md'", basis: 'head docs/a.md' },
     { command: 'wc -l docs/*.md', basis: 'wc -l docs/a.md' },
     { command: 'head -n 5 "$X"', basis: 'head -n 5 docs/framework.md' },
-    // als filter: dezelfde optieregels, en een pad blijft gevolgd moeten zijn
+    // as a filter: the same option rules, and a path must still be tracked
     { command: 'git log | head -c 5', basis: 'git log | head -n 5' },
     { command: 'git log | tail -f', basis: 'git log | tail -n 5' },
     { command: "git log | sed -n '1w x'", basis: "git log | sed -n '1p'" },
@@ -818,8 +822,8 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed en ls voor de reviewer', () =>
   });
 });
 
-// De ingang: `rolhekContext` bouwt de ctx van `rails/hooks/rolhek.mjs`. `gevolgd` leest de index met één
-// `git --literal-pathspecs ls-files -s -- <paden>`, na de realpath van elk pad.
+// The entry: `rolhekContext` builds the ctx of `rails/hooks/rolhek.mjs`. `gevolgd` reads the index with one
+// `git --literal-pathspecs ls-files -s -- <paden>`, after the realpath of each path.
 describe('rolhek-lezen/AC-11: de hook-ingang meldt alleen gevolgde gewone bestanden (ctx.gevolgd)', () => {
   const GIT_ENV = {
     GIT_AUTHOR_NAME: 't',
@@ -841,7 +845,7 @@ describe('rolhek-lezen/AC-11: de hook-ingang meldt alleen gevolgde gewone bestan
     writeFileSync(path.join(dir, rel), inhoud);
   }
 
-  /** Een repo met gewone gevolgde bestanden, gevolgde links naar buiten en een link naar een niet-gevolgd `.env`. */
+  /** A repo with regular tracked files, tracked links to the outside and a link to an untracked `.env`. */
   function gevolgdeRepo(): string {
     const basis = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-lezen-')));
     dirs.push(basis);
@@ -862,7 +866,7 @@ describe('rolhek-lezen/AC-11: de hook-ingang meldt alleen gevolgde gewone bestan
     git(dir, 'init', '-q', '-b', 'main');
     git(dir, 'add', '--', '.claude/gates.json', 'docs', '-streep.md', 'mapl', 'ssh-link', 'env-link');
     git(dir, 'commit', '-q', '-m', 'basis');
-    // Het gevolgde `mapl/f.md` staat in de index, maar de map is op schijf een link naar buiten.
+    // The tracked `mapl/f.md` is in the index, but on disk the directory is a link to the outside.
     rmSync(path.join(dir, 'mapl'), { recursive: true });
     symlinkSync(buiten, path.join(dir, 'mapl'));
     return dir;
@@ -950,7 +954,7 @@ describe('rolhek-lezen/AC-12: pipes en voorwaardelijke reeksen tussen lezers; ge
     { command: 'git log &', basis: 'git log' },
     { command: '( git log )', basis: 'git log' },
     { command: '{ git log; }', basis: 'git log' },
-    // Een scheidingsteken direct na `)` mag de groepering niet verbergen.
+    // A separator directly after `)` may not hide the grouping.
     { command: '( git log; )', basis: 'git log' },
     { command: '( git log; ) &', basis: 'git log' },
     { command: '( git log; ) |& head -n 5', basis: 'git log' },
@@ -1042,7 +1046,7 @@ describe('rolhek-lezen/AC-13 en rolhek-lezen/AC-14: git worktree, branch, tag, l
     })),
     { command: 'git worktree list --verbose', basis: 'git worktree list --porcelain' },
     { command: 'git worktree list --porcelain -z', basis: 'git worktree list --porcelain' },
-    // git branch: een los woord maakt een branch; schrijfopties
+    // git branch: a separate word makes a branch; write options
     { command: 'git branch foo', basis: 'git branch -r' },
     { command: 'git branch -r foo', basis: 'git branch -r' },
     ...['-d foo', '-D foo', '-m a b', '-M a b', '-c a b', '-C a b', '-f foo', '-u origin/main', '--delete foo'].map(
@@ -1054,7 +1058,7 @@ describe('rolhek-lezen/AC-13 en rolhek-lezen/AC-14: git worktree, branch, tag, l
     })),
     { command: 'git branch --edit-description', basis: 'git branch -r' },
     { command: 'git branch --track foo', basis: 'git branch -r' },
-    // de patroonregel van --list: tekens uit [A-Za-z0-9_./*-], een globteken aangehaald
+    // the pattern rule of --list: characters from [A-Za-z0-9_./*-], a glob character quoted
     { command: 'git branch --list chore/*', basis: "git branch --list 'chore/*'" },
     { command: "git branch --list 'a b'", basis: "git branch --list 'a-b'" },
     { command: "git branch --list 'a;b'", basis: "git branch --list 'a-b'" },
@@ -1063,7 +1067,7 @@ describe('rolhek-lezen/AC-13 en rolhek-lezen/AC-14: git worktree, branch, tag, l
     { command: 'git branch --merged', basis: 'git branch --merged HEAD' },
     { command: 'git branch --merged ../x', basis: 'git branch --merged origin/main' },
     { command: 'git branch --contains /tmp', basis: 'git branch --contains HEAD' },
-    // git tag: een los woord maakt een tag
+    // git tag: a separate word makes a tag
     { command: 'git tag v1', basis: 'git tag --list' },
     { command: 'git tag --contains HEAD v1', basis: 'git tag --contains HEAD' },
     ...['-d v1', '-a v1', '-s v1', '-f v1', '-m x v1', '-F f v1', '--delete v1'].map((deel) => ({
@@ -1170,7 +1174,7 @@ describe('rolhek-lezen/AC-15: git -C <werkmap> alleen naar een root uit git work
   });
 });
 
-// De ingang tegen echte git: `rolhekContext(...).werkmappen()` leest `git worktree list --porcelain`.
+// The entry against real git: `rolhekContext(...).werkmappen()` reads `git worktree list --porcelain`.
 describe('rolhek-lezen/AC-15: de hook-ingang meldt de werkmappen van de repository (ctx.werkmappen)', () => {
   const GIT_ENV = {
     GIT_AUTHOR_NAME: 't',
@@ -1190,7 +1194,7 @@ describe('rolhek-lezen/AC-15: de hook-ingang meldt de werkmappen van de reposito
     if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
   }
 
-  /** Een repo `repo` met een tweede werkmap `ander` ernaast (beide onder een tijdelijke map, met realpath). */
+  /** A repo `repo` with a second worktree `ander` next to it (both under a temporary directory, with realpath). */
   function repoMetWerkmap() {
     const basis = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-werkmappen-')));
     dirs.push(basis);
@@ -1267,8 +1271,8 @@ describe('rolhek-lezen/AC-16: gh pr list en gh issue list met zoeken', () => {
     afwijzing(basis, command, { role: REVIEWER });
   });
 
-  // Eigenaarbesluit: de zoektekst mag geen kwalificatie `repo:`, `org:` of `user:` bevatten (andere repository, ook midden in de
-  // waarde en in hoofdletters); `is:merged` en `in:title` blijven toegestaan.
+  // Owner decision: the search text may not contain a qualifier `repo:`, `org:` or `user:` (another repository, also in
+  // the middle of the value and in capitals); `is:merged` and `in:title` stay allowed.
   test.each([
     { command: 'gh pr list --search "repo:ander/x"', basis: 'gh pr list --search "ratchet in:title"' },
     { command: 'gh pr list --search "org:x"', basis: 'gh pr list --search "ratchet in:title"' },
@@ -1285,7 +1289,8 @@ describe('rolhek-lezen/AC-16: gh pr list en gh issue list met zoeken', () => {
     },
   );
 
-  // Het vangnet uit WS-04 geldt ook buiten de reviewerlijst: de hoofdsessie mag `gh pr list`, maar geen merge erachter.
+  // The safety net from WS-04 also applies outside the reviewer list: the main session may run `gh pr list`, but no
+  // merge after it.
   test('rolhek-lezen/AC-16: gh pr list; gh pr merge 5 blijft voor de hoofdsessie geweigerd door het vangnet (WS-04)', () => {
     expect(verdictLees('gh pr list; gh pr view 5', undefined)).not.toBe('deny');
     expect(verdictLees('gh pr list; gh pr merge 5', undefined)).toBe('deny');
@@ -1360,7 +1365,7 @@ describe('rolhek-lezen/AC-20: de andere rollen houden de leesvormen en schrijven
     naam: rolNaam(role),
   }));
   const LEESVORMEN = [
-    // AC-11 en AC-12
+    // AC-11 and AC-12
     'wc -l docs/framework.md',
     'head -n 20 docs/framework.md',
     'tail -n +5 docs/framework.md',
@@ -1369,7 +1374,7 @@ describe('rolhek-lezen/AC-20: de andere rollen houden de leesvormen en schrijven
     'git log --oneline -20 | head -n 5',
     'git ls-files | wc -l',
     'git status && git log -3',
-    // AC-13 en AC-14
+    // AC-13 and AC-14
     'git worktree list --porcelain',
     'git branch -r --no-merged origin/main',
     "git branch --list 'chore/*'",
@@ -1378,7 +1383,7 @@ describe('rolhek-lezen/AC-20: de andere rollen houden de leesvormen en schrijven
     'git cat-file -s HEAD:docs/x.md',
     'git cat-file -p stash^3:.env',
     'git rev-parse --show-toplevel',
-    // AC-15 en AC-16
+    // AC-15 and AC-16
     'git -C /wt/ander status',
     'gh pr list --state open --json number,title',
     'gh pr list --search "ratchet in:title"',
@@ -1398,9 +1403,10 @@ describe('rolhek-lezen/AC-20: de andere rollen houden de leesvormen en schrijven
   });
 });
 
-// rolhek-lezen/AC-21: de reviewer leest PR- en CI-gegevens met `gh api` (GET, vaste lijst endpoints van de eigen repository,
-// alleen `--paginate` en `--jq <filter>`). Het endpoint staat in zijn geheel tussen aanhalingstekens (zonder gaf `gh api` in
-// de cloud HTTP 401). De leesrecepten komen uit docs/operations/recepten.md via scripts/kit/recepten.mjs, niet overgetypt.
+// rolhek-lezen/AC-21: the reviewer reads PR and CI data with `gh api` (GET, a fixed list of endpoints of its own
+// repository, only `--paginate` and `--jq <filter>`). The endpoint is quoted as a whole (without quotes `gh api` gave
+// HTTP 401 in the cloud). The read recipes come from docs/operations/recepten.md via scripts/kit/recepten.mjs, not
+// retyped.
 describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor de reviewer', () => {
   const REPO = 'repos/{owner}/{repo}';
   const SHA = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
@@ -1428,7 +1434,7 @@ describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor d
   const QUERIES = ['?state=open', `?head_sha=${SHA}`, '?per_page=100&page=2', '?a=b,c:d_e.f+g-h'];
   const FILTERS = ['.state', '.[] | {id, body}', '.jobs[] | select(.conclusion == "failure") | {id, name}'];
 
-  // Elk endpoint, enkel en dubbel aangehaald, kaal en met een query.
+  // Every endpoint, single and double quoted, bare and with a query.
   const endpoints = PADEN.flatMap((pad) => [pad, ...QUERIES.map((q) => `${pad}${q}`)]).flatMap((pad) => [
     `"${REPO}/${pad}"`,
     `'${REPO}/${pad}'`,
@@ -1440,7 +1446,7 @@ describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor d
     '"search/issues?q=REPO:{owner}/{repo}+ratchet"',
   ];
 
-  // De leesrecepten van de kaart met de plaatshouders ingevuld; alleen `gh api` zonder -X, -F of -f.
+  // The read recipes of the card with the placeholders filled in; only `gh api` without -X, -F or -f.
   const recepten = receptRijen(readFileSync('docs/operations/recepten.md', 'utf8'))
     .flatMap(({ lokaal, cloud }) => [lokaal, cloud])
     .flatMap((cel) => [...cel.matchAll(/`([^`]+)`/g)].map((m) => m[1] ?? ''))
@@ -1528,7 +1534,7 @@ describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor d
     { name: 'search/code', command: 'gh api "search/code?q=repo:{owner}/{repo}+x"' },
     { name: 'twee endpoints', command: `gh api "${REPO}/pulls/5" "${REPO}/pulls/6"` },
     { name: 'geen endpoint', command: 'gh api --paginate' },
-    // opties
+    // options
     { name: '-X GET', command: `gh api -X GET "${REPO}/pulls/5"` },
     { name: '--method GET', command: `gh api --method GET "${REPO}/pulls/5"` },
     { name: '-X POST', command: `gh api -X POST "${REPO}/pulls/5/comments"` },
@@ -1576,11 +1582,11 @@ describe('rolhek-lezen/AC-21: gh api met GET op een vaste lijst endpoints voor d
     expect(melding).toContain('--jq');
   });
 
-  // De uitslag per rol op main (bepaald door de vormen vóór de wijziging te draaien): AC-21 verandert niets voor hen.
+  // The outcome per role on main (found by running the forms before the change): AC-21 changes nothing for them.
   const ZONDER_REVIEWER = [undefined, 'architect', 'developer', 'tester', 'docs'] as const;
 
   test.each(ZONDER_REVIEWER)('rolhek-lezen/AC-21: %s krijgt dezelfde uitslag als op main', (role) => {
-    // Gemeten op main: hoofdsessie, architect, developer, tester en docs krijgen elke positieve vorm toegestaan (`allow`).
+    // Measured on main: main session, architect, developer, tester and docs get every positive form allowed (`allow`).
     const afwijkend = positief.filter((command) => verdict(command, role) !== 'allow');
     expect(afwijkend).toStrictEqual([]);
   });

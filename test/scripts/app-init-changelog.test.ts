@@ -6,11 +6,11 @@ import { afterEach, expect, test } from 'vitest';
 import { APP_STUB, planAppInit } from '../../scripts/kit/app-init.mjs';
 import { TEMPLATE_VERSION } from '../../src/core/shared/template-version.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-4 en AC-5: app:init schrijft CHANGELOG.md van de app
-// opnieuw met de templateversie en -commit, laat docs/template-changelog.md ongemoeid, en stopt met een melding die het
-// bestand noemt als src/core/shared/template-version.ts ontbreekt. Het script importeert de versie uit het bronbestand
-// naast zichzelf; planAppInit leest in de app-map geen versiebestand en geen wijzigingenlijst van de template, en werkt
-// daardoor ook op de invoer van een oudere template.
+// Spec release-versie (docs/template/specs/release-versie.md), AC-4 and AC-5: app:init rewrites the app's CHANGELOG.md
+// with the template version and commit, leaves docs/template-changelog.md alone, and stops with a message that names the
+// file when src/core/shared/template-version.ts is missing. The script imports the version from the source file next to
+// itself; planAppInit reads no version file and no change list of the template in the app directory, and therefore also
+// works on the input of an older template.
 const ROOT = path.join(import.meta.dirname, '../..');
 const VERSION_FILE = 'src/core/shared/template-version.ts';
 const TEMPLATE_CHANGELOG = '# Wijzigingen van de template\n\n## [Unreleased]\n\n## [0.1.0] - 2026-11-15\n\n- Basis.\n';
@@ -20,15 +20,15 @@ const FILES: Readonly<Record<string, string>> = {
     '# App-template\n\nFundering voor apps.\n\n## Nieuwe app starten\n\nSetup.\n\n## Lokaal draaien\n\nStart.\n',
   'CHANGELOG.md': '# Changelog\n\nDe wijzigingen van de template staan in docs/template-changelog.md.\n',
   'docs/template-changelog.md': TEMPLATE_CHANGELOG,
-  // GEWIJZIGD (spec app-agentregels, R-TEST-02): de template levert `docs/app.md` als stub en `app:init` herschrijft hem.
+  // CHANGED (spec app-agentregels, R-TEST-02): the template delivers `docs/app.md` as a stub and `app:init` rewrites it.
   'docs/app.md': APP_STUB,
   'src/shared/app.ts': "export const APP_NAME = 'App-template';\n",
   'src/web/index.html': '<!doctype html><html lang="nl"><head><title>App-template</title></head></html>\n',
-  // GEWIJZIGD (spec template-repo, AC-9): `app:init` leest `template.repository` uit gates.json en stopt zonder.
+  // CHANGED (spec template-repo, AC-9): `app:init` reads `template.repository` from gates.json and stops without it.
   '.claude/gates.json': '{\n  "template": { "repository": "BramLambertJansen/template" }\n}\n',
 };
-// De modules die het script als CLI nodig heeft, zonder het versiebestand.
-// GEWIJZIGD (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along in the copy.
+// The modules the script needs as a CLI, without the version file.
+// CHANGED (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along in the copy.
 const MODULES = [
   'scripts/kit/app-init.mjs',
   'scripts/kit/codeowners.mjs',
@@ -65,7 +65,7 @@ function git(cwd: string, args: string[]): string {
   }).trim();
 }
 
-// Een gekoppelde app-repo vlak voor app:init: de template-invoer, het script zelf en de ref template/main.
+// A linked app repo just before app:init: the template input, the script itself and the ref template/main.
 function repo(modules: readonly string[]): string {
   const dir = copy();
   for (const file of modules) {
@@ -155,7 +155,7 @@ test('release-versie/AC-4: als CLI schrijft app:init de startregel en blijft doc
     `# Changelog\n\n## [Unreleased]\n\n- Gestart vanaf template v${TEMPLATE_VERSION} (${sha}).\n`,
   );
   expect(readFileSync(path.join(dir, 'docs/template-changelog.md'), 'utf8')).toBe(TEMPLATE_CHANGELOG);
-  // GEWIJZIGD (spec app-agentregels, R-TEST-02): onder `docs/` wijzigt alleen `docs/app.md` (was: niets).
+  // CHANGED (spec app-agentregels, R-TEST-02): under `docs/` only `docs/app.md` changes (was: nothing).
   expect(git(dir, ['status', '--porcelain', '--', 'docs'])).toBe('M docs/app.md');
   expect(readFileSync(path.join(dir, 'package.json'), 'utf8')).toContain('"name": "urenregistratie"');
 });

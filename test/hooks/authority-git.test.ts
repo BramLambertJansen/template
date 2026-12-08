@@ -90,8 +90,9 @@ describe('taakmandaat tegen echte git-objecten', () => {
 
   test('het echte rolhek gebruikt de gates uit main bij een lokaal weggehaalde core-bescherming', () => {
     const { root } = fixture();
-    // Een pad uit altijdVragen: in de template-repo staat de onderhoudsmodus aan (ADR 0045), waarin scripts/** alleen een melding is.
-    // De padtabel (ADR 0079): de rij `.github/**` uit `paden` halen; de regel zelf staat in de vorm `".github/**": { … },`.
+    // A path from altijdVragen: in the template repo maintenance mode is on (ADR 0045), in which scripts/** is only a
+    // notice. The path table (ADR 0079): remove the row `.github/**` from `paden`; the line itself has the form
+    // `".github/**": { … },`.
     const zonderRij = CONFIG.replace(/^\s*"\.github\/\*\*":\s*\{[^}]*\},\n/m, '');
     expect(zonderRij).not.toContain('".github/**"');
     write(root, '.claude/gates.json', zonderRij);
@@ -110,8 +111,10 @@ describe('taakmandaat tegen echte git-objecten', () => {
     ).toThrow(/beschermd pad/);
   });
 
-  // GEWIJZIGD (spec gebouwd-zonder-nummer, ADR 0095): het geval "de statushelper weigert goedgekeurd" is weg met `pnpm docs:status`.
-  // AC-15: record geeft niets meer; de developer krijgt geen allow en geen Taakmandaat-melding, een onbekende subagent blijft deny.
+  // CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the case "de statushelper weigert goedgekeurd" is gone with
+  // `pnpm docs:status`.
+  // AC-15: a record grants nothing any more; the developer gets no allow and no Taakmandaat notice, an unknown subagent
+  // stays deny.
   test('het rolhek geeft de developer geen allow voor een pad uit het record en weigert een onbekende subagent', () => {
     const { root } = fixture();
     const ctx = {
@@ -155,7 +158,7 @@ describe('taakmandaat tegen echte git-objecten', () => {
       agent_type: 'developer',
       tool_input: { ...call.tool_input, file_path: `${link}/../example.tsx` },
     };
-    // ADR 0046 punt 28: src/core is geen voorReview-pad meer, dus geen deny; het mandaat geldt niet voor het alias.
+    // ADR 0046 point 28: src/core is no longer a voorReview path, so no deny; the mandate does not apply to the alias.
     expect(decide(alias, ctx).context).not.toContainEqual(expect.stringContaining('Taakmandaat:'));
     expect(decide(alias, ctx).allow).toBeUndefined();
   });
@@ -166,7 +169,7 @@ describe('taakmandaat tegen echte git-objecten', () => {
     expect(readAuthority({ root })).not.toBeNull();
     git(root, ['update-ref', '-d', 'refs/remotes/origin/main']);
     expect(readAuthority({ root })).toBeNull();
-    // Controle: het ontbreken van de basis is de oorzaak; met de basis terug is er weer een authority.
+    // Check: the missing base is the cause; with the base back there is an authority again.
     git(root, ['update-ref', 'refs/remotes/origin/main', base]);
     expect(readAuthority({ root })).not.toBeNull();
   });

@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { bewakingMelding, bewakingMeldingIn } from '../../scripts/kit/bewaking.mjs';
 import { afterEach, describe, expect, test } from 'vitest';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWith } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 import { ruleId } from '../support/rule-ids.ts';
 
-// Spec bewaking-zichtbaar (leerpunt #462). Elke test zet CLAUDECODE, CLAUDE_CODE_SESSION_ID en METING_DIR zelf, zodat de
-// uitslag niet afhangt van de sessie die de tests draait.
+// Spec bewaking-zichtbaar (lesson #462). Every test sets CLAUDECODE, CLAUDE_CODE_SESSION_ID and METING_DIR itself, so the
+// result does not depend on the session that runs the tests.
 const REPO = path.join(import.meta.dirname, '../..');
 const NU = Date.parse('2026-11-04T12:00:00Z');
 const dirs: string[] = [];
@@ -23,7 +23,7 @@ function tijdelijk() {
   return dir;
 }
 
-/** Een meetbestand met wijzigingstijd `ouderdom` ms vóór NU. */
+/** A metrics file with modification time `ouderdom` ms before NU. */
 function meting(map: string, naam: string, ouderdom: number) {
   mkdirSync(map, { recursive: true });
   const pad = path.join(map, naam);
@@ -68,9 +68,9 @@ describe('bewakingMelding (bewaking-zichtbaar/AC-1)', () => {
     ).toBe(hooks);
     expect(regel.includes('de Bash-sandbox schermt niet af (/home is schrijfbaar)')).toBe(sandbox);
     for (const deel of [
-      // GEWIJZIGD (ADR 0091): de melding noemt de toets op effect niet meer.
+      // CHANGED (ADR 0091): the message no longer names the test on effect.
       'Rolhek en werkstraat-hooks',
-      // GEWIJZIGD (english-conversion-expand/AC-30): the ids in the code message are resolved through ruleId
+      // CHANGED (english-conversion-expand/AC-30): the ids in the code message are resolved through ruleId
       ruleId('R-WERK-23'),
       `kooi (${ruleId('R-TOOL-03')})`,
       'docs/ENVIRONMENT.md',
@@ -89,7 +89,7 @@ describe('bewakingMeldingIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)',
     expect(bewakingMeldingIn('/bestaat/niet', { CLAUDECODE: '0', METING_DIR: '/bestaat/niet' }, NU)).toBeNull();
   });
 
-  // De sandboxuitslag hangt af van de machine (als root is elke map schrijfbaar); deze tests toetsen alleen het hooksdeel.
+  // The sandbox result depends on the machine (as root every directory is writable); these tests test only the hooks part.
   test('eigen meetbestand van 120 s oud: geen hooksdeel', () => {
     const map = tijdelijk();
     meting(map, 'sessie-1.jsonl', 120_000);
@@ -208,7 +208,7 @@ describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
     return spawnSync('node', ['scripts/kit/feiten.mjs', ...args], {
       cwd: REPO,
       encoding: 'utf8',
-      env: envWith(process.env, { METING_DIR: undefined, CLAUDE_CODE_SESSION_ID: 'test-bewaking', ...env }), // GEWIJZIGD (english-conversion-expand/AC-44)
+      env: envWith(process.env, { METING_DIR: undefined, CLAUDE_CODE_SESSION_ID: 'test-bewaking', ...env }), // CHANGED (english-conversion-expand/AC-44)
     });
   }
 
@@ -270,7 +270,7 @@ describe('feiten.mjs fouttak (bewaking-zichtbaar/AC-4)', () => {
 });
 
 describe('docs (bewaking-zichtbaar/AC-5)', () => {
-  // CHANGELOG.md niet: app:init herschrijft hem in een app (check:new-resource).
+  // Not CHANGELOG.md: app:init rewrites it in an app (check:new-resource).
   test.each(['docs/ENVIRONMENT.md'])('%s noemt de melding van feiten.mjs', (bestand) => {
     expect(readFileSync(path.join(REPO, bestand), 'utf8').includes('⚠ bewaking niet actief in deze sessie')).toBe(true);
   });
