@@ -545,7 +545,9 @@ have findings. A red, running or still missing result check gives no green deliv
 With `--watch` wait at most 30 minutes; a deadline is unfinished, after which the agent checks again.
 After green CI, `pr:verify` also prints the shadow hits (`schaduw: <naam>: <treffer>`) from the logs of the `gate:fast`
 parts on the head SHA, or why they are unknown; the exit code stays 0 (spec schaduwmodus/AC-22,
-`scripts/kit/pr-verify.mjs:219`).
+`scripts/kit/pr-verify.mjs:227`).
+A merged PR stops `pr:verify` with exit 1 and a message with the merge SHA: start new work from `origin/main`
+(spec ci-bewijs/AC-8, `scripts/kit/pr-verify.mjs:162`).
 A changing PR or worktree needs new verification. Only the output of `pr:verify` that the main session
 ran itself counts as evidence, not that of a subagent (ADR 0084 point 5); that is a process rule that no check
 enforces (R-ROLE-05).
