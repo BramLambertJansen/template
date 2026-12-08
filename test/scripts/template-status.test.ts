@@ -163,7 +163,7 @@ describe('template-release/AC-4: een app die bij is meldt precies drie regels', 
   });
 });
 
-// --- AC-6: backlog with notes ----------------------------------------------------------------------------------------
+// --- AC-6: pending releases with notes -------------------------------------------------------------------------------
 
 describe('template-release/AC-6: openstaande releases en hun notities', () => {
   test('template-release/AC-6: 0.3.0 met een notitie en 0.4.0 zonder, exit 0, de notitie van 0.2.0 ontbreekt', () => {

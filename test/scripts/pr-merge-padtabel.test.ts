@@ -40,7 +40,7 @@ function wereld(gates: unknown): Wereld {
       head: { sha: HEAD, repo: { full_name: REPO } },
     },
     // CHANGED (agent-samenvoegen AC-3 en AC-4, ADR 0093): the script reads the files of the PR and the path table
-    // again; an app file that does not exist (404) counts as empty. The endpoints of the limit check (templateregime
+    // again; an app file that does not exist (404) counts as empty. The endpoints of the boundary check (templateregime
     // AC-14) are gone.
     [`repos/${REPO}/contents/.claude/gates.app.json?ref=${MAIN}`]: new Error('gh: Not Found (HTTP 404)'),
     [`repos/${REPO}/pulls/7/files`]: [{ filename: 'src/web/x.tsx', status: 'modified' }],

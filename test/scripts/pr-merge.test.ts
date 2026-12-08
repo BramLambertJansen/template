@@ -46,7 +46,7 @@ function goed(): Wereld {
     [`repos/${REPO}/pulls/7/files`]: [{ filename: 'src/web/x.tsx', status: 'modified' }],
     [`repos/${REPO}/commits/${HEAD}/check-runs`]: { check_runs: VEREIST.map((n) => check(n, HEAD)) },
     [`repos/${REPO}/commits/${MAIN}/check-runs?filter=all`]: { check_runs: [check('gate:fast', MAIN)] },
-    // CHANGED (agent-samenvoegen AC-4, ADR 0093): the endpoints of the limit check (templateregime AC-14) are gone.
+    // CHANGED (agent-samenvoegen AC-4, ADR 0093): the endpoints of the boundary check (templateregime AC-14) are gone.
   };
 }
 

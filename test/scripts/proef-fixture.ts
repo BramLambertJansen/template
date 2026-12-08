@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 // Shared fixtures for check-app-init.test.ts and proef-kopie.test.ts (not a test itself).
-// A worktree has `bron` (a git repo with the app:init input) and `tmp` (an own TMPDIR for the child processes, so
+// A working directory has `bron` (a git repo with the app:init input) and `tmp` (an own TMPDIR for the child processes, so
 // "the temporary directory no longer exists" can be tested without touching other runs).
 export const ROOT = path.join(import.meta.dirname, '../..');
 export const CHECK = path.join(ROOT, 'scripts/kit/draai-proef.mjs');
@@ -50,8 +50,7 @@ export const APP_INIT_MODULES = [
   'scripts/kit/app-init.mjs',
   'scripts/kit/codeowners.mjs',
   'rails/hooks/lib/padtabel.mjs',
-  // CHANGED (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along
-  // in the copy.
+  // CHANGED (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along in the copy.
   'rails/hooks/lib/bilingual.mjs',
   'src/core/shared/template-version.ts',
 ] as const;
@@ -153,7 +152,7 @@ export function schrijfDriver(werkmap: Werkmap): string {
   return driver;
 }
 
-/** All directories in the TMPDIR of the worktree with this prefix. */
+/** All directories in the TMPDIR of the working directory with this prefix. */
 export function overgebleven(werkmap: Werkmap, prefix: string): string[] {
   return readdirSync(werkmap.tmp).filter((naam) => naam.startsWith(prefix));
 }

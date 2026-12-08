@@ -281,7 +281,7 @@ describe('pnpm-sandbox/AC-7: de basismap is niet aan te maken', () => {
   );
 });
 
-// The cage tests (AC-2, AC-3): a fixture project in a worktree under os.tmpdir(), installed with the real pnpm in the
+// The cage tests (AC-2, AC-3): a fixture project in a working directory under os.tmpdir(), installed with the real pnpm in the
 // strict cage. The lockfile is a valid file for zero dependencies: the first document of the lockfile of the repo (the
 // pnpm pin) plus an empty project document.
 const pakket: unknown = JSON.parse(readFileSync(path.join(REPO, 'package.json'), 'utf8'));
@@ -325,7 +325,7 @@ function kooiFixture(): { werkmap: string; pad: string } {
     `${JSON.stringify({ name: 'fixture', version: '0.0.0', private: true, packageManager: PACKAGE_MANAGER })}\n`,
   );
   writeFileSync(path.join(werkmap, 'pnpm-lock.yaml'), fixtureLock());
-  // In CI the repo is under the home directory and invisible in the cage: the module travels along in the worktree.
+  // In CI the repo is under the home directory and invisible in the cage: the module travels along in the working directory.
   copyFileSync(CLI, path.join(werkmap, 'pnpm-installeer.mjs'));
   return { werkmap, pad: `${bin}:${path.dirname(process.execPath)}:${process.env['PATH'] ?? '/usr/bin:/bin'}` };
 }
@@ -367,7 +367,7 @@ describe('pnpm-sandbox/AC-2 en AC-3: installeren in de strenge kooi', () => {
       });
 
       expect(r.status, `${r.stdout}${r.stderr}`).not.toBe(0);
-      // Not every error counts: it must be the lock outside the worktree that the cage stops.
+      // Not every error counts: it must be the lock outside the working directory that the cage stops.
       expect(`${r.stdout}${r.stderr}`).toMatch(/ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK|Read-only file system|EROFS/);
     },
     LOCK_TIMEOUT + 30_000,

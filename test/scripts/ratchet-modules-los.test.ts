@@ -20,8 +20,7 @@ describe.each([
   'parser-keywords',
   // CHANGED (english-conversion-expand/AC-2): new strict channel bilingual-table
   'bilingual-table',
-  // CHANGED (english-conversion-expand/AC-29): new strict channel old-rids; the spec (Also affects) gives it a line
-  // here.
+  // CHANGED (english-conversion-expand/AC-29): new strict channel old-rids; the spec (Raakt ook) gives it a line here.
   'old-rids',
   // CHANGED (english-conversion-rulebook/AC-7): new strict channel doc-refs; the spec gives it a line here.
   'doc-refs',
