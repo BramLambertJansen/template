@@ -1,8 +1,8 @@
-// Rolhek (framework §8, ADR 0045): beslist per toolgebruik of het mag (allow), de eigenaar moet kiezen (ask) of het
-// verboden is (deny). Puur: alles wat van de schijf of git komt, zit in `ctx`, zodat test/hooks/rolhek.test.ts elke regel
-// met echte payloads kan bewijzen. De stdin/stdout-kant staat in rails/hooks/rolhek.mjs.
-// Een nieuwe weigerregel krijgt een lid in de union en een basisrij in test/hooks/rolhek-aanvalscorpus.ts, zodat elke
-// shellvorm uit het corpus ook tegen die regel draait (spec rolhek-aanvalscorpus).
+// Role gate (framework §8, ADR 0045): decides per tool use whether it is allowed (allow), the owner must choose (ask)
+// or it is forbidden (deny). Pure: everything that comes from disk or git is in `ctx`, so that test/hooks/rolhek.test.ts
+// can prove every rule with real payloads. The stdin/stdout side is in rails/hooks/rolhek.mjs.
+// A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
+// shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
 import { gitSubcommand, globTekstRegex, heredocsBeide, ONZEKERE_TEKST, parseCommands, programName, splitCommand, tmpdirLetterlijk, tmpdirWoord, tokenize, tokensBeide, writeTargets, zetVariabele } from './shell.mjs';
 import { GIT_VORMEN, gitLeesvorm, insideRepo, lezerPaden, pathspecBinnen } from './rolhek-lezers.mjs';
@@ -21,10 +21,11 @@ import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, temp
  *   migraties: string[], schrijfrecht: Record<string, string[]>, mcpLezen: string[], voorReview?: string[] | undefined,
  *   altijdVragen?: string[] | undefined, kritiek?: string[] | undefined, zelfladend?: string[] | undefined, onderhoud?: { repository: string } | undefined,
  *   template?: { repository: string } | undefined }} Config
- * De lijsten komen uit `afgeleid` (rails/hooks/lib/padtabel.mjs, ADR 0079); alleen in de oude vorm kunnen ze ontbreken:
- * `voorReview` ontbreekt → elke gate telt als voorReview (faalt dicht). `altijdVragen` ontbreekt → in onderhoud blijft elk
- * voorReview-pad een gate (faalt dicht). `onderhoud`: de repository waarin de onderhoudsmodus geldt (ADR 0045 punt 8).
- * `template`: de repository van de template, ook in een app (spec template-repo); ontbreekt hij, dan geen leerpuntdoel.
+ * The lists come from `afgeleid` (rails/hooks/lib/padtabel.mjs, ADR 0079); only in the old form can they be missing:
+ * `voorReview` missing → every gate counts as voorReview (fails closed). `altijdVragen` missing → in maintenance every
+ * voorReview path stays a gate (fails closed). `onderhoud`: the repository in which maintenance mode applies (ADR 0045
+ * point 8). `template`: the repository of the template, also in an app (spec template-repo); when it is missing, no
+ * lesson target.
  * @typedef {{ root: string, cwd: string, config: Config, read: (rel: string) => string | null,
  *   committed: (rel: string) => boolean | 'zonder-origin', bestaand?: (rel: string) => boolean | 'zonder-origin',
  *   isDir: (rel: string) => boolean, branch: string,
@@ -34,20 +35,21 @@ import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, temp
  *   onbekendeRol?: boolean, onderhoud?: boolean, files?: (rel: string) => string[],
  *   gevolgd?: (paden: readonly string[]) => Set<string>, werkmappen?: () => string[], netwerkvormen?: readonly string[],
  *   lokaleNetwerkvormen?: readonly string[] | undefined }} Ctx
- * `netwerkvormen`: de patronen uit `sandbox.excludedCommands` (`git push origin HEAD`, `git commit *`) uit de vertrouwde basis
- * (spec cloud-netwerkvorm); ontbreekt hij, dan raakt de regel netwerkvorm niets.
- * `lokaleNetwerkvormen`: dezelfde lijst uit de settings in `CLAUDE_PROJECT_DIR` (spec rolhek-leerpunten/AC-6); alleen voor de
- * meldingstekst bij een weigering, nooit voor de uitslag. Ontbreekt hij, dan geen tekst.
- * `files`: bestanden (getrackt en niet-genegeerd) onder een map, repo-relatief; `''` is de hele repo.
- * `gevolgd`: de doorgegeven paden (zoals getypt, tegen `cwd`) die git volgt als gewoon bestand, ook na `realpath` (spec
- * rolhek-lezen/AC-11); ontbreekt hij of gooit hij, dan telt geen pad. `werkmappen`: de roots uit `git worktree list
- * --porcelain` (AC-15); ontbreekt hij of gooit hij, dan telt alleen `root`. Beide roept het rolhek hooguit één keer per beslissing aan.
- * `onderhoud`: de onderhoudsmodus is actief (vertrouwde configuratie en origin is die repository, ADR 0045 punt 8–9).
- * `onbekendeRol`: een subagent zonder bekende rol; telt als reviewer (alleen lezen).
- * `committed`: staat in de tip van het anker of van origin/main, los van HEAD (leerpunt #927); 'zonder-origin' = beide
- * onleesbaar en het bestand staat op schijf of in HEAD (faalt dicht).
- * `bestaand`: staat in de tip van het anker of van origin/main, los van HEAD (leerpunt #887): alleen dan is een testbestand
- * een bestaande test; 'zonder-origin' = beide onleesbaar. Ontbreekt hij, dan telt elk testbestand op schijf als bestaand.
+ * `netwerkvormen`: the patterns from `sandbox.excludedCommands` (`git push origin HEAD`, `git commit *`) from the trusted
+ * base (spec cloud-netwerkvorm); when it is missing, the network form rule hits nothing.
+ * `lokaleNetwerkvormen`: the same list from the settings in `CLAUDE_PROJECT_DIR` (spec rolhek-leerpunten/AC-6); only for
+ * the message text on a refusal, never for the verdict. When it is missing, no text.
+ * `files`: files (tracked and not ignored) under a directory, repo-relative; `''` is the whole repo.
+ * `gevolgd`: the passed paths (as typed, against `cwd`) that git tracks as a regular file, also after `realpath` (spec
+ * rolhek-lezen/AC-11); when it is missing or throws, no path counts. `werkmappen`: the roots from `git worktree list
+ * --porcelain` (AC-15); when it is missing or throws, only `root` counts. The role gate calls each at most once per
+ * decision.
+ * `onderhoud`: maintenance mode is active (trusted configuration and origin is that repository, ADR 0045 point 8–9).
+ * `onbekendeRol`: a subagent without a known role; counts as reviewer (read only).
+ * `committed`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #927); 'zonder-origin' = both
+ * unreadable and the file is on disk or in HEAD (fails closed).
+ * `bestaand`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #887): only then is a test file an
+ * existing test; 'zonder-origin' = both unreadable. When it is missing, every test file on disk counts as existing.
  * @typedef {{ deny: string[], ask: string[], context: string[], allow?: boolean }} Decision
  * @typedef {{ kind: 'write' | 'delete', after: string | null }} Change
  * @typedef {import('./shell.mjs').Command} Command
@@ -56,10 +58,10 @@ import { afgeleid, globMatch, nederlandseGates, onderhoudVan, samengevoegd, temp
 const SUBAGENT_ROLES = new Set(['architect', 'developer', 'tester', 'reviewer', 'docs']);
 
 /**
- * Leest .claude/gates.json; een ontbrekende of verkeerde sleutel is een fout (de hook faalt dan dicht). `appText` is de tekst van
- * het app-bestand `.claude/gates.app.json` of null (spec app-padtabel); de padtabel wordt dan eerst samengevoegd. Ongeldige JSON
- * of een app-bestand zonder object-`paden` gooit. Engelse sleutels en waarden tellen als de Nederlandse; beide namen van één
- * sleutel gooit (spec english-conversion-expand, deel F).
+ * Reads .claude/gates.json; a missing or wrong key is an error (the hook then fails closed). `appText` is the text of
+ * the app file `.claude/gates.app.json` or null (spec app-padtabel); the path table is then merged first. Invalid JSON
+ * or an app file without an object `paden` throws. English keys and values count as the Dutch ones; both names of one
+ * key throws (spec english-conversion-expand, deel F).
  * @param {string} text
  * @param {string | null} [appText]
  * @returns {Config}
@@ -82,7 +84,7 @@ export function loadConfig(text, appText = null) {
       throw new Error(`.claude/gates.json: ${key} is geen object`);
     return Object.fromEntries(Object.entries(found).map(([name, items]) => [name, Array.isArray(items) ? items.map(String) : []]));
   };
-  // Spec padtabel (ADR 0079): gates, voorReview, altijdVragen en kritiek komen uit de padtabel (of de oude vorm); beide vormen gooit.
+  // Spec padtabel (ADR 0079): gates, voorReview, altijdVragen and kritiek come from the path table (or the old form); both forms throws.
   const lijsten = afgeleid(raw);
   return {
     gates: lijsten.gates,
@@ -101,8 +103,8 @@ export function loadConfig(text, appText = null) {
   };
 }
 
-// De parsers van `onderhoud` en `template` wonen in padtabel.mjs (zonder imports), zodat app:init en check-core ze in een
-// kopie zonder de rest van het rolhek laden; ze blijven hier geëxporteerd (spec template-repo: één parser).
+// The parsers of `onderhoud` and `template` live in padtabel.mjs (without imports), so that app:init and check-core load
+// them in a copy without the rest of the role gate; they stay exported here (spec template-repo: one parser).
 export { onderhoudVan, templateUitGates, templateVan } from './padtabel.mjs';
 
 /**
@@ -116,19 +118,19 @@ export function decide(payload, ctx) {
   const tool = field(payload, 'tool_name');
   const input = objectField(payload, 'tool_input');
   const role = roleOf(field(payload, 'agent_type'));
-  // Een onbekende subagent leest geen statusbesluit uit main.
+  // An unknown subagent reads no status decision from main.
   const namedRole = field(payload, 'agent_type');
   const context = ['', 'developer', 'architect'].includes(namedRole)
     ? ctx
     : { ...ctx, authority: null, onbekendeRol: !SUBAGENT_ROLES.has(namedRole) };
   if (tool.startsWith('mcp__')) {
-    // Spec cloud-netwerkvorm (Ontwerp punt 3): een MCP-bestandsschrijftool slaat lefthook over, ook als hij in mcpLezen staat.
+    // Spec cloud-netwerkvorm (Ontwerp punt 3): an MCP file write tool skips lefthook, also when it is in mcpLezen.
     if (MCP_SCHRIJVEN.test(tool)) gate(decision, role, MCP_SCHRIJVEN_REDEN);
     decideMcp({ tool, role }, context, decision);
   } else if (tool === 'Bash') {
     const command = field(input, 'command');
     decideBash({ command, role, feiten: leesFeiten(command, context) }, context, decision);
-    // Vóór de automatische runner-allow en decidePrMerge: een deny van de netwerkvorm wint (spec cloud-netwerkvorm, punt 2).
+    // Before the automatic runner allow and decidePrMerge: a deny of the network form wins (spec cloud-netwerkvorm, punt 2).
     decideNetwerkvorm(command, ctx, decision);
     if (RUNNER_VLAGGEN.some((vlag) => command.includes(vlag))) decision.deny.push('De agent omzeilt de hostcontrole van de runner nooit; gebruik voor gewijzigd railwerk de CI-runner');
     if (ctx.cwd === ctx.root && automaticRunner(command) && decision.ask.length + decision.deny.length === 0 && runnerIsTrusted(ctx))
@@ -144,14 +146,14 @@ export function decide(payload, ctx) {
   return decision;
 }
 
-// Spec rolhek-leerpunten/AC-9 (#960): de route voor de developer na een weigering van deze git-subcommando's.
+// Spec rolhek-leerpunten/AC-9 (#960): the route for the developer after a refusal of these git subcommands.
 const OVERNAME_SUBS = new Set(['cherry-pick', 'apply', 'format-patch', 'merge']);
 const OVERNAME_ROUTE =
   'overnemen uit een commit kan met git checkout <sha> -- <paden> (expliciete paden), anders doet de hoofdsessie het (spec rolhek-leerpunten/AC-9)';
 
 /**
- * Alleen extra tekst, nooit een andere uitslag: bij een weigering voor de developer van een commando met een git-segment
- * `cherry-pick`, `apply`, `format-patch` of `merge` (ook in een substitutie) komt de route één keer achter de laatste weigering.
+ * Only extra text, never another verdict: on a refusal for the developer of a command with a git segment
+ * `cherry-pick`, `apply`, `format-patch` or `merge` (also in a substitution) the route comes once after the last refusal.
  * @param {{ command: string, role: string }} target @param {Decision} decision
  */
 function overnameRoute({ command, role }, decision) {
@@ -162,7 +164,7 @@ function overnameRoute({ command, role }, decision) {
 }
 
 /**
- * Alleen `true` telt als vertrouwd (fail-closed); een functie wordt pas hier uitgevoerd (de aanroeper memoïseert).
+ * Only `true` counts as trusted (fail-closed); a function is only run here (the caller memoizes).
  * @param {{ runnerTrusted?: boolean | (() => boolean) }} ctx
  */
 function runnerIsTrusted(ctx) {
@@ -171,11 +173,11 @@ function runnerIsTrusted(ctx) {
 }
 
 /**
- * De scripts die de hoofdsessie alleen als precies `pnpm <script> <nr>` draait, met het anker als vertrouwde basis:
- * `pnpm pr:merge` (ADR 0069 punt 4) en `pnpm pr:resolve` (ADR 0098). Per script de exacte vorm en, als vangnet op de tekst
- * zonder `\`, `'` en `"` (zoals bij gh), elke andere manier om het te starten: het scriptwoord overal, en de bestandsnaam naast
- * elk programma dat geen bekend leesprogramma is (`/usr/bin/node …`, `sh -c "…"`, `env node …`). Vals positief (`grep
- * pr:merge package.json`) is bewust geaccepteerd; lezen kan met de leestools.
+ * The scripts the main session runs only as exactly `pnpm <script> <nr>`, with the anchor as trusted base:
+ * `pnpm pr:merge` (ADR 0069 point 4) and `pnpm pr:resolve` (ADR 0098). Per script the exact form and, as a safety net on
+ * the text without `\`, `'` and `"` (as with gh), every other way to start it: the script word anywhere, and the file name
+ * next to every program that is no known read program (`/usr/bin/node …`, `sh -c "…"`, `env node …`). False positive (`grep
+ * pr:merge package.json`) is accepted on purpose; reading is possible with the read tools.
  * @typedef {{ exact: RegExp, script: RegExp, bestand: RegExp, doelen: string[], subagent: string, vorm: string, basis: string,
  *   vertrouwd: 'merge' | 'kit' }} KitScript
  * @type {KitScript[]}
@@ -183,7 +185,7 @@ function runnerIsTrusted(ctx) {
 const KIT_SCRIPTS = [
   kitScript({ naam: 'merge', bron: 'ADR 0069', subagent: 'Mergen via pnpm pr:merge doet alleen de hoofdsessie (ADR 0069)', vorm: 'Het mergescript draait alleen als precies `pnpm pr:merge <nummer>` (ADR 0069)' }),
   kitScript({ naam: 'resolve', bron: 'ADR 0098', subagent: 'Gesprekken sluiten via pnpm pr:resolve doet alleen de hoofdsessie (ADR 0098)', vorm: 'Het sluitscript draait alleen als precies `pnpm pr:resolve <nummer>` (ADR 0098)' }),
-  // ADR 0102: alleen lezen, dus de ankertoets zonder de modus; de bestandsnaam alleen als hele naam (`pr-login` raakt niet).
+  // ADR 0102: read only, so the anchor check without the mode; the file name only as a whole name (`pr-login` does not hit).
   kitScript({ naam: 'log', bron: 'ADR 0102', subagent: 'De CI-log via pnpm pr:log leest alleen de hoofdsessie (ADR 0102)', vorm: 'Het logscript draait alleen als precies `pnpm pr:log <nummer>` (ADR 0102)', vertrouwd: 'kit' }),
 ];
 
@@ -205,15 +207,16 @@ function kitScript({ naam, bron, subagent, vorm, vertrouwd = 'merge' }) {
     vertrouwd,
   };
 }
-// Alleen programma's die niets starten; `rg --pre`, `less` (LESSOPEN) en een git-alias kunnen dat wel.
+// Only programs that start nothing; `rg --pre`, `less` (LESSOPEN) and a git alias can.
 const PR_MERGE_LEZERS = new Set(['cat', 'head', 'tail', 'grep', 'wc', 'ls', 'diff', 'stat']);
-// `ls-files` en `grep` lezen ook alleen (spec rolhek-lezen/AC-8: `git ls-files -- 'docs/**'`); `git grep -O` is voor elke rol dicht (AC-2).
+// `ls-files` and `grep` also only read (spec rolhek-lezen/AC-8: `git ls-files -- 'docs/**'`); `git grep -O` is closed for every role (AC-2).
 const PR_MERGE_GIT = new Set(['log', 'show', 'diff', 'blame', 'ls-files', 'grep']);
 
 /**
- * Een segment dat alleen leest, voor elke rol (spec rolhek-lezen/AC-17): een leesprogramma, `sed` in de vorm uit AC-11, of
- * `git log|show|diff|blame|ls-files|grep` en `git worktree|branch|tag|ls-tree|cat-file|rev-parse` in de vorm uit AC-13 en
- * AC-14 (dezelfde toets als voor de reviewer), zonder `-c`, pad-wrapper of variabele vóór het commando. Het pad telt hier niet.
+ * A segment that only reads, for every role (spec rolhek-lezen/AC-17): a read program, `sed` in the form from AC-11, or
+ * `git log|show|diff|blame|ls-files|grep` and `git worktree|branch|tag|ls-tree|cat-file|rev-parse` in the form from AC-13
+ * and AC-14 (the same check as for the reviewer), without `-c`, path wrapper or variable before the command. The path
+ * does not count here.
  * @param {Command} segment
  */
 function leestAlleen(segment) {
@@ -221,7 +224,7 @@ function leestAlleen(segment) {
   const [woord = '', ...args] = argv;
   if (assignments.length + pathWrappers.length > 0) return false;
   const programma = programName(woord);
-  // Een lezer telt alleen als kaal woord of onder /usr/bin/ of /bin/; `./sed` of `./git` is een ander programma (AC-17).
+  // A reader counts only as a bare word or under /usr/bin/ or /bin/; `./sed` or `./git` is another program (AC-17).
   if (![programma, `/usr/bin/${programma}`, `/bin/${programma}`].includes(woord)) return false;
   if (programma === 'sed') return lezerPaden('sed', alsWoorden(args, segment)) !== null;
   if (programma !== 'git') return PR_MERGE_LEZERS.has(programma);
@@ -230,12 +233,12 @@ function leestAlleen(segment) {
   return PR_MERGE_GIT.has(subcommand) || (GIT_VORMEN.has(subcommand) && gitLeesvorm(subcommand, alsWoorden(rest, segment)));
 }
 
-// AC-17: git-subcommando's die de naam van een kitscript alleen als pad, patroon of berichttekst krijgen.
+// AC-17: git subcommands that get the name of a kit script only as a path, pattern or message text.
 const GIT_TEKST = new Set(['add', 'commit', 'rm', 'mv', 'restore', 'switch', 'branch', 'tag']);
 
 /**
- * Een uitvoerredirect (elk doel in `Command.redirects` behalve precies `/dev/null`) of een optie die een bestand schrijft
- * (`--output`, ook als afkorting, zoals `gitWriteOptions`); een kopie van een descriptor (`2>&1`) telt niet (AC-17).
+ * An output redirect (every target in `Command.redirects` except exactly `/dev/null`) or an option that writes a file
+ * (`--output`, also as abbreviation, like `gitWriteOptions`); a copy of a descriptor (`2>&1`) does not count (AC-17).
  * @param {Command} segment
  */
 function uitvoerRedirect({ words, redirects }) {
@@ -243,8 +246,8 @@ function uitvoerRedirect({ words, redirects }) {
 }
 
 /**
- * Het segment start niets (AC-17): geen uitvoerredirect, en een lezer uit `leestAlleen` of `git add|commit|rm|mv|restore|
- * switch|branch|tag` zonder `-c`, pad-wrapper of variabele vóór het commando.
+ * The segment starts nothing (AC-17): no output redirect, and a reader from `leestAlleen` or `git add|commit|rm|mv|restore|
+ * switch|branch|tag` without `-c`, path wrapper or variable before the command.
  * @param {Command} segment
  */
 function startNiets(segment) {
@@ -257,41 +260,42 @@ function startNiets(segment) {
   return config.length === 0 && GIT_TEKST.has(subcommand);
 }
 
-// AC-17: met een substitutie of een heredoc (`<<`) telt elke vermelding van de naam (de regel van voor AC-17). `eval`, `source`
-// en elk ander programma buiten `startNiets` vallen onder de regel voor het hele commando.
+// AC-17: with a substitution or a heredoc (`<<`) every mention of the name counts (the rule from before AC-17). `eval`,
+// `source` and every other program outside `startNiets` fall under the rule for the whole command.
 const KIT_ONZEKER = /\$\(|`|<\(|>\(|<</;
 
-// Een groep of compound: de operator na `)`, `}` of `done` (`|`, `&`, een redirect) hangt niet aan een segment, dus dan telt
-// elke vermelding van de naam, zoals vóór AC-17.
+// A group or compound: the operator after `)`, `}` or `done` (`|`, `&`, a redirect) does not hang on a segment, so then
+// every mention of the name counts, as before AC-17.
 const COMPOUND_BEGIN = new Set(['{', '}', 'do', 'done', 'fi', 'esac', 'then', 'else']);
 
-/** Heeft het commando een groep (`(`, `)`) of een compound (`{ …; }`, `for`/`if`/`case`)? @param {string} command @param {readonly Command[]} segmenten */
+/** Does the command have a group (`(`, `)`) or a compound (`{ …; }`, `for`/`if`/`case`)? @param {string} command @param {readonly Command[]} segmenten */
 function heeftGroep(command, segmenten) {
   if (tokensBeide(command).some(({ kind, value }) => kind === 'op' && (value === '(' || value === ')'))) return true;
   return segmenten.some(({ words }) => COMPOUND_BEGIN.has(words[0] ?? ''));
 }
 
 /**
- * Een glob-woord (`pr-mer*.mjs`, `scripts/kit/pr-*`) dat een van de `doelen` (het script of zijn scriptwoord) kan raken.
+ * A glob word (`pr-mer*.mjs`, `scripts/kit/pr-*`) that can hit one of the `doelen` (the script or its script word).
  * @param {string} woord @param {readonly string[]} doelen
  */
 function globRaakt(woord, doelen) {
-  // Een glob met `/` aan het einde (`.claude/worktrees/*/`) breidt alleen uit tot mappen: nooit het script of zijn scriptwoord.
+  // A glob with `/` at the end (`.claude/worktrees/*/`) expands only to directories: never the script or its script word.
   if (!/[*?[]/.test(woord) || woord.endsWith('/')) return false;
   try {
     return doelen.some((doel) => path.matchesGlob(doel, woord) || path.matchesGlob(path.basename(doel), path.basename(woord)));
   } catch {
-    // `path.matchesGlob` gooit op sommige patronen (`\ [[:alpha:]]h`); geen interne fout, maar dicht.
+    // `path.matchesGlob` throws on some patterns (`\ [[:alpha:]]h`); no internal error, but closed.
     return true;
   }
 }
 
 /**
- * Start het commando het script op een andere manier dan de exacte vorm (spec rolhek-lezen/AC-17)? AC-17 toetst het hele
- * commando: een vermelding van de naam (scriptwoord, bestandsnaam of een glob die er een raakt, ook in een redirectdoel) telt
- * niet alleen als élk segment `startNiets` is, er geen groep of compound is, er geen substitutie of heredoc in staat en geen
- * segment met de naam een geëxpandeerd woord heeft. Zo kan geen ander segment shelltoestand zetten (`exec >f`, `hash -p`,
- * `PATH=…`, `alias`) die een lezer verandert. Een segment zonder programma, met alleen toewijzingen, is geen `startNiets`.
+ * Does the command start the script in another way than the exact form (spec rolhek-lezen/AC-17)? AC-17 checks the
+ * whole command: a mention of the name (script word, file name or a glob that hits one, also in a redirect target)
+ * does not count only when every segment is `startNiets`, there is no group or compound, there is no substitution or
+ * heredoc in it and no segment with the name has an expanded word. So no other segment can set shell state (`exec >f`,
+ * `hash -p`, `PATH=…`, `alias`) that changes a reader. A segment without a program, with only assignments, is no
+ * `startNiets`.
  * @param {string} command @param {KitScript} script
  */
 function startKitScript(command, script) {
@@ -305,9 +309,9 @@ function startKitScript(command, script) {
 }
 
 /**
- * `pnpm pr:merge <nr>` (ADR 0069 punt 4, spec agent-samenvoegen AC-9) en `pnpm pr:resolve <nr>` (ADR 0098, spec
- * botgesprekken-sluiten AC-7 en AC-8): alleen de hoofdsessie, alleen precies die vorm, en zonder prompt alleen als modus en
- * `MERGE_FILES` uit het anker kloppen; anders een weigering met de reden.
+ * `pnpm pr:merge <nr>` (ADR 0069 point 4, spec agent-samenvoegen AC-9) and `pnpm pr:resolve <nr>` (ADR 0098, spec
+ * botgesprekken-sluiten AC-7 and AC-8): only the main session, only exactly that form, and without a prompt only when
+ * the mode and `MERGE_FILES` from the anchor match; otherwise a refusal with the reason.
  * @param {{ command: string, role: string }} bash @param {Ctx} ctx @param {Decision} decision
  */
 function decidePrMerge({ command, role }, ctx, decision) {
@@ -332,15 +336,16 @@ function decideKitScript({ command, role }, { ctx, script }, decision) {
   }
 }
 
-// Spec rolhek-weigerroute (Ontwerp punt 3): alleen de tekst groeit, de regel van rolhek-lezen/AC-17 blijft.
+// Spec rolhek-weigerroute (Ontwerp punt 3): only the text grows, the rule of rolhek-lezen/AC-17 stays.
 const KIT_ROUTE = 'Noemt het commando de bestandsnaam als pad (een test, lint of formattering), dan telt dat als starten (spec ' +
   'rolhek-lezen/AC-17). Route: test of lint de map (pnpm exec vitest run test/scripts, pnpm exec eslint scripts/kit), of ' +
   'lees met de Read-, Grep- of Glob-tool (spec rolhek-weigerroute/AC-3)';
 const TEST_LINT_PROGRAMMAS = new Set(['vitest', 'eslint', 'prettier', 'tsc']);
 
 /**
- * Noemt het commando het script alleen als bestandsnaam (ook via een glob) en niet als scriptwoord, met een test-, lint- of
- * formatteertool als programma (kaal of na `pnpm exec`)? Dan krijgt de weigering de maproute (spec rolhek-weigerroute/AC-3).
+ * Does the command name the script only as a file name (also through a glob) and not as script word, with a test, lint
+ * or format tool as program (bare or after `pnpm exec`)? Then the refusal gets the directory route (spec
+ * rolhek-weigerroute/AC-3).
  * @param {string} command @param {KitScript} script
  */
 function alsBestandsnaam(command, script) {
@@ -355,13 +360,13 @@ function alsBestandsnaam(command, script) {
   });
 }
 
-// Leerpunt #888: alleen een uitleg bij de weigering, geen uitzondering.
+// Lesson #888: only an explanation with the refusal, no exception.
 const ANKER_ACHTER = 'Hier wijkt alleen het anker af: het anker loopt achter op origin/main, want main kreeg na de ' +
   'sessiestart een merge die scripts of rails wijzigt. Een nieuwe sessie, /clear of /compact zet het anker opnieuw; ' +
   'anders doet de eigenaar het zelf';
 
 /**
- * Alleen `true` telt.
+ * Only `true` counts.
  * @param {{ ankerVerouderd?: boolean | ((modus: 'merge' | 'kit') => boolean) }} ctx @param {'merge' | 'kit'} modus
  */
 function ankerLooptAchter(ctx, modus) {
@@ -375,15 +380,15 @@ function mergeIsTrusted(ctx) {
   return value === true;
 }
 
-/** Alleen `true` telt (fail-closed), zoals `mergeIsTrusted` (ADR 0102). @param {{ kitTrusted?: boolean | (() => boolean) }} ctx */
+/** Only `true` counts (fail-closed), like `mergeIsTrusted` (ADR 0102). @param {{ kitTrusted?: boolean | (() => boolean) }} ctx */
 function kitIsTrusted(ctx) {
   const value = typeof ctx.kitTrusted === 'function' ? ctx.kitTrusted() : ctx.kitTrusted;
   return value === true;
 }
 
 /**
- * Hoofdsessie zonder agent_type; een onbekende subagent krijgt de strengste rol, de reviewer (R-ROLE-02): alleen lezen.
- * Schrijfwerk gaat via een benoemde rol uit .claude/agents.
+ * Main session without agent_type; an unknown subagent gets the strictest role, the reviewer (R-ROLE-02): read only.
+ * Write work goes through a named role from .claude/agents.
  * @param {string} agentType
  */
 export function roleOf(agentType) {
@@ -412,7 +417,7 @@ function objectField(value, key) {
 }
 
 /**
- * Een gate die de eigenaar mag doorlaten: voor de hoofdsessie `ask`, voor een subagent `deny`.
+ * A gate the owner may let through: `ask` for the main session, `deny` for a subagent.
  * @param {Decision} decision
  * @param {string} role
  * @param {string} reason
@@ -423,8 +428,8 @@ function gate(decision, role, reason) {
 }
 
 /**
- * MCP-tools (WS-06): alleen exacte namen uit mcpLezen mogen door; anders vraagt de hoofdsessie de eigenaar en weigert een
- * subagent (ook een onbekende), want een connector kan buiten de repo schrijven (framework §10).
+ * MCP tools (WS-06): only exact names from mcpLezen may pass; otherwise the main session asks the owner and a subagent
+ * (also an unknown one) is refused, because a connector can write outside the repo (framework §10).
  * @param {{ tool: string, role: string }} call
  * @param {Ctx} ctx
  * @param {Decision} decision
@@ -434,7 +439,7 @@ function decideMcp({ tool, role }, ctx, decision) {
   gate(decision, role, `${tool} staat niet in mcpLezen (.claude/gates.json): MCP alleen read-only (AGENTS.md)`);
 }
 
-// ---------- bestanden ----------
+// ---------- files ----------
 
 /**
  * @param {{ tool: string, input: unknown, role: string }} call
@@ -455,7 +460,7 @@ function decideEdit({ tool, input, role }, ctx, decision) {
   decideFile({ rel, change: { kind: 'write', after }, role }, ctx, decision);
 }
 
-/** Een weggewerkte parentcomponent kan via een symlink naar een ander fysiek bestand wijzen.
+/** A removed parent component can point to another physical file through a symlink.
  * @param {Ctx} ctx @param {string} file */
 function scopedContext(ctx, file) {
   const parent = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
@@ -463,7 +468,7 @@ function scopedContext(ctx, file) {
 }
 
 /**
- * De inhoud na Edit/MultiEdit/Write; null als hij niet te bepalen is.
+ * The content after Edit/MultiEdit/Write; null when it cannot be determined.
  * @param {string} tool
  * @param {unknown} input
  * @param {string | null} before
@@ -483,7 +488,7 @@ export function simulate(tool, input, before) {
 }
 
 /**
- * Pad relatief aan de repo (posix), of null als het erbuiten ligt.
+ * Path relative to the repo (posix), or null when it is outside it.
  * @param {Ctx} ctx
  * @param {string} file
  */
@@ -511,16 +516,16 @@ function decideFile({ rel, change, role }, ctx, decision) {
     decision.deny.push(`${rel} is een gecommitte migratie: wijzig hem nooit, maak een nieuwe (AGENTS.md)${hint}`);
     return;
   }
-  // A4 en de overgang vergelijken met main (de vertrouwde basis); alleen zonder authority is de werkmap de terugval. Alleen
-  // een ADR of spec heeft een basis nodig: een ander pad (ook een geheim) wordt niet gelezen.
+  // A4 and the transition compare with main (the trusted base); only without authority is the worktree the fallback.
+  // Only an ADR or spec needs a base: another path (also a secret) is not read.
   const docPad = documentKind(rel) !== null || inSpecMap(rel);
   const basis = !docPad ? null : ctx.authority == null ? ctx.read(rel) : ctx.authority.trusted(rel);
   const overgang = change.after === null || documentKind(rel) === null ? null : beslisOvergang(rel, basis, change.after);
   const beslisrol = ['hoofdsessie', 'architect'].includes(role);
-  // A4 (ADR 0046 punt 2): alleen architect en hoofdsessie herschrijven een geaccepteerd ADR of verwijderen een ADR met een
-  // eigenaarstatus. De herzieningsregel en (in een app) de besluit-PR toetst geen check: de goedkeuring van de eigenaar
-  // op de PR is het besluit (ADR 0046 punt 2, R-CI-05).
-  // Een gearchiveerd ADR wijzigt en verdwijnt voor geen enkele rol, ook niet in een besluit-PR (framework §10).
+  // A4 (ADR 0046 point 2): only the architect and the main session rewrite an accepted ADR or delete an ADR with an
+  // owner status. No check tests the revision rule and (in an app) the decision PR: the owner's approval on the PR is the
+  // decision (ADR 0046 point 2, R-CI-05).
+  // An archived ADR changes and disappears for no role, also not in a decision PR (framework §10).
   const a4Toegestaan = beslisrol && !isArchief(rel) &&
     (isHerschrijving(rel, basis, change.after) || adrMetEigenaarstatusWeg(rel, basis, change));
   const archiefWeg = isArchief(rel) && change.kind === 'delete';
@@ -528,21 +533,21 @@ function decideFile({ rel, change, role }, ctx, decision) {
     decision.deny.push(`${rel}: ${A4_MELDING}`);
     return;
   }
-  // ADR 0104: gebouwd volgt uit de AC-dekking op main; een gebouwd-regel die niet letterlijk in de basis staat, weigert het
-  // rolhek elke rol, vóór elk besluit en vóór "status uit main" (gebouwd-zonder-nummer/AC-20).
+  // ADR 0104: built follows from the AC coverage on main; a built line that is not literally in the base is refused by
+  // the role gate for every role, before every decision and before "status uit main" (gebouwd-zonder-nummer/AC-20).
   if (nieuweGebouwdRegel(rel, change, basis)) {
     decision.deny.push(`${rel}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)`);
     return;
   }
-  // ADR 0046 punt 6: architect en hoofdsessie schrijven de eigenaarstatus in het voorstel; de merge van de eigenaar beslist.
+  // ADR 0046 point 6: the architect and the main session write the owner status in the proposal; the owner's merge decides.
   const eigenaarstatus = beslisrol && (a4Toegestaan || ['besluit', 'vrij'].includes(overgang?.uitslag ?? ''));
   if (!eigenaarstatus && statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decision)) return;
   if (role === 'developer' && developerSpec(rel, change, basis)) {
     decision.deny.push(`${rel}: de developer schrijft geen spec; dat doet de architect (R-WORK-07, ADR 0068 punt 4)`);
     return;
   }
-  // Leerpunt #887: bestaand is wat op de tip van origin/main of het anker staat; een nieuw testbestand op de branch niet.
-  // 'zonder-origin' (beide onleesbaar) en een ctx zonder `bestaand` tellen als bestaand: faalt dicht.
+  // Lesson #887: existing is what is on the tip of origin/main or the anchor; a new test file on the branch is not.
+  // 'zonder-origin' (both unreadable) and a ctx without `bestaand` count as existing: fails closed.
   if (matches(config.testpaden) && ctx.read(rel) !== null && (ctx.bestaand?.(rel) ?? true) !== false) {
     existingTest({ rel, change, role }, ctx, decision);
   }
@@ -550,7 +555,7 @@ function decideFile({ rel, change, role }, ctx, decision) {
 }
 
 /**
- * Een statusregel die met `status: gebouwd` begint en niet letterlijk zo in de basis staat, ook in een nieuw bestand (ADR 0104).
+ * A status line that starts with `status: gebouwd` and is not literally so in the base, also in a new file (ADR 0104).
  * @param {string} rel @param {Change} change @param {string | null} basis
  */
 function nieuweGebouwdRegel(rel, change, basis) {
@@ -559,15 +564,15 @@ function nieuweGebouwdRegel(rel, change, basis) {
   return regel !== null && regel !== gebouwdRegel(basis ?? '');
 }
 
-/** De specmap van de app of van de template (ADR 0089 punt 1): beide krijgen dezelfde behandeling. @param {string} rel */
+/** The spec directory of the app or of the template (ADR 0089 point 1): both get the same treatment. @param {string} rel */
 function inSpecMap(rel) {
   return rel.startsWith('docs/specs/') || rel.startsWith('docs/template/specs/');
 }
 
 /**
- * ADR 0068 punt 4: de developer maakt, wijzigt, verwijdert of hernoemt geen spec; alleen terugzetten naar de tekst van de
- * basis mag. Een status terug naar `voorstel` blijft bij architect en hoofdsessie (R-WORK-08).
- * @param {string} rel @param {Change} change @param {string | null} basis @returns {boolean} true als het geweigerd wordt
+ * ADR 0068 point 4: the developer creates, changes, deletes or renames no spec; only restoring the text of the base is
+ * allowed. A status back to `voorstel` stays with the architect and the main session (R-WORK-08).
+ * @param {string} rel @param {Change} change @param {string | null} basis @returns {boolean} true when it is refused
  */
 function developerSpec(rel, change, basis) {
   if (!inSpecMap(rel)) return false;
@@ -575,7 +580,7 @@ function developerSpec(rel, change, basis) {
 }
 
 /**
- * Een ADR dat met een eigenaarstatus (niet `voorgesteld`) in de basis staat, wordt verwijderd.
+ * An ADR that is in the base with an owner status (not `voorgesteld`) is deleted.
  * @param {string} rel @param {string | null} basis @param {Change} change
  */
 function adrMetEigenaarstatusWeg(rel, basis, change) {
@@ -585,11 +590,12 @@ function adrMetEigenaarstatusWeg(rel, basis, change) {
 }
 
 /**
- * Voor een rol die geen eigenaarstatus schrijft: alleen wat main al heeft, en `goedgekeurd` nooit zelf (ADR 0046 punt 6, ADR 0063).
- * Een spec-overgang die `beslisOvergang` weigert, mag voor geen enkele rol; de melding noemt de overgang (spec rolhek-lezen/AC-19).
+ * For a role that writes no owner status: only what main already has, and `goedgekeurd` never itself (ADR 0046 point 6,
+ * ADR 0063). A spec transition that `beslisOvergang` refuses is allowed for no role; the message names the transition
+ * (spec rolhek-lezen/AC-19).
  * @param {{ rel: string, change: Change, role: string, overgang: { uitslag: string } | null, basis: string | null }} target
  * @param {Ctx} ctx @param {Decision} decision
- * @returns {boolean} true als de beslissing vaststaat
+ * @returns {boolean} true when the decision is settled
  */
 function statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decision) {
   if (recordedStatus({ rel, change, role }, ctx, decision)) return true;
@@ -612,7 +618,7 @@ function statusZonderBesluit({ rel, change, role, overgang, basis }, ctx, decisi
 }
 
 /**
- * De melding bij een geweigerde spec-overgang (AC-19), of null voor een ADR of een onleesbare kop.
+ * The message on a refused spec transition (AC-19), or null for an ADR or an unreadable header.
  * @param {string} rel @param {string | null} basis @param {{ status: string } | null} nieuw
  */
 function geweigerdeSpecOvergang(rel, basis, nieuw) {
@@ -622,7 +628,7 @@ function geweigerdeSpecOvergang(rel, basis, nieuw) {
 }
 
 /**
- * Een statuswijziging mag alleen de statusregel terugzetten naar wat main al heeft.
+ * A status change may only restore the status line to what main already has.
  * @param {{ rel: string, change: Change, role: string }} target
  * @param {Ctx} ctx
  * @param {Decision} decision
@@ -662,14 +668,14 @@ function approvedIn(rel, text) {
 }
 
 
-// Testbestanden in testpaden; de rest daar is een hulpbestand (harness, fixture, setup, e2e/support).
+// Test files in testpaden; the rest there is a helper file (harness, fixture, setup, e2e/support).
 const TEST_FILES = ['**/*.test.*', '**/*.spec.*', 'db/tests/**'];
-// Fixtures bewijzen dat een check faalt en de setup draait vóór elke test: wijzigen is een gate (WS-02), ook voor een
-// bestand daaronder dat als testbestand heet.
+// Fixtures prove that a check fails and the setup runs before every test: changing them is a gate (WS-02), also for a
+// file under them that is named like a test file.
 const LOCKED_HELPERS = ['test/rails/fixtures/**', 'test/setup/**'];
 
-// Spec rolhek-herstel/AC-3 (leerpunt #688): het rolhek leest het testakkoord in een gemergede spec niet; een subagent
-// krijgt de route via de hoofdsessie, die de vraag aan de eigenaar krijgt.
+// Spec rolhek-herstel/AC-3 (lesson #688): the role gate does not read the test approval in a merged spec; a subagent
+// gets the route through the main session, which gets the question to the owner.
 const TESTAKKOORD =
   '; noemt een gemergede spec het akkoord (Raakt ook), dan doet de hoofdsessie deze wijziging: zij krijgt de vraag aan de eigenaar (spec rolhek-herstel/AC-3)';
 
@@ -682,19 +688,19 @@ function testakkoord(reden, role) {
 }
 
 /**
- * Bestaande test of hulpbestand: verwijderen, skippen of gevallen weghalen vraagt akkoord van de eigenaar, net als een
- * fixture of setup wijzigen; een andere wijziging meldt het rolhek.
+ * Existing test or helper file: deleting, skipping or removing cases asks the owner's approval, just like changing a
+ * fixture or setup; the role gate reports any other change.
  * @param {{ rel: string, change: Change, role: string }} target
  * @param {Ctx} ctx
  * @param {Decision} decision
  */
 function existingTest({ rel, change, role }, ctx, decision) {
-  // Spec rolhek-leerpunten/AC-10 (#960): bij 'zonder-origin' telt elk testbestand als bestaand; de tekst zegt waarom.
+  // Spec rolhek-leerpunten/AC-10 (#960): with 'zonder-origin' every test file counts as existing; the text says why.
   const fetch = ctx.bestaand?.(rel) === 'zonder-origin' ? ZONDER_ORIGIN_TEST : '';
   const before = ctx.read(rel) ?? '';
   const risk = change.after === null ? null : testChangeRisk(before, change.after, rel);
   const helper = !TEST_FILES.some((glob) => globMatch(glob, rel));
-  // Vóór de indeling als testbestand: ook een fixture die `*.test.*` heet, blijft vergrendeld (WS-02 follow-up).
+  // Before the classification as test file: a fixture named `*.test.*` also stays locked (WS-02 follow-up).
   if (LOCKED_HELPERS.some((glob) => globMatch(glob, rel))) {
     gate(decision, role, `${rel} is een fixture of setup: wijzigen of verwijderen alleen met akkoord van de eigenaar (WS-02)`);
   } else if (change.kind === 'delete') {
@@ -731,13 +737,13 @@ function decideByRole({ rel, change, role }, ctx, decision) {
       gate(decision, role, `${rel}: ${keys.join(', ')} is een gate; wijzigen vraagt akkoord van de eigenaar`);
     return;
   }
-  // Tests (toevoegen is vrij) en specs (de agent schrijft ze; goedgekeurd bewaakt de check) zijn geen gate voor schrijven.
+  // Tests (adding is free) and specs (the agent writes them; the check guards goedgekeurd) are no gate for writing.
   const free = config.testpaden.some((glob) => globMatch(glob, rel)) || inSpecMap(rel);
   if (free || !config.gates.some((glob) => globMatch(glob, rel))) return;
-  // ADR 0046 punt 28: buiten voorReview geen prompt, wel een melding; de eigenaar reviewt het in de PR.
+  // ADR 0046 point 28: outside voorReview no prompt, but a message; the owner reviews it in the PR.
   const voorReview = config.voorReview ?? config.gates;
   const melding = ctx.onbekendeRol !== true && (!voorReview.some((glob) => globMatch(glob, rel)) || inOnderhoud(rel, ctx));
-  // Spec template-repo AC-4: exact gelijk aan `template.repository`; ontbrekend telt als ongelijk.
+  // Spec template-repo AC-4: exactly equal to `template.repository`; missing counts as unequal.
   const template = config.template?.repository;
   if (melding && isCoreUiSource(rel) && template !== undefined && ctx.authority?.repository === template)
     decision.context.push(`${rel}: functionele UI (ADR 0056): geen voorafgaand besluit; toepasselijke mini-spec en scope worden in CI en door de eigenaar beoordeeld; beperkte fixes vragen geen nieuwe mini-spec (ADR 0058)`);
@@ -749,7 +755,7 @@ function decideByRole({ rel, change, role }, ctx, decision) {
 }
 
 /**
- * In onderhoud (ADR 0045 punt 9) is een voorReview-pad een melding, behalve `altijdVragen`; ontbreekt die lijst, dan geen melding.
+ * In maintenance (ADR 0045 point 9) a voorReview path is a message, except `altijdVragen`; when that list is missing, no message.
  * @param {string} rel @param {Ctx} ctx
  */
 function inOnderhoud(rel, ctx) {
@@ -758,7 +764,7 @@ function inOnderhoud(rel, ctx) {
 }
 
 /**
- * Of een van de bewaakte sleutels verandert; onleesbaar of onbekend telt als verandering.
+ * Whether one of the guarded keys changes; unreadable or unknown counts as a change.
  * @param {readonly string[]} keys
  * @param {string | null} before
  * @param {string | null} after
@@ -785,8 +791,8 @@ export { globMatch } from './padtabel.mjs';
 // ---------- Bash ----------
 
 /**
- * Remote-URL, refs en objecten zijn de vertrouwensbasis van anker en onderhoudsmodus (ADR 0045): nooit schrijven in een `.git`-map,
- * met Edit/Write of met Bash. @param {string} file
+ * Remote URL, refs and objects are the trust base of the anchor and maintenance mode (ADR 0045): never write in a
+ * `.git` directory, with Edit/Write or with Bash. @param {string} file
  */
 function inGitMap(file) {
   return /(?:^|[\\/])\.git(?:[\\/]|$)/i.test(file);
@@ -799,10 +805,10 @@ function gitMapMelding(file) {
 
 
 /**
- * @param {{ command: string, role: string, feiten: LeesFeiten, tmpdirVrij?: boolean, onzeker?: boolean }} call `tmpdirVrij`: van het buitenste
- *   commando (`tmpdirLetterlijk`), zodat een substitutie een toewijzing erbuiten niet mist. `onzeker`: een substitutie; haar
- *   grenzen zijn niet zeker gelezen, dus geen neutralisatie van aangehaalde tekens (`parseCommands`, R2-B1). `feiten`: van het
- *   buitenste commando (`leesFeiten`), zodat `ctx.gevolgd` en `ctx.werkmappen` hooguit één keer draaien.
+ * @param {{ command: string, role: string, feiten: LeesFeiten, tmpdirVrij?: boolean, onzeker?: boolean }} call `tmpdirVrij`: of the outer
+ *   command (`tmpdirLetterlijk`), so that a substitution does not miss an assignment outside it. `onzeker`: a
+ *   substitution; its boundaries are not read for sure, so no neutralization of quoted characters (`parseCommands`,
+ *   R2-B1). `feiten`: of the outer command (`leesFeiten`), so that `ctx.gevolgd` and `ctx.werkmappen` run at most once.
  * @param {Ctx} ctx
  * @param {Decision} decision
  */
@@ -810,10 +816,10 @@ function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(comma
   decision.deny.push(...rawForbidden(command, { role, onzeker, plek: { cwd: ctx.cwd, root: ctx.root, feiten } }));
   decision.deny.push(...staleBranchStart(command));
   decision.deny.push(...reviewerOperatoren(command, role));
-  // De inhoud van `$(…)` en backticks is zelf een commando; zo vallen ook geneste substituties onder dezelfde regels.
+  // The content of `$(…)` and backticks is itself a command; so nested substitutions also fall under the same rules.
   for (const inner of substitutions(command)) decideBash({ command: inner, role, feiten, tmpdirVrij, onzeker: true }, ctx, decision);
   const setsGhEnv = zetGhOmgeving(parseCommands(command));
-  // `cd .git && …` in hetzelfde commando: de zelfladende toets (spec rolhek-vooraf AC-3) leest de woorden daarna vanuit die map.
+  // `cd .git && …` in the same command: the self-loading check (spec rolhek-vooraf AC-3) reads the words after it from that directory.
   const mappen = mapStand(command, ctx.cwd);
   for (const { parsed, variabel } of vangnetSegmenten(command, { tmpdirVrij, onzeker })) {
     const { assignments, argv, pathWrappers } = splitCommand(parsed.words);
@@ -835,34 +841,34 @@ function decideBash({ command, role, feiten, tmpdirVrij = tmpdirLetterlijk(comma
   }
 }
 
-// Spec rolhek-weigerroute (Ontwerp punt 1): de route bij de weigering van een kale glob; de regel blijft (rolhek-vooraf AC-2).
+// Spec rolhek-weigerroute (Ontwerp punt 1): the route on the refusal of a bare glob; the rule stays (rolhek-vooraf AC-2).
 const GLOB_ROUTE = "Route: zet een patroon dat tekst is tussen enkele aanhalingstekens ('dir/*'), beperk het met een extensie " +
   "(dir/*.ts), of gebruik de Glob- of Grep-tool; zonder die tools: git ls-files '<glob>'";
 
 /**
- * De vangnetten vooraf, per segment (spec rolhek-vooraf AC-2): een commandowoord dat niet letterlijk is, een woord dat
- * naar gh kan wijzen, een variabel woord naast een gh-subcommando of bij een programma buiten `EXPANSION_SAFE`, en `env -S`.
- * `variabel`: de geëxpandeerde woorden die voor deze vangnetten tellen (`vangnetSegmenten`).
+ * The up-front safety nets, per segment (spec rolhek-vooraf AC-2): a command word that is not literal, a word that can
+ * point to gh, a variable word next to a gh subcommand or with a program outside `EXPANSION_SAFE`, and `env -S`.
+ * `variabel`: the expanded words that count for these safety nets (`vangnetSegmenten`).
  * @param {{ parsed: Command, argv: readonly string[], variabel: readonly string[] }} segment
  * @param {string} role
  * @param {Decision} decision
  */
 function vangnetten({ parsed, argv, variabel }, role, decision) {
   const patterns = parsed.patterns ?? parsed.words;
-  // `$G pr merge`, `${x}h …`, `$(echo gh) …`: welk programma draait, is pas bij het uitvoeren bekend.
+  // `$G pr merge`, `${x}h …`, `$(echo gh) …`: which program runs is only known at run time.
   const hidden = hiddenCommandWord(parsed.words, patterns);
-  // Ook per stuk tussen spaties: een woord waarvan de lezer de quotes niet zeker kent (`$'\''`, review B1), kan in bash
-  // meerdere woorden zijn (`$'\'' g*` is `'` en `g*`).
+  // Also per piece between spaces: a word whose quotes the reader does not know for sure (`$'\''`, review B1) can be
+  // several words in bash (`$'\'' g*` is `'` and `g*`).
   const ghGlob = parsed.words.find((word, index) => {
     const pattern = patterns[index] ?? word;
     return [pattern, ...pattern.split(/\s+/)].some((stuk) => globForGh(stuk, parsed.ruim) || SHELL_EXPANSION.test(stuk));
   });
-  // `${G}h pr merge` achter een onbekend omhulsel: een variabel woord na het commandowoord bij een gh-subcommando, in
-  // hetzelfde segment.
+  // `${G}h pr merge` behind an unknown wrapper: a variable word after the command word with a gh subcommand, in the
+  // same segment.
   const expandedArg = argv.slice(1).some((word) => variabel.includes(word));
   if (expandedArg && GH_SUBCOMMAND.test(parsed.words.join(' ')))
     decision.deny.push('een variabel woord naast een gh-subcommando (pr, api, run …) is verboden, voor elke rol');
-  // Allowlist: met een geëxpandeerd argument mag alleen een programma dat zelf geen commando of netwerkopdracht start.
+  // Allowlist: with an expanded argument only a program that itself starts no command or network call is allowed.
   if (expandedArg && !EXPANSION_SAFE.has(programName(argv[0] ?? ''))) {
     const melding = `\`${argv[0] ?? ''}\` met een geëxpandeerd argument ($, backtick): het rolhek ziet niet wat er draait`;
     if (role === 'hoofdsessie') decision.ask.push(melding);
@@ -876,11 +882,11 @@ function vangnetten({ parsed, argv, variabel }, role, decision) {
 }
 
 /**
- * De segmenten van een commando, met per segment de geëxpandeerde woorden die voor de vangnetten tellen (spec rolhek-vooraf AC-2). Niet mee
- * tellen: een woord dat met `$TMPDIR/` begint als `tmpdirVrij` (d), en in de romp van een veilige `for`-lus (e) een woord dat
- * alleen de lusvariabele noemt; daar valt ook `do` vooraan weg, zodat elke toets het echte programma ziet. `parsed.expanded`
- * blijft volledig voor de andere regels.
- * @param {string} command @param {{ tmpdirVrij: boolean, onzeker: boolean }} opties `onzeker`: zie `decideBash`
+ * The segments of a command, with per segment the expanded words that count for the safety nets (spec rolhek-vooraf
+ * AC-2). Not counted: a word that starts with `$TMPDIR/` when `tmpdirVrij` (d), and in the body of a safe `for` loop (e)
+ * a word that only names the loop variable; there `do` at the front drops out too, so that every check sees the real
+ * program. `parsed.expanded` stays complete for the other rules.
+ * @param {string} command @param {{ tmpdirVrij: boolean, onzeker: boolean }} opties `onzeker`: see `decideBash`
  * @returns {{ parsed: Command, variabel: string[] }[]}
  */
 function vangnetSegmenten(command, { tmpdirVrij, onzeker }) {
@@ -900,16 +906,17 @@ function vangnetSegmenten(command, { tmpdirVrij, onzeker }) {
 }
 
 /**
- * `for NAAM in …; do …; done` waarvan elk segment in de romp een programma uit `EXPANSION_SAFE` start of git met een
- * subcommando uit `GIT_LUS_LEZEN` (spec rolhek-vooraf AC-2 (e)). Strikte allowlist (review ronde 6), anders geldt het normale vangnet:
- * - de lusnaam is `[a-z_][a-z0-9_]*` (geen `PATH`, `D` …);
- * - elke kopwaarde is, op de ruwe tekst, een eenvoudig pad `LUS_WAARDE`: geen witruimte, quote, `$`, `?`, `[` of `{`, en `*`
- *   niet vooraan, dus geen woordsplitsing en geen waarde die met `-` begint (`--output=…` voor git, `-rf` voor rm);
- * - elk romp-woord met de lusvariabele heeft die alleen tussen dubbele aanhalingstekens, en geen woord met de lusvariabele
- *   begint (na het weghalen van de quotes) met `-` (`lusWoordVeilig`), zodat `--$d`, `"-$d"`, `""-"$d"` en een onaangehaald
- *   `$d` dicht blijven;
- * - geen romp-segment zet een variabele (toewijzing, `zetVariabele`: `printf -v`, `read`, `declare` …).
- * `koppen`: de index van het `for`-segment; `romp`: index → lusvariabele.
+ * `for NAAM in …; do …; done` of which every segment in the body starts a program from `EXPANSION_SAFE` or git with a
+ * subcommand from `GIT_LUS_LEZEN` (spec rolhek-vooraf AC-2 (e)). Strict allowlist (review round 6), otherwise the normal
+ * safety net applies:
+ * - the loop name is `[a-z_][a-z0-9_]*` (no `PATH`, `D` …);
+ * - every head value is, on the raw text, a simple path `LUS_WAARDE`: no whitespace, quote, `$`, `?`, `[` or `{`, and
+ *   `*` not at the front, so no word splitting and no value that starts with `-` (`--output=…` for git, `-rf` for rm);
+ * - every body word with the loop variable has it only between double quotes, and no word with the loop variable
+ *   starts (after removing the quotes) with `-` (`lusWoordVeilig`), so that `--$d`, `"-$d"`, `""-"$d"` and an unquoted
+ *   `$d` stay closed;
+ * - no body segment sets a variable (assignment, `zetVariabele`: `printf -v`, `read`, `declare` …).
+ * `koppen`: the index of the `for` segment; `romp`: index → loop variable.
  * @param {readonly Command[]} segmenten
  */
 function veiligeLussen(segmenten) {
@@ -933,17 +940,17 @@ function veiligeLussen(segmenten) {
 
 const LUS_WAARDE = /^[A-Za-z0-9_./][A-Za-z0-9_./*-]*$/;
 
-/** Het segment zonder zijn eerste woord (`do`). @param {Command} segment @returns {Command} */
+/** The segment without its first word (`do`). @param {Command} segment @returns {Command} */
 function zonderEerste(segment) {
   const { words, raws = words } = segment;
   return { ...segment, words: words.slice(1), raws: raws.slice(1) };
 }
 
 /**
- * Een romp-woord met de lusvariabele: de waarde zonder quotes (`word`) begint niet met `-` (review ronde 7: `""-"$d"` heeft
- * ruw geen `-` vooraan), en in de ruwe tekst (`raw`) staat elke `$naam`/`${naam}` binnen dubbele aanhalingstekens. Een `\`
- * of enkele quote telt dicht. De waardetoets maakt een aparte toets op "direct na een `-`" overbodig: een `-` midden in een
- * woord maakt er geen optie van.
+ * A body word with the loop variable: the value without quotes (`word`) does not start with `-` (review round 7:
+ * `""-"$d"` has no leading `-` raw), and in the raw text (`raw`) every `$naam`/`${naam}` is between double quotes. A `\`
+ * or single quote counts closed. The value check makes a separate check on "right after a `-`" unnecessary: a `-` in the
+ * middle of a word does not make it an option.
  * @param {{ word: string, raw: string }} woord @param {string} naam
  */
 function lusWoordVeilig({ word, raw }, naam) {
@@ -958,9 +965,9 @@ function lusWoordVeilig({ word, raw }, naam) {
 }
 
 /**
- * Een segment in een lusromp: leeg, een programma uit `EXPANSION_SAFE` zonder pad, toewijzing of omhulsel, of git met een
- * subcommando uit `GIT_LUS_LEZEN`, zonder `-c` en met als globale optie alleen `-C <map>` of een optie zonder waarde uit `GIT_LUS`;
- * elk woord met de lusvariabele volgens `lusWoordVeilig`, geen redirect met `$`, en het zet geen variabele.
+ * A segment in a loop body: empty, a program from `EXPANSION_SAFE` without path, assignment or wrapper, or git with a
+ * subcommand from `GIT_LUS_LEZEN`, without `-c` and with as global option only `-C <map>` or an option without value
+ * from `GIT_LUS`; every word with the loop variable per `lusWoordVeilig`, no redirect with `$`, and it sets no variable.
  * @param {Command} segment @param {string} naam
  */
 function veiligLusSegment({ words, raws = words, redirects }, naam) {
@@ -979,15 +986,15 @@ function veiligLusSegment({ words, raws = words, redirects }, naam) {
 }
 
 const GIT_LUS = new Set(['--no-pager', '-P', '--no-optional-locks']);
-// Het echt lezende deel van `GIT_LEZEN` (zelfladend.mjs) voor een lusromp (eigenaarbesluit 6 november 2026): niet `commit`,
-// `add`, `fetch`, `push`, `branch`, `remote`, `config`, `reflog` (expire/delete), `format-patch` (schrijft bestanden) of
-// `ls-remote` (netwerk); die geven in een lus de normale ask of deny.
+// The really reading part of `GIT_LEZEN` (zelfladend.mjs) for a loop body (owner decision 6 November 2026): not
+// `commit`, `add`, `fetch`, `push`, `branch`, `remote`, `config`, `reflog` (expire/delete), `format-patch` (writes
+// files) or `ls-remote` (network); in a loop they give the normal ask or deny.
 const GIT_LUS_LEZEN = new Set(['status', 'log', 'show', 'diff', 'diff-tree', 'diff-index', 'diff-files', 'grep', 'blame',
   'ls-files', 'ls-tree', 'rev-parse', 'rev-list', 'cat-file', 'describe', 'shortlog', 'for-each-ref', 'merge-base',
   'name-rev', 'show-ref', 'check-ignore', 'check-attr', 'count-objects', 'whatchanged', 'range-diff']);
 
 /**
- * Een woord dat na het wegdenken van `$NAAM` en `${NAAM}` niets meer expandeert (`"== $d"`, `"$d"`).
+ * A word that expands nothing more after leaving out `$NAAM` and `${NAAM}` (`"== $d"`, `"$d"`).
  * @param {string} word @param {string} naam
  */
 function alleenLusvariabele(word, naam) {
@@ -996,10 +1003,10 @@ function alleenLusvariabele(word, naam) {
 }
 
 /**
- * De map na `cd`/`pushd`. Een doel dat pas bij het uitvoeren bekend is (geen doel, `~`, `-`, `$`, backtick, substitutie):
- * null, en de zelfladende toets valt dicht (spec rolhek-vooraf AC-3). `$(git rev-parse --show-toplevel)` is de root. Ook na `cd $TMPDIR` blijft
- * de werkmap onbekend (eigenaarbesluit na de externe review, P1-2): de checkout kan zelf onder TMPDIR liggen, en de hook kent de TMPDIR van
- * de shell niet.
+ * The directory after `cd`/`pushd`. A target that is only known at run time (no target, `~`, `-`, `$`, backtick,
+ * substitution): null, and the self-loading check fails closed (spec rolhek-vooraf AC-3). `$(git rev-parse --show-toplevel)`
+ * is the root. Also after `cd $TMPDIR` the worktree stays unknown (owner decision after the external review, P1-2): the
+ * checkout can itself be under TMPDIR, and the hook does not know the TMPDIR of the shell.
  * @param {{ argv: readonly string[], expanded: readonly string[] }} commando @param {string | null} cwd @param {string} root
  * @returns {string | null}
  */
@@ -1007,15 +1014,15 @@ function volgendeMap({ argv, expanded }, cwd, root) {
   if (!['cd', 'pushd'].includes(programName(argv[0] ?? ''))) return cwd;
   const doel = argv.slice(1).find((arg) => arg === '-' || !arg.startsWith('-'));
   if (doel === '$(git rev-parse --show-toplevel)') return root;
-  // Zonder doel, `~` of `-`: de home-map of de vorige map, pas bij het uitvoeren bekend; net als `$`, backtick of substitutie.
+  // Without a target, `~` or `-`: the home directory or the previous directory, only known at run time; like `$`, backtick or substitution.
   if (doel === undefined || doel === '-' || doel.startsWith('~') || expanded.includes(doel) || /[$`]/.test(doel)) return null;
   return cwd === null ? null : path.resolve(cwd, doel);
 }
 
 /**
- * De mogelijke werkmappen per segment (spec rolhek-aanvalscorpus, schijnbare cd). `nu`: de mappen voor het volgende
- * segment; `alle`: elke map die het commando tot nu toe kan hebben (null: onbekend). `voor`: de scheiding vóór het segment;
- * `haakjes`: het commando heeft een subshell, functie of case-patroon (`(`, `)`).
+ * The possible worktrees per segment (spec rolhek-aanvalscorpus, apparent cd). `nu`: the directories for the next
+ * segment; `alle`: every directory the command can have had so far (null: unknown). `voor`: the separator before the
+ * segment; `haakjes`: the command has a subshell, function or case pattern (`(`, `)`).
  * @typedef {{ nu: (string | null)[], alle: (string | null)[], voor: string, haakjes: boolean }} MapStand
  */
 
@@ -1025,7 +1032,7 @@ function mapStand(command, cwd) {
   return { nu: [cwd], alle: [cwd], voor: '', haakjes };
 }
 
-// Boven deze grens is de map onbekend (null, de toets weigert): elke cd met een ander relatief doel kan de lijst verdubbelen.
+// Above this bound the directory is unknown (null, the check refuses): every cd with another relative target can double the list.
 const MAX_MAPPEN = 32;
 
 /** @param {readonly (string | null)[]} mappen @returns {(string | null)[]} */
@@ -1035,10 +1042,11 @@ function uniekeMappen(mappen) {
 }
 
 /**
- * Na een `cd`/`pushd`. Alleen een zekere cd vervangt de mappen: het volgende segment draait alleen als de cd in dezelfde shell
- * draaide en slaagde. Zeker is: geen haakjes in het commando (subshell), de cd zelf zonder sleutelwoord, toewijzing of omhulsel
- * (`! cd x && b` draait b juist als de cd faalt), niet rechts van `||` of in een pipe, en `&&` erna. Anders telt de nieuwe map
- * erbij en toetst de aanroeper elk segment daarna in elke mogelijke map (`( cd /tmp ); b`, `false && cd /tmp; b`, `cd /tmp & b`).
+ * After a `cd`/`pushd`. Only a certain cd replaces the directories: the next segment only runs when the cd ran in the same
+ * shell and succeeded. Certain is: no brackets in the command (subshell), the cd itself without keyword, assignment or
+ * wrapper (`! cd x && b` runs b exactly when the cd fails), not right of `||` or in a pipe, and `&&` after it. Otherwise
+ * the new directory is added and the caller checks every segment after it in every possible directory (`( cd /tmp ); b`,
+ * `false && cd /tmp; b`, `cd /tmp & b`).
  * @param {{ parsed: Command, argv: readonly string[] }} segment @param {MapStand} stand @param {string} root
  */
 function naCd({ parsed, argv }, stand, root) {
@@ -1052,8 +1060,8 @@ function naCd({ parsed, argv }, stand, root) {
 }
 
 /**
- * Na de scheiding van een segment: alleen na `&&` blijven de mappen van een zekere cd staan; na elke andere scheiding kan het
- * volgende segment in elke map draaien die het commando tot nu toe kon hebben (een cd die faalde, of `cd x && b || c`).
+ * After the separator of a segment: only after `&&` do the directories of a certain cd stay; after any other separator
+ * the next segment can run in every directory the command could have had so far (a cd that failed, or `cd x && b || c`).
  * @param {string} scheiding @param {MapStand} stand
  */
 function naScheiding(scheiding, stand) {
@@ -1062,7 +1070,7 @@ function naScheiding(scheiding, stand) {
 }
 
 /**
- * Een toets per mogelijke werkmap; een melding die in meer mappen valt, komt één keer in het besluit.
+ * One check per possible worktree; a message that falls in more directories comes into the decision once.
  * @param {readonly (string | null)[]} mappen
  * @param {(cwd: string | null, besluit: Decision) => void} toets
  * @param {Decision} decision
@@ -1076,14 +1084,14 @@ function perMap(mappen, toets, decision) {
   decision.context.push(...new Set(besluit.context));
 }
 
-// Opties van env die het volgende woord als waarde nemen (`-u NAAM`, `-C MAP`, `--unset NAAM`, `--chdir MAP`, `--argv0 X`).
+// Options of env that take the next word as value (`-u NAAM`, `-C MAP`, `--unset NAAM`, `--chdir MAP`, `--argv0 X`).
 const ENV_VALUE_SHORT = /^-[a-zA-Z]*[uCa]$/;
 const ENV_VALUE_LONG = ['--unset', '--chdir', '--argv0'];
 
 /**
- * `env -S …`, `env -vSgh …`, `env -u X -S…` of `env --split-string=…` (ook een unieke afkorting vanaf `--s`) vóór het
- * commandowoord. Dicht falen: elk optiewoord dat op `-…S` of `--s` lijkt telt, ook `-uS` (unset S); waarden van
- * `-u`/`-C`/`-a` en hun lange vormen worden overgeslagen, zodat ze de scan niet afbreken.
+ * `env -S …`, `env -vSgh …`, `env -u X -S…` or `env --split-string=…` (also a unique abbreviation from `--s` on) before
+ * the command word. Fail closed: every option word that looks like `-…S` or `--s` counts, also `-uS` (unset S); values
+ * of `-u`/`-C`/`-a` and their long forms are skipped, so that they do not break off the scan.
  * @param {readonly string[]} words
  */
 function envSplitsString(words) {
@@ -1103,16 +1111,19 @@ function envSplitsString(words) {
 }
 
 /**
- * De inhoud van elke `$(…)` en elk backtick-paar op het buitenste niveau (geneste vangt de recursie in decideBash).
- * De body van een heredoc met aangehaalde delimiter blijft buiten beeld: bash voert er niets in uit (ADR 0086, spec rolhek-vooraf AC-4); de
- * grens komt van `tokenize`.
+ * The content of every `$(…)` and every backtick pair at the outer level (the recursion in decideBash catches nested
+ * ones). The body of a heredoc with a quoted delimiter stays out of view: bash runs nothing in it (ADR 0086, spec
+ * rolhek-vooraf AC-4); the boundary comes from `tokenize`.
  * @param {string} command
  * @returns {string[]}
  */
 function substitutions(command) {
-  // Spec rolhek-herstel/AC-4 (review B3): een body valt alleen buiten beeld als hij in beide lezingen letterlijk is.
+  // Spec rolhek-herstel/AC-4 (review B3): a body only stays out of view when it is literal in both readings.
   const [nieuw, oud] = heredocsBeide(command).map((bodies) => bodies.filter((body) => body.letterlijk));
-  /** @param {import('./shell.mjs').HeredocBody[]} lijst @param {number} index */
+  /**
+   * The literal body that holds this index, if any.
+   * @param {import('./shell.mjs').HeredocBody[]} lijst @param {number} index
+   */
   const binnen = (lijst = [], index) => lijst.find(({ start, end }) => index >= start && index < end);
   /** @type {string[]} */
   const found = [];
@@ -1134,7 +1145,7 @@ function substitutions(command) {
 
 /**
  * @param {string} text
- * @param {number} from positie na de openende `(`
+ * @param {number} from position after the opening `(`
  */
 function matchingParen(text, from) {
   let depth = 1;
@@ -1146,36 +1157,38 @@ function matchingParen(text, from) {
   return text.length;
 }
 
-// Grove, dichte regel op de ruwe commandotekst, heredocs inbegrepen (eigenaarsbesluit 2026-10-26): geen shell-parsing,
-// dus ook `{ …; }`, `if`, brace-expansie, `$(…)` en `eval` vallen eronder. Een vangnet bovenop de regels per segment.
-// `gh` als woord: niet in `rolhek-gh-allowlist`, `gh-notes` of `high-gh`, wel in `/usr/bin/gh`, `x;gh`, `(gh`, een git-alias
-// `!gh`, `env -Sgh`, `env -vSgh` en `env -S\_gh` (`-S`/`--split-string` splitst de rest tot een nieuw commando; `\_`, `\t` …
-// zijn daar witruimte en na het strippen van `\` een losse letter). Elk teken buiten `[\w.-]` is een grens.
+// Coarse, closed rule on the raw command text, heredocs included (owner decision 2026-10-26): no shell parsing, so
+// `{ …; }`, `if`, brace expansion, `$(…)` and `eval` fall under it too. A safety net on top of the rules per segment.
+// `gh` as a word: not in `rolhek-gh-allowlist`, `gh-notes` or `high-gh`, but in `/usr/bin/gh`, `x;gh`, `(gh`, a git
+// alias `!gh`, `env -Sgh`, `env -vSgh` and `env -S\_gh` (`-S`/`--split-string` splits the rest into a new command; `\_`,
+// `\t` … are whitespace there and after stripping `\` a single letter). Every character outside `[\w.-]` is a boundary.
 const GH_WORD = /(?:^|[^\w.-]|(?<=(?:^|\s)(?:-[a-zA-Z]*S|--s[a-z-]*=)[_fnrtv]*))gh(?=$|[^\w.-])/;
 const RAW_GITHUB = new RegExp(`${GH_WORD.source}|\\/pulls\\/|api\\.github\\.com|graphql`, 'm');
 const RAW_MERGE = /(?<![,a-zA-Z])merge(?=[\s/,}]|$)/m;
-// Los van gh-herkenning: `pr merge`, `pr review … --approve` en een GraphQL-merge zijn in elke vorm verboden. Met herkenbaar gh is
-// `pr review` als losse woorden voor elke rol verboden, ook zonder approve: zo valt `env -i gh pr review …` (omhulsel met opties,
-// dat `splitCommand` niet afpelt) net als directe `gh pr review` (`ghForbidden`). `-a` telt ook vooraan een cluster (`-ab`, `-aF`).
+// Apart from gh detection: `pr merge`, `pr review … --approve` and a GraphQL merge are forbidden in every form. With
+// recognizable gh, `pr review` as single words is forbidden for every role, also without approve: so
+// `env -i gh pr review …` (a wrapper with options that `splitCommand` does not peel off) falls like a direct
+// `gh pr review` (`ghForbidden`). `-a` also counts at the front of a cluster (`-ab`, `-aF`).
 const RAW_PR_MERGE = /(?:^|[^\w.-])pr\s+merge(?=$|[^\w.-])/m;
 const RAW_PR_REVIEW = /(?:^|[^\w.-])pr\s+review(?=$|[^\w.-])/m;
 const RAW_APPROVE = /--approve|(?:^|\s)-a/;
 const RAW_SUBAGENT = new RegExp(`${GH_WORD.source}|api\\.github\\.com|git\\s+credential`, 'm');
 const SHELL_TRICKS = /\$\(|`|\beval\b|\bsource\b|(?:^|[\s;&|(])\.\s|\|\s*(?:ba|z|da|k)?sh\b|<</;
-// Brace-expansie als shell-truc, alleen in een onaangehaald deel van een woord (`Command.patterns`): een `--jq`-filter of
-// JS-object met komma tussen aanhalingstekens expandeert bash niet (spec rolhek-vooraf AC-2 (b)).
+// Brace expansion as a shell trick, only in an unquoted part of a word (`Command.patterns`): bash does not expand a
+// `--jq` filter or JS object with a comma between quotes (spec rolhek-vooraf AC-2 (b)).
 const BRACE_TRICK = /\{[^}]*(?:,|\.\.)[^}]*\}/;
 
-// Leerpunt #736: het woord merge in de branchnaam van `gh pr create --head` raakt het vangnet op de ruwe tekst. De weigering
-// blijft (R-ROLE-11); de aanwijzing wijst de route (spec rolhek-leerpunten/AC-5).
+// Lesson #736: the word merge in the branch name of `gh pr create --head` hits the safety net on the raw text. The
+// refusal stays (R-ROLE-11); the hint points the route (spec rolhek-leerpunten/AC-5).
 const MERGE_IN_HEAD = '; het woord merge in een branchnaam telt hier mee (R-ROLE-11): kies een branchnaam zonder dat woord (spec rolhek-leerpunten/AC-5)';
 
-// De waarde van `--head`/`-H` (ook `--head=x` en `-Hx`); hoofdlettergevoelig, net als cobra en `RAW_MERGE`.
+// The value of `--head`/`-H` (also `--head=x` and `-Hx`); case-sensitive, like cobra and `RAW_MERGE`.
 const HEAD_WAARDE = /((?:^|\s)(?:--head=|--head\s+|-H\s*))\S+/g;
 
 /**
- * Het vangnet op de ruwe tekst (WS-04): mergen of goedkeuren in tekst die naar gh, …/pulls/, de GitHub-API of GraphQL wijst.
- * @param {string} text tekst zonder aanhalingstekens
+ * The safety net on the raw text (WS-04): merging or approving in text that points to gh, …/pulls/, the GitHub API or
+ * GraphQL.
+ * @param {string} text text without quotes
  */
 function rawMergeOfApprove(text) {
   return RAW_GITHUB.test(text) &&
@@ -1184,26 +1197,26 @@ function rawMergeOfApprove(text) {
 }
 
 /**
- * Raakt de WS-04-weigering alleen door `merge` in de waarde van `--head`/`-H` van `gh pr create` (ook `pr new`)? Dan
- * verdwijnt de weigering zodra die waarde weg is; anders zou de aanwijzing de verkeerde kant op sturen.
- * @param {string} text tekst zonder aanhalingstekens
+ * Does the WS-04 refusal hit only through `merge` in the value of `--head`/`-H` of `gh pr create` (also `pr new`)?
+ * Then the refusal disappears as soon as that value is gone; otherwise the hint would point the wrong way.
+ * @param {string} text text without quotes
  */
 function alleenHeadMetMerge(text) {
   return /\bpr\s+(?:\S+\s+)*?(?:create|new)\b/.test(text) && !rawMergeOfApprove(text.replace(HEAD_WAARDE, '$1x'));
 }
 
 /**
- * Voor elke rol: mergen of goedkeuren in tekst die naar gh, …/pulls/, de GitHub-API of GraphQL wijst, en `pr review` naast gh.
- * Voor een subagent: tekst die gh, de GitHub-API of git credential noemt mag alleen één direct gh-commando zonder shell-trucs zijn,
- * of een commando dat die tekst zeker alleen leest (`zekerGelezen`, spec rolhek-lezen/AC-18).
+ * For every role: merging or approving in text that points to gh, …/pulls/, the GitHub API or GraphQL, and `pr review`
+ * next to gh. For a subagent: text that names gh, the GitHub API or git credential may only be one direct gh command
+ * without shell tricks, or a command that surely only reads that text (`zekerGelezen`, spec rolhek-lezen/AC-18).
  * @param {string} command
- * @param {{ role: string, onzeker: boolean, plek: Plek }} opties `onzeker`: zie `decideBash`
+ * @param {{ role: string, onzeker: boolean, plek: Plek }} opties `onzeker`: see `decideBash`
  * @returns {string[]}
  */
 function rawForbidden(command, { role, onzeker, plek }) {
   /** @type {string[]} */
   const found = [];
-  // Zonder `\`, `'` en `"`: `g\h`, `g""h` en `mer''ge` zijn voor de shell gewoon gh en merge.
+  // Without `\`, `'` and `"`: `g\h`, `g""h` and `mer''ge` are plain gh and merge for the shell.
   const text = command.replace(/[\\'"]/g, '');
   if (rawMergeOfApprove(text))
     found.push(`mergen of goedkeuren via gh of …/pulls/ is voor elke rol verboden (vangnet op de ruwe tekst, WS-04)${alleenHeadMetMerge(text) ? MERGE_IN_HEAD : ''}`);
@@ -1220,14 +1233,14 @@ function rawForbidden(command, { role, onzeker, plek }) {
 }
 
 /**
- * @typedef {{ werkmappen: () => string[], gevolgd: () => Set<string> }} LeesFeiten de memo van `ctx.werkmappen` en `ctx.gevolgd`
+ * @typedef {{ werkmappen: () => string[], gevolgd: () => Set<string> }} LeesFeiten the memo of `ctx.werkmappen` and `ctx.gevolgd`
  * @typedef {{ cwd: string, root: string, feiten: LeesFeiten }} Plek
  */
 
 /**
- * Lui en hooguit één keer per beslissing: de roots van de werkmappen (AC-15, met `ctx.root` erbij) en de gevolgde paden van alle
- * bestandslezers in het commando, in één aanroep van `ctx.gevolgd` (AC-11). Faalt dicht: geen lijst is alleen `ctx.root`,
- * geen `ctx.gevolgd` of een fout is geen gevolgd pad.
+ * Lazy and at most once per decision: the roots of the worktrees (AC-15, with `ctx.root` added) and the tracked paths of
+ * all file readers in the command, in one call of `ctx.gevolgd` (AC-11). Fails closed: no list is only `ctx.root`, no
+ * `ctx.gevolgd` or an error is no tracked path.
  * @param {string} command @param {Ctx} ctx @returns {LeesFeiten}
  */
 function leesFeiten(command, ctx) {
@@ -1251,7 +1264,7 @@ function werkmappenVan(ctx) {
   }
 }
 
-// De bestandslezers waarvan de reviewer alleen gevolgde bestanden leest (AC-11); `ls` toetst alleen `insideRepo`.
+// The file readers of which the reviewer only reads tracked files (AC-11); `ls` only checks `insideRepo`.
 const PAD_LEZERS = new Set(['wc', 'head', 'tail', 'sed']);
 
 /** @param {string} command @param {Ctx} ctx @returns {Set<string>} */
@@ -1270,7 +1283,7 @@ function gevolgdVan(command, ctx) {
 }
 
 /**
- * `-C <pad>` waarbij `<pad>` letterlijk is en, opgelost tegen `cwd`, precies een root uit `ctx.werkmappen()` (AC-15).
+ * `-C <pad>` where `<pad>` is literal and, resolved against `cwd`, exactly a root from `ctx.werkmappen()` (AC-15).
  * @param {Woord | undefined} pad @param {{ cwd: string | null, feiten: LeesFeiten }} plek
  */
 function werkmapRoot(pad, { cwd, feiten }) {
@@ -1279,14 +1292,14 @@ function werkmapRoot(pad, { cwd, feiten }) {
 }
 
 /**
- * Leest het commando de tekst met gh, de GitHub-API of git credential zeker alleen (AC-18)? Geen `ONZEKERE_TEKST`, en elk segment
- * een lezer uit `leestAlleen` zonder redirect, met na de programmanaam (bij git: na het subcommando) alleen `--`, een optie
- * zonder `=` of ingeplakte waarde, of een woord volgens `insideRepo`; de waarde van `-e` bij `git grep` is vrij. Bij git geen
- * globale optie behalve één `-C <root>`; `--no-index` telt niet als lezer.
+ * Does the command surely only read the text with gh, the GitHub API or git credential (AC-18)? No `ONZEKERE_TEKST`,
+ * and every segment a reader from `leestAlleen` without redirect, with after the program name (for git: after the
+ * subcommand) only `--`, an option without `=` or attached value, or a word per `insideRepo`; the value of `-e` with
+ * `git grep` is free. For git no global option except one `-C <root>`; `--no-index` does not count as reader.
  * @param {string} command @param {Plek} plek
  */
 function zekerGelezen(command, plek) {
-  // Een werkmap buiten de repo maakt elk "binnen de repo"-pad tot een pad daarbuiten (AC-18, zoals AC-9).
+  // A worktree outside the repo makes every "inside the repo" path a path outside it (AC-18, like AC-9).
   if (ONZEKERE_TEKST.test(command) || !werkmapInRepo(plek.cwd, plek.root)) return false;
   return parseCommands(command).every((segment) => {
     if (segment.redirects.length + (segment.inputs ?? []).length > 0 || !leestAlleen(segment)) return false;
@@ -1296,13 +1309,13 @@ function zekerGelezen(command, plek) {
   });
 }
 
-/** `--`, een optie zonder `=` of ingeplakte waarde, of een los woord (zonder `-` vooraan) volgens `insideRepo`. @param {string} woord */
+/** `--`, an option without `=` or attached value, or a single word (without `-` at the front) per `insideRepo`. @param {string} woord */
 function zekerArgument(woord) {
   if (woord.startsWith('-')) return woord === '--' || /^-[A-Za-z0-9]+$/.test(woord) || /^--[a-z-]+$/.test(woord);
   return insideRepo(woord);
 }
 
-/** @param {readonly Woord[]} args de woorden na `git` @param {Plek} plek */
+/** @param {readonly Woord[]} args the words after `git` @param {Plek} plek */
 function gitZeker(args, plek) {
   const { subcommand, rest } = gitSubcommand(args.map(({ word }) => word));
   const globaal = args.slice(0, args.length - rest.length - 1);
@@ -1328,7 +1341,7 @@ function bashTarget({ file, kind, role }, ctx, decision) {
   ctx = scopedContext(ctx, file);
   const rel = relative(ctx, file);
   if (rel === null) return;
-  // Naar een bestaande map (cp x src/core/): beslis voor een nieuw bestand daarin.
+  // To an existing directory (cp x src/core/): decide for a new file in it.
   const target = kind === 'write' && ctx.isDir(rel) ? `${rel}/nieuw-bestand` : rel;
   decideFile({ rel: target, change: { kind, after: null }, role }, ctx, decision);
 }
@@ -1337,12 +1350,11 @@ const ARCHIEF_MELDING = 'het archief is onwijzigbaar; via Bash alleen `git mv do
 const VERPLAATSERS = new Set(['cp', 'mv', 'install', 'ln']);
 
 /**
- * Een Bash-schrijfactie op een gearchiveerd ADR of gearchiveerde spec (ook een nieuw bestand of een map als doel) is voor elke rol
- * verboden; de enige uitzondering is `git mv` van één document naar een nog niet bestaand `archief/`-pad met dezelfde naam
- * (PR 5, ADR 0053, ADR 0080), en
- * alleen voor het doel van `git mv` zelf, nooit voor een redirect. Inhoud en status toetst CI.
+ * A Bash write on an archived ADR or archived spec (also a new file or a directory as target) is forbidden for every
+ * role; the only exception is `git mv` of one document to a not yet existing `archief/` path with the same name (PR 5,
+ * ADR 0053, ADR 0080), and only for the target of `git mv` itself, never for a redirect. CI checks content and status.
  * @param {readonly string[]} argv
- * @param {{ writes: readonly string[], redirects: number }} targets `redirects`: zoveel eerste `writes` zijn redirect-doelen.
+ * @param {{ writes: readonly string[], redirects: number }} targets `redirects`: this many first `writes` are redirect targets.
  * @param {Ctx} ctx
  */
 function archiefViaBash(argv, { writes, redirects }, ctx) {
@@ -1355,7 +1367,7 @@ function archiefViaBash(argv, { writes, redirects }, ctx) {
     if (rel === null) return [];
     const eigen = index >= redirects;
     const sources = operands.filter((operand) => operand !== file);
-    // Ook `cp -t map`/`--target-directory=map`: het doel staat dan niet tussen de operanden.
+    // Also `cp -t map`/`--target-directory=map`: the target is then not among the operands.
     const isMap = eigen && sources.length > 0 && (file.endsWith('/') || ctx.isDir(rel));
     const doelen = isMap ? sources.map((source) => `${rel}/${path.basename(source)}`) : [rel];
     return doelen.filter((doel) => /^docs\/(?:adr|specs)\/archief\//.test(doel)).flatMap((doel) => {
@@ -1367,8 +1379,9 @@ function archiefViaBash(argv, { writes, redirects }, ctx) {
 }
 
 /**
- * Een map als verwijder- of recursief schrijfdoel (`rm -r test`, `find . -delete`, `mv test x`, `cp -r x test`) telt voor elk
- * beschermd pad en document eronder (framework §8, R-ROLE-08). Stopt bij de eerste weigering; meldingen alleen uniek.
+ * A directory as delete or recursive write target (`rm -r test`, `find . -delete`, `mv test x`, `cp -r x test`) counts
+ * for every protected path and document under it (framework §8, R-ROLE-08). Stops at the first refusal; messages only
+ * unique.
  * @param {{ file: string, kind: 'write' | 'delete', role: string }} target
  * @param {Ctx} ctx
  * @param {Decision} decision
@@ -1387,7 +1400,7 @@ function treeTarget({ file, kind, role }, ctx, decision) {
     if (isArchief(rel)) found.deny.push(`${rel}: ${ARCHIEF_MELDING}`);
     if (found.deny.length > 0) break;
     if (!globs.some((glob) => globMatch(glob, rel)) && documentKind(rel) === null) continue;
-    // Na een vraag telt alleen nog wat altijd weigert (gegenereerd, gecommitte migratie): elk bestand lezen kost te veel tijd.
+    // After a question only what always refuses still counts (generated, committed migration): reading every file costs too much time.
     if (found.ask.length > 0 && !weigerGlobs.some((glob) => globMatch(glob, rel))) continue;
     decideFile({ rel, change: { kind, after: null }, role }, scoped, found);
   }
@@ -1401,8 +1414,8 @@ function treeTarget({ file, kind, role }, ctx, decision) {
 const MAX_TREE_MELDINGEN = 5;
 
 /**
- * De map onder de repo die een doel dekt: `''` als het doel de repo zelf of een map erboven is (`rm -rf ..`, `find / -delete`),
- * null als het geen map is of naast de repo ligt.
+ * The directory under the repo that a target covers: `''` when the target is the repo itself or a directory above it
+ * (`rm -rf ..`, `find / -delete`), null when it is no directory or lies next to the repo.
  * @param {Ctx} ctx
  * @param {string} file
  */
@@ -1417,9 +1430,9 @@ function treeRoot(ctx, file) {
 const ALL = Number.POSITIVE_INFINITY;
 const GIT_DIFF_FLAGS = ['--stat', '--shortstat', '--numstat', '--name-only', '--name-status', '--no-color', '-w', '--ignore-all-space'];
 /**
- * Commando's van de reviewer met een vaste optielijst, op patroon van de kop (git, gh pr, pnpm-scripts, feiten); zelfde
- * vorm als REVIEWER_READS. Positionele woorden zijn refs, paden, PR-nummers of feitensecties; elke onbekende optie
- * (`--outputFile`, `-u`, `--config`, `--web`, `-R`) wordt geweigerd.
+ * Commands of the reviewer with a fixed option list, by pattern of the head (git, gh pr, pnpm scripts, feiten); same
+ * form as REVIEWER_READS. Positional words are refs, paths, PR numbers or facts sections; every unknown option
+ * (`--outputFile`, `-u`, `--config`, `--web`, `-R`) is refused.
  * @type {{ pattern: RegExp, read: { flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean } }[]}
  */
 const REVIEWER_COMMANDS = [
@@ -1431,14 +1444,14 @@ const REVIEWER_COMMANDS = [
   { pattern: /^gh pr view$/, read: { flags: ['--comments'], values: ['--json', '--jq'], positional: 1 } },
   { pattern: /^gh pr diff$/, read: { flags: ['--name-only', '--patch'], values: [], positional: 1 } },
   { pattern: /^gh pr checks$/, read: { flags: ['--required'], values: ['--json', '--jq'], positional: 1 } },
-  // De feiten voor stap 1 van .claude/agents/reviewer.md (gates, specs, fase, hoofdstuk <n>); feiten.mjs schrijft niets.
+  // The facts for step 1 of .claude/agents/reviewer.md (gates, specs, fase, hoofdstuk <n>); feiten.mjs writes nothing.
   { pattern: /^node scripts\/kit\/feiten\.mjs$/, read: { flags: ['--alle', '--json'], values: [], positional: ALL } },
 ];
 
 /**
- * Leescommando's van de reviewer met een vaste optielijst (spec rolhek-lezen/AC-1). `values`: opties die altijd het volgende
- * woord als waarde nemen (pflag), ook als dat met `-` begint; `positional`: hoeveel losse woorden; `paths`: paden na `--`.
- * `--search` (AC-16) heeft een eigen waarderegel (`zoekwaarde`).
+ * Read commands of the reviewer with a fixed option list (spec rolhek-lezen/AC-1). `values`: options that always take
+ * the next word as value (pflag), also when it starts with `-`; `positional`: how many single words; `paths`: paths
+ * after `--`. `--search` (AC-16) has a value rule of its own (`zoekwaarde`).
  * @type {Record<string, { flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean }>}
  */
 const REVIEWER_READS = {
@@ -1454,22 +1467,22 @@ const REVIEWER_READS = {
 };
 
 /**
- * De zoekvormen van de reviewer (spec rolhek-herstel/AC-2): de kop van elke lezer met `--search` en `search/issues` voor
- * `gh api`. De test haalt elke vorm langs dezelfde aanvallentabel.
+ * The search forms of the reviewer (spec rolhek-herstel/AC-2): the head of every reader with `--search` and
+ * `search/issues` for `gh api`. The test runs every form past the same attack table.
  * @type {readonly string[]}
  */
 export const ZOEKVORMEN = [
   ...Object.entries(REVIEWER_READS).flatMap(([kop, { values }]) => (values.includes('--search') ? [kop] : [])),
   'search/issues',
 ];
-// Geen `$`, backtick, `;`, spatie of aanhalingsteken: de shell van pnpm voert niets uit een waarde uit.
+// No `$`, backtick, `;`, space or quote: the shell of pnpm runs nothing from a value.
 const SAFE_VALUE = /^[A-Za-z0-9_./,:-]+$/;
 
 /**
- * De waarde van `--search` bij `gh pr list` en `gh issue list` (AC-16): één woord dat spaties, aanhalingstekens en `:` mag
- * bevatten, zonder stuurteken (U+0000 tot U+001F, U+007F) en zonder expansie; gh krijgt het woord direct, zonder tweede shell.
- * Geen kwalificatie `repo:`, `org:` of `user:` (een andere repository) en geen losse `OR`, `AND` of `NOT`, hoofdletterongevoelig;
- * de woorden komen uit een splitsing op witruimte en haakjes (`zoekScopeFout`, spec rolhek-herstel/AC-1).
+ * The value of `--search` with `gh pr list` and `gh issue list` (AC-16): one word that may contain spaces, quotes and
+ * `:`, without a control character (U+0000 to U+001F, U+007F) and without expansion; gh gets the word directly, without
+ * a second shell. No qualifier `repo:`, `org:` or `user:` (another repository) and no single `OR`, `AND` or `NOT`, case
+ * insensitive; the words come from a split on whitespace and brackets (`zoekScopeFout`, spec rolhek-herstel/AC-1).
  * @param {string} waarde @param {readonly string[]} expanded `Command.expanded`
  */
 function zoekwaarde(waarde, expanded) {
@@ -1477,13 +1490,13 @@ function zoekwaarde(waarde, expanded) {
   return waarde !== '' && !expanded.includes(waarde) && !stuurteken && !zoekScopeFout(waarde.split(/[\s()]+/));
 }
 
-// Spec rolhek-herstel/AC-1: de aanvulling op elke weigering van een zoekvorm van de reviewer.
+// Spec rolhek-herstel/AC-1: the addition to every refusal of a search form of the reviewer.
 const ZOEKREGEL = 'zonder losse OR, AND of NOT en zonder repo:, org: of user: (spec rolhek-herstel/AC-1)';
 
 /**
- * De gedeelde scopetoets van elke zoekvorm van de reviewer (spec rolhek-herstel/AC-1): waar als een woord,
- * hoofdletterongevoelig, precies `OR`, `AND` of `NOT` is (verruimt de zoekopdracht buiten `repo:`), of `repo:`, `org:` of
- * `user:` bevat (een andere repository). De aanroeper splitst: `--search` op witruimte en haakjes, `gh api` op `+` en haakjes.
+ * The shared scope check of every search form of the reviewer (spec rolhek-herstel/AC-1): true when a word, case
+ * insensitive, is exactly `OR`, `AND` or `NOT` (widens the search beyond `repo:`), or contains `repo:`, `org:` or
+ * `user:` (another repository). The caller splits: `--search` on whitespace and brackets, `gh api` on `+` and brackets.
  * @param {readonly string[]} woorden
  */
 export function zoekScopeFout(woorden) {
@@ -1491,21 +1504,22 @@ export function zoekScopeFout(woorden) {
 }
 
 /**
- * De waarde van een optie uit `values`: `--search` volgens `zoekwaarde`, elke andere volgens `SAFE_VALUE`, `--jq` ook `JQ_PATHS`.
+ * The value of an option from `values`: `--search` per `zoekwaarde`, every other per `SAFE_VALUE`, `--jq` also `JQ_PATHS`.
  * @param {string} optie @param {string | undefined} waarde @param {readonly string[]} expanded
  */
 function waardeToegestaan(optie, waarde = '', expanded) {
   if (optie === '--search') return zoekwaarde(waarde, expanded);
   return SAFE_VALUE.test(waarde) && (optie !== '--jq' || JQ_PATHS.test(waarde));
 }
-// `--jq` alleen met paden (`.title`, `.a.b,.c`): geen jq-functies zoals `env`, die tokens uit de omgeving tonen.
+// `--jq` only with paths (`.title`, `.a.b,.c`): no jq functions such as `env`, which show tokens from the environment.
 const JQ_PATHS = /^\.[A-Za-z0-9_.]*(?:,\.[A-Za-z0-9_.]*)*$/;
 
-// De generieke weigering van de reviewer (spec rolhek-lezen/AC-10): één sjabloon met de plaatshouders `<commando>`, `<tekst>`
-// en `<glob>`. Elke term met `<tekst>` of `<glob>` is ingevuld zelf toegestaan; de test rolhek-lezen/AC-10 bewaakt dat.
+// The generic refusal of the reviewer (spec rolhek-lezen/AC-10): one template with the placeholders `<commando>`,
+// `<tekst>` and `<glob>`. Every term with `<tekst>` or `<glob>` is allowed itself once filled in; the test
+// rolhek-lezen/AC-10 guards that.
 const REVIEWER_ROUTE = "reviewer: alleen lezen (`<commando>` mag niet; framework §8); zoeken en tellen: gebruik de Grep-tool; zonder die tool: zoeken met `git grep -n -F -e '<tekst>' -- '<glob>'`, bestanden vinden met `git ls-files '<glob>'`, tellen met `git grep -c -F -e '<tekst>'`; noem in je rapport wat je niet kon nazoeken";
 
-// rolhek-lezen/AC-6: `git grep` van de reviewer, elke optie als los woord.
+// rolhek-lezen/AC-6: `git grep` of the reviewer, every option as a single word.
 const GREP_FLAGS = ['-n', '-i', '-w', '-v', '-l', '-L', '-c', '--count', '-h', '-F', '-E', '-I'];
 const GREP_AANTAL = ['-C', '-A', '-B'];
 const GREP_MELDING = `reviewer: \`git grep\` alleen met: ${GREP_FLAGS.join(', ')}, -e <patroon> (mag vaker), ${GREP_AANTAL.map((optie) => `${optie} <n>`).join(', ')} (<n> uit [0-9]{1,3}), elk als los woord (geen cluster, vastgeplakte waarde of =-vorm); patroon zonder stuurteken (newline, tab) en zonder $ of backtick buiten enkele aanhalingstekens; daarna refs of paden binnen de repo, een glob aangehaald na -- (spec rolhek-lezen; framework §8)`;
@@ -1524,8 +1538,9 @@ const VORM_MELDING = 'reviewer: geen redirect (ook geen invoer of 2>/dev/null), 
 const GEEN_WOORD = { word: '', pattern: '', raw: '', expands: false };
 
 /**
- * Waarom de reviewer dit commando niet mag, of null als het mag (framework §8, spec rolhek-lezen). Eén `git -C <root>` vooraan
- * (AC-15) valt weg na de toets; de rest toetst dan de leeslijst, en voor `git grep` telt die root als werkmap in de repo (AC-9).
+ * Why the reviewer may not run this command, or null when it may (framework §8, spec rolhek-lezen). One
+ * `git -C <root>` at the front (AC-15) drops out after the check; the rest then checks the read list, and for
+ * `git grep` that root counts as a worktree in the repo (AC-9).
  * @param {readonly string[]} argv
  * @param {{ parsed: Command, cwd: string | null, root: string, feiten: LeesFeiten }} segment
  */
@@ -1534,16 +1549,16 @@ function reviewerRefusal(argv, { parsed, cwd, root, feiten }) {
   if (segmentVormFout(parsed)) return VORM_MELDING;
   const metC = argv[0] === 'git' && argv[1] === '-C';
   if (metC && (!werkmapRoot(alsWoorden(argv, parsed)[2], { cwd, feiten }) || (argv[3] ?? '-').startsWith('-'))) return WERKMAP_MELDING;
-  // Spec rolhek-weigerroute/AC-2: het absolute pad naar feiten.mjs in een werkmap telt als de relatieve vorm.
+  // Spec rolhek-weigerroute/AC-2: the absolute path to feiten.mjs in a worktree counts as the relative form.
   const kern = feitenKern(metC ? ['git', ...argv.slice(3)] : argv, { parsed, feiten });
   if (kern === null) return FEITEN_MELDING;
   return leeslijstRefusal(kern, { parsed, werkmapInRepo: metC || werkmapInRepo(cwd, root), feiten });
 }
 
 /**
- * De leeslijst van de reviewer voor een commando zonder `git -C` (AC-1 tot AC-16).
+ * The read list of the reviewer for a command without `git -C` (AC-1 to AC-16).
  * @param {readonly string[]} kern
- * @param {{ parsed: Command, werkmapInRepo: boolean, feiten: LeesFeiten }} segment `werkmapInRepo`: voor `git grep` (AC-9)
+ * @param {{ parsed: Command, werkmapInRepo: boolean, feiten: LeesFeiten }} segment `werkmapInRepo`: for `git grep` (AC-9)
  */
 function leeslijstRefusal(kern, { parsed, werkmapInRepo, feiten }) {
   if (kern[0] === 'gh' && kern[1] === 'api') return apiLeesRefusal(alsWoorden(kern.slice(2), parsed));
@@ -1597,9 +1612,9 @@ const FEITEN_MELDING =
   'werkmap uit git worktree list (<root>/scripts/kit/feiten.mjs) (spec rolhek-weigerroute/AC-2)';
 
 /**
- * `node <root>/scripts/kit/feiten.mjs …` telt als de relatieve vorm als het pad letterlijk is (geen expansie, `$`, backtick,
- * `~` of glob) en precies gelijk aan `<root>/scripts/kit/feiten.mjs` voor een root uit `ctx.werkmappen()`, zonder normalisatie
- * (spec rolhek-weigerroute/AC-2). Een ander pad dat op `scripts/kit/feiten.mjs` eindigt: null (de eigen weigering).
+ * `node <root>/scripts/kit/feiten.mjs …` counts as the relative form when the path is literal (no expansion, `$`,
+ * backtick, `~` or glob) and exactly equal to `<root>/scripts/kit/feiten.mjs` for a root from `ctx.werkmappen()`, without
+ * normalization (spec rolhek-weigerroute/AC-2). Another path that ends in `scripts/kit/feiten.mjs`: null (its own refusal).
  * @param {readonly string[]} kern @param {{ parsed: Command, feiten: LeesFeiten }} bron
  * @returns {readonly string[] | null}
  */
@@ -1612,13 +1627,13 @@ function feitenKern(kern, { parsed, feiten }) {
   return bekend ? ['node', FEITEN, ...kern.slice(2)] : null;
 }
 
-// rolhek-lezen/AC-21: de endpoints van `gh api` voor de reviewer, met `{owner}` en `{repo}` letterlijk (gh vult de
-// basisrepository in). `<n>` uit [0-9]{1,12}, `<sha>` uit [0-9a-f]{7,40}, een query `?<q>` met <q> uit API_QUERY.
+// rolhek-lezen/AC-21: the endpoints of `gh api` for the reviewer, with `{owner}` and `{repo}` literal (gh fills in the
+// base repository). `<n>` from [0-9]{1,12}, `<sha>` from [0-9a-f]{7,40}, a query `?<q>` with <q> from API_QUERY.
 const API_N = '[0-9]{1,12}';
 const API_SHA = '[0-9a-f]{7,40}';
 const API_QUERY = '[A-Za-z0-9_.,:=&+-]+';
-// De rest van een zoekopdracht: zonder `&` en `=` (geen tweede `q` of `advanced_search`); `zoekScopeFout` toetst de woorden.
-// Haakjes mogen (rolhek-herstel/AC-1): `zoekScopeFout` splitst er ook op, zodat `x+OR(is:private)` een losse OR blijft.
+// The rest of a search query: without `&` and `=` (no second `q` or `advanced_search`); `zoekScopeFout` checks the words.
+// Brackets are allowed (rolhek-herstel/AC-1): `zoekScopeFout` splits on them too, so that `x+OR(is:private)` stays a single OR.
 const API_ZOEK_REST = '[A-Za-z0-9_.,:+()-]+';
 const API_PADEN = [
   `pulls(?:/${API_N}(?:/(?:comments|files|commits))?)?`,
@@ -1628,9 +1643,9 @@ const API_PADEN = [
   `commits/${API_SHA}(?:/status)?`,
 ];
 const API_ENDPOINT = new RegExp(`^repos/\\{owner\\}/\\{repo\\}/(?:${API_PADEN.join('|')})(?:\\?${API_QUERY})?$`);
-// Zoeken alleen in de eigen repository: `repo:` hoofdletterongevoelig, en de rest zonder `repo:`, `org:`, `user:` of operator (AC-16).
+// Search only in the own repository: `repo:` case insensitive, and the rest without `repo:`, `org:`, `user:` or operator (AC-16).
 const API_ZOEKEN = new RegExp(`^search/issues\\?q=[Rr][Ee][Pp][Oo]:\\{owner\\}/\\{repo\\}\\+(${API_ZOEK_REST})$`);
-// jq-namen die de omgeving, andere invoer of een module tonen, als los woord (ook `.env`, een geaccepteerd vals-positief).
+// jq names that show the environment, other input or a module, as a single word (also `.env`, an accepted false positive).
 const JQ_VERBODEN = /(?<![A-Za-z0-9_$])(?:env|\$env|inputs?|input_filename|\$__loc__|import|include)(?![A-Za-z0-9_])/i;
 const API_MELDING =
   'reviewer: `gh api` alleen met precies één endpoint, in zijn geheel tussen aanhalingstekens: "repos/{owner}/{repo}/<pad>" ' +
@@ -1642,9 +1657,9 @@ const API_MELDING =
   '$ENV, input, inputs, input_filename, $__loc__, import of include (spec rolhek-lezen/AC-21)';
 
 /**
- * `gh api` van de reviewer (rolhek-lezen/AC-21): GET op één endpoint uit de vaste lijst, met alleen `--paginate` en
- * `--jq <filter>`, elk als los woord en in willekeurige volgorde.
- * @param {readonly Woord[]} woorden de woorden na `gh api`
+ * `gh api` of the reviewer (rolhek-lezen/AC-21): GET on one endpoint from the fixed list, with only `--paginate` and
+ * `--jq <filter>`, each as a single word and in any order.
+ * @param {readonly Woord[]} woorden the words after `gh api`
  */
 function apiLeesRefusal(woorden) {
   /** @type {Woord[]} */
@@ -1665,7 +1680,7 @@ function apiLeesRefusal(woorden) {
 }
 
 /**
- * Het endpoint (AC-21): in zijn geheel tussen enkele of dubbele aanhalingstekens zonder `\`, niet geëxpandeerd en uit de lijst.
+ * The endpoint (AC-21): as a whole between single or double quotes without `\`, not expanded and from the list.
  * @param {Woord} woord
  */
 function apiEndpointToegestaan({ word, raw, expands }) {
@@ -1677,8 +1692,8 @@ function apiEndpointToegestaan({ word, raw, expands }) {
 }
 
 /**
- * Het filter van `--jq` (AC-21): geen stuurteken, geen expansie, geen onaangehaald glob- of brace-teken en geen naam uit
- * `JQ_VERBODEN`; verder volledige jq.
+ * The filter of `--jq` (AC-21): no control character, no expansion, no unquoted glob or brace character and no name
+ * from `JQ_VERBODEN`; otherwise full jq.
  * @param {Woord} woord
  */
 function jqFilterToegestaan({ word, pattern, expands }) {
@@ -1689,8 +1704,8 @@ function jqFilterToegestaan({ word, pattern, expands }) {
 const REVIEWER_OPS = new Set(['(', ')', '&', '|&']);
 
 /**
- * AC-12: voor de reviewer geen groepering, achtergrond of `|&`, getoetst op het hele commando, zodat ook een operator direct
- * na `)` (die aan geen segment hangt) telt.
+ * AC-12: for the reviewer no grouping, background or `|&`, checked on the whole command, so that an operator right after
+ * `)` (which hangs on no segment) counts too.
  * @param {string} command @param {string} role @returns {string[]}
  */
 function reviewerOperatoren(command, role) {
@@ -1699,8 +1714,8 @@ function reviewerOperatoren(command, role) {
 }
 
 /**
- * AC-12: een invoerredirect, een kopie van een descriptor, achtergrond (`&`), `|&` of groepering met `( … )` (de scheiding
- * `(` of `)` rond het segment); `{ …; }` weigert de leeslijst al op het woord `{`.
+ * AC-12: an input redirect, a copy of a descriptor, background (`&`), `|&` or grouping with `( … )` (the separator `(`
+ * or `)` around the segment); `{ …; }` is already refused by the read list on the word `{`.
  * @param {Command} parsed
  */
 function segmentVormFout({ inputs = [], kopieen = [], scheiding = '' }) {
@@ -1708,7 +1723,7 @@ function segmentVormFout({ inputs = [], kopieen = [], scheiding = '' }) {
 }
 
 /**
- * De leesvormen uit AC-11, AC-13 en AC-14; `undefined` als het commando er geen van is.
+ * The read forms from AC-11, AC-13 and AC-14; `undefined` when the command is none of them.
  * @param {readonly string[]} kern @param {{ parsed: Command, feiten: LeesFeiten }} bron
  * @returns {string | null | undefined}
  */
@@ -1720,8 +1735,8 @@ function lezerRefusal(kern, bron) {
 }
 
 /**
- * `wc`, `head`, `tail`, `sed` en `ls` van de reviewer (AC-11): de vorm uit `lezerPaden`, elk pad volgens `insideRepo`, en bij
- * `wc`, `head`, `tail` en `sed` een bestand dat git volgt (`ctx.gevolgd`, in één aanroep voor het hele commando).
+ * `wc`, `head`, `tail`, `sed` and `ls` of the reviewer (AC-11): the form from `lezerPaden`, every path per `insideRepo`,
+ * and for `wc`, `head`, `tail` and `sed` a file that git tracks (`ctx.gevolgd`, in one call for the whole command).
  * @param {readonly string[]} kern @param {{ parsed: Command, feiten: LeesFeiten }} bron
  */
 function bestandRefusal(kern, { parsed, feiten }) {
@@ -1733,8 +1748,8 @@ function bestandRefusal(kern, { parsed, feiten }) {
 }
 
 /**
- * De woorden van `argv` met hun vorm uit `Command.patterns` en `Command.raws` en of bash ze expandeert. `argv` is het
- * staartstuk van `words`; `patterns` en `raws` lopen achteraan gelijk op (`vangnetSegmenten` kan vooraan `do` weglaten).
+ * The words of `argv` with their form from `Command.patterns` and `Command.raws` and whether bash expands them. `argv`
+ * is the tail of `words`; `patterns` and `raws` run in step at the end (`vangnetSegmenten` can leave out `do` at the front).
  * @param {readonly string[]} argv @param {Command} parsed
  * @returns {Woord[]}
  */
@@ -1751,12 +1766,12 @@ function alsWoorden(argv, parsed) {
 }
 
 /**
- * `git grep` van de reviewer (rolhek-lezen/AC-6 en AC-7): vaste opties als los woord; zonder `-e` is het eerste losse woord
- * het patroon, daarna refs of paden volgens `insideRepo` zonder `:` vooraan; na `--` alleen paden volgens AC-8.
- * @param {readonly Woord[]} woorden de woorden na `git grep`
+ * `git grep` of the reviewer (rolhek-lezen/AC-6 and AC-7): fixed options as a single word; without `-e` the first single
+ * word is the pattern, then refs or paths per `insideRepo` without `:` at the front; after `--` only paths per AC-8.
+ * @param {readonly Woord[]} woorden the words after `git grep`
  */
 function grepRefusal(woorden) {
-  // Zonder `-e` is het eerste losse woord het patroon; met `-e` zijn alle losse woorden refs of paden (zoals git ze leest).
+  // Without `-e` the first single word is the pattern; with `-e` all single words are refs or paths (as git reads them).
   const stand = { patroonVolgt: !woorden.some(({ word }) => word === '-e') };
   for (let index = 0; index < woorden.length; index += 1) {
     const woord = woorden[index] ?? GEEN_WOORD;
@@ -1770,7 +1785,7 @@ function grepRefusal(woorden) {
 }
 
 /**
- * De waarde na `-e` (altijd het patroon, ook met `-` vooraan) of na `-C`, `-A`, `-B` (`[0-9]{1,3}`).
+ * The value after `-e` (always the pattern, also with `-` at the front) or after `-C`, `-A`, `-B` (`[0-9]{1,3}`).
  * @param {string} optie @param {Woord | undefined} waarde
  */
 function grepWaardeRefusal(optie, waarde) {
@@ -1780,7 +1795,7 @@ function grepWaardeRefusal(optie, waarde) {
 }
 
 /**
- * Een vlag uit `GREP_FLAGS`, het patroon (als `stand.patroonVolgt`) of een ref of pad volgens `insideRepo` zonder `:` vooraan.
+ * A flag from `GREP_FLAGS`, the pattern (when `stand.patroonVolgt`) or a ref or path per `insideRepo` without `:` at the front.
  * @param {Woord} woord @param {{ patroonVolgt: boolean }} stand
  */
 function grepWoordRefusal(woord, stand) {
@@ -1793,9 +1808,9 @@ function grepWoordRefusal(woord, stand) {
 }
 
 /**
- * Een patroon van `git grep` (rolhek-lezen/AC-7), getoetst op het woord zoals bash het aan git geeft: geen stuurteken
- * (U+0000 tot U+001F, U+007F), geen expansie (`$`, backtick buiten enkele aanhalingstekens) en geen onaangehaald glob- of
- * brace-teken (`Command.patterns`), dat bash tot bestandsnamen of extra woorden (`{x,-O}`) zou uitbreiden.
+ * A pattern of `git grep` (rolhek-lezen/AC-7), checked on the word as bash gives it to git: no control character
+ * (U+0000 to U+001F, U+007F), no expansion (`$`, backtick outside single quotes) and no unquoted glob or brace character
+ * (`Command.patterns`), which bash would expand to file names or extra words (`{x,-O}`).
  * @param {Woord} woord
  */
 function patroonRefusal({ word, pattern, expands }) {
@@ -1806,9 +1821,9 @@ function patroonRefusal({ word, pattern, expands }) {
 }
 
 /**
- * `git ls-files` van de reviewer (rolhek-lezen/AC-1 en AC-8): geen opties; elk woord, los of na `--`, is een pad volgens
- * `pathspecRefusal`.
- * @param {readonly Woord[]} woorden de woorden na `git ls-files`
+ * `git ls-files` of the reviewer (rolhek-lezen/AC-1 and AC-8): no options; every word, single or after `--`, is a path
+ * per `pathspecRefusal`.
+ * @param {readonly Woord[]} woorden the words after `git ls-files`
  */
 function lsFilesRefusal(woorden) {
   const streep = woorden.findIndex(({ word }) => word === '--');
@@ -1829,10 +1844,11 @@ function pathspecsRefusal(paden, head) {
 }
 
 /**
- * Eén padregel voor `git ls-files` en `git grep` (rolhek-lezen/AC-8): `insideRepo` met de globtekens `*`, `?`, `[` en `]`,
- * geen `:` vooraan (pathspec-magie). Een globteken moet aangehaald zijn (`Command.patterns`), zodat git de glob in de repo
- * toepast en niet bash. Leest het rolhek de aanhaling niet zeker (R-ROLE-11), dan is de weigering een geaccepteerd
- * vals-positief met een eigen melding; een woord zonder aanhalingsteken of `\` in `Command.raws` is echt onaangehaald.
+ * One path rule for `git ls-files` and `git grep` (rolhek-lezen/AC-8): `insideRepo` with the glob characters `*`, `?`,
+ * `[` and `]`, no `:` at the front (pathspec magic). A glob character must be quoted (`Command.patterns`), so that git
+ * applies the glob in the repo and not bash. When the role gate does not read the quoting for sure (R-ROLE-11), the
+ * refusal is an accepted false positive with a message of its own; a word without a quote or `\` in `Command.raws` is
+ * really unquoted.
  * @param {Woord} pad @param {'git grep' | 'git ls-files'} head
  */
 function pathspecRefusal({ word, pattern, raw }, head) {
@@ -1845,7 +1861,7 @@ function pathspecRefusal({ word, pattern, raw }, head) {
 }
 
 /**
- * De werkmap ligt in de repo: de root of een map eronder (rolhek-lezen/AC-9); onbekend (null) telt als erbuiten.
+ * The worktree is in the repo: the root or a directory under it (rolhek-lezen/AC-9); unknown (null) counts as outside.
  * @param {string | null} cwd @param {string} root
  */
 function werkmapInRepo(cwd, root) {
@@ -1855,10 +1871,10 @@ function werkmapInRepo(cwd, root) {
 }
 
 /**
- * Pad-wrapper, variabele vóór het commando (`X=… cmd`, `env X=… cmd`) of een commando buiten de leeslijst (rolhek-lezen/AC-4).
+ * Path wrapper, variable before the command (`X=… cmd`, `env X=… cmd`) or a command outside the read list (rolhek-lezen/AC-4).
  * @param {{ assignments: readonly string[], argv: readonly string[], pathWrappers: readonly string[], parsed: Command }} command
- * @param {{ cwd: string | null, root: string, feiten: LeesFeiten }} plek de werkmap van het segment (null: onbekend), de root
- *   van de repo en de lazy feiten uit `ctx.gevolgd` en `ctx.werkmappen`
+ * @param {{ cwd: string | null, root: string, feiten: LeesFeiten }} plek the worktree of the segment (null: unknown), the root
+ *   of the repo and the lazy facts from `ctx.gevolgd` and `ctx.werkmappen`
  * @param {Decision} decision
  */
 function reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root, feiten }, decision) {
@@ -1872,19 +1888,19 @@ function reviewerBash({ assignments, argv, pathWrappers, parsed }, { cwd, root, 
 /**
  * @param {readonly string[]} args
  * @param {{ flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean }} read
- * @param {readonly string[]} expanded `Command.expanded`, voor de waarde van `--search` (AC-16)
+ * @param {readonly string[]} expanded `Command.expanded`, for the value of `--search` (AC-16)
  */
 function readArgsAllowed(args, read, expanded) {
   let positional = 0;
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? '';
-    // Na `--` alleen paden: een woord met `-` vooraan geeft pnpm aan het script door, en dat kan het als optie lezen.
+    // After `--` only paths: pnpm passes a word with `-` at the front to the script, and that can read it as an option.
     if (arg === '--' && read.paths === true) return args.slice(index + 1).every((path) => insideRepo(path) && !path.startsWith('-'));
     if (read.values.includes(arg)) {
       index += 1;
       if (!waardeToegestaan(arg, args[index], expanded)) return false;
     } else if (arg.startsWith('-')) {
-      // `-<n>` (git log -5) is een aantal, geen optie.
+      // `-<n>` (git log -5) is a count, no option.
       if (!read.flags.includes(arg) && !(read.count === true && /^-\d+$/.test(arg))) return false;
     } else if (positional >= read.positional || !insideRepo(arg)) return false;
     else positional += 1;
@@ -1893,7 +1909,7 @@ function readArgsAllowed(args, read, expanded) {
 }
 
 /**
- * De generator via het script of rechtstreeks met node.
+ * The generator through the script or directly with node.
  * @param {string} program
  * @param {readonly string[]} args
  */
@@ -1903,7 +1919,7 @@ function isNewResource(program, args) {
 }
 
 /**
- * Wat voor elke rol verboden is (zelfreview, hooks overslaan, push naar main), plus wat alleen een subagent niet mag.
+ * What is forbidden for every role (self-review, skipping hooks, push to main), plus what only a subagent may not do.
  * @param {{ assignments: string[], argv: string[], expanded: readonly string[] }} command
  * @param {{ role: string, ctx: Ctx }} who
  * @param {Decision} decision
@@ -1917,7 +1933,7 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
     decision.deny.push('De agent zet CI niet lokaal; dit kan de hostcontrole van de runner omzeilen');
   if (program === 'git') decision.deny.push(...gitForbidden(args, { role, branch: ctx.branch }));
   if (program === 'git' && role === 'hoofdsessie') decision.ask.push(...gitPersistsProgram(args));
-  // Voor elk programma (ook pnpm test:db of bash scripts/runner.sh), en ook `export NAAM` of `declare -x NAAM=…`.
+  // For every program (also pnpm test:db or bash scripts/runner.sh), and also `export NAAM` or `declare -x NAAM=…`.
   const gitEnv = [...assignments, ...(ENV_EXPORTERS.has(program) ? args : [])].find((word) => GIT_ENV.test(word));
   if (gitEnv !== undefined)
     decision.deny.push(`${gitEnv.split('=')[0] ?? ''}: git-configuratie of -map via de omgeving kan de vertrouwde basis verleggen (ADR 0046)`);
@@ -1939,12 +1955,13 @@ function forbidden({ assignments, argv, expanded }, { role, ctx }, decision) {
     decision.deny.push('pnpm new:resource: alleen de hoofdsessie (ADR 0047 punt 6); wat hij schrijft, ziet het rolhek niet');
 }
 
-// Shell-sleutelwoorden die geen programma zijn; `{` en `[` staan daarom niet onder de glob-regel.
+// Shell keywords that are no program; that is why `{` and `[` are not under the glob rule.
 const SHELL_WORDS = new Set(['{', '}', '[', '[[', ']]', '!']);
 
 /**
- * Letterlijk: geen expansie (`$`, backtick), geen glob (`*`, `?`, `[`, `{`) en geen `~` vooraan; dan weet het rolhek
- * vóór het uitvoeren welk programma draait. `pattern` (`Command.patterns`): aangehaalde glob-tekens tellen niet (spec rolhek-vooraf AC-2 (b)).
+ * Literal: no expansion (`$`, backtick), no glob (`*`, `?`, `[`, `{`) and no `~` at the front; then the role gate knows
+ * before running which program runs. `pattern` (`Command.patterns`): quoted glob characters do not count (spec
+ * rolhek-vooraf AC-2 (b)).
  * @param {string} word
  * @param {string} [pattern]
  */
@@ -1952,33 +1969,34 @@ function literalWord(word, pattern = word) {
   return SHELL_WORDS.has(word) || (!/[$`]/.test(word) && !/[*?[{]/.test(pattern) && !pattern.startsWith('~'));
 }
 
-// Sleutelwoorden en omhulsels vóór het commandowoord. Hun opties zijn niet te overzien (`sudo --weird v`), dus na zo'n
-// begin moet elk woord van het segment letterlijk zijn: dicht falen, ook bij `time ls *.md`.
+// Keywords and wrappers before the command word. Their options cannot be overseen (`sudo --weird v`), so after such a
+// start every word of the segment must be literal: fail closed, also with `time ls *.md`.
 const KEYWORDS = new Set(['{', '}', '!', 'if', 'then', 'elif', 'else', 'fi', 'do', 'done', 'while', 'until']);
 const COMMAND_WRAPPERS = new Set(['time', 'env', 'nice', 'command', 'nohup', 'exec', 'stdbuf', 'timeout', 'sudo', 'coproc',
   'setsid', 'flock', 'watch', 'chroot', 'doas', 'unbuffer', 'parallel', 'script']);
 
-// Brace-expansie (`{` met verderop `,` of `..`: `g{h..h}`, `{g,x}h`) en POSIX-klassen (`[[:alpha:]]`, `[[=h=]]`, `[[.h.]]`, ook `[![:digit:]]`)
-// kunnen elke naam opleveren; een vangnet heeft geen expander nodig, dus dicht, ook onaangehaald `echo {a,b}`. Getoetst op
-// `Command.patterns`: tussen aanhalingstekens (`echo '{a,b}'`, een `--jq`-filter, `python3 -c "…{…}…"`) expandeert bash
-// niets en telt het teken niet (spec rolhek-vooraf AC-2 (b)). `[[` als los woord mag.
-// Programma's die met een geëxpandeerd argument (`$X`, `$(…)`) geen ander commando of GitHub-aanroep kunnen starten.
-// `sed` (`e`) en `awk` (`system()`) kunnen dat wel en staan er daarom niet in.
+// Brace expansion (`{` with a `,` or `..` further on: `g{h..h}`, `{g,x}h`) and POSIX classes (`[[:alpha:]]`, `[[=h=]]`,
+// `[[.h.]]`, also `[![:digit:]]`) can yield any name; a safety net needs no expander, so closed, also an unquoted
+// `echo {a,b}`. Checked on `Command.patterns`: between quotes (`echo '{a,b}'`, a `--jq` filter, `python3 -c "…{…}…"`)
+// bash expands nothing and the character does not count (spec rolhek-vooraf AC-2 (b)). `[[` as a single word is allowed.
+// Programs that cannot start another command or GitHub call with an expanded argument (`$X`, `$(…)`).
+// `sed` (`e`) and `awk` (`system()`) can, and that is why they are not in it.
 const EXPANSION_SAFE = new Set(['echo', 'printf', 'cat', 'ls', 'cp', 'mv', 'rm', 'mkdir', 'rmdir', 'touch', 'grep',
   'head', 'tail', 'wc', 'sort', 'uniq', 'diff', 'cmp', 'test', '[', 'cd', 'basename', 'dirname', 'realpath', 'readlink', 'stat',
   'file', 'du', 'df']);
-// Losse woorden die op een gh-opdracht wijzen, in hetzelfde segment als het variabele woord; bewust vals positief:
-// `echo $HOME run`, maar niet `cd $TMPDIR && gh issue list` (spec rolhek-vooraf AC-2 (a)).
+// Single words that point to a gh call, in the same segment as the variable word; a false positive on purpose:
+// `echo $HOME run`, but not `cd $TMPDIR && gh issue list` (spec rolhek-vooraf AC-2 (a)).
 const GH_SUBCOMMAND = /(?:^|[\s;&|(){}<>])(?:pr|api|repo|release|workflow|run|issue|label|secret|merge|review|create)(?=$|[\s;&|(){}<>])/;
 const SHELL_EXPANSION = /\{.*(?:,|\.\.)|\[[^\]]*\[[:=.]/s;
 
 /**
- * Een woord met een glob (`*`, `?`, `[…]`) waarvan de naam `gh` of `gh.exe` kan zijn, op elke positie: zo hangt de regel
- * niet af van een lijst omhulsels (`setsid /usr/bin/g[h] …`). `cat g*.txt` en `ls src/*.ts` matchen niet. `word` is de
- * vorm uit `Command.patterns`: een aangehaald glob-teken telt niet (spec rolhek-vooraf AC-2 (b)). Een klasse volgens bash: `g[]h]` en
- * `g[[:alpha:]]` passen op gh; zonder sluitende `]` is de `[` letterlijk (`g[!]`, `[^]h`; spec rolhek-vooraf AC-2 (c), #622). `ruim`
- * (`Command.ruim`): het commando had een `\`, `'` of `"`; een klasse kan dan op elk teken passen (`/usr/bin/[\!g]h`; review
- * B3, eigenaarbesluit 7 november 2026). Een aangehaalde `[` is in `patterns` al `QUOTED` en opent dus nooit een klasse.
+ * A word with a glob (`*`, `?`, `[…]`) whose name can be `gh` or `gh.exe`, at any position: so the rule does not depend
+ * on a list of wrappers (`setsid /usr/bin/g[h] …`). `cat g*.txt` and `ls src/*.ts` do not match. `word` is the form from
+ * `Command.patterns`: a quoted glob character does not count (spec rolhek-vooraf AC-2 (b)). A class as bash reads it:
+ * `g[]h]` and `g[[:alpha:]]` match gh; without a closing `]` the `[` is literal (`g[!]`, `[^]h`; spec rolhek-vooraf
+ * AC-2 (c), #622). `ruim` (`Command.ruim`): the command had a `\`, `'` or `"`; a class can then match any character
+ * (`/usr/bin/[\!g]h`; review B3, owner decision 7 November 2026). A quoted `[` is already `QUOTED` in `patterns` and so
+ * never opens a class.
  * @param {string} word @param {boolean} [ruim]
  */
 function globForGh(word, ruim = false) {
@@ -1989,13 +2007,13 @@ function globForGh(word, ruim = false) {
     const matcher = new RegExp(`^${pattern}$`, 'i');
     return matcher.test('gh') || matcher.test('gh.exe');
   } catch {
-    // Na `globTekstRegex` hoort elk patroon geldig te zijn; lukt het toch niet, dan dicht.
+    // After `globTekstRegex` every pattern should be valid; if it still fails, closed.
     return true;
   }
 }
 
 /**
- * Eén teken van een shell-glob buiten een klasse als reguliere expressie: `*`, `?` of een letterlijk teken.
+ * One character of a shell glob outside a class as a regular expression: `*`, `?` or a literal character.
  * @param {string} part
  */
 function globPart(part) {
@@ -2005,8 +2023,8 @@ function globPart(part) {
 }
 
 /**
- * Het eerste woord dat als commandowoord kan dienen en niet letterlijk is, of null. Na toewijzingen telt het eerste woord;
- * begint het segment met een sleutelwoord of omhulsel, dan telt elk woord. `patterns`: `Command.patterns` (zelfde index).
+ * The first word that can serve as command word and is not literal, or null. After assignments the first word counts;
+ * when the segment starts with a keyword or wrapper, every word counts. `patterns`: `Command.patterns` (same index).
  * @param {readonly string[]} words
  * @param {readonly string[]} patterns
  * @returns {string | null}
@@ -2025,14 +2043,14 @@ function hiddenCommandWord(words, patterns) {
 }
 
 const FIND_EXEC = new Set(['-exec', '-execdir', '-ok', '-okdir']);
-// Na xargs of find -exec: een omhulsel, shell of git kan met argumenten uit een bestand of stdin alsnog gh of een
-// git-alias (`!gh …`) starten. Dicht falen: zo'n commandowoord is altijd verboden, ook zonder zichtbare gh erna.
+// After xargs or find -exec: a wrapper, shell or git can still start gh or a git alias (`!gh …`) with arguments from a
+// file or stdin. Fail closed: such a command word is always forbidden, also without a visible gh after it.
 const INDIRECT_LAUNCHERS = new Set([...COMMAND_WRAPPERS, 'git', 'eval', 'xargs', 'find', 'bash', 'sh', 'zsh', 'dash', 'ksh']);
 
 /**
- * Programma's die een ander commando starten: xargs met vervangtekst of find -exec met een commandowoord dat niet
- * letterlijk is, en eval of `bash -c` met expansie (voor elke rol); voor een subagent elke xargs of find -exec met een
- * commandowoord.
+ * Programs that start another command: xargs with replacement text or find -exec with a command word that is not
+ * literal, and eval or `bash -c` with expansion (for every role); for a subagent every xargs or find -exec with a
+ * command word.
  * @param {string} program
  * @param {readonly string[]} args
  * @param {string} role
@@ -2064,7 +2082,7 @@ function indirectForbidden(program, args, role) {
 const XARGS_OPTIONS_WITH_VALUE = /^-[IJnLPsdEaRS]$/;
 
 /**
- * Het commandowoord van xargs en de vervangtekst (`-I %`, `-I%`, `-J %`, `-i`, `--replace[=R]`), of null.
+ * The command word of xargs and the replacement text (`-I %`, `-I%`, `-J %`, `-i`, `--replace[=R]`), or null.
  * @param {readonly string[]} args
  * @returns {{ command: string | null, replace: string | null }}
  */
@@ -2086,8 +2104,8 @@ function xargsCall(args) {
 
 /** @typedef {{ program: string, args: readonly string[], expanded: readonly string[] }} Invocation */
 
-// Subagents lezen alleen bij GitHub (eigenaarkeuze): al het andere, ook aliassen (`gh pr new`), `gh auth` en
-// `gh extension`, weigert het rolhek. `gh api` loopt via apiReads. Issues en aliassen lezen mag (spec leerlus, AC-7).
+// Subagents only read at GitHub (owner choice): the role gate refuses everything else, also aliases (`gh pr new`),
+// `gh auth` and `gh extension`. `gh api` goes through apiReads. Reading issues and aliases is allowed (spec leerlus, AC-7).
 const SUBAGENT_GH = [
   /^pr (?:view|diff|checks|list|status)$/,
   /^run (?:view|list|watch)$/,
@@ -2099,7 +2117,7 @@ const SUBAGENT_GH = [
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
 
 /**
- * `gh` buiten de allowlist. gh achter een omhulsel, xargs of `bash -c` vangt rawForbidden op de ruwe tekst.
+ * `gh` outside the allowlist. rawForbidden catches gh behind a wrapper, xargs or `bash -c` on the raw text.
  * @param {Invocation} command
  * @returns {string[]}
  */
@@ -2111,15 +2129,15 @@ function subagentGitHub({ program, args }) {
 }
 
 const CURL_CONFIG = /^(?:-[a-zA-Z]*K|--config(?:=|$)|--netrc|-e$|--execute(?:=|$))/;
-// Tokenvormen voor curl/wget: een tokenwoord of credentialoptie (curl `--user`, wget `--http-user`, `--http-password`,
-// `--password`), of `-u`/`-U` alleen of in een cluster van korte opties (`-u`, `-su`, `-uuser:x`; één `-`, niet `--…`).
+// Token forms for curl/wget: a token word or credential option (curl `--user`, wget `--http-user`, `--http-password`,
+// `--password`), or `-u`/`-U` alone or in a cluster of short options (`-u`, `-su`, `-uuser:x`; one `-`, not `--…`).
 const TOKEN_WOORD = /authorization|bearer|token|--user\b|--http-user\b|--http-password\b|--password\b/i;
 const KORT_U = /(?:^|\s)-[a-zA-Z]*u/i;
 
 /**
- * curl/wget met een token en ergens "github" in de argumenten (hoofdletterongevoelig, elke vorm: github.com, GHES,
- * raw.githubusercontent.com), een config- of headerbestand (`-K`, een headerbestand via -H) of een niet-letterlijk argument
- * (`"$U"`): wat er dan naar buiten gaat, ziet het rolhek niet.
+ * curl/wget with a token and "github" somewhere in the arguments (case insensitive, every form: github.com, GHES,
+ * raw.githubusercontent.com), a config or header file (`-K`, a header file through -H) or a non-literal argument
+ * (`"$U"`): what then goes out, the role gate does not see.
  * @param {Invocation} command
  * @returns {string[]}
  */
@@ -2128,7 +2146,7 @@ function subagentTokens({ program, args, expanded }) {
   /** @type {string[]} */
   const found = [];
   const text = args.join(' ');
-  // Bewust overal in de tekst (deny-kant): "github" in elke vorm, geen hostparsing (spec codeql-bewaking, OV-1).
+  // On purpose anywhere in the text (deny side): "github" in every form, no host parsing (spec codeql-bewaking, OV-1).
   if (/github/i.test(text) && (TOKEN_WOORD.test(text) || KORT_U.test(text)))
     found.push('subagent: GitHub-API met een token via curl/wget omzeilt de gh-allowlist; gebruik een lezende gh-opdracht');
   const headerFile = (/** @type {string} */ arg, /** @type {number} */ index) =>
@@ -2141,8 +2159,8 @@ function subagentTokens({ program, args, expanded }) {
 }
 
 /**
- * Brede formattering: `pnpm lint --fix` (ook via `run`), xargs met prettier/eslint die schrijft, of prettier/eslint met
- * `--write`/`-w`/`--fix` zonder expliciete bestanden.
+ * Broad formatting: `pnpm lint --fix` (also through `run`), xargs with prettier/eslint that writes, or prettier/eslint
+ * with `--write`/`-w`/`--fix` without explicit files.
  * @param {Invocation} command
  * @param {Ctx} ctx
  * @returns {string[]}
@@ -2160,7 +2178,7 @@ function subagentFormatting({ program, args }, ctx) {
 const PNPM_OPTIONS_WITH_VALUE = new Set(['-C', '--dir', '-F', '--filter', '--filter-prod', '--reporter', '--loglevel', '--workspace-concurrency', '--test-pattern', '--changed-files-ignore-pattern']);
 
 /**
- * Het pnpm-commando met zijn argumenten, na de pnpm-opties en `run` (`pnpm -s --dir . run format` → `['format']`).
+ * The pnpm command with its arguments, after the pnpm options and `run` (`pnpm -s --dir . run format` → `['format']`).
  * @param {readonly string[]} args
  * @returns {readonly string[]}
  */
@@ -2172,7 +2190,7 @@ function pnpmCommand(args) {
 }
 
 /**
- * Het aangeroepen programma achter een starter (`pnpm exec`, `pnpm dlx`, `pnpm <bin>`, `npx`).
+ * The called program behind a starter (`pnpm exec`, `pnpm dlx`, `pnpm <bin>`, `npx`).
  * @param {string} program
  * @param {readonly string[]} args
  * @returns {{ tool: string, rest: readonly string[] }}
@@ -2194,7 +2212,7 @@ const FORMATTER_WRITES = /^(?:--write|--fix|-[a-zA-Z]*w[a-zA-Z]*)(?:=|$)/;
 const FORMATTER_OPTIONS_WITH_VALUE = new Set(['-c', '--config', '--ignore-path', '--plugin', '--parser', '--log-level', '--cache-location', '--cache-strategy', '--stdin-filepath', '--stdin-filename', '--ext', '--rule', '-f', '--format', '-o', '--output-file', '--max-warnings', '--ignore-pattern', '--fix-type', '--env', '--global', '--parser-options', '--rulesdir', '--resolve-plugins-relative-to', '--suppressions-location', '--concurrency', '--flag']);
 
 /**
- * prettier/eslint die schrijft zonder expliciete bestanden: geen operand, `.`, een map, een glob of iets buiten de repo.
+ * prettier/eslint that writes without explicit files: no operand, `.`, a directory, a glob or something outside the repo.
  * @param {{ tool: string, rest: readonly string[] }} call
  * @param {Ctx} ctx
  */
@@ -2245,9 +2263,9 @@ export function gitForbidden(args, { role, branch }) {
   return found;
 }
 
-// `--output` en elke afkorting ervan (git accepteert een unieke prefix); `--op…` tot `--open-files-in-pager` bij git grep.
+// `--output` and every abbreviation of it (git accepts a unique prefix); `--op…` up to `--open-files-in-pager` with git grep.
 /**
- * `arg` is `full` of een afkorting ervan vanaf `min` tekens (git accepteert een unieke prefix), met of zonder `=waarde`.
+ * `arg` is `full` or an abbreviation of it from `min` characters on (git accepts a unique prefix), with or without `=waarde`.
  * @param {string} arg
  * @param {string} full
  * @param {number} min
@@ -2257,14 +2275,14 @@ function abbreviates(arg, full, min) {
   return name.length >= min && full.startsWith(name);
 }
 
-// Git-subcommando's met de diff-optie `--output=<bestand>`.
+// Git subcommands with the diff option `--output=<bestand>`.
 const DIFF_OUTPUT = new Set(['diff', 'log', 'show', 'diff-tree', 'diff-index', 'diff-files', 'range-diff', 'whatchanged', 'reflog', 'stash']);
 
 /**
- * Opties waarmee een leescommando een bestand schrijft of een programma start, voor elke rol (spec rolhek-lezen/AC-2):
- * `--output` bij de diff-familie (git staat daar geen afkorting toe; de afkortingen weigeren we defensief),
- * `git format-patch -o` (ook in een cluster, `-ko`)/`--output-directory`/`--output` en `git grep -O`/`--open-files-in-pager`, ook in een cluster (`-nOvim`).
- * Bekend vals-positief: `--output` als waarde van een andere optie (`git log -S --output`).
+ * Options with which a read command writes a file or starts a program, for every role (spec rolhek-lezen/AC-2):
+ * `--output` with the diff family (git allows no abbreviation there; the abbreviations are refused defensively),
+ * `git format-patch -o` (also in a cluster, `-ko`)/`--output-directory`/`--output` and `git grep -O`/`--open-files-in-pager`,
+ * also in a cluster (`-nOvim`). Known false positive: `--output` as value of another option (`git log -S --output`).
  * @param {string} subcommand
  * @param {readonly string[]} rest
  */
@@ -2278,11 +2296,11 @@ function gitWriteOptions(subcommand, rest) {
   return [];
 }
 
-// Korte opties van git grep die een waarde nemen: de rest van het cluster of het volgende woord is die waarde.
+// Short options of git grep that take a value: the rest of the cluster or the next word is that value.
 const GREP_VALUE_FLAGS = 'efABCm';
 
 /**
- * `-O` in een cluster (`-O`, `-nOvim`, `-iO`) of `--op…` tot `--open-files-in-pager`; `-eFOO` en `-e -O` zijn een patroon.
+ * `-O` in a cluster (`-O`, `-nOvim`, `-iO`) or `--op…` up to `--open-files-in-pager`; `-eFOO` and `-e -O` are a pattern.
  * @param {readonly string[]} rest
  */
 function grepOpensFiles(rest) {
@@ -2298,7 +2316,7 @@ function grepOpensFiles(rest) {
 }
 
 /**
- * Leest een cluster korte opties van git grep tot de eerste optie die een waarde neemt.
+ * Reads a cluster of short options of git grep up to the first option that takes a value.
  * @param {string} cluster
  * @returns {'open' | 'waarde-volgt' | 'geen'}
  */
@@ -2312,8 +2330,8 @@ function grepCluster(cluster) {
 }
 
 /**
- * Een git-alias die een shellcommando start (`-c alias.x=!…`, `git config alias.x '!…'`) of zijn waarde uit de omgeving haalt
- * (`--config-env alias.x=VAR`); `git -c core.quotepath=false log` mag.
+ * A git alias that starts a shell command (`-c alias.x=!…`, `git config alias.x '!…'`) or takes its value from the
+ * environment (`--config-env alias.x=VAR`); `git -c core.quotepath=false log` is allowed.
  * @param {readonly string[]} args
  * @param {{ subcommand: string, rest: readonly string[], config: readonly string[] }} git
  */
@@ -2324,11 +2342,11 @@ function shellAlias(args, { subcommand, rest, config }) {
   return subcommand === 'config' && rest.some((arg) => /^alias\./i.test(arg)) && rest.some((arg) => /^\s*!/.test(arg));
 }
 
-// git accepteert elke unieke prefix van een long option: `--d` t/m `--delete`.
+// git accepts every unique prefix of a long option: `--d` up to `--delete`.
 const BRANCH_DELETE_FLAGS = /^(?:--d(?:e(?:l(?:e(?:t(?:e)?)?)?)?)?|-[a-zA-Z]*[dD][a-zA-Z]*)$/;
 
 /**
- * `git branch -d/-D/--delete` met `main` of `refs/heads/main` als operand.
+ * `git branch -d/-D/--delete` with `main` or `refs/heads/main` as operand.
  * @param {readonly string[]} rest
  */
 function deletesMain(rest) {
@@ -2339,7 +2357,7 @@ function deletesMain(rest) {
 const COMMIT_VALUE_FLAGS = new Set(['m', 'F', 'C', 'c', 't', 'S']);
 
 /**
- * `-n` in een cluster (`-an`, `-nm x`), niet in de waarde van `-m`.
+ * `-n` in a cluster (`-an`, `-nm x`), not in the value of `-m`.
  * @param {readonly string[]} rest
  */
 function commitSkipsHooks(rest) {
@@ -2368,12 +2386,12 @@ function clusterFlags(cluster) {
   return { hooks: false, takesNext: false };
 }
 
-// De hooks lezen besluiten en autoRunner uit de lokale ref origin/main (ADR 0046). Een eigen commit of een andere
-// remote onder die naam zou bevoegdheid geven die nooit is toegekend; de CI-guard leest main bij GitHub en blijft de grens.
+// The hooks read decisions and autoRunner from the local ref origin/main (ADR 0046). An own commit or another remote
+// under that name would give authority that was never granted; the CI guard reads main at GitHub and stays the boundary.
 const TRUSTED_CONFIG = /^(?:remote\.origin\.|url\.|include\.|includeif\.)/i;
 const TRUSTED_NAME = /^(?:refs\/(?:heads|tags)\/)?origin\/(?:main|HEAD)$/;
 const TRUSTED_DESTINATION = /:\+?(?:refs\/remotes\/)?origin\/(?:main|HEAD|\*)$/;
-// Omgevingsvariabelen die git een andere config, repository of werkmap geven (`GIT_CONFIG_COUNT`, `GIT_DIR`, ...).
+// Environment variables that give git another config, repository or worktree (`GIT_CONFIG_COUNT`, `GIT_DIR`, ...).
 const GIT_ENV = /^GIT_(?:CONFIG\w*|DIR|WORK_TREE|TEMPLATE_DIR)(?:=|$)/;
 const ENV_EXPORTERS = new Set(['export', 'declare', 'typeset', 'readonly', 'local']);
 const READ_ONLY_CONFIG = ['--get', '--get-all', '--get-regexp', '--list', '-l', '--show-origin'];
@@ -2390,7 +2408,7 @@ function movesTrustedBase(subcommand, rest) {
       if (rest.some((arg) => arg.length > 2 && '--stdin'.startsWith(arg))) return true;
       return rest.some((arg) => /^refs\/remotes\/origin\//.test(arg));
     case 'replace':
-      // Een vervangend object laat main naar andere inhoud wijzen; alleen de lijst lezen mag.
+      // A replacement object makes main point to other content; only reading the list is allowed.
       return !(rest.length === 0 || rest.includes('--list') || rest.includes('-l'));
     case 'symbolic-ref':
       return rest.some((arg) => /^refs\/remotes\/origin\//.test(arg));
@@ -2401,7 +2419,7 @@ function movesTrustedBase(subcommand, rest) {
     case 'switch':
       return rest.some((arg, index) => ['-b', '-B', '-c', '-C'].includes(arg) && TRUSTED_NAME.test(rest[index + 1] ?? ''));
     case 'fetch':
-      // Ook vanaf origin: `origin feat/x:refs/remotes/origin/main` buigt de basis om. `git fetch origin main` mag.
+      // Also from origin: `origin feat/x:refs/remotes/origin/main` bends the base. `git fetch origin main` is allowed.
       return operands.slice(1).some((spec) => TRUSTED_DESTINATION.test(spec));
     case 'remote':
       return ['add', 'set-url', 'rename', 'remove', 'rm', 'set-head', 'set-branches'].includes(operands[0] ?? '');
@@ -2412,9 +2430,9 @@ function movesTrustedBase(subcommand, rest) {
   }
 }
 
-// `git config` dat alleen leest (allowlist): een leesactie, of de oude vorm met precies één sleutel. Elke andere optie of
-// vorm telt als schrijven; een sleutel als core.fsmonitor of diff.external laat git later een programma starten, ook in
-// de git-aanroepen van de hooks, die buiten de sandbox draaien.
+// `git config` that only reads (allowlist): a read action, or the old form with exactly one key. Every other option or
+// form counts as writing; a key such as core.fsmonitor or diff.external makes git start a program later, also in the
+// git calls of the hooks, which run outside the sandbox.
 const CONFIG_READ_ACTIONS = new Set(['--get', '--get-all', '--get-regexp', '--get-urlmatch', '--get-color', '--get-colorbool', '--list', '-l']);
 const CONFIG_READ_SUBCOMMANDS = new Set(['get', 'list']);
 const CONFIG_READ_FLAGS = new Set(['--show-origin', '--show-scope', '--null', '-z', '--name-only', '--bool', '--int', '--bool-or-int', '--bool-or-str', '--path', '--expiry-date', '--no-type', '--global', '--system', '--local', '--worktree', '--includes', '--no-includes', '--fixed-value', '--all', '--regexp']);
@@ -2424,9 +2442,9 @@ const CONFIG_WRITE =
   'git config schrijft de git-configuratie; een sleutel als core.fsmonitor start later een programma buiten de sandbox. Subagent: alleen lezen (--get, --list, get, list); hoofdsessie: de eigenaar beslist (ADR 0045)';
 
 /**
- * Git-aanroepen die blijvend een programma in de repository kunnen zetten dat de hooks later buiten de sandbox starten:
- * `git config` dat schrijft, een alias via `-c` (het rolhek ziet dan niet welk subcommando draait) en `git init` met een
- * template (zet hooks in .git/hooks). Subagent: weigeren; hoofdsessie: vragen.
+ * Git calls that can durably put a program in the repository that the hooks later start outside the sandbox:
+ * `git config` that writes, an alias through `-c` (the role gate then does not see which subcommand runs) and `git init`
+ * with a template (puts hooks in .git/hooks). Subagent: refuse; main session: ask.
  * @param {readonly string[]} args
  * @returns {string[]}
  */
@@ -2443,13 +2461,13 @@ export function gitPersistsProgram(args) {
 }
 
 /**
- * Of `git config <rest>` alleen leest; onbekende opties en vormen tellen als schrijven (fail closed).
+ * Whether `git config <rest>` only reads; unknown options and forms count as writing (fail closed).
  * @param {readonly string[]} rest
  */
 export function configReadsOnly(rest) {
   let action = false;
   let index = 0;
-  // Git leest opties alleen vóór de eerste operand; alles erna is operand (`git config k v -l` zet k).
+  // Git reads options only before the first operand; everything after it is an operand (`git config k v -l` sets k).
   for (; index < rest.length; index += 1) {
     const arg = rest[index] ?? '';
     const name = arg.split('=')[0] ?? '';
@@ -2466,7 +2484,7 @@ export function configReadsOnly(rest) {
   if (action) return true;
   const [first = ''] = operands;
   if (CONFIG_READ_SUBCOMMANDS.has(first)) return true;
-  // De oude vorm leest met precies één sleutel; een sleutel heeft altijd een punt, de subcommando's (set, edit, …) niet.
+  // The old form reads with exactly one key; a key always has a dot, the subcommands (set, edit, …) do not.
   return operands.length === 1 && first.includes('.');
 }
 
@@ -2488,13 +2506,13 @@ function pushesMain(rest, branch) {
   return refspecs.some((spec) => /(?:^|:)\+?(?:refs\/heads\/)?main$/.test(spec) || (spec === 'HEAD' && branch === 'main'));
 }
 
-// Git accepteert elke unieke prefix van een long option: alles vanaf `--forc` is --force, --force-with-lease[=…] of
-// --force-if-includes. `--fo`/`--for` zijn ambigu met --follow-tags en weigert git zelf; --follow-tags moet door.
+// Git accepts every unique prefix of a long option: everything from `--forc` on is --force, --force-with-lease[=…] or
+// --force-if-includes. `--fo`/`--for` are ambiguous with --follow-tags and git refuses them itself; --follow-tags must pass.
 const FORCE_OPTIONS = /^--forc/;
 const PUSH_OPTIONS_WITH_VALUE = new Set(['--push-option', '--repo', '--receive-pack', '--exec']);
 
 /**
- * `--force`, `--force-with-lease[=…]`, `--force-if-includes`, `-f` (ook in een cluster als `-uf`) of een refspec met `+`.
+ * `--force`, `--force-with-lease[=…]`, `--force-if-includes`, `-f` (also in a cluster such as `-uf`) or a refspec with `+`.
  * @param {readonly string[]} rest
  */
 function forcePushes(rest) {
@@ -2503,7 +2521,7 @@ function forcePushes(rest) {
     if (FORCE_OPTIONS.test(arg) || arg.startsWith('+')) return true;
     if (PUSH_OPTIONS_WITH_VALUE.has(arg)) index += 1;
     else if (/^-[^-]/.test(arg)) {
-      // `-o <optie>`: wat na `o` in het cluster staat, is de waarde, geen vlag; `-uo` neemt het volgende argument.
+      // `-o <optie>`: what is after `o` in the cluster is the value, no flag; `-uo` takes the next argument.
       const [flags = ''] = arg.slice(1).split('o');
       if (flags.includes('f')) return true;
       if (arg.endsWith('o')) index += 1;
@@ -2514,17 +2532,17 @@ function forcePushes(rest) {
 
 const GH_ISSUE_WRITES = new Set(['create', 'new', 'edit', 'close', 'reopen', 'delete', 'transfer', 'lock', 'unlock', 'pin', 'unpin', 'comment', 'develop']);
 const GH_ISSUE_READS = new Set(['list', 'ls', 'view', 'status']);
-// gh-vlaggen zonder waarde; cobra neemt bij elke andere vlag zonder `=` het volgende woord als waarde.
+// gh flags without a value; with every other flag without `=` cobra takes the next word as value.
 const GH_BOOL_FLAGS = new Set(['--help', '-h', '--version']);
 const LEERPUNT = 'leerpunt';
 const GH_ISSUE_WRITE_TEXT = new RegExp(`\\bgh\\b.*\\bissue\\b.*\\b(?:${[...GH_ISSUE_WRITES].join('|')})\\b`);
-// Programma's die een ander commando uitvoeren; het rolhek ziet dat commando niet als eigen segment.
+// Programs that run another command; the role gate does not see that command as a segment of its own.
 const COMMAND_RUNNERS = new Set(['xargs', 'eval', 'exec', 'command', 'time', 'timeout', 'nohup', 'nice', 'parallel', 'watch', 'find']);
-// De ingebouwde gh-groepen; een ander eerste woord is een alias (`gh alias set ic 'issue create'`) of extensie.
+// The built-in gh groups; another first word is an alias (`gh alias set ic 'issue create'`) or extension.
 const GH_GROUPS = new Set(['agent-task', 'alias', 'api', 'attestation', 'auth', 'browse', 'cache', 'codespace', 'completion', 'config', 'copilot', 'extension', 'gist', 'gpg-key', 'help', 'issue', 'label', 'licenses', 'org', 'pr', 'preview', 'project', 'release', 'repo', 'ruleset', 'run', 'search', 'secret', 'ssh-key', 'status', 'variable', 'version', 'workflow', '--help', '-h', '--version']);
 
 /**
- * Zet een segment van het commando `GH_REPO` of `GH_HOST` (`GH_REPO=… gh`, `env GH_HOST=…`, `export GH_REPO=… &&`)?
+ * Does a segment of the command set `GH_REPO` or `GH_HOST` (`GH_REPO=… gh`, `env GH_HOST=…`, `export GH_REPO=… &&`)?
  * @param {Iterable<{ words: string[] }>} commands
  */
 function zetGhOmgeving(commands) {
@@ -2536,8 +2554,8 @@ function zetGhOmgeving(commands) {
 }
 
 /**
- * De woorden die gh als commando leest, zoals cobra ze vindt: een vlag zonder `=` neemt het volgende woord als waarde
- * (`gh --duplicate-of 3 issue close 1`), behalve `--help`/`-h`/`--version`. Waarden van opties zijn dus geen subcommando.
+ * The words gh reads as a command, as cobra finds them: a flag without `=` takes the next word as value
+ * (`gh --duplicate-of 3 issue close 1`), except `--help`/`-h`/`--version`. So values of options are no subcommand.
  * @param {readonly string[]} args
  */
 function ghCommandWords(args) {
@@ -2546,7 +2564,7 @@ function ghCommandWords(args) {
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? '';
     if (arg === '--') break;
-    if (arg === '' || arg === '-') continue; // cobra slaat lege woorden over; `-` is stdin, geen commando
+    if (arg === '' || arg === '-') continue; // cobra skips empty words; `-` is stdin, no command
     if (!arg.startsWith('-')) words.push(arg);
     else if (!arg.includes('=') && !GH_BOOL_FLAGS.has(arg) && !/^-[^-]./.test(arg)) index += 1;
   }
@@ -2554,8 +2572,8 @@ function ghCommandWords(args) {
 }
 
 /**
- * De schrijfactie van `gh issue <subcommando>` (`new` is de ingebouwde alias van `create`), of leeg. Een onbekend
- * subcommando telt als schrijvend; liever een vraag te veel dan een omzeiling.
+ * The write action of `gh issue <subcommando>` (`new` is the built-in alias of `create`), or empty. An unknown
+ * subcommand counts as writing; rather one question too many than a bypass.
  * @param {readonly string[]} args
  */
 function ghIssueAction(args) {
@@ -2565,21 +2583,21 @@ function ghIssueAction(args) {
 }
 
 /**
- * Een gh-issue-schrijfactie die het rolhek niet als eigen commando ziet: in `$( )` of backticks, in `sh -c`/`-lc`, of
- * achter een programma dat een commando uitvoert (`xargs`, `eval`).
+ * A gh issue write action the role gate does not see as a command of its own: in `$( )` or backticks, in `sh -c`/`-lc`,
+ * or behind a program that runs a command (`xargs`, `eval`).
  * @param {string} program
  * @param {readonly string[]} args
  */
 function verborgenGhIssue(program, args) {
   const shell = SHELLS.has(program) && args.some((arg) => /^-[a-z]*c[a-z]*$/.test(arg));
   if (shell || COMMAND_RUNNERS.has(program)) return GH_ISSUE_WRITE_TEXT.test(args.join(' '));
-  // Backticks zonder aanhalingstekens splitst de parser over meerdere woorden; toets dan het hele commando.
+  // The parser splits backticks without quotes over several words; then check the whole command.
   if (args.some((arg) => arg.includes('`'))) return GH_ISSUE_WRITE_TEXT.test(args.join(' '));
   return args.some((arg) => /\$\(/.test(arg) && GH_ISSUE_WRITE_TEXT.test(arg));
 }
 
 /**
- * Subagent: een gh-alias kan elke opdracht verbergen, dus geen `gh alias set|import` en geen onbekend eerste woord.
+ * Subagent: a gh alias can hide any call, so no `gh alias set|import` and no unknown first word.
  * @param {readonly string[]} args
  */
 function ghAliasReden(args) {
@@ -2591,10 +2609,10 @@ function ghAliasReden(args) {
 }
 
 /**
- * Leerlus (ADR 0059, spec leerlus): een subagent schrijft geen issues; de hoofdsessie dient zonder vraag alleen een leerpunt
- * in, met `--repo`/`-R` gelijk aan `template.repository` en precies één `--label leerpunt`. Bijwerken en sluiten (ADR 0101,
- * spec leerlus-bewijs AC-11) alleen in de vormen van `bijwerkAfwijking`. Elke andere schrijfactie is ask; het rolhek geeft
- * zelf geen allow.
+ * Learning loop (ADR 0059, spec leerlus): a subagent writes no issues; the main session files without a question only a
+ * lesson, with `--repo`/`-R` equal to `template.repository` and exactly one `--label leerpunt`. Updating and closing
+ * (ADR 0101, spec leerlus-bewijs AC-11) only in the forms of `bijwerkAfwijking`. Every other write action is ask; the
+ * role gate itself gives no allow.
  * @param {readonly string[]} argv
  * @param {{ role: string, ctx: Ctx, setsGhEnv: boolean }} who
  * @param {Decision} decision
@@ -2614,7 +2632,7 @@ function ghIssue(argv, { role, ctx, setsGhEnv }, decision) {
     decision.deny.push(`subagent: gh issue ${action} doet alleen de hoofdsessie (ADR 0059)`);
     return;
   }
-  // Spec template-repo AC-3: het doel is `template.repository`, in de template en in een app (ADR 0059); geen terugval.
+  // Spec template-repo AC-3: the target is `template.repository`, in the template and in an app (ADR 0059); no fallback.
   const repository = ctx.config.template?.repository;
   const reden = repository === undefined
     ? 'template.repository ontbreekt in .claude/gates.json'
@@ -2625,7 +2643,7 @@ function ghIssue(argv, { role, ctx, setsGhEnv }, decision) {
   if (reden !== '') decision.ask.push(`gh issue ${action} buiten de leerpuntvorm: ${reden} (${adr})`);
 }
 
-// Spec leerlus-bewijs AC-11 (ADR 0101 punt 5): per actie de opties naast `--repo`, als lange naam; korte vormen via GH_KORT.
+// Spec leerlus-bewijs AC-11 (ADR 0101 point 5): per action the options next to `--repo`, as long name; short forms through GH_KORT.
 const BIJWERK_OPTIES = new Map([
   ['comment', new Set(['--body-file'])],
   ['edit', new Set(['--title', '--body-file'])],
@@ -2635,8 +2653,9 @@ const GH_KORT = new Map([['-R', '--repo'], ['-F', '--body-file'], ['-t', '--titl
 const GETAL = /^\d+$/;
 
 /**
- * Lege string als het commando precies een bijwerkvorm uit ADR 0101 punt 5 heeft, anders de reden. De toets loopt over alle
- * ruwe woorden na `gh`, ook vóór `issue`; `ghCommandWords` volstaat niet, want die kent de vlaggen zonder waarde niet.
+ * Empty string when the command has exactly an update form from ADR 0101 point 5, otherwise the reason. The check runs
+ * over all raw words after `gh`, also before `issue`; `ghCommandWords` is not enough, because it does not know the flags
+ * without a value.
  * @param {string} action
  * @param {readonly string[]} args
  * @param {{ repository: string, setsGhEnv: boolean }} doel
@@ -2660,8 +2679,8 @@ function bijwerkAfwijking(action, args, { repository, setsGhEnv }) {
 }
 
 /**
- * Opties en positionele woorden zoals gh ze leest: `--naam waarde`, `--naam=waarde`, `-X waarde`, `-Xwaarde` en `-X=waarde`.
- * Elke optie krijgt een waarde; een onbekende optie maakt de vorm toch al ongeldig. `--` is zelf een afwijking.
+ * Options and positional words as gh reads them: `--naam waarde`, `--naam=waarde`, `-X waarde`, `-Xwaarde` and
+ * `-X=waarde`. Every option gets a value; an unknown option makes the form invalid anyway. `--` is itself a deviation.
  * @param {readonly string[]} args
  */
 function leesGhArgs(args) {
@@ -2702,9 +2721,9 @@ function optieWaarden(opties, naam) {
 }
 
 /**
- * Aantallen en waarden per actie: comment precies één `--body-file`; edit hooguit één `--title` en één `--body-file`, samen
- * minstens één; close precies één `--duplicate-of <getal>` of precies één `--reason completed` (ADR 0109), nooit beide.
- * `--body-file -` leest stdin en telt niet.
+ * Counts and values per action: comment exactly one `--body-file`; edit at most one `--title` and one `--body-file`,
+ * together at least one; close exactly one `--duplicate-of <getal>` or exactly one `--reason completed` (ADR 0109), never
+ * both. `--body-file -` reads stdin and does not count.
  * @param {string} action
  * @param {readonly { naam: string, waarde: string | undefined }[]} opties
  */
@@ -2720,7 +2739,7 @@ function bijwerkOptieAfwijking(action, opties) {
 }
 
 /**
- * Sluiten als duplicaat (ADR 0101) of als opgelost (ADR 0109, spec leerlus-bewijs AC-16): precies één van beide vormen.
+ * Closing as duplicate (ADR 0101) or as resolved (ADR 0109, spec leerlus-bewijs AC-16): exactly one of both forms.
  * @param {readonly { naam: string, waarde: string | undefined }[]} opties
  */
 function sluitAfwijking(opties) {
@@ -2733,7 +2752,7 @@ function sluitAfwijking(opties) {
 }
 
 /**
- * Lege string als het commando precies de leerpuntvorm heeft, anders de reden.
+ * Empty string when the command has exactly the lesson form, otherwise the reason.
  * @param {readonly string[]} args
  * @param {string} repository
  * @param {boolean} setsGhEnv
@@ -2750,7 +2769,7 @@ function leerpuntAfwijking(args, repository, setsGhEnv) {
 }
 
 /**
- * Waarden van een optie in de vormen `--naam waarde`, `--naam=waarde`, `-X waarde` en `-Xwaarde`.
+ * Values of an option in the forms `--naam waarde`, `--naam=waarde`, `-X waarde` and `-Xwaarde`.
  * @param {readonly string[]} args
  * @param {readonly string[]} names
  */
@@ -2770,9 +2789,9 @@ function optionValues(args, names) {
 const SELF_REVIEW_API = /\/(?:labels|reviews|statuses|check-runs|check-suites)\b|\/requested_reviewers\b/;
 
 /**
- * Zonder `-R x`, `--repo x` en `--repo=x`, die gh vóór of na groep en actie accepteert (`gh -R o/r pr merge`), en zonder
- * lege woorden, die cobra bij het zoeken van het commando overslaat (`gh "" api …`). Een leeg woord na een vlag zonder `=`
- * blijft staan: dat kan de waarde van die vlag zijn (`gh api -f "" -X POST …`).
+ * Without `-R x`, `--repo x` and `--repo=x`, which gh accepts before or after group and action (`gh -R o/r pr merge`),
+ * and without empty words, which cobra skips when finding the command (`gh "" api …`). An empty word after a flag without
+ * `=` stays: it can be the value of that flag (`gh api -f "" -X POST …`).
  * @param {readonly string[]} args
  */
 function withoutRepo(args) {
@@ -2789,16 +2808,16 @@ function withoutRepo(args) {
 }
 
 /**
- * Voor elke rol, ook de hoofdsessie: zelfreview, PR-labels, mergen (WS-04), aliassen en onleesbare API-invoer.
+ * For every role, also the main session: self-review, PR labels, merging (WS-04), aliases and unreadable API input.
  * @param {readonly string[]} rawArgs
- * @param {readonly string[]} [expanded] woorden met shell-expansie (`Command.expanded` uit shell.mjs)
+ * @param {readonly string[]} [expanded] words with shell expansion (`Command.expanded` from shell.mjs)
  * @returns {string[]}
  */
 export function ghForbidden(rawArgs, expanded = []) {
   const args = withoutRepo(rawArgs);
   const [group = '', action = ''] = args;
-  // De PR-actie komt uit `ghCommandWords`, zoals cobra hem vindt, ook na opties (`gh pr --body x review 1`, leerpunt #399).
-  // Op `rawArgs`: `withoutRepo` haalt ook een `-R` weg dat de waarde van een eerdere optie is (`gh pr --body -R review 1`).
+  // The PR action comes from `ghCommandWords`, as cobra finds it, also after options (`gh pr --body x review 1`, lesson #399).
+  // On `rawArgs`: `withoutRepo` also removes a `-R` that is the value of an earlier option (`gh pr --body -R review 1`).
   const [, prAction = ''] = ghCommandWords(rawArgs);
   const api = group === 'api' ? apiCall(args.slice(1)) : null;
   /** @type {string[]} */
@@ -2817,15 +2836,15 @@ export function ghForbidden(rawArgs, expanded = []) {
   return found;
 }
 
-// `-l`, ook in een cluster (`-dl`, `-lbug`), en `--label`, `--add-label`, `--remove-label` (pflag kent geen afkortingen).
+// `-l`, also in a cluster (`-dl`, `-lbug`), and `--label`, `--add-label`, `--remove-label` (pflag knows no abbreviations).
 const PR_LABEL = /^(?:-[a-zA-Z]*l|--(?:label|add-label|remove-label)(?:=|$))/;
-// `gh issue edit` labelt ook een PR (zelfde nummers); `gh issue create --label leerpunt` valt eronder niet (ADR 0059).
+// `gh issue edit` also labels a PR (same numbers); `gh issue create --label leerpunt` does not fall under it (ADR 0059).
 const ISSUE_LABEL = /^--(?:add-label|remove-label)(?:=|$)/;
 
 /**
- * Zet of haalt het commando een label op een PR: `gh pr create|new|edit` of `gh issue edit` met een label-optie, waar die
- * ook staat (ook vóór de actie, `gh pr -l x create`). De actie komt uit `ghCommandWords`, zoals cobra hem vindt; een
- * optiewaarde die als woord meetelt (`-dl x`), maakt de toets alleen strenger.
+ * Does the command put or remove a label on a PR: `gh pr create|new|edit` or `gh issue edit` with a label option,
+ * wherever it stands (also before the action, `gh pr -l x create`). The action comes from `ghCommandWords`, as cobra
+ * finds it; an option value that counts as a word (`-dl x`) only makes the check stricter.
  * @param {readonly string[]} args
  */
 function zetLabel(args) {
@@ -2838,7 +2857,7 @@ const MERGE_API = /\/(?:auto-)?merges?\/?(?:[?#]|$)/;
 const MERGE_MUTATION = /\b(?:mergePullRequest|enablePullRequestAutoMerge|mergeBranch)\b/;
 
 /**
- * `gh api` naar …/merge of …/auto-merge (elke methode) of een GraphQL-mutatie die mergt.
+ * `gh api` to …/merge or …/auto-merge (every method) or a GraphQL mutation that merges.
  * @param {ApiCall} api
  */
 function apiMerges({ endpoint, args }) {
@@ -2848,34 +2867,34 @@ function apiMerges({ endpoint, args }) {
 
 /** @param {ApiCall} api */
 function apiWritesSelfReview(api) {
-  // `minimizeComment` (en daarmee `unminimizeComment`): een botbevinding verdwijnt niet ongezien uit beeld (ADR 0098).
+  // `minimizeComment` (and with it `unminimizeComment`): a bot finding does not disappear from view unseen (ADR 0098).
   if (isGraphql(api.endpoint))
     return api.args.some((arg) => /mutation[\s\S]*(?:Review|Label|Status|CheckRun|minimizeComment)/i.test(arg));
   return apiMutates(api) && SELF_REVIEW_API.test(api.endpoint);
 }
 
-// Eén reviewopmerking (`pulls/comments/<id>`); de antwoordroute `pulls/<nr>/comments/<id>/replies` valt erbuiten (ADR 0098).
+// One review comment (`pulls/comments/<id>`); the reply route `pulls/<nr>/comments/<id>/replies` falls outside it (ADR 0098).
 const REVIEW_COMMENT_API = /(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i;
 
-/** Een schrijvende `gh api`-aanroep op een reviewopmerking: wijzigen of wissen (ADR 0098, AC-10). @param {ApiCall} api */
+/** A writing `gh api` call on a review comment: changing or deleting (ADR 0098, AC-10). @param {ApiCall} api */
 function apiWritesReviewComment(api) {
   return apiMutates(api) && REVIEW_COMMENT_API.test(api.endpoint);
 }
 
-// In een endpoint is elke `$`, `\` of backtick onleesbaar; in een GraphQL-query alleen expansie (`$(`, `${`, backtick, `\`,
-// of `$` buiten enkele aanhalingstekens): `query($n:Int!)` binnen enkele aanhalingstekens is een gewone variabele.
+// In an endpoint every `$`, `\` or backtick is unreadable; in a GraphQL query only expansion (`$(`, `${`, backtick, `\`,
+// or `$` outside single quotes): `query($n:Int!)` inside single quotes is a plain variable.
 const UNREADABLE = /[$\\`]/;
 const UNREADABLE_QUERY = /[`\\]|\$[({]/;
 
 /**
- * Voor elke rol dicht falen: een GraphQL-query die niet letterlijk is (expansie, een bestand via -F, `--input`) kan elke mutatie zijn,
- * en een onleesbaar endpoint met een schrijvende aanroep kan …/merge, …/reviews of …/labels zijn.
+ * Fail closed for every role: a GraphQL query that is not literal (expansion, a file through -F, `--input`) can be any
+ * mutation, and an unreadable endpoint with a writing call can be …/merge, …/reviews or …/labels.
  * @param {ApiCall} api
  * @param {readonly string[]} expanded
  * @returns {string[]}
  */
 function apiUnreadable({ endpoint, options }, expanded) {
-  // Het veld `query`, of een veld waarvan de naam zelf niet letterlijk is (`-f "$K=…"`).
+  // The field `query`, or a field whose name itself is not literal (`-f "$K=…"`).
   const query = options.filter(({ name, value }) => FIELDS.has(name) && !/^(?!query=)[\w[\]]+=/.test(value));
   const hidden = (/** @type {ApiOption} */ { value, word }) =>
     expanded.includes(word) || UNREADABLE_QUERY.test(value) || /^[^=]*=@/.test(value);
@@ -2886,11 +2905,11 @@ function apiUnreadable({ endpoint, options }, expanded) {
   return [];
 }
 
-// Wat een subagent bij `gh api` mag: alleen opties die niets schrijven of meesturen (`-H` alleen als Accept-header).
+// What a subagent may do with `gh api`: only options that write or send nothing (`-H` only as Accept header).
 const API_READ_OPTIONS = new Set(['jq', 'paginate', 'include', 'silent']);
 
 /**
- * Lezen via `gh api` voor een subagent: leesbaar REST-endpoint, geen GraphQL en alleen bekende lezende opties.
+ * Reading through `gh api` for a subagent: a readable REST endpoint, no GraphQL and only known reading options.
  * @param {ApiCall} api
  */
 function apiReads({ endpoint, options }) {
@@ -2905,47 +2924,47 @@ function isGraphql(endpoint) {
 
 const FIELDS = new Set(['field', 'raw-field', 'input']);
 
-// `…/git/refs/heads/main` of `…/branches/main/rename` aan het einde van een genormaliseerd endpoint (spec cloud-netwerkvorm,
+// `…/git/refs/heads/main` or `…/branches/main/rename` at the end of a normalized endpoint (spec cloud-netwerkvorm,
 // Ontwerp punt 5, AC-14).
 const MAIN_REF = /(?:^|\/)(?:git\/refs\/heads\/main|branches\/main\/rename)$/i;
 
 /**
- * Een schrijvende `gh api`-aanroep (niet-GET of met velden) op de ref `main`, na normalisatie: elke procent-escape wordt
- * gedecodeerd (na het weghalen van query en fragment), herhaald tot er niets meer verandert (`%6Dain`, `%252F`), meerdere `/` worden
- * één en een afsluitende `/` valt weg (spec cloud-netwerkvorm/AC-13, AC-14).
+ * A writing `gh api` call (non-GET or with fields) on the ref `main`, after normalization: every percent escape is
+ * decoded (after removing query and fragment), repeated until nothing changes any more (`%6Dain`, `%252F`), several `/`
+ * become one and a closing `/` drops out (spec cloud-netwerkvorm/AC-13, AC-14).
  * @param {ApiCall} api
  */
 function apiVerzetMain(api) {
-  // Eerst de query en het fragment van het ruwe endpoint weg, dan decoderen: een `%3F` of `%23` is voor GitHub een teken in
-  // het pad, geen einde ervan (review N-1).
+  // First remove the query and the fragment of the raw endpoint, then decode: a `%3F` or `%23` is a character in the
+  // path for GitHub, not its end (review N-1).
   const endpoint = decodeerEscapes(api.endpoint.replace(/[?#].*$/s, '')).replace(/\/{2,}/g, '/').replace(/\/+$/, '');
   return MAIN_REF.test(endpoint) && apiMutates(api);
 }
 
-/** Elke `%XX` naar zijn teken, herhaald tot het endpoint niet meer verandert (AC-14). @param {string} tekst @returns {string} */
+/** Every `%XX` to its character, repeated until the endpoint no longer changes (AC-14). @param {string} tekst @returns {string} */
 function decodeerEscapes(tekst) {
   const gedecodeerd = tekst.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(Number.parseInt(String(hex), 16)));
   return gedecodeerd === tekst ? tekst : decodeerEscapes(gedecodeerd);
 }
 
-/** REST met een andere methode dan GET of met velden/invoer (gh stuurt dan POST). @param {ApiCall} api */
+/** REST with a method other than GET or with fields/input (gh then sends POST). @param {ApiCall} api */
 function apiMutates({ options }) {
   const method = options.filter(({ name }) => name === 'method').at(-1)?.value ?? 'GET';
   return method.toUpperCase() !== 'GET' || options.some(({ name }) => FIELDS.has(name));
 }
 
 /**
- * @typedef {{ name: string, value: string, word: string }} ApiOption `word`: het argument waar de waarde in stond.
+ * @typedef {{ name: string, value: string, word: string }} ApiOption `word`: the argument the value was in.
  * @typedef {{ endpoint: string, options: ApiOption[], args: readonly string[] }} ApiCall
  */
 
-// Korte opties van gh api met hun lange naam; de lange namen in API_VALUES nemen een waarde.
+// Short options of gh api with their long name; the long names in API_VALUES take a value.
 const API_SHORT = new Map([['X', 'method'], ['H', 'header'], ['f', 'raw-field'], ['F', 'field'], ['q', 'jq'], ['t', 'template'], ['p', 'preview'], ['i', 'include']]);
 const API_VALUES = new Set(['method', 'header', 'raw-field', 'field', 'input', 'jq', 'template', 'preview', 'hostname', 'cache']);
 
 /**
- * Leest `gh api`-argumenten: opties (ook clusters als `-iX PUT`, `-XPUT`, `-ftitle=x`, `--method=PUT`) en het endpoint,
- * genormaliseerd zonder host (`https://api.github.com`, GHES `…/api/v3`) en voorloop-`/`.
+ * Reads `gh api` arguments: options (also clusters such as `-iX PUT`, `-XPUT`, `-ftitle=x`, `--method=PUT`) and the
+ * endpoint, normalized without host (`https://api.github.com`, GHES `…/api/v3`) and leading `/`.
  * @param {readonly string[]} args
  * @returns {ApiCall}
  */
@@ -2968,7 +2987,7 @@ function apiCall(args) {
 }
 
 /**
- * Voegt een optie toe; neemt `next` als waarde als de optie er een vraagt en er nog geen heeft. Geeft terug of `next` op is.
+ * Adds an option; takes `next` as value when the option asks for one and has none yet. Returns whether `next` is used up.
  * @param {ApiOption[]} options
  * @param {ApiOption} option
  * @param {string | null} next
@@ -2980,7 +2999,7 @@ function pushOption(options, option, next) {
 }
 
 /**
- * Een cluster korte opties; een optie met waarde neemt de rest van het cluster of anders het volgende argument.
+ * A cluster of short options; an option with a value takes the rest of the cluster or otherwise the next argument.
  * @param {ApiOption[]} options
  * @param {string} arg
  * @param {string} next
@@ -2996,28 +3015,28 @@ function shortCluster(options, arg, next) {
   return false;
 }
 
-// ---------- netwerkvorm (spec cloud-netwerkvorm) ----------
+// ---------- network form (spec cloud-netwerkvorm) ----------
 
-// Ontwerp punt 3: de MCP-tools die bestanden naar GitHub schrijven, onder elke servernaam (AC-15: `mcp__github__…`,
-// `mcp__plugin_engineering_github__…`); `create_pull_request` valt erbuiten (ADR 0078 punt 4).
+// Ontwerp punt 3: the MCP tools that write files to GitHub, under every server name (AC-15: `mcp__github__…`,
+// `mcp__plugin_engineering_github__…`); `create_pull_request` falls outside it (ADR 0078 point 4).
 const MCP_SCHRIJVEN = /^mcp__.+__(?:push_files|create_or_update_file|delete_file)$/;
-// AC-16: de reden van de main-regel voor `git push`; met deze reden geeft de netwerkvorm geen tweede melding.
+// AC-16: the reason of the main rule for `git push`; with this reason the network form gives no second message.
 const PUSH_MAIN_REDEN = 'push naar main is verboden; open een PR';
 const MCP_SCHRIJVEN_REDEN = 'Push met `git push origin HEAD` als los commando; deze route slaat lefthook over';
 const NETWERK_SANDBOX =
   'buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
-// Deze voorvoegsels hebben hun eigen regel (`decideKitScript`).
+// These prefixes have their own rule (`decideKitScript`).
 const NETWERK_EIGEN_REGEL = new Set(['pnpm pr:merge', 'pnpm pr:resolve', 'pnpm pr:log']);
 const GH_DELETE_VORM = 'gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"';
-// Substitutie, procesvervanging of heredoc/herestring: dan past het commando op geen patroon.
+// Substitution, process substitution or heredoc/herestring: then the command matches no pattern.
 const NETWERK_ONZEKER = /\$\(|`|<\(|>\(|<</;
-// `git push --delete|-d` (ook in een cluster) of een refspec met lege bron (`:x`, `+:x`).
+// `git push --delete|-d` (also in a cluster) or a refspec with an empty source (`:x`, `+:x`).
 const PUSH_VERWIJDERT = /^(?:--delete|-[a-zA-Z]*d[a-zA-Z]*|\+?:.+)$/;
 
 /**
- * @typedef {{ tekst: string, woorden: string[], open: boolean, voorvoegsel: string[] }} Netwerkpatroon `tekst`: het patroon
- *   zoals in de settings; `woorden`: het patroon zonder een afsluitende ` *`; `open`: die ` *` stond er (nul of meer verdere
- *   woorden); `voorvoegsel`: de woorden vóór ` *`, anders de eerste twee woorden.
+ * @typedef {{ tekst: string, woorden: string[], open: boolean, voorvoegsel: string[] }} Netwerkpatroon `tekst`: the pattern
+ *   as in the settings; `woorden`: the pattern without a closing ` *`; `open`: that ` *` was there (zero or more further
+ *   words); `voorvoegsel`: the words before ` *`, otherwise the first two words.
  * @typedef {{ programma: string, sub: string, rest: readonly string[] }} Netwerkkern
  */
 
@@ -3030,9 +3049,9 @@ function leesPatroon(patroon) {
 }
 
 /**
- * Spec cloud-netwerkvorm (Ontwerp punt 2): een commando dat het voorvoegsel van een patroon uit `ctx.netwerkvormen` raakt
- * (programma en subcommando in een segment, ook in een groep, compound of substitutie), moet in zijn geheel op een patroon met
- * dat voorvoegsel passen; anders een deny voor elke rol, met de vorm in de reden.
+ * Spec cloud-netwerkvorm (Ontwerp punt 2): a command that hits the prefix of a pattern from `ctx.netwerkvormen` (program
+ * and subcommand in a segment, also in a group, compound or substitution) must match a pattern with that prefix as a
+ * whole; otherwise a deny for every role, with the form in the reason.
  * @param {string} command @param {Ctx} ctx @param {Decision} decision
  */
 function decideNetwerkvorm(command, ctx, decision) {
@@ -3058,26 +3077,26 @@ function decideNetwerkvorm(command, ctx, decision) {
   }
 }
 
-// Spec rolhek-leerpunten/AC-8: een weigering stopt het hele commando, ook de delen die geen netwerkvorm zijn.
+// Spec rolhek-leerpunten/AC-8: a refusal stops the whole command, also the parts that are no network form.
 const NETWERK_DEELS =
   'niets van dit commando is uitgevoerd, ook de andere delen niet: draai elk deel als eigen aanroep (spec rolhek-leerpunten/AC-8)';
 
 /**
- * Spec rolhek-leerpunten/AC-6 (#962): de lokale settings missen patronen van de geraakte groep, dus ook de geëiste vorm draait
- * in de sandbox. @param {readonly string[]} ontbreekt
+ * Spec rolhek-leerpunten/AC-6 (#962): the local settings miss patterns of the hit group, so the demanded form also runs
+ * in the sandbox. @param {readonly string[]} ontbreekt
  */
 function netwerkDrift(ontbreekt) {
   return `je lokale .claude/settings.json en settings.local.json missen in sandbox.excludedCommands: ${ontbreekt.join(', ')}, dus ook deze vorm draait in de sandbox; de eigenaar werkt de hoofdcheckout bij naar main (docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)`;
 }
 
-/** De segmenten van het commando en, recursief, van elke `$(…)` en backtick-substitutie. @param {string} command @returns {Command[]} */
+/** The segments of the command and, recursively, of every `$(…)` and backtick substitution. @param {string} command @returns {Command[]} */
 function netwerkSegmenten(command) {
   return [...parseCommands(command), ...substitutions(command).flatMap(netwerkSegmenten)];
 }
 
 /**
- * Programma (zonder pad, toewijzingen en omhulsels) en subcommando van een segment: bij git uit `gitSubcommand`, bij pnpm het
- * script (`pnpmScript`), bij gh het eerste commandowoord, anders het eerste woord dat geen optie is.
+ * Program (without path, assignments and wrappers) and subcommand of a segment: for git from `gitSubcommand`, for pnpm
+ * the script (`pnpmScript`), for gh the first command word, otherwise the first word that is no option.
  * @param {Command} segment @returns {Netwerkkern}
  */
 function netwerkKern(segment) {
@@ -3099,8 +3118,9 @@ function raaktVoorvoegsel({ programma, sub }, voorvoegsel) {
 }
 
 /**
- * Het pnpm-script: het eerste woord na de opties (een optie met waarde neemt het volgende woord: `-C`/`--dir`, `-F`/`--filter`,
- * `--workspace` en de andere van `pnpmCommand`; `--x=y` en een onbekende optie niet) en na een eventuele `run`.
+ * The pnpm script: the first word after the options (an option with a value takes the next word: `-C`/`--dir`,
+ * `-F`/`--filter`, `--workspace` and the others of `pnpmCommand`; `--x=y` and an unknown option do not) and after an
+ * optional `run`.
  * @param {readonly string[]} args @returns {string}
  */
 function pnpmScript(args) {
@@ -3114,13 +3134,13 @@ function pnpmScript(args) {
 }
 
 /**
- * Past het hele commando op het patroon: alleen woorden (geen operator, redirect, groep, heredoc of commentaar), geen
- * substitutie, en de woorden na de shellontleding letterlijk gelijk aan het patroon; met ` *` mogen er woorden volgen.
+ * Does the whole command match the pattern: only words (no operator, redirect, group, heredoc or comment), no
+ * substitution, and the words after shell parsing literally equal to the pattern; with ` *` words may follow.
  * @param {string} command @param {Netwerkpatroon} patroon
  */
 function pastOpPatroon(command, { woorden, open }) {
   if (NETWERK_ONZEKER.test(command)) return false;
-  // Beide lezingen van spec rolhek-herstel/AC-4 moeten passen (review N1).
+  // Both readings of spec rolhek-herstel/AC-4 must match (review N1).
   return [tokenize(command), tokenize(command, [], true)].every((tokens) => {
     if (tokens.some(({ kind }) => kind !== 'word') || !alleTekstGelezen(command, tokens)) return false;
     if (open ? tokens.length < woorden.length : tokens.length !== woorden.length) return false;
@@ -3129,7 +3149,7 @@ function pastOpPatroon(command, { woorden, open }) {
 }
 
 /**
- * Elk teken van het commando hoort bij een token of is witruimte; zo telt weggelaten tekst (een `#`-commentaar) niet als passend.
+ * Every character of the command belongs to a token or is whitespace; so left-out text (a `#` comment) does not count as matching.
  * @param {string} command @param {readonly import('./shell.mjs').Token[]} tokens
  */
 function alleTekstGelezen(command, tokens) {
@@ -3144,8 +3164,8 @@ function alleTekstGelezen(command, tokens) {
 }
 
 /**
- * De weigertekst (Ontwerp punt 2): de patronen met dit voorvoegsel, ` *` als ` …`; bij `git commit` de vorm uit
- * docs/ENVIRONMENT.md, en bij een verwijderpush ook de gh api-vorm (Ontwerp punt 5).
+ * The refusal text (Ontwerp punt 2): the patterns with this prefix, ` *` as ` …`; for `git commit` the form from
+ * docs/ENVIRONMENT.md, and for a delete push also the gh api form (Ontwerp punt 5).
  * @param {string} sleutel @param {readonly Netwerkpatroon[]} groep @param {boolean} verwijdert
  */
 function netwerkReden(sleutel, groep, verwijdert) {

@@ -1,15 +1,15 @@
 import type { FileChooser, Page } from '@playwright/test';
 
-// De enige plek voor waitForEvent('filechooser') (rail bestandskiezer in eslint.config.js, leerpunt uit PR #1054).
-// Met de eerste filechooser-luisteraar zet Playwright het onderscheppen van de bestandskiezer aan, maar wacht daar niet op.
-// Dat het onderscheppen in de pagina actief is vóór een volgende toets of klik, is niet gegarandeerd: opent de actie de
-// kiezer eerder, dan opent Chromium een echte kiezer die headless meteen annuleert (cancel-event) en blijft het event uit
-// (lokaal 6 van 40 keer). Een rondgang naar dezelfde pagina wacht tot het onderscheppen actief is (0 van 40). Geldt voor
-// een bestandsveld in het hoofdframe. Gebruik: `const chooser = await armFileChooser(page);` vóór de actie, daarna
+// The only place for waitForEvent('filechooser') (rail bestandskiezer in eslint.config.js, lesson from PR #1054).
+// With the first filechooser listener Playwright turns on interception of the file chooser, but does not wait for it.
+// That interception is active in the page before a next key press or click is not guaranteed: if the action opens the
+// chooser earlier, Chromium opens a real chooser that headless cancels at once (cancel event) and the event never comes
+// (locally 6 out of 40 times). A round trip to the same page waits until interception is active (0 out of 40). For
+// a file field in the main frame. Usage: `const chooser = await armFileChooser(page);` before the action, then
 // `await chooser.opened`.
 export async function armFileChooser(page: Page): Promise<{ readonly opened: Promise<FileChooser> }> {
   const opened = page.waitForEvent('filechooser');
-  // Faalt de rondgang of wacht de aanroeper nooit op `opened`, dan geen losse onafgehandelde rejection.
+  // If the round trip fails or the caller never awaits `opened`, there is no stray unhandled rejection.
   opened.catch(() => undefined);
   await page.evaluate('0');
   return { opened };

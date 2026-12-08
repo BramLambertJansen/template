@@ -1,9 +1,10 @@
-// Entry voor de werkstraat-hooks (framework §8): `node rails/hooks/werkstraat.mjs <post-edit|stop|subagent-stop|session-start|toolchain-herstel>`.
-// De beslissingen staan in lib/werkstraat.mjs (getest in test/hooks/werkstraat.test.ts); hier alleen stdin, commando's en uitvoer.
-// Root: de git-root van `cwd` uit de payload (een worktree), terugval CLAUDE_PROJECT_DIR en dan process.cwd() (lib/root.mjs).
-// Een fout in de hook: bij stop en subagent-stop blokkeert hij met de fout, bij post-edit meldt hij hem met exit 2 (zichtbaar
-// voor Claude, de bewerking blijft), bij session-start alleen op stderr; die blokkeren nooit iets. `toolchain-herstel` (ADR 0112) zet elke fout als regel op stdout,
-// zodat hij in de context van de start komt, en eindigt met exit 0 (spec cloud-toolchain-zelfherstel/AC-13).
+// Entry for the workflow hooks (framework §8): `node rails/hooks/werkstraat.mjs <post-edit|stop|subagent-stop|session-start|toolchain-herstel>`.
+// The decisions are in lib/werkstraat.mjs (tested in test/hooks/werkstraat.test.ts); here only stdin, commands and output.
+// Root: the git root of `cwd` from the payload (a worktree), fallback CLAUDE_PROJECT_DIR and then process.cwd() (lib/root.mjs).
+// An error in the hook: on stop and subagent-stop it blocks with the error, on post-edit it reports it with exit 2 (visible
+// to Claude, the edit stays), on session-start only on stderr; those never block anything. `toolchain-herstel` (ADR 0112)
+// puts every error as a line on stdout, so that it lands in the context of the start, and ends with exit 0 (spec
+// cloud-toolchain-zelfherstel/AC-13).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { payloadCwd, projectRoot } from './lib/root.mjs';
@@ -28,13 +29,13 @@ function makeDeps(root) {
       }
     },
     onthoud: (/** @type {string} */ sleutel) => onthoud(run, root, sleutel),
-    // Spec cloud-netwerkvorm/AC-10: de Cloud-regel van session-start leest `CLAUDE_CODE_REMOTE` uit deze omgeving.
+    // Spec cloud-netwerkvorm/AC-10: the Cloud line of session-start reads `CLAUDE_CODE_REMOTE` from this environment.
     env: process.env,
-    // Spec rolhek-leerpunten/AC-7: alleen session-start leest dit, dus pas bij gebruik.
+    // Spec rolhek-leerpunten/AC-7: only session-start reads this, so only on use.
     get netwerkvormen() {
       return netwerkvormen(root);
     },
-    // Spec rolhek-weigerroute (Ontwerp punt 4): alleen de tester-stop leest dit, dus pas bij gebruik.
+    // Spec rolhek-weigerroute ("Ontwerp" point 4): only the tester stop reads this, so only on use.
     root,
     get testpaden() {
       return testpaden(root);
@@ -43,8 +44,8 @@ function makeDeps(root) {
 }
 
 /**
- * De testpaden uit het anker, zoals het rolhek ze leest. Lukt dat niet, dan `undefined`: de tester-stop blokkeert dan op elke
- * rode tsc of eslint (dicht, het oude gedrag).
+ * The test paths from the anchor, as the role gate reads them. If that fails, `undefined`: the tester stop then blocks on
+ * every red tsc or eslint (closed, the old behaviour).
  * @param {string} root
  */
 function testpaden(root) {
@@ -56,8 +57,8 @@ function testpaden(root) {
 }
 
 /**
- * De patronen uit het anker (zoals het rolhek ze leest) en uit de settings in `CLAUDE_PROJECT_DIR`. Fail-open: lukt het lezen
- * van het anker niet, dan geen vergelijking en geen melding.
+ * The patterns from the anchor (as the role gate reads them) and from the settings in `CLAUDE_PROJECT_DIR`. Fail-open: if
+ * reading the anchor fails, no comparison and no notice.
  * @param {string} root
  */
 function netwerkvormen(root) {
@@ -70,8 +71,8 @@ function netwerkvormen(root) {
 }
 
 /**
- * Legt een sleutel vast onder `<git common dir>/werkstraat/` (buiten git-tracking, zoals de meethook); true als hij nieuw
- * was. Fail-open: lukt het niet, dan telt de sleutel als nieuw.
+ * Records a key under `<git common dir>/werkstraat/` (outside git tracking, like the metrics hook); true if it was new.
+ * Fail-open: if it fails, the key counts as new.
  * @param {(command: string, args: readonly string[]) => { code: number, output: string }} run
  * @param {string} root
  * @param {string} sleutel
@@ -83,7 +84,7 @@ function onthoud(run, root, sleutel) {
     const map = path.resolve(root, common.output.trim(), 'werkstraat');
     const bestand = path.join(map, sleutel.replace(/[^\w-]/g, '_'));
     mkdirSync(map, { recursive: true });
-    // 'wx': aanmaken en controleren in één stap (geen race tussen bestaan en schrijven).
+    // 'wx': create and check in one step (no race between existing and writing).
     writeFileSync(bestand, '', { flag: 'wx' });
     return true;
   } catch (error) {
@@ -91,7 +92,7 @@ function onthoud(run, root, sleutel) {
   }
 }
 
-/** Lege stdin (session-start kan zonder payload komen) telt als `{}`; kapotte JSON is een fout. */
+/** Empty stdin (session-start can come without a payload) counts as `{}`; broken JSON is an error. */
 function readPayload() {
   const text = readFileSync(0, 'utf8');
   /** @type {unknown} */
@@ -117,9 +118,9 @@ function handle(payload) {
   }
 }
 
-/** SessionStart `toolchain-herstel`: async, en elke fout als één regel op stdout met exit 0 (de sessie start altijd). */
+/** SessionStart `toolchain-herstel`: async, and every error as one line on stdout with exit 0 (the session always starts). */
 async function toolchainHerstelEntry() {
-  // Buiten de cloud nooit uitvoer, ook niet bij een kapotte payload (spec cloud-toolchain-zelfherstel/AC-1).
+  // Outside the cloud never any output, not even with a broken payload (spec cloud-toolchain-zelfherstel/AC-1).
   if (process.env['CLAUDE_CODE_REMOTE'] !== 'true') process.exit(0);
   let tekst;
   try {

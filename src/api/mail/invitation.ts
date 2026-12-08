@@ -6,7 +6,7 @@ import { INVITATION_TTL_SECONDS } from '#core/shared/limits.ts';
 
 const DAY_SECONDS = 24 * 60 * 60;
 
-// Tekst uit de spec accountbeheer (onderwerp "Uitnodiging voor {appnaam}"), in de mail-layout van core.
+// Text from the spec accountbeheer (subject "Uitnodiging voor {appnaam}"), in the mail layout of core.
 export function invitationMail({ email, name, url }: Invitation): Mail {
   const days = String(INVITATION_TTL_SECONDS / DAY_SECONDS);
   return {

@@ -6,23 +6,24 @@ import {
   type RateLimits,
 } from '#core/shared/limits.ts';
 
-// Grenzen van de app (ADR 0040); nooit boven een harde grens uit core (test in limits.test.ts).
+// Limits of the app (ADR 0040); never above a hard limit from core (test in limits.test.ts).
 export const ACCOUNTS_PAGE_SIZE = 25;
 export const APP_LIMITS = { ACCOUNTS_PAGE_SIZE } as const;
 export { MAX_EMAIL_LENGTH, MAX_PAGE_SIZE };
 
-// Accounts (spec accountbeheer): naam bij het uitnodigen; het e-mailadres heeft de harde grens uit core (spec e-maillengte).
+// Accounts (spec accountbeheer): name on inviting; the email address has the hard limit from core (spec e-maillengte).
 export const MAX_NAME_LENGTH = 100;
 
-// Rate limit per gebruiker per venster van 60 s (spec rate-limit, OV-1); per categorie hooguit de harde grens uit core.
+// Rate limit per user per window of 60 s (spec rate-limit, OV-1); per category at most the hard limit from core.
 export const RATE_LIMITS: RateLimits = { lezen: 300, schrijven: 60, duur: 10 };
 
-// Bestandsopslag (spec bestandsopslag, "Grenzen"): de waarden van de app, nooit boven de harde grenzen uit core (createApp
-// weigert dan bij opstart, AC-6). allowedTypes is één voorbeeld dat een app aanpast (OV-16).
-// Lengte van content_type: gelijk aan de CHECK op public.files (test/datapad/files-limits.int.test.ts toetst 255 en 256).
+// File storage (spec bestandsopslag, "Grenzen"): the values of the app, never above the hard limits from core
+// (createApp then refuses at startup, AC-6). allowedTypes is one example that an app adapts (OV-16).
+// Length of content_type: equal to the CHECK on public.files (test/datapad/files-limits.int.test.ts tests 255 and 256).
 export const MAX_FILE_CONTENT_TYPE_LENGTH = 255;
 
-// `as const`: fileTypeLabels in src/web/copy/ui.ts is een volledige afbeelding van allowedTypes (TypeScript eist een naam per type).
+// `as const`: fileTypeLabels in src/web/copy/ui.ts is a complete mapping of allowedTypes (TypeScript demands a name per
+// type).
 export const FILE_LIMITS = {
   maxBytes: 10_485_760,
   allowedTypes: ['application/pdf'] as const,
@@ -33,16 +34,19 @@ export const FILE_LIMITS = {
   pageSize: DEFAULT_PAGE_SIZE,
 } as const satisfies FileLimits;
 
-// Opruimen van bestanden (spec bestandsopslag, deel C): de taak files.delete-blobs claimt per batch hooguit FILE_DELETION_BATCH
-// sleutels en houdt ze FILE_DELETION_CLAIM_SECONDS vast; een sleutel waarvan de delete faalt, komt na die lease terug (files/AC-25).
-// Dezelfde waarden staan vast in app.claim_file_deletions (db/migrations/20261202120000_file_deletion_jobs.sql; gelijkheidstest in
-// test/jobs/files-delete-blobs-limits.int.test.ts). De lease is ruim langer dan één batch deletes duurt. Een sleutel wordt pas
-// geclaimd als hij minstens uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS in de wachtrij staat (files/AC-32).
+// Cleanup of files (spec bestandsopslag, part C): the job files.delete-blobs claims at most FILE_DELETION_BATCH keys
+// per batch and holds them FILE_DELETION_CLAIM_SECONDS; a key whose delete fails comes back after that lease
+// (files/AC-25). The same values are fixed in app.claim_file_deletions
+// (db/migrations/20261202120000_file_deletion_jobs.sql; equality test in
+// test/jobs/files-delete-blobs-limits.int.test.ts). The lease is well longer than one batch of deletes takes. A key is
+// only claimed once it has been in the queue for at least uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS
+// (files/AC-32).
 export const FILE_DELETION_BATCH = 100;
 export const FILE_DELETION_CLAIM_SECONDS = 600;
 
-// Marge bovenop uploadUrlTtlSeconds voordat files.delete-blobs een sleutel oppakt (spec bestandsopslag, deel C, files/AC-32).
-// Een provider controleert een upload-URL meestal alleen bij de start van de PUT: een upload die vlak vóór het verlopen begon,
-// kan daarna nog lopen; de marge dekt dat en klokverschil tussen app, database en opslag. De som mag niet boven
-// MAX_FILE_URL_TTL_SECONDS uit core (appJobs weigert dan bij opstart), dus uploadUrlTtlSeconds is met deze marge hooguit 600.
+// Margin on top of uploadUrlTtlSeconds before files.delete-blobs picks up a key
+// (spec bestandsopslag, part C, files/AC-32). A provider usually checks an upload URL only at the start of the PUT: an
+// upload that began just before expiry can still run afterwards; the margin covers that and clock skew between app,
+// database and storage. The sum may not exceed MAX_FILE_URL_TTL_SECONDS from core (appJobs then refuses at startup), so
+// with this margin uploadUrlTtlSeconds is at most 600.
 export const FILE_DELETION_MARGIN_SECONDS = 300;

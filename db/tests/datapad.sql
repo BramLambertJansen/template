@@ -1,6 +1,6 @@
--- Fase 0, datapad (ADR 0042): FORCE RLS geldt ook voor de eigenaar app_migrator (geen superuser), app_definer ziet
--- rijen alleen via een eigen policy, en api_user heeft zonder withUser() geen enkel recht. Alles in één transactie
--- die terugdraait: de probe-tabel bestaat alleen tijdens de test.
+-- Phase 0, data path (ADR 0042): FORCE RLS also applies to the owner app_migrator (no superuser), app_definer sees
+-- rows only through its own policy, and api_user has no privilege at all without withUser(). Everything in one
+-- transaction that rolls back: the probe table exists only during the test.
 begin;
 set search_path = tap, public;
 select plan(10);
@@ -29,7 +29,7 @@ select lives_ok(
 );
 select is((select count(*)::integer from app.datapad_probe), 0, 'FORCE RLS: de eigenaar ziet zonder select-policy geen rijen');
 
--- Het patroon voor datamigraties (framework §6): een security definer-functie van app_definer.
+-- The pattern for data migrations (framework §6): a security definer function of app_definer.
 create function app.datapad_probe_count() returns integer
   language sql stable security definer set search_path = ''
   as $$ select count(*)::integer from app.datapad_probe $$;

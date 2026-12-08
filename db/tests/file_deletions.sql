@@ -1,19 +1,19 @@
--- app.claim_file_deletions en app.finish_file_deletion (spec bestandsopslag, deel C: files/AC-25, files/AC-26 voor de claim,
--- files/AC-27, files/AC-32; ADR 0050 punt 1 en 2): wie de functies mag uitvoeren, wat een claim wel en niet pakt (claimed_until,
--- p_min_age_seconds, p_limit), wat hij bijwerkt (claimed_until, attempts), de weigering van een p_min_age_seconds buiten
--- 0 t/m MAX_FILE_URL_TTL_SECONDS (900), finish, en app.purge_expired op public.files. De taak zelf (AC-24, AC-26 met twee
--- runners, AC-28, AC-29) staat in test/jobs/files-delete-blobs.int.test.ts. Alles in één transactie die terugdraait. Alles wat de
--- nieuwe objecten raakt staat als tekst in een assert, zodat een ontbrekende migratie een falende assert geeft en geen afgebroken
--- script. De wachtrij wordt eerst leeggemaakt (de rollback maakt dat ongedaan), zodat een claim alleen de eigen proefrijen ziet.
--- app_migrator (lid van app_definer) zet de proefrijen erin; pgTAP zelf draait nooit als app_jobs. Vereist dat app_migrator
--- SET ROLE app_jobs mag (db/init/02-test-tools.sql). api_user en auth_service zijn niet te wisselen; voor hen toetst
--- has_function_privilege dezelfde grens. app_jobs heeft geen usage op schema public: app.purge_expired krijgt de tabel daarom als
--- regclass uit app.retention_targets(), zoals de taak core.purge (src/core/api/db/purge-app.ts), niet als tekst 'public.files'.
+-- app.claim_file_deletions and app.finish_file_deletion (spec bestandsopslag, deel C: files/AC-25, files/AC-26 for the
+-- claim, files/AC-27, files/AC-32; ADR 0050 points 1 and 2): who may run the functions, what a claim takes or skips
+-- (claimed_until, p_min_age_seconds, p_limit), what it updates (claimed_until, attempts), the refusal of a
+-- p_min_age_seconds outside 0 to MAX_FILE_URL_TTL_SECONDS (900), finish, and app.purge_expired on public.files. The job
+-- itself (AC-24, AC-26 with two runners, AC-28, AC-29) is in test/jobs/files-delete-blobs.int.test.ts. All in one
+-- rolled-back transaction. Everything that touches the new objects is text in an assert, so a missing migration gives a
+-- failing assert, not an aborted script. The queue is emptied first (the rollback undoes that), so a claim sees only
+-- its own sample rows. app_migrator (member of app_definer) puts them in; pgTAP never runs as app_jobs. Requires that
+-- app_migrator may SET ROLE app_jobs (db/init/02-test-tools.sql). api_user and auth_service cannot be switched to; for
+-- them has_function_privilege tests the same boundary. app_jobs has no usage on schema public: app.purge_expired gets
+-- the table as regclass from app.retention_targets() (as core.purge, src/core/api/db/purge-app.ts), not 'public.files'.
 begin;
 set search_path = tap, public;
 select plan(31);
 
--- Voert SQL uit als een rol en geeft '00000' (gelukt) of de SQLSTATE.
+-- Runs SQL as a role and returns '00000' (succeeded) or the SQLSTATE.
 create function pg_temp.try_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -28,7 +28,7 @@ begin
   return v_result;
 end $$;
 
--- Idem voor een query met één waarde (als tekst); bij een fout 'ERROR <sqlstate>'.
+-- Same for a query with one value (as text); on an error 'ERROR <sqlstate>'.
 create function pg_temp.q(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -42,14 +42,14 @@ begin
   return v_result;
 end $$;
 
--- De sleutel van proefrij n: files/<uuid> met n in de laatste groep.
+-- The key of sample row n: files/<uuid> with n in the last group.
 create function pg_temp.k(n integer) returns text language sql immutable as $$
   select format('files/00000000-0000-4000-8000-%s', lpad(n::text, 12, '0'))
 $$;
 
 select ok(pg_catalog.pg_has_role('app_migrator', 'app_jobs', 'set'), 'testomgeving: app_migrator mag SET ROLE app_jobs (db/init/02-test-tools.sql)');
 
--- ===== Wie mag wat: klasse job, alleen app_jobs =====
+-- ===== Who may do what: class job, only app_jobs =====
 select results_eq(
   $$select r.rolname, coalesce(pg_catalog.has_function_privilege(r.rolname, to_regprocedure('app.claim_file_deletions(integer, integer)'), 'execute'), false)
     from (values ('app_authenticated'), ('api_user'), ('auth_service'), ('public'), ('app_jobs')) r (rolname)
@@ -95,7 +95,7 @@ select is(
   'app.finish_file_deletion: als app_authenticated faalt met 42501'
 );
 
--- ===== files/AC-25 en files/AC-26: claimed_until, attempts =====
+-- ===== files/AC-25 and files/AC-26: claimed_until, attempts =====
 delete from app.file_deletions;
 insert into app.file_deletions (storage_key, queued_at, claimed_until) values
   (pg_temp.k(1), now() - interval '10 minutes', null),
@@ -217,7 +217,7 @@ select is(
   'app.finish_file_deletion: een sleutel zonder rij is geen fout (idempotent)'
 );
 
--- ===== files/AC-27: app.purge_expired op public.files =====
+-- ===== files/AC-27: app.purge_expired on public.files =====
 delete from app.file_deletions;
 insert into better_auth."user" (id, name, email, "emailVerified")
   values ('fd-a', 'Gebruiker FD', 'file-deletions@test.local', true);

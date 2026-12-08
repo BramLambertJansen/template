@@ -19,12 +19,13 @@ import { files } from '../db/schema.ts';
 import { defineRoute } from '../kit.ts';
 import type { AppServices } from '../services.ts';
 
-// Bestandsopslag (spec bestandsopslag, deel B, "Verloop per route"). Elke handler roept eerst ensureAvailable(): zonder adapter
-// STORAGE_UNAVAILABLE (files/AC-21). RLS beperkt alles tot de eigen rijen; een rij van een ander is NOT_FOUND, nooit FORBIDDEN
-// (files/AC-13). De opslag zelf zit achter ctx.services.files (createFileService): alleen die maakt STORAGE_UNAVAILABLE.
+// File storage (spec bestandsopslag, part B, "Verloop per route"). Every handler first calls ensureAvailable(): without
+// an adapter STORAGE_UNAVAILABLE (files/AC-21). RLS limits everything to the own rows; a row of someone else is
+// NOT_FOUND, never FORBIDDEN (files/AC-13). The storage itself sits behind ctx.services.files (createFileService): only
+// that one makes STORAGE_UNAVAILABLE.
 
-// Advisory lock per eigenaar bij het starten (twee-sleutelvorm): eigen namespace 'file', verschilt van JOB_LOCK_NAMESPACE
-// ('jobs', src/core/api/jobs/lock.ts); test/api/files.int.test.ts bewijst dat.
+// Advisory lock per owner on start (two-key form): own namespace 'file', differs from JOB_LOCK_NAMESPACE
+// ('jobs', src/core/api/jobs/lock.ts); test/api/files.int.test.ts proves that.
 export const FILE_LOCK_NAMESPACE = 0x66_69_6c_65;
 
 type FileItem = z.input<typeof fileItem>;
@@ -40,7 +41,7 @@ const fileRow = z.object({
 });
 type FileRow = z.infer<typeof fileRow>;
 
-// ISO 8601 met microseconden: dezelfde waarde gaat ongewijzigd terug in de cursor.
+// ISO 8601 with microseconds: the same value goes back unchanged into the cursor.
 const fileColumns = {
   id: files.id,
   filename: files.filename,
@@ -68,8 +69,8 @@ async function ownFile(tx: Tx, where: SQL | undefined): Promise<FileRow | undefi
 
 const isoInSeconds = (seconds: number) => new Date(Date.now() + seconds * 1000).toISOString();
 
-// Type en grootte tegen FILE_LIMITS (niet in het contract), dan onder de lock per eigenaar de telling en de insert in één
-// statement: van twee gelijktijdige starts bij maxPerUser − 1 slaagt er precies één (files/AC-16).
+// Type and size against FILE_LIMITS (not in the contract), then under the lock per owner the count and the insert in
+// one statement: of two concurrent starts at maxPerUser − 1 exactly one succeeds (files/AC-16).
 export const startFileRoute = defineRoute(startFileContract, async ({ input, actor, tx, services }) => {
   services.files.ensureAvailable();
   const allowedTypes: readonly string[] = FILE_LIMITS.allowedTypes;
@@ -100,14 +101,16 @@ export const startFileRoute = defineRoute(startFileContract, async ({ input, act
   };
 });
 
-// Expliciet getypt, zodat defineRoute het resultaat van prepare afleidt vóór de handler: de sleutel volgt uit het gevalideerde uuid.
+// Typed explicitly, so defineRoute infers the result of prepare before the handler: the key follows from the validated
+// uuid.
 function statUpload({ input, services }: PrepareContext<{ readonly id: string }, AppServices>) {
-  // z.uuid() laat hoofdletters toe; de sleutel is altijd files/<uuid in kleine letters> (zoals storage_key en isFileKey).
+  // z.uuid() allows upper case; the key is always files/<uuid in lower case> (like storage_key and isFileKey).
   return services.files.stat(`files/${input.id.toLowerCase()}`);
 }
 
-// prepare doet stat buiten de transactie; de handler kijkt eerst naar de eigen rij (NOT_FOUND gaat voor een stat-fout) en
-// vraagt de uitkomst pas bij een pending-rij op. Een afwijkend of ontbrekend object wijzigt niets (files/AC-10, AC-11).
+// prepare does stat outside the transaction; the handler first looks at the own row (NOT_FOUND goes before a stat
+// error) and asks for the outcome only for a pending row. A deviating or missing object changes nothing (files/AC-10,
+// AC-11).
 export const completeFileRoute = defineRoute(
   completeFileContract,
   async ({ input, tx, services, prepared }) => {
@@ -125,7 +128,7 @@ export const completeFileRoute = defineRoute(
       .update(files)
       .set({ status: 'ready', uploadExpiresAt: null, completedAt: sql`now()` })
       .where(and(eq(files.id, id), eq(files.status, 'pending')));
-    // Raakte de update 0 rijen (een gelijktijdige complete was eerder), dan staat de rij nu ready: opnieuw lezen.
+    // If the update touched 0 rows (a concurrent complete was earlier), the row is now ready: read again.
     const done = await ownFile(tx, and(eq(files.id, id), eq(files.status, 'ready')));
     if (done === undefined) throw new AppError('NOT_FOUND');
     return toItem(done);
@@ -133,7 +136,7 @@ export const completeFileRoute = defineRoute(
   { prepare: statUpload },
 );
 
-// Alleen ready-bestanden van de eigenaar, nieuwste eerst (files/AC-14); q zoekt in de bestandsnaam (defineListSearch).
+// Only ready files of the owner, newest first (files/AC-14); q searches in the file name (defineListSearch).
 export const filesListRoute = defineRoute(filesListContract, async ({ input, actor, tx, services }) => {
   services.files.ensureAvailable();
   const from = decodeListCursor(filesSearch, input, [z.iso.datetime({ offset: true }), z.uuid()]);
@@ -163,7 +166,7 @@ export const filesListRoute = defineRoute(filesListContract, async ({ input, act
   };
 });
 
-// Alleen een eigen ready-rij; de URL is synchroon ondertekend en verloopt na downloadUrlTtlSeconds (files/AC-15).
+// Only an own ready row; the URL is signed synchronously and expires after downloadUrlTtlSeconds (files/AC-15).
 export const downloadFileRoute = defineRoute(downloadFileContract, async ({ input, tx, services }) => {
   services.files.ensureAvailable();
   const row = await ownFile(tx, and(eq(files.id, FileId.parse(input.id)), eq(files.status, 'ready')));
@@ -177,7 +180,7 @@ export const downloadFileRoute = defineRoute(downloadFileContract, async ({ inpu
   return { url, expiresAt };
 });
 
-// Alleen de database: de trigger files_enqueue_deletion zet de sleutel in app.file_deletions (files/AC-17).
+// Only the database: the trigger files_enqueue_deletion puts the key in app.file_deletions (files/AC-17).
 export const deleteFileRoute = defineRoute(deleteFileContract, async ({ input, tx, services }) => {
   services.files.ensureAvailable();
   const deleted = await tx

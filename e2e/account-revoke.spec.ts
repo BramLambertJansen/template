@@ -9,8 +9,8 @@ import {
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
-// Uitnodiging intrekken in de UI (spec accountbeheer-uitbreiding, accounts/AC-15 en het webdeel van accounts/AC-19)
-// tegen de echte stack: CSP aan, axe op 375 en 1280 px met open menu en dialoog. De API-kant staat in
+// Revoking an invitation in the UI (spec accountbeheer-uitbreiding, accounts/AC-15 and the web part of accounts/AC-19)
+// against the real stack: CSP on, axe at 375 and 1280 px with the menu and dialog open. The API side is in
 // test/api/account-revoke.int.test.ts.
 
 async function axeAtBothWidths(page: Page): Promise<void> {
@@ -31,7 +31,7 @@ async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
 }
 
-// Een uitnodiging via de UI (de mail met de link staat daarna in Mailpit).
+// An invitation through the UI (the mail with the link is then in Mailpit).
 async function inviteViaUi(page: Page, naam: string, email: string): Promise<void> {
   await page.getByRole('button', { name: 'Account uitnodigen' }).click();
   const dialog = page.getByRole('dialog', { name: 'Account uitnodigen' });
@@ -62,7 +62,7 @@ test('accounts/AC-15: intrekken met bevestiging; rij weg, focus op de tabel, de 
   await expect(row).toContainText('Uitgenodigd');
 
   await row.getByRole('button', { name: 'Acties voor Ivo Intrekken' }).click();
-  // Spec privacy, deel C: `Verwijderen` staat als laatste actie bij elk account behalve het eigen, ook bij uitgenodigd.
+  // Spec privacy, part C: `Verwijderen` is the last action on every account except one's own, also when invited.
   await expect(page.getByRole('menuitem')).toHaveText(['Opnieuw uitnodigen', 'Uitnodiging intrekken', 'Verwijderen']);
   await expect(row.getByRole('button', { name: 'Opnieuw uitnodigen' })).toHaveCount(0);
   await axeAtBothWidths(page);

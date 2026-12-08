@@ -1,13 +1,13 @@
--- app.retention en app.retention_cutoff (spec achtergrondtaken, deel A: jobs/AC-1, jobs/AC-2, jobs/AC-3, jobs/AC-5; ADR 0051 punt 14): tabel,
--- CHECKs, grants, policy op naam, de rijen van de bewaarcatalogus en de cutoff-functie. Alles in één transactie die
--- terugdraait. Alles wat de nieuwe objecten raakt staat als tekst in een assert, zodat een ontbrekende migratie als
--- falende assert verschijnt en niet als afgebroken script. De hulpfuncties wisselen per aanroep van rol (zoals de testkit);
--- pgTAP zelf wordt nooit als app_definer of app_authenticated aangeroepen.
+-- app.retention and app.retention_cutoff (spec achtergrondtaken, deel A: jobs/AC-1, jobs/AC-2, jobs/AC-3, jobs/AC-5;
+-- ADR 0051 point 14): table, CHECKs, grants, policy by name, catalogue rows and the cutoff function. All in one
+-- rolled-back transaction. Everything that touches the new objects is text in an assert, so a missing migration shows
+-- up as a failing assert and not as an aborted script. The helpers switch role per call (like the test kit);
+-- pgTAP itself is never called as app_definer or app_authenticated.
 begin;
 set search_path = tap, public;
 select plan(20);
 
--- Voert SQL uit als een rol en geeft '00000' (gelukt) of 'sqlstate|melding' terug; de fout draait alleen dit statement terug.
+-- Runs SQL as a role and returns '00000' (succeeded) or 'sqlstate|message'; the error rolls back only this statement.
 create function pg_temp.try_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -22,7 +22,7 @@ begin
   return v_result;
 end $$;
 
--- Idem voor een query met één waarde; een fout geeft 'ERROR sqlstate'.
+-- Same for a query with one value; an error gives 'ERROR sqlstate'.
 create function pg_temp.query_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -36,10 +36,10 @@ begin
   return v_result;
 end $$;
 
--- Een tabel zonder rij in app.retention, voor de cutoff-weigering en de CHECK-tests.
+-- A table without a row in app.retention, for the cutoff refusal and the CHECK tests.
 create table app.retention_probe (id integer, t timestamptz);
 
--- AC-1: de tabel, RLS aan en geforceerd, de kolommen, de primaire sleutel.
+-- AC-1: the table, RLS on and forced, the columns, the primary key.
 select is(to_regclass('app.retention')::text, 'app.retention', 'app.retention: de tabel bestaat in schema app');
 select results_eq(
   $$select c.relrowsecurity, c.relforcerowsecurity, c.relowner::regrole::text
@@ -64,7 +64,7 @@ select results_eq(
   'app.retention: table_name is de primaire sleutel (AC-1)'
 );
 
--- AC-1: alleen select voor app_definer; niets voor de API-rollen en PUBLIC.
+-- AC-1: only select for app_definer; nothing for the API roles and PUBLIC.
 select results_eq(
   $$select coalesce(g.rolname, 'PUBLIC')::text collate "default", a.privilege_type::text
     from pg_catalog.pg_class c
@@ -92,7 +92,7 @@ select results_eq(
   'retention_definer_select: exact één policy, for select to app_definer using (true) (AC-1)'
 );
 
--- AC-2: wie ziet wat.
+-- AC-2: who sees what.
 select is(
   pg_temp.query_as('app_definer', $q$select count(*)::text from app.retention
     where table_name = any (array['app.retention', 'public.user_roles', 'app.audit_log', 'app.rate_limits', 'better_auth.session', 'better_auth.verification', 'better_auth."rateLimit"', 'better_auth."user"', 'better_auth.account', 'better_auth."twoFactor"']::regclass[])$q$),
@@ -105,7 +105,7 @@ select is(
   'retention_definer_select: als app_authenticated faalt select met 42501 (AC-2)'
 );
 
--- AC-3: precies de rijen uit de spec. keep wordt als leesbare tekst vergeleken (60 seconds is anders 00:01:00).
+-- AC-3: exactly the rows from the spec. keep is compared as readable text (otherwise 60 seconds is 00:01:00).
 select is(
   pg_temp.query_as(
     'app_definer',
@@ -168,8 +168,8 @@ select results_eq(
   'app.retention_cutoff: execute alleen voor app_definer, nooit PUBLIC (AC-5)'
 );
 
--- AC-1: de CHECKs. Onder FORCE RLS kan zelfs de eigenaar niet schrijven (alleen een select-policy); in deze teruggedraaide
--- transactie zetten we FORCE uit, zoals audit/AC-10 dat voor de eigenaar doet.
+-- AC-1: the CHECKs. Under FORCE RLS even the owner cannot write (only a select policy); in this rolled-back
+-- transaction we switch FORCE off, as audit/AC-10 does for the owner.
 select lives_ok($$alter table app.retention no force row level security$$, 'voorbereiding: FORCE RLS uit als eigenaar, alleen in deze transactie');
 select results_eq(
   $$select r.rowtype, left(pg_temp.try_as('app_migrator', r.stmt), 5)
@@ -188,8 +188,8 @@ select is(
   'app.retention: keep van precies 0 is toegestaan (grens van de CHECK, AC-1)'
 );
 
--- Mail-outbox (spec mail-outbox, deel A, outbox/AC-3 en outbox/AC-14): de rij van app.mail_outbox in de bewaarcatalogus. De assert
--- "precies de rijen" hierboven blijft ongewijzigd: hij vergelijkt alleen de tien core-rijen die hij noemt.
+-- Mail outbox (spec mail-outbox, deel A, outbox/AC-3 and outbox/AC-14): app.mail_outbox's row in the catalogue.
+-- The assert "exactly the rows" above stays unchanged: it compares only the ten core rows it names.
 select is(
   pg_temp.query_as('app_definer', $q$select format('%s|%s|%s|%s|%s', r.table_name, r.time_column, r.keep, r.purger, r.reason)
     from app.retention r where r.table_name = to_regclass('app.mail_outbox')$q$),

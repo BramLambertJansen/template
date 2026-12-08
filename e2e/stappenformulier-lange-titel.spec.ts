@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Spec stappenformulier AC-17: een lange staptitel wrapt in de voortgangslijst en de stapkop, zonder pagina-overflow.
-// Het voorbeeld heeft korte titels; de test zet daarom in de echte browser een lange titel in de gerenderde lijst en kop.
-// Eén woord breder dan het scherm (break-words) plus gewone woorden (wrappen op spaties).
+// Spec stappenformulier AC-17: a long step title wraps in the progress list and step heading, without page overflow.
+// The example has short titles; so the test puts a long title into the rendered list and heading in the real browser.
+// One word wider than the screen (break-words) plus ordinary words (wrapping on spaces).
 const longTitle = `${'Aanmeldingsgegevenscontroleoverzicht'.repeat(2)} met een lange toelichting`;
 
-// Draait in de browser; e2e kent geen DOM-types, dus het element komt binnen als unknown.
+// Runs in the browser; e2e has no DOM types, so the element comes in as unknown.
 function setText(element: unknown, text: string) {
   if (typeof element === 'object' && element !== null && 'textContent' in element) element.textContent = text;
 }
@@ -21,7 +21,7 @@ test('stappenformulier/AC-17 lange staptitel wrapt zonder overflow op 375 px', a
   const heading = wizard.getByRole('heading', { name: 'Stap 1 van 3: Gegevens' });
   await expect(heading).toBeVisible();
   const title = wizard.getByRole('list', { name: 'Voortgang aanmelding' }).getByText('Gegevens', { exact: true });
-  // De locators zoeken op tekst en vinden het element na de tekstwijziging niet meer; daarom handles vooraf.
+  // The locators search by text and no longer find the element after the text change; hence handles up front.
   const titleHandle = await title.elementHandle();
   const headingHandle = await heading.elementHandle();
   const before = await titleHandle.boundingBox();

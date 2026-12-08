@@ -3,11 +3,11 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Spec semantische-tokens/AC-6: met theme.css zonder override blijft de standaard gelijk aan de huidige Tailwind-waarden.
-// Een Button is 44 px hoog (--density-control via --control-h) en body heeft 16 px (--type-base), in licht en donker.
-// Spec semantische-tokens/AC-8 en AC-17: deze suite draait in `pnpm ui:check`, dat ook de screenshot-baselines vergelijkt;
-// AC-17 controleert daarnaast dat de statusvoorbeelden in de catalogus staan, met axe in licht en donker.
-// Spec designsystem-toolbox: de knop staat in Acties, de statusvoorbeelden in Meldingen en status.
+// Spec semantische-tokens/AC-6: with theme.css without an override the default equals the current Tailwind values.
+// A Button is 44 px high (--density-control via --control-h) and body has 16 px (--type-base), in light and dark.
+// Spec semantische-tokens/AC-8 and AC-17: this suite runs in `pnpm ui:check`, which also compares screenshot baselines;
+// AC-17 also checks that the status examples are in the catalogue, with axe in light and dark.
+// Spec designsystem-toolbox: the button is in "Acties", the status examples in "Meldingen en status".
 async function openCatalog(page: Page, vak: 'acties' | 'meldingen') {
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto(`/design-system?vak=${vak}`);

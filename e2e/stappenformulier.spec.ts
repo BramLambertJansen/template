@@ -3,7 +3,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Spec stappenformulier: AC-15 t/m AC-17 tegen de echte lokale stack, op mobiel en desktop, licht en donker.
+// Spec stappenformulier: AC-15 through AC-17 against the real local stack, on mobile and desktop, light and dark.
 for (const width of [375, 1280]) {
   test(`stappenformulier/AC-15 AC-16 AC-17 doorloop met toetsenbord op ${String(width)} px`, async ({
     page,

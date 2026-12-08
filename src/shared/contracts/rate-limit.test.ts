@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { rateLimitCategory } from '#core/shared/contract.ts';
 import { contracts } from './index.ts';
 
-// Spec rate-limit: routes die mail versturen zijn `duur`; de rest volgt de standaard per methode. Een app (of
-// pnpm new:resource) voegt routes toe; die vallen onder de standaard en breken deze test niet.
+// Spec rate-limit: routes that send mail are `duur`; the rest follows the default per method. An app (or
+// pnpm new:resource) adds routes; those fall under the default and do not break this test.
 const categories = Object.fromEntries(contracts.map((c) => [`${c.method} ${c.path}`, rateLimitCategory(c)]));
 
 test('rate limit per contract: uitnodigen en opnieuw uitnodigen zijn duur, lezen is lezen', () => {

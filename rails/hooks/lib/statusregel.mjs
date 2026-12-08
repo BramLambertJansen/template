@@ -1,7 +1,7 @@
-// De statusregel van Claude Code (framework §8): branch, achterstand op main, gewijzigde bestanden, de lokale stack en het
-// model. Puur; rails/hooks/statusregel.mjs verzamelt de feiten zonder netwerk.
+// The Claude Code status line (framework §8): branch, how far behind main, changed files, the local stack and the model.
+// Pure; rails/hooks/statusregel.mjs gathers the facts without network.
 
-/** Poorten zoals scripts/doctor.sh ze leest: uit .env.local (`NAAM=<cijfers>`, laatste wint), anders de standaard. */
+/** Ports as scripts/doctor.sh reads them: from .env.local (`NAAM=<cijfers>`, last one wins), otherwise the default. */
 const STACK = [
   { naam: 'Postgres', sleutel: 'PG_PORT', standaard: 54322 },
   { naam: 'Mailpit', sleutel: 'MAIL_UI_PORT', standaard: 54324 },
@@ -10,7 +10,7 @@ const STACK = [
 ];
 
 /**
- * @param {string | null} envLocal de inhoud van .env.local, of null
+ * @param {string | null} envLocal the content of .env.local, or null
  * @returns {{ naam: string, poort: number }[]}
  */
 export function poorten(envLocal) {

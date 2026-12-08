@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { readEnv } from '#core/api/env.ts';
 
-// Omgeving van de app (ADR 0040, R-LAYER-08): alleen via readEnv uit core. FILES_LOCAL_DIR is de map van de lokale
-// opslagadapter (spec bestandsopslag, OV-8); optioneel, alleen gebruikt bij APP_ENV=local of test, nooit een map in src/.
+// Environment of the app (ADR 0040, R-LAYER-08): only via readEnv from core. FILES_LOCAL_DIR is the directory of the
+// local storage adapter (spec bestandsopslag, OV-8); optional, only used with APP_ENV=local or test, never a directory
+// in src/.
 const appEnvSchema = z.object({
   FILES_LOCAL_DIR: z.string().min(1).optional(),
 });

@@ -1,4 +1,4 @@
-// ADR 0056: één begrensde UI-uitzondering. De paden en eigenaarreview bepalen de scope.
+// ADR 0056: one bounded UI exception. The paths and owner review set the scope.
 import { canonicalPath } from './task-authority.mjs';
 import { telTests } from './testteller.mjs';
 
@@ -15,10 +15,10 @@ export function isUiTest(file) {
   );
 }
 
-// Testgevallen en skips tellen (leerpunt #424): scriptbestanden via de lexer in `testteller.mjs`, zodat commentaar,
-// strings en haakjes in een test.each-tabel nooit meetellen. Inhoudelijke testkwaliteit blijft eigenaarreview.
+// Counting test cases and skips (lesson #424): script files via the lexer in `testteller.mjs`, so that comments,
+// strings and brackets in a test.each table never count. The substantive quality of tests stays with owner review.
 const SCRIPT = /\.(?:[cm]?[jt]s|[jt]sx)$/;
-/** Pgtap en andere niet-scriptbestanden: ongewijzigd de bestaande heuristiek. */
+/** Pgtap and other non-script files: the existing heuristic, unchanged. */
 const SQL_SKIP = /\.(?:skip|todo|fixme)\s*\(|\b(?:xit|xtest|xdescribe)\s*\(|\bskip\s*\(/g;
 const SQL_CASES = /\b(?:test|it)(?:\.each\b[^(]*\([^)]*\))?\s*\(/g;
 
@@ -28,12 +28,12 @@ function count(text, file) {
   return { cases: (text.match(SQL_CASES) ?? []).length, skips: (text.match(SQL_SKIP) ?? []).length, voorwaardelijk: 0 };
 }
 
-/** @param {string} before @param {string} after @param {string} file repo-pad; de extensie kiest de teller */
+/** @param {string} before @param {string} after @param {string} file repo path; the extension picks the counter */
 export function testChangeRisk(before, after, file) {
   const voor = count(before, file);
   const na = count(after, file);
   if (na.skips > voor.skips) return 'skip';
-  // Spec voorwaardelijke-tests AC-3: alleen een stijging, en alleen in een bestand dat al gevallen had.
+  // Spec voorwaardelijke-tests AC-3: only a rise, and only in a file that already had cases.
   if (voor.cases > 0 && na.voorwaardelijk > voor.voorwaardelijk) return 'skip';
   return na.cases < voor.cases ? 'removed' : null;
 }

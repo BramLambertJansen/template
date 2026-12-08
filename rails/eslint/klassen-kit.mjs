@@ -1,12 +1,12 @@
-// Rail klassen-kit (spec app-thema, deel B): de kit in src/core/web/ui en src/web/ui zet vorm en kleur alleen via
-// token-klassen uit @theme en @utility. De regel leest elke string in `className`, in `cn(…)` en in `cva(…)`, ook in een
-// constante in hetzelfde bestand die daarin gelezen wordt (`variantClasses[variant]`), en meldt per klasse een arbitrary
-// value (`w-[13rem]`, ook met `var()`), de vorm `x-(--y)`, een hex- of oklch-kleur, `!` en `dark:`. Arbitrary variants
-// (`[&_svg]:size-4`, `data-[state=open]:`) mogen. Een `style` met een vaste waarde meldt hij ook; een waarde die uit props
-// of een variabele berekend wordt (een voortgangsbreedte) mag.
+// Rail klassen-kit (spec app-thema, part B): the kit in src/core/web/ui and src/web/ui sets shape and colour only via
+// token classes from @theme and @utility. The rule reads every string in `className`, in `cn(…)` and in `cva(…)`, also in
+// a constant in the same file that is read there (`variantClasses[variant]`), and reports per class an arbitrary value
+// (`w-[13rem]`, also with `var()`), the form `x-(--y)`, a hex or oklch colour, `!` and `dark:`. Arbitrary variants
+// (`[&_svg]:size-4`, `data-[state=open]:`) are allowed. It also reports a `style` with a fixed value; a value computed
+// from props or a variable (a progress width) is allowed.
 
 /**
- * Het deel van een ESTree/JSX-node dat deze regel leest; de rest staat ongetypeerd achter de index.
+ * The part of an ESTree/JSX node that this rule reads; the rest is untyped behind the index.
  * @typedef {{ type: string, parent?: AstNode | null, [veld: string]: unknown }} AstNode
  */
 
@@ -36,7 +36,7 @@ function kind(node, veld) {
 }
 
 /**
- * Splitst een klasse in variants en basis op `:` buiten haken: `data-[a=b]:md:w-4` → ['data-[a=b]', 'md'] en 'w-4'.
+ * Splits a class into variants and base on `:` outside brackets: `data-[a=b]:md:w-4` → ['data-[a=b]', 'md'] and 'w-4'.
  * @param {string} klasse
  */
 function splitVariants(klasse) {
@@ -56,7 +56,7 @@ function splitVariants(klasse) {
 }
 
 /**
- * De reden waarom een klasse in de kit niet mag, of null.
+ * The reason why a class is not allowed in the kit, or null.
  * @param {string} klasse
  * @returns {string | null}
  */
@@ -103,8 +103,8 @@ function isNaam(node) {
 }
 
 /**
- * Alle string- en templatedelen onder een node, behalve sleutels van een object (cva: `variants: { size: … }`), en de
- * namen die erin gelezen worden.
+ * All string and template parts under a node, except keys of an object (cva: `variants: { size: … }`), and the names
+ * that are read in them.
  * @param {unknown} node
  * @param {{ strings: AstNode[], namen: AstNode[] }} uit
  */
@@ -130,13 +130,13 @@ const regel = {
     messages: { verboden: MESSAGE },
   },
   create(context) {
-    // Twee sets: een gevolgde beginwaarde kan zelf een string zijn (`const k = 'w-[13rem]'`), die dan nog gemeld moet worden.
+    // Two sets: a followed initial value can itself be a string (`const k = 'w-[13rem]'`), which then still has to be reported.
     /** @type {WeakSet<object>} */
     const gemeld = new WeakSet();
     /** @type {WeakSet<object>} */
     const gevolgd = new WeakSet();
-    // Elke gelezen naam met zijn verwijzing, één keer per bestand opgebouwd (lineair; per naam alle scopes doorzoeken
-    // was kwadratisch in de bestandsgrootte).
+    // Every read name with its reference, built once per file (linear; searching all scopes per name was quadratic in
+    // the file size).
     /** @type {Map<unknown, import('eslint').Scope.Reference> | null} */
     let index = null;
 
@@ -149,7 +149,7 @@ const regel = {
     }
 
     /**
-     * De beginwaarde van de variabele achter een gelezen naam in dit bestand, of null (parameter, import).
+     * The initial value of the variable behind a read name in this file, or null (parameter, import).
      * @param {AstNode} naam
      * @returns {AstNode | null}
      */
