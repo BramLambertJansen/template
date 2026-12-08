@@ -114,7 +114,7 @@ n/a — no external service.
   `test/rails/ci-in-delen.test.ts`, `test/rails/gate-slow-ci.test.ts`
 - **ci-in-delen/AC-8** — `requiredChecks` in `.claude/decisions.json` is unchanged; a job from `.github/workflows/` that is not
   in `requiredChecks` is a part of a required check with a summarizing job, or is in the deliberately non-required list
-  (`NIET_VERPLICHT` in `test/scripts/github-ruleset.test.ts`: now `diff-guard` and `agent-merge`)
+  (`NIET_VERPLICHT` in `test/scripts/github-ruleset.test.ts`: now `diff-guard`, `agent-merge`, `leerpunt-check`, `dependency-achterstand` and `toolchain`)
   (replaces the exception "the matrix parts of `gate:slow`" in `samenhang-checks-rollen/AC-1`). Test: `test/scripts/github-ruleset.test.ts`
 - **ci-in-delen/AC-9** — Withdrawn by ADR 0076 (revision of point 4 withdrawn on 2026-12-03: `test:db` runs in one
   part again). Was: Given the int project, when Vitest splits its files with each `DB_DEEL` value from the matrix, the

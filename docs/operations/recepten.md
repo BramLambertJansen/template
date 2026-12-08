@@ -17,7 +17,7 @@ The code blocks in `docs/**` and `.claude/skills/**` also go through the role ga
 | Task | Local | Cloud |
 |---|---|---|
 | Facts about the repo | `node scripts/kit/feiten.mjs <sectie>` | same |
-| New branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | same |
+| New branch | `git fetch origin main && git switch --no-track -c <naam> origin/main` | same, but only with the owner's consent: by default a cloud session works on the branch the platform gave (see agent-doorloop, "Starting new work") |
 | Commit | `git commit -F <bestand>` | same |
 | Push | `git push origin HEAD` | same |
 | Open a PR | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`) |
