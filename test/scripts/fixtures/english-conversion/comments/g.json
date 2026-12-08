@@ -1,0 +1,593 @@
+{
+  "part": "g",
+  "area": "src/core/api (dev, integrations, jobs, mail, obs, outbound, privacy, storage)",
+  "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
+  "files": [
+    "src/core/api/dev/ensure-account.ts",
+    "src/core/api/dev/login-as-roles.test.ts",
+    "src/core/api/dev/login-as.test.ts",
+    "src/core/api/dev/login-as.ts",
+    "src/core/api/dev/seed-accounts.ts",
+    "src/core/api/dev/totp.ts",
+    "src/core/api/integrations/client.test.ts",
+    "src/core/api/integrations/client.ts",
+    "src/core/api/integrations/errors.ts",
+    "src/core/api/integrations/index.ts",
+    "src/core/api/integrations/reading.ts",
+    "src/core/api/integrations/register.test.ts",
+    "src/core/api/integrations/register.ts",
+    "src/core/api/integrations/testing.test.ts",
+    "src/core/api/integrations/testing.ts",
+    "src/core/api/integrations/types.ts",
+    "src/core/api/jobs/core-jobs.ts",
+    "src/core/api/jobs/drain.test.ts",
+    "src/core/api/jobs/drain.ts",
+    "src/core/api/jobs/index.ts",
+    "src/core/api/jobs/lock.ts",
+    "src/core/api/jobs/mail-job.test.ts",
+    "src/core/api/jobs/mail-job.ts",
+    "src/core/api/jobs/runner.test.ts",
+    "src/core/api/jobs/runner.ts",
+    "src/core/api/mail/email-change.ts",
+    "src/core/api/mail/layout.test.ts",
+    "src/core/api/mail/layout.ts",
+    "src/core/api/mail/password-reset.ts",
+    "src/core/api/mail/smtp.ts",
+    "src/core/api/obs/request-log.test.ts",
+    "src/core/api/obs/request-log.ts",
+    "src/core/api/outbound/client.ts",
+    "src/core/api/outbound/config.test.ts",
+    "src/core/api/outbound/config.ts",
+    "src/core/api/outbound/create.ts",
+    "src/core/api/outbound/errors.ts",
+    "src/core/api/outbound/index.test.ts",
+    "src/core/api/outbound/index.ts",
+    "src/core/api/outbound/log.test.ts",
+    "src/core/api/outbound/log.ts",
+    "src/core/api/outbound/marker.test.ts",
+    "src/core/api/outbound/marker.ts",
+    "src/core/api/outbound/request.ts",
+    "src/core/api/outbound/response.ts",
+    "src/core/api/outbound/retry.ts",
+    "src/core/api/outbound/testing.ts",
+    "src/core/api/outbound/types.ts",
+    "src/core/api/outbound/url.ts",
+    "src/core/api/outbound/usage.test.ts",
+    "src/core/api/privacy/delete-account.test.ts",
+    "src/core/api/privacy/index.ts",
+    "src/core/api/privacy/privacy.test.ts",
+    "src/core/api/storage/index.ts",
+    "src/core/api/storage/local.test.ts",
+    "src/core/api/storage/local.ts",
+    "src/core/api/storage/port.ts",
+    "src/core/api/storage/service.test.ts",
+    "src/core/api/storage/service.ts",
+    "src/core/api/storage/testing.ts"
+  ],
+  "baseUnits": 412,
+  "acIds": {
+    "src/core/api/dev/login-as-roles.test.ts": [
+      {
+        "ns": "rollenregister",
+        "ac": 15
+      }
+    ],
+    "src/core/api/integrations/client.test.ts": [
+      {
+        "ns": "koppelingsregister",
+        "ac": 2
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 5
+      }
+    ],
+    "src/core/api/integrations/register.test.ts": [
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 3
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 4
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 1
+      }
+    ],
+    "src/core/api/integrations/testing.test.ts": [
+      {
+        "ns": "koppelingsvorm",
+        "ac": 10
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 11
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 5
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 6
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 7
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 8
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 9
+      }
+    ],
+    "src/core/api/jobs/drain.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 37
+      }
+    ],
+    "src/core/api/jobs/mail-job.test.ts": [
+      {
+        "ns": "outbox",
+        "ac": 25
+      },
+      {
+        "ns": "outbox",
+        "ac": 37
+      },
+      {
+        "ns": "outbox",
+        "ac": 47
+      }
+    ],
+    "src/core/api/jobs/runner.test.ts": [
+      {
+        "ns": "jobs",
+        "ac": 24
+      },
+      {
+        "ns": "jobs",
+        "ac": 25
+      },
+      {
+        "ns": "jobs",
+        "ac": 26
+      },
+      {
+        "ns": "jobs",
+        "ac": 27
+      },
+      {
+        "ns": "jobs",
+        "ac": 28
+      }
+    ],
+    "src/core/api/outbound/config.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 8
+      }
+    ],
+    "src/core/api/outbound/index.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 11
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 12
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 13
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 3
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 4
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 6
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 7
+      },
+      {
+        "ns": "uitgaande-client",
+        "ac": 9
+      }
+    ],
+    "src/core/api/outbound/log.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 14
+      }
+    ],
+    "src/core/api/outbound/marker.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 15
+      }
+    ],
+    "src/core/api/outbound/usage.test.ts": [
+      {
+        "ns": "uitgaande-client",
+        "ac": 10
+      }
+    ],
+    "src/core/api/privacy/delete-account.test.ts": [
+      {
+        "ns": "privacy",
+        "ac": 16
+      }
+    ],
+    "src/core/api/privacy/privacy.test.ts": [
+      {
+        "ns": "privacy",
+        "ac": 6
+      },
+      {
+        "ns": "privacy",
+        "ac": 7
+      }
+    ],
+    "src/core/api/storage/local.test.ts": [
+      {
+        "ns": "files",
+        "ac": 1
+      },
+      {
+        "ns": "files",
+        "ac": 3
+      },
+      {
+        "ns": "files",
+        "ac": 33
+      },
+      {
+        "ns": "files",
+        "ac": 4
+      }
+    ],
+    "src/core/api/storage/local.ts": [
+      {
+        "ns": "files",
+        "ac": 33
+      }
+    ],
+    "src/core/api/storage/service.test.ts": [
+      {
+        "ns": "files",
+        "ac": 31
+      }
+    ]
+  },
+  "specRefs": {
+    "src/core/api/dev/login-as-roles.test.ts": [
+      {
+        "ns": "rollenregister"
+      }
+    ],
+    "src/core/api/dev/login-as.test.ts": [
+      {
+        "ns": "rollenregister"
+      }
+    ],
+    "src/core/api/dev/login-as.ts": [
+      {
+        "ns": "accountbeheer"
+      },
+      {
+        "ns": "rollenregister"
+      }
+    ],
+    "src/core/api/dev/seed-accounts.ts": [
+      {
+        "ns": "accountbeheer"
+      },
+      {
+        "ns": "rollenregister"
+      }
+    ],
+    "src/core/api/integrations/client.test.ts": [
+      {
+        "ns": "koppelingsregister"
+      }
+    ],
+    "src/core/api/integrations/client.ts": [
+      {
+        "ns": "koppelingsregister"
+      }
+    ],
+    "src/core/api/integrations/errors.ts": [
+      {
+        "ns": "koppelingsregister"
+      }
+    ],
+    "src/core/api/integrations/index.ts": [
+      {
+        "ns": "koppelingsregister"
+      }
+    ],
+    "src/core/api/integrations/reading.ts": [
+      {
+        "ns": "koppelingsregister"
+      }
+    ],
+    "src/core/api/integrations/register.test.ts": [
+      {
+        "ns": "koppeling-agentlaag"
+      },
+      {
+        "ns": "koppelingsregister"
+      }
+    ],
+    "src/core/api/integrations/register.ts": [
+      {
+        "ns": "koppeling-agentlaag"
+      },
+      {
+        "ns": "koppelingsregister"
+      }
+    ],
+    "src/core/api/integrations/testing.test.ts": [
+      {
+        "ns": "koppelingsvorm"
+      }
+    ],
+    "src/core/api/integrations/testing.ts": [
+      {
+        "ns": "koppelingsvorm"
+      }
+    ],
+    "src/core/api/integrations/types.ts": [
+      {
+        "ns": "koppeling-agentlaag"
+      },
+      {
+        "ns": "koppelingsregister"
+      },
+      {
+        "ns": "koppelingsvorm"
+      }
+    ],
+    "src/core/api/jobs/core-jobs.ts": [
+      {
+        "ns": "achtergrondtaken",
+        "part": "D"
+      },
+      {
+        "ns": "mail-outbox",
+        "part": "B"
+      }
+    ],
+    "src/core/api/jobs/drain.test.ts": [
+      {
+        "ns": "achtergrondtaken"
+      }
+    ],
+    "src/core/api/jobs/drain.ts": [
+      {
+        "ns": "achtergrondtaken",
+        "part": "D"
+      }
+    ],
+    "src/core/api/jobs/index.ts": [
+      {
+        "ns": "achtergrondtaken"
+      }
+    ],
+    "src/core/api/jobs/lock.ts": [
+      {
+        "ns": "achtergrondtaken"
+      }
+    ],
+    "src/core/api/jobs/mail-job.test.ts": [
+      {
+        "ns": "mail-outbox",
+        "part": "B"
+      }
+    ],
+    "src/core/api/jobs/mail-job.ts": [
+      {
+        "ns": "mail-outbox",
+        "part": "B"
+      }
+    ],
+    "src/core/api/jobs/runner.test.ts": [
+      {
+        "ns": "achtergrondtaken",
+        "part": "C"
+      },
+      {
+        "ns": "mail-outbox",
+        "part": "B"
+      }
+    ],
+    "src/core/api/jobs/runner.ts": [
+      {
+        "ns": "achtergrondtaken"
+      }
+    ],
+    "src/core/api/mail/email-change.ts": [
+      {
+        "ns": "eigen-account"
+      }
+    ],
+    "src/core/api/mail/password-reset.ts": [
+      {
+        "ns": "accountbeheer-uitbreiding"
+      }
+    ],
+    "src/core/api/outbound/client.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/config.test.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/config.ts": [
+      {
+        "ns": "koppelingsregister"
+      },
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/create.ts": [
+      {
+        "ns": "koppelingsregister"
+      },
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/errors.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/index.test.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/index.ts": [
+      {
+        "ns": "koppelingsregister"
+      },
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/log.test.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/log.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/marker.test.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/marker.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/request.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/response.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/retry.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/types.ts": [
+      {
+        "ns": "koppelingsregister"
+      },
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/url.ts": [
+      {
+        "ns": "koppelingsregister"
+      },
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/outbound/usage.test.ts": [
+      {
+        "ns": "uitgaande-client"
+      }
+    ],
+    "src/core/api/privacy/delete-account.test.ts": [
+      {
+        "ns": "privacy",
+        "part": "C"
+      }
+    ],
+    "src/core/api/privacy/index.ts": [
+      {
+        "ns": "privacy",
+        "part": "B"
+      },
+      {
+        "ns": "privacy",
+        "part": "C"
+      }
+    ],
+    "src/core/api/privacy/privacy.test.ts": [
+      {
+        "ns": "privacy",
+        "part": "B"
+      }
+    ],
+    "src/core/api/storage/index.ts": [
+      {
+        "ns": "bestandsopslag"
+      }
+    ],
+    "src/core/api/storage/local.test.ts": [
+      {
+        "ns": "files",
+        "part": "A"
+      }
+    ],
+    "src/core/api/storage/local.ts": [
+      {
+        "ns": "bestandsopslag"
+      }
+    ],
+    "src/core/api/storage/port.ts": [
+      {
+        "ns": "bestandsopslag"
+      }
+    ],
+    "src/core/api/storage/service.test.ts": [
+      {
+        "ns": "files"
+      }
+    ],
+    "src/core/api/storage/service.ts": [
+      {
+        "ns": "bestandsopslag"
+      }
+    ],
+    "src/core/api/storage/testing.ts": [
+      {
+        "ns": "bestandsopslag"
+      }
+    ]
+  },
+  "kept": []
+}
