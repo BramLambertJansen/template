@@ -1,9 +1,9 @@
-// Padtabel (ADR 0079, spec padtabel): hoe zwaar een pad beschermd is, staat op één plek, `paden` in .claude/gates.json, per
-// glob `schrijven` (gate, voorReview, altijdVragen; ontbrekend = vrij) en `besluit` (agent, eigenaar, besluit-pr; ontbrekend =
-// eigenaar). Per kolom wint de strengste waarde over alle passende globs. Rolhek
-// en check-docs lezen de afgeleide lijsten uit `afgeleid()`. Puur: de aanroeper levert de geparste gates.json, eventueel
-// aangevuld met het app-bestand via `samengevoegd()` (spec app-padtabel).
-// De oude vorm (lijsten zonder `paden`) wordt doorgegeven zoals hij staat, met `OUDE_KRITIEK`; beide vormen tegelijk gooit.
+// Path table (ADR 0079, spec padtabel): how strongly a path is protected is in one place, `paden` in .claude/gates.json,
+// per glob `schrijven` (gate, voorReview, altijdVragen; missing = vrij) and `besluit` (agent, eigenaar, besluit-pr;
+// missing = eigenaar). Per column the strictest value over all matching globs wins. The role gate and check-docs read the
+// derived lists from `afgeleid()`. Pure: the caller supplies the parsed gates.json, possibly extended with the app file via
+// `samengevoegd()` (spec app-padtabel).
+// The old form (lists without `paden`) is passed on as it is, with `OUDE_KRITIEK`; both forms at once throws.
 
 /**
  * @typedef {'vrij' | 'gate' | 'voorReview' | 'altijdVragen'} Schrijven
@@ -13,7 +13,7 @@
  * @typedef {{ gates: string[], voorReview: string[] | undefined, altijdVragen: string[] | undefined, kritiek: string[] }} Afgeleid
  */
 
-// De `KRITIEK` van scripts/kit/lane.mjs op 30cc352 (ADR 0062 punt 2), bevroren voor de oude vorm (spec padtabel, Werking 4).
+// The `KRITIEK` of scripts/kit/lane.mjs at 30cc352 (ADR 0062 point 2), frozen for the old form (spec padtabel, "Werking" 4).
 export const OUDE_KRITIEK = [
   'src/core/api/auth/**',
   'src/core/api/db/**',
@@ -43,8 +43,8 @@ const STANDAARD = { schrijven: 'vrij', besluit: 'eigenaar' };
 /** @type {Niveau} */
 export const STRENGST = { schrijven: 'altijdVragen', besluit: 'besluit-pr' };
 const OUDE_LIJSTEN = ['gates', 'voorReview', 'altijdVragen'];
-// De vloer (spec padtabel, Werking 6; spec app-padtabel voor het app-bestand): elk van deze paden heeft in elke repo een eigen
-// rij met altijdVragen en besluit-pr.
+// The floor (spec padtabel, "Werking" 6; spec app-padtabel for the app file): each of these paths has a row of its own with
+// altijdVragen and besluit-pr in every repo.
 export const VLOER = [
   '.github/**',
   '.claude/hooks/**',
@@ -60,7 +60,8 @@ export const OUDE_VORM_ZONDER_PADEN = '.claude/gates.json: oude vorm zonder pade
 export const PADEN_NAAST_OUD = '.claude/gates.json: paden naast de oude lijsten';
 
 /**
- * Glob-taal van de padtabel en het rolhek: `**\/` nul of meer mappen, `**` alles, `*` binnen één map, `?` één teken.
+ * Glob language of the path table and the role gate: `**\/` zero or more directories, `**` everything, `*` within one
+ * directory, `?` one character.
  * @param {string} glob @param {string} rel
  */
 export function globMatch(glob, rel) {
@@ -102,12 +103,12 @@ const isBesluit = (waarde) => BESLUIT.some((niveau) => niveau === waarde);
 /** @param {unknown} waarde */
 const weergave = (waarde) => (typeof waarde === 'string' ? waarde : JSON.stringify(waarde));
 
-// Engelse namen (spec english-conversion-expand, deel F; ADR 0116). De paren staan hier ingevoegd omdat dit bestand geen
-// imports heeft (app:init en check-core laden het in een kopie); ze zijn gelijk aan de concepten gatesKey, pathRowKey,
-// writeValue, decisionValue, mergeValue, actorValue, shadowKey, shadowThresholdKey en shadowKind van rails/hooks/lib/bilingual.mjs,
-// wat test/rails/expand-config.test.ts toetst. Een lezer zet een Engels woord om naar het Nederlandse vóór hij iets
-// vergelijkt (D2); beide namen van één sleutel is een fout die beide noemt (D8). `vrij`/`free` is geen rijwaarde en wordt
-// niet omgezet, zodat `free` net als `vrij` een onbekende waarde blijft.
+// English names (spec english-conversion-expand, part F; ADR 0116). The pairs are inlined here because this file has no
+// imports (app:init and check-core load it in a copy); they equal the concepts gatesKey, pathRowKey, writeValue,
+// decisionValue, mergeValue, actorValue, shadowKey, shadowThresholdKey and shadowKind of rails/hooks/lib/bilingual.mjs,
+// which test/rails/expand-config.test.ts checks. A reader turns an English word into the Dutch one before it compares
+// anything (D2); both names of one key is an error that names both (D8). `vrij`/`free` is no row value and is not turned
+// around, so that `free`, like `vrij`, stays an unknown value.
 
 /** @typedef {readonly (readonly [string, string])[]} Paren */
 /** @type {Paren} */
@@ -162,15 +163,15 @@ const DREMPEL_PAREN = [
 /** @type {Paren} */
 const SCHADUW_SOORT_PAREN = [['lintregel', 'lint-rule']];
 
-/** De melding van D8 (zonder plaats). @param {string} nederlands @param {string} engels */
+/** The message of D8 (without a place). @param {string} nederlands @param {string} engels */
 export const beideNamen = (nederlands, engels) => `key "${nederlands}" and "${engels}" both present`;
 
-/** Het Nederlandse woord van een Engelse waarde uit `paren`; elke andere waarde blijft. @param {Paren} paren @param {unknown} waarde */
+/** The Dutch word of an English value from `paren`; every other value stays. @param {Paren} paren @param {unknown} waarde */
 const waardeVan = (paren, waarde) => paren.find(([, engels]) => engels === waarde)?.[0] ?? waarde;
 
 /**
- * `object` met elke Engelse sleutel uit `paren` onder zijn Nederlandse naam, op dezelfde plek. Staan beide namen er, dan krijgt
- * `dubbel` de melding en blijft de Nederlandse waarde. Geen object: ongewijzigd.
+ * `object` with every English key from `paren` under its Dutch name, in the same place. If both names are there, `dubbel`
+ * gets the message and the Dutch value stays. No object: unchanged.
  * @param {unknown} object @param {Paren} paren @param {(melding: string) => void} dubbel @returns {unknown}
  */
 function hernoemd(object, paren, dubbel) {
@@ -195,8 +196,8 @@ const gooi = (waar) => (melding) => {
 };
 
 /**
- * Een rij van de padtabel in de Nederlandse vorm: kolommen `schrijven`/`besluit` en hun waarden. Beide namen van een kolom
- * gaat naar `dubbel`.
+ * A row of the path table in the Dutch form: columns `schrijven`/`besluit` and their values. Both names of a column go to
+ * `dubbel`.
  * @param {unknown} rij @param {(melding: string) => void} dubbel @returns {unknown}
  */
 function nederlandseRij(rij, dubbel) {
@@ -208,7 +209,7 @@ function nederlandseRij(rij, dubbel) {
 }
 
 /**
- * `paden` met elke rij in de Nederlandse vorm; beide namen in een rij gooit met bestand en glob.
+ * `paden` with every row in the Dutch form; both names in a row throws with file and glob.
  * @param {unknown} paden @param {string} bestand @returns {unknown}
  */
 function nederlandsePaden(paden, bestand) {
@@ -220,9 +221,9 @@ function nederlandsePaden(paden, bestand) {
 }
 
 /**
- * De geparste `.claude/gates.json` (of met `bestand` het app-bestand) in de Nederlandse vorm (D2): de sleutels, de rijen van
- * `paden`, de waarde van `merge` en de rol `main-session` in `schrijfrecht`. Gooit bij beide namen van één sleutel, ook in een rij (D8). Idempotent; geen object:
- * ongewijzigd.
+ * The parsed `.claude/gates.json` (or with `bestand` the app file) in the Dutch form (D2): the keys, the rows of `paden`,
+ * the value of `merge` and the role `main-session` in `schrijfrecht`. Throws on both names of one key, also in a row (D8).
+ * Idempotent; no object: unchanged.
  * @param {unknown} ruw @param {string} [bestand] @returns {unknown}
  */
 export function nederlandseGates(ruw, bestand = '.claude/gates.json') {
@@ -236,8 +237,8 @@ export function nederlandseGates(ruw, bestand = '.claude/gates.json') {
 }
 
 /**
- * Een rij van `.kit/schaduw.json` in de Nederlandse vorm: de sleutels, die van `drempel` en de waarde van `soort`. `dubbel`
- * is de lijst meldingen bij beide namen van één sleutel (zonder plaats; de lezer noemt de rij).
+ * A row of `.kit/schaduw.json` in the Dutch form: the keys, those of `drempel` and the value of `soort`. `dubbel` is the
+ * list of messages for both names of one key (without a place; the reader names the row).
  * @param {unknown} regel @returns {{ regel: unknown, dubbel: string[] }}
  */
 export function nederlandseSchaduwRegel(regel) {
@@ -255,8 +256,8 @@ export function nederlandseSchaduwRegel(regel) {
 }
 
 /**
- * Waarom een rij niet leesbaar is (de tekst na `paden.<glob>: `); `rij zonder kolom` bij `{}`, dat wel leesbaar is. Leest de
- * Engelse kolommen en waarden; beide namen van één kolom is een fout die beide noemt (D8).
+ * Why a row is not readable (the text after `paden.<glob>: `); `rij zonder kolom` for `{}`, which is readable. Reads the
+ * English columns and values; both names of one column is an error that names both (D8).
  * @param {unknown} rij @returns {string[]}
  */
 export function rijFouten(rij) {
@@ -269,7 +270,7 @@ export function rijFouten(rij) {
   return [...dubbel, ...rijFoutenNederlands(nederlands)];
 }
 
-/** `rijFouten` op een rij in de Nederlandse vorm. @param {unknown} rij @returns {string[]} */
+/** `rijFouten` on a row in the Dutch form. @param {unknown} rij @returns {string[]} */
 function rijFoutenNederlands(rij) {
   if (!isObject(rij)) return [`onbekende waarde ${weergave(rij)}`];
   const fouten = Object.entries(rij).flatMap(([sleutel, waarde]) => {
@@ -281,7 +282,8 @@ function rijFoutenNederlands(rij) {
 }
 
 /**
- * Het niveau van één rij met per kolom of het uit de rij komt (niet uit de standaard); onleesbaar telt als het strengste.
+ * The level of one row with per column whether it comes from the row (not from the default); unreadable counts as the
+ * strictest.
  * @param {unknown} rij @returns {Niveau & { eigen: { schrijven: boolean, besluit: boolean } }}
  */
 export function rijNiveau(rij) {
@@ -298,7 +300,7 @@ export function rijNiveau(rij) {
 }
 
 /**
- * `paden` uit de geparste gates.json, of null in de oude vorm. Gooit als `paden` geen object is of naast een oude lijst staat.
+ * `paden` from the parsed gates.json, or null in the old form. Throws if `paden` is no object or stands next to an old list.
  * @param {unknown} ruw @returns {Record<string, unknown> | null}
  */
 export function padenVan(ruw) {
@@ -316,8 +318,8 @@ export function padenVan(ruw) {
 const rang = (lijst, waarde) => lijst.indexOf(waarde);
 
 /**
- * Het niveau van een pad volgens `paden`: per kolom de strengste waarde van alle passende rijen, met de globs die haar leveren
- * (`standaard` als de waarde uit de standaard komt). Gooit in de oude vorm.
+ * The level of a path according to `paden`: per column the strictest value of all matching rows, with the globs that supply
+ * it (`standaard` if the value comes from the default). Throws in the old form.
  * @param {string} pad @param {unknown} ruw @returns {PadNiveau}
  */
 export function padNiveau(pad, ruw) {
@@ -337,8 +339,8 @@ export function padNiveau(pad, ruw) {
 }
 
 /**
- * `paden` uit het geparste app-bestand (spec app-padtabel); gooit als het bestand geen object is of `paden` mist of geen object
- * is, zodat een lezer dichtvalt in plaats van app-rijen stil te negeren.
+ * `paden` from the parsed app file (spec app-padtabel); throws if the file is no object or `paden` is missing or no
+ * object, so that a reader closes instead of silently ignoring app rows.
  * @param {unknown} app @returns {Record<string, unknown>}
  */
 function appPaden(app) {
@@ -349,21 +351,21 @@ function appPaden(app) {
 }
 
 /**
- * Een eigen sleutel, ook voor een glob als `__proto__` (een toewijzing zou dan het prototype zetten en de rij laten vallen).
+ * An own key, also for a glob like `__proto__` (an assignment would then set the prototype and drop the row).
  * @param {Record<string, unknown>} doel @param {string} sleutel @param {unknown} waarde
  */
 const zet = (doel, sleutel, waarde) =>
   Object.defineProperty(doel, sleutel, { value: waarde, enumerable: true, writable: true, configurable: true });
 
 /**
- * Een niveau als rij; `schrijven` vrij laat de kolom weg (vrij is geen rijwaarde), `besluit` staat er altijd.
+ * A level as a row; `schrijven` vrij leaves the column out (vrij is no row value), `besluit` is always there.
  * @param {Niveau} niveau @returns {Record<string, string>}
  */
 const alsRij = ({ schrijven, besluit }) => (schrijven === 'vrij' ? { besluit } : { schrijven, besluit });
 
 /**
- * Een app-rij zoals hij bij het lezen telt: onleesbaar is het strengste, `agent` telt als `eigenaar` (een app maakt niets
- * losser); verder de rij zelf.
+ * An app row as it counts on reading: unreadable is the strictest, `agent` counts as `eigenaar` (an app loosens nothing);
+ * otherwise the row itself.
  * @param {unknown} rij
  */
 function appRij(rij) {
@@ -372,10 +374,10 @@ function appRij(rij) {
 }
 
 /**
- * De padtabel van de template aangevuld met het app-bestand `.claude/gates.app.json` (spec app-padtabel): `app` is de geparste
- * app-inhoud of null. Templaterijen blijven op hun plek, daarna de app-globs die de template niet heeft; dezelfde glob krijgt
- * per kolom de strengste waarde (onleesbaar aan een van beide kanten: `STRENGST`). Alleen `paden` van het app-bestand telt.
- * Gooit bij een ongeldig app-bestand en bij de oude vorm met een app-bestand.
+ * The path table of the template extended with the app file `.claude/gates.app.json` (spec app-padtabel): `app` is the
+ * parsed app content or null. Template rows stay in their place, then the app globs the template does not have; the same
+ * glob gets the strictest value per column (unreadable on either side: `STRENGST`). Only `paden` of the app file counts.
+ * Throws on an invalid app file and on the old form with an app file.
  * @param {unknown} ruw @param {unknown} app @returns {unknown}
  */
 export function samengevoegd(ruw, app) {
@@ -403,8 +405,8 @@ export function samengevoegd(ruw, app) {
 }
 
 /**
- * De globs uit het app-bestand, voor de herkomst `<glob> (app)` in `feiten.mjs pad`; met `ruw` zonder de globs die de
- * template al heeft (in een groen repo zijn dat er geen).
+ * The globs from the app file, for the origin `<glob> (app)` in `feiten.mjs pad`; with `ruw` without the globs the template
+ * already has (in a green repo there are none).
  * @param {unknown} app @param {unknown} [ruw] @returns {string[]}
  */
 export function appGlobs(app, ruw = null) {
@@ -413,8 +415,8 @@ export function appGlobs(app, ruw = null) {
 }
 
 /**
- * De oude vorm: de lijsten zoals ze staan (`voorReview` en `altijdVragen` mogen ontbreken), `kritiek` = `OUDE_KRITIEK` plus
- * `altijdVragen ?? voorReview ?? gates`. Gooit als `gates` geen lijst is (zoals de lezers nu).
+ * The old form: the lists as they are (`voorReview` and `altijdVragen` may be missing), `kritiek` = `OUDE_KRITIEK` plus
+ * `altijdVragen ?? voorReview ?? gates`. Throws if `gates` is no list (as the readers do now).
  * @param {unknown} ruw @returns {Afgeleid}
  */
 function oudeVorm(ruw) {
@@ -434,9 +436,9 @@ function oudeVorm(ruw) {
 }
 
 /**
- * De afgeleide lijsten (spec padtabel, Werking 2–4). Nieuwe vorm: `gates` = schrijven ≥ gate behalve een sleutel die een
- * bestand in `jsonGates` is, `voorReview` = schrijven ≥ voorReview, `altijdVragen` = schrijven altijdVragen, `kritiek` =
- * besluit-pr ∪ schrijven altijdVragen; een lege lijst is leeg (geen terugval). Oude vorm: zie `oudeVorm`.
+ * The derived lists (spec padtabel, "Werking" 2–4). New form: `gates` = schrijven ≥ gate except a key that is a file in
+ * `jsonGates`, `voorReview` = schrijven ≥ voorReview, `altijdVragen` = schrijven altijdVragen, `kritiek` = besluit-pr ∪
+ * schrijven altijdVragen; an empty list is empty (no fallback). Old form: see `oudeVorm`.
  * @param {unknown} ruw @returns {Afgeleid}
  */
 export function afgeleid(ruw) {
@@ -455,25 +457,25 @@ export function afgeleid(ruw) {
   };
 }
 
-// De twee repository-sleutels van gates.json (ADR 0045 punt 8, spec template-repo). Hier, zonder imports, zodat app:init en
-// check-core ze in een kopie laden; rolhek.mjs exporteert ze ook.
+// The two repository keys of gates.json (ADR 0045 point 8, spec template-repo). Here, without imports, so that app:init and
+// check-core load them in a copy; rolhek.mjs exports them too.
 
-/** `{ "repository": "<owner>/<repo>" }` of ontbrekend; elke andere vorm gooit. @param {unknown} found */
+/** `{ "repository": "<owner>/<repo>" }` or missing; every other form throws. @param {unknown} found */
 export function onderhoudVan(found) {
   return repositorySleutel(found, 'onderhoud');
 }
 
 /**
- * Spec template-repo: de identiteit van de template, ook in een app (`onderhoud` is alleen het kenmerk "dit is de template").
- * Zelfde vorm als `onderhoudVan`. @param {unknown} found
+ * Spec template-repo: the identity of the template, also in an app (`onderhoud` is only the mark "this is the template").
+ * Same form as `onderhoudVan`. @param {unknown} found
  */
 export function templateVan(found) {
   return repositorySleutel(found, 'template');
 }
 
 /**
- * `templateVan` op de tekst van een `.claude/gates.json`: de ene parser voor check-core en app:init. Gooit
- * bij ongeldige JSON of een verkeerde vorm; ontbrekend geeft `undefined`. @param {string} tekst
+ * `templateVan` on the text of a `.claude/gates.json`: the one parser for check-core and app:init. Throws on invalid JSON
+ * or a wrong form; missing gives `undefined`. @param {string} tekst
  */
 export function templateUitGates(tekst) {
   /** @type {unknown} */
