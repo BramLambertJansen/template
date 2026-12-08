@@ -42,7 +42,8 @@ describe('rolhek-dicht/AC-2: timeout', () => {
 describe('rolhek-dicht/AC-5: docs', () => {
   test('rolhek-dicht/AC-5: laden.mjs noemt onFailure "block" bij de timeout en niet meer fail-open', () => {
     const laden = readFileSync('.claude/hooks/laden.mjs', 'utf8');
-    const blok = laden.split('/**').find((stuk) => stuk.includes('timeout van 10 s'));
+    // CHANGED (english-conversion-comments/AC-17): the JSDoc of laden.mjs is English, "timeout van 10 s" became "timeout of 10 s"
+    const blok = laden.split('/**').find((stuk) => stuk.includes('timeout of 10 s'));
 
     expect(blok).toBeDefined();
     expect(blok).toContain('`onFailure: "block"`');

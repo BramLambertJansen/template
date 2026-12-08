@@ -1,6 +1,6 @@
-// Entry voor de statusregel van Claude Code (`statusLine`, framework §8): de opmaak staat in lib/statusregel.mjs (getest in
-// test/hooks/statusregel.test.ts). Nooit netwerk: de achterstand komt uit de laatst opgehaalde origin/main, de stack uit een
-// TCP-check op 127.0.0.1. Schrijft één regel en eindigt altijd met exit 0.
+// Entry for the Claude Code status line (`statusLine`, framework §8): the layout is in lib/statusregel.mjs (tested in
+// test/hooks/statusregel.test.ts). Never network: how far behind comes from the last fetched origin/main, the stack from a
+// TCP check on 127.0.0.1. Writes one line and always ends with exit 0.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import net from 'node:net';
@@ -56,7 +56,7 @@ function leesEnvLocal(root) {
 }
 
 async function main() {
-  // Dynamisch, binnen de try van de aanroeper: een lib die niet laadt, geeft een lege regel en exit 0.
+  // Dynamic, inside the caller's try: a lib that does not load gives an empty line and exit 0.
   const { poorten, statusregel } = await import('./lib/statusregel.mjs');
   const payload = leesPayload();
   const cwdVeld = veld(payload, 'cwd');
@@ -80,6 +80,6 @@ async function main() {
 try {
   await main();
 } catch {
-  // Fail-open: een statusregel die niet lukt, hindert niets.
+  // Fail-open: a status line that fails hinders nothing.
 }
 process.exitCode = 0;

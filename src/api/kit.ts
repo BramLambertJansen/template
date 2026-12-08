@@ -3,8 +3,8 @@ import { auditActions } from '#shared/audit.ts';
 import { permissions, type Permission } from '#shared/permissions.ts';
 import type { AppServices } from './services.ts';
 
-// Compositie-root (ADR 0040): defineRoute en definePartnerRoute (spec partnerstap) met de permissietabel (en daarmee het
-// rollenregister, `permissions.roles`), de auditacties en de services van de app.
+// Composition root (ADR 0040): defineRoute and definePartnerRoute (spec partnerstap) with the permission table (and
+// with it the role registry, `permissions.roles`), the audit actions and the services of the app.
 export const { defineRoute, definePartnerRoute } = createRouteKit<Permission, AppServices, typeof auditActions>({
   permissions,
   audit: auditActions,

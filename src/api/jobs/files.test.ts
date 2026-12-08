@@ -3,8 +3,8 @@ import { MAX_FILE_URL_TTL_SECONDS } from '#core/shared/limits.ts';
 import { FILE_DELETION_MARGIN_SECONDS, FILE_LIMITS } from '#shared/limits.ts';
 import { deletionMinAgeSeconds } from './files.ts';
 
-// Spec bestandsopslag, deel C: files/AC-32. De wachttijd van files.delete-blobs is de URL-termijn plus een vaste marge; de som mag
-// de harde grens van app.claim_file_deletions (MAX_FILE_URL_TTL_SECONDS) niet overschrijden.
+// Spec bestandsopslag, part C: files/AC-32. The wait time of files.delete-blobs is the URL lifetime plus a fixed
+// margin; the sum may not exceed the hard limit of app.claim_file_deletions (MAX_FILE_URL_TTL_SECONDS).
 
 describe('files/AC-32: deletionMinAgeSeconds', () => {
   test('files/AC-32: de marge is 300 seconden', () => {
@@ -21,7 +21,7 @@ describe('files/AC-32: deletionMinAgeSeconds', () => {
   });
 
   test('files/AC-32: een som één seconde boven MAX_FILE_URL_TTL_SECONDS gooit', () => {
-    // Eerst bewijzen dat de functie bestaat en de grens zelf toelaat, zodat "gooit" niet een ontbrekende functie kan zijn.
+    // First prove that the function exists and allows the limit itself, so that "gooit" cannot be a missing function.
     expect(deletionMinAgeSeconds(600, 300)).toBe(MAX_FILE_URL_TTL_SECONDS);
     expect(() => deletionMinAgeSeconds(601, 300)).toThrow(Error);
     expect(() => deletionMinAgeSeconds(600, 301)).toThrow(Error);

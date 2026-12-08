@@ -6,7 +6,7 @@ test('geen app-grens boven de harde grens uit core (ADR 0040)', () => {
   expect(APP_LIMITS.ACCOUNTS_PAGE_SIZE).toBeLessThanOrEqual(MAX_PAGE_SIZE);
 });
 
-// spec rate-limit/AC-7: een app-grens boven de harde grens uit core laat deze test falen (en createApp bij opstart).
+// spec rate-limit/AC-7: an app limit above the hard limit from core makes this test fail (and createApp at startup).
 test('rate limit: elke categorie van de app ligt tussen 1 en de harde grens uit core', () => {
   expect(invalidRateLimits(RATE_LIMITS)).toStrictEqual([]);
 });

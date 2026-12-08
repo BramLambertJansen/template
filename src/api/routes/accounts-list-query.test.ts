@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// Spec lijstpagina, "Lijstquery-helpers" (leerpunt #662): lijstpagina/AC-22.
-// Dat de verhuizing naar de gedeelde helpers het gedrag van de accountslijst niet verandert, dekken de bestaande tests
-// (accounts-cursor.test.ts en de integratietests); deze test pint alleen dat de route de gedeelde helpers importeert.
+// Spec lijstpagina, "Lijstquery-helpers" (lesson #662): lijstpagina/AC-22.
+// That the move to the shared helpers does not change the behavior of the accounts list is covered by the existing
+// tests (accounts-cursor.test.ts and the integration tests); this test only pins that the route imports the shared
+// helpers.
 const BRON = readFileSync(new URL('./accounts.ts', import.meta.url), 'utf8');
 
 test('accounts.ts importeert decodeListCursor en containsPattern uit de gedeelde lijstquery-helpers (lijstpagina/AC-22)', () => {

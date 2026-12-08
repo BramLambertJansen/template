@@ -1,8 +1,8 @@
-// De proef in een tijdelijke kopie (docs/template/specs/een-proefkopie.md, ADR 0073): in de template
-// eerst `app:init`, dan (met `genereer`) de generator, en daarna één keer de snelle suite. Zo maakt een test die alleen in
-// de template slaagt (leerpunt #334) of gegenereerde code die gate:fast niet haalt de template-CI rood in plaats van de
-// eerste app. `check:new-resource` roept `draaiProef` aan met de echte generator; deze module heeft zelf geen CLI meer
-// (bouw-PR 2 van ADR 0073 haalde `check:app-init` weg). Geen pnpm, geen netwerk, geen Docker.
+// The trial in a temporary copy (docs/template/specs/een-proefkopie.md, ADR 0073): in the template first `app:init`,
+// then (with `genereer`) the generator, and after that the fast suite once. So a test that passes only in the template
+// (lesson #334) or generated code that fails gate:fast turns the template CI red instead of the first app.
+// `check:new-resource` calls `draaiProef` with the real generator; this module itself has no CLI any more (build PR 2 of
+// ADR 0073 removed `check:app-init`). No pnpm, no network, no Docker.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { nederlandseGates } from '../../rails/hooks/lib/padtabel.mjs';
@@ -10,12 +10,12 @@ import { bijSignaal, git, kopie, ruimOp, script, start } from './proef-kopie.mjs
 
 /**
  * @typedef {object} Opties
- * @property {boolean} [bewaar] de kopie niet opruimen
- * @property {(root: string) => Promise<void>} genereer de generatorstap
- * @property {string} [naam] de naam van de check in de meldingen
- * @property {string} [onderwerp] wat gate:fast haalt, in de slotregel
- * @property {string} [deel] het deel van de suite (ADR 0076), voor de slotregel
- * @property {Readonly<Record<string, readonly string[]>>} [args] extra argumenten per script, zoals `--shard=1/2`
+ * @property {boolean} [bewaar] do not clean up the copy
+ * @property {(root: string) => Promise<void>} genereer the generator step
+ * @property {string} [naam] the name of the check in the messages
+ * @property {string} [onderwerp] what passes gate:fast, in the closing line
+ * @property {string} [deel] the part of the suite (ADR 0076), for the closing line
+ * @property {Readonly<Record<string, readonly string[]>>} [args] extra arguments per script, such as `--shard=1/2`
  */
 
 /**
@@ -23,17 +23,17 @@ import { bijSignaal, git, kopie, ruimOp, script, start } from './proef-kopie.mjs
  *   args: Readonly<Record<string, readonly string[]>> }} Vorm
  */
 
-/** Het enige prefix van de kopie (spec een-proefkopie AC-8). */
+/** The only prefix of the copy (spec een-proefkopie AC-8). */
 const PREFIX = 'new-resource-';
 
-/** Een app heeft geen `onderhoud` (of `maintenance`) in .claude/gates.json (ADR 0045). */
+/** An app has no `onderhoud` (or `maintenance`) in .claude/gates.json (ADR 0045). */
 function isTemplate(/** @type {string} */ bron) {
   const gates = nederlandseGates(JSON.parse(readFileSync(path.join(bron, '.claude/gates.json'), 'utf8')));
   return typeof gates === 'object' && gates !== null && 'onderhoud' in gates;
 }
 
 /**
- * Naam en meldingen; de melding bij een rode gate noemt de stappen die in de kopie draaiden.
+ * Name and messages; the message for a red gate names the steps that ran in the copy.
  * @param {Opties} opties
  * @param {boolean} template
  * @returns {Vorm}
@@ -50,7 +50,7 @@ function vorm(opties, template) {
 }
 
 /**
- * app:init als CLI (zodat ook main() meedoet, met --owner voor de breedste init), dan de stand van een app na de init-PR.
+ * app:init as a CLI (so main() takes part too, with --owner for the widest init), then the state of an app after the init PR.
  * @param {string} doel
  * @param {string} naam
  * @returns {Promise<boolean>}
@@ -106,7 +106,7 @@ async function proefIn(doel, scripts, { v, template }) {
 }
 
 /**
- * Stopt vóór het kopiëren: geen gates.json of geen node_modules.
+ * Stops before copying: no gates.json or no node_modules.
  * @param {string} bron
  * @param {Opties} opties
  * @returns {{ code: number } | { template: boolean }}
@@ -127,9 +127,9 @@ function voorcontrole(bron, opties) {
 
 /**
  * @param {string} bron
- * @param {readonly string[]} scripts de scripts uit package.json die na init en generator draaien
+ * @param {readonly string[]} scripts the scripts from package.json that run after init and generator
  * @param {Opties} opties
- * @returns {Promise<number>} exitcode
+ * @returns {Promise<number>} exit code
  */
 export async function draaiProef(bron, scripts, opties) {
   const controle = voorcontrole(bron, opties);

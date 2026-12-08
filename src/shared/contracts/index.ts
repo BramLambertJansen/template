@@ -27,7 +27,7 @@ import {
   sessionsListContract,
 } from './me.ts';
 
-// Alle route-contracten van de app; de web-client is hierop getypt (src/web/lib/api.ts).
+// All route contracts of the app; the web client is typed on them (src/web/lib/api.ts).
 export const contracts = [
   meContract,
   renameContract,

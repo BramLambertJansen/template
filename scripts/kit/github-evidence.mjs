@@ -1,4 +1,4 @@
-// GitHub alleen lezen via gh. De uitkomst komt van GitHub, niet uit een PR-body of lokaal bewijsbestand.
+// Read GitHub only, via gh. The outcome comes from GitHub, not from a PR body or a local evidence file.
 import { execFileSync } from 'node:child_process';
 
 /** @param {unknown} value @param {string} key */

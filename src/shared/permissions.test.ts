@@ -3,8 +3,9 @@ import type { CanActor } from '#core/shared/can.ts';
 import { check, permissions } from './permissions.ts';
 import { roles } from './roles.ts';
 
-// Per permissie de toegestane rollen, letterlijk (spec accountbeheer). Een nieuwe permissie laat de eerste test falen tot
-// hij hier staat; daarmee krijgt elke permissie automatisch een test per verboden rol en voor een admin zonder MFA.
+// Per permission the allowed roles, literally (spec accountbeheer). A new permission makes the first test fail until
+// it is listed here; that way every permission automatically gets a test per forbidden role and for an admin without
+// MFA.
 const expected: Record<string, readonly string[]> = {
   'app.use': ['user', 'admin'],
   'me:read': ['user', 'admin'],
@@ -13,7 +14,7 @@ const expected: Record<string, readonly string[]> = {
   'accounts:invite': ['admin'],
   'accounts:manage': ['admin'],
   'design-system:read': ['admin'],
-  // Spec bestandsopslag (deel B): de eigen bestanden; user en admin (de admin met MFA, zoals elke beheerrol).
+  // Spec bestandsopslag (part B): the own files; user and admin (the admin with MFA, like every admin role).
   'files:read': ['user', 'admin'],
   'files:write': ['user', 'admin'],
 };
@@ -54,8 +55,9 @@ describe('permissietabel (src/shared/permissions.ts)', () => {
   });
 });
 
-// Spec bestandsopslag (files/AC-18): files:read en files:write staan voor user en admin; zonder sessie UNAUTHENTICATED en een admin
-// zonder MFA MFA_REQUIRED, ook voor beide bestandspermissies afzonderlijk (de rij per rol en sterkte hierboven dekt de rest).
+// Spec bestandsopslag (files/AC-18): files:read and files:write are for user and admin; without a session
+// UNAUTHENTICATED and an admin without MFA MFA_REQUIRED, also for both file permissions separately (the row per role
+// and strength above covers the rest).
 describe('bestandspermissies (files/AC-18)', () => {
   test.each(['files:read', 'files:write'])('files/AC-18: %s bestaat in de tabel', (permission) => {
     expect([...permissions.names]).toContain(permission);
