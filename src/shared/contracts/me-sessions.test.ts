@@ -7,7 +7,7 @@ import {
   sessionsListContract,
 } from './me.ts';
 
-// Spec eigen-account: de contracten van sessies en e-mailbevestiging (grenzen, strict, geen tokens in de uitvoer).
+// Spec eigen-account: the contracts of sessions and email confirmation (limits, strict, no tokens in the output).
 describe('revokeSessionContract', () => {
   test('een ID van 1 tot 200 tekens', () => {
     expect(revokeSessionContract.input.safeParse({ id: 'a' }).success).toBe(true);

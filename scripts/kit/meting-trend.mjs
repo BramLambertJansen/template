@@ -1,10 +1,10 @@
-// Kwaliteitstrend over de laatste twintig gemergde PR's (ADR 0065 punt 4, leesbudget/AC-7): `pnpm meting --trend`.
-// Per maat het gemiddelde over de nieuwste tien tegenover de tien daarvoor; alleen een echte stap is "let op: <maat> steeg"
-// (`echteStap`, ADR 0070 punt 2, meting-stuurt/AC-2). Maten:
-// CI-rood (`gh run list` per head-branch, conclusion failure) en reviewrondes (lokale meetdata; zonder data "onbekend",
-// nooit 0). Een gh-fout geeft "onbekend" voor die PR. De PR-lijst komt via REST (`gh api .../pulls?state=closed`), zodat
-// het ook in cloudsessies werkt.
-// Minder dan twintig PR's: "te weinig data". Meet nooit meer dan twintig PR's; geen exitcode.
+// Quality trend over the last twenty merged PRs (ADR 0065 point 4, leesbudget/AC-7): `pnpm meting --trend`.
+// Per measure the average over the newest ten against the ten before; only a real step is "let op: <maat> steeg"
+// (`echteStap`, ADR 0070 point 2, meting-stuurt/AC-2). Measures:
+// CI red (`gh run list` per head branch, conclusion failure) and review rounds (local metrics data; without data
+// "onbekend", never 0). A gh error gives "onbekend" for that PR. The PR list comes via REST
+// (`gh api .../pulls?state=closed`), so it also works in cloud sessions.
+// Fewer than twenty PRs: "te weinig data". Never measures more than twenty PRs; no exit code.
 import { execFileSync } from 'node:child_process';
 
 const AANTAL = 20;
@@ -25,7 +25,7 @@ function veld(x, naam) {
   return typeof x === 'object' && x !== null ? new Map(Object.entries(x)).get(naam) : undefined;
 }
 
-/** Gemiddelde van de bekende waarden; zonder bekende waarde "onbekend". @param {readonly Waarde[]} waarden @returns {Waarde} */
+/** Average of the known values; without a known value "onbekend". @param {readonly Waarde[]} waarden @returns {Waarde} */
 function gemiddelde(waarden) {
   const bekend = waarden.filter((w) => typeof w === 'number');
   return bekend.length === 0 ? 'onbekend' : bekend.reduce((a, b) => a + b, 0) / bekend.length;
@@ -37,8 +37,9 @@ function getal(w) {
 }
 
 /**
- * Een echte stap omhoog (meting-stuurt/AC-2): op twee decimalen afgerond en in honderdsten vergeleken minstens 0,5 hoger en, bij
- * een vorig gemiddelde boven 0, ook minstens 25 % hoger. Absoluut en relatief samen negeren ruis bij kleine en grote gemiddelden.
+ * A real step up (meting-stuurt/AC-2): rounded to two decimals and compared in hundredths at least 0,5 higher and, with
+ * a previous average above 0, also at least 25 % higher. Absolute and relative together ignore noise for small and large
+ * averages.
  * @param {number} laatste @param {number} vorige
  */
 export function echteStap(laatste, vorige) {
@@ -48,7 +49,7 @@ export function echteStap(laatste, vorige) {
 }
 
 /**
- * De trend over de nieuwste twintig PR's (nieuwste eerst).
+ * The trend over the newest twenty PRs (newest first).
  * @param {readonly Pr[]} prs
  */
 export function trend(prs) {
@@ -70,7 +71,7 @@ export function trend(prs) {
   return { aantal: lijst.length, teWeinigData, maten, meldingen };
 }
 
-/** JSON-uitvoer van `<gh> <args>` (zonder shell, met timeout), of null bij een fout. @param {GhOpties} opties @param {readonly string[]} args */
+/** JSON output of `<gh> <args>` (without a shell, with a timeout), or null on an error. @param {GhOpties} opties @param {readonly string[]} args */
 function gh({ gh: bin, timeout }, args) {
   try {
     /** @type {unknown} */
@@ -81,7 +82,7 @@ function gh({ gh: bin, timeout }, args) {
   }
 }
 
-/** Rode runs op een branch. @param {GhOpties} opties @param {string} branch @returns {Waarde} */
+/** Red runs on a branch. @param {GhOpties} opties @param {string} branch @returns {Waarde} */
 function ciRood(opties, branch) {
   if (branch === '' || branch.startsWith('-')) return 'onbekend';
   const runs = gh(opties, ['run', 'list', `--branch=${branch}`, '--json', 'conclusion', '--limit', '100']);
@@ -89,12 +90,12 @@ function ciRood(opties, branch) {
 }
 
 /**
- * De nieuwste twintig gemergde PR's met hun maten; null als de lijst faalt. Via REST (`gh api`), niet `gh pr list`:
- * dat loopt via GraphQL en wordt in cloudsessies geweigerd. Eén aanroep haalt de honderd laatst bijgewerkte gesloten
- * PR's, met `--jq` teruggebracht tot de velden die tellen (de volle lijst is groter dan de buffer van execFileSync);
- * daarvan tellen de twintig nieuwste merges, gesorteerd op `merged_at`. Een merge werkt `updated_at` bij; alleen als na de
- * twintigste merge meer dan tachtig andere gesloten PR's zijn bijgewerkt (bulklabels, bots), vallen er merges buiten het venster. Bij minder dan twintig volgen geen
- * verdere gh-aanroepen.
+ * The newest twenty merged PRs with their measures; null when the list fails. Via REST (`gh api`), not `gh pr list`:
+ * that goes via GraphQL and is refused in cloud sessions. One call fetches the hundred most recently updated closed
+ * PRs, reduced with `--jq` to the fields that count (the full list is larger than the buffer of execFileSync); of
+ * those the twenty newest merges count, sorted by `merged_at`. A merge updates `updated_at`; only when more than eighty
+ * other closed PRs were updated after the twentieth merge (bulk labels, bots) do merges fall outside the window. With
+ * fewer than twenty no further gh calls follow.
  * @param {GhOpties} opties
  * @param {(branch: string) => Waarde} reviewrondes
  * @returns {Pr[] | null}

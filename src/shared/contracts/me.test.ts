@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { MAX_NAME_LENGTH } from '../limits.ts';
 import { renameInput } from './me.ts';
 
-// Spec eigen-account: de naam, met de grens uit limits.ts.
+// Spec eigen-account: the name, with the limit from limits.ts.
 describe('renameInput', () => {
   test('een naam wordt getrimd', () => {
     expect(renameInput.parse({ name: '  Ada Lovelace ' })).toStrictEqual({ name: 'Ada Lovelace' });

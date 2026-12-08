@@ -1,7 +1,7 @@
-// Eén grens voor lokale belasting (weinig geheugen of hoge CPU-last): gate:fast (scripts/kit/gate-fast.mjs) laat lint en
-// tests dan na elkaar draaien, Playwright (playwright.config.ts) dan met één worker en Vitest (vitest.config.ts) met hooguit
-// twee, of één bij krap geheugen én hoge last. Alleen de planning verandert, nooit welke check draait. De meting gebeurt
-// één keer, bij de start; last die later ontstaat, schakelt niets meer om (leerpunt #1000).
+// One limit for local load (little memory or high CPU load): gate:fast (scripts/kit/gate-fast.mjs) then runs lint and
+// tests one after another, Playwright (playwright.config.ts) then with one worker and Vitest (vitest.config.ts) with at
+// most two, or one with tight memory and high load. Only the planning changes, never which check runs. The measurement
+// happens once, at the start; load that arises later switches nothing any more (lesson #1000).
 import os from 'node:os';
 import { envValue } from '../../rails/hooks/lib/bilingual.mjs';
 
@@ -21,9 +21,9 @@ function hostOverride() {
 /** @typedef {{ override?: string, totaal?: number, beschikbaar?: number, platform?: string, last?: number, cpus?: number }} Meting */
 
 /**
- * Krap geheugen: minder dan 6 GiB beschikbaar. Op macOS telt libuv alleen vrije pagina's (geen inactieve of cache), dus is
- * `availableMemory()` daar structureel laag; daar telt een totaal van hooguit 8 GiB als krap. Elders geen totaalgrens: een
- * CI-runner met 8 GB blijft parallel.
+ * Tight memory: less than 6 GiB available. On macOS libuv counts only free pages (no inactive or cache), so
+ * `availableMemory()` is structurally low there; there a total of at most 8 GiB counts as tight. Elsewhere no total
+ * limit: a CI runner with 8 GB stays parallel.
  * @param {Meting} [meting]
  */
 export function geheugenKrap({
@@ -35,8 +35,8 @@ export function geheugenKrap({
 }
 
 /**
- * Hoge CPU-last: een loadavg over 1 minuut van minstens het aantal cores, bijvoorbeeld door een tweede sessie (leerpunt
- * #1000). Het is een gemiddelde dat achterloopt. Op Windows is loadavg altijd 0, daar is de last nooit hoog.
+ * High CPU load: a loadavg over 1 minute of at least the number of cores, for example from a second session (lesson
+ * #1000). It is an average that lags behind. On Windows loadavg is always 0, there the load is never high.
  * @param {Meting} [meting]
  */
 export function hogeLast({ last = os.loadavg()[0] ?? 0, cpus = os.availableParallelism() } = {}) {
@@ -44,8 +44,8 @@ export function hogeLast({ last = os.loadavg()[0] ?? 0, cpus = os.availableParal
 }
 
 /**
- * Beperkte planning? `GATE_WEINIG_GEHEUGEN=1|0` (of `GATE_LOW_MEMORY`) beslist voor de host; anders krap geheugen of hoge CPU-last. De naam is
- * ouder dan de lastcheck.
+ * Limited planning? `GATE_WEINIG_GEHEUGEN=1|0` (or `GATE_LOW_MEMORY`) decides for the host; otherwise tight memory or high
+ * CPU load. The name is older than the load check.
  * @param {Meting} [meting]
  */
 export function weinigGeheugen(meting = {}) {
@@ -56,8 +56,8 @@ export function weinigGeheugen(meting = {}) {
 }
 
 /**
- * Krap geheugen én hoge last: dan draait Vitest met één worker. `GATE_WEINIG_GEHEUGEN=0` (of `GATE_LOW_MEMORY=0`) zet het uit; `1` alleen maakt het
- * niet waar.
+ * Tight memory and high load: then Vitest runs with one worker. `GATE_WEINIG_GEHEUGEN=0` (or `GATE_LOW_MEMORY=0`) turns it
+ * off; `1` alone does not make it true.
  * @param {Meting} [meting]
  */
 export function krapEnBelast(meting = {}) {
@@ -67,9 +67,9 @@ export function krapEnBelast(meting = {}) {
 }
 
 /**
- * Het aantal Vitest-workers: hooguit vier, bij een beperkte planning hooguit twee, bij krap geheugen én hoge last één,
- * minstens één. Met vier workers liepen web-tests bij minder dan 6 GiB vrij af op hun limiet van 5 s terwijl ze los in 1,4 s
- * slaagden (leerpunt #866).
+ * The number of Vitest workers: at most four, with a limited planning at most two, with tight memory and high load one,
+ * at least one. With four workers web tests ran into their limit of 5 s with less than 6 GiB free, while on their own
+ * they passed in 1,4 s (lesson #866).
  * @param {{ beperkt: boolean, cpus: number, krapEnBelast?: boolean }} opties
  * @returns {number}
  */

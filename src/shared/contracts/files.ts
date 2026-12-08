@@ -5,11 +5,11 @@ import { defineListSearch } from '#core/shared/list-search.ts';
 import { FILE_LIMITS, MAX_FILE_CONTENT_TYPE_LENGTH } from '../limits.ts';
 import { defineContract } from './kit.ts';
 
-// Bestandsopslag (spec bestandsopslag, deel B): starten, afronden, lijst, downloaden en verwijderen van eigen bestanden.
-// Type en grootte toetst de handler tegen FILE_LIMITS (FILE_TYPE_NOT_ALLOWED, FILE_TOO_LARGE), niet het contract: hier alleen
-// de vorm. Het pad-id is altijd een uuid: een ander id geeft VALIDATION vóór prepare en dus vóór de opslag (files/AC-31).
+// File storage (spec bestandsopslag, part B): start, complete, list, download and delete own files. The handler checks
+// type and size against FILE_LIMITS (FILE_TYPE_NOT_ALLOWED, FILE_TOO_LARGE), not the contract: here only the shape. The
+// path id is always a uuid: another id gives VALIDATION before prepare and so before the storage (files/AC-31).
 
-// Geen stuurtekens (C0, DEL en C1); dezelfde regel staat als CHECK op public.files.filename.
+// No control characters (C0, DEL and C1); the same rule is a CHECK on public.files.filename.
 function hasControlCharacter(name: string): boolean {
   for (const char of name) {
     const code = char.codePointAt(0) ?? 0;
@@ -24,7 +24,7 @@ export const fileItem = z
     filename: z.string(),
     contentType: z.string(),
     sizeBytes: z.number().int(),
-    // ISO 8601 met tijdzone; tonen via format.date.
+    // ISO 8601 with time zone; display via format.date.
     createdAt: z.string(),
   })
   .strict();
@@ -37,7 +37,8 @@ export const startFileInput = z
       .max(MAX_FILENAME_LENGTH)
       .refine((name) => !hasControlCharacter(name)),
     contentType: z.string().min(1).max(MAX_FILE_CONTENT_TYPE_LENGTH),
-    // Positief geheel getal zonder bovengrens in het contract: boven FILE_LIMITS.maxBytes is FILE_TOO_LARGE, geen VALIDATION.
+    // Positive integer without an upper bound in the contract: above FILE_LIMITS.maxBytes is FILE_TOO_LARGE, not
+    // VALIDATION.
     sizeBytes: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
   })
   .strict();
@@ -49,7 +50,7 @@ export const startFileContract = defineContract({
   output: z
     .object({
       id: z.uuid(),
-      // Precies deze methode en headers stuurt de browser naar de signed URL (uploadFile in de API-client).
+      // The browser sends exactly this method and these headers to the signed URL (uploadFile in the API client).
       upload: z
         .object({ url: z.string(), method: z.literal('PUT'), headers: z.record(z.string(), z.string()) })
         .strict(),
@@ -69,8 +70,8 @@ export const completeFileContract = defineContract({
   permission: 'files:write',
 });
 
-// Alleen ready-bestanden, nieuwste eerst; de cursor is [sort, createdAt, id] van de laatste rij. Via defineListSearch (rail
-// lijstquery): daarmee kent de lijst ook q (zoeken op bestandsnaam); limit van 1 t/m FILE_LIMITS.pageSize.
+// Only ready files, newest first; the cursor is [sort, createdAt, id] of the last row. Via defineListSearch (rail
+// lijstquery): with it the list also knows q (search on file name); limit from 1 to FILE_LIMITS.pageSize.
 export const FILE_SORTS = ['nieuwste'] as const;
 export const filesSearch = defineListSearch({
   sorts: FILE_SORTS,
