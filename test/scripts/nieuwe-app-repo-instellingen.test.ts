@@ -30,11 +30,11 @@ import {
   type Fixture,
 } from './nieuwe-app-kit.ts';
 
-// Tests voor `repo-instellingen` van scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script, bouwstap 2: AC-5 voor de
-// `repo-instellingen`-delen, AC-9 en AC-10), geschreven vóór de bouw. Een fixture-repo met `origin`, `gh` als stub op PATH die per
-// endpoint antwoordt en elke aanroep logt (test/scripts/helpers/gh-stub.ts); de ruleset-antwoorden zijn de payload die
-// scripts/github-ruleset.sh echt schrijft. `git diff origin/main -- scripts/kit/pr-merge.mjs` leeg is bewijs in de PR (AC-10),
-// geen test: een testwerkmap heeft geen `origin/main` om tegen te vergelijken.
+// Tests for `repo-instellingen` of scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script, build step 2: AC-5 for the
+// `repo-instellingen` parts, AC-9 and AC-10), written before the build. A fixture repo with `origin`, `gh` as a stub on
+// PATH that answers per endpoint and logs every call (test/scripts/helpers/gh-stub.ts); the ruleset answers are the
+// payload that scripts/github-ruleset.sh really writes. An empty `git diff origin/main -- scripts/kit/pr-merge.mjs` is
+// evidence in the PR (AC-10), not a test: a test worktree has no `origin/main` to compare against.
 afterEach(async () => {
   await ruimOp();
   ruimGhStubOp();
@@ -53,8 +53,8 @@ interface Opzet {
   extra?: Endpoints;
   origin?: string;
   /**
-   * Het aantal ouders van `main` en van de eerste ouder van `main` op GitHub; goed is 1 en 2 (hernoem-commit boven
-   * koppel-merge). `null`: geen endpoint voor `commits/main` (404).
+   * The number of parents of `main` and of the first parent of `main` on GitHub; correct is 1 and 2 (rename commit on
+   * top of the koppel merge). `null`: no endpoint for `commits/main` (404).
    */
   main?: [number, number] | null;
 }
@@ -72,7 +72,7 @@ function opzet(opties: Opzet = {}): Fixture {
   return fx;
 }
 
-/** De velden (`-f`/`-F`/`--field`/`--raw-field` sleutel=waarde) van één gh-aanroep, als tekst. */
+/** The fields (`-f`/`-F`/`--field`/`--raw-field` key=value) of one gh call, as text. */
 function velden(args: string[]): Record<string, string> {
   const uit: Record<string, string> = {};
   args.forEach((arg, i) => {
@@ -89,7 +89,7 @@ function eindpunt(args: string[]): string {
   );
 }
 
-/** `✗ <melding>` gevolgd door `  → <herstel>` op de volgende regel. */
+/** `✗ <melding>` followed by `  → <herstel>` on the next line. */
 function eisRegels(stdout: string, melding: string, herstel: string): void {
   const regels = stdout.split('\n');
   const i = regels.indexOf(`✗ ${melding}`);
@@ -155,7 +155,8 @@ describe('nieuwe-app-script/AC-9: repo-instellingen weigert zonder schrijven', (
       '--enable-auto-merge=false',
     ])
       expect(edit, `repo edit heeft ${vlag}`).toContain(vlag);
-    // GEWIJZIGD (spec herzien, R-TEST-02): de beschrijving gaat als één argument `--description=x` mee, niet als `--description x`.
+    // CHANGED (spec herzien, R-TEST-02): the description goes along as one argument `--description=x`, not as
+    // `--description x`.
     expect(edit, 'repo edit heeft --description=x als één argument').toContain('--description=x');
     expect(edit).not.toContain('--description');
     expect(r.stdout).toContain(`✓ --repo ${REPO} is de origin van deze werkmap`);
@@ -375,11 +376,11 @@ describe('nieuwe-app-script/AC-5: repo-instellingen --dry-run wijzigt niets', ()
 
 interface Code {
   code: string;
-  /** Het stap-id (de code in kleine letters, `-` voor `_`). */
+  /** The step id (the code in lower case, `-` for `_`). */
   id: string;
   melding: string;
   herstel: string;
-  /** De ruleset-stap of de instellingen-stap is de andere functie, die ok blijft. */
+  /** The ruleset step or the settings step is the other function, which stays ok. */
   anderId: 'ruleset' | 'instellingen';
   opzet: Opzet;
 }
@@ -659,7 +660,7 @@ describe('nieuwe-app-script/AC-10: repo-instellingen --controleer', () => {
         [],
       );
     }
-    // Beide functies draaien altijd: de lijst, de ruleset en de drie instellingenendpoints zijn gelezen.
+    // Both functions always run: the list, the ruleset and the three settings endpoints have been read.
     const gelezen = log.map(eindpunt);
     for (const pad of [LIJST_PAD, DETAIL_PAD, REPO_PAD, `${REPO_PAD}/actions/permissions/workflow`, ACTIONS_PAD])
       expect(gelezen, `${pad} is gelezen`).toContain(pad);

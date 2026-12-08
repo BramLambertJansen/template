@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 
-// renovate.json volgt het toolchainbeleid (R-PROV-04, ADR 0111): niet-majors in drie groepen, geen major in een gedeelde
-// groep (een pnpm-major heeft een eigen groep voor zijn twee bronnen),
-// lefthook 2.2.2 overgeslagen (trustPolicy) en geen verborgen major van de toolchain.
+// renovate.json follows the toolchain policy (R-PROV-04, ADR 0111): non-majors in three groups, no major in a shared
+// group (a pnpm major has its own group for its two sources),
+// lefthook 2.2.2 skipped (trustPolicy) and no hidden major of the toolchain.
 const raw: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../renovate.json'), 'utf8'));
 
 interface Regel {
@@ -39,7 +39,7 @@ test.each(['runtime', 'dev-tools', 'ci-images'])('groep %s bestaat en bundelt al
 test('lefthook 2.2.2 wordt overgeslagen, een andere versie niet', () => {
   const regel = regels().find((r) => lijst(r.matchPackageNames).includes('lefthook'));
   const waarde = typeof regel?.allowedVersions === 'string' ? regel.allowedVersions : '';
-  // Renovate-notatie "!/<regex>/": de versies die de regex treft, zijn uitgesloten.
+  // Renovate notation "!/<regex>/": the versions the regex hits are excluded.
   const delen = /^!\/(.+)\/$/.exec(waarde);
   expect(delen, waarde).not.toBeNull();
   const uitgesloten = new RegExp(delen?.[1] ?? '$^');
@@ -49,20 +49,21 @@ test('lefthook 2.2.2 wordt overgeslagen, een andere versie niet', () => {
   expect(uitgesloten.test('2.2.20')).toBe(false);
 });
 
-// De Node uit mise.toml en het Node-image horen in één PR: test/scripts/dockerfile.test.ts eist dat ze gelijk zijn.
+// The Node from mise.toml and the Node image belong in one PR: test/scripts/dockerfile.test.ts requires them to be
+// equal.
 test('de Node uit mise.toml en het Node-image komen in dezelfde groep', () => {
   const laatsteGroep = regels()
     .filter((r) => lijst(r.matchPackageNames).includes('node') && typeof r.groupName === 'string')
     .at(-1);
   expect(laatsteGroep?.groupName).toBe('node');
   const naNode = regels().slice(regels().findIndex((r) => r === laatsteGroep) + 1);
-  // Geen latere regel met een groep die op managers of depTypes matcht, want die zou node weer opsplitsen.
+  // No later rule with a group that matches on managers or depTypes, because that would split node up again.
   const latereBrede = naNode.filter((r) => typeof r.groupName === 'string' && lijst(r.matchPackageNames).length === 0);
   expect(latereBrede).toStrictEqual([]);
 });
 
-// De Dockerfile installeert pnpm met een vaste versie; test/scripts/dockerfile.test.ts eist dat die gelijk is aan packageManager.
-// Zonder custom manager ziet Renovate die regel niet en wordt elke pnpm-update rood (PR #1043).
+// The Dockerfile installs pnpm with a fixed version; test/scripts/dockerfile.test.ts requires it to equal
+// packageManager. Without a custom manager Renovate does not see that line and every pnpm update turns red (PR #1043).
 test('een custom manager vindt de pnpm-versie in de Dockerfile en zet hem in de groep dev-tools', () => {
   const managers =
     typeof raw === 'object' && raw !== null && 'customManagers' in raw && Array.isArray(raw.customManagers)
@@ -76,7 +77,7 @@ test('een custom manager vindt de pnpm-versie in de Dockerfile en zet hem in de 
   const packageManager = /"packageManager":\s*"pnpm@([^"]+)"/.exec(packageJson)?.[1];
   expect(new RegExp(patroon ?? '$^').exec(dockerfile)?.groups?.currentValue).toBe(packageManager);
   expect(lijst(pnpm?.managerFilePatterns)).toContain('/(^|/)Dockerfile$/');
-  // De laatste regel met een groep die op de custom manager en een minor van pnpm matcht, wint (latere regels overschrijven).
+  // The last rule with a group that matches on the custom manager and a minor of pnpm wins (later rules override).
   const groep = regels()
     .filter(
       (r) =>

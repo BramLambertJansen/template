@@ -12,9 +12,10 @@ import {
   type Fixture,
 } from './nieuwe-app-kit.ts';
 
-// Tests voor `koppel` van scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script, AC-3, AC-4 en het koppel-deel van AC-5), geschreven
-// vóór de bouw. De nep-template is een lokale repo; de fixture-repo verwijst met `url.<pad>.insteadOf` van de https-URL naar
-// die map, zodat `git fetch` zonder netwerk werkt en de remote-URL in de config de https-URL blijft.
+// Tests for `koppel` of scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script, AC-3, AC-4 and the koppel part of AC-5),
+// written before the build. The fake template is a local repo; the fixture repo redirects the https URL to that
+// directory with `url.<pad>.insteadOf`, so `git fetch` works without a network and the remote URL in the config stays
+// the https URL.
 afterEach(ruimOp);
 
 const ouders = (fx: Fixture, rev = 'HEAD'): string[] =>

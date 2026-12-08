@@ -1,8 +1,8 @@
-// Gedeelde hulpmiddelen voor de tests van spec template-release (docs/template/specs/template-release.md, AC-1 t/m AC-10); geen
-// test zelf. De scripts die de developer bouwt (`scripts/kit/template-release.mjs`, `scripts/kit/template-status.mjs`) worden
-// niet geïmporteerd en niet vooraf getypeerd: een ontbrekend script is een mislukte assertie met een duidelijke melding, geen
-// import- of typefout. Alles draait zonder netwerk: tijdelijke git-repo's, een lokale `template`-remote en een git-schim op PATH
-// dat een netwerkcommando weigert en vastlegt.
+// Shared helpers for the tests of spec template-release (docs/template/specs/template-release.md, AC-1 to AC-10); not
+// a test itself. The scripts the developer builds (`scripts/kit/template-release.mjs`,
+// `scripts/kit/template-status.mjs`) are not imported and not typed in advance: a missing script is a failed assertion
+// with a clear message, not an import or type error. Everything runs without network: temporary git repos, a local
+// `template` remote and a git shim on PATH that refuses and records a network command.
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   chmodSync,
@@ -31,7 +31,7 @@ export const VERSIE_BESTAND = 'src/core/shared/template-version.ts';
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENTEN = 'docs/template-changelog.d';
 
-/** De melding waarmee `onderhoudVan` (rails/hooks/lib/padtabel.mjs) een ongeldige vorm van `onderhoud` weigert. */
+/** The message with which `onderhoudVan` (rails/hooks/lib/padtabel.mjs) refuses an invalid shape of `onderhoud`. */
 export function onderhoudMelding(waarde: unknown): string {
   try {
     onderhoudVan(waarde);
@@ -41,7 +41,7 @@ export function onderhoudMelding(waarde: unknown): string {
   return expect.fail('onderhoudVan gooit niet bij een ongeldige vorm');
 }
 
-// --- tijdelijke mappen en bestanden -------------------------------------------------------------------------------------
+// --- temporary directories and files ---------------------------------------------------------------------------------
 
 const dirs: string[] = [];
 
@@ -51,7 +51,7 @@ export function tijdelijkeMap(prefix: string): string {
   return dir;
 }
 
-/** Voor `afterEach`. */
+/** For `afterEach`. */
 export function ruimOp(): void {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
@@ -71,7 +71,7 @@ export function git(cwd: string, ...args: string[]): string {
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
-/** Alle bestanden onder `root` (zonder `.git`), relatief pad naar inhoud. */
+/** All files under `root` (without `.git`), relative path to content. */
 function bestandenOnder(root: string, rel = ''): Record<string, string> {
   const uit: Record<string, string> = {};
   for (const entry of readdirSync(path.join(root, rel), { withFileTypes: true })) {
@@ -83,7 +83,7 @@ function bestandenOnder(root: string, rel = ''): Record<string, string> {
   return uit;
 }
 
-/** Wat een schrijfactie in `.git` zichtbaar maakt: bestandsnamen (zonder de index) en de inhoud van de kleine bestanden. */
+/** What makes a write in `.git` visible: file names (without the index) and the content of the small files. */
 function gitInhoud(root: string): Record<string, string> {
   const uit: Record<string, string> = {};
   const loop = (rel: string): void => {
@@ -100,12 +100,12 @@ function gitInhoud(root: string): Record<string, string> {
   return uit;
 }
 
-/** De volledige toestand van een map zonder git: namen en inhoud. */
+/** The complete state of a directory without git: names and content. */
 export function mapInhoud(root: string): Record<string, string> {
   return bestandenOnder(root);
 }
 
-/** De toestand van een git-werkmap (spec AC-8): refs, `git status --porcelain`, werkmapbestanden en de namen in `.git`. */
+/** The state of a git worktree (spec AC-8): refs, `git status --porcelain`, worktree files and the names in `.git`. */
 export function toestand(root: string): Record<string, unknown> {
   return {
     refs: git(root, 'for-each-ref'),
@@ -115,17 +115,18 @@ export function toestand(root: string): Record<string, unknown> {
   };
 }
 
-// --- het git-schim -------------------------------------------------------------------------------------------------------
+// --- the git shim ----------------------------------------------------------------------------------------------------
 
 export interface Schim {
   env: NodeJS.ProcessEnv;
-  /** De netwerkcommando's die het script probeerde (leeg: geen). */
+  /** The network commands the script tried (empty: none). */
   netwerkPogingen: () => string[];
 }
 
 /**
- * Een `git` voor PATH die `fetch`, `pull`, `push`, `clone` en `ls-remote` weigert (exit 97) en vastlegt, en al het andere aan de
- * echte git doorgeeft. De opzet van de fixtures gebruikt de echte git, alleen het script onder test loopt via dit schim.
+ * A `git` for PATH that refuses (exit 97) and records `fetch`, `pull`, `push`, `clone` and `ls-remote`, and passes
+ * everything else on to the real git. The fixture setup uses the real git; only the script under test runs via this
+ * shim.
  */
 export function maakSchim(): Schim {
   const dir = tijdelijkeMap('git-schim');
@@ -160,17 +161,17 @@ export function maakSchim(): Schim {
   };
 }
 
-// --- een script draaien --------------------------------------------------------------------------------------------------
+// --- running a script ------------------------------------------------------------------------------------------------
 
 export interface Uitkomst {
   status: number | null;
   stdout: string;
   stderr: string;
-  /** stdout en stderr samen; de spec laat open welke stroom een regel gebruikt. */
+  /** stdout and stderr together; the spec leaves open which stream a line uses. */
   uit: string;
 }
 
-/** Draait een script van de developer in `cwd`; een ontbrekend script is een mislukte assertie. */
+/** Runs a script of the developer in `cwd`; a missing script is a failed assertion. */
 export function draai(script: string, args: string[], opties: { cwd: string; env?: NodeJS.ProcessEnv }): Uitkomst {
   const naam = path.relative(ROOT, script);
   if (!existsSync(script)) return expect.fail(`${naam} bestaat niet: de developer bouwt het (spec template-release)`);
@@ -185,7 +186,7 @@ export function draai(script: string, args: string[], opties: { cwd: string; env
   };
 }
 
-/** Importeert een script in een eigen node-proces met `cwd` als werkmap: een script dat bij importeren iets doet, wijzigt die map. */
+/** Imports a script in its own node process with `cwd` as working directory: a script acting on import changes it. */
 export function importeer(script: string, cwd: string): Uitkomst {
   const naam = path.relative(ROOT, script);
   if (!existsSync(script)) return expect.fail(`${naam} bestaat niet: de developer bouwt het (spec template-release)`);
@@ -201,14 +202,14 @@ export function importeer(script: string, cwd: string): Uitkomst {
   };
 }
 
-/** Importeert een module van de developer; ontbreekt hij, dan krijgt elke aanroep een mislukte assertie. */
+/** Imports a module of the developer; if it is missing, every call gets a failed assertion. */
 export async function laadModule<T extends object>(script: string, leeg: T): Promise<T> {
   if (existsSync(script))
     return unsafeCast<T>(await import(pathToFileURL(script).href), 'dynamische import; de vorm staat in T');
   return leeg;
 }
 
-// --- de wijzigingenlijst van de template ---------------------------------------------------------------------------------
+// --- the changelog of the template ---------------------------------------------------------------------------------
 
 export interface Release {
   versie: string;
@@ -216,7 +217,7 @@ export interface Release {
   notities: string[];
 }
 
-/** Een wijzigingenlijst met een leeg `[Unreleased]` en de releases, nieuwste eerst. */
+/** A changelog with an empty `[Unreleased]` and the releases, newest first. */
 export function changelogTekst(releases: readonly Release[]): string {
   const secties = releases.map(({ versie, datum, notities }) => {
     const update = notities.length === 0 ? [] : ['### Bij een update', '', ...notities.map((n) => `- ${n}`), ''];
@@ -245,7 +246,7 @@ export const GATES_TEMPLATE = JSON.stringify({
 });
 export const GATES_APP = JSON.stringify({ template: { repository: REPOSITORY } });
 
-// --- een fixture-template en -app met een lokale template-remote --------------------------------------------------------
+// --- a fixture template and app with a local template remote --------------------------------------------------------
 
 export const TEMPLATE_RELEASES: readonly Release[] = [
   { versie: '0.1.0', datum: '2026-11-15', notities: [] },
@@ -255,9 +256,9 @@ export const TEMPLATE_RELEASES: readonly Release[] = [
 ];
 
 export interface TemplateOpzet {
-  /** De releases tot en met deze versie komen in de geschiedenis (oplopend). */
+  /** The releases up to and including this version go into the history (ascending). */
   totEnMet: string;
-  /** Na deze release komt één templatecommit zonder release (`shas.fix`); latere releases volgen daarna. */
+  /** After this release comes one template commit without a release (`shas.fix`); later releases follow after it. */
   fixNa?: string;
 }
 
@@ -268,8 +269,9 @@ function commit(root: string, bericht: string): string {
 }
 
 /**
- * Een template-repo met een commit per release (`template-v<versie>` als geannoteerde tag) en eventueel een commit zonder
- * release. De wijzigingenlijst op elke commit bevat de releases tot dan toe. Geeft de sha per versie (en `fix`).
+ * A template repo with a commit per release (`template-v<versie>` as an annotated tag) and optionally a commit
+ * without a release. The changelog on every commit holds the releases up to then. Returns the sha per version (and
+ * `fix`).
  */
 export function bouwTemplate(root: string, opzet: TemplateOpzet): Record<string, string> {
   git(root, 'init', '-q', '-b', 'main');
@@ -293,22 +295,22 @@ export function bouwTemplate(root: string, opzet: TemplateOpzet): Record<string,
 }
 
 export interface AppOpzet {
-  /** De versie waarop de app staat (haar werkmap en `TEMPLATE_VERSION`). */
+  /** The version the app is on (its worktree and `TEMPLATE_VERSION`). */
   versie: string;
-  /** De templatecommit waarop de app gebouwd is; standaard de release van `versie`. */
+  /** The template commit the app is built on; by default the release of `versie`. */
   basis?: string;
-  /** Releases waarvan `template-v<versie>` lokaal bestaat; standaard alle releases in de template. */
+  /** Releases for which `template-v<versie>` exists locally; by default all releases in the template. */
   tags?: readonly string[];
-  /** Lokale `v*`-tags van de app op templatecommits: naam naar sha. De uitvoer mag ze niet gebruiken. */
+  /** Local `v*` tags of the app on template commits: name to sha. The output may not use them. */
   vTags?: Record<string, string>;
-  /** Een extra bestand (pad naar inhoud) in de commit van de app, bijvoorbeeld een andere gates.json. */
+  /** An extra file (path to content) in the commit of the app, for example another gates.json. */
   gates?: string;
 }
 
 /**
- * Een app: een kloon van de template op `basis`, een eigen commit die `onderhoud` uit `.claude/gates.json` haalt, de remote
- * `template` (met `refs/remotes/template/main` op de tip van de template) en alleen de gevraagde lokale tags. De URL van de
- * remote wijst naar iets onbereikbaars, zodat elke poging tot ophalen opvalt.
+ * An app: a clone of the template at `basis`, its own commit that removes `onderhoud` from `.claude/gates.json`, the
+ * remote `template` (with `refs/remotes/template/main` at the tip of the template) and only the requested local tags.
+ * The URL of the remote points to something unreachable, so that every attempt to fetch stands out.
  */
 export function bouwApp(opzet: { template: string; shas: Record<string, string>; root: string } & AppOpzet): string {
   const { template, shas, root, versie } = opzet;

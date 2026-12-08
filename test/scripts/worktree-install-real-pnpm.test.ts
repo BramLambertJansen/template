@@ -5,22 +5,23 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// Leerpunt bij #630/#631: de nep-pnpm in worktree-install.test.ts accepteerde `--state-dir`, echte pnpm weigert
-// die met `Unknown option`. Deze tests draaien dezelfde args van `worktreeInstallCommando` tegen de ECHTE pnpm, zonder
-// netwerk (onbereikbare registry, alleen een lokale `file:`-dependency). Start pnpm niet, dan faalt de test; niets wordt
-// overgeslagen.
-// Grenzen: de test toetst het optiecontract met de pnpm die hier gevonden wordt (`npm_execpath` of `pnpm` in PATH), niet
-// noodzakelijk met de pnpm-versie die package.json pint; de fixture pint die gevonden versie, anders schakelt pnpm om en
-// downloadt. De repo-instellingen uit pnpm-workspace.yaml (strictDepBuilds, minimumReleaseAge, trustPolicy,
-// verifyDepsBeforeRun) vallen buiten deze test.
-// Let op: de assertie dat pnpm zijn cache onder `--cache-dir` schrijft hangt aan een interne pnpm-bestandsnaam
-// (`lockfile-verified.jsonl`, gemeten met pnpm 11.28.5 en 12.21.0). Is die test rood na een pnpm-bump, controleer dan eerst of die
-// bestandsnaam nog klopt voordat je de implementatie of het script verdenkt.
+// Lesson at #630/#631: the fake pnpm in worktree-install.test.ts accepted `--state-dir`, real pnpm refuses
+// it with `Unknown option`. These tests run the same args of `worktreeInstallCommando` against the REAL pnpm, without
+// network (unreachable registry, only a local `file:` dependency). If pnpm does not start, the test fails; nothing is
+// skipped.
+// Limits: the test checks the option contract with the pnpm found here (`npm_execpath` or `pnpm` in PATH), not
+// necessarily with the pnpm version package.json pins; the fixture pins that found version, otherwise pnpm switches and
+// downloads. The repo settings from pnpm-workspace.yaml (strictDepBuilds, minimumReleaseAge, trustPolicy,
+// verifyDepsBeforeRun) are outside this test.
+// Note: the assertion that pnpm writes its cache under `--cache-dir` depends on an internal pnpm file name
+// (`lockfile-verified.jsonl`, measured with pnpm 11.28.5 and 12.21.0). If that test is red after a pnpm bump, first
+// check whether that file name still holds before you suspect the implementation or the script.
 const MODULE_PAD = '../../scripts/kit/worktree-install.mjs';
 const mod: unknown = await import(MODULE_PAD);
 const PNPM = process.env['npm_execpath'] ?? 'pnpm';
 const TIMEOUT = 20_000;
-// Tot drie pnpm-aanroepen per test (versie, lockfile, install), elk met `TIMEOUT`; vitest.config zet testTimeout op 15 s.
+// Up to three pnpm calls per test (version, lockfile, install), each with `TIMEOUT`; vitest.config sets testTimeout to
+// 15 s.
 const TEST_TIMEOUT = 3 * TIMEOUT + 10_000;
 const dirs: string[] = [];
 
@@ -45,14 +46,14 @@ function commando(tmp: string): { args: string[]; env: Record<string, string> } 
   return { args, env };
 }
 
-// Absoluut pad uit de omgeving van de aanroeper; leeg of relatief telt als niet gezet.
+// Absolute path from the caller's environment; empty or relative counts as unset.
 function absoluut(naam: string): string | undefined {
   const waarde = process.env[naam];
   return waarde !== undefined && path.isAbsolute(waarde) ? waarde : undefined;
 }
 
-// MISE_*-mappen met hun oorspronkelijke waarde (aanroeper, anders afgeleid van de oorspronkelijke XDG_* of HOME), omdat
-// XDG_* in de test naar tmp wijst en HOME naar een lege map; zo blijft een eventuele mise-shim bereikbaar.
+// MISE_* directories with their original value (from the caller, otherwise derived from the original XDG_* or HOME),
+// because in the test XDG_* points to tmp and HOME to an empty directory; this keeps any mise shim reachable.
 function miseMappen(): Record<string, string> {
   const thuis = absoluut('HOME') ?? userInfo().homedir;
   return {
@@ -63,9 +64,10 @@ function miseMappen(): Record<string, string> {
   };
 }
 
-// Omgeving van de aanroeper zonder npm_config_/pnpm_config_/NODE_OPTIONS (zoals het script), zonder
-// CLAUDE_CODE_REMOTE (cloud-werkmap-herstel: die variabele zet de install in cloudmodus) en zonder CI (dat zou
-// --frozen-lockfile impliciet maken). Daarna: onbereikbare registry en geen update-notifier, zodat niets het netwerk raakt.
+// The caller's environment without npm_config_/pnpm_config_/NODE_OPTIONS (like the script), without
+// CLAUDE_CODE_REMOTE (cloud-werkmap-herstel: that variable puts the install in cloud mode) and without CI (that would
+// make --frozen-lockfile implicit). Then: an unreachable registry and no update notifier, so nothing touches the
+// network.
 function basisEnv(): Record<string, string> {
   const schoon = Object.entries(process.env).flatMap(([k, v]): [string, string][] =>
     v === undefined || /^((npm|pnpm)_config_|NODE_OPTIONS$|CI$|CLAUDE_CODE_REMOTE$)/i.test(k) ? [] : [[k, v]],
@@ -83,14 +85,14 @@ function pnpm(cwd: string, args: string[], env: Record<string, string>) {
   return spawnSync(PNPM, args, { cwd, env, encoding: 'utf8', timeout: TIMEOUT });
 }
 
-// Foutmelding bij een niet-geslaagde pnpm: ook de startfout (ontbrekende binary, timeout) staat erin.
+// Error message for a failed pnpm: the start error (missing binary, timeout) is in it too.
 function uitvoer(r: SpawnSyncReturns<string>): string {
   return [r.error?.message, r.stdout, r.stderr].filter((deel) => deel !== undefined && deel !== '').join('\n');
 }
 
-// De fixture heeft geen packageManager-pin: een andere pin laat pnpm van versie wisselen en downloaden, en pnpm 12 haalt
-// ook bij een gelijke pin registrymetadata op om de eigen versie in de lockfile vast te leggen (ERR_PNPM_BAD_CONFIG_DEP
-// zonder netwerk, gemeten met 12.21.0). Wel eerst controleren dat de gevonden pnpm start.
+// The fixture has no packageManager pin: a different pin makes pnpm switch version and download, and pnpm 12 fetches
+// registry metadata even with an equal pin to record its own version in the lockfile (ERR_PNPM_BAD_CONFIG_DEP
+// without network, measured with 12.21.0). But first check that the found pnpm starts.
 function pnpmStart(cwd: string, env: Record<string, string>): void {
   const r = pnpm(cwd, ['--version'], env);
   expect(r.status, uitvoer(r)).toBe(0);
@@ -102,7 +104,8 @@ function tmp(prefix: string): string {
   return dir;
 }
 
-// Kleine fixture met een lockfile; de eigen tijdelijke map `eigen` bevat store, cache en XDG-mappen, `home` is een lege nephome.
+// Small fixture with a lockfile; the own temporary directory `eigen` holds store, cache and XDG directories, `home` is
+// an empty fake home.
 function fixture() {
   const base = tmp('wti-real-pnpm-');
   const dir = path.join(base, 'project');
@@ -112,10 +115,10 @@ function fixture() {
   for (const map of [dir, dependency, eigen, home]) mkdirSync(map);
   writeFileSync(path.join(dependency, 'package.json'), JSON.stringify({ name: 'local', version: '1.0.0' }));
   const { args, env } = commando(eigen);
-  // De MISE_*-mappen worden afgeleid vóór HOME wordt vervangen. HOME wijst naar een lege map: lekt pnpm naast XDG_*,
-  // --store-dir en --cache-dir toch naar de home, dan zie je dat daar terug.
+  // The MISE_* directories are derived before HOME is replaced. HOME points to an empty directory: if pnpm still leaks
+  // to the home besides XDG_*, --store-dir and --cache-dir, you see it there.
   const uitvoerEnv = { ...basisEnv(), ...miseMappen(), HOME: home, ...env };
-  // De runtime-map (store-vergrendeling van pnpm 12) maakt het script zelf aan vóór pnpm start; hier dus ook.
+  // The script itself creates the runtime directory (store lock of pnpm 12) before pnpm starts; so here too.
   if (env['XDG_RUNTIME_DIR'] !== undefined) mkdirSync(env['XDG_RUNTIME_DIR'], { recursive: true, mode: 0o700 });
   pnpmStart(eigen, uitvoerEnv);
   writeFileSync(
@@ -154,12 +157,13 @@ describe('worktreeInstallCommando tegen de echte pnpm', () => {
       });
       expect(r.status, uitvoer(r)).toBe(0);
       expect(existsSync(path.join(dir, 'node_modules/local/package.json'))).toBe(true);
-      // Gecontroleerd: de store (via --store-dir) staat onder de eigen map en is gevuld, en de nephome blijft leeg.
+      // Checked: the store (via --store-dir) is under the own directory and filled, and the fake home stays empty.
       expect(existsSync(path.join(eigen, 'store')), 'store onder tmp').toBe(true);
       expect(readdirSync(path.join(eigen, 'store')).length).toBeGreaterThan(0);
       expect(readdirSync(home), 'niets in de home van de gebruiker').toStrictEqual([]);
-      // Gemeten met pnpm 11.28.5: ook een frozen install met alleen een `file:`-dependency schrijft in de cache-map (het pad
-      // uit `--cache-dir`) een `lockfile-verified.jsonl`; dat is het enige dat deze fixture daar aantoonbaar laat landen.
+      // Measured with pnpm 11.28.5: even a frozen install with only a `file:` dependency writes a
+      // `lockfile-verified.jsonl` in the cache directory (the path from `--cache-dir`); that is the only thing this
+      // fixture demonstrably lands there.
       const cacheDir = args.find((a) => a.startsWith('--cache-dir='))?.slice('--cache-dir='.length);
       expect(cacheDir, '--cache-dir in de args van het script').toBeDefined();
       expect(
@@ -175,7 +179,8 @@ describe('worktreeInstallCommando tegen de echte pnpm', () => {
 });
 
 describe('contract van echte pnpm (bewaakt dat de test zelf geloofwaardig blijft)', () => {
-  // Gemeten met pnpm 11.28.2, 11.28.5 en 12.21.0: `install` accepteert --cache-dir (exit 0), ook al staat het niet in de help.
+  // Measured with pnpm 11.28.2, 11.28.5 and 12.21.0: `install` accepts --cache-dir (exit 0), although it is not in the
+  // help.
   test('accepteert --cache-dir als installoptie en schrijft zijn cache daar', { timeout: TEST_TIMEOUT }, () => {
     const { dir, eigen, env } = fixture();
     const cache = path.join(eigen, 'proef-cache');
@@ -191,9 +196,9 @@ describe('contract van echte pnpm (bewaakt dat de test zelf geloofwaardig blijft
     expect(existsSync(path.join(cache, 'lockfile-verified.jsonl'))).toBe(true);
   });
 
-  // Gewijzigd bij pnpm 12: --state-dir is daar een geldige installoptie geworden (12.21.0, `pnpm help install`), dus toetst
-  // dit contract nu een echt onbekende optie. pnpm 11 meldde `Unknown option` (exit 1), pnpm 12 `unexpected argument`
-  // (exit 2); de nep-pnpm in worktree-install.test.ts weigert net zo met niet-nul exit.
+  // Changed with pnpm 12: --state-dir became a valid install option there (12.21.0, `pnpm help install`), so this
+  // contract now tests a truly unknown option. pnpm 11 reported `Unknown option` (exit 1), pnpm 12
+  // `unexpected argument` (exit 2); the fake pnpm in worktree-install.test.ts refuses likewise with a non-zero exit.
   test('weigert een onbekende installoptie met een foutmelding en niet-nul exit', { timeout: TEST_TIMEOUT }, () => {
     const { dir, eigen, env } = fixture();
 

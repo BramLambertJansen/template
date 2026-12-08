@@ -28,9 +28,11 @@ import {
   type Fixture,
 } from './nieuwe-app-kit.ts';
 
-// Tests voor scripts/kit/nieuwe-app.mjs (spec docs/template/specs/nieuwe-app-script.md, bouwstap 1), geschreven vóór de bouw.
-// Hier: AC-1 (geen docker, pnpm, npm, sudo; alleen node:-imports), AC-2 (resultaatbestand en exitcodes) en AC-12 (preflight).
-// koppel staat in nieuwe-app-koppel.test.ts, poorten in nieuwe-app-poorten.test.ts, db-bewijs in nieuwe-app-db-bewijs.test.ts.
+// Tests for scripts/kit/nieuwe-app.mjs (spec docs/template/specs/nieuwe-app-script.md, build step 1), written before
+// the build. Here: AC-1 (no docker, pnpm, npm, sudo; only node: imports), AC-2 (result file and exit codes) and
+// AC-12 (preflight).
+// The tests of the subcommands koppel, poorten and db-bewijs are in nieuwe-app-koppel.test.ts,
+// nieuwe-app-poorten.test.ts and nieuwe-app-db-bewijs.test.ts.
 afterEach(async () => {
   await ruimOp();
   ruimGhStubOp();
@@ -51,7 +53,7 @@ describe('nieuwe-app-script/AC-1: geen docker, pnpm, npm of sudo, en alleen node
     ['poorten'],
     ['poorten', '--env'],
     ['db-bewijs', '--pg', '54332'],
-    // Bouwstap 2 (AC-1: elk deelcommando): repo-instellingen, schrijvend en met --controleer.
+    // Build step 2 (AC-1: every subcommand): repo-instellingen, writing and with --controleer.
     ['repo-instellingen', '--repo', 'a/b'],
     ['repo-instellingen', '--repo', 'a/b', '--controleer'],
   ];
@@ -67,8 +69,9 @@ describe('nieuwe-app-script/AC-1: geen docker, pnpm, npm of sudo, en alleen node
     },
   );
 
-  // GEWIJZIGD (spec nieuwe-app-script, bouwstap 2, R-TEST-02): AC-1 eiste nul dynamische imports en noemde pr-merge.mjs. De herziene
-  // AC-1 (OV-8) laat precies één dynamische import toe: `./ruleset-controle.mjs`, alleen in het pad van `repo-instellingen --controleer`.
+  // CHANGED (spec nieuwe-app-script, bouwstap 2, R-TEST-02): AC-1 required zero dynamic imports and named
+  // pr-merge.mjs. The revised AC-1 (OV-8) allows exactly one dynamic import: `./ruleset-controle.mjs`, only in the path
+  // of `repo-instellingen --controleer`.
   test('nieuwe-app-script/AC-1 de statische imports hebben alleen het voorvoegsel node: en de enige dynamische import() is ./ruleset-controle.mjs', () => {
     const tekst = bron();
     const statisch = [...tekst.matchAll(/^\s*(?:import|export)\s[^;]*?\sfrom\s+['"]([^'"]+)['"]/gm)].map(
@@ -88,7 +91,7 @@ describe('nieuwe-app-script/AC-1: geen docker, pnpm, npm of sudo, en alleen node
     });
     git(fx.repo, 'remote', 'add', 'origin', 'https://github.com/a/b.git');
     zetGhStub(fx, endpointsVoor('a/b', goedeAntwoorden(), mainVorm('a/b', 1, 2)));
-    // Een kopie van het script zonder ruleset-controle.mjs ernaast: alleen een pad dat de module laadt, faalt daarop.
+    // A copy of the script without ruleset-controle.mjs beside it: only a path that loads the module fails on that.
     eisScript();
     const kopie = path.join(tijdelijk('nieuwe-app-kopie-'), 'nieuwe-app.mjs');
     copyFileSync(SCRIPT, kopie);

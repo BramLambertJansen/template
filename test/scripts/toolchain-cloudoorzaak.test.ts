@@ -5,12 +5,12 @@ import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { toolchainProbleem, toolchainProbleemIn } from '../../scripts/kit/toolchain.mjs';
 
-// Spec cloud-toolchain-zelfherstel, AC-11. Verwacht (nog te bouwen): `toolchainProbleem(feiten)` krijgt het optionele feit
-// `cloud: boolean` (standaard false) en `toolchainProbleemIn(root, { pnpmTimeoutMs?, cloud? })` de optie `cloud`.
-// `scripts/kit/feiten.mjs` geeft `cloud: true` alleen mee als `CLAUDE_CODE_REMOTE=true`.
+// Spec cloud-toolchain-zelfherstel, AC-11. Expected (still to be built): `toolchainProbleem(feiten)` gets the optional
+// fact `cloud: boolean` (default false) and `toolchainProbleemIn(root, { pnpmTimeoutMs?, cloud? })` the option `cloud`.
+// `scripts/kit/feiten.mjs` passes `cloud: true` only when `CLAUDE_CODE_REMOTE=true`.
 const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
-// Leerpunt #1087: de staart noemt ook de route voor een pin-bump op de branch zelf (`mise exec --`).
+// Lesson #1087: the tail also names the route for a pin bump on the branch itself (`mise exec --`).
 const CLOUD_STAART =
   '→ in de cloud waarschijnlijk een omgevingscache van vóór een pin-bump: start een nieuwe sessie (de startup-hook herstelt het), of de eigenaar wijzigt het veld "Setup script"; brengt deze branch zelf de hogere pin (pin-bump), dan helpt een nieuwe sessie niet: draai `mise exec -- <commando>` (de pre-push doet dat zelf), zie docs/ENVIRONMENT.md';
 const NODE_REDEN = 'Node v22.22.0, verwacht 26.11.1 of nieuwer binnen dezelfde major (mise.toml)';
@@ -37,7 +37,7 @@ const feiten = (node: string, nodeModules: boolean, cloud?: boolean) => ({
   ...(cloud === undefined ? {} : { cloud }),
 });
 
-/** Een projectmap met pin pnpm@11.28.2, een pnpm-stub die `versie` geeft en (optioneel) de markeerbestanden van node_modules. */
+/** A project dir with pin pnpm@11.28.2, a pnpm stub that returns `versie` and (optionally) node_modules markers. */
 function projectmap(pnpmVersie: string, metModules: boolean): string {
   const root = tmp('cloudoorzaak-');
   mkdirSync(path.join(root, '.git'));
@@ -134,7 +134,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleemIn', () => {
 });
 
 describe('cloud-toolchain-zelfherstel/AC-11 feiten.mjs geeft cloud mee uit CLAUDE_CODE_REMOTE', () => {
-  /** De ✗-regel die feiten.mjs in een map met Node-pin 99.0.0 geeft, met `remote` als CLAUDE_CODE_REMOTE (undefined: niet gezet). */
+  /** The ✗ line feiten.mjs gives in a dir with Node pin 99.0.0, `remote` as CLAUDE_CODE_REMOTE (undefined: unset). */
   function feitenRegel(remote: string | undefined): string {
     const root = tmp('feiten-cloud-');
     const kit = path.join(root, 'scripts/kit');

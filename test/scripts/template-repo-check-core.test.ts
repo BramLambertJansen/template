@@ -7,10 +7,10 @@ import * as checkCore from '../../scripts/kit/check-core.mjs';
 import { exported, probeer, ROOT } from '../rails/template-repo-kit';
 import { expectAbsent } from '../support/absence';
 
-// Spec template-repo (docs/template/specs/template-repo.md) AC-7: check-core haalt de template op van
-// `https://github.com/<template.repository>.git`, uit de `gates.json` die het script zelf leest, en blijft in de template
-// (onderhoud gelijk aan REPO) uit. `templateUrl` is de pure functie; de CLI draait hier echt, in een kopie van de scripts met
-// een eigen gates.json en een git-config die `https://github.com/…` naar een lokale repo omleidt (geen netwerk).
+// Spec template-repo (docs/template/specs/template-repo.md) AC-7: check-core fetches the template from
+// `https://github.com/<template.repository>.git`, from the `gates.json` the script reads itself, and stays off in the
+// template (onderhoud equal to REPO). `templateUrl` is the pure function; the CLI really runs here, in a copy of the
+// scripts with its own gates.json and a git config that redirects `https://github.com/…` to a local repo (no network).
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -73,7 +73,7 @@ describe('template-repo/AC-7: isTemplateRepo blijft op onderhoud', () => {
   });
 });
 
-// De CLI ---------------------------------------------------------------------------------------------------------------
+// The CLI -------------------------------------------------------------------------------------------------------------
 
 function git(cwd: string, ...args: string[]): string {
   return execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.test', ...args], {
@@ -85,7 +85,7 @@ function git(cwd: string, ...args: string[]): string {
 
 interface Opzet {
   gates: unknown;
-  /** De repo's waarvan `https://github.com/<repo>.git` naar de lokale template-repo wijst. */
+  /** The repos for which `https://github.com/<repo>.git` points to the local template repo. */
   omgeleid?: string[];
 }
 
@@ -95,8 +95,9 @@ interface Uitslag {
   stderr: string;
 }
 
-// Een app-repo met een kopie van scripts/kit en rails/hooks/lib (de guard draait de scripts van main), een eigen gates.json en
-// de refs die guard.yml zet (refs/guard/base en refs/guard/head, hier gelijk). De "template" is een bare kloon met branch main.
+// An app repo with a copy of scripts/kit and rails/hooks/lib (the guard runs the scripts of main), its own gates.json
+// and the refs guard.yml sets (refs/guard/base and refs/guard/head, equal here). The "template" is a bare clone with
+// branch main.
 function draaiCheckCore({ gates, omgeleid = [] }: Opzet, repo = 'acme/app'): Uitslag {
   const root = mkdtempSync(path.join(tmpdir(), 'template-repo-check-core-'));
   dirs.push(root);
@@ -118,7 +119,7 @@ function draaiCheckCore({ gates, omgeleid = [] }: Opzet, repo = 'acme/app'): Uit
   git(root, 'clone', '-q', '--bare', root, bare);
   const omleidingen: [string, string][] = [
     ...omgeleid.map((naam): [string, string] => [`https://github.com/${naam}.git`, bare]),
-    // Al het andere op github.com bestaat niet: geen netwerk, een duidelijke fout.
+    // Everything else on github.com does not exist: no network, a clear error.
     ['https://github.com/', 'file:///bestaat-niet-template-repo-test/'],
   ];
   const env: Record<string, string> = {

@@ -24,10 +24,10 @@ import {
   type GhFunctie,
 } from './helpers/gh-stub.ts';
 
-// Tests voor scripts/kit/ruleset-controle.mjs (spec nieuwe-app-script, bouwstap 2, AC-19), geschreven vóór de bouw. De module is
-// een alleen-lezende controle met een geïnjecteerde `gh`; de verwachte ruleset is de payload die `scripts/github-ruleset.sh`
-// echt schrijft (via de helper), geen kopie. De module wordt dynamisch geladen: ontbreekt ze, dan falen de tests op een
-// assertie met een duidelijke melding in plaats van op een importfout.
+// Tests for scripts/kit/ruleset-controle.mjs (spec nieuwe-app-script, build step 2, AC-19), written before the build.
+// The module is a read-only check with an injected `gh`; the expected ruleset is the payload that
+// `scripts/github-ruleset.sh` really writes (via the helper), not a copy. The module is loaded dynamically: if it is
+// missing, the tests fail on an assertion with a clear message instead of on an import error.
 const MODULE = path.join(ROOT, 'scripts/kit/ruleset-controle.mjs');
 const MIST =
   'scripts/kit/ruleset-controle.mjs bestaat niet: de developer bouwt het (spec nieuwe-app-script, bouwstap 2)';
@@ -61,7 +61,7 @@ interface Run {
   log: string[][];
 }
 
-// `await` werkt zowel op een synchrone als op een asynchrone module (de spec laat dat open).
+// `await` works on a synchronous as well as an asynchronous module (the spec leaves that open).
 async function ruleset(endpoints: Endpoints, checks: string[] = requiredChecks()): Promise<Run> {
   const log: string[][] = [];
   const mod = await laad();
@@ -76,7 +76,7 @@ async function instellingen(endpoints: Endpoints): Promise<Run> {
   return { bevindingen: Bevindingen.parse(uit), log };
 }
 
-/** Eindpunten van een gezonde repo, na een wijziging van de antwoorden. */
+/** Endpoints of a healthy repo, after a change of the answers. */
 function met(wijzig: (a: Antwoorden) => void, extra: Endpoints = {}): Endpoints {
   const a = goedeAntwoorden();
   wijzig(a);
@@ -92,11 +92,11 @@ function zonderRegel(a: Antwoorden, type: string): void {
 interface Geval {
   naam: string;
   code: string;
-  /** De eindpunten met één afwijking. */
+  /** The endpoints with one deviation. */
   bouw: () => Endpoints;
-  /** Exact de details (volgorde vrij); weglaten als de spec de naam niet vastlegt, met `bevat` als ondergrens. */
+  /** Exactly the details (any order); omit when the spec does not pin the name, with `bevat` as the lower bound. */
   details?: string[];
-  /** De details zijn precies één naam die deze tekst bevat (de spec noemt "het endpoint of de veldnaam"). */
+  /** The details are exactly one name that contains this text (the spec says "the endpoint or the field name"). */
   bevat?: string;
 }
 
@@ -715,7 +715,7 @@ describe('nieuwe-app-script/AC-19: alleen lezen, zonder exceptie, alleen node:-i
   });
 });
 
-// De helper zelf: json() levert een antwoord dat de module als JSON kan lezen.
+// The helper itself: json() delivers an answer that the module can read as JSON.
 test('nieuwe-app-script/AC-19 de helper bouwt een ruleset-antwoord met id en current_user_can_bypass never', () => {
   const a = goedeAntwoorden();
   expect(a.detail['id']).toBe(RULESET_ID);

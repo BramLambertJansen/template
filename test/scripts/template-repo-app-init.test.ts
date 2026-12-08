@@ -6,9 +6,10 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { AppInitError, planAppInit } from '../../scripts/kit/app-init.mjs';
 import { ROOT } from '../rails/template-repo-kit';
 
-// Spec template-repo (docs/template/specs/template-repo.md) AC-9: `app:init` leest `template.repository` uit de gates.json van
-// de verse kopie, haalt de onderhoud-regel weg als die precies bij die repo hoort, schrijft de herkomstregel van de README met
-// die waarde en stopt zonder sleutel. De repo's hier zijn verzonnen; er staat geen letterlijke template in deze test.
+// Spec template-repo (docs/template/specs/template-repo.md) AC-9: `app:init` reads `template.repository` from the
+// gates.json of the fresh copy, removes the onderhoud line if it belongs exactly to that repo, writes the origin line of
+// the README with that value and stops without the key. The repos here are made up; there is no literal template in
+// this test.
 const TEMPLATE = 'acme/sjabloon';
 const FORK = 'acme/vork-van-sjabloon';
 const dirs: string[] = [];
@@ -30,8 +31,8 @@ const onderhoudRegel = (repository: string) => `  "onderhoud": { "repository": "
 const templateRegel = (repository: string) => `  "template": { "repository": "${repository}" },\n`;
 
 /**
- * Een gates.json in de vorm van de echte: de template-regel op een eigen plek, niet grenzend aan de onderhoud-regel.
- * `null` laat de regel weg.
+ * A gates.json in the shape of the real one: the template line in its own place, not adjacent to the onderhoud line.
+ * `null` leaves the line out.
  */
 function gatesTekst(opties: { template: string | null; onderhoud: string | null }): string {
   return [
@@ -65,7 +66,7 @@ function changed(plan: { pad: string; inhoud: string }[], file: string): string 
   return found.inhoud;
 }
 
-/** Het plan, of een mislukte assertie met de melding als planAppInit gooit (een test op een plan hoort daar niet op te crashen). */
+/** The plan, or a failed assertion with the message if planAppInit throws (a test on a plan should not crash there). */
 function planVan(dir: string, opties: Parameters<typeof planAppInit>[1]): { pad: string; inhoud: string }[] {
   try {
     return planAppInit(dir, opties);
@@ -173,8 +174,8 @@ describe('template-repo/AC-9: planAppInit volgt template.repository', () => {
 });
 
 describe('template-repo/AC-9: de app:init-CLI', () => {
-  // Een kopie met de echte scripts (app-init importeert codeowners, padtabel, rolhek en de templateversie) en een remote
-  // `template/main`, zodat het script bij de gates.json uitkomt.
+  // A copy with the real scripts (app-init imports codeowners, padtabel, rolhek and the template version) and a remote
+  // `template/main`, so that the script reaches the gates.json.
   function cli(gates: string, args: string[] = []) {
     const dir = kopie(gates);
     for (const map of ['scripts/kit', 'rails/hooks/lib', 'src/core/shared']) {

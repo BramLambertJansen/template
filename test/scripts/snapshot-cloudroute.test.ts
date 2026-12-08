@@ -5,13 +5,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// Leerpunten #1079 en #1047: de shellkant van de cloudroute voor gegenereerde schemabestanden.
-// - scripts/check-snapshot.sh drukt in CI (GITHUB_ACTIONS=true) bij een verschil elk gegenereerd bestand volledig af tussen
-//   markers met sha256, in precies de vorm die `pnpm db:generate` zou schrijven (de \restrict-regels eruit, de
-//   versieregels erin). Lokaal niet: daar draai je gewoon `pnpm db:generate`.
-// - scripts/db-generate.sh geeft `--van-pr <nr>` door aan scripts/kit/snapshot-van-ci.mjs en meldt zonder werkende docker
-//   die route in plaats van een kale compose-fout.
-// Runner, docker en het knipscript zijn nagebootst, in de stijl van check-snapshot-volgorde.test.ts.
+// Lessons #1079 and #1047: the shell side of the cloud route for generated schema files.
+// - scripts/check-snapshot.sh prints in CI (GITHUB_ACTIONS=true), on a difference, every generated file in full between
+//   markers with sha256, in exactly the form `pnpm db:generate` would write (the \restrict lines out, the
+//   version lines in). Not locally: there you simply run `pnpm db:generate`.
+// - scripts/db-generate.sh passes `--van-pr <nr>` on to scripts/kit/snapshot-van-ci.mjs and, without a working docker,
+//   reports that route instead of a bare compose error.
+// Runner, docker and the cut script are simulated, in the style of check-snapshot-volgorde.test.ts.
 const root = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
 afterEach(() => {
@@ -119,8 +119,8 @@ describe('leerpunt #1079/#1047: check-snapshot.sh drukt de gegenereerde bestande
   });
 
   test('de joblog (met tijdstempels en BOM) levert via snapshotBlokken precies de bestanden van db:generate op', async () => {
-    // Eerst een assertie: op de basis bestaat het knipscript niet, en dat moet een assertie zijn, geen laadfout
-    // (job leerpunt-bewijs, leerpunt #892).
+    // First an assertion: on the base the cut script does not exist, and that must be an assertion, not a load error
+    // (job leerpunt-bewijs, lesson #892).
     expect(existsSync(path.join(root, 'scripts/kit/snapshot-van-ci.mjs'))).toBe(true);
     const { snapshotBlokken } = await import('../../scripts/kit/snapshot-van-ci.mjs');
     const snapshot = dump('blauw');

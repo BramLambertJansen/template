@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { nummerUit, voorwaarden } from '../../scripts/kit/pr-merge.mjs';
 
-// `pnpm pr:merge` (ADR 0069 punt 3, agent-samenvoegen/AC-8): per voorwaarde een nagebootst REST-antwoord dat
-// de merge tegenhoudt. De wereld `goed` is mergebaar; elke test verandert precies één antwoord.
-// GEWIJZIGD (templateregime AC-7, ADR 0089 punt 5): de inhoudstoets is weg. De rijen over de job agent-merge (6), "achter
-// main" en "review op een oude SHA", en de test over een run zonder pull_requests zijn verwijderd; de wereld heeft geen
-// agentMerge-blok, bestandenlijst, compare, job agent-merge, workflow-runs of reviewcommentaar meer.
+// `pnpm pr:merge` (ADR 0069 point 3, agent-samenvoegen/AC-8): per condition a simulated REST answer that
+// stops the merge. The world `goed` is mergeable; every test changes exactly one answer.
+// CHANGED (templateregime AC-7, ADR 0089 punt 5): the content check is gone. The rows about the job agent-merge (6),
+// "achter main" and "review op een oude SHA", and the test about a run without pull_requests were removed; the world
+// no longer has an agentMerge block, file list, compare, job agent-merge, workflow runs or review comments.
 const REPO = 'BramLambertJansen/template';
 const HEAD = 'a'.repeat(40);
 const MAIN = 'b'.repeat(40);
@@ -31,8 +31,8 @@ function goed(): Wereld {
         paden: { 'src/**': { besluit: 'agent' } },
       }),
     },
-    // GEWIJZIGD (agent-samenvoegen AC-3, ADR 0093): het script leest de padtabel en de bestanden van de PR weer; een app-bestand
-    // dat niet bestaat (404) telt als leeg.
+    // CHANGED (agent-samenvoegen AC-3, ADR 0093): the script reads the path table and the files of the PR again; an
+    // app file that does not exist (404) counts as empty.
     [`repos/${REPO}/contents/.claude/gates.app.json?ref=${MAIN}`]: new Error('gh: Not Found (HTTP 404)'),
     [`repos/${REPO}/contents/.claude/decisions.json?ref=${MAIN}`]: { content: b64({ requiredChecks: VEREIST }) },
     [`repos/${REPO}/pulls/7`]: {
@@ -46,7 +46,7 @@ function goed(): Wereld {
     [`repos/${REPO}/pulls/7/files`]: [{ filename: 'src/web/x.tsx', status: 'modified' }],
     [`repos/${REPO}/commits/${HEAD}/check-runs`]: { check_runs: VEREIST.map((n) => check(n, HEAD)) },
     [`repos/${REPO}/commits/${MAIN}/check-runs?filter=all`]: { check_runs: [check('gate:fast', MAIN)] },
-    // GEWIJZIGD (agent-samenvoegen AC-4, ADR 0093): de endpoints van de grenscontrole (templateregime AC-14) zijn weg.
+    // CHANGED (agent-samenvoegen AC-4, ADR 0093): the endpoints of the limit check (templateregime AC-14) are gone.
   };
 }
 
@@ -149,8 +149,8 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
   });
 });
 
-// GEWIJZIGD (ADR 0078 punt 1 en 2, herzien in #696; ADR 0089 punt 5): pr:merge leest de sectie Leerpunt niet meer; bij
-// `geen test:` merget de eigenaar volgens afspraak.
+// CHANGED (ADR 0078 punt 1 en 2, herzien in #696; ADR 0089 punt 5): pr:merge no longer reads the section Leerpunt;
+// with `geen test:` the owner merges by convention.
 describe('leerlus-bewijs/AC-4 pr:merge leest de sectie Leerpunt niet', () => {
   const PULL = goed()[`repos/${REPO}/pulls/7`];
   const metBody = (body: string) => zet('pulls/7', { ...Object(PULL), body });

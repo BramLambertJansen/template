@@ -4,9 +4,9 @@ import path from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { PNPM_TIMEOUT_MS, toolchainProbleemIn } from '../../scripts/kit/toolchain.mjs';
 
-// claude-sandbox-werkstraat/AC-2 (fixturedeel): de synchrone preflight controleert de gevonden CLI en exacte pin.
-// Alleen de externe pnpm-CLI is een fixture; geen API/database of private helper wordt vervangen.
-// Nieuwe shells en echte Git-hooks na setup vergen afzonderlijk native bewijs in de PR.
+// claude-sandbox-werkstraat/AC-2 (fixture part): the synchronous preflight checks the found CLI and the exact pin.
+// Only the external pnpm CLI is a fixture; no API/database or private helper is replaced.
+// New shells and real Git hooks after setup each need separate native evidence in the PR.
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -23,7 +23,7 @@ function fixture(manager: unknown = 'pnpm@11.28.2') {
   writeFileSync(path.join(root, 'node_modules/typescript/package.json'), '{}\n');
   writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: manager }));
   writeFileSync(path.join(root, 'mise.toml'), '[tools]\nnode = "26.11.1"\n');
-  // Een ontbrekende CLI mag niet terugvallen op de pnpm waarmee Vitest zelf gestart is.
+  // A missing CLI may not fall back on the pnpm that Vitest itself was started with.
   vi.stubEnv('PATH', path.join(root, 'bin'));
   return root;
 }
@@ -89,15 +89,15 @@ test('ontbrekende packageManager wordt gesloten geweigerd', () => {
   expectDiagnosis(root, ['packageManager']);
 });
 
-// fix/toolchain-pnpm-timeout: onder een volle suite (veel parallelle feiten.mjs-processen) duurt `pnpm --version`
-// langer dan de oude 5 s; een trage pnpm is geen ontbrekende pnpm en krijgt een eigen diagnose.
+// fix/toolchain-pnpm-timeout: under a full suite (many parallel feiten.mjs processes) `pnpm --version` takes
+// longer than the old 5 s; a slow pnpm is not a missing pnpm and gets its own diagnosis.
 test('PNPM_TIMEOUT_MS is 20000', () => {
   expect(PNPM_TIMEOUT_MS).toBe(20000);
 });
 
 test('pnpm trager dan de limiet: eigen timeoutdiagnose met verwachte versie, niet "ontbreekt of start niet"', () => {
   const root = fixture();
-  // Absoluut pad: PATH bevat in de fixture alleen de nep-pnpm.
+  // Absolute path: in the fixture PATH holds only the fake pnpm.
   cli(root, 'exec /bin/sleep 3');
   const result = toolchainProbleemIn(root, { pnpmTimeoutMs: 1000 });
   expect(result).not.toBeNull();
@@ -108,7 +108,7 @@ test('pnpm trager dan de limiet: eigen timeoutdiagnose met verwachte versie, nie
   expect(result).toContain('scripts/cloud-setup.sh');
   expect(result).toContain('docs/ENVIRONMENT.md');
   expect(result).not.toContain('ontbreekt of start niet');
-  // De bootstrap helpt niet tegen een trage pnpm; het herstel wijst naar de pnpm op PATH.
+  // The bootstrap does not help against a slow pnpm; the fix points to the pnpm on PATH.
   expect(result).toContain('pnpm --version');
   expect(result).not.toContain('scripts/bootstrap.sh');
 });
@@ -131,7 +131,7 @@ test('CLI ontbreekt met korte limiet: nog steeds "ontbreekt of start niet", geen
 test('CLI faalt direct met exit 7 en korte limiet: geen timeoutmelding', () => {
   const root = fixture();
   cli(root, 'exit 7');
-  // Ruime limiet: de test gaat over de exitcode, niet over de limiet, en mag onder een volle suite niet zelf aflopen.
+  // Generous limit: the test is about the exit code, not the limit, and may not itself time out under a full suite.
   const result = toolchainProbleemIn(root, { pnpmTimeoutMs: 10_000 });
   expect(result).toContain('ontbreekt of start niet');
   expect(result).not.toContain('reageert niet binnen');

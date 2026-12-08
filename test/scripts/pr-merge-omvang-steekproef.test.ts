@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { STEEKPROEF, beoordeelMerge, slotRegels } from '../../scripts/kit/pr-merge.mjs';
 
-// `pnpm pr:merge` zonder omvanggrens (verwijderd, ADR 0089 punt 5) en zonder externe-reviewvoorwaarde met
-// steekproefregel na de merge (agent-samenvoegen/AC-10): nagebootste REST-antwoorden. De wereld `goed` is mergebaar en kent bewust geen enkel
-// endpoint voor reacties, check-suites, reviews of branch-PR's: een onbekend endpoint gooit.
+// `pnpm pr:merge` without a size limit (removed, ADR 0089 point 5) and without an external review condition with a
+// sample rule after the merge (agent-samenvoegen/AC-10): simulated REST answers. The world `goed` is mergeable and on
+// purpose knows no endpoint at all for comments, check suites, reviews or branch PRs: an unknown endpoint throws.
 const BOT = 'chatgpt-codex-connector[bot]';
 const MARKER = '<!-- codex-review-state:v1';
 const REPO = 'BramLambertJansen/template';
@@ -37,8 +37,9 @@ function goed(): Wereld {
         paden: { 'src/**': { besluit: 'agent' } },
       }),
     },
-    // GEWIJZIGD (agent-samenvoegen AC-3 en AC-4, ADR 0093): het script leest de padtabel en de bestanden van de PR weer; een
-    // app-bestand dat niet bestaat (404) telt als leeg. De endpoints van de grenscontrole (templateregime AC-14) zijn weg.
+    // CHANGED (agent-samenvoegen AC-3 en AC-4, ADR 0093): the script reads the path table and the files of the PR
+    // again; an app file that does not exist (404) counts as empty. The endpoints of the limit check (templateregime
+    // AC-14) are gone.
     [`repos/${REPO}/contents/.claude/gates.app.json?ref=${MAIN}`]: new Error('gh: Not Found (HTTP 404)'),
     [`repos/${REPO}/contents/.claude/decisions.json?ref=${MAIN}`]: { content: b64({ requiredChecks: VEREIST }) },
     [`repos/${REPO}/pulls/7`]: PULL,
@@ -73,16 +74,16 @@ const zet =
     for (const [sleutel, waarde] of paren) w[`repos/${REPO}/${sleutel}`] = waarde;
   };
 
-// GEWIJZIGD (templateregime AC-7, ADR 0089 punt 5): de describe "AC-9 pr:merge telt de omvang via REST" (9 tests) is
-// verwijderd met de omvanggrens; de wereld heeft geen agentMerge-blok, bestandenlijst, compare of job agent-merge meer.
-// Nieuw: de beoordeling leest de bestandenlijst en de workflow-runs niet meer.
+// CHANGED (templateregime AC-7, ADR 0089 punt 5): the describe "AC-9 pr:merge telt de omvang via REST" (9 tests) was
+// removed with the size limit; the world no longer has an agentMerge block, file list, compare or job agent-merge.
+// New: the assessment no longer reads the file list and the workflow runs.
 describe('templateregime/AC-7 pr:merge doet geen inhoudstoets', () => {
   test('een PR van elke omvang zonder bestandenlijst in de wereld: geen reden', () => {
     expect(redenen()).toBe('');
   });
 
-  // GEWIJZIGD (agent-samenvoegen AC-3, ADR 0093; R-TEST-02): `pulls/7/files` is uit de regex en uit de titel: de padtoets leest
-  // de bestandenlijst weer (de omvang telt het script nog steeds niet).
+  // CHANGED (agent-samenvoegen AC-3, ADR 0093; R-TEST-02): `pulls/7/files` is out of the regex and out of the title:
+  // the path check reads the file list again (the script still does not count the size).
   test('de beoordeling leest geen compare, workflow-runs of commentaar', () => {
     const gelezen: string[] = [];
     beoordeelMerge(api(goed(), gelezen), { repo: REPO, nummer: 7, head: HEAD });

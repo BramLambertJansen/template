@@ -5,15 +5,17 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { coreFouten } from '../../scripts/kit/check-core.mjs';
 
-// Procedure "Een template-update binnenhalen" (docs/nieuwe-app.md, spec template-update), herstelstap voor `src/core/` en
-// `docs/template/`: wijkt een app daar af van de template, dan zet de procedure ze terug TIJDENS de conflictoplossing, vóór de
-// merge-commit (of met `git commit --amend` op de merge-commit). Een losse herstelcommit NA de merge is een gewone commit met
-// één ouder die de zones wijzigt, en die weigert check-core (`buiten een template-merge`).
-// Opzet: een echte templaterepo en een app-kloon met remote `template`; de app wijkt op main af in beide zones (conflict
-// met de template), de template schuift door. `main` is de base van de PR, `template/main` de template, de branch de PR.
+// Procedure "Een template-update binnenhalen" (docs/nieuwe-app.md, spec template-update), repair step for `src/core/`
+// and `docs/template/`: if an app deviates from the template there, the procedure restores them DURING the conflict
+// resolution, before the merge commit (or with `git commit --amend` on the merge commit). A separate repair commit
+// AFTER the merge is an ordinary commit with one parent that changes the zones, and check-core refuses it
+// (`buiten een template-merge`).
+// Setup: a real template repo and an app clone with remote `template`; on main the app deviates in both zones
+// (conflict with the template), the template moves on. `main` is the base of the PR, `template/main` the template, the
+// branch the PR.
 const REFS = { base: 'main', head: 'chore/template-update', template: 'template/main' };
 const CORE = 'src/core/a.ts';
-const EIGEN = 'src/core/eigen.ts'; // bestaat alleen in de app, niet in de template
+const EIGEN = 'src/core/eigen.ts'; // exists only in the app, not in the template
 const DOCS = 'docs/template/adr/0001-voorbeeld.md';
 const ZONES = 'src/core docs/template'.split(' ');
 
@@ -46,7 +48,7 @@ function commit(root: string, bericht: string): void {
   git(root, 'commit', '-q', '-m', bericht);
 }
 
-/** De app op de branch van de update: main wijkt af in beide zones, template/main schuift door met dezelfde bestanden. */
+/** The app on the branch of the update: main deviates in both zones, template/main moves on with the same files. */
 function opzet(): string {
   const basis = mkdtempSync(path.join(tmpdir(), 'update-herstel-'));
   dirs.push(basis);
@@ -74,29 +76,29 @@ function opzet(): string {
   return app;
 }
 
-/** Stap 2 van de procedure: `git merge template/main`; de zones botsen, dus de merge staat open met conflicten. */
+/** Step 2 of the procedure: `git merge template/main`; the zones clash, so the merge stays open with conflicts. */
 function mergeMetConflict(app: string): void {
   const merge = gitRuw(app, 'merge', 'template/main');
   expect(merge.status, 'de merge hoort te stoppen op conflicten in beide zones').not.toBe(0);
   expect(git(app, 'diff', '--name-only', '--diff-filter=U').split('\n').sort()).toStrictEqual([DOCS, CORE]);
 }
 
-/** De herstelstap van stap 3 (docs/nieuwe-app.md): de zones uit `template/main`; `--no-overlay` haalt ook eigen bestanden weg. */
+/** The repair step of step 3 (docs/nieuwe-app.md): zones from `template/main`; `--no-overlay` also removes own files. */
 function zetZonesTerug(app: string): void {
   git(app, 'checkout', '--no-overlay', 'template/main', '--', ...ZONES);
 }
 
-/** Dezelfde stap zonder `--no-overlay` (de standaard, overlay-modus): bestanden die alleen de app heeft blijven staan. */
+/** The same step without `--no-overlay` (the default, overlay mode): files only the app has stay in place. */
 function zetZonesTerugMetOverlay(app: string): void {
   git(app, 'checkout', 'template/main', '--', ...ZONES);
 }
 
-/** Staat het pad in de werkmap en in de HEAD-commit? */
+/** Is the path in the worktree and in the HEAD commit? */
 function aanwezig(app: string, pad: string): { werkmap: boolean; head: boolean } {
   return { werkmap: existsSync(path.join(app, pad)), head: gitRuw(app, 'cat-file', '-e', `HEAD:${pad}`).status === 0 };
 }
 
-/** Een merge-commit waarin de app zijn eigen zones behoudt: de toestand waarin de herstelstap nog moet volgen. */
+/** A merge commit in which the app keeps its own zones: the state in which the repair step is still to follow. */
 function mergeMetEigenZones(app: string): void {
   mergeMetConflict(app);
   git(app, 'checkout', '--ours', '--', ...ZONES);
@@ -155,7 +157,7 @@ describe('update-herstel/check-core: zones terugzetten bij een template-update',
     expect(zoneGelijk(app, 'src/core')).toBe(false);
     const fouten = coreFouten(app, REFS);
 
-    // Alleen src/core is rood: docs/template had geen eigen bestand en is na het terugzetten gelijk aan de template.
+    // Only src/core is red: docs/template had no own file and equals the template after the restore.
     expect(zoneGelijk(app, 'docs/template')).toBe(true);
     expect(fouten).toHaveLength(1);
     expect(fouten[0]).toMatch(/^[0-9a-f]{12}: de merge wijzigt src\/core\/ zelf \(verschilt van [0-9a-f]{12}\)$/);
@@ -192,10 +194,11 @@ describe('update-herstel/check-core: zones terugzetten bij een template-update',
 
     const fouten = coreFouten(app, REFS);
 
-    // Twee verschillende meldingen, op dezelfde merge-commit. src/core: de merge voegt b.ts van de template toe aan de eigen
-    // versie, dus de zone verschilt van beide ouders ("de merge wijzigt src/core/ zelf"). docs/template: de merge laat de zone
-    // gelijk aan de eerste ouder (de eigen versie), dus geen "eigen wijziging in de merge"; check-core meldt hem toch, omdat de
-    // eigen versie ouder is dan de al geïmporteerde templateversie ("kiest een oudere templatedocumentatie").
+    // Two different messages, on the same merge commit. src/core: the merge adds b.ts of the template to the own
+    // version, so the zone differs from both parents ("de merge wijzigt src/core/ zelf"). docs/template: the merge
+    // leaves the zone equal to the first parent (the own version), so no "eigen wijziging in de merge"; check-core
+    // reports it anyway, because the own version is older than the template version already imported
+    // ("kiest een oudere templatedocumentatie").
     expect(fouten.some((fout) => fout.includes('de merge wijzigt src/core/ zelf'))).toBe(true);
     expect(fouten.some((fout) => fout.includes('kiest een oudere templatedocumentatie (docs/template/)'))).toBe(true);
     expect(fouten).toHaveLength(2);

@@ -5,8 +5,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { onbekendeWerkmapBestanden, werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';
 
-// ADR 0045 punt 23: pr:verify weigert een vuile werkmap, behalve ongetrackte bestanden onder `werkmapNegeer`
-// (uit origin/main). Pure functie: onbekendeWerkmapBestanden(statusPorcelain, negeer) → de paden die blokkeren.
+// ADR 0045 point 23: pr:verify refuses a dirty worktree, except untracked files under `werkmapNegeer`
+// (from origin/main). Pure function: onbekendeWerkmapBestanden(statusPorcelain, negeer) → the paths that block.
 const NEGEER = ['.claude/launch.json', '.claude/loop.md', '.claude/output-styles/', '.claude/routines/'];
 const REPO = path.resolve(import.meta.dirname, '../..');
 
