@@ -34,8 +34,8 @@ n/a — no external service of the app: the script reads the jobs and logs of Gi
 
 - `scripts/kit/pr-verify.mjs` — the trusted base (origin/main), `readAuthority` for the repository, the argument format and
   the error handling in `main()`.
-- `scripts/kit/github-evidence.mjs` — `ZONDER_BIN`: `gh` runs without the bin directory of node_modules in the PATH.
-- `scripts/kit/github-evidence.mjs` — `parsePullRequest` for the head of the PR (also the refusal of a fork).
+- `scripts/kit/github-evidence.mjs` — `ZONDER_BIN`: `gh` runs without the bin directory of node_modules in the PATH;
+  `parsePullRequest` for the head of the PR (also the refusal of a fork).
 - `scripts/kit/pr-resolve.mjs` — a kit script under the anchor check, with the rule in `KIT_SCRIPTS` of
   `rails/hooks/lib/rolhek.mjs`.
 - `test/hooks/rolhek-gesprekken-sluiten.test.ts` — the table test of the role gate for a kit script.
