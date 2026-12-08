@@ -6,17 +6,17 @@ interface SectionProps {
   readonly title: string;
   readonly id?: string;
   readonly children: ReactNode;
-  // Standaard een region met de titel als naam. Uit als de inhoud zelf al een region met die naam is (een Table met label):
-  // anders staan er twee regio's met dezelfde naam naast elkaar.
+  // By default a region with the title as its name. Off if the content itself already is a region with that name (a
+  // Table with a label): otherwise two regions with the same name sit side by side.
   readonly landmark?: boolean;
-  // Eén zin onder de titel, bijvoorbeeld waarvoor je een onderdeel gebruikt (spec designsystem-toolbox).
+  // One sentence under the title, for example what you use a part for (spec designsystem-toolbox).
   readonly description?: string;
-  // De inhoud in een omlijst vlak, zodat een voorbeeld niet als deel van de pagina leest (spec designsystem-toolbox).
+  // The content in a framed area, so an example does not read as part of the page (spec designsystem-toolbox).
   readonly framed?: boolean;
 }
 
-// Een sectie met een h2 als titel en toegankelijke naam (role region), bijvoorbeeld per onderdeel van de catalogus.
-// Id via useId: een titel met spaties ("Form, Field en Input") als id leest aria-labelledby als meerdere id's.
+// A section with an h2 as title and accessible name (role region), for example per part of the catalogue.
+// Id via useId: a title with spaces ("Form, Field en Input") as id is read by aria-labelledby as multiple ids.
 export function Section({ title, children, landmark = true, id: targetId, description, framed = false }: SectionProps) {
   const id = useId();
   return (

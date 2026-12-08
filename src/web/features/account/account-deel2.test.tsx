@@ -8,15 +8,15 @@ import { textLinkClasses } from '#core/web/ui/text-link.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
-// Spec eigen-account, deel 2: de secties Sessies en E-mailadres op /account en de pagina /email-bevestigen, met letterlijke
-// teksten uit de spec. De API is hier nagebootst (de echte flows staan in e2e/eigen-account-deel2.spec.ts). jsdom kent
-// showModal niet; de stub opent alleen.
+// Spec eigen-account, part 2: the Sessies and E-mailadres sections on /account and the /email-bevestigen page, with
+// verbatim texts from the spec. The API is mocked here (the real flows are in e2e/eigen-account-deel2.spec.ts). jsdom
+// does not know showModal; the stub only opens.
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.setAttribute('open', '');
   };
-  // jsdom kent ook close niet; Dialog roept het aan zodra `open` weer false wordt (bevestigen of annuleren).
+  // jsdom does not know close either; Dialog calls it once `open` becomes false again (confirm or cancel).
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
     this.removeAttribute('open');
     this.dispatchEvent(new Event('close'));
@@ -60,10 +60,10 @@ interface Options {
   readonly path?: string;
   readonly me?: { name: string; email: string } | null;
   readonly sessions?: readonly Session[];
-  // Antwoord op POST /api/auth/change-email en /api/me/email/bevestigen; standaard gelukt.
+  // Response to POST /api/auth/change-email and /api/me/email/bevestigen; succeeds by default.
   readonly changeEmail?: { status: number; body: unknown };
   readonly confirm?: { status: number; body: unknown };
-  // Antwoord op DELETE /api/me/sessions/:id; standaard gelukt.
+  // Response to DELETE /api/me/sessions/:id; succeeds by default.
   readonly revoke?: { status: number; body: unknown };
 }
 
@@ -117,7 +117,7 @@ async function sessionsTable() {
 }
 
 describe('/account: sectie Sessies', () => {
-  // GEWIJZIGD (spec privacy, deel B): de kaart Mijn gegevens komt onderaan /account.
+  // CHANGED (spec privacy, part B): the Mijn gegevens card comes at the bottom of /account.
   test('de vijf secties staan in de volgorde van de spec', async () => {
     show();
 
@@ -198,7 +198,7 @@ describe('/account: sectie Sessies', () => {
 
     expect(await within(dialog).findByText('req-sessie')).toBeTruthy();
     expect(within(dialog).getByText(errorTexts.INTERNAL_ERROR).getAttribute('role')).toBe('alert');
-    // Niet ook (of alleen) op de pagina achter de modal, die onder showModal() inert is.
+    // Not also (or only) on the page behind the modal, which is inert under showModal().
     expect(screen.getAllByText(errorTexts.INTERNAL_ERROR)).toHaveLength(1);
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Annuleren' }));

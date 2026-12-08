@@ -3,8 +3,8 @@ import type { useNavigate } from '@tanstack/react-router';
 import { api } from '#web/lib/api.ts';
 import { actorFromMe, homeFor } from '#web/lib/session.ts';
 
-// Alleen lokaal (ADR 0043; src/web/dev is leeg in de productiebundel): echt inloggen als het seed-account van de rol,
-// cache leeg, naar de start van die rol.
+// Local only (ADR 0043; src/web/dev is empty in the production bundle): really log in as the seed account of the role,
+// empty the cache, go to the start of that role.
 export async function switchRole(
   role: string,
   queryClient: QueryClient,

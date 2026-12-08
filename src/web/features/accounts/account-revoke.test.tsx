@@ -10,10 +10,11 @@ import { AccountRow } from './account-row.tsx';
 import { accountKeys, useAccounts } from './queries.ts';
 import { RevokeInvitationHost } from './revoke-invitation-dialog.tsx';
 
-// Uitnodiging intrekken in de accountlijst (spec accountbeheer-uitbreiding, accounts/AC-15 en het intrekdeel van
-// accounts/AC-19): de items in het menu "Acties voor {naam}", de ConfirmDialog met zijn eigen foutregel en de
-// invalidatie van de lijst in onSettled. Het scherm loopt via AccountRow met de echte api-client; fetch is nagebootst.
-// Een serverfout (500) wordt tot twee keer herhaald met backoff (shouldRetry): de refetch faalt pas na ongeveer drie seconden.
+// Revoking an invitation in the account list (spec accountbeheer-uitbreiding, accounts/AC-15 and the revoke part of
+// accounts/AC-19): the items in the menu "Acties voor {naam}", the ConfirmDialog with its own error line and the
+// invalidation of the list in onSettled. The screen runs through AccountRow with the real api client; fetch is mocked.
+// A server error (500) is retried up to twice with backoff (shouldRetry): the refetch fails only after about three
+// seconds.
 const REFETCH_FAILS = { timeout: 8000 };
 
 type Account = z.output<typeof accountItem>;
@@ -109,7 +110,7 @@ describe('accounts/AC-15: het menu voor een uitgenodigd account', () => {
       'Opnieuw uitnodigen',
       'Uitnodiging intrekken',
     ]);
-    // De losse knop "Opnieuw uitnodigen" is een menu-item geworden.
+    // The standalone "Opnieuw uitnodigen" button has become a menu item.
     expect(screen.queryByRole('button', { name: 'Opnieuw uitnodigen' })).toBeNull();
   });
 
@@ -208,8 +209,8 @@ describe('accounts/AC-15 en accounts/AC-19: de lijst wordt ververst (onSettled)'
   });
 });
 
-// Een echte observer op de lijst (zoals AccountsPage): na de mutatie haalt onSettled de lijst opnieuw op en die geeft nu een
-// andere status. De dialoog hoort dan zijn eigen foutregel te houden.
+// A real observer on the list (like AccountsPage): after the mutation onSettled refetches the list and it now gives a
+// different status. The dialog should then keep its own error line.
 function ObservedRows({ search }: { search: ReturnType<typeof accountsSearch.web.parse> }) {
   const accounts = useAccounts(search);
   const items = accounts.data?.pages.flatMap((page) => page.items) ?? [];
@@ -261,7 +262,7 @@ describe('accounts/AC-15: refetch-race met een echte lijst-observer', () => {
     expect(confirm).not.toBeNull();
     if (confirm !== null) fireEvent.click(confirm);
 
-    // Eerst wachten tot de refetch de rij 'Actief' toont, pas daarna toetsen dat de dialoog zijn eigen fout houdt.
+    // First wait until the refetch shows the row 'Actief', only then check that the dialog keeps its own error.
     await waitFor(() => {
       expect(screen.queryByRole('row')?.textContent).toContain('Actief');
     });

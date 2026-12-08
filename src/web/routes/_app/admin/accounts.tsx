@@ -4,7 +4,7 @@ import { AccountsPage } from '#web/features/accounts/accounts-page.tsx';
 import { guard } from '#web/lib/session.ts';
 
 export const Route = createFileRoute('/_app/admin/accounts')({
-  // Ongeldige waarden worden de standaardwaarde, geen foutpagina (spec lijstpagina); de API valideert opnieuw.
+  // Invalid values become the default value, not an error page (spec lijstpagina); the API validates again.
   validateSearch: accountsSearch.web,
   beforeLoad: guard('accounts:read'),
   component: AccountsPage,

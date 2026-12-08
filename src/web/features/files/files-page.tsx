@@ -57,7 +57,8 @@ function RowActions({ file, onDelete }: { readonly file: FileItem; readonly onDe
   );
 }
 
-// Verwijderen na bevestiging (files/AC-17). Na succes gaat de focus naar de tabel, of naar de lege staat als de lijst leeg is.
+// Delete after confirmation (files/AC-17). On success the focus goes to the table, or to the empty state if the list is
+// empty.
 function DeleteDialog({
   file,
   onClose,
@@ -93,7 +94,7 @@ function DeleteDialog({
   );
 }
 
-// Na een verwijdering: pas als de dialoog dicht is en de lijst bijgewerkt, de focus naar de tabel of de lege staat.
+// After a delete: only when the dialog is closed and the list updated, the focus to the table or the empty state.
 function useFocusAfterDelete(empty: boolean) {
   const table = useRef<HTMLDivElement>(null);
   const emptyState = useRef<HTMLDivElement>(null);
@@ -115,7 +116,7 @@ function useFocusAfterDelete(empty: boolean) {
   };
 }
 
-// /bestanden (spec bestandsopslag): eigen bestanden met laden, leeg en fout via AsyncView; uploaden in een dialoog.
+// /bestanden (spec bestandsopslag): own files with loading, empty and error through AsyncView; upload in a dialog.
 export function FilesPage() {
   const files = useFiles();
   const [uploading, setUploading] = useState(false);

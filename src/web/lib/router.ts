@@ -3,8 +3,8 @@ import { createRouter, type RouterHistory } from '@tanstack/react-router';
 import { NotFound, RouteError } from '#core/web/ui/route-error.tsx';
 import { routeTree } from '../routeTree.gen.ts';
 
-// De router van de app: bestandsroutes, de query-client als context voor de guards, en per route dezelfde ErrorBoundary
-// en "niet gevonden" (framework §5). Gedeeld door main.tsx en de routetests.
+// The router of the app: file routes, the query client as context for the guards, and per route the same ErrorBoundary
+// and "not found" (framework §5). Shared by main.tsx and the route tests.
 export function createAppRouter(queryClient: QueryClient, history?: RouterHistory) {
   return createRouter({
     routeTree,

@@ -8,8 +8,8 @@ import { useDeleteAccount } from './queries.ts';
 
 type Account = z.output<typeof accountItem>;
 
-// Account verwijderen (spec privacy, deel C, privacy/AC-18): ConfirmDialog (destructief), de fout blijft in de dialoog als
-// Notice met toon error. De lijst ververst in onSettled van de mutatie; onDeleted krijgt de tekst voor de statusregel.
+// Delete account (spec privacy, part C, privacy/AC-18): ConfirmDialog (destructive), the error stays in the dialog as a
+// Notice with tone error. The list refreshes in onSettled of the mutation; onDeleted gets the text for the status line.
 export function DeleteAccountDialog({
   account,
   open,
@@ -50,19 +50,19 @@ export function DeleteAccountDialog({
   );
 }
 
-// `opener`: de menuknop van de rij; annuleren (knop, Esc) zet de focus daarop terug.
+// `opener`: the menu button of the row; cancelling (button, Esc) puts the focus back on it.
 type AskDelete = (account: Account, opener: RefObject<HTMLElement | null>) => void;
 const DeleteHostContext = createContext<AskDelete | null>(null);
 
-// De rij vraagt de host om de dialoog; zonder host (null) biedt de rij geen "Verwijderen" aan.
+// The row asks the host for the dialog; without a host (null) the row offers no "Verwijderen".
 export function useDeleteHost(): AskDelete | null {
   return useContext(DeleteHostContext);
 }
 
-// Host van de verwijderdialoog (spec privacy, deel C, focusvolgorde), zoals RevokeInvitationHost: de dialoog en zijn
-// mutatiestatus hangen niet aan de rij, die na het verwijderen verdwijnt. Het account is een momentopname bij het openen.
-// Annuleren (knop, Esc) zet de focus terug op de menuknop van de rij (focusAfterDialog). Na een geslaagde verwijdering gaat de
-// dialoog weg zonder sluitanimatie; de focus op de statusregel zet de ouder in onDeleted.
+// Host of the delete dialog (spec privacy, part C, focus order), like RevokeInvitationHost: the dialog and its mutation
+// state do not hang on the row, which disappears after deleting. The account is a snapshot at opening. Cancelling
+// (button, Esc) puts the focus back on the menu button of the row (focusAfterDialog). After a successful delete the
+// dialog goes away without a close animation; the parent puts the focus on the status line in onDeleted.
 export function DeleteAccountHost({
   children,
   onDeleted,

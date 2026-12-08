@@ -20,15 +20,15 @@ export interface AccountHandlers {
   readonly askDeactivate: () => void;
   readonly reinvite: () => void;
   readonly askRevoke: () => void;
-  // Optioneel: een aanroeper zonder resetlink (bijv. een test van de andere maatregelen) laat hem weg; het item blijft staan.
+  // Optional: a caller without a reset link (e.g. a test of the other measures) leaves it out; the item stays.
   readonly askResetLink?: (() => void) | undefined;
-  // Optioneel: zonder DeleteAccountHost boven de rij (bijv. een test van de andere maatregelen) ontbreekt "Verwijderen".
+  // Optional: without a DeleteAccountHost above the row (e.g. a test of the other measures) "Verwijderen" is missing.
   readonly askDelete?: (() => void) | undefined;
 }
 
-// Spec accountbeheer-uitbreiding: actief "Resetlink sturen", "Blokkeren", "Deactiveren" (in die volgorde); uitgenodigd "Opnieuw
-// uitnodigen" en "Uitnodiging intrekken"; de eigen rij geen uitschakelacties en geen resetlink (eigen wachtwoord via /account).
-// Spec privacy, deel C (privacy/AC-18): "Verwijderen" als laatste item bij elk account behalve het eigen.
+// Spec accountbeheer-uitbreiding: active "Resetlink sturen", "Blokkeren", "Deactiveren" (in that order); invited
+// "Opnieuw uitnodigen" and "Uitnodiging intrekken"; the own row no disabling actions and no reset link (own password
+// via /account). Spec privacy, part C (privacy/AC-18): "Verwijderen" as the last item for every account except the own.
 export function itemsFor(account: Account, isOwn: boolean, handlers: AccountHandlers): readonly MenuItem[] {
   const remove: readonly MenuItem[] =
     handlers.askDelete === undefined ? [] : [{ label: copy.accounts.delete, onSelect: handlers.askDelete }];
@@ -54,11 +54,11 @@ export function itemsFor(account: Account, isOwn: boolean, handlers: AccountHand
   ];
 }
 
-// De menuknop is tijdens het verversen van de lijst (zoeken, filteren, na een mutatie) of een lopende actie bezet, niet
-// `disabled`: een uitgeschakelde knop verliest in de browser de focus (focus fixup), en die keert niet terug als hij weer aan
-// gaat. Zo viel de focus na het sluiten van een dialoog soms op body (accounts/AC-16, focusvolgorde). Button `busy` zet
-// aria-disabled en houdt klik, Enter en spatie tegen; Radix opent het menu ook op pointerdown en pijl omlaag: een
-// preventDefault in het eigen handler van het kind slaat die van Radix over (composeEventHandlers).
+// The menu button is busy while the list refreshes (search, filter, after a mutation) or an action is running, not
+// `disabled`: a disabled button loses focus in the browser (focus fixup), and it does not return when it is enabled
+// again. That is how the focus sometimes fell on body after closing a dialog (accounts/AC-16, focus order). Button
+// `busy` sets aria-disabled and stops click, Enter and space; Radix also opens the menu on pointerdown and arrow down:
+// a preventDefault in the child's own handler skips that of Radix (composeEventHandlers).
 function keepMenuShut(blocked: boolean) {
   return {
     onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
@@ -85,11 +85,12 @@ export function AccountActions({
   const activate = useActivate();
   const reinvite = useReinvite();
   const [confirming, setConfirming] = useState<'block' | 'deactivate' | null>(null);
-  // De menuknop: na het sluiten van elke dialoog van deze rij keert de focus hierop terug (spec accountbeheer-uitbreiding).
+  // The menu button: after closing any dialog of this row the focus returns here (spec accountbeheer-uitbreiding).
   const trigger = useRef<HTMLButtonElement>(null);
-  // De intrekdialoog staat bij de host (AccountsPage), los van de rijen (spec accountbeheer-uitbreiding, focusvolgorde).
+  // The revoke dialog is with the host (AccountsPage), separate from the rows (spec accountbeheer-uitbreiding, focus
+  // order).
   const revokeHost = useRevokeHost();
-  // De verwijderdialoog staat ook bij een host (spec privacy, deel C); zonder host geen item "Verwijderen".
+  // The delete dialog is also with a host (spec privacy, part C); without a host no "Verwijderen" item.
   const deleteHost = useDeleteHost();
   const errorText = useErrorText();
   const pending = unblock.isPending || activate.isPending || reinvite.isPending;
@@ -144,7 +145,7 @@ export function AccountActions({
           },
   });
   if (items.length === 0) return null;
-  // Ook na een gelukte blokkering of deactivering: de dialoog sluit dan via zijn close-event, dat hier uitkomt.
+  // Also after a successful block or deactivation: the dialog then closes through its close event, which ends up here.
   const close = () => {
     setConfirming(null);
     focusAfterDialog(trigger);
@@ -159,7 +160,7 @@ export function AccountActions({
         }
         items={items.map((item) => ({ ...item, disabled: busy || pending }))}
       />
-      {/* De intrek- en verwijderdialoog leven in hun host, niet in de rij (spec accountbeheer-uitbreiding, privacy). */}
+      {/* The revoke and delete dialog live in their host, not in the row (spec accountbeheer-uitbreiding, privacy). */}
       <AccountStatusDialog account={account} action={confirming} onClose={close} onChanged={succeed} />
       {resetLink.dialog}
     </>

@@ -1,6 +1,6 @@
 import { DescriptionList, RelativeTime, Section, type DescriptionItem } from '#web/ui/index.ts';
 
-// Vaste referentietijd, zodat de catalogus altijd dezelfde teksten toont (spec relatieve-tijd).
+// Fixed reference time, so the catalogue always shows the same texts (spec relatieve-tijd).
 const NOW = new Date('2026-11-13T10:00:00Z');
 
 const examples: readonly (readonly [string, string])[] = [

@@ -6,7 +6,7 @@ import { useChangePassword } from './queries.ts';
 
 const empty = { huidig: '', nieuw: '', herhaal: '' };
 
-// Spec eigen-account, AC-3 t/m AC-5: het huidige wachtwoord is nodig; de andere sessies worden altijd beëindigd.
+// Spec eigen-account, AC-3 through AC-5: the current password is required; the other sessions are always ended.
 export function PasswordSection() {
   const change = useChangePassword();
   const [changed, setChanged] = useState(false);

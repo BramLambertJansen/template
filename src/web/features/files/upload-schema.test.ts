@@ -2,13 +2,15 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { FILE_LIMITS } from '#shared/limits.ts';
 
-// De formulierafleiding uit een `File` (spec bestandsopslag, "Formulier": files/AC-8 en files/AC-9 in de UI, vóór de request).
-// Verwacht modulepad: src/web/features/files/upload-schema.ts met twee exports:
-//   uploadSchema: een zod-schema voor `{ file: File }`. Een leeg `file.type` of een type buiten FILE_LIMITS.allowedTypes geeft op
-//     pad ['file'] de tekst van FILE_TYPE_NOT_ALLOWED, een bestand boven FILE_LIMITS.maxBytes die van FILE_TOO_LARGE
-//     (teksten letterlijk uit de spec; in de app staan ze in src/web/copy/errors.ts).
-//   toStartRequest(file: File): { filename, contentType, sizeBytes }, de body van POST /api/files.
-// De module wordt dynamisch met een letterlijk pad geladen: zolang hij niet bestaat, vangt load() de importfout op en faalt de test op een assertie (typecheck meldt dan wel een ontbrekende module).
+// The form derivation from a `File` (spec bestandsopslag, "Formulier": files/AC-8 and files/AC-9 in the UI, before the
+// request).
+// Expected module path: src/web/features/files/upload-schema.ts with two exports:
+//   uploadSchema: a zod schema for `{ file: File }`. An empty `file.type` or a type outside FILE_LIMITS.allowedTypes
+//     gives the text of FILE_TYPE_NOT_ALLOWED on path ['file'], a file above FILE_LIMITS.maxBytes that of FILE_TOO_LARGE
+//     (texts verbatim from the spec; in the app they are in src/web/copy/errors.ts).
+//   toStartRequest(file: File): { filename, contentType, sizeBytes }, the body of POST /api/files.
+// The module is loaded dynamically with a literal path: as long as it does not exist, load() catches the import error
+// and the test fails on an assertion (typecheck does report a missing module).
 const NOT_ALLOWED = 'Dit bestandstype is niet toegestaan.';
 const TOO_LARGE = 'Dit bestand is te groot.';
 

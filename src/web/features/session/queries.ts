@@ -3,12 +3,12 @@ import { useNavigate } from '@tanstack/react-router';
 import { auth } from '#web/lib/auth.ts';
 import { meQuery } from '#web/lib/session.ts';
 
-// De ingelogde gebruiker (GET /api/me); de guard heeft hem al geladen.
+// The logged-in user (GET /api/me); the guard has already loaded it.
 export function useMe() {
   return useQuery(meQuery);
 }
 
-// Uitloggen (spec accounts/AC-10): sessie weg in de database, hele querycache leeg, naar /login.
+// Log out (spec accounts/AC-10): session gone in the database, whole query cache emptied, to /login.
 export function useLogout() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();

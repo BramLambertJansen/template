@@ -7,11 +7,11 @@ import { components } from '#web/ui/component-metadata.ts';
 import { DesignSystemPage } from './design-system-page.tsx';
 import { exampleTarget } from './example-targets.ts';
 
-// Spec designsystem-toolbox, AC-1 t/m AC-5: de catalogus als toolbox met tabbladen per soort (`vak`), een ingeklapte
-// componentenlijst en een gebruikszin per voorbeeldsectie. Opzet zoals design-system-page.test.tsx.
+// Spec designsystem-toolbox, AC-1 through AC-5: the catalogue as a toolbox with tabs per kind (`vak`), a collapsed
+// component list and a usage sentence per example section. Setup as in design-system-page.test.tsx.
 afterEach(cleanup);
 
-// jsdom kent geen scrollIntoView; showExample scrolt na de focus naar de sectie.
+// jsdom has no scrollIntoView; showExample scrolls to the section after the focus.
 beforeAll(() => {
   Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
 });
@@ -157,7 +157,7 @@ describe('designsystem-toolbox/AC-3: Toon opent het tabblad en focust het voorbe
     expect(router.state.location.href).toContain('q=');
     expect(router.history.length).toBe(historyBefore + 1);
 
-    // Terug in de browser herstelt het vorige tabblad (spec: Focus en toetsenbord).
+    // Going back in the browser restores the previous tab (spec: Focus en toetsenbord).
     router.history.back();
     await waitFor(() => {
       expect(selectedTab()).toBe('Basis');
@@ -202,7 +202,7 @@ describe('designsystem-toolbox/AC-4: de lijst volgt de zoekopdracht', () => {
   });
 });
 
-// Steekproef uit elk tabblad: sectietitel en gebruikszin letterlijk uit de tabel in de spec.
+// Sample from each tab: section title and usage sentence verbatim from the table in the spec.
 const USAGE: readonly (readonly [string, readonly (readonly [string, string])[]])[] = [
   ['basis', [['Tokens', 'De basis van het uiterlijk: alle andere onderdelen gebruiken deze waarden.']]],
   [
@@ -271,8 +271,8 @@ describe('designsystem-toolbox/AC-5: gebruikszin per sectie', () => {
   );
 });
 
-// designsystem-toolbox/AC-7: de dekking blijft zonder uitzonderingen; elk component uit de bronindex heeft een vindplaats
-// in een tabblad, en die sectie staat in de pagina (ook als haar tabblad dicht is). check:catalogus bewijst de bron.
+// designsystem-toolbox/AC-7: the coverage stays without exceptions; every component from the source index has a location
+// in a tab, and that section is in the page (even if its tab is closed). check:catalogus proves the source.
 test('designsystem-toolbox/AC-7: elk component uit de bronindex heeft een voorbeeld in een tabblad', async () => {
   setup('/');
   await screen.findByRole('tablist', { name: 'Onderdelen per soort' });

@@ -6,11 +6,13 @@ import { BackupCodesList } from './backup-codes-list.tsx';
 import { useGenerateBackupCodes } from './queries.ts';
 
 const empty = { huidig: '' };
-// Losse constante: Betterleaks (generic-password) leest `WRONG_PASSWORD: '…'` als een geheim (zoals in src/web/copy/errors.ts).
+// Standalone constant: Betterleaks (generic-password) reads `WRONG_PASSWORD: '…'` as a secret (as in
+// src/web/copy/errors.ts).
 const currentField = 'huidig';
 
-// Spec accountbeheer-uitbreiding, accounts/AC-18 en AC-21 (ADR 0113): nieuwe herstelcodes met het wachtwoord; de server eist
-// een mfa-sessie. De nieuwe codes staan alleen in de state van dit component en vervangen het formulier tot "Ik heb ze bewaard".
+// Spec accountbeheer-uitbreiding, accounts/AC-18 and AC-21 (ADR 0113): new recovery codes with the password; the server
+// requires an MFA session. The new codes live only in the state of this component and replace the form
+// until "Ik heb ze bewaard".
 export function BackupCodesSection() {
   const generate = useGenerateBackupCodes();
   const [codes, setCodes] = useState<readonly string[] | null>(null);
@@ -19,7 +21,7 @@ export function BackupCodesSection() {
     const created = await generate.mutateAsync(huidig);
     form.reset(empty);
     setCodes(created);
-    // De codes staan nu alleen in deze state: weg uit de MutationCache van React Query.
+    // The codes now live only in this state: gone from the React Query MutationCache.
     generate.reset();
   };
   const texts = copy.account.backupCodes;
