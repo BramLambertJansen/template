@@ -113,7 +113,8 @@ export function isTemplateRepo(gatesJson, repository) {
 }
 
 /**
- * Verdict on one zone in one commit with at least one parent: undefined when allowed, otherwise the reason (with the zone in it).
+ * Verdict on one zone in one commit with at least one parent: undefined when allowed, otherwise the reason (with the
+ * zone in it).
  * @param {string} root
  * @param {{ base: string, template: string }} refs
  * @param {{ commit: string, ouders: string[], zone: Zone }} geval

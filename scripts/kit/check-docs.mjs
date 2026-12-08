@@ -20,7 +20,7 @@
 //     (key `docs:gates-app:<…>`); the mirrors and check 5 run on the merged object (`samengevoegd`).
 //  5. `schrijfrecht` of a role does not overlap with the derived gates (WS-02), except the exceptions in SCHRIJFRECHT_VRIJ.
 //  6. A ratchet against the merge-base with origin/main (ADR 0104, gebouwd-zonder-nummer/AC-18): an AC that was built
-//     there in an `goedgekeurde` spec (a test file names `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word, the
+//     there in a `goedgekeurde` spec (a test file names `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word, the
 //     derivation in rails/hooks/lib/ac-dekking.mjs) still is in the worktree (key `docs:ac:<spec>:<AC-n>`), unless the AC
 //     has the withdrawn form (`Vervallen door ADR <nummer>`, ADR accepted) or the spec disappears or becomes `vervallen`.
 //     Besides, no new status line `status: gebouwd` (`docs:<spec>:status-gebouwd`, AC-19) and no new marker
@@ -314,7 +314,7 @@ function merktekenViolations({ file, text, oud }) {
 }
 
 /**
- * AC-18: an AC that was built on the merge-base in an `goedgekeurde` spec still is in the worktree, or has the withdrawn
+ * AC-18: an AC that was built on the merge-base in a `goedgekeurde` spec still is in the worktree, or has the withdrawn
  * form there. A spec that disappears or becomes `vervallen` lets go of its tests (OV-8). A renamed spec (`hernoemd`:
  * new path to old path) compares with its old name; the key carries the new name.
  * @param {{ basis: ReadonlyMap<string, Dekking>, nu: ReadonlyMap<string, Dekking>, hernoemd: Readonly<Record<string, string>> }} stand
@@ -628,7 +628,7 @@ function rIdViolations(files, read, prefixes) {
 
 // Rule 12: words that make a norm, as a whole word; Dutch and English, each with its conjugations (#402: a too narrow
 // regex stays silently green, so test/rails/check-docs-hoe-norm.test.ts pins every form). Left out on purpose: words
-// that also describe ("dient als", "vereist", "eist", "dwingt af"): How text may say what a check does.
+// that also describe ("dient als", "vereist", "eist", "dwingt af"): text under the "Hoe" heading may say what a check does.
 // A word group may run over one line break, not over a blank line.
 const WIT = '(?:[ \\t]+|[ \\t]*\\n[ \\t]*)';
 const NORMWOORD = new RegExp(

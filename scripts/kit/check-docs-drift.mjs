@@ -1,6 +1,7 @@
-// check:docs-drift (AGENTS.md "the doc goes along in the same PR", framework §8): when src/ changes against the fork point with
-// origin/main without docs/ or CHANGELOG.md changing along, a warning follows. Never a block (exit 0): not every change
-// touches behaviour, API or conventions; the reviewer judges that. An unreadable base is also only a warning.
+// check:docs-drift (AGENTS.md "the doc goes along in the same PR", framework §8): when src/ changes against the fork
+// point with origin/main without docs/ or CHANGELOG.md changing along, a warning follows. Never a block (exit 0): not
+// every change touches behaviour, API or conventions; the reviewer judges that. An unreadable base is also only a
+// warning.
 //
 // Only in the template (`onderhoud` in .claude/gates.json, spec template-release AC-10): when a path outside docs/ and
 // test/ that is no test file and not generated changes, without a changelog fragment in docs/template-changelog.d/, a
