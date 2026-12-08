@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// Nieuw werk begint altijd vanaf een verse main: een commando dat een lokale branch maakt, mag alleen in de vorm
-// `git fetch origin [main] && git switch -c <naam> origin/main` (of de checkout-, branch- en worktree-variant). Het
-// rolhek gebruikt geen netwerk; de `&&` zorgt dat een mislukte fetch geen branch maakt.
+// New work always starts from a fresh main: a command that creates a local branch is allowed only in the form
+// `git fetch origin [main] && git switch -c <naam> origin/main` (or the checkout, branch and worktree variant). The
+// role gate uses no network; the `&&` makes sure a failed fetch creates no branch.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const STARTVORM = 'git fetch origin main && git switch --no-track -c';
@@ -206,7 +206,7 @@ describe('verse main: sleutelwoorden vóór het commando', () => {
   });
 });
 
-// rolhek-vooraf/AC-6: de startvorm met --no-track gaat door, en de melding noemt alleen die vorm.
+// rolhek-vooraf/AC-6: the start form with --no-track passes, and the message names only that form.
 describe('rolhek-vooraf/AC-6: verse main: de vorm met --no-track', () => {
   test('toegestaan: switch --no-track -c na fetch origin main', () => {
     const command = 'git fetch origin main && git switch --no-track -c x origin/main';

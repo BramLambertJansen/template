@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { prStatus, sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// SessionStart toont de open PR van de branch met CI- en reviewstatus (ontwikkelgemak 1). `prStatus` vertaalt de uitvoer van
-// `gh pr view --json …` naar één regel; sessionStart vraagt gh alleen buiten main/HEAD en zwijgt als gh faalt (fail-open).
+// SessionStart shows the branch's open PR with CI and review status (developer convenience 1). `prStatus` turns the output
+// of `gh pr view --json …` into one line; sessionStart asks gh only outside main/HEAD and is silent when gh fails (fail-open).
 
 const GH_ARGS = ['pr', 'view', '--json', 'number,state,isDraft,reviewDecision,statusCheckRollup'];
 

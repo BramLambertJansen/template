@@ -5,11 +5,12 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// Het echte hook-script (rails/hooks/rolhek.mjs) met echte stdin-payloads: exitcode en uitvoer zoals Claude Code ze leest.
-// Exit 2 blokkeert; een interne fout is ook exit 2 (faalt dicht, framework §8).
+// The real hook script (rails/hooks/rolhek.mjs) with real stdin payloads: exit code and output as Claude Code reads
+// them.
+// Exit 2 blocks; an internal error is exit 2 too (fails closed, framework §8).
 const root = process.cwd();
-// De test hangt niet af van de echte origin: in de template-repo staat de onderhoudsmodus aan (ADR 0045 punt 8) en geeft een
-// voorReview-pad geen ask. Zo ziet het script de origin van een app, waar de modus uit staat.
+// The test does not depend on the real origin: in the template repo maintenance mode is on (ADR 0045 point 8) and a
+// voorReview path gives no ask. This way the script sees the origin of an app, where the mode is off.
 const APP_ORIGIN = {
   GIT_CONFIG_COUNT: '1',
   GIT_CONFIG_KEY_0: 'remote.origin.url',
@@ -33,8 +34,8 @@ const bash = (command: string) => JSON.stringify({ tool_name: 'Bash', tool_input
 test('verboden: exit 2 met de reden op stderr', () => {
   const result = run(bash('git push origin main'));
 
-  // cloud-netwerkvorm/AC-16 (R-TEST-02): `git push origin main` geeft alleen de main-reden; de netwerkvorm-melding viel weg
-  // (vervolg op de review van #890, N-5).
+  // cloud-netwerkvorm/AC-16 (R-TEST-02): `git push origin main` gives only the main reason; the network-form notice
+  // dropped off (follow-up to the review of #890, N-5).
   expect([result.status, result.stderr.trim()]).toStrictEqual([
     2,
     ['rolhek: push naar main is verboden; open een PR'].join('\n'),
@@ -96,8 +97,8 @@ test('gewoon commando: door, zonder uitvoer', () => {
   expect(run(bash('ls'))).toStrictEqual({ status: 0, stdout: '', stderr: '' });
 });
 
-// ADR 0047 (gevolgen): paden tellen vanaf de git-root van de sessie (een worktree), niet vanaf CLAUDE_PROJECT_DIR. Vanaf
-// CLAUDE_PROJECT_DIR lag src/core/ van de worktree buiten de repo (of onder .claude/**) en klopte het oordeel niet.
+// ADR 0047 (consequences): paths count from the git root of the session (a worktree), not from CLAUDE_PROJECT_DIR. From
+// CLAUDE_PROJECT_DIR, src/core/ of the worktree lay outside the repo (or under .claude/**) and the verdict was wrong.
 test('in een andere worktree: scripts/ van die worktree is een gate in voorReview (ask)', () => {
   const worktree = mkdtempSync(path.join(tmpdir(), 'rolhek-worktree-'));
   spawnSync('git', ['init', '-q'], { cwd: worktree });
@@ -126,7 +127,7 @@ test('.claude/settings.json registreert het rolhek voor Edit, Write en Bash', ()
   expect(settings).toContain('.claude/hooks/rolhek.mjs');
 });
 
-// WS-06: MCP-tools onder het rolhek. Een subagent mag er niet bij (exit 2); de hoofdsessie vraagt de eigenaar (ask).
+// WS-06: MCP tools under the role gate. A subagent may not use them (exit 2); the main session asks the owner (ask).
 const mcpCall = (tool: string, extra: Record<string, unknown> = {}) =>
   JSON.stringify({ tool_name: tool, tool_input: {}, cwd: root, ...extra });
 
@@ -160,7 +161,7 @@ test('.claude/gates.json: mcpLezen is een lijst van toolnamen (standaard leeg)',
   expect(gates).toMatchObject({ mcpLezen: [] });
 });
 
-// Fail-closed: zonder leesbare gates.json mag een MCP-tool nooit door.
+// Fail-closed: without a readable gates.json an MCP tool may never pass.
 function inTempRepo(gatesText: string | null): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'rolhek-mcp-'));
   spawnSync('git', ['init', '-q'], { cwd: dir });

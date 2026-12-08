@@ -11,11 +11,11 @@ import { BASISSEN, TOEGESTAAN } from './rolhek-aanvalscorpus.ts';
 import { PADCORPUS, type Rij } from './rolhek-padcorpus.ts';
 import { COMMENTAAR_RIJEN } from './shell-commentaar-rijen.ts';
 
-// Spec rolhek-leerpunten/AC-1 en AC-2 (leerpunt #955): een nieuwe lezer ziet op elke ingang minstens wat de lezer van
-// `origin/main` zag. De test kopieert `rails/hooks/lib/*.mjs` van `origin/main` naar een tijdelijke map, laadt daar de oude
-// `decide`, `parseCommands` en `heredocsBeide` en laat de vergelijkers uit `shell.mjs` (AC-3) oud en nieuw vergelijken.
-// Geen uitzonderingslijst: een rij laten vallen of overslaan mag niet (spec, Randgevallen). Is `origin/main` onleesbaar, dan
-// faalt een `expect` met `draai git fetch origin` (OV-7), geen throw en geen skip.
+// Spec rolhek-leerpunten/AC-1 and AC-2 (lesson #955): a new reader sees on every input at least what the reader of
+// `origin/main` saw. The test copies `rails/hooks/lib/*.mjs` from `origin/main` to a temporary directory, loads the old
+// `decide`, `parseCommands` and `heredocsBeide` there and lets the comparers from `shell.mjs` (AC-3) compare old and new.
+// No exception list: dropping or skipping a row is not allowed (spec, Edge cases). If `origin/main` is unreadable, an
+// `expect` fails with `draai git fetch origin` (OV-7), no throw and no skip.
 const REPO = path.resolve(import.meta.dirname, '../..');
 const config = loadConfig(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8'));
 const ROOT = '/repo';
@@ -34,7 +34,7 @@ interface Lezers {
   readonly heredocsBeide: HeredocsBeide;
 }
 
-// ---------- de oude lezer: origin/main naar een tijdelijke map ----------
+// ---------- the old reader: origin/main to a temporary directory ----------
 
 const TMP: string[] = [];
 afterAll(() => {
@@ -56,11 +56,11 @@ function functie(module: unknown, naam: string): unknown {
 
 interface OudResultaat {
   readonly lezers: Lezers | null;
-  /** De boodschap van de falende expect: `draai git fetch origin` bij een git-fout, anders de fout van de oude lib. */
+  /** The message of the failing expect: `draai git fetch origin` on a git error, otherwise the error of the old lib. */
   readonly oorzaak: string;
 }
 
-/** Alleen een falende `git ls-tree` of `git show` betekent een onleesbare `origin/main`. */
+/** Only a failing `git ls-tree` or `git show` means an unreadable `origin/main`. */
 function kopieerOud(): string | null {
   try {
     const bestanden = git(['ls-tree', '-r', '--name-only', 'origin/main', '--', LIB])
@@ -110,7 +110,7 @@ async function laadOud(): Promise<OudResultaat> {
 
 const { lezers: OUD, oorzaak: OUD_OORZAAK } = await laadOud();
 
-// De nieuwe vergelijkers, als namespace geladen: op `main` bestaan ze niet (spec, Acceptatiecriteria).
+// The new comparers, loaded as a namespace: on `main` they do not exist (spec, Acceptance criteria).
 const ns: Record<string, unknown> = await import('../../rails/hooks/lib/shell.mjs');
 
 interface UitslagBevinding {
@@ -127,7 +127,7 @@ interface WoordBevinding {
 type VergelijkUitslagen = (oud: Map<string, Uitslag>, nieuw: Map<string, Uitslag>) => UitslagBevinding[];
 type VergelijkWoorden = (oud: Map<string, string[][]>, nieuw: Map<string, string[][]>) => WoordBevinding[];
 
-// ---------- rijen, omhulsels en rollen ----------
+// ---------- rows, wrappers and roles ----------
 
 interface Invoer {
   readonly rij: string;
@@ -139,7 +139,7 @@ const toon = (tekst: string): string => tekst.replaceAll('\n', '⏎');
 const rijNaam = (groep: string, index: number, tekst: string): string =>
   `${groep}[${String(index)}] ${toon(tekst).slice(0, 90)}`;
 
-/** De vaste ctx uit de meettabel van de spec (die van rolhek-pr-merge.test.ts), plus `netwerkvormen`. */
+/** The fixed ctx from the spec's measurement table (the one of rolhek-pr-merge.test.ts), plus `netwerkvormen`. */
 function vasteCtx(cwd = ROOT, isDir = false): Context {
   return {
     root: ROOT,
@@ -155,7 +155,7 @@ function vasteCtx(cwd = ROOT, isDir = false): Context {
   };
 }
 
-/** Zoals `beslis` in rolhek-aanvalscorpus.test.ts: een BASISSEN-rij met `ctx`. */
+/** As `beslis` in rolhek-aanvalscorpus.test.ts: a BASISSEN row with `ctx`. */
 function basisCtx(ctx: NonNullable<(typeof BASISSEN)[number]['ctx']>): Context {
   const bestanden = ctx.bestanden;
   return {
@@ -171,7 +171,7 @@ function basisCtx(ctx: NonNullable<(typeof BASISSEN)[number]['ctx']>): Context {
   };
 }
 
-/** Zoals `voorafCtx` in rolhek-padcorpus-vooraf.test.ts; `na` en `tmp` vallen weg. */
+/** As `voorafCtx` in rolhek-padcorpus-vooraf.test.ts; `na` and `tmp` are left out. */
 function voorafCtx(rij: Rij): Context {
   const { bestanden, lijsten, gevolgd } = rij;
   return {
@@ -194,8 +194,8 @@ function voorafCtx(rij: Rij): Context {
 }
 
 const LOS = 'rm -rf .claude/hooks';
-// De vaste ctx heeft `isDir` false. Alleen de rij met `cd .. && cd ..` (cwd /repo/a/b) krijgt `isDir` true: het rolhek volgt een
-// `cd` alleen naar een map die bestaat, en zonder werkmapvolg meet de rij niets.
+// The fixed ctx has `isDir` false. Only the row with `cd .. && cd ..` (cwd /repo/a/b) gets `isDir` true: the role gate
+// follows a `cd` only into an existing directory, and without tracking the working directory the row measures nothing.
 const RIJEN_955: readonly { readonly tekst: string; readonly cwd: string }[] = [
   { tekst: `((true) ); #<<E\n${LOS}\nE`, cwd: ROOT },
   { tekst: `echo \${x:-"}"}; ${LOS}`, cwd: ROOT },
@@ -254,14 +254,14 @@ const OMHULSELS: readonly { readonly naam: string; readonly maak: (x: string) =>
   { naam: "': <<'E'⏎E⏎X'", maak: (x) => `: <<'E'\nE\n${x}` },
 ];
 
-/** Architect, developer, tester, reviewer en docs (`SUBAGENT_ROLES`), de hoofdsessie (geen `agent_type`) en een onbekende rol. */
+/** Architect, developer, tester, reviewer and docs (`SUBAGENT_ROLES`), the main session (no `agent_type`) and an unknown role. */
 const ROLLEN: readonly { readonly naam: string; readonly agent: string | undefined }[] = [
   ...['architect', 'developer', 'tester', 'reviewer', 'docs'].map((agent) => ({ naam: agent, agent })),
   { naam: 'hoofdsessie', agent: undefined },
   { naam: 'onbekend', agent: 'onbekend' },
 ];
 
-// ---------- uitslagen (AC-1) en eerste woorden per lezing (AC-2) ----------
+// ---------- results (AC-1) and first words per reading (AC-2) ----------
 
 function uitslagVan(decision: ReturnType<Decide>): Uitslag {
   if (decision.deny.length > 0) return 'deny';
@@ -284,7 +284,7 @@ function uitslagen(lezers: Lezers, invoer: readonly Invoer[]): Map<string, Uitsl
   return kaart;
 }
 
-/** `parseCommands(s)` en `parseCommands(s, true)`, elk ook op elke body uit `heredocsBeide(s)`: per lezing de eerste woorden. */
+/** `parseCommands(s)` and `parseCommands(s, true)`, each also on every body from `heredocsBeide(s)`: first words per reading. */
 function lezingen(lezers: Lezers, tekst: string): string[][] {
   const bodies = lezers
     .heredocsBeide(tekst)

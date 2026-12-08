@@ -5,16 +5,16 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 import { lastLines } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Vervolg op leerpunt #720 (zie werkstraat-startfout.test.ts): "kon niet starten" hoort alleen bij een proces dat niet
-// startte (ENOENT, EACCES). Een timeout (ETIMEDOUT) of een overschreden maxBuffer (ENOBUFS) betekent dat het proces wel
-// liep: dan meldt `run` "afgebroken na <ms> ms: <commando>" respectievelijk "uitvoer te groot: <commando>", mét de
-// gedeeltelijke uitvoer die er was. De code blijft in alle drie de gevallen 1 (rood).
+// Follow-up to lesson #720 (see werkstraat-startfout.test.ts): "kon niet starten" belongs only to a process that did not
+// start (ENOENT, EACCES). A timeout (ETIMEDOUT) or an exceeded maxBuffer (ENOBUFS) means that the process did run:
+// then `run` reports "afgebroken na <ms> ms: <commando>" or "uitvoer te groot: <commando>" respectively, with the
+// partial output there was. The code stays 1 (red) in all three cases.
 //
-// Contract voor de developer: de `run` uit makeDeps (rails/hooks/werkstraat.mjs) verhuist naar
-// rails/hooks/lib/run.mjs als `createRun(root)`, dat `(command, args, options)` teruggeeft (hooguit drie parameters,
-// R-CODE-02), met options `{ timeout?, env? }` en als resultaat `{ code, output }`; werkstraat.mjs gebruikt hem (het entry-script is niet importeerbaar: het leest stdin en
-// roept process.exit aan). Via het entry-script is een timeout niet te zien: de uitvoer van de 5000 ms-aanroepen
-// (git fetch, gh, claude --version) komt nooit in een hookmelding.
+// Contract for the developer: the `run` from makeDeps (rails/hooks/werkstraat.mjs) moves to
+// rails/hooks/lib/run.mjs as `createRun(root)`, which returns `(command, args, options)` (at most three parameters,
+// R-CODE-02), with options `{ timeout?, env? }` and as result `{ code, output }`; werkstraat.mjs uses it (the entry script cannot be imported: it reads stdin and
+// calls process.exit). Via the entry script a timeout cannot be seen: the output of the 5000 ms calls
+// (git fetch, gh, claude --version) never reaches a hook message.
 const RUN_MODULE = path.join(process.cwd(), 'rails/hooks/lib/run.mjs');
 
 interface RunResult {
@@ -33,7 +33,7 @@ function isRunResult(value: unknown): value is RunResult {
   );
 }
 
-/** Laadt `createRun` en maakt de `run` voor `root`; ontbreekt hij, dan faalt de test op een assertie met de reden. */
+/** Loads `createRun` and makes the `run` for `root`; if it is missing, the test fails on an assertion with the reason. */
 async function laadRunCommand(): Promise<(command: string, args: readonly string[], timeout?: number) => RunResult> {
   expect(existsSync(RUN_MODULE), 'rails/hooks/lib/run.mjs bestaat nog niet (export createRun)').toBe(true);
   const module: unknown = await import(pathToFileURL(RUN_MODULE).href);
@@ -90,7 +90,7 @@ describe('werkstraat run: een proces dat wel startte maar is afgebroken', () => 
 
   test('maxBuffer (ENOBUFS): meldt "uitvoer te groot: <commando>" en houdt de uitvoer tot de grens', async () => {
     const run = await laadRunCommand();
-    // Meer dan de 32 MiB maxBuffer van run; de kop staat voorin en overleeft dus in de gedeeltelijke uitvoer.
+    // More than the 32 MiB maxBuffer of run; the head is at the front and so survives in the partial output.
     const script = 'process.stdout.write("begin-uitvoer\\n"); process.stdout.write("x".repeat(40 * 1024 * 1024));';
 
     const result = run(process.execPath, ['-e', script]);
@@ -102,8 +102,8 @@ describe('werkstraat run: een proces dat wel startte maar is afgebroken', () => 
     expect(result.output).not.toContain('afgebroken na');
   });
 
-  // De hook kort de uitvoer van een rode check in tot de laatste regels (lastLines in lib/werkstraat.mjs). De foutregel
-  // staat daarom achteraan: vooraan zou hij bij veel uitvoer uit de melding vallen (reviewpunt op #798).
+  // The hook cuts the output of a red check down to the last lines (lastLines in lib/werkstraat.mjs). So the error line
+  // is at the end: at the front it would drop out of the message with a lot of output (review point on #798).
   test.each([
     {
       naam: 'een timeout',

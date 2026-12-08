@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Spec ci-bewijs (AC-1 t/m AC-3): een reviewer die een rapport afsluit op een diff in db/, test/security/ of e2e/ heeft
-// runnerbewijs of een voorbehoud nodig (leerpunt #683). De commando's zijn nagebootst en vastgelegd, zoals in werkstraat.test.ts.
+// Spec ci-bewijs (AC-1 to AC-3): a reviewer who closes a report on a diff in db/, test/security/ or e2e/ needs runner
+// evidence or a caveat (lesson #683). The commands are simulated and recorded, as in werkstraat.test.ts.
 const HEAD = 'abcdef1234567890abcdef1234567890abcdef12';
 
 function fakeDeps(changed: readonly string[], head: string | null = HEAD) {

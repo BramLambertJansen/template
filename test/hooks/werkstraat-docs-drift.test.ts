@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { driftWaarschuwing } from '../../scripts/kit/check-docs-drift.mjs';
 import { docsDrift, postEdit, stop } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Ontwikkelgemakken 3 en 4: de Stop-hook herinnert één keer aan docs-drift (zelfde regel als check:docs-drift), en een
-// bewerkte migratie krijgt de hint voor `pnpm db:generate` als context, zonder zelf iets te draaien.
+// Developer conveniences 3 and 4: the Stop hook reminds of docs drift once (same rule as check:docs-drift), and an
+// edited migration gets the hint for `pnpm db:generate` as context, without running anything itself.
 const ROOT = '/repo';
 
 function fakeDeps(options: { failing?: readonly string[]; changed?: readonly string[] } = {}) {

@@ -4,8 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// WS-04 punt 5: een migratie is "gecommit" als hij op de tip van origin/main of het anker staat (#927; check:migrations
-// gebruikt de merge-base), niet zodra hij in HEAD staat. GEWIJZIGD (#927, R-TEST-02): alleen deze tekst en de titels. Echte tijdelijke repo's met een bare remote, door het echte hook-script beoordeeld.
+// WS-04 point 5: a migration is "committed" when it is on the tip of origin/main or the anchor (#927; check:migrations
+// uses the merge-base), not as soon as it is in HEAD. CHANGED (#927, R-TEST-02): only this text and the titles.
+// Real temporary repos with a bare remote, judged by the real hook script.
 const hook = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
 const gates = path.join(process.cwd(), '.claude/gates.json');
 const MIGRATION = 'db/migrations/20261012000000_x.sql';
@@ -32,7 +33,7 @@ function commitMigration(dir: string) {
   git(dir, 'commit', '-q', '-m', 'migration');
 }
 
-/** Repo met een eerste commit op main; met `remote` staat die ook op origin/main (bare remote). */
+/** Repo with a first commit on main; with `remote` it is on origin/main too (bare remote). */
 function makeRepo(remote: boolean): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'rolhek-mig-'));
   dirs.push(dir);
@@ -78,7 +79,7 @@ describe('rolhek: gecommitte migratie = staat op de tip van origin/main', () => 
     expect([result.status, result.output]).toStrictEqual([0, '']);
   });
 
-  // Regressie: slaagt ook op de oude code.
+  // Regression: passes on the old code too.
   test('regressie: migratie die op origin/main staat: deny', () => {
     const dir = makeRepo(true);
     commitMigration(dir);

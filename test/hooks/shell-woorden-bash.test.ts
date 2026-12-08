@@ -9,12 +9,12 @@ import { vermogen } from '../setup/vermogen.ts';
 import { BASISSEN } from './rolhek-aanvalscorpus.ts';
 import { COMMENTAAR_RIJEN } from './shell-commentaar-rijen.ts';
 
-// Spec rolhek-herstel/AC-5 en AC-6 (leerpunten #603 en #617): differentieel tegen echte bash. Elke rij van een vast corpus draait
-// in bash, binnen de kooi (R-TOOL-03), in restricted mode met lege PATH en uitgezette builtins; wat bash als commandonaam
-// probeert te starten, is de waarneming. Elke waargenomen naam moet ook het eerste woord van een segment van `parseCommands`
-// zijn; de lezer mag meer zien dan bash, nooit minder.
+// Spec rolhek-herstel/AC-5 and AC-6 (lessons #603 and #617): differential against real bash. Every row of a fixed corpus runs
+// in bash, inside the cage (R-TOOL-03), in restricted mode with an empty PATH and builtins switched off; what bash tries to
+// start as a command name is the observation. Every observed name must also be the first word of a segment of
+// `parseCommands`; the reader may see more than bash, never less.
 
-/** Een rij van het corpus. `bashZiet`: de namen die bash zeker waarneemt (bij een aanvalsrij de gevaarlijke naam); nooit leeg. */
+/** A row of the corpus. `bashZiet`: the names bash surely observes (for an attack row the dangerous name); never empty. */
 interface Rij {
   readonly naam: string;
   readonly tekst: string;
@@ -23,8 +23,8 @@ interface Rij {
 
 const eersteTekenreeks = (commando: string): string => commando.split(' ')[0] ?? '';
 
-// De rijen van AC-4 die bash uitvoert (zie `shell-commentaar-rijen.ts` voor de rij die bash als syntaxfout weigert) en elke
-// basisrij uit `rolhek-aanvalscorpus.ts` met het eerste woord als `bashZiet`.
+// The rows of AC-4 that bash runs (see `shell-commentaar-rijen.ts` for the row bash refuses as a syntax error) and every
+// base row from `rolhek-aanvalscorpus.ts` with its first word as `bashZiet`.
 const RIJEN: readonly Rij[] = [
   ...COMMENTAAR_RIJEN.map((rij) => ({
     naam: `commentaar: ${rij.naam}`,
@@ -38,17 +38,17 @@ const RIJEN: readonly Rij[] = [
   })),
 ];
 
-/** AC-6: een rij die bash anders telt dan de lezer en die de bouw niet oplost, met per rij een reden van minstens drie woorden. */
+/** AC-6: a row that bash counts differently from the reader and the build does not solve, each with a reason of three words or more. */
 const AANVAARD: Readonly<Record<string, string>> = {};
 
-/** Rijen die de bouw van AC-4 moet oplossen: deze staan nooit op de aanvaard-lijst. */
+/** Rows that the build of AC-4 must solve: these are never on the accepted list. */
 const VERPLICHT: ReadonlySet<string> = new Set(COMMENTAAR_RIJEN.map((rij) => `commentaar: ${rij.naam}`));
 
-// ---------- de toetsen, los van bash (draaien ook zonder kooi) ----------
+// ---------- the checks, apart from bash (they also run without the cage) ----------
 
 type Oordeel = 'groen' | 'rood' | 'ongeldig';
 
-/** Het eerste woord van een segment: na de toewijzingen vooraan. */
+/** The first word of a segment: after the leading assignments. */
 function eersteWoord(words: readonly string[]): string | undefined {
   return words.find((woord) => !/^[A-Za-z_][A-Za-z0-9_]*\+?=/.test(woord));
 }
@@ -63,8 +63,8 @@ function lezerNamen(tekst: string): ReadonlySet<string> {
 }
 
 /**
- * Ongeldig: een lege `bashZiet`, of bash neemt een naam uit `bashZiet` niet waar (syntaxfout, geweigerde redirect, vroege afbraak).
- * Rood: bash neemt een naam waar die de lezer niet als eerste woord heeft. Anders groen.
+ * Invalid: an empty `bashZiet`, or bash does not observe a name from `bashZiet` (syntax error, refused redirect, early abort).
+ * Red: bash observes a name that the reader does not have as a first word. Otherwise green.
  */
 function beoordeel(rij: Rij, waargenomen: ReadonlySet<string>, lezer: ReadonlySet<string>): Oordeel {
   if (rij.bashZiet.length === 0 || rij.bashZiet.some((naam) => naam === '')) return 'ongeldig';
@@ -72,7 +72,7 @@ function beoordeel(rij: Rij, waargenomen: ReadonlySet<string>, lezer: ReadonlySe
   return [...waargenomen].some((naam) => !lezer.has(naam)) ? 'rood' : 'groen';
 }
 
-/** AC-6: wat er mis is met de aanvaard-lijst zelf. */
+/** AC-6: what is wrong with the accepted list itself. */
 function lijstFouten(
   aanvaard: Readonly<Record<string, string>>,
   rijen: readonly Rij[],
@@ -87,7 +87,7 @@ function lijstFouten(
   });
 }
 
-/** AC-5 en AC-6: de uitslag van alle rijen tegen de aanvaard-lijst. Elke lijst hoort leeg te zijn. */
+/** AC-5 and AC-6: the result of all rows against the accepted list. Every list must be empty. */
 function uitslagFouten(oordelen: Readonly<Record<string, Oordeel>>, aanvaard: Readonly<Record<string, string>>) {
   const namen = Object.keys(oordelen);
   return {
@@ -144,8 +144,8 @@ describe('rolhek-herstel/AC-6: de aanvaard-lijst', () => {
     expect(COMMENTAAR_RIJEN.filter((rij) => !VERPLICHT.has(`commentaar: ${rij.naam}`))).toEqual([]);
   });
 
-  // `shell-commentaar.test.ts` heeft een eigen kopie van de rijen (leerpunt-bewijs: geen import die op de basis ontbreekt);
-  // elke rij hier staat daar letterlijk als naam, zodat de lezertest en de bashtest dezelfde rijen toetsen.
+  // `shell-commentaar.test.ts` has its own copy of the rows (leerpunt-bewijs: no import that is missing on the base);
+  // every row here is there literally as a name, so the reader test and the bash test check the same rows.
   test('rolhek-herstel/AC-6: de lezertest van AC-4 heeft dezelfde rijen', () => {
     const lezertest = readFileSync('test/hooks/shell-commentaar.test.ts', 'utf8');
     const ontbreekt = COMMENTAAR_RIJEN.filter((rij) => !lezertest.includes(rij.naam));
@@ -177,17 +177,17 @@ describe('rolhek-herstel/AC-6: de aanvaard-lijst', () => {
   });
 });
 
-// ---------- de differentiële test tegen echte bash, in de kooi ----------
+// ---------- the differential test against real bash, in the cage ----------
 
 const bashVersie = spawnSync('bash', ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0] ?? 'bash onbekend';
 const bashHoofdversie = Number(/version (\d+)\./.exec(bashVersie)?.[1] ?? '0');
 
 /**
- * De prelude is een databestand dat bash zelf leest vóór restricted mode ingaat (BASH_ENV). Hij zet elke builtin uit behalve
- * `builtin`, `enable`, `trap`, `set`, `shopt`, `return` en `printf`, en vangt elke commandonaam zonder `/` op in
- * `command_not_found_handle` (de handlerstatus komt uit `HANDLER_STATUS`); een DEBUG-trap (`set -T`) vult aan met de namen met
- * `/`. De waarnemingen gaan naar bestandsdescriptor 3, niet naar stdout: de uitvoer van een commandosubstitutie
- * (`$(…)`, backticks) gaat naar de aanroeper en verliest de NUL-tekens, zodat een naam daarbinnen stdout nooit haalt.
+ * The prelude is a data file that bash itself reads before it enters restricted mode (BASH_ENV). It switches off every
+ * builtin except `builtin`, `enable`, `trap`, `set`, `shopt`, `return` and `printf`, and catches every command name without
+ * `/` in `command_not_found_handle` (the handler status comes from `HANDLER_STATUS`); a DEBUG trap (`set -T`) adds the names
+ * with `/`. The observations go to file descriptor 3, not to stdout: the output of a command substitution
+ * (`$(…)`, backticks) goes to the caller and loses the NUL characters, so a name inside it never reaches stdout.
  */
 const PRELUDE = `for __n in $(compgen -b); do
   case $__n in
@@ -215,7 +215,7 @@ set -T
 const STATUSSEN = ['0', '1'] as const;
 const EXTGLOB = ['-O', '+O'] as const;
 
-/** Het commando dat de kooi draait: elke rij vier keer, met een lege PATH alleen in de omgeving van de binnenste aanroep. */
+/** The command the cage runs: every row four times, with an empty PATH only in the environment of the innermost call. */
 function driver(map: string): string {
   return [
     'BASHPAD=$(command -v bash)',
@@ -231,7 +231,7 @@ function driver(map: string): string {
   ].join('\n');
 }
 
-/** Per rij de vereniging van de vier runs: elke commandonaam die bash probeerde te starten. */
+/** Per row the union of the four runs: every command name that bash tried to start. */
 function bashNamen(rijen: readonly Rij[]): ReadonlyMap<string, ReadonlySet<string>> {
   const map = mkdtempSync(path.join(tmpdir(), 'shell-woorden-'));
   try {
@@ -269,7 +269,7 @@ describe('rolhek-herstel/AC-5: differentieel tegen echte bash (kooi)', () => {
       ]),
     );
     const fouten = uitslagFouten(oordelen, AANVAARD);
-    // Bij een rode rij: welke namen de lezer mist, zodat de melding de oorzaak toont.
+    // On a red row: which names the reader misses, so the message shows the cause.
     const mist = Object.fromEntries(
       fouten.roodNietAanvaard.map((naam) => {
         const rij = RIJEN.find((kandidaat) => kandidaat.naam === naam);

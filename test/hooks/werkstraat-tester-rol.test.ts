@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
 
-// Spec rolhek-weigerroute AC-5 t/m AC-7: de tester-stop blokkeert alleen op fouten in bestanden die hij mag schrijven.
+// Spec rolhek-weigerroute AC-5 to AC-7: the tester stop blocks only on errors in files that the tester may write.
 const ROOT = '/repo';
 const TESTPADEN = readTestpaden();
 
@@ -19,7 +19,7 @@ function readTestpaden(): string[] {
 interface Opties {
   readonly changed: readonly string[];
   readonly tsc?: { code: number; output: string };
-  /** Per eslint-aanroep: rood als een van deze bestanden in de aanroep staat. */
+  /** Per eslint call: red when one of these files is in the call. */
   readonly eslintRood?: readonly string[];
   readonly testpaden?: readonly string[] | undefined;
 }

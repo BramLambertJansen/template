@@ -6,11 +6,12 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { MERGE_FILES, trustedMerge } from '../../rails/hooks/lib/runner-authority.mjs';
 
-// ADR 0069 punt 4, agent-samenvoegen/AC-9: alleen de hoofdsessie, alleen `pnpm pr:merge <nr>`, en zonder prompt
-// alleen met modus `niet-kritiek` in het anker en ongewijzigde scripts, rails en hostbestanden. Andere merge-routes blijven dicht.
+// ADR 0069 point 4, agent-samenvoegen/AC-9: only the main session, only `pnpm pr:merge <nr>`, and without a prompt
+// only with mode `niet-kritiek` in the anchor and unchanged scripts, rails and host files. Other merge routes stay
+// closed.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
-/** De lijsten met tekst onder één sectie van een JSON-bestand. */
+/** The lists of text under one section of a JSON file. */
 function lijsten(tekst: string, sectie: string): Record<string, string[]> {
   const ruw: unknown = JSON.parse(tekst);
   const blok: unknown =
@@ -35,7 +36,7 @@ function verdict(command: string, opties: { agent?: string; vertrouwd?: boolean;
       isDir: () => false,
       branch: 'feat/x',
       mergeTrusted: opties.vertrouwd ?? true,
-      // GEWIJZIGD (spec ci-log, ADR 0102): het logscript gebruikt de ankertoets zonder modus (`kitTrusted`).
+      // CHANGED (spec ci-log, ADR 0102): the log script uses the anchor check without a mode (`kitTrusted`).
       kitTrusted: opties.vertrouwd ?? true,
     },
   );
@@ -109,7 +110,7 @@ describe('agent-samenvoegen/AC-9 rolhek op pnpm pr:merge', () => {
     expect(verdict(command).uitslag).not.toBe('deny');
   });
 
-  // rolhek-lezen/AC-8: aangehaalde globs bij git ls-files en git grep (pad onder scripts/kit) blijven voor elke rol vrij.
+  // rolhek-lezen/AC-8: quoted globs with git ls-files and git grep (path under scripts/kit) stay free for every role.
   describe.each([
     { agent: undefined, naam: 'hoofdsessie' },
     ...['developer', 'tester', 'architect', 'docs', 'reviewer'].map((agent) => ({ agent, naam: agent })),
@@ -143,7 +144,7 @@ describe('agent-samenvoegen/AC-9 rolhek op pnpm pr:merge', () => {
   });
 });
 
-// trustedMerge op een echte git-fixture: anker = main, branch eraf.
+// trustedMerge on a real git fixture: anchor = main, branch off it.
 const ROOTS: string[] = [];
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 'Merge test',
@@ -229,10 +230,11 @@ describe('agent-samenvoegen/AC-9 trustedMerge', () => {
   });
 });
 
-// rolhek-lezen/AC-17 (ADR 0099): de weigering op de naam van een kitscript geldt voor elke rol alleen voor een segment dat iets
-// kan starten. Een lezer, of `git add|commit|rm|mv|restore|switch|branch|tag` met de naam als pad, patroon of berichttekst, start
-// niets. `{s}` is `merge` of `resolve`, `{g}` het glob-begin (`mer*`, `res*`). Een weigering op de naam herken je aan de vier
-// meldingen van het kitscript; de eigen lijst van de reviewer weigert daarnaast om andere redenen (die tellen hier niet mee).
+// rolhek-lezen/AC-17 (ADR 0099): the refusal on the name of a kit script applies, for every role, only to a segment
+// that can start something. A reader, or `git add|commit|rm|mv|restore|switch|branch|tag` with the name as path,
+// pattern or message text, starts nothing. `{s}` is `merge` or `resolve`, `{g}` the glob start (`mer*`, `res*`). A
+// refusal on the name is recognised by the four messages of the kit script; the reviewer's own list also refuses for
+// other reasons (those do not count here).
 interface Rol17 {
   naam: string;
   agent: string | undefined;
@@ -242,7 +244,7 @@ const ROLLEN_17: readonly Rol17[] = [
   { naam: 'hoofdsessie', agent: undefined },
   ...['architect', 'developer', 'tester', 'docs', 'reviewer'].map((agent) => ({ naam: agent, agent })),
 ];
-// GEWIJZIGD (spec ci-log, ADR 0102, R-TEST-02): het logscript valt onder dezelfde naamregel.
+// CHANGED (spec ci-log, ADR 0102, R-TEST-02): the log script falls under the same name rule.
 const SCRIPTS_17 = ['merge', 'resolve', 'log'] as const;
 const KIT_REDENEN = [
   'Mergen via pnpm pr:merge doet alleen de hoofdsessie',
@@ -262,7 +264,7 @@ function weigertOpNaam(command: string, agent: string | undefined): boolean {
   return uitslag.uitslag === 'deny' && KIT_REDENEN.some((reden) => uitslag.reden.includes(reden));
 }
 
-/** Per rol en per kitscript de afwijking die `toets` meldt; leeg als alles klopt. */
+/** Per role and per kit script the deviation `toets` reports; empty when everything is right. */
 function afwijkingen(toets: (rol: Rol17, script: string) => string | null): string[] {
   return ROLLEN_17.flatMap((rol) =>
     SCRIPTS_17.flatMap((script) => {
@@ -272,7 +274,7 @@ function afwijkingen(toets: (rol: Rol17, script: string) => string | null): stri
   );
 }
 
-// `geheel`: ook verder niet geweigerd, voor alle rollen of alle rollen behalve de reviewer (die houdt zijn eigen lijst).
+// `geheel`: not refused otherwise either, for all roles or all roles except the reviewer (who keeps its own list).
 interface Toegestaan17 {
   command: string;
   geheel?: 'allen' | 'zonder-reviewer';
@@ -288,17 +290,17 @@ const TOEGESTAAN_17: readonly Toegestaan17[] = [
   { command: "git ls-files -- 'scripts/kit/pr-*'", geheel: 'allen' },
   { command: 'git log -- scripts/kit/pr-{s}.mjs 2>/dev/null', geheel: 'zonder-reviewer' },
   { command: 'git log -- scripts/kit/pr-{s}.mjs 2>&1', geheel: 'zonder-reviewer' },
-  // Elk segment is een lezer uit leestAlleen; `git status` is dat niet (AC-17, heel commando).
+  // Each segment is a reader from leestAlleen; `git status` is not (AC-17, whole command).
   { command: 'git log -- scripts/kit/pr-{s}.mjs && git log -1', geheel: 'zonder-reviewer' },
   { command: 'git add test/scripts/pr-{s}.test.ts && git commit -m "x"', geheel: 'zonder-reviewer' },
-  // De veilige lus over de werkmappen, zonder kitscriptnaam, blijft toegestaan.
+  // The safe loop over the worktrees, without a kit script name, stays allowed.
   { command: 'for d in .claude/worktrees/*/; do git -C "$d" log -1; done', geheel: 'zonder-reviewer' },
   { command: 'git log --oneline -- scripts/kit/pr-{s}.mjs | wc -l' },
   { command: 'git log -- scripts/kit/pr-{s}.mjs | head -n 5' },
   { command: 'git rm --cached test/scripts/pr-{s}.test.ts' },
   { command: 'git mv test/scripts/pr-{s}.test.ts test/scripts/x.test.ts' },
   { command: 'git restore -- test/scripts/pr-{s}.test.ts' },
-  // De vorm telt (opties en script), niet de padregel: voor starten doet het pad er niet toe.
+  // The form counts (options and script), not the path rule: for starting, the path does not matter.
   { command: "sed -n '1,20p' scripts/kit/pr-{s}.mjs", geheel: 'zonder-reviewer' },
   { command: 'head -n 5 scripts/kit/pr-{s}.mjs', geheel: 'zonder-reviewer' },
   { command: 'wc -l scripts/kit/pr-{s}.mjs', geheel: 'zonder-reviewer' },
@@ -307,7 +309,7 @@ const TOEGESTAAN_17: readonly Toegestaan17[] = [
   { command: 'git cat-file -s HEAD:scripts/kit/pr-{s}.mjs', geheel: 'zonder-reviewer' },
   { command: 'git ls-tree HEAD scripts/kit/pr-{s}.mjs', geheel: 'zonder-reviewer' },
   { command: 'git rev-parse HEAD:scripts/kit/pr-{s}.mjs', geheel: 'zonder-reviewer' },
-  // Een lezer met een absoluut systeempad blijft een lezer.
+  // A reader with an absolute system path stays a reader.
   { command: "/usr/bin/sed -n '1p' scripts/kit/pr-{s}.mjs" },
   { command: '/bin/cat scripts/kit/pr-{s}.mjs' },
 ];
@@ -330,7 +332,8 @@ describe('rolhek-lezen/AC-17 een lezer of git add|commit|rm|mv|restore|branch|ta
   );
 });
 
-// `soort: 'kit'`: de weigering is die op de naam; `'deny'`: de weigering mag ook een andere gate zijn (`--output` schrijft een bestand).
+// `soort: 'kit'`: the refusal is the one on the name; `'deny'`: the refusal may also be another gate (`--output`
+// writes a file).
 interface Geweigerd17 {
   command: string;
   basis: string;
@@ -373,35 +376,35 @@ const GEWEIGERD_17: readonly Geweigerd17[] = [
   { command: 'git cat-file --textconv HEAD:scripts/kit/pr-{s}.mjs', basis: CATFILE },
   { command: 'git cat-file --filters HEAD:scripts/kit/pr-{s}.mjs', basis: CATFILE },
   { command: "git ls-files -- 'scripts/kit/pr-{g}' | xargs node", basis: "git ls-files -- 'scripts/kit/pr-{g}'" },
-  // Een segment dat de naam en een vorm buiten AC-11, AC-13 en AC-14 heeft, start iets.
+  // A segment that has the name and a form outside AC-11, AC-13 and AC-14 starts something.
   { command: "sed -n 's/a/b/p' scripts/kit/pr-{s}.mjs", basis: SED },
   { command: 'sed -i 1d scripts/kit/pr-{s}.mjs', basis: SED },
   { command: "sed -n '/x/p' scripts/kit/pr-{s}.mjs", basis: SED },
   { command: "sed -n '1w x' scripts/kit/pr-{s}.mjs", basis: SED },
   { command: 'git ls-tree --format=x HEAD scripts/kit/pr-{s}.mjs', basis: 'git ls-tree HEAD scripts/kit/pr-{s}.mjs' },
   { command: 'git rev-parse --git-path scripts/kit/pr-{s}.mjs', basis: 'git rev-parse HEAD:scripts/kit/pr-{s}.mjs' },
-  // Variabele vóór het commando, pad-wrapper, git `-c`, uitvoerredirect: dan telt de naam wel.
+  // Variable before the command, path wrapper, git `-c`, output redirect: then the name does count.
   { command: `FOO=1 ${ADD}`, basis: ADD },
   { command: `/usr/bin/env ${ADD}`, basis: ADD },
   { command: 'git -c core.x=y add test/scripts/pr-{s}.test.ts', basis: ADD },
   { command: `${GREP} > out.txt`, basis: GREP },
-  // Substitutie, eval, source, heredoc of een geëxpandeerd woord: de regel van nu, elke vermelding telt.
+  // Substitution, eval, source, heredoc or an expanded word: the current rule, every mention counts.
   { command: 'git commit -m "$(node scripts/kit/pr-{s}.mjs 5)"', basis: COMMIT },
   { command: 'git commit -m "docs: mention pr:{s} `date`"', basis: COMMIT },
   { command: "git grep -n -F -e 'pr:{s}' -- <(echo docs)", basis: GREP },
   { command: `eval true; ${ADD}`, basis: ADD },
   { command: `source ./x.sh; ${LOG}`, basis: LOG },
-  // Een lezer met een relatief pad (`./sed`, `./git`) is een ander programma dan de lezer: de naam telt wel.
+  // A reader with a relative path (`./sed`, `./git`) is another program than the reader: the name does count.
   { command: `./${SED}`, basis: SED },
   { command: `./${CATFILE}`, basis: CATFILE },
-  // Een scheidingsteken direct na `)` of `}` mag niet verloren gaan: de groep geeft zijn uitvoer wel door of schrijft het bestand.
+  // A separator right after `)` or `}` must not get lost: the group does pass on its output or write the file.
   { command: `( ${CAT} ) | node - 5`, basis: CAT },
   { command: `{ ls; ${CAT}; } | node - 5`, basis: CAT },
   { command: 'for f in scripts/kit/pr-{s}.mjs; do cat "$f"; done | node - 5', basis: CAT },
   { command: `( ${CAT} ) > m.mjs; node m.mjs 5`, basis: CAT },
   { command: `{ ls; ${CAT}; } > m.mjs; node m.mjs 5`, basis: CAT },
-  // Eigenaarbesluit 2026-11-19 (spec AC-17): het hele commando telt. Een ander segment kan de shelltoestand zetten (`exec`,
-  // `hash -p`, `PATH=…`, `alias`), dus start één segment iets of zet het de toestand, dan telt elke vermelding.
+  // Owner decision 2026-11-19 (spec AC-17): the whole command counts. Another segment can set the shell state (`exec`,
+  // `hash -p`, `PATH=…`, `alias`), so when one segment starts something or sets the state, every mention counts.
   { command: `exec >m.mjs; ${CAT}; node m.mjs 5`, basis: CAT },
   { command: `exec 3>m.mjs; ${CAT} >&3; node m.mjs 5`, basis: CAT },
   { command: `hash -p /usr/bin/node cat; ${CAT} 5`, basis: CAT },
@@ -411,13 +414,13 @@ const GEWEIGERD_17: readonly Geweigerd17[] = [
   { command: `PATH=/tmp/x:$PATH; ${CAT} 5`, basis: CAT },
   { command: `alias cat=node\n${CAT} 5`, basis: CAT },
   { command: `shopt -s expand_aliases\nalias cat=node\n${CAT} 5`, basis: CAT },
-  // Een compound (`if`, `case`, `function`, `for`) maakt dat elke vermelding telt; de uitzondering voor de kop van een veilige lus vervalt.
+  // A compound (`if`, `case`, `function`, `for`) makes every mention count; the safe-loop head exception lapses.
   { command: `if true; then ${CAT}; fi | node - 5`, basis: CAT },
   { command: `case x in x) ${CAT};; esac | node - 5`, basis: CAT },
   { command: `function cat { node "$@"; }; ${CAT} 5`, basis: CAT },
   { command: 'for f in scripts/kit/pr-*; do wc -l "$f"; done', basis: 'for f in docs/*.md; do wc -l "$f"; done' },
   { command: 'for f in scripts/kit/pr-{s}.mjs; do wc -l "$f"; done', basis: 'for f in docs/*.md; do wc -l "$f"; done' },
-  // Zonder de lusvariabele in de romp (geen geëxpandeerd woord) bepaalt alleen de kop: ook dan telt de naam.
+  // Without the loop variable in the body (no expanded word) only the head decides: the name counts then too.
   {
     command: 'for f in scripts/kit/pr-*; do wc -l docs/framework.md; done',
     basis: 'for f in docs/*.md; do wc -l docs/framework.md; done',
@@ -465,7 +468,7 @@ describe('rolhek-lezen/AC-17 een segment dat iets kan starten met de naam van ee
     },
   );
 
-  // AC-18 in de AC-17-lijst van het Testplan: een gh-pad als `-C` of `--work-tree` blijft voor elke subagentrol geweigerd.
+  // AC-18 in the AC-17 list of the Test plan: a gh path as `-C` or `--work-tree` stays refused for every subagent role.
   test.each(['git -C /home/x/.config/gh diff config.yml hosts.yml', 'git --work-tree=/home/x/.config/gh diff a b'])(
     'rolhek-lezen/AC-17 en rolhek-lezen/AC-18 een subagent leest niet buiten de repo (basis git diff a b): %s',
     (command) => {
