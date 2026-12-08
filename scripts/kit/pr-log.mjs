@@ -84,7 +84,7 @@ function vensters(fouten) {
 
 /**
  * The error markers (vitest, Playwright, TAP) outside the shown ranges, in log order, at most 20 (spec ci-bewijs
- * point 3). ANSI codes do not count only for matching; the line itself keeps them.
+ * point 3). ANSI codes are ignored for matching only; the line itself keeps them.
  * @param {readonly string[]} regels @param {readonly [number, number][]} bereiken
  */
 function markeringen(regels, bereiken) {

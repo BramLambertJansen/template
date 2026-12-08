@@ -23,7 +23,7 @@ const MISLUKT = 'sluiten mislukt';
 const ONLEESBAAR_PR = 'de PR of de gesprekken zijn niet te lezen';
 const TE_VEEL = 'meer dan 1000 gesprekken: de eigenaar sluit ze';
 // The cloud proxy refuses GitHub GraphQL (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"); this script reads and resolves
-// threads only via GraphQL. Without this stop the general reason ONLEESBAAR_PR came, which points to a wrong cause.
+// threads only via GraphQL. Without this stop the general reason ONLEESBAAR_PR would come, which points to a wrong cause.
 export const CLOUD_NIET =
   'pr:resolve werkt niet in een cloudsessie (GitHub GraphQL is daar geblokkeerd): de eigenaar sluit het gesprek op GitHub';
 

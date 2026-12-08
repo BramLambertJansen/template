@@ -5,7 +5,7 @@
 // Only `node:` modules, so that the file also works on its own in ~/setup, before the clone. It never starts a container, a
 // package manager or a root command and does not push; other programs only with an argument list, without a shell.
 // Only `repo-instellingen --controleer` loads a repo module (scripts/kit/ruleset-controle.mjs, dynamically, behaviour 7).
-// scripts/dev.mjs imports `isVrij` and `testBind`: one free rule.
+// scripts/dev.mjs imports `isVrij` and `testBind`: one definition of free.
 // Tested in test/scripts/nieuwe-app*.test.ts and test/scripts/dev.test.ts.
 import { execFileSync } from 'node:child_process';
 import {
@@ -286,7 +286,7 @@ export async function kiesPoortenset(opties = {}) {
 
 /**
  * Only for tests: NIEUWE_APP_BEZETTE_POORTEN (commas, empty = nothing occupied) replaces the real bind, so that the port choice
- * does not depend on what runs on the host, such as the own local stack (#856). Not set: the real bind.
+ * does not depend on what runs on the host, such as its own local stack (#856). Not set: the real bind.
  * scripts/dev.mjs uses it too, so that its port check in tests does not race with other tests that occupy ports.
  * @returns {VrijOpties}
  */
