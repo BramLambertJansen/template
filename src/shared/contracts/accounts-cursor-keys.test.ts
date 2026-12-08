@@ -4,8 +4,8 @@ import { MAX_ID_LENGTH, MAX_TIMESTAMP_LENGTH } from '#core/shared/limits.ts';
 import { MAX_NAME_LENGTH } from '../limits.ts';
 import { ACCOUNT_SORTS, accountsSearch } from './accounts.ts';
 
-// Spec lijstpagina, cursorbudget (leerpunt #444): accounts declareert per sortering de maximale lengte van elk sleuteldeel.
-// Met het slechtste teken (U+0001, 6 JSON-bytes per eenheid) op die maximale lengte moet de cursor door de eigen invoer heen.
+// Spec lijstpagina, cursor budget (lesson #444): accounts declares per sort the maximum length of each key part.
+// With the worst character (U+0001, 6 JSON bytes per unit) at that maximum length the cursor must pass its own input.
 const DECLARED: Record<(typeof ACCOUNT_SORTS)[number], readonly number[]> = {
   newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH],
   oldest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH],

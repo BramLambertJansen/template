@@ -4,8 +4,8 @@ import { defineExporter, type PrivacyConfig } from '#core/api/privacy/index.ts';
 import { UserId } from '#core/shared/ids.ts';
 import { files } from './db/schema.ts';
 
-// Spec privacy, deel B: wat de template in GET /api/me/export zet naast app.export_me(). Een exporter filtert expliciet op
-// userId, niet alleen via RLS (ADR 0051 punt 10). Alleen metadata, niet de inhoud (OV-2).
+// Spec privacy, part B: what the template puts in GET /api/me/export next to app.export_me(). An exporter filters
+// explicitly on userId, not only via RLS (ADR 0051 point 10). Only metadata, not the content (OV-2).
 const bestand = z
   .object({
     naam: z.string(),
@@ -33,5 +33,5 @@ export const filesExporter = defineExporter({
       .orderBy(asc(files.createdAt), asc(files.id)),
 });
 
-// Geen verwijderaar: elke template-tabel heeft een foreign key met cascade naar better_auth."user".
+// No eraser: every template table has a foreign key with cascade to better_auth."user".
 export const privacy: PrivacyConfig = { exporters: [filesExporter], erasers: [] };

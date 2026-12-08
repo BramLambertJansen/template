@@ -1,2 +1,2 @@
-// Naam van de app in mails en titels; een app vervangt hem (docs/nieuwe-app.md).
+// Name of the app in mails and titles; an app replaces it (docs/nieuwe-app.md).
 export const APP_NAME = 'App-template';

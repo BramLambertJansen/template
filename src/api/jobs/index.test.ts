@@ -3,9 +3,10 @@ import { createFileService } from '#core/api/storage/index.ts';
 import { FILE_LIMITS } from '#shared/limits.ts';
 import { appJobs } from './index.ts';
 
-// Spec bestandsopslag, deel C: files/AC-32. appJobs rekent de wachttijd altijd uit, ook zonder (beschikbare) adapter: een te
-// grote som is een opstartfout. files.test.ts toetst alleen de pure functie; deze test bewaakt de aanroep in appJobs zelf.
-// De TTL is hier te variëren: de mock levert FILE_LIMITS met een getter op een hoisted waarde (601 + marge 300 > 900).
+// Spec bestandsopslag, part C: files/AC-32. appJobs always computes the wait time, also without an (available)
+// adapter: a sum that is too large is a startup error. files.test.ts tests only the pure function; this test guards the
+// call in appJobs itself. The TTL can be varied here: the mock supplies FILE_LIMITS with a getter on a hoisted value
+// (601 + margin 300 > 900).
 const ttl = vi.hoisted((): { override: number | undefined } => ({ override: undefined }));
 
 vi.mock('#shared/limits.ts', async (importOriginal) => {
