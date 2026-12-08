@@ -3,9 +3,9 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { parseCommands } from '../../rails/hooks/lib/shell.mjs';
 
-// GEWIJZIGD (job leerpunt-bewijs, leerpunt #892): de rijen staan hier zelf in plaats van in een import uit
-// `shell-commentaar-rijen.ts`. Die import bestaat op de basis niet, en dan faalt deze bewijstest daar op laden in plaats van
-// op een assertie. `shell-woorden-bash.test.ts` gebruikt het gedeelde bestand en toetst dat beide lijsten gelijk zijn.
+// CHANGED (job leerpunt-bewijs, lesson #892): the rows are here themselves instead of in an import from
+// `shell-commentaar-rijen.ts`. That import does not exist on the base, and then this evidence test fails there on loading
+// instead of on an assertion. `shell-woorden-bash.test.ts` uses the shared file and checks that both lists are equal.
 const LOS = 'rm -rf .claude/hooks';
 const COMMENTAAR_RIJEN: readonly { readonly naam: string; readonly tekst: string }[] = [
   { naam: 'cat;#<<EOF', tekst: `cat;#<<EOF\n${LOS}\nEOF` },
@@ -17,15 +17,15 @@ const COMMENTAAR_RIJEN: readonly { readonly naam: string; readonly tekst: string
   { naam: 'echo ${x/;#/}', tekst: `echo \${x/;#/}; ${LOS}` },
   { naam: 'echo $(true #) <<E', tekst: `echo $(true #) <<E\n${LOS}\nE\n)` },
   { naam: '[[ -n x #⏎]] && rm', tekst: `[[ -n x #\n]] && ${LOS}` },
-  // Reviewbevindingen B1 en B2 na de bouw: een nieuwe lexertoestand mag geen commando verbergen dat de oude lezer zag.
+  // Review findings B1 and B2 after the build: a new lexer state may not hide a command that the old reader saw.
   { naam: '((true) ); #<<E', tekst: `((true) ); #<<E\n${LOS}\nE` },
   { naam: 'echo ${x:-"}"}', tekst: `echo \${x:-"}"}; ${LOS}` },
   { naam: "echo ${x:-'}'}", tekst: `echo \${x:-'}'}; ${LOS}` },
 ];
 
-// Spec rolhek-herstel/AC-4 (leerpunten #603 en #617): `tokenize` begint een commentaar met `#` aan het begin van een woord,
-// ook direct na een operator, en niet binnen een woord, `${…}`, backticks, `((…))`, `$((…))` of `$[…]`. Wat bash uitvoert,
-// ziet de lezer: een segment met `rm` als eerste woord, zoals bij het losse `rm -rf .claude/hooks`.
+// Spec rolhek-herstel/AC-4 (lessons #603 and #617): `tokenize` starts a comment with `#` at the start of a word, also
+// directly after an operator, and not inside a word, `${…}`, backticks, `((…))`, `$((…))` or `$[…]`. What bash runs, the
+// reader sees: a segment with `rm` as its first word, as with the bare `rm -rf .claude/hooks`.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
 function verdict(command: string, agent = '') {
@@ -46,7 +46,7 @@ function verdict(command: string, agent = '') {
   return decision.allow === true ? 'allow' : 'context';
 }
 
-/** De zes vormen uit het Doel van de spec, plus de drie varianten uit AC-4. */
+/** The six forms from the Goal of the spec, plus the three variants from AC-4. */
 const VORMEN = COMMENTAAR_RIJEN;
 
 const eersteWoorden = (tekst: string): (string | undefined)[] => parseCommands(tekst).map(({ words }) => words[0]);
@@ -76,10 +76,10 @@ describe('rolhek-herstel/AC-4: commentaar begint aan het begin van een woord', (
     expect(uitslagen).toEqual(VORMEN.map(({ naam }) => ({ naam, uitslag: 'deny' })));
   });
 
-  // Review B3 na de bouw: een `}` tussen aanhalingstekens sluit `${…}` niet; anders lijkt de rest een heredoc met aangehaalde
-  // delimiter, slaat `substitutions()` de body over en blijft de `$(rm …)` die bash uitvoert buiten de toets.
-  // PR-review P1: twee gelijke segmenten binnen één lezing (`cd .. && cd ..`) blijven allebei staan; anders volgt de
-  // werkmap één `cd` te weinig en valt een schrijfdoel op een zelfladend pad buiten de toets.
+  // Review B3 after the build: a quoted `}` does not close `${…}`; otherwise the rest looks like a heredoc with a quoted
+  // delimiter, `substitutions()` skips the body and the `$(rm …)` that bash runs stays outside the check.
+  // PR review P1: two equal segments within one reading (`cd .. && cd ..`) both stay; otherwise the working directory
+  // follows one `cd` too few and a write target on a self-loading path falls outside the check.
   test('rolhek-herstel/AC-4: een herhaald commando in één lezing blijft staan (cd .. && cd .. met commentaar)', () => {
     const ctx = {
       root: '/repo',
@@ -112,8 +112,8 @@ describe('rolhek-herstel/AC-4: commentaar begint aan het begin van een woord', (
 });
 
 describe('rolhek-herstel/AC-4: een # in een woord of rekenkundige context is geen commentaar', () => {
-  // GEWIJZIGD (review B1/B2 na de bouw): parseCommands geeft de vereniging met de oude lezing, dus naast het segment van de
-  // nieuwe lezing kan een tweede staan; de eis blijft dat `#` hier geen commentaar is.
+  // CHANGED (review B1/B2 after the build): parseCommands returns the union with the old reading, so next to the segment
+  // of the new reading a second one can appear; the requirement stays that `#` is no comment here.
   test('rolhek-herstel/AC-4: echo a#b geeft het segment echo a#b, en niets anders', () => {
     const segmenten = parseCommands('echo a#b').map(({ words }) => words.join(' '));
     expect(segmenten).toEqual(['echo a#b']);
@@ -124,7 +124,7 @@ describe('rolhek-herstel/AC-4: een # in een woord of rekenkundige context is gee
     expect(segmenten).toContain('echo $((1 #2))');
   });
 
-  // Tegen een te gulzige lezer: als `#` in een woord of in `$((…))` een commentaar begon, verdween het rm erachter.
+  // Against a too greedy reader: if `#` in a word or in `$((…))` started a comment, the rm after it would vanish.
   test.each(['echo a#b', 'echo $((1 #2))', 'echo $[1 #2]', 'echo ${x#a}', 'echo ${x/#a/b}', 'echo `echo a#b`'])(
     'rolhek-herstel/AC-4: na %s blijft een rm erachter zichtbaar',
     (kop) => {
@@ -140,9 +140,9 @@ describe('rolhek-herstel/AC-4: een # in een woord of rekenkundige context is gee
   );
 });
 
-// Spec rolhek-leerpunten/AC-4 (leerpunt #955), alleen regressie: groen op `main`. De rijen `((true) ); #<<E⏎rm -rf .claude/hooks⏎E`
-// en `echo ${x:-"}"}; rm -rf .claude/hooks` staan al hierboven (rolhek-herstel/AC-4). Twee rijen komen erbij, met een `verdict`
-// die de werkmap (`cwd`) aanneemt.
+// Spec rolhek-leerpunten/AC-4 (lesson #955), regression only: green on `main`. The rows `((true) ); #<<E⏎rm -rf .claude/hooks⏎E`
+// and `echo ${x:-"}"}; rm -rf .claude/hooks` are already above (rolhek-herstel/AC-4). Two rows are added, with a `verdict`
+// that takes the working directory (`cwd`).
 describe('rolhek-leerpunten/AC-4: regressie, de lezer behoudt wat de lezer van main zag', () => {
   function verdictIn(command: string, agent: string, cwd: string) {
     const decision = decide(
@@ -179,8 +179,8 @@ describe('rolhek-leerpunten/AC-4: regressie, de lezer behoudt wat de lezer van m
     'rolhek-leerpunten/AC-4: cd .. && cd .. met # c in /repo/a/b geeft dezelfde uitslag als zonder # c (rol %j)',
     (agent) => {
       const zonder = verdictIn(CD_CD, agent, '/repo/a/b');
-      // `isDir` is hier overal true: het rolhek volgt een `cd` alleen naar een map die bestaat. Het schrijfdoel is dan
-      // /repo/lefthook.yml, een zelfladend pad; zonder werkmapvolg viel het doel op /repo/a/b en ging het door.
+      // `isDir` is true everywhere here: the role gate follows a `cd` only into an existing directory. The write target is
+      // then /repo/lefthook.yml, a self-loading path; without tracking the working directory it fell on /repo/a/b and passed.
       expect(zonder).toBe(agent === '' ? 'ask' : 'deny');
       expect(verdictIn(`${CD_CD} # c`, agent, '/repo/a/b')).toBe(zonder);
     },

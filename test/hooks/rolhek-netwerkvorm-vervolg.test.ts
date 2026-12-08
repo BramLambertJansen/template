@@ -4,8 +4,8 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { ROLLEN, type Rol } from './rolhek-aanvalscorpus.ts';
 
-// Onafhankelijke aanvulling op rolhek-netwerkvorm.test.ts voor spec cloud-netwerkvorm AC-14 t/m AC-16 (vervolg op #890).
-// De helpers staan hier zelf (kopie), zodat dit bestand los draait.
+// Independent addition to rolhek-netwerkvorm.test.ts for spec cloud-netwerkvorm AC-14 to AC-16 (follow-up to #890).
+// The helpers are here themselves (a copy), so this file runs on its own.
 function kind(waarde: unknown, sleutel: string): unknown {
   if (typeof waarde !== 'object' || waarde === null) return undefined;
   return Object.entries(waarde).find(([naam]) => naam === sleutel)?.[1];
@@ -129,7 +129,7 @@ describe('cloud-netwerkvorm/AC-14 (vervolg) de main-regel: omzeilingen', () => {
   });
 
   test.each([
-    // Query en fragment vallen weg vóór het decoderen: %3F en %23 zijn voor GitHub een teken in het pad.
+    // Query and fragment drop off before decoding: to GitHub %3F and %23 are a character in the path.
     'gh api -X DELETE repos/o/r/git/refs/heads/feat%3F/main',
     'gh api -X DELETE repos/o/r/git/refs/heads/x%23/main',
   ])('cloud-netwerkvorm/AC-14 een %%3F of %%23 in het pad is geen query: %s', (command) => {

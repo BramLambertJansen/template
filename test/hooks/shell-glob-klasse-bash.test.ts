@@ -6,21 +6,21 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { globKlasseRegex, globTekstRegex } from '../../rails/hooks/lib/shell.mjs';
 
-// Differentieel: `globKlasseRegex` en het echte pad `globTekstRegex` tegen echte bash (leerpunten #618/#622,
-// rolhek-vooraf/AC-3, rolhek-vooraf/AC-2 (c)); de differentiële test toetst `globTekstRegex`, via `codeRegex`.
-// Eis: elke bash-treffer is ook een treffer van de code. De code mag strenger zijn (meer treffers), nooit nauwer: een
-// glob die bash laat passen op `.git` en de code niet, is een sluiproute. De code werkt bewust onder vlag `i`.
+// Differential: `globKlasseRegex` and the real path `globTekstRegex` against real bash (lessons #618/#622,
+// rolhek-vooraf/AC-3, rolhek-vooraf/AC-2 (c)); the differential test checks `globTekstRegex`, via `codeRegex`.
+// Requirement: every bash match is also a match of the code. The code may be stricter (more matches), never narrower: a
+// glob that bash matches on `.git` and the code does not is a bypass. The code works under flag `i` on purpose.
 
-// Bash draait onder `LC_ALL=C`. Onder UTF-8 met `globasciiranges` (standaard sinds bash 5) zijn bereiken voor ASCII-doelen
-// gelijk aan die onder C, dus de uitkomst voor `.git` en `lefthook.yml` verschilt niet per locale.
+// Bash runs under `LC_ALL=C`. Under UTF-8 with `globasciiranges` (default since bash 5) ranges for ASCII targets equal
+// those under C, so the outcome for `.git` and `lefthook.yml` does not differ per locale.
 const bashOmgeving = { PATH: process.env['PATH'] ?? '/usr/bin:/bin', LC_ALL: 'C' };
 const versie = spawnSync('bash', ['--version'], { env: bashOmgeving, encoding: 'utf8' });
 const bashVersieregel = versie.status === 0 ? (versie.stdout.split('\n', 1)[0] ?? '') : '';
 const bashHoofdversie = Number(/version (\d+)\./.exec(bashVersieregel)?.[1] ?? '0');
-// De test gebruikt `mapfile` (bash 4+); macOS levert bash 3.2 en slaat hem dus over.
+// The test uses `mapfile` (bash 4+); macOS ships bash 3.2 and so skips it.
 const bashAanwezig = bashHoofdversie >= 4;
 
-// Elke groep heeft een stam; de namen zijn de stam plus een teken of niets, de patronen de stam plus een klasse.
+// Every group has a stem; the names are the stem plus one character or nothing, the patterns the stem plus a class.
 const STAMMEN = ['.gi', 'lefthook.ym', 'g'];
 const NA_STAM = [
   '',
@@ -72,11 +72,11 @@ const ATOMEN = [
   '[.-.]',
   '[.l.]',
 ];
-// Groep voor de drie-atoomlaag: alleen de beslissende namen, anders loopt de test te lang op.
+// Group for the three-atom layer: only the deciding names, otherwise the test runs too long.
 const DRIE_ATOMEN = STAMMEN.length;
-// Groep voor namen van twee tekens na de stam `.g` tegen patronen met twee benoemde delen. Reden voor dit corpus: bash 5.2
-// slaat na een geslaagd benoemd deel een teken over (de klasse eindigt dan later of, bij een `[`, eerder), bash 5.3 niet; de
-// test toetst de code, niet een model van 5.2.
+// Group for names of two characters after the stem `.g` against patterns with two named parts. Reason for this corpus:
+// bash 5.2 skips a character after a matched named part (the class then ends later or, at a `[`, earlier), bash 5.3 does
+// not; the test checks the code, not a model of 5.2.
 const TWEE_DELEN = STAMMEN.length + 1;
 const TWEE_DELEN_STAM = '.g';
 const TWEE_DELEN_TEKENS = ['i', 't', 'z', 'm', 'l', ']', '[', '='];
@@ -161,9 +161,9 @@ function patronen(): { groep: number; patroon: string }[] {
     '[\\]]',
     '[\\a]',
     '[a\\-z]',
-    // Reden voor deze vormen: bash 5.2 slaat na een geslaagde `[=x=]` het volgende teken over (klasse sluit pas bij een latere
-    // `]`), 5.3 niet. Zelfde vormen met `[:naam:]` en `[.x.]`, zodat dit verschil in CI (Ubuntu 24.04, bash 5.2) zichtbaar wordt.
-    // Dan misvormde delen die een `]` opslokken (review #622): bash 5.2 laat `.gi[t[=][x=]` op `.git` passen.
+    // Reason for these forms: bash 5.2 skips the next character after a matched `[=x=]` (the class closes only at a later
+    // `]`), 5.3 does not. Same forms with `[:naam:]` and `[.x.]`, so this difference shows in CI (Ubuntu 24.04, bash 5.2).
+    // Then malformed parts that swallow a `]` (review #622): bash 5.2 matches `.gi[t[=][x=]` on `.git`.
     '[t[=][x=]',
     '[t[:][x:]',
     '[t[.][x.]',
@@ -190,7 +190,7 @@ function patronen(): { groep: number; patroon: string }[] {
       lijst.push({ groep, patroon: `${stam}[![:${naam}:]]` });
     }
   });
-  // 3 atomen alleen voor de stam waar het om gaat (`.git`) en tegen de beslissende namen (groep DRIE_ATOMEN).
+  // 3 atoms only for the stem that matters (`.git`) and against the deciding names (group DRIE_ATOMEN).
   for (const body of lengteTot(3).filter((tekst) => tekst.length > 0)) {
     for (const voor of ['', '!']) lijst.push({ groep: DRIE_ATOMEN, patroon: `.gi[${voor}${body}]` });
   }
@@ -209,7 +209,7 @@ function namen(): { groep: number; naam: string }[] {
   STAMMEN.forEach((stam, groep) => {
     for (const na of NA_STAM) lijst.push({ groep, naam: stam + na });
   });
-  // Hoofdletters en de volledige namen: `.git` en `gh` zitten al in de stam plus teken; `lefthook.yml` ook (`l`).
+  // Upper case and the full names: `.git` and `gh` are already in stem plus character; `lefthook.yml` too (`l`).
   lijst.push({ groep: 0, naam: '.GIT' }, { groep: 1, naam: 'LEFTHOOK.YML' }, { groep: 2, naam: 'gH' });
   for (const naam of DRIE_ATOMEN_NAMEN) lijst.push({ groep: DRIE_ATOMEN, naam });
   lijst.push({ groep: TWEE_DELEN, naam: TWEE_DELEN_STAM });
@@ -220,7 +220,7 @@ function namen(): { groep: number; naam: string }[] {
   return lijst;
 }
 
-// Eén bash-run per groep (patronen en namen van die groep), zodat bash niet over namen van andere groepen loopt.
+// One bash run per group (patterns and names of that group), so bash does not run over names of other groups.
 const BASH_SCRIPT = `
 mapfile -t P < "$1"
 mapfile -t N < "$2"
@@ -258,7 +258,7 @@ function bashGroep(map: string, patronen: string[], namenLijst: string[]): Set<n
     );
 }
 
-/** Per patroon de indexen (in `nms`) van de namen waar bash het patroon op laat passen. */
+/** Per pattern the indexes (in `nms`) of the names that bash matches the pattern on. */
 function bashTreffers(
   pats: { groep: number; patroon: string }[],
   nms: { groep: number; naam: string }[],
@@ -286,9 +286,9 @@ function bashTreffers(
 }
 
 /**
- * Het hele glob-woord als regex via `globTekstRegex`, met dezelfde opties als `stukRegex` (zelfladend.mjs: `teken` voor `*`,
- * `?` en letterlijk; `elk` `[^/]`; `alles` `[\s\S]*`; `ruim: false`), maar zonder `(?!\.)`-voorvoegsel. Zo toetst de test het
- * echte pad en niet `globKlasseRegex` los.
+ * The whole glob word as a regex via `globTekstRegex`, with the same options as `stukRegex` (zelfladend.mjs: `teken` for `*`,
+ * `?` and literal; `elk` `[^/]`; `alles` `[\s\S]*`; `ruim: false`), but without the `(?!\.)` prefix. So the test checks the
+ * real path and not `globKlasseRegex` alone.
  */
 function codeRegex(patroon: string): RegExp {
   const teken = (char: string): string => {
@@ -305,7 +305,7 @@ describe.skipIf(!bashAanwezig)(
   () => {
     beforeAll(() => {
       expect(bashVersieregel).toMatch(/^GNU bash, version \d+\.\d+\.\d+\b/);
-      // De standaard Vitest-reporter verbergt console-uitvoer bij geslaagde tests.
+      // The default Vitest reporter hides console output for passing tests.
       process.stdout.write(`${bashVersieregel}\n`);
     });
 
@@ -349,15 +349,15 @@ describe.skipIf(!bashAanwezig)(
       expect([...(een ?? [])]).toEqual(['0']);
       expect([...(twee ?? [])]).toEqual(['0']);
       expect([...(drie ?? [])]).toEqual([]);
-      // Bash 5.2 (CI) laat dit passen: na een geslaagd `[=i=]` wordt de `[` van `[=z=]` overgeslagen en sluit de klasse bij `=]`;
-      // de rest `[t]` is een nieuwe klasse. Bash 5.3 (lokaal) waarschijnlijk niet. Dus bash ja óf nee; de code zegt in beide gevallen ja.
+      // Bash 5.2 (CI) matches this: after a matched `[=i=]` the `[` of `[=z=]` is skipped and the class closes at `=]`;
+      // the rest `[t]` is a new class. Bash 5.3 (local) probably not. So bash yes or no; the code says yes in both cases.
       for (const bash of [vier, vijf]) expect(bash?.size ?? 0).toBeLessThanOrEqual(1);
       expect(codeRegex('.g[[=i=][=z=][t]').test('.git')).toBe(true);
       expect(codeRegex('lefthook.y[[=m=][=z=][l]').test('lefthook.yml')).toBe(true);
     });
 
-    // Paren uit de CI-faallijst (bash 5.2 op 165c57b): bash ja, dus de code moet ja zeggen, op elke bash-versie
-    // (eigenaarbesluit 7 november 2026: een klasse met een benoemd deel valt dicht).
+    // Pairs from the CI failure list (bash 5.2 on 165c57b): bash yes, so the code must say yes, on every bash version
+    // (owner decision 7 November 2026: a class with a named part fails closed).
     test.each([
       ['.gi[![=a=]]^]', '.git'],
       ['.gi[[=a=]]]', '.gi]'],
@@ -365,8 +365,8 @@ describe.skipIf(!bashAanwezig)(
       expect(codeRegex(patroon).test(naam)).toBe(true);
     });
 
-    // Misvormd benoemd deel dat de laatste `]` opslokt (review #622): bash 5.2 laat `.gi[t[=][x=]` op `.git` passen; de code
-    // moet op elke bash-versie ja zeggen.
+    // Malformed named part that swallows the last `]` (review #622): bash 5.2 matches `.gi[t[=][x=]` on `.git`; the code
+    // must say yes on every bash version.
     test.each([
       ['.gi[t[=][x=]', '.git'],
       ['.gi[t[:][x:]', '.git'],
@@ -375,20 +375,20 @@ describe.skipIf(!bashAanwezig)(
       expect(codeRegex(patroon).test(naam)).toBe(true);
     });
 
-    // `globKlasseRegex` zelf: de klasse dekt minstens de bash-5.3-lezing (`[[=a=]]` plus de rest als letterlijk).
+    // `globKlasseRegex` itself: the class covers at least the bash 5.3 reading (`[[=a=]]` plus the rest as literal).
     test('globKlasseRegex geeft voor `.gi[[=a=]]]` en `.gi[![=a=]]x]` een klasse die minstens de bash-5.3-lezing dekt', () => {
       const een = globKlasseRegex('.gi[[=a=]]]', 3);
       const twee = globKlasseRegex('.gi[![=a=]]x]', 3);
-      // 5.3: klasse `[[=a=]]` (eind 8) en negatie `[![=a=]]` (eind 9); een klasse die verder reikt dekt dat ook.
+      // 5.3: class `[[=a=]]` (end 8) and negation `[![=a=]]` (end 9); a class that reaches further covers that too.
       expect(een?.eind).toBeGreaterThanOrEqual(8);
       expect(twee?.eind).toBeGreaterThanOrEqual(9);
       expect(new RegExp(`^${een?.regex ?? '(?!)'}$`, 'i').test('a')).toBe(true);
       expect(new RegExp(`^${twee?.regex ?? '(?!)'}$`, 'i').test('t')).toBe(true);
     });
 
-    // Op commandoniveau (review B3): de tokenizer haalt escapes en aanhalingen weg vóór de omzetting, bash leest ze als
-    // klassetekens. Ruwe woorden met escapes en aanhalingen in een klasse, tegen `[[ naam == <ruw woord> ]]` in bash. Faalt
-    // alleen als bash past op een zelfladende naam en `decide` voor de developer geen deny geeft. Valt onder de skip hierboven.
+    // At command level (review B3): the tokenizer removes escapes and quotes before the conversion, bash reads them as
+    // class characters. Raw words with escapes and quotes in a class, against `[[ naam == <ruw woord> ]]` in bash. Fails
+    // only when bash matches a self-loading name and `decide` gives no deny for the developer. Falls under the skip above.
     describe('rolhek (decide): een klasse met escape of aanhaling die bash op een zelfladende naam laat passen', () => {
       const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
       const ctx = {
@@ -426,7 +426,7 @@ describe.skipIf(!bashAanwezig)(
   },
 );
 
-// Ruwe woorden voor de test hierboven; de bash-kant staat in `bashRuwTreffers`.
+// Raw words for the test above; the bash side is in `bashRuwTreffers`.
 const RUWE_ATOMEN = [
   't',
   'a',
@@ -463,7 +463,7 @@ function ruweKlassen(): string[] {
   return [...klassen];
 }
 
-/** Indexen van de woorden waarop bash `naam` laat passen (het woord staat ruw in een `[[ ]]`, zoals in een commando). */
+/** Indexes of the words on which bash matches `naam` (the word stands raw in a `[[ ]]`, as in a command). */
 function bashRuwTreffers(naam: string, woorden: string[]): Set<number> {
   const map = mkdtempSync(path.join(tmpdir(), 'glob-klasse-ruw-'));
   try {

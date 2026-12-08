@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// Leerpunt #720: een check die niet kan starten (ENOENT: pnpm ontbreekt) mag er niet uitzien als een rode check met lege
-// uitvoer. De hook meldt dan "kon niet starten: <commando> (<foutcode>)"; de uitslag blijft rood (decision block).
-// Het echte entry-script (rails/hooks/werkstraat.mjs) met een PATH waarin alleen git staat, zonder pnpm.
+// Lesson #720: a check that cannot start (ENOENT: pnpm is missing) may not look like a red check with empty output.
+// The hook then reports "kon niet starten: <commando> (<foutcode>)"; the result stays red (decision block).
+// The real entry script (rails/hooks/werkstraat.mjs) with a PATH that holds only git, without pnpm.
 const root = process.cwd();
 
 function findOnPath(name: string): string {
@@ -16,7 +16,7 @@ function findOnPath(name: string): string {
   return found;
 }
 
-/** Een tijdelijke map met alleen `git` erin (en optioneel een nep-pnpm), als enige PATH-map voor de hook. */
+/** A temporary directory with only `git` in it (and optionally a fake pnpm), as the only PATH directory for the hook. */
 function binDir(fakePnpm?: string): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'werkstraat-bin-'));
   symlinkSync(findOnPath('git'), path.join(dir, 'git'));
@@ -27,7 +27,7 @@ function binDir(fakePnpm?: string): string {
   return dir;
 }
 
-/** Een git-repo met één ongecommit .ts-bestand, zodat de Stop-hook zijn checks start. */
+/** A git repo with one uncommitted .ts file, so the Stop hook starts its checks. */
 function repoMetWijziging(): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'werkstraat-startfout-'));
   const git = (...args: string[]) =>

@@ -3,18 +3,18 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
-// Gedragsherstel leerpunt #604: `tokenize` (rails/hooks/lib/shell.mjs) sloeg tussen woorden alleen spatie en tab over, terwijl
-// `readWord` stopt op elke `\s`: een leeg woord zonder voortgang, een eindeloze lus. Gewenst gedrag = bash: woorden splitsen
-// alleen op spatie, tab, `\n` (operator) en `;&|<>()`. `\r`, `\v`, `\f`, NBSP, U+2028 en U+2029 horen bij het woord. Een `#`
-// na zo'n teken is dus geen commentaarbegin, en een heredoc-scheidingsteken met CRLF is `EOF\r`. Een `#` midden in een woord
-// (`a#b`) is geen commentaar.
+// Behaviour fix lesson #604: `tokenize` (rails/hooks/lib/shell.mjs) skipped only space and tab between words, while
+// `readWord` stops on every `\s`: an empty word without progress, an endless loop. Wanted behaviour = bash: split words
+// only on space, tab, `\n` (operator) and `;&|<>()`. `\r`, `\v`, `\f`, NBSP, U+2028 and U+2029 belong to the word. So a `#`
+// after such a character does not start a comment, and a heredoc delimiter with CRLF is `EOF\r`. A `#` in the middle of a
+// word (`a#b`) is no comment.
 //
-// De hang wordt opgevangen door elke aanroep in een kindproces te draaien met een harde timeout (spawnSync): een hangende
-// implementatie faalt dan op een assertie in plaats van de suite te blokkeren.
+// The hang is caught by running every call in a child process with a hard timeout (spawnSync): a hanging
+// implementation then fails on an assertion instead of blocking the suite.
 const SHELL = pathToFileURL(fileURLToPath(new URL('../../rails/hooks/lib/shell.mjs', import.meta.url))).href;
 const TIMEOUT_MS = 3000;
 
-// De tekens staan als code-eenheid, zodat de bron geen onzichtbare letterlijke tekens bevat.
+// The characters are given as code units, so the source holds no invisible literal characters.
 const NBSP = String.fromCharCode(0x00a0);
 const LS = String.fromCharCode(0x2028);
 const PS = String.fromCharCode(0x2029);
@@ -31,7 +31,7 @@ else uit = lib.tmpdirLetterlijk(script);
 process.stdout.write(JSON.stringify(uit));
 `;
 
-// Een hang (timeout) of crash in het kindproces faalt hier op een assertie, met de functie en het script in de melding.
+// A hang (timeout) or crash in the child process fails here on an assertion, with the function and the script in the message.
 function draai(functie: Functie, script: string): unknown {
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', KINDPROCES, SHELL, functie, script], {
     encoding: 'utf8',
@@ -56,7 +56,7 @@ function programmas(script: string): unknown[] {
   return uit.map(eerste);
 }
 
-// Andere witruimte dan spatie, tab en `\n`: hoort in bash bij het woord.
+// Whitespace other than space, tab and `\n`: in bash it belongs to the word.
 const ZONDER_SCHEIDING: readonly (readonly [string, string])[] = [
   ['\\r (CR)', '\r'],
   ['\\v (VT)', '\v'],

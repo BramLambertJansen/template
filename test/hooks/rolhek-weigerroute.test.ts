@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// Spec rolhek-weigerroute AC-1 t/m AC-4: elke weigering wijst de route.
+// Spec rolhek-weigerroute AC-1 to AC-4: every refusal points the route.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
 type Rol = 'hoofdsessie' | 'developer' | 'tester' | 'reviewer';
@@ -115,7 +115,7 @@ describe('rolhek-weigerroute/AC-3 kitscriptnaam als pad', () => {
   );
 });
 
-// AC-4: per rij het commando, de rol en het fragment dat de weigering moet bevatten.
+// AC-4: per row the command, the role and the fragment the refusal must contain.
 const ROUTES: { commando: string; rol: Rol; fragment: string }[] = [
   ...ROLLEN.flatMap((rol) => [
     { commando: 'ls docs/*', rol, fragment: 'enkele aanhalingstekens' },

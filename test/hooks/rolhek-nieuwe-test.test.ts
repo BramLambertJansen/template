@@ -6,8 +6,8 @@ import { afterEach, describe, expect, test } from 'vitest';
 import * as context from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// Leerpunt #887: een testbestand is pas "bestaand" als het op origin/main staat (ctx.bestaand), niet zodra het op schijf staat.
-// Een nieuw, nog niet gemergd testbestand mag de developer dus bewerken en verwijderen, ook als het al op de branch is gecommit.
+// Lesson #887: a test file is only "existing" when it is on origin/main (ctx.bestaand), not as soon as it is on disk.
+// So the developer may edit and delete a new, unmerged test file, even when it is already committed on the branch.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const PAD = 'test/scripts/x.test.ts';
@@ -95,7 +95,7 @@ describe.each(BESTAAND)('bestaand testbestand $naam: developer blijft vergrendel
   });
 });
 
-// Spec rolhek-leerpunten/AC-10 (#960): bij `bestaand` 'zonder-origin' wijst de weigering naar `git fetch origin`.
+// Spec rolhek-leerpunten/AC-10 (#960): with `bestaand` 'zonder-origin' the refusal points to `git fetch origin`.
 describe('rolhek-leerpunten/AC-10 de weigering zonder origin noemt git fetch origin', () => {
   const FETCHTEKST =
     '; (origin/main en het anker onleesbaar, daarom telt elk testbestand als bestaand: draai git fetch origin) (spec rolhek-leerpunten/AC-10)';
@@ -173,7 +173,7 @@ describe('ctx zonder bestaand en fixtures', () => {
   });
 });
 
-// Het echte pad: opMain kijkt in de tip van origin/main of het anker, nooit in HEAD (review #887, B1).
+// The real path: opMain looks in the tip of origin/main or the anchor, never in HEAD (review #887, B1).
 describe('opMain tegen echte git', () => {
   const GIT_ENV = {
     GIT_AUTHOR_NAME: 't',
@@ -201,7 +201,7 @@ describe('opMain tegen echte git', () => {
     git(root, 'commit', '-q', '-m', rel);
   }
 
-  // De export is nieuw: eerst toetsen dat hij er is, zodat de basis op een assertie faalt en niet op laden (leerpunt #892).
+  // The export is new: first check that it exists, so the base fails on an assertion and not on loading (lesson #892).
   function opMain(root: string, basis: string | null): (rel: string) => unknown {
     expect(context).toHaveProperty('opMain');
     const functie: unknown = Reflect.get(context, 'opMain');
@@ -214,7 +214,7 @@ describe('opMain tegen echte git', () => {
     };
   }
 
-  /** main met test/a.test.ts (desgewenst ook als origin/main), daarna branch feat met test/b.test.ts. */
+  /** main with test/a.test.ts (optionally also as origin/main), then branch feat with test/b.test.ts. */
   function repo(origin: boolean) {
     const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-opmain-')));
     dirs.push(root);

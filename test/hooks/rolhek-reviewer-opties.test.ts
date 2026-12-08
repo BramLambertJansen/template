@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// De reviewer-commando's (pnpm-checks, git diff|log|show|status, gh pr view|diff|checks, feiten) hadden alleen een
-// vaste kop; elke optie mocht. Daarmee kon de reviewer schrijven (`--outputFile`, `-u`) of een andere configuratie laden.
-// Nu dezelfde vaste optielijst als de leeslijst van rolhek-lezen/AC-1 (review 2026-11-02, R1).
+// The reviewer commands (pnpm checks, git diff|log|show|status, gh pr view|diff|checks, facts) had only a
+// fixed head; every option was allowed. So the reviewer could write (`--outputFile`, `-u`) or load another config.
+// Now the same fixed option list as the read list of rolhek-lezen/AC-1 (review 2026-11-02, R1).
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
@@ -40,7 +40,7 @@ describe('reviewer-opties/AC-1 t/m AC-3: vaste opties', () => {
     'gh pr diff 1 --color always',
     'gh pr checks 1 --watch',
     'node scripts/kit/feiten.mjs --eval x',
-    // reviewer-opties/AC-3: paden blijven binnen de repository (impliciet git diff --no-index).
+    // reviewer-opties/AC-3: paths stay inside the repository (implicit git diff --no-index).
     'git diff /dev/null .env',
     'git diff ~/.config/gh/hosts.yml /dev/null',
     'git diff -- /etc/passwd',
@@ -49,7 +49,7 @@ describe('reviewer-opties/AC-1 t/m AC-3: vaste opties', () => {
     'git ls-files -- ../x',
     'gh pr diff https://github.com/o/r/pull/1',
     'gh pr view https://github.com/o/r/pull/1 --json body',
-    // reviewer-opties/AC-2: pnpm geeft alles na -- door aan het script; een script kan dat als optie lezen.
+    // reviewer-opties/AC-2: pnpm passes everything after -- to the script; a script can read that as an option.
     'pnpm test:unit -- --outputFile x',
     'pnpm test:unit -- -u',
     'pnpm check:new-resource -- --bewaar',

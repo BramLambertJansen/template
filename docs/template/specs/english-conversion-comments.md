@@ -377,7 +377,7 @@ Part B to V — translations
   every listed file sorts at or before it, and the boundary is the first file at which the cumulative Dutch comment
   units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts`
 - **english-conversion-comments/AC-19** — The same as AC-7 for part N, and every listed file sorts after the `boundary`
-  of part M's fixture (D6). Test: `test/scripts/english-comments-n.test.ts` (new)
+  of part M's fixture (D6). Test: `test/scripts/english-comments-n.test.ts`
 - **english-conversion-comments/AC-20** — The same as AC-18 for part O and `test/rails` without `test/rails/fixtures/`.
   Test: `test/scripts/english-comments-o.test.ts`
 - **english-conversion-comments/AC-21** — The same as AC-19 for part P after the `boundary` of part O's fixture. Test:

@@ -16,12 +16,12 @@ import { isNulApparaat, SANDBOX_LEEG } from '../../rails/hooks/lib/sandbox-plaat
 import { verifyWorktree } from '../../scripts/kit/pr-verify.mjs';
 import { expectNegativeTable } from '../support/negative-table';
 
-// sandbox-plaatshouders/AC-1 tot en met AC-5 (ADR 0084 punt 2, ADR 0091 punt 2): een plaatshouder van de vaste lijst
-// SANDBOX_LEEG die niet in HEAD en niet in de index staat (een leeg gewoon bestand zonder uitvoerbit of een tekenapparaat 1,3)
-// blokkeert `pnpm pr:verify` (`verifyWorktree`) niet. De effecttoets zelf is vervallen; de lijst en `verifyWorktree` blijven.
+// sandbox-plaatshouders/AC-1 to AC-5 (ADR 0084 point 2, ADR 0091 point 2): a placeholder from the fixed list
+// SANDBOX_LEEG in neither HEAD nor the index (an empty regular file, no executable bit, or a character device 1,3)
+// does not block `pnpm pr:verify` (`verifyWorktree`). The effect test is dropped; the list and `verifyWorktree` stay.
 //
-// Een tekenapparaat kan een test niet maken (geen `mknod`): `isNulApparaat` krijgt hier daarom een stat-vorm met de velden
-// `rdev` en `isCharacterDevice`, zoals `lstatSync` ze levert.
+// A test cannot create a character device (no `mknod`): so `isNulApparaat` gets a stat shape here with the fields
+// `rdev` and `isCharacterDevice`, as `lstatSync` returns them.
 const MIN = 90_000;
 const GATES = readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8');
 
@@ -49,7 +49,7 @@ const LIJST = [
 const LEEG_VAN_STAT = ['.bashrc', '.mcp.json', '.gitmodules', '.claude/commands', '.claude/workflows'];
 const TEMPLATE_IGNORE = 'node_modules/\n.env\n.env.*\n!.env.example\n';
 
-// ---- hulp: echte tijdelijke git-repository's met een lokale bare `origin` --------------------------------------------------
+// ---- helpers: real temporary git repositories with a local bare `origin` --------------------------------------------------
 
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 't',
@@ -94,7 +94,7 @@ function commit(root: string, bestanden: Record<string, string>): void {
   git(root, 'commit', '-qm', 'zonder hook');
 }
 
-/** Eén repository (werkmap, tak main) met een lokale bare `origin`; `.env` is genegeerd. */
+/** One repository (worktree, branch main) with a local bare `origin`; `.env` is ignored. */
 function wereld(objectFormat: 'sha1' | 'sha256' = 'sha1'): string {
   const bare = nieuweDir('bare');
   git(bare, 'init', '-q', '--bare', `--object-format=${objectFormat}`, '-b', 'main');
@@ -112,7 +112,7 @@ function wereld(objectFormat: 'sha1' | 'sha256' = 'sha1'): string {
   return a;
 }
 
-/** Een werkmap met de `.gitignore`-regels van de template voor `.env` en een getrackt bestand in `config/`. */
+/** A worktree with the template's `.gitignore` rules for `.env` and a tracked file in `config/`. */
 function templateWereld(): string {
   const a = wereld();
   commit(a, { '.gitignore': TEMPLATE_IGNORE, 'config/app.ts': 'export {};\n', '.env.example': 'A=\n' });
@@ -129,7 +129,7 @@ const controle = (a: string): void => {
   verifyWorktree(werkmap(a));
 };
 
-// ---- de lijst en het tekenapparaat -----------------------------------------------------------------------------------------
+// ---- the list and the character device ------------------------------------------------------------------------------------
 
 describe('sandbox-plaatshouders/AC-1: de vaste lijst SANDBOX_LEEG', () => {
   test('SANDBOX_LEEG staat letterlijk in sandbox-plaatshouders.mjs en bevat precies de 19 paden uit de spec', () => {
@@ -140,7 +140,7 @@ describe('sandbox-plaatshouders/AC-1: de vaste lijst SANDBOX_LEEG', () => {
 describe('sandbox-plaatshouders/AC-2: isNulApparaat herkent alleen een tekenapparaat met major 1 en minor 3', () => {
   type Apparaat = { tekenapparaat: boolean; major: number; minor: number };
   const BASIS: Apparaat = { tekenapparaat: true, major: 1, minor: 3 };
-  /** De velden van `lstatSync` die `isNulApparaat` gebruikt; `rdev` heeft de Linux-codering major*256+minor. */
+  /** The fields of `lstatSync` that `isNulApparaat` uses; `rdev` has the Linux encoding major*256+minor. */
   const nulApparaat = (a: Apparaat): boolean =>
     isNulApparaat({ rdev: a.major * 256 + a.minor, isCharacterDevice: () => a.tekenapparaat });
 
@@ -309,10 +309,10 @@ describe('sandbox-plaatshouders/AC-4: verifyWorktree blokkeert niet op een onget
   );
 });
 
-// ---- sandbox-plaatshouders/AC-5: .env en .env.local ---------------------------------------------------------------------------------------------
+// ---- sandbox-plaatshouders/AC-5: .env and .env.local --------------------------------------------------------------------------------------------
 
 describe('sandbox-plaatshouders/AC-5: werkmapcontrole (verifyWorktree)', () => {
-  /** Een repository die `.env` niet negeert. */
+  /** A repository that does not ignore `.env`. */
   function zonderEnvRegels(): string {
     const a = wereld();
     commit(a, { '.gitignore': 'node_modules/\n' });

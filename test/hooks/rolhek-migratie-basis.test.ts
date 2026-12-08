@@ -7,8 +7,8 @@ import * as context from '../../rails/hooks/lib/rolhek-context.mjs';
 import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide } from '../../rails/hooks/lib/rolhek.mjs';
 
-// Leerpunt #927: een migratie is gecommit als hij in de TIP van het anker of van origin/main staat, nooit via HEAD.
-// Een developer kan HEAD verzetten (`checkout --orphan`, `reset --soft`); dan mag een migratie van main niet schrijfbaar worden.
+// Lesson #927: a migration is committed when it is in the TIP of the anchor or of origin/main, never via HEAD.
+// A developer can move HEAD (`checkout --orphan`, `reset --soft`); a migration of main must not become writable then.
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 't',
   GIT_AUTHOR_EMAIL: 't@example.com',
@@ -42,7 +42,7 @@ function commitBestand(root: string, rel: string, inhoud: string) {
   git(root, 'commit', '-q', '-m', rel);
 }
 
-/** Repo met gates.json (commit `voor`), daarna de migratie van main (commit `main`); desgewenst staat main ook op origin/main. */
+/** Repo with gates.json (commit `voor`), then main's migration (commit `main`); optionally also main on origin/main. */
 function repo(origin: boolean) {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-mig-basis-')));
   dirs.push(root);
@@ -55,7 +55,7 @@ function repo(origin: boolean) {
   return { root, voor, main };
 }
 
-// De export is nieuw: eerst toetsen dat hij er is, zodat de basis op een assertie faalt en niet op laden (leerpunt #892).
+// The export is new: first check that it exists, so the base fails on an assertion and not on loading (lesson #892).
 function migratieGecommit(root: string, basis: string | null): (rel: string) => unknown {
   expect(context).toHaveProperty('migratieGecommit');
   const functie: unknown = Reflect.get(context, 'migratieGecommit');
