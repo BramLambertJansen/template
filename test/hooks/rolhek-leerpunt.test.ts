@@ -4,14 +4,15 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { planAppInit } from '../../scripts/kit/app-init.mjs';
 import { echteGates, object, prop, templateRepositoryVan } from '../rails/template-repo-kit';
 
-// Spec leerlus (docs/specs/leerlus.md) AC-5 t/m AC-7, ADR 0059 punt 3: alleen de hoofdsessie dient een leerpunt in, met
-// `gh issue create --repo <template.repository> --label leerpunt …`; elke andere vorm is ask (met reden), elke subagent
-// krijgt deny op `gh issue create` en op schrijvende `gh issue`-opdrachten. Vorm als test/hooks/rolhek.test.ts.
-// GEWIJZIGD (template-repo, R-TEST-02: de spec noemt dit bestand): het doel is `template.repository` in gates.json, in de
-// template én in een app; vroeger `onderhoud.repository`, in een app de constante TEMPLATE_REPOSITORY die vervalt.
+// Spec leerlus (docs/specs/leerlus.md) AC-5 to AC-7, ADR 0059 point 3: only the main session files a lesson, with
+// `gh issue create --repo <template.repository> --label leerpunt …`; every other form is ask (with a reason), every
+// subagent gets deny on `gh issue create` and on writing `gh issue` commands. Shape as test/hooks/rolhek.test.ts.
+// CHANGED (template-repo, R-TEST-02: de spec noemt dit bestand): the target is `template.repository` in gates.json, in
+// the template and in an app; formerly `onderhoud.repository`, in an app the constant TEMPLATE_REPOSITORY, which is
+// dropped.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-// Een ontbrekende sleutel geeft hier "undefined": de eerste test hieronder faalt dan op een assertie (geen crash bij het laden).
+// A missing key gives "undefined" here: the first test below then fails on an assertion (no crash on load).
 const REPO = String(templateRepositoryVan(echteGates()));
 
 function ctx() {
@@ -133,8 +134,8 @@ describe('subagent: schrijvende gh issue- en gh api-opdrachten', () => {
     ).toStrictEqual(['allow', 'allow', 'deny']);
   });
 
-  // De reviewer valt erbuiten: zijn Bash-witlijst verandert niet en kent gh issue status niet. Een onbekende subagent
-  // (Explore) telt sinds R-ROL-02 strikt als reviewer en valt er dus ook buiten.
+  // The reviewer is left out: its Bash allowlist does not change and does not know gh issue status. An unknown subagent
+  // (Explore) counts strictly as reviewer since R-ROL-02 and so is left out too.
   test.each(SUBAGENTS.filter((agent) => agent !== 'reviewer' && agent !== 'Explore'))(
     'leerlus/AC-7: %s → gh issue view|list|status blijven toegestaan',
     (agent) => {
@@ -148,8 +149,8 @@ describe('subagent: schrijvende gh issue- en gh api-opdrachten', () => {
 });
 
 describe('hoofdsessie: andere gh issue-opdrachten', () => {
-  // Gewijzigd door ADR 0101 (leerlus-bewijs/AC-11): een schrijvende gh issue buiten de leerpuntvormen, hier zonder
-  // --repo, is voor de hoofdsessie ask; vóór ADR 0101 was dat allow. gh api en lezen veranderen niet.
+  // Changed by ADR 0101 (leerlus-bewijs/AC-11): a writing gh issue outside the lesson forms, here without --repo, is
+  // ask for the main session; before ADR 0101 that was allow. gh api and reading do not change.
   test.each(SCHRIJVENDE_COMMANDOS)('leerlus/AC-7: hoofdsessie %s → ask (ADR 0101)', (command) => {
     expect(verdict(bash(command))).toBe('ask');
   });
@@ -162,8 +163,8 @@ describe('hoofdsessie: andere gh issue-opdrachten', () => {
   );
 });
 
-// Review van de bouw-PR: gh vindt het subcommando ook na vlaggen (`gh -R x issue create`), en commandosubstitutie in een
-// commando dat de allow-regel matcht, mag geen schrijvende gh-opdracht verbergen.
+// Review of the build PR: gh also finds the subcommand after flags (`gh -R x issue create`), and command substitution
+// in a command that matches the allow rule may not hide a writing gh command.
 describe('leerpuntvorm: vlaggen vóór het subcommando en substitutie', () => {
   test.each(SUBAGENTS)('leerlus/AC-6: %s → deny op gh -R <repo> issue create en gh issue -R <repo> create', (agent) => {
     expect(verdict(bash(`gh -R ${REPO} issue create --label leerpunt ${BODY}`, agent))).toBe('deny');
@@ -180,7 +181,8 @@ describe('leerpuntvorm: vlaggen vóór het subcommando en substitutie', () => {
     expect(verdict(bash(command))).toBe('ask');
   });
 
-  // Strenger dan ask (eigenaarkeuze 2026-10-27): een variabel woord naast een gh-subcommando weigert het rolhek voor elke rol.
+  // Stricter than ask (owner choice 2026-10-27): the role gate refuses a variable word next to a gh subcommand for
+  // every role.
   test.each([
     { name: '$( ) in de body', command: `${leerpunt()} --body "$(gh issue comment 42 -R iemand/anders -b x)"` },
     { name: 'backticks in de body', command: `${leerpunt()} --body "\`gh issue close 1\`"` },
@@ -205,7 +207,7 @@ describe('leerpuntvorm: vlaggen vóór het subcommando en substitutie', () => {
   });
 });
 
-// Herreview: cobra slaat elke vlag met waarde over, ook onbekende; omhulsels en substitutie in andere programma's.
+// Re-review: cobra skips every flag with a value, also unknown ones; wrappers and substitution in other programs.
 describe('leerpuntvorm: onbekende vlaggen, omhulsels en substitutie', () => {
   test.each([
     'gh --add-label x issue edit 1',
@@ -220,13 +222,13 @@ describe('leerpuntvorm: onbekende vlaggen, omhulsels en substitutie', () => {
     expect(verdict(bash(command, 'developer'))).toBe('deny');
   });
 
-  // Strenger dan ask (eigenaarkeuze 2026-10-27): een onbekende gh-groep of -vlag kan een alias zijn; deny voor elke rol.
+  // Stricter than ask (owner choice 2026-10-27): an unknown gh group or flag can be an alias; deny for every role.
   test('leerlus/AC-5: hoofdsessie, onbekende vlag vóór issue met een andere repo → deny', () => {
     expect(verdict(bash(`gh --recover '' issue create --label leerpunt -R iemand/anders ${BODY}`))).toBe('deny');
   });
 });
 
-// Herreview ronde 3: aliassen, backticks zonder aanhalingstekens en find -exec.
+// Re-review round 3: aliases, backticks without quotes and find -exec.
 describe('leerpuntvorm: aliassen en losse backticks', () => {
   test.each([
     "gh alias set ic 'issue create'",
@@ -252,8 +254,8 @@ describe('leerpuntvorm: aliassen en losse backticks', () => {
   });
 });
 
-// Herreview ronde 4: `gh issue new` is de ingebouwde alias van `gh issue create`; een onbekende vlag zonder `=` neemt het
-// volgende woord mee; een schrijfwoord als optiewaarde maakt een leesopdracht nog geen schrijfopdracht.
+// Re-review round 4: `gh issue new` is the built-in alias of `gh issue create`; an unknown flag without `=` takes the
+// next word along; a write word as an option value does not make a read command a write command.
 describe('leerpuntvorm: gh issue new en schrijfwoorden als optiewaarde', () => {
   test.each(SUBAGENTS)('leerlus/AC-6: %s → deny op gh issue new en verborgen issue create', (agent) => {
     expect(
@@ -293,8 +295,8 @@ describe('leerpuntvorm: gh issue new en schrijfwoorden als optiewaarde', () => {
   });
 });
 
-// Herreview: gh (cobra) slaat lege woorden over bij het zoeken naar een subcommando; een leeg woord of een los `-` vóór de
-// alias mag de deny voor subagents niet ontlopen.
+// Re-review: gh (cobra) skips empty words when looking for a subcommand; an empty word or a bare `-` before the alias
+// may not escape the deny for subagents.
 describe('leerpuntvorm: lege woorden en een los - vóór het subcommando', () => {
   test.each(SUBAGENTS)('leerlus/AC-6: %s → deny op gh met een leeg woord of los - vóór issue create', (agent) => {
     expect(
@@ -305,11 +307,12 @@ describe('leerpuntvorm: lege woorden en een los - vóór het subcommando', () =>
   });
 });
 
-// Issue #317: `pnpm app:init` haalt `onderhoud` uit gates.json; de leerpuntvorm moet dan blijven werken met
-// `template.repository` als doel (leerlus AC-5/AC-6, ADR 0059; template-repo AC-3). Geplande gates.json uit planAppInit.
+// Issue #317: `pnpm app:init` removes `onderhoud` from gates.json; the lesson form must then keep working with
+// `template.repository` as target (leerlus AC-5/AC-6, ADR 0059; template-repo AC-3). Planned gates.json from
+// planAppInit.
 describe('na pnpm app:init: gates.json zonder onderhoud', () => {
-  // Plannen kan alleen in de template (in een app is package.json al hernoemd en gooit planAppInit); daar is de echte
-  // gates.json al de app-vorm.
+  // Planning works only in the template (in an app package.json is already renamed and planAppInit throws); there the
+  // real gates.json already has the app form.
   const gatesText = (): string => {
     const real = readFileSync('.claude/gates.json', 'utf8');
     if (config.onderhoud === undefined) return real;
@@ -343,8 +346,9 @@ describe('na pnpm app:init: gates.json zonder onderhoud', () => {
   });
 });
 
-// GEWIJZIGD (template-repo AC-3): niet meer `onderhoud.repository` maar `template.repository` bepaalt het doel; een andere waarde
-// in `onderhoud` verandert het doel niet (check-docs eist dat de twee gelijk zijn, het rolhek leest alleen `template`).
+// CHANGED (template-repo AC-3): no longer `onderhoud.repository` but `template.repository` sets the target; another
+// value in `onderhoud` does not change the target (check-docs requires the two to be equal, the role gate reads only
+// `template`).
 describe('template.repository is leidend voor het leerpuntdoel', () => {
   const forkConfig = loadConfig(
     JSON.stringify({

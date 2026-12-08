@@ -20,10 +20,11 @@ import * as prVerify from '../../scripts/kit/pr-verify.mjs';
 import * as prSamenvoegen from '../../scripts/kit/pr-merge.mjs';
 import { expectAbsent } from '../support/absence';
 
-// Besluit van de eigenaar (2026-11-12): de toets ACHTERAF op effect ("rolhek-effect") verdwijnt. Wat blijft: de toets VOORAF
-// (`decide`, PreToolUse), het schrijfrecht per rol en de Stop-checks van de werkstraat.
-// GEWIJZIGD (leerpunt #760, eigenaarakkoord 2026-11-18): `.claude/settings.json` roept de effect-hook niet meer aan, dus de lege
-// huls `rails/hooks/effect.mjs` en de weigering van `pnpm rolhek:overnemen` in het rolhek zijn weg, met hun gevallen hier.
+// Decision of the owner (2026-11-12): the check AFTERWARDS on effect ("rolhek-effect") goes. What stays: the check
+// BEFOREHAND (`decide`, PreToolUse), the write access per role and the Stop checks of the workflow.
+// CHANGED (leerpunt #760, eigenaarakkoord 2026-11-18): `.claude/settings.json` no longer calls the effect hook, so the
+// empty shell `rails/hooks/effect.mjs` and the refusal of `pnpm rolhek:overnemen` in the role gate are gone, with their
+// cases here.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const lees = (rel: string): string => readFileSync(path.join(ROOT, rel), 'utf8');
 
@@ -75,7 +76,7 @@ function schrijf(root: string, rel: string, tekst: string): void {
   writeFileSync(path.join(root, rel), tekst);
 }
 
-/** Alle bestanden onder `map` (relatief aan de root), zonder node_modules, .git en .cache. */
+/** All files under `map` (relative to the root), without node_modules, .git and .cache. */
 function bestanden(map: string): string[] {
   const volledig = path.join(ROOT, map);
   if (!existsSync(volledig)) return [];
@@ -86,7 +87,7 @@ function bestanden(map: string): string[] {
   });
 }
 
-/** Een repository met een lokale bare `origin`, een gecommitte `.claude/gates.json` en `origin/main` (de basis van `verifyWorktree`). */
+/** A repo with a local bare `origin`, a committed `.claude/gates.json` and `origin/main` (base of `verifyWorktree`). */
 function repoMetOrigin(): string {
   const bare = nieuweDir('bare');
   git(bare, 'init', '-q', '--bare', '-b', 'main');
@@ -102,19 +103,19 @@ function repoMetOrigin(): string {
   return a;
 }
 
-// ---- 1. de bestanden --------------------------------------------------------------------------------------------------
+// ---- 1. the files ---------------------------------------------------------------------------------------------------
 
 describe('effecttoets-weg: de bestanden', () => {
   test('effecttoets-weg: de modules van de toets achteraf, het overnamescript en de huls rails/hooks/effect.mjs bestaan niet meer', () => {
-    // Controle dat de toets bestaande bestanden ziet: wat blijft, bestaat.
+    // Check that the test sees existing files: what stays, exists.
     expect(BLIJFT.filter((rel) => existsSync(path.join(ROOT, rel)))).toStrictEqual([...BLIJFT]);
     expect(VERWIJDERD.filter((rel) => existsSync(path.join(ROOT, rel)))).toStrictEqual([]);
   });
 });
 
-// ---- 2. settings.json roept de effect-hook niet aan --------------------------------------------------------------------
+// ---- 2. settings.json does not call the effect hook -----------------------------------------------------------------
 
-/** Alle `command`-teksten onder een JSON-waarde. */
+/** All `command` texts under a JSON value. */
 function commandos(waarde: unknown): string[] {
   if (Array.isArray(waarde)) return waarde.flatMap(commandos);
   if (typeof waarde !== 'object' || waarde === null) return [];
@@ -123,7 +124,7 @@ function commandos(waarde: unknown): string[] {
   );
 }
 
-/** De events die `.claude/settings.json` aan de effect-hook geeft (`...hooks/effect.mjs" <event>`), uit het echte bestand. */
+/** The events `.claude/settings.json` gives the effect hook (`...hooks/effect.mjs" <event>`), from the real file. */
 function effectEvents(): string[] {
   const settings: unknown = JSON.parse(lees('.claude/settings.json'));
   const events = commandos(settings)
@@ -132,7 +133,7 @@ function effectEvents(): string[] {
   return [...new Set(events)].toSorted();
 }
 
-/** Een git-repository met de echte `gates.json`, voor `werkstraat session-start` (sectie 5). */
+/** A git repository with the real `gates.json`, for `werkstraat session-start` (section 5). */
 function hulsRepo(): string {
   const root = nieuweDir('huls');
   git(root, 'init', '-q', '-b', 'main');
@@ -150,13 +151,13 @@ describe('effecttoets-weg: de effect-hook in settings.json', () => {
   });
 });
 
-// ---- 3. geen verwijzingen meer -----------------------------------------------------------------------------------------
+// ---- 3. no references left ------------------------------------------------------------------------------------------
 
 const TEKSTBESTANDEN = [...bestanden('rails'), ...bestanden('scripts'), ...bestanden('.claude/hooks')].filter((rel) =>
   /\.(mjs|cjs|js|ts|json)$/.test(rel),
 );
 
-/** `expectAbsent` per bestand, met de bestandsnaam in de fout. */
+/** `expectAbsent` per file, with the file name in the error. */
 function nergensIn(
   patroon: RegExp,
   voorbeelden: Parameters<typeof expectAbsent>[2],
@@ -191,7 +192,7 @@ describe('effecttoets-weg: niets importeert of start een verwijderde module', ()
     });
   });
 
-  // GEWIJZIGD (leerpunt #760): ook rolhek.mjs noemt het vervallen script niet meer; de weigering is weg.
+  // CHANGED (leerpunt #760): rolhek.mjs no longer names the withdrawn script either; the refusal is gone.
   test('effecttoets-weg: geen bestand noemt rolhek-overnemen of rolhek:overnemen', () => {
     nergensIn(/rolhek-overnemen|rolhek:overnemen/, {
       recognizes: ['node scripts/kit/rolhek-overnemen.mjs', 'pnpm rolhek:overnemen'],
@@ -265,7 +266,7 @@ describe('effecttoets-weg: niets importeert of start een verwijderde module', ()
   });
 });
 
-// ---- 4. pr:verify en pr:merge ------------------------------------------------------------------------------------------
+// ---- 4. pr:verify and pr:merge --------------------------------------------------------------------------------------
 
 describe('effecttoets-weg: pr:verify en pr:merge', () => {
   test('effecttoets-weg: geen van beide exporteert nog verifyEffect of afgeschermdNu; verifyWorktree blijft', () => {
@@ -347,7 +348,7 @@ describe('effecttoets-weg: pr:verify en pr:merge', () => {
   });
 });
 
-// ---- 5. de werkstraat --------------------------------------------------------------------------------------------------
+// ---- 5. the workflow ------------------------------------------------------------------------------------------------
 
 function werkstraat(event: string, input: string, projectDir: string) {
   const result = spawnSync(process.execPath, [path.join(ROOT, 'rails/hooks/werkstraat.mjs'), event], {
@@ -370,8 +371,8 @@ describe('effecttoets-weg: de werkstraat laadt en toetst nog', () => {
   });
 
   test('effecttoets-weg: de Stop-checks van de werkstraat blokkeren nog (reviewer zonder rapport, kapotte invoer)', () => {
-    // Hetzelfde geval als `werkstraat-script.test.ts` (TS2322 in een tijdelijke repo); dat vraagt `pnpm`, dus hier de
-    // checks die zonder pnpm blokkeren: een reviewer zonder rapport en een Stop met kapotte invoer.
+    // The same case as `werkstraat-script.test.ts` (TS2322 in a temporary repo); that needs `pnpm`, so here the
+    // checks that block without pnpm: a reviewer without a report and a Stop with broken input.
     const reviewer = werkstraat(
       'subagent-stop',
       JSON.stringify({ agent_type: 'reviewer', last_assistant_message: 'ok' }),
@@ -393,7 +394,7 @@ describe('effecttoets-weg: de werkstraat laadt en toetst nog', () => {
   });
 });
 
-// ---- 6. het rolhek vooraf blijft ---------------------------------------------------------------------------------------
+// ---- 6. the role gate beforehand stays ------------------------------------------------------------------------------
 
 const FILES: Record<string, string> = {
   'package.json': JSON.stringify({ name: 'x', scripts: { lint: 'eslint .' } }, null, 2),
@@ -442,7 +443,7 @@ describe('effecttoets-weg: het rolhek vooraf (decide) is voor de kern ongewijzig
   });
 });
 
-// ---- 7. checks per rol ------------------------------------------------------------------------------------------------
+// ---- 7. checks per role ---------------------------------------------------------------------------------------------
 
 const ROLLEN = [
   { naam: 'hoofdsessie', agent: undefined },
@@ -453,8 +454,8 @@ const ROLLEN = [
   { naam: 'docs', agent: 'docs' },
 ] as const;
 
-// De uitkomst van `decide` per rol voor twee gewone checks. `reviewer` weigert van zichzelf elk commando buiten de leeslijst
-// (framework §8), met één melding.
+// The outcome of `decide` per role for two ordinary checks. `reviewer` by itself refuses every command outside the read
+// list (framework §8), with one notice.
 const CHECKS = ['pnpm pr:verify 1', 'pnpm ratchet'] as const;
 
 describe.each(ROLLEN)('effecttoets-weg: een gewone check voor $naam', ({ naam, agent }) => {

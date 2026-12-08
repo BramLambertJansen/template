@@ -7,9 +7,9 @@ import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
 import { APP_PAYMENTS, optioneel, type Optioneel } from '../rails/app-padtabel-kit';
 import { nieuw } from '../rails/padtabel-kit';
 
-// Spec app-padtabel (Design, "Absent or forged"; AC-7, AC-8): buiten een hook onderscheidt `readOptional` van het basisobject
-// echte afwezigheid (`{ afwezig: true }`, de enige uitkomst die "geen app-rijen" mag betekenen) van een basisobject dat er wel
-// is maar niet gelezen kan worden: een ontbrekend of kapot blob- of tree-object, een gitlink of een symlink op het pad gooit.
+// Spec app-padtabel (Design, "Absent or forged"; AC-7, AC-8): outside a hook `readOptional` of the base object tells
+// real absence (`{ afwezig: true }`, the only outcome that may mean "geen app-rijen") apart from a base object that is
+// there but cannot be read: a missing or broken blob or tree object, a gitlink or a symlink on the path throws.
 const APP = '.claude/gates.app.json';
 const APP_TEKST = `${JSON.stringify(APP_PAYMENTS)}\n`;
 const GATES_TEKST = `${JSON.stringify(nieuw())}\n`;
@@ -30,7 +30,7 @@ function git(cwd: string, ...args: string[]): string {
   return result.stdout.trim();
 }
 
-/** Een repo met één commit met deze bestanden (alle objecten los, niet ingepakt) en de SHA van die commit. */
+/** A repo with one commit with these files (all objects loose, not packed) and the SHA of that commit. */
 function repoMet(files: Record<string, string>): { dir: string; sha: string } {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'app-padtabel-buiten-')));
   dirs.push(dir);
@@ -46,7 +46,7 @@ function repoMet(files: Record<string, string>): { dir: string; sha: string } {
 
 const metApp = () => repoMet({ '.claude/gates.json': GATES_TEKST, [APP]: APP_TEKST });
 
-/** Het losse objectbestand van `oid`; de test faalt als het object niet los staat. */
+/** The loose object file of `oid`; the test fails when the object is not loose. */
 function losseObject(dir: string, oid: string): string {
   return path.join(dir, '.git/objects', oid.slice(0, 2), oid.slice(2));
 }
@@ -62,7 +62,7 @@ function beschadig(dir: string, oid: string) {
   writeFileSync(losseObject(dir, oid), Buffer.from('dit is geen zlib-stroom'));
 }
 
-/** `readOptional` buiten een hook (geen anker), op de commit `sha`. */
+/** `readOptional` outside a hook (no anchor), on the commit `sha`. */
 function lezer(dir: string, sha: string): (pad: string) => Optioneel {
   const basis = trustedBase(dir, sha);
   const functie: unknown =
@@ -75,7 +75,7 @@ function lezer(dir: string, sha: string): (pad: string) => Optioneel {
 }
 
 beforeEach(() => {
-  // Buiten een hook is er geen anker.
+  // Outside a hook there is no anchor.
   Reflect.deleteProperty(process.env, 'RAILS_ANKER');
 });
 
@@ -88,7 +88,7 @@ describe('app-padtabel/AC-7 readOptional van de vertrouwde basis buiten een hook
     const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, 'README.md': 'x\n' });
 
     expect(lezer(dir, sha)(APP)).toStrictEqual({ afwezig: true });
-    // Ook als `.claude` zelf ontbreekt.
+    // Also when `.claude` itself is missing.
     const zonderClaude = repoMet({ 'README.md': 'x\n' });
     expect(lezer(zonderClaude.dir, zonderClaude.sha)(APP)).toStrictEqual({ afwezig: true });
   });
@@ -121,14 +121,14 @@ describe('app-padtabel/AC-7 readOptional van de vertrouwde basis buiten een hook
 
   test('app-padtabel/AC-7: een gitlink (160000) op het pad gooit', () => {
     const { dir } = repoMet({ '.claude/gates.json': GATES_TEKST });
-    // Een submodule-commit die niet in deze repo staat, zoals bij een echte submodule.
+    // A submodule commit that is not in this repo, as with a real submodule.
     git(dir, 'update-index', '--add', '--cacheinfo', `160000,${'a'.repeat(40)},${APP}`);
     git(dir, 'commit', '-q', '-m', 'gitlink');
     const gitlink = git(dir, 'rev-parse', 'HEAD');
     expect(git(dir, 'ls-tree', gitlink, APP)).toContain('160000 commit');
 
     expect(() => lezer(dir, gitlink)(APP)).toThrow();
-    // Het bestaande bestand ernaast blijft leesbaar.
+    // The existing file next to it stays readable.
     expect(lezer(dir, gitlink)('.claude/gates.json')).toBe(GATES_TEKST);
   });
 

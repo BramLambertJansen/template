@@ -91,7 +91,7 @@ describe('documentInfo: inhoud en afgeleide status scheiden', () => {
     expect(info?.digest).not.toBe(DIGEST);
   });
 
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-17, ADR 0104): een oude `status: gebouwd` leest als `goedgekeurd`.
+  // CHANGED (gebouwd-zonder-nummer/AC-17, ADR 0104): an old `status: gebouwd` reads as `goedgekeurd`.
   test.each([
     ['voorstel', 'voorstel'],
     ['goedgekeurd', 'goedgekeurd'],
@@ -139,9 +139,9 @@ describe('documentInfo: inhoud en afgeleide status scheiden', () => {
   });
 });
 
-// GEWIJZIGD (spec gebouwd-zonder-nummer, ADR 0095): de gevallen van `changeStatus` zijn weg met `pnpm docs:status`.
+// CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the cases of `changeStatus` are gone with `pnpm docs:status`.
 
-// AC-15: readRegistry blijft tolerant en strikt: oude main-commits met records worden nog gelezen (status-git.mjs).
+// AC-15: readRegistry stays tolerant and strict: old main commits with records are still read (status-git.mjs).
 describe('readRegistry: strikte eigenaarsbesluiten', () => {
   test('de complete fixture wordt ongewijzigd gelezen', () => {
     const expected = registry();
@@ -149,8 +149,8 @@ describe('readRegistry: strikte eigenaarsbesluiten', () => {
     expect(readRegistry(JSON.stringify(expected))).toStrictEqual(expected);
   });
 
-  // GEWIJZIGD (spec padtabel AC-14, ADR 0079, eigenaarakkoord 2026-11-04): een register zonder `decisions` werd geweigerd;
-  // sinds de besluitrecords vervallen is het de normale vorm en wordt het gelezen met een lege lijst.
+  // CHANGED (spec padtabel AC-14, ADR 0079, eigenaarakkoord 2026-11-04): a registry without `decisions` was refused;
+  // since the decision records were withdrawn it is the normal form and is read with an empty list.
   test('ontbrekende besluiten wordt gelezen als lege lijst', () => {
     expect(readRegistry(JSON.stringify({ version: 1, requiredChecks: ['gate:fast'] }))).toStrictEqual({
       version: 1,
@@ -225,7 +225,8 @@ describe('readRegistry: strikte eigenaarsbesluiten', () => {
 });
 
 describe('canRecordStatus: alleen inhoudelijk bewezen administratie', () => {
-  // AC-15 (compacte-kennisbasis-rails, PR 6b): record geeft niets meer; alleen dezelfde status en digest als main telt.
+  // AC-15 (compacte-kennisbasis-rails, PR 6b): a record grants nothing any more; only the same status and digest as
+  // main count.
   test('een registrybesluit geeft geen statusrecht meer, ook niet voor zijn doelstatus', () => {
     expect(canRecordStatus({ file: SPEC, text: APPROVED }, authority())).toBe(false);
     expect(canRecordStatus({ file: SPEC, text: PROPOSED }, authority())).toBe(false);
@@ -234,8 +235,8 @@ describe('canRecordStatus: alleen inhoudelijk bewezen administratie', () => {
     );
   });
 
-  // GEWIJZIGD (AC-15, review): de basis is nu WAAR (main heeft dezelfde status en digest, geen record); elke rij verandert
-  // precies één voorwaarde en moet daardoor onwaar worden. Eerder was elke rij onwaar door het ontbrekende record.
+  // CHANGED (AC-15, review): the base is now TRUE (main has the same status and digest, no record); each row changes
+  // exactly one condition and must therefore become false. Before, each row was false because of the missing record.
   const geldig = (change: Partial<Authority> = {}) =>
     authority({ trusted: (file) => (file === SPEC ? APPROVED : null), registry: registry([]), ...change });
 
@@ -300,7 +301,7 @@ describe('canRecordStatus: alleen inhoudelijk bewezen administratie', () => {
     expect(canRecordStatus({ file: ADR, text: ADR_PROPOSED }, existing)).toBe(false);
   });
 
-  // AC-15: record geeft niets meer; ook een passend ADR-besluit geeft geen acceptatierecht.
+  // AC-15: a record grants nothing any more; a matching ADR decision does not grant the right to accept either.
   test('ADR-acceptatie wordt niet meer uit een passend registrybesluit afgeleid', () => {
     const digest = createHash('sha256')
       .update(ADR_PROPOSED.replace('Status: voorgesteld — 2026-10-13.\n', ''))
@@ -315,8 +316,8 @@ describe('canRecordStatus: alleen inhoudelijk bewezen administratie', () => {
     expect(canRecordStatus({ file: ADR, text: ADR_ACCEPTED }, { ...accepted, registry: registry([]) })).toBe(false);
   });
 
-  // GEWIJZIGD (gebouwd-zonder-nummer/AC-20, ADR 0104): een nieuwe `gebouwd`-regel wordt nooit vastgelegd; staat dezelfde
-  // letterlijke regel al in de vertrouwde basis, dan verandert de administratie niets aan `gebouwd`.
+  // CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): a new `gebouwd` line is never recorded; when the same literal line
+  // is already in the trusted base, the bookkeeping changes nothing about `gebouwd`.
   test.each([
     [PROPOSED, false],
     [APPROVED, false],

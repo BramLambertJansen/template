@@ -9,9 +9,10 @@ import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { APP_PAYMENTS, laadVertrouwdeTekstOptioneel, optioneel, type Optioneel } from '../rails/app-padtabel-kit';
 import { nieuw } from '../rails/padtabel-kit';
 
-// Spec app-padtabel: het rolhek leest `.claude/gates.app.json` uit dezelfde bron als `.claude/gates.json`. In een hook (anker
-// gezet) uit het anker, gecontroleerd gelezen (AC-7, AC-8); daarbuiten uit dezelfde commit als gates.json, en alleen als
-// gates.json uit de werkmap komt ook het app-bestand uit de werkmap (Design, Readers). Remotes en netwerk komen er niet aan te pas.
+// Spec app-padtabel: the role gate reads `.claude/gates.app.json` from the same source as `.claude/gates.json`. In a
+// hook (anchor set) from the anchor, read with verification (AC-7, AC-8); outside one from the same commit as
+// gates.json, and only when gates.json comes from the worktree does the app file come from the worktree too (Design,
+// Readers). Remotes and network play no part.
 const ROLHEK_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
 const APP = '.claude/gates.app.json';
 const dirs: string[] = [];
@@ -46,7 +47,7 @@ function write(dir: string, files: Record<string, string>) {
   }
 }
 
-/** Schrijft de bestanden, commit ze en geeft de SHA van de commit. */
+/** Writes the files, commits them and returns the SHA of the commit. */
 function commit(dir: string, files: Record<string, string>, message = 'c'): string {
   write(dir, files);
   git(dir, 'add', '-A');
@@ -61,7 +62,7 @@ function newRepo(): string {
 }
 
 beforeEach(() => {
-  // Buiten een hook is er geen anker; een test die er een wil, zet hem zelf.
+  // Outside a hook there is no anchor; a test that wants one sets it itself.
   Reflect.deleteProperty(process.env, 'RAILS_ANKER');
 });
 
@@ -70,7 +71,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-// ---------- vervalste objecten (zoals vertrouwde-basis-anker.test.ts) ----------
+// ---------- forged objects (like vertrouwde-basis-anker.test.ts) ----------
 
 type Entry = [mode: string, name: string, oid: string];
 
@@ -80,7 +81,7 @@ function treeBody(entries: Entry[]): Buffer {
   );
 }
 
-/** Vervangt het losse object `oid` door een ander object; git leest een los object zonder de hash te controleren. */
+/** Replaces the loose object `oid` with another object; git reads a loose object without checking the hash. */
 function forgeLoose(dir: string, oid: string, object: { type: string; body: Buffer }) {
   const { type, body } = object;
   const file = path.join(dir, '.git/objects', oid.slice(0, 2), oid.slice(2));
@@ -109,7 +110,7 @@ function hashObject(dir: string, text: string): string {
 const APP_TEKST = `${JSON.stringify(APP_PAYMENTS)}\n`;
 const GATES_TEKST = `${JSON.stringify(nieuw())}\n`;
 
-/** Een repo met een app-bestand, een gewoon bestand, een symlink en een submodule; `.claude` bestaat. */
+/** A repo with an app file, a regular file, a symlink and a submodule; `.claude` exists. */
 function metApp() {
   const dir = newRepo();
   const sha = commit(dir, {
@@ -126,14 +127,14 @@ function metApp() {
   return { dir, sha: git(dir, 'rev-parse', 'HEAD') };
 }
 
-/** Een repo waarvan `.claude` bestaat maar het app-bestand ontbreekt. */
+/** A repo in which `.claude` exists but the app file is missing. */
 function zonderApp() {
   const dir = newRepo();
   const sha = commit(dir, { '.claude/gates.json': GATES_TEKST, 'README.md': 'x\n' });
   return { dir, sha };
 }
 
-/** Een repo waarin het app-bestand een symlink is. */
+/** A repo in which the app file is a symlink. */
 function appAlsSymlink() {
   const dir = newRepo();
   write(dir, { '.claude/gates.json': GATES_TEKST });
@@ -159,7 +160,7 @@ describe('app-padtabel/AC-7 vertrouwdeTekstOptioneel(root, sha, pad)', () => {
 
     expect(lees(dir, sha, APP)).toStrictEqual({ afwezig: true });
     expect(lees(dir, sha, 'bestaat-niet.json')).toStrictEqual({ afwezig: true });
-    // Het bestaande bestand ernaast blijft leesbaar.
+    // The existing file next to it stays readable.
     expect(lees(dir, sha, '.claude/gates.json')).toBe(GATES_TEKST);
   });
 
@@ -236,9 +237,9 @@ describe('app-padtabel/AC-7 vertrouwdeTekstOptioneel(root, sha, pad)', () => {
   });
 });
 
-// ---------- het basisobject van authority-context: readOptional ----------
+// ---------- the base object of authority-context: readOptional ----------
 
-/** `readOptional` van het basisobject, of een mislukte assertie als die ontbreekt; gooit pas als je de lezer aanroept. */
+/** `readOptional` of the base object, or a failed assertion if it is missing; throws only once the reader is called. */
 function basisLezer(basis: ReturnType<typeof trustedBase>): (pad: string) => Optioneel {
   const functie: unknown =
     basis === null ? undefined : Object.entries(basis).find(([sleutel]) => sleutel === 'readOptional')?.[1];
@@ -295,18 +296,18 @@ describe('app-padtabel/AC-7 het basisobject krijgt readOptional', () => {
   });
 });
 
-// ---------- AC-8: het rolhek-script in een hook ----------
+// ---------- AC-8: the role gate script in a hook ----------
 
 interface AnkerOpzet {
-  /** gates.json van het anker */
+  /** gates.json of the anchor */
   gates?: string;
-  /** het app-bestand in het anker; null: het anker heeft er geen */
+  /** the app file in the anchor; null: the anchor has none */
   app: string | null;
-  /** het app-bestand in de werkmap (niet gecommit) */
+  /** the app file in the worktree (not committed) */
   werk?: string;
 }
 
-/** Repo met het anker als enige commit (github-url zonder netwerk), branch feat/x en een werkmap. */
+/** Repo with the anchor as its only commit (github url without network), branch feat/x and a worktree. */
 function ankerRepo(opzet: AnkerOpzet) {
   const dir = newRepo();
   const bestanden: Record<string, string> = { '.claude/gates.json': opzet.gates ?? GATES_TEKST, 'README.md': 'x\n' };
@@ -362,7 +363,7 @@ describe('app-padtabel/AC-8 rolhek in een hook: het app-bestand uit het anker', 
     const hoofd = runRolhek({ dir, anker }, 'payments/x.ts');
 
     expect([developer.status, hoofd.status, asks(hoofd.stdout)]).toStrictEqual([0, 0, false]);
-    // Wat de template al beschermt, blijft beschermd: .claude/** is voorReview.
+    // What the template already protects stays protected: .claude/** is voorReview.
     expect(runRolhek({ dir, anker }, '.claude/x.json', 'developer').status).toBe(2);
   });
 
@@ -420,14 +421,14 @@ describe('app-padtabel/AC-8 rolhek in een hook: het app-bestand uit het anker', 
   });
 });
 
-// ---------- buiten een hook: dezelfde bron als gates.json ----------
+// ---------- outside a hook: the same source as gates.json ----------
 
-/** De lijsten uit de rolhek-context; `voorReview` bevat de globs met schrijven voorReview of hoger. */
+/** The lists from the role gate context; `voorReview` holds the globs with schrijven voorReview or higher. */
 function voorReview(dir: string): string[] {
   return rolhekContext(dir, dir).config.voorReview ?? [];
 }
 
-/** Een repo met origin/main op een eerste commit (de vertrouwde basis), github-url zonder netwerk en een werkmap. */
+/** A repo with origin/main on a first commit (the trusted base), github url without network and a worktree. */
 function basisRepo(opzet: { app: string | null; werk?: string | null }) {
   const dir = newRepo();
   const bestanden: Record<string, string> = { '.claude/gates.json': GATES_TEKST, 'README.md': 'x\n' };

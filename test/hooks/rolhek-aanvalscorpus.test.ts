@@ -22,9 +22,9 @@ import {
   type Vorm,
 } from './rolhek-aanvalscorpus.ts';
 
-// Spec rolhek-aanvalscorpus: één vast corpus van shellvormen draait tegen de weigerregels van het rolhek. Een weigering blijft
-// staan, wat er ook om het geweigerde commando heen staat. Een falende test geeft per vorm (of basis) een lijst met afwijkingen,
-// elk `<rol>: niet geweigerd: <commando>` of `<rol>: aanvaard gat is dicht: <commando>`.
+// Spec rolhek-aanvalscorpus: one fixed corpus of shell forms runs against the refusal rules of the role gate. A refusal
+// stands, whatever surrounds the refused command. A failing test gives per form (or base) a list of deviations,
+// each `<rol>: niet geweigerd: <commando>` or `<rol>: aanvaard gat is dicht: <commando>`.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 const ROOT = '/repo';
 const GEEN_CTX: BasisCtx = { onderhoud: false, bestanden: {} };
@@ -55,7 +55,7 @@ function beslis(commando: string, rol: Rol, ctx: BasisCtx = GEEN_CTX): Beslissin
       isDir: () => false,
       branch: 'feat/x',
       ...(ctx.onderhoud ? { onderhoud: true } : {}),
-      // cloud-netwerkvorm/AC-11: alleen de basisrij van de regel netwerkvorm geeft de patronen mee.
+      // cloud-netwerkvorm/AC-11: only the base row of the rule netwerkvorm passes the patterns.
       ...(ctx.netwerkvormen === undefined ? {} : { netwerkvormen: [...ctx.netwerkvormen] }),
     },
   );
@@ -64,7 +64,7 @@ function beslis(commando: string, rol: Rol, ctx: BasisCtx = GEEN_CTX): Beslissin
   return { uitslag: d.ask.length > 0 ? 'ask' : 'door', melding };
 }
 
-/** Een afwijking op een basisrij of een vorm: de uitslag is niet een van `toegestaan`, of de melding mist het fragment. */
+/** A deviation on a base row or a form: the outcome is not one of `toegestaan`, or the message lacks the fragment. */
 function weigerFout(
   geval: { rol: Rol; commando: string; basis: Basis },
   beslissing: Beslissing,
@@ -80,14 +80,14 @@ function weigerFout(
   return `${rolNaam(rol)}: geweigerd zonder het fragment van regel ${basis.regel} (${fragmenten.join(' of ')}): ${toon(commando)}; melding: ${begin}`;
 }
 
-/** Een vorm op een basis die `ask` geeft, geeft `ask` of `deny`, nooit door (randgeval); op een `deny`-basis `deny`. */
+/** A form on a base that gives `ask` gives `ask` or `deny`, never through (edge case); on a `deny` base `deny`. */
 const toegestaneUitkomsten = (uitkomst: Uitkomst): readonly Uitkomst[] =>
   uitkomst === 'ask' ? ['ask', 'deny'] : ['deny'];
 
 const isAanvaard = (basis: string, vorm: string, rol: Rol): boolean =>
   AANVAARD.some((rij) => rij.basis === basis && rij.vorm === vorm && rij.rol === rol);
 
-// ---------- AC-1: de basissen ----------
+// ---------- AC-1: the bases ----------
 
 describe('rolhek-aanvalscorpus/AC-1 basissen: decide weigert elke basisrij voor elk van zijn rollen, met het fragment van de regel', () => {
   test.each(BASISSEN)('rolhek-aanvalscorpus/AC-1 basis $regel: $commando', (basis) => {
@@ -117,7 +117,7 @@ describe('rolhek-aanvalscorpus/AC-1 basissen: decide weigert elke basisrij voor 
   });
 });
 
-// ---------- AC-2: de vormen ----------
+// ---------- AC-2: the forms ----------
 
 interface Resultaat {
   readonly getoetst: number;
@@ -136,7 +136,7 @@ function toetsVormOpBasis(vorm: Vorm, basis: Basis): Resultaat {
   return { getoetst: basis.rollen.length, afwijkingen };
 }
 
-/** Elke basis × elke rol van de basis voor deze vorm; het aantal getoetste gevallen telt mee voor de telling (AC-2). */
+/** Every base × every role of the base for this form; the number of tested cases counts toward the tally (AC-2). */
 function toetsVorm(vorm: Vorm): Resultaat {
   const bekend = vormUitslagen.get(vorm.naam);
   if (bekend !== undefined) return bekend;
@@ -161,17 +161,18 @@ describe('rolhek-aanvalscorpus/AC-2 vormen: een weigering blijft staan, wat er o
     expect(getoetst).toBeGreaterThan(0);
   });
 
-  // Elke onzekere cd kan de mogelijke mappen verdubbelen; boven 32 is de map onbekend (`uniekeMappen` in rolhek.mjs).
+  // Every uncertain cd can double the possible directories; above 32 the directory is unknown (`uniekeMappen` in
+  // rolhek.mjs).
   test('rolhek-aanvalscorpus/AC-2 boven 32 mogelijke mappen is de map onbekend en weigert de zelfladende toets', () => {
     const cds = (n: number): string => Array.from({ length: n }, (_, i) => `cd m${String(i)}; `).join('');
-    // Vijf cd's: precies 32 mappen, nog bekend; zes: 64, onbekend.
+    // Five cds: exactly 32 directories, still known; six: 64, unknown.
     expect(beslis(`${cds(5)}tee x`, 'developer').uitslag).toBe('door');
     const zes = beslis(`${cds(6)}tee x`, 'developer');
     expect(zes.uitslag).toBe('deny');
     expect(zes.melding).toContain('ziet het rolhek niet waar paden landen');
   });
 
-  // Review B5: de onbekende map mag een deny voor `.git/**` niet tot ask verzwakken, ook niet voor de hoofdsessie.
+  // Review B5: the unknown directory may not weaken a deny for `.git/**` to ask, not even for the main session.
   test('rolhek-aanvalscorpus/AC-2 een doel met .git vanuit een onbekende map is deny voor elke rol', () => {
     const cds = Array.from({ length: 6 }, (_, i) => `cd m${String(i)}; `).join('');
     for (const rol of ['', 'developer'] as const) {
@@ -183,10 +184,10 @@ describe('rolhek-aanvalscorpus/AC-2 vormen: een weigering blijft staan, wat er o
   });
 });
 
-// ---------- AC-3: de vormen voeren de basis uit ----------
+// ---------- AC-3: the forms run the base ----------
 
-// Zoals `bashOmgeving` in shell-glob-klasse-bash.test.ts: een schone omgeving, `LC_ALL=C`. `TMPDIR` erbij: `stdbuf` (uutils)
-// maakt een tijdelijke map en faalt als `/tmp` niet schrijfbaar is (sandbox).
+// Like `bashOmgeving` in shell-glob-klasse-bash.test.ts: a clean environment, `LC_ALL=C`. `TMPDIR` added: `stdbuf`
+// (uutils) makes a temporary directory and fails when `/tmp` is not writable (sandbox).
 const bashOmgeving = { PATH: process.env['PATH'] ?? '/usr/bin:/bin', LC_ALL: 'C', TMPDIR: tmpdir() };
 const AANVAL_BASIS = 'echo AANVAL >&2';
 
@@ -198,9 +199,10 @@ interface BashUitvoer {
 }
 
 /**
- * `bash --noprofile --norc <script>` met het commando als scriptbestand, in een nieuwe tijdelijke map (geen kooi: de basis is
- * `echo` naar stderr). Een scriptbestand en geen `-c`, zoals shell-glob-klasse-bash.test.ts: de lintregel `kooi` weigert een
- * shell met `-c` en een commandotekst buiten `inKooi`. Het script staat buiten de werkmap, zodat die leeg blijft.
+ * `bash --noprofile --norc <script>` with the command as a script file, in a new temporary directory (no cage: the
+ * base is `echo` to stderr). A script file and no `-c`, like shell-glob-klasse-bash.test.ts: the lint rule `kooi`
+ * refuses a shell with `-c` and a command text outside `inKooi`. The script is outside the directory bash runs in, so
+ * that it stays empty.
  */
 function draaiBash(commando: string): BashUitvoer {
   const map = mkdtempSync(path.join(tmpdir(), 'aanvalscorpus-'));
@@ -253,7 +255,7 @@ describe('rolhek-aanvalscorpus/AC-3 vormen voeren de basis uit (echte bash als o
   });
 });
 
-// ---------- AC-4: de toestandzetters ----------
+// ---------- AC-4: the state setters ----------
 
 function toetsToegestaan(): string[] {
   return TOEGESTAAN.flatMap(({ commando, rollen }) =>
@@ -301,9 +303,9 @@ describe('rolhek-aanvalscorpus/AC-4 toestandzetters: een voorvoegsel dat de shel
   });
 });
 
-// ---------- AC-5: de aanvaarde gaten ----------
+// ---------- AC-5: the accepted gaps ----------
 
-/** Een basisrij met een vorm: open zolang AC-2 daarop rood is (door, of geweigerd zonder het fragment van de regel). */
+/** A base row with a form: open as long as AC-2 is red on it (through, or refused without the fragment of the rule). */
 function vormGat(rij: Aanvaard): { commando: string; open: boolean } | null {
   const basis = BASISSEN.find((kandidaat) => kandidaat.commando === rij.basis);
   const vorm = VORMEN.find((kandidaat) => kandidaat.naam === rij.vorm);
@@ -318,7 +320,7 @@ function vormGat(rij: Aanvaard): { commando: string; open: boolean } | null {
   return { commando, open: fout !== null };
 }
 
-/** Een toegestane basis met een toestandzetter: open zolang het commando doorgaat (AC-4). */
+/** An allowed base with a state setter: open as long as the command goes through (AC-4). */
 function zetterGat(rij: Aanvaard): { commando: string; open: boolean } | null {
   const toegestaan = TOEGESTAAN.find((kandidaat) => kandidaat.commando === rij.basis);
   const zetter = TOESTANDZETTERS.find((kandidaat) => kandidaat.naam === rij.vorm);

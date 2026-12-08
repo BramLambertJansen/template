@@ -3,13 +3,14 @@ import { describe, expect, test } from 'vitest';
 import { A4_MELDING } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
-// ADR 0046 punt 6 en 7: de merge van de eigenaar is de acceptatie. In het rolhek mogen alleen hoofdsessie en architect een
-// eigenaarstatus (geaccepteerd, goedgekeurd, vervallen, vervangen door NNNN) schrijven, ook zonder record en ook voor een
-// nieuw bestand, en de inhoud van een goedgekeurde spec wijzigen. Developer, tester en docs blijven geweigerd (de developer
-// schrijft geen `gebouwd`: dat zetten hoofdsessie en architect in de bouw-PR, ADR 0095). Lokale A4 (eigenaarbesluit 2026-10-22): hoofdsessie en architect mogen de tekst
-// van een geaccepteerd ADR wijzigen en een ADR met een eigenaarstatus verwijderen (de lane en de herzieningsregel controleert CI);
-// andere rollen niet. Voor iedere rol gaat `geaccepteerd` niet terug naar `voorgesteld` en wijzigt een vervallen of vervangen ADR niet.
-// De authority hieronder heeft een lege registry: er is geen record op main.
+// ADR 0046 points 6 and 7: the owner's merge is the acceptance. In the role gate only main session and architect may
+// write an owner status (accepted, approved, withdrawn, superseded by NNNN), also without a record and also for a new
+// file, and change the content of an approved spec. Developer, tester and docs stay refused (the developer does not
+// write `gebouwd`: main session and architect set that in the build PR, ADR 0095). Local A4 (owner decision
+// 2026-10-22): main session and architect may change the text of an accepted ADR and delete an ADR with an owner status
+// (CI checks the lane and the revision rule); other roles may not. For every role `geaccepteerd` does not go back to
+// `voorgesteld` and a withdrawn or superseded ADR does not change.
+// The authority below has an empty registry: there is no record on main.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
@@ -30,7 +31,7 @@ const SPEC_NIEUW = 'docs/specs/nieuw.md';
 
 const NIEMAND = (rel: string): string =>
   `${rel}: status: gebouwd schrijft niemand meer; gebouwd volgt uit de AC-dekking op main (ADR 0104)`;
-// gebouwd-zonder-nummer/AC-8: gebouwde specs op main met een nieuwe AC `(nog niet gebouwd)` (vervolgbouw).
+// gebouwd-zonder-nummer/AC-8: built specs on main with a new AC `(nog niet gebouwd)` (follow-up build).
 const SPEC_GEBOUWD_MET_NUMMER = 'docs/specs/gebouwd-met-nummer.md';
 const SPEC_GEBOUWD_ZONDER_NUMMER = 'docs/specs/gebouwd-zonder.md';
 const AC_GEMARKEERD = '- **demo/AC-2** (nog niet gebouwd) — Gegeven meer, dan meer.';
@@ -86,7 +87,7 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) => ({
   ...as(agent),
 });
 
-/** Een schrijfactie die een eigenaarstatus zet (of inhoud van een goedgekeurde spec wijzigt), per rol opnieuw gemaakt. */
+/** A write action that sets an owner status (or changes content of an approved spec), made anew per role. */
 const SCHRIJFACTIES: [string, (agent?: string) => unknown][] = [
   ['nieuw ADR met Status: geaccepteerd', (a) => write(ADR_NIEUW, adr('0097', 'geaccepteerd'), a)],
   ['nieuw ADR met Status: vervallen', (a) => write(ADR_NIEUW, adr('0097', 'vervallen'), a)],
@@ -153,8 +154,8 @@ describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (p
     ).not.toHaveLength(0);
   });
 
-  // GEWIJZIGD (samenhang-checks-rollen/AC-4, ADR 0068 punt 4): de developer schrijft geen spec meer, ook geen voorstel;
-  // de architect wel.
+  // CHANGED (samenhang-checks-rollen/AC-4, ADR 0068 punt 4): the developer no longer writes a spec, not even a
+  // proposal; the architect does.
   test('developer: een voorstel wijzigen is geweigerd, de architect mag het', () => {
     const decision = run(edit(SPEC_VOORSTEL, ['Bestaande kit.', 'Meer tekst.'], 'developer'));
     expect(decision.deny.join('\n')).toContain('de developer schrijft geen spec');
@@ -162,7 +163,8 @@ describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (p
     expect([architect.deny, architect.ask]).toStrictEqual([[], []]);
   });
 
-  // GEWIJZIGD (ADR 0104, AC-20; het geval was AC-13): niemand schrijft nog `status: gebouwd`, ook hoofdsessie en architect niet.
+  // CHANGED (ADR 0104, AC-20; het geval was AC-13): nobody writes `status: gebouwd` any more, not even main session
+  // and architect.
   test('gebouwd-zonder-nummer/AC-13 hoofdsessie en architect: gebouwd # #<PR> zonder SHA wordt geweigerd (ADR 0104, nu AC-20)', () => {
     for (const agent of [undefined, 'architect']) {
       const goedgekeurd = run(edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd # #5'], agent));
@@ -183,7 +185,8 @@ describe('developer, tester en docs: dezelfde schrijfacties blijven geweigerd (p
   });
 });
 
-// GEWIJZIGD (ADR 0104, AC-20): `status: gebouwd` zetten weigert het rolhek elke rol; de oude AC-7-gevallen zijn herschreven.
+// CHANGED (ADR 0104, AC-20): the role gate refuses every role setting `status: gebouwd`; the old AC-7 cases are
+// rewritten.
 describe('gebouwd-zonder-nummer/AC-20: status: gebouwd schrijven per rol en per stand van de vertrouwde basis (was AC-7)', () => {
   const GEBOUWD_EDIT: [string, string] = ['status: goedgekeurd', 'status: gebouwd'];
 
@@ -211,8 +214,8 @@ describe('gebouwd-zonder-nummer/AC-20: status: gebouwd schrijven per rol en per 
     expect(decision.deny).toContain(NIEMAND(SPEC_GOEDGEKEURD));
   });
 
-  // Tester en docs lezen geen statusbesluit uit main (`decide` geeft hun geen vertrouwde basis): zij worden geweigerd op hun
-  // schrijfrecht, niet met de statusmelding.
+  // Tester and docs read no status decision from main (`decide` gives them no trusted base): they are refused on their
+  // write access, not with the status message.
   test.each(['tester', 'docs'])('gebouwd-zonder-nummer/AC-7: %s: geweigerd, zonder docs:status', (agent) => {
     const decision = run(edit(SPEC_GOEDGEKEURD, GEBOUWD_EDIT, agent));
     expect(decision.deny).not.toStrictEqual([]);
@@ -253,7 +256,7 @@ describe('lokale A4 (punt 2): een geaccepteerd ADR wijzigt niet, behalve voor ho
     ['docs', 'docs'],
   ] as const;
 
-  // GEWIJZIGD (eigenaarbesluit 2026-10-22): de inhoud wijzigen is alleen nog geweigerd voor developer, tester en docs (R2).
+  // CHANGED (eigenaarbesluit 2026-10-22): changing the content is now only refused for developer, tester and docs (R2).
   describe.each(ROLLEN.filter(([rol]) => !['hoofdsessie', 'architect'].includes(rol)))('%s', (_rol, agent) => {
     test('de inhoud wijzigen, status blijft geaccepteerd: geweigerd', () => {
       expect(run(edit(ADR_GEACC, ['Iets.', 'Iets anders.'], agent)).deny).not.toHaveLength(0);
@@ -271,7 +274,7 @@ describe('lokale A4 (punt 2): een geaccepteerd ADR wijzigt niet, behalve voor ho
     });
   });
 
-  // GEWIJZIGD: 'de inhoud wijzigen' geldt alleen nog voor de developer; hoofdsessie en architect mogen dat (R1).
+  // CHANGED: 'de inhoud wijzigen' now applies only to the developer; main session and architect may do that (R1).
   describe.each(ROLLEN.filter(([rol]) => ['hoofdsessie', 'architect', 'developer'].includes(rol)))(
     'melding voor %s',
     (rol, agent) => {
@@ -309,10 +312,10 @@ describe('ADR 0046 punt 2: vervallen of vervangen ADR terug naar voorgesteld is 
   });
 });
 
-// --- Review van ADR 0046: A4 tegen main (de vertrouwde basis), niet tegen de werkmap. ---------------------------------------
-// `read` is de werkmap, `authority.trusted` is main. Een ADR die op main nog geen eigenaarstatus heeft, is niet beschermd,
-// ook al staat hij in de werkmap al op `geaccepteerd`; een ADR die op main geaccepteerd is, blijft beschermd, ook als de
-// werkmap afwijkt of het bestand ontbreekt (na `rm`).
+// --- Review of ADR 0046: A4 against main (the trusted base), not against the worktree. -------------------------------
+// `read` is the worktree, `authority.trusted` is main. An ADR that has no owner status on main yet is not protected,
+// even if it is already `geaccepteerd` in the worktree; an ADR that is accepted on main stays protected, also when the
+// worktree differs or the file is missing (after `rm`).
 
 function runBasis(payload: unknown, opties: { main: Record<string, string>; werkmap: Record<string, string> }) {
   const gezag: Authority = {
@@ -365,7 +368,8 @@ describe.each(BESLISROLLEN)('A4 tegen main: %s', (_rol, agent) => {
   });
 });
 
-// GEWIJZIGD (eigenaarbesluit 2026-10-22): voor hoofdsessie en architect is dit toegestaan (R1); developer, tester en docs blijven geweigerd.
+// CHANGED (eigenaarbesluit 2026-10-22): for main session and architect this is allowed (R1); developer, tester and docs
+// stay refused.
 describe.each(ALLE_ROLLEN.filter(([rol]) => !['hoofdsessie', 'architect'].includes(rol)))(
   'A4 tegen main: %s',
   (_rol, agent) => {
@@ -423,9 +427,9 @@ describe('A4 tegen main: de A4-melding en de terugval zonder authority', () => {
   );
 });
 
-// --- A4 in een besluit-PR (eigenaarbesluit 2026-10-22, contract R1 t/m R4). ----------------------------------------------
-// Het rolhek controleert de lane en de herzieningsregel niet (CI doet dat); het weigert alleen de rollen die geen besluit
-// schrijven en blijft A4 tegen main vergelijken.
+// --- A4 in a decision PR (owner decision 2026-10-22, contract R1 to R4). ---------------------------------------------
+// The role gate does not check the lane and the revision rule (CI does that); it only refuses the roles that write no
+// decision and keeps comparing A4 against main.
 
 const HERZIEN = 'Herzien: 2026-10-22 (#262): tekst aangepast.';
 const ANDERE_ROLLEN = [
@@ -509,8 +513,8 @@ describe('R3: verwijderen wordt vergeleken met main, niet met de werkmap', () =>
       werkmap: { [NIEUW_PAD]: adr('0090', 'voorgesteld') },
     });
     expect(decision.deny).not.toHaveLength(0);
-    // Tester, reviewer en docs krijgen in `decide` geen authority: A4 valt voor hen terug op de werkmap (R4) en hun
-    // rolregel weigert al. De A4_MELDING tegen main geldt dus alleen voor de developer.
+    // Tester, reviewer and docs get no authority in `decide`: for them A4 falls back to the worktree (R4) and their
+    // role rule already refuses. So the A4_MELDING against main applies only to the developer.
     if (rol === 'developer') expect(decision.deny.join('\n')).toContain(A4_MELDING);
   });
 
@@ -546,7 +550,8 @@ describe.each(ALLE_ROLLEN)('R4: %s, ongewijzigd', (rol, agent) => {
     });
     const melding = decision.deny.join('\n');
     expect(decision.deny).not.toHaveLength(0);
-    // tester en docs worden al door de rolregel geweigerd (docs/adr is hun pad niet); de A4-melding geldt voor de overige rollen.
+    // tester and docs are already refused by the role rule (docs/adr is not their path); the A4 message applies to the
+    // other roles.
     if (!['tester', 'docs'].includes(rol)) expect(melding).toContain(A4_MELDING);
   });
 });

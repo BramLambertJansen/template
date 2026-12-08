@@ -15,9 +15,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// Spec cloud-toolchain-zelfherstel, AC-10: de lader (.claude/hooks/laden.mjs) voor `werkstraat toolchain-herstel`.
-// Echte tijdelijke repo's met een lokale bare remote (zoals hooks-van-main.test.ts); het script van main is een klein
-// script dat zijn args en een versiemarkering echoot en met exit 7 stopt, zodat doorgegeven uitvoer en exitcode te meten zijn.
+// Spec cloud-toolchain-zelfherstel, AC-10: the loader (.claude/hooks/laden.mjs) for `werkstraat toolchain-herstel`.
+// Real temporary repos with a local bare remote (like hooks-van-main.test.ts); the script from main is a small
+// script that echoes its args and a version marker and stops with exit 7, so that passed-on output and exit code can
+// be measured.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
 const dirs: string[] = [];
 const GIT_ENV = {
@@ -78,7 +79,7 @@ function makeRepo(versie = 'v1', metRemote = true, bron?: string): Repo {
   return { root, bare, cache: path.join(root, '.claude/hooks/.cache') };
 }
 
-/** Zet een nieuwe versie van het script op de remote main. */
+/** Puts a new version of the script on the remote main. */
 function adviseer(repo: Repo, versie: string) {
   writeFileSync(path.join(repo.root, 'rails/hooks/werkstraat.mjs'), scriptVan(versie));
   git(repo.root, 'commit', '-q', '-am', `naar ${versie}`);

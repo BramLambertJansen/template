@@ -6,8 +6,9 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { meldingOpdracht } from '../../rails/hooks/lib/melding.mjs';
 import { envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// Ontwikkelgemak 2: een bureaubladmelding als Claude op je wacht (Notification-hook). Onder WSL via powershell.exe, met titel
-// en tekst alleen in de omgeving (nooit in de opdrachtregel: geen injectie); op Linux via notify-send; anders niets.
+// Developer convenience 2: a desktop notification when Claude waits for you (Notification hook). Under WSL via
+// powershell.exe, with title and text only in the environment (never on the command line: no injection); on Linux via
+// notify-send; otherwise nothing.
 
 const nooit = () => false;
 const altijd = () => true;
@@ -111,7 +112,7 @@ describe('meldingOpdracht', () => {
   });
 });
 
-// Het echte entry-script via stdin: schrijft nooit naar stdout, eindigt altijd met 0 en start de opdracht losgekoppeld.
+// The real entry script via stdin: never writes to stdout, always ends with 0 and starts the command detached.
 const root = process.cwd();
 const dirs: string[] = [];
 afterEach(() => {
