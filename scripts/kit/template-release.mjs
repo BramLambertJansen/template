@@ -1,13 +1,13 @@
-// template:release (spec template-release, ADR 0094): voegt de changelogfragmenten in docs/template-changelog.d/ samen tot
-// een releasesectie direct onder het [Unreleased]-blok van docs/template-changelog.md, zet TEMPLATE_VERSION op de nieuwe
-// versie en verwijdert de verwerkte fragmenten. Alleen in de template (`onderhoud` in .claude/gates.json). Het script
-// commit, pusht en tagt niet: de hoofdsessie maakt de release-PR, de eigenaar tagt de squash-commit als `template-vx.y.z`.
-// Gebruik: `pnpm template:release <x.y.z> [--datum JJJJ-MM-DD]`. Bij een fout: exit 1 en geen bestand gewijzigd. Een gevuld
-// `.kit/schaduw.json` weigert de release (spec schaduwmodus, ADR 0106 punt 8).
+// template:release (spec template-release, ADR 0094): joins the changelog fragments in docs/template-changelog.d/ into
+// a release section directly under the [Unreleased] block of docs/template-changelog.md, sets TEMPLATE_VERSION to the new
+// version and removes the processed fragments. Only in the template (`onderhoud` in .claude/gates.json). The script
+// does not commit, push or tag: the main session makes the release PR, the owner tags the squash commit as `template-vx.y.z`.
+// Usage: `pnpm template:release <x.y.z> [--datum JJJJ-MM-DD]`. On an error: exit 1 and no file changed. A filled
+// `.kit/schaduw.json` refuses the release (spec schaduwmodus, ADR 0106 point 8).
 //
-// Dit bestand is ook de ene ontleding van releasekoppen (`releasesUit`) en van fragmenten (`fragmentFout`, `leesFragment`)
-// voor check-docs, check:docs-drift en template:status. Importeren doet niets; de CLI draait alleen als het script zelf
-// wordt aangeroepen.
+// This file is also the one parser of release headings (`releasesUit`) and of fragments (`fragmentFout`, `leesFragment`)
+// for check-docs, check:docs-drift and template:status. Importing does nothing; the CLI runs only when the script itself
+// is called.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { alternation, canonical, conceptOf, dutchFlags, readWords } from '../../rails/hooks/lib/bilingual.mjs';
@@ -20,15 +20,15 @@ export const UPDATE_KOP = '### Bij een update';
 // The readers accept the update heading, the front-matter key and the kind in Dutch or English from the shared word table
 // (spec english-conversion-expand, deel J); the release keeps writing the Dutch forms until phase 6 (AC-27).
 const UPDATE_KOPPEN = new Set(readWords('updateHeading').map((woord) => `### ${woord}`));
-/** Of de regel de kop `### Bij een update` is, in het Nederlands of het Engels. @param {string} regel */
+/** Whether the line is the heading `### Bij een update`, in Dutch or English. @param {string} regel */
 export const isUpdateKop = (regel) => UPDATE_KOPPEN.has(regel);
-/** De Nederlandse en de Engelse vorm van een paar, Nederlands eerst (D23). @param {string} naam @param {string} prefix */
+/** The Dutch and the English form of a pair, Dutch first (D23). @param {string} naam @param {string} prefix */
 const beideVormen = (naam, prefix) =>
   conceptOf(naam)
     .pairs.flat()
     .map((woord) => `${prefix}${woord}`);
 /**
- * De D23-melding als de regels de update-kop in beide talen hebben, anders null.
+ * The D23 notice when the lines have the update heading in both languages, otherwise null.
  * @param {readonly string[]} regels
  */
 function beideUpdateKoppen(regels) {
@@ -36,7 +36,7 @@ function beideUpdateKoppen(regels) {
   return vormen.length > 1 ? `heading "${vormen.join('" and "')}" both present` : null;
 }
 /**
- * De D23-melding als de front matter de sleutel `soort:` en `kind:` allebei heeft, anders null.
+ * The D23 notice when the front matter has both the key `soort:` and `kind:`, otherwise null.
  * @param {string} tekst
  */
 function beideSleutels(tekst) {
@@ -54,7 +54,7 @@ const RELEASEKOP = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const VERSIE_REGEL = /(export const TEMPLATE_VERSION = ')([^']*)(')/;
 const VOORWERK = new RegExp(`^---\\n${alternation('fragmentKey')}[ \\t]*([^\\n]*)\\n---(?:\\n|$)`);
-/** De soorten van een fragment met hun subkop in een release, in de vaste volgorde. */
+/** The kinds of a fragment with their subheading in a release, in the fixed order. */
 const SOORTEN = new Map([
   ['toegevoegd', '### Toegevoegd'],
   ['gewijzigd', '### Gewijzigd'],
@@ -64,11 +64,11 @@ const SOORTEN = new Map([
 ]);
 
 /** @typedef {{ versie: string, datum: string, notities: string[] }} Release */
-/** @typedef {{ soort: string, items: string[], notities: string[] }} Fragment `items` en `notities`: de regels van elk lijstitem. */
+/** @typedef {{ soort: string, items: string[], notities: string[] }} Fragment `items` and `notities`: the lines of each list item. */
 /** @typedef {{ naam: string, fragment: Fragment }} BenoemdFragment */
 
 /**
- * De lijstitems in een blok regels, elk als tekst zonder `- `; een ingesprongen vervolgregel hoort bij hetzelfde item.
+ * The list items in a block of lines, each as text without `- `; an indented continuation line belongs to the same item.
  * @param {readonly string[]} regels
  * @returns {string[]}
  */
@@ -83,7 +83,7 @@ function lijstitems(regels) {
 }
 
 /**
- * De lijstitems onder `### Bij een update` in de regels van één release.
+ * The list items under `### Bij een update` in the lines of one release.
  * @param {readonly string[]} sectie
  */
 function notitiesVan(sectie) {
@@ -95,9 +95,9 @@ function notitiesVan(sectie) {
 }
 
 /**
- * De releases onder `## [Unreleased]` op volgorde van de lijst (nieuwste eerst). Gooit als de koppen niet de afgesproken
- * vorm hebben (release-versie/AC-1).
- * @param {string} changelog de tekst van docs/template-changelog.md
+ * The releases under `## [Unreleased]` in the order of the list (newest first). Throws when the headings do not have the
+ * agreed shape (release-versie/AC-1).
+ * @param {string} changelog the text of docs/template-changelog.md
  * @returns {Release[]}
  */
 export function releasesUit(changelog) {
@@ -118,11 +118,11 @@ export function releasesUit(changelog) {
 }
 
 /**
- * De tekst per uitgebrachte sectie: elke `## [x.y.z]`-kop met haar inhoud tot de volgende `## `-kop, zonder witregels aan
- * het eind; `## [Unreleased]` telt niet. Gooit niet, anders dan `releasesUit`: check-docs regel 19 vergelijkt hiermee de
- * werkmap met de merge-base (leerpunt #837).
- * @param {string} changelog de tekst van docs/template-changelog.md
- * @returns {Map<string, string>} versie → sectie
+ * The text per released section: every `## [x.y.z]` heading with its content up to the next `## ` heading, without blank
+ * lines at the end; `## [Unreleased]` does not count. Does not throw, unlike `releasesUit`: check-docs rule 19 compares the
+ * worktree with the merge-base with it (lesson #837).
+ * @param {string} changelog the text of docs/template-changelog.md
+ * @returns {Map<string, string>} version → section
  */
 export function releaseTeksten(changelog) {
   /** @type {Map<string, string>} */
@@ -143,7 +143,7 @@ function delen(versie) {
 }
 
 /**
- * Vergelijkt twee versies `x.y.z`: negatief als `a` lager is dan `b`, 0 bij gelijk, positief als `a` hoger is.
+ * Compares two versions `x.y.z`: negative when `a` is lower than `b`, 0 when equal, positive when `a` is higher.
  * @param {string} a
  * @param {string} b
  */
@@ -155,9 +155,9 @@ export function vergelijkVersies(a, b) {
 }
 
 /**
- * De template zelf heeft `onderhoud.repository` (of `maintenance.repository`) in `.claude/gates.json`; een app niet. Gooit als
- * het bestand niet te lezen of geen JSON is, als een sleutel er onder beide namen staat (D8), of als `onderhoud` een ongeldige
- * vorm heeft (de melding van `onderhoudVan`).
+ * The template itself has `onderhoud.repository` (or `maintenance.repository`) in `.claude/gates.json`; an app does not. Throws when
+ * the file cannot be read or is no JSON, when a key is in it under both names (D8), or when `onderhoud` has an invalid
+ * shape (the notice of `onderhoudVan`).
  * @param {string} root
  * @returns {boolean}
  */
@@ -180,8 +180,8 @@ export function isTemplate(root) {
 }
 
 /**
- * De template: gates.json met `onderhoud`; zonder gates.json geen template (een app of een kale map), onleesbaar of ongeldig
- * gooit (`isTemplate`). Voor kanalen die alleen in de template iets melden.
+ * The template: gates.json with `onderhoud`; without gates.json no template (an app or a bare directory), unreadable or invalid
+ * throws (`isTemplate`). For channels that report something only in the template.
  * @param {string} root
  */
 export function inTemplate(root) {
@@ -189,8 +189,8 @@ export function inTemplate(root) {
 }
 
 /**
- * De versie in de regel `export const TEMPLATE_VERSION = '…'`.
- * @param {string} tekst de tekst van src/core/shared/template-version.ts
+ * The version in the line `export const TEMPLATE_VERSION = '…'`.
+ * @param {string} tekst the text of src/core/shared/template-version.ts
  * @returns {string}
  */
 export function versieUit(tekst) {
@@ -201,7 +201,7 @@ export function versieUit(tekst) {
 }
 
 /**
- * De bestandsnamen van de fragmenten in docs/template-changelog.d/, op volgorde van naam; README.md is geen fragment.
+ * The file names of the fragments in docs/template-changelog.d/, in order of name; README.md is no fragment.
  * @param {string} root
  * @returns {string[]}
  */
@@ -214,7 +214,7 @@ export function fragmentNamen(root) {
 }
 
 /**
- * Splitst de regels na de front matter in het deel vóór en het deel onder `### Bij een update`.
+ * Splits the lines after the front matter into the part before and the part under `### Bij een update`.
  * @param {string} tekst
  * @returns {{ soort: string, voor: string[], onder: string[] | null, updateKop: string }}
  */
@@ -232,7 +232,7 @@ function splits(tekst) {
 }
 
 /**
- * De regels van elk lijstitem in een blok, met de vervolgregels zoals ze er staan.
+ * The lines of each list item in a block, with the continuation lines as they stand.
  * @param {readonly string[]} regels
  * @returns {string[]}
  */
@@ -247,7 +247,7 @@ function itemBlokken(regels) {
 }
 
 /**
- * De eerste regel in een blok die geen lijstitem, vervolgregel of lege regel is.
+ * The first line in a block that is no list item, continuation line or empty line.
  * @param {readonly string[]} regels
  */
 function losseRegel(regels) {
@@ -261,8 +261,8 @@ function losseRegel(regels) {
 }
 
 /**
- * Waarom een fragment ongeldig is (spec template-release AC-1), of null als het geldig is. Eén reden per fragment: de eerste.
- * @param {string} naam de bestandsnaam binnen docs/template-changelog.d/
+ * Why a fragment is invalid (spec template-release AC-1), or null when it is valid. One reason per fragment: the first.
+ * @param {string} naam the file name inside docs/template-changelog.d/
  * @param {string} tekst
  * @returns {string | null}
  */
@@ -287,7 +287,7 @@ export function fragmentFout(naam, tekst) {
 }
 
 /**
- * Een geldig fragment ontleed; toets eerst met `fragmentFout`.
+ * A valid fragment parsed; check first with `fragmentFout`.
  * @param {string} tekst
  * @returns {Fragment}
  */
@@ -297,9 +297,9 @@ export function leesFragment(tekst) {
 }
 
 /**
- * De releasesectie uit de fragmenten: subkoppen in de vaste volgorde, lege weggelaten, items op volgorde van bestandsnaam.
+ * The release section from the fragments: subheadings in the fixed order, empty ones left out, items in order of file name.
  * @param {{ versie: string, datum: string }} release
- * @param {readonly BenoemdFragment[]} fragmenten op volgorde van bestandsnaam
+ * @param {readonly BenoemdFragment[]} fragmenten in order of file name
  * @returns {string}
  */
 export function releaseSectie({ versie, datum }, fragmenten) {
@@ -315,7 +315,7 @@ export function releaseSectie({ versie, datum }, fragmenten) {
 }
 
 /**
- * @param {readonly string[]} argv de argumenten na de scriptnaam
+ * @param {readonly string[]} argv the arguments after the script name
  * @returns {{ versie: string, datum: string }}
  */
 function argumenten(argv) {
@@ -332,7 +332,7 @@ function argumenten(argv) {
   return { versie, datum: waarde };
 }
 
-/** De datum van vandaag als JJJJ-MM-DD, in de lokale tijdzone. */
+/** Today's date as JJJJ-MM-DD, in the local time zone. */
 function vandaag() {
   const nu = new Date();
   const twee = (/** @type {number} */ getal) => String(getal).padStart(2, '0');
@@ -340,7 +340,7 @@ function vandaag() {
 }
 
 /**
- * De geldige fragmenten in de map; gooit bij geen fragmenten of bij het eerste ongeldige fragment.
+ * The valid fragments in the directory; throws on no fragments or on the first invalid fragment.
  * @param {string} root
  * @returns {BenoemdFragment[]}
  */
@@ -356,7 +356,7 @@ function leesFragmenten(root) {
 }
 
 /**
- * De versieregel van OV-1: hoger dan de huidige versie, en geen patch bij een release met een "Bij een update"-notitie.
+ * The version rule of OV-1: higher than the current version, and no patch for a release with a "Bij een update" note.
  * @param {string} versie
  * @param {string} huidig
  * @param {readonly BenoemdFragment[]} fragmenten
@@ -374,9 +374,9 @@ function toetsVersie(versie, huidig, fragmenten) {
 }
 
 /**
- * Een app krijgt geen controle in schaduw (spec schaduwmodus, ADR 0106 punt 8): gooit als `.kit/schaduw.json` een of meer
- * regels bevat, of als het geen JSON-lijst is (B-9). Een ontbrekend register of `[]` laat de release door; de vorm van de
- * regels toetst `pnpm ratchet` (schaduw-register).
+ * An app gets no check in shadow (spec schaduwmodus, ADR 0106 point 8): throws when `.kit/schaduw.json` holds one or more
+ * rows, or when it is no JSON list (B-9). A missing registry or `[]` lets the release through; `pnpm ratchet`
+ * (schaduw-register) checks the shape of the rows.
  * @param {string} root
  */
 function weigerSchaduw(root) {
@@ -404,10 +404,10 @@ function weigerSchaduw(root) {
 }
 
 /**
- * Stelt de release samen en schrijft pas als alles klopt: de wijzigingenlijst, TEMPLATE_VERSION en het weghalen van de fragmenten.
+ * Assembles the release and writes only when everything holds: the changelog, TEMPLATE_VERSION and the removal of the fragments.
  * @param {string} root
  * @param {readonly string[]} argv
- * @returns {string} de regel voor de uitvoer
+ * @returns {string} the line for the output
  */
 export function brengUit(root, argv) {
   const { versie, datum } = argumenten(dutchFlags('template-release.mjs', argv, ['templateReleaseFlags']));

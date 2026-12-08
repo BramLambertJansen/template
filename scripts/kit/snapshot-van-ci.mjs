@@ -1,10 +1,10 @@
-// `pnpm db:generate --van-pr <nr>` (leerpunten #1079 en #1047): de cloudroute voor de gegenereerde schemabestanden. Een
-// cloudsessie heeft geen docker en kan db/schema.snapshot.sql en src/api/db/schema.ts dus niet zelf genereren; de rode
-// `gate:slow (check:snapshot)` van de PR drukt ze wel af, tussen markers met sha256 (scripts/check-snapshot.sh). Dit script leest
-// die joblog via `gh api` (REST), knipt de blokken eruit, toetst de sha256 en schrijft precies die twee bestanden.
-// `pnpm db:generate *` draait buiten de sandbox (`sandbox.excludedCommands`), dus `gh` bereikt de token-proxy, zoals bij
-// `pnpm pr:verify` (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"). `gh api … > bestand` weigert het rolhek: daarom
-// leest dit script de log zelf en schrijft het alleen de twee gegenereerde paden.
+// `pnpm db:generate --van-pr <nr>` (lessons #1079 and #1047): the cloud route for the generated schema files. A
+// cloud session has no docker and so cannot generate db/schema.snapshot.sql and src/api/db/schema.ts itself; the red
+// `gate:slow (check:snapshot)` of the PR does print them, between markers with sha256 (scripts/check-snapshot.sh). This script reads
+// that job log via `gh api` (REST), cuts out the blocks, checks the sha256 and writes exactly those two files.
+// `pnpm db:generate *` runs outside the sandbox (`sandbox.excludedCommands`), so `gh` reaches the token proxy, as with
+// `pnpm pr:verify` (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"). The role gate refuses `gh api … > bestand`: that is why
+// this script reads the log itself and writes only the two generated paths.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -14,14 +14,14 @@ import { parsePullRequest } from './github-evidence.mjs';
 import { maakApi } from './pr-log.mjs';
 import { ZONDER_BIN } from './pr-merge.mjs';
 
-/** De enige paden die dit script schrijft, in de volgorde van check-snapshot.sh. */
+/** The only paths this script writes, in the order of check-snapshot.sh. */
 export const GEGENEREERD = /** @type {const} */ (['db/schema.snapshot.sql', 'src/api/db/schema.ts']);
-/** De naam van de job in .github/workflows/ci.yml (matrixdeel check:snapshot van gate-slow-part). */
+/** The name of the job in .github/workflows/ci.yml (matrix part check:snapshot of gate-slow-part). */
 export const JOB = 'gate:slow (check:snapshot)';
 const WORKFLOW = '.github/workflows/ci.yml';
 const BEGIN = /^>>> snapshot-van-ci begin (\S+) sha256=([0-9a-f]{64})$/;
 const EIND = '<<< snapshot-van-ci eind ';
-// GitHub zet voor elke regel van een joblog een tijdstempel (`2026-11-30T09:12:00.1234567Z `), ook voor een lege regel.
+// GitHub puts a timestamp before every line of a job log (`2026-11-30T09:12:00.1234567Z `), also before an empty line.
 const STEMPEL = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ?/;
 const LOG_ZIEN = 'lees de oorzaak in de joblog (hoofdsessie: pnpm pr:log <nr>)';
 
@@ -35,7 +35,7 @@ function veld(waarde, sleutel) {
     : undefined;
 }
 
-/** Het PR-nummer, of een fout met de gebruiksregel. @param {readonly string[]} args */
+/** The PR number, or an error with the usage line. @param {readonly string[]} args */
 export function argumenten(args) {
   const [nummer] = args;
   if (args.length !== 1 || !/^[1-9]\d*$/.test(nummer ?? ''))
@@ -43,7 +43,7 @@ export function argumenten(args) {
   return Number(nummer);
 }
 
-/** De regels van een joblog zonder BOM, `\r` en tijdstempel. @param {string} log */
+/** The lines of a job log without BOM, `\r` and timestamp. @param {string} log */
 function logRegels(log) {
   return log
     .replace(/^\uFEFF/u, '')
@@ -55,8 +55,8 @@ function logRegels(log) {
 const sha256 = (tekst) => createHash('sha256').update(tekst).digest('hex');
 
 /**
- * Eén blok vanaf de beginregel: de inhoud met de sha256 getoetst (met slotnewline zoals cat hem afdrukt, of zonder als het
- * bestand er geen had). @param {readonly string[]} regels @param {number} begin @param {{ pad: string, hash: string }} kop
+ * One block from the begin line: the content checked against the sha256 (with a final newline as cat prints it, or without
+ * when the file had none). @param {readonly string[]} regels @param {number} begin @param {{ pad: string, hash: string }} kop
  * @returns {{ inhoud: string, eind: number }}
  */
 function blokVanaf(regels, begin, kop) {
@@ -70,8 +70,8 @@ function blokVanaf(regels, begin, kop) {
 }
 
 /**
- * De bestanden tussen de markers van check-snapshot.sh in een joblog. Een onbekend pad, een ontbrekende eindmarker of een
- * sha256 die niet klopt, gooit; zonder markers is het resultaat leeg. @param {string} log @returns {Bestanden}
+ * The files between the markers of check-snapshot.sh in a job log. An unknown path, a missing end marker or a
+ * sha256 that does not match throws; without markers the result is empty. @param {string} log @returns {Bestanden}
  */
 export function snapshotBlokken(log) {
   const regels = logRegels(log);
@@ -91,7 +91,7 @@ export function snapshotBlokken(log) {
 }
 
 /**
- * De check:snapshot-job in de nieuwste ci.yml-run op de SHA, of een fout met de reden.
+ * The check:snapshot job in the newest ci.yml run on the SHA, or an error with the reason.
  * @param {Api} api @param {string} basis @param {string} sha @returns {{ id: number, status: unknown, conclusion: unknown }}
  */
 function snapshotJob(api, basis, sha) {
@@ -120,8 +120,8 @@ function eisRood(job, sha) {
 }
 
 /**
- * Leest PR → runs → de rode check:snapshot-job → zijn log, en geeft beide gegenereerde bestanden. De PR-head moet de lokale
- * HEAD zijn: anders horen de bestanden bij andere migraties.
+ * Reads PR → runs → the red check:snapshot job → its log, and returns both generated files. The PR head must be the local
+ * HEAD: otherwise the files belong to other migrations.
  * @param {Api} api @param {{ repository: string, nummer: number, head: string }} doel @returns {Bestanden}
  */
 export function haalSnapshot(api, { repository, nummer, head }) {
@@ -143,7 +143,7 @@ export function haalSnapshot(api, { repository, nummer, head }) {
   return bestanden;
 }
 
-/** Schrijft de gegenereerde bestanden, alleen op de twee vaste paden. @param {string} root @param {Bestanden} bestanden */
+/** Writes the generated files, only on the two fixed paths. @param {string} root @param {Bestanden} bestanden */
 export function schrijfSnapshot(root, bestanden) {
   for (const pad of GEGENEREERD) {
     const inhoud = bestanden[pad];

@@ -1,5 +1,5 @@
-// Meldingen op de PR (ADR 0070 punt 3, meting-stuurt/AC-3): is $GITHUB_STEP_SUMMARY gezet (in GitHub Actions), dan komt de
-// tekst in de samenvatting van de CI-job, die op de PR staat; ook als de job rood is. Zonder die variabele doet het niets.
+// Notices on the PR (ADR 0070 point 3, meting-stuurt/AC-3): when $GITHUB_STEP_SUMMARY is set (in GitHub Actions), the
+// text goes into the summary of the CI job, which shows on the PR; also when the job is red. Without that variable it does nothing.
 import { appendFileSync } from 'node:fs';
 
 /** @param {string} titel @param {readonly string[]} regels */

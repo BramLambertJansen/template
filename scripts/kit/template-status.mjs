@@ -1,11 +1,11 @@
-// template:status (spec template-release, ADR 0094 punt 7): de stand van een app of van de template tegenover de
-// templatereleases. Alleen-lezend en adviserend: geen fetch, geen netwerk, geen schrijfactie in werkmap of .git; het leest de
-// werkmap en lokale refs. Exit 0 als het iets kan melden (ook bij achterstand), 1 als de template-ref of .claude/gates.json
-// niet te lezen is of `onderhoud` een ongeldige vorm heeft.
-//  - In een app: TEMPLATE_VERSION uit de werkmap, de releases uit refs/remotes/template/main:docs/template-changelog.md en
-//    de lokale tags refs/tags/template-v*. Tags `v*` leest het niet (die kunnen van de app zelf zijn).
-//  - In de template: TEMPLATE_VERSION, of de tag lokaal bestaat en hoeveel fragmenten op een release wachten, en een
-//    verwijsregel naar de toolchaincheck (spec toolchain-bewaking AC-11; die check haalt op, dit script niet).
+// template:status (spec template-release, ADR 0094 point 7): the state of an app or of the template against the
+// template releases. Read-only and advisory: no fetch, no network, no write in the worktree or .git; it reads the
+// worktree and local refs. Exit 0 when it can report something (also when behind), 1 when the template ref or .claude/gates.json
+// cannot be read or `onderhoud` has an invalid shape.
+//  - In an app: TEMPLATE_VERSION from the worktree, the releases from refs/remotes/template/main:docs/template-changelog.md and
+//    the local tags refs/tags/template-v*. It does not read tags `v*` (those can be the app's own).
+//  - In the template: TEMPLATE_VERSION, whether the tag exists locally and how many fragments wait for a release, and a
+//    reference line to the toolchain check (spec toolchain-bewaking AC-11; that check fetches, this script does not).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -24,11 +24,11 @@ import {
 
 const TEMPLATE_REF = 'refs/remotes/template/main';
 const TAG = 'template-v';
-/** Verwijsregel (spec toolchain-bewaking AC-11): de actuele stand staat in het issue van de workflow `toolchain`. */
+/** Reference line (spec toolchain-bewaking AC-11): the current state is in the issue of the workflow `toolchain`. */
 const TOOLCHAIN = 'Toolchain: pnpm check:toolchain (wekelijks in de workflow toolchain)';
 /**
- * Het merkteken van een notitie die vóór de merge in een eigen PR op main moet (docs/template-changelog.d/README.md,
- * leerpunt #808); hoofdletters en een omgebroken regel tellen mee. Dutch or English from the shared word table (spec
+ * The mark of a note that must land on main in its own PR before the merge (docs/template-changelog.d/README.md,
+ * lesson #808); capitals and a wrapped line count. Dutch or English from the shared word table (spec
  * english-conversion-expand, deel J).
  */
 const VOORAF = new RegExp(
@@ -44,7 +44,7 @@ const REF_ONLEESBAAR = `${TEMPLATE_REF} is niet te lezen; haal de template op me
 /** @typedef {import('./template-release.mjs').Release} Release */
 
 /**
- * Een leescommando van git; undefined als het faalt (een ref of pad dat niet bestaat, of geen git-repo).
+ * A read command of git; undefined when it fails (a ref or path that does not exist, or no git repo).
  * @param {string} root
  * @param {readonly string[]} args
  */
@@ -57,7 +57,7 @@ function gitOf(root, args) {
 }
 
 /**
- * De versies waarvan `template-v<versie>` lokaal bestaat.
+ * The versions for which `template-v<versie>` exists locally.
  * @param {string} root
  * @returns {Set<string>}
  */
@@ -72,7 +72,7 @@ function lokaleTags(root) {
 }
 
 /**
- * Bevat HEAD templatecommits die in geen lokale releasetag zitten? Een geannoteerde tag telt als zijn commit.
+ * Whether HEAD holds template commits that are in no local release tag. An annotated tag counts as its commit.
  * @param {string} root
  * @param {ReadonlySet<string>} tags
  */
@@ -85,10 +85,10 @@ function commitsBuitenRelease(root, tags) {
 }
 
 /**
- * De waarschuwingen in een app: een release zonder lokale tag, en templatecommits na de eigen release buiten een release.
+ * The warnings in an app: a release without a local tag, and template commits after the own release outside a release.
  * @param {string} root
- * @param {string} versie de TEMPLATE_VERSION van de app
- * @param {readonly Release[]} releases de releases vanaf de versie van de app, oplopend
+ * @param {string} versie the TEMPLATE_VERSION of the app
+ * @param {readonly Release[]} releases the releases from the version of the app on, ascending
  * @returns {string[]}
  */
 function waarschuwingen(root, versie, releases) {
@@ -99,7 +99,7 @@ function waarschuwingen(root, versie, releases) {
       (release) =>
         `Let op: release ${release.versie} staat in de wijzigingenlijst van template/main, maar de tag ${TAG}${release.versie} ontbreekt lokaal; haal de tags op (stap 1 van "Een template-update binnenhalen") of wacht op de tag van de eigenaar.`,
     );
-  // Zonder de tag van de eigen versie is niet te berekenen wat "na haar release" is.
+  // Without the tag of the own version, what is "after its release" cannot be computed.
   if (!tags.has(versie) || !commitsBuitenRelease(root, tags)) return zonderTag;
   return [
     ...zonderTag,
@@ -108,7 +108,7 @@ function waarschuwingen(root, versie, releases) {
 }
 
 /**
- * De notitieblokken per release, oplopend; een release zonder notities krijgt "geen notities".
+ * The note blocks per release, ascending; a release without notes gets "geen notities".
  * @param {readonly Release[]} releases
  * @returns {string[]}
  */
@@ -121,7 +121,7 @@ function notitieBlokken(releases) {
 }
 
 /**
- * @param {readonly Release[]} open de openstaande releases, oplopend
+ * @param {readonly Release[]} open the pending releases, ascending
  * @returns {string[]}
  */
 function openstaand(open) {
@@ -137,8 +137,8 @@ function openstaand(open) {
 
 /**
  * @param {string} root
- * @param {string} versie de TEMPLATE_VERSION van de app
- * @returns {string[]} de regels van de uitvoer
+ * @param {string} versie the TEMPLATE_VERSION of the app
+ * @returns {string[]} the lines of the output
  */
 function appStatus(root, versie) {
   const changelog = gitOf(root, ['show', `${TEMPLATE_REF}:${CHANGELOG}`]);
@@ -161,8 +161,8 @@ function appStatus(root, versie) {
 
 /**
  * @param {string} root
- * @param {string} versie de TEMPLATE_VERSION van de template
- * @returns {string[]} de regels van de uitvoer
+ * @param {string} versie the TEMPLATE_VERSION of the template
+ * @returns {string[]} the lines of the output
  */
 function templateStatus(root, versie) {
   const tag = `${TAG}${versie}`;
@@ -181,7 +181,7 @@ function templateStatus(root, versie) {
 
 /**
  * @param {string} [root]
- * @returns {string[]} de regels van de uitvoer; gooit bij een onleesbare template-ref of gates.json
+ * @returns {string[]} the lines of the output; throws on an unreadable template ref or gates.json
  */
 export function templateStand(root = '.') {
   const template = isTemplate(root);
