@@ -201,8 +201,8 @@ interface BashUitvoer {
 /**
  * `bash --noprofile --norc <script>` with the command as a script file, in a new temporary directory (no cage: the
  * base is `echo` to stderr). A script file and no `-c`, like shell-glob-klasse-bash.test.ts: the lint rule `kooi`
- * refuses a shell with `-c` and a command text outside `inKooi`. The script is outside the directory bash runs in, so
- * that it stays empty.
+ * refuses a shell with `-c` and a command text outside `inKooi`. The script is outside the working directory of bash,
+ * so that it stays empty.
  */
 function draaiBash(commando: string): BashUitvoer {
   const map = mkdtempSync(path.join(tmpdir(), 'aanvalscorpus-'));

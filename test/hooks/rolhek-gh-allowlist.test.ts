@@ -759,8 +759,8 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     doorgelaten('ls $HOME | gh run list', [undefined]);
   });
 
-  // Owner decision: after `cd $TMPDIR` the worktree is unknown (TMPDIR_MAP is dropped); an ask from AC-3 is allowed, a
-  // deny is not.
+  // Owner decision: after `cd $TMPDIR` the working directory is unknown (TMPDIR_MAP is dropped); an ask from AC-3 is
+  // allowed, a deny is not.
   test.each(['cd $TMPDIR && gh issue list --limit 5', 'cd $TMPDIR; gh pr view 1', 'cd "$TMPDIR" && gh pr view 1'])(
     'vervallen-documenten-weg/AC-5: (a) hoofdsessie: geen deny, en een ask alleen met de AC-3-melding: %s',
     (command) => {
@@ -1206,7 +1206,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
   });
 
-  // review round 6 P1-2: the checkout can be under TMPDIR; after `cd $TMPDIR` the worktree is unknown.
+  // review round 6 P1-2: the checkout can be under TMPDIR; after `cd $TMPDIR` the working directory is unknown.
   test.each([
     'cd "$TMPDIR/repo/.claude" && cp /tmp/payload settings.json',
     'cd "$TMPDIR/repo/.git" && cp /tmp/payload config',

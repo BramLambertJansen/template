@@ -7,9 +7,9 @@ import { echteGates, object, prop, templateRepositoryVan } from '../rails/templa
 // Spec leerlus (docs/specs/leerlus.md) AC-5 to AC-7, ADR 0059 point 3: only the main session files a lesson, with
 // `gh issue create --repo <template.repository> --label leerpunt …`; every other form is ask (with a reason), every
 // subagent gets deny on `gh issue create` and on writing `gh issue` commands. Shape as test/hooks/rolhek.test.ts.
-// CHANGED (template-repo, R-TEST-02: de spec noemt dit bestand): the target is `template.repository` in gates.json, in
+// CHANGED (template-repo, R-TEST-02: the spec names this file): the target is `template.repository` in gates.json, in
 // the template and in an app; formerly `onderhoud.repository`, in an app the constant TEMPLATE_REPOSITORY, which is
-// dropped.
+// withdrawn.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 // A missing key gives "undefined" here: the first test below then fails on an assertion (no crash on load).

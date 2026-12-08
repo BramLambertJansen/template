@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { echteTemplateRepository } from '../rails/template-repo-kit';
 
-// CHANGED (template-repo, R-TEST-02: de spec noemt dit bestand): the template repo comes from `template.repository` in
+// CHANGED (template-repo, R-TEST-02: the spec names this file): the template repo comes from `template.repository` in
 // .claude/gates.json (the config loaded here) instead of from the constant TEMPLATE_REPOSITORY, which is withdrawn.
 
 const FILE = 'src/core/web/ui/toast.tsx';

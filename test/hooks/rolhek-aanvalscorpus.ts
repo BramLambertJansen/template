@@ -58,7 +58,7 @@ export const FRAGMENT: Readonly<Record<Regel, readonly string[]>> = {
   'zelfladend-bestand': ['is een zelfladend pad (spec rolhek-vooraf AC-3)'],
   // `gitForbidden`.
   'git-verbod': ['force-push is verboden'],
-  // Netwerkvorm (spec cloud-netwerkvorm, Ontwerp point 2): 'Netwerkvorm: draai dit als los commando in de vorm <vorm>;
+  // Netwerkvorm (spec cloud-netwerkvorm, Design point 2): 'Netwerkvorm: draai dit als los commando in de vorm <vorm>;
   // buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (…)'.
   netwerkvorm: ['Netwerkvorm: draai dit als los commando in de vorm'],
 };
