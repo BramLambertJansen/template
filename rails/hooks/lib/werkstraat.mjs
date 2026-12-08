@@ -1,8 +1,8 @@
-// De werkstraat-hooks uit framework §8 (ADR 0045/0057), behalve het rolhek: na elke bewerking, gerichte stopfeedback
-// voor de bouwer, de stopcontrole van tester en reviewer, en de feiten bij de start van een sessie. Puur: elk commando
-// gaat via `deps.run`, zodat test/hooks/werkstraat.test.ts elke beslissing zonder echte pnpm of git bewijst.
-// Nooit database. Netwerk alleen voor de fetch van session-start (harde timeout, nooit om credentials vragen); de rest is
-// lint, typecheck, gerelateerde unit-tests en git. De volledige gate:fast blijft in pre-push en CI.
+// The workflow hooks of framework §8 (ADR 0045/0057), except the role gate: after every edit, targeted stop feedback for
+// the builder, the stop check of tester and reviewer, and the facts at the start of a session. Pure: every command goes via
+// `deps.run`, so that test/hooks/werkstraat.test.ts proves every decision without real pnpm or git.
+// Never a database. Network only for the fetch of session-start (hard timeout, never ask for credentials); the rest is
+// lint, typecheck, related unit tests and git. The full gate:fast stays in pre-push and CI.
 import { conceptOf, escape } from './bilingual.mjs';
 import { claudeVersieMelding } from './claude-versie.mjs';
 import { globMatch } from './padtabel.mjs';
@@ -15,12 +15,14 @@ import { globMatch } from './padtabel.mjs';
  *   env?: Readonly<Record<string, string | undefined>>,
  *   netwerkvormen?: { anker: readonly string[], lokaal: readonly string[] | undefined } | undefined,
  *   testpaden?: readonly string[] | undefined, root?: string | undefined }} Deps
- * `testpaden`: de testpaden uit het anker (spec rolhek-weigerroute); `undefined` als het anker onleesbaar is: dan blokkeert de
- * tester-stop op elke rode tsc of eslint (dicht). `root`: de werkmaproot, om absolute tsc-paden relatief te maken.
- * `netwerkvormen`: `sandbox.excludedCommands` uit het anker en uit de settings in `CLAUDE_PROJECT_DIR` (`lokaal`, `undefined`
- * zonder die map); session-start meldt de patronen die lokaal ontbreken (spec rolhek-leerpunten/AC-7).
- * `onthoud`: true als de sleutel nieuw is (en legt hem vast), false als hij er al was; zonder `onthoud` telt alles als nieuw.
- * `env`: de omgeving van het hookproces (de aanroeper geeft `process.env`); zonder `env` geen Cloud-regel (spec cloud-netwerkvorm).
+ * `testpaden`: the test paths from the anchor (spec rolhek-weigerroute); `undefined` if the anchor is unreadable: then the
+ * tester stop blocks on every red tsc or eslint (closed). `root`: the worktree root, to make absolute tsc paths relative.
+ * `netwerkvormen`: `sandbox.excludedCommands` from the anchor and from the settings in `CLAUDE_PROJECT_DIR` (`lokaal`,
+ * `undefined` without that directory); session-start reports the patterns missing locally (spec rolhek-leerpunten/AC-7).
+ * `onthoud`: true if the key is new (and records it), false if it was already there; without `onthoud` everything counts
+ * as new.
+ * `env`: the environment of the hook process (the caller passes `process.env`); without `env` no Cloud line (spec
+ * cloud-netwerkvorm).
  * @typedef {{ exit?: number, stdout?: string, stderr?: string }} HookResult
  */
 
@@ -32,12 +34,12 @@ const MIGRATIE_HINT =
   'migratie gewijzigd: draai `pnpm db:generate`, zodat db/schema.snapshot.sql en src/api/db/schema.ts meegaan ' +
   '(check:snapshot in gate:slow controleert dat). Zonder docker (cloud): push, wacht op de rode check:snapshot en draai ' +
   '`pnpm db:generate --van-pr <nr>` (docs/operations/agent-doorloop.md, "Migratie in de cloud"). Nieuwe tabel: RLS aan en geforceerd, grants en een pgTAP-test per policy (AGENTS.md).';
-// Dezelfde regel als driftWaarschuwing in scripts/kit/check-docs-drift.mjs; de hooks draaien van main en laden alleen rails/hooks.
+// The same line as driftWaarschuwing in scripts/kit/check-docs-drift.mjs; the hooks run from main and load only rails/hooks.
 const DRIFT_GEGENEREERD = new Set(['src/web/routeTree.gen.ts', 'src/api/db/schema.ts']);
 const DRIFT_TEST = /\.(test|spec)\.[cm]?[jt]sx?$/;
 
 /**
- * De laatste regels van een uitvoer (framework §8: ≤ 40 regels terug naar het model).
+ * The last lines of an output (framework §8: ≤ 40 lines back to the model).
  * @param {string} text
  * @param {number} [count]
  */
@@ -46,7 +48,7 @@ export function lastLines(text, count = MAX_LINES) {
 }
 
 /**
- * Gewijzigde en nieuwe bestanden uit `git status --porcelain` (verwijderde niet).
+ * Changed and new files from `git status --porcelain` (not deleted ones).
  * @param {string} porcelain
  */
 export function changedFromStatus(porcelain) {
@@ -57,18 +59,18 @@ export function changedFromStatus(porcelain) {
 }
 
 /**
- * De bestanden waar de Stop-feedback over gaat: de werkmap plus wat de branch sinds origin/main heeft gecommit, zodat
- * gecommitte code met een schone werkmap toch gecontroleerd wordt. Zonder origin/main (merge-base faalt) alleen de werkmap.
- * Verwijderde bestanden (`exists` onwaar) vallen weg.
+ * The files the Stop feedback is about: the worktree plus what the branch committed since origin/main, so that committed
+ * code with a clean worktree is still checked. Without origin/main (merge-base fails) only the worktree.
+ * Deleted files (`exists` false) drop out.
  * @param {Deps['run']} run
  * @param {(rel: string) => boolean} exists
  * @returns {string[]}
  */
 export function changedFiles(run, exists) {
-  // Geen geciteerde paden: quotePath uit voor status (niet-ASCII letterlijk), -z voor diff (ook spaties en aanhalingstekens).
+  // No quoted paths: quotePath off for status (non-ASCII literally), -z for diff (also spaces and quotation marks).
   const status = run('git', ['-c', 'core.quotePath=false', 'status', '--porcelain', '--untracked-files=all']);
   const local = changedFromStatus(status.output);
-  // Volle naam: een lokale branch `origin/main` mag de set gecontroleerde bestanden niet verkleinen (leerpunt #932).
+  // Full name: a local branch `origin/main` may not shrink the set of checked files (lesson #932).
   const base = run('git', ['merge-base', 'refs/remotes/origin/main', 'HEAD']);
   if (base.code !== 0) return local;
   const diff = run('git', ['diff', '-z', '--name-only', '--diff-filter=d', `${base.output.trim()}...HEAD`]);
@@ -86,7 +88,7 @@ function get(payload, key) {
   return Object.entries(payload).find(([name]) => name === key)?.[1];
 }
 
-/** Gewone context voor Claude (exit 0): `additionalContext` van een hook. @param {string} event @param {string} tekst */
+/** Plain context for Claude (exit 0): `additionalContext` of a hook. @param {string} event @param {string} tekst */
 function context(event, tekst) {
   return { stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: tekst } }) };
 }
@@ -97,7 +99,7 @@ function block(reason) {
 }
 
 /**
- * PostToolUse (Edit/Write): Prettier schrijft het bestand netjes, ESLint meldt wat overblijft (exit 2: Claude ziet het).
+ * PostToolUse (Edit/Write): Prettier writes the file neatly, ESLint reports what is left (exit 2: Claude sees it).
  * @param {unknown} payload
  * @param {{ root: string, deps: Deps }} env
  * @returns {HookResult}
@@ -110,7 +112,7 @@ export function postEdit(payload, { root, deps }) {
   if (!FORMATTABLE.test(file)) return {};
   if (rel.startsWith('node_modules/') || rel.startsWith('.runner-output/')) return {};
   const prettier = deps.run('pnpm', ['exec', 'prettier', '--write', '--ignore-unknown', '--log-level', 'warn', rel]);
-  // leerpunt #817: een Prettier-fout (bijv. een syntaxfout) meldt zich, ook in een bestand dat ESLint niet ziet.
+  // lesson #817: a Prettier error (e.g. a syntax error) is reported, also in a file ESLint does not see.
   if (prettier.code !== 0) return { exit: 2, stderr: `Prettier in ${rel}:\n${lastLines(prettier.output)}` };
   if (!LINTABLE.test(rel)) return {};
   const lint = deps.run('pnpm', ['exec', 'eslint', '--max-warnings', '0', '--no-warn-ignored', rel]);
@@ -118,8 +120,8 @@ export function postEdit(payload, { root, deps }) {
 }
 
 /**
- * Stop: typecheck, lint en de bijbehorende unit-tests op de geraakte bestanden, plus één herinnering bij docs-drift. Stopt
- * direct bij stop_hook_active (geen lus), in plan mode of zonder gewijzigde code.
+ * Stop: typecheck, lint and the related unit tests on the touched files, plus one reminder on docs drift. Stops at once on
+ * stop_hook_active (no loop), in plan mode or without changed code.
  * @param {unknown} payload
  * @param {Deps} deps
  * @returns {HookResult}
@@ -129,8 +131,8 @@ export function stop(payload, deps) {
 }
 
 /**
- * De gerichte feedback van Stop en developer-SubagentStop; alleen de hoofdsessie krijgt de docs-drift-herinnering (zij levert
- * de PR op), een developer-overdracht niet.
+ * The targeted feedback of Stop and developer SubagentStop; only the main session gets the docs-drift reminder (it ships
+ * the PR), a developer handover does not.
  * @param {unknown} payload
  * @param {Deps} deps
  * @param {boolean} herinneren
@@ -146,19 +148,19 @@ function feedback(payload, deps, herinneren) {
     ['lint', deps.run('pnpm', ['exec', 'eslint', '--max-warnings', '0', '--no-warn-ignored', ...code])],
     ['unit', deps.run('pnpm', ['exec', 'vitest', 'related', '--run', '--project', 'unit', '--project', 'web', ...code])],
   ].filter(([, result]) => typeof result === 'object' && result.code !== 0);
-  // Alleen bij Stop (AC-13 compacte-kennisbasis-rails); een payload zonder event is de Stop-aanroep van de hook.
+  // Only on Stop (AC-13 compacte-kennisbasis-rails); a payload without an event is the Stop call of the hook.
   const event = get(payload, 'hook_event_name');
   const drift = herinneren && (event === undefined || event === 'Stop') ? docsDrift(changed) : null;
   const herinnering = drift === null || !eersteKeer(payload, deps, 'docs-drift') ? [] : [`${drift}. Raakt de wijziging geen gedrag, API of conventies, dan mag je opnieuw stoppen.`];
   if (failures.length === 0) return herinnering.length === 0 ? {} : block(`Herinnering (framework §8): ${herinnering.join('')}`);
-  // Elke rode controle krijgt een eigen deel van de 40 regels: een lange lint- of testuitvoer drukt de typefout er niet uit.
+  // Every red check gets its own share of the 40 lines: a long lint or test output does not push the type error out.
   const budget = Math.max(1, Math.floor(MAX_LINES / failures.length) - 1);
   const report = failures.map(([name, result]) => `✗ ${String(name)}\n${typeof result === 'object' ? lastLines(result.output, budget) : ''}`);
   return block(`Nog niet groen (framework §8, Stop-hook):\n${[...report, ...herinnering].join('\n')}`);
 }
 
 /**
- * Een herinnering één keer per sessie: zonder sessie-id of `onthoud` altijd. Pas gevraagd als er iets te herinneren is.
+ * A reminder once per session: without a session id or `onthoud` always. Only asked once there is something to remind of.
  * @param {unknown} payload
  * @param {Deps} deps
  * @param {string} soort
@@ -169,7 +171,7 @@ function eersteKeer(payload, deps, soort) {
 }
 
 /**
- * Docs-drift zoals check:docs-drift (CI, alleen een waarschuwing): code in src/ gewijzigd zonder docs/ of CHANGELOG.md.
+ * Docs drift like check:docs-drift (CI, only a warning): code in src/ changed without docs/ or CHANGELOG.md.
  * @param {readonly string[]} files
  * @returns {string | null}
  */
@@ -180,10 +182,10 @@ export function docsDrift(files) {
 }
 
 /**
- * SubagentStop per rol: developer → gerichte Stop-feedback, zonder volledige eindgate; tester → lint en
- * typecheck groen in bestanden onder `testpaden` (fouten elders een niet-blokkerende melding, spec rolhek-weigerroute),
- * nieuwe tests falen alleen op asserties; reviewer → rapport met de kop "## Bevindingen", en bij een diff
- * in `db/`, `test/security/` of `e2e/` runnerbewijs op de sha van HEAD of een voorbehoud (spec ci-bewijs).
+ * SubagentStop per role: developer → targeted Stop feedback, without a full final gate; tester → lint and typecheck green
+ * in files under `testpaden` (errors elsewhere a non-blocking notice, spec rolhek-weigerroute), new tests fail only on
+ * assertions; reviewer → report with the heading "## Bevindingen", and for a diff in `db/`, `test/security/` or `e2e/`
+ * runner evidence on the sha of HEAD or a reservation (spec ci-bewijs).
  * @param {unknown} payload
  * @param {Deps} deps
  * @returns {HookResult}
@@ -207,20 +209,20 @@ function testerStop(deps) {
   const run = deps.run('pnpm', ['exec', 'vitest', 'run', '--reporter=json', `--outputFile.json=${TESTER_REPORT}`, ...tests]);
   const wrong = nonAssertionFailures(vitestReport(run.output, deps));
   if (wrong.length === 0) return antwoord(null, melding);
-  // leerpunt #817: zonder leesbaar rapport zegt alleen de procesuitvoer waarom (time-out, crash, volle schijf).
-  // De twee delen delen de 40 regels, zoals feedback() dat doet.
+  // lesson #817: without a readable report only the process output says why (timeout, crash, full disk).
+  // The two parts share the 40 lines, as feedback() does.
   const half = Math.floor(MAX_LINES / 2);
   const proces = wrong.every((regel) => GEEN_RAPPORT.has(regel)) ? `\n${lastLines(run.output, half)}` : '';
   return antwoord(`Tester: een nieuwe test faalt niet op een assertie (compileert hij, bestaat de import?):\n${lastLines(wrong.join('\n'), half)}${proces}`, melding);
 }
 
-// Spec rolhek-weigerroute (Ontwerp punt 4): de tester blokkeert alleen op fouten in bestanden die hij mag schrijven.
+// Spec rolhek-weigerroute ("Ontwerp" point 4): the tester blocks only on errors in files it may write.
 const EIGEN_ROOD = 'Tester: lint en typecheck moeten groen zijn in je eigen testbestanden.';
 const BUITEN_ROL = 'Tester: buiten je rol (niet blokkerend; meld dit aan de hoofdsessie)';
 const TSC_PAD = /^(.+?)(?:\(\d+,\d+\): |:\d+:\d+ - )error TS/;
 
 /**
- * Een blok met reden, een melding (systemMessage, niet blokkerend), beide of geen van twee.
+ * A block with a reason, a notice (systemMessage, not blocking), both or neither.
  * @param {string | null} reason
  * @param {string | null} melding
  * @returns {HookResult}
@@ -232,7 +234,8 @@ function antwoord(reason, melding) {
 }
 
 /**
- * Valt een pad onder `testpaden`? Zonder leesbare testpaden (anker onleesbaar) telt alles als eigen: dicht, het oude gedrag.
+ * Does a path fall under `testpaden`? Without readable test paths (anchor unreadable) everything counts as own: closed, the
+ * old behaviour.
  * @param {string} rel
  * @param {readonly string[] | undefined} testpaden
  */
@@ -241,15 +244,15 @@ function eigenPad(rel, testpaden) {
 }
 
 /**
- * tsc één keer en eslint apart op de eigen en de overige gewijzigde lintbare bestanden: `eigen` zijn de blokkerende regels,
- * `buiten` de bestanden met fouten buiten de rol.
+ * tsc once and eslint separately on the own and the other changed lintable files: `eigen` are the blocking lines, `buiten`
+ * the files with errors outside the role.
  * @param {readonly string[]} changed
  * @param {Deps} deps
  * @returns {{ eigen: string[], buiten: string[] }}
  */
 function testerControles(changed, deps) {
   const code = changed.filter((file) => LINTABLE.test(file));
-  // Eén keer lezen: in de hook is `testpaden` een getter die het anker leest.
+  // Read once: in the hook `testpaden` is a getter that reads the anchor.
   const testpaden = deps.testpaden;
   const tsc = tscDiagnostiek(deps.run('pnpm', ['exec', 'tsc', '-b']), testpaden, deps.root);
   const eigenCode = code.filter((file) => eigenPad(file, testpaden));
@@ -262,7 +265,7 @@ function testerControles(changed, deps) {
 }
 
 /**
- * ESLint op een lijst bestanden: de uitvoer als hij rood is, anders (of zonder bestanden) null.
+ * ESLint on a list of files: the output if it is red, otherwise (or without files) null.
  * @param {readonly string[]} files
  * @param {Deps} deps
  */
@@ -273,8 +276,8 @@ function eslint(files, deps) {
 }
 
 /**
- * De diagnostiek van een rode tsc: een regel met een pad onder `testpaden` (absoluut eerst relatief tegen de root) is eigen,
- * een regel zonder herkenbaar pad ook, net als een rode tsc zonder één `error TS`-regel (dicht).
+ * The diagnostics of a red tsc: a line with a path under `testpaden` (an absolute one first made relative to the root) is
+ * own, a line without a recognisable path too, as is a red tsc without a single `error TS` line (closed).
  * @param {RunResult} result
  * @param {readonly string[] | undefined} testpaden
  * @param {string | undefined} root
@@ -291,7 +294,7 @@ function tscDiagnostiek(result, testpaden, root) {
   for (const regel of regels) {
     const pad = TSC_PAD.exec(regel.trim())?.[1];
     const rel = pad === undefined ? undefined : relatief(pad, root);
-    // Een pad dat absoluut blijft (buiten de root, symlink, geen root) is niet herkenbaar: dicht, dus eigen.
+    // A path that stays absolute (outside the root, symlink, no root) is not recognisable: closed, so own.
     if (rel === undefined || rel.startsWith('/') || eigenPad(rel, testpaden)) eigen.push(regel);
     else buiten.push(rel);
   }
@@ -303,15 +306,15 @@ function relatief(pad, root) {
   return root !== undefined && pad.startsWith(`${root}/`) ? pad.slice(root.length + 1) : pad;
 }
 
-/** De meldingen van nonAssertionFailures als er geen leesbaar vitest-rapport is. */
+/** The messages of nonAssertionFailures if there is no readable vitest report. */
 const GEEN_RAPPORT = new Set(['geen uitvoer van vitest', 'onleesbare uitvoer van vitest']);
 
-/** Vast uitvoerbestand voor het JSON-rapport: vitest 5 schrijft het daarheen en meldt op stdout alleen waar. */
+/** Fixed output file for the JSON report: vitest 5 writes it there and reports on stdout only where. */
 const TESTER_REPORT = '.vitest/json/tester-run.json';
 
 /**
- * Het JSON-rapport van de tester-run: uit het uitvoerbestand als vitest meldt dat hij dat schreef (een bestand van een eerdere
- * run telt dus niet), anders de uitvoer zelf (oudere vitest zet het rapport op stdout).
+ * The JSON report of the tester run: from the output file if vitest reports that it wrote it (so a file of an earlier run
+ * does not count), otherwise the output itself (older vitest puts the report on stdout).
  * @param {string} output
  * @param {Deps} deps
  */
@@ -320,7 +323,7 @@ function vitestReport(output, deps) {
 }
 
 /**
- * Mislukte tests uit de JSON-reporter van Vitest die niet op een assertie falen (bijv. een import die niet bestaat).
+ * Failed tests from the Vitest JSON reporter that do not fail on an assertion (e.g. an import that does not exist).
  * @param {string} output
  * @returns {string[]}
  */
@@ -343,7 +346,7 @@ export function nonAssertionFailures(output) {
 function fileFailures(file) {
   const name = String(get(file, 'name') ?? '?');
   const tests = get(file, 'assertionResults');
-  // Een bestand zonder testresultaten maar met een foutmelding is niet geladen (syntax, import).
+  // A file without test results but with an error message was not loaded (syntax, import).
   if (!Array.isArray(tests) || tests.length === 0) {
     const message = get(file, 'message');
     return typeof message === 'string' && message !== '' ? [`${name}: ${message.split('\n')[0] ?? ''}`] : [];
@@ -357,7 +360,7 @@ function fileFailures(file) {
     });
 }
 
-// Spec ci-bewijs, Hergebruik en UX punt 1 (leerpunt #683): runner paths, evidence line and reservation. The report may be
+// Spec ci-bewijs, Reuse and UX point 1 (lesson #683): runner paths, evidence line and reservation. The report may be
 // Dutch or English, each line as a whole in one language (spec english-conversion-expand/AC-24): per language one heading,
 // one evidence line and one reservation from the concept `reviewReport` in bilingual.mjs; the messages name the Dutch form.
 const [KOP, BEWIJS, GROEN, VOORBEHOUDEN] = conceptOf('reviewReport').pairs;
@@ -377,7 +380,7 @@ const VOORBEHOUD = RAPPORT[0]?.voorbehoud ?? '';
 const FENCE = '```';
 
 /**
- * De runnerchecks die de diff vraagt, in vaste volgorde: `db/` of `test/security/` → `pnpm test:db`, `e2e/` → `pnpm ui:check`.
+ * The runner checks the diff asks for, in fixed order: `db/` or `test/security/` → `pnpm test:db`, `e2e/` → `pnpm ui:check`.
  * @param {readonly string[]} changed
  * @returns {string[]}
  */
@@ -387,7 +390,7 @@ function runnerChecks(changed) {
   return [...(db ? ['pnpm test:db'] : []), ...(e2e ? ['pnpm ui:check'] : [])];
 }
 
-/** De tekst binnen codeblokken (tussen twee regels die met drie backticks beginnen). @param {string} message */
+/** The text inside code blocks (between two lines that start with three backticks). @param {string} message */
 function codeblokken(message) {
   /** @type {string[]} */
   const binnen = [];
@@ -400,7 +403,7 @@ function codeblokken(message) {
 }
 
 /**
- * De checks met een bewijsregel op de sha van HEAD; faalt `git rev-parse HEAD`, dan geen enkele.
+ * The checks with an evidence line on the sha of HEAD; if `git rev-parse HEAD` fails, none.
  * @param {string} message
  * @param {Deps} deps
  * @returns {Set<string>}
@@ -413,8 +416,8 @@ function bewezen(message, deps) {
 }
 
 /**
- * Reviewer: rapport met de kop "## Bevindingen"; raakt de diff een runnerpad, dan ook runnerbewijs per gevraagde check
- * of het voorbehoud met de checks in een codeblok (spec ci-bewijs/AC-1 t/m AC-3).
+ * Reviewer: report with the heading "## Bevindingen"; if the diff touches a runner path, also runner evidence per asked
+ * check or the reservation with the checks in a code block (spec ci-bewijs/AC-1 to AC-3).
  * @param {unknown} payload
  * @param {Deps} deps
  * @returns {HookResult}
@@ -435,8 +438,9 @@ function reviewerStop(payload, deps) {
 }
 
 /**
- * Haalt origin/main op en meldt een achterstand van de branch. Fail-open: een harde procestimeout, nooit om credentials
- * vragen (HTTPS-prompt; de timeout begrenst een SSH-passphrase, zonder het SSH-commando van de gebruiker te overschrijven), en zonder bekende origin/main (een app zonder remote) geen melding.
+ * Fetches origin/main and reports how far the branch is behind. Fail-open: a hard process timeout, never ask for
+ * credentials (HTTPS prompt; the timeout bounds an SSH passphrase, without overriding the user's SSH command), and without
+ * a known origin/main (an app without a remote) no notice.
  * @param {Deps} deps
  * @returns {string}
  */
@@ -458,7 +462,7 @@ const CHECK_ROOD = new Set(['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRE
 const PR_STAAT = new Map([['OPEN', 'open'], ['MERGED', 'gemerged'], ['CLOSED', 'gesloten']]);
 const PR_REVIEW = new Map([['APPROVED', 'goedgekeurd'], ['CHANGES_REQUESTED', 'wijzigingen gevraagd'], ['REVIEW_REQUIRED', 'review nodig']]);
 
-/** CheckRun (`name`, `status`, `conclusion`) of StatusContext (`context`, `state`) → groen, rood of bezig. @param {unknown} check */
+/** CheckRun (`name`, `status`, `conclusion`) or StatusContext (`context`, `state`) → green, red or running. @param {unknown} check */
 function checkUitslag(check) {
   const uitslag = get(check, 'conclusion') ?? get(check, 'state');
   if (typeof uitslag === 'string' && CHECK_ROOD.has(uitslag)) return 'rood';
@@ -475,8 +479,8 @@ function checksTekst(lijst) {
 }
 
 /**
- * De open PR van de branch in één regel, uit `gh pr view --json number,state,isDraft,reviewDecision,statusCheckRollup`;
- * onleesbaar → ''.
+ * The open PR of the branch in one line, from `gh pr view --json number,state,isDraft,reviewDecision,statusCheckRollup`;
+ * unreadable → ''.
  * @param {string} output
  * @returns {string}
  */
@@ -497,7 +501,7 @@ export function prStatus(output) {
   return staat === 'MERGED' ? `${regel} — gemerged: begin nieuw werk vanaf een verse origin/main` : regel;
 }
 
-/** De PR-regel voor een featurebranch; gh met een harde timeout en zonder prompt, fail-open. @param {Deps} deps @param {string} branch */
+/** The PR line for a feature branch; gh with a hard timeout and without a prompt, fail-open. @param {Deps} deps @param {string} branch */
 function prRegel(deps, branch) {
   if (branch === 'main' || branch === 'HEAD' || branch === '') return '';
   const gh = deps.run('gh', ['pr', 'view', '--json', 'number,state,isDraft,reviewDecision,statusCheckRollup'], {
@@ -508,8 +512,8 @@ function prRegel(deps, branch) {
 }
 
 /**
- * De doctor in één regel als elke ✗ "niet bereikbaar" is (stack uit): de ✗-regels en hun `→`-vervolg worden
- * `stack uit: <namen> — …`; waarschuwingen blijven staan. Een mix met een andere fout blijft ongewijzigd.
+ * The doctor in one line if every ✗ is "niet bereikbaar" (stack down): the ✗ lines and their `→` follow-up become
+ * `stack uit: <namen> — …`; warnings stay. A mix with another error stays unchanged.
  * @param {string} uitvoer
  */
 export function doctorKort(uitvoer) {
@@ -517,19 +521,19 @@ export function doctorKort(uitvoer) {
   const fouten = regels.filter((regel) => regel.startsWith('✗'));
   const namen = fouten.map((regel) => /^✗ (.+) niet bereikbaar/.exec(regel)?.[1]);
   if (namen.some((naam) => naam === undefined)) return uitvoer;
-  // ✓ (alles werkt) is geen waarschuwing; een → valt alleen weg als hij direct op een weggelaten ✗ volgt.
+  // ✓ (everything works) is no warning; a → drops out only if it directly follows an omitted ✗.
   const rest = regels.filter((regel, i) => !regel.startsWith('✓') && !regel.startsWith('✗') && !(/^\s*→/.test(regel) && regels[i - 1]?.startsWith('✗') === true));
   const uit = fouten.length === 0 ? [] : [`stack uit: ${namen.join(', ')} — de eigenaar start hem met pnpm dev`];
   return [...rest, ...uit].filter((regel) => regel !== '').join('\n');
 }
 
-// Spec cloud-netwerkvorm (Ontwerp punt 6): de vormen die in een cloudsessie buiten de sandbox draaien.
+// Spec cloud-netwerkvorm (Design point 6): the forms that run outside the sandbox in a cloud session.
 const CLOUD_REGEL =
   'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `mcp__github__create_pull_request`, elk als los commando.';
 
 /**
- * Spec rolhek-leerpunten/AC-7 (#962): de ankerpatronen die in de lokale settings ontbreken, in ankervolgorde; zonder lokale
- * lijst (geen `CLAUDE_PROJECT_DIR`) of zonder verschil geen melding.
+ * Spec rolhek-leerpunten/AC-7 (#962): the anchor patterns missing in the local settings, in anchor order; without a local
+ * list (no `CLAUDE_PROJECT_DIR`) or without a difference no notice.
  * @param {Deps['netwerkvormen']} netwerkvormen
  */
 function netwerkDrift(netwerkvormen) {
@@ -541,9 +545,9 @@ function netwerkDrift(netwerkvormen) {
 }
 
 /**
- * SessionStart: de feiten als context (framework §8): branch, achterstand op main, open PR, open wijzigingen, een mislukte
- * e2e-uitslag en de doctor (stack uit in één regel); geen specslijst (die vraagt een agent met `feiten.mjs specs`). In een
- * cloudsessie (`CLAUDE_CODE_REMOTE=true` in `deps.env`) ook de Cloud-regel (spec cloud-netwerkvorm/AC-10).
+ * SessionStart: the facts as context (framework §8): branch, how far behind main, open PR, open changes, a failed e2e
+ * result and the doctor (stack down in one line); no spec list (an agent asks for it with `feiten.mjs specs`). In a cloud
+ * session (`CLAUDE_CODE_REMOTE=true` in `deps.env`) also the Cloud line (spec cloud-netwerkvorm/AC-10).
  * @param {Deps} deps
  * @returns {HookResult}
  */

@@ -1,7 +1,7 @@
-// Testteller (leerpunt #424): telt testgevallen en skips in een JS/TS-testbestand met een kleine lexer zonder
-// dependency, zodat het rolhek (via `functional-ui.mjs`; alleen gecontroleerde code van main, R-ROLE-09) hem kan
-// draaien. Commentaar, strings, template-literals, regex-literals en JSX-tekst leveren geen
-// tokens (expressies in `${…}` en JSX-`{…}` wel, in een eigen lijst); daarna telt een pass over aanroepketens (`test.each(t)(…)`, `ctx.skip()`). Eén geval per aanroepplek.
+// Test counter (lesson #424): counts test cases and skips in a JS/TS test file with a small lexer without a dependency,
+// so that the role gate (via `functional-ui.mjs`; only checked code from main, R-ROLE-09) can run it. Comments, strings,
+// template literals, regex literals and JSX text yield no tokens (expressions in `${…}` and JSX `{…}` do, in a list of
+// their own); then a pass over call chains counts (`test.each(t)(…)`, `ctx.skip()`). One case per call site.
 
 import { testAlsWaarde, typeArgumenten, voorwaardelijkeTokens } from './testvoorwaarde.mjs';
 
@@ -10,12 +10,12 @@ import { testAlsWaarde, typeArgumenten, voorwaardelijkeTokens } from './testvoor
 const NAAM_START = /[\p{ID_Start}$_]/u;
 const NAAM_DEEL = /[\p{ID_Continue}$‌‍]/u;
 const SLUIT_EXPRESSIE = new Set([')', ']', '}']);
-/** Na deze woorden begint een expressie: `/` is dan een regex en `<` in .tsx een element. */
+/** After these words an expression starts: `/` is then a regex and `<` in .tsx an element. */
 const EXPRESSIE_WOORDEN = new Set([
   'return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await',
 ]);
 
-/** Na `)` van deze woorden begint een expressie (`if (ok) /re/.test(s)`). */
+/** After the `)` of these words an expression starts (`if (ok) /re/.test(s)`). */
 const CONTROLE_WOORDEN = new Set(['if', 'while', 'for', 'with']);
 
 class Lexer {
@@ -26,21 +26,21 @@ class Lexer {
     this.i = 0;
     /** @type {Token[]} */
     this.tokens = [];
-    /** Tokens uit elke `${…}` en JSX-`{…}`: ze tellen mee, maar zetten geen keten van buiten voort. @type {Token[][]} */
+    /** Tokens from every `${…}` and JSX `{…}`: they count, but do not continue a chain from outside. @type {Token[][]} */
     this.binnen = [];
-    /** Per open `(`: volgt hij op if/while/for/with? @type {boolean[]} */
+    /** Per open `(`: does it follow if/while/for/with? @type {boolean[]} */
     this.haakjes = [];
     this.naControle = false;
   }
 
-  /** Begint hier een expressie, zodat `/` een regex is en `<` in .tsx een element? */
+  /** Does an expression start here, so that `/` is a regex and `<` in .tsx an element? */
   expressieStart() {
     const vorige = this.vorige();
     if (vorige === undefined) return true;
     if (vorige.soort === 'naam') return EXPRESSIE_WOORDEN.has(vorige.tekst);
     if (vorige.soort !== 'teken' || !SLUIT_EXPRESSIE.has(vorige.tekst)) return vorige.soort === 'teken';
     if (vorige.tekst === ')') return this.naControle;
-    // Na `}` (blok of object) beslist de regel: een regex begint een nieuwe regel, een deling zelden.
+    // After `}` (block or object) the line decides: a regex starts a new line, a division rarely does.
     return vorige.tekst === '}' && /\n[ \t]*$/.test(this.bron.slice(Math.max(0, this.i - 200), this.i));
   }
 
@@ -62,7 +62,7 @@ class Lexer {
     return this.tokens.at(-1);
   }
 
-  /** Lext tot het einde, of tot de `}` die een `${`- of JSX-expressie sluit (die wordt overgeslagen). @param {boolean} binnen */
+  /** Lexes to the end, or to the `}` that closes a `${` or JSX expression (which is skipped). @param {boolean} binnen */
   expressie(binnen) {
     let diepte = 0;
     while (this.i < this.bron.length) {
@@ -88,7 +88,7 @@ class Lexer {
     else if (c === '/' && this.expressieStart()) this.regex();
     else if (c === '<' && this.jsx && this.expressieStart() && this.element()) this.push('literal', '<>');
     else if (c === '?' && volgend === '.' && !/[0-9]/.test(this.bron[this.i + 2] ?? '')) {
-      // `a?.b` en `a?.()` als `.`: een optionele keten blijft een keten (`ctx?.skip()`).
+      // `a?.b` and `a?.()` as `.`: an optional chain stays a chain (`ctx?.skip()`).
       this.push('teken', '.');
       this.i += 2;
     }
@@ -97,7 +97,7 @@ class Lexer {
     else this.teken(c);
   }
 
-  /** Slaat over tot en met `einde` (commentaar). @param {string} einde @param {number} start */
+  /** Skips up to and including `einde` (comment). @param {string} einde @param {number} start */
   tot(einde, start) {
     const eind = this.bron.indexOf(einde, this.i + start);
     this.i = eind === -1 ? this.bron.length : eind + einde.length;
@@ -127,7 +127,7 @@ class Lexer {
     this.push('literal', '`');
   }
 
-  /** Lext een `${…}` of `{…}` in een eigen lijst, zodat de tokens erin geen keten van buiten voortzetten. @param {number} open */
+  /** Lexes a `${…}` or `{…}` into a list of its own, so that the tokens in it do not continue a chain from outside. @param {number} open */
   binnenExpressie(open) {
     const buiten = { tokens: this.tokens, haakjes: this.haakjes };
     this.tokens = [];
@@ -165,11 +165,11 @@ class Lexer {
     this.push('literal', '0');
   }
 
-  /** Een JSX-element of -fragment vanaf `<`; false (en niets verbruikt) als het geen element is (`<T,>() =>`). */
+  /** A JSX element or fragment from `<`; false (and nothing consumed) if it is no element (`<T,>() =>`). */
   element() {
     const rest = this.bron.slice(this.i, this.i + 200);
     const naam = /^<\s*(?:>|([\p{ID_Start}$_][\p{ID_Continue}$.:-]*))/u.exec(rest);
-    // Een generieke arrow-functie (`<Value,>(v) =>`, `<T extends U>`) is geen element; toets na de héle naam.
+    // A generic arrow function (`<Value,>(v) =>`, `<T extends U>`) is no element; check after the whole name.
     if (naam === null) return false;
     if (naam[1] !== undefined && /^\s*(?:,|extends\b)/.test(rest.slice(naam[0].length))) return false;
     this.i += naam[0].length;
@@ -177,7 +177,7 @@ class Lexer {
     return true;
   }
 
-  /** Tot `>` (true als er kinderen volgen niet: `/>`). Strings in attributen zonder escapes, `{…}` als expressie. */
+  /** Up to `>` (true if children follow; not for `/>`). Strings in attributes without escapes, `{…}` as an expression. */
   attributen() {
     while (this.i < this.bron.length) {
       const c = this.bron[this.i];
@@ -196,7 +196,7 @@ class Lexer {
     return true;
   }
 
-  /** JSX-tekst, geneste elementen en `{…}` tot de sluittag. */
+  /** JSX text, nested elements and `{…}` up to the closing tag. */
   kinderen() {
     while (this.i < this.bron.length) {
       const c = this.bron[this.i];
@@ -213,7 +213,7 @@ class Lexer {
   }
 }
 
-/** Per `(` de index van de bijbehorende `)`; zonder partner het einde. @param {Token[]} tokens */
+/** Per `(` the index of the matching `)`; without a partner the end. @param {Token[]} tokens */
 function haakjesParen(tokens) {
   /** @type {Map<number, number>} */
   const paren = new Map();
@@ -231,7 +231,7 @@ function haakjesParen(tokens) {
 
 /** @typedef {{ soort: 'eigenschap', naam: string } | { soort: 'aanroep' }} Schakel */
 
-/** De aanroepketen vanaf een naam: `.naam`, `(…)` en een getagde template. @param {Token[]} tokens @param {number} start @param {Map<number, number>} paren */
+/** The call chain from a name: `.naam`, `(…)` and a tagged template. @param {Token[]} tokens @param {number} start @param {Map<number, number>} paren */
 function keten(tokens, start, paren) {
   /** @type {Schakel[]} */
   const schakels = [];
@@ -258,15 +258,15 @@ function keten(tokens, start, paren) {
 
 const TEST_NAMEN = new Set(['test', 'it']);
 const SUITE_NAMEN = new Set(['test', 'it', 'describe', 'suite']);
-/** Laat een geval een geval: `test.concurrent(…)`, `test.each(t)(…)`. */
+/** Leaves a case a case: `test.concurrent(…)`, `test.each(t)(…)`. */
 const GEVAL_MODIFIERS = new Set(['concurrent', 'sequential', 'each', 'for']);
 const FABRIEKEN = new Set(['each', 'for']);
-/** Zet een test (of andere tests) uit; `skip`/`todo`/`fixme` op elk object (`ctx.skip()`), de rest op test en suite. */
+/** Switches a test (or other tests) off; `skip`/`todo`/`fixme` on any object (`ctx.skip()`), the rest on test and suite. */
 const SKIP_OVERAL = new Set(['skip', 'todo', 'fixme']);
 const SKIP_SUITE = new Set(['only', 'fails', 'skipIf', 'runIf']);
 const SKIP_FUNCTIES = new Set(['xit', 'xtest', 'xdescribe', 'skip']);
 
-/** Aantal geregistreerde gevallen in één keten. @param {string} wortel @param {Schakel[]} schakels */
+/** Number of registered cases in one chain. @param {string} wortel @param {Schakel[]} schakels */
 function gevallen(wortel, schakels) {
   if (!TEST_NAMEN.has(wortel)) return 0;
   let aantal = 0;
@@ -281,7 +281,7 @@ function gevallen(wortel, schakels) {
   return aantal;
 }
 
-/** 1 als de keten vanaf de wortel een skip aanroept (`xit(`, `test.skipIf(c)(`). @param {string} wortel @param {Schakel[]} schakels */
+/** 1 if the chain from the root calls a skip (`xit(`, `test.skipIf(c)(`). @param {string} wortel @param {Schakel[]} schakels */
 function skips(wortel, schakels) {
   if (SKIP_FUNCTIES.has(wortel) && schakels[0]?.soort === 'aanroep') return 1;
   if (!SUITE_NAMEN.has(wortel)) return 0;
@@ -289,29 +289,29 @@ function skips(wortel, schakels) {
   const uit = schakels
     .slice(0, aanroep === -1 ? 0 : aanroep)
     .some((s) => s.soort === 'eigenschap' && SKIP_SUITE.has(s.naam));
-  // Een `.skip`/`.todo`/`.fixme` in dezelfde keten telt eigenschapSkip al: één skip per keten (`test.fails.skip(`).
+  // A `.skip`/`.todo`/`.fixme` in the same chain is already counted by eigenschapSkip: one skip per chain (`test.fails.skip(`).
   const alGeteld = schakels.some((s) => s.soort === 'eigenschap' && SKIP_OVERAL.has(s.naam));
   return uit && !alGeteld ? 1 : 0;
 }
 
 /**
- * `.skip`/`.todo`/`.fixme` met een aanroep verderop in de keten, op elke ontvanger: ook `(await p).skip()` en
- * `getCtx().skip()`, waar de keten niet bij een naam begint. @param {Token[]} tokens @param {number} index @param {Map<number, number>} paren
+ * `.skip`/`.todo`/`.fixme` with a call further on in the chain, on any receiver: also `(await p).skip()` and
+ * `getCtx().skip()`, where the chain does not start at a name. @param {Token[]} tokens @param {number} index @param {Map<number, number>} paren
  */
 function eigenschapSkip(tokens, index, paren) {
   const token = tokens[index];
   const vorige = tokens[index - 1];
   if (token === undefined || !SKIP_OVERAL.has(token.tekst) || vorige?.tekst !== '.' || vorige.soort !== 'teken') return 0;
-  // Alleen de eerste in `test.skip.todo(`: één skip per keten.
+  // Only the first in `test.skip.todo(`: one skip per chain.
   const ervoor = tokens[index - 2];
   if (ervoor?.soort === 'naam' && SKIP_OVERAL.has(ervoor.tekst) && tokens[index - 3]?.tekst === '.') return 0;
   return keten(tokens, index, paren).some((schakel) => schakel.soort === 'aanroep') ? 1 : 0;
 }
 
 /**
- * `voorwaardelijk`: gevallen die voorwaardelijk geregistreerd worden plus plekken met `test` als waarde (spec
- * voorwaardelijke-tests, `testvoorwaarde.mjs`). Elke `${…}`- en JSX-lijst telt los, zonder context van buiten.
- * @param {string} bron @param {string} pad repo-pad; `.jsx`/`.tsx` zet JSX aan
+ * `voorwaardelijk`: cases registered conditionally plus places with `test` as a value (spec voorwaardelijke-tests,
+ * `testvoorwaarde.mjs`). Every `${…}` and JSX list counts separately, without context from outside.
+ * @param {string} bron @param {string} pad repo path; `.jsx`/`.tsx` switches JSX on
  * @returns {{ cases: number, skips: number, voorwaardelijk: number }}
  */
 export function telTests(bron, pad) {
