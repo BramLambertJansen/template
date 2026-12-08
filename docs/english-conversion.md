@@ -3,7 +3,7 @@
 Plan for [ADR 0116](template/adr/0116-english-as-repository-language.md): everything in git becomes English; the agent
 replies in the language the user writes in. Terms: [glossary](glossary.md). Roadmap item: "R-CODE-10 consequent" under
 `## Now`. Tick a box only with evidence: a PR number, a check name or a test path. A phase is done when all its boxes are
-ticked; the phase line then names the PR that closed it.
+ticked; the phase line then names the PR that closed it (in its `Spec:` line when a spec quotes the phase heading).
 
 ## Rules for every conversion PR
 
@@ -124,7 +124,7 @@ Phases 2 and 9 are strictly sequential. Between them, areas may run in parallel,
 ### Phase 2 — expand
 
 Spec: `docs/template/specs/english-conversion-expand.md` (deel A to L, one PR each, except deel G: two PRs, the role
-gate first).
+gate first). Closed by #1168.
 
 - [x] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2)
       (`test/scripts/g2-copy.test.ts`, `test/scripts/expand-kit.test.ts`).
@@ -165,7 +165,7 @@ Each PR ticks its own line with the test file that proves it; the deel C PR also
 ### Phase 3 — rulebook
 
 Spec: `docs/template/specs/english-conversion-rulebook.md` (deel A to G, one PR each; deel A first, the others in any
-order after it).
+order after it). Closed by #1177.
 
 - [x] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
       each with B1–B3 and G3; the budgets of R-DOC-01 hold (deel A to G below, `test/docs/rulebook-english.test.ts`,
@@ -223,7 +223,7 @@ The prefix `R-ROL-` in `ALTIJD_HARD.voorvoegsels` is not a whole id, so a whole-
 ### Phase 4 — docs
 
 Spec: `docs/template/specs/english-conversion-docs.md` (deel A to W, one PR each). No part is built before the R-id
-rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order.
+rename PR is merged on `main`; deel A merges before deel T, deel B before deel C to N, the others in any order. Closed by #1256.
 
 - [x] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
       become `Revised:` (deel C to E, `test/docs/english-docs-adr-c.test.ts`, `test/docs/english-docs-adr-d.test.ts`,

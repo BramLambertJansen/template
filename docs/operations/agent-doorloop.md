@@ -406,7 +406,7 @@ a full fetch. This guards core; it does not replace the substantive review of ap
 
 The role gate reserves PR creation and every writing gh command for the main session; subagents get only a
 read list (`gh pr view/diff/checks`, `gh run view`, REST GET via `gh api`) and no GraphQL, not even a read query
-(`docs/framework.md`, row "PreToolUse role gate (Bash)"). Searching for that text a subagent may do, if every segment is a
+(R-ROLE-12 in `docs/framework.md`; the binding list is `test/hooks/rolhek-gh-allowlist.test.ts`). Searching for that text a subagent may do, if every segment is a
 reader with arguments inside the repo (`git grep -n -F -e 'gh pr list' -- docs`; `zekerGelezen` in
 `rails/hooks/lib/rolhek.mjs`, spec rolhek-lezen/AC-18), and the name of a kit script the role gate does not refuse for any role
 if every segment of the command is a reader or `git add|commit|…` without output redirect, without group, compound, substitution,
