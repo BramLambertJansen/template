@@ -6,7 +6,8 @@
 // script is a safety net for the route of the main session, no boundary (framework §13).
 import { execFileSync } from 'node:child_process';
 import { gitText, readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
-import { bestandOp, gh, leesModus, nummerUit, padRedenen, ZONDER_BIN } from './pr-merge.mjs';
+import { ZONDER_BIN } from './github-evidence.mjs';
+import { bestandOp, gh, leesModus, nummerUit, padRedenen } from './pr-merge.mjs';
 
 const SHA = /^[0-9a-f]{40}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
