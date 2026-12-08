@@ -1,14 +1,14 @@
-// Genereert de SQL voor de tabellen van Better Auth uit exact de opties van src/core/api/auth (framework §6: "auth generate",
-// nooit "auth migrate"). Zonder database: een nep-pool antwoordt "leeg schema", zodat getMigrations alles als nieuw ziet.
-// Gebruik: node scripts/auth-schema.mjs > db/migrations/<tijdstempel>_better_auth.sql (daarna controleren en committen).
-// test/auth/auth.int.test.ts bewijst tegen de echte database dat er na de migraties niets meer te migreren valt.
+// Generates the SQL for the tables of Better Auth from exactly the options of src/core/api/auth (framework §6: "auth generate",
+// never "auth migrate"). Without a database: a fake pool answers "empty schema", so that getMigrations sees everything as new.
+// Usage: node scripts/auth-schema.mjs > db/migrations/<tijdstempel>_better_auth.sql (then check and commit).
+// test/auth/auth.int.test.ts proves against the real database that nothing is left to migrate after the migrations.
 import { getMigrations } from 'better-auth/db/migration';
 import pg from 'pg';
 import { createAuthOptions } from '../src/core/api/auth/options.ts';
 
 const emptyResult = { rows: [], rowCount: 0, command: 'SELECT', fields: [] };
 const client = { query: async () => emptyResult, release: () => undefined };
-// Een echte pg.Pool zonder verbinding: connect en query geven een leeg resultaat terug.
+// A real pg.Pool without a connection: connect and query return an empty result.
 const pool = Object.assign(new pg.Pool(), { connect: async () => client, query: async () => emptyResult });
 
 const options = createAuthOptions(

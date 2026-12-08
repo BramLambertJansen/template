@@ -4,7 +4,7 @@ import { parseErrorBody } from './error-body.test-helper.ts';
 import { request } from './request.test-helper.ts';
 import { baseRoles } from '../../shared/roles.ts';
 
-// POST /api/dev/login-as (ADR 0043): bestaat alleen als server.ts een devLogin meegeeft (APP_ENV=local).
+// POST /api/dev/login-as (ADR 0043): exists only when server.ts passes a devLogin (APP_ENV=local).
 const ORIGIN = 'http://localhost:5173';
 const calls: string[] = [];
 const devLogin: DevLogin = (role) => {

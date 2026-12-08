@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { PageTitle } from './page-title.tsx';
 
-// Titel van een scherm binnen een schil (de enige h1), met acties rechts; op smalle schermen eronder.
+// Title of a screen inside a shell (the only h1), with actions on the right; below it on narrow screens.
 interface PageHeaderProps {
   readonly title: string;
   readonly actions?: ReactNode;
-  // false: zet de paginatitel niet (alleen voor een voorbeeld naast de echte kop, zoals op /design-system).
+  // false: does not set the page title (only for an example next to the real heading, as on /design-system).
   readonly documentTitle?: boolean;
-  // Voorbeeld naast de echte kop: h3 in plaats van h1 en geen paginatitel. Los van documentTitle.
+  // Example next to the real heading: h3 instead of h1 and no page title. Separate from documentTitle.
   readonly preview?: boolean;
 }
 

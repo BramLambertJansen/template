@@ -15,7 +15,7 @@ function EffectToast({ message, error = false }: { readonly message: string; rea
   const toast = useToast();
   const announced = useRef(false);
   useEffect(() => {
-    // De caller voegt dezelfde melding ook bij StrictMode-effectrepetitie maar eenmaal toe.
+    // The caller adds the same notice only once, even when StrictMode repeats the effect.
     if (announced.current) return;
     announced.current = true;
     if (error) toast.error(message);

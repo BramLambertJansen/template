@@ -1,5 +1,5 @@
-// Leest de catalogus van de gemigreerde test-database en schrijft het Drizzle-schema naar de uitvoermap van de runner.
-// Draait alleen in de runner (scripts/runner.sh gen, via pnpm db:generate); scripts/db-generate.sh zet het daarna op zijn plek.
+// Reads the catalog of the migrated test database and writes the Drizzle schema to the output directory of the runner.
+// Runs only in the runner (scripts/runner.sh gen, via pnpm db:generate); scripts/db-generate.sh then puts it in place.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';

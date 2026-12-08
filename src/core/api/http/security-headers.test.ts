@@ -3,9 +3,9 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { contentSecurityPolicy, securityHeaders } from './security-headers.ts';
 
-// Spec files, AC-5 (CSP): contentSecurityPolicy(nonce?, connectOrigin?) en securityHeaders(nonce?, connectOrigin?). De tweede
-// parameter is de uploadOrigin van de adapter; zonder (of null) blijft connect-src precies 'self'. vite.config.ts (dev en
-// preview) geeft nooit een origin mee.
+// Spec files, AC-5 (CSP): contentSecurityPolicy(nonce?, connectOrigin?) and securityHeaders(nonce?, connectOrigin?).
+// The second parameter is the uploadOrigin of the adapter; without it (or null) connect-src stays exactly 'self'.
+// vite.config.ts (dev and preview) never passes an origin.
 
 const ORIGIN = 'https://opslag.example.test';
 

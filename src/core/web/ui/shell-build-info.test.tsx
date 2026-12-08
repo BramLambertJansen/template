@@ -6,7 +6,7 @@ import { ShellFrame, type ShellProps } from './shell-frame.tsx';
 import { SidebarShell } from './sidebar-shell.tsx';
 import { TopbarShell } from './topbar-shell.tsx';
 
-// Spec release-versie, addendum: versie en build onderaan in elke schil.
+// Spec release-versie, addendum: version and build at the bottom of every shell.
 
 afterEach(cleanup);
 
@@ -38,7 +38,7 @@ describe('release-versie/AC-11: voet met versie en build in ShellFrame', () => {
   test('release-versie/AC-11: zonder build alleen de versie, zonder het woord build', () => {
     frame({ version: '0.2.0' });
     const footer = screen.getByRole('contentinfo');
-    // Exact gelijk: dus geen build en geen scheidingsteken.
+    // Exactly equal: so no build and no separator.
     expect(footer.textContent).toBe('Versie 0.2.0');
   });
 

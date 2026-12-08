@@ -5,7 +5,7 @@ import { createApp } from './create-app.ts';
 import { parseErrorBody } from './error-body.test-helper.ts';
 import { request } from './request.test-helper.ts';
 
-// Spec foutreferentie: de web-client toont alleen een requestId die safeRequestId accepteert; de server moet die vorm geven.
+// Spec foutreferentie: the web client shows only a requestId that safeRequestId accepts; the server must use that form.
 describe('createApp: vorm van de requestId', () => {
   test('foutreferentie/AC-16: een route die gooit geeft een requestId die de web-client accepteert', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);

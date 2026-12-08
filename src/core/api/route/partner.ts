@@ -5,8 +5,8 @@ import type { Tx } from '../db/types.ts';
 import type { SwitchReading } from '../integrations/index.ts';
 import { handlerContext, type HandlerContext, type RouteActor } from './context.ts';
 
-// De partnerstap (spec partnerstap, ADR 0077 punt 3 en 7): een route leest een partner op verzoek tussen twee
-// withUser-transacties. createApp voert de stappen uit in src/core/api/http/partner-route.ts.
+// The partner step (spec partnerstap, ADR 0077 points 3 and 7): a route reads a partner on request between two
+// withUser transactions. createApp runs the steps in src/core/api/http/partner-route.ts.
 
 export interface PartnerLoadContext<Input> {
   readonly input: Input;
@@ -19,22 +19,22 @@ export interface PartnerCallContext<Input, Services, Loaded> {
   readonly actor: RouteActor;
   readonly loaded: Loaded;
   readonly reading: SwitchReading;
-  // De requestId van het verzoek (X-Request-Id), voor de uitgaande client.
+  // The requestId of the request (X-Request-Id), for the outbound client.
   readonly requestId: string;
   readonly services: Services;
 }
 
 export interface PartnerStep<Input, Services, Loaded, Result> {
-  // Naam uit het koppelingsregister (spec koppelingsregister); createApp weigert een onbekende bij opstart.
+  // Name from the integration registry (spec koppelingsregister); createApp refuses an unknown one at startup.
   readonly integration: string;
-  // Eerste withUser, read-only: alleen wat de aanroep nodig heeft, en de controle op bestaan en eigenaar van een resource
-  // uit de input (NOT_FOUND vóór de aanroep). Optioneel; zonder is loaded undefined.
+  // First withUser, read-only: only what the call needs, and the check on existence and owner of a resource
+  // from the input (NOT_FOUND before the call). Optional; without it loaded is undefined.
   readonly load?: (ctx: PartnerLoadContext<Input>) => Promise<Loaded>;
-  // Zonder transactie en zonder verbinding; de aanroep zelf via een IntegrationClient met `reading`.
+  // Without a transaction and without a connection; the call itself through an IntegrationClient with `reading`.
   readonly call: (ctx: PartnerCallContext<Input, Services, Loaded>) => Promise<Result>;
 }
 
-// De handler van een partnerroute: HandlerContext (bij GET zonder audit, spec route-valkuilen) plus de uitkomst van call.
+// The handler of a partner route: HandlerContext (for GET without audit, spec route-valkuilen) plus the call outcome.
 export type PartnerHandlerContext<
   M extends Method,
   Input,
@@ -43,7 +43,7 @@ export type PartnerHandlerContext<
   Audit extends AuditActions = AuditActions,
 > = HandlerContext<M, Input, Services, Audit> & { readonly partner: Result };
 
-// RouteDef.partner: de stap zonder typen voor Loaded en Result, zodat createApp één routetype houdt.
+// RouteDef.partner: the step without types for Loaded and Result, so createApp keeps one route type.
 export interface PartnerDef<Input, Output, Services> {
   readonly integration: string;
   readonly load: (ctx: PartnerLoadContext<Input>) => Promise<unknown>;
@@ -51,8 +51,8 @@ export interface PartnerDef<Input, Output, Services> {
   readonly handler: (ctx: PartnerHandlerContext<Method, Input, Services, unknown>) => Output | Promise<Output>;
 }
 
-// Wikkelt call en de handler; alleen hier komen loaded en partner terug in hun type (KAN-7). Bij een GET-contract haalt
-// handlerContext audit uit de context vóór de aanroep (spec route-valkuilen, punt 4).
+// Wraps call and the handler; only here do loaded and partner come back in their type (KAN-7). With a GET contract
+// handlerContext removes audit from the context before the call (spec route-valkuilen, point 4).
 export function partnerDef<Input, Output, Services, Loaded, Result, Audit extends AuditActions>(
   method: Method,
   step: PartnerStep<Input, Services, Loaded, Result>,

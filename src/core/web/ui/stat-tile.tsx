@@ -21,7 +21,7 @@ export interface StatTileProps {
 
 const trendIcons = { up: ArrowUp, down: ArrowDown, flat: Minus };
 
-// De link overschrijft elke sidebar-kleur van NavLink (basis, hover en current) met het card-paar.
+// The link overrides every sidebar colour of NavLink (base, hover and current) with the card pair.
 const linkClasses =
   'self-start px-0 text-card-foreground underline underline-offset-4 hover:bg-transparent hover:text-card-foreground aria-[current=page]:bg-transparent aria-[current=page]:text-card-foreground';
 
@@ -29,8 +29,8 @@ function filled(text: string): boolean {
   return text.trim() !== '';
 }
 
-// KPI-tegel (spec ui-weergave-basis). De app maakt de waarde op met format; de richting van de trend staat in icoon en
-// tekst, nooit alleen in kleur.
+// KPI tile (spec ui-weergave-basis). The app formats the value with format; the direction of the trend is in icon and
+// text, never in colour alone.
 export function StatTile({ label, value, description, trend, link }: StatTileProps) {
   assert(filled(label) && filled(value), 'StatTile needs a label and a value');
   assert(trend === undefined || filled(trend.label), 'StatTile trend needs a label');

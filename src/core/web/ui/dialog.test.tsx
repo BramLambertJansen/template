@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { Dialog } from './dialog.tsx';
 import { Input } from './input.tsx';
 
-// jsdom kent showModal niet; de stub opent de dialoog alleen (focus en modaliteit test de e2e in een echte browser).
+// jsdom does not know showModal; the stub only opens the dialog (the e2e tests focus and modality in a real browser).
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -15,7 +15,7 @@ afterAll(() => {
   else Object.defineProperty(HTMLDialogElement.prototype, 'showModal', original);
 });
 
-// Spec accountbeheer: een dialoog met een formulier opent met de focus op het eerste veld, niet op de sluitknop.
+// Spec accountbeheer: a dialog with a form opens with the focus on the first field, not on the close button.
 test('bij openen staat de focus op het eerste veld', () => {
   render(
     <Dialog open onOpenChange={() => undefined} title="Uitnodigen">
@@ -27,7 +27,8 @@ test('bij openen staat de focus op het eerste veld', () => {
   expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Naam' }));
 });
 
-// Sheet (navigatie op smalle schermen): een klik op de verduisterde strook (doel: de <dialog> zelf) sluit hem, een klik erin niet.
+// Sheet (navigation on narrow screens): a click on the dimmed strip (target: the <dialog> itself) closes it, a click
+// inside does not.
 test('sheet: een klik naast het paneel sluit, een klik erin niet', () => {
   const onOpenChange = vi.fn();
   render(

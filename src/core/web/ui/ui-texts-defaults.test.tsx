@@ -6,8 +6,8 @@ import { Dialog } from './dialog.tsx';
 import { Gallery } from './gallery.tsx';
 import { ListToolbar } from './list-toolbar.tsx';
 
-// Spec web-kit-correctheid: de standaardteksten van de kit komen uit uiTexts (R-WEB-05), niet uit de component zelf. De test
-// vergelijkt met uiTexts, niet met letterlijke tekst: een app mag de woorden vervangen.
+// Spec web-kit-correctheid: the kit's default texts come from uiTexts (R-WEB-05), not from the component itself. The
+// test compares with uiTexts, not with literal text: an app may replace the words.
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {

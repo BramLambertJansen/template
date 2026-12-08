@@ -6,9 +6,9 @@ import tseslint from 'typescript-eslint';
 
 import klassenKit from './rails/eslint/klassen-kit.mjs';
 
-// Rails (framework §2, §4, §7): elke regel een eigen alias van no-restricted-syntax, zodat elke regel zijn eigen
-// bestandsbereik heeft (één no-restricted-syntax per bestand zou elkaar overschrijven). De melding noemt de juiste helper.
-// Elke regel heeft fixtures in test/rails/eslint.test.ts, ook voor bekende omzeilingen.
+// Rails (framework §2, §4, §7): each rule is its own alias of no-restricted-syntax, so that each rule has its own
+// file scope (one no-restricted-syntax per file would override each other). The message names the right helper.
+// Each rule has fixtures in test/rails/eslint.test.ts, also for known workarounds.
 const restrictedSyntax = builtinRules.get('no-restricted-syntax');
 const ruleNames = [
   'process-env',
@@ -38,7 +38,7 @@ const ruleNames = [
   'router',
   'web-globaal',
 ];
-// Een regel die meer moet dan selectors (klassen-kit leest elke klasse in een string) staat als module in rails/eslint/.
+// A rule that needs more than selectors (klassen-kit reads every class in a string) lives as a module in rails/eslint/.
 const rails = {
   rules: { ...Object.fromEntries(ruleNames.map((name) => [name, restrictedSyntax])), 'klassen-kit': klassenKit },
 };
@@ -58,11 +58,11 @@ const AXE_UITZONDERING = '/^(disableRules|exclude|include|options|withRules|setL
 const NEGATIEF_REGEX = '/^(toMatch|stringMatching)$/';
 const REGEX_METHODE = '/^(test|exec)$/';
 const TEKST_METHODE = '/^(match|search)$/';
-// expect(…) gevolgd door een vergelijking met een vaste waarde; assert(…) of assert.ok(…) met een ontkenning.
+// expect(…) followed by a comparison with a fixed value; assert(…) or assert.ok(…) with a negation.
 const VERGELIJK =
   "CallExpression[callee.property.name=/^(toBe|toEqual|toStrictEqual|toBeNull|toBeFalsy|toBeTruthy|toBeUndefined)$/] > MemberExpression.callee > CallExpression.object[callee.name='expect']";
 const ASSERT = "CallExpression:matches([callee.name='assert'], [callee.property.name='ok'], [callee.name='expect'])";
-// Een assertie dat de uitkomst onwaar is: toBe/toEqual/toStrictEqual(false), toBeFalsy(), not.toBe(true), not.toBeTruthy().
+// An assertion that the outcome is false: toBe/toEqual/toStrictEqual(false), toBeFalsy(), not.toBe(true), not.toBeTruthy().
 const ONWAAR = [
   'CallExpression[callee.property.name=/^(toBe|toEqual|toStrictEqual)$/][arguments.0.value=false]',
   "CallExpression[callee.property.name='toBeFalsy']",
@@ -70,7 +70,7 @@ const ONWAAR = [
   "CallExpression[callee.property.name='toBeTruthy'][callee.object.property.name='not']",
 ].join(', ');
 const ELEMENTS = '/^(button|input|select|textarea|dialog|a)$/';
-// Een tekst die begint met origin/main als ref (ook `^{…}`, `:pad`, `~n`, `...` en `X..origin/main`). esquery: `[/]` voor `/`.
+// A text that starts with origin/main as a ref (also `^{…}`, `:pad`, `~n`, `...` and `X..origin/main`). esquery: `[/]` for `/`.
 const KORTE_REF_PATROON = '/^(\\S*[.][.][.]?|\\S*[=^])?origin[/]main($|[~^:@]|[.][.])/';
 const KORTE_REF = `Literal[value=${KORTE_REF_PATROON}]`;
 const KORTE_REF_TEMPLATE = `TemplateElement[value.cooked=${KORTE_REF_PATROON}]`;
@@ -89,34 +89,34 @@ function restrict(rule, files, ignores, message, selectors) {
   };
 }
 
-// Rail lijstquery (spec lijstpagina, AC-21): vijf vormen. esquery kan geen `/` in een regex aan, dus `[/]` en `[.]`.
+// Rail lijstquery (spec lijstpagina, AC-21): five forms. esquery cannot handle a `/` in a regex, hence `[/]` and `[.]`.
 const CURSOR_BRON = '/core[/]shared[/]cursor[.]ts$/';
 const CURSOR_FUNCTIE = '/^(decodeCursor|encodeCursor)$/';
 const ESCAPE_TEKEN = String.raw`/^[%_\\]$/`;
 const ESCAPE_PATROON = String.raw`/%|_|\\/`;
 const BACKSLASH = String.raw`/\\/`;
 const LIJSTQUERY_SELECTORS = [
-  // 1. Cursor-functies, namespace of default uit shared/cursor.ts, ook via re-export of import(); pageSchema e.d. mag.
+  // 1. Cursor functions, namespace or default from shared/cursor.ts, also via re-export or import(); pageSchema etc. may.
   `ImportDeclaration[source.value=${CURSOR_BRON}] > ImportSpecifier[imported.name=${CURSOR_FUNCTIE}]`,
   `ImportDeclaration[source.value=${CURSOR_BRON}] > :matches(ImportNamespaceSpecifier, ImportDefaultSpecifier)`,
   `ExportNamedDeclaration[source.value=${CURSOR_BRON}] > ExportSpecifier[local.name=${CURSOR_FUNCTIE}]`,
   `ExportAllDeclaration[source.value=${CURSOR_BRON}]`,
   `ImportExpression[source.value=${CURSOR_BRON}]`,
   `ImportExpression[source.type='TemplateLiteral'][source.quasis.0.value.raw=${CURSOR_BRON}]`,
-  // 2. Regex-literal met zowel % als _.
+  // 2. A regex literal with both % and _.
   'Literal[regex.pattern=/%/][regex.pattern=/_/]',
-  // 3. RegExp(…) of new RegExp(…) met een tekst- of expressieloze templateliteral met zowel % als _.
+  // 3. RegExp(…) or new RegExp(…) with a string or an expressionless template literal with both % and _.
   ":matches(CallExpression, NewExpression)[callee.name='RegExp'][arguments.0.type='Literal'][arguments.0.value=/%/][arguments.0.value=/_/]",
   ":matches(CallExpression, NewExpression)[callee.name='RegExp'][arguments.0.type='TemplateLiteral'][arguments.0.expressions.length=0][arguments.0.quasis.0.value.raw=/%/][arguments.0.quasis.0.value.raw=/_/]",
-  // 4. .replace/.replaceAll van %, _ of \ waarbij het tweede argument een \ bevat of een functie is; naam.replaceAll('_', ' ') mag.
+  // 4. .replace/.replaceAll of %, _ or \ where the second argument holds a \ or is a function; naam.replaceAll('_', ' ') may.
   `CallExpression[callee.property.name=/^(replace|replaceAll)$/]:matches([arguments.0.value=${ESCAPE_TEKEN}], [arguments.0.regex.pattern=${ESCAPE_PATROON}]):matches([arguments.1.value=${BACKSLASH}], [arguments.1.quasis.0.value.raw=${BACKSLASH}], [arguments.1.quasis.1.value.raw=${BACKSLASH}], [arguments.1.type=/^(ArrowFunctionExpression|FunctionExpression)$/])`,
-  // 5. Een eigen declaratie met de naam van een helper.
+  // 5. An own declaration with the name of a helper.
   'FunctionDeclaration[id.name=/^(containsPattern|decodeListCursor)$/]',
   'VariableDeclarator[id.name=/^(containsPattern|decodeListCursor)$/]',
 ];
 
-// Layout-utilities die features/ en routes/ zelf mogen zetten (framework §7, spec klassenrail); kleur, typografie, rand
-// en schaduw komen uit de kit. Eén token: hooguit één responsieve prefix plus een layoutklasse, nooit arbitrary of `!`.
+// Layout utilities that features/ and routes/ may set themselves (framework §7, spec klassenrail); color, typography, border
+// and shadow come from the kit. One token: at most one responsive prefix plus a layout class, never arbitrary or `!`.
 const N = String.raw`(\d+(\.5)?|px)`;
 const LAYOUT_TOKEN = [
   'flex|inline-flex|grid|inline-grid|block|inline-block|inline|hidden|contents',
@@ -130,8 +130,8 @@ const LAYOUT_TOKEN = [
 const TOKEN = `((sm|md|lg|xl|2xl):)?(${LAYOUT_TOKEN})`;
 const LAYOUT_CLASSES = String.raw`/^\s*${TOKEN}(\s+${TOKEN})*\s*$/`;
 
-// Kooi (ADR 0072, spec kooi AC-5): een shell met een commandotekst alleen via inKooi uit scripts/kit/kooi.mjs. child_process
-// alleen met benoemde imports, zodat exec/execSync en een shell-aanroep hier zichtbaar zijn.
+// Cage (ADR 0072, spec kooi AC-5): a shell with a command text only via inKooi from scripts/kit/kooi.mjs. child_process
+// only with named imports, so that exec/execSync and a shell call are visible here.
 const CHILD = '/^(node:)?child_process$/';
 const STARTER = 'CallExpression[callee.name=/^(spawn|spawnSync|execFile|execFileSync)$/]';
 const SHELL = String.raw`[arguments.0.value=/^(.*\/)?(ba|z|da|k)?sh$/]`;
@@ -139,7 +139,7 @@ const KOOI_SELECTORS = [
   `${STARTER}${SHELL}:has(Literal[value=/^-[a-zA-Z]*c[a-zA-Z]*$/])`,
   `${STARTER}${SHELL}:not([arguments.1.type='ArrayExpression'])`,
   `${STARTER} > ObjectExpression > Property:matches([key.name='shell'], [key.value='shell']):not([value.value=false])`,
-  // Een andere naam voor een starter zou de regels hierboven omzeilen.
+  // Another name for a starter would get around the rules above.
   ...['spawn', 'spawnSync', 'execFile', 'execFileSync'].map(
     (naam) =>
       `ImportDeclaration[source.value=${CHILD}] > ImportSpecifier[imported.name='${naam}']:not([local.name='${naam}'])`,
@@ -151,13 +151,13 @@ const KOOI_SELECTORS = [
   `CallExpression[callee.name='require'][arguments.0.value=${CHILD}]`,
 ];
 
-// Netwerk vanuit api- en shared-code (R-CODE-12, ADR 0077, spec netwerk-en-geheim-rails): alleen de uitgaande client, de
-// SMTP-adapter en de eigen server mogen netwerkmodules laden. Type-imports laden niets; een inline `type` wel.
-// esquery kan geen `/` in een regex aan, ook niet geëscapet: daarom `[/]`.
+// Network from api and shared code (R-CODE-12, ADR 0077, spec netwerk-en-geheim-rails): only the outbound client, the
+// SMTP adapter and the own server may load network modules. Type imports load nothing; an inline `type` does.
+// esquery cannot handle a `/` in a regex, not even escaped: hence `[/]`.
 const NETWERK_MODULE =
   '/^((node:)?(http|https|http2|net|tls|dgram|child_process|cluster|inspector|worker_threads|vm|module)($|[/])|undici($|[/])|nodemailer($|[/])|hono[/]client$|data:)/';
 const NETWERK_GLOBAAL = '/^(fetch|XMLHttpRequest|EventSource|WebSocket|globalThis|global|self|window|eval)$/';
-// Dezelfde naam als eigenschap, sleutel, methode, typeveld of in een typepositie is geen verwijzing naar de globale.
+// The same name as a property, key, method, type field or in a type position is no reference to the global.
 const GEEN_VERWIJZING = [
   'MemberExpression[computed=false] > Identifier.property',
   'Property[shorthand=false] > Identifier.key',
@@ -177,8 +177,8 @@ const NETWERK_SELECTORS = [
   `MemberExpression[computed=true] > Literal.property[value=${NETWERK_GLOBAAL}]`,
 ];
 
-// Geheim van een koppeling (R-SEC-05, ADR 0077): in src/api/env.ts een geheime sleutel alleen met secret(ctx, …) uit
-// core-env. Een eigen secret, een andere import of een verbreding van het schema zou die eis omzeilen.
+// Secret of an integration (R-SEC-05, ADR 0077): in src/api/env.ts a secret key only with secret(ctx, …) from
+// core-env. An own secret, another import or a widening of the schema would get around that requirement.
 const GEHEIME_SLEUTEL = [
   '(^|_)(SECRET|TOKEN|PASSWORD|PASSPHRASE|API_KEY|PRIVATE_KEY|SIGNING_KEY|SECRET_KEY|ACCESS_KEY)$',
   '(^|_)(secret|token|password|passphrase|api_key|private_key|signing_key|secret_key|access_key)$',
@@ -194,8 +194,8 @@ const GEHEIM_SELECTORS = [
   'CallExpression > MemberExpression.callee[property.name=/^(partial|deepPartial|or|and|catch|catchall|passthrough|loose|looseObject|merge|record|union|discriminatedUnion|preprocess)$/]',
 ];
 
-// Routeraam van de web-zone (R-WEB-01, spec proza-checks). Een schermroute zet letterlijk `beforeLoad: guard('<tekst>')`,
-// met guard als `{ guard }` uit '#web/lib/session.ts'; de selectors haken aan op de aanroep createFileRoute(…)(…).
+// Route frame of the web zone (R-WEB-01, spec proza-checks). A screen route literally sets `beforeLoad: guard('<tekst>')`,
+// with guard as `{ guard }` from '#web/lib/session.ts'; the selectors hook onto the call createFileRoute(…)(…).
 const FILE_ROUTE = "CallExpression[callee.type='CallExpression'][callee.callee.name='createFileRoute']";
 const GUARD_BEFORE_LOAD =
   "Property[computed=false][key.name='beforeLoad'][value.type='CallExpression'][value.callee.name='guard'][value.arguments.length=1][value.arguments.0.type='Literal'][value.arguments.0.value=/^/]";
@@ -207,7 +207,7 @@ const ROUTE_GUARD_SELECTORS = [
   `Program:not(:has(${SESSIE_GUARD})) ${FILE_ROUTE}`,
   `Program:has(:matches(FunctionDeclaration[id.name='guard'], VariableDeclarator[id.name='guard'])) ${FILE_ROUTE}`,
 ];
-// Alleen bestandsroutes, en de ErrorBoundary van de router blijft aan.
+// Only file routes, and the ErrorBoundary of the router stays on.
 const CODE_ROUTE = '/^(createRoute|createLazyRoute|createLazyFileRoute)$/';
 const CREATE_ROUTER = "CallExpression:matches([callee.name='createRouter'], [callee.property.name='createRouter'])";
 const ROUTER_SELECTORS = [
@@ -218,7 +218,7 @@ const ROUTER_SELECTORS = [
   `ExportNamedDeclaration[source.value='@tanstack/react-router'] > ExportSpecifier[local.name=${CODE_ROUTE}]`,
   `MemberExpression[property.name=${CODE_ROUTE}]`,
 ];
-// Geen apparaatdetectie of globale store: breakpoints in CSS, UI-state in de URL, serverdata via queries.ts.
+// No device detection or global store: breakpoints in CSS, UI state in the URL, server data via queries.ts.
 const USER_AGENT = '/^userAgent(Data)?$/';
 const NAVIGATOR =
   ":matches([name='navigator'], [type='MemberExpression'][object.name='window'][property.name='navigator'])";
@@ -245,7 +245,7 @@ const railConfigs = [
   restrict(
     'router',
     WEB,
-    // testing.tsx: de contracttest van een schil (spec schillen) bouwt een router in het geheugen; alleen vanuit tests
+    // testing.tsx: the contract test of a shell (spec schillen) builds a router in memory; only from tests
     // (dependency-cruiser: testing-alleen-in-tests).
     [...TESTS, 'src/core/web/ui/testing.tsx'],
     'Routes alleen als bestandsroute in src/web/routes (geen createRoute, createLazyRoute of createLazyFileRoute); ' +
@@ -296,9 +296,9 @@ const railConfigs = [
     'Een shell met een commandotekst alleen via inKooi uit scripts/kit/kooi.mjs (ADR 0072, R-TOOL-03); child_process alleen met benoemde imports, zonder exec/execSync.',
     KOOI_SELECTORS,
   ),
-  // Korte ref (leerpunt #934): `origin/main` als git-argument lost eerst `refs/heads/origin/main` op, dus een lokale
-  // branch met die naam schaduwt de vertrouwde ref (#927, #932). Een tekst die met de ref begint telt; een melding die
-  // origin/main noemt niet. verse-main.mjs herkent de commandotekst van de agent zelf, geen git-argument.
+  // Short ref (lesson #934): `origin/main` as a git argument first resolves `refs/heads/origin/main`, so a local
+  // branch with that name shadows the trusted ref (#927, #932). A text that starts with the ref counts; a message that
+  // names origin/main does not. verse-main.mjs recognizes the command text of the agent itself, no git argument.
   restrict(
     'korte-ref',
     ['rails/**/*.mjs', 'scripts/kit/**/*.mjs'],
@@ -421,9 +421,9 @@ const railConfigs = [
     "Alleen import('letterlijk pad'): een berekend pad ziet dependency-cruiser niet, dus ook de lagenregels niet.",
     ["ImportExpression[source.type!='Literal']"],
   ),
-  // Lijstquery (spec lijstpagina, Lijstquery-helpers, leerpunt #662): de cursor-decoder en de ilike-escape staan één keer in
-  // core. Niet gedekt: een template literal met expressies, een pad of patroon uit een variabele, een andere escape of een
-  // functie onder een andere naam; daar blijft de review de grens.
+  // List query (spec lijstpagina, Lijstquery-helpers, lesson #662): the cursor decoder and the ilike escape live once in
+  // core. Not covered: a template literal with expressions, a path or pattern from a variable, another escape or a
+  // function under another name; there the review stays the boundary.
   restrict(
     'lijstquery',
     ['src/api/**/*.ts'],
@@ -432,7 +432,7 @@ const railConfigs = [
       '#core/api/route/list-query.ts; maak de cursor met search.encodeCursor. Geen eigen kopie (spec lijstpagina, leerpunt #662).',
     LIJSTQUERY_SELECTORS,
   ),
-  // Stijl in schermen alleen via de kit (framework §7, spec klassenrail): className als gewone string met layout-tokens.
+  // Style in screens only via the kit (framework §7, spec klassenrail): className as a plain string with layout tokens.
   restrict(
     'klassen',
     ['src/web/features/**/*.{ts,tsx}', 'src/web/routes/**/*.{ts,tsx}'],
@@ -448,8 +448,8 @@ const railConfigs = [
       "JSXAttribute[name.name='style']",
     ],
   ),
-  // Afwezigheid (leerpunt #402): `not.toMatch(/mandat/i)` bleef groen terwijl de bron "taakmandaat" noemde. Een negatieve
-  // regex-assertie loopt daarom alleen via expectAbsent, die eerst bewijst dat het patroon de vormen in de bron herkent.
+  // Absence (lesson #402): `not.toMatch(/mandat/i)` stayed green while the source named "taakmandaat". A negative
+  // regex assertion therefore only goes via expectAbsent, which first proves that the pattern recognizes the forms in the source.
   restrict(
     'afwezigheid',
     TESTS,
@@ -466,16 +466,16 @@ const railConfigs = [
       "MemberExpression[property.value='doesNotMatch']",
       "VariableDeclarator > MemberExpression.init[property.name='not']",
       "VariableDeclarator[init.type='CallExpression'] > ObjectPattern.id > Property[key.name='not']",
-      // Omschrijvingen naar een boolean of null: expect(/re/.test(x)).toBe(false), expect(x.match(/re/)).toBeNull(),
-      // assert.ok(!/re/.test(x)). Een positieve vorm hiervan schrijf je als toMatch; een telling (toHaveLength) mag.
+      // Rewrites to a boolean or null: expect(/re/.test(x)).toBe(false), expect(x.match(/re/)).toBeNull(),
+      // assert.ok(!/re/.test(x)). Write a positive form of these as toMatch; a count (toHaveLength) may.
       `${VERGELIJK} > CallExpression.arguments[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
       `${VERGELIJK} > CallExpression.arguments[callee.property.name=${TEKST_METHODE}][arguments.0.regex]`,
       `${ASSERT} > UnaryExpression.arguments[operator='!'] > CallExpression[callee.property.name=${REGEX_METHODE}][callee.object.regex]`,
     ],
   ),
-  // Negatieve tabel (leerpunt #401): alle rijen gaven `false`, maar de gedeelde basis was zelf al onwaar, zodat het
-  // weghalen van een bewaakte voorwaarde alles groen liet. Een tabel die per rij onwaar eist, loopt via
-  // expectNegativeTable, die eerst bewijst dat de basis waar is.
+  // Negative table (lesson #401): all rows gave `false`, but the shared base was already false itself, so that
+  // removing a guarded condition left everything green. A table that demands false per row goes via
+  // expectNegativeTable, which first proves that the base is true.
   restrict(
     'negatieve-tabel',
     TESTS,
@@ -488,8 +488,8 @@ const railConfigs = [
       `CallExpression[callee.tag.property.name=/^(each|for)$/]:has(${ONWAAR})`,
     ],
   ),
-  // Toegankelijkheid (framework §7, roadmap 3c): één axe-scan zonder uitzonderingen. Een regel of element uitzetten moet
-  // zichtbaar een gate-wijziging zijn, geen regel in een test.
+  // Accessibility (framework §7, roadmap 3c): one axe scan without exceptions. Switching off a rule or element must
+  // visibly be a gate change, not a line in a test.
   restrict(
     'axe-import',
     CODE,
@@ -509,9 +509,9 @@ const railConfigs = [
       "Property[key.name='axeSource']",
     ],
   ),
-  // Bestandskiezer (leerpunt uit PR #1054): dat het onderscheppen van de bestandskiezer actief is vóór de actie, is na een
-  // kale waitForEvent niet gegarandeerd; een actie die de kiezer eerder opent, laat het event uitblijven. Alleen
-  // armFileChooser wacht met een rondgang tot het onderscheppen actief is.
+  // File chooser (lesson from PR #1054): that intercepting the file chooser is active before the action is not
+  // guaranteed after a bare waitForEvent; an action that opens the chooser earlier makes the event never come. Only
+  // armFileChooser waits with a round trip until the intercepting is active.
   restrict(
     'bestandskiezer',
     TESTS,
@@ -520,7 +520,7 @@ const railConfigs = [
       "waitForEvent('filechooser') of on('filechooser') racet met het aanzetten van het onderscheppen (PR #1054).",
     ["Literal[value='filechooser']", "TemplateElement[value.raw='filechooser']"],
   ),
-  // In scanAxe zelf ook geen berekende property-toegang (omzeiling van de namen hierboven) en geen re-export van axe.
+  // In scanAxe itself also no computed property access (a way around the names above) and no re-export of axe.
   restrict(
     'axe-scan',
     ['e2e/support/axe.ts'],
@@ -540,16 +540,16 @@ export default defineConfig(
     'playwright-report/',
     'test-results/',
     '.runner-output/',
-    // Worktrees van subagents: eigen kopieën van de repo, met hun eigen lint (ADR 0047).
+    // Worktrees of subagents: own copies of the repo, with their own lint (ADR 0047).
     '.claude/worktrees/',
-    // Lokale kopie van de hooks van main (anker, R-ROLE-09); de bron rails/hooks/ wordt wel gelint.
+    // Local copy of the hooks of main (anchor, R-ROLE-09); the source rails/hooks/ is linted.
     '.claude/hooks/.cache/',
     'test/rails/fixtures/',
-    // Gegenereerd door @tanstack/router-plugin (vite.config.ts); niet bewerken.
+    // Generated by @tanstack/router-plugin (vite.config.ts); do not edit.
     'src/web/routeTree.gen.ts',
   ]),
   {
-    // Geen eslint-disable in de code: een uitzondering gaat via de ratchet (eslint-suppressions.json, framework §4).
+    // No eslint-disable in the code: an exception goes via the ratchet (eslint-suppressions.json, framework §4).
     linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' },
   },
   js.configs.recommended,
@@ -569,27 +569,27 @@ export default defineConfig(
     languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly' } },
   },
   railConfigs,
-  // Rail klassen-kit (spec app-thema, deel B): de kit zelf alleen met token-klassen; de regel klassen blijft voor features/ en
-  // routes/. Bestaande overtredingen gaan via de ratchet (eslint-suppressions.json), nooit via een lijst hier.
+  // Rail klassen-kit (spec app-thema, part B): the kit itself only with token classes; the rule klassen stays for features/ and
+  // routes/. Existing violations go via the ratchet (eslint-suppressions.json), never via a list here.
   {
     files: ['src/core/web/ui/**/*.{ts,tsx}', 'src/web/ui/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
     plugins: { rails },
     rules: { 'rails/klassen-kit': 'error' },
   },
-  // Regels van hooks (leerpunt #1031): een hook na een vroege return of in een voorwaarde wisselt het aantal hooks per
-  // render, en dan gooit React pas in de browser. Alleen rules-of-hooks, niet de React Compiler-regels van de
-  // recommended-set; exhaustive-deps raakt een bewust effect zonder dependencies in src/core/web/ui/tabs.tsx en is een
-  // aparte keuze.
+  // Rules of hooks (lesson #1031): a hook after an early return or in a condition changes the number of hooks per
+  // render, and then React only throws in the browser. Only rules-of-hooks, not the React Compiler rules of the
+  // recommended set; exhaustive-deps hits a deliberate effect without dependencies in src/core/web/ui/tabs.tsx and is a
+  // separate choice.
   {
     files: ['src/web/**/*.{ts,tsx}', 'src/core/web/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     rules: { 'react-hooks/rules-of-hooks': 'error' },
   },
-  // R-LAYER-06 (spec create-server, AC-11; spec achtergrondtaken): pingDatabase, closeDatabase, withJob, checkJobsDatabase en
-  // purgeAppTables alleen in de serveringang van core en in de databasemodule zelf. Op de naam binnen de databasemodule (elk
-  // pad dat op db/index.ts eindigt, alias of relatief): de rest van src/core/api/db/index.ts blijft vrij importeerbaar. Niet op elk pad: `import * as x from '<iets>'` telt voor
-  // ESLint als import van elke naam en zou dan overal falen.
+  // R-LAYER-06 (spec create-server, AC-11; spec achtergrondtaken): pingDatabase, closeDatabase, withJob, checkJobsDatabase and
+  // purgeAppTables only in the server entry of core and in the database module itself. By name within the database module (every
+  // path that ends in db/index.ts, alias or relative): the rest of src/core/api/db/index.ts stays freely importable. Not on every path: `import * as x from '<iets>'` counts for
+  // ESLint as an import of every name and would then fail everywhere.
   {
     files: ['**/*.{ts,tsx}'],
     ignores: ['src/core/api/server.ts', 'src/core/api/db/**'],
@@ -609,10 +609,10 @@ export default defineConfig(
       ],
     },
   },
-  // Kleine functies (AGENTS.md, framework §4): ≤ 60 regels in .ts/.mjs, ≤ 120 in .tsx, max 3 parameters, max diepte 3,
-  // cyclomatische complexiteit ≤ 15 (R-CODE-02, ADR 0068). In tests geldt de lengte niet (een describe-blok is een lijst
-  // gevallen); parameters, diepte en complexiteit wel.
-  // Bestaande overtredingen staan in eslint-suppressions.json (ratchet).
+  // Small functions (AGENTS.md, framework §4): ≤ 60 lines in .ts/.mjs, ≤ 120 in .tsx, max 3 parameters, max depth 3,
+  // cyclomatic complexity ≤ 15 (R-CODE-02, ADR 0068). In tests the length does not apply (a describe block is a list of
+  // cases); parameters, depth and complexity do.
+  // Existing violations are in eslint-suppressions.json (ratchet).
   {
     files: CODE,
     rules: {

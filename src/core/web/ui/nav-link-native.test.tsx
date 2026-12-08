@@ -39,7 +39,7 @@ async function show(props: Omit<ComponentProps<typeof NavLink>, 'href' | 'childr
 
 function intercepted(link: HTMLElement, options: MouseEventInit = {}): boolean | undefined {
   let prevented: boolean | undefined;
-  // Na React observeren en daarna de browseractie tegenhouden: jsdom hoeft geen tabblad of download te openen.
+  // Observe after React and then block the browser action: jsdom does not need to open a tab or download.
   const observe = (event: MouseEvent) => {
     prevented = event.defaultPrevented;
     event.preventDefault();

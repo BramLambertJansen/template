@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { compareRoles, defineRoles } from './roles.ts';
 
-// compareRoles (spec rollenregister, AC-13): het register van de code tegenover de rijen van app.roles, per richting. Tegen de
-// echte database: test/auth/roles-register.int.test.ts.
+// compareRoles (spec rollenregister, AC-13): the registry in the code against the rows of app.roles, per direction.
+// Against the real database: test/auth/roles-register.int.test.ts.
 const roles = defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true } });
 const rows = [
   { name: 'user', beheer: false },

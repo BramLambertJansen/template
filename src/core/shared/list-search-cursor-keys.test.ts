@@ -5,17 +5,18 @@ import { MAX_CURSOR_LENGTH, MAX_ID_LENGTH, MAX_TIMESTAMP_LENGTH } from './limits
 import { defineListSearch } from './list-search.ts';
 import { unsafeCast } from './unsafe-cast.ts';
 
-// Spec lijstpagina, cursorbudget per sortering (leerpunt #444): `cursorKeys` declareert per sortering de maximale UTF-16-lengte
-// van elk sleuteldeel na de sorteernaam; defineListSearch weigert bij definitie een sleutel die niet in MAX_CURSOR_LENGTH past.
+// Spec lijstpagina, cursor budget per sort order (lesson #444): `cursorKeys` declares per sort order the maximum UTF-16
+// length of each key part after the sort name; defineListSearch refuses at definition a key that does not fit in
+// MAX_CURSOR_LENGTH.
 
-// Buiten het type om: de runtime-controle moet ook gelden voor config die het type niet ziet (bv. uit JavaScript).
+// Bypassing the type: the runtime check must also hold for config the type does not see (e.g. from JavaScript).
 type AnyConfig = Parameters<typeof defineListSearch>[0];
 
 function untyped(config: unknown): AnyConfig {
   return unsafeCast(config, 'runtimetest: deze config omzeilt bewust het type van defineListSearch');
 }
 
-// Grootste lengte L voor het tweede deel waarbij [sorteernaam, L] nog binnen MAX_CURSOR_LENGTH valt.
+// Largest length L for the second part at which [sorteernaam, L] still falls within MAX_CURSOR_LENGTH.
 function largestFitting(sort: string): number {
   let length = 0;
   while (maxCursorLength([sort.length, length + 1]) <= MAX_CURSOR_LENGTH) length += 1;
@@ -117,7 +118,7 @@ describe('cursorKeys in het type (lijstpagina/AC-14)', () => {
       defineListSearch({
         sorts: ['nieuwste', 'oudste'],
         filters: {},
-        // @ts-expect-error -- lijstpagina/AC-14: 'oudste' ontbreekt in cursorKeys
+        // @ts-expect-error -- lijstpagina/AC-14: 'oudste' is missing from cursorKeys
         cursorKeys: { nieuwste: [MAX_TIMESTAMP_LENGTH] },
       });
 
@@ -129,7 +130,7 @@ describe('cursorKeys in het type (lijstpagina/AC-14)', () => {
       defineListSearch({
         sorts: ['nieuwste'],
         filters: {},
-        // @ts-expect-error -- lijstpagina/AC-14: 'onzin' is geen sortering
+        // @ts-expect-error -- lijstpagina/AC-14: 'onzin' is not a sort order
         cursorKeys: { nieuwste: [MAX_TIMESTAMP_LENGTH], onzin: [1] },
       });
 
@@ -141,7 +142,7 @@ describe('cursorKeys in het type (lijstpagina/AC-14)', () => {
       defineListSearch({
         sorts: ['nieuwste'],
         filters: {},
-        // @ts-expect-error -- lijstpagina/AC-14: elke sortering heeft minstens één sleuteldeel na de sorteernaam
+        // @ts-expect-error -- lijstpagina/AC-14: every sort order has at least one key part after the sort name
         cursorKeys: { nieuwste: [] },
       });
 
@@ -149,7 +150,7 @@ describe('cursorKeys in het type (lijstpagina/AC-14)', () => {
   });
 
   test('zonder cursorKeys is een typefout', () => {
-    // @ts-expect-error -- lijstpagina/AC-14: cursorKeys is verplicht
+    // @ts-expect-error -- lijstpagina/AC-14: cursorKeys is required
     const define = () => defineListSearch({ sorts: ['nieuwste'], filters: {} });
 
     expect(define).toThrow(Error);

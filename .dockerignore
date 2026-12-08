@@ -1,4 +1,4 @@
-# Build-context van de Dockerfile (ADR 0049): nooit geheimen of lokale staat in de image.
+# Build context of the Dockerfile (ADR 0049): never secrets or local state in the image.
 .env
 .env.*
 .git

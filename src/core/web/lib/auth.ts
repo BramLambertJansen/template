@@ -2,9 +2,9 @@ import { twoFactorClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 import { ApiError } from './api-client.ts';
 
-// Enige plek met better-auth/react (framework §2, ADR 0043): inloggen, TOTP, wachtwoord instellen en wijzigen, uitloggen. Fouten van
-// Better Auth worden foutcodes uit het register (ApiError), zodat Form en AsyncView dezelfde teksten tonen als bij de API.
-// Same-origin met cookie; de CSRF-controle (ADR 0041) ziet de headers die de browser zelf stuurt.
+// The only place with better-auth/react (framework §2, ADR 0043): sign in, TOTP, set and change password, sign out. Errors from
+// Better Auth become error codes from the registry (ApiError), so Form and AsyncView show the same texts as for the API.
+// Same-origin with cookie; the CSRF check (ADR 0041) sees the headers the browser sends itself.
 
 interface AuthFailure {
   readonly status: number;
@@ -23,15 +23,15 @@ type Step =
   | 'changePassword'
   | 'changeEmail';
 
-// Per stap: welke foutcode een 4xx betekent. Inloggen geeft altijd dezelfde melding (geen onderscheid tussen onbekend
-// e-mailadres en fout wachtwoord); een uitnodigingslink geeft één melding voor verlopen, gebruikt of onbekend.
+// Per step: which error code a 4xx means. Sign-in always gives the same message (no distinction between an unknown
+// email address and a wrong password); an invitation link gives one message for expired, used or unknown.
 export function authErrorCode(step: Step, failure: AuthFailure): string {
   if (failure.status === 429) return 'RATE_LIMITED';
   if (failure.status >= 500) return 'INTERNAL_ERROR';
-  // Geweigerd vóór Better Auth (andere origin, ADR 0041): nooit vermommen als "wachtwoord klopt niet".
+  // Refused before Better Auth (other origin, ADR 0041): never disguise it as "wachtwoord klopt niet".
   if (failure.code === 'CSRF_REJECTED') return 'CSRF_REJECTED';
   if (step === 'verifyTotp') return failure.code === 'INVALID_TWO_FACTOR_COOKIE' ? 'UNAUTHENTICATED' : 'INVALID_TOTP';
-  // Herstelcode bij inloggen (ADR 0113): zoals TOTP; elke andere fout, ook ACCOUNT_BLOCKED, is "klopt niet of al gebruikt".
+  // Recovery code at sign-in (ADR 0113): like TOTP; every other error, ACCOUNT_BLOCKED included, is "klopt niet of al gebruikt".
   if (step === 'verifyBackupCode')
     return failure.code === 'INVALID_TWO_FACTOR_COOKIE' ? 'UNAUTHENTICATED' : 'INVALID_BACKUP_CODE';
   if (step === 'generateBackupCodes') return changePasswordCode(failure);
@@ -42,9 +42,9 @@ export function authErrorCode(step: Step, failure: AuthFailure): string {
   return 'INTERNAL_ERROR';
 }
 
-// Spec eigen-account: fout huidig wachtwoord, ongeldig nieuw wachtwoord, MFA-eis van de before-hook, verlopen sessie. Nieuwe
-// herstelcodes maken (ADR 0113) vraagt hetzelfde: wachtwoord en een mfa-sessie.
-// Een Map, geen object: Betterleaks (generic-password) leest `INVALID_PASSWORD: '…'` als een geheim.
+// Spec eigen-account: wrong current password, invalid new password, MFA requirement of the before hook, expired session.
+// Generating new recovery codes (ADR 0113) needs the same: password and an mfa session.
+// A Map, not an object: Betterleaks (generic-password) reads `INVALID_PASSWORD: '…'` as a secret.
 const CHANGE_PASSWORD_CODES: ReadonlyMap<string, string> = new Map([
   ['INVALID_PASSWORD', 'WRONG_PASSWORD'],
   ['PASSWORD_TOO_SHORT', 'VALIDATION'],
@@ -60,14 +60,14 @@ function changePasswordCode(failure: AuthFailure): string {
 
 const PASSWORD_LENGTH_CODES: ReadonlySet<string> = new Set(['PASSWORD_TOO_SHORT', 'PASSWORD_TOO_LONG']);
 
-// Wachtwoord instellen via een link: de uitnodiging (INVITATION_INVALID) of de resetlink van een beheerder (spec
-// accountbeheer-uitbreiding: zelfde aanroep, eigen foutcode RESET_LINK_INVALID).
+// Setting a password via a link: the invitation (INVITATION_INVALID) or the reset link from an admin (spec
+// accountbeheer-uitbreiding: same call, its own error code RESET_LINK_INVALID).
 function passwordLinkCode(step: 'setPassword' | 'resetPassword', failure: AuthFailure): string {
   if (step === 'setPassword') return failure.code === 'PASSWORD_TOO_SHORT' ? 'VALIDATION' : 'INVITATION_INVALID';
   return PASSWORD_LENGTH_CODES.has(failure.code ?? '') ? 'VALIDATION' : 'RESET_LINK_INVALID';
 }
 
-// Spec eigen-account: een sessie ouder dan 10 minuten, de MFA-eis van de before-hook, een ongeldig of gelijk adres, verlopen sessie.
+// Spec eigen-account: a session older than 10 minutes, the MFA requirement of the before hook, an invalid or equal address, expired session.
 const CHANGE_EMAIL_CODES: ReadonlyMap<string, string> = new Map([
   ['SESSION_NOT_FRESH', 'SESSION_NOT_FRESH'],
   ['MFA_REQUIRED', 'MFA_REQUIRED'],
@@ -83,8 +83,8 @@ function fail(step: Step, failure: AuthFailure): never {
   throw new ApiError(authErrorCode(step, failure), failure.status);
 }
 
-// Wachtwoord instellen via een link: de uitnodiging of de resetlink van een beheerder (andere foutcode). Een regel per soort, zodat
-// de secret-scan (generic-password) twee stapnamen op één regel niet als wachtwoord leest.
+// Setting a password via a link: the invitation or the reset link from an admin (other error code). One line per kind, so
+// the secret scan (generic-password) does not read two step names on one line as a password.
 const stepBySoort: Readonly<Record<'uitnodiging' | 'reset', Step>> = {
   uitnodiging: 'setPassword',
   reset: 'resetPassword',
@@ -93,12 +93,12 @@ const stepBySoort: Readonly<Record<'uitnodiging' | 'reset', Step>> = {
 export type SignInResult = 'totp' | 'signed-in';
 
 export function createAuthApi(baseURL: string) {
-  // Per aanroep een client: hij legt `fetch` vast bij het aanmaken, en we houden geen sessiestatus in de client (de app gebruikt
-  // alleen deze methoden, geen hooks). Zo ziet een test die fetch per test stubt altijd de huidige stub.
+  // One client per call: it captures `fetch` on creation, and we keep no session state in the client (the app uses only
+  // these methods, no hooks). That way a test that stubs fetch per test always sees the current stub.
   const getClient = () => createAuthClient({ baseURL, basePath: '/api/auth', plugins: [twoFactorClient()] });
 
   return {
-    // 'totp': de admin heeft TOTP en moet eerst de code geven (nog geen sessie). 'signed-in': sessie met sterkte password.
+    // 'totp': the admin has TOTP and must give the code first (no session yet). 'signed-in': session with strength password.
     async signIn(email: string, password: string): Promise<SignInResult> {
       const { data, error } = await getClient().signIn.email({ email, password });
       if (error !== null) fail('signIn', error);
@@ -108,27 +108,27 @@ export function createAuthApi(baseURL: string) {
       const { error } = await getClient().twoFactor.verifyTotp({ code });
       if (error !== null) fail('verifyTotp', error);
     },
-    // Inloggen met een herstelcode in plaats van TOTP (ADR 0113): zonder trustDevice en disableSession (de server weigert die).
+    // Sign in with a recovery code instead of TOTP (ADR 0113): without trustDevice and disableSession (the server refuses those).
     async verifyBackupCode(code: string): Promise<void> {
       const { error } = await getClient().twoFactor.verifyBackupCode({ code });
       if (error !== null) fail('verifyBackupCode', error);
     },
-    // Nieuwe herstelcodes (ADR 0113 punt 5): wachtwoord en een mfa-sessie; de oude vervallen. De codes gaan alleen terug naar
-    // de aanroeper, die ze in de state van het component houdt.
+    // New recovery codes (ADR 0113 point 5): password and an mfa session; the old ones expire. The codes only go back to
+    // the caller, which keeps them in the component's state.
     async generateBackupCodes(password: string): Promise<readonly string[]> {
       const { data, error } = await getClient().twoFactor.generateBackupCodes({ password });
       if (error !== null) fail('generateBackupCodes', error);
       return data.backupCodes;
     },
-    // TOTP inschrijven (spec: admin zonder TOTP). Actief pas na verifyTotp met een code uit de app.
+    // Enrol TOTP (spec: admin without TOTP). Active only after verifyTotp with a code from the app.
     async enableTotp(password: string): Promise<{ totpURI: string; backupCodes: readonly string[] }> {
       const { data, error } = await getClient().twoFactor.enable({ password });
       if (error !== null) fail('enableTotp', error);
-      // De server heeft alleen TOTP (geen e-mail-OTP); een ander antwoord is een fout in de configuratie.
+      // The server has only TOTP (no email OTP); any other response is a configuration error.
       if (data.method !== 'totp') throw new ApiError('INTERNAL_ERROR', 500);
       return { totpURI: data.totpURI, backupCodes: data.backupCodes };
     },
-    // soort 'reset': de resetlink van een beheerder (andere foutcode, RESET_LINK_INVALID); anders de uitnodiging.
+    // kind 'reset': the reset link from an admin (other error code, RESET_LINK_INVALID); otherwise the invitation.
     async setPassword(
       token: string,
       newPassword: string,
@@ -137,12 +137,12 @@ export function createAuthApi(baseURL: string) {
       const { error } = await getClient().resetPassword({ token, newPassword });
       if (error !== null) fail(stepBySoort[soort], error);
     },
-    // Spec eigen-account: andere sessies intrekken is verplicht (de server weigert anders met VALIDATION).
+    // Spec eigen-account: revoking other sessions is mandatory (otherwise the server refuses with VALIDATION).
     async changePassword(currentPassword: string, newPassword: string): Promise<void> {
       const { error } = await getClient().changePassword({ currentPassword, newPassword, revokeOtherSessions: true });
       if (error !== null) fail('changePassword', error);
     },
-    // Spec eigen-account: stap 1 gaat naar het oude adres; de server antwoordt voor een vrij en een bezet adres hetzelfde.
+    // Spec eigen-account: step 1 goes to the old address; the server answers the same for a free and a taken address.
     async changeEmail(newEmail: string): Promise<void> {
       const { error } = await getClient().changeEmail({ newEmail });
       if (error !== null) fail('changeEmail', error);

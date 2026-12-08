@@ -3,8 +3,8 @@ import type { CanActor } from '../../shared/can.ts';
 import { uiTexts } from '../copy/ui.ts';
 import { NavLink } from './nav-link.tsx';
 
-// Navigatie per rol (ADR 0040): de app registreert items met een permissie; de sidebar toont alleen wat can() toestaat.
-// Verbergen is gemak, geen beveiliging: de guard van de route en de API blijven de controle.
+// Navigation per role (ADR 0040): the app registers items with a permission; the sidebar shows only what can() allows.
+// Hiding is convenience, not security: the guard of the route and the API remain the check.
 export interface NavItem<Permission extends string> {
   readonly label: string;
   readonly href: string;

@@ -5,8 +5,8 @@ import { ApiError } from '../lib/api-client.ts';
 import { AsyncView } from './async-view.tsx';
 import { Button } from './button.tsx';
 
-// resource-generator/AC-6: beschermtest van bestaand gedrag waar het lijstsjabloon op leunt. Een mislukte "Meer laden"
-// (HTTP 500) laat de rijen van de eerste pagina staan en toont de melding met "Opnieuw proberen".
+// resource-generator/AC-6: protection test of existing behaviour the list template relies on. A failed "Meer laden"
+// (HTTP 500) keeps the rows of the first page and shows the notice with "Opnieuw proberen".
 
 afterEach(cleanup);
 

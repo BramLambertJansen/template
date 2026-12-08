@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority';
 
-// Recept (framework §7): basis met 44 px en focusring, en een variantkaart die een app kan afleiden in src/web/ui.
-// Een nieuwe variant krijgt een rij in de contrasttest (test/ui/contrast.test.ts).
+// Recipe (framework §7): a base with 44 px and focus ring, and a variant map that an app can derive in src/web/ui.
+// A new variant gets a row in the contrast test (test/ui/contrast.test.ts).
 export const buttonBase =
   'inline-flex min-h-control items-center justify-center gap-2 rounded-button px-button-x text-sm font-button case-button ' +
   'shadow-button whitespace-nowrap ' +

@@ -3,8 +3,9 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { coreErrorTexts } from '../copy/errors.ts';
 import { DownloadJsonButton } from './download-json-button.tsx';
 
-// Spec privacy, deel B (OV-3, privacy/AC-10 in de browser via e2e/me-export.spec.ts): de knop haalt pas bij een klik op,
-// downloadt één JSON-blob onder de opgegeven naam, toont bezig, klaar (status) en een fout (alert) met de tekst van de code.
+// Spec privacy, part B (OV-3, privacy/AC-10 in the browser via e2e/me-export.spec.ts): the button fetches only on a
+// click, downloads one JSON blob under the given name, shows busy, done (status) and an error (alert) with the text of
+// the code.
 const LABELS = { label: 'Gegevens downloaden', busyLabel: 'Bezig…', doneLabel: 'Klaar.' };
 
 let blobs: Blob[] = [];

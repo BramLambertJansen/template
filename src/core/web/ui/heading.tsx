@@ -2,7 +2,8 @@ import { cva } from 'class-variance-authority';
 import { createElement, type ReactNode } from 'react';
 import { cn } from './cn.ts';
 
-// Kop binnen een scherm. Geen niveau 1: de enige h1 is PageTitle (zet ook de paginatitel en krijgt de focus na navigatie).
+// Heading within a screen. No level 1: the only h1 is PageTitle (also sets the page title and gets the focus after
+// navigation).
 const headingVariants = cva('font-semibold', {
   variants: { level: { 2: 'text-xl', 3: 'text-lg', 4: 'text-base' } },
 });

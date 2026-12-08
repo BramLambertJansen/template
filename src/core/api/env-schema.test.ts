@@ -2,12 +2,12 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { parseEnv, readEnv } from './env.ts';
 
-// Secrets-regels uit framework §6: buiten local/test weigert het env-schema bij opstart elke regel apart.
+// Secrets rules from framework §6: outside local/test the env schema refuses each rule separately at startup.
 const production = {
   APP_ENV: 'production',
   APP_ORIGIN: 'https://app.example.com',
   AUTH_BASE_URL: 'https://app.example.com',
-  // Testwaarden uit herhaling: lang genoeg voor het schema, zonder te lijken op een echt geheim (Betterleaks).
+  // Test values built from repetition: long enough for the schema, without resembling a real secret (Betterleaks).
   AUTH_SECRET: 'ab12'.repeat(10),
   DATABASE_URL: 'postgres://api_user:Kp4wQ9zL2xR7@db.example.com:5432/app',
   AUTH_DATABASE_URL: 'postgres://auth_service:Vb8nM3cT6yH1@db.example.com:5432/app',
@@ -140,7 +140,7 @@ describe('readEnv (uitbreidingsplek voor de app, ADR 0040)', () => {
     expect(() => readEnv(z.object({ APP_FEATURE_LIMIT: z.coerce.number().int() }))).toThrow('APP_FEATURE_LIMIT');
   });
 
-  // Bevinding readenv-empty-string-inconsistent: zelfde regel als het coreschema (`KEY=` in een .env-bestand telt als niet gezet).
+  // Finding readenv-empty-string-inconsistent: same rule as the core schema (`KEY=` in a .env file counts as not set).
   test('een lege waarde telt als niet gezet, zoals in het coreschema', () => {
     vi.stubEnv('FILES_LOCAL_DIR', '');
 

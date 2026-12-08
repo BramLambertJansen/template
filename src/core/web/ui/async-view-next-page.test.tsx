@@ -6,8 +6,8 @@ import { AsyncView } from './async-view.tsx';
 import { Button } from './button.tsx';
 import { ErrorTextsProvider } from './error-texts.tsx';
 
-// Spec web-kit-correctheid: een mislukte volgende pagina laat de geladen lijst staan; "Opnieuw proberen" haalt alleen die
-// pagina opnieuw op (fetchNextPage), niet de hele lijst.
+// Spec web-kit-correctheid: a failed next page keeps the loaded list; "Opnieuw proberen" fetches only that page again
+// (fetchNextPage), not the whole list.
 afterEach(cleanup);
 
 interface Page {

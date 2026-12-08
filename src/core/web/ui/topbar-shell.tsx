@@ -10,14 +10,15 @@ import { shellMenuButton, shellMenuSheet } from './shell-menu.tsx';
 import type { NavItem } from './sidebar.tsx';
 import { Topbar } from './topbar.tsx';
 
-// Het aantal items in de balk vóór "Meer" (spec schillen, OV-1): een vast getal, geen gemeten breedte (R-WEB-01). Meer
-// past op 1280 px niet betrouwbaar naast acties en profielmenu; een app met veel items kiest de SidebarShell.
+// The number of items in the bar before "Meer" (spec schillen, OV-1): a fixed number, no measured width (R-WEB-01).
+// More items do not fit reliably next to actions and profile menu at 1280 px; an app with many items picks the
+// SidebarShell.
 export const TOPBAR_INLINE_ITEMS = 5;
 
-// De items in de balk: de eerste TOPBAR_INLINE_ITEMS als link, de rest in het menu "Meer" (zelfde volgorde). Een lange
-// naam kort af met een ellips; de volledige naam blijft de toegankelijke naam. Het actieve item heeft aria-current="page",
-// ook in "Meer"; dan heeft de knop "Meer" de actieve stijl. Verborgen tot de balk minstens 48rem breed is (container
-// query @3xl, in rem zodat de drempel meeschaalt met de tekstgrootte); daaronder staat de menuknop er.
+// The items in the bar: the first TOPBAR_INLINE_ITEMS as links, the rest in the menu "Meer" (same order). A long name
+// is truncated with an ellipsis; the full name stays the accessible name. The active item has aria-current="page",
+// also in "Meer"; the button "Meer" then has the active style. Hidden until the bar is at least 48rem wide (container
+// query @3xl, in rem so the threshold scales with the text size); below that the menu button is shown.
 function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
   const router = useRouter();
   const isActive = useIsActiveHref();
@@ -57,10 +58,10 @@ function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
   );
 }
 
-// Schil met topbalk (spec schillen): geen sidebar; vanaf een balkbreedte van 48rem staan de items horizontaal in de balk,
-// links de items, rechts topbarActions en het profielmenu. Smaller (ook onder md en bij 200 % tekst) toont de balk de
-// menuknop met dezelfde sheet als de SidebarShell. Garanties uit ShellFrame; meldingen uit ToastProvider. Zonder
-// nav-items geen nav, menuknop of sheet.
+// Shell with a top bar (spec schillen): no sidebar; from a bar width of 48rem the items sit horizontally in the bar,
+// the items on the left, topbarActions and the profile menu on the right. Narrower (also below md and at 200 % text)
+// the bar shows the menu button with the same sheet as the SidebarShell. Guarantees from ShellFrame; toasts from
+// ToastProvider. Without nav items no nav, menu button or sheet.
 export function TopbarShell({ nav, userName, menuItems, topbarActions, routeKey, buildInfo, children }: ShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const hasNav = nav.length > 0;

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { DateInput } from './date-input.tsx';
 import { PasswordInput } from './password-input.tsx';
 
-// datumkiezer-fallback/AC-3: ondersteund openen, vergrendeling en handmatige invoer blijven werken.
+// datumkiezer-fallback/AC-3: supported opening, locking and manual entry keep working.
 
 const originalPicker = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'showPicker');
 beforeEach(() => {

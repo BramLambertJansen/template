@@ -33,8 +33,8 @@ export interface ListToolbarProps {
 
 const DEBOUNCE_MS = 300;
 
-// Het veld toont direct wat de gebruiker typt; de URL volgt na DEBOUNCE_MS stilte. Een nieuwe `query`-prop (wissen, Terug)
-// annuleert achterhaalde invoer. De bevestiging van onze eigen invoer laat verder typen en afsluitende spaties staan.
+// The field shows what the user types right away; the URL follows after DEBOUNCE_MS of quiet. A new `query` prop
+// (clear, Back) cancels outdated input. The echo of our own input leaves further typing and trailing spaces in place.
 function useDebouncedQuery(query: string, onQueryChange: (q: string) => void) {
   const [value, setValue] = useState(query);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -83,7 +83,8 @@ function useDebouncedQuery(query: string, onQueryChange: (q: string) => void) {
   return { value, change, reset };
 }
 
-// Layoutblok voor lijstpagina's (spec lijstpagina): zoekveld, filters, sorteren en "Filters wissen"; onder elkaar op 375 px.
+// Layout block for list pages (spec lijstpagina): search field, filters, sorting and "Filters wissen"; stacked at 375
+// px.
 export function ListToolbar(props: ListToolbarProps): ReactElement {
   const { value, change, reset } = useDebouncedQuery(props.query, props.onQueryChange);
   const base = useId();

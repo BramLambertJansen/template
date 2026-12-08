@@ -1,7 +1,7 @@
-// Eerste admin en nooduitgang (spec accountbeheer; runbook docs/operations/eerste-admin.md). Werkt in elke omgeving, voor
-// wie MIGRATOR_DATABASE_URL heeft. Nieuw adres: account + uitnodigingsmail; bestaand account: rol admin, optioneel
-// 2FA wissen en/of een nieuwe wachtwoord-link (alle sessies vervallen dan).
-// Gebruik: pnpm admin:create --email <adres> [--name "<naam>"] [--reset-mfa] [--reset-password]
+// First admin and emergency exit (spec accountbeheer; runbook docs/operations/eerste-admin.md). Works in every
+// environment, for whoever has MIGRATOR_DATABASE_URL. New address: account + invitation mail; existing account: role
+// admin, optionally clear 2FA and/or a new password link (all sessions then lapse).
+// Usage: pnpm admin:create --email <adres> [--name "<naam>"] [--reset-mfa] [--reset-password]
 import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { invitationMail } from '../src/api/mail/invitation.ts';
@@ -31,7 +31,7 @@ if (email === undefined || email === '') {
   console.error('Gebruik: pnpm admin:create --email <adres> [--name "<naam>"] [--reset-mfa] [--reset-password]');
   process.exit(2);
 }
-// Na de controle hierboven een string, ook in de functies hieronder (daar valt de vernauwing van email weg).
+// After the check above a string, also in the functions below (there the narrowing of email is lost).
 const address = email;
 
 const origin = required('APP_ORIGIN');
@@ -41,15 +41,15 @@ const auth = createAuth({
   secret: required('AUTH_SECRET'),
   databaseUrl: required('AUTH_DATABASE_URL'),
   sendInvitation: (invitation) => sendMail(invitationMail(invitation)),
-  // --reset-password voor een account met wachtwoord stuurt de resetmail (1 uur, spec accountbeheer-uitbreiding); die vraagt
-  // sendMail, anders weigert sendResetPassword (geen terugval op de uitnodiging).
+  // --reset-password for an account with a password sends the reset mail (1 hour, spec accountbeheer-uitbreiding);
+  // that needs sendMail, otherwise sendResetPassword refuses (no fallback to the invitation).
   sendMail,
   appName: APP_NAME,
 });
 const context = await auth.$context;
 
-// Direct versturen, niet via de mail-outbox: dit noodpad draait ook zonder lopende API (en dus zonder worker), en de
-// beheerder moet meteen zien of de mail weg is (spec mail-outbox, deel B).
+// Send directly, not via the mail outbox: this emergency path also runs without a running API (and so without a
+// worker), and the administrator must see right away whether the mail went out (spec mail-outbox, part B).
 /** @param {string} userId */
 async function sendFirstInvitation(userId) {
   try {
@@ -64,8 +64,8 @@ async function sendFirstInvitation(userId) {
   }
 }
 
-// --reset-password: met wachtwoord de resetmail, zonder (uitgenodigd) opnieuw de uitnodiging. Binnen een mail-outcome-context,
-// zodat een SMTP-fout hier zichtbaar is; Better Auth vangt die fout anders zelf af en logt hem alleen.
+// --reset-password: with a password the reset mail, without one (invited) the invitation again. Inside a mail outcome
+// context, so that an SMTP error is visible here; otherwise Better Auth catches that error itself and only logs it.
 /** @param {string} userId */
 async function sendResetOrInvitation(userId) {
   const credential = await context.internalAdapter.findCredentialAccount(userId);

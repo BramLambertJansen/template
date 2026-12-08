@@ -2,8 +2,8 @@ import * as Menu from '@radix-ui/react-dropdown-menu';
 import type { ReactNode } from 'react';
 import { cn } from './cn.ts';
 
-// Menu met toetsenbord (pijltjes, Enter, Esc; focus terug op de knop). modal={false}: de modale variant vergrendelt het
-// scrollen met een inline <style>, wat de CSP blokkeert (framework §6).
+// Menu with keyboard support (arrows, Enter, Esc; focus back on the button). modal={false}: the modal variant locks
+// scrolling with an inline <style>, which the CSP blocks (framework §6).
 
 export interface MenuItem {
   readonly label: string;
@@ -11,7 +11,7 @@ export interface MenuItem {
   readonly disabled?: boolean;
   readonly busy?: boolean;
   readonly busyLabel?: string;
-  // De huidige pagina (navigatie in een menu, zoals "Meer" in TopbarShell): aria-current="page" en de actieve stijl.
+  // The current page (navigation in a menu, such as "Meer" in TopbarShell): aria-current="page" and the active style.
   readonly current?: boolean;
 }
 

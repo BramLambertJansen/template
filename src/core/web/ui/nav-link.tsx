@@ -8,8 +8,8 @@ interface CurrentLocation {
   readonly searchStr: string;
 }
 
-// Is href de huidige pagina? Zonder query: hetzelfde pad of een subpad. Met query (spec schillen/AC-18): hetzelfde pad en
-// elke parameter uit href heeft dezelfde waarde in de URL; andere parameters in de URL tellen niet mee.
+// Is href the current page? Without a query: the same path or a subpath. With a query (spec schillen/AC-18): the same
+// path and every parameter from href has the same value in the URL; other parameters in the URL do not count.
 export function isActiveHref(href: string, { pathname, searchStr }: CurrentLocation): boolean {
   const queryAt = href.indexOf('?');
   if (queryAt === -1) return pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
@@ -18,15 +18,15 @@ export function isActiveHref(href: string, { pathname, searchStr }: CurrentLocat
   return [...new URLSearchParams(href.slice(queryAt + 1))].every(([key, value]) => current.getAll(key).includes(value));
 }
 
-// De huidige locatie voor isActiveHref, uit de router.
+// The current location for isActiveHref, from the router.
 export function useIsActiveHref(): (href: string) => boolean {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const searchStr = useRouterState({ select: (state) => state.location.searchStr });
   return (href) => isActiveHref(href, { pathname, searchStr });
 }
 
-// Link binnen de app via de router (geen volledige herlaad). Met href: core kent de getypte routes van de app niet.
-// aria-current="page" op de actieve link (ook voor een subpagina daarvan; met query in href: zie isActiveHref).
+// Link within the app via the router (no full reload). With href: core does not know the typed routes of the app.
+// aria-current="page" on the active link (also for a subpage of it; with a query in href: see isActiveHref).
 export function NavLink({ href, className, onClick, ...props }: ComponentProps<'a'> & { readonly href: string }) {
   const router = useRouter();
   const active = useIsActiveHref()(href);

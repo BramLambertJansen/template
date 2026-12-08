@@ -23,14 +23,14 @@ test.each([
     expect(heading.classList.contains(other)).toBe(false);
 });
 
-// Alleen voor de typecheck (`pnpm typecheck`): h1 blijft voorbehouden aan PageTitle en level is verplicht.
+// Only for the typecheck (`pnpm typecheck`): h1 stays reserved for PageTitle and level is required.
 function invalidHeadings() {
   return [
-    // @ts-expect-error -- typografie-en-layout/AC-4: level 1 bestaat niet (h1 alleen via PageTitle)
+    // @ts-expect-error -- typografie-en-layout/AC-4: level 1 does not exist (h1 only via PageTitle)
     <Heading key="een" level={1}>
       Te hoog
     </Heading>,
-    // @ts-expect-error -- typografie-en-layout/AC-4: level is verplicht
+    // @ts-expect-error -- typografie-en-layout/AC-4: level is required
     <Heading key="geen">Zonder niveau</Heading>,
   ];
 }

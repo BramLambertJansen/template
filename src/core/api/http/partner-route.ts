@@ -11,25 +11,25 @@ import { privacyUnavailable } from '../privacy/index.ts';
 import type { RouteActor, RouteDef } from '../route/kit.ts';
 import { createRouteEffects } from './route-effects.ts';
 
-// Het pad van een route met partnerstap (spec partnerstap, ADR 0077 punt 3 en 7). createApp doet stap 1 (sessie, ruwe
-// input) en geeft hier door:
-// 2. eerste withUser, read-only, met de rate limit: input, rol, permissie en MFA, dan load en readSwitch;
-// 3. call buiten elke transactie en buiten de markering (geen verbinding vast tijdens de aanroep);
-// 4. de sessie opnieuw (deactiveren of blokkeren laat de rol staan; withUser leest alleen user_roles);
-// 5. tweede withUser zonder rate limit: rol en permissie opnieuw, de handler met ctx.partner, de outputcontrole.
-// Fouten: een AppError (ook UPSTREAM_* uit de client) gaat ongewijzigd naar buiten; al het andere wordt in onError
-// INTERNAL_ERROR. De kit vertaalt niets zelf en voegt geen eigen time-out toe.
+// The path of a route with a partner step (spec partnerstap, ADR 0077 points 3 and 7). createApp does step 1 (session,
+// raw input) and hands over here:
+// 2. first withUser, read-only, with the rate limit: input, role, permission and MFA, then load and readSwitch;
+// 3. call outside every transaction and outside the marker (no connection held during the call);
+// 4. the session again (deactivating or blocking leaves the role in place; withUser reads only user_roles);
+// 5. second withUser without rate limit: role and permission again, the handler with ctx.partner, the output check.
+// Errors: an AppError (also UPSTREAM_* from the client) goes to the outside unchanged; everything else becomes
+// INTERNAL_ERROR in onError. The kit translates nothing itself and adds no timeout of its own.
 
 type Route<Services> = RouteDef<Contract, Services>;
 type Step<Services> = NonNullable<Route<Services>['partner']>;
-// De geparste input zoals de handler hem verwacht (z.output van het contract).
+// The parsed input as the handler expects it (z.output of the contract).
 type ParsedInput<Services> = Parameters<Step<Services>['handler']>[0]['input'];
 
 export interface PartnerRequest<Services> {
   readonly auth: AuthGateway;
   readonly withUser: WithUser;
   readonly session: SessionInfo;
-  // Ruwe input plus padparameters, nog niet geparsed: parsen gebeurt in de eerste transactie, na de telling.
+  // Raw input plus path parameters, not yet parsed: parsing happens in the first transaction, after the count.
   readonly rawInput: () => unknown;
   readonly services: Services;
   readonly rateLimit: RateLimit;
@@ -42,7 +42,7 @@ interface Run<Services> {
   readonly request: PartnerRequest<Services>;
 }
 
-// Rol en permissie (incl. MFA) zoals in de gewone route: geen rol in user_roles = geen toegang (framework §6).
+// Role and permission (incl. MFA) as in the normal route: no role in user_roles = no access (framework §6).
 export function authorize<Services>(route: Route<Services>, session: SessionInfo, role: ActorRole['role']): RouteActor {
   if (role === null) throw new AppError('FORBIDDEN');
   const decision = route.check({ role, sessionStrength: session.sessionStrength });
@@ -50,14 +50,14 @@ export function authorize<Services>(route: Route<Services>, session: SessionInfo
   return { ...session, twoFactorEnabled: session.twoFactorEnabled === true, role };
 }
 
-// Stap 2: read-only, één telling per verzoek; de verbinding gaat terug naar de pool vóór de aanroep.
+// Step 2: read-only, one count per request; the connection goes back to the pool before the call.
 function loadStep<Services>({ c, route, step, request }: Run<Services>) {
   const { session } = request;
   return timeDatabase(c.get('requestFacts'), () =>
     guardWithUser(request.withUser)(
       { userId: session.userId, sessionStrength: session.sessionStrength },
       async (tx, { role }) => {
-        // Eerst de input (VALIDATION vóór FORBIDDEN), dan rol en permissie, dan load, dan de schakelaar.
+        // First the input (VALIDATION before FORBIDDEN), then role and permission, then load, then the switch.
         const parsed = route.contract.input.safeParse(request.rawInput());
         if (!parsed.success) throw new AppError('VALIDATION');
         const actor = authorize(route, session, role);
@@ -70,7 +70,7 @@ function loadStep<Services>({ c, route, step, request }: Run<Services>) {
   );
 }
 
-// Stap 4: de sessie opnieuw; geen sessie of een andere gebruiker is UNAUTHENTICATED, zonder tweede transactie.
+// Step 4: the session again; no session or another user is UNAUTHENTICATED, without a second transaction.
 async function refreshSession<Services>({ c, request }: Run<Services>): Promise<SessionInfo> {
   const { session, setCookie } = await request.auth.getSession(c.req.raw.headers);
   for (const cookie of setCookie) c.header('set-cookie', cookie, { append: true });
@@ -78,7 +78,7 @@ async function refreshSession<Services>({ c, request }: Run<Services>): Promise<
   return session;
 }
 
-// Stap 5: zonder rate limit, read-only alleen bij GET; afterCommit en afterRollback zoals bij een gewone route.
+// Step 5: without rate limit, read-only only for GET; afterCommit and afterRollback as in a normal route.
 function handlerStep<Services>(
   run: Run<Services>,
   session: SessionInfo,
@@ -106,7 +106,7 @@ function handlerStep<Services>(
             privacy: privacyUnavailable,
             partner: before.partner,
           });
-          // Een output die niet bij het contract past, is een bug: INTERNAL_ERROR, nooit de data.
+          // An output that does not fit the contract is a bug: INTERNAL_ERROR, never the data.
           return contract.output.parse(result);
         },
         { readOnly: contract.method === 'GET', requestId, onTransactionOutcome: effects.onTransactionOutcome },
@@ -124,7 +124,7 @@ export async function runPartnerRoute<Services>(
   if (step === undefined) throw new Error('runPartnerRoute: alleen voor routes uit definePartnerRoute');
   const run: Run<Services> = { c, route, step, request };
   const { input, actor, loaded, reading } = await loadStep(run);
-  // Stap 3: buiten elke transactie en buiten de markering; requestId = X-Request-Id.
+  // Step 3: outside every transaction and outside the marker; requestId = X-Request-Id.
   const partner = await step.call({
     input,
     actor,
@@ -137,7 +137,7 @@ export async function runPartnerRoute<Services>(
   return handlerStep(run, session, { input, partner });
 }
 
-// Opstart (createApp): een partnerroute vraagt rateLimit 'duur' en een koppeling uit het register.
+// Startup (createApp): a partner route needs rateLimit 'duur' and an integration from the registry.
 export function assertPartnerRoute<Services>(route: Route<Services>, integrations: Integrations | undefined): void {
   const { partner, contract } = route;
   if (partner === undefined) return;

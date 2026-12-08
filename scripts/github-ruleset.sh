@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Zet de ruleset `main` op een app-repo (docs/nieuwe-app.md, fase 6.2), volgens framework §10 (R-REPO-02, ADR 0093 punt 2):
-# geen delete of force push, PR-plicht zonder review van een code-eigenaar en met nul vereiste goedkeuringen,
-# een goedkeuring vervalt bij een nieuwe push, opgeloste reviewgesprekken, merge en squash, geen bijgewerkte branch vereist,
-# en als verplichte checks precies `requiredChecks` uit .claude/decisions.json (gelezen, hier niet herhaald;
-# test/scripts/github-ruleset.test.ts houdt die lijst gelijk aan .github/workflows/).
-# Draait de hoofdsessie na akkoord van de eigenaar, of de eigenaar zelf, met diens `gh`-login; opnieuw draaien werkt de
-# bestaande ruleset bij. Wijzigt nooit de zichtbaarheid.
-# `bypass_actors` is altijd leeg: ook de eigenaar passeert geen rode verplichte check. Wie een PR met een beschermd pad
-# samenvoegt, bewaakt GitHub niet meer; dat doet het mergescript van de hoofdsessie op de padtabel (vangnet, geen grens).
-# Gebruik: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]
+# Sets the ruleset `main` on an app repo (docs/nieuwe-app.md, phase 6.2), per framework §10 (R-REPO-02, ADR 0093 point 2):
+# no delete or force push, PR required without review by a code owner and with zero required approvals,
+# an approval lapses on a new push, resolved review conversations, merge and squash, no up-to-date branch required,
+# and as mandatory checks exactly `requiredChecks` from .claude/decisions.json (read, not repeated here;
+# test/scripts/github-ruleset.test.ts keeps that list equal to .github/workflows/).
+# Run by the main session after owner approval, or by the owner, with their `gh` login; running again updates the
+# existing ruleset. Never changes the visibility.
+# `bypass_actors` is always empty: not even the owner passes a red mandatory check. Who merges a PR with a protected path
+# is no longer guarded by GitHub; the merge script of the main session does that on the path table (safety net, no boundary).
+# Usage: scripts/github-ruleset.sh <owner>/<repo> [--zonder-codeql]
 set -euo pipefail
 
 usage() {
@@ -27,9 +27,9 @@ repo="${1:-}"
 shift
 codeql=true
 for optie in "$@"; do
-  # --without-codeql is het Engelse synoniem en wordt eerst het Nederlandse (spec english-conversion-expand, D2 en D22);
-  # beide namen tellen als een herhaalde vlag, die dit script al accepteert (D23). test/scripts/expand-cli.test.ts houdt
-  # het paar gelijk aan bilingual.mjs.
+  # --without-codeql is the English synonym and first becomes the Dutch one (spec english-conversion-expand, D2 and D22);
+  # both names count as a repeated flag, which this script already accepts (D23). test/scripts/expand-cli.test.ts keeps
+  # the pair equal to bilingual.mjs.
   case "$optie" in
     --zonder-codeql|--without-codeql) optie=--zonder-codeql ;;
   esac
@@ -43,11 +43,11 @@ if ! $codeql; then
   echo 'Dit is geen volledig CI-profiel; rond de setup niet af zonder een besloten en gecontroleerde appconfiguratie.' >&2
 fi
 
-# De verplichte checks zijn precies `requiredChecks` uit .claude/decisions.json (ADR 0068 punt 1): job-namen zoals ze op een
-# PR staan. Zonder jq of node gelezen, zodat het script alleen bash en gh vraagt; een onleesbare of lege lijst stopt het script.
+# The mandatory checks are exactly `requiredChecks` from .claude/decisions.json (ADR 0068 point 1): job names as they appear on a
+# PR. Read without jq or node, so that the script needs only bash and gh; an unreadable or empty list stops the script.
 register="$(dirname "${BASH_SOURCE[0]}")/../.claude/decisions.json"
 [[ -r "$register" ]] || stop "$register is niet te lezen; zonder requiredChecks geen ruleset."
-# Regeleinden blijven staan: een regeleinde binnen een naam valt dan buiten de toegestane tekens en stopt het script.
+# Line endings stay: a line ending inside a name then falls outside the allowed characters and stops the script.
 inhoud=$(<"$register")
 lijst_patroon='"requiredChecks"[[:space:]]*:[[:space:]]*\[([^]]*)\]'
 naam_patroon='"([^"]*)"(.*)'
@@ -57,14 +57,14 @@ checks=()
 while [[ "$rest" =~ $naam_patroon ]]; do
   naam="${BASH_REMATCH[1]}"
   rest="${BASH_REMATCH[2]}"
-  # Alleen tekens die in een checknaam voorkomen: de naam gaat ongewijzigd de JSON-payload in.
+  # Only characters that occur in a check name: the name goes into the JSON payload unchanged.
   [[ "$naam" =~ ^[A-Za-z0-9\ _:().-]+$ ]] || stop "onverwachte checknaam in requiredChecks: $naam"
   if ! $codeql && [[ "$naam" == "codeql ("* ]]; then continue; fi
   checks+=("$naam")
 done
 ((${#checks[@]} > 0)) || stop "requiredChecks in $register is leeg."
 
-# 15368 = GitHub Actions: een status van een andere bron telt niet (anders is hij te vervalsen).
+# 15368 = GitHub Actions: a status from another source does not count (otherwise it could be forged).
 status_checks=""
 for check in "${checks[@]}"; do
   status_checks+="${status_checks:+, }{ \"context\": \"$check\", \"integration_id\": 15368 }"
@@ -98,7 +98,7 @@ payload=$(
 JSON
 )
 
-# gh-fout naar stderr; rulesets op een private repo zonder Pro/Team krijgen een eigen melding.
+# gh error to stderr; rulesets on a private repo without Pro/Team get their own message.
 fail() {
   if [[ "$1" == *"Upgrade to GitHub Pro"* ]]; then
     echo "✗ GitHub weigert rulesets op $repo: een private repo vraagt GitHub Pro of Team." >&2

@@ -283,10 +283,11 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
       `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
 - [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
-- [ ] Part C: `src/core/web`, `src/core/shared`.
+- [x] Part C: `src/core/web`, `src/core/shared`, 155 files, 670 units (`test/scripts/english-comments-c.test.ts`).
 - [x] Part D: `src/shared`, `src/api`, 47 files, 218 units (`test/scripts/english-comments-d.test.ts`).
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units (`test/scripts/english-comments-e.test.ts`).
-- [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
+- [x] Part F: `src/core/api` root, `http`, `route`, `server`, 56 files, 440 units
+      (`test/scripts/english-comments-f.test.ts`).
 - [ ] Part G: the other `src/core/api` directories.
 - [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units
       (`test/scripts/english-comments-h.test.ts`).
@@ -308,7 +309,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Part T: the other `test/` directories.
 - [x] Part U: `e2e` (with the `.css` and `.html` files of `e2e/fixtures`) and `db/tests`, 73 files, 542 units
       (`test/scripts/english-comments-u.test.ts`).
-- [ ] Part V: config, CI and shell scripts.
+- [x] Part V: config, CI and shell scripts, 44 files, 332 units (`test/scripts/english-comments-v.test.ts`).
+- [ ] Part V2: `.env.example` (protected), deferred from part V.
 
 ### Phase 6 — strings and tests
 

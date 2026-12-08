@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Installatie van de toolchain in een cloudomgeving van Claude Code (README, Cloud): wat scripts/bootstrap.sh lokaal doet,
-# zonder de machinecontrole (in de VM draait geen lokale stack). Het veld "Setup script" van de omgeving bevat niet dit
-# script maar scripts/cloud-omgeving.sh: dat start in de map boven de clone en draait dit script van elke repo eronder, dus
-# één omgeving voor alle repo's uit de template. Met de hand in een sessie: bash scripts/cloud-setup.sh.
-# Idempotent, zonder geheimen. Netwerk alleen via de standaard-allowlist van de omgeving ("Trusted"): mise van github.com,
-# daarna wat mise install en pnpm install ophalen. mise.run staat niet op die allowlist, daarom de release-binary. Weigert
-# de proxy de GitHub-API (mise install), dan haalt een terugval per tool exact dezelfde versie met controle op checksum.
-# Node en pnpm komen op PATH via drie routes, geen ervan op zichzelf fataal: koppelingen in ~/.local/bin (de enige die ook
-# hooks en git-hooks bereikt), een regel in CLAUDE_ENV_FILE en dezelfde regel in ~/.bashrc. bubblewrap en socat (voor de
-# kooi) zijn niet fataal: de sessie start ook zonder. Zie docs/ENVIRONMENT.md.
+# Installation of the toolchain in a cloud environment of Claude Code (README, Cloud): what scripts/bootstrap.sh does locally,
+# without the machine check (no local stack runs in the VM). The field "Setup script" of the environment holds not this
+# script but scripts/cloud-omgeving.sh: that starts in the directory above the clone and runs this script of every repo below it, so
+# one environment for all repos from the template. By hand in a session: bash scripts/cloud-setup.sh.
+# Idempotent, holds nothing confidential. Network only via the default allowlist of the environment ("Trusted"): mise from github.com,
+# then what mise install and pnpm install fetch. mise.run is not on that allowlist, hence the release binary. If
+# the proxy refuses the GitHub API (mise install), a fallback per tool fetches the exact same version with a checksum.
+# Node and pnpm get on PATH via three routes, none of them fatal on its own: links in ~/.local/bin (the only one that also
+# reaches hooks and git hooks), a line in CLAUDE_ENV_FILE and the same line in ~/.bashrc. bubblewrap and socat (for the
+# cage) are not fatal: the session also starts without them. See docs/ENVIRONMENT.md.
 set -euo pipefail
-# PATH van vóór de eigen aanpassing: de slotcontrole kijkt welke node hooks en git-hooks daarop vinden.
+# PATH from before our own change: the final check looks at which node hooks and git hooks find on it.
 PATH_VOOR="$PATH"
 cd "$(dirname "$0")/.."
 
-# Systeempakketten voor de kooi, alleen als ze ontbreken (idempotent). Zonder root via sudo. Niet fataal: de sessie start
-# zonder, en de kooi meldt zelf dat bubblewrap ontbreekt (scripts/kit/kooi.mjs).
+# System packages for the cage, only when they are missing (idempotent). Without root via sudo. Not fatal: the session starts
+# without them, and the cage itself reports that bubblewrap is missing (scripts/kit/kooi.mjs).
 pakketten=()
 command -v bwrap >/dev/null || pakketten+=(bubblewrap)
 command -v socat >/dev/null || pakketten+=(socat)
@@ -30,13 +30,13 @@ if ((${#pakketten[@]} > 0)); then
   fi
 fi
 
-# Stap die het netwerk nodig heeft: bij een fout een leesbare diagnose in plaats van alleen de fout van het commando (set -e).
+# A step that needs the network: on an error a readable diagnosis instead of only the error of the command (set -e).
 netwerk() {
   local stap="$1"
   shift
   "$@" && return 0
   local status=$?
-  # Alleen host en poort: een proxy-URL kan inloggegevens bevatten.
+  # Only host and port: a proxy URL can hold credentials.
   local proxy="${HTTPS_PROXY:-${https_proxy:-leeg}}"
   proxy="${proxy#*://}"
   proxy="${proxy##*@}"
@@ -48,12 +48,12 @@ netwerk() {
   exit "$status"
 }
 
-# Terugval voor één tool uit mise.toml: exact de versie die mise zou installeren (mise current leest mise.toml en voor
-# pnpm package.json), uit een bron die de proxy doorlaat, met een controle op de inhoud. Daarna mise link, zodat mise exec,
-# de shims en lefthook de tool vinden alsof mise hem zelf installeerde.
+# Fallback for one tool from mise.toml: exactly the version mise would install (mise current reads mise.toml and for
+# pnpm package.json), from a source the proxy lets through, with a check on the content. Then mise link, so that mise exec,
+# the shims and lefthook find the tool as if mise installed it itself.
 TERUGVAL="$HOME/.local/share/mise-terugval"
 
-# Inhoud vergelijken met het checksumbestand van de bron zelf; geen regel of een andere hash: stoppen, niets linken.
+# Compare the content with the checksum file of the source itself; no line or another hash: stop, link nothing.
 controleer_sha256() {
   local bestand="$1" sums="$2" naam="$3" verwacht
   verwacht="$(awk -v n="$naam" '$2 == n || $2 == "*" n { print $1; exit }' "$sums")"
@@ -63,7 +63,7 @@ controleer_sha256() {
   fi
 }
 
-# Bestand en checksumbestand ophalen naar een tijdelijke map en de inhoud controleren; echo't het pad van het bestand.
+# Fetch the file and the checksum file into a temporary directory and check the content; echoes the path of the file.
 ophalen() {
   local basis="$1" naam="$2" sums="$3" tmp
   tmp="$(mktemp -d)"
@@ -81,15 +81,15 @@ terugval() {
   rm -rf "$doel"
   mkdir -p "$doel"
   case "$tool" in
-    # nodejs.org staat op de allowlist; SHASUMS256.txt van dezelfde release.
+    # nodejs.org is on the allowlist; SHASUMS256.txt of the same release.
     node)
       bestand="$(ophalen "https://nodejs.org/dist/v$versie" "node-v$versie-linux-$arch.tar.gz" SHASUMS256.txt)"
       tar -xzf "$bestand" -C "$doel" --strip-components=1 ;;
-    # registry.npmjs.org gaat buiten de proxy om; npm controleert de integriteit (sha512) uit de registry.
+    # registry.npmjs.org bypasses the proxy; npm checks the integrity (sha512) from the registry.
     pnpm | dbmate)
       netwerk "$tool $versie via npm" mise exec node -- npm install --global --prefix "$doel" --no-fund --no-audit \
         "$tool@$versie" ;;
-    # Release-downloads van github.com gaan wel door de proxy, de API niet; checksumbestand van dezelfde release.
+    # Release downloads from github.com do pass the proxy, the API does not; checksum file of the same release.
     betterleaks)
       bestand="$(ophalen "https://github.com/betterleaks/betterleaks/releases/download/v$versie" \
         "betterleaks_${versie}_linux_$arch.tar.gz" checksums.txt)"
@@ -105,7 +105,7 @@ terugval() {
   printf '✓ %s %s via terugval\n' "$tool" "$versie"
 }
 
-# Voorcontrole uit scripts/kit/toolchain.mjs, dezelfde die feiten.mjs aan het begin van elke sessie draait.
+# Pre-check from scripts/kit/toolchain.mjs, the same one feiten.mjs runs at the start of every session.
 CONTROLE="const { toolchainProbleemIn } = await import('./scripts/kit/toolchain.mjs'); "
 CONTROLE+="const probleem = toolchainProbleemIn(process.cwd()); "
 CONTROLE+="if (probleem !== null) { console.error(probleem); process.exit(1); } "
@@ -117,7 +117,7 @@ case "$(uname -m)" in
   *) echo "✗ onbekende architectuur $(uname -m)" >&2; exit 1 ;;
 esac
 
-# Zelfde versie als jdx/mise-action in .github/workflows/.
+# Same version as jdx/mise-action in .github/workflows/.
 MISE_VERSION=v2026.9.18
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -129,13 +129,13 @@ if ! command -v mise >/dev/null; then
 fi
 
 mise trust
-# mise install vraagt voor de aqua-tools (pnpm, dbmate, betterleaks, osv-scanner) de GitHub-API; de proxy van een
-# cloudsessie weigert die voor repo's die niet aan de sessie hangen. Dan vult de terugval hieronder aan; wat dan nog
-# ontbreekt, stopt het script.
+# mise install asks the GitHub API for the aqua tools (pnpm, dbmate, betterleaks, osv-scanner); the proxy of a
+# cloud session refuses it for repos not attached to the session. Then the fallback below fills in; whatever is still
+# missing after that stops the script.
 if ! mise install; then
   printf '! mise install onvolledig: terugval voor de ontbrekende tools (docs/ENVIRONMENT.md, Terugval).\n' >&2
 fi
-# Geen stille installatiepoging bij elke mise exec voor een tool die hier al mislukte.
+# No silent installation attempt on every mise exec for a tool that already failed here.
 export MISE_EXEC_AUTO_INSTALL=false
 for tool in node pnpm dbmate betterleaks osv-scanner; do
   mise where "$tool" >/dev/null 2>&1 || terugval "$tool"
@@ -146,9 +146,9 @@ if [[ -n "$ontbreekt" ]]; then
   exit 1
 fi
 
-# Route 1: ~/.local/bin/<tool> als koppeling naar de binaire die `mise which` geeft, niet naar een mise-shim (een shim
-# weigert in een map met een niet-vertrouwde mise.toml). In de cloud staat ~/.local/bin vóór de systeem-node op PATH, ook
-# voor hooks en git-hooks, die node via PATH starten. Een koppeling die al goed staat, blijft ongemoeid.
+# Route 1: ~/.local/bin/<tool> as a link to the binary that `mise which` gives, not to a mise shim (a shim
+# refuses in a directory with an untrusted mise.toml). In the cloud ~/.local/bin comes before the system node on PATH, also
+# for hooks and git hooks, which start node via PATH. A link that is already right is left alone.
 koppel() {
   local tool="$1" pad link="$HOME/.local/bin/$1"
   pad="$(mise which "$tool" 2>/dev/null)" || pad=""
@@ -171,8 +171,8 @@ koppel node || koppelingen=0
 koppel pnpm || koppelingen=0
 pin="$(mise current node 2>/dev/null)" || pin=""
 
-# Route 2 en 3: dezelfde regel in CLAUDE_ENV_FILE (als gezet) en in ~/.bashrc, voor de Bash-tool. ~/.local/bin vóór de
-# shims, zodat de koppeling ook daar wint. Enkele aanhalingstekens: $HOME en $PATH worden pas bij het laden ingevuld.
+# Routes 2 and 3: the same line in CLAUDE_ENV_FILE (if set) and in ~/.bashrc, for the Bash tool. ~/.local/bin before the
+# shims, so that the link wins there too. Single quotes: $HOME and $PATH are filled in only when loading.
 REGEL='export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"'
 schrijf_regel() {
   { grep -qxF "$REGEL" "$1" || printf '%s\n' "$REGEL" >>"$1"; } 2>/dev/null
@@ -188,16 +188,16 @@ fi
 bashrc=0
 schrijf_regel "$HOME/.bashrc" && bashrc=1
 
-# Eén installatiepad voor pnpm (spec pnpm-sandbox-installatie): de module zet de store-vergrendeling van pnpm 12 in een eigen
-# map (ADR 0110) en deelt een fout zelf in (netwerk of niet, met de regel over Trusted), dus zonder de wrapper netwerk.
+# One installation path for pnpm (spec pnpm-sandbox-installatie): the module puts the store lock of pnpm 12 in its own
+# directory (ADR 0110) and classifies an error itself (network or not, with the line about Trusted), so without the network wrapper.
 mise exec -- node scripts/kit/pnpm-installeer.mjs --modus setup --cloud
-# lefthook heeft geen postinstall (pnpm-workspace.yaml: allowBuilds); de hooks komen alleen hier.
+# lefthook has no postinstall (pnpm-workspace.yaml: allowBuilds); the hooks come only from here.
 mise exec -- pnpm exec lefthook install
-# Bewijs: dezelfde voorcontrole als elke sessie (exacte Node- en pnpm-versie, node_modules), nu meteen bij de setup.
+# Evidence: the same pre-check as every session (exact Node and pnpm version, node_modules), now right at setup.
 mise exec -- node --input-type=module -e "$CONTROLE"
 
-# Slotcontrole: welke node vinden hooks en git-hooks op het PATH van vóór dit script? Route 1 werkt alleen als dat de
-# gepinde versie is en beide koppelingen staan. Faalt alleen als ook route 2 en 3 niet geschreven zijn.
+# Final check: which node do hooks and git hooks find on the PATH from before this script? Route 1 works only when that is the
+# pinned version and both links are in place. Fails only when routes 2 and 3 were not written either.
 gevonden="$( (PATH="$PATH_VOOR" && node --version) 2>/dev/null)" || gevonden=""
 gevonden="${gevonden:-geen}"
 route1=0

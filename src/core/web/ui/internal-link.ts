@@ -1,8 +1,8 @@
 import type { MouseEvent } from 'react';
 
-// Gedeelde klikafhandeling van NavLink en TextLink (spec text-link/AC-2): eerst de eigen onClick, daarna via de router
-// navigeren, tenzij de klik gewijzigd is (toets, andere muisknop), de link een eigen target of download heeft, of de
-// onClick de standaardactie al voorkwam. Dan handelt de browser de klik zelf af.
+// Shared click handling of NavLink and TextLink (spec text-link/AC-2): first the own onClick, then navigate via the
+// router, unless the click is modified (key, other mouse button), the link has its own target or download, or the
+// onClick already prevented the default action. Then the browser handles the click itself.
 export function followInternalLink(
   event: MouseEvent<HTMLAnchorElement>,
   onClick: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined,

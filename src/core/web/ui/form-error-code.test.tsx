@@ -12,7 +12,7 @@ const schema = z.object({ name: z.string() }).strict();
 
 function Example({ code, fieldError }: { readonly code: string; readonly fieldError: () => void }) {
   const form = useZodForm(schema, { name: 'Ada' });
-  // Een foute veldkeuze observeren zonder de interne padparser van RHF te laten crashen.
+  // Observe a wrong field choice without letting RHF's internal path parser crash.
   const observedForm = { ...form, setError: fieldError };
   return (
     <Form

@@ -4,8 +4,8 @@ import { ApiError } from '../lib/api-client.ts';
 import { ConfirmDialog } from './confirm-dialog.tsx';
 import { ErrorTextsProvider } from './error-texts.tsx';
 
-// Spec web-kit-correctheid: de dialoog toont de fout zelf (prop error) en laat hem na sluiten weg. jsdom kent showModal en
-// close niet; de stubs openen en sluiten alleen.
+// Spec web-kit-correctheid: the dialog shows the error itself (prop error) and leaves it out after closing. jsdom
+// does not know showModal and close; the stubs only open and close.
 const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -59,7 +59,7 @@ test('web-kit-correctheid/AC-4: na sluiten en opnieuw openen is de oude fout weg
   const { rerender } = render(dialog({ open: true, error: stale }));
   expect(screen.getByRole('alert').textContent).toBe('Dat kan nu niet.');
 
-  // De ouder sluit (Annuleren of Esc) zonder de mutatie te resetten, en opent hem daarna opnieuw (een ander bestand).
+  // The parent closes (Annuleren or Esc) without resetting the mutation, and then opens it again (a different file).
   rerender(dialog({ open: false, error: stale }));
   rerender(dialog({ open: true, error: stale }));
   expect(within(screen.getByRole('alertdialog')).queryByRole('alert')).toBeNull();
@@ -79,8 +79,8 @@ test('web-kit-correctheid/AC-5: errorMessage geeft een eigen tekst voor een verw
 });
 
 test('web-kit-correctheid/AC-4: ook als de foutbron bij sluiten wisselt (blokkeren of deactiveren), blijft de oude fout weg', () => {
-  // AccountStatusDialog: open voor "blokkeren" met fout E1; bij sluiten wordt action null en is de bron "deactiveren"
-  // (geen fout); opnieuw "blokkeren" geeft weer E1, want niemand reset de mutatie.
+  // AccountStatusDialog: open for "blokkeren" with error E1; on closing, action becomes null and the source is
+  // "deactiveren" (no error); "blokkeren" again gives E1 again, because nobody resets the mutation.
   const blocked = new ApiError('CONFLICT', 409);
   const { rerender } = render(dialog({ open: true, error: blocked }));
   expect(screen.getByRole('alert').textContent).toBe('Dat kan nu niet.');

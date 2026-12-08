@@ -1,12 +1,12 @@
 import { uiTexts } from '../copy/ui.ts';
 import type { ThemeRegister } from './theme-register.ts';
 
-// Licht of donker thema (framework §7: dark mode via [data-theme=dark] op <html>). De keuze blijft in deze browser bewaard;
-// zonder keuze is het thema licht. localStorage kan ontbreken of weigeren (privévenster): dan geldt de keuze alleen nu.
+// Light or dark theme (framework §7: dark mode via [data-theme=dark] on <html>). The choice is kept in this browser;
+// without a choice the theme is light. localStorage can be missing or refuse (private window): then the choice holds only now.
 export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'thema';
-// Spec app-thema (deel C): het app-thema is een eigen as naast licht en donker, met een eigen sleutel.
+// Spec app-thema (part C): the app theme is a separate axis next to light and dark, with its own key.
 const APP_THEME_KEY = 'app-thema';
 
 export function currentTheme(root: HTMLElement = document.documentElement): Theme {
@@ -18,14 +18,14 @@ export function setTheme(theme: Theme, root: HTMLElement = document.documentElem
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {
-    // Niet bewaard; het thema geldt nog wel tot de pagina herlaadt.
+    // Not stored; the theme still holds until the page reloads.
   }
 }
 
-// Het register (defineThemes) staat in theme-register.ts, zonder DOM, zodat ook de node-tests het kunnen laden.
+// The registry (defineThemes) lives in theme-register.ts, without DOM, so the node tests can load it too.
 export { defineThemes, type ThemeDefinition, type ThemeRegister } from './theme-register.ts';
 
-// Eigen sleutel van het register (geen geërfde zoals `constructor`).
+// Own key of the registry (not an inherited one such as `constructor`).
 const known = (themes: ThemeRegister, name: string) => Object.hasOwn(themes, name);
 
 function store(name: string | null): void {
@@ -33,11 +33,11 @@ function store(name: string | null): void {
     if (name === null) localStorage.removeItem(APP_THEME_KEY);
     else localStorage.setItem(APP_THEME_KEY, name);
   } catch {
-    // Niet bewaard; het thema geldt nog wel tot de pagina herlaadt.
+    // Not stored; the theme still holds until the page reloads.
   }
 }
 
-// Zet het app-thema op het hele document en bewaart de keuze; null of een naam buiten het register = geen thema.
+// Sets the app theme on the whole document and stores the choice; null or a name outside the registry = no theme.
 export function setAppTheme(
   name: string | null,
   themes: ThemeRegister,
@@ -49,8 +49,8 @@ export function setAppTheme(
   store(theme);
 }
 
-// Bij het opstarten (main.tsx), vóór de eerste render: licht/donker en het app-thema terugzetten. Een bewaarde naam die
-// niet (meer) in het register staat, wordt genegeerd en gewist.
+// At startup (main.tsx), before the first render: restore light/dark and the app theme. A stored name that is not (or no
+// longer) in the registry is ignored and cleared.
 export function applyStoredTheme(themes: ThemeRegister = {}, root: HTMLElement = document.documentElement): void {
   root.dataset['theme'] = storedTheme();
   const stored = read(APP_THEME_KEY);
@@ -61,7 +61,7 @@ export function applyStoredTheme(themes: ThemeRegister = {}, root: HTMLElement =
   }
 }
 
-// Opties voor een kiezer: eerst "Standaard" (geen thema, waarde ''), dan elk thema; leeg als het register leeg is.
+// Options for a picker: first "Standaard" (no theme, value ''), then each theme; empty if the registry is empty.
 export function themeOptions(themes: ThemeRegister): { readonly value: string; readonly label: string }[] {
   const entries = Object.entries(themes).map(([value, { label }]) => ({ value, label }));
   return entries.length === 0 ? [] : [{ value: '', label: uiTexts.defaultAppTheme }, ...entries];

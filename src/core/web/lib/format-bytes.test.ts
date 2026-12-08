@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { format } from './format.ts';
 
-// Spec files ("Opmaak"): format.bytes in src/core/web/lib/format.ts, veelvouden van 1024, eenheden B, KB, MB en GB,
-// Nederlandse getalnotatie (komma) met hooguit één decimaal en zonder ",0". Geen AC van deel A; gebruikt door /bestanden (deel B).
+// Spec files ("Opmaak"): format.bytes in src/core/web/lib/format.ts, multiples of 1024, units B, KB, MB and GB, Dutch
+// number notation (comma) with at most one decimal and without ",0". No AC of part A; used by /bestanden (part B).
 
 describe('format.bytes (nl-NL)', () => {
   test.each([

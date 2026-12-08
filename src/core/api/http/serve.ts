@@ -10,21 +10,22 @@ interface Fetchable {
 export interface ServeOptions {
   readonly host: string;
   readonly port: number;
-  // Eén deadline voor het hele stoppen (spec achtergrondtaken, part C "Stopping"): drain, onStopping en onStopped samen. Op de
-  // deadline worden lopende verbindingen verbroken.
+  // One deadline for the whole stop (spec achtergrondtaken, part C "Stopping"): drain, onStopping and onStopped
+  // together. At the deadline, running connections are cut.
   readonly shutdownTimeoutMs: number;
-  // Start bij stop(), tegelijk met de drain (bijv. de runner van achtergrondtaken laten afronden); optioneel.
+  // Starts at stop(), together with the drain (e.g. letting the runner of background jobs finish); optional.
   readonly onStopping?: () => Promise<void>;
-  // Na de drain en onStopping (gelukt of mislukt), uiterlijk op de deadline; altijd precies één keer, met de resttijd tot de
-  // deadline: databasepools en andere bronnen sluiten; composeServer (src/core/api/server/compose.ts) geeft ze mee.
+  // After the drain and onStopping (succeeded or failed), at the latest at the deadline; always exactly once, with the
+  // time left until the deadline: close database pools and other resources; composeServer
+  // (src/core/api/server/compose.ts) passes them.
   readonly onStopped: () => Promise<void>;
-  // Standaard SIGTERM (containerhost) en SIGINT (Ctrl+C); tests geven een lege lijst.
+  // By default SIGTERM (container host) and SIGINT (Ctrl+C); tests pass an empty list.
   readonly signals?: readonly NodeJS.Signals[];
 }
 
 export interface RunningServer {
   readonly port: number;
-  // Idempotent: een tweede aanroep (bijv. SIGINT na SIGTERM) wacht op dezelfde afloop.
+  // Idempotent: a second call (e.g. SIGINT after SIGTERM) waits for the same outcome.
   readonly stop: () => Promise<void>;
 }
 
@@ -41,7 +42,7 @@ function listen(server: Server, options: ServeOptions): Promise<number> {
   });
 }
 
-// Geen nieuwe verbindingen, lopende requests afmaken; de deadline verbreekt wat dan nog loopt.
+// No new connections, finish running requests; the deadline cuts whatever is still running then.
 function drain(server: Server): Promise<void> {
   return new Promise((resolve) => {
     server.close(() => {
@@ -55,8 +56,8 @@ function deadlineError(shutdownTimeoutMs: number): Error {
   return new Error(`bronnen niet gesloten binnen ${String(shutdownTimeoutMs)} ms`);
 }
 
-// Een onbereikbare database mag het stoppen niet ophouden: het sluiten krijgt de resttijd tot de deadline; de fout noemt de
-// hele deadline.
+// An unreachable database may not hold up the stop: closing gets the time left until the deadline; the error names the
+// whole deadline.
 async function closeWithin(close: () => Promise<void>, restMs: number, shutdownTimeoutMs: number): Promise<void> {
   let timer: NodeJS.Timeout | undefined;
   const timedOut = new Promise<'timeout'>((resolve) => {
@@ -74,7 +75,7 @@ async function closeWithin(close: () => Promise<void>, restMs: number, shutdownT
 
 type Outcome = { readonly ok: true } | { readonly ok: false; readonly error: unknown };
 
-// Vangt ook een synchrone fout; wijst nooit af, zodat een vroege fout geen onverwerkte afwijzing wordt.
+// Also catches a synchronous error; never rejects, so an early error does not become an unhandled rejection.
 async function settle(run: () => Promise<void>): Promise<Outcome> {
   try {
     await run();
@@ -108,8 +109,9 @@ function startDeadline(timeoutMs: number, onReached: () => void): Deadline {
   };
 }
 
-// Eén deadline (spec achtergrondtaken, part C "Stopping"): drain en onStopping tegelijk; onStopped zodra beide afgerond zijn of
-// uiterlijk op de deadline. Foutvoorrang: onStopping, dan de deadline (onStopping of het sluiten niet op tijd), dan onStopped.
+// One deadline (spec achtergrondtaken, part C "Stopping"): drain and onStopping together; onStopped once both have
+// finished or at the latest at the deadline. Error precedence: onStopping, then the deadline (onStopping or closing not
+// in time), then onStopped.
 async function stopOnce(server: Server, options: ServeOptions): Promise<void> {
   const timeoutMs = options.shutdownTimeoutMs;
   let drained = false;
@@ -148,9 +150,9 @@ function shutdown(server: Server, options: ServeOptions): () => Promise<void> {
   };
 }
 
-// Node-ingang; host-adapters in deploy/<host>/ gebruiken dit niet.
+// Node entry; host adapters in deploy/<host>/ do not use this.
 export async function startServer(app: Fetchable, options: ServeOptions): Promise<RunningServer> {
-  // De listener vangt fouten van de app zelf af (500); node:http verwacht een functie zonder Promise.
+  // The listener catches errors of the app itself (500); node:http expects a function without a Promise.
   const listener = getRequestListener(app.fetch);
   const server = createServer((request, response) => {
     void listener(request, response);

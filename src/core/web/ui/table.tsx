@@ -1,11 +1,11 @@
 import type { ComponentProps, Ref } from 'react';
 import { cn } from './cn.ts';
 
-// Tabel (spec accountbeheer). De omhulling scrolt zelf horizontaal, zodat de pagina op 375 px niet breder wordt.
-// relative: anders hangt een absoluut element (sr-only kolomkop) aan de pagina en steekt het buiten beeld.
-// Met het toetsenbord te scrollen (WCAG 2.1.1, axe scrollable-region-focusable): de omhulling is focusbaar en heeft een naam.
-// regionRef: wie de focus naar de tabel wil zetten, zet hem op deze omhulling; alleen die draagt naam en focusring
-// (spec accountbeheer-uitbreiding, focus na intrekken).
+// Table (spec accountbeheer). The wrapper scrolls horizontally itself, so the page does not get wider at 375 px.
+// relative: otherwise an absolute element (sr-only column header) attaches to the page and sticks out of view.
+// Scrollable with the keyboard (WCAG 2.1.1, axe scrollable-region-focusable): the wrapper is focusable and has a name.
+// regionRef: whoever wants to move the focus to the table puts it on this wrapper; only it carries the name and focus
+// ring (spec accountbeheer-uitbreiding, focus after revoking).
 export function Table({
   className,
   label,

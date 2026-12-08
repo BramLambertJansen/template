@@ -32,8 +32,8 @@ async function flushMicrotasks() {
   });
 }
 
-// De verzendknop is tijdens "Bezig…" disabled, maar een submit van het formulier zelf (Enter in een veld, of een
-// script) komt daar langs; ook dan mag onSubmit niet nog eens lopen.
+// The submit button is disabled during "Bezig…", but a submit of the form itself (Enter in a field, or a script) gets
+// past it; even then onSubmit must not run again.
 test('stappenformulier/AC-6 opnieuw versturen van het formulier tijdens Bezig… roept onSubmit niet nog eens aan', async () => {
   let finish: (value: unknown) => void = () => undefined;
   const onSubmit = vi.fn(

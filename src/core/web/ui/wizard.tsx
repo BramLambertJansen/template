@@ -7,8 +7,8 @@ import { cn } from './cn.ts';
 import { Form } from './form.tsx';
 import type { FormErrorSummaryOptions } from './form-error-summary.tsx';
 
-// Stappenformulier (spec stappenformulier): per stap één Form met een eigen schema dat de aanroeper bezit. Alle stappen
-// blijven gemount (inactieve met `hidden`), zodat waarden en focus bij Vorige en Volgende behouden blijven.
+// Multi-step form (spec stappenformulier): per step one Form with its own schema that the caller owns. All steps
+// stay mounted (inactive ones with `hidden`), so values and focus are kept on "Vorige" and "Volgende".
 
 export interface WizardStepConfig<Input extends FieldValues, Output> {
   readonly id: string;
@@ -16,18 +16,18 @@ export interface WizardStepConfig<Input extends FieldValues, Output> {
   readonly form: UseFormReturn<Input, unknown, Output>;
   readonly content: ReactNode;
   readonly errorSummary?: FormErrorSummaryOptions<Input> | undefined;
-  // Foutcode van de server → veld van deze stap, zoals bij Form; alleen zinvol op de laatste stap.
+  // Error code from the server → field of this step, as with Form; only meaningful on the last step.
   readonly fieldForCode?: Readonly<Partial<Record<string, FieldPath<Input>>>> | undefined;
 }
 
 export interface WizardStepControls {
   readonly submitLabel: string;
   readonly onSubmit: () => Promise<unknown>;
-  // Ontbreekt op stap 1.
+  // Absent on step 1.
   readonly onPrevious?: (() => void) | undefined;
 }
 
-// Een stap zonder generics, zodat stappen met verschillende schema's in één lijst passen; maak hem met `wizardStep`.
+// A step without generics, so steps with different schemas fit in one list; create it with `wizardStep`.
 export interface WizardStep {
   readonly id: string;
   readonly title: string;
@@ -35,17 +35,17 @@ export interface WizardStep {
 }
 
 export interface WizardProps {
-  // Toegankelijke naam van de voortgangslijst.
+  // Accessible name of the progress list.
   readonly label: string;
   readonly steps: readonly WizardStep[];
-  // Alleen na geldige invoer op de laatste stap; de aanroeper leest de waarden uit zijn eigen formulieren.
+  // Only after valid input on the last step; the caller reads the values from its own forms.
   readonly onSubmit: () => Promise<unknown>;
   readonly submitLabel?: string;
-  // 4 kan niet: FormErrorSummary rendert altijd een h3.
+  // 4 is not possible: FormErrorSummary always renders an h3.
   readonly headingLevel?: 2 | 3;
 }
 
-// Legt de generics per stap vast; het formulier blijft van de aanroeper.
+// Fixes the generics per step; the form stays the caller's.
 export function wizardStep<Input extends FieldValues, Output>(config: WizardStepConfig<Input, Output>): WizardStep {
   const { form, content, errorSummary, fieldForCode } = config;
   return {
@@ -64,7 +64,7 @@ export function wizardStep<Input extends FieldValues, Output>(config: WizardStep
               variant="outline"
               disabled={form.formState.isSubmitting}
               onPointerDown={(event) => {
-                // Zoals de verzendknop: blurvalidatie mag de knop niet tussen indrukken en loslaten verschuiven.
+                // Like the submit button: blur validation must not move the button between press and release.
                 if (event.button === 0) event.preventDefault();
               }}
               onClick={onPrevious}
@@ -83,7 +83,7 @@ export function wizardStep<Input extends FieldValues, Output>(config: WizardStep
 function useActiveStep(count: number) {
   const [active, setActive] = useState(0);
   const last = count - 1;
-  // De aanroeper kortte de lijst in tot onder de actieve stap: de laatste bestaande stap wordt actief, zonder focus.
+  // The caller shortened the list to below the active step: the last existing step becomes active, without focus.
   if (active > last) setActive(last);
   const current = Math.min(active, last);
   const focusRequested = useRef(false);
@@ -99,8 +99,8 @@ function useHeadingFocus(current: number, focusRequested: { current: boolean }) 
   useEffect(() => {
     if (!focusRequested.current) return;
     focusRequested.current = false;
-    // Na een timer: een nog geplande focus van de foutsamenvatting van deze stap (eerdere verzendpoging) loopt eerder
-    // en wint dan niet van de stapkop (AC-18).
+    // After a timer: a still scheduled focus of this step's error summary (earlier submit attempt) runs earlier
+    // and then does not win over the step heading (AC-18).
     const timer = setTimeout(() => {
       headings.current.get(current)?.focus();
     }, 0);
@@ -111,8 +111,8 @@ function useHeadingFocus(current: number, focusRequested: { current: boolean }) 
   return headings;
 }
 
-// AC-6: een tweede submit van het formulier tijdens "Bezig…" (Enter of een script, langs de uitgeschakelde knop) deelt de
-// lopende belofte in plaats van onSubmit opnieuw aan te roepen; zo zet die tweede ronde `isSubmitting` ook niet te vroeg uit.
+// AC-6: a second submit of the form during "Bezig…" (Enter or a script, bypassing the disabled button) shares the
+// pending promise instead of calling onSubmit again; so the second round also does not turn `isSubmitting` off early.
 function useSubmitOnce(onSubmit: () => Promise<unknown>) {
   const pending = useRef<Promise<unknown> | null>(null);
   return () => {

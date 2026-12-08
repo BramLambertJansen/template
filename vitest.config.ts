@@ -3,49 +3,49 @@ import { defineConfig } from 'vitest/config';
 import { catalogusIndex } from './scripts/kit/catalogus-index.ts';
 import { krapEnBelast, vitestWorkers, weinigGeheugen } from './scripts/kit/geheugen.mjs';
 
-// unit en web draaien in de sandbox; int alleen via `pnpm test:db` in de runner (framework §4, Tests; ADR 0044).
-// In de runner is de repo read-only: de cache gaat dan naar RUNNER_CACHE_DIR.
+// unit and web run in the sandbox; int only via `pnpm test:db` in the runner (framework §4, Tests; ADR 0044).
+// In the runner the repo is read-only: the cache then goes to RUNNER_CACHE_DIR.
 const runnerCache = process.env['RUNNER_CACHE_DIR'];
-// Repo-variabelen van een git-hook weg vóór elke test (test/setup/git-env.ts).
+// Repo variables of a git hook removed before every test (test/setup/git-env.ts).
 const gitEnv = './test/setup/git-env.ts';
-// Eén tijdelijke hoofdmap per testrun, na afloop weg (test/setup/tmp-root.ts, leerpunt #396).
+// One temporary root directory per test run, removed afterwards (test/setup/tmp-root.ts, lesson #396).
 const tmpRoot = './test/setup/tmp-root.ts';
-// De proef van de kooi, één keer per run voor unit en web; int draait in de runner en doet niet mee (ADR 0088).
+// The trial of the cage, once per run for unit and web; int runs in the runner and does not take part (ADR 0088).
 const vermogen = './test/setup/vermogen.ts';
-// Telt overgeslagen tests in unit en web: lokaal één waarschuwing, in CI rood (ADR 0088).
+// Counts skipped tests in unit and web: locally one warning, in CI red (ADR 0088).
 const skipReporter = './test/setup/skip-reporter.ts';
 
 export default defineConfig({
   plugins: [catalogusIndex(import.meta.dirname)],
   ...(runnerCache === undefined ? {} : { cacheDir: runnerCache }),
   test: {
-    // Begrens de gezamenlijke unit-/DOM-belasting, ook op hosts met veel CPU's; bij weinig geheugen of hoge CPU-last hooguit
-    // twee (#866), bij beide samen één (#1000).
+    // Bound the combined unit/DOM load, also on hosts with many CPUs; with little memory or high CPU load at most
+    // two (#866), with both together one (#1000).
     maxWorkers: vitestWorkers({
       beperkt: weinigGeheugen(),
       cpus: availableParallelism(),
       krapEnBelast: krapEnBelast(),
     }),
-    // Eén keer per run, voor alle projecten samen: test/setup/tmp-root.ts.
+    // Once per run, for all projects together: test/setup/tmp-root.ts.
     globalSetup: [tmpRoot],
     reporters: ['default', skipReporter],
     projects: [
       {
         test: {
           name: 'unit',
-          // De rails-tests starten ESLint en de bundeltest bouwt met Vite; samen halen ze 5 s niet altijd.
+          // The rails tests start ESLint and the bundle test builds with Vite; together they do not always make 5 s.
           testTimeout: 15_000,
           include: ['{src,test}/**/*.test.ts'],
           exclude: ['**/*.int.test.ts', 'test/rails/fixtures/**'],
           environment: 'node',
-          // Unitbestanden hebben eigen fixtures; de gedeelde database hoort bij het seriële int-project.
+          // Unit files have their own fixtures; the shared database belongs to the serial int project.
           fileParallelism: true,
           setupFiles: [gitEnv],
           globalSetup: [vermogen],
         },
       },
       {
-        // Componenten en routes in een DOM (jsdom); draait net als unit in de sandbox.
+        // Components and routes in a DOM (jsdom); runs in the sandbox just like unit.
         test: {
           name: 'web',
           include: ['src/**/*.test.tsx'],
@@ -59,7 +59,7 @@ export default defineConfig({
           include: ['{src,test}/**/*.int.test.ts'],
           exclude: ['test/rails/fixtures/**'],
           environment: 'node',
-          // Eén database voor alle bestanden: parallel zien racetests de commits van andere bestanden (roles.int.test.ts).
+          // One database for all files: in parallel, race tests see the commits of other files (roles.int.test.ts).
           fileParallelism: false,
           setupFiles: [gitEnv],
         },

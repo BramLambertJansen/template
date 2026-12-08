@@ -8,7 +8,8 @@ export interface SelectOption {
   readonly label: string;
 }
 
-// Native <select>: toetsenbord, schermlezer en mobiel werken zoals de gebruiker gewend is; dezelfde rand en focusring als Input.
+// Native <select>: keyboard, screen reader and mobile work as the user expects; the same border and focus ring as
+// Input.
 export function Select({
   options,
   className,
