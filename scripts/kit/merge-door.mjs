@@ -1,14 +1,8 @@
 // Who merges (spec agent-samenvoegen AC-1, AC-2, AC-12 and AC-13, ADR 0093 point 4): the path check per path (owner path,
 // framework R-REPO-03) and the check on the status line of a spec (decision B1). Shared by `pnpm pr:merge` and
-// `feiten.mjs pad`; so only built-in modules and the path table, so `feiten.mjs pad` also works without a toolchain.
+// `feiten.mjs pad`; so only built-in modules, the path table and `./veld.mjs`, so `feiten.mjs pad` also works without a toolchain.
 import { globMatch, nederlandseGates, onderhoudVan, padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
+import { veld } from './veld.mjs';
 
 // The zones of `check-core`: in an app always an owner path (ADR 0093 point 4).
 const CORE_ZONES = ['src/core/', 'docs/template/'];

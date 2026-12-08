@@ -5,6 +5,9 @@
 // English GitHub text (spec english-conversion-expand, deel H, AC-21/AC-22) is read through the shared word table and
 // mapped to its Dutch form before any comparison (D2): returned values and messages stay Dutch.
 import { alternation, canonical, conceptOf, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
+import { veld } from './veld.mjs';
+
+export { veld } from './veld.mjs';
 
 /** @typedef {{ label: string, verplicht: boolean, opties: string[] }} Veld */
 /** @typedef {{ nummer: number, trede: string, pad: string | null, reden: string | null, meting: string | null, baseline: string | null, geenBaseline: string | null }} Regel */
@@ -632,12 +635,6 @@ export function graphqlData(antwoord, pad) {
  */
 export function metExit(uitslag, status) {
   return status !== 0 && uitslag.status === 'groen' ? { ...uitslag, status: 'laadfout', laadFout: true } : uitslag;
-}
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-export function veld(waarde, sleutel) {
-  if (typeof waarde !== 'object' || waarde === null) return undefined;
-  return Object.entries(waarde).find(([k]) => k === sleutel)?.[1];
 }
 
 /** @param {unknown} waarde @returns {unknown[]} */

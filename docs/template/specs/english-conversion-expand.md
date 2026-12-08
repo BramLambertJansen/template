@@ -390,7 +390,8 @@ name. They replace the hand-written stand-ins of the tester. The tests never cal
     the same Dutch and English`; `bilingual table: <concept> pair "<dutch>" / "<english>" has no rename map entry of kind
     <kind> in state both`; `bilingual table: rename map entry <kind> <old> in state both is in no concept`.
   - deel C: `bilingual table: <concept> has unknown form "<form>"`; `bilingual table: <concept> has form "status" but
-    unknown document "<document>"`; `bilingual table: <concept> has document "<document>" but form is not "status"`;
+    no document`; `bilingual table: <concept> has form "status" but unknown document "<document>"`;
+    `bilingual table: <concept> has document "<document>" but form is not "status"`;
     deel E:
     `bilingual table: <concept> variant "<variant>" has no pair with English "<english>"`.
   - deel D and E (D23): `<file>: key "sjabloon" and "template" both present`; `<file>: heading "<dutch>" and

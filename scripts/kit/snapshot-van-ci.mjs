@@ -12,6 +12,7 @@ import path from 'node:path';
 import { gitText, repositoryName } from '../../rails/hooks/lib/authority-context.mjs';
 import { logLines, parsePullRequest, ZONDER_BIN } from './github-evidence.mjs';
 import { maakApi } from './pr-log.mjs';
+import { veld } from './veld.mjs';
 
 /** The only paths this script writes, in the order of check-snapshot.sh. */
 export const GEGENEREERD = /** @type {const} */ (['db/schema.snapshot.sql', 'src/api/db/schema.ts']);
@@ -24,13 +25,6 @@ const LOG_ZIEN = 'lees de oorzaak in de joblog (hoofdsessie: pnpm pr:log <nr>)';
 
 /** @typedef {import('./pr-log.mjs').Api} Api */
 /** @typedef {Record<string, string>} Bestanden */
-
-/** @param {unknown} waarde @param {string} sleutel @returns {unknown} */
-function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
-}
 
 /** The PR number, or an error with the usage line. @param {readonly string[]} args */
 export function argumenten(args) {

@@ -459,7 +459,7 @@ select is(
        and pg_catalog.has_table_privilege(a.rol, c.oid, a.recht)
    ) and a.object <> 'schema better_auth'),
   0,
-  'de allowlist beschrijft precies wat app_definer nu mag lezen (geen verouderde regels)'
+  'the allowlist describes exactly what app_definer may access now (no outdated rows)'
 );
 
 create function app.invariant_probe_fn() returns integer language sql return 1;

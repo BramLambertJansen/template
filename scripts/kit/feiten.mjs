@@ -11,6 +11,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { toolchainProbleemIn } from './toolchain.mjs';
+import { woordtabel } from './woordtabel.mjs';
 
 // The safeguards first (lesson #462): a fresh cloud session that fails on the toolchain also hears that hooks or sandbox
 // are missing. Only in Claude Code (AC-1); outside it bewaking.mjs is not even loaded.
@@ -22,31 +23,6 @@ if (process.env['CLAUDECODE'] === '1')
   } catch (fout) {
     console.error(`⚠ bewaking niet te controleren: ${fout instanceof Error ? fout.message : String(fout)}`);
   }
-
-/** Node's message when the word table itself is missing, not an import of it. */
-const TABLE_MISSING = /Cannot find module '[^']*bilingual\.mjs'/;
-
-/**
- * The word table (rails/hooks/lib/bilingual.mjs), loaded dynamically like padtabel.mjs below: a copy of only
- * scripts/kit/ without rails/ (the toolchain tests) must still reach the toolchain message. When the module is missing,
- * null, and only the Dutch words apply; every other error throws.
- * @returns {Promise<typeof import('../../rails/hooks/lib/bilingual.mjs') | null>}
- */
-async function woordtabel() {
-  try {
-    return await import('../../rails/hooks/lib/bilingual.mjs');
-  } catch (fout) {
-    // Only when the table itself is missing; a missing import of the table throws (review deel G PR 2).
-    if (
-      fout instanceof Error &&
-      'code' in fout &&
-      fout.code === 'ERR_MODULE_NOT_FOUND' &&
-      TABLE_MISSING.test(fout.message)
-    )
-      return null;
-    throw fout;
-  }
-}
 
 /**
  * The arguments in their Dutch form (D2, english-conversion-expand/AC-19 and AC-35): `--all` reads as `--alle`, an
