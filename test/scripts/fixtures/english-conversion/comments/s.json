@@ -615,6 +615,16 @@
       "class": "commented-code"
     },
     {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": " AC-15: beheerrollenMet, ac4Gevallen and ac5Gevallen",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/security/suite-contract.int.test.ts",
+      "text": " tabelEigenaarVerslag(spelers, resources) -> { problemen, meldingen } (spec design 4).",
+      "class": "commented-code"
+    },
+    {
       "file": "test/security/updaterecht.test.ts",
       "text": "     | { uitkomst: 'recht' } | { uitkomst: 'geen-recht' } | { uitkomst: 'onbekend'; probleem: string }",
       "class": "commented-code"
