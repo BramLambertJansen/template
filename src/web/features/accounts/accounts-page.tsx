@@ -54,7 +54,7 @@ function AccountsTable({
   onMessage: (message: Message) => void;
   regionRef: RefObject<HTMLDivElement | null>;
 }) {
-  // Zolang de eigen id onbekend is, bieden we geen menu aan: de eigen rij mag nooit even "Blokkeren" tonen.
+  // As long as the own id is unknown, we offer no menu: the own row must never show "Blokkeren" even for a moment.
   const myId = useMe().data?.id;
   return (
     <>
@@ -81,13 +81,14 @@ function AccountsTable({
   );
 }
 
-// Focus na intrekken (spec accountbeheer-uitbreiding, focusvolgorde). De refetch loopt nog als de dialoog dichtgaat; we wachten
-// tot de lijst na het intrekken bijgewerkt is (data of fout, geen placeholder van een vorige filtersleutel). Staat de rij er dan
-// nog (refetch faalde of de rij blijft), dan verplaatsen we niets; is hij weg, dan naar de focusbare region "Accounts"
-// (src/core/web/ui/table.tsx), en is de lijst leeg (AsyncView toont de lege staat zonder tabel) naar de knop "Account
-// uitnodigen". De focus gaat pas in het volgende frame (focusAfterDialog), als de dialoog uit de DOM is en de pagina niet meer
-// inert. Wordt de lijst daarna alsnog leeg terwijl de region de focus had (bijv. een zoekterm die na het intrekken in de URL
-// komt), dan verdwijnt de region onder de focus en zetten we hem op de knop.
+// Focus after revoking (spec accountbeheer-uitbreiding, focus order). The refetch is still running when the dialog
+// closes; we wait until the list is updated after the revoke (data or error, no placeholder of a previous filter key).
+// If the row is then still there (refetch failed or the row stays), we move nothing; if it is gone, then to the
+// focusable region "Accounts" (src/core/web/ui/table.tsx), and if the list is empty (AsyncView shows the empty state
+// without a table) to the button "Account uitnodigen". The focus moves only in the next frame (focusAfterDialog), once
+// the dialog is out of the DOM and the page no longer inert. If the list then becomes empty while the region had the
+// focus (e.g. a search term that ends up in the URL after the revoke), the region disappears under the focus and we put
+// it on the button.
 function useFocusAfterRevoke(accounts: ReturnType<typeof useAccounts>) {
   const region = useRef<HTMLDivElement>(null);
   const invite = useRef<HTMLButtonElement>(null);
@@ -122,8 +123,9 @@ function useFocusAfterRevoke(accounts: ReturnType<typeof useAccounts>) {
   };
 }
 
-// Focus na verwijderen (spec privacy, deel C): op de statusregel met de melding. Pas in een effect na de commit die de dialoog
-// weghaalt en de melding toont (de bevestiging komt uit een promise), en dan in het volgende frame (focusAfterDialog).
+// Focus after deleting (spec privacy, part C): on the status line with the message. Only in an effect after the commit
+// that removes the dialog and shows the message (the confirmation comes from a promise), and then in the next frame
+// (focusAfterDialog).
 function useFocusAfterDelete() {
   const status = useRef<HTMLParagraphElement>(null);
   const [deletions, setDeletions] = useState(0);
@@ -138,10 +140,11 @@ function useFocusAfterDelete() {
   };
 }
 
-// Accountlijst (spec accountbeheer): laden, leeg en fout via AsyncView; "Meer laden" met de cursor; uitnodigen in een dialoog.
+// Account list (spec accountbeheer): loading, empty and error through AsyncView; "Meer laden" with the cursor; inviting
+// in a dialog.
 export function AccountsPage() {
   const list = useListSearch();
-  // De router laat ongeldige sleutels uit de URL staan (hij voegt de search van de ouder samen): opnieuw schonen vóór gebruik.
+  // The router leaves invalid keys from the URL in place (it merges the search of the parent): clean again before use.
   const route = accountsSearch.web.parse(useSearch({ from: '/_app/admin/accounts' }));
   const accounts = useAccounts(route);
   const filtered = route.q !== undefined || route.rol !== undefined || route.status !== undefined;

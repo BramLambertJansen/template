@@ -1,15 +1,15 @@
-/* De semantische laag van deze app (framework §7, ADR 0040): overschrijf hier de standaard uit
-   src/core/web/styles/semantic.css, bijvoorbeeld --primary of --radius. Componenttokens (components.css) overschrijf je op
-   `:root, [data-app-theme]`, zodat ze ook binnen een ThemeScope meerekenen. De contrasttest leest ook dit bestand. */
+/* The semantic layer of this app (framework §7, ADR 0040): override the defaults from
+   src/core/web/styles/semantic.css here, for example --primary or --radius. Override component tokens (components.css) on
+   `:root, [data-app-theme]`, so they also count inside a ThemeScope. The contrast test reads this file too. */
 :root {
 }
 
-/* App-thema's (spec app-thema, deel C): elk thema is een blok [data-app-theme='<naam>'] plus optioneel een donker blok, en
-   staat in het register src/web/styles/themes.ts (test/ui/themas.test.ts). Het hele document krijgt een thema met
-   setAppTheme, een deel van de app met <ThemeScope theme="…">. De template levert twee voorbeelden; een app haalt ze weg
-   of vervangt ze. test/ui/contrast-themas.test.ts rekent elk thema door, licht en donker. */
+/* App themes (spec app-thema, part C): each theme is a [data-app-theme='<naam>'] block plus an optional dark block, and
+   is listed in the registry src/web/styles/themes.ts (test/ui/themas.test.ts). The whole document gets a theme with
+   setAppTheme, a part of the app with <ThemeScope theme="…">. The template ships two samples; an app removes them
+   or replaces them. test/ui/contrast-themas.test.ts checks the contrast of every theme, light and dark. */
 
-/* Strak: hoekig, geen schaduw, een monochrome primaire kleur. */
+/* Strak: angular, no shadow, a monochrome primary colour. */
 [data-app-theme='strak'] {
   --radius: 0rem;
   --primary: var(--p-zinc-900);
@@ -25,7 +25,7 @@
   --primary-foreground: var(--p-zinc-950);
 }
 
-/* Zacht: ronder, een zachtere schaduw en een getinte achtergrond (invoervelden rekenen mee via --control-bg). */
+/* Zacht: rounder, a softer shadow and a tinted background (input fields follow along via --control-bg). */
 [data-app-theme='zacht'] {
   --radius: 0.875rem;
   --background: var(--p-zinc-50);

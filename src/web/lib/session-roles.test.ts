@@ -4,9 +4,9 @@ import { ForbiddenError } from '#core/web/lib/guard.ts';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { actorFromMe, guard, homeFor } from './session.ts';
 
-// Spec rollenregister (ST-16, AC-6): actorFromMe, homeFor en de guard lezen het register en de tabel van de app. Hier met het
-// testregister van de spec (planner, eigenaar, toezicht) en de testtabel: eigenaar heeft accounts:read en accounts:manage,
-// toezicht en planner me:read. De bestaande session.test.ts dekt het standaardregister (user, admin).
+// Spec rollenregister (ST-16, AC-6): actorFromMe, homeFor and the guard read the registry and the table of the app. Here
+// with the test registry of the spec (planner, eigenaar, toezicht) and the test table: eigenaar has accounts:read and
+// accounts:manage, toezicht and planner me:read. The existing session.test.ts covers the default registry (user, admin).
 vi.mock('#shared/roles.ts', async () => {
   const { defineRoles } = await import('#core/shared/roles.ts');
   return { roles: defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } }) };

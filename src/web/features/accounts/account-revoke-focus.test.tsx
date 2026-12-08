@@ -9,15 +9,16 @@ import { ErrorTextsProvider } from '#web/ui/index.ts';
 import { accountKeys } from './queries.ts';
 import { AccountsPage } from './accounts-page.tsx';
 
-// Focus na het intrekken van een uitnodiging (spec accountbeheer-uitbreiding, accounts/AC-15, focusvolgorde): AccountsPage met
-// de echte host, queries en api-client; alleen fetch en de router-hooks zijn nagebootst.
+// Focus after revoking an invitation (spec accountbeheer-uitbreiding, accounts/AC-15, focus order): AccountsPage with
+// the real host, queries and api client; only fetch and the router hooks are mocked.
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-router')>()),
   useSearch: () => ({}),
   useNavigate: () => vi.fn(),
 }));
 
-// Een serverfout (500) wordt tot twee keer herhaald met backoff (shouldRetry): de refetch faalt pas na ongeveer drie seconden.
+// A server error (500) is retried up to twice with backoff (shouldRetry): the refetch fails only after about three
+// seconds.
 const REFETCH_FAILS = { timeout: 8000 };
 
 type Account = z.output<typeof accountItem>;
@@ -55,7 +56,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// Eerste GET /accounts geeft `before`, elke volgende (de refetch na het intrekken) `after`, of een 500 als `after` null is.
+// The first GET /accounts gives `before`, each later one (the refetch after revoking) `after`, or a 500 if `after` is
+// null.
 function stubApi(before: readonly Account[], after: readonly Account[] | null): void {
   let lists = 0;
   vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
@@ -124,7 +126,7 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     await waitFor(() => {
       expect(screen.queryByRole('alertdialog')).toBeNull();
     });
-    // AsyncView toont de fout in plaats van de tabel; de rij zit nog in de gecachete data, dus de focus blijft staan.
+    // AsyncView shows the error instead of the table; the row is still in the cached data, so the focus stays.
     expect(screen.queryAllByRole('alert').length).toBeGreaterThan(0);
     expect(screen.queryByRole('region', { name: 'Accounts' })).toBeNull();
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Account uitnodigen' }));
@@ -135,7 +137,8 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     const client = await revokeAnna();
     const key = accountKeys.list(accountsSearch.web.parse({}));
 
-    // De dialoog sluit na het gelukte intrekken; onSettled heeft de lijst dan al gemarkeerd. Daarna wachten tot de refetch klaar is.
+    // The dialog closes after the successful revoke; onSettled has already marked the list by then. Then wait until the
+    // refetch is done.
     await waitFor(() => {
       expect(screen.queryByRole('alertdialog')).toBeNull();
     });

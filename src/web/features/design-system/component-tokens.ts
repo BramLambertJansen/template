@@ -1,6 +1,7 @@
-// Spec app-thema (AC-7): elk componenttoken uit src/core/web/styles/components.css met component en standaard; de
-// sectie Componenttokens toont er de berekende waarde bij. test/ui/componenttokens-catalogus.test.ts eist dat deze lijst precies de
-// declaraties van components.css volgt (behalve --layer-*, die staan bij Lagen in de sectie Tokens).
+// Spec app-thema (AC-7): every component token from src/core/web/styles/components.css with component and default; the
+// section Componenttokens shows the computed value with it. test/ui/componenttokens-catalogus.test.ts requires that
+// this list follows exactly the declarations of components.css (except --layer-*, which are under Lagen in the section
+// Tokens).
 export const COMPONENT_TOKENS = [
   { token: '--control-h', component: 'control', standaard: 'max(var(--density-control), 2.75rem)' },
   { token: '--focus-ring-width', component: 'focus-ring', standaard: 'max(var(--density-focus-ring), 2px)' },

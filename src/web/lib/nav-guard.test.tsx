@@ -10,9 +10,10 @@ import { navItems } from './nav.ts';
 import { createAppRouter } from './router.ts';
 import { actorFromMe } from './session.ts';
 
-// Review 2026-12-01 (nav-permission-not-tied-to-guard): het menu-item en de guard van de route staan los van elkaar. Per rol
-// uit het register: een item is zichtbaar precies als de guards van alle routes op het pad (ook de layout) de rol doorlaten.
-// Toetst de structuur over navItems en de routeboom, niet de inhoud; een app met eigen items en rollen blijft gedekt.
+// Review 2026-12-01 (nav-permission-not-tied-to-guard): the menu item and the guard of the route are independent of
+// each other. Per role from the registry: an item is visible exactly when the guards of all routes on the path (also
+// the layout) let the role through. Tests the structure over navItems and the route tree, not the content; an app with
+// its own items and roles stays covered.
 
 afterEach(() => {
   vi.unstubAllGlobals();

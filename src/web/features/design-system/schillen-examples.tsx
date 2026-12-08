@@ -5,13 +5,13 @@ import { RadioGroup, Section } from '#web/ui/index.ts';
 
 const STANDAARD: SchilKeuze = { schil: 'sidebar', items: 3 };
 
-// Spec schillen: een schil binnen een schil kan niet (twee main, twee skip-links), dus wisselt de hele pagina van schil.
-// De keuze staat in de URL (?schil=topbalk&items=9); AppLayout rendert dan SidebarShell of TopbarShell met
-// voorbeeldnavigatie. Zonder schil in de URL staat de gewone navigatie er.
+// Spec schillen: a shell inside a shell is not possible (two main, two skip links), so the whole page switches shell.
+// The choice is in the URL (?schil=topbalk&items=9); AppLayout then renders SidebarShell or TopbarShell with
+// example navigation. Without a shell in the URL the ordinary navigation is there.
 export function SchillenSection() {
   const navigate = useNavigate();
   const search: unknown = useSearch({ strict: false });
-  // Zonder schil in de URL is geen keuze gemaakt: de gewone navigatie, geen schil aangevinkt.
+  // Without a shell in the URL no choice is made: the ordinary navigation, no shell ticked.
   const actief = schilKeuze(SCHIL_PATH, search, true);
   const keuze = actief ?? STANDAARD;
   const kies = (wijziging: Partial<SchilKeuze>) => {

@@ -1,8 +1,8 @@
 import { AsyncView, Button, Section } from '#web/ui/index.ts';
 import { useNextPageExampleQuery } from './queries.ts';
 
-// Spec web-kit-correctheid: "Meer laden" faalt de eerste keer; de geladen rijen blijven staan en "Opnieuw proberen" haalt
-// alleen de volgende pagina op.
+// Spec web-kit-correctheid: "Meer laden" fails the first time; the loaded rows stay and "Opnieuw proberen" fetches
+// only the next page.
 export function NextPageExample() {
   const query = useNextPageExampleQuery();
   return (

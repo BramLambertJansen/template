@@ -282,7 +282,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 - [x] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
       `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
-- [ ] Part B: `src/web` (pilot).
+- [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
 - [ ] Part C: `src/core/web`, `src/core/shared`.
 - [ ] Part D: `src/shared`, `src/api`.
 - [ ] Part E: `src/core/api/auth`, `src/core/api/db`.

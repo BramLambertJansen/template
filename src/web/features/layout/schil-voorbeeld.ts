@@ -3,21 +3,21 @@ import type { Permission } from '#shared/permissions.ts';
 import { copy } from '#web/copy/ui.ts';
 import type { NavItem } from '#web/ui/index.ts';
 
-// Voorbeelddata voor de schilwissel op /design-system (spec schillen, R-WEB-08): de keuze staat in de URL
-// (?schil=topbalk&items=9), AppLayout rendert dan de gekozen schil met deze voorbeeldnavigatie. Alleen data; de schillen
-// zelf staan letterlijk in app-layout.tsx. Hier en niet in features/design-system, zodat de catalogus lazy blijft; de
-// vak-ids staan er daarom letterlijk en schil-voorbeeld.test.ts vergelijkt ze met vakken.ts (AC-19).
+// Sample data for the shell switch on /design-system (spec schillen, R-WEB-08): the choice is in the URL
+// (?schil=topbalk&items=9), AppLayout then renders the chosen shell with this example navigation. Data only; the shells
+// themselves are verbatim in app-layout.tsx. Here and not in features/design-system, so the catalogue stays lazy; the
+// vak ids are therefore verbatim here and schil-voorbeeld.test.ts compares them with vakken.ts (AC-19).
 
 export const SCHIL_PATH = '/design-system';
 
-// Spec release-versie: op /design-system geen buildInfo en dus geen voet; de pagina doet geen aanroep buiten /api/me
+// Spec release-versie: on /design-system no buildInfo and so no footer; the page makes no call outside /api/me
 // (design-system/AC-10, R-WEB-08).
 export function toontBuildInfo(pathname: string): boolean {
   return pathname !== SCHIL_PATH && pathname !== `${SCHIL_PATH}/`;
 }
 
-// Zoekparameters naast q en vak in src/web/routes/_app/design-system.tsx; een onbekende waarde valt weg (.catch). items
-// staat als getal in de URL (de router leest "9" als getal).
+// Search parameters besides q and vak in src/web/routes/_app/design-system.tsx; an unknown value drops out (.catch).
+// items is a number in the URL (the router reads "9" as a number).
 export const schilSearch = {
   schil: z.enum(['sidebar', 'topbalk']).optional().catch(undefined),
   items: z.coerce
@@ -34,7 +34,8 @@ export interface SchilKeuze {
   readonly items: 3 | 9;
 }
 
-// De keuze op /design-system, alleen voor wie de catalogus mag zien; elders of zonder schil: null (gewone navigatie).
+// The choice on /design-system, only for whoever may see the catalogue; elsewhere or without a shell: null (ordinary
+// navigation).
 export function schilKeuze(pathname: string, search: unknown, magCatalogus: boolean): SchilKeuze | null {
   if (pathname !== SCHIL_PATH || !magCatalogus) return null;
   const parsed = schilSearchSchema.safeParse(search);
@@ -42,9 +43,9 @@ export function schilKeuze(pathname: string, search: unknown, magCatalogus: bool
   return { schil: parsed.data.schil, items: parsed.data.items ?? 3 };
 }
 
-// Negen items op acht tabbladen: Tabellen en Kaarten wijzen allebei naar Gegevens tonen en verschillen in q, zodat elk
-// item een eigen href heeft en precies één item actief is (NavLink met zoekparameters, AC-18). De eerste drie vormen de
-// keuze "3 items".
+// Nine items on eight tabs: Tabellen and Kaarten both point to Gegevens tonen and differ in q, so every
+// item has its own href and exactly one item is active (NavLink with search parameters, AC-18). The first three form
+// the choice "3 items".
 export const VOORBEELD_ITEMS = [
   { vak: 'schillen', label: copy.schillen.voorbeeld.schillen },
   { vak: 'basis', label: copy.schillen.voorbeeld.basis },
@@ -57,7 +58,7 @@ export const VOORBEELD_ITEMS = [
   { vak: 'patronen', label: copy.schillen.voorbeeld.patronen },
 ] as const satisfies readonly { readonly vak: string; readonly q?: string; readonly label: string }[];
 
-// De href houdt de keuze vast: /design-system?schil=topbalk&items=9&vak=formulieren.
+// The href keeps the choice: /design-system?schil=topbalk&items=9&vak=formulieren.
 export function voorbeeldHref(keuze: SchilKeuze, item: { readonly vak: string; readonly q?: string }): string {
   const params = new URLSearchParams({ schil: keuze.schil, items: String(keuze.items), vak: item.vak });
   if (item.q !== undefined) params.set('q', item.q);

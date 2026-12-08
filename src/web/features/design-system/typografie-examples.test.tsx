@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 const SECTION = 'Text, Heading, Stack en Inline';
 
-// Spec designsystem-toolbox: de sectie staat in het tabblad Navigatie en layout.
+// Spec designsystem-toolbox: the section is in the Navigatie en layout tab.
 function setup() {
   const route = createRootRoute({ component: DesignSystemPage });
   const router = createRouter({ routeTree: route, history: createMemoryHistory({ initialEntries: ['/?vak=layout'] }) });
@@ -56,7 +56,7 @@ test('typografie-en-layout/AC-10: de sectie toont elke Text-variant met de lette
   }
 });
 
-// typografie-en-layout/AC-10: de numerieke variant van Heading wordt niet door de catalogus afgedwongen, wel hier.
+// typografie-en-layout/AC-10: the numeric variant of Heading is not enforced by the catalogue, but is here.
 test('typografie-en-layout/AC-10: Heading toont niveau 2, 3 en 4 binnen de sectie', async () => {
   setup();
   const view = await section();
@@ -86,7 +86,7 @@ test('typografie-en-layout/AC-10: Stack per gap, als ul, ol en section; Inline p
 test('typografie-en-layout/AC-10: de componentindex vindt Text, Heading, Stack en Inline met hun tabblad', async () => {
   setup();
   const search = await screen.findByLabelText('Component zoeken');
-  // Op celtekst binnen de index zoeken: een rij op toegankelijke naam berekenen over alle rijen duurt in CI te lang.
+  // Search on cell text within the index: computing a row by accessible name over all rows takes too long in CI.
   const index = search.closest('section');
   expect(index?.getAttribute('aria-labelledby')).toBeTruthy();
   for (const name of ['Text', 'Heading', 'Stack', 'Inline']) {

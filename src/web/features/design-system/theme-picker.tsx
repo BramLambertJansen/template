@@ -3,8 +3,8 @@ import { uiTexts } from '#core/web/copy/ui.ts';
 import { themeOptions, type ThemeRegister } from '#core/web/lib/theme.ts';
 import { Field, Select } from '#web/ui/index.ts';
 
-// Spec app-thema (AC-16, AC-17): kiest het thema waarin de voorbeelden op /design-system staan. Alleen deze pagina en niet
-// bewaard; <html> verandert niet. Zonder thema's in het register is er geen kiezer.
+// Spec app-thema (AC-16, AC-17): chooses the theme in which the examples on /design-system are. This page only and not
+// stored; <html> does not change. Without themes in the registry there is no picker.
 export function ThemePicker({
   themes,
   value,

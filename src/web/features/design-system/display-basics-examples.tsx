@@ -2,7 +2,7 @@ import { cents } from '#core/shared/money.ts';
 import { format } from '#core/web/lib/format.ts';
 import { Avatar, Image, Inline, Section, Stack, StatTile, Text } from '#web/ui/index.ts';
 
-// Voorbeelden van spec ui-weergave-basis, alleen lokale voorbeelddata (R-WEB-08).
+// Examples of spec ui-weergave-basis, local sample data only (R-WEB-08).
 function AvatarSection() {
   return (
     <Section id="example-avatar" title="Avatar" description="Profielfoto of initialen, in drie maten." framed>

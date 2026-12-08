@@ -2,8 +2,9 @@ import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { InvitationPage } from '#web/features/invitation/invitation-page.tsx';
 
-// Publiek (framework §3): de link uit de uitnodigingsmail en uit de resetmail (`soort=reset`, spec accountbeheer-uitbreiding;
-// INVITATION_PATH in src/core/api/auth/options.ts). Zonder of met een onbekende soort: de uitnodiging.
+// Public (framework §3): the link from the invitation mail and from the reset mail (`soort=reset`, spec
+// accountbeheer-uitbreiding; INVITATION_PATH in src/core/api/auth/options.ts). Without or with an unknown kind: the
+// invitation.
 export const Route = createFileRoute('/uitnodiging')({
   validateSearch: z.object({
     token: z.string().optional().catch(undefined),

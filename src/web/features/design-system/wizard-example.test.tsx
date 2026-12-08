@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { exampleTarget } from './example-targets.ts';
 import { WizardExample } from './wizard-example.tsx';
 
-// jsdom mist native dialogmethoden; modaliteit en focusherstel controleert e2e/stappenformulier.spec.ts.
+// jsdom lacks native dialog methods; modality and focus restoration are checked by e2e/stappenformulier.spec.ts.
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
 beforeAll(() => {

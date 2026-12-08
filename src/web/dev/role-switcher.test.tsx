@@ -9,7 +9,7 @@ import { DevRoleSwitcher } from './role-switcher.tsx';
 
 afterEach(cleanup);
 
-// De dev-rolwisselaar (besluit eigenaar 2026-10-10): tabje rechts, paneel met een knop per rol uit ROLES.
+// The dev role switcher (owner decision 2026-10-10): tab on the right, panel with one button per role from ROLES.
 async function show(current: 'user' | 'admin' | null) {
   const queryClient = new QueryClient();
   if (current !== null)
