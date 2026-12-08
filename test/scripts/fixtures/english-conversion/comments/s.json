@@ -608,5 +608,16 @@
       }
     ]
   },
-  "kept": []
+  "kept": [
+    {
+      "file": "test/security/actorsoorten.test.ts",
+      "text": "   ac5Gevallen(routes, bron?): { soort: string; route: R }[]",
+      "class": "commented-code"
+    },
+    {
+      "file": "test/security/updaterecht.test.ts",
+      "text": "     | { uitkomst: 'recht' } | { uitkomst: 'geen-recht' } | { uitkomst: 'onbekend'; probleem: string }",
+      "class": "commented-code"
+    }
+  ]
 }

@@ -386,7 +386,7 @@ Part B to V — translations
 - **english-conversion-comments/AC-23** — The same as AC-19 for part R after the `boundary` of part Q's fixture. Test:
   `test/scripts/english-comments-r.test.ts` (new)
 - **english-conversion-comments/AC-24** — The same as AC-7 for part S. Test:
-  `test/scripts/english-comments-s.test.ts` (new)
+  `test/scripts/english-comments-s.test.ts`
 - **english-conversion-comments/AC-25** — The same as AC-7 for part T. Test:
   `test/scripts/english-comments-t.test.ts` (new)
 - **english-conversion-comments/AC-26** — The same as AC-7 for part U, with the `db/tests`, `.css` and `.html` files
