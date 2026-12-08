@@ -374,15 +374,15 @@ Part B to V — translations
   Test: `test/scripts/english-comments-l.test.ts`, `test/docs/rolhek-dicht-docs.test.ts`
 - **english-conversion-comments/AC-18** — The same as AC-7 for part M, and its fixture holds the field `boundary` of D6:
   every listed file sorts at or before it, and the boundary is the first file at which the cumulative Dutch comment
-  units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts` (new)
+  units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts`
 - **english-conversion-comments/AC-19** — The same as AC-7 for part N, and every listed file sorts after the `boundary`
   of part M's fixture (D6). Test: `test/scripts/english-comments-n.test.ts` (new)
 - **english-conversion-comments/AC-20** — The same as AC-18 for part O and `test/rails` without `test/rails/fixtures/`.
-  Test: `test/scripts/english-comments-o.test.ts`
+  Test: `test/scripts/english-comments-o.test.ts` (new)
 - **english-conversion-comments/AC-21** — The same as AC-19 for part P after the `boundary` of part O's fixture. Test:
   `test/scripts/english-comments-p.test.ts` (new)
 - **english-conversion-comments/AC-22** — The same as AC-18 for part Q and `test/scripts` with `test/scripts/helpers`,
-  without `test/scripts/fixtures/`. Test: `test/scripts/english-comments-q.test.ts` (new)
+  without `test/scripts/fixtures/`. Test: `test/scripts/english-comments-q.test.ts`
 - **english-conversion-comments/AC-23** — The same as AC-19 for part R after the `boundary` of part Q's fixture. Test:
   `test/scripts/english-comments-r.test.ts` (new)
 - **english-conversion-comments/AC-24** — The same as AC-7 for part S. Test:
