@@ -95,13 +95,13 @@ n/a — the edge cases are in "Design" (an empty or differently shaped `BUILD_SH
 - Not in this PR: `.github/workflows/ci.yml`, `.env.example` (the variable is optional), `scripts/kit/check-docs-drift.mjs`, `rails/hooks/**`, `.claude/gates.json` (the row `CHANGELOG.md` with decision `agent` stays for the app's file; `docs/**` covers the new file).
 - Docs: R-DEPLOY-01 split (health `{ ok, version, build? }`, ready `{ ok }`) with mirrors, ADR 0049 point 1 (health shows version and build, with the accepted risk) with a revision line, `docs/README.md` (the link "what a template update changes"), `docs/nieuwe-app.md` and `docs/operations/agent-doorloop.md` where they name `CHANGELOG.md` as the place for template changes, `AGENTS.md`/`CLAUDE.md` only if they name the path.
 - Changelog, "Bij een update": on the conflict an app keeps its own `CHANGELOG.md`, and passes `build` on in `buildApp` if it unpacks its config instead of passing it on.
-- References to `CHANGELOG.md` in specs with status built or withdrawn stay. Roadmap: the item that asks for version and build "at the bottom of the app" stayed open in the first PR; the addendum (AC-11 to AC-13) builds it and checks it off.
+- References to `CHANGELOG.md` in specs with status built or withdrawn stay. Roadmap: the item that asks for version and build "at the bottom of the app" stayed open in the first PR; the addendum (AC-11 to AC-14) builds it and checks it off.
 - Addendum: new `src/web/features/layout/queries.ts`; changed `src/core/web/lib/api-client.ts`, `src/core/web/ui/shell-frame.tsx`, `sidebar-shell.tsx`, `topbar-shell.tsx`, `testing.tsx` (contract case), `src/core/web/copy/ui.ts`, `src/web/features/layout/app-layout.tsx`; docs `docs/gouden-pad.md` (an own shell passes `buildInfo` on). Critical work (`src/core/**`): the owner approves the PR. Existing test that follows, with the reason: `src/core/web/ui/shell-contract.test.tsx` (the sample shell `EigenSchil` passes `buildInfo` on, otherwise the new contract case fails).
 - Addendum, changelog "Bij een update": `AppLayout` and `queries.ts` are app code; an app adopts `useBuildInfo` and passes `buildInfo` to its shell, and an own shell passes `buildInfo` from `ShellProps` on to `ShellFrame` (otherwise its `shellContract` fails).
 
 ## Out of scope
 
-The build arg in the CI job (the owner's follow-up PR); the update procedure in `docs/nieuwe-app.md` and the check on migration order (next PR); app configuration next to template configuration; a release workflow; version and build on screens without a shell (`CenteredCard`).
+The update procedure in `docs/nieuwe-app.md` and the check on migration order (next PR); app configuration next to template configuration; a release workflow; version and build on screens without a shell (`CenteredCard`).
 
 ## Test plan
 
