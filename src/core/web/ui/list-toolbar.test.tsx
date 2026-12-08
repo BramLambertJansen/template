@@ -10,7 +10,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// Spec lijstpagina, "Hergebruik en UX": labels, help text, "Filters wissen", focus, 300 ms debounce.
+// Spec lijstpagina, "Reuse and UX": labels, help text, "Filters wissen", focus, 300 ms debounce.
 function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
   return {
     searchLabel: 'Zoeken',

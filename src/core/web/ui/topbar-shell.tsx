@@ -11,7 +11,7 @@ import type { NavItem } from './sidebar.tsx';
 import { Topbar } from './topbar.tsx';
 
 // The number of items in the bar before "Meer" (spec schillen, OV-1): a fixed number, no measured width (R-WEB-01).
-// More does not fit reliably next to actions and profile menu at 1280 px; an app with many items picks the
+// More items do not fit reliably next to actions and profile menu at 1280 px; an app with many items picks the
 // SidebarShell.
 export const TOPBAR_INLINE_ITEMS = 5;
 

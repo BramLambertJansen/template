@@ -3,7 +3,7 @@ import { ROLE_NAME_MAX_LENGTH } from './limits.ts';
 import { defineRoles } from './roles.ts';
 import { unsafeCast } from './unsafe-cast.ts';
 
-// Spec rollenregister (ST-16): the role registry. Core adds `user` and `admin` (admin role), the app supplies the rest.
+// Spec rollenregister (ST-16): the role registry. Core adds `user` and `admin` (beheer), the app supplies the rest.
 // Without a database; the database guards the registry in db/tests/roles.sql and test/auth/roles-register.int.test.ts.
 type Extra = Parameters<typeof defineRoles>[0];
 

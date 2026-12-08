@@ -4,8 +4,8 @@ import { MAX_PAGE_SIZE } from './limits.ts';
 import { defineListSearch } from './list-search.ts';
 import { unsafeCast } from './unsafe-cast.ts';
 
-// Spec suite-volgt-contract, design 1 (#656): defineListSearch gets an optional `pageSize`. With pageSize the API
-// schema gets the field `limit` (1 to pageSize, default pageSize); without it the schema stays as it was (no `limit`).
+// Spec suite-volgt-contract, section "Ontwerp", item 1 (#656): defineListSearch gets an optional `pageSize`. With
+// pageSize the API schema gets the field `limit` (1 to pageSize, default pageSize); without it the schema stays as it was (no `limit`).
 const PAGE_SIZE = 10;
 const basis = {
   sorts: ['nieuwste', 'oudste'],
