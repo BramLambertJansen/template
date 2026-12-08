@@ -100,5 +100,71 @@
       "rolhek-leerpunten/AC-7"
     ]
   },
-  "kept": []
+  "kept": [
+    {
+      "file": "rails/hooks/lib/ac-dekking.mjs",
+      "text": "* @typedef {'voorstel' | 'goedgekeurd' | 'vervallen'} Eigenaarstatus ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "*\n * @typedef {'vrij' | 'gate' | 'voorReview' | 'altijdVragen'} Schrijven\n * @typedef {'agent' | 'eigenaar' | 'besluit-pr'} Besluit\n * @typedef {{ schrijven: Schrijven, besluit: Besluit }} Niveau\n * @typedef {{ schrijven: Schrijven, besluit: Besluit, bronnen: { schrijven: string[], besluit: string[] } }} PadNiveau\n * @typedef {{ gates: string[], voorReview: string[] | undefined, altijdVragen: string[] | undefined, kritiek: string[] }} Afgeleid\n ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "* @param {unknown} waarde @returns {waarde is Schrijven} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "* @param {unknown} waarde @returns {waarde is Besluit} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "* @param {string} melding ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/padtabel.mjs",
+      "text": "* @param {'schrijven' | 'besluit'} kolom @param {string} waarde ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/testteller.mjs",
+      "text": "* @typedef {{ soort: 'naam' | 'teken' | 'literal', tekst: string }} Token ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/testteller.mjs",
+      "text": "* @param {Token['soort']} soort @param {string} tekst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/testteller.mjs",
+      "text": "* @typedef {{ soort: 'eigenschap', naam: string } | { soort: 'aanroep' }} Schakel ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "text": "* @typedef {{ soort: 'naam' | 'teken' | 'literal', tekst: string }} Token ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "text": "* @typedef {{ soort: 'functie' | 'voorwaarde' | 'neutraal', naReturn: boolean }} Blok ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/testvoorwaarde.mjs",
+      "text": "* @param {string} tekst ",
+      "class": "commented-code"
+    },
+    {
+      "file": "rails/hooks/lib/werkstraat.mjs",
+      "text": "* @param {unknown} lijst ",
+      "class": "commented-code"
+    }
+  ]
 }
