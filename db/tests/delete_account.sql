@@ -1,15 +1,15 @@
--- app.delete_account(p_user_id text) (spec privacy, deel C: privacy/AC-17; ADR 0051 punt 11): de weigering zonder MFA-beheerder
--- (42501), de rechten, de definer-eisen (R-DB-09), de allowlist van app_definer op better_auth en het gedrag in de database
--- (NOT_FOUND, OWN_ACCOUNT, de verificatierijen van elke vorm, de cascade en precies één auditregel).
--- Alles in één transactie die terugdraait. Alles wat de nieuwe functie raakt staat in een hulpfunctie die fouten vangt, of als
--- tekst in een assert, zodat een ontbrekende migratie als falende assert verschijnt en niet als afgebroken script. De hulpfuncties
--- wisselen per aanroep van rol (zoals de testkit); pgTAP zelf draait nooit als app_definer of app_authenticated.
+-- app.delete_account(p_user_id text) (spec privacy, deel C: privacy/AC-17; ADR 0051 point 11): the refusal without an
+-- MFA admin (42501), the privileges, the definer requirements (R-DB-09), the allowlist of app_definer on better_auth
+-- and the behaviour in the database (NOT_FOUND, OWN_ACCOUNT, verification rows of every form, cascade, one audit row).
+-- All in one rolled-back transaction. Everything that touches the new function is in a helper that catches errors, or
+-- or text in an assert, so a missing migration shows up as a failing assert and not as an aborted script. The helpers
+-- switch role per call (like the test kit); pgTAP itself never runs as app_definer or app_authenticated.
 begin;
 set search_path = tap, public;
 select plan(21);
 
--- Voert app.delete_account uit als app_authenticated met de ingestelde actor en sessiesterkte (p_user = '' is geen actor):
--- 'ok' of 'sqlstate|melding'. De actor staat als set_config met is_local = true, zoals withUser() hem zet.
+-- Runs app.delete_account as app_authenticated with the set actor and session strength (p_user = '' is no actor):
+-- 'ok' or 'sqlstate|message'. The actor is set as set_config with is_local = true, as withUser() sets it.
 create function pg_temp.delete_as(p_user text, p_strength text, p_target text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -28,7 +28,7 @@ begin
   return v_result;
 end $$;
 
--- Het aantal auditregels met deze actie en dit doel, als app_definer (policy audit_log_definer_select).
+-- The number of audit rows with this action and this target, as app_definer (policy audit_log_definer_select).
 create function pg_temp.audit_count(p_action text, p_target text) returns bigint language plpgsql as $$
 declare v_count bigint;
 begin
@@ -38,7 +38,7 @@ begin
   return v_count;
 end $$;
 
--- De auditregel van een doel als jsonb (zonder tijd), of 'null'.
+-- The audit row of a target as jsonb (without time), or 'null'.
 create function pg_temp.audit_item(p_action text, p_target text) returns jsonb language plpgsql as $$
 declare v_item jsonb;
 begin
@@ -49,8 +49,8 @@ begin
   return coalesce(v_item, 'null'::jsonb);
 end $$;
 
--- Testgebruikers (better_auth heeft geen RLS; app_migrator is eigenaar). De beheerder heeft een credential-account, zodat hij als
--- beheerder telt (app.has_counted_beheer); het doel heeft sessies, TOTP, een mail en verificatierijen van elke vorm uit stap 5.
+-- Test users (better_auth has no RLS; app_migrator is owner). The admin has a credential account, so it counts as
+-- admin (app.has_counted_beheer); the target has sessions, TOTP, a mail and verification rows of every form of step 5.
 insert into better_auth."user" (id, name, email, "emailVerified") values
   ('del-admin', 'Beheer Delete', 'del-admin@test.local', true),
   ('del-gewoon', 'Gewone Gebruiker', 'del-gewoon@test.local', true),
@@ -71,7 +71,7 @@ insert into better_auth.session (id, "expiresAt", token, "createdAt", "updatedAt
   ('delses-1', now() + interval '1 day', 'DEL-TOKEN-1', now(), now(), 'del-doel'),
   ('delses-2', now() + interval '1 day', 'DEL-TOKEN-2', now(), now(), 'del-doel');
 insert into app.mail_outbox (kind, user_id, recipient) values ('core.invitation', 'del-doel', null);
--- De drie vormen van het doel, en drie rijen die moeten blijven: een niet-JSON-waarde, een JSON-array en een lifecycle-rij van een ander.
+-- The target's three forms, and three rows that must stay: a non-JSON value, a JSON array, another's lifecycle row.
 insert into better_auth.verification (id, identifier, value, "expiresAt") values
   ('delver-1', 'reset-password:tok-del', 'del-doel', now() + interval '1 hour'),
   ('delver-2', '2fa-challenge-del', 'del-doel', now() + interval '1 hour'),
@@ -80,7 +80,7 @@ insert into better_auth.verification (id, identifier, value, "expiresAt") values
   ('delver-5', 'blijft-array', '["del-doel", "userId"]', now() + interval '1 hour'),
   ('delver-6', 'lifecycle:2fa-ander-del', '{"userId": "del-ander", "sessionVersion": 1}', now() + interval '1 hour');
 
--- ===== privacy/AC-17: bestaan, definer-eisen, rechten =====
+-- ===== privacy/AC-17: existence, definer requirements, privileges =====
 select ok(to_regprocedure('app.delete_account(text)') is not null, 'app.delete_account: de functie bestaat (privacy/AC-17)');
 select results_eq(
   $$select p.prosecdef, p.proowner::regrole::text, p.proconfig @> array['search_path=""'], p.prorettype::regtype::text
@@ -110,7 +110,7 @@ select ok(
   'app.delete_account: app_authenticated heeft execute (privacy/AC-17)'
 );
 
--- ===== privacy/AC-17: zonder app.is_mfa_admin() geeft de functie 42501 (stap 1, vóór elke andere controle) =====
+-- ===== privacy/AC-17: without app.is_mfa_admin() the function gives 42501 (step 1, before any other check) =====
 select is(
   left(pg_temp.delete_as('', 'password', 'del-doel'), 5),
   '42501',
@@ -127,7 +127,7 @@ select is(
   'app.delete_account: een gewone gebruiker, ook met een MFA-sessie, geeft sqlstate 42501 (privacy/AC-17)'
 );
 
--- ===== privacy/AC-17: de allowlist van app_definer op better_auth is precies uitgebreid =====
+-- ===== privacy/AC-17: the allowlist of app_definer on better_auth is extended exactly =====
 select ok(
   coalesce(has_table_privilege('app_definer', 'better_auth."user"', 'DELETE'), false),
   'app_definer: delete op better_auth.user (allowlist, ADR 0051 Gevolgen; privacy/AC-17)'
@@ -145,7 +145,7 @@ select ok(
   'app_definer: geen select op better_auth.verification.identifier, ook niet via een tabelrecht (R-DB-14; privacy/AC-17)'
 );
 
--- ===== Weigeringen uit de database: geen wijziging en geen auditregel (privacy/AC-14) =====
+-- ===== Refusals from the database: no change and no audit row (privacy/AC-14) =====
 select is(
   pg_temp.delete_as('del-admin', 'mfa', 'del-admin'),
   'P0001|OWN_ACCOUNT',
@@ -162,7 +162,7 @@ select is(
   'app.delete_account: een geweigerde verwijdering schrijft geen auditregel (privacy/AC-14)'
 );
 
--- ===== Het gedrag: een admin met MFA verwijdert het doel (privacy/AC-11) =====
+-- ===== The behaviour: an admin with MFA deletes the target (privacy/AC-11) =====
 select is(
   pg_temp.delete_as('del-admin', 'mfa', 'del-doel'),
   'ok',

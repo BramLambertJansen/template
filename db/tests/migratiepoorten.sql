@@ -1,17 +1,17 @@
--- Migratiepoorten, deel A (spec migratiepoorten, migratiepoorten/AC-1 t/m AC-3): drie invarianten op de gemigreerde database
--- die een migratie niet kan omzeilen. Schema-allowlist (AC-1), FK-actie naar het account (AC-2, R-DB-14) en unieke
--- policynamen in public en app (AC-3, R-DB-05). Elke invariant is een query die de overtredingen met naam teruggeeft; de test
--- eist dat die leeg is en bewijst daarna met opzettelijke fouten (probes) dat de query ze vangt en de goede variant doorlaat.
--- De probes maken hun objecten in deze teruggedraaide transactie; andere pgTAP-bestanden zien ze niet. Alles in één transactie
--- die terugdraait.
+-- Migration gates, deel A (spec migratiepoorten, migratiepoorten/AC-1 to AC-3): three invariants on the migrated
+-- database that a migration cannot bypass. Schema allowlist (AC-1), FK action to the account (AC-2, R-DB-14) and unique
+-- policy names in public and app (AC-3, R-DB-05). Every invariant is a query that returns the violations by name; the
+-- test requires it to be empty and then proves with deliberate errors (probes) that the query catches them and lets the
+-- good variant through. The probes create their objects in this rolled-back transaction; other pgTAP files do not see
+-- them. Everything in one transaction that rolls back.
 begin;
 set search_path = tap, public;
 select plan(13);
 
 -- ---------------------------------------------------------------------------------------------------------------------
--- migratiepoorten/AC-1 schema-allowlist. Elk schema behalve pg_catalog, information_schema, pg_toast en tijdelijke schema's
--- (pg_temp_*, pg_toast_temp_*) is public, app, better_auth of tap. De pg_temp-functies hieronder maken in deze sessie zelf al
--- een pg_temp_<n>-schema: de lege uitkomst bewijst dus ook dat tijdelijke schema's buiten de controle vallen.
+-- migratiepoorten/AC-1 schema allowlist. Every schema except pg_catalog, information_schema, pg_toast and temporary
+-- schemas (pg_temp_*, pg_toast_temp_*) is public, app, better_auth or tap. The pg_temp functions below already create a
+-- pg_temp_<n> schema in this session: so the empty result also proves that temporary schemas fall outside the check.
 -- ---------------------------------------------------------------------------------------------------------------------
 create function pg_temp.schema_afwijkingen() returns setof text language sql stable as $$
   select n.nspname::text
@@ -43,9 +43,9 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------------------------------------------------
--- migratiepoorten/AC-2 FK-actie naar het account (R-DB-14). Elke foreign key vanuit public of app naar better_auth."user"
--- heeft on delete cascade (confdeltype c) of set null (n); zonder on delete (a), restrict (r) of set default (d) is het een
--- overtreding, met de naam van tabel en constraint.
+-- migratiepoorten/AC-2 FK action to the account (R-DB-14). Every foreign key from public or app to better_auth."user"
+-- has on delete cascade (confdeltype c) or set null (n); without on delete (a), restrict (r) or set default (d) it is a
+-- violation, with the name of table and constraint.
 -- ---------------------------------------------------------------------------------------------------------------------
 create function pg_temp.fk_user_afwijkingen() returns setof text language sql stable as $$
   select format('%I.%I: foreign key %I naar better_auth."user" zonder on delete cascade of set null', n.nspname, c.relname, k.conname)
@@ -65,7 +65,7 @@ select is(
   'migratiepoorten/AC-2: elke foreign key uit public of app naar better_auth."user" heeft on delete cascade of set null'
 );
 
--- Probes: zonder on delete (no action) en met restrict worden gevangen, cascade en set null niet.
+-- Probes: without on delete (no action) and with restrict are caught, cascade and set null are not.
 create table public.ac2_probe_kaal (
   id integer primary key,
   owner_id text,
@@ -103,8 +103,8 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------------------------------------------------
--- migratiepoorten/AC-3 unieke policynamen. Een policynaam komt in public en app samen hoogstens één keer voor, zodat één
--- assert op naam (R-DB-05) precies één policy dekt. Policies in better_auth vallen buiten de controle.
+-- migratiepoorten/AC-3 unique policy names. A policy name occurs at most once across public and app, so one
+-- assert by name (R-DB-05) covers exactly one policy. Policies in better_auth fall outside the check.
 -- ---------------------------------------------------------------------------------------------------------------------
 create function pg_temp.policy_dubbel() returns setof text language sql stable as $$
   select p.polname::text
@@ -123,7 +123,7 @@ select is(
   'migratiepoorten/AC-3: elke policynaam in public en app komt hoogstens één keer voor'
 );
 
--- Probe 1: een tweede tabel met een policy met dezelfde naam als een bestaande (user_roles_select_own) wordt gevangen.
+-- Probe 1: a second table with a policy of the same name as an existing one (user_roles_select_own) is caught.
 select is(
   (select count(*)::integer from pg_catalog.pg_policy where polname = 'user_roles_select_own'),
   1,
@@ -138,7 +138,7 @@ select is(
   'migratiepoorten/AC-3: een tweede tabel met een policy met dezelfde naam als een bestaande wordt gevangen'
 );
 
--- Probe 2: dezelfde naam over de schema's public en app heen telt ook als dubbel.
+-- Probe 2: the same name across the schemas public and app also counts as a duplicate.
 drop table public.ac3_probe_a;
 create table public.ac3_probe_b (id integer primary key);
 create table app.ac3_probe_c (id integer primary key);
@@ -152,7 +152,7 @@ select is(
   'migratiepoorten/AC-3: dezelfde policynaam in public en in app wordt gevangen'
 );
 
--- Een policy met een bestaande naam in better_auth valt buiten de controle (randgeval van de spec).
+-- A policy with an existing name in better_auth falls outside the check (edge case of the spec).
 drop table public.ac3_probe_b, app.ac3_probe_c;
 create table better_auth.ac3_probe_d (id integer primary key);
 alter table better_auth.ac3_probe_d enable row level security;
@@ -170,7 +170,7 @@ select is(
   'migratiepoorten/AC-3: na het opruimen van de probes is de policy-invariant weer leeg'
 );
 
--- Slot: na alle probes is ook de schema-invariant nog leeg, dus de probes hebben niets laten liggen.
+-- End: after all probes the schema invariant is still empty too, so the probes left nothing behind.
 select is(
   array(select pg_temp.schema_afwijkingen()),
   '{}'::text[],

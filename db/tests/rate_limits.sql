@@ -1,11 +1,11 @@
--- rate_limits (spec rate-limit): de policy op naam, de grants, en app.consume_rate_limit (actor, telling per gebruiker,
--- grens exact, venster, restduur, ongeldige parameters). Alles in één transactie die terugdraait; pg_catalog.now() staat
--- daarin stil, dus het venster laten we verlopen door window_start als app_migrator (lid van app_definer) te verschuiven.
+-- rate_limits (spec rate-limit): the policy by name, the grants, and app.consume_rate_limit (actor, count per user,
+-- exact limit, window, remaining time, invalid parameters). All in one rolled-back transaction; pg_catalog.now()
+-- stands still in it, so we expire the window by shifting window_start as app_migrator (member of app_definer).
 begin;
 set search_path = tap, public;
 select plan(27);
 
--- Query met één waarde als een rol (zoals de testkit); een fout geeft 'ERROR sqlstate'. pgTAP zelf draait niet als die rol.
+-- Query with one value as a role (like the test kit); an error gives 'ERROR sqlstate'. pgTAP never runs as that role.
 create function pg_temp.query_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -40,7 +40,7 @@ select is(
 
 set local role app_authenticated;
 
--- Zonder actor (buiten withUser): geweigerd.
+-- Without an actor (outside withUser): refused.
 do $$ begin perform set_config('app.user_id', '', true); perform set_config('app.session_strength', 'none', true); end $$;
 select throws_ok($$select app.consume_rate_limit('t', 60, 2)$$, '42501', null, 'zonder actor: 42501');
 
@@ -51,18 +51,18 @@ select throws_ok(
   '42501', null, 'app_authenticated schrijft app.rate_limits niet direct'
 );
 
--- Grens exact: max (2) toegestaan, max + 1 niet; de restduur is het hele venster (now() staat stil in de transactie).
+-- Exact limit: max (2) allowed, max + 1 not; remaining time is the whole window (now() is fixed in the transaction).
 select is(app.consume_rate_limit('t', 60, 2), 0, 'rate_limits_definer_all: de functie schrijft de teller van de actor (1e verzoek)');
 select is(app.consume_rate_limit('t', 60, 2), 0, 'het maximum zelf is toegestaan');
 select is(app.consume_rate_limit('t', 60, 2), 60, 'max + 1: geweigerd, met de seconden tot het venster afloopt');
 
--- Per gebruiker en per bucket een eigen teller.
+-- A separate counter per user and per bucket.
 do $$ begin perform set_config('app.user_id', 'u-twee', true); end $$;
 select is(app.consume_rate_limit('t', 60, 2), 0, 'een andere gebruiker heeft een eigen teller');
 do $$ begin perform set_config('app.user_id', 'u-een', true); end $$;
 select is(app.consume_rate_limit('ander', 60, 2), 0, 'een andere bucket van dezelfde gebruiker heeft een eigen teller');
 
--- Ongeldige parameters.
+-- Invalid parameters.
 select throws_ok($$select app.consume_rate_limit('t', 0, 2)$$, '22023', null, 'venster 0: 22023');
 select throws_ok($$select app.consume_rate_limit('t', -1, 2)$$, '22023', null, 'negatief venster: 22023');
 select throws_ok($$select app.consume_rate_limit('t', 60, 0)$$, '22023', null, 'maximum 0: 22023');
@@ -76,13 +76,13 @@ select results_eq(
   'rate_limits_definer_all: app_definer ziet de tellers; de sleutel is bucket:actor'
 );
 
--- Bijna verlopen: nog geweigerd, de restduur (0,5 s) wordt naar boven afgerond op 1.
+-- Almost expired: still refused, the remaining time (0.5 s) is rounded up to 1.
 update app.rate_limits set window_start = pg_catalog.now() - interval '59.5 seconds' where key = 't:u-een';
 set local role app_authenticated;
 select is(app.consume_rate_limit('t', 60, 2), 1, 'restduur naar boven afgerond en minstens 1');
 reset role;
 
--- Verlopen: het venster begint opnieuw en de telling op 1.
+-- Expired: the window starts again and the count at 1.
 update app.rate_limits set window_start = pg_catalog.now() - interval '60 seconds' where key = 't:u-een';
 set local role app_authenticated;
 select is(app.consume_rate_limit('t', 60, 2), 0, 'na het venster is een verzoek weer toegestaan');
@@ -96,7 +96,8 @@ select throws_ok(
   $$update app.rate_limits set hits = 0 where key = 't:u-een'$$,
   '23514', null, 'hits is altijd groter dan 0'
 );
--- jobs/AC-8 (spec achtergrondtaken, deel A): rate_limits_definer_delete_expired, restrictief naast rate_limits_definer_all.
+-- jobs/AC-8 (spec achtergrondtaken, deel A): rate_limits_definer_delete_expired, restrictive next to
+-- rate_limits_definer_all.
 select results_eq(
   $$select p.policyname::text collate "default", p.permissive::text collate "default", p.cmd::text collate "default",
            p.roles::text collate "default"

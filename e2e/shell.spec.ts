@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 
-// Schil toegankelijk (roadmap 3f) tegen de echte stack: paginatitel per scherm (WCAG 2.4.2), skip-link als eerste
-// Tab-stop (2.4.1) en de focus naar de h1 na een routewissel (2.4.3).
+// Accessible shell (roadmap 3f) against the real stack: page title per screen (WCAG 2.4.2), skip link as the first
+// Tab stop (2.4.1) and the focus to the h1 after a route change (2.4.3).
 
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
@@ -22,7 +22,7 @@ test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await expect(page).toHaveTitle(/^Dashboard · /);
 
-  // Vers geladen pagina: de eerste Tab komt op de skip-link, Enter zet de focus in de inhoud.
+  // Freshly loaded page: the first Tab lands on the skip link, Enter puts the focus in the content.
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await page.keyboard.press('Tab');
@@ -34,7 +34,7 @@ test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
 
   await expect(page).not.toHaveURL(/#/);
 
-  // De links naar Accounts en Design system staan op het dashboard; terug via het hoofdmenu.
+  // The links to Accounts and Design system are on the dashboard; back via the main menu.
   const main = page.getByRole('main');
   await main.getByRole('link', { name: 'Accounts' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Accounts' })).toBeFocused();
@@ -43,7 +43,7 @@ test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
   await page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Dashboard' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeFocused();
 
-  // Een lazy route (/design-system, eigen chunk): ook daar gaat de focus naar de h1 zodra het scherm er staat.
+  // A lazy route (/design-system, own chunk): there too the focus goes to the h1 as soon as the screen is there.
   await main.getByRole('link', { name: 'Design system' }).click();
   const designSystemHeading = page.getByRole('heading', { level: 1, name: 'Design system' });
   await expect(designSystemHeading).toBeVisible();
@@ -51,7 +51,7 @@ test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
   await expect(page).toHaveTitle(/^Design system · /);
 });
 
-// Spec release-versie, addendum: versie (en build als de server die geeft) onderaan in de schil, gelijk aan GET /api/health.
+// Spec release-versie, addendum: version (and build if the server gives one) in the shell footer, as GET /api/health.
 test('release-versie/AC-13: de voet toont de versie uit /api/health en axe vindt niets', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
   await page.goto('/login');

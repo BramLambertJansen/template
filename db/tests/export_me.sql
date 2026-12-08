@@ -1,14 +1,14 @@
--- app.export_me() (spec privacy, deel B: privacy/AC-5 en privacy/AC-9; ADR 0051 punt 10): de rechten, de weigering zonder actor,
--- de vorm van het resultaat, het masker op auditregels van een ander of het systeem en de uitsluiting van rijen van anderen.
--- Alles in één transactie die terugdraait. Alles wat de nieuwe functie raakt staat in een hulpfunctie die fouten vangt, of als
--- tekst in een assert, zodat een ontbrekende migratie als falende assert verschijnt en niet als afgebroken script. De hulpfuncties
--- wisselen per aanroep van rol (zoals de testkit); pgTAP zelf draait nooit als app_definer of app_authenticated.
--- Auditregels van een andere actor of zonder actor zet de test als app_definer neer (policy audit_log_definer_insert).
+-- app.export_me() (spec privacy, deel B: privacy/AC-5 and privacy/AC-9; ADR 0051 point 10): the privileges, the
+-- refusal without an actor, the result's shape, the mask on audit rows of another or the system, no rows of others.
+-- All in one rolled-back transaction. Everything that touches the new function is in a helper that catches errors, or
+-- is text in an assert, so a missing migration shows up as a failing assert and not as an aborted script. The helpers
+-- switch role per call (like the test kit); pgTAP itself never runs as app_definer or app_authenticated.
+-- The test inserts audit rows of another actor or without an actor as app_definer (policy audit_log_definer_insert).
 begin;
 set search_path = tap, public;
 select plan(29);
 
--- Voert SQL uit als een rol en geeft '00000' (gelukt) of 'sqlstate|melding' terug; de fout draait alleen dit statement terug.
+-- Runs SQL as a role and returns '00000' (succeeded) or 'sqlstate|message'; the error rolls back only this statement.
 create function pg_temp.try_as(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -23,8 +23,8 @@ begin
   return v_result;
 end $$;
 
--- app.export_me() als app_authenticated met de ingestelde actor (p_user = '' is geen actor): het resultaat, of bij een fout
--- {"fout": "sqlstate|melding"}. De actor staat als set_config met is_local = true, zoals withUser() hem zet.
+-- app.export_me() as app_authenticated with the set actor (p_user = '' is no actor): the result, or on an error
+-- {"fout": "sqlstate|melding"}. The actor is set as set_config with is_local = true, as withUser() sets it.
 create function pg_temp.export_as(p_user text, p_strength text default 'password') returns jsonb language plpgsql as $$
 declare v_result jsonb;
 begin
@@ -40,15 +40,15 @@ begin
   return v_result;
 end $$;
 
--- Eén auditregel van de export als tekst zonder het tijdstip, gezocht op actie en doeltype.
+-- One audit row of the export as text without the timestamp, looked up by action and target type.
 create function pg_temp.audit_item(p_export jsonb, p_actie text, p_doeltype text) returns jsonb language sql as $$
   select coalesce(
     (select e - 'tijd' from jsonb_array_elements(p_export -> 'audit') e where e ->> 'actie' = p_actie and e ->> 'doeltype' = p_doeltype),
     '"ontbreekt"'::jsonb)
 $$;
 
--- Testgebruikers (better_auth heeft geen RLS; app_migrator is eigenaar). Het ID van B is bewust herkenbaar: het mag nergens
--- in de export van A staan.
+-- Test users (better_auth has no RLS; app_migrator is owner). The ID of B is recognisable on purpose: it may appear
+-- nowhere in the export of A.
 insert into better_auth."user" (id, name, email, "emailVerified", "createdAt", last_login_at) values
   ('exp-a', 'Anna Export', 'exp-a@test.local', true, '2026-01-02 10:00:00+00', '2026-03-04 12:00:00+00'),
   ('exp-b-ID-123', 'Bert Beheer', 'exp-b@test.local', true, '2026-01-03 10:00:00+00', null),
@@ -64,19 +64,19 @@ do $$ begin
   perform app.assign_role('exp-b-ID-123', 'admin');
   perform app.assign_role('exp-c', 'user');
 end $$;
--- Sessies: A heeft er twee (één verlopen), B en C elk één.
+-- Sessions: A has two (one expired), B and C one each.
 insert into better_auth.session (id, "expiresAt", token, "createdAt", "updatedAt", "userId", "userAgent") values
   ('expses-a1', now() + interval '1 day', 'SESSION-TOKEN-A1', '2026-05-01 08:00:00+00', now(), 'exp-a', 'UA-A-actief/1.0'),
   ('expses-a2', now() - interval '30 days', 'SESSION-TOKEN-A2', '2026-01-05 08:00:00+00', now(), 'exp-a', 'UA-A-verlopen/0.9'),
   ('expses-b1', now() + interval '1 day', 'SESSION-TOKEN-B1', now(), now(), 'exp-b-ID-123', 'UA-B-geheim/2.0'),
   ('expses-c1', now() + interval '1 day', 'SESSION-TOKEN-C1', now(), now(), 'exp-c', 'UA-C-geheim/3.0');
--- Mails: A twee, B een; een app-mail kan een ander adres hebben dan het account (recipient).
+-- Mails: A two, B one; an app mail can have a different address than the account (recipient).
 insert into app.mail_outbox (kind, user_id, recipient) values
   ('core.invitation', 'exp-a', 'ander-adres-a@test.local'),
   ('core.password_reset', 'exp-a', null),
   ('core.invitation', 'exp-b-ID-123', 'adres-van-b@test.local');
--- Auditregels als app_definer: B blokkeerde A (met een ID en een geheim in details), A schreef zelf een regel en blokkeerde C,
--- het systeem (geen actor) schreef een regel over A, en C schreef een regel over B (hoort niet in de export van A).
+-- Audit rows as app_definer: B blocked A (with an ID and a secret in details), A wrote a row itself and blocked C,
+-- the system (no actor) wrote a row about A, and C wrote a row about B (does not belong in the export of A).
 set local role app_definer;
 insert into app.audit_log (actor_id, action, target_type, target_id, request_id, details) values
   ('exp-b-ID-123', 'core.account.block', 'account', 'exp-a', 'req-1', '{"door": "exp-b-ID-123", "notitie": "geheim-van-b"}'),
@@ -86,7 +86,7 @@ insert into app.audit_log (actor_id, action, target_type, target_id, request_id,
   ('exp-c', 'note.write', 'account', 'exp-b-ID-123', 'req-5', '{"ruis": "ruis-van-c"}');
 reset role;
 
--- ===== privacy/AC-9: zonder actor een fout (eerst: er is nog geen actor gezet), rechten =====
+-- ===== privacy/AC-9: without an actor an error (first: no actor has been set yet), privileges =====
 select is(
   pg_temp.try_as('app_authenticated', 'select app.export_me()'),
   'P0001|UNAUTHENTICATED',
@@ -126,7 +126,7 @@ select ok(
   'app.export_me: app_authenticated heeft execute (privacy/AC-9)'
 );
 
--- ===== De vorm van het resultaat voor A =====
+-- ===== The shape of the result for A =====
 create temp table export_a as select pg_temp.export_as('exp-a') as e;
 select results_eq(
   $$select array(select k from jsonb_object_keys((select e from export_a)) k order by k)$$,
@@ -165,20 +165,20 @@ select ok(
   'app.export_me: elke mail heeft precies soort, status en aangemaakt, zonder recipient of foutmelding (privacy/AC-3)'
 );
 
--- ===== Geheimen en rijen van anderen ontbreken =====
+-- ===== Secrets and rows of others are missing =====
 select ok(
   (select e::text from export_a) !~ '(SESSION-TOKEN|HASH-SECRET|TOTP-SECRET|BACKUP-SECRET|ander-adres-a|adres-van-b)',
   'app.export_me: geen sessietoken, wachtwoordhash, TOTP-geheim, herstelcode of mailadres uit de outbox (privacy/AC-3)'
 );
 select ok(
-  -- Het ID van C mag er wel in: A deblokkeerde C zelf, en een eigen actie houdt zijn doelId (privacy/AC-5, regel 84).
+  -- The ID of C may be in it: A unblocked C itself, and an own action keeps its targetId (privacy/AC-5, line 84).
   (select e::text from export_a) !~ '(exp-b-ID-123|UA-B-geheim|UA-C-geheim|Bert|Cor Derde)',
   'app.export_me: geen ID van B en geen naam of rij van B of C in de export van A (privacy/AC-4)'
 );
 
--- ===== privacy/AC-5: het masker op auditregels =====
+-- ===== privacy/AC-5: the mask on audit rows =====
 select is(
-  -- Vijf: de vier regels hierboven plus core.role.assign uit app.assign_role('exp-a', 'user') in de seed (zonder actor).
+  -- Five: the four rows above plus core.role.assign from app.assign_role('exp-a', 'user') in the seed (no actor).
   (select jsonb_array_length(e -> 'audit') from export_a),
   5,
   'app.export_me: audit bevat de vijf regels met A als actor of als doelaccount, niet de regel van C over B (privacy/AC-5)'
@@ -212,7 +212,7 @@ select ok(
   'app.export_me: elke auditregel heeft een tijd die als tijdstip te lezen is (privacy/AC-5)'
 );
 
--- ===== B ziet alleen zijn eigen gegevens (de actor bepaalt de rijen, geen argument) =====
+-- ===== B sees only its own data (the actor decides the rows, not an argument) =====
 create temp table export_b as select pg_temp.export_as('exp-b-ID-123', 'mfa') as e;
 select is(
   (select e -> 'account' ->> 'id' from export_b),
@@ -225,7 +225,7 @@ select results_eq(
   'app.export_me: de sessies in de export van B zijn alleen die van B (privacy/AC-4)'
 );
 select ok(
-  -- Het ID van A mag er wel in: B blokkeerde A zelf, en die eigen actie houdt zijn doelId (privacy/AC-5, de assert hieronder).
+  -- The ID of A may be in it: B blocked A itself, and that own action keeps its targetId (privacy/AC-5, assert below).
   (select e::text from export_b) !~ '(UA-A|Anna|SESSION-TOKEN|HASH-SECRET)',
   'app.export_me: geen rij van A in de export van B (privacy/AC-4)'
 );
@@ -235,7 +235,7 @@ select is(
   'app.export_me: dezelfde regel heeft in de export van B actor "zelf" en zijn details (privacy/AC-5)'
 );
 
--- ===== Een gebruiker zonder rol, zonder sessies en zonder mails: lege lijsten, geen fout =====
+-- ===== A user without a role, without sessions and without mails: empty lists, no error =====
 insert into better_auth."user" (id, name, email, "emailVerified") values ('exp-leeg', 'Leeg', 'exp-leeg@test.local', true);
 select is(
   (select e - 'account' from (select pg_temp.export_as('exp-leeg') as e) x),

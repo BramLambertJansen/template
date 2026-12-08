@@ -9,9 +9,9 @@ import {
 } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 
-// Status van de uitnodiging in de accountlijst (spec mail-outbox, deel C: outbox/AC-30, AC-31 en AC-33) tegen de echte stack: CSP
-// aan, axe op 375 en 1280 px. De worker draait elke 5 s; de toestand van een uitnodiging zetten we daarom vast in de outbox
-// (setInvitationState) en laden de lijst opnieuw (de lijst ververst niet vanzelf).
+// Status of the invitation in the account list (spec mail-outbox, part C: outbox/AC-30, AC-31 and AC-33) on the real
+// stack: CSP on, axe at 375 and 1280 px. The worker runs every 5 s; so we fix the state of an invitation in the outbox
+// (setInvitationState) and reload the list (the list does not refresh by itself).
 
 const TEXT = {
   wachtrij: 'Uitgenodigd · mail in de wachtrij',
@@ -61,7 +61,7 @@ test('outbox/AC-30, outbox/AC-31 en outbox/AC-33: de lijst toont per toestand de
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/admin/accounts');
 
-  // AC-31 (uitnodigen): de melding is de nieuwe tekst; de oude komt nergens voor.
+  // AC-31 (inviting): the message is the new text; the old one appears nowhere.
   for (const { naam, email } of Object.values(people)) await inviteViaUi(page, naam, email);
   await expect(page.getByText('Uitnodiging verstuurd naar')).toHaveCount(0);
 
@@ -69,7 +69,7 @@ test('outbox/AC-30, outbox/AC-31 en outbox/AC-33: de lijst toont per toestand de
   await page.reload();
   await page.getByLabel('Zoeken').fill(tag);
 
-  // AC-30: de tekst per toestand, letterlijk. Bij "verstuurd" staat er alleen "Uitgenodigd", zonder toevoeging.
+  // AC-30: the text per state, verbatim. For "verstuurd" it shows only "Uitgenodigd", without a suffix.
   for (const state of STATES) {
     const row = page.getByRole('row').filter({ hasText: people[state].email });
     await expect(row).toHaveCount(1);
@@ -79,14 +79,14 @@ test('outbox/AC-30, outbox/AC-31 en outbox/AC-33: de lijst toont per toestand de
   await expect(sentRow).not.toContainText('mail in de wachtrij');
   await expect(sentRow).not.toContainText('mail mislukt');
 
-  // AC-33: axe zonder fouten met de drie toestanden in beeld, op beide breedtes.
+  // AC-33: axe without errors with the three states in view, at both widths.
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await scanAxe(page);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
 
-  // AC-30: bij "mislukt" staat "Opnieuw uitnodigen" in het actiemenu van de rij; AC-31 (opnieuw uitnodigen): nieuwe melding.
+  // AC-30: for "mislukt" the row's action menu has "Opnieuw uitnodigen"; AC-31 (re-inviting): new message.
   const failedRow = page.getByRole('row').filter({ hasText: people.mislukt.email });
   await failedRow.getByRole('button', { name: `Acties voor ${people.mislukt.naam}` }).click();
   await expect(page.getByRole('menuitem', { name: 'Opnieuw uitnodigen' })).toBeVisible();

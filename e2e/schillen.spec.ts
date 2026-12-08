@@ -4,10 +4,10 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Spec schillen, deel A, tegen de echte stack: SidebarShell en TopbarShell via de schilwissel op /design-system
-// (?schil=topbalk&items=9). Een stijlvariant (schiltokens, tekst op 200 %) staat niet in theme.css en is geen inline-stijl
-// (CSP style-src 'self'): de test serveert het bestand met page.route op dezelfde origin en laadt het met
-// page.addStyleTag({ url }), zoals e2e/app-thema.spec.ts.
+// Spec schillen, deel A, against the real stack: SidebarShell and TopbarShell via the shell switch on /design-system
+// (?schil=topbalk&items=9). A style variant (shell tokens, text at 200 %) is not in theme.css and is no inline style
+// (CSP style-src 'self'): the test serves the file with page.route on the same origin and loads it with
+// page.addStyleTag({ url }), as e2e/app-thema.spec.ts does.
 
 const FIXTURE_DIR = path.join(import.meta.dirname, 'fixtures/schillen');
 const FIXTURE_PATH = '/__e2e__/schillen/';
@@ -26,9 +26,9 @@ const NINE = [
 ];
 
 const topNav = (page: Page) => page.getByRole('navigation', { name: 'Hoofdnavigatie' });
-// De kolom van de schil, niet elke <aside>: lokaal staat ook het paneel van de dev-rolwisselaar op de pagina, en dat
-// wordt later ingeladen (src/web/dev/role-switcher.tsx); hoeveel <aside>'s er bij het meten zijn, is dus timing.
-// Structureel: ShellFrame zet de kolom direct voor de wrapper met <main> (src/core/web/ui/shell-frame.tsx).
+// The column of the shell, not every <aside>: locally the panel of the dev role switcher is also on the page, and it
+// loads later (src/web/dev/role-switcher.tsx); how many <aside>s exist at measuring time is therefore timing.
+// Structural: ShellFrame puts the column directly before the wrapper with <main> (src/core/web/ui/shell-frame.tsx).
 const shellAside = (page: Page) => page.locator('xpath=//aside[following-sibling::div[.//main]]');
 const sideNav = (page: Page) => shellAside(page).getByRole('navigation', { name: 'Hoofdmenu' });
 const menuButton = (page: Page) => page.locator('header').getByRole('button', { name: 'Menu openen' });
@@ -46,7 +46,7 @@ async function signInAsAdmin(page: Page): Promise<void> {
   await signIn(page, await createAccount('admin', { totp: true }));
 }
 
-// Laadt de pagina, wacht op de kop, laadt eventueel een stijlvariant en zet muis en focus neutraal.
+// Loads the page, waits for the heading, loads a style variant if given and puts mouse and focus in a neutral place.
 async function open(page: Page, url: string, fixture?: Fixture): Promise<void> {
   await page.goto(url);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -56,7 +56,7 @@ async function open(page: Page, url: string, fixture?: Fixture): Promise<void> {
 }
 
 async function noHorizontalScroll(page: Page, context: string): Promise<void> {
-  // Als tekst: de e2e-tsconfig kent geen DOM-types.
+  // As text: the e2e tsconfig has no DOM types.
   const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
   expect(overflow, `horizontaal scrollen: ${context}`).toBeLessThanOrEqual(0);
 }
@@ -65,7 +65,7 @@ async function height(locator: Locator): Promise<number> {
   return (await locator.boundingBox())?.height ?? 0;
 }
 
-// Elk zichtbaar item in de balk (links en knoppen) is minstens 44 px hoog.
+// Every visible item in the bar (links and buttons) is at least 44 px high.
 async function barItemsAtLeast44(page: Page, context: string): Promise<void> {
   const items = page.locator('header').locator('a:visible, button:visible');
   const count = await items.count();
@@ -75,7 +75,7 @@ async function barItemsAtLeast44(page: Page, context: string): Promise<void> {
   }
 }
 
-// Draait in de browser. De node-tsconfig van e2e kent geen DOM-types, daarom via Reflect en met `unknown` (zoals
+// Runs in the browser. The node tsconfig of e2e has no DOM types, hence via Reflect and with `unknown` (as
 // readStyles in e2e/app-thema.spec.ts).
 function readCss(element: unknown, property: string): string {
   const read: unknown = Reflect.get(globalThis, 'getComputedStyle');
