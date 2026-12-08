@@ -289,7 +289,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
 - [ ] Part G: the other `src/core/api` directories.
 - [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`.
-- [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs` (`test/scripts/english-comments-i.test.ts`).
 - [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end.
 - [ ] Part K: the role gate in `rails/hooks/lib`.
 - [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.

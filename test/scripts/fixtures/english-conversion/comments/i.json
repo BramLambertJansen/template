@@ -127,5 +127,111 @@
     "scripts/kit/meting.mjs": ["AC-19", "AC-25", "AC-35", "AC-44", "english-conversion-expand/AC-25"],
     "scripts/kit/migratie-volgorde.mjs": ["AC-7"]
   },
-  "kept": []
+  "kept": [
+    {
+      "file": "scripts/kit/feiten.mjs",
+      "text": " Usage: node scripts/kit/feiten.mjs [gates|adr|specs|migraties|routes|permissies|foutcodes|koppelingen|componenten|tokens|fase|recepten] [--alle] [--json]",
+      "class": "quote"
+    },
+    {
+      "file": "scripts/kit/kooi.mjs",
+      "text": "* @param {string} binnen @param {string} buiten ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leerpunt-bewijs.mjs",
+      "text": "* @param {string} uit ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "* @type {Stap[]} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leerpunt-check.mjs",
+      "text": "* @param {string} repo @param {Gebeurtenis} g @param {Stap} stap ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "* @type {Regel[]} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "* @param {Regel} regel @param {Set<string>} diff @param {string} naam ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leerpunt.mjs",
+      "text": "* @param {Regel} regel @param {string} naam ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leesbudget.mjs",
+      "text": "  - Notice from ceil(0,85 × limit): \"let op: … op <n> % van de grens; verplaats naar een lagere laag\"; never red.",
+      "class": "quote"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "* @typedef {{ secties: string[], alle: boolean }} Aanroep ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "* @param {string} sleutel @param {() => Promise<unknown>} maak ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leespad-feiten.mjs",
+      "text": "* @param {boolean} alle ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "* @typedef {{ naam: string, waarde: number }} Eenheid ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "* @typedef {{ streefwaarde: number | null, eenheid: 'bytes' | 'regels', aantal: number, boven: number, grootste: Eenheid[] }} Meting ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "* @param {number} waarde @param {'bytes' | 'regels'} eenheid ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/leespad.mjs",
+      "text": "* Minimum growth for \"let op\" (ADR 0070 point 1). @param {'bytes' | 'regels'} eenheid ",
+      "class": "quote"
+    },
+    {
+      "file": "scripts/kit/meting-trend.mjs",
+      "text": "* @typedef {{ nummer: number, ciRood: Waarde, reviewrondes: Waarde }} Pr ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "* @typedef {{ van: number, tot: number } | null} Venster ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "* @type {Regel} ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "* @param {Telling} t @param {Regel} r @param {boolean} geweigerd ",
+      "class": "commented-code"
+    },
+    {
+      "file": "scripts/kit/meting.mjs",
+      "text": "* @param {readonly Regel[]} alle @param {string | undefined} filterBranch @param {CiVoor} ciVoor ",
+      "class": "commented-code"
+    }
+  ]
 }
