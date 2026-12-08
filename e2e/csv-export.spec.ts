@@ -4,7 +4,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Spec csv-export: de knop in het DataTable-voorbeeld op de echte stack.
+// Spec csv-export: the button in the DataTable example on the real stack.
 const BOM = '﻿';
 const HEADER = 'Naam;Rol';
 const ANNA = 'Anna de Vries;Gebruiker';

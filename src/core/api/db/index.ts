@@ -6,35 +6,36 @@ import { createWithUser } from './with-user.ts';
 
 const { databaseUrl, jobsDatabaseUrl } = env();
 const pool = createPool(databaseUrl);
-// Achtergrondtaken als app_jobs (ADR 0050 punt 2): een eigen, kleinere pool; verbindt pas bij de eerste taak of de
-// opstartcontrole. Twee plekken: een lopende batch en de opstartcontrole of een tweede taak tegelijk.
+// Background jobs as app_jobs (ADR 0050 point 2): an own, smaller pool; connects only at the first job or the
+// startup check. Two slots: a running batch and the startup check or a second job at the same time.
 const JOBS_POOL_SIZE = 2;
 const jobsPool = createPool(jobsDatabaseUrl, { applicationName: 'jobs', max: JOBS_POOL_SIZE });
-// Verbinden en query elk hooguit 900 ms: samen korter dan de timeout van readiness (2 s, src/core/api/server/compose.ts), zodat de
-// ping altijd vóór de volgende controle zelf eindigt.
+// Connect and query each at most 900 ms: together shorter than the readiness timeout (2 s,
+// src/core/api/server/compose.ts), so the ping always ends by itself before the next check.
 const PING_TIMEOUT_MS = 900;
 const ping = createPing(databaseUrl, PING_TIMEOUT_MS);
 
-// De enige ingang naar de database (framework §1, §6): de rest van de module is intern.
+// The only entry to the database (framework §1, §6): the rest of the module is internal.
 export const withUser = createWithUser(pool);
 
-// Eén batch van een achtergrondtaak als app_jobs met een advisory lock (ADR 0050 punt 1–2); alleen voor de runner, die hem
-// meekrijgt van runServer (src/core/api/server.ts).
+// One batch of a background job as app_jobs with an advisory lock (ADR 0050 point 1–2); only for the runner, which
+// gets it from runServer (src/core/api/server.ts).
 export const withJob = createWithJob(jobsPool);
 
-// De opstartcontrole vóór startServer (ADR 0049 punt 3): kan de server als app_jobs verbinden? Faalt → de server start niet.
+// The startup check before startServer (ADR 0049 point 3): can the server connect as app_jobs? Fails → the server does
+// not start.
 export const checkJobsDatabase = createJobsCheck(jobsPool);
 
-// Alleen voor readiness (GET /api/ready, ADR 0049): leest niets, zet geen gebruiker, eigen verbinding.
+// Only for readiness (GET /api/ready, ADR 0049): reads nothing, sets no user, own connection.
 export const pingDatabase = ping.ping;
 
-// Alleen bij het stoppen van het proces (startServer, onStopped), na het stoppen van de runner: daarna faalt elke withUser()
-// en elke withJob().
+// Only when the process stops (startServer, onStopped), after the runner stops: after that every withUser() and every
+// withJob() fails.
 export async function closeDatabase(): Promise<void> {
   await Promise.all([pool.end(), ping.end(), jobsPool.end()]);
 }
 
-// De schakelaar van een koppeling (spec koppelingsregister); het register leest hem via readSwitch.
+// The switch of an integration (spec koppelingsregister); the registry reads it through readSwitch.
 export { readIntegrationSwitch } from './integration-switch.ts';
 
 export type { Actor, SessionStrength, Tx, WithUserOptions } from './with-user.ts';

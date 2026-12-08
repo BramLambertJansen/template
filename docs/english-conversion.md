@@ -284,16 +284,18 @@ Each PR ticks its own line with the test file that proves it; the last part also
       `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
 - [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
 - [ ] Part C: `src/core/web`, `src/core/shared`.
-- [ ] Part D: `src/shared`, `src/api`.
-- [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
+- [x] Part D: `src/shared`, `src/api`, 47 files, 218 units (`test/scripts/english-comments-d.test.ts`).
+- [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units (`test/scripts/english-comments-e.test.ts`).
 - [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
 - [ ] Part G: the other `src/core/api` directories.
-- [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`.
-- [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units
+      (`test/scripts/english-comments-h.test.ts`).
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs` (`test/scripts/english-comments-i.test.ts`).
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units
       (`test/scripts/english-comments-j.test.ts`).
-- [ ] Part K: the role gate in `rails/hooks/lib`.
-- [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
+- [x] Part K: the role gate in `rails/hooks/lib` (`test/scripts/english-comments-k.test.ts`).
+- [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`;
+      `test/scripts/english-comments-l.test.ts`).
 - [ ] Part M: `test/hooks`, first half.
 - [ ] Part N: `test/hooks`, second half.
 - [ ] Part O: `test/rails`, first half.

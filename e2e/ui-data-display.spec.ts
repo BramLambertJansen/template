@@ -97,14 +97,14 @@ for (const width of [375, 1280]) {
     }) => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await openCatalogue(page);
-      // De langste overgang op de pagina in ms; de menusheet van de schil heeft er altijd een (duration-normal).
+      // The longest transition on the page in ms; the menu sheet of the shell always has one (duration-normal).
       const longestTransition = () =>
         page.evaluate<number>(
           "Math.max(0, ...[...document.querySelectorAll('*')].flatMap((element) => getComputedStyle(element)" +
             ".transitionDuration.split(',').map((duration) => parseFloat(duration) * 1000)))",
         );
       expect(await longestTransition()).toBeGreaterThan(1);
-      // Bij reduced motion kort de kit elke overgang in tot onder 1 ms (src/core/web/styles/index.css).
+      // With reduced motion the kit shortens every transition to below 1 ms (src/core/web/styles/index.css).
       await page.emulateMedia({ reducedMotion: 'reduce' });
       expect(await longestTransition()).toBeLessThan(1);
       const section = page.getByRole('region', { name: 'DataTable', exact: true });

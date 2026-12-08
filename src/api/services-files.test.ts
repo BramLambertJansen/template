@@ -9,12 +9,14 @@ import { FILE_LIMITS } from '#shared/limits.ts';
 import { buildApp } from './app.ts';
 import { createServices, type AppServices } from './services.ts';
 
-// create-server/AC-13 (docs/template/specs/create-server.md): createServices(auth, { files }) zet de meegegeven service in
-// services.files; zonder files een service zonder adapter (STORAGE_UNAVAILABLE); buildApp met services.files = A en
-// files.service = B laat GET /api/files A gebruiken. Zonder database: nep-withUser en nep-AuthGateway met een sessie.
+// create-server/AC-13 (docs/template/specs/create-server.md): createServices(auth, { files }) puts the given service in
+// services.files; without files a service without an adapter (STORAGE_UNAVAILABLE); buildApp with services.files = A
+// and files.service = B makes GET /api/files use A. Without a database: a fake withUser and a fake AuthGateway with a
+// session.
 const auth = unsafeCast<Auth>({}, 'test: createServices bewaart auth alleen in closures, geen aanroep in deze test');
 
-// Een beschikbare stub: ensureAvailable legt de aanroep vast en gooit een eigen fout, zodat de route stopt vóór de database.
+// An available stub: ensureAvailable records the call and throws its own error, so that the route stops before the
+// database.
 function stubService(name: string) {
   const ensureAvailable = vi.fn<() => void>(() => {
     throw new AppError('STORAGE_UNAVAILABLE', { cause: new Error(name) });

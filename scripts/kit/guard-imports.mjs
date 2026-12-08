@@ -1,31 +1,32 @@
-// Leerpunt #432: wat de guard of een hook draait, laadt alleen Node-builtins en bestanden die er op runtime staan.
-// De guard-jobs in .github/workflows/guard.yml draaien zonder install op een checkout van de hele commit (ADR 0045
-// punt 15–19): daar mag alles in de repo, maar geen npm-pakket. De lader (.claude/hooks/laden.mjs) pakt alleen de
-// tree `rails/hooks` van main uit en start de hook daar (R-ROLE-09): een hook mag dus niet buiten `rails/hooks/`
-// importeren, en een stub in `.claude/hooks` niet buiten `.claude/hooks/`. Lint, typecheck en unit-tests zien geen
-// van beide, want lokaal staan node_modules en de hele repo er. Deze module loopt de importgraaf af met
-// dependency-cruiser (een parser, R-CODE-01) vanaf alle ingangen. Hij draait zelf alleen in de tests
-// (test/rails/guard-imports.test.ts) en hoort niet bij die graaf.
-// Bekende gaten: een dynamische import met een berekende naam (`import(naam)`) en
-// `process.getBuiltinModule('module')` zijn statisch niet als import te zien.
+// Lesson #432: what the guard or a hook runs loads only Node built-ins and files that are there at runtime.
+// The guard jobs in .github/workflows/guard.yml run without install on a checkout of the whole commit (ADR 0045
+// point 15–19): there anything in the repo may load, but no npm package. The loader (.claude/hooks/laden.mjs) unpacks
+// only the tree `rails/hooks` of main and starts the hook there (R-ROLE-09): so a hook may not import outside
+// `rails/hooks/`, and a stub in `.claude/hooks` not outside `.claude/hooks/`. Lint, typecheck and unit tests see
+// neither, because locally node_modules and the whole repo are there. This module walks the import graph with
+// dependency-cruiser (a parser, R-CODE-01) from all entry points. It runs itself only in the tests
+// (test/rails/guard-imports.test.ts) and is not part of that graph.
+// Known gaps: a dynamic import with a computed name (`import(naam)`) and
+// `process.getBuiltinModule('module')` cannot be seen statically as an import.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { cruise } from 'dependency-cruiser';
 
 const workflow = '.github/workflows/guard.yml';
 const hookDirs = ['.claude/hooks', 'rails/hooks'];
-// `node <script>` in een run-stap, ook in een blok met meerdere regels of na `;`, `&&`, `|`.
+// `node <script>` in a run step, also in a block with several lines or after `;`, `&&`, `|`.
 const nodeRun = /(?:^|[\s;&|])node\s+([\w./-]+\.(?:mjs|cjs|js))\b/g;
-// Elke andere vorm (`node --optie script.mjs`, `node -e`) zou stil geen ingang worden: dan faalt de check dicht.
+// Every other form (`node --optie script.mjs`, `node -e`) would silently become no entry point: so the check fails
+// closed.
 const otherNodeRun = /(?:^|[\s;&|])node\s+-/;
-// node:module geeft createRequire en register: daarmee laadt code een pakket buiten de importgraaf om.
+// node:module gives createRequire and register: with those, code loads a package around the import graph.
 const forbiddenBuiltins = new Set(['module']);
 
 /** @typedef {{ from: string, to: string, reason: 'npm-pakket' | 'node:module' | 'buiten-hookmap' }} Violation */
 
 /**
- * Ingangen relatief aan baseDir, gesorteerd: elk script dat guard.yml met `node` start, plus elke `.mjs` direct in
- * een hookmap (de lader start `rails/hooks/<naam>.mjs`, de stubs staan in `.claude/hooks`).
+ * Entry points relative to baseDir, sorted: every script that guard.yml starts with `node`, plus every `.mjs` directly
+ * in a hook directory (the loader starts `rails/hooks/<naam>.mjs`, the stubs are in `.claude/hooks`).
  * @param {string} baseDir
  */
 export function guardEntries(baseDir) {
@@ -50,7 +51,7 @@ export function guardEntries(baseDir) {
 }
 
 /**
- * Elke import in de graaf vanaf guardEntries die op runtime niet laadt, gesorteerd.
+ * Every import in the graph from guardEntries that does not load at runtime, sorted.
  * @param {string} baseDir
  * @returns {Promise<Violation[]>}
  */
@@ -86,7 +87,8 @@ function loadReason(dependency) {
 }
 
 /**
- * Lokale imports die vanaf een hookingang buiten zijn map uitkomen; de graaf erachter telt al bij de npm-controle.
+ * Local imports that end up outside its directory from a hook entry point; the graph behind them already counts in the
+ * npm check.
  * @param {Map<string, { dependencies: { couldNotResolve: boolean, resolved: string, module: string, dependencyTypes: string[] }[] }>} modules
  * @param {string} entry
  * @param {string} zone
@@ -116,7 +118,7 @@ function inNodeModules(file) {
   return file.split('/').includes('node_modules');
 }
 
-/** Een opgelost bestand in de repo, buiten node_modules; een kaal pakket of iets onoplosbaars is dat nooit.
+/** A resolved file in the repo, outside node_modules; a bare package or something unresolvable never is.
  * @param {{ couldNotResolve: boolean, resolved: string, dependencyTypes: string[] }} dependency */
 function ownFile(dependency) {
   if (dependency.couldNotResolve || inNodeModules(dependency.resolved)) return false;

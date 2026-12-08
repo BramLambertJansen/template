@@ -1,12 +1,13 @@
-// Bewijsjob voor een PR die een leerpunt sluit (ADR 0078 punt 1, spec leerlus-bewijs AC-1 t/m AC-4). Drie stappen, elk een
-// eigen workflowstap zodat alleen de eerste een token heeft:
-//   voorbereiden <uit.json>                 met GH_TOKEN: gesloten issues (closingIssuesReferences) met labels, en de
-//                                           beschrijving uit de event-payload, naar een bestand
-//   plan <in.json> <head-map> <basis-sha> <plan.json>   zonder token: sectie ## Leerpunt toetsen tegen diff en treden
-//   draai <plan.json> <head-map> <basis-map>            zonder token: elk bewijsbestand op basis (rood op een assertie,
-//                                                       bij een typetest: compileert niet) en head (groen)
-//   basis <plan.json> <head-map> <basis-map>            worktree van de merge-base als basismap (vóór de install)
-// Buiten CI lopen de runs via inKooi (R-TOOL-03); in CI is de wegwerp-runner de grens. Alleen `node:`- en relatieve imports.
+// Evidence job for a PR that closes a lesson (ADR 0078 point 1, spec leerlus-bewijs AC-1 to AC-4). Three steps, each
+// its own workflow step so only the first has a token:
+//   voorbereiden <uit.json>                 with GH_TOKEN: closed issues (closingIssuesReferences) with labels, and the
+//                                           description from the event payload, to a file
+//   plan <in.json> <head-map> <basis-sha> <plan.json>   without a token: check section ## Leerpunt against diff, steps
+//   draai <plan.json> <head-map> <basis-map>            without a token: every evidence file on base (red on an
+//                                                       assertion, for a type test: does not compile) and head (green)
+//   basis <plan.json> <head-map> <basis-map>            worktree of the merge-base as base directory (before install)
+// Outside CI the runs go via inKooi (R-TOOL-03); in CI the throwaway runner is the boundary. Only `node:` and relative
+// imports.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -30,7 +31,7 @@ function env(naam) {
 }
 
 /**
- * De gesloten issues met labels, en de body als GitHub die geeft (voor de plek, spec leerlus-herzien AC-3).
+ * The closed issues with labels, and the body when GitHub gives it (for the place, spec leerlus-herzien AC-3).
  * @param {unknown} data @returns {{ nummer: number, labels: string[], body?: string }[]}
  */
 export function leesGesloten(data) {
@@ -68,7 +69,7 @@ function git(map, args) {
 }
 
 /**
- * Toegevoegde of gewijzigde paden tussen de merge-base en HEAD (`git diff --name-status -z`).
+ * Added or changed paths between the merge-base and HEAD (`git diff --name-status -z`).
  * @param {string} uitvoer @returns {string[]}
  */
 export function diffPaden(uitvoer) {
@@ -88,7 +89,7 @@ export function diffPaden(uitvoer) {
   return paden;
 }
 
-/** @param {string[]} args invoer, head-map, basis-sha, uitvoerbestand */
+/** @param {string[]} args input, head directory, base SHA, output file */
 function plan([invoer = '', head = '', basisSha = '', uit = '']) {
   const { gesloten, body } = JSON.parse(readFileSync(invoer, 'utf8'));
   const splitsing = git(head, ['merge-base', basisSha, 'HEAD']).trim();
@@ -101,8 +102,8 @@ function plan([invoer = '', head = '', basisSha = '', uit = '']) {
 }
 
 /**
- * De opdracht voor één bewijsbestand. Unit: vitest met JSON-verslag naar een bestand. Type: `tsc -p` op een tijdelijke
- * tsconfig met alleen dat bestand, want de vitest-projecten draaien geen typecheck; de uitslag is dan de exitstatus.
+ * The command for one evidence file. Unit: vitest with a JSON report to a file. Type: `tsc -p` on a temporary tsconfig
+ * with only that file, because the vitest projects run no typecheck; the result is then the exit status.
  * @param {{ pad: string, soort: string }} run @param {string} verslag
  */
 export function opdracht(run, verslag) {
@@ -114,7 +115,7 @@ export const TYPE_CONFIG = '.leerpunt-tsconfig.json';
 export const VERSLAG = '.leerpunt-vitest.json';
 
 /**
- * De tijdelijke tsconfig voor een typetest: die van de laag (web of node) met alleen het bewijsbestand.
+ * The temporary tsconfig for a type test: the one of the layer (web or node) with only the evidence file.
  * @param {string} pad @returns {string}
  */
 export function typeConfig(pad) {
@@ -135,7 +136,7 @@ function start(args, map) {
 
 /** @param {{ pad: string, soort: string }} run @param {string} map */
 function draaiEen(run, map) {
-  // In de werkmap, niet in de tmp van de host: de kooi ziet alleen de werkmap (R-TOOL-03).
+  // In the worktree, not in the tmp of the host: the cage sees only the worktree (R-TOOL-03).
   const verslag = path.join(map, VERSLAG);
   rmSync(verslag, { force: true });
   if (run.soort === 'type') writeFileSync(path.join(map, TYPE_CONFIG), typeConfig(run.pad));
@@ -145,7 +146,7 @@ function draaiEen(run, map) {
   return metExit(leesVitest(json, run.pad), status);
 }
 
-/** De omgeving zonder token of geheim voor de PR-code (AC-3). */
+/** The environment without a token or secret for the PR code (AC-3). */
 export function zonderToken() {
   return Object.fromEntries(Object.entries(process.env).filter(([k]) => !/TOKEN|SECRET|PASSWORD|^ACTIONS_/i.test(k)));
 }
@@ -168,7 +169,7 @@ function draai(planBestand, head, basis) {
   if (fouten.length > 0) process.exitCode = 1;
 }
 
-/** Een worktree van de merge-base als basismap; alleen als er iets te draaien valt. @param {string} planBestand @param {string} head @param {string} basis */
+/** A worktree of the merge-base as base directory; only when there is something to run. @param {string} planBestand @param {string} head @param {string} basis */
 function maakBasis(planBestand, head, basis) {
   const { runs, splitsing } = JSON.parse(readFileSync(planBestand, 'utf8'));
   const nodig = lijst(runs).length > 0;
@@ -179,7 +180,7 @@ function maakBasis(planBestand, head, basis) {
 
 async function main() {
   const [woord = '', ...args] = process.argv.slice(2);
-  // `prepare`, `base` en `run` lezen als `voorbereiden`, `basis` en `draai` (spec english-conversion-expand, AC-19).
+  // `prepare`, `base` and `run` read as `voorbereiden`, `basis` and `draai` (spec english-conversion-expand, AC-19).
   const stap = canonical('lessonEvidenceSubcommands', woord) ?? woord;
   if (stap === 'voorbereiden') await voorbereiden(args[0] ?? '');
   else if (stap === 'plan') plan(args);

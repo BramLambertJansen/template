@@ -1,6 +1,6 @@
-// ac-toets (spec ac-toets, leerpunt #793): een acceptatiecriterium dat tegenover `git merge-base origin/main HEAD` nieuw
-// of gewijzigd is, noemt achter `Toets:` een testbestand. Strikt kanaal van `pnpm ratchet`: nooit in .kit/baseline.json.
-// Bestaande, ongewijzigde AC's hoeven het veld niet te hebben (besluit eigenaar 2026-11-19).
+// ac-toets (spec ac-toets, lesson #793): an acceptance criterion that is new or changed against
+// `git merge-base origin/main HEAD` names a test file after `Toets:`. Strict channel of `pnpm ratchet`: never in
+// .kit/baseline.json. Existing, unchanged ACs need not have the field (owner decision 2026-11-19).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -22,12 +22,12 @@ import { dutchRid, ridPrefixEntries } from './rename-map.mjs';
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ id: string, regel: number, tekst: string }} AcItem */
 
-// Een AC-item: `- **<ns>/AC-n**` in kolom 0 plus de vervolgregels tot een regel die met `-` of `#` begint of leeg is,
-// dezelfde grens als `NIEUWE_AC` in check-docs.mjs.
+// An AC item: `- **<ns>/AC-n**` in column 0 plus the continuation lines up to a line that starts with `-` or `#` or is
+// empty, the same boundary as `NIEUWE_AC` in check-docs.mjs.
 const AC_ITEM = /^- \*\*([a-z0-9][\w.-]*)\/(AC-\d+)\*\*[^\n]*(?:\n(?![-#]|[ \t]*$)[^\n]*)*/gm;
 // The words come from rails/hooks/lib/bilingual.mjs in Dutch and English (spec english-conversion-expand/AC-10, AC-12).
-// De merktekens van regel 14 tellen niet als wijziging (besluit eigenaar 2026-11-19); `(nog niet gebouwd)` is geen
-// merkteken van regel 14 en blijft staan.
+// The markers of rule 14 do not count as a change (owner decision 2026-11-19); `(nog niet gebouwd)` is no marker of
+// rule 14 and stays.
 const MERKTEKENS = conceptOf('pathMarker').pairs.filter(([nl]) => nl !== '(nog niet gebouwd)');
 const MERKTEKEN = new RegExp(`\\s*(?:${MERKTEKENS.map(([nl]) => escape(nl)).join('|')})`, 'g');
 // The English markers are common words (decision D9): they read as a marker only directly after the closing backtick
@@ -37,14 +37,14 @@ const ENGELS_MERKTEKEN = new RegExp(
   `(\`[^\`\\n]*\`)(?:([ \\t]*(?:\\n[ \\t]*)?)(${MERKTEKENS.map(([, en]) => escape(en)).join('|')}))?`,
   'g',
 );
-// Niet direct na een backtick: `` `Toets:` `` als code in de tekst is geen veld en mag het echte veld niet opslokken. The
+// Not directly after a backtick: `` `Toets:` `` as code in the text is no field and may not swallow the real field. The
 // English `Test:` is a common word, so it also needs no letter before it (decision D9).
 const LABEL = `(?:${conceptOf('testField')
   .pairs.map(([nl, en]) => `(?<!\`)${escape(nl)}|(?<![\`\\p{L}\\p{N}_])${escape(en)}`)
   .join('|')})`;
 const TOETS = new RegExp(`${LABEL}\\s+\`([^\`\\n]*)\``, 'gu');
 const MET_EXTENSIE = /[^/]+\.[a-z0-9]+$/i;
-// Een `Toets:`-pad met het merkteken erachter: na witruimte met hooguit één regeleinde, zoals regel 14 (ac-toets/AC-7).
+// A `Toets:` path with the marker after it: after whitespace with at most one line break, like rule 14 (ac-toets/AC-7).
 const TOETS_MET_MERKTEKEN = new RegExp(
   `${LABEL}\\s+\`([^\`\\n]*)\`(?:(?:[ \\t]*\\n)?[ \\t]*(${MERKTEKENS.flat().map(escape).join('|')}))?`,
   'gu',
@@ -78,9 +78,9 @@ export function nederlandseRids(tekst, entries = RID_PREFIXES) {
 }
 
 /**
- * De tekst met elk Engels woord van een AC-item in zijn Nederlandse vorm (decision D2), verder byte voor byte: `Test:` voor
- * een pad, `(new)`, `(example)` en `(withdrawn)` direct na een pad, `(not yet built)` en `Withdrawn by ADR` (AC-12, AC-31),
- * en elk R-id in de Nederlandse vorm van zijn voorvoegsel (AC-42).
+ * The text with each English word of an AC item in its Dutch form (decision D2), otherwise byte for byte: `Test:` before
+ * a path, `(new)`, `(example)` and `(withdrawn)` directly after a path, `(not yet built)` and `Withdrawn by ADR` (AC-12,
+ * AC-31), and each R-id in the Dutch form of its prefix (AC-42).
  * @param {string} tekst
  */
 export function nederlandseWoorden(tekst) {
@@ -92,33 +92,33 @@ export function nederlandseWoorden(tekst) {
 }
 
 /**
- * Witruimte wordt één spatie en de merktekens vallen weg (ac-toets/AC-2), na `nederlandseWoorden`, zodat een Engelse
- * kopie niet als gewijzigd telt (AC-12).
+ * Whitespace becomes one space and the markers drop out (ac-toets/AC-2), after `nederlandseWoorden`, so an English copy
+ * does not count as changed (AC-12).
  * @param {string} tekst
  */
 export function normaliseer(tekst) {
   return nederlandseWoorden(tekst).replace(MERKTEKEN, '').replace(/\s+/g, ' ').trim();
 }
 
-/** Minstens één `Toets:` met een testpad tussen backticks, met extensie en zonder plaatshouder (ac-toets/AC-1). @param {string} tekst */
+/** At least one `Toets:` with a test path between backticks, with extension and without placeholder (ac-toets/AC-1). @param {string} tekst */
 export function geldigeToets(tekst) {
   return [...tekst.matchAll(TOETS)].some(([, pad = '']) => geldigPad(pad));
 }
 
-/** Een testpad met extensie en zonder plaatshouder (ac-toets/AC-1). @param {string} pad */
+/** A test path with extension and without placeholder (ac-toets/AC-1). @param {string} pad */
 function geldigPad(pad) {
   return !pad.includes('<') && TESTBESTAND.test(pad) && MET_EXTENSIE.test(pad);
 }
 
 /**
- * De AC-items van de eigen namespace, met regelnummer en genormaliseerde tekst.
+ * The AC items of the own namespace, with line number and normalised text.
  * @param {string} tekst @param {ReadonlySet<string | undefined>} eigen @returns {AcItem[]}
  */
 export function acItems(tekst, eigen) {
   return ruweItems(tekst, eigen).map((item) => ({ ...item, tekst: normaliseer(item.tekst) }));
 }
 
-/** Zoals `acItems`, maar met de tekst van het item zoals hij er staat. @param {string} tekst @param {ReadonlySet<string | undefined>} eigen @returns {AcItem[]} */
+/** Like `acItems`, but with the text of the item as it stands. @param {string} tekst @param {ReadonlySet<string | undefined>} eigen @returns {AcItem[]} */
 function ruweItems(tekst, eigen) {
   const schoon = tekst.replaceAll('\r\n', '\n');
   return [...schoon.matchAll(AC_ITEM)]
@@ -132,7 +132,7 @@ function eigenNamen(file, tekst) {
 }
 
 /**
- * Overtredingen van één spec: nieuwe of gewijzigde items zonder geldige `Toets:`, behalve vervallen AC's (ac-toets/AC-4).
+ * Violations of one spec: new or changed items without a valid `Toets:`, except withdrawn ACs (ac-toets/AC-4).
  * @param {{ file: string, nu: string, toen: { file: string, tekst: string } | null }} spec
  * @param {ReadonlySet<string>} vervallen
  * @returns {Violation[]}
@@ -151,9 +151,9 @@ export function specViolations({ file, nu, toen }, vervallen) {
 }
 
 /**
- * AC-7 en AC-8: een eigen AC dat in de werkmap gebouwd is (`gebouwdNu`) en tegenover de merge-base nieuw of gewijzigd is,
- * of daar niet gebouwd was (`gebouwdToen`), heeft per `Toets:`-pad (behalve `(vervallen)` of `(voorbeeld)`) geen `(nieuw)`,
- * een bestaand bestand (`lees` geeft niet null) dat het id als heel woord noemt.
+ * AC-7 and AC-8: an own AC that is built in the worktree (`gebouwdNu`) and is new or changed against the merge-base, or
+ * was not built there (`gebouwdToen`), has per `Toets:` path (except `(vervallen)` or `(voorbeeld)`) no `(nieuw)`, and an
+ * existing file (`lees` does not return null) that names the id as a whole word.
  * @param {{ file: string, nu: string, toen: { file: string, tekst: string } | null }} spec
  * @param {{ gebouwdNu: ReadonlySet<string>, gebouwdToen: ReadonlySet<string>, lees: (pad: string) => string | null }} dekking
  * @returns {Violation[]}
@@ -199,8 +199,8 @@ function toetsPadFout({ file, id, pad }, fout) {
 }
 
 /**
- * AC-7 en AC-8 voor elke spec in de werkmap, ook een ongewijzigde: een AC wordt gebouwd doordat een test erbij komt.
- * Bij een onleesbare boom op de merge-base toetst dit niets; check-docs meldt dat al (`docs:ac:basis-onleesbaar`).
+ * AC-7 and AC-8 for every spec in the worktree, also an unchanged one: an AC becomes built when a test is added.
+ * With an unreadable tree at the merge-base this checks nothing; check-docs already reports it (`docs:ac:basis-onleesbaar`).
  * @param {string} root @returns {Violation[]}
  */
 function toetsPadUitGit(root) {
@@ -239,8 +239,8 @@ function lees(root, file) {
 }
 
 /**
- * Strikt kanaal van `pnpm ratchet` (ac-toets/AC-1 t/m AC-5): getrackte specs in de werkmap tegenover de merge-base, met
- * hernoemingen volgens `git diff -M`; zonder basis rood, lokaal en in CI (ac-toets/AC-5, spec gate-basis).
+ * Strict channel of `pnpm ratchet` (ac-toets/AC-1 to AC-5): tracked specs in the worktree against the merge-base, with
+ * renames per `git diff -M`; without a base red, locally and in CI (ac-toets/AC-5, spec gate-basis).
  * @param {string} root @returns {Violation[]}
  */
 export function acToetsUitGit(root) {
@@ -250,8 +250,8 @@ export function acToetsUitGit(root) {
   const getrackt = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((file) => file !== '');
   const status = git(root, ['diff', '-M', '--name-status', '-z', basis]);
   const hernoemd = leesHernoemingen(status ?? '');
-  // Alleen specs die tegenover de basis veranderd zijn (een ongewijzigde spec heeft geen nieuwe AC); faalt git, dan
-  // toetst de check alles in plaats van stil groen te zijn.
+  // Only specs that changed against the base (an unchanged spec has no new AC); when git fails, the check tests
+  // everything instead of being silently green.
   const gewijzigd = status === null ? null : new Set(status.split('\0'));
   const read = (/** @type {string} */ file) => lees(root, file) ?? '';
   const nieuwOfGewijzigd = getrackt
@@ -269,7 +269,7 @@ export function acToetsUitGit(root) {
   return [...nieuwOfGewijzigd, ...toetsPadUitGit(root)];
 }
 
-// Los gedraaid zou dit bestand niets melden en met 0 eindigen; alleen de ratchet roept de check aan (leerpunt #752).
+// Run on its own this file would report nothing and exit with 0; only the ratchet calls the check (lesson #752).
 if (import.meta.main) {
   console.error('✗ ac-toets draait alleen via de ratchet: gebruik `pnpm ratchet`.');
   process.exitCode = 1;

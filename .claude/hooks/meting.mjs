@@ -1,4 +1,4 @@
-// Stub (ADR 0045 punt 3): draait rails/hooks/meting.mjs zoals die op main van de remote staat, nooit de werkmapversie.
+// Stub (ADR 0045 point 3): runs rails/hooks/meting.mjs as it is on main of the remote, never the worktree version.
 import { draai } from './laden.mjs';
 
 draai('meting', false);

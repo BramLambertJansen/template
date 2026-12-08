@@ -2,8 +2,9 @@ import { sql } from 'drizzle-orm';
 import type { AuditActions, AuditFn } from '../../shared/audit.ts';
 import type { Tx } from './types.ts';
 
-// ctx.audit (ADR 0051, spec audit-log deel C): alleen een geregistreerde actie, details strict geparsed, dan app.audit in de
-// eigen tx van de route, zodat de regel met de actie terugrolt. Het doeltype komt uit de registratie, niet van de aanroeper.
+// ctx.audit (ADR 0051, spec audit-log, part C): only a registered action, details parsed strictly, then app.audit in
+// the route's own tx, so the row rolls back with the action. The target type comes from the registration, not from the
+// caller.
 export function createAuditFn(tx: Tx, actions: AuditActions): AuditFn {
   return async (action, targetId, details) => {
     const def = actions[action];

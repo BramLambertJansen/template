@@ -1,5 +1,5 @@
-// Framework §7: ontdek UI uit broncode, indexeer voor hergebruik, eis bereikbare voorbeelden en alle eindige varianten.
-// Geen uitzonderingenlijst. Dezelfde AST-index voedt feiten.mjs en de zichtbare componentenindex (Vite-plugin).
+// Framework §7: discover UI from source code, index it for reuse, require reachable examples and all finite variants.
+// No exception list. The same AST index feeds feiten.mjs and the visible component index (Vite plugin).
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { coverage } from './catalogus-graph.ts';

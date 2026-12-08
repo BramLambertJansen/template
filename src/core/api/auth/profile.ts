@@ -7,16 +7,16 @@ import { emailLinkKey, signedPart } from './one-time-use.ts';
 import { describeDevice } from './user-agent.ts';
 import { sessionRejection } from './session-policy.ts';
 
-// Het eigen account (spec eigen-account): naam wijzigen buiten /update-user om (dat endpoint is dicht: het accepteert ook
-// `image` en kent de grenzen van de app niet), eigen sessies zonder tokens naar de browser (/list-sessions is dicht) en het
-// bevestigen van een e-mailwijziging via de eigen POST-route (/verify-email is dicht). De route valideert de invoer; de
-// gebruiker en de sessie komen uit ctx.actor, nooit uit de invoer.
+// The own account (spec eigen-account): changing the name outside /update-user (that endpoint is closed: it also
+// accepts `image` and does not know the limits of the app), own sessions without tokens to the browser (/list-sessions
+// is closed) and confirming an email change via the own POST route (/verify-email is closed). The route validates the
+// input; the user and the session come from ctx.actor, never from the input.
 export async function renameUser(auth: Auth, userId: string, name: string): Promise<void> {
   const context = await auth.$context;
   await context.internalAdapter.updateUser(userId, { name });
 }
 
-// Wie vraagt: de gebruiker en zijn huidige sessie, uit ctx.actor.
+// Who asks: the user and their current session, from ctx.actor.
 export interface SessionOwner {
   readonly userId: string;
   readonly sessionId: string;
@@ -30,18 +30,19 @@ export interface OwnSession {
   readonly current: boolean;
 }
 
-// Een sessie die niet van deze gebruiker is of niet bestaat (zelfde fout: geen enumeratie).
+// A session that is not this user's or does not exist (same error: no enumeration).
 export class SessionNotFoundError extends Error {}
-// De eigen huidige sessie beëindig je met uitloggen, niet hier.
+// You end your own current session by logging out, not here.
 export class CurrentSessionError extends Error {}
-// Verlopen, vervalst, al gebruikt of van een ander account.
+// Expired, forged, already used or from another account.
 export class EmailLinkInvalidError extends Error {
   constructor(options?: ErrorOptions) {
     super('EMAIL_LINK_INVALID', options);
   }
 }
 
-// Nieuwste eerst. Sessies ouder dan de absolute duur weigert authGateway.getSession al, dus ze staan er niet in.
+// Newest first. authGateway.getSession already refuses sessions older than the absolute lifetime, so they are not in
+// it.
 export async function listOwnSessions(auth: Auth, who: SessionOwner, now: number = Date.now()): Promise<OwnSession[]> {
   const { internalAdapter } = await auth.$context;
   const user = await internalAdapter.findUserById(who.userId);
@@ -73,7 +74,7 @@ export async function revokeOtherSessions(auth: Auth, who: SessionOwner): Promis
   if (others.length > 0) await internalAdapter.deleteSessions(others.map((session) => session.token));
 }
 
-// De twee soorten link van een e-mailwijziging; alleen deze stappen bevestigt de route (een gewone verificatielink niet).
+// The two kinds of link of an email change; the route confirms only these steps (not a plain verification link).
 const STEPS: ReadonlyMap<string, 'oud' | 'nieuw'> = new Map([
   ['change-email-confirmation', 'oud'],
   ['change-email-verification', 'nieuw'],
@@ -86,7 +87,7 @@ const tokenPayload = z.object({
   exp: z.number().int(),
 });
 
-// Het token is een JWT; de handtekening controleert Better Auth zelf in verifyEmail. Hier alleen wat we nodig hebben.
+// The token is a JWT; Better Auth checks the signature itself in verifyEmail. Here only what we need.
 interface TokenFacts {
   readonly step: 'oud' | 'nieuw';
   readonly oldEmail: string;
@@ -117,13 +118,14 @@ function isUniqueViolation(error: unknown): boolean {
 export interface ConfirmEmailInput extends SessionOwner {
   readonly name: string;
   readonly token: string;
-  // De headers van het verzoek: Better Auth controleert dat de link bij de ingelogde gebruiker hoort (INVALID_USER).
+  // The headers of the request: Better Auth checks that the link belongs to the logged-in user (INVALID_USER).
   readonly headers: Headers;
 }
 
-// Een link werkt één keer (ADR 0075, spec inloggat-dichten): eerst wat zonder geheim te controleren is (vorm, geldigheid, en
-// dat de link bij het account van de actor hoort, met de vergelijking van Better Auth, anders verbrandt een link in het
-// verkeerde account), dan de claim; pas daarna controleert verifyEmail de handtekening. Elke weigering: EmailLinkInvalidError.
+// A link works once (ADR 0075, spec inloggat-dichten): first what can be checked without a secret (shape, validity, and
+// that the link belongs to the account of the actor, with the comparison of Better Auth, otherwise a link burns in the
+// wrong account), then the claim; only after that verifyEmail checks the signature. Every refusal:
+// EmailLinkInvalidError.
 async function claimLink(auth: Auth, input: ConfirmEmailInput, now: number = Date.now()): Promise<TokenFacts> {
   const signed = signedPart(input.token);
   if (signed === null) throw new EmailLinkInvalidError();
@@ -136,9 +138,9 @@ async function claimLink(auth: Auth, input: ConfirmEmailInput, now: number = Dat
   return facts;
 }
 
-// Stap 1 (oud adres) stuurt de link naar het nieuwe adres; stap 2 wijzigt het adres, trekt de andere sessies in en meldt het
-// oude adres (OV-7). Elke fout van Better Auth (verlopen, vervalst, andere gebruiker, onbekend account) en een adres dat
-// tussendoor bezet raakte (23505) is één fout: EmailLinkInvalidError.
+// Step 1 (old address) sends the link to the new address; step 2 changes the address, revokes the other sessions and
+// notifies the old address (OV-7). Every error of Better Auth (expired, forged, other user, unknown account) and an
+// address that got taken in between (23505) is one error: EmailLinkInvalidError.
 export async function confirmEmail(auth: Auth, input: ConfirmEmailInput): Promise<'oud' | 'nieuw'> {
   const { step, oldEmail, newEmail } = await claimLink(auth, input);
   try {
@@ -149,7 +151,7 @@ export async function confirmEmail(auth: Auth, input: ConfirmEmailInput): Promis
   }
   if (step === 'nieuw') {
     await revokeOtherSessions(auth, input);
-    // Een mislukte melding maakt de wijziging niet ongedaan: het adres is al gewijzigd.
+    // A failed notice does not undo the change: the address has already changed.
     try {
       await auth.mailing?.changed({ name: input.name, email: oldEmail }, newEmail);
     } catch (error) {

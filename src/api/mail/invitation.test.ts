@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { APP_NAME } from '#shared/app.ts';
 import { invitationMail } from './invitation.ts';
 
-// Uitnodiging (spec accountbeheer) in de mail-layout: onderwerp, de spectekst en de link in tekst én HTML.
+// Invitation (spec accountbeheer) in the mail layout: subject, the spec text and the link in text and HTML.
 test('uitnodiging: onderwerp, tekst en HTML met de link', () => {
   const mail = invitationMail({
     email: 'ada@example.test',

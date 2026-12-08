@@ -3,7 +3,7 @@ import { FILE_LIMITS } from '#shared/limits.ts';
 import { errorTexts } from '#web/copy/errors.ts';
 import { copy } from '#web/copy/ui.ts';
 
-// The form schema of the upload (spec bestandsopslag, "Formulier"): lives in the feature, not in the contract (a File
+// The form schema of the upload (spec bestandsopslag, "Form"): lives in the feature, not in the contract (a File
 // is not JSON). An empty or not-allowed type and a too large file give, before the request, the text of the error code
 // the API would otherwise give (files/AC-8, files/AC-9); the API checks again.
 const allowedTypes: readonly string[] = FILE_LIMITS.allowedTypes;

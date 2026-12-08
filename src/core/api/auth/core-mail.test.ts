@@ -7,14 +7,14 @@ import { AccountAlreadyActiveError, AccountNotFoundError } from './invitations.t
 import type { Mailing } from './mailing.ts';
 import { createSendResetPassword } from './reset-password.ts';
 
-// sendCoreMail (spec mail-outbox, deel B, review-bevinding 3): tussen de controle "nog geen credential" en de callback van
-// Better Auth kan de gebruiker een wachtwoord instellen. De callback kiest dan de credential-tak; voor een core.invitation-rij
-// mag er geen resetmail uit. Nagebootst: de controle ziet geen credential, de callback (het echte createSendResetPassword)
-// wel; requestPasswordReset roept die callback aan, zoals Better Auth doet.
+// sendCoreMail (spec mail-outbox, part B, review finding 3): between the check "no credential yet" and the Better Auth
+// callback the user can set a password. The callback then takes the credential branch; for a core.invitation row no
+// reset mail may go out. Simulated: the check sees no credential, the callback (the real createSendResetPassword)
+// does; requestPasswordReset calls that callback, as Better Auth does.
 const USER = { id: 'u1', email: 'rita@example.test', name: 'Rita' };
 
-// Standaard (deel B): de controle ziet geen credential, de callback wel. `vanishing` draait dat om (deel D, AC-41): de controle
-// ziet een credential, daarna verdwijnt hij en de callback ziet er geen meer.
+// Default (part B): the check sees no credential, the callback does. `vanishing` reverses that (part D, AC-41): the check
+// sees a credential, then it disappears and the callback no longer sees one.
 function fixture({ vanishing = false }: { vanishing?: boolean } = {}) {
   const sendInvitation = vi.fn<(invitation: { url: string }) => Promise<void>>(() => Promise.resolve());
   const resetPassword = vi.fn<Mailing['resetPassword']>(() => Promise.resolve());
@@ -71,9 +71,9 @@ describe('sendCoreMail: wachtwoord ingesteld tussen controle en verzenden', () =
   });
 });
 
-// Deel D, AC-41: de omgekeerde race. De voorcontrole van sendResetMail ziet een credential, daarna verdwijnt hij; de
-// callback (het echte createSendResetPassword) kiest dan de uitnodiging, slaat de mail over en runWithMailOutcome geeft
-// `skipped`. Verwacht: AccountNotFoundError en geen enkele mail, ook geen uitnodiging.
+// Part D, AC-41: the reverse race. The pre-check of sendResetMail sees a credential, then it disappears; the
+// callback (the real createSendResetPassword) then picks the invitation, skips the mail and runWithMailOutcome returns
+// `skipped`. Expected: AccountNotFoundError and no mail at all, not even an invitation.
 describe('sendCoreMail: credential verdwijnt tussen controle en verzenden (core.password_reset)', () => {
   test('outbox/AC-41: een core.password_reset zonder credential in de callback geeft AccountNotFoundError', async () => {
     const { auth } = fixture({ vanishing: true });

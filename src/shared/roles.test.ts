@@ -2,8 +2,9 @@ import { describe, expect, test } from 'vitest';
 import * as can from '#core/shared/can.ts';
 import { roles } from './roles.ts';
 
-// Het register van de app (spec rollenregister, ST-16): src/shared/roles.ts. Het standaardregister is wat de template
-// meelevert; een app voegt rollen toe met defineRoles. De database moet hetzelfde register hebben: test/auth/roles-register.int.test.ts.
+// The app's registry (spec rollenregister, ST-16): src/shared/roles.ts. The default registry is what the template
+// ships; an app adds roles with defineRoles. The database must have the same registry:
+// test/auth/roles-register.int.test.ts.
 describe('het register van de app', () => {
   test('rollenregister/AC-1: het standaardregister heeft user (geen beheer) en admin (beheer)', () => {
     const beheer = roles.names.filter((name) => roles.isBeheer(name));

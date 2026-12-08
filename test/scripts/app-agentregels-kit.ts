@@ -2,9 +2,9 @@
 // in de "Design" van docs/template/specs/app-agentregels.md, los van de code die ze schrijft (`APP_STUB` en
 // `appAgentregels()` in scripts/kit/app-init.mjs). Zo faalt een test als code en spec uit elkaar lopen.
 export const STUB = [
-  '# Deze repo',
+  '# Template repository',
   '',
-  'Dit is de template zelf; er is geen app. In een app beschrijft dit bestand de app: `pnpm app:init` schrijft het skelet.',
+  'This repository contains the template. In an app, `pnpm app:init` replaces this file with an outline for describing the app.',
   '',
 ].join('\n');
 

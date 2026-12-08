@@ -1,6 +1,6 @@
 import { defineErrorCodes, type ErrorCodeOf } from '#core/shared/errors.ts';
 
-// Foutcodes van de app (spec accountbeheer, eigen-account). Teksten: src/web/copy/errors.ts.
+// Error codes of the app (spec accountbeheer, eigen-account). Texts: src/web/copy/errors.ts.
 export const errors = defineErrorCodes([
   'INVALID_CREDENTIALS',
   'INVALID_TOTP',
@@ -12,15 +12,16 @@ export const errors = defineErrorCodes([
   'ACCOUNT_INVITED',
   'ACCOUNT_BLOCKED',
   'ACCOUNT_DEACTIVATED',
-  // Resetlink van een beheerder: verlopen of al gebruikt (web, stap resetPassword van authErrorCode).
+  // Reset link from an administrator: expired or already used (web, step resetPassword of authErrorCode).
   'RESET_LINK_INVALID',
-  // Herstelcodes (ADR 0113).
+  // Backup codes (ADR 0113).
   'INVALID_BACKUP_CODE',
-  // Spec eigen-account.
+  // From spec eigen-account.
   'WRONG_PASSWORD',
   'SESSION_NOT_FRESH',
   'EMAIL_LINK_INVALID',
-  // Spec bestandsopslag (deel B; ADR 0040 punt 10 en 13): getoetst in de handler tegen FILE_LIMITS en met stat bij complete.
+  // Spec bestandsopslag (part B; ADR 0040 point 10 and 13): checked in the handler against FILE_LIMITS and with stat on
+  // complete.
   'FILE_TYPE_NOT_ALLOWED',
   'FILE_TOO_LARGE',
   'FILE_UPLOAD_INCOMPLETE',

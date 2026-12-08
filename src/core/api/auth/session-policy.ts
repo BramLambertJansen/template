@@ -17,7 +17,7 @@ export function accountRejection(user: object): 'blocked' | 'deactivated' | null
   return null;
 }
 
-// ADR 0041 en 0043: dezelfde beslissing voor de app-gateway en de directe Better Auth-endpoints.
+// ADR 0041 and 0043: the same decision for the app gateway and the direct Better Auth endpoints.
 export function sessionRejection({ session, user }: SessionFacts, now: number) {
   if (now - session.createdAt.getTime() > SESSION_ABSOLUTE_SECONDS * 1000) return 'expired';
   const disabled = accountRejection(user);

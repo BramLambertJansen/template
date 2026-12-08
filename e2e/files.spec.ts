@@ -7,8 +7,8 @@ import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
 import { armFileChooser } from './support/file-chooser.ts';
 
-// Bestandsopslag, deel B (spec bestandsopslag, AC-7, AC-17, AC-22 en de UI-meldingen van AC-8 en AC-9): /bestanden tegen de echte
-// stack met CSP aan en de lokale adapter achter /api/dev/files/<token>; axe op 375 en 1280 px. Elke test een eigen gebruiker.
+// File storage, part B (spec bestandsopslag, AC-7, AC-17, AC-22 and the UI messages of AC-8 and AC-9): /bestanden on
+// the real stack, CSP on and the local adapter behind /api/dev/files/<token>; axe at 375 and 1280 px. A user per test.
 const PDF = 'application/pdf';
 const MAX_BYTES = 10_485_760;
 const migratorUrl = process.env['MIGRATOR_DATABASE_URL'] ?? '';
@@ -23,7 +23,7 @@ test.beforeEach(async ({ context }) => {
 
 const pdf = (name: string, size: number) => ({ name, mimeType: PDF, buffer: Buffer.alloc(size, 7) });
 
-// Naar /bestanden via het menu (op desktopbreedte staat het hoofdmenu in beeld).
+// To /bestanden via the menu (at desktop width the main menu is in view).
 async function openFiles(page: Page): Promise<void> {
   await signIn(page, await createAccount('user'));
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -34,7 +34,7 @@ async function openFiles(page: Page): Promise<void> {
 const uploadButton = (page: Page) => page.getByRole('button', { name: 'Bestand uploaden', exact: true });
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'Bestand uploaden' });
 
-// Uploaden via het scherm met de muis: dialoog, bestand kiezen, bevestigen; wacht op de toast en het sluiten van de dialoog.
+// Uploads via the screen with the mouse: dialog, choose a file, confirm; waits for the toast and the dialog to close.
 async function uploadViaUi(page: Page, file: { name: string; mimeType: string; buffer: Buffer }): Promise<void> {
   await uploadButton(page).click();
   await dialog(page).getByLabel('Bestand').setInputFiles(file);
@@ -64,7 +64,7 @@ test('files/AC-7: een user uploadt een PDF en ziet hem met naam, grootte en uplo
   );
   await expect(page.getByText('Je hebt nog geen bestanden.')).toHaveCount(0);
 
-  // Na een herlading staat het er nog: het bestand is echt afgerond (complete), niet alleen lokaal getoond.
+  // After a reload it is still there: the file is really completed (complete), not only shown locally.
   await page.reload();
   await expect(page.getByRole('row').filter({ hasText: 'Jaarverslag.pdf' })).toBeVisible();
   expect(csp).toStrictEqual([]);
@@ -129,7 +129,7 @@ test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskie
 
   const field = dialog(page).getByLabel('Bestand');
   await expect(field).toBeFocused();
-  // Enter op het bestandsveld opent de bestandskiezer van de browser; een toetsenbordgebruiker kiest daar het bestand.
+  // Enter on the file field opens the browser's file chooser; a keyboard user picks the file there.
   const fileChooser = await armFileChooser(page);
   await page.keyboard.press('Enter');
   const chooser = await fileChooser.opened;

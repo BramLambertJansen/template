@@ -1,17 +1,17 @@
-// Bevinding arch10-map-outdated (review 2026-12-01): R-ARCH-10 in `docs/framework.md` noemt per laag onder `src/` de
-// mappen en modules op het eerste niveau, en R-ARCH-08 vraagt voor een nieuwe laag een regel. Deze check legt de lijst
-// tegen de getrackte bestanden, in twee richtingen: wat op schijf staat en niet in de lijst, en wat in de lijst staat en
-// niet op schijf. Getoetst: elke map op het eerste niveau van de lagen hieronder, en bij `modules` ook elk `.ts`-bestand
-// direct in de laag dat geen test is (naam zonder extensie). Alleen in de template (`onderhoud.repository` in
-// `.claude/gates.json`): in een app is het regelboek dicht en legt een app-ADR een eigen map vast (R-ARCH-07).
-// Sleutel `docs:mapindeling:<laag>:<naam>`. Aangeroepen vanuit `docsViolations` (check-docs.mjs).
+// Finding arch10-map-outdated (review 2026-12-01): R-ARCH-10 in `docs/framework.md` names per layer under `src/` the
+// directories and modules at the first level, and R-ARCH-08 asks for a rule for a new layer. This check holds the list
+// against the tracked files, in two directions: what is on disk and not in the list, and what is in the list and not
+// on disk. Checked: every directory at the first level of the layers below, and with `modules` also every `.ts` file
+// directly in the layer that is not a test (name without extension). Only in the template (`onderhoud.repository` in
+// `.claude/gates.json`): in an app the rulebook is closed and an app ADR records an own directory (R-ARCH-07).
+// Key `docs:mapindeling:<laag>:<naam>`. Called from `docsViolations` (check-docs.mjs).
 
 /** @typedef {{ key: string, message: string }} Violation */
 
 const REGELBOEK = 'docs/framework.md';
 const DEFINITIE = '- **R-ARCH-10**';
 
-/** De lagen die de check toetst; `modules`: ook losse `.ts`-bestanden direct in de laag. */
+/** The layers the check covers; `modules`: also single `.ts` files directly in the layer. */
 export const LAGEN = [
   { laag: 'src/core/api', modules: true },
   { laag: 'src/core/web', modules: false },
@@ -24,8 +24,8 @@ export const LAGEN = [
 const TEST = /\.test(?:-d)?\.tsx?$/;
 
 /**
- * De namen per laag uit de regel R-ARCH-10: na `` `<laag>/` `` een kommalijst tot de volgende `;`; een toelichting tussen
- * haakjes achter een naam valt weg. Geen definitie gevonden: null.
+ * The names per layer from the rule R-ARCH-10: after `` `<laag>/` `` a comma list up to the next `;`; an explanation in
+ * brackets after a name is dropped. No definition found: null.
  * @param {string} tekst @returns {Map<string, Set<string>> | null}
  */
 export function lijstUitRegelboek(tekst) {
@@ -49,7 +49,7 @@ export function lijstUitRegelboek(tekst) {
 }
 
 /**
- * De namen op het eerste niveau van een laag in de getrackte bestanden.
+ * The names at the first level of a layer in the tracked files.
  * @param {readonly string[]} files @param {{ laag: string, modules: boolean }} laag @returns {Set<string>}
  */
 export function namenOpSchijf(files, { laag, modules }) {

@@ -3,8 +3,8 @@ import type { Tx, WithUser } from '#core/api/db/types.ts';
 import { unsafeCast } from '#core/shared/unsafe-cast.ts';
 import { createLoginPolicy } from './login-policy.ts';
 
-// Het inlogbeleid (spec rollenregister, AC-6): inloggen eist MFA voor elke beheerrol van het register van de app, niet
-// alleen voor `admin`. Hier met het testregister van de spec; withUser is nagebootst (de rol komt uit user_roles).
+// The login policy (spec rollenregister, AC-6): login demands MFA for every admin role of the app's registry, not
+// only for `admin`. Here with the spec's test registry; withUser is mocked (the role comes from user_roles).
 vi.mock('#shared/roles.ts', async () => {
   const { defineRoles } = await import('#core/shared/roles.ts');
   return { roles: defineRoles({ planner: { beheer: false }, eigenaar: { beheer: true }, toezicht: { beheer: true } }) };

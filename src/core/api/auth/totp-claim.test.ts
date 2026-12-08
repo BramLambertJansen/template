@@ -2,12 +2,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// De TOTP-claim slaat een interne aanroep (auth.api.verifyTOTP zonder HTTP-verzoek) over (ADR 0075, spec inloggat-dichten
-// OV-3). Dat mag alleen omdat de enige zo'n aanroeper de lokale dev-login is. Deze test faalt zodra er buiten
-// src/core/api/dev/ een aanroep van verifyTOTP bijkomt, zodat die niet ongemerkt zonder claim draait.
+// The TOTP claim skips an internal call (auth.api.verifyTOTP without an HTTP request) (ADR 0075, spec inloggat-dichten
+// OV-3). That is allowed only because the only such caller is the local dev login. This test fails as soon as a call of
+// verifyTOTP is added outside src/core/api/dev/, so that it does not run without a claim unnoticed.
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const SCRIPTS = path.resolve(ROOT, '../scripts');
-// Aanroep, aanroep via een string-index en destructuring (`{ verifyTOTP }`, `verifyTOTP:`); geen losse vermelding in commentaar.
+// Call, call via a string index and destructuring (`{ verifyTOTP }`, `verifyTOTP:`); not a bare mention in a comment.
 const CALL = /\.verifyTOTP\s*\(|\[\s*['"`]verifyTOTP['"`]\s*\]|\bverifyTOTP\s*[,}:]/;
 const ALLOWED = new Set(['core/api/dev/login-as.ts']);
 

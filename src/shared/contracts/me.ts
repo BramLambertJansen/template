@@ -18,7 +18,7 @@ export const meContract = defineContract({
   permission: 'me:read',
 });
 
-// Spec eigen-account: de eigen naam wijzigen. Het account komt uit de sessie, nooit uit de invoer.
+// Spec eigen-account: change the own name. The account comes from the session, never from the input.
 export const renameInput = z
   .object({
     name: z
@@ -37,12 +37,12 @@ export const renameContract = defineContract({
   permission: 'me:update',
 });
 
-// Spec eigen-account: eigen sessies. Nooit tokens of IP naar de browser; `id` is het sessie-ID, geen token.
+// Spec eigen-account: own sessions. Never tokens or IP to the browser; `id` is the session ID, not a token.
 export const sessionItem = z
   .object({
     id: z.string(),
     device: z.string(),
-    // ISO 8601 met tijdzone; tonen via format.dateTime.
+    // ISO 8601 with time zone; display via format.dateTime.
     createdAt: z.string(),
     lastActiveAt: z.string(),
     current: z.boolean(),
@@ -57,7 +57,7 @@ export const sessionsListContract = defineContract({
   permission: 'me:read',
 });
 
-// De eigen huidige sessie beëindigen kan hier niet (VALIDATION): daarvoor is "Uitloggen".
+// Ending the own current session is not possible here (VALIDATION): that is what "Uitloggen" is for.
 export const revokeSessionContract = defineContract({
   method: 'DELETE',
   path: '/me/sessions/:id',
@@ -74,19 +74,19 @@ export const revokeOtherSessionsContract = defineContract({
   permission: 'me:update',
 });
 
-// Spec eigen-account: stap 1 (oud adres) of 2 (nieuw adres) van een e-mailwijziging bevestigen met het token uit de mail.
+// Spec eigen-account: confirm step 1 (old address) or 2 (new address) of an email change with the token from the mail.
 export const confirmEmailContract = defineContract({
   method: 'POST',
   path: '/me/email/bevestigen',
   input: z.object({ token: z.string().min(1).max(2000) }).strict(),
   output: z.object({ stap: z.enum(['oud', 'nieuw']) }).strict(),
   permission: 'me:update',
-  // Kan mail versturen (stap 1 stuurt mail 2).
+  // Can send mail (step 1 sends mail 2).
   rateLimit: 'duur',
 });
 
-// Spec privacy, deel B: alles wat de app over de eigen gebruiker bewaart. `kern` heeft de vorm van app.export_me(); `app` de
-// uitvoer van elke geregistreerde exporter onder zijn naam (createApp({ privacy })). Tijden ISO 8601 met tijdzone.
+// Spec privacy, part B: everything the app stores about the own user. `kern` has the shape of app.export_me(); `app`
+// the output of every registered exporter under its name (createApp({ privacy })). Times ISO 8601 with time zone.
 export const exportKern = z
   .object({
     account: z
@@ -131,6 +131,6 @@ export const exportContract = defineContract({
   input: z.object({}).strict(),
   output: exportOutput,
   permission: 'app.use',
-  // Leest alle eigen data en draait elke exporter.
+  // Reads all own data and runs every exporter.
   rateLimit: 'duur',
 });

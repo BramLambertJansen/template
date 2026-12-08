@@ -1,11 +1,11 @@
-// CODEOWNERS uit de padtabel (ADR 0089 punt 2, spec templateregime AC-3): `.github/CODEOWNERS` is gegenereerd uit `paden` in
-// `.claude/gates.json`, aangevuld met het optionele app-bestand `.claude/gates.app.json` (spec app-padtabel, `samengevoegd`).
-// GitHub laat het laatste passende patroon winnen, de padtabel de strengste rij; daarom eerst `* @<eigenaar>`, dan elke glob
-// met besluit `agent` zonder eigenaar, dan elke glob met een ander besluit met de eigenaar.
-// Een pad heeft zo precies dan geen eigenaar als de padtabel het besluit `agent` geeft. Het besluit per rij komt uit
-// `rijNiveau` (rails/hooks/lib/padtabel.mjs): een rij met alleen `schrijven` telt als `eigenaar`, een onleesbare als het strengste.
-// check-docs eist dat het bestand gelijk is aan `codeownersTekst` voor de eerste handle uit `goedkeurders`.
-// Gebruik: node scripts/kit/codeowners.mjs [--schrijf]   (zonder optie: de tekst op stdout; --schrijf: naar .github/CODEOWNERS)
+// CODEOWNERS from the path table (ADR 0089 point 2, spec templateregime AC-3): `.github/CODEOWNERS` is generated from
+// `paden` in `.claude/gates.json`, extended with the optional app file `.claude/gates.app.json` (spec app-padtabel,
+// `samengevoegd`). GitHub lets the last matching pattern win, the path table the strictest row; so first
+// `* @<eigenaar>`, then every glob with decision `agent` without an owner, then every glob with another decision with the
+// owner. That way a path has no owner exactly when the path table gives the decision `agent`. The decision per row comes
+// from `rijNiveau` (rails/hooks/lib/padtabel.mjs): a row with only `schrijven` counts as `eigenaar`, an unreadable one as
+// the strictest. check-docs requires the file to equal `codeownersTekst` for the first handle of `goedkeurders`.
+// Usage: node scripts/kit/codeowners.mjs [--schrijf]   (without option: the text on stdout; --schrijf: to .github/CODEOWNERS)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
@@ -30,8 +30,8 @@ const KOP = [
 ];
 
 /**
- * Waarom GitHub een glob anders leest dan de padtabel (`globMatch`), of null. Zo'n glob komt niet in CODEOWNERS: het
- * bestand zou dan iets anders beschermen dan de padtabel zegt.
+ * Why GitHub reads a glob differently from the path table (`globMatch`), or null. Such a glob does not go into
+ * CODEOWNERS: the file would then protect something other than the path table says.
  * @param {string} glob
  * @returns {string | null}
  */
@@ -44,9 +44,9 @@ function afwijkendeVorm(glob) {
 }
 
 /**
- * Een glob uit de padtabel als CODEOWNERS-patroon: `**\/…` blijft zoals het is (elke diepte), `X/**` wordt de map `/X/`,
- * al het andere krijgt een `/` vooraan (alleen vanaf de root, zoals de padtabel).
- * Gooit bij een vorm die GitHub anders leest (`afwijkendeVorm`), met het bestand waar de glob staat.
+ * A glob from the path table as a CODEOWNERS pattern: `**\/…` stays as it is (any depth), `X/**` becomes the directory
+ * `/X/`, everything else gets a leading `/` (only from the root, like the path table).
+ * Throws on a form that GitHub reads differently (`afwijkendeVorm`), with the file where the glob is.
  * @param {string} glob
  * @param {string} bestand
  */
@@ -59,8 +59,8 @@ function patroon(glob, bestand) {
 }
 
 /**
- * De eerste handle uit `goedkeurders` (of `approvers`), zonder `@`; null als die ontbreekt.
- * @param {unknown} gates de geparste gates.json
+ * The first handle of `goedkeurders` (or `approvers`), without `@`; null when it is missing.
+ * @param {unknown} gates the parsed gates.json
  * @returns {string | null}
  */
 export function eersteGoedkeurder(gates) {
@@ -74,10 +74,10 @@ export function eersteGoedkeurder(gates) {
 }
 
 /**
- * De tekst van `.github/CODEOWNERS` voor een padtabel. Gooit in de oude vorm (zonder `paden`) en zoals `padenVan`.
- * @param {unknown} gates de geparste gates.json, eventueel samengevoegd met het app-bestand (`samengevoegd`)
- * @param {string} eigenaar de handle, zonder `@`
- * @param {readonly string[]} [appGlobs] globs uit het app-bestand: een fout erin noemt `.claude/gates.app.json`
+ * The text of `.github/CODEOWNERS` for a path table. Throws in the old form (without `paden`) and like `padenVan`.
+ * @param {unknown} gates the parsed gates.json, possibly merged with the app file (`samengevoegd`)
+ * @param {string} eigenaar the handle, without `@`
+ * @param {readonly string[]} [appGlobs] globs from the app file: an error in them names `.claude/gates.app.json`
  * @returns {string}
  */
 export function codeownersTekst(gates, eigenaar, appGlobs = []) {
@@ -100,7 +100,7 @@ export function codeownersTekst(gates, eigenaar, appGlobs = []) {
 }
 
 /**
- * Eén segment van een patroon als regex-bron: `*` nul of meer tekens binnen het segment, `?` één teken.
+ * One segment of a pattern as a regex source: `*` zero or more characters within the segment, `?` one character.
  * @param {string} segment
  */
 function segmentBron(segment) {
@@ -113,8 +113,8 @@ function segmentBron(segment) {
 }
 
 /**
- * De segmenten van een patroon als regex-bron. `**` als heel segment is nul of meer mappen: vooraan `(?:.*\/)?`, achteraan
- * alles eronder, ertussen `/(?:.*\/)?`.
+ * The segments of a pattern as a regex source. `**` as a whole segment is zero or more directories: at the front
+ * `(?:.*\/)?`, at the end everything below, in between `/(?:.*\/)?`.
  * @param {readonly string[]} delen
  */
 function delenBron(delen) {
@@ -128,10 +128,11 @@ function delenBron(delen) {
 }
 
 /**
- * De matchregels van CODEOWNERS (gitignore-achtig): een patroon zonder `/` (behalve aan het eind) geldt op elke diepte, met
- * een `/` vooraan of ertussen alleen vanaf de root; een `/` aan het eind is een map en dekt alles eronder; een patroon dat
- * een map raakt, dekt ook alles eronder, behalve als het op `/*` eindigt (alleen de bestanden direct in die map).
- * @param {string} ruw het patroon zoals het in CODEOWNERS staat
+ * The match rules of CODEOWNERS (gitignore-like): a pattern without `/` (except at the end) applies at any depth, with a
+ * `/` at the front or in between only from the root; a `/` at the end is a directory and covers everything below; a
+ * pattern that hits a directory also covers everything below, except when it ends with `/*` (only the files directly in
+ * that directory).
+ * @param {string} ruw the pattern as it stands in CODEOWNERS
  * @returns {RegExp}
  */
 function patroonRegex(ruw) {
@@ -145,11 +146,11 @@ function patroonRegex(ruw) {
 }
 
 /**
- * De eigenaar van een pad volgens een CODEOWNERS-tekst: het laatste passende patroon wint; een patroon zonder eigenaar
- * heft een eerder patroon op. Commentaar en lege regels tellen niet.
- * @param {string} tekst de inhoud van CODEOWNERS
- * @param {string} pad relatief pad vanaf de root, met `/`
- * @returns {string | null} de eigenaars van de winnende regel (zoals ze er staan, met `@`), of null
+ * The owner of a path according to a CODEOWNERS text: the last matching pattern wins; a pattern without an owner lifts
+ * an earlier pattern. Comments and empty lines do not count.
+ * @param {string} tekst the content of CODEOWNERS
+ * @param {string} pad relative path from the root, with `/`
+ * @returns {string | null} the owners of the winning line (as they stand, with `@`), or null
  */
 export function eigenaarVan(tekst, pad) {
   const regels = tekst
@@ -165,7 +166,7 @@ export function eigenaarVan(tekst, pad) {
 }
 
 async function main() {
-  // Pas hier geladen: app-init.mjs importeert dit bestand, en kopieën van app-init dragen alleen padtabel.mjs mee.
+  // Loaded only here: app-init.mjs imports this file, and copies of app-init carry only padtabel.mjs along.
   const { dutchFlags } = await import('../../rails/hooks/lib/bilingual.mjs');
   const root = path.join(import.meta.dirname, '../..');
   /** @type {unknown} */

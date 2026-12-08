@@ -40,7 +40,8 @@ import {
 } from './routes/files.ts';
 import type { AppServices } from './services.ts';
 
-// Compositie-root van de app (ADR 0040): routes, rollenregister, foutcodes en wat server.ts aanlevert (auth, withUser, services, devLogin).
+// Composition root of the app (ADR 0040): routes, role registry, error codes and what server.ts supplies (auth,
+// withUser, services, devLogin).
 export const routes = [
   meRoute,
   renameRoute,
@@ -71,23 +72,23 @@ export interface BuildAppConfig {
   readonly auth: AuthGateway;
   readonly withUser: WithUser;
   readonly services: AppServices;
-  // Alleen bij APP_ENV=local (server.ts); anders bestaat /api/dev/login-as niet.
+  // Only with APP_ENV=local (server.ts); otherwise /api/dev/login-as does not exist.
   readonly devLogin?: DevLogin;
-  // Eén regel per request; server.ts geeft writeJsonLine mee, tests laten hem weg.
+  // One line per request; server.ts passes writeJsonLine, tests leave it out.
   readonly log?: RequestLog;
-  // GET /api/ready; server.ts geeft hem mee, tests laten hem weg.
+  // GET /api/ready; server.ts passes it, tests leave it out.
   readonly ready?: Readiness;
-  // Alleen in integratietests: een lagere rate limit dan die van de app (spec rate-limit); server.ts laat hem weg.
+  // Only in integration tests: a lower rate limit than the app's (spec rate-limit); server.ts leaves it out.
   readonly rateLimits?: RateLimits;
-  // De build-SHA voor GET /api/health (spec release-versie); runServer geeft hem mee als BUILD_SHA gezet is. Een app die
-  // haar config uitpakt in plaats van doorgeeft (`...config`), geeft `build` zelf door aan createApp.
+  // The build SHA for GET /api/health (spec release-versie); runServer passes it when BUILD_SHA is set. An app that
+  // unpacks its config instead of passing it on (`...config`) passes `build` to createApp itself.
   readonly build?: string;
-  // Bestandsopslag (spec bestandsopslag): runServer geeft service, grenzen en (alleen local en test) de dev-route mee;
-  // tests zonder bestanden laten hem weg. Hier alleen grenzen en dev-route: ctx.services.files komt uit services, en runServer
-  // zet dezelfde service daarin via createServices(auth, { files }) (spec create-server, AC-13).
+  // File storage (spec bestandsopslag): runServer passes service, limits and (only local and test) the dev route; tests
+  // without files leave it out. Here only limits and dev route: ctx.services.files comes from services, and runServer
+  // puts the same service there via createServices(auth, { files }) (spec create-server, AC-13).
   readonly files?: FilesConfig;
-  // Exporters en verwijderaars (spec privacy). Zonder: die van de template (`src/api/privacy.ts`, exporter `bestanden`);
-  // tests geven een eigen lijst mee.
+  // Exporters and erasers (spec privacy). Without: those of the template (`src/api/privacy.ts`, exporter `bestanden`);
+  // tests pass their own list.
   readonly privacy?: PrivacyConfig;
 }
 

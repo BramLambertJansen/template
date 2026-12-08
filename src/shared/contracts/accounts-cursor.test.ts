@@ -5,8 +5,8 @@ import { MAX_NAME_LENGTH } from '../limits.ts';
 import { ACCOUNT_SORTS, accountsSearch, inviteInput } from './accounts.ts';
 import { renameInput } from './me.ts';
 
-// Spec lijstpagina, cursorbudget (leerpunt #411, AC-9): de accountlijst maakt bij naamsortering een cursor
-// [sort, lower(naam), id]; elke naam die de contracten toelaten, geeft een cursor die de lijst weer accepteert.
+// Spec lijstpagina, cursor budget (lesson #411, AC-9): when sorting by name the accounts list makes a cursor
+// [sort, lower(naam), id]; every name the contracts allow gives a cursor that the list accepts again.
 
 const WORST = ['\u0001', '"', '\\', '漢', '😀', '\ud800'] as const;
 const longestSort = Math.max(...ACCOUNT_SORTS.map((sort) => sort.length));

@@ -1,9 +1,9 @@
--- app.set_account_blocked en wat eraan hangt (spec accountbeheer-uitbreiding accounts/AC-11, accounts/AC-12, accounts/AC-13,
--- accounts/AC-14 en accounts/AC-24, ADR 0043): de regels van
--- besluit 3 in volgorde, de telbare-admin-definitie van user_roles_keep_one_admin (besluit 4), de status 'blocked' in
--- app.accounts (besluit 5) en de grants (besluit 2). Alles in één transactie die terugdraait.
--- Alles wat de nieuwe kolom of functie raakt staat als tekst in een pgTAP-assert (of in een do-blok met een afgevangen
--- fout), zodat een ontbrekende migratie als falende assert verschijnt en niet als afgebroken script.
+-- app.set_account_blocked and what hangs on it (spec accountbeheer-uitbreiding accounts/AC-11, accounts/AC-12,
+-- accounts/AC-13, accounts/AC-14 and accounts/AC-24, ADR 0043): the rules of decision 3
+-- in order, the countable-admin definition of user_roles_keep_one_admin (decision 4), the status 'blocked' in
+-- app.accounts (decision 5) and the grants (decision 2). Everything in one transaction that rolls back.
+-- Everything that touches the new column or function is text in a pgTAP assert (or in a do block with a caught
+-- error), so a missing migration shows up as a failing assert and not as an aborted script.
 begin;
 set search_path = tap, public;
 select plan(47);
@@ -26,7 +26,7 @@ do $$ begin
   perform app.assign_role('b-invited', 'user');
 end $$;
 
--- Grants en catalogus (besluit 2 en 3).
+-- Grants and catalog (decisions 2 and 3).
 select results_eq(
   $$select count(*)::integer from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'app' and p.proname = 'set_account_blocked'$$,
@@ -78,7 +78,7 @@ select results_eq(
   'app.accounts: blijft security_barrier met eigenaar app_definer'
 );
 
--- Fouten in de volgorde van besluit 3, als admin met MFA.
+-- Errors in the order of decision 3, as admin with MFA.
 set local role app_authenticated;
 do $$ begin perform set_config('app.user_id', 'b-admin', true); perform set_config('app.session_strength', 'mfa', true); end $$;
 select throws_ok($$select app.set_account_blocked('bestaat-niet', true)$$, 'P0001', 'NOT_FOUND', 'app.set_account_blocked: onbekend id bij blokkeren is NOT_FOUND');
@@ -86,7 +86,7 @@ select throws_ok($$select app.set_account_blocked('bestaat-niet', false)$$, 'P00
 select throws_ok($$select app.set_account_blocked('b-admin', true)$$, 'P0001', 'OWN_ACCOUNT', 'app.set_account_blocked: jezelf blokkeren is OWN_ACCOUNT (AC-14)');
 select throws_ok($$select app.set_account_blocked('b-invited', true)$$, 'P0001', 'ACCOUNT_INVITED', 'app.set_account_blocked: een account zonder credential blokkeren is ACCOUNT_INVITED');
 
--- Blokkeren (AC-11): blocked_at gezet, status blocked in app.accounts.
+-- Blocking (AC-11): blocked_at set, status blocked in app.accounts.
 select lives_ok($$select app.set_account_blocked('b-user', true)$$, 'app.set_account_blocked: een admin met MFA blokkeert een actieve user');
 select results_eq(
   $$select id, status from app.accounts where id like 'b-%' order by id$$,
@@ -100,7 +100,7 @@ select results_eq(
   'app.set_account_blocked: zet blocked_at alleen bij het gekozen account'
 );
 
--- Idempotent: al geblokkeerd laat het eerste tijdstip staan.
+-- Idempotent: already blocked keeps the first timestamp.
 do $$ begin
   update better_auth."user" set blocked_at = timestamptz '2020-01-01 00:00:00+00' where id = 'b-user';
 exception when undefined_column then null;
@@ -114,7 +114,7 @@ select results_eq(
   'app.set_account_blocked: opnieuw blokkeren laat blocked_at op het eerste tijdstip staan'
 );
 
--- Deblokkeren (AC-12), idempotent en zonder verdere controles (besluit 3, stap 3).
+-- Unblocking (AC-12), idempotent and without further checks (decision 3, step 3).
 set local role app_authenticated;
 select lives_ok($$select app.set_account_blocked('b-user', false)$$, 'app.set_account_blocked: een admin met MFA deblokkeert');
 select results_eq(
@@ -133,7 +133,7 @@ select lives_ok($$select app.set_account_blocked('b-user', false)$$, 'app.set_ac
 select lives_ok($$select app.set_account_blocked('b-invited', false)$$, 'app.set_account_blocked: deblokkeren van een uitgenodigd account of het eigen account kent geen extra controles');
 select lives_ok($$select app.set_account_blocked('b-admin', false)$$, 'app.set_account_blocked: deblokkeren van het eigen account is geen OWN_ACCOUNT');
 
--- app.accounts: blocked gaat vóór active en invited.
+-- app.accounts: blocked goes before active and invited.
 reset role;
 do $$ begin
   update better_auth."user" set blocked_at = now() where id = 'b-invited';
@@ -151,7 +151,7 @@ do $$ begin
 exception when undefined_column then null;
 end $$;
 
--- Permissies: alleen een admin met MFA, ook bij een onbekend id (42501 gaat vóór NOT_FOUND).
+-- Permissions: only an admin with MFA, also for an unknown id (42501 goes before NOT_FOUND).
 set local role app_authenticated;
 select lives_ok($$select app.set_account_blocked('b-user', true)$$, 'voorbereiding: de admin blokkeert b-user opnieuw');
 
@@ -169,7 +169,7 @@ select is((select count(*)::integer from app.accounts), 0, 'app.accounts: een ad
 do $$ begin perform set_config('app.user_id', '', true); perform set_config('app.session_strength', 'none', true); end $$;
 select throws_ok($$select app.set_account_blocked('b-admin2', true)$$, '42501', null, 'app.set_account_blocked: zonder actor 42501');
 
--- Laatste-admin-regel met de telbare-admin-definitie (AC-13, AC-24).
+-- Last-admin rule with the countable-admin definition (AC-13, AC-24).
 do $$ begin perform set_config('app.user_id', 'b-admin', true); perform set_config('app.session_strength', 'mfa', true); end $$;
 select lives_ok($$select app.set_account_blocked('b-admin2', true)$$, 'app.set_account_blocked: één van twee telbare admins blokkeren mag');
 
@@ -190,10 +190,10 @@ select lives_ok($$select app.set_account_blocked('b-admin2', false)$$, 'voorbere
 reset role;
 select lives_ok($$select app.assign_role('b-admin', 'user')$$, 'user_roles_keep_one_admin: een gedeblokkeerde admin telt weer mee, dus de ander degraderen mag');
 
--- Nu is b-admin2 de enige actieve admin naast de uitgenodigde admin b-invadmin (AC-24).
--- De set_config hieronder geldt alleen voor de set_account_blocked-aanroepen na 'set local role app_authenticated'.
--- De assign_role- en delete-asserts draaien na 'reset role' als app_migrator, zonder actorcontrole: die toetsen
--- uitsluitend de trigger. b-admin is hierboven gedegradeerd; b-admin2 is de actor voor de aanroepen daarna.
+-- Now b-admin2 is the only active admin besides the invited admin b-invadmin (AC-24).
+-- The set_config below applies only to the set_account_blocked calls after 'set local role app_authenticated'.
+-- The assign_role and delete asserts run after 'reset role' as app_migrator, without an actor check: they test
+-- exclusively the trigger. b-admin was demoted above; b-admin2 is the actor for the calls after that.
 do $$ begin perform set_config('app.user_id', 'b-admin2', true); perform set_config('app.session_strength', 'mfa', true); end $$;
 select throws_ok($$select app.assign_role('b-admin2', 'user')$$, 'P0001', 'LAST_ADMIN', 'user_roles_keep_one_admin: degraderen van de enige actieve admin naast een uitgenodigde admin: LAST_ADMIN (AC-24)');
 select throws_ok($$delete from better_auth."user" where id = 'b-admin2'$$, 'P0001', 'LAST_ADMIN', 'user_roles_keep_one_admin: verwijderen van de enige actieve admin naast een uitgenodigde admin: LAST_ADMIN (AC-24)');
@@ -207,8 +207,8 @@ select results_eq(
   'user_roles_keep_one_admin: na de geweigerde wijzigingen zijn er nog steeds twee adminrijen (b-admin2 en b-invadmin)'
 );
 
--- Regressie (B2): een upsert admin -> admin verandert niets en mag dus nooit LAST_ADMIN geven, ook niet als er geen
--- telbare admin is (zoals scripts/admin-create.mjs bij een tweede 'pnpm admin:create' voor een uitgenodigde admin).
+-- Regression (B2): an upsert admin -> admin changes nothing and so may never give LAST_ADMIN, not even when there is no
+-- countable admin (like scripts/admin-create.mjs on a second 'pnpm admin:create' for an invited admin).
 select lives_ok($$select app.assign_role('b-admin2', 'admin')$$, 'user_roles_keep_one_admin: admin -> admin voor de enige telbare admin mag (geen wijziging)');
 update better_auth."user" set blocked_at = now() where id = 'b-admin2';
 select lives_ok($$select app.assign_role('b-invadmin', 'admin')$$, 'user_roles_keep_one_admin: admin -> admin voor een uitgenodigde admin mag ook als er geen telbare admin is (B2)');
@@ -218,7 +218,7 @@ select results_eq(
   'user_roles_keep_one_admin: na admin -> admin is de rol nog admin'
 );
 update better_auth."user" set blocked_at = null where id = 'b-admin2';
--- Echte degradatie en verwijderen van de enige telbare admin blijven LAST_ADMIN geven: zie de AC-24-asserts hierboven.
+-- Real demotion and deleting the only countable admin keep giving LAST_ADMIN: see the AC-24 asserts above.
 
 select * from finish();
 rollback;

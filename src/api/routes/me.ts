@@ -11,7 +11,7 @@ import {
 } from '#shared/contracts/me.ts';
 import { defineRoute } from '../kit.ts';
 
-// De actor komt uit de sessie en de rol uit de database (createApp); geen eigen query nodig.
+// The actor comes from the session and the role from the database (createApp); no own query needed.
 export const meRoute = defineRoute(meContract, ({ actor }) => ({
   id: actor.userId,
   name: actor.name,
@@ -20,13 +20,13 @@ export const meRoute = defineRoute(meContract, ({ actor }) => ({
   twoFactor: actor.twoFactorEnabled,
 }));
 
-// Spec eigen-account: altijd het eigen account (ctx.actor), via Better Auth (better_auth."user" is van auth_service).
+// Spec eigen-account: always the own account (ctx.actor), via Better Auth (better_auth."user" belongs to auth_service).
 export const renameRoute = defineRoute(renameContract, async ({ actor, input, services }) => {
   await services.profile.rename(actor.userId, input.name);
   return null;
 });
 
-// Eigen sessies en e-mailwijziging (spec eigen-account): altijd via ctx.actor, nooit een ID uit de invoer voor wie het is.
+// Own sessions and email change (spec eigen-account): always via ctx.actor, never an ID from the input for whom it is.
 export const sessionsListRoute = defineRoute(sessionsListContract, async ({ actor, services }) => {
   const sessions = await services.sessions.list(actor);
   return {
@@ -54,8 +54,8 @@ export const confirmEmailRoute = defineRoute(confirmEmailContract, async ({ acto
   return { stap: await services.profile.confirmEmail(actor, input.token, headers) };
 });
 
-// Spec privacy, deel B: app.export_me() (de actor uit withUser, geen argument) en daarna elke exporter
-// (ctx.privacy.exportForActor), in dezelfde tx. De vorm van kern toetst het contract.
+// Spec privacy, part B: app.export_me() (the actor from withUser, no argument) and then every exporter
+// (ctx.privacy.exportForActor), in the same tx. The contract checks the shape of kern.
 export const exportRoute = defineRoute(exportContract, async ({ tx, privacy }) => {
   const result = await tx.execute<{ kern: unknown }>(sql`select app.export_me() as kern`);
   const kern = exportKern.parse(result.rows[0]?.kern);

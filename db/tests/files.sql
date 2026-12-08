@@ -1,15 +1,15 @@
--- public.files, app.file_deletions en de trigger (spec bestandsopslag, deel B: files/AC-8 t/m files/AC-20, files/AC-28 voor de
--- trigger; ADR 0060): tabel, kolommen en grants, elke policy op naam, isolatie tussen twee gebruikers, de status-CHECK in beide
--- richtingen, de CHECK-grenzen, storage_key = 'files/' || id, de wachtrij en de trigger (ook bij de cascade vanaf
--- better_auth."user"). De gelijkheid met src/core/shared/limits.ts bewijst test/datapad/files-limits.int.test.ts; hier staan de
--- grenzen letterlijk (26214400 en 255). Alles in één transactie die terugdraait. De hulpfuncties wisselen per aanroep van rol
--- (zoals de testkit); pgTAP zelf wordt nooit als app_authenticated of app_definer aangeroepen. Alles wat de nieuwe objecten
--- raakt staat als tekst in een assert, zodat een ontbrekende migratie als falende assert verschijnt.
+-- public.files, app.file_deletions and the trigger (spec bestandsopslag, deel B: files/AC-8 to files/AC-20, files/AC-28
+-- for the trigger; ADR 0060): table, columns and grants, every policy by name, isolation between two users, the status
+-- CHECK both ways, the CHECK limits, storage_key = 'files/' || id, the queue and the trigger (also on the cascade
+-- from better_auth."user"). test/datapad/files-limits.int.test.ts proves the equality with src/core/shared/limits.ts;
+-- here the limits are literal (26214400 and 255). All in one rolled-back transaction. The helpers switch role per call
+-- (like the test kit); pgTAP itself is never called as app_authenticated or app_definer. Everything touching the new
+-- objects is text in an assert, so a missing migration shows up as a failing assert.
 begin;
 set search_path = tap, public;
 select plan(103);
 
--- Als app_authenticated met een actor zoals withUser hem zet. Geeft het aantal rijen van het statement, of 'ERROR <sqlstate>'.
+-- As app_authenticated with an actor as withUser sets it. Gives the row count of the statement, or 'ERROR <sqlstate>'.
 create function pg_temp.rows_as(p_user text, p_sql text) returns text language plpgsql as $$
 declare v_rows bigint; v_result text;
 begin
@@ -29,7 +29,7 @@ begin
   return v_result;
 end $$;
 
--- Idem voor een query met één waarde (als tekst).
+-- Same for a query with one value (as text).
 create function pg_temp.scalar_as(p_user text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -47,7 +47,7 @@ begin
   return v_result;
 end $$;
 
--- Als een andere rol (app_definer, app_jobs, app_authenticated zonder actor): aantal rijen of 'ERROR <sqlstate>'.
+-- As another role (app_definer, app_jobs, app_authenticated without an actor): row count or 'ERROR <sqlstate>'.
 create function pg_temp.rows_role(p_role text, p_sql text) returns text language plpgsql as $$
 declare v_rows bigint; v_result text;
 begin
@@ -76,18 +76,18 @@ begin
   return v_result;
 end $$;
 
--- Een insert van één geldige pending-rij met een eigen kolomwaarde, voor de CHECK-proeven.
+-- An insert of one valid pending row with its own column value, for the CHECK probes.
 create function pg_temp.insert_sql(p_columns text, p_values text) returns text language sql as $$
   select format('insert into public.files (%s) values (%s)', p_columns, p_values)
 $$;
 
--- Testgebruikers (better_auth heeft geen RLS; app_migrator is eigenaar). Rollen hebben de policies niet nodig: ze toetsen alleen owner_id.
+-- Test users (better_auth has no RLS; app_migrator is owner). Roles do not need the policies: they test only owner_id.
 insert into better_auth."user" (id, name, email, "emailVerified") values
   ('f-a', 'Gebruiker A', 'files-a@test.local', true),
   ('f-b', 'Gebruiker B', 'files-b@test.local', true),
   ('f-c', 'Gebruiker C', 'files-c@test.local', true);
 
--- ===== De tabel: bestaan, RLS, kolommen, sleutel, indexen =====
+-- ===== The table: existence, RLS, columns, key, indexes =====
 select ok(to_regclass('public.files') is not null, 'public.files: de tabel bestaat');
 select results_eq(
   $$select c.relrowsecurity, c.relforcerowsecurity, c.relowner::regrole::text
@@ -145,7 +145,7 @@ select is(
   'public.files: index op (owner_id, created_at desc, id desc) voor de eigenaar en de cursor'
 );
 
--- ===== Grants: nooit id, owner_id, storage_key of created_at =====
+-- ===== Grants: never id, owner_id, storage_key or created_at =====
 select results_eq(
   $$select a.attname::text collate "default"
     from pg_catalog.pg_attribute a
@@ -185,7 +185,7 @@ select results_eq(
   'public.files: app_definer heeft alleen select en delete (voor app.purge_expired), geen insert of update'
 );
 
--- ===== Policies: bestaan op naam met de juiste vorm =====
+-- ===== Policies: exist by name with the right shape =====
 select policies_are(
   'public', 'files',
   array['files_select_own', 'files_insert_own', 'files_update_own', 'files_delete_own', 'files_definer_select', 'files_definer_delete_expired'],
@@ -221,7 +221,7 @@ select is(
   'files_definer_select: beide definer-policies begrenzen op upload_expires_at < app.retention_cutoff(''public.files'')'
 );
 
--- ===== Voorbereiding: rijen van A en B (als de gebruiker zelf) =====
+-- ===== Setup: rows of A and B (as the user itself) =====
 select is(pg_temp.rows_as('f-a', $$insert into public.files (filename, content_type, size_bytes, upload_expires_at)
   values ('pgtap-a-pending.pdf', 'application/pdf', 1024, now() + interval '1 day')$$), '1',
   'files_insert_own: een gebruiker maakt een eigen pending-rij (owner_id uit app.current_user_id())');
@@ -241,7 +241,7 @@ select is(pg_temp.rows_as('f-a', $$update public.files set status = 'ready', upl
   where filename = 'pgtap-a-ready.pdf'$$), '1',
   'files_update_own: een gebruiker zet zijn eigen rij op ready (status, upload_expires_at en completed_at samen)');
 
--- ===== Isolatie: B ziet, wijzigt en verwijdert 0 rijen van A =====
+-- ===== Isolation: B sees, updates and deletes 0 rows of A =====
 select results_eq(
   $$select pg_temp.scalar_as('f-a', $q$select string_agg(filename, ',' order by filename) from public.files$q$)$$,
   $$values ('pgtap-a-delete.pdf,pgtap-a-expired.pdf,pgtap-a-pending.pdf,pgtap-a-ready.pdf')$$,
@@ -263,7 +263,7 @@ select is(pg_temp.scalar_as('f-a', $$select status from public.files where filen
 select is(pg_temp.scalar_as('', $$select count(*)::text from public.files$$), '0',
   'files_select_own: zonder actor (buiten withUser) geen rijen');
 
--- ===== Geen recht op id, owner_id, storage_key en created_at; owner_id van een ander =====
+-- ===== No privilege on id, owner_id, storage_key and created_at; owner_id of another =====
 select is(pg_temp.rows_as('f-a', $$insert into public.files (owner_id, filename, content_type, size_bytes, upload_expires_at)
   values ('f-b', 'pgtap-vreemd.pdf', 'application/pdf', 1, now() + interval '1 day')$$), 'ERROR 42501',
   'files_insert_own: een insert met de owner_id van een ander faalt met 42501');
@@ -276,7 +276,7 @@ select is(pg_temp.rows_as('f-a', $$insert into public.files (id, filename, conte
 select is(pg_temp.rows_as('f-a', $$insert into public.files (created_at, filename, content_type, size_bytes, upload_expires_at)
   values (now() - interval '10 years', 'pgtap-tijd.pdf', 'application/pdf', 1, now() + interval '1 day')$$), 'ERROR 42501',
   'files_insert_own: een zelfgekozen created_at faalt met 42501');
--- storage_key is generated always: een insert faalt dan met 428C9 vóór de rechtencontrole; het ontbreken van het recht toets je met has_column_privilege.
+-- storage_key is generated always: insert fails with 428C9 before the privilege check; has_column_privilege tests it.
 select is(
   pg_catalog.has_column_privilege('app_authenticated', 'public.files', 'storage_key', 'INSERT'), false,
   'files_insert_own: app_authenticated heeft geen INSERT-recht op storage_key (een zelfgekozen storage_key is niet mogelijk)');
@@ -298,7 +298,7 @@ select is(
   'public.files: de bestandsnaam komt nooit in storage_key'
 );
 
--- ===== De status-CHECK in beide richtingen =====
+-- ===== The status CHECK in both directions =====
 select is(pg_temp.rows_as('f-a', pg_temp.insert_sql('filename, content_type, size_bytes', $$'pgtap-zonder-verloop.pdf', 'application/pdf', 1$$)),
   'ERROR 23514', 'public.files: een pending-rij zonder upload_expires_at faalt met 23514');
 select is(pg_temp.rows_as('f-a', pg_temp.insert_sql('filename, content_type, size_bytes, upload_expires_at, status',
@@ -317,7 +317,7 @@ select is(pg_temp.rows_as('f-a', $$update public.files set status = 'rejected' w
 select is(pg_temp.rows_as('f-a', $$update public.files set upload_expires_at = now() + interval '2 days' where filename = 'pgtap-a-pending.pdf'$$),
   '1', 'public.files: een pending-rij met een andere upload_expires_at blijft geldig');
 
--- ===== CHECK-grenzen (gelijk aan src/core/shared/limits.ts: MAX_FILE_BYTES 26214400, MAX_FILENAME_LENGTH 255) =====
+-- ===== CHECK limits (equal to src/core/shared/limits.ts: MAX_FILE_BYTES 26214400, MAX_FILENAME_LENGTH 255) =====
 select is(pg_temp.rows_as('f-a', pg_temp.insert_sql('filename, content_type, size_bytes, upload_expires_at', $$''::text, 'application/pdf', 1, now()$$)),
   'ERROR 23514', 'public.files: een lege bestandsnaam faalt met 23514');
 select is(pg_temp.rows_as('f-a', pg_temp.insert_sql('filename, content_type, size_bytes, upload_expires_at', $$repeat('a', 256), 'application/pdf', 1, now()$$)),
@@ -347,7 +347,7 @@ select is(pg_temp.rows_as('f-a', pg_temp.insert_sql('filename, content_type, siz
 select is(pg_temp.rows_as('f-a', pg_temp.insert_sql('filename, content_type, size_bytes, upload_expires_at', $$'a.pdf', 'application/pdf', 26214400, now()$$)),
   '1', 'public.files: size_bytes van precies 26214400 slaagt');
 
--- ===== app.file_deletions: de wachtrij =====
+-- ===== app.file_deletions: the queue =====
 select is(to_regclass('app.file_deletions')::text, 'app.file_deletions', 'app.file_deletions: de tabel bestaat in schema app');
 select results_eq(
   $$select c.relrowsecurity, c.relforcerowsecurity, c.relowner::regrole::text
@@ -418,7 +418,7 @@ select is(pg_temp.rows_role('app_definer', $$insert into app.file_deletions (sto
 select is(pg_temp.scalar_role('app_definer', $$select count(*)::text from app.file_deletions where storage_key = 'files/00000000-0000-4000-8000-000000000002'$$), '1',
   'file_deletions_definer_all: app_definer leest de wachtrij');
 
--- ===== app_definer: alleen verlopen pending-rijen =====
+-- ===== app_definer: only expired pending rows =====
 select is(
   pg_temp.scalar_role('app_definer', $$select string_agg(filename, ',' order by filename) from public.files where owner_id in ('f-a', 'f-b') and filename like 'pgtap-%'$$),
   'pgtap-a-expired.pdf',
@@ -431,7 +431,7 @@ select is(pg_temp.rows_role('app_definer', $$delete from public.files where owne
 select is(pg_temp.scalar_as('f-a', $$select count(*)::text from public.files where filename in ('pgtap-a-ready.pdf', 'pgtap-a-pending.pdf')$$), '2',
   'files_definer_delete_expired: de ready-rij en de lopende pending-rij van A staan er nog');
 
--- ===== De trigger: enqueue bij delete (eigen delete, verlopen delete door app_definer, cascade) =====
+-- ===== The trigger: enqueue on delete (own delete, expired delete by app_definer, cascade) =====
 select is(
   (select count(*)::integer from pg_catalog.pg_trigger t
    where t.tgrelid = to_regclass('public.files') and t.tgname = 'files_enqueue_deletion' and not t.tgisinternal
@@ -472,7 +472,7 @@ select is(
   '1',
   'files_enqueue_deletion: ook de verlopen rij die app_definer verwijdert komt in de wachtrij'
 );
--- Dezelfde sleutel staat al in de wachtrij (on conflict do nothing): de delete mag niet falen.
+-- The same key is already in the queue (on conflict do nothing): the delete must not fail.
 insert into keys select 'dubbel', pg_temp.scalar_as('f-b', $$select storage_key from public.files where filename = 'pgtap-b-pending.pdf'$$);
 select is(
   pg_temp.rows_role('app_definer', format($$insert into app.file_deletions (storage_key) values (%L)$$, (select sleutel from keys where naam = 'dubbel'))),
@@ -486,7 +486,7 @@ select is(
   '1',
   'files_enqueue_deletion: de sleutel staat nog precies één keer in de wachtrij');
 
--- Cascade vanaf better_auth."user" (files/AC-28): alle sleutels van het account komen in de wachtrij.
+-- Cascade from better_auth."user" (files/AC-28): all keys of the account go into the queue.
 select is(pg_temp.rows_as('f-c', $$insert into public.files (filename, content_type, size_bytes, upload_expires_at)
   select 'pgtap-c-' || g || '.pdf', 'application/pdf', 100, now() + interval '1 day' from generate_series(1, 3) g$$), '3',
   'files_insert_own: gebruiker C maakt drie rijen');
@@ -504,7 +504,7 @@ select is(
   'files_enqueue_deletion: bij de cascade vanaf better_auth."user" staan alle drie de sleutels in de wachtrij'
 );
 
--- ===== Bewaarcatalogus (app.retention) =====
+-- ===== Retention catalogue (app.retention) =====
 select results_eq(
   $$select pg_temp.scalar_role('app_definer', $q$select r.time_column || '|' || r.keep::text || '|' || r.purger
       from app.retention r where r.table_name = 'public.files'::regclass$q$)$$,

@@ -1,4 +1,4 @@
-/* Stijlvariant voor e2e (spec schillen/AC-6): de schiltokens met andere waarden dan de standaard. */
+/* Style variant for e2e (spec schillen/AC-6): the shell tokens with values other than the default. */
 :root,
 [data-app-theme] {
   --shell-sidebar-width: 20rem;

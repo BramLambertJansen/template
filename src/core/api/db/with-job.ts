@@ -4,7 +4,7 @@ import { JOB_LOCK_NAMESPACE } from '../jobs/lock.ts';
 import { watchClient } from './client-lease.ts';
 import type { JobRef, JobResult, Tx, WithJob, WithJobOptions } from './types.ts';
 
-// De enige rol waarmee een taak draait (ADR 0050 punt 5): geen tabelrechten, alleen execute op functies van klasse job.
+// The only role a job runs as (ADR 0050 point 5): no table rights, only execute on functions of class job.
 const JOBS_ROLE = 'app_jobs';
 
 class WrongJobsRoleError extends Error {
@@ -13,7 +13,7 @@ class WrongJobsRoleError extends Error {
   }
 }
 
-// Een verbinding die niet als app_jobs inlogde (verkeerde JOBS_DATABASE_URL) of een andere rol aanneemt, draait geen taak.
+// A connection that did not log in as app_jobs (wrong JOBS_DATABASE_URL) or takes on another role runs no job.
 async function assertJobsRole(client: PoolClient): Promise<void> {
   const { rows } = await client.query<{ ok: boolean }>(
     'select current_user = session_user and session_user = $1 as ok',
@@ -22,8 +22,8 @@ async function assertJobsRole(client: PoolClient): Promise<void> {
   if (rows[0]?.ok !== true) throw new WrongJobsRoleError();
 }
 
-// Try-lock (standaard) of wachtende lock ({ wait: true }), beide in de transactie: de lock vervalt bij commit, rollback of
-// het wegvallen van de verbinding.
+// Try-lock (default) or waiting lock ({ wait: true }), both in the transaction: the lock is released on commit,
+// rollback or loss of the connection.
 async function takeLock(client: PoolClient, key: number, options: WithJobOptions | undefined): Promise<boolean> {
   if (options?.wait === true) {
     await client.query('select pg_catalog.pg_advisory_xact_lock($1, $2)', [JOB_LOCK_NAMESPACE, key]);
@@ -45,9 +45,9 @@ async function rollback(client: PoolClient): Promise<boolean> {
   }
 }
 
-// Eén batch van een taak (ADR 0050 punt 2): één transactie als app_jobs met de advisory lock (JOB_LOCK_NAMESPACE, key).
-// Geen actor (geen set_config): app.current_user_id() is null, dus functies van klasse client weigeren. Fouten gaan onvertaald
-// door; de runner logt alleen de foutklasse (src/core/api/jobs/runner.ts).
+// One batch of a job (ADR 0050 point 2): one transaction as app_jobs with the advisory lock (JOB_LOCK_NAMESPACE, key).
+// No actor (no set_config): app.current_user_id() is null, so functions of class client refuse. Errors pass through
+// untranslated; the runner logs only the error class (src/core/api/jobs/runner.ts).
 export function createWithJob(pool: Pool): WithJob {
   return async <T>(job: JobRef, work: (tx: Tx) => Promise<T>, options?: WithJobOptions): Promise<JobResult<T>> => {
     const client = await pool.connect();
@@ -76,8 +76,8 @@ export function createWithJob(pool: Pool): WithJob {
   };
 }
 
-// De opstartcontrole (ADR 0049 punt 3): één verbinding uit de pool van withJob, die als app_jobs moet inloggen. Faalt bij een
-// geweigerde login, een onbereikbare database of de gegevens van een andere rol.
+// The startup check (ADR 0049 point 3): one connection from the pool of withJob, which must log in as app_jobs. Fails
+// on a refused login, an unreachable database or the credentials of another role.
 export function createJobsCheck(pool: Pool): () => Promise<void> {
   return async () => {
     const client = await pool.connect();

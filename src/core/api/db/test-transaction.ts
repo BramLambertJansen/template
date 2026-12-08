@@ -8,24 +8,25 @@ import { reportTransactionOutcome } from './transaction-observer.ts';
 import { checkActor, checkRequestId, consumeRateLimit, createWithUser, enterActor, rateLimited } from './with-user.ts';
 import { UserId } from '../../shared/ids.ts';
 
-// Testkit (framework §4, ADR 0042): één transactie per test die aan het eind terugdraait, een savepoint per withUser-aanroep.
-// Alleen via testing.ts, dus alleen vanuit testbestanden (dependency-cruiser: testing-alleen-in-tests).
+// Testkit (framework §4, ADR 0042): one transaction per test that rolls back at the end, a savepoint per withUser
+// call. Only through testing.ts, so only from test files (dependency-cruiser: testing-alleen-in-tests).
 
 export interface TestUser {
   readonly actor: Actor;
   readonly name: string;
   readonly email: string;
-  // Een AuthGateway die altijd de sessie van deze gebruiker geeft: voor createApp met de echte database en RLS.
+  // An AuthGateway that always gives the session of this user: for createApp with the real database and RLS.
   readonly auth: AuthGateway;
 }
 
 export interface AsUserOptions {
-  // Standaard: mfa voor een beheerrol uit app.roles (de gewone beheersessie), anders password.
+  // Default: mfa for an admin role from app.roles (the normal admin session), otherwise password.
   readonly sessionStrength?: SessionStrength;
   readonly name?: string;
 }
 
-// Zoals WithUser, maar de testkit genereert de requestId (ADR 0051; OV-A2 van spec audit-log) zodat een test hem niet hoeft te geven.
+// Like WithUser, but the testkit generates the requestId (ADR 0051; OV-A2 of spec audit-log) so a test does not have
+// to give it.
 export type TestWithUser = <T>(
   actor: Actor,
   work: (tx: Tx, actorRole: ActorRole) => Promise<T>,
@@ -33,14 +34,14 @@ export type TestWithUser = <T>(
 ) => Promise<T>;
 
 export interface TestDb {
-  // Zelfde contract als withUser; `readOnly` telt hier niet (een savepoint kan niet read-only worden), `rateLimit` wel.
+  // Same contract as withUser; `readOnly` does not count here (a savepoint cannot become read-only), `rateLimit` does.
   readonly withUser: TestWithUser;
-  // Een nieuwe gebruiker met deze rol uit app.roles (null: zonder rij in user_roles), alleen zichtbaar binnen deze test.
+  // A new user with this role from app.roles (null: without a row in user_roles), only visible inside this test.
   readonly asUser: (role: string | null, options?: AsUserOptions) => Promise<TestUser>;
   readonly rollback: () => Promise<void>;
 }
 
-// Na een release blijven SET LOCAL en set_config(…, true) tot het eind van de buitenste transactie: terugzetten.
+// After a release, SET LOCAL and set_config(…, true) stay until the end of the outer transaction: reset them.
 async function leaveActor(client: PoolClient): Promise<void> {
   await client.query('reset role');
   await client.query(
@@ -50,8 +51,8 @@ async function leaveActor(client: PoolClient): Promise<void> {
 
 function testWithUser(client: PoolClient): TestWithUser {
   let savepoints = 0;
-  // Zoals withUser: een savepoint per stap; de telling (rateLimit) in een eigen savepoint vóór die van het werk, zodat
-  // een werk dat terugrolt toch meetelt (spec rate-limit).
+  // Like withUser: a savepoint per step; the count (rateLimit) in an own savepoint before the one of the work, so
+  // work that rolls back still counts (spec rate-limit).
   const inSavepoint = async <T>(run: () => Promise<T>, observe?: (outcome: TransactionOutcome) => void): Promise<T> => {
     savepoints += 1;
     const savepoint = `with_user_${String(savepoints)}`;
@@ -85,7 +86,7 @@ function testWithUser(client: PoolClient): TestWithUser {
       });
       if (retryAfter > 0) throw rateLimited(retryAfter);
     }
-    // In deze terugdraaiende testkit is dit de logische savepointuitkomst, geen duurzame databasecommit.
+    // In this rolling-back testkit this is the logical savepoint outcome, not a durable database commit.
     return inSavepoint(
       async () => work(drizzle({ client }), await enterActor(client, actor, requestId)),
       (outcome) => {
@@ -95,13 +96,14 @@ function testWithUser(client: PoolClient): TestWithUser {
   };
 }
 
-// De echte withUser op een eigen pool (voor lek- en racetests), met een gegenereerde requestId zodat een test hem niet hoeft te geven.
+// The real withUser on an own pool (for leak and race tests), with a generated requestId so a test does not have to
+// give it.
 export function createTestWithUser(pool: Pool): TestWithUser {
   const withUser = createWithUser(pool);
   return (actor, work, options) => withUser(actor, work, { ...options, requestId: options?.requestId ?? randomUUID() });
 }
 
-// De beheervlag van de rol uit app.roles (spec rollenregister): de testkit kent het register van de app niet.
+// The admin flag of the role from app.roles (spec rollenregister): the testkit does not know the app's registry.
 async function isBeheer(client: PoolClient, role: string | null): Promise<boolean> {
   if (role === null) return false;
   const { rows } = await client.query<{ beheer: boolean }>('select beheer from app.roles where name = $1', [role]);
@@ -115,9 +117,10 @@ function gatewayFor(session: SessionInfo): AuthGateway {
   };
 }
 
-// De pool verbindt als app_migrator (MIGRATOR_DATABASE_URL, alleen in test/): die mag binnen de testtransactie een
-// gebruiker in better_auth aanmaken en zonder actor een rol toekennen, en via SET ROLE app_authenticated worden
-// (db/init/02-test-tools.sql). Dit is de enige plek buiten Better Auth die rijen in better_auth schrijft; alles draait terug.
+// The pool connects as app_migrator (MIGRATOR_DATABASE_URL, only in test/): it may, inside the test transaction, create
+// a user in better_auth and assign a role without an actor, and become app_authenticated through SET ROLE
+// (db/init/02-test-tools.sql). This is the only place outside Better Auth that writes rows in better_auth; everything
+// rolls back.
 export async function beginTestDb(pool: Pool): Promise<TestDb> {
   const client = await pool.connect();
   await client.query('begin');

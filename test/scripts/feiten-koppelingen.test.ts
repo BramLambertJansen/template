@@ -285,7 +285,9 @@ describe('koppeling-agentlaag/AC-6: plaats in de volgorde en in de keuzelijst', 
 
   test('koppeling-agentlaag/AC-6: de gebruiksregel van feiten.mjs noemt koppelingen', () => {
     const bron = readFileSync(path.join(REPO, 'scripts/kit/feiten.mjs'), 'utf8');
-    const gebruik = /^\/\/ Gebruik: node scripts\/kit\/feiten\.mjs \[([^\]]+)\]/m.exec(bron)?.[1] ?? '';
+    // CHANGED (english-conversion-comments/AC-14): the usage comment of feiten.mjs is translated, so the matcher keys on
+    // the English word `Usage:` (D11).
+    const gebruik = /^\/\/ Usage: node scripts\/kit\/feiten\.mjs \[([^\]]+)\]/m.exec(bron)?.[1] ?? '';
 
     expect(gebruik.split('|')).toContain('koppelingen');
   });

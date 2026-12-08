@@ -1,11 +1,11 @@
--- RLS- en grant-invarianten (framework §6, ADR 0042): gelden voor elke tabel, ook toekomstige. Elke invariant is een
--- query die de overtredingen teruggeeft; de test eist dat die leeg is en bewijst daarna met een opzettelijke fout dat
--- de query hem vangt. Alles in één transactie die terugdraait.
+-- RLS and grant invariants (framework §6, ADR 0042): they hold for every table, future ones too. Every invariant is a
+-- query that returns the violations; the test requires it to be empty and then proves with a deliberate error that
+-- the query catches it. Everything in one transaction that rolls back.
 begin;
 set search_path = tap, public;
 select plan(83);
 
--- Elke tabel in public en app: RLS aan én geforceerd (uitzondering: public.schema_migrations van dbmate).
+-- Every table in public and app: RLS on and forced (exception: public.schema_migrations of dbmate).
 create function pg_temp.zonder_rls() returns setof text language sql stable as $$
   select format('%I.%I', n.nspname, c.relname)
   from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
@@ -15,7 +15,7 @@ create function pg_temp.zonder_rls() returns setof text language sql stable as $
   order by 1
 $$;
 
--- Geen rol buiten de eigenaar heeft TRUNCATE, REFERENCES of TRIGGER, op tabellen in public, app of better_auth.
+-- No role besides the owner has TRUNCATE, REFERENCES or TRIGGER on tables in public, app or better_auth.
 create function pg_temp.verboden_rechten() returns setof text language sql stable as $$
   select format('%s: %s op %I.%I', r.rolname, p.recht, n.nspname, c.relname)
   from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
@@ -28,9 +28,9 @@ create function pg_temp.verboden_rechten() returns setof text language sql stabl
   order by 1
 $$;
 
--- Schema better_auth is dicht: rechten op het schema, de tabellen en de kolommen alleen voor auth_service (en de eigenaar).
--- Uitzondering (besluit eigenaar, view app.accounts): app_definer mag het schema gebruiken en exact de kolommen hieronder
--- lezen. Elke andere grant, ook een extra kolom of een ander recht, is een overtreding.
+-- Schema better_auth is closed: privileges on the schema, tables and columns only for auth_service (and the owner).
+-- Exception (owner decision, view app.accounts): app_definer may use the schema and read exactly the columns below.
+-- Every other grant, also an extra column or another privilege, is a violation.
 create temp table better_auth_allowlist (rol text, recht text, object text);
 insert into better_auth_allowlist values
   ('app_definer', 'USAGE', 'schema better_auth'),
@@ -47,12 +47,12 @@ insert into better_auth_allowlist values
   ('app_definer', 'SELECT', 'better_auth.user.session_version'),
   ('app_definer', 'UPDATE', 'better_auth.user.deactivated_at'),
   ('app_definer', 'UPDATE', 'better_auth.user.session_version'),
-  -- Export van de eigen sessies (spec privacy, deel B, app.export_me; ADR 0051 Gevolgen).
+  -- Export of one's own sessions (spec privacy, deel B, app.export_me; ADR 0051 Consequences).
   ('app_definer', 'SELECT', 'better_auth.session.userId'),
   ('app_definer', 'SELECT', 'better_auth.session.createdAt'),
   ('app_definer', 'SELECT', 'better_auth.session.userAgent'),
-  -- Account verwijderen (spec privacy, deel C, app.delete_account; ADR 0051 Gevolgen): precies delete op user en verification en
-  -- select op verification.value (nooit op identifier).
+  -- Delete an account (spec privacy, deel C, app.delete_account; ADR 0051 Consequences): exactly delete on user and
+  -- verification and select on verification.value (never on identifier).
   ('app_definer', 'DELETE', 'better_auth.user'),
   ('app_definer', 'DELETE', 'better_auth.verification'),
   ('app_definer', 'SELECT', 'better_auth.verification.value');
@@ -85,7 +85,7 @@ create function pg_temp.better_auth_open() returns setof text language sql stabl
   order by 1
 $$;
 
--- PUBLIC krijgt niets: geen tabelrechten in public, app en better_auth, geen EXECUTE op functies in public en app.
+-- PUBLIC gets nothing: no table privileges in public, app and better_auth, no EXECUTE on functions in public and app.
 create function pg_temp.rechten_voor_public() returns setof text language sql stable as $$
   select format('PUBLIC: %s op %I.%I', a.privilege_type, n.nspname, c.relname)
   from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
@@ -99,10 +99,10 @@ create function pg_temp.rechten_voor_public() returns setof text language sql st
   order by 1
 $$;
 
--- Tabelpatroon met owner_id (docs/reviews/2026-10-10-tabelpatroon.md, B1; ADR 0047), voor elke tabel in public met die kolom:
--- geen insert- of updaterecht voor app_authenticated op id, owner_id of created_at (A1/A2: anders kiest de client zelf de
--- id of de eigenaar), een policy voor select, insert, update en delete to app_authenticated (A3: een recht zonder policy
--- geeft stil 0 rijen), en een index met owner_id als eerste kolom (elke policy filtert erop).
+-- Table pattern with owner_id (docs/reviews/2026-10-10-tabelpatroon.md, B1; ADR 0047), for every table in public with
+-- that column: no insert or update privilege for app_authenticated on id, owner_id or created_at (A1/A2: otherwise the
+-- client picks the id or the owner itself), a policy for select, insert, update and delete to app_authenticated (A3: a
+-- privilege without a policy silently gives 0 rows), and an index with owner_id first (each policy filters on it).
 create function pg_temp.eigenaartabellen() returns setof text language sql stable as $$
   with t as (
     select c.oid, format('%I.%I', n.nspname, c.relname) as naam
@@ -142,8 +142,9 @@ create function pg_temp.eigenaartabellen() returns setof text language sql stabl
   order by regel collate "C"
 $$;
 
--- app.audit_log (spec audit-log AC-5, ADR 0051 punt 5; spec achtergrondtaken jobs/AC-7): precies de vier policies van
--- ADR 0051 punt 5, alleen select (en insert op kolommen en delete voor app_definer) en de drie guard-triggers aan. De tabel zelf valt al onder de algemene invarianten hierboven.
+-- app.audit_log (spec audit-log AC-5, ADR 0051 point 5; spec achtergrondtaken jobs/AC-7): exactly the four policies of
+-- ADR 0051 point 5, only select (and insert on columns and delete for app_definer) and the three guard triggers on.
+-- The table itself already falls under the general invariants above.
 create function pg_temp.audit_log_afwijkingen() returns setof text language sql stable as $$
   with t as (select to_regclass('app.audit_log') as oid)
   select 'app.audit_log ontbreekt' from t where t.oid is null
@@ -181,9 +182,10 @@ create function pg_temp.audit_log_afwijkingen() returns setof text language sql 
   order by 1
 $$;
 
--- app.mail_outbox (spec mail-outbox, deel A, outbox/AC-1 en outbox/AC-14): precies de vier policies to app_definer, tabelrechten alleen
--- select en delete voor app_definer, kolomrechten alleen insert (kind, user_id, recipient) en update van de zeven kolommen van de
--- worker. De tabel zelf valt al onder de algemene invarianten hierboven (RLS geforceerd, geen TRUNCATE/REFERENCES/TRIGGER) en onder de bewaarcatalogus.
+-- app.mail_outbox (spec mail-outbox, deel A, outbox/AC-1 and outbox/AC-14): exactly the four policies to app_definer,
+-- table privileges only select and delete for app_definer, column privileges only insert (kind, user_id, recipient) and
+-- update of the seven worker columns. The table itself already falls under the general invariants above (RLS forced,
+-- no TRUNCATE/REFERENCES/TRIGGER) and under the retention catalogue.
 create function pg_temp.mail_outbox_afwijkingen() returns setof text language sql stable as $$
   with t as (select to_regclass('app.mail_outbox') as oid)
   select 'app.mail_outbox ontbreekt' from t where t.oid is null
@@ -217,9 +219,9 @@ create function pg_temp.mail_outbox_afwijkingen() returns setof text language sq
   order by 1
 $$;
 
--- app_jobs (spec achtergrondtaken, deel B, jobs/AC-12): geen tabel- of kolomrecht en geen reeksrecht in public, app en
--- better_auth, geen usage op better_auth, geen create op public of app. plpgsql, zodat het ontbreken van de rol een regel is
--- en geen afgebroken script. (De rolattributen staan in db/tests/app_jobs.sql.)
+-- app_jobs (spec achtergrondtaken, deel B, jobs/AC-12): no table, column or sequence privilege in public,
+-- app and better_auth, no usage on better_auth, no create on public or app. plpgsql, so a missing role is a row
+-- and not an aborted script. (The role attributes are in db/tests/app_jobs.sql.)
 create function pg_temp.app_jobs_rechten() returns setof text language plpgsql stable as $$
 begin
   if not exists (select 1 from pg_catalog.pg_roles where rolname = 'app_jobs') then
@@ -253,11 +255,11 @@ begin
   ) v order by v.regel collate "C";
 end $$;
 
--- Bewaarcatalogus (spec achtergrondtaken, deel A, ADR 0051 punt 14): elke tabel in public en app heeft een rij in
--- app.retention (behalve public.schema_migrations), elke rij een tabel, de purger past bij het schema, en een tabel die
--- app.purge_expired opruimt (purger app, keep niet null) heeft een timestamptz-kolom, select en delete voor app_definer en
--- een delete-policy die app.retention_cutoff aanroept (of een restrictieve die dat doet); de audit log bewaart minstens 1 jaar.
--- plpgsql, zodat het ontbreken van app.retention een regel is en geen afgebroken script.
+-- Retention catalogue (spec achtergrondtaken, deel A, ADR 0051 point 14): every table in public and app has a row in
+-- app.retention (except public.schema_migrations), every row a table, the purger fits the schema, and a table that
+-- app.purge_expired cleans up (purger app, keep not null) has a timestamptz column, select and delete for app_definer
+-- and a delete policy calling app.retention_cutoff (or a restrictive one doing so); the audit log keeps 1 year or more.
+-- plpgsql, so a missing app.retention is a row and not an aborted script.
 create function pg_temp.bewaarcatalogus() returns setof text language plpgsql stable as $$
 begin
   if to_regclass('app.retention') is null then
@@ -335,9 +337,9 @@ select is(array(select pg_temp.eigenaartabellen()), '{}'::text[], 'elke tabel me
 select is(has_schema_privilege('app_authenticated', 'better_auth', 'usage'), false, 'app_authenticated kan schema better_auth niet gebruiken');
 select is(has_schema_privilege('api_user', 'better_auth', 'usage'), false, 'api_user kan schema better_auth niet gebruiken');
 
--- Bewaarcatalogus (jobs/AC-4): de invariant is leeg, en elke regel vangt een opzettelijke fout. app.retention staat onder
--- FORCE RLS met alleen een select-policy; de eigenaar kan er dus niet in schrijven. Voor de controles zetten we FORCE uit
--- (alleen in deze transactie) en na afloop weer aan. De probetabel gaat voor de controles op de rest van het bestand weg.
+-- Retention catalogue (jobs/AC-4): the invariant is empty, and every rule catches a deliberate error. app.retention is
+-- under FORCE RLS with only a select policy, so the owner cannot write to it. For the checks we switch FORCE off
+-- (only in this transaction) and back on afterwards. The probe table goes before the checks on the rest of the file.
 select is(array(select pg_temp.bewaarcatalogus()), '{}'::text[], 'bewaarcatalogus: elke tabel heeft een rij, elke rij een tabel, purger past bij het schema, de termijn is opruimbaar (AC-4)');
 select lives_ok($$alter table app.retention no force row level security$$, 'voorbereiding: FORCE RLS op app.retention uit, alleen in deze transactie');
 
@@ -377,10 +379,10 @@ select is(array(select pg_temp.bewaarcatalogus()), array['app.audit_log: keep ko
 select lives_ok($$update app.retention set keep = interval '1 year' where table_name = 'app.audit_log'::regclass$$, 'voorbereiding: de audit log weer 1 jaar');
 select lives_ok($$alter table app.retention force row level security$$, 'voorbereiding: FORCE RLS op app.retention weer aan');
 
--- Verwijzingen naar een account (spec privacy, deel A, ADR 0051 punt 12, R-DB-14): elke foreign key naar
--- better_auth."user" is on delete cascade, of on delete set null op kolommen die allemaal null mogen zijn. Anders blokkeert de
--- verwijzing het verwijderen van een account (restrict, no action), of zet ze een standaardwaarde (set default) die naar een
--- ander account kan wijzen.
+-- References to an account (spec privacy, deel A, ADR 0051 point 12, R-DB-14): every foreign key to
+-- better_auth."user" is on delete cascade, or on delete set null on columns that may all be null. Otherwise the
+-- reference blocks deleting an account (restrict, no action), or sets a default value (set default) that can point to
+-- another account.
 create function pg_temp.verwijzing_naar_account() returns setof text language sql stable as $$
   select format('%s: %I.%I.%I', case
       when k.confdeltype = 'n' then 'on delete set null op een not null-kolom'
@@ -400,7 +402,7 @@ create function pg_temp.verwijzing_naar_account() returns setof text language sq
   order by 1
 $$;
 
--- privacy/AC-1: de invariant is leeg, en vangt restrict, no action, set default en set null op een not null-kolom.
+-- privacy/AC-1: the invariant is empty, and catches restrict, no action, set default and set null on a not null column.
 select is(array(select pg_temp.verwijzing_naar_account()), '{}'::text[], 'verwijzing naar een account: elke foreign key naar better_auth.user is cascade of set null op een nullable kolom (privacy/AC-1)');
 create table app.verwijzing_probe (user_id text constraint verwijzing_probe_fk references better_auth."user" (id) on delete restrict);
 select is(array(select pg_temp.verwijzing_naar_account()), array['on delete restrict: app.verwijzing_probe.verwijzing_probe_fk'], 'controle: on delete restrict wordt gevangen (privacy/AC-1)');
@@ -420,7 +422,7 @@ alter table app.verwijzing_probe drop constraint verwijzing_probe_fk,
 select is(array(select pg_temp.verwijzing_naar_account()), '{}'::text[], 'controle: on delete cascade is in orde (privacy/AC-1)');
 drop table app.verwijzing_probe;
 
--- Controle: elke invariant vangt een opzettelijke fout.
+-- Check: every invariant catches a deliberate error.
 create table app.invariant_probe (id integer primary key);
 alter table app.invariant_probe enable row level security;
 select is(array(select pg_temp.zonder_rls()), array['app.invariant_probe'], 'controle: RLS aan maar niet geforceerd wordt gevangen');
@@ -447,11 +449,11 @@ select is(
    where not exists (
      select 1 from pg_catalog.pg_attribute att join pg_catalog.pg_class c on c.oid = att.attrelid
      where a.object = 'better_auth.' || c.relname || '.' || att.attname
-       -- has_column_privilege kent alleen kolomrechten; een case zodat een tabelrecht als DELETE er nooit in komt.
+       -- has_column_privilege knows only column privileges; a case so a table privilege like DELETE never gets in.
        and case when a.recht in ('SELECT', 'INSERT', 'UPDATE', 'REFERENCES')
              then pg_catalog.has_column_privilege(a.rol, c.oid, att.attnum, a.recht) else false end
    ) and not exists (
-     -- Een recht op tabelniveau (DELETE op user en verification, spec privacy deel C) staat als better_auth.<tabel>.
+     -- A table-level privilege (DELETE on user and verification, spec privacy deel C) appears as better_auth.<tabel>.
      select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
      where n.nspname = 'better_auth' and a.object = 'better_auth.' || c.relname
        and pg_catalog.has_table_privilege(a.rol, c.oid, a.recht)
@@ -468,8 +470,8 @@ select is(
   'controle: EXECUTE voor PUBLIC wordt gevangen'
 );
 
--- Controle tabelpatroon: een tabel met tabelbrede insert en update, zonder policies en zonder index wordt gevangen; met
--- kolomrechten alleen op een veld, de vier policies en de index (het patroon van pnpm new:resource) is hij in orde.
+-- Check table pattern: a table with table-wide insert and update, without policies and without an index is caught; with
+-- column privileges on one field only, the four policies and the index (the pattern of pnpm new:resource) it passes.
 create table public.invariant_owner_probe (
   id uuid primary key default gen_random_uuid(),
   owner_id text not null,
@@ -525,7 +527,7 @@ create policy invariant_owner_probe_delete_own on public.invariant_owner_probe
 create index invariant_owner_probe_owner_id_idx on public.invariant_owner_probe (owner_id);
 select is(array(select pg_temp.eigenaartabellen()), '{}'::text[], 'controle: het tabelpatroon van pnpm new:resource wordt doorgelaten');
 
--- Controle app.audit_log: een extra policy, een extra grant en een uitgeschakelde guard-trigger worden gevangen.
+-- Check app.audit_log: an extra policy, an extra grant and a disabled guard trigger are caught.
 select is(array(select pg_temp.audit_log_afwijkingen()), '{}'::text[], 'app.audit_log: exact vier policies, alleen de toegestane grants en de guard-triggers aan (AC-5, jobs/AC-7)');
 select lives_ok($$create policy audit_log_probe on app.audit_log for select to app_authenticated using (true)$$, 'voorbereiding: een extra policy op app.audit_log');
 select is(array(select pg_temp.audit_log_afwijkingen()), array['extra policy: audit_log_probe'], 'controle: een extra policy op app.audit_log wordt gevangen');
@@ -543,7 +545,8 @@ select lives_ok($$alter table app.audit_log disable trigger audit_log_delete_exp
 select is(array(select pg_temp.audit_log_afwijkingen()), array['guard-trigger audit_log_delete_expired_only staat niet aan'], 'controle: een uitgeschakelde rij-trigger audit_log_delete_expired_only wordt gevangen (jobs/AC-7)');
 select lives_ok($$alter table app.audit_log enable trigger audit_log_delete_expired_only$$, 'voorbereiding: de rij-trigger weer aan');
 
--- Controle app_jobs (jobs/AC-12): geen enkel recht; een opzettelijke grant op app.audit_log, een TRUNCATE en usage op better_auth worden gevangen.
+-- Check app_jobs (jobs/AC-12): no privilege at all; a deliberate grant on app.audit_log, a TRUNCATE and usage on
+-- better_auth are caught.
 select is(array(select pg_temp.app_jobs_rechten()), '{}'::text[], 'app_jobs: geen tabel- of kolomrecht in public, app en better_auth en geen usage op better_auth (jobs/AC-12)');
 grant select on app.audit_log to app_jobs;
 select is(array(select pg_temp.app_jobs_rechten()), array['SELECT op app.audit_log', 'kolomrecht SELECT op app.audit_log'], 'controle: grant select on app.audit_log to app_jobs wordt gevangen door de app_jobs-invariant (jobs/AC-12)');
@@ -561,7 +564,7 @@ select is(array(select pg_temp.app_jobs_rechten()), array['usage op schema bette
 revoke usage on schema better_auth from app_jobs;
 select is(array(select pg_temp.app_jobs_rechten()), '{}'::text[], 'controle: na het intrekken is de app_jobs-invariant weer leeg');
 
--- Controle app.mail_outbox (outbox/AC-1, outbox/AC-14): een extra policy, een extra tabelgrant en een extra kolomgrant worden gevangen.
+-- Check app.mail_outbox (outbox/AC-1, outbox/AC-14): an extra policy, table grant or column grant is caught.
 select is(array(select pg_temp.mail_outbox_afwijkingen()), '{}'::text[], 'app.mail_outbox: exact vier policies en alleen de toegestane tabel- en kolomgrants (outbox/AC-1, outbox/AC-14)');
 select is(
   array(select r from pg_temp.app_jobs_rechten() r where r like '%app.mail_outbox%'),
@@ -583,7 +586,8 @@ select lives_ok($$grant update (kind) on app.mail_outbox to app_definer$$, 'voor
 select is(array(select pg_temp.mail_outbox_afwijkingen()), array['extra kolomgrant: app_definer UPDATE op kind'], 'controle: een extra kolomgrant (update op kind) voor app_definer wordt gevangen (outbox/AC-14)');
 select lives_ok($$revoke update (kind) on app.mail_outbox from app_definer$$, 'voorbereiding: de extra kolomgrant weer weg');
 
--- Controle bewaarcatalogus (outbox/AC-14): app.mail_outbox heeft een rij met purger app en 30 dagen; zonder die rij vangt de invariant het.
+-- Check retention catalogue (outbox/AC-14): app.mail_outbox has a row with purger app and 30 days; without that row
+-- the invariant catches it.
 select is(
   (select count(*)::integer from app.retention r
    where r.table_name = to_regclass('app.mail_outbox') and r.purger = 'app' and r.keep = interval '30 days' and r.time_column = 'created_at'),
