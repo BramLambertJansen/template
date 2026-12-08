@@ -1,0 +1,599 @@
+{
+  "part": "r",
+  "area": "test/scripts",
+  "base": "00fc7f006ee4bf985a5885c6fdd083e1a02b4247",
+  "units": {
+    "test/scripts/nieuwe-app-koppel.test.ts": 3,
+    "test/scripts/nieuwe-app-poorten.test.ts": 14,
+    "test/scripts/nieuwe-app-repo-instellingen.test.ts": 12,
+    "test/scripts/nieuwe-app.test.ts": 7,
+    "test/scripts/ongetrackt-melding.test.ts": 3,
+    "test/scripts/ontwerp-meten.test.ts": 33,
+    "test/scripts/pnpm-installeer.test.ts": 16,
+    "test/scripts/pr-merge-main-loopt.test.ts": 2,
+    "test/scripts/pr-merge-omvang-steekproef.test.ts": 10,
+    "test/scripts/pr-merge-padtabel.test.ts": 10,
+    "test/scripts/pr-merge-samenvoegen.test.ts": 19,
+    "test/scripts/pr-merge.test.ts": 10,
+    "test/scripts/pr-verify-rood.test.ts": 2,
+    "test/scripts/pr-verify-werkmap.test.ts": 2,
+    "test/scripts/proef-fixture.ts": 13,
+    "test/scripts/proef-kopie.test.ts": 27,
+    "test/scripts/ratchet-modules-los.test.ts": 5,
+    "test/scripts/rename-map.test.ts": 1,
+    "test/scripts/renovate-config.test.ts": 9,
+    "test/scripts/reviewpakket.test.ts": 6,
+    "test/scripts/ruleset-controle.test.ts": 10,
+    "test/scripts/runner-gen-diensten.test.ts": 5,
+    "test/scripts/runner-gen-volgorde.test.ts": 8,
+    "test/scripts/runner-guard.test.ts": 7,
+    "test/scripts/runner-host-files.test.ts": 6,
+    "test/scripts/runner-inputs.test.ts": 2,
+    "test/scripts/runner-remote-melding.test.ts": 6,
+    "test/scripts/runner-trusted-base-bypass.test.ts": 16,
+    "test/scripts/runner-trusted-base.test.ts": 8,
+    "test/scripts/runner.test.ts": 8,
+    "test/scripts/schema-source.test.ts": 1,
+    "test/scripts/schrap-documentbewaking-templateregime.test.ts": 14,
+    "test/scripts/snapshot-cloudroute.test.ts": 8,
+    "test/scripts/snapshot-van-ci.test.ts": 6,
+    "test/scripts/template-changelog-unreleased.test.ts": 5,
+    "test/scripts/template-release-kit.ts": 32,
+    "test/scripts/template-release.test.ts": 18,
+    "test/scripts/template-repo-app-init.test.ts": 7,
+    "test/scripts/template-repo-check-core.test.ts": 9,
+    "test/scripts/template-status-vooraf.test.ts": 6,
+    "test/scripts/template-status.test.ts": 26,
+    "test/scripts/template-version.test.ts": 7,
+    "test/scripts/toolchain-cloudoorzaak.test.ts": 6,
+    "test/scripts/toolchain-pnpm-runtime.test.ts": 9,
+    "test/scripts/toolchain.test.ts": 10,
+    "test/scripts/update-herstel-check-core.test.ts": 18,
+    "test/scripts/vitest-workers.test.ts": 4,
+    "test/scripts/worktree-install-real-pnpm.test.ts": 32,
+    "test/scripts/worktree-install.test.ts": 44
+  },
+  "files": [
+    "test/scripts/nieuwe-app-koppel.test.ts",
+    "test/scripts/nieuwe-app-poorten.test.ts",
+    "test/scripts/nieuwe-app-repo-instellingen.test.ts",
+    "test/scripts/nieuwe-app.test.ts",
+    "test/scripts/ongetrackt-melding.test.ts",
+    "test/scripts/ontwerp-meten.test.ts",
+    "test/scripts/pnpm-installeer.test.ts",
+    "test/scripts/pr-merge-main-loopt.test.ts",
+    "test/scripts/pr-merge-omvang-steekproef.test.ts",
+    "test/scripts/pr-merge-padtabel.test.ts",
+    "test/scripts/pr-merge-samenvoegen.test.ts",
+    "test/scripts/pr-merge.test.ts",
+    "test/scripts/pr-verify-rood.test.ts",
+    "test/scripts/pr-verify-werkmap.test.ts",
+    "test/scripts/proef-fixture.ts",
+    "test/scripts/proef-kopie.test.ts",
+    "test/scripts/ratchet-modules-los.test.ts",
+    "test/scripts/rename-map.test.ts",
+    "test/scripts/renovate-config.test.ts",
+    "test/scripts/reviewpakket.test.ts",
+    "test/scripts/ruleset-controle.test.ts",
+    "test/scripts/runner-gen-diensten.test.ts",
+    "test/scripts/runner-gen-volgorde.test.ts",
+    "test/scripts/runner-guard.test.ts",
+    "test/scripts/runner-host-files.test.ts",
+    "test/scripts/runner-inputs.test.ts",
+    "test/scripts/runner-remote-melding.test.ts",
+    "test/scripts/runner-trusted-base-bypass.test.ts",
+    "test/scripts/runner-trusted-base.test.ts",
+    "test/scripts/runner.test.ts",
+    "test/scripts/schema-source.test.ts",
+    "test/scripts/schrap-documentbewaking-templateregime.test.ts",
+    "test/scripts/snapshot-cloudroute.test.ts",
+    "test/scripts/snapshot-van-ci.test.ts",
+    "test/scripts/template-changelog-unreleased.test.ts",
+    "test/scripts/template-release-kit.ts",
+    "test/scripts/template-release.test.ts",
+    "test/scripts/template-repo-app-init.test.ts",
+    "test/scripts/template-repo-check-core.test.ts",
+    "test/scripts/template-status-vooraf.test.ts",
+    "test/scripts/template-status.test.ts",
+    "test/scripts/template-version.test.ts",
+    "test/scripts/toolchain-cloudoorzaak.test.ts",
+    "test/scripts/toolchain-pnpm-runtime.test.ts",
+    "test/scripts/toolchain.test.ts",
+    "test/scripts/update-herstel-check-core.test.ts",
+    "test/scripts/vitest-workers.test.ts",
+    "test/scripts/worktree-install-real-pnpm.test.ts",
+    "test/scripts/worktree-install.test.ts"
+  ],
+  "acIds": {
+    "test/scripts/nieuwe-app-koppel.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 3
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 4
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 5
+      }
+    ],
+    "test/scripts/nieuwe-app-poorten.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 5
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 6
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 7
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 8
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 18
+      }
+    ],
+    "test/scripts/nieuwe-app-repo-instellingen.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 5
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 9
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 10
+      }
+    ],
+    "test/scripts/nieuwe-app.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 1
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 2
+      },
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 12
+      }
+    ],
+    "test/scripts/ongetrackt-melding.test.ts": [
+      {
+        "ns": "meting-stuurt",
+        "ac": 4
+      }
+    ],
+    "test/scripts/ontwerp-meten.test.ts": [
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 6
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 7
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 8
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 9
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 10
+      }
+    ],
+    "test/scripts/pnpm-installeer.test.ts": [
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 2
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 3
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 4
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 5
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 6
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 7
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 8
+      },
+      {
+        "ns": "pnpm-sandbox",
+        "ac": 9
+      }
+    ],
+    "test/scripts/pr-merge-omvang-steekproef.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 10
+      },
+      {
+        "ns": "templateregime",
+        "ac": 7
+      }
+    ],
+    "test/scripts/pr-merge-padtabel.test.ts": [
+      {
+        "ns": "padtabel",
+        "ac": 5
+      }
+    ],
+    "test/scripts/pr-merge-samenvoegen.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 1
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 2
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 3
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 4
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 15
+      },
+      {
+        "ns": "templateregime",
+        "ac": 7
+      }
+    ],
+    "test/scripts/pr-merge.test.ts": [
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 8
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 4
+      }
+    ],
+    "test/scripts/pr-verify-rood.test.ts": [
+      {
+        "ns": "ci-bewijs",
+        "ac": 7
+      }
+    ],
+    "test/scripts/proef-fixture.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 26
+      }
+    ],
+    "test/scripts/proef-kopie.test.ts": [
+      {
+        "ns": "een-proefkopie",
+        "ac": 8
+      },
+      {
+        "ns": "een-proefkopie",
+        "ac": 13
+      }
+    ],
+    "test/scripts/ratchet-modules-los.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 2
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 29
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 7
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 1
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 8
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 15
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 16
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 17
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 18
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 14
+      }
+    ],
+    "test/scripts/rename-map.test.ts": [
+      {
+        "ns": "english-conversion-tools",
+        "ac": 1
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 2
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 23
+      }
+    ],
+    "test/scripts/reviewpakket.test.ts": [
+      {
+        "ns": "agents-leveren",
+        "ac": 14
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 15
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 16
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 17
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 18
+      }
+    ],
+    "test/scripts/ruleset-controle.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 19
+      }
+    ],
+    "test/scripts/runner-gen-volgorde.test.ts": [
+      {
+        "ns": "template-update",
+        "ac": 7
+      }
+    ],
+    "test/scripts/runner-host-files.test.ts": [
+      {
+        "ns": "mandate-follow-up",
+        "ac": 15
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 16
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 17
+      },
+      {
+        "ns": "mandate-follow-up",
+        "ac": 24
+      }
+    ],
+    "test/scripts/runner-remote-melding.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 13
+      },
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 14
+      }
+    ],
+    "test/scripts/schrap-documentbewaking-templateregime.test.ts": [
+      {
+        "ns": "templateregime",
+        "ac": 7
+      },
+      {
+        "ns": "templateregime",
+        "ac": 9
+      },
+      {
+        "ns": "templateregime",
+        "ac": 13
+      }
+    ],
+    "test/scripts/template-changelog-unreleased.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 21
+      },
+      {
+        "ns": "template-release",
+        "ac": 5
+      }
+    ],
+    "test/scripts/template-release.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 1
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 10
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 18
+      },
+      {
+        "ns": "template-release",
+        "ac": 2
+      },
+      {
+        "ns": "template-release",
+        "ac": 3
+      }
+    ],
+    "test/scripts/template-repo-app-init.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 24
+      },
+      {
+        "ns": "template-repo",
+        "ac": 9
+      }
+    ],
+    "test/scripts/template-repo-check-core.test.ts": [
+      {
+        "ns": "template-repo",
+        "ac": 7
+      }
+    ],
+    "test/scripts/template-status.test.ts": [
+      {
+        "ns": "template-release",
+        "ac": 4
+      },
+      {
+        "ns": "template-release",
+        "ac": 6
+      },
+      {
+        "ns": "template-release",
+        "ac": 7
+      },
+      {
+        "ns": "template-release",
+        "ac": 8
+      },
+      {
+        "ns": "template-release",
+        "ac": 9
+      },
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 11
+      }
+    ],
+    "test/scripts/template-version.test.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 1
+      },
+      {
+        "ns": "release-versie",
+        "ac": 2
+      },
+      {
+        "ns": "release-versie",
+        "ac": 3
+      }
+    ],
+    "test/scripts/toolchain-cloudoorzaak.test.ts": [
+      {
+        "ns": "cloud-toolchain-zelfherstel",
+        "ac": 11
+      }
+    ],
+    "test/scripts/toolchain-pnpm-runtime.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 2
+      }
+    ],
+    "test/scripts/toolchain.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 12
+      }
+    ],
+    "test/scripts/update-herstel-check-core.test.ts": [
+      {
+        "ns": "update-herstel",
+        "ac": 1
+      },
+      {
+        "ns": "update-herstel",
+        "ac": 2
+      }
+    ],
+    "test/scripts/vitest-workers.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/scripts/worktree-install.test.ts": [
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 10
+      }
+    ]
+  },
+  "kept": [
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "     `latestRelease` in test/scripts/template-version.test.ts: \"de eerste kop is niet …\", \"geen releasekop …\",",
+      "class": "quote"
+    },
+    {
+      "file": "test/scripts/template-release.test.ts",
+      "text": "     \"releasekop zonder de vorm …\".",
+      "class": "quote"
+    },
+    {
+      "file": "test/scripts/update-herstel-check-core.test.ts",
+      "text": " (\"kiest een oudere templatedocumentatie\").",
+      "class": "quote"
+    },
+    {
+      "file": "test/scripts/worktree-install.test.ts",
+      "text": "     -> { actie: 'installeren' } | { actie: 'weigeren', melding: string }",
+      "class": "commented-code"
+    }
+  ]
+}
