@@ -6,9 +6,10 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import * as authority from '../../rails/hooks/lib/runner-authority.mjs';
 
-// Leerpunt #888: het rolhek weigert `pnpm pr:resolve|merge|log` terecht als het anker achterloopt na een merge op main,
-// maar de melding (alleen `script.basis`) is dan onbegrijpelijk. Besluit van de eigenaar: blijf weigeren, leg het uit.
-// Tests vóór de fix: `ankerVerouderd(root, basis)` in runner-authority.mjs en het ctx-veld `ankerVerouderd` in rolhek.mjs.
+// Lesson #888: the role gate rightly refuses `pnpm pr:resolve|merge|log` when the anchor lags after a merge on main,
+// but the message (only `script.basis`) is then incomprehensible. Owner decision: keep refusing, explain it.
+// Tests before the fix: `ankerVerouderd(root, basis)` in runner-authority.mjs and the ctx field `ankerVerouderd` in
+// rolhek.mjs.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const HINT = 'het anker loopt achter op origin/main';
 const RESOLVE = 'pnpm pr:resolve 860';
@@ -138,7 +139,7 @@ describe('anker-verouderd: ankerVerouderd(root, basis) tegen echte git', () => {
     return git(root, 'rev-parse', 'HEAD');
   }
 
-  /** Commit A op main met scripts/x.mjs en package.json; geeft root en sha van A. */
+  /** Commit A on main with scripts/x.mjs and package.json; returns root and sha of A. */
   function repoMetA() {
     const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'anker-verouderd-')));
     dirs.push(root);
@@ -162,7 +163,7 @@ describe('anker-verouderd: ankerVerouderd(root, basis) tegen echte git', () => {
     return typeof functie === 'function' ? Reflect.apply(functie, authority, args) : null;
   }
 
-  /** Anker A, origin/main B die scripts wijzigt, HEAD B, schone werkmap: het hoofdgeval van #888. */
+  /** Anchor A, origin/main B that changes scripts, HEAD B, clean worktree: the main case of #888. */
   function achterlopend() {
     const { root, a } = repoMetA();
     origin(root, commit(root, 'scripts/x.mjs', { tekst: 'b\n', bericht: 'B' }));

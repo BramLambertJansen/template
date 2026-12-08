@@ -20,9 +20,9 @@ import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { afterEach, describe, expect, test } from 'vitest';
 
-// ADR 0045 punt 3: hooks draaien van main. Een stub in .claude/hooks/ voert rails/hooks/<naam>.mjs uit zoals die op
-// de remote main staat (anker .claude/hooks/.cache/main, cache .claude/hooks/.cache/<tree-oid>/). Echte tijdelijke
-// repo's met een lokale bare remote; het echte netwerk komt er nooit aan te pas.
+// ADR 0045 point 3: hooks run from main. A stub in .claude/hooks/ runs rails/hooks/<naam>.mjs as it stands on
+// the remote main (anchor .claude/hooks/.cache/main, cache .claude/hooks/.cache/<tree-oid>/). Real temporary
+// repos with a local bare remote; the real network never plays a part.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
 const STUB_FILES = ['rolhek.mjs', 'werkstraat.mjs', 'meting.mjs', 'laden.mjs'];
 const NAMES = ['rolhek', 'werkstraat', 'meting'] as const;
@@ -38,7 +38,7 @@ const GIT_ENV = {
   GIT_CONFIG_SYSTEM: '/dev/null',
 };
 
-/** Standaard exitcode van het script van main: het rolhek gebruikt 2, de andere hooks 7. */
+/** Default exit code of the script from main: the role gate uses 2, the other hooks 7. */
 function defaultExit(naam: Naam): string {
   return naam === 'rolhek' ? '2' : '7';
 }
@@ -59,7 +59,7 @@ function git(cwd: string, ...args: string[]): string {
   return gitIn(cwd, '', ...args);
 }
 
-/** Een klein hookscript dat zijn omgeving echoot, een helper uit ./lib importeert en met HOOK_EXIT stopt. */
+/** A small hook script that echoes its environment, imports a helper from ./lib and stops with HOOK_EXIT. */
 function scriptSource(version: string): string {
   return [
     "import { utimesSync, writeFileSync } from 'node:fs';",
@@ -67,7 +67,7 @@ function scriptSource(version: string): string {
     'const chunks = [];',
     'for await (const chunk of process.stdin) chunks.push(chunk);',
     "if (process.env.RAN_FILE) writeFileSync(process.env.RAN_FILE, '1');",
-    // Maakt de eigen map (de huidige versie) oud ná het markeren en vóór het opruimen door de lader.
+    // Makes the own directory (the current version) old after the marking and before the cleanup by the loader.
     'if (process.env.HOOK_VEROUDER) { const oud = new Date(Date.now() - 172800000); utimesSync(import.meta.dirname, oud, oud); }',
     "if (process.env.HOOK_CRASH) throw new Error('crash-van-main');",
     'process.stdout.write(JSON.stringify({',
@@ -103,7 +103,7 @@ interface Repo {
   other: string;
 }
 
-/** Repo met main (stubs + `files`), een bare origin en een tweede kloon waarmee we de remote main kunnen verleggen. */
+/** Repo with main (stubs + `files`), a bare origin and a second clone with which we can move the remote main. */
 function makeRepo(files: Record<string, string>): Repo {
   const dir = tmp('hvm-repo-');
   git(dir, 'init', '-q', '-b', 'main');
@@ -113,7 +113,7 @@ function makeRepo(files: Record<string, string>): Repo {
     if (existsSync(source)) copyFileSync(source, path.join(dir, '.claude/hooks', file));
   }
   write(dir, { 'README.md': 'x\n', ...files });
-  // De cache en het anker horen niet in git (anders wijzigt een run de werkmap).
+  // The cache and the anchor do not belong in git (otherwise a run changes the worktree).
   writeFileSync(path.join(dir, '.gitignore'), '.claude/hooks/.cache/\n');
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'init');
@@ -127,7 +127,7 @@ function makeRepo(files: Record<string, string>): Repo {
   return { dir, bare, other };
 }
 
-/** Zet nieuwe bestanden op de remote main; met `fetch` ziet de lokale origin/main ze ook. */
+/** Puts new files on the remote main; with `fetch` the local origin/main sees them too. */
 function advanceRemote(repo: Repo, files: Record<string, string>, fetch = false) {
   write(repo.other, files);
   git(repo.other, 'add', '-A');
@@ -167,7 +167,7 @@ function run(repo: Repo, naam: Naam, options: RunOptions = {}) {
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-/** `werkstraat session-start` legt het anker vast; alleen werkstraat en meting gebruiken het netwerk, het rolhek nooit. */
+/** `werkstraat session-start` records the anchor; only werkstraat and meting use the network, the role gate never. */
 function anker(repo: Repo) {
   run(repo, 'werkstraat', { args: ['session-start'] });
 }
@@ -280,7 +280,7 @@ describe('punt 1/E: exitcodes van het script', () => {
     },
   );
 
-  // Leerpunt #995: in een poort-event laat Claude Code een crash (exit 1) door; de lader maakt er exit 2 van.
+  // Lesson #995: in a gate event Claude Code lets a crash (exit 1) through; the loader turns it into exit 2.
   test.each(['post-edit', 'stop', 'subagent-stop'])(
     'E: werkstraat %s met exitcode 7 of een crash wordt exit 2; 0 en 2 blijven, uitvoer blijft doorgegeven',
     (event) => {
@@ -431,7 +431,7 @@ describe('punt B: cache naast de stub, op tree-oid van het anker', () => {
 describe('opruimen: werkstraat session-start wist oude versies uit de cache', () => {
   const OUD = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 
-  /** Repo met twee uitgepakte versies; de eerste is niet meer de huidige. */
+  /** Repo with two unpacked versions; the first is no longer the current one. */
   function metOudeVersie() {
     const repo = makeAnchored(hookFiles('main-versie'));
     const oud = treeMap(repo, remoteSha(repo));
@@ -516,8 +516,8 @@ describe('opruimen: werkstraat session-start wist oude versies uit de cache', ()
     ]);
   });
 
-  // GEWIJZIGD (eigenaarakkoord 2026-11-25): chmod maakt een map niet onwisbaar voor root, en de cloudcontainer draait als
-  // root (uid 0), dus daar kan deze opzet niet slagen. In CI (geen root) toetst hij het gedrag gewoon.
+  // CHANGED (owner approval 2026-11-25): chmod does not make a directory undeletable for root, and the cloud container
+  // runs as root (uid 0), so this setup cannot succeed there. In CI (not root) it tests the behaviour as usual.
   test.skipIf(process.getuid?.() === 0)('een map die niet te wissen is, verandert de uitkomst van de hook niet', () => {
     const { repo, oud } = metOudeVersie();
     const vast = path.join(oud, 'lib');
@@ -701,11 +701,11 @@ describe('punt G: vervalst object onder het anker', () => {
     );
   }
 
-  /** Vervangt het losse object `oid` door een ander object; git leest een los object zonder de hash te controleren. */
+  /** Replaces the loose object `oid` with another object; git reads a loose object without checking the hash. */
   function forgeLoose(repo: Repo, oid: string, object: { type: string; body: Buffer }) {
     const { type, body } = object;
     const file = path.join(repo.dir, '.git/objects', oid.slice(0, 2), oid.slice(2));
-    // rmSync zonder force gooit als het object niet los staat; geen aparte bestaanscontrole vóór het schrijven.
+    // rmSync without force throws when the object is not loose; no separate existence check before the write.
     expect(() => {
       rmSync(file);
     }, `${oid} moet een los object zijn`).not.toThrow();
@@ -720,7 +720,7 @@ describe('punt G: vervalst object onder het anker', () => {
     return gitIn(repo.dir, lines.join(''), 'mktree');
   }
 
-  /** Overschrijft het commit- of het hooks-tree-object waar het anker op steunt door een los object met andere inhoud. */
+  /** Overwrites the commit or hooks tree object the anchor rests on with a loose object with other content. */
   function forge(repo: Repo, welk: Soort) {
     const sha = readAnchor(repo);
     const evil = path.join(tmp('hvm-evil-'), 'evil.mjs');

@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// Spec rolhek-dicht (ADR 0045 punt 3, herzien): het rolhek valt dicht als de stub niet start, crasht of zijn timeout haalt.
-// Dat regelt `onFailure: "block"` op het hook-object van de PreToolUse-entry die `.claude/hooks/rolhek.mjs` start; op geen
-// enkel ander hook-object, onder welk event ook (werkstraat, effect, meethook, melding blijven open bij storing).
+// Spec rolhek-dicht (ADR 0045 point 3, revised): the role gate fails closed when the stub does not start, crashes or
+// hits its timeout. `onFailure: "block"` on the hook object of the PreToolUse entry that starts
+// `.claude/hooks/rolhek.mjs` arranges that; on no other hook object, under any event (workflow, effect, metrics hook,
+// notification stay open on a failure).
 const ROLHEK = '.claude/hooks/rolhek.mjs';
 
 function child(value: unknown, key: string): unknown {

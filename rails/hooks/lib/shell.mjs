@@ -98,9 +98,9 @@ export function heredocsBeide(script) {
 
 /**
  * The readings without repetition: a reading that is equal as a whole to an earlier one drops out. Within a reading
- * every segment stays, also a repeated one (`cd .. && cd ..`): the worktree state follows the segments in order (PR
- * review P1). Every reading ends with an empty separator, so the next starts in every directory the command could have
- * had up to then.
+ * every segment stays, also a repeated one (`cd .. && cd ..`): the working-directory state follows the segments in
+ * order (PR review P1). Every reading ends with an empty separator, so the next starts in every directory the command
+ * could have had up to then.
  * @param {Command[][]} lezingen
  */
 function uniekeLezingen(lezingen) {

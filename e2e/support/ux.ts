@@ -1,8 +1,8 @@
 import type { Page, TestInfo } from '@playwright/test';
 
-// UX-screenshots voor de reviewer in Modus UX (spec ontwerp-overnemen, `.claude/agents/reviewer.md`). Per breedte een
-// screenshot van de hele pagina als `ux-<naam>-<breedte>.png` in de uitvoermap van de test (in de runner onder
-// `.runner-output/test-results/`). Geen baseline-vergelijking; daarna staat de viewport weer zoals hij was.
+// UX screenshots for the reviewer in UX mode (spec ontwerp-overnemen, `.claude/agents/reviewer.md`). Per width a
+// screenshot of the whole page as `ux-<naam>-<breedte>.png` in the output folder of the test (in the runner under
+// `.runner-output/test-results/`). No baseline comparison; afterwards the viewport is back as it was.
 const BREEDTES = [375, 1280] as const;
 const HOOGTE = 900;
 

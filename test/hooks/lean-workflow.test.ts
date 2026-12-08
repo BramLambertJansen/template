@@ -48,7 +48,7 @@ test.each([{ changed: [] }, { changed: ['docs/example.md'] }])(
   },
 );
 
-// Git als nep: de werkmap (`status`, porcelain) en wat de branch sinds origin/main heeft gecommit (`diff -z`).
+// Git as a fake: the worktree (`status`, porcelain) and what the branch has committed since origin/main (`diff -z`).
 function gitRun(committed: string[], opties: { mergeBase?: number; diff?: number; status?: string } = {}) {
   return (command: string, args: readonly string[]) => {
     const line = [command, ...args].join(' ');
@@ -84,7 +84,7 @@ test('changedFiles: faalt git diff, dan blijft de werkmap staan', () => {
   expect(changedFiles(run, () => true)).toStrictEqual(['src/a.ts']);
 });
 
-// Echte git: paden met een spatie en niet-ASCII komen ongeciteerd terug, uit de werkmap én uit de branchdiff.
+// Real git: paths with a space and non-ASCII come back unquoted, from the worktree and from the branch diff.
 function realRun(dir: string) {
   return (command: string, args: readonly string[]) => {
     const result = spawnSync(command, [...args], { cwd: dir, encoding: 'utf8' });
@@ -143,8 +143,8 @@ function prePush(status: number) {
   const pnpm = path.join(dir, 'pnpm');
   writeFileSync(pnpm, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$CALLS_PATH"\nexit "$GATE_STATUS"\n');
   chmodSync(pnpm, 0o755);
-  // De hook draait `mise exec -- pnpm …`; een echte mise zet zijn eigen pnpm vóór deze stub in PATH. De nep-mise voert alleen
-  // het commando na `--` uit, zodat de stub hierboven telt.
+  // The hook runs `mise exec -- pnpm …`; a real mise puts its own pnpm before this stub in PATH. The fake mise runs
+  // only the command after `--`, so that the stub above counts.
   const mise = path.join(dir, 'mise');
   writeFileSync(mise, '#!/bin/sh\nwhile [ "$#" -gt 0 ] && [ "$1" != "--" ]; do shift; done\nshift\nexec "$@"\n');
   chmodSync(mise, 0o755);

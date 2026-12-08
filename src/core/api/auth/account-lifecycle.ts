@@ -17,8 +17,8 @@ interface Verification {
   readonly value: string;
   readonly expiresAt: Date;
 }
-// Tweede inlogstap: TOTP of een herstelcode (ADR 0113 punt 3); beide volgen de loginregels van ADR 0052 en geven een
-// MFA-sessie (hooks.ts). De enige plek voor deze lijst.
+// Second login step: TOTP or a backup code (ADR 0113 point 3); both follow the login rules of ADR 0052 and give an
+// MFA session (hooks.ts). The only place for this list.
 export const SECOND_FACTOR_PATHS: ReadonlySet<string> = new Set([
   '/two-factor/verify-totp',
   '/two-factor/verify-backup-code',

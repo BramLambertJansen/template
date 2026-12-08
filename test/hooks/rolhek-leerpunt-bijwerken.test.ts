@@ -3,10 +3,11 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { echteGates, gatesMet, templateRepositoryVan } from '../rails/template-repo-kit';
 
-// Spec leerlus-bewijs AC-11, ADR 0101 punt 5: de hoofdsessie mag `gh issue comment|edit|close` op de template-repo zonder
-// vraag van het rolhek, in drie exacte vormen met `--repo`/`-R` precies één keer gelijk aan `template.repository`. Elke andere
-// vorm is ask; een label-optie bij edit is deny voor elke rol; een subagent blijft deny. Het rolhek geeft zelf geen allow.
-// Vorm als test/hooks/rolhek-leerpunt.test.ts (dat bestand wijzigt de hoofdsessie, niet de tester).
+// Spec leerlus-bewijs AC-11, ADR 0101 point 5: the main session may run `gh issue comment|edit|close` on the template
+// repo without a question from the role gate, in three exact forms with `--repo`/`-R` exactly once equal to
+// `template.repository`. Every other form is ask; a label option with edit is deny for every role; a subagent stays
+// deny. The role gate itself gives no allow. Shape as test/hooks/rolhek-leerpunt.test.ts (the main session changes that
+// file, not the tester).
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const REPO = String(templateRepositoryVan(echteGates()));
@@ -111,8 +112,8 @@ describe('hoofdsessie: elke andere vorm → ask met een reden', () => {
     { naam: 'edit: onbekende optie', command: `${E} -F f.md --milestone v1` },
     { naam: 'close: zonder --duplicate-of', command: X },
     { naam: 'close: --reason', command: `${X} --reason "not planned"` },
-    // GEWIJZIGD (leerlus-bewijs/AC-16, ADR 0109): de rij `close: -r` (`-r completed`) was ask; `--reason completed` in alle
-    // schrijfwijzen is nu een geldige vorm (zie "sluiten als opgelost" onderaan). Een andere waarde bij -r blijft ask.
+    // CHANGED (leerlus-bewijs/AC-16, ADR 0109): the row `close: -r` (`-r completed`) was ask; `--reason completed` in
+    // all spellings is now a valid form (see "sluiten als opgelost" below). Another value with -r stays ask.
     { naam: 'close: -r met andere waarde', command: `${X} -r wontfix` },
     { naam: 'close: --comment', command: `${X} --comment x --duplicate-of 3` },
     { naam: 'close: -c', command: `${X} -c x --duplicate-of 3` },
@@ -145,9 +146,9 @@ describe('hoofdsessie: elke andere vorm → ask met een reden', () => {
     expect(decide(bash(command), ctx()).ask.join(' ').trim().length).toBeGreaterThan(10);
   });
 
-  // De spec noemt commandosubstitutie onder "ask"; het rolhek weigert een variabel commandowoord naast een gh-subcommando nu
-  // al met deny (eigenaarkeuze 2026-10-27, test/hooks/rolhek-leerpunt.test.ts). Beide zijn "geen vrije doorgang": de test
-  // eist alleen dat de geldige vorm met substitutie nooit geen-ask-geen-deny wordt.
+  // The spec lists command substitution under "ask"; the role gate already refuses a variable command word next to a gh
+  // subcommand with deny (owner choice 2026-10-27, test/hooks/rolhek-leerpunt.test.ts). Both are "no free passage": the
+  // test only requires that the valid form with substitution never becomes no-ask-no-deny.
   test.each([
     { naam: '$( ) in de waarde', command: `${C} --body-file "$(mktemp)"` },
     { naam: 'backticks in de waarde', command: `${C} --body-file \`mktemp\`` },
@@ -216,8 +217,8 @@ describe('subagent: schrijvende gh issue blijft deny', () => {
   });
 });
 
-// Spec leerlus-bewijs AC-16, ADR 0109 punt 3: sluiten als opgelost. Dezelfde eisen als AC-11, met `--reason completed` in
-// plaats van `--duplicate-of`; `-r` telt als `--reason` (GH_KORT).
+// Spec leerlus-bewijs AC-16, ADR 0109 point 3: close as resolved. The same requirements as AC-11, with
+// `--reason completed` instead of `--duplicate-of`; `-r` counts as `--reason` (GH_KORT).
 describe('leerlus-bewijs/AC-16 sluiten als opgelost: geldige vormen → geen ask en geen deny', () => {
   test.each([
     { naam: '--reason completed', command: `gh issue close --repo ${REPO} 5 --reason completed` },
@@ -299,8 +300,8 @@ describe('leerlus-bewijs/AC-16 sluiten als opgelost: elke afwijking → ask met 
   });
 });
 
-// Spec leerlus-bewijs AC-17, ADR 0109 punt 3: in de cloud blijft het rolhek op de MCP-issuetool vragen (hoofdsessie) of
-// weigeren (subagent); `mcpLezen` verandert niet. Deze rijen zijn een regressievergrendeling en nu al groen.
+// Spec leerlus-bewijs AC-17, ADR 0109 point 3: in the cloud the role gate keeps asking (main session) or refusing
+// (subagent) on the MCP issue tool; `mcpLezen` does not change. These rows are a regression lock and already green.
 describe('leerlus-bewijs/AC-17 cloud: MCP-issuetool blijft ask voor de hoofdsessie en deny voor een subagent', () => {
   const mcp = (tool: string, input: unknown, agent?: string) => ({
     tool_name: tool,

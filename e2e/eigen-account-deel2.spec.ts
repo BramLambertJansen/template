@@ -13,8 +13,8 @@ import {
   signIn,
 } from './support/eigen-account.ts';
 
-// Spec eigen-account, deel 2: sessies en e-mailadres tegen de echte stack (CSP aan, mails uit Mailpit, axe op 375 en 1280 px).
-// /change-email heeft een rate limit per IP en pad (3 per 10 s): elke test heeft een eigen IP (clientIpHeaders).
+// Spec eigen-account, part 2: sessions and email address on the real stack (CSP on, mails from Mailpit, axe at 375 and
+// 1280 px). /change-email has a rate limit per IP and path (3 per 10 s): each test has its own IP (clientIpHeaders).
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });

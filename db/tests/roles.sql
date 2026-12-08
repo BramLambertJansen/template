@@ -1,15 +1,15 @@
--- app.roles en het rollenregister (spec rollenregister, ST-16: rollenregister/AC-3 t/m AC-12 en AC-17): tabel, CHECK, RLS, elke
--- policy op naam, grants, de functies (register_role, unregister_role, assert_roles_registered, has_counted_beheer), de twee
--- triggers van de laatste-beheerder-regel, de FK van user_roles en beheer als bron van is_mfa_admin. Alles in één transactie
--- die terugdraait. De races (AC-10) staan in test/auth/roles-races.int.test.ts.
--- Alles wat de nieuwe objecten raakt gaat via tekst (pg_temp.attempt, pg_temp.scalar, results_eq of lives_ok), zodat een
--- ontbrekende migratie als falende assert verschijnt en niet als afgebroken script. Testregister: planner (geen beheer),
--- eigenaar (beheer) en toezicht (beheer). pgTAP draait op een verse database zonder accounts (zoals db/tests/user_roles.sql).
+-- app.roles and the role registry (spec rollenregister, ST-16: rollenregister/AC-3 to AC-12 and AC-17): table, CHECK,
+-- RLS, every policy by name, grants, the functions (register_role, unregister_role, assert_roles_registered,
+-- has_counted_beheer), the two triggers of the last-admin rule, the FK of user_roles and beheer as the source of
+-- is_mfa_admin. All in one rolled-back transaction. The races (AC-10) are in test/auth/roles-races.int.test.ts.
+-- Everything touching the new objects goes through text (pg_temp.attempt, pg_temp.scalar, results_eq or lives_ok), so
+-- a missing migration shows up as a failing assert, not as an aborted script. Test registry: planner (no beheer),
+-- eigenaar (beheer) and toezicht (beheer). pgTAP runs on a fresh, account-free database (as db/tests/user_roles.sql).
 begin;
 set search_path = tap, public;
 select plan(118);
 
--- Voert SQL uit en geeft '00000' (gelukt) of 'sqlstate|melding' terug; de fout draait alleen dit statement terug.
+-- Runs SQL and returns '00000' (succeeded) or 'sqlstate|message'; the error rolls back only this statement.
 create function pg_temp.attempt(p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -22,7 +22,7 @@ begin
   return v_result;
 end $$;
 
--- Idem voor een query met één waarde; een fout geeft 'ERROR sqlstate|melding'.
+-- Same for a query with one value; an error gives 'ERROR sqlstate|message'.
 create function pg_temp.scalar(p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -34,7 +34,7 @@ begin
   return v_result;
 end $$;
 
--- Als een rol met een actor zoals withUser hem zet (set_config met is_local = true), zoals de testkit; leeg = geen actor.
+-- As a role with an actor as withUser sets it (set_config with is_local = true), like the test kit; empty = no actor.
 create function pg_temp.attempt_as(p_role text, p_user text, p_strength text, p_sql text) returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -70,8 +70,8 @@ begin
   return v_result;
 end $$;
 
--- AC-17: de FK weghalen, een rij met een onbekende rol toevoegen en de controle aanroepen. Alles wat de functie wijzigt
--- wordt teruggedraaid (de uitzondering aan het eind); de uitkomst blijft in de variabele.
+-- AC-17: drop the FK, add a row with an unknown role and call the check. Everything the function changes
+-- is rolled back (the exception at the end); the outcome stays in the variable.
 create function pg_temp.assert_with_unregistered_row() returns text language plpgsql as $$
 declare v_result text;
 begin
@@ -91,7 +91,7 @@ begin
   return v_result;
 end $$;
 
--- ===== Fase A: lege database (rollenregister/AC-9) =====
+-- ===== Phase A: empty database (rollenregister/AC-9) =====
 select is(
   pg_temp.scalar($$select count(*) from public.user_roles$$),
   '0',
@@ -115,7 +115,7 @@ select is(
 select lives_ok($$select app.register_role('eigenaar', true)$$, 'voorbereiding: eigenaar opnieuw met beheer');
 select lives_ok($$select app.register_role('toezicht', true)$$, 'voorbereiding: toezicht met beheer');
 
--- ===== De tabel (Datawijzigingen 1) =====
+-- ===== The table (Data changes 1) =====
 select is(to_regclass('app.roles')::text, 'app.roles', 'app.roles: de tabel bestaat in schema app');
 select results_eq(
   $$select c.relrowsecurity, c.relforcerowsecurity from pg_catalog.pg_class c where c.oid = to_regclass('app.roles')$$,
@@ -141,7 +141,7 @@ select results_eq(
   'app.retention: een rij voor app.roles zonder termijn (keep null, R-DB-17)'
 );
 
--- ===== Policies op naam (Datawijzigingen 2) =====
+-- ===== Policies by name (Data changes 2) =====
 select policies_are(
   'app', 'roles',
   array['roles_select_authenticated', 'roles_definer_select', 'roles_definer_insert', 'roles_definer_update', 'roles_definer_delete'],
@@ -183,7 +183,7 @@ select results_eq(
   'roles_definer_delete: for delete to app_definer using (name not in (user, admin))'
 );
 
--- Gedrag per policy.
+-- Behaviour per policy.
 select is(
   pg_temp.scalar_as('app_authenticated', '', '', $$select count(*) from app.roles$$),
   '0',
@@ -235,7 +235,7 @@ select is(
   'roles_definer_delete: app_authenticated verwijdert nooit direct (42501)'
 );
 
--- ===== Grants (Datawijzigingen 2) =====
+-- ===== Grants (Data changes 2) =====
 select is(
   array(
     select p.privilege from (values ('select'), ('insert'), ('update'), ('delete'), ('truncate'), ('references'), ('trigger')) p (privilege)
@@ -283,7 +283,7 @@ select is(
   'app_migrator erft select, insert, update en delete op app.roles via app_definer'
 );
 
--- ===== Functies en triggers (Datawijzigingen 5, Ontwerp: laatste beheerder) =====
+-- ===== Functions and triggers (Data changes 5, Design: last admin) =====
 select results_eq(
   $$select f, p.proowner::regrole::text, p.prosecdef, coalesce(p.proconfig @> array['search_path=""'], false)
     from unnest(array['app.register_role(text, boolean)', 'app.unregister_role(text)', 'app.assert_roles_registered()',
@@ -330,9 +330,9 @@ select is(
   'user_roles_role_check (de vaste lijst user, admin) bestaat niet meer'
 );
 
--- ===== Testgebruikers =====
--- r-eig (eigenaar, telbaar), r-blk (admin, geblokkeerd), r-dea (toezicht, gedeactiveerd), r-inv (eigenaar, uitgenodigd: geen
--- credential-account), r-pl (planner), r-usr en r-tgt (user), r-adm (admin, later telbaar), r-baas (zonder rol).
+-- ===== Test users =====
+-- r-eig (eigenaar, countable), r-blk (admin, blocked), r-dea (toezicht, deactivated), r-inv (eigenaar, invited: no
+-- credential account), r-pl (planner), r-usr and r-tgt (user), r-adm (admin, countable later), r-baas (without a role).
 insert into better_auth."user" (id, name, email, "emailVerified") values
   ('r-eig', 'Eigenaar', 'r-eig@test.local', true),
   ('r-blk', 'Geblokkeerd', 'r-blk@test.local', true),
@@ -377,8 +377,8 @@ select is(
 );
 select is(pg_temp.scalar($$select app.has_counted_beheer()$$), 'true', 'voorwaarde: app.has_counted_beheer() is true met r-eig');
 
--- ===== rollenregister/AC-7: de laatste telbare beheerder (eigenaar) =====
--- De actor is r-dea: een beheerrol met MFA (voor de database genoeg), zelf niet telbaar.
+-- ===== rollenregister/AC-7: the last countable admin (eigenaar) =====
+-- The actor is r-dea: an admin role with MFA (enough for the database), not countable itself.
 select is(
   pg_temp.attempt_as('app_authenticated', 'r-dea', 'mfa', $$select app.set_account_blocked('r-eig', true)$$),
   'P0001|LAST_ADMIN',
@@ -419,7 +419,7 @@ select lives_ok(
   'rollenregister/AC-7: en admin terug naar eigenaar slaagt ook'
 );
 
--- ===== rollenregister/AC-8: register_role als alleen eigenaar telbare dragers heeft =====
+-- ===== rollenregister/AC-8: register_role when only eigenaar has countable holders =====
 select is(
   pg_temp.attempt($$select app.register_role('eigenaar', false)$$),
   'P0001|LAST_ADMIN',
@@ -436,7 +436,7 @@ select lives_ok(
 );
 select lives_ok($$select app.register_role('toezicht', true)$$, 'voorbereiding: toezicht weer met beheer');
 
--- ===== Fase D: een tweede telbare beheerder (admin) =====
+-- ===== Phase D: a second countable admin (admin) =====
 select is(
   pg_temp.attempt($$select app.assign_role('r-adm', 'admin')$$),
   '00000',
@@ -467,7 +467,7 @@ select results_eq(
   'rollenregister/AC-8: beheer van eigenaar is nu false'
 );
 
--- ===== rollenregister/AC-16: de beheervlag bepaalt is_mfa_admin en de accountfuncties =====
+-- ===== rollenregister/AC-16: the beheer flag decides is_mfa_admin and the account functions =====
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'mfa', $$select app.is_mfa_admin()$$),
   'false',
@@ -502,7 +502,7 @@ select is(
 );
 select lives_ok($$select app.register_role('planner', false)$$, 'rollenregister/AC-16: planner verliest beheer weer');
 
--- ===== rollenregister/AC-3: eigenaar met password =====
+-- ===== rollenregister/AC-3: eigenaar with password =====
 select is(
   pg_temp.scalar_as('app_authenticated', 'r-eig', 'password', $$select app.is_mfa_admin()$$),
   'false',
@@ -534,7 +534,7 @@ select is(
   'rollenregister/AC-3: eigenaar met een password-sessie ziet niets in app.accounts'
 );
 
--- ===== rollenregister/AC-4: eigenaar met mfa =====
+-- ===== rollenregister/AC-4: eigenaar with mfa =====
 select is(
   pg_temp.attempt_as('app_authenticated', 'r-eig', 'mfa', $$select app.assign_role('r-usr', 'user')$$),
   '00000',
@@ -561,7 +561,7 @@ select is(
   'voorbereiding: r-tgt weer gedeblokkeerd'
 );
 
--- ===== rollenregister/AC-5: planner met mfa =====
+-- ===== rollenregister/AC-5: planner with mfa =====
 select is(
   left(pg_temp.attempt_as('app_authenticated', 'r-pl', 'mfa', $$select app.assign_role('r-usr', 'user')$$), 5),
   '42501',
@@ -593,7 +593,7 @@ select is(
   'rollenregister/AC-5: de geweigerde functies hebben r-tgt niet aangeraakt'
 );
 
--- ===== rollenregister/AC-9: planner naast telbare beheerders =====
+-- ===== rollenregister/AC-9: planner beside countable admins =====
 select lives_ok(
   $$select app.register_role('planner', false)$$,
   'rollenregister/AC-9: register_role(planner, false) slaagt ook naast telbare beheerders'
@@ -604,7 +604,7 @@ select lives_ok(
 );
 select lives_ok($$select app.unregister_role('extra')$$, 'rollenregister/AC-9: en zonder dragers weer weghalen');
 
--- ===== rollenregister/AC-11: wie mag het register wijzigen, en de CHECK =====
+-- ===== rollenregister/AC-11: who may change the registry, and the CHECK =====
 select is(
   left(pg_temp.attempt_as('app_authenticated', 'r-adm', 'mfa', $$select app.register_role('probe', false)$$), 5),
   '42501',
@@ -681,7 +681,7 @@ select results_eq(
   'rollenregister/AC-11: de basisrollen zijn na al deze pogingen ongewijzigd'
 );
 
--- ===== rollenregister/AC-12: de FK =====
+-- ===== rollenregister/AC-12: the FK =====
 select is(
   left(pg_temp.attempt($$select app.assign_role('r-usr', 'baas')$$), 5),
   '23503',

@@ -4,11 +4,11 @@ import { sessionRejection } from './session-policy.ts';
 
 type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
-// Deze acties gebruiken de oude sessie niet als machtiging en moeten herstel met een oude cookie toelaten.
+// These actions do not use the old session as authorization and must allow recovery with an old cookie.
 export const SESSION_RECOVERY_PATHS: ReadonlySet<string> = new Set(['/sign-in/email', '/reset-password', '/sign-out']);
 
 export async function dropRejectedSession(ctx: HookContext, now: number): Promise<boolean> {
-  // get-session is al uitgevoerd in de after-hook. Andere endpoints worden vóór hun actie gecontroleerd.
+  // get-session has already run in the after hook. Other endpoints are checked before their action.
   const found = ctx.path === '/get-session' ? ctx.context.session : await getSessionFromCtx(ctx);
   if (found === null) return false;
   const reason = sessionRejection(found, now);
@@ -20,7 +20,7 @@ export async function dropRejectedSession(ctx: HookContext, now: number): Promis
     if (reason === 'blocked' || reason === 'deactivated') await adapter.deleteUserSessions(found.user.id);
     else await adapter.deleteSession(found.session.token);
   } catch {
-    // Een fout bij opruimen mag de eerder vastgestelde weigering niet veranderen in een bruikbare sessie.
+    // An error during cleanup may not turn the refusal established earlier into a usable session.
     ctx.context.logger.warn('Opruimen van een geweigerde sessie is mislukt');
   }
   return true;

@@ -1,7 +1,7 @@
--- one_time_use (ADR 0075, spec inloggat-dichten/AC-10, inloggat-dichten/AC-11): RLS, beide policies op naam, de grants per rol en
--- app.claim_one_time_use (eerste claim, tweede claim, verlopen claim, ongeldige invoer). Alles in één transactie die
--- terugdraait; pg_catalog.now() staat daarin stil, dus verlopen laten we de sleutel door expires_at als app_migrator (lid
--- van app_definer) te verschuiven. Dat auth_service de functie echt kan aanroepen, bewijst de integratietest.
+-- one_time_use (ADR 0075, spec inloggat-dichten/AC-10, inloggat-dichten/AC-11): RLS, both policies by name, the grants
+-- per role and app.claim_one_time_use (first claim, second claim, expired claim, invalid input). Everything in one
+-- transaction that rolls back; pg_catalog.now() stands still in it, so we expire the key by shifting expires_at as
+-- app_migrator (member of app_definer). The integration test proves that auth_service can really call the function.
 begin;
 set search_path = tap, public;
 select plan(26);
@@ -28,7 +28,7 @@ select is(
   'one_time_use_definer_delete_expired is restrictief en alleen voor delete'
 );
 
--- Grants per rol (AC-10).
+-- Grants per role (AC-10).
 select is(
   array(
     select r.rolname || ':' || p.privilege
@@ -85,12 +85,12 @@ select is(
 );
 select is(pg_catalog.has_schema_privilege('auth_service', 'app', 'usage'), true, 'auth_service heeft usage op schema app');
 
--- Claimen (AC-11): eerst true, dan false; een andere sleutel is los.
+-- Claiming (AC-11): first true, then false; another key is independent.
 select is(app.claim_one_time_use('test:een', 60), true, 'one_time_use_definer_all: de eerste claim is nieuw');
 select is(app.claim_one_time_use('test:een', 60), false, 'dezelfde sleutel nog eens: al in gebruik');
 select is(app.claim_one_time_use('test:twee', 60), true, 'een andere sleutel is los');
 
--- Verlopen: de sleutel mag opnieuw, en krijgt een nieuwe vervaltijd.
+-- Expired: the key may be claimed again, and gets a new expiry time.
 update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:een';
 select is(app.claim_one_time_use('test:een', 60), true, 'een verlopen sleutel mag opnieuw geclaimd worden');
 select is(
@@ -99,7 +99,7 @@ select is(
   'de nieuwe claim krijgt een nieuwe vervaltijd'
 );
 
--- Opruimen: alleen verlopen rijen (one_time_use_definer_delete_expired).
+-- Cleanup: only expired rows (one_time_use_definer_delete_expired).
 update app.one_time_use set expires_at = pg_catalog.now() - interval '1 second' where key = 'test:twee';
 set local role app_definer;
 delete from app.one_time_use where key in ('test:een', 'test:twee');
@@ -110,7 +110,7 @@ select results_eq(
   'one_time_use_definer_delete_expired: app_definer verwijdert alleen een verlopen sleutel'
 );
 
--- Ongeldige invoer: 22023.
+-- Invalid input: 22023.
 select throws_ok($$select app.claim_one_time_use('zonderprefix', 60)$$, '22023', null, 'sleutel zonder prefix: 22023');
 select throws_ok($$select app.claim_one_time_use('test:' || repeat('x', 200), 60)$$, '22023', null, 'sleutel langer dan 200 tekens: 22023');
 select throws_ok($$select app.claim_one_time_use('', 60)$$, '22023', null, 'lege sleutel: 22023');

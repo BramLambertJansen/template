@@ -34,8 +34,8 @@ n/a — no external service of the app: the script reads the jobs and logs of Gi
 
 - `scripts/kit/pr-verify.mjs` — the trusted base (origin/main), `readAuthority` for the repository, the argument format and
   the error handling in `main()`.
-- `scripts/kit/pr-merge.mjs` — `ZONDER_BIN`: `gh` runs without the bin directory of node_modules in the PATH.
-- `scripts/kit/github-evidence.mjs` — `parsePullRequest` for the head of the PR (also the refusal of a fork).
+- `scripts/kit/github-evidence.mjs` — `ZONDER_BIN`: `gh` runs without the bin directory of node_modules in the PATH;
+  `parsePullRequest` for the head of the PR (also the refusal of a fork).
 - `scripts/kit/pr-resolve.mjs` — a kit script under the anchor check, with the rule in `KIT_SCRIPTS` of
   `rails/hooks/lib/rolhek.mjs`.
 - `test/hooks/rolhek-gesprekken-sluiten.test.ts` — the table test of the role gate for a kit script.
@@ -64,9 +64,9 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
    `failure` or `timed_out`.
 6. **Log:** per red job `repos/<repo>/actions/jobs/<id>/logs` as text (GitHub redirects to blob storage; measured in a cloud
    session on 21 November 2026 with `gh api`: works).
-7. **Excerpt** (`foutUittreksel(log)`, pure, per job): a leading BOM and the timestamp at the start of each line (`^\S+Z `) are
-   dropped. For each line with `##[error]` a window from the 15 lines before it up to and including that line; windows that
-   overlap or directly adjoin become one block; blocks separated by a line `…`. At most 120 lines per job, the `…` lines
+7. **Excerpt** (`foutUittreksel(log)`, pure, per job): `logLines` (`scripts/kit/github-evidence.mjs`) drops a leading BOM,
+   a trailing `\r` and the GitHub timestamp at the start of each line. For each line with `##[error]` a window from
+   the 15 lines before it up to and including that line; windows that overlap or directly adjoin become one block; blocks separated by a line `…`. At most 120 lines per job, the `…` lines
    included; above that the first 120 and then `… (<n> regels weggelaten)`. Without `##[error]` the last 30 lines.
    Error markers of failing tests outside those lines come first, followed by `…` (ci-bewijs/AC-5 and AC-6).
 8. **Output** (`verslag(uitslag)`, pure), verbatim:

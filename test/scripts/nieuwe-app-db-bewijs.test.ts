@@ -13,9 +13,9 @@ import {
   type Fixture,
 } from './nieuwe-app-kit.ts';
 
-// Tests voor `db-bewijs` van scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script, AC-11), geschreven vóór de bouw. De psql-stub
-// (nieuwe-app-kit.ts) geeft per bewering de uitvoer van playbook 8, met de commandotags en de foutmelding van de echte psql, en
-// logt per aanroep poort, gebruiker en sql.
+// Tests for `db-bewijs` of scripts/kit/nieuwe-app.mjs (spec nieuwe-app-script, AC-11), written before the build. The
+// psql stub (nieuwe-app-kit.ts) gives per assertion the output of playbook 8, with the command tags and the error
+// message of the real psql, and logs per call port, user and sql.
 afterEach(ruimOp);
 
 const STAPPEN = [
@@ -30,7 +30,7 @@ const STAPPEN = [
 interface Poortenbestand {
   uitslag?: 'ok' | 'fout';
   dryRun?: boolean;
-  /** `huidig` (standaard): de HEAD van de fixture-repo, dus vers; `oud`: een andere sha. */
+  /** `huidig` (default): the HEAD of the fixture repo, so fresh; `oud`: another sha. */
   head?: 'huidig' | 'oud';
 }
 

@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Leerpunt #1081: tests van de tester spraken elkaar tegen bij AC's die samen gelden (een verbod in de ene AC brak de
-// uitzondering uit een andere). Spec, tester en reviewer keken alleen per AC. Structuurtoets op leerpuntnummer en kernwoord,
-// niet op de zin (patroon van test/hooks/agent-teksten.test.ts, heeftRegel).
+// Lesson #1081: the tester's tests contradicted each other for ACs that apply together (a ban in one AC broke the
+// exception from another). Spec, tester and reviewer only looked per AC. Structure test on lesson number and key word,
+// not on the sentence (pattern of test/hooks/agent-teksten.test.ts, heeftRegel).
 const lees = (pad: string): string => readFileSync(pad, 'utf8');
 
-/** Punt `n` van een genummerde lijst: de regel die met `n. ` begint. */
+/** Point `n` of a numbered list: the line that starts with `n. `. */
 function punt(tekst: string, n: number): string {
   return tekst.split('\n').find((regel) => regel.startsWith(`${String(n)}. `)) ?? '';
 }

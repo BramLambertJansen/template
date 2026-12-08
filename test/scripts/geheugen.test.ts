@@ -3,8 +3,8 @@ import { geheugenKrap, hogeLast, krapEnBelast, vitestWorkers, weinigGeheugen } f
 import { expectNegativeTable } from '../support/negative-table';
 
 const GIB = 1024 ** 3;
-// Een lege override telt als geen override, los van GATE_WEINIG_GEHEUGEN in de omgeving van de testrun.
-// Lage last en vaste cpus: zonder deze velden meet weinigGeheugen de echte CPU-last van de machine.
+// An empty override counts as no override, regardless of GATE_WEINIG_GEHEUGEN in the environment of the test run.
+// Low load and fixed cpus: without these fields weinigGeheugen measures the real CPU load of the machine.
 const ruim = { override: '', totaal: 32 * GIB, beschikbaar: 16 * GIB, platform: 'linux', last: 0, cpus: 4 };
 
 test('ruime host: geen beperking', () => {
@@ -44,7 +44,7 @@ test('macOS met hooguit 8 GiB totaal: toch weinig', () => {
   expect(weinigGeheugen({ ...ruim, totaal: 8 * GIB, beschikbaar: GIB, platform: 'darwin' })).toBe(true);
 });
 
-// Hoge CPU-last (leerpunt #1000): last >= cpus beperkt de planning op elk platform, ook met genoeg geheugen.
+// High CPU load (lesson #1000): load >= cpus limits the scheduling on every platform, also with enough memory.
 const rustig = { ...ruim, last: 1, cpus: 8 };
 const drukBasis = { ...ruim, last: 8, cpus: 8 };
 
@@ -105,7 +105,7 @@ test.each([
   expect(weinigGeheugen(meting)).toBe(verwacht);
 });
 
-// Krap geheugen los van override en last (geheugenKrap).
+// Tight memory regardless of override and load (geheugenKrap).
 const krap = { totaal: 32 * GIB, beschikbaar: GIB, platform: 'linux' };
 
 test('geheugenKrap: weinig beschikbaar geheugen is krap, ook met override en hoge last in de meting', () => {
@@ -149,7 +149,7 @@ test('hogeLast: net onder cpus is niet hoog', () => {
   });
 });
 
-// krapEnBelast: alleen krap geheugen én hoge last; override 0 wint, override 1 alleen maakt het niet waar.
+// krapEnBelast: only tight memory and high load; override 0 wins, override 1 alone does not make it true.
 const krapBelast = { ...ruim, beschikbaar: GIB, last: 8, cpus: 8 };
 
 test('krapEnBelast: krap geheugen en hoge last is waar', () => {

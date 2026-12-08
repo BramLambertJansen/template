@@ -40,8 +40,8 @@ function write(root: string, file: string, content: string) {
 }
 
 /**
- * De stub geeft bij de eerste PR-lezing `heads[0]`, bij elke volgende `heads[1]`. Checks bestaan alleen voor
- * `fixture.head` en zijn daar `status`/`conclusion`.
+ * The stub gives `heads[0]` on the first PR read, `heads[1]` on every next one. Checks exist only for
+ * `fixture.head` and are `status`/`conclusion` there.
  */
 function stubGh(
   fixture: Fixture,
@@ -97,7 +97,7 @@ function fixture(): Fixture {
   return result;
 }
 
-/** `remote` zet `CLAUDE_CODE_REMOTE` expliciet; `undefined` verwijdert hem uit de omgeving. */
+/** `remote` sets `CLAUDE_CODE_REMOTE` explicitly; `undefined` removes it from the environment. */
 function run(setup: Fixture, remote: 'true' | undefined, args: string[] = ['--zonder-werkmap']) {
   const env: NodeJS.ProcessEnv = {
     ...process.env,

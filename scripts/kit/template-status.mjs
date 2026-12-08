@@ -85,7 +85,7 @@ function commitsBuitenRelease(root, tags) {
 }
 
 /**
- * The warnings in an app: a release without a local tag, and template commits after the own release outside a release.
+ * The warnings in an app: a release without a local tag, and template commits after its own release outside a release.
  * @param {string} root
  * @param {string} versie the TEMPLATE_VERSION of the app
  * @param {readonly Release[]} releases the releases from the version of the app on, ascending
@@ -99,7 +99,7 @@ function waarschuwingen(root, versie, releases) {
       (release) =>
         `Let op: release ${release.versie} staat in de wijzigingenlijst van template/main, maar de tag ${TAG}${release.versie} ontbreekt lokaal; haal de tags op (stap 1 van "Een template-update binnenhalen") of wacht op de tag van de eigenaar.`,
     );
-  // Without the tag of the own version, what is "after its release" cannot be computed.
+  // Without the tag of the app's own version, what is "after its release" cannot be computed.
   if (!tags.has(versie) || !commitsBuitenRelease(root, tags)) return zonderTag;
   return [
     ...zonderTag,

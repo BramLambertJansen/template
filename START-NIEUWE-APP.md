@@ -16,8 +16,8 @@ macOS is outside the current support.
 
 The user is the owner of the new app, but does not need to know anything about programming, GitHub, terminals or
 databases. You do the technical work and guide them. The full guidance rules (tone, owner tasks, choices, explanation in
-plain words) are in the playbook, section *Guidance* in `nieuwe-app.md`; that is the only source. Read that section
-before you ask the first question.
+plain words) are in the playbook, section *Guidance: also for non-technical users* in `nieuwe-app.md`. Use that section as
+the sole source and read it before you ask the first question.
 
 ## Intake: ask only what is missing
 

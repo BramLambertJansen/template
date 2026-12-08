@@ -4,21 +4,24 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 import { draaiRulesetScript as run, requiredChecks, ruimGhStubOp } from './helpers/gh-stub.ts';
 
-// scripts/github-ruleset.sh (docs/nieuwe-app.md, fase 6.2): de ruleset `main` voor een app-repo, met `gh` als stub.
-// De stub logt elke aanroep en bewaart de payload; er gaat niets naar GitHub.
+// scripts/github-ruleset.sh (docs/nieuwe-app.md, phase 6.2): the ruleset `main` for an app repo, with `gh` as a stub.
+// The stub logs every call and keeps the payload; nothing goes to GitHub.
 const ROOT = path.join(import.meta.dirname, '../..');
 const WORKFLOWS = path.join(ROOT, '.github/workflows');
-// `diff-guard` was nooit een verplichte check; de job bestaat niet meer (ADR 0089 punt 5), de vermelding is een restant. `check-core` (ADR 0040 punt 17) is wel verplicht in de
-// app-ruleset. GEWIJZIGD (templateregime AC-7, ADR 0089 punt 5): `document-status` bestaat niet meer als job en staat niet in de ruleset.
-// `agent-merge` (ADR 0069): verplicht zou hij elke kritieke PR ook voor de eigenaar blokkeren.
-// GEWIJZIGD (ADR 0073, bouw-PR 2): de job `check:app-init` bestaat niet meer, dus ook niet in deze lijst.
-// leerpunt-check (leerpunt.yml, ADR 0078 punt 3) draait op issues, niet op een PR: nooit een verplichte check.
-// GEWIJZIGD (spec dependency-achterstand): dependency-achterstand draait wekelijks op main, niet op een PR: nooit verplicht.
-// GEWIJZIGD (spec toolchain-bewaking): toolchain draait wekelijks op main, niet op een PR: nooit verplicht.
+// `diff-guard` was never a mandatory check; the job no longer exists (ADR 0089 point 5), the mention is a leftover.
+// `check-core` (ADR 0040 point 17) is mandatory in the app ruleset.
+// CHANGED (templateregime AC-7, ADR 0089 point 5): `document-status` no longer exists as a job and is not in the
+// ruleset.
+// `agent-merge` (ADR 0069): if mandatory it would block every critical PR for the owner as well.
+// CHANGED (ADR 0073, build PR 2): the job `check:app-init` no longer exists, so it is not in this list either.
+// leerpunt-check (leerpunt.yml, ADR 0078 point 3) runs on issues, not on a PR: never a mandatory check.
+// CHANGED (spec dependency-achterstand): dependency-achterstand runs weekly on main, not on a PR: never mandatory.
+// CHANGED (spec toolchain-bewaking): toolchain runs weekly on main, not on a PR: never mandatory.
 const NIET_VERPLICHT = ['diff-guard', 'agent-merge', 'leerpunt-check', 'dependency-achterstand', 'toolchain'];
-// De matrixdelen van een verplichte check met een samenvattende job zijn bewust geen verplichte check; de samenvattende job
-// is dat wel. GEWIJZIGD (ADR 0076, ci-in-delen/AC-8): niet meer alleen gate:slow, ook gate:fast en check:new-resource.
-// Exact deze namen: een andere nieuwe matrixnaam blijft letterlijk staan en laat de test falen.
+// The matrix shards of a mandatory check with a summarising job are deliberately not a mandatory check; the summarising
+// job is. CHANGED (ADR 0076, ci-in-delen/AC-8): no longer only gate:slow, also gate:fast and check:new-resource
+// (AC text holds).
+// Exactly these names: another new matrix name stays literal and makes the test fail.
 const DEELNAMEN = [
   'gate:fast (${{ matrix.deel }})',
   'gate:slow (${{ matrix.deel }})',
@@ -39,11 +42,12 @@ const OPDRACHT = [
 ];
 const CODEQL = ['codeql (actions)', 'codeql (javascript-typescript)'];
 const REGELS = ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'];
-// GEWIJZIGD (spec nieuwe-app-script, bouwstap 2, R-TEST-02): de gh-stub, `run` en `requiredChecks` staan nu in de gedeelde helper
-// test/scripts/helpers/gh-stub.ts (ook voor ruleset-controle.test.ts en nieuwe-app-repo-instellingen.test.ts); gedrag ongewijzigd.
+// CHANGED (spec nieuwe-app-script, build step 2, R-TEST-02): the gh stub, `run` and `requiredChecks` are now in the
+// shared helper test/scripts/helpers/gh-stub.ts (also for ruleset-controle.test.ts and
+// nieuwe-app-repo-instellingen.test.ts); behaviour unchanged.
 afterEach(ruimGhStubOp);
 
-// Job-namen zoals ze op een PR verschijnen: `name:` op jobniveau, met de matrix van codeql uitgeschreven.
+// Job names as they appear on a PR: `name:` at job level, with the matrix of codeql written out.
 function checksUitWorkflows(): string[] {
   const names: string[] = [];
   for (const file of readdirSync(WORKFLOWS)) {
@@ -88,7 +92,7 @@ function checks(payload: unknown): Check[] {
   return lijst.filter(isCheck);
 }
 
-// Wat de payload mist ten opzichte van de verwachte checks (leeg = compleet, alle van GitHub Actions).
+// What the payload lacks compared to the expected checks (empty = complete, all from GitHub Actions).
 function ontbrekend(payload: unknown, verwacht: string[]): string[] {
   const vanActions = checks(payload).filter((check) => check.integration_id === GITHUB_ACTIONS);
   const aanwezig = new Set(vanActions.map((check) => check.context));
@@ -117,7 +121,7 @@ describe('checknamen', () => {
     );
   });
 
-  // GEWIJZIGD (templateregime AC-7, ADR 0089 punt 5): was "de ruleset eist document-status"; de job is weg.
+  // CHANGED (templateregime AC-7, ADR 0089 point 5): was "de ruleset eist document-status"; the job is gone.
   test('templateregime/AC-7 de ruleset eist document-status niet meer en blijft gelijk met de workflows', () => {
     const { status, payload } = run(['eigenaar/app']);
 
@@ -185,8 +189,8 @@ describe('scripts/github-ruleset.sh', () => {
     const pullRequest = regels(payload).find((regel) => regel.type === 'pull_request');
 
     expect(status).toBe(0);
-    // GEWIJZIGD (templateregime, ADR 0089 punt 3): de POST is niet meer de laatste aanroep (daarna volgt codeowners/errors);
-    // er is precies één schrijvende aanroep.
+    // CHANGED (templateregime, ADR 0089 point 3): the POST is no longer the last call (codeowners/errors follows it);
+    // there is exactly one writing call.
     expect(aanroepen.filter((aanroep) => aanroep.includes('-X '))).toStrictEqual([
       'gh api -X POST repos/eigenaar/app/rulesets --input -',
     ]);
@@ -211,8 +215,8 @@ describe('scripts/github-ruleset.sh', () => {
     const { status, aanroepen } = run(['eigenaar/app'], 'bestaat');
 
     expect(status).toBe(0);
-    // GEWIJZIGD (templateregime, ADR 0089 punt 3): de PUT is niet meer de laatste aanroep (daarna volgt codeowners/errors);
-    // er is precies één schrijvende aanroep.
+    // CHANGED (templateregime, ADR 0089 point 3): the PUT is no longer the last call (codeowners/errors follows it);
+    // there is exactly one writing call.
     expect(aanroepen.filter((aanroep) => aanroep.includes('-X '))).toStrictEqual([
       'gh api -X PUT repos/eigenaar/app/rulesets/42 --input -',
     ]);

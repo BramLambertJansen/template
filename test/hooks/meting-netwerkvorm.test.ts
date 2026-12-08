@@ -1,4 +1,5 @@
-// Leerpunt #899: `pnpm meting --trend` draait in de cloud binnen de sandbox en bereikt de token-proxy niet; `pnpm meting *` hoort in excludedCommands.
+// Lesson #899: `pnpm meting --trend` runs in the cloud inside the sandbox and does not reach the token proxy;
+// `pnpm meting *` belongs in excludedCommands.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';

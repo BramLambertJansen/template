@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { FILE_LIMITS } from '#shared/limits.ts';
 
-// The form derivation from a `File` (spec bestandsopslag, "Formulier": files/AC-8 and files/AC-9 in the UI, before the
+// The form derivation from a `File` (spec bestandsopslag, "Form": files/AC-8 and files/AC-9 in the UI, before the
 // request).
 // Expected module path: src/web/features/files/upload-schema.ts with two exports:
 //   uploadSchema: a zod schema for `{ file: File }`. An empty `file.type` or a type outside FILE_LIMITS.allowedTypes

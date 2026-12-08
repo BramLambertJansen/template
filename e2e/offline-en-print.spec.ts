@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Offline-melding en printstijlen van de AppShell (spec offline-en-print, AC-14) tegen de echte stack. emulateMedia vuurt
-// geen beforeprint: hier alleen de layout; het lichte thema bij afdrukken toetst app-shell-print.test.tsx (AC-12).
+// Offline notice and print styles of the AppShell (spec offline-en-print, AC-14) against the real stack. emulateMedia
+// fires no beforeprint: only the layout here; app-shell-print.test.tsx tests the light theme when printing (AC-12).
 const OFFLINE = 'Je bent offline. Wijzigingen worden niet opgeslagen tot de verbinding terug is.';
 const BACK_ONLINE = 'Weer online.';
 
@@ -11,7 +11,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-// Als tekst: e2e heeft geen DOM-types.
+// As text: e2e has no DOM types.
 async function widthOf(page: Page, selector: string): Promise<number> {
   return page.evaluate<number>(`document.querySelector('${selector}').getBoundingClientRect().width`);
 }

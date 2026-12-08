@@ -1,5 +1,28 @@
-// Read GitHub only, via gh. The outcome comes from GitHub, not from a PR body or a local evidence file.
+// Reads GitHub read-only, through gh. The outcome comes from GitHub, not from a PR body or a local evidence file.
 import { execFileSync } from 'node:child_process';
+
+// `pnpm run` puts `node_modules/.bin` first in PATH: a `gh` planted there may not supply the GitHub responses.
+export const ZONDER_BIN = {
+  ...process.env,
+  PATH: (process.env['PATH'] ?? '')
+    .split(':')
+    .filter((deel) => !/(?:^|\/)node_modules\/\.bin\/?$/.test(deel))
+    .join(':'),
+};
+
+// GitHub puts a timestamp before every line of a job log (`2026-11-30T09:12:00.1234567Z `), also before an empty line.
+const TIMESTAMP = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z ?/;
+
+/**
+ * The lines of a job log: BOM dropped, split on `\n`, per line a trailing `\r` and the GitHub timestamp dropped.
+ * @param {string} log @returns {string[]}
+ */
+export function logLines(log) {
+  return log
+    .replace(/^\uFEFF/u, '')
+    .split('\n')
+    .map((line) => line.replace(/\r$/, '').replace(TIMESTAMP, ''));
+}
 
 /** @param {unknown} value @param {string} key */
 function valueOf(value, key) {
@@ -26,7 +49,9 @@ function numberField(value, key) {
 /** @param {string} endpoint @returns {unknown} */
 function github(endpoint) {
   try {
-    return JSON.parse(execFileSync('gh', ['api', endpoint], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    return JSON.parse(
+      execFileSync('gh', ['api', endpoint], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: ZONDER_BIN }),
+    );
   } catch {
     throw new Error(`GitHub-bewijs is niet leesbaar: ${endpoint}`);
   }
@@ -73,6 +98,7 @@ export function jobLog(repository, jobId) {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
       maxBuffer: 64 * 1024 * 1024,
+      env: ZONDER_BIN,
     });
   } catch {
     throw new Error(`GitHub log is not readable: ${endpoint}`);

@@ -3,20 +3,20 @@ import { expect, type Browser, type Page } from '@playwright/test';
 import { clientIpHeaders, PASSWORD, freshTotpFor, type TestAccount } from './accounts.ts';
 import { scanAxe } from './axe.ts';
 
-// Hulp voor de e2e-tests van spec eigen-account. Elke browsercontext krijgt een eigen IP (rate limit van Better Auth per
-// IP en pad), zodat de tests elkaar niet afremmen.
+// Helpers for the e2e tests of spec eigen-account. Every browser context gets its own IP (Better Auth rate limit per
+// IP and path), so the tests do not slow each other down.
 
 export async function axeAtBothWidths(page: Page): Promise<void> {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await scanAxe(page);
-    // Als tekst: e2e heeft geen DOM-types.
+    // As text: e2e has no DOM types.
     const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
     expect(overflow, `horizontaal scrollen op ${String(width)} px`).toBeLessThanOrEqual(0);
   }
 }
 
-// Inloggen via het scherm; met een TOTP-geheim ook de code.
+// Sign in via the screen; with a TOTP secret also the code.
 export async function signIn(page: Page, account: TestAccount, password = PASSWORD): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('E-mailadres').fill(account.email);
@@ -29,7 +29,7 @@ export async function signIn(page: Page, account: TestAccount, password = PASSWO
   await expect(page.getByRole('button', { name: 'Profielmenu' })).toBeVisible();
 }
 
-// Een tweede apparaat: een eigen context (eigen cookies en IP), ingelogd.
+// A second device: its own context (own cookies and IP), signed in.
 export async function secondDevice(browser: Browser, account: TestAccount, password = PASSWORD): Promise<Page> {
   const page = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
   await signIn(page, account, password);
@@ -42,7 +42,7 @@ export async function openAccount(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mijn account');
 }
 
-// ---- Deel 2: mails uit Mailpit en sessies ouder maken (runner, ADR 0044) ----
+// ---- Part 2: mails from Mailpit and ageing sessions (runner, ADR 0044) ----
 
 function env(name: string): string {
   const value = process.env[name];
@@ -77,7 +77,7 @@ export async function mailSubjects(email: string): Promise<string[]> {
   return (await messagesTo(email)).map((message) => message.Subject);
 }
 
-// Wacht op een mail met dit onderwerp en geeft de tekst terug.
+// Waits for a mail with this subject and returns its text.
 export async function mailText(email: string, subject: string): Promise<string> {
   for (let attempt = 0; attempt < 40; attempt += 1) {
     const found = (await messagesTo(email)).find((message) => message.Subject === subject);
@@ -90,7 +90,7 @@ export async function mailText(email: string, subject: string): Promise<string> 
   throw new Error(`geen mail "${subject}" aan ${email}`);
 }
 
-// Het pad met zoekparameters van de link in de mail ("/email-bevestigen?token=…"), voor page.goto.
+// The path with search parameters of the link in the mail ("/email-bevestigen?token=…"), for page.goto.
 export async function confirmLink(email: string, subject: string): Promise<string> {
   const link = /https?:\/\/\S+\/email-bevestigen\?token=\S+/.exec(await mailText(email, subject))?.[0];
   if (link === undefined) throw new Error(`geen bevestigingslink in "${subject}" aan ${email}`);
@@ -104,7 +104,7 @@ export const MAIL = {
   changed: 'Je e-mailadres is gewijzigd',
 } as const;
 
-// Maakt alle sessies van een account ouder (de verse-sessie-eis is 10 minuten); direct in better_auth als auth_service.
+// Ages all sessions of an account (the fresh-session limit is 10 minutes); directly in better_auth as auth_service.
 export async function ageSessionsOf(email: string, seconds: number): Promise<void> {
   const pool = new pg.Pool({ connectionString: env('AUTH_DATABASE_URL'), max: 1 });
   try {

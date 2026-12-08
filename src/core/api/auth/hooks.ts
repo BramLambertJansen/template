@@ -9,13 +9,13 @@ import type { ResetSessionBump } from './reset-password.ts';
 import { claimTotpCode } from './totp-claim.ts';
 import { dropRejectedSession, SESSION_RECOVERY_PATHS } from './session-guard.ts';
 
-// Hooks rond Better Auth (ADR 0043, ADR 0051; spec eigen-account). Elke regel heeft een integratietest
-// (test/auth/*.int.test.ts, test/api/eigen-account*.int.test.ts). session_strength: 'password' bij inloggen; 'mfa' na TOTP;
-// bij /change-password neemt de nieuwe sessie sterkte en createdAt van de oude over (OV-8).
+// Hooks around Better Auth (ADR 0043, ADR 0051; spec eigen-account). Every rule has an integration test
+// (test/auth/*.int.test.ts, test/api/eigen-account*.int.test.ts). session_strength: 'password' on login; 'mfa' after
+// TOTP; on /change-password the new session takes over strength and createdAt from the old one (OV-8).
 
 type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
-// Paden waarvoor een gebruiker met TOTP een MFA-sessie nodig heeft (spec eigen-account, AC-14).
+// Paths for which a user with TOTP needs an MFA session (spec eigen-account, AC-14).
 const MFA_PATHS: ReadonlySet<string> = new Set(['/change-password', '/change-email']);
 
 const sessionFacts = z.object({
@@ -29,8 +29,8 @@ const sessionFacts = z.object({
 
 type SessionFacts = z.infer<typeof sessionFacts>;
 
-// De oude sessie van een lopende /change-password (de after-hook ziet hem niet meer: Better Auth heeft hem dan verwijderd).
-// Sleutel: het AuthContext-object van deze ene aanroep, dat before- en after-hooks delen.
+// The old session of a running /change-password (the after hook no longer sees it: Better Auth has deleted it by then).
+// Key: the AuthContext object of this one call, which before and after hooks share.
 const previousSession = new WeakMap<object, SessionFacts['session']>();
 
 function fail(status: 'BAD_REQUEST' | 'FORBIDDEN' | 'UNAUTHORIZED', code: string, message: string): never {
@@ -42,8 +42,8 @@ function isFlagRequested(body: unknown, flag: 'trustDevice' | 'disableSession'):
   return Reflect.get(body, flag) !== false;
 }
 
-// Inloggen met een herstelcode volgt de regels van TOTP (ADR 0113 punt 3): alleen half ingelogd (met een volledige sessie telt
-// de plugin geen pogingen), geen trustDevice en geen disableSession; alle drie VALIDATION.
+// Login with a backup code follows the rules of TOTP (ADR 0113 point 3): only half logged in (with a full session the
+// plugin counts no attempts), no trustDevice and no disableSession; all three VALIDATION.
 async function rejectBackupCodeOptions(ctx: HookContext): Promise<void> {
   if (ctx.path !== '/two-factor/verify-backup-code') return;
   if ((await getSessionFromCtx(ctx)) !== null) fail('BAD_REQUEST', 'VALIDATION', 'Alleen tijdens het inloggen');
@@ -52,8 +52,8 @@ async function rejectBackupCodeOptions(ctx: HookContext): Promise<void> {
   }
 }
 
-// Nieuwe herstelcodes vragen een mfa-sessie (ADR 0113 punt 5); Better Auth eist alleen sessie en wachtwoord. Niet via MFA_PATHS:
-// die eisen revokeOtherSessions. Zonder sessie weigert het endpoint zelf.
+// New backup codes require an mfa session (ADR 0113 point 5); Better Auth only demands a session and password. Not via
+// MFA_PATHS: those demand revokeOtherSessions. Without a session the endpoint refuses by itself.
 async function requireMfaForBackupCodes(ctx: HookContext): Promise<void> {
   if (ctx.path !== '/two-factor/generate-backup-codes') return;
   const facts = await currentSession(ctx);
@@ -66,7 +66,7 @@ function isRevokeRequested(body: unknown): boolean {
   );
 }
 
-// De sessie van de aanroeper, of null (dan weigert het endpoint zelf met 401).
+// The session of the caller, or null (then the endpoint refuses by itself with 401).
 async function currentSession(ctx: HookContext): Promise<SessionFacts | null> {
   const found = await getSessionFromCtx(ctx);
   if (found === null) return null;
@@ -79,8 +79,8 @@ function requireMfaWhenEnabled(facts: SessionFacts): void {
   }
 }
 
-// Better Auth gebruikt hier sensitiveSessionMiddleware en geen freshAge (OV-4): een e-mailwijziging eist een verse sessie.
-// createdAt, want een wachtwoordwijziging neemt die van de oude sessie over (OV-8).
+// Better Auth uses sensitiveSessionMiddleware here and no freshAge (OV-4): an email change demands a fresh session.
+// createdAt, because a password change takes it over from the old session (OV-8).
 function requireFreshSession(facts: SessionFacts, now: number): void {
   if (now - facts.session.createdAt.getTime() > SESSION_FRESH_SECONDS * 1000) {
     fail('FORBIDDEN', 'SESSION_NOT_FRESH', 'Log opnieuw in om dit te wijzigen');
@@ -90,8 +90,8 @@ function requireFreshSession(facts: SessionFacts, now: number): void {
 const changeEmailBody = z.object({ newEmail: z.email() });
 const changeEmailString = z.object({ newEmail: z.string() });
 
-// Better Auth begrenst de lengte van het nieuwe adres niet (spec e-maillengte). Alleen een te lange string weigert de hook;
-// een ontbrekende, niet-string of ongeldige waarde laat hij aan het endpoint (400).
+// Better Auth does not limit the length of the new address (spec e-maillengte). The hook refuses only a too long
+// string; a missing, non-string or invalid value it leaves to the endpoint (400).
 function rejectTooLongEmail(body: unknown): void {
   const parsed = changeEmailString.safeParse(body);
   if (parsed.success && parsed.data.newEmail.length > MAX_EMAIL_LENGTH) {
@@ -99,9 +99,9 @@ function rejectTooLongEmail(body: unknown): void {
   }
 }
 
-// Bezet adres (OV-9): Better Auth antwoordt dan zonder mail, en dus meetbaar sneller. Hier gaat er een neutrale mail naar het
-// oude adres en volgt hetzelfde antwoord als bij een vrij adres. Een ongeldig of gelijk adres laat het endpoint zelf afwijzen;
-// een te lang adres is dan al geweigerd (rejectTooLongEmail).
+// Taken address (OV-9): Better Auth then answers without a mail, and so measurably faster. Here a neutral mail goes to
+// the old address and the same answer follows as for a free address. An invalid or equal address the endpoint rejects
+// by itself; a too long address has already been refused by then (rejectTooLongEmail).
 async function answerTakenAddress(ctx: HookContext, facts: SessionFacts, mailing: Mailing | null) {
   const body = changeEmailBody.safeParse(ctx.body);
   if (!body.success || mailing === null) return undefined;
@@ -112,11 +112,13 @@ async function answerTakenAddress(ctx: HookContext, facts: SessionFacts, mailing
   return ctx.json({ status: true });
 }
 
-// lifecycle: login- en sessieregels (ADR 0052); claimOnce: eenmalige TOTP-codes (ADR 0075). createAuthOptions geeft ze altijd mee.
+// lifecycle: login and session rules (ADR 0052); claimOnce: one-time TOTP codes (ADR 0075). createAuthOptions always
+// passes them.
 export interface HookParts {
   readonly lifecycle?: AccountLifecycle | undefined;
   readonly claimOnce: ClaimOnce;
-  // Na een reset van een account met credential: session_version omhoog (spec accountbeheer-uitbreiding, reset-password.ts).
+  // After a reset of an account with a credential: session_version up (spec accountbeheer-uitbreiding,
+  // reset-password.ts).
   readonly resetSessionBump?: ResetSessionBump | undefined;
 }
 
@@ -125,7 +127,7 @@ export function createHooks(mailing: Mailing | null, now: () => number = Date.no
   const before = createAuthMiddleware(async (ctx) => {
     if (ctx.path !== '/get-session' && !SESSION_RECOVERY_PATHS.has(ctx.path)) {
       if (await dropRejectedSession(ctx, now())) {
-        // Een fout uit een before-hook neemt Set-Cookie alleen mee als de headers op de APIError staan.
+        // An error from a before hook carries Set-Cookie only when the headers are on the APIError.
         throw new APIError('UNAUTHORIZED', { code: 'UNAUTHENTICATED', message: 'Geen sessie' }, ctx.responseHeaders);
       }
     }
@@ -139,7 +141,7 @@ export function createHooks(mailing: Mailing | null, now: () => number = Date.no
     await claimBackupCode(ctx, claimOnce);
     await resetSessionBump?.before(ctx);
     if (ctx.path === '/verify-email') {
-      // Vangnet naast disabledPaths: zonder sessie maakt Better Auth bij stap 2 zelf een sessie.
+      // Safety net next to disabledPaths: without a session Better Auth creates a session itself at step 2.
       if ((await currentSession(ctx)) === null) fail('UNAUTHORIZED', 'UNAUTHENTICATED', 'Geen sessie');
       return;
     }
@@ -152,7 +154,7 @@ export function createHooks(mailing: Mailing | null, now: () => number = Date.no
       rejectTooLongEmail(ctx.body);
       return answerTakenAddress(ctx, facts, mailing);
     }
-    // Andere sessies intrekken is verplicht (framework §6); het veld komt uit de body.
+    // Revoking other sessions is mandatory (framework §6); the field comes from the body.
     if (!isRevokeRequested(ctx.body)) fail('BAD_REQUEST', 'VALIDATION', 'revokeOtherSessions moet true zijn');
     previousSession.set(ctx.context, facts.session);
   });
@@ -180,13 +182,13 @@ async function afterChangePassword(ctx: HookContext) {
   previousSession.delete(ctx.context);
   const created = ctx.context.newSession?.session;
   if (previous !== undefined && created !== undefined) {
-    // OV-8: geen nieuwe TOTP-stap, maar ook geen verlenging van de absolute duur of van freshAge.
+    // OV-8: no new TOTP step, but also no extension of the absolute lifetime or of freshAge.
     await ctx.context.internalAdapter.updateSession(created.token, {
       sessionStrength: previous.sessionStrength,
       createdAt: previous.createdAt,
     });
   }
-  // Zonder token in de JSON (het staat al in de cookie); bij een fout blijft het antwoord zoals het is.
+  // Without a token in the JSON (it is already in the cookie); on an error the answer stays as it is.
   const result = changedPassword.safeParse(ctx.context.returned);
   return result.success ? ctx.json({ user: result.data.user }) : undefined;
 }

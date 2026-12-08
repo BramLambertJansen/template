@@ -1,34 +1,41 @@
-// Gedeelde fixtures voor de tests van scripts/kit/nieuwe-app.mjs (spec docs/template/specs/nieuwe-app-script.md, namespace
-// nieuwe-app-script, bouwstap 1), geschreven vóór de bouw. Geen netwerk en geen docker: tijdelijke git-repo's, een nep-template
-// als lokale repo (via `url.<pad>.insteadOf` in de fixture-repo) en nep-commando's (`gh`, `psql`, `docker`, `pnpm`, `npm`,
-// `sudo`, `mise`) in een eigen `bin`-map die als enige op `PATH` staat.
+// Shared fixtures for the tests of scripts/kit/nieuwe-app.mjs (spec docs/template/specs/nieuwe-app-script.md, namespace
+// nieuwe-app-script, build step 1), written before the build. No network and no docker: temporary git repos, a fake
+// template as a local repo (via `url.<pad>.insteadOf` in the fixture repo) and fake commands (`gh`, `psql`, `docker`,
+// `pnpm`, `npm`, `sudo`, `mise`) in their own `bin` directory, which is the only one on `PATH`.
 //
-// De interface die de developer bouwt in scripts/kit/nieuwe-app.mjs (alleen `node:`-imports, ingang achter `import.meta.main`):
+// The interface the developer builds in scripts/kit/nieuwe-app.mjs (only `node:` imports, entry behind
+// `import.meta.main`):
 //
-//   CLI: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|db-bewijs> [opties] [--dry-run]; exit 0 / 1 / 2; uitvoer,
-//        slotregel en resultaatbestand letterlijk zoals de spec ("Werking" 2 en 3, "Hergebruik en UX").
-//   Stap-id's: preflight `os pad systemd tools inotify gh-login template plan slug poorten`; poorten `env-bestaand` (en vrij te
-//        kiezen voor de rest); db-bewijs `migraties schemas geen-superuser api-zonder-rol rol-zonder-gebruiker rolwissel-lokaal`.
-//   Exports (voor de unit-tests en voor scripts/dev.mjs, dat `isVrij` importeert; importeren heeft geen bijwerking):
+//   CLI: node scripts/kit/nieuwe-app.mjs <preflight|koppel|poorten|db-bewijs> [opties] [--dry-run]; exit 0 / 1 / 2;
+//        output, closing line and result file literally as in the spec ("How it works" 2 and 3, "Reuse and UX").
+//   Step ids: preflight `os pad systemd tools inotify gh-login template plan slug poorten`; poorten `env-bestaand`
+//        (and free to choose for the rest); db-bewijs
+//        `migraties schemas geen-superuser api-zonder-rol rol-zonder-gebruiker rolwissel-lokaal`.
+//   Exports (for the unit tests and for scripts/dev.mjs, which imports `isVrij`; importing has no side effect):
 //     export const STANDAARD_POORTEN: { pg: 54322; mailUi: 54324; smtp: 54325; api: 8787; web: 5173 }
-//     export const ENV_SLEUTELS: readonly string[]   // de elf sleutels van werking 6, in `.env.example`-volgorde
-//     export type Bind = (poort: number, host: string) => Promise<boolean>   // true: listen lukte (en is weer losgelaten)
+//     export const ENV_SLEUTELS: readonly string[]   // the eleven keys of "How it works" 6, in `.env.example` order
+//     export type Bind = (poort: number, host: string) => Promise<boolean>
+//         // true: listen succeeded (and was released again)
 //     export function isVrij(poort: number, opties?: { bind?: Bind; ipv6?: boolean }): Promise<boolean>
-//         // lukt bind op '127.0.0.1' en '0.0.0.0', en bij ipv6 (default: de machine heeft ::1) ook op '::1' en '::'
+//         // bind succeeds on '127.0.0.1' and '0.0.0.0', and with ipv6 (default: the machine has ::1) also on '::1'
+//         // and '::'
 //     export function kiesPoortenset(opties?: { bind?: Bind; ipv6?: boolean }):
-//         Promise<{ pg; mailUi; smtp; api; web; origin } | null>   // eerste k in 0..9 met alle vijf basis + 10k vrij; anders null
+//         Promise<{ pg; mailUi; smtp; api; web; origin } | null>
+//         // first k in 0..9 with all five base + 10k free; else null
 //     export function maakEnvLocal(voorbeeld: string, poorten: { pg; mailUi; smtp; api; web; origin }): string
-//   Ondersteunde testvariabelen (alleen voor tests, zoals DOCTOR_OS_RELEASE in scripts/doctor.sh): NIEUWE_APP_OS_RELEASE
-//   (pad van een os-release-bestand), NIEUWE_APP_PID1_COMM (pad van een bestand met de naam van PID 1), NIEUWE_APP_INOTIFY_WATCHES
-//   (pad van een bestand met fs.inotify.max_user_watches), NIEUWE_APP_WERKMAP (de werkmap voor de stap `pad`, default
-//   process.cwd()), NIEUWE_APP_BEZETTE_POORTEN (komma-lijst; gezet, ook leeg, vervangt de echte bind van `poorten`,
-//   #856). WSL is: WSL_DISTRO_NAME is gezet. De remote-URL van `template` lees je met `git config --get
-//   remote.template.url`, niet met `git remote get-url`: dat laatste past `url.<x>.insteadOf` toe, dat de fixtures gebruiken.
-//   `gh` wordt alleen als commando gebruikt (`gh auth status`, `gh api <pad> [--jq <pad>]`, `gh repo view`), `psql` met een
-//   `postgres://`-URL of -h/-p/-U, en psql-uitvoer kan commandotags (BEGIN, SET, ROLLBACK) bevatten zoals de echte psql.
+//   Supported test variables (only for tests, like DOCTOR_OS_RELEASE in scripts/doctor.sh): NIEUWE_APP_OS_RELEASE
+//   (path of an os-release file), NIEUWE_APP_PID1_COMM (path of a file with the name of PID 1),
+//   NIEUWE_APP_INOTIFY_WATCHES (path of a file with fs.inotify.max_user_watches), NIEUWE_APP_WERKMAP (the worktree for
+//   the step `pad`, default process.cwd()), NIEUWE_APP_BEZETTE_POORTEN (comma list; when set, even empty, it replaces
+//   the real bind of `poorten`, #856). WSL is: WSL_DISTRO_NAME is set. You read the remote URL of `template` with
+//   `git config --get
+//   remote.template.url`, not with `git remote get-url`: the latter applies `url.<x>.insteadOf`, which the fixtures
+//   use.
+//   `gh` is used only as a command (`gh auth status`, `gh api <pad> [--jq <pad>]`, `gh repo view`), `psql` with a
+//   `postgres://` URL or -h/-p/-U, and psql output can contain command tags (BEGIN, SET, ROLLBACK) like the real psql.
 //
-// Dat de tester scripts/kit/nieuwe-app.mjs niet mag schrijven (rolhek), is de reden dat de module dynamisch wordt geladen:
-// ontbreekt het bestand, dan falen de tests op een assertie met een duidelijke melding in plaats van op een importfout.
+// That the tester may not write scripts/kit/nieuwe-app.mjs (role gate) is the reason the module is loaded dynamically:
+// if the file is missing, the tests fail on an assertion with a clear message instead of on an import error.
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
@@ -96,7 +103,7 @@ export function eisScript(): void {
   expect(existsSync(SCRIPT), MIST).toBe(true);
 }
 
-// --- tijdelijke mappen en luisteraars ------------------------------------------------------------------------------------
+// --- temporary directories and listeners -----------------------------------------------------------------------------
 
 const dirs: string[] = [];
 const luisteraars: Server[] = [];
@@ -107,7 +114,7 @@ export function tijdelijk(voorvoegsel: string): string {
   return dir;
 }
 
-/** Sluit alle luisteraars en verwijder alle tijdelijke mappen; aanroepen in afterEach. */
+/** Close all listeners and remove all temporary directories; call in afterEach. */
 export async function ruimOp(): Promise<void> {
   await Promise.all(
     luisteraars.splice(0).map(
@@ -122,7 +129,10 @@ export async function ruimOp(): Promise<void> {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
-/** Houd poort `poort` op `host` bezet tot ruimOp; false als dat niet lukt (de poort was al bezet of het adres bestaat niet). */
+/**
+ * Keep port `poort` on `host` occupied until ruimOp; false if that fails (the port was already taken or the address
+ * does not exist).
+ */
 export function luister(poort: number, host: string): Promise<boolean> {
   return new Promise((klaar) => {
     const server = createServer();
@@ -136,7 +146,7 @@ export function luister(poort: number, host: string): Promise<boolean> {
   });
 }
 
-/** Een poort die nu vrij is (en na afloop weer losgelaten). */
+/** A port that is free now (and released again afterwards). */
 export function vrijePoort(): Promise<number> {
   return new Promise((klaar, mislukt) => {
     const server = createServer();
@@ -153,7 +163,9 @@ export function vrijePoort(): Promise<number> {
 
 // --- git -------------------------------------------------------------------------------------------------------------------
 
-/** Echte git in `cwd`; faalt de test bij een foutcode. De gitconfig van de machine telt niet (test/setup/git-env.ts). */
+/**
+ * Real git in `cwd`; fails the test on an error code. The machine's gitconfig does not count (test/setup/git-env.ts).
+ */
 export function git(cwd: string, ...args: string[]): string {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
   expect(r.status, `git ${args.join(' ')}: ${r.stderr}`).toBe(0);
@@ -168,9 +180,9 @@ export function vindCommando(naam: string): string {
   throw new Error(`${naam} staat niet op PATH`);
 }
 
-// --- de template en de app-fixture ---------------------------------------------------------------------------------------
+// --- the template and the app fixture --------------------------------------------------------------------------------
 
-/** Zoals `.env.example` na OV-6 (API_PORT en WEB_PORT erin); de tests lezen voor AC-7 en AC-16 ook de echte. */
+/** Like `.env.example` after OV-6 (with API_PORT and WEB_PORT); for AC-7 and AC-16 the tests also read the real one. */
 export const ENV_EXAMPLE = `# Lokale demo-waarden. Nooit echte geheimen.
 APP_ENV=local
 APP_ORIGIN=http://localhost:5173
@@ -198,7 +210,7 @@ export const PLUS_TIEN: Poortenset = {
   origin: 'http://localhost:5183',
 };
 
-/** De uitkomst die het script voor een poortenset moet geven, onafhankelijk geschreven (orakel voor AC-7 en AC-8). */
+/** The outcome the script must give for a port set, written independently (oracle for AC-7 and AC-8). */
 export function envLocalVoor(poorten: Poortenset, voorbeeld = ENV_EXAMPLE): string {
   const vervang: Record<string, string> = {
     PG_PORT: String(poorten.pg),
@@ -238,7 +250,7 @@ function templateBestanden(): Record<string, string> {
   return {
     'README.md': '# App-template\n',
     'package.json': '{ "name": "app-template" }\n',
-    // Zoals de echte .gitignore: resultaatbestanden (.template/) en .env.local horen niet bij de werkmap.
+    // Like the real .gitignore: result files (.template/) and .env.local do not belong to the worktree.
     '.gitignore': '.template/\n.env.*\n!.env.example\n',
     '.claude/gates.json': `{ "template": { "repository": "${TEMPLATE_REPO}" } }\n`,
     '.env.example': ENV_EXAMPLE,
@@ -272,7 +284,7 @@ function standaardGh(): GhDb {
   };
 }
 
-// --- nep-commando's ---------------------------------------------------------------------------------------------------------
+// --- fake commands ---------------------------------------------------------------------------------------------------
 
 function stubBestand(bestand: string, inhoud: string, shebang: string): void {
   mkdirSync(path.dirname(bestand), { recursive: true });
@@ -283,8 +295,8 @@ function stubBestand(bestand: string, inhoud: string, shebang: string): void {
 const NODE = `#!${process.execPath}`;
 const BASH = '#!/bin/bash';
 
-// gh: kijkt in $STUB_DIR/gh.json en logt elke aanroep (JSON-regel met de argumenten) in $STUB_DIR/gh.log. Eén stub voor alles wat
-// `gh auth status`, `gh api <pad> [--jq .a.b] [-i]` en `gh repo view <repo> --json isTemplate` nodig heeft.
+// gh: looks in $STUB_DIR/gh.json and logs every call (a JSON line with the arguments) in $STUB_DIR/gh.log. One stub for
+// everything that `gh auth status`, `gh api <pad> [--jq .a.b] [-i]` and `gh repo view <repo> --json isTemplate` need.
 const GH_STUB = `
 const fs = require('node:fs');
 const dir = process.env.STUB_DIR;
@@ -335,9 +347,9 @@ if (commando === 'repo' && rest[0] === 'view') {
 process.exit(0);
 `;
 
-// psql: logt { poort, gebruiker, sql } per aanroep in $STUB_DIR/psql.log en geeft per bewering de uitvoer van playbook 8, met
-// de commandotags van de echte psql (zonder -q): BEGIN, SET, ROLLBACK, COMMIT. Een fout gaat naar stderr met exitcode 1.
-// Omgeving: STUB_MIGRATIES (aantal), STUB_SUPERUSER (f of t), STUB_SCHEMAS.
+// psql: logs { poort, gebruiker, sql } per call in $STUB_DIR/psql.log and gives per assertion the output of playbook 8,
+// with the command tags of the real psql (without -q): BEGIN, SET, ROLLBACK, COMMIT. An error goes to stderr with exit
+// code 1. Environment: STUB_MIGRATIES (count), STUB_SUPERUSER (f or t), STUB_SCHEMAS.
 const PSQL_STUB = `
 const fs = require('node:fs');
 const args = process.argv.slice(2);
@@ -371,14 +383,14 @@ if (uit.length > 0) process.stdout.write(uit.join('\\n') + '\\n');
 process.exit(0);
 `;
 
-// docker, pnpm, npm en sudo: het script mag ze nooit starten (AC-1); elke aanroep laat een markeerbestand achter.
+// docker, pnpm, npm and sudo: the script may never start them (AC-1); every call leaves a marker file behind.
 const MARKEER_STUB = (naam: string): string => `printf '%s\\n' '${naam}' >> "$STUB_DIR/markeer"`;
 
 export interface Fixture {
   home: string;
   bin: string;
   stub: string;
-  /** De werkmap van de app: één ouderloze commit met dezelfde tree als de template. */
+  /** The worktree of the app: one parentless commit with the same tree as the template. */
   repo: string;
   template: string;
   env: Record<string, string>;
@@ -386,7 +398,7 @@ export interface Fixture {
 
 export interface FixtureOpties {
   zonderPsql?: boolean;
-  /** Extra bestanden in de app-repo vóór de eerste commit (laat de tree afwijken van de template). */
+  /** Extra files in the app repo before the first commit (makes the tree differ from the template). */
   extra?: Record<string, string>;
   gh?: (db: GhDb) => GhDb;
   migraties?: number;
@@ -451,7 +463,7 @@ export function maakFixture(opties: FixtureOpties = {}): Fixture {
   };
 }
 
-/** Pas de bestanden aan die een fixture voor het script kan lezen (os-release, pid1, inotify). */
+/** Change the files that a fixture can read for the script (os-release, pid1, inotify). */
 export function schrijfFixtureBestand(fx: Fixture, naam: 'os-release' | 'pid1' | 'inotify', inhoud: string): void {
   writeFileSync(path.join(fx.home, 'bestanden', naam), inhoud);
 }
@@ -476,13 +488,13 @@ export function psqlLog(fx: Fixture): z.infer<typeof PsqlRegel>[] {
     .map((regel) => PsqlRegel.parse(JSON.parse(regel)));
 }
 
-/** De namen van de nep-commando's (docker, pnpm, npm, sudo) die zijn gestart; leeg als niets is gestart. */
+/** The names of the fake commands (docker, pnpm, npm, sudo) that were started; empty if nothing was started. */
 export function gestarteNepCommandos(fx: Fixture): string {
   const bestand = path.join(fx.stub, 'markeer');
   return existsSync(bestand) ? readFileSync(bestand, 'utf8') : '';
 }
 
-/** Schrijvende gh-aanroepen: `-X PUT/POST/PATCH/DELETE`, `--method …`, `--input` of `repo edit` (AC-5, AC-9, AC-10). */
+/** Writing gh calls: `-X PUT/POST/PATCH/DELETE`, `--method …`, `--input` or `repo edit` (AC-5, AC-9, AC-10). */
 export function schrijvendeGhAanroepen(fx: Fixture): string[][] {
   return ghLog(fx).filter((args) => {
     const gevolgd = args.join(' ');
@@ -494,13 +506,13 @@ export function schrijvendeGhAanroepen(fx: Fixture): string[][] {
   });
 }
 
-// --- het script draaien -----------------------------------------------------------------------------------------------------
+// --- running the script ----------------------------------------------------------------------------------------------
 
 export interface Uitvoer {
   status: number | null;
   stdout: string;
   stderr: string;
-  /** stdout en stderr samen. */
+  /** stdout and stderr together. */
   uit: string;
 }
 
@@ -520,7 +532,7 @@ export function draai(fx: Fixture, args: string[], opties: DraaiOpties = {}): Ui
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, uit: `${r.stdout}\n${r.stderr}` };
 }
 
-// --- het resultaatbestand ---------------------------------------------------------------------------------------------------
+// --- the result file -------------------------------------------------------------------------------------------------
 
 const StapSchema = z.object({
   id: z.string(),

@@ -10,45 +10,35 @@
 //   b. every kept entry has a class of the closed set and is still a comment unit of its file (no stale entry),
 //   c. every AC id stored for a file is still named in it as a whole word (as the AC coverage reads it),
 //   d. the fixture is sane: a 40-hex base, sorted unique files that exist, acIds only for listed files.
-// Red on the base (case a), green once the main session translates the part.
-import { existsSync, readFileSync } from 'node:fs';
+// Red on the base (case a), green once the main session translates the part. The extractor, detector and readers are
+// shared with the other part tests (`test/scripts/helpers/english-comments-part.ts`).
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { heelWoord } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { extractUnits } from '../../scripts/kit/check-language.mjs';
-import { isDutch, readParserKeywords } from '../../scripts/kit/language-detector.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import {
+  byteOrder,
+  CLASSES,
+  commentUnits,
+  dutch,
+  dutchSample,
+  headText as read,
+  isStringArray,
+  type Kept,
+  KEYWORDS,
+  readPart,
+  ROOT,
+  wholeWord,
+} from './helpers/english-comments-part.ts';
 
 const AC = 'english-conversion-comments/AC-17';
-const ROOT = path.resolve(import.meta.dirname, '../..');
-const FIXTURE = path.join(import.meta.dirname, 'fixtures/english-conversion/comments/l.json');
-const CLASSES: readonly string[] = ['ui-text', 'quote', 'dutch-on-purpose', 'commented-code'];
 
-interface Unit {
-  kind: string;
-  text: string;
-  line: number;
-}
-interface Kept {
-  file: string;
-  text: string;
-  class: string;
-}
 interface Fixture {
   base: string;
   files: string[];
   acIds: Record<string, string[]>;
   kept: Kept[];
 }
-
-const units = unsafeCast<(file: string, text: string) => Unit[]>(extractUnits, 'JS module without types');
-const dutch = unsafeCast<(text: string, keywords: readonly string[]) => boolean>(isDutch, 'JS module without types');
-const keywordsOf = unsafeCast<(root: string) => string[]>(readParserKeywords, 'JS module without types');
-const wholeWord = unsafeCast<(name: string) => RegExp>(heelWoord, 'JS module without types');
-const KEYWORDS: readonly string[] = keywordsOf(ROOT);
-
-const isStringArray = (value: unknown): boolean =>
-  Array.isArray(value) && value.every((item) => typeof item === 'string');
 
 /** The reasons the parsed fixture does not have the shape of `Fixture`; empty when it does. */
 function shapeProblems(value: unknown): string[] {
@@ -72,16 +62,12 @@ function keptShapeProblems(entry: unknown, index: number): string[] {
   );
 }
 
-const RAW: unknown = JSON.parse(readFileSync(FIXTURE, 'utf8'));
+const RAW: unknown = readPart('l').fixture;
 const FIX = unsafeCast<Fixture>(RAW, 'shape asserted by the fixture shape test');
 const FILES: readonly string[] = isStringArray(FIX.files) ? FIX.files : [];
 const KEPT: readonly Kept[] = Array.isArray(FIX.kept) ? FIX.kept : [];
 
-const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
-const commentTexts = (file: string, text: string): string[] =>
-  units(file, text)
-    .filter((unit) => unit.kind === 'comment')
-    .map((unit) => unit.text);
+const commentTexts = (file: string, text: string): string[] => commentUnits(file, text).map((unit) => unit.text);
 
 /** The Dutch comment units of a file's text that no kept entry for that file names. */
 function dutchOutsideKept(file: string, text: string): string[] {
@@ -104,8 +90,7 @@ function keptProblems(entry: Kept): string[] {
 /** The stored AC ids of a file that its text no longer names as a whole word. */
 const missingIds = (ids: readonly string[], text: string): string[] => ids.filter((id) => !wholeWord(id).test(text));
 
-const byteSorted = (list: readonly string[]): string[] =>
-  [...list].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+const byteSorted = (list: readonly string[]): string[] => [...list].sort(byteOrder);
 
 const FILES_WITH_IDS = FILES.filter((file) => (FIX.acIds[file] ?? []).length > 0);
 
@@ -158,8 +143,7 @@ describe(`${AC}: red cases of the checks`, () => {
 
   test(`${AC}: a Dutch comment is flagged, an English comment is not`, () => {
     // The Dutch sample comes from the language corpus, so this file quotes no Dutch prose (`pnpm check:language`).
-    const corpus = path.join(import.meta.dirname, 'fixtures/english-conversion/language/dutch/comments.txt');
-    const sample = readFileSync(corpus, 'utf8').split('\n')[0] ?? '';
+    const sample = dutchSample();
     expect(dutch(sample, KEYWORDS), 'the corpus sample is Dutch').toBe(true);
     const english = '// Reads the path table and returns the write level of a path.\nexport const x = 1;\n';
     expect(dutchOutsideKept(file, english)).toEqual([]);

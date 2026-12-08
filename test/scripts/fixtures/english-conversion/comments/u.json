@@ -1,0 +1,1133 @@
+{
+  "part": "u",
+  "areas": ["db/tests", "e2e"],
+  "base": "dda4155a0d6b9ad91ae2c8f346ad0db85772a9b0",
+  "files": [
+    "db/tests/account_blocking.sql",
+    "db/tests/accounts.sql",
+    "db/tests/app_jobs.sql",
+    "db/tests/audit_log.sql",
+    "db/tests/datapad.sql",
+    "db/tests/delete_account.sql",
+    "db/tests/export_me.sql",
+    "db/tests/file_deletions.sql",
+    "db/tests/files.sql",
+    "db/tests/functies.sql",
+    "db/tests/integration_switches.sql",
+    "db/tests/invarianten.sql",
+    "db/tests/mail_outbox.sql",
+    "db/tests/migratiepoorten.sql",
+    "db/tests/one_time_use.sql",
+    "db/tests/purge_expired.sql",
+    "db/tests/rate_limits.sql",
+    "db/tests/retention.sql",
+    "db/tests/rolattributen.sql",
+    "db/tests/roles.sql",
+    "db/tests/schrijfbaarheid.sql",
+    "db/tests/security.sql",
+    "db/tests/user_roles.sql",
+    "e2e/account-blocking.spec.ts",
+    "e2e/account-delete.spec.ts",
+    "e2e/account-reset-link.spec.ts",
+    "e2e/account-revoke.spec.ts",
+    "e2e/accounts.spec.ts",
+    "e2e/app-thema.spec.ts",
+    "e2e/backup-codes.spec.ts",
+    "e2e/csv-export.spec.ts",
+    "e2e/design-system-coverage.spec.ts",
+    "e2e/design-system.spec.ts",
+    "e2e/eigen-account-deel2.spec.ts",
+    "e2e/eigen-account.spec.ts",
+    "e2e/files.spec.ts",
+    "e2e/fixtures/app-thema/button-radius.css",
+    "e2e/fixtures/app-thema/control-radius.css",
+    "e2e/fixtures/app-thema/dichtheid.css",
+    "e2e/fixtures/app-thema/semantisch.css",
+    "e2e/fixtures/ontwerp-voorbeeld.html",
+    "e2e/fixtures/schillen/schiltokens.css",
+    "e2e/fixtures/schillen/tekst-200.css",
+    "e2e/input-utilities.spec.ts",
+    "e2e/lijstpagina-sort.spec.ts",
+    "e2e/lijstpagina.spec.ts",
+    "e2e/login-password-visibility.spec.ts",
+    "e2e/mail-outbox.spec.ts",
+    "e2e/me-export.spec.ts",
+    "e2e/offline-en-print.spec.ts",
+    "e2e/ontwerp-meten.spec.ts",
+    "e2e/ontwerp-ux.spec.ts",
+    "e2e/prod-spa.smoke.spec.ts",
+    "e2e/rate-limit.spec.ts",
+    "e2e/relative-time.spec.ts",
+    "e2e/schillen.spec.ts",
+    "e2e/semantische-tokens-beweging.spec.ts",
+    "e2e/semantische-tokens.spec.ts",
+    "e2e/shell.spec.ts",
+    "e2e/stappenformulier-lange-titel.spec.ts",
+    "e2e/stappenformulier.spec.ts",
+    "e2e/support/accounts.ts",
+    "e2e/support/axe.ts",
+    "e2e/support/eigen-account.ts",
+    "e2e/support/file-chooser.ts",
+    "e2e/support/rate-limit.ts",
+    "e2e/support/ux.ts",
+    "e2e/text-link.spec.ts",
+    "e2e/typografie-en-layout.spec.ts",
+    "e2e/ui-collections.spec.ts",
+    "e2e/ui-data-display.spec.ts",
+    "e2e/ui-kit-basics.spec.ts",
+    "e2e/ui-weergave-basis.spec.ts"
+  ],
+  "acIds": {
+    "db/tests/account_blocking.sql": [
+      {
+        "ns": "accounts",
+        "ac": 11
+      },
+      {
+        "ns": "accounts",
+        "ac": 12
+      },
+      {
+        "ns": "accounts",
+        "ac": 13
+      },
+      {
+        "ns": "accounts",
+        "ac": 14
+      },
+      {
+        "ns": "accounts",
+        "ac": 24
+      }
+    ],
+    "db/tests/accounts.sql": [
+      {
+        "ns": "outbox",
+        "ac": 13
+      },
+      {
+        "ns": "outbox",
+        "ac": 32
+      },
+      {
+        "ns": "outbox",
+        "ac": 45
+      }
+    ],
+    "db/tests/app_jobs.sql": [
+      {
+        "ns": "jobs",
+        "ac": 11
+      },
+      {
+        "ns": "jobs",
+        "ac": 12
+      },
+      {
+        "ns": "jobs",
+        "ac": 14
+      }
+    ],
+    "db/tests/audit_log.sql": [
+      {
+        "ns": "audit",
+        "ac": 1
+      },
+      {
+        "ns": "audit",
+        "ac": 5
+      },
+      {
+        "ns": "audit",
+        "ac": 6
+      },
+      {
+        "ns": "audit",
+        "ac": 7
+      },
+      {
+        "ns": "audit",
+        "ac": 8
+      },
+      {
+        "ns": "audit",
+        "ac": 9
+      },
+      {
+        "ns": "audit",
+        "ac": 10
+      },
+      {
+        "ns": "audit",
+        "ac": 11
+      },
+      {
+        "ns": "audit",
+        "ac": 12
+      },
+      {
+        "ns": "audit",
+        "ac": 13
+      },
+      {
+        "ns": "audit",
+        "ac": 14
+      },
+      {
+        "ns": "audit",
+        "ac": 15
+      },
+      {
+        "ns": "audit",
+        "ac": 16
+      },
+      {
+        "ns": "audit",
+        "ac": 17
+      },
+      {
+        "ns": "audit",
+        "ac": 18
+      },
+      {
+        "ns": "audit",
+        "ac": 20
+      },
+      {
+        "ns": "jobs",
+        "ac": 6
+      },
+      {
+        "ns": "jobs",
+        "ac": 7
+      }
+    ],
+    "db/tests/delete_account.sql": [
+      {
+        "ns": "privacy",
+        "ac": 11
+      },
+      {
+        "ns": "privacy",
+        "ac": 14
+      },
+      {
+        "ns": "privacy",
+        "ac": 17
+      }
+    ],
+    "db/tests/export_me.sql": [
+      {
+        "ns": "privacy",
+        "ac": 3
+      },
+      {
+        "ns": "privacy",
+        "ac": 4
+      },
+      {
+        "ns": "privacy",
+        "ac": 5
+      },
+      {
+        "ns": "privacy",
+        "ac": 9
+      }
+    ],
+    "db/tests/file_deletions.sql": [
+      {
+        "ns": "files",
+        "ac": 24
+      },
+      {
+        "ns": "files",
+        "ac": 25
+      },
+      {
+        "ns": "files",
+        "ac": 26
+      },
+      {
+        "ns": "files",
+        "ac": 27
+      },
+      {
+        "ns": "files",
+        "ac": 32
+      }
+    ],
+    "db/tests/files.sql": [
+      {
+        "ns": "files",
+        "ac": 8
+      },
+      {
+        "ns": "files",
+        "ac": 20
+      },
+      {
+        "ns": "files",
+        "ac": 28
+      }
+    ],
+    "db/tests/functies.sql": [
+      {
+        "ns": "audit",
+        "ac": 19
+      },
+      {
+        "ns": "files",
+        "ac": 24
+      },
+      {
+        "ns": "jobs",
+        "ac": 13
+      },
+      {
+        "ns": "jobs",
+        "ac": 30
+      },
+      {
+        "ns": "jobs",
+        "ac": 33
+      },
+      {
+        "ns": "jobs",
+        "ac": 42
+      },
+      {
+        "ns": "outbox",
+        "ac": 11
+      },
+      {
+        "ns": "privacy",
+        "ac": 9
+      },
+      {
+        "ns": "privacy",
+        "ac": 17
+      }
+    ],
+    "db/tests/integration_switches.sql": [
+      {
+        "ns": "koppelingsregister",
+        "ac": 3
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 6
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 7
+      },
+      {
+        "ns": "koppelingsregister",
+        "ac": 8
+      }
+    ],
+    "db/tests/invarianten.sql": [
+      {
+        "ns": "jobs",
+        "ac": 4
+      },
+      {
+        "ns": "jobs",
+        "ac": 7
+      },
+      {
+        "ns": "jobs",
+        "ac": 12
+      },
+      {
+        "ns": "outbox",
+        "ac": 1
+      },
+      {
+        "ns": "outbox",
+        "ac": 14
+      },
+      {
+        "ns": "privacy",
+        "ac": 1
+      }
+    ],
+    "db/tests/mail_outbox.sql": [
+      {
+        "ns": "outbox",
+        "ac": 1
+      },
+      {
+        "ns": "outbox",
+        "ac": 2
+      },
+      {
+        "ns": "outbox",
+        "ac": 3
+      },
+      {
+        "ns": "outbox",
+        "ac": 4
+      },
+      {
+        "ns": "outbox",
+        "ac": 5
+      },
+      {
+        "ns": "outbox",
+        "ac": 6
+      },
+      {
+        "ns": "outbox",
+        "ac": 7
+      },
+      {
+        "ns": "outbox",
+        "ac": 8
+      },
+      {
+        "ns": "outbox",
+        "ac": 9
+      },
+      {
+        "ns": "outbox",
+        "ac": 10
+      },
+      {
+        "ns": "outbox",
+        "ac": 11
+      },
+      {
+        "ns": "outbox",
+        "ac": 12
+      },
+      {
+        "ns": "outbox",
+        "ac": 35
+      },
+      {
+        "ns": "outbox",
+        "ac": 36
+      },
+      {
+        "ns": "outbox",
+        "ac": 45
+      }
+    ],
+    "db/tests/migratiepoorten.sql": [
+      {
+        "ns": "migratiepoorten",
+        "ac": 1
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 2
+      },
+      {
+        "ns": "migratiepoorten",
+        "ac": 3
+      }
+    ],
+    "db/tests/one_time_use.sql": [
+      {
+        "ns": "inloggat-dichten",
+        "ac": 10
+      },
+      {
+        "ns": "inloggat-dichten",
+        "ac": 11
+      }
+    ],
+    "db/tests/purge_expired.sql": [
+      {
+        "ns": "jobs",
+        "ac": 30
+      },
+      {
+        "ns": "jobs",
+        "ac": 31
+      },
+      {
+        "ns": "jobs",
+        "ac": 32
+      },
+      {
+        "ns": "jobs",
+        "ac": 33
+      },
+      {
+        "ns": "outbox",
+        "ac": 3
+      },
+      {
+        "ns": "outbox",
+        "ac": 14
+      }
+    ],
+    "db/tests/rate_limits.sql": [
+      {
+        "ns": "jobs",
+        "ac": 8
+      }
+    ],
+    "db/tests/retention.sql": [
+      {
+        "ns": "audit",
+        "ac": 10
+      },
+      {
+        "ns": "jobs",
+        "ac": 1
+      },
+      {
+        "ns": "jobs",
+        "ac": 2
+      },
+      {
+        "ns": "jobs",
+        "ac": 3
+      },
+      {
+        "ns": "jobs",
+        "ac": 5
+      },
+      {
+        "ns": "outbox",
+        "ac": 3
+      },
+      {
+        "ns": "outbox",
+        "ac": 14
+      }
+    ],
+    "db/tests/roles.sql": [
+      {
+        "ns": "rollenregister",
+        "ac": 3
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 4
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 5
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 7
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 8
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 9
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 11
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 12
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 16
+      },
+      {
+        "ns": "rollenregister",
+        "ac": 17
+      }
+    ],
+    "db/tests/schrijfbaarheid.sql": [
+      {
+        "ns": "database-checks",
+        "ac": 1
+      },
+      {
+        "ns": "database-checks",
+        "ac": 2
+      },
+      {
+        "ns": "database-checks",
+        "ac": 3
+      },
+      {
+        "ns": "database-checks",
+        "ac": 4
+      },
+      {
+        "ns": "database-checks",
+        "ac": 5
+      },
+      {
+        "ns": "database-checks",
+        "ac": 6
+      },
+      {
+        "ns": "database-checks",
+        "ac": 7
+      },
+      {
+        "ns": "database-checks",
+        "ac": 8
+      },
+      {
+        "ns": "database-checks",
+        "ac": 9
+      }
+    ],
+    "db/tests/security.sql": [
+      {
+        "ns": "security",
+        "ac": 12
+      }
+    ],
+    "e2e/account-blocking.spec.ts": [
+      {
+        "ns": "accounts",
+        "ac": 11
+      },
+      {
+        "ns": "accounts",
+        "ac": 12
+      },
+      {
+        "ns": "accounts",
+        "ac": 14
+      },
+      {
+        "ns": "accounts",
+        "ac": 23
+      }
+    ],
+    "e2e/account-delete.spec.ts": [
+      {
+        "ns": "privacy",
+        "ac": 18
+      }
+    ],
+    "e2e/account-reset-link.spec.ts": [
+      {
+        "ns": "accounts",
+        "ac": 16
+      },
+      {
+        "ns": "outbox",
+        "ac": 44
+      }
+    ],
+    "e2e/account-revoke.spec.ts": [
+      {
+        "ns": "accounts",
+        "ac": 15
+      },
+      {
+        "ns": "accounts",
+        "ac": 19
+      }
+    ],
+    "e2e/accounts.spec.ts": [
+      {
+        "ns": "accounts",
+        "ac": 1
+      },
+      {
+        "ns": "accounts",
+        "ac": 2
+      },
+      {
+        "ns": "accounts",
+        "ac": 3
+      },
+      {
+        "ns": "accounts",
+        "ac": 10
+      },
+      {
+        "ns": "accounts",
+        "ac": 17
+      },
+      {
+        "ns": "outbox",
+        "ac": 27
+      }
+    ],
+    "e2e/app-thema.spec.ts": [
+      {
+        "ns": "app-thema",
+        "ac": 1
+      },
+      {
+        "ns": "app-thema",
+        "ac": 2
+      },
+      {
+        "ns": "app-thema",
+        "ac": 14
+      },
+      {
+        "ns": "app-thema",
+        "ac": 16
+      },
+      {
+        "ns": "app-thema",
+        "ac": 18
+      }
+    ],
+    "e2e/backup-codes.spec.ts": [
+      {
+        "ns": "accounts",
+        "ac": 17
+      },
+      {
+        "ns": "accounts",
+        "ac": 18
+      }
+    ],
+    "e2e/csv-export.spec.ts": [
+      {
+        "ns": "csv-export",
+        "ac": 8
+      },
+      {
+        "ns": "csv-export",
+        "ac": 10
+      },
+      {
+        "ns": "csv-export",
+        "ac": 12
+      }
+    ],
+    "e2e/design-system-coverage.spec.ts": [
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 3
+      },
+      {
+        "ns": "ui-data-display",
+        "ac": 9
+      }
+    ],
+    "e2e/design-system.spec.ts": [
+      {
+        "ns": "design-system",
+        "ac": 1
+      },
+      {
+        "ns": "design-system",
+        "ac": 2
+      },
+      {
+        "ns": "design-system",
+        "ac": 3
+      },
+      {
+        "ns": "design-system",
+        "ac": 5
+      },
+      {
+        "ns": "design-system",
+        "ac": 10
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 6
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 8
+      },
+      {
+        "ns": "designsystem-toolbox",
+        "ac": 9
+      }
+    ],
+    "e2e/eigen-account-deel2.spec.ts": [
+      {
+        "ns": "eigen-account",
+        "ac": 6
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 7
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 8
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 9
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 10
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 11
+      }
+    ],
+    "e2e/eigen-account.spec.ts": [
+      {
+        "ns": "eigen-account",
+        "ac": 1
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 2
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 3
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 4
+      },
+      {
+        "ns": "eigen-account",
+        "ac": 5
+      }
+    ],
+    "e2e/files.spec.ts": [
+      {
+        "ns": "files",
+        "ac": 7
+      },
+      {
+        "ns": "files",
+        "ac": 8
+      },
+      {
+        "ns": "files",
+        "ac": 9
+      },
+      {
+        "ns": "files",
+        "ac": 17
+      },
+      {
+        "ns": "files",
+        "ac": 22
+      }
+    ],
+    "e2e/fixtures/app-thema/button-radius.css": [
+      {
+        "ns": "app-thema",
+        "ac": 2
+      }
+    ],
+    "e2e/fixtures/app-thema/control-radius.css": [
+      {
+        "ns": "app-thema",
+        "ac": 2
+      }
+    ],
+    "e2e/fixtures/ontwerp-voorbeeld.html": [
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 10
+      }
+    ],
+    "e2e/fixtures/schillen/schiltokens.css": [
+      {
+        "ns": "schillen",
+        "ac": 6
+      }
+    ],
+    "e2e/fixtures/schillen/tekst-200.css": [
+      {
+        "ns": "schillen",
+        "ac": 8
+      }
+    ],
+    "e2e/lijstpagina-sort.spec.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 3
+      }
+    ],
+    "e2e/lijstpagina.spec.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 1
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 2
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 4
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 5
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 6
+      }
+    ],
+    "e2e/mail-outbox.spec.ts": [
+      {
+        "ns": "outbox",
+        "ac": 30
+      },
+      {
+        "ns": "outbox",
+        "ac": 31
+      },
+      {
+        "ns": "outbox",
+        "ac": 33
+      }
+    ],
+    "e2e/me-export.spec.ts": [
+      {
+        "ns": "privacy",
+        "ac": 10
+      }
+    ],
+    "e2e/offline-en-print.spec.ts": [
+      {
+        "ns": "offline-en-print",
+        "ac": 14
+      }
+    ],
+    "e2e/ontwerp-meten.spec.ts": [
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 10
+      }
+    ],
+    "e2e/ontwerp-ux.spec.ts": [
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 13
+      }
+    ],
+    "e2e/rate-limit.spec.ts": [
+      {
+        "ns": "outbox",
+        "ac": 7
+      },
+      {
+        "ns": "rate-limit",
+        "ac": 6
+      }
+    ],
+    "e2e/relative-time.spec.ts": [
+      {
+        "ns": "relatieve-tijd",
+        "ac": 11
+      }
+    ],
+    "e2e/schillen.spec.ts": [
+      {
+        "ns": "schillen",
+        "ac": 4
+      },
+      {
+        "ns": "schillen",
+        "ac": 6
+      },
+      {
+        "ns": "schillen",
+        "ac": 8
+      },
+      {
+        "ns": "schillen",
+        "ac": 9
+      }
+    ],
+    "e2e/semantische-tokens-beweging.spec.ts": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 16
+      }
+    ],
+    "e2e/semantische-tokens.spec.ts": [
+      {
+        "ns": "semantische-tokens",
+        "ac": 6
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 8
+      },
+      {
+        "ns": "semantische-tokens",
+        "ac": 17
+      }
+    ],
+    "e2e/shell.spec.ts": [
+      {
+        "ns": "release-versie",
+        "ac": 13
+      }
+    ],
+    "e2e/stappenformulier-lange-titel.spec.ts": [
+      {
+        "ns": "stappenformulier",
+        "ac": 17
+      }
+    ],
+    "e2e/stappenformulier.spec.ts": [
+      {
+        "ns": "stappenformulier",
+        "ac": 15
+      }
+    ],
+    "e2e/support/accounts.ts": [
+      {
+        "ns": "outbox",
+        "ac": 27
+      },
+      {
+        "ns": "outbox",
+        "ac": 30
+      }
+    ],
+    "e2e/support/rate-limit.ts": [
+      {
+        "ns": "rate-limit",
+        "ac": 6
+      }
+    ],
+    "e2e/text-link.spec.ts": [
+      {
+        "ns": "text-link",
+        "ac": 6
+      }
+    ],
+    "e2e/typografie-en-layout.spec.ts": [
+      {
+        "ns": "typografie-en-layout",
+        "ac": 11
+      }
+    ],
+    "e2e/ui-collections.spec.ts": [
+      {
+        "ns": "ui-collections",
+        "ac": 2
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 3
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 4
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 5
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 6
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 7
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 8
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 9
+      },
+      {
+        "ns": "ui-collections",
+        "ac": 10
+      }
+    ],
+    "e2e/ui-data-display.spec.ts": [
+      {
+        "ns": "ui-data-display",
+        "ac": 2
+      },
+      {
+        "ns": "ui-data-display",
+        "ac": 3
+      },
+      {
+        "ns": "ui-data-display",
+        "ac": 4
+      },
+      {
+        "ns": "ui-data-display",
+        "ac": 5
+      },
+      {
+        "ns": "ui-data-display",
+        "ac": 6
+      },
+      {
+        "ns": "ui-data-display",
+        "ac": 9
+      },
+      {
+        "ns": "ui-data-display",
+        "ac": 10
+      }
+    ],
+    "e2e/ui-kit-basics.spec.ts": [
+      {
+        "ns": "ui-kit-basics",
+        "ac": 2
+      },
+      {
+        "ns": "ui-kit-basics",
+        "ac": 3
+      },
+      {
+        "ns": "ui-kit-basics",
+        "ac": 4
+      },
+      {
+        "ns": "ui-kit-basics",
+        "ac": 6
+      },
+      {
+        "ns": "ui-kit-basics",
+        "ac": 7
+      },
+      {
+        "ns": "ui-kit-basics",
+        "ac": 8
+      },
+      {
+        "ns": "ui-kit-basics",
+        "ac": 9
+      },
+      {
+        "ns": "ui-kit-basics",
+        "ac": 10
+      }
+    ],
+    "e2e/ui-weergave-basis.spec.ts": [
+      {
+        "ns": "ui-weergave-basis",
+        "ac": 16
+      },
+      {
+        "ns": "ui-weergave-basis",
+        "ac": 17
+      },
+      {
+        "ns": "ui-weergave-basis",
+        "ac": 18
+      }
+    ]
+  },
+  "kept": []
+}

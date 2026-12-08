@@ -5,21 +5,23 @@ import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
-// template-update PR 2, AC-7, niveau 2 (docs/template/specs/template-update.md): scripts/check-snapshot.sh draait de tweede bouw
-// (`runner.sh gen-volgorde`) alleen als het hulpscript migraties noemt die ouder zijn dan een bestaande, en vergelijkt dan de
-// twee schemadumps. De echte dbmate-bouw draait alleen in de runner; hier zijn runner en hulpscript nagebootst.
+// template-update PR 2, AC-7, level 2 (docs/template/specs/template-update.md): scripts/check-snapshot.sh runs the second
+// build (`runner.sh gen-volgorde`) only when the helper script names migrations that are older than an existing one, and
+// then compares the two schema dumps. The real dbmate build runs only in the runner; here runner and helper script are
+// simulated.
 //
-// Keuze nagebootst hulpscript: `scripts/kit/migratie-volgorde.mjs` in de fixture drukt vaste regels `<naam> <nieuwe naam>` af
-// (uit fixture/hernoemingen.txt). Het echte hulpscript zou een git-historie met origin/main en een tweede kopie van
-// check-migrations.mjs en check-core.mjs eisen, en is al getoetst in test/rails/migratie-volgorde.test.ts (selectie, nieuwe
-// namen, uitvoervorm). Dit bestand toetst wat alleen het shellscript doet: wanneer de tweede bouw draait, hoe de dumps worden
-// vergeleken, en wat er in de melding staat.
+// Choice of simulated helper script: `scripts/kit/migratie-volgorde.mjs` in the fixture prints fixed lines
+// `<naam> <nieuwe naam>` (from fixture/hernoemingen.txt). The real helper script would demand a git history with
+// origin/main and a second copy of check-migrations.mjs and check-core.mjs, and is already tested in
+// test/rails/migratie-volgorde.test.ts (selection, new names, output form). This file tests what only the shell script
+// does: when the second build runs, how the dumps are compared, and what the message says.
 //
-// Keuze nagebootste runner: `scripts/runner.sh <doel>` schrijft het vaste `schema.snapshot.sql` en `schema.ts` van
-// fixture/<doel>/ naar `.runner-output/gen/` (voor `gen` en `gen-volgorde` allebei dezelfde map, zoals de echte runner voor
-// `gen` doet) en schrijft het doel in logs/runner-aanroepen. Het script moet de eerste dump dus veiligstellen voor het de tweede
-// bouw start; een script dat dat vergeet, vergelijkt de tweede dump met zichzelf en wordt rood in 'beide dumps verschillen'.
-// Met STUB_FAALT=<doel> eindigt de runner voor dat doel met afsluitcode 1 en schrijft hij niets.
+// Choice of simulated runner: `scripts/runner.sh <doel>` writes the fixed `schema.snapshot.sql` and `schema.ts` of
+// fixture/<doel>/ to `.runner-output/gen/` (for `gen` and `gen-volgorde` both the same directory, as the real runner does
+// for `gen`) and writes the target to logs/runner-aanroepen. The script must therefore secure the first dump before it
+// starts the second build; a script that forgets that compares the second dump with itself and turns red in 'both dumps
+// differ'.
+// With STUB_FAALT=<doel> the runner ends for that target with exit code 1 and writes nothing.
 const root = path.join(import.meta.dirname, '../..');
 const script = readFileSync(path.join(root, 'scripts/check-snapshot.sh'), 'utf8');
 const dirs: string[] = [];
@@ -61,7 +63,8 @@ interface DumpOpties {
   kleur?: string;
 }
 
-// Een schemadump in de vorm van pg_dump 17: de onstabiele regels (\restrict, \unrestrict, de twee versieregels) en één echte regel.
+// A schema dump in the form of pg_dump 17: the unstable lines (\restrict, \unrestrict, the two version lines) and one real
+// line.
 function dump({ sleutel = 'sleutel-een', versie = '17.11', kleur = 'rood' }: DumpOpties = {}): string {
   return [
     '--',
@@ -100,7 +103,7 @@ function git(dir: string, ...args: string[]): void {
   });
 }
 
-// Een git-repo met het echte check-snapshot.sh, de vaste dumps per doel en de nagebootste runner en hulpscript.
+// A git repo with the real check-snapshot.sh, the fixed dumps per target and the simulated runner and helper script.
 function fixture({ repo = dump(), gen = dump(), volgorde = dump(), hernoemingen = [] }: Opzet = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'check-snapshot-volgorde-'));
   dirs.push(dir);
@@ -178,8 +181,8 @@ test('template-update/AC-7: verschillen de dumps, dan is de check rood met de na
   expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
 
-// Ontwerpkeuze: de \restrict-sleutel en de versieregels van Postgres en pg_dump zijn onstabiel en tellen ook in de vergelijking
-// van de twee dumps niet mee (zoals bij de vergelijking met db/schema.snapshot.sql).
+// Design choice: the \restrict key and the version lines of Postgres and pg_dump are unstable and do not count in the
+// comparison of the two dumps either (as in the comparison with db/schema.snapshot.sql).
 test('template-update/AC-7: dumps die alleen in de onstabiele regels verschillen zijn groen', () => {
   const dir = fixture({ hernoemingen: REGELS, volgorde: dump({ sleutel: 'sleutel-twee', versie: '17.12' }) });
 
@@ -203,8 +206,8 @@ test('template-update/AC-7: faalt gen-volgorde, dan is de check rood met de name
   expect(aanroepen(dir)).toStrictEqual(['gen', 'gen-volgorde']);
 });
 
-// Ontwerpkeuze: de bestaande vergelijking van de eerste dump met db/schema.snapshot.sql blijft, met dezelfde melding, ook als er
-// een oudere migratie is en de twee dumps gelijk zijn.
+// Design choice: the existing comparison of the first dump with db/schema.snapshot.sql stays, with the same message, also
+// when there is an older migration and the two dumps are equal.
 test.each([
   { geval: 'zonder oudere toegevoegde migratie', hernoemingen: [] },
   { geval: 'met een oudere toegevoegde migratie', hernoemingen: REGELS },
@@ -222,8 +225,8 @@ test.each([
   },
 );
 
-// Leerpunt #810: faalt de bouw op volgorde van binnenkomst, dan bereikt dbmate geen latere migratie; het advies "nieuwe
-// migratie" helpt dan niet. Bij twee complete, verschillende schema's blijft dat advies wel.
+// Lesson #810: if the build fails in order of arrival, dbmate reaches no later migration; the advice "nieuwe migratie"
+// does not help then. With two complete, different schemas that advice does stay.
 test('leerpunt #810: faalt de bouw, dan wijst de melding naar de eerste fout en houdt de update tegen', () => {
   const dir = fixture({ hernoemingen: REGELS });
 

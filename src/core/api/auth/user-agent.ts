@@ -1,10 +1,10 @@
-// Korte omschrijving van het apparaat uit de user-agent, zonder dependency (spec eigen-account): "Firefox op Windows".
-// Alleen vaste namen uit deze lijsten komen in de uitvoer, nooit tekst uit de user-agent zelf.
+// Short description of the device from the user agent, without a dependency (spec eigen-account): "Firefox op Windows".
+// Only fixed names from these lists come into the output, never text from the user agent itself.
 const UNKNOWN_DEVICE = 'Onbekend apparaat';
-// Een user-agent van een browser is korter; langer is onzin of een aanval op de reguliere expressies.
+// A user agent of a browser is shorter; longer is nonsense or an attack on the regular expressions.
 const MAX_USER_AGENT_LENGTH = 512;
 
-// Volgorde telt: Edge en Opera bevatten ook "Chrome" en "Safari"; Chrome bevat ook "Safari".
+// Order matters: Edge and Opera also contain "Chrome" and "Safari"; Chrome also contains "Safari".
 const BROWSERS: readonly (readonly [RegExp, string])[] = [
   [/\bEdg(?:e|A|iOS)?\//, 'Edge'],
   [/\bOPR\//, 'Opera'],
@@ -13,7 +13,7 @@ const BROWSERS: readonly (readonly [RegExp, string])[] = [
   [/\bSafari\//, 'Safari'],
 ];
 
-// Volgorde telt: Android bevat ook "Linux"; iPhone en iPad bevatten ook "Mac OS X".
+// Order matters: Android also contains "Linux"; iPhone and iPad also contain "Mac OS X".
 const SYSTEMS: readonly (readonly [RegExp, string])[] = [
   [/\bWindows\b/, 'Windows'],
   [/\bAndroid\b/, 'Android'],

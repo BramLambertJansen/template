@@ -6,9 +6,9 @@ import { AUTH_RATE_LIMIT_WINDOW_SECONDS } from '../../shared/limits.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { createAuthOptions } from './options.ts';
 
-// Spec achtergrondtaken (namespace jobs), jobs/AC-36 (unitdeel): Better Auth gebruikt AUTH_RATE_LIMIT_WINDOW_SECONDS als
-// rateLimit.window, en de geïnstalleerde better-auth is exact 1.7.27. De int-test (test/jobs/purge-auth.int.test.ts) toetst
-// de vierde 429.
+// Spec achtergrondtaken (namespace jobs), jobs/AC-36 (unit part): Better Auth uses AUTH_RATE_LIMIT_WINDOW_SECONDS as
+// rateLimit.window, and the installed better-auth is exactly 1.7.27. The int test (test/jobs/purge-auth.int.test.ts) tests
+// the fourth 429.
 const pool = unsafeCast<Pool>({}, 'test: createAuthOptions gebruikt de pool pas bij een aanroep van Better Auth');
 
 function installedBetterAuthVersion(): string {
@@ -19,9 +19,9 @@ function installedBetterAuthVersion(): string {
 }
 
 describe('rate limit van Better Auth', () => {
-  // Waarom exact: in better-auth/dist/api/rate-limiter/index.mjs geeft getDefaultSpecialRules (o.a. /forget-password,
-  // /sign-in/email) een eigen venster van 60 s. AUTH_RATE_LIMIT_KEEP_SECONDS (60) in de opruimtaak is daarop afgestemd;
-  // een andere versie kan een langer venster hebben, dan verwijdert de opruiming rijen die nog tellen.
+  // Why exactly: in better-auth/dist/api/rate-limiter/index.mjs getDefaultSpecialRules gives (among others /forget-password,
+  // /sign-in/email) its own window of 60 s. AUTH_RATE_LIMIT_KEEP_SECONDS (60) in the purge job is tuned to that;
+  // another version can have a longer window, and then the purge deletes rows that still count.
   test('jobs/AC-36: de geïnstalleerde better-auth is exact 1.7.27 (getDefaultSpecialRules: 60 s)', () => {
     expect(installedBetterAuthVersion()).toBe('1.7.27');
   });

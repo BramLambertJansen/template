@@ -4,14 +4,14 @@ import path from 'node:path';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 
-// Spec app-thema, deel A: de berekende stijl van elk component in de eerste set, op 375 en 1280 px, licht en donker,
-// zonder stijlvariant (AC-1) en met de stijlvariant fixtures/app-thema/semantisch.css (AC-18), tegen de nulmeting van
-// main in fixtures/app-thema-baseline.json. AC-2 en AC-5b meten met hun eigen stijlvariant uit fixtures/app-thema/.
-// Opnamemodus: ontbreekt de baseline, dan faalt elke test en logt hij zijn deel van de meting op één regel tussen
-// APP_THEMA_BASELINE_BEGIN en APP_THEMA_BASELINE_END, in de vorm van het bestand ({ "<breedte>": { "<variant>": … } });
-// de vier regels samengevoegd (diep) vormen app-thema-baseline.json.
-// Een stijlvariant staat niet in theme.css en is geen inline-stijl (CSP style-src 'self'): de test serveert het bestand
-// met page.route op dezelfde origin en laadt het met page.addStyleTag({ url }) (spec, "Stijlvarianten in e2e").
+// Spec app-thema, part A: the computed style of each component in the first set, at 375 and 1280 px, light and dark,
+// without a style variant (AC-1) and with the style variant fixtures/app-thema/semantisch.css (AC-18), against the
+// baseline of main in fixtures/app-thema-baseline.json. AC-2 and AC-5b measure with their own style variant from
+// fixtures/app-thema/. Recording mode: if the baseline is missing, every test fails and logs its part of the
+// measurement on one line between APP_THEMA_BASELINE_BEGIN and APP_THEMA_BASELINE_END, in the shape of the file
+// ({ "<width>": { "<variant>": … } }); the four lines merged (deep) form app-thema-baseline.json.
+// A style variant is not in theme.css and is not an inline style (CSP style-src 'self'): the test serves the file
+// with page.route on the same origin and loads it with page.addStyleTag({ url }) (spec, "Style variants in e2e").
 
 const BASELINE_FILE = path.join(import.meta.dirname, 'fixtures/app-thema-baseline.json');
 const VARIANT_DIR = path.join(import.meta.dirname, 'fixtures/app-thema');
@@ -34,7 +34,7 @@ const PROPS = [
   'color',
 ] as const;
 
-// standaard = geen stijlvariant; de andere namen zijn een bestand in fixtures/app-thema/.
+// standaard = no style variant; the other names are a file in fixtures/app-thema/.
 type Variant = 'standaard' | 'semantisch' | 'button-radius' | 'control-radius' | 'dichtheid';
 type Mode = 'licht' | 'donker';
 type Styles = Record<string, string>;
@@ -105,7 +105,7 @@ const GEGEVENS: readonly Target[] = [
   { name: 'table-cell', locate: (page) => table(page).getByRole('cell', { name: 'Anna de Vries', exact: true }) },
   {
     name: 'card',
-    // Kaarttitel staat in CardHeader, die direct in Card staat.
+    // "Kaarttitel" is in CardHeader, which sits directly in Card.
     locate: (page) =>
       region(page, 'Card').getByRole('heading', { name: 'Kaarttitel', exact: true }).locator('xpath=../..'),
     extra: ['max-width'],
@@ -121,7 +121,7 @@ function pick(value: unknown, key: string): unknown {
   return Object.entries(value).find(([entry]) => entry === key)?.[1];
 }
 
-// Draait in de browser. De node-tsconfig van e2e kent geen DOM-types, daarom via Reflect en met `unknown` (zoals
+// Runs in the browser. The node tsconfig of e2e has no DOM types, hence via Reflect and with `unknown` (like
 // setText in stappenformulier-lange-titel.spec.ts).
 function readStyles(element: unknown, props: readonly string[]): Record<string, string> {
   const read: unknown = Reflect.get(globalThis, 'getComputedStyle');
@@ -133,10 +133,10 @@ function readStyles(element: unknown, props: readonly string[]): Record<string, 
   return Object.fromEntries(props.map((prop) => [prop, String(Reflect.apply(value, computed, [prop]))]));
 }
 
-// Wacht tot elke lopende CSS-overgang klaar is. Een overgang loopt pas af bij een volgend frame; tot dan geeft
-// getComputedStyle de oude waarde. Bij prefers-reduced-motion start er geen (src/core/web/styles/index.css zet
-// transition-duration op 0s); dit vangt een overgang op die een stijlwissel (een stijlvariant via addStyleTag,
-// licht/donker) toch start, bijvoorbeeld zonder die voorkeur.
+// Waits until every running CSS transition is done. A transition only ends at a next frame; until then
+// getComputedStyle gives the old value. With prefers-reduced-motion none starts (src/core/web/styles/index.css sets
+// transition-duration to 0s); this catches a transition that a style switch (a style variant via addStyleTag,
+// light/dark) starts anyway, for example without that preference.
 async function transitionsDone(page: Page) {
   await page.evaluate(
     'Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined))).then(() => undefined)',
@@ -159,7 +159,7 @@ async function measureAll(page: Page, targets: readonly Target[], into: Record<s
   for (const target of targets) into[target.name] = await styles(target.locate(page), target.extra);
 }
 
-// Serveert elk bestand uit fixtures/app-thema/ op dezelfde origin (CSP style-src 'self').
+// Serves each file from fixtures/app-thema/ on the same origin (CSP style-src 'self').
 async function serveVariants(page: Page) {
   await page.route(`**${VARIANT_PATH}*.css`, async (route) => {
     const name = /([\w-]+)\.css$/.exec(new URL(route.request().url()).pathname)?.[1] ?? '';
@@ -167,13 +167,13 @@ async function serveVariants(page: Page) {
   });
 }
 
-// Geen hover en geen focus op een gemeten element: de muis naar de hoek, de focus terug naar het document.
+// No hover and no focus on a measured element: the mouse to the corner, the focus back to the document.
 async function neutral(page: Page) {
   await page.mouse.move(0, 0);
   await page.evaluate('document.activeElement && document.activeElement.blur && document.activeElement.blur()');
 }
 
-// Opent een tabblad van de catalogus via de URL (geen hover op een tab) en laadt de stijlvariant opnieuw.
+// Opens a tab of the catalogue via the URL (no hover on a tab) and loads the style variant again.
 async function openVak({ page, variant, mode }: Run, vak: string) {
   await page.goto(`/design-system?vak=${vak}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible();
@@ -194,7 +194,7 @@ async function measureDialogAndToast(run: Run, into: Record<string, Styles>) {
   await measureAll(page, [...NOTICES, ...BADGES], into);
   await region(page, 'Toast').getByRole('button', { name: 'Toon succes-toast', exact: true }).click();
   const toast = page.getByRole('status').filter({ hasText: /^Wijziging opgeslagen\.$/ });
-  // Vasthouden met de muis: een toast verdwijnt anders vanzelf. Daarom als laatste gemeten; de toast heeft geen hoverstijl.
+  // Held with the mouse: otherwise a toast disappears by itself. Hence measured last; the toast has no hover style.
   await toast.hover();
   into['toast'] = await styles(toast, ['max-width']);
 }
@@ -234,7 +234,7 @@ function expectBaseline(width: number, variant: Variant, measurement: Measuremen
   expect(measurement).toStrictEqual(pick(pick(baseline, String(width)), variant));
 }
 
-// AC-2: de baseline zonder variant, met de radius van elke Button-variant vervangen; de rest moet gelijk blijven.
+// AC-2: the baseline without a variant, with the radius of each Button variant replaced; the rest must stay equal.
 function entriesOf(value: unknown): [string, unknown][] {
   return typeof value === 'object' && value !== null ? Object.entries(value) : [];
 }
@@ -250,7 +250,7 @@ function withButtonRadius(standaard: unknown, radius: string): Record<string, Re
   );
 }
 
-// Draait in de browser: de soort invoerveld (tag, type of combobox-rol), zonder DOM-types (zie readStyles).
+// Runs in the browser: the kind of input field (tag, type or combobox role), without DOM types (see readStyles).
 function controlKind(element: unknown): string {
   if (typeof element !== 'object' || element === null) return '';
   const getAttribute: unknown = Reflect.get(element, 'getAttribute');
@@ -274,7 +274,7 @@ async function controlRadii(page: Page): Promise<Record<string, string[]>> {
   return result;
 }
 
-// Breedte van de focusring: de grootste spreiding min die van de ring-offset (Tailwind: offset + ring-breedte).
+// Width of the focus ring: the largest spread minus that of the ring offset (Tailwind: offset + ring width).
 function ringWidth(boxShadow: string): number {
   const spreads = boxShadow
     .split(/,(?![^(]*\))/)
@@ -336,7 +336,7 @@ for (const width of [375, 1280]) {
       const button = region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
       await expect(button).toHaveCSS('height', '44px');
       await expect(button).toHaveCSS('min-height', '44px');
-      // Met het toetsenbord erop, zodat :focus-visible geldt.
+      // Onto it with the keyboard, so :focus-visible applies.
       await button.focus();
       await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Tab');
@@ -346,9 +346,9 @@ for (const width of [375, 1280]) {
   });
 }
 
-// Spec app-thema, deel C: de themakiezer op /design-system (AC-16) en ThemeScope binnen een documentthema (AC-14), met de
-// twee meegeleverde thema's uit src/web/styles/theme.css. Strak: --radius 0 (knop, dialoog en toast 0 px), --primary
-// zinc; zacht: --radius 0.875rem (knop 12 px, dialoog 14 px) en een eigen --background. Standaard: knop en toast 6 px.
+// Spec app-thema, part C: the theme picker on /design-system (AC-16) and ThemeScope inside a document theme (AC-14),
+// with the two bundled themes from src/web/styles/theme.css. Strak: --radius 0 (button, dialog, toast 0 px), --primary
+// zinc; zacht: --radius 0.875rem (button 12 px, dialog 14 px) and own --background. Standaard: button and toast 6 px.
 const themeSelect = (page: Page) => page.getByRole('combobox', { name: 'Thema', exact: true });
 const primaryButton = (page: Page) => region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
 
@@ -375,7 +375,7 @@ test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht; de voorbeelden
   await expect(select.getByRole('option')).toHaveText(['Standaard', 'Strak', 'Zacht']);
   await expect(primaryButton(page)).toHaveCSS('border-radius', '6px');
 
-  // Met de focus op de kiezer: een themawissel verplaatst de focus niet.
+  // With the focus on the picker: a theme switch does not move the focus.
   await select.focus();
   await select.selectOption({ label: 'Strak' });
   await expect(primaryButton(page)).toHaveCSS('border-radius', '0px');
@@ -384,10 +384,10 @@ test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht; de voorbeelden
   await expect(select).toBeFocused();
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
 
-  // De toast staat buiten de scope (ToastProvider) en volgt het document: de standaardradius.
+  // The toast is outside the scope (ToastProvider) and follows the document: the default radius.
   await expect(await showToast(page)).toHaveCSS('border-radius', '6px');
 
-  // Terug naar Acties: showToast opende het tabblad Meldingen en status, waar Button verborgen is.
+  // Back to "Acties": showToast opened the "Meldingen en status" tab, where Button is hidden.
   await vakTabs(page).getByRole('tab', { name: 'Acties', exact: true }).click();
   await select.selectOption({ label: 'Standaard' });
   await expect(primaryButton(page)).toHaveCSS('border-radius', '6px');
@@ -397,32 +397,32 @@ test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht; de voorbeelden
 test('app-thema/AC-14: ThemeScope met zacht in een document met strak rekent binnen met zacht en erbuiten met strak', async ({
   page,
 }) => {
-  // Het documentthema zoals setAppTheme het bewaart; applyStoredTheme zet het bij het laden.
+  // The document theme as setAppTheme stores it; applyStoredTheme sets it on load.
   await page.addInitScript("window.localStorage.setItem('app-thema', 'strak')");
   await openCatalogue(page, 'acties');
   await expect(page.locator('html')).toHaveAttribute('data-app-theme', 'strak');
   const select = themeSelect(page);
 
-  // Scope gelijk aan het document: de knop krijgt de --primary van strak.
+  // Scope equal to the document: the button gets the --primary of strak.
   await select.selectOption({ label: 'Strak' });
   const strakPrimary = (await styles(primaryButton(page)))['background-color'];
   await select.selectOption({ label: 'Zacht' });
 
-  // Binnen: de radius van zacht; zacht zet --primary niet, dus die erft van strak (het document).
+  // Inside: the radius of zacht; zacht does not set --primary, so it inherits from strak (the document).
   const inside = await styles(primaryButton(page));
   expect([inside['border-radius'], inside['background-color']]).toStrictEqual(['12px', strakPrimary]);
-  // Buiten (de kiezer zelf): de controlradius van strak.
+  // Outside (the picker itself): the control radius of strak.
   await expect(select).toHaveCSS('border-radius', '0px');
 
-  // ThemeScope voegt geen box toe.
+  // ThemeScope adds no box.
   await expect(page.locator("[data-app-theme='zacht']")).toHaveCSS('display', 'contents');
 
-  // Een Dialog die binnen de scope opent, rekent ook met zacht.
+  // A Dialog that opens inside the scope also uses zacht.
   await region(page, 'Dialog').getByRole('button', { name: 'Dialoog openen', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Account uitnodigen' })).toHaveCSS('border-radius', '14px');
   await page.keyboard.press('Escape');
 
-  // Zacht zet alleen --background; het afgeleide --control-bg rekent daarmee in de scope, de kiezer buiten niet.
+  // Zacht only sets --background; the derived --control-bg uses it inside the scope, the picker outside does not.
   await vakTabs(page).getByRole('tab', { name: 'Formulieren', exact: true }).click();
   const input = region(page, 'Form, Field en Input').getByRole('textbox', { name: 'E-mailadres', exact: true });
   const tokens = await input.evaluate(readStyles, ['--control-bg', '--background', 'background-color']);
@@ -431,6 +431,6 @@ test('app-thema/AC-14: ThemeScope met zacht in een document met strak rekent bin
   expect(tokens['--control-bg']).not.toBe(outside['--control-bg']);
   expect(tokens['background-color']).not.toBe(outside['background-color']);
 
-  // De toast volgt het document (strak), niet de scope.
+  // The toast follows the document (strak), not the scope.
   await expect(await showToast(page)).toHaveCSS('border-radius', '0px');
 });
