@@ -284,7 +284,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
       `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
 - [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
 - [ ] Part C: `src/core/web`, `src/core/shared`.
-- [ ] Part D: `src/shared`, `src/api`.
+- [x] Part D: `src/shared`, `src/api`, 47 files, 218 units (`test/scripts/english-comments-d.test.ts`).
 - [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
 - [ ] Part F: `src/core/api` root, `http`, `route`, `server`.
 - [ ] Part G: the other `src/core/api` directories.

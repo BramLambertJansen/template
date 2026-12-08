@@ -226,5 +226,11 @@
     ]
   },
   "generated": ["src/api/db/schema.ts"],
-  "kept": []
+  "kept": [
+    {
+      "file": "src/api/routes/accounts-list-query.test.ts",
+      "text": " Spec lijstpagina, \"Lijstquery-helpers\" (lesson #662): lijstpagina/AC-22.",
+      "class": "quote"
+    }
+  ]
 }
