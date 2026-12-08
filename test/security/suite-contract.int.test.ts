@@ -92,7 +92,7 @@ function sampleMetUpdateRij(): ResourceRegel['sample'] {
 const isFunctie = (waarde: unknown): boolean => typeof waarde === 'function';
 
 // ---------------------------------------------------------------------------------------------------------------------
-// `tabelEigenaarVerslag(spelers, resources) -> { problemen, meldingen }` (spec design 4).
+// tabelEigenaarVerslag(spelers, resources) -> { problemen, meldingen } (spec design 4).
 // ---------------------------------------------------------------------------------------------------------------------
 interface Verslag {
   readonly problemen: string[];

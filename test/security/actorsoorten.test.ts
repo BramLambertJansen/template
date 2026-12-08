@@ -361,7 +361,7 @@ describe('suitecontract/AC-14: verwachteUitkomst met de bevroren template-bron g
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-15: `beheerrollenMet`, `ac4Gevallen` and `ac5Gevallen`
+// AC-15: beheerrollenMet, ac4Gevallen and ac5Gevallen
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-15: beheerrollenMet', () => {
   test('suitecontract/AC-15: plan:read heeft geen beheerrol, app.use heeft admin en eigenaar', () => {
