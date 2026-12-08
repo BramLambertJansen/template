@@ -4,8 +4,8 @@ import { Section } from './section.tsx';
 
 afterEach(cleanup);
 
-// typografie-en-layout/AC-7: Section rendert zijn titel via Heading level 2; het zichtbare gedrag blijft gelijk.
-// De bron-eis (Section gebruikt Heading) staat in test/ui/typografie-en-layout.test.ts.
+// typografie-en-layout/AC-7: Section renders its title via Heading level 2; the visible behaviour stays the same.
+// The source requirement (Section uses Heading) is in test/ui/typografie-en-layout.test.ts.
 test('typografie-en-layout/AC-7: h2 met text-xl font-semibold, region op naam en aria-labelledby naar de h2', () => {
   render(
     <Section title="Dialog">

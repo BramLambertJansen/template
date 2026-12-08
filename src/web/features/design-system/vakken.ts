@@ -1,4 +1,4 @@
-// De tabbladen van de catalogus, in deze volgorde (spec designsystem-toolbox). Het id staat in de zoekparameter `vak`.
+// The tabs of the catalogue, in this order (spec designsystem-toolbox). The id is in the search parameter `vak`.
 export const vakken = [
   { id: 'basis', label: 'Basis' },
   { id: 'acties', label: 'Acties' },
@@ -14,7 +14,7 @@ export type VakId = (typeof vakken)[number]['id'];
 
 const FIRST: VakId = 'basis';
 
-// Een onbekende of ontbrekende waarde opent het eerste tabblad.
+// An unknown or missing value opens the first tab.
 export function vakFrom(value: string | undefined): VakId {
   return vakken.find((vak) => vak.id === value)?.id ?? FIRST;
 }

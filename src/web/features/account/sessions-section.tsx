@@ -84,10 +84,11 @@ function SessionsTable({ items, onRevoke }: { items: readonly Session[]; onRevok
   );
 }
 
-// Een mislukte poging toont de ConfirmDialog zelf (prop error); de dialoog blijft open voor opnieuw proberen.
+// A failed attempt shows the ConfirmDialog itself (prop error); the dialog stays open for a retry.
 const ignoreShownInDialog = () => undefined;
 
-// Spec eigen-account, AC-6 en AC-7: eigen sessies zonder tokens; beëindigen altijd na bevestiging; de eigen sessie heeft geen knop.
+// Spec eigen-account, AC-6 and AC-7: own sessions without tokens; ending always after confirmation; the own session has
+// no button.
 export function SessionsSection({ sessions }: { readonly sessions: UseQueryResult<{ readonly items: Session[] }> }) {
   const revoke = useRevokeSession();
   const revokeOthers = useRevokeOtherSessions();

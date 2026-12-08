@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import type { accountsSearch, inviteInput } from '#shared/contracts/accounts.ts';
 import { api } from '#web/lib/api.ts';
 
-// Accounts (spec accountbeheer): lijst per pagina met cursor; uitnodigen en opnieuw uitnodigen invalideren de lijst.
+// Accounts (spec accountbeheer): list per page with cursor; inviting and inviting again invalidate the list.
 export const accountKeys = {
   all: ['accounts'] as const,
   list: (search: AccountsSearch) => [...accountKeys.all, 'list', search] as const,
@@ -13,7 +13,8 @@ export type AccountsSearch = z.output<typeof accountsSearch.web>;
 
 const firstPage: string | null = null;
 
-// Zoek- en filterwaarden zitten in de query key: elke wijziging begint bij de eerste pagina; de vorige rijen blijven staan tot het antwoord er is.
+// Search and filter values are in the query key: every change starts at the first page; the previous rows stay until
+// the answer is there.
 export function useAccounts(search: AccountsSearch) {
   return useInfiniteQuery({
     queryKey: accountKeys.list(search),
@@ -29,7 +30,7 @@ export function useInvite() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: z.input<typeof inviteInput>) => api.call('POST /accounts/invite', input),
-    // Een fout na commit kan al een zichtbaar account hebben gemaakt: ook dan de werkelijke lijst ophalen.
+    // An error after commit may already have created a visible account: fetch the actual list in that case too.
     onSettled: () => queryClient.invalidateQueries({ queryKey: accountKeys.all }),
   });
 }
@@ -42,9 +43,10 @@ export function useReinvite() {
   });
 }
 
-// Uitnodiging intrekken (spec accountbeheer-uitbreiding): ook na een fout de werkelijke lijst (de service kan al gecommit hebben,
-// of de genodigde accepteerde intussen). Niet wachten op de refetch: die herhaalt een serverfout met backoff, en de dialoog moet
-// na een geslaagde intrekking meteen dicht (de focus volgt in AccountsPage zodra de lijst bijgewerkt is).
+// Revoke invitation (spec accountbeheer-uitbreiding): also after an error the actual list (the service may already have
+// committed, or the invitee accepted in the meantime). Do not wait for the refetch: it repeats a server error with
+// backoff, and the dialog must close at once after a successful revoke (the focus follows in AccountsPage once the list
+// is updated).
 export function useRevokeInvitation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -55,8 +57,8 @@ export function useRevokeInvitation() {
   });
 }
 
-// Resetlink sturen (spec accountbeheer-uitbreiding): zoals intrekken ook na een fout de werkelijke lijst (de status kan intussen
-// veranderd zijn), zonder op de refetch te wachten.
+// Send reset link (spec accountbeheer-uitbreiding): like revoking, also after an error the actual list (the status may
+// have changed in the meantime), without waiting for the refetch.
 export function useSendResetLink() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -67,12 +69,12 @@ export function useSendResetLink() {
   });
 }
 
-// Blokkeren en deblokkeren (spec accountbeheer-uitbreiding, ADR 0043): de status komt uit de lijst, dus invalideren.
+// Block and unblock (spec accountbeheer-uitbreiding, ADR 0043): the status comes from the list, so invalidate.
 export function useBlock() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.call('POST /accounts/:id/block', { id }),
-    // Sessies opruimen kan na de gecommitteerde blokkade falen.
+    // Cleaning up sessions can fail after the committed block.
     onSettled: () => queryClient.invalidateQueries({ queryKey: accountKeys.all }),
   });
 }
@@ -93,8 +95,8 @@ export function useDeactivate() {
   });
 }
 
-// Account verwijderen (spec privacy, deel C): zoals intrekken ook na een fout de werkelijke lijst (het account kan intussen al
-// weg zijn), zonder op de refetch te wachten; de focus volgt in AccountsPage zodra de lijst bijgewerkt is.
+// Delete account (spec privacy, part C): like revoking, also after an error the actual list (the account may already be
+// gone in the meantime), without waiting for the refetch; the focus follows in AccountsPage once the list is updated.
 export function useDeleteAccount() {
   const queryClient = useQueryClient();
   return useMutation({

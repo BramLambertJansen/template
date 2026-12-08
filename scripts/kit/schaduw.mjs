@@ -1,10 +1,10 @@
-// Schaduwmodus met tijdgrens (spec schaduwmodus, ADR 0106): een nieuwe controle mag hoogstens 14 dagen alleen loggen. Ze
-// staat dan in `.kit/schaduw.json`. Twee strikte kanalen van `pnpm ratchet`: `schaduw-register` (het schema en de
-// vergelijking met `git merge-base origin/main HEAD`) en `schaduw-termijn` (de commitdatum van HEAD tegen `eind`, en de
-// uitvoerders uit de map `schaduw` van de ratchet). Plus twee meldingenkanalen: `schaduw-termijn` ("loopt af") en `schaduw`
-// (de treffers). In een app (`.claude/gates.json` zonder `onderhoud`) doet alles niets en draaien de uitvoerders niet; een
-// onleesbare of ongeldige gates.json laat de check gooien (`isTemplate`). Een repo zonder gates.json heeft geen `onderhoud`
-// en geldt als app, zoals in check-docs (`files.includes('.claude/gates.json')`).
+// Shadow mode with a time limit (spec schaduwmodus, ADR 0106): a new check may only log for at most 14 days. It
+// is then in `.kit/schaduw.json`. Two strict channels of `pnpm ratchet`: `schaduw-register` (the schema and the
+// comparison with `git merge-base origin/main HEAD`) and `schaduw-termijn` (the commit date of HEAD against `eind`, and the
+// runners from the map `schaduw` of the ratchet). Plus two notice channels: `schaduw-termijn` ("loopt af") and `schaduw`
+// (the hits). In an app (`.claude/gates.json` without `onderhoud`) everything does nothing and the runners do not run; an
+// unreadable or invalid gates.json makes the check throw (`isTemplate`). A repo without gates.json has no `onderhoud`
+// and counts as an app, as in check-docs (`files.includes('.claude/gates.json')`).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ import { inTemplate } from './template-release.mjs';
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {Record<string, unknown>} Regel */
 /** @typedef {Record<string, () => Promise<unknown>>} Uitvoerders */
-/** @typedef {{ treffers: string[] } | null} Uitkomst null: draaide niet volledig */
+/** @typedef {{ treffers: string[] } | null} Uitkomst null: did not run completely */
 
 export const REGISTER = '.kit/schaduw.json';
 const SPEC_MAP = 'docs/template/specs/';
@@ -32,8 +32,8 @@ const DREMPELS = ['hard', 'aanpassen', 'verwijderen'];
 const REGISTER_CHECK = 'schaduw-register';
 
 /**
- * Wat nooit in schaduw mag (ADR 0106 punt 2): elk id met een van de voorvoegsels, plus de losse ids. Bij twijfel hoort een
- * id erbij.
+ * What may never be in shadow (ADR 0106 point 2): every id with one of the prefixes, plus the single ids. In doubt an
+ * id belongs to it.
  */
 export const ALTIJD_HARD = Object.freeze({
   voorvoegsels: Object.freeze(['R-AUTH-', 'R-ROL-']),
@@ -97,7 +97,7 @@ function isRegel(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Dagen sinds 1970 in UTC voor `JJJJ-MM-DD`, of null als het geen geldige datum is. @param {unknown} value */
+/** Days since 1970 in UTC for `JJJJ-MM-DD`, or null when it is no valid date. @param {unknown} value */
 function dagnummer(value) {
   const match = typeof value === 'string' ? DATUM.exec(value) : null;
   if (match === null) return null;
@@ -149,10 +149,10 @@ function lijstUit(tekst) {
   }
 }
 
-/** Een regel in de Nederlandse vorm (spec english-conversion-expand, deel F); de melding bij beide namen laat het schema vallen. @param {unknown} regel */
+/** A row in the Dutch form (spec english-conversion-expand, deel F); the notice on both names is left to the schema. @param {unknown} regel */
 const nederlands = (regel) => nederlandseSchaduwRegel(regel).regel;
 
-/** Het register in de werkmap: de lijst, of `ontbreekt` / `geen-lijst`. Engelse sleutels blijven hier staan. @param {string} root */
+/** The registry in the worktree: the list, or `ontbreekt` / `geen-lijst`. English keys stay as they are here. @param {string} root */
 function leesRegister(root) {
   const bestand = path.join(root, REGISTER);
   if (!existsSync(bestand)) return { fout: 'ontbreekt', regels: [] };
@@ -165,7 +165,7 @@ function fout(naam, reden, message) {
   return { key: `${naam}:${reden}`, message: `${naam}: ${message}` };
 }
 
-/** Velden die ontbreken, de vorm missen of onbekend zijn. @param {Regel} regel @param {string} naam */
+/** Fields that are missing, lack the shape or are unknown. @param {Regel} regel @param {string} naam */
 function veldFouten(regel, naam) {
   const vorm = VELDEN.filter((veld) => !(VORM[veld]?.(regel[veld]) ?? false)).map((veld) =>
     fout(naam, `veld ${veld}`, `veld ${veld} ontbreekt of heeft niet de vorm uit de spec schaduwmodus`),
@@ -176,7 +176,7 @@ function veldFouten(regel, naam) {
   return [...vorm, ...onbekend];
 }
 
-/** De termijn van 14 dagen (ADR 0106 punt 3). @param {Regel} regel @param {string} naam @returns {Violation[]} */
+/** The term of 14 days (ADR 0106 point 3). @param {Regel} regel @param {string} naam @returns {Violation[]} */
 function termijnFouten(regel, naam) {
   const [start, eind] = [dagnummer(regel['start']), dagnummer(regel['eind'])];
   if (start === null || eind === null) return [];
@@ -190,7 +190,7 @@ function termijnFouten(regel, naam) {
 }
 
 /**
- * Een bestaand `.md`-bestand onder de specmap, al genormaliseerd zodat `..` de mapcontrole niet omzeilt (B-8).
+ * An existing `.md` file under the spec directory, already normalized so that `..` does not bypass the directory check (B-8).
  * @param {string} root @param {string} spec
  */
 function geldigeSpec(root, spec) {
@@ -226,7 +226,7 @@ function naamVan(regel, index) {
   return typeof naam === 'string' && NAAM.test(naam) ? naam : `#${String(index)}`;
 }
 
-/** Schemafouten per regel; `geldig` zijn de regels zonder fout. @param {string} root @param {readonly unknown[]} regels */
+/** Schema errors per row; `geldig` are the rows without an error. @param {string} root @param {readonly unknown[]} regels */
 function schemaFouten(root, regels) {
   /** @type {Violation[]} */
   const fouten = [];
@@ -237,7 +237,7 @@ function schemaFouten(root, regels) {
     const { regel: omgezet, dubbel } = nederlandseSchaduwRegel(ruw);
     const naam = naamVan(omgezet, index);
     const regel = isRegel(omgezet) ? omgezet : {};
-    // D8: beide namen van één sleutel; het schema leest dan de Nederlandse.
+    // D8: both names of one key; the schema then reads the Dutch one.
     const tweeNamen = dubbel.map((melding) => ({
       key: `${naam}:${melding}`,
       message: `${REGISTER}: row "${naam}": ${melding}`,
@@ -257,7 +257,7 @@ function zelfdeDrempel(a, b) {
 }
 
 /**
- * De vier merge-base-regels (ADR 0106 punten 5 en 6, B-7); ze sluiten elkaar uit, dus hooguit één reden.
+ * The four merge-base rules (ADR 0106 points 5 and 6, B-7); they exclude each other, so at most one reason.
  * @param {Regel} nu @param {Regel} toen @returns {string | null}
  */
 function basisReden(nu, toen) {
@@ -286,7 +286,7 @@ const BASIS_MELDING = new Map([
   ],
 ]);
 
-/** De registerregels op de basis per naam (de eerste bij een dubbele naam). @param {string} root @param {string} basis */
+/** The registry rows on the base per name (the first for a duplicate name). @param {string} root @param {string} basis */
 function basisRegels(root, basis) {
   const regels = (lijstUit(git(root, ['show', `${basis}:${REGISTER}`]) ?? '') ?? []).map(nederlands);
   /** @type {Map<string, Regel>} */
@@ -311,8 +311,8 @@ function basisFouten(root, geldig) {
 }
 
 /**
- * Strikt kanaal `schaduw-register`: het schema van `.kit/schaduw.json` en de vergelijking met de merge-base. Zonder basis
- * rood, lokaal en in CI (spec gate-basis).
+ * Strict channel `schaduw-register`: the schema of `.kit/schaduw.json` and the comparison with the merge-base. Without a base
+ * red, locally and in CI (spec gate-basis).
  * @param {string} root @returns {Violation[]}
  */
 export function registerViolations(root) {
@@ -325,12 +325,12 @@ export function registerViolations(root) {
   return [...fouten, ...basisFouten(root, geldig)];
 }
 
-// --- termijn en uitvoerders --------------------------------------------------------------------------------------------
+// --- term and runners --------------------------------------------------------------------------------------------
 
-/** Uitkomst per uitvoerdersmap en naam: elke uitvoerder draait één keer per proces. @type {WeakMap<object, Map<string, Promise<Uitkomst>>>} */
+/** Outcome per runner map and name: every runner runs once per process. @type {WeakMap<object, Map<string, Promise<Uitkomst>>>} */
 const geheugen = new WeakMap();
 
-/** Precies `{ treffers: string[] }`; al het andere (ook `{ overgeslagen }`) is een skip (B-5). @param {unknown} value @returns {Uitkomst} */
+/** Exactly `{ treffers: string[] }`; anything else (also `{ overgeslagen }`) is a skip (B-5). @param {unknown} value @returns {Uitkomst} */
 function uitkomstVan(value) {
   if (!isRegel(value) || Object.keys(value).length !== 1) return null;
   const treffers = value['treffers'];
@@ -355,8 +355,8 @@ function draai(uitvoerders, naam) {
 }
 
 /**
- * De registerregels met een geldige naam, voor de termijn, de meldingen en de uitvoerders; bij een dubbele naam alleen de
- * eerste (B-10; `schaduw-register` meldt de dubbele naam).
+ * The registry rows with a valid name, for the term, the notices and the runners; for a duplicate name only the
+ * first (B-10; `schaduw-register` reports the duplicate name).
  * @param {string} root @returns {Regel[]}
  */
 function regelsMetNaam(root) {
@@ -369,7 +369,7 @@ function regelsMetNaam(root) {
   return [...perNaam.values()];
 }
 
-/** De datum van de committer van HEAD als dagnummer, of null. @param {string} root */
+/** The committer date of HEAD as a day number, or null. @param {string} root */
 function commitDag(root) {
   const datum = (git(root, ['log', '-1', '--format=%cI']) ?? '').trim().slice(0, 10);
   const dag = dagnummer(datum);
@@ -413,8 +413,8 @@ function verlopen(regels, head) {
 }
 
 /**
- * Strikt kanaal `schaduw-termijn`: een verlopen einddatum (commitdatum van HEAD, nooit de klok), een check of lintregel
- * zonder (volledige) uitvoerder en een uitvoerder zonder registerregel.
+ * Strict channel `schaduw-termijn`: an expired end date (commit date of HEAD, never the clock), a check or lint rule
+ * without a (complete) runner and a runner without a registry row.
  * @param {string} root @param {Uitvoerders} uitvoerders @returns {Promise<Violation[]>}
  */
 export async function termijnViolations(root, uitvoerders) {
@@ -434,8 +434,8 @@ export async function termijnViolations(root, uitvoerders) {
 }
 
 /**
- * Meldingen `schaduw-termijn`: `<naam> loopt af op <eind> (nog <n> dagen)` als `eind − 3 ≤ datum ≤ eind`.
- * De uitvoerders zijn hier niet nodig; de ratchet geeft ze wel mee, net als aan de andere twee.
+ * Notices `schaduw-termijn`: `<naam> loopt af op <eind> (nog <n> dagen)` when `eind − 3 ≤ datum ≤ eind`.
+ * The runners are not needed here; the ratchet passes them anyway, as to the other two.
  * @param {string} root @returns {Promise<string[]>}
  */
 export function termijnMeldingen(root) {
@@ -454,7 +454,7 @@ export function termijnMeldingen(root) {
 }
 
 /**
- * Meldingen `schaduw`: per treffer van een uitvoerder de regel `<naam>: <treffer>`.
+ * Notices `schaduw`: per hit of a runner the line `<naam>: <treffer>`.
  * @param {string} root @param {Uitvoerders} uitvoerders @returns {Promise<string[]>}
  */
 export async function trefferMeldingen(root, uitvoerders) {
@@ -466,7 +466,7 @@ export async function trefferMeldingen(root, uitvoerders) {
   return namen.flatMap((naam, i) => (uitkomsten[i]?.treffers ?? []).map((treffer) => `${naam}: ${treffer}`));
 }
 
-// Los gedraaid zou dit bestand niets melden en met 0 eindigen; alleen de ratchet roept de checks aan (leerpunt #752).
+// Run on its own this file would report nothing and end with 0; only the ratchet calls the checks (lesson #752).
 if (import.meta.main) {
   console.error('✗ schaduw draait alleen via de ratchet (kanalen strikt en meldingen): gebruik `pnpm ratchet`.');
   process.exitCode = 1;

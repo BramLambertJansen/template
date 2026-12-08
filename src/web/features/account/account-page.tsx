@@ -9,11 +9,11 @@ import { BackupCodesSection } from './backup-codes-section.tsx';
 import { useSessions } from './queries.ts';
 import { SessionsSection } from './sessions-section.tsx';
 
-// Mijn account (spec eigen-account): secties in de volgorde van de spec; elk formulier verzendt met Enter alleen zichzelf.
+// My account (spec eigen-account): sections in the order of the spec; each form submits only itself on Enter.
 export function AccountPage() {
   const me = useMe();
-  // Naast `me` gestart. Zolang de lijst nog binnenkomt, toont de pagina één laadmelding in plaats van secties met een eigen
-  // loader; een fout blijft daarna beperkt tot de sectie Sessies (AsyncView met opnieuw proberen).
+  // Started alongside `me`. While the list is still coming in, the page shows one loading message instead of sections
+  // with their own loader; an error then stays limited to the Sessies section (AsyncView with retry).
   const sessions = useSessions();
   return (
     <div className="flex flex-col gap-8">
@@ -26,7 +26,7 @@ export function AccountPage() {
             <div className="flex flex-col gap-8">
               <NameSection name={data.name} />
               <PasswordSection />
-              {/* Sectie Herstelcodes alleen met TOTP, ongeacht de rol (spec accountbeheer-uitbreiding, AC-27). */}
+              {/* Herstelcodes section only with TOTP, regardless of role (spec accountbeheer-uitbreiding, AC-27). */}
               {data.twoFactor ? <BackupCodesSection /> : null}
               <SessionsSection sessions={sessions} />
               <EmailSection email={data.email} />

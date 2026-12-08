@@ -282,7 +282,7 @@ Each PR ticks its own line with the test file that proves it; the last part also
 
 - [x] Part A: A4 for `.sql`, `#`, `.css` and `.html` files, more directives, comment references and change markers; comment units in
       `check:language` (`test/scripts/invariance-comments-files.test.ts`, `test/scripts/invariance-comments-refs.test.ts`).
-- [ ] Part B: `src/web` (pilot).
+- [x] Part B: `src/web` (pilot) (`test/scripts/english-comments-b.test.ts`).
 - [ ] Part C: `src/core/web`, `src/core/shared`.
 - [ ] Part D: `src/shared`, `src/api`.
 - [ ] Part E: `src/core/api/auth`, `src/core/api/db`.
@@ -290,7 +290,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [ ] Part G: the other `src/core/api` directories.
 - [ ] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`.
 - [ ] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
-- [ ] Part J: `scripts/kit` from `new-resource.mjs` to the end.
+- [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units
+      (`test/scripts/english-comments-j.test.ts`).
 - [ ] Part K: the role gate in `rails/hooks/lib`.
 - [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
 - [ ] Part M: `test/hooks`, first half.

@@ -10,10 +10,10 @@ import { AccountRow } from './account-row.tsx';
 import { accountKeys } from './queries.ts';
 import { RevokeInvitationHost } from './revoke-invitation-dialog.tsx';
 
-// Resetlink sturen in de accountlijst (spec accountbeheer-uitbreiding, accounts/AC-16 en het webdeel van accounts/AC-19; de
-// meldingstekst volgt spec mail-outbox, outbox/AC-44): de
-// volgorde van de menu-items, de eigen rij, de ConfirmDialog met zijn eigen ACCOUNT_DEACTIVATED-tekst. Het scherm loopt via
-// AccountRow met de echte api-client; fetch is nagebootst.
+// Resetlink sturen in the account list (spec accountbeheer-uitbreiding, accounts/AC-16 and the web part of
+// accounts/AC-19; the notice text follows spec mail-outbox, outbox/AC-44): the order of the menu items, the own row,
+// the ConfirmDialog with its own ACCOUNT_DEACTIVATED text. The screen runs through AccountRow with the real api
+// client; fetch is mocked.
 type Account = z.output<typeof accountItem>;
 
 const ACTIVE: Account = {
@@ -185,9 +185,9 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
   });
 });
 
-// Focusvolgorde (accounts/AC-16): ververst de lijst terwijl de menuknop de focus heeft (zoekterm in de URL na de debounce, een
-// refetch), dan blijft die focus staan. Een `disabled` knop verloor hem in de browser, waardoor de focus na het annuleren van de
-// dialoog soms op body viel (e2e/account-reset-link.spec.ts). Tijdens het verversen opent het menu niet.
+// Focus order (accounts/AC-16): if the list refreshes while the menu button has focus (search term in the URL after the
+// debounce, a refetch), that focus stays. A `disabled` button lost it in the browser, so after cancelling the dialog the
+// focus sometimes landed on body (e2e/account-reset-link.spec.ts). The menu does not open during the refresh.
 describe('accounts/AC-16: de menuknop tijdens het verversen van de lijst', () => {
   function row(busy: boolean) {
     return (

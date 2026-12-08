@@ -10,7 +10,7 @@ function ControlledIndex() {
   return <ComponentIndex search={search} onSearchChange={setSearch} onShow={() => undefined} />;
 }
 
-// Spec designsystem-toolbox/AC-4: de lijst staat dicht tot je zoekt of hem opent.
+// Spec designsystem-toolbox/AC-4: the list stays closed until you search or open it.
 test('de lijst met alle componenten staat dicht en gaat open bij zoeken', () => {
   render(<ControlledIndex />);
   expect(screen.getByRole('button', { name: 'Lijst met alle componenten' }).getAttribute('aria-expanded')).toBe(
@@ -40,7 +40,8 @@ test('zoeken op een variant vindt het herbruikbare component', () => {
   expect(screen.getByRole('row', { name: /^Button / })).toBeTruthy();
 });
 
-// designsystem-toolbox/AC-9: bronpad en importnaam staan alleen in feiten.mjs componenten (ADR 0048, herzien in #501).
+// designsystem-toolbox/AC-9: source path and import name appear only in feiten.mjs componenten (ADR 0048, revised in
+// #501).
 test('designsystem-toolbox/AC-9: zoeken toont het gevonden component zonder bronpad of importnaam', () => {
   render(<ControlledIndex />);
   fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'routeerror' } });
@@ -51,7 +52,7 @@ test('designsystem-toolbox/AC-9: zoeken toont het gevonden component zonder bron
   expect(within(row).queryByText(/Publiek|Intern/)).toBeNull();
   fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'route-error.tsx' } });
   expect(screen.queryByRole('row', { name: /^RouteError / })).toBeNull();
-  // Terug naar de naam, zodat de controles hieronder weer op de gevonden RouteError-rij gelden.
+  // Back to the name, so the checks below apply to the found RouteError row again.
   fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'routeerror' } });
   expect(screen.queryByRole('row', { name: /^Button / })).toBeNull();
   expect(screen.getByRole('status').textContent).toMatch(/^1 van \d+ componenten$/);

@@ -7,8 +7,9 @@ import { ConfirmDialog } from '#web/ui/index.ts';
 import { focusAfterDialog } from './focus-after-dialog.ts';
 import { useSendResetLink } from './queries.ts';
 
-// Resetlink sturen (spec accountbeheer-uitbreiding, accounts/AC-16): niet rood (geen destructieve actie); de fout blijft in de
-// dialoog, ACCOUNT_DEACTIVATED met een eigen tekst (de algemene is de inlogfout). De lijst ververst in onSettled.
+// Send reset link (spec accountbeheer-uitbreiding, accounts/AC-16): not red (no destructive action); the error stays in
+// the dialog, ACCOUNT_DEACTIVATED with its own text (the general one is the login error). The list refreshes in
+// onSettled.
 export function ResetLinkDialog({
   account,
   open,
@@ -50,9 +51,9 @@ export function ResetLinkDialog({
   );
 }
 
-// De dialoog van één rij. Na een gelukte verzending gaat hij weg zonder sluitanimatie (zoals de intrekdialoog); na verzenden én
-// na annuleren (knop, Esc) krijgt de menuknop van de rij (`trigger`) de focus terug zodra de dialoog dicht is
-// (focusAfterDialog: de native dialoog zou hem anders op het weggehaalde menu-item terugzetten).
+// The dialog of one row. After a successful send it goes away without a close animation (like the revoke dialog); after
+// sending and after cancelling (button, Esc) the menu button of the row (`trigger`) gets the focus back once the dialog
+// is closed (focusAfterDialog: the native dialog would otherwise put it back on the removed menu item).
 export function useResetLinkDialog(
   account: z.output<typeof accountItem>,
   trigger: RefObject<HTMLElement | null>,
@@ -60,7 +61,8 @@ export function useResetLinkDialog(
 ) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
-  // Na verzenden komt het sluiten uit een promise (geen discrete update): pas na de commit die de dialoog weghaalt de focus zetten.
+  // After sending, the closing comes from a promise (no discrete update): set the focus only after the commit that
+  // removes the dialog.
   const [refocus, setRefocus] = useState(false);
   useEffect(() => {
     if (!refocus || mounted) return;

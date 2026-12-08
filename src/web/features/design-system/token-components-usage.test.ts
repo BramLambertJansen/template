@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 
-// semantische-tokens/AC-22 (3c), brontest: TokenSwatch en TypeSample zijn alleen voor de catalogus. Features en routes
-// buiten src/web/features/design-system gebruiken ze niet; de catalogus wel (anders bewijst het verbod niets, en faalt
-// de test vóór de bouw op een assertie).
-// Bronnen als tekst via import.meta.glob (?raw), zodat de test in de web-zone geen node:fs nodig heeft.
+// semantische-tokens/AC-22 (3c), source test: TokenSwatch and TypeSample are only for the catalogue. Features and
+// routes outside src/web/features/design-system do not use them; the catalogue does (otherwise the ban proves nothing,
+// and the test fails on an assertion before the build).
+// Sources as text via import.meta.glob (?raw), so the test needs no node:fs in the web zone.
 const sources = import.meta.glob<string>(['/src/web/features/**/*.{ts,tsx}', '/src/web/routes/**/*.{ts,tsx}'], {
   query: '?raw',
   import: 'default',

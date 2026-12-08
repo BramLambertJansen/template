@@ -2,8 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { actorFromMe, homeFor, meQuery, safeRedirect } from '#web/lib/session.ts';
 
-// Na een geslaagde stap: de actor opnieuw laden en door naar de terugweg of de start van de rol. Een admin zonder TOTP
-// krijgt hier MFA_REQUIRED van /me; het inlogscherm vangt dat op met de stap "instellen".
+// After a successful step: reload the actor and go on to the return path or the start of the role. An admin without
+// TOTP gets MFA_REQUIRED from /me here; the login screen catches that with the step "instellen".
 export function useFinishLogin(redirect: string | undefined) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();

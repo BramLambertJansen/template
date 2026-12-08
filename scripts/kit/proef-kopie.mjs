@@ -1,8 +1,8 @@
-// Kern van de proefkopie van check:new-resource (docs/template/specs/een-proefkopie.md): een
-// tijdelijke kopie van de repo (git ls-files, ook nieuwe bestanden) met een link naar node_modules, een
-// package.json-script zonder pnpm, en een opruimguard. Geen bijwerkingen bij import. Elk kindproces krijgt de omgeving
-// zonder de repovariabelen van git (`git rev-parse --local-env-vars`, zoals test/setup/git-env.ts), zodat een git-hook
-// de kopie niet naar de bron laat wijzen.
+// Core of the trial copy of check:new-resource (docs/template/specs/een-proefkopie.md): a
+// temporary copy of the repo (git ls-files, also new files) with a link to node_modules, a
+// package.json script without pnpm, and a cleanup guard. No side effects on import. Every child process gets the environment
+// without git's repo variables (`git rev-parse --local-env-vars`, like test/setup/git-env.ts), so that a git hook
+// does not make the copy point to the source.
 import { execFileSync, spawn } from 'node:child_process';
 import {
   cpSync,
@@ -18,13 +18,13 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-/** De naam van de check bij elk prefix, voor de melding van de opruimguard. */
+/** The name of the check for each prefix, for the notice of the cleanup guard. */
 const CHECKNAMEN = new Map([['new-resource-', 'check:new-resource']]);
 
 /** @type {Set<import('node:child_process').ChildProcess>} */
 const lopend = new Set();
 
-/** De omgeving zonder de repovariabelen van git. Zonder git zelf is er niets weg te halen. */
+/** The environment without git's repo variables. Without git itself there is nothing to remove. */
 export function schoneEnv() {
   /** @type {string[]} */
   let namen = [];
@@ -39,12 +39,12 @@ export function schoneEnv() {
 }
 
 /**
- * Een kindproces met de schone omgeving, in een eigen procesgroep zodat `stopKinderen()` ook de kleinkinderen raakt.
- * Async: een synchrone aanroep zou signalen op dit proces blokkeren.
+ * A child process with the clean environment, in its own process group so that `stopKinderen()` also reaches the grandchildren.
+ * Async: a synchronous call would block signals on this process.
  * @param {string} cwd
  * @param {string} commando
  * @param {readonly string[]} args
- * @returns {Promise<number>} exitcode
+ * @returns {Promise<number>} exit code
  */
 export function start(cwd, commando, args) {
   return startMetEnv(cwd, [commando, ...args], schoneEnv());
@@ -52,7 +52,7 @@ export function start(cwd, commando, args) {
 
 /**
  * @param {string} cwd
- * @param {readonly string[]} opdracht commando gevolgd door zijn argumenten
+ * @param {readonly string[]} opdracht command followed by its arguments
  * @param {NodeJS.ProcessEnv} env
  * @returns {Promise<number>}
  */
@@ -72,7 +72,7 @@ function startMetEnv(cwd, opdracht, env) {
   });
 }
 
-/** Stopt alle lopende kindprocessen (en hun procesgroep). */
+/** Stops all running child processes (and their process group). */
 export function stopKinderen() {
   for (const kind of lopend) {
     try {
@@ -85,7 +85,7 @@ export function stopKinderen() {
 }
 
 /**
- * Git in de kopie, met een vaste identiteit en zonder hooks (een hook is hier geen bewaking maar ruis).
+ * Git in the copy, with a fixed identity and without hooks (a hook is no safeguard here but noise).
  * @param {string} cwd
  * @param {readonly string[]} args
  */
@@ -102,8 +102,8 @@ export function git(cwd, args) {
 }
 
 /**
- * Een script uit package.json, zonder pnpm: pnpm wil in de kopie (node_modules als link) eerst installeren. Extra
- * argumenten (zoals `--shard=1/2`, ADR 0076) gaan als losse argumenten naar een script van één stap, zoals pnpm dat doet.
+ * A script from package.json, without pnpm: in the copy (node_modules as a link) pnpm wants to install first. Extra
+ * arguments (like `--shard=1/2`, ADR 0076) go as separate arguments to a one-step script, as pnpm does.
  * @param {string} root
  * @param {string} naam
  * @param {readonly string[]} [args]
@@ -129,14 +129,14 @@ export async function script(root, naam, args = []) {
 /**
  * @param {string} bron
  * @param {string} prefix
- * @returns {string} de map van de kopie, direct onder os.tmpdir()
+ * @returns {string} the directory of the copy, directly under os.tmpdir()
  */
 export function kopie(bron, prefix) {
   const doel = mkdtempSync(path.join(tmpdir(), prefix));
   try {
     vul(bron, doel);
   } catch (error) {
-    // Een mislukte kopie laat geen map achter (de aanroeper kent het pad dan nog niet).
+    // A failed copy leaves no directory behind (the caller does not know the path yet).
     ruimOp(doel, prefix);
     throw error;
   }
@@ -144,9 +144,9 @@ export function kopie(bron, prefix) {
 }
 
 /**
- * Basis krijgt de HEAD van de bron als ouder, zodat een test die de templatestand in de geschiedenis zoekt
- * (`test/scripts/app-init-template.test.ts` in een app) die ook in de kopie vindt (leerpunt #363). De objecten komen via
- * alternates uit de bron, alleen-lezend; een ondiepe bron geeft zijn shallow-grens mee.
+ * Basis gets the HEAD of the source as parent, so that a test that looks for the template state in the history
+ * (`test/scripts/app-init-template.test.ts` in an app) also finds it in the copy (lesson #363). The objects come via
+ * alternates from the source, read-only; a shallow source passes on its shallow boundary.
  * @param {string} bron
  * @param {string} doel
  */
@@ -172,20 +172,20 @@ function vul(bron, doel) {
     env: schoneEnv(),
   })
     .split('\0')
-    // node_modules komt als link; in een worktree is het zelf een link en meldt git hem als ongetrackt bestand.
+    // node_modules comes as a link; in a worktree it is itself a link and git reports it as an untracked file.
     .filter((pad) => pad !== '' && pad !== 'node_modules');
   for (const pad of bestanden) {
-    // Een verwijderd maar nog niet gecommit bestand staat wel in de index, niet op schijf: overslaan.
+    // A deleted but not yet committed file is in the index, not on disk: skip it.
     if (!existsSync(path.join(bron, pad))) continue;
     mkdirSync(path.dirname(path.join(doel, pad)), { recursive: true });
     cpSync(path.join(bron, pad), path.join(doel, pad), { force: true, errorOnExist: false });
   }
   symlinkSync(path.join(bron, 'node_modules'), path.join(doel, 'node_modules'), 'dir');
-  // check:migrations vergelijkt met origin/main: de kopie zonder de gegenereerde bestanden is die basis.
+  // check:migrations compares with origin/main: the copy without the generated files is that base.
   git(doel, ['init', '-q', '-b', 'main']);
   koppelGeschiedenis(bron, doel);
   git(doel, ['add', '-A']);
-  // Leeg als de bron schoon is: basis is dan inhoudelijk gelijk aan de HEAD van de bron.
+  // Empty when the source is clean: basis then equals the HEAD of the source in content.
   git(doel, ['commit', '-q', '--allow-empty', '-m', 'basis']);
   git(doel, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
 }
@@ -200,11 +200,11 @@ function echt(pad) {
 }
 
 /**
- * Verwijdert alleen een map direct onder os.tmpdir() met het eigen prefix; anders weigeren. rmSync volgt de
- * node_modules-link niet, dus de bron blijft heel.
+ * Removes only a directory directly under os.tmpdir() with the own prefix; otherwise refuses. rmSync does not follow the
+ * node_modules link, so the source stays intact.
  * @param {string} pad
  * @param {string} prefix
- * @returns {boolean} true = verwijderd
+ * @returns {boolean} true = removed
  */
 export function ruimOp(pad, prefix) {
   const absoluut = path.resolve(pad);
@@ -215,15 +215,15 @@ export function ruimOp(pad, prefix) {
     );
     return false;
   }
-  // Een net gestopt kind kan nog een bestand schrijven; een paar nieuwe pogingen vangen ENOTEMPTY af.
+  // A child that just stopped can still write a file; a few retries catch ENOTEMPTY.
   rmSync(absoluut, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   return true;
 }
 
 /**
- * Ruimt de kopie op bij SIGINT/SIGTERM (exit 130/143) en stopt eerst de lopende kinderen. Installeer hem vóór `kopie()`
- * en meld de map met `zet()` zodra `kopie()` terugkeert: een signaal tijdens het synchrone kopiëren wordt pas daarna
- * afgehandeld, dus dan is de map bekend. `ontkoppel()` haalt de handlers weer weg.
+ * Cleans up the copy on SIGINT/SIGTERM (exit 130/143) and first stops the running children. Install it before `kopie()`
+ * and report the directory with `zet()` as soon as `kopie()` returns: a signal during the synchronous copy is only
+ * handled after that, so the directory is known by then. `ontkoppel()` removes the handlers again.
  * @param {string} prefix
  * @param {boolean} bewaar
  * @returns {{ zet: (doel: string) => void, ontkoppel: () => void }}

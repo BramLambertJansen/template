@@ -4,8 +4,8 @@ import { ForbiddenError } from '#core/web/lib/guard.ts';
 import { createQueryClient } from '#core/web/lib/query.ts';
 import { actorFromMe, guard } from './session.ts';
 
-// De guard van de app leest de actor uit GET /api/me (via de API-client en de query-cache) en beslist met de permissies
-// van de app. fetch is hier nagebootst; de echte route staat in test/api/me.int.test.ts.
+// The app's guard reads the actor from GET /api/me (via the API client and the query cache) and decides with the app's
+// permissions. fetch is mocked here; the real route is in test/api/me.int.test.ts.
 afterEach(() => {
   vi.unstubAllGlobals();
 });

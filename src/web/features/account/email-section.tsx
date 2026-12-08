@@ -6,8 +6,8 @@ import { useChangeEmail } from './queries.ts';
 
 const empty = { email: '' };
 
-// Spec eigen-account, AC-8 t/m AC-10: stap 1 vraagt de wijziging aan (mail naar het huidige adres); het adres verandert pas
-// nadat beide links bevestigd zijn. Voor een vrij en een bezet adres is het antwoord hetzelfde (geen enumeratie).
+// Spec eigen-account, AC-8 through AC-10: step 1 requests the change (mail to the current address); the address only
+// changes after both links are confirmed. For a free and a taken address the answer is the same (no enumeration).
 export function EmailSection({ email }: { readonly email: string }) {
   const change = useChangeEmail();
   const [requested, setRequested] = useState(false);

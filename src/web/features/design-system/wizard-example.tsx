@@ -117,8 +117,8 @@ function useRegistrationForms() {
   };
 }
 
-// `send` staat voor het serververzoek van een echte app; de catalogus slaagt meteen, een test geeft een uitgestelde belofte
-// mee om "Bezig…" en de guard tijdens verzenden te zien (AC-15).
+// `send` stands for the server request of a real app; the catalogue succeeds at once, a test passes a deferred promise
+// to see "Bezig…" and the guard while sending (AC-15).
 export function WizardExample({ send = () => Promise.resolve() }: { readonly send?: () => Promise<unknown> }) {
   const registration = useRegistrationForms();
   const [sent, setSent] = useState(false);

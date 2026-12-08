@@ -1,4 +1,4 @@
-// Leest werkelijk CI-bewijs op de huidige PR-commit; maakt nooit zelf een check-status (ADR 0046).
+// Reads real CI evidence on the current PR commit; never makes a check status itself (ADR 0046).
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { checkedCommit, expectedCheckAppId, requiredProofChecks } from '../../rails/hooks/lib/built-evidence.mjs';
 import { pullRequest, checkRuns, jobLog } from './github-evidence.mjs';
@@ -58,10 +58,10 @@ function vlaggenNederlands(flags) {
 }
 
 /**
- * Het nummer eerst, daarna `--watch` en `--zonder-werkmap` elk hooguit één keer, in elke volgorde. `--zonder-werkmap`
- * alleen in een cloudsessie (spec cloud-werkmap-herstel AC-6).
+ * The number first, then `--watch` and `--zonder-werkmap` each at most once, in any order. `--zonder-werkmap`
+ * only in a cloud session (spec cloud-werkmap-herstel AC-6).
  * @param {string[]} args
- * @param {boolean} cloud cloudsessie
+ * @param {boolean} cloud cloud session
  * @returns {{ number: number, watch: boolean, zonderWerkmap: boolean }}
  */
 export function argumentsFor(args, cloud) {
@@ -81,8 +81,8 @@ export function argumentsFor(args, cloud) {
 }
 
 /**
- * Klopt de PR met de gecontroleerde commit: open, `pr.branch === branch` en `pr.headSha === head`, met `head` zoals bij
- * de start vastgelegd (spec cloud-werkmap-herstel AC-7).
+ * Whether the PR matches the checked commit: open, `pr.branch === branch` and `pr.headSha === head`, with `head` as
+ * recorded at the start (spec cloud-werkmap-herstel AC-7).
  * @param {{ state: string, branch: string, headSha: string }} pr
  * @param {{ branch: string, head: string }} verwacht
  * @returns {boolean}
@@ -98,8 +98,8 @@ function valtOnderNegeer(pad, negeer) {
 }
 
 /**
- * De paden uit `git status --porcelain` die pr:verify blokkeren: alles behalve ongetrackte bestanden onder `negeer`
- * (ADR 0045 punt 23). Een getrackte wijziging, hernoeming of pad met `..` blokkeert altijd.
+ * The paths from `git status --porcelain` that block pr:verify: everything except untracked files under `negeer`
+ * (ADR 0045 point 23). A tracked change, rename or path with `..` always blocks.
  * @param {string} statusPorcelain @param {readonly string[]} negeer
  * @returns {string[]}
  */
@@ -112,7 +112,7 @@ export function onbekendeWerkmapBestanden(statusPorcelain, negeer) {
 }
 
 /**
- * `werkmapNegeer` uit .claude/gates.json op de vertrouwde basis (nooit uit de werkmap); ongeldige vorm geeft [].
+ * `werkmapNegeer` from .claude/gates.json on the trusted base (never from the worktree); an invalid shape gives [].
  * @param {string} root @param {string} base
  * @returns {string[]}
  */
@@ -128,8 +128,8 @@ export function werkmapNegeer(root, base) {
 }
 
 /**
- * Een ongetrackte statusregel voor een plaatshouder van de sandbox (ADR 0084 punt 2, ADR 0091 punt 2): een pad op `SANDBOX_LEEG`
- * dat een leeg gewoon bestand zonder uitvoerbit of een tekenapparaat 1,3 is. Een fout is geen plaatshouder (dicht).
+ * An untracked status line for a sandbox placeholder (ADR 0084 point 2, ADR 0091 point 2): a path on `SANDBOX_LEEG`
+ * that is an empty regular file without an execute bit or a character device 1,3. An error is no placeholder (closed).
  * @param {string} root @param {string} regel
  */
 function isPlaatshouderRegel(root, regel) {
@@ -169,7 +169,7 @@ function verifyHead(context) {
 }
 
 /**
- * De melding bij rode CI, met het commando dat de fouten per rode job toont (spec ci-bewijs/AC-7).
+ * The notice on red CI, with the command that shows the errors per red job (spec ci-bewijs/AC-7).
  * @param {number} nummer
  */
 export function roodMelding(nummer) {
@@ -236,8 +236,8 @@ export function shadowReport(checks, sha, readLog) {
 }
 
 /**
- * Leest de checks tot ze slagen of falen; `bewaak` loopt vóór en na elke ronde. Bij rood gooit hij `roodMelding(nummer)`.
- * Bij groen volgen de schaduwtreffers uit de log van de delen van gate:fast (spec schaduwmodus/AC-22).
+ * Reads the checks until they pass or fail; `bewaak` runs before and after every round. On red it throws `roodMelding(nummer)`.
+ * On green the shadow hits from the log of the parts of gate:fast follow (spec schaduwmodus/AC-22).
  * @param {{ repository: string, nummer: number, required: { names: string[], sha: string }, kop: string, watch: boolean, bewaak: () => void }} ronde
  */
 async function volgChecks({ repository, nummer, required, kop, watch, bewaak }) {
@@ -259,8 +259,8 @@ async function volgChecks({ repository, nummer, required, kop, watch, bewaak }) 
 }
 
 /**
- * `--zonder-werkmap` (spec cloud-werkmap-herstel): de head-SHA komt één keer van de PR en staat daarna vast; werkmap en
- * lokale HEAD worden niet getoetst.
+ * `--zonder-werkmap` (spec cloud-werkmap-herstel): the head SHA comes from the PR once and is fixed after that; the
+ * worktree and the local HEAD are not checked.
  * @param {{ authority: import('../../rails/hooks/lib/task-authority.mjs').Authority, number: number, watch: boolean }} doel
  */
 async function verifyZonderWerkmap({ authority, number, watch }) {
