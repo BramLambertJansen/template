@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { applyStoredTheme, currentTheme, defineThemes, setAppTheme, setTheme, themeOptions } from './theme.ts';
 
 // Spec app-thema, part C: the app theme on <html> (data-app-theme), stored under `app-thema`, separate from light/dark
-// (`thema`). A registry from the test, not the app's (core never imports app code, R-LAAG-02).
+// (`thema`). A registry from the test, not the app's (core never imports app code, R-LAYER-02).
 const themes = defineThemes({ a: { label: 'A' }, 'b-twee': { label: 'B' } });
 const html = document.documentElement;
 

@@ -49,7 +49,7 @@ describe('defineRoles: het register', () => {
     expect(ROLE_NAME_MAX_LENGTH).toBe(32);
   });
 
-  // No global registration or singleton (R-LAAG-02): two registries do not affect each other. The migration text and
+  // No global registration or singleton (R-LAYER-02): two registries do not affect each other. The migration text and
   // ROLE_NAME_MAX_LENGTH are kept equal by test/auth/role-name-limit.test.ts (it reads files, so in a Node project).
   test('rollenregister/AC-14: twee registers zijn onafhankelijk van elkaar (geen globale registratie, R-LAAG-02)', () => {
     const first = defineRoles({ planner: { beheer: true } });
