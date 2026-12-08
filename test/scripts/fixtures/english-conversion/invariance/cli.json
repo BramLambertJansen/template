@@ -171,6 +171,16 @@
       "old": ["-- Telt de rijen.", "select count(*) from rijen;"],
       "new": ["-- Counts the rows.", "select count(*) from rijen;"]
     },
+    "jsonUnderComments": {
+      "path": "config/x.json",
+      "old": ["{ \"naam\": \"toets\" }"],
+      "new": ["{ \"name\": \"toets\" }"]
+    },
+    "txtUnderComments": {
+      "path": "docs/notes.txt",
+      "old": ["Draait de toets."],
+      "new": ["Runs the check."]
+    },
     "mdUnderComments": {
       "path": "docs/x.md",
       "old": ["# Regels", "", "Tekst."],

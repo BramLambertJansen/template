@@ -1,0 +1,7 @@
+{
+  "$comment": "english-conversion-comments AC-6: reasons of a change-marker line. `dutch` and `dutchOther` are Dutch (isDutch), `english` and `englishOther` English (isEnglish); `english` translates `dutch`.",
+  "dutch": "de test controleert nu ook het bijwerken van de notitie door de eigenaar",
+  "dutchOther": "de test controleert nu ook het verwijderen van de notitie door de eigenaar",
+  "english": "the test now also checks the update of the note by the owner",
+  "englishOther": "the test now also checks the removal of the note by the owner"
+}

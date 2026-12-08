@@ -307,7 +307,7 @@ Part A — tools
 - **english-conversion-comments/AC-1** — Given a `.sql` file, when a commit with `Invariance: comments` translates only
   its `--` and `/* */` comments, then `check:invariance` reports nothing; when it also changes a token, a `--` inside a
   quoted string, a comment-like text inside a dollar-quoted body, or a `-- migrate:down` line, then it reports an A4
-  difference for that file. Test: `test/scripts/invariance-comments-files.test.ts` (new)
+  difference for that file. Test: `test/scripts/invariance-comments-files.test.ts`
 - **english-conversion-comments/AC-2** — Given one sample of every file type of rule 2 (`.yml`, `.yaml`, `.sh`,
   `.toml`, `.conf`, `Dockerfile`, `.gitignore`, `.gitattributes`, `.dockerignore`, `.prettierignore`, `.editorconfig`,
   `.env.example`, `.git-blame-ignore-revs`), when a
@@ -315,7 +315,7 @@ Part A — tools
   quotes, a here-document or a YAML block scalar outside `run:`, a changed comment-like line in a `run:` body that is
   shell code, a changed shebang, `# shellcheck` or `# yaml-language-server` line is reported; a `.json` or unknown
   file type is still reported with `comments: no check for this file type`. Test:
-  `test/scripts/invariance-comments-files.test.ts` (new)
+  `test/scripts/invariance-comments-files.test.ts`
 - **english-conversion-comments/AC-3** — Given a code file, when a `comments` commit changes or moves a
   `@vitest-environment`, `@jsxImportSource` or `/// <reference` comment or a shebang, then A4 reports
   `directive changed`; translating a `{/* … */}` comment in JSX keeps A4 green, and removing its braces is red. Test:
@@ -324,7 +324,7 @@ Part A — tools
   number, a path, a URL, a code span or a number, when a `comments` commit drops or changes one of them, or changes the
   type or name of a JSDoc tag, then A4 reports `comment references` or `JSDoc tag changed`; the same comment translated
   with all of them kept is green, and an R-id under its Dutch name on the base and its new name on the head is green
-  once its prefix is `both`. Test: `test/scripts/invariance-comments-refs.test.ts` (new)
+  once its prefix is `both`. Test: `test/scripts/invariance-comments-refs.test.ts`
 - **english-conversion-comments/AC-5** — Given a branch that changes only the extractor, when `checkLanguage` runs, then
   it reports no directory; given a changed `.yml` or `.sql` file that gains a Dutch comment, then its directory is
   reported with `+1`, and a file whose Dutch comment is translated lowers its directory. Test:
@@ -343,7 +343,7 @@ Part A — tools
   only their `/* */` and `<!-- -->` comments, then A4 reports nothing; a changed declaration, a changed `/*` inside a
   quoted string or `url(…)`, or a changed `<!--` inside a `<script>` string is reported; and `extractUnits` yields one
   `comment` unit per comment of both types, so a Dutch comment added to a `.css` file raises its directory in
-  `checkLanguage`. Test: `test/scripts/invariance-comments-files.test.ts` (new), `test/scripts/check-language.test.ts`
+  `checkLanguage`. Test: `test/scripts/invariance-comments-files.test.ts`, `test/scripts/check-language.test.ts`
 
 Part B to V — translations
 

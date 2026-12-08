@@ -8,6 +8,7 @@ import { dekkingVanSpec, SPEC_BESTAND, specNamen, TESTBESTAND } from '../../rail
 import { escape } from '../../rails/hooks/lib/bilingual.mjs';
 import { namesOf } from '../../rails/hooks/lib/document-words.mjs';
 import { nederlandseWoorden } from './ac-toets.mjs';
+import { isDutch, isEnglish } from './language-detector.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {{ key: string, message: string }} Violation */
@@ -53,6 +54,64 @@ function markeringen(tekst) {
     }
     return [{ kop: canonicalKop(regel), blok: blok.join('\n') }];
   });
+}
+
+/**
+ * The parts of a marker block that a translation keeps: the text before the marker word, the sorted AC ids in the
+ * parentheses, and the reason after them (the rest of the line and the continuation lines without their comment
+ * marks); null when the line has no closing parenthesis.
+ * @param {string} blok
+ */
+function markerParts(blok) {
+  const [kop = '', ...vervolg] = blok.split('\n');
+  const canonical = canonicalKop(kop);
+  const at = canonical.indexOf(MARKER);
+  const open = canonical.indexOf('(', at);
+  const close = canonical.indexOf(')', open);
+  if (at === -1 || open === -1 || close === -1) return null;
+  const ids = [...canonical.slice(open, close + 1).matchAll(ID)].map(([, voor, ac]) => `${voor ?? ''}/${ac ?? ''}`);
+  const reason = [canonical.slice(close + 1), ...vervolg.map((regel) => regel.replace(VERVOLG, ''))]
+    .join(' ')
+    .replace(/\*\/\s*$/, '')
+    .replace(/^\s*:?/, '')
+    .trim();
+  return { prefix: canonical.slice(0, at), ids: [...new Set(ids)].sort().join(','), reason };
+}
+
+/**
+ * Check rule 5 of spec english-conversion-comments (D13): a head marker is the translation of a base marker when both
+ * have the same text before the marker word and the same set of AC ids, the base reason is Dutch and the head reason
+ * English; the marker word may be either language.
+ * @param {string} basisBlok
+ * @param {string} nuBlok
+ */
+function isTranslation(basisBlok, nuBlok) {
+  const oud = markerParts(basisBlok);
+  const nieuw = markerParts(nuBlok);
+  return (
+    oud !== null &&
+    nieuw !== null &&
+    oud.prefix === nieuw.prefix &&
+    oud.ids !== '' &&
+    oud.ids === nieuw.ids &&
+    isDutch(oud.reason, []) &&
+    isEnglish(nieuw.reason, [])
+  );
+}
+
+/**
+ * The base marker blocks a translated head marker may claim: every base marker whose line the head keeps unchanged is
+ * reserved first (one-to-one), so a kept Dutch marker cannot also cover a new English one.
+ * @param {{ kop: string, blok: string }[]} basisMarkeringen
+ * @param {{ kop: string, blok: string }[]} nuMarkeringen
+ */
+function vertaalbaar(basisMarkeringen, nuMarkeringen) {
+  const vrij = [...basisMarkeringen];
+  for (const { kop } of nuMarkeringen) {
+    const index = vrij.findIndex((markering) => markering.kop === kop);
+    if (index !== -1) vrij.splice(index, 1);
+  }
+  return vrij.map((markering) => markering.blok);
 }
 
 /** Alle GEWIJZIGD-koppen in de testbestanden van een boom, zodat een verhuisd testbestand niets nieuws meldt. @param {Boom} boom */
@@ -102,8 +161,16 @@ export function acTekstViolations({ basis, nu, hernoemd }) {
   /** @type {Map<string, { test: string, voor: string, ac: string }>} */
   const geraakt = new Map();
   for (const test of nu.bestanden.filter((pad) => TESTBESTAND.test(pad))) {
-    for (const { kop, blok } of markeringen(nu.lees(test) ?? '')) {
+    const nuMarkeringen = markeringen(nu.lees(test) ?? '');
+    const basisBlokken = vertaalbaar(markeringen(basis.lees(hernoemd[test] ?? test) ?? ''), nuMarkeringen);
+    for (const { kop, blok } of nuMarkeringen) {
       if (oud.has(kop) || blok.includes(VRIJSTELLING) || blok.includes(EXEMPTION)) continue;
+      // Each base marker covers one translation only (one-to-one).
+      const vertaald = basisBlokken.findIndex((basisBlok) => isTranslation(basisBlok, blok));
+      if (vertaald !== -1) {
+        basisBlokken.splice(vertaald, 1);
+        continue;
+      }
       for (const [, voor = '', ac = ''] of kop.matchAll(ID)) geraakt.set(`${voor}/${ac}`, { test, voor, ac });
     }
   }

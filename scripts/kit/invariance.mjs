@@ -1,7 +1,7 @@
 // `pnpm check:invariance <base>..<head> [--require-trailer] [--one-kind]` (spec english-conversion-tools, deel C;
 // ADR 0116, criteria A2, A4, A5, B1, B2, P2). Checks every commit of a range against its `Invariance:` trailer, so a
 // mechanical conversion commit is proven to change nothing but what its kind allows:
-//   comments → A4; test-names → A4 with test names as comments; rename → A5; docs → B1 and B2; paths → only pure
+//   comments → A4 (code, and `.sql`, `#`, `.css` and `.html` files: spec english-conversion-comments, part A); test-names → A4 with test names as comments; rename → A5; docs → B1 and B2; paths → only pure
 //   renames (100 % similarity) of a `file` entry of .kit/rename-map.json; none → no content check.
 // A2 runs on every commit that touches a test file, whatever the trailer; only a loss is red, growth is a note that
 // never changes the exit code (AC-33, AC-34). A file type without a check under a kind with
@@ -9,6 +9,7 @@
 import { spawnSync } from 'node:child_process';
 import {
   bucketCompare,
+  fileCommentCompare,
   renameCompare,
   structureCompare,
   testInventory,
@@ -103,9 +104,14 @@ function contentCheck(kind, change, { before, after, entries }) {
           ['B2', structureCompare(before, after)],
         ]
       : null;
+  if (kind === 'comments' && !CODE.test(file)) {
+    const differences = fileCommentCompare(before, after, { file, prefixes });
+    return differences === null ? null : [['A4', differences]];
+  }
   if (!CODE.test(file)) return null;
   if (kind === 'rename') return [['A5', renameCompare(before, after, { file, entries })]];
-  return [['A4', tokenCompare(before, after, { file, testNames: kind === 'test-names', prefixes })]];
+  const references = kind === 'comments';
+  return [['A4', tokenCompare(before, after, { file, testNames: kind === 'test-names', prefixes, references })]];
 }
 
 /** @param {Change} change @param {readonly Entry[]} entries */

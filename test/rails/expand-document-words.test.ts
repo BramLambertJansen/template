@@ -798,6 +798,9 @@ function acTextKeys(base: string[], head: string[], [baseLang, headLang]: [Lang,
 }
 
 describe('english-conversion-expand/AC-31: ac-tekst reads CHANGED and AC text holds', () => {
+  // CHANGED (english-conversion-comments/AC-6): the case "an old marker relabelled with a translated remainder" now
+  // expects no violation: a marker whose Dutch reason is translated is the same marker (spec english-conversion-comments,
+  // D13, Check rule 5).
   test.each(AC_TEXT.english)('english-conversion-expand/AC-31: $name', (one) => {
     expect(acTextKeys(one.base, one.head, ['dutch', 'dutch'])).toStrictEqual(one.expected);
   });

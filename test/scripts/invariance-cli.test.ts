@@ -188,9 +188,11 @@ describe('english-conversion-tools/AC-21: the kind selects the check, one commit
 
 describe('english-conversion-tools/AC-22: fail closed on a file type without a check', () => {
   const cases = [
-    { name: 'a .yml file', scenario: 'ymlComment', kind: 'comments' },
-    { name: 'a .sh file', scenario: 'shComment', kind: 'comments' },
-    { name: 'a .sql file', scenario: 'sqlComment', kind: 'comments' },
+    // CHANGED (english-conversion-tools/AC-22, english-conversion-comments/AC-2): .yml, .sh and .sql now have an A4
+    // check under `comments` (spec english-conversion-comments, Check rules 1 and 2); they moved to the test below,
+    // and .json and .txt, which still have no check, take their place here.
+    { name: 'a .json file', scenario: 'jsonUnderComments', kind: 'comments' },
+    { name: 'a .txt file', scenario: 'txtUnderComments', kind: 'comments' },
     { name: 'a .md file', scenario: 'mdUnderComments', kind: 'comments' },
     { name: 'a .ts file under docs', scenario: 'tsUnderDocs', kind: 'docs' },
   ];
@@ -201,6 +203,18 @@ describe('english-conversion-tools/AC-22: fail closed on a file type without a c
     expect(run.output).toContain(
       `${line(run.sha, scenario(item.scenario).path, item.kind)}no check for this file type`,
     );
+  });
+
+  // CHANGED (english-conversion-tools/AC-22, english-conversion-comments/AC-2): the .yml, .sh and .sql cases of the
+  // test above; a comment-only change of these types is now checked by A4 and green.
+  test.each([
+    { name: 'a .yml file', scenario: 'ymlComment' },
+    { name: 'a .sh file', scenario: 'shComment' },
+    { name: 'a .sql file', scenario: 'sqlComment' },
+  ])('english-conversion-comments/AC-2: `comments` on $name with only a translated comment exits 0', (item) => {
+    const run = single(item.scenario, 'Invariance: comments: reason');
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).not.toContain('no check for this file type');
   });
 
   test('english-conversion-tools/AC-22: `none` accepts every extension', () => {

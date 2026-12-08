@@ -276,9 +276,11 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
   R-id exits 1 naming B1; an `Invariance: rename` commit that also changes a number literal exits 1 naming A5; and a
   trailer naming two kinds (`Invariance: comments, rename: …`) exits 2 with `one invariance kind per commit`. Test:
   `test/scripts/invariance-cli.test.ts`
-- **english-conversion-tools/AC-22** — Given an `Invariance: comments` commit that changes a `.yml`, `.sh` or `.sql`
-  file, and an `Invariance: docs` commit that changes a `.ts` file, when the CLI runs, then each exits 1 with
-  `<sha> <file> <kind>: no check for this file type`, never 0. Test: `test/scripts/invariance-cli.test.ts`
+- **english-conversion-tools/AC-22** — Given an `Invariance: comments` commit that changes a file type without a
+  comment check (a `.json` or `.txt` file; `.sql`, `#`, `.css` and `.html` files have one since spec
+  english-conversion-comments, Check rules 1, 2 and 7), and an `Invariance: docs` commit that changes a `.ts` file, when
+  the CLI runs, then each exits 1 with `<sha> <file> <kind>: no check for this file type`, never 0. Test:
+  `test/scripts/invariance-cli.test.ts`
 - **english-conversion-tools/AC-29** — Given a temporary repo with a rename map, when the CLI runs on one commit at a
   time, then an `Invariance: paths` commit with a rename below 100 % similarity, or with a rename that is not a `file`
   entry of the map, exits 1 with `<sha> <file> paths: not a pure mapped rename`; an `Invariance: paths` commit that is a

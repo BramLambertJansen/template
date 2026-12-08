@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import ts from 'typescript';
 import { vergelijkingsbasis } from './basis.mjs';
+import { commentFileType, fileComments } from './invariance-files.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { lexSpans } from './lexer.mjs';
 import { markdownUnits } from './markdown-units.mjs';
@@ -121,7 +122,9 @@ function jsonString(raw) {
 }
 
 /**
- * The text units of one file: by type, plus one `path` unit for the file name.
+ * The text units of one file: by type, plus one `path` unit for the file name. A `.sql`, `#`, `.css` or `.html` file
+ * yields one `comment` unit per comment block of scripts/kit/invariance-files.mjs (spec english-conversion-comments,
+ * Check rules 6 and 7); a `.sql` file also its string literals.
  * @param {string} file
  * @param {string} text
  * @returns {Unit[]}
@@ -134,11 +137,15 @@ export function extractUnits(file, text) {
   else if (file.endsWith('.json')) units = literalUnits(text, /"(?:[^"\\\n]|\\.)*"/g, jsonString);
   else if (file.endsWith('.sql'))
     units = literalUnits(text, /'(?:[^']|'')*'/g, (raw) => raw.slice(1, -1).replace(/''/g, "'"));
+  const comments = CODE.test(file) ? null : fileComments(file, text);
+  /** @type {Unit['kind']} */
+  const kind = 'comment';
+  if (comments !== null) units.push(...comments.map(({ text: body, line }) => ({ kind, text: body, line })));
   return [...units, pathUnit(file)];
 }
 
 /** Whether `file` has content the extractor reads. @param {string} file */
-const readable = (file) => /\.(?:md|json|sql)$/.test(file) || CODE.test(file);
+const readable = (file) => /\.(?:md|json|sql)$/.test(file) || CODE.test(file) || commentFileType(file) !== null;
 
 /** The directory of a file: the first two segments, `.` for a root file. @param {string} file */
 const directoryOf = (file) => (file.includes('/') ? file.split('/').slice(0, -1).slice(0, 2).join('/') : '.');
