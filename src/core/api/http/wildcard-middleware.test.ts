@@ -17,17 +17,17 @@ import { request } from './request.test-helper.ts';
 import { contentSecurityPolicy } from './security-headers.ts';
 import { createWebApp } from './web.ts';
 
-// Regressie voor hono 4.13.12 (GHSA-h7mg-cq63-vhpq): de standaardrouter sloeg wildcard-middleware over bij sommige
-// routesets en bij een pad met een gecodeerd regeleinde. De template hangt middleware aan elk pad (createApp: requestId,
-// X-Request-Id, secureHeaders, CSRF, bodyLimit; createWebApp: isServable, SPA-headers). Hier gaat elke middleware
-// opnieuw langs paden met varianten (%0a, %0d, U+2028, dubbele slash, trailing slash); slaat een toekomstige hono-versie
-// of een andere volgorde van middleware er een over, dan wordt een rij rood.
-// Elke groep bewijst zichzelf met een controle-app zonder precies die middleware: dezelfde assertie moet daar falen.
+// Regression for hono 4.13.12 (GHSA-h7mg-cq63-vhpq): the default router skipped wildcard middleware for some route
+// sets and for a path with an encoded line break. The template hangs middleware on every path (createApp: requestId,
+// X-Request-Id, secureHeaders, CSRF, bodyLimit; createWebApp: isServable, SPA headers). Here every middleware is run
+// again over paths with variants (%0a, %0d, U+2028, double slash, trailing slash); if a future hono version or another
+// order of middleware skips one, a row turns red.
+// Every group proves itself with a control app without exactly that middleware: the same assertion must fail there.
 
 const METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'] as const;
 type WriteMethod = (typeof METHODS)[number];
 
-// Een variant is één regel: voeg een rij toe en elke middleware-groep loopt er ook langs. `path` is wat de client stuurt.
+// A variant is one line: add a row and every middleware group runs over it too. `path` is what the client sends.
 const API_VARIANTS: readonly (readonly [string, string])[] = [
   ['gewoon pad', '/api/notes/n1'],
   ['achtervoegsel %0a', '/api/notes/n1%0a'],
@@ -46,7 +46,7 @@ const API_VARIANTS: readonly (readonly [string, string])[] = [
 
 const CLIENT_REQUEST_ID = 'door-de-client-gekozen';
 const WRITE_HEADERS = { 'content-type': 'application/json' };
-// Wat csrf.ts als cross-site ziet: een vreemde Origin, of geen Origin en geen Sec-Fetch-Site.
+// What csrf.ts sees as cross-site: a foreign Origin, or no Origin and no Sec-Fetch-Site.
 const ATTACKERS: readonly (readonly [string, Record<string, string>])[] = [
   ['vreemde Origin', { ...WRITE_HEADERS, 'sec-fetch-site': 'cross-site', origin: 'http://evil.test' }],
   ['zonder Origin en Sec-Fetch-Site', { ...WRITE_HEADERS }],
@@ -55,7 +55,7 @@ const SAME_ORIGIN = { ...WRITE_HEADERS, 'sec-fetch-site': 'same-origin' };
 
 interface Target {
   readonly app: App;
-  /** Hoe vaak een verzoek de route of de database bereikte (handler of withUser). */
+  /** How often a request reached the route or the database (handler or withUser). */
   readonly reached: () => number;
 }
 
@@ -70,7 +70,7 @@ function noteContract(method: WriteMethod) {
   });
 }
 
-// De echte app: createApp met een bestaande route per schrijvende methode op /api/notes/:id.
+// The real app: createApp with an existing route per writing method on /api/notes/:id.
 function realTarget(): Target {
   const counter = { handled: 0 };
   const routes = METHODS.map((method) =>
@@ -85,7 +85,7 @@ function realTarget(): Target {
 
 type Missing = 'requestId' | 'xRequestId' | 'secureHeaders' | 'csrf' | 'bodyLimit';
 
-// De controle-app: dezelfde middleware in dezelfde volgorde als createApp, maar zonder één ervan.
+// The control app: the same middleware in the same order as createApp, but without one of them.
 function controlTarget(omit: Missing): Target {
   const counter = { handled: 0 };
   const app = new Hono().basePath('/api');
@@ -114,14 +114,14 @@ function controlTarget(omit: Missing): Target {
   return { app: { fetch: async (incoming) => app.fetch(incoming) }, reached: () => counter.handled };
 }
 
-// Eén verzoek: welke app, welke methode, welk pad.
+// One request: which app, which method, which path.
 interface Probe {
   readonly target: Target;
   readonly method: WriteMethod;
   readonly path: string;
 }
 
-// Elk verzoek draagt een eigen X-Request-Id en een body: bodyLimit moet ook bij DELETE kunnen ingrijpen.
+// Every request carries its own X-Request-Id and a body: bodyLimit must be able to step in on DELETE too.
 function send({ target, method, path: urlPath }: Probe, headers: Record<string, string>, body = '{}') {
   return request(target.app, urlPath, {
     method,
@@ -132,9 +132,9 @@ function send({ target, method, path: urlPath }: Probe, headers: Record<string, 
 
 const CROSS_SITE = { ...WRITE_HEADERS, 'sec-fetch-site': 'cross-site', origin: 'http://evil.test' };
 
-// ---- assertiegroepen: elk loopt zowel tegen de echte app als tegen een controle-app zonder die middleware ----
+// ---- assertion groups: each runs both against the real app and against a control app without that middleware ----
 
-// CSRF: een cross-site schrijfverzoek wordt geweigerd en bereikt de route niet, ook niet met een variant in het pad.
+// CSRF: a cross-site write request is refused and does not reach the route, not even with a variant in the path.
 async function expectCsrfRefused(probe: Probe, attacker: Record<string, string>) {
   const before = probe.target.reached();
   const response = await send(probe, attacker);
@@ -143,7 +143,7 @@ async function expectCsrfRefused(probe: Probe, attacker: Record<string, string>)
   expect(parseErrorBody(await response.json()).code).toBe('CSRF_REJECTED');
 }
 
-// secureHeaders: elk antwoord, ook de weigering, draagt de headers die secureHeaders() zet.
+// secureHeaders: every response, the refusal too, carries the headers that secureHeaders() sets.
 async function expectSecureHeaders(probe: Probe) {
   const response = await send(probe, CROSS_SITE);
   expect(response.headers.get('x-content-type-options')).toBe('nosniff');
@@ -151,7 +151,7 @@ async function expectSecureHeaders(probe: Probe) {
   expect(response.headers.get('strict-transport-security')).toMatch(/^max-age=\d+/);
 }
 
-// requestId en X-Request-Id: de server kiest de ID zelf (nooit die van de client) en header en body komen overeen.
+// requestId and X-Request-Id: the server picks the ID itself (never the one of the client) and header and body match.
 async function expectRequestId(probe: Probe) {
   const response = await send(probe, CROSS_SITE);
   const header = response.headers.get('x-request-id');
@@ -160,7 +160,7 @@ async function expectRequestId(probe: Probe) {
   expect(parseErrorBody(await response.json()).requestId).toBe(header);
 }
 
-// bodyLimit: een te grote body met geldige CSRF-headers wordt geweigerd en bereikt de route niet.
+// bodyLimit: a body that is too large with valid CSRF headers is refused and does not reach the route.
 async function expectPayloadTooLarge(probe: Probe) {
   const before = probe.target.reached();
   const response = await send(probe, SAME_ORIGIN, 'x'.repeat(MAX_BODY_BYTES + 1));
@@ -233,8 +233,9 @@ describe('API-app: bodyLimit op elk pad', () => {
   });
 });
 
-// Een %0a in het basispad (/api\n/…) valt buiten basePath('/api'): de middleware van de API geldt daar niet, maar de
-// route mag er ook niet bereikbaar zijn. In de productieserver gaat zo'n pad naar de SPA (zie SERVABLE hieronder).
+// A %0a in the base path (/api\n/…) falls outside basePath('/api'): the middleware of the API does not apply there, but
+// the route may not be reachable there either. In the production server such a path goes to the SPA (see SERVABLE
+// below).
 describe('API-app: variant in het basispad zelf', () => {
   test.each(METHODS)('%s /api%0a/notes/n1 bereikt de route niet en geeft 404', async (method) => {
     const probe = { target: realTarget(), method, path: '/api%0a/notes/n1' };
@@ -266,7 +267,7 @@ afterAll(() => {
 const api: App = { fetch: () => Promise.resolve(Response.json({ api: true })) };
 const web = createWebApp(api, dir);
 
-// Controle-web-app: dezelfde statische routes, maar zonder `isServable` (of zonder de headers).
+// Control web app: the same static routes, but without `isServable` (or without the headers).
 function controlWeb(omit: 'isServable' | 'headers'): App {
   const app = new Hono();
   app.use('*', async (c, next) => {
@@ -278,7 +279,7 @@ function controlWeb(omit: 'isServable' | 'headers'): App {
   return { fetch: async (incoming) => app.fetch(incoming) };
 }
 
-// Paden die wel geserveerd mogen worden (of netjes 404 geven) en dan de headers van de SPA moeten dragen.
+// Paths that may be served (or give a clean 404) and then must carry the headers of the SPA.
 const SERVABLE: readonly (readonly [string, string])[] = [
   ['/ met %0a', '/%0a'],
   ['schermroute met %0a', '/admin%0a'],
@@ -295,7 +296,7 @@ const SERVABLE: readonly (readonly [string, string])[] = [
   ['%0a in het basispad van de API', '/api%0a/notes/n1'],
 ];
 
-// Paden die `isServable` moet weigeren, met of zonder variant: verborgen bestanden en een symlink naar buiten de build.
+// Paths that `isServable` must refuse, with or without a variant: hidden files and a symlink to outside the build.
 const FORBIDDEN: readonly (readonly [string, string, string])[] = [
   ['verborgen bestand', '/.env', 'GEHEIM'],
   ['verborgen bestand met %0a', '/.env%0a', 'GEHEIM'],

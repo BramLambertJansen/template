@@ -7,7 +7,7 @@ import { request } from './request.test-helper.ts';
 import { contentSecurityPolicy } from './security-headers.ts';
 import { createWebApp } from './web.ts';
 
-// Productieserver voor één origin (ADR 0049): /api naar de API, de rest uit de build met de headers van de SPA.
+// Production server for one origin (ADR 0049): /api to the API, the rest from the build with the headers of the SPA.
 
 const dir = mkdtempSync(path.join(tmpdir(), 'web-'));
 mkdirSync(path.join(dir, 'assets'));
@@ -26,7 +26,8 @@ afterAll(() => {
   rmSync(outside, { recursive: true, force: true });
 });
 
-// De echte API zet zelf secureHeaders(); de nep-API zet een eigen CSP, zodat te zien is dat createWebApp hem niet overschrijft.
+// The real API sets secureHeaders() itself; the fake API sets its own CSP, so it shows that createWebApp does not
+// overwrite it.
 const API_CSP = "default-src 'none'";
 const api: App = {
   fetch: (incoming) =>

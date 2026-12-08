@@ -1,7 +1,7 @@
-// Eén bron voor de headers van de SPA (framework §6, Verharding): de Vite-dev-server en `vite preview` (vite.config.ts) en de
-// productieserver (web.ts) zetten exact deze waarden. Voor /api zet secureHeaders() in createApp zijn eigen set.
-// connectOrigin: de uploadOrigin van de opslagadapter (spec bestandsopslag, AC-5); alleen web.ts geeft hem mee, vite.config.ts
-// nooit (de lokale adapter staat op APP_ORIGIN, dus 'self').
+// One source for the headers of the SPA (framework §6, Verharding): the Vite dev server and `vite preview`
+// (vite.config.ts) and the production server (web.ts) set exactly these values. For /api, secureHeaders() in createApp
+// sets its own set. connectOrigin: the uploadOrigin of the storage adapter (spec bestandsopslag, AC-5); only web.ts
+// passes it, vite.config.ts never (the local adapter is on APP_ORIGIN, so 'self').
 
 export function contentSecurityPolicy(nonce?: string, connectOrigin?: string | null): string {
   const extra = nonce === undefined ? '' : ` 'nonce-${nonce}'`;
@@ -19,7 +19,7 @@ export function contentSecurityPolicy(nonce?: string, connectOrigin?: string | n
   ].join('; ');
 }
 
-// Alleen de dev-server geeft een nonce mee (Vite en de React-preamble zetten inline tags); de build gebruikt er geen.
+// Only the dev server passes a nonce (Vite and the React preamble set inline tags); the build uses none.
 export function securityHeaders(nonce?: string, connectOrigin?: string | null): Record<string, string> {
   return {
     'Content-Security-Policy': contentSecurityPolicy(nonce, connectOrigin),

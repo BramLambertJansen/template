@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { coreErrorCodes } from '../shared/errors.ts';
 import { AppError, statusFor, translateDatabaseError } from './errors.ts';
 
-// Databasefouten op één plek (framework §6). Drizzle verpakt de pg-fout als `cause` (DrizzleQueryError).
+// Database errors in one place (framework §6). Drizzle wraps the pg error as `cause` (DrizzleQueryError).
 const pg = (code: string, message = 'details') => Object.assign(new Error(message), { code });
 const wrapped = (cause: Error) => Object.assign(new Error('Failed query: …'), { cause });
 
@@ -40,12 +40,12 @@ describe('translateDatabaseError', () => {
     ]).toStrictEqual([401, 403, 400, 409]);
   });
 
-  // ADR 0047 (OV-1): de generator maakt handlers die NOT_IMPLEMENTED gooien tot de developer ze bouwt.
+  // ADR 0047 (OV-1): the generator makes handlers that throw NOT_IMPLEMENTED until the developer builds them.
   test('NOT_IMPLEMENTED is een basiscode met status 501', () => {
     expect(statusFor('NOT_IMPLEMENTED')).toBe(501);
   });
 
-  // Spec uitgaande-client AC-16: partnerfouten krijgen eigen statussen; een app-code blijft 409.
+  // Spec uitgaande-client AC-16: partner errors get their own statuses; an app code stays 409.
   test('uitgaande-client/AC-16: UPSTREAM_INVALID 502, UPSTREAM_UNAVAILABLE 503, UPSTREAM_TIMEOUT 504; LAST_ADMIN blijft 409', () => {
     expect([
       statusFor('UPSTREAM_INVALID'),

@@ -1,6 +1,6 @@
-// Foutlogging zonder persoonsgegevens (framework §6): een onverwachte fout kan SQL, parameters of e-mailadressen
-// dragen (bijv. een Postgres-fout met `detail`). We loggen daarom nooit het foutobject, maar alleen een vaste
-// allowlist: requestId, route, errorClass, code en label. De functie gooit nooit: logging mag het request niet breken.
+// Error logging without personal data (framework §6): an unexpected error can carry SQL, parameters or email addresses
+// (e.g. a Postgres error with `detail`). So we never log the error object, only a fixed allowlist: requestId, route,
+// errorClass, code and label. The function never throws: logging may not break the request.
 
 interface ErrorLogContext {
   readonly label?: string;
@@ -9,7 +9,7 @@ interface ErrorLogContext {
 }
 type LogWriter = (message: string, entry: Readonly<Record<string, string>>) => void;
 
-// SQLSTATE (5 tekens) of een registercode van AppError; vrije tekst of driver-codes (ECONNRESET) vallen af.
+// SQLSTATE (5 characters) or a registry code of AppError; free text or driver codes (ECONNRESET) are dropped.
 const SQLSTATE = /^[0-9A-Z]{5}$/;
 const APP_CODE = /^[A-Z][A-Z0-9_]*$/;
 
@@ -46,13 +46,13 @@ function buildEntry(context: ErrorLogContext, error: unknown): Record<string, st
   return entry;
 }
 
-// Een callback met retourtype void kan in JavaScript toch een promise teruggeven. Wacht er niet op.
+// A callback with return type void can still return a promise in JavaScript. Do not wait for it.
 export function writeBestEffort<Args extends unknown[]>(write: (...args: Args) => unknown, ...args: Args): void {
   try {
     const result = write(...args);
     if (result !== undefined) void Promise.resolve(result).catch(() => undefined);
   } catch {
-    // Een log mag het werk dat hij beschrijft niet laten falen.
+    // A log may not make the work it describes fail.
   }
 }
 
@@ -60,6 +60,6 @@ export function logUnexpectedError(context: ErrorLogContext, error: unknown, wri
   try {
     writeBestEffort(write, 'unexpected error', buildEntry(context, error));
   } catch {
-    // Logging mag nooit een nieuwe fout veroorzaken.
+    // Logging may never cause a new error.
   }
 }

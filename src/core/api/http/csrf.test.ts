@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { createApp } from './create-app.ts';
 import { parseErrorBody } from './error-body.test-helper.ts';
 
-// Testmatrix uit ADR 0041, rij voor rij, door de echte app heen. Er is geen POST-route: een toegestaan request
-// komt voorbij de CSRF-controle en krijgt 404, een geweigerd request krijgt 403 met CSRF_REJECTED.
+// Test matrix from ADR 0041, row by row, through the real app. There is no POST route: an allowed request
+// gets past the CSRF check and gets 404, a refused request gets 403 with CSRF_REJECTED.
 const APP_ORIGIN = 'http://localhost:5173';
 const app = createApp({ appOrigin: APP_ORIGIN });
 
@@ -57,7 +57,7 @@ const rows: Row[] = [
   { nr: 18, site: 'same-origin', origin: undefined, type: json, method: 'PUT', allowed: true },
   { nr: 18, site: 'same-origin', origin: undefined, type: json, method: 'PATCH', allowed: true },
   { nr: 18, site: 'same-origin', origin: undefined, type: json, method: 'DELETE', allowed: true },
-  // Extra: dubbele Sec-Fetch-Site en een Origin met slash achteraan.
+  // Extra: duplicate Sec-Fetch-Site and an Origin with a trailing slash.
   { nr: 0, site: ['same-origin', 'same-origin'], origin: undefined, type: json, allowed: false },
   { nr: 0, site: undefined, origin: `${APP_ORIGIN}/`, type: json, allowed: false },
 ];

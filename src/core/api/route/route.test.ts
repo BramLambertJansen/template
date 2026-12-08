@@ -8,7 +8,7 @@ import { request } from '../http/request.test-helper.ts';
 import { appWith, defineContract, defineRoute, notesContract } from './fixture.test-helper.ts';
 import type { RouteDef } from './kit.ts';
 
-// De pipeline van een route (framework §6, ADR 0040): sessie → input → withUser (rol, can, handler, output).
+// The pipeline of a route (framework §6, ADR 0040): session → input → withUser (role, can, handler, output).
 const notes = defineRoute(notesContract, ({ input, actor }) => ({ id: input.id, by: actor.name }));
 const user = { role: 'user', sessionStrength: 'password' } as const;
 
@@ -85,7 +85,7 @@ describe('defineRoute en createApp', () => {
   test('een output die niet bij het contract past, lekt niet: 500 INTERNAL_ERROR', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const leaky = defineRoute(notesContract, () => {
-      // Een handler die per ongeluk een extra veld meegeeft (bijv. een hash uit de database).
+      // A handler that passes an extra field by accident (e.g. a hash from the database).
       const row = { id: 'n1', by: 'x', wachtwoordhash: 'geheim' };
       return row;
     });
@@ -121,7 +121,7 @@ describe('defineRoute en createApp', () => {
     error.mockRestore();
   });
 
-  // ADR 0047 (OV-1): een gegenereerde handler gooit NOT_IMPLEMENTED; pas na sessie, input, rol en permissie.
+  // ADR 0047 (OV-1): a generated handler throws NOT_IMPLEMENTED; only after session, input, role and permission.
   test('een handler met NOT_IMPLEMENTED geeft 501 aan wie het recht heeft, 403 aan wie het niet heeft', async () => {
     const todo = defineRoute(notesContract, () => {
       throw new AppError('NOT_IMPLEMENTED');

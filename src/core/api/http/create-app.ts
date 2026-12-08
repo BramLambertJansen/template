@@ -35,14 +35,15 @@ import type { FileService } from '../storage/service.ts';
 import type { Integrations } from '../integrations/index.ts';
 import { assertPrivacyConfig, createPrivacy, type PrivacyConfig } from '../privacy/index.ts';
 
-// Dev-login (spec accountbeheer, framework §3: limitatieve uitzondering, ADR 0043): logt echt in als het seed-account van de
-// rol en geeft de set-cookie-regels terug. Alleen meegeven bij APP_ENV=local; zonder bestaat /api/dev/login-as niet (404).
-// De rol is een naam uit het register van de app (config.roles); createApp weigert elke andere met VALIDATION.
+// Dev login (spec accountbeheer, framework §3: exception (closed list), ADR 0043): really logs in as the seed account
+// of the role and returns the set-cookie lines. Pass only with APP_ENV=local; without it /api/dev/login-as does not
+// exist (404). The role is a name from the registry of the app (config.roles); createApp refuses any other with
+// VALIDATION.
 export type DevLogin = (role: string, headers: Headers) => Promise<readonly string[]>;
 
-// Bestandsopslag (spec bestandsopslag, deel A): de service uit createFileService, de grenzen van de app (FILE_LIMITS) en,
-// alleen bij APP_ENV=local of test, de dev-route van de lokale adapter. createApp weigert ongeldige grenzen bij opstart
-// (AC-6); zonder devRoute bestaat /api/dev/files/:token niet (AC-2).
+// File storage (spec bestandsopslag, deel A): the service from createFileService, the limits of the app (FILE_LIMITS)
+// and, only with APP_ENV=local or test, the dev route of the local adapter. createApp refuses invalid limits at startup
+// (AC-6); without devRoute /api/dev/files/:token does not exist (AC-2).
 export interface FilesConfig {
   readonly service: FileService;
   readonly limits: FileLimits;
@@ -50,41 +51,43 @@ export interface FilesConfig {
 }
 
 interface BaseConfig<Services> {
-  // Exact de origin van de SPA (ADR 0041); zonder waarde weigert de CSRF-controle elke Origin-header.
+  // Exactly the origin of the SPA (ADR 0041); without a value the CSRF check refuses every Origin header.
   readonly appOrigin?: string;
-  // Better Auth op /api/auth/* (framework §3: de enige routes buiten defineRoute) en de sessie per request.
+  // Better Auth on /api/auth/* (framework §3: the only routes outside defineRoute) and the session per request.
   readonly auth?: AuthGateway;
   readonly withUser?: WithUser;
-  // Alleen routes uit defineRoute of definePartnerRoute (ADR 0040); iets anders weigert createApp bij opstart.
+  // Only routes from defineRoute or definePartnerRoute (ADR 0040); createApp refuses anything else at startup.
   readonly routes?: readonly RouteDef<Contract, Services>[];
   readonly devLogin?: DevLogin;
-  // Het rollenregister van de app (spec rollenregister, R-LAYER-02): bepaalt welke rollen /api/dev/login-as aanneemt. De
-  // permissiecontrole van een route leest het register uit haar permissietabel (createRouteKit).
+  // The role registry of the app (spec rollenregister, R-LAYER-02): decides which roles /api/dev/login-as accepts. The
+  // permission check of a route reads the registry from its permission table (createRouteKit).
   readonly roles?: Roles;
-  // Foutcodes die naar buiten mogen; een onbekende code wordt INTERNAL_ERROR.
+  // Error codes that may go to the outside; an unknown code becomes INTERNAL_ERROR.
   readonly errors?: ErrorRegistry<string>;
-  // Eén regel per request (src/core/api/obs); composeServer (server/compose.ts) geeft writeJsonLine mee, zonder waarde logt de app niets.
+  // One line per request (src/core/api/obs); composeServer (server/compose.ts) passes writeJsonLine, without a value
+  // the app logs nothing.
   readonly log?: RequestLog;
-  // GET /api/ready (framework §3): zonder waarde bestaat de route niet; composeServer geeft createReadiness(pingDatabase) mee.
+  // GET /api/ready (framework §3): without a value the route does not exist; composeServer passes
+  // createReadiness(pingDatabase).
   readonly ready?: Readiness;
-  // Maximum per categorie per venster (spec rate-limit): standaard de harde grens uit core; de app geeft die uit
-  // src/shared/limits.ts mee, een integratietest een lagere. Boven de harde grens weigert createApp bij opstart.
+  // Maximum per category per window (spec rate-limit): by default the hard limit from core; the app passes the one from
+  // src/shared/limits.ts, an integration test a lower one. Above the hard limit createApp refuses at startup.
   readonly rateLimits?: RateLimits;
-  // Het koppelingsregister van de app (spec koppelingsregister); buildApp geeft het mee. Een route met partnerstap
-  // (definePartnerRoute, spec partnerstap) vraagt het: zonder, of met een onbekende koppeling, weigert createApp bij
-  // opstart. Straks ook voor het beheer (M7).
+  // The integration registry of the app (spec koppelingsregister); buildApp passes it. A route with a partner step
+  // (definePartnerRoute, spec partnerstap) needs it: without it, or with an unknown integration, createApp refuses at
+  // startup. Later also for the admin pages (M7).
   readonly integrations?: Integrations;
-  // De build-SHA van de image (spec release-versie): GET /api/health toont hem naast de templateversie; zonder waarde
-  // ontbreekt de sleutel in het antwoord. composeServer geeft hem mee als BUILD_SHA gezet is.
+  // The build SHA of the image (spec release-versie): GET /api/health shows it next to the template version; without a
+  // value the key is missing from the response. composeServer passes it when BUILD_SHA is set.
   readonly build?: string;
   readonly files?: FilesConfig;
-  // Exporters en verwijderaars van de app (spec privacy); handlers krijgen ze alleen via ctx.privacy. Ongeldige namen
-  // weigert createApp bij opstart (AC-7).
+  // Exporters and erasers of the app (spec privacy); handlers get them only through ctx.privacy. createApp refuses
+  // invalid names at startup (AC-7).
   readonly privacy?: PrivacyConfig;
 }
 
-// Wat handlers via ctx.services krijgen (bijv. uitnodigen via Better Auth): verplicht zodra de app een Services-type kiest
-// (createRouteKit<Permission, Services>), weg te laten zonder.
+// What handlers get through ctx.services (e.g. inviting through Better Auth): mandatory as soon as the app picks a
+// Services type (createRouteKit<Permission, Services>), to be left out without one.
 export type AppConfig<Services = undefined> = BaseConfig<Services> &
   (undefined extends Services ? { readonly services?: Services } : { readonly services: Services });
 
@@ -92,8 +95,8 @@ export interface App {
   readonly fetch: (request: Request) => Promise<Response>;
 }
 
-// De ruwe input wordt gelezen vóór de telling (geen verbinding vast tijdens het lezen); parsen en valideren gebeurt pas
-// binnen withUser, na de telling, zodat ook een ongeldig verzoek meetelt (spec rate-limit).
+// The raw input is read before the count (no connection held while reading); parsing and validating happen only
+// inside withUser, after the count, so an invalid request counts too (spec rate-limit).
 type RawInput =
   { readonly kind: 'query'; readonly value: Record<string, string> } | { readonly kind: 'body'; readonly text: string };
 
@@ -114,7 +117,8 @@ function parseInput(raw: RawInput, params: Record<string, string>): unknown {
   return { ...body, ...params };
 }
 
-// Stap 1 van elke route: de sessie (UNAUTHENTICATED zonder), met de set-cookie-regels en de userId in de request-log.
+// Step 1 of every route: the session (UNAUTHENTICATED without one), with the set-cookie lines and the userId in the
+// request log.
 async function readSession(c: Context, auth: AuthGateway): Promise<SessionInfo> {
   const { session, setCookie } = await auth.getSession(c.req.raw.headers);
   for (const cookie of setCookie) c.header('set-cookie', cookie, { append: true });
@@ -146,11 +150,11 @@ function routeHandler<Services>(
     const raw = await readRawInput(c, contract.method);
     const services = servicesOf(config);
     const rawInput = () => parseInput(raw, c.req.param());
-    // Spec partnerstap: twee transacties met de aanroep ertussen (partner-route.ts).
+    // Spec partnerstap: two transactions with the call in between (partner-route.ts).
     if (route.partner !== undefined) {
       return c.json(await runPartnerRoute(c, route, { auth, withUser, session, rawInput, services, rateLimit }));
     }
-    // Spec bestandsopslag: prepare tussen twee withUser-aanroepen (prepare-route.ts).
+    // Spec bestandsopslag: prepare between two withUser calls (prepare-route.ts).
     if (route.prepare !== undefined) {
       return c.json(await runPreparedRoute(c, route, { withUser, session, rawInput, services, rateLimit }));
     }
@@ -161,12 +165,12 @@ function routeHandler<Services>(
     });
     const output = await effects.run(() =>
       timeDatabase(c.get('requestFacts'), () =>
-        // De markering om de withUser-callback van elke route (spec uitgaande-client): de uitgaande client weigert in de
-        // handler, ook als de app guardWithUser vergeet.
+        // The marker around the withUser callback of every route (spec uitgaande-client): the outbound client refuses
+        // in the handler, even when the app forgets guardWithUser.
         guardWithUser(withUser)(
           actor,
           async (tx, { role }) => {
-            // Eerst de input (VALIDATION vóór FORBIDDEN), dan de rol: geen rol in user_roles = geen toegang (framework §6).
+            // Input first (VALIDATION before FORBIDDEN), then the role: no user_roles role = no access (framework §6).
             const parsed = contract.input.safeParse(rawInput());
             if (!parsed.success) throw new AppError('VALIDATION');
             const routeActor = authorize(route, session, role);
@@ -181,7 +185,7 @@ function routeHandler<Services>(
               afterRollback: effects.afterRollback,
               privacy: createPrivacy(config.privacy, { tx, userId: routeActor.userId }),
             });
-            // Een output die niet bij het contract past, is een bug: INTERNAL_ERROR, nooit de data.
+            // An output that does not fit the contract is a bug: INTERNAL_ERROR, never the data.
             return contract.output.parse(result);
           },
           {
@@ -197,8 +201,8 @@ function routeHandler<Services>(
   };
 }
 
-// POST /api/dev/login-as (ADR 0043): de rol wordt gevalideerd tegen het register van de app; zonder register weigert
-// createApp bij opstart.
+// POST /api/dev/login-as (ADR 0043): the role is validated against the registry of the app; without a registry
+// createApp refuses at startup.
 function devLoginHandler(devLogin: DevLogin, roles: Roles | undefined) {
   if (roles === undefined) throw new Error('createApp: devLogin vraagt roles (het rollenregister van de app)');
   const input = z.object({ rol: z.enum(roles.names) }).strict();
@@ -212,8 +216,9 @@ function devLoginHandler(devLogin: DevLogin, roles: Roles | undefined) {
   };
 }
 
-// Spec route-valkuilen, punt 2: corepaden (health, ready, auth, dev) staan vóór de app-routes, en een parameter of * als
-// eerste segment vangt ze ook. Altijd, ook zonder ready, devLogin of files, zodat een route niet van de omgeving afhangt.
+// Spec route-valkuilen, point 2: core paths (health, ready, auth, dev) come before the app routes, and a parameter or *
+// as first segment catches them too. Always, also without ready, devLogin or files, so a route does not depend on the
+// environment.
 const RESERVED_FIRST_SEGMENTS: readonly string[] = ['health', 'ready', 'auth', 'dev', '*'];
 
 function assertNotReserved(label: string, path: string): void {
@@ -225,8 +230,8 @@ function assertNotReserved(label: string, path: string): void {
   }
 }
 
-// Spec route-valkuilen, punt 1: elke padparameter (ook met patroon) wordt ':'; een optionele parameter aan het eind telt
-// als twee paden, met en zonder dat segment (Hono vangt met /x/:id? ook /x).
+// Spec route-valkuilen, point 1: every path parameter (also with a pattern) becomes ':'; an optional parameter at the
+// end counts as two paths, with and without that segment (with /x/:id? Hono also catches /x).
 function routeKeys(method: string, path: string): string[] {
   const segments = path.split('/').map((segment) => (segment.startsWith(':') ? ':' : segment));
   const keys = [`${method} ${segments.join('/')}`];
@@ -248,8 +253,8 @@ function assertRoutePaths(routes: readonly { readonly contract: Pick<Contract, '
   }
 }
 
-// Opstartcontroles: rate limits, alleen routes uit de kit, partnerroutes, dubbele en gereserveerde paden (spec
-// route-valkuilen) en de bestandsgrenzen (AC-6: de melding noemt de sleutel).
+// Startup checks: rate limits, only routes from the kit, partner routes, duplicate and reserved paths (spec
+// route-valkuilen) and the file limits (AC-6: the message names the key).
 function checkConfig<Services>(config: BaseConfig<Services>): void {
   const invalid = invalidRateLimits(config.rateLimits ?? RATE_LIMIT_MAX);
   if (invalid.length > 0) {
@@ -277,8 +282,9 @@ function checkConfig<Services>(config: BaseConfig<Services>): void {
   }
 }
 
-// Vaste volgorde (framework §6): requestId, request-log (als log is meegegeven), secureHeaders, CSRF, bodyLimit, routes; één onError en notFound met alleen
-// `{ code, requestId }`. Health (liveness) en ready (readiness) zijn de publieke uitzonderingen uit framework §3.
+// Fixed order (framework §6): requestId, request log (when log is passed), secureHeaders, CSRF, bodyLimit, routes; one
+// onError and notFound with only `{ code, requestId }`. Health (liveness) and ready (readiness) are the public
+// exceptions from framework §3.
 export function createApp(): App;
 export function createApp<Services = undefined>(config: AppConfig<Services>): App;
 export function createApp<Services>(config: BaseConfig<Services> & { readonly services?: Services } = {}): App {
@@ -288,29 +294,29 @@ export function createApp<Services>(config: BaseConfig<Services> & { readonly se
   const fail = (c: Context, code: string) => c.json({ code, requestId: c.get('requestId') }, statusFor(code));
   const core: readonly string[] = coreErrorCodes;
   const isPublic = (code: string) => config.errors?.is(code) ?? core.includes(code);
-  // Openbaar (spec release-versie, ADR 0049): de templateversie en, als de image hem meekreeg, de build-SHA.
+  // Public (spec release-versie, ADR 0049): the template version and, when the image was given one, the build SHA.
   const health = {
     ok: true,
     version: TEMPLATE_VERSION,
     ...(config.build === undefined ? {} : { build: config.build }),
   };
 
-  // De ID maakt de server altijd zelf (nooit uit X-Request-Id van de client): hij koppelt de request-log aan foutmeldingen
-  // en straks aan auditregels (ADR 0051), dus een client mag hem niet kiezen of een bestaande nadoen.
+  // The server always makes the ID itself (never from X-Request-Id of the client): it links the request log to error
+  // messages and later to audit rows (ADR 0051), so a client may not choose it or imitate an existing one.
   const app = new Hono()
     .basePath('/api')
     .use(requestId({ headerName: '' }))
     .use(async (c, next) => {
       c.header('X-Request-Id', c.get('requestId'));
       await next();
-      // Ook auth geeft een eigen Response terug. Zet het API-cachebeleid op het uiteindelijke antwoord.
+      // Auth also returns its own Response. Set the API cache policy on the final response.
       c.header('Cache-Control', 'no-store');
     });
   if (config.log !== undefined) app.use(requestLog(config.log));
   app.use(secureHeaders());
-  // De dev-route van de lokale opslag (ADR 0060 punt 6, framework §3): vóór CSRF en bodyLimit, met het ondertekende token als
-  // bescherming; zijn fouten (AppError) maakt onError tot { code, requestId }. Alleen gemount met devRoute (APP_ENV=local of
-  // test); zonder bestaat de route niet en geldt de gewone keten (CSRF, notFound), AC-2.
+  // The dev route of the local storage (ADR 0060 point 6, framework §3): before CSRF and bodyLimit, with the signed
+  // token as protection; onError turns its errors (AppError) into { code, requestId }. Mounted only with devRoute
+  // (APP_ENV=local or test); without it the route does not exist and the normal chain applies (CSRF, notFound), AC-2.
   const devFiles = config.files?.devRoute;
   if (devFiles !== undefined) app.on(['GET', 'PUT'], '/dev/files/:token', (c) => devFiles(c.req.raw));
   app

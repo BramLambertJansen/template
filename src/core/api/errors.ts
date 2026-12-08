@@ -1,8 +1,8 @@
 import type { CoreErrorCode } from '../shared/errors.ts';
 
-// Een bekende fout met een code uit het register (framework §6): onError maakt er `{ code, requestId }` van, met de status
-// hieronder. Al het andere wordt INTERNAL_ERROR, zonder details naar buiten.
-// retryAfter (seconden) alleen bij RATE_LIMITED: onError zet dan de header Retry-After (spec rate-limit).
+// A known error with a code from the registry (framework §6): onError turns it into `{ code, requestId }`, with the
+// status below. Everything else becomes INTERNAL_ERROR, without details to the outside.
+// retryAfter (seconds) only with RATE_LIMITED: onError then sets the header Retry-After (spec rate-limit).
 export interface AppErrorOptions extends ErrorOptions {
   readonly retryAfter?: number;
 }
@@ -41,7 +41,7 @@ const STATUS = new Map<string, ErrorStatus>(
   } satisfies Record<CoreErrorCode, ErrorStatus>),
 );
 
-// App-codes (bijv. LAST_ADMIN) zijn bedrijfsregels: 409.
+// App codes (e.g. LAST_ADMIN) are business rules: 409.
 export function statusFor(code: string): ErrorStatus {
   return STATUS.get(code) ?? 409;
 }
@@ -67,8 +67,8 @@ function pgError(error: unknown): { code: string; message: string } | null {
   return null;
 }
 
-// Databasefouten op één plek (framework §6): 23505 → ALREADY_EXISTS, 23503 → NOT_FOUND, 42501 → FORBIDDEN, en een
-// `raise exception '<CODE>'` (P0001) uit een functie of trigger → die code (bijv. LAST_ADMIN). Al het andere blijft zoals het is.
+// Database errors in one place (framework §6): 23505 → ALREADY_EXISTS, 23503 → NOT_FOUND, 42501 → FORBIDDEN, and a
+// `raise exception '<CODE>'` (P0001) from a function or trigger → that code (e.g. LAST_ADMIN). All else stays as is.
 export function translateDatabaseError(error: unknown): unknown {
   if (error instanceof AppError) return error;
   const pg = pgError(error);
