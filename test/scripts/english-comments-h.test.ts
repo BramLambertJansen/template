@@ -59,11 +59,46 @@ const byteOrder = (a: string, b: string): number => Buffer.compare(Buffer.from(a
 const commentUnits = (file: string, text: string): Unit[] =>
   units(file, text).filter((unit) => unit.kind === 'comment');
 
+// D10 keeps JSDoc tags with their type and name verbatim (identifiers move in phase 7), so those parts are no prose:
+// the tag word, an optional balanced `{...}` type and, for the named tags, the name are removed before the detector
+// judges a unit. Description text after the name stays and is still judged.
+const JSDOC_TAG = /@(param|property|prop|typedef|template|callback|type|returns|return|throws|satisfies|see)(?![\w-])/g;
+const NAMED_TAGS: readonly string[] = ['param', 'property', 'prop', 'typedef', 'template', 'callback'];
+const JSDOC_NAME = /^\s*(\[[^\]]*\]|[\w$]+(?:\.[\w$]+)*(?:\s*,\s*[\w$]+)*)/;
+
+/** The end index of a balanced `{...}` that starts at `start` (after leading spaces), or `start` when there is none. */
+function skipType(text: string, start: number): number {
+  const open = /^\s*\{/.exec(text.slice(start));
+  if (open === null) return start;
+  let depth = 0;
+  for (let index = start + open[0].length - 1; index < text.length; index += 1) {
+    if (text[index] === '{') depth += 1;
+    if (text[index] === '}') depth -= 1;
+    if (depth === 0) return index + 1;
+  }
+  return text.length;
+}
+
+/** A unit text without its verbatim JSDoc tag parts (D10). */
+function withoutJsdocTags(text: string): string {
+  let result = '';
+  let last = 0;
+  for (const match of text.matchAll(JSDOC_TAG)) {
+    const start = match.index;
+    if (start < last) continue;
+    let end = skipType(text, start + match[0].length);
+    if (NAMED_TAGS.includes(match[1] ?? '')) end += JSDOC_NAME.exec(text.slice(end))?.[0].length ?? 0;
+    result += `${text.slice(last, start)} `;
+    last = end;
+  }
+  return result + text.slice(last);
+}
+
 /** The Dutch comment units of a file that no kept entry covers, as `file:line: text`. */
 function offenders(file: string, text: string, kept: readonly Kept[]): string[] {
   const exempt = new Set(kept.filter((entry) => entry.file === file).map((entry) => entry.text));
   return commentUnits(file, text)
-    .filter((unit) => !exempt.has(unit.text) && dutch(unit.text, KEYWORDS))
+    .filter((unit) => !exempt.has(unit.text) && dutch(withoutJsdocTags(unit.text), KEYWORDS))
     .map((unit) => `${file}:${String(unit.line)}: ${unit.text}`);
 }
 
@@ -202,6 +237,27 @@ describe('english-conversion-comments/AC-13: red cases', () => {
     expect(missingAcIds(text, ['part-x/AC-4', 'AC-9'])).toEqual([]);
     expect(missingAcIds('// Covers AC-4.\n', ['part-x/AC-4'])).toEqual(['part-x/AC-4']);
     expect(missingAcIds('// Covers AC-90.\n', ['AC-9'])).toEqual(['AC-9']);
+  });
+
+  test('english-conversion-comments/AC-13: a tag-only JSDoc unit with Dutch in its types and names passes (D10)', () => {
+    const sentence = dutchSentence().replaceAll("'", ' ');
+    const text = `/**\n * @typedef {{ note: '${sentence}', nested: { a: import('./x.mjs').Y } }} AcItem\n * @param {Array<{ b: '${sentence}' }>} [stap=1]\n * @template T, U\n * @returns {{ c: '${sentence}' }}\n */\nconst a = 1;\n`;
+    const unit = commentUnits(file, text)[0]?.text ?? '';
+    expect(dutch(unit, KEYWORDS), 'the raw unit is Dutch, so the stripping is what makes it pass').toBe(true);
+    expect(offenders(file, text, [])).toEqual([]);
+  });
+
+  test('english-conversion-comments/AC-13: a JSDoc tag with a Dutch description is still reported', () => {
+    const sentence = dutchSentence();
+    const found = offenders(file, `/**\n * @param {string} pad ${sentence}\n */\nconst a = 1;\n`, []);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain(sentence);
+  });
+
+  test('english-conversion-comments/AC-13: Dutch prose before a JSDoc tag is still reported', () => {
+    const sentence = dutchSentence();
+    const found = offenders(file, `/**\n * ${sentence}\n * @param {{ a: string }} item\n */\nconst a = 1;\n`, []);
+    expect(found).toHaveLength(1);
   });
 
   test('english-conversion-comments/AC-13: the window holds its bounds and excludes templates', () => {
