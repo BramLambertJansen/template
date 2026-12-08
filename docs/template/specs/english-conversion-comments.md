@@ -382,7 +382,7 @@ Part B to V — translations
 - **english-conversion-comments/AC-21** — The same as AC-19 for part P after the `boundary` of part O's fixture. Test:
   `test/scripts/english-comments-p.test.ts` (new)
 - **english-conversion-comments/AC-22** — The same as AC-18 for part Q and `test/scripts` with `test/scripts/helpers`,
-  without `test/scripts/fixtures/`. Test: `test/scripts/english-comments-q.test.ts` (new)
+  without `test/scripts/fixtures/`. Test: `test/scripts/english-comments-q.test.ts`
 - **english-conversion-comments/AC-23** — The same as AC-19 for part R after the `boundary` of part Q's fixture. Test:
   `test/scripts/english-comments-r.test.ts` (new)
 - **english-conversion-comments/AC-24** — The same as AC-7 for part S. Test:
