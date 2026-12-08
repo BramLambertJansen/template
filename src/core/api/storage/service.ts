@@ -10,7 +10,7 @@ import {
   type UploadUrlRequest,
 } from './port.ts';
 
-// createFileService (spec bestandsopslag, "Poort"): the only source of STORAGE_UNAVAILABLE. Every error of the adapter,
+// createFileService (spec bestandsopslag, "Port"): the only source of STORAGE_UNAVAILABLE. Every error of the adapter,
 // a missing adapter and a timeout of stat become `new AppError('STORAGE_UNAVAILABLE')` here, without the original
 // message (that does not leak outside). A key that does not match ^files/<uuid>$ is an error in the code: an ordinary
 // Error, before the adapter is called (AC-31). Handlers get the service through ctx.services.files (part B).

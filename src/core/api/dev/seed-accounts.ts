@@ -1,4 +1,4 @@
-// Fixed local values for the seed accounts (spec accountbeheer: "altijd iemand binnen"). Only for APP_ENV=local:
+// Fixed local values for the seed accounts (spec accountbeheer: "Always someone inside"). Only for APP_ENV=local:
 // scripts/seed.mjs refuses elsewhere, and the dev role switcher does not exist outside local. Demo values, deliberately
 // in the repo; valid nowhere else. The app supplies the accounts themselves (one per role of the registry):
 // src/api/dev/seed-accounts.ts (spec rollenregister).

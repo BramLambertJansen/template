@@ -41,7 +41,7 @@ export function defineEraser(eraser: Eraser): Eraser {
 }
 
 // ctx.privacy in the prepare and partner path, and without privacy in createApp: there the mechanism is not available
-// (spec privacy, "Registratie (core)").
+// (spec privacy, "Registration (core)").
 export const privacyUnavailable: PrivacyContext = {
   exportForActor: () => Promise.reject(new Error('ctx.privacy is hier niet beschikbaar')),
   deleteAccount: () => Promise.reject(new Error('ctx.privacy is hier niet beschikbaar')),

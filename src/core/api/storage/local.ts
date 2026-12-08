@@ -7,7 +7,7 @@ import { MAX_FILE_BYTES, MAX_FILE_URL_TTL_SECONDS } from '../../shared/limits.ts
 import { AppError } from '../errors.ts';
 import { defineFileStorage, isFileKey, type FileStorage, type StoredFile } from './port.ts';
 
-// The local adapter (spec bestandsopslag, "Lokale adapter en dev-route", ADR 0060 point 6): only with APP_ENV=local or
+// The local adapter (spec bestandsopslag, "Local adapter and dev route", ADR 0060 point 6): only with APP_ENV=local or
 // test (composeServer). URLs live on APP_ORIGIN under /api/dev/files/<token>, so uploadOrigin is null and connect-src
 // stays 'self'. The token is HMAC-SHA-256 over key, method, expiry time and for PUT size and type, for GET the file
 // name; the key is 32 random bytes per createLocalFileStorage (one per process), nowhere on disk or in env (OV-19): a

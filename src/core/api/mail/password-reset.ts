@@ -4,8 +4,8 @@ import type { Mail } from './smtp.ts';
 
 const HOUR_SECONDS = 60 * 60;
 
-// Reset mail (spec accountbeheer-uitbreiding, table "Alle zichtbare tekst"): an admin requested a reset link for an
-// active account; the link points to /uitnodiging?token=…&soort=reset.
+// Reset mail (spec accountbeheer-uitbreiding, table "All visible text verbatim"): an admin requested a reset link for
+// an active account; the link points to /uitnodiging?token=…&soort=reset.
 export function passwordResetMail(input: {
   readonly appName: string;
   readonly name: string;

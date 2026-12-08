@@ -1,7 +1,7 @@
 import { renderMail } from './layout.ts';
 import type { Mail } from './smtp.ts';
 
-// The four mails of an email change (spec eigen-account, table "Alle zichtbare tekst"), in the layout of core.
+// The four mails of an email change (spec eigen-account, table "All visible text verbatim"), in the layout of core.
 interface Base {
   readonly appName: string;
   readonly name: string;
