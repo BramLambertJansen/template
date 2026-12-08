@@ -1,5 +1,5 @@
 // Minimum Claude Code version (ADR 0045 point 3, spec rolhek-dicht AC-3): from 2.1.295 on `onFailure: "block"` exists, with
-// which the role gate closes on a crash, timeout or invalid output. The same limit is in `scripts/doctor.sh` (a test guards that).
+// which the role gate fails closed on a crash, timeout or invalid output. The same limit is in `scripts/doctor.sh` (a test guards that).
 export const MIN_CLAUDE_VERSIE = '2.1.295';
 
 const DICHT = `het rolhek valt pas vanaf ${MIN_CLAUDE_VERSIE} dicht bij storing`;

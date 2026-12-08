@@ -13,7 +13,7 @@
  * @typedef {{ gates: string[], voorReview: string[] | undefined, altijdVragen: string[] | undefined, kritiek: string[] }} Afgeleid
  */
 
-// The `KRITIEK` of scripts/kit/lane.mjs at 30cc352 (ADR 0062 point 2), frozen for the old form (spec padtabel, "Werking" 4).
+// The `KRITIEK` of scripts/kit/lane.mjs at 30cc352 (ADR 0062 point 2), frozen for the old form (spec padtabel, How it works 4).
 export const OUDE_KRITIEK = [
   'src/core/api/auth/**',
   'src/core/api/db/**',
@@ -43,7 +43,7 @@ const STANDAARD = { schrijven: 'vrij', besluit: 'eigenaar' };
 /** @type {Niveau} */
 export const STRENGST = { schrijven: 'altijdVragen', besluit: 'besluit-pr' };
 const OUDE_LIJSTEN = ['gates', 'voorReview', 'altijdVragen'];
-// The floor (spec padtabel, "Werking" 6; spec app-padtabel for the app file): each of these paths has a row of its own with
+// The floor (spec padtabel, How it works 6; spec app-padtabel for the app file): each of these paths has a row of its own with
 // altijdVragen and besluit-pr in every repo.
 export const VLOER = [
   '.github/**',
@@ -340,7 +340,7 @@ export function padNiveau(pad, ruw) {
 
 /**
  * `paden` from the parsed app file (spec app-padtabel); throws if the file is no object or `paden` is missing or no
- * object, so that a reader closes instead of silently ignoring app rows.
+ * object, so that a reader fails closed instead of silently ignoring app rows.
  * @param {unknown} app @returns {Record<string, unknown>}
  */
 function appPaden(app) {
@@ -436,7 +436,7 @@ function oudeVorm(ruw) {
 }
 
 /**
- * The derived lists (spec padtabel, "Werking" 2–4). New form: `gates` = schrijven ≥ gate except a key that is a file in
+ * The derived lists (spec padtabel, How it works 2–4). New form: `gates` = schrijven ≥ gate except a key that is a file in
  * `jsonGates`, `voorReview` = schrijven ≥ voorReview, `altijdVragen` = schrijven altijdVragen, `kritiek` = besluit-pr ∪
  * schrijven altijdVragen; an empty list is empty (no fallback). Old form: see `oudeVorm`.
  * @param {unknown} ruw @returns {Afgeleid}

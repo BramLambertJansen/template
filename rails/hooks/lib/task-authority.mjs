@@ -63,7 +63,7 @@ function readDecision(value) {
 export function readRegistry(text) {
   /** @type {unknown} */
   const parsed = JSON.parse(text);
-  // Spec padtabel, "Werking" 8: the registry without `decisions` (ADR 0079 point 8) and the old form with records.
+  // Spec padtabel, How it works 8: the registry without `decisions` (ADR 0079 point 8) and the old form with records.
   const zonderRecords = typeof parsed === 'object' && parsed !== null && !('decisions' in parsed);
   const raw = objectWithKeys(parsed, zonderRecords ? ['version', 'requiredChecks'] : ['version', 'requiredChecks', 'decisions']);
   if (field(raw, 'version') !== 1) throw new Error('Beslissingen: onbekende versie');
