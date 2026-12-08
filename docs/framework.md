@@ -11,7 +11,7 @@ Every norm is one rule `R-<domein>-<nr>` with its origin (ADR number or source).
 - **R-PRIN-03** One source per fact (migrations, zod contracts, one token layer, one script per check); local equal to production (0042)
 - **R-PRIN-04** A rail fix starts with a test that fails on the old code; every check has failing fixtures, also for circumventions (0045)
 - **R-PRIN-05** Provider-neutral: no hosting provider or database-as-a-service in the template; only through an adapter (0039)
-- **R-PRIN-06** One round per decision (R-WORK-05, R-WORK-07, R-WORK-08); prompts only for what works before review (0046, 0062)
+- **R-PRIN-06** One round per decision (R-WORK-05, R-WORK-07, R-WORK-08); prompts only for changes that take effect before review (0046, 0062)
 - **R-PRIN-07** Measure before and after every workflow change with `pnpm meting --pr-tabel --branch <naam>` and `pnpm leespad` (zero measurement `--ref <sha>`); a rule stays only if it demonstrably helps (0046, 0064)
 - **R-PRIN-08** No roadmap item, rail or ADR without a trigger (app need, missed error, measured friction); otherwise ask the owner (0046)
 - **R-PRIN-09** Never weaken a check, test, hook, RLS rule or type; if a fix would do that: stop and ask; a stricter check is no ADR (0046)
