@@ -3,7 +3,7 @@ import { api } from '#web/lib/api.ts';
 import { auth } from '#web/lib/auth.ts';
 import { meQuery } from '#web/lib/session.ts';
 
-// Het eigen account (spec eigen-account). Elke mutatie invalideert `me` en alles eronder (`me/sessions`).
+// The own account (spec eigen-account). Every mutation invalidates `me` and everything under it (`me/sessions`).
 export const accountKeys = {
   me: meQuery.queryKey,
 };
@@ -25,13 +25,15 @@ export function useChangePassword() {
   });
 }
 
-// Nieuwe herstelcodes (ADR 0113): de codes gaan alleen naar de aanroeper (state van het component), niet in de querycache.
-// De mutatie bewaart haar resultaat in de MutationCache; de aanroeper reset haar direct, en gcTime 0 ruimt een vergeten rest op.
+// New recovery codes (ADR 0113): the codes go only to the caller (state of the component), not into the query cache.
+// The mutation keeps its result in the MutationCache; the caller resets it right away, and gcTime 0 cleans up a
+// forgotten remainder.
 export function useGenerateBackupCodes() {
   return useMutation({ mutationFn: (wachtwoord: string) => auth.generateBackupCodes(wachtwoord), gcTime: 0 });
 }
 
-// Eigen sessies (spec eigen-account): de lijst hangt onder `me`, dus elke mutatie die `me` invalideert ververst hem ook.
+// Own sessions (spec eigen-account): the list hangs under `me`, so every mutation that invalidates `me` refreshes it
+// too.
 export const sessionsQuery = queryOptions({
   queryKey: [...accountKeys.me, 'sessions'],
   queryFn: () => api.call('GET /me/sessions', {}),
@@ -57,12 +59,12 @@ export function useRevokeOtherSessions() {
   });
 }
 
-// Stap 1 van een e-mailwijziging: een mail naar het oude adres. Het adres verandert pas na beide bevestigingen.
+// Step 1 of an email change: a mail to the old address. The address only changes after both confirmations.
 export function useChangeEmail() {
   return useMutation({ mutationFn: (newEmail: string) => auth.changeEmail(newEmail) });
 }
 
-// Stap 1 of 2 bevestigen met het token uit de mail; na stap 2 zijn naam, e-mail en accountlijst veranderd.
+// Confirm step 1 or 2 with the token from the mail; after step 2 name, email and account list have changed.
 export function useConfirmEmail() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -76,8 +78,8 @@ export function useConfirmEmail() {
   });
 }
 
-// Export van de eigen gegevens (spec privacy, deel B): pas bij een klik, eenmalig en buiten de querycache (de export is groot
-// en hoort niet in het geheugen te blijven).
+// Export of one's own data (spec privacy, part B): only on a click, once and outside the query cache (the export is
+// large and should not stay in memory).
 export function loadExport() {
   return api.call('GET /me/export', {});
 }

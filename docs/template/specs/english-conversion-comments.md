@@ -350,7 +350,7 @@ Part B to V — translations
 - **english-conversion-comments/AC-7** — Given the fixture of part B (its file list and base, D5), when the part test
   runs on the head, then no listed file has a Dutch `comment` unit outside the kept list, every kept entry is present
   with a class of D9, and every AC id a listed file named at the base is still named in it; the test is red on the
-  base. Test: `test/scripts/english-comments-b.test.ts` (new)
+  base. Test: `test/scripts/english-comments-b.test.ts`
 - **english-conversion-comments/AC-8** — The same as AC-7 for part C. Test:
   `test/scripts/english-comments-c.test.ts` (new)
 - **english-conversion-comments/AC-9** — The same as AC-7 for part D. Test:

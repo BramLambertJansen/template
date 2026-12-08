@@ -7,8 +7,9 @@ interface BackupCodesListProps {
   readonly onDone: () => Promise<void> | void;
 }
 
-// De herstelcodes, één keer getoond (ADR 0113 punt 2): na inschrijven (inlogscherm) en na opnieuw maken (/account). De knop
-// staat na de lijst, zodat de focus pas na de codes op "Ik heb ze bewaard" komt (spec accountbeheer-uitbreiding).
+// The recovery codes, shown once (ADR 0113 point 2): after enrolment (login screen) and after regenerating (/account).
+// The button comes after the list, so the focus only reaches "Ik heb ze bewaard" after the codes (spec
+// accountbeheer-uitbreiding).
 export function BackupCodesList({ codes, onDone }: BackupCodesListProps) {
   const errorText = useErrorText();
   const [busy, setBusy] = useState(false);

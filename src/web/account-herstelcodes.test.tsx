@@ -7,8 +7,8 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
-// Spec accountbeheer-uitbreiding, accounts/AC-27: de sectie "Herstelcodes" op /account staat er alleen bij tweestap true,
-// ongeacht de rol. De API is hier nagebootst (de echte flow staat in e2e/backup-codes.spec.ts).
+// Spec accountbeheer-uitbreiding, accounts/AC-27: the "Herstelcodes" section on /account is present only when tweestap
+// is true, regardless of the role. The API is mocked here (the real flow is in e2e/backup-codes.spec.ts).
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

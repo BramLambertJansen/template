@@ -8,8 +8,9 @@ import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
-// typografie-en-layout/AC-9: de statusregel van de accountlijst via Text; de API is nagebootst zoals in routes.test.tsx.
-// De bron-eis (geen text-sm/text-muted-foreground meer in accounts-page.tsx) staat in test/ui/typografie-en-layout.test.ts.
+// typografie-en-layout/AC-9: the status line of the account list via Text; the API is mocked as in routes.test.tsx.
+// The source requirement (no more text-sm/text-muted-foreground in accounts-page.tsx) is in
+// test/ui/typografie-en-layout.test.ts.
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -62,7 +63,7 @@ test.each([
     const line = await screen.findByText(text, {}, { timeout: 5000 });
     expect(line.tagName).toBe('P');
     expect(line.getAttribute('aria-live')).toBe('polite');
-    // Text size="sm" tone="muted" levert naast deze twee ook font-normal uit het recept; de oude utility-klassen niet.
+    // Text size="sm" tone="muted" yields font-normal from the recipe besides these two; the old utility classes not.
     expect([...line.classList]).toEqual(expect.arrayContaining(['text-sm', 'text-muted-foreground', 'font-normal']));
   },
 );

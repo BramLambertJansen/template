@@ -1,6 +1,6 @@
 import type { VakId } from './vakken.ts';
 
-// Eén vindplaats per bestaand kitonderdeel, met het tabblad waar die staat; de bronindex blijft de inventaris bepalen.
+// One place per existing kit part, with the tab where it is; the source index keeps determining the inventory.
 export interface ExampleTarget {
   readonly names: readonly string[];
   readonly id: string;

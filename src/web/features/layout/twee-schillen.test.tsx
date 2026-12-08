@@ -28,15 +28,15 @@ import {
   type NavItem,
 } from '#web/ui/index.ts';
 
-// Spec schillen, AC-12: twee layoutroutes in een geheugenrouter, elk met een eigen schil, navigatielijst en ThemeScope.
-// Het is de fixture van het recept "Een tweede schil" in docs/gouden-pad.md. De routes staan in code, dus routeTree,
-// de catalogus en check:schillen zien ze niet. De themanamen zijn fixturewaarden: een app mag strak en zacht weghalen.
+// Spec schillen, AC-12: two layout routes in a memory router, each with its own shell, navigation list and ThemeScope.
+// It is the fixture of the recipe "Een tweede schil" in docs/gouden-pad.md. The routes are in code, so routeTree, the
+// catalogue and check:schillen do not see them. The theme names are fixture values: an app may remove strak and zacht.
 
 const THEME_EEN = 'fixture-een';
 const THEME_TWEE = 'fixture-twee';
 
 const portaalItem: NavItem<Permission> = { label: 'Portaal', href: '/portaal', permission: 'accounts:read' };
-// De navigatielijst van de tweede schil staat in de test zelf (recept stap 6: eigen export in nav.ts).
+// The navigation list of the second shell is in the test itself (recipe step 6: own export in nav.ts).
 const portaalNav: readonly NavItem<Permission>[] = [
   { label: 'Portaaloverzicht', href: '/portaal', permission: 'accounts:read' },
   { label: 'Terug naar app', href: '/', permission: 'app.use' },
@@ -142,7 +142,7 @@ async function open(rol: Rol) {
   return { router, container: view.container };
 }
 
-// Wat er in elke schil precies één keer moet staan.
+// What must appear exactly once in each shell.
 function expectSingletons() {
   expect(screen.getAllByRole('main')).toHaveLength(1);
   expect(screen.getAllByText(uiTexts.offline)).toHaveLength(1);
@@ -202,7 +202,7 @@ describe('schillen/AC-12: twee layoutroutes met elk een eigen schil', () => {
   test('schillen/AC-12: een rol zonder accounts:read ziet in de eerste schil geen link naar het portaal', async () => {
     await open('user');
     expect(screen.queryByRole('link', { name: 'Portaal' })).toBeNull();
-    // De eerste schil staat er wel; geen vaste itemnaam uit de app-zone (leerpunt #983).
+    // The first shell is there; no fixed item name from the app zone (lesson #983).
     expect(document.querySelector('aside')).not.toBeNull();
   });
 

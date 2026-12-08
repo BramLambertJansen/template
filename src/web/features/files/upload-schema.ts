@@ -3,9 +3,9 @@ import { FILE_LIMITS } from '#shared/limits.ts';
 import { errorTexts } from '#web/copy/errors.ts';
 import { copy } from '#web/copy/ui.ts';
 
-// Het formulierschema van de upload (spec bestandsopslag, "Formulier"): staat in de feature, niet in het contract (een File is
-// geen JSON). Een leeg of niet-toegestaan type en een te groot bestand geven vóór de request de tekst van de foutcode die de
-// API anders zou geven (files/AC-8, files/AC-9); de API toetst opnieuw.
+// The form schema of the upload (spec bestandsopslag, "Formulier"): lives in the feature, not in the contract (a File
+// is not JSON). An empty or not-allowed type and a too large file give, before the request, the text of the error code
+// the API would otherwise give (files/AC-8, files/AC-9); the API checks again.
 const allowedTypes: readonly string[] = FILE_LIMITS.allowedTypes;
 
 export const uploadSchema = z
@@ -22,7 +22,7 @@ export const uploadSchema = z
 
 export type UploadValues = z.output<typeof uploadSchema>;
 
-// De body van POST /api/files uit het gekozen bestand.
+// The body of POST /api/files from the chosen file.
 export function toStartRequest(file: File): { filename: string; contentType: string; sizeBytes: number } {
   return { filename: file.name, contentType: file.type, sizeBytes: file.size };
 }

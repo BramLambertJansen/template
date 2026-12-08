@@ -5,8 +5,8 @@ import { actorFromMe } from '#web/lib/session.ts';
 import { Button, PageHeader } from '#web/ui/index.ts';
 import { useMe } from '../session/queries.ts';
 
-// Dashboard van een admin (spec accounts/AC-3): titel en de link naar de accounts; de link naar de catalogus alleen voor wie
-// design-system:read heeft (spec design-system/AC-8).
+// Dashboard of an admin (spec accounts/AC-3): title and the link to the accounts; the link to the catalogue only for
+// whoever has design-system:read (spec design-system/AC-8).
 export function DashboardPage() {
   const me = useMe();
   const showDesignSystem = me.data !== undefined && can(actorFromMe(me.data), 'design-system:read');

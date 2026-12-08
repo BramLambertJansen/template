@@ -34,8 +34,8 @@ import { BusyButtonSection, BusyMenuSection, FormControlSections, StatusSections
 import type { VakId } from './vakken.ts';
 import { WizardExample } from './wizard-example.tsx';
 
-// Welke voorbeelden in welk tabblad staan (spec designsystem-toolbox). Alle panelen worden altijd gerenderd (Tabs verbergt
-// ze met `hidden`), zodat check:catalogus elk voorbeeld vanuit DesignSystemPage blijft vinden.
+// Which examples are in which tab (spec designsystem-toolbox). All panels are always rendered (Tabs hides
+// them with `hidden`), so check:catalogus keeps finding every example from DesignSystemPage.
 function Panel({ children }: { readonly children: ReactNode }) {
   return <div className="flex flex-col gap-10 pt-6">{children}</div>;
 }

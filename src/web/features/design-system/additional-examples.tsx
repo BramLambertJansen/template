@@ -4,7 +4,7 @@ import { ForbiddenError } from '#core/web/lib/guard.ts';
 import { AsyncStatesExample } from './async-states-example.tsx';
 import { CenteredCard, ErrorReference, NotFound, RouteError, Section } from '#web/ui/index.ts';
 
-// Fictieve requestId: alleen voorbeelddata (R-WEB-08), zoals de server hem geeft (spec foutreferentie).
+// Fictional requestId: sample data only (R-WEB-08), as the server gives it (spec foutreferentie).
 const exampleReferenceError = new ApiError('INTERNAL_ERROR', 500, '3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64');
 
 function ErrorExamples() {
@@ -25,7 +25,7 @@ function ErrorExamples() {
   );
 }
 
-// Eigen sectie: CopyButton rendert altijd een (lege) status, die hoort niet in de regio "RouteError en NotFound".
+// Own section: CopyButton always renders an (empty) status, which does not belong in the region "RouteError en NotFound".
 function ErrorReferenceExamples() {
   return (
     <div className="flex flex-col gap-4">

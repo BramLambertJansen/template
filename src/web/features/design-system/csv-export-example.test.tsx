@@ -9,7 +9,7 @@ afterEach(cleanup);
 test('csv-export/AC-11: ExportCsvButton en toCsv komen uit de barrel src/web/ui/index.ts', () => {
   expect(typeof ui.ExportCsvButton).toBe('function');
   expect(ui.toCsv([], [{ header: 'Naam', value: (row: string) => row }])).toBe('﻿Naam');
-  // Typen bestaan alleen bij compileren: deze toewijzingen falen in typecheck als de barrel ze niet exporteert.
+  // Types exist only at compile time: these assignments fail in typecheck if the barrel does not export them.
   const column: ui.CsvColumn<string> = { header: 'Naam', value: (row) => row };
   const props: ui.ExportCsvButtonProps<string> = { rows: [], columns: [column], filename: 'leeg' };
   expect(props.columns).toStrictEqual([column]);

@@ -15,7 +15,7 @@ describe('errorTexts', () => {
   });
 });
 
-// Spec accountbeheer-uitbreiding, foutteksten bij blokkeren (ADR 0043): letterlijk uit de spec.
+// Spec accountbeheer-uitbreiding, error texts on blocking (ADR 0043): verbatim from the spec.
 test('OWN_ACCOUNT, ACCOUNT_INVITED en ACCOUNT_BLOCKED hebben de teksten uit de spec', () => {
   expect(errorTexts.OWN_ACCOUNT).toBe('Dit kan niet bij je eigen account.');
   expect(errorTexts.ACCOUNT_INVITED).toBe(

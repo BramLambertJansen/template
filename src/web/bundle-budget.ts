@@ -1,18 +1,19 @@
-// Bundelbudget van deze app, in kB gzip (test/ui/bundle-budget.test.ts in gate:fast). Het geldt per scherm: wat een browser
-// laadt voor één route (de entry plus de chunks van die route), niet de som van alle schermen. Een nieuw scherm krijgt zijn
-// eigen chunk en laat de andere dus niet groeien. Dit bestand is van de app: ophogen mag, met de reden in de PR.
-// Meting bij invoering (2026-10-22, template met sideEffects): entry 151,1, zwaarste route 225,3 (/admin/accounts),
-// /design-system 248,9, /login boven de entry 36,8, grootste chunk 95,2, CSS 6,0. De budgetten zijn die meting plus
-// ongeveer 25%; grootste chunk en CSS zijn de budgetten van de eerste invoering (2026-10-10).
+// Bundle budget of this app, in kB gzip (test/ui/bundle-budget.test.ts in gate:fast). It applies per screen: what a
+// browser loads for one route (the entry plus the chunks of that route), not the sum of all screens. A new screen gets
+// its own chunk and so does not make the others grow. This file belongs to the app: raising a budget is allowed, with
+// the reason in the PR. Measurement at introduction (2026-10-22, template with sideEffects): entry 151,1, heaviest
+// route 225,3 (/admin/accounts), /design-system 248,9, /login above the entry 36,8, largest chunk 95,2, CSS 6,0. The
+// budgets are that measurement plus about 25%; largest chunk and CSS are the budgets of the first introduction
+// (2026-10-10).
 export const bundleBudgetKb = {
-  // Wat elk scherm laadt, ook het inlogscherm.
+  // What every screen loads, the login screen included.
   entry: 190,
-  // Het zwaarste gewone scherm: entry plus layout plus route.
+  // The heaviest ordinary screen: entry plus layout plus route.
   zwaarsteRoute: 285,
-  // /design-system (alleen admins): de catalogus met alle componenten, apart zodat hij de maat niet bepaalt.
+  // /design-system (admins only): the catalogue with all components, separate so it does not set the size.
   catalogus: 310,
-  // /login bovenop de entry. Krap, zodat de barrel src/web/ui niet weer alle componenten in elk scherm trekt (zonder
-  // "sideEffects" in package.json was dat circa 72).
+  // /login on top of the entry. Tight, so the barrel src/web/ui does not pull all components into every screen again
+  // (without "sideEffects" in package.json that was about 72).
   loginBovenEntry: 45,
   grootsteChunk: 115,
   css: 15,

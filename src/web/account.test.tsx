@@ -7,8 +7,8 @@ import { ErrorTextsProvider } from '#core/web/ui/error-texts.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { createAppRouter } from '#web/lib/router.ts';
 
-// Spec eigen-account: /account en het profielmenu met de bestandsroutes van de app; de API is hier nagebootst (de echte
-// flows staan in e2e/eigen-account.spec.ts).
+// Spec eigen-account: /account and the profile menu with the app's file routes; the API is mocked here (the real flows
+// are in e2e/eigen-account.spec.ts).
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -28,7 +28,7 @@ function show(path: string, me: { name: string } | null) {
     const body: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
     calls.push({ method, url, body });
     if (me === null) return Promise.resolve(new Response(JSON.stringify({ code: 'UNAUTHENTICATED' }), { status: 401 }));
-    // De sectie Sessies (deel 2) leest de eigen sessies; deze tests gaan over naam en wachtwoord.
+    // The Sessies section (part 2) reads the own sessions; these tests are about name and password.
     if (url.startsWith('/api/me/sessions')) return Promise.resolve(new Response(JSON.stringify({ items: [] })));
     if (method === 'PATCH' && typeof body === 'object' && body !== null && 'name' in body) {
       naam = String(body.name);
@@ -63,7 +63,7 @@ describe('/account (spec eigen-account)', () => {
   test('AC-1: het profielmenu heeft "Mijn account" boven "Uitloggen" en opent /account', async () => {
     const { router } = show('/', { name: 'Anna de Vries' });
 
-    // Radix opent het menu op toetsenbord of pointer, niet op een losse click.
+    // Radix opens the menu on keyboard or pointer, not on a bare click.
     fireEvent.keyDown(await screen.findByRole('button', { name: 'Profielmenu AV' }), { key: 'Enter' });
     const items = await screen.findAllByRole('menuitem');
     expect(items.map((item) => item.textContent)).toStrictEqual(['Mijn account', 'Uitloggen']);
@@ -77,7 +77,7 @@ describe('/account (spec eigen-account)', () => {
     show('/account', { name: 'Anna de Vries' });
 
     await screen.findByRole('heading', { level: 1, name: 'Mijn account' });
-    // De secties verschijnen zodra `me` en de sessies binnen zijn (alleen timing: de lijst met sessies is erbij gekomen).
+    // The sections appear once `me` and the sessions have loaded (timing only: the list of sessions was added).
     await screen.findByRole('textbox', { name: 'Naam' });
     const sections = within(screen.getByRole('main')).getAllByRole('heading', { level: 2 });
     expect(sections.map((heading) => heading.textContent).slice(0, 2)).toStrictEqual(['Naam', 'Wachtwoord']);

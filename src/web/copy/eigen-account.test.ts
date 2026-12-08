@@ -3,7 +3,7 @@ import { errors } from '#shared/errors.ts';
 import { errorTexts } from './errors.ts';
 import { copy } from './ui.ts';
 
-// Spec eigen-account: foutcodes en teksten letterlijk uit de spec.
+// Spec eigen-account: error codes and texts verbatim from the spec.
 test('foutcode WRONG_PASSWORD met de spectekst', () => {
   expect(errors.is('WRONG_PASSWORD')).toBe(true);
   expect(errorTexts.WRONG_PASSWORD).toBe('Je huidige wachtwoord klopt niet.');
@@ -29,8 +29,8 @@ test('profielmenu, paginatitel, naam en wachtwoord', () => {
   });
 });
 
-// Spec eigen-account, deel 2: de teksten van Sessies, E-mailadres en /email-bevestigen letterlijk uit de spec. Gelezen met
-// Reflect.get, zodat dit compileert voordat de sleutels bestaan; de developer volgt deze namen in src/web/copy/ui.ts.
+// Spec eigen-account, part 2: the texts of Sessies, E-mailadres and /email-bevestigen verbatim from the spec. Read with
+// Reflect.get, so this compiles before the keys exist; the developer follows these names in src/web/copy/ui.ts.
 function read(path: readonly string[]): unknown {
   let current: unknown = copy;
   for (const key of path)

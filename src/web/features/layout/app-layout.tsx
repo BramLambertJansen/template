@@ -28,11 +28,11 @@ function useMenuItems(): MenuItem[] {
   ];
 }
 
-// In de schilwissel op /design-system: terug naar de gewone navigatie (geen navigatie-item, spec schillen).
+// In the shell switch on /design-system: back to the ordinary navigation (no navigation item, spec schillen).
 function voorbeeldActions(): ReactNode {
   return (
     <>
-      {/* exact: alleen actief op precies deze URL, dus nooit in de schilwissel zelf. */}
+      {/* exact: active only on precisely this URL, so never in the shell switch itself. */}
       <Button asChild variant="ghost">
         <Link to="/design-system" search={{ vak: 'schillen' }} activeOptions={{ exact: true }}>
           {copy.schillen.gewoneNavigatie}
@@ -43,15 +43,18 @@ function voorbeeldActions(): ReactNode {
   );
 }
 
-// Layout voor ingelogde schermen (spec accountbeheer): sidebar per rol, themaschakelaar en profielmenu met "Mijn account"
-// (spec eigen-account) boven "Uitloggen". Op /design-system kiest ?schil=topbalk of ?schil=sidebar de schil met
-// voorbeeldnavigatie (spec schillen), alleen met design-system:read; elders of zonder dat recht telt schil niet.
+// Layout for logged-in screens (spec accountbeheer): sidebar per role, theme switch and profile menu with
+// "Mijn account" (spec eigen-account) above "Uitloggen". On /design-system ?schil=topbalk or ?schil=sidebar chooses the
+// shell with example navigation (spec schillen), only with design-system:read; elsewhere or without that permission
+// schil does not count.
 export function AppLayout() {
   const me = useMe();
   const menuItems = useMenuItems();
-  // resolvedLocation: pas als het nieuwe scherm gerenderd is (ook na een lazy route of loader), niet bij de start van het laden.
+  // resolvedLocation: only when the new screen has rendered (also after a lazy route or loader), not at the start of
+  // loading.
   const location = useRouterState({ select: (state) => state.resolvedLocation ?? state.location });
-  // Versie en build onderaan in de schil (spec release-versie); zonder antwoord en op /design-system geen voet.
+  // Version and build at the bottom of the shell (spec release-versie); without an answer and on /design-system no
+  // footer.
   const metVoet = toontBuildInfo(location.pathname);
   const buildData = useBuildInfo(metVoet).data;
   const buildInfo = metVoet ? (buildData ?? undefined) : undefined;

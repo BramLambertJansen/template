@@ -9,13 +9,13 @@ import { ThemePicker } from './theme-picker.tsx';
 import { vakPanels } from './vak-panels.tsx';
 import { vakFrom, vakken } from './vakken.ts';
 
-// Catalogus van de basiskit als toolbox voor de beheerder (framework §7, specs design-system en designsystem-toolbox), ook
-// in productie achter guard('design-system:read'). Elke component met elke variant, verdeeld over tabbladen; het open
-// tabblad staat in de zoekparameter `vak`. De teksten zijn voorbeelden, geen app-teksten. Alleen voorbeelddata en geen
-// API-aanroepen: de chunk is statisch en voor iedereen te downloaden (design-system/AC-10). Layout en providers worden via
-// de echte app-compositie gedemonstreerd (ADR 0048); schermcomponenten hebben previews.
+// Catalogue of the base kit as a toolbox for the admin (framework §7, specs design-system and designsystem-toolbox),
+// also in production behind guard('design-system:read'). Every component with every variant, divided over tabs; the
+// open tab is in the search parameter `vak`. The texts are examples, not app texts. Sample data only and no API calls:
+// the chunk is static and downloadable by everyone (design-system/AC-10). Layout and providers are demonstrated through
+// the real app composition (ADR 0048); screen components have previews.
 
-// Toon opent eerst het tabblad; pas als dat zichtbaar is, kan de sectie de focus krijgen.
+// Toon first opens the tab; only when that is visible can the section get the focus.
 function useCatalogueNavigation() {
   const { search, setQuery, setFilter } = useListSearch();
   const vak = vakFrom(search['vak']);
@@ -33,7 +33,7 @@ function useCatalogueNavigation() {
       setFilter('vak', vakFrom(id));
     },
     show: (target: ExampleTarget) => {
-      // Ook zonder `vak` in de URL komt het tabblad erin, zodat Terug na Toon altijd een stap is (AC-3).
+      // Even without `vak` in the URL the tab gets in, so Back after Toon is always one step (AC-3).
       if (search['vak'] !== target.vak) setFilter('vak', target.vak);
       setPending(target);
     },
@@ -42,7 +42,7 @@ function useCatalogueNavigation() {
 
 export function DesignSystemPage() {
   const nav = useCatalogueNavigation();
-  // Spec app-thema (AC-16): de voorbeelden in een gekozen thema; alleen deze pagina, niet bewaard.
+  // Spec app-thema (AC-16): the examples in a chosen theme; this page only, not stored.
   const [previewTheme, setPreviewTheme] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-10">

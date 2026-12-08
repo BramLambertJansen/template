@@ -17,9 +17,10 @@ import {
 import { BackupCodesList } from '../account/backup-codes-list.tsx';
 import { useFinishLogin } from './queries.ts';
 
-// Inloggen (spec accountbeheer) in stappen binnen één route: wachtwoord → code (admin met TOTP) of instellen (admin zonder
-// TOTP). Wachtwoord, TOTP-sleutel en herstelcodes blijven in het geheugen van deze pagina, nooit in de URL of opslag. Herstelcodes
-// (ADR 0113): na de eerste juiste code bij instellen het scherm "Herstelcodes"; bij inloggen kan een herstelcode TOTP vervangen.
+// Login (spec accountbeheer) in steps within one route: password → code (admin with TOTP) or enrolment (admin without
+// TOTP). Password, TOTP key and recovery codes stay in the memory of this page, never in the URL or storage. Recovery
+// codes (ADR 0113): after the first correct code at enrolment the screen "Herstelcodes"; at login a recovery code can
+// replace TOTP.
 
 type Step =
   | { readonly kind: 'credentials' }
@@ -44,7 +45,7 @@ function Credentials({ onStep, finish }: { onStep: (step: Step) => void; finish:
       await finish();
     } catch (error) {
       if (!(error instanceof ApiError && error.code === 'MFA_REQUIRED')) throw error;
-      // Admin zonder TOTP (spec accounts/AC-4): eerst instellen; Better Auth vraagt daarvoor het wachtwoord.
+      // Admin without TOTP (spec accounts/AC-4): enrol first; Better Auth asks for the password for that.
       onStep({ kind: 'setup', ...(await auth.enableTotp(password)) });
     }
   };
@@ -62,7 +63,7 @@ function Credentials({ onStep, finish }: { onStep: (step: Step) => void; finish:
   );
 }
 
-// autoFocus alleen als het veld het eerste op het scherm is (bij instellen staat de QR-code eerst).
+// autoFocus only if the field is the first on the screen (at enrolment the QR code comes first).
 function CodeForm({
   submitLabel,
   finish,
@@ -88,7 +89,7 @@ function CodeForm({
   );
 }
 
-// Inloggen met een herstelcode in plaats van TOTP; dezelfde afronding als na een TOTP-code.
+// Log in with a recovery code instead of TOTP; the same completion as after a TOTP code.
 function BackupCodeForm({ finish, onStep }: { finish: () => Promise<void>; onStep: (step: Step) => void }) {
   const form = useZodForm(backupCodeInput, { code: '' });
   const submit = async ({ code }: { code: string }) => {
@@ -171,7 +172,7 @@ export function LoginPage({ notice, redirect }: LoginPageProps) {
   }
   if (step.kind === 'setup') {
     const { backupCodes } = step;
-    // Pas na de eerste juiste TOTP-code: dan is TOTP actief en gelden de codes.
+    // Only after the first correct TOTP code: then TOTP is active and the codes apply.
     const showCodes = () => {
       setStep({ kind: 'backupCodes', codes: backupCodes });
       return Promise.resolve();

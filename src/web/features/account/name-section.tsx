@@ -4,7 +4,7 @@ import { copy } from '#web/copy/ui.ts';
 import { Card, CardContent, Form, FormField, Input, Notice, Section, useZodForm } from '#web/ui/index.ts';
 import { useRename } from './queries.ts';
 
-// Spec eigen-account, AC-2: de eigen naam; daarna tonen het profielmenu en /api/me de nieuwe naam.
+// Spec eigen-account, AC-2: your own name; afterwards the profile menu and /api/me show the new name.
 export function NameSection({ name }: { readonly name: string }) {
   const rename = useRename();
   const [saved, setSaved] = useState(false);

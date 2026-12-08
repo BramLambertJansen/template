@@ -3,8 +3,8 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { TypeSample, type TypeSampleProps } from './index.ts';
 import * as sourceModule from './type-sample.tsx';
 
-// semantische-tokens/AC-21 (3c). Statische import uit de barrel, zodat de echte props-types gecontroleerd worden; de
-// glob toetst alleen dat het bronbestand precies src/web/ui/type-sample.tsx is.
+// semantische-tokens/AC-21 (3c). Static import from the barrel, so the real props types are checked; the glob only
+// tests that the source file is exactly src/web/ui/type-sample.tsx.
 const SIZES = ['sm', 'base', 'lg', 'xl', '2xl'] as const;
 const WEIGHTS = ['normal', 'medium', 'semibold'] as const;
 const source = import.meta.glob('./type-sample.tsx');
@@ -17,7 +17,7 @@ function sample(props: TypeSampleProps, text: string) {
   return [...screen.getByText(text, { exact: true }).classList];
 }
 
-// Alleen de klassen van de tokenfamilies tellen; kleur (text-foreground) of layout mag erbij.
+// Only the classes of the token families count; colour (text-foreground) or layout may be added.
 const sizeClasses = (classes: readonly string[]) => classes.filter((cls) => /^text-(sm|base|lg|xl|2xl)$/.test(cls));
 const weightClasses = (classes: readonly string[]) =>
   classes.filter((cls) => /^font-(normal|medium|semibold|bold|light)$/.test(cls));
