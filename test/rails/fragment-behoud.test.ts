@@ -5,8 +5,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsKrimp } from '../../scripts/kit/check-docs.mjs';
 
-// Leerpunt #877: een PR op een hergebruikte branchnaam overschreef een changelogfragment dat al op main stond en nog niet
-// was uitgebracht. Een gewijzigd fragment (status M tegenover de merge-base met origin/main) is een blokkerende melding.
+// Lesson #877: a PR on a reused branch name overwrote a changelog fragment that was already on main and not yet
+// released. A changed fragment (status M against the merge base with origin/main) is a blocking finding.
 const MAP = 'docs/template-changelog.d';
 const SLEUTEL = 'docs:fragment-behoud:';
 const fragment = (tekst: string) => `---\nsoort: fix\n---\n\n- ${tekst}\n\n### Bij een update\n\n- niets\n`;
@@ -28,7 +28,7 @@ function schrijf(root: string, naam: string, inhoud: string): void {
   writeFileSync(path.join(root, naam), inhoud);
 }
 
-/** Fixture-repo met een basis-commit die origin/main is; daarna kan de test wijzigen. */
+/** Fixture repo with a base commit that is origin/main; after that the test can make changes. */
 function repo(bestanden: Record<string, string>, metOrigin = true): string {
   const root = mkdtempSync(path.join(tmpdir(), 'fragment-behoud-'));
   mappen.push(root);

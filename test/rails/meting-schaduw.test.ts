@@ -6,8 +6,8 @@ import { afterEach, expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 import { controle } from './schaduw-kit';
 
-// Spec schaduwmodus (docs/template/specs/schaduwmodus.md), AC-12: `pnpm meting --schaduw` als proces, met METING_DIR op een
-// tijdelijke map en een tijdelijke repo met .kit/schaduw.json als werkmap. Tests vóór de bouw.
+// Spec schaduwmodus (docs/template/specs/schaduwmodus.md), AC-12: `pnpm meting --schaduw` as a process, with METING_DIR
+// on a temporary directory and a temporary repo with .kit/schaduw.json as working directory. Tests before the build.
 const root = process.cwd();
 const dirs: string[] = [];
 afterEach(() => {

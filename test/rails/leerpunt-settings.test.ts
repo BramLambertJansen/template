@@ -1,15 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Spec leerlus (docs/specs/leerlus.md) AC-8, ADR 0059 punt 3. Exacte vorm van de allow-regel in .claude/settings.json:
+// Spec leerlus (docs/specs/leerlus.md) AC-8, ADR 0059 point 3. Exact form of the allow rule in .claude/settings.json:
 //
 //   "Bash(gh issue create --repo <template.repository> --label leerpunt *)"
 //
-// met <template.repository> letterlijk de waarde uit .claude/gates.json. Geen andere allow-regel mag een
-// `gh issue create` dekken (ook geen `Bash(gh *)`, `Bash(gh issue *)` of de oude vorm `Bash(gh issue create:*)`).
-// GEWIJZIGD (template-repo AC-11, R-TEST-02: de spec noemt dit bestand): de allow-regel noemt `template.repository`; vroeger
-// `onderhoud.repository`, in een app de constante TEMPLATE_REPOSITORY die vervalt. Settings lezen geen configuratie, dus de
-// regel blijft letterlijk; deze test bindt hem aan de sleutel.
+// with <template.repository> literally the value from .claude/gates.json. No other allow rule may cover a
+// `gh issue create` (also not `Bash(gh *)`, `Bash(gh issue *)` or the old form `Bash(gh issue create:*)`).
+// CHANGED (template-repo AC-11, R-TEST-02: the spec names this file): the allow rule names `template.repository`;
+// formerly `onderhoud.repository`, in an app the constant TEMPLATE_REPOSITORY that is withdrawn. Settings read no
+// configuration, so the rule stays literal; this test binds it to the key.
 
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
@@ -27,7 +27,7 @@ const repoValue = child(child(gates, 'template'), 'repository');
 const REPO = String(repoValue);
 const RULE = `Bash(gh issue create --repo ${REPO} --label leerpunt *)`;
 
-/** Bash-permissieregel als regex: `*` is willekeurige tekst, een afsluitende `:*` is een prefix (oude vorm). */
+/** Bash permission rule as a regex: `*` is any text, a closing `:*` is a prefix (old form). */
 function matcher(rule: string): RegExp | null {
   const body = /^Bash\((.*)\)$/s.exec(rule)?.[1];
   if (body === undefined) return null;

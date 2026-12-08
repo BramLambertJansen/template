@@ -158,7 +158,7 @@ describe('gate-fast', () => {
   });
 });
 
-// Leerpunt #1000: in de cloud wordt de uitvoer afgekapt en staat de oorzaak onderaan; daarom een kopblok bovenaan.
+// Lesson #1000: in the cloud the output is cut off and the cause is at the bottom; hence a header block at the top.
 describe('gate-fast kopblok', () => {
   const FAIL_REGELS = (aantal: number) =>
     Array.from(

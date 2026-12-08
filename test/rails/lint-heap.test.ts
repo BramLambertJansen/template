@@ -2,10 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 
-// ESLint met getypeerde regels piekt boven de standaardheap van Node (gemeten 19 november 2026: 2379 MB tegen een limiet
-// van 2144 MB in een cloudsessie). Daarom geven lint en lint:prune ESLint zelf een grotere heap mee, als vlag
-// van node en niet via NODE_OPTIONS: zo geldt hij alleen voor ESLint, blijft de NODE_OPTIONS van de gebruiker staan en
-// werkt het ook in een shell zonder inline env-toewijzing.
+// ESLint with typed rules peaks above the default heap of Node (measured 19 November 2026: 2379 MB against a limit
+// of 2144 MB in a cloud session). So lint and lint:prune give ESLint itself a larger heap, as a flag
+// of node and not via NODE_OPTIONS: that way it applies only to ESLint, the user's NODE_OPTIONS stays in place and
+// it also works in a shell without inline env assignment.
 const ESLINT = 'node --max-old-space-size=4096 node_modules/eslint/bin/eslint.js .';
 
 async function scripts() {

@@ -5,13 +5,14 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// Weigeringen en subagents per rol in `pnpm meting` (spec agents-leveren, PR-1), met METING_DIR op een tijdelijke map.
+// Refusals and subagents per role in `pnpm meting` (spec agents-leveren, PR-1), with METING_DIR on a temporary
+// directory.
 const root = process.cwd();
 const BRANCH = 'feat/x';
 
 type Regel = { e: string; a?: string; id?: string; tool?: string; k?: string; tc?: unknown };
 
-// Zonder standaardrol: een regel zonder `a` is een oude meetregel (rol onbekend).
+// Without a default role: a line without `a` is an old metrics line (role unknown).
 function map(bestanden: Record<string, (Regel | string)[]>): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'meting-per-rol-'));
   for (const [naam, regels] of Object.entries(bestanden))

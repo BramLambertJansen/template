@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Spec leerlus-bewijs AC-12, ADR 0101 punt 5. Naast de allow-regel voor `gh issue create` (test/rails/leerpunt-settings.test.ts)
-// staan in .claude/settings.json precies drie regels, met <repo> letterlijk `template.repository` uit .claude/gates.json:
+// Spec leerlus-bewijs AC-12, ADR 0101 point 5. Beside the allow rule for `gh issue create`
+// (test/rails/leerpunt-settings.test.ts) .claude/settings.json holds exactly three rules, with <repo> literally
+// `template.repository` from .claude/gates.json:
 //
 //   Bash(gh issue comment --repo <repo> *)   Bash(gh issue edit --repo <repo> *)   Bash(gh issue close --repo <repo> *)
 //
-// De vorm is dus `gh issue <actie> --repo <repo> <nr> …`; met `-R`, een andere repo of zonder repo dekt geen regel het commando.
+// So the form is `gh issue <actie> --repo <repo> <nr> …`; with `-R`, another repo or without a repo no rule covers the
+// command.
 
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
@@ -24,7 +26,7 @@ const REPO = String(child(child(gates, 'template'), 'repository'));
 const ACTIES = ['comment', 'edit', 'close'] as const;
 const regel = (actie: string) => `Bash(gh issue ${actie} --repo ${REPO} *)`;
 
-/** Bash-permissieregel als regex: `*` is willekeurige tekst, een afsluitende `:*` is een prefix (oude vorm). */
+/** Bash permission rule as a regex: `*` is any text, a closing `:*` is a prefix (old form). */
 function matcher(rule: string): RegExp | null {
   const body = /^Bash\((.*)\)$/s.exec(rule)?.[1];
   if (body === undefined) return null;
@@ -86,8 +88,8 @@ describe('settings: allow-regels voor leerpunten bijwerken en sluiten', () => {
   });
 });
 
-// Spec leerlus-bewijs AC-19, ADR 0109 punt 3: `.claude/settings.json` verandert niet; de bestaande regel voor gh issue close
-// dekt ook `--reason completed`, naast `--duplicate-of`. Regressievergrendeling, nu al groen.
+// Spec leerlus-bewijs AC-19, ADR 0109 point 3: `.claude/settings.json` does not change; the existing rule for gh issue
+// close also covers `--reason completed`, beside `--duplicate-of`. Regression lock, already green now.
 describe('settings: sluiten als opgelost (AC-19)', () => {
   test.each([
     { naam: '--reason completed', command: `gh issue close --repo ${REPO} 5 --reason completed` },

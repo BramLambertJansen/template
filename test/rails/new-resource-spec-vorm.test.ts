@@ -6,12 +6,12 @@ import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 
-// Het spec-skelet van `pnpm new:resource` (fase 1) volgt de geldende sjabloon docs/specs/_template.md: dezelfde ##-koppen
-// in dezelfde volgorde, een sectie "Kopieer de vorm van" met een bestaand gouden voorbeeld, en onder "Open vragen" een
-// expliciete `OV-1 ⚠ open`-regel, zodat een bewust onvolledig voorstel niet voor een besluit kan doorgaan.
+// The spec skeleton of `pnpm new:resource` (phase 1) follows the current template docs/specs/_template.md: the same ##
+// headings in the same order, a section "Kopieer de vorm van" with an existing golden example, and under "Open vragen"
+// an explicit `OV-1 ⚠ open` line, so that a deliberately incomplete proposal cannot pass for a decision.
 
-// Bewuste afwijking: de generator zet "Open vragen" vooraan (de eigenaar beantwoordt ze eerst); het sjabloon zet ze
-// achteraan. De volgorde van alle andere koppen is gelijk; "Open vragen" wordt apart gecontroleerd.
+// Deliberate deviation: the generator puts "Open vragen" first (the owner answers them first); the template puts them
+// last. The order of all other headings is the same; "Open vragen" is checked separately.
 const UITZONDERING = 'Open vragen';
 
 function koppen(tekst: string): string[] {
@@ -22,7 +22,7 @@ function zonderUitzondering(lijst: string[]): string[] {
   return lijst.filter((kop) => kop !== UITZONDERING);
 }
 
-// De bestanden die plan() leest (zoals in new-resource.test.ts), in een tijdelijke map.
+// The files that plan() reads (as in new-resource.test.ts), in a temporary directory.
 const NODIG = [
   '.prettierrc.json',
   'db/ids.json',
@@ -98,7 +98,7 @@ describe('status (c)', () => {
   });
 });
 
-// Een repo met de gegenereerde spec en de paden die ze noemt (gekopieerd uit de echte repo).
+// A repo with the generated spec and the paths it names (copied from the real repo).
 async function overtredingen(spec: string) {
   const root = mkdtempSync(path.join(tmpdir(), 'new-resource-spec-vorm-docs-'));
   const bestanden: Record<string, string> = {

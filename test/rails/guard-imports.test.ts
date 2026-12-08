@@ -2,9 +2,9 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { guardEntries, guardImportViolations } from '../../scripts/kit/guard-imports.mjs';
 
-// Leerpunt #432: code die de guard (`.github/workflows/guard.yml`, zonder install, R-CI-07) of een hook
-// (alleen de eigen hookmap staat er op runtime, R-ROL-09) draait, laadt alleen Node-builtins en bestanden die er dan
-// zijn. Lokaal staan node_modules en de hele repo er wel, dus lint, typecheck en unit-tests zien het verschil niet.
+// Lesson #432: code that the guard (`.github/workflows/guard.yml`, without install, R-CI-07) or a hook
+// (only its own hook directory is there at runtime, R-ROLE-09) runs loads only Node builtins and files that are there
+// then. Locally node_modules and the whole repo are there, so lint, typecheck and unit tests do not see the difference.
 const fixtures = path.join(import.meta.dirname, 'fixtures/guard-imports');
 const vlag = path.join(import.meta.dirname, 'fixtures/guard-imports-vlag');
 
@@ -58,7 +58,8 @@ describe('overtredingen in de fixtures', async () => {
 describe('deze repo', () => {
   test('heeft guard-jobs en hooks als ingang', () => {
     const entries = guardEntries(process.cwd());
-    // GEWIJZIGD (templateregime AC-7, ADR 0089 punt 5): de jobs `document-status` en `diff-guard` zijn weg, dus hun scripts zijn geen ingang meer.
+    // CHANGED (templateregime AC-7, ADR 0089 point 5): the jobs `document-status` and `diff-guard` are gone, so their
+    // scripts are no longer an entry point.
     expect(entries).not.toContain('scripts/kit/check-document-status.mjs');
     expect(entries).toContain('scripts/kit/check-core.mjs');
     expect(entries).not.toContain('scripts/kit/diff-guard.mjs');

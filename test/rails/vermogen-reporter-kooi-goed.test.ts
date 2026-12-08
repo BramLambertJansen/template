@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
-// tests-naar-vermogen/AC-6, tak "kooi werkt": lokaal slaan tests over terwijl de kooi wél start. Dan volgt nog steeds één
-// ⚠-regel, maar zonder de kooireden. De uitslag van de kooi staat in de fixtureconfig vast (`provide: { kooi }`, de vorm
-// die test/setup/vermogen.ts levert), zodat de test overal hetzelfde meet. Zelfde opzet als vermogen-reporter.test.ts.
+// tests-naar-vermogen/AC-6, branch "cage works": locally tests skip while the cage does start. Then there is still one
+// ⚠ line, but without the cage reason. The outcome of the cage is fixed in the fixture config (`provide: { kooi }`, the
+// shape that test/setup/vermogen.ts provides), so that the test measures the same everywhere. Same setup as
+// vermogen-reporter.test.ts.
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const VITEST = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
 const REPORTER = path.join(ROOT, 'test', 'setup', 'skip-reporter.ts');

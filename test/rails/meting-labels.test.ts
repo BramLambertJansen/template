@@ -5,7 +5,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
-// Labels in de tekstuitvoer van scripts/kit/meting.mjs (#320, #364) en de help over deny-regels (#365).
+// Labels in the text output of scripts/kit/meting.mjs (#320, #364) and the help about deny rules (#365).
 const root = process.cwd();
 
 type Regel = { m?: string; e: string; s?: string; b?: string; k?: string; id?: string; tool?: string };
