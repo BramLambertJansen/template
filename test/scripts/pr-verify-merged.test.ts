@@ -12,8 +12,8 @@ const CLI = path.resolve(import.meta.dirname, '../../scripts/kit/pr-verify.mjs')
 const BRANCH = 'claude/merged-pr';
 const REPOSITORY = 'example/template';
 const MERGE_SHA = 'c0ffee'.repeat(6) + 'c0ff';
-const AFWIJKING = 'PR, branch of werkmap wijkt af van de gecontroleerde commit';
-const AFWIJKING_ZONDER = 'PR, branch of head wijkt af van de gecontroleerde commit';
+const MISMATCH = 'PR, branch of werkmap wijkt af van de gecontroleerde commit';
+const MISMATCH_NO_WORKTREE = 'PR, branch of head wijkt af van de gecontroleerde commit';
 const ROOTS: string[] = [];
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 'Test',
@@ -96,9 +96,9 @@ function fixture(): Fixture {
   git(root, ['config', 'remote.origin.url', `https://github.com/${REPOSITORY}.git`]);
   write(root, '.claude/gates.json', JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] }));
   write(root, '.claude/decisions.json', JSON.stringify({ version: 1, requiredChecks: ['gate:fast'], decisions: [] }));
-  write(root, 'README.md', '# basis\n');
+  write(root, 'README.md', '# base\n');
   git(root, ['add', '.']);
-  git(root, ['commit', '-q', '-m', 'test: basis']);
+  git(root, ['commit', '-q', '-m', 'test: base']);
   const head = git(root, ['rev-parse', 'HEAD']);
   git(root, ['update-ref', 'refs/remotes/origin/main', head]);
   git(root, ['switch', '-q', '-c', BRANCH]);
@@ -118,13 +118,13 @@ afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-const PADEN: { naam: string; args: string[]; afwijking: string }[] = [
-  { naam: 'normaal pad', args: [], afwijking: AFWIJKING },
-  { naam: '--zonder-werkmap', args: ['--zonder-werkmap'], afwijking: AFWIJKING_ZONDER },
+const PATHS: { name: string; args: string[]; mismatch: string }[] = [
+  { name: 'normal path', args: [], mismatch: MISMATCH },
+  { name: '--zonder-werkmap', args: ['--zonder-werkmap'], mismatch: MISMATCH_NO_WORKTREE },
 ];
 
-describe.each(PADEN)('pr:verify, $naam', ({ args, afwijking }) => {
-  test('ci-bewijs/AC-8: een gemergde PR stopt met exit 1 en een melding met "merged", de merge-SHA en origin/main', () => {
+describe.each(PATHS)('pr:verify, $name', ({ args, mismatch }) => {
+  test('ci-bewijs/AC-8: a merged PR stops with exit 1 and a message with "merged", the merge SHA and origin/main', () => {
     const setup = fixture();
     stubGh(setup, { state: 'closed', merged: true, headSha: setup.head });
 
@@ -138,20 +138,20 @@ describe.each(PADEN)('pr:verify, $naam', ({ args, afwijking }) => {
     expect(result.stdout).not.toContain('gate:fast: success');
   });
 
-  test('ci-bewijs/AC-8: een gesloten, niet gemergde PR houdt de bestaande afwijkingsmelding', () => {
+  test('ci-bewijs/AC-8: a closed, unmerged PR keeps the existing mismatch message', () => {
     const setup = fixture();
     stubGh(setup, { state: 'closed', merged: false, headSha: setup.head });
 
     const result = run(setup, args);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain(afwijking);
+    expect(result.stderr).toContain(mismatch);
     expect(result.stderr).not.toContain(MERGE_SHA);
   });
 });
 
-describe('pr:verify, normaal pad: volgorde van de controles', () => {
-  test('ci-bewijs/AC-8: gemergd gaat voor de head-vergelijking, ook als de PR-head afwijkt', () => {
+describe('pr:verify, normal path: order of the checks', () => {
+  test('ci-bewijs/AC-8: merged comes before the head comparison, even if the PR head differs', () => {
     const setup = fixture();
     stubGh(setup, { state: 'closed', merged: true, headSha: 'f'.repeat(40) });
 
@@ -162,14 +162,14 @@ describe('pr:verify, normaal pad: volgorde van de controles', () => {
     expect(result.stderr).not.toContain('wijkt af');
   });
 
-  test('ci-bewijs/AC-8: een open PR met afwijkende head houdt de bestaande afwijkingsmelding', () => {
+  test('ci-bewijs/AC-8: an open PR with a different head keeps the existing mismatch message', () => {
     const setup = fixture();
     stubGh(setup, { state: 'open', merged: false, headSha: 'f'.repeat(40) });
 
     const result = run(setup, []);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain(AFWIJKING);
+    expect(result.stderr).toContain(MISMATCH);
     expect(result.stderr).not.toContain(MERGE_SHA);
   });
 });
