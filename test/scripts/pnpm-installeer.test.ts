@@ -501,26 +501,26 @@ interface ListenerCounts {
 const LISTENER_PRELOAD = `
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-const registreer = (at) => {
-  const regel = JSON.stringify({
+const record = (at) => {
+  const line = JSON.stringify({
     at,
     term: process.listenerCount('SIGTERM'),
     int: process.listenerCount('SIGINT'),
     hup: process.listenerCount('SIGHUP'),
   });
-  fs.appendFileSync(process.env.LISTENER_LOG, regel + '\\n');
+  fs.appendFileSync(process.env.LISTENER_LOG, line + '\\n');
 };
-const origineelMkdtemp = fs.mkdtempSync;
-const origineelRm = fs.rmSync;
+const originalMkdtemp = fs.mkdtempSync;
+const originalRm = fs.rmSync;
 fs.mkdtempSync = (prefix, ...rest) => {
-  const uit = origineelMkdtemp(prefix, ...rest);
-  if (String(prefix).endsWith('pnpm-setup-')) registreer('mkdtemp');
-  return uit;
+  const result = originalMkdtemp(prefix, ...rest);
+  if (String(prefix).endsWith('pnpm-setup-')) record('mkdtemp');
+  return result;
 };
-fs.rmSync = (pad, ...rest) => {
-  const uit = origineelRm(pad, ...rest);
-  if (String(pad).includes('pnpm-setup-')) registreer('rmSync');
-  return uit;
+fs.rmSync = (target, ...rest) => {
+  const result = originalRm(target, ...rest);
+  if (String(target).includes('pnpm-setup-')) record('rmSync');
+  return result;
 };
 syncBuiltinESMExports();
 `;
@@ -547,19 +547,19 @@ function listenerCounts(): ListenerCounts[] {
   return readFileSync(log, 'utf8')
     .trim()
     .split('\n')
-    .map((regel) => unsafeCast<ListenerCounts>(JSON.parse(regel), 'JSON line written by the preload in this file'));
+    .map((line) => unsafeCast<ListenerCounts>(JSON.parse(line), 'JSON line written by the preload in this file'));
 }
 
 describe('pnpm-sandbox/AC-9: signal handlers cover the whole base directory lifetime', () => {
   test.each(['mkdtemp', 'rmSync'] as const)(
     'pnpm-sandbox/AC-9: SIGTERM, SIGINT and SIGHUP handlers are registered at %s time',
     (at) => {
-      const stand = listenerCounts().filter((s) => s.at === at);
+      const counts = listenerCounts().filter((s) => s.at === at);
 
-      expect(stand, `no ${at} call recorded`).toHaveLength(1);
-      expect(stand[0]?.term, 'SIGTERM listeners').toBeGreaterThanOrEqual(1);
-      expect(stand[0]?.int, 'SIGINT listeners').toBeGreaterThanOrEqual(1);
-      expect(stand[0]?.hup, 'SIGHUP listeners').toBeGreaterThanOrEqual(1);
+      expect(counts, `no ${at} call recorded`).toHaveLength(1);
+      expect(counts[0]?.term, 'SIGTERM listeners').toBeGreaterThanOrEqual(1);
+      expect(counts[0]?.int, 'SIGINT listeners').toBeGreaterThanOrEqual(1);
+      expect(counts[0]?.hup, 'SIGHUP listeners').toBeGreaterThanOrEqual(1);
     },
     40_000,
   );
