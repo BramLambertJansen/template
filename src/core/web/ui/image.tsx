@@ -23,8 +23,8 @@ export interface ImageProps {
   readonly className?: string;
 }
 
-// Losse afbeelding met vaste beeldverhouding (spec ui-weergave-basis); het foutpatroon volgt Gallery: na een fout de
-// fallback met tekst in dezelfde verhouding, een nieuwe src probeert opnieuw, geen retryloop.
+// A single image with a fixed aspect ratio (spec ui-weergave-basis); the error pattern follows Gallery: after an error
+// the fallback with text in the same ratio, a new src tries again, no retry loop.
 export function Image({ src, alt, unavailableText, ratio = 'video', decorative = false, className }: ImageProps) {
   assert(decorative ? alt === '' : alt.trim() !== '', 'Image needs a non-empty alt, or an empty alt when decorative');
   const [failedSource, setFailedSource] = useState<string | null>(null);

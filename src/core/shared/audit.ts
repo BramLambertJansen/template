@@ -12,20 +12,20 @@ export type AuditAction<Audit extends AuditActions> = Extract<keyof Audit, strin
 
 export type AuditDetails<Audit extends AuditActions, A extends AuditAction<Audit>> = z.input<Audit[A]['details']>;
 
-// Een auditregel in de transactie van de route (ADR 0051): alleen acties die de app met defineAuditActions registreerde.
+// An audit row in the route's transaction (ADR 0051): only actions the app registered with defineAuditActions.
 export type AuditFn<Audit extends AuditActions = AuditActions> = <A extends AuditAction<Audit>>(
   action: A,
   targetId: string,
   details: AuditDetails<Audit, A>,
 ) => Promise<void>;
 
-// Dezelfde patronen als de CHECK's op app.audit_log (spec audit-log, ADR 0051).
+// The same patterns as the CHECKs on app.audit_log (spec audit-log, ADR 0051).
 const ACTION_PATTERN = /^[a-z]+(\.[a-z_]+)+$/;
 const TARGET_PATTERN = /^[a-z_]+$/;
 
-// Een fout in de registratie gooit bij het aanmaken, dus bij het opstarten (zoals defineErrorCodes). `core.` en het doeltype
-// `account` zijn voor core; de database weigert ze in app.audit ook (22023).
-// `details` wordt strict geparsed: een onbekende sleutel faalt, zodat er niets ongeregistreerds in het log belandt.
+// An error in the registration throws on creation, so at startup (like defineErrorCodes). `core.` and the target type
+// `account` are reserved for core; the database refuses them in app.audit too (22023).
+// `details` is parsed strictly: an unknown key fails, so nothing unregistered ends up in the log.
 export function defineAuditActions<const Map extends AuditActions>(map: Map): Map {
   const strict = Object.entries(map).map(([action, def]): [string, AuditActionDef] => {
     checkAction(action, def);

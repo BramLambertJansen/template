@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 
-// Zet een app-thema op een deel van de app (spec app-thema, deel C): componenten erbinnen rekenen met de tokens van dat
-// thema, erbuiten met die van het document. `display: contents`: de wrapper voegt geen box toe aan de layout. Zonder thema
-// (null) erft de deelboom het thema van het document. Meldingen (ToastProvider) staan buiten elke scope en volgen het document.
+// Applies an app theme to a part of the app (spec app-thema, part C): components inside it use the tokens of that
+// theme, outside it those of the document. `display: contents`: the wrapper adds no box to the layout. Without a theme
+// (null) the subtree inherits the theme of the document. Toasts (ToastProvider) sit outside every scope and follow the
+// document.
 export function ThemeScope({ theme, children }: { readonly theme: string | null; readonly children: ReactNode }) {
   return (
     <div data-app-theme={theme ?? undefined} className="contents">

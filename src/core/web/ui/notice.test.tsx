@@ -6,8 +6,8 @@ import { Notice } from './notice.tsx';
 
 afterEach(cleanup);
 
-// semantische-tokens/AC-12 (OV-7): success en warning zijn een status (role="status"), alleen error onderbreekt
-// (role="alert"). De tonen success/warning bestaan pas na de bouw (3b); tot dan zou het type ze weigeren.
+// semantische-tokens/AC-12 (OV-7): success and warning are a status (role="status"), only error interrupts
+// (role="alert"). The tones success/warning exist only after the build (3b); until then the type would refuse them.
 const tone = (value: string) =>
   unsafeCast<NonNullable<ComponentProps<typeof Notice>['tone']>>(
     value,

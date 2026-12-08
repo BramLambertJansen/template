@@ -10,8 +10,9 @@ import { createApp } from './create-app.ts';
 import { parseErrorBody } from './error-body.test-helper.ts';
 import { request } from './request.test-helper.ts';
 
-// Rate limit van app-routes (spec rate-limit): categorie per contract, grenzen naar withUser, telling vóór de validatie,
-// Retry-After bij RATE_LIMITED. De telling zelf (database) staat in db/tests/rate_limits.sql en test/api/rate-limit.int.test.ts.
+// Rate limit of app routes (spec rate-limit): category per contract, limits to withUser, counting before validation,
+// Retry-After on RATE_LIMITED. The counting itself (database) is in db/tests/rate_limits.sql and
+// test/api/rate-limit.int.test.ts.
 const user = { role: 'user', sessionStrength: 'password' } as const;
 const notes = defineRoute(notesContract, ({ input }) => ({ id: input.id, by: 'x' }));
 const create = defineRoute(
@@ -41,7 +42,7 @@ const post = (body: string): RequestInit => ({
   body,
 });
 
-// Een withUser die de opties bijhoudt en, als `blocked` gezet is, RATE_LIMITED gooit zoals de echte telling.
+// A withUser that records the options and, when `blocked` is set, throws RATE_LIMITED like the real counting.
 function recording(blocked?: number) {
   const seen: WithUserOptions[] = [];
   const base = fakeDeps(user);

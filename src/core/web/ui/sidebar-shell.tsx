@@ -4,10 +4,11 @@ import { shellMenuButton, shellMenuSheet } from './shell-menu.tsx';
 import { Sidebar } from './sidebar.tsx';
 import { Topbar } from './topbar.tsx';
 
-// Schil met sidebar (spec schillen): sidebar links (vanaf md, breedte --shell-sidebar-width), topbalk met profielmenu,
-// inhoud. Op smalle schermen opent de menuknop dezelfde navigatie in een sheet. Breakpoints in CSS, geen matchMedia
-// (framework §7). Skip-link, focus, offline-melding en afdrukken komen uit ShellFrame; meldingen uit ToastProvider.
-// Zonder nav-items geen nav, menuknop of sheet; de kolom blijft, zodat de indeling gelijk is aan die met items.
+// Shell with a sidebar (spec schillen): sidebar on the left (from md, width --shell-sidebar-width), top bar with
+// profile menu, content. On narrow screens the menu button opens the same navigation in a sheet. Breakpoints in CSS, no
+// matchMedia (framework §7). Skip link, focus, offline notice and printing come from ShellFrame; toasts from
+// ToastProvider. Without nav items no nav, menu button or sheet; the column stays, so the layout matches the one with
+// items.
 export function SidebarShell({ nav, userName, menuItems, topbarActions, routeKey, buildInfo, children }: ShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const hasNav = nav.length > 0;

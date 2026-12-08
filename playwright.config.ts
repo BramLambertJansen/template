@@ -2,30 +2,30 @@ import { defineConfig, devices } from '@playwright/test';
 import { availableParallelism } from 'node:os';
 import { weinigGeheugen } from './scripts/kit/geheugen.mjs';
 
-// E2E draait altijd tegen de echte lokale stack, nooit met een gemockte API. Lokaal start de eigenaar die met
-// `pnpm dev`; in de runner van `pnpm ui:check` (ADR 0044) start Playwright de API en Vite zelf.
+// E2E always runs against the real local stack, never with a mocked API. Locally the owner starts it with
+// `pnpm dev`; in the runner of `pnpm ui:check` (ADR 0044) Playwright starts the API and Vite itself.
 const webPort = process.env['WEB_PORT'] ?? '5173';
-// Dezelfde origin als APP_ORIGIN: anders weigeren de CSRF-controle en Better Auth elke POST (localhost ≠ 127.0.0.1).
+// The same origin as APP_ORIGIN: otherwise the CSRF check and Better Auth refuse every POST (localhost ≠ 127.0.0.1).
 const baseURL = process.env['APP_ORIGIN'] ?? `http://localhost:${webPort}`;
 const inRunner = process.env['RUNNER'] === '1';
 const outputDir = process.env['RUNNER_OUTPUT_DIR'];
-// Een deel van de e2e-suite in CI (ADR 0076 punt 4): `UI_DEEL=1/2` of `2/2`; leeg of afwezig draait alles.
+// A shard of the e2e suite in CI (ADR 0076 point 4): `UI_DEEL=1/2` or `2/2`; empty or absent runs everything.
 const uiDeel = process.env['UI_DEEL'] ?? '';
 const shard = /^([12])\/2$/.exec(uiDeel)?.[1];
 if (uiDeel !== '' && shard === undefined) throw new Error(`UI_DEEL moet 1/2 of 2/2 zijn, niet ${uiDeel}`);
 
 export default defineConfig({
   testDir: 'e2e',
-  // De prod-smoke draait alleen tegen de image (playwright.smoke.config.ts, scripts/check-image.sh).
+  // The prod smoke runs only against the image (playwright.smoke.config.ts, scripts/check-image.sh).
   testIgnore: '**/*.smoke.spec.ts',
   forbidOnly: true,
-  // De helft van de cores, hooguit 4: elke worker draait een eigen Chromium naast de API en Vite.
+  // Half of the cores, at most 4: every worker runs its own Chromium next to the API and Vite.
   workers: weinigGeheugen() ? 1 : Math.min(4, Math.max(1, Math.floor(availableParallelism() / 2))),
-  // Overgangen ingekort (styles/index.css): axe meet anders kleuren halverwege transition-colors (flaky contrast).
-  // In de runner bij een rode test een trace (DOM, netwerk, console per stap) en een screenshot in outputDir; CI uploadt die
-  // als runner-output-<n>. Zo is een instabiele test na één keer rood te verklaren, zonder hem lokaal te herhalen. Zonder
-  // screencast in de trace: dat is het duurste deel van de opname, die bij elke test meeloopt. Geen retries: die verbergen
-  // instabiliteit.
+  // Transitions shortened (styles/index.css): otherwise axe measures colors halfway through transition-colors (flaky contrast).
+  // In the runner, on a red test, a trace (DOM, network, console per step) and a screenshot in outputDir; CI uploads them
+  // as runner-output-<n>. So an unstable test can be explained after one red run, without repeating it locally. Without
+  // screencast in the trace: that is the most expensive part of the recording, which runs along with every test. No
+  // retries: they hide instability.
   use: {
     baseURL,
     reducedMotion: 'reduce',

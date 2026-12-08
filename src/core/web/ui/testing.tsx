@@ -9,13 +9,13 @@ import { PageHeader } from './page-header.tsx';
 import { ShellSessionProvider } from './shell-frame.tsx';
 import { ToastProvider } from './toast.tsx';
 
-// Alleen voor testbestanden (dependency-cruiser: testing-alleen-in-tests): de contracttest van een schil (spec schillen).
-// shellContract(Schil, opties) eist wat ShellFrame garandeert: één main; de skip-link is de eerste Tab-stop en zet de focus
-// op main; na een wissel van routeKey, en bij een mount nadat het document al een scherm toonde, staat de focus op de
-// h1; bij de eerste weergave verplaatst de schil de focus niet, ook niet onder StrictMode; OfflineNotice staat er precies
-// één keer; de schil rendert geen meldingen (geen [data-toaster] binnen de schil); bij afdrukken zijn navigatie en balk
-// verborgen. De suite toetst zowel zonder ShellSessionProvider als met (eerste weergave en een eerder getoond scherm).
-// Het eerste argument is het component zelf, zodat een check statisch ziet welke schil een suite toetst.
+// Only for test files (dependency-cruiser: testing-alleen-in-tests): the contract test of a shell (spec schillen).
+// shellContract(Schil, opties) demands what ShellFrame guarantees: one main; the skip link is the first Tab stop and
+// moves the focus to main; after a change of routeKey, and on a mount after the document already showed a screen, the
+// focus is on the h1; on the first display the shell does not move the focus, not even under StrictMode; OfflineNotice
+// is there exactly once; the shell renders no toasts (no [data-toaster] inside the shell); when printing, navigation
+// and bar are hidden. The suite tests both without ShellSessionProvider and with it (first display and a previously
+// shown screen). The first argument is the component itself, so a check can see statically which shell a suite tests.
 
 interface ContractShellProps {
   readonly routeKey?: string | undefined;
@@ -23,7 +23,7 @@ interface ContractShellProps {
 }
 
 export interface ShellContractOptions<Props extends ContractShellProps> {
-  // De props van de schil, zonder children en routeKey (die zet de suite).
+  // The props of the shell, without children and routeKey (the suite sets those).
   readonly props: Omit<Props, 'children' | 'routeKey'>;
 }
 
@@ -38,8 +38,8 @@ const nextFrame = async () => {
   });
 };
 
-// NavLink en het menu "Meer" lezen de router; een router zonder routes in het geheugen is genoeg. Eén per test, zodat een
-// rerender dezelfde router houdt.
+// NavLink and the menu "Meer" read the router; an in-memory router without routes is enough. One per test, so a
+// rerender keeps the same router.
 const testRouter = () =>
   createRouter({ routeTree: createRootRoute(), history: createMemoryHistory({ initialEntries: ['/'] }) });
 let router = testRouter();
@@ -54,7 +54,7 @@ function wrap(node: ReactNode, { session = false, strict = false }: Setup): Reac
   return strict ? <StrictMode>{withToasts}</StrictMode> : withToasts;
 }
 
-// De buitenste node van de schil: de voorouder van main direct onder de container van render().
+// The outermost node of the shell: the ancestor of main directly below the container of render().
 function shellRoot(container: HTMLElement): Element {
   let node: Element = screen.getByRole('main');
   while (node.parentElement !== null && node.parentElement !== container) node = node.parentElement;
@@ -68,14 +68,14 @@ function hiddenInPrint(element: Element, root: Element): boolean {
   return false;
 }
 
-// Eén geval van de contracttest: naam en een run die bij een schending gooit. De aanroeper ruimt na elk geval op
-// (cleanup, vi.restoreAllMocks); shellContract doet dat in afterEach.
+// One case of the contract test: a name and a run that throws on a violation. The caller cleans up after each case
+// (cleanup, vi.restoreAllMocks); shellContract does that in afterEach.
 export interface ShellContractCase {
   readonly naam: string;
   readonly run: () => Promise<void>;
 }
 
-// Intern: een geval mag synchroon zijn; shellContractCases maakt er een Promise van.
+// Internal: a case may be synchronous; shellContractCases turns it into a Promise.
 interface Geval {
   readonly naam: string;
   readonly run: () => void | Promise<void>;
@@ -83,8 +83,8 @@ interface Geval {
 
 type ShellFactory = (routeKey: string, title: string) => ReactNode;
 
-// De gevallen van de contracttest los (spec schillen, AC-10): zo toetst een test dat een kapotte schil de suite laat falen.
-// shellContract registreert precies deze gevallen als tests.
+// The cases of the contract test on their own (spec schillen, AC-10): so a test can check that a broken shell fails the
+// suite. shellContract registers exactly these cases as tests.
 export function shellContractCases<Props extends ContractShellProps>(
   Schil: ComponentType<Props>,
   opties: ShellContractOptions<Props>,
@@ -97,7 +97,7 @@ export function shellContractCases<Props extends ContractShellProps>(
         'props zonder children en routeKey plus die twee vormen samen de props van de schil',
       ),
     );
-  // Met buildInfo (spec release-versie): de schil moet hem doorgeven aan ShellFrame, ook als haar props hem niet noemen.
+  // With buildInfo (spec release-versie): the shell must pass it on to ShellFrame, even if its props do not name it.
   const withBuild: ShellFactory = (routeKey, title) =>
     createElement(
       Schil,
@@ -106,7 +106,7 @@ export function shellContractCases<Props extends ContractShellProps>(
         'de props van de schil plus buildInfo uit ShellProps; een schil die hem niet doorgeeft, faalt op de voet',
       ),
     );
-  // Elk geval met een eigen router, ook buiten shellContract.
+  // Every case with its own router, also outside shellContract.
   return [...structureCases(shell), ...focusCases(shell), ...buildCases(withBuild)].map((geval) => ({
     naam: geval.naam,
     run: async () => {
@@ -131,7 +131,8 @@ export function shellContract<Props extends ContractShellProps>(
 
 const CONTRACT_BUILD_INFO = { version: '9.8.7', build: 'abc1234' } as const;
 
-// Spec release-versie: de voet met versie en build staat onder de schil, buiten main, en is verborgen bij afdrukken.
+// Spec release-versie: the footer with version and build sits below the shell, outside main, and is hidden when
+// printing.
 function buildCases(shell: ShellFactory): Geval[] {
   return [
     {

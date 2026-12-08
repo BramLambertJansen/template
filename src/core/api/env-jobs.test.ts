@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { DEMO_DB_PASSWORDS, parseEnv } from './env.ts';
 
-// Spec achtergrondtaken (namespace jobs), deel B: de verplichte env JOBS_DATABASE_URL (jobs/AC-15) en de regels voor
-// het demo-wachtwoord buiten local/test (jobs/AC-16). Vorm als env-schema.test.ts.
+// Spec achtergrondtaken (namespace jobs), deel B: the mandatory env JOBS_DATABASE_URL (jobs/AC-15) and the rules for
+// the demo password outside local/test (jobs/AC-16). Same shape as env-schema.test.ts.
 const JOBS_URL = 'postgres://app_jobs:Rt5kN8dW3pQ6@db.example.com:5432/app';
 
 const production = {
@@ -63,7 +63,7 @@ describe('JOBS_DATABASE_URL: demo-wachtwoord buiten local/test', () => {
     expect(DEMO_DB_PASSWORDS).toContain('app_jobs');
   });
 
-  // Eén test per regel van DEMO_DB_PASSWORDS; de lijst is vast zodat een regel die verdwijnt de test laat falen.
+  // One test per entry of DEMO_DB_PASSWORDS; the list is fixed so that an entry that disappears makes the test fail.
   test.each(['postgres', 'app_migrator', 'api_user', 'auth_service', 'password', 'app_jobs'])(
     'jobs/AC-16: wachtwoord %s (DEMO_DB_PASSWORDS) faalt in production',
     (password) => {

@@ -10,9 +10,9 @@ import type { RunningServer, ServeOptions } from '../http/serve.ts';
 import type { Mail, SendMail } from '../mail/smtp.ts';
 import { composeServer, type ServerAppDeps } from './compose.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-8, het deel van core: composeServer geeft `build` in de
-// deps aan buildApp als env.buildSha gezet is, en laat de sleutel anders weg. Nagebootste parts, geen database en geen
-// open poort (de vorm van compose.test.ts).
+// Spec release-versie (docs/template/specs/release-versie.md), AC-8, the core part: composeServer passes `build` in the
+// deps to buildApp when env.buildSha is set, and leaves the key out otherwise. Faked parts, no database and no open
+// port (the shape of compose.test.ts).
 interface Services {
   readonly tag: 'services-van-de-test';
 }
@@ -26,7 +26,7 @@ const seedAccounts = {
   admin: { email: 'beheer@compose.test', name: 'Beheerder' },
 };
 
-// appEnv 'test': zonder dev-login, zodat alleen `build` het verschil tussen de gevallen is.
+// appEnv 'test': without dev login, so that only `build` is the difference between the cases.
 const ENV: Env = {
   appEnv: 'test',
   appOrigin: 'https://app.example.test:8443',
@@ -58,7 +58,7 @@ function fakeParts() {
     withUser: vi.fn<WithUser>(async (_actor, work) => work(fakeTx, { role: null })),
     pingDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
     closeDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    // Achtergrondtaken (spec achtergrondtaken): nagebootst, geen taak draait iets.
+    // Background jobs (spec achtergrondtaken): faked, no job runs anything.
     withJob: vi.fn<WithJob>(() => Promise.resolve({ ran: false })),
     purgeAppTables: vi.fn<(withJob: WithJob, signal?: AbortSignal) => Promise<unknown>>(() => Promise.resolve()),
     checkJobsDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
@@ -70,7 +70,7 @@ function fakeParts() {
   };
 }
 
-// Stelt de koppeling samen; `received` zijn de deps die buildApp krijgt.
+// Composes the wiring; `received` are the deps that buildApp gets.
 function harness(env: Env) {
   const received: ServerAppDeps<Services>[] = [];
   const services: Services = { tag: 'services-van-de-test' };

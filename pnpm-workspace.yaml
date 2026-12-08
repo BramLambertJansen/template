@@ -1,23 +1,23 @@
-# Eén pakket; dit bestand bestaat voor de pnpm-instellingen (supply chain, docs/framework.md §6).
+# One package; this file exists for the pnpm settings (supply chain, docs/framework.md §6).
 packages:
   - "."
 
-# Weiger een afwijkende installatie vóór run/exec; herstel alleen via een expliciete install.
+# Refuse a deviating installation before run/exec; repair only via an explicit install.
 verifyDepsBeforeRun: error
 
-# Nieuwe versies pas na 7 dagen (in minuten).
+# New versions only after 7 days (in minutes).
 minimumReleaseAge: 10080
-# Weiger een versie die met minder vertrouwen gepubliceerd is dan de vorige.
+# Refuse a version published with less trust than the previous one.
 trustPolicy: no-downgrade
-# Uitzonderingen per exacte versie, met reden (akkoord eigenaar):
-# - semver@6.3.1 (via @babel/core van @tanstack/router-plugin): de beveiligingspatch (CVE-2022-25883) op de oude 6.x-tak,
-#   gepubliceerd zonder provenance na een 7.x met provenance; geen overname.
+# Exceptions per exact version, with a reason (owner approval):
+# - semver@6.3.1 (via @babel/core of @tanstack/router-plugin): the security patch (CVE-2022-25883) on the old 6.x branch,
+#   published without provenance after a 7.x with provenance; no takeover.
 trustPolicyExclude:
   - semver@6.3.1
-# Install-scripts alleen voor expliciet toegestane pakketten.
+# Install scripts only for explicitly allowed packages.
 strictDepBuilds: true
-# lefthook: geen postinstall; scripts/bootstrap.sh draait `lefthook install` zelf.
+# lefthook: no postinstall; scripts/bootstrap.sh runs `lefthook install` itself.
 allowBuilds:
   lefthook: false
-# node_modules zonder symlinks buiten de repo: de runner mount alleen de repo (ADR 0044).
+# node_modules without symlinks outside the repo: the runner mounts only the repo (ADR 0044).
 enableGlobalVirtualStore: false

@@ -3,9 +3,9 @@ import { maxCursorLength } from './cursor.ts';
 import { MAX_CURSOR_LENGTH } from './limits.ts';
 import { defineListSearch } from './list-search.ts';
 
-// Spec lijstpagina/AC-13: precies gelijk aan MAX_CURSOR_LENGTH gooit niet. Met de echte grens (4096) is dat niet te raken:
-// maxCursorLength geeft voor n delen een bytetelling ≡ 3n+1 (mod 6), en 4096 vraagt precies 3072 bytes (≡ 0 mod 6).
-// Daarom hier een grens die maxCursorLength wel precies haalt; de test zoekt de bijbehorende declaratie zelf op.
+// Spec lijstpagina/AC-13: exactly equal to MAX_CURSOR_LENGTH does not throw. The real limit (4096) cannot hit that:
+// maxCursorLength gives for n parts a byte count ≡ 3n+1 (mod 6), and 4096 asks for exactly 3072 bytes (≡ 0 mod 6).
+// Hence a limit here that maxCursorLength does hit exactly; the test looks up the matching declaration itself.
 vi.mock('./limits.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./limits.ts')>()),
   MAX_CURSOR_LENGTH: 4090,

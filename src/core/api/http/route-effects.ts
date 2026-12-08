@@ -5,7 +5,7 @@ import { allowOutbound, forbidOutbound } from '../outbound/marker.ts';
 type Effect = () => Promise<unknown>;
 type LogContext = Parameters<typeof logUnexpectedError>[0];
 
-// Rollback-cleanup mag een partner aanroepen (compensatie): buiten de markering, ook als hij vanuit de handler start.
+// Rollback cleanup may call a partner (compensation): outside the marker, even when it starts from the handler.
 async function cleanUp(effect: Effect, context: LogContext): Promise<void> {
   try {
     await allowOutbound(effect);
@@ -14,8 +14,8 @@ async function cleanUp(effect: Effect, context: LogContext): Promise<void> {
   }
 }
 
-// De transactionele grens ligt bij withUser: de callbacks raken nooit een nog open app-transactie of uitgeleende client.
-// Rollback-cleanup loopt in omgekeerde volgorde; een fout daarin verbergt de oorspronkelijke fout niet.
+// The transactional boundary lies with withUser: the callbacks never touch a still open app transaction or lent client.
+// Rollback cleanup runs in reverse order; an error in it does not hide the original error.
 export function createRouteEffects(context: LogContext = {}) {
   const committed: Effect[] = [];
   const rolledBack: Effect[] = [];
@@ -33,7 +33,7 @@ export function createRouteEffects(context: LogContext = {}) {
       if (!failed) committed.push(effect);
     },
     afterRollback: (effect: Effect): void => {
-      // Een externe stap kan na een disconnect nog afronden: registreer ook dan geen verloren compensatie.
+      // An external step can still finish after a disconnect: register no lost compensation then either.
       if (failed && outcome === 'rolledBack') void cleanUp(effect, context);
       else if (failed && outcome === 'unknown') unknown();
       else rolledBack.push(effect);
@@ -51,8 +51,8 @@ export function createRouteEffects(context: LogContext = {}) {
         throw error;
       }
       outcome = 'committed';
-      // Een fout na commit mag nooit rollback-compensatie uitvoeren op reeds gecommitteerde data. afterCommit loopt onder
-      // de markering: de uitgaande client weigert daar (spec uitgaande-client, OV-3).
+      // An error after commit may never run rollback compensation on already committed data. afterCommit runs under
+      // the marker: the outbound client refuses there (spec uitgaande-client, OV-3).
       const outcomes = await Promise.allSettled(committed.map(async (effect) => forbidOutbound(effect)));
       const rejected = outcomes.find((outcome) => outcome.status === 'rejected');
       if (rejected?.status === 'rejected') throw rejected.reason;

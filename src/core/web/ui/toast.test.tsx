@@ -7,9 +7,9 @@ import { SidebarShell } from './sidebar-shell.tsx';
 import * as toastModule from './toast.tsx';
 import { TopbarShell } from './topbar-shell.tsx';
 
-// Toast (roadmap "Toasts standaard in de basiskit"): context zonder globale store, success beleefd (status), error direct (alert),
-// sluitknop 'Sluiten', succes verdwijnt na 5 s, een fout blijft tot de gebruiker sluit (WCAG 2.2.1), de timer pauzeert bij hover en
-// focus, maximaal 3 tegelijk.
+// Toast (roadmap "Toasts standaard in de basiskit"): context without a global store, success polite (status), error
+// immediate (alert), close button 'Sluiten', success disappears after 5 s, an error stays until the user closes it
+// (WCAG 2.2.1), the timer pauses on hover and focus, at most 3 at a time.
 beforeEach(() => {
   vi.useFakeTimers();
 });
@@ -78,8 +78,8 @@ test('een fout-toast toont de tekst in role=alert (impliciet assertive)', () => 
   expect(screen.queryByRole('status')).toBeNull();
 });
 
-// NVDA kondigt een melding dubbel aan als een role=status/alert binnen een aria-live-container staat (de rol is zelf al een
-// live-regio). De rol zit daarom alleen op de kaart; geen container, voorouder of kind erboven of eronder heeft aria-live.
+// NVDA announces a notice twice when a role=status/alert sits inside an aria-live container (the role is itself already
+// a live region). The role is therefore only on the card; no container, ancestor or child above or below has aria-live.
 test('geen aria-live rond of in een toast: de rol van de kaart is de enige live-regio (geen dubbele aankondiging)', () => {
   const { container } = setup();
   fire('succes');
@@ -311,7 +311,8 @@ test('maximaal 3 toasts tegelijk: de oudste valt weg', () => {
   expect(screen.getAllByRole('button', { name: 'Sluiten' })).toHaveLength(3);
 });
 
-// Eén meldingenplek (spec schillen): ToastProvider rendert de meldingen, niet de schil; een melding overleeft een schilwissel.
+// One place for notices (spec schillen): ToastProvider renders the notices, not the shell; a notice survives a shell
+// switch.
 const shellNav = [{ label: 'Home', href: '/', permission: 'app.use' }];
 
 function ShellSwitcher() {

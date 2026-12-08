@@ -1,6 +1,6 @@
-# CodeQL (framework §6, roadmap stuk 4): statische analyse van de TypeScript en de workflows, op elke PR, op main en
-# wekelijks (nieuwe queries raken ook code die niet verandert). Gratis voor publieke repo's; een private app heeft
-# GitHub Advanced Security nodig of zet deze workflow uit (ADR per app). Actions op volledige SHA; Renovate werkt ze bij.
+# CodeQL (framework §6, roadmap part 4): static analysis of the TypeScript and the workflows, on every PR, on main and
+# weekly (new queries also hit code that does not change). Free for public repos; a private app needs
+# GitHub Advanced Security or switches this workflow off (ADR per app). Actions on full SHA; Renovate updates them.
 name: codeql
 
 on:
@@ -14,7 +14,7 @@ on:
 permissions: read-all
 
 concurrency:
-  # Met het event erin breekt een push naar main de wekelijkse run niet af (en andersom).
+  # With the event in it, a push to main does not cancel the weekly run (and vice versa).
   group: codeql-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
@@ -23,7 +23,7 @@ jobs:
     name: codeql (${{ matrix.language }})
     runs-on: ubuntu-26.04
     timeout-minutes: 20
-    # Permissies op jobniveau vervangen read-all helemaal; actions: read is nodig in private repo's.
+    # Permissions at job level replace read-all entirely; actions: read is needed in private repos.
     permissions:
       actions: read
       contents: read

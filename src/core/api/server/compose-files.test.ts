@@ -15,10 +15,11 @@ import type { RunningServer, ServeOptions } from '../http/serve.ts';
 import type { Mail, SendMail } from '../mail/smtp.ts';
 import { composeServer, type ServerAppDeps } from './compose.ts';
 
-// Spec files, AC-2: /api/dev/files/<token> bestaat alleen bij APP_ENV=local of test; bij staging en production 404 (NOT_FOUND).
-// Dezelfde opzet als create-server/AC-2 in compose.test.ts: composeServer met nagebootste parts, geen database, geen open poort.
-// Keuze volgens de koppelnotitie: ServerConfig.files = { limits, storage?, localDir? }; zonder storage en met local of test maakt
-// composeServer de lokale adapter op localDir met de dev-route; buildApp geeft deps.files door aan createApp.
+// Spec files, AC-2: /api/dev/files/<token> exists only with APP_ENV=local or test; with staging and production 404
+// (NOT_FOUND). The same setup as create-server/AC-2 in compose.test.ts: composeServer with faked parts, no database, no
+// open port. Choice following the wiring note: ServerConfig.files = { limits, storage?, localDir? }; without storage
+// and with local or test composeServer makes the local adapter on localDir with the dev route; buildApp passes
+// deps.files to createApp.
 
 interface Fetchable {
   readonly fetch: (request: Request) => Response | Promise<Response>;
@@ -80,7 +81,7 @@ function harness(appEnv: Env['appEnv']): Fetchable {
     withUser: vi.fn<WithUser>(async (_actor, work) => work(fakeTx, { role: null })),
     pingDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
     closeDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
-    // Achtergrondtaken (spec achtergrondtaken): nagebootst, geen taak draait iets.
+    // Background jobs (spec achtergrondtaken): faked, no job runs anything.
     withJob: vi.fn<WithJob>(() => Promise.resolve({ ran: false })),
     purgeAppTables: vi.fn<(withJob: WithJob, signal?: AbortSignal) => Promise<unknown>>(() => Promise.resolve()),
     checkJobsDatabase: vi.fn<() => Promise<void>>(() => Promise.resolve()),
@@ -102,13 +103,13 @@ function harness(appEnv: Env['appEnv']): Fetchable {
   return composeServer(config, { ...ENV, appEnv }, parts).app;
 }
 
-// Een token dat niet klopt: waar de route bestaat, geeft dat 403 (FORBIDDEN); waar hij niet bestaat, 404 (NOT_FOUND).
+// A token that does not match: where the route exists, it gives 403 (FORBIDDEN); where it does not, 404 (NOT_FOUND).
 const PATH = '/api/dev/files/onbekend-token';
 
 async function status(app: Fetchable, method: 'GET' | 'PUT'): Promise<[number, string]> {
   const response = await app.fetch(
-    // Met een geldige Origin en application/json (de CSRF-eisen, ADR 0041; zoals de dev-login-test in compose.test.ts): buiten local en test hoort de route niet te bestaan,
-    // dus het antwoord is 404 en niet eerst CSRF_REJECTED.
+    // With a valid Origin and application/json (the CSRF requirements, ADR 0041; like the dev-login test in
+    // compose.test.ts): outside local and test the route should not exist, so the answer is 404, not CSRF_REJECTED first.
     new Request(`http://localhost${PATH}`, {
       method,
       headers: { origin: ENV.appOrigin, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json' },
@@ -140,7 +141,7 @@ describe('files/AC-2: de dev-route bestaat alleen bij APP_ENV=local of test', ()
   );
 });
 
-// create-server/AC-12: met config.files geeft composeServer dezelfde bestandsservice aan createServices en aan buildApp.
+// create-server/AC-12: with config.files composeServer passes the same file service to createServices and to buildApp.
 function composeSpies(withFiles: boolean) {
   const auth = unsafeCast<Auth>(
     {

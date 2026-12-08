@@ -47,7 +47,7 @@ export type DataTableProps<Row> = Sorting &
     readonly loadMore?: DataTableLoadMore;
   };
 
-// Alleen de zichtbare pagina verandert; selectie uit andere pagina's blijft van de ouder.
+// Only the visible page changes; the selection from other pages stays with the parent.
 function selectVisible<Row>(props: DataTableProps<Row>, checked: boolean) {
   const selection = props.selection;
   if (selection === undefined || props.busy === true) return;

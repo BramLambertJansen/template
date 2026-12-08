@@ -11,7 +11,7 @@ import { createApp } from '../http/create-app.ts';
 import { createRouteKit, type RouteDef } from './kit.ts';
 import { UserId } from '../../shared/ids.ts';
 
-// Een app in het klein, zonder database: nep-sessie en nep-withUser waarvan tx.execute de rol teruggeeft.
+// An app in miniature, without a database: fake session and fake withUser whose tx.execute returns the role.
 export const permissions = definePermissions(baseRoles, {
   'notes:read': { roles: ['user', 'admin'] },
   'notes:admin': { roles: ['admin'] },

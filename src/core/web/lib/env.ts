@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-// Enige plek met import.meta.env (framework §4). Alleen publieke waarden: een app-schema mag alleen VITE_-sleutels hebben.
+// The only place with import.meta.env (framework §4). Only public values: an app schema may only have VITE_ keys.
 export const isDev: boolean = import.meta.env.DEV;
 
 export function readWebEnv<Schema extends z.ZodObject>(

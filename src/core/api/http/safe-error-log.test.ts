@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { AppError } from '../errors.ts';
 import { logUnexpectedError } from './safe-error-log.ts';
 
-// Foutlogging mag nooit persoonsgegevens bevatten: alleen requestId, route, errorClass, code en label.
+// Error logging may never contain personal data: only requestId, route, errorClass, code and label.
 const EMAIL = 'alice@example.com';
 
 function pgError(): Error {

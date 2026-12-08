@@ -17,7 +17,7 @@ afterEach(cleanup);
 
 const id = '3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64';
 
-// Een route waarvan de loader met de gegeven fout faalt; RouteError is de ErrorBoundary.
+// A route whose loader fails with the given error; RouteError is the ErrorBoundary.
 function show(error: Error) {
   const root = createRootRoute({ component: Outlet });
   const route = createRoute({
@@ -94,7 +94,7 @@ describe('RouteError: foutreferentie', () => {
     expect(screen.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
     cleanup();
 
-    // Een fout die geen ApiError is, kreeg en krijgt de bestaande weergave.
+    // An error that is not an ApiError got, and still gets, the existing display.
     const plain = await settled(show(new Error('x')).container);
     expect(withoutId).toBe(plain);
   });

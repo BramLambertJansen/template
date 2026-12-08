@@ -2,7 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { createElement, type HTMLAttributes } from 'react';
 import { cn } from './cn.ts';
 
-// Lopende tekst: grootte, toon en gewicht uit het recept, zodat features/ geen typografie- of kleurklassen nodig heeft.
+// Body text: size, tone and weight from the recipe, so features/ needs no typography or colour classes.
 const textVariants = cva('', {
   variants: {
     size: { sm: 'text-sm', base: 'text-base' },

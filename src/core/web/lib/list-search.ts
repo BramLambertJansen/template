@@ -1,8 +1,8 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 
-// Lezen en bijwerken van de search params van een lijstpagina (spec lijstpagina). Zoeken vervangt de history-stap (elke toets
-// is er één te veel); een filter of sortering is een nieuwe stap, zodat Terug het vorige filter terugbrengt. De cursor hoort
-// nooit bij een andere zoekopdracht en gaat bij elke wijziging weg.
+// Reading and updating the search params of a list page (spec lijstpagina). Search replaces the history entry (every key
+// would be one too many); a filter or sort order is a new entry, so Back restores the previous filter. The cursor never
+// belongs to another search and is dropped on every change.
 export interface ListSearchState {
   readonly search: Readonly<Record<string, string | undefined>>;
   readonly setQuery: (q: string) => void;
@@ -52,7 +52,7 @@ export function useListSearch(): ListSearchState {
   };
 }
 
-// Eerste voorkomen wint: keyset-paginering kan een rij op een volgende pagina terugbrengen (spec lijstpagina).
+// First occurrence wins: keyset pagination can bring a row back on a later page (spec lijstpagina).
 export function uniqueById<Row extends { readonly id: string }>(items: readonly Row[]): Row[] {
   const seen = new Set<string>();
   return items.filter((item) => !seen.has(item.id) && seen.add(item.id));

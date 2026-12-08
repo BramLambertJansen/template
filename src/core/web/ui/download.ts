@@ -1,5 +1,6 @@
-// Downloaden in de browser zonder rauw anker in een feature (spec privacy OV-3; gedeeld door ExportCsvButton en
-// DownloadJsonButton). Het anker wordt alleen programmatisch gemaakt en direct weer verwijderd; de URL vrijgeven na deze klik.
+// Downloading in the browser without a raw anchor in a feature (spec privacy OV-3; shared by ExportCsvButton and
+// DownloadJsonButton). The anchor is only created programmatically and removed right away; release the URL after the
+// click.
 export function downloadBlob(content: string, name: string, type: string): void {
   const url = URL.createObjectURL(new Blob([content], { type }));
   try {

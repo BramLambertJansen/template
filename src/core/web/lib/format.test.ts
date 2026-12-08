@@ -8,7 +8,7 @@ describe('format (nl-NL, Europe/Amsterdam)', () => {
     expect(format.dateTime('2026-01-15T08:05:00Z')).toBe('15 januari 2026 om 09:05');
   });
 
-  // Intl zet een vaste spatie (U+00A0) na het euroteken: het bedrag breekt nooit af.
+  // Intl puts a non-breaking space (U+00A0) after the euro sign: the amount never wraps.
   test('centen als euro, getallen met Nederlandse scheiding', () => {
     expect(format.cents(cents(123456))).toBe('€\u00a01.234,56');
     expect(format.cents(cents(-5))).toBe('€\u00a0-0,05');

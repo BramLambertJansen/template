@@ -4,23 +4,23 @@ import { encodeCursor, maxCursorLength } from './cursor.ts';
 import { MAX_CURSOR_LENGTH, MAX_PAGE_SIZE, MAX_SEARCH_LENGTH } from './limits.ts';
 import { unsafeCast } from './unsafe-cast.ts';
 
-// Gedeeld zoekschema voor lijstpagina's (spec lijstpagina): één definitie, strict voor de API (ongeldig → VALIDATION) en
-// met `.catch()` per veld voor `validateSearch` (ongeldig → standaardwaarde, geen foutpagina).
+// Shared search schema for list pages (spec lijstpagina): one definition, strict for the API (invalid → VALIDATION) and
+// with `.catch()` per field for `validateSearch` (invalid → default value, no error page).
 type Options = readonly [string, ...string[]];
 
-// Per sortering de maximale UTF-16-lengte van elk sleuteldeel na de sorteernaam (spec lijstpagina, sleutelbudget, leerpunt #444).
+// Per sort order the maximum UTF-16 length of each key part after the sort name (spec lijstpagina, key budget, lesson #444).
 type KeyLengths = readonly [number, ...number[]];
 
 export interface ListSearchConfig {
   readonly sorts: Options;
   readonly filters: Readonly<Record<string, Options>>;
   readonly cursorKeys: Readonly<Record<string, KeyLengths>>;
-  // Optioneel (spec suite-volgt-contract): met `pageSize` (geheel getal van 1 t/m MAX_PAGE_SIZE) accepteert de API `limit` van
-  // 1 t/m pageSize, standaard pageSize. Zonder blijft `limit` een onbekend veld (VALIDATION).
+  // Optional (spec suite-volgt-contract): with `pageSize` (an integer from 1 to MAX_PAGE_SIZE) the API accepts `limit` from
+  // 1 to pageSize, default pageSize. Without it `limit` stays an unknown field (VALIDATION).
   readonly pageSize?: number;
 }
 
-// Precies één entry per sortering: een ontbrekende of extra sleutel is een typefout.
+// Exactly one entry per sort order: a missing or extra key is a type error.
 type CheckedConfig<Config extends ListSearchConfig> = Config & {
   readonly cursorKeys: { readonly [Sort in Config['sorts'][number]]: KeyLengths } & {
     readonly [Key in Exclude<keyof Config['cursorKeys'], Config['sorts'][number]>]: never;
@@ -29,14 +29,14 @@ type CheckedConfig<Config extends ListSearchConfig> = Config & {
 
 type EnumOf<Values extends Options> = z.ZodEnum<{ [Value in Values[number]]: Value }>;
 
-// De API-input is een echt `ZodObject` (strict), zodat `defineContract` hem als input accepteert.
+// The API input is a real `ZodObject` (strict), so `defineContract` accepts it as input.
 type ApiShape<Config extends ListSearchConfig> = {
   readonly q: z.ZodOptional<z.ZodString>;
   readonly sort: z.ZodDefault<EnumOf<Config['sorts']>>;
   readonly cursor: z.ZodOptional<z.ZodString>;
 } & { readonly [Key in keyof Config['filters']]: z.ZodOptional<EnumOf<Config['filters'][Key]>> } & LimitShape<Config>;
 
-// `limit` bestaat alleen in het API-schema van een config met `pageSize`; het webschema krijgt het nooit (niet in de URL).
+// `limit` exists only in the API schema of a config with `pageSize`; the web schema never gets it (not in the URL).
 type LimitShape<Config extends ListSearchConfig> = Config extends { readonly pageSize: number }
   ? { readonly limit: z.ZodDefault<z.ZodCoercedNumber> }
   : unknown;
@@ -45,7 +45,7 @@ type FilterValues<Config extends ListSearchConfig> = {
   readonly [Key in keyof Config['filters']]?: Config['filters'][Key][number];
 };
 
-// Web: de standaardsortering staat niet in de URL.
+// Web: the default sort order is not in the URL.
 export type ListSearchWeb<Config extends ListSearchConfig> = FilterValues<Config> & {
   readonly q?: string;
   readonly sort?: Config['sorts'][number];
@@ -56,9 +56,9 @@ export interface ListSearch<Config extends ListSearchConfig> {
   readonly web: z.ZodType<ListSearchWeb<Config>>;
   readonly defaultSort: Config['sorts'][number];
   readonly cursorKeys: Config['cursorKeys'];
-  // De paginagrootte uit de config, of `undefined` zonder `pageSize`: handler en tests lezen dezelfde waarde.
+  // The page size from the config, or `undefined` without `pageSize`: handler and tests read the same value.
   readonly pageSize: number | undefined;
-  // Cursor uit de sorteersleutel; het aantal delen volgt `cursorKeys` (anders AssertionError → INTERNAL_ERROR).
+  // Cursor from the sort key; the number of parts follows `cursorKeys` (otherwise AssertionError → INTERNAL_ERROR).
   readonly encodeCursor: (sort: Config['sorts'][number], parts: readonly string[]) => string;
 }
 
@@ -71,22 +71,22 @@ function withoutUndefined<Values extends Record<string, unknown>>(values: Values
   );
 }
 
-// Getrimd, leeg = weg. Te lang is een fout; `.catch()` aan de webkant maakt er "weg" van.
+// Trimmed, empty = gone. Too long is an error; `.catch()` on the web side turns it into "gone".
 const query = z
   .string()
   .trim()
   .max(MAX_SEARCH_LENGTH)
   .transform((value) => (value === '' ? undefined : value));
 
-// TanStack Router leest `2026` als getal en `true` als boolean; gedeelde URL’s moeten hun tekstwaarden houden.
+// TanStack Router reads `2026` as a number and `true` as a boolean; shared URLs must keep their text values.
 function webValue(value: unknown): unknown {
   return typeof value === 'number' || typeof value === 'boolean' ? String(value) : value;
 }
 
 const webQuery = z.preprocess(webValue, query);
 
-// Weigert bij het laden van het contract een sortering waarvan de cursor langer dan MAX_CURSOR_LENGTH kan worden, zodat dat
-// niet pas in productie een INTERNAL_ERROR uit `encodeCursor` geeft (spec lijstpagina/AC-13, AC-14).
+// Refuses, when the contract loads, a sort order whose cursor can grow longer than MAX_CURSOR_LENGTH, so that this does
+// not first surface in production as an INTERNAL_ERROR from `encodeCursor` (spec lijstpagina/AC-13, AC-14).
 function checkCursorKeys(sorts: Options, cursorKeys: unknown): ReadonlyMap<string, number> {
   if (typeof cursorKeys !== 'object' || cursorKeys === null) throw new Error('defineListSearch: cursorKeys ontbreekt');
   const entries = new Map<string, unknown>(Object.entries(cursorKeys));
@@ -112,7 +112,7 @@ function checkCursorKeys(sorts: Options, cursorKeys: unknown): ReadonlyMap<strin
   return parts;
 }
 
-// Het veld `limit` van het API-schema, of niets zonder `pageSize`. Een ongeldige `pageSize` gooit bij het laden van het contract.
+// The `limit` field of the API schema, or nothing without `pageSize`. An invalid `pageSize` throws when the contract loads.
 function limitShape(pageSize: unknown): { limit?: z.ZodDefault<z.ZodCoercedNumber> } {
   if (pageSize === undefined) return {};
   if (typeof pageSize !== 'number' || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
@@ -146,7 +146,7 @@ export function defineListSearch<const Config extends ListSearchConfig>(
     ),
     sort: z.preprocess(webValue, z.enum(config.sorts)).catch(defaultSort),
   };
-  // `overwrite` houdt het een `ZodObject`; het haalt de lege `q` (undefined na de transform) uit de uitvoer.
+  // `overwrite` keeps it a `ZodObject`; it removes the empty `q` (undefined after the transform) from the output.
   const api = z.object(apiShape).strict().overwrite(withoutUndefined);
   const web = z
     .object(webShape)

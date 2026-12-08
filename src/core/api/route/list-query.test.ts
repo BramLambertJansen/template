@@ -6,7 +6,8 @@ import { defineListSearch } from '../../shared/list-search.ts';
 import { AppError } from '../errors.ts';
 import { containsPattern, decodeListCursor } from './list-query.ts';
 
-// Spec lijstpagina, "Lijstquery-helpers" (leerpunt #662): lijstpagina/AC-17 (containsPattern), AC-19 en AC-20 (decodeListCursor).
+// Spec lijstpagina, "Lijstquery-helpers" (lesson #662): lijstpagina/AC-17 (containsPattern), AC-19 and AC-20
+// (decodeListCursor).
 
 describe('containsPattern (lijstpagina/AC-17)', () => {
   test('gewone tekst komt tussen twee procenttekens', () => {
@@ -41,7 +42,7 @@ describe('containsPattern (lijstpagina/AC-17)', () => {
   });
 });
 
-// Eén sortering met twee sleuteldelen (tijdstip, id) en één met twee delen voor de naam.
+// One sort with two key parts (timestamp, id) and one with two parts for the name.
 const search = defineListSearch({
   sorts: ['nieuwste', 'naam-az'],
   filters: {},
@@ -55,7 +56,7 @@ const TIME = '2026-01-02T03:04:05.123456+00:00';
 const ID = 'id-1';
 const parts = [z.iso.datetime({ offset: true }), z.string()] as const;
 
-// De geparste input van de route: `{ sort, cursor }`, zoals de handler hem uit `input` haalt.
+// The parsed input of the route: `{ sort, cursor }`, as the handler takes it from `input`.
 function inputFor(sort: 'nieuwste' | 'naam-az', cursor?: string) {
   return { sort, cursor };
 }

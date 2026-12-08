@@ -27,7 +27,7 @@ export type ComboboxProps = Omit<ComponentProps<'input'>, 'value' | 'defaultValu
     readonly onValueChange: (value: string) => void;
     readonly options: readonly ComboboxOption[];
     readonly emptyText?: string | undefined;
-    // Formulierreset kan dezelfde waarde opnieuw instellen; wis dan ook de lopende zoekactie.
+    // A form reset can set the same value again; then also clear the pending search.
     readonly resetKey?: number;
   };
 
@@ -51,7 +51,7 @@ function useCombobox(props: ComboboxProps) {
   });
   useEffect(() => {
     const next = [value, props.disabled, props.readOnly, resetKey];
-    // Alleen wijzigingen sluiten; mount mag de al ontvangen focus behouden.
+    // Only changes close; mount may keep the focus it already received.
     if (next.every((item, index) => Object.is(item, previous.current[index]))) return;
     previous.current = next;
     close();

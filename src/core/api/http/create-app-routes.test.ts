@@ -4,9 +4,9 @@ import type { Method } from '../../shared/contract.ts';
 import { defineContract, defineRoute } from '../route/fixture.test-helper.ts';
 import { createApp } from './create-app.ts';
 
-// Spec route-valkuilen, punt 1 en 2: createApp weigert bij het opstarten een dubbele route en een route die door een corepad
-// overschaduwd wordt (of er zelf een overschaduwt). Alleen opstart: createApp gooit al bij het aanmaken, dus er is geen auth,
-// withUser of database nodig.
+// Spec route-valkuilen, points 1 and 2: at startup createApp refuses a duplicate route and a route that a core path
+// shadows (or that itself shadows one). Startup only: createApp already throws on creation, so no auth, withUser or
+// database is needed.
 
 function route(method: Method, path: `/${string}`) {
   const contract = defineContract({

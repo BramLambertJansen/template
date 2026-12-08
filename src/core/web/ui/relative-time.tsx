@@ -2,12 +2,12 @@ import { format } from '../lib/format.ts';
 
 export interface RelativeTimeProps {
   readonly iso: string;
-  // Referentietijdstip; standaard het moment van renderen. Geef het door voor live tekst of een vaste weergave.
+  // Reference time; defaults to the moment of rendering. Pass it for live text or a fixed display.
   readonly now?: Date;
 }
 
-// Statisch bij render (spec relatieve-tijd): geen timer of live-verversing. De volledige datum staat in de tooltip en,
-// omdat `title` niet toegankelijk is, als verborgen tekst voor schermlezers. Kleur en typografie erft het van de ouder.
+// Static at render (spec relatieve-tijd): no timer or live refresh. The full date is in the tooltip and, because
+// `title` is not accessible, as hidden text for screen readers. It inherits colour and typography from the parent.
 export function RelativeTime({ iso, now = new Date() }: RelativeTimeProps) {
   const full = format.dateTime(iso);
   return (
