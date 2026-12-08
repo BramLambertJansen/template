@@ -1,10 +1,10 @@
-// check:docs-drift (AGENTS.md "Docs in dezelfde PR", framework §8): wijzigt src/ ten opzichte van het afsplitspunt met
-// origin/main zonder dat docs/ of CHANGELOG.md meewijzigt, dan volgt een waarschuwing. Nooit een blokkade (exit 0): niet elke
-// wijziging raakt gedrag, API of conventies; de reviewer beoordeelt dat. Onleesbare base is ook alleen een waarschuwing.
+// check:docs-drift (AGENTS.md "the doc goes along in the same PR", framework §8): when src/ changes against the fork point with
+// origin/main without docs/ or CHANGELOG.md changing along, a warning follows. Never a block (exit 0): not every change
+// touches behaviour, API or conventions; the reviewer judges that. An unreadable base is also only a warning.
 //
-// Alleen in de template (`onderhoud` in .claude/gates.json, spec template-release AC-10): wijzigt een pad buiten docs/ en
-// test/ dat geen testbestand en niet gegenereerd is, zonder changelogfragment in docs/template-changelog.d/, dan volgt een
-// tweede waarschuwing. Ook die blokkeert nooit; een ontbrekende of ongeldige gates.json telt als app.
+// Only in the template (`onderhoud` in .claude/gates.json, spec template-release AC-10): when a path outside docs/ and
+// test/ that is no test file and not generated changes, without a changelog fragment in docs/template-changelog.d/, a
+// second warning follows. That one never blocks either; a missing or invalid gates.json counts as an app.
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { FRAGMENT_MAP, isTemplate } from './template-release.mjs';
@@ -14,7 +14,7 @@ const GEGENEREERD = new Set(['src/web/routeTree.gen.ts', 'src/api/db/schema.ts']
 const TEST = /\.(test|spec)\.[cm]?[jt]sx?$/;
 
 /**
- * De bestaande waarschuwing: src/ wijzigt zonder docs.
+ * The existing warning: src/ changes without docs.
  * @param {readonly string[]} paden
  */
 function srcWaarschuwing(paden) {
@@ -25,7 +25,7 @@ function srcWaarschuwing(paden) {
 }
 
 /**
- * In de template: een wijziging buiten docs/ en test/ zonder changelogfragment.
+ * In the template: a change outside docs/ and test/ without a changelog fragment.
  * @param {readonly string[]} paden
  */
 function fragmentWaarschuwing(paden) {
@@ -37,9 +37,9 @@ function fragmentWaarschuwing(paden) {
 }
 
 /**
- * @param {readonly string[]} paden gewijzigde paden t.o.v. het afsplitspunt
- * @param {{ template?: boolean }} [opties] `template`: de repo is de template zelf; standaard app-gedrag
- * @returns {string | null} de waarschuwing (twee samen met `; `, eerst die over src/), of null als er niets te melden is
+ * @param {readonly string[]} paden changed paths against the fork point
+ * @param {{ template?: boolean }} [opties] `template`: the repo is the template itself; app behaviour by default
+ * @returns {string | null} the warning (two joined with `; `, the one about src/ first), or null when there is nothing to report
  */
 export function driftWaarschuwing(paden, { template = false } = {}) {
   const meldingen = [srcWaarschuwing(paden), template ? fragmentWaarschuwing(paden) : null].filter(
@@ -49,8 +49,8 @@ export function driftWaarschuwing(paden, { template = false } = {}) {
 }
 
 /**
- * Adviserend: een ontbrekende, onleesbare of ongeldige `.claude/gates.json` telt als app. Los van het lezen van de base,
- * zodat een kapotte gates.json nooit de melding "origin/main is niet te lezen" geeft.
+ * Advisory: a missing, unreadable or invalid `.claude/gates.json` counts as an app. Separate from reading the base, so a
+ * broken gates.json never gives the message "origin/main is niet te lezen".
  * @param {string} root
  */
 function templateOfApp(root) {

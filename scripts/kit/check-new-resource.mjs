@@ -1,8 +1,8 @@
-// check:new-resource (ADR 0047 punt 9, ADR 0073): code uit `pnpm new:resource` haalt gate:fast, in de template na
-// `app:init`. Eén tijdelijke kopie (draaiProef in draai-proef.mjs): in de template eerst app:init, dan beide fasen van de
-// generator met een vaste naam en de gate-wijzigingen zoals de hoofdsessie dat met Edit doet, dan één keer de snelle suite.
-// Een volgende generator schuift hier aan, zonder eigen job (ADR 0073 punt 4). Duurt minuten: eigen job in CI, niet in
-// gate:fast. gate:slow hoort er bewust niet bij: check-policies faalt tot de tester de pgTAP-tests schrijft.
+// check:new-resource (ADR 0047 point 9, ADR 0073): code from `pnpm new:resource` passes gate:fast, in the template after
+// `app:init`. One temporary copy (draaiProef in draai-proef.mjs): in the template first app:init, then both phases of the
+// generator with a fixed name and the gate changes as the main session makes them with Edit, then the fast suite once.
+// A next generator joins here, without its own job (ADR 0073 point 4). Takes minutes: own job in CI, not in gate:fast.
+// gate:slow is left out on purpose: check-policies fails until the tester writes the pgTAP tests.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { conceptOf, dutchFlags, escape } from '../../rails/hooks/lib/bilingual.mjs';
@@ -11,7 +11,7 @@ import { pasToe, plan, schrijf } from './new-resource.mjs';
 import { draaiProef } from './draai-proef.mjs';
 import { start } from './proef-kopie.mjs';
 
-// Met een streepje, zodat ook de afleiding van tabel-, camel- en PascalCase-namen door gate:fast gaat.
+// With a hyphen, so the derivation of table, camel and PascalCase names goes through gate:fast too.
 const NAAM = 'time-entries';
 const ROLLEN = ['user', 'admin'];
 
@@ -41,13 +41,13 @@ export function approveSkeleton(text) {
 
 /** @param {string} root */
 export async function genereer(root) {
-  // Fase 1 via de commandoregel: het spec-skelet. De architect zet hem op goedgekeurd, de eigenaarmerge is het besluit; hier doet de check dat.
+  // Phase 1 through the command line: the spec skeleton. The architect sets it to approved, the owner merge is the decision; here the check does it.
   await draai(root, 'node', ['scripts/kit/new-resource.mjs', NAAM]);
   const spec = path.join(root, 'docs/specs', `${NAAM}.md`);
-  // Ook OV-1 gaat op besloten, zoals de eigenaar na zijn antwoorden doet (anders weigert check-docs de goedgekeurde spec).
+  // OV-1 goes to decided too, as the owner does after answering (otherwise check-docs refuses the approved spec).
   writeFileSync(spec, approveSkeleton(readFileSync(spec, 'utf8')));
   await draai(root, 'node', ['scripts/kit/new-resource.mjs', NAAM, '--rollen', ROLLEN.join(','), '--dry-run']);
-  // Fase 2 met het plan zelf, zodat de check de afgedrukte gate-wijzigingen kan zetten.
+  // Phase 2 with the plan itself, so the check can apply the printed gate changes.
   const p = await plan(root, NAAM, { rollen: ROLLEN });
   await schrijf(root, p);
   for (const wijziging of p.gates) {
@@ -80,7 +80,7 @@ export function keepsCopy(args) {
 }
 
 if (import.meta.main) {
-  // `--deel` (ADR 0076): elk deel maakt een eigen kopie met init en generator, en draait zijn deel van de suite.
+  // `--deel` (ADR 0076): every shard makes its own copy with init and generator, and runs its part of the suite.
   const argv = dutchArgs(process.argv.slice(2));
   const keuze = deelUitArgs(argv, 'check-new-resource.mjs');
   if (keuze !== null && keuze.deel === null) {

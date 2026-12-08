@@ -1,7 +1,7 @@
-// Eén nummering per ADR-map (ADR 0089 punt 6): `docs/adr/` (van de app, met het archief zolang dat bestaat) en
-// `docs/template/adr/` (van de template) tellen elk apart; geen apart historisch register.
+// One numbering per ADR directory (ADR 0089 point 6): `docs/adr/` (of the app, with the archive while it exists) and
+// `docs/template/adr/` (of the template) each count separately; no separate historical register.
 
-/** De ADR-mappen, app eerst. */
+/** The ADR directories, app first. */
 export const ADR_MAPPEN = /** @type {const} */ (['docs/adr/', 'docs/template/adr/']);
 
 const ADR_BESTAND = /^docs\/(?:(template\/adr)|adr(?:\/archief)?)\/(\d{4})-[^/]+\.md$/;
@@ -12,7 +12,8 @@ export function adrNumber(file) {
 }
 
 /**
- * De map waarin het nummer van een ADR telt (`docs/adr/archief/` telt in `docs/adr/`), of undefined voor een ander pad.
+ * The directory in which the number of an ADR counts (`docs/adr/archief/` counts in `docs/adr/`), or undefined for
+ * another path.
  * @param {string} file @returns {(typeof ADR_MAPPEN)[number] | undefined}
  */
 export function adrMap(file) {
@@ -22,8 +23,8 @@ export function adrMap(file) {
 }
 
 /**
- * Elk `.md`-bestand in docs/adr/ (en archief/) en docs/template/adr/ heet `NNNN-slug.md`, anders valt het buiten de nummering
- * (`0040_x.md`, `00400-x.md`). Uitgezonderd: README.md en sjablonen (naam begint met `_`).
+ * Every `.md` file in docs/adr/ (and archief/) and docs/template/adr/ is named `NNNN-slug.md`, otherwise it falls
+ * outside the numbering (`0040_x.md`, `00400-x.md`). Excepted: README.md and templates (name starts with `_`).
  * @param {readonly string[]} files @returns {{ key: string, message: string }[]}
  */
 export function invalidAdrNames(files) {
@@ -40,7 +41,7 @@ export function invalidAdrNames(files) {
 }
 
 /**
- * Het nummer in de kop (`# NNNN — titel`) is het nummer van het bestand (ADR 0089 punt 4).
+ * The number in the heading (`# NNNN — titel`) is the number of the file (ADR 0089 point 4).
  * @param {readonly string[]} files @param {(file: string) => string} read @returns {{ key: string, message: string }[]}
  */
 export function adrKopViolations(files, read) {
@@ -59,8 +60,9 @@ export function adrKopViolations(files, read) {
 }
 
 /**
- * Een nummer is uniek per map (ADR 0089 punt 6): hetzelfde nummer in `docs/adr/` en `docs/template/adr/` is geen dubbel.
- * `docs/adr/` houdt de sleutel `docs:adr:<nummer>:dubbel`, de template-map krijgt `docs:template/adr:<nummer>:dubbel`.
+ * A number is unique per directory (ADR 0089 point 6): the same number in `docs/adr/` and `docs/template/adr/` is no
+ * duplicate. `docs/adr/` keeps the key `docs:adr:<nummer>:dubbel`, the template directory gets
+ * `docs:template/adr:<nummer>:dubbel`.
  * @param {readonly string[]} files @returns {{ key: string, message: string }[]}
  */
 export function duplicateAdrNumbers(files) {
@@ -79,7 +81,7 @@ export function duplicateAdrNumbers(files) {
       const legacy =
         names.join('\n') ===
         ['docs/adr/0039-lokale-gate-hergebruik.md', 'docs/adr/0039-stack-provider-neutraal-en-toolchain.md'].join('\n');
-      // De bestaande ratchet-sleutel geldt uitsluitend voor dit historische paar, nooit voor nieuw misbruik van 0039.
+      // The existing ratchet key applies exclusively to this historical pair, never to new misuse of 0039.
       const suffix = number === '0039' && !legacy ? `:${[...paths].sort().join('|')}` : '';
       return {
         key: `docs:${map.slice('docs/'.length, -1)}:${number}:dubbel${suffix}`,

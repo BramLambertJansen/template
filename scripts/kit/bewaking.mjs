@@ -1,18 +1,18 @@
-// Bewaking zichtbaar (leerpunt #462, spec bewaking-zichtbaar): meldt in een Claude Code-sessie dat de projecthooks uit
-// .claude/settings.json niet draaien of de Bash-sandbox niet afschermt, zodat een sessie die niet claimt (R-WORK-23).
-// Alleen ingebouwde Node-modules: feiten.mjs roept dit aan vóór de toolchaincontrole, ook zonder node_modules.
+// Visible safeguards (lesson #462, spec bewaking-zichtbaar): reports in a Claude Code session that the project hooks of
+// .claude/settings.json do not run or the Bash sandbox does not shield, so a session does not claim them (R-WORK-23).
+// Only built-in Node modules: feiten.mjs calls this before the toolchain check, also without node_modules.
 import { accessSync, constants, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { envValue } from '../../rails/hooks/lib/bilingual.mjs';
 import { bestand, opslagmap } from '../../rails/hooks/lib/meting.mjs';
 
-/** Venster voor het eigen meetbestand; zonder sessie-id telt elk bestand, met een krap venster (AC-2). */
+/** Window for the own metrics file; without a session id every file counts, with a tight window (AC-2). */
 const VENSTER_SESSIE_MS = 120_000;
 const VENSTER_ELK_MS = 10_000;
 
 /**
  * `fout` is the D23 error of `METING_DIR` and `METRICS_DIR` both set (english-conversion-expand/AC-44): it replaces the
- * reason of a missing storage map, because the meethook writes nothing then.
+ * reason of a missing storage map, because the metrics hook writes nothing then.
  * @param {{ inClaudeCode: boolean, recenteMeting: boolean, buitenWerkmapSchrijfbaar: boolean, map: string | null, ouder: string, fout?: string }} feiten
  * @returns {string | null}
  */
@@ -33,7 +33,7 @@ export function bewakingMelding({ inClaudeCode, recenteMeting, buitenWerkmapSchr
   );
 }
 
-/** Wijzigingstijd in ms, of null als `stat` faalt (kapotte link, geen rechten). @param {string} pad */
+/** Modification time in ms, or null when `stat` fails (broken link, no permissions). @param {string} pad */
 function mtime(pad) {
   try {
     return statSync(pad).mtimeMs;
@@ -48,7 +48,7 @@ function recent(pad, nu, venster) {
   return tijd !== null && nu - tijd <= venster;
 }
 
-/** Valt dicht: geen map, onleesbare map of geen recent bestand is onwaar (AC-3). @param {string | null} map @param {string | null} eigen @param {number} nu */
+/** Fails closed: no directory, an unreadable directory or no recent file is false (AC-3). @param {string | null} map @param {string | null} eigen @param {number} nu */
 function recenteMetingIn(map, eigen, nu) {
   if (map === null) return false;
   if (eigen !== null) return recent(eigen, nu, VENSTER_SESSIE_MS);
@@ -72,7 +72,7 @@ function schrijfbaar(pad) {
 /**
  * @param {string} root
  * @param {Record<string, string | undefined>} env
- * @param {number} nu ms sinds epoch
+ * @param {number} nu ms since epoch
  * @returns {string | null}
  */
 export function bewakingMeldingIn(root, env, nu) {
