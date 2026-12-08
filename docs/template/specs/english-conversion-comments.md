@@ -371,7 +371,7 @@ Part B to V — translations
   `test/scripts/english-comments-k.test.ts` (new)
 - **english-conversion-comments/AC-17** — The same as AC-7 for part L, and the docs test of the role gate still finds
   the JSDoc block of `.claude/hooks/laden.mjs` by an English key word and its `onFailure: "block"` code span (D11).
-  Test: `test/scripts/english-comments-l.test.ts` (new), `test/docs/rolhek-dicht-docs.test.ts`
+  Test: `test/scripts/english-comments-l.test.ts`, `test/docs/rolhek-dicht-docs.test.ts`
 - **english-conversion-comments/AC-18** — The same as AC-7 for part M, and its fixture holds the field `boundary` of D6:
   every listed file sorts at or before it, and the boundary is the first file at which the cumulative Dutch comment
   units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts` (new)

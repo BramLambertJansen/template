@@ -1,11 +1,11 @@
-// `run` van de werkstraat-hooks (rails/hooks/werkstraat.mjs): één commando synchroon, uitslag `{ code, output }`.
-// Getest in test/hooks/werkstraat-afgebroken.test.ts en, via het entry-script, test/hooks/werkstraat-startfout.test.ts.
+// `run` of the workflow hooks (rails/hooks/werkstraat.mjs): one command, synchronous, result `{ code, output }`.
+// Tested in test/hooks/werkstraat-afgebroken.test.ts and, via the entry script, test/hooks/werkstraat-startfout.test.ts.
 import { spawnSync } from 'node:child_process';
 import { checkEnv } from './check-env.mjs';
 
 /**
- * Een fout van spawnSync is geen rode check met lege uitvoer: noem hem (leerpunt #720). "kon niet starten" alleen als
- * het proces niet startte (bv. ENOENT: pnpm ontbreekt); na een timeout of een overschreden maxBuffer liep het wel.
+ * An error of spawnSync is no red check with empty output: name it (lesson #720). "kon niet starten" only when the
+ * process did not start (e.g. ENOENT: pnpm is missing); after a timeout or an exceeded maxBuffer it did run.
  * @param {Error} error
  * @param {string} command
  * @param {number | undefined} timeout
@@ -18,7 +18,7 @@ function foutregel(error, command, timeout) {
 }
 
 /**
- * De `run` voor één werkmap: `(command, args, options) => { code, output }`.
+ * The `run` for one worktree: `(command, args, options) => { code, output }`.
  * @param {string} root
  * @returns {(command: string, args: readonly string[], options?: { timeout?: number, env?: Record<string, string> }) => { code: number, output: string }}
  */
@@ -33,8 +33,8 @@ export function createRun(root) {
     });
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
     if (result.error !== undefined) {
-      // De foutregel staat ná de gedeeltelijke uitvoer (leeg bij een startfout): de hook houdt van een rode check alleen de
-      // laatste regels over (lastLines in werkstraat.mjs), dus vooraan zou hij bij veel uitvoer wegvallen.
+      // The error line comes after the partial output (empty on a start error): of a red check the hook keeps only the
+      // last lines (lastLines in werkstraat.mjs), so at the front it would drop off with a lot of output.
       const regel = foutregel(result.error, command, options.timeout);
       return { code: 1, output: output === '' ? regel : `${output.trimEnd()}\n${regel}` };
     }

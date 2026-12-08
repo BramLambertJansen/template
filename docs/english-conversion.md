@@ -293,7 +293,8 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units
       (`test/scripts/english-comments-j.test.ts`).
 - [ ] Part K: the role gate in `rails/hooks/lib`.
-- [ ] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`.
+- [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`;
+      `test/scripts/english-comments-l.test.ts`).
 - [ ] Part M: `test/hooks`, first half.
 - [ ] Part N: `test/hooks`, second half.
 - [ ] Part O: `test/rails`, first half.

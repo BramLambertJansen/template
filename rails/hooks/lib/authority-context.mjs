@@ -1,4 +1,4 @@
-// Alleen git-data uit de vertrouwde basis; hooks doen geen netwerkwerk (ADR 0046).
+// Only git data from the trusted base; hooks do no network work (ADR 0046).
 import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
@@ -64,11 +64,12 @@ function workingText(root, file) {
 }
 
 /**
- * De vertrouwde basis: binnen een hook het anker van de stub-lader (ADR 0045), gecontroleerd gelezen; daarbuiten `base` of
- * origin/main. Een gezet maar ongeldig anker geeft null (nooit terugval op origin/main, die een agent kan ombuigen).
- * `readOptional` (spec app-padtabel) onderscheidt afwezig (`{ afwezig: true }`) van onleesbaar (gooit): in een hook gecontroleerd
- * met `vertrouwdeTekstOptioneel`, daarbuiten door de trees op het pad te lezen (`gitOptioneel`). In het type optioneel: een basisobject van een oudere
- * aanroeper of een teststub heeft het niet (de lezer beslist dan zelf, zie rolhek-context.mjs `configuratie`).
+ * The trusted base: inside a hook the anchor of the stub loader (ADR 0045), read with checks; outside it `base` or
+ * origin/main. An anchor that is set but invalid gives null (never a fallback to origin/main, which an agent can bend).
+ * `readOptional` (spec app-padtabel) tells absent (`{ afwezig: true }`) from unreadable (throws): in a hook checked with
+ * `vertrouwdeTekstOptioneel`, outside it by reading the trees on the path (`gitOptioneel`). Optional in the type: a base
+ * object of an older caller or a test stub does not have it (the reader then decides itself, see rolhek-context.mjs
+ * `configuratie`).
  * @param {string} root @param {string | undefined} base
  * @returns {{ sha: string, read: (file: string) => string | null, readOptional?: (file: string) => string | { afwezig: true } } | null}
  */
@@ -82,20 +83,20 @@ export function trustedBase(root, base) {
           readOptional: (file) => vertrouwdeTekstOptioneel(root, vast, file),
         }
       : null;
-  // De volle naam: een korte `origin/main` kan een lokale branch `refs/heads/origin/main` schaduwen (leerpunt #932).
+  // The full name: a short `origin/main` can shadow a local branch `refs/heads/origin/main` (lesson #932).
   const sha = gitText(root, ['rev-parse', '--verify', `${base ?? 'refs/remotes/origin/main'}^{commit}`])?.trim() ?? '';
   if (!/^[0-9a-f]{40}$/.test(sha)) return null;
   return { sha, read: (file) => gitText(root, ['show', `${sha}:${file}`]), readOptional: (file) => gitOptioneel(root, sha, file) };
 }
 
-/** Git zonder vangnet: een fout (ontbrekend of kapot object) gooit. @param {string} root @param {string[]} args */
+/** Git without a safety net: an error (missing or broken object) throws. @param {string} root @param {string[]} args */
 function gitStrikt(root, args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 }
 
 /**
- * De rij `naam` in de tree `boom` (`git ls-tree -z`); null als de tree leesbaar is en de naam er niet in staat. Een onleesbare
- * tree gooit.
+ * The row `naam` in the tree `boom` (`git ls-tree -z`); null if the tree is readable and the name is not in it. An
+ * unreadable tree throws.
  * @param {string} root @param {string} boom @param {string} naam @returns {{ mode: string, type: string, oid: string } | null}
  */
 function boomRij(root, boom, naam) {
@@ -107,9 +108,9 @@ function boomRij(root, boom, naam) {
 }
 
 /**
- * Een bestand uit commit `sha` buiten een hook: `{ afwezig: true }` alleen als een leesbare tree op het pad de naam niet heeft;
- * elke tree op het pad wordt gelezen (ontbrekend of kapot gooit), en het pad moet eindigen in een gewone blob (100644/100755) die
- * te lezen is. Een symlink, gitlink, tree of niet-tree onderweg gooit.
+ * A file from commit `sha` outside a hook: `{ afwezig: true }` only if a readable tree on the path does not have the name;
+ * every tree on the path is read (missing or broken throws), and the path must end in a regular blob (100644/100755) that
+ * can be read. A symlink, gitlink, tree or non-tree on the way throws.
  * @param {string} root @param {string} sha @param {string} file @returns {string | { afwezig: true }}
  */
 function gitOptioneel(root, sha, file) {
@@ -139,7 +140,7 @@ export function readAuthority(config) {
   const branch = config.branch ?? gitText(config.root, ['branch', '--show-current'])?.trim() ?? null;
   if (basis === null || repository === null || branch === null) return null;
   const registryText = basis.read('.claude/decisions.json');
-  // Voor de eerste template-update bestaan er nog geen besluiten. Dat geeft geen extra bevoegdheid.
+  // Before the first template update no decisions exist yet. That grants no extra authority.
   const registry = registryText === null ? { version: 1, requiredChecks: [], decisions: [] } : readRegistry(registryText);
   return {
     registry, repository, branch,

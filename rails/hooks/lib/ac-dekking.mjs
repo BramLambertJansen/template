@@ -1,7 +1,7 @@
-// De AC-dekking van specs (ADR 0104, spec gebouwd-zonder-nummer): of een spec gebouwd is, volgt uit de boom. Een AC is
-// gebouwd als een testbestand `<namespace>/AC-n` of `<specnaam>/AC-n` als heel woord noemt; een `goedgekeurde` spec is
-// gebouwd als elk levend eigen AC dat is, anders deels (OV-9: zonder levend AC `niet`). Puur: geen fs, geen git en niets uit
-// scripts/kit, zodat het rolhek dit laadt zonder git-laag (de git-laag staat in scripts/kit/ac-dekking.mjs).
+// The AC coverage of specs (ADR 0104, spec gebouwd-zonder-nummer): whether a spec is built follows from the tree. An AC is
+// built when a test file names `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; a `goedgekeurde` spec is built
+// when every live own AC is, otherwise partly (OV-9: without a live AC `niet`). Pure: no fs, no git and nothing from
+// scripts/kit, so that the role gate loads this without a git layer (the git layer is in scripts/kit/ac-dekking.mjs).
 import path from 'node:path';
 import { alternation, canonical, escape, longestFirst, readWords } from './bilingual.mjs';
 import { acIds } from './document-state.mjs';
@@ -9,13 +9,13 @@ import { acIds } from './document-state.mjs';
 /** @typedef {{ bestanden: readonly string[], lees: (pad: string) => string | null }} Boom */
 /** @typedef {'voorstel' | 'goedgekeurd' | 'vervallen'} Eigenaarstatus */
 /**
- * `gebouwd` en `levend` zijn AC-ids `AC-n`, numeriek oplopend; `vervallen` de eigen AC's in de vervallen-vorm (AC-5).
+ * `gebouwd` and `levend` are AC ids `AC-n`, in ascending numeric order; `vervallen` the own ACs in the withdrawn form (AC-5).
  * @typedef {{ eigenaar: Eigenaarstatus | undefined, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], levend: string[], vervallen: string[] }} Dekking
  */
 
-// Testpaden uit .claude/gates.json (`testpaden`): `*.test.*`, `*.spec.*`, `db/tests/**`, `e2e/**`, `test/**`.
+// Test paths from .claude/gates.json (`testpaden`): `*.test.*`, `*.spec.*`, `db/tests/**`, `e2e/**`, `test/**`.
 export const TESTBESTAND = /(?:^|\/)[^/]+\.(?:test|spec)\.[^/]+$|^(?:db\/tests|e2e|test)\//;
-// Specs in docs/specs/ en docs/template/specs/ (framework §10); `_template.md` en dergelijke tellen niet.
+// Specs in docs/specs/ and docs/template/specs/ (framework §10); `_template.md` and the like do not count.
 export const SPEC_BESTAND = /^docs\/(?:template\/)?specs\/[^_/][^/]*\.md$/;
 // The ADR status line in Dutch or English (spec english-conversion-expand/AC-8); group 1 is the raw status, with the
 // mandatory number after `vervangen door` or `superseded by`. `adrStatus` gives the canonical Dutch form (decision D2).
@@ -23,7 +23,7 @@ const ADR_WOORDEN = readWords('adrStatus').map((woord) =>
   canonical('adrStatus', woord) === 'vervangen door' ? `${escape(woord)} \\d{4}` : escape(woord),
 );
 export const ADR_STATUS = new RegExp(`^Status:\\s*(${ADR_WOORDEN.join('|')})\\b`, 'm');
-// Een AC-id als heel woord, met een optioneel voorvoegsel `<naam>/` (groep 1); groep 2 is het id.
+// An AC id as a whole word, with an optional prefix `<naam>/` (group 1); group 2 is the id.
 export const AC_ID = /(?<![\w/-])(?:([\w.-]+)\/)?(AC-\d+)(?![\w-])/g;
 
 // The spec status line in Dutch or English plus the legacy `gebouwd`; group 1 is the raw word (AC-8). `eigenaarStatus`
@@ -34,19 +34,19 @@ export const SPEC_STATUS = new RegExp(
 );
 // `built` is no owner status but is refused as `gebouwd` is (spec english-conversion-expand/AC-6, decision D7).
 const GEBOUWD_REGEL = /^status:[ \t]*(?:gebouwd|built)\b[^\n]*$/m;
-// Een id met voorvoegsel als heel woord in een testbestand, zoals `heelWoord` het toetst: de index van één testtekst.
+// An id with a prefix as a whole word in a test file, as `heelWoord` checks it: the index of one test text.
 const GENOEMD = /(?<![\w/.-])([\w.-]+\/AC-\d+)(?![\w-])/g;
 
 /**
- * Regex die `naam` als heel woord vindt: geen woordteken, `/`, `.` of `-` ervoor (dus niet in `andere/mijn/AC-1` of
- * `x.mijn/AC-1`), geen woordteken of `-` erna. @param {string} naam
+ * Regex that finds `naam` as a whole word: no word character, `/`, `.` or `-` before it (so not in `andere/mijn/AC-1` or
+ * `x.mijn/AC-1`), no word character or `-` after it. @param {string} naam
  */
 export function heelWoord(naam) {
   return new RegExp(`(?<![\\w/.-])${naam.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`);
 }
 
 /**
- * Is `ac` van deze spec gedekt door de tekst van één testbestand?
+ * Is `ac` of this spec covered by the text of one test file?
  * @param {string} tekst @param {{ naam: string, namespace: string | undefined }} spec @param {string} ac
  */
 export function dekt(tekst, spec, ac) {
@@ -54,7 +54,7 @@ export function dekt(tekst, spec, ac) {
   return namen.some((naam) => heelWoord(`${naam}/${ac}`).test(tekst));
 }
 
-// Een vervallen AC (ADR 0095 punt 6): `- **<ns>/AC-n** — Vervallen door ADR <nummer> … Was: …`, direct na het streepje.
+// A withdrawn AC (ADR 0095 point 6): `- **<ns>/AC-n** — Vervallen door ADR <nummer> … Was: …`, right after the dash.
 // `Withdrawn by ADR` reads as `Vervallen door ADR` (spec english-conversion-expand/AC-11).
 const VERVALLEN_AC = new RegExp(
   `^- \\*\\*([a-z0-9][\\w.-]*)\\/(AC-\\d+)\\*\\* — ${alternation('acWithdrawal')} (\\d{4})\\b`,
@@ -62,8 +62,8 @@ const VERVALLEN_AC = new RegExp(
 );
 
 /**
- * De eigen AC-id's (`AC-n`) die vervallen zijn door een ADR dat in de ADR-map naast de specmap staat
- * (`docs/template/adr/` voor `docs/template/specs/`, anders `docs/adr/`) en `geaccepteerd` is (gebouwd-zonder-nummer/AC-5).
+ * The own AC ids (`AC-n`) withdrawn by an ADR that is in the ADR directory next to the spec directory
+ * (`docs/template/adr/` for `docs/template/specs/`, otherwise `docs/adr/`) and is `geaccepteerd` (gebouwd-zonder-nummer/AC-5).
  * @param {{ file: string, text: string, eigen: ReadonlySet<string | undefined> }} spec
  * @param {readonly string[]} files @param {(file: string) => string | null} read
  * @returns {Set<string>}
@@ -86,7 +86,7 @@ export function vervallenAcs({ file, text, eigen }, files, read) {
 }
 
 /**
- * De eigenaarstatus van een spec; een oude `status: gebouwd` (met elk commentaar) telt als `goedgekeurd` (AC-17).
+ * The owner status of a spec; an old `status: gebouwd` (with any comment) counts as `goedgekeurd` (AC-17).
  * @param {string} text @returns {Eigenaarstatus | undefined}
  */
 export function eigenaarStatus(text) {
@@ -110,12 +110,12 @@ export function adrStatus(text) {
   return nummer === undefined ? woord : `${woord} ${nummer}`;
 }
 
-/** De letterlijke statusregel als die met `status: gebouwd` begint, anders null. @param {string} text */
+/** The literal status line if it starts with `status: gebouwd`, otherwise null. @param {string} text */
 export function gebouwdRegel(text) {
   return GEBOUWD_REGEL.exec(text.replaceAll('\r\n', '\n'))?.[0] ?? null;
 }
 
-/** Naam en namespace van een spec, en de voorvoegsels van haar eigen AC's. @param {string} file @param {string} text */
+/** Name and namespace of a spec, and the prefixes of its own ACs. @param {string} file @param {string} text */
 export function specNamen(file, text) {
   const naam = path.posix.basename(file, '.md');
   const namespace = /^namespace:\s*(\S+)\s*$/m.exec(text)?.[1];
@@ -125,11 +125,11 @@ export function specNamen(file, text) {
 /** @param {readonly string[]} ids */
 const oplopend = (ids) => [...new Set(ids)].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)));
 
-/** De index per boom, zodat `dekkingVanSpec` over dezelfde boom de testbestanden één keer leest. */
+/** The index per tree, so that `dekkingVanSpec` reads the test files of the same tree once. */
 /** @type {WeakMap<Boom, ReadonlySet<string>>} */
 const INDEX = new WeakMap();
 
-/** Alle ids met voorvoegsel die de testbestanden van de boom als heel woord noemen. @param {Boom} boom */
+/** All ids with a prefix that the test files of the tree name as a whole word. @param {Boom} boom */
 function genoemdInTests(boom) {
   const bekend = INDEX.get(boom);
   if (bekend !== undefined) return bekend;
@@ -144,13 +144,13 @@ function genoemdInTests(boom) {
 }
 
 /**
- * De dekking van één spec tegen een al geïndexeerde set genoemde ids.
+ * The coverage of one spec against an already indexed set of named ids.
  * @param {{ file: string, text: string }} spec @param {Boom} boom @param {ReadonlySet<string>} genoemd
  * @returns {Dekking}
  */
 function dekkingMet({ file, text }, boom, genoemd) {
   const { naam, namespace, eigen } = specNamen(file, text);
-  // Een eigen AC is een lijstitem `- **<naam of namespace>/AC-n**`; een ander voorvoegsel is een kruisverwijzing.
+  // An own AC is a list item `- **<naam of namespace>/AC-n**`; another prefix is a cross-reference.
   const eigenAcs = [...acIds(text).alle].flatMap((id) => {
     const [voor = '', ac = ''] = id.split('/');
     return eigen.has(voor) ? [ac] : [];
@@ -167,7 +167,7 @@ function dekkingMet({ file, text }, boom, genoemd) {
 }
 
 /**
- * De dekking van één spec; `boom` levert de testbestanden en de ADR-map.
+ * The coverage of one spec; `boom` supplies the test files and the ADR directory.
  * @param {{ file: string, text: string }} spec @param {Boom} boom @returns {Dekking}
  */
 export function dekkingVanSpec(spec, boom) {
@@ -175,7 +175,7 @@ export function dekkingVanSpec(spec, boom) {
 }
 
 /**
- * De dekking van elk specbestand (`SPEC_BESTAND`) in de boom.
+ * The coverage of every spec file (`SPEC_BESTAND`) in the tree.
  * @param {Boom} boom @returns {Map<string, Dekking>}
  */
 export function acDekking(boom) {
