@@ -1,0 +1,1386 @@
+{
+  "part": "p",
+  "area": "test/rails",
+  "base": "fc16e8244917aa23c473910fc69dfcf8303402b1",
+  "units": {
+    "test/rails/excluded-commands.test.ts": 5,
+    "test/rails/feiten-specs-roadmap.test.ts": 3,
+    "test/rails/fragment-behoud.test.ts": 3,
+    "test/rails/gate-basis.test.ts": 11,
+    "test/rails/gate-fast-memory.test.ts": 3,
+    "test/rails/gate-fast-waarschuwing.test.ts": 1,
+    "test/rails/gate-fast.test.ts": 1,
+    "test/rails/gate-label-weg.test.ts": 1,
+    "test/rails/gate-slow-ci.test.ts": 4,
+    "test/rails/gate-slow.test.ts": 1,
+    "test/rails/gates.test.ts": 1,
+    "test/rails/gebouwd-zonder-nummer.test.ts": 17,
+    "test/rails/gedragsbaseline.test.ts": 4,
+    "test/rails/guard-imports.test.ts": 4,
+    "test/rails/kennisbasis-budget.test.ts": 19,
+    "test/rails/kooi-gate-fast.test.ts": 5,
+    "test/rails/kooi-voorwaarde.test.ts": 20,
+    "test/rails/koppeling-agentlaag.test.ts": 8,
+    "test/rails/koppelingsvorm.test.ts": 4,
+    "test/rails/krimp-op-normen.test.ts": 5,
+    "test/rails/leerlus-herzien.test.ts": 5,
+    "test/rails/leerpunt-bijwerken-docs.test.ts": 12,
+    "test/rails/leerpunt-bijwerken-settings.test.ts": 6,
+    "test/rails/leerpunt-settings.test.ts": 7,
+    "test/rails/leerpunt-sjabloon.test.ts": 26,
+    "test/rails/leerpunt-workflow.test.ts": 5,
+    "test/rails/leesbudget-instructies.test.ts": 9,
+    "test/rails/leesbudget-playbook.test.ts": 4,
+    "test/rails/leesbudget.test.ts": 38,
+    "test/rails/lint-heap.test.ts": 4,
+    "test/rails/meting-eventketen.test.ts": 2,
+    "test/rails/meting-kerncijfers-leespad.test.ts": 8,
+    "test/rails/meting-kerncijfers-pr-tabel.test.ts": 2,
+    "test/rails/meting-kerncijfers-review.test.ts": 1,
+    "test/rails/meting-kerncijfers-sleutel.test.ts": 1,
+    "test/rails/meting-labels.test.ts": 1,
+    "test/rails/meting-overzicht.test.ts": 3,
+    "test/rails/meting-per-rol.test.ts": 2,
+    "test/rails/meting-sandbox-werkstraat.test.ts": 3,
+    "test/rails/meting-schaduw.test.ts": 2,
+    "test/rails/meting-stuurt-leespad.test.ts": 8,
+    "test/rails/meting-stuurt.test.ts": 6,
+    "test/rails/meting-volume.test.ts": 4,
+    "test/rails/meting-zonder-externe-review.test.ts": 7,
+    "test/rails/migratie-volgorde-main-rerun.test.ts": 8,
+    "test/rails/migratie-volgorde.test.ts": 33,
+    "test/rails/new-resource-anker.test.ts": 5,
+    "test/rails/new-resource-contract-limit.test.ts": 6,
+    "test/rails/new-resource-id.test.ts": 2,
+    "test/rails/new-resource-lijst.test.ts": 10,
+    "test/rails/new-resource-lijstvorm.test.ts": 2,
+    "test/rails/new-resource-oracle.test.ts": 11,
+    "test/rails/new-resource-security.test.ts": 8,
+    "test/rails/new-resource-spec-vorm.test.ts": 7,
+    "test/rails/new-resource.test.ts": 14,
+    "test/rails/onderdrukkingen-ratchet.test.ts": 3,
+    "test/rails/ontwerp-overnemen-skill.test.ts": 6,
+    "test/rails/ontwikkelgemakken-config.test.ts": 8,
+    "test/rails/opleveren-leerpunt-melding.test.ts": 5,
+    "test/rails/opleveren-skill.test.ts": 19,
+    "test/rails/padtabel-gelijkwaardig.test.ts": 5,
+    "test/rails/padtabel-kit.ts": 15,
+    "test/rails/padtabel.test.ts": 1,
+    "test/rails/pgtap-vorm.test.ts": 9,
+    "test/rails/privacyregister.test.ts": 2,
+    "test/rails/ratchet.test.ts": 2,
+    "test/rails/review-checklists.test.ts": 5,
+    "test/rails/reviewer-ux-modus.test.ts": 4,
+    "test/rails/roadmap-adr-archief.test.ts": 3,
+    "test/rails/samenhang-checks-rollen.test.ts": 3,
+    "test/rails/sandbox-settings.test.ts": 13,
+    "test/rails/schaduw-kit.ts": 24,
+    "test/rails/schaduw-register.test.ts": 4,
+    "test/rails/schaduw-termijn.test.ts": 4,
+    "test/rails/security-review-skill.test.ts": 5,
+    "test/rails/security-suite-echt.test.ts": 3,
+    "test/rails/spec-en-bouw.test.ts": 4,
+    "test/rails/spec-koppen.test.ts": 11,
+    "test/rails/specarchief-check-docs.test.ts": 7,
+    "test/rails/specarchief-document-state.test.ts": 9,
+    "test/rails/template-repo-check-migrations.test.ts": 14,
+    "test/rails/template-repo-kit.ts": 13,
+    "test/rails/template-repo.test.ts": 6,
+    "test/rails/toolchain-workflow.test.ts": 3,
+    "test/rails/vereiste-checks.test.ts": 5,
+    "test/rails/vermogen-reporter-kooi-goed.test.ts": 3,
+    "test/rails/vermogen-reporter.test.ts": 3
+  },
+  "files": [
+    "test/rails/excluded-commands.test.ts",
+    "test/rails/feiten-specs-roadmap.test.ts",
+    "test/rails/fragment-behoud.test.ts",
+    "test/rails/gate-basis.test.ts",
+    "test/rails/gate-fast-memory.test.ts",
+    "test/rails/gate-fast-waarschuwing.test.ts",
+    "test/rails/gate-fast.test.ts",
+    "test/rails/gate-label-weg.test.ts",
+    "test/rails/gate-slow-ci.test.ts",
+    "test/rails/gate-slow.test.ts",
+    "test/rails/gates.test.ts",
+    "test/rails/gebouwd-zonder-nummer.test.ts",
+    "test/rails/gedragsbaseline.test.ts",
+    "test/rails/guard-imports.test.ts",
+    "test/rails/kennisbasis-budget.test.ts",
+    "test/rails/kooi-gate-fast.test.ts",
+    "test/rails/kooi-voorwaarde.test.ts",
+    "test/rails/koppeling-agentlaag.test.ts",
+    "test/rails/koppelingsvorm.test.ts",
+    "test/rails/krimp-op-normen.test.ts",
+    "test/rails/leerlus-herzien.test.ts",
+    "test/rails/leerpunt-bijwerken-docs.test.ts",
+    "test/rails/leerpunt-bijwerken-settings.test.ts",
+    "test/rails/leerpunt-settings.test.ts",
+    "test/rails/leerpunt-sjabloon.test.ts",
+    "test/rails/leerpunt-workflow.test.ts",
+    "test/rails/leesbudget-instructies.test.ts",
+    "test/rails/leesbudget-playbook.test.ts",
+    "test/rails/leesbudget.test.ts",
+    "test/rails/lint-heap.test.ts",
+    "test/rails/meting-eventketen.test.ts",
+    "test/rails/meting-kerncijfers-leespad.test.ts",
+    "test/rails/meting-kerncijfers-pr-tabel.test.ts",
+    "test/rails/meting-kerncijfers-review.test.ts",
+    "test/rails/meting-kerncijfers-sleutel.test.ts",
+    "test/rails/meting-labels.test.ts",
+    "test/rails/meting-overzicht.test.ts",
+    "test/rails/meting-per-rol.test.ts",
+    "test/rails/meting-sandbox-werkstraat.test.ts",
+    "test/rails/meting-schaduw.test.ts",
+    "test/rails/meting-stuurt-leespad.test.ts",
+    "test/rails/meting-stuurt.test.ts",
+    "test/rails/meting-volume.test.ts",
+    "test/rails/meting-zonder-externe-review.test.ts",
+    "test/rails/migratie-volgorde-main-rerun.test.ts",
+    "test/rails/migratie-volgorde.test.ts",
+    "test/rails/new-resource-anker.test.ts",
+    "test/rails/new-resource-contract-limit.test.ts",
+    "test/rails/new-resource-id.test.ts",
+    "test/rails/new-resource-lijst.test.ts",
+    "test/rails/new-resource-lijstvorm.test.ts",
+    "test/rails/new-resource-oracle.test.ts",
+    "test/rails/new-resource-security.test.ts",
+    "test/rails/new-resource-spec-vorm.test.ts",
+    "test/rails/new-resource.test.ts",
+    "test/rails/onderdrukkingen-ratchet.test.ts",
+    "test/rails/ontwerp-overnemen-skill.test.ts",
+    "test/rails/ontwikkelgemakken-config.test.ts",
+    "test/rails/opleveren-leerpunt-melding.test.ts",
+    "test/rails/opleveren-skill.test.ts",
+    "test/rails/padtabel-gelijkwaardig.test.ts",
+    "test/rails/padtabel-kit.ts",
+    "test/rails/padtabel.test.ts",
+    "test/rails/pgtap-vorm.test.ts",
+    "test/rails/privacyregister.test.ts",
+    "test/rails/ratchet.test.ts",
+    "test/rails/review-checklists.test.ts",
+    "test/rails/reviewer-ux-modus.test.ts",
+    "test/rails/roadmap-adr-archief.test.ts",
+    "test/rails/samenhang-checks-rollen.test.ts",
+    "test/rails/sandbox-settings.test.ts",
+    "test/rails/schaduw-kit.ts",
+    "test/rails/schaduw-register.test.ts",
+    "test/rails/schaduw-termijn.test.ts",
+    "test/rails/security-review-skill.test.ts",
+    "test/rails/security-suite-echt.test.ts",
+    "test/rails/spec-en-bouw.test.ts",
+    "test/rails/spec-koppen.test.ts",
+    "test/rails/specarchief-check-docs.test.ts",
+    "test/rails/specarchief-document-state.test.ts",
+    "test/rails/template-repo-check-migrations.test.ts",
+    "test/rails/template-repo-kit.ts",
+    "test/rails/template-repo.test.ts",
+    "test/rails/toolchain-workflow.test.ts",
+    "test/rails/vereiste-checks.test.ts",
+    "test/rails/vermogen-reporter-kooi-goed.test.ts",
+    "test/rails/vermogen-reporter.test.ts"
+  ],
+  "acIds": {
+    "test/rails/feiten-specs-roadmap.test.ts": [
+      {
+        "ns": "roadmap",
+        "ac": 18
+      },
+      {
+        "ns": "a",
+        "ac": 1
+      },
+      {
+        "ns": "d",
+        "ac": 1
+      }
+    ],
+    "test/rails/gate-basis.test.ts": [
+      {
+        "ns": "gate-basis",
+        "ac": 1
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 2
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 3
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 4
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 6
+      },
+      {
+        "ns": "x",
+        "ac": 1
+      },
+      {
+        "ns": "x",
+        "ac": 2
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 7
+      }
+    ],
+    "test/rails/gate-fast-memory.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/rails/gate-fast-waarschuwing.test.ts": [
+      {
+        "ns": "tests-naar-vermogen",
+        "ac": 8
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 21
+      }
+    ],
+    "test/rails/gate-label-weg.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 14
+      }
+    ],
+    "test/rails/gate-slow-ci.test.ts": [
+      {
+        "ns": "ci-in-delen",
+        "ac": 7
+      }
+    ],
+    "test/rails/gebouwd-zonder-nummer.test.ts": [
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 1
+      },
+      {
+        "ns": "demo",
+        "ac": 2
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 5
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 6
+      },
+      {
+        "ns": "demo",
+        "ac": 1
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 8
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 9
+      },
+      {
+        "ns": "demo",
+        "ac": 3
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 10
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 11
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 12
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 15
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 14
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 9
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 10
+      },
+      {
+        "ns": "template-repo",
+        "ac": 5
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 27
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 3
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 28
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 21
+      }
+    ],
+    "test/rails/gedragsbaseline.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 18
+      },
+      {
+        "ns": "gedragsbaseline",
+        "ac": 7
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      }
+    ],
+    "test/rails/kennisbasis-budget.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 9
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 5
+      }
+    ],
+    "test/rails/kooi-gate-fast.test.ts": [
+      {
+        "ns": "kooi",
+        "ac": 7
+      }
+    ],
+    "test/rails/kooi-voorwaarde.test.ts": [
+      {
+        "ns": "kooi",
+        "ac": 6
+      },
+      {
+        "ns": "tests-naar-vermogen",
+        "ac": 3
+      },
+      {
+        "ns": "tests-naar-vermogen",
+        "ac": 4
+      },
+      {
+        "ns": "kooi",
+        "ac": 5
+      }
+    ],
+    "test/rails/koppeling-agentlaag.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 22
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 7
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 8
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 9
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 10
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 11
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 12
+      },
+      {
+        "ns": "koppeling-agentlaag",
+        "ac": 13
+      }
+    ],
+    "test/rails/koppelingsvorm.test.ts": [
+      {
+        "ns": "koppelingsvorm",
+        "ac": 1
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 2
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 3
+      },
+      {
+        "ns": "koppelingsvorm",
+        "ac": 4
+      }
+    ],
+    "test/rails/krimp-op-normen.test.ts": [
+      {
+        "ns": "krimp-op-normen",
+        "ac": 1
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 2
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 3
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 4
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 5
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "krimp-op-normen",
+        "ac": 6
+      }
+    ],
+    "test/rails/leerlus-herzien.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 18
+      },
+      {
+        "ns": "leerlus-herzien",
+        "ac": 6
+      }
+    ],
+    "test/rails/leerpunt-bijwerken-docs.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 18
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 14
+      },
+      {
+        "ns": "leerlus",
+        "ac": 3
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 15
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 21
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 11
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 21
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 17
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 18
+      }
+    ],
+    "test/rails/leerpunt-bijwerken-settings.test.ts": [
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 12
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 19
+      }
+    ],
+    "test/rails/leerpunt-settings.test.ts": [
+      {
+        "ns": "template-repo",
+        "ac": 11
+      },
+      {
+        "ns": "leerlus",
+        "ac": 8
+      }
+    ],
+    "test/rails/leerpunt-sjabloon.test.ts": [
+      {
+        "ns": "leerlus",
+        "ac": 1
+      },
+      {
+        "ns": "leerlus-herzien",
+        "ac": 1
+      },
+      {
+        "ns": "leerlus",
+        "ac": 2
+      },
+      {
+        "ns": "leerlus",
+        "ac": 3
+      },
+      {
+        "ns": "leerlus",
+        "ac": 4
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 9
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 17
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 27
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 10
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 11
+      }
+    ],
+    "test/rails/leerpunt-workflow.test.ts": [
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 7
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 3
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 1
+      }
+    ],
+    "test/rails/leesbudget-instructies.test.ts": [
+      {
+        "ns": "leesbudget",
+        "ac": 8
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 8
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      }
+    ],
+    "test/rails/leesbudget-playbook.test.ts": [
+      {
+        "ns": "nieuwe-app-script",
+        "ac": 15
+      }
+    ],
+    "test/rails/leesbudget.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 1
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 2
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 3
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 1
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 4
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 5
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 6
+      },
+      {
+        "ns": "leesbudget",
+        "ac": 7
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 11
+      }
+    ],
+    "test/rails/meting-kerncijfers-leespad.test.ts": [
+      {
+        "ns": "meting-kerncijfers",
+        "ac": 3
+      },
+      {
+        "ns": "meting-kerncijfers",
+        "ac": 4
+      }
+    ],
+    "test/rails/meting-kerncijfers-pr-tabel.test.ts": [
+      {
+        "ns": "meting-kerncijfers",
+        "ac": 2
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 11
+      }
+    ],
+    "test/rails/meting-kerncijfers-review.test.ts": [
+      {
+        "ns": "meting-kerncijfers",
+        "ac": 2
+      }
+    ],
+    "test/rails/meting-kerncijfers-sleutel.test.ts": [
+      {
+        "ns": "meting-kerncijfers",
+        "ac": 1
+      }
+    ],
+    "test/rails/meting-labels.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/rails/meting-overzicht.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/rails/meting-per-rol.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 2
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 3
+      },
+      {
+        "ns": "agents-leveren",
+        "ac": 4
+      }
+    ],
+    "test/rails/meting-sandbox-werkstraat.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      },
+      {
+        "ns": "claude-sandbox-werkstraat",
+        "ac": 9
+      }
+    ],
+    "test/rails/meting-schaduw.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 12
+      }
+    ],
+    "test/rails/meting-stuurt-leespad.test.ts": [
+      {
+        "ns": "meting-stuurt",
+        "ac": 1
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 3
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 4
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 19
+      }
+    ],
+    "test/rails/meting-stuurt.test.ts": [
+      {
+        "ns": "meting-stuurt",
+        "ac": 2
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 11
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 3
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 18
+      },
+      {
+        "ns": "rolhek-lezen",
+        "ac": 3
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 5
+      },
+      {
+        "ns": "meting-stuurt",
+        "ac": 7
+      }
+    ],
+    "test/rails/meting-volume.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      }
+    ],
+    "test/rails/meting-zonder-externe-review.test.ts": [
+      {
+        "ns": "english-conversion-expand",
+        "ac": 44
+      },
+      {
+        "ns": "agent-samenvoegen",
+        "ac": 11
+      }
+    ],
+    "test/rails/migratie-volgorde-main-rerun.test.ts": [
+      {
+        "ns": "template-update",
+        "ac": 8
+      }
+    ],
+    "test/rails/migratie-volgorde.test.ts": [
+      {
+        "ns": "template-update",
+        "ac": 7
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 7
+      }
+    ],
+    "test/rails/new-resource-anker.test.ts": [
+      {
+        "ns": "resource-generator",
+        "ac": 2
+      },
+      {
+        "ns": "resource-generator",
+        "ac": 3
+      },
+      {
+        "ns": "resource-generator",
+        "ac": 4
+      }
+    ],
+    "test/rails/new-resource-contract-limit.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 3
+      }
+    ],
+    "test/rails/new-resource-id.test.ts": [
+      {
+        "ns": "resource-generator",
+        "ac": 1
+      }
+    ],
+    "test/rails/new-resource-lijst.test.ts": [
+      {
+        "ns": "lijstpagina",
+        "ac": 8
+      },
+      {
+        "ns": "lijstpagina",
+        "ac": 23
+      }
+    ],
+    "test/rails/new-resource-lijstvorm.test.ts": [
+      {
+        "ns": "resource-generator",
+        "ac": 5
+      },
+      {
+        "ns": "resource-generator",
+        "ac": 7
+      }
+    ],
+    "test/rails/new-resource-oracle.test.ts": [
+      {
+        "ns": "suitecontract",
+        "ac": 4
+      },
+      {
+        "ns": "security",
+        "ac": 4
+      }
+    ],
+    "test/rails/new-resource.test.ts": [
+      {
+        "ns": "privacy",
+        "ac": 2
+      },
+      {
+        "ns": "jobs",
+        "ac": 10
+      }
+    ],
+    "test/rails/onderdrukkingen-ratchet.test.ts": [
+      {
+        "ns": "onderdrukkingen-ratchet",
+        "ac": 1
+      },
+      {
+        "ns": "onderdrukkingen-ratchet",
+        "ac": 2
+      },
+      {
+        "ns": "onderdrukkingen-ratchet",
+        "ac": 3
+      },
+      {
+        "ns": "onderdrukkingen-ratchet",
+        "ac": 4
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      }
+    ],
+    "test/rails/ontwerp-overnemen-skill.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 16
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 1
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 5
+      }
+    ],
+    "test/rails/opleveren-leerpunt-melding.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 18
+      },
+      {
+        "ns": "leerlus",
+        "ac": 3
+      }
+    ],
+    "test/rails/opleveren-skill.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 18
+      },
+      {
+        "ns": "leerlus",
+        "ac": 3
+      },
+      {
+        "ns": "leerlus",
+        "ac": 11
+      },
+      {
+        "ns": "leerlus",
+        "ac": 9
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 9
+      },
+      {
+        "ns": "english-conversion-docs",
+        "ac": 17
+      },
+      {
+        "ns": "leerlus",
+        "ac": 10
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 8
+      },
+      {
+        "ns": "leerlus-bewijs",
+        "ac": 14
+      },
+      {
+        "ns": "agent-recepten",
+        "ac": 8
+      }
+    ],
+    "test/rails/padtabel-gelijkwaardig.test.ts": [
+      {
+        "ns": "padtabel",
+        "ac": 2
+      }
+    ],
+    "test/rails/padtabel.test.ts": [
+      {
+        "ns": "padtabel",
+        "ac": 1
+      },
+      {
+        "ns": "padtabel",
+        "ac": 4
+      },
+      {
+        "ns": "padtabel",
+        "ac": 6
+      },
+      {
+        "ns": "padtabel",
+        "ac": 12
+      }
+    ],
+    "test/rails/pgtap-vorm.test.ts": [
+      {
+        "ns": "proza-checks",
+        "ac": 10
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 11
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 12
+      },
+      {
+        "ns": "proza-checks",
+        "ac": 13
+      }
+    ],
+    "test/rails/privacyregister.test.ts": [
+      {
+        "ns": "privacy",
+        "ac": 2
+      }
+    ],
+    "test/rails/review-checklists.test.ts": [
+      {
+        "ns": "english-conversion-docs",
+        "ac": 16
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      }
+    ],
+    "test/rails/reviewer-ux-modus.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 11
+      },
+      {
+        "ns": "ontwerp-overnemen",
+        "ac": 12
+      }
+    ],
+    "test/rails/roadmap-adr-archief.test.ts": [
+      {
+        "ns": "compacte-kennisbasis-rails",
+        "ac": 10
+      }
+    ],
+    "test/rails/samenhang-checks-rollen.test.ts": [
+      {
+        "ns": "samenhang-checks-rollen",
+        "ac": 5
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 30
+      }
+    ],
+    "test/rails/schaduw-kit.ts": [
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 8
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 1
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 16
+      },
+      {
+        "ns": "english-conversion-expand",
+        "ac": 2
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 15
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 18
+      }
+    ],
+    "test/rails/schaduw-register.test.ts": [
+      {
+        "ns": "schaduwmodus",
+        "ac": 1
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 2
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 3
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 4
+      },
+      {
+        "ns": "gate-basis",
+        "ac": 5
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 15
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 16
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 17
+      }
+    ],
+    "test/rails/schaduw-termijn.test.ts": [
+      {
+        "ns": "schaduwmodus",
+        "ac": 5
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 6
+      },
+      {
+        "ns": "english-conversion-tools",
+        "ac": 8
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 7
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 8
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 9
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 13
+      },
+      {
+        "ns": "schaduwmodus",
+        "ac": 19
+      }
+    ],
+    "test/rails/security-review-skill.test.ts": [
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 16
+      }
+    ],
+    "test/rails/security-suite-echt.test.ts": [
+      {
+        "ns": "security",
+        "ac": 14
+      }
+    ],
+    "test/rails/spec-en-bouw.test.ts": [
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 13
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 14
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      }
+    ],
+    "test/rails/spec-koppen.test.ts": [
+      {
+        "ns": "x",
+        "ac": 1
+      },
+      {
+        "ns": "spec-koppen",
+        "ac": 5
+      },
+      {
+        "ns": "spec-koppen",
+        "ac": 1
+      },
+      {
+        "ns": "spec-koppen",
+        "ac": 2
+      },
+      {
+        "ns": "spec-koppen",
+        "ac": 3
+      },
+      {
+        "ns": "x",
+        "ac": 2
+      },
+      {
+        "ns": "andere",
+        "ac": 1
+      },
+      {
+        "ns": "ac-toets",
+        "ac": 2
+      },
+      {
+        "ns": "oud",
+        "ac": 1
+      },
+      {
+        "ns": "spec-koppen",
+        "ac": 4
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 14
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 16
+      }
+    ],
+    "test/rails/specarchief-check-docs.test.ts": [
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 4
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 5
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 7
+      },
+      {
+        "ns": "demo",
+        "ac": 1
+      },
+      {
+        "ns": "demo",
+        "ac": 2
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 11
+      }
+    ],
+    "test/rails/specarchief-document-state.test.ts": [
+      {
+        "ns": "demo",
+        "ac": 1
+      },
+      {
+        "ns": "demo",
+        "ac": 2
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 1
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 6
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 16
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 7
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 20
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 12
+      },
+      {
+        "ns": "gebouwd-zonder-nummer",
+        "ac": 9
+      },
+      {
+        "ns": "specarchief-en-bouwvorm",
+        "ac": 13
+      }
+    ],
+    "test/rails/template-repo-check-migrations.test.ts": [
+      {
+        "ns": "template-repo",
+        "ac": 8
+      }
+    ],
+    "test/rails/template-repo.test.ts": [
+      {
+        "ns": "template-repo",
+        "ac": 1
+      },
+      {
+        "ns": "template-repo",
+        "ac": 2
+      },
+      {
+        "ns": "template-repo",
+        "ac": 6
+      },
+      {
+        "ns": "template-repo",
+        "ac": 10
+      }
+    ],
+    "test/rails/toolchain-workflow.test.ts": [
+      {
+        "ns": "toolchain-bewaking",
+        "ac": 10
+      }
+    ],
+    "test/rails/vereiste-checks.test.ts": [
+      {
+        "ns": "vereiste-checks",
+        "ac": 1
+      },
+      {
+        "ns": "vereiste-checks",
+        "ac": 2
+      },
+      {
+        "ns": "english-conversion-rulebook",
+        "ac": 12
+      },
+      {
+        "ns": "vereiste-checks",
+        "ac": 3
+      }
+    ],
+    "test/rails/vermogen-reporter-kooi-goed.test.ts": [
+      {
+        "ns": "tests-naar-vermogen",
+        "ac": 6
+      }
+    ],
+    "test/rails/vermogen-reporter.test.ts": [
+      {
+        "ns": "tests-naar-vermogen",
+        "ac": 5
+      }
+    ]
+  },
+  "kept": []
+}
