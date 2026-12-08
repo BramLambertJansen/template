@@ -10,7 +10,7 @@ import {
 } from '../../scripts/kit/leerpunt.mjs';
 import { leesGesloten } from '../../scripts/kit/leerpunt-bewijs.mjs';
 
-// Leerlus ook voor schrappen en vereenvoudigen (ADR 0081, spec leerlus-herzien AC-2 t/m AC-5).
+// Learning loop also for removing and simplifying (ADR 0081, spec leerlus-herzien AC-2 to AC-5).
 const velden = leesSjabloon(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8'));
 
 const ONDERBOUWING =
@@ -87,7 +87,7 @@ const plan = (regel: string, plek = PLEK_SCHRAPPEN) =>
 
 describe('leerlus-herzien/AC-3 meting als sluitbewijs', () => {
   test('leerlus-herzien/AC-3: de parser leest meting:', () => {
-    // GEWIJZIGD (spec gedragsbaseline AC-1, ADR 0107): een regel heeft ook `baseline` en `geenBaseline`, null bij meting:.
+    // CHANGED (spec gedragsbaseline AC-1, ADR 0107): a line also has `baseline` and `geenBaseline`, null with meting:.
     expect(leesLeerpuntSectie(sectie(SCHRAP))).toEqual([
       {
         nummer: 9,
@@ -136,8 +136,8 @@ describe('leerlus-herzien/AC-3 meting als sluitbewijs', () => {
 });
 
 describe('leerlus-herzien/AC-4 de eigenaar merget', () => {
-  // GEWIJZIGD (ADR 0078 punt 1 en 2, herzien in #696): pr:merge geeft geen merge-reden meer.
-  // GEWIJZIGD (leerpunt #737): zonderTest had geen lezer meer en is geschrapt; een meting blijft geldig bewijs.
+  // CHANGED (ADR 0078 points 1 and 2, revised in #696): pr:merge no longer gives a merge reason.
+  // CHANGED (lesson #737): zonderTest no longer had a reader and was dropped; a metric remains valid evidence.
   test('leerlus-herzien/AC-4: een meting is geldig bewijs en bewijsPlan geeft geen zonderTest meer', () => {
     const uitslag = plan(SCHRAP);
     expect(uitslag.fouten).toEqual([]);

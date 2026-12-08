@@ -16,10 +16,10 @@ import {
   teToetsen,
 } from '../../scripts/kit/leerpunt-check.mjs';
 
-// Issue-check voor leerpunten (ADR 0078 punt 3, spec leerlus-bewijs AC-5 en AC-6).
+// Issue check for lessons (ADR 0078 point 3, spec leerlus-bewijs AC-5 and AC-6).
 const velden = leesSjabloon(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8'));
 
-// Een body zoals het GitHub-formulier hem schrijft: `### <label>`, lege regel, waarde.
+// A body as the GitHub form writes it: `### <label>`, empty line, value.
 const WAARDEN: Record<string, string> = {
   Soort: 'Valkuil zonder check',
   Bron: 'PR #502, tweede review',
@@ -36,8 +36,8 @@ const body = (waarden: Record<string, string> = WAARDEN, volgorde = velden.map((
     .join('\n\n');
 const zonder = (label: string) => Object.fromEntries(Object.entries(WAARDEN).filter(([k]) => k !== label));
 
-// Vorm van echte issues die het sjabloon niet volgen (ingekort): #424 en #500 met `##`-koppen, #504 met vette koppen,
-// #487 vrije tekst.
+// Shape of real issues that do not follow the template (shortened): #424 and #500 with `##` headings, #504 with bold
+// headings, #487 free text.
 const ECHT = {
   424: '## Wat gebeurde\n\nIn #423 werd `document-status` rood.\n\n## Oorzaak\n\n`testChangeRisk` telt met een regex.\n\n## Voorstel\n\nTel via de AST.',
   487: 'Uit de nalooprondes bleven twee bevindingen over.\n\n**1. `change-email` mist een maximale e-maillengte (PR #93)**\n...',
@@ -130,7 +130,7 @@ describe('leerlus-bewijs/AC-5 en AC-6 welke gebeurtenis wat toetst', () => {
   });
 
   test('leerlus-bewijs/AC-5: alleen in de onderhoudsrepo', () => {
-    // Niet het echte gates.json: in een app (check:new-resource na app:init) is `onderhoud` weg.
+    // Not the real gates.json: in an app (check:new-resource after app:init) `onderhoud` is gone.
     expect(onderhoudRepo('{"onderhoud":{"repository":"eigenaar/template"}}')).toBe('eigenaar/template');
     expect(onderhoudRepo('{}')).toBeNull();
   });
@@ -138,8 +138,8 @@ describe('leerlus-bewijs/AC-5 en AC-6 welke gebeurtenis wat toetst', () => {
 
 describe('leerlus-bewijs/AC-6 sluiten met bewijs', () => {
   const PR_BEWIJS = { merged: true, body: '## Leerpunt\n\n- #9: trede Check; bewijs test/a.test.ts' };
-  // GEWIJZIGD (leerlus-bewijs/AC-22, ADR 0101 Herzien 2026-11-24): een achterhaald-comment telt alleen van een id uit
-  // leerpunt.accounts, niet meer op author_association; de rijen krijgen daarom een id en de lijst.
+  // CHANGED (leerlus-bewijs/AC-22, ADR 0101 Revised 2026-11-24): an achterhaald comment counts only from an id in
+  // leerpunt.accounts, no longer on author_association; the rows therefore get an id and the list.
   const ACCOUNTS = [{ id: 282014853, login: 'BramLambertJansen' }];
   const ACHTERHAALD = { body: 'achterhaald: opgelost door #520', association: 'OWNER', id: 282014853 };
 

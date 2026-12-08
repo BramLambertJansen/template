@@ -5,17 +5,17 @@ import { planAppInit } from '../../scripts/kit/app-init.mjs';
 import { ROOT, draai, git, nieuweMap, schrijf } from './app-padtabel-fixture';
 import { STUB, TEMPLATE_BESTANDEN, skelet } from './app-agentregels-kit';
 
-// app-agentregels/AC-1 (docs/template/specs/app-agentregels.md): `planAppInit` op een templatekopie levert een rij voor
-// `docs/app.md` met precies het skelet uit de "Design" en de opgegeven naam in de kop; `--dry-run` noemt het pad en schrijft
-// niets.
+// app-agentregels/AC-1 (docs/template/specs/app-agentregels.md): `planAppInit` on a template copy yields a row for
+// `docs/app.md` with exactly the skeleton from the "Design" and the given name in the heading; `--dry-run` names the path
+// and writes nothing.
 const dirs: string[] = [];
 const options = { slug: 'urenregistratie', name: 'Urenregistratie', sha: 'abc1234' };
-// De modules die het script als CLI nodig heeft.
+// The modules the script needs as a CLI.
 const MODULES = [
   'scripts/kit/app-init.mjs',
   'scripts/kit/codeowners.mjs',
   'rails/hooks/lib/padtabel.mjs',
-  // GEWIJZIGD (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (deel J); it goes along in the copy.
+  // CHANGED (english-conversion-expand/AC-26): app-init imports rails/hooks/lib/bilingual.mjs (part J); it goes along in the copy.
   'rails/hooks/lib/bilingual.mjs',
   'src/core/shared/template-version.ts',
 ];
@@ -30,7 +30,7 @@ function kopie(): string {
   return dir;
 }
 
-/** Een gekoppelde app-repo vlak voor app:init: de template-invoer, het script zelf en de ref template/main. */
+/** A linked app repo just before app:init: the template input, the script itself and the ref template/main. */
 function repo(): string {
   const dir = kopie();
   for (const file of MODULES) {

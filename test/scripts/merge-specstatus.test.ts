@@ -3,8 +3,8 @@ import { specStatusGeraakt } from '../../scripts/kit/merge-door.mjs';
 import { beoordeelMerge } from '../../scripts/kit/pr-merge.mjs';
 import { nieuw, nieuwePaden } from '../rails/padtabel-kit';
 
-// agent-samenvoegen/AC-12: een gewijzigde statusregel van een spec is altijd een eigenaarbesluit. Unit-tests op
-// `specStatusGeraakt(item)` (scripts/kit/merge-door.mjs) en via `beoordeelMerge` met een nep-API per endpoint (zoals
+// agent-samenvoegen/AC-12: a changed status line of a spec is always an owner decision. Unit tests on
+// `specStatusGeraakt(item)` (scripts/kit/merge-door.mjs) and via `beoordeelMerge` with a fake API per endpoint (like
 // test/scripts/pr-merge-padtabel.test.ts).
 const REPO = 'BramLambertJansen/template';
 const HEAD = 'a'.repeat(40);
@@ -249,9 +249,9 @@ function metTelling(w: Wereld) {
 
 const redenen = (w: Wereld) => beoordeelMerge(metTelling(w).api, { repo: REPO, nummer: 7, head: HEAD }).redenen;
 
-// App-modus: een padtabel zonder `onderhoud`; `docs/**` heeft besluit agent, dus een spec is voor de padtoets vrij.
+// App mode: a path table without `onderhoud`; `docs/**` has decision agent, so a spec is free for the path check.
 const APP = nieuw();
-// Template-modus: met `onderhoud` van deze repository, en `docs/specs/**` als eigenaarpad (zoals de spec het noemt).
+// Template mode: with `onderhoud` of this repository, and `docs/specs/**` as owner path (as the spec names it).
 const TEMPLATE = {
   ...nieuw({ ...nieuwePaden(), 'docs/specs/**': { besluit: 'eigenaar' } }),
   onderhoud: { repository: REPO },

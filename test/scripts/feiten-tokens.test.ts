@@ -4,11 +4,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 
-// Spec semantische-tokens, deel 3c: `node scripts/kit/feiten.mjs tokens` (AC-18, AC-19). De vorm van de tekst en de JSON
-// ligt niet vast; deze test eist alleen wat de spec noemt: per groep een regel per token met klasse, standaard
-// (licht/donker) en `bestand:regel`, en dezelfde tokens in `--json`. Een fixture-root is een map met de CSS-bestanden als
-// cwd, net als in feiten-adr-history.test.ts; de sectie leest alleen CSS (geen tailwindcss, typescript of catalogus.mjs).
-// Dat de importhaak werkt, bewijst test/scripts/feiten-lazy.test.ts (componenten laadt de catalogus wel).
+// Spec semantische-tokens, part 3c: `node scripts/kit/feiten.mjs tokens` (AC-18, AC-19). The shape of the text and the
+// JSON is not fixed; this test demands only what the spec names: per group a line per token with class, default
+// (light/dark) and `bestand:regel`, and the same tokens in `--json`. A fixture root is a directory with the CSS files
+// as cwd, just as in feiten-adr-history.test.ts; the section reads only CSS (no tailwindcss, typescript or
+// catalogus.mjs).
+// That the import hook works is proven by test/scripts/feiten-lazy.test.ts (componenten does load the catalogue).
 const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = path.join(ROOT, 'scripts/kit/feiten.mjs');
 const SEMANTIC = 'src/core/web/styles/semantic.css';
@@ -19,7 +20,7 @@ const GROUPS = ['kleur', 'typografie', 'dichtheid', 'lagen', 'beweging'] as cons
 type Group = (typeof GROUPS)[number] | 'onbekend' | 'componenten';
 
 const escape = (value: string) => value.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
-// Het token zelf, niet een verwijzing ernaar (`var(--x)`) of een langere naam (`--primary-foreground`).
+// The token itself, not a reference to it (`var(--x)`) or a longer name (`--primary-foreground`).
 const ownName = (token: string) => new RegExp(`(?<![\\w(-])${escape(token)}(?![\\w-])`);
 const hasClass = (line: string, cls: string) => new RegExp(`(?<![\\w-])${escape(cls)}(?![\\w-])`).test(line);
 
@@ -46,7 +47,7 @@ function feiten(cwd: string, ...args: string[]) {
 
 const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8');
 
-// Declaraties van één selector, zoals in test/ui/semantische-tokens.test.ts; waarden over meer regels samengevoegd.
+// Declarations of one selector, as in test/ui/semantische-tokens.test.ts; values over several lines joined.
 function declarations(source: string, selector: string): Map<string, string> {
   const blocks = [...source.matchAll(new RegExp(`${escape(selector)}\\s*\\{([^}]*)\\}`, 'g'))]
     .map((match) => match[1] ?? '')
@@ -81,7 +82,7 @@ const semanticLight = declarations(read(SEMANTIC), ':root');
 const semanticDark = declarations(read(SEMANTIC), "[data-theme='dark']");
 const layers = declarations(read(COMPONENTS), ':root');
 
-// Een lange standaard (de lettertypestack) hoeft niet volledig in de regel: het eerste deel volstaat.
+// A long default (the font stack) need not be in the line in full: the first part suffices.
 const shortValue = (value: string) => (value.includes(',') ? (value.split(',')[0] ?? value).trim() : value);
 
 function semantic(token: string, group: Group, classes: readonly string[]): Expected {
@@ -98,7 +99,7 @@ function semantic(token: string, group: Group, classes: readonly string[]): Expe
   };
 }
 
-// Kleur: elk semantisch token met een `--color-x: var(--x)` in @theme (index.css).
+// Colour: every semantic token with a `--color-x: var(--x)` in @theme (index.css).
 const colorTokens = [...read(INDEX).matchAll(/--color-([\w-]+):\s*var\(--([\w-]+)\)/g)].map((match) => match[2] ?? '');
 const SIZES = ['sm', 'base', 'lg', 'xl', '2xl'] as const;
 const WEIGHTS = ['normal', 'medium', 'semibold'] as const;
@@ -129,7 +130,7 @@ function expectedTokens(): readonly Expected[] {
   ];
 }
 
-// Tekstvorm: de regels na `## tokens`; een groepskop is een regel die (zonder #, - en :) alleen de groepsnaam is.
+// Text form: the lines after `## tokens`; a group heading is a line that (without #, - and :) is only the group name.
 function tokenLines(stdout: string): { group: string | undefined; line: string }[] {
   const lines = stdout.split('\n');
   const start = lines.findIndex((line) => /^## tokens\b/.test(line));
@@ -153,7 +154,7 @@ function textEntry(stdout: string, token: string) {
   return matches[0] ?? { group: undefined, line: '' };
 }
 
-// JSON: het kleinste object (onder tokens.<groep>) met de tokennaam als waarde of sleutel.
+// JSON: the smallest object (under tokens.<groep>) with the token name as value or key.
 function jsonEntries(value: unknown, token: string): string[] {
   if (Array.isArray(value)) return value.flatMap((item: unknown) => jsonEntries(item, token));
   if (typeof value !== 'object' || value === null) return [];
@@ -289,7 +290,7 @@ describe('semantische-tokens/AC-19', () => {
     expect(jsonEntry(tokensJson(fixture), '--primairy').group).toBe('onbekend');
   });
 
-  // Spec app-thema (deel A): een app-override van een componenttoken op `:root, [data-app-theme]` is geen tikfout.
+  // Spec app-thema (part A): an app override of a component token on `:root, [data-app-theme]` is not a typo.
   test('app-thema/AC-7: een componenttoken uit theme.css staat met de app-waarde onder componenten, niet onder onbekend', () => {
     const result = feiten(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);

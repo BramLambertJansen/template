@@ -7,7 +7,8 @@ import { afterAll, describe, expect, test } from 'vitest';
 import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
-// `expectNegativeTable` faalt met de rijen die niet bewaakt worden (sinds leerpunt #875 al als AssertionError); hier wordt dat een assertie op die melding.
+// `expectNegativeTable` fails with the rows that are not guarded (since lesson #875 already as an AssertionError); here
+// that becomes an assertion on that message.
 function verwachtTabel<B>(tabel: Parameters<typeof expectNegativeTable<B>>[0]): void {
   let melding = '';
   try {
@@ -18,20 +19,22 @@ function verwachtTabel<B>(tabel: Parameters<typeof expectNegativeTable<B>>[0]): 
   expect(melding, 'elke rij van de negatieve tabel wordt bewaakt').toBe('');
 }
 
-// spec botgesprekken-sluiten (docs/template/specs/botgesprekken-sluiten.md, ADR 0098), tests vóór de bouw: het script
-// scripts/kit/pr-resolve.mjs (nog niet aanwezig) sluit beantwoorde en verouderde botgesprekken. AC-1 en AC-2 toetsen de pure
-// functie `gesprekRedenen(gesprek)`, AC-3 tot en met AC-5 `sluitGesprekken({ rest, graphql }, { repo, nummer, head })` met een
-// nep-`rest` en een nep-`graphql`, AC-6 de uitvoer en `nummerUit(args, 'pr:resolve')`. AC-7 tot en met AC-11 staan in
-// test/hooks/rolhek-gesprekken-sluiten.test.ts; AC-12 is vervallen (procesbewijs, ADR 0100).
+// spec botgesprekken-sluiten (docs/template/specs/botgesprekken-sluiten.md, ADR 0098), tests before the build: the
+// script scripts/kit/pr-resolve.mjs (not yet present) closes answered and outdated bot conversations. AC-1 and AC-2
+// test the pure function `gesprekRedenen(gesprek)`, AC-3 through AC-5
+// `sluitGesprekken({ rest, graphql }, { repo, nummer, head })` with a fake `rest` and a fake `graphql`, AC-6 the output
+// and `nummerUit(args, 'pr:resolve')`. AC-7 through AC-11 are in test/hooks/rolhek-gesprekken-sluiten.test.ts; AC-12 is
+// withdrawn (process evidence, ADR 0100).
 //
-// Afspraken die de bouw volgt (ze volgen uit de spec, maar de spec noemt geen exacte vorm):
-// - het script wordt dynamisch geladen (zoals test/rails/codeowners-templateregime.test.ts), zodat dit bestand compileert en
-//   elke test op een assertie faalt zolang het script ontbreekt;
-// - `gesprekRedenen` geeft een lijst met hoogstens één reden (leeg = sluitbaar), `sluitGesprekken` geeft `{ uit, fout, code }`
-//   met `uit` en `fout` als lijst van regels (zonder regeleinde) en `code` als getal; de uitkomst mag ook een belofte zijn;
-// - in de nep-`graphql` is een aanroep een mutatie als de query met `mutation` begint of de variabelen `threadId` hebben, en
-//   anders een leesaanroep; een lezing van pagina n+1 krijgt `after` gelijk aan `CURSOR_<n>`;
-// - een 404 van GitHub is in de nep-`rest` een Error met "HTTP 404" in de melding (zo meldt `gh api` het).
+// Conventions the build follows (they follow from the spec, but the spec names no exact form):
+// - the script is loaded dynamically (like test/rails/codeowners-templateregime.test.ts), so that this file compiles
+//   and every test fails on an assertion as long as the script is missing;
+// - `gesprekRedenen` returns a list with at most one reason (empty = closable), `sluitGesprekken` returns
+//   `{ uit, fout, code }` with `uit` and `fout` as a list of lines (without line ending) and `code` as a number; the
+//   outcome may also be a promise;
+// - in the fake `graphql` a call is a mutation if the query starts with `mutation` or the variables have `threadId`,
+//   and otherwise a read call; a read of page n+1 gets `after` equal to `CURSOR_<n>`;
+// - a 404 from GitHub is in the fake `rest` an Error with "HTTP 404" in the message (that is how `gh api` reports it).
 const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = path.join(ROOT, 'scripts/kit/pr-resolve.mjs');
 const REPO = 'BramLambertJansen/template';
@@ -53,14 +56,14 @@ function alsObject(ruw: unknown): Obj {
 
 const b64 = (waarde: unknown) => Buffer.from(JSON.stringify(waarde)).toString('base64');
 
-// De padtabel van de template: de echte gates.json met `onderhoud.repository` gelijk aan REPO en modus niet-kritiek.
-// Dezelfde tabel zonder `onderhoud` is die van een app (zoals in test/scripts/pr-merge-samenvoegen.test.ts).
+// The path table of the template: the real gates.json with `onderhoud.repository` equal to REPO and mode niet-kritiek.
+// The same table without `onderhoud` is that of an app (as in test/scripts/pr-merge-samenvoegen.test.ts).
 const ECHT: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
 const TEMPLATE_TABEL = { ...alsObject(ECHT), merge: 'niet-kritiek', onderhoud: { repository: REPO } };
 const APP_TABEL = Object.fromEntries(Object.entries(TEMPLATE_TABEL).filter(([sleutel]) => sleutel !== 'onderhoud'));
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// Het script laden, zonder statische import.
+// Loading the script, without a static import.
 
 async function laadModule(): Promise<object | null> {
   try {
@@ -112,7 +115,7 @@ function alsUitkomst(waarde: unknown): Uitkomst {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// De gesprekken: de vorm van de gemeten leesquery op #803 (bot `NONE`, antwoord `OWNER`, `state` `SUBMITTED`).
+// The conversations: the shape of the measured read query on #803 (bot `NONE`, answer `OWNER`, `state` `SUBMITTED`).
 
 const urlVan = (n: number) => `https://github.com/${REPO}/pull/${String(NR)}#discussion_r${String(4000 + n)}`;
 const idVan = (n: number) => `PRRT_${String(n)}`;
@@ -149,7 +152,7 @@ function gesprek(n: number, nodes: unknown[], extra: Obj = {}): Obj {
   };
 }
 
-// Een sluitbaar gesprek: een bot opent, de eigenaar antwoordt, de regel is verouderd, GitHub staat sluiten toe.
+// A closable conversation: a bot opens, the owner answers, the line is outdated, GitHub allows closing.
 const sluitbaar = (n = 1, extra: Obj = {}) => gesprek(n, [bot(n, 0), gebruiker(n, 1)], extra);
 
 function nodesVan(g: Obj): Obj[] {
@@ -173,7 +176,7 @@ const metOpmerking = (g: Obj, index: number, patch: Obj): Obj =>
   );
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// AC-1 en AC-2: gesprekRedenen.
+// AC-1 and AC-2: gesprekRedenen.
 
 const NIET_TE_LEZEN = 'niet te lezen';
 const NIET_BOT = 'niet geopend door een bot; de eigenaar sluit het';
@@ -399,13 +402,14 @@ describe('botgesprekken-sluiten/AC-2 gesprekRedenen: niet te lezen', () => {
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// De nep-API's voor sluitGesprekken.
+// The fake APIs for sluitGesprekken.
 
 const sleutel = (rest: string, repo = REPO) => `repos/${repo}/${rest}`;
 const bestanden = (...paden: string[]) => paden.map((filename) => ({ filename, status: 'modified' }));
 const zet = (wereld: Wereld, endpoint: string, waarde: unknown): Wereld => ({ ...wereld, [endpoint]: waarde });
 
-// Wat het script en `padRedenen` lezen: de kop van main, gates.json en gates.app.json op die SHA en de bestanden van de PR.
+// What the script and `padRedenen` read: the head of main, gates.json and gates.app.json at that SHA and the files of
+// the PR.
 function restWereld(repo = REPO, tabel: unknown = TEMPLATE_TABEL): Wereld {
   return {
     [sleutel('branches/main', repo)]: { commit: { sha: MAIN } },
@@ -439,7 +443,7 @@ interface NepGraphql {
   sluitTeksten: string[];
 }
 
-// Pagina n+1 hoort bij `after` gelijk aan `CURSOR_<n>`; `null` is pagina 1. Een Error in `paginas` wordt gegooid.
+// Page n+1 belongs to `after` equal to `CURSOR_<n>`; `null` is page 1. An Error in `paginas` is thrown.
 function paginaIndex(after: unknown): number {
   if (after === null) return 0;
   const cursor = typeof after === 'string' ? /^CURSOR_(\d+)$/.exec(after)?.[1] : undefined;
@@ -480,7 +484,7 @@ interface Aanpas {
   pageInfo?: Obj;
 }
 
-// Eén pagina van het antwoord op de leesquery, in de gemeten vorm.
+// One page of the answer to the read query, in the measured shape.
 function pagina(nodes: unknown[], aanpas: Aanpas = {}): Obj {
   const { pr = {}, threads = {}, pageInfo = {} } = aanpas;
   return {
@@ -504,7 +508,7 @@ function pagina(nodes: unknown[], aanpas: Aanpas = {}): Obj {
   };
 }
 
-// Meer pagina's: `groepen[i]` zijn de gesprekken van pagina i+1; `aanpas(i)` past pagina i+1 aan.
+// More pages: `groepen[i]` are the conversations of page i+1; `aanpas(i)` adjusts page i+1.
 function metPaginas(groepen: unknown[][], aanpas: (index: number) => Aanpas = () => ({})): unknown[] {
   const totaal = groepen.flat().length;
   return groepen.map((nodes, index) => {
@@ -548,7 +552,7 @@ const open = (n: number, reden: string) => `- open: ${padVan(n)} (${urlVan(n)}):
 const slot = (gesloten: number, open: number, was: number) =>
   `PR #${String(NR)}: ${String(gesloten)} gesloten, ${String(open)} open, ${String(was)} waren al gesloten.`;
 
-// Een stop: de kop en per reden een regel op stderr, niets op stdout, exit 1 en nul mutaties.
+// A stop: the heading and per reason a line on stderr, nothing on stdout, exit 1 and zero mutations.
 function verwachtStop(run: Run, ...redenen: string[]): void {
   expect(run.uitkomst.fout).toStrictEqual([KOP, ...redenen.map((reden) => `- ${reden}`)]);
   expect(run.uitkomst.uit).toStrictEqual([]);
@@ -557,7 +561,7 @@ function verwachtStop(run: Run, ...redenen: string[]): void {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// AC-3: de drie trappen vóór enige mutatie.
+// AC-3: the three stages before any mutation.
 
 const GEEN_HEAD = 'geen geldige lokale HEAD';
 const GEEN_MAIN = 'de kop van main is niet leesbaar';
@@ -708,7 +712,7 @@ describe('botgesprekken-sluiten/AC-3 trap 3: de PR, de padtoets en de modus same
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// AC-4: paginering en een PR die niet te lezen is (trap 2).
+// AC-4: pagination and a PR that cannot be read (stage 2).
 
 describe('botgesprekken-sluiten/AC-4 paginering', () => {
   test("botgesprekken-sluiten/AC-4: de volgende pagina krijgt after gelijk aan endCursor, pagina 1 after null; alle pagina's worden gesloten", async () => {
@@ -811,7 +815,7 @@ describe('botgesprekken-sluiten/AC-4 een PR of gesprekken die niet te lezen zijn
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// AC-5: schrijven, en AC-6: uitvoer, kanaal en exitcode.
+// AC-5: writing, and AC-6: output, channel and exit code.
 
 describe('botgesprekken-sluiten/AC-5 schrijven', () => {
   test('botgesprekken-sluiten/AC-5: per sluitbaar gesprek één aanroep met precies { threadId }, en geen ander; al gesloten telt bij "waren al gesloten"', async () => {
@@ -1001,7 +1005,7 @@ describe('botgesprekken-sluiten/AC-6 het script zelf: gebruik en basis op stderr
     for (const map of MAPPEN.splice(0)) rmSync(map, { recursive: true, force: true });
   });
 
-  // Hermetisch: een lege werkmap, geen git en geen gh in PATH, dus geen GitHub-aanroep.
+  // Hermetic: an empty worktree, no git and no gh in PATH, so no GitHub call.
   function draaiScript(args: string[]) {
     const map = mkdtempSync(path.join(tmpdir(), 'gesprekken-sluiten-'));
     MAPPEN.push(map);

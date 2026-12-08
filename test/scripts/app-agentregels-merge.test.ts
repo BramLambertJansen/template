@@ -5,10 +5,10 @@ import { planAppInit } from '../../scripts/kit/app-init.mjs';
 import { draai, git, nieuweMap, schrijf } from './app-padtabel-fixture';
 import { IN_TE_VULLEN, STUB, TEMPLATE_BESTANDEN, skelet } from './app-agentregels-kit';
 
-// app-agentregels/AC-4 (docs/template/specs/app-agentregels.md): een app begint met de uitvoer van `app:init` en vult daarna
-// `docs/app.md` in. De template wijzigt `CLAUDE.md`, `AGENTS.md` en een bestand onder `.claude/rules/`, en de app doet
-// `git merge template/main`: geen conflict, `docs/app.md` ongewijzigd, de drie templatebestanden met de nieuwe inhoud. De
-// app-geschiedenis heeft de templatecommit met de stub als voorouder (een kloon), zoals na de koppeling.
+// app-agentregels/AC-4 (docs/template/specs/app-agentregels.md): an app starts with the output of `app:init` and then fills
+// in `docs/app.md`. The template changes `CLAUDE.md`, `AGENTS.md` and a file under `.claude/rules/`, and the app runs
+// `git merge template/main`: no conflict, `docs/app.md` unchanged, the three template files with the new content. The app
+// history has the template commit with the stub as ancestor (a clone), as after the linking.
 const dirs: string[] = [];
 const options = { slug: 'urenregistratie', name: 'Urenregistratie', sha: 'abc1234' };
 const AGENTREGELS = ['CLAUDE.md', 'AGENTS.md', '.claude/rules/api.md'];
@@ -37,7 +37,7 @@ interface Samenvoeging {
   ongemerged: string[];
 }
 
-/** Template (basis, daarna de agentregels gewijzigd) en app (app:init, docs/app.md ingevuld), dan de merge in de app. */
+/** Template (base, then the agent rules changed) and app (app:init, docs/app.md filled in), then the merge in the app. */
 function bouw(): Samenvoeging {
   const template = nieuweMap('app-agentregels-template-', dirs);
   git(template, 'init', '-q', '-b', 'main');

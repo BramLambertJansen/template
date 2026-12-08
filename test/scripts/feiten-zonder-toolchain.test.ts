@@ -4,15 +4,15 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 
-// `hoofdstuk` en `pad` laden geen dependencies: ze werken ook als de toolchain-preflight faalt (pnpm ontbreekt), zodat een
-// agent het regelboek en de padtabel kan lezen terwijl de eigenaar de toolchain herstelt. De andere secties stoppen wel.
+// `hoofdstuk` and `pad` load no dependencies: they also work when the toolchain preflight fails (pnpm is missing), so
+// an agent can read the rulebook and the path table while the owner repairs the toolchain. The other sections do stop.
 const REPO = path.join(import.meta.dirname, '../..');
 const leeg = mkdtempSync(path.join(tmpdir(), 'zonder-pnpm-'));
 afterAll(() => {
   rmSync(leeg, { recursive: true, force: true });
 });
 
-/** feiten.mjs met een PATH zonder pnpm; Node zelf via zijn absolute pad. */
+/** feiten.mjs with a PATH without pnpm; Node itself via its absolute path. */
 function feiten(...args: string[]) {
   return spawnSync(process.execPath, ['scripts/kit/feiten.mjs', ...args], {
     cwd: REPO,
