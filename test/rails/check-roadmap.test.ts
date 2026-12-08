@@ -428,14 +428,14 @@ async function echteMeldingen(basis: { lees: (pad: string) => string | null; bes
 describe('de echte docs/roadmap.md (roadmap/AC-16)', () => {
   test('basis gelijk aan head: geen enkele melding, ook niet voor de 91+ bestaande vinkjes zonder bewijs', async () => {
     const roadmap = echteRoadmap();
+    // The real head is read once and reused: calling echteHead() per file read ran one `git ls-files` each time (lesson #1223).
+    const head = echteHead();
     const basis = {
-      ...echteHead(),
-      lees: (pad: string) => (pad === 'docs/roadmap.md' ? roadmap : echteHead().lees(pad)),
+      ...head,
+      lees: (pad: string) => (pad === 'docs/roadmap.md' ? roadmap : head.lees(pad)),
     };
     expect(await echteMeldingen(basis)).toStrictEqual([]);
-    // CHANGED (english-conversion-docs/AC-6, owner 2026-12-07; lesson #1223): 30 s instead of the default 15 s. The test takes
-    // about 8 s alone and over 15 s under the load of the full gate in a cloud session; the assertion is unchanged.
-  }, 30_000);
+  });
 
   // De spec noemt geen export van de parser. Indirect: met een lege basis is elk `[x]`-item nieuw, en een melding hoort dan bij de
   // beginregel van een afgevinkt item (dus geen vervolgregel, `**Klaar als:**`-regel of kop als item).
