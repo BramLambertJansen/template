@@ -8,14 +8,14 @@ import { createOutboundClient } from './create.ts';
 import { guardWithUser, OutboundForbiddenError, type OutboundClient } from './index.ts';
 import { startFakePartner, type FakePartner } from './testing.ts';
 
-// Spec uitgaande-client, de markering zonder database (AC-15 in het klein): een nep-withUser met dezelfde signatuur,
-// echte createRouteEffects en een echte client tegen de lokale nep-partner (R-UIT-07). "Geen aanroep": teller 0.
+// Spec uitgaande-client, the marker without a database (AC-15 in miniature): a fake withUser with the same signature,
+// real createRouteEffects and a real client against the local fake partner (R-UIT-07). "No call": counter 0.
 
 const actor = { userId: UserId.parse('u-marker'), sessionStrength: 'password' } as const;
 const ping = { requestId: 'r-marker', method: 'GET', path: '/ping', schema: z.object({ id: z.string() }) } as const;
 const pong = { ok: true, status: 200, data: { id: 'pong' } };
 
-// Zoals withUser: draait work en meldt de uitkomst; bij een fout eerst 'rolledBack', dan de fout door.
+// Like withUser: runs work and reports the outcome; on an error first 'rolledBack', then the error passes through.
 const fakeWithUser: WithUser = async (_actor, work, options) => {
   try {
     const result = await work(unsafeCast<Tx>({}, 'test: de nep-transactie wordt niet gebruikt'), { role: 'user' });
@@ -80,11 +80,11 @@ describe('uitgaande-client/AC-15: de markering zonder database', () => {
       guarded(
         actor,
         () => {
-          // Start onder de markering en registreert pas na de afwijzing van de transactie.
+          // Starts under the marker and registers only after the rejection of the transaction.
           void (async () => {
             await late.promise;
             effects.afterRollback(async () => {
-              // Ook een afwijzing komt in `cleaned`, zodat de test niet blijft wachten.
+              // A rejection also ends up in `cleaned`, so the test does not keep waiting.
               cleaned.resolve(await client.call(ping).catch((error: unknown) => error));
             });
           })();

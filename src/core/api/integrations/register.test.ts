@@ -5,8 +5,8 @@ import { INTEGRATION_NAME_MAX_LENGTH, INTEGRATION_SWITCH_MAX_AGE_MS } from '../.
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import { IntegrationConfigError, integrationTraitCatalog, registerIntegrations, type IntegrationDef } from './index.ts';
 
-// Spec koppelingsregister, Opstart (AC-1): registerIntegrations gooit IntegrationConfigError bij een register dat niet
-// klopt; de melding noemt de naam en de regel. Ook client() met een onbekende naam. Geen netwerk en geen database.
+// Spec koppelingsregister, Startup (AC-1): registerIntegrations throws IntegrationConfigError for a registry that is
+// not correct; the message names the name and the rule. Also client() with an unknown name. No network and no database.
 
 type Traits = IntegrationDef['traits'];
 
@@ -26,11 +26,11 @@ const def = (name: string, extra: Partial<IntegrationDef> = {}): IntegrationDef 
   ...extra,
 });
 
-// Een definitie met kenmerken buiten het type (ontbrekend, onbekend of een waarde zonder bouwsteen).
+// A definition with traits outside the type (missing, unknown or a value without a building block).
 const withTraits = (name: string, traits: Record<string, unknown>): IntegrationDef =>
   def(name, { traits: unsafeCast<Traits>(traits, 'test: kenmerken buiten het type') });
 
-// De fout van registerIntegrations; null als hij niet gooit.
+// The error of registerIntegrations; null if it does not throw.
 function configError(list: readonly IntegrationDef[]): unknown {
   try {
     registerIntegrations(list);
@@ -107,7 +107,7 @@ describe('koppelingsregister/AC-1: een register dat niet klopt geeft Integration
     expectConfigError([withTraits('onbekende-waarde', { ...TRAITS, [key]: value })], 'onbekende-waarde', key);
   });
 
-  // OV-6: een waarde zonder bouwsteen wordt geweigerd; elke latere bouw-PR breidt de lijst uit.
+  // OV-6: a value without a building block is refused; every later build PR extends the list.
   test.each([
     ['direction', ['write']],
     ['direction', ['read', 'callback']],
@@ -144,7 +144,7 @@ describe('koppelingsregister/AC-1: een register dat niet klopt geeft Integration
     const integrations = registerIntegrations([def('bekend')]);
 
     expect(() => integrations.client('bekend', { baseUrl: 'https://partner.example', appEnv: 'test' })).not.toThrow();
-    // Eén bron voor hosts: een baseUrl buiten de hosts van het register wordt geweigerd.
+    // One source for hosts: a baseUrl outside the hosts of the registry is refused.
     expect(() => integrations.client('bekend', { baseUrl: 'https://ander.example', appEnv: 'test' })).toThrow();
   });
 });
@@ -155,7 +155,7 @@ describe('koppelingsregister: grenzen in limits.ts', () => {
     expect(INTEGRATION_SWITCH_MAX_AGE_MS).toBe(30_000);
   });
 
-  // De database bewijst de grens in test/integrations/name-limit.int.test.ts; hier de tekst van de migratie.
+  // The database proves the limit in test/integrations/name-limit.int.test.ts; here the text of the migration.
   test('INTEGRATION_NAME_MAX_LENGTH is gelijk aan de CHECK op app.integration_switches.name in de migratie', () => {
     const dir = path.join(import.meta.dirname, '../../../../db/migrations');
     const texts = readdirSync(dir)
@@ -170,8 +170,8 @@ describe('koppelingsregister: grenzen in limits.ts', () => {
   });
 });
 
-// Spec koppeling-agentlaag (AC-3, AC-4): de catalogus van kenmerken is gebonden aan de echte controle, en het register
-// geeft diep bevroren kopieën terug die een latere wijziging niet raakt.
+// Spec koppeling-agentlaag (AC-3, AC-4): the catalogue of traits is bound to the real check, and the registry
+// returns deeply frozen copies that a later change does not affect.
 
 describe('koppeling-agentlaag/AC-3: de catalogus volgt de controle van registerIntegrations', () => {
   const catalog = integrationTraitCatalog();
@@ -227,8 +227,8 @@ describe('koppeling-agentlaag/AC-3: de catalogus volgt de controle van registerI
   });
 });
 
-// Een wijziging op een bevroren object gooit in strikte modus een TypeError; op een kopie gaat ze zonder fout. Beide mogen,
-// zolang het register niet verandert.
+// A change to a frozen object throws a TypeError in strict mode; on a copy it succeeds without error. Both are allowed,
+// as long as the registry does not change.
 function expectRejectedMutation(mutate: () => void): void {
   try {
     mutate();
@@ -351,7 +351,7 @@ describe('koppeling-agentlaag/AC-4: integrations.defs is een bevroren kopie in r
     expect(integrations.has('anders')).toBe(false);
     expect(integrations.has('derde')).toBe(false);
     expect(integrations.client('eerste', CLIENT_CONFIG).name).toBe('eerste');
-    // De host die later aan het invoerobject werd toegevoegd, geldt niet voor de client.
+    // The host that was added to the input object later does not apply to the client.
     expect(() => integrations.client('eerste', { baseUrl: 'http://ander.example', appEnv: 'test' })).toThrow();
     expect(() => integrations.client('anders', CLIENT_CONFIG)).toThrow(IntegrationConfigError);
   });

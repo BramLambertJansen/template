@@ -5,16 +5,16 @@ import { createIntegrationClient } from './client.ts';
 import { IntegrationConfigError } from './errors.ts';
 import type { IntegrationDef, Integrations, IntegrationTraitInfo, IntegrationTraits } from './types.ts';
 
-// Het register (spec koppelingsregister, Opstart; ADR 0077 punt 1 en 2): bij opstart gecontroleerd, elke fout een
-// IntegrationConfigError met naam en regel.
+// The registry (spec koppelingsregister, Startup; ADR 0077 point 1 and 2): checked at startup, every error an
+// IntegrationConfigError with name and rule.
 
 const NAME = /^[a-z][a-z0-9-]*$/;
 
 interface TraitRule {
-  // Een lijst van waarden (minstens één) in plaats van één waarde.
+  // A list of values (at least one) instead of one value.
   readonly list: boolean;
   readonly known: readonly string[];
-  // Waarden met een bouwsteen (OV-6); elke latere bouw-PR breidt deze lijst uit.
+  // Values with a building block (OV-6); every later build PR extends this list.
   readonly built: readonly string[];
 }
 
@@ -52,7 +52,7 @@ function checkHosts(def: IntegrationDef): void {
   }
 }
 
-// De fout bij één kenmerk, of null als de waarde mag.
+// The error for one trait, or null if the value is allowed.
 function traitProblem(rule: TraitRule, value: unknown): string | null {
   const values: readonly unknown[] = rule.list ? (Array.isArray(value) ? Array.from<unknown>(value) : []) : [value];
   if (rule.list && values.length === 0) return 'moet een lijst met minstens één waarde zijn';
@@ -80,7 +80,7 @@ function checkTraits(def: IntegrationDef): void {
 
 const isTraitKey = (key: string): key is keyof IntegrationTraits => Object.hasOwn(TRAITS, key);
 
-// De catalogus van kenmerken (spec koppeling-agentlaag, OV-2): afgeleid uit TRAITS, één keer gebouwd en diep bevroren.
+// The catalogue of traits (spec koppeling-agentlaag, OV-2): derived from TRAITS, built once and deeply frozen.
 const CATALOG: readonly IntegrationTraitInfo[] = Object.freeze(
   Object.entries(TRAITS).flatMap(([trait, rule]: [string, TraitRule]) =>
     isTraitKey(trait)
@@ -97,12 +97,12 @@ const CATALOG: readonly IntegrationTraitInfo[] = Object.freeze(
   ),
 );
 
-// Per kenmerk de lijst-eigenschap en per bekende waarde of er een bouwsteen is; bevroren, in de volgorde van TRAITS.
+// Per trait the list property and per known value whether there is a building block; frozen, in the order of TRAITS.
 export function integrationTraitCatalog(): readonly IntegrationTraitInfo[] {
   return CATALOG;
 }
 
-// Een diep bevroren kopie: een latere wijziging van het invoerobject verandert het register niet.
+// A deeply frozen copy: a later change of the input object does not change the registry.
 function frozenDef(def: IntegrationDef): IntegrationDef {
   const { traits } = def;
   return Object.freeze({
@@ -119,7 +119,7 @@ function frozenDef(def: IntegrationDef): IntegrationDef {
   });
 }
 
-// Controleert het register bij opstart; gooit IntegrationConfigError. Zonder bijwerking: geen env, geen netwerk.
+// Checks the registry at startup; throws IntegrationConfigError. Without a side effect: no env, no network.
 export function registerIntegrations(list: readonly IntegrationDef[]): Integrations {
   const defs = new Map<string, IntegrationDef>();
   for (const def of list) {

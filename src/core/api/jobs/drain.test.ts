@@ -2,8 +2,8 @@ import { describe, expect, test, vi } from 'vitest';
 import { MAX_PURGE_BATCH, MAX_PURGE_BATCHES_PER_ROUND } from '../../shared/limits.ts';
 import { drainBatches } from './index.ts';
 
-// Spec achtergrondtaken (namespace jobs), jobs/AC-37 (unitdeel): één ronde werkt in batches van MAX_PURGE_BATCH en stopt na
-// MAX_PURGE_BATCHES_PER_ROUND batches. Nagebootste batches, geen database.
+// Spec achtergrondtaken (namespace jobs), jobs/AC-37 (unit part): one round works in batches of MAX_PURGE_BATCH and
+// stops after MAX_PURGE_BATCHES_PER_ROUND batches. Simulated batches, no database.
 
 describe('drainBatches', () => {
   test('jobs/AC-37: de standaardgrenzen zijn 1000 rijen per batch en 100 batches per ronde', () => {
@@ -66,7 +66,7 @@ describe('drainBatches', () => {
 
   test('jobs/AC-37: null midden in een ronde stopt met "skipped" en telt wat al verwijderd is', async () => {
     const results: (number | null)[] = [1000, 1000, null];
-    // Niet `?? 0`: dat maakt van de null een lege batch.
+    // Not `?? 0`: that turns the null into an empty batch.
     const batch = vi.fn(() => Promise.resolve(results.length > 0 ? (results.shift() ?? null) : 0));
 
     const result = await drainBatches(batch);

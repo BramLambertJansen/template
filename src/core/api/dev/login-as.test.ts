@@ -4,7 +4,7 @@ import { SEED_ADMIN_TOTP_SLEUTEL, SEED_DEMO_WACHTWOORD } from './seed-accounts.t
 import { totpCode } from './totp.ts';
 import { baseRoles } from '../../shared/roles.ts';
 
-// Het register en de seed-accounts die de app meegeeft (spec rollenregister); hier het standaardregister.
+// The registry and the seed accounts the app passes in (spec rollenregister); here the default registry.
 const config = {
   roles: baseRoles,
   seedAccounts: {
@@ -13,8 +13,8 @@ const config = {
   },
 };
 
-// De stappen van Better Auth nagebootst, om de volgorde, de cookies en de TOTP-code te zien. Tegen de echte Better Auth
-// (ook: geen rate limit bij snel wisselen): test/auth/dev-login.int.test.ts.
+// The Better Auth steps simulated, to see the order, the cookies and the TOTP code. Against the real Better Auth
+// (also: no rate limit when switching quickly): test/auth/dev-login.int.test.ts.
 function fakeSteps(fail = false) {
   const calls: { step: string; body: unknown; cookie: string | null }[] = [];
   const steps: DevAuthSteps = {

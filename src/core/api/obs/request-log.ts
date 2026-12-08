@@ -2,28 +2,29 @@ import type { MiddlewareHandler } from 'hono';
 import { routePath } from 'hono/route';
 import { writeBestEffort } from '../http/safe-error-log.ts';
 
-// Eén regel per request (framework §6). Alleen deze velden: geen body, geen query, geen headers, geen PII.
+// One line per request (framework §6). Only these fields: no body, no query, no headers, no PII.
 export interface RequestLogEntry {
   readonly time: string;
   readonly requestId: string;
   readonly method: string;
-  // Het routepatroon (`/api/notes/:id`), nooit het echte pad: daarin kunnen waarden staan.
+  // The route pattern (`/api/notes/:id`), never the real path: that can contain values.
   readonly route: string;
   readonly status: number;
   readonly durationMs: number;
-  // Tijd binnen withUser (verbinding pakken t/m commit); null als de request de database niet raakte.
+  // Time inside withUser (taking the connection up to and including commit); null if the request did not touch the
+  // database.
   readonly dbMs: number | null;
   readonly userId: string | null;
 }
 
 export type RequestLog = (entry: RequestLogEntry) => void;
 
-// Standaardschrijver voor de Node-ingang: JSON op stdout, die elke containerhost oppikt.
+// Default writer for the Node entry: JSON on stdout, which every container host picks up.
 export const writeJsonLine: RequestLog = (entry) => {
   writeBestEffort(console.log.bind(console), JSON.stringify(entry));
 };
 
-// Wat routeHandler tijdens de request aanvult; de middleware leest het na afloop.
+// What routeHandler fills in during the request; the middleware reads it afterwards.
 export interface RequestFacts {
   userId: string | null;
   dbMs: number | null;
@@ -31,14 +32,14 @@ export interface RequestFacts {
 
 declare module 'hono' {
   interface ContextVariableMap {
-    // undefined zonder request-log (createApp zonder log).
+    // undefined without a request log (createApp without log).
     requestFacts: RequestFacts | undefined;
   }
 }
 
 const elapsed = (started: number) => Math.round(performance.now() - started);
 
-// Meet de tijd van één databasewerk en telt hem op bij de request (ook als het werk faalt).
+// Measures the time of one piece of database work and adds it to the request (also if the work fails).
 export async function timeDatabase<T>(facts: RequestFacts | undefined, work: () => Promise<T>): Promise<T> {
   const started = performance.now();
   try {
@@ -48,7 +49,7 @@ export async function timeDatabase<T>(facts: RequestFacts | undefined, work: () 
   }
 }
 
-// Direct na requestId: de regel komt er ook voor requests die CSRF, bodyLimit of onError afwijzen.
+// Right after requestId: the line is also written for requests that CSRF, bodyLimit or onError reject.
 export function requestLog(log: RequestLog): MiddlewareHandler {
   return async (c, next) => {
     const started = performance.now();

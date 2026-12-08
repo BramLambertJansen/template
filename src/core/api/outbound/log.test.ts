@@ -4,8 +4,8 @@ import { createOutboundClient } from './create.ts';
 import type { OutboundConfig, OutboundLogEntry } from './index.ts';
 import { startFakePartner, type FakePartner, type FakeRoutes } from './testing.ts';
 
-// Spec uitgaande-client AC-14: één logregel per poging met precies de velden uit de spec, nooit headers, body, query of
-// geheimen; een gooiende logschrijver stopt de aanroep niet. Netwerk alleen tegen de lokale nep-partner (R-UIT-07).
+// Spec uitgaande-client AC-14: one log line per attempt with exactly the spec's fields, never headers, body, query or
+// secrets; a throwing log writer does not stop the call. Network only against the local fake partner (R-UIT-07).
 
 const partners: FakePartner[] = [];
 afterEach(async () => {
@@ -62,7 +62,7 @@ describe('uitgaande-client/AC-14: de log noemt nooit geheimen', () => {
     const result = await client.call(secretCall);
 
     expect(result).toStrictEqual({ ok: true, status: 200, data: { id: 'i-1' } });
-    // De partner kreeg de geheimen wel: de log laat ze weg, niet het verzoek.
+    // The partner did receive the secrets: the log leaves them out, not the request.
     expect(partner.requests[0]).toMatchObject({
       path: '/items/p-geheim?token=q-geheim',
       headers: { authorization: 'Bearer h-geheim' },

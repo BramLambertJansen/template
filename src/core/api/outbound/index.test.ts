@@ -6,8 +6,8 @@ import { createOutboundClient } from './create.ts';
 import { OutboundUsageError, type OutboundConfig } from './index.ts';
 import { startFakePartner, type FakePartner, type FakeRoutes } from './testing.ts';
 
-// Spec uitgaande-client, unitdeel: de AC's zonder echte wachttijd, de spionnen op `cancel` van de body, de
-// Retry-After-parser en de jitter (kleine waarden). Netwerk alleen tegen de lokale nep-partner (R-UIT-07); fetch is echt.
+// Spec uitgaande-client, unit part: the ACs without real waiting, the spies on `cancel` of the body, the Retry-After
+// parser and the jitter (small values). Network only against the local fake partner (R-UIT-07); fetch is real.
 
 const partners: FakePartner[] = [];
 afterEach(async () => {
@@ -32,7 +32,7 @@ const configFor = (partner: FakePartner, extra: Partial<OutboundConfig> = {}): O
 
 const item = z.object({ id: z.string() }).strict();
 
-// De fout van een afgewezen aanroep; een UPSTREAM_* is een AppError zonder cause.
+// The error of a rejected call; an UPSTREAM_* is an AppError without cause.
 async function upstreamCode(promise: Promise<unknown>): Promise<string> {
   const error = await promise.then(
     () => null,

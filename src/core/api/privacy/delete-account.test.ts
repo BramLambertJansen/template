@@ -4,10 +4,10 @@ import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import type { Tx } from '../db/types.ts';
 import { createPrivacy, defineEraser, type Eraser } from './index.ts';
 
-// Spec privacy, deel C ("Registratie (core)", privacy/AC-16 en AC-19): ctx.privacy.deleteAccount draait eerst
-// app.delete_account en daarna elke verwijderaar na elkaar, met de tx van het request en het doel-ID; gooit er één, dan stopt
-// de rij en gooit deleteAccount (de route maakt er INTERNAL_ERROR van en de tx rolt terug). Zonder database: een nep-tx die
-// elke aanroep in één logboek zet. De echte werking tegen de database staat in test/api/account-delete.int.test.ts.
+// Spec privacy, part C ("Registratie (core)", privacy/AC-16 and AC-19): ctx.privacy.deleteAccount first runs
+// app.delete_account and then every eraser in turn, with the request's tx and the target ID; if one throws, the series
+// stops and deleteAccount throws (the route turns it into INTERNAL_ERROR and the tx rolls back). Without a database: a
+// fake tx that puts every call in one log. The real behaviour against the database: test/api/account-delete.int.test.ts
 function fakeTx(log: string[]): Tx {
   return unsafeCast<Tx>(
     {

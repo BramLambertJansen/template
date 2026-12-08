@@ -13,9 +13,9 @@ import { readSwitch } from './index.ts';
 import { registerIntegrations } from './register.ts';
 import type { Adapter, IntegrationClient, IntegrationClientConfig, Integrations, SwitchReading } from './types.ts';
 
-// Alleen voor testbestanden (dependency-cruiser: testing-alleen-in-tests): de contracttestfabriek van een koppeling (spec
-// koppelingsvorm, ADR 0077 punt 6). Eén suite draait de adapter tegen de nep-partner (fake) of, met de hand en nooit in CI,
-// tegen de testomgeving van de partner (live). Een melding noemt nooit een partnerbody.
+// Only for test files (dependency-cruiser: testing-alleen-in-tests): the contract test factory of an integration (spec
+// koppelingsvorm, ADR 0077 point 6). One suite runs the adapter against the fake partner (fake) or, by hand and never
+// in CI, against the test environment of the partner (live). A message never names a partner body.
 
 export class ContractError extends Error {
   constructor(message: string) {
@@ -25,29 +25,29 @@ export class ContractError extends Error {
 }
 
 export interface ContractDef<Port> {
-  // Het register van de app (src/api/integrations/index.ts).
+  // The registry of the app (src/api/integrations/index.ts).
   readonly integrations: Integrations;
-  // Gelijk aan de mapnaam, letterlijk.
+  // Equal to the directory name, literally.
   readonly name: string;
   readonly adapter: Adapter<Port>;
   readonly probe: {
-    // Sleutel op de nep-partner, bijv. 'GET /items/i-1'.
+    // Key on the fake partner, e.g. 'GET /items/i-1'.
     readonly route: string;
-    // Uit fixtures/: status 2xx (of leeg), json een object of lijst van objecten.
+    // From fixtures/: status 2xx (or empty), json an object or a list of objects.
     readonly ok: FakeResponse;
-    // Eén poortaanroep die precies die route raakt.
+    // One port call that hits exactly that route.
     readonly run: (port: Port) => Promise<unknown>;
   };
-  // Alleen in live-modus aangeroepen.
+  // Called only in live mode.
   readonly live: () => IntegrationClientConfig;
 }
 
 export interface ContractCase<Port> {
   readonly name: string;
   readonly fake: FakeRoutes;
-  // Eigen expect; partner is null in live-modus.
+  // Own expect; partner is null in live mode.
   readonly run: (port: Port, partner: FakePartner | null) => Promise<void>;
-  // Ook in de handmatige run (alleen vorm toetsen, geen vaste waarden).
+  // Also in the manual run (test only the shape, no fixed values).
   readonly live?: true;
 }
 
@@ -71,7 +71,7 @@ const TEST_TRAITS = {
 } as const;
 const TARGET_ENV = z.object({ CONTRACT_LIVE: z.string().optional(), CI: z.string().optional() });
 
-// --- Testlezing (OV-2): de echte readSwitch onder guardWithUser, met een stub-transactie zonder database. ---
+// --- Test reading (OV-2): the real readSwitch under guardWithUser, with a stub transaction without a database. ---
 
 async function testReading(name: string, enabled: boolean): Promise<SwitchReading> {
   const tx = unsafeCast<Tx>(
@@ -89,7 +89,7 @@ function nextRequestId(): string {
   return `contract-${String(sequence.next)}-${randomUUID()}`;
 }
 
-// --- Doel kiezen (OV-5). ---
+// --- Choosing the target (OV-5). ---
 
 export function contractTarget(
   name: string,
@@ -106,7 +106,7 @@ export function contractTarget(
   return live === name ? 'live' : 'fake';
 }
 
-// --- Opbouwfouten, vóór elke aanroep. ---
+// --- Setup errors, before any call. ---
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -117,7 +117,7 @@ function checkProbe(name: string, ok: FakeResponse): void {
   if (status !== undefined && (status < 200 || status > 299)) {
     throw new ContractError(`contract ${name}: probe.ok.status ${String(status)} is geen 2xx`);
   }
-  // Een lege lijst zou het generieke geval 'extra veld' vals groen maken: daar komt dan geen veld bij.
+  // An empty list would make the generic case 'extra veld' falsely green: no field gets added there then.
   const valid = isRecord(json) || (Array.isArray(json) && json.length > 0 && json.every((item) => isRecord(item)));
   if (!valid) throw new ContractError(`contract ${name}: probe.ok.json is geen object of niet-lege lijst van objecten`);
 }
@@ -140,7 +140,7 @@ function checkContract<Port>(contract: ContractDef<Port>, cases: readonly Contra
   checkCaseNames(contract.name, cases);
 }
 
-// --- Eén geval draaien: verse testlezing, eigen requestId, nep-partner of live-client. ---
+// --- Running one case: fresh test reading, own requestId, fake partner or live client. ---
 
 interface Session<Port> {
   readonly name: string;
@@ -183,13 +183,13 @@ async function withFakeSession<Port>(
   }
 }
 
-// --- Generieke gevallen (alleen fake-modus), elk op probe.route. ---
+// --- Generic cases (fake mode only), each on probe.route. ---
 
 interface Generic {
   readonly name: string;
   readonly response: (ok: FakeResponse) => FakeResponse;
   readonly enabled: boolean;
-  // null: probe.run slaagt.
+  // null: probe.run succeeds.
   readonly code: UpstreamCode | null;
   readonly calls?: number;
   readonly logs?: true;
@@ -230,7 +230,7 @@ const GENERIC: readonly Generic[] = [
   { name: 'ongeldig antwoord', response: () => ({ status: 200, json: 'x' }), enabled: true, code: 'UPSTREAM_INVALID' },
 ];
 
-// Beschrijft een uitkomst zonder message van de fout: die kan een partnerbody bevatten.
+// Describes an outcome without the message of the error: that can contain a partner body.
 function describeOutcome(error: unknown): string {
   if (error === null) return 'geen fout';
   if (error instanceof AppError) return `AppError ${error.code}`;
@@ -238,7 +238,7 @@ function describeOutcome(error: unknown): string {
   return typeof error;
 }
 
-// JSON.stringify geeft undefined bij undefined of een functie; een kringverwijzing gooit.
+// JSON.stringify returns undefined for undefined or a function; a circular reference throws.
 function serialized(error: unknown): string {
   try {
     const text: unknown = JSON.stringify(error);
@@ -254,7 +254,7 @@ function leaksSecret(error: unknown): boolean {
   return message.includes(SECRET) || serialized(error).includes(SECRET);
 }
 
-// Wat afwijkt bij een generiek geval, of null als het klopt.
+// What deviates in a generic case, or null if it holds.
 function genericProblem<Port>(generic: Generic, error: unknown, session: Session<Port>): string | null {
   const expected = generic.code === null ? 'geen fout' : `AppError ${generic.code}`;
   if (describeOutcome(error) !== expected) return `verwacht ${expected}, kreeg ${describeOutcome(error)}`;
@@ -291,7 +291,7 @@ function runGeneric<Port>(contract: ContractDef<Port>, generic: Generic): BuiltC
   };
 }
 
-// --- Eigen gevallen en live-modus. ---
+// --- Own cases and live mode. ---
 
 function ownFake<Port>(contract: ContractDef<Port>, own: ContractCase<Port>): BuiltCase {
   return {

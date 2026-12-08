@@ -11,11 +11,11 @@ import type { SignedUpload } from './port.ts';
 import { createFileService } from './service.ts';
 import { fileStorageContract, fileStorageContractCases, type ContractSetup } from './testing.ts';
 
-// Spec files, deel A: de lokale adapter met zijn dev-route (AC-1, AC-3, AC-4). De adapter krijgt een tijdelijke map en een
-// injecteerbare klok in milliseconden (`now`); een nieuwe createLocalFileStorage is een "herstart" (nieuwe HMAC-sleutel).
-// AC-3 en AC-4 lopen via createApp, zodat de foutbody de vorm { code, requestId } heeft; AC-1 draait de suite zelf.
-// Keuzes waar de koppelnotitie niets vastlegt: een succesvolle PUT geeft een ok-status (geen vaste code); een te kleine body
-// geeft een niet-ok antwoord en laat geen object achter; het token is ondoorzichtig (de laatste padsegmenten van de URL).
+// Spec files, part A: the local adapter with its dev route (AC-1, AC-3, AC-4). The adapter gets a temporary directory
+// and an injectable clock in milliseconds (`now`); a new createLocalFileStorage is a "restart" (new HMAC key).
+// AC-3 and AC-4 run via createApp, so the error body has the shape { code, requestId }; AC-1 runs the suite itself.
+// Choices the integration note does not settle: a successful PUT gives an ok status (no fixed code); a too small body
+// gives a non-ok response and leaves no object behind; the token is opaque (the last path segments of the URL).
 
 const APP_ORIGIN = 'http://localhost:5173';
 const START = 1_800_000_000_000;
@@ -69,7 +69,7 @@ function rig(dir = tempDir(), clock = { now: START }): Rig {
   };
 }
 
-// Een nieuw proces op dezelfde map en klok: nieuwe ondertekeningssleutel, dus openstaande tokens vervallen.
+// A new process on the same directory and clock: new signing key, so outstanding tokens expire.
 function restarted(old: Rig, clock: { now: number }): Rig {
   return rig(old.dir, clock);
 }
@@ -95,13 +95,13 @@ const bytes = (size: number, fill = 7) => new Uint8Array(size).fill(fill);
 
 async function expectError(response: Response, status: number, code: string): Promise<void> {
   expect(response.status).toBe(status);
-  // parseErrorBody is strikt: een extra veld of een lege requestId laat hem falen.
+  // parseErrorBody is strict: an extra field or an empty requestId makes it fail.
   const body = parseErrorBody(await response.json());
   expect(body.code).toBe(code);
   expect(Object.keys(body).toSorted()).toStrictEqual(['code', 'requestId']);
 }
 
-// Verandert het teken op `index` in een ander teken van hetzelfde alfabet.
+// Changes the character at `index` into another character of the same alphabet.
 function tamper(token: string, index: number): string {
   const teken = token[index] === 'A' ? 'B' : 'A';
   return token.slice(0, index) + teken + token.slice(index + 1);
@@ -115,7 +115,7 @@ function tokenOf(url: string): string {
   return url.slice(url.lastIndexOf('/') + 1);
 }
 
-// --- AC-1: de contracttestsuite ------------------------------------------------------------------------------------------
+// --- AC-1: the contract test suite ---------------------------------------------------------------------------------------
 
 interface Parts {
   readonly dir: string;
@@ -137,7 +137,7 @@ function localParts(): Parts {
   return { dir, storage, setup };
 }
 
-// De echte suite tegen de lokale adapter: de gevallen van AC-1 slaan hier als tests neer.
+// The real suite against the local adapter: the cases of AC-1 end up here as tests.
 fileStorageContract('files/AC-1: lokale adapter', () => {
   const dir = tempDir();
   let now = START;
@@ -151,7 +151,7 @@ fileStorageContract('files/AC-1: lokale adapter', () => {
   });
 });
 
-// Voert elk geval uit en geeft de namen van de gevallen die falen.
+// Runs each case and returns the names of the cases that fail.
 async function failingCases(build: () => Promise<ContractSetup>): Promise<{ total: number; failed: string[] }> {
   const cases = fileStorageContractCases(build);
   const failed: string[] = [];
@@ -167,13 +167,13 @@ async function failingCases(build: () => Promise<ContractSetup>): Promise<{ tota
 
 const healthy = () => Promise.resolve(localParts().setup);
 
-// Een adapter die een verlopen URL blijft accepteren: de klok die de suite verzet, bereikt hem nooit.
+// An adapter that keeps accepting an expired URL: the clock the suite moves never reaches it.
 const acceptsExpired = () => {
   const { setup } = localParts();
   return Promise.resolve({ ...setup, advance: () => undefined });
 };
 
-// Een adapter die een tweede upload op dezelfde sleutel toelaat: het bestaande object verdwijnt vlak vóór een PUT.
+// An adapter that allows a second upload on the same key: the existing object disappears just before a PUT.
 const allowsSecondUpload = () => {
   const { storage, setup } = localParts();
   const keys = new Map<string, string>();
@@ -198,7 +198,7 @@ const allowsSecondUpload = () => {
   });
 };
 
-// Een adapter waarvan de download de headers van de poort mist: `change` past de headers van een GET-antwoord aan.
+// An adapter whose download lacks the headers of the port: `change` adjusts the headers of a GET response.
 function brokenDownload(change: (headers: Headers) => void) {
   return () => {
     const { storage, setup } = localParts();
@@ -257,7 +257,7 @@ describe('files/AC-1: de suite laat een kapotte adapter falen', () => {
   });
 });
 
-// --- AC-3: een token geldt alleen voor wat is ondertekend ------------------------------------------------------------------
+// --- AC-3: a token applies only to what was signed -------------------------------------------------------------------------
 
 describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets geschreven of gelezen', () => {
   const secret = bytes(SIZE, 42);
@@ -374,7 +374,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
 
     await expectError(response, 403, 'FORBIDDEN');
     expect(filesIn(after.dir)).toStrictEqual([]);
-    // Een nieuwe URL van het nieuwe proces werkt wel.
+    // A new URL from the new process does work.
     const fresh = after.storage.createUploadUrl(upload(KEY_X));
     expect((await after.app.fetch(putRequest(fresh, bytes(SIZE)))).ok).toBe(true);
   });
@@ -422,7 +422,7 @@ describe('files/AC-3: een ongeldig token geeft 403 FORBIDDEN en er wordt niets g
   });
 });
 
-// --- AC-4: grootte en write-once -------------------------------------------------------------------------------------------
+// --- AC-4: size and write-once ---------------------------------------------------------------------------------------------
 
 describe('files/AC-4: de grootte uit het token en write-once', () => {
   test('files/AC-4: een body groter dan N geeft 413 PAYLOAD_TOO_LARGE en het object bestaat niet', async () => {
@@ -516,7 +516,7 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
     const download = r.storage.createDownloadUrl({ key: KEY_X, filename: 'a.pdf', ttlSeconds: DOWNLOAD_TTL });
     const content = new Uint8Array(await (await r.app.fetch(new Request(download.url))).arrayBuffer());
     expect(content).toStrictEqual(bytes(SIZE, winnaar));
-    // Geen tijdelijk bestand van de verliezer: evenveel bestanden als na één gewone upload.
+    // No temporary file from the loser: as many files as after one ordinary upload.
     const basis = rig();
     await basis.app.fetch(putRequest(basis.storage.createUploadUrl(upload(KEY_X)), bytes(SIZE)));
     expect(filesIn(r.dir)).toHaveLength(filesIn(basis.dir).length);
@@ -534,11 +534,11 @@ describe('files/AC-4: de grootte uit het token en write-once', () => {
   });
 });
 
-// --- AC-33: een token dat verloopt terwijl de body binnenkomt -----------------------------------------------------------------
+// --- AC-33: a token that expires while the body comes in ----------------------------------------------------------------------
 
 describe('files/AC-33: een token dat verloopt terwijl de body binnenkomt', () => {
-  // Een body die één volledige chunk levert (precies de ondertekende grootte) en daarna, vlak vóór het einde van de stream, de
-  // klok voorbij het einde van het token zet: bij de start van de PUT was het token nog geldig.
+  // A body that delivers one full chunk (exactly the signed size) and then, just before the end of the stream, moves
+  // the clock past the end of the token: at the start of the PUT the token was still valid.
   function expiringBody(r: Rig): ReadableStream<Uint8Array> {
     let step = 0;
     return new ReadableStream<Uint8Array>({
@@ -589,7 +589,7 @@ describe('files/AC-33: een token dat verloopt terwijl de body binnenkomt', () =>
   });
 });
 
-// --- stat: leesfouten zijn geen "ontbreekt" ---------------------------------------------------------------------------------
+// --- stat: read errors are not "missing" ------------------------------------------------------------------------------------
 
 describe('files/AC-1: stat op de lokale adapter', () => {
   async function storedObject(r: Rig): Promise<{ typeFile: string; objectDir: string }> {
