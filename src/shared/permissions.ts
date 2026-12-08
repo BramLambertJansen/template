@@ -14,7 +14,7 @@ export const permissions = definePermissions(roles, {
   'accounts:invite': { roles: ['admin'] },
   // Spec accountbeheer-uitbreiding (OV-2, ADR 0043): block and unblock.
   'accounts:manage': { roles: ['admin'] },
-  // Spec design-system (OV-1): the catalog, also in production; the guard hides it, it protects no secret.
+  // Spec design-system (OV-1): the catalogue, also in production; the guard hides it, it protects no secret.
   'design-system:read': { roles: ['admin'] },
   // Spec bestandsopslag (part B): the own files; an admin sees no files of someone else (OV-10).
   'files:read': { roles: ['user', 'admin'] },

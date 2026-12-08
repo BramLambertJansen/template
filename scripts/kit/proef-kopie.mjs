@@ -200,8 +200,8 @@ function echt(pad) {
 }
 
 /**
- * Removes only a directory directly under os.tmpdir() with the own prefix; otherwise refuses. rmSync does not follow the
- * node_modules link, so the source stays intact.
+ * Removes only a directory directly under os.tmpdir() with its own prefix; otherwise refuses. rmSync does not follow
+ * the node_modules link, so the source stays intact.
  * @param {string} pad
  * @param {string} prefix
  * @returns {boolean} true = removed

@@ -6,8 +6,8 @@
 // stdout and the summary of the CI job, never another exit code) and `strikt` (always red, never goes into the baseline, not even with --update).
 // Strict are among others the shrink check, the suppressions ratchet, `ac-toets` (a new or changed AC names
 // its test file after `Toets:`) and shadow mode (ADR 0106, scripts/kit/schaduw.mjs): `schaduw-register` (the schema
-// of .kit/schaduw.json) and `schaduw-termijn` (end date against the commit date of HEAD, runners). A check in
-// shadow has a runner in the map `schaduw` below; it runs once per run and reports its hits in
+// of .kit/schaduw.json) and `schaduw-termijn` (end date against the commit date of HEAD, executors). A check in
+// shadow has an executor in the map `schaduw` below; it runs once per run and reports its hits in
 // `meldingen` as `schaduw: <naam>: <treffer>`. The green line also names the strict modules. Without a comparison base
 // (no origin/main) every strict check that compares with main is red, locally and in CI (scripts/kit/basis.mjs, spec gate-basis).
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -35,8 +35,8 @@ const BASELINE = '.kit/baseline.json';
 /** @typedef {{ key: string, message: string }} Violation */
 
 /**
- * Runners of checks in shadow (spec schaduwmodus): key = `naam` in .kit/schaduw.json. Empty as long as the registry
- * is empty; a runner returns exactly `{ treffers: string[] }`, anything else is a skip and strictly red.
+ * Executors of checks in shadow (spec schaduwmodus): key = `naam` in .kit/schaduw.json. Empty as long as the registry
+ * is empty; an executor returns exactly `{ treffers: string[] }`, anything else is a skip and strictly red.
  * @type {Record<string, () => Promise<{ treffers: string[] }>>}
  */
 export const schaduw = {
@@ -64,7 +64,7 @@ export const strikt = {
   'ac-toets': () => Promise.resolve(acToetsUitGit(process.cwd())),
   // The shadow registry has the shape from the spec and is not extended (spec schaduwmodus).
   'schaduw-register': () => Promise.resolve(registerViolations(process.cwd())),
-  // No check in shadow after its end date or without a complete runner (spec schaduwmodus).
+  // No check in shadow after its end date or without a complete executor (spec schaduwmodus).
   'schaduw-termijn': () => termijnViolations(process.cwd(), schaduw),
   // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
   'rename-map': () => Promise.resolve(renameMapViolations(process.cwd())),

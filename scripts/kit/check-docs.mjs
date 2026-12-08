@@ -628,8 +628,8 @@ function rIdViolations(files, read, prefixes) {
 
 // Rule 12: words that make a norm, as a whole word; Dutch and English, each with its conjugations (#402: a too narrow
 // regex stays silently green, so test/rails/check-docs-hoe-norm.test.ts pins every form). Left out on purpose: words
-// that also describe ("dient als", "vereist", "eist", "dwingt af"): text under the "Hoe" heading may say what a check does.
-// A word group may run over one line break, not over a blank line.
+// that also describe ("dient als", "vereist", "eist", "dwingt af"): text under the "Hoe" heading may say what a check
+// does. A word group may run over one line break, not over a blank line.
 const WIT = '(?:[ \\t]+|[ \\t]*\\n[ \\t]*)';
 const NORMWOORD = new RegExp(
   `\\b(?:nooit|never|alleen|uitsluitend|exclusively|only|altijd|always|moet(?:en)?|must|should|shall|verboden|forbidden|mag${WIT}niet|mogen${WIT}niet|may${WIT}not|verplicht(?:e|en)?|mandatory)\\b`,

@@ -1,10 +1,10 @@
 // Shadow mode with a time limit (spec schaduwmodus, ADR 0106): a new check may only log for at most 14 days. It
 // is then in `.kit/schaduw.json`. Two strict channels of `pnpm ratchet`: `schaduw-register` (the schema and the
-// comparison with `git merge-base origin/main HEAD`) and `schaduw-termijn` (the commit date of HEAD against `eind`, and the
-// runners from the map `schaduw` of the ratchet). Plus two notice channels: `schaduw-termijn` ("loopt af") and `schaduw`
-// (the hits). In an app (`.claude/gates.json` without `onderhoud`) everything does nothing and the runners do not run; an
-// unreadable or invalid gates.json makes the check throw (`isTemplate`). A repo without gates.json has no `onderhoud`
-// and counts as an app, as in check-docs (`files.includes('.claude/gates.json')`).
+// comparison with `git merge-base origin/main HEAD`) and `schaduw-termijn` (the commit date of HEAD against `eind`, and
+// the executors from the map `schaduw` of the ratchet). Plus two notice channels: `schaduw-termijn` ("loopt af") and
+// `schaduw` (the hits). In an app (`.claude/gates.json` without `onderhoud`) everything does nothing and the executors
+// do not run; an unreadable or invalid gates.json makes the check throw (`isTemplate`). A repo without gates.json has
+// no `onderhoud` and counts as an app, as in check-docs (`files.includes('.claude/gates.json')`).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -325,9 +325,9 @@ export function registerViolations(root) {
   return [...fouten, ...basisFouten(root, geldig)];
 }
 
-// --- term and runners --------------------------------------------------------------------------------------------
+// --- term and executors ------------------------------------------------------------------------------------------
 
-/** Outcome per runner map and name: every runner runs once per process. @type {WeakMap<object, Map<string, Promise<Uitkomst>>>} */
+/** Outcome per executor map and name: every executor runs once per process. @type {WeakMap<object, Map<string, Promise<Uitkomst>>>} */
 const geheugen = new WeakMap();
 
 /** Exactly `{ treffers: string[] }`; anything else (also `{ overgeslagen }`) is a skip (B-5). @param {unknown} value @returns {Uitkomst} */
@@ -355,7 +355,7 @@ function draai(uitvoerders, naam) {
 }
 
 /**
- * The registry rows with a valid name, for the term, the notices and the runners; for a duplicate name only the
+ * The registry rows with a valid name, for the term, the notices and the executors; for a duplicate name only the
  * first (B-10; `schaduw-register` reports the duplicate name).
  * @param {string} root @returns {Regel[]}
  */
@@ -414,7 +414,7 @@ function verlopen(regels, head) {
 
 /**
  * Strict channel `schaduw-termijn`: an expired end date (commit date of HEAD, never the clock), a check or lint rule
- * without a (complete) runner and a runner without a registry row.
+ * without a (complete) executor and an executor without a registry row.
  * @param {string} root @param {Uitvoerders} uitvoerders @returns {Promise<Violation[]>}
  */
 export async function termijnViolations(root, uitvoerders) {
@@ -435,7 +435,7 @@ export async function termijnViolations(root, uitvoerders) {
 
 /**
  * Notices `schaduw-termijn`: `<naam> loopt af op <eind> (nog <n> dagen)` when `eind − 3 ≤ datum ≤ eind`.
- * The runners are not needed here; the ratchet passes them anyway, as to the other two.
+ * The executors are not needed here; the ratchet passes them anyway, as to the other two.
  * @param {string} root @returns {Promise<string[]>}
  */
 export function termijnMeldingen(root) {
@@ -454,7 +454,7 @@ export function termijnMeldingen(root) {
 }
 
 /**
- * Notices `schaduw`: per hit of a runner the line `<naam>: <treffer>`.
+ * Notices `schaduw`: per hit of an executor the line `<naam>: <treffer>`.
  * @param {string} root @param {Uitvoerders} uitvoerders @returns {Promise<string[]>}
  */
 export async function trefferMeldingen(root, uitvoerders) {

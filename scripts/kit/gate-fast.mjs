@@ -218,7 +218,7 @@ if (import.meta.main) {
   }
   // During this hardening: an ESLint process of 1,8 GiB next to the tests on a shared 8-GiB host filled the swap too.
   // Leave room for the third lane and other processes; also under high CPU load (lesson #1000). This limit
-  // (scripts/kit/geheugen.mjs) changes exclusively the planning.
+  // (scripts/kit/geheugen.mjs) changes only the planning.
   const beperkt = weinigGeheugen();
   if (beperkt)
     console.info(
